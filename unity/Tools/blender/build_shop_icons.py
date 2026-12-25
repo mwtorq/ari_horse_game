@@ -534,6 +534,66 @@ def haybale():
         rod((x, -0.215, z), (x + rnd.uniform(-0.08, 0.08), -0.215, z + rnd.uniform(-0.05, 0.05)), 0.005, M((0.62 + rnd.uniform(-0.1, 0.05), 0.48, 0.18), 0.9))
     for x in (-0.18, 0.18): tor(0.27, 0.008, (x, 0, 0.18), M((0.55, 0.3, 0.12), 0.7), (0, 90, 0), (1, 0.82, 0.7))
 
+
+# Gwen's Gifts and Ben's Books keepsakes (B1421)
+def figurine():
+    b = M((0.78, 0.55, 0.22), 0.3, 0.9)
+    cyl(0.2, 0.05, (0, 0, 0.025), M(LEATHERD, 0.4))
+    sph(0.15, (0, 0, 0.32), b, (1.6, 0.6, 0.7))                         # body
+    for x in (-0.16, 0.16):
+        for y in (-0.05, 0.05): cyl(0.025, 0.24, (x, y, 0.15), b)       # legs
+    rod((0.18, 0, 0.36), (0.27, 0, 0.55), 0.05, b)                       # neck
+    sph(0.06, (0.31, 0, 0.56), b, (1.5, 0.7, 0.8))                       # head
+    rod((-0.22, 0, 0.36), (-0.3, 0, 0.18), 0.02, b)                      # tail
+
+def framed_print():
+    box((0.56, 0.05, 0.46), (0, 0, 0.26), M((0.45, 0.3, 0.12), 0.5), bevel=0.01)
+    box((0.46, 0.06, 0.36), (0, -0.002, 0.26), M(CREAM, 0.8))
+    box((0.36, 0.065, 0.14), (0, -0.004, 0.2), M((0.35, 0.55, 0.25), 0.8))   # meadow
+    sph(0.06, (0.02, -0.04, 0.27), M(LEATHER, 0.6), (1.6, 0.2, 0.7))         # a horse in it
+    rod((0.12, -0.04, 0.29), (0.16, -0.04, 0.34), 0.015, M(LEATHER, 0.6))
+
+def wind_chime():
+    tor(0.16, 0.025, (0, 0, 0.6), M(STEEL, 0.35, 0.9), (90, 0, 0), (1, 1.2, 1))       # a horseshoe
+    for i, x in enumerate((-0.12, -0.04, 0.04, 0.12)):
+        rod((x, 0, 0.5), (x, 0, 0.3 - 0.04 * (i % 2)), 0.004, M(CREAM, 0.8))
+        cyl(0.015, 0.22, (x, 0, 0.2 - 0.04 * (i % 2)), M((0.8, 0.7, 0.4), 0.25, 0.9))
+
+def snow_globe():
+    cyl(0.2, 0.1, (0, 0, 0.05), M((0.35, 0.2, 0.1), 0.4), r2=0.17)
+    sph(0.2, (0, 0, 0.27), M((0.7, 0.82, 0.95), 0.05, 0.3))
+    box((0.06, 0.06, 0.16), (-0.05, 0, 0.2), M((0.6, 0.55, 0.5), 0.6))      # little city towers
+    box((0.05, 0.05, 0.1), (0.05, 0.02, 0.17), M((0.7, 0.4, 0.3), 0.6))
+    cyl(0.16, 0.02, (0, 0, 0.11), M(WHITE, 0.6))
+
+def candle():
+    cyl(0.12, 0.3, (0, 0, 0.15), M((0.92, 0.85, 0.6), 0.7))
+    rod((0, 0, 0.3), (0, 0, 0.33), 0.005, M(BLACK, 0.8))
+    sph(0.025, (0, 0, 0.36), M((1.0, 0.7, 0.2), 0.5, 0, 6.0), (1, 1, 1.8))
+    tor(0.121, 0.01, (0, 0, 0.08), M(RED, 0.5))
+
+def pendant():
+    for i in range(14):                                                  # the chain
+        a = R(200 + i * 10)
+        tor(0.018, 0.005, (0.34 * math.cos(a) * 0.9, 0, 0.62 + 0.34 * math.sin(a)), M(STEEL, 0.2, 1.0), (90, 0, i * 40))
+    pts = [(0.09 * math.cos(R(a_)), 0, 0.2 + 0.11 * math.sin(R(a_))) for a_ in range(-50, 235, 15)]
+    for p0, p1 in zip(pts, pts[1:]): rod(p0, p1, 0.024, M(STEEL, 0.2, 1.0))     # an open horseshoe, heels down
+
+def brooch():
+    g = M(GOLD, 0.25, 1.0)
+    cyl(0.24, 0.03, (0, 0, 0.015), g)
+    tor(0.24, 0.015, (0, 0, 0.03), g)
+    sph(0.08, (0.02, 0, 0.06), g, (1.6, 0.9, 0.35))                       # a horse's head in relief
+    rod((-0.08, -0.02, 0.06), (-0.04, 0.12, 0.06), 0.035, g)
+    sph(0.012, (0.06, -0.03, 0.09), M(BLACK, 0.3))
+
+def book(cover, band=GOLD, stack=1):
+    for i in range(stack):
+        c = cover if i == stack - 1 else (cover[2], cover[0], cover[1])
+        box((0.44, 0.32, 0.08), (0.01 * i, 0, 0.04 + i * 0.085), M(c, 0.6), (0, 0, 8 * i), 0.005)
+        box((0.41, 0.33, 0.06), (0.025 + 0.01 * i, 0, 0.04 + i * 0.085), M(CREAM, 0.9), (0, 0, 8 * i))
+    box((0.3, 0.01, 0.02), (0, -0.166, 0.04 + (stack - 1) * 0.085), M(band, 0.3, 0.8))
+
 THINGS = {
     # Mary
     "treat": lambda: cookies((0.55, 0.2, 0.15), (0.45, 0.28, 0.12)), "carrot": lambda: carrots(4), "sugar": sugar,
@@ -565,6 +625,11 @@ THINGS = {
     "ribbon_4": lambda: ribbon((0.88, 0.88, 0.86)), "ribbon_5": lambda: ribbon((0.9, 0.45, 0.6)), "ribbon_6": lambda: ribbon((0.1, 0.5, 0.15)),
     "practicebarrels": barrels, "dish_pancakes": pancakes, "dish_burger": burger, "dish_chili": chili, "dish_pie": pie, "dish_cocoa": cocoa,
     "haybale": haybale,
+    # keepsakes (B1421)
+    "keep_pendant": pendant, "keep_brooch": brooch,
+    "keep_figurine": figurine, "keep_print": framed_print, "keep_chime": wind_chime, "keep_globe": snow_globe, "keep_candle": candle,
+    "book_care": lambda: book((0.15, 0.35, 0.2)), "book_breeds": lambda: book((0.5, 0.1, 0.1), GOLD, 2),
+    "book_atlas": lambda: book((0.1, 0.2, 0.45)), "book_city": lambda: book((0.7, 0.55, 0.2), WHITE),
     "cup": cup, "cup_grand": lambda: cup(True),
 }
 
@@ -573,7 +638,7 @@ def clear():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete()
 
-FRONT = {"tack_bridle_english", "tack_bridle_western", "tack_halter", "tack_martingale", "ribbon_1", "ribbon_2", "ribbon_3", "ribbon_4", "ribbon_5", "ribbon_6"}
+FRONT = {"keep_print", "keep_chime", "tack_bridle_english", "tack_bridle_western", "tack_halter", "tack_martingale", "ribbon_1", "ribbon_2", "ribbon_3", "ribbon_4", "ribbon_5", "ribbon_6"}
 SIDE = {"tack_saddle_english", "tack_saddle_western", "set_jump", "set_barrel", "set_dressage", "set_race", "set_champion"}
 
 def shoot(name):

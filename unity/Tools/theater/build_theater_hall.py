@@ -246,9 +246,12 @@ def stage():
     m.box("th_iron", (0, -3.7, 0.06), (20.5, 0.28, 0.12))
     for k in range(29):
         m.box("th_bulb", (-10 + k * (20 / 28), -3.72, 0.14), (0.16, 0.08, 0.06))
-    # Five brass stage marks the acts are cued on (centre, and four round it).
+    # Five stage marks the acts are cued on (centre, and four round it): crosses of white spike tape laid on the
+    # sand round a small worn brass stud, as a real stage marks its spots (big brass discs read as paper plates).
     for x, y in ((0, 7), (-6, 4), (6, 4), (-6, 11), (6, 11)):
-        m.cyl("th_gold", (x, y, 0.035), 0.35, 0.012, sides=16)
+        m.box("th_white", (x, y, 0.039), (0.62, 0.055, 0.008))
+        m.box("th_white", (x, y, 0.040), (0.055, 0.62, 0.008))
+        m.cyl("th_gold", (x, y, 0.041), 0.05, 0.01, sides=12)
     # Orchestra pit in front, with a rail on the audience side.
     m.box("th_wall_low", (0, -6.0, -2.6), (26, 4.0, 0.2))
     m.box("th_black", (0, -6.0, -3.3), (27.0, 4.8, 1.2))                   # solid under the pit floor
@@ -974,7 +977,7 @@ def dressing(m):
         for k in range(3):
             yy = yc - 0.3 + k * 0.3
             m.box("th_hay", (15.5, yy, 2.4), (0.12, 0.05, 0.1), rot=(rnd.uniform(-0.6, 0.6), rnd.uniform(-0.6, 0.6), 0))
-        bucket(m, (15.55, y - 1.68, 0.0))
+        bucket(m, (14.7, y - 1.3, 0.12))                                          # stood on the bed
     bucket(m, (9.0, 31.45, 0.0))
     # The fly-rail on the stage wall east of the opening: a pin rail, ropes up to the grid, sandbags, coils.
     py = 18.62
@@ -1013,6 +1016,52 @@ def dressing(m):
 def xcyl_y(m, mat, x, y0, y1, z, r, sides=10):
     """A cylinder lying along y (a rolled drop)."""
     m.cyl(mat, (x, y0, z), r, y1 - y0, sides=sides, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+
+
+def stall_dressing(m, i, y):
+    """A box stall as a real stable keeps one: straw banked up the walls and loose on the bed (a flat slab of hay
+    read as a yellow floor), corner posts at the front and a hinged half-barred gate standing open on its post
+    along the aisle, with a brass name plate."""
+    rnd = random.Random(1210 + i)
+    # The bed: a rumpled sheet of straw, banked up the back wall and the partitions (a flat slab of hay read as a
+    # yellow floor, and box-shaped heaps as blocks).
+    x0, x1, y0, y1, nx, ny = 9.75, 15.9, y - 1.93, y + 1.93, 18, 12
+    bump = [[rnd.uniform(-0.035, 0.035) for _ in range(ny + 1)] for _ in range(nx + 1)]
+
+    def h(ix, iy):
+        x, yy = x0 + (x1 - x0) * ix / nx, y0 + (y1 - y0) * iy / ny
+        back = max(0.0, 1.0 - (x1 - x) / 0.9)
+        side = max(0.0, 1.0 - min(yy - y0, y1 - yy) / 0.55)
+        lip = 0.0 if ix else -0.09                                           # thins out at the open front
+        return (x, yy, 0.12 + 0.42 * back * back + 0.22 * side * side + bump[ix][iy] + lip)
+    for ix in range(nx):
+        for iy in range(ny):
+            m.poly("th_hay", [h(ix, iy), h(ix + 1, iy), h(ix + 1, iy + 1), h(ix, iy + 1)])
+    # Loose stalks on top.
+    for k in range(90):
+        xx, yy = rnd.uniform(9.9, 15.0), rnd.uniform(y - 1.5, y + 1.5)
+        m.box("th_hay", (xx, yy, 0.16 + rnd.uniform(0, 0.03)), (rnd.uniform(0.2, 0.42), 0.018, 0.012),
+              rot=(0, rnd.uniform(-0.2, 0.2), rnd.uniform(0, math.pi)))
+    # Front posts on both partitions, and the gate: boards below, bars above, hung on the post by two iron
+    # hinges and swung open flat along the line of the partition so the way in stays clear.
+    for yy in (y - 2.0, y + 2.0):
+        m.box("th_wood", (9.6, yy, 1.25), (0.18, 0.18, 2.5))
+        m.box("th_iron", (9.6, yy, 2.52), (0.22, 0.22, 0.04))
+    gy = y + 2.0 + 0.13
+    x0, x1 = 7.85, 9.48
+    xm = (x0 + x1) / 2
+    m.box("th_wood", (xm, gy, 0.72), (x1 - x0, 0.07, 1.16))
+    for zz in (0.16, 1.3, 2.28):
+        m.box("th_wood", (xm, gy, zz), (x1 - x0, 0.09, 0.1))
+    for x in (x0 + 0.04, x1 - 0.04):
+        m.box("th_wood", (x, gy, 1.2), (0.09, 0.09, 2.2))
+    for k in range(7):
+        m.box("th_iron", (x0 + 0.24 + k * 0.2, gy, 1.8), (0.025, 0.025, 0.95))
+    m.beam("th_wood", (x0 + 0.1, gy, 0.22), (x1 - 0.1, gy, 1.24), 0.05)          # the brace
+    for zz in (0.45, 1.95):
+        m.box("th_iron", (x1 - 0.12, gy, zz), (0.3, 0.1, 0.05))                  # strap hinges
+    m.box("th_iron", (x0 + 0.08, gy - 0.07, 1.15), (0.05, 0.08, 0.14))           # latch
+    m.box("th_gold", (9.6 - 0.1, y - 2.0, 1.6), (0.02, 0.14, 0.08))              # name plate on the far post
 
 
 def backstage():
@@ -1084,9 +1133,9 @@ def backstage():
             for k in range(13):
                 m.box("th_iron", (9.8 + k * 0.5, yy, 1.85), (0.03, 0.03, 0.9))
             m.box("th_iron", (12.8, yy, 2.32), (6.4, 0.06, 0.06))
-        m.box("th_hay", (15.4, y + 1.2, 0.3), (1.0, 0.5, 0.6))
-        m.box("th_hay", (12.9, y, 0.045), (6.1, 3.8, 0.09))                 # straw bedding
+        m.box("th_hay", (14.4, y + 1.1, 0.36), (1.0, 0.5, 0.6), rot=(0, 0, 0.35))   # a bale on the bed
         m.box("th_wood", (15.6, y - 1.0, 0.9), (0.5, 0.8, 0.12))          # feed box
+        stall_dressing(m, i, y)
     # West side: hay bales, the stage manager's desk with a lamp and the call board (trunks and tack in dressing()).
     for k in range(4):
         m.box("th_hay", (-14.6 + (k % 2) * 1.15, 29.5 + (k // 2) * 0.0, 0.3 + (k // 2) * 0.6), (1.1, 0.5, 0.6))

@@ -142,7 +142,7 @@ SIGN_ORDER = sorted(TRADE_SIGNS)
 # lettering and paint (Tools/world/sign_styles.py), in the spirit of the shop's name board outside.
 TRADE_LOOKS = {
     "garden": ("slab", "berkshire"), "feed": ("western", "sancreek"), "treats": ("script", "shrikhand"), "tack": ("western", "rye"),
-    "clothing": ("gilt", "abril"), "equipment": ("slab", "germania"), "farrier": ("western", "ewert"), "general": ("slab", "emblema"),
+    "clothing": ("gilt", "abril"), "equipment": ("slab", "germania"), "farrier": ("western", "peralta"), "general": ("slab", "emblema"),
     "sales": ("gilt", "cinzel"), "breeding": ("gilt", "yeseva"), "vet": ("enamel", "bungeeinline"), "bakery": ("script", "pacifico"),
     "cafe": ("script", "yellowtail"), "diner": ("enamel", "bungeeshade"), "grocery": ("plain", "fascinate"), "jewelry": ("gilt", "limelight"),
     "books": ("gilt", "marcellus"), "gifts": ("script", "playball"), "fish": ("enamel", "chango"),
@@ -154,7 +154,7 @@ def _trade_look(nm):
     col = TRADE_SIGNS[nm][1]
     look = dict(style=style, font=fk, paint="cream", ink="cream", shadow="black", wear=0.6, scale=1.25)
     if style == "western":
-        look.update(paint=(150, 112, 76), ink="brown")
+        look.update(paint=(190, 160, 120), ink="brown")
     elif style == "gilt":
         look.update(ink="gold")
     elif style == "script":
