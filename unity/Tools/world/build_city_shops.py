@@ -611,6 +611,19 @@ def _city_jewelry(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         cols.append((x, y, fl + 0.95, 0.6, 0.6, 1.9))
         g.put(("statue", "vase_old")[c is c2], x, y, fl + 1.02, 0.0)
     S.counter_goods(g, [S.jewelry_tray(), S.ph("watch", 2)])
+    # B1364: a brass chandelier over the runner
+    cy = (y0 + y1) / 2
+    zc = 2.45
+    m.cyl("g_gold", (0, cy, zc), 0.015, CEIL - zc, sides=8)
+    for r, z, n in ((0.55, zc, 10), (0.32, zc + 0.18, 6)):
+        for k in range(n):
+            a_ = k * 2 * math.pi / n
+            px, py = math.cos(a_) * r, math.sin(a_) * r
+            m.cyl("g_gold", (px, cy + py, z - 0.03), 0.03, 0.04, sides=10)
+            m.cyl("lamp_bulb", (px, cy + py, z + 0.01), 0.035, 0.11, sides=10)
+        m.cyl("g_gold", (0, cy, z - 0.035), r, 0.02, sides=28)
+    m.cyl("g_gold", (0, cy, zc - 0.2), 0.08, 0.2, sides=12)
+    m.cyl("lamp_bulb", (0, cy, zc - 0.28), 0.06, 0.08, sides=12)
 
 
 shop_goods.THEMES["jewelry"] = _city_jewelry
@@ -1207,7 +1220,7 @@ def main():
             if theme == "bakery":                       # B1097: butter walls, no rug; B1361: warm oak floor
                 lay.update(floor="t_wood", wall="t_wall_butter", rug=False)
             if theme == "jewelry":                      # B1096: a pale stone floor, blue walls, a red runner (no plaid rug)
-                lay.update(floor="t_plaster", wall="t_wall_blue", shade="g_gold", rug=False)
+                lay.update(floor="t_wood", wall="t_wall_blue", shade="g_gold", rug=False)   # B1364: dark oak floor
         city = {"front": front, "shell": shell, "aisles": aisles, "lay": lay, "lobby": lobby}
         clear()
         ob, cols = house("Shop_" + first, w, d, F0, WORN.get(wall, wall), "c_roof", True, accent, seed=seed, theme=theme, layout=idx, city=city)
