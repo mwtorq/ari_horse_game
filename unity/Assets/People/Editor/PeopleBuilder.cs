@@ -260,8 +260,29 @@ namespace People.EditorTools
                 m.SetOverrideTag("RenderType", "Transparent");
                 m.renderQueue = (int)RenderQueue.Transparent;
             }
+            // The named townsfolk's hair takes its own matte strand shader (B1475), in the classic and the bright style.
+            var flow = s.model.StartsWith("Townsfolk_") && s.name.EndsWith("_Hair") && baseMap != null ? Tex(baseMap.Replace("_col.png", "_flow.png")) : null;
+            if (flow != null) StrandHair(m, flow);
             AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{assetName}.mat");
             return m;
+        }
+
+        /// <summary>The townsfolk's hair materials as they were on URP Lit (for the before/after stills only).</summary>
+        public static readonly Dictionary<Material, Material> HairOnLit = new Dictionary<Material, Material>();
+
+        static void StrandHair(Material m, Texture2D flow)
+        {
+            var sh = AssetDatabase.LoadAssetAtPath<Shader>(Art + "/Hair.shader");
+            if (sh == null || ShaderUtil.ShaderHasError(sh)) throw new Exception("[People] Hair.shader is missing or does not compile");
+            HairOnLit[m] = new Material(m) { hideFlags = HideFlags.HideAndDontSave };
+            WasSmoothness.Remove(m);            // no smoothness on this shader
+            int queue = m.renderQueue;
+            m.shader = sh;                      // same property names as Lit, so color, cutoff and relief carry over
+            m.renderQueue = queue;
+            m.SetTexture("_FlowMap", flow);
+            m.SetFloat("_Sheen", 0.65f);
+            m.SetFloat("_RootDark", 0.45f);
+            m.SetFloat("_LockDepth", 0.4f);
         }
 
         /// <summary>The townsfolk and cityfolk materials made matte by <see cref="Matte"/>, with their old smoothness
