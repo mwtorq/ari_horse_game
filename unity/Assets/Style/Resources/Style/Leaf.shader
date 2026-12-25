@@ -52,6 +52,24 @@ Shader "Style/Leaf"
             return TransformObjectToWorld(positionOS) + TransformObjectToWorldNormal(normalOS) * _Puff;
         }
 
+        // Riding camera cut-away (B1407): leaves inside a cone from the camera to the rider are not drawn, with a
+        // dithered edge, so low branches in a wood don't hide the rider. Set each frame by CameraView.ViewCut
+        // (_ViewCutA.xyz camera, .w 1 when on; _ViewCutB.xyz rider, .w radius at the rider). A few math ops a pixel.
+        float4 _ViewCutA;
+        float4 _ViewCutB;
+
+        void ViewCut(float3 positionWS, float4 positionCS)
+        {
+            if (_ViewCutA.w < 0.5) return;
+            float3 ab = _ViewCutB.xyz - _ViewCutA.xyz;
+            float t = saturate(dot(positionWS - _ViewCutA.xyz, ab) / max(dot(ab, ab), 1e-4));
+            float d = distance(positionWS, _ViewCutA.xyz + ab * t);
+            float r = _ViewCutB.w * lerp(0.45, 1.0, t);
+            float inside = saturate((r - d) / (0.4 * r));
+            float n = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
+            clip(n - inside);
+        }
+
         half4 LeafSample(float2 uv)
         {
             half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
@@ -128,6 +146,7 @@ Shader "Style/Leaf"
             half4 frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
+                ViewCut(i.positionWS, i.positionCS);
                 half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
                 if (_Flat > 0.5h)
                 {
@@ -250,6 +269,7 @@ Shader "Style/Leaf"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -258,7 +278,8 @@ Shader "Style/Leaf"
                 Varyings o = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
-                o.positionCS = TransformWorldToHClip(PuffedWS(input.positionOS.xyz, input.normalOS));
+                o.positionWS = PuffedWS(input.positionOS.xyz, input.normalOS);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return o;
             }
@@ -266,6 +287,7 @@ Shader "Style/Leaf"
             half4 frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
+                ViewCut(i.positionWS, i.positionCS);
                 LeafSample(i.uv);
                 return i.positionCS.z;
             }

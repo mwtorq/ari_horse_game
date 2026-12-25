@@ -32,8 +32,32 @@ namespace CameraView
         /// <summary>Degrees to add to the camera's field of view: more in tight spaces, none in the open.</summary>
         public float FovAdd => fovAdd;
 
+        /// <summary>Riding under trees (B1407), the camera stops trying to get out of the leaves, which it can't
+        /// in a wood: it stays behind the rider at head height, a little closer, so the way ahead shows over
+        /// the horse, and leaves close to the lens are cut away (NearClip). Off only for side-by-side CI tests.</summary>
+        public bool woodsView = true;
+        /// <summary>How near the lens things are drawn from: raised under trees so the twigs and leaves right
+        /// at the camera (which filled the screen) are not drawn. The rider is always farther away than this.</summary>
+        public float NearClip => nearClip;
+        /// <summary>How far above the rider the camera aims: under trees a little higher, so more of the way
+        /// ahead is on screen.</summary>
+        public float LookLift => lookLift;
+        /// <summary>How far past the rider the camera aims, along the way it looks (under trees, so the path ahead
+        /// is in the middle of the screen rather than the canopy above the rider).</summary>
+        public float LookAhead => lookAhead;
+        /// <summary>The point the camera should look at, for a camera at cam following focus.</summary>
+        public Vector3 LookPoint(Vector3 focus, Vector3 cam)
+        {
+            Vector3 flat = focus - cam; flat.y = 0f;
+            return focus + Vector3.up * lookLift + (flat.sqrMagnitude > 0.01f ? flat.normalized * lookAhead : Vector3.zero);
+        }
+        /// <summary>True while the rider is under trees (for the CI log).</summary>
+        public bool InWoods => woods;
+        float nearClip = 0.1f, lookLift, lookAhead, outOfWoods;
+        bool woods;
+
         /// <summary>Forget the last pose (after a jump cut, mounting, a map trip).</summary>
-        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; }
+        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; plainFor = 0f; nearClip = 0.1f; lookLift = lookAhead = outOfWoods = 0f; woods = false; }
 
         // Room for every hit: when a cast hits more than the buffer holds, the physics engine keeps an arbitrary
         // subset, so the nearest wall could be dropped and the same ride came out differently from build to build.
@@ -65,6 +89,15 @@ namespace CameraView
             // Out in the open, the camera must not slip in under a roof (through a shop's open door, under an
             // awning): the town still had it inside a shop looking out (run 51364621409).
             bool openSky = !RayHits(focus, Vector3.up, 8f, ignoreA, ignoreB);
+            // Under trees: leaves over the rider's head and on the plain view back. There is no leaf-free spot
+            // there (the camera went to the rider's back, or down by the hooves looking up, and the rider could
+            // not see where they were going), so leaves count for less and the view stays behind and level.
+            bool underTrees = woodsView && Canopy.Depth(focus + Vector3.up * 1.2f) > 0f
+                    && Canopy.Blocked(focus, Quaternion.Euler(Mathf.Clamp(pitch, lowestPitch, highestPitch), yaw, 0f) * Vector3.back, want) > 0.5f;
+            // Held for a second after the last tree, so a gap between crowns doesn't send the camera up and back.
+            if (underTrees) { woods = true; outOfWoods = 0f; }
+            else if (woods && (outOfWoods += dt) > 1f) woods = false;
+            float near = woods ? 1.8f : shortest;          // in a wood, closer is fine: there is nowhere better
             for (int i = 0; i < Yaws.Length; i++)
             {
                 for (int j = 0; j < Pitches.Length; j++)
@@ -79,8 +112,10 @@ namespace CameraView
                     float body = BodyHidden(focus + dir * clear, focus, ignoreA, ignoreB);
                     float roofed = openSky && RayHits(focus + dir * clear, Vector3.up, 6f, ignoreA, ignoreB) ? 1f : 0f;
                     float score = (1f - clear / want) * 4f        // a short view: the camera would be pushed in
-                                  + (clear < shortest ? 3f : 0f)      // so close the rider would fill the screen
-                                  + leaves * 2.6f                     // branches in the way
+                                  + (clear < near ? 3f : 0f)          // so close the rider would fill the screen
+                                  + leaves * (woods ? 0.7f : 2.6f)    // branches in the way (all round, in a wood)
+                                  + (woods ? Mathf.Abs(p - WoodsPitch) / 15f * 2.0f    // in a wood: low, under the leaves (up high is all leaves)
+                                             + Mathf.Abs(Mathf.Abs(dy) - WoodsYaw) / 90f * 1.6f : 0f)   // and just off behind, looking past the horse
                                   + edges * 1.6f                      // a post or wall edge right by the lens
                                   + body * 2.5f                       // a rail or beam across the horse below the sight line
                                   + roofed * 3.5f                     // inside a building while the rider is outside
@@ -92,6 +127,7 @@ namespace CameraView
                                   + (smooth ? (Mathf.Abs(dy - yawOff) + Mathf.Abs(p - pitch - pitchOff)) / 120f * 0.9f : 0f);
                     if (score < best) { best = score; bestYaw = dy; bestPitch = p - pitch; }
                     if (Mathf.Abs(dy - targetYaw) < 0.5f && Mathf.Abs(p - pitch - targetPitch) < 0.5f) { heldScore = score; heldClear = clear; heldLeaves = leaves; }
+                    if (i == 0 && j == 0) plainFree = clear >= want * 0.95f && leaves < 0.05f && edges <= 0f && body <= 0f && roofed <= 0f;
                 }
             }
             if (!smooth)
@@ -107,7 +143,7 @@ namespace CameraView
             bool changed = Mathf.Abs(bestYaw - targetYaw) > 0.5f || Mathf.Abs(bestPitch - targetPitch) > 0.5f;
             // Leave a view as soon as it starts closing in (not once it is already pressed to the rider, which
             // the first try waited for: CI run 51606711577 had the camera at 1.4-1.7 m and then cutting).
-            bool heldBad = heldScore == float.MaxValue || heldClear < want * 0.85f || heldLeaves > 0.3f;
+            bool heldBad = heldScore == float.MaxValue || heldClear < want * 0.85f || (!woods && heldLeaves > 0.3f);
             // Look a third of a second ahead along the rider's path: a wall corner the horse is about to pass
             // would block the held view next, so start swinging now, smoothly, instead of cutting when it does.
             Vector3 ahead = focus;
@@ -130,10 +166,33 @@ namespace CameraView
                 }
             }
             else waitBetter = 0f;
+            // Back to the player's own angle (B1408): once the view they chose is free again for half a second,
+            // return to it, rather than staying wherever the last obstacle pushed the camera (which read as the
+            // camera drifting off the angle they set, even out in the open).
+            if ((Mathf.Abs(targetYaw) > 0.5f || Mathf.Abs(targetPitch) > 0.5f) && plainFree)
+            {
+                if ((plainFor += dt) >= 0.5f) { targetYaw = 0f; targetPitch = 0f; plainFor = 0f; waitBetter = 0f; Switches++; }
+            }
+            else plainFor = 0f;
             return SolveSmooth(focus, yaw, pitch, want, ignoreA, ignoreB, dt);
         }
 
-        float heldScore = float.MaxValue, heldClear, heldLeaves;
+        // In a wood the camera goes low, under the leaves (about 1.2 m up), a little to one side of the horse so
+        // the way ahead shows past its shoulder (CI run 51706203274: at head height, 2.1 m up, the whole screen
+        // was leaves; down low but swung out to the side, as before, you saw the horse side-on).
+        const float WoodsPitch = -10f, WoodsYaw = 22f, WoodsDistance = 4.4f;
+        float heldScore = float.MaxValue, heldClear, heldLeaves, plainFor;
+        bool plainFree;
+
+        /// <summary>The player is turning the camera by hand (B1408): hands over the offset the camera has moved
+        /// itself, so the caller can add it to the player's own angle and the view doesn't jump, and from then on
+        /// the camera keeps exactly the angle the player picks (until something blocks it).</summary>
+        public void TakeOffsets(out float yawBy, out float pitchBy)
+        {
+            yawBy = yawOff; pitchBy = pitchOff;
+            yawOff = pitchOff = targetYaw = targetPitch = 0f;
+            yawVel = pitchVel = waitBetter = plainFor = 0f;
+        }
         Vector3 lastFocus; bool hasLastFocus;
 
         /// <summary>Damped moves: swings away from a blocked view take about a third of a second, coming back
@@ -160,7 +219,9 @@ namespace CameraView
             float clearNow = Clear(focus, d, want, ignoreA, ignoreB);
             // (A fatter look-ahead ball was tried first: riding along a wall it grazed the wall all the way and
             // pulled the camera in to 1.7 m for nothing, CI run 51606711577.)
-            float target = Canopy.FreeDistance(focus, d, clearNow, Mathf.Min(shortest, clearNow));
+            // In a wood, out of the leaves is nowhere: a fixed, slightly closer distance (pulling in to get out of
+            // them put the camera on the rider's back).
+            float target = woods ? Mathf.Min(clearNow, WoodsDistance) : Canopy.FreeDistance(focus, d, clearNow, Mathf.Min(shortest, clearNow));
             // (Coming in early for a wall the horse is about to pass was tried in CI run 51631271729: in curving
             // cave passages and along the barn it pulled the camera in to 1-2 m again and again for nothing.)
             if (dist < 0f) { dist = target; distVel = 0f; }
@@ -182,7 +243,22 @@ namespace CameraView
                 }
             }
             float tight = Mathf.InverseLerp(want * 0.75f, shortest, dist);
-            fovAdd = Mathf.Lerp(fovAdd, tight * 12f, 1f - Mathf.Exp(-3f * dt));
+            float ease = 1f - Mathf.Exp(-3f * dt);
+            fovAdd = Mathf.Lerp(fovAdd, Mathf.Max(tight * 12f, woods ? 8f : 0f), ease);
+            // Leaves between the lens and the horse's tail are not drawn (the horse reaches about 1.4 m back from
+            // the saddle): hanging branches hid the rider in a wood (CI run 51709494024).
+            nearClip = Mathf.Lerp(nearClip, woods ? Mathf.Clamp(dist - 1.9f, 0.1f, 2.6f) : 0.1f, 1f - Mathf.Exp(-6f * dt));
+            if (nearClip > dist - 1.7f) nearClip = Mathf.Max(0.1f, dist - 1.7f);       // never clip the horse or rider
+            if (nearClip > 0.15f)
+            {
+                // Nor the ground at the bottom of the screen (run 51712914132 showed sky through the clipped ground
+                // under a camera 1 m up): the nearest ground in view is about 1.4 x the camera's height away.
+                Vector3 at = focus + d * dist;
+                float up = Physics.Raycast(at, Vector3.down, out RaycastHit g, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? g.distance : 6f;
+                nearClip = Mathf.Min(nearClip, Mathf.Max(0.1f, up * 1.3f));
+            }
+            lookLift = Mathf.Lerp(lookLift, woods ? -0.35f : 0f, ease);
+            lookAhead = Mathf.Lerp(lookAhead, woods ? 6f : 0f, ease);
             return focus + d * dist;
         }
 
@@ -295,7 +371,7 @@ namespace CameraView
         /// <summary>How far the camera ball can travel from focus along dir (up to length) before it touches
         /// something solid that is not the rider, the horse or the vehicle.</summary>
         public float Clear(Vector3 focus, Vector3 dir, float length, Transform ignoreA, Transform ignoreB)
-            => ClearWith(focus, dir, length, radius, ignoreA, ignoreB);
+            => Mathf.Min(ClearWith(focus, dir, length, radius, ignoreA, ignoreB), Mathf.Max(0.2f, Canopy.TrunkFree(focus, dir, length, radius) - 0.05f));
 
         float ClearWith(Vector3 focus, Vector3 dir, float length, float ball, Transform ignoreA, Transform ignoreB)
         {
@@ -325,6 +401,9 @@ namespace CameraView
     {
         static Camera lastCam;
         static float baseFov = -1f, written = -1f, add;
+        /// <summary>The near clip the riding camera wants this frame (raised under trees, B1407), for scripts that
+        /// also set the near clip each frame (RanchHouse): they keep at least this outdoors. 0 when on foot.</summary>
+        public static float NearWanted;
 
         public static void Apply(Camera cam, float extra, float dt)
         {
@@ -395,6 +474,32 @@ namespace CameraView
                 if (h.distance < nearest) nearest = h.distance;
             }
             return nearest;
+        }
+    }
+
+    /// <summary>
+    /// The riding camera's leaf cut-away (B1407): leaves inside a cone from the camera to the rider are not drawn
+    /// (Resources/Style/Leaf.shader reads these), so low branches in a wood don't hide the rider. Two global
+    /// vectors a frame; the shader's test is a few math operations a pixel, cheap on an iPad.
+    /// </summary>
+    public static class ViewCut
+    {
+        static readonly int A = Shader.PropertyToID("_ViewCutA"), B = Shader.PropertyToID("_ViewCutB");
+        static bool on;
+
+        /// <summary>Cut leaves between cam and rider; radius is the cone's width at the rider (meters).</summary>
+        public static void Set(Vector3 cam, Vector3 rider, float radius)
+        {
+            Shader.SetGlobalVector(A, new Vector4(cam.x, cam.y, cam.z, 1f));
+            Shader.SetGlobalVector(B, new Vector4(rider.x, rider.y, rider.z, radius));
+            on = true;
+        }
+
+        public static void Off()
+        {
+            if (!on) return;
+            Shader.SetGlobalVector(A, Vector4.zero);
+            on = false;
         }
     }
 }
