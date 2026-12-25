@@ -1262,11 +1262,11 @@ namespace World.EditorTools
                     if (who == "Gary" || who == "Bea" || who == "Frank" || who == "Gus")
                     {
                         // B511: the shop front from the street, to show the window displays
-                        // Bea's street tree stands between 6.5 m out and her door, so her camera stands in front of
-                        // it and looks up a little, so her sign over the windows is in the frame
-                        bool besideTree = who == "Bea";
-                        var pf = door.position + fwd * (besideTree ? 3.4f : 6.5f) + Vector3.up * 1.7f;
-                        var qf = door.position - fwd * 1.0f + Vector3.up * (besideTree ? 3.0f : 1.6f);
+                        // Bea's street tree stands just right of her door as seen from the street, so her camera steps
+                        // 3 m to the left and looks at her sign, left of the door, with the tree off to the side
+                        var frontStep = Vector3.Cross(Vector3.up, fwd).normalized * (who == "Bea" ? 1f : 0f);
+                        var pf = door.position + fwd * 6.5f + frontStep * 3.0f + Vector3.up * 1.7f;
+                        var qf = door.position - fwd * 1.0f + frontStep * 1.2f + Vector3.up * (who == "Bea" ? 2.6f : 1.6f);
                         cam.transform.position = pf;
                         cam.transform.rotation = Quaternion.LookRotation(qf - pf);
                         Render(cam, Path.Combine(dir, "world-shop-front-" + who.ToLowerInvariant() + ".png"), 1600, 900);
