@@ -1,4 +1,0 @@
-## backlog: Open
-| B1417 | Travelers give directions that match where you are | built, awaiting your check (PR for branch claude/traveler-directions-1798165651) | User → coordinator | 2026-12-24 | "\"the city is a long ride to the northeast\" - said by a traveler on horseback while in the city": news never names the place you are in, says how far and which way a place is from where you stand, errands say which way the person is from you, and travelers are never bound for the place they are in | B790 |
-## decisions: Townsfolk and people
-- **Dec 25 (B1417):** a traveler in the city said "the city is a long ride to the northeast": travelers' news never names the place you are in, and directions are worked out from where you stand (just / a short ride / a good ride / a long ride, and one of eight compass directions).
