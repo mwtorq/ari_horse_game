@@ -5680,10 +5680,19 @@ def desert_street(name, edged=True):
             x = -L / 2 + 0.2
             while x < L / 2 - 0.2:
                 w = rng.uniform(0.3, 0.55)
-                if rng.random() > 0.12:                                 # a gap here and there
-                    m.box("t_stone", (x + w / 2, sgn * (half - 0.1) + rng.uniform(-0.05, 0.05), 0.03 + 0.05),
+                drift = 0.16 * math.sin(x * 0.9 + sgn * 1.7) + rng.uniform(-0.07, 0.07)   # the row wanders
+                if rng.random() > 0.22:                                 # a gap here and there
+                    m.box("t_stone", (x + w / 2, sgn * (half - 0.1 + drift), 0.03 + 0.05),
                           (w - 0.04, rng.uniform(0.22, 0.3), rng.uniform(0.09, 0.14)), rot=(0, 0, rng.uniform(-0.12, 0.12)))
                 x += w + rng.uniform(0.02, 0.12)
+            x = -L / 2                                                  # earth trodden out past the stones
+            while x < L / 2 - 0.3:
+                w = min(rng.uniform(0.6, 1.8), L / 2 - x)
+                if rng.random() > 0.4:
+                    reach = rng.uniform(0.2, 0.7)
+                    m.box("t_street_dirt", (x + w / 2, sgn * (half + reach / 2 - 0.05), -0.072),
+                          (w, reach, 0.2), rot=(0, 0, rng.uniform(-0.1, 0.1)))
+                x += w + rng.uniform(0.2, 1.2)
     return m.finish()
 
 
