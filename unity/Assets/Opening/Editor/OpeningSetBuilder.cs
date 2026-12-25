@@ -258,7 +258,7 @@ namespace Opening.EditorTools
             // (B1151). Made from the game's own rendered city view (Tools/opening/build_nyc_view.py).
             float sideX = m.roomMax != null && m.roomMax.Length >= 3 ? m.roomMax[0] - 0.012f : 2.69f;
             var black = SavedMat("Frame_Black", new Color(0.035f, 0.033f, 0.03f), 0.3f, null);
-            var g = Print(root, "skyline", new Vector3(sideX, 1.58f, 2.25f), 1.05f, 0.6f, black, mat);
+            var g = Print(root, "skyline", new Vector3(sideX, 1.6f, 1.55f), 0.95f, 0.56f, black, mat);
             if (g != null) g.localRotation = Quaternion.Euler(0f, 90f, 0f);    // its face (-z) toward the room (-x)
         }
 
