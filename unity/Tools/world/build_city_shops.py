@@ -987,6 +987,24 @@ def _city_feed(g, rows, hw, hd, fl, cols, H, WT, CEIL_):
     for c in racks:
         pallet_rack(m, g, c.x, c.y, fl)
         cols.append((c.x, c.y, fl + 1.3, 1.4, 1.1, 2.6))
+    # B1370: stacks of hay bales on pallets inside the doors, either side of the walk in, with a price board
+    for sx in (-1, 1):
+        hx, hy = sx * 3.6, -hd + 0.95
+        m.box("t_wood_old", (hx, hy, fl + 0.06), (2.0, 1.0, 0.12))
+        z = fl + 0.12
+        for layer in range(3):
+            for ex in (-0.46, 0.46):
+                if layer == 2 and ex * sx > 0:
+                    continue                                             # the top layer is one bale short, as if some were sold
+                for ey in (-0.23, 0.23):
+                    g.hay_bale(hx + ex, hy + ey, z, 0.0)
+            z += 0.41
+        m.box("t_iron", (hx - sx * 1.15, hy, fl + 0.6), (0.03, 0.03, 1.2))
+        m.box("t_wood_old", (hx - sx * 1.15, hy - 0.02, fl + 1.25), (0.5, 0.03, 0.34))
+        m.box("g_black", (hx - sx * 1.15, hy - 0.04, fl + 1.25), (0.44, 0.01, 0.28))
+        for r in range(2):
+            m.box("t_white", (hx - sx * 1.15, hy - 0.046, fl + 1.31 - r * 0.1), (0.3 - r * 0.08, 0.003, 0.03))
+        cols.append((hx, hy, fl + 0.7, 2.0, 1.0, 1.4))
 
 
 shop_goods.THEMES["feed"] = _city_feed
