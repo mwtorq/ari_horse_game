@@ -82,6 +82,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Every option is unlocked from the start.
 - The game plays in first person on foot, and the camera pulls back to show you in the saddle when you ride.
 - On foot you can sit down: walk up to a chair, bench, stool, sofa or pew anywhere in the game and press Sit, and you sit facing out from it at seated eye height until you press Stand up or walk off.
+  - Chairs at desks and tables in the city's buildings face the table, so you sit down to it and not with your back to it.
   - That includes every seat inside buildings and places: the Grand Hotel's sofas and armchairs, the café and diner chairs and booths, the City Horse Market's benches, rocking chairs and the tiered stands round the sale ring, the Grand Theater's rows, boxes and orchestra chairs, church pews, stadium and arena seats, the rail station's benches, the grandstand, homes' dining chairs, and the mer city's shell stools, benches, theater tiers and the spire lookout's cushion, about 3,860 places in all.
   - A theater seat with someone in it is taken while they are there, and a bench or stool with no back lets you sit facing either way.
   - The build checks that every seat can be sat on, and that no seat is inside its own furniture.
@@ -313,6 +314,8 @@ Each sport has a venue out in the countryside, with a host:
   - Its basketball court has painted keys, free-throw circles and three-point arcs, and its hoops have clear backboards in white frames, open orange rings with nets and padded stanchion bases.
   - Above the ribbon board its drum wall has cream pilasters between the bays, a white rail under the high windows, and championship banners in team colors with a gold star and fringe.
   - The Police Station front desk has a panelled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
+  - The squad room has panelled desks with screens, papers and green lamps, a case board with photos joined by red string, and the mounted unit's saddles on wall racks.
+  - The holding cell is brick, with iron bars from wall to wall, a barred door standing open, a bunk with a mattress and blanket, a bench, and a steel basin and toilet.
   - The police front desk screen, the police entrance glass and the Sports Center trophy case are now clear glass you can see through.
   - The Post Office counter screens, the cinema's snack case and poster frames, the observatory display cases, the bus terminal ticket windows, the stadium box windows and the park café counter case are clear glass too.
   - The Opera House foyer has a coffered ceiling with gilt bosses and a panelled dado along its rose back wall.
@@ -337,6 +340,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its courtroom has wooden pews on each side of a green aisle runner, a bar of turned balusters with an open gate, and counsel tables with papers and green lamps.
   - The jury box has a raised back row behind a panelled rail, the witness stand is a real box with a chair in it, and the judge sits behind a panelled bench under a blue and gold seal of the scales.
   - You can sit in every seat in the courtroom, from the public pews to the judge's chair.
+  - The clerk's office next door has a panelled counter with a marble top and windows lettered RECORDS, PERMITS and DEEDS, each with a clerk behind it, filing cabinets, shelves of bound records, a writing table and a notice board.
   - Its statue of Justice is a robed marble figure, blindfolded in gold, holding up brass scales and a sword point down, on a plinth with a JUSTICE plate.
   - The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
   - The Opera House foyer has a marble floor with small walnut diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
