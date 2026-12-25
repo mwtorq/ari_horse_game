@@ -791,6 +791,7 @@ namespace World.EditorTools
                     ("world-lm-inside-bank", new Vector2(3524.0f, 3287.5f), new Vector2(3524.0f, 3260.0f), 3.5f),
                     ("world-lm-inside-cinema", new Vector2(3521.0f, 2999.0f), new Vector2(3521.0f, 2970.0f), 1.7f),
                     ("world-lm-inside-station", new Vector2(3896.0f, 3135.5f), new Vector2(3896.0f, 3125.5f), 1.9f),
+                    ("world-lm-inside-hospital-reception", new Vector2(3728.0f, 2986.0f), new Vector2(3728.0f, 2995.0f), 2.2f),   // B1425: the sign read mirrored
                     ("world-lm-inside-cathedral", new Vector2(3302.0f, 3560.0f), new Vector2(3302.0f, 3570.0f), 1.9f),
                     ("world-lm-inside-mall", new Vector2(4042.0f, 3926.0f), new Vector2(4042.0f, 3936.0f), 1.9f),
                     ("world-lm-inside-museum", new Vector2(3820.0f, 3565.5f), new Vector2(3820.0f, 3575.5f), 3.7f),
@@ -1172,7 +1173,7 @@ namespace World.EditorTools
                     ("city-street", new Vector3(3043f, 2.0f, 2990f), new Vector3(3043f, 1.5f, 3060f)),
                     // the lit shop boards and landmark letters (B1420)
                     ("town-signs", new Vector3(422f, 1.8f, 27f), new Vector3(410f, 4.5f, 37f)),
-                    ("city-signs", new Vector3(3296f, 2.0f, 3230f), new Vector3(3305f, 4.8f, 3250f)),
+                    ("city-signs", new Vector3(3376f, 2.0f, 3230f), new Vector3(3369f, 4.8f, 3250f)),
                     ("city-bank", new Vector3(3524f, 3.0f, 3340f), new Vector3(3524f, 12f, 3292f)),
                     ("city-cinema", new Vector3(3530f, 2.0f, 3050f), new Vector3(3524f, 9f, 3007f)),
                 };
