@@ -182,6 +182,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Nov 12:** keep older concept sheets beside new ones; show only the latest unless told otherwise.
 - **Nov 12:** the concept gallery stays private; republish ("rebublish") only when asked.
 - **Dec 22:** "images don't help me assess turning": motion is judged on the device, not from stills.
+- **Dec 24, 5:23 PM CST (B1190):** "Vary font and design of all shop and business signs", "Outside and inside signs": every shop and business sign has its own lettering and paint that suit its trade, outside and inside, and no two shops share a font and paint;
+  this replaces Signika on shop signs (B700),
+  while menus, buttons, HUD text and road, place and street signs stay in Signika.
 
 ## 5. World map and places
 
@@ -496,7 +499,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 20 (B327):** no Exit water button; you walk out on flat sand (B325).
   _(Status: built, awaiting your check)_
 - **Dec 23 (B700):** all game text uses one font, Signika (free, SIL Open Font License), picked by the user for being very readable but still distinctive; the same font on iPhone, iPad and Android.
-  User, same day: "use this font for all text in the game", including lettering painted on signs and notices.
+  User, same day: "use this font for all text in the game", ~~including lettering painted on signs and notices~~ (signs replaced Dec 24, 5:24 PM, B1190: see the shop and business signs line below).
   _(Status: built, awaiting your check)_
 - **Dec 23 (B701):** when someone talks to you, their words show in a short speech bubble over their head with their name, at most two lines at a time; tap for more.
   No walls of text.
@@ -518,6 +521,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   The riding HUD covers at most 8% of the screen (15% with the list open), and the middle of the screen stays clear of buttons, on every phone and tablet either way up.
   _(Status: built, awaiting your check)_
 - **Dec 24 (B758):** "After 8pm the \"camp here\" button is in basically the middle of the screen": the world's evening buttons ("Stay the night", "Camp here") go in the right-hand action column above the riding buttons, not on the left edge mid-screen.
+- **Dec 24, 5:24 PM (B1190):** shop and business signs, inside and outside, use varied free fonts and designs, so each place has its own look; this replaces the B700 rule for signs only, and all game and menu text (UI) stays Signika.
+- **Dec 24 (B1170):** every HUD icon, box and bar is drawn through RanchHud.Shape, which draws nothing while a full-screen page (menu, map) covers the HUD, so no money or gem shapes show through.
 
 ## 9. Horse care and needs
 
@@ -982,6 +987,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   This replaces the default of all 440 stills on thread branches.
 - **Dec 24, 3:20 PM CST (B1124):** Main saves its own Android Library cache as well as ongoing, so every download keeps its APK without a cold 60-90 minute import (coordinator's pick over skipping the APK on main).
 - Dec 24, 5:15 PM CST (B1125): The Android Library cache leaves out Library/Bee and Library/Il2cppBuildCache, and main saves its own only when it has none; if eviction goes on, main's Android save is dropped (coordinator's pick).
+- Dec 24, 5:42 PM CST (B1126): The Android build step's time limit is 120 minutes (was 90) and the job's is 145, so a cold import can finish (coordinator's pick).
 
 ## 22. Assets, licenses and secrets
 

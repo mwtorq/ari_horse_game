@@ -131,26 +131,11 @@ def join(objs, name):
     return ob
 
 
-def sign_png(path, text, sub, ground, ink, edge):
-    w, h = 1024, 256
-    im = Image.new("RGB", (w, h), ground)
-    d = ImageDraw.Draw(im)
-    r = random.Random(len(text))
-    for _ in range(900):                                    # worn paint: faint scratches along the board
-        x, y = r.randrange(w), r.randrange(h)
-        c = tuple(max(0, min(255, v + r.randrange(-16, 16))) for v in ground)
-        d.line((x, y, x + r.randrange(20, 160), y + r.randrange(-1, 2)), fill=c, width=1)
-    d.rectangle((10, 10, w - 11, h - 11), outline=edge, width=7)
-    f = ImageFont.truetype(FONT, 104)
-    tw = d.textlength(text, font=f)
-    while tw > w - 90:
-        f = ImageFont.truetype(FONT, f.size - 4)
-        tw = d.textlength(text, font=f)
-    d.text(((w - tw) / 2, 30 if sub else 66), text, font=f, fill=ink)
-    if sub:
-        f2 = ImageFont.truetype(FONT, 50)
-        d.text(((w - d.textlength(sub, font=f2)) / 2, 168), sub, font=f2, fill=ink)
-    im.filter(ImageFilter.GaussianBlur(0.6)).save(path, quality=90)
+def sign_png(path, text, sub, look):
+    """The barn's name board, in its own lettering and paint like every shop board (B1190, Tools/world/sign_styles.py)."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "world"))
+    import sign_styles
+    sign_styles.draw(text, look, 1024, 256, small=sub).save(path, quality=90)
 
 
 def sign(x, y, z, wide, material):
@@ -418,8 +403,10 @@ def juan_extras(W, D, yf, yb, ridge_y, ridge_z, roof_z):
 # ------------------------------------------------------------------ textures, specs, main
 
 rt, tt = "Ranch/Art/Textures/", "World/Art/Textures/Town/"
-sign_png(os.path.join(TEX, "barn_sign_rosa_diff.jpg"), "ROSA'S HORSE SALES", "horses bought and sold", (232, 226, 208), (38, 70, 48), (38, 70, 48))
-sign_png(os.path.join(TEX, "barn_sign_juan_diff.jpg"), "JUAN'S BREEDING BARN", "stallions at stud", (92, 58, 36), (236, 222, 190), (236, 222, 190))
+sign_png(os.path.join(TEX, "barn_sign_rosa_diff.jpg"), "Rosa's Horse Sales", "HORSES BOUGHT & SOLD",
+         dict(style="slab", font="alfa", paint="cream", ink="green", shadow=(16, 40, 26), edge="green", flank="star", wear=0.7))
+sign_png(os.path.join(TEX, "barn_sign_juan_diff.jpg"), "Juan's Breeding Barn", "STALLIONS AT STUD",
+         dict(style="gilt", font="playfair", paint="oxblood", ink="gold", flank="diamond"))
 spec("barn_white", rt + "planks_white_diff.jpg", rt + "planks_white_nor.jpg", (0.95, 0.94, 0.9), 0.08)
 spec("barn_trim", rt + "paint_white_diff.jpg", "", (0.93, 0.92, 0.88), 0.12)
 spec("barn_roof_green", rt + "corrugated_iron_diff.jpg", rt + "corrugated_iron_nor.jpg", (0.36, 0.52, 0.42), 0.28, 0.35, cull="off")
