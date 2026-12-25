@@ -1,3 +1,0 @@
-## backlog: Open
-
-| B1251 | "teleport to Central Park put person in a fountain / a second teleport was outside the fountain" (user, Dec 25) | fix built (world map thread), not yet confirmed on device: far places are switched off with their colliders to save memory, so on a first trip the search for open ground saw only grass where the fountain basin stands. Fast travel now switches on and loads every place within 300 m of the arrival point before the search (RanchMemory.EnsureLand), so the existing checks (no water, no basin, no wall, open 3 m all round) see them at every place | User | 2026-12-25 | Never arrive in a fountain, pond or wall. | B1250 · B1108 |
