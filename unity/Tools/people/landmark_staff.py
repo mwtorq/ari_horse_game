@@ -45,7 +45,20 @@ EXTRA = {
     'm.box("t_wood", (2.0, y1 - 1.0, 0.6 + 0.55)': ([(0.0, 0.45)], 0, None),                            # park pavilion cafe
     'm.box("t_wood", (x, y, 0.5), (5, 2.2, 1.0))': ([(0.75, 1.4)], 0, "sy"),                            # market hall stalls
     'm.box("t_wood", (23.0, 0.0, 0.55)': ([(0.9, 0.0)], -90, None),                                     # market hall cafe
+    'm.box("t_wood", (3.0, y1 - 1.2, F + 0.55), (7.0, 0.7, 1.1))': ([(1.0, 0.75), (5.0, 0.75)], 0, None),  # tavern bar
+    'm.box("t_wood", (xm, y1 - 1.6, 0.55), (xb - xa - 1.5, 0.8, 1.1))': ([(0.0, 0.75)], 0, None),       # tower lobby cafes
+    'm.box("t_wood", (xb - 1.6, (y0 + y1) / 2, 0.55)': ([(0.75, -1.5), (0.75, 1.5)], -90, "sx"),       # hotel lobby bar
+    # build_horse_market.py: the sale office and the coffee counter inside the front doors (the hall is on +y), and
+    # the auctioneer standing in the raised box behind the ring, 1.2 m up, facing the ring
+    'm.box("t_wood", (x0 + 4.0, y0 + 2.4, 0.55), (5.0, 0.8, 1.1))': ([(0.0, -0.95)], 180, None),
+    'm.box("t_wood_old", (x1 - 4.0, y0 + 2.4, 0.55), (5.0, 0.8, 1.1))': ([(0.0, -0.95)], 180, None),
+    'm.box("t_wood_old", (rcx, ay, 0.6), (5.0, 2.2, 1.2))': ([(0.0, 0.2)], 0, None, 1.2),
 }
+# Fixed points (Blender x, y, floor z, facing) where the counter has no builder line to key on: the zoo gate's two
+# ticket booths, hollowed out with a street window by the interiors work (PR 920).
+FIXED = {"LM_Zoo": [(-11.0, -61.6, 0.39, 0.0), (11.0, -61.6, 0.39, 0.0)]}
+# the other world scripts whose landmarks are walked through: file -> the line its own build is started from
+MORE = {"build_horse_market.py": '\nL["main"]()'}
 
 DESKS = []
 
@@ -71,11 +84,12 @@ def main():
         return real_show(m, x, y, z, w=w, d=d, **kw)
 
     ns["showcase"] = showcase
-    lines = src.split("\n")
+    lines = {"build_landmarks.py": src.split("\n")}
     found = {k: 0 for k in EXTRA}
 
     def spec_at(frame):
-        text = lines[frame.f_back.f_lineno - 1] if frame.f_back.f_code.co_filename == "build_landmarks.py" else ""
+        fl = lines.get(frame.f_back.f_code.co_filename)
+        text = fl[frame.f_back.f_lineno - 1] if fl else ""
         for k in EXTRA:
             if k in text:
                 return k
@@ -83,7 +97,8 @@ def main():
 
     def clerks(key, cx, cy, z):
         found[key] += 1
-        pts, face, mode = EXTRA[key]
+        pts, face, mode = EXTRA[key][:3]
+        z += EXTRA[key][3] if len(EXTRA[key]) > 3 else 0.0
         for dx, dy in pts:
             f = face
             if mode == "sy":
@@ -92,29 +107,40 @@ def main():
                 dx, f = (dx, -90) if cx > 0 else (-dx, 90)
             DESKS.append((cur["m"], cx + dx, cy + dy, z, f, 0.0))
     out = {}
-    for name, (title, f) in ns["LANDMARKS"].items():
-        ns["clear"]()
-        cur["m"] = name
-        m = ns["Mesh"](name)
-        box, cyl = m.box, m.cyl
+    builds = [ns]
+    for fname, cut in MORE.items():
+        s2 = open(os.path.join(WORLD, fname)).read()
+        s2 = s2[:s2.index(cut)]
+        lines[fname] = s2.split("\n")
+        n2 = {"__file__": os.path.join(WORLD, fname), "__name__": fname[:-3]}
+        exec(compile(s2, fname, "exec"), n2)
+        builds.append(n2["L"])
+    for b in builds:
+        for name, (title, f) in b["LANDMARKS"].items():
+            ns["clear"]()
+            cur["m"] = name
+            m = ns["Mesh"](name)
+            box, cyl = m.box, m.cyl
 
-        def box_(mat, c, sz, rot=(0, 0, 0), box=box):
-            k = spec_at(sys._getframe())
-            if k:
-                clerks(k, c[0], c[1], c[2] - sz[2] / 2)
-            return box(mat, c, sz, rot)
+            def box_(mat, c, sz, rot=(0, 0, 0), box=box):
+                k = spec_at(sys._getframe())
+                if k:
+                    clerks(k, c[0], c[1], c[2] - sz[2] / 2)
+                return box(mat, c, sz, rot)
 
-        def cyl_(mat, c, *a, cyl=cyl, **kw):
-            k = spec_at(sys._getframe())
-            if k:
-                clerks(k, c[0], c[1], 0.0)
-            return cyl(mat, c, *a, **kw)
+            def cyl_(mat, c, *a, cyl=cyl, **kw):
+                k = spec_at(sys._getframe())
+                if k:
+                    clerks(k, c[0], c[1], 0.0)
+                return cyl(mat, c, *a, **kw)
 
-        m.box, m.cyl = box_, cyl_
-        try:
-            f(m)
-        except Exception as e:                       # a builder that needs exported parts: its desks are kept
-            print("SKIP", name, type(e).__name__, e)
+            m.box, m.cyl = box_, cyl_
+            try:
+                f(m)
+            except Exception as e:                       # a builder that needs exported parts: its desks are kept
+                print("SKIP", name, type(e).__name__, e)
+    for name, pts in FIXED.items():
+        out.setdefault(name, []).extend(pts)
     for k, n in found.items():
         if n == 0:
             print("NOT FOUND", k)
