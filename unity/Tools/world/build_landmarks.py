@@ -3227,6 +3227,21 @@ def cinema(m):
         for sx in (-1, 1):
             m.box("t_red", (x + sx * 0.62, ly1 - 0.1, 1.3), (1.18, 0.06, 2.5))
             m.cyl("g_gold", (x + sx * 0.12, ly1 - 0.14, 1.2), 0.04, 0.5, sides=6)
+            lx = x + sx * 0.62                                     # B1273: buttoned leather with a brass stud border
+            for r in range(8):
+                for c in range(3):
+                    bu = -0.36 + c * 0.36 + (0.18 if r % 2 else 0.0)
+                    if abs(bu) < 0.45:
+                        m.cyl("t_red", (lx + bu, ly1 - 0.13, 0.35 + r * 0.28), 0.022, 0.02, sides=6, rot=RXq(90))
+                        m.cyl("g_black", (lx + bu, ly1 - 0.135, 0.35 + r * 0.28), 0.01, 0.02, sides=6, rot=RXq(90))
+            for r in range(9):
+                for u in (-0.53, 0.53):
+                    m.cyl("g_gold", (lx + u, ly1 - 0.135, 0.15 + r * 0.29), 0.016, 0.02, sides=6, rot=RXq(90))
+            for q in range(6):
+                for zz in (0.1, 2.5):
+                    m.cyl("g_gold", (lx - 0.45 + q * 0.18, ly1 - 0.135, zz), 0.016, 0.02, sides=6, rot=RXq(90))
+            m.cyl("g_gold", (lx, ly1 - 0.14, 1.95), 0.17, 0.03, sides=16, rot=RXq(90))   # a porthole
+            m.cyl("t_pane", (lx, ly1 - 0.16, 1.95), 0.13, 0.03, sides=16, rot=RXq(90))
         m.box("t_white", (x, ly1 - 0.08, 2.95), (1.4, 0.03, 0.3))
         text(m, "SCREEN " + ("A" if x < 0 else "B"), x, ly1 - 0.12, 2.95, 0.18, "g_black", depth=0.02)
     # the candy counter between the screen doors: a glass case of sweets and the popcorn machine
