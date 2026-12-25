@@ -1,4 +1,0 @@
-## backlog: Open
-
-| B1437 | Trapper's Cabin can be entered: "Trappers Cabin can't be entered - all landmarks should be enterable", then "can't enter trapper's cabin" on build 2493 (user, Dec 25) | fix built (world map thread), not yet confirmed on device: build 2493 had the walk-in cabin (PR 1003), but its porch steps rose 0.32 m, just under the player's 0.35 m step offset. A real CharacterController loses its 0.04 m skin width from that, so a player could stall at the steps. The steps now rise 0.21 m, and the door is 1.6 m wide. The lighthouse steps (now 0.2 m) and the depot steps (now 0.225 m) got the same treatment. |
-| B1438 | Every landmark can be entered, checked by the build | built (world map thread): the check now walks the player's real body, skin included: 0.34 m round, 1.83 m tall, climbing steps under 0.31 m. Before, it used a 0.3 m body that climbed 0.35 m, so Trapper's Cabin passed although a player on a phone was stopped. |
