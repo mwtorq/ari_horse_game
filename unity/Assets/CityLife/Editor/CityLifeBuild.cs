@@ -19,15 +19,16 @@ namespace CityLife.EditorTools
         const string PropsFile = "Assets/World/Data/props.json";
         const string WorldFile = "Assets/World/Data/world.json";
         const string VehPrefabs = "Assets/World/Generated/Prefabs/Town_";
-        const int CarPool = 14, WalkerPool = 24;
+        const int CarPool = 14, WalkerPool = 32;
         const float Cell = 74f;
         const float SideIn = 29.4f;                 // sidewalk walk line from the block center (paving edge at 30)
         static readonly string[] CarPaints = { "taxi", "silver", "navy", "taxi", "white", "maroon", "black", "taxi", "sage" };   // three yellow cabs (B1055)
         static readonly string[] TruckPaints = { "white", "forest", "red", "gray", "navy", "tan" };
-        // City clothes first: office workers, then everyday city outfits and two children.
-        static readonly string[] Bodies = { "Business_Female_01", "Business_Male_01", "Business_Female_02", "Business_Male_02",
-            "Business_Female_03", "Business_Male_03", "Female_Adult_02", "Male_Adult_17", "Female_Adult_15", "Male_Adult_09",
-            "Female_Adult_17", "Business_Male_04", "Female_Child_02", "Male_Child_02" };
+        // City clothes first: office workers, then everyday city outfits, with a child after every three grown-ups
+        // (B1416), so the first 22 (3 GB devices) hold as many children for their size as all 32.
+        static readonly string[] Bodies = { "Business_Female_01", "Business_Male_01", "Business_Female_02", "Female_Child_02",
+            "Business_Male_02", "Business_Female_03", "Business_Male_03", "Male_Child_02", "Female_Adult_02", "Male_Adult_17",
+            "Female_Adult_15", "Female_Child_01", "Male_Adult_09", "Female_Adult_17", "Business_Male_04", "Male_Child_01" };
 
         [Serializable] class Prop { public string m; public float x, y, z; }
         [Serializable] class Landmark { public string name, model; public float x, z; public int blocks; }
@@ -200,9 +201,10 @@ namespace CityLife.EditorTools
             cl.cars = pool.ToArray();
             int zones = CitySound(life.transform, center, blocks);
             cl.walkers = BuildWalkers(life.transform);
+            int kids = PlayKids(world);
             Debug.Log($"[CityLife] street map: {blocks.Count} blocks, {cl.nodes.Length} crossings, {cl.segA.Length} streets ({blockedStreets} streets blocked by buildings or joined blocks), " +
                       $"{cl.corners.Length} sidewalk corners, {walks.Count(w => !w.cross)} sidewalk sides, {walks.Count(w => w.cross)} street crossings; " +
-                      $"{cl.cars.Length} cars and buses, {cl.walkers.Length} walkers, {zones} city sound zones, {shelters} bus shelters; road y {roadY:0.00}, sidewalk y {walkY:0.00}");
+                      $"{cl.cars.Length} cars and buses, {cl.walkers.Length} walkers, {zones} city sound zones, {shelters} bus shelters, {kids} children and parents at the park, library and museum; road y {roadY:0.00}, sidewalk y {walkY:0.00}");
         }
 
         static Vector2Int Grid(Vector2 c, float x, float z) => new Vector2Int(Mathf.RoundToInt((x - c.x) / Cell), Mathf.RoundToInt((z - c.y) / Cell));
@@ -877,6 +879,80 @@ namespace CityLife.EditorTools
             return list.ToArray();
         }
 
+        // ------------------------------------------------------------------ kids at play (B1416)
+
+        // Little groups of children, each with a grown-up close by, who stay round one spot by day (PersonWander keeps
+        // them there and sends them home in the evening): on the lawns round the Central Park Pavilion, and in front of
+        // the Public Library and the City Museum. (x, z, children, grown-ups)
+        static readonly Vector4[] PlaySpots =
+        {
+            new Vector4(3709f, 3584f, 3, 1), new Vector4(3690f, 3548f, 2, 1), new Vector4(3730f, 3545f, 2, 1),
+            new Vector4(3598f, 3612f, 2, 1), new Vector4(3820f, 3538f, 2, 1),
+        };
+        static readonly string[] KidBodies = { "Female_Child_01", "Male_Child_01", "Female_Child_02", "Male_Child_02" };
+        static readonly string[] ParentBodies = { "Female_Adult_02", "Male_Adult_09", "Female_Adult_15", "Male_Adult_17", "Female_Adult_17" };
+        public const string KidsRoot = "CityKids";
+
+        static int PlayKids(Transform world)
+        {
+            string dir = People.EditorTools.PeopleBuilder.PrefabDir;
+            GameObject Load(string b) => AssetDatabase.LoadAssetAtPath<GameObject>($"{dir}/Background_{b}.prefab");
+            var parent = world != null ? world : null;
+            var root = new GameObject(KidsRoot).transform;
+            root.SetParent(parent, false);
+            root.position = new Vector3(3709f, 0f, 3561f);
+            var rnd = new System.Random(1416);
+            int placed = 0, kid = 0, grown = 0;
+            foreach (var sp in PlaySpots)
+            {
+                Vector3 c = new Vector3(sp.x, 0f, sp.y);
+                for (int k = 0; k < (int)sp.z + (int)sp.w; k++)
+                {
+                    bool child = k < (int)sp.z;
+                    var prefab = child ? Load(KidBodies[kid++ % KidBodies.Length]) : Load(ParentBodies[grown++ % ParentBodies.Length]);
+                    if (prefab == null) continue;
+                    float ang = (float)rnd.NextDouble() * Mathf.PI * 2f, r = child ? 1.5f + (float)rnd.NextDouble() * 3f : 4.5f;
+                    Vector3 p = c + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * r;
+                    if (!Ground(ref p)) continue;
+                    var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
+                    PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                    go.name = "CityKid_" + (placed + 1) + "_" + prefab.name.Replace("Background_", "");
+                    float yaw = Mathf.Atan2(c.x - p.x, c.z - p.z) * Mathf.Rad2Deg + (float)rnd.NextDouble() * 60f - 30f;
+                    go.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
+                    go.transform.localScale = Vector3.one * (1f + ((float)rnd.NextDouble() * 2f - 1f) * (child ? 0.06f : 0.045f));
+                    if (placed % 3 == 1) People.EditorTools.CastPlacer.Outfit(go, "v" + (1 + placed % 2));
+                    var tint = go.AddComponent<People.PersonTint>();
+                    tint.hair = (float)rnd.NextDouble() * 2f - 1f;
+                    var w = go.GetComponent<People.PersonWander>();
+                    if (w != null)
+                    {
+                        // Children run about a wider patch; the grown-up keeps near and watches.
+                        w.radius = child ? 5f : 2.5f;
+                        w.hours = People.PersonWander.HoursFor(child ? "" : "background", child, 1416 + placed);
+                        if (!child) w.hours = new Vector2(w.hours.x, Mathf.Min(w.hours.y, 18.5f));
+                    }
+                    placed++;
+                }
+            }
+            return placed;
+        }
+
+        /// <summary>Lawn or paving under p: the highest hit that isn't a roof or awning (more than 1.5 m above the
+        /// city paving), so a child never stands on top of something.</summary>
+        static bool Ground(ref Vector3 p)
+        {
+            float best = float.NegativeInfinity;
+            foreach (var h in Physics.RaycastAll(new Vector3(p.x, 80f, p.z), Vector3.down, 120f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.collider.GetComponentInParent<Animator>() != null) continue;
+                if (h.point.y > 36.4f) continue;
+                if (h.point.y > best) best = h.point.y;
+            }
+            if (float.IsNegativeInfinity(best)) return false;
+            p.y = best;
+            return true;
+        }
+
         // ------------------------------------------------------------------ CI stills
 
         /// <summary>city-life-street.png (eye level along a downtown street), city-life-crossing.png (over a crossing)
@@ -887,7 +963,7 @@ namespace CityLife.EditorTools
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
             var cam = Camera.main;
             if (cl == null || cam == null || cl.nodes.Length == 0) { Debug.Log("[CityLife] stills skipped"); return; }
-            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png", "city-life-bus.png", "city-life-shelter.png" };
+            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png", "city-life-bus.png", "city-life-shelter.png", "city-life-kids.png", "city-life-kids-before.png" };
             if (!names.Any(n => Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, n)))) return;
             // The crossing nearest the city center with streets on all four sides.
             int node = -1; float best = float.MaxValue;
@@ -934,10 +1010,23 @@ namespace CityLife.EditorTools
                     (CityLife.Flat(Vector3.Lerp(cl.CornerPos(cl.walkA[e]), cl.CornerPos(cl.walkB[e]), 0.5f) - c0).magnitude < 60f)).ToList();
                 var rnd = new System.Random(1051);
                 int wi = 0;
-                for (int k = 0; k < 18 && near.Count > 0 && wi < cl.walkers.Length; k++)
+                CityWalker grownUp = null;
+                for (int k = 0; k < 24 && near.Count > 0 && wi < cl.walkers.Length; k++)
                 {
                     var w = cl.walkers[wi++];
                     if (w == null) continue;
+                    if (w.child && grownUp != null)
+                    {
+                        // Children walk beside a parent (B1416).
+                        w.gameObject.SetActive(true);
+                        w.Follow(grownUp);
+                        w.leader = null; grownUp.follower = null;
+                        Bake(w.GetComponent<Animator>(), (float)rnd.NextDouble(), baked, hidden);
+                        grownUp = null;
+                        continue;
+                    }
+                    if (w.child) continue;
+                    grownUp = w;
                     int e = near[k % near.Count];
                     bool fwd = rnd.Next(2) == 0;
                     // Nearer the crossing end of each side, where the camera looks.
@@ -1032,6 +1121,22 @@ namespace CityLife.EditorTools
                     cam.transform.LookAt(curb + r * 1.5f - d * 2f + Vector3.up * 1.3f);
                     Render(render, cam, dir, names[4]);
                     NightStill(render, cam, dir, shotBus);
+                }
+                // Children at play on the lawn north of the Central Park Pavilion, with and without them (B1416).
+                var kids = GameObject.Find(KidsRoot);
+                if (kids != null)
+                {
+                    Vector3 at = new Vector3(PlaySpots[0].x, 0f, PlaySpots[0].y);
+                    Ground(ref at);
+                    cam.fieldOfView = 50f;
+                    cam.transform.position = at + new Vector3(-6f, 1.6f, 9f);
+                    cam.transform.LookAt(at + Vector3.up * 0.8f);
+                    kids.SetActive(false);
+                    Render(render, cam, dir, names[6]);
+                    kids.SetActive(true);
+                    float k = 0f;
+                    foreach (var a in kids.GetComponentsInChildren<Animator>(true)) { Bake(a, k, baked, hidden); k += 0.37f; }
+                    Render(render, cam, dir, names[5]);
                 }
             }
             catch (Exception e) { Debug.LogWarning("[CityLife] stills failed: " + e); }
