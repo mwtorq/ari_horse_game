@@ -1512,7 +1512,7 @@ def bank(m):
     m.box("t_wood_old", (0, 0, F + 0.022), (iw - 0.2, id_ - 0.2, 0.004))
     tile_floor(m, -iw / 2 + 0.9, iw / 2 - 0.9, -id_ / 2 + 0.9, id_ / 2 - 0.9, F + 0.02, step=1.5)
     room_shade(m, -iw / 2, iw / 2, -id_ / 2, id_ / 2, F)                  # B1038: dimmer edges and corners
-    m.box("t_ceiling", (0, 0, top + 0.1), (iw, id_, 0.2))
+    m.box("t_hall_ceiling", (0, 0, top + 0.1), (iw, id_, 0.2))   # B1038: lit-looking (unlit plaster)
     for sx in (-1, 1):
         m.box("t_wall_sage", (sx * (iw / 2 - 0.02), 0, F + HALL / 2), (0.03, id_, HALL))
         wainscot(m, 'y', sx * (iw / 2 - 0.035), -id_ / 2, id_ / 2, F, h=1.4, sgn=-sx)       # panelled walnut dado
@@ -1965,7 +1965,7 @@ def dept_store(m):
     bay = (w - 7.2) / 6
     doors = [(0.0, 4.0, 3.4), (-2 * bay, 2.4, 3.0), (2 * bay, 2.4, 3.0)]
     x0, x1, y0, y1 = hall(m, "LM_DeptStore", w, d, 0.0, GH, doors, outer="c_concrete", inner="t_wall_butter",
-                          floor="t_plaster", ceil="t_ceiling", T=0.45, lamps=[(-12, -6, 3.6), (12, -6, 3.6), (0, 6, 3.6), (0, -14, 3.6), (-19, 2, 3.6), (19, 2, 3.6)])
+                          floor="t_plaster", ceil="t_hall_ceiling", T=0.45, lamps=[(-12, -6, 3.6), (12, -6, 3.6), (0, 6, 3.6), (0, -14, 3.6), (-19, 2, 3.6), (19, 2, 3.6)])
     tile_floor(m, x0, x1, y0, y1, 0.02, step=1.2)
     room_shade(m, x0, x1, y0, y1, 0.0)                                    # B1038: dimmer edges and corners
     m.box("c_fac_tile", (0, 0, GH + 0.5 + (h - GH - 0.5) / 2), (w, d, h - GH - 0.5))
@@ -4087,7 +4087,7 @@ def benches(m, x, y, z, n, gap=2.6, axis='x', w=2.2):
 def lm_station_in(m):
     doors = [(0.0, 3.2, 4.2), (-12.0, 2.4, 3.4), (12.0, 2.4, 3.4)]
     x0, x1, y0, y1 = hall(m, "LmStation", 44, 18, 0.0, 11.5, doors, outer="t_brick", inner="t_plaster_ochre",
-                          floor="t_floor_check", ceil="t_ceiling", T=0.5, top=0.5, back=[(-10.0, 3.0, 3.4), (10.0, 3.0, 3.4)],
+                          floor="t_floor_check", ceil="t_hall_ceiling", T=0.5, top=0.5, back=[(-10.0, 3.0, 3.4), (10.0, 3.0, 3.4)],
                           lamps=[(-11, 0, 8.0), (11, 0, 8.0), (0, 0, 8.0), (-15.0, 4.5, 4.0), (15.0, -3.0, 4.0)])
     for k in range(12):                                           # the barrel roof: a half round of slates over the hall
         t = math.pi * (k + 0.5) / 12
@@ -5184,7 +5184,7 @@ def lm_hospital_in(m):
 def lm_mall_in(m):
     doors = [(0.0, 4.0, 3.4), (-6.0, 2.4, 3.0), (6.0, 2.4, 3.0)]
     x0, x1, y0, y1 = hall(m, "LmMall", 56, 44, 0.0, 11.5, doors, outer="c_fac_concrete", inner="t_wall_butter",
-                          floor="t_plaster", ceil="t_ceiling", T=0.5, cy=4.0, top=0.5,
+                          floor="t_plaster", ceil="t_hall_ceiling", T=0.5, cy=4.0, top=0.5,
                           lamps=[(0, -8.0, 9.0), (0, 8.0, 9.0), (0, 20.0, 7.0), (-10.5, 4.0, 8.6), (10.5, 4.0, 8.6), (0.0, -15.0, 4.5)])
     # big pale stone tiles with fine grout lines and a darker border, instead of the checkerboard every hall had
     for k in range(1, int((x1 - x0) / 1.6)):
@@ -5213,7 +5213,7 @@ def lm_mall_in(m):
         wall_y(m, "t_wall_butter", sx * SX, Y0, Y1, 0.0, 5.0, 0.3, gaps)
         wall_x(m, "t_wall_butter", Y0, min(sx * SX, sx * (x1 - 0.01)), max(sx * SX, sx * (x1 - 0.01)), 0.0, 5.0, 0.3)
         wall_x(m, "t_wall_butter", Y1, min(sx * SX, sx * (x1 - 0.01)), max(sx * SX, sx * (x1 - 0.01)), 0.0, 5.0, 0.3)
-        m.box("t_ceiling", (sx * (SX + x1) / 2, (Y0 + Y1) / 2, 5.15), (x1 - SX, Y1 - Y0, 0.3))
+        m.box("t_hall_ceiling", (sx * (SX + x1) / 2, (Y0 + Y1) / 2, 5.15), (x1 - SX, Y1 - Y0, 0.3))   # B1038: lit-looking
         for k in range(N):
             yc = Y0 + (k + 0.5) * step
             if k:
@@ -5306,6 +5306,18 @@ def lm_mall_in(m):
             m.cyl("g_black", (sx * 5.8, y, 0.0), 0.25, 0.8, sides=10)
     for k, word in enumerate(("PIZZA", "TACOS", "NOODLES")):
         text(m, word, -14.0 + k * 14.0, y1 - 0.16, 3.0, 0.4, "t_white", depth=0.01)
+    # B1038: the tall end wall over the food court (Unity stills: a bare butter wall): the mall's name in brass on a
+    # dark band, a big clock, and two tall windows of daylight in iron frames
+    m.box("g_black", (0, y1 - 0.08, 9.9), (13.0, 0.1, 1.2))
+    text(m, "WESTGATE MALL", 0, y1 - 0.15, 9.9, 0.7, "g_gold", depth=0.02)
+    clock(m, "LmMall", (0, y1 - 0.1, 7.4), '-y', 1.1)
+    for wx in (-9.0, 9.0):
+        m.box("t_iron", (wx, y1 - 0.07, 7.6), (2.9, 0.04, 4.4))
+        m.box("lamp_glass", (wx, y1 - 0.09, 7.6), (2.6, 0.03, 4.1))
+        for q in range(3):
+            m.box("t_iron", (wx - 0.87 + q * 0.87, y1 - 0.11, 7.6), (0.05, 0.03, 4.1))
+        m.box("t_iron", (wx, y1 - 0.11, 8.3), (2.6, 0.03, 0.05))
+        glow(m, wx, y1 - 0.06, 7.6, 3.2, axis='y', sgn=-1, layers=6)       # daylight on the wall round it
     # B1033: an upper level of shops over the ground-floor ones, seen from the concourse: a walkway on the shop roofs
     # behind a glass balustrade with a steel handrail, a fascia under its edge, and a row of glazed upper shopfronts
     # with lit name boards, shelves of goods and a ceiling of light panels; and a long skylight down the concourse
@@ -5327,7 +5339,7 @@ def lm_mall_in(m):
         wall_y(m, "t_wall_butter", fx, Y0, Y1, UZ, 11.5, 0.3, gaps)
         bx_ = sx * (SX + UX + UD)
         m.box("t_wall_butter", (bx_, (Y0 + Y1) / 2, UZ + 1.6), (0.2, Y1 - Y0, 3.2))
-        m.box("t_ceiling", (sx * (SX + UX + UD / 2), (Y0 + Y1) / 2, UZ + 3.3), (UD + 0.3, Y1 - Y0, 0.2))
+        m.box("t_hall_ceiling", (sx * (SX + UX + UD / 2), (Y0 + Y1) / 2, UZ + 3.3), (UD + 0.3, Y1 - Y0, 0.2))
         m.box("t_plaster", (sx * (SX + UX + UD / 2), (Y0 + Y1) / 2, UZ + 0.01), (UD, Y1 - Y0, 0.02))
         for k in range(N + 1):
             wall_y_y = Y0 + k * step
@@ -6856,7 +6868,7 @@ def city_hall_in(m):
     w, d, F, HH, T = 38.0, 24.0, 1.1, 6.0, 0.5
     doors = [(-2.0, 2.0, 3.8), (2.0, 2.0, 3.8), (-12.0, 1.8, 3.2), (12.0, 1.8, 3.2)]
     x0, x1, y0, y1 = hall(m, "LM_CityHall", w, d, F, HH, doors, outer="t_plaster", inner="t_wall_butter",
-                          floor="t_plaster", ceil="t_ceiling", T=T, base="t_stone", top=0.5, door_frame="t_trim",
+                          floor="t_plaster", ceil="t_hall_ceiling", T=T, base="t_stone", top=0.5, door_frame="t_trim",
                           lamps=[(0, -4, 4.6), (-12, 2, 4.4), (12, 2, 4.4), (0, 6.5, 4.4)])
     tile_floor(m, x0, x1, y0, y1, F + 0.02, step=1.3)                     # marble slabs, not a checkerboard
     for rx0, rx1 in ((x0, -7.0), (-7.0, 7.0), (7.0, x1)):                 # B1038: dimmer edges and corners per room
@@ -6993,6 +7005,8 @@ def city_hall_in(m):
             m.box("t_trim", (-(x1 - 0.06), y, F + 2.0 + dz), (0.05, 3.6, 0.06))
         for dy in (-1.8, 1.8):
             m.box("t_trim", (-(x1 - 0.06), y + dy, F + 3.3), (0.05, 0.06, 2.66))
+    for k, y in enumerate((-8.0, -2.7, 2.6)):                            # B1038: a painting of the city's history
+        painting(m, -(x1 - 0.06), y, F + 3.3, 2.0, 1.3, axis='y', sgn=1, seed=9 + 3 * k)   # in each frame (landscapes)
     coffered(m, -(x1 - 0.1), -(RX + 0.2), y0 + 0.1, y1 - 0.1, F + HH, 3, 6, rosette=None)   # council ceiling
     runner(m, cxm, (y0 + 0.6 + y1 - 3.2) / 2, F, 11.0, y1 - 3.2 - y0 - 0.6, field="g_leather", motif=False)   # chamber carpet
     m.box("t_wood_old", (cxm, y1 - 1.6, F + 0.12), (8.0, 3.0, 0.24))            # the dais

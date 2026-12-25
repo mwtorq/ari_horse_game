@@ -549,6 +549,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1231):** notices that move off a button stay near their own edge or banner zone and never move into the middle of the screen, where the player and the horse are ("we don't necessarily want text blurbs right in the middle of the game/player space"); they narrow and wrap instead.
 - **Dec 25 (B1233, B1234):** the no-overlap rule (B1402) covers text on text and button on button too.
 - **Dec 25 (B1232):** the HUD check stills fail the build when any words sit on a button or on other words, or two buttons cover each other, at iPhone, iPad and Android sizes held either way, and when the open-panel rule (B1424) breaks.
+- **Dec 25, 3:38 AM (B1439):** on foot, the rider can sit on any chair or bench in the game with a Sit button.
 
 ## 9. Horse care and needs
 
@@ -1041,6 +1042,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 3:20 PM CST (B1124):** Main saves its own Android Library cache as well as ongoing, so every download keeps its APK without a cold 60-90 minute import (coordinator's pick over skipping the APK on main).
 - Dec 24, 5:15 PM CST (B1125): The Android Library cache leaves out Library/Bee and Library/Il2cppBuildCache, and main saves its own only when it has none; if eviction goes on, main's Android save is dropped (coordinator's pick).
 - Dec 24, 5:42 PM CST (B1126): The Android build step's time limit is 120 minutes (was 90) and the job's is 145, so a cold import can finish (coordinator's pick).
+- **Dec 25, 3:49 AM:** "Readme says through pr 494?": the README's "Status as of ...
+  (through PR N)" line moves to each merged PR on its own, in the fold-docs job after every merge into `ongoing` (`tools/docs/readme_status.py`).
+- **Dec 25, 3:51 AM (B1440):** "Use subbullets to describe things in readme instead of large walls of text" and "Do not cut content": README features are short bullets, each further sentence a sub-bullet, with nothing dropped.
 
 ## 22. Assets, licenses and secrets
 
