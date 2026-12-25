@@ -407,6 +407,14 @@ def grave(G, kind):
         _prism = G["_prism"]
         _prism(m, "t_menhir", (0, 0, 1.0), 0.55, 0.1, 0.16)
         m.box("t_menhir", (0, 0.95, 0.06), (0.7, 1.9, 0.12))
+        m.box("g_soil", (0, 1.0, 0.125), (0.56, 1.66, 0.02))                                # a planted grave bed in the curb
+        frng = random.Random(1029)
+        for k in range(9):
+            fx, fy = frng.uniform(-0.2, 0.2), frng.uniform(0.25, 1.75)
+            _blob(m, "g_leaf", (fx, fy, 0.17), (0.09, 0.09, 0.06), frng, jitter=0.3, subdiv=0)
+            for j in range(3):
+                _blob(m, frng.choice(("t_red", "t_petal", "t_red")), (fx + frng.uniform(-0.06, 0.06), fy + frng.uniform(-0.06, 0.06), 0.23),
+                      (0.025, 0.025, 0.018), frng, jitter=0.2, subdiv=0)
     rng = random.Random({"Round": 31, "Cross": 32, "Slab": 33}[kind])                     # weathering: moss at the foot,
     wide = 0.5 if kind == "Cross" else 0.7                                                  # lichen spots on both faces
     for k in range(6):
