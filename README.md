@@ -456,6 +456,7 @@ Each sport has a venue out in the countryside, with a host:
 - The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
 - Townsfolk and city people have matte skin, hair and clothes in daylight, with no wet or plastic sheen.
   - The townsfolk's hair shows single strands that catch the light, and its ends are cut into strand tips instead of a smooth edge.
+  - Abby's bob and Arianna's ponytail are layered with long, flat locks of fine strands that follow the way the hair falls, all inside the hair's own outline.
 - Nobody's head tips over to one side as they talk.
 - Their hands rest in a loose, natural curl at their sides, fingers together and bent gently toward the palm and the thumb alongside.
 - Their hair has soft edges instead of hard cut-out strands, and stays full rather than thinning to wisps a few metres away.
