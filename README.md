@@ -90,7 +90,7 @@ On any day you choose what to do.
 **The core loop**
 1. **Care:** feed, water, brush, wash and muck out after your horses.
    A well-kept horse is happy and performs.
-   A hungry or thirsty horse won't sprint.
+   A hungry or thirsty horse won't sprint, except in a race lap or barrel round.
 2. **Ride and train:** take your horses out across the land.
    Galloping builds a horse's speed, and clean jumps build its jumping.
    Practice dressage moves anywhere, then ride a marked dressage test.
@@ -132,9 +132,12 @@ There are 33 breeds, from a tiny Falabella to a Shire, six of them common and th
 Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 Wild herds roam the open land a short ride from the ranch.
 A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
-Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home to keep it.
+Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home or send it home to a stall from wherever you are to keep it.
+The horse you look at is the one you stroke or get on, and your own horses hang back a few strides while you are with a wild one.
 Rosa's Horse Sales in town has new horses every few days.
 Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
+A horse you turn out in the home pasture stays out there: it never walks into the barn on its own, and when it gets thirsty it waits by the pasture gate for you to bring it in.
+When you go to bed, at home, at an inn or in camp, every horse of yours is put in its stall for the night, pasture horses too; away from home, the horse you have with you stays by you.
 
 **Shows and championships**
 Each sport has a venue out in the countryside, with a host:
@@ -258,9 +261,13 @@ Farther out:
   The Majestic Cinema's lobby has a picture-palace carpet with a dark border, a gold pinstripe and small gold and blue lozenges.
   The aquarium's ocean tunnel has a blue mosaic walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
   St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
+  Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
+  The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door are plastered with a stone plinth.
   The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
   In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
   The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
+  Its back bar holds rows of green, amber, clear and ruby bottles under a green OLD HORSESHOE board with gilt letters, and the bar stools stand on three legs with brass foot rings beside a brass foot rail.
+  Iron lanterns with glass sides and pointed caps hang from the beams.
   The Sports Center arena has folding seats with backs on stems in its stands and a colored ribbon board around the drum.
   The Police Station front desk has a panelled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
   The police front desk screen, the police entrance glass and the Sports Center trophy case are now clear glass you can see through.
@@ -281,12 +288,17 @@ Farther out:
   The Courthouse hall has stone tiles with slate diamonds across its whole floor and a patterned red runner to the bench.
   The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
   The Opera House foyer has a marble floor with slate diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
+  Its doors to the stalls are pairs of padded red leather leaves in oak frames, studded in brass, with round windows, push plates and moulded architraves under gilt STALLS signs.
+  Pilasters, framed posters and brass sconces with lit globes stand between them under the balcony, and the runner has a dark border.
   The four tower lobbies (Liberty Tower, Harbor Point, Crown Hotel, Downtown Office Tower) and the City Museum halls have darker grout and small slate diamonds in their stone floors.
   The Post Office hall floor has dark slate diamonds at the tile corners and darker grout, and each clerk window is lettered STAMPS, PARCELS, LETTERS, MONEY or INQUIRIES.
   The Ice Rink's skate hut has lockers with vents, handles and door seams, paper cups by the cocoa urn, and clear front windows.
+  Its walls have a panelled oak dado under warm cream plaster with a picture rail, instead of rough planks floor to ceiling, and the lacing benches stand on turned legs beside ribbed rubber matting.
+  The cocoa stand is an oak counter with a red painted front and a worn top.
   The cinema's candy counter has raised front panels with brass edging, a polished wood top, a dark kick at the floor and brass posts on the popcorn machine.
   The Majestic Cinema's open door leaves and transoms and the City Pool's viewing windows are clear glass you can see through.
   The TV Tower's ticket hall has hanging TICKETS and SOUVENIRS boards, a clear glass case with a brass rail round the tower model, and soft shade under its counters.
+  Its lifts have brushed steel doors with a brass floor dial over each, the shaft has an oak skirting and a moulded band with a brass rail, and the queue runs between brass posts on a sagging red velvet rope.
   The Art Gallery has its name on the red banner out front, a WELCOME board over the front desk, clear front glass, and baseboards on its hanging walls and plinths.
   Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
   The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.
@@ -680,7 +692,7 @@ Use those only for testing a branch.
 - **Name** any horse, including your starting ones.
 - Every horse is a **mare, stallion or gelding**, shown beside its name.
 - **Horse talents and stats:** each horse has speed, jumping, turning, obedience, calmness and dressage, shown as bars.
-  Dressage counts in the dressage test beside obedience and grows with dressage work; every Saddlebred starts well ahead in it.
+  Dressage counts in the dressage test beside obedience and grows with dressage work; every Saddlebred starts well ahead in it, Juan's studs show it on their cards, and a foal takes it from both parents.
   Galloping builds speed and clean jumps build jumping; training raises the rest, which change how sharply a horse turns and how long it lasts.
 - **Paid training:** ride a horse to a trainer and buy a lesson, once a day per horse for each kind.
   June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions.
@@ -706,7 +718,7 @@ Use those only for testing a branch.
   Horses for sale always stand level and square, wherever the horse they were copied from happened to be grazing.
   A new horse goes to the lowest free stall.
   Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
-- **Your horses list:** "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
+- **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
   Each horse has a Sell button; better stats and more training mean a better price.
   A horse you tamed from the wild sells for more when it is of a rare breed: a rare wild horse always fetches more than a common one.
   Your first horse can be sold too, but you always keep at least one horse (B494).
@@ -716,6 +728,7 @@ Use those only for testing a branch.
 - **Your horse stays with you:** get off and it stands close and walks after you.
   Standing horses carry their heads straight.
   **Stable all** on the three-dot list sends every horse you own to its stall, and in the evening, horses loose near the barn take themselves in.
+  **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
 - **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   Left away from the ranch overnight, the truck and trailer (and the family car) are back at the ranch in the morning.
   Driving plays an engine and road sound that rises with speed, and the truck stops at trees instead of driving through them.
@@ -727,7 +740,7 @@ Use those only for testing a branch.
   No on-screen stick.
   Riding shows only faster, slower, jump, get off and dressage (with its moves beside them), plus Menu, Bag and the three dots; every button uses one text size.
 - **Gaits** with planted hooves: walk, trot, posting trot in an English saddle (the rider rises on every other beat; in a Western saddle or bareback she sits the jog), canter and gallop, built for each horse, and **sprint** as the step above the gallop.
-  Sprint drains an energy bar that refills when you ease off; a hungry or thirsty horse can walk, trot, canter and gallop but can't sprint until it is fed and watered.
+  Sprint drains an energy bar that refills when you ease off; a hungry or thirsty horse can walk, trot, canter and gallop but can't sprint until it is fed and watered (in a race lap or barrel round it can, for a shorter burst).
   **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
   The rider rides with a little bend in the knee, the heel under the hip, and looks level between the ears.
 - **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.
@@ -761,6 +774,7 @@ Use those only for testing a branch.
   Starting any show puts you on its start spot.
 - **Stall gates:** every stall gate in the old barn hangs and swings; the worn ones only look old until you mend and paint them.
 - **Send a wild horse home:** once a wild horse trusts you fully, "Send to stall" puts it in a free stall in your barn without riding it home.
+  After you have ridden it, **Send home** on the three-dot list does the same from anywhere in the world, whether you are riding it, leading it or standing beside it (you get off first).
 - **Calmer wild herds:** wild horses amble slowly, each at its own pace, and let you walk up on foot; only a horse ridden at speed sends them off.
 - **Swimming in the sea city:** ridden under the sea, your horse swims off the sea bed in slow paddling strokes instead of walking; on foot you swim too, and Dive and Up take you lower or higher.
 - **Jumping** from a trot or faster: the Jump button acts on the touch and the horse leaves the ground within a fifth of a second.
@@ -789,7 +803,7 @@ Use those only for testing a branch.
   The food room holds 32 weathered bales in sun-faded tan straw shades, and the stack shrinks bale by bale as you take hay or pack flakes for the trail.
   Buy a bale at Mary's or Frank's (10 coins) and it is delivered straight to the stack.
 - **Feed boosts** from Mary's Treats: sweet feed and electrolytes for a horse that works hard.
-- **Water:** the hand pump fills the trough, and horses drink by themselves.
+- **Water:** the hand pump fills the trough, and horses drink by themselves: a thirsty loose horse walks to a filled trough, and any horse of yours that stands at it, led or ridden up, lowers its head and drinks until it has had enough.
   The pump button stays up when a horse is standing next to you.
   A full horse's water lasts about two and a half game days at rest.
   A **hose** on a reel at the barn's back wall reaches the trough and the stall buckets.
@@ -850,7 +864,7 @@ Use those only for testing a branch.
   The station, bus terminal, hospital, police and fire stations, hotel, apartments, parking garage, plazas and the horse barns never close.
   Shopkeepers arrive a quarter hour before their shop opens and leave a quarter hour after it closes, and anyone inside at closing time can still walk out.
   Nobody is ever called away while you can see them: a show host who is still standing or walking off after their hours still counts as there, and only once they have gone out of sight does the show say they have gone home.
-  On a championship or Grand Final day the show hosts stay at the show grounds all day, from an hour before it opens until the grounds close at 8 PM.
+  The show hosts keep the show grounds' hours, in before 8 AM and out after 8 PM, so a show is never open while its host has gone home, and on a championship or Grand Final day they are there from an hour before it opens.
   In town:
   - **Mary's Treats:** horse treats, carrots and sugar cubes (wild horses warm to them),
     sweet feed, electrolytes, power grain, energy mash, spring water, calm tea, gallop and spring-step elixirs, a trail snack, apples and pink lemonade for you, hay bales delivered to your barn, mer treats once you own a mer-horse;
@@ -897,11 +911,12 @@ Use those only for testing a branch.
 
 ### Shows and championships
 - **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line.
+  Your horse stands still on the line through the count: it can't walk off, turn, back up or jump before the clock starts.
   The show grounds run rounds from 8 AM and close by 8 PM, a show waits while its host has gone home, and nothing starts that cannot finish before midnight.
 - **Jumping round** at the jump ring with Hilary: 90 seconds, 10 points for a clean jump and 2 for a rail down, ribbons at 30, 60 and 90 points.
 - **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed.
-  Sprint lasts a third longer during a race lap or barrel round.
-  In the barrel round a held **Tight turn** button swings the horse round the barrel faster.
+  Sprint lasts a third longer during a race lap or barrel round, and you can always sprint there, even on a hungry or thirsty horse, though its sprint runs out sooner (about 60% as long).
+  In the barrel round your horse turns like a real barrel horse: at a lope or gallop a full turn wraps the barrel on a circle about 3 m from the barrel, checking its speed into the turn, and a held **Tight turn** button swings it round faster still.
 - **Dressage test** at the dressage arena with Abby: start near the letter A and ride 5 movements (trot to X, halt and salute, piaffe, collected canter, collected walk to C), one prompt at a time, each marked out of 10, with ribbons at 70, 62 and 55 percent.
   The arena letters are large boards, and the one to ride to is lit.
   On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
@@ -1028,6 +1043,7 @@ Use those only for testing a branch.
   Leo's Diner has red leather booths with chrome-edged tables on a checkered floor, and chrome stools along the counter.
   Vera's Vet Clinic is a city clinic and pharmacy, with white steel shelving bays of medicines, stainless exam tables with stools and a waiting row of benches by the windows.
   Cal's Café has round bistro tables on iron pedestals with bentwood chairs and glass pastry cases of cakes and croissants by the windows, on a tiled floor.
+  Ida's Horse Feed stacks its sacks in blue steel pallet racks with red beams, two levels high, between floor stacks on a sealed concrete floor.
   Finn's Farrier is a farrier's trade supply, with steel shelving bays of horseshoes and cartons and anvils for sale on banded oak stumps, each with a horn, a waist and a hardy hole, on a sealed concrete floor under rows of glowing ceiling panels.
   Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of glowing ceiling panels.
   The walls show their age, with soot, rain streaks and dirt on the brick, render and concrete, and a dark stone plinth runs along the foot of each storefront.

@@ -31,7 +31,7 @@ namespace Backlog
         public List<Sire> JuanStuds() => Studs();
 
         /// <summary>A sire: one of your stallions (horse set) or one of Juan's studs (horse null).</summary>
-        public class Sire { public RanchHorse horse; public string breed, name; public float speed, jumping, turn = 0.5f, obedience = 0.5f, calm = 0.5f; public int coat = -1, fee, level = 1; }
+        public class Sire { public RanchHorse horse; public string breed, name; public float speed, jumping, turn = 0.5f, obedience = 0.5f, calm = 0.5f, dressage = 0.5f; public int coat = -1, fee, level = 1; }
 
         RanchPlayer player;
         bool open;
@@ -201,6 +201,9 @@ namespace Backlog
                 int coats = b.coats != null ? b.coats.Length : 0;
                 var s = new Sire { breed = b.name, name = names[rng.Next(names.Length)], speed = sp, jumping = jp, coat = coats > 0 ? rng.Next(coats) : 0,
                     turn = 0.45f + 0.35f * (float)rng.NextDouble(), obedience = 0.45f + 0.35f * (float)rng.NextDouble(), calm = 0.45f + 0.35f * (float)rng.NextDouble() };
+                // Dressage (B1311) from the stud's obedience, with the breed's head start; no extra draw, so the
+                // rest of the stud list stays as it was.
+                s.dressage = Mathf.Clamp01(0.2f + 0.6f * s.obedience + HorseStats.DressageLean(b.name));
                 float best = Mathf.Max(sp, jp);
                 // Breed prices were cut on Dec 24 (B1131: new = 100 + old / 5); 110 + 0.4 x the new price keeps the stud fees as they were.
                 s.fee = Mathf.RoundToInt((110f + b.price * 0.4f + 500f * (best - 0.5f)) / 25f) * 25;
@@ -216,7 +219,7 @@ namespace Backlog
             foreach (var h in ownedCache ?? Owned())
                 if (HorseSex.Of(h) == "stallion")
                     list.Add(new Sire { horse = h, breed = BreedOf(h), name = Name(h), speed = h.Needs.speed, jumping = h.Needs.jumping, coat = h.coatIndex, fee = 0,
-                        turn = HorseStats.Turn(h), obedience = HorseStats.Obedience(h), calm = HorseStats.Calm(h) });
+                        turn = HorseStats.Turn(h), obedience = HorseStats.Obedience(h), calm = HorseStats.Calm(h), dressage = HorseStats.DressageSkill(h) });
             list.AddRange(Studs());
             return list;
         }
@@ -312,7 +315,8 @@ namespace Backlog
                 RanchStore.SetFloat("ranch_need_Foal" + n + "_speed", sp);      // read by HorseNeeds.Awake
                 RanchStore.SetFloat("ranch_need_Foal" + n + "_jumping", jp);
                 float Mix(float a, float b) => Mathf.Clamp(0.5f * (a + b) + 0.02f + (float)(rng.NextDouble() - 0.5) * 0.14f, 0.1f, 0.92f);
-                HorseStats.SetFor("Foal" + n, Mix(HorseStats.Turn(dam), sire.turn), Mix(HorseStats.Obedience(dam), sire.obedience), Mix(HorseStats.Calm(dam), sire.calm));
+                HorseStats.SetFor("Foal" + n, Mix(HorseStats.Turn(dam), sire.turn), Mix(HorseStats.Obedience(dam), sire.obedience), Mix(HorseStats.Calm(dam), sire.calm),
+                    Mix(HorseStats.DressageSkill(dam), sire.dressage));
                 RanchStore.SetInt(CountKey, n);
                 var h = Spawn(n, src, coat, filly ? "filly" : "colt", 0, stall);
                 if (h == null) { RanchStore.SetInt(CountKey, n - 1); RanchStore.Flush(); continue; }
@@ -520,7 +524,7 @@ namespace Backlog
                     var pic = s.horse != null ? Economy.Portraits.For(s.horse) : Economy.Portraits.For(s.breed, s.coat);
                     string who = s.horse != null ? $"{s.breed ?? BreedLabel(s.horse)} stallion, yours" : $"Juan's {s.breed} stud";
                     if (Economy.Cards.Draw(Economy.Cards.Cell(area, i - sirePage * per, cols, rows), pic, s.name,
-                        $"{who}\n{Bars(s.speed, s.jumping, s.turn, s.obedience, s.calm)}", can ? $"Breed  {fee} coins" : $"Level {s.level}", can && RanchWallet.Coins >= fee, u))
+                        $"{who}\n{Bars(s.speed, s.jumping, s.turn, s.obedience, s.calm, s.dressage)}", can ? $"Breed  {fee} coins" : $"Level {s.level}", can && RanchWallet.Coins >= fee, u))
                     {
                         Say(Breed(mare, s));
                         mare = null;

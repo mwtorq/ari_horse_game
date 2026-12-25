@@ -79,8 +79,12 @@ namespace Ranch
             }
             if (li < 0 || ri < 0) { Debug.Log($"[Ranch] reins on {horse.name}: no bit rings on {bridle.name}"); return; }
             // Held by the head bone nearest each ring (the build's meshes can't be read for their skin weights).
-            bitBoneL = HeadBone(smr.bones, world[li]);
-            bitBoneR = HeadBone(smr.bones, world[ri]);
+            // Only bones of the horse ridden, and rings on its own head: a bridle skinned to another horse's bones (a
+            // copied horse) or rings found metres away would tie the reins to that other horse (B1212).
+            float reach = (world[li] - h.position).magnitude;
+            if (reach > 4f) { Debug.Log($"[Ranch] reins on {horse.name}: bit rings {reach:0.0} m away, not on this horse"); return; }
+            bitBoneL = HeadBone(smr.bones, world[li], h);
+            bitBoneR = HeadBone(smr.bones, world[ri], h);
             if (bitBoneL == null || bitBoneR == null) { bitBoneL = bitBoneR = null; return; }
             bitLocalL = bitBoneL.InverseTransformPoint(world[li]);
             bitLocalR = bitBoneR.InverseTransformPoint(world[ri]);
@@ -88,13 +92,13 @@ namespace Ranch
             Debug.Log($"[Ranch] reins on {horse.name}: bridle {bridle.name}, bit rings {local[li]} and {local[ri]} (horse space)");
         }
 
-        static Transform HeadBone(Transform[] bones, Vector3 at)
+        static Transform HeadBone(Transform[] bones, Vector3 at, Transform owner)
         {
             Transform best = null, any = null;
             float bd = float.MaxValue, ad = float.MaxValue;
             foreach (var t in bones)
             {
-                if (t == null) continue;
+                if (t == null || !t.IsChildOf(owner)) continue;
                 float d = (t.position - at).sqrMagnitude;
                 if (d < ad) { ad = d; any = t; }
                 if (t.name.IndexOf("head", System.StringComparison.OrdinalIgnoreCase) >= 0 && d < bd) { bd = d; best = t; }
@@ -148,11 +152,27 @@ namespace Ranch
             if (bight != null) bight.enabled = on;
         }
 
+        /// <summary>
+        /// Drops the last horse's bit and rein length (B1212): the bit rings were kept from the horse ridden before, so
+        /// after changing horses the reins still ran to the first horse's mouth, as if the rider were leading it.
+        /// </summary>
+        void ForgetReins()
+        {
+            bridle = null;
+            bitBoneL = bitBoneR = null;
+            reinLength = 0f;
+            if (reinMat != null) Destroy(reinMat);
+            reinMat = null;
+            bridleAt = 0f;
+            ShowReins(false);
+        }
+
         /// <summary>Called after the hands are placed (Hands), so the reins end in the fists drawn this frame.</summary>
         void Reins()
         {
             if (horse == null || handL == null || handR == null || middleL == null || middleR == null) { ShowReins(false); return; }
-            bool bridleGone = bridle == null || !bridle.gameObject.activeInHierarchy || !bridle.enabled;
+            bool bridleGone = bridle == null || !bridle.gameObject.activeInHierarchy || !bridle.enabled
+                || !bridle.transform.IsChildOf(horse.transform) || (bitBoneL != null && !bitBoneL.IsChildOf(horse.transform));
             if (bridleGone || bitBoneL == null || Time.time > bridleAt || !Application.isPlaying)
             {
                 var was = bridle;
