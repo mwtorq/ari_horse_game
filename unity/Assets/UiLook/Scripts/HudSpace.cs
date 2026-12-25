@@ -23,7 +23,7 @@ namespace HorseChapter.UiLook
         static readonly List<Placed> moved = new List<Placed>();
         // Words already written this frame: later words keep off them too (text on text, B1233).
         static readonly List<Words_> written = new List<Words_>();
-        static readonly List<(string text, Rect from, Vector2 by)> shifted = new List<(string, Rect, Vector2)>();
+        static readonly List<(string text, Rect from, Rect to)> shifted = new List<(string, Rect, Rect)>();
         static int frame = -1;
         static EventType lastType = EventType.Repaint;
 
@@ -176,7 +176,7 @@ namespace HorseChapter.UiLook
             // A drop shadow follows its words: the same text a few pixels away moves the same way.
             foreach (var sh in shifted)
                 if (sh.text == text && Mathf.Abs(sh.from.x - r.x) < 6f && Mathf.Abs(sh.from.y - r.y) < 6f)
-                { r.position += sh.by; return r; }
+                    return new Rect(r.position + (sh.to.position - sh.from.position), sh.to.size);
             var words = Words(r, text, style);
             if (!Plain) return r;
             if (!Taken(words, text)) { Write(words, text); return r; }
@@ -184,7 +184,7 @@ namespace HorseChapter.UiLook
             var to = Free(r, words, text, style);
             var now = Words(to, text, style);
             if (Taken(now, text)) Note(text, now); else Moves++;
-            if (to != r) shifted.Add((text, r, to.position - r.position));
+            if (to != r) shifted.Add((text, r, to));
             Write(now, text);
             return to;
         }
@@ -202,9 +202,10 @@ namespace HorseChapter.UiLook
         // right, in steps of a quarter of the box's height, never off the safe area and never into the middle.
         static Rect Free(Rect r, Rect words, string text, GUIStyle style)
         {
-            bool wasMiddle = r.Overlaps(Middle);
+            bool wasMiddle = words.Overlaps(Middle);
             Rect Test(Rect c) => text == null ? c : Words(c, text, style);
-            bool Clear(Rect c) => Allowed(c, wasMiddle) && !OnButton(Test(c), out _) && !OnWords(Test(c), text);
+            // The words, not the rect they sit in, must stay on the safe area and out of the middle.
+            bool Clear(Rect c) { var t = Test(c); return Allowed(t, wasMiddle) && !OnButton(t, out _) && !OnWords(t, text); }
             if (OnButton(words, out var b) || OnWordsAt(words, text, out b))
             {
                 // Narrow: keep the side of the rect away from the button.
