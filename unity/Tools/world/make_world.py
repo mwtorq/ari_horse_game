@@ -2048,7 +2048,7 @@ for k_ in range(-5, 5):
     sx_, sz_ = desert_xz(k_ * 10.0, 0.0)
     put("DesertStreetX" if k_ == 0 else "DesertStreet", sx_, sz_, r=_street_yaw, col=0, y=vy_)
 for sv_ in (-1, 1):
-    for k_ in range(3):
+    for k_ in range(2):                                              # ends with the last lots
         sx_, sz_ = desert_xz(0.0, sv_ * (3.6 + 5.0 + 10.0 * k_))
         put("DesertStreet", sx_, sz_, r=_street_yaw + 90.0, col=0, y=vy_)
 for su_ in (-1, 1):                                                  # lamps at the four corners of the crossroads

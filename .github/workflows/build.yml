@@ -384,7 +384,7 @@ jobs:
           versioning: None
           allowDirtyBuild: true
           dockerMemoryLimit: 13312m
-          customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots ${{ needs.plan.outputs.shots }}
+          customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots ${{ needs.plan.outputs.shots }} -ranchBuildNumber ${{ github.run_number }}
 
       - name: Show the memory log
         if: always()

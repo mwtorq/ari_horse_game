@@ -45,20 +45,24 @@ namespace World
         public static bool Available => Find() != null && instance.map != null;
         static WorldMap instance;
 
-        public static void Open() { if (Find() != null) { IsOpen = true; instance.whole = false; } }
+        public static void Open() { if (Find() != null) { IsOpen = true; instance.whole = false; instance.zoom = 1f; instance.pan = Vector2.zero; } }
         public static void Close() { IsOpen = false; if (instance != null) instance.Save(); }
         public static void Toggle() { if (IsOpen) Close(); else Open(); }
 
         /// <summary>Editor HUD stills (hud-worldmap-DEVICE.png): the whole world with every place found, so crowded
         /// names show how they make room for each other. Nothing is saved.</summary>
         public static bool StillAll { get; private set; }
-        public static void StillShow(bool show)
+        public static void StillShow(bool show) => StillShow(show, 1f, 0f, 0f);
+        /// <summary>The same, zoomed in on (x, z) of the world (hud-worldmap-zoom-DEVICE.png, B1496).</summary>
+        public static void StillShow(bool show, float zoomBy, float x, float z)
         {
             if (Find() == null) return;
             StillAll = show;
             if (show && !instance.loaded) instance.Load();
             IsOpen = show;
             instance.whole = show;
+            instance.zoom = show ? Mathf.Clamp(zoomBy, 1f, MaxZoom) : 1f;
+            instance.pan = show ? new Vector2(x, z) : Vector2.zero;
             // The HUD under the map stays covered for the whole still, not just a quarter second after the map last
             // drew: a slow still let the clock draw under the map's names in its second pass (B1443).
             Ranch.RanchHud.CoverForStill(show);
@@ -78,6 +82,17 @@ namespace World
         int found, found2, found3, found4, found5, found6, found7;   // bit i: places[i] has been reached (30 a block, B674/B688/B750: 210 places)
         public const int MaxPlaces = 210;
         int picked = -1;                           // place chosen on the map, waiting for "Travel"
+        // Zoom and pan (B1496, user, Dec 25, iPhone: "Landmark names missing"): the whole world on an upright phone has
+        // room for few names, so the map zooms in (pinch, or the + and - buttons) and pans (drag), and the names come
+        // in as there is room for them.
+        float zoom = 1f;
+        Vector2 pan;                               // meters from the view's own middle
+        Vector2 downAt;
+        bool downInBox, dragged;
+        float pinchFrom = -1f, pinchZoom = 1f;
+        bool traveling;                            // a trip is being looked for over the next frames (B1495)
+        string travelName;
+        public const float MaxZoom = 8f;
         string toast;
         float toastUntil, fadeUntil;
         GUIStyle title, label, button;
@@ -452,15 +467,61 @@ namespace World
 
         void TravelTo(int i)
         {
-            if (!Found(i)) return;
+            if (!Found(i) || traveling) return;
+            StartCoroutine(Travel(i));
+        }
+
+        /// <summary>A trip from anywhere to any found place (user, Dec 25, iPhone: "must be able to teleport to all
+        /// places on the map from all places on the map"; B1495). The far land is loaded first, and the search for
+        /// open ground is tried again over the next frames while it settles (from Dry Wells the first look at the
+        /// ranch found nothing, and the tap ended in silence). If open ground still can't be found, the trip lands
+        /// on the plain ground nearest the place instead of not going at all.</summary>
+        System.Collections.IEnumerator Travel(int i)
+        {
+            traveling = true;
             var pl = places[i];
-            // B1108 (user, Dec 25, iPhone: "from the city, I couldn't teleport to my ranch ... the Travel Here button
-            // didn't respond"): the search for open ground loads the far land first, and anything that went wrong
-            // there ended the tap with no word at all. Now a failure is caught and said, and your own ranch always
-            // has a second place to arrive: open ground beside the stalls.
+            travelName = pl.Shown;
+            // a frame for the "Teleporting to ..." note to show before the far land loads (user, Dec 25: "do you show a
+            // message like "loading landmark" when traveling to a place that has to be loaded?")
+            yield return null;
+            bool ok = false;
+            Vector3 spot = Vector3.zero;
+            float yaw = 0f;
+            for (int attempt = 0; attempt < 8 && !ok; attempt++)
+            {
+                if (attempt > 0)
+                {
+                    if (attempt < 3) yield return null;
+                    else yield return new WaitForSecondsRealtime(0.15f);
+                    Physics.SyncTransforms();
+                }
+                ok = TryArrival(i, pl, out spot, out yaw);
+            }
+            if (!ok)
+            {
+                try { ok = LooseArrival(pl.x, pl.z, out spot); if (ok) yaw = FaceLandmark(pl, spot, 0f); }
+                catch (Exception e) { Debug.LogWarning("[World] travel to " + pl.name + ", plain ground: " + e); ok = false; }
+                if (ok) Debug.LogWarning("[World] travel to " + pl.name + ": no open ground, landed on plain ground at " + spot);
+            }
+            traveling = false;
+            if (!ok)
+            {
+                Debug.LogWarning("[World] travel to " + pl.name + ": no ground at all");
+                toast = "No clear ground to arrive on there.";
+                toastUntil = Time.unscaledTime + 4f;
+                yield break;
+            }
+            try { Arrive(i, pl, spot, yaw); }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[World] travel to " + pl.name + ": " + e);
+                Close();                                           // never leave the map up over a trip half made
+            }
+        }
+
+        bool TryArrival(int i, Place pl, out Vector3 spot, out float yaw)
+        {
             bool ok;
-            Vector3 spot;
-            float yaw;
             try { ok = ArrivalSpot(pl, out spot, out yaw); }
             catch (Exception e)
             {
@@ -474,12 +535,36 @@ namespace World
                 try { ok = HomeSpot(out spot, out yaw); }
                 catch (Exception e) { Debug.LogWarning("[World] travel home: " + e); ok = false; }
             }
-            if (!ok)
+            return ok;
+        }
+
+        /// <summary>The last way to arrive: the nearest dry, not too steep ground within 200 m, with no test of what
+        /// stands round it, or else the ground right at the place.</summary>
+        public static bool LooseArrival(float x, float z, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            for (int ring = 0; ring <= 25; ring++)
             {
-                toast = "No clear ground to arrive on there.";
-                toastUntil = Time.unscaledTime + 4f;
-                return;
+                int steps = ring == 0 ? 1 : 12;
+                for (int k = 0; k < steps; k++)
+                {
+                    float a = (k + ring * 0.37f) / steps * Mathf.PI * 2f, r = ring * 8f;
+                    float px = x + Mathf.Cos(a) * r, pz = z + Mathf.Sin(a) * r;
+                    if (!Physics.Raycast(new Vector3(px, 900f, pz), Vector3.down, out RaycastHit h, 1400f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (!Walkable(h) || h.normal.y < 0.8f) continue;
+                    if (h.point.y < WorldSea.SeaLevel + 0.6f || WorldSea.DepthAt(h.point) > 0.05f) continue;
+                    spot = h.point + Vector3.up * 0.3f;
+                    return true;
+                }
             }
+            float g = TerrainY(x, z, out bool found);
+            if (!found || g < WorldSea.SeaLevel + 0.6f) return false;
+            spot = new Vector3(x, g + 0.3f, z);
+            return true;
+        }
+
+        void Arrive(int i, Place pl, Vector3 spot, float yaw)
+        {
             bool moved = false;
             try
             {
@@ -700,9 +785,25 @@ namespace World
             // the part of the world on screen: everything, or a square around the viewer
             var v = Viewer();
             Vector3 vp = v != null ? v.position : Vector3.zero;
-            float span = whole ? 2f * half : Mathf.Min(nearSpan, 2f * half);
-            float x0 = whole ? -half : Mathf.Clamp(vp.x - span / 2f, -half, half - span);
-            float z0 = whole ? -half : Mathf.Clamp(vp.z - span / 2f, -half, half - span);
+            float baseSpan = whole ? 2f * half : Mathf.Min(nearSpan, 2f * half);
+            var ev = Event.current;
+            var zoomIn = new Rect(box.xMax - u * 2.6f, box.yMax - u * 2.6f, u * 2.2f, u * 2.2f);
+            var zoomOut = new Rect(zoomIn.x - u * 2.5f, zoomIn.y, zoomIn.width, zoomIn.height);
+            // two fingers on the map: pinch to zoom
+            if (Input.touchCount >= 2)
+            {
+                float pd = (Input.GetTouch(0).position - Input.GetTouch(1).position).magnitude;
+                if (pinchFrom < 0f) { pinchFrom = Mathf.Max(1f, pd); pinchZoom = zoom; }
+                else zoom = Mathf.Clamp(pinchZoom * pd / pinchFrom, 1f, MaxZoom);
+                dragged = true;                                    // a pinch is never a tap on a place
+            }
+            else pinchFrom = -1f;
+            float span = baseSpan / zoom;
+            float cx = whole ? 0f : vp.x, cz = whole ? 0f : vp.z;
+            pan.x = Mathf.Clamp(pan.x, -half - cx + span / 2f, half - cx - span / 2f);
+            pan.y = Mathf.Clamp(pan.y, -half - cz + span / 2f, half - cz - span / 2f);
+            float x0 = Mathf.Clamp(cx + pan.x - span / 2f, -half, half - span);
+            float z0 = Mathf.Clamp(cz + pan.y - span / 2f, -half, half - span);
             var uv = new Rect((x0 + half) / (2f * half), (z0 + half) / (2f * half), span / (2f * half), span / (2f * half));
             GUI.DrawTextureWithTexCoords(box, map, uv);
             GUI.DrawTextureWithTexCoords(box, fog, uv);
@@ -713,15 +814,38 @@ namespace World
             // Places that sit close together would stack their names and their tap areas (B404). So: a tap is matched
             // to the places under it here, and when it covers more than one a short list opens to choose from; a name
             // is drawn only where it does not run into a name already drawn (the chosen place always shows its name).
-            var ev = Event.current;
             float hitR = u * 1.5f;
+            bool onZoom = zoomIn.Contains(ev.mousePosition) || zoomOut.Contains(ev.mousePosition);
             if (cluster.Count > 0 && ev.type == EventType.MouseDown && !ClusterRect(box, u).Contains(ev.mousePosition))
             {
                 cluster.Clear();                                    // a tap beside the list closes it
                 ev.Use();
             }
-            else if (cluster.Count == 0 && ev.type == EventType.MouseDown && box.Contains(ev.mousePosition))
+            else if (cluster.Count == 0 && ev.type == EventType.MouseDown && box.Contains(ev.mousePosition) && !onZoom)
             {
+                downAt = ev.mousePosition;                         // a tap picks on lifting; a drag pans the map
+                downInBox = true;
+                dragged = Input.touchCount >= 2;
+                ev.Use();
+            }
+            else if (downInBox && ev.type == EventType.MouseDrag)
+            {
+                if ((ev.mousePosition - downAt).magnitude > u * 0.6f) dragged = true;
+                if (dragged && Input.touchCount < 2)
+                {
+                    pan.x -= ev.delta.x / box.width * span;
+                    pan.y += ev.delta.y / box.height * span;
+                }
+                ev.Use();
+            }
+            else if (downInBox && ev.type == EventType.MouseUp && (dragged || cluster.Count > 0))
+            {
+                downInBox = false;
+                ev.Use();
+            }
+            else if (downInBox && ev.type == EventType.MouseUp)
+            {
+                downInBox = false;
                 int best = -1;
                 float bestD = float.MaxValue;
                 for (int pi = 0; pi < places.Length; pi++)
@@ -736,7 +860,7 @@ namespace World
                 }
                 if (cluster.Count == 1) { picked = best; cluster.Clear(); }
                 else if (cluster.Count > 1) { picked = -1; if (cluster.Count > 8) cluster.RemoveRange(8, cluster.Count - 8); }
-                if (best >= 0) ev.Use();
+                ev.Use();
             }
 
             labelRects.Clear();
@@ -770,6 +894,8 @@ namespace World
                 }
             }
             ExtraMarkers?.Invoke(ToScreen, u);
+            markerRects.Add(zoomIn);                               // no name under the zoom buttons
+            markerRects.Add(zoomOut);
             // the red arrow that marks you is drawn over the names, so no name goes under it (B1443: it hid Central Park)
             if (v != null && vp.x >= x0 && vp.x <= x0 + span && vp.z >= z0 && vp.z <= z0 + span)
             {
@@ -849,7 +975,24 @@ namespace World
             if (Ranch.RanchHud.Button(wholeR, whole ? "Nearby" : "Whole world", button))
             {
                 whole = !whole;
+                zoom = 1f;
+                pan = Vector2.zero;
                 cluster.Clear();
+            }
+            if (cluster.Count <= 1)                                // the "Which place?" list hides them while it is open
+            {
+                if (Ranch.RanchHud.Button(zoomIn, "+", button)) zoom = Mathf.Min(MaxZoom, zoom * 2f);
+                if (Ranch.RanchHud.Button(zoomOut, "-", button)) zoom = Mathf.Max(1f, zoom / 2f);
+            }
+            // a trip that could not be made says why here, on the map, which stays open (B1495: the word used to be
+            // drawn only once the map was closed, so a failed "Travel here" looked like a button that did nothing)
+            if (traveling || (toast != null && Time.unscaledTime < toastUntil))
+            {
+                var tr = new Rect(box.x + u * 0.5f, box.y + u * 0.4f, box.width - u, u * 1.8f);
+                GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.88f);
+                Ranch.RanchHud.Shape(tr, pixel);
+                GUI.color = Color.white;
+                Ranch.RanchHud.Label(tr, traveling ? "Teleporting to " + Article(travelName) + "..." : toast, label);
             }
 
             // travel bar under the map: what to do, or the chosen place and its button
@@ -861,10 +1004,10 @@ namespace World
             {
                 float tw = u * 9f;
                 Ranch.RanchHud.Label(new Rect(hint.x + u * 0.6f, hint.y, hint.width - tw - u * 1.6f, hint.height), places[picked].Shown, title);
-                if (Ranch.RanchHud.Button(new Rect(hint.xMax - tw - u * 0.5f, hint.y + u * 0.3f, tw, hint.height - u * 0.6f), "Travel here", button))
+                if (Ranch.RanchHud.Button(new Rect(hint.xMax - tw - u * 0.5f, hint.y + u * 0.3f, tw, hint.height - u * 0.6f), traveling ? "Teleporting..." : "Travel here", button))
                     TravelTo(picked);
             }
-            else Ranch.RanchHud.Label(hint, "Tap a gold place you have found to travel there", label);
+            else Ranch.RanchHud.Label(hint, "Tap a gold place to travel there. Pinch or + to zoom in", label);
 
             if (cluster.Count > 1)
             {
