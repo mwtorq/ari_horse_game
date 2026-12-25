@@ -85,7 +85,8 @@ namespace Ranch
             long heap = 0;
             try { heap = Profiler.GetMonoHeapSizeLong() / (1024 * 1024); } catch (Exception) { }
             string s = "heap " + heap;
-            if (foot >= 0) s += ", iOS counts " + foot;
+            // named for the system the game runs on (B1448: an Android phone read "iOS counts")
+            if (foot >= 0) s += (Application.platform == RuntimePlatform.Android ? ", Android counts " : ", iOS counts ") + foot;
             if (free >= 0) s += ", free " + free + (lowestFree < int.MaxValue ? " (low " + lowestFree + ")" : "");
             long gfx = Read(gfxUsed), gc = Read(gcReserved);
             if (gfx > 0) s += ", gfx " + gfx;

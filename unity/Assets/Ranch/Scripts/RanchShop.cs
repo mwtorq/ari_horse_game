@@ -60,6 +60,7 @@ namespace Ranch
         RanchPlayer player;
         Shop near, open;
         bool tasksOpen;
+        Vector2 tasksScroll;
         float lookAt = 1f, nearAt;
         string said = "";
         float saidUntil;
@@ -132,6 +133,7 @@ namespace Ranch
 
         void OnGUI()
         {
+            GUI.depth = tasksOpen ? -12 : 0;                  // the Tasks list is in front of the HUD (B1442)
             if (RanchMap.IsOpen) return;
             if (label == null)
             {
@@ -201,7 +203,11 @@ namespace Ranch
                     Ranch.RanchHud.Label(new Rect(q.x, q.y + u * 0.4f, q.width, u * 2f), "Tasks", title);
                     Ranch.RanchHud.Label(new Rect(q.x, q.y + u * 2.3f, q.width, u * 1.6f), xpLine, title);
                     float ty = q.y + u * 4.4f;
-                    Rect line = new Rect(q.x + u, ty, q.width - u * 2f, u * 2.2f);
+                    // The lines scroll with a finger above Close, so Close never covers the last ones (B1442).
+                    float listH = u * ((main.Length > 0 ? 4.5f : 0f) + 1.9f + today.Length * 2.3f + 0.3f + 1.9f + Mathf.Max(1, favors.Count) * 2.3f);
+                    var view = new Rect(q.x + u, ty, q.width - u * 2f, Mathf.Max(u * 2.3f, q.yMax - u * 2.9f - ty));
+                    tasksScroll = Ranch.RanchHud.BeginScroll(view, tasksScroll, new Rect(0f, 0f, view.width, listH));
+                    Rect line = new Rect(0f, 0f, view.width, u * 2.2f);
                     if (main.Length > 0)
                     {
                         GUI.color = new Color(1f, 0.9f, 0.55f);
@@ -232,6 +238,7 @@ namespace Ranch
                         Ranch.RanchHud.Label(line, f, label);
                         line.y += u * 2.3f;
                     }
+                    Ranch.RanchHud.EndScroll();
                     if (Ranch.RanchHud.Button(new Rect(q.x + q.width * 0.35f, q.yMax - u * 2.6f, q.width * 0.3f, u * 2.2f), "Close", button)) tasksOpen = false;
                     return;
                 }

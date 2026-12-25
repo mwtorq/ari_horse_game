@@ -703,6 +703,9 @@ namespace World.EditorTools
                 {
                     ("world-ranch-lane", new Vector2(6f, 17f), new Vector2(120f, 22f), 1.9f),
                     ("world-signpost", new Vector2(309f, 21f), new Vector2(330f, 28f), 1.9f),
+                    // B1453: the fingerpost boards close up, drawn with the low-memory texture limit (an eighth size)
+                    // that blurred the words on an Android phone; sign textures must stay crisp under it
+                    ("world-signpost-close-lowmem", new Vector2(319.3f, 25.0f), new Vector2(319.3f, 40.0f), 3.3f),
                     ("world-road-to-town", new Vector2(322f, 20f), new Vector2(440f, 30f), 1.7f),
                     ("world-town-gate", new Vector2(342f, 31f), new Vector2(440f, 30f), 1.8f),
                     ("world-gate-close", new Vector2(366f, 30.5f), new Vector2(440f, 30f), 1.7f),
@@ -770,7 +773,7 @@ namespace World.EditorTools
                     ("world-city-horse-market-hay", new Vector2(3069.0f, 2913.0f), new Vector2(3095.0f, 2889.0f), 2.0f),   // past the sale barn to the hay barn
                     ("world-city-horse-market-wash", new Vector2(3135.0f, 2907.0f), new Vector2(3119.0f, 2889.0f), 2.0f),   // past the stable barn to the wash racks
                     ("world-city-horse-market-bunkhouse", new Vector2(3066.0f, 2936.0f), new Vector2(3066.0f, 2926.0f), 1.8f),   // B1445: the bunkhouse front and its name board under the porch roof
-                    ("world-city-horse-market-bunkhouse-porch", new Vector2(3066.0f, 2928.2f), new Vector2(3066.0f, 2925.6f), 2.0f),   // from the porch by the door, as the user stood
+                    ("world-city-horse-market-bunkhouse-porch", new Vector2(3066.0f, 2930.2f), new Vector2(3066.0f, 2925.6f), 2.0f),   // from the porch by the door, as the user stood
                     ("world-city-horse-market-street", new Vector2(3055.0f, 3018.0f), new Vector2(3097.0f, 3003.0f), 1.8f),   // along the street side: the fence on its footing between brick piers
                     ("world-city-horse-market-barn", new Vector2(3083.5f, 2929.0f), new Vector2(3117.0f, 2929.0f), 1.7f),
                     ("world-city-horse-market-paddocks", new Vector2(3133.0f, 2982.0f), new Vector2(3177.0f, 2975.0f), 2.0f),
@@ -996,7 +999,10 @@ namespace World.EditorTools
                     // below the surface, the same underwater light the game switches to at run time
                     var seaLook = p.y < 0f ? UnityEngine.Object.FindFirstObjectByType<WorldSea>() : null;
                     if (seaLook != null) seaLook.Apply(cam, true);
+                    int keepLimit = QualitySettings.globalTextureMipmapLimit;
+                    if (v.name.EndsWith("-lowmem")) QualitySettings.globalTextureMipmapLimit = 3;   // B1453: as RanchMemory sheds
                     Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900);
+                    QualitySettings.globalTextureMipmapLimit = keepLimit;
                     if (seaLook != null) seaLook.Apply(cam, false);
                     foreach (var t in near) WorldGrass.Clear(t);
                 }
