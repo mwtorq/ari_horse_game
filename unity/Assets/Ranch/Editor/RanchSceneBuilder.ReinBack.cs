@@ -98,7 +98,7 @@ namespace Ranch.EditorTools
         /// goes up; the model's clip held the head high at the top of the kick.</summary>
         public const float KickNeck = 34f;
         /// <summary>The head goes down before the kick and comes up after it, so its bump is wider than the legs'.</summary>
-        public const float NeckAt = 0.55f, NeckWidth = 0.27f;
+        public const float NeckAt = 0.5f, NeckWidth = 0.32f;
 
         static void AddHindKick(string model, AnimationClip clip)
         {
