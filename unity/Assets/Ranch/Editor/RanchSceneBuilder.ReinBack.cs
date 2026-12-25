@@ -161,7 +161,7 @@ namespace Ranch.EditorTools
                 float peakLift = 0f;
                 // The lowest point of each front leg (its hoof), and the ground under them: the lowest any front hoof
                 // goes in the clip. Tipping the horse over its front fetlocks still lifted the hooves off the grass
-                // at the top of the kick (B1497), so the body is set down again until the lower hoof is on the ground.
+                // at the top of the kick (B1502), so the body is set down again until the lower hoof is on the ground.
                 float FrontFootY()
                 {
                     float y = float.MaxValue;
