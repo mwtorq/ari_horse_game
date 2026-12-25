@@ -1,2 +1,0 @@
-## backlog: Open
-| B1224 | Midnight while driving: you get out of the car or truck before going to bed, and it goes home with you (parked ones already went home: car more than 60 m from the house drive, truck more than 150 m from the ranch with no horse in the trailer) | built: PR into ongoing (thread "Add seasons, clothes and rider features") | User → coordinator | 2026-12-25 | User: "is car set to go back to ranch at midnight?" | B270 |
