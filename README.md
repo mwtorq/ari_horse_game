@@ -310,6 +310,7 @@ Farther out:
   The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
   The Opera House foyer has a marble floor with slate diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
   Its marble has pale joints, and the runner has a walnut border, a second gilt line and walnut lozenges outlined in gilt.
+  The Grand Theater's front is a real theater facade: a rusticated stone ground storey with carved door surrounds and lit poster cases, tall arched windows with keystones and little balconies behind a colonnade with bases and capitals, a dentil cornice, a balustraded parapet and a pediment with a gilt roundel.
   Its doors to the stalls are pairs of padded red leather leaves in oak frames, studded in brass, with round windows, push plates and moulded architraves under gilt STALLS signs.
   Pilasters, framed posters and brass sconces with lit globes stand between them under the balcony, and the runner has a dark border.
   The four tower lobbies (Liberty Tower, Harbor Point, Crown Hotel, Downtown Office Tower) and the City Museum halls have darker grout and small slate diamonds in their stone floors.

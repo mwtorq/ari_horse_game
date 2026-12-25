@@ -6064,6 +6064,72 @@ def lm_theater_in(m):
     m.box("t_red", (14, -16.0, 11), (1.2, 2.5, 12))                          # the upright sign
     for z in range(6, 17, 2):
         m.box("lamp_bulb", (14, -17.3, z), (0.9, 0.05, 0.25))
+    # B1298 (theater thread: the front read flat tan with plain white pilasters in run 51732095033): a real theater
+    # facade. Rusticated stone ground storey with a plinth, carved door surrounds and lit poster cases; a string
+    # course; tall arched windows with keystones and little balconies behind the colonnade; column bases and
+    # capitals; a dentil cornice, a balustraded parapet and a pediment over the centre. The marquee and its
+    # lettering stay as they are (the sign thread owns them).
+    FY = -14.5 - 0.7                                                       # the front face of the facade wall
+    m.box("t_stone", (0, FY - 0.12, 0.35), (34.4, 0.24, 0.7))               # plinth
+    for k in range(1, 9):                                                  # rusticated courses up to the string course
+        zc = 0.7 + k * 0.62
+        cuts = [(-17.0, 17.0)]
+        if zc < 4.4:                                                       # broken at the door surrounds
+            cuts = [(-17.0, -10.75), (-5.25, -2.75), (2.75, 5.25), (10.75, 17.0)]
+        for ca, cb in cuts:
+            m.box("t_trim", ((ca + cb) / 2, FY - 0.03, zc), (cb - ca, 0.06, 0.05))
+    for k in range(-16, 17):                                               # staggered vertical joints
+        for r in range(9):
+            jx = k + (0.5 if r % 2 else 0.0)
+            if abs(jx) < 17 and all(abs(jx - x) > 2.6 for x, _, _ in FD) and all(abs(jx - x) > 0.85 for x in (-4, 4, -13, 13)):
+                m.box("t_trim", (jx, FY - 0.03, 1.01 + r * 0.62), (0.05, 0.06, 0.57))
+    for x, dw, dh in FD:                                                   # carved stone door surrounds
+        for e in (-1, 1):
+            m.box("t_white", (x + e * (dw / 2 + 0.25), FY - 0.12, dh / 2 + 0.35), (0.5, 0.24, dh + 0.7))
+        m.box("t_white", (x, FY - 0.15, dh + 0.55), (dw + 1.2, 0.3, 0.4))
+        m.box("t_white", (x, FY - 0.08, dh + 0.85), (dw + 1.5, 0.16, 0.12))
+    for x in (-4.0, 4.0, -13.0, 13.0):                                     # lit poster cases between the doors
+        m.box("g_gold", (x, FY - 0.06, 2.0), (1.5, 0.12, 2.2))
+        m.box("lamp_panel", (x, FY - 0.125, 2.0), (1.3, 0.02, 2.0))
+        painting(m, x, FY - 0.13, 2.0, 1.1, 1.7, axis='x', sgn=-1, seed=1298 + int(x), frame="g_gold")
+        m.box("t_pane", (x, FY - 0.16, 2.0), (1.32, 0.02, 2.02))
+    m.box("t_white", (0, FY - 0.2, 6.75), (34.4, 0.4, 0.3))                # string course under the colonnade
+    m.box("t_white", (0, FY - 0.1, 6.45), (34.2, 0.2, 0.12))
+    for k in range(6):                                                     # column bases and capitals
+        cx_ = -12 + k * 24 / 5
+        m.box("t_white", (cx_, -15.8, 6.6), (1.2, 1.2, 0.2))
+        m.cyl("t_white", (cx_, -15.8, 6.7), 0.56, 0.18, sides=16, r1=0.48)
+        m.cyl("t_white", (cx_, -15.8, 16.9), 0.46, 0.25, sides=16, r1=0.62)
+        m.box("t_white", (cx_, -15.8, 17.25), (1.4, 1.4, 0.18))
+        for e in (-1, 1):                                                  # volutes
+            m.cyl("t_white", (cx_ + e * 0.55, -16.45, 17.0), 0.14, 0.12, sides=10, rot=RXq(90))
+    for k in range(5):                                                     # tall arched windows between the columns
+        wx = -12 + (k + 0.5) * 24 / 5
+        m.box("t_white", (wx, FY - 0.05, 11.2), (2.6, 0.1, 6.2))           # surround
+        m.box("lamp_glass", (wx, FY - 0.11, 10.9), (2.0, 0.03, 5.0))
+        for q in range(7):                                                 # the round head, in steps of glass
+            a_ = math.pi * (q + 0.5) / 7
+            m.box("lamp_glass", (wx + 0.95 * math.cos(a_), FY - 0.11, 13.4 + 0.95 * math.sin(a_) * 0.9),
+                  (0.32, 0.03, 0.3))
+        m.box("t_white", (wx, FY - 0.14, 14.45), (0.36, 0.16, 0.5))        # keystone
+        for q in (-0.5, 0.0, 0.5):                                         # glazing bars
+            m.box("t_white", (wx + q, FY - 0.13, 10.9), (0.05, 0.02, 5.0))
+        m.box("t_white", (wx, FY - 0.13, 11.4), (2.0, 0.02, 0.05))
+        m.box("t_white", (wx, FY - 0.45, 8.35), (2.4, 0.8, 0.15))          # a little balcony
+        for q in range(9):
+            m.cyl("t_white", (wx - 1.05 + q * 0.26, FY - 0.78, 8.42), 0.05, 0.75, sides=8)
+        m.box("t_white", (wx, FY - 0.78, 9.2), (2.4, 0.14, 0.1))
+    m.box("t_white", (0, -16.55, 18.4), (28.6, 1.3, 0.35))                 # cornice over the entablature
+    for k in range(56):                                                    # dentils under it
+        m.box("t_white", (-13.75 + k * 0.5, -17.05, 18.12), (0.22, 0.2, 0.2))
+    m.box("t_white", (0, FY - 0.2, 19.8), (34.6, 0.4, 0.4))                # top cornice of the wall
+    for k in range(48):                                                    # balustraded parapet on the wall top
+        m.cyl("t_white", (-17.0 + 0.6 + k * 0.7, FY + 0.3, 20.0), 0.09, 0.85, sides=8, r1=0.06)
+    m.box("t_white", (0, FY + 0.3, 20.93), (34.4, 0.5, 0.15))
+    m.prism("t_white", [(-6.0, 21.0), (6.0, 21.0), (0.0, 23.5)], 'y', FY - 0.3, FY + 0.6)   # pediment
+    m.prism("t_plaster_ochre", [(-5.2, 21.15), (5.2, 21.15), (0.0, 23.1)], 'y', FY - 0.32, FY - 0.2)
+    m.cyl("g_gold", (0, FY - 0.36, 21.9), 0.6, 0.06, sides=24, rot=RXq(90))   # a gilt roundel
+    m.cyl("t_plaster_ochre", (0, FY - 0.4, 21.9), 0.45, 0.06, sides=24, rot=RXq(90))
     # inside the foyer: the doors to the house, box office, a bar, posters, benches, palms and chandeliers
     for s in (-1, 1):
         m.box("g_gold", (s * 2.1, y1 - 0.04, 1.5), (0.16, 0.1, 3.0))
@@ -6118,7 +6184,7 @@ def lm_theater_in(m):
                 m.beam("t_red", (sx * 2.5, py + 1.2, 0.7), (sx * 2.5, py + 2.4, 0.86), 0.035)
     for bx in (-12.75, -4.25, 4.25, 12.75):                             # plaster beams across the ceiling
         m.box("t_white", (bx, -9.0, 6.36), (0.5, y1 - y0 - 0.1, 0.26))
-    return 34, 46, 20.0
+    return 34, 46, 23.5
 
 
 def city_bus(m, x, y, z, paint, num="12"):
