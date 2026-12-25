@@ -3091,10 +3091,10 @@ def cinema(m):
         m.box("g_gold", (x, y0 - 0.06, dh + 0.1), (dw + 0.3, 0.16, 0.2))
         for sx in (-1, 1):
             m.box("g_gold", (x + sx * (dw / 2 + 0.08), y0 - 0.06, dh / 2), (0.16, 0.14, dh))
-        m.box("t_glass", (x, y0 - 0.02, dh + 0.55), (dw, 0.05, 0.7))
+        m.box("t_pane", (x, y0 - 0.02, dh + 0.55), (dw, 0.05, 0.7))          # clear (t_glass reads black)
         for sx in (-1, 1):                                                 # glass leaves standing open inward
             lx = x + sx * (dw / 2 - 0.03)
-            m.box("t_glass", (lx, y0 + T + 0.55, dh / 2), (0.04, 1.0, dh - 0.1))
+            m.box("t_pane", (lx, y0 + T + 0.55, dh / 2), (0.04, 1.0, dh - 0.1))
             m.box("g_gold", (lx, y0 + T + 0.55, 0.06), (0.06, 1.05, 0.12))
             m.box("g_gold", (lx, y0 + T + 0.55, dh - 0.06), (0.06, 1.05, 0.12))
             m.box("g_gold", (lx, y0 + T + 1.02, dh / 2), (0.06, 0.08, dh))
@@ -3148,6 +3148,20 @@ def cinema(m):
     m.box("t_pane", (-1.9, cy, 2.25), (0.66, 0.52, 0.7))
     m.lathe("t_white", [(Vector((-1.9, cy, 1.95)), 0.24), (Vector((-1.9, cy, 2.15)), 0.26), (Vector((-1.9, cy, 2.25)), 0.12)], sides=9, jitter=0.15)
     m.box("t_red", (-1.9, cy, 2.65), (0.72, 0.58, 0.1))
+    # counter detail: a dark recessed kick, a polished wood top under the case, four raised front panels with
+    # brass edging, brass corner posts on the popcorn machine, and soft floor shade
+    m.box("g_black", (0, cy - 0.36, 0.06), (5.02, 0.1, 0.12))
+    m.box("t_wood", (0, cy - 0.02, 1.01), (5.12, 0.88, 0.04))
+    for k in range(4):
+        px_ = -1.875 + k * 1.25
+        m.box("t_red", (px_, cy - 0.42, 0.55), (1.05, 0.03, 0.6))
+        for q in (-1, 1):
+            m.box("g_gold", (px_ + q * 0.53, cy - 0.44, 0.55), (0.03, 0.02, 0.64))
+            m.box("g_gold", (px_, cy - 0.44, 0.55 + q * 0.31), (1.09, 0.02, 0.03))
+    for qx in (-1, 1):
+        for qy in (-1, 1):
+            m.box("g_gold", (-1.9 + qx * 0.33, cy + qy * 0.26, 2.25), (0.03, 0.03, 0.72))
+    shade(m, 0, cy, 0.0, 5.0, 0.8, layers=3)
     m.box("t_white", (0, ly1 - 0.08, 3.7), (5.4, 0.04, 0.8))             # the price board over the counter
     text(m, "CANDY  POPCORN", 0, ly1 - 0.12, 3.7, 0.34, "t_red", depth=0.02)
     # velvet ropes, benches, and a chandelier of bulbs in the middle
@@ -3394,7 +3408,7 @@ def city_pool(m):
         for xw, sg in ((xa, sx), (xb, -sx)):
             m.box("t_blue", (xw + sg * 0.02, (py0 + py1) / 2, 0.2 + 0.75), (0.02, py1 - py0 - 0.1, 1.5))
             m.box("t_white", (xw + sg * 0.035, (py0 + py1) / 2, 0.2 + 1.52), (0.03, py1 - py0 - 0.1, 0.06))
-        m.box("t_glass", (xa + sx * 0.05, py0 + 2.2, 0.2 + 1.9), (0.02, 2.4, 0.9))
+        m.box("t_pane", (xa + sx * 0.05, py0 + 2.2, 0.2 + 1.9), (0.02, 2.4, 0.9))      # clear viewing window
         m.box("t_white", (xa + sx * 0.12, py0 + 2.2, 0.2 + 1.35), (0.2, 2.4, 0.04))
         for k in range(5):
             hy = py0 + 1.0 + k * 1.1
