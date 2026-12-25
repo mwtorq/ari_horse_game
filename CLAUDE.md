@@ -135,6 +135,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
     Use a new file for each PR.
   - Keep `README.md` and `docs/design-decisions.md` one sentence per line: run `python3 -I tools/docs/one_sentence_per_line.py README.md` before committing.
     The build fails a PR that puts two sentences on one line, or a change file whose section doesn't exist.
+  - **README in bullets, not walls of text** (user, Dec 25, 2026: "Use subbullets to describe things in readme instead of large walls of text", "Do not cut content"): each feature is a `- ` bullet with one short lead sentence, and every further sentence about it is its own `  - ` sub-bullet; never drop content when restructuring.
   - Before reporting a PR ready, merge the latest `ongoing` into it and check that GitHub shows it mergeable.
 - **Keep `README.md` up to date** (user rule, Dec 20, 2026): every PR that adds or changes a player-facing feature also updates the README's "The game" and "What's in the game" sections (and the 42-point status table when a design point moves) in the same PR.
   Mark unmerged work as in progress, and refresh the screenshots when the look changes noticeably.
