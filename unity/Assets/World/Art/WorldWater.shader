@@ -94,7 +94,10 @@ Shader "World/Water"
                 float3 V = toCam / max(dist, 1e-3);
                 // Far ripples average out; flatten them so the horizon does not shimmer.
                 half flat = saturate(dist / 2500.0);
-                float3 N = normalize(lerp(float3(nt.x, nt.z, nt.y), float3(0, 1, 0), flat * 0.8));
+                // Ponds and rivers are sheltered: keep their ripples soft, and softer
+                // still with distance, so the surface reads calm instead of busy.
+                half calm = step(0.5, _Fresh) * (0.6h + 0.3h * saturate(dist / 150.0));
+                float3 N = normalize(lerp(float3(nt.x, nt.z, nt.y), float3(0, 1, 0), max(flat * 0.8, calm)));
 
                 Light sun = GetMainLight();
                 half ndv = saturate(dot(N, V));
