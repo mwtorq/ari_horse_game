@@ -7308,10 +7308,36 @@ def old_town_in(m):
             if rb.random() < 0.5:
                 m.box("g_cream", (px, y1 - 0.3 - r_, zz + bh * 0.33), (r_ * 1.4, 0.004, bh * 0.25))   # a label
             u += 2 * r_ + rb.uniform(0.02, 0.06)
-    m.box("t_stone", (x0 + 0.5, -1.0, F + 1.0), (1.0, 2.6, 2.0))           # the fireplace
-    m.box("g_black", (x0 + 1.0, -1.0, F + 0.5), (0.04, 1.4, 0.9))
-    m.cyl("g_orange", (x0 + 0.8, -1.0, F + 0.1), 0.25, 0.4, sides=8, r1=0.02)
-    m.box("t_wood", (x0 + 0.7, -1.0, F + 2.1), (1.4, 3.0, 0.12))
+    # B1285: a real fireplace (it was a stone box with a black panel and an orange cone): a coursed stone
+    # surround round the opening with a sooty firebox, a raised stone hearth, an iron grate with burning
+    # logs and a lit glow, a chimney breast to the ceiling and an oak mantel with candlesticks
+    fx0, fy = x0 + 0.04, -1.0
+    m.box("t_stone", (fx0 + 0.5, fy, F + BAYm / 2 + 0.3), (0.9, 1.9, BAYm + 0.6))              # chimney breast
+    for e in (-1, 1):                                                                        # surround jambs
+        for q in range(5):
+            m.box("t_stone", (fx0 + 1.0, fy + e * (0.85 + 0.04 * (q % 2)), F + 0.15 + q * 0.3), (0.12, 0.42 + 0.08 * (q % 2), 0.28))
+    for q in range(5):                                                                       # the head's stones
+        m.box("t_stone", (fx0 + 1.0, fy - 0.72 + q * 0.36, F + 1.32), (0.13, 0.34, 0.3))
+    m.box("t_stone", (fx0 + 1.0, fy, F + 1.62), (0.14, 2.2, 0.22))                             # lintel course
+    m.box("g_black", (fx0 + 0.97, fy, F + 0.62), (0.04, 1.3, 1.1))                            # sooty firebox back
+    m.box("t_stone", (fx0 + 1.25, fy, F + 0.05), (0.75, 2.3, 0.1))                             # raised hearth
+    for q in range(4):                                                                       # iron grate bars
+        m.box("t_iron", (fx0 + 1.12, fy - 0.36 + q * 0.24, F + 0.2), (0.04, 0.03, 0.22))
+    m.box("t_iron", (fx0 + 1.12, fy, F + 0.3), (0.04, 0.8, 0.03))
+    for q, (dy, dz, yw) in enumerate(((-0.12, 0.17, 0.2), (0.14, 0.17, -0.15), (0.0, 0.31, 0.05))):
+        m.cyl("t_wood_old", (fx0 + 1.1, fy + dy, F + dz), 0.07, 0.7, sides=8, rot=RZ(90 + math.degrees(yw)) @ RY(90)
+              @ Matrix.Translation((0, 0, -0.35)))
+    for q, (dy, h_) in enumerate(((-0.15, 0.42), (0.1, 0.5), (0.25, 0.32))):                 # flames
+        m.cyl("g_orange", (fx0 + 1.1, fy + dy, F + 0.3), 0.12, h_, sides=8, r1=0.01)
+        m.cyl("lamp_bulb", (fx0 + 1.12, fy + dy, F + 0.3), 0.06, h_ * 0.6, sides=6, r1=0.005)
+    glow(m, fx0 + 1.6, fy, F + 0.11, 1.4)                                                    # firelight on the floor
+    m.box("t_wood_old", (fx0 + 1.05, fy, F + 1.86), (0.34, 2.3, 0.1))                          # oak mantel
+    for e in (-1, 1):
+        m.cyl("g_gold", (fx0 + 1.05, fy + e * 0.85, F + 1.91), 0.04, 0.22, sides=8)
+        m.cyl("t_white", (fx0 + 1.05, fy + e * 0.85, F + 2.13), 0.018, 0.12, sides=6)
+        m.cyl("lamp_bulb", (fx0 + 1.05, fy + e * 0.85, F + 2.26), 0.01, 0.025, sides=6)
+    m.box("t_wood_old", (fx0 + 1.05, fy + 0.3, F + 2.06), (0.12, 0.2, 0.3))                     # mantel clock
+    m.cyl("t_white", (fx0 + 1.12, fy + 0.3, F + 2.1), 0.07, 0.01, sides=12, rot=RY(90))
     for k in range(3):
         table(m, -5.0 + k * 3.0, -2.6 + (k % 2) * 3.0, F, w=1.0, d=1.0, top="t_wood_old", legs="t_wood")
         for q in range(4):
@@ -7344,8 +7370,8 @@ def old_town_in(m):
         m.cyl("t_wood_old", (7.8, y1 - 2.4 - k * 0.9, F), 0.38, 0.9, sides=12)
         m.cyl("t_iron", (7.8, y1 - 2.4 - k * 0.9, F + 0.2), 0.39, 0.05, sides=12)
         m.cyl("t_iron", (7.8, y1 - 2.4 - k * 0.9, F + 0.7), 0.39, 0.05, sides=12)
-    m.cyl("t_iron", (x0 + 0.03, -1.0, F + 2.6), 0.25, 0.03, sides=12, rot=RY(90))
-    m.cyl("t_plaster_ochre", (x0 + 0.05, -1.0, F + 2.6), 0.15, 0.03, sides=12, rot=RY(90))
+    m.cyl("t_iron", (x0 + 0.99, -1.0, F + 2.6), 0.25, 0.03, sides=12, rot=RY(90))      # horseshoe on the breast
+    m.cyl("t_stone", (x0 + 1.01, -1.0, F + 2.6), 0.15, 0.03, sides=12, rot=RY(90))
     for q in range(4):
         m.cyl("t_wood_old", (x0 + 0.95, -2.65, F + 0.1 + q * 0.17), 0.08, 0.6, sides=8, rot=RY(90))   # logs
     for k in range(4):
