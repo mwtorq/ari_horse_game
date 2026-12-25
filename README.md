@@ -290,7 +290,7 @@ Farther out:
   The Opera House foyer has a coffered ceiling with gilt bosses and a panelled dado along its rose back wall.
   The Science Center's round hall has a blue dado and lit exhibit posters on its gray wall panels, and its pendulum swings over a dressed stone pit with a dark dial ringed by brass hour pins.
   The Courthouse's great hall has framed portraits of past judges where blank canvases hung, a moulded band halfway up its tall walls and two flags by the back wall.
-  The Public Library's circulation desk has raised wood panels on a dark kick, a top rail and a brass LOANS plate.
+  The Public Library's circulation desk has raised wood panels in dark moulded frames on a dark kick, a top rail and a brass LOANS plate, and the reading-room clock has a dark rim and hour marks.
   The Fire Station's engines carry their names, ENGINE ONE, ENGINE TWO and LADDER ONE, across their cab fronts, with round chrome headlamps and black corner trims.
   The University's Great Hall has benches on legs, a red runner down each long table, candles in the candlesticks and plates laid at every place.
   The Botanic Garden's lily pond shows clean water instead of black shards where the water met its stone rim.

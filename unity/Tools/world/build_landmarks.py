@@ -4488,7 +4488,12 @@ def lm_library_in(m):
     desk(m, 0.0, -4.5, Z, w=5.0, d=1.0, h=1.05, mat="t_wood", top="t_wood", screens=2)   # circulation desk
     m.box("g_black", (0.0, -5.02, Z + 0.06), (5.0, 0.04, 0.12))         # its front: a dark kick, raised panels, a rail
     for q in range(4):
-        m.box("t_wood", (-1.875 + q * 1.25, -5.03, Z + 0.58), (1.0, 0.06, 0.72))
+        px = -1.875 + q * 1.25
+        m.box("t_wood", (px, -5.03, Z + 0.58), (1.0, 0.06, 0.72))
+        for dz in (0.24, 0.92):                                    # B1290: dark moulded frames so the panels read
+            m.box("t_wood_old", (px, -5.065, Z + dz), (1.04, 0.02, 0.05))
+        for e in (-1, 1):
+            m.box("t_wood_old", (px + e * 0.495, -5.065, Z + 0.58), (0.05, 0.02, 0.63))
     m.box("t_trim", (0.0, -5.04, Z + 1.0), (5.1, 0.06, 0.07))
     m.box("g_gold", (0.0, -5.07, Z + 0.58), (1.1, 0.02, 0.26))
     text(m, "LOANS", 0.0, -5.09, Z + 0.58, 0.14, "g_black", depth=0.01)
@@ -4563,6 +4568,14 @@ def lm_library_in(m):
     text(m, "PUBLIC LIBRARY", 0, y1 - 0.09, Z + 8.0, 0.62, "g_gold", depth=0.02)
     m.cyl("t_white", (0, y1 - 0.06, Z + 6.0), 0.6, 0.04, sides=20, rot=RXq(90))
     m.box("g_black", (0, y1 - 0.09, Z + 6.1), (0.04, 0.02, 0.45))
+    # B1290: the reading-room clock gets a dark rim and twelve hour marks (its hands stood on a
+    # blank disc in Unity still run 51701679494)
+    m.cyl("t_wood_old", (0, y1 - 0.04, Z + 6.0), 0.66, 0.03, sides=24, rot=RXq(90))
+    for q in range(12):
+        a_ = q * math.pi / 6
+        m.box("g_black", (0.5 * math.sin(a_), y1 - 0.095, Z + 6.0 + 0.5 * math.cos(a_)), (0.03, 0.01, 0.1 if q % 3 else 0.16),
+              rot=(0, -a_, 0))
+    m.cyl("g_black", (0, y1 - 0.1, Z + 6.0), 0.04, 0.02, sides=10, rot=RXq(90))
     m.box("g_black", (0.15, y1 - 0.09, Z + 6.0), (0.32, 0.02, 0.04))
     m.box("t_blue", (0, -4.0, Z + 3.6), (3.0, 0.05, 0.5))
     text(m, "QUIET PLEASE", 0, -4.04, Z + 3.6, 0.2, "t_white", depth=0.01)
