@@ -5902,8 +5902,9 @@ def lm_stadium_in(m):
         for k in range(3):
             m.box(("t_blue", "t_red")[sx > 0], (sx * 2.68, -56.0 + k * 6.0, 1.7), (0.04, 1.6, 1.8))
             m.box("t_white", (sx * 2.66, -56.0 + k * 6.0, 1.7), (0.02, 0.9, 0.2))
-    for k in range(4):
-        x = -1.8 + k * 1.2
+    # turnstiles at the sides only: the middle lane stays open 2.2 m wide, so a horse and rider can come and go
+    # (user, Dec 25: "when you go to the stadium, it takes you on the field - and you can't get out"; B1419)
+    for x in (-2.3, -1.5, 1.5, 2.3):
         m.box("t_iron", (x, -61.0, 0.5), (0.25, 0.9, 1.0))
         m.beam("t_iron", (x + 0.12, -61.0, 0.95), (x + 0.6, -61.0, 0.95), 0.04)
     for sx in (-1, 1):
