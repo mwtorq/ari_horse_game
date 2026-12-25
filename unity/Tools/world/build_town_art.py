@@ -3417,14 +3417,22 @@ def c_chuckwagon():
         y, z = 0.72 * math.cos(t), 1.55 + 0.95 * math.sin(t)
         rows.append((y, z))
     xs = [-1.75 + L_ * k / 8 for k in range(9)]
-    fs = []
-    for sh in (0.0, -0.015):                                                      # outside, and a skin inside
+    fs, sk = [], []
+    for sh in (0.0, -0.03):                                                       # outside, and a skin inside
         vs = [[bm.verts.new((x + 0.02 * math.sin(i * 1.7 + x), y * (1 + sh), 1.55 + (z - 1.55) * (1 + sh))) for (y, z) in rows]
               for i, x in enumerate(xs)]                                          # (it's open at the ends)
+        sk.append(vs)
         for a_, b_ in zip(vs, vs[1:]):
             for j in range(n_):
                 q = (a_[j], b_[j], b_[j + 1], a_[j + 1])
                 fs.append(bm.faces.new(q if sh == 0.0 else tuple(reversed(q))))
+    o_, i_ = sk                                                                   # close the cloth into one thin solid,
+    for a_ in range(len(xs) - 1):                                                 # so its faces all turn outward
+        for j in (0, n_):
+            fs.append(bm.faces.new((o_[a_][j], i_[a_][j], i_[a_ + 1][j], o_[a_ + 1][j])))
+    for a_ in (0, len(xs) - 1):
+        for j in range(n_):
+            fs.append(bm.faces.new((o_[a_][j], o_[a_][j + 1], i_[a_][j + 1], i_[a_][j])))
     m._tag(fs, "t_canvas")
     for x in (-1.75, -0.3, 1.15):
         hoop = [((x, 0.74 * math.cos(math.pi * k / 8), 1.55 + 0.97 * math.sin(math.pi * k / 8)), 0.03) for k in range(9)]
