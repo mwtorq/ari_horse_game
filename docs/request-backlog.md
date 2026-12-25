@@ -60,6 +60,7 @@ Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `pref
 
 | ID | Title | Status | Source | Date | Detail | Related |
 |----|-------|--------|--------|------|--------|---------|
+| B1283 | Sports Center arena upper drum wall: cream pilasters between bays, a white rail under the windows and championship banners with a gold star and fringe (was a bare tan band) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51701679494 | B760 |
 | B1282 | Art Gallery front desk with oak-framed panels, kick plinth, brass WELCOME plate and a guide rack (was a plain white box), and sagging velvet ropes on brass posts before the back wall (were straight bars) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51714804560 | B760 |
 | B1364 | City jeweler chandelier and oak floor | built, awaiting your check | User → coordinator | 2026-12-25 | Jade's Jewelers in the city: a brass chandelier with two rings of lit globes hangs over the red runner, and the pale floor becomes dark oak (B1090 follow-up: city stores more substantial than town shops). | B1090, B1096 |
 | B1281 | City Museum dinosaur skeleton with round tapered bones, knobbed joints, disc vertebrae with spines, curved ribs, a round skull and jaw (were square beams and boxes) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51701679494 | B760 |
