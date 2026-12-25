@@ -280,8 +280,8 @@ namespace Opening.EditorTools
             frame.transform.localScale = new Vector3(w, h, 0.025f);
             frame.transform.localPosition = new Vector3(0f, 0f, -0.0125f);
             frame.GetComponent<Renderer>().sharedMaterial = wood;
-            Quad(g, "Mat", w - 0.05f, h - 0.05f, -0.0255f, mat);
-            Quad(g, "Photo", w - 0.12f, h - 0.12f, -0.026f, pic);
+            Quad(g, "Mat", w - 0.05f, h - 0.05f, -0.029f, mat);      // 4 mm steps: 0.5 mm z-fought at a slant
+            Quad(g, "Photo", w - 0.12f, h - 0.12f, -0.033f, pic);
             return g;
         }
 
