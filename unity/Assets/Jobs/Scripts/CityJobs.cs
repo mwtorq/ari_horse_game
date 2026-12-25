@@ -923,13 +923,16 @@ namespace Jobs
             if (filter != null && RanchHud.Button(new Rect(p.x + pad, p.y + pad, u * 3.2f, u), "All jobs", button)) { filter = null; page = 0; }
 
             // Your jobs.
-            var info = new Rect(p.x + pad, p.y + pad + u * 1.15f, p.width - pad * 2f, u * 1.3f);
-            Box(info, new Color(1f, 1f, 1f, 0.07f));
             int held = HeldCount;
             string names = "";
             foreach (var j in All) if (Has(j)) names += (names.Length > 0 ? ", " : "") + $"{j.title} ({PayNow(j)} coins, {Shifts(j)} shifts)";
             string mineLine = held == 0 ? $"You have no job yet. Take up to {MaxJobs} below, then go to one in its hours and start a shift."
                 : $"Your jobs ({held} of {MaxJobs}): {names}." + "  Work as many shifts a day as fit in their hours.";
+            // As tall as its words need on a narrow screen, so they never run over the list (B1402).
+            float infoW = p.width - pad * 2f;
+            float infoH = Mathf.Clamp(left.CalcHeight(new GUIContent(mineLine), infoW - pad) + pad * 0.3f, u * 1.3f, u * 2.6f);
+            var info = new Rect(p.x + pad, p.y + pad + u * 1.15f, infoW, infoH);
+            Box(info, new Color(1f, 1f, 1f, 0.07f));
             RanchHud.Label(new Rect(info.x + pad * 0.5f, info.y, info.width - pad, info.height), mineLine, left);
 
             // The list, a page at a time.
@@ -952,7 +955,11 @@ namespace Jobs
                 string pony = j.id == "ponyrides" ? (PonyBonus(j) > 0f ? $" (+{Mathf.RoundToInt(PonyBonus(j) * 100f)}% pony bonus)" : " (more with a pony)") : "";
                 string facts = $"{PayNow(j)} coins{pony} + {j.xp} XP a shift  ·  {Hours(j.hours)}  ·  {RanchClock.HourText(j.open)} to {RanchClock.HourText(j.close)}  ·  {(j.riding ? "On horseback" : "On foot")}  ·  "
                     + (Has(j) ? $"{Rank(j)} · {Shifts(j)} shift{(Shifts(j) == 1 ? "" : "s")}" : $"Level {j.level}");      // a held job shows its rank in place of the level it needed
-                RanchHud.Label(new Rect(r.x + pad * 0.5f, r.y + 2f, r.width - bw - pad * 1.5f, u * 0.9f), $"{j.title}  ·  {where}", left);
+                // The place moves down to the facts line when name and place do not fit on one line (B1402).
+                var nameR = new Rect(r.x + pad * 0.5f, r.y + 2f, r.width - bw - pad * 1.5f, u * 0.9f);
+                string nameLine = $"{j.title}  ·  {where}";
+                if (left.CalcHeight(new GUIContent(nameLine), nameR.width) > nameR.height * 1.3f) { nameLine = j.title; facts = where + "  ·  " + facts; }
+                RanchHud.Label(nameR, nameLine, left);
                 // On a narrow screen the blurb is left out when the row has no room for it, so the facts never run
                 // up over the job's name (B1402).
                 var factsR = new Rect(r.x + pad * 0.5f, r.y + u * 0.9f, r.width - bw - pad * 1.5f, r.height - u * 0.9f);

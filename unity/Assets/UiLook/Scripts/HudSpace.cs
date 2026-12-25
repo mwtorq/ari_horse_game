@@ -78,6 +78,9 @@ namespace HorseChapter.UiLook
             if (!Plain || r.width <= 0f || r.height <= 0f) return;
             if (r.xMax < 0f || r.yMax < 0f || r.x > GameScreen.width || r.y > GameScreen.height) return;    // off the screen
             var type = Event.current != null ? Event.current.type : EventType.Repaint;
+            // Two buttons on each other are judged on the drawing pass only: in the layout pass before it, a panel
+            // opened this frame is not known yet, so the main screen's buttons it hides are still there.
+            bool judge = type == EventType.Repaint;
             if (type != pressedType || pressedFrame != Time.frameCount) { pressed.Clear(); pressedType = type; pressedFrame = Time.frameCount; }
             string name = label ?? "";
             foreach (var (at, other) in pressed)
@@ -85,7 +88,7 @@ namespace HorseChapter.UiLook
                 if (at == r && other == name) continue;          // the same button again
                 if (!at.Overlaps(r)) continue;
                 Rect o = Rect.MinMaxRect(Mathf.Max(at.xMin, r.xMin), Mathf.Max(at.yMin, r.yMin), Mathf.Min(at.xMax, r.xMax), Mathf.Min(at.yMax, r.yMax));
-                if (o.width < 3f || o.height < 3f) continue;
+                if (o.width < 3f || o.height < 3f || !judge) continue;
                 Note("button " + (name.Length > 0 ? name : "(picture)") + " on button " + (other.Length > 0 ? other : "(picture)"), o);
             }
             if (pressed.Count < 200) pressed.Add((r, name));
@@ -147,7 +150,16 @@ namespace HorseChapter.UiLook
         }
 
         // Only notices and blurbs move: not full panels, and not text inside a scroll view or a scaled group.
-        static bool Movable(Rect r) => Plain && r.width * r.height < GameScreen.width * GameScreen.height * 0.2f;
+        // Words and boxes inside an open panel are laid out by that panel and stay where it put them (moving a job
+        // row's card off its own Take job button shuffled the whole city jobs page); a clash there is reported.
+        static bool Movable(Rect r) => Plain && r.width * r.height < GameScreen.width * GameScreen.height * 0.2f && !InPanel(r);
+
+        static bool InPanel(Rect r)
+        {
+            foreach (var p in panels)
+                if (r.xMin >= p.xMin - 1f && r.yMin >= p.yMin - 1f && r.xMax <= p.xMax + 1f && r.yMax <= p.yMax + 1f && r != p) return true;
+            return false;
+        }
 
         /// <summary>Hidden this frame because a panel is open and this lies outside it (B1424: "when things like
         /// the Memory box are selected to pop up, other buttons/boxes should hide until Memory is closed - should
