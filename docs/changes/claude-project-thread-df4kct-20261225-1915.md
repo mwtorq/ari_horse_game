@@ -1,2 +1,0 @@
-## backlog: Open
-| B1464 | A man outside the Ice Rink skate hut stood with his arms out (T-pose) in the before/after sheet (user photo): the batch-mode editor runs no skinning, so people in the city and landmark-inside stills rendered in the bind pose; WorldBuilder now poses every humanoid within 45 m of those cameras with JobsBuild.BakePeople (Idle) before it renders. In the game the townsfolk animate normally | built, awaiting your check | User → coordinator | 2026-12-25 | WorldBuilder.cs city and landmark-inside stills | B1374 |
