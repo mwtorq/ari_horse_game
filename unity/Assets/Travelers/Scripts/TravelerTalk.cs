@@ -460,7 +460,7 @@ namespace Travelers
                     }
                     if (t.wants.Count > 0 && Press(Slot(row++), "Sell")) { panel = Panel.Sell; bubble.Say(SellIntro(t)); }
                     if (t.errand != null && !t.errand.done && (t.errand.deliver ? !t.errand.accepted : true) && Press(Slot(row++), ErrandLabel(t))) { panel = Panel.Errand; bubble.Say(ErrandAsk(t), ErrandReward(t)); }
-                    if (Press(Slot(row++), "News")) bubble.Say(t.tip);
+                    if (Press(Slot(row++), "News")) bubble.Say(t.tip = Traveler.TipFrom(t, player != null ? player.transform.position : t.horse != null ? t.horse.transform.position : Vector3.zero));
                     if (Press(Slot(row++), "Goodbye")) { bubble.Say(Bye(t)); Close(); }
                     break;
                 case Panel.Buy:
@@ -524,7 +524,10 @@ namespace Travelers
             {
                 var to = PickRecipient(t);
                 if (to == null) return "Never mind, it can wait.";
-                return $"Would you take this {e.what} to {to.displayName}{(string.IsNullOrEmpty(to.role) ? "" : ", the " + to.role)} {Where(to)}? {to.displayName} will pay you when you hand it over.";
+                // Which way from where you are (B1417), so the ask never points you off to a place you're in.
+                string way = Traveler.WayTo(to.transform.position, player != null ? player.transform.position : to.transform.position);
+                way = way == "close by" ? ", close by" : $", {way} from here";
+                return $"Would you take this {e.what} to {to.displayName}{(string.IsNullOrEmpty(to.role) ? "" : ", the " + to.role)} {Where(to)}{way}? {to.displayName} will pay you when you hand it over.";
             }
             if (e.accepted)
             {

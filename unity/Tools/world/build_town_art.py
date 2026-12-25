@@ -4866,10 +4866,10 @@ def camp_tent():
     return soften(m.finish(), angle=30.0, recalc=True)
 
 
-def _fire_stone(m, mat, c, s, rnd):
+def _fire_stone(m, mat, c, s, rnd, sub=2):
     """One fieldstone of a fire ring: a squashed, lumpy round rock, flatter on the bottom, never a cube."""
     from mathutils import noise
-    r = bmesh.ops.create_icosphere(m.bm, subdivisions=2, radius=1.0)
+    r = bmesh.ops.create_icosphere(m.bm, subdivisions=sub, radius=1.0)
     vs = r["verts"]
     off = Vector((rnd.uniform(0, 50), rnd.uniform(0, 50), rnd.uniform(0, 50)))
     for v in vs:
@@ -4894,12 +4894,12 @@ def campfire():
         rr = 0.56 + rnd.uniform(-0.04, 0.05)
         sz = rnd.uniform(0.85, 1.2)
         _fire_stone(m, "t_beachrock", (math.cos(a) * rr, math.sin(a) * rr, 0.03),
-                    (0.13 * sz, 0.10 * sz, 0.09 * sz), rnd)
-    for k in range(4):
+                    (0.13 * sz, 0.10 * sz, 0.09 * sz), rnd, sub=3)                # finer, so the outline is round
+    for k in range(4):                         # the burnt log ends in the fire glow like charcoal, not flat black
         a = math.pi * k / 4 + rnd.uniform(-0.15, 0.15)
         m.cyl("t_driftwood", (0, 0, 0.1), 0.05, 0.75, sides=8, rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(80), 4, 'Y') @ Matrix.Translation((0, 0, -0.37)))
         for sx in (-1, 1):                                                         # the burnt ends in the middle
-            m.cyl("c_dark", (sx * 0.12 * math.cos(a), sx * 0.12 * math.sin(a), 0.13), 0.053, 0.14, sides=8,
+            m.cyl("g_embers", (sx * 0.12 * math.cos(a), sx * 0.12 * math.sin(a), 0.13), 0.053, 0.14, sides=8,
                   rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(80), 4, 'Y') @ Matrix.Translation((0, 0, -0.07)))
     m.cyl("c_dark", (0, 0, 0.005), 0.36, 0.03, sides=12, r1=0.32)                  # ash under the fire
     m.cyl("g_embers", (0, 0, 0.02), 0.28, 0.07, sides=12, r1=0.2)                  # the bed of coals, glowing in its cracks
@@ -4981,6 +4981,16 @@ def campfire():
         mat = names[poly.material_index] if poly.material_index < len(names) else ""
         if mat in ("t_beachrock", "g_embers") or (mat in ("t_driftwood", "c_dark") and abs(poly.normal.z) < 0.6):
             poly.use_smooth = True
+    # the stones take one continuous slanted projection instead of a plane per face, so the rock grain runs
+    # unbroken over each stone and no face shows as a flat facet of its own; 0.45 m of rock per tile, so the
+    # grain is seen at this small size
+    uvl = base.data.uv_layers[0].data
+    for poly in base.data.polygons:
+        if (names[poly.material_index] if poly.material_index < len(names) else "") != "t_beachrock":
+            continue
+        for li in poly.loop_indices:
+            co = base.data.vertices[base.data.loops[li].vertex_index].co
+            uvl[li].uv = ((co.x + 0.6 * co.z) / 0.45, (co.y - 0.6 * co.z) / 0.45)
     return [base] + flames + smoke + sparks
 
 

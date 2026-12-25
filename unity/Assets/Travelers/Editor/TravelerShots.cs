@@ -85,6 +85,7 @@ namespace Travelers.EditorTools
                 }
                 // The evening camp (TravelerCamp): a traveler off the horse, sitting on the bedroll by the fire.
                 Camp(fh, rng, mid, dir2, cam, dir, render);
+                Traveler.CheckDirections();
                 Debug.Log($"[Travelers] stills on the road from {a} to {b}");
             }
             catch (Exception e) { Debug.LogWarning("[Travelers] stills failed: " + e); }
