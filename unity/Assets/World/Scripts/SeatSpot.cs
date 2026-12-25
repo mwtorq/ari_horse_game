@@ -21,7 +21,7 @@ namespace World
         public GameObject takenBy;
         /// <summary>The placed model this seat is part of.</summary>
         public Transform model;
-        public bool Free => takenBy == null || !takenBy.activeInHierarchy;
+        public bool Free => enabled && (takenBy == null || !takenBy.activeInHierarchy);
 
         static readonly List<SeatSpot> all = new List<SeatSpot>();
         /// <summary>Every seat place in a part of the world that is loaded and showing.</summary>

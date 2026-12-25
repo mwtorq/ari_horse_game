@@ -43,7 +43,7 @@ namespace World.EditorTools
         public static int Run()
         {
             Physics.SyncTransforms();
-            int bad = 0, points = 0, unloaded = 0, models = 0, givenBox = 0, named = 0, taken = 0, rough = 0;
+            int bad = 0, points = 0, unloaded = 0, models = 0, givenBox = 0, named = 0, taken = 0, rough = 0, clipped = 0;
             var byKind = new Dictionary<string, int>();
             void Fail(string kind, string what, string why)
             {
@@ -120,12 +120,21 @@ namespace World.EditorTools
                     continue;
                 }
                 // A whole structure's rough box (a boardwalk, a building's shell) is not a solid you would sit in.
-                var solid = inside.FirstOrDefault(c => c.bounds.size.x < 6f && c.bounds.size.z < 6f);
+                var solid = inside.FirstOrDefault(c => c.bounds.size.x < 6f && c.bounds.size.z < 6f && !c.transform.IsChildOf(model));
+                var ownSolid = inside.FirstOrDefault(c => c.bounds.size.x < 6f && c.bounds.size.z < 6f && c.transform.IsChildOf(model));
                 if (solid != null) Fail("point", where, $"a sitter would be inside {solid.name}");
+                else if (ownSolid != null)
+                {
+                    // The model's own seat stands in its own solid (a chair pushed into a display case): no Sit there,
+                    // and the model's builder should move that seat.
+                    spot.enabled = false;
+                    clipped++;
+                    Debug.LogWarning($"[World] seat CLIPS in its own model, left without Sit: {where} is inside a box of {ownSolid.name}");
+                }
                 else if (rough++ < 10) Debug.Log($"[World] seat overlaps the rough box of {inside[0].name} (not checked): {where}");
             }
             Debug.Log($"[World] seat check (B1444): {points} sit points in {models} placed models, {named} seats of their own " +
-                      $"({givenBox} given a collider), {taken} taken by someone who stands there, {bad} failed, {unloaded} in places streamed in at run time (not checked)" +
+                      $"({givenBox} given a collider), {taken} taken by someone who stands there, {clipped} inside their own model (no Sit), {bad} failed, {unloaded} in places streamed in at run time (not checked)" +
                       (bad > 0 ? " (" + string.Join(", ", byKind.Select(k => $"{k.Key} {k.Value}")) + ")" : ""));
             return bad;
         }
