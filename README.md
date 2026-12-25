@@ -513,6 +513,7 @@ Use those only for testing a branch.
   Several profiles per device, each with its own rider name and farm name (default Emerald Pasture).
   New game asks to confirm; profiles can be deleted.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
+- **Loading screen at launch:** the game opens on a small loading screen and loads the ranch and world behind it, so a first launch after an install no longer runs into iOS's start-up time limit on a 3 GB iPad.
 - **Crash marker:** if the app closed unexpectedly, the next launch shows the last step it reached, with memory figures, to help find iPad crashes.
   On 3 GB devices the game also clears out unused memory whenever its footprint climbs.
   There, land, buildings and people far from you are switched off and come back as you approach.

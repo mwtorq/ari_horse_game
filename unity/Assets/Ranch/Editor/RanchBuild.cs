@@ -24,7 +24,7 @@ namespace Ranch.EditorTools
             ConfigurePlayer();
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { scene },
+                scenes = new[] { RanchBootScene.Make(), scene },   // a loading screen first (B1140)
                 locationPathName = output,
                 target = BuildTarget.iOS,
                 targetGroup = BuildTargetGroup.iOS,
@@ -45,7 +45,7 @@ namespace Ranch.EditorTools
             ConfigureAndroid();
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { scene },
+                scenes = new[] { RanchBootScene.Make(), scene },   // a loading screen first (B1140)
                 locationPathName = output,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
