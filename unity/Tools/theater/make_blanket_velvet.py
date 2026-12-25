@@ -33,13 +33,13 @@ def crush():
         f += rnd.uniform(0.4, 1.0) * np.sin(kx * x + ky * y + rnd.uniform(0, 6.3))
     f = (f - f.min()) / (f.max() - f.min())
     folds = 0.5 + 0.5 * np.sin(3 * x + 0.6 * np.sin(2 * y))          # soft drape folds running down the sides
-    return 0.5 + 0.4 * f + 0.1 * folds
+    return 0.32 + 0.56 * f + 0.12 * folds
 
 
 def main():
     pile = tiled("theater_velvet_diff.jpg", "L").astype(np.float32)
     pile = 128 + (pile - pile.mean()) * 2.2                          # more of the nap's own contrast
-    v = np.clip(pile * crush() * 1.85, 0, 255).astype(np.uint8)
+    v = np.clip(pile * crush() * 2.1, 0, 255).astype(np.uint8)
     Image.fromarray(v, "L").save(OUT + "show_blanket_velvet.jpg", quality=90)
     Image.fromarray(tiled("theater_velvet_nor.jpg", "RGB")).save(OUT + "show_blanket_velvet_nor.jpg", quality=92)
     print("mean", v.mean(), "std", v.std())
