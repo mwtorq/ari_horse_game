@@ -272,11 +272,20 @@ def lobby(m, w, d, solid, cols):
         m.cyl("g_cream", (x, 0.6, FL + 1.5), 0.2, 0.28, sides=12, r1=0.14)
     for x in (-4.4, 0.0, 4.4):                                                     # chandeliers
         for y in (-2.2, 1.0):
-            m.box("g_gold", (x, y, (CEIL + 2.6) / 2), (0.02, 0.02, CEIL - 2.6))
-            m.cyl("g_gold", (x, y, 2.55), 0.3, 0.05, sides=16)
-            for j in range(6):
-                a = j * math.pi / 3
-                m.cyl("lamp_bulb", (x + 0.27 * math.cos(a), y + 0.27 * math.sin(a), 2.6), 0.04, 0.1, sides=8)
+            # B1365: tiered brass chandeliers, thin rings and a lit drop under the middle, so from below they read lit, not as a dark disc
+            m.cyl("g_gold", (x, y, 2.4), 0.012, CEIL - 2.4, sides=8)
+            for r, z, n in ((0.5, 2.42, 10), (0.3, 2.6, 6)):
+                for j in range(24):                                                # an open rim of short brass bars
+                    a = (j + 0.5) * 2 * math.pi / 24
+                    m.box("g_gold", (x + r * math.cos(a), y + r * math.sin(a), z - 0.015), (0.018, 2 * math.pi * r / 24 + 0.01, 0.018), rot=(0, 0, a))
+                m.cyl("g_gold", (x, y, z - 0.02), r * 0.25, 0.015, sides=16)
+                for j in range(n):
+                    a = j * 2 * math.pi / n
+                    m.box("g_gold", (x + r / 2 * math.cos(a), y + r / 2 * math.sin(a), z - 0.015), (r, 0.012, 0.01), rot=(0, 0, a))
+                    m.cyl("g_gold", (x + r * math.cos(a), y + r * math.sin(a), z - 0.01), 0.028, 0.03, sides=10)
+                    m.cyl("lamp_bulb", (x + r * math.cos(a), y + r * math.sin(a), z + 0.02), 0.03, 0.1, sides=10)
+            m.cyl("g_gold", (x, y, 2.2), 0.07, 0.2, sides=14, r1=0.03)
+            m.cyl("lamp_bulb", (x, y, 2.12), 0.07, 0.08, sides=14)
 
 
 def awning(m, cx, yF, width, col, striped):
