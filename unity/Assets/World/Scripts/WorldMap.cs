@@ -91,6 +91,7 @@ namespace World
         bool downInBox, dragged;
         float pinchFrom = -1f, pinchZoom = 1f;
         bool traveling;                            // a trip is being looked for over the next frames (B1495)
+        string travelName;
         public const float MaxZoom = 8f;
         string toast;
         float toastUntil, fadeUntil;
@@ -479,6 +480,10 @@ namespace World
         {
             traveling = true;
             var pl = places[i];
+            travelName = pl.Shown;
+            // a frame for the "Teleporting to ..." note to show before the far land loads (user, Dec 25: "do you show a
+            // message like "loading landmark" when traveling to a place that has to be loaded?")
+            yield return null;
             bool ok = false;
             Vector3 spot = Vector3.zero;
             float yaw = 0f;
@@ -981,13 +986,13 @@ namespace World
             }
             // a trip that could not be made says why here, on the map, which stays open (B1495: the word used to be
             // drawn only once the map was closed, so a failed "Travel here" looked like a button that did nothing)
-            if (toast != null && Time.unscaledTime < toastUntil)
+            if (traveling || (toast != null && Time.unscaledTime < toastUntil))
             {
                 var tr = new Rect(box.x + u * 0.5f, box.y + u * 0.4f, box.width - u, u * 1.8f);
                 GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.88f);
                 Ranch.RanchHud.Shape(tr, pixel);
                 GUI.color = Color.white;
-                Ranch.RanchHud.Label(tr, toast, label);
+                Ranch.RanchHud.Label(tr, traveling ? "Teleporting to " + Article(travelName) + "..." : toast, label);
             }
 
             // travel bar under the map: what to do, or the chosen place and its button
@@ -999,7 +1004,7 @@ namespace World
             {
                 float tw = u * 9f;
                 Ranch.RanchHud.Label(new Rect(hint.x + u * 0.6f, hint.y, hint.width - tw - u * 1.6f, hint.height), places[picked].Shown, title);
-                if (Ranch.RanchHud.Button(new Rect(hint.xMax - tw - u * 0.5f, hint.y + u * 0.3f, tw, hint.height - u * 0.6f), traveling ? "Traveling..." : "Travel here", button))
+                if (Ranch.RanchHud.Button(new Rect(hint.xMax - tw - u * 0.5f, hint.y + u * 0.3f, tw, hint.height - u * 0.6f), traveling ? "Teleporting..." : "Travel here", button))
                     TravelTo(picked);
             }
             else Ranch.RanchHud.Label(hint, "Tap a gold place to travel there. Pinch or + to zoom in", label);
