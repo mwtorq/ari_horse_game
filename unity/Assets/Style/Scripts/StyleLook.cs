@@ -169,7 +169,7 @@ namespace Style
         static bool skyLooked;
         static bool firstPass;
 
-        static GUIStyle buttonStyle;
+        static GUIStyle buttonStyle, noteStyle;
         float scanAt;
 
         // ------------------------------------------------------------------ the player
@@ -201,20 +201,54 @@ namespace Style
             }
         }
 
+        // The swap takes a few seconds on a device (every material, terrain and texture), and the screen stood still
+        // meanwhile, so testers tapped again (user, Dec 24: "didn't give any indication that it was changing"). A tap
+        // now shows "Changing style..." at once, does the swap two frames later so that text is on screen first,
+        // and ignores more taps until the swap is done.
+        static bool changing;
+
+        IEnumerator Change()
+        {
+            changing = true;
+            yield return null;
+            yield return null;
+            try
+            {
+                if (On) Restore(); else Apply();
+                PlayerPrefs.SetInt(Pref, On ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+            finally
+            {
+                changing = false;
+            }
+        }
+
         void OnGUI()
         {
+            if (changing && !Ranch.RanchMap.IsOpen)
+            {
+                if (noteStyle == null) noteStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                noteStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 30);
+                noteStyle.normal.textColor = Color.white;
+                var safe = GameScreen.safeArea;
+                float w = Mathf.Min(safe.width * 0.8f, noteStyle.fontSize * 14f), h = noteStyle.fontSize * 2.2f;
+                var box = new Rect(safe.x + (safe.width - w) / 2f, GameScreen.height - safe.yMax + safe.height * 0.45f, w, h);
+                var was = GUI.color;
+                GUI.color = new Color(0.16f, 0.11f, 0.07f, 0.82f);         // a dark saddle-leather band behind the words
+                if (Event.current.type == EventType.Repaint) Ranch.RanchHud.Shape(box, Texture2D.whiteTexture, ScaleMode.StretchToFill, true);
+                GUI.color = was;
+                Ranch.RanchHud.Label(box, "Changing style...", noteStyle);
+            }
             if (!Ranch.RanchHud.MenuOpen || Ranch.RanchMap.IsOpen) return;
             if (buttonStyle == null) buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
             // Same size as the other rows of the three-dot list (RanchPlayer: FontBase / 38). GameScreen.height made
             // this one larger on phones and iPads (user, Dec 22: "\"style\" button currently large text").
             buttonStyle.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.92f);
-            if (Ranch.RanchHud.Button(Ranch.RanchHud.MenuSlot(4), On ? "Style: new" + Plain() : "Style: classic", buttonStyle))
-            {
-                if (On) Restore(); else Apply();
-                PlayerPrefs.SetInt(Pref, On ? 1 : 0);
-                PlayerPrefs.Save();
-            }
+            string text = changing ? "Changing style..." : On ? "Style: new" + Plain() : "Style: classic";
+            if (Ranch.RanchHud.Button(Ranch.RanchHud.MenuSlot(4), text, buttonStyle) && !changing)
+                StartCoroutine(Change());
             GUI.color = Color.white;
         }
 
@@ -621,7 +655,9 @@ namespace Style
                     Color.RGBToHSV(paint, out float h, out float s, out float v);
                     if (s > 0.08f)
                     {
-                        var rich = Color.HSVToRGB(h, Mathf.Min(1f, s * TownSatGain), Mathf.Min(1f, v * TownValueGain));
+                        // Saturation stays under 0.72: a deep red wall at full saturation sat on the edge of the color grade,
+                        // which drew it in two flat steps (a dark oval across the red houses).
+                        var rich = Color.HSVToRGB(h, Mathf.Min(0.72f, s * TownSatGain), Mathf.Min(1f, v * TownValueGain));
                         rich.a = paint.a;
                         keep.color = paint;
                         keep.tinted = true;

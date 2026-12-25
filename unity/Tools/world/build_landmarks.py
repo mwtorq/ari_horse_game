@@ -9,6 +9,7 @@ Blender front = -y (the main door), which is Unity +Z, as for the shops.
 """
 import json, math, os, sys
 import bpy  # noqa: F401  (provides mathutils)
+import bmesh
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -243,6 +244,18 @@ def sign(m, x, y, z, w, h, mat="t_sign"):
 # landmark with a room lists its lamps here; main() writes them into landmarks.json as "lamps" in Unity local
 # coordinates (x, y, z, intensity, range) for the world builder to light the hall.
 LAMPS = {}
+# B1427 ("fish in aquarium don't move", user Dec 25): fish, sharks and rays are not baked into a landmark's mesh; each
+# tank lists the water its swimmers may use (Blender model coords, min and max corners), how many swim there, what
+# kind (SWIM_FISH, SWIM_SHARK, SWIM_RAY) and their size. main() writes them into landmarks.json as "swimFlat", and
+# World.TankSwimmers moves Swimmers.fbx copies inside them while the player is near.
+SWIM = {}
+SWIM_FISH, SWIM_SHARK, SWIM_RAY = 0, 1, 2
+CUR_LM = [""]
+
+
+def swim(lo, hi, n, kind=SWIM_FISH, size=0.65):
+    """Lists one tank's water (lo, hi corners in Blender model coords) for n swimmers of a kind and size (B1427)."""
+    SWIM.setdefault(CUR_LM[0], []).append((tuple(lo), tuple(hi), int(n), kind, size))
 
 
 def hollow(m, w, d, z0, z1, t=0.4, wall="t_plaster", gaps=()):
@@ -671,6 +684,47 @@ def lizard(m, x, y, z, s=1.0, mat="t_green", axis='y', sgn=1):
             m.beam(mat, at(o, 0, 0.04), at(o - 0.03, sd * 0.11, 0.0), 0.018 * s, 0.012 * s)
 
 
+def boulder(m, x, y, z, r, mat="t_beachrock", h=None):
+    """A rounded rock: three stacked tapering rings (B1280), so tank floors don't read as cubes."""
+    h = h or r * 1.1
+    m.cyl(mat, (x, y, z), r * 0.78, h * 0.25, sides=9, r1=r)
+    m.cyl(mat, (x, y, z + h * 0.25), r, h * 0.35, sides=9, r1=r * 0.82)
+    m.cyl(mat, (x, y, z + h * 0.6), r * 0.82, h * 0.4, sides=9, r1=r * 0.3)
+
+
+def coral(m, x, y, z, s=1.0, mat="m_coral", seed=0):
+    """A branching coral: a short trunk with forked arms that thin toward the tips (B1280)."""
+    import random as _r
+    rr = _r.Random(seed)
+    m.cyl(mat, (x, y, z), 0.07 * s, 0.25 * s, sides=8, r1=0.05 * s)
+    for k in range(5):
+        a = k * 1.26 + rr.uniform(-0.3, 0.3)
+        mx, my, mz = x + math.cos(a) * 0.16 * s, y + math.sin(a) * 0.16 * s, z + rr.uniform(0.35, 0.5) * s
+        m.beam(mat, (x, y, z + 0.22 * s), (mx, my, mz), 0.045 * s, 0.045 * s)
+        for q in (-1, 1):
+            m.beam(mat, (mx, my, mz), (mx + math.cos(a + q * 0.6) * 0.14 * s, my + math.sin(a + q * 0.6) * 0.14 * s,
+                                       mz + rr.uniform(0.15, 0.3) * s), 0.03 * s, 0.03 * s)
+
+
+def shark(m, x, y, z, L=3.0, mat="t_steel", sgn=1):
+    """A shark swimming along y (B1280): a long smooth body, a tall back fin, side fins, a tall tail and a pale belly."""
+    rot = RXq(-90 * sgn)
+    def at(o, up=0.0, side=0.0):
+        return (x + side * L, y + sgn * o * L, z + up * L)
+    prof = ((-0.5, 0.02, 0.07), (-0.42, 0.07, 0.1), (-0.25, 0.1, 0.095), (-0.05, 0.095, 0.07), (0.15, 0.07, 0.035),
+            (0.33, 0.035, 0.015))
+    for (o, r0, r1), nxt in zip(prof, (-0.42, -0.25, -0.05, 0.15, 0.33, 0.42)):
+        m.cyl(mat, at(o), r0 * L, (nxt - o) * L, sides=14, r1=r1 * L, rot=rot)
+    m.cyl("t_white", at(-0.28, -0.035), 0.075 * L, 0.3 * L, sides=12, r1=0.05 * L, rot=rot)     # pale belly
+    m.beam(mat, at(-0.2, 0.08), at(-0.08, 0.2), 0.012 * L, 0.06 * L)                             # back fin
+    for sd in (-1, 1):
+        m.beam(mat, at(-0.28, -0.04, sd * 0.06), at(-0.18, -0.1, sd * 0.2), 0.008 * L, 0.06 * L)     # side fins
+    m.beam(mat, at(0.4), at(0.5, 0.16), 0.01 * L, 0.04 * L)                                       # tall upper tail
+    m.beam(mat, at(0.4), at(0.47, -0.09), 0.01 * L, 0.03 * L)                                     # short lower tail
+    for sd in (-1, 1):
+        m.cyl("g_black", at(-0.44, 0.02, sd * 0.045), 0.009 * L, 0.006 * L, sides=6)
+
+
 def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water", creature="fish"):
     """A lit aquarium tank set into a wall: glass front, water, rocks, weed and fish."""
     import random as _r
@@ -680,18 +734,20 @@ def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water", cre
         m.box(water, (x, y, z + 0.7 + h / 2), (w, d, h))
         m.box("c_concrete", (x, y, z + 0.9 + h), (w + 0.4, d + 0.2, 0.4))
         for k in range(int(w)):
-            m.box("t_beachrock", (x - w / 2 + 0.5 + k, y + rr.uniform(-0.2, 0.3), z + 0.85), (0.6, 0.5, 0.35), rot=(0, 0, rr.uniform(0, 3)))
+            boulder(m, x - w / 2 + 0.5 + k, y + rr.uniform(-0.2, 0.3), z + 0.7, rr.uniform(0.22, 0.32))
             m.box("m_kelp", (x - w / 2 + 0.7 + k, y + 0.3, z + 0.7 + h * 0.35), (0.08, 0.08, h * 0.6))
-        for k in range(int(w * 2)):
-            fish(m, x + rr.uniform(-w / 2 + 0.4, w / 2 - 0.4), y - d / 2 - 0.09, z + 0.9 + rr.uniform(0.2, h - 0.4),
-                 rr.uniform(0.5, 0.8), rr.choice(("m_fish", "g_orange", "t_blue", "g_gold")), 'x', rr.choice((-1, 1)))
+        # B1427: the fish swim in a thin layer in front of the water (they are World.TankSwimmers objects)
+        swim((x - w / 2 + 0.45, y - d / 2 - 0.12, z + 1.1), (x + w / 2 - 0.45, y - d / 2 - 0.06, z + 0.5 + h), int(w * 2))
     else:
         m.box("c_concrete", (x, y, z + 0.35), (d + 0.2, w + 0.4, 0.7))
         m.box(water, (x, y, z + 0.7 + h / 2), (d, w, h))
         m.box("c_concrete", (x, y, z + 0.9 + h), (d + 0.2, w + 0.4, 0.4))
         for k in range(int(w)):
-            m.box("t_beachrock", (x + rr.uniform(-0.2, 0.3), y - w / 2 + 0.5 + k, z + 0.85), (0.5, 0.6, 0.35), rot=(0, 0, rr.uniform(0, 3)))
+            boulder(m, x + rr.uniform(-0.2, 0.3), y - w / 2 + 0.5 + k, z + 0.7, rr.uniform(0.22, 0.32))
             m.box("m_kelp", (x, y - w / 2 + 0.7 + k, z + 0.7 + h * 0.35), (0.08, 0.08, h * 0.6))
+        if creature != "lizard":                                         # B1427: swimmers in front of the water
+            fx_ = x + (1 if x < 0 else -1) * (d / 2 + 0.09)
+            swim((fx_ - 0.03, y - w / 2 + 0.45, z + 1.1), (fx_ + 0.03, y + w / 2 - 0.45, z + 0.5 + h), int(w * 2))
         for k in range(int(w * 2)):
             sgn = 1 if x < 0 else -1
             if creature == "lizard":
@@ -700,8 +756,6 @@ def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water", cre
                     lizard(m, x + sgn * (d / 2 + 0.12), y - w / 2 + 0.5 + k, z + 0.86, rr.uniform(0.8, 1.2),
                            rr.choice(("t_green", "g_leaf", "g_orange", "g_tan")), 'y', rr.choice((-1, 1)))
                 continue
-            fish(m, x + sgn * (d / 2 + 0.09), y + rr.uniform(-w / 2 + 0.4, w / 2 - 0.4), z + 0.9 + rr.uniform(0.2, h - 0.4),
-                 rr.uniform(0.5, 0.8), rr.choice(("m_fish", "g_orange", "t_blue", "g_gold")), 'y', rr.choice((-1, 1)))
 
 
 def rug(m, x, y, z, w, d, mat="t_red", edge="g_gold"):
@@ -779,7 +833,21 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
         ((RX - 2.6, y0 + 4.0, -math.pi / 2), (lx, y0 + 2.2, 0.0), (lx, y0 + 5.8, math.pi))
     for k, (sx, sy, r) in enumerate(seats):
         sofa(m, sx, sy, 0.0, rot=r, w=2.0 if narrow else 2.2, mat="g_leather")
-    table(m, lx, y0 + 4.0, 0.0, w=1.2, d=0.8, h=0.45, top="t_glass", legs="g_gold")
+    # seating group: a bordered rug, an oak coffee table with a glass top, books and a bowl, side lamps
+    rug(m, lx - (0.0 if narrow else 0.4), y0 + 4.0, 0.036, 3.0 if narrow else 4.0, 4.6,
+        mat="t_wall_butter" if seed % 2 else "t_wall_gray", edge="t_wood_old")
+    table(m, lx, y0 + 4.0, 0.0, w=1.3, d=0.8, h=0.42, top="t_wood_old", legs="t_wood_old")
+    m.box("t_wood_old", (lx, y0 + 4.0, 0.12), (1.18, 0.68, 0.03))                      # lower shelf
+    m.box("t_pane", (lx, y0 + 4.0, 0.43), (1.22, 0.72, 0.012))                         # glass top
+    for k, (bm, bh) in enumerate((("t_red", 0.035), ("t_blue", 0.03), ("t_trim", 0.04))):
+        m.box(bm, (lx - 0.32, y0 + 3.92, 0.45 + 0.04 * k), (0.3 - 0.03 * k, 0.22, bh), rot=(0, 0, 0.1 * k))
+    m.cyl("g_gold", (lx + 0.3, y0 + 4.05, 0.44), 0.13, 0.07, sides=16)                 # brass bowl
+    for sv in (-1, 1):
+        sy_ = y0 + 4.0 + sv * 1.8
+        sxx = lx + (1.4 if narrow else 1.5)
+        m.box("t_wood_old", (sxx, sy_, 0.28), (0.45, 0.45, 0.56))                      # side table
+        m.cyl("g_gold", (sxx, sy_, 0.56), 0.05, 0.38, sides=10)                        # lamp stem
+        m.cyl("lamp_bulb", (sxx, sy_, 0.94), 0.17, 0.26, sides=16)                     # lit shade
     for sx in (-1, 1):
         plant(m, sx * (RX - 1.0), y0 + 1.2, 0.0, 1.3)
         plant(m, sx * (cw / 2 + 1.0), ccy - cd / 2 + 0.6, 0.0, 1.1)
@@ -790,7 +858,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     # security gate posts and a mat at each door
     title = LANDMARKS.get(name, (name, None))[0].upper()
     m.box("t_plaster", (0, ccy - cd / 2 - 0.05, HH - 0.9), (cw, 0.1, 1.0))
-    text(m, title[:16], 0, ccy - cd / 2 - 0.11, HH - 0.9, 0.38 if HH > 6 else 0.3, "g_gold", depth=0.02)
+    text(m, title[:20], 0, ccy - cd / 2 - 0.11, HH - 0.9, 0.38 if HH > 6 else 0.3, "g_gold", depth=0.02)
     for sx in (-1, 1):
         m.box("t_plaster", (sx * (cw / 2 - 0.3), ccy - cd / 2 - 0.05, HH / 2), (0.6, 0.1, HH))
     for k in range(4):                                                    # security gate posts in front of the lifts
@@ -919,8 +987,17 @@ def _glyphs(string, key, solid):
     bpy.context.scene.collection.objects.link(ob)
     dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
-    verts = [tuple(v.co) for v in me.vertices]
-    faces = [tuple(p.vertices) for p in me.polygons]
+    # B1425: Blender's text mesh leaves the caps and the sides as separate pieces, so the letters were not closed and
+    # the later normal recalculation turned many front faces inward (letters read as thin outlines, as the user saw at
+    # Union Station). Welding makes every letter a closed solid with its faces turned outward.
+    gb = bmesh.new()
+    gb.from_mesh(me)
+    bmesh.ops.remove_doubles(gb, verts=gb.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(gb, faces=gb.faces)
+    gb.verts.index_update()
+    verts = [tuple(v.co) for v in gb.verts]
+    faces = [tuple(v.index for v in f.verts) for f in gb.faces]
+    gb.free()
     bpy.data.objects.remove(ob)
     bpy.data.curves.remove(cu)
     bpy.data.meshes.remove(me)
@@ -937,6 +1014,68 @@ def _cap(key):
     return _CAP[key]
 
 
+# B1425 (user, Dec 24: "make sure all fonts/signs are actually legible with their colors/font"): each line of letters
+# finds the board it is mounted on, faces away from it (letters that faced into their board were seen from behind,
+# mirrored, as the hospital's RECEPTION was) and sits just in front of it; the board's material goes into
+# Data/sign_report.json, which Tools/world/sign_check.py checks for contrast in CI.
+SIGN_REPORT = []
+
+
+def _ray(tree, o, dirv, reach):
+    hit = tree.ray_cast(o, dirv, reach)
+    return (None, None, None) if hit[0] is None else (hit[3], hit[1], hit[2])   # distance, normal, face index
+
+
+def _face_board(m, x, y, z, yaw, hgt, string):
+    from mathutils.bvhtree import BVHTree
+    m.bm.faces.ensure_lookup_table()
+    tree = BVHTree.FromBMesh(m.bm)
+    f = Vector((math.sin(yaw), -math.cos(yaw), 0.0))          # the way the letters face
+    o = Vector((x, y, z))
+    reach = max(0.12, hgt * 0.5)
+    db, nb, ib = _ray(tree, o, -f, reach)                      # board behind, where it should be
+    df, nf, i_f = _ray(tree, o, f, reach)                      # board in front: the letters were built backwards
+    behind_ok = db is not None and nb.dot(f) > 0.0             # hit a face turned toward the letters
+    front_ok = df is not None and nf.dot(-f) > 0.0
+    flipped = False
+    if not behind_ok and front_ok:
+        yaw += math.pi
+        flipped = True
+        f, db, ib = -f, df, i_f
+        behind_ok = True
+    elif not behind_ok and df is not None and nf.dot(f) > 0.0:
+        o = o + f * df                                         # the line started inside its board: step out of it
+        db, ib, behind_ok = 0.0, i_f, True
+    back = None
+    if behind_ok:
+        o = o - f * (db - 0.003)                               # 3 mm proud of the board
+        back = m.mats[m.bm.faces[ib].material_index]
+    return yaw, o.y, o.x, (back, flipped)
+
+
+_INK_COLS = {}
+INKS = ("t_white", "g_black", "g_gold", "t_red", "t_blue")
+
+
+def _legible_ink(mat, back):
+    """The letters' paint, or, when it would barely show on its board (contrast under 3, as gold on cream plaster
+    does), the paint of INKS that stands out most."""
+    import sign_check
+    if not _INK_COLS:
+        _INK_COLS.update(sign_check.material_colors(os.path.normpath(os.path.join(DATA, "..", "..", ".."))))
+    bc = _INK_COLS.get(back) if back else sign_check.SKY
+    ic = _INK_COLS.get("sl_gold" if mat == "g_gold" else mat)
+    if bc is None or ic is None or sign_check.contrast(ic, bc) >= sign_check.MIN_LANDMARK:
+        return mat
+    return max(INKS, key=lambda k: sign_check.contrast(_INK_COLS.get("sl_gold" if k == "g_gold" else k, (0.5, 0.5, 0.5)), bc))
+
+
+def _report(m, string, ink, back, hgt):
+    back, flipped = back
+    SIGN_REPORT.append({"model": m.name, "text": string.strip(), "ink": ink, "back": back, "hgt": round(hgt, 2),
+                        "turned": flipped})
+
+
 def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, font=None, yaw=0.0):
     """Sign lettering on a wall facing -y, capitals hgt tall, centred at (x, z) (B1191: real type, see TEXT_FONT).
     The line is never wider than the old block letters were (wide faces are narrowed to fit), so every sign still
@@ -949,10 +1088,16 @@ def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, fon
     old_w = n * hgt / 7.0 * 5 + (n - 1) * gap           # width of the old 5 x 7 block line
     solid = True
     sc = hgt / _cap(key)
+    yaw, y, x, back = _face_board(m, x, y, z, yaw, hgt, string)
+    mat = _legible_ink(mat, back[0])
+    ink = mat
     if hgt >= GLOW_HGT and mat in GLOW_MAT:           # name signs light up at night (B1420): same paint, own material
         mat = GLOW_MAT[mat]
+    elif mat == "g_gold":
+        mat = "t_goldleaf"                         # B1425: matte gold leaf (metal gold reads black indoors)
     slot = m.slot(mat)
     c_, s_ = math.cos(yaw), math.sin(yaw)
+    _report(m, string, ink, back, hgt)
     lines = [(ch, i) for i, ch in enumerate(string) if not ch.isspace()] if vertical else [(string, 0)]
     for part, i in lines:
         verts, faces, x0, x1 = _glyphs(part, key, solid)
@@ -1184,7 +1329,7 @@ def post_office(m):
         for k in (-0.6, 0.6):
             m.cyl("g_black", (x + k, -1.5, F + 1.11), 0.05, 0.07, sides=8)
             m.box("t_white", (x + k + 0.25, -1.4, F + 1.115), (0.22, 0.3, 0.01))
-    m.box("t_red", (0, -3.5, F + 0.025), (2.0, 5.0, 0.01))                # runner from the doors
+    runner(m, 0, -3.5, F, 2.0, 5.0, field="t_red", border="g_black")    # B1277: a bordered runner from the doors
     # two rows of cast-iron columns hold up the hall ceiling
     for x in (-8.0, 0.0, 8.0):
         for y in (-4.0, 2.2):
@@ -1198,8 +1343,11 @@ def post_office(m):
         x = -6.0 + k * 2.0
         m.cyl("g_gold", (x, cy - 1.6, F), 0.16, 0.06, sides=10)
         m.cyl("g_gold", (x, cy - 1.6, F), 0.035, 0.95, sides=8)
-        if k < 6:
-            m.beam("t_red", (x, cy - 1.6, F + 0.85), (x + 2.0, cy - 1.6, F + 0.85), 0.05, 0.05)
+        m.cyl("g_gold", (x, cy - 1.6, F + 0.95), 0.06, 0.08, sides=10, r1=0.03)
+        if k < 6:                                                  # B1277: the queue rope sags between the posts
+            pts = [(x + 2.0 * t / 8, cy - 1.6, F + 0.88 - 0.18 * math.sin(math.pi * t / 8)) for t in range(9)]
+            for a_, b_ in zip(pts, pts[1:]):
+                rod(m, "t_red", a_, b_, 0.03, sides=8)
     m.box("t_red", (-12.5, -6.5, F + 0.8), (0.7, 0.5, 1.6))
     m.box("t_white", (-12.5, -6.76, F + 1.25), (0.5, 0.02, 0.35))
     m.box("t_iron", (12.0, cy - 1.0, F + 0.45), (0.7, 0.6, 0.9))
@@ -1537,26 +1685,28 @@ def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster
 
 
 def glow(m, x, y, z, r, axis='z', sgn=1, layers=8):
-    """B1038 lamp-light fake: stacked see-through warm sheets (t_glowwash, unlit, about 4.5% each), largest first, so
+    """B1038 lamp-light fake: stacked see-through warm sheets (t_glowwash, unlit, about 3% each), largest first, so
     a wall, floor or ceiling brightens softly toward the spot nearest a lamp, whatever URP's per-object light limit.
     axis is the surface's normal ('x', 'y' or 'z'); sgn is the side the sheets stand out to."""
-    for k in range(layers):
-        rr = r * (1.0 - 0.78 * k / layers)                                # evenly shrinking rings, 8 by default
-        o = sgn * (0.012 + 0.003 * k)
+    n = int(round(layers * 1.5))                                         # B1038: half again as many, fainter
+    for k in range(n):                                                    # sheets (3% each), so no rings show
+        rr = r * (1.0 - 0.8 * k / n)                                      # evenly shrinking discs
+        o = sgn * (0.012 + 0.002 * k)
         if axis == 'z':
-            m.cyl("t_glowwash", (x, y, z + o), rr, 0.001, sides=16)
+            m.cyl("t_glowwash", (x, y, z + o), rr, 0.001, sides=20)
         elif axis == 'x':
-            m.cyl("t_glowwash", (x + o, y, z), rr, 0.001, sides=16, rot=RY(90))
+            m.cyl("t_glowwash", (x + o, y, z), rr, 0.001, sides=20, rot=RY(90))
         else:
-            m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=16, rot=RXq(90))
+            m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=20, rot=RXq(90))
 
 
 def glow_rect(m, x, y, z, w, d, layers=6):
     """glow() for a long light (a strip or a row of panels): stacked warm see-through rectangles on the floor,
     each sheet smaller on every side by the same step."""
-    for k in range(layers):
-        g = 0.8 * min(w, d) * k / layers
-        m.box("t_glowwash", (x, y, z + 0.012 + 0.003 * k), (w - g, d - g, 0.001))
+    n = int(round(layers * 1.5))
+    for k in range(n):
+        g = 0.8 * min(w, d) * k / n
+        m.box("t_glowwash", (x, y, z + 0.012 + 0.002 * k), (w - g, d - g, 0.001))
 
 
 def shade(m, x, y, z, w, d, layers=6, grow=0.12):
@@ -2009,14 +2159,12 @@ def aquarium(m):
     m.box("t_pane", (0, (TY0 + TY1) / 2 + 1.0, Z + 3.63), (7.5, TY1 - TY0 - 2.0, 0.06))
     import random as _r
     rr = _r.Random(5)
-    for k in range(26):                                                   # fish, rays and two sharks in the tunnel
-        sx = rr.choice((-1, 1))
-        fish(m, sx * rr.uniform(3.9, 4.5), rr.uniform(TY0 + 1.5, TY1 - 1.0), Z + rr.uniform(0.6, 3.2), rr.uniform(0.6, 1.0),
-             rr.choice(("m_fish", "g_orange", "t_blue", "g_gold", "t_white")), 'y', rr.choice((-1, 1)))
-    for k in range(2):
-        y = 4.0 + k * 7.0
-        fish(m, (-1.2, 1.4)[k], y, Z + 3.85, 4.0, "t_iron", 'y', (1, -1)[k])           # two sharks overhead
-    m.box("g_black", (0, 8.0, Z + 3.85), (1.8, 1.2, 0.06))                  # a ray gliding overhead
+    # B1427: fish swim on both sides of the tunnel, two sharks and a ray glide overhead (World.TankSwimmers)
+    for sx in (-1, 1):
+        swim((min(sx * 3.95, sx * 5.4), TY0 + 2.6, Z + 0.7), (max(sx * 3.95, sx * 5.4), TY1 - 1.6, Z + 3.2), 13, size=0.8)
+        swim((min(sx * 4.05, sx * 5.4), TY0 + 2.6, Z + 0.9), (max(sx * 4.05, sx * 5.4), TY1 - 1.6, Z + 3.0), 9, size=1.3)
+    swim((-3.0, TY0 + 3.5, Z + 3.98), (3.0, TY1 - 3.5, Z + 4.02), 2, SWIM_SHARK, 2.6)
+    swim((-2.8, TY0 + 3.0, Z + 3.88), (2.8, TY1 - 3.0, Z + 3.9), 1, SWIM_RAY, 1.0)
     # second pass (B760 realism): blue edge lights down the mosaic walkway (a dark walkway over it read as a void in
     # Unity runs 51630398014 and 51637484823), and the acrylic panel joints
     # as slim frames every 2.4 m, so the tunnel reads as glass panels and not a cobbled street
@@ -2030,6 +2178,17 @@ def aquarium(m):
         for sx in (-1, 1):
             m.box("t_iron", (sx * 3.71, jy, Z + 1.75), (0.08, 0.1, 3.3))
         m.box("t_iron", (0, jy, Z + 3.6), (7.5, 0.1, 0.08))
+    # B1280: the tunnel ends at a window into the deep tank (it ended at a bare gray wall): water, a rock reef, kelp
+    # and a school of fish behind glass in an iron frame
+    m.box("t_water", (0, TY1 - 0.35, Z + 1.8), (7.4, 0.5, 3.6))
+    m.box("t_pane", (0, TY1 - 1.25, Z + 1.75), (7.4, 0.06, 3.3))
+    m.box("t_iron", (0, TY1 - 1.25, Z + 0.12), (7.5, 0.3, 0.24))
+    for px in (-2.5, -0.4, 1.8, 3.0):
+        boulder(m, px, TY1 - 0.75, Z + 0.1, rr.uniform(0.3, 0.4))
+    for q in range(7):
+        kx = -3.2 + q * 1.05
+        m.beam("g_leaf", (kx, TY1 - 0.7, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), TY1 - 0.7, Z + rr.uniform(2.0, 3.3)), 0.1, 0.03)
+    swim((-3.1, TY1 - 1.12, Z + 0.9), (3.1, TY1 - 0.95, Z + 3.0), 12, size=0.9)          # B1427: a school at the window
     for x, y in ((0, -13), (-15, 9), (15, 9)):
         pendant(m, x, y, WH, drop=1.6, shade="t_white")
     # realism pass: a sand bed, kelp, rocks and coral behind the tunnel glass, bigger fish with tails, a jellyfish
@@ -2041,13 +2200,15 @@ def aquarium(m):
             kx = sx * rr.uniform(4.3, 5.4)
             for q in range(3):
                 m.beam("g_leaf", (kx, ky + q * 0.15, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), ky + q * 0.15 + rr.uniform(-0.3, 0.3), Z + rr.uniform(1.8, 3.2)), 0.1, 0.03)
-            m.box(rr.choice(("t_beachrock", "m_coral", "m_shell")), (sx * rr.uniform(4.2, 5.3), ky + 0.6, Z + 0.3), (0.6, 0.6, 0.5), rot=(0, 0, rr.uniform(0, 3)))
-    for k in range(18):
-        sx = rr.choice((-1, 1))
-        fx, fy, fz = sx * rr.uniform(4.0, 5.4), rr.uniform(TY0 + 1.5, TY1 - 1.0), Z + rr.uniform(0.8, 3.0)
-        mt = rr.choice(("g_orange", "t_blue", "g_gold", "m_fish", "t_white"))
-        s = rr.uniform(0.6, 1.2)
-        fish(m, fx, fy, fz, s * 1.5, mt, 'y', rr.choice((-1, 1)))
+            kind = rr.choice(("rock", "coral", "shell"))                    # B1280: rounded rocks and branching
+            px, py = sx * rr.uniform(4.2, 5.3), ky + 0.6                       # coral, not white cubes
+            if kind == "rock":
+                boulder(m, px, py, Z + 0.1, rr.uniform(0.3, 0.45))
+            elif kind == "coral":
+                coral(m, px, py, Z + 0.1, rr.uniform(1.2, 1.8), rr.choice(("m_coral", "g_orange", "t_plaster_rose")), k)
+            else:
+                boulder(m, px, py, Z + 0.1, rr.uniform(0.25, 0.35), "t_beachrock", 0.25)
+                m.cyl("m_shell", (px + 0.15, py, Z + 0.3), 0.12, 0.05, sides=10, r1=0.03)
     m.cyl("t_glass", (-2.0, -14.0, Z), 0.9, 4.2, sides=16)                   # jellyfish column
     m.cyl("t_blue", (-2.0, -14.0, Z), 1.0, 0.4, sides=16)
     for k in range(6):
@@ -2842,6 +3003,40 @@ def sports_center(m):
     return 126.0, 126.0, 21.5
 
 
+def zoo_booth(m, bx, by, F=0.35):
+    """B1276 (townsfolk thread: the booths were solid boxes): a hollow 3.4 x 3 m timber ticket booth on the paving
+    (floor F), a ticket window with a counter and a glass screen toward the street (-y), a door at the back into the
+    zoo, a stool and a till inside. The clerk stands at (bx, by - 0.6), facing -y."""
+    T, W, D, H = 0.12, 3.4, 3.0, 3.0
+    y0, y1 = by - D / 2, by + D / 2
+    m.box("t_wood", (bx, by, F + 0.02), (W, D, 0.04))                       # floorboards
+    for e in (-1, 1):
+        m.box("t_wood", (bx + e * (W / 2 - T / 2), by, F + H / 2), (T, D, H))          # side walls
+    # front wall with the window (x -0.8..0.8, z 1.1..2.25 above the floor)
+    m.box("t_wood", (bx, y0 + T / 2, F + 0.55), (W, T, 1.1))
+    m.box("t_wood", (bx, y0 + T / 2, F + 2.25 + (H - 2.25) / 2), (W, T, H - 2.25))
+    for e in (-1, 1):
+        m.box("t_wood", (bx + e * (0.8 + (W / 2 - 0.8) / 2), y0 + T / 2, F + 1.675), (W / 2 - 0.8, T, 1.15))
+    m.box("t_trim", (bx, y0 - 0.12, F + 1.1), (1.9, 0.36, 0.05))            # counter shelf outside
+    m.box("t_trim", (bx, y0 + 0.3, F + 1.05), (1.9, 0.5, 0.05))             # counter inside
+    m.box("t_pane", (bx, y0 + T / 2, F + 1.85), (1.6, 0.02, 0.8))           # glass screen over the slot
+    for e in (-1, 1):
+        m.box("t_trim", (bx + e * 0.82, y0 - 0.01, F + 1.68), (0.06, 0.06, 1.2))
+    m.box("t_trim", (bx, y0 - 0.01, F + 2.28), (1.7, 0.06, 0.06))
+    m.box("t_green", (bx, y0 - 0.03, F + 2.65), (2.2, 0.04, 0.42))
+    text(m, "TICKETS", bx, y0 - 0.06, F + 2.65, 0.24, "g_gold", depth=0.01)
+    # back wall with a door (x +0.6..+1.5, 2.1 high) into the zoo
+    m.box("t_wood", (bx - 0.55, y1 - T / 2, F + H / 2), (W - 1.1 - 0.0, T, H))
+    m.box("t_wood", (bx + 1.05, y1 - T / 2, F + 2.1 + (H - 2.1) / 2), (0.9, T, H - 2.1))
+    m.box("t_wood", (bx + 1.6, y1 - T / 2, F + H / 2), (0.2, T, H))
+    m.box("t_wood", (bx, by, F + H + 0.04), (W, D, 0.08))                   # ceiling
+    m.box("t_roof_green", (bx, by, F + H + 0.3), (4.0, 3.6, 0.45))
+    m.cyl("t_wood", (bx - 0.3, y0 + 0.75, F), 0.2, 0.7, sides=10)           # a stool
+    m.box("g_black", (bx + 0.45, y0 + 0.35, F + 1.15), (0.35, 0.3, 0.15))   # the till
+    m.box("t_white", (bx - 0.5, y0 + 0.35, F + 1.09), (0.3, 0.2, 0.03))     # a roll of tickets
+    m.box("lamp_bulb", (bx, by, F + H - 0.03), (0.4, 0.4, 0.03))
+
+
 @landmark("LM_Zoo", "City Zoo")
 def zoo(m):
     """2 x 2 blocks: an arched gate, paths and five enclosures (savanna, elephants, a big-cat moat, a bird house, a
@@ -2856,10 +3051,9 @@ def zoo(m):
     for s in (-1, 1):
         m.box("t_stone", (s * 6.0, -62.0, 4.0), (2.6, 2.6, 8.0))
         m.cyl("t_stone", (s * 6.0, -62.0, 8.0), 1.6, 1.0, sides=12, r1=0.3)
-        m.box("t_brick", (s * 16.0, -62.0, 2.0), (12.0, 2.0, 4.0))     # perimeter wall
+        m.box("t_brick", (s * 17.35, -62.0, 2.0), (9.3, 2.0, 4.0))     # perimeter wall (stops at the booth, B1276)
         m.box("t_brick", (s * 42.0, -62.0, 2.0), (36.0, 1.0, 4.0))
-        m.box("t_wood", (s * 11.0, -61.0, 1.8), (3.4, 3.0, 3.0))           # ticket booths
-        m.box("t_roof_green", (s * 11.0, -61.0, 3.6), (4.0, 3.6, 0.5))
+        zoo_booth(m, s * 11.0, -61.0)                                   # B1276: hollow ticket booths a clerk stands in
     pts = [Vector((math.cos(math.pi * k / 16) * 6.0, -62.0, 8.0 + math.sin(math.pi * k / 16) * 3.5)) for k in range(17)]
     for p, q in zip(pts, pts[1:]):
         m.beam("t_iron", p, q, 0.3)
@@ -2868,7 +3062,7 @@ def zoo(m):
     for k in range(15):                                                   # wall piers with stone caps and posters
         for sgn in (-1, 1):
             x = sgn * (10.5 + k * 3.6)
-            if abs(x) > 61:
+            if abs(x) > 61 or k == 0:                                  # k 0 stood inside the ticket booth (B1276)
                 continue
             m.box("t_brick", (x, -62.25, 2.2), (0.7, 0.5, 4.4))
             m.box("t_trim", (x, -62.25, 4.5), (0.9, 0.7, 0.2))
@@ -3311,8 +3505,31 @@ def cinema(m):
     for e in (-0.5, -0.25, 0.3, 0.55):
         m.box("g_leather", (sx_ + e, sy_, 0.55), (0.1, 0.03, 0.75))
     m.box("t_red", (sx_, sy_ - 0.02, 0.15), (1.2, 0.02, 0.2))
-    m.box("t_white", (2.9, cy, 0.95), (0.8, 0.7, 1.9))                      # drinks fridge
-    m.box("t_pane", (2.9, cy - 0.36, 1.05), (0.7, 0.02, 1.5))
+    # drinks fridge (B1276: was a plain white box): a red cabinet with a lit header, steel shelves of bottles and
+    # cans behind a glass door in a steel frame
+    FX, FY = 2.9, cy
+    m.box("t_red", (FX, FY + 0.33, 0.95), (0.8, 0.04, 1.9))                      # back
+    for e in (-1, 1):
+        m.box("t_red", (FX + e * 0.38, FY, 0.95), (0.04, 0.7, 1.9))               # sides
+    m.box("t_red", (FX, FY, 0.06), (0.8, 0.7, 0.12))
+    m.box("t_red", (FX, FY, 1.84), (0.8, 0.7, 0.12))
+    m.box("lamp_panel", (FX, FY - 0.351, 1.78), (0.66, 0.01, 0.1))                # the lit header strip
+    m.box("g_black", (FX, FY + 0.3, 0.95), (0.7, 0.01, 1.6))
+    for j in range(4):
+        zz = 0.2 + j * 0.4
+        m.box("t_steel", (FX, FY, zz), (0.72, 0.62, 0.02))
+        for q in range(6):
+            mt = ("t_red", "t_green", "g_orange", "t_blue", "t_pane", "g_tan")[(q + j) % 6]
+            if j % 2:
+                m.cyl(mt, (FX - 0.28 + q * 0.11, FY - 0.15, zz + 0.01), 0.033, 0.12, sides=8)      # cans
+            else:
+                m.cyl(mt, (FX - 0.28 + q * 0.11, FY - 0.15, zz + 0.01), 0.03, 0.22, sides=6)       # bottles
+                m.cyl(mt, (FX - 0.28 + q * 0.11, FY - 0.15, zz + 0.23), 0.012, 0.07, sides=6)
+    m.box("t_pane", (FX, FY - 0.36, 0.95), (0.72, 0.02, 1.6))
+    for e in (-1, 1):
+        m.box("t_steel", (FX + e * 0.36, FY - 0.37, 0.95), (0.05, 0.03, 1.66))
+        m.box("t_steel", (FX, FY - 0.37, 0.95 + e * 0.81), (0.72, 0.03, 0.05))
+    m.box("t_steel", (FX + 0.3, FY - 0.4, 1.0), (0.03, 0.03, 0.5))                # handle
     for x in (-3.2, 3.2):
         m.cyl("g_black", (x, ly1 - 0.6, 0.0), 0.22, 0.8, sides=10)
     # a picture palace, not a pink box: film posters in the lit cases, a wood dado and gilt rail on the back wall,
@@ -6585,6 +6802,17 @@ def city_hall_in(m):
     bankers_lamp(m, (RX + x1) / 2 - 0.8, y1 - 2.6, F + 0.78)
     painting(m, (RX + x1) / 2, y1 - 0.04, F + 3.0, 1.2, 1.5, axis='x', sgn=-1, seed=2)
     wainscot(m, 'x', y1 - 0.04, RX + 0.125, x1 - 0.04, F, h=1.2, sgn=-1)
+    # B1038: the mayor's office finished like the chamber (Unity stills: bare upper walls, a dark flat ceiling): a
+    # coffered ceiling, moulded panels either side of the portrait, and two landscapes on the wall by the door
+    coffered(m, RX + 0.2, x1 - 0.1, 1.2, y1 - 0.1, F + HH, 3, 3, rosette=None)
+    cxo = (RX + x1) / 2
+    for e in (-1, 1):
+        for dz in (0.0, 2.6):
+            m.box("t_trim", (cxo + e * 3.0, y1 - 0.06, F + 2.0 + dz), (2.4, 0.05, 0.06))
+        for dx in (-1.2, 1.2):
+            m.box("t_trim", (cxo + e * 3.0 + dx, y1 - 0.06, F + 3.3), (0.06, 0.05, 2.66))
+    for k, py in enumerate((3.0, 9.4)):
+        painting(m, RX + 0.1, py, F + 2.7, 1.5, 1.0, axis='y', sgn=1, seed=3 + 3 * k)
     # records room: filing cabinets along the wall and a map table under a lamp
     for k in range(6):
         fx_ = RX + 1.0 + k * 0.75
@@ -6806,9 +7034,9 @@ def park_pavilion_in(m):
     # realism pass: a menu board and ice cream tubs, cakes under glass, a "BOATS & BIKES" sign, a map of the park,
     # pendant lamps over the tables, flowers on them and a bike helmet shelf
     m.box("g_black", (2.0, y1 - 0.06, 0.6 + 2.95), (3.0, 0.04, 0.8))          # B1275: above the shorter shelves
-    text(m, "PARK CAFE", 2.0, y1 - 0.09, 0.6 + 3.2, 0.18, "t_white", depth=0.005)
+    text(m, "PARK CAFE", 2.0, y1 - 0.09, 0.6 + 3.2, 0.22, "t_white", depth=0.005)
     for q, word in enumerate(("COFFEE", "TEA  COCOA", "CAKE")):    # B1275: words on the menu, not white bars
-        text(m, word, 2.0, y1 - 0.09, 0.6 + 2.98 - q * 0.15, 0.1, "t_white", depth=0.005)
+        text(m, word, 2.0, y1 - 0.09, 0.6 + 2.98 - q * 0.18, 0.14, "t_white", depth=0.005)   # big enough to read across the room
     for q in range(5):
         m.box(("t_white", "t_plaster_rose", "g_tan", "g_leather", "t_green")[q], (5.4 + q * 0.3, y1 - 1.0, 0.6 + 0.86), (0.25, 0.4, 0.06))
     for q in range(3):
@@ -7080,6 +7308,47 @@ def lm_markethall_in(m):
 
 
 
+def write_sign_report():
+    """Data/sign_report.json (B1425): every line of landmark lettering with its ink, its board and their contrast."""
+    sys.path.insert(0, HERE)
+    import sign_check
+    cols = sign_check.material_colors(os.path.normpath(os.path.join(DATA, "..", "..", "..")))
+    path = os.path.join(DATA, "sign_report.json")
+    old = json.load(open(path)).get("signs", []) if os.path.exists(path) else []
+    built = {e["model"] for e in SIGN_REPORT}
+    rows = [e for e in old if e["model"] not in built]
+    for e in SIGN_REPORT:
+        ink = cols.get("sl_gold" if e["ink"] == "g_gold" else e["ink"])
+        back = cols.get(e["back"]) if e["back"] else sign_check.SKY        # free-standing letters: against the sky
+        e = dict(e, contrast=round(sign_check.contrast(ink, back), 2) if ink and back else 0.0)
+        rows.append(e)
+    rows.sort(key=lambda e: (e["model"], e["text"]))
+    json.dump({"note": "Landmark lettering and the board behind it (Tools/world/build_landmarks.py, B1425); checked by"
+                       " Tools/world/sign_check.py.", "signs": rows}, open(path, "w"), indent=1)
+
+
+def build_swimmers():
+    """Swimmers.fbx (B1427): one fish per color, a shark and a ray, each at the origin with its head toward Unity +Z
+    (Blender -y), for World.TankSwimmers to copy into the tanks."""
+    clear()
+    obs = []
+    for mat in ("m_fish", "g_orange", "t_blue", "g_gold", "t_white"):
+        m = Mesh("Swim_" + mat)
+        fish(m, 0, 0, 0, 1.0, mat, 'y', 1)
+        obs.append(m.finish())
+    m = Mesh("Swim_shark")
+    shark(m, 0, 0, 0, 1.0, "t_steel", 1)
+    obs.append(m.finish())
+    m = Mesh("Swim_ray")
+    m.box("t_wall_gray", (0, 0, 0.0), (0.7, 0.7, 0.05), rot=(0, 0, math.pi / 4))       # a diamond, pale below,
+    m.box("t_white", (0, 0, -0.03), (0.48, 0.48, 0.02), rot=(0, 0, math.pi / 4))
+    m.beam("t_wall_gray", (0, 0.45, 0.0), (0, 1.1, 0.02), 0.025, 0.025)                  # and a whip tail
+    m.cyl("g_black", (-0.12, -0.36, 0.03), 0.02, 0.02, sides=6)
+    m.cyl("g_black", (0.12, -0.36, 0.03), 0.02, 0.02, sides=6)
+    obs.append(m.finish())
+    export(obs, "Swimmers")
+
+
 def main():
     out = {}
     path = os.path.join(DATA, "landmarks.json")
@@ -7089,6 +7358,8 @@ def main():
         if WANT and name not in WANT:
             continue
         clear()
+        CUR_LM[0] = name
+        SWIM.pop(name, None)
         m = Mesh(name)
         _box = m.box
         def box(mat, c, sz, rot=(0, 0, 0), _box=_box):
@@ -7118,7 +7389,15 @@ def main():
             out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), power, reach)]
             if name in SHADOW_HALLS:                      # B1038: the first lamp casts soft shadows (4 GB+ devices)
                 out[name]["shadowLamp"] = True
+        out[name].pop("swimFlat", None)
+        if SWIM.get(name):
+            # B1427: Blender (x, y, z) -> Unity local (-x, z, -y): min x and z come from the max corner's x and y
+            out[name]["swimFlat"] = [round(v, 3) for lo, hi, n, kind, size in SWIM[name]
+                                     for v in (-hi[0], lo[2], -hi[1], -lo[0], hi[2], -lo[1], n, kind, size)]
         print("LANDMARK", name, title, "footprint", round(w, 1), "x", round(d, 1), "height", round(h, 1))
+    if not WANT or "Swimmers" in WANT:
+        build_swimmers()
+    write_sign_report()
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"
                        " origin at the paving top; door at +z (front); blocks 4 = a 2 x 2 group (126 m).",
                "landmarks": sorted(out.values(), key=lambda e: e["m"])}, open(path, "w"), indent=1)
