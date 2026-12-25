@@ -28,6 +28,8 @@ namespace Opening
         Transform[][] fingersL, fingersR;  // index, middle, ring, little: proximal, intermediate, distal
         Transform[] thumbChainL, thumbChainR;
         Vector3 faceLocal, headUpLocal;
+        /// <summary>Head held level while looking at the phone (B1436). Editor stills turn it off for a before shot.</summary>
+        public static bool levelHead = true;
         bool ready;
 
         public void Setup(Transform anchorChild)
@@ -201,7 +203,7 @@ namespace Opening
                     Vector3 cur = Vector3.ProjectOnPlane(head.rotation * headUpLocal, hf);
                     Vector3 lvl = Vector3.ProjectOnPlane(up, hf);
                     float ang = cur.sqrMagnitude > 1e-6f && lvl.sqrMagnitude > 1e-6f ? Vector3.Angle(cur, lvl) : 0f;
-                    if (ang > 4f)
+                    if (levelHead && ang > 4f)
                         head.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(cur, lvl), (ang - 4f) / ang) * head.rotation;
                 }
             }
