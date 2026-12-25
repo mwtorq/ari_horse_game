@@ -1156,11 +1156,18 @@ namespace Theater
                 RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u), rehearsal ? "Horses (up to 3; the van brings any not here, free for a rehearsal):"
                     : "Horses (up to 3; the van brings any not here, 20 coins each):", small);
                 y += u * 1.1f;
-                for (int i = 0; i < horseRows; i++)
+                // The horse rows stop above the note and the Perform / Not now buttons and scroll with a finger
+                // when there are more (B1402: the last rows ran under those buttons).
+                float bottom = p.yMax - u * 1.5f - pad - u * 1.4f;
+                var view = new Rect(p.x + pad, y, p.width - pad * 2f, Mathf.Max(u * 1.2f, bottom - y));
+                horseScroll = RanchHud.BeginScroll(view, horseScroll, new Rect(0f, 0f, view.width, list.Count * u * 1.2f));
+                float top = y;
+                y = 0f;
+                for (int i = 0; i < list.Count; i++)
                 {
                     var h = list[i];
                     bool on = picks.Contains(h);
-                    var r = new Rect(p.x + pad, y, p.width - pad * 2f, u * 1.05f);
+                    var r = new Rect(0f, y, view.width, u * 1.05f);
                     y += u * 1.2f;
                     string here = stage.Inside(h.transform.position) ? "here" : "by van";
                     GUI.color = on ? new Color(1f, 0.92f, 0.7f, 1f) : new Color(1f, 1f, 1f, 0.7f);
@@ -1171,6 +1178,8 @@ namespace Theater
                     }
                     GUI.color = Color.white;
                 }
+                RanchHud.EndScroll();
+                y = top + view.height;
             }
             string no = ActRefusal(chosen);
             float bw = (p.width - pad * 3f) / 2f;
@@ -1188,6 +1197,8 @@ namespace Theater
             GUI.color = Color.white;
             if (RanchHud.Button(close, "Not now", button)) signUp = false;
         }
+
+        Vector2 horseScroll;
 
         void DrawCue()
         {

@@ -169,6 +169,9 @@ namespace Ranch
         public static void MenuDraws(bool on) { menuDrawing = on; }
         /// <summary>Called each time a full-screen menu is drawn over the game.</summary>
         public static void Cover() { coveredUntil = Time.unscaledTime + 0.25f; }
+        /// <summary>Editor HUD stills: a menu drawn in one still no longer covers the next (time stands still
+        /// between stills, so the quarter second never ran out and later stills came out blank).</summary>
+        public static void Uncover() { coveredUntil = 0f; }
         /// <summary>True for the game's screens while a full-screen menu covers them, and while the opening story
         /// runs (Opening.OpeningStory.Running): then only the story's own words and its Skip button show ("apart
         /// from skip, probably no buttons needed during opening scene", user, Dec 22, 2026; B541).</summary>
@@ -222,25 +225,30 @@ namespace Ranch
             HeldBack++;
             return true;
         }
-        public static void Shape(Rect r, Texture t) { if (!Hold()) GUI.DrawTexture(r, t); }
-        public static void Shape(Rect r, Texture t, ScaleMode mode) { if (!Hold()) GUI.DrawTexture(r, t, mode); }
-        public static void Shape(Rect r, Texture t, ScaleMode mode, bool alphaBlend) { if (!Hold()) GUI.DrawTexture(r, t, mode, alphaBlend); }
+        // A box behind words moves with its words when they would sit on a button (B1402, HudSpace).
+        // An open panel hides everything outside it (B1424, HudSpace.Hidden).
+        public static void Shape(Rect r, Texture t) { if (!Hold()) { var at = HorseChapter.UiLook.HudSpace.Box(r); if (!HorseChapter.UiLook.HudSpace.Hidden(at)) GUI.DrawTexture(at, t); } }
+        public static void Shape(Rect r, Texture t, ScaleMode mode) { if (!Hold()) { var at = HorseChapter.UiLook.HudSpace.Box(r); if (!HorseChapter.UiLook.HudSpace.Hidden(at)) GUI.DrawTexture(at, t, mode); } }
+        public static void Shape(Rect r, Texture t, ScaleMode mode, bool alphaBlend) { if (!Hold()) { var at = HorseChapter.UiLook.HudSpace.Box(r); if (!HorseChapter.UiLook.HudSpace.Hidden(at)) GUI.DrawTexture(at, t, mode, alphaBlend); } }
         /// <summary>Resets the held-back count (HUD stills, before a frame is drawn by hand).</summary>
         public static void CountFromNow() { heldFrame = Time.frameCount; HeldBack = 0; }
 
         public static void Label(Rect r, string text, GUIStyle style)
         {
-            if (Covered) return;
+            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return;
             int was = Shrink(r, text, style);
-            GUI.Label(Fit(r, text, style), text, style);
+            // Words never sit on a button: they move to free space in their own zone, or narrow beside it (B1402).
+            var at = HorseChapter.UiLook.HudSpace.Label(Fit(r, text, style), text, style);
+            if (at.width < r.width - 1f) { style.fontSize = was; Shrink(at, text, style); }
+            GUI.Label(Fit(at, text, style), text, style);
             style.fontSize = was;
         }
 
-        public static void Label(Rect r, string text) { if (!Covered) GUI.Label(r, text); }
-        public static void Label(Rect r, Texture image) { if (!Covered) GUI.Label(r, image); }
-        public static void Label(Rect r, Texture image, GUIStyle style) { if (!Covered) GUI.Label(r, image, style); }
-        public static void Label(Rect r, GUIContent content) { if (!Covered) GUI.Label(r, content); }
-        public static void Label(Rect r, GUIContent content, GUIStyle style) { if (!Covered) GUI.Label(r, content, style); }
+        public static void Label(Rect r, string text) { if (!Covered && !HorseChapter.UiLook.HudSpace.Hidden(r)) GUI.Label(HorseChapter.UiLook.HudSpace.Label(r, text, GUI.skin.label), text); }
+        public static void Label(Rect r, Texture image) { if (!Covered && !HorseChapter.UiLook.HudSpace.Hidden(r)) GUI.Label(r, image); }
+        public static void Label(Rect r, Texture image, GUIStyle style) { if (!Covered && !HorseChapter.UiLook.HudSpace.Hidden(r)) GUI.Label(r, image, style); }
+        public static void Label(Rect r, GUIContent content) { if (!Covered && !HorseChapter.UiLook.HudSpace.Hidden(r)) GUI.Label(r, content); }
+        public static void Label(Rect r, GUIContent content, GUIStyle style) { if (!Covered && !HorseChapter.UiLook.HudSpace.Hidden(r)) GUI.Label(content != null && !string.IsNullOrEmpty(content.text) ? HorseChapter.UiLook.HudSpace.Label(r, content.text, style) : r, content, style); }
 
         /// <summary>The one text size of every button in the game ("all button text same font size", user, Dec 22,
         /// 2026; B531): the size that fits the riding buttons. Every button drawn through Button() uses it, whatever
@@ -289,7 +297,7 @@ namespace Ranch
 
         public static bool Button(Rect r, string text, GUIStyle style)
         {
-            if (Covered) return false;
+            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
             bool wrap = style.wordWrap;
             style.fontSize = ButtonFont;
@@ -297,6 +305,7 @@ namespace Ranch
             // A button's words keep off its rounded edge.
             HorseChapter.UiLook.GameSkin.Dress(style);         // every button in leather and Signika (B702)
             FitButton(r, text, style);
+            HorseChapter.UiLook.HudSpace.Button(r, text);
             bool hit = GUI.Button(r, text, style);
             style.fontSize = was;
             style.wordWrap = wrap;
@@ -306,28 +315,31 @@ namespace Ranch
         /// <summary>A hold-down button with the shared text size.</summary>
         public static bool RepeatButton(Rect r, string text, GUIStyle style)
         {
-            if (Covered) return false;
+            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
             style.fontSize = ButtonFont;
             HorseChapter.UiLook.GameSkin.Dress(style);
+            HorseChapter.UiLook.HudSpace.Button(r, text);
             bool hit = GUI.RepeatButton(r, text, style);
             style.fontSize = was;
             return hit;
         }
 
         public static bool Button(Rect r, string text) => Button(r, text, GUI.skin.button);
-        public static bool Button(Rect r, Texture image) => !Covered && GUI.Button(r, image);
+        public static bool Button(Rect r, Texture image) { if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); return GUI.Button(r, image); }
         public static bool Button(Rect r, Texture image, GUIStyle style)
         {
-            if (Covered) return false;
+            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
+            HorseChapter.UiLook.HudSpace.Button(r);
             return GUI.Button(r, image, style);
         }
         public static bool Button(Rect r, GUIContent content) => Button(r, content, GUI.skin.button);
         public static bool Button(Rect r, GUIContent content, GUIStyle style)
         {
-            if (Covered) return false;
+            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
+            HorseChapter.UiLook.HudSpace.Button(r, content?.text);
             if (content == null || string.IsNullOrEmpty(content.text)) return GUI.Button(r, content, style);
             int was = style.fontSize;
             style.fontSize = ButtonFont;
@@ -335,6 +347,49 @@ namespace Ranch
             style.fontSize = was;
             return hit;
         }
+
+        // Lists that scroll (B1429: "when calling your horses, the list of horses has a scroll bar that makes the
+        // box scrunched"): no scroll bar takes width from the rows; the list moves with a finger instead. A drag
+        // that moves the list lets go of the row it started on, so it does not press it.
+        static readonly Dictionary<int, float> dragged = new Dictionary<int, float>();
+
+        /// <summary>A list that scrolls by touch, with no visible scroll bar. Use instead of GUI.BeginScrollView.</summary>
+        public static Vector2 BeginScroll(Rect view, Vector2 pos, Rect content)
+        {
+            var e = Event.current;
+            int id = GUIUtility.GetControlID(FocusType.Passive, view);
+            float most = Mathf.Max(0f, content.height - view.height);
+            if (e != null)
+            {
+                if (e.type == EventType.MouseDown && view.Contains(e.mousePosition)) dragged[id] = 0f;
+                else if (e.type == EventType.MouseDrag && dragged.TryGetValue(id, out float moved))
+                {
+                    pos.y = Mathf.Clamp(pos.y - e.delta.y, 0f, most);
+                    moved += Mathf.Abs(e.delta.y);
+                    dragged[id] = moved;
+                    if (moved > 8f) { GUIUtility.hotControl = 0; e.Use(); }
+                }
+                else if (e.type == EventType.MouseUp && dragged.TryGetValue(id, out float was))
+                {
+                    dragged.Remove(id);
+                    if (was > 8f) e.Use();
+                }
+                else if (e.type == EventType.ScrollWheel && view.Contains(e.mousePosition))
+                {
+                    pos.y = Mathf.Clamp(pos.y + e.delta.y * 20f, 0f, most);
+                    e.Use();
+                }
+            }
+            pos.y = Mathf.Clamp(pos.y, 0f, most);
+            // Rows get the list's whole width (B1430); a narrower list is counted and fails the HUD stills.
+            if (content.width < view.width - 1f) HorseChapter.UiLook.HudSpace.Problem("list rows narrower than their list", view);
+            var at = GUI.BeginScrollView(view, pos, content, false, false, GUIStyle.none, GUIStyle.none);
+            HorseChapter.UiLook.HudSpace.ListBegin();
+            return at;
+        }
+
+        /// <summary>Ends a list begun with BeginScroll.</summary>
+        public static void EndScroll() { HorseChapter.UiLook.HudSpace.ListEnd(); GUI.EndScrollView(); }
 
         /// <summary>The next free status row of a given height, across the screen.</summary>
         public static Rect Row(float height)
@@ -397,7 +452,8 @@ namespace Ranch
             // Rows that would run off the bottom of a short screen go on in a second column to the left.
             // The list stops above the riding buttons (bottom right), so an open list never covers them on a
             // short, sideways screen (B707).
-            float bottom = Mathf.Min(GameScreen.height - BottomInset, ActionSlot(3).y - h * 0.2f);
+            // ...and above Dressage too, which rides in the row over Jump (B1234: the open list covered it).
+            float bottom = Mathf.Min(GameScreen.height - BottomInset, ActionSlot(4).y - h * 0.2f);
             int fit = Mathf.Max(1, Mathf.FloorToInt((bottom - first - h) / step) + 1);
             int col = i / fit, row = i % fit;
             return new Rect(GameScreen.safeArea.xMax - w - H * 0.5f - col * (w + h * 0.2f), first + step * row, w, h);

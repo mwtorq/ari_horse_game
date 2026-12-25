@@ -26,6 +26,7 @@ RULES = [
     (re.compile(r"\.(normal|hover|active|focused|onNormal|onHover|onActive|onFocused)\.background\s*="), "gives a style its own background; buttons take the leather from GameSkin", ()),
     (re.compile(r"new\s+GUIStyle\s*(\(\s*\)|\{)"), "makes an empty GUIStyle; copy GUI.skin.button or GUI.skin.label (or use GUIStyle.none for a picture button)", ()),
     (re.compile(r"LegacyRuntime\.ttf|CreateDynamicFontFromOSFont|Resources\.Load<Font>|Font\.CreateDynamic"), "loads a font other than the game font; use HorseChapter.Fonts.GameFont.Regular", ()),
+    (re.compile(r"\bGUI\.(BeginScrollView|EndScrollView)\b"), "draws a scroll bar that squeezes its list; use RanchHud.BeginScroll / EndScroll (touch scrolling, no bar, B1429)", ("Assets/Ranch/Scripts/RanchHud.cs",)),
     (re.compile(r"(?<![A-Za-z0-9_.])(UnityEngine\.)?Screen\.(width|height|safeArea|dpi)\b"), "reads Screen directly; use GameScreen.width / height / safeArea / dpi so the CI stills can lay out at device sizes", ("Assets/Device/GameScreen.cs",)),
     (re.compile(r"\.font\s*=\s*(?!\s*(HorseChapter\.Fonts\.)?GameFont\.Regular|\s*font\s*;|\s*null\s*;)"), "sets a font other than GameFont.Regular", ()),
 ]
