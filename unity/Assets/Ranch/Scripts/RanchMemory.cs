@@ -90,6 +90,12 @@ namespace Ranch
             long gfx = Read(gfxUsed), gc = Read(gcReserved);
             if (gfx > 0) s += ", gfx " + gfx;
             if (gc > 0) s += ", gc " + gc;
+            // Where the footprint goes (B809): what Unity itself tracks (graphics and sound included), and the rest (the graphics
+            // driver's own copies, compiled shaders, code and system libraries), which only the footprint shows.
+            long unity = Read(totalUsed), audio = Read(audioUsed);
+            if (unity > 0) s += ", unity " + unity;
+            if (audio > 0) s += ", audio " + audio;
+            if (foot > 0 && unity > 0) s += ", outside unity " + Mathf.Max(0, foot - (int)unity);
             try { if (QualitySettings.streamingMipmapsActive) s += ", tex " + (Texture.currentTextureMemory / (1024 * 1024)) + "/" + (Texture.desiredTextureMemory / (1024 * 1024)); } catch (Exception) { }
             if (foot >= 0 && firstFoot > 0 && Time.realtimeSinceStartup - firstAt > 30f)
                 s += ", grew " + (foot - firstFoot) + " in " + Mathf.RoundToInt((Time.realtimeSinceStartup - firstAt) / 60f) + " min";
@@ -141,7 +147,7 @@ namespace Ranch
         }
 
         // Unity's own counters for graphics memory and the script heap; both work in release builds.
-        static ProfilerRecorder gfxUsed, gcReserved;
+        static ProfilerRecorder gfxUsed, gcReserved, totalUsed, audioUsed;
         static int firstFoot = -1, cleanups;
         static float firstAt;
 
@@ -157,6 +163,8 @@ namespace Ranch
             {
                 if (!gfxUsed.Valid) gfxUsed = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Gfx Used Memory");
                 if (!gcReserved.Valid) gcReserved = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Reserved Memory");
+                if (!totalUsed.Valid) totalUsed = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Total Used Memory");
+                if (!audioUsed.Valid) audioUsed = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Audio Used Memory");
             }
             catch (Exception) { }
             if (FindFirstObjectByType<RanchMemory>() != null) return;

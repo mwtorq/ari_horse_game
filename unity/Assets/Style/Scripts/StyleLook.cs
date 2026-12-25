@@ -618,6 +618,9 @@ namespace Style
                     var map = m.GetTexture(BaseMap);
                     var copy = SeaStone(m.name) ?? Painted(map);
                     if (copy != null && copy != map) { keep.map = map; keep.paintedMap = copy; m.SetTexture(BaseMap, copy); }
+                    // The sea city's drawn masonry has its own block layout, so the photo stone's normal map (cracks and
+                    // grit in other places) would draw a dirty pattern over the clean blocks: switched off there.
+                    if (keep.hasBump && SeaStone(m.name) != null) m.SetFloat(BumpScale, 0f);
                 }
                 if (IsLeaf(m.name) && m.HasProperty(Cutoff))
                 {

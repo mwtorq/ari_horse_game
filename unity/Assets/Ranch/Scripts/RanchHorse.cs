@@ -1389,6 +1389,40 @@ namespace Ranch
         }
 
         bool turnOutAfter;
+        // Let out of the barn, a horse kicks up its heels and canters off across the pasture before it settles to
+        // graze, as a stabled horse does when turned out (B1332). Two legs at a canter, a buck at the first.
+        int frolicLegs;
+        bool canBuck, buckChecked;
+        static readonly int BuckId = Animator.StringToHash("Buck");
+
+        /// <summary>A point in the pasture well away from the horse, for a frolic leg; the pasture middle if none fits.</summary>
+        Vector3 FarPastureSpot()
+        {
+            var p = RanchPasture.Home;
+            Vector3 best = p.transform.position;
+            float far = -1f;
+            for (int i = 0; i < 10; i++)
+            {
+                Vector2 r = Random.insideUnitCircle * 18f;
+                Vector3 at = p.transform.position + new Vector3(r.x, 0f, r.y);
+                if (!p.Contains(at)) continue;
+                Vector3 d = at - transform.position;
+                d.y = 0f;
+                if (d.magnitude > far) { far = d.magnitude; best = at; }
+            }
+            return best;
+        }
+
+        void Buck()
+        {
+            if (animator == null) return;
+            if (!buckChecked)
+            {
+                buckChecked = true;
+                foreach (var prm in animator.parameters) if (prm.nameHash == BuckId && prm.type == AnimatorControllerParameterType.Trigger) canBuck = true;
+            }
+            if (canBuck) animator.SetTrigger(BuckId);
+        }
 
         /// <summary>Turn the horse out in the home pasture (user, Dec 25, 2026, B1218: "need to be able to let horses out
         /// from stalls to pasture"): from a stall it walks out onto the aisle, then out of the barn door to the pasture,
@@ -1421,6 +1455,7 @@ namespace Ranch
             restUntil = 0f;
             wandering = false;
             grazing = false;
+            frolicLegs = 2;
         }
 
         // The walk to the stall (B450, redone as B453). The path is a row of close points along a wide curve;
@@ -1681,6 +1716,19 @@ namespace Ranch
                         if (own != null && GoToStall(own)) return;
                     }
                 }
+                // Just let out (B1332): once inside the fence it bucks and canters off, twice, then settles.
+                if (frolicLegs > 0 && (!outInPasture || Ridden || Leader != null)) frolicLegs = 0;
+                if (frolicLegs > 0 && RanchPasture.Home.Contains(transform.position))
+                {
+                    if (frolicLegs == 2) Buck();
+                    wanderGoal = FarPastureSpot();
+                    finalGoal = wanderGoal;
+                    viaDoor = false;
+                    toTrough = false;
+                    wandering = true;
+                    grazing = false;
+                    return;
+                }
                 // A thirsty horse goes to the trough when there is water in it; otherwise it drifts around home.
                 bool thirsty = Tamed && AtRanch && homeRadius > 1f && Needs != null && Needs.thirst < 0.7f;
                 toTrough = thirsty && !outInPasture && trough != null && trough.level > 0.08f;
@@ -1741,10 +1789,18 @@ namespace Ranch
             }
             // The gentle steering below turns in about two meters, so a loose horse counts as arrived a little
             // sooner than that (it used to circle a goal it could not turn onto).
-            if (to.magnitude < (toTrough ? 1.2f : 2.4f))
+            if (to.magnitude < (toTrough ? 1.2f : 2.4f) || (frolicLegs > 0 && to.magnitude < 4f))
             {
                 wandering = false;
                 fleeUntil = 0f;
+                if (frolicLegs > 0 && RanchPasture.Home != null && RanchPasture.Home.Contains(transform.position))
+                {
+                    // One frolic leg done: a short blow, then the next, or down to graze after the last.
+                    frolicLegs--;
+                    grazing = frolicLegs == 0;
+                    restUntil = Time.time + (frolicLegs > 0 ? 1.5f : Random.Range(10f, 18f));
+                    return;
+                }
                 if (toTrough && trough != null && trough.level > 0.05f)
                 {
                     float sip = Mathf.Min(0.3f, trough.level);
@@ -1762,11 +1818,12 @@ namespace Ranch
             float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
             float off = Mathf.DeltaAngle(heading, want);
             // A loose horse ambles: it comes round in a wide, unhurried arc instead of snapping onto its line.
-            float limit = fleeing || toTrough ? 1f : 0.55f;
+            bool frolic = frolicLegs > 0 && RanchPasture.Home != null && RanchPasture.Home.Contains(transform.position);
+            float limit = fleeing || toTrough || frolic ? 1f : 0.55f;
             float aim = Mathf.Clamp(off / 60f, -limit, limit);
-            steer = Mathf.MoveTowards(steer, aim, (fleeing ? 3f : 0.9f) * Time.deltaTime);
-            // Walk; trot to catch up with the herd; canter when startled.
-            Gait = fleeing ? 3 : herd != null && to.magnitude > 14f ? 2 : 1;
+            steer = Mathf.MoveTowards(steer, aim, (fleeing || frolic ? 3f : 0.9f) * Time.deltaTime);
+            // Walk; trot to catch up with the herd; canter when startled, or kicking up its heels when let out.
+            Gait = fleeing || frolic ? 3 : herd != null && to.magnitude > 14f ? 2 : 1;
         }
     }
 }
