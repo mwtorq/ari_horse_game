@@ -1,0 +1,2 @@
+## backlog: Open
+| B1202 | Smooth pond, lake and river water | built, awaiting your check | Coordinator (toward 100%) | 2026-12-25 | Every pond, lake and river used the sea's water with the world's sea-depth map, at 9 m a texel, so up close the water broke into blotchy squares of color and see-through patches. They now take their depth from their own ribbon (none at the banks, deepest in the middle), with finer, calmer ripples than the sea and no rolling surf in the new style. | B753, B1201 |
