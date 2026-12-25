@@ -3322,23 +3322,6 @@ def c_bluffledge():
         for i in range(n):
             fs.append(bm.faces.new((a_[i], a_[(i + 1) % n], b_[(i + 1) % n], b_[i])))
     fs.append(bm.faces.new(list(reversed(rings[-1]))))
-    for side in (-1, 1):                                                          # a talus apron of fallen rubble along each
-        prof = ((0.0, 2.2), (1.6, 1.3), (3.4, 0.4), (6.5, -1.3), (0.0, -1.3))     # foot, so the ledge grows out of the bank
-        apr = []
-        for x in xs[4:-4]:
-            u = min(1.0, abs(x) / L)
-            d0 = depth(x, 0.5, side) * (0.85 if side > 0 else 1.0) - 0.3
-            w_ = (1 - u ** 4) ** 0.5
-            apr.append([bm.verts.new((x, side * (d0 + py * w_ + (0.25 * noise.noise(Vector((x * 0.7, py, side * 3.0))) if 0 < py < 6 else 0)),
-                                      pz * w_ + (0.2 * noise.noise(Vector((x * 1.3, pz, side * 7.0))) if 0 < py < 6 else 0)))
-                        for py, pz in prof])
-        k_ = len(prof)
-        for a_, b_ in zip(apr, apr[1:]):
-            for i in range(k_):
-                q = (a_[i], b_[i], b_[(i + 1) % k_], a_[(i + 1) % k_])
-                fs.append(bm.faces.new(q if side > 0 else tuple(reversed(q))))
-        fs.append(bm.faces.new(apr[0] if side > 0 else list(reversed(apr[0]))))
-        fs.append(bm.faces.new(list(reversed(apr[-1])) if side > 0 else apr[-1]))
     m._tag(fs, "t_redrock")
     return m.finish()
 
