@@ -1067,7 +1067,7 @@ Use those only for testing a branch.
   Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-storey brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
   Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
   Jade's Jewelers has glass showcases on dark wood cabinets with brass rims, rings, watches and necklaces on blue velvet inside, two glass towers on plinths and a red runner from the door to the counter.
-  Bea's Bakery sells from white glass pastry cases holding trays of croissants, buns and cakes, with loaves on the wall racks, a two-tier cake stand and flour sacks, on a black-and-white tiled floor.
+  Bea's Bakery sells from oak-based glass pastry cases holding trays of croissants, buns and cakes, with loaves on the wall racks, two oak bread racks of slanted bins, chalkboard menus above the back shelves, a two-tier cake stand and flour sacks, on a warm oak floor, and a row of bistro tables by the windows lets you sit down with a pastry.
   Owen's Tack is a saddlery, with pairs of saddles on stands on low wood platforms between the racks of saddle pads, on a dark plank floor.
   Ben's Books is a real city bookshop, with tall double-sided oak bookcases full of books on an oak plank floor, display tables of new books by the windows and a reading nook of leather armchairs and a lamp at the back.
   Gwen's Gifts sets its gifts out on round white three-tier display stands with gold edges, on an oak plank floor under rose walls.
