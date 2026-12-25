@@ -1003,7 +1003,16 @@ namespace World.EditorTools
                     if (seaLook != null) seaLook.Apply(cam, true);
                     int keepLimit = QualitySettings.globalTextureMipmapLimit;
                     if (v.name.EndsWith("-lowmem")) QualitySettings.globalTextureMipmapLimit = 3;   // B1453: as RanchMemory sheds
-                    Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900);
+                    // B1464: skinning doesn't run in the batch-mode editor, so people near the camera stood in the bind
+                    // pose (arms out) in these stills; pose them as they stand in the game (JobsBuild.BakePeople)
+                    var posed = new List<GameObject>();
+                    if (v.name.StartsWith("world-lm-inside") || v.name.StartsWith("world-city"))
+                        foreach (var anim in UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsSortMode.None))
+                            if (anim != null && anim.isHuman && anim.gameObject.activeInHierarchy &&
+                                (anim.transform.position - p).sqrMagnitude < 45f * 45f)
+                                posed.AddRange(Jobs.EditorTools.JobsBuild.BakePeople(anim.transform));
+                    try { Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900); }
+                    finally { Jobs.EditorTools.JobsBuild.Unbake(posed); }
                     QualitySettings.globalTextureMipmapLimit = keepLimit;
                     if (seaLook != null) seaLook.Apply(cam, false);
                     foreach (var t in near) WorldGrass.Clear(t);
