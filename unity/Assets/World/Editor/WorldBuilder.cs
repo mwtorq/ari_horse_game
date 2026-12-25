@@ -1086,7 +1086,7 @@ namespace World.EditorTools
                 {
                     var at = mouth - outward * s;
                     float top = float.IsNaN(lastY) ? at.y + 6f : lastY + 1.2f;
-                    if (!Physics.Raycast(new Vector3(at.x, top, at.z), Vector3.down, out RaycastHit floor, 4f, ~0, QueryTriggerInteraction.Ignore))
+                    if (!Physics.Raycast(new Vector3(at.x, top, at.z), Vector3.down, out RaycastHit floor, top - at.y + 4f, ~0, QueryTriggerInteraction.Ignore))
                     { trouble = $"no floor {s:F1} m in"; break; }
                     if (!float.IsNaN(lastY) && floor.point.y - lastY > climb)
                         trouble = $"step up {floor.point.y - lastY:F2} m at {s:F1} m in, on {floor.collider.name}";
