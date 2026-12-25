@@ -168,7 +168,23 @@ namespace HorseChapter.UiLook
             return false;
         }
 
-        static bool Taken(Rect box, string text) => OnButton(box, out _) || OnWords(box, text);
+        static bool Taken(Rect box, string text) => (Hold ? OnButtonNow(box) : OnButton(box, out _)) || OnWords(box, text);
+
+        // On a page that hides the whole HUD (the world map) only the buttons drawn so far in this pass count:
+        // the HUD's buttons from before the page covered it are not on screen.
+        static bool OnButtonNow(Rect box)
+        {
+            var type = Event.current != null ? Event.current.type : EventType.Repaint;
+            if (type != pressedType || pressedFrame != Time.frameCount) return false;
+            foreach (var (b, _) in pressed)
+            {
+                if (!b.Overlaps(box)) continue;
+                if (b.Contains(new Vector2(box.xMin + 1f, box.yMin + 1f)) && b.Contains(new Vector2(box.xMax - 1f, box.yMax - 1f))) continue;
+                Rect o = Rect.MinMaxRect(Mathf.Max(b.xMin, box.xMin), Mathf.Max(b.yMin, box.yMin), Mathf.Min(b.xMax, box.xMax), Mathf.Min(b.yMax, box.yMax));
+                if (o.width >= 2f && o.height >= 2f) return true;
+            }
+            return false;
+        }
 
         static Rect Middle => new Rect(GameScreen.width * 0.3f, GameScreen.height * 0.3f, GameScreen.width * 0.4f, GameScreen.height * 0.4f);
 
