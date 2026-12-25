@@ -180,7 +180,7 @@ def drape(m, mat, x0, x1, y, z0, z1, folds, depth=0.18, along="x", gather=1.0):
 def seat(m, x, y, z, yaw=0.0):
     """A theater seat: upholstered seat and back, black iron standards, facing -y (the stage is at +y)."""
     m.box("th_seat", (x, y, z + 0.44), (0.48, 0.46, 0.1))
-    seat_at(x, y - 0.05, z + 0.49, 0.0, -1.0, 0.48, 0.46, 0.49)                       # B1444: facing -y
+    seat_at(x, y, z + 0.49, 0.0, 1.0, 0.48, 0.46, 0.49)                               # B1444: facing the stage (+y)
     m.box("th_seat", (x, y + 0.27, z + 0.78), (0.48, 0.09, 0.62), rot=(math.radians(-8), 0, 0))
     for sx in (-0.27, 0.27):
         m.box("th_iron", (x + sx, y + 0.04, z + 0.36), (0.05, 0.5, 0.72))

@@ -19,7 +19,9 @@ namespace World
         public bool back = true;
         /// <summary>Someone who sits here while they are showing (a theater audience member); the seat is free otherwise.</summary>
         public GameObject takenBy;
-        public bool Free => takenBy == null || !takenBy.activeInHierarchy;
+        /// <summary>The placed model this seat is part of.</summary>
+        public Transform model;
+        public bool Free => enabled && (takenBy == null || !takenBy.activeInHierarchy);
 
         static readonly List<SeatSpot> all = new List<SeatSpot>();
         /// <summary>Every seat place in a part of the world that is loaded and showing.</summary>

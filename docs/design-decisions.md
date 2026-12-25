@@ -891,6 +891,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 11:05 PM (B1436):** "Calm all that down across the board": every character's head tilts and hand motions stay calm and natural.
 - **Dec 25, 9:29 AM (B1451):** "What is going on here?
   3 people standing in the street?": nobody stands or idles on a city street's asphalt; people step into a street only at crossings, and the build fails if a standing person's spot is on a street.
+- **Dec 25, 12:33 PM (B1450):** "Hair does not look natural now": no strand cards that poke out past the hair's outline; the townsfolk keep the strand-textured hair until a closer-fitting pass is shown and accepted.
 
 ## 15. Opening story
 
@@ -1096,6 +1097,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 8:49 AM (B1447):** before any message says a PR is open or ready to merge, its live state on GitHub is checked in that same turn, never taken from memory.
 - **Dec 25, 9:56 AM (B1457):** when any time estimate given to the user will be missed, the user is told at once with the new estimate and the reason, and threads report estimate changes to the coordinator right away.
 - **Dec 25, 10:21 AM (B1458):** all six running threads keep going at full pace even if the weekly limit runs out before the Dec 31 11 AM reset (chosen over pausing the gem mine and strand hair).
+- **Dec 25, 12:12 PM (B1474):** the In progress page keeps the same look as the Design decisions page (green header band, cream background, Libre Franklin), and is refreshed with every update.
 
 ## 24. Decisions still open
 
