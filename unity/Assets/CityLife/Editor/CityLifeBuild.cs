@@ -533,7 +533,9 @@ namespace CityLife.EditorTools
                 {
                     Vector3 q = v[i], nn = n[i];
                     if (Mathf.Abs(nn.x) > 0.5f) uv.Add(new Vector2(q.z * Mathf.Sign(nn.x), q.y));
-                    else if (Mathf.Abs(nn.z) > 0.5f) uv.Add(new Vector2(-q.x * Mathf.Sign(nn.z), q.y));
+                    // The ends look down the length of the bus: map them onto the texture's second seat row, which
+                    // has no passengers, so the windshield shows the aisle lights and seat backs rather than faces.
+                    else if (Mathf.Abs(nn.z) > 0.5f) uv.Add(new Vector2(1.5f + (q.x + 1.25f) * 0.48f, q.y));
                     else uv.Add(new Vector2(q.x, q.z));
                 }
                 mesh.SetUVs(0, uv);
