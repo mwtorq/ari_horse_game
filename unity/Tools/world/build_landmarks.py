@@ -7783,6 +7783,24 @@ def old_town_in(m):
     for k in range(3):
         m.cyl("t_white", (-5.0 + k * 3.0, -2.6 + (k % 2) * 3.0, F + 0.76), 0.03, 0.12, sides=6)
         m.cyl("lamp_bulb", (-5.0 + k * 3.0, -2.6 + (k % 2) * 3.0, F + 0.9), 0.015, 0.03, sides=6)
+    # B1395: tankards and plates on every table, and iron lantern sconces with warm halos between the prints on the
+    # back wall (the upper walls were bare in Unity run 51728781361)
+    for k in range(3):
+        tx_, ty_ = -5.0 + k * 3.0, -2.6 + (k % 2) * 3.0
+        for q in range(2):
+            a_ = q * math.pi + 0.6 + k
+            px_, py_ = tx_ + 0.3 * math.cos(a_), ty_ + 0.3 * math.sin(a_)
+            m.cyl("t_white", (px_, py_, F + 0.752), 0.13, 0.012, sides=16)                      # plate
+            m.cyl("t_steel", (px_ + 0.18 * math.cos(a_ + 1.2), py_ + 0.18 * math.sin(a_ + 1.2), F + 0.752), 0.05, 0.13, sides=10)
+            m.box("t_steel", (px_ + 0.24 * math.cos(a_ + 1.2), py_ + 0.24 * math.sin(a_ + 1.2), F + 0.83), (0.02, 0.02, 0.08))
+    for sx_ in (-5.9, -3.3, -0.7):
+        m.box("g_black", (sx_, y1 - 0.06, F + 2.2), (0.1, 0.04, 0.24))                        # wall plate
+        m.box("g_black", (sx_, y1 - 0.18, F + 2.3), (0.03, 0.22, 0.03))                       # bracket
+        m.box("lamp_bulb", (sx_, y1 - 0.3, F + 2.18), (0.1, 0.1, 0.16))
+        m.box("lamp_glass", (sx_, y1 - 0.3, F + 2.18), (0.16, 0.16, 0.22))
+        m.cyl("g_black", (sx_, y1 - 0.3, F + 2.29), 0.13, 0.08, sides=4, r1=0.02, rot=RZ(45))
+        m.box("g_black", (sx_, y1 - 0.3, F + 2.06), (0.18, 0.18, 0.02))
+        glow(m, sx_, y1 - 0.08, F + 2.2, 0.7, 'y', -1)
     painting(m, x1, 2.0, F + 2.1, 1.0, 0.7, axis='y', sgn=-1, seed=741, frame="t_wood")
     for k, px in enumerate((-7.2, -4.6, -2.0)):                          # hunting and horse prints on the back wall
         painting(m, px, y1, F + 2.15, 1.0, 0.75, axis='x', sgn=-1, seed=752 + k * 2, frame="t_wood")
