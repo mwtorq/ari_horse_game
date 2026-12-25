@@ -6240,7 +6240,8 @@ def lm_theater_in(m):
     # capitals; a dentil cornice, a balustraded parapet and a pediment over the centre. The marquee and its
     # lettering stay as they are (the sign thread owns them).
     FY = -14.5 - 0.7                                                       # the front face of the facade wall
-    m.box("t_stone", (0, FY - 0.12, 0.35), (34.4, 0.24, 0.7))               # plinth
+    for ca, cb in ((-17.2, -10.5), (-5.5, -2.5), (2.5, 5.5), (10.5, 17.2)):   # plinth, broken at the doors (B1397:
+        m.box("t_stone", ((ca + cb) / 2, FY - 0.12, 0.35), (cb - ca, 0.24, 0.7))  # a 0.7 m sill there barred the way in)
     for k in range(1, 9):                                                  # rusticated courses up to the string course
         zc = 0.7 + k * 0.62
         cuts = [(-17.0, 17.0)]
