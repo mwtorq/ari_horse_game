@@ -769,7 +769,9 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     for q in range(5):
         m.box("t_white", (0, ccy - cd / 2 - 0.07, 3.25 + q * 0.07), (2.2, 0.01, 0.025))
     narrow = RX < 9.8                                                     # a slim tower: the lounge goes beside a narrower runner
-    rug(m, 0, (y0 + ccy - cd / 2) / 2, 0.0, 2.4 if narrow else 4.0, (ccy - cd / 2 - y0) - 3.0, "t_red" if seed % 2 else "t_blue", frame)
+    # B1274 (Unity stills: a flat red or blue sheet): a patterned runner with a dark border, a gilt line and lozenges
+    runner(m, 0, (y0 + ccy - cd / 2) / 2, 0.0, 2.4 if narrow else 4.0, (ccy - cd / 2 - y0) - 3.0,
+           field="t_red" if seed % 2 else "t_blue", border="g_black", line=frame, axis='y')
     desk(m, -RX + 3.2, ccy - cd / 2 - 3.0, 0.0, w=3.8, d=0.9, h=1.1, mat="t_wood", top="t_plaster", screens=2)
     chair(m, -RX + 3.2, ccy - cd / 2 - 2.2, 0.0, rot=math.pi, mat="g_leather")
     lx = RX - 2.0 if narrow else RX - 5.2
@@ -888,6 +890,9 @@ TEXT_FONT = {   # the big name signs, each in a distinctive face that suits the 
     "TICKETS": "limelight", "MOUNTED PATROL": "yeseva", "MOUNTED UNIT": "yeseva", "STAMPS  PARCELS": "yeseva",
     "TELLERS": "yeseva", "REPTILES": "peralta", "TO THE TOP": "germania", "GATE A": "ranchers", "TO THE PITCH": "ranchers",
 }
+# B1420: the big name letters glow after dark (WorldLamps.SetSigns); small notices inside keep the plain paint
+GLOW_MAT = {"t_white": "sl_white", "g_gold": "sl_gold", "t_red": "sl_red", "g_orange": "sl_orange"}
+GLOW_HGT = 0.4
 _FONTS, _CAP, _GLYPHS = {}, {}, {}
 
 
@@ -944,6 +949,8 @@ def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, fon
     old_w = n * hgt / 7.0 * 5 + (n - 1) * gap           # width of the old 5 x 7 block line
     solid = True
     sc = hgt / _cap(key)
+    if hgt >= GLOW_HGT and mat in GLOW_MAT:           # name signs light up at night (B1420): same paint, own material
+        mat = GLOW_MAT[mat]
     slot = m.slot(mat)
     c_, s_ = math.cos(yaw), math.sin(yaw)
     lines = [(ch, i) for i, ch in enumerate(string) if not ch.isspace()] if vertical else [(string, 0)]
@@ -2222,7 +2229,7 @@ def concert_foyer(m, x0, x1, y0, y1, z):
             for r in range(6):
                 m.box("g_gold", (x - 0.6 + q * 0.4, y1 - 0.16, z + 0.5 + r * 0.38), (0.04, 0.02, 0.04))
         m.box("lamp_bulb", (x, y1 - 0.12, z + 3.3), (0.9, 0.04, 0.25))
-    rug(m, 0, (y0 + y1) / 2, z, 20.0, 4.5, "t_red", "g_gold")
+    runner(m, 0, (y0 + y1) / 2, z, 20.0, 4.5, field="t_red", border="g_black", axis='x')   # B1274: patterned, not flat
     desk(m, -9.0, y1 - 1.6, z, w=3.4, d=0.8, h=1.15, mat="t_wood", top="t_plaster", screens=2)   # box office
     m.box("g_black", (-9.0, y1 - 0.1, z + 2.4), (3.4, 0.04, 1.0))
     text(m, "BOX OFFICE", -9.0, y1 - 0.13, z + 2.4, 0.4, "t_white", depth=0.03)
@@ -3277,8 +3284,11 @@ def cinema(m):
         x = -4.0 + k * 2.0
         m.cyl("g_gold", (x, cy - 2.4, 0), 0.15, 0.05, sides=10)
         m.cyl("g_gold", (x, cy - 2.4, 0), 0.035, 0.95, sides=8)
-        if k < 4:
-            m.beam("t_red", (x, cy - 2.4, 0.85), (x + 2.0, cy - 2.4, 0.85), 0.05, 0.05)
+        m.cyl("g_gold", (x, cy - 2.4, 0.95), 0.06, 0.08, sides=10, r1=0.03)
+        if k < 4:                                                  # B1273: the rope sags between the posts
+            pts = [(x + 2.0 * t / 8, cy - 2.4, 0.88 - 0.2 * math.sin(math.pi * t / 8)) for t in range(9)]
+            for a_, b_ in zip(pts, pts[1:]):
+                rod(m, "t_red", a_, b_, 0.03, sides=8)
     for sx in (-1, 1):
         m.box("t_red", (sx * (iw / 2 - 0.6), ly0 + 1.8, 0.42), (0.6, 2.4, 0.18))
         m.box("t_wood_old", (sx * (iw / 2 - 0.6), ly0 + 1.8, 0.17), (0.5, 2.3, 0.34))
@@ -4329,7 +4339,7 @@ def lm_cathedral_in(m):
             if k < 2 or k == 4:
                 m.box(S, (sx * 11.2, y + 3.5 if k < 2 else y + 4.5, 6), (2.4, 1.2, 12), rot=(0, sx * math.radians(-6), 0))
     # inside: pews down both sides of a red aisle, the altar up three steps, candles, a pulpit, organ pipes, lamps
-    rug(m, 0, 3.0, 0.0, 2.6, 30.0, "t_red", "g_gold")
+    runner(m, 0, 3.0, 0.0, 2.6, 30.0, field="t_red", border="t_wood_old", motif=False)   # B1274: a bordered aisle runner
     for k in range(10):
         y = -10.0 + k * 1.9
         for sx in (-1, 1):
@@ -5177,8 +5187,8 @@ def lm_opera_in(m):
         m.box("g_black", (x, BAL_F - 0.02, Z + 3.32), (1.6, 0.03, 0.26))
         text(m, "STALLS", x, BAL_F - 0.04, Z + 3.32, 0.16, "g_gold", depth=0.02)
     for x in (-8.6, 0.0, 8.6):                                     # pilasters with a base and a capital
-        m.box("t_white", (x, W_ - 0.09, Z + 2.15), (0.42, 0.18, 2.1))
-        m.box("t_white", (x, W_ - 0.11, Z + 3.08), (0.56, 0.22, 0.14))
+        m.box("t_trim", (x, W_ - 0.09, Z + 2.15), (0.42, 0.18, 2.1))          # ivory paint (plain white glared in Unity)
+        m.box("t_trim", (x, W_ - 0.11, Z + 3.08), (0.56, 0.22, 0.14))
         m.box("g_gold", (x, W_ - 0.19, Z + 2.98), (0.44, 0.02, 0.05))
     for k, x in enumerate((-7.05, 7.05, -10.2, 10.2)):               # posters for the season between the pilasters
         painting(m, x, W_, Z + 2.05, 1.0, 1.4, axis='x', sgn=-1, seed=1268 + k)
@@ -5242,11 +5252,9 @@ def gallery_piece(m, x, y, z, k):
         pts = [(x + R * math.cos(2 * math.pi * i / n), y, z + 0.12 + R + R * math.sin(2 * math.pi * i / n) - 0.02) for i in range(n + 1)]
         for a_, b_ in zip(pts, pts[1:]):
             rod(m, "statue", a_, b_, 0.07, sides=8)
-    elif kind == 2:                                                # a smooth marble twist, stacked turned stones
-        for i in range(7):
-            a = i * 0.5
-            m.cyl("t_white", (x + 0.08 * math.cos(a), y + 0.08 * math.sin(a), z + i * 0.2), 0.22 - 0.015 * i, 0.2, sides=16, r1=0.2 - 0.015 * i)
-        m.lathe("t_white", [(V((x, y, z + 1.4)), 0.12), (V((x, y, z + 1.5)), 0.1), (V((x, y, z + 1.56)), 0.0)], sides=16)
+    elif kind == 2:                                                # a smooth marble standing form that leans a little
+        prof = [(0.0, 0.2), (0.15, 0.18), (0.45, 0.24), (0.75, 0.17), (1.0, 0.12), (1.2, 0.16), (1.38, 0.13), (1.5, 0.06), (1.55, 0.0)]
+        m.lathe("t_white", [(V((x + 0.06 * math.sin(h * 2.2), y, z + h)), r) for h, r in prof], sides=18)
     elif kind == 3:                                                # a bronze horse's head on a stem
         m.cyl("statue", (x, y, z), 0.05, 0.4, sides=8)
         rod(m, "statue", (x, y + 0.05, z + 0.4), (x, y - 0.05, z + 0.95), 0.17, 0.13, sides=12)          # neck
@@ -5575,7 +5583,7 @@ def lm_theater_in(m):
     m.box("g_gold", (0, y1 - 0.04, 3.1), (4.4, 0.1, 0.2))
     m.box("g_black", (0, y1 - 0.06, 3.7), (4.6, 0.04, 0.7))
     text(m, "TO THE HOUSE", 0, y1 - 0.09, 3.7, 0.4, "g_gold", depth=0.03)
-    rug(m, 0, -9.0, 0.0, 4.0, 9.0, "t_red", "g_gold")
+    runner(m, 0, -9.0, 0.0, 4.0, 9.0, field="t_red", border="g_black")   # B1274: patterned, not flat
     desk(m, -12.5, y1 - 1.4, 0.0, w=3.4, d=0.8, h=1.1, mat="t_wood", top="t_plaster", screens=1)
     m.box("g_black", (-12.5, y1 - 0.07, 2.6), (3.4, 0.04, 0.8))
     text(m, "BOX OFFICE", -12.5, y1 - 0.1, 2.6, 0.36, "g_gold", depth=0.03)
@@ -6739,7 +6747,49 @@ def park_pavilion_in(m):
     # inside: the cafe counter, tables, an ice cream freezer, boat and bike rental desk, restrooms
     m.box("t_wood", (2.0, y1 - 1.0, 0.6 + 0.55), (6.0, 0.8, 1.1))
     m.box("t_plaster", (2.0, y1 - 1.05, 0.6 + 1.13), (6.1, 0.95, 0.06))
-    shelves(m, 2.0, y1 - 0.25, 0.6 + 1.3, w=5.0, h=1.4, axis='x', seed=491, n=3)
+    shelves(m, 2.0, y1 - 0.25, 0.6 + 1.3, w=5.0, h=1.1, axis='x', seed=491, n=3, goods=False)
+    # B1275 (Unity still: shop boxes behind a cafe counter): cups, coffee bags, cookie jars and syrups on the shelves,
+    # and an espresso machine on the counter
+    import random as _r
+    rc = _r.Random(1275)
+    SY = y1 - 0.3
+    for j in range(3):
+        zz = 0.6 + 1.3 + 0.12 + j * (1.1 - 0.1) / 3
+        u = -2.35
+        while u < 2.3:
+            kind = (j * 3 + int((u + 3) * 1.7)) % 4
+            px = 2.0 + u
+            if kind == 0:                                          # a stack of white cups
+                for q in range(4):
+                    m.cyl("t_white", (px + 0.05, SY, zz + q * 0.06), 0.045, 0.06, sides=8, r1=0.055)
+                u += 0.16
+            elif kind == 1:                                        # coffee bags with a label
+                for q in range(2):
+                    m.box("g_tan" if q else "g_leather", (px + 0.08 + q * 0.17, SY, zz + 0.12), (0.14, 0.09, 0.24))
+                    m.box("g_cream", (px + 0.08 + q * 0.17, SY - 0.046, zz + 0.13), (0.09, 0.004, 0.07))
+                u += 0.38
+            elif kind == 2:                                        # a glass cookie jar
+                m.cyl("g_tan", (px + 0.1, SY, zz), 0.075, 0.12, sides=10)
+                m.cyl("t_pane", (px + 0.1, SY, zz), 0.09, 0.2, sides=10)
+                m.cyl("g_black", (px + 0.1, SY, zz + 0.2), 0.07, 0.03, sides=10)
+                u += 0.26
+            else:                                                  # syrup bottles
+                for q in range(3):
+                    bm_ = rc.choice(("t_red", "g_tan", "t_green", "g_orange"))
+                    m.cyl(bm_, (px + 0.04 + q * 0.08, SY, zz), 0.03, 0.2, sides=6)
+                    m.cyl("g_black", (px + 0.04 + q * 0.08, SY, zz + 0.2), 0.012, 0.06, sides=6)
+                u += 0.28
+            u += 0.06
+    EX, EY, EZ = 3.9, y1 - 1.15, 0.6 + 1.16                        # the espresso machine
+    m.box("t_steel", (EX, EY, EZ + 0.24), (0.75, 0.45, 0.48))
+    m.box("t_red", (EX, EY - 0.226, EZ + 0.28), (0.6, 0.01, 0.2))
+    m.box("t_steel", (EX, EY, EZ + 0.5), (0.7, 0.4, 0.04))
+    for q in (-0.18, 0.18):
+        m.cyl("g_black", (EX + q, EY - 0.28, EZ + 0.16), 0.05, 0.06, sides=8)
+        m.beam("g_black", (EX + q, EY - 0.3, EZ + 0.13), (EX + q, EY - 0.45, EZ + 0.1), 0.02)
+        m.cyl("t_white", (EX + q, EY - 0.3, EZ + 0.0), 0.035, 0.06, sides=8, r1=0.045)
+    for q in range(4):
+        m.cyl("t_white", (EX - 0.24 + q * 0.16, EY, EZ + 0.52), 0.04, 0.06, sides=8, r1=0.05)
     m.box("t_white", (6.0, y1 - 1.0, 0.6 + 0.45), (1.6, 0.8, 0.9))
     m.box("t_pane", (6.0, y1 - 1.0, 0.6 + 0.92), (1.5, 0.7, 0.04))
     for k in range(3):
@@ -6755,10 +6805,10 @@ def park_pavilion_in(m):
     m.cyl("t_red", (-4.12, 0.5, 0.6 + 2.2), 0.4, 0.1, sides=14, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
     # realism pass: a menu board and ice cream tubs, cakes under glass, a "BOATS & BIKES" sign, a map of the park,
     # pendant lamps over the tables, flowers on them and a bike helmet shelf
-    m.box("g_black", (2.0, y1 - 0.06, 0.6 + 3.0), (3.0, 0.04, 0.8))
-    text(m, "PARK CAFE", 2.0, y1 - 0.09, 0.6 + 3.25, 0.18, "t_white", depth=0.005)
-    for q in range(3):
-        m.box("t_white", (2.0, y1 - 0.09, 0.6 + 2.95 - q * 0.18), (2.4, 0.01, 0.05))
+    m.box("g_black", (2.0, y1 - 0.06, 0.6 + 2.95), (3.0, 0.04, 0.8))          # B1275: above the shorter shelves
+    text(m, "PARK CAFE", 2.0, y1 - 0.09, 0.6 + 3.2, 0.18, "t_white", depth=0.005)
+    for q, word in enumerate(("COFFEE", "TEA  COCOA", "CAKE")):    # B1275: words on the menu, not white bars
+        text(m, word, 2.0, y1 - 0.09, 0.6 + 2.98 - q * 0.15, 0.1, "t_white", depth=0.005)
     for q in range(5):
         m.box(("t_white", "t_plaster_rose", "g_tan", "g_leather", "t_green")[q], (5.4 + q * 0.3, y1 - 1.0, 0.6 + 0.86), (0.25, 0.4, 0.06))
     for q in range(3):

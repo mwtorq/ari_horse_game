@@ -536,6 +536,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1222):** "walking on water should not be allowed": every lake, river, creek and pond is water you wade or swim in, never a floor to walk across; frozen ponds in winter are ice you can walk on.
 - **Dec 24, 7:34 PM (B1402):** "random text blurbs should never overlay buttons, and vice versa, no matter device or orientation": notices find free room so text and buttons never overlap on any phone or tablet either way up, but only in sensible places ("we don't necessarily want text blurbs right in the middle of the game/player space"): banner areas near the edges, shrinking or stacking there, never mid-screen.
 - **Dec 24, 7:28 PM (B1401):** a setting that takes a few seconds (the Style button) shows at once that it is changing and ignores extra taps until it is done.
+- **Dec 24, 8:58 PM (B1424):** "when things like the Memory box are selected to pop up, other buttons/boxes should hide until Memory is closed - should NEVER HAVE OVERLAYS": while any panel is open, every other HUD button and box is hidden until it closes.
 
 ## 9. Horse care and needs
 
@@ -864,6 +865,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 24 (B1050-B1053):** "city needs activity!
   Too desolate. cars, people, horses, etc.": the city gets moving traffic on the right with a light cycle at every crossing, sidewalk walkers who go round the blocks and cross at corners, and riders on horseback near the curb, all following the clock (busiest at lunch and after work, a few at night) and only in the blocks around the player.
+- **Dec 25 (B1417):** a traveler in the city said "the city is a long ride to the northeast": travelers' news never names the place you are in, and directions are worked out from where you stand (just / a short ride / a good ride / a long ride, and one of eight compass directions).
 
 ## 15. Opening story
 

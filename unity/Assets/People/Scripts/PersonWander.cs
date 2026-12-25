@@ -129,6 +129,8 @@ namespace People
                 baseFrom = open - 0.25f; baseTo = close + 0.25f;
                 exactHours = true;
             }
+            // Clerks behind the city landmarks' counters (B1418) keep the landmark's hours to the minute, set by CastPlacer.
+            if (info != null && info.role == "clerk") exactHours = true;
             showHost = info != null && info.role != null && info.role.EndsWith(" host");
             // Show hosts keep the show grounds' hours (8 AM to 8 PM, RanchQuests.ShowOpen/ShowClose): in by 7:50 and
             // out after 8:10 every day, so a show is never open with its host gone home (B1302).
