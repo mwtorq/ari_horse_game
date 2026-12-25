@@ -1138,7 +1138,8 @@ W[L["forest"]] += pines * 1.4
 W[L["rock"]] += passm * smoothstep(90, 140, h) * 2.5 + quarry_rock * 9.0
 W[L["path"]] = road * 6.0 + _mw * 1.6 * smoothstep(0.1, 0.4, fbm(40, 2, seed=66))   # mud in the marsh
 W[L["path"]] += (1 - smoothstep(0.0, 1.5, _cdist - _cw)) * _cwt * 1.5 + ((_wet_e > 0.85) & (_wet_e < 1.08)) * 2.0     # a muddy edge
-W[L["path"]] += ((_cwe > 0.85) & (_cwe < 1.5) & (X > _cwx + 6)) * 2.5             # Cottonwood Spring: trampled where the herds drink
+_csm = np.clip((_cwe - 0.85) / 0.2, 0, 1) * np.clip((1.6 - _cwe) / 0.45, 0, 1) * np.clip((X - _cwx - 2) / 10.0, 0, 1)
+W[L["path"]] += (_csm * _csm * (3 - 2 * _csm)) * 1.6                              # Cottonwood Spring: trampled where the herds drink, fading softly into the grass
 d_city = np.hypot(X - P["city"][0], Z - P["city"][1])
 city_ground = 1 - smoothstep(-8, 22, city_sd)                  # bare ground under the city's street plates
 for ci_, cj_ in CITY_LAWNS:                                     # parks are lawn (B674)
