@@ -64,8 +64,8 @@ namespace Ranch
         void OnGUI()
         {
             if (dot == null) { dot = new Texture2D(1, 1); dot.SetPixel(0, 0, Color.white); dot.Apply(); }
-            float w = Screen.width, h = Screen.height;
-            var safe = Screen.safeArea;
+            float w = GameScreen.width, h = GameScreen.height;
+            var safe = GameScreen.safeArea;
             float u = Mathf.Min(w, h);
             if (title == null)
             {
