@@ -227,7 +227,7 @@ namespace Economy
             foreach (var r in rows) if (r.s != last) { sections++; last = r.s; }
             float contentH = rows.Count * row + sections * u * 1.6f;
             var view = new Rect(p.x + pad, listTop, p.width - pad * 2f, listBottom - listTop);
-            scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, view.width - 20f, Mathf.Max(view.height, contentH)));
+            scroll = Ranch.RanchHud.BeginScroll(view, scroll, new Rect(0, 0, view.width, Mathf.Max(view.height, contentH)));
             float ly = 0f, w = view.width - 20f;
             last = null;
             if (rows.Count == 0)
@@ -265,7 +265,7 @@ namespace Economy
                 }
                 ly += row;
             }
-            GUI.EndScrollView();
+            Ranch.RanchHud.EndScroll();
 
             if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 5.6f, p.width - pad * 2f, u * 2.4f), said, title);
             if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) open = false;

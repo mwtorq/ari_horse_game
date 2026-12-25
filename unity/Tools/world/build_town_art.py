@@ -44,7 +44,7 @@ UVS = {"t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, 
        "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
-       "t_beachrock": 1.6, "t_stallboard": 1.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
+       "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "m_kelp": 1.0, "m_coral": 1.0}
 
 
@@ -4531,6 +4531,35 @@ def hitch_rail():
     return m.finish()
 
 
+def corrugated(m, mat, x0, x1, L, dz, M, lift=0.0, period=0.13, amp=0.022, t=0.004, n=5):
+    """A corrugated tin sheet from x0 to x1 (along its waves) and L long (along y, centred), as a thin closed
+    solid: a sine wave top, the same wave t below, and closed ends, so it reads from above, below and at the
+    eaves. dz raises it (for lapped sheets); lift bends its -y (lower) end up by that much. M places it."""
+    bm = m.bm
+    cols = max(2, int(round((x1 - x0) / period * n)))
+    def z_at(x, y):
+        return dz + amp * 0.5 * (1 - math.cos(2 * math.pi * (x - x0) / period)) + lift * max(0.0, (-y / (L / 2))) ** 2
+    rows = (-L / 2, -L / 4, L / 2)
+    top, bot = [], []
+    for i in range(cols + 1):
+        x = x0 + (x1 - x0) * i / cols
+        top.append([bm.verts.new(M @ Vector((x, y, z_at(x, y)))) for y in rows])
+        bot.append([bm.verts.new(M @ Vector((x, y, z_at(x, y) - t))) for y in rows])
+    faces = []
+    R = len(rows)
+    for i in range(cols):
+        for j in range(R - 1):
+            faces.append(bm.faces.new((top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1])))
+            faces.append(bm.faces.new((bot[i][j + 1], bot[i + 1][j + 1], bot[i + 1][j], bot[i][j])))
+        faces.append(bm.faces.new((bot[i][0], bot[i + 1][0], top[i + 1][0], top[i][0])))
+        faces.append(bm.faces.new((top[i][R - 1], top[i + 1][R - 1], bot[i + 1][R - 1], bot[i][R - 1])))
+    for i, sgn in ((0, 1), (cols, -1)):
+        for j in range(R - 1):
+            q = (top[i][j], top[i][j + 1], bot[i][j + 1], bot[i][j])
+            faces.append(bm.faces.new(q if sgn > 0 else q[::-1]))
+    m._tag(faces, mat)
+
+
 def lodging_stall():
     """A single box stall beside a place you can stay the night (B1412): for 10-20 coins your horse sleeps in it,
     fed, watered and brushed. Timber posts with knee braces under the plates, walls of weathered gray boards
@@ -4546,64 +4575,79 @@ def lodging_stall():
     def h_at(y):                                                                              # roof plate height along y
         return HF - (HF - HB) * (y + hd) / D
     for x, y, h in ((-hw, -hd, HF), (hw, -hd, HF), (-hw, hd, HB), (hw, hd, HB), (-0.68, -hd, HF), (0.68, -hd, HF)):
-        m.box("t_timber", (x, y, h / 2 - 0.05), (0.16, 0.16, h + 0.1))                      # posts, set a little in the ground
-    m.box("t_timber", (0, -hd, HF - 0.12), (W + 0.16, 0.18, 0.2))                           # front plate
-    m.box("t_timber", (0, hd, HB - 0.12), (W + 0.16, 0.18, 0.2))                            # back plate
+        m.box("t_stallframe", (x, y, h / 2 - 0.05), (0.16, 0.16, h + 0.1))                      # posts, set a little in the ground
+    m.box("t_stallframe", (0, -hd, HF - 0.12), (W + 0.16, 0.18, 0.2))                           # front plate
+    m.box("t_stallframe", (0, hd, HB - 0.12), (W + 0.16, 0.18, 0.2))                            # back plate
     for sx in (-1, 1):
-        m.box("t_timber", (sx * hw, 0, (HF + HB) / 2 - 0.12), (0.18, D, 0.18), rot=(math.atan2(HF - HB, D), 0, 0))
+        m.box("t_stallframe", (sx * hw, 0, (HF + HB) / 2 - 0.12), (0.18, D, 0.18), rot=(-math.atan2(HF - HB, D), 0, 0))   # falls to the back with the roof
     # knee braces from the corner posts to the front plate
     for x0, sgn in ((-hw, 1), (hw, -1)):
-        m.beam("t_timber", (x0 + sgn * 0.06, -hd - 0.02, HF - 0.75), (x0 + sgn * 0.62, -hd - 0.02, HF - 0.2), 0.09)
-    # walls: gray boards in one skin, battens over some joints, rails behind, a darker kick board at the foot
-    m.box("t_stallboard", (0, hd - 0.05, (HB - 0.22) / 2 + 0.02), (W - 0.16, 0.04, HB - 0.22))
+        m.beam("t_stallframe", (x0 + sgn * 0.06, -hd - 0.02, HF - 0.75), (x0 + sgn * 0.62, -hd - 0.02, HF - 0.2), 0.09)
+    # walls: single gray boards 0.2 m wide with a thin gap between them, laid on the texture's own board seams
+    # (planar UVs repeat every 1 m with five boards, so a board from 0.2k to 0.2k + 0.2 shows one whole board),
+    # each a few mm in or out and a little skewed, so light shows through the gaps and the skin is not a sheet.
+    # A few boards were replaced over the years: newer tan or darker ones, a little proud, some shorter.
+    GAP = 0.014
+    def boards(a0, a1, top, place, odd=0.0, short=True, pick=None):
+        k0, k1 = math.floor(a0 / 0.2 + 1e-6), math.ceil(a1 / 0.2 - 1e-6)
+        for k in range(k0, k1):
+            b0, b1 = max(a0, k * 0.2 + GAP / 2), min(a1, k * 0.2 + 0.2 - GAP / 2)
+            if b1 - b0 < 0.04:
+                continue
+            a = (b0 + b1) / 2
+            h = top(a) - rnd.uniform(0.0, 0.03)
+            mat, out = "t_stallboard", rnd.uniform(-0.004, 0.004)
+            if (rnd.random() < odd) if pick is None else (k - k0) in pick:
+                mat, out = rnd.choice(("t_stallframe", "t_stallboard_new", "t_stallboard_new")), 0.012
+                mat = "t_stallboard_new" if pick is not None else mat
+                h -= rnd.choice((0.0, 0.0, rnd.uniform(0.1, 0.5))) if short else 0.0
+            place(mat, a, b1 - b0, h, out, rnd.uniform(-0.012, 0.012))
+    boards(-hw + 0.08, hw - 0.08, lambda a: HB - 0.2,
+           lambda mat, a, w, h, out, sk: m.box(mat, (a, hd - 0.05 + out, 0.02 + h / 2), (w, 0.03, h), rot=(0, 0, sk)), odd=0.2)
     for sx in (-1, 1):
         x = sx * (hw - 0.05)
-        m.prism("t_stallboard", [(-hd + 0.08, 0.02), (hd - 0.08, 0.02), (hd - 0.08, HB - 0.2), (-hd + 0.08, h_at(-hd + 0.08) - 0.2)], 'x', x - 0.02, x + 0.02)
+        boards(-hd + 0.08, hd - 0.08, lambda a: h_at(a) - 0.2,
+               lambda mat, a, w, h, out, sk, x=x, sx=sx: m.box(mat, (x + sx * out, a, 0.02 + h / 2), (0.03, w, h), rot=(0, 0, sk)), odd=0.18)
         for k in range(1, 9):
             y = -hd + k * D / 9
-            m.box("t_timber", (sx * (hw - 0.02), y, (h_at(y) - 0.2) / 2 + 0.02), (0.025, 0.05, h_at(y) - 0.24))
-        m.box("t_timber", (sx * (hw - 0.03), 0, 0.15), (0.035, D - 0.2, 0.26))
+            m.box("t_stallframe", (sx * (hw - 0.02), y, (h_at(y) - 0.2) / 2 + 0.02), (0.025, 0.05, h_at(y) - 0.24))
+        m.box("t_stallframe", (sx * (hw - 0.03), 0, 0.15), (0.035, D - 0.2, 0.26))
     for k in range(1, 9):
-        m.box("t_timber", (-hw + k * W / 9, hd - 0.02, HB / 2 - 0.08), (0.05, 0.025, HB - 0.24))
-    # a few boards replaced over the years: darker, a little proud, some shorter, so the skin is not one even gray
-    for k in range(7):
-        sx = rnd.choice((-1, 1))
-        y = rnd.uniform(-hd + 0.3, hd - 0.3)
-        top = h_at(y) - 0.22 - rnd.uniform(0.0, 0.5)
-        m.box("t_timber" if k % 3 == 0 else "t_stallboard", (sx * (hw - 0.01), y, 0.04 + top / 2), (0.02, 0.19, top))
-    for k in range(4):
-        x = rnd.uniform(-hw + 0.3, hw - 0.3)
-        m.box("t_timber" if k % 2 == 0 else "t_stallboard", (x, hd + 0.005, 0.04 + (HB - 0.3) / 2), (0.19, 0.02, HB - 0.3 - rnd.uniform(0, 0.3)))
-    m.box("t_timber", (0, hd - 0.03, 0.15), (W - 0.2, 0.035, 0.26))
+        m.box("t_stallframe", (-hw + k * W / 9, hd - 0.02, HB / 2 - 0.08), (0.05, 0.025, HB - 0.24))
+    m.box("t_stallframe", (0, hd - 0.03, 0.15), (W - 0.2, 0.035, 0.26))
     for sx in (-1, 1):                                                                        # rails the boards are nailed to
         for z in (0.45, 1.6):
-            m.box("t_timber", (sx * (hw - 0.12), 0, z), (0.07, D - 0.2, 0.12))
+            m.box("t_stallframe", (sx * (hw - 0.12), 0, z), (0.07, D - 0.2, 0.12))
     for z in (0.45, 1.6):
-        m.box("t_timber", (0, hd - 0.12, z), (W - 0.2, 0.07, 0.12))
+        m.box("t_stallframe", (0, hd - 0.12, z), (W - 0.2, 0.07, 0.12))
     # front panels either side of the gate: boards to 1.3 m, a rail, iron bars to 2.2 m, a top rail
     for x0, x1 in ((-hw + 0.08, -0.76), (0.76, hw - 0.08)):
         cx, w = (x0 + x1) / 2, x1 - x0
-        m.box("t_stallboard", (cx, -hd + 0.02, 0.69), (w, 0.04, 1.3))
-        m.box("t_timber", (cx, -hd - 0.01, 0.15), (w, 0.035, 0.26))
-        for k in range(2):                                                                     # two odd boards in each front panel
-            bx = x0 + w * (0.2 + 0.55 * k) + rnd.uniform(-0.05, 0.05)
-            m.box("t_timber" if (k + int(cx > 0)) % 2 == 0 else "t_stallboard", (bx, -hd - 0.005, 0.7), (0.18, 0.02, 1.22 - rnd.uniform(0, 0.15)))
-        m.box("t_timber", (cx, -hd + 0.02, 1.36), (w, 0.1, 0.1))
-        m.box("t_timber", (cx, -hd + 0.02, 2.22), (w, 0.1, 0.1))
+        boards(x0, x1, lambda a: 1.3,
+               lambda mat, a, bw, h, out, sk: m.box(mat, (a, -hd + 0.02 - out, 0.04 + h / 2), (bw, 0.03, h), rot=(0, 0, sk)), short=False, pick=(1, 3) if cx < 0 else (2,))   # set boards: always shows; full height, no holes
+        m.box("t_stallframe", (cx, -hd - 0.01, 0.15), (w, 0.035, 0.26))
+        m.box("t_stallframe", (cx, -hd + 0.02, 1.36), (w, 0.1, 0.1))
+        m.box("t_stallframe", (cx, -hd + 0.02, 2.22), (w, 0.1, 0.1))
         bars = int(w / 0.11)
         for k in range(bars):
             m.cyl("t_iron", (x0 + w * (k + 0.5) / bars, -hd + 0.02, 1.41), 0.014, 0.76, sides=6)
-    m.box("t_timber", (0, -hd, 2.3), (1.36, 0.14, 0.14))                                    # header over the gate
+    m.box("t_stallframe", (0, -hd, 2.3), (1.36, 0.14, 0.14))                                    # header over the gate
     m.box("t_stallboard", (0, -hd + 0.03, (2.37 + HF - 0.22) / 2), (W - 0.16, 0.04, HF - 0.22 - 2.37))   # boards over the front
     # rafters with their tails out under the eaves, and the rusty tin on top
     pitch = math.atan2(HF - HB, D)
     for k in range(6):
         x = -hw + 0.1 + k * (W - 0.2) / 5
-        m.beam("t_timber", (x, -hd - 0.38, h_at(-hd - 0.38) + 0.02), (x, hd + 0.3, h_at(hd + 0.3) + 0.02), 0.07, 0.12)
+        m.beam("t_stallframe", (x, -hd - 0.38, h_at(-hd - 0.38) + 0.02), (x, hd + 0.3, h_at(hd + 0.3) + 0.02), 0.07, 0.12)
     for y in (-0.9, 0.9):
-        m.box("t_timber", (0, y, h_at(y) + 0.1), (W + 0.4, 0.1, 0.07))
-    m.box("t_roof_rust", (0, -0.04, (HF + HB) / 2 + 0.15), (W + 0.7, D / math.cos(pitch) + 0.8, 0.03), rot=(-pitch, 0, 0))
-    m.box("t_timber", (0, -hd - 0.43, h_at(-hd - 0.43) + 0.05), (W + 0.7, 0.04, 0.16))       # fascia board
+        m.box("t_stallframe", (0, y, h_at(y) + 0.1), (W + 0.4, 0.1, 0.07))
+    # the tin: three corrugated sheets (a real wave you see at the eaves and against the sky), lapped one wave
+    # over the next, the middle one lifted a little at its lower end where a nail has pulled
+    L = D / math.cos(pitch) + 0.8
+    for k, (x0, x1) in enumerate(((-hw - 0.35, -hw + 1.25), (-hw + 1.12, -hw + 2.72), (-hw + 2.59, hw + 0.35))):
+        lift = 0.035 if k == 1 else 0.0
+        corrugated(m, "t_roof_rust", x0, x1, L, 0.0035 * k,
+                   Matrix.Translation(Vector((0, -0.04, (HF + HB) / 2 + 0.15))) @ Matrix.Rotation(-pitch, 4, 'X'), lift)
+    m.box("t_stallframe", (0, -hd - 0.43, h_at(-hd - 0.43) + 0.05), (W + 0.7, 0.04, 0.16))       # fascia board
     # straw bedding: a low, uneven layer, a little thicker by the walls
     m.box("t_hay", (0, 0, 0.03), (W - 0.2, D - 0.2, 0.06))
     for k in range(10):
@@ -4623,10 +4667,15 @@ def lodging_stall():
     m.cyl("t_water", (-hw + 0.3, hd - 0.28, 0.99), 0.18, 0.02, sides=12)
     m.box("t_iron", (-hw + 0.3, hd - 0.1, 1.08), (0.05, 0.05, 0.12))
     # a bale of hay and a pitchfork against the outside of the right wall (Unity -x side)
-    m.box("t_hay", (hw + 0.45, -0.6, 0.3), (0.5, 0.95, 0.58), rot=(0, 0, 0.05))
-    m.box("t_rope", (hw + 0.45, -0.85, 0.3), (0.52, 0.025, 0.6))
-    m.box("t_rope", (hw + 0.45, -0.35, 0.3), (0.52, 0.025, 0.6))
-    m.beam("t_timber", (hw + 0.2, 0.6, 0.0), (hw + 0.12, 0.75, 1.45), 0.035)
+    bc = (hw + 0.45, -0.6, 0.29)
+    m.box("t_hay", bc, (0.42, 0.95, 0.58))                                                  # a bale with worn, rounded edges:
+    m.box("t_hay", bc, (0.5, 0.95, 0.46))                                                   # three overlapping boxes chamfer it
+    m.box("t_hay", (bc[0], bc[1], bc[2]), (0.47, 0.97, 0.53))
+    for y in (-0.85, -0.35):
+        m.box("t_rope", (bc[0], y, bc[2]), (0.505, 0.018, 0.012 + 0.585))
+    for k in range(6):                                                                       # loose straw at its foot
+        m.box("t_hay", (bc[0] + rnd.uniform(-0.35, 0.35), bc[1] + rnd.uniform(-0.6, 0.6), 0.015), (rnd.uniform(0.15, 0.3), rnd.uniform(0.05, 0.12), 0.02), rot=(0, 0, rnd.uniform(0, 3.1)))
+    m.beam("t_stallframe", (hw + 0.2, 0.6, 0.0), (hw + 0.12, 0.75, 1.45), 0.035)
     m.box("t_iron", (hw + 0.2, 0.6, 0.12), (0.03, 0.22, 0.22))
     return m.finish()
 
@@ -4637,13 +4686,13 @@ def lodging_stall_gate():
     WorldLodging swings it outward when your horse comes out."""
     m = Mesh("LodgingStallGate")
     L = 1.22
-    m.box("t_timber", (-L / 2, 0, 0.12), (L, 0.07, 0.1))
-    m.box("t_timber", (-L / 2, 0, 1.33), (L, 0.07, 0.1))
-    m.box("t_timber", (-L / 2, 0, 2.15), (L, 0.07, 0.08))
+    m.box("t_stallframe", (-L / 2, 0, 0.12), (L, 0.07, 0.1))
+    m.box("t_stallframe", (-L / 2, 0, 1.33), (L, 0.07, 0.1))
+    m.box("t_stallframe", (-L / 2, 0, 2.15), (L, 0.07, 0.08))
     for x in (-0.04, -L + 0.04):
-        m.box("t_timber", (x, 0, 1.14), (0.08, 0.07, 2.08))
+        m.box("t_stallframe", (x, 0, 1.14), (0.08, 0.07, 2.08))
     m.box("t_stallboard", (-L / 2, 0.0, 0.72), (L - 0.12, 0.04, 1.12))                      # gray boards
-    m.beam("t_timber", (-0.08, -0.04, 0.2), (-L + 0.08, -0.04, 1.26), 0.07, 0.03)               # the Z brace
+    m.beam("t_stallframe", (-0.08, -0.04, 0.2), (-L + 0.08, -0.04, 1.26), 0.07, 0.03)               # the Z brace
     for k in range(10):
         m.cyl("t_iron", (-0.1 - k * (L - 0.2) / 9, 0, 1.38), 0.013, 0.74, sides=6)
     for z in (0.3, 1.8):                                                                       # strap hinges

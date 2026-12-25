@@ -157,7 +157,7 @@ Prizes are coins and gems.
 In the city you can perform with your horses on the stage of the Grand Theater, at a 2 PM matinee and a 7:30 PM evening show every game day.
 Sign up with Marlowe, the stage manager, backstage, then ride a dressage-to-music or trick-riding act, or lead up to three of your horses loose in a liberty act.
 Beside Marlowe's desk a gilt-framed playbill shows the bill for the next show as the clock runs: this afternoon or tonight, the curtain time, the headline (you, by your billing, once you have played a show), when sign-up opens and your stage fame.
-On stage your horses wear a show costume: a white feather plume on the headpiece between the ears and a deep red velvet show blanket with a gilt fringe.
+On stage your horses wear a show costume: a white feather plume on the headpiece between the ears and a show blanket of deep red crushed velvet, its nap catching the stage lights, with a gilt fringe.
 You perform in costume too: a fitted, spangled deep red show coat with gold braid and gold buttons and a black silk top hat with a red and gold band, put on for the act and taken off after it, so your own clothes and hat come back as they were.
 When the act ends and the applause starts, every horse in it takes a bow where it stands, head and neck lowered and one foreleg stretched out in front, and in the saddle you bow forward over its neck before both come back up.
 Good shows build your stage fame, move you from opening act to star of the Grand, and fill the house.
@@ -596,6 +596,7 @@ Use those only for testing a branch.
 - A **3D New York apartment at dusk**: brick walls, radiator, moving boxes, a New York city view out the window: brick walk-ups of different heights and shapes (stepped, set back, L-shaped),
   with painted sash windows, weathered and rain-streaked walls that darken toward the street, chimneys, penthouses and wooden water towers on their roofs, and beyond them a skyline of setback towers, a needle-topped tower and glass towers under a pink dusk sky, with lights coming on in the windows.
   Your own rider sits on the couch holding a pink phone.
+  A black-and-white print of the city skyline hangs on the long wall by the lamp.
   The table lamp lights the room the way a real one does: a warm pool by the couch, a soft glow thrown up on the ceiling and walls, and gentle light bounced into the rest of the room.
 - A phone call from Mom about Great-Grandma Nina's farm, with messages and **then-and-now photos** of the farm, rendered live from the actual ranch (repaired, then rundown).
 - You can watch the story again from the menu at any time; when it ends you are back where you were (same place and time of day).
@@ -971,7 +972,7 @@ Use those only for testing a branch.
 - **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
   Full pay for the first run of a day; best scores and times are kept per profile.
 - **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a timber-framed backstage stable (three box stalls bedded deep in straw banked up the walls, each with a barred gate swung open on its post, hay, tack trunks, rolled drops stored high on the walls and the stage manager's desk),
-  a stage footed in matte, hoof-worn sand with its five spots marked by crosses of white spike tape, behind a gilt proscenium lit by a front-of-house spot that keeps the plaster above it from glaring (fluted pilasters, an arched crown and velvet panels in gilt frames) with red velvet drapes, a backcloth of open pasture under a soft gray sky with a weathered red barn whose open door leads to the stable, footlights and an orchestra pit, about 700 seats on a raked floor filled with an audience of real seated townsfolk (faces lifted out of the stage-side shade, everyday clothes in three colorways each, hands in their laps;
+  a stage footed in matte, hoof-worn sand with its five spots marked by crosses of white spike tape, behind a gilt proscenium lit by a front-of-house spot that keeps the plaster above it from glaring (fluted pilasters, an arched crown and velvet panels in double gilt frames round a gilt medallion) with red velvet drapes, a backcloth of open pasture under a soft gray sky with a weathered red barn whose open door leads to the stable, footlights, an apron and orchestra pit rail dressed in gilt-beaded velvet panels, about 700 upholstered seats (rolled backs, wood shells and arm caps) on a raked floor filled with an audience of real seated townsfolk (faces lifted out of the stage-side shade, everyday clothes in three colorways each, hands in their laps;
   the orchestra and the box holders in dark suits),
   a balcony, four private boxes and a domed ceiling with a chandelier.
   The stage door takes you back out to the street.
@@ -1032,6 +1033,7 @@ Use those only for testing a branch.
   Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
   Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
   Walkers, mostly in office and smart city clothes, go round the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
+  Now and then two walkers who meet stop on the sidewalk to chat a while, one talking and one listening, and someone stops to look in a shop window for a few seconds.
   By day about one grown-up in three has a child along, who walks beside them half a step behind, stops and crosses with them and gets on the bus with them, and children are home by 7 PM.
   Children play at the Central Park playground: two swing high on the swings with their hands on the chains and their legs kicking out, two ride the seesaw up and down, one climbs the ladder, slides down the chute and runs round to go again, and one digs in the sandbox while a grown-up watches.
   The playground has a green steel swing set of bent tube with linked chains and rubber belt seats, a slide with a ladder, blue side panels and a molded yellow chute, a red seesaw with saddle seats, handles and tyre bumpers, and a timber sandbox, on a wood-chip surface.
@@ -1169,6 +1171,10 @@ Use those only for testing a branch.
 - **Button text always fits (B705):** the words on a button wrap and shrink until they sit inside its stitched edge, on any phone or tablet either way up, and long labels were shortened ("Pack supplies").
 - **Upright phones (B708):** held upright, a phone's buttons and their words keep a size you can tap and read, about a quarter inch tall.
 - **Buttons stay out of the way (B709):** while riding, the buttons are a short cluster in the lower right (Get off, the slower and faster arrows side by side, Jump), the three-dot list is a compact panel, and the middle of the screen is always clear.
+- **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
+  The build fails if any words still sit on a button.
+- **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.
+- **Lists scroll with a finger (B1429):** lists such as Call horse and the Bag show no scroll bar squeezing their rows, and they show as many rows as fit before they scroll.
 - App icon: the paint horse on a blue background.
 - The app is named A Horse Chapter under the icon and on the title screen.
 
