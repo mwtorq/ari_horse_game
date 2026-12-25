@@ -864,7 +864,7 @@ Use those only for testing a branch.
   The station, bus terminal, hospital, police and fire stations, hotel, apartments, parking garage, plazas and the horse barns never close.
   Shopkeepers arrive a quarter hour before their shop opens and leave a quarter hour after it closes, and anyone inside at closing time can still walk out.
   Nobody is ever called away while you can see them: a show host who is still standing or walking off after their hours still counts as there, and only once they have gone out of sight does the show say they have gone home.
-  On a championship or Grand Final day the show hosts stay at the show grounds all day, from an hour before it opens until the grounds close at 8 PM.
+  The show hosts keep the show grounds' hours, in before 8 AM and out after 8 PM, so a show is never open while its host has gone home, and on a championship or Grand Final day they are there from an hour before it opens.
   In town:
   - **Mary's Treats:** horse treats, carrots and sugar cubes (wild horses warm to them),
     sweet feed, electrolytes, power grain, energy mash, spring water, calm tea, gallop and spring-step elixirs, a trail snack, apples and pink lemonade for you, hay bales delivered to your barn, mer treats once you own a mer-horse;
