@@ -1,0 +1,8 @@
+## backlog: Open
+| B1410 | Feed hay, treats or grain to a wild horse to help tame it | in progress (ranch thread) | User → coordinator | 2026-12-24 | "you need to be able to give hay/treats/grain to wild horses to tame them" / "it says that would help, but you can't do it now": the game's taming hint promises feeding, but there is no feed action yet; feeding from the bag helps taming, treats most | B156, B1219 |
+| B1411 | The Send to stall button partly covers the Brush button | in progress (ranch and screen layout threads) | User → coordinator | 2026-12-24 | "you can already send a tamed horse to a stall - but it overlaps brush button somewhat": the existing Send to stall button stays and moves clear of Brush | B634, B1330, B1402 |
+| B1412 | A visible place to tie out or stall your horse wherever you can stay the night | open | User → coordinator | 2026-12-24 | "places you can stay - in the city or even throughout the world - need a visible place you can tie out (or stall) your horse while you're sleeping there. Free to tie out your horse. 10-20 coins to stall your horse - and they get fed/watered/brushed." | B405, B1060 |
+## decisions: Taming, buying, selling, breeding and training
+- **Dec 24, 8:05 PM (B1410):** you can feed hay, treats or grain from your bag to a wild horse, and each feed helps tame it (treats most).
+## decisions: Time, seasons, sleep and staying out
+- **Dec 24, 8:08 PM (B1412):** every place you can stay the night, in the city or anywhere in the world, has a visible spot for your horse: tying it out is free, and a stall costs 10-20 coins and includes feed, water and brushing.
