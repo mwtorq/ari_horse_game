@@ -5919,7 +5919,7 @@ def lm_mall_in(m):
 def lm_courthouse_in(m):
     m.box("t_stone", (0, 3, 1.0), (46, 30, 2.0))
     x0, x1, y0, y1 = hall(m, "LmCourthouse", 40, 24, 2.0, 13.6, [(0.0, 3.0, 5.0), (-7.0, 2.0, 3.6), (7.0, 2.0, 3.6)],
-                          outer="t_stone", inner="t_wall_blue", floor="t_floor_check", ceil="t_ceiling", T=0.6, cy=4.0,   # B1485: civic slate-blue plaster, not the cathedral's stone
+                          outer="t_stone", inner="t_wall_court", floor="t_floor_check", ceil="t_ceiling", T=0.6, cy=4.0,   # B1485: civic slate-blue plaster, not the cathedral's stone
                           top=0.4, base="t_stone", lamps=[(0, 4, 9.0), (-13, 4, 6.0), (13, 4, 6.0)])
     _COLS(m, "t_stone", -12, 12, -10.5, 2, 12, 6, 0.6)
     m.box("t_stone", (0, -10.5, 14.4), (28, 3.2, 0.8))
@@ -5935,7 +5935,7 @@ def lm_courthouse_in(m):
         m.box("t_stone", (0, -13 - 0.45 * k, top / 2), (22, 0.9, top))
     Z = 2.0
     for sx in (-1, 1):
-        wall_y(m, "t_wall_blue", sx * 8.0, y0, y1, Z, Z + 13.6, 0.4, [(2.0, 2.4, 3.2), (10.0, 2.4, 3.2)])   # B1485 (was B1467 ashlar)
+        wall_y(m, "t_wall_court", sx * 8.0, y0, y1, Z, Z + 13.6, 0.4, [(2.0, 2.4, 3.2), (10.0, 2.4, 3.2)])   # B1485 (was B1467 ashlar)
     # the hall: a statue of Justice on a plinth, benches
     m.box("t_plaster", (0, 6.0, Z + 0.6), (1.6, 1.6, 1.2))
     m.box("t_trim", (0, 6.0, Z + 1.22), (1.8, 1.8, 0.08))
@@ -5966,9 +5966,9 @@ def lm_courthouse_in(m):
     m.box("g_black", (0, y1 - 0.05, Z + 9.6), (9.0, 0.04, 1.0))
     text(m, "HALL OF JUSTICE", 0, y1 - 0.08, Z + 9.6, 0.62, "g_gold", depth=0.02)
     for wx in (-4.5, 4.5):
-        m.box("t_trim", (wx, y1 - 0.05, Z + 6.2), (2.0, 0.04, 4.8))
-        m.box("lamp_glass", (wx, y1 - 0.08, Z + 6.2), (1.7, 0.03, 4.5))
-        m.box("t_trim", (wx, y1 - 0.1, Z + 6.2), (0.06, 0.03, 4.5))
+        m.box("t_trim", (wx, y1 - 0.05, Z + 6.6), (2.0, 0.04, 4.8))
+        m.box("lamp_glass", (wx, y1 - 0.08, Z + 6.6), (1.7, 0.03, 4.5))
+        m.box("t_trim", (wx, y1 - 0.1, Z + 6.6), (0.06, 0.03, 4.5))
     # B1289: Justice as a robed marble figure (she was a cylinder with a drum for a head and a gold bar in Unity
     # still run 51701679494): a smooth robe that flares to the plinth, shoulders, a head with a gold blindfold, one
     # arm raised with brass scales and the other holding a sword point down
@@ -5999,43 +5999,105 @@ def lm_courthouse_in(m):
     text(m, "JUSTICE", 0, 6.0 - 0.82, Z + 0.7, 0.11, "g_black", depth=0.005)
     benches(m, -3.0, -2.0, Z, 2, gap=6.0)
     runner(m, 0, 2.0, Z, 3.0, 14.0, field="t_blue")                        # B1485: woven blue, not the cathedral's red
-    # courtroom (right): judge's bench up a step, witness stand, jury box, rail and gallery benches
-    m.box("t_wood", (14.0, y1 - 1.4, Z + 0.25), (8.0, 2.6, 0.5))
-    m.box("t_wood", (14.0, y1 - 1.8, Z + 1.0), (5.0, 0.9, 1.5))
-    chair(m, 14.0, y1 - 0.9, Z + 0.5, rot=math.pi, mat="g_leather")
-    m.box("t_wood", (11.0, y1 - 3.6, Z + 0.6), (1.4, 1.2, 1.2))
-    for r in range(2):
-        for k in range(6):
-            chair(m, x1 - 1.0 - r * 0.9, 6.0 + k * 0.7, Z + r * 0.3, rot=-math.pi / 2, mat="t_wood")
-    m.box("t_wood", (x1 - 2.4, 7.8, Z + 0.5), (0.1, 4.6, 1.0))
-    for s in (-1, 1):
-        table(m, 14.0 + s * 3.0, 6.0, Z, w=2.4, d=1.0, top="t_wood", legs="t_wood")
-    m.box("t_wood", (14.0, 2.5, Z + 0.5), (10.0, 0.1, 1.0))
-    for r in range(3):
-        m.box("t_wood", (14.0, -2.0 + r * 1.3, Z + 0.45), (9.0, 0.45, 0.08))
-        m.box("t_wood", (14.0, -1.75 + r * 1.3, Z + 0.8), (9.0, 0.06, 0.7))
-    m.box("t_blue", (14.0, y1 - 0.06, Z + 5.0), (2.0, 0.04, 1.2))
-    m.cyl("g_gold", (14.0, y1 - 0.08, Z + 5.0), 0.4, 0.03, sides=16, rot=RXq(90))
-    # courtroom detail (realism pass): wood panelling, tall windows, flags, a clock, the gavel, chandeliers
-    m.box("t_wood", (x1 - 0.03, 4.0, Z + 1.3), (0.04, y1 - y0, 2.6))
-    m.box("t_wood", (14.0, y1 - 0.03, Z + 1.3), (11.0, 0.04, 2.6))
-    m.box("t_trim", (x1 - 0.05, 4.0, Z + 2.65), (0.06, y1 - y0, 0.12))
-    for k in range(4):
-        y = -4.0 + k * 5.0
+    # B1488: the courtroom (right). It had floating bench seats, a front jury row hanging above the floor, a table
+    # inside the jury box and a judge facing the wall. Now: pews each side of an aisle, a bar with a gate, counsel
+    # tables, a jury box with a raised back row, a witness stand and a panelled bench under the seal
+    cx0, yb = 8.2, y1 - 2.27
+    for at_, ax, a0, a1, sg, gp in ((x1, 'y', y0, y1, -1, ()), (cx0, 'y', y0, y1, 1, ((2.0, 2.4), (10.0, 2.4))),
+                                    (y1, 'x', cx0, x1, -1, ()), (y0, 'x', cx0, x1, 1, ())):
+        wainscot(m, ax, at_, a0, a1, Z, h=2.65, sgn=sg, panel=1.2, gaps=gp)
+    pews(m, 9.0, 11.8, -5.2, 5, Z, step=1.25)
+    pews(m, 13.4, 18.9, -5.2, 5, Z, step=1.25)
+    runner(m, 12.6, -1.3, Z, 1.3, 9.4, field="t_green", motif=False)
+    for ra, rb in ((8.3, 11.9), (13.3, 19.2)):                       # the bar: turned balusters under a broad rail
+        m.box("t_wood_old", ((ra + rb) / 2, 3.8, Z + 0.93), (rb - ra, 0.14, 0.07))
+        m.box("t_wood_old", ((ra + rb) / 2, 3.8, Z + 0.1), (rb - ra, 0.1, 0.12))
+        n_ = int((rb - ra) / 0.16)
+        for q in range(n_ + 1):
+            u = ra + 0.04 + (rb - ra - 0.08) * q / n_
+            m.cyl("t_wood", (u, 3.8, Z + 0.16), 0.028, 0.37, sides=8, r1=0.018)
+            m.cyl("t_wood", (u, 3.8, Z + 0.53), 0.018, 0.37, sides=8, r1=0.028)
+    for u, sg in ((11.9, -1), (13.3, 1)):                            # gate posts, the two leaves swung open
+        m.box("t_wood_old", (u, 3.8, Z + 0.54), (0.14, 0.16, 1.08))
+        m.box("t_wood", (u, 4.2, Z + 0.55), (0.04, 0.62, 0.6))
+        m.box("t_wood_old", (u, 4.2, Z + 0.88), (0.06, 0.66, 0.06))
+    for tx in (10.4, 14.8):                                          # counsel tables, facing the bench
+        table(m, tx, 6.6, Z, w=2.2, d=0.95, top="t_wood", legs="t_wood")
+        for q in (-0.55, 0.55):
+            chair(m, tx + q, 5.75, Z, rot=math.pi, mat="g_leather")
+            m.box("t_white", (tx + q, 6.55, Z + 0.765), (0.22, 0.3, 0.012))
+        m.cyl("g_gold", (tx, 6.8, Z + 0.76), 0.06, 0.02, sides=12)
+        m.cyl("g_gold", (tx, 6.8, Z + 0.78), 0.012, 0.28, sides=8)
+        m.cyl("t_green", (tx, 6.8, Z + 1.04), 0.13, 0.1, sides=14, r1=0.07)
+    m.box("t_wood_old", (x1 - 0.75, 7.75, Z + 0.15), (1.5, 4.7, 0.3))                      # jury box: raised back row
+    for r, (jx, jz) in enumerate(((x1 - 0.85, Z + 0.3), (x1 - 1.95, Z))):
+        for q in range(6):
+            chair(m, jx, 6.0 + q * 0.7, jz, rot=-math.pi / 2, mat="g_leather")
+    m.box("t_wood_old", (x1 - 2.6, 7.75, Z + 0.46), (0.07, 4.7, 0.92))
+    m.box("t_wood", (x1 - 2.6, 7.75, Z + 0.95), (0.2, 4.8, 0.06))
+    for q in range(4):
+        m.box("t_wood", (x1 - 2.645, 5.4 + 0.59 + q * 1.175, Z + 0.48), (0.025, 0.95, 0.58))
+    m.box("t_wood_old", (x1 - 1.35, 5.4, Z + 0.46), (2.5, 0.07, 0.92))
+    m.box("t_wood", (x1 - 1.35, 5.4, Z + 0.95), (2.6, 0.16, 0.06))
+    m.box("t_wood_old", (10.4, 11.4, Z + 0.1), (1.5, 1.4, 0.2))                            # witness stand
+    chair(m, 10.4, 11.5, Z + 0.2, rot=0.0, mat="g_leather")
+    m.box("t_wood_old", (10.4, 10.74, Z + 0.62), (1.5, 0.07, 0.84))
+    m.box("t_wood", (10.4, 10.695, Z + 0.62), (1.2, 0.025, 0.54))
+    m.box("t_wood", (10.4, 10.74, Z + 1.07), (1.6, 0.2, 0.06))
+    for u in (9.68, 11.12):
+        m.box("t_wood_old", (u, 11.35, Z + 0.62), (0.07, 1.2, 0.84))
+        m.box("t_wood", (u, 11.35, Z + 1.07), (0.14, 1.25, 0.06))
+    m.box("t_wood_old", (14.0, y1 - 1.4, Z + 0.25), (8.0, 2.6, 0.5))                       # the dais, a step each end
+    for u in (9.8, 18.2):
+        m.box("t_wood_old", (u, y1 - 1.0, Z + 0.125), (0.4, 1.4, 0.25))
+    m.box("t_wood_old", (14.0, y1 - 1.8, Z + 1.05), (5.0, 0.9, 1.6))                       # the judge's bench
+    m.box("t_wood", (14.0, y1 - 1.83, Z + 1.88), (5.3, 1.1, 0.08))
+    m.box("t_wood", (14.0, y1 - 2.29, Z + 1.79), (5.14, 0.1, 0.1))
+    m.box("t_wood", (14.0, y1 - 2.29, Z + 0.62), (5.14, 0.1, 0.24))
+    for q in range(6):
+        m.box("t_wood", (11.56 + q * 0.976, y1 - 2.28, Z + 1.2), (0.13, 0.08, 1.1))
+    for q in range(5):
+        if q != 2:
+            m.box("t_wood", (12.05 + q * 0.976, y1 - 2.265, Z + 1.22), (0.62, 0.04, 0.72))
+    m.box("g_black", (14.0, y1 - 2.27, Z + 1.24), (0.8, 0.05, 0.3))
+    text(m, "JUDGE", 14.0, y1 - 2.3, Z + 1.24, 0.2, "g_gold", depth=0.01)
+    chair(m, 14.0, y1 - 0.75, Z + 0.5, rot=0.0, mat="g_leather")
+    m.box("g_leather", (14.0, y1 - 0.51, Z + 1.35), (0.62, 0.09, 0.95))                    # its tall padded back
+    m.box("t_wood_old", (14.0, y1 - 0.45, Z + 1.35), (0.72, 0.05, 1.08))
+    m.cyl("t_wood", (14.75, y1 - 1.95, Z + 1.92), 0.09, 0.03, sides=14)                     # gavel on its block
+    m.cyl("t_wood_old", (14.69, y1 - 1.95, Z + 1.99), 0.04, 0.13, sides=12, rot=RY(90))
+    m.beam("t_wood_old", (14.75, y1 - 1.95, Z + 1.99), (14.93, y1 - 1.8, Z + 1.96), 0.022)
+    m.box("g_leather", (13.2, y1 - 1.85, Z + 1.96), (0.3, 0.42, 0.08))
+    m.cyl("g_gold", (14.0, y1 - 0.05, Z + 5.0), 0.95, 0.05, sides=36, rot=RXq(90))          # the seal: scales on blue
+    m.cyl("t_blue", (14.0, y1 - 0.08, Z + 5.0), 0.84, 0.05, sides=36, rot=RXq(90))
+    ys = y1 - 0.15
+    m.beam("g_gold", (14.0, ys, Z + 4.5), (14.0, ys, Z + 5.5), 0.045)
+    m.beam("g_gold", (13.55, ys, Z + 5.38), (14.45, ys, Z + 5.38), 0.04)
+    m.box("g_gold", (14.0, ys, Z + 4.48), (0.46, 0.04, 0.06))
+    for u in (-0.42, 0.42):
+        for e in (-0.14, 0.14):
+            m.beam("g_gold", (14.0 + u, ys, Z + 5.37), (14.0 + u + e, ys, Z + 4.98), 0.016)
+        m.box("g_gold", (14.0 + u, ys, Z + 4.96), (0.34, 0.05, 0.05))
+    for q in range(4):                                               # tall windows of daylight with glazing bars
+        y = -4.0 + q * 5.0
         m.box("t_trim", (x1 - 0.04, y, Z + 6.0), (0.06, 1.8, 5.4))
-        m.box("c_fac_glass", (x1 - 0.07, y, Z + 6.0), (0.02, 1.5, 5.0))
+        m.box("lamp_glass", (x1 - 0.07, y, Z + 6.0), (0.02, 1.5, 5.0))
+        m.box("t_trim", (x1 - 0.09, y, Z + 6.0), (0.03, 0.06, 5.0))
+        for zz in (4.75, 6.0, 7.25):
+            m.box("t_trim", (x1 - 0.09, y, Z + zz), (0.03, 1.5, 0.05))
+        m.box("t_trim", (x1 - 0.1, y, Z + 3.27), (0.2, 2.0, 0.08))
     for s, mt in ((-1, "t_blue"), (1, "t_red")):
-        m.cyl("g_gold", (14.0 + s * 3.4, y1 - 0.6, Z + 0.5), 0.03, 2.8, sides=6)
+        m.cyl("g_gold", (14.0 + s * 3.4, y1 - 0.6, Z + 0.5), 0.03, 2.8, sides=8)
         m.box(mt, (14.0 + s * 3.4 + 0.45, y1 - 0.6, Z + 2.8), (0.9, 0.02, 0.6))
-    m.cyl("t_white", (14.0, y1 - 0.08, Z + 7.6), 0.5, 0.04, sides=20, rot=RXq(90))
-    m.box("g_black", (14.0, y1 - 0.11, Z + 7.65), (0.04, 0.02, 0.35))
-    m.box("t_wood", (14.6, y1 - 1.9, Z + 1.8), (0.3, 0.08, 0.08))
-    m.box("g_black", (14.0, y1 - 2.27, Z + 1.4), (1.6, 0.03, 0.25))
-    text(m, "JUDGE", 14.0, y1 - 2.3, Z + 1.4, 0.16, "g_gold", depth=0.01)
-    for s in (-1, 1):
-        for q in (-0.6, 0.6):
-            chair(m, 14.0 + s * 3.0 + q, 5.2, Z, rot=0.0, mat="g_leather")
-        pendant(m, 14.0 + s * 3.0, 4.0, Z + 13.6, drop=6.0, shade="g_gold")
+    m.cyl("t_wood_old", (14.0, y1 - 0.05, Z + 7.6), 0.56, 0.05, sides=28, rot=RXq(90))
+    m.cyl("t_white", (14.0, y1 - 0.08, Z + 7.6), 0.5, 0.04, sides=28, rot=RXq(90))
+    for q in range(12):
+        a = q * math.pi / 6
+        m.box("g_black", (14.0 + 0.42 * math.sin(a), y1 - 0.13, Z + 7.6 + 0.42 * math.cos(a)), (0.035, 0.012, 0.06))
+    m.beam("g_black", (14.0, y1 - 0.13, Z + 7.6), (14.0, y1 - 0.13, Z + 7.95), 0.025)
+    m.beam("g_black", (14.0, y1 - 0.13, Z + 7.6), (13.8, y1 - 0.13, Z + 7.72), 0.03)
+    for px in (11.0, 17.0):
+        pendant(m, px, 4.0, Z + 13.6, drop=6.0, shade="g_gold")
     for k in range(3):                       # portraits of past judges in the hall (were blank canvases in Unity)
         painting(m, -8.0 + 0.24, -3.0 + k * 5.0, Z + 4.2, 1.0, 1.4, axis='y', sgn=1, seed=2 + 3 * k, frame="g_gold")
         if k:
