@@ -285,12 +285,17 @@ Farther out:
   The Courthouse hall has stone tiles with slate diamonds across its whole floor and a patterned red runner to the bench.
   The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
   The Opera House foyer has a marble floor with slate diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
+  Its doors to the stalls are pairs of padded red leather leaves in oak frames, studded in brass, with round windows, push plates and moulded architraves under gilt STALLS signs.
+  Pilasters, framed posters and brass sconces with lit globes stand between them under the balcony, and the runner has a dark border.
   The four tower lobbies (Liberty Tower, Harbor Point, Crown Hotel, Downtown Office Tower) and the City Museum halls have darker grout and small slate diamonds in their stone floors.
   The Post Office hall floor has dark slate diamonds at the tile corners and darker grout, and each clerk window is lettered STAMPS, PARCELS, LETTERS, MONEY or INQUIRIES.
   The Ice Rink's skate hut has lockers with vents, handles and door seams, paper cups by the cocoa urn, and clear front windows.
+  Its walls have a panelled oak dado under warm cream plaster with a picture rail, instead of rough planks floor to ceiling, and the lacing benches stand on turned legs beside ribbed rubber matting.
+  The cocoa stand is an oak counter with a red painted front and a worn top.
   The cinema's candy counter has raised front panels with brass edging, a polished wood top, a dark kick at the floor and brass posts on the popcorn machine.
   The Majestic Cinema's open door leaves and transoms and the City Pool's viewing windows are clear glass you can see through.
   The TV Tower's ticket hall has hanging TICKETS and SOUVENIRS boards, a clear glass case with a brass rail round the tower model, and soft shade under its counters.
+  Its lifts have brushed steel doors with a brass floor dial over each, the shaft has an oak skirting and a moulded band with a brass rail, and the queue runs between brass posts on a sagging red velvet rope.
   The Art Gallery has its name on the red banner out front, a WELCOME board over the front desk, clear front glass, and baseboards on its hanging walls and plinths.
   Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
   The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.
