@@ -237,7 +237,9 @@ namespace World.EditorTools
         // in the model's Unity local coordinates.
         static readonly Dictionary<string, float[]> ModelLamps = new Dictionary<string, float[]>();
         static readonly HashSet<string> ShadowLampModels = new HashSet<string>();    // halls whose first lamp casts shadows (B1038)
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; }
+        // B1427: tanks whose fish swim (landmarks.json "swimFlat" = min x, y, z, max x, y, z, count, kind, size per tank)
+        static readonly Dictionary<string, float[]> ModelSwim = new Dictionary<string, float[]>();
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -337,12 +339,14 @@ namespace World.EditorTools
 
             ModelLamps.Clear();
             ShadowLampModels.Clear();
+            ModelSwim.Clear();
             string lmJson = Path.GetFullPath(Data + "/landmarks.json");
             if (File.Exists(lmJson))
                 foreach (var lm in JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
                 {
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
                     if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
+                    if (lm.swimFlat != null && lm.swimFlat.Length >= 9) ModelSwim[lm.m] = lm.swimFlat;
                 }
 
             var parent = new GameObject("Places").transform;
@@ -373,7 +377,8 @@ namespace World.EditorTools
                     body.size = new Vector3(1.0f, 1.6f, 2.2f);
                 }
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
-                    if (r.GetComponentInParent<WorldSpin>() == null && r.GetComponentInParent<CampfireFlames>() == null && r.GetComponentInParent<WorldGraze>() == null)
+                    if (r.GetComponentInParent<WorldSpin>() == null && r.GetComponentInParent<CampfireFlames>() == null && r.GetComponentInParent<WorldGraze>() == null
+                        && r.GetComponentInParent<TankSwimmers>() == null)
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
                 placed++;
             }
@@ -983,8 +988,66 @@ namespace World.EditorTools
             return m;
         }
 
+        /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in
+        /// schools of one color, moved by World.TankSwimmers while the camera is near. No shadows, no colliders.</summary>
+        static void AddSwimmers(GameObject inst, string model)
+        {
+            if (!ModelSwim.TryGetValue(model, out var sw)) return;
+            var proto = PrefabFor("Swimmers");
+            if (proto == null) { Debug.LogWarning("[World] Swimmers model missing: " + model + " keeps still tanks"); return; }
+            var parts = new Dictionary<string, GameObject>();
+            foreach (var r in proto.GetComponentsInChildren<MeshRenderer>(true))
+                if (!parts.ContainsKey(r.name)) parts[r.name] = r.gameObject;
+            string[] colors = { "Swim_m_fish", "Swim_g_orange", "Swim_t_blue", "Swim_g_gold", "Swim_t_white" };
+            var holder = new GameObject("Swimmers");
+            holder.transform.SetParent(inst.transform, false);
+            var ts = holder.AddComponent<TankSwimmers>();
+            var rnd = new System.Random(1427);
+            var lo = new List<Vector3>(); var hi = new List<Vector3>();
+            var fish = new List<Transform>(); var tankOf = new List<int>(); var kindOf = new List<int>();
+            var schoolOf = new List<int>(); var speedOf = new List<float>(); var schoolTank = new List<int>();
+            float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+            for (int i = 0; i + 8 < sw.Length; i += 9)
+            {
+                int t = lo.Count;
+                Vector3 a = new Vector3(sw[i], sw[i + 1], sw[i + 2]), b = new Vector3(sw[i + 3], sw[i + 4], sw[i + 5]);
+                lo.Add(Vector3.Min(a, b)); hi.Add(Vector3.Max(a, b));
+                int count = (int)sw[i + 6], kind = (int)sw[i + 7];
+                float size = sw[i + 8];
+                int left = 0;
+                string color = colors[0];
+                for (int k = 0; k < count; k++)
+                {
+                    if (kind != TankSwimmers.Fish || left == 0)                    // a new school of 3 to 6 of one color
+                    {
+                        schoolTank.Add(t);
+                        left = kind == TankSwimmers.Fish ? rnd.Next(3, 7) : 1;
+                        color = colors[rnd.Next(colors.Length)];
+                    }
+                    left--;
+                    string part = kind == TankSwimmers.Shark ? "Swim_shark" : kind == TankSwimmers.Ray ? "Swim_ray" : color;
+                    if (!parts.TryGetValue(part, out var src)) continue;
+                    var f = UnityEngine.Object.Instantiate(src, holder.transform);
+                    f.name = part;
+                    var mr = f.GetComponent<MeshRenderer>();
+                    mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    mr.receiveShadows = false;
+                    f.transform.localPosition = new Vector3(R(lo[t].x, hi[t].x), R(lo[t].y, hi[t].y), R(lo[t].z, hi[t].z));
+                    f.transform.localRotation = Quaternion.Euler(0f, R(0f, 360f), 0f);
+                    f.transform.localScale = Vector3.one * size * (kind == TankSwimmers.Fish ? R(0.8f, 1.2f) : 1f);
+                    fish.Add(f.transform); tankOf.Add(t); kindOf.Add(kind); schoolOf.Add(schoolTank.Count - 1);
+                    speedOf.Add(kind == TankSwimmers.Fish ? R(0.25f, 0.6f) * Mathf.Sqrt(size / 0.65f) : kind == TankSwimmers.Shark ? R(0.5f, 0.7f) : 0.4f);
+                }
+            }
+            ts.lo = lo.ToArray(); ts.hi = hi.ToArray(); ts.swimmers = fish.ToArray(); ts.tankOf = tankOf.ToArray();
+            ts.kindOf = kindOf.ToArray(); ts.schoolOf = schoolOf.ToArray(); ts.speedOf = speedOf.ToArray();
+            ts.schoolTank = schoolTank.ToArray();
+            Debug.Log($"[World] swimmers in {model}: {fish.Count} in {lo.Count} tanks");
+        }
+
         static void AddColliders(GameObject inst, int kind, string model)
         {
+            AddSwimmers(inst, model);
             if (ModelLamps.TryGetValue(model, out var hallLamps))
                 for (int i = 0; i + 4 < hallLamps.Length; i += 5)
                 {
