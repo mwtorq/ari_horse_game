@@ -401,6 +401,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1217):** "when you go to bed, all horses should go to their stalls": bedtime puts every horse of yours in its stall, pasture horses included, except the horse with you when you sleep away from home.
 - **Dec 25 (B1211):** "if in the pasture, they should not self-enter the barn": a horse turned out in the home pasture stays out;
   it no longer takes itself to its stall in the evening (B411 still applies to horses let go elsewhere near the barn) or into the barn to drink, and a thirsty one waits by the pasture gate to be brought in.
+- **Dec 24, 7:46 PM (B1403):** you can turn horses out from their stalls to the pasture, one at a time or all together.
 
 ## 7. Horses: models, breeds and looks
 
@@ -532,6 +533,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1220):** "person needs to be able to jump over obstacles": on foot you can jump over low fences, logs, rocks and bales; the Jump button shows only while one is just ahead, so the on-foot screen keeps only Menu, the three dots and Bag as fixed buttons.
 - **Dec 25 (B1221):** "icy textures should be slippery": on ice, on foot and riding, there is less grip, slower stops and a slide when turning.
 - **Dec 25 (B1222):** "walking on water should not be allowed": every lake, river, creek and pond is water you wade or swim in, never a floor to walk across; frozen ponds in winter are ice you can walk on.
+- **Dec 24, 7:34 PM (B1402):** "random text blurbs should never overlay buttons, and vice versa, no matter device or orientation": notices find free room so text and buttons never overlap on any phone or tablet either way up, but only in sensible places ("we don't necessarily want text blurbs right in the middle of the game/player space"): banner areas near the edges, shrinking or stacking there, never mid-screen.
+- **Dec 24, 7:28 PM (B1401):** a setting that takes a few seconds (the Style button) shows at once that it is changing and ignores extra taps until it is done.
 
 ## 9. Horse care and needs
 
@@ -623,6 +626,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   it counts in the dressage test score (plus or minus 4 points, obedience plus or minus 2) and grows with dressage work;
   every Saddlebred starts 30 points ahead.
 - **Dec 25 (B1210):** "on your horse inventory, show a small picture": each row of the Horses list shows a small picture of the horse as it looks now.
+- **Dec 24, 7:49 PM (B1404):** while taming, Pet and Get on always go to the wild horse you are taming, never to one of your own horses that followed you.
+- **Dec 24, 7:53 PM (B1406):** a newly tamed wild horse can be sent straight to a stall from wherever you are, with no ride home.
 
 ## 11. Shows, championships and prizes
 
@@ -939,6 +944,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 22 (B562, B563):** in barns, stalls, the ranch house and every tight space the camera keeps enough distance to move around easily.
   _(Status: built, awaiting your check)_
 - **Dec 24 (B564):** "camera angles changing due to obstructions too jumpy": the camera eases (damped) round obstructions, holds its view with hysteresis instead of flickering past thin branches, and cuts only when a wall is at the rider's head.
+- **Dec 24, 7:55 PM (B1408):** the camera stays at the angle you set; it moves only briefly to dodge trees or walls, then returns to your angle; riding through trees you must always see where you are going (B1407).
 
 ## 19. Device memory and performance
 
@@ -1038,6 +1044,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 23, 4:27 PM:** "design decisions half hourly"; **Dec 23, 8:21 PM:** "design doc/whats in progress/backlog staying realtime": each new decision goes into this file in a docs PR within minutes, and the Design decisions, backlog and status pages are rebuilt within minutes of any change (B651).
   _(Status: built, awaiting your check)_
+- **Dec 24, 7:57 PM (B1409):** "backlog/design doc/whats in progress MUST be kept up to date", "as things are handed off to threads": each ask goes on the In progress page when it is handed to a thread, and into the backlog and design decisions within minutes, not only when its PR merges.
+- **Dec 24, 7:58 PM (B1409):** the "What's in progress" page is called "In progress".
+- **Dec 24, 7:58 PM (B1409):** the "Complete backlog" page is called "Backlog".
 
 ## 24. Decisions still open
 
