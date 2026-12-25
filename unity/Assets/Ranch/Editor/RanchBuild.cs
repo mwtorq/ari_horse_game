@@ -426,13 +426,18 @@ namespace Ranch.EditorTools
                                                                   ("LM_HorseMarket", "horse-market-stand", false), ("TheaterHall", "theater-seat", true),
                                                                   ("Shop_Cal", "cafe-chair", true) })
                 {
+                    // the seat of that kind with the most open view ahead, so the still shows the room from it
                     global::World.SeatSpot pick = null;
+                    float open = -1f;
                     foreach (var s in spots)
                     {
                         if (s.model == null || s.model.name != model || s.back != wantBack || !s.Free) continue;
                         if (s.transform.position.y - s.height < s.model.position.y - 0.5f) continue;   // the theater's pit
-                        pick = s;
-                        break;
+                        Vector3 sf = s.transform.forward; sf.y = 0f;
+                        float free = Physics.Raycast(s.transform.position + Vector3.up * 0.8f, sf.normalized, out RaycastHit sh, 8f,
+                                                     ~0, QueryTriggerInteraction.Ignore) ? sh.distance : 8f;
+                        if (free > open + 0.01f) { open = free; pick = s; }
+                        if (open >= 8f) break;
                     }
                     if (pick == null) { Debug.Log($"[Ranch] seat still {label}: no sit point in {model}"); continue; }
                     Vector3 face = pick.transform.forward; face.y = 0f; face.Normalize();
