@@ -1,0 +1,3 @@
+## backlog: Open
+
+| B1108 | From the city, "Travel here" to your own ranch did nothing on iPhone; traveling city to Liz's Farm and then to the ranch worked (user, Dec 25) | fix built (world map thread), not yet confirmed on device: WorldMap.TravelTo catches anything that goes wrong while it looks for ground at the far place (loading the far land first) and says so on the map instead of ending the tap silently; your own ranch gets a second arrival spot (open ground beside the stalls) when its map point finds none; a trip that can't move you now says "You can't travel from here right now." The exact cause on the phone is not known yet: the editor check reaches the ranch from everywhere | User | 2026-12-25 | Travel home from anywhere. | B404 |
