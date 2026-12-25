@@ -1216,6 +1216,21 @@ namespace World.EditorTools
                         Render(cam, Path.Combine(dir, "world-shop-front-" + who.ToLowerInvariant() + ".png"), 1600, 900);
                     }
                 }
+                {
+                    // B1189: the Grand Hotel's lobby, from just inside the doors toward the reception desk
+                    var hotel = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                        .FirstOrDefault(t => t.name.StartsWith("Shop_Hotel") && (t.parent == null || !t.parent.name.StartsWith("Shop_Hotel")));
+                    if (hotel == null) Debug.LogWarning("[World] no Grand Hotel for the lobby still");
+                    else
+                    {
+                        var hf = hotel.forward;
+                        var ph = hotel.position + hf * 3.8f + Vector3.up * (0.18f + 1.62f);
+                        var qh = hotel.position - hf * 2.6f + Vector3.up * (0.18f + 1.0f);
+                        cam.transform.position = ph;
+                        cam.transform.rotation = Quaternion.LookRotation(qh - ph);
+                        Render(cam, Path.Combine(dir, "world-shop-inside-hotel.png"), 1600, 900);
+                    }
+                }
             }
             finally
             {
