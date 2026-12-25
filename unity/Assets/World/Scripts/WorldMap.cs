@@ -326,7 +326,7 @@ namespace World
 
         /// <summary>Arrival spots at the front of places that are walled grounds. The City Horse Market's gate faces west,
         /// where the country road ends (3043, 2943); its fence runs at x = 3053.</summary>
-        internal static readonly (string name, float x, float z, float yaw)[] Fronts =
+        public static readonly (string name, float x, float z, float yaw)[] Fronts =   // public: the editor lodging placer reads it too
         {
             ("City Horse Market", 3047f, 2943f, 90f),
         };
