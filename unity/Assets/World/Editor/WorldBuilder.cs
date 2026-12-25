@@ -1263,10 +1263,10 @@ namespace World.EditorTools
                     {
                         // B511: the shop front from the street, to show the window displays
                         // Bea's street tree stands just right of her door as seen from the street, so her camera steps
-                        // 3 m to the left and looks at her sign, left of the door, with the tree off to the side
+                        // 4.5 m to the left and looks at her sign, left of the door, with the tree off to the side
                         var frontStep = Vector3.Cross(Vector3.up, fwd).normalized * (who == "Bea" ? 1f : 0f);
-                        var pf = door.position + fwd * 6.5f + frontStep * 3.0f + Vector3.up * 1.7f;
-                        var qf = door.position - fwd * 1.0f + frontStep * 1.2f + Vector3.up * (who == "Bea" ? 2.6f : 1.6f);
+                        var pf = door.position + fwd * 6.5f + frontStep * 4.5f + Vector3.up * 1.7f;
+                        var qf = door.position - fwd * 1.0f + frontStep * 0.6f + Vector3.up * (who == "Bea" ? 2.6f : 1.6f);
                         cam.transform.position = pf;
                         cam.transform.rotation = Quaternion.LookRotation(qf - pf);
                         Render(cam, Path.Combine(dir, "world-shop-front-" + who.ToLowerInvariant() + ".png"), 1600, 900);
