@@ -188,6 +188,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - Dec 24, 7:22 PM CST (B1190, B1193): shop, business and landmark signs use only distinctive display fonts that suit each trade (western wood type, storefront, script, deco, enamel),
   never a plain, generic or typewriter-like face such as Courier (user: "fonts being used on signage are not good - should not be things like Courier, should be more unique fonts only");
   all stay free (SIL OFL or Apache 2.0).
+- **Dec 24, 10:06 PM (B1432):** Asked whether city interiors should match each place's real budget instead of oak, brass and velvet, the user said "no": interiors keep the polished look.
+- **Dec 24, 10:15 PM (B1434):** "make a rule for this" (clerks hovering in stone): nothing in the game floats, sinks into or clips through anything, and every person and animal stands on a floor or the ground.
 
 ## 5. World map and places
 
@@ -1067,6 +1069,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 7:58 PM (B1409):** the "What's in progress" page is called "In progress".
 - **Dec 24, 7:58 PM (B1409):** the "Complete backlog" page is called "Backlog".
 - **Dec 24, 9:09 PM (B1426):** "in between": work stays at full pace until the 1:40 AM CST reset, then about three threads keep going on the top items (sign legibility, panel overlays, camera) and the rest pause, so the weekly limit lasts until Dec 31.
+- **Dec 24, 10:17 PM (B1435):** "rule: that can't happen anymore and must be kept realtime up to date": the In progress page must never get messy again, and it is kept current in real time.
 
 ## 24. Decisions still open
 

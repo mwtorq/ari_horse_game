@@ -1034,9 +1034,20 @@ def stall_dressing(m, i, y):
         side = max(0.0, 1.0 - min(yy - y0, y1 - yy) / 0.55)
         lip = 0.0 if ix else -0.09                                           # thins out at the open front
         return (x, yy, 0.12 + 0.42 * back * back + 0.22 * side * side + bump[ix][iy] + lip)
+    # One closed solid (a rumpled top over a flat bottom, walled round), with shared corners: loose quads, or an
+    # open sheet, get their facings turned at random by the normal recount in finish().
+    T = [[m.bm.verts.new(h(ix, iy)) for iy in range(ny + 1)] for ix in range(nx + 1)]
+    B = [[m.bm.verts.new((T[ix][iy].co.x, T[ix][iy].co.y, 0.0)) for iy in range(ny + 1)] for ix in range(nx + 1)]
+    faces = []
     for ix in range(nx):
         for iy in range(ny):
-            m.poly("th_hay", [h(ix, iy), h(ix + 1, iy), h(ix + 1, iy + 1), h(ix, iy + 1)])
+            faces.append(m.bm.faces.new([T[ix][iy], T[ix + 1][iy], T[ix + 1][iy + 1], T[ix][iy + 1]]))
+            faces.append(m.bm.faces.new([B[ix][iy], B[ix][iy + 1], B[ix + 1][iy + 1], B[ix + 1][iy]]))
+    ring_ = [(ix, 0) for ix in range(nx)] + [(nx, iy) for iy in range(ny)] + [(ix, ny) for ix in range(nx, 0, -1)] + [(0, iy) for iy in range(ny, 0, -1)]
+    for k, (ix, iy) in enumerate(ring_):
+        jx, jy = ring_[(k + 1) % len(ring_)]
+        faces.append(m.bm.faces.new([T[ix][iy], B[ix][iy], B[jx][jy], T[jx][jy]]))
+    m._tag(faces, "th_hay")
     # Loose stalks on top.
     for k in range(90):
         xx, yy = rnd.uniform(9.9, 15.0), rnd.uniform(y - 1.5, y + 1.5)

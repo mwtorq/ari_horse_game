@@ -1604,9 +1604,11 @@ def cave_mouth(path, open_back=False):
     # Tunnel: an open-fronted dark box set into the mound (walls, roof, back), wider than it looks from outside.
     t = Mesh("CaveTunnel")
     W, Hh, D = 4.4, 4.6, 9.0
-    t.box("c_dark", (-W / 2 - 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
-    t.box("c_dark", (W / 2 + 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
-    t.box("c_dark", (0, D / 2 - 1.2, Hh + 0.3), (W + 1.2, D, 0.6))
+    # its walls and roof are the same rough cave rock as the cave beyond, so the sides of the mouth read as rock in
+    # the daylight instead of flat black slabs (B1423 stills); the dark comes from the depth
+    t.box("cave_wall", (-W / 2 - 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
+    t.box("cave_wall", (W / 2 + 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
+    t.box("cave_wall", (0, D / 2 - 1.2, Hh + 0.3), (W + 1.2, D, 0.6))
     if not open_back:
         t.box("c_dark", (0, D - 1.2 + 0.3, Hh / 2), (W + 1.2, 0.6, Hh + 0.6))
     tun = t.finish()
@@ -3415,14 +3417,22 @@ def c_chuckwagon():
         y, z = 0.72 * math.cos(t), 1.55 + 0.95 * math.sin(t)
         rows.append((y, z))
     xs = [-1.75 + L_ * k / 8 for k in range(9)]
-    fs = []
-    for sh in (0.0, -0.015):                                                      # outside, and a skin inside
+    fs, sk = [], []
+    for sh in (0.0, -0.03):                                                       # outside, and a skin inside
         vs = [[bm.verts.new((x + 0.02 * math.sin(i * 1.7 + x), y * (1 + sh), 1.55 + (z - 1.55) * (1 + sh))) for (y, z) in rows]
               for i, x in enumerate(xs)]                                          # (it's open at the ends)
+        sk.append(vs)
         for a_, b_ in zip(vs, vs[1:]):
             for j in range(n_):
                 q = (a_[j], b_[j], b_[j + 1], a_[j + 1])
                 fs.append(bm.faces.new(q if sh == 0.0 else tuple(reversed(q))))
+    o_, i_ = sk                                                                   # close the cloth into one thin solid,
+    for a_ in range(len(xs) - 1):                                                 # so its faces all turn outward
+        for j in (0, n_):
+            fs.append(bm.faces.new((o_[a_][j], i_[a_][j], i_[a_ + 1][j], o_[a_ + 1][j])))
+    for a_ in (0, len(xs) - 1):
+        for j in range(n_):
+            fs.append(bm.faces.new((o_[a_][j], o_[a_][j + 1], i_[a_][j + 1], i_[a_][j])))
     m._tag(fs, "t_canvas")
     for x in (-1.75, -0.3, 1.15):
         hoop = [((x, 0.74 * math.cos(math.pi * k / 8), 1.55 + 0.97 * math.sin(math.pi * k / 8)), 0.03) for k in range(9)]
@@ -4510,6 +4520,15 @@ def lodging_stall():
         m.box("t_timber", (sx * (hw - 0.03), 0, 0.15), (0.035, D - 0.2, 0.26))
     for k in range(1, 9):
         m.box("t_timber", (-hw + k * W / 9, hd - 0.02, HB / 2 - 0.08), (0.05, 0.025, HB - 0.24))
+    # a few boards replaced over the years: darker, a little proud, some shorter, so the skin is not one even gray
+    for k in range(7):
+        sx = rnd.choice((-1, 1))
+        y = rnd.uniform(-hd + 0.3, hd - 0.3)
+        top = h_at(y) - 0.22 - rnd.uniform(0.0, 0.5)
+        m.box("t_timber" if k % 3 == 0 else "t_stallboard", (sx * (hw - 0.01), y, 0.04 + top / 2), (0.02, 0.19, top))
+    for k in range(4):
+        x = rnd.uniform(-hw + 0.3, hw - 0.3)
+        m.box("t_timber" if k % 2 == 0 else "t_stallboard", (x, hd + 0.005, 0.04 + (HB - 0.3) / 2), (0.19, 0.02, HB - 0.3 - rnd.uniform(0, 0.3)))
     m.box("t_timber", (0, hd - 0.03, 0.15), (W - 0.2, 0.035, 0.26))
     for sx in (-1, 1):                                                                        # rails the boards are nailed to
         for z in (0.45, 1.6):
@@ -4521,6 +4540,9 @@ def lodging_stall():
         cx, w = (x0 + x1) / 2, x1 - x0
         m.box("t_stallboard", (cx, -hd + 0.02, 0.69), (w, 0.04, 1.3))
         m.box("t_timber", (cx, -hd - 0.01, 0.15), (w, 0.035, 0.26))
+        for k in range(2):                                                                     # two odd boards in each front panel
+            bx = x0 + w * (0.2 + 0.55 * k) + rnd.uniform(-0.05, 0.05)
+            m.box("t_timber" if (k + int(cx > 0)) % 2 == 0 else "t_stallboard", (bx, -hd - 0.005, 0.7), (0.18, 0.02, 1.22 - rnd.uniform(0, 0.15)))
         m.box("t_timber", (cx, -hd + 0.02, 1.36), (w, 0.1, 0.1))
         m.box("t_timber", (cx, -hd + 0.02, 2.22), (w, 0.1, 0.1))
         bars = int(w / 0.11)
