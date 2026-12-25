@@ -1137,6 +1137,10 @@ W[L["redrock"]] += badland * (0.25 + 0.6 * smoothstep(4, 14, slope))
 _bz = smoothstep(0.1, 0.5, bluff)                                                # Red Bluffs (B1016): red sandstone
 W[L["redrock"]] += _bz * (0.6 + 3.0 * smoothstep(8, 24, slope)) + W[L["rock"]] * _bz
 W[L["rock"]] *= 1 - _bz
+_bk = _bz * smoothstep(3, 12, slope)                                              # the bluff banks are bare red rock,
+for k_ in ("grass", "meadow", "sand", "field", "forest"):                         # not pale sand or turf
+    W[L[k_]] *= 1 - 0.9 * _bk
+W[L["redrock"]] += _bk * 2.0
 W[L["meadow"]] += ((oasis_e > 1.0) & (oasis_e < 5.0)) * 4.0
 W[L["snow"]] += (ice_e < 1.5) * 5.0
 W[L["meadow"]] += _mw * 3.0
