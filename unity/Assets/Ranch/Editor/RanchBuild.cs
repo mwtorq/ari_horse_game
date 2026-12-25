@@ -329,7 +329,7 @@ namespace Ranch.EditorTools
                 {
                     cam.transform.position = t.position + t.right * 7.5f + Vector3.up * 1.6f;
                     cam.transform.LookAt(t.position + Vector3.up * 1.1f);
-                    foreach (var (file, f) in new[] { ("start", 0.2f), ("kick", 0.45f), ("land", 0.7f) })
+                    foreach (var (file, f) in new[] { ("start", 0.2f), ("kick", 0.45f), ("land", 0.7f), ("f50", 0.5f), ("f55", 0.55f), ("f60", 0.6f), ("f65", 0.65f), ("f80", 0.8f) })
                     {
                         buckClip.SampleAnimation(anim.gameObject, buckClip.length * f);
                         Render(cam, Path.Combine(dir, $"ranch-head-buck-{file}.png"), 1280, 720);

@@ -56,9 +56,9 @@ namespace Ranch.EditorTools
 
         /// <summary>Buck (B1332 second pass): the model's own Buck clip kicks out behind only a little (stills of check
         /// 51729927705). A horse let out kicks both hind legs well out and up, with the croup thrown up. The bigger buck
-        /// takes each hind-leg bone's swing out from its average 1.8 times as far, and the pelvis and back 1.5 times; the
+        /// takes each hind-leg bone's swing out from its average 2.3 times as far, and the pelvis and back 1.7 times; the
         /// forelegs, neck, head, tail and mane keep the clip's own motion.</summary>
-        public const float BuckHindGain = 1.8f, BuckCroupGain = 1.5f;
+        public const float BuckHindGain = 2.3f, BuckCroupGain = 1.7f;
 
         static AnimationClip MakeBigBuck(string model, AnimationClip buck)
         {
