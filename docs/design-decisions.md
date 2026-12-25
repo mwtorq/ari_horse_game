@@ -360,6 +360,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 1:17 PM (B1477):** "Rule: when teleporting, you should land facing the landmark so you don't have to look around to find it": every map travel and passage arrival faces the landmark (a city landmark's door, or the place's map point),
   on foot and riding, with the camera behind;
   a standing rule in CLAUDE.md.
+- **Dec 25, 1:42 PM (B1478):** "Main town should be called Wild Oaks now" / "Labels on maps signs etc.": the main town is **Wild Oaks** on the map, the road signs and in all game text; its data name stays "Town".
 
 ## 6. Ranch, barn and house
 
@@ -1104,6 +1105,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:56 AM (B1457):** when any time estimate given to the user will be missed, the user is told at once with the new estimate and the reason, and threads report estimate changes to the coordinator right away.
 - **Dec 25, 10:21 AM (B1458):** all six running threads keep going at full pace even if the weekly limit runs out before the Dec 31 11 AM reset (chosen over pausing the gem mine and strand hair).
 - **Dec 25, 12:12 PM (B1474):** the In progress page keeps the same look as the Design decisions page (green header band, cream background, Libre Franklin), and is refreshed with every update.
+- **Dec 25, 1:38 PM (B1480):** an ongoing → main PR is opened the moment the 10th PR since the last batch merges into ongoing; batches must never fall behind again.
 
 ## 24. Decisions still open
 
