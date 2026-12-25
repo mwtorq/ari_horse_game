@@ -1154,7 +1154,7 @@ TEXT_FONT = {   # the big name signs, each in a distinctive face that suits the 
     "CITY POOL": "fontdiner", "CAROUSEL": "peralta", "FOR EVERY HORSE": "abril", "AND RIDER": "abril",
     "UNION STATION": "cinzel", "PUBLIC LIBRARY": "yeseva", "POLICE": "ranchers", "HALL OF JUSTICE": "cinzel",
     "WELCOME": "yeseva", "HORSE EXPO": "peralta", "HOW THINGS WORK": "fontdiner", "GIFT SHOP": "lobster",
-    "CANDY  POPCORN": "limelight", "SNACKS": "lobster", "SKATE HIRE": "emblema", "BOX OFFICE": "limelight",
+    "REFRESHMENTS": "limelight", "SNACKS": "lobster", "SKATE HIRE": "emblema", "BOX OFFICE": "limelight",
     "TICKETS": "limelight", "MOUNTED PATROL": "yeseva", "MOUNTED UNIT": "yeseva", "STAMPS  PARCELS": "yeseva",
     "TELLERS": "yeseva", "REPTILES": "peralta", "TO THE TOP": "germania", "GATE A": "ranchers", "TO THE PITCH": "ranchers",
 }
@@ -3940,7 +3940,7 @@ def cinema(m):
             m.box("g_gold", (-1.9 + qx * 0.33, cy + qy * 0.26, 2.25), (0.03, 0.03, 0.72))
     shade(m, 0, cy, 0.0, 5.0, 0.8, layers=3)
     m.box("t_white", (0, ly1 - 0.08, 3.7), (5.4, 0.04, 0.8))             # the price board over the counter
-    text(m, "CANDY  POPCORN", 0, ly1 - 0.12, 3.7, 0.34, "t_red", depth=0.02)
+    text(m, "REFRESHMENTS", 0, ly1 - 0.12, 3.7, 0.34, "t_red", depth=0.02)   # B1465: as a picture-house stand reads ("CANDY POPCORN" read as one odd product)
     # velvet ropes, benches, and a chandelier of bulbs in the middle
     for k in range(5):
         x = -4.0 + k * 2.0
