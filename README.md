@@ -295,6 +295,7 @@ Each sport has a venue out in the countryside, with a host:
   - In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
   - The tower lobbies', Concert Hall's and Grand Theater's foyer runners are patterned, with a dark border, a gilt line and lozenges, instead of a flat red or blue sheet, and the cathedral's aisle runner has a dark border and a gilt line.
   - The red, blue and green runners in the opera, theater, cathedral, courthouse, library, post office, concert hall and tower lobbies have a woven damask field of small quatrefoils on a faint trellis, with a twill and wool pile, instead of flat color.
+  - Their ends finish in close-set tan wool fringes instead of sparse white tufts that looked like road paint.
   - The aquarium's tanks and ocean tunnel have rounded rocks and branching coral instead of cubes, its two sharks have smooth bodies with tall back fins and tails, a ray has a whip tail, and the tunnel ends at a window into the deep tank instead of a bare wall.
   - The tunnel's kelp sways in gentle S-curves with leaf blades instead of standing as straight sticks.
   - The Post Office queue lane has a bordered red runner between brass posts with a sagging velvet rope.
