@@ -222,29 +222,30 @@ namespace Ranch
             HeldBack++;
             return true;
         }
-        // A box behind words moves with its words when they would sit on a button (B1230, HudSpace).
-        public static void Shape(Rect r, Texture t) { if (!Hold()) GUI.DrawTexture(HorseChapter.UiLook.HudSpace.Box(r), t); }
-        public static void Shape(Rect r, Texture t, ScaleMode mode) { if (!Hold()) GUI.DrawTexture(HorseChapter.UiLook.HudSpace.Box(r), t, mode); }
-        public static void Shape(Rect r, Texture t, ScaleMode mode, bool alphaBlend) { if (!Hold()) GUI.DrawTexture(HorseChapter.UiLook.HudSpace.Box(r), t, mode, alphaBlend); }
+        // A box behind words moves with its words when they would sit on a button (B1402, HudSpace).
+        // An open panel hides everything outside it (B1424, HudSpace.Hidden).
+        public static void Shape(Rect r, Texture t) { if (!Hold()) { var at = HorseChapter.UiLook.HudSpace.Box(r); if (!HorseChapter.UiLook.HudSpace.Hidden(at)) GUI.DrawTexture(at, t); } }
+        public static void Shape(Rect r, Texture t, ScaleMode mode) { if (!Hold()) { var at = HorseChapter.UiLook.HudSpace.Box(r); if (!HorseChapter.UiLook.HudSpace.Hidden(at)) GUI.DrawTexture(at, t, mode); } }
+        public static void Shape(Rect r, Texture t, ScaleMode mode, bool alphaBlend) { if (!Hold()) { var at = HorseChapter.UiLook.HudSpace.Box(r); if (!HorseChapter.UiLook.HudSpace.Hidden(at)) GUI.DrawTexture(at, t, mode, alphaBlend); } }
         /// <summary>Resets the held-back count (HUD stills, before a frame is drawn by hand).</summary>
         public static void CountFromNow() { heldFrame = Time.frameCount; HeldBack = 0; }
 
         public static void Label(Rect r, string text, GUIStyle style)
         {
-            if (Covered) return;
+            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return;
             int was = Shrink(r, text, style);
-            // Words never sit on a button: they move to free space in their own zone, or narrow beside it (B1230).
+            // Words never sit on a button: they move to free space in their own zone, or narrow beside it (B1402).
             var at = HorseChapter.UiLook.HudSpace.Label(Fit(r, text, style), text, style);
             if (at.width < r.width - 1f) { style.fontSize = was; Shrink(at, text, style); }
             GUI.Label(Fit(at, text, style), text, style);
             style.fontSize = was;
         }
 
-        public static void Label(Rect r, string text) { if (!Covered) GUI.Label(HorseChapter.UiLook.HudSpace.Label(r, text, GUI.skin.label), text); }
-        public static void Label(Rect r, Texture image) { if (!Covered) GUI.Label(r, image); }
-        public static void Label(Rect r, Texture image, GUIStyle style) { if (!Covered) GUI.Label(r, image, style); }
-        public static void Label(Rect r, GUIContent content) { if (!Covered) GUI.Label(r, content); }
-        public static void Label(Rect r, GUIContent content, GUIStyle style) { if (!Covered) GUI.Label(content != null && !string.IsNullOrEmpty(content.text) ? HorseChapter.UiLook.HudSpace.Label(r, content.text, style) : r, content, style); }
+        public static void Label(Rect r, string text) { if (!Covered && !HorseChapter.UiLook.HudSpace.Hidden(r)) GUI.Label(HorseChapter.UiLook.HudSpace.Label(r, text, GUI.skin.label), text); }
+        public static void Label(Rect r, Texture image) { if (!Covered && !HorseChapter.UiLook.HudSpace.Hidden(r)) GUI.Label(r, image); }
+        public static void Label(Rect r, Texture image, GUIStyle style) { if (!Covered && !HorseChapter.UiLook.HudSpace.Hidden(r)) GUI.Label(r, image, style); }
+        public static void Label(Rect r, GUIContent content) { if (!Covered && !HorseChapter.UiLook.HudSpace.Hidden(r)) GUI.Label(r, content); }
+        public static void Label(Rect r, GUIContent content, GUIStyle style) { if (!Covered && !HorseChapter.UiLook.HudSpace.Hidden(r)) GUI.Label(content != null && !string.IsNullOrEmpty(content.text) ? HorseChapter.UiLook.HudSpace.Label(r, content.text, style) : r, content, style); }
 
         /// <summary>The one text size of every button in the game ("all button text same font size", user, Dec 22,
         /// 2026; B531): the size that fits the riding buttons. Every button drawn through Button() uses it, whatever
@@ -293,7 +294,7 @@ namespace Ranch
 
         public static bool Button(Rect r, string text, GUIStyle style)
         {
-            if (Covered) return false;
+            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
             bool wrap = style.wordWrap;
             style.fontSize = ButtonFont;
@@ -311,7 +312,7 @@ namespace Ranch
         /// <summary>A hold-down button with the shared text size.</summary>
         public static bool RepeatButton(Rect r, string text, GUIStyle style)
         {
-            if (Covered) return false;
+            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
             style.fontSize = ButtonFont;
             HorseChapter.UiLook.GameSkin.Dress(style);
@@ -322,10 +323,10 @@ namespace Ranch
         }
 
         public static bool Button(Rect r, string text) => Button(r, text, GUI.skin.button);
-        public static bool Button(Rect r, Texture image) { if (Covered) return false; HorseChapter.UiLook.HudSpace.Button(r); return GUI.Button(r, image); }
+        public static bool Button(Rect r, Texture image) { if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); return GUI.Button(r, image); }
         public static bool Button(Rect r, Texture image, GUIStyle style)
         {
-            if (Covered) return false;
+            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.HudSpace.Button(r);
             return GUI.Button(r, image, style);
@@ -333,7 +334,7 @@ namespace Ranch
         public static bool Button(Rect r, GUIContent content) => Button(r, content, GUI.skin.button);
         public static bool Button(Rect r, GUIContent content, GUIStyle style)
         {
-            if (Covered) return false;
+            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.HudSpace.Button(r, content?.text);
             if (content == null || string.IsNullOrEmpty(content.text)) return GUI.Button(r, content, style);

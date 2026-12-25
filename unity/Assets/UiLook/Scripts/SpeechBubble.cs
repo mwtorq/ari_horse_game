@@ -127,7 +127,7 @@ namespace HorseChapter.UiLook
                 r = highCost < lowCost ? high : low;
             }
             else r = new Rect((GameScreen.width - w) * 0.5f, GameScreen.height * 0.6f - h, w, h);
-            // Never over a button, such as the conversation's own Close (B1230): the bubble moves off it whole.
+            // Never over a button, such as the conversation's own Close (B1402): the bubble moves off it whole.
             r = HudSpace.Place(r);
             if (onScreen) tip.y = Mathf.Max(tip.y, r.yMax + u * 0.4f);
             Area = new Rect(r.x, r.y - u * 1.6f, r.width, r.height + u * 1.6f + (onScreen ? tailH : 0f));

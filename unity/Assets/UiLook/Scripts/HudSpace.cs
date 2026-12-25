@@ -5,7 +5,7 @@ namespace HorseChapter.UiLook
 {
     /// <summary>
     /// Words and buttons never cover each other (user, Dec 25, 2026: "random text blurbs should never overlay
-    /// buttons, and vice versa, no matter device or orientation. move them, etc. so they don't overlay", B1230).
+    /// buttons, and vice versa, no matter device or orientation. move them, etc. so they don't overlay", B1402).
     /// Every button drawn through RanchHud registers where it is, each frame. Every label and the box behind it
     /// (RanchHud.Label and RanchHud.Shape) asks here for a place: if its words would sit on a button, the words
     /// move to the nearest free place in the same edge or banner zone, or narrow and wrap beside the button.
@@ -19,6 +19,9 @@ namespace HorseChapter.UiLook
         struct Words_ { public Rect at; public string text; }
 
         static readonly List<Rect> buttons = new List<Rect>();
+        // Open panels (B1424): a box behind words that takes 15% to 90% of the screen, such as Memory or the Bag.
+        static readonly List<Rect> panels = new List<Rect>();
+        static readonly List<Rect> panelsBuilding = new List<Rect>();
         static readonly List<Rect> building = new List<Rect>();
         static readonly List<Placed> moved = new List<Placed>();
         // Words already written this frame: later words keep off them too (text on text, B1233).
@@ -44,16 +47,24 @@ namespace HorseChapter.UiLook
             frame = Time.frameCount;
             if (building.Count > 0) { buttons.Clear(); buttons.AddRange(building); }
             building.Clear();
+            panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear();
             moved.Clear(); written.Clear(); shifted.Clear();
         }
 
         /// <summary>Editor HUD stills: forget everything and start a frame drawn by hand.</summary>
-        public static void BeginStill() { buttons.Clear(); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); frame = Time.frameCount; }
+        public static void BeginStill() { panels.Clear(); panelsBuilding.Clear(); buttons.Clear(); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); frame = Time.frameCount; }
 
         /// <summary>Editor HUD stills: the buttons found by the first pass count for the second.</summary>
-        public static void NextPass() { buttons.Clear(); buttons.AddRange(building); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); }
+        public static void NextPass() { panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear(); buttons.Clear(); buttons.AddRange(building); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); }
 
-        static bool Plain => GUI.matrix.isIdentity && GUIUtility.GUIToScreenPoint(Vector2.zero).sqrMagnitude < 0.01f;
+        static bool Plain
+        {
+            get
+            {
+                try { return GUI.matrix.isIdentity && GUIUtility.GUIToScreenPoint(Vector2.zero).sqrMagnitude < 0.01f; }
+                catch (System.Exception) { return true; }        // outside a GUI frame (the stills' self-test)
+            }
+        }
 
         static readonly List<(Rect at, string label)> pressed = new List<(Rect, string)>();
         static EventType pressedType = EventType.Ignore;
@@ -138,10 +149,39 @@ namespace HorseChapter.UiLook
         // Only notices and blurbs move: not full panels, and not text inside a scroll view or a scaled group.
         static bool Movable(Rect r) => Plain && r.width * r.height < GameScreen.width * GameScreen.height * 0.2f;
 
+        /// <summary>Hidden this frame because a panel is open and this lies outside it (B1424: "when things like
+        /// the Memory box are selected to pop up, other buttons/boxes should hide until Memory is closed - should
+        /// NEVER HAVE OVERLAYS"). What belongs to the panel (inside it, or within a button's height of its edge,
+        /// such as its Close) stays.</summary>
+        public static bool Hidden(Rect r)
+        {
+            Roll();
+            if (panels.Count == 0 || !Plain) return false;
+            float m = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f) * 1.3f;
+            foreach (var p in panels)
+            {
+                var near = new Rect(p.x - m, p.y - m, p.width + m * 2f, p.height + m * 2f);
+                if (near.Contains(r.min) && near.Contains(r.max)) return false;
+            }
+            HiddenCount++;
+            return true;
+        }
+
+        /// <summary>Things hidden behind an open panel this run, for the HUD stills' log.</summary>
+        public static int HiddenCount { get; private set; }
+
+        static void Panel(Rect r)
+        {
+            if (!Plain) return;
+            float share = r.width * r.height / Mathf.Max(1f, GameScreen.width * GameScreen.height);
+            if (share >= 0.15f && share <= 0.9f && !panelsBuilding.Contains(r)) panelsBuilding.Add(r);
+        }
+
         /// <summary>The place for a box behind words (RanchHud.Shape with a plain backdrop).</summary>
         public static Rect Box(Rect r)
         {
             Roll();
+            Panel(r);
             foreach (var m in moved) if (m.from == r) return m.to;
             if (!Movable(r) || !OnButton(r, out _)) return r;
             var to = Free(r, r, null, null);
@@ -246,6 +286,23 @@ namespace HorseChapter.UiLook
                 if (Clear(rr)) return rr;
             }
             return r;
+        }
+    
+
+        /// <summary>The HUD stills' test of the open-panel rule (B1424): with a panel open, a button beside it is
+        /// hidden and the panel's own Close stays. Returns what went wrong, or null.</summary>
+        public static string PanelTest()
+        {
+            BeginStill();
+            float w = GameScreen.width, h = GameScreen.height;
+            var panel = new Rect(w * 0.25f, h * 0.2f, w * 0.5f, h * 0.6f);
+            Panel(panel);
+            NextPass();
+            string bad = null;
+            if (!Hidden(new Rect(w * 0.02f, h * 0.02f, w * 0.1f, h * 0.06f))) bad = "a top-left button stayed while a panel was open";
+            if (Hidden(new Rect(panel.x + 10f, panel.yMax - h * 0.1f, w * 0.12f, h * 0.07f))) bad = "the panel's own button was hidden";
+            BeginStill();
+            return bad;
         }
     }
 }

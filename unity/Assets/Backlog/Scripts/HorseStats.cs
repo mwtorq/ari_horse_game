@@ -13,13 +13,19 @@ namespace Backlog
     ///         moves and tests.
     ///   Calmness: a calm horse wastes less energy, so a sprint lasts longer (RanchHorse.staminaFactor). Trained by
     ///         quiet rides at a walk and by a calm stablehand's care (Stablehands).
+    ///   Dressage: how well it does in a dressage test (DressageShow), beside obedience. Every horse has it (user,
+    ///         Dec 24: "all horses have dressage stats"); Saddlebreds start well ahead ("all saddlebreds have boosted
+    ///         dressage stats", B1311). Trained by dressage moves and tests.
     /// Each is 0 to 1, starts somewhere different for every horse (from its name, with a lean by breed) and is kept
     /// per horse like the needs. Shown as three more blue bars in the care panel (RanchPlayer.ExtraStats).
     /// </summary>
     public class HorseStats : MonoBehaviour
     {
-        public static readonly string[] Names = { "Turn", "Obedience", "Calm" };
-        static readonly string[] Keys = { "turn", "obedience", "calm" };
+        public static readonly string[] Names = { "Turn", "Obedience", "Calm", "Dressage" };
+        static readonly string[] Keys = { "turn", "obedience", "calm", "dressage" };
+
+        /// <summary>Head start in dressage by breed (B1311): the Saddlebred's is boosted.</summary>
+        public static float DressageLean(string breed) => breed == "Saddlebred" ? 0.3f : 0f;
 
         /// <summary>Lean by breed: turn, obedience, calmness.</summary>
         static readonly Dictionary<string, Vector3> BreedLean = new Dictionary<string, Vector3>
@@ -39,7 +45,8 @@ namespace Backlog
             foreach (char c in h.gameObject.name) n = n * 31 + c;
             float v = 0.25f + 0.35f * (((uint)n % 1000u) / 1000f);
             string b = Breeding.BreedOf(h);
-            if (b != null && BreedLean.TryGetValue(b, out var lean)) v += lean[i];
+            if (i == 3) v += DressageLean(b);
+            else if (b != null && BreedLean.TryGetValue(b, out var lean)) v += lean[i];
             return Mathf.Clamp01(v);
         }
 
@@ -50,12 +57,15 @@ namespace Backlog
         public static float Turn(RanchHorse h) => Get(h, 0);
         public static float Obedience(RanchHorse h) => Get(h, 1);
         public static float Calm(RanchHorse h) => Get(h, 2);
+        public static float DressageSkill(RanchHorse h) => Get(h, 3);
         public static void TrainObedience(RanchHorse h, float a) => Train(h, 1, a);
         public static void TrainCalm(RanchHorse h, float a) => Train(h, 2, a);
+        public static void TrainDressage(RanchHorse h, float a) => Train(h, 3, a);
 
         /// <summary>Sets a new horse's stats outright (Breeding: a foal from its parents).</summary>
-        public static void SetFor(string objectName, float turn, float obedience, float calm)
+        public static void SetFor(string objectName, float turn, float obedience, float calm, float dressage = -1f)
         {
+            if (dressage >= 0f) RanchStore.SetFloat("ranch_need_" + objectName + "_dressage", Mathf.Clamp01(dressage));
             RanchStore.SetFloat("ranch_need_" + objectName + "_turn", Mathf.Clamp01(turn));
             RanchStore.SetFloat("ranch_need_" + objectName + "_obedience", Mathf.Clamp01(obedience));
             RanchStore.SetFloat("ranch_need_" + objectName + "_calm", Mathf.Clamp01(calm));
@@ -73,7 +83,7 @@ namespace Backlog
         int roster = -1;
         float applyAt, lastYaw;
         RanchHorse lastMount;
-        readonly float[] gained = new float[3];
+        readonly float[] gained = new float[4];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
@@ -94,7 +104,7 @@ namespace Backlog
         static void Bars(RanchHorse h, List<string> names, List<float> values)
         {
             if (h == null || !h.Tamed) return;
-            for (int i = 0; i < 3; i++) { names.Add(Names[i]); values.Add(Get(h, i)); }
+            for (int i = 0; i < Names.Length; i++) { names.Add(Names[i]); values.Add(Get(h, i)); }
         }
 
         void Update()
@@ -116,19 +126,19 @@ namespace Backlog
             // About ten minutes of the right work for two points, like speed (HorseNeeds).
             if (m.Gait >= 2 && rate > 30f && !m.Jumping) gained[0] += dt * 0.0003f;
             var d = Dressage.Instance;
-            if (d != null && d.On && (d.MoveName != "None" || d.Collected) && m.Gait >= 1) gained[1] += dt * 0.0003f;
+            if (d != null && d.On && (d.MoveName != "None" || d.Collected) && m.Gait >= 1) { gained[1] += dt * 0.0003f; gained[3] += dt * 0.0003f; }
             if (m.Gait == 1 && (d == null || !d.On)) gained[2] += dt * 0.0002f;
-            if (gained[0] + gained[1] + gained[2] > 0.01f) Save(m);
+            if (gained[0] + gained[1] + gained[2] + gained[3] > 0.01f) Save(m);
         }
 
         void Save(RanchHorse h)
         {
             if (h != null)
             {
-                for (int i = 0; i < 3; i++) if (gained[i] > 0f) Train(h, i, gained[i]);
+                for (int i = 0; i < gained.Length; i++) if (gained[i] > 0f) Train(h, i, gained[i]);
                 Apply(h);
             }
-            gained[0] = gained[1] = gained[2] = 0f;
+            gained[0] = gained[1] = gained[2] = gained[3] = 0f;
         }
 
         void OnApplicationPause(bool paused) { if (paused) Save(lastMount); }

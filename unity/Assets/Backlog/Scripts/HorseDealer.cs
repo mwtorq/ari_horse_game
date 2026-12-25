@@ -231,13 +231,14 @@ namespace Backlog
         public static float[] OfferStats(Offer o)
         {
             string seed = (o.key ?? "") + o.breed + o.coat + o.kind + o.price;
-            var v = new float[5];
-            for (int i = 0; i < 5; i++)
+            var v = new float[6];                                   // speed, jumping, turn, obedience, calm, dressage (B1311)
+            for (int i = 0; i < 6; i++)
             {
                 int n = 97 + i * 1013;
                 foreach (char c in seed) n = n * 31 + c;
                 v[i] = 0.25f + 0.35f * (((uint)n % 1000u) / 1000f);
-                if (o.beginner && i >= 3) v[i] = Mathf.Min(1f, v[i] + 0.15f);   // a beginner horse is steady and calm
+                if (o.beginner && (i == 3 || i == 4)) v[i] = Mathf.Min(1f, v[i] + 0.15f);   // a beginner horse is steady and calm
+                if (i == 5) v[i] = Mathf.Min(1f, v[i] + HorseStats.DressageLean(o.breed));   // Saddlebreds start well ahead
             }
             return v;
         }
@@ -245,7 +246,7 @@ namespace Backlog
         public static string StatsLine(Offer o)
         {
             var v = OfferStats(o);
-            return Breeding.Bars(v[0], v[1], v[2], v[3], v[4]);
+            return Breeding.Bars(v[0], v[1], v[2], v[3], v[4], v[5]);
         }
 
         string Buy(int slot, Offer o)
@@ -271,7 +272,7 @@ namespace Backlog
             string nk = "ranch_need_Bought" + n + "_";
             RanchStore.SetFloat(nk + "speed", st[0]);
             RanchStore.SetFloat(nk + "jumping", st[1]);
-            HorseStats.SetFor("Bought" + n, st[2], st[3], st[4]);
+            HorseStats.SetFor("Bought" + n, st[2], st[3], st[4], st[5]);
             var h = Spawn(n, src, o.coat, o.kind, stall);
             if (h == null) { RanchWallet.Earn(o.price, 0); RanchStore.SetInt(CountKey, n - 1); RanchStore.SetInt(o.key, 0); return $"{who}: something went wrong; your coins are back."; }
             h.TakeStall(stall);

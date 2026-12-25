@@ -138,6 +138,7 @@ namespace World.EditorTools
             Debug.Log($"[World] {made} tiles ({skipped} open-sea tiles left out), {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
 
             TryShot(() => TravelCheck());
+            TryShot(() => CaveWalkCheck());
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
             else RunShots(shots);
             _ = scene;
@@ -694,6 +695,7 @@ namespace World.EditorTools
         {
             var cam = ShotCamera(55f, 3500f);
             var forSale = CityMarket.CityMarketPens.StillShow();   // the City Horse Market's horses on show (B1080)
+            forSale.AddRange(WorldTown.LodgingStillShow());        // horses tied out and stalled at the lodgings (B1412)
             try
             {
                 var views = new (string name, Vector2 from, Vector2 to, float eye)[]
@@ -763,6 +765,8 @@ namespace World.EditorTools
                     ("world-city-horse-market-hall", new Vector2(3084.0f, 2981.0f), new Vector2(3117.0f, 2981.0f), 1.8f),
                     ("world-city-horse-market-ring", new Vector2(3109.0f, 2995.5f), new Vector2(3109.0f, 2981.0f), 4.2f),   // from the top of the side stand, down onto the sale ring
                     ("world-city-horse-market-drive", new Vector2(3073.0f, 2942.5f), new Vector2(3117.0f, 2949.0f), 1.8f),   // down the drive between the hall and the barns: traders' canopies, hitching rails
+                    ("world-city-horse-market-farrier", new Vector2(3131.0f, 2935.0f), new Vector2(3153.0f, 2949.0f), 2.0f),   // the farrier and vet shed, the round pen behind it
+                    ("world-city-horse-market-hay", new Vector2(3069.0f, 2913.0f), new Vector2(3095.0f, 2889.0f), 2.0f),   // past the sale barn to the hay barn
                     ("world-city-horse-market-barn", new Vector2(3083.5f, 2929.0f), new Vector2(3117.0f, 2929.0f), 1.7f),
                     ("world-city-horse-market-paddocks", new Vector2(3133.0f, 2982.0f), new Vector2(3177.0f, 2975.0f), 2.0f),
                     ("world-city-horse-market-arena", new Vector2(3131.0f, 2938.0f), new Vector2(3157.0f, 2913.0f), 2.2f),
@@ -809,6 +813,7 @@ namespace World.EditorTools
                     ("world-lm-inside-opera-foyer", new Vector2(3672.0f, 3294.5f), new Vector2(3672.0f, 3286.5f), 4.7f),
                     ("world-lm-inside-library", new Vector2(3598.0f, 3638.0f), new Vector2(3598.0f, 3648.0f), 2.9f),
                     ("world-lm-inside-courthouse", new Vector2(3524.0f, 3565.5f), new Vector2(3524.0f, 3576.0f), 3.7f),
+                    ("world-lm-inside-cathedral-west", new Vector2(3302.0f, 3591.0f), new Vector2(3302.0f, 3560.0f), 1.9f),   // the rose window and west piers (B1267)
                     ("world-water-copper-pond", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),
                     ("world-water-ranger-pond", new Vector2(-535.6f, 3317.4f), new Vector2(-504.4f, 3359.0f), 2.2f),
                     ("world-water-hollis-pond", new Vector2(2331.5f, 1988.2f), new Vector2(2350.0f, 2012.8f), 3.4f),
@@ -922,6 +927,10 @@ namespace World.EditorTools
                     ("world-cave-pine", new Vector2(1703.7f, 1338.4f), new Vector2(1680.5f, 1350f), 2f),
                     ("world-cave-fox", new Vector2(108.4f, -965.2f), new Vector2(145.3f, -1012.5f), 2f),
                     ("world-cave-fox-road", new Vector2(93f, -945.4f), new Vector2(145.3f, -1012.5f), 2.2f),
+                    ("world-cave-frost", new Vector2(2602.8f, -2617.2f), new Vector2(2598.1f, -2633.5f), 1.8f),
+                    ("world-cave-canyon", new Vector2(-2874.5f, -2960.8f), new Vector2(-2885.4f, -2947.7f), 1.8f),
+                    ("world-cave-cliff", new Vector2(-1211.6f, 1433.3f), new Vector2(-1196.4f, 1440.9f), 1.8f),
+                    ("world-cave-hill", new Vector2(263.5f, 1597.8f), new Vector2(246.9f, 1601.7f), 1.8f),
                     ("world-homestead", new Vector2(53.5f, 1209.1f), new Vector2(25.8f, 1181.2f), 2.2f),
                     ("world-homestead-air", new Vector2(60.9f, 1241.8f), new Vector2(25.8f, 1181.2f), 30f),
                     ("world-village-winter", new Vector2(2486.8f, -2463.2f), new Vector2(2450.0f, -2500.0f), 2.5f),
@@ -938,7 +947,7 @@ namespace World.EditorTools
                     ("world-cave-inside-hill-branch", new Vector2(97.2f, 1349.8f), new Vector2(106.5f, 1343.0f), 1033.14f),
                     ("world-cave-inside-canyon", new Vector2(-2191.7f, -2321.9f), new Vector2(-2201.5f, -2312.8f), 1020.4f),
                     ("world-cave-inside-canyon-branch", new Vector2(-2209.8f, -2309.9f), new Vector2(-2211.0f, -2321.4f), 1018.36f),
-                };
+                }.Concat(WorldTown.LodgingViews()).ToArray();
                 int done = 0;
                 foreach (var v in views)
                 {
@@ -950,8 +959,10 @@ namespace World.EditorTools
                         Reopen();
                         cam = ShotCamera(55f, 3500f);
                         forSale = CityMarket.CityMarketPens.StillShow();
+                        forSale.AddRange(WorldTown.LodgingStillShow());
                     }
                     done++;
+                    if (v.name.StartsWith("world-lodging")) WorldTown.LodgingShowFor(v.name);   // B1412 before/after
                     bool under = v.eye >= 1000f;                 // a cave under the hill: a fixed height, not above the ground
                     var p = new Vector3(v.from.x, under ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
                     var q = new Vector3(v.to.x, under ? v.eye - 1000.3f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
@@ -1053,6 +1064,47 @@ namespace World.EditorTools
             else Debug.LogWarning($"[World] travel check: {bad.Count} of {ok + bad.Count} places have no ground to arrive on: " + string.Join("; ", bad));
         }
 
+        /// <summary>Walks a horse-sized body from the apron straight into every cave mouth and logs the first thing in
+        /// the way: a wall it bumps or a step up it can't climb (user, Dec 25: "Canyon Cave - there is some obstruction
+        /// making it hard to enter"; B1423).</summary>
+        static void CaveWalkCheck()
+        {
+            Physics.SyncTransforms();
+            const float radius = 0.45f, tall = 1.7f, climb = 0.35f;
+            int caves = 0;
+            foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!t.name.StartsWith("CaveMouth")) continue;
+                caves++;
+                Vector3 outward = t.forward;
+                outward.y = 0f;
+                outward.Normalize();
+                Vector3 mouth = t.position;
+                float lastY = float.NaN;
+                string trouble = null;
+                for (float s = -10f; s <= 22f && trouble == null; s += 0.5f)
+                {
+                    var at = mouth - outward * s;
+                    float top = float.IsNaN(lastY) ? at.y + 6f : lastY + 1.2f;
+                    if (!Physics.Raycast(new Vector3(at.x, top, at.z), Vector3.down, out RaycastHit floor, top - at.y + 4f, ~0, QueryTriggerInteraction.Ignore))
+                    { trouble = $"no floor {s:F1} m in"; break; }
+                    if (!float.IsNaN(lastY) && floor.point.y - lastY > climb)
+                        trouble = $"step up {floor.point.y - lastY:F2} m at {s:F1} m in, on {floor.collider.name}";
+                    else
+                    {
+                        var low = floor.point + Vector3.up * (radius + climb + 0.05f);
+                        var high = floor.point + Vector3.up * (tall - radius + 0.1f);
+                        foreach (var c in Physics.OverlapCapsule(low, high, radius, ~0, QueryTriggerInteraction.Ignore))
+                            if (!(c is TerrainCollider)) { trouble = $"bumps {c.name} at {s:F1} m in (floor {floor.point.y:F2})"; break; }
+                    }
+                    lastY = floor.point.y;
+                }
+                if (trouble == null) Debug.Log($"[World] cave walk: {t.name} at ({mouth.x:F0}, {mouth.z:F0}) is clear to walk and ride in");
+                else Debug.LogWarning($"[World] cave walk: {t.name} at ({mouth.x:F0}, {mouth.z:F0}): {trouble}");
+            }
+            Debug.Log($"[World] cave walk: {caves} cave mouths checked");
+        }
+
         static void WinterPondShots(string dir)
         {
             var cam = ShotCamera(60f, 2500f);
@@ -1115,6 +1167,11 @@ namespace World.EditorTools
                     ("town-air", new Vector3(380f, 30f, -30f), new Vector3(450f, 0f, 30f)),
                     ("city-park", new Vector3(3709f, 1.8f, 3574f), new Vector3(3709f, 1.5f, 3609f)),
                     ("city-street", new Vector3(3043f, 2.0f, 2990f), new Vector3(3043f, 1.5f, 3060f)),
+                    // the lit shop boards and landmark letters (B1420)
+                    ("town-signs", new Vector3(422f, 1.8f, 27f), new Vector3(410f, 4.5f, 37f)),
+                    ("city-signs", new Vector3(3296f, 2.0f, 3230f), new Vector3(3305f, 4.8f, 3250f)),
+                    ("city-bank", new Vector3(3524f, 3.0f, 3340f), new Vector3(3524f, 12f, 3292f)),
+                    ("city-cinema", new Vector3(3530f, 2.0f, 3050f), new Vector3(3524f, 9f, 3007f)),
                 };
                 foreach (var v in views)
                 {
@@ -1203,6 +1260,21 @@ namespace World.EditorTools
                         cam.transform.position = pf;
                         cam.transform.rotation = Quaternion.LookRotation(qf - pf);
                         Render(cam, Path.Combine(dir, "world-shop-front-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                    }
+                }
+                {
+                    // B1189: the Grand Hotel's lobby, from just inside the doors toward the reception desk
+                    var hotel = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                        .FirstOrDefault(t => t.name.StartsWith("Shop_Hotel") && (t.parent == null || !t.parent.name.StartsWith("Shop_Hotel")));
+                    if (hotel == null) Debug.LogWarning("[World] no Grand Hotel for the lobby still");
+                    else
+                    {
+                        var hf = hotel.forward;
+                        var ph = hotel.position + hf * 3.8f + Vector3.up * (0.18f + 1.62f);
+                        var qh = hotel.position - hf * 2.6f + Vector3.up * (0.18f + 1.0f);
+                        cam.transform.position = ph;
+                        cam.transform.rotation = Quaternion.LookRotation(qh - ph);
+                        Render(cam, Path.Combine(dir, "world-shop-inside-hotel.png"), 1600, 900);
                     }
                 }
             }

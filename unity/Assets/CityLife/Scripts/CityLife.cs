@@ -101,7 +101,7 @@ namespace CityLife
             // Devices with 3 GB or less (the 9th gen iPad) get smaller pools.
             bool low = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
             carCap = Mathf.Min(cars.Length, low ? 10 : 17);   // 14 cars and 3 buses (2 buses in the first 10)
-            walkerCap = Mathf.Min(walkers.Length, low ? 16 : 24);
+            walkerCap = Mathf.Min(walkers.Length, low ? 22 : 32);   // a quarter of them children (B1416)
             foreach (var c in cars) if (c != null) { c.life = this; c.gameObject.SetActive(false); }
             foreach (var w in walkers) if (w != null) { w.life = this; w.gameObject.SetActive(false); }
         }
@@ -345,7 +345,12 @@ namespace CityLife
             for (int k = 0, tries = 0; out_ < want && k < 2 && tries < 4; tries++)
             {
                 T free = null;
-                for (int i = 0; i < cap && i < pool.Length; i++) if (pool[i] != null && !pool[i].gameObject.activeSelf) { free = pool[i]; break; }
+                int n = Mathf.Min(cap, pool.Length), start = n > 0 ? rng.Next(n) : 0;
+                for (int j = 0; j < n; j++)
+                {
+                    var c = pool[(start + j) % n];
+                    if (c != null && !c.gameObject.activeSelf) { free = c; break; }
+                }
                 if (free == null) break;
                 if (spawn(free, me, cam)) { out_++; k++; }
             }
@@ -392,12 +397,42 @@ namespace CityLife
                 bool crowded = false;
                 foreach (var o in walkers) if (o != null && o.gameObject.activeSelf && Flat(o.transform.position - p).sqrMagnitude < 9f) crowded = true;
                 if (crowded) continue;
-                if (w.child && (Hour < 8f || Hour >= 19f)) return false;
+                if (w.child)
+                {
+                    // Children are out only by day, and always with a parent (B1416).
+                    if (Hour < 8f || Hour >= 19f) return false;
+                    var parent = FreeWalker(false);
+                    if (parent == null) return false;
+                    parent.gameObject.SetActive(true);
+                    parent.Begin(a, b, t);
+                    w.gameObject.SetActive(true);
+                    w.Follow(parent);
+                    return true;
+                }
                 w.gameObject.SetActive(true);
                 w.Begin(a, b, t);
+                // About one grown-up in three out by day has a child along.
+                if (Hour >= 8f && Hour < 19f && rng.Next(100) < 33)
+                {
+                    var kid = FreeWalker(true);
+                    if (kid != null) { kid.gameObject.SetActive(true); kid.Follow(w); }
+                }
                 return true;
             }
             return false;
+        }
+
+        CityWalker FreeWalker(bool child)
+        {
+            int n = Mathf.Min(walkerCap, walkers.Length);
+            if (n == 0) return null;
+            int start = rng.Next(n);
+            for (int j = 0; j < n; j++)
+            {
+                var w = walkers[(start + j) % n];
+                if (w != null && w.child == child && !w.gameObject.activeSelf) return w;
+            }
+            return null;
         }
 
         bool Crowded(Vector3 p, float r)
@@ -444,7 +479,7 @@ namespace CityLife
             for (int k = 0, n = 0; k < walkers.Length && n < off && k < walkerCap; k++)
             {
                 var w = walkers[k];
-                if (w == null || w.gameObject.activeSelf) continue;
+                if (w == null || w.gameObject.activeSelf || w.child) continue;
                 w.gameObject.SetActive(true);
                 bool ahead = rng.Next(2) == 0;
                 float t = Mathf.Clamp01(bestT + (ahead ? 1f : -1f) * (1.5f + n) / Mathf.Max(1f, pieceLen));

@@ -164,6 +164,30 @@ def upper_walls(m, W, D, y0, n, skin, seed, extra):
     m.box("t_iron", (0, y0 - 0.15, top + 0.31), (W + 0.32, 0.06, 0.04))
 
 
+def sofa(m, x, y, z, rot=0.0, w=2.0, mat="t_green"):
+    """A sofa (as build_landmarks.sofa): a plinth on short legs, split seat and back cushions and rolled arms;
+    rot 0 faces -y."""
+    c, s_ = math.cos(rot), math.sin(rot)
+    at = lambda u, v: (x + u * c - v * s_, y + u * s_ + v * c)
+    RZ_ = Matrix.Rotation(rot, 4, 'Z')
+    n = max(2, int(round((w - 0.4) / 0.75)))
+    cw = (w - 0.44) / n
+    m.box(mat, (*at(0, 0.02), z + 0.2), (w - 0.06, 0.8, 0.2), rot=(0, 0, rot))
+    m.box(mat, (*at(0, 0.38), z + 0.52), (w - 0.3, 0.14, 0.62), rot=(0, 0, rot))
+    for i in range(n):
+        u = -w / 2 + 0.22 + cw * (i + 0.5)
+        m.box(mat, (*at(u, -0.05), z + 0.37), (cw - 0.03, 0.66, 0.14), rot=(0, 0, rot))
+        m.cyl(mat, (*at(u, -0.38), z + 0.37), 0.07, cw - 0.03, sides=10,
+              rot=RZ_ @ Matrix.Rotation(math.pi / 2, 4, 'Y') @ Matrix.Translation((0, 0, -(cw - 0.03) / 2)))
+        m.box(mat, (*at(u, 0.24), z + 0.66), (cw - 0.04, 0.16, 0.42), rot=(0, 0, rot))
+    for su in (-1, 1):
+        m.box(mat, (*at(su * (w / 2 - 0.11), 0), z + 0.36), (0.2, 0.84, 0.36), rot=(0, 0, rot))
+        m.cyl(mat, (*at(su * (w / 2 - 0.11), 0), z + 0.54), 0.12, 0.84, sides=12,
+              rot=RZ_ @ Matrix.Rotation(math.pi / 2, 4, 'X') @ Matrix.Translation((0, 0, -0.42)))
+        for sv in (-1, 1):
+            m.cyl("t_wood_old", (*at(su * (w / 2 - 0.14), sv * 0.32), z), 0.035, 0.1, sides=8)
+
+
 def lobby(m, w, d, solid, cols):
     """B1091: the Grand Hotel's lobby instead of the inn room: a reception desk with the keeper behind it (Blender
     y 3.45), a key board, two pairs of sofas round low tables on a big rug, armchairs, columns, potted palms, a
@@ -179,28 +203,52 @@ def lobby(m, w, d, solid, cols):
     m.box("t_wood", (0, hd - WT - 0.04, FL + 1.7), (2.4, 0.06, 1.2))               # key board
     for i in range(12):
         m.box("g_gold", (-1.0 + (i % 6) * 0.4, hd - WT - 0.09, FL + 1.45 + (i // 6) * 0.45), (0.05, 0.03, 0.12))
-    # seating: two groups either side of the walk to the desk
+    # B1189: a hotel lobby's finish: dark oak wainscot with a brass rail and butter plaster above on every wall, a
+    # paneled desk front with brass lamps, and a red runner with a gold border from the door to the desk
+    T = 0.012
+    m.box("t_plaster", (0, 0, FL + 0.014), (w - 2 * WT, d - 2 * WT, 0.008))     # pale stone over the boards
+    for sx in (-1, 1):
+        x = sx * (hw - WT - T / 2)
+        m.box("t_wood_old", (x, 0, FL + 0.55), (T, d - 2 * WT, 1.1))
+        m.box("g_gold", (sx * (hw - WT - 0.02), 0, FL + 1.1), (0.03, d - 2 * WT, 0.04))
+        m.box("t_wall_butter", (x, 0, FL + 1.1 + (CEIL - FL - 1.1) / 2), (T, d - 2 * WT, CEIL - FL - 1.1))
+    yb = hd - WT - T / 2
+    m.box("t_wood_old", (0, yb, FL + 0.55), (w - 2 * WT, T, 1.1))
+    m.box("g_gold", (0, hd - WT - 0.02, FL + 1.1), (w - 2 * WT, 0.03, 0.04))
+    m.box("t_wall_butter", (0, yb, FL + 1.1 + (CEIL - FL - 1.1) / 2), (w - 2 * WT, T, CEIL - FL - 1.1))
+    for k in range(-3, 4):                                                         # desk front panels
+        m.box("t_wood", (k * 0.58, 2.19, FL + 0.55), (0.48, 0.02, 0.8))
+    for x in (-1.75, 0.9):                                                         # brass desk lamps with glowing globes
+        m.cyl("g_gold", (x, 2.6, FL + 1.16), 0.06, 0.03, sides=10)
+        m.cyl("g_gold", (x, 2.6, FL + 1.16), 0.012, 0.3, sides=6)
+        m.cyl("lamp_bulb", (x, 2.6, FL + 1.46), 0.09, 0.16, sides=12, r1=0.06)
+    y0, y1 = -hd + 0.4, 1.9
+    m.box("g_gold", (0, (y0 + y1) / 2, FL + 0.024), (1.9, y1 - y0, 0.012))
+    m.box("t_red", (0, (y0 + y1) / 2, FL + 0.027), (1.75, y1 - y0 - 0.1, 0.014))
+    # seating: two groups either side of the walk to the desk, on red rugs with a gold border
     for sx in (-1, 1):
         cx = sx * (hw * 0.55)
-        m.box("t_red", (cx, -1.0, FL + 0.012), (4.2, 3.4, 0.02))                   # rug
-        solid("t_wood_old", (cx, -1.0, FL + 0.22), (1.1, 0.6, 0.44))               # low table
-        m.cyl("g_cream", (cx, -1.0, FL + 0.44), 0.1, 0.22, sides=10, r1=0.07)      # vase
+        m.box("g_gold", (cx, -1.0, FL + 0.024), (4.3, 3.5, 0.012))
+        m.box("t_red", (cx, -1.0, FL + 0.027), (4.1, 3.3, 0.014))
+        solid("t_wood_old", (cx, -1.0, FL + 0.4), (1.1, 0.6, 0.04))                # low table top
+        for ex in (-1, 1):
+            for ey in (-1, 1):
+                m.box("t_wood_old", (cx + ex * 0.48, -1.0 + ey * 0.24, FL + 0.2), (0.05, 0.05, 0.38))
+        m.cyl("g_cream", (cx, -1.0, FL + 0.42), 0.1, 0.22, sides=12, r1=0.07)      # vase
         for sy in (-1, 1):                                                         # sofas facing each other
-            y = -1.0 + sy * 1.15
-            solid("t_green", (cx, y, FL + 0.22), (2.0, 0.8, 0.44))
-            m.box("t_green", (cx, y + sy * 0.32, FL + 0.6), (2.0, 0.16, 0.5))
-            for ex in (-1, 1):
-                m.box("t_green", (cx + ex * 0.95, y, FL + 0.52), (0.14, 0.8, 0.22))
+            sofa(m, cx, -1.0 + sy * 1.15, FL, 0.0 if sy > 0 else math.pi, 2.0, "t_green")
+            cols.append((cx, -1.0 + sy * 1.15, FL + 0.4, 2.0, 0.85, 0.8))
         for k in (-1, 1):                                                          # an armchair at each end
             ax = cx + sx * 1.9
-            solid("t_green", (ax, -1.0 + k * 0.6, FL + 0.22), (0.8, 0.8, 0.44))
-            m.box("t_green", (ax + sx * 0.33, -1.0 + k * 0.6, FL + 0.62), (0.14, 0.8, 0.55))
+            sofa(m, ax, -1.0 + k * 0.6, FL, sx * math.pi / 2, 0.85, "t_green")
+            cols.append((ax, -1.0 + k * 0.6, FL + 0.4, 0.85, 0.85, 0.8))
     # columns and palms
     for sx in (-1, 1):
         for y in (-2.4, 1.6):
             solid("t_plaster", (sx * 2.6, y, FL + (CEIL - FL) / 2), (0.45, 0.45, CEIL - FL))
             m.box("c_concrete", (sx * 2.6, y, CEIL - 0.12), (0.62, 0.62, 0.2))
-            m.box("c_concrete", (sx * 2.6, y, FL + 0.08), (0.6, 0.6, 0.16))
+            m.box("g_gold", (sx * 2.6, y, CEIL - 0.24), (0.5, 0.5, 0.04))                 # brass ring under the capital
+            m.box("t_wood_old", (sx * 2.6, y, FL + 0.08), (0.62, 0.62, 0.16))
         for y in (-hd + 1.0, hd - 1.1):
             px = sx * (hw - 0.9)
             m.cyl("g_clay", (px, y, FL), 0.3, 0.55, sides=12, r1=0.38)
@@ -790,6 +838,46 @@ def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 shop_goods.THEMES["gifts"] = _city_gifts
 
 
+# ------------------------------------------------------------------ the city feed warehouse (B1188)
+# Ida's kept the town layout: pallets of sacks set straight on a plank floor. A city feed store is a warehouse:
+# blue steel pallet racking with red beams, two levels of pallets of sacks above a floor pallet, between floor
+# stacks of sacks, on a sealed concrete floor.
+_town_feed = shop_goods.THEMES["feed"]
+FEED_SACKS = ["sack_oats", "sack_sweet", "sack_pellet", "sack_bran"]
+
+
+def pallet_rack(m, g, x, y, fl, levels=(0.95, 1.75)):
+    """A two-bay-deep pallet rack along x: blue uprights, red load beams, a pallet of sacks on the floor and on each beam level."""
+    top = min(levels[-1] + 0.8, CEIL - fl - 0.15)                      # under the 3 m shop ceiling
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("t_blue", (x + sx * 0.66, y + sy * 0.5, fl + top / 2), (0.07, 0.07, top))
+        for z in (0.3, top * 0.5, top - 0.2):                              # cross bracing on the end frames
+            m.box("t_blue", (x + sx * 0.66, y, fl + z), (0.03, 1.0, 0.03))
+    for z in levels:
+        for sy in (-1, 1):
+            m.box("t_red", (x, y + sy * 0.5, fl + z - 0.06), (1.32, 0.05, 0.12))
+        g.sack_pile(x, y, fl + z, 0.0, FEED_SACKS, layers=2)
+    g.sack_pile(x, y, fl, 0.0, FEED_SACKS, layers=3)
+
+
+def _city_feed(g, rows, hw, hd, fl, cols, H, WT, CEIL_):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "feed":
+        return _town_feed(g, rows, hw, hd, fl, cols, H, WT, CEIL_)
+    S = shop_goods
+    isl = S._islands(hw, fl)
+    racks = [c for i, c in enumerate(isl) if (i + i // 2) % 2 == 0]
+    S.LAYOUT["islands"] = [(c.x, c.y) for c in isl if c not in racks]    # floor stacks stay at the other spots
+    _town_feed(g, rows, hw, hd, fl, cols, H, WT, CEIL_)
+    for c in racks:
+        pallet_rack(m, g, c.x, c.y, fl)
+        cols.append((c.x, c.y, fl + 1.3, 1.4, 1.1, 2.6))
+
+
+shop_goods.THEMES["feed"] = _city_feed
+
+
 # ------------------------------------------------------------------ the city café (B1187)
 # Cal's had the town layout: square white tables with box chairs and a rug. A city café has round bistro tables on
 # iron pedestals with bentwood chairs, and glass pastry cases of cakes and croissants in the front row, on a tiled
@@ -1031,6 +1119,8 @@ def main():
                 lay.update(floor="t_floor_check", rug=False)
             if theme == "grocery":                      # B1187: no rug down the supermarket aisle
                 lay.update(rug=False)
+            if theme == "feed":                         # B1188: sealed concrete floor, no rug
+                lay.update(floor="c_concrete", rug=False)
             if theme == "gifts":                        # B1183: oak plank floor, rose walls, no rug
                 lay.update(floor="t_wood", wall="t_wall_rose", rug=False)
             if theme == "books":                        # B1182: oak plank floor, gray walls, no rug

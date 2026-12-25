@@ -67,6 +67,10 @@ namespace HorseChapter.UiLook.EditorTools
                     finally { try { panel.show(false); } catch { } GameScreen.StopSimulating(); }
                 }
             Debug.Log($"[HUD] words moved off buttons or other words: {HudSpace.Moves}; words still covering: {HudSpace.Overlaps.Count}");
+            // An open panel hides everything else (B1424): tested at the last screen size.
+            string panelBad = HudSpace.PanelTest();
+            Debug.Log($"[HUD] open-panel rule: {(panelBad ?? "a panel hides the other buttons and boxes, and keeps its own")}; hidden in the stills: {HudSpace.HiddenCount}");
+            if (panelBad != null) throw new HudOverflowException("open-panel rule: " + panelBad);
             if (HudSpace.Overlaps.Count > 0)
             {
                 foreach (var o in HudSpace.Overlaps) Debug.LogError("[HUD] words sit on a button or on other words: " + o);
@@ -307,7 +311,7 @@ namespace HorseChapter.UiLook.EditorTools
                 Put(Ranch.RanchHud.MenuRect());
                 Ranch.RanchHud.Button(Put(Ranch.RanchHud.ActionSlot(4)), "Dressage", style);
                 Cap(drawn, "riding HUD", 0.08f);
-                // A notice in the same place as a button (B1230: the city's "No camping" note sat on Dressage):
+                // A notice in the same place as a button (B1402: the city's "No camping" note sat on Dressage):
                 // drawn as WorldCamp draws it, so the still shows it moved off the button.
                 var textStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
                 textStyle.fontSize = Ranch.RanchHud.ButtonFont;

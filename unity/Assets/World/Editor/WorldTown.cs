@@ -13,7 +13,7 @@ namespace World.EditorTools
     /// Assets/World/Data/props.json (Tools/world/make_world.py); models from Assets/World/Art/Models/Town
     /// (Tools/world/build_town_art.py). Also paints dirt lanes across the ranch tile to the three world road heads.
     /// </summary>
-    public static class WorldTown
+    public static partial class WorldTown
     {
         const string Root = "Assets/World";
         const string Gen = Root + "/Generated";
@@ -105,6 +105,11 @@ namespace World.EditorTools
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
             { "t_water", new Spec(null, null, C(0.16f, 0.36f, 0.42f), 0.92f) },
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
+            // landmark letters that light up at night (B1420): the same paint as t_white, g_gold, t_red and g_orange
+            { "sl_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
+            { "sl_gold", new Spec(null, null, C(0.80f, 0.62f, 0.18f), 0.6f, 0.8f) },
+            { "sl_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
+            { "sl_orange", new Spec(null, null, C(0.85f, 0.45f, 0.10f), 0.3f) },
             { "t_roadsign", new Spec(Tex + "town_roadsign_diff.png", null, Color.white, 0.25f) },   // town road signs (B522)
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
@@ -174,6 +179,13 @@ namespace World.EditorTools
             { "g_spark", new Spec(null, null, C(1.0f, 0.78f, 0.42f), 0.1f, 0f, 9.0f) },                  // flying sparks, bright
             { "t_smoke", new Spec(null, null, new Color(0.5f, 0.5f, 0.5f, 0.24f), 0.0f, 0f, 0f) },       // campfire smoke (old lumps)
             { "t_smokepuff", new Spec(Tex + "smoke_puff_diff.png", null, new Color(0.86f, 0.89f, 0.95f, 0.5f), 0.0f) },   // soft smoke cards, faded edge
+            { "t_steel", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.62f, 0.35f) },   // B1269: brushed steel lift doors
+            // B1267: the cathedral's stained glass, drawn unlit (lit from outside) in deep medieval colours
+            { "t_litglass_blue", new Spec(null, null, C(0.16f, 0.25f, 0.62f), 0.5f) },
+            { "t_litglass_red", new Spec(null, null, C(0.66f, 0.13f, 0.13f), 0.5f) },
+            { "t_litglass_gold", new Spec(null, null, C(0.86f, 0.62f, 0.22f), 0.5f) },
+            { "t_litglass_green", new Spec(null, null, C(0.20f, 0.46f, 0.26f), 0.5f) },
+            { "t_litglass_pale", new Spec(null, null, C(0.86f, 0.82f, 0.68f), 0.5f) },
             { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.5f, 0f, 0.55f) },   // Hillside Chapel leaded glass, lit from outside (B1021)
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
@@ -362,6 +374,10 @@ namespace World.EditorTools
                 placed++;
             }
 
+            // A hitching rail and a stall for your horse at every place you can stay the night (B1412, WorldTown.Lodging.cs).
+            try { PlaceLodgings(parent, file); }
+            catch (Exception e) { Debug.LogWarning("[World] lodging rails and stalls failed: " + e); }
+
             // Street lamps light up after dark (B756): only their positions and one glow material go into the scene;
             // WorldLamps pools a few lights and glow quads on the lamps near the camera.
             var lampAt = file.props.Where(lp => lp.m == "StreetLamp").Select(lp => new Vector3(lp.x, lp.y, lp.z)).ToArray();
@@ -373,6 +389,7 @@ namespace World.EditorTools
                 wl.lamps = lampAt;
                 wl.glow = LampGlowMaterial();
                 wl.windows = new[] { Mat("t_glass") };        // house and shop windows glow warm at night (B759)
+                wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange") };   // B1420
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
             }
 
@@ -559,7 +576,8 @@ namespace World.EditorTools
             // at any light level; the _EMISSION keyword stays on so the style switch leaves them on this shader.
             // t_hall_ceiling (City Horse Market sale hall): a lit board ceiling drawn unlit at a mid warm white, standing in
             // for the bounce light URP doesn't give a big hall (its Lit emission doesn't show, as above)
-            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling";
+            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling"
+                || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             var m = new Material(Shader.Find(glow ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")) { name = "Town_" + key };
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
@@ -615,6 +633,16 @@ namespace World.EditorTools
             }
             if (key == "t_skylight")
                 m.SetShaderPassEnabled("ShadowCaster", false);   // the sun comes through clear roof panels
+            if (key == "t_sign" || key.StartsWith("sl_"))
+            {
+                // Signs light up after dark (B1420): WorldLamps raises the glow from black at dusk. The board's own
+                // picture is the emission map, so each sign glows in its paint colors; the keyword is on from the start
+                // so the lit variant is in every build.
+                m.EnableKeyword("_EMISSION");
+                if (t != null) m.SetTexture("_EmissionMap", t);
+                m.SetColor("_EmissionColor", Color.black);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
             if (key == "t_glass")
             {
                 // Windows light up after dark (B759): WorldLamps raises this from black at dusk. The keyword is on

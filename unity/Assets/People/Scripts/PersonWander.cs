@@ -54,8 +54,8 @@ namespace People
         [Tooltip("Two people standing this close (m) may stop for a chat.")]
         public float chatDistance = 2.6f;
         float nextClock, baseFrom, baseTo; int seed;
-        // Shopkeepers keep their door's exact hours; show hosts stay all day when their show grounds hold a
-        // championship or grand final (B1261).
+        // Shopkeepers keep their door's exact hours; show hosts keep the show grounds' hours, and stay from an hour
+        // before a championship or grand final opens (B1301).
         bool exactHours, showHost;
         Renderer[] rends; Collider[] cols;
         static System.Func<float> clockHour; static System.Func<int> clockDay; static bool clockLooked;
@@ -129,7 +129,12 @@ namespace People
                 baseFrom = open - 0.25f; baseTo = close + 0.25f;
                 exactHours = true;
             }
+            // Clerks behind the city landmarks' counters (B1418) keep the landmark's hours to the minute, set by CastPlacer.
+            if (info != null && info.role == "clerk") exactHours = true;
             showHost = info != null && info.role != null && info.role.EndsWith(" host");
+            // Show hosts keep the show grounds' hours (8 AM to 8 PM, RanchQuests.ShowOpen/ShowClose): in by 7:50 and
+            // out after 8:10 every day, so a show is never open with its host gone home (B1302).
+            if (showHost && hours.x < 0f) { baseFrom = Ranch.RanchQuests.ShowOpen - 0.5f; baseTo = Ranch.RanchQuests.ShowClose + 0.5f; }
             // Different people should not all start walking on the same frame.
             wait = Random.Range(0.5f, idleSeconds.y);
         }

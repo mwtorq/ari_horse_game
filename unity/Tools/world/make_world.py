@@ -1045,6 +1045,13 @@ for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
         raised_ = max(raised_, float((new_ - h[sl_]).max()))
         h[sl_] = new_
     print("cave system", key_, "floor %.1f m, hill raised up to %.1f m over it" % (fl_, raised_))
+    # The hill over the passage also rose over the mouth's own tunnel, leaving a ledge 5-8 m in that a horse can't
+    # step up (user, Dec 25: "Canyon Cave - there is some obstruction making it hard to enter"; B1423): cut the
+    # tunnel floor level again, as before the hill went up.
+    into_ = -((X - mouth_[0]) * fx_ + (Z - mouth_[1]) * fz_)
+    side_ = -(X - mouth_[0]) * fz_ + (Z - mouth_[1]) * fx_
+    w_ = (1 - smoothstep(3.2, 6.0, np.abs(side_))) * (1 - smoothstep(11.0, 15.0, into_)) * smoothstep(-12.0, -8.0, into_)
+    h = np.where(w_ > 0, h * (1 - w_) + np.minimum(h, fl_) * w_, h)
 h[i0:i0 + n_r, i0:i0 + n_r] = rsub
 
 # ------------------------------------------------------------------ splat weights
@@ -1131,7 +1138,8 @@ W[L["forest"]] += pines * 1.4
 W[L["rock"]] += passm * smoothstep(90, 140, h) * 2.5 + quarry_rock * 9.0
 W[L["path"]] = road * 6.0 + _mw * 1.6 * smoothstep(0.1, 0.4, fbm(40, 2, seed=66))   # mud in the marsh
 W[L["path"]] += (1 - smoothstep(0.0, 1.5, _cdist - _cw)) * _cwt * 1.5 + ((_wet_e > 0.85) & (_wet_e < 1.08)) * 2.0     # a muddy edge
-W[L["path"]] += ((_cwe > 0.85) & (_cwe < 1.5) & (X > _cwx + 6)) * 2.5             # Cottonwood Spring: trampled where the herds drink
+_csm = np.clip((_cwe - 0.85) / 0.2, 0, 1) * np.clip((1.6 - _cwe) / 0.45, 0, 1) * np.clip((X - _cwx - 2) / 10.0, 0, 1)
+W[L["path"]] += (_csm * _csm * (3 - 2 * _csm)) * 1.6                              # Cottonwood Spring: trampled where the herds drink, fading softly into the grass
 d_city = np.hypot(X - P["city"][0], Z - P["city"][1])
 city_ground = 1 - smoothstep(-8, 22, city_sd)                  # bare ground under the city's street plates
 for ci_, cj_ in CITY_LAWNS:                                     # parks are lawn (B674)
