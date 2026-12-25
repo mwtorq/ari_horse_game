@@ -13,6 +13,7 @@ Shader "Style/Water"
         _Tiling ("Ripple tiling (1/m)", Float) = 0.03
         _Speed ("Ripple speed", Float) = 0.015
         _Glint ("Sun glint", Float) = 2.5
+        _Fresh ("Fresh water: depth from the mesh (uv0.x, m)", Float) = 0
         _Foam ("Foam color", Color) = (0.97, 0.99, 1.0, 1)
         _Surf ("Surf strength", Range(0, 1)) = 0.8
     }
@@ -46,16 +47,18 @@ Shader "Style/Water"
                 float _Tiling;
                 float _Speed;
                 float _Glint;
+                float _Fresh;
                 half4 _Foam;
                 half _Surf;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; };
+            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 half fogFactor : TEXCOORD1;
+                float freshDepth : TEXCOORD2;
             };
 
             Varyings vert(Attributes input)
@@ -65,6 +68,7 @@ Shader "Style/Water"
                 o.positionCS = p.positionCS;
                 o.positionWS = p.positionWS;
                 o.fogFactor = ComputeFogFactor(p.positionCS.z);
+                o.freshDepth = input.uv.x;
                 return o;
             }
 
@@ -79,6 +83,9 @@ Shader "Style/Water"
                 float2 uvw = (i.positionWS.xz - _WorldRect.xy) / _WorldRect.z;
                 float inside = step(0.0, uvw.x) * step(uvw.x, 1.0) * step(0.0, uvw.y) * step(uvw.y, 1.0);
                 float depth = lerp(40.0, SAMPLE_TEXTURE2D(_DepthTex, sampler_DepthTex, saturate(uvw)).r * 40.0, inside);
+                // Ponds, lakes and rivers (B1202) carry their own depth on the mesh, smooth from bank to middle; the
+                // world's sea-depth map is 9 m a texel, too coarse for them, and left them blotchy.
+                depth = lerp(depth, i.freshDepth, step(0.5, _Fresh));
 
                 float t = _Time.y * _Speed;
                 float2 xz = i.positionWS.xz * _Tiling;
@@ -120,7 +127,7 @@ Shader "Style/Water"
                 half crest = sin(depth * 3.6 + _Time.y * 0.9 + noise * 1.6);
                 half surf = smoothstep(0.3h, 0.85h, crest) * saturate(1.0h - depth / 4.5) * saturate(depth * 4.0);
                 half lace = (1.0h - saturate(depth / 1.0)) * (0.85h + noise * 0.5h);
-                half foam = saturate(surf * (0.8h + noise * 0.6h) + lace) * _Surf * (1.0h - flat);
+                half foam = saturate(surf * (0.8h + noise * 0.6h) * (1.0h - step(0.5h, _Fresh)) + lace * (1.0h - 0.7h * step(0.5h, _Fresh))) * _Surf * (1.0h - flat);   // no surf on a pond
                 col = lerp(col, _Foam.rgb * (ambient + sun.color * saturate(sun.direction.y) * 0.8h), foam);
                 half alpha = saturate(0.45h + depth / 3.0h);
                 alpha = max(alpha, max(fres, foam));

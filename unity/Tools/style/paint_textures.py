@@ -429,9 +429,11 @@ def tundra_snow(out_dir):
     size = old.size[0]
     drift = soft_noise(size, 7, 911, 44)
     fine = soft_noise(size, 18, 912, 16)
-    light, shade = np.array([228, 237, 250], np.float32), np.array([204, 220, 246], np.float32)
-    t = np.clip(drift * 0.8 + fine * 0.2, 0, 1)
-    step = np.clip((t - 0.40) / 0.07, 0, 1)[..., None]           # light drifts with many small, gentle blue hollows
+    # Soft, low drifts: crisp blue hollows repeated with each tile and read as a grid of blotches across the open
+    # tundra, so the hollows are paler, wider-edged and fewer, and the snow mostly carries the light tone.
+    light, shade = np.array([228, 237, 250], np.float32), np.array([214, 228, 249], np.float32)
+    t = np.clip(drift * 0.85 + fine * 0.15, 0, 1)
+    step = np.clip((t - 0.30) / 0.22, 0, 1)[..., None]
     im = Image.fromarray(np.clip(shade + (light - shade) * step, 0, 255).astype(np.uint8), "RGB")
     if alpha is not None:
         im.putalpha(alpha)

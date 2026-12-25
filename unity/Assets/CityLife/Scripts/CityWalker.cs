@@ -15,8 +15,17 @@ namespace CityLife
         [System.NonSerialized] public CityLife life;
 
         static readonly int SpeedId = Animator.StringToHash("Speed"), WalkVarId = Animator.StringToHash("WalkVar"), IdleVarId = Animator.StringToHash("IdleVar");
+        static readonly int TalkingId = Animator.StringToHash("Talking"), TalkVarId = Animator.StringToHash("TalkVar");
         Animator anim;
-        bool hasVar, hasIdle;
+        bool hasVar, hasIdle, hasTalk, hasTalkVar;
+
+        // Sidewalk life: two people who know each other stop to chat a while (one talks, one listens), and now and
+        // then someone stops to look in a shop window.
+        [System.NonSerialized] public CityWalker chatWith;
+        float chatUntil, chatAgainAt, lookCheckAt;
+        Vector3 faceDir;
+        bool facing;
+        public bool Chatting => chatWith != null;
         int from, to;
         bool cross, waiting;
         float s, len, inset, waitUntil, waitedFor, standUntil;
@@ -102,6 +111,8 @@ namespace CityLife
             {
                 if (p.nameHash == WalkVarId) hasVar = true;
                 if (p.nameHash == IdleVarId) hasIdle = true;
+                if (p.nameHash == TalkingId) hasTalk = true;
+                if (p.nameHash == TalkVarId) hasTalkVar = true;
             }
         }
 
@@ -111,6 +122,7 @@ namespace CityLife
             inset = Random.Range(-0.35f, 0.55f);
             from = c0; to = c1;
             cross = false; waiting = false; standUntil = 0f; detour = false; busWaitUntil = 0f; lastStop = -1;
+            EndChat(); facing = false; chatAgainAt = Time.time + Random.Range(5f, 20f);
             if (follower != null && follower.leader == this) follower.leader = null;
             follower = null; leader = null;
             Leg();
@@ -119,6 +131,69 @@ namespace CityLife
             if (hasIdle) anim.SetInteger(IdleVarId, Random.Range(0, 2));
             anim.speed = Random.Range(0.93f, 1.07f);
             Place(true);
+        }
+
+        void Browse()
+        {
+            lookCheckAt = Time.time + 1.3f;
+            if (follower != null || leader != null) return;
+            // Someone coming the other way, close by: now and then they know each other and stop to talk.
+            if (Time.time >= chatAgainAt && hasTalk)
+            {
+                foreach (var o in life.walkers)
+                {
+                    if (o == null || o == this || !o.gameObject.activeSelf || o.child || o.detour || o.cross || o.waiting) continue;
+                    if (o.chatWith != null || o.leader != null || o.follower != null || Time.time < o.chatAgainAt || Time.time < o.standUntil) continue;
+                    Vector3 d = CityLife.Flat(o.transform.position - transform.position);
+                    if (d.sqrMagnitude > 2.6f * 2.6f || d.sqrMagnitude < 0.5f) continue;
+                    if (Vector3.Dot(transform.forward, o.transform.forward) > -0.5f) continue;
+                    chatAgainAt = o.chatAgainAt = Time.time + Random.Range(30f, 60f);
+                    if (Random.value > 0.22f) break;
+                    float until = Time.time + Random.Range(7f, 16f);
+                    StartChat(o, until, 0); o.StartChat(this, until, 1);
+                    return;
+                }
+            }
+            // A look in a shop window: turn to the building side and stand a few seconds.
+            if (Random.value < 0.035f)
+            {
+                Vector3 f = CityLife.Flat(b - a).normalized, side = new Vector3(f.z, 0f, -f.x);
+                Vector3 eye = transform.position + Vector3.up * 1.2f;
+                foreach (var dir in new[] { side, -side })
+                    if (Physics.Raycast(eye, dir, out var hit, 5f, ~(1 << 2), QueryTriggerInteraction.Ignore) && hit.collider.GetComponentInParent<Animator>() == null)
+                    {
+                        faceDir = dir; facing = true;
+                        standUntil = Time.time + Random.Range(3f, 7f);
+                        return;
+                    }
+            }
+        }
+
+        void StartChat(CityWalker o, float until, int part)
+        {
+            chatWith = o; chatUntil = until; standUntil = until;
+            faceDir = CityLife.Flat(o.transform.position - transform.position).normalized; facing = true;
+            if (hasTalkVar) anim.SetInteger(TalkVarId, part);
+            if (hasTalk) anim.SetBool(TalkingId, true);
+        }
+
+        void EndChat()
+        {
+            if (chatWith != null && chatWith.chatWith == this) { chatWith.chatWith = null; chatWith.facing = false; if (chatWith.hasTalk) chatWith.anim.SetBool(TalkingId, false); chatWith.standUntil = 0f; }
+            if (chatWith != null) standUntil = 0f;
+            chatWith = null; facing = false;
+            if (hasTalk && anim != null) anim.SetBool(TalkingId, false);
+        }
+
+        void OnDisable() { if (chatWith != null) EndChat(); }
+
+        /// <summary>For the CI stills: two walkers stood facing each other, talking.</summary>
+        public static void PoseChat(CityWalker a, CityWalker b)
+        {
+            a.faceDir = CityLife.Flat(b.transform.position - a.transform.position).normalized;
+            b.faceDir = -a.faceDir;
+            a.transform.rotation = Quaternion.LookRotation(a.faceDir, Vector3.up);
+            b.transform.rotation = Quaternion.LookRotation(b.faceDir, Vector3.up);
         }
 
         Vector3 Corner(int c)
@@ -157,7 +232,10 @@ namespace CityLife
                 }
                 stop = waiting;
             }
+            if (chatWith != null && (Time.time >= chatUntil || !chatWith.gameObject.activeSelf || chatWith.chatWith != this)) EndChat();
+            if (facing && Time.time >= standUntil && chatWith == null) facing = false;
             if (Time.time < standUntil) stop = true;
+            if (!detour && !cross && !waiting && chatWith == null && Time.time >= lookCheckAt && Time.time >= standUntil) Browse();
             if (!detour && !cross && !waiting && Time.time >= stopCheckAt && life.busStops.Length > 0)
             {
                 stopCheckAt = Time.time + 1f;
@@ -221,6 +299,7 @@ namespace CityLife
             if (detour) p.y = (boarding ? s < 0.6f : s > len - 0.6f) ? life.walkY : life.roadY;
             Vector3 dir = CityLife.Flat(b - a);
             var rot = dir.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(dir, Vector3.up) : transform.rotation;
+            if (facing && faceDir.sqrMagnitude > 1e-4f) rot = Quaternion.LookRotation(faceDir, Vector3.up);
             if (!snap)
             {
                 p.y = Mathf.Lerp(transform.position.y, p.y, 1f - Mathf.Exp(-12f * Time.deltaTime));

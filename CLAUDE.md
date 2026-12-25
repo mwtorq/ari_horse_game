@@ -19,6 +19,10 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 - **Look:** REALISTIC is a hard ship gate.
   Judge against the realistic concept art (Unity Milestone 1 target: the "farm fifteen years ago" storyboard frame).
   Never blocky, voxel, Minecraft-like, bubbly or chibi; matte dry turf, not wet or pond-green ground; hinged stall gates on posts; rider sits astride.
+- **Nothing floats, sinks or clips** (user rule, Dec 25, 2026, B1434: "make a rule for this", after clerks stood inside Union Station's stone counter, B1433).
+  Every person, horse, animal and object stands on a floor or the ground, and nothing is inside a solid: no wall, counter, shelf, prop or another body.
+  Place people and animals on open floor beside or behind what they use, never in its footprint.
+  The build checks it: `unity/Assets/People/Editor/PlacementCheck.cs` tests every placed person and horse when the scene is saved (feet within 8 cm of the floor under them, body touching no collider) and fails the check build on any failure; read its `[People] placement FAIL` lines.
 - **World:** vast, made of interlocked pieces if needed.
   Compass: desert SW, tundra SE, city NE, underwater city NW.
   Keep every element of the user's map (see `docs/world-map-guide.md`).
@@ -42,6 +46,8 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   - Never add a feature to one platform only, and never keep a second copy of the game code.
     Platform-only code (`#if UNITY_IOS`, `#if UNITY_ANDROID`, a file under `Assets/Plugins/iOS` or `Assets/Plugins/Android`, an importer setting for "iPhone") needs its match for the other platform in the same PR, or one line in the PR saying why none is needed.
   - Lay out every screen from `Screen.width`, `Screen.height` and `Screen.safeArea` (see `RanchHud`), never from a device name, so it fits any phone or tablet either way up.
+  - **Words never cover buttons, and buttons never cover words** (user rule, Dec 25, 2026, B1402): draw every button through `RanchHud.Button` and every label and its backdrop through `RanchHud.Label` / `RanchHud.Shape`, so `HudSpace` can keep words off buttons. Moved words stay in edge or banner zones, never the middle of the screen (B1231). An open panel hides every other button and box until it closes (B1424).
+  - **No list shows a scroll bar or loses width to one** (user rule, Dec 25, 2026, B1430): scroll lists with `RanchHud.BeginScroll` / `EndScroll` (touch scrolling), never `GUI.BeginScrollView`; give the rows the list's full width. **An open panel hides everything else, never any overlays** (B1431): a panel draws its backdrop with `RanchHud.Shape` first and then its own parts, and a main-screen item drawn after it (like the three-dot button or the clock) skips itself when `HorseChapter.UiLook.HudSpace.UnderPanel(rect)` is true. The HUD check stills fail the build on any overlap (B1232).
     For "is this a tablet", use `DeviceFit.ScreenBudget.IsTablet`.
   - Draw every icon, box and bar of a game screen with `Ranch.RanchHud.Shape(...)`, never `GUI.DrawTexture`, and words and buttons with `RanchHud.Label` and `RanchHud.Button` (user, Dec 24, 2026, B1170: "Make sure no such remnants appear anywhere in game").
     These draw nothing while the menu or the world map covers the screen, so no coin, gem or other leftover shows through.

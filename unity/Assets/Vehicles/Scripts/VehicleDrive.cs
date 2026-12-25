@@ -294,9 +294,9 @@ namespace Vehicles
             // The player rides along (so whatever looks for the player finds them in the car).
             if (player != null) player.transform.position = transform.TransformPoint(seat) - Vector3.up * 1.1f;
 
-            // Chase camera: behind and above, swung round by two fingers, easing back behind when let go.
+            // Chase camera: behind and above, swung round by two fingers. It stays at the angle you set (B1408):
+            // the view solver leaves it only to get round something in the way and comes back to it once clear.
             camYaw = Mathf.Clamp(camYaw + look.x * 0.25f, -170f, 170f);
-            if (look.sqrMagnitude < 0.01f) camYaw = Mathf.MoveTowards(camYaw, 0f, 25f * dt);
             camYawSmooth = Mathf.Lerp(camYawSmooth, camYaw, 1f - Mathf.Exp(-8f * dt));
             if (view != null)
             {

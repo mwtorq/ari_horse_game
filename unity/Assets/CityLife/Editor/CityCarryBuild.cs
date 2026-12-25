@@ -1,0 +1,126 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CityLife.EditorTools
+{
+    /// <summary>
+    /// Shopping bags, briefcases and coffee cups for the city walkers (B1168), modelled in code once and shared by
+    /// every walker that carries one: kraft and white paper bags with twisted paper handles and a folded top, a
+    /// leather briefcase with a handle and brass latches, and a takeaway cup with a card sleeve and lid. Office
+    /// workers mostly carry a briefcase or a coffee; others now and then a shopping bag or a coffee; children nothing.
+    /// </summary>
+    static class CityCarryBuild
+    {
+        static readonly Dictionary<string, (Mesh mesh, Material[] mats)> made = new Dictionary<string, (Mesh, Material[])>();
+        static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
+
+        static Material Mat(string name, Color c, float smooth, float metal = 0f)
+        {
+            if (mats.TryGetValue(name, out var m) && m != null) return m;
+            var sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            m = new Material(sh) { name = "CityCarry_" + name };
+            m.SetColor("_BaseColor", c);
+            m.SetFloat("_Smoothness", smooth);
+            m.SetFloat("_Metallic", metal);
+            return mats[name] = m;
+        }
+
+        /// <summary>Gives walker go something to carry (or nothing), from its body name and a seeded roll.</summary>
+        public static void Give(GameObject go, string body, bool child, System.Random rnd)
+        {
+            if (child) return;
+            var anim = go.GetComponent<Animator>();
+            var hand = anim != null && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            if (hand == null) return;
+            double r = rnd.NextDouble();
+            bool office = body.Contains("Business");
+            string kind = office ? (r < 0.4 ? "brief" : r < 0.6 ? "cup" : null) : (r < 0.28 ? (rnd.Next(2) == 0 ? "bag_kraft" : "bag_white") : r < 0.42 ? "cup" : null);
+            if (kind == null) return;
+            var (mesh, ms) = Model(kind);
+            var item = new GameObject("Carry_" + kind);
+            item.transform.SetParent(go.transform, false);
+            item.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = item.AddComponent<MeshRenderer>();
+            mr.sharedMaterials = ms;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            item.layer = go.layer;
+            var c = go.AddComponent<CityCarry>();
+            c.hand = hand; c.item = item.transform;
+            // Pivots are at the grip: handles for bags and the case, the middle of the cup.
+            c.drop = kind == "cup" ? 0.0f : 0.035f;
+            c.forward = kind == "cup" ? 0.05f : 0f;
+            c.Place();
+        }
+
+        static (Mesh, Material[]) Model(string kind)
+        {
+            if (made.TryGetValue(kind, out var m) && m.mesh != null) return m;
+            var parts = new List<(CityPlayground.Kit kit, Material mat)>();
+            CityPlayground.Kit K(Material mat) { var k = new CityPlayground.Kit(); parts.Add((k, mat)); return k; }
+            if (kind.StartsWith("bag"))
+            {
+                bool kraft = kind == "bag_kraft";
+                var paper = K(kraft ? Mat("Kraft", new Color(0.66f, 0.5f, 0.33f), 0.15f) : Mat("WhitePaper", new Color(0.86f, 0.85f, 0.82f), 0.2f));
+                // A gusseted paper bag 32 x 12 x 38 cm hanging below the handles, its top edge folded over.
+                paper.Box(new Vector3(0f, -0.06f - 0.19f, 0f), new Vector3(0.12f, 0.38f, 0.32f), Quaternion.identity);
+                paper.Box(new Vector3(0f, -0.075f, 0f), new Vector3(0.124f, 0.03f, 0.324f), Quaternion.identity);
+                var band = K(kraft ? Mat("BagBandGreen", new Color(0.12f, 0.3f, 0.18f), 0.25f) : Mat("BagBandNavy", new Color(0.1f, 0.14f, 0.3f), 0.25f));
+                band.Box(new Vector3(0f, -0.3f, 0f), new Vector3(0.122f, 0.07f, 0.322f), Quaternion.identity);
+                var handle = K(kraft ? Mat("KraftCord", new Color(0.55f, 0.42f, 0.28f), 0.1f) : Mat("WhiteCord", new Color(0.8f, 0.8f, 0.78f), 0.1f));
+                foreach (float x in new[] { -0.045f, 0.045f })
+                {
+                    var path = new List<Vector3>();
+                    for (int i = 0; i <= 10; i++)
+                    {
+                        float a = Mathf.PI * i / 10f;
+                        path.Add(new Vector3(x, -0.06f + Mathf.Sin(a) * 0.065f, -Mathf.Cos(a) * 0.06f));
+                    }
+                    handle.Tube(path, 0.0035f, 6, false);
+                }
+            }
+            else if (kind == "brief")
+            {
+                var leather = K(Mat("Leather", new Color(0.12f, 0.08f, 0.06f), 0.35f));
+                leather.Box(new Vector3(0f, -0.06f - 0.16f, 0f), new Vector3(0.09f, 0.31f, 0.42f), Quaternion.identity);
+                leather.Tube(new List<Vector3> { new Vector3(0f, -0.06f, -0.06f), new Vector3(0f, 0f, -0.05f), new Vector3(0f, 0.005f, 0.05f), new Vector3(0f, -0.06f, 0.06f) }, 0.009f, 8, true);
+                var brass = K(Mat("Brass", new Color(0.72f, 0.58f, 0.3f), 0.7f, 0.9f));
+                foreach (float z in new[] { -0.12f, 0.12f }) brass.Box(new Vector3(0f, -0.1f, z), new Vector3(0.096f, 0.03f, 0.03f), Quaternion.identity);
+            }
+            else
+            {
+                // Takeaway cup: tapered white cup, brown card sleeve, white lid.
+                var cup = K(Mat("CupWhite", new Color(0.9f, 0.9f, 0.88f), 0.35f));
+                var ring = new List<Vector3> { new Vector3(0f, -0.065f, 0f), new Vector3(0f, 0.065f, 0f) };
+                cup.Sweep(ring, Circle(0.037f, 16), Vector3.forward, true);
+                cup.Sweep(new List<Vector3> { new Vector3(0f, 0.065f, 0f), new Vector3(0f, 0.078f, 0f) }, Circle(0.044f, 16), Vector3.forward, true);
+                var sleeve = K(Mat("CupSleeve", new Color(0.5f, 0.35f, 0.22f), 0.15f));
+                sleeve.Sweep(new List<Vector3> { new Vector3(0f, -0.025f, 0f), new Vector3(0f, 0.035f, 0f) }, Circle(0.04f, 16), Vector3.forward, false);
+            }
+            // Gather into one mesh with a submesh per part.
+            var mesh = new Mesh { name = "CityCarry_" + kind };
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>();
+            var subs = new List<List<int>>(); var ms = new List<Material>();
+            foreach (var (kit, mat) in parts)
+            {
+                int at = v.Count;
+                v.AddRange(kit.v); n.AddRange(kit.n); uv.AddRange(kit.uv);
+                var t = new List<int>(); foreach (int i in kit.t) t.Add(i + at);
+                subs.Add(t); ms.Add(mat);
+            }
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv);
+            mesh.subMeshCount = subs.Count;
+            for (int i = 0; i < subs.Count; i++) mesh.SetTriangles(subs[i], i);
+            mesh.RecalculateBounds();
+            var res = (mesh, ms.ToArray());
+            made[kind] = res;
+            return res;
+        }
+
+        static List<Vector2> Circle(float r, int sides)
+        {
+            var l = new List<Vector2>();
+            for (int i = 0; i < sides; i++) { float a = -i * Mathf.PI * 2f / sides; l.Add(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r); }
+            return l;
+        }
+    }
+}
