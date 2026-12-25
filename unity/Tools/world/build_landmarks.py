@@ -837,6 +837,24 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     # seating group: a bordered rug, an oak coffee table with a glass top, books and a bowl, side lamps
     rug(m, lx - (0.0 if narrow else 0.4), y0 + 4.0, 0.036, 3.0 if narrow else 4.0, 4.6,
         mat="t_wall_butter" if seed % 2 else "t_wall_gray", edge="t_wood_old")
+    # B1299: the rug's plain field gets an inner walnut line, corner lozenges and a coloured medallion under the
+    # table, and each sofa a pair of contrasting cushions (Unity still: a plain beige sheet and one-colour sofas)
+    rx_, rw_, rd_ = lx - (0.0 if narrow else 0.4), (3.0 if narrow else 4.0) - 0.8, 4.6 - 0.8
+    for e in (-1, 1):
+        m.box("t_wood_old", (rx_, y0 + 4.0 + e * rd_ / 2, 0.073), (rw_, 0.06, 0.004))
+        m.box("t_wood_old", (rx_ + e * rw_ / 2, y0 + 4.0, 0.073), (0.06, rd_, 0.004))
+        for f_ in (-1, 1):
+            m.box("t_red" if seed % 2 else "t_blue", (rx_ + e * (rw_ / 2 - 0.3), y0 + 4.0 + f_ * (rd_ / 2 - 0.3), 0.073),
+                  (0.22, 0.22, 0.004), rot=(0, 0, math.pi / 4))
+    m.box("t_wood_old", (rx_, y0 + 4.0, 0.073), (1.5, 1.5, 0.004), rot=(0, 0, math.pi / 4))
+    m.box("t_red" if seed % 2 else "t_blue", (rx_, y0 + 4.0, 0.0755), (1.3, 1.3, 0.004), rot=(0, 0, math.pi / 4))
+    for k, (sx, sy, r) in enumerate(seats):
+        c_, s_ = math.cos(r), math.sin(r)
+        hw = (2.0 if narrow else 2.2) / 2 - 0.42
+        for su in (-1, 1):
+            u, v = su * hw, 0.12
+            m.box(("t_wall_butter", "t_red", "g_cream")[(k + seed) % 3], (sx + u * c_ - v * s_, sy + u * s_ + v * c_, 0.66),
+                  (0.38, 0.12, 0.34), rot=(-0.25, 0, r + su * 0.12))
     table(m, lx, y0 + 4.0, 0.0, w=1.3, d=0.8, h=0.42, top="t_wood_old", legs="t_wood_old")
     m.box("t_wood_old", (lx, y0 + 4.0, 0.12), (1.18, 0.68, 0.03))                      # lower shelf
     m.box("t_pane", (lx, y0 + 4.0, 0.43), (1.22, 0.72, 0.012))                         # glass top
