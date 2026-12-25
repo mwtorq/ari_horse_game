@@ -1,2 +1,0 @@
-## backlog: Open
-| B1427 | Aquarium fish swim instead of standing still: fish, sharks and the ray are separate objects (Swimmers.fbx, World.TankSwimmers) that swim in schools inside every tank of the City Aquarium and the zoo's night tank, with gentle turns, varied speeds and a tail wag; they move only while the camera is within 40 m | built: PR into ongoing (thread "Make city interiors realistic, part 3") | User | 2026-12-25 | "fish in aquarium don't move" | B1280 |
