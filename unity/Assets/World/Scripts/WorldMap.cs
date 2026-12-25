@@ -19,6 +19,8 @@ namespace World
             public bool cave;        // caves are marked on the map from the start, all alike (B345)
             public string label;     // name shown to the player when it differs from the data name
             public float r;          // regions (forest, desert, city ...): found on stepping inside this radius (B675)
+            public bool door;        // a city landmark: arrive outside its door (B1250)
+            public float doorX, doorZ;
             public string Shown => string.IsNullOrEmpty(label) ? name : label;
         }
 
@@ -300,6 +302,15 @@ namespace World
                 if (pl.name != f.name) continue;
                 yaw = f.yaw;
                 return FindArrival(f.x, f.z, out spot);
+            }
+            // a city landmark: arrive a few steps out from its door, facing it (B1250)
+            if (pl.door)
+            {
+                var outward = new Vector2(pl.doorX - pl.x, pl.doorZ - pl.z);
+                if (outward.sqrMagnitude < 0.01f) outward = Vector2.down;
+                outward.Normalize();
+                yaw = Mathf.Atan2(-outward.x, -outward.y) * Mathf.Rad2Deg;
+                if (FindArrival(pl.doorX + outward.x * 5f, pl.doorZ + outward.y * 5f, out spot)) return true;
             }
             return FindArrival(pl.x, pl.z, out spot);
         }

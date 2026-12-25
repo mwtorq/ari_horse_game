@@ -28,7 +28,8 @@ namespace World.EditorTools
         [Serializable] class Shop { public string name; public float x, y, z, face; }
         [Serializable] class Lane { public float[] flat; }
         [Serializable] class Zone { public float x, z, r; }
-        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; public WorldInn.Inn[] inns; public Lane[] rivers; public Zone[] gloom; }
+        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; public WorldInn.Inn[] inns; public Lane[] rivers; public Zone[] gloom; public Door[] landmarks; }
+        [Serializable] class Door { public string name; public float x, z, doorX, doorZ; }   // a city landmark's way in (B1250)
         [Serializable] class Portal { public float x, y, z, sx, sy, sz, tx, ty, tz, yaw; }
         [Serializable] class Sea { public float x, z, r, y; }
 
@@ -408,6 +409,15 @@ namespace World.EditorTools
                 wm.map = mapTex;
                 wm.half = file.half > 0f ? file.half : 3900f;
                 wm.places = file.mapPlaces ?? new WorldMap.Place[0];
+                // A city landmark is reached at its door, not at its middle (B1250; user, Dec 25: "where is Westgate
+                // Mall? couldn't find it from teleport to it"): the search from the middle of a big building can end on
+                // a street behind it.
+                int doors = 0;
+                foreach (var lm in file.landmarks ?? new Door[0])
+                    foreach (var pl in wm.places)
+                        if (pl != null && lm != null && pl.name == lm.name && (lm.doorX != lm.x || lm.doorZ != lm.z))
+                        { pl.door = true; pl.doorX = lm.doorX; pl.doorZ = lm.doorZ; doors++; }
+                Debug.Log($"[World] map: {doors} places arrive at their door");
                 Debug.Log($"[World] map: {wm.places.Length} places, texture {(mapTex != null ? mapTex.width : 0)} px");
             }
 
