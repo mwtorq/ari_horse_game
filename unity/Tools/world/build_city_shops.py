@@ -186,6 +186,17 @@ def sofa(m, x, y, z, rot=0.0, w=2.0, mat="t_green"):
               rot=RZ_ @ Matrix.Rotation(math.pi / 2, 4, 'X') @ Matrix.Translation((0, 0, -0.42)))
         for sv in (-1, 1):
             m.cyl("t_wood_old", (*at(su * (w / 2 - 0.14), sv * 0.32), z), 0.035, 0.1, sides=8)
+    if mat == "g_leather":                                               # B1372: brass nailheads along the arm fronts and buttons on the back
+        for su in (-1, 1):
+            for k in range(7):
+                m.cyl("g_gold", (*at(su * (w / 2 - 0.11), -0.425), z + 0.24 + k * 0.05), 0.008, 0.01, sides=6,
+                      rot=RZ_ @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+        for i in range(n):
+            u0 = -w / 2 + 0.22 + cw * i
+            for r in range(2):
+                for q in range(2):
+                    m.cyl("g_black", (*at(u0 + cw * (0.3 + 0.4 * q), 0.155), z + 0.6 + r * 0.16), 0.012, 0.012, sides=6,
+                          rot=RZ_ @ Matrix.Rotation(math.pi / 2, 4, 'X'))
 
 
 def lobby(m, w, d, solid, cols):
@@ -236,11 +247,11 @@ def lobby(m, w, d, solid, cols):
                 m.box("t_wood_old", (cx + ex * 0.48, -1.0 + ey * 0.24, FL + 0.2), (0.05, 0.05, 0.38))
         m.cyl("g_cream", (cx, -1.0, FL + 0.42), 0.1, 0.22, sides=12, r1=0.07)      # vase
         for sy in (-1, 1):                                                         # sofas facing each other
-            sofa(m, cx, -1.0 + sy * 1.15, FL, 0.0 if sy > 0 else math.pi, 2.0, "t_green")
+            sofa(m, cx, -1.0 + sy * 1.15, FL, 0.0 if sy > 0 else math.pi, 2.0, "g_leather")    # B1372: leather Chesterfields
             cols.append((cx, -1.0 + sy * 1.15, FL + 0.4, 2.0, 0.85, 0.8))
         for k in (-1, 1):                                                          # an armchair at each end
             ax = cx + sx * 1.9
-            sofa(m, ax, -1.0 + k * 0.6, FL, sx * math.pi / 2, 0.85, "t_green")
+            sofa(m, ax, -1.0 + k * 0.6, FL, sx * math.pi / 2, 0.85, "g_leather")
             cols.append((ax, -1.0 + k * 0.6, FL + 0.4, 0.85, 0.85, 0.8))
     # columns and palms
     for sx in (-1, 1):
