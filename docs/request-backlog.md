@@ -60,6 +60,7 @@ Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `pref
 
 | ID | Title | Status | Source | Date | Detail | Related |
 |----|-------|--------|--------|------|--------|---------|
+| B1433 | Union Station ticket clerks stand on the floor, not inside the stone counter | in progress (townsfolk thread) | User → coordinator | 2026-12-24 | "ticket people at Union Station hover in stone" | B1418, B1434 |
 | B1283 | Sports Center arena upper drum wall: cream pilasters between bays, a white rail under the windows and championship banners with a gold star and fringe (was a bare tan band) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51701679494 | B760 |
 | B1282 | Art Gallery front desk with oak-framed panels, kick plinth, brass WELCOME plate and a guide rack (was a plain white box), and sagging velvet ropes on brass posts before the back wall (were straight bars) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51714804560 | B760 |
 | B1364 | City jeweler chandelier and oak floor | built, awaiting your check | User → coordinator | 2026-12-25 | Jade's Jewelers in the city: a brass chandelier with two rings of lit globes hangs over the red runner, and the pale floor becomes dark oak (B1090 follow-up: city stores more substantial than town shops). | B1090, B1096 |
@@ -762,6 +763,8 @@ These never close. Each one is also in CLAUDE.md or docs/preferences.md.
 
 | ID | Title | Status | Source | Date | Detail | Related |
 |----|-------|--------|--------|------|--------|---------|
+| B1435 | The In progress page never gets messy again and stays current in real time | standing rule (coordinator) | User → coordinator | 2026-12-24 | "rule: that can't happen anymore and must be kept realtime up to date" (after the In progress page had to be rebuilt) | B1409 |
+| B1434 | Nothing floats, sinks into or clips through anything; every person and animal stands on a floor or the ground | standing rule (townsfolk thread adds a build check) | User → coordinator | 2026-12-24 | "make a rule for this" (after B1433, clerks hovering in Union Station's stone counter) | B1433 |
 | B1432 | City interiors keep their polished oak, brass and velvet look | standing rule | User → coordinator | 2026-12-24 | The user noticed the interiors lean fancy ("you're sure doing a lot of ostentatious things - velvet, oak, brass / it's funny") and, asked whether to match each place's real budget (laminate, steel, vinyl in a post office or grocery), said "no". | B760 |
 | B1430 | No list panel shows a scroll bar or loses width to one | standing rule (font, buttons and speech bubbles thread adds a build check) | User → coordinator | 2026-12-24 | "rule to prevent list panels from having this problem" (after B1429, the call-horses list squeezed by its scroll bar) | B1429 |
 | B1431 | An open panel hides everything else: never any overlays | standing rule (font, buttons and speech bubbles thread adds a build check) | User → coordinator | 2026-12-24 | "make the text box/button overlay from earlier a rule, too" (B1424: "should NEVER HAVE OVERLAYS") | B1424 |
