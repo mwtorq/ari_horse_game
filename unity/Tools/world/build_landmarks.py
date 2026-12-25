@@ -6927,7 +6927,10 @@ def arena_hall_in(m):
             m.beam("t_iron", (bx_ + 0.19, by_, 1.07), (bx_, by_, 1.25), 0.008)
             m.box("t_iron", (xs + sx * 0.06, by_, 1.25), (0.08, 0.03, 0.03))
             m.box("t_white", (xs + sx * 0.06, y + 1.0, 1.55), (0.02, 0.4, 0.14))
-    m.box("t_hay", (-7.0, y1 - 1.0, 0.5), (1.2, 1.2, 1.0))
+    for q, (hx_, hz_, hr_) in enumerate(((-7.3, 0.23, 0.05), (-6.7, 0.23, -0.04), (-7.0, 0.69, 0.1))):    # B1284:
+        m.box("t_hay", (hx_, y1 - 1.0, hz_), (0.55, 1.05, 0.44), rot=(0, 0, hr_))                       # baled hay
+        for e in (-0.25, 0.25):                                                                         # with twine
+            m.box("g_tan", (hx_, y1 - 1.0 + e, hz_), (0.57, 0.02, 0.46), rot=(0, 0, hr_))
     # straw bedding in every stall, a drain down the aisle and a wood floor in the cafe
     for sx in (-1, 1):
         xs = -7.0 + sx * 2.2
@@ -6966,12 +6969,32 @@ def arena_hall_in(m):
         for k in range(3):                                                # saddle racks between the stall fronts
             y = y0 + 3.75 + k * 3.7
             m.box("t_wood", (xs + sx * 0.0 - sx * 0.25, y, 1.3), (0.4, 0.12, 0.1))
-            m.box("g_leather", (xs - sx * 0.35, y, 1.42), (0.4, 0.55, 0.25))
+            # B1284: a saddle on the rack (it read as a brown box in Unity run 51701679494): a pad, a rounded seat
+            # with a raised cantle and pommel, side flaps, and stirrups hanging on their leathers
+            sx0, sx1 = xs - sx * 0.1, xs - sx * 0.62
+            m.box(("t_red", "t_blue", "t_green")[(k + (sx > 0)) % 3], ((sx0 + sx1) / 2, y, 1.37), (0.6, 0.62, 0.03))
+            rod(m, "g_leather", (sx0, y, 1.42), (sx1, y, 1.42), 0.13, 0.13, sides=12)
+            m.cyl("g_leather", (sx1 + sx * 0.02, y, 1.38), 0.15, 0.2, sides=12, r1=0.12)           # cantle
+            m.cyl("g_leather", (sx0 - sx * 0.03, y, 1.38), 0.11, 0.17, sides=12, r1=0.07)          # pommel
+            for sy_ in (-1, 1):
+                m.box("g_leather", ((sx0 + sx1) / 2, y + sy_ * 0.2, 1.18), (0.42, 0.02, 0.4), rot=(sy_ * math.radians(-18), 0, 0))
+                lx_ = (sx0 + sx1) / 2
+                rod(m, "g_leather", (lx_, y + sy_ * 0.15, 1.35), (lx_, y + sy_ * 0.28, 0.92), 0.012, 0.012, sides=4)
+                m.box("t_steel", (lx_, y + sy_ * 0.29, 0.86), (0.12, 0.02, 0.1))                  # stirrup iron
+                m.box("t_steel", (lx_, y + sy_ * 0.29, 0.81), (0.12, 0.05, 0.015))                # its tread
             m.beam("g_leather", (xs - sx * 0.08, y + 0.35, 1.8), (xs - sx * 0.08, y + 0.35, 1.1), 0.03)
     for my in (-4.5, 4.5):                                               # two rubber mats at the stall ends
         m.box("g_leather", (-7.0, my, 0.03), (2.0, 1.6, 0.02))         # dark brown rubber (g_black read as a hole)
-    m.box("t_green", (-6.5, y1 - 2.6, 0.45), (0.7, 1.1, 0.35))                # wheelbarrow
-    m.cyl("g_black", (-6.5, y1 - 3.25, 0.2), 0.2, 0.08, sides=10, rot=RY(90))
+        for q in range(9):                                              # B1284: raised ribs, not a flat slab
+            m.box("c_dark", (-7.0, my - 0.72 + q * 0.18, 0.045), (1.9, 0.05, 0.012))
+    # wheelbarrow (B1284: a tray that flares out, steel handles and legs, a wheel in front)
+    m.box("t_green", (-6.5, y1 - 2.6, 0.38), (0.5, 0.8, 0.04))
+    for e in (-1, 1):
+        m.box("t_green", (-6.5 + e * 0.3, y1 - 2.6, 0.52), (0.03, 0.85, 0.3), rot=(0, e * math.radians(-15), 0))
+        m.box("t_green", (-6.5, y1 - 2.6 + e * 0.46, 0.52), (0.62, 0.03, 0.3), rot=(e * math.radians(15), 0, 0))
+        rod(m, "t_steel", (-6.5 + e * 0.22, y1 - 2.95, 0.3), (-6.5 + e * 0.25, y1 - 1.75, 0.62), 0.02, 0.02, sides=6)
+        rod(m, "t_steel", (-6.5 + e * 0.2, y1 - 2.3, 0.32), (-6.5 + e * 0.2, y1 - 2.2, 0.0), 0.015, 0.015, sides=6)
+    m.cyl("g_black", (-6.54, y1 - 3.12, 0.18), 0.18, 0.08, sides=14, rot=RY(90))
     m.beam("t_wood", (-7.6, y1 - 0.4, 0.0), (-7.7, y1 - 0.35, 1.6), 0.025)       # fork and broom against the wall
     m.beam("t_wood", (-7.9, y1 - 0.4, 0.0), (-8.0, y1 - 0.35, 1.5), 0.025)
     m.box("t_iron", (-7.7, y1 - 0.38, 0.05), (0.3, 0.05, 0.25))

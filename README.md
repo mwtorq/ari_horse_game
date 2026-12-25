@@ -298,6 +298,7 @@ Farther out:
   The Bus Terminal's bay signs read BAY ONE to BAY TWELVE, each bay has a painted yellow line and a raised kerb at its edge, and its front wall and vending machines are clear glass.
   The City Parking Garage's level plates read LEVEL ONE and up.
   In the City Arena stables the water buckets hang on hooks inside the stalls instead of standing in the aisle, the aisle mats are brown rubber, and the cafe's cake domes are clear glass.
+  The saddles on the stable racks have a rounded seat, a raised cantle and pommel, side flaps and stirrups on a colored pad, the aisle mats have raised ribs, the hay at the back is stacked bales tied with twine, and the wheelbarrow has a flared tray, handles, legs and a wheel.
   The Central Park cafe has a BOATS BIKES sign on its rental desk, clear cake domes and vases, beadboard grooves in its white wainscot and soft shade under the counter.
   Its shelves hold stacks of cups, coffee bags, cookie jars and syrups instead of shop boxes, an espresso machine stands on the counter, and the menu board lists COFFEE, TEA COCOA and CAKE.
   The Courthouse hall has stone tiles with slate diamonds across its whole floor and a patterned red runner to the bench.
