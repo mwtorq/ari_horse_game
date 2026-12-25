@@ -43,8 +43,14 @@ namespace World.EditorTools
             // except streets, crossings and tracks, where no stall should stand).
             var footprint = new Dictionary<string, Rect>();
             var solids = new List<Box2>();
+            var pads = new List<Box2>();          // the city's 74 m street cells: only their 60 m paved middle is free
             foreach (var p in file.props)
             {
+                if (p.m == "CityBlock")
+                {
+                    pads.Add(new Box2 { c = new Vector2(p.x, p.z), h = new Vector2(37f, 37f), yaw = p.r });
+                    continue;
+                }
                 if (!footprint.TryGetValue(p.m, out var fr))
                 {
                     fr = ModelFootprint(p.m);
@@ -73,7 +79,7 @@ namespace World.EditorTools
             foreach (var inn in file.inns)
             {
                 inn.stallPrice = StallPrice(inn.price);
-                if (!FindSpot(inn, solids, roads, rivers, out Vector2 at, out float yaw, out float y))
+                if (!FindSpot(inn, solids, pads, roads, rivers, out Vector2 at, out float yaw, out float y))
                 {
                     Debug.LogWarning($"[World] lodging '{inn.name}': no clear spot for a stall and rail; horses there stay with you");
                     continue;
@@ -140,7 +146,7 @@ namespace World.EditorTools
         }
 
         /// <summary>The stall and rail stand off to one side of the door, facing the same way as the building.</summary>
-        static bool FindSpot(WorldInn.Inn inn, List<Box2> solids, List<Vector2[]> roads, List<Vector4> rivers,
+        static bool FindSpot(WorldInn.Inn inn, List<Box2> solids, List<Box2> pads, List<Vector2[]> roads, List<Vector4> rivers,
             out Vector2 at, out float yaw, out float y)
         {
             yaw = inn.face;
@@ -159,6 +165,7 @@ namespace World.EditorTools
                 Vector2 railC = t.p + r * (-t.side) * 5.2f + f * 0.6f;
                 var rail = new Box2 { c = railC + Turn(RailMid, yaw), h = RailHalf, yaw = yaw };
                 if (near.Any(b => Overlap(b, stall) || Overlap(b, rail))) continue;
+                if (!OnPavement(pads, stall) || !OnPavement(pads, rail)) continue;
                 if (NearRoad(t.p, roads, 7.5f) || NearRoad(railC, roads, 6f)) continue;
                 if (rivers.Any(w => (new Vector2(w.x, w.y) - t.p).sqrMagnitude < (w.z / 2f + 6f) * (w.z / 2f + 6f))) continue;
                 // flat enough: the stall's corners within 0.5 m, and on dry ground
@@ -187,6 +194,25 @@ namespace World.EditorTools
             float g = WorldBuilder.GroundAt(x, z);
             float atDoor = WorldBuilder.GroundAt(inn.x, inn.z);
             return Mathf.Abs(atDoor - inn.y) > 0.4f ? inn.y : g;
+        }
+
+        /// <summary>In the city, a box must stand wholly on a block's paving, off the street round it (1.5 m back from
+        /// the kerb); out in the country, where there are no street cells, anywhere.</summary>
+        static bool OnPavement(List<Box2> pads, Box2 b)
+        {
+            foreach (var pad in pads)
+            {
+                if (!Overlap(pad, b)) continue;
+                Vector2 ax = Turn(Vector2.right, pad.yaw), az = Turn(Vector2.up, pad.yaw);
+                Vector2 bx = Turn(Vector2.right, b.yaw) * b.h.x, bz = Turn(Vector2.up, b.yaw) * b.h.y;
+                foreach (var c in new[] { b.c + bx + bz, b.c + bx - bz, b.c - bx + bz, b.c - bx - bz })
+                {
+                    Vector2 d = c - pad.c;
+                    if (Mathf.Abs(Vector2.Dot(d, ax)) > 28.5f || Mathf.Abs(Vector2.Dot(d, az)) > 28.5f) return false;
+                }
+                return true;
+            }
+            return true;
         }
 
         static bool NearRoad(Vector2 p, List<Vector2[]> roads, float d)
