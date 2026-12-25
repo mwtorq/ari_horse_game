@@ -102,10 +102,17 @@ Shader "World/Water"
                 Light sun = GetMainLight();
                 half ndv = saturate(dot(N, V));
                 half fres = 0.03h + 0.97h * pow(1.0h - ndv, 5.0h);
-                half3 refl = GlossyEnvironmentReflection(reflect(-V, N), 0.08h, 1.0h);
+                float3 R = reflect(-V, N);
+                half3 refl = GlossyEnvironmentReflection(R, 0.08h, 1.0h);
                 half3 ambient = SampleSH(float3(0, 1, 0));
                 half3 lightIn = ambient + sun.color * saturate(sun.direction.y) * 0.6h;
-                half3 body = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / 16.0)) * lightIn;
+                half fresh = step(0.5, _Fresh);
+                // A pond is only a meter or two deep, so it reaches its deep color much sooner than the sea.
+                half3 body = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / lerp(16.0, 2.0, fresh))) * lightIn;
+                // Ponds and rivers lie in land: a low reflected ray meets the banks, grass and trees rather than
+                // the sky, so it mirrors a dark green band instead of a pale sky.
+                half bank = fresh * saturate(1.0h - R.y * 8.0h);
+                refl = lerp(refl, half3(0.09h, 0.14h, 0.07h) * lightIn, bank * 0.8h);
                 half3 H = normalize(sun.direction + V);
                 half3 glint = sun.color * pow(saturate(dot(N, H)), 350.0h) * _Glint;
 
