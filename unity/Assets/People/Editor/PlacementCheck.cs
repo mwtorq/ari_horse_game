@@ -20,8 +20,8 @@ namespace People.EditorTools
     [InitializeOnLoad]
     static class PlacementCheck
     {
-        /// <summary>Fail the build on any failure (on once the current scene passed).</summary>
-        public static readonly bool Strict = false;
+        /// <summary>Fail the build on any failure.</summary>
+        public static readonly bool Strict = true;
         const float FloorSlack = 0.08f;
         static bool done;
 
@@ -113,25 +113,26 @@ namespace People.EditorTools
             Physics.OverlapCapsule(feet + Vector3.up * 0.65f, feet + Vector3.up * 1.35f, 0.2f, ~0, QueryTriggerInteraction.Ignore)
                 .Any(c => !own.Contains(c));
 
-        /// <summary>The people this thread places (background crowds, landmark clerks, stand-in shopkeepers) are set
-        /// right before the check: lifted out of a floor they sink into, and moved a little (along the counter for a
-        /// clerk, any way for a passer-by) off anything they stand inside. A passer-by with no clear spot within
-        /// 2 m is left out. Named townsfolk and other threads' people are only checked.</summary>
+        /// <summary>Everyone placed (townsfolk, crowds, clerks, shopkeepers, the city's workers; not merfolk) is set
+        /// right before the check: lifted out of a floor they sink into or let down onto one they hover over, and moved
+        /// a little (along the counter for a clerk, any way for anyone else) off anything they stand inside. A
+        /// passer-by with no clear spot within 2 m is left out.</summary>
         public static void Settle()
         {
             Physics.SyncTransforms();
-            int lifted = 0, moved = 0, removed = 0;
+            int lifted = 0, lowered = 0, moved = 0, removed = 0;
             foreach (var w in Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 var info = w.GetComponent<PersonInfo>();
                 string role = info != null ? info.role : null;
-                bool clerk = role == "clerk", mine = clerk || role == "background" || w.name.StartsWith("Staff_");
-                if (!mine || w.GetComponent<MerWander>() != null) continue;
+                bool clerk = role == "clerk";
+                if (w.GetComponent<MerWander>() != null) continue;
                 var t = w.transform;
                 var own = new HashSet<Collider>(w.GetComponentsInChildren<Collider>(true));
                 Vector3 p = t.position;
                 float f = FloorAt(p, 0.75f, own);
                 if (!float.IsNaN(f) && f > p.y + 0.02f && f < p.y + 0.7f) { p.y = f; lifted++; }
+                else if (!float.IsNaN(f) && f < p.y - FloorSlack && f > p.y - 0.6f && !VisibleFloor(p, w.gameObject)) { p.y = f; lowered++; }
                 if (Blocked(p, own))
                 {
                     var tries = new List<Vector3>();
@@ -158,7 +159,7 @@ namespace People.EditorTools
                 }
                 if (p != t.position) { t.position = p; Physics.SyncTransforms(); }
             }
-            Debug.Log($"[People] placement settle (B1434): {lifted} lifted onto their floor, {moved} moved off something solid, {removed} passers-by left out (no clear spot)");
+            Debug.Log($"[People] placement settle (B1434): {lifted} lifted onto their floor, {lowered} let down onto it, {moved} moved off something solid, {removed} passers-by left out (no clear spot)");
         }
 
         /// <summary>Why this body floats, sinks or stands inside something, or null when it stands right.</summary>

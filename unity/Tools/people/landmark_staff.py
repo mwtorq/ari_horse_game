@@ -46,7 +46,7 @@ EXTRA = {
     'm.box("t_wood", (2.0, y1 - 1.0, 0.6 + 0.55)': ([(-3.45, 0.0)], 0, None),                            # park pavilion cafe
     'm.box("t_wood", (x, y, 0.5), (5, 2.2, 1.0))': ([(0.75, 1.4)], 0, "sy"),                            # market hall stalls
     'm.box("t_wood", (23.0, 0.0, 0.55)': ([(0.9, 0.0)], -90, None),                                     # market hall cafe
-    'm.box("t_wood", (3.0, y1 - 1.2, F + 0.55), (7.0, 0.7, 1.1))': ([(1.0, 0.6), (5.0, 0.6)], 0, None),  # tavern bar
+    'm.box("t_wood", (3.0, y1 - 1.2, F + 0.55), (7.0, 0.7, 1.1))': ([(-3.95, 0.45), (3.85, 0.45)], 0, None),  # tavern bar: at its two ends (the back bar leaves no room behind it)
     'm.box("t_wood", (xm, y1 - 1.6, 0.55), (xb - xa - 1.5, 0.8, 1.1))': ([(0.0, 0.75)], 0, None),       # tower lobby cafes
     'm.box("t_wood", (xb - 1.6, (y0 + y1) / 2, 0.55)': ([(0.75, -1.5), (0.75, 1.5)], -90, "sx"),       # hotel lobby bar
     # build_horse_market.py: the sale office and the coffee counter inside the front doors (the hall is on +y), and
