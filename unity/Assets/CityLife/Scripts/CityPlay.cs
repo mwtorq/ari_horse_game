@@ -80,21 +80,27 @@ namespace CityLife
                 float v = Mathf.Cos(t * SwingRate + i * 1.9f);
                 Vector3 f = seat.forward, u = seat.up, r = seat.right;
                 Vector3 foot = seat.position + f * Mathf.Lerp(0.18f, 0.5f, (v + 1f) * 0.5f) - u * Mathf.Lerp(0.42f, 0.2f, (v + 1f) * 0.5f);
+                // Lean back with the legs out going forward, sit up and tuck in coming back (how a child pumps a swing).
+                float lean = Mathf.Lerp(6f, -20f, (v + 1f) * 0.5f);
                 Sit(k, seat.position, seat.rotation,
                     foot - r * 0.09f, foot + r * 0.09f, f,
-                    seat.position + u * 0.46f - r * 0.21f + f * 0.02f, seat.position + u * 0.46f + r * 0.21f + f * 0.02f, -f - u);
+                    seat.position + u * 0.46f - r * 0.21f + f * 0.02f, seat.position + u * 0.46f + r * 0.21f + f * 0.02f, -f - u, lean, r);
             }
             for (int i = 0; i < seesawKids.Length && i < seesawSeats.Length; i++)
             {
                 var k = seesawKids[i]; var seat = seesawSeats[i];
                 if (k == null || seat == null || !k.gameObject.activeInHierarchy) continue;
                 Vector3 f = seat.forward, r = seat.right;
+                // This end rises when its side of the plank turns up; lean back going up, forward coming down.
+                float side = seesaw != null ? Mathf.Sign(seesaw.InverseTransformPoint(seat.position).x) : 1f;
+                float rise = side * Mathf.Cos(t * Mathf.PI * 2f / SeesawPeriod);
+                float lean = -10f * rise;
                 // Feet reach down toward the ground on either side of the plank, never below it.
                 float groundY = transform.position.y + 0.06f;
                 Vector3 fl = seat.position + f * 0.22f - r * 0.2f + Vector3.down * 0.42f, fr = fl + r * 0.4f;
                 fl.y = Mathf.Max(fl.y, groundY); fr.y = Mathf.Max(fr.y, groundY);
                 Vector3 hand = i < seesawHandles.Length && seesawHandles[i] != null ? seesawHandles[i].position : seat.position + f * 0.3f + Vector3.up * 0.3f;
-                Sit(k, seat.position, Quaternion.LookRotation(Flat(f), Vector3.up), fl, fr, f, hand - r * 0.1f, hand + r * 0.1f, -f - Vector3.up);
+                Sit(k, seat.position, Quaternion.LookRotation(Flat(f), Vector3.up), fl, fr, f, hand - r * 0.1f, hand + r * 0.1f, -f - Vector3.up, lean, r);
             }
             if (slideKid != null && slideKid.gameObject.activeInHierarchy && chute.Length > 1) Slide(t);
         }
@@ -121,7 +127,9 @@ namespace CityLife
                 a.y = groundY;
                 k.applyRootMotion = false;
                 k.SetFloat(SpeedId, 1.1f);
-                tr.SetPositionAndRotation(a, Quaternion.LookRotation(Flat(next).sqrMagnitude > 1e-4f ? Flat(next) : slideDir, Vector3.up));
+                var want = Quaternion.LookRotation(Flat(next).sqrMagnitude > 1e-4f ? Flat(next) : slideDir, Vector3.up);
+                // Turn round the corners over a few steps rather than all at once.
+                tr.SetPositionAndRotation(a, Application.isPlaying ? Quaternion.Slerp(tr.rotation, want, Mathf.Clamp01(Time.deltaTime * 5f)) : want);
                 return;
             }
             if (c < 8.6f)
@@ -131,7 +139,7 @@ namespace CityLife
                 Vector3 start = foot - slideDir * 0.55f; start.y = groundY;
                 Vector3 p = Vector3.Lerp(start, top, s);
                 k.SetFloat(SpeedId, 0.6f);
-                tr.SetPositionAndRotation(p, Quaternion.LookRotation(slideDir, Vector3.up));
+                tr.SetPositionAndRotation(p, Application.isPlaying ? Quaternion.Slerp(tr.rotation, Quaternion.LookRotation(slideDir, Vector3.up), Mathf.Clamp01(Time.deltaTime * 5f)) : Quaternion.LookRotation(slideDir, Vector3.up));
                 var an = k;
                 Transform ua = an.GetBoneTransform(HumanBodyBones.LeftUpperArm), la = an.GetBoneTransform(HumanBodyBones.LeftLowerArm), ha = an.GetBoneTransform(HumanBodyBones.LeftHand);
                 Transform ub = an.GetBoneTransform(HumanBodyBones.RightUpperArm), lb = an.GetBoneTransform(HumanBodyBones.RightLowerArm), hb = an.GetBoneTransform(HumanBodyBones.RightHand);
@@ -156,8 +164,12 @@ namespace CityLife
             Vector3 fwd = dir, right = rot * Vector3.right;
             Vector3 hip = at + up * 0.08f;
             float legs = 0.62f;
+            float raise = c < 9.8f ? 0f : Mathf.Clamp01((c - 10f) / 0.5f) * Mathf.Clamp01((11.9f - c) / 0.4f);
             Sit(k, at + up * 0.02f, rot, hip + fwd * legs - right * 0.09f + up * 0.06f, hip + fwd * legs + right * 0.09f + up * 0.06f, up,
-                hip - right * 0.27f + fwd * 0.08f + up * 0.12f, hip + right * 0.27f + fwd * 0.08f + up * 0.12f, -fwd - up);
+                // Hands on the chute's lips at the top, thrown up on the way down.
+                hip - right * Mathf.Lerp(0.27f, 0.24f, raise) + fwd * Mathf.Lerp(0.08f, 0.12f, raise) + up * Mathf.Lerp(0.12f, 0.78f, raise),
+                hip + right * Mathf.Lerp(0.27f, 0.24f, raise) + fwd * Mathf.Lerp(0.08f, 0.12f, raise) + up * Mathf.Lerp(0.12f, 0.78f, raise),
+                Vector3.Lerp(-fwd - up, -fwd + right * 0f, raise), Mathf.Lerp(0f, -14f, raise), right);
         }
 
         Vector3 Along(float s, out Vector3 dir)
@@ -182,7 +194,7 @@ namespace CityLife
         /// <summary>Hips onto the seat and the limbs onto their targets. knee and elbow are the directions the knees and
         /// elbows bend toward.</summary>
         static void Sit(Animator k, Vector3 seat, Quaternion facing, Vector3 footL, Vector3 footR, Vector3 knee,
-                        Vector3 handL, Vector3 handR, Vector3 elbow)
+                        Vector3 handL, Vector3 handR, Vector3 elbow, float lean = 0f, Vector3 leanAxis = default)
         {
             k.applyRootMotion = false;
             k.SetFloat(SpeedId, 0f);
@@ -194,6 +206,13 @@ namespace CityLife
             tr.position += seat + (facing * Vector3.up) * 0.08f * tr.lossyScale.y - hips.position;
             IK(k.GetBoneTransform(HumanBodyBones.LeftUpperLeg), k.GetBoneTransform(HumanBodyBones.LeftLowerLeg), k.GetBoneTransform(HumanBodyBones.LeftFoot), footL, knee);
             IK(k.GetBoneTransform(HumanBodyBones.RightUpperLeg), k.GetBoneTransform(HumanBodyBones.RightLowerLeg), k.GetBoneTransform(HumanBodyBones.RightFoot), footR, knee);
+            // Lean the body from the waist (half in the spine, half in the chest), then reach with the arms.
+            if (lean != 0f && leanAxis != Vector3.zero)
+            {
+                var sp = k.GetBoneTransform(HumanBodyBones.Spine); var ch = k.GetBoneTransform(HumanBodyBones.Chest);
+                if (sp != null) sp.rotation = Quaternion.AngleAxis(lean * (ch != null ? 0.5f : 1f), leanAxis) * sp.rotation;
+                if (ch != null) ch.rotation = Quaternion.AngleAxis(lean * 0.5f, leanAxis) * ch.rotation;
+            }
             IK(k.GetBoneTransform(HumanBodyBones.LeftUpperArm), k.GetBoneTransform(HumanBodyBones.LeftLowerArm), k.GetBoneTransform(HumanBodyBones.LeftHand), handL, elbow);
             IK(k.GetBoneTransform(HumanBodyBones.RightUpperArm), k.GetBoneTransform(HumanBodyBones.RightLowerArm), k.GetBoneTransform(HumanBodyBones.RightHand), handR, elbow);
         }
