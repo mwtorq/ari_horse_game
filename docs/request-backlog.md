@@ -60,6 +60,7 @@ Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `pref
 
 | ID | Title | Status | Source | Date | Detail | Related |
 |----|-------|--------|--------|------|--------|---------|
+| B1370 | City feed store hay bale stacks | built, awaiting your check | User → coordinator | 2026-12-25 | Ida's Horse Feed in the city: two stacks of hay bales on pallets inside the doors, three bales high with the top layer part sold, each with a chalk price board on a post (B1188 follow-up). | B1090, B1188 |
 | B1354 | The City Horse Market's stable barns' long walls read as painted board barns (part of B1080) | built, awaiting your check | Thread "Make the City Horse Market much bigger" | 2026-12-25 | Iron bars over each stall window, white corner boards, a base board on a stone footing, a frieze board under the eaves and hay hooks between windows | B1080 |
 | B1368 | City gift shop wrapped gift boxes | built, awaiting your check | User → coordinator | 2026-12-25 | Gwen's Gifts in the city: the rough picture frames and brass pieces on the tier stands are replaced by wrapped gift boxes in red, blue, green, white and cream paper with ribbons and bows, among vases, bowls and candles (B1183 follow-up). | B1090, B1183 |
 | B1286 | Ice Rink skate hut matting brown rubber with dark ribs (the black mat read as a hole in the floor) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51701679494 | B1270 |
