@@ -1211,11 +1211,20 @@ namespace World.EditorTools
             bool Inside(int ii, int ik, float iy)
             {
                 var p = new Vector3(x0 + (ii + 0.5f) * cell, iy + 1.2f, z0 + (ik + 0.5f) * cell);
-                if (!Physics.Raycast(p, Vector3.up, out RaycastHit roof, 30f, ~0, QueryTriggerInteraction.Ignore) || !own.Contains(roof.collider)) return false;
+                // Roofed: a ray up meets the building's own collider, or (a sea-city dome whose shell has no collider,
+                // only its wall boxes) the spot is well inside what the building draws, below its top.
+                bool roofed = Physics.Raycast(p, Vector3.up, out RaycastHit roof, 60f, ~0, QueryTriggerInteraction.Ignore) && own.Contains(roof.collider);
+                if (!roofed)
+                {
+                    var inner = box;
+                    inner.Expand(new Vector3(-2f, 0f, -2f));
+                    roofed = p.y + 1f < box.max.y && inner.Contains(new Vector3(p.x, inner.center.y, p.z));
+                }
+                if (!roofed) return false;
                 roofedAnywhere = true;
                 int walls = 0;
                 foreach (var dir in new[] { fwd, -fwd, side, -side })
-                    if (Physics.Raycast(p, dir, out RaycastHit w, 25f, ~0, QueryTriggerInteraction.Ignore) && own.Contains(w.collider)) walls++;
+                    if (Physics.Raycast(p, dir, out RaycastHit w, 80f, ~0, QueryTriggerInteraction.Ignore) && own.Contains(w.collider)) walls++;
                 return walls >= 3;
             }
 
@@ -1239,7 +1248,13 @@ namespace World.EditorTools
                     if (Stand(i, k, y, false, out float ny)) { state[i, k] = 1; floorY[i, k] = ny; queue.Enqueue(new Vector2Int(i, k)); }
                 }
             }
-            return roofedAnywhere ? "no way in to a room" : "no way in (solid, or only an open porch)";
+            int reached = 0;
+            float highest = float.MinValue, lowest = float.MaxValue;
+            for (int i = 0; i < nx; i++)
+                for (int k = 0; k < nz; k++)
+                    if (state[i, k] == 1) { reached++; highest = Mathf.Max(highest, floorY[i, k]); lowest = Mathf.Min(lowest, floorY[i, k]); }
+            return (roofedAnywhere ? "no way in to a room" : "no way in (solid, or only an open porch)")
+                + $"; walked {reached} spots round it, floors {lowest - b.position.y:F2} to {highest - b.position.y:F2} m against its base";
         }
 
         static void WinterPondShots(string dir)

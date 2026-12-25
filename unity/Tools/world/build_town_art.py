@@ -2756,7 +2756,7 @@ def c_mountainhut():
     m.box("t_stone", (0, 0, 0.6), (8.4, 6.4, 1.2))                                # stone footing on the slope
     m.box("t_wood", (0, 0, F - 0.03), (7.5, 5.5, 0.06))                           # plank floor
     for k in range(9):                                                            # its board joints
-        m.box("c_dark", (-3.3 + k * 0.82, 0, F + 0.001), (0.02, 5.5, 0.004))
+        m.box("t_wood_old", (-3.3 + k * 0.82, 0, F + 0.001), (0.012, 5.5, 0.004))
     DX, DT = 0.7, 3.45                                                            # door half width and its top
     # the chinked walls behind the logs, 0.2 m thick, with the door gap in the front one
     for sy in (-1, 1):
@@ -2801,8 +2801,8 @@ def c_mountainhut():
         m.box("t_timber", (x, -2.58, 2.35), (1.2, 0.12, 0.06))
     # porch, level with the floor, and three steps down from it (rises of 0.32 m, under the 0.35 m a body climbs)
     m.box("t_wood", (0, -4.2, F - 0.075), (8.0, 2.2, 0.15))
-    for k, top in enumerate((F - 0.32, F - 0.64, F - 0.96)):
-        m.box("t_wood_old", (0, -5.45 - 0.34 * k, (top - 0.6) / 2), (2.0, 0.34, top + 0.6))
+    for k, top in enumerate((F - 0.32, F - 0.64, F - 0.96, F - 1.28, F - 1.6)):  # the last two meet ground that falls away
+        m.box("t_wood_old", (0, -5.45 - 0.34 * k, (top - 1.5) / 2), (2.0, 0.34, top + 1.5))
     m.box("t_wood", (-2.6, -4.6, F + 0.38), (1.8, 0.4, 0.1))                      # bench
     for x in (-3.4, -1.8):
         m.box("t_wood", (x, -4.6, F + 0.18), (0.08, 0.35, 0.36))
