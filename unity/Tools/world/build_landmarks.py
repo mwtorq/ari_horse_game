@@ -5411,12 +5411,34 @@ def lm_courthouse_in(m):
         m.box("t_trim", (wx, y1 - 0.05, Z + 6.2), (2.0, 0.04, 4.8))
         m.box("lamp_glass", (wx, y1 - 0.08, Z + 6.2), (1.7, 0.03, 4.5))
         m.box("t_trim", (wx, y1 - 0.1, Z + 6.2), (0.06, 0.03, 4.5))
-    m.cyl("t_white", (0, 6.0, Z + 1.2), 0.35, 1.6, sides=12, r1=0.25)
-    m.cyl("t_white", (0, 6.0, Z + 2.8), 0.2, 0.35, sides=10)
-    m.box("g_gold", (0, 6.0, Z + 3.3), (1.4, 0.05, 0.05))
-    for s in (-1, 1):
-        m.cyl("g_gold", (s * 0.7, 6.0, Z + 2.85), 0.22, 0.04, sides=10)
-        m.box("g_gold", (s * 0.7, 6.0, Z + 3.1), (0.02, 0.02, 0.4))
+    # B1289: Justice as a robed marble figure (she was a cylinder with a drum for a head and a gold bar in Unity
+    # still run 51701679494): a smooth robe that flares to the plinth, shoulders, a head with a gold blindfold, one
+    # arm raised with brass scales and the other holding a sword point down
+    jz = Z + 1.26
+    prof = [(0.0, 0.42), (0.1, 0.4), (0.5, 0.33), (0.95, 0.26), (1.2, 0.22), (1.45, 0.27), (1.6, 0.25), (1.7, 0.1),
+            (1.78, 0.07), (1.84, 0.12), (1.98, 0.13), (2.1, 0.1), (2.16, 0.0)]
+    fine = []
+    for (h0, r0), (h1, r1) in zip(prof, prof[1:]):
+        for q in range(3):
+            t = q / 3
+            fine.append((h0 + (h1 - h0) * t, r0 + (r1 - r0) * (1 - math.cos(math.pi * t)) / 2))
+    fine.append(prof[-1])
+    m.lathe("t_white", [(Vector((0, 6.0, jz + h)), r) for h, r in fine], sides=28)
+    m.cyl("g_gold", (0, 6.0, jz + 1.95), 0.135, 0.05, sides=20)                   # blindfold
+    rod(m, "t_white", (0.22, 6.0, jz + 1.55), (0.42, 6.0, jz + 1.95), 0.06, 0.05, sides=10)    # raised arm
+    rod(m, "t_white", (0.42, 6.0, jz + 1.95), (0.46, 6.0, jz + 2.3), 0.05, 0.04, sides=10)
+    rod(m, "g_gold", (0.46, 6.0, jz + 2.32), (0.46, 6.0, jz + 2.42), 0.012, 0.012, sides=6)
+    m.box("g_gold", (0.46, 6.0, jz + 2.42), (0.9, 0.03, 0.03))                    # the beam of the scales
+    for e in (-1, 1):
+        for q in (-1, 1):
+            rod(m, "g_gold", (0.46 + e * 0.43, 6.0, jz + 2.42), (0.46 + e * 0.43 + q * 0.1, 6.0, jz + 2.12), 0.005, 0.005, sides=4)
+        m.cyl("g_gold", (0.46 + e * 0.43, 6.0, jz + 2.08), 0.13, 0.04, sides=16, r1=0.1)   # pans
+    rod(m, "t_white", (-0.22, 6.0, jz + 1.55), (-0.32, 6.0, jz + 1.05), 0.06, 0.05, sides=10)  # lowered arm
+    rod(m, "g_gold", (-0.34, 6.0, jz + 1.2), (-0.34, 6.0, jz + 0.1), 0.025, 0.006, sides=6)    # sword blade
+    m.box("g_gold", (-0.34, 6.0, jz + 1.08), (0.04, 0.22, 0.03))                  # its cross guard
+    m.box("t_wood_old", (0, 6.0, Z + 0.05), (1.75, 1.75, 0.1))                    # plinth foot
+    m.box("g_gold", (0, 6.0 - 0.81, Z + 0.7), (0.8, 0.01, 0.2))
+    text(m, "JUSTICE", 0, 6.0 - 0.82, Z + 0.7, 0.11, "g_black", depth=0.005)
     benches(m, -3.0, -2.0, Z, 2, gap=6.0)
     runner(m, 0, 2.0, Z, 3.0, 14.0, field="t_red")                         # patterned, not a flat red sheet
     # courtroom (right): judge's bench up a step, witness stand, jury box, rail and gallery benches
