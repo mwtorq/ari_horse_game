@@ -76,8 +76,8 @@ jobs:
         # contrast of letters against their board for every shop board look, trade board and landmark sign, from
         # Tools/world/sign_check.py and the report build_landmarks.py writes (Assets/World/Data/sign_report.json)
         run: |
-          python3 -m pip install --quiet --user --break-system-packages pillow
-          python3 -I unity/Tools/world/sign_check.py unity
+          python3 -m venv /tmp/signs && /tmp/signs/bin/pip install --quiet pillow
+          /tmp/signs/bin/python -I unity/Tools/world/sign_check.py unity
 
   readme-counts:
     # The README's counts (breeds, city landmarks, small towns, homesteads, caves, jobs, days per season, the set
