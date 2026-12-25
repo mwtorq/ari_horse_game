@@ -790,6 +790,46 @@ def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 shop_goods.THEMES["gifts"] = _city_gifts
 
 
+# ------------------------------------------------------------------ the city feed warehouse (B1188)
+# Ida's kept the town layout: pallets of sacks set straight on a plank floor. A city feed store is a warehouse:
+# blue steel pallet racking with red beams, two levels of pallets of sacks above a floor pallet, between floor
+# stacks of sacks, on a sealed concrete floor.
+_town_feed = shop_goods.THEMES["feed"]
+FEED_SACKS = ["sack_oats", "sack_sweet", "sack_pellet", "sack_bran"]
+
+
+def pallet_rack(m, g, x, y, fl, levels=(0.95, 1.75)):
+    """A two-bay-deep pallet rack along x: blue uprights, red load beams, a pallet of sacks on the floor and on each beam level."""
+    top = min(levels[-1] + 0.8, CEIL - fl - 0.15)                      # under the 3 m shop ceiling
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("t_blue", (x + sx * 0.66, y + sy * 0.5, fl + top / 2), (0.07, 0.07, top))
+        for z in (0.3, top * 0.5, top - 0.2):                              # cross bracing on the end frames
+            m.box("t_blue", (x + sx * 0.66, y, fl + z), (0.03, 1.0, 0.03))
+    for z in levels:
+        for sy in (-1, 1):
+            m.box("t_red", (x, y + sy * 0.5, fl + z - 0.06), (1.32, 0.05, 0.12))
+        g.sack_pile(x, y, fl + z, 0.0, FEED_SACKS, layers=2)
+    g.sack_pile(x, y, fl, 0.0, FEED_SACKS, layers=3)
+
+
+def _city_feed(g, rows, hw, hd, fl, cols, H, WT, CEIL_):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "feed":
+        return _town_feed(g, rows, hw, hd, fl, cols, H, WT, CEIL_)
+    S = shop_goods
+    isl = S._islands(hw, fl)
+    racks = [c for i, c in enumerate(isl) if (i + i // 2) % 2 == 0]
+    S.LAYOUT["islands"] = [(c.x, c.y) for c in isl if c not in racks]    # floor stacks stay at the other spots
+    _town_feed(g, rows, hw, hd, fl, cols, H, WT, CEIL_)
+    for c in racks:
+        pallet_rack(m, g, c.x, c.y, fl)
+        cols.append((c.x, c.y, fl + 1.3, 1.4, 1.1, 2.6))
+
+
+shop_goods.THEMES["feed"] = _city_feed
+
+
 # ------------------------------------------------------------------ the city café (B1187)
 # Cal's had the town layout: square white tables with box chairs and a rug. A city café has round bistro tables on
 # iron pedestals with bentwood chairs, and glass pastry cases of cakes and croissants in the front row, on a tiled
@@ -1031,6 +1071,8 @@ def main():
                 lay.update(floor="t_floor_check", rug=False)
             if theme == "grocery":                      # B1187: no rug down the supermarket aisle
                 lay.update(rug=False)
+            if theme == "feed":                         # B1188: sealed concrete floor, no rug
+                lay.update(floor="c_concrete", rug=False)
             if theme == "gifts":                        # B1183: oak plank floor, rose walls, no rug
                 lay.update(floor="t_wood", wall="t_wall_rose", rug=False)
             if theme == "books":                        # B1182: oak plank floor, gray walls, no rug

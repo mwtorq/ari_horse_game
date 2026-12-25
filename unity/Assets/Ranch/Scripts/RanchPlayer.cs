@@ -446,16 +446,30 @@ namespace Ranch
                     if (d.magnitude < st.reach) nearStation = st;
                 }
             }
-            float best = 3.2f;
             if (roster != RanchHorse.Roster) { roster = RanchHorse.Roster; horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None); }
             if (horses == null) return;
+            // The horse you are looking at wins, not just the nearest (user, Dec 25, 2026, B1219: "when trying to tame
+            // a wild horse, your horses follow you, and so when you try to pet or get on the wild horse, you get on or
+            // pet your horse"): a horse straight ahead counts as up to 1.6 m nearer than one beside or behind you.
+            Vector3 look = view != null ? view.forward : transform.forward;
+            look.y = 0f;
+            look = look.sqrMagnitude > 0.001f ? look.normalized : transform.forward;
+            float best = float.MaxValue;
+            bool wildNear = false;
             foreach (var h in horses)
             {
                 if (h == null) continue;
                 Vector3 to = h.transform.position - transform.position;
                 to.y = 0f;
-                if (to.magnitude < best) { best = to.magnitude; nearHorse = h; }
+                float d = to.magnitude;
+                if (h.wild && !h.Tamed && d < 6f) wildNear = true;
+                if (d >= 3.2f) continue;
+                float facing = d > 0.01f ? Vector3.Dot(to / d, look) : 1f;
+                float score = d + (1f - facing) * 0.8f;
+                if (score < best) { best = score; nearHorse = h; }
             }
+            // And while you are with an untamed wild horse, your own horses keep a few strides back.
+            if (wildNear) RanchHorse.StandOffUntil = Time.time + 1f;
         }
 
         void MountHorse(RanchHorse h)
@@ -531,6 +545,60 @@ namespace Ranch
             }
             Say(sent == 0 && noStall == 0 ? "Every horse is already in its stall."
                 : sent + (sent == 1 ? " horse is" : " horses are") + " going to the stalls." + (noStall > 0 ? "  " + noStall + " had no free stall." : ""));
+        }
+
+        /// <summary>Row of the three-dot list for "Turn out all" (rows 7-12 belong to other features).</summary>
+        public const int TurnOutRow = 13, SendHomeRow = 14;
+
+        /// <summary>The tamed wild horse you ride, lead or stand beside that has no home at the ranch yet, or null.</summary>
+        RanchHorse NewWildHorse()
+        {
+            foreach (var h in new[] { mount, leading, nearHorse })
+                if (h != null && h.wild && h.Tamed && !h.AtRanch && !h.gameObject.name.StartsWith("MerHorse")) return h;
+            return null;
+        }
+
+        /// <summary>Every horse of yours at home goes out to the pasture at once (B1218), the opposite of Stable all. The
+        /// horse you ride and the one on your lead stay with you.</summary>
+        void TurnOutAll()
+        {
+            int sent = 0;
+            foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
+            {
+                if (h == null || h == mount || h == leading || !h.Tamed || (h.wild && !h.AtRanch) || h.Stabling) continue;
+                if (h.gameObject.name.StartsWith("MerHorse")) continue;
+                if (RanchBarn.Home != null && (RanchBarn.Home.transform.position - h.transform.position).magnitude > 150f) continue;
+                if (RanchPasture.TurnedOut(h.transform.position)) continue;
+                if (h.TurnOut()) sent++;
+            }
+            Say(sent == 0 ? "Your horses are already out." : sent + (sent == 1 ? " horse is" : " horses are") + " going out to the pasture.");
+        }
+
+        /// <summary>At bedtime (RanchClock.SleepUntilMorning, any bed, inn or camp): every horse of yours is stood in its
+        /// stall for the night (B1217). Away from home, the horse you ride, lead or keep within 60 m stays with you.</summary>
+        public void StableForNight()
+        {
+            if (RanchBarn.Home == null) return;
+            var all = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None);
+            Vector3 toBarn = RanchBarn.Home.transform.position - transform.position;
+            toBarn.y = 0f;
+            bool away = toBarn.magnitude > 150f;
+            int put = 0;
+            foreach (var h in all)
+            {
+                if (h == null || !h.Tamed || (h.wild && !h.AtRanch) || h.InStall) continue;
+                if (h.gameObject.name.StartsWith("MerHorse")) continue;
+                if (away && (h == mount || h == leading || (h.transform.position - transform.position).magnitude < 60f)) continue;
+                if (h == mount) continue;
+                RanchStall stall = h.StallNumber > 0 ? RanchStall.Numbered(h.StallNumber) : null;
+                if (stall == null) stall = StallFor(h, false);
+                if (stall == null) continue;
+                if (h.StallNumber != stall.number) h.TakeStall(stall);
+                if (leading == h) { leading = null; }
+                h.PutInStall(stall);
+                put++;
+            }
+            if (put > 0) Debug.Log($"[Ranch] bedtime: {put} horses stood in their stalls for the night");
         }
 
         /// <summary>The stall a horse of yours would be sent to: its own, or else the nearest one no other horse has.
@@ -812,6 +880,7 @@ namespace Ranch
         bool OverButton(Vector2 gui)
         {
             if (RanchHud.OverMenu(gui, 7)) return true;
+            if (RanchHud.MenuOpen && (RanchHud.MenuSlot(TurnOutRow).Contains(gui) || RanchHud.MenuSlot(SendHomeRow).Contains(gui))) return true;
             if (mount == null && Swimming && hasScuba && (ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui))) return true;
             if (statsOpen && statsHideRect.Contains(gui)) return true;
             var shown = mount != null ? mount : nearHorse;
@@ -826,6 +895,7 @@ namespace Ranch
             if (mount == null && nearHorse == null && nearStation == null && leading == null) return false;
             if (mount == null && nearHorse != null && nearStation != null && StationSideRect().Contains(gui)) return true;
             for (int i = 0; i < 5; i++) if (ActionRect(i).Contains(gui)) return true;
+            if (mount == null && nearHorse != null && (RanchHud.ActionSlot(3, 1).Contains(gui) || RanchHud.ActionSlot(1, 1).Contains(gui))) return true;
             return false;
         }
 
@@ -1244,6 +1314,19 @@ namespace Ranch
                 if (RanchMap.Available && Ranch.RanchHud.Button(RanchHud.MenuSlot(0), "Map", buttonStyle)) { RanchHud.MenuOpen = false; RanchMap.Toggle(); GUI.color = Color.white; return; }
                 if (Ranch.RanchHud.Button(RanchHud.MenuSlot(5), statsOpen ? "Hide horse" : "Horse", buttonStyle)) { statsOpen = !statsOpen; RanchHud.MenuOpen = false; }
                 if (Ranch.RanchHud.Button(RanchHud.MenuSlot(6), "Stable all", buttonStyle)) { RanchHud.MenuOpen = false; StableAll(); }
+                if (RanchPasture.Home != null && Ranch.RanchHud.Button(RanchHud.MenuSlot(TurnOutRow), "Turn out all", buttonStyle)) { RanchHud.MenuOpen = false; TurnOutAll(); }
+                // A newly tamed wild horse goes home to a stall from wherever you are, ridden or not (user, Dec 25, 2026,
+                // B1330: "you shouldn't have to ride home to put a newly-acquired wild horse in a stable - you could be very far away").
+                var newHorse = NewWildHorse();
+                if (newHorse != null && Ranch.RanchHud.Button(RanchHud.MenuSlot(SendHomeRow), "Send home", buttonStyle))
+                {
+                    RanchHud.MenuOpen = false;
+                    if (newHorse == mount) DismountHorse();
+                    if (leading == newHorse) { newHorse.Lead(null); leading = null; }
+                    SendHome(newHorse);
+                    GUI.color = Color.white;
+                    return;
+                }
                 if (Ranch.RanchHud.Button(RanchHud.MenuSlot(3), dragScene ? "Look: drag" : "Look: turn", buttonStyle))
                 {
                     dragScene = !dragScene;
@@ -1349,7 +1432,7 @@ namespace Ranch
                         if (Ranch.RanchHud.Button(ActionRect(0), "Ride", buttonStyle))
                         {
                             MountHorse(nearHorse);
-                            Say(who + " trusts you. Ride home to the ranch to give it a stall.");
+                            Say(who + " trusts you. Ride it home, or send it to a stall from wherever you are: \"Send home\" on the ... list.");
                             GUI.color = Color.white;
                             return;
                         }
@@ -1368,19 +1451,35 @@ namespace Ranch
                             bool calmBefore = nearHorse.Trust >= 0.5f;
                             nearHorse.Befriend(0.1f, 1f);
                             Say(nearHorse.Trust >= 0.999f ? who + " rests its head against you. It will let you ride.  " + RanchWallet.Earn(40, 25)
-                                : nearHorse.Trust >= 0.5f ? (calmBefore ? who + " leans into your hand. Keep going; a treat or hay would hurry it along." : who + " is calm with you now. Keep stroking it.")
+                                : nearHorse.Trust >= 0.5f ? (calmBefore ? who + " leans into your hand. Keep going; a treat, hay or grain from your bag would hurry it along." : who + " is calm with you now. Keep stroking it.")
                                 : who + " lets you stroke its neck.");
                             Did("pet");
                         }
                         GUI.enabled = true;
-                        if (carryingHay && Ranch.RanchHud.Button(ActionRect(1), "Feed hay", buttonStyle))
+                        // Feed it from your arms or your bag (user, Dec 25, 2026, B1410: "you need to be able to give
+                        // hay/treats/grain to wild horses to tame them", "it says that would help, but you can't do it
+                        // now"): hay and grain count for more than a stroke, a treat (the Treat button) most of all.
+                        int bagHay = RanchWallet.Count(RanchTrailCare.Hay), bagGrain = RanchWallet.Count(RanchTrailCare.Grain);
+                        int hayHere = (carryingHay ? hay : 0) + bagHay, grainHere = grain + bagGrain;
+                        if (hayHere > 0 && Ranch.RanchHud.Button(ActionRect(1), "Feed hay (" + hayHere + ")", buttonStyle))
                         {
                             string no = Refused(nearHorse);
                             if (no != null) { Say(no); GUI.color = Color.white; return; }
-                            hay = Mathf.Max(0, hay - 1);
-                            nearHorse.Befriend(0.4f, 1f);
+                            if (carryingHay && hay > 0) hay = Mathf.Max(0, hay - 1); else RanchWallet.Add(RanchTrailCare.Hay, -1);
+                            bool was = nearHorse.Trust >= 0.999f;
+                            nearHorse.Befriend(0.35f, 1f);
                             nearHorse.Eat(6f);
-                            Say(nearHorse.Trust >= 0.999f ? who + " eats from your hand. It will let you ride.  " + RanchWallet.Earn(40, 25) : who + " takes the hay. Stroke it some more, or offer a treat.");
+                            Say(nearHorse.Trust >= 0.999f ? who + " eats from your hand. It will let you ride." + (was ? "" : "  " + RanchWallet.Earn(40, 25)) : who + " takes the hay. Stroke it some more, or offer a treat.");
+                        }
+                        if (grainHere > 0 && Ranch.RanchHud.Button(ActionRect(2), "Feed grain (" + grainHere + ")", buttonStyle))
+                        {
+                            string no = Refused(nearHorse);
+                            if (no != null) { Say(no); GUI.color = Color.white; return; }
+                            if (grain > 0) grain--; else RanchWallet.Add(RanchTrailCare.Grain, -1);
+                            bool was = nearHorse.Trust >= 0.999f;
+                            nearHorse.Befriend(0.3f, 1f);
+                            nearHorse.Eat(4f);
+                            Say(nearHorse.Trust >= 0.999f ? who + " eats the grain from your hand. It will let you ride." + (was ? "" : "  " + RanchWallet.Earn(40, 25)) : who + " takes the grain. Stroke it some more, or offer a treat.");
                         }
                     }
                 }
@@ -1413,13 +1512,20 @@ namespace Ranch
                     Say((nearHorse.Needs != null ? nearHorse.Needs.displayName : "The horse") + " follows you. Let go in a stall or out at grass.");
                 }
                 // A tamed wild horse not yet home: send it to a free stall from wherever it is (B634).
+                // In the left column, so the Brush button in the same row never hides it (B1330).
                 if (nearHorse.wild && nearHorse.Tamed && !nearHorse.AtRanch && leading == null &&
-                    Ranch.RanchHud.Button(ActionRect(1), "Send to stall", buttonStyle)) { SendHome(nearHorse); GUI.color = Color.white; return; }
+                    Ranch.RanchHud.Button(RanchHud.ActionSlot(1, 1), "Send to stall", buttonStyle)) { SendHome(nearHorse); GUI.color = Color.white; return; }
                 // Near the barn, a horse of yours can be sent to its stall by itself (B411); the treat button gives way there.
                 var sendTo = nearHorse.Stabling ? null : StallFor(nearHorse, false);
                 // A horse of yours standing in a stall can be brought out onto the aisle (B454).
                 bool bringOut = sendTo == null && !nearHorse.Stabling && nearHorse.Tamed && nearHorse.InStall;
-                if (bringOut && Ranch.RanchHud.Button(ActionRect(3), "Bring out", buttonStyle))
+                // Or straight out to the pasture (B1218).
+                if (bringOut && RanchPasture.Home != null && Ranch.RanchHud.Button(RanchHud.ActionSlot(3, 1), "To pasture", buttonStyle))
+                {
+                    if (leading == nearHorse) leading = null;
+                    if (nearHorse.TurnOut()) Say((nearHorse.Needs != null ? nearHorse.Needs.displayName : "The horse") + " walks out to the pasture.");
+                }
+                else if (bringOut && Ranch.RanchHud.Button(ActionRect(3), "Bring out", buttonStyle))
                 {
                     if (leading == nearHorse) leading = null;
                     if (nearHorse.LeaveStall()) Say((nearHorse.Needs != null ? nearHorse.Needs.displayName : "The horse") + " walks out of the stall.");
@@ -1440,7 +1546,7 @@ namespace Ranch
                     if (nearHorse.wild && !nearHorse.Tamed)
                     {
                         bool was = nearHorse.Trust >= 0.999f;
-                        nearHorse.Befriend(0.3f, 1f);
+                        nearHorse.Befriend(0.5f, 1f);          // a treat wins it over fastest (B1410)
                         Say(nearHorse.Trust >= 0.999f ? name + " takes the treat and trusts you now." + (was ? "" : "  " + RanchWallet.Earn(40, 25)) : name + " takes the treat from your hand.");
                     }
                     else

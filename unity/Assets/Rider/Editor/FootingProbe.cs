@@ -17,6 +17,7 @@ namespace Rider.EditorTools
             try { Water(); } catch (Exception e) { Debug.LogWarning("[Footing] water probe failed: " + e.Message); }
             try { Ice(); } catch (Exception e) { Debug.LogWarning("[Footing] ice probe failed: " + e.Message); }
             try { Hop(player); } catch (Exception e) { Debug.LogWarning("[Footing] jump probe failed: " + e.Message); }
+            try { HorseJump(player); } catch (Exception e) { Debug.LogWarning("[Footing] horse jump probe failed: " + e.Message); }
         }
 
         static void Water()
@@ -61,6 +62,45 @@ namespace Rider.EditorTools
             World.WorldIce.SetAll(false);
             foreach (var w in ponds)                      // leave the scene as it was: the sheets come back in winter
                 foreach (var mc in w.GetComponents<MeshCollider>()) UnityEngine.Object.DestroyImmediate(mc);
+            Physics.SyncTransforms();
+        }
+
+        // B1223: a ridden horse jumps a log, a fence-high rail, but not a wall, out on the land.
+        static void HorseJump(RanchPlayer player)
+        {
+            var horse = UnityEngine.Object.FindFirstObjectByType<RanchHorse>();
+            if (horse == null || player == null) return;
+            // Stand the horse where the player starts (open ground), facing the same way.
+            var ht = horse.transform;
+            Vector3 keepPos = ht.position;
+            Quaternion keepRot = ht.rotation;
+            var cc = horse.GetComponent<CharacterController>();
+            bool ccOn = cc != null && cc.enabled;
+            if (cc != null) cc.enabled = false;
+            ht.SetPositionAndRotation(player.transform.position + player.transform.right * 3f, Quaternion.LookRotation(Vector3.ProjectOnPlane(player.transform.forward, Vector3.up)));
+            var mask = typeof(RanchHorse).GetField("layerMask", BindingFlags.NonPublic | BindingFlags.Instance);
+            object keepMask = mask != null ? mask.GetValue(horse) : null;
+            if (mask != null) mask.SetValue(horse, ~0);
+            var t = horse.transform;
+            Vector3 fwd = t.forward; fwd.y = 0f; fwd.Normalize();
+            float at = horse.JumpDistance;
+            foreach (var (name, h, thick) in new[] { ("log", 0.5f, 0.5f), ("fence", 1.2f, 0.15f), ("wall", 2.4f, 0.3f) })
+            {
+                var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                box.name = "FootingProbe_horse_" + name;
+                Vector3 c = t.position + fwd * at;
+                c.y = World.WorldSea.GroundAt(c) + h * 0.5f;
+                box.transform.position = c;
+                box.transform.rotation = Quaternion.LookRotation(fwd);
+                box.transform.localScale = new Vector3(3f, h, thick);
+                Physics.SyncTransforms();
+                bool ok = horse.FindWildJump(out float top);
+                Debug.Log($"[Footing] horse jump over a {h:F2} m {name} {at:F1} m ahead: {(ok ? "yes, height " + top.ToString("F2") + " m" : "no")}");
+                UnityEngine.Object.DestroyImmediate(box);
+            }
+            if (mask != null) mask.SetValue(horse, keepMask);
+            ht.SetPositionAndRotation(keepPos, keepRot);
+            if (cc != null) cc.enabled = ccOn;
             Physics.SyncTransforms();
         }
 
