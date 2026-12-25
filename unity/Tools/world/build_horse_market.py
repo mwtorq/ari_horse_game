@@ -795,6 +795,9 @@ def drive_traders(m):
         m.box("t_iron", (6.6, ym, 0.3), (0.7, 2.4, 0.6))
         m.box("t_water", (6.6, ym, 0.56), (0.6, 2.3, 0.02))
         m.box("t_trim", (6.6, ym, 0.61), (0.76, 2.46, 0.04))
+    # B1084: three horses for sale tied at the rails, heads to the rail, so the lane has horses in it as well
+    for yy in (-30.0, -24.0, -2.0):
+        slot(4.4, yy, 1.0, 0.0)
 
 
 def gate(m):

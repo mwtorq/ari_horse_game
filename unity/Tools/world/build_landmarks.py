@@ -4850,7 +4850,7 @@ def lm_courthouse_in(m):
     m.box("t_trim", (0, 6.0, Z + 1.22), (1.8, 1.8, 0.08))
     # the great hall dressed (Blender check: tall bare walls): wood panelling to 3 m with a rail, plaster pilasters,
     # a cornice, "HALL OF JUSTICE" in gold on the back wall, two tall windows of daylight and marble slab floors
-    tile_floor(m, -7.8, 7.8, y0, y1, Z + 0.02, step=1.6)
+    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.6, grout="t_wood_old", dots="g_black")   # stone over the whole hall
     for sx in (-1, 1):
         xi = sx * 7.78
         segs_ = [(y0, 0.8), (3.2, 8.8), (11.2, y1)]
@@ -4876,7 +4876,7 @@ def lm_courthouse_in(m):
         m.cyl("g_gold", (s * 0.7, 6.0, Z + 2.85), 0.22, 0.04, sides=10)
         m.box("g_gold", (s * 0.7, 6.0, Z + 3.1), (0.02, 0.02, 0.4))
     benches(m, -3.0, -2.0, Z, 2, gap=6.0)
-    rug(m, 0, 2.0, Z, 3.0, 14.0, "t_red", "g_gold")
+    runner(m, 0, 2.0, Z, 3.0, 14.0, field="t_red")                         # patterned, not a flat red sheet
     # courtroom (right): judge's bench up a step, witness stand, jury box, rail and gallery benches
     m.box("t_wood", (14.0, y1 - 1.4, Z + 0.25), (8.0, 2.6, 0.5))
     m.box("t_wood", (14.0, y1 - 1.8, Z + 1.0), (5.0, 0.9, 1.5))
