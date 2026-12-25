@@ -183,13 +183,23 @@ namespace Economy
             float ang = a < 0f ? Mathf.Lerp(35f, -35f, -a) : Mathf.Lerp(35f, 118f, a);     // handle from straight up
             Vector3 handle = (Quaternion.AngleAxis(ang, right) * up).normalized;            // butt to head
             Vector3 low = a < 0f ? Vector3.Lerp(waist + fwd * 0.32f + up * 0.12f, shoulder + up * 0.18f - fwd * 0.05f, -a)
-                                 : Vector3.Lerp(waist + fwd * 0.32f + up * 0.12f, waist + fwd * 0.42f + up * 0.02f, a);
+                                 : Vector3.Lerp(waist + fwd * 0.32f + up * 0.12f, waist + fwd * 0.34f + up * 0.16f, a);
             Vector3 high = low + handle * 0.3f;
-            Reach(armL, foreL, handL, low, -right - up * 0.3f);
-            Reach(armR, foreR, handR, high, right - up * 0.3f);
+            for (int k = 0; k < 3; k++)                  // a few passes settle the reach where the rig has twist bones
+            {
+                Reach(armL, foreL, handL, low, -right - up * 0.3f);
+                Reach(armR, foreR, handR, high, right - up * 0.3f);
+            }
+            if (!Application.isPlaying)                  // editor stills: say how close the hands came
+                Debug.Log($"[Economy] pick swing t {t:F2}: human {anim.isHuman}, bones {Nm(armL)}/{Nm(foreL)}/{Nm(handL)} {Nm(armR)}/{Nm(foreR)}/{Nm(handR)}, " +
+                          $"left hand {(handL != null ? Vector3.Distance(handL.position, low) : -1f):F2} m off, right {Vector3.Distance(handR.position, high):F2} m off, " +
+                          $"arm {(armR != null && foreR != null ? Vector3.Distance(armR.position, foreR.position) : -1f):F2}+{(foreR != null ? Vector3.Distance(foreR.position, handR.position) : -1f):F2} m, " +
+                          $"shoulder to grip {(armR != null ? Vector3.Distance(armR.position, high) : -1f):F2} m, root scale {transform.lossyScale.x:F2}");
             // the butt end sticks out 7 cm past the low hand
             pick.SetPositionAndRotation(low - handle * 0.07f, Quaternion.LookRotation(Vector3.Cross(right, handle), handle));
         }
+
+        static string Nm(Transform t) => t != null ? t.name : "none";
 
         /// <summary>Two-bone reach: bends upper and lower so end reaches target, the elbow toward pole.</summary>
         static void Reach(Transform upper, Transform lower, Transform end, Vector3 target, Vector3 pole)
