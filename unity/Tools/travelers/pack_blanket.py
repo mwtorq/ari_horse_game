@@ -38,11 +38,11 @@ if "--roll" in sys.argv[2:]:
         inside = np.clip((0.56 - d) / 0.06, 0, 1) * np.clip((d - 0.12) / 0.1, 0, 1)   # not at the stripes, not at the tip
         v = v * (1 - 0.5 * groove * inside) * (1 + 0.08 * lip * inside)
     # The blanket's outer edge, running the length of the roll where the last layer ends.
-    side = (yy > 0.25) & (yy < 0.75)
-    du = np.mod(xx - 0.3 + 0.5, 1.0) - 0.5
-    edge = np.clip(1 - np.abs(du) / 0.012, 0, 1) * side
-    shade = np.clip(1 - np.abs(du + 0.03) / 0.035, 0, 1) * side * (du < 0)
-    v = v * (1 - 0.35 * edge) * (1 - 0.1 * shade)
+    side = np.clip((yy - 0.14) / 0.03, 0, 1) * np.clip((0.86 - yy) / 0.03, 0, 1)   # out to where the coil starts
+    du = np.mod(xx - 0.8 + 0.5, 1.0) - 0.5      # on the top of the roll, where a rider sees it
+    edge = np.clip(1 - np.abs(du) / 0.018, 0, 1) * side
+    shade = np.clip(1 - np.abs(du + 0.045) / 0.05, 0, 1) * side * (du < 0)    # the layer underneath, in its shadow
+    v = v * (1 - 0.55 * edge) * (1 - 0.2 * shade)
 img = np.repeat(np.clip(v * 255, 0, 255).astype(np.uint8)[:, :, None], 3, axis=2)
 Image.fromarray(img).save(sys.argv[1])
 print("wrote", sys.argv[1])

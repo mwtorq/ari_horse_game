@@ -15,7 +15,7 @@ namespace Market
         public const int Slot = 8;                    // row of the three-dot list, under "Training" (row 7, training thread)
         public static bool IsOpen { get; private set; }
 
-        static readonly string[] StatNames = { "Speed", "Jump", "Turn", "Obedience", "Calm" };
+        static readonly string[] StatNames = { "Speed", "Jump", "Turn", "Obedience", "Calm", "Dressage" };
 
         class Row { public RanchHorse horse; public string head, stats, tail, noSale; public int worth; }
 

@@ -47,7 +47,12 @@ namespace Ranch
         /// <summary>True while the horse is afloat in deep water.</summary>
         public bool Swimming { get; private set; }
         const float SwimBack = 1.42f;                 // height of the back above the hooves
-        float sea, seaAt;
+        float sea, seaAt, seaSurface;
+        // Grip underfoot (Rider.Footing): 1 on ground, low on ice, where the horse slides (B1221).
+        float grip = 1f, gripAt;
+        Vector3 slideVel;
+        /// <summary>True while the horse stands or moves on ice.</summary>
+        public bool OnIce => grip < 1f;
 
         public HorseNeeds Needs { get; private set; }
 
@@ -673,6 +678,7 @@ namespace Ranch
             {
                 seaAt = Time.time + 0.4f;
                 sea = RanchWater.SurfaceDepth(transform.position);
+                seaSurface = sea > 0.01f ? Mathf.Max(0f, RanchWater.Surface(transform.position)) : 0f;   // a lake's or a river's, inland (B1222)
             }
             Swimming = sea > RanchWater.SwimDepth && !Jumping;
             // In the water a steep bank must not trap the horse: it can climb out anywhere short of a wall.
@@ -719,6 +725,11 @@ namespace Ranch
                 if (amble <= 0f) amble = Random.Range(0.45f, 0.8f);
                 want *= amble;
             }
+            if ((Ridden || Speed > 0.1f) && Time.time >= gripAt)
+            {
+                gripAt = Time.time + 0.25f;
+                grip = Swimming || Jumping ? 1f : Rider.Footing.Grip(transform.position, transform);
+            }
             float rate = want > Speed ? 2.6f : 4.2f;
             if (!Ridden && Time.time >= fleeUntil) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
             if (route != null) rate = want > Speed ? 1.6f : 2.2f;
@@ -742,6 +753,8 @@ namespace Ranch
             // Rating into a barrel: a hard turn at a lope or gallop checks the pace to about 70% (B1215).
             if (BarrelTurns && Ridden && Gait >= 3 && !Jumping) want *= Mathf.Lerp(1f, 0.7f, Mathf.InverseLerp(0.4f, 1f, Mathf.Abs(steer)));
             if (HeldAtStart) want = 0f;
+            // On ice the horse picks up pace and pulls up about three times slower, and cannot sit down to a hard halt.
+            if (grip < 1f) { rate *= 0.32f; halting = false; }
             Speed = Mathf.MoveTowards(Speed, want, rate * dt);
 
             // Tight at a walk, wide at a gallop. A halted horse can still pivot slowly.
@@ -792,13 +805,21 @@ namespace Ranch
             fallSpeed -= 18f * dt;
             if (Swimming)
             {
-                // The sea is at height 0. Hold the back at the surface with a slow bob; the sea bed stops the
-                // body while the water is still shallow enough to stand in.
-                float level = -SwimBack + Mathf.Sin(Time.time * 1.8f) * 0.05f;
+                // Hold the back at the water's surface (the sea's at 0, or a lake's or a river's inland) with a slow
+                // bob; the bed stops the body while the water is still shallow enough to stand in.
+                float level = seaSurface - SwimBack + Mathf.Sin(Time.time * 1.8f) * 0.05f;
                 fallSpeed = Mathf.Clamp((level - transform.position.y) * 3f, -2.5f, 2.5f);
             }
             Vector3 before = transform.position;
-            body.Move(fwd * step + Vector3.up * fallSpeed * dt);
+            // On ice the horse keeps sliding the way it was going: its travel turns toward its heading slowly.
+            Vector3 travel = fwd * step;
+            if (grip < 1f && !Jumping && !Swimming)
+            {
+                slideVel = Vector3.MoveTowards(slideVel, fwd * (step / dt), 14f * grip * dt);
+                travel = slideVel * dt;
+            }
+            else slideVel = fwd * (step / dt);
+            body.Move(travel + Vector3.up * fallSpeed * dt);
             // Over a crest or down a steep grade the controller can lose the ground for a few frames and drift down
             // through the air (the floating look on tundra hills). Within 0.6 m, set the hooves straight back down.
             if (!body.isGrounded && !Jumping && !Swimming && fallSpeed <= 0f && SnapToGround(0.6f)) fallSpeed = -2f;

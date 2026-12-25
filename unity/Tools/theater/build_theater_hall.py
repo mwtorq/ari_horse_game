@@ -107,6 +107,15 @@ def backdrop_texture():
     brace = hay & ((np.abs((mx / 0.7) - ((mz - 6.3) / 0.65)) < 0.12) | (np.abs((mx / 0.7) + ((mz - 6.3) / 0.65)) < 0.12))
     white |= brace & (np.abs(mx) < 0.7)
     wall = np.where(white[..., None], trim * shade[..., None] * (0.92 + 0.08 * boards / np.maximum(boards.max(), 1e-3)), wall)
+    # depth: the gable trim's shadow along under the roof edge, the door frame's shadow on the boards beside it,
+    # and the corners of the front turning away from the light
+    line_w = eave + (peak - eave) * (1 - np.abs(mx) / half)
+    soffit = np.clip(1.0 - (line_w - mz) / 0.55, 0, 1) * inside
+    jamb = np.clip(1.0 - (np.abs(mx) - 2.85) / 0.35, 0, 1) * (np.abs(mx) >= 2.85) * (mz < 4.6)
+    head = np.clip(1.0 - (mz - 4.45) / 0.3, 0, 1) * (mz >= 4.45) * (np.abs(mx) < 3.0)
+    turn = np.clip((np.abs(mx) - (half - 0.9)) / 0.9, 0, 1)
+    dark = 1.0 - 0.45 * soffit - 0.25 * np.maximum(jamb, head) - 0.18 * turn
+    wall = wall * np.clip(dark, 0.3, 1.0)[..., None]
     opening = (np.abs(mx) < 2.6) & (mz < 4.2)
     wall = np.where(opening[..., None], np.array([0.05, 0.04, 0.035]), wall)    # cut away in the cloth anyway
     region = img[Z(peak):Z(0), X(-half):X(half)]

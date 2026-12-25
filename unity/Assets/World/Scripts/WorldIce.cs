@@ -13,6 +13,10 @@ namespace World
         public Material ice;
         float nextCheck;
         bool frozen;
+        MeshCollider sheet;
+
+        /// <summary>True while the pond is iced over (winter).</summary>
+        public bool Frozen => frozen;
 
         void Update()
         {
@@ -29,6 +33,31 @@ namespace World
             var mr = GetComponent<MeshRenderer>();
             var m = freeze ? ice : water;
             if (mr != null && m != null && mr.sharedMaterial != m) mr.sharedMaterial = m;
+            // Frozen, the pond bears weight: people and horses walk out on the ice (and slide on it, Rider.Footing),
+            // where open water has them wade or swim (B1221, B1222). The sheet is the pond's own surface, both faces.
+            if (freeze && sheet == null) sheet = MakeSheet();
+            if (sheet != null) sheet.enabled = freeze;
+        }
+
+        MeshCollider MakeSheet()
+        {
+            var mf = GetComponent<MeshFilter>();
+            if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) return null;
+            var src = mf.sharedMesh;
+            var tris = src.triangles;
+            var both = new int[tris.Length * 2];
+            for (int i = 0; i < tris.Length; i += 3)
+            {
+                both[i] = tris[i]; both[i + 1] = tris[i + 1]; both[i + 2] = tris[i + 2];
+                both[tris.Length + i] = tris[i]; both[tris.Length + i + 1] = tris[i + 2]; both[tris.Length + i + 2] = tris[i + 1];
+            }
+            var mesh = new Mesh { name = src.name + "_Ice" };
+            mesh.indexFormat = src.indexFormat;
+            mesh.vertices = src.vertices;
+            mesh.triangles = both;
+            var mc = gameObject.AddComponent<MeshCollider>();
+            mc.sharedMesh = mesh;
+            return mc;
         }
 
         /// <summary>Freezes or thaws every pond at once (the editor's winter stills).</summary>
