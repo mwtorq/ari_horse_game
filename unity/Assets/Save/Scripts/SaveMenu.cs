@@ -198,7 +198,10 @@ namespace Saves
             if (screen == Screen.Hidden)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.8f);
-                if (Ranch.RanchHud.Button(MenuButtonRect(safe), "Menu", button)) Show(Screen.Title);
+                // Hidden under the world map and under any open panel (B1441).
+                var menuR = MenuButtonRect(safe);
+                if (!Ranch.RanchHud.PageCovers && !HorseChapter.UiLook.HudSpace.UnderPanel(menuR)
+                    && Ranch.RanchHud.Button(menuR, "Menu", button)) Show(Screen.Title);
                 GUI.color = Color.white;
                 DrawNotice(safe);
                 return;

@@ -10,6 +10,17 @@ using UnityEngine;
 /// </summary>
 public static class GameScreen
 {
+    // Android: the system's Back, Home and Recents bar stays on screen, and the game lays out above it through
+    // safeArea (B1449, user Dec 25 2026: "Android bottom 3 buttons ... not accessible from app without dropping down
+    // from top"). iOS has no such bar: its home indicator and notch stay as they are.
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void KeepSystemBar()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        UnityEngine.Screen.fullScreen = false;
+#endif
+    }
+
     static bool simulated;
     static int simW, simH;
     static float simDpi;

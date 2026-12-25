@@ -114,20 +114,15 @@ namespace Ranch
             if (open) DrawPage();
         }
 
+        Vector2 scroll;
+
         void DrawPage()
         {
-            int f = Mathf.Max(13, RanchHud.FontBase / 32);
+            // Words and buttons at the HUD's own sizes, so the leather buttons keep their round ends (B1448).
+            int f = Mathf.Max(16, RanchHud.FontBase / 28);
             button.fontSize = f; label.fontSize = Mathf.Max(11, Mathf.RoundToInt(f * 0.85f)); left.fontSize = label.fontSize;
             title.fontSize = Mathf.RoundToInt(f * 1.2f);
-            float w = RanchHud.PanelWidth(0.5f), u = f * 2.2f;
-            float h = Mathf.Min(GameScreen.height * 0.86f, u * (7.3f + Mathf.Min(highs.Count, 10) * 0.55f));
-            var p = new Rect((GameScreen.width - w) * 0.5f, (GameScreen.height - h) * 0.5f, w, h);
-            GUI.color = new Color(0.08f, 0.06f, 0.05f, 0.86f);
-            Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            float pad = f * 0.8f, y = p.y + pad;
-            RanchHud.Label(new Rect(p.x, y, w, u), "Memory", title);
-            y += u;
+            float w = RanchHud.PanelWidth(0.5f), u = f * 2.2f, pad = f * 0.8f;
             int foot = RanchMemory.FootprintMb(), free = RanchMemory.AvailableMb();
             string now = foot > 0 ? $"In use now: {foot} MB" + (free > 0 ? $", {free} MB more allowed" : "") : "In use now: not readable on this device";
             now += $"\nDevice: {SystemInfo.deviceModel}, {SystemInfo.systemMemorySize} MB" + $"\nHere: {area}";
@@ -137,23 +132,37 @@ namespace Ranch
             now += "\nSound: " + RanchAudio.Report();
             string crash = KeptCrash();
             if (!string.IsNullOrEmpty(crash)) now += "\nLast crash: " + crash;
-            float th = label.CalcHeight(new GUIContent(now), w - pad * 2f);
-            RanchHud.Label(new Rect(p.x + pad, y, w - pad * 2f, th), now, label);
-            y += th + pad * 0.5f;
-            RanchHud.Label(new Rect(p.x + pad, y, w - pad * 2f, u * 0.6f), "Highest in each place:", left);
-            y += u * 0.6f;
             var list = new List<KeyValuePair<string, int>>(highs);
             list.Sort((a, b) => b.Value.CompareTo(a.Value));
-            float bottom = p.yMax - u * 1.2f - pad;
+            float th = label.CalcHeight(new GUIContent(now), w - pad * 2f);
+            float bh = Mathf.Max(u, RanchHud.ButtonBase * 0.075f, 48f);
+            float bodyH = th + pad * 0.5f + u * 0.6f + list.Count * u * 0.55f;
+            // As tall as its words need, up to most of the screen; past that the words scroll with a finger above
+            // the buttons, on a solid page, so nothing runs over the buttons or onto the bare game view (B1448).
+            float h = Mathf.Min(GameScreen.height * 0.86f, pad + u + bodyH + pad + bh + pad);
+            var p = new Rect((GameScreen.width - w) * 0.5f, (GameScreen.height - h) * 0.5f, w, h);
+            GUI.color = new Color(0.08f, 0.06f, 0.05f, 0.94f);
+            Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            float y = p.y + pad;
+            RanchHud.Label(new Rect(p.x, y, w, u), "Memory", title);
+            y += u;
+            var view = new Rect(p.x + pad, y, w - pad * 2f, Mathf.Max(u, p.yMax - bh - pad * 2f - y));
+            scroll = RanchHud.BeginScroll(view, scroll, new Rect(0f, 0f, view.width, bodyH));
+            float ly = 0f;
+            RanchHud.Label(new Rect(0f, ly, view.width, th), now, label);
+            ly += th + pad * 0.5f;
+            RanchHud.Label(new Rect(0f, ly, view.width, u * 0.6f), "Highest in each place:", left);
+            ly += u * 0.6f;
             foreach (var kv in list)
             {
-                if (y + u * 0.55f > bottom) break;
-                RanchHud.Label(new Rect(p.x + pad * 1.5f, y, w - pad * 3f, u * 0.55f), $"{kv.Value} MB  {kv.Key}", left);
-                y += u * 0.55f;
+                RanchHud.Label(new Rect(pad * 0.5f, ly, view.width - pad, u * 0.55f), $"{kv.Value} MB  {kv.Key}", left);
+                ly += u * 0.55f;
             }
+            RanchHud.EndScroll();
             float bw = (w - pad * 3f) * 0.5f;
-            if (RanchHud.Button(new Rect(p.x + pad, p.yMax - u - pad, bw, u), "Reset highs", button)) { highs.Clear(); PlayerPrefs.DeleteKey(Key); }
-            if (RanchHud.Button(new Rect(p.x + pad * 2f + bw, p.yMax - u - pad, bw, u), "Close", button)) open = false;
+            if (RanchHud.Button(new Rect(p.x + pad, p.yMax - bh - pad, bw, bh), "Reset highs", button)) { highs.Clear(); PlayerPrefs.DeleteKey(Key); }
+            if (RanchHud.Button(new Rect(p.x + pad * 2f + bw, p.yMax - bh - pad, bw, bh), "Close", button)) open = false;
         }
 
         // The save code's kept crash line (B1400), by reflection like the other links to it.
