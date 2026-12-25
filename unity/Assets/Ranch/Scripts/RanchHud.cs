@@ -66,6 +66,22 @@ namespace Ranch
         /// <summary>How wide a centered panel may be: its usual share of the screen, or nearly all of a narrow one.</summary>
         public static float PanelWidth(float share) => GameScreen.width * (Narrow ? Mathf.Max(share, 0.94f) : share);
 
+        /// <summary>A panel of this size, centered on the screen but kept inside the area clear of the notch and the
+        /// system bars, where it fits: on Android the Back, Home and Recents bar lies over the bottom of the game, so a
+        /// centered tall page put its Close under the bar, where taps go to the phone (Memory's Close, build 2559).</summary>
+        public static Rect Centered(float w, float h)
+        {
+            var s = GameScreen.safeArea;
+            float top = GameScreen.height - s.yMax, bottom = GameScreen.height - s.y;
+            float x = (GameScreen.width - w) * 0.5f, y = (GameScreen.height - h) * 0.5f;
+            if (w <= s.width) x = Mathf.Clamp(x, s.x, s.xMax - w);
+            if (h <= bottom - top) y = Mathf.Clamp(y, top, bottom - h);
+            return new Rect(x, y, w, h);
+        }
+
+        /// <summary>The height a panel may take: the area clear of the notch and the system bars.</summary>
+        public static float SafeHeight => GameScreen.safeArea.height;
+
         /// <summary>True when the screen is too narrow for the clock and the coins to share the top row.</summary>
         public static bool Narrow => GameScreen.width < GameScreen.height * 1.15f;
 
@@ -391,13 +407,17 @@ namespace Ranch
             pos.y = Mathf.Clamp(pos.y, 0f, most);
             // Rows get the list's whole width (B1430); a narrower list is counted and fails the HUD stills.
             if (content.width < view.width - 1f) HorseChapter.UiLook.HudSpace.Problem("list rows narrower than their list", view);
-            var at = GUI.BeginScrollView(view, pos, content, false, false, GUIStyle.none, GUIStyle.none);
+            // A plain clip moved by the scroll, not GUI.BeginScrollView: a scroll view adds a scroll bar's controls
+            // when its rows are taller than the list, and a page sized to its rows (Memory) sat right at that edge,
+            // so the bar came and went between frames. That renumbered every button after the list, so a tap that
+            // began on Close ended on another number and did nothing (Memory's Close, build 2559).
+            GUI.BeginClip(view, new Vector2(-Mathf.Round(pos.x), -Mathf.Round(pos.y)), Vector2.zero, false);
             HorseChapter.UiLook.HudSpace.ListBegin();
-            return at;
+            return pos;
         }
 
         /// <summary>Ends a list begun with BeginScroll.</summary>
-        public static void EndScroll() { HorseChapter.UiLook.HudSpace.ListEnd(); GUI.EndScrollView(); }
+        public static void EndScroll() { HorseChapter.UiLook.HudSpace.ListEnd(); GUI.EndClip(); }
 
         /// <summary>The next free status row of a given height, across the screen.</summary>
         public static Rect Row(float height)
