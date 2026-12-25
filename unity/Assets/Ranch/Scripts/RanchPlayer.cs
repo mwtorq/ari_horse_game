@@ -419,6 +419,33 @@ namespace Ranch
                 : sent + (sent == 1 ? " horse is" : " horses are") + " going to the stalls." + (noStall > 0 ? "  " + noStall + " had no free stall." : ""));
         }
 
+        /// <summary>At bedtime (RanchClock.SleepUntilMorning, any bed, inn or camp): every horse of yours is stood in its
+        /// stall for the night (B1217). Away from home, the horse you ride, lead or keep within 60 m stays with you.</summary>
+        public void StableForNight()
+        {
+            if (RanchBarn.Home == null) return;
+            var all = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None);
+            Vector3 toBarn = RanchBarn.Home.transform.position - transform.position;
+            toBarn.y = 0f;
+            bool away = toBarn.magnitude > 150f;
+            int put = 0;
+            foreach (var h in all)
+            {
+                if (h == null || !h.Tamed || (h.wild && !h.AtRanch) || h.InStall) continue;
+                if (h.gameObject.name.StartsWith("MerHorse")) continue;
+                if (away && (h == mount || h == leading || (h.transform.position - transform.position).magnitude < 60f)) continue;
+                if (h == mount) continue;
+                RanchStall stall = h.StallNumber > 0 ? RanchStall.Numbered(h.StallNumber) : null;
+                if (stall == null) stall = StallFor(h, false);
+                if (stall == null) continue;
+                if (h.StallNumber != stall.number) h.TakeStall(stall);
+                if (leading == h) { leading = null; }
+                h.PutInStall(stall);
+                put++;
+            }
+            if (put > 0) Debug.Log($"[Ranch] bedtime: {put} horses stood in their stalls for the night");
+        }
+
         /// <summary>The stall a horse of yours would be sent to: its own, or else the nearest one no other horse has.
         /// Only offered near the barn (inside it when asked so), and not while the horse already stands in it.</summary>
         /// <summary>A bonded wild horse leaves its herd and goes to the first free stall in the home barn.</summary>
