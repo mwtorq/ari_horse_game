@@ -279,17 +279,31 @@ def sale_hall(m):
         m.beam("g_black", (px, yf - 0.3, 3.9), (px, yf - 0.95, 4.15), 0.05)
         m.cyl("g_black", (px, yf - 1.0, 3.85), 0.26, 0.2, sides=12, r1=0.05)
         m.box("lamp_bulb", (px, yf - 1.0, 3.84), (0.2, 0.2, 0.04))
-    # B1355: a small canopy on iron brackets over each of the two side doors onto the drive, with a lamp, and a
-    # stone step at the threshold
-    for dy in (y0 + 9.0, cy + 10.0):
-        m.box("t_roof_green", (x1 + 0.95, dy, 4.15), (2.0, 4.6, 0.1), rot=(0, math.radians(14), 0))
-        m.box("t_white", (x1 + 1.93, dy, 3.93), (0.05, 4.6, 0.18), rot=(0, math.radians(14), 0))   # fascia
+    # B1355, B1358: a timber porch over each of the two side doors onto the drive, big enough to read from the
+    # drive: a green roof on two posts with knee braces, a white fascia with the door's name, a lamp and a stone step
+    D_, W_ = 3.4, 6.2
+    ang = math.atan2(0.75, D_)
+    for dy, word in ((y0 + 9.0, "SALE RING"), (cy + 10.0, "OFFICE")):
+        zi, zo = 4.55, 4.55 - 0.75
+        m.box("t_roof_green", (x1 + D_ / 2, dy, (zi + zo) / 2 + 0.06), (D_ / math.cos(ang) + 0.2, W_, 0.1), rot=(0, ang, 0))
+        m.box("t_timber", (x1 + D_ / 2, dy, (zi + zo) / 2), (D_ / math.cos(ang), W_ - 0.1, 0.03), rot=(0, ang, 0))
+        m.box("t_white", (x1 + D_ + 0.08, dy, zo - 0.2), (0.07, W_ + 0.05, 0.45))                         # fascia
+        L["text_yaw"](m, word, x1 + D_ + 0.13, dy, zo - 0.2, 0.26, "g_black", yaw=math.pi / 2, depth=0.02)
+        m.box("t_wood", (x1 + 0.06, dy, zi - 0.1), (0.12, W_, 0.2))                                         # ledger
         for e in (-1, 1):
-            m.beam("g_black", (x1 + 0.05, dy + e * 2.0, 3.6), (x1 + 1.7, dy + e * 2.0, 4.0), 0.05)
-            m.beam("g_black", (x1 + 0.05, dy + e * 2.0, 4.3), (x1 + 1.7, dy + e * 2.0, 4.0), 0.04)
-        m.cyl("g_black", (x1 + 0.6, dy, 3.75), 0.22, 0.16, sides=10, r1=0.05)
-        m.box("lamp_bulb", (x1 + 0.6, dy, 3.74), (0.18, 0.18, 0.04))
-        m.box("t_stone", (x1 + 0.4, dy, 0.06), (0.8, 3.8, 0.12))
+            px, py = x1 + D_ - 0.1, dy + e * (W_ / 2 - 0.2)
+            m.box("t_wood", (px, py, (zo - 0.4) / 2), (0.18, 0.18, zo - 0.4))                               # post
+            m.box("t_stone", (px, py, 0.12), (0.32, 0.32, 0.24))
+            m.box("t_wood", ((x1 + px) / 2, py, zo - 0.35), (D_ - 0.1, 0.14, 0.2))                          # beam to wall
+            m.beam("t_wood", (px, py - e * 0.05, zo - 1.3), (px, py - e * 0.75, zo - 0.45), 0.09)          # knee brace
+            m.beam("t_wood", (px - 0.05, py, zo - 1.3), (px - 0.75, py, zo - 0.45), 0.09)
+        for k in range(5):
+            ry = dy - W_ / 2 + 0.3 + k * (W_ - 0.6) / 4
+            m.beam("t_wood", (x1 + 0.1, ry, zi - 0.05), (x1 + D_, ry, zo - 0.05), 0.08)
+        m.cyl("g_black", (x1 + 1.2, dy, zi - 0.65), 0.24, 0.18, sides=12, r1=0.06)
+        m.box("g_black", (x1 + 1.2, dy, zi - 0.35), (0.02, 0.02, 0.3))
+        m.box("lamp_bulb", (x1 + 1.2, dy, zi - 0.66), (0.2, 0.2, 0.04))
+        m.box("t_stone", (x1 + 0.45, dy, 0.07), (0.9, 3.8, 0.14))
     # --- inside: packed earth floor, open trusses, the ring, the stands, the auctioneer's box, the sale office
     m.box("t_yard", (cx, cy, 0.01), (W - 2 * T, D - 2 * T, 0.02))             # packed earth, pale and matte
     for k in range(9):                                                 # king-post trusses
