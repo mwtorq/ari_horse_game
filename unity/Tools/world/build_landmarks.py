@@ -6006,8 +6006,8 @@ def lm_theater_in(m):
     m.box("sl_white", (0, -20.55, 5.6), (22, 0.08, 1.05))
     m.box("g_gold", (0, -20.56, 6.16), (22.2, 0.06, 0.06))
     m.box("g_gold", (0, -20.56, 5.04), (22.2, 0.06, 0.06))
-    text(m, "GRAND THEATER", 0, -20.62, 5.84, 0.4, "g_black", depth=0.03, font="limelight")
-    text(m, "HORSE SHOWS NIGHTLY", 0, -20.62, 5.3, 0.26, "t_red", depth=0.03, font="limelight")
+    text(m, "GRAND THEATER", 0, -20.62, 5.83, 0.5, "g_black", depth=0.03, font="limelight")
+    text(m, "HORSE SHOWS NIGHTLY", 0, -20.62, 5.29, 0.3, "t_red", depth=0.03, font="limelight")
     for k in range(23):
         m.box("lamp_bulb", (-11 + k, -20.56, 6.38), (0.18, 0.05, 0.18))
         m.box("lamp_bulb", (-11 + k, -20.56, 4.82), (0.18, 0.05, 0.18))

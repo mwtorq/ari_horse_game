@@ -1752,7 +1752,7 @@
    "text": "GRAND THEATER",
    "ink": "g_black",
    "back": "sl_white",
-   "hgt": 0.4,
+   "hgt": 0.5,
    "turned": false,
    "contrast": 15.46
   },
@@ -1761,7 +1761,7 @@
    "text": "HORSE SHOWS NIGHTLY",
    "ink": "t_red",
    "back": "sl_white",
-   "hgt": 0.26,
+   "hgt": 0.3,
    "turned": false,
    "contrast": 6.39
   },
