@@ -24,7 +24,7 @@ The live status of each item, by backlog ID, is in [`docs/request-backlog.md`](d
 These are stills rendered by the Unity build itself on CI, not captures from a phone, in the default (realistic) style.
 The first six rows are from run [51388819481](https://github.com/mwtorq/ari_horse_game/actions/runs/51388819481) (December 23, 2026);
 the ranch, house, opening and older town rows below them are from run [50634115913](https://github.com/mwtorq/ari_horse_game/actions/runs/50634115913) (December 20, 2026).
-The Grand Theater row is from run [51631497376](https://github.com/mwtorq/ari_horse_game/actions/runs/51631497376) (December 24, 2026).
+The Grand Theater row is from run [51699339017](https://github.com/mwtorq/ari_horse_game/actions/runs/51699339017) (December 25, 2026).
 Work is still in progress.
 
 | | |
