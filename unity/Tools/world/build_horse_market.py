@@ -130,11 +130,32 @@ def trailer(m, x, y, yaw, paint="t_white"):
     def B(mat, u, v, z, su, sv, sz):
         px, py = P(u, v)
         m.box(mat, (px, py, z), (su, sv, sz), rot=(0, 0, yaw))
-    B(paint, 0.0, 0.0, 1.55, 4.6, 2.05, 2.1)
-    B(paint, 2.55, 0.0, 1.85, 0.6, 1.9, 1.5)                             # nose
+    # B1380: rounded, not a box: the body stops short of the roof and two long rounded edges carry the roof, the
+    # nose is a rounded gooseneck front, with roof vents, slatted vents, a side door, tail lights and ramp hinges
+    ALONG = Matrix.Rotation(yaw, 4, 'Z') @ RY(90) @ Matrix.Translation((0, 0, -2.3))
+    B(paint, 0.0, 0.0, 1.4, 4.6, 2.05, 1.8)
+    B(paint, 0.0, 0.0, 2.45, 4.6, 1.65, 0.3)
+    for v in (-0.82, 0.82):
+        px, py = P(0.0, v)
+        m.cyl(paint, (px, py, 2.3), 0.2, 4.6, sides=10, rot=ALONG)
+    px, py = P(2.15, 0.0)                                                # rounded nose
+    m.cyl(paint, (px, py, 0.55), 1.0, 1.9, sides=20)
+    B("t_pane", 2.85, 0.0, 2.05, 0.5, 1.2, 0.32)                         # front window
+    for u in (-1.2, 0.6):                                                # roof vents
+        B("t_galv", u, 0.0, 2.64, 0.6, 0.5, 0.08)
+        B("t_galv", u - 0.32, 0.0, 2.62, 0.04, 0.5, 0.05)
+    for v in (-1.04, 1.04):
+        for k in range(5):                                               # slatted vents over the stalls
+            B("g_black", -1.6 + k * 0.18, v * 1.003, 2.15, 0.08, 0.03, 0.4)
+        B("t_iron", 1.75, v * 1.003, 1.4, 0.03, 0.03, 1.5) if v > 0 else None   # side door seam
+        B("t_iron", 2.3, v * 1.003, 1.4, 0.03, 0.03, 1.5) if v > 0 else None
+        B("t_iron", 2.05, v * 1.006, 1.4, 0.18, 0.03, 0.04) if v > 0 else None  # handle
+        B("lamp_bulb", -2.32, v * 0.85, 0.75, 0.04, 0.18, 0.1)          # tail lights (red under glow)
+        B("t_red", -2.33, v * 0.85, 0.75, 0.03, 0.22, 0.14)
+        B("t_iron", -2.36, v * 0.6, 0.55, 0.08, 0.12, 0.08)              # ramp hinges
     B("t_iron", 0.0, 0.0, 0.47, 4.7, 2.1, 0.16)                          # chassis rail
     for v in (-1.04, 1.04):
-        B("t_glass", 1.2, v, 2.2, 0.9, 0.04, 0.45)
+        B("t_pane", 1.2, v, 2.15, 0.9, 0.04, 0.4)
         B("t_iron", -1.0, v, 1.15, 3.0, 0.03, 0.08)                     # trim stripe
         B("t_red", -1.0, v, 1.3, 3.0, 0.03, 0.06)
         for u in (-0.55, 0.55):
