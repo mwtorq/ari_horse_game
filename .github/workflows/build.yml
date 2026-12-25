@@ -296,7 +296,8 @@ jobs:
     needs: plan
     if: needs.plan.outputs.unity == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    # 75 minutes, or 115 for [shots: all]: about 1,100 stills take near 60 minutes plus 15 for import and build (B1123).
+    timeout-minutes: ${{ needs.plan.outputs.shots == 'all' && 115 || 75 }}
     # One iOS export per branch at a time; the one in flight always finishes, only the newest waiting builds.
     concurrency:
       group: build-ios-${{ github.ref }}
@@ -357,10 +358,10 @@ jobs:
       - name: Start the memory log
         run: nohup bash unity/Tools/ci/memlog.sh > "$RUNNER_TEMP/memlog.txt" 2>&1 &
 
-      # Exports take 20-30 min, and up to about 45 with all 440 stills; past 70 the step has hung or is swapping,
-      # so stop it before the 75-minute job limit and print the memory log (B1120).
+      # Exports take 20-30 min; past 70 the step has hung or is swapping, so stop it before the 75-minute job limit
+      # and print the memory log (B1120). [shots: all] renders about 1,100 stills, so it gets 110 (B1123).
       - name: Generate scene and export Xcode project
-        timeout-minutes: 70
+        timeout-minutes: ${{ needs.plan.outputs.shots == 'all' && 110 || 70 }}
         uses: game-ci/unity-builder@v5
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
