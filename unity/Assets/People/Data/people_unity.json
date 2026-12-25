@@ -2642,7 +2642,7 @@
   {
    "model": "Townsfolk_Heather",
    "name": "M_Heather_Hair",
-   "baseMap": "Cast_Hair_long01_col.png",
+   "baseMap": "Cast_Hair_punkduck_alpha7_long_col.png",
    "normalMap": "",
    "color": [
     0.36,

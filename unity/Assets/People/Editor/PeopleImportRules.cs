@@ -10,7 +10,7 @@ namespace People.EditorTools
         const string ArtRoot = "Assets/People/Art/";
 
         // Bump when these rules change so a cached Library reimports the people art.
-        public override uint GetVersion() => 10;
+        public override uint GetVersion() => 11;
 
         void OnPreprocessTexture()
         {
@@ -68,8 +68,11 @@ namespace People.EditorTools
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             // Merfolk have a tail instead of legs, so no Humanoid avatar: Generic, with their own Idle and Swim clips.
             bool mer = file.StartsWith("Mer_");
-            mi.animationType = mer ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.Human;
-            mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            // TownHair_<Name>: only a townsfolk's rig and a new hair mesh (Tools/people/hair_swap.py). PeopleBuilder moves
+            // the mesh onto the person's own bones, so it needs no avatar and no clips of its own.
+            bool hairOnly = file.StartsWith("TownHair_");
+            mi.animationType = mer || hairOnly ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.Human;
+            mi.avatarSetup = hairOnly ? ModelImporterAvatarSetup.NoAvatar : ModelImporterAvatarSetup.CreateFromThisModel;
             bool hasClips = mer || file.StartsWith("Rider_") || file.StartsWith("Townsfolk_") || assetPath.Contains("/Animations/") || assetPath.Contains("/Before/");
             mi.importAnimation = hasClips;
             mi.resampleCurves = true;

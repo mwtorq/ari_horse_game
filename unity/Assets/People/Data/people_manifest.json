@@ -3680,7 +3680,7 @@
     "smoothness": 0.2
    },
    "M_Heather_Hair": {
-    "base": "Cast_Hair_long01_col.png",
+    "base": "Cast_Hair_punkduck_alpha7_long_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.35,
