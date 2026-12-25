@@ -900,7 +900,7 @@ namespace World.EditorTools
                     // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
                     ("world-ridge-air", new Vector2(3120.0f, -60.0f), new Vector2(3340.0f, 560.0f), 110.0f),
                     ("world-ridge-chapel", new Vector2(3302.0f, 724.0f), new Vector2(3346.0f, 750.0f), 2.0f),
-                    ("world-ridge-churchyard", new Vector2(3330.0f, 790.0f), new Vector2(3346.0f, 760.0f), 2.4f),
+                    ("world-ridge-churchyard", new Vector2(3331.0f, 760.0f), new Vector2(3352.0f, 763.0f), 1.7f),
                     ("world-ridge-chapel-inside", new Vector2(3342.6f, 742.5f), new Vector2(3356.0f, 742.0f), 1.9f),
                     ("world-ridge-winery", new Vector2(3386.0f, 312.0f), new Vector2(3424.0f, 332.0f), 2.2f),
                     ("world-ridge-winery-inside", new Vector2(3418.0f, 330.6f), new Vector2(3432.0f, 330.0f), 1.8f),
@@ -1262,8 +1262,11 @@ namespace World.EditorTools
                     if (who == "Gary" || who == "Bea" || who == "Frank" || who == "Gus")
                     {
                         // B511: the shop front from the street, to show the window displays
-                        var pf = door.position + fwd * 6.5f + Vector3.up * 1.7f;
-                        var qf = door.position - fwd * 1.0f + Vector3.up * 1.6f;
+                        // Bea's street tree stands just right of her door as seen from the street, so her camera steps
+                        // 4.5 m to the left and looks at her sign, left of the door, with the tree off to the side
+                        var frontStep = Vector3.Cross(Vector3.up, fwd).normalized * (who == "Bea" ? 1f : 0f);
+                        var pf = door.position + fwd * 6.5f + frontStep * 4.5f + Vector3.up * 1.7f;
+                        var qf = door.position - fwd * 1.0f + frontStep * 0.6f + Vector3.up * (who == "Bea" ? 2.6f : 1.6f);
                         cam.transform.position = pf;
                         cam.transform.rotation = Quaternion.LookRotation(qf - pf);
                         Render(cam, Path.Combine(dir, "world-shop-front-" + who.ToLowerInvariant() + ".png"), 1600, 900);

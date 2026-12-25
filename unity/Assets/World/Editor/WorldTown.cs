@@ -102,6 +102,8 @@ namespace World.EditorTools
             { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
             // the lodging stall (B1412): weathered gray boards and a rusty tin roof, from the ranch's own textures
             { "t_stallboard", new Spec(RanchTex + "boards_grey_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.92f, 0.90f, 0.86f), 0.08f) },
+            { "t_stallframe", new Spec(RanchTex + "boards_grey_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.55f, 0.45f, 0.36f), 0.06f) },   // sawn, weathered brown posts and rails
+            { "t_stallboard_new", new Spec(RanchTex + "fence_worn_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.64f, 0.51f, 0.38f), 0.06f) },   // a newer board, still tan
             { "t_roof_rust", new Spec(RanchTex + "roof_rust_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.25f, 0.45f) },
             { "t_corr", new Spec(RanchTex + "corrugated_iron_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.35f, 0.6f) },
             { "t_glass", new Spec(null, null, C(0.07f, 0.09f, 0.11f), 0.86f) },
@@ -198,6 +200,8 @@ namespace World.EditorTools
             { "t_litglass_green", new Spec(null, null, C(0.20f, 0.46f, 0.26f), 0.5f) },
             { "t_litglass_pale", new Spec(null, null, C(0.86f, 0.82f, 0.68f), 0.5f) },
             { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.5f, 0f, 0.55f) },   // Hillside Chapel leaded glass, lit from outside (B1021)
+            { "t_moss", new Spec(null, null, C(0.20f, 0.28f, 0.11f), 0.04f) },                    // moss at old headstones' feet (B1021)
+            { "t_lichen", new Spec(null, null, C(0.70f, 0.70f, 0.50f), 0.04f) },                  // pale lichen spots on them
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
