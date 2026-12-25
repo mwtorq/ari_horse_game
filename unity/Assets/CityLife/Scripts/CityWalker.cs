@@ -29,10 +29,16 @@ namespace CityLife
         /// <summary>Busy on the way to or from a bus: nobody else should send them anywhere.</summary>
         public bool OnBusTrip => detour;
 
+        // Waiting at a bus shelter (B1165): about one walker in four who passes a shelter stops there a while, and gets
+        // on if a bus comes.
+        int lastStop = -1;
+        float stopCheckAt, busWaitUntil;
+        public bool WaitingForBus => Time.time < busWaitUntil && !detour;
+
         /// <summary>Walks from here to the bus door and gets on (the walker leaves the street).</summary>
         public void Board(Vector3 door)
         {
-            detour = true; boarding = true; waiting = false; standUntil = 0f;
+            detour = true; boarding = true; waiting = false; standUntil = 0f; busWaitUntil = 0f;
             a = transform.position; b = door; b.y = life.roadY;
             len = Mathf.Max(0.1f, CityLife.Flat(b - a).magnitude);
             s = 0f; cross = true;
@@ -72,7 +78,7 @@ namespace CityLife
         {
             inset = Random.Range(-0.35f, 0.55f);
             from = c0; to = c1;
-            cross = false; waiting = false; standUntil = 0f; detour = false;
+            cross = false; waiting = false; standUntil = 0f; detour = false; busWaitUntil = 0f; lastStop = -1;
             Leg();
             s = len * Mathf.Clamp01(t);
             if (hasVar) { float r = Random.value; anim.SetInteger(WalkVarId, r < 0.5f ? 0 : r < 0.8f ? 1 : 2); }
@@ -111,6 +117,16 @@ namespace CityLife
                 stop = waiting;
             }
             if (Time.time < standUntil) stop = true;
+            if (!detour && !cross && !waiting && Time.time >= stopCheckAt && life.busStops.Length > 0)
+            {
+                stopCheckAt = Time.time + 1f;
+                int at = life.StopNear(transform.position, 3f);
+                if (at >= 0 && at != lastStop)
+                {
+                    lastStop = at;
+                    if (Random.value < 0.25f) { busWaitUntil = Time.time + Random.Range(25f, 70f); standUntil = busWaitUntil; }
+                }
+            }
             if (detour) { anim.SetFloat(SpeedId, 1.15f, 0.15f, Time.deltaTime); return; }
             // The player (or a horse) right in front: wait for them to pass.
             Vector3 f = CityLife.Flat(transform.forward);
