@@ -801,6 +801,10 @@ namespace World.EditorTools
                     ("world-lm-inside-city-hall-mayor", new Vector2(3458.5f, 3512.0f), new Vector2(3465.0f, 3520.0f), 2.8f),
                     ("world-lm-inside-mall-escalator", new Vector2(4044.0f, 3925.2f), new Vector2(4028.0f, 3929.0f), 2.2f),
                     ("world-lm-inside-mall-upper", new Vector2(4031.5f, 3942.0f), new Vector2(4031.5f, 3929.0f), 6.9f),
+                    ("world-lm-inside-gallery", new Vector2(3880.0f, 3564.5f), new Vector2(3894.0f, 3576.0f), 1.7f),          // shop interiors thread passes
+                    ("world-lm-inside-bus-terminal", new Vector2(3967.0f, 3134.5f), new Vector2(3970.5f, 3127.2f), 1.9f),
+                    ("world-lm-inside-tv-tower", new Vector2(2785.5f, 3784.7f), new Vector2(2784.0f, 3796.0f), 2.7f),
+                    ("world-lm-inside-ice-rink-hut", new Vector2(3300.5f, 3780.0f), new Vector2(3307.5f, 3775.2f), 1.9f),
                     ("world-water-copper-pond", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),
                     ("world-water-ranger-pond", new Vector2(-535.6f, 3317.4f), new Vector2(-504.4f, 3359.0f), 2.2f),
                     ("world-water-hollis-pond", new Vector2(2331.5f, 1988.2f), new Vector2(2350.0f, 2012.8f), 3.4f),

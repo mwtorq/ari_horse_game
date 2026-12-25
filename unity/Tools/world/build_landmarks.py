@@ -1074,7 +1074,16 @@ def post_office(m):
     iw, id_ = w - 2 * T, d - 2 * T
     top = F + HALL
     m.box("t_plaster", (0, 0, F + 0.01), (iw, id_, 0.02))                 # pale stone slabs in a dark wood border
-    tile_floor(m, -iw / 2 + 0.6, iw / 2 - 0.6, -id_ / 2 + 0.6, id_ / 2 - 0.6, F + 0.02, step=1.0)
+    tile_floor(m, -iw / 2 + 0.6, iw / 2 - 0.6, -id_ / 2 + 0.6, id_ / 2 - 0.6, F + 0.02, step=1.0, grout="t_wood_old")
+    # small dark slate diamonds at every other tile corner (the old post office floor; the plain pale slabs read as a
+    # bare white floor in the Unity stills), kept off the door runner
+    gx0, gy0 = -iw / 2 + 0.6, -id_ / 2 + 0.6
+    for i in range(2, int(iw - 1.2), 2):
+        for j in range(2, int(id_ - 1.2), 2):
+            x_, y_ = gx0 + i, gy0 + j
+            if abs(x_) < 1.2 and -6.2 < y_ < -0.8:
+                continue
+            m.box("g_black", (x_, y_, F + 0.0315), (0.2, 0.2, 0.003), rot=(0, 0, math.pi / 4))
     for sx in (-1, 1):
         m.box("t_wood_old", (sx * (iw / 2 - 0.3), 0, F + 0.024), (0.6, id_, 0.008))
         m.box("t_wood_old", (0, sx * (id_ / 2 - 0.3), F + 0.024), (iw, 0.6, 0.008))
@@ -1120,7 +1129,8 @@ def post_office(m):
             m.box("t_wood", (x + sx * 1.6, cy, F + 2.0), (1.0, 0.06, 1.6))       # panelled screen beside each window
         for j in range(9):                                                 # the brass grille in the middle
             m.box("g_gold", (x - 0.8 + j * 0.2, cy - 0.04, F + 2.05), (0.02, 0.02, 1.0))
-        m.box("t_white", (x, cy - 0.06, F + 2.75), (1.4, 0.02, 0.3))      # window number card
+        m.box("t_white", (x, cy - 0.06, F + 2.75), (1.4, 0.02, 0.3))      # window card, lettered (no digits in text())
+        text(m, ("STAMPS", "PARCELS", "LETTERS", "MONEY", "INQUIRIES")[k], x, cy - 0.08, F + 2.75, 0.14, "g_black", depth=0.005)
         m.box("g_tan", (x + 0.9, cy - 0.15, F + 1.22), (0.35, 0.25, 0.15))   # a parcel waiting on the counter
     for sx in (-1, 1):                                                    # counter ends back to the walls
         m.box("t_wood", (sx * 11.6, cy + (id_ / 2 - cy) / 2, F + 0.55), (0.8, id_ / 2 - cy, 1.1))
@@ -6329,7 +6339,13 @@ def arena_hall_in(m):
             for q in range(8):
                 m.cyl("t_iron", (xs, y - 1.4 + q * 0.4, 1.3), 0.02, 1.0, sides=6)
             m.box("t_hay", ((xs + xe) / 2, y + 0.8, 0.3), (1.6, 1.2, 0.6))
-            m.cyl("t_blue", (xs - sx * 0.35, y - 1.1, 0.0), 0.2, 0.35, sides=10)
+            # a water bucket hung on a hook inside the stall front (was standing out in the aisle)
+            bx_, by_ = xs + sx * 0.3, y - 1.3
+            m.cyl("t_blue", (bx_, by_, 0.75), 0.17, 0.32, sides=12, r1=0.2)
+            m.cyl("t_white", (bx_, by_, 1.06), 0.19, 0.012, sides=12)               # water surface
+            m.beam("t_iron", (bx_ - 0.19, by_, 1.07), (bx_, by_, 1.25), 0.008)       # wire handle to the hook
+            m.beam("t_iron", (bx_ + 0.19, by_, 1.07), (bx_, by_, 1.25), 0.008)
+            m.box("t_iron", (xs + sx * 0.06, by_, 1.25), (0.08, 0.03, 0.03))
             m.box("t_white", (xs + sx * 0.06, y + 1.0, 1.55), (0.02, 0.4, 0.14))
     m.box("t_hay", (-7.0, y1 - 1.0, 0.5), (1.2, 1.2, 1.0))
     # straw bedding in every stall, a drain down the aisle and a wood floor in the cafe
@@ -6351,7 +6367,7 @@ def arena_hall_in(m):
     m.box("t_plaster", (8.5, y1 - 1.05, 1.13), (6.1, 0.95, 0.06))
     m.box("t_iron", (6.6, y1 - 1.1, 1.45), (0.6, 0.45, 0.6))
     for k in range(3):
-        m.cyl("t_glass", (9.0 + k * 0.9, y1 - 1.1, 1.16), 0.3, 0.35, sides=12)
+        m.cyl("t_pane", (9.0 + k * 0.9, y1 - 1.1, 1.16), 0.3, 0.35, sides=12)          # clear cake domes
     shelves(m, 8.5, y1 - 0.25, 1.3, w=5.0, h=1.6, axis='x', seed=481, n=3)
     for k in range(3):
         cafe_set(m, 5.0 + k * 3.0, -3.0, 0.0)
@@ -6373,7 +6389,7 @@ def arena_hall_in(m):
             m.box("g_leather", (xs - sx * 0.35, y, 1.42), (0.4, 0.55, 0.25))
             m.beam("g_leather", (xs - sx * 0.08, y + 0.35, 1.8), (xs - sx * 0.08, y + 0.35, 1.1), 0.03)
     for my in (-4.5, 4.5):                                               # two rubber mats at the stall ends
-        m.box("g_black", (-7.0, my, 0.03), (2.0, 1.6, 0.02))
+        m.box("g_leather", (-7.0, my, 0.03), (2.0, 1.6, 0.02))         # dark brown rubber (g_black read as a hole)
     m.box("t_green", (-6.5, y1 - 2.6, 0.45), (0.7, 1.1, 0.35))                # wheelbarrow
     m.cyl("g_black", (-6.5, y1 - 3.25, 0.2), 0.2, 0.08, sides=10, rot=RY(90))
     m.beam("t_wood", (-7.6, y1 - 0.4, 0.0), (-7.7, y1 - 0.35, 1.6), 0.025)       # fork and broom against the wall
@@ -6461,11 +6477,12 @@ def park_pavilion_in(m):
         m.box(("t_white", "t_plaster_rose", "g_tan", "g_leather", "t_green")[q], (5.4 + q * 0.3, y1 - 1.0, 0.6 + 0.86), (0.25, 0.4, 0.06))
     for q in range(3):
         m.cyl(("g_cream", "t_plaster_rose", "g_tan")[q], (0.0 + q * 0.8, y1 - 1.1, 0.6 + 1.16), 0.15, 0.12, sides=10)
-        m.cyl("t_glass", (0.0 + q * 0.8, y1 - 1.1, 0.6 + 1.16), 0.18, 0.3, sides=10, r1=0.05)
+        m.cyl("t_pane", (0.0 + q * 0.8, y1 - 1.1, 0.6 + 1.16), 0.18, 0.3, sides=10, r1=0.05)     # clear cake domes
     m.box("t_blue", (-7.0, -2.88, 0.6 + 0.8), (2.2, 0.02, 0.3))
+    text(m, "BOATS  BIKES", -7.0, -2.9, 0.6 + 0.8, 0.16, "t_white", depth=0.005)
     for k in range(3):
         pendant(m, 0.0 + k * 3.2, 0.0, 0.6 + HH, drop=0.9, shade="t_green")
-        m.cyl("t_glass", (0.0 + k * 3.2, 0.0, 0.6 + 0.76), 0.05, 0.2, sides=8)
+        m.cyl("t_pane", (0.0 + k * 3.2, 0.0, 0.6 + 0.76), 0.05, 0.2, sides=8)
         m.cyl(("t_red", "g_gold", "t_plaster_rose")[k], (0.0 + k * 3.2, 0.0, 0.6 + 0.98), 0.08, 0.08, sides=8)
     m.box("t_wood", (-5.2, y1 - 0.3, 0.6 + 1.5), (1.4, 0.3, 0.05))
     for q in range(3):
@@ -6502,6 +6519,11 @@ def park_pavilion_in(m):
     m.box("g_black", (-2.6, ey_, F_ + 1.15), (0.7, 0.04, 0.85), rot=(math.radians(-10), 0, 0))
     for q in range(4):
         m.box("t_white", (-2.6, ey_ - 0.03, F_ + 1.35 - q * 0.16), (0.5, 0.01, 0.04), rot=(math.radians(-10), 0, 0))
+    # third pass: beadboard grooves in the white wainscot on the side walls, and soft shade under the counter
+    for sx, xw in ((-1, x0 + 0.03), (1, x1 - 0.03)):
+        for k in range(1, int((y1 - y0) / 0.16)):
+            m.box("t_trim", (xw - sx * 0.028, y0 + k * 0.16, F_ + 0.55), (0.008, 0.015, 1.06))
+    shade(m, 2.0, y1 - 1.0, F_, 6.0, 0.8, layers=3)
     return w + 6.0, d + 9.6, 0.6 + HH + 2.9
 
 
