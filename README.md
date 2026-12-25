@@ -405,6 +405,7 @@ It must never look blocky, voxel, bubbly or chibi.
 The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame.
 Every shop and business sign has its own lettering and paint that suit the trade, outside and inside: gold leaf on black for the jeweler and the bookshop, western slab letters on weathered boards for the tack and feed stores, scripts on pastel paint for the bakeries and cafés, red-and-white enamel for the diners, clean enamel for the vet and block-shadow slab letters for the general stores, so no two shops in a town look alike.
 The painted trade boards over the shelves, the OPEN, SALE and thank-you cards and the chalkboard menus inside are lettered the same way.
+The city landmarks' signs, from CITY BANK and UNION STATION to the Majestic's tall blade sign and the zoo gate, are cut-out letters in real type that suits each building: a high-contrast serif for the bank and the post office, art deco for the cinema and the Crown Hotel, a script for the carousel and a rounded sans for the aquarium and the pool.
 Every model, texture and sound is free (CC0, CC BY or MIT), the Signika game font and the sign fonts are free under the SIL Open Font License (one, Ultra, under Apache 2.0), and all are credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
 
 A second, brighter **drawn style** is in every download: a "Style" switch on the three-dot list flips between the current look and one with warmer sun, cool soft shade, deeper greens and sky blues, a blue distance haze and cleaner, richer ground, barn and town textures, softer and fuller tree crowns, and a turquoise sea with surf at the shore.
@@ -1072,7 +1073,6 @@ Use those only for testing a branch.
 - iPad memory: the 3 GB iPad crash fixes (land, buildings and people streamed by distance) still await a check on the device.
 - Placing the new city buildings that are built but not yet in the world: the new City Hall, the City Arena's stables and café, the Central Park café, the downtown office tower and the Old Town tavern (B760).
 - Realism work on gaits, jumping and horse faces, and more life in the sea city.
-- Real lettering for the city landmarks' signs (the bank, hotels, cinema, library and others still use one blocky letter style) (B1191).
 - Cloud accounts and saves across devices (scaffold in `accounts-api/`, parked).
 
 The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md), and every request and bug, with its status, is in [`docs/request-backlog.md`](docs/request-backlog.md).
