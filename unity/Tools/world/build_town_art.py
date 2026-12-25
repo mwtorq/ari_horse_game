@@ -1689,6 +1689,7 @@ def cave_system(k):
     import cave_layout
     from mathutils import noise
     L = cave_layout.layout(k)
+    MINE_ = bool(L.get("mine"))
     st = L["stations"]
     NF, NA = 9, 30                                        # floor points across, wall and roof points over the arch
 
@@ -1706,9 +1707,10 @@ def cave_system(k):
                 pts.append(Vector((px, py, fl + bump + 0.3 * max(0.0, abs(u) - 0.7) / 0.3)))
             for i in range(1, NA):
                 a = math.pi * i / NA
-                lat, up = math.cos(a) * w / 2, hgt * math.sin(a) ** 0.7
+                # a mine drift (B1454) is cut square: near-upright walls and a flat back, and less rough
+                lat, up = math.cos(a) * w / 2, hgt * math.sin(a) ** (0.3 if MINE_ else 0.7)
                 q = Vector((x + nx * lat, y + ny * lat, fl + up))
-                k_ = 1 + 0.2 * noise.noise(q * 0.2) + 0.09 * noise.noise(q * 0.75) + 0.07 * noise.noise(q * 2.2)
+                k_ = 1 + (0.45 if MINE_ else 1.0) * (0.2 * noise.noise(q * 0.2) + 0.09 * noise.noise(q * 0.75)) + 0.07 * noise.noise(q * 2.2)
                 # rock strata: layers about 0.8 m high that stick out at their base and cut back above, so the
                 # walls read as fractured bands with ledges instead of a smooth tube (walls only, not the roof)
                 wall = abs(math.cos(a)) ** 0.8
@@ -1926,6 +1928,8 @@ def cave_system(k):
                                py + R * (1 + rnd.uniform(-0.3, 0.2)) * math.sin(2 * math.pi * j / n_), fz)) for j in range(n_)]
         mid = t.bm.verts.new((px, py, fz))
         t._tag([t.bm.faces.new([mid, rim[j], rim[(j + 1) % n_]]) for j in range(n_)], "cave_water")
+    if MINE_:
+        mine_works(t, L, st, rnd)
     dress = t.finish()
     soften(dress, angle=50.0)
     obs.append(dress)
@@ -1946,6 +1950,85 @@ def cave_system(k):
         bpy.context.scene.collection.objects.link(e)
         obs.append(e)
     return obs
+
+
+def mine_works(t, L, st, rnd):
+    """The Gem Mine's workings (B1454): timber sets (two posts, a cap and lagging boards over it) along every drift and
+    in the mouth's own tunnel, rails on sleepers down the main drift, ore carts on them, and the stope furniture
+    (timber stacks, a tool rack, powder crates, a water barrel). Model axes as in cave_system."""
+    def tset(x, y, fl, w, hgt, nx, ny, lag_to=None):
+        half = min(w / 2 - 0.42, 1.95)
+        ch = min(hgt - 0.55, 3.55)
+        ax, ay = -ny, nx                                  # along the drift
+        for sd in (-1, 1):
+            px, py = x + nx * sd * half, y + ny * sd * half
+            t.box("t_timber", (px, py, fl - 0.2 + (ch + 0.2) / 2), (0.26, 0.26, ch + 0.2), rot=(0, 0, math.atan2(ny, nx)))
+            # a wedge block where the cap sits on the post
+            t.box("t_wood_old", (px - nx * sd * 0.05, py - ny * sd * 0.05, fl + ch - 0.12), (0.3, 0.3, 0.1), rot=(0, 0, math.atan2(ny, nx)))
+        t.beam("t_timber", (x - nx * (half + 0.2), y - ny * (half + 0.2), fl + ch + 0.14), (x + nx * (half + 0.2), y + ny * (half + 0.2), fl + ch + 0.14), 0.3, 0.28)
+        if lag_to is not None:                            # lagging boards from this cap to the next one
+            x2, y2 = lag_to
+            for q in range(5):
+                u = (-0.8 + 0.4 * q) * half
+                t.beam("t_wood_old", (x + nx * u, y + ny * u, fl + ch + 0.34), (x2 + nx * u, y2 + ny * u, fl + ch + 0.34), 0.24, 0.06)
+    tim = L["timbers"]
+    for i, (x, y, fl, w, hgt, nx, ny) in enumerate(tim):
+        nxt = tim[i + 1] if i + 1 < len(tim) else None
+        lag = (nxt[0], nxt[1]) if nxt is not None and math.hypot(nxt[0] - x, nxt[1] - y) < 2.8 else None
+        tset(x, y, fl, w, hgt, nx, ny, lag)
+    for j, y in enumerate((1.2, 3.4, 5.6)):               # the mouth's tunnel (4.4 x 4.6), level at the floor
+        tset(0.0, y, 0.0, 4.4, 4.6, 1.0, 0.0, (0.0, y + 2.2))
+    # rails on sleepers from the mouth down the main drift
+    rl = L["rails"]
+    for (x0, y0, f0), (x1, y1, f1) in zip(rl, rl[1:]):
+        for sd in (-0.36, 0.36):
+            t.beam("t_iron", (x0 + sd, y0, f0 + 0.11), (x1 + sd, y1, f1 + 0.11), 0.06, 0.09)
+        for q in range(2):
+            u = q / 2
+            t.box("t_wood_old", (x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, f0 + (f1 - f0) * u + 0.04), (1.15, 0.16, 0.1))
+    for y in (6.5, 7.6):                                  # the rails run out of the mouth onto the yard
+        for sd in (-0.36, 0.36):
+            t.beam("t_iron", (sd, y - 7.6, 0.11), (sd, y - 6.5, 0.11), 0.06, 0.09)
+    def cart(x, y, fl):
+        z = fl + 0.15
+        t.box("t_iron", (x, y, z + 0.2), (0.9, 1.3, 0.12))                       # chassis
+        for sx in (-0.38, 0.38):
+            for sy in (-0.42, 0.42):
+                t.cyl("t_iron", (x + sx, y + sy, z + 0.02), 0.17, 0.07, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        t.box("t_wood_old", (x, y, z + 0.3), (0.86, 1.2, 0.06))
+        for sx in (-1, 1):                                                         # flared iron-bound sides
+            t.box("t_wood_old", (x + sx * 0.5, y, z + 0.58), (0.06, 1.24, 0.6), rot=(0, math.radians(sx * -12), 0))
+            t.box("t_iron", (x + sx * 0.56, y, z + 0.86), (0.05, 1.28, 0.05))
+        for sy in (-1, 1):
+            t.box("t_wood_old", (x, y + sy * 0.62, z + 0.58), (1.0, 0.06, 0.6), rot=(math.radians(sy * 12), 0, 0))
+        for q in range(7):                                                         # ore heaped in it
+            t.lathe("cave_wall", [(Vector((x + rnd.uniform(-0.3, 0.3), y + rnd.uniform(-0.4, 0.4), z + 0.36)), 0.18),
+                                  (Vector((x + rnd.uniform(-0.3, 0.3), y + rnd.uniform(-0.4, 0.4), z + 0.72)), 0.1)], sides=6, jitter=0.25)
+    for s_ in (23.5, 57.0):                               # in the stopes, past the walk check's 22 m and out of the way
+        i = min(len(rl) - 1, int(s_ / cave_layout_step()))
+        cart(rl[i][0], rl[i][1], rl[i][2])
+    # stope furniture by the walls of the first stope
+    (cx, cy, cr), fl = L["chambers"][0], _floor_at(st, *L["chambers"][0][:2])
+    for q in range(6):                                                             # a stack of spare timbers
+        t.box("t_timber", (cx - cr + 1.6, cy - 2.0 + (q % 3) * 0.3, fl + 0.13 + (q // 3) * 0.27), (0.26, 3.2, 0.26))
+    for q in range(3):                                                             # powder crates
+        t.box("t_wood_old", (cx + cr - 1.5, cy + 2.4 - q * 0.7, fl + 0.22 + 0.44 * (q == 1)), (0.6, 0.55, 0.44))
+    t.cyl("t_wood_old", (cx + cr - 1.6, cy - 2.2, fl), 0.34, 0.9, sides=12)       # water barrel
+    t.cyl("t_iron", (cx + cr - 1.6, cy - 2.2, fl + 0.15), 0.35, 0.05, sides=12)
+    t.cyl("t_iron", (cx + cr - 1.6, cy - 2.2, fl + 0.72), 0.35, 0.05, sides=12)
+    rx, ry = cx - cr + 1.3, cy + 2.6                                               # tool rack with picks and shovels
+    for sy in (-0.7, 0.7):
+        t.box("t_timber", (rx, ry + sy, fl + 0.8), (0.12, 0.12, 1.6))
+    t.box("t_timber", (rx, ry, fl + 1.45), (0.12, 1.6, 0.1))
+    for q in range(3):
+        hy = ry - 0.45 + q * 0.45
+        t.beam("t_wood", (rx + 0.1, hy, fl + 0.1), (rx + 0.1, hy, fl + 1.42), 0.045)
+        t.box("t_iron", (rx + 0.1, hy, fl + 1.5), (0.06, 0.62, 0.07))
+
+
+def cave_layout_step():
+    import cave_layout
+    return cave_layout.STEP
 
 
 def _floor_at(st, x, y):
@@ -5572,7 +5655,7 @@ def shop_parts(ob):
 def export_caves():
     clear()
     export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf"), open_back=True), "CaveMouthOpen")
-    for k in range(1, 7):
+    for k in range(1, 8):                                 # 7 is the Gem Mine (cave_layout.MINE, B1454)
         clear()
         export(cave_system(k), "CaveSystem%d" % k, smooth=True)
 
