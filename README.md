@@ -402,6 +402,7 @@ The look is judged against the concept art in [`media/`](media/), above all the 
 Every model, texture and sound is free (CC0, CC BY or MIT), the Signika font is free under the SIL Open Font License, and all are credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
 
 A second, brighter **drawn style** is in every download: a "Style" switch on the three-dot list flips between the current look and one with warmer sun, cool soft shade, deeper greens and sky blues, a blue distance haze and cleaner, richer ground, barn and town textures, softer and fuller tree crowns, and a turquoise sea with surf at the shore.
+Switching styles takes a few seconds, so the button reads "Changing style..." at once and ignores extra taps until the new look is in place.
 Horse and people models stay as they are; they only take the softer light.
 The drawn style adds drawn shading with a rim light on scenery, horses and people, drawn leaf clumps, grass and flowers, a drawn sky with cloud banks, banded sea color, and surfaces repainted as flat, crisp dabs of color.
 Tree crowns are painted leaf clumps, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are painted in soft pink-beige planes.
