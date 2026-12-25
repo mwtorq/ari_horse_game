@@ -249,6 +249,14 @@ namespace CameraView
             // the saddle): hanging branches hid the rider in a wood (CI run 51709494024).
             nearClip = Mathf.Lerp(nearClip, woods ? Mathf.Clamp(dist - 1.9f, 0.1f, 2.6f) : 0.1f, 1f - Mathf.Exp(-6f * dt));
             if (nearClip > dist - 1.7f) nearClip = Mathf.Max(0.1f, dist - 1.7f);       // never clip the horse or rider
+            if (nearClip > 0.15f)
+            {
+                // Nor the ground at the bottom of the screen (run 51712914132 showed sky through the clipped ground
+                // under a camera 1 m up): the nearest ground in view is about 1.4 x the camera's height away.
+                Vector3 at = focus + d * dist;
+                float up = Physics.Raycast(at, Vector3.down, out RaycastHit g, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? g.distance : 6f;
+                nearClip = Mathf.Min(nearClip, Mathf.Max(0.1f, up * 1.3f));
+            }
             lookLift = Mathf.Lerp(lookLift, woods ? -0.35f : 0f, ease);
             lookAhead = Mathf.Lerp(lookAhead, woods ? 6f : 0f, ease);
             return focus + d * dist;
