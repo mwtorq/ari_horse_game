@@ -22,6 +22,9 @@ namespace HorseChapter.UiLook
         // Open panels (B1424): a box behind words that takes 15% to 90% of the screen, such as Memory or the Bag.
         static readonly List<Rect> panels = new List<Rect>();
         static readonly List<Rect> panelsBuilding = new List<Rect>();
+        // GUI.depth of the screen that drew each panel this pass: a button drawn from a screen further back (the
+        // main HUD, depth 0, behind the Horses list at -12) is behind the panel whatever order IMGUI calls them in.
+        static readonly List<int> depthsBuilding = new List<int>();
         static readonly List<Rect> building = new List<Rect>();
         static readonly List<Placed> moved = new List<Placed>();
         // Words already written this frame: later words keep off them too (text on text, B1233).
@@ -42,20 +45,29 @@ namespace HorseChapter.UiLook
             // turn, so a label drawn before a button of a later screen still knows where that button is).
             // Each pass over the screens (layout, then drawing) places its words afresh.
             var type = Event.current != null ? Event.current.type : EventType.Repaint;
-            if (type != lastType) { lastType = type; moved.Clear(); written.Clear(); shifted.Clear(); }
-            if (frame == Time.frameCount) return;
+            bool newFrame = frame != Time.frameCount;
+            if (type != lastType || newFrame)
+            {
+                // Each pass (layout, a tap, drawing) learns afresh which panels it has drawn so far: in the game the
+                // drawing pass paints the screens behind a panel before it, so whatever the layout pass found must
+                // not make those count as the panel's own (B1235: buttons showed behind Horses and Training).
+                // A drawing pass that drew no panel means the panel closed.
+                if (panelsBuilding.Count > 0 || lastType == EventType.Repaint) { panels.Clear(); panels.AddRange(panelsBuilding); }
+                panelsBuilding.Clear(); depthsBuilding.Clear();
+                lastType = type; moved.Clear(); written.Clear(); shifted.Clear();
+            }
+            if (!newFrame) return;
             frame = Time.frameCount;
             if (building.Count > 0) { buttons.Clear(); buttons.AddRange(building); }
             building.Clear();
-            panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear();
             moved.Clear(); written.Clear(); shifted.Clear();
         }
 
         /// <summary>Editor HUD stills: forget everything and start a frame drawn by hand.</summary>
-        public static void BeginStill() { InList = 0; panels.Clear(); panelsBuilding.Clear(); buttons.Clear(); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); frame = Time.frameCount; }
+        public static void BeginStill() { InList = 0; panels.Clear(); panelsBuilding.Clear(); depthsBuilding.Clear(); buttons.Clear(); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); frame = Time.frameCount; }
 
         /// <summary>Editor HUD stills: the buttons found by the first pass count for the second.</summary>
-        public static void NextPass() { panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear(); buttons.Clear(); buttons.AddRange(building); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); }
+        public static void NextPass() { panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear(); depthsBuilding.Clear(); buttons.Clear(); buttons.AddRange(building); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); }
 
         /// <summary>Lists open now (RanchHud.BeginScroll / EndScroll). Their rows are drawn in the list's own
         /// coordinates, so they are neither moved nor hidden by screen place (the theater horse list drew empty).</summary>
@@ -171,7 +183,11 @@ namespace HorseChapter.UiLook
         // Only notices and blurbs move: not full panels, and not text inside a scroll view or a scaled group.
         // Words and boxes inside an open panel are laid out by that panel and stay where it put them (moving a job
         // row's card off its own Take job button shuffled the whole city jobs page); a clash there is reported.
-        static bool Movable(Rect r) => Plain && r.width * r.height < GameScreen.width * GameScreen.height * 0.2f && !InPanel(r);
+        /// <summary>A full-screen page that lays out its own words (the world map) sets this while it draws:
+        /// nothing on it moves, and a clash is only reported.</summary>
+        public static bool Hold;
+
+        static bool Movable(Rect r) => !Hold && Plain && r.width * r.height < GameScreen.width * GameScreen.height * 0.2f && !InPanel(r);
 
         static bool InPanel(Rect r)
         {
@@ -192,10 +208,12 @@ namespace HorseChapter.UiLook
             // Drawn after an open panel's backdrop and inside it (or by its edge, as its Close): the panel's own.
             // Anything else, outside it or drawn before it (the screen underneath: the clock showed through the
             // city jobs page), stays hidden.
-            foreach (var p in panelsBuilding)
+            int depth = Depth;
+            for (int i = 0; i < panelsBuilding.Count; i++)
             {
+                var p = panelsBuilding[i];
                 var near = new Rect(p.x - m, p.y - m, p.width + m * 2f, p.height + m * 2f);
-                if (near.Contains(r.min) && near.Contains(r.max)) return false;
+                if (near.Contains(r.min) && near.Contains(r.max) && depth <= depthsBuilding[i]) return false;
             }
             HiddenCount++;
             return true;
@@ -214,11 +232,15 @@ namespace HorseChapter.UiLook
         /// <summary>Things hidden behind an open panel this run, for the HUD stills' log.</summary>
         public static int HiddenCount { get; private set; }
 
+        static int Depth { get { try { return GUI.depth; } catch (System.Exception) { return 0; } } }
+
         static void Panel(Rect r)
         {
             if (!Plain) return;
             float share = r.width * r.height / Mathf.Max(1f, GameScreen.width * GameScreen.height);
-            if (share >= 0.15f && share <= 0.9f && !panelsBuilding.Contains(r)) panelsBuilding.Add(r);
+            // Up to nearly the whole screen (the Horses list fills most of an upright phone, B1235); a box over all
+            // of it is a fade, not a panel.
+            if (share >= 0.15f && share < 0.985f && !panelsBuilding.Contains(r)) { panelsBuilding.Add(r); depthsBuilding.Add(Depth); }
         }
 
         /// <summary>The place for a box behind words (RanchHud.Shape with a plain backdrop).</summary>
@@ -238,7 +260,7 @@ namespace HorseChapter.UiLook
         public static Rect Place(Rect r)
         {
             Roll();
-            if (!Plain || !OnButton(r, out _)) return r;
+            if (Hold || !Plain || !OnButton(r, out _)) return r;
             var to = Free(r, r, null, null);
             if (to != r) Moves++;
             return to;

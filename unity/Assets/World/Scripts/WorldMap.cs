@@ -188,6 +188,7 @@ namespace World
 
         readonly System.Collections.Generic.List<int> cluster = new System.Collections.Generic.List<int>();     // found places under one tap
         readonly System.Collections.Generic.List<Rect> labelRects = new System.Collections.Generic.List<Rect>();
+        readonly System.Collections.Generic.List<Rect> markerRects = new System.Collections.Generic.List<Rect>();
         readonly Rect[] labelTry = new Rect[4];         // where a name may go round its marker
 
         Rect ClusterRect(Rect box, float u)
@@ -605,8 +606,11 @@ namespace World
             if (!IsOpen) { DrawMap(); return; }
             Ranch.RanchHud.Cover();
             Ranch.RanchHud.MenuDraws(true);
+            // The map lays out its own names round their squares; nothing on it is moved by the HUD's free-space
+            // search (that put the title and names on top of places, B1235), and a clash still fails the HUD stills.
+            HorseChapter.UiLook.HudSpace.Hold = true;
             try { DrawMap(); }
-            finally { Ranch.RanchHud.MenuDraws(false); }
+            finally { Ranch.RanchHud.MenuDraws(false); HorseChapter.UiLook.HudSpace.Hold = false; }
         }
 
         void DrawMap()
@@ -705,6 +709,7 @@ namespace World
             }
 
             labelRects.Clear();
+            markerRects.Clear();
             // two passes: every marker first, then the names on top (the chosen place first, so it always gets its name)
             for (int pi = 0; pi < places.Length; pi++)
             {
@@ -721,6 +726,7 @@ namespace World
                     GUI.color = Color.white;
                     Ranch.RanchHud.Shape(new Rect(s.x - d - 4f, s.y - d - 4f, 2f * d + 8f, 2f * d + 8f), pixel);
                 }
+                markerRects.Add(new Rect(s.x - d - 1f, s.y - d - 1f, 2f * d + 2f, 2f * d + 2f));
                 GUI.color = new Color(0f, 0f, 0f, 0.85f);
                 Ranch.RanchHud.Shape(new Rect(s.x - d - 1f, s.y - d - 1f, 2f * d + 2f, 2f * d + 2f), pixel);
                 GUI.color = can ? new Color(1f, 0.92f, 0.55f, 1f) : new Color(0.72f, 0.72f, 0.7f, 1f);
@@ -759,6 +765,9 @@ namespace World
                         r = labelTry[ti];
                         clash = false;
                         for (int q = 0; q < labelRects.Count && !clash; q++) clash = labelRects[q].Overlaps(r);
+                        // nor on another place's square (B1235: names sat on the City and Racetrack squares)
+                        for (int q = 0; q < markerRects.Count && !clash; q++)
+                            clash = markerRects[q].Overlaps(r) && !markerRects[q].Contains(s);
                     }
                 if (clash) continue;                                  // no room on any side: its name is in the list a tap opens
                 labelRects.Add(r);

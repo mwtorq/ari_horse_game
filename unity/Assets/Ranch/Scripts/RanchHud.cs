@@ -181,6 +181,10 @@ namespace Ranch
         /// screens' OnGUI run in.</summary>
         public static void CoverForStill(bool on) { stillCovered = on; }
 
+        /// <summary>A full-screen page (the world map) covers the game now, whoever is asking. The save menu's own
+        /// Menu button checks it, since that menu's words always draw (B1235: Menu showed behind the world map).</summary>
+        public static bool PageCovers => stillCovered || Time.unscaledTime < coveredUntil;
+
         static bool storyDrawing;
         /// <summary>Called by the opening story around its own drawing: true before, false after.</summary>
         public static void StoryDraws(bool on) { storyDrawing = on; }
