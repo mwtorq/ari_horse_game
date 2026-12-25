@@ -4154,6 +4154,79 @@ def lm_library_in(m):
     return 41, 32, 17.8
 
 
+ROSE_Z, ROSE_R = 13.4, 2.7          # the cathedral's rose window: centre height and radius (B1267)
+
+
+def cathedral_glass(m):
+    """B1267 (Unity stills: a checkerboard of flat colour squares and a dark rose half hidden by the vault): medieval
+    glass drawn unlit so it reads as lit from outside. Each lancet has a deep blue field in lead cames, a ruby and gold
+    border, three round medallions and a pointed head; the rose is a wheel of twelve petals in stone tracery."""
+    lit = {"b": "t_litglass_blue", "r": "t_litglass_red", "g": "t_litglass_gold", "n": "t_litglass_green",
+           "p": "t_litglass_pale"}
+    WY = [-6, 1, 8, 22]
+    for y in WY:
+        for sx in (-1, 1):
+            x = sx * 9.1
+            m.box("g_black", (sx * 9.13, y, 10.0), (0.02, 2.1, 8.0))       # lead between the panes
+            for r in range(16):                                    # field: 0.44 m panes on a 0.5 m pitch
+                for c in range(4):
+                    edge = c in (0, 3) or r == 0
+                    k = ("g" if r % 4 == 0 else "r") if edge else ("b" if (r * 7 + c * 3 + y) % 6 else "n")
+                    m.box(lit[k], (x, y - 0.75 + c * 0.5, 6.25 + r * 0.5), (0.03, 0.44, 0.44))
+            for i, zc in enumerate((7.6, 10.1, 12.6)):            # medallions: a gold ring, a scene in red and green
+                rot = RY(90 * -sx)
+                m.cyl(lit["g"], (sx * 9.08, y, zc), 0.78, 0.02, sides=20, rot=rot)
+                m.cyl(lit["r" if i % 2 == 0 else "n"], (sx * 9.06, y, zc), 0.64, 0.02, sides=20, rot=rot)
+                m.cyl(lit["g"], (sx * 9.04, y, zc + 0.14), 0.26, 0.02, sides=14, rot=rot)   # a halo over a pale face
+                m.cyl(lit["p"], (sx * 9.03, y, zc + 0.12), 0.16, 0.02, sides=12, rot=rot)
+                m.box(lit["b" if i % 2 == 0 else "r"], (sx * 9.035, y, zc - 0.25), (0.01, 0.34, 0.42))   # a robe
+            # the pointed head: an equilateral arch from z 14.0, the liner courses step in round it
+            for j in range(12):
+                h0, h1 = 14.0 + j * 0.15, 14.0 + (j + 1) * 0.15
+                hh = (h0 + h1) / 2 - 14.0
+                half = -1.05 + math.sqrt(2.1 ** 2 - hh * hh)
+                if half <= 0.04:
+                    half = 0.0
+                if half > 0.0:
+                    m.box("g_black", (sx * 9.13, y, (h0 + h1) / 2), (0.02, 2 * half, 0.15))
+                    for c in range(max(1, int(2 * half / 0.5 + 0.5))):
+                        n = max(1, int(2 * half / 0.5 + 0.5))
+                        wpane = 2 * half / n
+                        m.box(lit["g" if j > 8 else ("r" if c in (0, n - 1) else "b")],
+                              (x, y - half + wpane * (c + 0.5), (h0 + h1) / 2), (0.03, wpane - 0.06, 0.12))
+    # the liner courses round the heads (the plain liner above z 14 is cut away for them in lm_cathedral_in)
+    # the rose: dark backing, twelve petals and an inner ring of lit glass, stone spokes and rings over them
+    Y = -15.12
+    rx = RXq(90)
+    m.cyl("g_black", (0, Y - 0.02, ROSE_Z), ROSE_R, 0.02, sides=32, rot=rx)
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        cx, cz = math.cos(a) * 1.85, ROSE_Z + math.sin(a) * 1.85
+        m.cyl(lit["b" if k % 2 else "r"], (cx, Y - 0.005, cz), 0.62, 0.02, sides=14, rot=rx)
+        m.cyl(lit["g"], (cx, Y + 0.0, cz), 0.22, 0.02, sides=10, rot=rx)
+        a2 = a + math.pi / 12
+        m.cyl(lit["n" if k % 3 == 0 else "b"], (math.cos(a2) * 2.35, Y - 0.005, ROSE_Z + math.sin(a2) * 2.35), 0.24, 0.02, sides=10, rot=rx)
+        ci, ciz = math.cos(a) * 0.85, ROSE_Z + math.sin(a) * 0.85
+        m.cyl(lit["r" if k % 2 == 0 else "g"], (ci, Y - 0.005, ciz), 0.3, 0.02, sides=10, rot=rx)
+    m.cyl(lit["g"], (0, Y, ROSE_Z), 0.45, 0.02, sides=16, rot=rx)
+    m.cyl(lit["p"], (0, Y + 0.005, ROSE_Z), 0.2, 0.02, sides=12, rot=rx)
+    S = "t_plaster_ochre"                                          # sandstone tracery like the vault ribs
+    for rr, t in ((ROSE_R + 0.05, 0.22), (1.25, 0.12), (0.5, 0.09)):
+        for k in range(32 if rr > 2 else 20):
+            n = 32 if rr > 2 else 20
+            a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+            m.beam(S, (math.cos(a0) * rr, Y + 0.05, ROSE_Z + math.sin(a0) * rr),
+                   (math.cos(a1) * rr, Y + 0.05, ROSE_Z + math.sin(a1) * rr), t)
+    for k in range(12):
+        a = 2 * math.pi * k / 12 + math.pi / 12
+        m.beam(S, (math.cos(a) * 0.5, Y + 0.05, ROSE_Z + math.sin(a) * 0.5),
+               (math.cos(a) * ROSE_R, Y + 0.05, ROSE_Z + math.sin(a) * ROSE_R), 0.1)
+    m.box("t_trim", (0, -15.1, ROSE_Z - ROSE_R - 0.3), (7.0, 0.16, 0.2))  # a string course under the wheel
+    for sx in (-1, 1):                                             # the nave walls' cut ends at the crossing, plastered
+        for yy in (9.98, 10.02, 21.98, 22.02):
+            m.box("t_plaster", (sx * 9.6, yy, 8.0), (0.84, 0.04, 16.0))
+
+
 @landmark("LmCathedral", "St. Mary's Cathedral")
 def lm_cathedral_in(m):
     S, T = "t_stone", 0.8
@@ -4185,8 +4258,8 @@ def lm_cathedral_in(m):
         m.cyl("t_iron", (x, -17, 46.4), 0.08, 2.5, sides=6)
         for z in (12, 22):
             m.box("t_glass", (x, -21.05, z), (1.6, 0.08, 4.5))
-    m.cyl("t_glass", (0, -16.05, 16.0), 3.2, 0.12, sides=24, rot=RXq(90))
-    m.cyl("t_glass", (0, -15.15, 16.0), 3.2, 0.06, sides=24, rot=RXq(90))   # the rose window seen from inside
+    m.cyl("t_glass", (0, -16.05, ROSE_Z), ROSE_R, 0.12, sides=24, rot=RXq(90))   # the rose window outside (B1267: lowered
+    # under the vault, so the whole wheel shows from the nave; inside it is lit glass in stone tracery, below)
     wall_x(m, S, -16.5, -4.0, 4.0, 0.0, 11.0, 1.2, [(0.0, 3.2, 6.0)])     # the west porch with the open door
     for k in range(5):                                             # lancet windows down the nave, buttresses between
         y = -6 + 7 * k
@@ -4231,29 +4304,15 @@ def lm_cathedral_in(m):
             m.beam("g_gold", (0, y, 10.35), (math.cos(a) * 1.4, y + math.sin(a) * 1.4, 10.0), 0.03)
         m.cyl("g_gold", (0, y, 9.95), 1.45, 0.06, sides=24)
     # realism pass: stained glass in the lancets and the rose window, saints in niches, a stone font
-    SG = ("t_red", "t_blue", "g_gold", "t_green", "lamp_glass", "t_blue")
-    for k in range(5):
-        if k == 3:
-            continue
-        y = -6 + 7 * k
-        for sx in (-1, 1):
-            # small panes in lead cames (B760 realism): a dark backing shows between 0.44 m panes on a 0.5 m pitch
-            m.box("g_black", (sx * 9.13, y, 10.0), (0.02, 2.0, 8.0))
-            for r in range(16):
-                for c in range(4):
-                    m.box(SG[(r * 3 + c * 5 + k + (r // 4) * 2) % 6], (sx * 9.1, y - 0.75 + c * 0.5, 6.25 + r * 0.5), (0.03, 0.44, 0.44))
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        m.box(SG[k % 6], (math.cos(a) * 1.9, -15.1, 16.0 + math.sin(a) * 1.9), (1.1, 0.03, 1.1), rot=(0, -a, 0))
-    m.cyl("g_gold", (0, -15.12, 16.0), 0.7, 0.03, sides=16, rot=RXq(90))
+    cathedral_glass(m)                                             # B1267: lit stained glass, pointed heads, the rose
     for sx in (-1, 1):
         for y in (2.5, 16.5):
             m.box("t_plaster", (sx * 9.4, y, 3.0), (0.8, 1.4, 0.3))
             m.cyl("t_white", (sx * 9.4, y, 3.15), 0.25, 1.5, sides=10, r1=0.18)
             m.cyl("t_white", (sx * 9.4, y, 4.65), 0.15, 0.3, sides=10)
-    m.cyl("t_stone", (3.5, -13.0, 0.0), 0.35, 0.9, sides=10)
-    m.cyl("t_stone", (3.5, -13.0, 0.9), 0.7, 0.25, sides=14, r1=0.75)
-    m.cyl("t_water", (3.5, -13.0, 1.14), 0.62, 0.02, sides=14)
+    m.cyl("t_stone", (2.6, -11.6, 0.0), 0.35, 0.9, sides=10)            # the font, clear of the south tower pier
+    m.cyl("t_stone", (2.6, -11.6, 0.9), 0.7, 0.25, sides=14, r1=0.75)
+    m.cyl("t_water", (2.6, -11.6, 1.16), 0.62, 0.02, sides=14)
     # dressed stone inside (Unity stills showed rough fieldstone): plaster ashlar liners with string courses, the
     # lancets left open, and stone shafts rising between them
     L = "t_plaster"
@@ -4262,7 +4321,16 @@ def lm_cathedral_in(m):
         xi = sx * 9.17
         for (ya, yb) in ((-15.18, 10.0), (22.0, 27.18)):
             m.box(L, (xi, (ya + yb) / 2, 3.0), (0.04, yb - ya, 6.0))
-            m.box(L, (xi, (ya + yb) / 2, 15.8), (0.04, yb - ya, 3.6))
+            m.box(L, (xi, (ya + yb) / 2, 16.7), (0.04, yb - ya, 1.8))
+            for j in range(12):                                    # B1267: courses stepping round the pointed heads
+                h0 = 14.0 + j * 0.15
+                hh = h0 + 0.075 - 14.0
+                half = max(0.0, -1.05 + math.sqrt(2.1 ** 2 - hh * hh))
+                half = half if half > 0.04 else 0.0
+                cuts = [ya] + sum([[w - half, w + half] for w in WY if ya < w < yb and half > 0], []) + [yb]
+                for i in range(0, len(cuts), 2):
+                    if cuts[i + 1] - cuts[i] > 0.02:
+                        m.box(L, (xi, (cuts[i] + cuts[i + 1]) / 2, h0 + 0.075), (0.04, cuts[i + 1] - cuts[i], 0.15))
             cuts = [ya] + sum([[w - 1.05, w + 1.05] for w in WY if ya < w < yb], []) + [yb]
             for i in range(0, len(cuts), 2):
                 if cuts[i + 1] - cuts[i] > 0.05:
@@ -4278,7 +4346,29 @@ def lm_cathedral_in(m):
     m.box(L, (0, 16.0, 15.8), (18.4, 12.0, 0.4))                         # the crossing ceiling under the transept roof
     for yy in (10.2, 21.8):
         m.box("t_trim", (0, yy, 15.4), (18.4, 0.4, 0.5))
-    front_band(m, L, 18.3, -15.17, 0.0, 12.6, 0.04, [(0.0, 3.2, 6.0)])
+    front_band(m, L, 18.3, -15.17, 0.0, ROSE_Z - ROSE_R - 0.25, 0.04, [(0.0, 3.2, 6.0)])
+    # B1267: above the door band, the west wall liner is cut in thin courses round the rose window's opening
+    z, zt = ROSE_Z - ROSE_R - 0.25, 17.6
+    while z < zt - 1e-3:
+        h = min(0.25, zt - z)
+        dz = abs(z + h / 2 - ROSE_Z)
+        half = math.sqrt(max(0.0, (ROSE_R + 0.2) ** 2 - dz * dz)) if dz < ROSE_R + 0.2 else 0.0
+        if half <= 0.0:
+            m.box(L, (0, -15.17, z + h / 2), (18.3, 0.04, h))
+        else:
+            for sx in (-1, 1):
+                m.box(L, (sx * (half + 9.15) / 2, -15.17, z + h / 2), (9.15 - half, 0.04, h))
+        z += h
+    # the two west tower bases stand inside the nave's west corners (x 4..9.2, y -15.2..-13): plaster their faces
+    # and give them a plinth and cornice, so they read as the piers that carry the towers, not raw fieldstone
+    for sx in (-1, 1):
+        m.box(L, (sx * 6.6, -12.97, 9.0), (5.2, 0.04, 18.0))
+        m.box(L, (sx * 3.97, -14.1, 9.0), (0.04, 2.2, 18.0))
+        m.box("t_stone", (sx * 6.6, -12.9, 0.3), (5.3, 0.2, 0.6))
+        m.box("t_stone", (sx * 4.0 - sx * 0.07, -14.1, 0.3), (0.2, 2.3, 0.6))
+        for z in (6.0, 14.0):
+            m.box("t_trim", (sx * 6.6, -12.92, z), (5.2, 0.12, 0.18))
+            m.box("t_trim", (sx * 3.92, -14.1, z), (0.12, 2.2, 0.18))
     for y in (-15.12, 27.12):
         m.box("t_trim", (0, y, 6.0), (18.3, 0.12, 0.18))
     # second pass: a ribbed vault over the nave (Unity stills showed a flat ceiling): stone arches spring from the
