@@ -436,14 +436,21 @@ namespace Jobs.EditorTools
             }
             // Size from the model itself (its units differ from the barn's): a kitten about 20 cm tall sitting.
             var holder = Holder(cat);
-            var rs = cat.GetComponentsInChildren<Renderer>(true);
-            if (rs.Length > 0)
+            // A skinned mesh's bounds don't show its bones' scale: measure the posed mesh itself (baked, scale included).
+            float tall = 0f;
+            foreach (var smr in cat.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                var bounds = rs[0].bounds;
-                foreach (var r in rs) bounds.Encapsulate(r.bounds);
-                if (bounds.size.y > 0.01f) cat.transform.localScale *= 0.2f / bounds.size.y;
-                Debug.Log($"[Jobs] kitten: model {bounds.size} m at scale 0.62, now {cat.transform.localScale.x:F3}");
+                var m = new Mesh();
+                smr.BakeMesh(m, true);
+                float lo = float.MaxValue, hi = float.MinValue;
+                // The baked vertices already carry the scale: turn them only (no second scale) to measure the height.
+                var rot = smr.transform.rotation;
+                foreach (var v in m.vertices) { float y = (rot * v).y; lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
+                UnityEngine.Object.DestroyImmediate(m);
+                if (hi > lo) tall = Mathf.Max(tall, hi - lo);
             }
+            if (tall > 0.01f) cat.transform.localScale *= 0.2f / tall;
+            Debug.Log($"[Jobs] kitten: posed mesh {tall:F2} m tall at scale 0.62, now scale {cat.transform.localScale.x:F4}");
             return holder;
         }
 
