@@ -2901,6 +2901,32 @@ def arena_inside(m, name, ax, ay, z):
         m.box("lamp_bulb", (ax + math.cos(a) * 29.3, ay + math.sin(a) * 29.3, z + 13.2), (0.1, 4.4, 0.25), rot=(0, 0, a))
         m.box("g_black", (ax + math.cos(a) * 29.36, ay + math.sin(a) * 29.36, z + 4.6), (0.08, 5.2, 0.9), rot=(0, 0, a))     # ribbon board
         m.box(("t_blue", "t_red", "g_orange")[k % 3], (ax + math.cos(a) * 29.31, ay + math.sin(a) * 29.31, z + 4.6), (0.02, 3.6, 0.5), rot=(0, 0, a))
+    # B1283: the bare tan wall over the ribbon board (Unity still run 51701679494) gets cream pilasters between the
+    # bays, a white rail under the windows and the team's championship banners: cloth in team colors with a white
+    # band, a gold star and a fringe, hung from rods on brackets
+    for k in range(36):
+        a = 2 * math.pi * (k + 0.5) / 36
+        if 25 <= k <= 28:
+            continue
+        m.box("t_trim", (ax + math.cos(a) * 29.36, ay + math.sin(a) * 29.36, z + 7.6), (0.08, 0.35, 5.0), rot=(0, 0, a))
+    for k in range(36):
+        if k == 27:
+            continue
+        a = 2 * math.pi * k / 36
+        m.box("t_white", (ax + math.cos(a) * 29.34, ay + math.sin(a) * 29.34, z + 9.9), (0.1, 5.2, 0.14), rot=(0, 0, a))
+    for k in range(36):
+        if k % 2 or 23 <= k <= 31:                                    # every other bay, none over the doorway side
+            continue
+        a = 2 * math.pi * k / 36
+        def at(r):
+            return (ax + math.cos(a) * r, ay + math.sin(a) * r)
+        col = ("t_blue", "t_red", "t_green")[(k // 2) % 3]
+        m.box(col, (*at(29.2), z + 7.3), (0.04, 1.7, 2.8), rot=(0, 0, a))
+        m.box("t_white", (*at(29.17), z + 7.9), (0.02, 1.7, 0.3), rot=(0, 0, a))
+        m.box("g_gold", (*at(29.17), z + 7.0), (0.02, 0.5, 0.5), rot=(0, 0, a + 0.0))
+        m.box("g_gold", (*at(29.16), z + 7.0), (0.02, 0.36, 0.36), rot=(math.pi / 4, 0, a))   # star points
+        m.box("g_gold", (*at(29.18), z + 5.88), (0.02, 1.7, 0.06), rot=(0, 0, a))             # fringe
+        m.box("t_iron", (*at(29.15), z + 8.75), (0.06, 2.0, 0.05), rot=(0, 0, a))              # hanging rod
     # a real arena roof: steel trusses radiating to a central ring over the scoreboard, a catwalk, a band of high
     # windows round the drum and acoustic panels between the trusses (Unity stills: a flat dark lid over bare walls)
     for k in range(12):
