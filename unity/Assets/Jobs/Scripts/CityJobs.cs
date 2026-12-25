@@ -953,7 +953,12 @@ namespace Jobs
                 string facts = $"{PayNow(j)} coins{pony} + {j.xp} XP a shift  ·  {Hours(j.hours)}  ·  {RanchClock.HourText(j.open)} to {RanchClock.HourText(j.close)}  ·  {(j.riding ? "On horseback" : "On foot")}  ·  "
                     + (Has(j) ? $"{Rank(j)} · {Shifts(j)} shift{(Shifts(j) == 1 ? "" : "s")}" : $"Level {j.level}");      // a held job shows its rank in place of the level it needed
                 RanchHud.Label(new Rect(r.x + pad * 0.5f, r.y + 2f, r.width - bw - pad * 1.5f, u * 0.9f), $"{j.title}  ·  {where}", left);
-                RanchHud.Label(new Rect(r.x + pad * 0.5f, r.y + u * 0.9f, r.width - bw - pad * 1.5f, r.height - u * 0.9f), facts + "\n" + j.blurb, small);
+                // On a narrow screen the blurb is left out when the row has no room for it, so the facts never run
+                // up over the job's name (B1402).
+                var factsR = new Rect(r.x + pad * 0.5f, r.y + u * 0.9f, r.width - bw - pad * 1.5f, r.height - u * 0.9f);
+                string body = facts + "\n" + j.blurb;
+                if (small.CalcHeight(new GUIContent(body), factsR.width) > factsR.height * 1.4f) body = facts;
+                RanchHud.Label(factsR, body, small);
                 var b = new Rect(r.xMax - bw - pad * 0.3f, r.y + (r.height - u) / 2f, bw, u);
                 if (Has(j))
                 {

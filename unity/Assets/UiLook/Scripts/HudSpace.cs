@@ -245,10 +245,13 @@ namespace HorseChapter.UiLook
         /// <summary>Counts a layout problem for the HUD stills (a list that loses width, B1430).</summary>
         public static void Problem(string what, Rect at) => Note(what, at);
 
+        /// <summary>The still being drawn (HUD stills), named in each problem line.</summary>
+        public static string Where = "";
+
         static void Note(string text, Rect at)
         {
             if (Overlaps.Count >= 100) return;
-            string line = $"\"{(text.Length > 40 ? text.Substring(0, 40) + "..." : text)}\" at {at.x:F0},{at.y:F0} {at.width:F0}x{at.height:F0}";
+            string line = (Where.Length > 0 ? Where + ": " : "") + $"\"{(text.Length > 40 ? text.Substring(0, 40) + "..." : text)}\" at {at.x:F0},{at.y:F0} {at.width:F0}x{at.height:F0}";
             if (!Overlaps.Contains(line)) Overlaps.Add(line);
         }
 
