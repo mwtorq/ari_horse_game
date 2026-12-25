@@ -280,6 +280,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its drinks fridge is a red cabinet with a lit header and steel shelves of bottles and cans behind a glass door.
   - The aquarium's ocean tunnel has a blue mosaic walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
   - St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
+  - Its pews face the altar, with panelled backs, top rails, shaped ends and a front lip, and you can sit in every one of them.
   - Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
   - The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   - The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.

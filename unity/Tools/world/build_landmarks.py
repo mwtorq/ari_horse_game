@@ -5141,13 +5141,10 @@ def lm_cathedral_in(m):
                 m.box(S, (sx * 11.2, y + 3.5 if k < 2 else y + 4.5, 6), (2.4, 1.2, 12), rot=(0, sx * math.radians(-6), 0))
     # inside: pews down both sides of a red aisle, the altar up three steps, candles, a pulpit, organ pipes, lamps
     runner(m, 0, 3.0, 0.0, 2.6, 30.0, field="t_red", border="t_wood_old", motif=False)   # B1274: a bordered aisle runner
-    for k in range(10):
-        y = -10.0 + k * 1.9
-        for sx in (-1, 1):
-            m.box("t_wood", (sx * 4.6, y, 0.45), (6.4, 0.45, 0.08))
-            m.box("t_wood", (sx * 4.6, y + 0.25, 0.8), (6.4, 0.06, 0.75))
-            for e in (-1, 1):
-                m.box("t_wood", (sx * 4.6 + e * 3.2, y, 0.5), (0.08, 0.6, 1.0))
+    # B1463 (Unity stills: plain plank boxes, no sit points): real pews facing the altar, with panelled backs, top
+    # rails, shaped ends, a front lip and a sit point every seat (B1444)
+    for sx in (-1, 1):
+        pews(m, min(sx * 1.4, sx * 7.8), max(sx * 1.4, sx * 7.8), -10.0, 10, 0.0, step=1.9, mat="t_wood", trim="t_wood_old")
     for k in range(3):
         m.box(S, (0, 23.0 + k * 0.4, 0.15 + k * 0.15), (12.0 - k * 1.2, 4.6 - k * 0.8, 0.3 + k * 0.3))
     m.box("t_white", (0, 25.0, 1.4), (4.0, 1.4, 1.0))                     # the altar with a cloth
