@@ -263,12 +263,14 @@ Farther out:
   The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.
   The Majestic Cinema's lobby has a picture-palace carpet with a dark border, a gold pinstripe and small gold and blue lozenges.
   Its doors to the screens are buttoned red leather with a brass stud border and a round porthole in each leaf.
+  The queue for the screens runs between brass posts on a sagging red velvet rope.
   The aquarium's ocean tunnel has a blue mosaic walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
   St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
   Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
   The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
   In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
+  The tower lobbies', Concert Hall's and Grand Theater's foyer runners are patterned, with a dark border, a gilt line and lozenges, instead of a flat red or blue sheet, and the cathedral's aisle runner has a dark border and a gilt line.
   The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
   Its back bar holds rows of green, amber, clear and ruby bottles under a green OLD HORSESHOE board with gilt letters, and the bar stools stand on three legs with brass foot rings beside a brass foot rail.
   Iron lanterns with glass sides and pointed caps hang from the beams.
@@ -289,6 +291,7 @@ Farther out:
   The City Parking Garage's level plates read LEVEL ONE and up.
   In the City Arena stables the water buckets hang on hooks inside the stalls instead of standing in the aisle, the aisle mats are brown rubber, and the cafe's cake domes are clear glass.
   The Central Park cafe has a BOATS BIKES sign on its rental desk, clear cake domes and vases, beadboard grooves in its white wainscot and soft shade under the counter.
+  Its shelves hold stacks of cups, coffee bags, cookie jars and syrups instead of shop boxes, an espresso machine stands on the counter, and the menu board lists COFFEE, TEA COCOA and CAKE.
   The Courthouse hall has stone tiles with slate diamonds across its whole floor and a patterned red runner to the bench.
   The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
   The Opera House foyer has a marble floor with slate diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
