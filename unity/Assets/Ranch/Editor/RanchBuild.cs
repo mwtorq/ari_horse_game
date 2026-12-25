@@ -178,6 +178,10 @@ namespace Ranch.EditorTools
             var shut = World.EditorTools.WorldBuilder.EnterFailures;
             if (shut.Count > 0)
                 throw new Exception($"[World] {shut.Count} landmark(s) can't be entered: " + string.Join("; ", shut));
+            // Nobody stands about on a city street's asphalt (B1451).
+            var street = CityLife.EditorTools.CityLifeBuild.StreetStanders;
+            if (street.Count > 0)
+                throw new Exception($"[CityLife] {street.Count} person(s) stand on a city street: " + string.Join("; ", street));
             return scene;
         }
 
@@ -1139,6 +1143,9 @@ namespace Ranch.EditorTools
             // The picture fills the whole screen, under a camera cut-out too; the HUD keeps clear of it with
             // Screen.safeArea, exactly as it does around the iPhone's notch.
             PlayerSettings.Android.renderOutsideSafeArea = true;
+            // Not full screen: the system's Back, Home and Recents bar stays visible and usable (B1449). Android
+            // only; iOS keeps its own setting.
+            PlayerSettings.Android.startInFullscreen = false;
             // A newer build installs over an older one only with a higher version code and the same signing key.
             int code;
             if (!int.TryParse(Arg("-androidVersionCode"), out code) || code < 1) code = 1;

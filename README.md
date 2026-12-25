@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1055): in active development.
+Status as of December 25, 2026 (through PR 1065): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -243,6 +243,10 @@ Each sport has a venue out in the countryside, with a host:
   - The aquarium's fish and sharks have rounded bodies, forked tails and fins, and lizards bask on rocks in the reptile house tanks.
   - The fish in the aquarium's tanks and ocean tunnel and in the zoo's night tank swim in small schools of one color, turning gently at varied speeds with a wag of the tail, while the sharks and the ray glide slowly overhead; they move only while you are near.
   - The chairs have turned legs, seat pads and slatted backs, and the tower lobbies have paintings between brass sconces above their panelling.
+  - The paintings in the museum, galleries, lobbies and halls are oil paintings: landscapes with clouds, hills, rivers and trees, seascapes with sailing ships, portraits in the old-master style and still lifes, with brush texture and an aged varnish, instead of flat color blocks.
+  - No painting, rail, case or plant stands in a landmark doorway: the build checks every doorway and fails if anything blocks one.
+  - The check covers the whole height of each opening, so a slab or frame hanging into the top of an arch fails it too, and the museum's fossil slab now hangs clear of its gallery arch.
+  - Every upper-level shop of Westgate Mall has its own door beside a glazed window, and the palms, shelves, window bases and windows that stood in mall, City Hall and department store doorways have moved aside.
   - City Hall, the Post Office and the Police Station have stone slab floors instead of checkerboards, and the mall has a gold-edged welcome panel at its doors.
   - The lamps in the big halls reach across the whole room, so the far ends of the station, cathedral, mall and arenas are lit too.
   - The bank, department store, Union Station, Westgate Mall and City Hall are lit like real rooms: on 4 GB and larger devices their main lamp casts soft shadows, and their floors darken softly toward the walls and corners and under counters, desks, benches, pews and fountains.
@@ -279,6 +283,7 @@ Each sport has a venue out in the countryside, with a host:
   - The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   - The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
   - Its fossil slabs hold fish in relief with a curved spine, ribs, skull and tail over bronze FOSSILS plates, its banners have gilt borders, ammonite emblems and gold fringes, and its globe is round, with land masses and a brass meridian on a three-legged oak stand.
+  - Its side galleries open through both arches again, with the paintings hung on the wall between them, and its globe is a smooth sphere with an antique map of seas, continents, ice caps and a graticule.
   - Its bones are round and tapered, with knobbed hip, knee and ankle joints, disc vertebrae with tall spines, curved ribs round a deep chest and a tail that thins to a point.
   - In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
   - The tower lobbies', Concert Hall's and Grand Theater's foyer runners are patterned, with a dark border, a gilt line and lozenges, instead of a flat red or blue sheet, and the cathedral's aisle runner has a dark border and a gilt line.
@@ -439,6 +444,7 @@ Each sport has a venue out in the countryside, with a host:
 - and every named person has their own face, hair, build, hat and shirt (Gary, Juan and Mary no longer share one striped shirt),
 - and nobody stands or sways in step with the person next to them.
 - The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
+- Townsfolk and city people have matte skin, hair and clothes in daylight, with no wet or plastic sheen.
 - Nobody's head tips over to one side as they talk.
 - Their hands rest in a loose, natural curl at their sides, fingers together and bent gently toward the palm and the thumb alongside.
 - Their hair has soft edges instead of hard cut-out strands, and stays full rather than thinning to wisps a few metres away.
@@ -453,6 +459,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - The city's streets are busy.
 - Cars and pickups drive on the right from crossing to crossing, wait at the line while their light is red, and stop for you, your horse, riders and anyone crossing.
 - City walkers in office and everyday clothes go round the blocks on the sidewalks and cross at the corners once no car is close, and riders on horseback walk the streets beside the curb.
+- City walkers wait short of the camera instead of walking into it, and nobody stands about on a street: people step into the road only at the crossings.
 - How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
 - You hear the city as you ride in: a steady traffic hum by day, quieter at night, and now and then a horn down the street.
@@ -1212,7 +1219,15 @@ Use those only for testing a branch.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
 - **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.
+  - That holds for the Horses list, Training and the world map too, and the Menu button hides with the rest (B1441).
+  - The Tasks list scrolls above its Close button, so Close never covers its last lines (B1442).
+  - The Memory page has a solid backdrop, readable words and full-size leather buttons on every phone, and names the system it runs on (B1448).
+  - Every leather button takes the slice size that fits its own height, so short buttons keep their rounded ends.
+- **World map names stay clear (B1443):** a place's name never sits on another place's square or on another name, and a name with no room is in the list you get by tapping there.
+  - The map screen has a solid page behind it, and the "Which place?" chooser has a solid box with its title on top (B1446).
+  - The title sits on the page above the map (B1456), Close stays inside the screen, and no name hides under the red arrow that marks you.
 - **Lists scroll with a finger (B1429):** lists such as Call horse and the Bag show no scroll bar squeezing their rows, and they show as many rows as fit before they scroll.
+- **Android keeps its system buttons (B1449):** the Back, Home and Recents bar stays on screen, and the game's buttons sit above it.
 - App icon: the paint horse on a blue background.
 - The app is named A Horse Chapter under the icon and on the title screen.
 

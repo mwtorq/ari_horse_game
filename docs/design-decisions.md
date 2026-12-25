@@ -354,6 +354,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 3:05 PM (B1073):** "Make sure all city building steps work", "Adjacent pillars too": every city building's steps and pillars must stand on the ground and lead to its door;
   `unity/Tools/world/check_floating.py` checks the landmark and shop models (floating stone pieces, and an on-foot walk map from the street with the player's 0.35 m step) before their FBX change.
 - **Dec 24, 11:05 PM (B1438):** "all landmarks should be enterable": every landmark in the world, not only in the city, can be entered, and the build checks it.
+- **Dec 25, 9:33 AM (B1454):** the Gem Mine is a large walk-in mine you go into and mine for gems.
+- **Dec 25, 9:34 AM (B1455):** mining for gems needs a pickaxe.
 
 ## 6. Ranch, barn and house
 
@@ -887,6 +889,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Too desolate. cars, people, horses, etc.": the city gets moving traffic on the right with a light cycle at every crossing, sidewalk walkers who go round the blocks and cross at corners, and riders on horseback near the curb, all following the clock (busiest at lunch and after work, a few at night) and only in the blocks around the player.
 - **Dec 25 (B1417):** a traveler in the city said "the city is a long ride to the northeast": travelers' news never names the place you are in, and directions are worked out from where you stand (just / a short ride / a good ride / a long ride, and one of eight compass directions).
 - **Dec 24, 11:05 PM (B1436):** "Calm all that down across the board": every character's head tilts and hand motions stay calm and natural.
+- **Dec 25, 9:29 AM (B1451):** "What is going on here?
+  3 people standing in the street?": nobody stands or idles on a city street's asphalt; people step into a street only at crossings, and the build fails if a standing person's spot is on a street.
 
 ## 15. Opening story
 
@@ -1090,6 +1094,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 9:09 PM (B1426):** "in between": work stays at full pace until the 1:40 AM CST reset, then about three threads keep going on the top items (sign legibility, panel overlays, camera) and the rest pause, so the weekly limit lasts until Dec 31.
 - **Dec 24, 10:17 PM (B1435):** "rule: that can't happen anymore and must be kept realtime up to date": the In progress page must never get messy again, and it is kept current in real time.
 - **Dec 25, 8:49 AM (B1447):** before any message says a PR is open or ready to merge, its live state on GitHub is checked in that same turn, never taken from memory.
+- **Dec 25, 9:56 AM (B1457):** when any time estimate given to the user will be missed, the user is told at once with the new estimate and the reason, and threads report estimate changes to the coordinator right away.
+- **Dec 25, 10:21 AM (B1458):** all six running threads keep going at full pace even if the weekly limit runs out before the Dec 31 11 AM reset (chosen over pausing the gem mine and strand hair).
 
 ## 24. Decisions still open
 

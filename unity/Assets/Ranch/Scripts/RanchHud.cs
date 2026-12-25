@@ -181,6 +181,10 @@ namespace Ranch
         /// screens' OnGUI run in.</summary>
         public static void CoverForStill(bool on) { stillCovered = on; }
 
+        /// <summary>A full-screen page (the world map) covers the game now, whoever is asking. The save menu's own
+        /// Menu button checks it, since that menu's words always draw (B1441: Menu showed behind the world map).</summary>
+        public static bool PageCovers => stillCovered || Time.unscaledTime < coveredUntil;
+
         static bool storyDrawing;
         /// <summary>Called by the opening story around its own drawing: true before, false after.</summary>
         public static void StoryDraws(bool on) { storyDrawing = on; }
@@ -304,6 +308,7 @@ namespace Ranch
             style.wordWrap = true;
             // A button's words keep off its rounded edge.
             HorseChapter.UiLook.GameSkin.Dress(style);         // every button in leather and Signika (B702)
+            HorseChapter.UiLook.GameSkin.Fit(style, r.height); // its rounded ends sized to its own height (B1448)
             FitButton(r, text, style);
             HorseChapter.UiLook.HudSpace.Button(r, text);
             bool hit = GUI.Button(r, text, style);
@@ -319,6 +324,7 @@ namespace Ranch
             int was = style.fontSize;
             style.fontSize = ButtonFont;
             HorseChapter.UiLook.GameSkin.Dress(style);
+            HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r, text);
             bool hit = GUI.RepeatButton(r, text, style);
             style.fontSize = was;
@@ -331,6 +337,7 @@ namespace Ranch
         {
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
+            HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r);
             return GUI.Button(r, image, style);
         }
@@ -339,6 +346,7 @@ namespace Ranch
         {
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
+            HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r, content?.text);
             if (content == null || string.IsNullOrEmpty(content.text)) return GUI.Button(r, content, style);
             int was = style.fontSize;
