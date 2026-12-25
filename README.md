@@ -135,6 +135,7 @@ A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles w
 Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home to keep it.
 Rosa's Horse Sales in town has new horses every few days.
 Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
+A horse you turn out in the home pasture stays out there: it never walks into the barn on its own, and when it gets thirsty it waits by the pasture gate for you to bring it in.
 
 **Shows and championships**
 Each sport has a venue out in the countryside, with a host:
@@ -697,7 +698,7 @@ Use those only for testing a branch.
   Horses for sale always stand level and square, wherever the horse they were copied from happened to be grazing.
   A new horse goes to the lowest free stall.
   Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience and calm, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
-- **Your horses list:** "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
+- **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
   Each horse has a Sell button; better stats and more training mean a better price.
   Your first horse can be sold too, but you always keep at least one horse (B494).
 - **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one).

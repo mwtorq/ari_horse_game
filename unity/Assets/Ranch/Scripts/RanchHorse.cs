@@ -1468,8 +1468,11 @@ namespace Ranch
                 gap.y = 0f;
                 if (herd != null && gap.magnitude > homeRadius + 7f) restUntil = 0f;
                 if (Time.time < restUntil) return;
+                // Turned out in the home pasture, it stays out: no walking into the barn on its own (B1201).
+                var barnNow = RanchBarn.Home;
+                bool outInPasture = homeRadius > 1f && RanchPasture.TurnedOut(home) && (barnNow == null || !barnNow.Contains(transform.position));
                 // Evening: a horse with a stall, loose near the barn, takes itself in for the night (B411).
-                if (Tamed && AtRanch && herd == null && StallNumber > 0 && homeRadius > 1f && RanchBarn.Home != null)
+                if (!outInPasture && Tamed && AtRanch && herd == null && StallNumber > 0 && homeRadius > 1f && RanchBarn.Home != null)
                 {
                     var clock = RanchClock.Instance;
                     Vector3 toBarn = RanchBarn.Home.transform.position - transform.position;
@@ -1481,8 +1484,15 @@ namespace Ranch
                     }
                 }
                 // A thirsty horse goes to the trough when there is water in it; otherwise it drifts around home.
-                toTrough = Tamed && AtRanch && homeRadius > 1f && Needs != null && Needs.thirst < 0.5f && trough != null && trough.level > 0.08f;
-                if (toTrough)
+                bool thirsty = Tamed && AtRanch && homeRadius > 1f && Needs != null && Needs.thirst < 0.5f;
+                toTrough = thirsty && !outInPasture && trough != null && trough.level > 0.08f;
+                if (thirsty && outInPasture)
+                {
+                    // The trough is in the barn: a thirsty pasture horse waits by the gate to be brought in.
+                    Vector2 r = Random.insideUnitCircle * 1.5f;
+                    wanderGoal = RanchPasture.Home.gateInside + new Vector3(r.x, 0f, r.y);
+                }
+                else if (toTrough)
                 {
                     Vector3 side = trough.transform.position - transform.position;
                     side.y = 0f;
@@ -1492,6 +1502,13 @@ namespace Ranch
                 {
                     Vector2 r = Random.insideUnitCircle * homeRadius;
                     wanderGoal = home + new Vector3(r.x, 0f, r.y);
+                    // Grazing ground that reaches past the fence: a pasture horse keeps to the pasture.
+                    for (int tries = 0; outInPasture && tries < 6 && !RanchPasture.Home.Contains(wanderGoal); tries++)
+                    {
+                        r = Random.insideUnitCircle * homeRadius;
+                        wanderGoal = home + new Vector3(r.x, 0f, r.y);
+                    }
+                    if (outInPasture && !RanchPasture.Home.Contains(wanderGoal)) wanderGoal = home;
                 }
                 // The trough is in the barn: in or out goes by way of the doorway, not at the walls.
                 finalGoal = wanderGoal;

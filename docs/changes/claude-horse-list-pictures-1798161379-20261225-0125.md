@@ -1,0 +1,8 @@
+## backlog: Open
+| B1210 | Small picture of each horse in the Horses list | built, awaiting your check | User → coordinator | 2026-12-25 | "on your horse inventory, show a small picture": each row of the Horses list starts with a picture of that horse as it looks now (Economy.Portraits) | B487 |
+| B1211 | Horses turned out in the pasture don't walk into the barn on their own | built, awaiting your check | User → coordinator | 2026-12-25 | "if in the pasture, they should not self-enter the barn": no evening walk to the stall and no walk in to the barn trough while turned out in the home pasture; a thirsty one waits by the pasture gate; grazing stays inside the fence (Ranch.RanchPasture) | B411 |
+| B1212 | Reins run to a second horse while riding another | built, awaiting your check | User → coordinator | 2026-12-25 | "reins connected to a second horse, kind of leading, while riding another": the rider kept the last horse's bit rings after changing horses; they are now dropped on getting on and off, and found again on the horse ridden | B647 |
+## decisions: Ranch, barn and house
+- **Dec 25 (B1211):** "if in the pasture, they should not self-enter the barn": a horse turned out in the home pasture stays out; it no longer takes itself to its stall in the evening (B411 still applies to horses let go elsewhere near the barn) or into the barn to drink, and a thirsty one waits by the pasture gate to be brought in.
+## decisions: Taming, buying, selling, breeding and training
+- **Dec 25 (B1210):** "on your horse inventory, show a small picture": each row of the Horses list shows a small picture of the horse as it looks now.
