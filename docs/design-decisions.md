@@ -398,6 +398,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 23 (B633):** tack-room hay is warm straw in both styles (the pink was a bug, now fixed).
   _(Status: confirmed by you)_
+- **Dec 25 (B1217):** "when you go to bed, all horses should go to their stalls": bedtime puts every horse of yours in its stall, pasture horses included, except the horse with you when you sleep away from home.
+- **Dec 25 (B1211):** "if in the pasture, they should not self-enter the barn": a horse turned out in the home pasture stays out;
+  it no longer takes itself to its stall in the evening (B411 still applies to horses let go elsewhere near the barn) or into the barn to drink, and a thirsty one waits by the pasture gate to be brought in.
 
 ## 7. Horses: models, breeds and looks
 
@@ -619,6 +622,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 7:48 PM (B1311):** "all horses have dressage stats" and "all saddlebreds have boosted dressage stats": every horse has a sixth stat, Dressage, beside speed, jumping, turn, obedience and calm;
   it counts in the dressage test score (plus or minus 4 points, obedience plus or minus 2) and grows with dressage work;
   every Saddlebred starts 30 points ahead.
+- **Dec 25 (B1210):** "on your horse inventory, show a small picture": each row of the Horses list shows a small picture of the horse as it looks now.
 
 ## 11. Shows, championships and prizes
 
@@ -693,6 +697,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 23, 7:55 PM:** the city's **Grand Theater** lets you perform with your horses: shows at 2 PM and 7:30 PM, sign-up backstage; acts are dressage to music, liberty (up to 3 horses) or trick riding, with cues tapped on the beat for 1 to 5 stars.
   Pay is about 20 to 90 coins, plus gems at 4 to 5 stars, and stage fame takes you from opening act to headliner.
+- **Dec 25 (B1213):** "should not be able to move in a jumping competition before time starts": the horse stands still on the start spot through every show's 3, 2, 1 count.
+- **Dec 25 (B1214):** "need to always be able to sprint when doing a race competition - regardless of hungry/thirsty" and "if hungry/thirsty, sprint resets faster, though": in a race lap or barrel round sprint always works;
+  read as "a hungry or thirsty horse's sprint runs out sooner", it lasts 60% as long (an exception to B620 for races only).
+- **Dec 25 (B1215):** "tight turns don't work well in barrel racing": in a barrel round the horse wraps a barrel at a lope or gallop on a circle of about 3 m, rating its pace into the turn, as a real barrel horse does.
 
 ## 12. Economy, shops and goods
 
