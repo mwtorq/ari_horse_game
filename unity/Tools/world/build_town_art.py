@@ -4531,6 +4531,35 @@ def hitch_rail():
     return m.finish()
 
 
+def corrugated(m, mat, x0, x1, L, dz, M, lift=0.0, period=0.13, amp=0.022, t=0.004, n=5):
+    """A corrugated tin sheet from x0 to x1 (along its waves) and L long (along y, centred), as a thin closed
+    solid: a sine wave top, the same wave t below, and closed ends, so it reads from above, below and at the
+    eaves. dz raises it (for lapped sheets); lift bends its -y (lower) end up by that much. M places it."""
+    bm = m.bm
+    cols = max(2, int(round((x1 - x0) / period * n)))
+    def z_at(x, y):
+        return dz + amp * 0.5 * (1 - math.cos(2 * math.pi * (x - x0) / period)) + lift * max(0.0, (-y / (L / 2))) ** 2
+    rows = (-L / 2, -L / 4, L / 2)
+    top, bot = [], []
+    for i in range(cols + 1):
+        x = x0 + (x1 - x0) * i / cols
+        top.append([bm.verts.new(M @ Vector((x, y, z_at(x, y)))) for y in rows])
+        bot.append([bm.verts.new(M @ Vector((x, y, z_at(x, y) - t))) for y in rows])
+    faces = []
+    R = len(rows)
+    for i in range(cols):
+        for j in range(R - 1):
+            faces.append(bm.faces.new((top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1])))
+            faces.append(bm.faces.new((bot[i][j + 1], bot[i + 1][j + 1], bot[i + 1][j], bot[i][j])))
+        faces.append(bm.faces.new((bot[i][0], bot[i + 1][0], top[i + 1][0], top[i][0])))
+        faces.append(bm.faces.new((top[i][R - 1], top[i + 1][R - 1], bot[i + 1][R - 1], bot[i][R - 1])))
+    for i, sgn in ((0, 1), (cols, -1)):
+        for j in range(R - 1):
+            q = (top[i][j], top[i][j + 1], bot[i][j + 1], bot[i][j])
+            faces.append(bm.faces.new(q if sgn > 0 else q[::-1]))
+    m._tag(faces, mat)
+
+
 def lodging_stall():
     """A single box stall beside a place you can stay the night (B1412): for 10-20 coins your horse sleeps in it,
     fed, watered and brushed. Timber posts with knee braces under the plates, walls of weathered gray boards
@@ -4550,7 +4579,7 @@ def lodging_stall():
     m.box("t_stallframe", (0, -hd, HF - 0.12), (W + 0.16, 0.18, 0.2))                           # front plate
     m.box("t_stallframe", (0, hd, HB - 0.12), (W + 0.16, 0.18, 0.2))                            # back plate
     for sx in (-1, 1):
-        m.box("t_stallframe", (sx * hw, 0, (HF + HB) / 2 - 0.12), (0.18, D, 0.18), rot=(math.atan2(HF - HB, D), 0, 0))
+        m.box("t_stallframe", (sx * hw, 0, (HF + HB) / 2 - 0.12), (0.18, D, 0.18), rot=(-math.atan2(HF - HB, D), 0, 0))   # falls to the back with the roof
     # knee braces from the corner posts to the front plate
     for x0, sgn in ((-hw, 1), (hw, -1)):
         m.beam("t_stallframe", (x0 + sgn * 0.06, -hd - 0.02, HF - 0.75), (x0 + sgn * 0.62, -hd - 0.02, HF - 0.2), 0.09)
@@ -4611,7 +4640,13 @@ def lodging_stall():
         m.beam("t_stallframe", (x, -hd - 0.38, h_at(-hd - 0.38) + 0.02), (x, hd + 0.3, h_at(hd + 0.3) + 0.02), 0.07, 0.12)
     for y in (-0.9, 0.9):
         m.box("t_stallframe", (0, y, h_at(y) + 0.1), (W + 0.4, 0.1, 0.07))
-    m.box("t_roof_rust", (0, -0.04, (HF + HB) / 2 + 0.15), (W + 0.7, D / math.cos(pitch) + 0.8, 0.03), rot=(-pitch, 0, 0))
+    # the tin: three corrugated sheets (a real wave you see at the eaves and against the sky), lapped one wave
+    # over the next, the middle one lifted a little at its lower end where a nail has pulled
+    L = D / math.cos(pitch) + 0.8
+    for k, (x0, x1) in enumerate(((-hw - 0.35, -hw + 1.25), (-hw + 1.12, -hw + 2.72), (-hw + 2.59, hw + 0.35))):
+        lift = 0.035 if k == 1 else 0.0
+        corrugated(m, "t_roof_rust", x0, x1, L, 0.0035 * k,
+                   Matrix.Translation(Vector((0, -0.04, (HF + HB) / 2 + 0.15))) @ Matrix.Rotation(-pitch, 4, 'X'), lift)
     m.box("t_stallframe", (0, -hd - 0.43, h_at(-hd - 0.43) + 0.05), (W + 0.7, 0.04, 0.16))       # fascia board
     # straw bedding: a low, uneven layer, a little thicker by the walls
     m.box("t_hay", (0, 0, 0.03), (W - 0.2, D - 0.2, 0.06))
