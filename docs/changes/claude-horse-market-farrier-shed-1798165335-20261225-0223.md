@@ -1,2 +1,0 @@
-## backlog: Open
-| B1087 | The City Horse Market's farrier and vet shed no longer reads as a plank box under a slab (part of B1080) | built, awaiting your check | Thread "Make the City Horse Market much bigger" | 2026-12-25 | Board-and-batten walls, rafters, fascia and corner boards, the forge chimney through the roof, a quench tub, a rain barrel, a tool rack and a shoeing box; new still world-city-horse-market-farrier | B1080 |

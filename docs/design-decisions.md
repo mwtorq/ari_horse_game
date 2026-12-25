@@ -928,6 +928,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23, 4:11 PM (B646):** "No, I want it returned to the ranch": a car or truck left away from the ranch overnight is back at the ranch the next morning (the family car on the drive, the truck and trailer in the yard; not while a horse is in the trailer).
   _(Status: built, awaiting your check)_
 - **Dec 24, 8:08 PM (B1412):** every place you can stay the night, in the city or anywhere in the world, has a visible spot for your horse: tying it out is free, and a stall costs 10-20 coins and includes feed, water and brushing.
+- **Dec 24, 8:08 PM (B1412):** a lodging's horse that is tied out at the rail is not fed or watered overnight (it was before, at every inn); only the stall feeds, waters and brushes it.
+  The stall costs 8 + 0.6 × the bed price, kept within 10-20 coins (10 at a camp or a cheap homestead, 17 at the Grand Hotel, 20 at the Crown Hotel).
 
 ## 17. Sound
 
