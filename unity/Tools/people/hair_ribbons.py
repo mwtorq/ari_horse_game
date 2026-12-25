@@ -48,7 +48,7 @@ def strand_texture(path, S=512, cols=4, seed=1475):
         for _ in range(70):
             cx = x0 + w * (0.06 + 0.88 * rng.random())
             start, end = S * 0.18 * rng.random(), S * (0.62 + 0.38 * rng.random())
-            width = 0.7 + 1.1 * rng.random(); tone = 0.6 + 0.4 * rng.random()
+            width = 0.7 + 1.1 * rng.random(); tone = 0.82 + 0.18 * rng.random()   # about as bright as the shell texture
             amp, freq, ph = 0.3 + 1.0 * rng.random(), 0.8 + 1.6 * rng.random(), rng.random() * 6.28
             t = ys / S
             x = cx + amp * np.sin(freq * 6.28 * t + ph) + (rng.random() - 0.5) * 0.05 * w * t * 4
@@ -121,6 +121,7 @@ def grow(name, style, count):
             if loc is None or d > 0.01: break
             n = outward(loc, n.normalized())
             if kd.find(loc)[2] < 0.014 and k > 0: break      # stop short of the shell's own edge
+            if n.z > 0.55: pts = []; break                       # the top of the head is the outline's edge in most views: left to the shell
             g = flow(loc, n)
             if g is None: break
             pts.append((loc.copy(), n.copy(), g))

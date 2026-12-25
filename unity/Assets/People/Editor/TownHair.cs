@@ -53,7 +53,8 @@ namespace People.EditorTools
             hair.localBounds = donor.localBounds;
             hair.quality = old.quality;
             hair.updateWhenOffscreen = false;
-            hair.shadowCastingMode = ShadowCastingMode.On;
+            // Ribbons lie 1-3 mm over the shell: their own shadows drew dark stripes on it, so only the shell casts shadows.
+            hair.shadowCastingMode = add ? ShadowCastingMode.Off : ShadowCastingMode.On;
             mats.TryGetValue(model + "|" + (donor.sharedMaterial ? donor.sharedMaterial.name : ""), out var mat);
             hair.sharedMaterial = mat != null ? mat : old.sharedMaterial;
             int before = old.sharedMesh ? old.sharedMesh.vertexCount : 0;
