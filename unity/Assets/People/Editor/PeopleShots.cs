@@ -90,6 +90,7 @@ namespace People.EditorTools
                     if (states.Contains("Talk"))
                     {
                         foreach (var (wgt, suf) in new[] { (0f, "-before"), (calmW, "") })
+                        using (suf == "-before" ? OldMotions(ctl) : null)
                         {
                             for (int i = 0; i < 4; i++)
                             {
@@ -104,6 +105,12 @@ namespace People.EditorTools
                     {
                         if (!states.Contains(st)) continue;
                         float wgt = st == "Listen" ? calmW : 0f;
+                        using (OldMotions(ctl))     // B1436: the same moment as it was before, for the before/after board
+                        {
+                            Pose(anim, st, 0.4f, wgt);
+                            Side(cam, anim, front: true);
+                            Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-{st.ToLowerInvariant()}-before.png"), true);
+                        }
                         Pose(anim, st, 0.4f, wgt);
                         Side(cam, anim, front: true);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-{st.ToLowerInvariant()}.png"), true);
@@ -780,6 +787,27 @@ namespace People.EditorTools
         }
 
         // Animator.Update in the editor runs the real humanoid retarget and foot IK, the same path as the game.
+        /// <summary>Puts back, until disposed, the clips the calmed states played before B1436 (head tilts, gestures).</summary>
+        static IDisposable OldMotions(AnimatorController ctl)
+        {
+            var path = AssetDatabase.GetAssetPath(ctl);
+            var swapped = new List<(AnimatorState, Motion)>();
+            foreach (var cs in ctl.layers[0].stateMachine.states)
+                if (PeopleBuilder.CalmedFrom.TryGetValue(path + "|" + cs.state.name, out var old) && old != null)
+                {
+                    swapped.Add((cs.state, cs.state.motion));
+                    cs.state.motion = old;
+                }
+            return new Undo_(() => { foreach (var (st, m) in swapped) st.motion = m; });
+        }
+
+        sealed class Undo_ : IDisposable
+        {
+            readonly Action undo;
+            public Undo_(Action a) { undo = a; }
+            public void Dispose() => undo();
+        }
+
         static void Pose(Animator anim, string state, float normalized, float calm)
         {
             anim.Rebind();

@@ -27,7 +27,9 @@ namespace Opening
         Transform midL, midR;
         Transform[][] fingersL, fingersR;  // index, middle, ring, little: proximal, intermediate, distal
         Transform[] thumbChainL, thumbChainR;
-        Vector3 faceLocal;
+        Vector3 faceLocal, headUpLocal;
+        /// <summary>Head held level while looking at the phone (B1436). Editor stills turn it off for a before shot.</summary>
+        public static bool levelHead = true;
         bool ready;
 
         public void Setup(Transform anchorChild)
@@ -182,7 +184,7 @@ namespace Opening
 
                 if (head != null && lookAtPhone > 0f)
                 {
-                    if (faceLocal == Vector3.zero) faceLocal = Quaternion.Inverse(head.rotation) * f;
+                    if (faceLocal == Vector3.zero) { faceLocal = Quaternion.Inverse(head.rotation) * f; headUpLocal = Quaternion.Inverse(head.rotation) * up; }
                     Vector3 face = head.rotation * faceLocal;
                     Vector3 want = (phone.position - head.position).normalized;
                     Quaternion turn = Quaternion.FromToRotation(face, want);
@@ -195,6 +197,14 @@ namespace Opening
                         turn = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(face, want), 0.6f * lookAtPhone);
                     }
                     head.rotation = turn * head.rotation;
+                    // No side tilt (B1436): the turn toward the phone is a nod and a turn, never a tipped head. Roll of
+                    // the head about its facing, measured against the chest's up, is held within 4 degrees.
+                    Vector3 hf = head.rotation * faceLocal;
+                    Vector3 cur = Vector3.ProjectOnPlane(head.rotation * headUpLocal, hf);
+                    Vector3 lvl = Vector3.ProjectOnPlane(up, hf);
+                    float ang = cur.sqrMagnitude > 1e-6f && lvl.sqrMagnitude > 1e-6f ? Vector3.Angle(cur, lvl) : 0f;
+                    if (levelHead && ang > 4f)
+                        head.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(cur, lvl), (ang - 4f) / ang) * head.rotation;
                 }
             }
         }

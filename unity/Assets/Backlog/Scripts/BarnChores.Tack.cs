@@ -252,9 +252,9 @@ namespace Backlog
             mine.Sort((a, b) => string.Compare(NameOf(a.horse), NameOf(b.horse), System.StringComparison.Ordinal));
             var view = new Rect(p.x + pad, p.y + u * 2.8f, p.width - pad * 2f, p.height - u * 2.8f - row * 1.4f);
             float block = row * 2.15f;
-            var inner = new Rect(0f, 0f, view.width - u * 1.2f, Mathf.Max(view.height, mine.Count * block + u));
+            var inner = new Rect(0f, 0f, view.width, Mathf.Max(view.height, mine.Count * block + u));
             if (mine.Count == 0) Ranch.RanchHud.Label(view, "No horses of your own yet.", label);
-            tackScroll = GUI.BeginScrollView(view, tackScroll, inner);
+            tackScroll = Ranch.RanchHud.BeginScroll(view, tackScroll, inner);
             float y = 0f, gap = u * 0.4f, bw = (inner.width - gap * 3f) / 4f;
             foreach (var t in mine)
             {
@@ -304,7 +304,7 @@ namespace Backlog
                 GUI.enabled = true;
                 y += block;
             }
-            GUI.EndScrollView();
+            Ranch.RanchHud.EndScroll();
             Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - row * 1.35f, p.width * 0.6f, row * 0.5f), "More tack at Gary's Tack Shop in town.", label);
             if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.36f, p.yMax - row * 1.1f + row * 0.15f, p.width * 0.28f, row * 0.8f), "Close", button)) tackOpen = false;
         }
