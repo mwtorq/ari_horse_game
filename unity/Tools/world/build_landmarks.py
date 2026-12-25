@@ -1454,13 +1454,13 @@ def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster
     m.cyl("g_gold", (x, y, zz + 0.008), r * 0.08, 0.004, sides=16)
 
 
-def glow(m, x, y, z, r, axis='z', sgn=1, layers=5):
-    """B1038 lamp-light fake: stacked see-through warm sheets (t_glowwash, unlit, about 7% each), largest first, so
+def glow(m, x, y, z, r, axis='z', sgn=1, layers=8):
+    """B1038 lamp-light fake: stacked see-through warm sheets (t_glowwash, unlit, about 4.5% each), largest first, so
     a wall, floor or ceiling brightens softly toward the spot nearest a lamp, whatever URP's per-object light limit.
     axis is the surface's normal ('x', 'y' or 'z'); sgn is the side the sheets stand out to."""
     for k in range(layers):
-        rr = r * (1.0 - 0.17 * k)
-        o = sgn * (0.012 + 0.004 * k)
+        rr = r * (1.0 - 0.78 * k / layers)                                # evenly shrinking rings, 8 by default
+        o = sgn * (0.012 + 0.003 * k)
         if axis == 'z':
             m.cyl("t_glowwash", (x, y, z + o), rr, 0.001, sides=16)
         elif axis == 'x':
@@ -1794,6 +1794,8 @@ def dept_store(m):
         m.cyl(("g_cream", "t_plaster_rose", "g_tan")[k % 3], (x1 - 0.6, 14.2 + k * 0.4, 1.12), 0.14, 0.12, sides=10)
     for gx, gy in ((-12, -6), (12, -6), (0, 6)):
         pendant(m, gx, gy, GH, drop=0.6, shade="g_gold")
+        glow(m, gx, gy, 0.08, 3.0)                                          # B1038: warm pools below the pendants
+        glow(m, gx, gy, GH, 1.6, sgn=-1)
     # realism pass: hanging department signs, a perfume and jewelry counter by the doors, handbags, a rug and
     # lit glass cases, a store directory and a brass rail by the tea room
     for sx_, sy_, word in ((-9.0, -12.0, "WOMEN"), (9.0, -12.0, "MEN"), (-9.0, BY - 1.5, "SHOES"), (9.0, BY - 1.5, "HATS"),
@@ -4653,6 +4655,7 @@ def lm_mall_in(m):
         m.box(mt, (-14.0 + k * 14.0, y1 - 0.1, 3.0), (6.0, 0.1, 1.0))
     for y in (-8.0, 8.0):
         pendant(m, 0, y, 11.5, drop=4.0, shade="g_gold")
+        glow(m, 0, y, 0.08, 3.4)                                            # B1038: a warm pool below each pendant
     # realism pass: hanging shop name boards, mannequins in the windows, a mall map, carts, bins and food-court menus
     names = (("BOOTS", "TOYS", "SADDLERY", "BOOKS", "SHOES"), ("JEANS", "GIFTS", "PHONES", "SPORTS", "HATS"))
     for sx in (-1, 1):
@@ -4672,6 +4675,7 @@ def lm_mall_in(m):
     for sx in (-1, 1):                                                    # lit shop window glow
         for k in range(N):
             m.box("lamp_bulb", (sx * (SX + 0.05), Y0 + (k + 0.5) * step - 2.0, 3.05), (0.05, 0.9, 0.06))
+            glow(m, sx * (SX - 1.1), Y0 + (k + 0.5) * step, 0.08, 1.8)    # light spilling out of each shop window
     m.box("t_iron", (-3.0, -15.0, 1.0), (1.4, 0.15, 2.0))                    # mall map
     m.box("t_white", (-3.0, -15.08, 1.2), (1.2, 0.02, 1.4))
     for q in range(6):
