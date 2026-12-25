@@ -363,7 +363,7 @@ def _looks(trade):
             for p in paints:
                 L.append(dict(style=style, font=f, paint=p, ink=ink, **kw))
     if trade == "horse":
-        add("western", ["rye", "sancreek", "ranchers"], [(150, 112, 76), (190, 160, 120), (172, 140, 104)], "brown")
+        add("western", ["rye", "sancreek", "ranchers"], [(190, 160, 120), (172, 140, 104)], "brown")   # pale boards: dark letters need light wood
         add("western", ["sancreek", "peralta"], [(96, 70, 50)], "cream", shadow="black")
         add("slab", ["peralta", "ranchers", "rye", "germania"], ["barn", "saddle", "oxblood", "hunter"], "cream", shadow="black", flank="star")
     elif trade in ("bakery", "cafe", "treats"):
@@ -387,7 +387,7 @@ def _looks(trade):
         add("enamel", ["bungeeinline"], ["enamel"], "green")
     elif trade == "fish":
         add("enamel", ["bungeeshade", "chango"], ["enamel", "cream"], "navy", flank="diamond")
-        add("slab", ["ranchers", "chango"], ["sky", "navy", "teal"], "white", shadow="black")
+        add("slab", ["ranchers", "chango"], ["navy", "teal"], "white", shadow="black")
     else:                                 # general stores, groceries, garden centers
         paints = ["forest", "barn", "navy", "mustard", "saddle", "brick", "slate", "teal"]   # no sage: cream letters on sage paint read faint in the street
         add("slab", ["berkshire", "fontdiner", "emblema", "chango", "germania", "peralta"], paints,
