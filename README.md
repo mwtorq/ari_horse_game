@@ -684,7 +684,7 @@ Use those only for testing a branch.
 - **Name** any horse, including your starting ones.
 - Every horse is a **mare, stallion or gelding**, shown beside its name.
 - **Horse talents and stats:** each horse has speed, jumping, turning, obedience, calmness and dressage, shown as bars.
-  Dressage counts in the dressage test beside obedience and grows with dressage work; every Saddlebred starts well ahead in it.
+  Dressage counts in the dressage test beside obedience and grows with dressage work; every Saddlebred starts well ahead in it, Juan's studs show it on their cards, and a foal takes it from both parents.
   Galloping builds speed and clean jumps build jumping; training raises the rest, which change how sharply a horse turns and how long it lasts.
 - **Paid training:** ride a horse to a trainer and buy a lesson, once a day per horse for each kind.
   June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions.
