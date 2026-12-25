@@ -19,7 +19,7 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.6})     # B1398: 1.6 m a carpet tile
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.6, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6})     # B1398: 1.6 m a carpet tile
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
 RX = lambda deg: Matrix.Rotation(math.radians(deg), 4, 'X')
@@ -1957,10 +1957,14 @@ def wainscot(m, axis, at, a0, a1, z, h=1.25, sgn=1, panel=1.3, mat="t_wood_old",
             put(face, p0 + 0.12, p0 + pw - 0.12, z + 0.2 + (h - 0.3) / 2, h - 0.62, 0.075, 0.03)   # raised panel
 
 
+WEAVE = {"t_red": "t_weave_red", "t_blue": "t_weave_blue", "t_green": "t_weave_green"}
+
+
 def runner(m, x, y, z, w, d, field="t_red", border="t_wood_old", line="g_gold", axis='y', motif=True, motif_mat=None,
            inner_line=False):
     """A patterned carpet runner: a dark border, a thin gilt line, a field with a row of lozenges and fringes at
     both ends, instead of one flat red sheet."""
+    field = WEAVE.get(field, field)                                       # B1460: a woven damask field, not flat color
     m.box(border, (x, y, z + 0.038), (w, d, 0.008))
     m.box(line, (x, y, z + 0.046), (w - 0.36, d - 0.36, 0.004))
     m.box(field, (x, y, z + 0.052), (w - 0.46, d - 0.46, 0.004))

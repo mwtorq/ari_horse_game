@@ -1,4 +1,5 @@
-"""A tileable picture-palace carpet (B1398): deep red wool with a gold and navy art-deco motif, fan shells on a
+"""Tileable carpets. town_carpet_weave_diff.png (B1460) is a neutral tone-on-tone damask weave that the t_weave_red,
+t_weave_blue and t_weave_green materials tint, for the runners' fields. Also a tileable picture-palace carpet (B1398): deep red wool with a gold and navy art-deco motif, fan shells on a
 diagonal lattice, fine pile noise and slight wear, written to Textures/Town/town_carpet_cinema_diff.png.
 The landmark builder maps it at 1.6 m a tile (UVS), so the lobby reads as a woven carpet instead of a flat red sheet.
 Run: python3 -I Tools/world/make_carpet.py (from unity/; needs numpy and pillow)."""
@@ -69,6 +70,31 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     Image.fromarray((img * 255 + 0.5).astype(np.uint8)).save(OUT)
     print("wrote", os.path.normpath(OUT))
+    weave()
+
+
+def weave():
+    """A damask runner field: quatrefoils on a half-drop grid, a little lighter than the ground, a fine twill, and
+    pile noise; gray so each material's color tints it (one tile = 0.6 m)."""
+    y, x = np.mgrid[0:N, 0:N].astype(np.float32) / N
+    v = np.full((N, N), 0.74, np.float32)
+    for cx, cy in ((0.25, 0.25), (0.75, 0.75), (0.25, 1.25), (0.75, -0.25), (-0.25, 0.75), (1.25, 0.25), (0.75, 1.75)):
+        dx, dy = x - cx, y - cy
+        for ox, oy in ((0.07, 0), (-0.07, 0), (0, 0.07), (0, -0.07)):              # four lobes
+            r = np.hypot(dx - ox, dy - oy)
+            v = np.where(r < 0.075, 0.9, v)
+        v = np.where(np.hypot(dx, dy) < 0.035, 0.66, v)                           # a darker eye in the middle
+    d1 = np.abs(((x + y) * 2) % 1.0 - 0.5)                                         # faint diagonal trellis
+    d2 = np.abs(((x - y) * 2) % 1.0 - 0.5)
+    v = np.where(np.minimum(d1, d2) < 0.01, 0.86, v)
+    twill = 0.5 + 0.5 * np.sin((x * 3 + y) * 2 * np.pi * 96)
+    v *= 0.94 + 0.08 * twill
+    v *= 0.88 + 0.2 * tile_noise(31, 64, 2)
+    v *= 0.94 + 0.1 * tile_noise(47, 4, 4)
+    out = os.path.join(os.path.dirname(OUT), "town_carpet_weave_diff.png")
+    g = (np.clip(v, 0, 1) * 255 + 0.5).astype(np.uint8)
+    Image.fromarray(np.stack([g, g, g], -1)).save(out)
+    print("wrote", os.path.normpath(out))
 
 
 if __name__ == "__main__":
