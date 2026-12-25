@@ -3321,6 +3321,7 @@ def c_windpump():
     for sx, sy in corners:
         m.beam("t_iron", leg(sx, sy, 0.0), leg(sx, sy, H), 0.09)
         m.box("t_stone", (sx * b0, sy * b0, -0.1), (0.45, 0.45, 0.4))            # concrete footings
+        m.beam("t_rust", leg(sx, sy, 0.0), leg(sx, sy, 0.45), 0.1)                # rusted leg feet
     lv = [0.0, 2.6, 4.9, 6.9, 8.6, H]
     for i, z in enumerate(lv[1:], 1):                                             # girts and X braces on each face
         for j in range(4):
@@ -3356,12 +3357,14 @@ def c_windpump():
     m.beam("t_iron", (0, 0.4, hz), (0, 2.7, hz + 0.1), 0.06)                      # the tail boom and vane
     m.box("t_corr", (0, 3.0, hz + 0.15), (0.02, 1.3, 0.75))
     m.beam("t_iron", (0, 0, hz - 0.3), (0, 0, 0.6), 0.03)                         # pump rod to the pump at the foot
-    m.cyl("t_iron", (0, 0, 0.0), 0.1, 0.9, sides=8)
-    m.beam("t_iron", (0, 0, 0.75), (0, -1.3, 0.75), 0.07)                          # spout over the stock tank
+    m.cyl("t_rust", (0, 0, 0.0), 0.1, 0.9, sides=8)                               # the pump body, rusted by years of spray
+    m.beam("t_rust", (0, 0, 0.75), (0, -1.3, 0.75), 0.07)                          # spout over the stock tank
     m.cyl("t_corr", (0, -2.3, 0.0), 1.25, 0.7, sides=24, cap=False)              # a round galvanized stock tank,
     m.cyl("t_iron", (0, -2.3, 0.66), 1.27, 0.06, sides=24, cap=False)            # its rolled rim
     m.cyl("t_water", (0, -2.3, 0.52), 1.22, 0.02, sides=24)                       # and the water in it
     m.cyl("t_iron", (0, -2.3, 0.0), 1.24, 0.04, sides=24)                         # its floor
+    m.cyl("t_rust", (0, -2.3, 0.0), 1.262, 0.12, sides=24, cap=False)             # a rust line where it sits wet
+    m.cyl("t_rust", (0, -2.3, 0.5), 1.262, 0.04, sides=24, cap=False)             # and a water-line stain
     m.cyl("t_stone", (0, -2.3, -0.12), 1.55, 0.14, sides=24)                      # a worn concrete apron under the tank
     m.beam("t_iron", (0.9, -3.15, 0.55), (1.25, -3.6, 0.55), 0.05)               # an overflow pipe out of the far side
     m.beam("t_iron", (1.25, -3.6, 0.55), (1.3, -3.65, 0.1), 0.05)
@@ -4866,10 +4869,10 @@ def camp_tent():
     return soften(m.finish(), angle=30.0, recalc=True)
 
 
-def _fire_stone(m, mat, c, s, rnd):
+def _fire_stone(m, mat, c, s, rnd, sub=2):
     """One fieldstone of a fire ring: a squashed, lumpy round rock, flatter on the bottom, never a cube."""
     from mathutils import noise
-    r = bmesh.ops.create_icosphere(m.bm, subdivisions=2, radius=1.0)
+    r = bmesh.ops.create_icosphere(m.bm, subdivisions=sub, radius=1.0)
     vs = r["verts"]
     off = Vector((rnd.uniform(0, 50), rnd.uniform(0, 50), rnd.uniform(0, 50)))
     for v in vs:
@@ -4894,12 +4897,12 @@ def campfire():
         rr = 0.56 + rnd.uniform(-0.04, 0.05)
         sz = rnd.uniform(0.85, 1.2)
         _fire_stone(m, "t_beachrock", (math.cos(a) * rr, math.sin(a) * rr, 0.03),
-                    (0.13 * sz, 0.10 * sz, 0.09 * sz), rnd)
-    for k in range(4):
+                    (0.13 * sz, 0.10 * sz, 0.09 * sz), rnd, sub=3)                # finer, so the outline is round
+    for k in range(4):                         # the burnt log ends in the fire glow like charcoal, not flat black
         a = math.pi * k / 4 + rnd.uniform(-0.15, 0.15)
         m.cyl("t_driftwood", (0, 0, 0.1), 0.05, 0.75, sides=8, rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(80), 4, 'Y') @ Matrix.Translation((0, 0, -0.37)))
         for sx in (-1, 1):                                                         # the burnt ends in the middle
-            m.cyl("c_dark", (sx * 0.12 * math.cos(a), sx * 0.12 * math.sin(a), 0.13), 0.053, 0.14, sides=8,
+            m.cyl("g_embers", (sx * 0.12 * math.cos(a), sx * 0.12 * math.sin(a), 0.13), 0.053, 0.14, sides=8,
                   rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(80), 4, 'Y') @ Matrix.Translation((0, 0, -0.07)))
     m.cyl("c_dark", (0, 0, 0.005), 0.36, 0.03, sides=12, r1=0.32)                  # ash under the fire
     m.cyl("g_embers", (0, 0, 0.02), 0.28, 0.07, sides=12, r1=0.2)                  # the bed of coals, glowing in its cracks
@@ -4981,6 +4984,16 @@ def campfire():
         mat = names[poly.material_index] if poly.material_index < len(names) else ""
         if mat in ("t_beachrock", "g_embers") or (mat in ("t_driftwood", "c_dark") and abs(poly.normal.z) < 0.6):
             poly.use_smooth = True
+    # the stones take one continuous slanted projection instead of a plane per face, so the rock grain runs
+    # unbroken over each stone and no face shows as a flat facet of its own; 0.45 m of rock per tile, so the
+    # grain is seen at this small size
+    uvl = base.data.uv_layers[0].data
+    for poly in base.data.polygons:
+        if (names[poly.material_index] if poly.material_index < len(names) else "") != "t_beachrock":
+            continue
+        for li in poly.loop_indices:
+            co = base.data.vertices[base.data.loops[li].vertex_index].co
+            uvl[li].uv = ((co.x + 0.6 * co.z) / 0.45, (co.y - 0.6 * co.z) / 0.45)
     return [base] + flames + smoke + sparks
 
 
