@@ -7400,12 +7400,16 @@ def arena_hall_in(m):
             # B1284: a saddle on the rack (it read as a brown box in Unity run 51701679494): a pad, a rounded seat
             # with a raised cantle and pommel, side flaps, and stirrups hanging on their leathers
             sx0, sx1 = xs - sx * 0.1, xs - sx * 0.62
-            m.box(("t_red", "t_blue", "t_green")[(k + (sx > 0)) % 3], ((sx0 + sx1) / 2, y, 1.37), (0.6, 0.62, 0.03))
-            rod(m, "g_leather", (sx0, y, 1.42), (sx1, y, 1.42), 0.13, 0.13, sides=12)
+            pc_ = ("t_red", "t_blue", "t_green")[(k + (sx > 0)) % 3]
+            m.box(pc_, ((sx0 + sx1) / 2, y, 1.375), (0.66, 0.34, 0.03))         # B1394: the pad drapes down both
+            for sy_ in (-1, 1):                                                 # sides (it stuck out as a flat board)
+                m.box(pc_, ((sx0 + sx1) / 2, y + sy_ * 0.2, 1.22), (0.66, 0.025, 0.32), rot=(sy_ * math.radians(14), 0, 0))
+                m.box("t_white", ((sx0 + sx1) / 2, y + sy_ * 0.235, 1.07), (0.67, 0.03, 0.03), rot=(sy_ * math.radians(14), 0, 0))
+            rod(m, "g_leather", (sx0, y, 1.43), (sx1, y, 1.43), 0.11, 0.11, sides=12)
             m.cyl("g_leather", (sx1 + sx * 0.02, y, 1.38), 0.15, 0.2, sides=12, r1=0.12)           # cantle
             m.cyl("g_leather", (sx0 - sx * 0.03, y, 1.38), 0.11, 0.17, sides=12, r1=0.07)          # pommel
             for sy_ in (-1, 1):
-                m.box("g_leather", ((sx0 + sx1) / 2, y + sy_ * 0.2, 1.18), (0.42, 0.02, 0.4), rot=(sy_ * math.radians(-18), 0, 0))
+                m.box("g_leather", ((sx0 + sx1) / 2, y + sy_ * 0.235, 1.2), (0.4, 0.02, 0.36), rot=(sy_ * math.radians(12), 0, 0))
                 lx_ = (sx0 + sx1) / 2
                 rod(m, "g_leather", (lx_, y + sy_ * 0.15, 1.35), (lx_, y + sy_ * 0.28, 0.92), 0.012, 0.012, sides=4)
                 m.box("t_steel", (lx_, y + sy_ * 0.29, 0.86), (0.12, 0.02, 0.1))                  # stirrup iron

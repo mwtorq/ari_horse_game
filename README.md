@@ -244,6 +244,7 @@ Farther out:
   In all five, warm light fades smoothly, with no rings, onto the walls around the sconces, onto the floors and ceilings around the chandeliers, pendants and globe lamps, onto the desks under the banker's lamps, and onto the floor and ceiling around the department store's ceiling panels and the mall's light strips, and onto the mall's concourse in front of each lit shop window.
   Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only three lamps.
   The arena stables have heavy timber posts and ceiling joists, braced stall fronts with kick boards and a ladder up to the hay loft.
+  Their saddle pads drape down both sides of each saddle with a white edge, under leather flaps.
   The tower lobbies have a plaster cornice, a dark baseboard and a coffered ceiling of deep beams round the lit panels.
   The Central Park café has beadboard wainscot and park prints on its inner wall, white ceiling beams, potted palms and a menu easel.
   The Post Office hall has plaster beams across its ceiling, a hanging "STAMPS PARCELS" sign over the counter, a parcel trolley, palms by the doors and a map of the postal routes.
