@@ -107,7 +107,10 @@ namespace World.EditorTools
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
             // landmark letters that light up at night (B1420): the same paint as t_white, g_gold, t_red and g_orange
             { "sl_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
-            { "sl_gold", new Spec(null, null, C(0.80f, 0.62f, 0.18f), 0.6f, 0.8f) },
+            // B1425: letters in gold are matte gold leaf, not metal: metal gold reflects the dark of a hall and reads
+            // black, leaving only the letters' lit edges (the user's Union Station photo)
+            { "sl_gold", new Spec(null, null, C(0.92f, 0.72f, 0.26f), 0.3f) },
+            { "t_goldleaf", new Spec(null, null, C(0.92f, 0.72f, 0.26f), 0.3f) },
             { "sl_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
             { "sl_orange", new Spec(null, null, C(0.85f, 0.45f, 0.10f), 0.3f) },
             { "t_roadsign", new Spec(Tex + "town_roadsign_diff.png", null, Color.white, 0.25f) },   // town road signs (B522)

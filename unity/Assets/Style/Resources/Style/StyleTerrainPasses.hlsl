@@ -205,7 +205,8 @@ half3 StyleSideSplat(float3 pos, float2 uv0, half4 splatControl, half3 top)
              + STYLE_SIDE(_Splat2, r2, uvZ, gxZ, gyZ) * _DiffuseRemapScale2.rgb * splatControl.b
              + STYLE_SIDE(_Splat3, r3, uvZ, gxZ, gyZ) * _DiffuseRemapScale3.rgb * splatControl.a;
     #undef STYLE_SIDE
-    return lerp(top, lerp(sz, sx, fx), steep);
+    half3 side = lerp(sz, sx, fx);
+    return lerp(top, side, steep);
 }
 
 void SplatmapMix(float4 uvMainAndLM, float4 uvSplat01, float4 uvSplat23, inout half4 splatControl, out half weight, out half4 mixedDiffuse, out half4 defaultSmoothness, inout half3 mixedNormal)
