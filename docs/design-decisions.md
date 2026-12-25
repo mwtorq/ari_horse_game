@@ -556,6 +556,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1232):** the HUD check stills fail the build when any words sit on a button or on other words, or two buttons cover each other, at iPhone, iPad and Android sizes held either way, and when the open-panel rule (B1424) breaks.
 - **Dec 25, 3:38 AM (B1439):** on foot, the rider can sit on any chair or bench in the game with a Sit button.
 - **Dec 25, 7:19 AM (B1444):** every seat in the game (chairs, benches, sofas, stools, pews, including those built into bigger buildings) can be sat on with Sit, and a Stand up button gets you up.
+- **Dec 25, 9:22 AM (B1449):** on Android, the system Back, Home and app-switch buttons stay visible at the bottom while playing, and the game's buttons sit above them.
 
 ## 9. Horse care and needs
 
