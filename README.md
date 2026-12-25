@@ -433,6 +433,7 @@ Soft shafts of sunlight slant down through the water and drift as you swim.
 Looking up, the sea's surface glows with rippling light and a soft sun spot.
 Kelp sways slowly in the current, deep olive at the root and golden at the tips, with the sun shining through its blades, and the coral is bright reef pink.
 Red Rock Canyon's ground is drawn in broad terracotta planes, and its steep walls show layers of strata.
+The canyon walls stay red sandstone all the way up: sand lies only on the canyon floor and the gentle benches, so no pale sand patches blotch the cliffs.
 In the new style, steep banks such as the Red Bluffs show their rock and sand at its true size instead of stretched into smooth streaks down the slope.
 The tundra's snow is drawn in white drifts with blue hollows all year.
 Streets in town and the city are a drawn mid gray.
