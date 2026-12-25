@@ -102,6 +102,7 @@ namespace World.EditorTools
             { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
             // the lodging stall (B1412): weathered gray boards and a rusty tin roof, from the ranch's own textures
             { "t_stallboard", new Spec(RanchTex + "boards_grey_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.92f, 0.90f, 0.86f), 0.08f) },
+            { "t_stallframe", new Spec(RanchTex + "boards_grey_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.55f, 0.45f, 0.36f), 0.06f) },   // sawn, weathered brown posts and rails
             { "t_stallboard_new", new Spec(RanchTex + "fence_worn_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.64f, 0.51f, 0.38f), 0.06f) },   // a newer board, still tan
             { "t_roof_rust", new Spec(RanchTex + "roof_rust_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.25f, 0.45f) },
             { "t_corr", new Spec(RanchTex + "corrugated_iron_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.35f, 0.6f) },
