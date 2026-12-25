@@ -523,6 +523,7 @@ Use those only for testing a branch.
   So do the bodies of people more than about 280 yards away.
   The Grand Theater's hall loads the same way, only when you are near it.
   Longer sound effects stay compressed in memory.
+  The Memory page also keeps the last crash line with its date, so it can still be read after the title screen's one-time notice is gone.
   Three-dot list > Memory shows how much memory the game uses now and the highest it has reached in each place, for play tests on the iPad.
   It also counts the meshes, materials, textures, render targets, sounds and objects in memory, with how many more there are than when play settled, so anything that keeps piling up shows.
   Each building's model is held in memory only once, with no extra copies, which saves about 220 MB.

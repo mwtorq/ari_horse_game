@@ -25,6 +25,10 @@ namespace Saves
         /// <summary>What the last session was doing when it ended without a pause or quit; null if it ended cleanly.</summary>
         public static string LastCrash { get; private set; }
 
+        /// <summary>The most recent crash line with its date, kept until the next crash replaces it (B1140), so the
+        /// Memory page can show it after the title screen's one-time line is gone. Null if none was ever recorded.</summary>
+        public static string KeptCrash { get; private set; }
+
         /// <summary>Reads the last session's marker. Called once at boot, before anything marks a step.</summary>
         public static void Boot()
         {
@@ -40,6 +44,13 @@ namespace Saves
                         Debug.LogWarning("[Save] the last session ended during: " + LastCrash);
                     }
                 }
+                string kept = Path.Combine(Application.persistentDataPath, "last_crash.txt");
+                if (LastCrash != null)
+                {
+                    KeptCrash = DateTime.Now.ToString("MMM d, h:mm tt") + ": " + LastCrash;
+                    File.WriteAllText(kept, KeptCrash);
+                }
+                else if (File.Exists(kept)) KeptCrash = File.ReadAllText(kept).Trim();
             }
             catch (Exception e) { Debug.LogWarning("[Save] crash marker unreadable: " + e.Message); }
             Application.lowMemory += OnLowMemory;
