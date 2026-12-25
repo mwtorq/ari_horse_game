@@ -99,6 +99,7 @@ namespace Style
         static bool toonLooked;
         static readonly int ToonRim = Shader.PropertyToID("_Rim"), ToonSheen = Shader.PropertyToID("_Sheen");
         static readonly int ToonBandSoft = Shader.PropertyToID("_BandSoft");
+        static readonly int ToonMoonGray = Shader.PropertyToID("_MoonGray");
         const float SceneryRim = 0.12f, ScenerySheen = 0.35f, BodyRim = 0.5f, BodySheen = 0.9f;
 
         /// <summary>Puts the stylized surface shader on an opaque Lit material; false when it has to stay on Lit.</summary>
@@ -136,6 +137,7 @@ namespace Style
         {
             string n = m.name.ToLowerInvariant();
             if (!n.Contains("horse") && !n.Contains("akhal")) return;
+            m.SetFloat(ToonMoonGray, HorseMoonGray);
             if (n.Contains("hair") || n.Contains("mane") || n.Contains("tail"))
             {
                 m.SetFloat(ToonRim, 0f);
@@ -145,6 +147,8 @@ namespace Style
             else if (n.Contains("coat")) m.SetFloat(ToonSheen, HorseCoatSheen);
         }
         const float HorseCoatSheen = 0.35f;
+        // How much of the blue night light a horse takes (B1489): enough left to read as night, not a lavender glow.
+        const float HorseMoonGray = 0.7f;
 
         static bool IsLeaf(string n)
         {

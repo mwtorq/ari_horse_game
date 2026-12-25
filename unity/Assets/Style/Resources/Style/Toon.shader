@@ -23,6 +23,7 @@ Shader "Style/Toon"
         _Rim ("Rim light", Range(0, 2)) = 0.15
         _Sheen ("Drawn highlight", Range(0, 2)) = 0.5
         _Sway ("Sway in the current", Range(0, 2)) = 0
+        _MoonGray ("Moonlight color taken out", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -50,6 +51,7 @@ Shader "Style/Toon"
             half _Rim;
             half _Sheen;
             half _Sway;
+            half _MoonGray;
         CBUFFER_END
 
         // Kelp and other sea plants (B449): swing slowly in the current, more toward their tips. Height is taken
@@ -169,6 +171,9 @@ Shader "Style/Toon"
                 float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
                 Light sun = GetMainLight(shadowCoord, i.positionWS, half4(1, 1, 1, 1));
                 half ndl = dot(N, sun.direction);
+                // Horses (B1489): the blue night light, at its full color, turned white coats a glowing lavender that
+                // read as shiny. _MoonGray takes that much of the color out (by day the sun is near white, so little changes).
+                sun.color = lerp(sun.color, dot(sun.color, half3(0.2126h, 0.7152h, 0.0722h)).xxx, _MoonGray);
                 half cast = smoothstep(0.25h, 0.65h, sun.shadowAttenuation);       // a firmer shadow edge
                 // Under the sea the sea's surface shadows everything below it; sunlight still comes through the
                 // water, so stone keeps a lit side and the moving light (the flat gray domes and columns of the first
