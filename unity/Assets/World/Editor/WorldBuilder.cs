@@ -1132,7 +1132,7 @@ namespace World.EditorTools
 
         /// <summary>Every landmark on the map can be entered (user, Dec 25: "Trappers Cabin can't be entered - all landmarks
         /// should be enterable"; B1437, B1438). For each place's building, a person-sized body (radius 0.3 m, 1.7 m tall,
-        /// steps of 0.35 m like the CharacterController) walks a 0.4 m grid from all round the outside; the building counts
+        /// steps of 0.35 m like the CharacterController) walks a 0.25 m grid from all round the outside; the building counts
         /// as entered once the body stands somewhere roofed with walls on three of its four sides. A building it can't
         /// reach the inside of goes into <see cref="EnterFailures"/>, and the build fails on it.</summary>
         static void EnterCheck()
@@ -1173,7 +1173,7 @@ namespace World.EditorTools
         /// <summary>Null when a person can walk from outside <paramref name="b"/> to a roofed spot inside it, otherwise why not.</summary>
         static string CanEnter(Transform b)
         {
-            const float radius = 0.3f, tall = 1.7f, climb = 0.35f, cell = 0.4f;
+            const float radius = 0.3f, tall = 1.7f, climb = 0.35f, cell = 0.25f;   // 0.25 m like check_floating.py: at 0.4 m the walker skipped stair treads
             var own = new HashSet<Collider>(b.GetComponentsInChildren<Collider>(true));
             if (own.Count == 0) return "no colliders";
             Bounds box = default;
@@ -1186,7 +1186,7 @@ namespace World.EditorTools
             Vector3 fwd = b.forward, side = b.right;
             float x0 = box.min.x - 3f, z0 = box.min.z - 3f;
             int nx = Mathf.CeilToInt((box.size.x + 6f) / cell), nz = Mathf.CeilToInt((box.size.z + 6f) / cell);
-            if ((long)nx * nz > 400000) return "too big to check";
+            if ((long)nx * nz > 1500000) return "too big to check";
             var floorY = new float[nx, nz];
             var state = new byte[nx, nz];                    // 0 unknown, 1 reached, 2 blocked
             var queue = new Queue<Vector2Int>();
