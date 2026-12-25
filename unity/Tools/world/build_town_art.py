@@ -4497,7 +4497,7 @@ def lodging_stall():
             t = (k + 0.5) / n_
             a = x0 + (x1 - x0) * t
             top = top0 + (top1 - top0) * t - 0.2 - rnd.uniform(0.0, 0.04)
-            mat = "t_wood_old" if rnd.random() < 0.7 else "t_timber"
+            mat = "t_wood_old" if rnd.random() < 0.45 else "t_timber"       # weathered: about half the boards gray and peeling
             w = abs(x1 - x0) / n_ - 0.012
             if along_x:
                 m.box(mat, (a, y + rnd.uniform(-0.006, 0.006), 0.04 + top / 2), (w, 0.035, top))
@@ -4517,7 +4517,7 @@ def lodging_stall():
         n_ = max(2, int(w / 0.19))
         for k in range(n_):
             a = x0 + w * (k + 0.5) / n_
-            m.box("t_wood_old" if rnd.random() < 0.7 else "t_timber", (a, -hd + 0.02, 0.69), (w / n_ - 0.01, 0.04, 1.3))
+            m.box("t_wood_old" if rnd.random() < 0.45 else "t_timber", (a, -hd + 0.02, 0.69), (w / n_ - 0.01, 0.04, 1.3))
         m.box("t_timber", (cx, -hd + 0.02, 1.36), (w, 0.1, 0.1))
         m.box("t_timber", (cx, -hd + 0.02, 2.22), (w, 0.1, 0.1))
         bars = int(w / 0.11)
@@ -4569,7 +4569,7 @@ def lodging_stall_gate():
     for x in (-0.04, -L + 0.04):
         m.box("t_timber", (x, 0, 1.14), (0.08, 0.07, 2.08))
     for k in range(6):
-        m.box("t_wood_old", (-0.1 - k * 0.2, 0.0, 0.72), (0.19, 0.04, 1.12))
+        m.box("t_timber" if k in (1, 4) else "t_wood_old", (-0.1 - k * 0.2, 0.0, 0.72), (0.19, 0.04, 1.12))
     m.beam("t_timber", (-0.08, -0.04, 0.2), (-L + 0.08, -0.04, 1.26), 0.07, 0.03)               # the Z brace
     for k in range(10):
         m.cyl("t_iron", (-0.1 - k * (L - 0.2) / 9, 0, 1.38), 0.013, 0.74, sides=6)
