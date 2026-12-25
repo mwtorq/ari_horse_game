@@ -1127,8 +1127,9 @@ Use those only for testing a branch.
   - Its portal is a heavy timber frame with a double header beam and knee braces, a GEM MINE board hung over it, and dressed rock walls either side where the face was cut back, with heaps of waste rock (tailings) tipped beside the yard.
   - A timbered adit runs about 240 ft into the hill and gently down, with a post on each side and a cap across every 8 ft, lagging boards overhead, rails on sleepers and ore carts.
   - It opens into two big stopes (worked-out chambers) with spare timbers, powder crates, a water barrel and a tool rack, and three cross-cuts lead off them to smaller stopes.
-  - Iron lanterns light the drifts.
+  - Iron lanterns light the drifts, and four more on posts round each big stope light its walls.
   - Sixteen gem veins glint in the walls: stand at one and tap **Mine the rock** to mine it for crystals and a good chance of a gem, which go in your bag.
+    - Each vein is a cluster: a few large gems with small gems and milky quartz round them on a bed of rock.
     - A vein is worked out for two game days, then refills.
   - Seven more ore rocks lie in the mine yard (they used to sit 850 m away, at the mine's old spot from before the world grew).
 - **Mining needs a pickaxe**: buy one for 60 coins at Mark's Equipment in town (Greta's and Diego's general stores sell it too), or a diamond pickaxe for 4 gems that finds a gem at every mine rock.

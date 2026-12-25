@@ -1952,6 +1952,16 @@ def cave_system(k):
             a = math.radians(turn + q * 72)
             rx = Matrix.Rotation(math.radians(18 + 8 * (q % 2)), 4, 'X') @ Matrix.Rotation(a, 4, 'Z')
             g.crystal("m_gem", Vector((0.1 * math.cos(a), 0.1 * math.sin(a), 0.12)), 0.07 + 0.015 * q, 0.35 + 0.08 * q, rx)
+        if L.get("mine"):
+            # a mine vein is a cluster, not one stone (pass 2): small gems and milky quartz round the big ones,
+            # on a wider bed of the mine's rock, all on the floor
+            g.cyl("rock_face", (0, 0, -0.12), 0.7, 0.3, sides=8, r1=0.5)
+            for q in range(9):
+                a = math.radians(turn + 20 + q * 40 + (q * 37) % 15)
+                rr = 0.34 + 0.08 * (q % 3)
+                rx = Matrix.Rotation(math.radians(24 + 9 * (q % 3)), 4, 'X') @ Matrix.Rotation(a, 4, 'Z')
+                g.crystal("m_gem" if q % 3 else "m_quartz", Vector((rr * math.cos(a), rr * math.sin(a), 0.08)),
+                          0.035 + 0.01 * (q % 3), 0.16 + 0.05 * (q % 4), rx)
         go = g.finish()
         soften(go, angle=50.0)
         go.location = (x, y, z)

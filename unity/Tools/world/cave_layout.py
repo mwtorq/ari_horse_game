@@ -233,6 +233,17 @@ def mine_layout():
         for k in range(2):
             px, py, pf, pw, ph_ = st[max(0, min(len(st) - 1, i + rnd.randint(-3, 3)))]
             rocks.append((px + rnd.choice((-1, 1)) * pw * 0.34, py, rnd.uniform(0.4, 0.7), rnd.uniform(0.8, 1.4)))
+    # the big stopes were lit only from one light high in the middle and read dark (B1454 pass 2): four lanterns
+    # on posts round each, near the walls and clear of the rails and the walk down the middle
+    for c in stopes:
+        _, i = at(st, c)
+        for d, side in ((-3, 1), (-3, -1), (3, 1), (3, -1)):
+            j = max(0, min(len(st) - 1, i + d))
+            px, py, pf, pw, ph_ = st[j]
+            nx, ny = _normal(st, j)
+            r = pw / 2 - 1.5
+            lanterns.append((px + nx * side * r, py + ny * side * r, pf, side))
+            lights.append((px + nx * side * (r - 0.6), py + ny * side * (r - 0.6), pf + 2.4, 11.0))
     rails = [(x, y, fl) for (x, y, fl, w, hgt) in st if y > 1.0]
     return dict(stations=st, chambers=chambers, lanterns=lanterns, lights=lights, crystals=crystals, rocks=rocks,
                 branches=branches, gems=gems, timbers=timbers, rails=rails, mine=True)
