@@ -32,6 +32,12 @@ def crush():
         kx, ky = rnd.integers(1, 5), rnd.integers(-4, 5)
         f += rnd.uniform(0.4, 1.0) * np.sin(kx * x + ky * y + rnd.uniform(0, 6.3))
     f = (f - f.min()) / (f.max() - f.min())
+    g = np.zeros((N, N))                                              # smaller crush, 5 to 15 cm across
+    for _ in range(18):
+        kx, ky = rnd.integers(6, 18), rnd.integers(-17, 18)
+        g += rnd.uniform(0.4, 1.0) * np.sin(kx * x + ky * y + rnd.uniform(0, 6.3))
+    g = (g - g.min()) / (g.max() - g.min())
+    f = 0.55 * f + 0.45 * g
     folds = 0.5 + 0.5 * np.sin(3 * x + 0.6 * np.sin(2 * y))          # soft drape folds running down the sides
     return 0.32 + 0.56 * f + 0.12 * folds
 
