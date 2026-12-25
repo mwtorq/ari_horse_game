@@ -2223,7 +2223,7 @@ def concert_foyer(m, x0, x1, y0, y1, z):
             for r in range(6):
                 m.box("g_gold", (x - 0.6 + q * 0.4, y1 - 0.16, z + 0.5 + r * 0.38), (0.04, 0.02, 0.04))
         m.box("lamp_bulb", (x, y1 - 0.12, z + 3.3), (0.9, 0.04, 0.25))
-    rug(m, 0, (y0 + y1) / 2, z, 20.0, 4.5, "t_red", "g_gold")
+    runner(m, 0, (y0 + y1) / 2, z, 20.0, 4.5, field="t_red", border="g_black", axis='x')   # B1274: patterned, not flat
     desk(m, -9.0, y1 - 1.6, z, w=3.4, d=0.8, h=1.15, mat="t_wood", top="t_plaster", screens=2)   # box office
     m.box("g_black", (-9.0, y1 - 0.1, z + 2.4), (3.4, 0.04, 1.0))
     text(m, "BOX OFFICE", -9.0, y1 - 0.13, z + 2.4, 0.4, "t_white", depth=0.03)
@@ -4333,7 +4333,7 @@ def lm_cathedral_in(m):
             if k < 2 or k == 4:
                 m.box(S, (sx * 11.2, y + 3.5 if k < 2 else y + 4.5, 6), (2.4, 1.2, 12), rot=(0, sx * math.radians(-6), 0))
     # inside: pews down both sides of a red aisle, the altar up three steps, candles, a pulpit, organ pipes, lamps
-    rug(m, 0, 3.0, 0.0, 2.6, 30.0, "t_red", "g_gold")
+    runner(m, 0, 3.0, 0.0, 2.6, 30.0, field="t_red", border="t_wood_old", motif=False)   # B1274: a bordered aisle runner
     for k in range(10):
         y = -10.0 + k * 1.9
         for sx in (-1, 1):
@@ -5555,7 +5555,7 @@ def lm_theater_in(m):
     m.box("g_gold", (0, y1 - 0.04, 3.1), (4.4, 0.1, 0.2))
     m.box("g_black", (0, y1 - 0.06, 3.7), (4.6, 0.04, 0.7))
     text(m, "TO THE HOUSE", 0, y1 - 0.09, 3.7, 0.4, "g_gold", depth=0.03)
-    rug(m, 0, -9.0, 0.0, 4.0, 9.0, "t_red", "g_gold")
+    runner(m, 0, -9.0, 0.0, 4.0, 9.0, field="t_red", border="g_black")   # B1274: patterned, not flat
     desk(m, -12.5, y1 - 1.4, 0.0, w=3.4, d=0.8, h=1.1, mat="t_wood", top="t_plaster", screens=1)
     m.box("g_black", (-12.5, y1 - 0.07, 2.6), (3.4, 0.04, 0.8))
     text(m, "BOX OFFICE", -12.5, y1 - 0.1, 2.6, 0.36, "g_gold", depth=0.03)
