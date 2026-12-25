@@ -1088,6 +1088,7 @@ namespace World.EditorTools
             if (map == null || map.places == null) { Debug.LogWarning("[World] travel check: no world map"); return; }
             var portals = UnityEngine.Object.FindObjectsByType<WorldPortal>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var bad = new List<string>();
+            var plain = new List<string>();
             int ok = 0;
             foreach (var pl in map.places)
             {
@@ -1099,11 +1100,24 @@ namespace World.EditorTools
                     if (dx * dx + dz * dz <= 100f * 100f) { through = true; break; }
                 }
                 if (through || WorldMap.FindArrival(pl.x, pl.z, out _)) ok++;
+                else if (WorldMap.LooseArrival(pl.x, pl.z, out var loose))
+                {
+                    ok++;
+                    plain.Add($"{pl.name} ({loose.x:F0}, {loose.z:F0})");
+                }
                 else bad.Add($"{pl.name} ({pl.x:F0}, {pl.z:F0})");
             }
+            TravelFailures.Clear();
+            TravelFailures.AddRange(bad);
+            if (plain.Count > 0) Debug.LogWarning($"[World] travel check: {plain.Count} place(s) land on plain ground, not open ground: " + string.Join("; ", plain));
             if (bad.Count == 0) Debug.Log($"[World] travel check: all {ok} places on the map have ground to arrive on");
             else Debug.LogWarning($"[World] travel check: {bad.Count} of {ok + bad.Count} places have no ground to arrive on: " + string.Join("; ", bad));
         }
+
+        /// <summary>Places on the map with no ground at all to travel to (B1495, user: "must be able to teleport to all
+        /// places on the map from all places on the map"): the build fails on any. A trip's start does not change
+        /// where it lands: the far land is loaded before the search (WorldMap.Travel), so every place is tried once.</summary>
+        public static readonly List<string> TravelFailures = new List<string>();
 
         /// <summary>Walks a horse-sized body from the apron straight into every cave mouth and logs the first thing in
         /// the way: a wall it bumps or a step up it can't climb (user, Dec 25: "Canyon Cave - there is some obstruction

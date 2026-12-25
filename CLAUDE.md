@@ -71,6 +71,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   - Put `[skip ci]` in work-in-progress commits, including docs-only PRs (a PR to `main` or `ongoing` triggers the macOS workflow).
   - Before pushing again after a CI failure, report the exact error.
   - Whenever you tell the user a build time or ETA, give the linked GitHub Actions run ID with it (user rule, Dec 19, 2026).
+    Whenever you mention a run, also give its build number (user rule, Dec 25, 2026: "when you mention a run, also mention the build number").
     The run ID is also in the release notes of each download.
   - Only builds of `ongoing` publish to the `unity-dev-latest` download; feature-branch builds go to `unity-dev-preview`.
   - **Check builds vs download builds** (Dec 23, 2026, B610-B612): a push to a thread branch is a check build (Linux only: compile, export, stills; no IPA, so it does not count against the one-IPA rule).
@@ -127,7 +128,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   The user merges.
 - **Every 10 PRs into `ongoing`, open an `ongoing` → `main` PR** (user rule, Dec 23, 2026): count from the last `ongoing` → `main` merge.
   It holds **exactly 10** (user, Dec 23, 2026): when the 10th merges, cut a branch `ongoing-to-main-<10th PR number>` at that PR's merge commit and open the PR into `main` from it, even if more PRs merge meanwhile; the check build on that branch is its check (don't wait for a later `ongoing` build).
-  Title it with what players get, list the 10 PRs in the body, and check the README is current.
+  Title it `MAIN: ` followed by what players get (user rule, Dec 25, 2026: "all main pr titles should be prefixed with \"MAIN: \""), list the 10 PRs in the body, and check the README is current.
   The README thread does this on its 10-minute CI watch (`/mnt/project-files/ci-watch/count.sh` prints the 10th merge commit).
   The user merges it.
 - Protection: `main` requires a PR for every change, with no force-push or deletion.

@@ -1983,12 +1983,12 @@ def runner(m, x, y, z, w, d, field="t_red", border="t_wood_old", line="g_gold", 
                 m.box(line, (px, py, z + 0.056), (s + 0.08, s + 0.08, 0.004), rot=(0, 0, math.pi / 4))
             m.box(line, (px, py, z + 0.064), (s * 0.45, s * 0.45, 0.004), rot=(0, 0, math.pi / 4))
     for e in (-1, 1):                                                     # fringes
-        for q in range(int(W / 0.12)):
-            v = -W / 2 + 0.06 + q * 0.12
+        for q in range(int(W / 0.04)):                                    # B1483: close-set tan tufts, not sparse white dashes
+            v = -W / 2 + 0.02 + q * 0.04
             if axis == 'y':
-                m.box("g_cream", (x + v, y + e * (d / 2 + 0.06), z + 0.038), (0.03, 0.12, 0.006))
+                m.box("g_tan", (x + v, y + e * (d / 2 + 0.045), z + 0.036), (0.022, 0.09, 0.004))
             else:
-                m.box("g_cream", (x + e * (w / 2 + 0.06), y + v, z + 0.038), (0.12, 0.03, 0.006))
+                m.box("g_tan", (x + e * (w / 2 + 0.045), y + v, z + 0.036), (0.09, 0.022, 0.004))
 
 
 def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster"), star=("t_wood_old", "t_trim"), points=8):
