@@ -1039,6 +1039,27 @@ def _city_cafe(g, rows, hw, hd, fl, cols, H, WT, CEIL):
             g.put("plate", c.x + math.cos(a) * 0.2, c.y + math.sin(a) * 0.2, fl + 0.75, 0.0)
         g.put(food[i % 4], c.x + 0.05, c.y - 0.05, fl + 0.77, i)
         cols.append((c.x, c.y, fl + 0.45, 1.5, 1.5, 0.9))
+    # B1367: a chrome espresso machine and grinder at the end of the counter, cups stacked on top
+    x0, x1 = S.counter_span()
+    ex, ey, ez = x1 - 0.75, 2.3 + S.bk() + 0.05, fl + 1.02
+    g.box((ex, ey, ez + 0.22), (0.7, 0.45, 0.44), 0.0, "steel")
+    g.box((ex, ey - 0.23, ez + 0.3), (0.62, 0.02, 0.18), 0.0, "leather_black")
+    for k in (-0.18, 0.18):
+        g.box((ex + k, ey - 0.27, ez + 0.17), (0.07, 0.08, 0.04), 0.0, "steel")                 # group heads
+        g.box((ex + k, ey - 0.33, ez + 0.15), (0.03, 0.12, 0.02), 0.0, "leather_black")         # handles
+        g.box((ex + k, ey - 0.27, ez + 0.03), (0.07, 0.07, 0.06), 0.0, "ceramic_white")         # a cup under each
+    g.box((ex, ey - 0.25, ez + 0.01), (0.66, 0.12, 0.02), 0.0, "steel")                         # drip tray
+    for k in range(4):
+        g.box((ex - 0.24 + k * 0.16, ey + 0.05, ez + 0.48), (0.08, 0.08, 0.07), 0.0, "ceramic_white")
+    g.box((ex + 0.5, ey, ez + 0.14), (0.16, 0.18, 0.28), 0.0, "leather_black")                 # grinder
+    g.box((ex + 0.5, ey, ez + 0.34), (0.12, 0.12, 0.14), 0.0, "plastic_blue")
+    # chalkboard menus in oak frames over the back shelves, as at Bea's (B1361)
+    yb = hd - WT - 0.03
+    for x in (-hw * 0.55, hw * 0.55):
+        m.box("t_wood_old", (x, yb, fl + 2.45), (1.5, 0.04, 0.62))
+        m.box("g_black", (x, yb - 0.025, fl + 2.45), (1.38, 0.02, 0.5))
+        for r in range(4):
+            m.box("t_white", (x - 0.25 + (r % 2) * 0.1, yb - 0.04, fl + 2.6 - r * 0.1), (0.7 - (r % 2) * 0.2, 0.005, 0.025))
 
 
 shop_goods.THEMES["cafe"] = _city_cafe
