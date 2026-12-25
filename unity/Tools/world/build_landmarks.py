@@ -5182,8 +5182,8 @@ def lm_opera_in(m):
         m.box("g_black", (x, BAL_F - 0.02, Z + 3.32), (1.6, 0.03, 0.26))
         text(m, "STALLS", x, BAL_F - 0.04, Z + 3.32, 0.16, "g_gold", depth=0.02)
     for x in (-8.6, 0.0, 8.6):                                     # pilasters with a base and a capital
-        m.box("t_white", (x, W_ - 0.09, Z + 2.15), (0.42, 0.18, 2.1))
-        m.box("t_white", (x, W_ - 0.11, Z + 3.08), (0.56, 0.22, 0.14))
+        m.box("t_trim", (x, W_ - 0.09, Z + 2.15), (0.42, 0.18, 2.1))          # ivory paint (plain white glared in Unity)
+        m.box("t_trim", (x, W_ - 0.11, Z + 3.08), (0.56, 0.22, 0.14))
         m.box("g_gold", (x, W_ - 0.19, Z + 2.98), (0.44, 0.02, 0.05))
     for k, x in enumerate((-7.05, 7.05, -10.2, 10.2)):               # posters for the season between the pilasters
         painting(m, x, W_, Z + 2.05, 1.0, 1.4, axis='x', sgn=-1, seed=1268 + k)
