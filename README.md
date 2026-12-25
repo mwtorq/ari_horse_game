@@ -234,7 +234,7 @@ Farther out:
   City Hall, the Post Office and the Police Station have stone slab floors instead of checkerboards, and the mall has a gold-edged welcome panel at its doors.
   The lamps in the big halls reach across the whole room, so the far ends of the station, cathedral, mall and arenas are lit too.
   The bank, department store, Union Station, Westgate Mall and City Hall are lit like real rooms: on 4 GB and larger devices their main lamp casts soft shadows, and their floors darken softly toward the walls and corners and under counters, desks, benches, pews and fountains.
-  In the bank, Union Station and City Hall, warm light spreads onto the walls around the sconces and onto the floors and ceilings around the chandeliers and globe lamps.
+  In all five, warm light spreads softly onto the walls around the sconces, onto the floors and ceilings around the chandeliers, pendants and globe lamps, and onto the floor under the department store's ceiling panels and the mall's light strips, and onto the mall's concourse in front of each lit shop window.
   Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only three lamps.
   The arena stables have heavy timber posts and ceiling joists, braced stall fronts with kick boards and a ladder up to the hay loft.
   The tower lobbies have a plaster cornice, a dark baseboard and a coffered ceiling of deep beams round the lit panels.
@@ -276,6 +276,10 @@ Farther out:
   The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
   The Bus Terminal's bay signs read BAY ONE to BAY TWELVE, each bay has a painted yellow line and a raised kerb at its edge, and its front wall and vending machines are clear glass.
   The City Parking Garage's level plates read LEVEL ONE and up.
+  In the City Arena stables the water buckets hang on hooks inside the stalls instead of standing in the aisle, the aisle mats are brown rubber, and the cafe's cake domes are clear glass.
+  The Central Park cafe has a BOATS BIKES sign on its rental desk, clear cake domes and vases, beadboard grooves in its white wainscot and soft shade under the counter.
+  The four tower lobbies (Liberty Tower, Harbor Point, Crown Hotel, Downtown Office Tower) and the City Museum halls have darker grout and small slate diamonds in their stone floors.
+  The Post Office hall floor has dark slate diamonds at the tile corners and darker grout, and each clerk window is lettered STAMPS, PARCELS, LETTERS, MONEY or INQUIRIES.
   The Ice Rink's skate hut has lockers with vents, handles and door seams, paper cups by the cocoa urn, and clear front windows.
   The cinema's candy counter has raised front panels with brass edging, a polished wood top, a dark kick at the floor and brass posts on the popcorn machine.
   The Majestic Cinema's open door leaves and transoms and the City Pool's viewing windows are clear glass you can see through.
@@ -321,7 +325,7 @@ Farther out:
 - **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a steel farm windpump over a stock tank, and a house where you can pay to stay the night
 - **Heron Marsh** where the river meets the sea past Westport, with reeds round open pools, a plank boardwalk on posts out over the wet ground and a bird blind at its end
 - the **Old Mission** ruins at the desert's edge, on a trail north from the Old Well: an adobe church front with corner buttresses, rain spouts, a curved parapet and its arched bell gable and two bells still standing, and the broken walls of the nave and cloister
-- a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a pond under big shade trees in open range, with a steel windpump and trough) to a **Line Camp** cowhands' cabin with a corral, a chuck wagon by the fire and a saddle lean-to, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges where the grass meets the desert
+- a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a reed-fringed pond under big shade trees in open range, trampled where the herds drink, with a steel windpump and trough) to a **Line Camp** cowhands' cabin with a corral, a chuck wagon by the fire and a saddle lean-to, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges where the grass meets the desert
 
 Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with its depot) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
 Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
@@ -929,7 +933,7 @@ Use those only for testing a branch.
   skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
   They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
   They carry their load behind the saddle: soft, worn leather saddlebags with stitched edges, a flap and buckled straps (dark on red and gold horses, tan on dark ones),
-  a rolled wool blanket with stripes near its ends and the spiral of its layers showing at each end (barn red, navy, forest, mustard, oatmeal and more),
+  a rolled wool blanket with stripes near its ends and the coil of its layers and its outer edge showing (barn red, navy, forest, mustard, oatmeal and more),
   or both, and English saddles sit on pads of different colors.
   Their horses differ a little in size.
   You hear their hoofbeats in step with the walk or trot, fading with distance, and now and then a snort or a blow when a horse stops or grazes, and at a trot their horses kick up the same puffs of dust on dry dirt roads as yours.
@@ -1006,6 +1010,8 @@ Use those only for testing a branch.
   Owen's Tack is a saddlery, with pairs of saddles on stands on low wood platforms between the racks of saddle pads, on a dark plank floor.
   Ben's Books is a real city bookshop, with tall double-sided oak bookcases full of books on an oak plank floor, display tables of new books by the windows and a reading nook of leather armchairs and a lamp at the back.
   Gwen's Gifts sets its gifts out on round white three-tier display stands with gold edges, on an oak plank floor under rose walls.
+  Nora's Clothing hangs its stock on double chrome rails of shirts, coats and jeans between low display tables, with dress forms on round oak plinths by the windows, on a pale stone floor.
+  Vera's Vet Clinic is a city clinic and pharmacy, with white steel shelving bays of medicines, stainless exam tables with stools and a waiting row of benches by the windows.
   Finn's Farrier is a farrier's trade supply, with steel shelving bays of horseshoes and cartons and anvils for sale on banded oak stumps, each with a horn, a waist and a hardy hole, on a sealed concrete floor under rows of glowing ceiling panels.
   Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of glowing ceiling panels.
   The walls show their age, with soot, rain streaks and dirt on the brick, render and concrete, and a dark stone plinth runs along the foot of each storefront.
@@ -1018,6 +1024,7 @@ Use those only for testing a branch.
 - **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
   Inside: the market office (where you buy),
   a brick sale hall, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with board hayloft ceilings and 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
+  Down the drive between the sale hall and the barns, traders sell tack, feed, blankets, boots and ropes from striped canopies, with barrels, benches and hitching rails with water troughs where riders tie up.
   Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   Traveling there from the map brings you to the front gate, facing in.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
@@ -1028,7 +1035,7 @@ Use those only for testing a branch.
 - **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides.
   The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
 - **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM, in the action column above the riding buttons, where "Stay the night" also shows at a homestead).
-  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of rounded fieldstones round charred logs with glowing coals and a few soft-edged glowing flames, the middle one nearly half a meter tall over the logs, each orange tongue round a yellow core and a white-hot heart, each one stretching and leaning on its own like a real fire, with bright sparks flying up and a thin, see-through trail of blue-gray smoke that leans with the air, curls, swells and fades as it rises, and the fire you pitch throws a warm, flickering light.
+  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of smooth, rounded fieldstones round charred round logs on a bed of dark coals that glow orange only in their cracks and a few hot lumps, and a few soft-edged glowing flames, the middle one nearly half a meter tall over the logs, each orange tongue round a yellow core and a white-hot heart, each one stretching and leaning on its own like a real fire, with bright sparks flying up and a thin, see-through trail of blue-gray smoke that leans with the air, curls, swells and fades as it rises, and the fire you pitch throws a warm, flickering light.
   There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
   At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.

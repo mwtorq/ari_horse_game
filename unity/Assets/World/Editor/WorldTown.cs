@@ -87,7 +87,7 @@ namespace World.EditorTools
             { "t_shade", new Spec(null, null, new Color(0.03f, 0.025f, 0.02f, 0.10f), 0f) },
             // B1038 lamp-light fake: warm see-through unlit sheets on walls, floors and ceilings next to the city halls'
             // lamps (build_landmarks glow()), so the light near a lamp shows whatever URP's per-object light limit.
-            { "t_glowwash", new Spec(null, null, new Color(1f, 0.88f, 0.66f, 0.07f), 0f) },
+            { "t_glowwash", new Spec(null, null, new Color(1f, 0.88f, 0.66f, 0.045f), 0f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
             { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
             { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.45f, 0.36f, 0.30f)) },
@@ -163,6 +163,7 @@ namespace World.EditorTools
             { "t_turf", new Spec(Tex + "town_paddock_turf.jpg", null, C(0.96f, 0.93f, 0.88f), 0.03f) },   // trodden paddock: dry grass worn to dirt (Tools/world/paddock_turf.py)
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
+            { "g_embers", new Spec(Tex + "embers_diff.png", null, Color.white, 0.15f, 0f, 2.4f) },   // coals glowing in their cracks
             { "t_canalwater", new Spec(Tex + "canal_water_diff.png", Tex + "canal_water_nor.png", C(0.13f, 0.21f, 0.19f), 0.94f) },   // the city canal: dark, still, rippled (B1061)
             // the campfire's flames (B1101): see-through and glowing, an orange tongue round a yellow core
             // campfire flames: soft painted tongues on crossed cards (flame_card_diff.png is both the picture and the glow)
@@ -618,6 +619,12 @@ namespace World.EditorTools
                 m.SetColor("_EmissionColor", s.tint * s.emit);
                 if (key == "t_stained" && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the panes
                 if (key.StartsWith("g_flame") && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the painted flame
+                if (key == "g_embers")
+                {
+                    var emberGlow = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "embers_glow.png");      // only the cracks glow
+                    if (emberGlow != null) m.SetTexture("_EmissionMap", emberGlow);
+                    else Debug.LogWarning("[World] embers glow missing: " + Tex + "embers_glow.png");
+                }
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
             m.enableInstancing = true;
