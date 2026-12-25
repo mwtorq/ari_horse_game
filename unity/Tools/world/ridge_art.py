@@ -401,12 +401,31 @@ def grave(G, kind):
     elif kind == "Cross":
         m.box("t_menhir", (0, 0, 0.12), (0.5, 0.36, 0.24))
         m.box("t_menhir", (0, 0, 0.75), (0.13, 0.12, 1.1))
-        m.box("t_menhir", (0, 0, 1.0), (0.56, 0.12, 0.13))
+        m.box("t_menhir", (0, 0, 1.0), (0.56, 0.105, 0.13))                           # a hair thinner than the post: no z-fight
     else:                                                                                    # a slab with a low curb
         m.box("t_menhir", (0, 0, 0.5), (0.55, 0.1, 1.0))
         _prism = G["_prism"]
         _prism(m, "t_menhir", (0, 0, 1.0), 0.55, 0.1, 0.16)
         m.box("t_menhir", (0, 0.95, 0.06), (0.7, 1.9, 0.12))
+        m.box("g_soil", (0, 1.0, 0.125), (0.56, 1.66, 0.02))                                # a planted grave bed in the curb
+        frng = random.Random(1029)
+        for k in range(9):
+            fx, fy = frng.uniform(-0.2, 0.2), frng.uniform(0.25, 1.75)
+            _blob(m, "g_leaf", (fx, fy, 0.17), (0.09, 0.09, 0.06), frng, jitter=0.3, subdiv=0)
+            for j in range(3):
+                _blob(m, frng.choice(("t_red", "t_petal", "t_red")), (fx + frng.uniform(-0.06, 0.06), fy + frng.uniform(-0.06, 0.06), 0.23),
+                      (0.025, 0.025, 0.018), frng, jitter=0.2, subdiv=0)
+    rng = random.Random({"Round": 31, "Cross": 32, "Slab": 33}[kind])                     # weathering: moss at the foot,
+    wide = 0.5 if kind == "Cross" else 0.7                                                  # lichen spots on both faces
+    for k in range(6):
+        _blob(m, "t_moss", (rng.uniform(-wide / 2, wide / 2), rng.choice((-1, 1)) * rng.uniform(0.06, 0.16), 0.02),
+              (rng.uniform(0.08, 0.16), rng.uniform(0.05, 0.09), rng.uniform(0.04, 0.07)), rng, jitter=0.3, subdiv=0)
+    if kind != "Cross":
+        for k in range(5):
+            sy = rng.choice((-1, 1))
+            fy = 0.06 if kind == "Round" else 0.05
+            m.cyl("t_lichen", (rng.uniform(-0.2, 0.2), fy + 0.004 if sy > 0 else -fy, rng.uniform(0.25, 0.8)),
+                  rng.uniform(0.03, 0.07), 0.004, sides=11, rot=Matrix.Rotation(math.radians(90), 4, "X"))
     return m.finish()
 
 

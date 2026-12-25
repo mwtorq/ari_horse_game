@@ -771,6 +771,8 @@ namespace World.EditorTools
                     ("world-city-horse-market-street", new Vector2(3055.0f, 3018.0f), new Vector2(3097.0f, 3003.0f), 1.8f),   // along the street side: the fence on its footing between brick piers
                     ("world-city-horse-market-barn", new Vector2(3083.5f, 2929.0f), new Vector2(3117.0f, 2929.0f), 1.7f),
                     ("world-city-horse-market-paddocks", new Vector2(3133.0f, 2982.0f), new Vector2(3177.0f, 2975.0f), 2.0f),
+                    ("world-city-horse-market-tank", new Vector2(3143.0f, 2997.5f), new Vector2(3137.0f, 3003.0f), 1.7f),   // a paddock's galvanized stock tank, close up
+                    ("world-city-horse-market-trailer", new Vector2(3055.0f, 2989.0f), new Vector2(3061.0f, 2995.0f), 1.8f),   // a parked horse trailer by the gate
                     ("world-city-horse-market-arena", new Vector2(3131.0f, 2938.0f), new Vector2(3157.0f, 2913.0f), 2.2f),
                     ("world-city-skyline", new Vector2(2750.0f, 2650.0f), new Vector2(3450.0f, 3350.0f), 25.0f),
                     ("world-city-theater", new Vector2(3590.0f, 3338.0f), new Vector2(3598.0f, 3276.0f), 2.0f),
@@ -900,7 +902,7 @@ namespace World.EditorTools
                     // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
                     ("world-ridge-air", new Vector2(3120.0f, -60.0f), new Vector2(3340.0f, 560.0f), 110.0f),
                     ("world-ridge-chapel", new Vector2(3302.0f, 724.0f), new Vector2(3346.0f, 750.0f), 2.0f),
-                    ("world-ridge-churchyard", new Vector2(3330.0f, 790.0f), new Vector2(3346.0f, 760.0f), 2.4f),
+                    ("world-ridge-churchyard", new Vector2(3331.0f, 760.0f), new Vector2(3352.0f, 763.0f), 1.7f),
                     ("world-ridge-chapel-inside", new Vector2(3342.6f, 742.5f), new Vector2(3356.0f, 742.0f), 1.9f),
                     ("world-ridge-winery", new Vector2(3386.0f, 312.0f), new Vector2(3424.0f, 332.0f), 2.2f),
                     ("world-ridge-winery-inside", new Vector2(3418.0f, 330.6f), new Vector2(3432.0f, 330.0f), 1.8f),
@@ -1262,8 +1264,11 @@ namespace World.EditorTools
                     if (who == "Gary" || who == "Bea" || who == "Frank" || who == "Gus")
                     {
                         // B511: the shop front from the street, to show the window displays
-                        var pf = door.position + fwd * 6.5f + Vector3.up * 1.7f;
-                        var qf = door.position - fwd * 1.0f + Vector3.up * 1.6f;
+                        // Bea's street tree stands just right of her door as seen from the street, so her camera steps
+                        // 4.5 m to the left and looks at her sign, left of the door, with the tree off to the side
+                        var frontStep = Vector3.Cross(Vector3.up, fwd).normalized * (who == "Bea" ? 1f : 0f);
+                        var pf = door.position + fwd * 6.5f + frontStep * 4.5f + Vector3.up * 1.7f;
+                        var qf = door.position - fwd * 1.0f + frontStep * 0.6f + Vector3.up * (who == "Bea" ? 2.6f : 1.6f);
                         cam.transform.position = pf;
                         cam.transform.rotation = Quaternion.LookRotation(qf - pf);
                         Render(cam, Path.Combine(dir, "world-shop-front-" + who.ToLowerInvariant() + ".png"), 1600, 900);

@@ -56,7 +56,10 @@ EXTRA = {
 }
 # Fixed points (Blender x, y, floor z, facing) where the counter has no builder line to key on: the zoo gate's two
 # ticket booths, hollowed out with a street window by the interiors work (PR 920).
-FIXED = {"LM_Zoo": [(-11.0, -61.6, 0.39, 0.0), (11.0, -61.6, 0.39, 0.0)]}
+FIXED = {"LM_Zoo": [(-11.0, -61.6, 0.39, 0.0), (11.0, -61.6, 0.39, 0.0)],
+         # B1373: the Grand Hotel's reception desk (build_city_shops.lobby, desk at y 2.55): the hotel's front has no
+         # owner's name, so CastPlacer's shopkeeper pass skips it; two clerks stand behind the desk
+         "Shop_Hotel": [(-0.9, 3.4, 0.19, 0.0), (0.9, 3.4, 0.19, 0.0)]}
 # the other world scripts whose landmarks are walked through: file -> the line its own build is started from
 MORE = {"build_horse_market.py": '\nL["main"]()'}
 
