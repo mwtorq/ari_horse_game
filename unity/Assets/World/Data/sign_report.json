@@ -1048,6 +1048,15 @@
   {
    "model": "LmGallery",
    "text": "WELCOME",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.08,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LmGallery",
+   "text": "WELCOME",
    "ink": "t_white",
    "back": "t_wood",
    "hgt": 0.22,

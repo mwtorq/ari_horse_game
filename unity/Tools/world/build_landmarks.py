@@ -5540,12 +5540,31 @@ def lm_gallery_in(m):
     benches(m, -1.1, 5.0, 0.0, 1, gap=1.0)
     for x in (-15.0, -7.5, 0.0, 7.5, 15.0):                            # a rope barrier before the back wall
         m.cyl("g_gold", (x, y1 - 1.2, 0.0), 0.05, 0.95, sides=8)
-    for x in (-11.25, -3.75, 3.75, 11.25):
-        m.beam("t_red", (x - 3.7, y1 - 1.2, 0.9), (x + 3.7, y1 - 1.2, 0.9), 0.04)
+    for x in (-11.25, -3.75, 3.75, 11.25):                             # B1282: velvet ropes that sag between posts
+        pts = [(x - 3.7 + 7.4 * q / 6, y1 - 1.2, 0.9 - 0.22 * math.sin(math.pi * q / 6)) for q in range(7)]
+        for a_, b_ in zip(pts, pts[1:]):
+            rod(m, "t_red", a_, b_, 0.025, 0.025, sides=6)
+    for x in (-15.0, -7.5, 0.0, 7.5, 15.0):
+        m.cyl("g_gold", (x, y1 - 1.2, 0.95), 0.07, 0.08, sides=10)                # brass post tops
+        m.cyl("g_gold", (x, y1 - 1.2, 0.0), 0.18, 0.04, sides=12)                 # weighted bases
     m.box("t_iron", (0, y1 - 0.5, 7.4), (32.0, 0.08, 0.08))
     for k in range(5):
         m.cyl("g_black", (-15.0 + k * 7.5, y1 - 0.5, 7.1), 0.09, 0.3, sides=8)
     desk(m, -12.0, -6.0, 0.0, w=2.6, d=0.7, h=1.05, mat="t_white", top="t_wood", screens=1)
+    # B1282: the front desk's visitor side has a dark kick plinth, oak-framed panels and a brass name plate, and a
+    # rack of gallery guides stands at its end (it read as a plain white box in Unity run 51714804560)
+    m.box("g_black", (-12.0, -6.0 - 0.36, 0.06), (2.6, 0.03, 0.12))
+    for q in range(3):
+        px = -12.0 - 0.87 + q * 0.87
+        m.box("t_wood_old", (px, -6.0 - 0.365, 0.6), (0.78, 0.02, 0.06))
+        m.box("t_wood_old", (px, -6.0 - 0.365, 0.2), (0.78, 0.02, 0.06))
+        for e in (-1, 1):
+            m.box("t_wood_old", (px + e * 0.36, -6.0 - 0.365, 0.4), (0.06, 0.02, 0.34))
+    m.box("g_gold", (-12.0, -6.0 - 0.37, 0.86), (0.9, 0.01, 0.14))
+    text(m, "WELCOME", -12.0, -6.0 - 0.38, 0.86, 0.08, "g_black", depth=0.005)
+    m.box("t_wood_old", (-10.3, -6.1, 0.55), (0.5, 0.3, 1.1))
+    for q in range(3):
+        m.box(("t_red", "t_blue", "t_white")[q], (-10.3, -6.27, 0.35 + q * 0.3), (0.42, 0.04, 0.24), rot=(math.radians(-8), 0, 0))
     # second pass: lay-lights in the white ceiling (frosted panels in deep frames), another bench, two more
     # sculptures on plinths and a gallery guide stand
     for i in range(3):
