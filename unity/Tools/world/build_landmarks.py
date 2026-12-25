@@ -4066,28 +4066,38 @@ def lm_station_in(m):
     # inside: the concourse with ticket windows, a departures board, a hanging clock, benches, a newsstand and a cafe
     # the ticket office along the back left (B1032): a panelled oak counter with a stone top, four glazed windows
     # with brass grilles and number plates between oak posts, and a lettered frieze under a cornice
-    TY = y1 - 1.0
-    m.box("t_wood_old", (-15.0, TY, 0.55), (12.0, 1.4, 1.1))
-    shade(m, -15.0, TY, 0.0, 12.0, 1.4)                                   # B1038: the ticket counter's shadow
-    for k in range(8):
-        m.box("t_wood", (-20.25 + k * 1.5, TY - 0.71, 0.6), (1.2, 0.03, 0.7))
-    m.box("g_gold", (-15.0, TY - 0.71, 0.06), (12.0, 0.03, 0.12))
-    m.box("t_stone", (-15.0, TY - 0.05, 1.14), (12.2, 1.6, 0.08))
+    # B1433: the office is a room the clerks stand in: the counter sits 2.4 m out from the back wall with a clear
+    # floor behind it, oak end walls and a ceiling close it in, and it stops short of the PLATFORM ONE door (x -10)
+    TY, CX, CW, PW = y1 - 2.4, -16.9, 9.0, 2.25                          # counter line, centre, width, window pitch
+    m.box("t_wood_old", (CX, TY, 0.55), (CW, 1.4, 1.1))
+    shade(m, CX, TY, 0.0, CW, 1.4)                                        # B1038: the ticket counter's shadow
+    for k in range(6):
+        m.box("t_wood", (CX - 3.75 + k * 1.5, TY - 0.71, 0.6), (1.2, 0.03, 0.7))
+    m.box("g_gold", (CX, TY - 0.71, 0.06), (CW, 0.03, 0.12))
+    m.box("t_stone", (CX, TY - 0.05, 1.15), (CW + 0.1, 1.5, 0.08))
     for k in range(5):
-        m.box("t_wood_old", (-21.0 + k * 3.0, TY - 0.6, 2.0), (0.3, 0.2, 1.64))
+        m.box("t_wood_old", (CX - 2 * PW + k * PW, TY - 0.6, 2.0), (0.3, 0.2, 1.64))
     for k in range(4):
-        wx_ = -19.5 + k * 3.0
-        m.box("t_pane", (wx_, TY - 0.6, 2.0), (2.7, 0.03, 1.64))
+        wx_ = CX - 1.5 * PW + k * PW
+        m.box("t_pane", (wx_, TY - 0.6, 2.0), (PW - 0.3, 0.03, 1.64))
         for q in range(9):
             m.box("g_gold", (wx_ - 0.8 + q * 0.2, TY - 0.63, 1.95), (0.02, 0.02, 0.9))
         m.box("g_gold", (wx_, TY - 0.63, 2.42), (1.7, 0.02, 0.03))
         m.box("g_black", (wx_, TY - 0.64, 1.3), (0.5, 0.03, 0.12))             # the money slot
         m.box("g_gold", (wx_, TY - 0.64, 2.66), (0.8, 0.02, 0.2))
         text(m, BAY_WORDS[k], wx_, TY - 0.66, 2.66, 0.12, "g_black", depth=0.01)   # words: text() has no digits
-    m.box("t_wood_old", (-15.0, TY - 0.6, 3.15), (12.2, 0.3, 0.66))
-    text(m, "TICKETS", -15.0, TY - 0.76, 3.15, 0.4, "g_gold", depth=0.02)
-    m.box("t_trim", (-15.0, TY - 0.45, 3.53), (12.6, 1.2, 0.12))
-    m.box("t_wood_old", (-15.0, TY, 3.2), (12.0, 1.2, 0.5))
+    m.box("t_wood_old", (CX, TY - 0.6, 3.15), (CW + 0.2, 0.3, 0.66))
+    text(m, "TICKETS", CX, TY - 0.76, 3.15, 0.4, "g_gold", depth=0.02)
+    m.box("t_trim", (CX, TY - 0.45, 3.53), (CW + 0.6, 1.2, 0.12))
+    BD = y1 - (TY - 0.7)                                                  # office depth, counter front to back wall
+    m.box("t_wood_old", (CX, (TY - 0.7 + y1) / 2, 3.55), (CW, BD, 0.2))   # the office ceiling
+    for sx in (-1, 1):                                                    # oak end walls, floor to ceiling
+        m.box("t_wood_old", (CX + sx * (CW / 2 + 0.06), (TY - 0.7 + y1) / 2, 1.8), (0.12, BD, 3.6))
+    shelves(m, CX - 2.0, y1 - 0.5, 0.0, w=3.0, h=2.2, axis='x', seed=611, n=5)   # ticket stock and timetables
+    m.box("t_wood", (CX + 2.0, y1 - 0.45, 0.45), (3.0, 0.6, 0.9))         # a back counter with a safe
+    m.box("t_iron", (CX + 3.0, y1 - 0.45, 1.2), (0.6, 0.5, 0.6))
+    m.box("lamp_panel", (CX, (TY + y1) / 2, 3.44), (3.0, 0.5, 0.02))      # the office's own light
+    plant(m, CX + CW / 2 + 0.75, TY - 1.0, 0.0, s=1.2)
     m.box("g_black", (6.0, y1 - 0.08, 6.0), (10.0, 0.1, 2.4))            # departures board
     for r in range(6):
         for c in range(12):
@@ -4150,8 +4160,8 @@ def lm_station_in(m):
         for sx in (-1, 1):
             shade(m, sx * 8.0 - 3.0 + 2.6, -4.5 + r * 2.0, 0.0, 7.4, 0.6, layers=4)
     shade_disc(m, -4.5, 3.5, 0.0, 1.05)
-    for px in (-20.5, -12.0, 12.0, 20.5):                               # potted palms by the pilasters
-        plant(m, px, y1 - 1.0, 0.0, s=1.3)
+    for px in (12.0, 20.5):                                             # potted palms by the pilasters (the
+        plant(m, px, y1 - 1.0, 0.0, s=1.3)                                # ticket office fills the left end, B1433)
     # the back wall too (the Unity camera looks at it): a stone dado with the back doors cut out, pilasters, the
     # station's name in brass on a dark band, a big clock, brass framing round the departures board, and two tall
     # arched windows of daylight high up
@@ -4212,8 +4222,7 @@ def lm_station_in(m):
     for x, word in ((-10.0, "PLATFORM ONE"), (10.0, "PLATFORM TWO")):              # signs over the back doors
         m.box("t_blue", (x, y1 - 0.07, 4.2), (3.0, 0.05, 0.5))
         text(m, word, x, y1 - 0.11, 4.2, 0.24, "t_white", depth=0.01)
-    for x in (-21.0, 21.0):
-        plant(m, x * 0.97, y1 - 1.0, 0.0, 1.3)
+    plant(m, 21.0 * 0.97, y1 - 1.0, 0.0, 1.3)
     for k in range(3):
         picture(m, x0, -5.0 + k * 3.0, 2.4, 1.2, 1.7, axis='y', mat="t_sign", sgn=1)
     return 44, 34, 21.2
