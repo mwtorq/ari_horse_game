@@ -1,2 +1,0 @@
-## backlog: Open
-| B1276 | City Zoo gate ticket booths hollow with a TICKETS board, glass-screened window, counter, till, stool and back door so a clerk can stand inside (were solid boxes; townsfolk thread adds the clerks); Majestic Cinema drinks fridge with bottles behind glass (was a white box) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Townsfolk thread asked for clerk room; next-weakest interior pass | B760 |

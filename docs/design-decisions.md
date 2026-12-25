@@ -949,6 +949,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 23 (B623):** driving sounds like a vehicle, not hooves.
   _(Status: built, awaiting your check)_
+- **Dec 24, 9:03 PM (B1405):** The game goes quiet when the iPhone or iPad is set to silent, like other games (thread's pick after the iPad turned out to be muted; user: "good choice on sound").
 
 ## 18. Camera
 
