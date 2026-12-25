@@ -438,6 +438,7 @@ Each sport has a venue out in the countryside, with a host:
 - and every named person has their own face, hair, build, hat and shirt (Gary, Juan and Mary no longer share one striped shirt),
 - and nobody stands or sways in step with the person next to them.
 - The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
+- Townsfolk and city people have matte skin, hair and clothes in daylight, with no wet or plastic sheen.
 - Nobody's head tips over to one side as they talk.
 - Their hands rest in a loose, natural curl at their sides, fingers together and bent gently toward the palm and the thumb alongside.
 - Their hair has soft edges instead of hard cut-out strands, and stays full rather than thinning to wisps a few metres away.
@@ -452,6 +453,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - The city's streets are busy.
 - Cars and pickups drive on the right from crossing to crossing, wait at the line while their light is red, and stop for you, your horse, riders and anyone crossing.
 - City walkers in office and everyday clothes go round the blocks on the sidewalks and cross at the corners once no car is close, and riders on horseback walk the streets beside the curb.
+- City walkers wait short of the camera instead of walking into it, and nobody stands about on a street: people step into the road only at the crossings.
 - How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
 - You hear the city as you ride in: a steady traffic hum by day, quieter at night, and now and then a horn down the street.

@@ -213,7 +213,9 @@ namespace People.EditorTools
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Metallic", 0f);
-            m.SetFloat("_Smoothness", s.smoothness);
+            float matte = Matte(s);
+            m.SetFloat("_Smoothness", matte);
+            if (matte < s.smoothness) WasSmoothness[m] = s.smoothness;
             if (s.doubleSided)
             {
                 m.SetFloat("_Cull", (float)CullMode.Off);
@@ -245,6 +247,25 @@ namespace People.EditorTools
             }
             AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{assetName}.mat");
             return m;
+        }
+
+        /// <summary>The townsfolk and cityfolk materials made matte by <see cref="Matte"/>, with their old smoothness
+        /// (for the before/after stills only).</summary>
+        public static readonly Dictionary<Material, float> WasSmoothness = new Dictionary<Material, float>();
+
+        /// <summary>
+        /// Townsfolk and cityfolk read wet and plastic in daylight on a phone (user photo, Dec 25, 2026, B1169): the sky
+        /// shone off skin, hair cards and shirts. Matte skin, hair and cloth; eyes and corneas (0.8 and up) keep their shine.
+        /// The player's rider and the merfolk keep their own values.
+        /// </summary>
+        static float Matte(MatSpec s)
+        {
+            bool rb = s.model.StartsWith("RB_"), town = s.model.StartsWith("Townsfolk_");
+            if ((!rb && !town) || s.smoothness >= 0.8f) return s.smoothness;
+            string n = s.name;
+            if (n.EndsWith("_head") || n.EndsWith("_Skin")) return Mathf.Min(s.smoothness, 0.18f);
+            if (n.EndsWith("_opacity") || n.EndsWith("_Hair")) return Mathf.Min(s.smoothness, 0.12f);
+            return Mathf.Min(s.smoothness, 0.08f);
         }
 
         static GameObject Instantiate(string model, Dictionary<string, Material> mats)

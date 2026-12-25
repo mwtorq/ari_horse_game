@@ -267,6 +267,7 @@ namespace People.EditorTools
             try
             {
                 // Named townsfolk and the background crowd (people-background_<name>-sunlit.png).
+                int beforeShots = 0, beforeTown = 0;
                 foreach (var file in Directory.GetFiles(PeopleBuilder.PrefabDir, "Townsfolk_*.prefab").Concat(Directory.GetFiles(PeopleBuilder.PrefabDir, "Background_*.prefab")).OrderBy(x => x))
                 {
                     var stem = Path.GetFileNameWithoutExtension(file);
@@ -286,6 +287,21 @@ namespace People.EditorTools
                         if (lids != null) lids.ApplyNow();
                         Face(cam, anim);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-sunlit.png"), true);
+                        // Before the matte pass (B1169), for a few of them: the old smoothness put back for one still.
+                        if ((stem.StartsWith("Townsfolk_") ? beforeTown : beforeShots) < 3 && PeopleBuilder.WasSmoothness.Count > 0)
+                        {
+                            var back = new List<(Material m, float v)>();
+                            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                                foreach (var m in r.sharedMaterials)
+                                    if (m != null && PeopleBuilder.WasSmoothness.TryGetValue(m, out var was) && !back.Exists(x => x.m == m))
+                                    { back.Add((m, m.GetFloat("_Smoothness"))); m.SetFloat("_Smoothness", was); }
+                            if (back.Count > 0)
+                            {
+                                if (stem.StartsWith("Townsfolk_")) beforeTown++; else beforeShots++;
+                                Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-sunlit-before.png"), true);
+                                foreach (var (m, v) in back) m.SetFloat("_Smoothness", v);
+                            }
+                        }
                     }
                     finally { UnityEngine.Object.DestroyImmediate(go); }
                 }

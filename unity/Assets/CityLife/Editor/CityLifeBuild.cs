@@ -202,9 +202,72 @@ namespace CityLife.EditorTools
             int zones = CitySound(life.transform, center, blocks);
             cl.walkers = BuildWalkers(life.transform);
             int kids = PlayKids(world);
+            int moved = OffTheStreets(cl);
             Debug.Log($"[CityLife] street map: {blocks.Count} blocks, {cl.nodes.Length} crossings, {cl.segA.Length} streets ({blockedStreets} streets blocked by buildings or joined blocks), " +
                       $"{cl.corners.Length} sidewalk corners, {walks.Count(w => !w.cross)} sidewalk sides, {walks.Count(w => w.cross)} street crossings; " +
                       $"{cl.cars.Length} cars and buses, {cl.walkers.Length} walkers, {zones} city sound zones, {shelters} bus shelters, {kids} children and parents at the park, library and museum; road y {roadY:0.00}, sidewalk y {walkY:0.00}");
+        }
+
+        /// <summary>Half the asphalt's width: the paving edge is 30 m from a block's center, the street's center 37 m.</summary>
+        const float RoadHalf = 7f;
+
+        /// <summary>People who would still stand on a street's asphalt after <see cref="OffTheStreets"/>: the build
+        /// fails on any (RanchBuild, after the stills; B1169).</summary>
+        public static readonly List<string> StreetStanders = new List<string>();
+
+        /// <summary>
+        /// Nobody stands about on the asphalt (user, Dec 25, 2026, B1169: "3 people standing in the street?"): every
+        /// person who stays round a spot (PersonWander: the cast, the city's standing groups, the children and their
+        /// parents) whose spot is on a street steps back onto the paving beside it, 1.2 m in from the curb. The city's
+        /// walkers only step into a street at a crossing. Returns how many moved; any still on a street go in
+        /// <see cref="StreetStanders"/>.
+        /// </summary>
+        static int OffTheStreets(CityLife cl)
+        {
+            StreetStanders.Clear();
+            int moved = 0;
+            foreach (var pw in UnityEngine.Object.FindObjectsByType<People.PersonWander>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (pw == null || pw.GetComponent<CityWalker>() != null) continue;
+                var t = pw.transform;
+                Vector3 p = t.position;
+                if (!cl.InCity(p)) continue;
+                bool was = false;
+                for (int pass = 0; pass < 2; pass++)
+                    for (int k = 0; k < cl.segA.Length; k++)
+                    {
+                        Vector3 a = cl.NodePos(cl.segA[k]), b = cl.NodePos(cl.segB[k]);
+                        bool alongX = Mathf.Abs(a.z - b.z) < 0.5f;
+                        float lo = alongX ? Mathf.Min(a.x, b.x) : Mathf.Min(a.z, b.z), hi = alongX ? Mathf.Max(a.x, b.x) : Mathf.Max(a.z, b.z);
+                        float along = alongX ? p.x : p.z, line = alongX ? a.z : a.x, across = (alongX ? p.z : p.x) - line;
+                        if (along < lo - RoadHalf || along > hi + RoadHalf || Mathf.Abs(across) >= RoadHalf + 0.3f) continue;
+                        float to = line + (across >= 0f ? 1f : -1f) * (RoadHalf + 1.2f);
+                        if (alongX) p.z = to; else p.x = to;
+                        was = true;
+                    }
+                if (!was) continue;
+                if (Mathf.Abs(t.position.y - cl.roadY) < 0.4f) p.y = cl.walkY;
+                Debug.Log($"[CityLife] {pw.name} stood on a street at ({t.position.x:0.0}, {t.position.z:0.0}): moved onto the paving at ({p.x:0.0}, {p.z:0.0})");
+                t.position = p;
+                moved++;
+            }
+            // The check: nobody's spot is left on the asphalt.
+            foreach (var pw in UnityEngine.Object.FindObjectsByType<People.PersonWander>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (pw == null || pw.GetComponent<CityWalker>() != null || !cl.InCity(pw.transform.position)) continue;
+                Vector3 p = pw.transform.position;
+                for (int k = 0; k < cl.segA.Length; k++)
+                {
+                    Vector3 a = cl.NodePos(cl.segA[k]), b = cl.NodePos(cl.segB[k]);
+                    bool alongX = Mathf.Abs(a.z - b.z) < 0.5f;
+                    float lo = alongX ? Mathf.Min(a.x, b.x) : Mathf.Min(a.z, b.z), hi = alongX ? Mathf.Max(a.x, b.x) : Mathf.Max(a.z, b.z);
+                    float along = alongX ? p.x : p.z, across = (alongX ? p.z - a.z : p.x - a.x);
+                    if (along >= lo - RoadHalf && along <= hi + RoadHalf && Mathf.Abs(across) < RoadHalf)
+                    { StreetStanders.Add($"{pw.name} at ({p.x:0.0}, {p.z:0.0})"); break; }
+                }
+            }
+            Debug.Log($"[CityLife] people off the streets: {moved} moved onto the paving, {StreetStanders.Count} still on a street");
+            return moved;
         }
 
         static Vector2Int Grid(Vector2 c, float x, float z) => new Vector2Int(Mathf.RoundToInt((x - c.x) / Cell), Mathf.RoundToInt((z - c.y) / Cell));
