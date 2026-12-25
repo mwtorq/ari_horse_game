@@ -779,7 +779,21 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
         ((RX - 2.6, y0 + 4.0, -math.pi / 2), (lx, y0 + 2.2, 0.0), (lx, y0 + 5.8, math.pi))
     for k, (sx, sy, r) in enumerate(seats):
         sofa(m, sx, sy, 0.0, rot=r, w=2.0 if narrow else 2.2, mat="g_leather")
-    table(m, lx, y0 + 4.0, 0.0, w=1.2, d=0.8, h=0.45, top="t_glass", legs="g_gold")
+    # seating group: a bordered rug, an oak coffee table with a glass top, books and a bowl, side lamps
+    rug(m, lx - (0.0 if narrow else 0.4), y0 + 4.0, 0.036, 3.0 if narrow else 4.0, 4.6,
+        mat="t_wall_butter" if seed % 2 else "t_wall_gray", edge="t_wood_old")
+    table(m, lx, y0 + 4.0, 0.0, w=1.3, d=0.8, h=0.42, top="t_wood_old", legs="t_wood_old")
+    m.box("t_wood_old", (lx, y0 + 4.0, 0.12), (1.18, 0.68, 0.03))                      # lower shelf
+    m.box("t_pane", (lx, y0 + 4.0, 0.43), (1.22, 0.72, 0.012))                         # glass top
+    for k, (bm, bh) in enumerate((("t_red", 0.035), ("t_blue", 0.03), ("t_trim", 0.04))):
+        m.box(bm, (lx - 0.32, y0 + 3.92, 0.45 + 0.04 * k), (0.3 - 0.03 * k, 0.22, bh), rot=(0, 0, 0.1 * k))
+    m.cyl("g_gold", (lx + 0.3, y0 + 4.05, 0.44), 0.13, 0.07, sides=16)                 # brass bowl
+    for sv in (-1, 1):
+        sy_ = y0 + 4.0 + sv * 1.8
+        sxx = lx + (1.4 if narrow else 1.5)
+        m.box("t_wood_old", (sxx, sy_, 0.28), (0.45, 0.45, 0.56))                      # side table
+        m.cyl("g_gold", (sxx, sy_, 0.56), 0.05, 0.38, sides=10)                        # lamp stem
+        m.cyl("lamp_bulb", (sxx, sy_, 0.94), 0.17, 0.26, sides=16)                     # lit shade
     for sx in (-1, 1):
         plant(m, sx * (RX - 1.0), y0 + 1.2, 0.0, 1.3)
         plant(m, sx * (cw / 2 + 1.0), ccy - cd / 2 + 0.6, 0.0, 1.1)
