@@ -39,6 +39,9 @@ namespace HorseChapter.UiLook
         /// <summary>Words that were moved off a button this run, for the HUD stills' log.</summary>
         public static int Moves { get; private set; }
 
+        /// <summary>Where each labeled button was last drawn (the CI tap test finds Close by it).</summary>
+        public static readonly System.Collections.Generic.Dictionary<string, Rect> Labeled = new System.Collections.Generic.Dictionary<string, Rect>();
+
         static void Roll()
         {
             // A new frame: the buttons of the last frame are where the buttons are (IMGUI draws each screen in
@@ -54,6 +57,7 @@ namespace HorseChapter.UiLook
                 // A drawing pass that drew no panel means the panel closed.
                 if (panelsBuilding.Count > 0 || lastType == EventType.Repaint) { panels.Clear(); panels.AddRange(panelsBuilding); }
                 panelsBuilding.Clear(); depthsBuilding.Clear();
+                if (type == EventType.Repaint) drawnHidden.Clear();
                 lastType = type; moved.Clear(); written.Clear(); shifted.Clear();
             }
             if (!newFrame) return;
@@ -64,7 +68,7 @@ namespace HorseChapter.UiLook
         }
 
         /// <summary>Editor HUD stills: forget everything and start a frame drawn by hand.</summary>
-        public static void BeginStill() { InList = 0; panels.Clear(); panelsBuilding.Clear(); depthsBuilding.Clear(); buttons.Clear(); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); frame = Time.frameCount; }
+        public static void BeginStill() { InList = 0; drawnHidden.Clear(); panels.Clear(); panelsBuilding.Clear(); depthsBuilding.Clear(); buttons.Clear(); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); frame = Time.frameCount; }
 
         /// <summary>Editor HUD stills: the buttons found by the first pass count for the second.</summary>
         public static void NextPass() { panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear(); depthsBuilding.Clear(); buttons.Clear(); buttons.AddRange(building); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); }
@@ -106,6 +110,7 @@ namespace HorseChapter.UiLook
         public static void Button(Rect r, string label = null)
         {
             Roll();
+            if (!string.IsNullOrEmpty(label)) Labeled[label] = r;
             if (!Plain || r.width <= 0f || r.height <= 0f) return;
             if (r.xMax < 0f || r.yMax < 0f || r.x > GameScreen.width || r.y > GameScreen.height) return;    // off the screen
             var type = Event.current != null ? Event.current.type : EventType.Repaint;
@@ -216,9 +221,26 @@ namespace HorseChapter.UiLook
         /// the Memory box are selected to pop up, other buttons/boxes should hide until Memory is closed - should
         /// NEVER HAVE OVERLAYS"). What belongs to the panel (inside it, or within half a button's height of its edge,
         /// such as its Close) stays.</summary>
+        // What the last drawing pass showed or hid, by place. A tap's press and release (and any other input) get the
+        // same answer, so a button the player sees always takes its tap (B1473: on iPhone and Android the press and
+        // release passes hid Memory's and Tasks' Close although the drawn pass showed them, so Close did nothing).
+        static readonly Dictionary<Rect, bool> drawnHidden = new Dictionary<Rect, bool>();
+
         public static bool Hidden(Rect r)
         {
             Roll();
+            var type = Event.current != null ? Event.current.type : EventType.Repaint;
+            if (type != EventType.Repaint && type != EventType.Layout && type != EventType.Used && drawnHidden.TryGetValue(r, out bool shown)) return shown;
+            bool h = Judge(r);
+            if (type == EventType.Repaint && Plain) drawnHidden[r] = h;
+            return h;
+        }
+
+        /// <summary>CI tap test: why the last thing was hidden.</summary>
+        public static string Why = "";
+
+        static bool Judge(Rect r)
+        {
             if (Hold || panels.Count == 0 || !Plain) return false;
             float m = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f) * 0.5f;
             // Drawn after an open panel's backdrop and inside it (or by its edge, as its Close): the panel's own.
@@ -232,6 +254,7 @@ namespace HorseChapter.UiLook
                 if (near.Contains(r.min) && near.Contains(r.max) && depth <= depthsBuilding[i]) return false;
             }
             HiddenCount++;
+            if (Ranch.RanchHud.WatchLabel != null) Why = $"panels {panels.Count}, this pass {panelsBuilding.Count} [{string.Join("; ", panelsBuilding)}] depths [{string.Join(",", depthsBuilding)}], depth now {depth}";
             return true;
         }
 

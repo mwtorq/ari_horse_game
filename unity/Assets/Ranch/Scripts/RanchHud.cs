@@ -315,8 +315,44 @@ namespace Ranch
 
         static readonly GUIContent wordText = new GUIContent();
 
+        // A tap is a press and a release on the same button (B1473: Memory's Close did nothing on iPhone and Android).
+        // Unity's own button only counts a release on the control number it was pressed on, and anything that renumbers
+        // the controls between the two (a list, a panel's own parts hiding or showing) loses the tap. So every button
+        // also counts a release inside the place it was pressed, by place, not by number.
+        static Rect pressedAt;
+        static float pressedTime = -10f;
+
+        /// <summary>Call before Unity's button; true when this event is the release of a press on the same place
+        /// that Unity's button did not count. Pass hit = what Unity's button answered.</summary>
+        static bool Tapped(Rect r, EventType type, Vector2 at, bool hit)
+        {
+            if (type == EventType.MouseDown && r.Contains(at)) { pressedAt = r; pressedTime = Time.unscaledTime; return false; }
+            if (type != EventType.MouseUp || pressedAt != r) return false;
+            pressedAt = default;
+            if (hit) return false;
+            bool tap = r.Contains(at) && Time.unscaledTime - pressedTime < 2f;
+            if (tap && Event.current != null && Event.current.type == EventType.MouseUp) Event.current.Use();
+            return tap;
+        }
+
+        /// <summary>For the CI tap test: where its finger is (an editor stills frame can't place the mouse).</summary>
+        public static Vector2? TestPointer;
+
+        /// <summary>For the CI tap test: forget a press.</summary>
+        public static void ForgetPress() { pressedAt = default; pressedTime = -10f; }
+
+        /// <summary>CI tap test: the label to report on, and what happened to it in each pass.</summary>
+        public static string WatchLabel;
+        public static readonly List<string> WatchLog = new List<string>();
+
         public static bool Button(Rect r, string text, GUIStyle style)
         {
+            if (WatchLabel != null && text == WatchLabel)
+            {
+                var we = Event.current;
+                WatchLog.Add($"{(we != null ? we.type.ToString() : "none")} at {(we != null ? we.mousePosition.ToString() : "")} rect {r} covered {Covered} hidden {HorseChapter.UiLook.HudSpace.Hidden(r)} hot {GUIUtility.hotControl} why {HorseChapter.UiLook.HudSpace.Why}");
+                HorseChapter.UiLook.HudSpace.Why = "";
+            }
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
             bool wrap = style.wordWrap;
@@ -327,7 +363,9 @@ namespace Ranch
             HorseChapter.UiLook.GameSkin.Fit(style, r.height); // its rounded ends sized to its own height (B1448)
             FitButton(r, text, style);
             HorseChapter.UiLook.HudSpace.Button(r, text);
+            var ev = Event.current; EventType type = ev != null ? ev.type : EventType.Repaint; Vector2 at = TestPointer ?? (ev != null ? ev.mousePosition : Vector2.zero);
             bool hit = GUI.Button(r, text, style);
+            hit |= Tapped(r, type, at, hit);
             style.fontSize = was;
             style.wordWrap = wrap;
             return hit;
@@ -348,14 +386,16 @@ namespace Ranch
         }
 
         public static bool Button(Rect r, string text) => Button(r, text, GUI.skin.button);
-        public static bool Button(Rect r, Texture image) { if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); return GUI.Button(r, image); }
+        public static bool Button(Rect r, Texture image) { if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); var ev = Event.current; EventType type = ev != null ? ev.type : EventType.Repaint; Vector2 at = TestPointer ?? (ev != null ? ev.mousePosition : Vector2.zero); bool hit = GUI.Button(r, image); return hit | Tapped(r, type, at, hit); }
         public static bool Button(Rect r, Texture image, GUIStyle style)
         {
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r);
-            return GUI.Button(r, image, style);
+            var ev = Event.current; EventType type = ev != null ? ev.type : EventType.Repaint; Vector2 at = TestPointer ?? (ev != null ? ev.mousePosition : Vector2.zero);
+            bool hit = GUI.Button(r, image, style);
+            return hit | Tapped(r, type, at, hit);
         }
         public static bool Button(Rect r, GUIContent content) => Button(r, content, GUI.skin.button);
         public static bool Button(Rect r, GUIContent content, GUIStyle style)
@@ -364,18 +404,20 @@ namespace Ranch
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r, content?.text);
-            if (content == null || string.IsNullOrEmpty(content.text)) return GUI.Button(r, content, style);
+            var ev = Event.current; EventType type = ev != null ? ev.type : EventType.Repaint; Vector2 at = TestPointer ?? (ev != null ? ev.mousePosition : Vector2.zero);
+            if (content == null || string.IsNullOrEmpty(content.text)) { bool h0 = GUI.Button(r, content, style); return h0 | Tapped(r, type, at, h0); }
             int was = style.fontSize;
             style.fontSize = ButtonFont;
             bool hit = GUI.Button(r, content, style);
             style.fontSize = was;
-            return hit;
+            return hit | Tapped(r, type, at, hit);
         }
 
         // Lists that scroll (B1429: "when calling your horses, the list of horses has a scroll bar that makes the
         // box scrunched"): no scroll bar takes width from the rows; the list moves with a finger instead. A drag
         // that moves the list lets go of the row it started on, so it does not press it.
         static readonly Dictionary<int, float> dragged = new Dictionary<int, float>();
+        static int downFrame = -1;
 
         /// <summary>A list that scrolls by touch, with no visible scroll bar. Use instead of GUI.BeginScrollView.</summary>
         public static Vector2 BeginScroll(Rect view, Vector2 pos, Rect content)
@@ -385,6 +427,9 @@ namespace Ranch
             float most = Mathf.Max(0f, content.height - view.height);
             if (e != null)
             {
+                // A new press forgets drags whose release never came back to their list (the list closed, or the
+                // phone cancelled the touch), so an old drag can't let go of the next button pressed (B1473).
+                if (e.type == EventType.MouseDown && downFrame != Time.frameCount) { dragged.Clear(); downFrame = Time.frameCount; }
                 if (e.type == EventType.MouseDown && view.Contains(e.mousePosition)) dragged[id] = 0f;
                 else if (e.type == EventType.MouseDrag && dragged.TryGetValue(id, out float moved))
                 {

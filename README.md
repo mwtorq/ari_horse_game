@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1114): in active development.
+Status as of December 25, 2026 (through PR 1119): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -143,7 +143,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
 - A horse you turn out in the home pasture stays out there: it never walks into the barn on its own, and when it gets thirsty it drinks at the pasture's own water trough, which a float valve keeps full.
 - Let out of the barn into the pasture, a horse kicks up its heels with a buck and canters off across the field twice before it settles down to graze.
-  - At the buck it plants its front feet, drops its head low before the kick and keeps it low until it lands, and throws its hindquarters up as both hind legs kick out behind.
+  - At the buck it plants its front feet, drops its head low before the kick and keeps it low until it lands, and throws its hindquarters up as both hind legs kick out behind, hooves up near hip height.
 - When you go to bed, at home, at an inn or in camp, every horse of yours is put in its stall for the night, pasture horses too; away from home, the horse you have with you stays by you.
 - Every place you can stay the night, from the homesteads and camps to the city hotels, has a hitching rail and a timber box stall by its door.
 - When you take a bed with your horse along, you choose: tie it out at the rail for free, or pay 10 to 20 coins more for the stall, where it is fed, watered and brushed overnight.
@@ -1264,6 +1264,7 @@ Use those only for testing a branch.
   - The Memory page has a solid backdrop, readable words and full-size leather buttons on every phone, and names the system it runs on (B1448).
   - Every centered panel stays inside the area clear of the notch and of Android's system bar, so its Close never sits under the Back, Home and Recents buttons (B1459).
   - A button below a finger-scrolled list always answers its tap, because the list no longer adds hidden scroll bar controls that renumbered the buttons after it (B1473: Memory's Close did nothing).
+  - Every button counts a press and a release on the same spot as a tap, and the HUD check taps Close on the Memory page, the Tasks list and the Bag on every screen size (B1473).
   - Every leather button takes the slice size that fits its own height, so short buttons keep their rounded ends.
 - **World map names stay clear (B1443):** a place's name never sits on another place's square or on another name, and a name with no room is in the list you get by tapping there.
   - The map screen has a solid page behind it, and the "Which place?" chooser has a solid box with its title on top (B1446).
@@ -1272,6 +1273,8 @@ Use those only for testing a branch.
 - **Android keeps its system buttons (B1449):** the Back, Home and Recents bar stays on screen, and the game's buttons sit above it.
 - App icon: the paint horse on a blue background.
 - The app is named A Horse Chapter under the icon and on the title screen.
+- **Build number in the game (B1494):** a small "Build N" under the title screen buttons and at the top of the Memory page says which download you are playing.
+  - It is the same number as the build on the Builds page, on iPhone, iPad and Android.
 
 ### Still in progress
 - More work on the drawn style (B449), the rider's and townsfolk's faces in sunlight (B577), shop lighting, and the cave interiors.
