@@ -4198,39 +4198,51 @@ def lm_museum_in(m):
     m.box("t_plaster", (0, 4.0, Z + 0.3), (10.0, 4.0, 0.6))
     m.box("t_wood_old", (0, 4.0, Z + 0.08), (10.2, 4.2, 0.16))
     bone = "g_cream"
-    sp = [(-4.8, 4.0, 2.0), (-3.0, 4.0, 2.9), (-1.0, 4.0, 3.6), (1.0, 4.0, 3.9), (2.6, 4.0, 4.3), (3.6, 4.0, 5.2)]
-    for a_, b_ in zip(sp, sp[1:]):
-        m.beam(bone, (a_[0], a_[1], Z + a_[2]), (b_[0], b_[1], Z + b_[2]), 0.22)
+    # B1281: the bones are round, tapered rods with knobbed joints (square beams read as sticks in Unity still
+    # run 51701679494): a spine of disc vertebrae with tall spines, curved ribs, thick thighs and shins, and a tail
+    # that thins to a point
+    def joint(p, r):
+        m.cyl(bone, (p[0], p[1], p[2] - r * 0.7), r * 0.7, r * 0.7, sides=10, r1=r)
+        m.cyl(bone, (p[0], p[1], p[2]), r, r * 0.7, sides=10, r1=r * 0.7)
+    spine = [(-7.2, 0.75), (-6.6, 1.15), (-5.8, 1.6), (-4.8, 2.0), (-3.0, 2.9), (-1.0, 3.6), (1.0, 3.9), (2.6, 4.3), (3.6, 5.2)]
+    nseg = len(spine) - 1
+    for k, ((ax_, az_), (bx_, bz_)) in enumerate(zip(spine, spine[1:])):
+        ra, rb = 0.05 + 0.09 * k / nseg, 0.05 + 0.09 * (k + 1) / nseg
+        rod(m, bone, (ax_, 4.0, Z + az_), (bx_, 4.0, Z + bz_), ra, rb, sides=10)
+        nv = 3 if k < 3 else 4
+        for q in range(nv):                                         # disc vertebrae with a spine on each
+            f = (q + 0.5) / nv
+            vx, vz = ax_ + (bx_ - ax_) * f, az_ + (bz_ - az_) * f
+            dx, dz = bx_ - ax_, bz_ - az_
+            ln = math.hypot(dx, dz)
+            rr_ = ra + (rb - ra) * f
+            rod(m, bone, (vx - dx / ln * 0.06, 4.0, Z + vz - dz / ln * 0.06), (vx + dx / ln * 0.06, 4.0, Z + vz + dz / ln * 0.06),
+                rr_ * 1.45, rr_ * 1.45, sides=10)
+            rod(m, bone, (vx, 4.0, Z + vz), (vx - 0.06, 4.0, Z + vz + 0.12 + rr_ * 2.2), rr_ * 0.45, rr_ * 0.15, sides=6)
     # the skull: a tapering snout and a deep cranium instead of a plain block (B760 realism)
     m.cyl(bone, (3.6, 4.0, Z + 5.45), 0.4, 1.55, sides=8, r1=0.2, rot=RY(90) @ Matrix.Scale(0.75, 4, Vector((0, 1, 0))))
-    m.box(bone, (3.85, 4.0, Z + 5.62), (0.7, 0.62, 0.62))
+    rod(m, bone, (3.45, 4.0, Z + 5.62), (4.25, 4.0, Z + 5.55), 0.33, 0.24, sides=12)      # cranium (B1281: round)
     for s_ in (-1, 1):
         m.box("g_black", (3.9, 4.0 + s_ * 0.31, Z + 5.38), (0.34, 0.02, 0.22))   # the openings behind the eye
     m.box("g_black", (4.6, 4.0, Z + 5.1), (0.9, 0.5, 0.15))
-    for k in range(6):                                            # ribs
-        x = -1.6 + k * 0.7
+    for k in range(7):                                            # curved ribs
+        x = -1.9 + k * 0.62
+        top = Z + 3.45 + k * 0.08
         for s in (-1, 1):
-            m.beam(bone, (x, 4.0, Z + 3.6 + k * 0.08), (x + 0.2, 4.0 + s * 0.9, Z + 2.4), 0.08)
+            pts = [(x, 4.0 + s * 0.1, top), (x + 0.08, 4.0 + s * 0.85, top - 0.3), (x + 0.16, 4.0 + s * 1.0, top - 1.0),
+                   (x + 0.22, 4.0 + s * 0.7, top - 1.6), (x + 0.26, 4.0 + s * 0.3, top - 1.85)]
+            for (a_, b_), r_ in zip(zip(pts, pts[1:]), (0.05, 0.044, 0.036, 0.028)):
+                rod(m, bone, a_, b_, r_, r_ * 0.85, sides=7)
     for x, legs in ((-1.0, ((-1.6, 4.0), (-0.6, 4.0))), (1.6, ((2.0, 3.0),))):
         for s in (-1, 1):
-            m.beam(bone, (x, 4.0 + s * 0.5, Z + 3.4), (x + 0.4, 4.0 + s * 0.6, Z + 1.6), 0.16)
-            m.beam(bone, (x + 0.4, 4.0 + s * 0.6, Z + 1.6), (x - 0.1, 4.0 + s * 0.6, Z + 0.6), 0.14)
+            hip, knee, ank = (x, 4.0 + s * 0.5, Z + 3.4), (x + 0.4, 4.0 + s * 0.6, Z + 1.6), (x - 0.1, 4.0 + s * 0.6, Z + 0.72)
+            joint(hip, 0.2)
+            rod(m, bone, hip, knee, 0.15, 0.1, sides=10)            # thigh
+            joint(knee, 0.13)
+            rod(m, bone, knee, ank, 0.09, 0.07, sides=10)           # shin
+            joint(ank, 0.09)
     for sx in (-1, 1):
-        m.beam("t_iron", (sx * 1.0, 4.0, Z + 0.6), (sx * 1.0, 4.0, Z + 3.6), 0.05)
-    # second pass: vertebrae along the spine and a long tail sweeping to the plinth, a lower jaw with teeth, small
-    # fore limbs with claws and splayed toes, a brass rail round the plinth, and tall fossil panels and timeline
-    # boards on the great hall's walls
-    path = [(-4.8, 2.0), (-3.0, 2.9), (-1.0, 3.6), (1.0, 3.9), (2.6, 4.3), (3.6, 5.2)]
-    for (ax_, az_), (bx_, bz_) in zip(path, path[1:]):
-        for q in range(4):
-            f = (q + 0.5) / 4
-            m.box(bone, (ax_ + (bx_ - ax_) * f, 4.0, Z + az_ + (bz_ - az_) * f + 0.2), (0.12, 0.2, 0.32))
-    tail = [(-4.8, 2.0), (-5.8, 1.6), (-6.6, 1.15), (-7.2, 0.75)]
-    for k, ((ax_, az_), (bx_, bz_)) in enumerate(zip(tail, tail[1:])):
-        m.beam(bone, (ax_, 4.0, Z + az_), (bx_, 4.0, Z + bz_), 0.18 - k * 0.04)
-        for q in range(3):
-            f = (q + 0.5) / 3
-            m.box(bone, (ax_ + (bx_ - ax_) * f, 4.0, Z + az_ + (bz_ - az_) * f + 0.14 - k * 0.02), (0.1, 0.14, 0.22 - k * 0.04))
+        rod(m, "t_iron", (sx * 1.0, 4.0, Z + 0.6), (sx * 1.0, 4.0, Z + 3.5), 0.03, 0.03, sides=8)
     m.box("t_plaster", (-6.3, 4.0, Z + 0.3), (2.6, 1.4, 0.6))               # the plinth runs on under the tail
     # the plinth's top is a dig bed of dusty rock with loose fossil pieces, and a bronze label on its front
     m.box("t_beachrock", (0, 4.0, Z + 0.62), (9.6, 3.6, 0.04))
@@ -4244,19 +4256,20 @@ def lm_museum_in(m):
     text(m, "TYRANNOSAURUS REX", 0, 4.0 - 2.04, Z + 0.32, 0.1, "g_black", depth=0.01)
     m.box("t_wood_old", (-6.3, 4.0, Z + 0.08), (2.7, 1.5, 0.16))
     m.beam("t_iron", (-6.8, 4.0, Z + 0.6), (-6.8, 4.0, Z + 0.95), 0.04)
-    m.box(bone, (4.5, 4.0, Z + 4.85), (1.1, 0.45, 0.16), rot=(0, math.radians(-12), 0))     # lower jaw
+    for s in (-1, 1):                                                       # lower jaw (B1281: two round bones)
+        rod(m, bone, (3.75, 4.0 + s * 0.2, Z + 5.15), (5.05, 4.0 + s * 0.12, Z + 4.95), 0.08, 0.05, sides=8)
     for q in range(6):
         m.box("t_white", (4.0 + q * 0.17, 4.0 - 0.2, Z + 5.05), (0.04, 0.04, 0.12))
         m.box("t_white", (4.0 + q * 0.17, 4.0 + 0.2, Z + 5.05), (0.04, 0.04, 0.12))
     m.box("g_black", (4.1, 4.0 - 0.31, Z + 5.55), (0.2, 0.02, 0.16))
     m.box("g_black", (4.1, 4.0 + 0.31, Z + 5.55), (0.2, 0.02, 0.16))
     for s in (-1, 1):                                                       # small fore limbs
-        m.beam(bone, (2.4, 4.0 + s * 0.35, Z + 3.9), (2.9, 4.0 + s * 0.45, Z + 3.3), 0.06)
-        m.beam(bone, (2.9, 4.0 + s * 0.45, Z + 3.3), (3.3, 4.0 + s * 0.45, Z + 3.5), 0.05)
+        rod(m, bone, (2.4, 4.0 + s * 0.35, Z + 3.9), (2.9, 4.0 + s * 0.45, Z + 3.3), 0.05, 0.035, sides=8)
+        rod(m, bone, (2.9, 4.0 + s * 0.45, Z + 3.3), (3.3, 4.0 + s * 0.45, Z + 3.5), 0.035, 0.015, sides=8)
         for x, _ in ((-1.0, 0), (1.6, 0)):                                  # toes on each foot
             fx = x - 0.1
             for t in (-0.18, 0.0, 0.18):
-                m.beam(bone, (fx, 4.0 + s * 0.6, Z + 0.62), (fx + 0.42, 4.0 + s * 0.6 + t, Z + 0.62), 0.05)
+                rod(m, bone, (fx, 4.0 + s * 0.6, Z + 0.68), (fx + 0.45, 4.0 + s * 0.6 + t, Z + 0.66), 0.045, 0.012, sides=7)
     for sx in (-1, 1):
         for sy in (-1, 1):
             m.cyl("g_gold", (sx * 5.6, 4.0 + sy * 2.5, Z), 0.04, 0.9, sides=6)
