@@ -18,6 +18,7 @@ _src = _src[:_src.rindex("\nmain()")]
 _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_town_art"}
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
+seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
 _ns["UVS"].update({"t_stone": 3.0})
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
@@ -495,6 +496,7 @@ def sofa(m, x, y, z, rot=0.0, w=2.0, mat="g_leather"):
         m.cyl(mat, (*at(u, -0.38), z + 0.37), 0.07, cw - 0.03, sides=10,
               rot=RZ_ @ RY(90) @ Matrix.Translation((0, 0, -(cw - 0.03) / 2)))             # its rolled front edge
         m.box(mat, (*at(u, 0.24), z + 0.66), (cw - 0.04, 0.16, 0.42), rot=(0, 0, rot))       # back cushion
+        seat_at(*at(u, -0.12), z + 0.44, s_, -c, cw - 0.03, 0.5, 0.44)                       # a place on it (B1444)
     for su in (-1, 1):
         m.box(mat, (*at(su * (w / 2 - 0.11), 0), z + 0.36), (0.2, 0.84, 0.36), rot=(0, 0, rot))
         m.cyl(mat, (*at(su * (w / 2 - 0.11), 0), z + 0.54), 0.12, 0.84, sides=12,
@@ -518,6 +520,7 @@ def chair(m, x, y, z, rot=0.0, mat="t_wood"):
     leg = "t_wood_old" if mat != "t_wood_old" else "t_wood"
     m.box(leg, (*at(0, 0), z + 0.43), (0.44, 0.44, 0.04), rot=(0, 0, rot))                 # seat frame
     m.box(mat, (*at(0, -0.01), z + 0.465), (0.4, 0.4, 0.035), rot=(0, 0, rot))             # seat pad
+    seat_at(*at(0, -0.05), z + 0.48, s_, -c, 0.4, 0.4, 0.48)                                # B1444
     for su in (-1, 1):
         for sv in (-1, 1):
             m.cyl(leg, (*at(su * 0.19, sv * 0.19), z), 0.016, 0.42, sides=8, r1=0.022)
@@ -654,6 +657,7 @@ def rows_of_seats(m, x0, x1, y0, n, z, mat="t_red", step=0.95, rise=0.0, face=-1
         while xx < x1:
             m.box(mat, (xx + 0.25, y, zz + 0.25), (0.5, 0.5, 0.5))
             m.box(mat, (xx + 0.25, y - face * 0.27, zz + 0.65), (0.5, 0.08, 0.6))
+            seat_at(xx + 0.25, y + face * 0.05, zz + 0.5, 0.0, face, 0.5, 0.45, 0.5)            # B1444
             xx += 0.56
             k += 1
 
@@ -1294,6 +1298,7 @@ def forecourt(m, w, y, lamps=True, benches=2, planters=4, mat="c_pave"):
         x = (-1 if k % 2 else 1) * (w / 4)
         m.box("t_wood", (x, y - 7.0, 0.45), (1.8, 0.45, 0.06))
         m.box("t_wood", (x, y - 7.2, 0.75), (1.8, 0.05, 0.4))
+        seats_along(x - 0.6, y - 6.98, x + 0.6, y - 6.98, 0.48, 0.0, 1.0, 0.45, 0.48)               # B1444
         for sx in (-0.8, 0.8):
             m.box("t_iron", (x + sx, y - 7.05, 0.22), (0.06, 0.45, 0.44))
 
@@ -1449,6 +1454,7 @@ def post_office(m):
         m.box("t_white", (nx - 0.06, -3.1 + (k % 3) * 1.1 + rr.uniform(-0.15, 0.15), F + 1.7 + (k // 3) * 0.48),
               (0.01, rr.uniform(0.3, 0.45), rr.uniform(0.3, 0.4)))
     m.box("t_wood", (iw / 2 - 0.5, 3.0, F + 0.45), (0.5, 3.0, 0.08))
+    seats_along(iw / 2 - 0.5, 1.9, iw / 2 - 0.5, 4.1, F + 0.49, -1.0, 0.0, 0.5, 0.49, back=False)   # B1444
     for sy in (-1.3, 1.3):
         m.box("t_wood", (iw / 2 - 0.5, 3.0 + sy, F + 0.22), (0.45, 0.08, 0.44))
     for x in (-5.0, 5.0):
@@ -2007,6 +2013,7 @@ def pews(m, x0, x1, y0, n, z, step=1.1, mat="t_wood_old", trim="t_wood"):
     for r in range(n):
         y = y0 + r * step
         m.box(mat, (cx, y, z + 0.44), (L, 0.44, 0.05))                    # seat
+        seats_along(x0 + 0.15, y + 0.05, x1 - 0.15, y + 0.05, z + 0.465, 0.0, 1.0, 0.44, 0.465)   # B1444: facing +y
         shade(m, cx, y, z, L, 0.45, layers=4)                             # B1038: shadow under the pew
         m.box(trim, (cx, y + 0.21, z + 0.42), (L, 0.04, 0.07))            # front lip
         m.box(mat, (cx, y - 0.22, z + 0.72), (L, 0.04, 0.52), rot=(math.radians(-8), 0, 0))   # back
@@ -2293,6 +2300,7 @@ def aquarium(m):
         m.box(("t_blue", "m_mosaic")[q % 2], (wx, -4.18, Z + 5.3 + hgt / 2), ((x1 - x0 - 3.0) / 21 + 0.02, 0.04, hgt))
     for x in (6.0, 10.0, 14.0):                                           # shop shelf and benches in the hall
         m.box("t_wood", (x, -15.5, Z + 0.45), (2.4, 0.5, 0.08))
+        seats_along(x - 0.9, -15.5, x + 0.9, -15.5, Z + 0.49, 0.0, 1.0, 0.5, 0.49, back=False)   # B1444
     shelves(m, x1 - 0.3, -12.0, Z, w=6.0, h=2.2, axis='y', seed=141)
     for k in range(3):
         m.box("m_shell", (x1 - 0.3, -14.0 + k * 2.0, Z + 2.5), (0.3, 0.6, 0.4))
@@ -2308,6 +2316,7 @@ def aquarium(m):
               (0.35, 0.3, 0.15), rot=(0, 0, a))
     for x in (-16.0, 16.0):                                               # benches in the galleries
         m.box("t_wood", (x, 2.0, Z + 0.45), (0.5, 2.4, 0.08))
+        seats_along(x, 1.1, x, 2.9, Z + 0.49, -x, 0.0, 0.5, 0.49, back=False)                 # B1444
     # the ocean tunnel in the middle: a long glass walk with water on both sides and overhead
     TY0, TY1 = -2.0, y1
     for sx in (-1, 1):
@@ -2590,6 +2599,7 @@ def concert_foyer(m, x0, x1, y0, y1, z):
         picture(m, 9.0 - k * 1.3 - 4.5, y1 - 0.06, z + 4.4, 1.0, 1.4, axis='x', mat="t_sign", sgn=-1)
     for x in (-6.0, 0.0, 6.0):                                            # benches and palms by the glass
         m.box("t_wood", (x, y0 + 1.2, z + 0.45), (2.4, 0.5, 0.08))
+        seats_along(x - 0.9, y0 + 1.2, x + 0.9, y0 + 1.2, z + 0.49, 0.0, -1.0, 0.5, 0.49, back=False)   # B1444: looking out
         for sx in (-1, 1):
             m.box("t_iron", (x + sx * 1.0, y0 + 1.2, z + 0.22), (0.06, 0.45, 0.44))
     for x in (-10.0, 10.0):
@@ -2767,6 +2777,7 @@ def observatory_rooms(m, x0, x1, y0, y1, z, h):
         for c in range(4):
             sx_, sy_ = x0 + 1.6 + c * 1.9, y0 + 7.0 + r * 1.6
             m.box("t_blue", (sx_, sy_, z + 0.25), (0.7, 0.8, 0.5))
+            seat_at(sx_, sy_, z + 0.5, 1.0, 0.0, 0.7, 0.8, 0.5)                                  # B1444
             m.box("t_blue", (sx_, sy_ + 0.42, z + 0.7), (0.7, 0.12, 0.8), rot=(math.radians(-25), 0, 0))
     m.cyl("t_iron", ((x0 - 6.0) / 2, y0 + 4.5, z), 0.2, 1.1, sides=10)
     m.cyl("g_black", ((x0 - 6.0) / 2, y0 + 4.5, z + 1.1), 0.35, 0.5, sides=12)
@@ -3069,6 +3080,7 @@ def arena_inside(m, name, ax, ay, z):
                 sx_, top = ax - 14.4 + q * 1.2, z + (r + 1) * 0.44
                 m.box("t_iron", (sx_, yy + sd * 0.05, top + 0.2), (0.06, 0.06, 0.4))
                 m.box(sm, (sx_, yy - sd * 0.02, top + 0.42), (0.5, 0.42, 0.07))
+                seat_at(sx_, yy - sd * 0.02, top + 0.455, 0.0, -sd, 0.5, 0.42, 0.455)             # B1444
                 m.box(sm, (sx_, yy + sd * 0.22, top + 0.68), (0.5, 0.06, 0.5))
     for r in range(6):
         xx = ax + 17.5 + r * 0.85
@@ -3441,6 +3453,7 @@ def zoo(m):
     for k in range(8):
         x = -40 + k * 11.4
         m.box("t_wood", (x, -15.0, 0.75), (2.0, 0.5, 0.1))
+        seats_along(x - 0.7, -15.0, x + 0.7, -15.0, 0.8, 0.0, 1.0, 0.5, 0.8, back=False)          # B1444
         m.box("t_iron", (x, -15.0, 0.4), (1.8, 0.4, 0.7))
     return 126.0, 126.0, 13.0
 
@@ -3909,6 +3922,7 @@ def ice_rink(m):
                 m.box("t_white", (bx_, by_ + 0.03, bz_ + 0.16), (0.08, 0.1, 0.01))
     for x, y in ((6.5, -15.0), (1.8, -17.6)):                     # lacing benches on turned legs (B1270: they floated)
         m.box("t_wood", (x, y, 0.65), (2.2, 0.45, 0.06))
+        seats_along(x - 0.8, y, x + 0.8, y, 0.68, 0.0, -1.0, 0.45, 0.68, back=False)              # B1444
         m.box("t_wood_old", (x, y, 0.3), (1.9, 0.06, 0.06))
         for ex in (-0.95, 0.95):
             for ey in (-0.16, 0.16):
@@ -4029,6 +4043,7 @@ def city_pool(m):
         for k in range(12):                                               # lockers, a bench and showers
             m.box(("t_blue", "t_red")[sx > 0], (sx * (7.2 + k * 0.9), py1 - 0.3, 1.1), (0.85, 0.5, 1.8))
         m.box("t_wood", (sx * 12.5, py1 - 2.3, 0.45), (8.0, 0.45, 0.06))
+        seats_along(sx * 12.5 - 3.6, py1 - 2.3, sx * 12.5 + 3.6, py1 - 2.3, 0.48, 0.0, -1.0, 0.45, 0.48, back=False)   # B1444
         for k in range(3):
             m.cyl("t_iron", (sx * (17.0 + k * 0.9), py0 + 0.4, 2.2), 0.05, 0.1, sides=6)
             m.box("t_iron", (sx * (17.0 + k * 0.9), py0 + 0.3, 1.5), (0.04, 0.04, 1.4))
@@ -4143,6 +4158,8 @@ def carousel(m):
         x, y = math.cos(a) * 15.5, math.sin(a) * 15.5
         if k % 2:
             m.box("t_wood", (x, y, 0.45), (1.8, 0.45, 0.06), rot=(0, 0, a + math.pi / 2))
+            tx_, ty_ = -math.sin(a) * 0.65, math.cos(a) * 0.65
+            seats_along(x - tx_, y - ty_, x + tx_, y + ty_, 0.48, -math.cos(a), -math.sin(a), 0.45, 0.48, back=False)   # B1444
         else:
             m.cyl("t_iron", (x, y, 0.2), 0.1, 4.0, sides=8)
             m.cyl("lamp_glass", (x, y, 4.2), 0.22, 0.55, sides=8, r1=0.28)
@@ -4245,6 +4262,11 @@ def benches(m, x, y, z, n, gap=2.6, axis='x', w=2.2):
         c = (x + k * gap, y) if axis == 'x' else (x, y + k * gap)
         for q in range(4):
             bx_(c, 0, -0.195 + q * 0.13, w, 0.105, z + 0.455, 0.045, "t_wood")
+        # B1444: no back, so the sitter faces whichever side they sat down from (the game picks it)
+        if axis == 'x':
+            seats_along(c[0] - w / 2 + 0.25, c[1], c[0] + w / 2 - 0.25, c[1], z + 0.48, 0.0, -1.0, 0.5, 0.48, back=False)
+        else:
+            seats_along(c[0], c[1] - w / 2 + 0.25, c[0], c[1] + w / 2 - 0.25, z + 0.48, -1.0, 0.0, 0.5, 0.48, back=False)
         bx_(c, 0, 0, w - 0.3, 0.04, z + 0.2, 0.04, "t_iron")                    # stretcher
         for s in (-1, 1):
             u = s * (w / 2 - 0.15)

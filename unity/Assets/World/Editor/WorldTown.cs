@@ -371,6 +371,7 @@ namespace World.EditorTools
                 foreach (var room in JsonUtility.FromJson<RoomFile>(File.ReadAllText(roomJson)).shops ?? new RoomSet[0])
                 { ShopDepth[room.m] = room.d; ShopWidth[room.m] = room.w; }
 
+            LoadSeats(true);
             ModelLamps.Clear();
             ShadowLampModels.Clear();
             ModelSwim.Clear();
@@ -1094,6 +1095,7 @@ namespace World.EditorTools
         static void AddColliders(GameObject inst, int kind, string model)
         {
             AddSwimmers(inst, model);
+            AddSeats(inst, model);                                   // B1444: places to sit on its built-in seats
             if (ModelLamps.TryGetValue(model, out var hallLamps))
                 for (int i = 0; i + 4 < hallLamps.Length; i += 5)
                 {

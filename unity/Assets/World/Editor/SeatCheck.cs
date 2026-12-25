@@ -1,0 +1,123 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace World.EditorTools
+{
+    /// <summary>
+    /// Every seat in the game can be sat on (user, Dec 25, 2026, B1444: "need to be able to sit on all such things";
+    /// the rule is in CLAUDE.md). When the build saves the game scene, this checks:
+    /// - every placed copy of a model that has seats in World/Data/seats.json carries its sit points (SeatSpot);
+    /// - every sit point has its seat or floor under it (a point left floating in the air or sunk in the floor fails),
+    ///   and nothing of another object fills the space a sitter takes above it;
+    /// - every chair, bench, stool, sofa, pew or seat that is its own object (named as one) can be found by the Sit
+    ///   button: one with nothing to touch gets a box collider round what it draws.
+    /// Each failure is logged as "[World] seat FAIL ..."; with Strict on, a batch-mode build that has any failure
+    /// exits with code 1, so the check build goes red. A new seat in a builder needs a seat_at call next to it.
+    /// </summary>
+    [InitializeOnLoad]
+    static class SeatCheck
+    {
+        /// <summary>Fail the build on any failure.</summary>
+        public static readonly bool Strict = true;
+        static bool done;
+
+        static SeatCheck()
+        {
+            EditorSceneManager.sceneSaving += (scene, path) =>
+            {
+                if (done || !path.EndsWith("/Ranch.unity")) return;
+                done = true;
+                int bad = Run();
+                if (bad > 0 && Strict && Application.isBatchMode)
+                {
+                    Debug.LogError($"[World] seat check failed: {bad} seats can't be sat on (B1444)");
+                    EditorApplication.Exit(1);
+                }
+            };
+        }
+
+        /// <summary>Checks the open scene; returns how many failed.</summary>
+        public static int Run()
+        {
+            Physics.SyncTransforms();
+            int bad = 0, points = 0, unloaded = 0, models = 0, givenBox = 0, named = 0;
+            var byKind = new Dictionary<string, int>();
+            void Fail(string kind, string what, string why)
+            {
+                bad++;
+                byKind.TryGetValue(kind, out int n); byKind[kind] = n + 1;
+                if (n < 40) Debug.Log($"[World] seat FAIL {kind} {what}: {why}");
+            }
+
+            // Seats that are objects of their own: the Sit button finds them by their colliders.
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
+            {
+                if (!Ranch.RanchPlayer.SeatNamed(t.name)) continue;
+                if (t.parent != null && Ranch.RanchPlayer.SeatNamed(t.parent.name)) continue;
+                if (t.GetComponentInParent<Ranch.RanchHorse>() != null || t.GetComponentInChildren<SeatSpot>(true) != null) continue;
+                var rends = t.GetComponentsInChildren<Renderer>(true);
+                if (rends.Length == 0) continue;                                       // an empty marker, not a seat
+                named++;
+                if (t.GetComponentsInChildren<Collider>(true).Any(c => !c.isTrigger)) continue;
+                Bounds b = rends[0].bounds;
+                foreach (var r in rends) b.Encapsulate(r.bounds);
+                var box = t.gameObject.AddComponent<BoxCollider>();
+                box.center = t.InverseTransformPoint(b.center);
+                Vector3 s = t.lossyScale;
+                box.size = new Vector3(b.size.x / Mathf.Max(1e-4f, Mathf.Abs(s.x)), b.size.y / Mathf.Max(1e-4f, Mathf.Abs(s.y)),
+                                       b.size.z / Mathf.Max(1e-4f, Mathf.Abs(s.z)));
+                givenBox++;
+            }
+
+            // Models with seats built in: every placed copy has its sit points.
+            var withSeats = new HashSet<string>(WorldTown.SeatPoints.Keys);
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
+            {
+                if (!withSeats.Contains(t.name) || (t.parent != null && t.parent.name == t.name)) continue;
+                if (t.GetComponentInChildren<Renderer>(true) == null) continue;
+                models++;
+                if (t.GetComponentInChildren<SeatSpot>(true) == null) Fail("model", $"{t.name} at {t.position}", "placed without its sit points");
+            }
+
+            foreach (var spot in Object.FindObjectsByType<SeatSpot>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
+            {
+                points++;
+                if (!spot.gameObject.activeInHierarchy) { unloaded++; continue; }
+                Vector3 p = spot.transform.position;
+                float h = spot.height * spot.transform.lossyScale.y;
+                string where = $"{ModelOf(spot)} at {p}";
+                // Its seat or its floor under it: the highest surface from just over the seat top down.
+                float top = float.NaN;
+                foreach (var hit in Physics.RaycastAll(p + Vector3.up * 0.05f, Vector3.down, h + 3f, ~0, QueryTriggerInteraction.Ignore))
+                    if (hit.collider.GetComponent<CharacterController>() == null && !(hit.point.y <= top)) top = hit.point.y;
+                if (float.IsNaN(top)) { unloaded++; continue; }                          // ground streamed in at run time
+                if (top < p.y - h - 0.15f) { Fail("point", where, $"floats {p.y - h - top:0.00} m over the floor (seat {h:0.00} m)"); continue; }
+                // The space a sitter takes over the seat: nothing of another object in it.
+                var group = spot.transform.parent;
+                var model = HolderOf(group != null && group.parent != null ? group.parent : spot.transform);
+                var inside = Physics.OverlapBox(p + Vector3.up * 0.55f, new Vector3(0.12f, 0.35f, 0.12f), spot.transform.rotation, ~0,
+                                                QueryTriggerInteraction.Ignore)
+                    .FirstOrDefault(c => !c.transform.IsChildOf(model) && c.GetComponent<CharacterController>() == null);
+                if (inside != null) Fail("point", where, $"a sitter would be inside {inside.name}");
+            }
+            Debug.Log($"[World] seat check (B1444): {points} sit points in {models} placed models, {named} seats of their own " +
+                      $"({givenBox} given a collider), {bad} failed, {unloaded} in places streamed in at run time (not checked)" +
+                      (bad > 0 ? " (" + string.Join(", ", byKind.Select(k => $"{k.Key} {k.Value}")) + ")" : ""));
+            return bad;
+        }
+
+        /// <summary>The placed model a sit point belongs to (its "Seats" group's parent).</summary>
+        static string ModelOf(SeatSpot spot)
+        {
+            var g = spot.transform.parent;
+            return g != null && g.parent != null ? g.parent.name : spot.name;
+        }
+
+        /// <summary>WorldTown's holder (named after the model) round the model's copy, else the copy itself.</summary>
+        static Transform HolderOf(Transform inst) =>
+            inst.parent != null && inst.parent.name == inst.name ? inst.parent : inst;
+    }
+}

@@ -155,6 +155,8 @@ namespace Theater.EditorTools
             PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             inst.transform.localPosition = Vector3.zero;
             inst.transform.localRotation = Quaternion.identity;
+            int seats = global::World.EditorTools.WorldTown.AddSeats(inst, "TheaterHall");   // B1444: sit in any seat of the house
+            Debug.Log($"[Theater] seats you can sit in: {seats}");
 
             var stage = root.AddComponent<TheaterStage>();
             var walls = new HashSet<string> { "Stage", "StageHouse", "Auditorium", "Balcony", "Backstage" };
@@ -184,6 +186,33 @@ namespace Theater.EditorTools
             }
             audience.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
             stage.audience = audience.ToArray();
+            // A seat with a seated townsperson in it is taken while their audience group is showing (nothing sits
+            // inside another body). The groups are merged meshes, so look for the body over each seat in a grid.
+            int taken = 0;
+            var bodies = new List<(GameObject who, Dictionary<Vector2Int, Vector2> cells)>();
+            foreach (var a in audience)
+            {
+                var mf = a.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null) continue;
+                var cells = new Dictionary<Vector2Int, Vector2>();
+                var tr = a.transform;
+                foreach (var v in mf.sharedMesh.vertices)
+                {
+                    var w = tr.TransformPoint(v);
+                    var key = new Vector2Int(Mathf.FloorToInt(w.x / 0.2f), Mathf.FloorToInt(w.z / 0.2f));
+                    cells[key] = cells.TryGetValue(key, out var mm) ? new Vector2(Mathf.Min(mm.x, w.y), Mathf.Max(mm.y, w.y)) : new Vector2(w.y, w.y);
+                }
+                bodies.Add((a, cells));
+            }
+            foreach (var spot in inst.GetComponentsInChildren<global::World.SeatSpot>(true))
+            {
+                var p = spot.transform.position;
+                var key = new Vector2Int(Mathf.FloorToInt(p.x / 0.2f), Mathf.FloorToInt(p.z / 0.2f));
+                foreach (var (who, cells) in bodies)
+                    if (cells.TryGetValue(key, out var mm) && mm.y > p.y + 0.35f && mm.x < p.y + 0.4f)
+                    { spot.takenBy = who; taken++; break; }
+            }
+            Debug.Log($"[Theater] seats taken by the audience: {taken}");
 
             stage.arrive = Find(inst.transform, "PT_Arrive");
             stage.exit = Find(inst.transform, "PT_Exit");
