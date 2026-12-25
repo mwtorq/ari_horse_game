@@ -765,6 +765,7 @@ namespace World.EditorTools
                     ("world-city-horse-market-ring", new Vector2(3109.0f, 2995.5f), new Vector2(3109.0f, 2981.0f), 4.2f),   // from the top of the side stand, down onto the sale ring
                     ("world-city-horse-market-drive", new Vector2(3073.0f, 2942.5f), new Vector2(3117.0f, 2949.0f), 1.8f),   // down the drive between the hall and the barns: traders' canopies, hitching rails
                     ("world-city-horse-market-farrier", new Vector2(3131.0f, 2935.0f), new Vector2(3153.0f, 2949.0f), 2.0f),   // the farrier and vet shed, the round pen behind it
+                    ("world-city-horse-market-hay", new Vector2(3069.0f, 2913.0f), new Vector2(3095.0f, 2889.0f), 2.0f),   // past the sale barn to the hay barn
                     ("world-city-horse-market-barn", new Vector2(3083.5f, 2929.0f), new Vector2(3117.0f, 2929.0f), 1.7f),
                     ("world-city-horse-market-paddocks", new Vector2(3133.0f, 2982.0f), new Vector2(3177.0f, 2975.0f), 2.0f),
                     ("world-city-horse-market-arena", new Vector2(3131.0f, 2938.0f), new Vector2(3157.0f, 2913.0f), 2.2f),

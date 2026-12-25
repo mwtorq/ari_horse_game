@@ -342,7 +342,7 @@ Farther out:
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
 - north-east of the desert, a **coast road** past Windmill Ridge to Seabreeze Farm
 - in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm, then north up the west edge to the fishing town of **Westport** on the sea's south shore, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
-- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a steel farm windpump over a round stock tank, and a house where you can pay to stay the night
+- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a steel farm windpump with a railed platform over a round stock tank on a concrete apron, and a house where you can pay to stay the night
 - **Heron Marsh** where the river meets the sea past Westport, with reeds round open pools, a plank boardwalk on posts out over the wet ground and a bird blind at its end
 - the **Old Mission** ruins at the desert's edge, on a trail north from the Old Well: an adobe church front with corner buttresses, rain spouts, a curved parapet and its arched bell gable and two bells still standing, and the broken walls of the nave and cloister
 - a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a reed-fringed pond under big shade trees in open range, trampled where the herds drink, with a steel windpump over a round stock tank) to a **Line Camp** cowhands' cabin with a corral, a chuck wagon by the fire and a saddle lean-to, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges where the grass meets the desert
@@ -532,6 +532,8 @@ Use those only for testing a branch.
   Several profiles per device, each with its own rider name and farm name (default Emerald Pasture).
   New game asks to confirm; profiles can be deleted.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
+- **Sound plays on silent:** on iPhone and iPad the game's sound plays even when the device is set to silent, mixed with any music already playing.
+- **Loading screen at launch:** the game opens on a small loading screen and loads the ranch and world behind it, so a first launch after an install no longer runs into iOS's start-up time limit on a 3 GB iPad.
 - **Crash marker:** if the app closed unexpectedly, the next launch shows the last step it reached, with memory figures, to help find iPad crashes.
   On 3 GB devices the game also clears out unused memory whenever its footprint climbs.
   There, land, buildings and people far from you are switched off and come back as you approach.
@@ -541,6 +543,8 @@ Use those only for testing a branch.
   So do the bodies of people more than about 280 yards away.
   The Grand Theater's hall loads the same way, only when you are near it.
   Longer sound effects stay compressed in memory.
+  Its sound line shows where sound goes, the device volume and how many sounds are playing.
+  The Memory page also keeps the last crash line with its date, so it can still be read after the title screen's one-time notice is gone.
   Three-dot list > Memory shows how much memory the game uses now and the highest it has reached in each place, for play tests on the iPad.
   It also counts the meshes, materials, textures, render targets, sounds and objects in memory, with how many more there are than when play settled, so anything that keeps piling up shows.
   Each building's model is held in memory only once, with no extra copies, which saves about 220 MB.
@@ -609,6 +613,7 @@ Use those only for testing a branch.
 - **Day clock:** a game day lasts 24 real minutes, with the sun moving across the sky.
   From 6 PM on, sleep in your bed to skip to morning.
   At midnight, if you are still up, the screen fades and you wake beside your bed at 6:30 AM (a horse you were riding goes home).
+  The car and the truck go home overnight too, even if you were driving one at midnight (the truck stays out while a horse is in its trailer).
   After waking, "Out to porch" takes you straight to the front porch.
   Daylight follows the season: summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM, and winter days are shorter.
   Morning birds, a dawn rooster, and owls and crickets at night follow the clock.
@@ -867,6 +872,7 @@ Use those only for testing a branch.
   Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
   The city's walk-in landmarks keep hours too (the museum 9 AM to 5 PM, the bank 9 to 5, the cinema and concert halls until 11:30 PM, the Equestrian Center from 6 AM), and their every door is shut while they are closed.
+  Someone works every counter in the city's landmarks while they are open: the Ferris wheel's ticket booth, box offices, ticket windows at the station and the bus depot, the post office and bank windows, reception desks, cafe and snack bars, the market hall stalls and the mall's tills, 91 clerks in 34 places, and the station, hospital and police desks are staffed day and night.
   The station, bus terminal, hospital, police and fire stations, hotel, apartments, parking garage, plazas and the horse barns never close.
   Shopkeepers arrive a quarter hour before their shop opens and leave a quarter hour after it closes, and anyone inside at closing time can still walk out.
   Nobody is ever called away while you can see them: a show host who is still standing or walking off after their hours still counts as there, and only once they have gone out of sight does the show say they have gone home.
@@ -937,7 +943,7 @@ Use those only for testing a branch.
 - **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
   Full pay for the first run of a day; best scores and times are kept per profile.
 - **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a timber-framed backstage stable (three box stalls, hay, tack trunks, rolled drops stored high on the walls and the stage manager's desk),
-  a stage footed in matte, hoof-worn sand behind a gilt proscenium (fluted pilasters, an arched crown and velvet panels in gilt frames) with red velvet drapes, a backcloth of open pasture under a soft gray sky with a weathered red barn whose open door leads to the stable, footlights and an orchestra pit, about 700 seats on a raked floor filled with an audience of real seated townsfolk (faces lifted out of the stage-side shade, everyday clothes in three colorways each, hands in their laps;
+  a stage footed in matte, hoof-worn sand with its five spots marked by crosses of white spike tape, behind a gilt proscenium lit by a front-of-house spot that keeps the plaster above it from glaring (fluted pilasters, an arched crown and velvet panels in gilt frames) with red velvet drapes, a backcloth of open pasture under a soft gray sky with a weathered red barn whose open door leads to the stable, footlights and an orchestra pit, about 700 seats on a raked floor filled with an audience of real seated townsfolk (faces lifted out of the stage-side shade, everyday clothes in three colorways each, hands in their laps;
   the orchestra and the box holders in dark suits),
   a balcony, four private boxes and a domed ceiling with a chandelier.
   The stage door takes you back out to the street.
@@ -947,7 +953,7 @@ Use those only for testing a branch.
   the theater's horse van brings any that are not there for 20 coins each and takes them home after the show).
   A cue card names each move with a beat bar: do it with the normal riding buttons, or walk your horses to the glowing brass mark, before the bar runs out, and the sooner the better.
   A follow spot tracks you, music plays, and the house applauds each cue you hit.
-  Cues and timing make 70% of the mark and the horse's training 30% (obedience and calm for dressage; speed, jumping and turning for trick riding; calm and trust for liberty, plus a little for each extra horse), for 1 to 5 stars.
+  Cues and timing make 70% of the mark and the horse's training 30% (for dressage the horse's dressage stat counts half, obedience and calm the other half; speed, jumping and turning for trick riding; calm and trust for liberty, plus a little for each extra horse), for 1 to 5 stars.
   Pay rises with your billing (opening act 60 coins at 5 stars, featured act 90, headliner 130, star of the Grand 180, less for fewer stars, 25% more in the evening), with a gem for 4 stars and two for 5.
   Good shows add stage fame, which moves your billing up and fills more of the house.
   Each show once a day.
@@ -1001,7 +1007,8 @@ Use those only for testing a branch.
   Riders walk their horses along the streets near the curb and wait for you if you stand in their way, and you can stop one to talk, buy, sell, hear the news or take an errand, as with travelers on the country roads.
   About one city rider in four is a mounted police officer on patrol, in a fluorescent yellow jacket, navy breeches, black helmet and tall black boots, with a navy POLICE panel across the back, on a horse with a matching yellow saddle cloth and yellow bands on the bridle (one at a time, and too busy on duty to stop and chat).
   Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
-- **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a lit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
+- **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
+  After dark the buses' windows glow warm from inside.
   About one walker in four who passes a shelter stops there to wait for a while.
   When a bus pulls up, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.
   The city has its own sound: a traffic hum (a CC0 street recording) that fades in as you reach the blocks, a softer one at night, and a horn now and then by day.
@@ -1071,7 +1078,7 @@ Use those only for testing a branch.
   The Crown Hotel (20 coins) and the City Horse Market's bunkhouse (10 coins) also put you up for the night.
 - **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
   Inside: the market office (where you buy),
-  a brick sale hall with brick piers, a round gable window and tall sash windows across its front, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with board hayloft ceilings and 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with a course of show jumps (verticals, an oxer, a painted wall and a cross-rail) and a covered viewing stand, a round pen, the board-and-batten farrier and vet shed with its forge chimney, anvil and tool rack, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
+  a brick sale hall with brick piers, a round gable window and tall sash windows across its front, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with board hayloft ceilings and 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with a course of show jumps (verticals, an oxer, a painted wall and a cross-rail) and a covered viewing stand, a round pen, the board-and-batten farrier and vet shed with its forge chimney, anvil and tool rack, an open pole hay barn whose bale stack steps down toward the front, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
   Down the drive between the sale hall and the barns, traders sell tack, feed, blankets, boots and ropes from striped canopies, with barrels, benches and hitching rails with water troughs, where some of the horses for sale stand tied.
   Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   Traveling there from the map brings you to the front gate, facing in.
