@@ -89,6 +89,28 @@ namespace HorseChapter.UiLook
             Font(s);
         }
 
+        static readonly System.Collections.Generic.Dictionary<int, Texture2D> normals = new System.Collections.Generic.Dictionary<int, Texture2D>(), presseds = new System.Collections.Generic.Dictionary<int, Texture2D>();
+
+        /// <summary>
+        /// Gives a leather button the slice size that fits its own height, so its rounded ends never get squared off:
+        /// one size for the whole screen gave short buttons (Memory's Reset highs and Close on an Android phone)
+        /// corners taller than the button, which IMGUI clips flat (B1448). Called for every button.
+        /// </summary>
+        public static void Fit(GUIStyle s, float height)
+        {
+            if (s == null || s.normal.background == null || !s.normal.background.name.StartsWith("btn_leather")) return;
+            int size = SizeFor(height);
+            if (s.normal.background.name.StartsWith($"btn_leather_{size}_")) return;
+            if (!normals.TryGetValue(size, out var n) || n == null) normals[size] = n = Resources.Load<Texture2D>($"UiLook/btn_leather_{size}_normal");
+            if (!presseds.TryGetValue(size, out var pr) || pr == null) presseds[size] = pr = Resources.Load<Texture2D>($"UiLook/btn_leather_{size}_pressed");
+            if (n == null || pr == null) return;
+            foreach (var st in new[] { s.normal, s.hover, s.focused, s.onNormal, s.onHover, s.onFocused }) st.background = n;
+            foreach (var st in new[] { s.active, s.onActive }) st.background = pr;
+            int border = Mathf.RoundToInt(size * 0.375f);
+            s.border = new RectOffset(border, border, border, border);
+            s.padding = new RectOffset(Mathf.RoundToInt(border * 0.42f), Mathf.RoundToInt(border * 0.42f), Mathf.RoundToInt(border * 0.2f), Mathf.RoundToInt(border * 0.2f));
+        }
+
         // Unity's own gray, or a leather texture of another size (from before a screen-size change).
         static bool IsBuiltinOrOld(Texture2D bg) =>
             bg == builtinNormal || bg == builtinHover || bg == builtinActive || bg.name.StartsWith("btn_leather")

@@ -1218,7 +1218,15 @@ Use those only for testing a branch.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
 - **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.
+  - That holds for the Horses list, Training and the world map too, and the Menu button hides with the rest (B1441).
+  - The Tasks list scrolls above its Close button, so Close never covers its last lines (B1442).
+  - The Memory page has a solid backdrop, readable words and full-size leather buttons on every phone, and names the system it runs on (B1448).
+  - Every leather button takes the slice size that fits its own height, so short buttons keep their rounded ends.
+- **World map names stay clear (B1443):** a place's name never sits on another place's square or on another name, and a name with no room is in the list you get by tapping there.
+  - The map screen has a solid page behind it, and the "Which place?" chooser has a solid box with its title on top (B1446).
+  - The title sits on the page above the map (B1456), Close stays inside the screen, and no name hides under the red arrow that marks you.
 - **Lists scroll with a finger (B1429):** lists such as Call horse and the Bag show no scroll bar squeezing their rows, and they show as many rows as fit before they scroll.
+- **Android keeps its system buttons (B1449):** the Back, Home and Recents bar stays on screen, and the game's buttons sit above it.
 - App icon: the paint horse on a blue background.
 - The app is named A Horse Chapter under the icon and on the title screen.
 
