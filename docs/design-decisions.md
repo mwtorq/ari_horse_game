@@ -1066,6 +1066,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 3:49 AM:** "Readme says through pr 494?": the README's "Status as of ...
   (through PR N)" line moves to each merged PR on its own, in the fold-docs job after every merge into `ongoing` (`tools/docs/readme_status.py`).
 - **Dec 25, 3:51 AM (B1440):** "Use subbullets to describe things in readme instead of large walls of text" and "Do not cut content": README features are short bullets, each further sentence a sub-bullet, with nothing dropped.
+- **Dec 25, 4:20 PM:** every `ongoing` → `main` PR title starts with `MAIN: ` ("rule: all main pr titles should be prefixed with "MAIN: "").
+- **Dec 25, 4:17 PM:** whenever a run is mentioned, its build number is given with it ("rule: when you mention a run, also mention the build number").
 
 ## 22. Assets, licenses and secrets
 
