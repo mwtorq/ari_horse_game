@@ -3722,9 +3722,11 @@ def ice_rink(m):
             m.box(mt_, (sx_ + e, -15.32, 2.1), (0.09, 0.24, 0.09))
             m.box(mt_, (sx_ + e, -15.4, 2.2), (0.085, 0.11, 0.15))
             m.box("t_iron", (sx_ + e, -15.3, 2.03), (0.014, 0.29, 0.045))
-    m.box("c_dark", (0, -16.5, 0.215), (14.0, 1.2, 0.02))           # ribbed rubber matting for skate blades (B1270)
+    # ribbed rubber matting for skate blades (B1270); B1286: brown rubber with dark ribs, as the black mat read as a
+    # hole in the floor in Unity still run 51701679494
+    m.box("g_leather", (0, -16.5, 0.215), (14.0, 1.2, 0.02))
     for q in range(8):
-        m.box("g_black", (0, -16.5 - 0.525 + q * 0.15, 0.228), (13.9, 0.05, 0.012))
+        m.box("c_dark", (0, -16.5 - 0.525 + q * 0.15, 0.228), (13.9, 0.05, 0.012))
     # B1270 (Unity still: rough barn planks floor to ceiling): a panelled oak dado and warm cream plaster above,
     # with a picture rail, so the hut reads as a warm skate shop, not a barn
     ZD = 0.2 + 1.1
@@ -4066,28 +4068,38 @@ def lm_station_in(m):
     # inside: the concourse with ticket windows, a departures board, a hanging clock, benches, a newsstand and a cafe
     # the ticket office along the back left (B1032): a panelled oak counter with a stone top, four glazed windows
     # with brass grilles and number plates between oak posts, and a lettered frieze under a cornice
-    TY = y1 - 1.0
-    m.box("t_wood_old", (-15.0, TY, 0.55), (12.0, 1.4, 1.1))
-    shade(m, -15.0, TY, 0.0, 12.0, 1.4)                                   # B1038: the ticket counter's shadow
-    for k in range(8):
-        m.box("t_wood", (-20.25 + k * 1.5, TY - 0.71, 0.6), (1.2, 0.03, 0.7))
-    m.box("g_gold", (-15.0, TY - 0.71, 0.06), (12.0, 0.03, 0.12))
-    m.box("t_stone", (-15.0, TY - 0.05, 1.14), (12.2, 1.6, 0.08))
+    # B1433: the office is a room the clerks stand in: the counter sits 2.4 m out from the back wall with a clear
+    # floor behind it, oak end walls and a ceiling close it in, and it stops short of the PLATFORM ONE door (x -10)
+    TY, CX, CW, PW = y1 - 2.4, -16.9, 9.0, 2.25                          # counter line, centre, width, window pitch
+    m.box("t_wood_old", (CX, TY, 0.55), (CW, 1.4, 1.1))
+    shade(m, CX, TY, 0.0, CW, 1.4)                                        # B1038: the ticket counter's shadow
+    for k in range(6):
+        m.box("t_wood", (CX - 3.75 + k * 1.5, TY - 0.71, 0.6), (1.2, 0.03, 0.7))
+    m.box("g_gold", (CX, TY - 0.71, 0.06), (CW, 0.03, 0.12))
+    m.box("t_stone", (CX, TY - 0.05, 1.15), (CW + 0.1, 1.5, 0.08))
     for k in range(5):
-        m.box("t_wood_old", (-21.0 + k * 3.0, TY - 0.6, 2.0), (0.3, 0.2, 1.64))
+        m.box("t_wood_old", (CX - 2 * PW + k * PW, TY - 0.6, 2.0), (0.3, 0.2, 1.64))
     for k in range(4):
-        wx_ = -19.5 + k * 3.0
-        m.box("t_pane", (wx_, TY - 0.6, 2.0), (2.7, 0.03, 1.64))
+        wx_ = CX - 1.5 * PW + k * PW
+        m.box("t_pane", (wx_, TY - 0.6, 2.0), (PW - 0.3, 0.03, 1.64))
         for q in range(9):
             m.box("g_gold", (wx_ - 0.8 + q * 0.2, TY - 0.63, 1.95), (0.02, 0.02, 0.9))
         m.box("g_gold", (wx_, TY - 0.63, 2.42), (1.7, 0.02, 0.03))
         m.box("g_black", (wx_, TY - 0.64, 1.3), (0.5, 0.03, 0.12))             # the money slot
         m.box("g_gold", (wx_, TY - 0.64, 2.66), (0.8, 0.02, 0.2))
         text(m, BAY_WORDS[k], wx_, TY - 0.66, 2.66, 0.12, "g_black", depth=0.01)   # words: text() has no digits
-    m.box("t_wood_old", (-15.0, TY - 0.6, 3.15), (12.2, 0.3, 0.66))
-    text(m, "TICKETS", -15.0, TY - 0.76, 3.15, 0.4, "g_gold", depth=0.02)
-    m.box("t_trim", (-15.0, TY - 0.45, 3.53), (12.6, 1.2, 0.12))
-    m.box("t_wood_old", (-15.0, TY, 3.2), (12.0, 1.2, 0.5))
+    m.box("t_wood_old", (CX, TY - 0.6, 3.15), (CW + 0.2, 0.3, 0.66))
+    text(m, "TICKETS", CX, TY - 0.76, 3.15, 0.4, "g_gold", depth=0.02)
+    m.box("t_trim", (CX, TY - 0.45, 3.53), (CW + 0.6, 1.2, 0.12))
+    BD = y1 - (TY - 0.7)                                                  # office depth, counter front to back wall
+    m.box("t_wood_old", (CX, (TY - 0.7 + y1) / 2, 3.55), (CW, BD, 0.2))   # the office ceiling
+    for sx in (-1, 1):                                                    # oak end walls, floor to ceiling
+        m.box("t_wood_old", (CX + sx * (CW / 2 + 0.06), (TY - 0.7 + y1) / 2, 1.8), (0.12, BD, 3.6))
+    shelves(m, CX - 2.0, y1 - 0.5, 0.0, w=3.0, h=2.2, axis='x', seed=611, n=5)   # ticket stock and timetables
+    m.box("t_wood", (CX + 2.0, y1 - 0.45, 0.45), (3.0, 0.6, 0.9))         # a back counter with a safe
+    m.box("t_iron", (CX + 3.0, y1 - 0.45, 1.2), (0.6, 0.5, 0.6))
+    m.box("lamp_panel", (CX, (TY + y1) / 2, 3.44), (3.0, 0.5, 0.02))      # the office's own light
+    plant(m, CX + CW / 2 + 0.75, TY - 1.0, 0.0, s=1.2)
     m.box("g_black", (6.0, y1 - 0.08, 6.0), (10.0, 0.1, 2.4))            # departures board
     for r in range(6):
         for c in range(12):
@@ -4150,8 +4162,8 @@ def lm_station_in(m):
         for sx in (-1, 1):
             shade(m, sx * 8.0 - 3.0 + 2.6, -4.5 + r * 2.0, 0.0, 7.4, 0.6, layers=4)
     shade_disc(m, -4.5, 3.5, 0.0, 1.05)
-    for px in (-20.5, -12.0, 12.0, 20.5):                               # potted palms by the pilasters
-        plant(m, px, y1 - 1.0, 0.0, s=1.3)
+    for px in (12.0, 20.5):                                             # potted palms by the pilasters (the
+        plant(m, px, y1 - 1.0, 0.0, s=1.3)                                # ticket office fills the left end, B1433)
     # the back wall too (the Unity camera looks at it): a stone dado with the back doors cut out, pilasters, the
     # station's name in brass on a dark band, a big clock, brass framing round the departures board, and two tall
     # arched windows of daylight high up
@@ -4212,8 +4224,7 @@ def lm_station_in(m):
     for x, word in ((-10.0, "PLATFORM ONE"), (10.0, "PLATFORM TWO")):              # signs over the back doors
         m.box("t_blue", (x, y1 - 0.07, 4.2), (3.0, 0.05, 0.5))
         text(m, word, x, y1 - 0.11, 4.2, 0.24, "t_white", depth=0.01)
-    for x in (-21.0, 21.0):
-        plant(m, x * 0.97, y1 - 1.0, 0.0, 1.3)
+    plant(m, 21.0 * 0.97, y1 - 1.0, 0.0, 1.3)
     for k in range(3):
         picture(m, x0, -5.0 + k * 3.0, 2.4, 1.2, 1.7, axis='y', mat="t_sign", sgn=1)
     return 44, 34, 21.2
@@ -6919,6 +6930,19 @@ def city_hall_in(m):
             m.box("t_trim", (cxo + e * 3.0 + dx, y1 - 0.06, F + 3.3), (0.06, 0.05, 2.66))
     for k, py in enumerate((3.0, 9.4)):
         painting(m, RX + 0.1, py, F + 2.7, 1.5, 1.0, axis='y', sgn=1, seed=3 + 3 * k)
+    # B1038: a tall window of daylight in each back-wall panel, with a brass rod and heavy drapes either side and a
+    # stone sill, so the office's upper walls aren't bare (Unity still of run 51718264064)
+    for e in (-1, 1):
+        wx = cxo + e * 3.0
+        m.box("t_trim", (wx, y1 - 0.07, F + 3.3), (1.5, 0.06, 2.3))           # the frame
+        m.box("lamp_glass", (wx, y1 - 0.1, F + 3.3), (1.3, 0.02, 2.1))        # daylight through the glass
+        m.box("t_trim", (wx, y1 - 0.11, F + 3.3), (0.05, 0.02, 2.1))          # glazing bars
+        m.box("t_trim", (wx, y1 - 0.11, F + 3.6), (1.3, 0.02, 0.05))
+        m.box("t_plaster", (wx, y1 - 0.15, F + 2.17), (1.7, 0.2, 0.06))        # the sill
+        m.cyl("g_gold", (wx - 1.15, y1 - 0.22, F + 4.62), 0.02, 2.3, sides=6, rot=RY(90))   # curtain rod
+        for d_ in (-1, 1):
+            m.box("t_red", (wx + d_ * 0.95, y1 - 0.24, F + 3.3), (0.36, 0.08, 2.6))         # drapes
+        glow(m, wx, y1 - 0.06, F + 3.3, 1.6, axis='y', sgn=-1, layers=6)       # the window's light on the wall
     # records room: filing cabinets along the wall and a map table under a lamp
     for k in range(6):
         fx_ = RX + 1.0 + k * 0.75
@@ -7308,10 +7332,36 @@ def old_town_in(m):
             if rb.random() < 0.5:
                 m.box("g_cream", (px, y1 - 0.3 - r_, zz + bh * 0.33), (r_ * 1.4, 0.004, bh * 0.25))   # a label
             u += 2 * r_ + rb.uniform(0.02, 0.06)
-    m.box("t_stone", (x0 + 0.5, -1.0, F + 1.0), (1.0, 2.6, 2.0))           # the fireplace
-    m.box("g_black", (x0 + 1.0, -1.0, F + 0.5), (0.04, 1.4, 0.9))
-    m.cyl("g_orange", (x0 + 0.8, -1.0, F + 0.1), 0.25, 0.4, sides=8, r1=0.02)
-    m.box("t_wood", (x0 + 0.7, -1.0, F + 2.1), (1.4, 3.0, 0.12))
+    # B1285: a real fireplace (it was a stone box with a black panel and an orange cone): a coursed stone
+    # surround round the opening with a sooty firebox, a raised stone hearth, an iron grate with burning
+    # logs and a lit glow, a chimney breast to the ceiling and an oak mantel with candlesticks
+    fx0, fy = x0 + 0.04, -1.0
+    m.box("t_stone", (fx0 + 0.5, fy, F + BAYm / 2 + 0.3), (0.9, 1.9, BAYm + 0.6))              # chimney breast
+    for e in (-1, 1):                                                                        # surround jambs
+        for q in range(5):
+            m.box("t_stone", (fx0 + 1.0, fy + e * (0.85 + 0.04 * (q % 2)), F + 0.15 + q * 0.3), (0.12, 0.42 + 0.08 * (q % 2), 0.28))
+    for q in range(5):                                                                       # the head's stones
+        m.box("t_stone", (fx0 + 1.0, fy - 0.72 + q * 0.36, F + 1.32), (0.13, 0.34, 0.3))
+    m.box("t_stone", (fx0 + 1.0, fy, F + 1.62), (0.14, 2.2, 0.22))                             # lintel course
+    m.box("g_black", (fx0 + 0.97, fy, F + 0.62), (0.04, 1.3, 1.1))                            # sooty firebox back
+    m.box("t_stone", (fx0 + 1.25, fy, F + 0.05), (0.75, 2.3, 0.1))                             # raised hearth
+    for q in range(4):                                                                       # iron grate bars
+        m.box("t_iron", (fx0 + 1.12, fy - 0.36 + q * 0.24, F + 0.2), (0.04, 0.03, 0.22))
+    m.box("t_iron", (fx0 + 1.12, fy, F + 0.3), (0.04, 0.8, 0.03))
+    for q, (dy, dz, yw) in enumerate(((-0.12, 0.17, 0.2), (0.14, 0.17, -0.15), (0.0, 0.31, 0.05))):
+        m.cyl("t_wood_old", (fx0 + 1.1, fy + dy, F + dz), 0.07, 0.7, sides=8, rot=RZ(90 + math.degrees(yw)) @ RY(90)
+              @ Matrix.Translation((0, 0, -0.35)))
+    for q, (dy, h_) in enumerate(((-0.15, 0.42), (0.1, 0.5), (0.25, 0.32))):                 # flames
+        m.cyl("g_orange", (fx0 + 1.1, fy + dy, F + 0.3), 0.12, h_, sides=8, r1=0.01)
+        m.cyl("lamp_bulb", (fx0 + 1.12, fy + dy, F + 0.3), 0.06, h_ * 0.6, sides=6, r1=0.005)
+    glow(m, fx0 + 1.6, fy, F + 0.11, 1.4)                                                    # firelight on the floor
+    m.box("t_wood_old", (fx0 + 1.05, fy, F + 1.86), (0.34, 2.3, 0.1))                          # oak mantel
+    for e in (-1, 1):
+        m.cyl("g_gold", (fx0 + 1.05, fy + e * 0.85, F + 1.91), 0.04, 0.22, sides=8)
+        m.cyl("t_white", (fx0 + 1.05, fy + e * 0.85, F + 2.13), 0.018, 0.12, sides=6)
+        m.cyl("lamp_bulb", (fx0 + 1.05, fy + e * 0.85, F + 2.26), 0.01, 0.025, sides=6)
+    m.box("t_wood_old", (fx0 + 1.05, fy + 0.3, F + 2.06), (0.12, 0.2, 0.3))                     # mantel clock
+    m.cyl("t_white", (fx0 + 1.12, fy + 0.3, F + 2.1), 0.07, 0.01, sides=12, rot=RY(90))
     for k in range(3):
         table(m, -5.0 + k * 3.0, -2.6 + (k % 2) * 3.0, F, w=1.0, d=1.0, top="t_wood_old", legs="t_wood")
         for q in range(4):
@@ -7344,8 +7394,8 @@ def old_town_in(m):
         m.cyl("t_wood_old", (7.8, y1 - 2.4 - k * 0.9, F), 0.38, 0.9, sides=12)
         m.cyl("t_iron", (7.8, y1 - 2.4 - k * 0.9, F + 0.2), 0.39, 0.05, sides=12)
         m.cyl("t_iron", (7.8, y1 - 2.4 - k * 0.9, F + 0.7), 0.39, 0.05, sides=12)
-    m.cyl("t_iron", (x0 + 0.03, -1.0, F + 2.6), 0.25, 0.03, sides=12, rot=RY(90))
-    m.cyl("t_plaster_ochre", (x0 + 0.05, -1.0, F + 2.6), 0.15, 0.03, sides=12, rot=RY(90))
+    m.cyl("t_iron", (x0 + 0.99, -1.0, F + 2.6), 0.25, 0.03, sides=12, rot=RY(90))      # horseshoe on the breast
+    m.cyl("t_stone", (x0 + 1.01, -1.0, F + 2.6), 0.15, 0.03, sides=12, rot=RY(90))
     for q in range(4):
         m.cyl("t_wood_old", (x0 + 0.95, -2.65, F + 0.1 + q * 0.17), 0.08, 0.6, sides=8, rot=RY(90))   # logs
     for k in range(4):
