@@ -73,6 +73,12 @@ namespace Jobs
                     new Moment("A bus driver waves as you hold the crossing."),
                     new Moment("A shop owner thanks you and sends 5 coins for your horse's treats.", 5, "A shop owner thanks you for the patrol."),
                     new Moment("A man whose wallet you found hands you 8 coins.", 8, "A man whose wallet you found thanks you.") };
+                case "farrier": return new[] {
+                    new Moment("Sparks fly off the anvil, and a passing child gasps."),
+                    new Moment("The big horse rests his nose on your back while you work."),
+                    new Moment("Finn checks the hoof and nods. \"Couldn't do it better myself.\""),
+                    new Moment("The owner pays Finn and slips you 5 coins.", 5, "The owner thanks you both."),
+                    new Moment("Finn gives you 4 coins for a tidy clinch.", 4, "Finn praises your tidy clinch.") };
                 default: return null;
             }
         }
@@ -127,6 +133,11 @@ namespace Jobs
                     new[] { "A kid hands your horse a carrot from the farmers market.", "Heat shimmers over the pavement on your patrol." },
                     new[] { "Kids in costumes wave at your horse.", "Leaves swirl down the sidewalk as you ride." },
                     new[] { "Snow muffles the traffic as you patrol.", "A crossing guard in a puffy coat waves you through." } };
+                case "farrier": return new[] {
+                    new[] { "Spring mud packs the hoof: you pick it clean first.", "Fresh grass has the hooves growing fast this spring." },
+                    new[] { "The forge makes a hot day hotter.", "Dry summer hooves crack: Finn shows you how to dress them." },
+                    new[] { "Finn's dog curls up by the warm forge.", "You fit studs for the slippery fall roads." },
+                    new[] { "You warm the shoe a little longer in the cold.", "Finn fits snow pads so the ice can't ball in the hoof." } };
                 default: return null;
             }
         }
