@@ -188,7 +188,7 @@ namespace Economy
             Vector3 handle = (Quaternion.AngleAxis(ang, right) * up).normalized;              // butt to head
             Vector3 across = mid + fwd * (0.45f * reach) - up * (0.45f * reach);
             Vector3 low = a < 0f ? Vector3.Lerp(across, mid + up * (0.55f * reach) + right * 0.08f - fwd * 0.04f, -a)
-                                 : Vector3.Lerp(across, mid + fwd * (0.62f * reach) - up * (0.6f * reach), a);
+                                 : Vector3.Lerp(across, mid + fwd * (0.5f * reach) - up * (0.78f * reach), a);
             Vector3 high = low + handle * (0.2f * size);
             for (int k = 0; k < 3; k++)                  // a few passes settle the reach where the rig has twist bones
             {
@@ -199,7 +199,7 @@ namespace Economy
             if (handL != null)
             {
                 Vector3 along = handR.position - handL.position;
-                if (along.magnitude > 0.05f && Vector3.Angle(along, handle) < 45f) handle = along.normalized;
+                if (along.magnitude > 0.05f && Vector3.Angle(along, handle) < 45f) handle = Vector3.Slerp(handle, along.normalized, 0.35f).normalized;   // keep the swing's angle, lean toward the hands
                 low = handL.position;
             }
             if (!Application.isPlaying)                  // editor stills: say how close the hands came
