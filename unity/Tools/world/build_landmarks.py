@@ -3073,10 +3073,10 @@ def cinema(m):
         m.box("g_gold", (x, y0 - 0.06, dh + 0.1), (dw + 0.3, 0.16, 0.2))
         for sx in (-1, 1):
             m.box("g_gold", (x + sx * (dw / 2 + 0.08), y0 - 0.06, dh / 2), (0.16, 0.14, dh))
-        m.box("t_glass", (x, y0 - 0.02, dh + 0.55), (dw, 0.05, 0.7))
+        m.box("t_pane", (x, y0 - 0.02, dh + 0.55), (dw, 0.05, 0.7))          # clear (t_glass reads black)
         for sx in (-1, 1):                                                 # glass leaves standing open inward
             lx = x + sx * (dw / 2 - 0.03)
-            m.box("t_glass", (lx, y0 + T + 0.55, dh / 2), (0.04, 1.0, dh - 0.1))
+            m.box("t_pane", (lx, y0 + T + 0.55, dh / 2), (0.04, 1.0, dh - 0.1))
             m.box("g_gold", (lx, y0 + T + 0.55, 0.06), (0.06, 1.05, 0.12))
             m.box("g_gold", (lx, y0 + T + 0.55, dh - 0.06), (0.06, 1.05, 0.12))
             m.box("g_gold", (lx, y0 + T + 1.02, dh / 2), (0.06, 0.08, dh))
@@ -3376,7 +3376,7 @@ def city_pool(m):
         for xw, sg in ((xa, sx), (xb, -sx)):
             m.box("t_blue", (xw + sg * 0.02, (py0 + py1) / 2, 0.2 + 0.75), (0.02, py1 - py0 - 0.1, 1.5))
             m.box("t_white", (xw + sg * 0.035, (py0 + py1) / 2, 0.2 + 1.52), (0.03, py1 - py0 - 0.1, 0.06))
-        m.box("t_glass", (xa + sx * 0.05, py0 + 2.2, 0.2 + 1.9), (0.02, 2.4, 0.9))
+        m.box("t_pane", (xa + sx * 0.05, py0 + 2.2, 0.2 + 1.9), (0.02, 2.4, 0.9))      # clear viewing window
         m.box("t_white", (xa + sx * 0.12, py0 + 2.2, 0.2 + 1.35), (0.2, 2.4, 0.04))
         for k in range(5):
             hy = py0 + 1.0 + k * 1.1
