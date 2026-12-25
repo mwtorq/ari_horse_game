@@ -228,8 +228,8 @@ namespace Ranch.EditorTools
             Vector3 rollAt = seat - f * 0.34f - up * 0.085f;       // resting on the back, against the cantle
             roll.transform.SetPositionAndRotation(rollAt, horse.rotation);
             Quaternion across = horse.rotation * Quaternion.Euler(0f, 0f, 90f);
-            var rolled = Part(PrimitiveType.Capsule, "Roll", roll.transform, rollAt, across, new Vector3(0.17f, 0.31f, 0.17f), packRoll);
-            Travelers.SoftShapes.Rolled(rolled);    // flat ends with a soft rim, the coil lying flat on them
+            var rollBody = Part(PrimitiveType.Capsule, "Roll", roll.transform, rollAt, across, new Vector3(0.17f, 0.31f, 0.17f), packRoll);
+            Travelers.SoftShapes.Rolled(rollBody);    // flat ends with a soft rim, the coil lying flat on them
             foreach (float side in new[] { -0.16f, 0.16f })
                 Part(PrimitiveType.Cylinder, "Strap", roll.transform, rollAt + right * side, across, new Vector3(0.178f, 0.012f, 0.178f), packStrap);
             th.bedroll = roll;
