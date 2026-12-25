@@ -4843,7 +4843,15 @@ def campfire():
         ob = sp.finish()
         ob.location = (rnd.uniform(-0.08, 0.08), rnd.uniform(-0.08, 0.08), 0.3 + 0.12 * k)
         sparks.append(ob)
-    return [m.finish()] + flames + smoke + sparks
+    base = m.finish()
+    # round stones and round logs: shade the stones and the logs' sides smooth, so they read as rounded rock and
+    # wood instead of flat facets (the log ends and the ash stay flat)
+    names = [ms.name for ms in base.data.materials]
+    for poly in base.data.polygons:
+        mat = names[poly.material_index] if poly.material_index < len(names) else ""
+        if mat in ("t_beachrock", "g_embers") or (mat in ("t_driftwood", "c_dark") and abs(poly.normal.z) < 0.6):
+            poly.use_smooth = True
+    return [base] + flames + smoke + sparks
 
 
 def driftwood():
