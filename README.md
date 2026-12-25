@@ -999,6 +999,7 @@ Use those only for testing a branch.
 - People walk, idle and talk with natural hands and feet on the ground.
   Each person has a walk of their own (usual, stroll or brisk), and standing still they stand easy, shifting their weight and turning a little now and then.
   Nobody tilts or bobs their head or waves their hands about: in conversation they stand calmly and face each other, and the same holds for clerks, city walkers, travelers, the theater company and the people at work in the city.
+  The named townsfolk hold their heads level too, and in the opening the rider reading her phone on the couch nods down to it without tipping her head to one side.
   Up close they stop, turn and say hello, and their heads turn a little to follow you as you pass.
 - Your rider's face has expressions (smile, sadness, surprise, raised brows, tears, closed eyes, open mouth), used in the opening story.
 - **Travelers on horseback** on the country roads (B790): a few each game day, never more than two near you at once, out between 7 AM and 7:30 PM and never in a town, a farm or on your ranch.

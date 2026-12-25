@@ -155,6 +155,14 @@ namespace People.EditorTools
                     relax.maxArmSplay = fem ? 6f : 9f;
                     relax.Capture();
                 }
+                else
+                {
+                    // Named townsfolk (MakeHuman): their clips keep their own hands, but the head and neck side tilt
+                    // is capped the same way (B1436, "weird head tilts").
+                    var relax = go.AddComponent<RelaxedPose>();
+                    relax.relaxFingers = false;
+                    relax.Capture();
+                }
                 CullWhenSmall(go);
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{(bg ? "Background_" : "Townsfolk_")}{p.name}.prefab");
                 UnityEngine.Object.DestroyImmediate(go);
