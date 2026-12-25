@@ -409,6 +409,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1331):** the home pasture has its own always-full water trough (a float valve), so turned-out horses drink outside; the barn trough still needs the pump or hose.
 - **Dec 25 (B1332):** a horse let out into the home pasture bucks and canters two short legs across the field before it settles to graze.
 - **Dec 25 (B1439):** on foot you can sit on any chair, bench, stool, sofa or pew with a Sit button; you face out from the seat and get up with Stand up or by walking off.
+- **Dec 25 (B1444):** "need to be able to sit on all such things": every seat in the game can be sat on, including seats built into bigger models (hotel sofas, market benches and stands, theater rows, pews, stools);
+  a theater seat with someone in it is taken;
+  a bench or stool with no back can be sat on facing either way.
+  Rule in CLAUDE.md, backed by a build check.
 
 ## 7. Horses: models, breeds and looks
 

@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1050): in active development.
+Status as of December 25, 2026 (through PR 1052): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -290,6 +290,7 @@ Each sport has a venue out in the countryside, with a host:
   - Their lifts have brushed steel doors, their security gates are steel posts with card readers and glass flaps, their runners have walnut borders and gilt-outlined lozenges, and each tower's full name fits the band over the lifts.
   - Their lobby rugs have a walnut inner line, corner lozenges and a colored medallion, and the sofas have contrasting cushions.
   - The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
+  - Two low stone steps lead up to each of its doors, so you walk in from the street without catching on the sill.
   - Its fireplace is coursed stone round a sooty firebox on a raised hearth, with logs burning on an iron grate, firelight on the floor, a chimney breast to the ceiling and an oak mantel with candlesticks and a clock.
   - Its tables are set with plates and pewter tankards, and iron lantern sconces glow between the prints on the back wall.
   - Its back bar holds rows of green, amber, clear and ruby bottles under a green OLD HORSESHOE board with gilt letters, and the bar stools stand on three legs with brass foot rings beside a brass foot rail.
