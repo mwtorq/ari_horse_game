@@ -43,6 +43,14 @@ namespace Ranch.EditorTools
         }
 
         static Market.HorseList added;
+        static int logged;
+
+        static int CountLayer()
+        {
+            int n = 0;
+            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) if (r.gameObject.layer == 31 && r.enabled && r.gameObject.activeInHierarchy) n++;
+            return n;
+        }
 
         /// <summary>Makes the horse's picture now, the way Portraits.Shoot does over three frames.</summary>
         static bool Picture(RanchHorse h)
@@ -82,6 +90,17 @@ namespace Ranch.EditorTools
                             else { cam.targetTexture = rt; cam.Render(); cam.targetTexture = null; }
                         }
                         done[key] = rt;
+                        if (logged++ < 2)
+                        {
+                            var was = RenderTexture.active;
+                            RenderTexture.active = rt;
+                            var px = new Texture2D(2, 1, TextureFormat.RGBA32, false);
+                            px.ReadPixels(new Rect(2, 2, 1, 1), 0, 0);
+                            px.ReadPixels(new Rect(rt.width / 2, rt.height / 2, 1, 1), 1, 0);
+                            RenderTexture.active = was;
+                            Debug.Log($"[HUD] horses list picture {key}: {rt.width}x{rt.height} created {rt.IsCreated()}, corner {px.GetPixel(0, 0)}, middle {px.GetPixel(1, 0)}, layer-31 renderers {CountLayer()}");
+                            UnityEngine.Object.DestroyImmediate(px);
+                        }
                         ok = true;
                     }
                 }
