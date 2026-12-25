@@ -79,7 +79,7 @@ namespace Ranch.EditorTools
             {
                 Screenshot(scene, shot, 1920, 1080);
                 HorseShots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)));
-                try { BreedShots(Path.GetDirectoryName(Path.GetFullPath(shot))); }      // every breed in every coat (B477)
+                try { BreedShots(scene, Path.GetDirectoryName(Path.GetFullPath(shot))); }      // every breed in every coat (B477)
                 catch (Exception e) { Debug.LogWarning("[Ranch] breed stills failed: " + e.Message); }
                 try { Creator.EditorTools.CreatorShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot))); }   // B225
                 catch (Exception e) { Debug.LogWarning("[Creator] shots failed: " + e); }
@@ -90,20 +90,28 @@ namespace Ranch.EditorTools
                 try { HorseChapter.UiLook.EditorTools.HudShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot))); }   // on-screen HUD at device sizes (B703)
                 catch (HorseChapter.UiLook.EditorTools.HudShots.HudOverflowException) { throw; }     // a label wider than its button fails the build (B705)
                 catch (Exception e) { Debug.LogWarning("[HUD] shots failed: " + e); }
+                Fresh(scene);
                 try { Backlog.EditorTools.BacklogShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B244
                 catch (Exception e) { Debug.LogWarning("[Backlog] shots failed: " + e); }
+                Fresh(scene);
                 try { Economy.EditorTools.EconomyBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B80, B82, B46
                 catch (Exception e) { Debug.LogWarning("[Economy] shots failed: " + e); }
+                Fresh(scene);
                 try { Training.EditorTools.TrainingBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B501, B502
                 catch (Exception e) { Debug.LogWarning("[Training] shots failed: " + e); }
+                Fresh(scene);
                 try { Jobs.EditorTools.JobsBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B748
                 catch (Exception e) { Debug.LogWarning("[Jobs] shots failed: " + e); }
+                Fresh(scene);
                 try { Theater.EditorTools.TheaterBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B731
                 catch (Exception e) { Debug.LogWarning("[Theater] shots failed: " + e); }
+                Fresh(scene);
                 try { Rider.EditorTools.RiderShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B78
                 catch (Exception e) { Debug.LogWarning("[Rider] season shots failed: " + e); }
+                Fresh(scene);
                 try { CameraView.EditorTools.ViewShots.Shots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B560-B562
                 catch (Exception e) { Debug.LogWarning("[View] camera shots failed: " + e); }
+                Fresh(scene);
                 // People thread's posed stills (walk, talk, idle), by reflection so this builds before their class lands.
                 try
                 {
@@ -117,8 +125,10 @@ namespace Ranch.EditorTools
                     peopleShots?.GetMethod("Shots")?.Invoke(null, new object[] { peopleDir, (Action<Camera, string>)((cam, path) => Render(cam, path, 1280, 720)) });
                 }
                 catch (Exception e) { Debug.LogWarning("[People] shots failed: " + e); }
+                Fresh(scene);
                 try { Travelers.EditorTools.TravelerShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B790
                 catch (Exception e) { Debug.LogWarning("[Travelers] shots failed: " + e); }
+                Fresh(scene);
                 try { CityLife.EditorTools.CityLifeBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B1050-B1053
                 catch (Exception e) { Debug.LogWarning("[CityLife] shots failed: " + e); }
             }
@@ -128,6 +138,7 @@ namespace Ranch.EditorTools
                 Debug.LogWarning("[Ranch] screenshot failed: " + e);
             }
 
+            Fresh(scene);
             // Bright style prototype (B440, unity/Assets/Style): its sky material and before/after stills, by
             // reflection so the build works without that folder. It leaves the scene and materials as they were.
             try
@@ -158,6 +169,28 @@ namespace Ranch.EditorTools
             // the scene). BuildPlayer opens the saved scene again by itself.
             FreeEditorMemory("before the player build");
             return scene;
+        }
+
+        /// <summary>
+        /// Opens the saved scene again between groups of stills, once a still was drawn since the last open (B809).
+        /// What a group's cameras drew (terrain caches, grown grass, characters posed for it) stays in graphics memory
+        /// until the scene closes: the full set climbed to 23 GB with swap after the world stills in run 51690764899.
+        /// Each group starts from the scene as saved, as the first ones already did.
+        /// </summary>
+        static int freshAt = -1;
+
+        static void Fresh(string scene)
+        {
+            if (ShotMemory.Rendered == freshAt) return;
+            freshAt = ShotMemory.Rendered;
+            try
+            {
+                EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
+                EditorUtility.UnloadUnusedAssetsImmediate(true);
+                GC.Collect();
+                Debug.Log($"[Memory] scene opened again after {freshAt} stills");
+            }
+            catch (Exception e) { Debug.LogWarning("[Memory] scene reopen skipped: " + e.Message); }
         }
 
         /// <summary>Closes the open scene and frees every asset nothing still uses, then logs the editor's memory
@@ -498,7 +531,7 @@ namespace Ranch.EditorTools
         /// <summary>One side-on still of every horse breed in each of its coats ("need to see pictures of all horses",
         /// user, Dec 22, 2026; B477): breed-(breed)-(coat).png. Uses one herd horse per breed, in the scene as
         /// HorseShots left it open; nothing is saved.</summary>
-        static void BreedShots(string dir)
+        static void BreedShots(string scenePath, string dir)
         {
             var cam = Camera.main;
             if (cam == null) return;
@@ -506,9 +539,6 @@ namespace Ranch.EditorTools
             Quaternion keepRot = cam.transform.rotation;
             float keepFov = cam.fieldOfView;
             cam.fieldOfView = 34f;
-            var seen = new System.Collections.Generic.HashSet<string>();
-            // Grown horses first; a breed whose only herd horse is a young one is shown by that one (B490).
-            var breedHorses = new System.Collections.Generic.List<Breeds.HorseBreed>(UnityEngine.Object.FindObjectsByType<Breeds.HorseBreed>(FindObjectsSortMode.InstanceID));
             // A wild herd horse first (it has no saddle), then grown before young.
             int Rank(Breeds.HorseBreed b)
             {
@@ -516,11 +546,38 @@ namespace Ranch.EditorTools
                 if (rh == null) return 9;
                 return (rh.wild ? 0 : 2) + (rh.kind == "colt" || rh.kind == "filly" ? 1 : 0);
             }
-            breedHorses.Sort((a, b) => Rank(a).CompareTo(Rank(b)));
-            foreach (var hb in breedHorses)
+            // Grown horses first; a breed whose only herd horse is a young one is shown by that one (B490).
+            // One horse per breed, in that order.
+            System.Collections.Generic.List<Breeds.HorseBreed> Gather()
             {
+                var all = new System.Collections.Generic.List<Breeds.HorseBreed>(UnityEngine.Object.FindObjectsByType<Breeds.HorseBreed>(FindObjectsSortMode.InstanceID));
+                all.Sort((a, b) => Rank(a).CompareTo(Rank(b)));
+                var seen = new System.Collections.Generic.HashSet<string>();
+                var one = new System.Collections.Generic.List<Breeds.HorseBreed>();
+                foreach (var b in all)
+                    if (b.GetComponent<Ranch.RanchHorse>() != null && !string.IsNullOrEmpty(b.breed) && seen.Add(b.breed)) one.Add(b);
+                return one;
+            }
+            var breedHorses = Gather();
+            var order = breedHorses.ConvertAll(b => b.breed);
+            bool reopened = false;
+            for (int k = 0; k < order.Count; k++)
+            {
+                // The herds stand all over the world, and every new place a still camera draws stays in graphics
+                // memory until the scene closes: the breed stills added 6.6 GB in run 51700178872. So the saved
+                // scene is opened again every few breeds (B809).
+                if (k > 0 && k % BreedsPerOpen == 0)
+                {
+                    Fresh(scenePath);
+                    reopened = true;
+                    cam = Camera.main;
+                    if (cam == null) return;
+                    cam.fieldOfView = 34f;
+                    breedHorses = Gather();
+                }
+                var hb = breedHorses.Find(b => b.breed == order[k]);
+                if (hb == null) { Debug.LogWarning("[Ranch] breed still skipped, not found after reopen: " + order[k]); continue; }
                 var horse = hb.GetComponent<Ranch.RanchHorse>();
-                if (horse == null || string.IsNullOrEmpty(hb.breed) || !seen.Add(hb.breed)) continue;
                 // Stand the horse in its idle pose (a still caught mid-stride hides the breed's build), then set the
                 // breed's neck, head and tail carriage, which the game applies after the animation each frame.
                 try
@@ -586,9 +643,12 @@ namespace Ranch.EditorTools
                 }
                 t.rotation = keepTurn;
             }
+            if (reopened) return;                // a freshly opened scene has its camera as saved
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
             cam.fieldOfView = keepFov;
         }
+
+        const int BreedsPerOpen = 6;
 
         /// <summary>Direction toward the sun: the brightest directional light (RenderSettings.sun first).</summary>
         static Vector3 SunDir()
