@@ -1042,6 +1042,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 3:20 PM CST (B1124):** Main saves its own Android Library cache as well as ongoing, so every download keeps its APK without a cold 60-90 minute import (coordinator's pick over skipping the APK on main).
 - Dec 24, 5:15 PM CST (B1125): The Android Library cache leaves out Library/Bee and Library/Il2cppBuildCache, and main saves its own only when it has none; if eviction goes on, main's Android save is dropped (coordinator's pick).
 - Dec 24, 5:42 PM CST (B1126): The Android build step's time limit is 120 minutes (was 90) and the job's is 145, so a cold import can finish (coordinator's pick).
+- **Dec 25, 3:49 AM:** "Readme says through pr 494?": the README's "Status as of ...
+  (through PR N)" line moves to each merged PR on its own, in the fold-docs job after every merge into `ongoing` (`tools/docs/readme_status.py`).
 
 ## 22. Assets, licenses and secrets
 
