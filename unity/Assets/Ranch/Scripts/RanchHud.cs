@@ -384,6 +384,8 @@ namespace Ranch
             // Rows get the list's whole width (B1430); a narrower list is counted and fails the HUD stills.
             if (content.width < view.width - 1f) HorseChapter.UiLook.HudSpace.Problem("list rows narrower than their list", view);
             var at = GUI.BeginScrollView(view, pos, content, false, false, GUIStyle.none, GUIStyle.none);
+            if (Application.isBatchMode && e != null && e.type == EventType.Repaint)
+                Debug.Log($"[HUD] list at {view} content {content} pos {at} clip {GUIUtility.GUIToScreenPoint(Vector2.zero)} color {GUI.color}");
             HorseChapter.UiLook.HudSpace.ListBegin();
             return at;
         }

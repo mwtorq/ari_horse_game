@@ -1171,6 +1171,7 @@ namespace Theater
                     y += u * 1.2f;
                     string here = stage.Inside(h.transform.position) ? "here" : "by van";
                     GUI.color = on ? new Color(1f, 0.92f, 0.7f, 1f) : new Color(1f, 1f, 1f, 0.7f);
+                    if (Application.isBatchMode && Event.current.type == EventType.Repaint) Debug.Log($"[HUD] theater row {r} {HorseName(h)} covered {RanchHud.Covered}");
                     if (RanchHud.Button(r, $"{(on ? "[x] " : "[ ] ")}{HorseName(h)}   ({here})", button))
                     {
                         if (on) picks.Remove(h);
