@@ -207,7 +207,7 @@ namespace World
         readonly System.Collections.Generic.List<int> cluster = new System.Collections.Generic.List<int>();     // found places under one tap
         readonly System.Collections.Generic.List<Rect> labelRects = new System.Collections.Generic.List<Rect>();
         readonly System.Collections.Generic.List<Rect> markerRects = new System.Collections.Generic.List<Rect>();
-        readonly Rect[] labelTry = new Rect[4];         // where a name may go round its marker
+        readonly Rect[] labelTry = new Rect[6];         // where a name may go round its marker
 
         Rect ClusterRect(Rect box, float u)
         {
@@ -920,6 +920,8 @@ namespace World
                 labelTry[1] = new Rect(cxl, s.y - d - lh, lw, lh);
                 labelTry[2] = new Rect(Mathf.Min(s.x + d + 2f, Mathf.Max(box.x, box.xMax - lw)), cyl, lw, lh);
                 labelTry[3] = new Rect(Mathf.Max(box.x, s.x - d - 2f - lw), cyl, lw, lh);
+                labelTry[4] = new Rect(cxl, s.y + d + lh, lw, lh);           // a line further out, below or above
+                labelTry[5] = new Rect(cxl, s.y - d - 2f * lh, lw, lh);
                 // every name stays inside the map, never up in the title row with its buttons (B1443)
                 for (int ti = 0; ti < labelTry.Length; ti++)
                     labelTry[ti].y = Mathf.Clamp(labelTry[ti].y, box.y, Mathf.Max(box.y, box.yMax - lh));
@@ -932,8 +934,11 @@ namespace World
                         clash = false;
                         for (int q = 0; q < labelRects.Count && !clash; q++) clash = labelRects[q].Overlaps(r);
                         // nor on another place's square (B1443: names sat on the City and Racetrack squares)
-                        for (int q = 0; q < markerRects.Count && !clash; q++)
+                        // (your ranch and Wild Oaks, the first two places, may cover a neighbor's square rather than go
+                        // unnamed: Wild Oaks lost its name among the arena, racetrack and shops round it, B1496)
+                        for (int q = 0; q < markerRects.Count && !clash && pi > 1; q++)
                             clash = markerRects[q].Overlaps(r) && !markerRects[q].Contains(s);
+                        if (r.Overlaps(zoomIn) || r.Overlaps(zoomOut)) clash = true;   // never under the zoom buttons
                     }
                 if (clash) continue;                                  // no room on any side: its name is in the list a tap opens
                 labelRects.Add(r);
