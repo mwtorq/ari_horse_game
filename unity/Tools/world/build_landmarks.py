@@ -19,7 +19,7 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.6, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6})     # B1398: 1.6 m a carpet tile
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6})     # B1398, B1462: 1.15 m a cinema carpet tile
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
 RX = lambda deg: Matrix.Rotation(math.radians(deg), 4, 'X')
