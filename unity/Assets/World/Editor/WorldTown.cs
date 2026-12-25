@@ -131,6 +131,7 @@ namespace World.EditorTools
             { "m_coral", new Spec(null, null, C(0.86f, 0.33f, 0.26f), 0.2f) },
             // the beach (B342)
             { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
+            { "t_leather", new Spec(null, null, C(0.40f, 0.23f, 0.12f), 0.3f) },          // saddles at the Line Camp (B1018)
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
