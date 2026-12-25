@@ -25,9 +25,15 @@ namespace Ranch.EditorTools
             taps.RemoveAll(t => t.panel == "memory" || t.panel == "tasks");
             taps.Add(("memory", "Close", () => IsOpen<RanchMemoryPanel>("open")));
             taps.Add(("tasks", "Close", () => IsOpen<RanchShop>("tasksOpen")));
+            // and the Bag (user, Dec 25 2026: "fix for close on Bag page still coming?")
+            panels.RemoveAll(p => p.name == "bag");
+            panels.Add(("bag", on => Open<Economy.Backpack>(on, ref bag)));
+            taps.RemoveAll(t => t.panel == "bag");
+            taps.Add(("bag", "Close", () => IsOpen<Economy.Backpack>("open")));
         }
 
         static RanchMemoryPanel memory;
+        static Economy.Backpack bag;
 
         static bool IsOpen<T>(string field) where T : MonoBehaviour
         {
