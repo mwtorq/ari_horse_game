@@ -1571,6 +1571,7 @@ def bankers_lamp(m, x, y, z, rot=0.0):
     m.box("t_green", (x, y, z + 0.36), (0.36, 0.13, 0.07), rot=(0, 0, rot))
     m.box("lamp_bulb", (x, y, z + 0.322), (0.3, 0.09, 0.01), rot=(0, 0, rot))
     m.beam("g_gold", (x - c * 0.16, y - s_ * 0.16, z + 0.41), (x + c * 0.16, y + s_ * 0.16, z + 0.41), 0.012)
+    glow_rect(m, x, y, z - 0.008, 0.9, 0.6, layers=4)                     # B1038: its light on the desk top
 
 
 def coursing(m, axis, at, a0, a1, z0, z1, sgn=1, step=0.62, mat="t_trim", joint=True, run=1.8):
