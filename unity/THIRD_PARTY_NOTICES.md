@@ -301,7 +301,7 @@ All are from Google Fonts ([github.com/google/fonts](https://github.com/google/f
 
 | Font | License |
 |------|---------|
-| Rye, Sancreek, Ewert, Ranchers, Peralta, Berkshire Swash, Emblema One, Chango, Germania One, Fascinate, Lobster, Pacifico, Oleo Script, Shrikhand, Kaushan Script, Playball, Great Vibes, Abril Fatface, Yeseva One, Cinzel Decorative, Marcellus SC, Limelight, Monoton, Bungee Shade, Bungee Inline, Fredericka the Great, Kalam | SIL Open Font License 1.1 (copyright notices of each project in `LICENSES.txt`) |
+| Rye, Sancreek, Ranchers, Peralta, Berkshire Swash, Emblema One, Chango, Germania One, Fascinate, Lobster, Pacifico, Oleo Script, Shrikhand, Kaushan Script, Playball, Great Vibes, Abril Fatface, Yeseva One, Cinzel Decorative, Marcellus SC, Limelight, Monoton, Bungee Shade, Bungee Inline, Fredericka the Great, Kalam | SIL Open Font License 1.1 (copyright notices of each project in `LICENSES.txt`) |
 | Fontdiner Swanky, Yellowtail | Apache License 2.0 (copyright notices in the font files; full license text in `LICENSES.txt`) |
 
 ## City landmark buildings

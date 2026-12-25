@@ -1121,6 +1121,11 @@ namespace World.EditorTools
                     ("town-air", new Vector3(380f, 30f, -30f), new Vector3(450f, 0f, 30f)),
                     ("city-park", new Vector3(3709f, 1.8f, 3574f), new Vector3(3709f, 1.5f, 3609f)),
                     ("city-street", new Vector3(3043f, 2.0f, 2990f), new Vector3(3043f, 1.5f, 3060f)),
+                    // the lit shop boards and landmark letters (B1420)
+                    ("town-signs", new Vector3(422f, 1.8f, 27f), new Vector3(410f, 4.5f, 37f)),
+                    ("city-signs", new Vector3(3296f, 2.0f, 3230f), new Vector3(3305f, 4.8f, 3250f)),
+                    ("city-bank", new Vector3(3524f, 3.0f, 3340f), new Vector3(3524f, 12f, 3292f)),
+                    ("city-cinema", new Vector3(3530f, 2.0f, 3050f), new Vector3(3524f, 9f, 3007f)),
                 };
                 foreach (var v in views)
                 {

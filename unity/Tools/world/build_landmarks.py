@@ -890,6 +890,9 @@ TEXT_FONT = {   # the big name signs, each in a distinctive face that suits the 
     "TICKETS": "limelight", "MOUNTED PATROL": "yeseva", "MOUNTED UNIT": "yeseva", "STAMPS  PARCELS": "yeseva",
     "TELLERS": "yeseva", "REPTILES": "peralta", "TO THE TOP": "germania", "GATE A": "ranchers", "TO THE PITCH": "ranchers",
 }
+# B1420: the big name letters glow after dark (WorldLamps.SetSigns); small notices inside keep the plain paint
+GLOW_MAT = {"t_white": "sl_white", "g_gold": "sl_gold", "t_red": "sl_red", "g_orange": "sl_orange"}
+GLOW_HGT = 0.4
 _FONTS, _CAP, _GLYPHS = {}, {}, {}
 
 
@@ -946,6 +949,8 @@ def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, fon
     old_w = n * hgt / 7.0 * 5 + (n - 1) * gap           # width of the old 5 x 7 block line
     solid = True
     sc = hgt / _cap(key)
+    if hgt >= GLOW_HGT and mat in GLOW_MAT:           # name signs light up at night (B1420): same paint, own material
+        mat = GLOW_MAT[mat]
     slot = m.slot(mat)
     c_, s_ = math.cos(yaw), math.sin(yaw)
     lines = [(ch, i) for i, ch in enumerate(string) if not ch.isspace()] if vertical else [(string, 0)]
