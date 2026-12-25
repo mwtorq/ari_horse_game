@@ -940,7 +940,7 @@ Use those only for testing a branch.
   Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction.
   Every task happens where you can see it, with a button to do it when you get there.
   As park ranger you find a lost girl on the park loop, and she walks beside your horse until you reunite her with her mother.
-  You also ask a cyclist on a green city bike to slow down, which he does, check on a family's picnic, and drag a fallen branch off the bridle path.
+  You also ask a cyclist pedaling a green city bike to slow down, which he does, check on a family's picnic, and drag a fallen branch off the bridle path.
   At the stadium you open the stall, sell to the fans at its counters and restock the shelves.
   The stable hand mucks out at the wheelbarrow, forks hay at the bales, fills the trough and brushes and warms up the two tied horses.
   Vera's patients are a mare at the rail, a pony with a cut leg past the planters and a barn kitten by the basket.

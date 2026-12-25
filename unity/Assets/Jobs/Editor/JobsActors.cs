@@ -282,14 +282,17 @@ namespace Jobs.EditorTools
             f.Tube(stemTop, new Vector3(0f, barY, barZ), 0.012f, steel);
             f.Tube(new Vector3(-0.28f, barY, barZ + 0.02f), new Vector3(0.28f, barY, barZ + 0.02f), 0.011f, steel);
             foreach (float x in new[] { -1f, 1f })
-            {
                 f.Tube(new Vector3(0.21f * x, barY, barZ + 0.02f), new Vector3(0.29f * x, barY, barZ + 0.02f), 0.017f, rubber);
-                var crankEnd = bb + new Vector3(0.09f * x, -0.16f * x, 0.02f * x);
-                f.Tube(bb + new Vector3(0.07f * x, 0f, 0f), crankEnd, 0.01f, steel);
-                f.Box(crankEnd + new Vector3(0.05f * x, 0f, 0f), new Vector3(0.09f, 0.02f, 0.1f), Quaternion.identity, rubber);
+            // The cranks, pedals and chainring turn together as one piece (JobActor turns it and puts his feet on the pedals).
+            var c = new Parts();
+            foreach (float x in new[] { -1f, 1f })
+            {
+                var crankEnd = new Vector3(0.11f * x, -0.17f * x, 0f);
+                c.Tube(new Vector3(0.07f * x, 0f, 0f), crankEnd, 0.01f, steel);
+                c.Box(crankEnd + new Vector3(0.05f * x, 0f, 0f), new Vector3(0.09f, 0.02f, 0.1f), Quaternion.identity, rubber);
             }
-            f.Add(Cyl(), Matrix4x4.TRS(bb, Quaternion.Euler(0f, 0f, 90f), new Vector3(0.19f, 0.004f, 0.19f)), steel);     // chainring
-            f.Add(Cyl(), Matrix4x4.TRS(bb, Quaternion.Euler(0f, 0f, 90f), new Vector3(0.05f, 0.05f, 0.05f)), steel);
+            c.Add(Cyl(), Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0f, 0f, 90f), new Vector3(0.19f, 0.004f, 0.19f)), steel);     // chainring
+            c.Add(Cyl(), Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0f, 0f, 90f), new Vector3(0.05f, 0.05f, 0.05f)), steel);
             for (int i = 0; i < 9; i++)
             {
                 float a0 = Mathf.Lerp(10f, 120f, i / 8f) * Mathf.Deg2Rad, a1 = Mathf.Lerp(10f, 120f, (i + 1) / 8f) * Mathf.Deg2Rad;
@@ -299,6 +302,8 @@ namespace Jobs.EditorTools
                 f.Box((p0 + p1) / 2f, new Vector3(0.05f, 0.006f, (p1 - p0).magnitude + 0.005f), Quaternion.LookRotation(p1 - p0), paint);
             }
             f.Make("JobsBikeFrame", bikeT);
+            var crank = c.Make("JobsBikeCrank", bikeT).transform;
+            crank.localPosition = bb;
 
             var wheels = new List<Transform>();
             var tire = Save(Torus(R - 0.018f, 0.018f), "JobsBikeTire");
@@ -323,6 +328,13 @@ namespace Jobs.EditorTools
             a2.riding = true;
             a2.wheels = wheels.ToArray();
             a2.wheelRadius = R;
+            a2.crank = crank;
+            a2.pedalL = new Vector3(-0.16f, 0.17f, 0f);
+            a2.pedalR = new Vector3(0.16f, -0.17f, 0f);
+            a2.bike = bikeT;
+            a2.gripL = new Vector3(-0.24f, barY, barZ + 0.02f);
+            a2.gripR = new Vector3(0.24f, barY, barZ + 0.02f);
+            a2.ApplyPose();
             return holder;
         }
 
@@ -607,6 +619,7 @@ namespace Jobs.EditorTools
                     anim.Update(0f); anim.Update(0f);
                     var relax = anim.GetComponent<global::People.RelaxedPose>();
                     if (relax != null) relax.ApplyNow();
+                    if (a.riding) a.ApplyPose();          // feet on the pedals, hands on the grips
                     foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
                     {
                         if (!smr.enabled || !smr.gameObject.activeInHierarchy) continue;
