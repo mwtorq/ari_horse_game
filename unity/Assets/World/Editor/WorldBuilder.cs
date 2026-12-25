@@ -792,6 +792,7 @@ namespace World.EditorTools
                     ("world-seabed-picnic", new Vector2(-905.0f, 690.0f), new Vector2(-935.0f, 700.0f), 2.0f),
                     ("world-seabed-cattle", new Vector2(-4060.0f, -150.0f), new Vector2(-4120.0f, -160.0f), 2.2f),
                     ("world-seabed-bison", new Vector2(-2590.0f, 4060.0f), new Vector2(-2610.0f, 4130.0f), 3.0f),
+                    ("world-seabed-bison-herd", new Vector2(-2596.0f, 4127.0f), new Vector2(-2616.0f, 4160.0f), 1.6f),
                     ("world-seabed-blackberry", new Vector2(-2800.0f, 3840.0f), new Vector2(-2800.0f, 3885.0f), 2.0f),
                     ("world-seabed-hawk", new Vector2(-3888.0f, 3962.0f), new Vector2(-3850.0f, 3930.0f), 4.0f),
                     ("world-new-igloos", new Vector2(2990.0f, -2640.0f), new Vector2(3002.0f, -2678.0f), 2.2f),

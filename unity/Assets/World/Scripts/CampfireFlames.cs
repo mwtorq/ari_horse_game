@@ -50,7 +50,7 @@ namespace World
                 smokeSpin[i] = Random.Range(0f, 360f);
             }
             smokeTint = smokeRend.Length > 0 && smokeRend[0] != null && smokeRend[0].sharedMaterial != null &&
-                        smokeRend[0].sharedMaterial.HasProperty(BaseColor) ? smokeRend[0].sharedMaterial.GetColor(BaseColor) : new Color(0.78f, 0.77f, 0.75f, 0.75f);
+                        smokeRend[0].sharedMaterial.HasProperty(BaseColor) ? smokeRend[0].sharedMaterial.GetColor(BaseColor) : new Color(0.86f, 0.89f, 0.95f, 0.5f);
             var kl = new System.Collections.Generic.List<Transform>();
             foreach (var t in GetComponentsInChildren<Transform>(true))
                 if (t != transform && t.name.StartsWith("Spark")) kl.Add(t);
@@ -123,9 +123,13 @@ namespace World
                 var tr = smoke[i];
                 if (tr == null) continue;
                 float ph = Mathf.Repeat(t / SmokeTime + (float)i / smoke.Length + seed, 1f);
-                float drift = 0.25f * ph;
-                var side = new Vector3(Mathf.PerlinNoise(t * 0.3f, seed) - 0.5f, 0f, Mathf.PerlinNoise(t * 0.3f, seed + 9f) - 0.5f);
-                tr.position = transform.position + Vector3.up * (0.4f + ph * 1.0f) + side * drift * 2f;
+                // the air leans the whole trail one way, slowly changing, more the higher it gets, and each puff curls
+                // round in a small widening loop as it climbs, so the trail bends and curls instead of standing straight
+                var wind = new Vector3(Mathf.PerlinNoise(t * 0.12f, seed) - 0.5f, 0f, Mathf.PerlinNoise(t * 0.12f, seed + 9f) - 0.5f) * 2f;
+                float lean = 0.6f * Mathf.Pow(ph, 1.4f);
+                float ca = t * 1.3f + i * 1.7f;
+                var curl = new Vector3(Mathf.Cos(ca), 0f, Mathf.Sin(ca)) * (0.08f * ph);
+                tr.position = transform.position + Vector3.up * (0.4f + ph * 1.1f) + wind * lean + curl;
                 // the puff keeps swelling as it rises and fades out instead of shrinking, like real smoke
                 float size = Mathf.Lerp(0.6f, 2.3f, ph);
                 tr.localScale = smokeScale[i] * size;

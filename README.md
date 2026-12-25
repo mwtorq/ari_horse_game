@@ -234,6 +234,7 @@ Farther out:
   City Hall, the Post Office and the Police Station have stone slab floors instead of checkerboards, and the mall has a gold-edged welcome panel at its doors.
   The lamps in the big halls reach across the whole room, so the far ends of the station, cathedral, mall and arenas are lit too.
   The bank, department store, Union Station, Westgate Mall and City Hall are lit like real rooms: on 4 GB and larger devices their main lamp casts soft shadows, and their floors darken softly toward the walls and corners and under counters, desks, benches, pews and fountains.
+  In the bank, Union Station and City Hall, warm light spreads onto the walls around the sconces and onto the floors and ceilings around the chandeliers and globe lamps.
   Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only three lamps.
   The arena stables have heavy timber posts and ceiling joists, braced stall fronts with kick boards and a ladder up to the hay loft.
   The tower lobbies have a plaster cornice, a dark baseboard and a coffered ceiling of deep beams round the lit panels.
@@ -273,6 +274,10 @@ Farther out:
   The Botanic Garden's lily pond shows clean water instead of black shards where the water met its stone rim.
   The aquarium's outdoor seal pool and the zoo's penguin pool and plaza fountain show their water, which sat at or below their rims.
   The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
+  The Bus Terminal's bay signs read BAY ONE to BAY TWELVE, each bay has a painted yellow line and a raised kerb at its edge, and its front wall and vending machines are clear glass.
+  The City Parking Garage's level plates read LEVEL ONE and up.
+  The TV Tower's ticket hall has hanging TICKETS and SOUVENIRS boards, a clear glass case with a brass rail round the tower model, and soft shade under its counters.
+  The Art Gallery has its name on the red banner out front, a WELCOME board over the front desk, clear front glass, and baseboards on its hanging walls and plinths.
   Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
   The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.
   Union Station has a timber crossing over the rails with steps onto platform two, and the City Museum's side galleries open through their doorways again.
@@ -291,7 +296,7 @@ Farther out:
 - **landmarks on the old sea bed**: Wild Horse Flats, an open grass plain with no trees, and the Endurance Trail, a 1.5 mi loop of stone cairns off the west coast road
 - Willowmere, a hamlet on the prairie road with an inn for the night (no shops yet), and Cattle Drive Camp, a drovers' camp off the west coast road where you can also sleep
 - Sunflower Fields west of the ranch, a Picnic Meadow by the beach lane, the Rodeo Grounds (an arena with barrels and a grandstand), and the Hunt Club with a polo field and a course of brush fences and logs
-- the Old Stone Bridge, a ruined arch where the prairie road crosses Pine Brook, and in the north-west, Bison Ranch (no bison yet), Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
+- the Old Stone Bridge, a ruined arch where the prairie road crosses Pine Brook, and in the north-west, Bison Ranch (with a small herd of grazing bison in its corral), Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
 - the **north**: a road from Pine Hollow along the foothills to the city's west side, with the town of Fernhill, Mirror Lake (a shallow lake to wade, with a pier and a rowboat),
   castle ruins on a foothill, farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
 - **street lamps that light up after dark** in the town, the small towns and the city (two on every city block): each lamp glows and throws a warm pool of light on the street, coming on through dusk
@@ -432,6 +437,7 @@ On iPhones and other devices the new style's drawn ground now always draws, wher
 The drawn colors stay a little under pure white, so grass, white walls and pale city fronts keep their detail on phones and tablets that show no bright highlights.
 Pine trees carry dense, bristly boughs of short needles in deep blue-green.
 In fall and winter the ground is painted in matte golden and straw tones (this fixes ground that turned white on a device in those seasons with the drawn style).
+In the new style the fall woods and fields are a warm gold under the trees.
 Work on the drawn style goes on (B449).
 
 ### The full design and how much is built
@@ -991,6 +997,7 @@ Use those only for testing a branch.
   Jade's Jewelers has glass showcases on dark wood cabinets with brass rims, rings, watches and necklaces on blue velvet inside, two glass towers on plinths and a red runner from the door to the counter.
   Bea's Bakery sells from white glass pastry cases holding trays of croissants, buns and cakes, with loaves on the wall racks, a two-tier cake stand and flour sacks, on a black-and-white tiled floor.
   Owen's Tack is a saddlery, with pairs of saddles on stands on low wood platforms between the racks of saddle pads, on a dark plank floor.
+  Ben's Books is a real city bookshop, with tall double-sided oak bookcases full of books on an oak plank floor, display tables of new books by the windows and a reading nook of leather armchairs and a lamp at the back.
   Finn's Farrier is a farrier's trade supply, with steel shelving bays of horseshoes and cartons and anvils for sale on banded oak stumps, each with a horn, a waist and a hardy hole, on a sealed concrete floor under rows of glowing ceiling panels.
   Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of glowing ceiling panels.
   The walls show their age, with soot, rain streaks and dirt on the brick, render and concrete, and a dark stone plinth runs along the foot of each storefront.
@@ -1002,7 +1009,7 @@ Use those only for testing a branch.
   The Crown Hotel (20 coins) and the City Horse Market's bunkhouse (10 coins) also put you up for the night.
 - **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
   Inside: the market office (where you buy),
-  a brick sale hall, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
+  a brick sale hall, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with board hayloft ceilings and 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
   Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   Traveling there from the map brings you to the front gate, facing in.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
@@ -1013,7 +1020,7 @@ Use those only for testing a branch.
 - **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides.
   The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
 - **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM, in the action column above the riding buttons, where "Stay the night" also shows at a homestead).
-  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of rounded fieldstones round charred logs with glowing coals and a few small, see-through glowing flames, each orange tongue round a yellow core and a white-hot heart, each one stretching and leaning on its own like a real fire, with bright sparks flying up and a soft, fuzzy trail of gray smoke that swells and fades as it rises, and the fire you pitch throws a warm, flickering light.
+  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of rounded fieldstones round charred logs with glowing coals and a few small, soft-edged glowing flames, each orange tongue round a yellow core and a white-hot heart, each one stretching and leaning on its own like a real fire, with bright sparks flying up and a thin, see-through trail of blue-gray smoke that leans with the air, curls, swells and fades as it rises, and the fire you pitch throws a warm, flickering light.
   There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
   At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.

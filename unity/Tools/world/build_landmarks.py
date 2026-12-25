@@ -407,6 +407,10 @@ def hall(m, name, w, d, z0, hh, doors, outer="t_plaster", inner="t_plaster", flo
     return x0, x1, y0, y1
 
 
+# number words for signs: text() draws letters only (digits and punctuation come out as gaps)
+BAY_WORDS = ("ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN", "TWELVE")
+
+
 def lobby_steps(m, x, y, w, z0, mat="c_concrete"):
     """Steps from the street (z = 0) up to a floor at z0, in front of y (going -y)."""
     n = max(1, int(round(z0 / 0.18)))
@@ -1298,6 +1302,8 @@ def bank(m):
             a_ = 2 * math.pi * k / 8
             m.cyl("lamp_bulb", (x + math.cos(a_) * 0.55, y + math.sin(a_) * 0.55, top - 2.55), 0.11, 0.24, sides=8)
         m.cyl("g_gold", (x, y, top - 2.45), 0.62, 0.06, sides=16)
+        glow(m, x, y, F + 0.08, 3.2)                                       # B1038: a warm pool on the floor below
+        glow(m, x, y, top, 2.4, sgn=-1)                                    # and on the ceiling above
     for a0, a1, n_ in ((-w / 2 + 3, -3, 2), (3, w / 2 - 3, 2)):          # the lower front windows, seen from inside
         for i in range(n_):
             x = a0 + (a1 - a0) * (i + 0.5) / n_
@@ -1328,6 +1334,7 @@ def bank(m):
             m.box("g_gold", (px, y, F + 3.6), (0.05, 0.2, 0.36))
             m.beam("g_gold", (px, y, F + 3.55), (px - sx * 0.3, y, F + 3.75), 0.03)
             m.cyl("lamp_bulb", (px - sx * 0.3, y, F + 3.75), 0.13, 0.26, sides=10, r1=0.09)
+            glow(m, sx * (iw / 2 - 0.02), y, F + 4.0, 1.3, axis='x', sgn=-sx)   # B1038: warm wash on the wall
     m.box("t_wood_old", (0, cy - 0.5, F + 1.3), (2.0, 0.06, 0.24))
     text(m, "TELLERS", 0, cy - 0.54, F + 1.3, 0.16, "g_gold", depth=0.01)
     for sx in (-1, 1):
@@ -1445,6 +1452,21 @@ def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster
         m.poly(mt, [r_, tip, l_])
         m.poly(mt, [l_, (x - math.cos(a) * hw * 0.2, y - math.sin(a) * hw * 0.2, tip[2]), r_])
     m.cyl("g_gold", (x, y, zz + 0.008), r * 0.08, 0.004, sides=16)
+
+
+def glow(m, x, y, z, r, axis='z', sgn=1, layers=5):
+    """B1038 lamp-light fake: stacked see-through warm sheets (t_glowwash, unlit, about 7% each), largest first, so
+    a wall, floor or ceiling brightens softly toward the spot nearest a lamp, whatever URP's per-object light limit.
+    axis is the surface's normal ('x', 'y' or 'z'); sgn is the side the sheets stand out to."""
+    for k in range(layers):
+        rr = r * (1.0 - 0.17 * k)
+        o = sgn * (0.012 + 0.004 * k)
+        if axis == 'z':
+            m.cyl("t_glowwash", (x, y, z + o), rr, 0.001, sides=16)
+        elif axis == 'x':
+            m.cyl("t_glowwash", (x + o, y, z), rr, 0.001, sides=16, rot=RY(90))
+        else:
+            m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=16, rot=RXq(90))
 
 
 def shade(m, x, y, z, w, d, layers=6, grow=0.12):
@@ -2004,7 +2026,7 @@ def tv_tower(m):
     m.box("t_red", (0, -4.45, 5.0), (3.6, 0.1, 0.6))
     text(m, "TO THE TOP", 0, -4.52, 5.0, 0.3, "t_white", depth=0.01)
     m.box("t_wood", (-6.5, 3.5, 1.45), (1.0, 1.0, 0.9))
-    m.box("t_glass", (-6.5, 3.5, 2.55), (0.9, 0.9, 1.3))
+    m.box("t_pane", (-6.5, 3.5, 2.55), (0.9, 0.9, 1.3))      # clear case (t_glass reads black)
     m.cyl("t_white", (-6.5, 3.5, 1.9), 0.12, 0.8, sides=8, r1=0.06)
     m.cyl("t_white", (-6.5, 3.5, 2.7), 0.25, 0.15, sides=12)
     m.cyl("t_red", (-6.5, 3.5, 2.85), 0.03, 0.3, sides=6)
@@ -2025,6 +2047,20 @@ def tv_tower(m):
     for k in range(1, 6):
         a_ = math.radians(15 + k * 30)
         plant(m, math.cos(a_) * 9.4, math.sin(a_) * 9.4, 1.0, 1.0)
+    # third pass: hanging boards over the ticket desk and the souvenir shop, a brass rail round the model case,
+    # and soft floor shade under the counters
+    for x, y, word in ((-6.0, -3.6, "TICKETS"), (7.2, -1.8, "SOUVENIRS")):
+        for q in (-1, 1):
+            m.cyl("t_iron", (x + q * 1.0, y, 5.0), 0.015, 1.7, sides=6)
+        m.box("t_red", (x, y, 4.75), (2.4, 0.06, 0.5))
+        text(m, word, x, y - 0.04, 4.75, 0.24, "t_white", depth=0.01)
+    for q in range(4):
+        a_ = q * math.pi / 2 + math.pi / 4
+        m.cyl("g_gold", (-6.5 + math.cos(a_) * 0.85, 3.5 + math.sin(a_) * 0.85, 1.0), 0.03, 0.9, sides=6)
+    for x0_, y0_, x1_, y1_ in ((-7.1, 2.9, -5.9, 2.9), (-7.1, 4.1, -5.9, 4.1), (-7.1, 2.9, -7.1, 4.1), (-5.9, 2.9, -5.9, 4.1)):
+        m.beam("g_gold", (x0_, y0_, 1.9), (x1_, y1_, 1.9), 0.03)
+    shade(m, -6.0, -3.0, 1.0, 3.0, 0.8, layers=3)
+    shade(m, 6.2, 1.0, 1.0, 0.6, 5.0, layers=3)
     LAMPS["LM_TVTower"] = [(0, -6.5, 4.8), (0, 6.5, 4.8), (-6.5, 0, 4.8)]
     LAMPS["LM_TVTower:floor"] = 1.0
     m.cyl("c_concrete", (0, 0, 7.0), 11.0, 0.6, sides=24)
@@ -2444,8 +2480,8 @@ def parking_garage(m):
                 for j in (-12.0, 14.0):
                     m.box("lamp_bulb", (-w / 2 + 5 + i * 10.0, j, z - 0.32), (1.2, 0.15, 0.04))
         if k < lv:
-            m.box("g_gold", (-4.8, -0.38, z + 1.6), (0.7, 0.02, 0.5))
-            text(m, str(k + 1), -4.8, -0.4, z + 1.6, 0.35, "g_black", depth=0.01)
+            m.box("g_gold", (-4.8, -0.38, z + 1.6), (1.9, 0.02, 0.5))           # level plates, in words
+            text(m, "LEVEL " + BAY_WORDS[k], -4.8, -0.4, z + 1.6, 0.26, "g_black", depth=0.01)
     for k in range(7):                                                    # parked cars on the top deck
         x = -w / 2 + 6 + k * 6
         car(x, -8, lv * 3.2 + 0.3, ("t_red", "t_blue", "t_white", "t_green", "t_iron")[k % 5])
@@ -2570,8 +2606,8 @@ def arena_inside(m, name, ax, ay, z):
         m.box("t_wood", (ax + sd * 7.0, LY + 2.6, z + 0.45), (8.0, 0.4, 0.06))
     # realism pass: score digits, banners of past wins, rows of high lights, team benches, ball racks, a trophy
     # case in the lobby and the team's horse-head logo in the centre circle
-    text(m, "HOME 42", ax, ay + 1.0 - 2.03, z + 10.75, 0.32, "g_orange", depth=0.01)
-    text(m, "GUEST 38", ax, ay + 1.0 - 2.03, z + 10.25, 0.32, "g_orange", depth=0.01)
+    text(m, "HOME", ax, ay + 1.0 - 2.03, z + 10.75, 0.32, "g_orange", depth=0.01)
+    text(m, "GUEST", ax, ay + 1.0 - 2.03, z + 10.25, 0.32, "g_orange", depth=0.01)
     for k in range(6):
         bx = ax - 12.5 + k * 5.0
         m.box(("t_blue", "t_red", "g_gold")[k % 3], (bx, ay + 1.0 + 16.5, z + 8.5), (1.6, 0.04, 2.6))
@@ -3600,8 +3636,8 @@ def lm_station_in(m):
             m.box("g_gold", (wx_ - 0.8 + q * 0.2, TY - 0.63, 1.95), (0.02, 0.02, 0.9))
         m.box("g_gold", (wx_, TY - 0.63, 2.42), (1.7, 0.02, 0.03))
         m.box("g_black", (wx_, TY - 0.64, 1.3), (0.5, 0.03, 0.12))             # the money slot
-        m.box("g_gold", (wx_, TY - 0.64, 2.66), (0.5, 0.02, 0.2))
-        text(m, str(k + 1), wx_, TY - 0.66, 2.66, 0.14, "g_black", depth=0.01)
+        m.box("g_gold", (wx_, TY - 0.64, 2.66), (0.8, 0.02, 0.2))
+        text(m, BAY_WORDS[k], wx_, TY - 0.66, 2.66, 0.12, "g_black", depth=0.01)   # words: text() has no digits
     m.box("t_wood_old", (-15.0, TY - 0.6, 3.15), (12.2, 0.3, 0.66))
     text(m, "TICKETS", -15.0, TY - 0.76, 3.15, 0.4, "g_gold", depth=0.02)
     m.box("t_trim", (-15.0, TY - 0.45, 3.53), (12.6, 1.2, 0.12))
@@ -3635,6 +3671,7 @@ def lm_station_in(m):
             m.cyl("t_iron", (x, y, 7.25), 0.18, 0.16, sides=10, r1=0.1)
             m.cyl("lamp_bulb", (x, y, 6.55), 0.32, 0.36, sides=14, r1=0.44)
             m.cyl("lamp_bulb", (x, y, 6.91), 0.44, 0.32, sides=14, r1=0.2)
+            glow(m, x, y, 0.08, 3.4)                                       # a warm pool of light on the floor below
     # warm up the tall plain walls (Unity stills, run 51504107870): a stone dado, pilasters, tall arched windows
     # glowing with daylight high on the side walls, and ceiling beams
     for sx in (-1, 1):
@@ -4881,8 +4918,9 @@ def lm_gallery_in(m):
                           lamps=[(-8, 0, 6.0), (8, 0, 6.0), (0, 10, 6.0)])
     m.box("t_white", (-4, 0, 11), (28, 20, 6), rot=(0, 0, math.radians(8)))
     m.box("c_fac_glass", (6, 8, 16), (16, 14, 6), rot=(0, 0, math.radians(-6)))
-    wall_x(m, "t_glass", -9.05, -12.0, 12.0, 0.4, 6.0, 0.1, [(0.0, 3.2, 3.2)])
+    wall_x(m, "t_pane", -9.05, -12.0, 12.0, 0.4, 6.0, 0.1, [(0.0, 3.2, 3.2)])
     m.box("t_red", (-14, -9.2, 6.8), (6, 0.2, 1.0))
+    text(m, "ART GALLERY", -14, -9.31, 6.8, 0.5, "t_white", depth=0.01)       # name on the red banner
     # white rooms: free-standing walls hung with paintings, sculptures on plinths, benches and a front desk
     import random as _r
     rr = _r.Random(17)
@@ -4939,6 +4977,17 @@ def lm_gallery_in(m):
             m.beam("t_blue", (px + 0.25, py, 2.2), (px - 0.2, py, 2.6), 0.07)
     m.box("t_iron", (2.5, -7.0, 0.55), (0.05, 0.05, 1.1))
     m.box("t_white", (2.5, -7.05, 1.15), (0.6, 0.03, 0.4), rot=(math.radians(-20), 0, 0))
+    # third pass: a sign over the desk, baseboards on the hanging walls, a dark plinth band, and soft shade
+    # under benches and plinths so they sit on the floor
+    m.box("t_wood", (-12.0, -5.4, 3.1), (2.2, 0.06, 0.4))
+    text(m, "WELCOME", -12.0, -5.44, 3.1, 0.22, "t_white", depth=0.01)
+    for wx, wy in ((-8.0, 2.0), (8.0, 2.0), (-8.0, 10.0), (8.0, 10.0)):
+        m.box("t_trim", (wx, wy, 0.06), (6.04, 0.34, 0.12))
+    for x, y in ((0.0, 2.0), (0.0, 8.0), (-12.0, -4.0), (12.0, -4.0)):
+        m.box("t_trim", (x, y, 0.05), (1.04, 1.04, 0.1))
+        shade(m, x, y, 0.0, 1.0, 1.0, layers=3)
+    for y in (5.0, 12.0):
+        shade(m, 0.0, y, 0.0, 2.2, 0.6, layers=3)
     return 36, 30, 19.0
 
 
@@ -5286,10 +5335,12 @@ def lm_busdepot_in(m):
         m.box("t_trim", (wx, y1 - 0.04, 6.2), (3.0, 0.04, 1.5))
         m.box("lamp_glass", (wx, y1 - 0.07, 6.2), (2.7, 0.03, 1.2))
     m.box("c_concrete", (0, 20, 8.2), (30.5, 12.5, 0.5))
-    wall_x(m, "t_glass", 13.95, -10.0, 10.0, 0.6, 4.2, 0.1, [(0.0, 2.6, 2.6), (-8.0, 2.2, 2.4)])
+    wall_x(m, "t_pane", 13.95, -10.0, 10.0, 0.6, 4.2, 0.1, [(0.0, 2.6, 2.6), (-8.0, 2.2, 2.4)])
     for k in range(4):
         y = -18 + 9 * k
         m.box("c_concrete", (0, y, 0.12), (40, 2.2, 0.24))
+        m.box("g_gold", (0, y - 0.98, 0.245), (40, 0.12, 0.01))             # painted safety line at the kerb edge
+        m.box("c_concrete", (0, y - 1.13, 0.12), (40, 0.06, 0.25))           # a raised kerb lip
         for x in range(-18, 19, 6):
             m.cyl("t_iron", (x, y, 0.2), 0.12, 3.6, sides=8)
         m.box("t_corr", (0, y, 3.9), (42, 4.6, 0.15))
@@ -5312,7 +5363,7 @@ def lm_busdepot_in(m):
         benches(m, -9.0, 18.5 + r * 2.2, 0.0, 4, gap=4.0)
     for k, mt in enumerate(("t_red", "t_blue")):
         m.box(mt, (x1 - 0.5, 17.0 + k * 1.2, 0.95), (0.8, 1.0, 1.9))
-        m.box("t_glass", (x1 - 0.92, 17.0 + k * 1.2, 1.2), (0.04, 0.7, 0.9))
+        m.box("t_pane", (x1 - 0.92, 17.0 + k * 1.2, 1.2), (0.04, 0.7, 0.9))     # clear glass (t_glass reads black)
     for k in range(2):
         m.box("t_wood", (x0 + 0.04, 22.0 + k * 1.6, 1.05), (0.06, 1.0, 2.1))
         m.box("t_white", (x0 + 0.08, 22.0 + k * 1.6, 2.3), (0.02, 0.4, 0.3))
@@ -5342,8 +5393,9 @@ def lm_busdepot_in(m):
         y = -18 + 9 * k
         for i, x in enumerate((-12, 0, 12)):
             m.cyl("t_iron", (x - 2.0, y + 0.9, 0.24), 0.05, 2.8, sides=6)
-            m.box("t_blue", (x - 2.0, y + 0.88, 2.8), (1.4, 0.06, 0.6))
-            text(m, "BAY " + str(k * 3 + i + 1), x - 2.0, y + 0.84, 2.8, 0.22, "t_white", depth=0.01)
+            m.box("t_blue", (x - 2.0, y + 0.88, 2.8), (2.0, 0.06, 0.6))
+            # bay numbers as words: text() has no digits (they showed as gaps)
+            text(m, "BAY " + BAY_WORDS[k * 3 + i], x - 2.0, y + 0.84, 2.8, 0.2, "t_white", depth=0.01)
     # second pass: the plain ceiling gets steel beams with a lit strip between each pair, and painted ceiling
     # hangers for the departure signs
     for k in range(8):
@@ -6094,6 +6146,8 @@ def city_hall_in(m):
         m.cyl("lamp_bulb", (math.cos(a) * 1.1, -4.0 + math.sin(a) * 1.1, F + HH - 1.6), 0.08, 0.16, sides=6)
         m.beam("g_gold", (0, -4.0, F + HH - 1.4), (math.cos(a) * 1.1, -4.0 + math.sin(a) * 1.1, F + HH - 1.6), 0.03)
     m.cyl("g_gold", (0, -4.0, F + HH - 1.5), 0.25, 0.3, sides=10)
+    glow(m, 0, -4.0, F + 0.08, 3.6)                                       # B1038: warm pools below and above it
+    glow(m, 0, -4.0, F + HH, 2.6, sgn=-1)
     m.beam("t_iron", (0, -4.0, F + HH - 1.2), (0, -4.0, F + HH), 0.02)
     for k in range(4):                                                    # past mayors on the gallery wall
         picture(m, -5.4 + k * 3.6, y1, F + 4.2, 1.0, 1.3, axis='x', mat="t_canvas", sgn=-1)
@@ -6156,6 +6210,7 @@ def city_hall_in(m):
         m.box("g_gold", (sx_, sy_, F + 2.7), (0.04, 0.16, 0.3))
         m.beam("g_gold", (sx_, sy_, F + 2.7), (sx_ + d_ * 0.25, sy_, F + 2.85), 0.03)
         m.cyl("lamp_bulb", (sx_ + d_ * 0.25, sy_, F + 2.85), 0.09, 0.22, sides=10, r1=0.06)
+        glow(m, sx_ - d_ * 0.055, sy_, F + 3.1, 1.2, axis='x', sgn=d_)       # B1038: warm wash on the wall
     # mayor's office: a bookcase wall, a lamp on the desk and a portrait
     for k in range(3):
         shelves(m, x1 - 0.3, y1 - 1.8 - k * 2.6, F, w=2.6, h=2.6, axis='y', seed=480 + k, n=5, plain=True)
