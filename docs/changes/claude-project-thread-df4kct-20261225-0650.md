@@ -1,2 +1,3 @@
 ## backlog: Open
 | B1287 | TV Tower ticket hall counters with steel kick plinths, white-framed panels and a brass TICKETS plate, and snow globes, model towers and a postcard stand on the souvenir counter (were plain red boxes); arena stable and ice rink mat ribs in the same brown rubber (the dark ribs read as a drain grate) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51701679494 | B760 |
+| B1288 | Art Gallery marble standing form smooth (fine eased rings, 30 sides; it read banded and faceted) and sculpture plinths with a dark foot and a cap | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51723362761 | B1272 |

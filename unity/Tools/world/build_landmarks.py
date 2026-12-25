@@ -5603,7 +5603,16 @@ def gallery_piece(m, x, y, z, k):
             rod(m, "statue", a_, b_, 0.07, sides=8)
     elif kind == 2:                                                # a smooth marble standing form that leans a little
         prof = [(0.0, 0.2), (0.15, 0.18), (0.45, 0.24), (0.75, 0.17), (1.0, 0.12), (1.2, 0.16), (1.38, 0.13), (1.5, 0.06), (1.55, 0.0)]
-        m.lathe("t_white", [(V((x + 0.06 * math.sin(h * 2.2), y, z + h)), r) for h, r in prof], sides=18)
+        # B1288: many fine rings (smoothly eased between the profile points) and 30 sides, so the flat-shaded form
+        # reads smooth instead of banded and faceted (Unity run 51723362761)
+        fine = []
+        for (h0, r0), (h1, r1) in zip(prof, prof[1:]):
+            for q in range(4):
+                t = q / 4
+                e = (1 - math.cos(math.pi * t)) / 2
+                fine.append((h0 + (h1 - h0) * t, r0 + (r1 - r0) * e))
+        fine.append(prof[-1])
+        m.lathe("t_white", [(V((x + 0.06 * math.sin(h * 2.2), y, z + h)), r) for h, r in fine], sides=30)
     elif kind == 3:                                                # a bronze horse's head on a stem
         m.cyl("statue", (x, y, z), 0.05, 0.4, sides=8)
         rod(m, "statue", (x, y + 0.05, z + 0.4), (x, y - 0.05, z + 0.95), 0.17, 0.13, sides=12)          # neck
@@ -5655,6 +5664,8 @@ def lm_gallery_in(m):
             m.cyl("g_black", (sx * (x1 - 1.2), -6.0 + k * 6.0, 7.1), 0.09, 0.3, sides=8)
     for k, (x, y) in enumerate(((0.0, 2.0), (0.0, 8.0), (-12.0, -4.0), (12.0, -4.0))):
         m.box("t_white", (x, y, 0.5), (1.0, 1.0, 1.0))
+        m.box("t_wood_old", (x, y, 0.04), (1.08, 1.08, 0.08))                # B1288: a dark plinth foot and a cap
+        m.box("t_trim", (x, y, 0.985), (1.06, 1.06, 0.04))
         gallery_piece(m, x, y, 1.0, k)                              # B1272: real sculpture shapes, not two sticks
     benches(m, -1.1, 5.0, 0.0, 1, gap=1.0)
     for x in (-15.0, -7.5, 0.0, 7.5, 15.0):                            # a rope barrier before the back wall
