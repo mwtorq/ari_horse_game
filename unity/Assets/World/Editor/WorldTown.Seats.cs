@@ -33,14 +33,23 @@ namespace World.EditorTools
                 if (set.s != null && set.s.Length >= 9) ModelSeats[set.m] = set.s;
         }
 
-        /// <summary>One SeatSpot per sit point of the model, under its placed copy (model space, like the hall lamps).
-        /// Returns how many were added.</summary>
-        public static int AddSeats(GameObject inst, string model)
+        /// <summary>One SeatSpot per sit point of the model, under its placed copy. The points are in the model's own
+        /// space, which is the frame of its first mesh, as for the collider boxes (a city store's mesh sits under an
+        /// FBX root of its own); meshFrame false puts them in the copy's own frame instead. Returns how many were added.</summary>
+        public static int AddSeats(GameObject inst, string model, bool meshFrame = true)
         {
             LoadSeats();
             if (inst == null || !ModelSeats.TryGetValue(model.Replace("ranch:", ""), out var s)) return 0;
+            Transform frame = inst.transform;
+            if (meshFrame)
+            {
+                foreach (var f in inst.GetComponentsInChildren<MeshFilter>(true))
+                    if (f.sharedMesh != null && !f.name.EndsWith("_Goods")) { frame = f.transform; break; }
+            }
+            // the placed model: WorldTown's holder named after it, round the copy
+            Transform placed = inst.transform.parent != null && inst.transform.parent.name == model.Replace("ranch:", "") ? inst.transform.parent : inst.transform;
             var group = new GameObject("Seats").transform;
-            group.SetParent(inst.transform, false);
+            group.SetParent(frame, false);
             int n = 0;
             for (int i = 0; i + 8 < s.Length; i += 9, n++)
             {
@@ -54,6 +63,7 @@ namespace World.EditorTools
                 spot.depth = s[i + 6];
                 spot.height = s[i + 7];
                 spot.back = s[i + 8] > 0.5f;
+                spot.model = placed;
             }
             return n;
         }

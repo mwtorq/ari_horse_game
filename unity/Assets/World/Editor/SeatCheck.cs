@@ -99,8 +99,7 @@ namespace World.EditorTools
                 if (float.IsNaN(top)) { unloaded++; continue; }                          // ground streamed in at run time
                 if (top < p.y - h - 0.15f) { Fail("point", where, $"floats {p.y - h - top:0.00} m over the floor (seat {h:0.00} m)"); continue; }
                 // The space a sitter takes over the seat: nothing of another object in it.
-                var group = spot.transform.parent;
-                var model = HolderOf(group != null && group.parent != null ? group.parent : spot.transform);
+                var model = spot.model != null ? spot.model : spot.transform;
                 var inside = Physics.OverlapBox(p + Vector3.up * 0.55f, new Vector3(0.12f, 0.35f, 0.12f), spot.transform.rotation, ~0,
                                                 QueryTriggerInteraction.Ignore)
                     .Where(c => !c.transform.IsChildOf(model) && c.GetComponent<CharacterController>() == null).ToList();
@@ -125,15 +124,7 @@ namespace World.EditorTools
             return bad;
         }
 
-        /// <summary>The placed model a sit point belongs to (its "Seats" group's parent).</summary>
-        static string ModelOf(SeatSpot spot)
-        {
-            var g = spot.transform.parent;
-            return g != null && g.parent != null ? g.parent.name : spot.name;
-        }
-
-        /// <summary>WorldTown's holder (named after the model) round the model's copy, else the copy itself.</summary>
-        static Transform HolderOf(Transform inst) =>
-            inst.parent != null && inst.parent.name == inst.name ? inst.parent : inst;
+        /// <summary>The placed model a sit point belongs to.</summary>
+        static string ModelOf(SeatSpot spot) => spot.model != null ? spot.model.name : spot.name;
     }
 }
