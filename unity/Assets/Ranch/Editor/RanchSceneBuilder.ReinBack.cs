@@ -88,12 +88,13 @@ namespace Ranch.EditorTools
         /// a bump around KickAt of the clip: the hindquarters pitch the croup up, the thighs swing back and the hocks open.
         /// Each turn is about the horse's own sideways axis, and its sign is picked by where it moves the hind toe
         /// (the hips up for the croup, the toe back for the legs), so it does not depend on how the bones' own axes lie.</summary>
-        public const float KickAt = 0.58f, KickWidth = 0.17f, KickCroup = 16f, KickThigh = 48f, KickHock = 30f;
+        public const float KickAt = 0.58f, KickWidth = 0.17f, KickCroup = 16f, KickThigh = 56f, KickHock = 26f;
         /// <summary>How far the hips rise at the kick (m). Turning the back alone pitched it about its middle, so the
         /// hindquarters barely rose while the legs swung out behind and the horse looked to sit down at the kick (user,
         /// Dec 25 2026: the hips sink). The whole horse now tips forward over its planted front feet, so the croup goes
-        /// up as in a real buck while the forefeet stay where they stand.</summary>
-        public const float KickLift = 0.42f;
+        /// up as in a real buck while the forefeet stay where they stand. Raised from 0.42 with a wider thigh swing and a
+        /// straighter hock so the hind hooves reach about hip height at the top of the kick.</summary>
+        public const float KickLift = 0.52f;
         /// <summary>How far the neck turns down at the kick (degrees): a bucking horse drops its head low as the croup
         /// goes up; the model's clip held the head high at the top of the kick.</summary>
         public const float KickNeck = 34f;
