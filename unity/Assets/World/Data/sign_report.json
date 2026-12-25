@@ -444,6 +444,24 @@
   },
   {
    "model": "LM_ParkPavilion",
+   "text": "GELATO",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_ParkPavilion",
+   "text": "OPEN",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_ParkPavilion",
    "text": "PARK CAFE",
    "ink": "t_white",
    "back": "t_green",

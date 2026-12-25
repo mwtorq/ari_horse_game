@@ -7333,6 +7333,13 @@ def park_pavilion_in(m):
         m.cyl("t_white", (EX - 0.24 + q * 0.16, EY, EZ + 0.52), 0.04, 0.06, sides=8, r1=0.05)
     m.box("t_white", (6.0, y1 - 1.0, 0.6 + 0.45), (1.6, 0.8, 0.9))
     m.box("t_pane", (6.0, y1 - 1.0, 0.6 + 0.92), (1.5, 0.7, 0.04))
+    # B1296: the ice cream freezer gets a steel lid frame, a dark kick, a blue front panel with its name and feet
+    for e in (-1, 1):
+        m.box("t_steel", (6.0 + e * 0.78, y1 - 1.0, 0.6 + 0.93), (0.05, 0.82, 0.05))
+        m.box("t_steel", (6.0, y1 - 1.0 + e * 0.39, 0.6 + 0.93), (1.62, 0.05, 0.05))
+    m.box("g_black", (6.0, y1 - 1.0, 0.6 + 0.05), (1.62, 0.82, 0.1))
+    m.box("t_blue", (6.0, y1 - 1.41, 0.6 + 0.55), (1.4, 0.02, 0.5))
+    text(m, "GELATO", 6.0, y1 - 1.425, 0.6 + 0.55, 0.2, "t_white", depth=0.005)
     for k in range(3):
         cafe_set(m, 0.0 + k * 3.2, 0.0, 0.6)
     wall_y(m, "t_wall_sage", -4.0, y0, y1, 0.6, 0.6 + HH, 0.15, [(-2.0, 1.4, 2.4)])
@@ -7393,13 +7400,26 @@ def park_pavilion_in(m):
     m.beam("t_wood", (-2.6, ey_ - 0.1, F_), (-2.6, ey_ + 0.2, F_ + 1.6), 0.03)
     m.beam("t_wood", (-2.3, ey_ - 0.1, F_), (-2.6, ey_ + 0.2, F_ + 1.6), 0.03)
     m.beam("t_wood", (-2.9, ey_ - 0.1, F_), (-2.6, ey_ + 0.2, F_ + 1.6), 0.03)
-    m.box("g_black", (-2.6, ey_, F_ + 1.15), (0.7, 0.04, 0.85), rot=(math.radians(-10), 0, 0))
-    for q in range(4):
-        m.box("t_white", (-2.6, ey_ - 0.03, F_ + 1.35 - q * 0.16), (0.5, 0.01, 0.04), rot=(math.radians(-10), 0, 0))
+    # B1296: the easel board stands upright in an oak frame with chalked words (it showed four white bars)
+    m.box("t_wood", (-2.6, ey_ - 0.02, F_ + 1.15), (0.78, 0.035, 0.93))
+    m.box("g_black", (-2.6, ey_ - 0.045, F_ + 1.15), (0.68, 0.02, 0.83))
+    text(m, "OPEN", -2.6, ey_ - 0.06, F_ + 1.4, 0.2, "t_white", depth=0.004)   # letters are never under 0.2 (B1426)
+    for q in range(3):                                                    # chalked lines of the day's specials
+        m.box("t_white", (-2.6 + (0.03 if q % 2 else -0.02), ey_ - 0.058, F_ + 1.12 - q * 0.13), (0.5 - q * 0.08, 0.006, 0.025))
+    m.box("t_wood", (-2.6, ey_ - 0.06, F_ + 0.69), (0.74, 0.08, 0.03))   # the chalk ledge
     # third pass: beadboard grooves in the white wainscot on the side walls, and soft shade under the counter
     for sx, xw in ((-1, x0 + 0.03), (1, x1 - 0.03)):
         for k in range(1, int((y1 - y0) / 0.16)):
             m.box("t_trim", (xw - sx * 0.028, y0 + k * 0.16, F_ + 0.55), (0.008, 0.015, 1.06))
+    # B1296: the same beadboard grooves on both faces of the rental room wall and along the back wall
+    for ya, yb in ((y0, -2.7), (-1.3, y1)):
+        for sx in (-1, 1):
+            for k in range(1, int((yb - ya) / 0.16)):
+                m.box("t_trim", (-4.0 + sx * 0.123, ya + k * 0.16, F_ + 0.55), (0.008, 0.015, 1.06))
+    for k in range(1, int((x1 - x0) / 0.16)):
+        gx = x0 + k * 0.16
+        if not (-1.0 < gx < 5.0):                                            # behind the counter the grooves are hidden
+            m.box("t_trim", (gx, y1 - 0.058, F_ + 0.55), (0.015, 0.008, 1.06))
     shade(m, 2.0, y1 - 1.0, F_, 6.0, 0.8, layers=3)
     return w + 6.0, d + 9.6, 0.6 + HH + 2.9
 
