@@ -530,6 +530,17 @@ namespace Opening.EditorTools
                     }
                     stage.face.Set(OpeningFace.Mood.Calm, 0f);
                 }
+                // Before and after for the level head (B1436): the phone-reading pose without the roll cap.
+                foreach (bool lvl in new[] { false, true })
+                {
+                    CouchRider.levelHead = lvl;
+                    stage.Go(OpeningStage.Shot.Face, 0f);
+                    stage.Update(0f);
+                    if (stage.rider != null) stage.rider.Pose(0f);
+                    stage.Update(0f);
+                    RenderBaked(cam, Path.Combine(dir, "opening-face-level" + (lvl ? "" : "-before") + ".png"), 1600, 900, stage.rider != null ? stage.rider.gameObject : null);
+                }
+                CouchRider.levelHead = true;
                 // The opening's own screen, at phone and tablet size: Mom's words in the bubble and nothing of the
                 // game's screen behind them (B691).
                 {
