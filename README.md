@@ -686,6 +686,7 @@ Use those only for testing a branch.
   - After waking, "Out to porch" takes you straight to the front porch.
   - Daylight follows the season: summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM, and winter days are shorter.
   - Morning birds, a dawn rooster, and owls and crickets at night follow the clock.
+  - Nights at the ranch are quiet: single owl hoots and crickets, with no far-off yips or calls that could pass for people talking.
 - **Seasons:** four seasons of one game month (28 game days, four weeks) each, so a game year is four months, starting on spring, day 1.
   - The clock shows the season and its day, and the year from the second year on.
   - Championship Grand Finals still come every three game weeks.
@@ -723,6 +724,7 @@ Use those only for testing a branch.
   - At a trot or faster on dry dirt, sand or a path, their hooves kick up little puffs of dust.
   - On the same dry ground, at a walk too, each hoof leaves a faint pressed print turned the way the horse was heading, which fades away over a minute or so (none in snow or water).
   - Their manes and forelocks bounce with each step and swing out in turns.
+  - Manes and tails take the light as soft hair, not as a mass of bright-edged strands, and coats have a soft sheen rather than a polished shine.
   - Standing loose, a horse now and then lifts its head to look at something and paws the ground.
   - A horse left standing for a while rests a hind leg, tipping that hoof onto its toe with the hip dropped, and every half minute or so shifts its weight to rest the other one.
 - **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled round, and wash when you are not looking.

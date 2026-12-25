@@ -63,19 +63,23 @@ namespace Ranch
             try { s = (sessionOk ? "" : "session refused, ") + AHC_AudioRoute() + ", "; } catch (Exception) { s = "session unreadable, "; }
 #endif
             int listeners = 0, playing = 0, sources = 0;
+            var names = new System.Collections.Generic.List<string>();       // B1470: what is playing now, by clip
             try
             {
                 foreach (var l in FindObjectsByType<AudioListener>(FindObjectsSortMode.None)) if (l.isActiveAndEnabled) listeners++;
                 foreach (var a in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
                 {
                     sources++;
-                    if (a.isPlaying) playing++;
+                    if (!a.isPlaying) continue;
+                    playing++;
+                    if (a.clip != null && names.Count < 8 && !names.Contains(a.clip.name)) names.Add(a.clip.name);
                 }
             }
             catch (Exception) { }
             s += $"{listeners} listener{(listeners == 1 ? "" : "s")}, {playing} of {sources} sources playing, {AudioSettings.outputSampleRate} Hz {AudioSettings.speakerMode}";
             if (AudioListener.pause) s += ", paused";
             if (AudioListener.volume < 0.99f) s += $", game volume {Mathf.RoundToInt(AudioListener.volume * 100f)}%";
+            if (names.Count > 0) s += "; now: " + string.Join(", ", names);
             return s;
         }
     }

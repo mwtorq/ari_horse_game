@@ -225,7 +225,7 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [Great Horned Owl Duet at Canaveral Seashore](https://freesound.org/s/612651/) | felix.blume | `Ambient/Ranch/spot_night`, `Ambient/Forest/spot_night` (gated) |
 | [Cricket singing (close recording)](https://freesound.org/s/476082/) | felix.blume | `Ambient/Ranch/spot_night`, `Ambient/Forest/spot_night` (chirps re-spaced into short bursts) |
 | [Single Cricket Chirping, Close Perspective 01](https://freesound.org/s/753271/) | HECKFRICKER | `Ambient/Ranch/spot_night`, `Ambient/Forest/spot_night` |
-| [A coyote is howling at night in the Gran Sabana](https://freesound.org/s/376832/) | felix.blume | `Ambient/Ranch/coyote_night`, `Ambient/Forest/coyote_night` (gated) |
+| [A coyote is howling at night in the Gran Sabana](https://freesound.org/s/376832/) | felix.blume | `Ambient/Forest/coyote_night` (gated; off the ranch since B1470: its yips carried like voices) |
 | [Rooster crow](https://freesound.org/s/200339/) | jsbarrett | `Ambient/Ranch/rooster_dawn` |
 | [Rooster crows](https://freesound.org/s/200334/) | jsbarrett | `Ambient/Ranch/rooster_dawn` |
 | [Rooster crow](https://freesound.org/s/582624/) | arelitron | `Ambient/Ranch/rooster_dawn` |
