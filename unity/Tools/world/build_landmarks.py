@@ -1740,13 +1740,13 @@ def glow(m, x, y, z, r, axis='z', sgn=1, layers=8):
             m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=20, rot=RXq(90))
 
 
-def glow_rect(m, x, y, z, w, d, layers=6):
-    """glow() for a long light (a strip or a row of panels): stacked warm see-through rectangles on the floor,
-    each sheet smaller on every side by the same step."""
+def glow_rect(m, x, y, z, w, d, layers=6, sgn=1):
+    """glow() for a long light (a strip or a row of panels): stacked warm see-through rectangles on the floor (or,
+    with sgn=-1, hanging under a ceiling), each sheet smaller on every side by the same step."""
     n = int(round(layers * 1.5))
     for k in range(n):
         g = 0.8 * min(w, d) * k / n
-        m.box("t_glowwash", (x, y, z + 0.012 + 0.002 * k), (w - g, d - g, 0.001))
+        m.box("t_glowwash", (x, y, z + sgn * (0.012 + 0.002 * k)), (w - g, d - g, 0.001))
 
 
 def shade(m, x, y, z, w, d, layers=6, grow=0.12):
@@ -1993,6 +1993,7 @@ def dept_store(m):
         for j in range(int((BY - y0 - 1.5) / 4.0)):
             m.box("lamp_bulb", (x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, GH - 0.02), (1.4, 1.4, 0.02))
             glow_rect(m, x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, 0.08, 3.0, 3.0, layers=4)   # B1038: a soft pool under each panel
+            glow_rect(m, x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, GH - 0.03, 2.6, 2.6, layers=4, sgn=-1)   # and on the ceiling
     for xx, ww in ((x0 + 0.1 + (x1 - x0) / 2 - 0.1, x1 - x0 - 0.2),):
         m.box("t_wood_old", (0, BY - 0.13, 0.15), (ww, 0.06, 0.3))
     for gx in (-16.5, -5.5, 5.5, 16.5):                                   # square columns on a grid
@@ -2095,6 +2096,16 @@ def dept_store(m):
     for sx, xw in ((-1, x0 + 0.04), (1, x1 - 0.04)):
         wainscot(m, 'y', xw, y0, BY, 0.0, h=1.1, sgn=-sx)
     wainscot(m, 'x', y0 + 0.04, x0, x1, 0.0, h=1.1, sgn=1, gaps=[(x, dw + 0.4) for x, dw, dh in doors])
+    # B1038: the back wall of the sales floor finished like the side walls (Unity stills: bare above the shelves):
+    # a panelled dado with the doorways cut out, a cornice, and a moulded frame round each print
+    wainscot(m, 'x', BY - 0.12, x0, x1, 0.0, h=1.1, sgn=-1, gaps=[(-18.0, 2.0), (-2.0, 2.4), (12.0, 2.8)])
+    m.box("t_trim", (0, BY - 0.3, GH - 0.15), (x1 - x0, 0.4, 0.3))
+    for k in range(3):
+        px = -6 + k * 6
+        for dz in (-0.75, 0.75):
+            m.box("t_trim", (px, BY - 0.13, 3.6 + dz), (3.0, 0.05, 0.08))
+        for dx in (-1.5, 1.5):
+            m.box("t_trim", (px + dx, BY - 0.13, 3.6), (0.08, 0.05, 1.58))
     for gy in (-10.0, 1.0):
         m.box("t_trim", (0, gy, GH - 0.22), (x1 - x0, 0.5, 0.44))
     for sx, xw in ((-1, x0), (1, x1)):
