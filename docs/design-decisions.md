@@ -402,6 +402,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1211):** "if in the pasture, they should not self-enter the barn": a horse turned out in the home pasture stays out;
   it no longer takes itself to its stall in the evening (B411 still applies to horses let go elsewhere near the barn) or into the barn to drink, and a thirsty one waits by the pasture gate to be brought in.
 - **Dec 24, 7:46 PM (B1218):** you can turn horses out from their stalls to the pasture, one at a time or all together.
+- **Dec 25 (B1218):** "need to be able to let horses out from stalls to pasture": a horse can be turned out from its stall ("To pasture") or all at once ("Turn out all"); it stays out (B1211) until bedtime (B1217).
 
 ## 7. Horses: models, breeds and looks
 
@@ -628,6 +629,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1210):** "on your horse inventory, show a small picture": each row of the Horses list shows a small picture of the horse as it looks now.
 - **Dec 24, 7:49 PM (B1219):** while taming, Pet and Get on always go to the wild horse you are taming, never to one of your own horses that followed you.
 - **Dec 24, 7:53 PM (B1330):** a newly tamed wild horse can be sent straight to a stall from wherever you are, with no ride home.
+- **Dec 25 (B1330):** "you shouldn't have to ride home to put a newly-acquired wild horse in a stable - you could be very far away": a tamed wild horse can be sent home to a free stall from anywhere, also while riding it.
 
 ## 11. Shows, championships and prizes
 
