@@ -429,7 +429,7 @@
    "text": "CAKE",
    "ink": "t_white",
    "back": "g_black",
-   "hgt": 0.1,
+   "hgt": 0.14,
    "turned": false,
    "contrast": 15.46
   },
@@ -438,7 +438,7 @@
    "text": "COFFEE",
    "ink": "t_white",
    "back": "g_black",
-   "hgt": 0.1,
+   "hgt": 0.14,
    "turned": false,
    "contrast": 15.46
   },
@@ -456,7 +456,7 @@
    "text": "PARK CAFE",
    "ink": "t_white",
    "back": "g_black",
-   "hgt": 0.18,
+   "hgt": 0.22,
    "turned": false,
    "contrast": 15.46
   },
@@ -465,7 +465,7 @@
    "text": "TEA  COCOA",
    "ink": "t_white",
    "back": "g_black",
-   "hgt": 0.1,
+   "hgt": 0.14,
    "turned": false,
    "contrast": 15.46
   },

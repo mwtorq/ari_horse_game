@@ -6959,9 +6959,9 @@ def park_pavilion_in(m):
     # realism pass: a menu board and ice cream tubs, cakes under glass, a "BOATS & BIKES" sign, a map of the park,
     # pendant lamps over the tables, flowers on them and a bike helmet shelf
     m.box("g_black", (2.0, y1 - 0.06, 0.6 + 2.95), (3.0, 0.04, 0.8))          # B1275: above the shorter shelves
-    text(m, "PARK CAFE", 2.0, y1 - 0.09, 0.6 + 3.2, 0.18, "t_white", depth=0.005)
+    text(m, "PARK CAFE", 2.0, y1 - 0.09, 0.6 + 3.2, 0.22, "t_white", depth=0.005)
     for q, word in enumerate(("COFFEE", "TEA  COCOA", "CAKE")):    # B1275: words on the menu, not white bars
-        text(m, word, 2.0, y1 - 0.09, 0.6 + 2.98 - q * 0.15, 0.1, "t_white", depth=0.005)
+        text(m, word, 2.0, y1 - 0.09, 0.6 + 2.98 - q * 0.18, 0.14, "t_white", depth=0.005)   # big enough to read across the room
     for q in range(5):
         m.box(("t_white", "t_plaster_rose", "g_tan", "g_leather", "t_green")[q], (5.4 + q * 0.3, y1 - 1.0, 0.6 + 0.86), (0.25, 0.4, 0.06))
     for q in range(3):
