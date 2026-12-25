@@ -138,6 +138,7 @@ namespace World.EditorTools
             Debug.Log($"[World] {made} tiles ({skipped} open-sea tiles left out), {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
 
             TryShot(() => TravelCheck());
+            TryShot(() => CaveWalkCheck());
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
             else RunShots(shots);
             _ = scene;
@@ -925,6 +926,10 @@ namespace World.EditorTools
                     ("world-cave-pine", new Vector2(1703.7f, 1338.4f), new Vector2(1680.5f, 1350f), 2f),
                     ("world-cave-fox", new Vector2(108.4f, -965.2f), new Vector2(145.3f, -1012.5f), 2f),
                     ("world-cave-fox-road", new Vector2(93f, -945.4f), new Vector2(145.3f, -1012.5f), 2.2f),
+                    ("world-cave-frost", new Vector2(2602.8f, -2617.2f), new Vector2(2598.1f, -2633.5f), 1.8f),
+                    ("world-cave-canyon", new Vector2(-2874.5f, -2960.8f), new Vector2(-2885.4f, -2947.7f), 1.8f),
+                    ("world-cave-cliff", new Vector2(-1211.6f, 1433.3f), new Vector2(-1196.4f, 1440.9f), 1.8f),
+                    ("world-cave-hill", new Vector2(263.5f, 1597.8f), new Vector2(246.9f, 1601.7f), 1.8f),
                     ("world-homestead", new Vector2(53.5f, 1209.1f), new Vector2(25.8f, 1181.2f), 2.2f),
                     ("world-homestead-air", new Vector2(60.9f, 1241.8f), new Vector2(25.8f, 1181.2f), 30f),
                     ("world-village-winter", new Vector2(2486.8f, -2463.2f), new Vector2(2450.0f, -2500.0f), 2.5f),
@@ -1056,6 +1061,47 @@ namespace World.EditorTools
             }
             if (bad.Count == 0) Debug.Log($"[World] travel check: all {ok} places on the map have ground to arrive on");
             else Debug.LogWarning($"[World] travel check: {bad.Count} of {ok + bad.Count} places have no ground to arrive on: " + string.Join("; ", bad));
+        }
+
+        /// <summary>Walks a horse-sized body from the apron straight into every cave mouth and logs the first thing in
+        /// the way: a wall it bumps or a step up it can't climb (user, Dec 25: "Canyon Cave - there is some obstruction
+        /// making it hard to enter"; B1254).</summary>
+        static void CaveWalkCheck()
+        {
+            Physics.SyncTransforms();
+            const float radius = 0.45f, tall = 1.7f, climb = 0.35f;
+            int caves = 0;
+            foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!t.name.StartsWith("CaveMouth")) continue;
+                caves++;
+                Vector3 outward = t.forward;
+                outward.y = 0f;
+                outward.Normalize();
+                Vector3 mouth = t.position;
+                float lastY = float.NaN;
+                string trouble = null;
+                for (float s = -10f; s <= 22f && trouble == null; s += 0.5f)
+                {
+                    var at = mouth - outward * s;
+                    float top = float.IsNaN(lastY) ? at.y + 6f : lastY + 1.2f;
+                    if (!Physics.Raycast(new Vector3(at.x, top, at.z), Vector3.down, out RaycastHit floor, 4f, ~0, QueryTriggerInteraction.Ignore))
+                    { trouble = $"no floor {s:F1} m in"; break; }
+                    if (!float.IsNaN(lastY) && floor.point.y - lastY > climb)
+                        trouble = $"step up {floor.point.y - lastY:F2} m at {s:F1} m in, on {floor.collider.name}";
+                    else
+                    {
+                        var low = floor.point + Vector3.up * (radius + climb + 0.05f);
+                        var high = floor.point + Vector3.up * (tall - radius + 0.1f);
+                        foreach (var c in Physics.OverlapCapsule(low, high, radius, ~0, QueryTriggerInteraction.Ignore))
+                            if (!(c is TerrainCollider)) { trouble = $"bumps {c.name} at {s:F1} m in (floor {floor.point.y:F2})"; break; }
+                    }
+                    lastY = floor.point.y;
+                }
+                if (trouble == null) Debug.Log($"[World] cave walk: {t.name} at ({mouth.x:F0}, {mouth.z:F0}) is clear to walk and ride in");
+                else Debug.LogWarning($"[World] cave walk: {t.name} at ({mouth.x:F0}, {mouth.z:F0}): {trouble}");
+            }
+            Debug.Log($"[World] cave walk: {caves} cave mouths checked");
         }
 
         static void WinterPondShots(string dir)
