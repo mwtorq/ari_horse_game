@@ -205,7 +205,7 @@ namespace Backlog
             RanchStore.SetInt(PaidKey, day);
             RanchStore.Flush();
             string s = total > 0 ? $"Paid {total} coins in wages." : "";
-            if (left.Count > 0) s += (s.Length > 0 ? " " : "") + string.Join(" and ", left) + " went back to town unpaid.";
+            if (left.Count > 0) s += (s.Length > 0 ? " " : "") + string.Join(" and ", left) + " went back to Wild Oaks unpaid.";
             if (s.Length > 0) Say(s);
         }
 
@@ -313,7 +313,7 @@ namespace Backlog
                 if (!near.hired) ShowTraits(near, u);
                 if (Ranch.RanchHud.Button(ButtonRect(), text, button))
                 {
-                    if (near.hired) { SendToTown(near); Say($"{near.Name} heads back to town. You can hire them again there."); }
+                    if (near.hired) { SendToTown(near); Say($"{near.Name} heads back to Wild Oaks. You can hire them again there."); }
                     else Hire(near);
                 }
             }

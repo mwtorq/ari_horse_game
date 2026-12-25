@@ -38,7 +38,9 @@ namespace World
             if (player == null) player = FindFirstObjectByType<Ranch.RanchPlayer>();
             if (player != null) player.SetSafeSpot(target);
             var horse = body.GetComponent<Ranch.RanchHorse>();
-            if (horse != null) horse.SetSafeSpot(target);
+            if (horse != null) horse.PlaceAt(target, targetYaw);   // its own heading too, or it turns back next frame
+            // come out facing the place the passage leads to, the camera behind (B1477)
+            if (player != null) player.FaceArrival(targetYaw);
         }
     }
 }

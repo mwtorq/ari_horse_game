@@ -14,9 +14,14 @@ STEP = 1.5          # m between cross-sections
 START = 6.8         # where the passage takes over from the CaveMouth's own short tunnel (its 9 m box ends at 7.8)
 
 
+MINE = 7            # the seventh "cave" is the Gem Mine (B1454): straight timbered drifts, not a natural cave
+
+
 def layout(seed, drop=2.4):
     """Returns dict(stations=[(x, y, floor, width, height)], chambers=[(x, y, r)], lanterns=[(x, y, z, side)],
     lights=[(x, y, z, range)], crystals=[(x, y, z, size, tilt, turn)], rocks=[(x, y, r, h)])."""
+    if seed == MINE:
+        return mine_layout()
     rnd = random.Random(1000 + seed)
     length = rnd.uniform(78.0, 96.0)
     chamber_s = sorted([rnd.uniform(24, 34), rnd.uniform(52, 62)] + ([length - 6.0] if rnd.random() < 0.85 else []))
@@ -133,6 +138,115 @@ def layout(seed, drop=2.4):
             gems.append((px + qx * sd, py + qy * sd, pf, rnd.uniform(0, 360)))
     return dict(stations=st, chambers=chambers, lanterns=lanterns, lights=lights, crystals=crystals, rocks=rocks,
                 branches=branches, gems=gems)
+
+
+def mine_layout():
+    """The Gem Mine (B1454, user: "Should be a large mineable gem mine"): a straight main drift (adit) 72 m into the
+    hill, sloping gently down, with two big stopes (worked-out chambers) on it, and a cross-cut out of each side of
+    both stopes, 18-26 m long, ending in a smaller stope. Drifts are 4.4 m wide and 4.2 m high (room to ride), squared
+    off and held up by timber sets (a post each side and a cap across) every 2.5 m; rails run down the main drift.
+    Gem veins glint in the walls of every stope and along the drifts. Same keys as layout(), plus timbers=[(x, y,
+    floor, width, height, nx, ny)] and rails=[(x, y, floor)], and mine=True."""
+    rnd = random.Random(7007)
+    length, stopes = 72.0, (30.0, 66.0)
+
+    def drift(x, y, hd, ln, w0, h0, chambers_s, end_wide, drop_):
+        line, s_ = [], 0.0
+        while s_ <= ln:
+            g = min(1.0, sum(math.exp(-((s_ - c) / 6.0) ** 2) for c in chambers_s))
+            w = w0 + 0.15 * math.sin(s_ * 0.37) + end_wide[0] * g
+            hgt = h0 + 0.1 * math.sin(s_ * 0.29) + end_wide[1] * g
+            line.append((x, y, -drop_ * s_ / max(ln, 1.0), w, hgt))
+            x += math.sin(hd) * STEP
+            y += math.cos(hd) * STEP
+            s_ += STEP
+        return line
+
+    st = drift(0.0, START, 0.0, length, 4.4, 4.2, stopes, (10.0, 3.8), 1.6)
+    for i, (x, y, fl, w, hgt) in enumerate(st):
+        if i * STEP < 10.0:                              # match the mouth's tunnel (4.4 x 4.6) where they meet
+            k = i * STEP / 10.0
+            st[i] = (x, y, fl, 4.8 * (1 - k) + w * k, 4.9 * (1 - k) + hgt * k)
+
+    def at(line, s_):
+        i = max(0, min(len(line) - 1, int(round(s_ / STEP))))
+        return line[i], i
+
+    chambers, lanterns, lights, crystals, rocks, gems, timbers, branches = [], [], [], [], [], [], [], []
+    for c in stopes:
+        (cx, cy, fl, w, hgt), i = at(st, c)
+        chambers.append((cx, cy, w / 2))
+        lights.append((cx, cy, fl + hgt * 0.7, 16.0))
+        for side in (-1, 1):                             # cross-cuts out of both walls, toward the hill's flanks
+            if c == stopes[-1] and side == 1:
+                continue
+            ln = rnd.uniform(18.0, 26.0)
+            hd = side * math.radians(rnd.uniform(80, 95))
+            bx, by = cx + math.sin(hd) * (w / 2 - 2.0), cy + math.cos(hd) * (w / 2 - 2.0)
+            br = drift(bx, by, hd, ln, 4.0, 3.9, (ln,), (4.5, 1.6), -0.3)
+            # flare where it breaks through the stope wall, so the hole stays inside the cross-cut (see cave_system)
+            br = [(x_, y_, fl + f_ - 0.12, w_ * (1 + 0.6 * max(0.0, 1 - j * STEP / 4.0)), h_ * (1 + 0.35 * max(0.0, 1 - j * STEP / 4.0)))
+                  for j, (x_, y_, f_, w_, h_) in enumerate(br)]
+            branches.append(br)
+            ex, ey, ef, ew, eh = br[-2]
+            lights.append((ex, ey, ef + eh * 0.6, 12.0))
+    lines = [st] + branches
+    # timber sets every 2.5 m where the drift is narrow (not in the stopes), lanterns every 7.5 m between them
+    for li, line in enumerate(lines):
+        s_, side, last_lamp = (3.0 if li == 0 else 4.5), 1, -99.0
+        total = (len(line) - 1) * STEP
+        while s_ < total - (1.5 if li == 0 else 5.0):
+            (x, y, fl, w, hgt), j = at(line, s_)
+            if w < 5.6:
+                nx, ny = _normal(line, j)
+                timbers.append((x, y, fl, w, hgt, nx, ny))
+                if s_ - last_lamp >= 7.5 and s_ > 6.0:
+                    r = w / 2 - 0.55
+                    lanterns.append((x + nx * side * r, y + ny * side * r, fl, side))
+                    lights.append((x + nx * side * (r - 0.6), y + ny * side * (r - 0.6), fl + 2.4, 11.0))
+                    side, last_lamp = -side, s_
+            s_ += 2.5
+    # gem veins: 4 round each big stope, 2 at the end of every cross-cut, and a few along the drifts
+    def vein(line, j, sd_frac=1.0):
+        px, py, pf, pw, ph_ = line[j]
+        qx, qy = _normal(line, j)
+        sd = rnd.choice((-1, 1)) * (pw / 2 - 1.1) * sd_frac
+        gems.append((px + qx * sd, py + qy * sd, pf, rnd.uniform(0, 360)))
+    for c in stopes:
+        _, i = at(st, c)
+        for d in (-4, -2, 2, 4):
+            vein(st, max(0, min(len(st) - 1, i + d)))
+    for br in branches:
+        vein(br, len(br) - 2)
+        vein(br, len(br) - 4)
+    for s_ in (17.0, 47.0):
+        vein(st, at(st, s_)[1])
+    for c in stopes:                                     # quartz and fallen rock in the stopes
+        (cx, cy, fl, w, hgt), i = at(st, c)
+        for k in range(5):
+            j = max(0, min(len(st) - 1, i + rnd.randint(-3, 3)))
+            px, py, pf, pw, ph_ = st[j]
+            nx, ny = _normal(st, j)
+            side = rnd.choice((-1, 1))
+            crystals.append((px + nx * side * (pw / 2 - 0.9), py + ny * side * (pw / 2 - 0.9), pf + rnd.uniform(0.0, 0.3),
+                             rnd.uniform(0.6, 1.1), rnd.uniform(-25, 25), rnd.uniform(0, 360)))
+        for k in range(2):
+            px, py, pf, pw, ph_ = st[max(0, min(len(st) - 1, i + rnd.randint(-3, 3)))]
+            rocks.append((px + rnd.choice((-1, 1)) * pw * 0.34, py, rnd.uniform(0.4, 0.7), rnd.uniform(0.8, 1.4)))
+    # the big stopes were lit only from one light high in the middle and read dark (B1454 pass 2): four lanterns
+    # on posts round each, near the walls and clear of the rails and the walk down the middle
+    for c in stopes:
+        _, i = at(st, c)
+        for d, side in ((-3, 1), (-3, -1), (3, 1), (3, -1)):
+            j = max(0, min(len(st) - 1, i + d))
+            px, py, pf, pw, ph_ = st[j]
+            nx, ny = _normal(st, j)
+            r = pw / 2 - 1.5
+            lanterns.append((px + nx * side * r, py + ny * side * r, pf, side))
+            lights.append((px + nx * side * (r - 0.6), py + ny * side * (r - 0.6), pf + 2.4, 11.0))
+    rails = [(x, y, fl) for (x, y, fl, w, hgt) in st if y > 1.0]
+    return dict(stations=st, chambers=chambers, lanterns=lanterns, lights=lights, crystals=crystals, rocks=rocks,
+                branches=branches, gems=gems, timbers=timbers, rails=rails, mine=True)
 
 
 def all_stations(L):
