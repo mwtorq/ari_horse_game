@@ -432,6 +432,17 @@ namespace Ranch.EditorTools
                         if (r.enabled && r.bounds.IntersectRay(look, out float dist) && dist < 3f && (r.bounds.center - look.origin).sqrMagnitude < 2500f)
                             ahead.Add($"{r.name} {dist:0.00} m ({r.bounds.size.x:0.0} x {r.bounds.size.y:0.0} x {r.bounds.size.z:0.0})");
                     Debug.Log($"[Ranch] seat still {label} looks {player.view.forward} at: {string.Join("; ", ahead)}");
+                    // the model's own boxes round the seat, to see that the seat sits where its furniture is
+                    var near = new List<string>();
+                    foreach (var bc in pick.model.GetComponentsInChildren<BoxCollider>())
+                    {
+                        Vector3 c = bc.bounds.center;
+                        if ((c - pick.transform.position).sqrMagnitude < 9f)
+                            near.Add($"{c - pick.model.position:0.00} size {bc.bounds.size:0.00}");
+                    }
+                    var frame = pick.transform.parent != null ? pick.transform.parent.parent : null;
+                    Debug.Log($"[Ranch] seat still {label}: seat at {pick.transform.position - pick.model.position:0.00} from the model, frame {(frame != null ? frame.name : "-")} " +
+                              $"{(frame != null ? (frame.position - pick.model.position).ToString("0.00") + " " + frame.rotation.eulerAngles.ToString("0") : "")}; its boxes within 3 m: {string.Join("; ", near)}");
                     // and from over the shoulder, so the seat and the room round it show
                     cam.transform.position = player.view.position - face * 1.6f + Vector3.up * 0.9f;
                     cam.transform.LookAt(player.view.position + face * 1.5f - Vector3.up * 0.6f);
