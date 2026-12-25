@@ -10,7 +10,7 @@ namespace Ranch.EditorTools
     /// </summary>
     public class MemoryTextureRules : AssetPostprocessor
     {
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
         public override int GetPostprocessOrder() => 1000;
 
         void OnPreprocessTexture()
@@ -18,7 +18,8 @@ namespace Ranch.EditorTools
             if (!assetPath.StartsWith("Assets/")) return;
             var ti = (TextureImporter)assetImporter;
             bool kind = ti.textureType == TextureImporterType.Default || ti.textureType == TextureImporterType.NormalMap;
-            bool want = kind && ti.mipmapEnabled && !assetPath.Contains("/Fonts/");
+            bool sign = World.EditorTools.WorldImportRules.IsSignText(System.IO.Path.GetFileNameWithoutExtension(assetPath));
+            bool want = kind && ti.mipmapEnabled && !assetPath.Contains("/Fonts/") && !sign;   // B1450: sign words stay full size
             if (ti.streamingMipmaps != want) ti.streamingMipmaps = want;
         }
     }

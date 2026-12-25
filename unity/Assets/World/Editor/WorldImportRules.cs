@@ -50,6 +50,18 @@ namespace World.EditorTools
                 ti.textureCompression = TextureImporterCompression.CompressedHQ;
                 ti.maxTextureSize = 8192;         // 4 x 50 name cells, 2048 x 5120 (B674 city landmarks, then 183 names)
             }
+            if (IsSignText(file))
+            {
+                // B1450 (user, Android photo: road signpost words a blur even up close): the low-memory steps raise
+                // the global texture limit to 3 or 4 (an eighth or a sixteenth of the size) and streaming may keep
+                // only small copies loaded, which wiped out the letters. Baked sign lettering keeps its full size on
+                // every device, iOS and Android alike; MemoryTextureRules leaves these out of streaming.
+                ti.ignoreMipmapLimit = true;
+                ti.streamingMipmaps = false;
+                ti.anisoLevel = 9;
+                ti.mipMapBias = -0.5f;                          // a touch sharper at a slant, before the next mip
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+            }
             if (file.EndsWith("_atlas"))
             {
                 ti.wrapMode = TextureWrapMode.Clamp;
@@ -59,6 +71,36 @@ namespace World.EditorTools
                 ti.alphaTestReferenceValue = 0.4f;
                 ti.anisoLevel = 2;
             }
+        }
+
+        /// <summary>Textures that carry baked sign lettering (B1450): shop and landmark name boards, road signs.</summary>
+        public static readonly string[] SignTextures =
+        {
+            ArtRoot + "Textures/Town/town_sign_diff.png",
+            ArtRoot + "Textures/Town/town_roadsign_diff.png",
+        };
+
+        public static bool IsSignText(string file) => file == "town_sign_diff" || file == "town_roadsign_diff";
+
+        /// <summary>Build check (B1450): every sign texture is imported at full size on every device (no global
+        /// texture limit, no streaming), so its words stay crisp. Returns what is wrong, or an empty list.</summary>
+        public static System.Collections.Generic.List<string> SignTextureFailures()
+        {
+            var bad = new System.Collections.Generic.List<string>();
+            foreach (var path in SignTextures)
+            {
+                var ti = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (ti == null) { bad.Add(path + ": missing"); continue; }
+                if (!ti.ignoreMipmapLimit) bad.Add(path + ": shrinks with the low-memory texture limit");
+                if (ti.streamingMipmaps) bad.Add(path + ": streamed (may load only a small copy)");
+                foreach (var platform in new[] { "iPhone", "Android" })
+                {
+                    var ps = ti.GetPlatformTextureSettings(platform);
+                    if (ps.overridden && ps.maxTextureSize < ti.maxTextureSize)
+                        bad.Add(path + ": " + platform + " override caps it at " + ps.maxTextureSize);
+                }
+            }
+            return bad;
         }
 
         void OnPreprocessModel()
