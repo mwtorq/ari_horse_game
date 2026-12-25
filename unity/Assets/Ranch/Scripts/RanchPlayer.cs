@@ -205,7 +205,7 @@ namespace Ranch
                 pitch = Mathf.Clamp(pitch - lookSmoothed.y * lookDegreesPerInch * 0.8f, -65f, 70f);
             }
             ApplyLook();
-            // Seated on a chair or bench (B1333): look round, push to stand.
+            // Seated on a chair or bench (B1439): look round, push to stand.
             if (sitting) { SitStep(move); return; }
 
             // Move: dead zone, then walk up to 60% push and ease into a run by full push.

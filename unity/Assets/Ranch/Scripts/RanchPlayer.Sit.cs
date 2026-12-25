@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Ranch
 {
-    /// <summary>Sitting down (user, Dec 25, 2026, B1333: "Person should be able to sit in chairs/on benches. Button to
+    /// <summary>Sitting down (user, Dec 25, 2026, B1439: "Person should be able to sit in chairs/on benches. Button to
     /// sit."). On foot, a Sit button shows while a chair, bench, stool, sofa, couch, settee, pew or seat is within reach
     /// in front of you, anywhere in the game: the ranch house and porch, the town, the city and its interiors, parks,
     /// the theater and the lodgings. You turn and sit down on it, facing out from it, and the view drops to seated eye
@@ -56,7 +56,7 @@ namespace Ranch
             bool any = false;
             foreach (var r in seat.GetComponentsInChildren<Renderer>())
             {
-                if (!r.enabled || r is ParticleSystemRenderer) continue;
+                if (!r.enabled) continue;
                 if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
             }
             if (any) return true;

@@ -337,7 +337,7 @@ namespace Ranch.EditorTools
         /// <summary>Head carriage stills (user, Dec 23: "Horse head still at weird angles"): the first ranch horse seen
         /// from the front, posed by each clip at the moment the old idle turned the head furthest (1.4 s), and in the
         /// walk and gallop. ranch-head-idle-old shows the model's own idle, for comparison.</summary>
-        /// <summary>Sitting down (B1333): which chairs and benches in the game can be sat on (named as seats, with a
+        /// <summary>Sitting down (B1439): which chairs and benches in the game can be sat on (named as seats, with a
         /// collider), logged by name, and the seated view from a few of them.</summary>
         static void SeatShots(Camera cam, string dir)
         {
