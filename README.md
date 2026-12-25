@@ -266,6 +266,8 @@ Farther out:
   The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
   In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
   The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
+  Its back bar holds rows of green, amber, clear and ruby bottles under a green OLD HORSESHOE board with gilt letters, and the bar stools stand on three legs with brass foot rings beside a brass foot rail.
+  Iron lanterns with glass sides and pointed caps hang from the beams.
   The Sports Center arena has folding seats with backs on stems in its stands and a colored ribbon board around the drum.
   The Police Station front desk has a panelled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
   The police front desk screen, the police entrance glass and the Sports Center trophy case are now clear glass you can see through.
