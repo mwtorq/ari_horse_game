@@ -146,16 +146,18 @@ namespace Ranch.EditorTools
             {
                 worldBuild.Invoke(null, new object[] { scene });
                 // With the world present the ranch edge no longer applies: the world has its own walls at
-                // the map edge (about 3900 m), and the view has to reach across it.
+                // the map edge, and the view has to reach across it. The round limit must take in the square
+                // world's corners too (B1250; user, Dec 25: by Westgate Mall in the far north-east corner, 5.6 km
+                // out, steps were set back): 9 km a side puts a corner 6.4 km from the middle, so 6600 m.
                 foreach (var pl in UnityEngine.Object.FindObjectsByType<Ranch.RanchPlayer>(FindObjectsSortMode.None))
                 {
                     pl.boundsCenter = Vector3.zero;
-                    pl.boundsRadius = 5500f;
+                    pl.boundsRadius = 6600f;
                 }
                 foreach (var hs in UnityEngine.Object.FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None))
                 {
                     hs.boundsCenter = Vector3.zero;
-                    hs.boundsRadius = 5500f;
+                    hs.boundsRadius = 6600f;
                 }
                 foreach (var c in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) c.farClipPlane = 3000f;
                 // Farm owners and show hosts stand at their places in the world (people thread's placer).

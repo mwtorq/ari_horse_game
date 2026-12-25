@@ -68,6 +68,7 @@ namespace Ranch
         public void Forget(RanchHorse h) { if (h != null && lastMount == h && mount != h) lastMount = null; }
         bool swam;
         float swimNoteAt;
+        float iceNoteAt;
         /// <summary>True while the player is on a horse.</summary>
         public bool Riding => mount != null;
 
@@ -167,6 +168,19 @@ namespace Ranch
             }
             if (mount != null) { UpdateRiding(move, look, dt); return; }
             FindNearHorse();
+            // Over a low fence, a log or a rock on foot (B1220): Jump shows while one is just ahead.
+            if (hopping) { HopStep(dt); return; }
+            if (Time.time >= hopCheckAt)
+            {
+                hopCheckAt = Time.time + 0.15f;
+                hopReady = !Swimming && leading == null && body.isGrounded && !RanchMap.IsOpen && FindHop(out hopLand, out hopHeight);
+            }
+            if (Input.GetKeyDown(KeyCode.Space)) hopAsk = true;
+            if (hopAsk)
+            {
+                hopAsk = false;
+                if (hopReady && FindHop(out hopLand, out hopHeight)) StartHop();
+            }
 
             // Look: finger travel in inches, a little faster for quick flicks, lightly smoothed.
             float dpi = GameScreen.dpi > 1f ? GameScreen.dpi : 326f;
@@ -212,6 +226,8 @@ namespace Ranch
             // Water: wading slows you; past swimming depth you float at the surface and swim.
             float sea = RanchWater.SurfaceDepth(transform.position);
             bool swim = sea > RanchWater.SwimDepth;
+            // The water's own surface: the sea's at 0, or a lake's, a river's or a pond's inland (B1222).
+            float surface = Mathf.Max(0f, RanchWater.Surface(transform.position));
             // A steep bank must not trap a swimmer, and the bank goes on above the waterline: the easy climb lasts a
             // few seconds after the last water.
             if (sea > 0.05f) wetUntil = Time.time + 4f;
@@ -224,6 +240,14 @@ namespace Ranch
             speed = swim || underSea ? Mathf.Min(speed, RanchWater.SwimSpeed) : speed * RanchWater.Slow(sea);
             Vector3 wish = push > 0.001f ? transform.forward * Mathf.Sign(move.y) * speed : Vector3.zero;
             float rate = wish.sqrMagnitude > velocity.sqrMagnitude ? acceleration : braking;
+            // Ice (the frozen lake, the ponds in winter): little grip, so you get going slowly, take a long time to
+            // stop, and slide on the way you were going when you turn (B1221).
+            float grip = !swim && !underSea && body.isGrounded ? Rider.Footing.Grip(transform.position, transform) : 1f;
+            if (grip < 1f)
+            {
+                rate *= grip;
+                if (Time.time > iceNoteAt) { iceNoteAt = Time.time + 90f; Say("Ice! It is slippery: go easy, and start slowing down early."); }
+            }
             velocity = Vector3.MoveTowards(velocity, wish, rate * dt);
 
             // follow the ground down slopes instead of running off them (B518)
@@ -236,9 +260,9 @@ namespace Ranch
                 // Chest at the surface (the sea is at height 0), with a slow bob; never down to the sea bed.
                 // With the scuba set (B108) the Dive and Up buttons take the swimmer under, down to the sea bed
                 // or the dive limit, whichever comes first.
-                float deepest = Mathf.Max(0f, Mathf.Min(RanchWater.DiveLimit, sea - SwimChest - 0.4f));
+                float deepest = surface > 0.3f ? 0f : Mathf.Max(0f, Mathf.Min(RanchWater.DiveLimit, sea - SwimChest - 0.4f));
                 diveDepth = Mathf.Clamp(diveDepth + diveDir * 1.6f * dt, 0f, deepest);
-                float level = -SwimChest - diveDepth + Mathf.Sin(Time.time * 2.2f) * 0.04f;
+                float level = surface - SwimChest - diveDepth + Mathf.Sin(Time.time * 2.2f) * 0.04f;
                 fallSpeed = Mathf.Clamp((level - transform.position.y) * 4f, -2.5f, 2.5f);
             }
             if (underSea)
@@ -259,7 +283,7 @@ namespace Ranch
             Vector3 moved = transform.position - before;
             moved.y = 0f;
             // Pushing at the shore and getting nowhere: step up onto the bank ahead, no jump and no button (B325).
-            bool stalled = dt > 0f && Time.time < wetUntil && transform.position.y < 1f && wish.sqrMagnitude > 0.25f && moved.magnitude / dt < wish.magnitude * 0.3f;
+            bool stalled = dt > 0f && Time.time < wetUntil && transform.position.y < surface + 1f && wish.sqrMagnitude > 0.25f && moved.magnitude / dt < wish.magnitude * 0.3f;
             shoreStall = stalled ? shoreStall + dt : 0f;
             if (shoreStall > 0.45f && RanchWater.ShoreAhead(transform.position, wish, out Vector3 bank))
             {
@@ -316,6 +340,96 @@ namespace Ranch
             }
             if (hasMoved) hintAlpha = Mathf.MoveTowards(hintAlpha, 0f, Time.deltaTime * 0.8f);
         }
+
+        // ------------------------------------------------------------------ jumping on foot (B1220)
+        // User, Dec 25: "person needs to be able to jump over obstacles". Facing something knee to chest high (a
+        // fence rail, a log, a rock, a hay bale) with room to land past it, the Jump button shows; it carries you
+        // over in one arc, a quick hop for something low and a slower vault for a fence. Walls, horses, people and
+        // anything taller stay in the way.
+        const float MaxHop = 1.25f;                // the top rail of a paddock fence
+        bool hopping, hopReady, hopAsk, hopHeld;
+        float hopClock, hopTime, hopPeak, hopHeight, hopCheckAt;
+        Vector3 hopFrom, hopLand;
+
+        bool FindHop(out Vector3 land, out float top)
+        {
+            land = Vector3.zero;
+            top = 0f;
+            Vector3 feet = transform.position;
+            Vector3 fwd = transform.forward;
+            fwd.y = 0f;
+            if (fwd.sqrMagnitude < 1e-4f) return false;
+            fwd.Normalize();
+            // Knee high first, then waist high for a fence whose low rails leave gaps.
+            if (!Physics.SphereCast(feet + Vector3.up * 0.35f, 0.12f, fwd, out RaycastHit hit, 1.6f, ~0, QueryTriggerInteraction.Ignore)
+                && !Physics.SphereCast(feet + Vector3.up * 0.85f, 0.12f, fwd, out hit, 1.6f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            var c = hit.collider;
+            if (c is TerrainCollider || c.transform.IsChildOf(transform) || c.GetComponentInParent<RanchHorse>() != null
+                || c.GetComponentInParent<CharacterController>() != null) return false;
+            // Feel along the top from above until the ground shows again on the far side.
+            float face = hit.distance + 0.12f, past = -1f, topY = float.MinValue;
+            for (float k = 0.02f; k <= 1.6f; k += 0.08f)
+            {
+                Vector3 p = feet + fwd * (face + k) + Vector3.up * 2.2f;
+                if (!Physics.Raycast(p, Vector3.down, out RaycastHit dn, 3.2f, ~0, QueryTriggerInteraction.Ignore)) return false;
+                if (dn.collider is TerrainCollider || dn.point.y < feet.y + 0.2f) { past = k; break; }
+                topY = Mathf.Max(topY, dn.point.y);
+            }
+            if (past < 0f || topY == float.MinValue) return false;
+            top = topY - feet.y;
+            if (top < 0.25f || top > MaxHop) return false;
+            // Land half a meter past the far side, on ground not much higher or lower, with room to stand.
+            Vector3 lp = feet + fwd * (face + past + 0.55f);
+            if (!Physics.Raycast(lp + Vector3.up * 1.6f, Vector3.down, out RaycastHit g, 3.6f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            if (g.point.y < feet.y - 1.2f || g.point.y > feet.y + 0.4f) return false;
+            land = g.point + Vector3.up * 0.05f;
+            var cc = body != null ? body : GetComponent<CharacterController>();
+            float r = cc != null ? cc.radius : 0.3f, tall = cc != null ? cc.height : 1.8f;
+            if (Physics.CheckCapsule(land + Vector3.up * (r + 0.08f), land + Vector3.up * Mathf.Max(r + 0.1f, tall - r), r * 0.9f, ~0, QueryTriggerInteraction.Ignore))
+                return false;
+            return RanchWater.SurfaceDepth(land) < RanchWater.WadeDepth;     // not into deep water
+        }
+
+        void StartHop()
+        {
+            hopping = true;
+            hopClock = 0f;
+            hopFrom = transform.position;
+            hopTime = 0.55f + 0.32f * hopHeight;
+            // The feet clear the top by a hand's width at the middle of the arc.
+            hopPeak = Mathf.Max(0.3f, hopFrom.y + hopHeight + 0.22f - (hopFrom.y + hopLand.y) * 0.5f);
+            body.enabled = false;
+            hopReady = false;
+        }
+
+        void HopStep(float dt)
+        {
+            hopClock += dt;
+            float t = Mathf.Clamp01(hopClock / hopTime);
+            Vector3 p = Vector3.Lerp(hopFrom, hopLand, t);
+            p.y += 4f * hopPeak * t * (1f - t);
+            transform.position = p;
+            if (view != null)
+            {
+                // A small dip of the head on take-off and landing, as the knees bend.
+                Vector3 lp = view.localPosition;
+                float bend = Mathf.Max(0f, 1f - t * 6f) + Mathf.Max(0f, t * 6f - 5f);
+                lp.y = (baseEye < 0f ? eyeHeight : baseEye) - 0.08f * bend;
+                view.localPosition = lp;
+            }
+            if (t < 1f) return;
+            hopping = false;
+            body.enabled = true;
+            fallSpeed = -2f;
+            Vector3 fwd = transform.forward;
+            fwd.y = 0f;
+            velocity = fwd.normalized * Mathf.Min(velocity.magnitude, walkSpeed);
+            hopCheckAt = Time.time + 0.3f;
+        }
+
+        /// <summary>Where the on-foot Jump button sits: the riding Jump's place, or the column left of it when a
+        /// horse's or a station's buttons fill the right-hand column.</summary>
+        Rect HopRect() => nearHorse != null || nearStation != null ? RanchHud.ActionSlot(2, 1) : RanchHud.JumpSlot;
 
         // ------------------------------------------------------------------ riding
         void FindNearHorse()
@@ -532,7 +646,7 @@ namespace Ranch
             Vector3 went = mountNow - mountWas;
             went.y = 0f;
             mountWas = mountNow;
-            bool held = dt > 0f && mount.AtWater && mountNow.y < 1f && mount.Gait > 0 && !mount.Jumping && went.magnitude / dt < 0.35f;
+            bool held = dt > 0f && mount.AtWater && mountNow.y < Mathf.Max(0f, RanchWater.Surface(mountNow)) + 1f && mount.Gait > 0 && !mount.Jumping && went.magnitude / dt < 0.35f;
             shoreStall = held ? shoreStall + dt : 0f;
             if (shoreStall > 0.7f)
             {
@@ -708,6 +822,7 @@ namespace Ranch
             if (quests != null && quests.Over(gui)) return true;
             if (show != null && show.Over(gui)) return true;
             if (race != null && race.Over(gui)) return true;
+            if (mount == null && hopReady && !hopping && HopRect().Contains(gui)) return true;
             if (mount == null && nearHorse == null && nearStation == null && leading == null) return false;
             if (mount == null && nearHorse != null && nearStation != null && StationSideRect().Contains(gui)) return true;
             for (int i = 0; i < 5; i++) if (ActionRect(i).Contains(gui)) return true;
@@ -1157,6 +1272,13 @@ namespace Ranch
             // A horse on the lead: the button stays up wherever you walk.
             if (leading != null && leading.Leader != transform) leading = null;       // the rope slipped
             if (leading != null && mount == null && Ranch.RanchHud.Button(ActionRect(4), "Let go", buttonStyle)) LetGo();
+            if (mount == null && hopReady && !hopping && !Swimming && leading == null)
+            {
+                // On the touch itself, like the riding Jump (B621).
+                bool hop = Ranch.RanchHud.RepeatButton(HopRect(), "Jump", buttonStyle);
+                if (hop && !hopHeld) { hopHeld = true; hopAsk = true; }
+                else if (!hop && Event.current.type == EventType.Repaint) hopHeld = false;
+            }
             // The pump, hay and grain stand beside the stalls and the trough, so a horse is often within reach
             // too. Its buttons used to take the station's place, and the pump could not be worked (B414). With
             // both in reach the station's button sits beside the horse's.

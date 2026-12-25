@@ -16,13 +16,18 @@ namespace HorseChapter.UiLook
     public static class HudSpace
     {
         struct Placed { public Rect from, to; }
+        struct Words_ { public Rect at; public string text; }
 
         static readonly List<Rect> buttons = new List<Rect>();
         static readonly List<Rect> building = new List<Rect>();
         static readonly List<Placed> moved = new List<Placed>();
+        // Words already written this frame: later words keep off them too (text on text, B1233).
+        static readonly List<Words_> written = new List<Words_>();
+        static readonly List<(string text, Rect from, Vector2 by)> shifted = new List<(string, Rect, Vector2)>();
         static int frame = -1;
+        static EventType lastType = EventType.Repaint;
 
-        /// <summary>Words that still sit on a button after placing, "text (where)", for the HUD stills (B1232).</summary>
+        /// <summary>Words that still sit on a button or on other words after placing, "text (where)", for the HUD stills (B1232).</summary>
         public static readonly List<string> Overlaps = new List<string>();
 
         /// <summary>Words that were moved off a button this run, for the HUD stills' log.</summary>
@@ -32,18 +37,21 @@ namespace HorseChapter.UiLook
         {
             // A new frame: the buttons of the last frame are where the buttons are (IMGUI draws each screen in
             // turn, so a label drawn before a button of a later screen still knows where that button is).
+            // Each pass over the screens (layout, then drawing) places its words afresh.
+            var type = Event.current != null ? Event.current.type : EventType.Repaint;
+            if (type != lastType) { lastType = type; moved.Clear(); written.Clear(); shifted.Clear(); }
             if (frame == Time.frameCount) return;
             frame = Time.frameCount;
             if (building.Count > 0) { buttons.Clear(); buttons.AddRange(building); }
             building.Clear();
-            moved.Clear();
+            moved.Clear(); written.Clear(); shifted.Clear();
         }
 
         /// <summary>Editor HUD stills: forget everything and start a frame drawn by hand.</summary>
-        public static void BeginStill() { buttons.Clear(); building.Clear(); moved.Clear(); frame = Time.frameCount; }
+        public static void BeginStill() { buttons.Clear(); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); frame = Time.frameCount; }
 
         /// <summary>Editor HUD stills: the buttons found by the first pass count for the second.</summary>
-        public static void NextPass() { buttons.Clear(); buttons.AddRange(building); building.Clear(); moved.Clear(); }
+        public static void NextPass() { buttons.Clear(); buttons.AddRange(building); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); }
 
         static bool Plain => GUI.matrix.isIdentity && GUIUtility.GUIToScreenPoint(Vector2.zero).sqrMagnitude < 0.01f;
 
@@ -72,6 +80,32 @@ namespace HorseChapter.UiLook
             }
             return false;
         }
+
+        // Other words already written this frame that these words would cover. The same words a few pixels
+        // away are their own drop shadow, and are left alone.
+        static bool OnWords(Rect box, string text)
+        {
+            if (text == null) return false;
+            foreach (var w in written)
+            {
+                if (w.text == text || !w.at.Overlaps(box)) continue;
+                Rect o = Rect.MinMaxRect(Mathf.Max(w.at.xMin, box.xMin), Mathf.Max(w.at.yMin, box.yMin), Mathf.Min(w.at.xMax, box.xMax), Mathf.Min(w.at.yMax, box.yMax));
+                float least = Mathf.Min(w.at.width * w.at.height, box.width * box.height);
+                if (o.width * o.height > least * 0.2f && o.height > 3f) return true;
+            }
+            return false;
+        }
+
+        static bool OnWordsAt(Rect box, string text, out Rect at)
+        {
+            at = default;
+            if (text == null) return false;
+            foreach (var w in written)
+                if (w.text != text && w.at.Overlaps(box)) { at = w.at; return OnWords(box, text); }
+            return false;
+        }
+
+        static bool Taken(Rect box, string text) => OnButton(box, out _) || OnWords(box, text);
 
         static Rect Middle => new Rect(GameScreen.width * 0.3f, GameScreen.height * 0.3f, GameScreen.width * 0.4f, GameScreen.height * 0.4f);
 
@@ -121,14 +155,23 @@ namespace HorseChapter.UiLook
             foreach (var m in moved)
                 if (m.from.Contains(r.center) && m.from.Overlaps(r))
                 { r.position += m.to.position - m.from.position; break; }
+            // A drop shadow follows its words: the same text a few pixels away moves the same way.
+            foreach (var sh in shifted)
+                if (sh.text == text && Mathf.Abs(sh.from.x - r.x) < 6f && Mathf.Abs(sh.from.y - r.y) < 6f)
+                { r.position += sh.by; return r; }
             var words = Words(r, text, style);
-            if (!OnButton(words, out _)) return r;
-            if (!Movable(r)) { Note(text, words); return r; }
+            if (!Plain) return r;
+            if (!Taken(words, text)) { Write(words, text); return r; }
+            if (!Movable(r)) { Note(text, words); Write(words, text); return r; }
             var to = Free(r, words, text, style);
             var now = Words(to, text, style);
-            if (OnButton(now, out _)) Note(text, now); else Moves++;
+            if (Taken(now, text)) Note(text, now); else Moves++;
+            if (to != r) shifted.Add((text, r, to.position - r.position));
+            Write(now, text);
             return to;
         }
+
+        static void Write(Rect at, string text) { if (written.Count < 200) written.Add(new Words_ { at = at, text = text }); }
 
         static void Note(string text, Rect at)
         {
@@ -143,8 +186,8 @@ namespace HorseChapter.UiLook
         {
             bool wasMiddle = r.Overlaps(Middle);
             Rect Test(Rect c) => text == null ? c : Words(c, text, style);
-            bool Clear(Rect c) => Allowed(c, wasMiddle) && !OnButton(Test(c), out _);
-            if (OnButton(words, out var b))
+            bool Clear(Rect c) => Allowed(c, wasMiddle) && !OnButton(Test(c), out _) && !OnWords(Test(c), text);
+            if (OnButton(words, out var b) || OnWordsAt(words, text, out b))
             {
                 // Narrow: keep the side of the rect away from the button.
                 var left = Rect.MinMaxRect(r.xMin, r.yMin, b.xMin - 6f, r.yMax);

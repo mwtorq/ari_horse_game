@@ -66,11 +66,11 @@ namespace HorseChapter.UiLook.EditorTools
                     catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
                     finally { try { panel.show(false); } catch { } GameScreen.StopSimulating(); }
                 }
-            Debug.Log($"[HUD] words moved off buttons: {HudSpace.Moves}; words still on a button: {HudSpace.Overlaps.Count}");
+            Debug.Log($"[HUD] words moved off buttons or other words: {HudSpace.Moves}; words still covering: {HudSpace.Overlaps.Count}");
             if (HudSpace.Overlaps.Count > 0)
             {
-                foreach (var o in HudSpace.Overlaps) Debug.LogError("[HUD] words sit on a button: " + o);
-                throw new HudOverflowException(HudSpace.Overlaps.Count + " text(s) sit on a button, first: " + HudSpace.Overlaps[0]);
+                foreach (var o in HudSpace.Overlaps) Debug.LogError("[HUD] words sit on a button or on other words: " + o);
+                throw new HudOverflowException(HudSpace.Overlaps.Count + " text(s) sit on a button or on other words, first: " + HudSpace.Overlaps[0]);
             }
             if (TooMuch.Count > 0)
             {
