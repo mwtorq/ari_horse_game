@@ -6777,8 +6777,32 @@ def old_town_in(m):
     m.box("t_wood_old", (3.0, y1 - 1.25, F + 1.13), (7.2, 0.9, 0.06))
     for k in range(5):
         m.cyl("g_gold", (0.6 + k * 1.2, y1 - 1.35, F + 1.16), 0.04, 0.4, sides=6)
-        m.cyl("t_wood", (0.6 + k * 1.2, y1 - 2.0, F), 0.2, 0.75, sides=10)
-    shelves(m, 3.0, y1 - 0.25, F + 1.2, w=6.0, h=1.8, axis='x', seed=501, n=3)
+        sx_, sy_ = 0.6 + k * 1.2, y1 - 2.0                         # B1271: bar stools on three legs (were stumps)
+        m.cyl("t_wood", (sx_, sy_, F + 0.72), 0.19, 0.06, sides=14)
+        for q in range(3):
+            a_ = 2 * math.pi * q / 3 + 0.3
+            rod(m, "t_wood_old", (sx_ + math.cos(a_) * 0.17, sy_ + math.sin(a_) * 0.17, F),
+                (sx_ + math.cos(a_) * 0.1, sy_ + math.sin(a_) * 0.1, F + 0.72), 0.025, sides=6)
+        m.cyl("g_gold", (sx_, sy_, F + 0.27), 0.15, 0.025, sides=12)                         # brass foot ring
+    m.cyl("g_gold", (-0.55, y1 - 1.62, F + 0.2), 0.03, 7.1, sides=8, rot=RY(90))            # brass foot rail along the bar
+    for k in range(5):
+        m.box("g_gold", (-0.3 + k * 1.65, y1 - 1.6, F + 0.12), (0.04, 0.06, 0.18))
+    shelves(m, 3.0, y1 - 0.25, F + 1.2, w=6.0, h=1.8, axis='x', seed=501, n=3, goods=False)
+    import random as _r                                            # B1271: a back bar of bottles, not shop boxes
+    rb = _r.Random(1271)
+    for j in range(3):
+        zz = F + 1.2 + 0.12 + j * (1.8 - 0.1) / 3
+        u = -2.85
+        while u < 2.8:
+            bm_ = rb.choice(("t_green", "t_green", "g_tan", "g_tan", "t_pane", "t_red", "g_black"))
+            r_, bh = rb.uniform(0.035, 0.05), rb.uniform(0.22, 0.32)
+            px = 3.0 + u + r_
+            m.cyl(bm_, (px, y1 - 0.3, zz), r_, bh * 0.66, sides=6)
+            m.cyl(bm_, (px, y1 - 0.3, zz + bh * 0.66), r_, bh * 0.14, sides=6, r1=r_ * 0.35)
+            m.cyl(bm_, (px, y1 - 0.3, zz + bh * 0.8), r_ * 0.35, bh * 0.2, sides=6)
+            if rb.random() < 0.5:
+                m.box("g_cream", (px, y1 - 0.3 - r_, zz + bh * 0.33), (r_ * 1.4, 0.004, bh * 0.25))   # a label
+            u += 2 * r_ + rb.uniform(0.02, 0.06)
     m.box("t_stone", (x0 + 0.5, -1.0, F + 1.0), (1.0, 2.6, 2.0))           # the fireplace
     m.box("g_black", (x0 + 1.0, -1.0, F + 0.5), (0.04, 1.4, 0.9))
     m.cyl("g_orange", (x0 + 0.8, -1.0, F + 0.1), 0.25, 0.4, sides=8, r1=0.02)
@@ -6794,15 +6818,23 @@ def old_town_in(m):
     stair(m, x1 - 1.0, y0 + 0.6, F, F + BAYm, w=1.2, axis='y', sgn=1, mat="t_wood_old", rail="t_wood")
     # realism pass: the tavern's sign over the bar, ceiling beams, lanterns, barrels, a horseshoe over the
     # fireplace, logs, mugs on the bar, candles on the tables, a painting and a rug by the fire
-    m.box("t_wood_old", (3.0, y1 - 0.06, F + 3.3), (5.0, 0.06, 0.55))
-    text(m, "OLD HORSESHOE", 3.0, y1 - 0.1, F + 3.3, 0.26, "g_gold", depth=0.01)
+    m.box("t_wood_old", (3.0, y1 - 0.06, F + 3.3), (5.2, 0.06, 0.65))      # B1271: a green board, readable gilt letters
+    m.box("t_green", (3.0, y1 - 0.1, F + 3.3), (4.9, 0.03, 0.5))
+    text(m, "OLD HORSESHOE", 3.0, y1 - 0.13, F + 3.3, 0.26, "g_gold", depth=0.01)
     for k in range(5):
         m.box("t_wood_old", (x0 + 1.0 + k * (x1 - x0 - 2.0) / 4, 0, F + BAYm + 0.44), (0.3, y1 - y0 - 0.2, 0.3))
     for k in range(3):
         lx = -4.0 + k * 3.0
         m.beam("t_iron", (lx, -1.0, F + BAYm + 0.6), (lx, -1.0, F + BAYm - 0.7), 0.01)
-        m.box("g_black", (lx, -1.0, F + BAYm - 0.85), (0.25, 0.25, 0.3))
-        m.box("lamp_bulb", (lx, -1.0, F + BAYm - 0.85), (0.17, 0.27, 0.2))
+        zl = F + BAYm - 0.85                                       # B1271: iron lanterns with glass sides and a cap
+        m.box("lamp_bulb", (lx, -1.0, zl), (0.12, 0.12, 0.2))
+        for ex in (-1, 1):
+            for ey in (-1, 1):
+                m.box("g_black", (lx + ex * 0.12, -1.0 + ey * 0.12, zl), (0.025, 0.025, 0.32))
+        m.box("lamp_glass", (lx, -1.0, zl), (0.22, 0.22, 0.28))
+        m.box("g_black", (lx, -1.0, zl - 0.17), (0.28, 0.28, 0.03))
+        m.cyl("g_black", (lx, -1.0, zl + 0.15), 0.21, 0.12, sides=4, r1=0.03, rot=RZ(45))
+        m.cyl("g_black", (lx, -1.0, zl + 0.29), 0.04, 0.05, sides=8)
     for k in range(3):                                                    # barrels by the bar
         m.cyl("t_wood_old", (7.8, y1 - 2.4 - k * 0.9, F), 0.38, 0.9, sides=12)
         m.cyl("t_iron", (7.8, y1 - 2.4 - k * 0.9, F + 0.2), 0.39, 0.05, sides=12)

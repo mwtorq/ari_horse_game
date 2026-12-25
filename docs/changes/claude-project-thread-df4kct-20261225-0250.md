@@ -1,0 +1,2 @@
+## backlog: Open
+| B1271 | Old Horseshoe tavern: back bar of bottles (was shop boxes), green sign board with readable gilt letters, three-legged bar stools with brass foot rings (were stumps), brass foot rail, iron lanterns with glass sides and caps (were black boxes) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Next-weakest interior pass at full pace | B760 |
