@@ -185,6 +185,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 5:23 PM CST (B1190):** "Vary font and design of all shop and business signs", "Outside and inside signs": every shop and business sign has its own lettering and paint that suit its trade, outside and inside, and no two shops share a font and paint;
   this replaces Signika on shop signs (B700),
   while menus, buttons, HUD text and road, place and street signs stay in Signika.
+- Dec 24, 7:22 PM CST (B1190, B1193): shop, business and landmark signs use only distinctive display fonts that suit each trade (western wood type, storefront, script, deco, enamel),
+  never a plain, generic or typewriter-like face such as Courier (user: "fonts being used on signage are not good - should not be things like Courier, should be more unique fonts only");
+  all stay free (SIL OFL or Apache 2.0).
 
 ## 5. World map and places
 
@@ -523,6 +526,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24 (B758):** "After 8pm the \"camp here\" button is in basically the middle of the screen": the world's evening buttons ("Stay the night", "Camp here") go in the right-hand action column above the riding buttons, not on the left edge mid-screen.
 - **Dec 24, 5:24 PM (B1190):** shop and business signs, inside and outside, use varied free fonts and designs, so each place has its own look; this replaces the B700 rule for signs only, and all game and menu text (UI) stays Signika.
 - **Dec 24 (B1170):** every HUD icon, box and bar is drawn through RanchHud.Shape, which draws nothing while a full-screen page (menu, map) covers the HUD, so no money or gem shapes show through.
+- **Dec 25 (B1220):** "person needs to be able to jump over obstacles": on foot you can jump over low fences, logs, rocks and bales; the Jump button shows only while one is just ahead, so the on-foot screen keeps only Menu, the three dots and Bag as fixed buttons.
+- **Dec 25 (B1221):** "icy textures should be slippery": on ice, on foot and riding, there is less grip, slower stops and a slide when turning.
+- **Dec 25 (B1222):** "walking on water should not be allowed": every lake, river, creek and pond is water you wade or swim in, never a floor to walk across; frozen ponds in winter are ice you can walk on.
 
 ## 9. Horse care and needs
 

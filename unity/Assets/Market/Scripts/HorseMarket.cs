@@ -180,14 +180,14 @@ namespace Market
             return new[]
             {
                 n != null ? Mathf.Clamp01(n.speed) : 0.5f, n != null ? Mathf.Clamp01(n.jumping) : 0.5f,
-                HorseStats.Turn(h), HorseStats.Obedience(h), HorseStats.Calm(h),
+                HorseStats.Turn(h), HorseStats.Obedience(h), HorseStats.Calm(h), HorseStats.DressageSkill(h),
             };
         }
 
         /// <summary>
         /// What the horse could be sold for. It starts below what was paid (a dealer's cut) and climbs with the
         /// horse's stats, so a horse you have brought on is worth more than it cost. A horse that cost nothing
-        /// (caught, born or given) is priced from half its breed's catalog price. A foal is worth half until grown.
+        /// (caught, born or given) is priced from half its breed's catalog price, or more for a rare breed (B1310). A foal is worth half until grown.
         /// </summary>
         public static int Worth(RanchHorse h)
         {
@@ -197,7 +197,11 @@ namespace Market
             float list = cat != null ? cat.price : 300;
             // Capped at the dearest the breed now sells for, so a horse bought before the Dec 24 price cut (B1131)
             // doesn't sell for more than a new one costs.
-            float basis = paid > 0 ? Mathf.Min(paid, list * 1.1f) : list * 0.5f;
+            // A horse that cost nothing (tamed from the wild, born or given) sells from half its breed's price, and a
+            // rare breed's from nine tenths of it plus 150, so a rare wild horse always fetches more than a common one
+            // (user, Dec 24: "rare wild horse breeds should sell for more", B1310).
+            float basis = paid > 0 ? Mathf.Min(paid, list * 1.1f)
+                : cat != null && !IsCommon(cat.name) ? list * 0.9f + 150f : list * 0.5f;
             var st = Stats(h);
             float avg = 0f;
             foreach (float v in st) avg += v;
