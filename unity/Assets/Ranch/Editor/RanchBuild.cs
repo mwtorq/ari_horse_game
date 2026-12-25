@@ -381,12 +381,10 @@ namespace Ranch.EditorTools
                 Transform keepViewParent = player.view.parent;
                 Vector3 keepViewLocal = player.view.localPosition;
                 Quaternion keepViewRot = player.view.localRotation;
-                if (keepViewParent != player.transform)
-                {
-                    player.view.SetParent(player.transform, false);
-                    player.view.localPosition = new Vector3(0f, 1.6f, 0f);
-                    player.view.localRotation = Quaternion.identity;
-                }
+                Debug.Log($"[Ranch] seat stills: the eye was on {(keepViewParent != null ? keepViewParent.name : "nothing")} at {keepViewLocal:0.00}");
+                player.view.SetParent(player.transform, false);
+                player.view.localPosition = new Vector3(0f, 1.6f, 0f);
+                player.view.localRotation = Quaternion.identity;
                 var used = new HashSet<string>();
                 int shot = 0;
                 foreach (var seat in seats)
@@ -444,12 +442,14 @@ namespace Ranch.EditorTools
                     Vector3 floor = pick.transform.position - Vector3.up * pick.height;
                     if (body != null) body.enabled = false;
                     player.transform.SetPositionAndRotation(floor + face * 0.7f, Quaternion.LookRotation(-face, Vector3.up));
+                    player.view.localPosition = new Vector3(0f, 1.6f, 0f);           // an earlier still may have moved the eye back
                     Physics.SyncTransforms();
                     if (!player.SitForStill()) { Debug.Log($"[Ranch] seat still {label}: Sit found nothing at {pick.transform.position}"); continue; }
                     cam.fieldOfView = cc != null ? cc.fieldOfView : 60f;
                     cam.transform.SetPositionAndRotation(player.view.position, player.view.rotation);
                     Render(cam, Path.Combine(dir, $"ranch-sit-{label}.png"), 1280, 720);
-                    Debug.Log($"[Ranch] seat still {label}: {model} at {pick.transform.position}, eye {player.view.position.y - player.transform.position.y:0.00} m over the floor");
+                    Debug.Log($"[Ranch] seat still {label}: {model} at {pick.transform.position}, eye {player.view.position.y - player.transform.position.y:0.00} m over the floor, " +
+                              $"eye at {player.view.position:0.00}, player at {player.transform.position:0.00}, view local {player.view.localPosition:0.00} on {(player.view.parent != null ? player.view.parent.name : "-")}");
                     // what the seated eye looks at first: anything drawn within 3 m straight ahead
                     var look = new Ray(player.view.position, player.view.forward);
                     var ahead = new List<string>();
@@ -501,12 +501,9 @@ namespace Ranch.EditorTools
                 if (body != null) body.enabled = false;
                 player.transform.SetPositionAndRotation(keepPos, keepRot);
                 if (body != null) body.enabled = true;
-                if (keepViewParent != player.transform)
-                {
-                    player.view.SetParent(keepViewParent, false);
-                    player.view.localPosition = keepViewLocal;
-                    player.view.localRotation = keepViewRot;
-                }
+                player.view.SetParent(keepViewParent, false);
+                player.view.localPosition = keepViewLocal;
+                player.view.localRotation = keepViewRot;
             }
             catch (Exception e) { Debug.LogWarning("[Ranch] seat stills failed: " + e); }
         }
