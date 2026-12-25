@@ -357,7 +357,7 @@ namespace Travelers
             {
                 Color[] leathers = { new Color(0.46f, 0.3f, 0.17f), new Color(0.36f, 0.23f, 0.13f), new Color(0.55f, 0.38f, 0.22f), new Color(0.3f, 0.2f, 0.13f) };   // saddle browns, lit like the saddle
                 // Classic camp-blanket wools: oatmeal, barn red, navy, forest, mustard, rust, slate blue, cream.
-                Color[] blankets = { new Color(0.72f, 0.64f, 0.5f), new Color(0.6f, 0.17f, 0.13f), new Color(0.2f, 0.26f, 0.42f), new Color(0.27f, 0.38f, 0.24f), new Color(0.74f, 0.56f, 0.2f), new Color(0.62f, 0.3f, 0.16f), new Color(0.38f, 0.46f, 0.56f), new Color(0.86f, 0.8f, 0.68f) };
+                Color[] blankets = { new Color(0.72f, 0.64f, 0.5f), new Color(0.5f, 0.17f, 0.13f), new Color(0.2f, 0.26f, 0.42f), new Color(0.27f, 0.38f, 0.24f), new Color(0.64f, 0.49f, 0.21f), new Color(0.62f, 0.3f, 0.16f), new Color(0.38f, 0.46f, 0.56f), new Color(0.86f, 0.8f, 0.68f) };
                 bool withBags = kind != "trail rider" || body.Next(3) == 0;
                 bool withRoll = kind == "trail rider" || kind == "camp cook" || body.Next(2) == 0;
                 // Leather that stands out from the coat: dark bags on red, gold and light horses, tan on dark ones.

@@ -365,13 +365,19 @@ def ceiling_grid(m, x0, x1, y0, y1, z, step=1.2, lights=3, mat="t_trim"):
                       ((x1 - x0) / nx - 0.12, (y1 - y0) / ny - 0.12, 0.02))
 
 
-def tile_floor(m, x0, x1, y0, y1, z, step=1.6, mat="t_plaster", grout="t_trim"):
-    """Big polished stone tiles over a floor: a thin slab with fine grout lines (so every hall isn't a checkerboard)."""
+def tile_floor(m, x0, x1, y0, y1, z, step=1.6, mat="t_plaster", grout="t_trim", dots=None):
+    """Big polished stone tiles over a floor: a thin slab with fine grout lines (so every hall isn't a checkerboard).
+    dots: a material for small inset diamonds at every other tile corner (big plain floors read bare in Unity)."""
     m.box(mat, ((x0 + x1) / 2, (y0 + y1) / 2, z + 0.003), (x1 - x0, y1 - y0, 0.006))
     for k in range(1, int((x1 - x0) / step)):
         m.box(grout, (x0 + k * step, (y0 + y1) / 2, z + 0.007), (0.035, y1 - y0, 0.003))
     for k in range(1, int((y1 - y0) / step)):
         m.box(grout, ((x0 + x1) / 2, y0 + k * step, z + 0.007), (x1 - x0, 0.035, 0.003))
+    if dots:
+        for i in range(2, int((x1 - x0) / step), 2):
+            for j in range(2, int((y1 - y0) / step), 2):
+                m.box(dots, (x0 + i * step, y0 + j * step, z + 0.0115), (0.2 * step, 0.2 * step, 0.003),
+                      rot=(0, 0, math.pi / 4))
 
 
 def hall(m, name, w, d, z0, hh, doors, outer="t_plaster", inner="t_plaster", floor="t_floor_check",
@@ -751,7 +757,8 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
                           T=0.5, top=0.5, cy=cy, door_frame=frame,
                           lamps=[(0, cy - D * 0.2, HH - 1.4), (-(W / 2 - 4.5), cy, HH - 1.6), (W / 2 - 4.5, cy, HH - 1.6)])
     RX = W / 2 - 8.0                                                      # the side rooms' walls
-    tile_floor(m, -RX, RX, y0, y1, 0.02, step=(1.2, 1.6, 2.0)[seed % 3])      # polished stone in the main hall
+    tile_floor(m, -RX, RX, y0, y1, 0.02, step=(1.2, 1.6, 2.0)[seed % 3],     # polished stone in the main hall,
+               grout="t_wood_old", dots="g_black")                             # dark grout and slate diamonds
     for sx in (-1, 1):
         wall_y(m, inner, sx * RX, y0, y1, 0.0, HH, 0.25, [(cy - D * 0.25, 2.4, 2.8), (cy + D * 0.15, 2.4, 2.8)])
     cw, cd = min(11.0, 2 * RX - 6.0), min(7.0, D * 0.25)                 # the lift core near the back
@@ -862,50 +869,108 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     return x0, x1, y0, y1
 
 
-FONT5 = {  # 5 x 7 sign letters, rows top to bottom
-    "A": "01110 10001 10001 11111 10001 10001 10001", "B": "11110 10001 10001 11110 10001 10001 11110",
-    "C": "01111 10000 10000 10000 10000 10000 01111", "D": "11110 10001 10001 10001 10001 10001 11110",
-    "E": "11111 10000 10000 11110 10000 10000 11111", "F": "11111 10000 10000 11110 10000 10000 10000",
-    "G": "01111 10000 10000 10011 10001 10001 01111", "H": "10001 10001 10001 11111 10001 10001 10001",
-    "I": "11111 00100 00100 00100 00100 00100 11111", "J": "00111 00001 00001 00001 00001 10001 01110",
-    "K": "10001 10010 10100 11000 10100 10010 10001", "L": "10000 10000 10000 10000 10000 10000 11111",
-    "M": "10001 11011 10101 10101 10001 10001 10001", "N": "10001 11001 10101 10101 10011 10001 10001",
-    "O": "01110 10001 10001 10001 10001 10001 01110", "P": "11110 10001 10001 11110 10000 10000 10000",
-    "Q": "01110 10001 10001 10001 10101 10010 01101", "R": "11110 10001 10001 11110 10100 10010 10001",
-    "S": "01111 10000 10000 01110 00001 00001 11110", "T": "11111 00100 00100 00100 00100 00100 00100",
-    "U": "10001 10001 10001 10001 10001 10001 01110", "V": "10001 10001 10001 10001 10001 01010 00100",
-    "W": "10001 10001 10001 10101 10101 11011 10001", "X": "10001 10001 01010 00100 01010 10001 10001",
-    "Y": "10001 10001 01010 00100 00100 00100 00100", "Z": "11111 00001 00010 00100 01000 10000 11111",
+# B1191 (user, Dec 24: "Vary font and design of all shop and business signs", "Outside and inside signs"): the
+# landmarks' lettering is real type, cut from free sign fonts (Tools/world/art/fonts, SIL OFL / Apache 2.0), in a
+# face that suits each sign, instead of one blocky 5 x 7 letter for every building.
+SIGN_FONT_DIR = os.path.join(HERE, "art", "fonts")
+sys.path.insert(0, HERE)
+import sign_styles                                      # the sign fonts (B1190), shared with the shop boards
+SIGN_FONTS = sign_styles.FONTS
+TEXT_FONT = {   # the big name signs, each in a distinctive face that suits the building (no plain faces, user Dec 24);
+                # the faces with many curves (Rye, Berkshire Swash, Sancreek, inline and shaded faces) stay on the flat boards
+    "POST OFFICE": "marcellus", "CITY BANK": "cinzel", "HARTWELL": "limelight", "AQUARIUM": "chango",
+    "CONCERT HALL": "yeseva", "THE NIGHT SKY": "limelight", "PARKING": "ranchers", "P": "ranchers", "SPORTS CENTER": "chango",
+    "CITY ZOO": "ranchers", "CROWN HOTEL": "limelight", "MAJESTIC": "limelight", "NOW SHOWING": "limelight", "ICE RINK": "emblema",
+    "CITY POOL": "fontdiner", "CAROUSEL": "peralta", "FOR EVERY HORSE": "abril", "AND RIDER": "abril",
+    "UNION STATION": "cinzel", "PUBLIC LIBRARY": "yeseva", "POLICE": "ranchers", "HALL OF JUSTICE": "cinzel",
+    "WELCOME": "yeseva", "HORSE EXPO": "peralta", "HOW THINGS WORK": "fontdiner", "GIFT SHOP": "lobster",
+    "CANDY  POPCORN": "limelight", "SNACKS": "lobster", "SKATE HIRE": "emblema", "BOX OFFICE": "limelight",
+    "TICKETS": "limelight", "MOUNTED PATROL": "yeseva", "MOUNTED UNIT": "yeseva", "STAMPS  PARCELS": "yeseva",
+    "TELLERS": "yeseva", "REPTILES": "peralta", "TO THE TOP": "germania", "GATE A": "ranchers", "TO THE PITCH": "ranchers",
 }
+_FONTS, _CAP, _GLYPHS = {}, {}, {}
 
 
-def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08):
-    """Raised block lettering on a wall facing -y, centred at (x, z): each letter is built from bars (runs of a
-    5 x 7 grid), like cut-out sign letters. vertical=True stacks the letters downward (a blade sign)."""
-    cell = hgt / 7.0
-    lw = cell * 5
-    gap = cell * 1.4
+def _sign_font(string, mat, hgt):
+    if string in TEXT_FONT:
+        return TEXT_FONT[string]
+    if mat == "g_gold":                       # gilt lettering: a serif
+        return "yeseva" if hgt < 0.5 else "cinzel"
+    return "ranchers"                                 # wayfinding and small notices: a bold poster face (inline faces cost too many triangles)
+
+
+def _glyphs(string, key, solid):
+    """Triangles of `string` set in font `key` at size 1 (x along the line, y up; z -0.5..0.5 when solid, else a
+    single face at z 0 facing +z), cached; plus the box (x0, x1)."""
+    ck = (string, key, solid)
+    if ck in _GLYPHS:
+        return _GLYPHS[ck]
+    if key not in _FONTS:
+        _FONTS[key] = bpy.data.fonts.load(os.path.join(SIGN_FONT_DIR, SIGN_FONTS[key]), check_existing=True)
+    cu = bpy.data.curves.new("sign_text", "FONT")
+    cu.body, cu.font, cu.size, cu.resolution_u = string, _FONTS[key], 1.0, 2
+    cu.extrude = 0.5 if solid else 0.0
+    ob = bpy.data.objects.new("sign_text", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    verts = [tuple(v.co) for v in me.vertices]
+    faces = [tuple(p.vertices) for p in me.polygons]
+    bpy.data.objects.remove(ob)
+    bpy.data.curves.remove(cu)
+    bpy.data.meshes.remove(me)
+    xs = [v[0] for v in verts] or [0.0]
+    _GLYPHS[ck] = (verts, faces, min(xs), max(xs))
+    return _GLYPHS[ck]
+
+
+def _cap(key):
+    """Capital height of a font at size 1 (from its H), so a sign of height hgt has capitals hgt tall."""
+    if key not in _CAP:
+        v = _glyphs("H", key, False)[0]
+        _CAP[key] = max(p[1] for p in v) - min(p[1] for p in v) if v else 0.7
+    return _CAP[key]
+
+
+def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, font=None, yaw=0.0):
+    """Sign lettering on a wall facing -y, capitals hgt tall, centred at (x, z) (B1191: real type, see TEXT_FONT).
+    The line is never wider than the old block letters were (wide faces are narrowed to fit), so every sign still
+    fits its building. Letters are always closed solids (cut-out letters, however thin), so their faces turn the
+    right way when the mesh's normals are recalculated. vertical=True stacks the letters downward (a blade sign). yaw turns the whole sign
+    about z round (x, y)."""
+    key = font or _sign_font(string, mat, hgt)
     n = len(string)
-    tot = n * lw + (n - 1) * gap if not vertical else n * hgt + (n - 1) * gap
-    for i, ch in enumerate(string.upper()):
-        rows = FONT5.get(ch)
-        if not rows:
+    gap = hgt / 7.0 * 1.4
+    old_w = n * hgt / 7.0 * 5 + (n - 1) * gap           # width of the old 5 x 7 block line
+    solid = True
+    sc = hgt / _cap(key)
+    slot = m.slot(mat)
+    c_, s_ = math.cos(yaw), math.sin(yaw)
+    lines = [(ch, i) for i, ch in enumerate(string) if not ch.isspace()] if vertical else [(string, 0)]
+    for part, i in lines:
+        verts, faces, x0, x1 = _glyphs(part, key, solid)
+        if not verts:
             continue
+        sx = sc
+        if not vertical and (x1 - x0) * sc > old_w * 1.1:
+            sx = old_w * 1.1 / (x1 - x0)
         if vertical:
-            ox, oz = x - lw / 2, z + tot / 2 - i * (hgt + gap)
+            tot = n * hgt + (n - 1) * gap
+            zb = z + tot / 2 - i * (hgt + gap) - hgt
         else:
-            ox, oz = x - tot / 2 + i * (lw + gap), z + hgt / 2
-        for r, row in enumerate(rows.split()):
-            c = 0
-            while c < 5:
-                if row[c] == "1":
-                    c1 = c
-                    while c1 < 5 and row[c1] == "1":
-                        c1 += 1
-                    m.box(mat, (ox + (c + c1) / 2 * cell, y - depth / 2, oz - (r + 0.5) * cell), ((c1 - c) * cell, depth, cell * 1.02))
-                    c = c1
-                else:
-                    c += 1
+            zb = z - hgt / 2
+        xm = (x0 + x1) / 2
+        bv = []
+        for vx, vy, vz in verts:
+            px = (vx - xm) * sx
+            py = -depth / 2 - vz * depth
+            bv.append(m.bm.verts.new((x + px * c_ - py * s_, y + px * s_ + py * c_, zb + vy * sc)))
+        for f in faces:
+            try:
+                face = m.bm.faces.new([bv[k] for k in f])
+                face.material_index = slot
+            except ValueError:
+                pass
 
 
 def bush(m, x, y, z, r, mat="g_leaf"):
@@ -1016,7 +1081,16 @@ def post_office(m):
     iw, id_ = w - 2 * T, d - 2 * T
     top = F + HALL
     m.box("t_plaster", (0, 0, F + 0.01), (iw, id_, 0.02))                 # pale stone slabs in a dark wood border
-    tile_floor(m, -iw / 2 + 0.6, iw / 2 - 0.6, -id_ / 2 + 0.6, id_ / 2 - 0.6, F + 0.02, step=1.0)
+    tile_floor(m, -iw / 2 + 0.6, iw / 2 - 0.6, -id_ / 2 + 0.6, id_ / 2 - 0.6, F + 0.02, step=1.0, grout="t_wood_old")
+    # small dark slate diamonds at every other tile corner (the old post office floor; the plain pale slabs read as a
+    # bare white floor in the Unity stills), kept off the door runner
+    gx0, gy0 = -iw / 2 + 0.6, -id_ / 2 + 0.6
+    for i in range(2, int(iw - 1.2), 2):
+        for j in range(2, int(id_ - 1.2), 2):
+            x_, y_ = gx0 + i, gy0 + j
+            if abs(x_) < 1.2 and -6.2 < y_ < -0.8:
+                continue
+            m.box("g_black", (x_, y_, F + 0.0315), (0.2, 0.2, 0.003), rot=(0, 0, math.pi / 4))
     for sx in (-1, 1):
         m.box("t_wood_old", (sx * (iw / 2 - 0.3), 0, F + 0.024), (0.6, id_, 0.008))
         m.box("t_wood_old", (0, sx * (id_ / 2 - 0.3), F + 0.024), (iw, 0.6, 0.008))
@@ -1062,7 +1136,8 @@ def post_office(m):
             m.box("t_wood", (x + sx * 1.6, cy, F + 2.0), (1.0, 0.06, 1.6))       # panelled screen beside each window
         for j in range(9):                                                 # the brass grille in the middle
             m.box("g_gold", (x - 0.8 + j * 0.2, cy - 0.04, F + 2.05), (0.02, 0.02, 1.0))
-        m.box("t_white", (x, cy - 0.06, F + 2.75), (1.4, 0.02, 0.3))      # window number card
+        m.box("t_white", (x, cy - 0.06, F + 2.75), (1.4, 0.02, 0.3))      # window card, lettered (no digits in text())
+        text(m, ("STAMPS", "PARCELS", "LETTERS", "MONEY", "INQUIRIES")[k], x, cy - 0.08, F + 2.75, 0.14, "g_black", depth=0.005)
         m.box("g_tan", (x + 0.9, cy - 0.15, F + 1.22), (0.35, 0.25, 0.15))   # a parcel waiting on the counter
     for sx in (-1, 1):                                                    # counter ends back to the walls
         m.box("t_wood", (sx * 11.6, cy + (id_ / 2 - cy) / 2, F + 0.55), (0.8, id_ / 2 - cy, 1.1))
@@ -1302,6 +1377,8 @@ def bank(m):
             a_ = 2 * math.pi * k / 8
             m.cyl("lamp_bulb", (x + math.cos(a_) * 0.55, y + math.sin(a_) * 0.55, top - 2.55), 0.11, 0.24, sides=8)
         m.cyl("g_gold", (x, y, top - 2.45), 0.62, 0.06, sides=16)
+        glow(m, x, y, F + 0.08, 3.2)                                       # B1038: a warm pool on the floor below
+        glow(m, x, y, top, 2.4, sgn=-1)                                    # and on the ceiling above
     for a0, a1, n_ in ((-w / 2 + 3, -3, 2), (3, w / 2 - 3, 2)):          # the lower front windows, seen from inside
         for i in range(n_):
             x = a0 + (a1 - a0) * (i + 0.5) / n_
@@ -1332,6 +1409,7 @@ def bank(m):
             m.box("g_gold", (px, y, F + 3.6), (0.05, 0.2, 0.36))
             m.beam("g_gold", (px, y, F + 3.55), (px - sx * 0.3, y, F + 3.75), 0.03)
             m.cyl("lamp_bulb", (px - sx * 0.3, y, F + 3.75), 0.13, 0.26, sides=10, r1=0.09)
+            glow(m, sx * (iw / 2 - 0.02), y, F + 4.0, 1.3, axis='x', sgn=-sx)   # B1038: warm wash on the wall
     m.box("t_wood_old", (0, cy - 0.5, F + 1.3), (2.0, 0.06, 0.24))
     text(m, "TELLERS", 0, cy - 0.54, F + 1.3, 0.16, "g_gold", depth=0.01)
     for sx in (-1, 1):
@@ -1449,6 +1527,29 @@ def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster
         m.poly(mt, [r_, tip, l_])
         m.poly(mt, [l_, (x - math.cos(a) * hw * 0.2, y - math.sin(a) * hw * 0.2, tip[2]), r_])
     m.cyl("g_gold", (x, y, zz + 0.008), r * 0.08, 0.004, sides=16)
+
+
+def glow(m, x, y, z, r, axis='z', sgn=1, layers=8):
+    """B1038 lamp-light fake: stacked see-through warm sheets (t_glowwash, unlit, about 4.5% each), largest first, so
+    a wall, floor or ceiling brightens softly toward the spot nearest a lamp, whatever URP's per-object light limit.
+    axis is the surface's normal ('x', 'y' or 'z'); sgn is the side the sheets stand out to."""
+    for k in range(layers):
+        rr = r * (1.0 - 0.78 * k / layers)                                # evenly shrinking rings, 8 by default
+        o = sgn * (0.012 + 0.003 * k)
+        if axis == 'z':
+            m.cyl("t_glowwash", (x, y, z + o), rr, 0.001, sides=16)
+        elif axis == 'x':
+            m.cyl("t_glowwash", (x + o, y, z), rr, 0.001, sides=16, rot=RY(90))
+        else:
+            m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=16, rot=RXq(90))
+
+
+def glow_rect(m, x, y, z, w, d, layers=6):
+    """glow() for a long light (a strip or a row of panels): stacked warm see-through rectangles on the floor,
+    each sheet smaller on every side by the same step."""
+    for k in range(layers):
+        g = 0.8 * min(w, d) * k / layers
+        m.box("t_glowwash", (x, y, z + 0.012 + 0.003 * k), (w - g, d - g, 0.001))
 
 
 def shade(m, x, y, z, w, d, layers=6, grow=0.12):
@@ -1617,17 +1718,7 @@ def pews(m, x0, x1, y0, n, z, step=1.1, mat="t_wood_old", trim="t_wood"):
 
 def text_yaw(m, string, x, y, z, hgt, mat="t_white", yaw=0.0, depth=0.02):
     """text() turned about z by yaw (radians) round (x, y): yaw -90 deg faces -x, +90 deg faces +x."""
-    class _Rec:
-        def __init__(self):
-            self.boxes = []
-        def box(self, mt, c, sz, rot=(0, 0, 0)):
-            self.boxes.append((mt, c, sz))
-    rec = _Rec()
-    text(rec, string, x, y, z, hgt, mat, depth=depth)
-    c_, s_ = math.cos(yaw), math.sin(yaw)
-    for mt, c, sz in rec.boxes:
-        dx, dy = c[0] - x, c[1] - y
-        m.box(mt, (x + dx * c_ - dy * s_, y + dx * s_ + dy * c_, c[2]), sz, rot=(0, 0, yaw))
+    text(m, string, x, y, z, hgt, mat, depth=depth, yaw=yaw)
 
 
 def showcase(m, x, y, z, w=2.6, d=0.8, h=1.05, base=0.55, body="t_wood_old", panel="t_wood", lit=True):
@@ -1703,6 +1794,7 @@ def dept_store(m):
     for i in range(int((x1 - x0 - 2.0) / 4.0)):
         for j in range(int((BY - y0 - 1.5) / 4.0)):
             m.box("lamp_bulb", (x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, GH - 0.02), (1.4, 1.4, 0.02))
+            glow_rect(m, x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, 0.08, 3.0, 3.0, layers=4)   # B1038: a soft pool under each panel
     for xx, ww in ((x0 + 0.1 + (x1 - x0) / 2 - 0.1, x1 - x0 - 0.2),):
         m.box("t_wood_old", (0, BY - 0.13, 0.15), (ww, 0.06, 0.3))
     for gx in (-16.5, -5.5, 5.5, 16.5):                                   # square columns on a grid
@@ -1776,6 +1868,8 @@ def dept_store(m):
         m.cyl(("g_cream", "t_plaster_rose", "g_tan")[k % 3], (x1 - 0.6, 14.2 + k * 0.4, 1.12), 0.14, 0.12, sides=10)
     for gx, gy in ((-12, -6), (12, -6), (0, 6)):
         pendant(m, gx, gy, GH, drop=0.6, shade="g_gold")
+        glow(m, gx, gy, 0.08, 3.0)                                          # B1038: warm pools below the pendants
+        glow(m, gx, gy, GH, 1.6, sgn=-1)
     # realism pass: hanging department signs, a perfume and jewelry counter by the doors, handbags, a rug and
     # lit glass cases, a store directory and a brass rail by the tea room
     for sx_, sy_, word in ((-9.0, -12.0, "WOMEN"), (9.0, -12.0, "MEN"), (-9.0, BY - 1.5, "SHOES"), (9.0, BY - 1.5, "HATS"),
@@ -1990,8 +2084,18 @@ def tv_tower(m):
         m.box("g_gold", (math.cos(a) * 8.1, math.sin(a) * 8.1, 1.027), (3.0, 0.05, 0.006), rot=(0, 0, a))
     m.cyl("t_ceiling", (0, 0, 6.7), 10.4, 0.3, sides=24)
     m.cyl("t_plaster", (0, 0, 1.0), 4.3, 5.8, sides=20)                   # the shaft's base inside the hall
-    lifts(m, 0, -4.25, 1.0, n=2, gap=2.4, face=-1, frame="g_gold")
-    lifts(m, 0, 4.25, 1.0, n=2, gap=2.4, face=1, frame="g_gold")
+    lifts(m, 0, -4.25, 1.0, n=2, gap=2.4, face=-1, frame="g_gold", door="t_steel")   # B1269: brushed steel, not black
+    lifts(m, 0, 4.25, 1.0, n=2, gap=2.4, face=1, frame="g_gold", door="t_steel")
+    for fy in (-1, 1):                                             # B1269: a brass floor dial over each lift
+        for lx in (-1.2, 1.2):
+            y_ = fy * 4.25 + fy * 0.08
+            m.cyl("g_gold", (lx, y_, 4.05), 0.34, 0.03, sides=16, rot=RXq(90 * fy))
+            m.cyl("t_white", (lx, y_ + fy * 0.02, 4.05), 0.28, 0.02, sides=16, rot=RXq(90 * fy))
+            m.box("g_black", (lx + 0.08, y_ + fy * 0.04, 4.1), (0.2, 0.01, 0.025), rot=(0, math.radians(-35), 0))
+    # the shaft: a dark oak skirting, a brass rail at hand height and a moulded band over the lift heads
+    m.cyl("t_wood", (0, 0, 1.0), 4.34, 0.16, sides=20)
+    m.cyl("t_trim", (0, 0, 4.5), 4.36, 0.14, sides=20)
+    m.cyl("g_gold", (0, 0, 4.62), 4.38, 0.04, sides=20)
     desk(m, -6.0, -3.0, 1.0, w=3.0, d=0.8, h=1.1, mat="t_red", top="t_white", screens=2)
     m.box("t_red", (6.2, 1.0, 1.55), (0.6, 5.0, 1.1))                     # souvenir shop counter and shelves
     shelves(m, 8.4, 1.0, 1.0, w=4.0, h=2.2, axis='y', seed=171)
@@ -2000,9 +2104,15 @@ def tv_tower(m):
         a = math.radians(205 + k * 15)
         picture(m, math.cos(a) * 10.0, math.sin(a) * 10.0, 3.4, 1.4, 1.0, axis='y' if abs(math.cos(a)) > 0.7 else 'x',
                 mat="t_sign", sgn=1 if math.cos(a) < 0 else -1)
-    for k in range(4):
-        m.box("t_iron", (-2.0 + k * 1.3, -7.0, 1.95), (0.05, 0.05, 0.95))
-    m.box("t_red", (-0.05, -7.0, 2.35), (3.9, 0.04, 0.08))
+    for k in range(4):                                             # B1269: brass queue posts with a sagging velvet rope
+        px = -2.0 + k * 1.3
+        m.cyl("g_gold", (px, -7.0, 1.0), 0.17, 0.05, sides=14, r1=0.14)
+        m.cyl("g_gold", (px, -7.0, 1.05), 0.032, 0.9, sides=10)
+        m.cyl("g_gold", (px, -7.0, 1.95), 0.06, 0.08, sides=10, r1=0.03)
+        if k < 3:
+            pts = [(px + 1.3 * t / 8, -7.0, 1.88 - 0.16 * math.sin(math.pi * t / 8)) for t in range(9)]
+            for a_, b_ in zip(pts, pts[1:]):
+                rod(m, "t_red", a_, b_, 0.028, sides=8)
     # realism pass: a name band over the front lifts, a model of the tower in a glass case, a postcard spinner,
     # a ring of ceiling lights, benches and plants round the glass
     m.box("t_red", (0, -4.45, 5.0), (3.6, 0.1, 0.6))
@@ -3073,10 +3183,10 @@ def cinema(m):
         m.box("g_gold", (x, y0 - 0.06, dh + 0.1), (dw + 0.3, 0.16, 0.2))
         for sx in (-1, 1):
             m.box("g_gold", (x + sx * (dw / 2 + 0.08), y0 - 0.06, dh / 2), (0.16, 0.14, dh))
-        m.box("t_glass", (x, y0 - 0.02, dh + 0.55), (dw, 0.05, 0.7))
+        m.box("t_pane", (x, y0 - 0.02, dh + 0.55), (dw, 0.05, 0.7))          # clear (t_glass reads black)
         for sx in (-1, 1):                                                 # glass leaves standing open inward
             lx = x + sx * (dw / 2 - 0.03)
-            m.box("t_glass", (lx, y0 + T + 0.55, dh / 2), (0.04, 1.0, dh - 0.1))
+            m.box("t_pane", (lx, y0 + T + 0.55, dh / 2), (0.04, 1.0, dh - 0.1))
             m.box("g_gold", (lx, y0 + T + 0.55, 0.06), (0.06, 1.05, 0.12))
             m.box("g_gold", (lx, y0 + T + 0.55, dh - 0.06), (0.06, 1.05, 0.12))
             m.box("g_gold", (lx, y0 + T + 1.02, dh / 2), (0.06, 0.08, dh))
@@ -3130,6 +3240,20 @@ def cinema(m):
     m.box("t_pane", (-1.9, cy, 2.25), (0.66, 0.52, 0.7))
     m.lathe("t_white", [(Vector((-1.9, cy, 1.95)), 0.24), (Vector((-1.9, cy, 2.15)), 0.26), (Vector((-1.9, cy, 2.25)), 0.12)], sides=9, jitter=0.15)
     m.box("t_red", (-1.9, cy, 2.65), (0.72, 0.58, 0.1))
+    # counter detail: a dark recessed kick, a polished wood top under the case, four raised front panels with
+    # brass edging, brass corner posts on the popcorn machine, and soft floor shade
+    m.box("g_black", (0, cy - 0.36, 0.06), (5.02, 0.1, 0.12))
+    m.box("t_wood", (0, cy - 0.02, 1.01), (5.12, 0.88, 0.04))
+    for k in range(4):
+        px_ = -1.875 + k * 1.25
+        m.box("t_red", (px_, cy - 0.42, 0.55), (1.05, 0.03, 0.6))
+        for q in (-1, 1):
+            m.box("g_gold", (px_ + q * 0.53, cy - 0.44, 0.55), (0.03, 0.02, 0.64))
+            m.box("g_gold", (px_, cy - 0.44, 0.55 + q * 0.31), (1.09, 0.02, 0.03))
+    for qx in (-1, 1):
+        for qy in (-1, 1):
+            m.box("g_gold", (-1.9 + qx * 0.33, cy + qy * 0.26, 2.25), (0.03, 0.03, 0.72))
+    shade(m, 0, cy, 0.0, 5.0, 0.8, layers=3)
     m.box("t_white", (0, ly1 - 0.08, 3.7), (5.4, 0.04, 0.8))             # the price board over the counter
     text(m, "CANDY  POPCORN", 0, ly1 - 0.12, 3.7, 0.34, "t_red", depth=0.02)
     # velvet ropes, benches, and a chandelier of bulbs in the middle
@@ -3242,7 +3366,7 @@ def ice_rink(m):
     for k in range(4):
         if k in (1, 2):
             continue
-        m.box("t_glass", (-6 + k * 4, -19.86, 2.2), (2.4, 0.06, 1.6))
+        m.box("t_pane", (-6 + k * 4, -19.86, 2.2), (2.4, 0.06, 1.6))       # clear windows (t_glass reads black)
     m.box("t_wood", (-4.5, -15.6, 0.75), (5.0, 0.7, 1.1))                  # skate counter
     for i in range(8):
         for j in range(4):
@@ -3254,12 +3378,27 @@ def ice_rink(m):
                 m.box(mt_, (bx_, by_ + 0.02, bz_ + 0.1), (0.1, 0.26, 0.1))
                 m.box(mt_, (bx_, by_ + 0.09, bz_ + 0.22), (0.095, 0.12, 0.16))
                 m.box("t_white", (bx_, by_ + 0.03, bz_ + 0.16), (0.08, 0.1, 0.01))
-    for x, y in ((6.5, -15.0), (1.8, -17.6)):
+    for x, y in ((6.5, -15.0), (1.8, -17.6)):                     # lacing benches on turned legs (B1270: they floated)
         m.box("t_wood", (x, y, 0.65), (2.2, 0.45, 0.06))
-    m.box("t_red", (hx1 - 0.5, -16.5, 0.75), (0.6, 2.4, 1.1))              # cocoa stand
+        m.box("t_wood_old", (x, y, 0.3), (1.9, 0.06, 0.06))
+        for ex in (-0.95, 0.95):
+            for ey in (-0.16, 0.16):
+                m.cyl("t_wood", (x + ex, y + ey, 0.2), 0.035, 0.42, sides=8)
+    # cocoa stand (B1270: was a plain red box): an oak carcass with a red painted front and a worn top
+    m.box("t_wood", (hx1 - 0.5, -16.5, 0.75), (0.6, 2.4, 1.1))
+    m.box("t_red", (hx1 - 0.81, -16.5, 0.72), (0.02, 2.1, 0.8))
+    m.box("t_trim", (hx1 - 0.82, -16.5, 0.28), (0.03, 2.4, 0.12))
+    m.box("t_wood_old", (hx1 - 0.52, -16.5, 1.32), (0.72, 2.5, 0.05))
     m.cyl("t_iron", (hx1 - 0.5, -16.0, 1.3), 0.2, 0.45, sides=10)
     for k in range(6):
         m.box("t_blue", (3.0 + k * 0.55, hy0 + 0.3, 1.0), (0.5, 0.5, 1.6))
+        lx_ = 3.0 + k * 0.55                                              # locker doors: vents, a handle, a dark seam
+        for v in range(3):
+            m.box("g_black", (lx_, hy0 + 0.555, 1.6 + v * 0.06), (0.3, 0.01, 0.02))
+        m.box("t_iron", (lx_ + 0.15, hy0 + 0.56, 1.1), (0.03, 0.02, 0.12))
+        m.box("g_black", (lx_ + 0.275, hy0 + 0.553, 1.0), (0.012, 0.01, 1.6))
+    for q in range(3):
+        m.cyl("t_white", (hx1 - 0.6, -16.9 + q * 0.22, 1.32), 0.045, 0.1, sides=8)   # paper cups by the urn
     for k in range(6):                                                    # string lights across the front
         m.box("lamp_bulb", (-25 + k * 10, -12.0, 6.0), (0.25, 0.25, 0.25))
     # realism pass: a "SKATE HIRE" board, skates hung in pairs, rubber mats, a wood stove, a cocoa menu, mittens
@@ -3274,7 +3413,23 @@ def ice_rink(m):
             m.box(mt_, (sx_ + e, -15.32, 2.1), (0.09, 0.24, 0.09))
             m.box(mt_, (sx_ + e, -15.4, 2.2), (0.085, 0.11, 0.15))
             m.box("t_iron", (sx_ + e, -15.3, 2.03), (0.014, 0.29, 0.045))
-    m.box("g_black", (0, -16.5, 0.215), (14.0, 1.2, 0.02))
+    m.box("c_dark", (0, -16.5, 0.215), (14.0, 1.2, 0.02))           # ribbed rubber matting for skate blades (B1270)
+    for q in range(8):
+        m.box("g_black", (0, -16.5 - 0.525 + q * 0.15, 0.228), (13.9, 0.05, 0.012))
+    # B1270 (Unity still: rough barn planks floor to ceiling): a panelled oak dado and warm cream plaster above,
+    # with a picture rail, so the hut reads as a warm skate shop, not a barn
+    ZD = 0.2 + 1.1
+    for at, sg, gaps in ((hy0 + 0.04, 1, ((0.0, 1.9),)), (hy1 - 0.04, -1, ((4.0, 2.1),))):
+        wainscot(m, 'x', at, hx0, hx1, 0.2, h=1.1, sgn=sg, mat="t_wood", face="t_wood_old", gaps=gaps)
+        gx, gw = gaps[0]
+        for u0, u1 in ((hx0, gx - gw / 2), (gx + gw / 2, hx1)):
+            m.box("t_wall_butter", ((u0 + u1) / 2, at + sg * 0.015, (ZD + 0.2 + 3.8) / 2), (u1 - u0, 0.02, 0.2 + 3.8 - ZD))
+        m.box("t_wall_butter", (gx, at + sg * 0.015, (2.75 + 4.0) / 2), (gw, 0.02, 4.0 - 2.75))
+        m.box("t_trim", ((hx0 + hx1) / 2, at + sg * 0.035, 3.2), (hx1 - hx0, 0.04, 0.06))
+    for at, sg in ((hx0 + 0.04, 1), (hx1 - 0.04, -1)):
+        wainscot(m, 'y', at, hy0, hy1, 0.2, h=1.1, sgn=sg, mat="t_wood", face="t_wood_old")
+        m.box("t_wall_butter", (at + sg * 0.015, (hy0 + hy1) / 2, (ZD + 4.0) / 2), (0.02, hy1 - hy0, 4.0 - ZD))
+        m.box("t_trim", (at + sg * 0.035, (hy0 + hy1) / 2, 3.2), (0.04, hy1 - hy0, 0.06))
     m.cyl("g_black", (hx0 + 0.8, -15.0, 0.2), 0.35, 0.9, sides=10)              # wood stove
     m.cyl("g_black", (hx0 + 0.8, -15.0, 1.1), 0.08, 2.7, sides=8)
     m.box("g_orange", (hx0 + 0.8, -15.36, 0.6), (0.3, 0.02, 0.25))
@@ -3376,7 +3531,7 @@ def city_pool(m):
         for xw, sg in ((xa, sx), (xb, -sx)):
             m.box("t_blue", (xw + sg * 0.02, (py0 + py1) / 2, 0.2 + 0.75), (0.02, py1 - py0 - 0.1, 1.5))
             m.box("t_white", (xw + sg * 0.035, (py0 + py1) / 2, 0.2 + 1.52), (0.03, py1 - py0 - 0.1, 0.06))
-        m.box("t_glass", (xa + sx * 0.05, py0 + 2.2, 0.2 + 1.9), (0.02, 2.4, 0.9))
+        m.box("t_pane", (xa + sx * 0.05, py0 + 2.2, 0.2 + 1.9), (0.02, 2.4, 0.9))      # clear viewing window
         m.box("t_white", (xa + sx * 0.12, py0 + 2.2, 0.2 + 1.35), (0.2, 2.4, 0.04))
         for k in range(5):
             hy = py0 + 1.0 + k * 1.1
@@ -3618,8 +3773,8 @@ def lm_station_in(m):
             m.box("g_gold", (wx_ - 0.8 + q * 0.2, TY - 0.63, 1.95), (0.02, 0.02, 0.9))
         m.box("g_gold", (wx_, TY - 0.63, 2.42), (1.7, 0.02, 0.03))
         m.box("g_black", (wx_, TY - 0.64, 1.3), (0.5, 0.03, 0.12))             # the money slot
-        m.box("g_gold", (wx_, TY - 0.64, 2.66), (0.5, 0.02, 0.2))
-        text(m, str(k + 1), wx_, TY - 0.66, 2.66, 0.14, "g_black", depth=0.01)
+        m.box("g_gold", (wx_, TY - 0.64, 2.66), (0.8, 0.02, 0.2))
+        text(m, BAY_WORDS[k], wx_, TY - 0.66, 2.66, 0.12, "g_black", depth=0.01)   # words: text() has no digits
     m.box("t_wood_old", (-15.0, TY - 0.6, 3.15), (12.2, 0.3, 0.66))
     text(m, "TICKETS", -15.0, TY - 0.76, 3.15, 0.4, "g_gold", depth=0.02)
     m.box("t_trim", (-15.0, TY - 0.45, 3.53), (12.6, 1.2, 0.12))
@@ -3653,6 +3808,7 @@ def lm_station_in(m):
             m.cyl("t_iron", (x, y, 7.25), 0.18, 0.16, sides=10, r1=0.1)
             m.cyl("lamp_bulb", (x, y, 6.55), 0.32, 0.36, sides=14, r1=0.44)
             m.cyl("lamp_bulb", (x, y, 6.91), 0.44, 0.32, sides=14, r1=0.2)
+            glow(m, x, y, 0.08, 3.4)                                       # a warm pool of light on the floor below
     # warm up the tall plain walls (Unity stills, run 51504107870): a stone dado, pilasters, tall arched windows
     # glowing with daylight high on the side walls, and ceiling beams
     for sx in (-1, 1):
@@ -3775,7 +3931,7 @@ def lm_museum_in(m):
     for sx in (-1, 1):                                            # gallery walls with two arches each
         wall_y(m, "t_plaster_rose", sx * 8.0, y0, y1, Z, Z + 14.5, 0.4, [(-2.0, 3.0, 4.5), (10.0, 3.0, 4.5)])
     wall_x(m, "t_plaster", 12.5, -8.0, 8.0, Z, Z + 5.0, 0.3, [(0.0, 2.6, 3.0)])     # gift shop at the back
-    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.8)                      # stone slabs in the halls
+    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.8, grout="t_wood_old", dots="g_black")   # stone slabs, slate insets
     # warm the halls (Unity stills showed bare gray): dark wood skirting and a dado rail round the galleries, a
     # cornice under the ceiling and a lit lay-light over the dinosaur
     for wx in (x0 + 0.03, x1 - 0.03, -8.23, -7.77, 7.77, 8.23):
@@ -3941,7 +4097,7 @@ def lm_library_in(m):
     m.box("t_stone", (0, -10.5, 11.0), (22, 3, 1.4))
     _P(m, "t_stone", (0, -10.5, 11.7), 22, 3.2, 3.0)
     for x in (-15, -12, 12, 15):
-        m.box("t_glass", (x, -9.05, 6.5), (1.8, 0.08, 6.0))
+        m.box("t_pane", (x, -9.05, 6.5), (1.8, 0.08, 6.0))            # clear front windows (t_glass reads black inside)
     m.box("c_roof", (0, 3, 12.6), (39, 23, 0.4))
     m.cyl("t_roof_green", (0, 3, 12.8), 6.5, 5.0, sides=24, r1=1.0)
     # the front steps (device report Dec 24: "steps are floating", no way in): solid steps from the ground up, and
@@ -3977,6 +4133,7 @@ def lm_library_in(m):
     for k in range(6):
         shelves(m, -10.0 + k * 4.0, y1 - 0.25, Z, w=3.8, h=3.0, axis='x', seed=250 + k, n=6, plain=True)
     rug(m, -12.0, -6.0, Z, 5.0, 3.6, "t_blue", "g_gold")                  # children's corner
+    runner(m, 0.0, -6.95, Z, 2.6, 3.0, field="t_green")                  # a green runner from the doors to the desk
     for k in range(4):
         m.cyl(("t_red", "g_orange", "t_green", "t_blue")[k], (-13.5 + k, -6.0 + (k % 2) * 0.8, Z), 0.4, 0.4, sides=10, r1=0.25)
     m.cyl("t_wood", (12.0, -6.0, Z), 0.3, 0.9, sides=8)                   # a globe on a stand
@@ -4037,6 +4194,79 @@ def lm_library_in(m):
     return 41, 32, 17.8
 
 
+ROSE_Z, ROSE_R = 13.4, 2.7          # the cathedral's rose window: centre height and radius (B1267)
+
+
+def cathedral_glass(m):
+    """B1267 (Unity stills: a checkerboard of flat colour squares and a dark rose half hidden by the vault): medieval
+    glass drawn unlit so it reads as lit from outside. Each lancet has a deep blue field in lead cames, a ruby and gold
+    border, three round medallions and a pointed head; the rose is a wheel of twelve petals in stone tracery."""
+    lit = {"b": "t_litglass_blue", "r": "t_litglass_red", "g": "t_litglass_gold", "n": "t_litglass_green",
+           "p": "t_litglass_pale"}
+    WY = [-6, 1, 8, 22]
+    for y in WY:
+        for sx in (-1, 1):
+            x = sx * 9.1
+            m.box("g_black", (sx * 9.13, y, 10.0), (0.02, 2.1, 8.0))       # lead between the panes
+            for r in range(16):                                    # field: 0.44 m panes on a 0.5 m pitch
+                for c in range(4):
+                    edge = c in (0, 3) or r == 0
+                    k = ("g" if r % 4 == 0 else "r") if edge else ("b" if (r * 7 + c * 3 + y) % 6 else "n")
+                    m.box(lit[k], (x, y - 0.75 + c * 0.5, 6.25 + r * 0.5), (0.03, 0.44, 0.44))
+            for i, zc in enumerate((7.6, 10.1, 12.6)):            # medallions: a gold ring, a scene in red and green
+                rot = RY(90 * -sx)
+                m.cyl(lit["g"], (sx * 9.08, y, zc), 0.78, 0.02, sides=20, rot=rot)
+                m.cyl(lit["r" if i % 2 == 0 else "n"], (sx * 9.06, y, zc), 0.64, 0.02, sides=20, rot=rot)
+                m.cyl(lit["g"], (sx * 9.04, y, zc + 0.14), 0.26, 0.02, sides=14, rot=rot)   # a halo over a pale face
+                m.cyl(lit["p"], (sx * 9.03, y, zc + 0.12), 0.16, 0.02, sides=12, rot=rot)
+                m.box(lit["b" if i % 2 == 0 else "r"], (sx * 9.035, y, zc - 0.25), (0.01, 0.34, 0.42))   # a robe
+            # the pointed head: an equilateral arch from z 14.0, the liner courses step in round it
+            for j in range(12):
+                h0, h1 = 14.0 + j * 0.15, 14.0 + (j + 1) * 0.15
+                hh = (h0 + h1) / 2 - 14.0
+                half = -1.05 + math.sqrt(2.1 ** 2 - hh * hh)
+                if half <= 0.04:
+                    half = 0.0
+                if half > 0.0:
+                    m.box("g_black", (sx * 9.13, y, (h0 + h1) / 2), (0.02, 2 * half, 0.15))
+                    for c in range(max(1, int(2 * half / 0.5 + 0.5))):
+                        n = max(1, int(2 * half / 0.5 + 0.5))
+                        wpane = 2 * half / n
+                        m.box(lit["g" if j > 8 else ("r" if c in (0, n - 1) else "b")],
+                              (x, y - half + wpane * (c + 0.5), (h0 + h1) / 2), (0.03, wpane - 0.06, 0.12))
+    # the liner courses round the heads (the plain liner above z 14 is cut away for them in lm_cathedral_in)
+    # the rose: dark backing, twelve petals and an inner ring of lit glass, stone spokes and rings over them
+    Y = -15.12
+    rx = RXq(90)
+    m.cyl("g_black", (0, Y - 0.02, ROSE_Z), ROSE_R, 0.02, sides=32, rot=rx)
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        cx, cz = math.cos(a) * 1.85, ROSE_Z + math.sin(a) * 1.85
+        m.cyl(lit["b" if k % 2 else "r"], (cx, Y - 0.005, cz), 0.62, 0.02, sides=14, rot=rx)
+        m.cyl(lit["g"], (cx, Y + 0.0, cz), 0.22, 0.02, sides=10, rot=rx)
+        a2 = a + math.pi / 12
+        m.cyl(lit["n" if k % 3 == 0 else "b"], (math.cos(a2) * 2.35, Y - 0.005, ROSE_Z + math.sin(a2) * 2.35), 0.24, 0.02, sides=10, rot=rx)
+        ci, ciz = math.cos(a) * 0.85, ROSE_Z + math.sin(a) * 0.85
+        m.cyl(lit["r" if k % 2 == 0 else "g"], (ci, Y - 0.005, ciz), 0.3, 0.02, sides=10, rot=rx)
+    m.cyl(lit["g"], (0, Y, ROSE_Z), 0.45, 0.02, sides=16, rot=rx)
+    m.cyl(lit["p"], (0, Y + 0.005, ROSE_Z), 0.2, 0.02, sides=12, rot=rx)
+    S = "t_plaster_ochre"                                          # sandstone tracery like the vault ribs
+    for rr, t in ((ROSE_R + 0.05, 0.22), (1.25, 0.12), (0.5, 0.09)):
+        for k in range(32 if rr > 2 else 20):
+            n = 32 if rr > 2 else 20
+            a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+            m.beam(S, (math.cos(a0) * rr, Y + 0.05, ROSE_Z + math.sin(a0) * rr),
+                   (math.cos(a1) * rr, Y + 0.05, ROSE_Z + math.sin(a1) * rr), t)
+    for k in range(12):
+        a = 2 * math.pi * k / 12 + math.pi / 12
+        m.beam(S, (math.cos(a) * 0.5, Y + 0.05, ROSE_Z + math.sin(a) * 0.5),
+               (math.cos(a) * ROSE_R, Y + 0.05, ROSE_Z + math.sin(a) * ROSE_R), 0.1)
+    m.box("t_trim", (0, -15.1, ROSE_Z - ROSE_R - 0.3), (7.0, 0.16, 0.2))  # a string course under the wheel
+    for sx in (-1, 1):                                             # the nave walls' cut ends at the crossing, plastered
+        for yy in (9.98, 10.02, 21.98, 22.02):
+            m.box("t_plaster", (sx * 9.6, yy, 8.0), (0.84, 0.04, 16.0))
+
+
 @landmark("LmCathedral", "St. Mary's Cathedral")
 def lm_cathedral_in(m):
     S, T = "t_stone", 0.8
@@ -4068,8 +4298,8 @@ def lm_cathedral_in(m):
         m.cyl("t_iron", (x, -17, 46.4), 0.08, 2.5, sides=6)
         for z in (12, 22):
             m.box("t_glass", (x, -21.05, z), (1.6, 0.08, 4.5))
-    m.cyl("t_glass", (0, -16.05, 16.0), 3.2, 0.12, sides=24, rot=RXq(90))
-    m.cyl("t_glass", (0, -15.15, 16.0), 3.2, 0.06, sides=24, rot=RXq(90))   # the rose window seen from inside
+    m.cyl("t_glass", (0, -16.05, ROSE_Z), ROSE_R, 0.12, sides=24, rot=RXq(90))   # the rose window outside (B1267: lowered
+    # under the vault, so the whole wheel shows from the nave; inside it is lit glass in stone tracery, below)
     wall_x(m, S, -16.5, -4.0, 4.0, 0.0, 11.0, 1.2, [(0.0, 3.2, 6.0)])     # the west porch with the open door
     for k in range(5):                                             # lancet windows down the nave, buttresses between
         y = -6 + 7 * k
@@ -4114,29 +4344,15 @@ def lm_cathedral_in(m):
             m.beam("g_gold", (0, y, 10.35), (math.cos(a) * 1.4, y + math.sin(a) * 1.4, 10.0), 0.03)
         m.cyl("g_gold", (0, y, 9.95), 1.45, 0.06, sides=24)
     # realism pass: stained glass in the lancets and the rose window, saints in niches, a stone font
-    SG = ("t_red", "t_blue", "g_gold", "t_green", "lamp_glass", "t_blue")
-    for k in range(5):
-        if k == 3:
-            continue
-        y = -6 + 7 * k
-        for sx in (-1, 1):
-            # small panes in lead cames (B760 realism): a dark backing shows between 0.44 m panes on a 0.5 m pitch
-            m.box("g_black", (sx * 9.13, y, 10.0), (0.02, 2.0, 8.0))
-            for r in range(16):
-                for c in range(4):
-                    m.box(SG[(r * 3 + c * 5 + k + (r // 4) * 2) % 6], (sx * 9.1, y - 0.75 + c * 0.5, 6.25 + r * 0.5), (0.03, 0.44, 0.44))
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        m.box(SG[k % 6], (math.cos(a) * 1.9, -15.1, 16.0 + math.sin(a) * 1.9), (1.1, 0.03, 1.1), rot=(0, -a, 0))
-    m.cyl("g_gold", (0, -15.12, 16.0), 0.7, 0.03, sides=16, rot=RXq(90))
+    cathedral_glass(m)                                             # B1267: lit stained glass, pointed heads, the rose
     for sx in (-1, 1):
         for y in (2.5, 16.5):
             m.box("t_plaster", (sx * 9.4, y, 3.0), (0.8, 1.4, 0.3))
             m.cyl("t_white", (sx * 9.4, y, 3.15), 0.25, 1.5, sides=10, r1=0.18)
             m.cyl("t_white", (sx * 9.4, y, 4.65), 0.15, 0.3, sides=10)
-    m.cyl("t_stone", (3.5, -13.0, 0.0), 0.35, 0.9, sides=10)
-    m.cyl("t_stone", (3.5, -13.0, 0.9), 0.7, 0.25, sides=14, r1=0.75)
-    m.cyl("t_water", (3.5, -13.0, 1.14), 0.62, 0.02, sides=14)
+    m.cyl("t_stone", (2.6, -11.6, 0.0), 0.35, 0.9, sides=10)            # the font, clear of the south tower pier
+    m.cyl("t_stone", (2.6, -11.6, 0.9), 0.7, 0.25, sides=14, r1=0.75)
+    m.cyl("t_water", (2.6, -11.6, 1.16), 0.62, 0.02, sides=14)
     # dressed stone inside (Unity stills showed rough fieldstone): plaster ashlar liners with string courses, the
     # lancets left open, and stone shafts rising between them
     L = "t_plaster"
@@ -4145,7 +4361,16 @@ def lm_cathedral_in(m):
         xi = sx * 9.17
         for (ya, yb) in ((-15.18, 10.0), (22.0, 27.18)):
             m.box(L, (xi, (ya + yb) / 2, 3.0), (0.04, yb - ya, 6.0))
-            m.box(L, (xi, (ya + yb) / 2, 15.8), (0.04, yb - ya, 3.6))
+            m.box(L, (xi, (ya + yb) / 2, 16.7), (0.04, yb - ya, 1.8))
+            for j in range(12):                                    # B1267: courses stepping round the pointed heads
+                h0 = 14.0 + j * 0.15
+                hh = h0 + 0.075 - 14.0
+                half = max(0.0, -1.05 + math.sqrt(2.1 ** 2 - hh * hh))
+                half = half if half > 0.04 else 0.0
+                cuts = [ya] + sum([[w - half, w + half] for w in WY if ya < w < yb and half > 0], []) + [yb]
+                for i in range(0, len(cuts), 2):
+                    if cuts[i + 1] - cuts[i] > 0.02:
+                        m.box(L, (xi, (cuts[i] + cuts[i + 1]) / 2, h0 + 0.075), (0.04, cuts[i + 1] - cuts[i], 0.15))
             cuts = [ya] + sum([[w - 1.05, w + 1.05] for w in WY if ya < w < yb], []) + [yb]
             for i in range(0, len(cuts), 2):
                 if cuts[i + 1] - cuts[i] > 0.05:
@@ -4161,7 +4386,29 @@ def lm_cathedral_in(m):
     m.box(L, (0, 16.0, 15.8), (18.4, 12.0, 0.4))                         # the crossing ceiling under the transept roof
     for yy in (10.2, 21.8):
         m.box("t_trim", (0, yy, 15.4), (18.4, 0.4, 0.5))
-    front_band(m, L, 18.3, -15.17, 0.0, 12.6, 0.04, [(0.0, 3.2, 6.0)])
+    front_band(m, L, 18.3, -15.17, 0.0, ROSE_Z - ROSE_R - 0.25, 0.04, [(0.0, 3.2, 6.0)])
+    # B1267: above the door band, the west wall liner is cut in thin courses round the rose window's opening
+    z, zt = ROSE_Z - ROSE_R - 0.25, 17.6
+    while z < zt - 1e-3:
+        h = min(0.25, zt - z)
+        dz = abs(z + h / 2 - ROSE_Z)
+        half = math.sqrt(max(0.0, (ROSE_R + 0.2) ** 2 - dz * dz)) if dz < ROSE_R + 0.2 else 0.0
+        if half <= 0.0:
+            m.box(L, (0, -15.17, z + h / 2), (18.3, 0.04, h))
+        else:
+            for sx in (-1, 1):
+                m.box(L, (sx * (half + 9.15) / 2, -15.17, z + h / 2), (9.15 - half, 0.04, h))
+        z += h
+    # the two west tower bases stand inside the nave's west corners (x 4..9.2, y -15.2..-13): plaster their faces
+    # and give them a plinth and cornice, so they read as the piers that carry the towers, not raw fieldstone
+    for sx in (-1, 1):
+        m.box(L, (sx * 6.6, -12.97, 9.0), (5.2, 0.04, 18.0))
+        m.box(L, (sx * 3.97, -14.1, 9.0), (0.04, 2.2, 18.0))
+        m.box("t_stone", (sx * 6.6, -12.9, 0.3), (5.3, 0.2, 0.6))
+        m.box("t_stone", (sx * 4.0 - sx * 0.07, -14.1, 0.3), (0.2, 2.3, 0.6))
+        for z in (6.0, 14.0):
+            m.box("t_trim", (sx * 6.6, -12.92, z), (5.2, 0.12, 0.18))
+            m.box("t_trim", (sx * 3.92, -14.1, z), (0.12, 2.2, 0.18))
     for y in (-15.12, 27.12):
         m.box("t_trim", (0, y, 6.0), (18.3, 0.12, 0.18))
     # second pass: a ribbed vault over the nave (Unity stills showed a flat ceiling): stone arches spring from the
@@ -4613,6 +4860,7 @@ def lm_mall_in(m):
         m.box(mt, (-14.0 + k * 14.0, y1 - 0.1, 3.0), (6.0, 0.1, 1.0))
     for y in (-8.0, 8.0):
         pendant(m, 0, y, 11.5, drop=4.0, shade="g_gold")
+        glow(m, 0, y, 0.08, 3.4)                                            # B1038: a warm pool below each pendant
     # realism pass: hanging shop name boards, mannequins in the windows, a mall map, carts, bins and food-court menus
     names = (("BOOTS", "TOYS", "SADDLERY", "BOOKS", "SHOES"), ("JEANS", "GIFTS", "PHONES", "SPORTS", "HATS"))
     for sx in (-1, 1):
@@ -4627,11 +4875,14 @@ def lm_mall_in(m):
             mannequin(m, mx, yc - 2.0, 0.0, signs[(k + 2) % 5], yaw=0.0, skirt=k % 2 == 0)
             for q in range(2):                                    # lit ceiling panels in each shop
                 m.box("lamp_bulb", (sx * (SX + (x1 - SX) * (0.3 + 0.4 * q)), yc, 4.98), (1.2, 0.6, 0.03))
+                glow_rect(m, sx * (SX + (x1 - SX) * (0.3 + 0.4 * q)), yc, 0.08, 2.6, 2.0, layers=4)
     for sx in (-1, 1):                                                    # light strips along the concourse ceiling
         m.box("lamp_bulb", (sx * 4.0, (Y0 + Y1) / 2, 11.48), (0.4, Y1 - Y0 - 2.0, 0.03))
+        glow_rect(m, sx * 4.0, (Y0 + Y1) / 2, 0.08, 3.2, Y1 - Y0 - 2.0)   # B1038: the strips' light along the floor
     for sx in (-1, 1):                                                    # lit shop window glow
         for k in range(N):
             m.box("lamp_bulb", (sx * (SX + 0.05), Y0 + (k + 0.5) * step - 2.0, 3.05), (0.05, 0.9, 0.06))
+            glow(m, sx * (SX - 1.1), Y0 + (k + 0.5) * step, 0.08, 1.8)    # light spilling out of each shop window
     m.box("t_iron", (-3.0, -15.0, 1.0), (1.4, 0.15, 2.0))                    # mall map
     m.box("t_white", (-3.0, -15.08, 1.2), (1.2, 0.02, 1.4))
     for q in range(6):
@@ -4729,7 +4980,7 @@ def lm_courthouse_in(m):
     m.box("t_trim", (0, 6.0, Z + 1.22), (1.8, 1.8, 0.08))
     # the great hall dressed (Blender check: tall bare walls): wood panelling to 3 m with a rail, plaster pilasters,
     # a cornice, "HALL OF JUSTICE" in gold on the back wall, two tall windows of daylight and marble slab floors
-    tile_floor(m, -7.8, 7.8, y0, y1, Z + 0.02, step=1.6)
+    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.6, grout="t_wood_old", dots="g_black")   # stone over the whole hall
     for sx in (-1, 1):
         xi = sx * 7.78
         segs_ = [(y0, 0.8), (3.2, 8.8), (11.2, y1)]
@@ -4755,7 +5006,7 @@ def lm_courthouse_in(m):
         m.cyl("g_gold", (s * 0.7, 6.0, Z + 2.85), 0.22, 0.04, sides=10)
         m.box("g_gold", (s * 0.7, 6.0, Z + 3.1), (0.02, 0.02, 0.4))
     benches(m, -3.0, -2.0, Z, 2, gap=6.0)
-    rug(m, 0, 2.0, Z, 3.0, 14.0, "t_red", "g_gold")
+    runner(m, 0, 2.0, Z, 3.0, 14.0, field="t_red")                         # patterned, not a flat red sheet
     # courtroom (right): judge's bench up a step, witness stand, jury box, rail and gallery benches
     m.box("t_wood", (14.0, y1 - 1.4, Z + 0.25), (8.0, 2.6, 0.5))
     m.box("t_wood", (14.0, y1 - 1.8, Z + 1.0), (5.0, 0.9, 1.5))
@@ -4849,13 +5100,52 @@ def lm_opera_in(m):
                           ceil="t_white", T=0.3, cy=-14.5, top=0.4, base="t_stone", door_frame="g_gold",
                           lamps=[(-6, -15.2, 5.0), (6, -15.2, 5.0), (0, -12.0, 2.6)])
     m.box("t_wall_rose", (0, y1 - 0.03, Z + 3.5), (x1 - x0, 0.06, 7.0))
-    rug(m, 0, -14.5, Z, 24.0, 3.5, "t_red", "g_gold")
+    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.5, grout="t_wood_old", dots="g_black")   # marble, not a checkerboard
+    runner(m, 0, -14.5, Z, 24.0, 3.5, field="t_red", border="g_black", axis='x')   # B1268: a dark border, not wood
     # realism pass: a coffered ceiling with gilt bosses over the foyer and a panelled dado on the rose back wall
     coffers(m, x0, x1, y0, y1, Z + 7.0, step=3.0, depth=0.4, boss="g_gold")
     wainscot(m, 'x', y1 - 0.06, -10.0, 10.0, Z, h=1.1, sgn=-1, mat="t_trim", face="t_wall_rose", gaps=((-4.0, 2.0), (4.0, 2.0)))
-    for k, x in enumerate((-4.0, 4.0)):
-        m.box("t_red", (x, y1 - 0.1, Z + 1.5), (1.8, 0.06, 2.8))
-        m.box("g_gold", (x, y1 - 0.12, Z + 3.05), (2.0, 0.04, 0.2))
+    # B1268 (Unity still: two flat red slabs on bare rose plaster): the doors to the stalls are pairs of padded red
+    # leather leaves in oak frames, studded in brass, with round windows, push plates and a moulded architrave;
+    # pilasters, framed posters and brass sconces with lit globes stand between them under the balcony
+    W_ = y1 - 0.06
+    for x in (-4.0, 4.0):
+        for e in (-1, 1):                                          # the architrave and its head
+            m.box("t_trim", (x + e * 1.08, W_ - 0.05, Z + 1.4), (0.18, 0.1, 2.8))
+        m.box("t_trim", (x, W_ - 0.05, Z + 2.88), (2.4, 0.1, 0.2))
+        m.box("t_trim", (x, W_ - 0.08, Z + 3.03), (2.6, 0.16, 0.1))
+        for e in (-1, 1):
+            lx = x + e * 0.5
+            m.box("t_wood", (lx, W_ - 0.03, Z + 1.39), (0.98, 0.06, 2.78))           # oak frame of the leaf
+            m.box("t_red", (lx, W_ - 0.07, Z + 1.32), (0.78, 0.04, 2.4))            # padded leather
+            for r in range(7):                                     # brass studs round the padding
+                zz = Z + 0.18 + r * 0.38
+                for u in (-0.36, 0.36):
+                    m.cyl("g_gold", (lx + u, W_ - 0.09, zz), 0.018, 0.02, sides=6, rot=RXq(90))
+            for q in range(4):
+                uu = -0.27 + q * 0.18
+                for zz in (Z + 0.14, Z + 2.5):
+                    m.cyl("g_gold", (lx + uu, W_ - 0.09, zz), 0.018, 0.02, sides=6, rot=RXq(90))
+            m.cyl("g_gold", (lx, W_ - 0.1, Z + 1.9), 0.2, 0.03, sides=16, rot=RXq(90))   # round window
+            m.cyl("t_pane", (lx, W_ - 0.12, Z + 1.9), 0.16, 0.03, sides=16, rot=RXq(90))
+            m.box("g_gold", (x + e * 0.12, W_ - 0.1, Z + 1.15), (0.1, 0.02, 0.42))        # push plates
+        m.box("g_black", (x, W_ - 0.1, Z + 1.39), (0.03, 0.02, 2.78))                    # the meeting stiles' gap
+    BAL_F = y1 - 2.42                                              # signs on the balcony front over each pair
+    for x in (-4.0, 4.0):
+        m.box("g_black", (x, BAL_F - 0.02, Z + 3.32), (1.6, 0.03, 0.26))
+        text(m, "STALLS", x, BAL_F - 0.04, Z + 3.32, 0.16, "g_gold", depth=0.02)
+    for x in (-8.6, 0.0, 8.6):                                     # pilasters with a base and a capital
+        m.box("t_white", (x, W_ - 0.09, Z + 2.15), (0.42, 0.18, 2.1))
+        m.box("t_white", (x, W_ - 0.11, Z + 3.08), (0.56, 0.22, 0.14))
+        m.box("g_gold", (x, W_ - 0.19, Z + 2.98), (0.44, 0.02, 0.05))
+    for k, x in enumerate((-7.05, 7.05, -10.2, 10.2)):               # posters for the season between the pilasters
+        painting(m, x, W_, Z + 2.05, 1.0, 1.4, axis='x', sgn=-1, seed=1268 + k)
+    for x in (-2.15, -5.6, 2.15, 5.6):
+        m.box("g_gold", (x, W_ - 0.02, Z + 2.35), (0.14, 0.04, 0.3))
+        m.beam("g_gold", (x, W_ - 0.04, Z + 2.3), (x, W_ - 0.3, Z + 2.42), 0.03)
+        m.cyl("g_gold", (x, W_ - 0.3, Z + 2.42), 0.06, 0.06, sides=8)
+        m.cyl("lamp_bulb", (x, W_ - 0.3, Z + 2.48), 0.09, 0.2, sides=10)
+        glow(m, x, W_ - 0.01, Z + 2.5, 0.9, axis='y', sgn=-1)
     desk(m, -14.0, y0 + 2.2, Z, w=3.0, d=0.8, h=1.1, mat="t_wood", top="t_plaster", screens=1)
     m.box("g_black", (-14.0, y0 + 2.62, Z + 2.2), (3.0, 0.04, 0.6))
     text(m, "BOX OFFICE", -14.0, y0 + 2.6, Z + 2.2, 0.3, "g_gold", depth=0.02)
@@ -6127,6 +6417,8 @@ def city_hall_in(m):
         m.cyl("lamp_bulb", (math.cos(a) * 1.1, -4.0 + math.sin(a) * 1.1, F + HH - 1.6), 0.08, 0.16, sides=6)
         m.beam("g_gold", (0, -4.0, F + HH - 1.4), (math.cos(a) * 1.1, -4.0 + math.sin(a) * 1.1, F + HH - 1.6), 0.03)
     m.cyl("g_gold", (0, -4.0, F + HH - 1.5), 0.25, 0.3, sides=10)
+    glow(m, 0, -4.0, F + 0.08, 3.6)                                       # B1038: warm pools below and above it
+    glow(m, 0, -4.0, F + HH, 2.6, sgn=-1)
     m.beam("t_iron", (0, -4.0, F + HH - 1.2), (0, -4.0, F + HH), 0.02)
     for k in range(4):                                                    # past mayors on the gallery wall
         picture(m, -5.4 + k * 3.6, y1, F + 4.2, 1.0, 1.3, axis='x', mat="t_canvas", sgn=-1)
@@ -6189,6 +6481,7 @@ def city_hall_in(m):
         m.box("g_gold", (sx_, sy_, F + 2.7), (0.04, 0.16, 0.3))
         m.beam("g_gold", (sx_, sy_, F + 2.7), (sx_ + d_ * 0.25, sy_, F + 2.85), 0.03)
         m.cyl("lamp_bulb", (sx_ + d_ * 0.25, sy_, F + 2.85), 0.09, 0.22, sides=10, r1=0.06)
+        glow(m, sx_ - d_ * 0.055, sy_, F + 3.1, 1.2, axis='x', sgn=d_)       # B1038: warm wash on the wall
     # mayor's office: a bookcase wall, a lamp on the desk and a portrait
     for k in range(3):
         shelves(m, x1 - 0.3, y1 - 1.8 - k * 2.6, F, w=2.6, h=2.6, axis='y', seed=480 + k, n=5, plain=True)
@@ -6234,7 +6527,13 @@ def arena_hall_in(m):
             for q in range(8):
                 m.cyl("t_iron", (xs, y - 1.4 + q * 0.4, 1.3), 0.02, 1.0, sides=6)
             m.box("t_hay", ((xs + xe) / 2, y + 0.8, 0.3), (1.6, 1.2, 0.6))
-            m.cyl("t_blue", (xs - sx * 0.35, y - 1.1, 0.0), 0.2, 0.35, sides=10)
+            # a water bucket hung on a hook inside the stall front (was standing out in the aisle)
+            bx_, by_ = xs + sx * 0.3, y - 1.3
+            m.cyl("t_blue", (bx_, by_, 0.75), 0.17, 0.32, sides=12, r1=0.2)
+            m.cyl("t_white", (bx_, by_, 1.06), 0.19, 0.012, sides=12)               # water surface
+            m.beam("t_iron", (bx_ - 0.19, by_, 1.07), (bx_, by_, 1.25), 0.008)       # wire handle to the hook
+            m.beam("t_iron", (bx_ + 0.19, by_, 1.07), (bx_, by_, 1.25), 0.008)
+            m.box("t_iron", (xs + sx * 0.06, by_, 1.25), (0.08, 0.03, 0.03))
             m.box("t_white", (xs + sx * 0.06, y + 1.0, 1.55), (0.02, 0.4, 0.14))
     m.box("t_hay", (-7.0, y1 - 1.0, 0.5), (1.2, 1.2, 1.0))
     # straw bedding in every stall, a drain down the aisle and a wood floor in the cafe
@@ -6256,7 +6555,7 @@ def arena_hall_in(m):
     m.box("t_plaster", (8.5, y1 - 1.05, 1.13), (6.1, 0.95, 0.06))
     m.box("t_iron", (6.6, y1 - 1.1, 1.45), (0.6, 0.45, 0.6))
     for k in range(3):
-        m.cyl("t_glass", (9.0 + k * 0.9, y1 - 1.1, 1.16), 0.3, 0.35, sides=12)
+        m.cyl("t_pane", (9.0 + k * 0.9, y1 - 1.1, 1.16), 0.3, 0.35, sides=12)          # clear cake domes
     shelves(m, 8.5, y1 - 0.25, 1.3, w=5.0, h=1.6, axis='x', seed=481, n=3)
     for k in range(3):
         cafe_set(m, 5.0 + k * 3.0, -3.0, 0.0)
@@ -6278,7 +6577,7 @@ def arena_hall_in(m):
             m.box("g_leather", (xs - sx * 0.35, y, 1.42), (0.4, 0.55, 0.25))
             m.beam("g_leather", (xs - sx * 0.08, y + 0.35, 1.8), (xs - sx * 0.08, y + 0.35, 1.1), 0.03)
     for my in (-4.5, 4.5):                                               # two rubber mats at the stall ends
-        m.box("g_black", (-7.0, my, 0.03), (2.0, 1.6, 0.02))
+        m.box("g_leather", (-7.0, my, 0.03), (2.0, 1.6, 0.02))         # dark brown rubber (g_black read as a hole)
     m.box("t_green", (-6.5, y1 - 2.6, 0.45), (0.7, 1.1, 0.35))                # wheelbarrow
     m.cyl("g_black", (-6.5, y1 - 3.25, 0.2), 0.2, 0.08, sides=10, rot=RY(90))
     m.beam("t_wood", (-7.6, y1 - 0.4, 0.0), (-7.7, y1 - 0.35, 1.6), 0.025)       # fork and broom against the wall
@@ -6366,11 +6665,12 @@ def park_pavilion_in(m):
         m.box(("t_white", "t_plaster_rose", "g_tan", "g_leather", "t_green")[q], (5.4 + q * 0.3, y1 - 1.0, 0.6 + 0.86), (0.25, 0.4, 0.06))
     for q in range(3):
         m.cyl(("g_cream", "t_plaster_rose", "g_tan")[q], (0.0 + q * 0.8, y1 - 1.1, 0.6 + 1.16), 0.15, 0.12, sides=10)
-        m.cyl("t_glass", (0.0 + q * 0.8, y1 - 1.1, 0.6 + 1.16), 0.18, 0.3, sides=10, r1=0.05)
+        m.cyl("t_pane", (0.0 + q * 0.8, y1 - 1.1, 0.6 + 1.16), 0.18, 0.3, sides=10, r1=0.05)     # clear cake domes
     m.box("t_blue", (-7.0, -2.88, 0.6 + 0.8), (2.2, 0.02, 0.3))
+    text(m, "BOATS  BIKES", -7.0, -2.9, 0.6 + 0.8, 0.16, "t_white", depth=0.005)
     for k in range(3):
         pendant(m, 0.0 + k * 3.2, 0.0, 0.6 + HH, drop=0.9, shade="t_green")
-        m.cyl("t_glass", (0.0 + k * 3.2, 0.0, 0.6 + 0.76), 0.05, 0.2, sides=8)
+        m.cyl("t_pane", (0.0 + k * 3.2, 0.0, 0.6 + 0.76), 0.05, 0.2, sides=8)
         m.cyl(("t_red", "g_gold", "t_plaster_rose")[k], (0.0 + k * 3.2, 0.0, 0.6 + 0.98), 0.08, 0.08, sides=8)
     m.box("t_wood", (-5.2, y1 - 0.3, 0.6 + 1.5), (1.4, 0.3, 0.05))
     for q in range(3):
@@ -6407,6 +6707,11 @@ def park_pavilion_in(m):
     m.box("g_black", (-2.6, ey_, F_ + 1.15), (0.7, 0.04, 0.85), rot=(math.radians(-10), 0, 0))
     for q in range(4):
         m.box("t_white", (-2.6, ey_ - 0.03, F_ + 1.35 - q * 0.16), (0.5, 0.01, 0.04), rot=(math.radians(-10), 0, 0))
+    # third pass: beadboard grooves in the white wainscot on the side walls, and soft shade under the counter
+    for sx, xw in ((-1, x0 + 0.03), (1, x1 - 0.03)):
+        for k in range(1, int((y1 - y0) / 0.16)):
+            m.box("t_trim", (xw - sx * 0.028, y0 + k * 0.16, F_ + 0.55), (0.008, 0.015, 1.06))
+    shade(m, 2.0, y1 - 1.0, F_, 6.0, 0.8, layers=3)
     return w + 6.0, d + 9.6, 0.6 + HH + 2.9
 
 
@@ -6472,8 +6777,32 @@ def old_town_in(m):
     m.box("t_wood_old", (3.0, y1 - 1.25, F + 1.13), (7.2, 0.9, 0.06))
     for k in range(5):
         m.cyl("g_gold", (0.6 + k * 1.2, y1 - 1.35, F + 1.16), 0.04, 0.4, sides=6)
-        m.cyl("t_wood", (0.6 + k * 1.2, y1 - 2.0, F), 0.2, 0.75, sides=10)
-    shelves(m, 3.0, y1 - 0.25, F + 1.2, w=6.0, h=1.8, axis='x', seed=501, n=3)
+        sx_, sy_ = 0.6 + k * 1.2, y1 - 2.0                         # B1271: bar stools on three legs (were stumps)
+        m.cyl("t_wood", (sx_, sy_, F + 0.72), 0.19, 0.06, sides=14)
+        for q in range(3):
+            a_ = 2 * math.pi * q / 3 + 0.3
+            rod(m, "t_wood_old", (sx_ + math.cos(a_) * 0.17, sy_ + math.sin(a_) * 0.17, F),
+                (sx_ + math.cos(a_) * 0.1, sy_ + math.sin(a_) * 0.1, F + 0.72), 0.025, sides=6)
+        m.cyl("g_gold", (sx_, sy_, F + 0.27), 0.15, 0.025, sides=12)                         # brass foot ring
+    m.cyl("g_gold", (-0.55, y1 - 1.62, F + 0.2), 0.03, 7.1, sides=8, rot=RY(90))            # brass foot rail along the bar
+    for k in range(5):
+        m.box("g_gold", (-0.3 + k * 1.65, y1 - 1.6, F + 0.12), (0.04, 0.06, 0.18))
+    shelves(m, 3.0, y1 - 0.25, F + 1.2, w=6.0, h=1.8, axis='x', seed=501, n=3, goods=False)
+    import random as _r                                            # B1271: a back bar of bottles, not shop boxes
+    rb = _r.Random(1271)
+    for j in range(3):
+        zz = F + 1.2 + 0.12 + j * (1.8 - 0.1) / 3
+        u = -2.85
+        while u < 2.8:
+            bm_ = rb.choice(("t_green", "t_green", "g_tan", "g_tan", "t_pane", "t_red", "g_black"))
+            r_, bh = rb.uniform(0.035, 0.05), rb.uniform(0.22, 0.32)
+            px = 3.0 + u + r_
+            m.cyl(bm_, (px, y1 - 0.3, zz), r_, bh * 0.66, sides=6)
+            m.cyl(bm_, (px, y1 - 0.3, zz + bh * 0.66), r_, bh * 0.14, sides=6, r1=r_ * 0.35)
+            m.cyl(bm_, (px, y1 - 0.3, zz + bh * 0.8), r_ * 0.35, bh * 0.2, sides=6)
+            if rb.random() < 0.5:
+                m.box("g_cream", (px, y1 - 0.3 - r_, zz + bh * 0.33), (r_ * 1.4, 0.004, bh * 0.25))   # a label
+            u += 2 * r_ + rb.uniform(0.02, 0.06)
     m.box("t_stone", (x0 + 0.5, -1.0, F + 1.0), (1.0, 2.6, 2.0))           # the fireplace
     m.box("g_black", (x0 + 1.0, -1.0, F + 0.5), (0.04, 1.4, 0.9))
     m.cyl("g_orange", (x0 + 0.8, -1.0, F + 0.1), 0.25, 0.4, sides=8, r1=0.02)
@@ -6489,15 +6818,23 @@ def old_town_in(m):
     stair(m, x1 - 1.0, y0 + 0.6, F, F + BAYm, w=1.2, axis='y', sgn=1, mat="t_wood_old", rail="t_wood")
     # realism pass: the tavern's sign over the bar, ceiling beams, lanterns, barrels, a horseshoe over the
     # fireplace, logs, mugs on the bar, candles on the tables, a painting and a rug by the fire
-    m.box("t_wood_old", (3.0, y1 - 0.06, F + 3.3), (5.0, 0.06, 0.55))
-    text(m, "OLD HORSESHOE", 3.0, y1 - 0.1, F + 3.3, 0.26, "g_gold", depth=0.01)
+    m.box("t_wood_old", (3.0, y1 - 0.06, F + 3.3), (5.2, 0.06, 0.65))      # B1271: a green board, readable gilt letters
+    m.box("t_green", (3.0, y1 - 0.1, F + 3.3), (4.9, 0.03, 0.5))
+    text(m, "OLD HORSESHOE", 3.0, y1 - 0.13, F + 3.3, 0.26, "g_gold", depth=0.01)
     for k in range(5):
         m.box("t_wood_old", (x0 + 1.0 + k * (x1 - x0 - 2.0) / 4, 0, F + BAYm + 0.44), (0.3, y1 - y0 - 0.2, 0.3))
     for k in range(3):
         lx = -4.0 + k * 3.0
         m.beam("t_iron", (lx, -1.0, F + BAYm + 0.6), (lx, -1.0, F + BAYm - 0.7), 0.01)
-        m.box("g_black", (lx, -1.0, F + BAYm - 0.85), (0.25, 0.25, 0.3))
-        m.box("lamp_bulb", (lx, -1.0, F + BAYm - 0.85), (0.17, 0.27, 0.2))
+        zl = F + BAYm - 0.85                                       # B1271: iron lanterns with glass sides and a cap
+        m.box("lamp_bulb", (lx, -1.0, zl), (0.12, 0.12, 0.2))
+        for ex in (-1, 1):
+            for ey in (-1, 1):
+                m.box("g_black", (lx + ex * 0.12, -1.0 + ey * 0.12, zl), (0.025, 0.025, 0.32))
+        m.box("lamp_glass", (lx, -1.0, zl), (0.22, 0.22, 0.28))
+        m.box("g_black", (lx, -1.0, zl - 0.17), (0.28, 0.28, 0.03))
+        m.cyl("g_black", (lx, -1.0, zl + 0.15), 0.21, 0.12, sides=4, r1=0.03, rot=RZ(45))
+        m.cyl("g_black", (lx, -1.0, zl + 0.29), 0.04, 0.05, sides=8)
     for k in range(3):                                                    # barrels by the bar
         m.cyl("t_wood_old", (7.8, y1 - 2.4 - k * 0.9, F), 0.38, 0.9, sides=12)
         m.cyl("t_iron", (7.8, y1 - 2.4 - k * 0.9, F + 0.2), 0.39, 0.05, sides=12)

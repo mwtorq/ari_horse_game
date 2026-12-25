@@ -184,6 +184,10 @@ namespace CityLife.EditorTools
             cl.walkB = walks.Select(w => cmap[w.b]).ToArray();
             cl.walkCross = walks.Select(w => w.cross).ToArray();
 
+            // ---------------------------------------------------------------- the curb at the job hitch rails
+            int cleared = ClearRails(world);
+            if (cleared > 0) Debug.Log($"[CityLife] {cleared} parked cars moved off the curb at the job hitch rails");
+
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
 
@@ -579,6 +583,44 @@ namespace CityLife.EditorTools
             return m;
         }
 
+        // ------------------------------------------------------------------ hitch rails (B1163)
+
+        /// <summary>The city jobs' hitch rails (Ida's Horse Feed, Vera's Vet Clinic, the Police Station), asked for by
+        /// the jobs thread: no parked car within 4.5 m, so a tied horse is never hidden behind one.</summary>
+        static readonly Vector2[] Rails = { new Vector2(3303.0f, 3245.6f), new Vector2(3278.0f, 3232.4f), new Vector2(3226.0f, 3393.0f), new Vector2(3220.0f, 3393.0f) };
+
+        static bool IsParked(Transform t) => t.name.Contains("VehCar") || t.name.Contains("VehTruck");
+
+        static int ClearRails(Transform world)
+        {
+            // Measured to the car's center: a car is about 4.6 m long, so 4 m of clear curb past its end is 6.5 m.
+            var gone = new List<GameObject>();
+            var nearest = new float[Rails.Length];
+            for (int k = 0; k < nearest.Length; k++) nearest[k] = float.MaxValue;
+            int seen = 0;
+            var all = new List<Transform>();
+            foreach (var rootGo in world.gameObject.scene.GetRootGameObjects()) all.AddRange(rootGo.GetComponentsInChildren<Transform>(true));
+            foreach (var t in all)
+            {
+                if (!IsParked(t) || t.GetComponentInParent<CityLife>() != null) continue;
+                if (t.parent != null && IsParked(t.parent)) continue;
+                seen++;
+                var p = new Vector2(t.position.x, t.position.z);
+                bool hit = false;
+                for (int k = 0; k < Rails.Length; k++)
+                {
+                    float d = (p - Rails[k]).magnitude;
+                    nearest[k] = Mathf.Min(nearest[k], d);
+                    if (d < 6.5f) hit = true;
+                }
+                if (hit) gone.Add(t.gameObject);
+            }
+            foreach (var g in gone) UnityEngine.Object.DestroyImmediate(g);
+            Debug.Log($"[CityLife] hitch rails: {seen} parked cars in the scene, nearest to each rail " +
+                      string.Join(", ", nearest.Select(n => n < 1e6f ? n.ToString("0.0") + " m" : "none")) + $"; {gone.Count} moved");
+            return gone.Count;
+        }
+
         // ------------------------------------------------------------------ bus shelters (B1059)
 
         /// <summary>Bus shelters on about one street in three, mid-block on the right-hand sidewalk for one way of
@@ -636,7 +678,48 @@ namespace CityLife.EditorTools
             b.Add("t_blue", new Vector3(2.5f, 2.55f, 1.0f), new Vector3(0.04f, 0.55f, 0.45f));
             b.Add("t_white", new Vector3(2.5f, 2.62f, 1.0f), new Vector3(0.05f, 0.12f, 0.34f));
             b.Add("t_white", new Vector3(2.5f, 2.42f, 1.0f), new Vector3(0.05f, 0.06f, 0.24f));
-            return b.Build("BusShelter", parent, "t_blue", new Color(0.12f, 0.28f, 0.62f));
+            var shelter = b.Build("BusShelter", parent, "t_blue", new Color(0.12f, 0.28f, 0.62f));
+            AddPosters(shelter.transform);
+            return shelter;
+        }
+
+        /// <summary>A poster for the City Horse Market on both ends of the shelter, and the city bus route map
+        /// inside on the back wall (B1164): one atlas (CityLife/shelter_ads.png, original art lettered in Signika).</summary>
+        static void AddPosters(Transform shelter)
+        {
+            var tex = Resources.Load<Texture2D>("CityLife/shelter_ads");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (tex == null || lit == null) { Debug.LogWarning("[CityLife] no shelter poster texture"); return; }
+            var mat = new Material(lit) { name = "BusShelter_Posters" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetFloat("_Smoothness", 0.35f);
+            // Backlit, as shelter posters are: a soft glow of their own, which shows after dark.
+            mat.EnableKeyword("_EMISSION");
+            mat.SetTexture("_EmissionMap", tex);
+            mat.SetColor("_EmissionColor", new Color(0.32f, 0.32f, 0.3f));
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            void Q(Vector3 c, Vector3 facing, float w, float h, Rect r)
+            {
+                Vector3 right = Vector3.Cross(Vector3.up, -facing).normalized * (w * 0.5f), up = Vector3.up * (h * 0.5f);
+                int i = v.Count;
+                v.Add(c - right - up); v.Add(c + right - up); v.Add(c + right + up); v.Add(c - right + up);
+                for (int k = 0; k < 4; k++) n.Add(facing);
+                uv.Add(new Vector2(r.xMin, r.yMin)); uv.Add(new Vector2(r.xMax, r.yMin)); uv.Add(new Vector2(r.xMax, r.yMax)); uv.Add(new Vector2(r.xMin, r.yMax));
+                t.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+            }
+            var ad = new Rect(0f, 0f, 0.5f, 1f); var map = new Rect(0.5f, 0f, 0.5f, 1f);
+            Q(new Vector3(1.995f, 1.3f, -0.1f), Vector3.right, 0.8f, 1.6f, ad);        // the ends of the shelter
+            Q(new Vector3(-1.995f, 1.3f, -0.1f), Vector3.left, 0.8f, 1.6f, ad);
+            Q(new Vector3(1.3f, 1.35f, -0.695f), Vector3.forward, 0.6f, 1.2f, map);   // inside, on the back wall
+            var mesh = new Mesh { name = "BusShelter_Posters" };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject("Posters");
+            go.transform.SetParent(shelter, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
         }
 
         // ------------------------------------------------------------------ city sound (B1056)
@@ -851,6 +934,11 @@ namespace CityLife.EditorTools
                     cam.transform.position = riderAt - r * 7.5f - d * 6f + Vector3.up * 2.1f;
                     cam.transform.LookAt(riderAt + Vector3.up * 1.4f + d * 3f);
                     Render(render, cam, dir, names[2]);
+                    // From behind, for the POLICE panel and the saddle cloth.
+                    Vector3 hf = horse != null ? CityLife.Flat(horse.transform.forward).normalized : d;
+                    cam.transform.position = riderAt - hf * 7f + new Vector3(hf.z, 0f, -hf.x) * 2.5f + Vector3.up * 2.4f;
+                    cam.transform.LookAt(riderAt + Vector3.up * 1.5f);
+                    Render(render, cam, dir, "city-life-rider-back.png");
                 }
                 if (shotBus != null)
                 {
@@ -881,6 +969,7 @@ namespace CityLife.EditorTools
             catch (Exception e) { Debug.LogWarning("[CityLife] stills failed: " + e); }
             finally
             {
+                CityLife.ClearPolice();
                 if (horse != null) { horse.Unseat(); }
                 foreach (var go in baked) if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
                 foreach (var smr in hidden) if (smr != null) smr.enabled = true;

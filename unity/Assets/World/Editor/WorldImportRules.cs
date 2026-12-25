@@ -48,7 +48,7 @@ namespace World.EditorTools
                 // Lettering read at a slant from the road: sharper filtering and the better compressor (B291).
                 ti.anisoLevel = 9;
                 ti.textureCompression = TextureImporterCompression.CompressedHQ;
-                ti.maxTextureSize = 4096;         // 4 x 40 name cells (B674 city landmarks)
+                ti.maxTextureSize = 8192;         // 4 x 50 name cells, 2048 x 5120 (B674 city landmarks, then 183 names)
             }
             if (file.EndsWith("_atlas"))
             {
@@ -75,6 +75,13 @@ namespace World.EditorTools
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             mi.animationType = ModelImporterAnimationType.None;
             mi.importAnimation = false;
+            // The bison (B1117) is skinned with a grazing loop, played by World.WorldGraze as a Legacy clip.
+            if (System.IO.Path.GetFileName(assetPath) == "Bison.fbx")
+            {
+                mi.animationType = ModelImporterAnimationType.Legacy;
+                mi.importAnimation = true;
+                mi.animationWrapMode = WrapMode.PingPong;
+            }
         }
     }
 }

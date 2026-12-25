@@ -182,6 +182,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Nov 12:** keep older concept sheets beside new ones; show only the latest unless told otherwise.
 - **Nov 12:** the concept gallery stays private; republish ("rebublish") only when asked.
 - **Dec 22:** "images don't help me assess turning": motion is judged on the device, not from stills.
+- **Dec 24, 5:23 PM CST (B1190):** "Vary font and design of all shop and business signs", "Outside and inside signs": every shop and business sign has its own lettering and paint that suit its trade, outside and inside, and no two shops share a font and paint;
+  this replaces Signika on shop signs (B700),
+  while menus, buttons, HUD text and road, place and street signs stay in Signika.
+- Dec 24, 7:22 PM CST (B1190, B1193): shop, business and landmark signs use only distinctive display fonts that suit each trade (western wood type, storefront, script, deco, enamel),
+  never a plain, generic or typewriter-like face such as Courier (user: "fonts being used on signage are not good - should not be things like Courier, should be more unique fonts only");
+  all stay free (SIL OFL or Apache 2.0).
 
 ## 5. World map and places
 
@@ -392,6 +398,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 23 (B633):** tack-room hay is warm straw in both styles (the pink was a bug, now fixed).
   _(Status: confirmed by you)_
+- **Dec 25 (B1217):** "when you go to bed, all horses should go to their stalls": bedtime puts every horse of yours in its stall, pasture horses included, except the horse with you when you sleep away from home.
+- **Dec 25 (B1211):** "if in the pasture, they should not self-enter the barn": a horse turned out in the home pasture stays out;
+  it no longer takes itself to its stall in the evening (B411 still applies to horses let go elsewhere near the barn) or into the barn to drink, and a thirsty one waits by the pasture gate to be brought in.
+- **Dec 24, 7:46 PM (B1218):** you can turn horses out from their stalls to the pasture, one at a time or all together.
+- **Dec 25 (B1218):** "need to be able to let horses out from stalls to pasture": a horse can be turned out from its stall ("To pasture") or all at once ("Turn out all"); it stays out (B1211) until bedtime (B1217).
 
 ## 7. Horses: models, breeds and looks
 
@@ -496,7 +507,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 20 (B327):** no Exit water button; you walk out on flat sand (B325).
   _(Status: built, awaiting your check)_
 - **Dec 23 (B700):** all game text uses one font, Signika (free, SIL Open Font License), picked by the user for being very readable but still distinctive; the same font on iPhone, iPad and Android.
-  User, same day: "use this font for all text in the game", including lettering painted on signs and notices.
+  User, same day: "use this font for all text in the game", ~~including lettering painted on signs and notices~~ (signs replaced Dec 24, 5:24 PM, B1190: see the shop and business signs line below).
   _(Status: built, awaiting your check)_
 - **Dec 23 (B701):** when someone talks to you, their words show in a short speech bubble over their head with their name, at most two lines at a time; tap for more.
   No walls of text.
@@ -518,6 +529,13 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   The riding HUD covers at most 8% of the screen (15% with the list open), and the middle of the screen stays clear of buttons, on every phone and tablet either way up.
   _(Status: built, awaiting your check)_
 - **Dec 24 (B758):** "After 8pm the \"camp here\" button is in basically the middle of the screen": the world's evening buttons ("Stay the night", "Camp here") go in the right-hand action column above the riding buttons, not on the left edge mid-screen.
+- **Dec 24, 5:24 PM (B1190):** shop and business signs, inside and outside, use varied free fonts and designs, so each place has its own look; this replaces the B700 rule for signs only, and all game and menu text (UI) stays Signika.
+- **Dec 24 (B1170):** every HUD icon, box and bar is drawn through RanchHud.Shape, which draws nothing while a full-screen page (menu, map) covers the HUD, so no money or gem shapes show through.
+- **Dec 25 (B1220):** "person needs to be able to jump over obstacles": on foot you can jump over low fences, logs, rocks and bales; the Jump button shows only while one is just ahead, so the on-foot screen keeps only Menu, the three dots and Bag as fixed buttons.
+- **Dec 25 (B1221):** "icy textures should be slippery": on ice, on foot and riding, there is less grip, slower stops and a slide when turning.
+- **Dec 25 (B1222):** "walking on water should not be allowed": every lake, river, creek and pond is water you wade or swim in, never a floor to walk across; frozen ponds in winter are ice you can walk on.
+- **Dec 24, 7:34 PM (B1402):** "random text blurbs should never overlay buttons, and vice versa, no matter device or orientation": notices find free room so text and buttons never overlap on any phone or tablet either way up, but only in sensible places ("we don't necessarily want text blurbs right in the middle of the game/player space"): banner areas near the edges, shrinking or stacking there, never mid-screen.
+- **Dec 24, 7:28 PM (B1401):** a setting that takes a few seconds (the Style button) shows at once that it is changing and ignores extra taps until it is done.
 
 ## 9. Horse care and needs
 
@@ -604,6 +622,14 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Almost all should cost less than 1000 coins.": horse prices are 100 + one fifth of the old breed prices, so almost every breed costs under 1,000 coins (Mustang 220 up to Shire 940) and only the three top warmblood and Lipizzaner breeds cost a little more (up to about 1,140);
   the beginner horse costs 200 coins.
   Sale prices follow from these, and the level each breed needs is unchanged.
+- **Dec 24, 7:46 PM (B1310):** "rare wild horse breeds should sell for more": a horse that cost nothing (tamed from the wild, born or given) sells from half its breed's price if common and from nine tenths of it plus 150 coins if rare, so a rare wild horse always fetches more than a common one.
+- **Dec 24, 7:48 PM (B1311):** "all horses have dressage stats" and "all saddlebreds have boosted dressage stats": every horse has a sixth stat, Dressage, beside speed, jumping, turn, obedience and calm;
+  it counts in the dressage test score (plus or minus 4 points, obedience plus or minus 2) and grows with dressage work;
+  every Saddlebred starts 30 points ahead.
+- **Dec 25 (B1210):** "on your horse inventory, show a small picture": each row of the Horses list shows a small picture of the horse as it looks now.
+- **Dec 24, 7:49 PM (B1219):** while taming, Pet and Get on always go to the wild horse you are taming, never to one of your own horses that followed you.
+- **Dec 24, 7:53 PM (B1330):** a newly tamed wild horse can be sent straight to a stall from wherever you are, with no ride home.
+- **Dec 25 (B1330):** "you shouldn't have to ride home to put a newly-acquired wild horse in a stable - you could be very far away": a tamed wild horse can be sent home to a free stall from anywhere, also while riding it.
 
 ## 11. Shows, championships and prizes
 
@@ -678,6 +704,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 23, 7:55 PM:** the city's **Grand Theater** lets you perform with your horses: shows at 2 PM and 7:30 PM, sign-up backstage; acts are dressage to music, liberty (up to 3 horses) or trick riding, with cues tapped on the beat for 1 to 5 stars.
   Pay is about 20 to 90 coins, plus gems at 4 to 5 stars, and stage fame takes you from opening act to headliner.
+- **Dec 25 (B1213):** "should not be able to move in a jumping competition before time starts": the horse stands still on the start spot through every show's 3, 2, 1 count.
+- **Dec 25 (B1214):** "need to always be able to sprint when doing a race competition - regardless of hungry/thirsty" and "if hungry/thirsty, sprint resets faster, though": in a race lap or barrel round sprint always works;
+  read as "a hungry or thirsty horse's sprint runs out sooner", it lasts 60% as long (an exception to B620 for races only).
+- **Dec 25 (B1215):** "tight turns don't work well in barrel racing": in a barrel round the horse wraps a barrel at a lope or gallop on a circle of about 3 m, rating its pace into the turn, as a real barrel horse does.
 
 ## 12. Economy, shops and goods
 
@@ -916,6 +946,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 22 (B562, B563):** in barns, stalls, the ranch house and every tight space the camera keeps enough distance to move around easily.
   _(Status: built, awaiting your check)_
 - **Dec 24 (B564):** "camera angles changing due to obstructions too jumpy": the camera eases (damped) round obstructions, holds its view with hysteresis instead of flickering past thin branches, and cuts only when a wall is at the rider's head.
+- **Dec 24, 7:55 PM (B1408):** the camera stays at the angle you set; it moves only briefly to dodge trees or walls, then returns to your angle; riding through trees you must always see where you are going (B1407).
 
 ## 19. Device memory and performance
 
@@ -1015,6 +1046,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 23, 4:27 PM:** "design decisions half hourly"; **Dec 23, 8:21 PM:** "design doc/whats in progress/backlog staying realtime": each new decision goes into this file in a docs PR within minutes, and the Design decisions, backlog and status pages are rebuilt within minutes of any change (B651).
   _(Status: built, awaiting your check)_
+- **Dec 24, 7:57 PM (B1409):** "backlog/design doc/whats in progress MUST be kept up to date", "as things are handed off to threads": each ask goes on the In progress page when it is handed to a thread, and into the backlog and design decisions within minutes, not only when its PR merges.
+- **Dec 24, 7:58 PM (B1409):** the "What's in progress" page is called "In progress".
+- **Dec 24, 7:58 PM (B1409):** the "Complete backlog" page is called "Backlog".
 
 ## 24. Decisions still open
 
