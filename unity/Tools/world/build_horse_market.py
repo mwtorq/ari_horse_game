@@ -593,6 +593,7 @@ def hay_barn(m):
             yy = ya + k * (yb - ya) / 4
             m.box("t_wood_old", (xx, yy, (4.6 if xx == xa else 3.8) / 2), (0.3, 0.3, 4.6 if xx == xa else 3.8))
     m.box("t_corr", ((xa + xb) / 2, (ya + yb) / 2, 4.3), (16.4, yb - ya + 1.2, 0.1), rot=(0, math.radians(3.0), 0))
+    m.box("t_timber", ((xa + xb) / 2, (ya + yb) / 2, 4.3 - 0.058), (16.3, yb - ya + 1.1, 0.01), rot=(0, math.radians(3.0), 0))   # B1089: board sheathing under the sheets (bare iron undersides mirror the sky in Unity)
     m.box("t_wood", ((xa + xb) / 2, (ya + yb) / 2, 4.05), (15.6, 0.25, 0.3))
     m.box("c_concrete", ((xa + xb) / 2, (ya + yb) / 2, 0.02), (xb - xa, yb - ya, 0.04))
     # B1088: the stack steps down toward the open front, as one is used from the front, with a few loose bales
@@ -643,6 +644,7 @@ def wash_racks(m):
         for y in (ya + 0.5, yb - 0.5):
             m.box("t_wood", (x, y, 1.85), (0.22, 0.22, 3.7))
     m.box("t_corr", ((xa + xb) / 2, (ya + yb) / 2, 3.75), (xb - xa + 0.8, yb - ya + 0.8, 0.1))
+    m.box("t_timber", ((xa + xb) / 2, (ya + yb) / 2, 3.75 - 0.058), (xb - xa + 0.7, yb - ya + 0.7, 0.01))   # B1089: sheathing
     m.box("t_wood_old", (xa - 0.1, (ya + yb) / 2, 3.3), (0.06, 4.0, 0.6))
     L["text_yaw"](m, "WASH RACKS", xa - 0.14, (ya + yb) / 2, 3.3, 0.36, "t_white", yaw=-math.pi / 2, depth=0.02)
 
@@ -727,6 +729,7 @@ def farrier_shed(m, cx=-6.0, cy=26.0):
     wall_y(m, "t_wood_old", cx - W / 2 + 0.1, cy - D / 2, cy + D / 2 - 0.2, 0.0, E, 0.2)
     wall_y(m, "t_wood_old", cx + W / 2 - 0.1, cy - D / 2, cy + D / 2 - 0.2, 0.0, E, 0.2)
     m.box("t_corr", (cx, cy, E + 0.25), (W + 0.8, D + 0.8, 0.1), rot=(math.radians(-5), 0, 0))
+    m.box("t_timber", (cx, cy, E + 0.25 - 0.058), (W + 0.7, D + 0.7, 0.01), rot=(math.radians(-5), 0, 0))   # B1089: sheathing
     for sx in (-1, 1):
         m.box("t_wood", (cx + sx * (W / 2 - 0.1), cy - D / 2, E / 2), (0.2, 0.2, E))
     m.box("c_concrete", (cx, cy, 0.02), (W, D, 0.04))
