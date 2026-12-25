@@ -479,6 +479,7 @@ namespace CameraView.EditorTools
         static void RideTest(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw, float speed,
                              Camera shotCam, Action<Camera, string> render, string stem, params int[] shotFrames)
         {
+            path = Unjam(name, path, horse.transform, player != null ? player.transform : null);
             // The same ride with the earlier camera and with the smoothed one (B564), side by side in the log.
             foreach (bool smooth in new[] { false, true })
                 RideOnce(name, horse, player, path, rideYaw, speed, smooth, shotCam, render, stem, shotFrames);
@@ -589,6 +590,32 @@ namespace CameraView.EditorTools
         }
 
         static readonly Collider[] focusHits = new Collider[16];
+
+        /// <summary>Moves each point of a test ride where the rider's head would be in a wall (cave lanterns hang on
+        /// the rock, the barn aisle ride ran 1.5 m past the end stalls) to the nearest spot within 2.5 m where it
+        /// is not: 34 frames of the aisle ride and 60 of the cave 2 ride had the head in a wall (run 51736973668),
+        /// which a real horse can't do and which pulled the camera in to 0.2 m for nothing.</summary>
+        static Vector3[] Unjam(string name, Vector3[] path, Transform horse, Transform rider)
+        {
+            var o = (Vector3[])path.Clone();
+            int moved = 0;
+            Vector3 head = new Vector3(0f, 1.95f, 0f);
+            for (int i = 0; i < o.Length; i++)
+            {
+                if (FocusFree(o[i] + head, horse, rider)) continue;
+                bool done = false;
+                for (float r = 0.25f; r <= 2.5f && !done; r += 0.25f)
+                    for (int k = 0; k < 16 && !done; k++)
+                    {
+                        Vector3 q = o[i] + Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward * r;
+                        Ground(ref q, 0f);
+                        if (!FocusFree(q + head, horse, rider)) continue;
+                        o[i] = q; moved++; done = true;
+                    }
+            }
+            if (moved > 0) Debug.Log($"[View] {name}: moved {moved} of {o.Length} path points out of walls");
+            return o;
+        }
 
         /// <summary>True when nothing but the horse, the rider and people walking past is within 0.3 m of the point.</summary>
         static bool FocusFree(Vector3 p, Transform horse, Transform rider)
