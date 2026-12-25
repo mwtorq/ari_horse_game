@@ -19,7 +19,7 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6})     # B1398, B1462: 1.15 m a cinema carpet tile
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4})     # B1398, B1462: 1.15 m a cinema carpet tile
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
 RX = lambda deg: Matrix.Rotation(math.radians(deg), 4, 'X')
@@ -5181,7 +5181,7 @@ def lm_cathedral_in(m):
     m.cyl("t_water", (2.6, -11.6, 1.16), 0.62, 0.02, sides=14)
     # dressed stone inside (Unity stills showed rough fieldstone): plaster ashlar liners with string courses, the
     # lancets left open, and stone shafts rising between them
-    L = "t_plaster"
+    L = "t_ashlar"                                                       # B1466: cut sandstone courses, not flat plaster
     WY = [-6, 1, 8, 22]
     for sx in (-1, 1):
         xi = sx * 9.17
