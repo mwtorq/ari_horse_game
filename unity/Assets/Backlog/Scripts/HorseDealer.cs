@@ -387,7 +387,7 @@ namespace Backlog
 
             Rect p = PanelRect();
             GUI.color = new Color(0f, 0f, 0f, 0.8f);
-            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, y = p.y + pad;
             int left = DaysPerStock - (Day - 1) % DaysPerStock;

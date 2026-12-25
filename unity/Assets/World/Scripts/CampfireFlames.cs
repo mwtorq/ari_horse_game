@@ -6,8 +6,9 @@ namespace World
     /// Makes a campfire's flames move (B1101): each of the model's flame tongues (objects "Flame0".."Flame4", pivot at
     /// the root) stretches, narrows and leans on its own, quickly and unevenly, like a real fire. WorldTown adds this
     /// to the Campfire prop, so your own camp, the travelers' camps and the fires out in the world all get it.
-    /// It also lets a thin wisp of smoke rise (objects "Smoke0".."Smoke3"). Only transforms change, so it costs next
-    /// to nothing on phones and tablets.
+    /// It also lets a soft trail of smoke rise (flat cards "Smoke0".."Smoke5" with a fuzzy puff texture, turned to face
+    /// the camera and faded as they climb) and flings up sparks ("Spark0".."Spark7"). Only transforms and one color per
+    /// smoke card change, so it costs next to nothing on phones and tablets.
     /// </summary>
     public class CampfireFlames : MonoBehaviour
     {
@@ -35,15 +36,85 @@ namespace World
                 if (t != transform && t.name.StartsWith("Smoke")) sl.Add(t);
             smoke = sl.ToArray();
             smokeScale = new Vector3[smoke.Length];
-            for (int i = 0; i < smoke.Length; i++) smokeScale[i] = smoke[i].localScale / (1f + 0.3f * i);
+            smokeFace = new Quaternion[smoke.Length];
+            smokeRend = new Renderer[smoke.Length];
+            smokeSpin = new float[smoke.Length];
+            for (int i = 0; i < smoke.Length; i++)
+            {
+                smokeScale[i] = smoke[i].localScale / (1f + 0.3f * i);
+                // each card is flat: find the way its face points in its own space, so it can be turned to the camera
+                // (read at build time by Bake: a phone build can't read the mesh, which is not kept readable)
+                var n = smokeNormals != null && i < smokeNormals.Length ? smokeNormals[i] : Vector3.back;
+                smokeFace[i] = Quaternion.FromToRotation(n, Vector3.forward);
+                smokeRend[i] = smoke[i].GetComponent<Renderer>();
+                smokeSpin[i] = Random.Range(0f, 360f);
+            }
+            smokeTint = smokeRend.Length > 0 && smokeRend[0] != null && smokeRend[0].sharedMaterial != null &&
+                        smokeRend[0].sharedMaterial.HasProperty(BaseColor) ? smokeRend[0].sharedMaterial.GetColor(BaseColor) : new Color(0.86f, 0.89f, 0.95f, 0.5f);
+            var kl = new System.Collections.Generic.List<Transform>();
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+                if (t != transform && t.name.StartsWith("Spark")) kl.Add(t);
+            sparks = kl.ToArray();
+            sparkScale = new Vector3[sparks.Length];
+            sparkFrom = new Vector2[sparks.Length];
+            for (int i = 0; i < sparks.Length; i++) { sparkScale[i] = sparks[i].localScale; NewSpark(i); }
         }
+
+        Transform[] sparks;
+        Vector3[] sparkScale;
+        Vector2[] sparkFrom;
+
+        void NewSpark(int i) => sparkFrom[i] = Random.insideUnitCircle * 0.1f;
+
+        // sparks: each one shoots up out of the embers, wanders sideways, and shrinks away about a meter up,
+        // then starts over from a new spot; they are staggered so a few are always in the air
+        void Sparks(float t)
+        {
+            if (sparks == null) return;
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                var tr = sparks[i];
+                if (tr == null) continue;
+                float life = 1.1f + 0.35f * (i % 3);
+                float ph = Mathf.Repeat(t / life + i * 0.37f + seed, 1f);
+                if (ph < 0.03f) NewSpark(i);
+                var f = sparkFrom[i];
+                float wob = 0.06f * Mathf.Sin(t * 9f + i * 2.1f) * ph;
+                tr.position = transform.position + new Vector3(f.x + wob, 0.15f + ph * (0.9f + 0.1f * (i % 4)), f.y + wob * 0.6f);
+                tr.localScale = sparkScale[i] * Mathf.Max(0.001f, 1f - ph * ph);
+            }
+        }
+
+        [SerializeField, HideInInspector] Vector3[] smokeNormals;
+
+#if UNITY_EDITOR
+        /// Called by World.Editor.WorldTown when it makes the campfire prefab: stores the way each smoke card faces.
+        public void Bake()
+        {
+            var list = new System.Collections.Generic.List<Vector3>();
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t == transform || !t.name.StartsWith("Smoke")) continue;
+                var mf = t.GetComponent<MeshFilter>();
+                var me = mf != null ? mf.sharedMesh : null;
+                list.Add(me != null && me.triangles.Length > 0 && me.normals.Length > 0 ? me.normals[me.triangles[0]] : Vector3.back);
+            }
+            smokeNormals = list.ToArray();
+        }
+#endif
 
         Transform[] smoke;
         Vector3[] smokeScale;
+        Quaternion[] smokeFace;
+        Renderer[] smokeRend;
+        float[] smokeSpin;
+        Color smokeTint;
+        MaterialPropertyBlock smokeBlock;
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         const float SmokeTime = 3.2f;                       // seconds for one puff to rise and thin out
 
-        // each puff rises about a meter from just above the flames, swells, drifts a little with the air and shrinks
-        // away at the top, then starts again at the bottom; the puffs take turns, so a thin trail keeps rising
+        // each puff rises about a meter from just above the flames, swells, drifts a little with the air and fades
+        // away at the top, then starts again at the bottom; the puffs take turns, so a soft trail keeps rising
         void Smoke(float t)
         {
             if (smoke == null) return;
@@ -52,11 +123,34 @@ namespace World
                 var tr = smoke[i];
                 if (tr == null) continue;
                 float ph = Mathf.Repeat(t / SmokeTime + (float)i / smoke.Length + seed, 1f);
-                float drift = 0.25f * ph;
-                var side = new Vector3(Mathf.PerlinNoise(t * 0.3f, seed) - 0.5f, 0f, Mathf.PerlinNoise(t * 0.3f, seed + 9f) - 0.5f);
-                tr.position = transform.position + Vector3.up * (0.4f + ph * 1.0f) + side * drift * 2f;
-                float size = Mathf.Lerp(0.7f, 2.0f, ph) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(ph * 1.15f));
-                tr.localScale = smokeScale[i] * Mathf.Max(0.001f, size);
+                // the air leans the whole trail one way, slowly changing, more the higher it gets, and each puff curls
+                // round in a small widening loop as it climbs, so the trail bends and curls instead of standing straight
+                var wind = new Vector3(Mathf.PerlinNoise(t * 0.12f, seed) - 0.5f, 0f, Mathf.PerlinNoise(t * 0.12f, seed + 9f) - 0.5f) * 2f;
+                float lean = 0.6f * Mathf.Pow(ph, 1.4f);
+                float ca = t * 1.3f + i * 1.7f;
+                var curl = new Vector3(Mathf.Cos(ca), 0f, Mathf.Sin(ca)) * (0.08f * ph);
+                tr.position = transform.position + Vector3.up * (0.4f + ph * 1.1f) + wind * lean + curl;
+                // the puff keeps swelling as it rises and fades out instead of shrinking, like real smoke
+                float size = Mathf.Lerp(0.6f, 2.3f, ph);
+                tr.localScale = smokeScale[i] * size;
+                var cam = Camera.main;
+                if (cam != null)
+                {
+                    var to = cam.transform.position - tr.position;
+                    if (to.sqrMagnitude > 1e-4f)
+                        tr.rotation = Quaternion.LookRotation(to.normalized, Vector3.up) *
+                                      Quaternion.AngleAxis(smokeSpin[i] + 20f * ph, Vector3.forward) * smokeFace[i];
+                }
+                var r = smokeRend[i];
+                if (r != null)
+                {
+                    if (smokeBlock == null) smokeBlock = new MaterialPropertyBlock();
+                    var c = smokeTint;
+                    c.a *= Mathf.Clamp01(ph * 6f) * (1f - ph) * (1f - ph);      // in fast at the bottom, out slowly at the top
+                    r.GetPropertyBlock(smokeBlock);
+                    smokeBlock.SetColor(BaseColor, c);
+                    r.SetPropertyBlock(smokeBlock);
+                }
             }
         }
 
@@ -65,6 +159,7 @@ namespace World
             if (tongues == null) return;
             float t = Time.time;
             Smoke(t);
+            Sparks(t);
             for (int i = 0; i < tongues.Length; i++)
             {
                 var tr = tongues[i];

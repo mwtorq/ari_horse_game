@@ -310,9 +310,9 @@ namespace Backlog
                 float size = Mathf.Clamp(u * 45f / sp.z, u * 1.7f, u * 4.2f) * (target ? 1.35f + 0.1f * Mathf.Sin(Time.time * 5f) : 1f);
                 var r = new Rect(sp.x - size * 0.5f, GameScreen.height - sp.y - size * 0.5f, size, size);
                 GUI.color = new Color(0f, 0f, 0f, 0.7f);
-                GUI.DrawTexture(new Rect(r.x - 3f, r.y - 3f, r.width + 6f, r.height + 6f), Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(new Rect(r.x - 3f, r.y - 3f, r.width + 6f, r.height + 6f), Texture2D.whiteTexture);
                 GUI.color = target ? new Color(1f, 0.85f, 0.2f) : new Color(1f, 1f, 1f, 0.95f);
-                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
                 GUI.color = Color.black;
                 letter.fontSize = Mathf.RoundToInt(size * 0.72f);
                 GUI.Label(r, LetterNames[i], letter);
@@ -326,7 +326,7 @@ namespace Backlog
             float w = Ranch.RanchHud.PanelWidth(0.5f), row = Mathf.Max(40f, u * 2.4f), h = row * (Moves.Length + 3.2f);
             var p = new Rect((GameScreen.width - w) * 0.5f, Mathf.Max(Ranch.RanchHud.TopInset, (GameScreen.height - h) * 0.5f), w, h);
             GUI.color = new Color(0f, 0f, 0f, 0.78f);
-            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             Ranch.RanchHud.Label(new Rect(p.x, p.y, p.width, row * 1.2f), "Freestyle: tap three or more movements, in your order. Marks are for accuracy.", title);
             float y = p.y + row * 1.3f;

@@ -25,7 +25,7 @@ _src = _src[:_src.rindex("\nmain()")]
 L = {"__file__": os.path.join(HERE, "build_landmarks.py"), "__name__": "build_landmarks"}
 exec(compile(_src, "build_landmarks.py", "exec"), L)
 L["LANDMARKS"].clear()                                  # build only the market
-L["_ns"]["UVS"].update({"t_yard": 3.5, "t_gravel": 3.0, "t_arena": 3.0, "t_turf": 4.0, "t_sawdust": 2.0, "t_skylight": 1.0,
+L["_ns"]["UVS"].update({"t_yard": 3.5, "t_gravel": 3.0, "t_arena": 3.0, "t_turf": 4.0, "t_sawdust": 2.0, "t_skylight": 1.0, "t_hall_ceiling": 1.0,
                         "t_barn_red": 2.4, "t_planks_w": 2.4})
 landmark, wall_x, wall_y, pendant, text, LAMPS = L["landmark"], L["wall_x"], L["wall_y"], L["pendant"], L["text"], L["LAMPS"]
 _P, RXq, RY = L["_P"], L["RXq"], L["RY"]
@@ -81,8 +81,13 @@ def tube_gate(m, hinge, yaw, w=3.6, open_deg=0.0):
 def gable_roof(m, cx, cy, w, d, eave, rise, roof, gable, over=0.6, along="y", sky=None):
     """Walls' gable ends filled in `gable`, two roof slabs in `roof` with an overhang, ridge cap on top. sky=(band, n)
     (along "y" only): a band `band` m wide down from the ridge on each slope is clear roof panels in `n` bays, with
-    roofing strips and iron glazing bars between them."""
-    _P(m, gable, (cx, cy, eave), w, d, rise, along=along)
+    roofing strips and iron glazing bars between them. With sky, only the two end gables are filled (a walk-in hall
+    open to its roof); without it, the whole roof space is one solid prism with a flat ceiling at the eaves."""
+    if sky and along == "y":
+        for e in (-1, 1):
+            _P(m, gable, (cx, cy + e * (d / 2 - 0.2), eave), w, 0.4, rise, along=along)
+    else:
+        _P(m, gable, (cx, cy, eave), w, d, rise, along=along)
     ang = math.atan2(rise, w / 2)
     sl = math.hypot(w / 2, rise) + over
     if sky and along == "y":
@@ -187,6 +192,23 @@ def sale_hall(m):
             m.box("t_wood", (xw, wy, WZ + WH - 0.04), (T + 0.04, ww, 0.08))                # head
             for k in (-1, 0, 1):                                                           # frame and mullions
                 m.box("t_wood", (xw, wy + k * (ww / 2 - 0.04), WZ + WH / 2), (T + 0.04, 0.08, WH))
+    # inside, the brick is limewashed and the roof is lined with whitewashed boards, as in old sale barns: pale
+    # surfaces carry the lamplight into the far corners, which no number of URP lamps reached (3 GB iPads light a
+    # room piece with only two)
+    L_, LT = T / 2 + 0.012, 0.02
+    wall_x(m, "t_plaster_worn", y0 + T + 0.012, x0 + T, x1 - T, 0.0, E, LT, [(cx, 5.0, 4.6), (cx - 11.0, 1.6, 2.6), (cx + 11.0, 1.6, 2.6)])
+    wall_x(m, "t_plaster_worn", y1 - T - 0.012, x0 + T, x1 - T, 0.0, E, LT, [(cx, 4.0, 4.0)])
+    wall_y(m, "t_plaster_worn", x0 + T + 0.012, y0 + T, y1 - T, 0.0, WZ, LT)
+    wall_y(m, "t_plaster_worn", x1 - T - 0.012, y0 + T, y1 - T, 0.0, WZ, LT, [(y0 + 9.0, 3.4, 3.6), (cy + 10.0, 3.4, 3.6)])
+    for xw in (x0 + T + 0.012, x1 - T - 0.012):
+        wall_y(m, "t_plaster_worn", xw, y0 + T, y1 - T, WZ, E, LT, wins)
+    ang_ = math.atan2(6.0, W / 2)
+    for s_ in (-1, 1):                                                   # boarded roof lining (t_hall_ceiling: drawn unlit at a mid warm white, standing in for bounce light) just under the slates (their underside is ~0.24 m below the slope line), crossed by the rafters
+        # from the eaves up to the clear ridge panels (4 m below the ridge, as the roof's sky band), which stay open
+        u0, u1 = 4.2, math.hypot(W / 2, 6.0) - 0.1                       # distances down the slope from the ridge
+        um = (u0 + u1) / 2
+        m.box("t_hall_ceiling", (cx + s_ * um * math.cos(ang_), cy, E + 6.0 - um * math.sin(ang_) - 0.30),
+              (u1 - u0, D - 2 * T, 0.03), rot=(0, s_ * ang_, 0))
     for (ax, ay, sx, sy) in ((cx, y0 - 0.02, W + 0.1, 0.04), (cx, y1 + 0.02, W + 0.1, 0.04)):
         m.box("t_stone", (ax, ay, 0.45), (sx, 0.3, 0.9))                 # plinth
     for xx in (x0 - 0.02, x1 + 0.02):
@@ -225,8 +247,8 @@ def sale_hall(m):
         m.beam("t_iron", (cx + sx * 3.8, y0 - 0.1, 4.5), (cx + sx * 3.8, y0 - 3.0, 4.75), 0.06)
         m.box("t_iron", (cx + sx * 3.4, y0 - 0.2, 3.9), (0.25, 0.25, 0.45))
         m.box("lamp_glass", (cx + sx * 3.4, y0 - 0.2, 3.9), (0.18, 0.3, 0.3))
-    # --- inside: concrete floor, open trusses, the ring, the stands, the auctioneer's box, the sale office
-    m.box("c_concrete", (cx, cy, 0.01), (W - 2 * T, D - 2 * T, 0.02))
+    # --- inside: packed earth floor, open trusses, the ring, the stands, the auctioneer's box, the sale office
+    m.box("t_yard", (cx, cy, 0.01), (W - 2 * T, D - 2 * T, 0.02))             # packed earth, pale and matte
     for k in range(9):                                                 # king-post trusses
         ty = y0 + 1.5 + k * (D - 3.0) / 8
         m.box("t_wood", (cx, ty, E - 0.2), (W - 2 * T, 0.25, 0.32))
@@ -355,6 +377,8 @@ def stable_barn(m, cx, y0, y1, name_x, title, horses):
         m.box("t_white", (cx, yy + sg * 0.08, 3.5), (aisle + 0.2, 0.1, 0.14))
         m.box("t_wood_old", (cx, yy + sg * 0.1, E + 0.3), (5.6, 0.08, 0.9))
         L["text_yaw"](m, title, cx, yy + sg * 0.14, E + 0.3, 0.48, "t_white", yaw=0.0 if sg < 0 else math.pi, depth=0.03)
+    # the hayloft floor overhead: plain boards over the joists, so the aisle doesn't look up at red siding
+    m.box("t_wood_old", (cx, (y0 + y1) / 2, E - 0.03), (W - 2 * T, y1 - y0 - 2 * T, 0.04))
     gable_roof(m, cx, (y0 + y1) / 2, W + 0.05, y1 - y0 + 0.05, E, 3.0, "t_roof_green", "t_siding_red", over=0.5, along="y")
     for k in range(3):
         vy = y0 + (k + 1) * (y1 - y0) / 4
@@ -733,3 +757,15 @@ def horse_market(m):
 
 
 L["main"]()
+
+# The sale hall is one big room lit by only four lamps (URP's per-piece light limit), so the market's lamps burn brighter than
+# lamp_power's usual cap: intensity x 1.7 in this model's landmarks.json entry.
+HALL_LAMP_GAIN = 1.7
+_lj = os.path.join(sys.argv[sys.argv.index("--") + 2], "landmarks.json")
+_doc = json.load(open(_lj))
+for _e in _doc["landmarks"]:
+    if _e.get("m") == "LM_HorseMarket" and _e.get("lampsFlat"):
+        _f = _e["lampsFlat"]
+        for _i in range(3, len(_f), 5):
+            _f[_i] = round(_f[_i] * HALL_LAMP_GAIN, 2)
+json.dump(_doc, open(_lj, "w"), indent=1)

@@ -90,7 +90,7 @@ namespace Economy
                 float w = u * 12f, hgt = u * 3f;
                 var r = new Rect(sp.x - w / 2f, GameScreen.height - sp.y - hgt, w, hgt);
                 GUI.color = new Color(0f, 0f, 0f, 0.5f);
-                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 RanchHud.Label(r, text, card);
             }

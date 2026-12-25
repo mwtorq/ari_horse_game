@@ -654,7 +654,7 @@ namespace Jobs
         static void Box(Rect r, Color c)
         {
             GUI.color = c;
-            GUI.DrawTexture(r, white);
+            Ranch.RanchHud.Shape(r, white);
             GUI.color = Color.white;
         }
 
@@ -759,7 +759,7 @@ namespace Jobs
             y = Mathf.Clamp(y, m, GameScreen.height - m);
             var c = edge ? new Color(0.96f, 0.78f, 0.25f, 0.7f) : new Color(0.96f, 0.78f, 0.25f, 0.95f);
             GUI.color = c;
-            GUI.DrawTexture(new Rect(x - size / 2f, y - size / 2f, size, size), RanchHud.Coin);
+            Ranch.RanchHud.Shape(new Rect(x - size / 2f, y - size / 2f, size, size), RanchHud.Coin);
             GUI.color = Color.white;
         }
 

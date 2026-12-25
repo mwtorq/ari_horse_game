@@ -150,7 +150,7 @@ namespace Economy
             GUI.depth = -10;
             Rect p = PanelRect();
             GUI.color = new Color(0f, 0f, 0f, 0.82f);
-            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, y = p.y + pad;
             Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), "Your bag", title);
@@ -171,9 +171,9 @@ namespace Economy
                 y += u * 1.5f;
                 var bar = new Rect(p.x + p.width * 0.2f, y, p.width * 0.6f, u * 0.5f);
                 GUI.color = new Color(1f, 1f, 1f, 0.22f);
-                GUI.DrawTexture(bar, Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(bar, Texture2D.whiteTexture);
                 GUI.color = new Color(0.96f, 0.78f, 0.25f);
-                GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * (top ? 1f : Mathf.Clamp01((xp - from) / (float)Mathf.Max(1, to - from))), bar.height), Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(new Rect(bar.x, bar.y, bar.width * (top ? 1f : Mathf.Clamp01((xp - from) / (float)Mathf.Max(1, to - from))), bar.height), Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 y += u * 0.9f;
             }

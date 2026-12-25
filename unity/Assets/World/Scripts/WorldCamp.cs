@@ -118,7 +118,7 @@ namespace World
                 const string where = "No camping in the city: find a hotel";
                 var r = WorldPanels.EveningButton(1, where, textStyle);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(r, where, textStyle);
             }
@@ -127,7 +127,7 @@ namespace World
                 float w = Mathf.Min(GameScreen.width * 0.86f, h * 9.5f);
                 var box = new Rect((GameScreen.width - w) / 2f, GameScreen.height * 0.3f, w, h * 3.6f);
                 GUI.color = new Color(0f, 0f, 0f, 0.75f);
-                GUI.DrawTexture(box, Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(box, Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(new Rect(box.x + h * 0.3f, box.y + h * 0.15f, box.width - h * 0.6f, h * 1.4f),
                     "It's almost midnight and you're far from home.", textStyle);

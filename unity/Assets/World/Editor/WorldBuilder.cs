@@ -138,14 +138,81 @@ namespace World.EditorTools
             Debug.Log($"[World] {made} tiles ({skipped} open-sea tiles left out), {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
 
             TryShot(() => TravelCheck());
-            TryShot(() => Overview(shots + "/world-overview.png"));
-            TryShot(() => Overview(shots + "/world-overview-close.png", new Vector3(500f, 2300f, -2000f), new Vector3(500f, 0f, 500f), 52f));
-            TryShot(() => GroundShots(shots));
-            TryShot(() => ShopInsideShots(shots));
-            TryShot(() => SeamShots(shots));
-            TryShot(() => NightShots(shots));
-            TryShot(() => WinterPondShots(shots));
+            if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
+            else RunShots(shots);
             _ = scene;
+        }
+
+        /// <summary>
+        /// Set by the build before the scene is made: the world stills then wait until the whole scene is saved and
+        /// run from <see cref="RunQueuedShots"/>, which opens the saved scene again before each group and every
+        /// <see cref="ViewsPerOpen"/> views inside the eye-level set (B809). Every view the camera reaches leaves
+        /// graphics memory behind (terrain caches, grass grown for the still) that only goes when the scene is
+        /// closed: the 305 world stills grew the editor to about 26 GB on the 13 GB build runner (run 51684993881).
+        /// Views, names and framing are unchanged.
+        /// </summary>
+        public static bool DeferShots;
+        static string queuedShots;
+        static string reopenScene;
+        static int renderedAtOpen;
+        const int ViewsPerOpen = 40;
+
+        static void RunShots(string shots)
+        {
+            TryShot(() => Overview(shots + "/world-overview.png"));
+            Reopen();
+            TryShot(() => Overview(shots + "/world-overview-close.png", new Vector3(500f, 2300f, -2000f), new Vector3(500f, 0f, 500f), 52f));
+            Reopen();
+            TryShot(() => GroundShots(shots));
+            Reopen();
+            TryShot(() => ShopInsideShots(shots));
+            Reopen();
+            TryShot(() => SeamShots(shots));
+            Reopen();
+            TryShot(() => NightShots(shots));
+            Reopen();
+            TryShot(() => WinterPondShots(shots));
+        }
+
+        /// <summary>The world stills, once the scene is saved at <paramref name="scenePath"/>. Leaves that scene
+        /// open, as saved.</summary>
+        public static void RunQueuedShots(string scenePath)
+        {
+            DeferShots = false;
+            if (queuedShots == null) return;
+            string shots = queuedShots;
+            queuedShots = null;
+            if (global::Ranch.EditorTools.ShotFilter.None) return;     // download builds: no stills, no reopening
+            reopenScene = scenePath;
+            renderedAtOpen = global::Ranch.EditorTools.ShotMemory.Rendered;
+            try
+            {
+                Reopen();
+                RunShots(shots);
+            }
+            finally
+            {
+                Reopen();
+                reopenScene = null;
+            }
+        }
+
+        /// <summary>Opens the saved scene again, so everything the last stills drew is let go, and finds the objects
+        /// the stills use again. Does nothing while the scene is still being built.</summary>
+        static void Reopen()
+        {
+            if (reopenScene == null) return;
+            // Only when a still was drawn since the last open: stills this build skips leave nothing to let go, and
+            // opening the whole world costs time.
+            if (global::Ranch.EditorTools.ShotMemory.Rendered == renderedAtOpen) return;
+            renderedAtOpen = global::Ranch.EditorTools.ShotMemory.Rendered;
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(reopenScene, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            EditorUtility.UnloadUnusedAssetsImmediate(true);
+            GC.Collect();
+            grassGrower = UnityEngine.Object.FindFirstObjectByType<WorldGrass>(FindObjectsInactive.Include);
+            ranchTerrain = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .FirstOrDefault(t => !t.name.StartsWith("World Tile", StringComparison.Ordinal) && t.GetComponentInParent<WorldGrass>() == null);
+            Debug.Log("[World] scene opened again for the next stills");
         }
 
         // ------------------------------------------------------------------ data
@@ -328,7 +395,9 @@ namespace World.EditorTools
                     position = new Vector3((treeData[k] - x0) / meta.tile, 0f, (treeData[k + 1] - z0) / meta.tile),
                     prototypeIndex = kinds.IndexOf((int)treeData[k + 2]),
                     widthScale = s,
-                    heightScale = s * UnityEngine.Random.Range(0.92f, 1.08f),
+                    // a little height variety, the same on every build (from the tree's position, not an unseeded random),
+                    // so stills and camera test rides repeat
+                    heightScale = s * (0.92f + 0.16f * Mathf.Repeat(Mathf.Sin(treeData[k] * 12.9898f + treeData[k + 1] * 78.233f) * 43758.55f, 1f)),
                     rotation = treeData[k + 4] * Mathf.Deg2Rad,
                     color = Color.white,
                     lightmapColor = Color.white,
@@ -692,6 +761,7 @@ namespace World.EditorTools
                     ("world-city-horse-market-gate", new Vector2(3012.0f, 2938.0f), new Vector2(3117.0f, 2943.0f), 1.8f),
                     ("world-city-horse-market-yard", new Vector2(3160.0f, 2890.0f), new Vector2(3090.0f, 2975.0f), 6.0f),
                     ("world-city-horse-market-hall", new Vector2(3084.0f, 2981.0f), new Vector2(3117.0f, 2981.0f), 1.8f),
+                    ("world-city-horse-market-ring", new Vector2(3109.0f, 2995.5f), new Vector2(3109.0f, 2981.0f), 4.2f),   // from the top of the side stand, down onto the sale ring
                     ("world-city-horse-market-barn", new Vector2(3083.5f, 2929.0f), new Vector2(3117.0f, 2929.0f), 1.7f),
                     ("world-city-horse-market-paddocks", new Vector2(3133.0f, 2982.0f), new Vector2(3177.0f, 2975.0f), 2.0f),
                     ("world-city-horse-market-arena", new Vector2(3131.0f, 2938.0f), new Vector2(3157.0f, 2913.0f), 2.2f),
@@ -703,6 +773,14 @@ namespace World.EditorTools
                     ("world-city-horse-plaza", new Vector2(3154.0f, 3105.0f), new Vector2(3154.0f, 3054.0f), 2.0f),
                     ("world-city-old-town", new Vector2(3117.0f, 3017.0f), new Vector2(3117.0f, 3200.0f), 2.0f),
                     ("world-city-wheel", new Vector2(3820.0f, 3725.0f), new Vector2(3820.0f, 3794.0f), 2.0f),
+                    ("world-city-steps-library", new Vector2(3605.0f, 3619.1f), new Vector2(3598.0f, 3635.1f), 1.8f),   // front steps and doors (B1073)
+                    ("world-city-steps-courthouse", new Vector2(3531.0f, 3542.9f), new Vector2(3524.0f, 3558.9f), 1.8f),
+                    ("world-city-steps-museum", new Vector2(3827.0f, 3540.1f), new Vector2(3820.0f, 3556.1f), 1.8f),
+                    ("world-city-steps-opera", new Vector2(3679.0f, 3313.5f), new Vector2(3672.0f, 3297.5f), 1.8f),
+                    ("world-city-steps-post-office", new Vector2(3309.0f, 3079.2f), new Vector2(3302.0f, 3063.2f), 1.8f),
+                    ("world-city-steps-aquarium", new Vector2(3975.0f, 3685.5f), new Vector2(3968.0f, 3701.5f), 1.8f),
+                    ("world-city-steps-monument", new Vector2(3827.0f, 3370.0f), new Vector2(3820.0f, 3354.0f), 1.8f),
+                    ("world-city-steps-botanic-garden", new Vector2(3922.0f, 3774.5f), new Vector2(3915.0f, 3790.5f), 1.8f),
                     ("world-lm-inside-post-office", new Vector2(3302.0f, 3063.0f), new Vector2(3302.0f, 3040.0f), 2.6f),
                     ("world-lm-inside-bank", new Vector2(3524.0f, 3287.5f), new Vector2(3524.0f, 3260.0f), 3.5f),
                     ("world-lm-inside-cinema", new Vector2(3521.0f, 2999.0f), new Vector2(3521.0f, 2970.0f), 1.7f),
@@ -774,13 +852,14 @@ namespace World.EditorTools
                     ("world-seabed-flats", new Vector2(-2955.0f, 505.0f), new Vector2(-2980.0f, 460.0f), 2.2f),
                     ("world-seabed-endurance", new Vector2(-3603.0f, 626.0f), new Vector2(-3587.0f, 645.0f), 1.8f),
                     ("world-seabed-willowmere", new Vector2(-2000.0f, 700.0f), new Vector2(-2000.0f, 800.0f), 2.5f),
-                    ("world-seabed-sunflowers", new Vector2(-912.0f, -226.0f), new Vector2(-990.0f, -205.0f), 2.4f),
+                    ("world-seabed-sunflowers", new Vector2(-942.0f, -222.0f), new Vector2(-1000.0f, -205.0f), 2.4f),
                     ("world-seabed-rodeo", new Vector2(-930.0f, 270.0f), new Vector2(-1000.0f, 225.0f), 3.0f),
                     ("world-seabed-polo", new Vector2(-2515.0f, -55.0f), new Vector2(-2500.0f, -200.0f), 3.5f),
                     ("world-seabed-bridge", new Vector2(-1137.0f, 564.0f), new Vector2(-1149.0f, 578.0f), 2.0f),
                     ("world-seabed-picnic", new Vector2(-905.0f, 690.0f), new Vector2(-935.0f, 700.0f), 2.0f),
                     ("world-seabed-cattle", new Vector2(-4060.0f, -150.0f), new Vector2(-4120.0f, -160.0f), 2.2f),
                     ("world-seabed-bison", new Vector2(-2590.0f, 4060.0f), new Vector2(-2610.0f, 4130.0f), 3.0f),
+                    ("world-seabed-bison-herd", new Vector2(-2583.0f, 4140.0f), new Vector2(-2600.0f, 4152.0f), 1.6f),
                     ("world-seabed-blackberry", new Vector2(-2800.0f, 3840.0f), new Vector2(-2800.0f, 3885.0f), 2.0f),
                     ("world-seabed-hawk", new Vector2(-3888.0f, 3962.0f), new Vector2(-3850.0f, 3930.0f), 4.0f),
                     ("world-new-igloos", new Vector2(2990.0f, -2640.0f), new Vector2(3002.0f, -2678.0f), 2.2f),
@@ -848,8 +927,19 @@ namespace World.EditorTools
                     ("world-cave-inside-canyon", new Vector2(-2191.7f, -2321.9f), new Vector2(-2201.5f, -2312.8f), 1020.4f),
                     ("world-cave-inside-canyon-branch", new Vector2(-2209.8f, -2309.9f), new Vector2(-2211.0f, -2321.4f), 1018.36f),
                 };
+                int done = 0;
                 foreach (var v in views)
                 {
+                    if (reopenScene != null && done > 0 && done % ViewsPerOpen == 0)
+                    {
+                        // Let go of what the last views drew (B809): close and open the saved scene, then set up again.
+                        UnityEngine.Object.DestroyImmediate(cam.gameObject);
+                        foreach (var h in forSale) if (h != null) UnityEngine.Object.DestroyImmediate(h);
+                        Reopen();
+                        cam = ShotCamera(55f, 3500f);
+                        forSale = CityMarket.CityMarketPens.StillShow();
+                    }
+                    done++;
                     bool under = v.eye >= 1000f;                 // a cave under the hill: a fixed height, not above the ground
                     var p = new Vector3(v.from.x, under ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
                     var q = new Vector3(v.to.x, under ? v.eye - 1000.3f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
@@ -1045,7 +1135,8 @@ namespace World.EditorTools
             try
             {
                 foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta", "Diego", "Leo", "Owen", "Nora",
-                                           "Hank", "Hazel", "Dot", "Amos", "Pearl" })
+                                           "Hank", "Hazel", "Dot", "Amos", "Pearl",
+                                           "Ben", "Gwen", "Cal", "Finn", "Vera" })   // B1099: the other city stores
                 {
                     var door = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                         .FirstOrDefault(t => t.name.StartsWith("ShopDoor " + who));
@@ -1101,8 +1192,7 @@ namespace World.EditorTools
         static void Render(Camera cam, string outPath, int width, int height)
         {
             if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
-            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            rt.Create();
+            var rt = global::Ranch.EditorTools.ShotMemory.Target(width, height);
             for (int pass = 0; pass < 2; pass++)
             {
                 var request = new RenderPipeline.StandardRequest { destination = rt };
@@ -1117,14 +1207,13 @@ namespace World.EditorTools
             }
             var prev = RenderTexture.active;
             RenderTexture.active = rt;
-            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            var tex = global::Ranch.EditorTools.ShotMemory.Readback(width, height);
             tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
             tex.Apply();
             RenderTexture.active = prev;
             Directory.CreateDirectory(Path.GetDirectoryName(outPath));
             File.WriteAllBytes(outPath, tex.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(tex);
-            global::Ranch.EditorTools.ShotMemory.After(rt);
+            global::Ranch.EditorTools.ShotMemory.After(rt, outPath);
             Debug.Log("[World] screenshot -> " + outPath);
         }
     }

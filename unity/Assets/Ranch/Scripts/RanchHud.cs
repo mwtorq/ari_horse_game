@@ -172,7 +172,11 @@ namespace Ranch
         /// <summary>True for the game's screens while a full-screen menu covers them, and while the opening story
         /// runs (Opening.OpeningStory.Running): then only the story's own words and its Skip button show ("apart
         /// from skip, probably no buttons needed during opening scene", user, Dec 22, 2026; B541).</summary>
-        public static bool Covered => (!menuDrawing && Time.unscaledTime < coveredUntil) || (!storyDrawing && StoryRunning);
+        public static bool Covered => (!menuDrawing && (stillCovered || Time.unscaledTime < coveredUntil)) || (!storyDrawing && StoryRunning);
+        static bool stillCovered;
+        /// <summary>Editor HUD stills (B1170): holds the cover for the whole hand-drawn frame, whatever order the
+        /// screens' OnGUI run in.</summary>
+        public static void CoverForStill(bool on) { stillCovered = on; }
 
         static bool storyDrawing;
         /// <summary>Called by the opening story around its own drawing: true before, false after.</summary>
@@ -202,6 +206,27 @@ namespace Ranch
                 return storyRunning;
             }
         }
+
+        // Shapes (B1170). Covered used to hide only words and buttons, so under the menu the coin circle and the gem
+        // diamond still showed without their numbers (user, Dec 24 2026: "Menu page - diamond and circle still
+        // appear", "Make sure no such remnants appear anywhere in game"). Every icon, box and bar the game's
+        // screens draw goes through Shape, so a covered screen leaves nothing behind. Only the screens that cover
+        // (the menu, the opening, full-screen fades) draw with GUI.DrawTexture directly.
+        /// <summary>Shapes held back this frame because a full-screen page covers them (the HUD stills log it).</summary>
+        public static int HeldBack { get; private set; }
+        static int heldFrame = -1;
+        static bool Hold()
+        {
+            if (!Covered) return false;
+            if (heldFrame != Time.frameCount) { heldFrame = Time.frameCount; HeldBack = 0; }
+            HeldBack++;
+            return true;
+        }
+        public static void Shape(Rect r, Texture t) { if (!Hold()) GUI.DrawTexture(r, t); }
+        public static void Shape(Rect r, Texture t, ScaleMode mode) { if (!Hold()) GUI.DrawTexture(r, t, mode); }
+        public static void Shape(Rect r, Texture t, ScaleMode mode, bool alphaBlend) { if (!Hold()) GUI.DrawTexture(r, t, mode, alphaBlend); }
+        /// <summary>Resets the held-back count (HUD stills, before a frame is drawn by hand).</summary>
+        public static void CountFromNow() { heldFrame = Time.frameCount; HeldBack = 0; }
 
         public static void Label(Rect r, string text, GUIStyle style)
         {

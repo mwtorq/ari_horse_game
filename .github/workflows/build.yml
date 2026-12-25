@@ -668,7 +668,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.apk == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 115
+    timeout-minutes: 145
     concurrency:
       group: build-android-${{ github.ref }}
       cancel-in-progress: false
@@ -721,17 +721,23 @@ jobs:
             echo "signed=the project's own key (the same in every build)" >> "$GITHUB_OUTPUT"
           fi
 
-      # Android's imported assets differ from iOS's, so this Library has its own cache. Only ongoing saves it
-      # (a branch can read its own caches and main's, never ongoing's; an [apk] build of a thread branch
-      # imports from scratch).
+      # Bee and Il2cppBuildCache (build intermediates that rebuild in minutes) are left out to keep the cache small (v1 was 6.7 GB, and with the
+      # iOS cache it passed GitHub's 10 GB limit, so the ongoing Android cache was evicted within 20 minutes; B1125).
+      # Android's imported assets differ from iOS's, so this Library has its own cache. Ongoing and main each save it (B1124):
+      # a branch can read its own caches and main's, never ongoing's, so without its own save main's APK imported cold (60-90 min).
+      # Thread branches read main's, so an [apk] build there starts from main's Library instead of from scratch.
       - name: Restore Unity Library
+        id: librestore
         uses: actions/cache/restore@v6
         with:
-          path: unity/Library
-          key: unity-library-android-v1-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.run_id }}
+          path: |
+            unity/Library
+            !unity/Library/Bee
+            !unity/Library/Il2cppBuildCache
+          key: unity-library-android-v2-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.run_id }}
           restore-keys: |
-            unity-library-android-v1-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
-            unity-library-android-v1-
+            unity-library-android-v2-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
+            unity-library-android-v2-
 
       - name: Start the memory log
         run: nohup bash unity/Tools/ci/memlog.sh > "$RUNNER_TEMP/memlog.txt" 2>&1 &
@@ -739,8 +745,9 @@ jobs:
       # No stills here: the iOS export renders them, and the scene is the same one.
       # Warm APK builds take about 32 min; cold ones (no saved Library) took 37-49 min, and the cold one in
       # run 51640857881 hit 70 min while still importing (peak 11.3 GB, no real swap), so allow 90 (B1122).
+      # The bigger world's cold import passed 90 min (run 51675209877), so allow 120 (B1126).
       - name: Generate scene and build the APK
-        timeout-minutes: 90
+        timeout-minutes: 120
         uses: game-ci/unity-builder@v5
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -777,36 +784,47 @@ jobs:
 
       # On a failed or timed-out build, stop Unity's container first so the Library is not written while it is packed.
       - name: Stop the Unity container
-        if: failure() && github.ref == 'refs/heads/ongoing'
+        if: failure() && (github.ref == 'refs/heads/ongoing' || github.ref == 'refs/heads/main')
         continue-on-error: true
         run: docker ps -q | xargs -r docker kill || true
 
       - name: Check for a Library to save
         id: libcheck
-        if: "!cancelled() && github.ref == 'refs/heads/ongoing'"
+        if: "!cancelled() && (github.ref == 'refs/heads/ongoing' || github.ref == 'refs/heads/main')"
+        env:
+          RESTORED: ${{ steps.librestore.outputs.cache-matched-key }}
         run: |
-          if [ -d unity/Library/Artifacts ]; then echo "has=true" >> "$GITHUB_OUTPUT"; else echo "has=false" >> "$GITHUB_OUTPUT"; fi
+          du -sh unity/Library/* 2>/dev/null | sort -h | tail -12 || true
+          has=false
+          [ -d unity/Library/Artifacts ] && has=true
+          # Main saves only when it had no Library of its own, so it keeps one older cache instead of a new multi-GB one per build (B1125).
+          if [ "$GITHUB_REF" = refs/heads/main ] && [ -n "$RESTORED" ]; then echo "Main already has an Android Library ($RESTORED); not saving another."; has=false; fi
+          echo "has=$has" >> "$GITHUB_OUTPUT"
 
       # Saved even when the build failed or timed out, but not when the run was cancelled (B1122): the imports done so far are kept, so the next
       # APK build picks up where this one stopped instead of importing everything cold again.
-      - name: Save Unity Library for ongoing
+      - name: Save Unity Library for ongoing and main
         id: libsave
-        if: "!cancelled() && github.ref == 'refs/heads/ongoing' && steps.libcheck.outputs.has == 'true'"
+        if: "!cancelled() && (github.ref == 'refs/heads/ongoing' || github.ref == 'refs/heads/main') && steps.libcheck.outputs.has == 'true'"
         continue-on-error: true
         uses: actions/cache/save@v6
         with:
-          path: unity/Library
-          key: unity-library-android-v1-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.run_id }}
+          path: |
+            unity/Library
+            !unity/Library/Bee
+            !unity/Library/Il2cppBuildCache
+          key: unity-library-android-v2-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.run_id }}
 
       # Keep only the newest Library cache of this kind for this branch. Every build saves a new multi-GB
       # cache, and with old ones kept the repository passes GitHub's 10 GB cache limit, which then evicts the
       # least recently used one (that was the Android cache: APKs built cold, about 40 instead of 30 min).
-      - name: Drop older unity-library-android-v1- caches
+      # The prefix without a version number also clears the older, larger v1 caches (B1125).
+      - name: Drop older Android Library caches
         if: "!cancelled() && steps.libsave.outcome == 'success'"
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          PREFIX: unity-library-android-v1-
+          PREFIX: unity-library-android-v
           CACHE_REF: ${{ github.ref }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=$PREFIX&ref=$CACHE_REF&sort=created_at&direction=desc&per_page=100" \

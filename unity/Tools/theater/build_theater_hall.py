@@ -2,8 +2,9 @@
 
 Run from unity/ (Blender's bpy module, Python 3.11; pip install bpy==4.2.0 pillow numpy):
   python -I Tools/theater/build_theater_hall.py -- <polyhaven_dl_dir>
-<polyhaven_dl_dir> holds the CC0 Poly Haven 1k textures velour_velvet, dark_wooden_planks, dirty_carpet and dense_sand
-as <id>_diff_1k.jpg / <id>_nor_1k.jpg (curl from api.polyhaven.com/files/<id>).
+<polyhaven_dl_dir> holds the CC0 Poly Haven 1k textures velour_velvet, dark_wooden_planks, dirty_carpet, dense_sand,
+distressed_painted_planks and roof_slates_02 as <id>_diff_1k.jpg / <id>_nor_1k.jpg (curl from api.polyhaven.com/files/<id>),
+and the tonemapped JPG of the CC0 HDRI belfast_open_field as belfast_open_field.jpg (its files' "tonemapped" url).
 Writes Assets/Theater/Art/Models/TheaterHall.fbx and Assets/Theater/Art/Textures/*.jpg.
 
 The hall is one model in parts (each its own mesh, so each gets its own two lights in URP): Stage, StageHouse,
@@ -46,64 +47,85 @@ def textures():
 
 
 def backdrop_texture():
-    """The painted backcloth: a summer evening over rolling pasture, a far ridge and a lone oak, in soft scenic
-    paint (original, drawn here)."""
-    from PIL import Image, ImageDraw, ImageFilter
+    """The backcloth: open pasture under a soft gray sky with a tree line (the CC0 Poly Haven sky photo
+    belfast_open_field, its horizon band), and a weathered red barn painted round the cut in the cloth from CC0
+    Poly Haven boards and shingles (distressed_painted_planks, roof_slates_02), so the way through to the stable
+    reads as the barn's open door. Lit as from the front, with soft shade under the eaves."""
+    from PIL import Image, ImageFilter
     import numpy as np
-    W, H = 1024, 512
-    y = np.linspace(0, 1, H)[:, None]
-    top, mid, low = np.array([0.16, 0.22, 0.42]), np.array([0.55, 0.50, 0.62]), np.array([0.95, 0.70, 0.45])
-    sky = np.where(y < 0.55, top + (mid - top) * (y / 0.55), mid + (low - mid) * ((y - 0.55) / 0.45))
-    img = np.repeat(sky[:, None, :], W, axis=1).reshape(H, W, 3)
-    rnd = np.random.default_rng(731)
-    im = Image.fromarray((img * 255).astype("uint8"))
-    d = ImageDraw.Draw(im, "RGBA")
-    for _ in range(14):                                         # soft clouds
-        cx, cy, r = rnd.uniform(0, W), rnd.uniform(40, 220), rnd.uniform(40, 120)
-        d.ellipse((cx - r * 2, cy - r * 0.35, cx + r * 2, cy + r * 0.35), fill=(250, 220, 210, 46))
-    im = im.filter(ImageFilter.GaussianBlur(10))
-    d = ImageDraw.Draw(im, "RGBA")
-    def ridge(base, amp, freq, col, seed):
-        r = np.random.default_rng(seed)
-        ph = r.uniform(0, 6.28, 3)
-        pts = [(0, H)]
-        for x in range(0, W + 8, 8):
-            t = x / W
-            h = base - amp * (0.5 * np.sin(t * freq + ph[0]) + 0.3 * np.sin(t * freq * 2.3 + ph[1]) + 0.2 * np.sin(t * freq * 5.1 + ph[2]))
-            pts.append((x, h))
-        pts.append((W, H))
-        d.polygon(pts, fill=col)
-    ridge(330, 40, 5, (104, 98, 128, 255), 1)
-    ridge(370, 30, 7, (86, 98, 84, 255), 2)
-    ridge(420, 22, 4, (70, 88, 56, 255), 3)
-    ridge(465, 14, 6, (58, 74, 44, 255), 4)
-    # a lone oak on the near rise, and a post-and-rail fence line
-    ox, oy = 760, 418
-    d.rectangle((ox - 5, oy - 60, ox + 5, oy), fill=(48, 38, 30, 255))
-    for k in range(9):
-        a = rnd.uniform(-1.2, 1.2)
-        d.ellipse((ox - 70 + k * 16 - 30, oy - 140 + abs(a) * 30, ox - 70 + k * 16 + 30, oy - 70 + abs(a) * 20), fill=(44, 62, 36, 255))
-    for x in range(0, W, 46):
-        d.rectangle((x, 452, x + 4, 482), fill=(74, 60, 48, 255))
-    d.line((0, 460, W, 456), fill=(84, 70, 56, 255), width=3)
-    d.line((0, 472, W, 469), fill=(84, 70, 56, 255), width=3)
-    # A red barn painted round the cut in the cloth (x within 2.6 m of the middle, 4.2 m high: 42.7 px a meter),
-    # so the way through to the stable reads as the barn's open door.
-    cx, ground = W // 2, H
-    wall_top, peak, half = H - 256, H - 345, 196
-    d.polygon([(cx - half - 14, wall_top), (cx, peak - 10), (cx + half + 14, wall_top), (cx + half + 14, wall_top + 12),
-               (cx, peak + 4), (cx - half - 14, wall_top + 12)], fill=(52, 48, 50, 255))          # roof edge
-    d.polygon([(cx - half, wall_top + 8), (cx, peak + 6), (cx + half, wall_top + 8), (cx + half, ground), (cx - half, ground)],
-              fill=(124, 46, 38, 255))
-    for x in range(cx - half, cx + half, 14):                                                      # board lines
-        d.line((x, peak + 14 + (wall_top - peak) * abs(x - cx) / half, x, ground), fill=(98, 34, 30, 255), width=1)
-    d.rectangle((cx - 123, H - 191, cx + 123, ground), fill=(226, 218, 204, 255))                  # white door trim
-    d.rectangle((cx - 111, H - 179, cx + 111, ground), fill=(30, 22, 18, 255))                     # the opening (cut away)
-    d.rectangle((cx - 34, wall_top - 40, cx + 34, wall_top + 26), fill=(226, 218, 204, 255))       # hay door
-    d.rectangle((cx - 28, wall_top - 34, cx + 28, wall_top + 20), fill=(104, 38, 32, 255))
-    d.line((cx - 28, wall_top - 34, cx + 28, wall_top + 20), fill=(226, 218, 204, 255), width=4)
-    d.line((cx + 28, wall_top - 34, cx - 28, wall_top + 20), fill=(226, 218, 204, 255), width=4)
-    im = im.filter(ImageFilter.GaussianBlur(1.2))
+    W, H = 2048, 1024                                   # the cloth is 24 x 12 m: 85.3 px a meter
+    PX = W / 24.0
+    pano = Image.open(os.path.join(PH, "belfast_open_field.jpg")).convert("RGB")
+    pw, ph = pano.size
+    cw, chh = int(pw * 0.29), int(pw * 0.145)            # about 105 x 52 degrees of the view
+    cx0 = int(pw * 0.547) - cw // 2                      # centered on the track through the field
+    top = ph // 2 - int(chh * 0.625)                     # the horizon about 4.5 m up the cloth
+    img = np.asarray(pano.crop((cx0, top, cx0 + cw, top + chh)).resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
+    img = img ** 1.08 * np.array([1.04, 1.0, 0.92])      # a touch warmer and deeper, as scene paint under stage light
+
+    def tex(name, w, h, tint, gray=True):
+        t = Image.open(os.path.join(PH, name + "_diff_1k.jpg")).convert("RGB")
+        reps = (max(1, int(np.ceil(w / t.width))), max(1, int(np.ceil(h / t.height))))
+        big = Image.new("RGB", (t.width * reps[0], t.height * reps[1]))
+        for i in range(reps[0]):
+            for j in range(reps[1]):
+                big.paste(t, (i * t.width, j * t.height))
+        a = np.asarray(big.crop((0, 0, w, h))).astype(np.float32) / 255
+        if gray:
+            lum = a @ np.array([0.3, 0.59, 0.11])
+            rust = np.clip((a[..., 0] - a[..., 2]) * 3.0, 0, 1)            # the old paint's rust spots stay darker
+            a = (lum[..., None] * 1.5) * np.array(tint) * (1 - 0.35 * rust[..., None])
+        else:
+            a = a * np.array(tint)
+        return np.clip(a, 0, 1)
+
+    cx = W // 2
+    def X(m):
+        return int(round(cx + m * PX))
+
+    def Z(m):
+        return int(round(H - m * PX))
+    half, eave, peak = 4.6, 6.0, 8.4                    # the barn front: 9.2 m wide, eaves 6 m, ridge 8.4 m
+    # the walls: vertical boards (a board texture tile is about 2.2 m), barn red
+    boards = tex("distressed_painted_planks", X(half) - X(-half), Z(0) - Z(peak), (0.62, 0.17, 0.13))
+    yy, xx = np.mgrid[Z(peak):Z(0), X(-half):X(half)]
+    mx = (xx - cx) / PX
+    mz = (H - yy) / PX
+    inside = (np.abs(mx) <= half) & (mz <= eave + (peak - eave) * (1 - np.abs(mx) / half))
+    shade = 1.0 - 0.35 * np.clip((mz - (eave - 1.2)) / 1.2, 0, 1) * (np.abs(mx) < half - 0.05)     # under the eaves
+    shade *= 0.82 + 0.18 * np.clip(mz / 1.2, 0, 1)                                                  # ground bounce
+    shade *= 1.0 - 0.12 * (mx + half) / (2 * half)                     # the light falls from the left
+    grime = np.clip(1.0 - mz / 0.9, 0, 1) * (0.6 + 0.4 * np.sin(mx * 7.3) * np.sin(mx * 2.1))     # splashed boards
+    shade *= 1.0 - 0.25 * np.clip(grime, 0, 1)
+    wall = boards * shade[..., None]
+    # white trim: corner boards, the door frame round the opening, the hay door and its X brace
+    trim = np.array([0.74, 0.71, 0.65])
+    white = (np.abs(np.abs(mx) - (half - 0.15)) < 0.15) & inside
+    white |= (np.abs(mx) < 2.85) & (mz < 4.45) & ~((np.abs(mx) < 2.6) & (mz < 4.2))
+    hay = (np.abs(mx) < 0.85) & (np.abs(mz - 6.3) < 0.8)
+    white |= hay & ~((np.abs(mx) < 0.7) & (np.abs(mz - 6.3) < 0.65))
+    brace = hay & ((np.abs((mx / 0.7) - ((mz - 6.3) / 0.65)) < 0.12) | (np.abs((mx / 0.7) + ((mz - 6.3) / 0.65)) < 0.12))
+    white |= brace & (np.abs(mx) < 0.7)
+    wall = np.where(white[..., None], trim * shade[..., None] * (0.92 + 0.08 * boards / np.maximum(boards.max(), 1e-3)), wall)
+    opening = (np.abs(mx) < 2.6) & (mz < 4.2)
+    wall = np.where(opening[..., None], np.array([0.05, 0.04, 0.035]), wall)    # cut away in the cloth anyway
+    region = img[Z(peak):Z(0), X(-half):X(half)]
+    region[inside] = wall[inside]
+    # the roof's gable edge: a band of shingles just above the boards, overhanging the walls
+    roof = tex("roof_slates_02", X(half + 0.5) - X(-half - 0.5), Z(0) - Z(peak + 0.5), (0.55, 0.53, 0.52), gray=False)
+    yy, xx = np.mgrid[Z(peak + 0.5):Z(0), X(-half - 0.5):X(half + 0.5)]
+    mx = (xx - cx) / PX
+    mz = (H - yy) / PX
+    line = eave + (peak - eave) * (1 - np.abs(mx) / half)
+    band = (mz > line) & (mz < line + 0.45) & (np.abs(mx) < half + 0.45)
+    reg = img[Z(peak + 0.5):Z(0), X(-half - 0.5):X(half + 0.5)]
+    reg[band] = roof[band] * 0.8
+    # a soft contact shadow where the barn meets the grass, either side
+    for sx in (-1, 1):
+        x0, x1 = sorted((X(sx * half), X(sx * (half + 1.4))))
+        g = np.linspace(1, 0, x1 - x0) if sx > 0 else np.linspace(0, 1, x1 - x0)
+        img[Z(0.5):Z(0), x0:x1] *= (1 - 0.35 * g)[None, :, None]
+    im = Image.fromarray((np.clip(img, 0, 1) * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(0.6))
     im.save(os.path.join(TEX, "theater_backdrop_diff.jpg"), quality=90)
 
 
@@ -168,7 +190,7 @@ def crowd_data():
 
 class Crowd:
     """One audience group: real seated people (heads with faces, clothes, hands in the lap) in one mesh with one
-    material, th_crowd, the 8 x 8 atlas of their head and clothes maps."""
+    material, th_crowd, the atlas of their head and clothes maps."""
 
     def __init__(self, name):
         self.name, self.bm = name, bmesh.new()
@@ -178,7 +200,6 @@ class Crowd:
         """Seats someone on the seat at (x, y, z) (the floor under it), facing the stage (+y). suit: one of the
         people in dark suits (the orchestra, the private boxes)."""
         data = crowd_data()
-        g = data["grid"]
         p = data["people"][rnd.randrange(data["suits"])] if suit else rnd.choice(data["people"])
         head, body = p["cells"]["head"], rnd.choice(p["cells"]["body"])
         s = rnd.uniform(0.94, 1.04)
@@ -187,11 +208,11 @@ class Crowd:
         for is_head, pos, uv in p["tris"]:
             f = self.bm.faces.new([self.bm.verts.new(M @ Vector(pos[3 * k:3 * k + 3])) for k in range(3)])
             cell = head if is_head else body
-            cx, cy = cell % g, cell // g
+            u0, v0, u1, v1 = cell                        # its square of the atlas, with an inset against mip bleed
             for k, l in enumerate(f.loops):
                 u = min(max(uv[2 * k], 0.0), 1.0) * 0.98 + 0.01
                 v = min(max(uv[2 * k + 1], 0.0), 1.0) * 0.98 + 0.01
-                l[self.uv].uv = ((cx + u) / g, (g - 1 - cy + v) / g)
+                l[self.uv].uv = (u0 + u * (u1 - u0), v0 + v * (v1 - v0))
 
     def finish(self):
         me = bpy.data.meshes.new(self.name)
