@@ -891,7 +891,7 @@ namespace CityLife.EditorTools
         };
         // Where the children at the playground (the first spot) stand: by the swings, at the foot of the slide ladder,
         // at an end of the seesaw and in the sandbox; the grown-up stands back where they can see them all.
-        static readonly Vector3[] PlayAt = { new Vector3(-3.3f, 0f, 1.1f), new Vector3(2.6f, 0f, -1.5f), new Vector3(0.9f, 0f, 3.1f),
+        static readonly Vector3[] PlayAt = { new Vector3(-3.3f, 0f, 1.1f), new Vector3(2.6f, 0f, -1.5f), new Vector3(1.55f, 0f, 3.6f),
             new Vector3(-0.6f, 0f, -3.0f), new Vector3(-1.2f, 0f, -0.2f) };
         static readonly string[] KidBodies = { "Female_Child_01", "Male_Child_01", "Female_Child_02", "Male_Child_02" };
         static readonly string[] ParentBodies = { "Female_Adult_02", "Male_Adult_09", "Female_Adult_15", "Male_Adult_17", "Female_Adult_17" };
@@ -1268,7 +1268,7 @@ namespace CityLife.EditorTools
                     Vector3 at = new Vector3(PlaySpots[0].x, 0f, PlaySpots[0].y);
                     Ground(ref at);
                     cam.fieldOfView = 50f;
-                    cam.transform.position = at + new Vector3(-7f, 2.1f, 10f);
+                    cam.transform.position = at + new Vector3(-9.5f, 2.2f, 8f);
                     cam.transform.LookAt(at + Vector3.up * 0.8f);
                     kids.SetActive(false);
                     Render(render, cam, dir, names[6]);
