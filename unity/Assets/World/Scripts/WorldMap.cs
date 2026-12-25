@@ -91,6 +91,7 @@ namespace World
         bool downInBox, dragged;
         float pinchFrom = -1f, pinchZoom = 1f;
         bool traveling;                            // a trip is being looked for over the next frames (B1495)
+        string travelName;
         public const float MaxZoom = 8f;
         string toast;
         float toastUntil, fadeUntil;
@@ -206,7 +207,7 @@ namespace World
         readonly System.Collections.Generic.List<int> cluster = new System.Collections.Generic.List<int>();     // found places under one tap
         readonly System.Collections.Generic.List<Rect> labelRects = new System.Collections.Generic.List<Rect>();
         readonly System.Collections.Generic.List<Rect> markerRects = new System.Collections.Generic.List<Rect>();
-        readonly Rect[] labelTry = new Rect[4];         // where a name may go round its marker
+        readonly Rect[] labelTry = new Rect[6];         // where a name may go round its marker
 
         Rect ClusterRect(Rect box, float u)
         {
@@ -479,6 +480,10 @@ namespace World
         {
             traveling = true;
             var pl = places[i];
+            travelName = pl.Shown;
+            // a frame for the "Teleporting to ..." note to show before the far land loads (user, Dec 25: "do you show a
+            // message like "loading landmark" when traveling to a place that has to be loaded?")
+            yield return null;
             bool ok = false;
             Vector3 spot = Vector3.zero;
             float yaw = 0f;
@@ -915,6 +920,8 @@ namespace World
                 labelTry[1] = new Rect(cxl, s.y - d - lh, lw, lh);
                 labelTry[2] = new Rect(Mathf.Min(s.x + d + 2f, Mathf.Max(box.x, box.xMax - lw)), cyl, lw, lh);
                 labelTry[3] = new Rect(Mathf.Max(box.x, s.x - d - 2f - lw), cyl, lw, lh);
+                labelTry[4] = new Rect(cxl, s.y + d + lh, lw, lh);           // a line further out, below or above
+                labelTry[5] = new Rect(cxl, s.y - d - 2f * lh, lw, lh);
                 // every name stays inside the map, never up in the title row with its buttons (B1443)
                 for (int ti = 0; ti < labelTry.Length; ti++)
                     labelTry[ti].y = Mathf.Clamp(labelTry[ti].y, box.y, Mathf.Max(box.y, box.yMax - lh));
@@ -927,8 +934,11 @@ namespace World
                         clash = false;
                         for (int q = 0; q < labelRects.Count && !clash; q++) clash = labelRects[q].Overlaps(r);
                         // nor on another place's square (B1443: names sat on the City and Racetrack squares)
-                        for (int q = 0; q < markerRects.Count && !clash; q++)
+                        // (your ranch and Wild Oaks, the first two places, may cover a neighbor's square rather than go
+                        // unnamed: Wild Oaks lost its name among the arena, racetrack and shops round it, B1496)
+                        for (int q = 0; q < markerRects.Count && !clash && pi > 1; q++)
                             clash = markerRects[q].Overlaps(r) && !markerRects[q].Contains(s);
+                        if (r.Overlaps(zoomIn) || r.Overlaps(zoomOut)) clash = true;   // never under the zoom buttons
                     }
                 if (clash) continue;                                  // no room on any side: its name is in the list a tap opens
                 labelRects.Add(r);
@@ -981,13 +991,13 @@ namespace World
             }
             // a trip that could not be made says why here, on the map, which stays open (B1495: the word used to be
             // drawn only once the map was closed, so a failed "Travel here" looked like a button that did nothing)
-            if (toast != null && Time.unscaledTime < toastUntil)
+            if (traveling || (toast != null && Time.unscaledTime < toastUntil))
             {
                 var tr = new Rect(box.x + u * 0.5f, box.y + u * 0.4f, box.width - u, u * 1.8f);
                 GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.88f);
                 Ranch.RanchHud.Shape(tr, pixel);
                 GUI.color = Color.white;
-                Ranch.RanchHud.Label(tr, toast, label);
+                Ranch.RanchHud.Label(tr, traveling ? "Teleporting to " + Article(travelName) + "..." : toast, label);
             }
 
             // travel bar under the map: what to do, or the chosen place and its button
@@ -999,7 +1009,7 @@ namespace World
             {
                 float tw = u * 9f;
                 Ranch.RanchHud.Label(new Rect(hint.x + u * 0.6f, hint.y, hint.width - tw - u * 1.6f, hint.height), places[picked].Shown, title);
-                if (Ranch.RanchHud.Button(new Rect(hint.xMax - tw - u * 0.5f, hint.y + u * 0.3f, tw, hint.height - u * 0.6f), traveling ? "Traveling..." : "Travel here", button))
+                if (Ranch.RanchHud.Button(new Rect(hint.xMax - tw - u * 0.5f, hint.y + u * 0.3f, tw, hint.height - u * 0.6f), traveling ? "Teleporting..." : "Travel here", button))
                     TravelTo(picked);
             }
             else Ranch.RanchHud.Label(hint, "Tap a gold place to travel there. Pinch or + to zoom in", label);

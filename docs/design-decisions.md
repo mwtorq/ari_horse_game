@@ -1113,6 +1113,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 1:38 PM (B1480):** an ongoing → main PR is opened the moment the 10th PR since the last batch merges into ongoing; batches must never fall behind again.
 - **Dec 25, 2:14 PM:** A Builds page lists every recent IPA and APK, newest first, with download and run links and a plain line for each feature or fix it covers, and it is kept up to date as builds are monitored (B1481, B1482).
 - **Dec 25, 2:39 PM:** The Builds page lists only builds that make an IPA or APK you can install, and its top shows the latest IPA and the latest APK, each with its download link and the time it was generated (B1481).
+- **Dec 25, 4:17 PM:** Every mention of a GitHub Actions run also gives its build number (B1500).
+- **Dec 25, 4:20 PM:** Every ongoing → main PR title starts with "MAIN: " (B1501).
+- **Dec 25, 4:34 PM:** The In progress page's "Needs you" list holds only PRs that are still open, and it is rebuilt from live PR states on every check rather than added to (B1503).
 
 ## 24. Decisions still open
 

@@ -5840,7 +5840,7 @@ def lm_mall_in(m):
 def lm_courthouse_in(m):
     m.box("t_stone", (0, 3, 1.0), (46, 30, 2.0))
     x0, x1, y0, y1 = hall(m, "LmCourthouse", 40, 24, 2.0, 13.6, [(0.0, 3.0, 5.0), (-7.0, 2.0, 3.6), (7.0, 2.0, 3.6)],
-                          outer="t_stone", inner="t_ashlar", floor="t_floor_check", ceil="t_ceiling", T=0.6, cy=4.0,
+                          outer="t_stone", inner="t_wall_blue", floor="t_floor_check", ceil="t_ceiling", T=0.6, cy=4.0,   # B1485: civic slate-blue plaster, not the cathedral's stone
                           top=0.4, base="t_stone", lamps=[(0, 4, 9.0), (-13, 4, 6.0), (13, 4, 6.0)])
     _COLS(m, "t_stone", -12, 12, -10.5, 2, 12, 6, 0.6)
     m.box("t_stone", (0, -10.5, 14.4), (28, 3.2, 0.8))
@@ -5856,7 +5856,7 @@ def lm_courthouse_in(m):
         m.box("t_stone", (0, -13 - 0.45 * k, top / 2), (22, 0.9, top))
     Z = 2.0
     for sx in (-1, 1):
-        wall_y(m, "t_ashlar", sx * 8.0, y0, y1, Z, Z + 13.6, 0.4, [(2.0, 2.4, 3.2), (10.0, 2.4, 3.2)])   # B1467: cut stone halls
+        wall_y(m, "t_wall_blue", sx * 8.0, y0, y1, Z, Z + 13.6, 0.4, [(2.0, 2.4, 3.2), (10.0, 2.4, 3.2)])   # B1485 (was B1467 ashlar)
     # the hall: a statue of Justice on a plinth, benches
     m.box("t_plaster", (0, 6.0, Z + 0.6), (1.6, 1.6, 1.2))
     m.box("t_trim", (0, 6.0, Z + 1.22), (1.8, 1.8, 0.08))
@@ -5866,15 +5866,24 @@ def lm_courthouse_in(m):
     for sx in (-1, 1):
         xi = sx * 7.78
         segs_ = [(y0, 0.8), (3.2, 8.8), (11.2, y1)]
-        for ya, yb in segs_:
-            m.box("t_wood", (xi, (ya + yb) / 2, Z + 1.5), (0.04, yb - ya, 3.0))
-            m.box("t_trim", (xi - sx * 0.03, (ya + yb) / 2, Z + 3.02), (0.06, yb - ya, 0.1))
+        for ya, yb in segs_:                                       # B1485: tall dark walnut panelling to 4 m
+            m.box("t_wood_old", (xi, (ya + yb) / 2, Z + 2.0), (0.04, yb - ya, 4.0))
+            m.box("t_wood", (xi - sx * 0.03, (ya + yb) / 2, Z + 4.04), (0.08, yb - ya, 0.12))
+            m.box("t_wood", (xi - sx * 0.025, (ya + yb) / 2, Z + 1.0), (0.05, yb - ya, 0.08))
+            m.box("t_wood", (xi - sx * 0.025, (ya + yb) / 2, Z + 0.08), (0.05, yb - ya, 0.16))
+            n_ = max(1, int(round((yb - ya) / 1.2)))
+            for q in range(n_ + 1):
+                m.box("t_wood", (xi - sx * 0.025, ya + (yb - ya) * q / n_, Z + 2.0), (0.05, 0.08, 4.0))
         for py in (-4.5, 6.0, 14.0):
             if y0 < py < y1:
                 m.box("t_plaster", (sx * 7.6, py, Z + 6.8), (0.35, 0.7, 13.6))
         m.box("t_trim", (sx * 7.7, (y0 + y1) / 2, Z + 13.3), (0.3, y1 - y0, 0.4))
-    m.box("t_wood", (0, y1 - 0.03, Z + 1.5), (15.6, 0.04, 3.0))
-    m.box("t_trim", (0, y1 - 0.06, Z + 3.02), (15.6, 0.06, 0.1))
+    m.box("t_wood_old", (0, y1 - 0.03, Z + 2.0), (15.6, 0.04, 4.0))          # B1485: back wall panelling to 4 m
+    m.box("t_wood", (0, y1 - 0.06, Z + 4.04), (15.6, 0.08, 0.12))
+    for zz, hh_ in ((1.0, 0.08), (0.08, 0.16)):
+        m.box("t_wood", (0, y1 - 0.055, Z + zz), (15.6, 0.05, hh_))
+    for q in range(14):
+        m.box("t_wood", (-7.8 + q * 1.2, y1 - 0.055, Z + 2.0), (0.08, 0.05, 4.0))
     m.box("g_black", (0, y1 - 0.05, Z + 9.6), (9.0, 0.04, 1.0))
     text(m, "HALL OF JUSTICE", 0, y1 - 0.08, Z + 9.6, 0.62, "g_gold", depth=0.02)
     for wx in (-4.5, 4.5):
@@ -5910,7 +5919,7 @@ def lm_courthouse_in(m):
     m.box("g_gold", (0, 6.0 - 0.81, Z + 0.7), (0.8, 0.01, 0.2))
     text(m, "JUSTICE", 0, 6.0 - 0.82, Z + 0.7, 0.11, "g_black", depth=0.005)
     benches(m, -3.0, -2.0, Z, 2, gap=6.0)
-    runner(m, 0, 2.0, Z, 3.0, 14.0, field="t_red")                         # patterned, not a flat red sheet
+    runner(m, 0, 2.0, Z, 3.0, 14.0, field="t_blue")                        # B1485: woven blue, not the cathedral's red
     # courtroom (right): judge's bench up a step, witness stand, jury box, rail and gallery benches
     m.box("t_wood", (14.0, y1 - 1.4, Z + 0.25), (8.0, 2.6, 0.5))
     m.box("t_wood", (14.0, y1 - 1.8, Z + 1.0), (5.0, 0.9, 1.5))
@@ -6005,7 +6014,7 @@ def lm_opera_in(m):
                           lamps=[(-6, -15.2, 5.0), (6, -15.2, 5.0), (0, -12.0, 2.6)])
     m.box("t_wall_rose", (0, y1 - 0.03, Z + 3.5), (x1 - x0, 0.06, 7.0))
     tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.5, grout="t_trim", dots="g_black")   # marble; B1294 pale joints
-    runner(m, 0, -14.5, Z, 24.0, 3.5, field="t_red", border="t_wood_old", axis='x', motif_mat="t_wood_old",
+    runner(m, 0, -14.5, Z, 24.0, 2.9, field="t_red", border="t_wood_old", axis='x', motif_mat="t_wood_old",   # B1484: 2.9 m clears the slate insets at y0 + 6 (they showed as dark half-diamonds at its edge)
            inner_line=True)   # B1294: walnut border and lozenges outlined in gilt (black ones read as holes in Unity)
     # realism pass: a coffered ceiling with gilt bosses over the foyer and a panelled dado on the rose back wall
     coffers(m, x0, x1, y0, y1, Z + 7.0, step=3.0, depth=0.4, boss="g_gold")
