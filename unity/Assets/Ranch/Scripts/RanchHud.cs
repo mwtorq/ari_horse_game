@@ -66,6 +66,22 @@ namespace Ranch
         /// <summary>How wide a centered panel may be: its usual share of the screen, or nearly all of a narrow one.</summary>
         public static float PanelWidth(float share) => GameScreen.width * (Narrow ? Mathf.Max(share, 0.94f) : share);
 
+        /// <summary>A panel of this size, centered on the screen but kept inside the area clear of the notch and the
+        /// system bars, where it fits: on Android the Back, Home and Recents bar lies over the bottom of the game, so a
+        /// centered tall page put its Close under the bar, where taps go to the phone (Memory's Close, build 2559).</summary>
+        public static Rect Centered(float w, float h)
+        {
+            var s = GameScreen.safeArea;
+            float top = GameScreen.height - s.yMax, bottom = GameScreen.height - s.y;
+            float x = (GameScreen.width - w) * 0.5f, y = (GameScreen.height - h) * 0.5f;
+            if (w <= s.width) x = Mathf.Clamp(x, s.x, s.xMax - w);
+            if (h <= bottom - top) y = Mathf.Clamp(y, top, bottom - h);
+            return new Rect(x, y, w, h);
+        }
+
+        /// <summary>The height a panel may take: the area clear of the notch and the system bars.</summary>
+        public static float SafeHeight => GameScreen.safeArea.height;
+
         /// <summary>True when the screen is too narrow for the clock and the coins to share the top row.</summary>
         public static bool Narrow => GameScreen.width < GameScreen.height * 1.15f;
 

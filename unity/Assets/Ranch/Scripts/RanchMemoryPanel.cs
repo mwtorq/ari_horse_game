@@ -139,8 +139,8 @@ namespace Ranch
             float bodyH = th + pad * 0.5f + u * 0.6f + list.Count * u * 0.55f;
             // As tall as its words need, up to most of the screen; past that the words scroll with a finger above
             // the buttons, on a solid page, so nothing runs over the buttons or onto the bare game view (B1448).
-            float h = Mathf.Min(GameScreen.height * 0.86f, pad + u + bodyH + pad + bh + pad);
-            var p = new Rect((GameScreen.width - w) * 0.5f, (GameScreen.height - h) * 0.5f, w, h);
+            float h = Mathf.Min(Mathf.Min(GameScreen.height * 0.86f, RanchHud.SafeHeight * 0.96f), pad + u + bodyH + pad + bh + pad);
+            var p = Ranch.RanchHud.Centered(w, h);
             GUI.color = new Color(0.08f, 0.06f, 0.05f, 0.94f);
             Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;

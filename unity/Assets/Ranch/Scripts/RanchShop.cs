@@ -120,7 +120,7 @@ namespace Ranch
         static Rect PanelRect()
         {
             float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.7f), GameScreen.height * 1.25f), h = GameScreen.height * 0.66f;
-            return new Rect((GameScreen.width - w) / 2f, (GameScreen.height - h) / 2f, w, h);
+            return Ranch.RanchHud.Centered(w, h);
         }
 
         /// <summary>True when a touch at this GUI point belongs to the shop screens, so it does not move the player.</summary>
