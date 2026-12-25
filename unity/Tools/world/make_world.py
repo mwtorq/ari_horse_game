@@ -2869,7 +2869,7 @@ WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # pump where the cattle trail passes.
 Cw = P["cottonwood"]
 put("WindPump", *local(Cw, 0, 40, -42), r=210, col=1)
-put("WaterTrough", *local(Cw, 0, 34, -46), r=30, col=1)
+# (the windpump's round stock tank waters the herds here; the old wooden trough is gone)
 _rcs = np.random.default_rng(1117)                                            # reeds and sedge round the
 for k_ in range(26):                                                          # spring's quiet north and west
     th_ = float(_rcs.uniform(0.35, 1.9)) * math.pi                            # sides, stones at the water's edge
