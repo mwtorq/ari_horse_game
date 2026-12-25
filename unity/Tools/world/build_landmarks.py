@@ -1102,6 +1102,15 @@ def _legible_ink(mat, back):
     return max(INKS, key=lambda k: sign_check.contrast(_INK_COLS.get("sl_gold" if k == "g_gold" else k, (0.5, 0.5, 0.5)), bc))
 
 
+GOLD_PANEL = 4.5        # gold letters on a board under this contrast get a black panel behind them
+
+
+def _dim_on(ink, back):
+    import sign_check
+    bc, ic = _INK_COLS.get(back), _INK_COLS.get("sl_gold" if ink == "g_gold" else ink)
+    return bc is not None and ic is not None and sign_check.contrast(ic, bc) < GOLD_PANEL
+
+
 def _report(m, string, ink, back, hgt):
     back, flipped = back[:2]
     SIGN_REPORT.append({"model": m.name, "text": string.strip(), "ink": ink, "back": back, "hgt": round(hgt, 2),
@@ -1134,6 +1143,13 @@ def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, fon
         back = ("t_goldleaf",) + tuple(back[1:])
     mat = _legible_ink(mat, back[0])
     ink = mat
+    if mat == "g_gold" and back[0] and not vertical and _dim_on(mat, back[0]):
+        # B1425: gold leaf on mid wood or red only just shows (contrast about 3.5), so it gets a black panel
+        _, _, gx0, gx1 = _glyphs(string, key, solid)
+        pw = min((gx1 - gx0) * sc, old_w * 1.1) + 2 * MARGIN
+        ca, sa = math.cos(yaw), math.sin(yaw)
+        m.box("g_black", (x - sa * 0.0015, y + ca * 0.0015, z), (pw, 0.002, hgt * 1.5), rot=(0, 0, yaw))
+        back = ("g_black",) + tuple(back[1:])
     if hgt >= GLOW_HGT and mat in GLOW_MAT:           # name signs light up at night (B1420): same paint, own material
         mat = GLOW_MAT[mat]
     elif mat == "g_gold":

@@ -86,10 +86,10 @@
    "model": "LM_Carousel",
    "text": "CAROUSEL",
    "ink": "g_gold",
-   "back": "t_red",
+   "back": "g_black",
    "hgt": 0.5,
    "turned": false,
-   "contrast": 4.37
+   "contrast": 10.58
   },
   {
    "model": "LM_Cinema",
@@ -203,10 +203,10 @@
    "model": "LM_DeptStore",
    "text": "FITTING",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -221,19 +221,19 @@
    "model": "LM_DeptStore",
    "text": "HATS",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
    "text": "MEN",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -248,10 +248,10 @@
    "model": "LM_DeptStore",
    "text": "SHOES",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -275,19 +275,19 @@
    "model": "LM_DeptStore",
    "text": "TEA ROOM",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
    "text": "WOMEN",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -410,10 +410,10 @@
    "model": "LM_OldTownHall",
    "text": "THE OLD HORSESHOE",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.3,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkPavilion",
@@ -1103,37 +1103,37 @@
    "model": "LmLibrary",
    "text": "ART",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "FICTION",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "HISTORY",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "HORSES",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
@@ -1148,19 +1148,19 @@
    "model": "LmLibrary",
    "text": "NATURE",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "POETRY",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
@@ -1184,19 +1184,19 @@
    "model": "LmLibrary",
    "text": "SCIENCE",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "TRAVEL",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmMall",
@@ -1598,10 +1598,10 @@
    "model": "LmPolice",
    "text": "MOUNTED UNIT",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmPolice",
@@ -1742,10 +1742,10 @@
    "model": "LmUniversity",
    "text": "SCIENTIA",
    "ink": "g_gold",
-   "back": "t_red",
+   "back": "g_black",
    "hgt": 0.22,
    "turned": false,
-   "contrast": 4.37
+   "contrast": 10.58
   }
  ]
 }
