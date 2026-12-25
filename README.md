@@ -1087,7 +1087,7 @@ Use those only for testing a branch.
   Bea's Bakery sells from oak-based glass pastry cases holding trays of croissants, buns and cakes, with loaves on the wall racks, two oak bread racks of slanted bins, chalkboard menus above the back shelves, a two-tier cake stand and flour sacks, on a warm oak floor, and a row of bistro tables by the windows lets you sit down with a pastry.
   Owen's Tack is a saddlery, with pairs of saddles on stands on low wood platforms between oak A-frame racks hung with saddle blankets in red, blue, green and leather brown, on a dark plank floor.
   Ben's Books is a real city bookshop, with tall double-sided oak bookcases full of books on an oak plank floor, display tables of new books by the windows and a reading nook of leather armchairs and a lamp at the back.
-  Gwen's Gifts sets its gifts out on round white three-tier display stands with gold edges, on an oak plank floor under rose walls.
+  Gwen's Gifts sets its gifts out on round white three-tier display stands with gold edges, with wrapped gift boxes in colored paper and ribbon bows among the vases, bowls and candles, on an oak plank floor under rose walls.
   Gwen's Gifts sells gift tins of horse treats, sugar cubes and apples and keepsakes (a brass horse figurine, a framed horse print, a city snow globe, a wind chime and a candle),
   Ben's Books sells four books and Jade's Jewelers sells a horseshoe pendant and a horse-head brooch, all kept in the bag's Keepsakes.
   Nora's Clothing hangs its stock on double chrome rails of shirts, coats and jeans between low display tables, with dress forms in flared, hemmed skirts on round oak plinths by the windows, on a pale stone floor.
