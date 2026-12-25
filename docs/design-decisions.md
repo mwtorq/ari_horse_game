@@ -615,6 +615,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Almost all should cost less than 1000 coins.": horse prices are 100 + one fifth of the old breed prices, so almost every breed costs under 1,000 coins (Mustang 220 up to Shire 940) and only the three top warmblood and Lipizzaner breeds cost a little more (up to about 1,140);
   the beginner horse costs 200 coins.
   Sale prices follow from these, and the level each breed needs is unchanged.
+- **Dec 24, 7:46 PM (B1310):** "rare wild horse breeds should sell for more": a horse that cost nothing (tamed from the wild, born or given) sells from half its breed's price if common and from nine tenths of it plus 150 coins if rare, so a rare wild horse always fetches more than a common one.
+- **Dec 24, 7:48 PM (B1311):** "all horses have dressage stats" and "all saddlebreds have boosted dressage stats": every horse has a sixth stat, Dressage, beside speed, jumping, turn, obedience and calm;
+  it counts in the dressage test score (plus or minus 4 points, obedience plus or minus 2) and grows with dressage work;
+  every Saddlebred starts 30 points ahead.
 
 ## 11. Shows, championships and prizes
 
