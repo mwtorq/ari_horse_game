@@ -1193,6 +1193,8 @@ Use those only for testing a branch.
   - Schools of small silvery fish circle over the city.
 - **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along, and you arrive on open ground, never inside a fountain or pen.
   - A city landmark such as Westgate Mall or the City Stadium is reached on the street outside its front door, facing it, never on the field or floor inside.
+  - You always arrive facing the place you traveled to, on foot or in the saddle, with the camera behind you, so there's no need to look around for it.
+    - A city landmark is faced at its door, and any other place at its middle; coming out of a passage (the sea city, the theater) faces the way it leads.
   - The buildings, fountains and pens at the far place are loaded before the arrival spot is picked, so even the first trip to a place never lands you in a fountain or a wall.
   - You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **Unlock every place:** tap the World Map's title row (left of the "Whole world" button) seven times quickly, and every place on the map shows as found and can be traveled to, with the fog cleared; the hidden sea city stays secret.
