@@ -650,7 +650,7 @@ namespace World
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
             }
             float sw = GameScreen.width, sh = GameScreen.height;
-            // A solid page under the whole map screen: no game view above or below the map (B1443).
+            // A solid page under the whole map screen: no game view above or below the map (B1446).
             GUI.color = new Color(0.09f, 0.11f, 0.10f, 1f);
             GUI.DrawTexture(new Rect(0f, 0f, sw, sh), pixel);
             GUI.color = Color.white;
