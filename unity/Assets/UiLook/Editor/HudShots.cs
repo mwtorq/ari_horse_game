@@ -266,15 +266,19 @@ namespace HorseChapter.UiLook.EditorTools
                 GUI.skin.font = HorseChapter.Fonts.GameFont.Regular;
                 GameSkin.Apply();
                 // Two passes, as the game's own frames run (B1232): a layout pass where every button says where it
-                // is, then the drawn pass, where words keep off those buttons (HudSpace).
+                // is, then the drawn pass, where words keep off those buttons (HudSpace). The layout pass runs twice:
+                // a panel is only known after the first, so the main screen's buttons it hides were still counted and
+                // its own words looked covered ("Western bridle" on the hidden Jump, build 3055; B1602).
                 HudSpace.BeginStill();
                 HudSpace.Where = Path.GetFileNameWithoutExtension(path);
                 Ranch.RanchHud.Uncover();
-                for (int p = 0; p < 2; p++)
+                int known = HudSpace.Overlaps.Count;
+                for (int p = 0; p < 3; p++)
                 {
-                    layoutPass = p == 0;
+                    layoutPass = p < 2;
                     Event.current = new Event { type = layoutPass ? EventType.Layout : EventType.Repaint, mousePosition = new Vector2(-100, -100) };
-                    if (!layoutPass) { HudSpace.NextPass(); calls = 0; fails = 0; firstFail = ""; }
+                    if (p > 0) { HudSpace.NextPass(); calls = 0; fails = 0; firstFail = ""; }
+                    if (!layoutPass) HudSpace.Overlaps.RemoveRange(known, HudSpace.Overlaps.Count - known);     // only the drawn pass is judged
                     foreach (var (mb, m) in Screens(!layoutPass))
                     {
                         calls++;

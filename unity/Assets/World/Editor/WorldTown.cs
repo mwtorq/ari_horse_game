@@ -195,6 +195,7 @@ namespace World.EditorTools
             // shop interiors (B172)
             { "t_winglass", new Spec(Tex + "town_window_glass_diff.jpg", null, Color.white, 0.72f) },   // B1599: landmark windows (Tools/world/make_window_glass.py)
             { "t_pane", new Spec(null, null, new Color(0.75f, 0.85f, 0.9f, 0.22f), 0.9f) },
+            { "t_viewglass", new Spec(null, null, new Color(0.82f, 0.9f, 0.94f, 0.07f), 0.6f) },          // the clear wall round the Observation Tower's deck: hardly there, so the view stays (B1590)
             { "t_skylight", new Spec(null, null, new Color(0.86f, 0.9f, 0.88f, 0.3f), 0.7f) },   // clear roof panels (City Horse Market sale hall)
             { "g_tan", new Spec(null, null, C(0.66f, 0.54f, 0.36f), 0.05f) },
             { "g_cream", new Spec(null, null, C(0.86f, 0.82f, 0.70f), 0.08f) },

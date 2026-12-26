@@ -52,6 +52,16 @@ namespace Jobs
             }
         }
 
+        /// <summary>Where horses are tied at a workplace, for the build's check that they stand inside its grounds (B1586).</summary>
+        public static System.Collections.Generic.IEnumerable<(string what, Vector3 at)> TiedAt(string place)
+        {
+            foreach (var sp in Spots)
+            {
+                var job = CityJobs.Find(sp.job);
+                if (job != null && job.at.name == place) yield return ("tied " + sp.breed, job.at.At(sp.o, sp.s));
+            }
+        }
+
         /// <summary>Makes the horse of spot i (0 the plaza pony, 1 the vet's patient, 2 the police horse, 3 the delivery horse at Ida's, 4 and 5 the two at the Equestrian Center, 6 the pony patient at the vet, 7 the horse at the farrier's), or null when no herd horse fits.
         /// Also used by the editor stills (Jobs/Editor/JobsBuild.Shots), which remove it again.</summary>
         public static GameObject Make(int i)
