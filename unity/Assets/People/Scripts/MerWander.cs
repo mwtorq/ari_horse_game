@@ -36,6 +36,77 @@ namespace People
         [Tooltip("Merfolk keep at least this far apart (m), and at least this far from the camera.")]
         public float personalSpace = 1.6f;
 
+        // Good company, never in the way (user, Dec 26: "at Kelp Stables, Proteus keeps getting in my way"; B1671): a
+        // visit lasts a little while and then they leave you be, nobody greets you in front of the horses, nobody drifts
+        // into the stables, and whoever is ahead of you when you swim off moves aside.
+        const float VisitSeconds = 14f, RestSeconds = 60f, StableRadius = 13f;
+        const string Stables = "Kelp Stables";
+        float visited, restUntil;
+        static bool stablesLooked; static Vector2 stables; static bool stablesKnown;
+        static int moveFrame = -1; static Vector3 playerWas, playerGoes;
+
+        static bool ByStables(Vector3 p, float reach)
+        {
+            if (!stablesLooked)
+            {
+                var map = Object.FindFirstObjectByType<World.WorldMap>(FindObjectsInactive.Include);
+                stablesLooked = map != null;
+                if (map != null && map.places != null)
+                    foreach (var at in map.places)
+                        if (at != null && at.name == Stables) { stables = new Vector2(at.x, at.z); stablesKnown = true; }
+            }
+            return stablesKnown && (new Vector2(p.x, p.z) - stables).sqrMagnitude < reach * reach;
+        }
+
+        /// <summary>Where the player is going, m/s across, smoothed; measured once a frame for everyone.</summary>
+        static Vector3 Goes(Transform p)
+        {
+            if (moveFrame == Time.frameCount) return playerGoes;
+            Vector3 now = p.position, v = (now - playerWas) / Mathf.Max(0.001f, Time.deltaTime);
+            v.y = 0f;
+            if (moveFrame != Time.frameCount - 1 || v.sqrMagnitude > 400f) v = Vector3.zero;      // the first look, or a teleport
+            playerGoes = Vector3.Lerp(playerGoes, v, 1f - Mathf.Exp(-6f * Time.deltaTime));
+            playerWas = now;
+            moveFrame = Time.frameCount;
+            return playerGoes;
+        }
+
+        /// <summary>Ahead of the player as they swim along: to the side and out of the way, looking at them. True while at it.</summary>
+        bool StepAside(Transform p)
+        {
+            var go = Goes(p);
+            float pace = go.magnitude;
+            if (pace < 0.8f) return false;
+            var way = go / pace;
+            var rel = transform.position - p.position;
+            if (Mathf.Abs(rel.y) > 3.5f) return false;
+            rel.y = 0f;
+            float ahead = Vector3.Dot(rel, way);
+            var off = rel - way * ahead;
+            if (ahead < -0.5f || ahead > 4f + pace * 1.5f || off.magnitude > 2f) return false;
+            var aside = off.sqrMagnitude > 0.01f ? off.normalized : Vector3.Cross(Vector3.up, way) * (GetInstanceID() % 2 == 0 ? 1f : -1f);
+            transform.position += aside * swimSpeed * 1.8f * Time.deltaTime;
+            Turn(-rel, 120f);
+            SetSpeed(0f);
+            KeepApart();
+            return true;
+        }
+
+        void Turn(Vector3 to, float degrees)
+        {
+            to.y = 0f;
+            if (to.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to.normalized, Vector3.up), degrees * Time.deltaTime);
+        }
+
+        void Leave(float rest)
+        {
+            if (meeting) { swimming = false; wait = Random.Range(0.5f, 2f); }
+            meeting = false;
+            visited = 0f;
+            restUntil = Mathf.Max(restUntil, Time.time + rest);
+        }
+
         void OnEnable() { if (!All.Contains(this)) All.Add(this); }
         void OnDisable() { All.Remove(this); }
 
@@ -80,15 +151,28 @@ namespace People
         {
             var p = Player();
             if (p == null) return false;
+            if (StepAside(p)) return true;
             var d = p.position - transform.position; d.y = 0f;
             float across = d.magnitude;
+            // At the stables the horses are what you came for: nobody comes over.
+            if (ByStables(p.position, StableRadius)) { Leave(0f); return false; }
+            if (meeting && visited > VisitSeconds) Leave(RestSeconds);
+            // Said hello already: they go on with their day, but turn to you if you come up to them.
+            if (Time.time < restUntil)
+            {
+                if (across > 3.5f || swimming) return false;
+                Turn(d, 120f);
+                SetSpeed(0f);
+                KeepApart();
+                return true;
+            }
             if (across > (meeting ? meetDistance + 4f : meetDistance))
             {
                 if (meeting) { meeting = false; swimming = false; wait = Random.Range(2f, 5f); }
                 return false;
             }
-            // The nearest merperson takes the place 2 m in front of the player as the camera sees it, so they are
-            // never between the camera and the player; the others take places 55 degrees either side of it
+            // The nearest merperson takes a place beside the way ahead as the camera sees it, so they are never between the
+            // camera and the player and the way on stays open (B1671); the others take places farther round either side
             // (B573 follow-up: two merfolk met the player at the same spot and swam through each other).
             int slot = 0;
             foreach (var o in All)
@@ -108,9 +192,9 @@ namespace People
             var front = cam != null ? p.position - cam.transform.position : -p.forward;
             front.y = 0f;
             front = front.sqrMagnitude > 0.01f ? front.normalized : Vector3.forward;
-            float ang = slot == 0 ? 0f : (slot % 2 == 1 ? 1f : -1f) * 55f * ((slot + 1) / 2);
+            float ang = slot == 0 ? 42f : slot == 1 ? -42f : 88f;
             var side = Quaternion.Euler(0f, ang, 0f) * front;
-            var spot = p.position + side * (slot == 0 ? 2.0f : 2.4f);
+            var spot = p.position + side * 2.4f;
             float floor = SeaFloor(new Vector3(spot.x, p.position.y + 1.5f, spot.z));
             spot.y = Mathf.Max(p.position.y + 1.65f - top + 0.1f, floor + bottom + 0.15f);
             var to = spot - transform.position;
@@ -124,6 +208,7 @@ namespace People
             float speed = dist > 0.25f ? swimSpeed * Mathf.Clamp01(dist / 1.5f + 0.2f) : 0f;
             if (dist > 0.01f) transform.position += to / dist * Mathf.Min(speed * Time.deltaTime, dist);
             SetSpeed(dist > 1.2f ? speed : 0f);
+            if (dist < 1.2f) visited += Time.deltaTime;
             KeepApart();
             return true;
         }
@@ -149,6 +234,9 @@ namespace People
                 if (wait > 0f) return;
                 var c = Random.insideUnitCircle * radius;
                 target = home + new Vector3(c.x, Random.Range(-heightRange, heightRange), c.y);
+                // Not into the stables; from inside them, straight home and out.
+                if (ByStables(transform.position, StableRadius)) target = home;
+                else if (ByStables(target, StableRadius) || ByStables((transform.position + target) * 0.5f, StableRadius)) { wait = 0.5f; return; }
                 if (Physics.Linecast(transform.position + Vector3.up * 0.8f, target + Vector3.up * 0.8f, ~0, QueryTriggerInteraction.Ignore))
                 {
                     wait = 1.5f;   // something solid (reef, wall) in the way; try another spot soon

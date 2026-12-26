@@ -7,7 +7,7 @@ namespace Ranch
     /// this stands the rider figure where the player is and picks its movement: standing, walking, running, sitting on
     /// a seat, swimming, jumping, and hands on a wheelbarrow, a mower or the hose.
     /// Not a component, so copies of the figure (the opening story, the map) never move by themselves.</summary>
-    public sealed class WalkFigure
+    public sealed partial class WalkFigure
     {
         static readonly int PaceId = Animator.StringToHash("Pace"), MoveRateId = Animator.StringToHash("MoveRate"),
             OnFootId = Animator.StringToHash("OnFoot"), SeatedId = Animator.StringToHash("Seated"),
@@ -616,6 +616,7 @@ namespace Ranch
                 // The palm pushes the water back and goes in flat, never turned up; still, it presses down on the water.
                 Paddle(left, Vector3.Slerp(Vector3.Slerp(front * 0.5f - up, front - up, go).normalized, -outward, dash).normalized, w);
             }
+            Afloat(d, w * (1f - go));
         }
 
         /// <summary>A swimmer's hand: straight on from the arm, the palm turned toward `palm` (half in the forearm, half at
