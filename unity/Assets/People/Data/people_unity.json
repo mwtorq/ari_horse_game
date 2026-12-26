@@ -321,7 +321,7 @@
    "model": "Rider_F",
    "name": "M_Shirt_HorseTee",
    "baseMap": "RiderF_Shirt_HorseTee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Tee_nor.png",
    "color": [
     1,
     1,
@@ -654,7 +654,7 @@
    "model": "Rider_M",
    "name": "M_Shirt_HorseTee",
    "baseMap": "RiderM_Shirt_HorseTee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Tee_nor.png",
    "color": [
     1,
     1,
