@@ -43,7 +43,7 @@ namespace Ranch
         Vector3 crown;               // the way out of the top of the head, in the head's own axes
         Transform thighL, thighR, calfL, calfR, footL, footR, armL, armR, foreL, foreR, handL, handR;
         Renderer[] rends;
-        float pace, footY, air, land, swim, stroke, seated, holdL, holdR;
+        float pace, footY, air, land, swim, under, stroke, seated, holdL, holdR;
         bool footFresh = true, wasAir;
         readonly Vector3[] acrossL = new Vector3[3], acrossR = new Vector3[3];      // straight across each thigh, shin and foot, in the bone's own axes; zero when not known
 
@@ -302,11 +302,20 @@ namespace Ranch
 
         Transform Bone(HumanBodyBones b) => anim.GetBoneTransform(b);
 
+        /// <summary>For the build's check of the walk: the way out of the top of a figure's head, in the head's own axes.</summary>
+        public static Vector3 CrownOf(Transform figure)
+        {
+            var look = new WalkFigure();
+            look.Find(figure);
+            return look.crown;
+        }
+
         /// <summary>Puts the figure away (getting on a horse, driving, a menu): the rider code or the menu has it now.</summary>
         public void Release(bool hide)
         {
             if (fig == null) return;
             Draw(true);
+            shadow.Stop();
             if (moves && anim != null && anim.isActiveAndEnabled)
             {
                 anim.SetBool(OnFootId, false);
@@ -374,7 +383,7 @@ namespace Ranch
             anim.SetFloat(MoveRateId, d.speed < -0.2f ? -rate : rate);
         }
 
-        static readonly RaycastHit[] under = new RaycastHit[12];
+        static readonly RaycastHit[] below = new RaycastHit[12];
 
         void Place(in Doing d, float dt)
         {
@@ -383,11 +392,11 @@ namespace Ranch
             if (!d.airborne && !d.swimming && !d.sitting)
             {
                 // Feet on the floor itself: the walking capsule rides a few centimeters over it, more on a slope.
-                int n = Physics.RaycastNonAlloc(d.feet + Vector3.up * 0.6f, Vector3.down, under, 1.0f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                int n = Physics.RaycastNonAlloc(d.feet + Vector3.up * 0.6f, Vector3.down, below, 1.0f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
                 float best = float.MinValue;
                 for (int i = 0; i < n; i++)
-                    if (!(under[i].collider is CharacterController) && under[i].collider.GetComponentInParent<CharacterController>() == null)
-                        best = Mathf.Max(best, under[i].point.y);
+                    if (!(below[i].collider is CharacterController) && below[i].collider.GetComponentInParent<CharacterController>() == null)
+                        best = Mathf.Max(best, below[i].point.y);
                 if (best > d.feet.y - 0.4f && best < d.feet.y + 0.12f) y = best;
                 // Steps and curbs are eased, not popped.
                 footY = footFresh || Mathf.Abs(footY - y) > 0.6f ? y : Mathf.Lerp(footY, y, 1f - Mathf.Exp(-16f * dt));
@@ -435,7 +444,7 @@ namespace Ranch
             if (fig.parent != null) fig.SetParent(null, true);
             fig.gameObject.SetActive(true);
             Place(d, 0f);
-            air = d.airborne ? 1f : 0f; swim = d.swimming ? 1f : 0f; seated = d.sitting ? 1f : 0f; land = 0f; stroke = strokeAt;
+            air = d.airborne ? 1f : 0f; swim = d.swimming ? 1f : 0f; under = d.surface ? 0f : 1f; seated = d.sitting ? 1f : 0f; land = 0f; stroke = strokeAt;
             holdL = d.holdL ? 1f : 0f; holdR = d.holdR ? 1f : 0f;
             // A clip sampled in the editor carries its own travel; in the game the figure stays over its feet.
             if (ready && !d.sitting && !d.swimming) fig.position += Vector3.ProjectOnPlane(d.feet - hips.position, Vector3.up);
@@ -447,7 +456,8 @@ namespace Ranch
         {
             Vector3 right = fig.right, fwd = fig.forward;
             if (seated > 0.001f && !d.swimming) Sit(d);
-            if (swim > 0.001f) { Swim(d, dt); return; }
+            if (swim > 0.001f) { Swim(d, dt); Shade(); return; }
+            shadow.Stop();
             if (!d.sitting)
             {
                 Straighten(thighL, calfL, footL, acrossL, 1f - seated); Straighten(thighR, calfR, footR, acrossR, 1f - seated);
@@ -555,23 +565,31 @@ namespace Ranch
             if (middle != null) Aim(hand, middle.position, along.normalized - up * 0.08f, w);
         }
 
-        /// <summary>A front crawl under way, treading water when still.</summary>
+        /// <summary>A front crawl at the top of the water, a breaststroke under it (B1667), treading water when still.</summary>
         void Swim(in Doing d, float dt)
         {
             float go = Mathf.Clamp01(Mathf.Abs(d.speed) / 1.2f);
-            // Under water at speed (B1573): long and narrow like a diver, the arms back along the body, driven by the legs.
-            float dash = d.surface ? 0f : Mathf.InverseLerp(2.6f, 4.6f, Mathf.Abs(d.speed));
+            // Under water with fins (B1573): long and narrow like a diver, the arms back along the body, driven by the legs.
+            float dash = d.surface ? 0f : Mathf.InverseLerp(5.3f, 6.5f, Mathf.Abs(d.speed));
+            under = Mathf.MoveTowards(under, d.surface ? 0f : 1f, dt * 2.5f);
+            float breast = Mathf.SmoothStep(0f, 1f, under) * (1f - dash);
             float was = stroke;
-            stroke += dt * Mathf.Lerp(0.55f, 0.75f, go);
+            stroke += dt * Mathf.Lerp(Mathf.Lerp(0.55f, 0.65f, go), Mathf.Lerp(0.5f, 0.85f, Mathf.InverseLerp(1f, 5f, Mathf.Abs(d.speed))), breast);
             // A splash as each hand goes in ahead, at the surface (not down in the sea city).
             if (go > 0.4f && d.surface && Mathf.Floor(was * 2f) != Mathf.Floor(stroke * 2f))
                 GameSound.SoundOut.Play(GameSound.SoundBank.PickFirst("Foot/Water/walk"), fig.position + Vector3.up * 1.2f + fig.forward * 0.5f, GameSound.Bus.Footsteps, 0.55f, 0.1f, 0.2f, 1f, 20f);
             float w = Mathf.SmoothStep(0f, 1f, swim);
             // Lie forward in the water about the chest, which stays where the player floats.
             Vector3 chest = fig.position + Vector3.up * 1.2f;
-            Quaternion lie = fig.rotation * Quaternion.Euler(Mathf.Lerp(Mathf.Lerp(12f, 76f, go), 84f, dash) * w, 0f, 0f);
-            fig.SetPositionAndRotation(chest - lie * Vector3.up * 1.2f, lie);
+            Quaternion lie = fig.rotation * Quaternion.Euler(Mathf.Lerp(Mathf.Lerp(12f, 76f, go), 84f, Mathf.Max(dash, breast * go)) * w, 0f, 0f);
             Vector3 up = lie * Vector3.up, front = lie * Vector3.forward, right = lie * Vector3.right;   // toward the head, the chest, the right
+            // The body rolls with each stroke, the shoulder of the arm that comes back over the water up; the head stays level.
+            float roll = SwimCrawl.Roll(stroke) * go * (1f - Mathf.Max(dash, breast)) * w;
+            lie *= Quaternion.Euler(0f, roll, 0f);
+            fig.SetPositionAndRotation(chest - up * 1.2f, lie);
+            Vector3 side = lie * Vector3.right, chestward = lie * Vector3.forward;
+            if (neck != null) Bend(neck, -roll * 0.4f, up);
+            if (head != null) Bend(head, -roll * 0.5f, up);
             // Looking ahead over the water.
             float lift = Mathf.Lerp(0f, 48f, go) * w;
             if (neck != null) Bend(neck, -lift * 0.5f, right);
@@ -582,32 +600,28 @@ namespace Ranch
                 bool left = k == 0;
                 float s = Mathf.Sin(kick + (left ? 0f : Mathf.PI));
                 Transform thigh = left ? thighL : thighR, calf = left ? calfL : calfR, foot = left ? footL : footR;
-                Aim(thigh, calf.position, Quaternion.AngleAxis(s * size - (1f - go) * 28f, right) * -up, w);
-                Aim(calf, foot.position, Quaternion.AngleAxis(s * size * 0.6f + 8f + (1f - go) * 34f, right) * -up, w);
-                Bend(foot, 40f * go * w, right);                             // toes pointed
-                // Arms: reach ahead, pull down past the hip, and over the water again, one half a stroke behind.
-                float a = Mathf.Repeat(stroke + (left ? 0f : 0.5f), 1f) * 360f;
-                bool over = a > 185f;
-                Vector3 outward = left ? -right : right;
-                Vector3 reach = Quaternion.AngleAxis(a, right) * up;
-                Vector3 upper = (reach + outward * 0.18f).normalized;
-                Vector3 fore = (Quaternion.AngleAxis(a + 14f, right) * up + outward * 0.05f).normalized;
-                if (over)
+                Vector3 outward = left ? -side : side;
+                float frog = breast * go;
+                Vector3 thighTo = Quaternion.AngleAxis(s * size - (1f - go) * 28f, right) * -up,
+                    calfTo = Quaternion.AngleAxis(s * size * 0.6f + 8f + (1f - go) * 34f, right) * -up;
+                Aim(thigh, calf.position, Vector3.Slerp(thighTo, SwimBreast.Limb(SwimBreast.Thigh, stroke, outward, up, chestward), frog), w);
+                Aim(calf, foot.position, Vector3.Slerp(calfTo, SwimBreast.Limb(SwimBreast.Shin, stroke, outward, up, chestward), frog), w);
+                Bend(foot, 40f * go * (1f - frog) * w, right);               // toes pointed
+                Transform toes = left ? toesL : toesR;
+                if (toes != null && frog > 0f)
                 {
-                    // Back over the water: the elbow lifts high and leads, the forearm hangs from it with the hand just
-                    // over the surface, and then the hand reaches ahead.
-                    float u = (a - 185f) / 175f;
-                    Vector3 leaveU = (outward * 0.18f - up - front * 0.09f).normalized, leaveF = (outward * 0.05f - up * 0.95f - front * 0.33f).normalized;
-                    Vector3 highU = (outward * 0.65f - up * 0.4f - front * 0.75f).normalized, highF = (outward * 0.45f - up * 0.4f + front * 0.6f).normalized;
-                    Vector3 passU = (outward * 0.7f + up * 0.4f - front * 0.55f).normalized, passF = (outward * 0.2f + up * 0.75f + front * 0.5f).normalized;
-                    Vector3 inU = (outward * 0.18f + up).normalized, inF = (outward * 0.05f + up * 0.97f + front * 0.24f).normalized;
-                    float k1 = Mathf.SmoothStep(0f, 1f, u / 0.35f), k2 = Mathf.Clamp01((u - 0.35f) / 0.3f), k3 = Mathf.SmoothStep(0f, 1f, (u - 0.65f) / 0.35f);
-                    upper = Vector3.Slerp(Vector3.Slerp(Vector3.Slerp(leaveU, highU, k1), passU, k2), inU, k3);
-                    fore = Vector3.Slerp(Vector3.Slerp(Vector3.Slerp(leaveF, highF, k1), passF, k2), inF, k3);
+                    // Turned out for the kick; in the glide, with the legs straight and together, the toes point back.
+                    Vector3 shin = SwimBreast.Limb(SwimBreast.Shin, stroke, Vector3.right, Vector3.up, Vector3.forward);
+                    float glide = Mathf.InverseLerp(0.8f, 0.96f, -shin.y);
+                    Aim(foot, toes.position, Vector3.Slerp(SwimBreast.Limb(SwimBreast.Foot, stroke, outward, up, chestward), (chestward * 0.25f - up).normalized, glide), frog * w);
                 }
-                // Still: elbows out, hands sculling in front of the chest.
+                // Arms: a real swimmer's crawl (SwimCrawl, B1667), the right arm half a stroke behind the left.
+                float phase = stroke + (left ? 0f : 0.5f);
+                Vector3 upper = Vector3.Slerp(SwimCrawl.Arm(0, phase, outward, up, chestward), SwimBreast.Limb(SwimBreast.UpperArm, stroke, outward, up, chestward), breast),
+                    fore = Vector3.Slerp(SwimCrawl.Arm(1, phase, outward, up, chestward), SwimBreast.Limb(SwimBreast.Forearm, stroke, outward, up, chestward), breast);
+                // Still: elbows a little out, hands sculling to and fro in front of the chest.
                 float scull = Mathf.Sin(stroke * Mathf.PI * 4f) * 0.35f;
-                Vector3 restU = (outward * 0.8f - up * 0.55f + front * 0.35f).normalized;
+                Vector3 restU = (outward * 0.45f - up * 0.8f + front * 0.4f).normalized;
                 Vector3 restF = (front * 0.8f + outward * (0.35f + scull) - up * 0.1f).normalized;
                 Transform arm = left ? armL : armR, lower = left ? foreL : foreR, hand = left ? handL : handR;
                 Vector3 backU = (outward * 0.3f - up + front * 0.05f).normalized, backF = (outward * 0.02f - up + front * 0.1f).normalized;
@@ -616,6 +630,27 @@ namespace Ranch
                 // The palm pushes the water back and goes in flat, never turned up; still, it presses down on the water.
                 Paddle(left, Vector3.Slerp(Vector3.Slerp(front * 0.5f - up, front - up, go).normalized, -outward, dash).normalized, w);
             }
+        }
+
+        static readonly SwimShadow shadow = new SwimShadow();      // one player, one shadow
+
+        /// <summary>The swimmer's soft shadow on the bottom (B1673).</summary>
+        void Shade()
+        {
+            if (!shadow.Begin(fig, neck != null ? neck.position : fig.position + Vector3.up, swim)) return;
+            if (neck != null) shadow.Part(hips.position, neck.position, 0.16f);
+            if (head != null) shadow.Part(head.position, head.position + (head.position - neck.position).normalized * 0.16f, 0.09f);
+            for (int k = 0; k < 2; k++)
+            {
+                bool left = k == 0;
+                Transform thigh = left ? thighL : thighR, calf = left ? calfL : calfR, foot = left ? footL : footR;
+                Transform arm = left ? armL : armR, fore = left ? foreL : foreR, hand = left ? handL : handR;
+                shadow.Part(thigh.position, calf.position, 0.08f);
+                shadow.Part(calf.position, foot.position + (foot.position - calf.position) * 0.25f, 0.055f);
+                shadow.Part(arm.position, fore.position, 0.05f);
+                shadow.Part(fore.position, hand.position + (hand.position - fore.position) * 0.5f, 0.045f);
+            }
+            shadow.End();
         }
 
         /// <summary>A swimmer's hand: straight on from the arm, the palm turned toward `palm` (half in the forearm, half at

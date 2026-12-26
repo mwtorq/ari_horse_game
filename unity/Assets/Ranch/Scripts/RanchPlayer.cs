@@ -802,7 +802,7 @@ namespace Ranch
             camFocus = Vector3.SmoothDamp(camFocus, focus, ref camVelocity, 0.08f);
             float dist = rideDistance + mount.Speed * 0.12f;
             // The angle stays as set; only a wall or a hill that hides the rider moves the camera (B560, B1507).
-            viewSolver.shortest = 2.6f; viewSolver.swingAt = 2.0f;
+            viewSolver.shortest = 2.6f; viewSolver.swingAt = 2.0f; viewSolver.over = false;
             view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);
             view.rotation = Quaternion.LookRotation(viewSolver.LookPoint(camFocus, view.position) - view.position, Vector3.up);
             CameraView.ViewComfort.Apply(viewCam != null ? viewCam : (viewCam = view.GetComponent<Camera>()), viewSolver.FovAdd, dt);

@@ -143,7 +143,7 @@ namespace Ranch
                 }
                 camFocus = Vector3.SmoothDamp(camFocus, focus, ref camVelocity, 0.08f, Mathf.Infinity, dt);
                 float room = CameraView.ViewComfort.SteadyRoom(feet + Vector3.up * eyeHeight, transform, RanchHouse.CameraInside, dt);
-                viewSolver.shortest = 1.1f; viewSolver.swingAt = 0.95f;
+                viewSolver.shortest = 1.1f; viewSolver.swingAt = 0.95f; viewSolver.over = room > 0.6f;
                 view.position = viewSolver.Solve(camFocus, yaw + rideYaw, ridePitch, Mathf.Lerp(WalkBack, RoomBack, room), transform, riderFigure, dt);
                 // Swimming at the top of the water, the camera stays over it too, not half under.
                 if (Swimming && diveDepth < 0.2f && feet.y > -3f)
@@ -183,9 +183,9 @@ namespace Ranch
 
         /// <summary>For the build's stills: the player standing at a spot in a pose, seen from behind as in the game.
         /// `clip` poses the figure first (the editor plays no animation).</summary>
-        public void FootStill(Camera cam, Vector3 feet, float faceYaw, float viewYaw, float viewPitch, float room, WalkFigure.Doing doing, System.Action clip, float stroke = 0f)
+        public void FootStill(Camera cam, Vector3 feet, float faceYaw, float viewYaw, float viewPitch, float room, WalkFigure.Doing doing, System.Action clip, float stroke = 0f, bool overhead = true)
         {
-            var solver = new CameraView.ViewSolver { shortest = 1.1f, swingAt = 0.95f };
+            var solver = new CameraView.ViewSolver { shortest = 1.1f, swingAt = 0.95f, over = overhead && room > 0.6f };
             Vector3 focus = feet + Vector3.up * (doing.swimming ? SwimChest + 0.1f : doing.sitting ? doing.seat.y - feet.y + 0.68f : 1.5f);
             for (int i = 0; i < 90; i++) cam.transform.position = solver.Solve(focus, faceYaw + viewYaw, viewPitch, Mathf.Lerp(WalkBack, RoomBack, room), transform, riderFigure, 1f / 30f);
             cam.transform.rotation = Quaternion.LookRotation(solver.LookPoint(focus, cam.transform.position) - cam.transform.position, Vector3.up);

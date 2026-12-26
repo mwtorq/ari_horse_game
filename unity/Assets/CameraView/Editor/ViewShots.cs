@@ -883,7 +883,10 @@ namespace CameraView.EditorTools
                         Vector3 lastL = Vector3.zero, lastR = Vector3.zero;
                         var ys = new List<(float y, float v)>();
                         float lean = 0f; int leans = 0;
-                        Transform pelvis = B(HumanBodyBones.Hips), nape = B(HumanBodyBones.Neck);
+                        Transform pelvis = B(HumanBodyBones.Hips), nape = B(HumanBodyBones.Neck), skull = B(HumanBodyBones.Head);
+                        // How far the top of the head tips to either side, degrees (B1623).
+                        float tiltL = 0f, tiltR = 0f;
+                        Vector3 crown = WalkFigure.CrownOf(fig);
                         var tips = new List<(float y, float up)>();      // each ankle's height and how far the toes are over it, degrees
                         float Up(Transform f, Transform t) => t == null ? 0f : Mathf.Asin(Mathf.Clamp((t.position - f.position).normalized.y, -1f, 1f)) * Mathf.Rad2Deg;
                         player.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
@@ -895,6 +898,8 @@ namespace CameraView.EditorTools
                             wide = Mathf.Max(wide, Mathf.Max(-l, r)); cross = Mathf.Max(cross, Mathf.Max(l, -r));
                             Leg(hl, kl, fl, tl); Leg(hr, kr, fr, tr);
                             lean += Vector3.SignedAngle(Vector3.up, Vector3.ProjectOnPlane(nape.position - pelvis.position, right), right); leans++;
+                            float tip = Mathf.Asin(Mathf.Clamp(Vector3.Dot(skull.rotation * crown, right), -1f, 1f)) * Mathf.Rad2Deg;
+                            tiltL = Mathf.Min(tiltL, tip); tiltR = Mathf.Max(tiltR, tip);
                             tips.Add((fl.position.y - p.y, Up(fl, tl))); tips.Add((fr.position.y - p.y, Up(fr, tr)));
                             if (i > 0)
                             {
@@ -933,7 +938,7 @@ namespace CameraView.EditorTools
                             foreach (var y in toe) floor = Mathf.Min(floor, y.y);
                             foreach (var y in toe) if (y.y < floor + 0.01f) { slide += y.v; slid++; }
                         }
-                        string say = $"[View] gait {tag} {g.Item1} at {g.Item2:F1} m/s: feet out to the side {wide * 100f:F0} cm at most, across {cross * 100f:F0} cm, lowest ankle {low * 100f:F0} cm up, the foot on the ground slides {(slid > 0 ? slide / slid : 0f):F2} m/s, knees {knee * 100f:F0} cm to the side, toes {toes:F0} deg to the side, toes over the ankle on the ground {upL:F0} left, {upR:F0} right, leaning {lean / Mathf.Max(1, leans):F0} deg forward";
+                        string say = $"[View] gait {tag} {g.Item1} at {g.Item2:F1} m/s: feet out to the side {wide * 100f:F0} cm at most, across {cross * 100f:F0} cm, lowest ankle {low * 100f:F0} cm up, the foot on the ground slides {(slid > 0 ? slide / slid : 0f):F2} m/s, knees {knee * 100f:F0} cm to the side, toes {toes:F0} deg to the side, toes over the ankle on the ground {upL:F0} left, {upR:F0} right, leaning {lean / Mathf.Max(1, leans):F0} deg forward, head tipping {-tiltL:F0} deg left to {tiltR:F0} right";
                         if (wide > 0.1f) Debug.LogWarning(say + " FAIL: legs splay"); else Debug.Log(say);
                     }
                     catch (Exception e) { Debug.LogError($"[View] gait {tag} {g.Item1}: {e}"); }
@@ -1006,6 +1011,51 @@ namespace CameraView.EditorTools
                         }
                         Still("house" + (r + 1), at, yaw, $"MH_{who}_Idle", 0.2f, default, false);
                     }
+                    // Up the stairs, round on the landing and back along the hall (B1665), with the camera as it was and as it is.
+                    // Points in build_house.py's axes: x, y, height, and the way you face in degrees from up the stairs, left positive.
+                    var climb = new[] { (0.55f, 1f, 2.4f, 0f), (0.55f, 2.85f, 3.3f, 0f), (0.4f, 3.05f, 3.3f, 90f), (-0.45f, 3f, 3.3f, 135f), (-0.5f, 2.6f, 3.3f, 180f), (-0.5f, 1f, 3.3f, 180f) };
+                    Vector3 Spot((float x, float y, float z, float) c) => house.transform.TransformPoint(new Vector3(-c.x, c.z, -c.y));
+                    float Way(float left) { Vector3 w = house.transform.TransformDirection(new Vector3(Mathf.Sin(left * Mathf.Deg2Rad), 0f, -Mathf.Cos(left * Mathf.Deg2Rad))); return Mathf.Atan2(w.x, w.z) * Mathf.Rad2Deg; }
+                    foreach (bool over in new[] { false, true })
+                    {
+                        try
+                        {
+                            var s = new ViewSolver { shortest = 1.1f, swingAt = 0.95f, over = over };
+                            ViewSolver.StartTestClock();
+                            const float dt = 1f / 30f;
+                            float near = 99f, side = 0f; int close = 0, frames = 0;
+                            for (int c = 0; c + 1 < climb.Length; c++)
+                            {
+                                Vector3 a = Spot(climb[c]), b = Spot(climb[c + 1]);
+                                int n = Mathf.CeilToInt(Vector3.Distance(a, b) / 1.6f / dt);
+                                for (int i = 0; i < n; i++, frames++)
+                                {
+                                    Vector3 p = Vector3.Lerp(a, b, i / (float)n);
+                                    float yaw = Way(Mathf.Lerp(climb[c].Item4, climb[c + 1].Item4, i / (float)n));
+                                    player.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
+                                    Physics.SyncTransforms();
+                                    Vector3 focus = p + Vector3.up * 1.5f, eye = s.Solve(focus, yaw, 8f, 2.5f, player.transform, player.riderFigure, dt) - focus;
+                                    near = Mathf.Min(near, eye.magnitude); if (eye.magnitude < 0.95f) close++;
+                                    side = Mathf.Max(side, Mathf.Abs(Mathf.DeltaAngle(yaw + 180f, Mathf.Atan2(eye.x, eye.z) * Mathf.Rad2Deg)));
+                                    ViewSolver.TestClock += dt;
+                                }
+                            }
+                            Debug.Log($"[View] house stairs, camera over your head {(over ? "on" : "off")}: {frames} frames, nearest {near:F2} m, closer than 0.95 m in {close}, round to the side {side:F0} deg at most");
+                        }
+                        catch (Exception e) { Debug.LogWarning($"[View] house stairs: {e}"); }
+                        finally { ViewSolver.TestClock = -1f; }
+                        for (int c = 0; c < climb.Length; c++)
+                        {
+                            Vector3 at = Spot(climb[c]); float yaw = Way(climb[c].Item4);
+                            player.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+                            Physics.SyncTransforms();
+                            for (int i = 0; i < 90; i++) ViewComfort.Apply(cam, 12f, 1f / 30f);
+                            player.FootStill(cam, at, yaw, 0f, 8f, 1f, default, () => Clip($"MH_{who}_Idle", 0.2f), 0f, over);
+                            cam.nearClipPlane = 0.05f;
+                            render(cam, Path.Combine(dir, $"view-foot-stairs{c}-{(over ? "after" : "before")}.png"));
+                        }
+                    }
+                    ViewCut.Off(); cam.nearClipPlane = 0.1f; cam.fieldOfView = fov0; ViewComfort.Apply(cam, 0f, 10f); cam.fieldOfView = fov0;
                 }
                 var doors = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.StartsWith("ShopDoor ")).OrderBy(t => t.name, StringComparer.Ordinal).ToArray();
                 for (int k = 0; k < Mathf.Min(3, doors.Length); k++)
@@ -1074,12 +1124,30 @@ namespace CameraView.EditorTools
                     toBarn = Mathf.Atan2(90f, 22f) * Mathf.Rad2Deg;
                     Debug.Log($"[View] on foot: swimming off the Beach over {World.WorldSea.DepthAt(swimAt):F1} m of water");
                 }
-                if (water) Still("swim", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 1.4f, swimming = true }, true, 0.12f);
-                if (water) Still("swim2", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 1.4f, swimming = true }, true, 0.42f);
-                if (water) Still("tread", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true }, true, 0.12f);
-                // Fast under water (B1573): with the scuba set, and without it in the sea city.
-                if (water) Still("dash", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 7f, swimming = true }, true, 0.12f);
-                if (water) Still("dash2", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 5f, swimming = true }, true, 0.3f);
+                // One whole stroke of the crawl (B1667).
+                for (int k = 0; k < 8 && water; k++)
+                    Still("swim" + k, swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 2.4f, swimming = true, surface = true }, true, k / 8f);
+                if (water)
+                {
+                    Still("tread", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true, surface = true }, true, 0.12f);
+                    // Under water, a meter and a half over the bottom: one whole breaststroke, then with fins, and the shadow as it was (B1673).
+                    Vector3 deep = swimAt;
+                    for (float r = 0f; r < 400f && World.WorldSea.DepthAt(deep) < 5f; r += 20f) deep = swimAt + new Vector3(-r, 0f, 0f);
+                    deep.y = World.WorldSea.GroundAt(deep) + 0.3f;
+                    Debug.Log($"[View] on foot: under water at {deep}, {World.WorldSea.DepthAt(deep):F1} m deep");
+                    var sea = UnityEngine.Object.FindFirstObjectByType<World.WorldSea>();
+                    cam.transform.position = deep + Vector3.up * 1.5f;
+                    if (sea != null) sea.Apply(cam, true);
+                    try
+                    {
+                        for (int k = 0; k < 8; k++)
+                            Still("under" + k, deep, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 2.4f, swimming = true }, true, k / 8f);
+                        Still("dash", deep, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 7f, swimming = true }, true, 0.12f);
+                        SwimShadow.off = true;
+                        Still("under0-hard", deep, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 2.4f, swimming = true }, true, 0f);
+                    }
+                    finally { SwimShadow.off = false; if (sea != null) sea.Apply(cam, false); }
+                }
                 // Sitting on a bench, on the sofa and at the table.
                 foreach (var (still, kind) in new[] { ("sit", "bench"), ("sit-sofa", "H_sofa"), ("sit-chair", "H_painted_wooden_chair") })
                 foreach (var seat in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.IndexOf(kind, StringComparison.OrdinalIgnoreCase) >= 0 && RanchPlayer.SeatNamed(t.name)

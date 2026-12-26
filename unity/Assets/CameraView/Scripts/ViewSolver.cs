@@ -185,6 +185,11 @@ namespace CameraView
         bool closeNarrow;
         static readonly float[] HoldYaws = { 0f, -20f, 20f, -40f, 40f, -65f, 65f, -95f, 95f };
         static readonly float[] HoldPitches = { 0f, -12f, 12f, -22f, 24f };
+        /// <summary>On foot in a room (B1665): where there is no space behind you, such as the landing at the top of the house stairs,
+        /// the camera rises and looks down over your head, still from behind, instead of going round to the side.</summary>
+        public bool over;
+        static readonly float[] OverPitches = { 0f, 12f, 24f, 38f, 52f };
+        const float OverSwingAt = 1.2f;
 
         /// <summary>The player's own angle, always, unless a wall hides the rider. Then, in this order: come in
         /// along the same line; and only when that would put the camera on the rider's back, the smallest turn that
@@ -224,6 +229,7 @@ namespace CameraView
 
             bool moved = Mathf.Abs(targetYaw) > 0.5f || Mathf.Abs(targetPitch) > 0.5f;
             float plain = Free(Dir(0f, 0f));
+            float swingAt = over ? Mathf.Max(this.swingAt, OverSwingAt) : this.swingAt, round = over ? 2.5f : 1f;
             if (moved && plain > swingAt + 0.5f)
             {
                 if ((freeFor += dt) >= 0.4f) { targetYaw = targetPitch = 0f; closeNarrow = false; blockedFor = freeFor = 0f; Switches++; }
@@ -239,12 +245,12 @@ namespace CameraView
                     nextPick = 0.25f;
                     float best = float.MaxValue, by = targetYaw, bp = targetPitch;
                     foreach (float dy in HoldYaws)
-                        foreach (float dp in HoldPitches)
+                        foreach (float dp in over ? OverPitches : HoldPitches)
                         {
                             float real = Mathf.Clamp(pitch + dp, lowestPitch, highestPitch) - pitch;
                             if (dp != 0f && Mathf.Abs(real) < 4f) continue;
                             float c = Free(Dir(dy, real));
-                            float cost = Mathf.Abs(dy) + Mathf.Abs(real) * 0.8f                       // the smallest turn
+                            float cost = Mathf.Abs(dy) * round + Mathf.Abs(real) * 0.8f               // the smallest turn
                                          + (Mathf.Abs(dy - yawOff) + Mathf.Abs(real - pitchOff)) * 0.3f  // from where it is
                                          + Mathf.Max(0f, swingAt + 0.4f - c) * 120f                   // that shows the rider
                                          - Mathf.Min(c, want) * 2f;
@@ -253,7 +259,7 @@ namespace CameraView
                     if (Mathf.Abs(by - targetYaw) > 0.5f || Mathf.Abs(bp - targetPitch) > 0.5f)
                     {
                         // Only for a view that is really better; in a tight box it stays put, close in.
-                        if (Free(Dir(by, bp)) > held + 0.5f) { targetYaw = by; targetPitch = bp; blockedFor = 0f; Switches++; }
+                        if (Free(Dir(by, bp)) > held + (over ? 0.25f : 0.5f)) { targetYaw = by; targetPitch = bp; blockedFor = 0f; Switches++; }
                     }
                 }
             }
@@ -297,6 +303,12 @@ namespace CameraView
             dist = Mathf.Max(dist, 0.3f);
             fovAdd = Mathf.Lerp(fovAdd, Mathf.InverseLerp(shortest, shortest * 0.46f, dist) * 8f, 1f - Mathf.Exp(-3f * dt));
             nearClip = 0.1f; lookLift = lookAhead = 0f;
+            // Looking down from above, the view tips up toward where you are going, not onto the top of your head.
+            if (over && pitchOff > 1f)
+            {
+                float down = Mathf.Clamp(pitch + pitchOff, lowestPitch, highestPitch) * Mathf.Deg2Rad, look = down - Mathf.Min(pitchOff, 52f) * 0.35f * Mathf.Deg2Rad;
+                lookLift = dist * (Mathf.Sin(down) - Mathf.Cos(down) * Mathf.Tan(look));
+            }
             return focus + d * dist;
         }
 
