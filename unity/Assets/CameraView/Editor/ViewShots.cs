@@ -890,6 +890,35 @@ namespace CameraView.EditorTools
                     FootWalk(doors[k].name + " out", player, doors[k].position + step * 4f, doors[k].position - step * 6f, 0f);
                     FootWalk(doors[k].name + " in, view set 40", player, doors[k].position - step * 6f, doors[k].position + step * 4f, 40f);
                 }
+                HeldThings(player, yard, toBarn, (name, d) => Still(name, yard, toBarn, $"MH_{who}_Walk", 0.27f, d, true));
+                // The run through one stride and the jump from takeoff to landing, seen from the front and side.
+                for (int k = 0; k < 6; k++) Still("stride" + k, yard, toBarn, $"MH_{who}_RunFast", k / 6f, new WalkFigure.Doing { speed = 7f }, true);
+                for (int k = 0; k < 5; k++)
+                {
+                    float t = (k + 0.5f) / 5f * 2f * 5.2f / 18f, rise = 5.2f - 18f * t;
+                    Still("leap" + k, yard + Vector3.up * (5.2f * t - 9f * t * t), toBarn, $"MH_{who}_RunFast", 0.25f + 0.05f * k, new WalkFigure.Doing { speed = 7f, airborne = true, rise = rise }, true);
+                }
+                // The boy rider, who shares all of this through his own clips.
+                var boyPrefab = Resources.Load<GameObject>("CreatorRider_M");
+                if (boyPrefab == null) Debug.LogWarning("[View] on foot: no boy rider for the stills");
+                else
+                {
+                    var girl = fig;
+                    var boy = UnityEngine.Object.Instantiate(boyPrefab);
+                    boy.name = "RiderM";
+                    girl.gameObject.SetActive(false);
+                    try
+                    {
+                        fig = boy.transform; player.riderFigure = fig;
+                        Still("boy-stand", yard, toBarn, "MH_M_Idle", 0.2f, default, true);
+                        Still("boy-run", yard, toBarn, "MH_M_RunFast", 0.3f, new WalkFigure.Doing { speed = 7f }, true);
+                    }
+                    finally
+                    {
+                        fig = girl; player.riderFigure = girl;
+                        UnityEngine.Object.DestroyImmediate(boy);
+                    }
+                }
                 // Swimming: the nearest water deep enough round the yard.
                 Vector3 swimAt = Vector3.zero; bool water = false;
                 for (float r = 20f; r < 1500f && !water; r += 15f)
@@ -934,6 +963,42 @@ namespace CameraView.EditorTools
                 }
             }
             finally { fig.gameObject.SetActive(false); }
+        }
+
+        /// <summary>The wheelbarrow, the mower and the hose's end where BarnChores and Mowing hold them, with the hands on them.</summary>
+        static void HeldThings(RanchPlayer player, Vector3 feet, float yaw, Action<string, WalkFigure.Doing> still)
+        {
+            Quaternion face = Quaternion.Euler(0f, yaw, 0f);
+            Vector3 fwd = face * Vector3.forward;
+            var gear = UnityEngine.Object.FindFirstObjectByType<Backlog.BarnGearRefs>();
+            if (gear != null && gear.barrow != null)
+            {
+                Vector3 was = gear.barrow.position; Quaternion wasRot = gear.barrow.rotation;
+                try
+                {
+                    Vector3 at = feet + fwd * 1.3f, wheel = new Vector3(0f, 0f, 0.72f); Ground(ref at, 0f);
+                    Quaternion lift = Quaternion.Euler(7f, 0f, 0f);
+                    gear.barrow.SetPositionAndRotation(at + face * (wheel - lift * wheel), face * lift);
+                    still("barrow", new WalkFigure.Doing { speed = 1.4f, holdL = true, holdR = true,
+                        handL = gear.barrow.TransformPoint(new Vector3(-0.29f, 0.5f, -0.95f)), handR = gear.barrow.TransformPoint(new Vector3(0.29f, 0.5f, -0.95f)) });
+                }
+                finally { gear.barrow.SetPositionAndRotation(was, wasRot); }
+            }
+            var prefab = Resources.Load<GameObject>("Backlog/ReelMower");
+            if (prefab != null)
+            {
+                var mower = UnityEngine.Object.Instantiate(prefab).transform;
+                try
+                {
+                    foreach (var c in mower.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                    Vector3 at = feet + fwd * 1.4f; Ground(ref at, 0f);
+                    mower.SetPositionAndRotation(at, face);
+                    still("mower", new WalkFigure.Doing { speed = 1.4f, holdL = true, holdR = true,
+                        handL = mower.TransformPoint(new Vector3(-0.21f, 1.02f, -1.02f)), handR = mower.TransformPoint(new Vector3(0.21f, 1.02f, -1.02f)) });
+                }
+                finally { UnityEngine.Object.DestroyImmediate(mower.gameObject); }
+            }
+            still("hose", new WalkFigure.Doing { speed = 1.4f, holdR = true, handR = feet + Vector3.up * 0.95f + fwd * 0.35f + face * Vector3.right * 0.22f });
         }
 
         /// <summary>Walking a line (in at a shop's door, out again), frame by frame: how the camera behind the person copes.</summary>
