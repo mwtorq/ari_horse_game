@@ -373,6 +373,7 @@ namespace World
         {
             ("City Horse Market", 3047f, 2943f, 90f),
             ("Mirror Lake", 48f, 2756f, -90f),               // the lane's end by the pier and benches, facing the water (B1678)
+            (Ranch.CrossCountryLayout.Place, 1507f, -446f, Ranch.CrossCountryLayout.ArriveHeading),      // by the start box, not out in the middle (B1690)
         };
 
         /// <summary>Ground you can stand on: the terrain, or a flat paved surface lying on it (the city's block plates,

@@ -109,6 +109,7 @@ namespace World.EditorTools
             { "t_ruingrass", new Spec(null, null, C(0.33f, 0.40f, 0.16f), 0.04f) },                    // grass rooted in the walls
             { "t_cobble", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", Color.white, 0.1f) },
             { "t_wood", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
+            { "t_bark", new Spec(RanchTex + "tree02_bark_diff.jpg", RanchTex + "tree02_bark_nor.jpg", C(0.92f, 0.86f, 0.78f), 0.04f) },   // the cross-country fences' logs (B1690)
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
             { "t_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
             { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
@@ -133,6 +134,8 @@ namespace World.EditorTools
             { "t_roadsign", new Spec(Tex + "town_roadsign_diff.png", null, Color.white, 0.25f) },   // town road signs (B522)
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_art", new Spec(Tex + "town_art_diff.png", null, Color.white, 0.12f) },          // B1452: paintings and globe map
+            { "t_transit", new Spec(Tex + "town_transit_diff.jpg", null, Color.white, 0.12f) },    // B1693: departures board, route map, newspapers
+            { "t_mural", new Spec(Tex + "town_mural_diff.jpg", null, Color.white, 0.08f) },        // B1693: the Bus Terminal's wall paintings
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines
             { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.78f, 0.13f, 0.12f), 0.05f) },     // B1460: runner fields
@@ -239,6 +242,28 @@ namespace World.EditorTools
             { "t_smokepuff", new Spec(Tex + "smoke_puff_diff.png", null, new Color(0.86f, 0.89f, 0.95f, 0.5f), 0.0f) },   // soft smoke cards, faded edge
             { "t_steel", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.62f, 0.35f) },   // B1269: brushed steel lift doors
             // B1267: the cathedral's stained glass, drawn unlit (lit from outside) in deep medieval colours
+            // B1681: the Aquarium's tanks (textures from Tools/world/make_aquarium.py)
+            { "t_fishskin", new Spec(Tex + "town_fish_diff.jpg", null, Color.white, 0.45f) },  // painted skins of the reef fish, sharks and rays
+            { "t_fishcards", new Spec(Tex + "town_fishcards_diff.jpg", null, Color.white, 0.15f) },  // the printed name cards beside the tanks
+            { "t_litglass_tank", new Spec(Tex + "town_tank_diff.jpg", null, Color.white, 0.1f) },  // the lit water at the back of a tank
+            { "t_litglass_caustic", new Spec(Tex + "town_caustic_diff.jpg", null, Color.white, 0.1f) },  // the rippling surface seen from under water
+            { "t_litglass_jelly", new Spec(null, null, new Color(0.74f, 0.86f, 1f, 0.42f), 0.1f) },  // a moon jelly's clear bell
+            { "t_litglass_jellyring", new Spec(null, null, new Color(0.96f, 0.74f, 0.86f, 0.8f), 0.1f) },
+            { "t_litglass_polar", new Spec(Tex + "town_polar_diff.jpg", null, Color.white, 0.1f) },  // the ice shore behind the penguins
+            { "t_kelpblade", new Spec(null, null, C(0.4f, 0.42f, 0.13f), 0.35f) },
+            { "t_tankglass", new Spec(null, null, new Color(0.72f, 0.88f, 0.94f, 0.07f), 0.35f) },  // tank glass: nearly clear, with no hard lamp spots on it
+            { "t_poolwater", new Spec(null, null, new Color(0.42f, 0.72f, 0.78f, 0.2f), 0.8f) },  // shallow clear water
+            { "t_tankcase", new Spec(null, null, C(0.075f, 0.13f, 0.2f), 0.22f) },  // the dark blue casing round the tanks
+            { "t_aquafloor", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.4f, 0.52f, 0.62f), 0.45f) },  // polished blue-gray floor
+            { "t_reefrock", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.56f, 0.47f, 0.42f), 0.1f) },  // live rock, a little rosy
+            { "t_reefsand", new Spec(Tex + "town_reefsand_diff.jpg", null, Color.white, 0.08f) },
+            { "t_bone", new Spec(null, null, C(0.88f, 0.83f, 0.72f), 0.25f) },  // whale bone
+            { "t_coral_pink", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.95f, 0.45f, 0.5f), 0.2f) },
+            { "t_coral_green", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.42f, 0.68f, 0.34f), 0.2f) },
+            { "t_coral_tan", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.82f, 0.62f, 0.38f), 0.2f) },
+            { "t_coral_purple", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.56f, 0.34f, 0.7f), 0.2f) },
+            { "t_coral_red", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.82f, 0.2f, 0.16f), 0.2f) },
+            { "t_coral_yellow", new Spec(Tex + "town_coral_diff.jpg", Tex + "town_coral_nor.jpg", C(0.95f, 0.76f, 0.22f), 0.2f) },
             { "t_litglass_blue", new Spec(null, null, C(0.16f, 0.25f, 0.62f), 0.5f) },
             { "t_litglass_red", new Spec(null, null, C(0.66f, 0.13f, 0.13f), 0.5f) },
             { "t_litglass_gold", new Spec(null, null, C(0.86f, 0.62f, 0.22f), 0.5f) },
@@ -510,6 +535,10 @@ namespace World.EditorTools
             try { PlaceLodgings(parent, file); }
             catch (Exception e) { Debug.LogWarning("[World] lodging rails and stalls failed: " + e); }
 
+            // The Cross Country Course (B1690, WorldTown.CrossCountry.cs).
+            try { PlaceCourse(parent); }
+            catch (Exception e) { Debug.LogError("[World] Cross Country Course failed: " + e); }
+
             // Street lamps light up after dark (B756): only their positions and one glow material go into the scene;
             // WorldLamps pools a few lights and glow quads on the lamps near the camera.
             var lampAt = file.props.Where(lp => lp.m == "StreetLamp").Select(lp => new Vector3(lp.x, lp.y, lp.z)).ToArray();
@@ -749,7 +778,7 @@ namespace World.EditorTools
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
-            if (key == "m_kelp" || key == "m_kelpleaf" || key == "t_dunegrass" || key == "t_ruingrass")
+            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "t_dunegrass" || key == "t_ruingrass")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;
@@ -1396,7 +1425,7 @@ namespace World.EditorTools
             var parts = new Dictionary<string, GameObject>();
             foreach (var r in proto.GetComponentsInChildren<MeshRenderer>(true))
                 if (!parts.ContainsKey(r.name)) parts[r.name] = r.gameObject;
-            string[] colors = { "Swim_m_fish", "Swim_g_orange", "Swim_t_blue", "Swim_g_gold", "Swim_t_white" };
+            string[] colors = { "Swim_clown", "Swim_bluetang", "Swim_yellowtang", "Swim_butterfly", "Swim_idol", "Swim_jack", "Swim_parrot", "Swim_gramma" };
             var holder = new GameObject("Swimmers");
             holder.transform.SetParent(inst.transform, false);
             var ts = holder.AddComponent<TankSwimmers>();
@@ -1423,7 +1452,7 @@ namespace World.EditorTools
                         color = colors[rnd.Next(colors.Length)];
                     }
                     left--;
-                    string part = kind == TankSwimmers.Shark ? "Swim_shark" : kind == TankSwimmers.Ray ? "Swim_ray" : color;
+                    string part = kind == TankSwimmers.Shark ? "Swim_shark" : kind == TankSwimmers.Ray ? "Swim_ray" : kind == TankSwimmers.Jelly ? "Swim_jelly" : color;
                     if (!parts.TryGetValue(part, out var src)) continue;
                     var f = UnityEngine.Object.Instantiate(src, holder.transform);
                     f.name = part;
@@ -1432,9 +1461,9 @@ namespace World.EditorTools
                     mr.receiveShadows = false;
                     f.transform.localPosition = new Vector3(R(lo[t].x, hi[t].x), R(lo[t].y, hi[t].y), R(lo[t].z, hi[t].z));
                     f.transform.localRotation = Quaternion.Euler(0f, R(0f, 360f), 0f);
-                    f.transform.localScale = Vector3.one * size * (kind == TankSwimmers.Fish ? R(0.8f, 1.2f) : 1f);
+                    f.transform.localScale = Vector3.one * size * (kind == TankSwimmers.Fish ? R(0.8f, 1.2f) : kind == TankSwimmers.Jelly ? R(0.7f, 1.15f) : 1f);
                     fish.Add(f.transform); tankOf.Add(t); kindOf.Add(kind); schoolOf.Add(schoolTank.Count - 1);
-                    speedOf.Add(kind == TankSwimmers.Fish ? R(0.25f, 0.6f) * Mathf.Sqrt(size / 0.65f) : kind == TankSwimmers.Shark ? R(0.5f, 0.7f) : 0.4f);
+                    speedOf.Add(kind == TankSwimmers.Fish ? R(0.25f, 0.6f) * Mathf.Sqrt(size / 0.65f) : kind == TankSwimmers.Shark ? R(0.5f, 0.7f) : kind == TankSwimmers.Jelly ? R(0.05f, 0.09f) : 0.4f);
                 }
             }
             ts.lo = lo.ToArray(); ts.hi = hi.ToArray(); ts.swimmers = fish.ToArray(); ts.tankOf = tankOf.ToArray();
