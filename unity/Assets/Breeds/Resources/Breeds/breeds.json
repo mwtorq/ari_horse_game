@@ -3312,11 +3312,10 @@
             0.8
           ]
         },
-        {"name": "Bay", "source": "", "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg", "tint": [1, 1, 1], "hair": [0.3, 0.28, 0.27]},
-        {"name": "Black", "source": "", "texture": "Ranch/Art/Textures/horse_coat_black.jpg", "tint": [1, 1, 1], "hair": [0.22, 0.22, 0.22]},
-        {"name": "Chestnut", "source": "", "texture": "Breeds/Art/Textures/horse_coat_tennesseewalkinghorse_chestnut.jpg", "tint": [1, 1, 1], "hair": [0.99, 0.9, 0.74]},
-        {"name": "Palomino", "source": "", "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg", "tint": [1, 1, 1], "hair": [0.99, 0.98, 0.96]},
-        {"name": "Buckskin", "source": "", "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg", "tint": [1, 1, 1], "hair": [0.16, 0.14, 0.13]}
+        {"name": "Dark chocolate", "source": "", "texture": "Breeds/Art/Textures/horse_coat_rockymountainhorse_chocolate.jpg", "tint": [0.6, 0.56, 0.54], "hair": [0.93, 0.87, 0.75]},
+        {"name": "Light chocolate", "source": "", "texture": "Breeds/Art/Textures/horse_coat_rockymountainhorse_lightchocolate.jpg", "tint": [1, 1, 1], "hair": [0.99, 0.95, 0.86]},
+        {"name": "Brown", "source": "", "texture": "Breeds/Art/Textures/horse_coat_rockymountainhorse_lightchocolate.jpg", "tint": [0.8, 0.68, 0.54], "hair": [0.24, 0.18, 0.14]},
+        {"name": "Dark brown", "source": "", "texture": "Breeds/Art/Textures/horse_coat_standardbred_brown.jpg", "tint": [0.85, 0.8, 0.76], "hair": [0.13, 0.12, 0.12]}
       ],
       "rack": true
     },

@@ -137,8 +137,8 @@ namespace Backlog
             if (n[Cream] > 0 && red) return new[] { "palomino", "golden palomino" };
             if (n[Cream] > 0 && bay) return new[] { "buckskin" };
             if (red) return new[] { "chestnut", "sorrel", "golden", "dark chestnut", "light chestnut" };
-            if (bay) return new[] { "bay", "dark bay", "brown" };
-            if (n[Silver] > 0) return new[] { "silver dapple", "chocolate" };
+            if (bay) return new[] { "bay", "dark bay", "brown", "dark brown" };
+            if (n[Silver] > 0) return new[] { "silver dapple", "chocolate", "dark chocolate", "light chocolate" };
             return new[] { "black" };
         }
 
