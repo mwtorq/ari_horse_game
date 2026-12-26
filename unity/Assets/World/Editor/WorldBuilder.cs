@@ -788,6 +788,8 @@ namespace World.EditorTools
                     ("world-city-skyline", new Vector2(2750.0f, 2650.0f), new Vector2(3450.0f, 3350.0f), 25.0f),
                     ("world-city-theater", new Vector2(3590.0f, 3338.0f), new Vector2(3598.0f, 3276.0f), 2.0f),
                     ("world-city-equestrian", new Vector2(2985.0f, 3519.0f), new Vector2(2895.0f, 3609.0f), 12.0f),
+                    ("world-city-equestrian-stable", new Vector2(2877.0f, 3587.0f), new Vector2(2859.0f, 3609.0f), 2.0f),   // B1549: the Dutch doors
+                    ("world-city-equestrian-door", new Vector2(2897.0f, 3603.0f), new Vector2(2894.0f, 3623.0f), 2.0f),   // and the porch over the arena door
                     ("world-city-liberty-tower", new Vector2(3413.0f, 3475.0f), new Vector2(3376.0f, 3350.0f), 28.0f),
                     ("world-city-zoo", new Vector2(2673.0f, 3795.0f), new Vector2(2673.0f, 3905.0f), 14.0f),
                     ("world-city-horse-plaza", new Vector2(3154.0f, 3105.0f), new Vector2(3154.0f, 3054.0f), 2.0f),

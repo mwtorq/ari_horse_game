@@ -1412,6 +1412,16 @@
   },
   {
    "model": "LmEquestrian",
+   "text": "EQUESTRIAN CENTER",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.6,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmEquestrian",
    "text": "H",
    "ink": "g_black",
    "back": "t_white",

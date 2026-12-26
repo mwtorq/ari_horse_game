@@ -269,6 +269,15 @@ TREES = {}
 TREE_KINDS = ("TreeA", "TreeB", "TreeC", "TreeFarA", "TreeFarB", "PineA", "PineB", "AutumnA")      # world.json protos
 
 
+NIGHT = {}
+
+
+def night_lamp(x, y, z, head, halo=True):
+    """An outdoor lamp that lights the ground after dark, like a street lamp: standing on z with its light head metres
+    up. halo=False is for light that comes from many small lanterns overhead: no soft halo round one lamp head."""
+    NIGHT.setdefault(CUR_LM[0], []).append((x, y, z, head if halo else -head))
+
+
 def animal(kind, x, y, z, yaw=0.0, roam=0.0):
     """An animal at (x, y) with its feet at z, facing -y turned by yaw degrees, that keeps within roam meters; swimmers
     and fliers circle (x, y) at height z, roam meters out."""
@@ -3538,17 +3547,17 @@ def annulus(m, mat, x, y, r0, r1, z0, z1, n=48):
             f.normal_update()
 
 
-def pole_fence(m, x0, y0, x1, y1, z, h=1.45):
+def pole_fence(m, x0, y0, x1, y1, z, h=1.45, mats=("t_wood_old", "t_wood")):
     """A round-pole paddock fence from (x0, y0) to (x1, y1): capped posts and three rails (B1545)."""
     L = math.hypot(x1 - x0, y1 - y0)
     n = max(1, round(L / 3.0))
     turn = Matrix.Rotation(math.atan2(y1 - y0, x1 - x0), 4, 'Z') @ RY(90)
     for k in range(n + 1):
         px, py = x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n
-        m.cyl("t_wood_old", (px, py, z - 0.05), 0.1, h + 0.05, sides=10, r1=0.09)
-        m.cyl("t_wood_old", (px, py, z + h), 0.09, 0.05, sides=10, r1=0.03)
+        m.cyl(mats[0], (px, py, z - 0.05), 0.1, h + 0.05, sides=10, r1=0.09)
+        m.cyl(mats[0], (px, py, z + h), 0.09, 0.05, sides=10, r1=0.03)
     for zz in (0.45, 0.85, 1.25):
-        m.cyl("t_wood", (x0, y0, z + zz), 0.055, L, sides=8, rot=turn)
+        m.cyl(mats[1], (x0, y0, z + zz), 0.055, L, sides=8, rot=turn)
 
 
 def glass_ring(m, x, y, r, z, n, gaps=(), h=1.15):
@@ -7707,8 +7716,232 @@ def lm_obstower_in(m):
     return 18, 22, 140.0
 
 
+def cupola(m, x, y, z, s=1.0, vane=False):
+    """A louvred white cupola on a barn's ridge with a small pyramid roof, and a weather vane if asked (B1549)."""
+    m.box("t_white", (x, y, z + 0.25 * s), (2.5 * s, 2.5 * s, 0.9 * s))
+    m.box("t_wood_old", (x, y, z + 1.4 * s), (1.9 * s, 1.9 * s, 1.5 * s))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("t_white", (x + sx * 1.0 * s, y + sy * 1.0 * s, z + 1.4 * s), (0.26 * s, 0.26 * s, 1.5 * s))
+    for q in range(5):
+        zz = z + (0.9 + q * 0.25) * s
+        for t in (-1, 1):
+            m.box("t_white", (x, y + t * 0.98 * s, zz), (1.8 * s, 0.05, 0.13 * s), rot=(t * math.radians(28), 0, 0))
+            m.box("t_white", (x + t * 0.98 * s, y, zz), (0.05, 1.8 * s, 0.13 * s), rot=(0, -t * math.radians(28), 0))
+    m.box("t_white", (x, y, z + 2.2 * s), (2.6 * s, 2.6 * s, 0.16 * s))
+    m.cyl("t_roof_green", (x, y, z + 2.28 * s), 1.95 * s, 1.3 * s, sides=4, r1=0.06, rot=Matrix.Rotation(math.pi / 4, 4, 'Z'))
+    ball(m, "g_gold", x, y, z + 3.68 * s, 0.16 * s, sides=10)
+    if vane:
+        top = z + 3.8 * s
+        m.cyl("t_iron", (x, y, top), 0.05, 1.9, sides=8)
+        m.beam("t_iron", (x - 1.1, y, top + 1.0), (x + 1.1, y, top + 1.0), 0.06)
+        for q in (-1, 1):
+            m.beam("t_iron", (x - 1.35, y, top + 1.0), (x - 1.0, y, top + 1.0 + q * 0.2), 0.06)
+            m.box("t_iron", (x + 1.0, y, top + 1.0 + q * 0.12), (0.36, 0.04, 0.16), rot=(0, q * 0.5, 0))
+        z0 = top + 1.75                                                # a running horse over the arrow
+        sweep(m, "t_iron", [((x - 0.62, y, z0 + 0.12), 0, 0), ((x - 0.4, y, z0 + 0.1), 0.05, 0.14), ((x, y, z0 + 0.06), 0.05, 0.13), ((x + 0.45, y, z0 + 0.12), 0.05, 0.15), ((x + 0.62, y, z0 + 0.1), 0, 0)], 8)
+        sweep(m, "t_iron", [((x - 0.4, y, z0 + 0.1), 0, 0), ((x - 0.55, y, z0 + 0.25), 0.04, 0.1), ((x - 0.8, y, z0 + 0.5), 0.035, 0.07), ((x - 0.9, y, z0 + 0.6), 0, 0)], 8)
+        m.beam("t_iron", (x - 0.82, y, z0 + 0.54), (x - 1.12, y, z0 + 0.42), 0.08, 0.12)
+        for a, b in ((-0.45, -0.95), (-0.35, -0.7), (0.45, 0.95), (0.4, 0.75)):
+            m.beam("t_iron", (x + a, y, z0 + 0.02), (x + b, y, z0 - 0.32), 0.05, 0.07)
+        m.beam("t_iron", (x + 0.58, y, z0 + 0.16), (x + 1.0, y, z0 + 0.22), 0.05, 0.1)
+
+
+def jump(m, x, y, z, yaw, colors, wall=False):
+    """A show jump: two winged standards, striped poles and a filler of flower boxes or a painted wall (B1549)."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    def at(u, v, w):
+        return (x + u * c - v * s, y + u * s + v * c, z + w)
+    for q in (-1, 1):
+        m.beam("t_white", at(q * 1.85, 0, 0.04), at(q * 1.85, 0, 1.6), 0.1)
+        m.beam("t_white", at(q * 2.65, 0, 0.04), at(q * 2.65, 0, 1.15), 0.08)
+        m.beam("t_white", at(q * 1.85, 0, 1.55), at(q * 2.68, 0, 1.12), 0.07)
+        m.beam("t_white", at(q * 1.85, 0, 0.2), at(q * 2.65, 0, 0.2), 0.07)
+        for k in range(1, 4):
+            u = 1.85 + k * 0.2
+            m.beam("t_white", at(q * u, 0, 0.2), at(q * u, 0, 1.55 - (u - 1.85) * 0.53), 0.04)
+        for u in (1.85, 2.65):
+            m.beam("t_white", at(q * u, -0.35, 0.04), at(q * u, 0.35, 0.04), 0.09)
+    for w in ((1.0,) if wall else (0.45, 0.75, 1.05)):
+        for k in range(7):
+            m.beam(colors[k % 2], at(-1.8 + k * 3.6 / 7, -0.07, w), at(-1.8 + (k + 1) * 3.6 / 7, -0.07, w), 0.1)
+    if wall:
+        for k in range(6):
+            a, b = at(-1.65 + k * 0.55, 0.02, 0.42), at(-1.1 + k * 0.55, 0.02, 0.42)
+            m.beam(colors[k % 2], a, b, 0.24, 0.8)
+    else:
+        m.beam("t_white", at(-1.5, 0.3, 0.14), at(1.5, 0.3, 0.14), 0.26)
+        for k in range(9):
+            px, py, pz = at(-1.4 + k * 0.35, 0.3, 0.32)
+            ball(m, ("t_red", "g_leaf", "g_gold")[k % 3], px, py, pz, 0.13, sides=8)
+
+
+def eq_outside(m):
+    """The Equestrian Center from the street (B1549; it was two blank red sheds on a gray slab): white-trimmed barns with
+    cupolas, a gabled porch over the arena door, Dutch doors under a shed roof along the stable, lawns
+    with trees, a gravel yard and a jumping course in the outdoor ring."""
+    import random
+    rr = random.Random(1549)
+    # ground: a gravel yard, lawns, the ring's sand
+    m.box("t_gravel", (-24.0, -20.0, 0.02), (20.0, 66.0, 0.05))
+    m.box("t_gravel", (25.6, 5.4, 0.021), (79.2, 14.8, 0.05))
+    m.box("t_gravel", (0, -56.0, 0.022), (32.0, 19.8, 0.05))
+    for cx, cy, w, d in ((41.0, -56.6, 50.0, 16.8), (-41.0, -59.0, 50.0, 12.0), (0.0, 57.0, 72.0, 18.0), (58.5, -24.0, 15.0, 44.0), (-56.5, -19.0, 19.0, 64.0), (51.0, 39.0, 30.0, 52.0), (-51.0, 39.0, 30.0, 52.0)):
+        m.box("t_lawn", (cx, cy, 0.03), (w, d, 0.06))
+    m.box("t_arena", (18, -24, 0.05), (64, 44, 0.1))
+    # the arena barn: plinth, white boards, framed windows, eaves
+    fy, bx = 12.78, 35.2
+    for s in (-1, 1):
+        m.box("t_stone", (s * 19.75, fy, 0.45), (30.5, 0.24, 0.9))
+        m.box("t_stone", (s * bx, 30.0, 0.45), (0.3, 34.6, 0.9))
+    m.box("t_white", (0, fy - 0.03, 10.85), (70.9, 0.3, 0.55))
+    for k in range(8):
+        m.box("t_white", (-35.0 + k * 10.0, fy + 0.05, 5.85), (0.42, 0.24, 9.9))
+    for x in range(-30, 31, 10):
+        for s in (-1, 1):
+            m.box("t_white", (x, 12.86, 8.5 + s * 0.68), (5.4, 0.2, 0.18))
+            m.box("t_white", (x + s * 2.6, 12.86, 8.5), (0.18, 0.2, 1.5))
+        for q in range(1, 5):
+            m.box("t_white", (x - 2.5 + q, 12.88, 8.5), (0.07, 0.12, 1.2))
+    for s in (-1, 1):                                                   # the gable ends: boards, three tall windows and a round one
+        ex = s * (bx + 0.12)
+        m.box("t_white", (ex, 30.0, 11.0), (0.2, 35.0, 0.55))
+        for y in (13.0, 21.5, 38.5, 47.0):
+            m.box("t_white", (ex, y, 5.9), (0.2, 0.42, 10.0))
+        for y in (17.25, 30.0, 42.75):
+            m.box("t_white", (ex - s * 0.03, y, 5.2), (0.16, 2.6, 4.6))
+            m.box("t_glass", (ex + s * 0.03, y, 5.2), (0.14, 2.2, 4.2))
+            m.box("t_white", (ex + s * 0.08, y, 5.2), (0.1, 0.1, 4.2))
+            for zz in (4.1, 5.4, 6.6):
+                m.box("t_white", (ex + s * 0.08, y, zz), (0.1, 2.2, 0.09))
+        turn = RY(90 * s)
+        m.cyl("t_white", (ex, 30.0, 18.5), 2.7, 0.12, sides=32, rot=turn)
+        m.cyl("t_litglass_window", (ex + s * 0.05, 30.0, 18.5), 2.3, 0.12, sides=32, rot=turn)
+        for k in range(4):
+            m.box("t_white", (ex + s * 0.2, 30.0, 18.5), (0.08, 4.7, 0.13), rot=(math.pi * k / 4, 0, 0))
+        n, r = 24, 17.45                                                # a white board along the curve of the roof
+        for k in range(n):
+            a = math.pi * (k + 0.5) / n
+            m.box("t_white", (s * 35.3, 30.0 + math.cos(a) * r, 11.0 + math.sin(a) * r), (0.5, 2 * r * math.tan(math.pi / n / 2) + 0.06, 0.5), rot=(a + math.pi / 2, 0, 0))
+    for x in (-23.0, 0.0, 23.0):
+        cupola(m, x, 30.0, 28.1, 1.5, vane=x == 0)
+    # the porch over the arena door, tall enough to ride in under, with the sliding doors run back each side
+    for s in (-1, 1):
+        dx = s * 6.3
+        m.box("t_siding_red", (dx, 12.6, 3.3), (4.1, 0.12, 6.4))
+        for a, b in (((-1.9, 0.3), (1.9, 3.2)), ((1.9, 0.3), (-1.9, 3.2)), ((-1.9, 3.4), (1.9, 6.3)), ((1.9, 3.4), (-1.9, 6.3))):
+            m.beam("t_white", (dx + a[0], 12.5, a[1]), (dx + b[0], 12.5, b[1]), 0.2, 0.06)
+        for zz in (0.22, 3.3, 6.4):
+            m.box("t_white", (dx, 12.5, zz), (4.1, 0.08, 0.24))
+        for q in (-1, 1):
+            m.box("t_white", (dx + q * 1.95, 12.5, 3.3), (0.22, 0.08, 6.4))
+        for y in (8.4,):
+            m.box("t_stone", (s * 8.8, y, 0.45), (0.95, 0.95, 0.9))
+            m.box("t_white", (s * 8.8, y, 4.0), (0.5, 0.5, 6.4))
+            m.beam("t_white", (s * 8.8, y, 5.7), (s * 7.2, y, 7.2), 0.24)
+        m.box("t_white", (s * 8.8, 10.6, 7.3), (0.42, 4.4, 0.5))
+    m.box("t_iron", (0, 12.5, 6.72), (16.8, 0.12, 0.12))
+    m.box("t_white", (0, 8.4, 7.3), (18.1, 0.5, 0.6))
+    m.prism("t_siding_red", [(-9.0, 7.6), (9.0, 7.6), (0, 11.8)], 'y', 8.3, 8.6)
+    tilt, run = math.atan2(4.2, 9.0), math.hypot(10.0, 10.0 * 4.2 / 9.0)
+    for s in (-1, 1):
+        cx, cz = s * 5.0, 11.95 - 5.0 * 4.2 / 9.0
+        m.box("t_roof_green", (cx, 10.3, cz), (run, 5.0, 0.18), rot=(0, s * tilt, 0))
+        m.box("t_white", (cx, 7.78, cz - 0.05), (run, 0.14, 0.46), rot=(0, s * tilt, 0))
+    m.box("t_beam_dark", (0, 8.22, 8.72), (10.4, 0.14, 1.0))
+    text(m, "EQUESTRIAN CENTER", 0, 8.13, 8.72, 0.6, "g_gold", depth=0.05)
+    for s in (-1, 1):                                                  # barrels of flowers and lanterns at the door
+        m.cyl("t_wood_old", (s * 10.4, 11.4, 0.04), 0.5, 0.75, sides=16, r1=0.56)
+        for zz in (0.18, 0.62):
+            m.cyl("t_iron", (s * 10.4, 11.4, zz), 0.56, 0.05, sides=16)
+        for k in range(11):
+            a, q = k * 2.4, 0.13 * math.sqrt(k)
+            ball(m, ("t_red", "g_leaf", "t_white", "g_leaf")[k % 4], s * 10.4 + math.cos(a) * q, 11.4 + math.sin(a) * q, 0.9 + 0.1 * (k % 3), 0.17, sides=8)
+        m.beam("t_iron", (s * 4.7, 12.4, 7.05), (s * 4.7, 11.6, 7.05), 0.05)
+        m.cyl("t_iron", (s * 4.7, 11.6, 6.72), 0.4, 0.3, sides=16, r1=0.08)
+        m.cyl("lamp_bulb", (s * 4.7, 11.6, 6.6), 0.13, 0.14, sides=10)
+        night_lamp(s * 4.7, 11.2, 0.02, 6.6)
+    # the stable: Dutch doors under a shed roof you can walk along, with buckets, lanterns and name plates
+    wx = -34.0
+    for s in (-1, 1):                                                    # eaves boards all round, over the ceiling's edge
+        m.box("t_white", (-40.0 + s * 6.08, -20.0, 6.0), (0.2, 60.5, 0.9))
+        m.box("t_white", (-40.0, -20.0 + s * 30.08, 6.02), (12.1, 0.2, 0.9))
+    for k in range(11):
+        y = -48.9 + 5.8 * k
+        m.box("t_stone", (wx + 0.08, max(-48.6, min(8.6, y)), 0.35), (0.2, 3.4 if 0 < k < 10 else 2.4, 0.7))
+        py = max(-49.4, min(9.4, y))
+        m.box("t_stone", (wx + 3.6, py, 0.2), (0.5, 0.5, 0.4))
+        m.box("t_white", (wx + 3.6, py, 1.9), (0.24, 0.24, 3.1))
+        for q in (-1, 1):
+            if -49.4 < py + q < 9.4:
+                m.beam("t_white", (wx + 3.6, py, 2.7), (wx + 3.6, py + q * 0.75, 3.42), 0.12)
+        m.beam("t_white", (wx + 0.1, py, 4.35), (wx + 3.75, py, 3.55), 0.14)
+        if 0 < k < 10:
+            m.beam("t_iron", (wx + 0.15, y, 3.1), (wx + 0.55, y, 3.1), 0.04)
+            m.cyl("t_iron", (wx + 0.55, y, 2.95), 0.2, 0.14, sides=8, r1=0.04)
+            m.cyl("lamp_bulb", (wx + 0.55, y, 2.62), 0.1, 0.33, sides=8, r1=0.13)
+            if k % 2:
+                night_lamp(wx + 0.9, y, 0.02, 2.75)
+    m.box("t_white", (wx + 3.6, -20.0, 3.5), (0.26, 59.6, 0.26))
+    m.box("t_roof_green", (wx + 2.1, -20.0, 4.12), (4.5, 60.8, 0.1), rot=(0, math.atan2(0.8, 3.65), 0))
+    m.box("c_concrete", (wx + 1.9, -20.0, 0.05), (3.6, 60.0, 0.06))
+    for k in range(10):
+        y = -46 + 5.8 * k
+        X = wx + 0.12
+        m.box("c_dark", (X - 0.03, y, 1.6), (0.08, 1.9, 3.0))
+        for q in (-1, 1):
+            m.box("t_white", (X + 0.02, y + q * 1.05, 1.6), (0.18, 0.2, 3.2))
+        m.box("t_white", (X + 0.02, y, 3.18), (0.18, 2.5, 0.22))
+        m.box("t_wood", (X + 0.05, y, 0.75), (0.1, 1.88, 1.4))                                    # the shut lower half
+        for a, b in (((-0.85, 0.12), (0.85, 1.38)), ((0.85, 0.12), (-0.85, 1.38))):
+            m.beam("t_white", (X + 0.12, y + a[0], a[1]), (X + 0.12, y + b[0], b[1]), 0.12, 0.04)
+        for zz in (0.13, 1.4):
+            m.box("t_white", (X + 0.12, y, zz), (0.05, 1.88, 0.13))
+        m.box("t_iron", (X + 0.05, y, 1.5), (0.12, 1.9, 0.04))
+        m.box("t_wood", (X + 0.02, y + 1.98, 2.35), (0.09, 1.55, 1.3))                              # the top half, hooked back
+        for a, b in (((-0.7, 1.75), (0.7, 2.95)),):
+            m.beam("t_white", (X + 0.09, y + 1.98 + a[0], a[1]), (X + 0.09, y + 1.98 + b[0], b[1]), 0.1, 0.03)
+        for q in (-1, 1):
+            m.box("t_white", (X + 0.09, y + 1.98, 2.35 + q * 0.58), (0.04, 1.55, 0.1))
+        m.box("g_gold", (X + 0.16, y - 0.45, 1.12), (0.02, 0.36, 0.12))
+        m.cyl(("t_blue", "t_red", "t_green")[k % 3], (X + 0.28, y - 1.35, 0.75), 0.13, 0.28, sides=12, r1=0.16)     # a bucket on a hook
+        m.beam("t_iron", (X + 0.05, y - 1.35, 1.25), (X + 0.28, y - 1.35, 1.25), 0.025)
+        for q in (-1, 1):
+            m.beam("t_iron", (X + 0.28, y - 1.35 + q * 0.15, 1.02), (X + 0.28, y - 1.35, 1.25), 0.012)
+    for y in (-38.0, -2.0):
+        cupola(m, -40.0, y, 9.1, 1.0, vane=y > -10)
+    # lamp piers where the drive meets the street, a white rail along the lawns, and trees (x within 16 stays clear for the stable hand's kit)
+    for s in (-1, 1):
+        m.box("t_stone", (s * 16.6, -63.4, 0.9), (1.0, 1.0, 1.8))
+        m.box("t_trim", (s * 16.6, -63.4, 1.88), (1.25, 1.25, 0.16))
+        m.cyl("lamp_bulb", (s * 16.6, -63.4, 2.0), 0.2, 0.5, sides=6, r1=0.27)
+        night_lamp(s * 16.6, -63.4, 0.04, 2.25)
+        m.cyl("t_iron", (s * 16.6, -63.4, 2.5), 0.34, 0.24, sides=6, r1=0.04)
+        pole_fence(m, s * 17.4, -63.4, s * 65.4, -63.4, 0.05, mats=("t_white", "t_white"))
+    for k, (x, y) in enumerate(((23, -56), (32, -58), (42, -56), (54, -58), (-23, -59), (-33, -59), (-43, -58), (-55, -59), (59, -42), (59, -29), (59, -16), (59, -4),
+                                (-57, -45), (-57, -31), (-57, -17), (-57, -3), (-57, 20), (-57, 36), (-57, 52), (57, 20), (57, 36), (57, 52), (44, 58), (-44, 58))):
+        shade_tree(x, y, ("TreeA", "TreeC", "TreeB")[k % 3], 0.55 + 0.05 * (k % 4), rr.uniform(0, 360))
+    # the outdoor ring: a course of six jumps, and benches by the rail to watch from
+    for x, y, yaw, cols, wall in ((-4, -14, 0.5, ("t_red", "t_white"), False), (10, -34, -0.3, ("t_blue", "t_white"), False), (18, -12, 1.4, ("t_green", "t_white"), True),
+                                  (30, -32, 0.9, ("g_gold", "t_white"), False), (40, -16, -0.6, ("t_red", "t_white"), True), (-3, -36, 2.2, ("t_blue", "t_white"), False)):
+        jump(m, x, y, 0.1, yaw, cols, wall)
+    for x in (2.0, 14.0, 26.0):
+        slab_bench(m, x, -0.9, 0.045, 2.4, fy=-1)
+    # the yard: a stone trough, a mounting block, bales, a barrow
+    m.box("t_stone", (-20.0, -8.0, 0.4), (1.1, 3.0, 0.75))
+    m.box("t_water", (-20.0, -8.0, 0.79), (0.8, 2.7, 0.02))
+    for k in range(3):
+        m.box("t_wood", (-19.0 + k * 0.32, 3.0, 0.045 + 0.13 * (3 - k)), (0.34, 0.8, 0.26 * (3 - k)))
+    for x, y, z in ((-31.6, -49.0, 0.35), (-31.6, -48.4, 0.35), (-31.6, -48.7, 0.85), (-31.6, 6.4, 0.35), (-31.6, 7.0, 0.35)):
+        m.box("t_hay", (x, y, z), (1.0, 0.5, 0.5))
+        for q in (-1, 1):
+            m.box("t_iron", (x + q * 0.25, y, z), (0.015, 0.51, 0.51))
+
+
 @landmark("LmEquestrian", "Equestrian Center")
 def lm_equestrian_in(m):
+    quick_mesh(m)
+    eq_outside(m)
     _BBASE(m, 134, 134, "c_pave")
     # the indoor arena you ride into (B760): sand, a white rail, jumps, a viewing stand and a judge's box
     x0, x1, y0, y1 = hall(m, "LmEquestrian", 70, 34, 0.0, 11.0, [(0.0, 8.0, 6.5)], outer="t_siding_red", inner="t_wood_old",
@@ -7724,8 +7957,12 @@ def lm_equestrian_in(m):
         m.box(("t_blue", "t_red", "t_green")[k % 3], (-25.0 + k * 10.0, 43.0 + 0.08, 0.8), (4.0, 0.04, 0.8))
     # a working indoor school: a pale kickboard, daylight bands, dressage letters, wall mirrors, flags
     for yw, s in ((y0, 1), (y1, -1)):
-        m.box("t_plaster", (0, yw + s * 0.06, 5.2), (x1 - x0 - 0.2, 0.06, 5.2))           # pale boarding above
-        m.box("t_wood", (0, yw + s * 0.1, 2.62), (x1 - x0 - 0.2, 0.14, 0.12))
+        half = (x1 - x0 - 0.2) / 2
+        for ua, ub in ((-half, -4.15), (4.15, half)) if s > 0 else ((-half, half),):            # clear of the door (B1549: it hung across it)
+            m.box("t_plaster", ((ua + ub) / 2, yw + s * 0.06, 5.2), (ub - ua, 0.06, 5.2))           # pale boarding above
+            m.box("t_wood", ((ua + ub) / 2, yw + s * 0.1, 2.62), (ub - ua, 0.14, 0.12))
+        if s > 0:
+            m.box("t_plaster", (0, yw + 0.06, 7.18), (8.3, 0.06, 1.24))
         for k in range(8):
             bx = -35.0 + k * 10.0
             m.box("t_wood_old", (bx, yw + s * 0.14, 5.5), (0.3, 0.22, 11.0))            # posts under the trusses
@@ -7782,8 +8019,6 @@ def lm_equestrian_in(m):
     _P(m, "t_roof_green", (-40, -20, 6.4), 13, 61, 3.0, along="y")
     for k in range(10):
         y = -46 + 5.8 * k
-        m.box("t_wood_old", (-33.95, y, 1.6), (0.12, 2.0, 3.0))
-        m.box("t_white", (-33.9, y, 3.15), (0.14, 2.3, 0.14))
         if k:
             wall_x(m, "t_wood", y - 2.9, -41.5, sx1, 0.0, 2.4, 0.08)
         m.box("t_wood", (-41.5, y, 0.65), (0.1, 2.0, 1.3))               # stall front with a gap
@@ -7793,7 +8028,6 @@ def lm_equestrian_in(m):
     for k in range(6):                                               # tack on the aisle wall
         m.box("g_leather", (sx0 + 0.15, -40.0 + k * 3.5, 1.6), (0.25, 0.6, 0.5))
         m.box("t_iron", (sx0 + 0.1, -40.0 + k * 3.5, 1.9), (0.2, 0.08, 0.08))
-    m.box("g_tan", (18, -24, 0.05), (64, 44, 0.1))                    # outdoor ring footing (fenced in the world)
     # second pass (the barrel roof read as a dark lid): steel arch ribs every few meters with purlins between, and
     # a translucent ridge light down the whole length
     R_ = 16.6
@@ -8000,6 +8234,7 @@ def college_lamp(m, x, y, z):
     m.cyl("t_iron", (x, y, z + 2.85), 0.05, 0.08, sides=6, r1=0.15)
     m.cyl("lamp_bulb", (x, y, z + 2.93), 0.13, 0.38, sides=6, r1=0.19)
     m.cyl("t_iron", (x, y, z + 3.31), 0.23, 0.2, sides=6, r1=0.03)
+    night_lamp(x, y, z, 3.1)                                               # lights the walk after dark (B1552)
 
 
 def college_gatehouse(m, x, y):
@@ -10020,6 +10255,8 @@ def lantern_district(m):
         + [(sx * 10.6, (ya + yb) / 2, 2.6) for sx, ya, yb, *_ in shops]
     LAMPS["LmLanternGate"] += [(0.0, -28.6, 4.4), (0.0, 28.6, 4.4)]          # the names on the gates
     LAMPS["LmLanternGate:floor"] = 0.08
+    for x_, y_ in [(0.0, y_) for y_ in (-31.5, -20.5, -10.0, 0.0, 10.0, 20.5, 31.5)] + [(-14.0, 0.0), (-24.5, 0.0), (13.0, 0.0), (23.5, 0.0)]:
+        night_lamp(x_, y_, 0.04, 4.2, halo=False)                          # the strings of lanterns light the lane and the courts
     LAMPS["LmLanternGate:power"] = (3.0, 13.0)                              # many small lamps, not one hall's
     return 2 * E, 2 * E, 10.0
 
@@ -10267,6 +10504,9 @@ def main():
         out[name].pop("animalsFlat", None)
         if BEASTS.get(name):
             out[name]["animalsFlat"] = [round(v, 3) for x, y, z, yaw, kind, roam in BEASTS[name] for v in (-x, z, -y, -yaw, kind, roam)]
+        out[name].pop("nightFlat", None)
+        if NIGHT.get(name):
+            out[name]["nightFlat"] = [round(v, 3) for x, y, z, head in NIGHT[name] for v in (-x, z, -y, head)]
         out[name].pop("treesFlat", None)
         if TREES.get(name):                               # across and along only: the trunk stands on the terrain
             out[name]["treesFlat"] = [round(v, 3) for x, y, kind, s, yaw in TREES[name] for v in (-x, -y, kind, s, yaw)]
