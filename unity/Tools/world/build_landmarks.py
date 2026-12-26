@@ -5121,7 +5121,7 @@ def apartment_towers(m):
         ax0, ax1, ay0, ay1 = hall(m, "LM_ApartmentTowers", w, d, 0.0, 4.4, [(0.0, 2.2, 2.6)], outer="t_ashlar",
                                   inner=("t_wall_butter", "t_wall_blue")[k], floor="t_floor_check", ceil="t_ceiling",
                                   T=0.4, cx=x, top=0.4, door_frame="t_iron",
-                                  lamps=[(x, -5.0, 3.6), (x + 4.5, 6.0, 3.4)])
+                                  lamps=[(x, -5.0, 3.6), (x + 5.0, 8.6, 3.2)])      # the second lights the laundry (it glared on its wall)
         m.box(fac, (x, 0, 4.8 + (H - 4.8) / 2), (w, d, H - 4.8))
         cornice_ring(m, "t_ashlar", x, 0, 4.6, w + 0.5, d + 0.5, 0.56, t=0.65)
         cornice_ring(m, "t_ashlar", x, 0, 4.22, w + 0.2, d + 0.2, 0.14, t=0.5)

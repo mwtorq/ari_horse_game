@@ -210,6 +210,9 @@ namespace People.EditorTools
             var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = assetName };
             var col = ToColor(s.color);
             if (s.hairTint) col = new Color(0.33f, 0.21f, 0.13f, 1f); // brown until RiderAppearance tints it
+            // Blue water takes the red out of the light, so deep brown skin read as black in the sea city (B1574): the
+            // merfolk who have it are given that light back.
+            if (s.model.StartsWith("Mer_") && s.name.EndsWith("_Skin") && baseMap != null && baseMap.Contains("african")) col *= new Color(1.6f, 1.45f, 1.35f, 1f);
             m.SetColor("_BaseColor", col);
             var t = Tex(baseMap);
             if (t) m.SetTexture("_BaseMap", t);
@@ -401,9 +404,9 @@ namespace People.EditorTools
             AssetDatabase.AddObjectToAsset(tree, ctrl);
             // The three clips step with the same foot at the same point of the cycle, so they blend cleanly.
             bool girl = tag == "F";
-            tree.AddChild(MH(tag + "_Walk"), girl ? 0.91f : 0.86f);
-            tree.AddChild(MH(tag + "_Run"), girl ? 2.19f : 2.61f);
-            tree.AddChild(MH(tag + "_RunFast"), girl ? 4.27f : 5.79f);
+            tree.AddChild(MH(tag + "_RunWalk"), girl ? 1.02f : 0.95f);
+            tree.AddChild(MH(tag + "_Run"), 2.72f);
+            tree.AddChild(MH(tag + "_RunFast"), 5.6f);
             var move = sm.AddState("Move"); move.motion = tree;
             move.speedParameter = "MoveRate"; move.speedParameterActive = true;
             move.iKOnFeet = true;    // The feet go exactly where the clip puts them, as for the townsfolk. Without it Unity's own guess
