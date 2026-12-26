@@ -4526,6 +4526,91 @@ def _ball(m, mat, c, r, seg=12):
     m._tag({f for v in s["verts"] for f in v.link_faces}, mat)
 
 
+def _bar(m, mat, pts, r, sides=6, closed=False):
+    """A round bar bent along pts, r thick all along or per point; closed joins the last point to the first."""
+    n, rings = len(pts), []
+    P = [Vector(p) for p in pts]
+    R = r if isinstance(r, (list, tuple)) else [r] * n
+    side = None
+    for i in range(n):
+        d = (P[(i + 1) % n] - P[i - 1]) if closed else P[min(n - 1, i + 1)] - P[max(0, i - 1)]
+        d.normalize()
+        if side is None:
+            side = d.orthogonal()
+        side = (side - d * side.dot(d)).normalized()
+        up = d.cross(side)
+        rings.append([m.bm.verts.new(P[i] + (side * math.cos(TAU_ * k / sides) + up * math.sin(TAU_ * k / sides)) * R[i]) for k in range(sides)])
+    faces = set()
+    for i in range(n if closed else n - 1):
+        a, b = rings[i], rings[(i + 1) % n]
+        turn = 0                                                  # a closed ring's last joint lines up with the first
+        if closed and i == n - 1:
+            turn = min(range(sides), key=lambda t: (a[0].co - b[t].co).length)
+        for k in range(sides):
+            faces.add(m.bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1 + turn) % sides], b[(k + turn) % sides])))
+    if not closed:
+        faces.add(m.bm.faces.new(rings[0][::-1]))
+        faces.add(m.bm.faces.new(rings[-1]))
+    m._tag(faces, mat)
+
+
+TAU_ = 2 * math.pi
+
+
+def _porthole(m, a, z, r, d_out, d_in=None, lean=0.0):
+    """A round window of glowing pearl in a round wall, at the angle a: a pane that swells out of a thick shell frame, with
+    scallop ribs fanning up from its foot (B1569). d_out and d_in are the wall's faces from the middle, d_in only where
+    the room behind shows; lean tips it back with a wall that narrows upward (outward run for each meter up)."""
+    out, across = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+    up = Vector((out.x * lean, out.y * lean, 1.0)).normalized()
+    face = across.cross(up)
+    for d, s in ((d_out, 1), (d_in, -1)):
+        if d is None:
+            continue
+        c = out * d + Vector((0, 0, z))
+        n = 24
+        # a flat wall face round a curved room: the pane starts a little inside it, the frame covers the joint
+        P = lambda q, u, h: c + across * (u * math.cos(q)) + up * (u * math.sin(q)) + face * (s * h)
+        rings = [[m.bm.verts.new(P(TAU_ * k / n, r * u, h)) for k in range(n)] for u, h in ((1.0, -0.12), (1.0, 0.03), (0.86, 0.08), (0.62, 0.115), (0.32, 0.135))]
+        tip, back = m.bm.verts.new(P(0, 0, 0.14)), m.bm.verts.new(P(0, 0, -0.12))
+        F = set()
+        for i in range(4):
+            for k in range(n):
+                F.add(m.bm.faces.new((rings[i][k], rings[i][(k + 1) % n], rings[i + 1][(k + 1) % n], rings[i + 1][k])))
+        for k in range(n):
+            F.add(m.bm.faces.new((rings[4][k], rings[4][(k + 1) % n], tip)))
+            F.add(m.bm.faces.new((rings[0][(k + 1) % n], rings[0][k], back)))
+        m._tag(F, "m_glow")
+        _bar(m, "m_shell", [P(TAU_ * k / n, r * 1.10, 0.03) for k in range(n)], r * 0.19, 8, closed=True)
+        for k in range(5):                                        # ribs, following the pane's swell
+            q = math.radians(30 + 30 * k)
+            foot, end = Vector((0, -0.93)), Vector((math.cos(q), math.sin(q)))
+            if k in (0, 4):
+                end = Vector((math.cos(q) * 1.0, 0.18))
+                end.normalize()
+            pts = []
+            for i in range(7):
+                v = foot.lerp(end, i / 6)
+                w = min(1.0, v.length)
+                h = 0.03 + 0.11 * (1 - w ** 2.2) + 0.012
+                pts.append(c + across * (r * v.x) + up * (r * v.y) + face * (s * h))
+            _bar(m, "m_shell", pts, [r * (0.030 + 0.022 * i / 6) for i in range(7)], 6)
+        _ball(m, "m_shell", tuple(P(math.radians(270), r * 0.98, 0.10)), r * 0.17, seg=10)
+
+
+def _pearl_lantern(m, z, r, arms=4):
+    """A pearl held in a lantern of shell: a scalloped cup under it, bars bowed round it and a turned cap (B1569)."""
+    _turned(m, "m_shell", [(z - r * 1.45, r * 0.26), (z - r * 1.30, r * 0.34), (z - r * 1.12, r * 0.52), (z - r * 0.86, r * 0.80), (z - r * 0.62, r * 0.98),
+                           (z - r * 0.66, r * 0.86), (z - r * 0.95, r * 0.30)], sides=30, flutes=10, depth=0.10)
+    _ball(m, "m_glow", (0, 0, z), r * 0.86, seg=20)
+    for k in range(arms):
+        a = TAU_ * (k + 0.5) / arms
+        pts = [(r * w * math.cos(a), r * w * math.sin(a), z + r * h) for w, h in ((0.78, -0.74), (1.02, -0.35), (1.10, 0.05), (1.00, 0.48), (0.74, 0.86), (0.40, 1.10))]
+        _bar(m, "m_shell", pts, r * 0.075, 6)
+    _turned(m, "m_shell", [(z + r * 0.98, r * 0.20), (z + r * 1.00, r * 0.62), (z + r * 1.08, r * 0.64), (z + r * 1.20, r * 0.44), (z + r * 1.42, r * 0.22), (z + r * 1.50, r * 0.24),
+                           (z + r * 1.62, r * 0.10), (z + r * 1.95, r * 0.02)], sides=24)
+
+
 MER_FLOOR = 0.15          # room floor of the mer buildings, above their footing (B528)
 MER_ROOMS = ["Home", "Pearl", "Library", "Tea", "Shrine", "Loom"]
 
@@ -4744,16 +4829,15 @@ def mer_dome(kind="Home"):
         a = math.radians(60 * k)
         m.beam("m_shell", (0, 0, 5.9), (0.76 * math.cos(a), 0.76 * math.sin(a), 5.08), 0.02)
         _ball(m, "m_glow", (0.76 * math.cos(a), 0.76 * math.sin(a), 4.9), 0.13, seg=10)
-    m.cyl("m_glow", (0, 0, 7.75), 0.45, 0.5, sides=12, r1=0.3)                               # pearl finial
-    m.cyl("m_shell", (0, 0, 8.2), 0.5, 0.6, sides=12, r1=0.05)
+    m.cyl("m_glow", (0, 0, 7.75), 0.45, 0.5, sides=28, r1=0.3)                               # pearl finial
+    m.cyl("m_shell", (0, 0, 8.2), 0.5, 0.6, sides=28, r1=0.05)
     for sx in (-1, 1):                                                                       # shell door posts
         m.cyl("m_shell", (sx * 1.42, -4.92, MER_FLOOR), 0.2, 3.15, sides=10)
     for k in range(8):                                                                       # round windows that glow, through the wall
         a = math.radians(45 * k + 22.5)
         if abs(a - math.radians(270)) < 0.5:
             continue
-        m.cyl("m_glow", (4.58 * math.cos(a), 4.58 * math.sin(a), 2.2), 0.42, 0.56, sides=12,
-              rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.28)))
+        _porthole(m, a, 2.2, 0.42, 4.80, 4.35)
     _mer_room(m, kind, cols)
     cols.append((0, 0, MER_FLOOR - 0.1, 8.6, 8.6, 0.2))                                         # floor
     return m.finish(), cols
@@ -4780,23 +4864,21 @@ def mer_spire():
     r, h = 2.52, 3.15
     _ring(m, "m_shell", (0, 0, 0), r - 0.34, r, UP - 0.1, 3.9 + h, segs=24, r_in1=2.0, r_out1=r * 0.84,
           cols=cols, mat_in="m_shell")
-    m.cyl("m_shell", (0, 0, 3.9 + h - 0.1), r * 0.9, 0.3, sides=16)
+    m.cyl("m_shell", (0, 0, 3.9 + h - 0.1), r * 0.9, 0.3, sides=36)
     for q in range(4):                                                                        # round windows of glowing pearl, through the wall
         a = math.radians(90 * q + 25)
-        m.cyl("m_glow", (r * 0.86 * math.cos(a), r * 0.86 * math.sin(a), 3.9 + h * 0.5), 0.3, 0.5, sides=10,
-              rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.25)))
+        _porthole(m, a, 3.9 + h * 0.5, 0.3, r * 0.92, (r - 0.34 + 2.0) / 2, lean=-r * 0.16 / h)
     z, r = 3.9 + h, r * 0.84
     for k in range(2, 6):                                                                    # stacked tapering tiers, like a turret shell
         h = 3.4 - k * 0.25
-        m.cyl("m_stone" if k % 2 == 0 else "m_shell", (0, 0, z), r, h, sides=16, r1=r * 0.84)
-        m.cyl("m_shell", (0, 0, z + h - 0.1), r * 0.9, 0.3, sides=16)
+        m.cyl("m_stone" if k % 2 == 0 else "m_shell", (0, 0, z), r, h, sides=36, r1=r * 0.84)
+        m.cyl("m_shell", (0, 0, z + h - 0.1), r * 0.9, 0.3, sides=36)
         for q in range(4):
             a = math.radians(90 * q + 25 * k)
-            m.cyl("m_glow", (r * 0.93 * math.cos(a), r * 0.93 * math.sin(a), z + h * 0.5), 0.3, 0.12, sides=10,
-                  rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'Y'))
+            _porthole(m, a, z + h * 0.5, 0.3 - 0.02 * k, r * 0.905, lean=-r * 0.16 / h)
         z += h
         r *= 0.84
-    m.cyl("m_shell", (0, 0, z), r, 3.2, sides=16, r1=0.05)
+    m.cyl("m_shell", (0, 0, z), r, 3.2, sides=36, r1=0.05)
     m.cyl("m_glow", (0, 0, z + 3.1), 0.35, 0.5, sides=10, r1=0.2)
     for sx in (-1, 1):
         m.cyl("m_shell", (sx * 1.45, -3.0, MER_FLOOR), 0.17, h0, sides=10)
@@ -5010,7 +5092,8 @@ def mer_arch():
                 (3.68 * math.cos(a1), base + 3.68 * math.sin(a1)), (3.40 * math.cos(a1), base + 3.40 * math.sin(a1))]
         m.prism("m_stone", edge, 'y', -0.42, 0.42)                                   # outer moulding, set back
     m.prism("m_shell", [(-0.34, base + 3.3), (0.34, base + 3.3), (0.26, base + 2.35), (-0.26, base + 2.35)], 'y', -0.62, 0.62)   # keystone
-    m.cyl("m_glow", (0, 0, base + 2.05), 0.28, 0.4, sides=16, rot=Matrix.Rotation(math.radians(180), 4, 'X'))
+    _bar(m, "m_shell", [(0, 0, base + 2.40), (0, 0, base + 2.20), (0, 0, base + 2.02)], 0.035, 8)       # the lantern hangs from the keystone
+    _pearl_lantern(m, base + 1.60, 0.27)
     return m.finish()
 
 
@@ -5073,13 +5156,11 @@ def mer_plaza():
 
 
 def mer_lamp():
+    """A street lamp of the sea city: a turned stone foot, a slim fluted post and a pearl in a shell lantern (B1569)."""
     m = Mesh("MerLamp")
-    m.cyl("m_stone", (0, 0, -0.2), 0.35, 0.5, sides=10, r1=0.25)
-    m.cyl("m_shell", (0, 0, 0.3), 0.09, 1.9, sides=8)
-    bm = m.bm
-    r = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.28)
-    bmesh.ops.translate(bm, vec=(0, 0, 2.4), verts=r["verts"])
-    m._tag({f for v in r["verts"] for f in v.link_faces}, "m_glow")
+    _turned(m, "m_stone", [(-0.2, 0.36), (0.04, 0.36), (0.10, 0.33), (0.14, 0.26), (0.24, 0.24), (0.32, 0.16), (0.36, 0.17)], sides=24)
+    _turned(m, "m_shell", [(0.30, 0.105), (0.40, 0.125), (0.48, 0.095), (1.10, 0.078), (1.70, 0.066), (1.88, 0.064), (1.93, 0.10), (1.97, 0.10), (2.03, 0.07)], sides=30, flutes=10, depth=0.05)
+    _pearl_lantern(m, 2.42, 0.27)
     return m.finish()
 
 
@@ -6368,6 +6449,32 @@ def main():
     export_ridge()
 
 
+def kept_goods(name):
+    """The goods of a mer room as they are in the model now, for a run without the goods downloads, so rebuilding a
+    dome never empties its shelves."""
+    path = os.path.join(MODELS, name + ".fbx")
+    if not os.path.exists(path):
+        return None
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    goods = next((o for o in new if o.type == "MESH" and o.name.split(".")[0].endswith("_Goods")), None)
+    if goods is not None:
+        goods.data.transform(goods.matrix_world)
+        goods.parent = None
+        goods.matrix_world = Matrix.Identity(4)
+    for o in new:
+        if o is not goods:
+            bpy.data.objects.remove(o)
+    if goods is None:
+        return None
+    goods.name = goods.data.name = name + "_Goods"
+    for k, mt in enumerate(goods.data.materials):                     # an import renames a material that is there already
+        plain = mt.name.split(".")[0]
+        goods.data.materials[k] = bpy.data.materials.get(plain) or mt
+    return goods
+
+
 def export_mer():
     """The hidden mer-city (B151); domes and spires are walk-in rooms (B528) whose boxes go into colliders.json.
     Its coral and kelp are build_mer_life.py's (B1569)."""
@@ -6389,6 +6496,8 @@ def export_mer():
                 g = shop_goods.Goods(GOODS, 70 + MER_ROOMS.index(kind))
                 shop_goods.mer_goods(g, kind, F=MER_FLOOR)
                 goods = g.finish(name + "_Goods")
+            elif kind in ("Pearl", "Tea", "Home"):
+                goods = kept_goods(name)
             mer_boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
         if name.startswith(mer_tiles.ROUND):
             mer_tiles.wrap(ob)
