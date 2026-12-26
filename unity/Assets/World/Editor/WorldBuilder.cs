@@ -1956,11 +1956,39 @@ namespace World.EditorTools
                 // bell tower, with a table across the doorway to the pews (user, Dec 26: "Can't enter Hillside Chapel";
                 // B1684). So count the spots inside, on the same floor, that a person could stand on and the walker never
                 // reached: more than twice as many as it did reach means the way into the main room is shut.
+                // Only a room the walker could see into counts, over a table or through a doorway: the solid block behind the
+                // Grand Theater's foyer and the Observation Tower's stone shaft are hollow meshes, not rooms.
                 float at = levels.OrderByDescending(l => l.Value).First().Key / 4f;
-                int shut = 0;
+                var closed = new bool[nx, nz];
+                var stood = new List<Vector3>();
+                Vector3 Eye(int i, int k) => new Vector3(x0 + (i + 0.5f) * cell, at + 1.6f, z0 + (k + 0.5f) * cell);
                 for (int i = 0; i < nx; i++)
                     for (int k = 0; k < nz; k++)
-                        if (state[i, k] != 1 && Stand(i, k, at, false, out float fy) && Mathf.Abs(fy - at) < 0.3f && Inside(i, k, fy)) shut++;
+                    {
+                        if (state[i, k] == 1) { if (Mathf.Abs(floorY[i, k] - at) < 0.3f && Inside(i, k, floorY[i, k])) stood.Add(Eye(i, k)); }
+                        else closed[i, k] = Stand(i, k, at, false, out float fy) && Mathf.Abs(fy - at) < 0.3f && Inside(i, k, fy);
+                    }
+                int stride = Mathf.Max(1, stood.Count / 40);
+                for (int i = 0; i < nx; i++)
+                    for (int k = 0; k < nz; k++)
+                    {
+                        if (!closed[i, k]) continue;
+                        for (int q = 0; q < stood.Count; q += stride)
+                            if (!Physics.Linecast(stood[q], Eye(i, k), ~0, QueryTriggerInteraction.Ignore)) { closed[i, k] = false; queue.Enqueue(new Vector2Int(i, k)); break; }
+                    }
+                int shut = 0;
+                while (queue.Count > 0)                      // and the rest of the room round the spots it could see
+                {
+                    var c = queue.Dequeue();
+                    shut++;
+                    foreach (var s in steps)
+                    {
+                        int i = c.x + s.x, k = c.y + s.y;
+                        if (i < 0 || k < 0 || i >= nx || k >= nz || !closed[i, k]) continue;
+                        closed[i, k] = false;
+                        queue.Enqueue(new Vector2Int(i, k));
+                    }
+                }
                 if (shut <= 2 * inside) return null;
                 return $"its main room is shut off: {inside} spots inside were reached, {shut} more on the same floor were not";
             }
