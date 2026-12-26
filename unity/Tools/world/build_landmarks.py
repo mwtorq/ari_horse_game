@@ -15897,6 +15897,232 @@ def arena_cafe(m, xa, xb, y0, y1, HH):
         text(m, word, xb - 0.18, -5.6, 2.58 - q * 0.32, 0.22, "t_white", depth=0.008, yaw=-math.pi / 2)
 
 
+def arena_stand(m, sx, x0, y0, y1, rows=6):
+    """A covered stand down one side of the City Arena's ring (B1674): concrete steps with plank seats you can sit on, stair
+    aisles with rails, a brick back wall with windows and doors, and a green roof on iron columns. sx is the side it is on;
+    x0 its front edge."""
+    d, h, L, yc = 0.9, 0.42, y1 - y0, (y0 + y1) / 2
+    aisles = (y0 + 1.0, yc, y1 - 1.0)
+    for k in range(rows):
+        m.box("c_concrete", (sx * (x0 + (k + rows) * d / 2 + 0.6), yc, h * (k + 0.5) + 0.3), ((rows - k) * d + 1.2, L, h))
+    m.box("c_concrete", (sx * (x0 + rows * d / 2 + 0.6), yc, 0.15), (rows * d + 1.2, L, 0.3))
+    back = x0 + rows * d + 1.2
+    for k in range(rows):
+        x, z = sx * (x0 + k * d + 0.55), 0.3 + h * (k + 1)
+        for a, b in ((aisles[0] + 0.75, aisles[1] - 0.75), (aisles[1] + 0.75, aisles[2] - 0.75)):
+            for q in (-0.12, 0.12):
+                m.box("t_wood", (x + q, (a + b) / 2, z + 0.42), (0.21, b - a, 0.05))
+            n = int((b - a) / 2.2)
+            for j in range(n + 1):
+                m.box("t_iron", (x, a + 0.2 + (b - a - 0.4) * j / n, z + 0.2), (0.36, 0.06, 0.4))
+            seats_along(x, a, x, b, z + 0.445, -sx, 0, d=0.45, h=0.445, back=False, each=1.1)
+        for a in aisles:                                                       # a half step in the aisles
+            m.box("c_plinth", (sx * (x0 + k * d + 0.2), a, z - h * 0.75 + 0.002), (0.42, 1.3, h / 2))
+    for a in aisles:                                                           # a rail up each aisle
+        for q in range(0, rows + 1, 2):
+            zz = 0.3 + h * min(q + 1, rows)
+            m.cyl("t_iron", (sx * (x0 + q * d + 0.75), a + 0.7, zz), 0.03, 0.95, sides=8)
+        m.beam("t_iron", (sx * (x0 + 0.75), a + 0.7, 0.3 + h + 0.95), (sx * (x0 + (rows - 1) * d + 0.75), a + 0.7, 0.3 + h * rows + 0.95), 0.05)
+    m.box("t_iron", (sx * (x0 + 0.05), yc, 1.62), (0.05, L, 0.05))            # the front rail over the ring
+    for j in range(int(L / 2) + 1):
+        y = y0 + 0.05 + (L - 0.1) * j / int(L / 2)
+        if min(abs(y - a) for a in aisles) > 0.9:
+            m.cyl("t_iron", (sx * (x0 + 0.05), y, 0.7), 0.028, 0.92, sides=8)
+    H = 6.4
+    bx = sx * (back + 0.15)
+    m.box("t_brick", (bx, yc, H / 2), (0.3, L, H))
+    m.box("t_stone", (bx, yc, 0.4), (0.42, L + 0.12, 0.8))
+    m.box("t_trim", (bx, yc, 3.3), (0.38, L + 0.08, 0.22))
+    n = int(L / 6)
+    for j in range(n):                                                         # brick piers and windows on the street side
+        y = y0 + (j + 0.5) * L / n
+        m.box("t_brick", (sx * (back + 0.4), y0 + j * L / n + 0.3, H / 2), (0.3, 0.6, H))
+        tall_window(m, 'y', sx * (back + 0.3), sx, y, 1.1, 1.7, 1.5, bars=(3, 2))
+        tall_window(m, 'y', sx * (back + 0.3), sx, y, 4.0, 1.7, 1.6, bars=(3, 2))
+    m.box("t_brick", (sx * (back + 0.4), y1 - 0.3, H / 2), (0.3, 0.6, H))
+    rise, front = 1.1, x0 - 1.6
+    run = math.hypot(back + 1.1 - front, rise)
+    tilt = math.atan2(rise, back + 1.1 - front)
+    m.box("t_roof_green", (sx * (front + back + 1.1) / 2, yc, H + 0.72), (run, L + 1.2, 0.16), rot=(0, sx * tilt, 0))
+    m.box("t_white", (sx * front, yc, H + 1.2), (0.14, L + 1.2, 0.5))
+    m.box("t_white", (sx * (back + 1.1), yc, H + 0.1), (0.14, L + 1.2, 0.34))
+    nc = int(L / 7.5)
+    for j in range(nc + 1):
+        y = y0 + 0.3 + (L - 0.6) * j / nc
+        for e in (-1, 1):                                                      # rafters and their braces
+            m.beam("t_white", (sx * (x0 + 0.35), y, 5.2), (sx * (x0 + 0.35), y + e * 1.1, 6.95), 0.1)
+        m.cyl("t_iron", (sx * (x0 + 0.35), y, 0.3), 0.1, 6.8, sides=12)
+        m.cyl("t_iron", (sx * (x0 + 0.35), y, 0.7), 0.17, 0.3, sides=12, r1=0.11)
+        m.beam("t_white", (sx * front, y, H + 1.12), (sx * (back + 0.1), y, H + 0.16), 0.16, 0.26)
+    m.beam("t_white", (sx * (x0 + 0.35), y0, H + 0.76), (sx * (x0 + 0.35), y1, H + 0.76), 0.2, 0.24)
+    for j in range(nc):                                                        # lamps under the roof, pennants on the edge
+        y = y0 + 0.3 + (L - 0.6) * (j + 0.5) / nc
+        m.box("t_iron", (sx * (x0 + 2.6), y, H + 0.16), (0.04, 0.04, 0.9))
+        m.cyl("t_green", (sx * (x0 + 2.6), y, H - 0.5), 0.36, 0.24, sides=14, r1=0.1)
+        m.cyl("lamp_bulb", (sx * (x0 + 2.6), y, H - 0.58), 0.12, 0.14, sides=10)
+        if j % 2 == 0:
+            night_lamp(sx * (x0 + 2.6), y, 1.4, 4.4)
+    cols = ("t_red", "t_white", "t_blue", "g_gold")
+    for j in range(int(L / 0.9)):
+        y = y0 + 0.45 + j * 0.9
+        m.prism(cols[j % 4], [(y - 0.24, H + 0.95), (y + 0.24, H + 0.95), (y, H + 0.45)], 'x', *sorted((sx * (front - 0.02), sx * (front - 0.05))))
+
+
+def ring_gate(m, y, sg):
+    """A pair of white gates standing open at one end of the ring, between square posts with caps."""
+    for s in (-1, 1):
+        m.box("t_white", (s * 3.0, y, 0.95), (0.24, 0.24, 1.9))
+        m.box("t_trim", (s * 3.0, y, 1.94), (0.34, 0.34, 0.08))
+        ball(m, "g_gold", s * 3.0, y, 2.06, 0.1, sides=10)
+        for zz in (0.35, 0.75, 1.15, 1.5):                                     # the leaf, swung back outside the ring
+            m.beam("t_white", (s * 3.05, y + sg * 0.15, zz), (s * 3.3, y + sg * 2.8, zz), 0.07, 0.1)
+        for t in (0.03, 0.97):
+            m.beam("t_white", (s * (3.05 + 0.25 * t), y + sg * (0.15 + 2.65 * t), 0.25), (s * (3.05 + 0.25 * t), y + sg * (0.15 + 2.65 * t), 1.58), 0.09)
+        m.beam("t_white", (s * 3.06, y + sg * 0.25, 0.35), (s * 3.29, y + sg * 2.7, 1.5), 0.07)
+
+
+@landmark("LM_CityArena", "City Arena")
+def lm_city_arena(m):
+    """The City Arena's show grounds (B1674: the ring was a rail over a bare street crossing with a plain white box in the
+    road): a sand ring with a white fence and open gates, a course of jumps, covered stands down both sides, a judges' stand,
+    a scoreboard, a brick gateway on the street, lawns, trees, flags and lamps. The stables (LM_ArenaHall) stand at the back."""
+    import random
+    rr = random.Random(1674)
+    quick_mesh(m)
+    _BBASE(m, 134, 134, "c_pave")
+    RX, RY0, RY1 = 21.0, -39.0, 37.0
+    m.box("t_gravel", (0, -53.0, 0.02), (9.0, 28.0, 0.06))                    # the way in from the street
+    m.box("t_gravel", (0, 43.4, 0.02), (9.0, 13.0, 0.06))                     # and up to the stables
+    m.box("t_arena", (0, (RY0 + RY1) / 2, 0.05), (2 * RX + 0.6, RY1 - RY0 + 0.6, 0.14))
+    m.box("t_trim", (0, RY0 - 0.42, 0.09), (2 * RX + 1.1, 0.24, 0.2))
+    m.box("t_trim", (0, RY1 + 0.42, 0.09), (2 * RX + 1.1, 0.24, 0.2))
+    for s in (-1, 1):
+        m.box("t_trim", (s * (RX + 0.42), (RY0 + RY1) / 2, 0.09), (0.24, RY1 - RY0 + 0.6, 0.2))
+        pole_fence(m, s * RX, RY0, s * RX, RY1, 0.1, mats=("t_white", "t_white"))
+        for y in (RY0, RY1):
+            pole_fence(m, s * 3.0, y, s * (RX - 0.13), y, 0.1, mats=("t_white", "t_white"))
+        arena_stand(m, s, 24.4, -33.0, 31.0)
+    ring_gate(m, RY0, -1)
+    ring_gate(m, RY1, 1)
+    for k in range(7):                                                         # painted boards low on the fence
+        for s in (-1, 1):
+            m.box(("t_blue", "t_white", "t_red", "t_green")[k % 4], (s * (RX - 0.14), RY0 + 8.0 + k * 10.0, 0.55), (0.05, 5.0, 0.7))
+    # the course: six jumps, the middle left open
+    for x, y, yaw, cols, wall in ((-9, -26, 0.5, ("t_red", "t_white"), False), (10, -19, -0.35, ("t_blue", "t_white"), False), (-12, -6, 1.5, ("t_green", "t_white"), True),
+                                  (12, 6, 1.2, ("g_gold", "t_white"), False), (-9, 16, -0.4, ("t_red", "t_white"), True), (8, 26, 0.3, ("t_blue", "t_white"), False)):
+        jump(m, x, y, 0.12, yaw, cols, wall)
+    # the judges' stand beside the far gate: a sage timber box on posts, with windows on the ring, steps and a clock
+    jx, jy = 12.5, 41.6
+    for a in (-1.9, 1.9):
+        for b in (-1.4, 1.4):
+            m.box("t_white", (jx + a, jy + b, 1.0), (0.2, 0.2, 2.0))
+            m.box("t_stone", (jx + a, jy + b, 0.12), (0.4, 0.4, 0.24))
+    m.box("t_wood", (jx, jy, 2.06), (4.6, 3.6, 0.14))
+    m.box("t_siding_sage", (jx, jy - 1.55, 2.6), (4.2, 0.12, 1.0))
+    m.box("t_siding_sage", (jx, jy + 1.55, 3.4), (4.2, 0.12, 2.6))
+    m.box("t_siding_sage", (jx - 2.05, jy, 3.4), (0.12, 3.2, 2.6))
+    for a, b in ((-1.6, -0.55), (0.55, 1.6)):
+        m.box("t_siding_sage", (jx + 2.05, jy + (a + b) / 2, 3.4), (0.12, b - a, 2.6))
+    m.box("t_siding_sage", (jx + 2.05, jy, 4.45), (0.12, 1.1, 0.5))
+    for k in range(4):
+        m.box("t_white", (jx - 2.0 + k * 4.0 / 3, jy - 1.55, 3.75), (0.12, 0.14, 1.9))
+    m.box("t_white", (jx, jy - 1.6, 3.14), (4.4, 0.24, 0.08))
+    m.box("t_wood", (jx, jy - 1.15, 3.0), (3.9, 0.6, 0.06))                    # the judges' desk, two chairs, papers, a bell
+    for e in (-1.0, 0.9):
+        chair(m, jx + e, jy - 0.4, 2.13, rot=0.0, mat="t_green")
+        m.box("t_white", (jx + e, jy - 1.15, 3.035), (0.22, 0.3, 0.01))
+    m.cyl("g_gold", (jx + 0.1, jy - 1.15, 3.03), 0.07, 0.07, sides=12, r1=0.02)
+    for s in (-1, 1):
+        m.box("t_roof_green", (jx, jy + s * 1.05, 5.12), (5.2, 2.35, 0.12), rot=(-s * math.radians(24), 0, 0))
+    for e in (-1, 1):
+        m.prism("t_siding_sage", [(jy - 1.6, 4.68), (jy + 1.6, 4.68), (jy, 5.42)], 'x', jx + e * 2.02 - 0.06, jx + e * 2.02 + 0.06)
+    m.box("t_white", (jx, jy - 2.12, 4.68), (5.2, 0.1, 0.24))
+    m.box("t_blue", (jx, jy - 1.66, 2.62), (2.6, 0.06, 0.56))
+    text(m, "JUDGES", jx, jy - 1.7, 2.62, 0.34, "t_white", depth=0.03)
+    for k in range(9):                                                         # steps up to its side door
+        m.box("t_wood", (jx + 2.4 + 0.3 * (8 - k) + 0.1, jy, 0.24 + k * 0.23), (0.34, 1.0, 0.06))
+    for e in (-0.52, 0.52):
+        m.beam("t_white", (jx + 5.2, jy + e, 0.1), (jx + 2.3, jy + e, 2.1), 0.07, 0.26)
+        m.beam("t_white", (jx + 5.1, jy + e, 1.1), (jx + 2.35, jy + e, 3.1), 0.06)
+        for t in (0.02, 0.5, 0.98):
+            m.beam("t_white", (jx + 5.1 - 2.75 * t, jy + e, 0.1 + 2.0 * t), (jx + 5.1 - 2.75 * t, jy + e, 1.1 + 2.0 * t), 0.07)
+    # the scoreboard on the other side of the gate
+    sx_ = -12.5
+    for e in (-3.2, 3.2):
+        m.box("t_white", (sx_ + e, jy, 2.9), (0.26, 0.26, 5.8))
+        m.box("t_stone", (sx_ + e, jy, 0.2), (0.6, 0.6, 0.4))
+    m.box("t_green", (sx_, jy - 0.02, 4.1), (7.0, 0.22, 3.2))
+    m.box("t_white", (sx_, jy - 0.02, 5.76), (7.3, 0.34, 0.16))
+    m.box("t_white", (sx_, jy - 0.02, 2.44), (7.3, 0.3, 0.14))
+    text(m, "CITY ARENA", sx_, jy - 0.15, 5.2, 0.46, "t_white", depth=0.03)
+    for r, (word, val) in enumerate((("RIDER", "7"), ("FAULTS", "0"), ("TIME", "58"))):
+        z = 4.45 - r * 0.62
+        text(m, word, sx_ - 1.3, jy - 0.15, z, 0.34, "t_white", depth=0.03)
+        m.box("t_white", (sx_ + 2.2, jy - 0.14, z), (1.3, 0.04, 0.5))
+        text(m, val, sx_ + 2.2, jy - 0.175, z, 0.34, "g_black", depth=0.02)
+    # the gateway on the street: brick piers, an iron arch with the name, brick walls with railings
+    gy = -62.0
+    for s in (-1, 1):
+        m.box("t_brick", (s * 5.4, gy, 2.6), (1.5, 1.5, 5.2))
+        m.box("t_stone", (s * 5.4, gy, 0.35), (1.7, 1.7, 0.7))
+        m.box("t_trim", (s * 5.4, gy, 5.28), (1.8, 1.8, 0.24))
+        m.box("t_trim", (s * 5.4, gy, 5.5), (1.3, 1.3, 0.2))
+        m.cyl("lamp_bulb", (s * 5.4, gy, 5.6), 0.22, 0.55, sides=6, r1=0.3)
+        m.cyl("t_iron", (s * 5.4, gy, 6.15), 0.38, 0.28, sides=6, r1=0.04)
+        night_lamp(s * 5.4, gy - 1.2, 0.05, 5.8)
+        m.box("t_brick", (s * 34.8, gy, 0.5), (57.0, 0.4, 1.0))
+        m.box("t_trim", (s * 34.8, gy, 1.05), (57.1, 0.56, 0.12))
+        for k in range(8):
+            px = s * (7.0 + k * 7.9)
+            m.box("t_brick", (px, gy, 1.05), (0.7, 0.7, 2.1))
+            m.box("t_trim", (px, gy, 2.16), (0.9, 0.9, 0.14))
+        for zz in (1.35, 1.95):
+            m.box("t_iron", (s * 34.8, gy, zz), (56.6, 0.05, 0.05))
+        for k in range(140):
+            m.box("t_iron", (s * (6.7 + k * 0.4), gy, 1.58), (0.025, 0.025, 0.94))
+        poster(m, s * 5.4, gy - 0.72, 2.4, "fair", 0 if s < 0 else 1, h=1.5, axis='x', sgn=-1)
+    n = 14
+    arch = [(-4.7 + 9.4 * k / n, 4.7 + 1.5 * math.sin(math.pi * k / n)) for k in range(n + 1)]
+    for (a, za), (b, zb) in zip(arch, arch[1:]):
+        for dz in (0.0, 1.05):
+            m.beam("t_iron", (a, gy, za + dz), (b, gy, zb + dz), 0.12)
+        m.beam("t_iron", (b, gy, zb), (b, gy, zb + 1.05), 0.05)
+    m.box("t_green", (0, gy, 6.72), (6.0, 0.3, 0.96))
+    for zz in (6.22, 7.22):
+        m.box("g_gold", (0, gy, zz), (6.1, 0.36, 0.06))
+    text(m, "CITY ARENA", 0, gy - 0.16, 6.72, 0.62, "t_white", depth=0.04)
+    text(m, "CITY ARENA", 0, gy + 0.16, 6.72, 0.62, "t_white", depth=0.04, yaw=math.pi)
+    # lawns, trees, flags, benches and barrels of flowers
+    for s in (-1, 1):
+        for cx, cy, w, d in ((s * 24.0, -50.5, 30.6, 17.0), (s * 51.0, -14.0, 22.0, 90.0), (s * 43.0, 53.0, 40.0, 20.0)):
+            m.box("t_trim", (cx, cy, 0.05), (w + 0.4, d + 0.4, 0.1))
+            m.box("t_lawn", (cx, cy, 0.07), (w, d, 0.12))
+        for x, y in ((14, -54), (24, -48), (35, -54), (51, -52), (55, -38), (49, -24), (55, -8), (50, 8), (55, 24), (30, 57), (42, 50), (56, 56)):
+            shade_tree(s * x, y, ("TreeA", "TreeC", "TreeB")[rr.randrange(3)], rr.uniform(0.55, 0.72), rr.uniform(0, 360))
+        for k in range(3):
+            stripe_flag(m, s * (8.4 + k * 4.6), -43.4, 7.2, (("t_red", "t_white", "t_blue"), ("t_green", "t_white", "g_gold"), ("t_blue", "g_gold", "t_blue"))[k], yaw=0.0 if s > 0 else math.pi)
+        for y in (-58.6, -46.2):
+            slab_bench(m, s * 6.6, y, 0.05, 2.2, axis='y', fx=-s, fy=0)
+        for y in (-41.4, 39.6):
+            m.cyl("t_wood_old", (s * 5.2, y, 0.03), 0.42, 0.62, sides=16, r1=0.47)
+            m.cyl("t_iron", (s * 5.2, y, 0.42), 0.475, 0.05, sides=16)
+            for k in range(9):
+                a, q = k * 2.4, 0.12 * math.sqrt(k)
+                ball(m, ("t_red", "g_leaf", "t_white", "g_gold")[k % 4], s * 5.2 + math.cos(a) * q, y + math.sin(a) * q, 0.72 + 0.08 * (k % 3), 0.13, sides=8)
+        for y in (RY0 - 2.2, RY1 + 2.2):                                       # floodlight masts at the ring's corners, outside the fence
+            m.cyl("t_stone", (s * 22.8, y, 0), 0.4, 0.5, sides=12)
+            m.cyl("t_iron", (s * 22.8, y, 0.4), 0.16, 12.0, sides=12, r1=0.1)
+            m.box("t_iron", (s * 22.8, y, 12.2), (2.8, 0.12, 0.12))
+            face = -1 if y > 0 else 1
+            for q in range(4):
+                m.box("t_iron", (s * 22.8 - 1.05 + q * 0.7, y + face * 0.1, 12.45), (0.6, 0.24, 0.46), rot=(-face * math.radians(35), 0, 0))
+                m.box("lamp_bulb", (s * 22.8 - 1.05 + q * 0.7, y + face * 0.21, 12.37), (0.5, 0.05, 0.36), rot=(-face * math.radians(35), 0, 0))
+            night_lamp(s * 22.8, y + face * 0.3, 11.3, 1.1)
+    for y in (-22.0, 0.0, 20.0):
+        night_lamp(0.0, y, 0.12, 13.0, halo=False)
+    return 134, 134, 13.0
+
+
 @landmark("LM_ArenaHall", "City Arena Stables")
 def arena_hall_in(m):
     w, d, HH, T = 30.0, 16.0, 4.6, 0.35
