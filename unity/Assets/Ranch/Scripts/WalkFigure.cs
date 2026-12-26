@@ -487,6 +487,14 @@ namespace Ranch
             Limb(arm, fore, hand, Vector3.Lerp(free, grip - along * 0.085f - palm * 0.01f, w), elbow);
             Paddle(left, palm, w);
             Fist(left, palm, w);
+            // The bar runs through the closed fingers: the hand goes where the hollow of the fist is on the grip.
+            Transform knuckle = Bone(left ? HumanBodyBones.LeftMiddleProximal : HumanBodyBones.RightMiddleProximal);
+            if (knuckle == null) return;
+            Vector3 hollow = Vector3.zero; int joints = 0;
+            for (var t = knuckle; t != null && joints < 4; t = t.childCount > 0 ? t.GetChild(0) : null) { hollow += t.position; joints++; }
+            Quaternion held = hand.rotation;
+            Limb(arm, fore, hand, hand.position + (grip - hollow / joints) * w, elbow);
+            hand.rotation = held;
         }
 
         /// <summary>The fingers curl toward the palm: 1 is closed round a handle, a runner's hand is about half that.</summary>

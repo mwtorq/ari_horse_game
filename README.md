@@ -85,7 +85,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Then you name yourself, the horse and the farm (Emerald Pasture by default).
 - Every option is unlocked from the start.
 - The camera follows from behind you, on foot and in the saddle alike, so you always see your own rider in the clothes you picked.
-  - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose in your hands.
+  - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose with your fingers closed round them.
   - Two fingers swing the camera round you, and it stays where you put it.
   - Walking in at a door with the camera turned to one side, it swings round behind you just before the door, so the door frame never comes between you.
   - When you sit down against a wall, it comes round to the open side so you can see yourself and the room.

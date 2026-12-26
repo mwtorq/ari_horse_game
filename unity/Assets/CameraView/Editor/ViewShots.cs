@@ -1138,7 +1138,7 @@ namespace CameraView.EditorTools
                     Quaternion lift = Quaternion.Euler(11f, 0f, 0f);
                     gear.barrow.SetPositionAndRotation(at + face * (wheel - lift * wheel), face * lift);
                     still("barrow", new WalkFigure.Doing { speed = 1.4f, holdL = true, holdR = true,
-                        handL = gear.barrow.TransformPoint(new Vector3(-0.29f, 0.5f, -0.95f)), handR = gear.barrow.TransformPoint(new Vector3(0.29f, 0.5f, -0.95f)) });
+                        handL = gear.barrow.TransformPoint(new Vector3(-0.29f, 0.48f, -0.97f)), handR = gear.barrow.TransformPoint(new Vector3(0.29f, 0.48f, -0.97f)) });
                 }
                 finally { gear.barrow.SetPositionAndRotation(was, wasRot); }
             }
@@ -1152,7 +1152,7 @@ namespace CameraView.EditorTools
                     Vector3 at = feet + fwd * 1.4f; Ground(ref at, 0f);
                     mower.SetPositionAndRotation(at, face);
                     still("mower", new WalkFigure.Doing { speed = 1.4f, holdL = true, holdR = true,
-                        handL = mower.TransformPoint(new Vector3(-0.21f, 1.02f, -1.02f)), handR = mower.TransformPoint(new Vector3(0.21f, 1.02f, -1.02f)) });
+                        handL = mower.TransformPoint(new Vector3(-0.21f, 1f, -1.02f)), handR = mower.TransformPoint(new Vector3(0.21f, 1f, -1.02f)) });
                 }
                 finally { UnityEngine.Object.DestroyImmediate(mower.gameObject); }
             }
