@@ -1875,37 +1875,23 @@ def bank(m):
     w, d, h = 30.0, 26.0, 16.0
     F, HALL, T = 1.8, 9.0, 0.5                     # banking hall floor (level with the podium), its height, walls
     DW, DH = 3.2, 5.2
-    m.box("t_stone", (0, 0, F / 2), (w + 0.6, d + 0.6, F))
-    hollow(m, w, d, F, h, T, wall="t_plaster", gaps=[(0.0, DW, DH)])
-    m.box("t_trim", (0, 0, h - 0.25), (w + 0.7, d + 0.7, 0.5))
-    m.box("t_plaster", (0, 0, h + 0.35), (w + 0.2, d + 0.2, 0.7))
-    m.box("c_roof", (0, 0, h + 0.5), (w - 0.6, d - 0.6, 0.5))
+    m.box("t_ashlar", (0, 0, F / 2), (w + 0.6, d + 0.6, F))
+    hollow(m, w, d, F, h, T, wall="t_wall_gray", gaps=[(0.0, DW, DH)])
     for k in range(int(h / 0.9)):                                         # rusticated stone courses
         z = 1.2 + k * 0.9
         for sx in (-1, 1):
             m.box("t_trim", (sx * (w / 2 + 0.03), 0, z), (0.06, d + 0.06, 0.06))
         m.box("t_trim", (0, d / 2 + 0.03, z), (w + 0.06, 0.06, 0.06))
         front_band(m, "t_trim", w + 0.06, -d / 2 - 0.03, z - 0.03, z + 0.03, 0.06, [(0.0, DW + 0.8, 9.0)] if F < z < F + DH + 0.3 else [])
-    zt = portico(m, w - 4, -d / 2 - 3.2, 1.8, h - 3.0, 6, r=0.65, depth=3.6)
-    m.box("t_plaster", (0, -d / 2 - 1.4, 0.9), (w - 2, 4.2, 1.8))           # podium
-    steps(m, w - 6, -d / 2 - 4.9, 6, rise=0.3, run=0.45)                  # meets the porch (was a 0.3 m slot, B1073)
+    bank_outside(m, w, d, F, h, DW, DH)
+    m.box("t_trim", (0, -d / 2 - 1.4, 0.9), (w - 2, 4.2, 1.8))              # podium
+    steps(m, w - 6, -d / 2 - 4.9, 6, rise=0.3, run=0.45, mat="t_ashlar")                  # meets the porch (was a 0.3 m slot, B1073)
     # the bronze door frame, with the doors folded back against the reveal
     m.box("t_iron", (0, -d / 2 - 0.1, F + DH + 0.25), (DW + 0.7, 0.24, 0.5))
     for sx in (-1, 1):
         m.box("t_iron", (sx * (DW / 2 + 0.18), -d / 2 - 0.08, F + DH / 2), (0.36, 0.2, DH))
         m.box("t_iron", (sx * (DW / 2 - 0.05), -d / 2 + T + 0.8, F + DH / 2 - 0.1), (0.08, 1.6, DH - 0.3))
-    windows(m, 'y', -d / 2, -w / 2 + 3, -3, 3, 13, 2, 2, 1.8, 3.4, frame="t_iron")
-    windows(m, 'y', -d / 2, 3, w / 2 - 3, 3, 13, 2, 2, 1.8, 3.4, frame="t_iron")
-    for s in (-1, 1):
-        windows(m, 'x', s * w / 2, -d / 2 + 3, d / 2 - 3, 3, 13, 4, 2, 1.8, 3.4, frame="t_iron")
-    m.box("t_roof_green", (0, 2, h + 1.8), (w * 0.55, d * 0.5, 3.0))       # attic storey with a copper roof
-    m.box("t_trim", (0, 2, h + 0.4), (w * 0.6, d * 0.55, 0.3))
-    # gilded letters on a dark bronze panel in the frieze (gold on plain stone read as nothing from the street)
-    m.box("t_iron", (0, -d / 2 - 4.24, zt - 0.45), (9.6, 0.16, 1.25))       # stands proud of the frieze molding
-    text(m, "CITY BANK", 0, -d / 2 - 4.34, zt - 0.45, 0.85, "g_gold")
     forecourt(m, w, -d / 2 - 5.2, lamps=False, benches=2, planters=4)
-    for k in range(16):                                                   # dentils under the cornice
-        m.box("t_trim", (-w / 2 + 1 + k * (w - 2) / 15, -d / 2 - 0.1, h - 0.65), (0.3, 0.3, 0.3))
     # ---- the banking hall inside (B674 landmark interiors)
     iw, id_ = w - 2 * T, d - 2 * T
     top = F + HALL
@@ -6684,6 +6670,176 @@ def poolhouse_outside(m, d):
     for q in (6, 13, 20):
         p = path[q]
         m.cyl("t_steel", (p.x, p.y, 0.2), 0.08, p.z - 0.2, sides=10)
+
+
+def bank_outside(m, w, d, F, h, DW, DH):
+    """The City Bank from the street (B1608): a heavy granite block with a giant arched window in bronze over the
+    doors, square pilasters, a carved name and lamps on the steps. It had the same columned front as the Courthouse and
+    the Museum, with one column standing before its door."""
+    G, T_, B_, yf = "t_wall_gray", "t_trim", "g_gold", -d / 2
+    R, zc = 3.9, 7.9
+    arch = [(R * math.cos(math.pi * k / 24), zc + R * math.sin(math.pi * k / 24)) for k in range(25)]
+    m.prism("t_glass", [(R, F + DH + 0.5)] + arch + [(-R, F + DH + 0.5)], 'y', yf - 0.14, yf + 0.02)
+    for f in (0.36, 0.7):                                                  # bronze rings and spokes in the glass
+        p = [(x * f, zc + (z - zc) * f) for x, z in arch]
+        for a, b in zip(p, p[1:]):
+            m.beam(B_, (a[0], yf - 0.17, a[1]), (b[0], yf - 0.17, b[1]), 0.1)
+    for k in range(1, 8):
+        a = math.pi * k / 8
+        m.beam(B_, (0.36 * R * math.cos(a), yf - 0.17, zc + 0.36 * R * math.sin(a)), (R * math.cos(a), yf - 0.17, zc + R * math.sin(a)), 0.1)
+    m.box(B_, (0, yf - 0.17, zc), (2 * R, 0.12, 0.16))
+    for x in (-3.9, -2.6, -1.3, 0.0, 1.3, 2.6, 3.9):
+        m.box(B_, (x, yf - 0.17, (F + DH + 0.5 + zc) / 2), (0.1, 0.11, zc - F - DH - 0.5))
+    n = 15
+    for k in range(n):                                                     # the arch's stones, the middle one standing proud
+        a = math.pi * (k + 0.5) / n
+        key = k == n // 2
+        m.box(T_, ((R + 0.45) * math.cos(a), yf - 0.24 - (0.1 if key else 0.02 * (k % 2)), zc + (R + 0.45) * math.sin(a)),
+              (math.pi * (R + 0.45) / n + 0.03, 0.5, 1.0 if key else 0.92), rot=(0, -a + math.pi / 2, 0))
+    for s in (-1, 1):                                                      # jambs, and stone round the doors
+        m.box(T_, (s * (R + 0.46), yf - 0.23, (F + zc) / 2), (0.92, 0.46, zc - F))
+        m.box(T_, (s * 2.98, yf - 0.1, F + DH / 2 + 0.1), (1.9, 0.2, DH + 0.2))
+        for z in (F + 1.2, F + 3.4):
+            m.box(G, (s * 2.98, yf - 0.2, z), (1.3, 0.06, 1.7))
+        m.box("t_iron", (s * 2.98, yf - 0.4, F + 3.1), (0.1, 0.4, 0.1))      # a lantern each side
+        m.cyl("lamp_bulb", (s * 2.98, yf - 0.62, F + 2.7), 0.16, 0.6, sides=12, r1=0.2)
+        m.cyl(B_, (s * 2.98, yf - 0.62, F + 3.3), 0.24, 0.2, sides=12, r1=0.04)
+    m.box(B_, (0, yf - 0.2, F + DH + 0.34), (2 * R, 0.3, 0.32))
+    # pilasters and windows
+    def pil(ax, at, sg, u):
+        b = lambda mat, v, z, su, sv, sz: m.box(mat, (u, at + sg * v, z) if ax == 'x' else (at + sg * v, u, z), (su, sv, sz) if ax == 'x' else (sv, su, sz))
+        b(T_, 0.2, F + 0.5, 1.5, 0.6, 1.0)
+        b(G, 0.16, F + 5.9, 1.15, 0.46, 9.8)
+        for e in (0.0,):
+            b(T_, 0.2, F + 10.3, 1.4, 0.6, 0.24)
+            b(T_, 0.22, F + 10.62, 1.55, 0.68, 0.36)
+    for s in (-1, 1):
+        for x in (5.95, 9.95, 14.1):
+            pil('x', yf, -1, s * x)
+            pil('x', d / 2, 1, s * x)
+        for x in (7.95, 12.0):
+            for yy, sy in ((yf, -1), (d / 2, 1)):
+                tall_window(m, 'x', yy, sy, s * x, 3.5, 1.7, 3.6, hood="gable", bars=(2, 4), trim=T_)
+                tall_window(m, 'x', yy, sy, s * x, 8.9, 1.7, 2.6, hood="flat", bars=(2, 3), trim=T_)
+        for y in (-12.1, -6.05, 0.0, 6.05, 12.1):
+            pil('y', s * w / 2, s, y)
+        for y in (-9.05, -3.0, 3.0, 9.05):
+            tall_window(m, 'y', s * w / 2, s, y, 3.5, 2.0, 3.6, hood="gable", bars=(3, 4), trim=T_)
+            tall_window(m, 'y', s * w / 2, s, y, 8.9, 2.0, 2.6, hood="flat", bars=(3, 3), trim=T_)
+    for x in (-2.6, 2.6):
+        tall_window(m, 'x', d / 2, 1, x, 3.5, 1.7, 3.6, hood="gable", bars=(2, 4), trim=T_)
+        tall_window(m, 'x', d / 2, 1, x, 8.9, 1.7, 2.6, hood="flat", bars=(2, 3), trim=T_)
+    # the frieze with the carved name, the cornice and the attic
+    for z, o, t in ((12.95, 1.2, 0.3), (14.35, 1.2, 0.3), (15.1, 2.0, 0.4), (15.45, 2.5, 0.3)):
+        m.box(T_, (0, 0, z), (w + o, d + o, t))
+    m.box(G, (0, 0, 13.65), (w + 0.7, d + 0.7, 1.2))
+    m.box(G, (0, 0, 14.7), (w + 0.6, d + 0.6, 0.5))
+    for k in range(50):
+        for sy in (-1, 1):
+            m.box(T_, (-15.2 + 30.4 * k / 49, sy * (d / 2 + 0.62), 14.72), (0.3, 0.5, 0.36))
+    for k in range(43):
+        for sx in (-1, 1):
+            m.box(T_, (sx * (w / 2 + 0.62), -13.1 + 26.2 * k / 42, 14.72), (0.5, 0.3, 0.36))
+    text(m, "CITY BANK", 0, yf - 0.37, 13.65, 0.95, "t_iron", depth=0.06)
+    m.box(G, (0, 0, h + 0.55), (w - 1.4, d - 1.4, 1.9))
+    m.box(T_, (0, 0, h + 1.6), (w - 0.9, d - 0.9, 0.3))
+    m.box(G, (0, 0, h + 2.3), (w - 8.0, d - 8.0, 1.4))
+    m.box(T_, (0, 0, h + 3.1), (w - 7.5, d - 7.5, 0.26))
+    q = [(-7.0, -5.5, h + 3.2), (7.0, -5.5, h + 3.2), (7.0, 5.5, h + 3.2), (-7.0, 5.5, h + 3.2)]
+    t = [(-3.0, 0.0, h + 5.4), (3.0, 0.0, h + 5.4)]                         # a glazed skylight over the hall
+    for poly in ((q[0], q[1], t[1], t[0]), (q[1], q[2], t[1]), (q[2], q[3], t[0], t[1]), (q[3], q[0], t[0])):
+        m.poly("t_glass", list(poly))
+    for a, b in ((q[0], t[0]), (q[1], t[1]), (q[2], t[1]), (q[3], t[0]), t, (q[0], q[1]), (q[1], q[2]), (q[2], q[3]), (q[3], q[0])):
+        m.beam("t_white", a, b, 0.14)
+    for k in range(1, 7):
+        x = -7.0 + 2.0 * k
+        for y in (-5.5, 5.5):
+            m.beam("t_white", (x, y, h + 3.2), (max(-3.0, min(3.0, x)), 0, h + 5.4), 0.08)
+    # lamp standards on blocks at the ends of the porch
+    for s in (-1, 1):
+        x, y = s * 12.9, yf - 2.4
+        m.box(T_, (x, y, F + 0.55), (1.5, 1.5, 1.1))
+        m.box(T_, (x, y, F + 1.18), (1.75, 1.75, 0.16))
+        m.cyl("t_iron", (x, y, F + 1.26), 0.42, 0.35, sides=16, r1=0.16)
+        m.cyl("t_iron", (x, y, F + 1.6), 0.1, 2.3, sides=12, r1=0.07)
+        for q_ in range(4):
+            a = math.pi * q_ / 2
+            m.beam("t_iron", (x, y, F + 3.3), (x + 0.6 * math.cos(a), y + 0.6 * math.sin(a), F + 3.5), 0.06)
+            ball(m, "lamp_bulb", x + 0.6 * math.cos(a), y + 0.6 * math.sin(a), F + 3.7, 0.2, sides=12)
+        ball(m, "lamp_bulb", x, y, F + 4.15, 0.26, sides=12)
+
+
+def tavern_outside(m, W, D, H):
+    """The Old Town Tavern from the street (B1608): a walnut pub front with small panes and amber lights over them, its
+    name in gold along the fascia, a hanging horseshoe sign, lanterns and barrels. It was a brick wall with office
+    windows and a green board for an awning."""
+    yf, K, O = -D / 2, "t_wood_old", "t_wood"
+    m.box(K, (0, yf - 0.16, 4.3), (W + 0.1, 0.32, 0.86))                     # the fascia
+    m.box("g_gold", (0, yf - 0.33, 4.64), (W - 0.6, 0.02, 0.04))
+    m.box("g_gold", (0, yf - 0.33, 3.96), (W - 0.6, 0.02, 0.04))
+    m.box(O, (0, yf - 0.3, 4.8), (W + 0.4, 0.66, 0.16))
+    m.box(O, (0, yf - 0.22, 3.84), (W + 0.2, 0.46, 0.1))
+    text(m, "THE OLD HORSESHOE", 0, yf - 0.34, 4.3, 0.5, "g_gold", depth=0.04)
+    for x in (-10.0, -4.35, -1.65, 3.85, 6.15, 10.0):                        # posts with bases and carved heads
+        m.box(K, (x, yf - 0.12, 2.1), (0.42, 0.26, 3.5))
+        m.box(O, (x, yf - 0.15, 0.6), (0.54, 0.34, 0.6))
+        m.box(O, (x, yf - 0.2, 3.62), (0.54, 0.42, 0.3))
+        m.box("g_gold", (x, yf - 0.255, 2.3), (0.06, 0.02, 2.0))
+    for xa, xb, n in ((-9.79, -4.56, 6), (-1.44, 3.64, 6), (6.36, 9.79, 4)):
+        L, x = xb - xa, (xa + xb) / 2
+        m.box(K, (x, yf - 0.08, 0.8), (L, 0.18, 1.0))                        # panels under the windows
+        for k in range(n // 2):
+            m.box(O, (xa + L * (k + 0.5) / (n // 2), yf - 0.18, 0.82), (L / (n // 2) - 0.3, 0.05, 0.62))
+        m.box(O, (x, yf - 0.16, 1.34), (L, 0.36, 0.1))
+        m.box("t_glass", (x, yf - 0.06, 2.2), (L, 0.12, 1.62))               # small panes, and amber lights along the top
+        m.box("t_litglass_amber", (x, yf - 0.06, 3.38), (L, 0.12, 0.66))
+        m.box(O, (x, yf - 0.1, 3.03), (L, 0.2, 0.09))
+        for k in range(n + 1):
+            m.box(O, (xa + L * k / n, yf - 0.1, 2.55), (0.09, 0.18, 2.4))
+        for k in range(n):
+            m.box(O, (xa + L * (k + 0.5) / n, yf - 0.1, 2.2), (0.04, 0.14, 1.6))
+        for z in (1.8, 2.22, 2.63):
+            m.box(O, (x, yf - 0.1, z), (L, 0.14, 0.04))
+    for x, ww, hh in ((-3.0, 1.8, 2.8), (5.0, 1.4, 2.6)):                    # an amber light over each door
+        m.box(O, (x, yf - 0.1, 0.3 + hh + 0.16), (ww + 0.5, 0.24, 0.14))
+        m.box("t_litglass_amber", (x, yf - 0.06, (0.5 + hh + 3.8) / 2 + 0.03), (ww + 0.4, 0.12, 3.3 - hh))
+        for e in (-1, 1):
+            m.box(O, (x + e * (ww / 4), yf - 0.1, (0.5 + hh + 3.8) / 2 + 0.03), (0.05, 0.14, 3.3 - hh))
+    # the hanging sign: a board with a gold horseshoe on an iron arm
+    sx, sy, sz = -4.35, yf - 1.35, 6.1
+    m.beam("t_iron", (sx, yf, sz + 0.75), (sx, yf - 2.1, sz + 0.75), 0.07)
+    m.beam("t_iron", (sx, yf, sz + 1.5), (sx, yf - 1.9, sz + 0.78), 0.045)
+    for e in (-0.45, 0.45):
+        m.beam("t_iron", (sx, sy + e, sz + 0.75), (sx, sy + e, sz + 0.55), 0.03)
+    m.box(K, (sx, sy, sz), (0.09, 1.2, 1.2))
+    m.box(O, (sx, sy, sz + 0.6), (0.14, 1.32, 0.08))
+    m.box(O, (sx, sy, sz - 0.6), (0.14, 1.32, 0.08))
+    for e in (-1, 1):
+        q = [(math.sin(a) * 0.36, -math.cos(a) * 0.4) for a in [0.5 + (2 * math.pi - 1.0) * k / 14 for k in range(15)]]
+        for a, b in zip(q, q[1:]):
+            m.beam("g_gold", (sx + e * 0.06, sy + a[0], sz + a[1]), (sx + e * 0.06, sy + b[0], sz + b[1]), 0.1, 0.04)
+    for x in (-4.35, -1.65, 3.85, 6.15):                                     # lanterns on the posts
+        m.beam("t_iron", (x, yf - 0.2, 3.3), (x, yf - 0.55, 3.3), 0.04)
+        m.cyl("t_iron", (x, yf - 0.55, 3.12), 0.17, 0.16, sides=8, r1=0.03)
+        m.cyl("lamp_bulb", (x, yf - 0.55, 2.78), 0.09, 0.34, sides=8, r1=0.13)
+        m.cyl("t_iron", (x, yf - 0.55, 2.74), 0.12, 0.04, sides=8)
+    for x, y in ((-5.6, yf - 0.75), (-6.4, yf - 0.8), (2.6, yf - 0.75)):       # barrels, clear of both doors
+        m.lathe(O, [(Vector((x, y, z)), r) for z, r in ((0.0, 0.27), (0.25, 0.33), (0.5, 0.35), (0.75, 0.33), (1.0, 0.27))], sides=18)
+        for z, r in ((0.12, 0.31), (0.3, 0.345), (0.68, 0.345), (0.86, 0.31)):
+            m.cyl("t_iron", (x, y, z), r, 0.05, sides=18)
+        m.cyl(K, (x, y, 0.985), 0.26, 0.03, sides=18)
+    # stone corners and a bracketed cornice on the floors over it
+    for s in (-1, 1):
+        for yy, e in ((yf, -1), (D / 2, 1)):
+            for k in range(int((H - 5.6) / 0.62)):
+                a, b = (1.0, 0.65) if k % 2 else (0.65, 1.0)
+                m.box("t_trim", (s * (W / 2 + 0.06 - a / 2), yy, 5.4 + k * 0.62), (a, 0.2, 0.56))
+                m.box("t_trim", (s * W / 2, yy + e * (0.06 - b / 2), 5.4 + k * 0.62), (0.2, b, 0.56))
+        for k in range(int(D / 0.9)):
+            m.box("t_trim", (s * (W / 2 + 0.18), -D / 2 + 0.45 + k * 0.9, H - 0.62), (0.34, 0.24, 0.46))
+    for k in range(int(W / 0.9)):
+        for yy, e in ((yf, -1), (D / 2, 1)):
+            m.box("t_trim", (-W / 2 + 0.55 + k * 0.9, yy + e * 0.18, H - 0.62), (0.24, 0.34, 0.46))
 
 
 def lancet(m, ax, at, sg, u, z0, ww, hh, trim="t_trim", louver=False, bars=2):
@@ -13227,13 +13383,7 @@ def old_town_in(m):
             m.beam("t_iron", (-W * 0.25 + sx * 1.1, -D * 0.2 + sy * 1.1, H + 0.3), (-W * 0.25 + sx * 1.1, -D * 0.2 + sy * 1.1, H + 3.0), 0.14)
     m.cyl("t_wood_old", (-W * 0.25, -D * 0.2, H + 3.0), 1.7, 2.8, sides=14)
     m.cyl("t_roof_slate", (-W * 0.25, -D * 0.2, H + 5.8), 1.85, 1.1, sides=14, r1=0.05)
-    windows(m, 'y', -D / 2, 0.0, 3.0, 1.2, 3.6, 1, 1, 1.8, 1.8)
-    windows(m, 'y', -D / 2, -W / 2 + 1.0, -5.5, 1.2, 3.6, 2, 1, 1.4, 1.8)
-    m.box("t_green", (-3.0, -D / 2 - 0.85, 3.6), (4.0, 1.6, 0.06), rot=(math.radians(18), 0, 0))
-    m.box("t_wood", (-3.0, -D / 2 - 0.08, 4.3), (3.4, 0.06, 0.6))
-    text(m, "THE OLD HORSESHOE", -3.0, -D / 2 - 0.12, 4.3, 0.3, "g_gold", depth=0.03)
-    m.cyl("t_iron", (-0.6, -D / 2 - 0.5, 3.0), 0.03, 0.6, sides=4, rot=RXq(90))
-    m.box("t_wood", (-0.6, -D / 2 - 0.9, 2.6), (0.05, 0.7, 0.5))
+    tavern_outside(m, W, D, H)
     # the tavern: a long bar with taps and stools, a fireplace, tables, a dart board, horse brasses, stairs up
     F = 0.3
     # dark wood wainscot to 1.3 m with a plate rail round the room, so the walls read as an old pub's
