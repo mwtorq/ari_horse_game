@@ -400,7 +400,7 @@ def _zucchini(p):
 
 def ground(leaf, kind, n, h, L, places, s=1.0):
     def f(p):
-        p.leaves_on_stalks(leaf, n if p.lite else int(n * 1.7), h, L, L * 1.05, 0.26)
+        p.leaves_on_stalks(leaf, n if p.lite else int(n * 1.35), h, L, L * 1.05, 0.26)
         for sd in (-1, 1):
             p.tube([(0, 0, 0.01), (sd * 0.12, 0.03 * sd, 0.018), (sd * 0.24, -0.04 * sd, 0.012)], 0.005, "s_stem", 3)
         p.part = "fruit"
@@ -674,11 +674,11 @@ PLANTS = {
     "turnip": (2, 4, root("radish", "turnip", [(8, 0.65, 0.24, 0.11, 0.5)], 0.014)), "radish": (2, 7, root("radish", "radish", [(6, 0.6, 0.14, 0.07, 0.4)], 0.008, 1.2)),
     "parsnip": (2, 5, root("parsnip", "parsnip", [(7, 0.5, 0.27, 0.15, 0.6)], 0.008)), "celery": (1, 5, _celery), "corn": (2, 4, _corn), "peas": (1, 5, _peas), "beans": (1, 5, _beans),
     "pumpkin": (1, 2, ground("squash", "pumpkin", 9, 0.22, 0.21, [(0.13, -0.05, None), (-0.16, 0.06, None)])),
-    "squash": (1, 2, ground("squash", "squash", 9, 0.2, 0.2, [(0.12, -0.06, (0.9, 0.4, 0.25)), (-0.1, 0.08, (-0.6, 0.9, 0.3)), (-0.16, -0.08, (-0.9, -0.2, 0.25))], 1.0)),
+    "squash": (1, 2, ground("squash", "squash", 9, 0.2, 0.2, [(0.12, -0.06, (0.9, 0.4, 0.25)), (-0.1, 0.08, (-0.6, 0.9, 0.3)), (-0.08, -0.09, (-0.9, -0.2, 0.25))], 1.0)),
     # fruit
     "strawberry": (2, 4, _strawberry), "blueberry": (1, 3, _blueberry), "raspberry": (1, 5, bramble("raspberry")), "blackberry": (1, 5, bramble("blackberry")),
-    "watermelon": (1, 2, ground("melon", "watermelon", 10, 0.15, 0.17, [(0.13, -0.03, (1, 0.3, 0.05)), (-0.15, 0.05, (0.3, 1, 0.05))])),
-    "cantaloupe": (1, 2, ground("cucumber", "cantaloupe", 10, 0.15, 0.16, [(0.12, -0.05, None), (-0.13, 0.05, None), (-0.02, 0.09, None)])),
+    "watermelon": (1, 2, ground("melon", "watermelon", 10, 0.15, 0.17, [(0.11, -0.05, (1, 0.3, 0.05)), (-0.12, 0.05, (0.3, 1, 0.05))])),
+    "cantaloupe": (1, 2, ground("cucumber", "cantaloupe", 10, 0.15, 0.16, [(0.12, -0.05, None), (-0.13, 0.05, None), (0.01, 0.1, None)])),
     # herbs
     "basil": (2, 4, herb("basil", 0.19, 6, 6, 0.1, 0.075)), "parsley": (2, 5, leafy("parsley", [(8, 0.8, 0.19, 0.16, 0.4), (6, 0.3, 0.18, 0.14, 0.2)])),
     "mint": (2, 4, herb("mint", 0.22, 6, 6, 0.075, 0.045)), "cilantro": (2, 5, leafy("parsley", [(7, 0.6, 0.23, 0.13, 0.3), (6, 0.25, 0.24, 0.12, 0.2)])),
@@ -705,7 +705,7 @@ def bed(sheet, pid, seed=0):
         for i in range(across):
             x = (i - (across - 1) / 2) * 1.0 / across + p.u(-0.015, 0.015) + (0.03 if r else -0.03 if rows > 1 else 0)
             y = (r - (rows - 1) / 2) * 0.2 + p.u(-0.012, 0.012)
-            p.M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(0 if pid in ("sunflower", "daffodil") else p.u(0, 6.28), 4, 'Z') @ Matrix.Scale(p.u(0.9, 1.06), 4)
+            p.M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(0 if pid in ("sunflower", "daffodil", "watermelon", "cantaloupe", "pumpkin", "squash") else p.u(0, 6.28), 4, 'Z') @ Matrix.Scale(p.u(0.9, 1.06), 4)
             make(p)
     p.M = Matrix.Identity(4)
     return p
