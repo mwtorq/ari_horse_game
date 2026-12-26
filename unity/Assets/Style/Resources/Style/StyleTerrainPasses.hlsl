@@ -560,7 +560,10 @@ void SplatmapFragment(
     half ndl = dot(inputData.normalWS, sun.direction);
     half wrap = saturate((ndl + 0.55h) / 1.55h);
     half cast = lerp(0.58h, 1.0h, smoothstep(0.25h, 0.65h, sun.shadowAttenuation));
-    half lit = lerp(0.62h, 1.0h, wrap) * cast;
+    // Cliffs take a stronger light than open ground, so their gullies and ledges show a lit and a shaded side (B1553).
+    half cliff = smoothstep(0.75h, 0.5h, inputData.normalWS.y);
+    half fill = lerp(0.62h, 0.40h, cliff);
+    half lit = lerp(fill, 1.0h, lerp(wrap, wrap * wrap, cliff * 0.6h)) * cast;
     half3 shadeTint = half3(0.93h, 0.97h, 1.08h);
     half3 light = sun.color * lit * 0.92h + inputData.bakedGI * occlusion * lerp(shadeTint, half3(1.0h, 1.0h, 1.0h), lit);
 #if defined(_ADDITIONAL_LIGHTS)
@@ -587,11 +590,12 @@ void SplatmapFragment(
     // at about what the open tundra's slopes get (they read near white and keep both), and shade keeps its
     // share of that, so a shadow always shows. Only the brightest open snow is changed.
     half3 lum = half3(0.3h, 0.59h, 0.11h);
-    half litOpen = lerp(0.62h, 1.0h, wrap);                         // the same light with no shadow cast on it
+    half litOpen = lerp(fill, 1.0h, lerp(wrap, wrap * wrap, cliff * 0.6h));                         // the same light with no shadow cast on it
     half3 lightOpen = sun.color * litOpen * 0.92h + inputData.bakedGI * occlusion * lerp(shadeTint, half3(1.0h, 1.0h, 1.0h), litOpen);
     half open = dot(lightOpen, lum);
     half amount = min(open * 1.3h, 1.55h) * dot(light, lum) / max(open, 0.001h);
     light = lerp(light, amount * lerp(half3(0.80h, 0.88h, 1.06h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
+    light *= lerp(1.0h, 0.84h, cliff * snow);      // steep snow in full sun sat at pure white and lost its shape
     // The tundra's snow is brighter than the ranch's and burned out to one flat white in the sun, which hid the
     // drifts and the shadows of houses and trees: a little less light keeps both.
     light *= lerp(1.0h, 0.80h, tundra);      // 0.92 still sat at the top of the tonemap: one flat warm gray, no drifts
