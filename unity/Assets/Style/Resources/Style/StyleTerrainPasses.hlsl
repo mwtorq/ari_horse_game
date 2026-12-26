@@ -197,7 +197,10 @@ half3 StyleSideSplat(float3 pos, half4 splatControl, half3 top, out half steep, 
     // Half the scale from above: at full scale the layer repeats every few meters up a tall wall and its light
     // patches line up into a grid.
     float tile = max(perM.x, perM.y) * 0.5;
-    steep = half(smoothstep(0.78, 0.5, n.y));
+    // Rock shows its layers on gentler slopes than soft ground does: seen from above it was one smooth patch on a peak.
+    half4 w = splatControl / max(dot(splatControl, 1.0h), HALF_MIN);
+    half stony = dot(w, half4(_Splat0_ST.x < 50.0, _Splat1_ST.x < 50.0, _Splat2_ST.x < 50.0, _Splat3_ST.x < 50.0));
+    steep = half(smoothstep(lerp(0.78, 0.92, stony), lerp(0.5, 0.66, stony), n.y));
     // Level layers dip gently across the land, the same way as the bands of strata below.
     float rise = pos.y + sin(pos.x * 0.021 + pos.z * 0.017) * 2.5 + pos.x * 0.03;
     float2 uvX = float2(pos.z, rise) * tile;          // a bank facing east or west
@@ -225,8 +228,7 @@ half3 StyleSideSplat(float3 pos, half4 splatControl, half3 top, out half steep, 
              + STYLE_SIDE(_Splat3, r3, uvZ, gxZ, gyZ) * _DiffuseRemapScale3.rgb * splatControl.a;
     #undef STYLE_SIDE
     half3 side = lerp(sz, sx, fx);
-    half4 w = splatControl / max(dot(splatControl, 1.0h), HALF_MIN);
-    rocky = dot(w, half4(_Splat0_ST.x < 50.0, _Splat1_ST.x < 50.0, _Splat2_ST.x < 50.0, _Splat3_ST.x < 50.0));
+    rocky = stony;
     half3 m0 = SAMPLE_TEXTURE2D_LOD(_Splat0, sampler_Splat0, float2(0.5, 0.5), 12.0).rgb * _DiffuseRemapScale0.rgb;
     half3 m1 = SAMPLE_TEXTURE2D_LOD(_Splat1, sampler_Splat0, float2(0.5, 0.5), 12.0).rgb * _DiffuseRemapScale1.rgb;
     half3 m2 = SAMPLE_TEXTURE2D_LOD(_Splat2, sampler_Splat0, float2(0.5, 0.5), 12.0).rgb * _DiffuseRemapScale2.rgb;
@@ -606,6 +608,14 @@ void SplatmapFragment(
     // The tundra's snow is out all year: ground that is pale and clearly bluer than it is red is snow in any season
     // (gray gravel and stone are not bluer than red, so they stay as they are).
     half tundra = smoothstep(0.42h, 0.56h, min(albedo.r, albedo.g)) * smoothstep(0.035h, 0.07h, albedo.b - albedo.r);
+#ifdef TERRAIN_SPLAT_BASEPASS
+    // Far ground is one baked color map with no layers to read, so its rock is told by color: any dull, not green ground that is steep. Without
+    // this a far peak was one smooth patch beside the layered cliffs in front of it (B1553).
+    half top3 = max(albedo.r, max(albedo.g, albedo.b)), low3 = min(albedo.r, min(albedo.g, albedo.b));
+    steepGround = smoothstep(0.92h, 0.66h, inputData.normalWS.y);
+    snowGround = tundra;
+    rockGround = smoothstep(0.62h, 0.42h, (top3 - low3) / max(top3, 0.02h)) * smoothstep(1.10h, 1.0h, albedo.g / max(albedo.r, 0.02h)) * (1.0h - tundra);
+#endif
     tundra = lerp(tundra, snowGround, steepGround);      // steep ground: from the layers themselves, not the color
     snow = max(snow, tundra);
     // On flat open snow in full sun (Winter Village's square) that light passed the tonemap's white, so the

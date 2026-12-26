@@ -336,11 +336,23 @@ namespace World.EditorTools
                         float patch = Mathf.PerlinNoise(hc * 0.11f + 13.1f, hr * 0.11f + 57.7f);
                         float bare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.4f, t));
                         float wRed = ruddyHere * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.25f, t)) * Mathf.Lerp(0.8f, 1f, patch);
+                        // One ground or the other, along a broken line: far away an even mix of sand and red rock is drawn
+                        // as its average, tan peaks beside red ones.
+                        wRed = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.6f, wRed + 0.2f * (patch - 0.5f)));
                         float cover = snow * Mathf.Max(drift, rise.ContainsKey(hr * N + hc) ? 1f : 0f);
                         float crags = bare * 0.65f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 0.72f, patch));
-                        // the ground's own green stays low on the slope: higher up it lay on the cliffs as pale smears
-                        float grassy = Mathf.Lerp(0.45f, 1f, Mathf.Max(patch, Mathf.InverseLerp(0.3f, 0.5f, t)));
-                        float wGray = Mathf.Lerp(bare * grassy * (1f - ruddyHere), cover * crags, snow);
+                        // Grass holds the gentle ground at the foot and rock starts where it turns steep, along a broken line of
+                        // small tongues. Mixed evenly over the slope the two were a soft green blur at the foot of the cliffs.
+                        float stone = 0f;
+                        if (rise.ContainsKey(hr * N + hc))
+                        {
+                            int up = Mathf.Min(N - 1, hr + 2), down = Mathf.Max(0, hr - 2), right = Mathf.Min(N - 1, hc + 2), leftward = Mathf.Max(0, hc - 2);
+                            float gx = (H(hr, right) - H(hr, leftward)) / ((right - leftward) * d), gz = (H(up, hc) - H(down, hc)) / ((up - down) * d);
+                            float steepness = Mathf.InverseLerp(0.35f, 1.05f, Mathf.Sqrt(gx * gx + gz * gz));      // 19 to 46 degrees
+                            float tongue = 0.35f * (Mathf.PerlinNoise(hc * 0.37f + 41.3f, hr * 0.37f + 7.9f) - 0.5f);
+                            stone = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.38f, 0.62f, Mathf.Max(steepness, Mathf.InverseLerp(0.35f, 0.65f, t)) + tongue));
+                        }
+                        float wGray = Mathf.Lerp(stone * (1f - ruddyHere), cover * crags, snow);
                         float wWhite = cover * (1f - crags);
                         int g = (r * S + c) * L;
                         float sum = 0f;
