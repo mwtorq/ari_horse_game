@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1213): in active development.
+Status as of December 25, 2026 (through PR 1217): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -1398,6 +1398,7 @@ Use those only for testing a branch.
   - You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **The edge of the world:** steep, rocky mountains close off the land on every side, so it no longer ends at bare ground against the sky.
   - They match the country behind them: snow-covered by the snowfields and the high northern peaks, red rock by the desert and the canyons, and gray rock with green elsewhere.
+  - Leafy trees keep off the cliffs, and pines grow in the snow, here and across the snow country.
   - They leave the open sea and the river's mouth open.
   - A warning, "Edge of the world ahead.
     Turn back soon.", shows when you head for the edge on foot, on horseback, swimming or in the truck.

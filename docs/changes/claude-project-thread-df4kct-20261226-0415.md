@@ -1,3 +1,0 @@
-## backlog: Open
-| B1595 | The Lantern District's eight shops sell things that fit them: Shop button in each, 12 new items with pictures, open 10 AM to 10 PM (follows B1568, "nothing can be bought at them!") | built, awaiting your check | Interiors realism pass | 2026-12-26 | Store.LanternDistrict, build_landmarks.py shop_point | B1512, B1568 |
-| B1597 | The city's other counters sell what they show: ten Market Hall stalls and its café, the department store, the tavern, cafés, snack bars, newsstand, souvenir stand and museum gift shop, 14 new items with pictures (follows B1568) | built, awaiting your check | Interiors realism pass | 2026-12-26 | Store.Counters, build_landmarks.py COUNTERS, ShopHours, Wardrobe | B1568, B1595 |
