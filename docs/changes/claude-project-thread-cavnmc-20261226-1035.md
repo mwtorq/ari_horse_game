@@ -1,0 +1,2 @@
+## backlog: Open
+| B1317 | Fifth pass on the horses: thin seam lines on plain coats | built, awaiting your check | Coordinator → breeds thread | 2026-12-26 | Thin outlines of the pinto patches still showed on the neck, barrel and legs of one-color coats, clearest on buckskins, palominos and grays; they are gone from about 100 coat pictures, with dapples, soot and markings kept; nine chestnut, bay, dun and gray coats that looked pink, red or blue in the game are now true colors (Dec 26) | B1316 |
