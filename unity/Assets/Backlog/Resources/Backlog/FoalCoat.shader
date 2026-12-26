@@ -101,18 +101,23 @@ Shader "Hidden/Backlog/FoalCoat"
                     float low = p.z + (vnoise(p * 9 + s) - 0.5) * 0.2 + n1 * 0.08;
                     float cover = whole > 0.5 ? 1 : (1 - head) * smoothstep(-0.03, 0.03, edge) * smoothstep(0.76, 0.81, low);
                     white = max(white, cover);
-                    float3 q = p * 13 + s, cell = floor(q);
+                    // Uneven spots, crowded here and sparse there, with a roan rim where dark and white hairs mix.
+                    float3 bend = float3(vnoise(p * 17 + s + 5), vnoise(p * 17 + s + 31), vnoise(p * 17 + s + 57)) - 0.5;
+                    float3 q = p * 13 + s + bend * 0.75, cell = floor(q);
                     float gap = 9;
                     for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++)
                     {
                         float3 k = cell + float3(x, y, z);
-                        if (hash(k + 23.3) >= 0.55) continue;
+                        if (hash(k + 23.3) >= 0.25 + 0.6 * vnoise(k * 0.35 + s * 0.1)) continue;
                         float3 o = float3(hash(k + 7.1), hash(k + 3.7), hash(k + 11.3));
-                        gap = min(gap, length(k + o - q) - 0.12 - 0.34 * pow(hash(k + 19.9), 1.5));
+                        float3 squash = 0.7 + 0.7 * float3(hash(k + 29.3), hash(k + 31.7), hash(k + 37.9));
+                        float big = hash(k + 19.9);
+                        gap = min(gap, length((k + o - q) * squash) - 0.07 - 0.42 * big * big);
                     }
-                    float spot = (1 - smoothstep(-0.07, 0.07, gap + n1 * 0.16)) * max(whole, 1 - leg);
+                    gap += (vnoise(p * 48 + s * 2) - 0.5) * 0.16 + n1 * 0.1 - 0.05;
+                    float where = max(whole, 1 - leg), spot = (1 - smoothstep(-0.05, 0.05, gap)) * where, rim = (1 - smoothstep(0.03, 0.17, gap)) * where;
                     c *= 1 - 0.45 * spot * step(0.5, white);
-                    white *= 1 - spot;
+                    white *= (1 - spot) * (1 - 0.28 * rim);
                 }
 
                 float3 hair = WHITE * pow(detail, 0.6);

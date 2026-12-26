@@ -116,6 +116,8 @@ namespace Backlog.EditorTools
                     cam.transform.position = Ground(mid) - fwd * 8.6f + Vector3.up * 1.5f;
                     cam.transform.LookAt(Ground(mid) + Vector3.up * 0.9f);
                     string file = $"foal-parents-{a.Replace(" ", "").ToLowerInvariant()}-{b.Replace(" ", "").ToLowerInvariant()}";
+                    Hooves(file + " as placed", made);
+                    foreach (var g in made) if (g != null) Ranch.RanchHoofIK.PoseNow(g);         // hooves fitted to the ground, as in the game
                     render(cam, Path.Combine(dir, file + ".png"));
                     Hooves(file, made);
                     // The same with the ground drawn to the pixel: shows whether hooves that seem to hang in the air
@@ -186,6 +188,7 @@ namespace Backlog.EditorTools
                         }
                         cam.transform.position = mid - fwd * (grown ? 8.4f : 5.2f) + Vector3.up * (grown ? 1.6f : 1.15f);
                         cam.transform.LookAt(mid + Vector3.up * (grown ? 0.9f : 0.5f));
+                        foreach (var g in made) if (g != null) Ranch.RanchHoofIK.PoseNow(g);
                         render(cam, Path.Combine(dir, file + (grown ? "" : "-newborn") + ".png"));
                         Hooves(file, made);
                     }
