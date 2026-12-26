@@ -620,6 +620,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - In the new style the sea city's domes show clean drawn blocks with no photo grit.
 - The sea city's coral grows as real reef coral: rose and ochre branching colonies with round tips, and boulder corals with winding ridges, on a natural rock.
   - Its kelp is giant kelp, with a ruffled blade at every joint of the stem.
+  - Its domes are roofed with overlapping scale tiles in sea greens and blues, with a little moss.
 - In the new style the tundra's snow lies in soft, pale drifts with wide blue-shaded hollows.
 - Work on the drawn style goes on (B449).
 

@@ -6047,6 +6047,9 @@ def export_mer():
                 shop_goods.mer_goods(g, kind, F=MER_FLOOR)
                 goods = g.finish(name + "_Goods")
             mer_boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+        if name.startswith("MerDome"):
+            import mer_tiles
+            mer_tiles.lay(ob)
         soften(ob, recalc=name in ("MerArch", "MerStable"))
         export([ob] + ([goods] if goods is not None else []), name, smooth=True)
     path = os.path.join(DATA, "colliders.json")
