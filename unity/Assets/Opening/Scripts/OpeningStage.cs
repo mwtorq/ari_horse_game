@@ -121,6 +121,7 @@ namespace Opening
 
             if (riderSource != null) rider = SeatRider(riderSource);
             if (rider != null) face = new OpeningFace(rider.gameObject);
+            HoldDetail(rider != null ? rider.gameObject : null);
             SaveAndLight();
             if (cam != null)
             {
@@ -203,8 +204,36 @@ namespace Opening
             }
         }
 
+        // The skin, hair and clothes she wears, held at full detail while the story films them close up (B1152): texture
+        // streaming may otherwise keep a smaller copy when its budget is short. Only what she has on, so a few MB.
+        readonly System.Collections.Generic.List<Texture2D> held = new System.Collections.Generic.List<Texture2D>();
+
+        void HoldDetail(GameObject figure)
+        {
+            if (figure == null || !Application.isPlaying) return;
+            foreach (var r in figure.GetComponentsInChildren<Renderer>())
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null) continue;
+                    foreach (int id in m.GetTexturePropertyNameIDs())
+                    {
+                        var t = m.GetTexture(id) as Texture2D;
+                        if (t == null || !t.streamingMipmaps || held.Contains(t)) continue;
+                        t.requestedMipmapLevel = 0;
+                        held.Add(t);
+                    }
+                }
+        }
+
+        void LetGoDetail()
+        {
+            foreach (var t in held) if (t != null) t.ClearRequestedMipmapLevel();
+            held.Clear();
+        }
+
         public void Dispose()
         {
+            LetGoDetail();
             RenderSettings.ambientMode = ambMode; RenderSettings.ambientSkyColor = ambSky;
             RenderSettings.ambientEquatorColor = ambEq; RenderSettings.ambientGroundColor = ambGround;
             RenderSettings.reflectionIntensity = reflInt; RenderSettings.fog = fog;

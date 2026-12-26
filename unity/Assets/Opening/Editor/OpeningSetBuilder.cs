@@ -530,6 +530,26 @@ namespace Opening.EditorTools
                     }
                     stage.face.Set(OpeningFace.Mood.Calm, 0f);
                 }
+                // On an upright phone that is short of memory (B1152): the texture limit at its strongest step, as RanchMemory
+                // sets it. The video, the prints on the wall and her clothes must stay sharp.
+                {
+                    int keepLimit = QualitySettings.globalTextureMipmapLimit;
+                    QualitySettings.globalTextureMipmapLimit = 4;
+                    try
+                    {
+                        foreach (var (s, name) in new[] { (OpeningStage.Shot.PhoneClose, "phone"), (OpeningStage.Shot.Face, "face"), (OpeningStage.Shot.Wide, "wide") })
+                        {
+                            if (stage.ui != null) { stage.ui.page = OpeningPhoneUI.Page.Video; stage.ui.since = 14f; stage.ui.alpha = 1f; }
+                            stage.Go(s, 0f);
+                            stage.Update(0f);
+                            if (stage.rider != null) stage.rider.Pose(0f);
+                            stage.Update(0f);
+                            Canvas.ForceUpdateCanvases();
+                            RenderBaked(cam, Path.Combine(dir, "opening-lowmem-" + name + ".png"), 968, 2250, stage.rider != null ? stage.rider.gameObject : null);
+                        }
+                    }
+                    finally { QualitySettings.globalTextureMipmapLimit = keepLimit; }
+                }
                 // Before and after for the level head (B1436): the phone-reading pose without the roll cap.
                 foreach (bool lvl in new[] { false, true })
                 {

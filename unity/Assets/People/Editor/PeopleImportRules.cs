@@ -10,7 +10,7 @@ namespace People.EditorTools
         const string ArtRoot = "Assets/People/Art/";
 
         // Bump when these rules change so a cached Library reimports the people art.
-        public override uint GetVersion() => 11;
+        public override uint GetVersion() => 12;
 
         void OnPreprocessTexture()
         {
@@ -23,6 +23,7 @@ namespace People.EditorTools
             // Memory caps: the whole cast loads with the one scene, and 2048 maps closed the app
             // at launch on iPad (build 50459208362). Color 1024, normal 512, small face parts 512.
             ti.maxTextureSize = SmallPart(file) ? 512 : 1024;
+            ti.ignoreMipmapLimit = IsRiderColor(assetPath);
             if (file.EndsWith("_nor"))
             {
                 ti.textureType = TextureImporterType.NormalMap;
@@ -53,6 +54,15 @@ namespace People.EditorTools
                 }
             }
             if (file.StartsWith("Print_")) ti.wrapMode = TextureWrapMode.Clamp;
+        }
+
+        /// <summary>The player's own skin, hair and clothes colors (B1152): always on screen, so the low-memory texture
+        /// limit leaves them alone (it turned the plaid shirt into a smear). They still stream, so clothes nobody
+        /// wears stay small in memory.</summary>
+        public static bool IsRiderColor(string path)
+        {
+            string file = Path.GetFileNameWithoutExtension(path);
+            return path.StartsWith(ArtRoot) && file.EndsWith("_col") && (file.StartsWith("RiderF_") || file.StartsWith("RiderM_"));
         }
 
         /// <summary>The townsfolk's MakeHuman hair (Tools/people/hair_strands.py): Cast_Hair_* and Name_Hair_col.</summary>
