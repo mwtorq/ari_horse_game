@@ -591,7 +591,7 @@ namespace People.EditorTools
         static readonly string[] CampWear =
         {
             "Male_Adult_04", "Male_Adult_05", "Male_Adult_08", "Male_Adult_12", "Delivery_Male_01", "Wood_Male_01",
-            "Female_Adult_04", "Female_Adult_07", "Female_Adult_09",
+            "Female_Adult_04", "Female_Adult_07",
         };
         static readonly string[] KeeperWear = { "Male_Adult_05" };
         static readonly string[] PoliceWear = { "Police_Male_01", "Security_Male_01" };
