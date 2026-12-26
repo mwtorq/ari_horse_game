@@ -337,6 +337,10 @@ namespace World.EditorTools
             return px;
         }
 
+        /// <summary>The copied land near the tower lies this far under the real ground. The city's asphalt is only 10 cm over
+        /// the ground, too little to tell apart from the deck: sand showed through the streets (build 3519).</summary>
+        const float UnderStreets = 0.6f;
+
         /// <summary>A square of land from its south-west corner, with a skirt hanging from its rim to hide the seams.</summary>
         static Mesh LandPiece(string name, float x0, float z0, float size, int quads, float skirt, bool dropSea)
         {
@@ -348,7 +352,7 @@ namespace World.EditorTools
                 for (int c = 0; c < side + 2; c++)
                 {
                     float x = x0 + (c - 2) * d, z = z0 + (r - 2) * d;
-                    h[r, c] = VistaHeight(x, z);
+                    h[r, c] = VistaHeight(x, z) - (d < 10f ? UnderStreets : 0f);
                     // Points this far apart would stand in front of the city's rock faces, which are always drawn: stay at their foot.
                     if (!dropSea && UnderBluff(x, z)) h[r, c] = Mathf.Min(h[r, c], GroundAt(Mathf.Min(x, meta.half - BluffDeep), Mathf.Min(z, meta.half - BluffDeep)));
                     if (r >= 2 && c >= 2 && r <= quads + 2 && c <= quads + 2) highest = Mathf.Max(highest, h[r, c]);
