@@ -46,7 +46,7 @@ Shader "World/Vista Solid"
                 o.positionWS.xyz = TransformObjectToWorld(v.positionOS.xyz);
                 o.positionCS = TransformWorldToHClip(o.positionWS.xyz);
                 float kind = floor(v.color.a * 255.0 + 0.5);
-                half3 paint = pow(abs(v.color.rgb), 2.2);
+                half3 paint = pow(abs(v.color.rgb), 2.2) * 1.4;        // as bright as the real ones beside them (build 2868)
                 o.color = kind >= 10.0 ? v.color.rgb * _VistaLeaf[(int)clamp(kind - 10.0, 0.0, 7.0)].rgb : paint;        // a tree's is plain shade
                 o.positionWS.w = kind == 1.0 ? 1.0 : 0.0;
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
@@ -79,7 +79,7 @@ Shader "World/Vista Solid"
                     half pane = step(f.x, 0.28h) * step(f.y, 0.3h);
                     half fade = saturate(1.6 - 2.2 * max(w.x, w.y));
                     half cover = lerp(0.33h, pane, fade);
-                    c = lerp(c, c * half3(0.42h, 0.47h, 0.55h), cover);
+                    c = lerp(c, c * half3(0.5h, 0.58h, 0.7h), cover);
                     half some = step(0.45, frac(sin(dot(floor(g), float2(12.9898, 78.233))) * 43758.5453));
                     lit = half3(0.9h, 0.62h, 0.3h) * (lerp(0.55h, some, fade) * cover * _VistaNight * 0.8h);
                 }

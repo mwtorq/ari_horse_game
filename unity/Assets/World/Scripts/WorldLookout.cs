@@ -107,13 +107,25 @@ namespace World
         }
 
         // ------------------------------------------------------------------ the lift
+        /// <summary>What the lift's button offers someone standing here: 1 up, -1 down, 0 no button. The build's lift
+        /// check (WorldLiftCheck) asks the same, and rides with the same <see cref="SetDown"/>.</summary>
+        public int LiftAt(Vector3 feet) => (feet - hallDoor).sqrMagnitude < DoorReach * DoorReach ? 1 : OnDeck(feet) ? -1 : 0;
+
+        /// <summary>Stands a body where the lift lets out, at the top or in the ticket hall.</summary>
+        public void SetDown(Transform who, CharacterController body, bool up)
+        {
+            if (body != null) body.enabled = false;             // a CharacterController ignores position changes while on
+            who.SetPositionAndRotation((up ? deckSpot : hallSpot) + Vector3.up * 0.05f, Quaternion.Euler(0f, up ? deckYaw : hallYaw, 0f));
+            if (body != null) body.enabled = true;
+            Physics.SyncTransforms();
+        }
+
         void OnGUI()
         {
             buttonShown = false;
             if (player == null) return;
-            var at = player.transform.position;
-            bool up = player.Mount == null && (at - hallDoor).sqrMagnitude < DoorReach * DoorReach;
-            bool down = player.Mount == null && OnDeck(at);
+            int way = player.Mount == null ? LiftAt(player.transform.position) : 0;
+            bool up = way > 0, down = way < 0;
             if ((up || down) && !riding && !WorldPanels.AnyOpen)
             {
                 if (style == null) style = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
@@ -138,7 +150,7 @@ namespace World
             riding = true;
             for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.6f) { fade = t; yield return null; }
             fade = 1f;
-            Carry(up ? deckSpot : hallSpot, up ? deckYaw : hallYaw);
+            Carry(up);
             if (up)
             {
                 // the far world is in before the doors open; a slow device opens them anyway after a few seconds
@@ -154,15 +166,11 @@ namespace World
             fade = 0f;
         }
 
-        void Carry(Vector3 spot, float yaw)
+        void Carry(bool up)
         {
-            var body = player.GetComponent<CharacterController>();
-            if (body != null) body.enabled = false;             // a CharacterController ignores position changes while on
-            player.transform.SetPositionAndRotation(spot + Vector3.up * 0.05f, Quaternion.Euler(0f, yaw, 0f));
-            if (body != null) body.enabled = true;
-            Physics.SyncTransforms();
-            player.SetSafeSpot(spot);                            // the drop is more than the safety net allows (see WorldPortal)
-            player.FaceArrival(yaw);
+            SetDown(player.transform, player.GetComponent<CharacterController>(), up);
+            player.SetSafeSpot(up ? deckSpot : hallSpot);        // the drop is more than the safety net allows (see WorldPortal)
+            player.FaceArrival(up ? deckYaw : hallYaw);
         }
 
         // ------------------------------------------------------------------ the far world

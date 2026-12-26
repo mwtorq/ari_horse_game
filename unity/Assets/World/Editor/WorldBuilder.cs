@@ -91,8 +91,10 @@ namespace World.EditorTools
             AssetDatabase.CreateFolder(Gen, "Prefabs");
 
             hq = DecodeHeights(Inflate(Data + "/height.bin"));
+            SoftenCorner();
             byte[] splat = Inflate(Data + "/splat.bin");
             float[] trees = ToFloats(Inflate(Data + "/trees.bin")).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
+            trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
             var layers = meta.layers.Select(MakeLayer).ToArray();
             var protos = meta.protos.Select(MakeTreePrefab).ToArray();
 
@@ -132,6 +134,8 @@ namespace World.EditorTools
             grassGrower = AddGrass(holder);
             BuildWater(holder);
             BuildEdges(holder);
+            try { BuildBluffs(holder); }                                // rock faces round the city (B1556)
+            catch (Exception e) { Debug.LogError("[World] bluffs FAIL, the city's edge stays plain ground: " + e); }
             try { WorldTown.Build(holder, ranchTerrain); }
             catch (Exception e) { Debug.LogError("[World] town and farms failed, the land is kept without them: " + e); }
             try { BuildVista(holder, splat, trees, layers); }          // the far world from the Observation Tower (B1520)
@@ -143,6 +147,7 @@ namespace World.EditorTools
             TryShot(() => FarTripCheck());
             TryShot(() => CaveWalkCheck());
             TryShot(() => EnterCheck());
+            TryShot(() => LiftCheck());
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
             else RunShots(shots);
             _ = scene;

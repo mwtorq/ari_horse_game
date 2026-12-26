@@ -220,7 +220,10 @@ namespace World.EditorTools
             for (int r = 0; r < side + 2; r++)
                 for (int c = 0; c < side + 2; c++)
                 {
-                    h[r, c] = VistaHeight(x0 + (c - 2) * d, z0 + (r - 2) * d);
+                    float x = x0 + (c - 2) * d, z = z0 + (r - 2) * d;
+                    h[r, c] = VistaHeight(x, z);
+                    // Points this far apart would stand in front of the city's rock faces, which are always drawn: stay at their foot.
+                    if (!dropSea && UnderBluff(x, z)) h[r, c] = Mathf.Min(h[r, c], GroundAt(Mathf.Min(x, meta.half - BluffDeep), Mathf.Min(z, meta.half - BluffDeep)));
                     if (r >= 2 && c >= 2 && r <= quads + 2 && c <= quads + 2) highest = Mathf.Max(highest, h[r, c]);
                 }
             if (dropSea && highest < -10f) return null;
@@ -732,6 +735,11 @@ namespace World.EditorTools
                 Outside("look-tv", tv + new Vector3(-30f, 2.2f, -118f), tv + new Vector3(0f, 58f, 0f), 62f);
                 Outside("look-tv-foot", tv + new Vector3(-10f, 1.9f, -36f), tv + new Vector3(0f, 9f, 0f), 60f);
                 Outside("look-both", foot + new Vector3(150f, 95f, -190f), (foot + tv) / 2f + Vector3.up * 55f, 50f);
+                // the rock bluffs round the city from the street, along them and at the corner (B1556)
+                Vector3 On(float x, float z, float up) => new Vector3(x, GroundAt(x, z) + up, z);
+                Outside("bluffs", On(3300f, 4432f, 1.8f), On(3420f, 4470f, 22f), 66f);
+                Outside("bluffs-corner", On(4240f, 4425f, 3f), On(4460f, 4460f, 40f), 66f);
+                Outside("bluffs-air", On(3000f, 4150f, 95f), On(2700f, 4490f, 60f), 60f);
                 cam.fieldOfView = 60f;
                 Shot("southwest-before", look.deckYaw, 6f);
                 if (!look.StillShow(cam, 1450f)) { Debug.LogError("[World] tower stills: vista FAIL"); return; }
