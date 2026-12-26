@@ -54,6 +54,15 @@ Shader "World/Vista Ground"
 
             half3 Layer(float k) { return SAMPLE_TEXTURE2D_LOD(_Strip, sampler_Strip, float2((k + 0.5) / 10.0, 0.5), 0).rgb; }
 
+            float Bump(float2 p)                                        // smooth noise, 0 to 1
+            {
+                float2 c = floor(p), f = p - c;
+                f = f * f * (3.0 - 2.0 * f);
+                float4 h = frac(sin(float4(dot(c, float2(12.99, 78.23)), dot(c + float2(1, 0), float2(12.99, 78.23)),
+                    dot(c + float2(0, 1), float2(12.99, 78.23)), dot(c + float2(1, 1), float2(12.99, 78.23)))) * 4375.85);
+                return lerp(lerp(h.x, h.y, f.x), lerp(h.z, h.w, f.x), f.y);
+            }
+
             half4 frag(Varyings i) : SV_Target
             {
                 half4 a = SAMPLE_TEXTURE2D(_LayersA, sampler_LayersA, i.uv);
@@ -62,6 +71,10 @@ Shader "World/Vista Ground"
                 red *= step(0.03h, red);                                // rounding, not red rock
                 half3 c = Layer(0) * a.x + Layer(1) * a.y + Layer(2) * a.z + Layer(3) * a.w
                         + Layer(4) * b.x + Layer(5) * b.y + Layer(7) * b.z + Layer(8) * b.w + Layer(9) * red;
+                // plain colors look like plastic from here: patches of lighter and darker ground, strongest on rock and snow
+                float2 m = i.uv * 9000.0;
+                float patches = Bump(m / 310.0) * 0.45 + Bump(m / 90.0) * 0.35 + Bump(m / 27.0) * 0.2;
+                c *= 1.0h + half((patches - 0.5) * (0.35 + 0.45 * saturate(b.z + b.w + red)));
                 half3 n = normalize(i.normalWS);
                 Light sun = GetMainLight();
                 half3 col = c * (sun.color * saturate(dot(n, sun.direction)) + SampleSH(n));

@@ -377,8 +377,10 @@ namespace World.EditorTools
             vista.trees = done.ToArray();
             vista.treeTile = names.ToArray();
 
-            // Past the edge: the map's own woods mirrored. The city lies by the edge, and its mirror image would be
-            // bare streets, so there the woods of the country 3 km further in stand instead.
+            // Past the edge: the map's own woods mirrored. The city and bare hills lie by the edge, and their mirror
+            // image would be empty, so there other wooded land of the map stands instead.
+            var wooded = Enumerable.Range(0, T * T).Where(i => by[i % T, i / T].Count > 2000 && by[i % T, i / T].Count < 3600).ToList();
+            if (wooded.Count == 0) wooded = Enumerable.Range(0, T * T).OrderByDescending(i => by[i % T, i / T].Count).Take(12).ToList();
             var past = new List<Mesh>();
             int mirrored = 0;
             for (int tz = -VistaRim; tz < T + VistaRim; tz++)
@@ -389,9 +391,11 @@ namespace World.EditorTools
                     if (Away(cx, cz) > VistaTreeReach) continue;
                     int sx = tx < 0 ? -1 - tx : tx >= T ? 2 * T - 1 - tx : tx, sz = tz < 0 ? -1 - tz : tz >= T ? 2 * T - 1 - tz : tz;
                     bool flipX = sx != tx, flipZ = sz != tz;
-                    if (by[sx, sz].Count < 500 && sx >= 10 && sz >= 10)
-                        sx = by[sx - 5, sz].Count > by[sx, sz - 5].Count ? sx - 5 : sx;
-                    if (by[sx, sz].Count < 500 && sz >= 10) sz -= 5;
+                    if (by[sx, sz].Count < 900 && VistaHeight(cx, cz) > 0f)
+                    {
+                        int pick = wooded[(int)(Chance(tx * 31 + tz * 977 + 5000) * wooded.Count)];
+                        sx = pick % T; sz = pick / T;
+                    }
                     float ox = -meta.half + sx * meta.tile, oz = -meta.half + sz * meta.tile;
                     float nx = -meta.half + tx * meta.tile, nz = -meta.half + tz * meta.tile;
                     var s = new SolidMesh();
@@ -399,7 +403,7 @@ namespace World.EditorTools
                     {
                         float u = trees[k] - ox, v = trees[k + 1] - oz;
                         float x = nx + (flipX ? meta.tile - u : u), z = nz + (flipZ ? meta.tile - v : v);
-                        float away = Away(x, z), share = TreeShare(away) * 0.8f;
+                        float away = Away(x, z), share = TreeShare(away) * 0.6f;
                         if (Chance(k + 1) >= share || s.verts.Count > 65000) continue;
                         AddTree(s, x, z, (int)trees[k + 2], trees[k + 3], trees[k + 4], away, share, k);
                         mirrored++;
@@ -451,7 +455,7 @@ namespace World.EditorTools
                 + string.Join(", ", shapes.Where(v => v.Value != null).Select(v => v.Key + (v.Value.flat ? " (flat)" : ":" + v.Value.rings.Count))));
         }
 
-        /// <summary>A building's outline at eleven heights and its wall and roof colors, or null for small things.</summary>
+        /// <summary>A building's outline from the ground up and its wall and roof colors, or null for small things.</summary>
         static Shape MeasureShape(Transform place)
         {
             var into = place.worldToLocalMatrix;
@@ -526,9 +530,10 @@ namespace World.EditorTools
             var ringAt = new List<(float y, Vector4 box)>();
             var xs = new List<(float v, float w)>();
             var zs = new List<(float v, float w)>();
-            for (int k = 0; k < levels; k++)
+            // the outline at one height; false where nothing crosses it
+            bool Cut(float y, out Vector4 box)
             {
-                float y = Mathf.Lerp(lo.y, hi.y, Mathf.Clamp(k / (levels - 1f), 0.015f, 0.99f));
+                box = default;
                 xs.Clear(); zs.Clear();
                 for (int t = 0; t < slot.Count; t++)
                 {
@@ -545,7 +550,7 @@ namespace World.EditorTools
                     xs.Add((p.x, w)); xs.Add((q.x, w));
                     zs.Add((p.z, w)); zs.Add((q.z, w));
                 }
-                if (xs.Count == 0) continue;
+                if (xs.Count == 0) return false;
                 // flagpoles, signs and wires make up almost none of the cut's length, so they don't count
                 Vector2 Span(List<(float v, float w)> l)
                 {
@@ -558,7 +563,32 @@ namespace World.EditorTools
                     return new Vector2(from, Mathf.Max(from, to));
                 }
                 Vector2 sx = Span(xs), sz = Span(zs);
-                ringAt.Add((y, new Vector4(sx.x, sx.y, sz.x, sz.y)));
+                box = new Vector4(sx.x, sx.y, sz.x, sz.y);
+                return true;
+            }
+            float Apart(Vector4 a, Vector4 b)
+            {
+                var d = a - b;
+                return Mathf.Max(Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y)), Mathf.Max(Mathf.Abs(d.z), Mathf.Abs(d.w)));
+            }
+            float loose = 0.03f * Mathf.Max(hi.x - lo.x, hi.z - lo.z) + 0.1f;
+            // where the outline changes between two cuts, cut between them again: a flat roof with a smaller part on
+            // top becomes a step, and a pitched roof stays a slope
+            void Between(float y0, Vector4 b0, float y1, Vector4 b1, int deep)
+            {
+                if (deep == 0 || Apart(b0, b1) < loose) return;
+                float y = (y0 + y1) / 2f;
+                if (!Cut(y, out var b)) return;
+                Between(y0, b0, y, b, deep - 1);
+                ringAt.Add((y, b));
+                Between(y, b, y1, b1, deep - 1);
+            }
+            for (int k = 0; k < levels; k++)
+            {
+                float y = Mathf.Lerp(lo.y, hi.y, Mathf.Clamp(k / (levels - 1f), 0.015f, 0.99f));
+                if (!Cut(y, out var box)) continue;
+                if (ringAt.Count > 0) Between(ringAt[ringAt.Count - 1].y, ringAt[ringAt.Count - 1].box, y, box, 5);
+                ringAt.Add((y, box));
             }
             if (ringAt.Count < 2) return null;
 
@@ -572,7 +602,9 @@ namespace World.EditorTools
                 float area = n.magnitude;
                 if (area < 1e-6f) continue;
                 float up = Mathf.Abs(n.y) / area;
-                var box = ringAt[Mathf.Clamp(Mathf.RoundToInt((mid.y - lo.y) / (hi.y - lo.y) * (ringAt.Count - 1)), 0, ringAt.Count - 1)].box;
+                int at = 0;
+                while (at < ringAt.Count - 1 && ringAt[at + 1].y < mid.y) at++;
+                var box = ringAt[at].box;
                 if (up < 0.4f)
                 {
                     float gap = Mathf.Min(Mathf.Min(Mathf.Abs(mid.x - box.x), Mathf.Abs(box.y - mid.x)), Mathf.Min(Mathf.Abs(mid.z - box.z), Mathf.Abs(box.w - mid.z)));
@@ -588,12 +620,10 @@ namespace World.EditorTools
             shape.windows = tall > 9f && VistaWindows.IsMatch(place.name);
 
             // drop the rings that lie on the line between their neighbors
-            float loose = 0.03f * Mathf.Max(hi.x - lo.x, hi.z - lo.z) + 0.1f;
             for (int i = ringAt.Count - 2; i > 0; i--)
             {
                 float f = Mathf.InverseLerp(ringAt[i - 1].y, ringAt[i + 1].y, ringAt[i].y);
-                var d = Vector4.Lerp(ringAt[i - 1].box, ringAt[i + 1].box, f) - ringAt[i].box;
-                if (Mathf.Max(Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y)), Mathf.Max(Mathf.Abs(d.z), Mathf.Abs(d.w))) < loose) ringAt.RemoveAt(i);
+                if (Apart(Vector4.Lerp(ringAt[i - 1].box, ringAt[i + 1].box, f), ringAt[i].box) < loose) ringAt.RemoveAt(i);
             }
             foreach (var (y, box) in ringAt) { shape.heights.Add(y); shape.rings.Add(box); }
             shape.heights[0] = lo.y;
