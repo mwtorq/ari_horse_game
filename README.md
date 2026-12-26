@@ -976,6 +976,7 @@ Use those only for testing a branch.
 - **Half seat at the gallop**: at a flat gallop and over a jump the rider rises just clear of the saddle and folds forward from the hips, weight in the stirrups; at a canter she sits.
 - **Canter seat**: at a canter the rider sits deep in the saddle and her hips swing with the horse's rocking back, the pelvis rolling about 6 degrees forward and back in each stride while her shoulders stay quiet and upright.
 - **Hard halt**: pulled up to a halt from a canter or gallop, the horse sits down on its hocks with its hind legs planted under it and stops in about a second, then steps up square; the rider sits deep with her shoulders back.
+- **Down in the saddle:** every rider, yours and the townsfolk's, sits in the dip of the saddle on every breed and stays there as the horse moves.
 - **Feet in the stirrups, hands on the reins and a straight head**: the stirrup irons hang at the rider's reach on both saddles and her feet rest in them on every breed, her hands hold the reins just above the withers, thumbs on top and fingers closed, with elbows bent at her sides (the reins run from the bit along the neck into her fists and loop over the withers, slack at a halt and in light contact at speed, and her hands follow the nod of the horse's head;
   - she turns her head and shoulders to look into each turn),
   - and the horse carries its head straight (at a halt it stands quietly, head ahead, instead of swinging it far round to each side) at every gait, turning it only a little into turns.
