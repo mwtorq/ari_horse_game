@@ -189,7 +189,7 @@ namespace Pets.EditorTools
                     var t = house.transform;
                     // The same way HouseShots looks at the rooms (Blender x, y, z is -x, z, -y here).
                     Look(t, new Vector3(1.4f, 2.1f, 3.1f), new Vector3(3f, 0.9f, -1.4f), 72f, "pets-home-living");
-                    Look(t, new Vector3(2.5f, 2.0f, -0.5f), new Vector3(3.1f, 0.6f, -2.3f), 62f, "pets-home-fire");
+                    Look(t, new Vector3(3.5f, 2.3f, -1.35f), new Vector3(3f, 0.72f, -2.115f), 62f, "pets-home-fire");
                     Look(t, new Vector3(-2.2f, 1.9f, -2.6f), new Vector3(-4.6f, 0.9f, -1f), 62f, "pets-home-kitchen");
                     Look(t, new Vector3(-1.7f, 4.7f, 1.4f), new Vector3(-4f, 3.5f, 2.2f), 66f, "pets-home-bedroom");
                     UnityEngine.Object.DestroyImmediate(made);
