@@ -129,6 +129,9 @@ namespace Ranch.EditorTools
                 try { Jobs.EditorTools.JobsBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B748
                 catch (Exception e) { Debug.LogWarning("[Jobs] shots failed: " + e); }
                 Fresh(scene);
+                try { Pets.EditorTools.PetsBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B1718
+                catch (Exception e) { Debug.LogWarning("[Pets] shots failed: " + e); }
+                Fresh(scene);
                 try { Theater.EditorTools.TheaterBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B731
                 catch (Exception e) { Debug.LogWarning("[Theater] shots failed: " + e); }
                 Fresh(scene);

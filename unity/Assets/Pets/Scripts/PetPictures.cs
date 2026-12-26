@@ -1,0 +1,139 @@
+using System.Collections;
+using System.Collections.Generic;
+using Ranch;
+using UnityEngine;
+
+namespace Pets
+{
+    /// <summary>Pictures of pets for the adoption book and your list of pets, taken the way Economy.Portraits takes the
+    /// horses': the pet stands far out of sight on its own layer and a camera that sees only that layer photographs it.</summary>
+    public class PetPictures : MonoBehaviour
+    {
+        const int Size = 384, Keep = 12, Layer = 31;
+        static readonly Vector3 Studio = new Vector3(6000f, 2400f, 6040f);
+
+        static PetPictures instance;
+        readonly Dictionary<string, RenderTexture> done = new Dictionary<string, RenderTexture>();
+        readonly List<string> order = new List<string>();
+        readonly List<(string key, PetInfo pet)> queue = new List<(string, PetInfo)>();
+        bool busy;
+
+        static string KeyOf(PetInfo p) => p.Body + "|" + p.Coat.picture;
+
+        /// <summary>The pet's picture, or null while it is being taken.</summary>
+        public static Texture For(PetInfo pet)
+        {
+            if (!Application.isPlaying) return Still(pet);
+            if (instance == null)
+            {
+                var p = FindFirstObjectByType<RanchPlayer>();
+                if (p == null) return null;
+                instance = p.gameObject.AddComponent<PetPictures>();
+            }
+            string key = KeyOf(pet);
+            if (instance.done.TryGetValue(key, out var t) && t != null) return t;
+            foreach (var q in instance.queue) if (q.key == key) return null;
+            instance.queue.Add((key, pet.Copy()));
+            if (instance.queue.Count > 6) instance.queue.RemoveAt(0);         // flicking through the book: the newest first
+            return null;
+        }
+
+        void Update()
+        {
+            if (busy || queue.Count == 0) return;
+            var job = queue[queue.Count - 1];
+            queue.RemoveAt(queue.Count - 1);
+            StartCoroutine(Shoot(job.key, job.pet));
+        }
+
+        static GameObject Set(PetInfo pet, out Camera cam)
+        {
+            cam = null;
+            var stand = new GameObject("PetPictureStand");
+            stand.transform.position = Studio;
+            var actor = PetMaker.Make(pet, stand.transform);
+            if (actor == null) return stand;
+            actor.enabled = false;
+            actor.motion.Set(pet.Cat ? "Sit" : "Happy", 0.4f);
+            foreach (var t in stand.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layer;
+            foreach (var r in stand.GetComponentsInChildren<SkinnedMeshRenderer>()) r.updateWhenOffscreen = true;
+            var camGo = new GameObject("PetPictureCamera");
+            camGo.transform.SetParent(stand.transform, false);
+            cam = camGo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.42f, 0.44f, 0.40f);
+            cam.cullingMask = 1 << Layer;
+            cam.fieldOfView = 24f;
+            cam.nearClipPlane = 0.05f;
+            cam.farClipPlane = 20f;
+            cam.allowHDR = false;
+            cam.depth = -50f;
+            float h = actor.Height, l = actor.Length;
+            float reach = Mathf.Max(h * 0.62f, l * 0.5f) * 1.12f;
+            var middle = new Vector3(0f, h * 0.5f, 0f);
+            var view = new Vector3(0.62f, 0.2f, 0.85f).normalized;
+            camGo.transform.position = Studio + middle + view * (reach / Mathf.Tan(12f * Mathf.Deg2Rad));
+            camGo.transform.LookAt(Studio + middle);
+            var lamp = new GameObject("PetPictureLight").AddComponent<Light>();
+            lamp.transform.SetParent(stand.transform, false);
+            lamp.transform.rotation = Quaternion.LookRotation(new Vector3(-0.35f, -0.6f, -0.75f));
+            lamp.type = LightType.Directional;
+            lamp.intensity = 0.9f;
+            lamp.cullingMask = 1 << Layer;
+            lamp.shadows = LightShadows.None;
+            return stand;
+        }
+
+        IEnumerator Shoot(string key, PetInfo pet)
+        {
+            busy = true;
+            var stand = Set(pet, out var cam);
+            if (cam != null)
+            {
+                var rt = new RenderTexture(Size, Size, 16) { name = "Pet " + key, antiAliasing = 2 };
+                cam.targetTexture = rt;
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                cam.targetTexture = null;
+                done[key] = rt;
+                order.Add(key);
+                while (order.Count > Keep)
+                {
+                    if (done.TryGetValue(order[0], out var old) && old != null) { old.Release(); Destroy(old); }
+                    done.Remove(order[0]);
+                    order.RemoveAt(0);
+                }
+            }
+            Destroy(stand);
+            busy = false;
+        }
+
+        void OnDestroy()
+        {
+            foreach (var t in done.Values) if (t != null) { t.Release(); Destroy(t); }
+            done.Clear();
+            if (instance == this) instance = null;
+        }
+
+        // The editor's stills have no frames to wait for: the picture is taken on the spot, once.
+        static readonly Dictionary<string, Texture> stills = new Dictionary<string, Texture>();
+        static Texture Still(PetInfo pet)
+        {
+            string key = KeyOf(pet);
+            if (stills.TryGetValue(key, out var t) && t != null) return t;
+            var stand = Set(pet, out var cam);
+            if (cam != null)
+            {
+                var rt = new RenderTexture(Size, Size, 16) { name = "Pet " + key };
+                cam.targetTexture = rt;
+                var was = RenderTexture.active;
+                cam.Render();
+                cam.targetTexture = null;
+                RenderTexture.active = was;
+                stills[key] = t = rt;
+            }
+            DestroyImmediate(stand);
+            return t;
+        }
+    }
+}
