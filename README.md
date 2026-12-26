@@ -1276,6 +1276,7 @@ Use those only for testing a branch.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
 - **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.
+  - The coins, gems and level at the top of the screen hide behind an open panel too, and the build fails if any screen draws over another screen's panel.
   - That holds for the Horses list, Training and the world map too, and the Menu button hides with the rest (B1441).
   - The Tasks list scrolls above its Close button, so Close never covers its last lines (B1442).
   - The Memory page has a solid backdrop, readable words and full-size leather buttons on every phone, and names the system it runs on (B1448).

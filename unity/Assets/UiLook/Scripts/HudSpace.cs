@@ -70,7 +70,7 @@ namespace HorseChapter.UiLook
                 // not make those count as the panel's own (B1441: buttons showed behind Horses and Training).
                 // A drawing pass that drew no panel means the panel closed.
                 if (panelsBuilding.Count > 0 || lastType == EventType.Repaint) { panels.Clear(); panels.AddRange(panelsBuilding); }
-                panelsBuilding.Clear(); depthsBuilding.Clear();
+                panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear();
                 if (type == EventType.Repaint) drawnHidden.Clear();
                 lastType = type; moved.Clear(); written.Clear(); shifted.Clear();
             }
@@ -81,11 +81,18 @@ namespace HorseChapter.UiLook
             moved.Clear(); written.Clear(); shifted.Clear();
         }
 
+        /// <summary>CI panel stills: the screen drawing now (0 in the game), and the screens that drew a panel. In the
+        /// game IMGUI gives no way to tell screens apart but their GUI.depth, so a panel's screen must be in front.</summary>
+        public static int Drawer;
+        public static string DrawerName = "";
+        public static readonly HashSet<int> PanelDrawers = new HashSet<int>();
+        static readonly List<int> drawersBuilding = new List<int>();
+
         /// <summary>Editor HUD stills: forget everything and start a frame drawn by hand.</summary>
-        public static void BeginStill() { InList = 0; drawnHidden.Clear(); panels.Clear(); panelsBuilding.Clear(); depthsBuilding.Clear(); buttons.Clear(); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); frame = Time.frameCount; }
+        public static void BeginStill() { PanelDrawers.Clear(); InList = 0; drawnHidden.Clear(); panels.Clear(); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); frame = Time.frameCount; }
 
         /// <summary>Editor HUD stills: the buttons found by the first pass count for the second.</summary>
-        public static void NextPass() { panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear(); depthsBuilding.Clear(); buttons.Clear(); buttons.AddRange(building); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); }
+        public static void NextPass() { panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); buttons.AddRange(building); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); }
 
         /// <summary>Lists open now (RanchHud.BeginScroll / EndScroll). Their rows are drawn in the list's own
         /// coordinates, so they are neither moved nor hidden by screen place (the theater horse list drew empty).</summary>
@@ -269,7 +276,10 @@ namespace HorseChapter.UiLook
             {
                 var p = panelsBuilding[i];
                 var near = new Rect(p.x - m, p.y - m, p.width + m * 2f, p.height + m * 2f);
-                if (near.Contains(r.min) && near.Contains(r.max) && depth <= depthsBuilding[i]) return false;
+                if (!near.Contains(r.min) || !near.Contains(r.max) || depth > depthsBuilding[i]) continue;
+                // CI panel stills: another screen's words or icons drawn as if they were this panel's own.
+                if (Drawer != 0 && drawersBuilding[i] != 0 && drawersBuilding[i] != Drawer && PassType == EventType.Repaint) Note(DrawerName + " draws over an open panel", r);
+                return false;
             }
             HiddenCount++;
             if (Ranch.RanchHud.WatchLabel != null) Why = $"panels {panels.Count}, this pass {panelsBuilding.Count} [{string.Join("; ", panelsBuilding)}] depths [{string.Join(",", depthsBuilding)}], depth now {depth}";
@@ -297,7 +307,7 @@ namespace HorseChapter.UiLook
             float share = r.width * r.height / Mathf.Max(1f, GameScreen.width * GameScreen.height);
             // Up to nearly the whole screen (the Horses list fills most of an upright phone, B1441); a box over all
             // of it is a fade, not a panel.
-            if (share >= 0.15f && share < 0.985f && !panelsBuilding.Contains(r)) { panelsBuilding.Add(r); depthsBuilding.Add(Depth); }
+            if (share >= 0.15f && share < 0.985f && !panelsBuilding.Contains(r)) { panelsBuilding.Add(r); depthsBuilding.Add(Depth); drawersBuilding.Add(Drawer); if (Drawer != 0) PanelDrawers.Add(Drawer); }
         }
 
         // A box that every button it touches lies wholly inside, with room to spare, is a small panel (the

@@ -9,6 +9,7 @@ SpeechBubble). This fails the build when game code goes around them:
     GUIStyle.none for a picture-only button),
   - a font other than GameFont (LegacyRuntime.ttf, an OS font, a Resources font, a .font = that isn't GameFont),
   - Screen.width / height / safeArea / dpi read directly (use GameScreen, B706),
+  - a screen that opens a panel (RanchHud.PanelWidth / Centered) without setting GUI.depth, so the HUD can draw over it,
   - a texture baker in unity/Tools that letters with a system font instead of the repo's Signika.
 Usage: python3 -I ui_style_check.py <repo root>.  Exit 1 with ::error lines when something breaks the rule.
 """
@@ -44,6 +45,24 @@ for dirpath, _, files in os.walk(assets):
             for rx, why, allowed in RULES:
                 if rx.search(code) and rel not in allowed:
                     errors.append((rel, n, why))
+
+# A panel's screen sets GUI.depth in front of the HUD while it is open (B1431), in any file of the same partial class.
+panels, fronts = {}, set()
+for dirpath, _, files in os.walk(assets):
+    for f in files:
+        if not f.endswith(".cs") or f == "RanchHud.cs" or "Editor" in dirpath.split(os.sep):
+            continue
+        path = os.path.join(dirpath, f)
+        key = os.path.join(dirpath, f.split(".")[0])
+        for n, line in enumerate(open(path, encoding="utf-8", errors="replace"), 1):
+            code = line.split("//", 1)[0]
+            if re.search(r"\bGUI\.depth\s*=", code):
+                fronts.add(key)
+            if re.search(r"\bRanchHud\.(PanelWidth|Centered)\s*\(", code):
+                panels.setdefault(key, (os.path.relpath(path, os.path.join(root, "unity")).replace(os.sep, "/"), n))
+for key, (rel, n) in sorted(panels.items()):
+    if key not in fronts:
+        errors.append((rel, n, "opens a panel but never sets GUI.depth; set it negative while the panel is open and 0 when closed, so the coins and buttons of the HUD can't draw over it"))
 
 # Texture bakers: system fonts are allowed only for shop goods packaging (product labels are art, not game text).
 for dirpath, _, files in os.walk(tools):
