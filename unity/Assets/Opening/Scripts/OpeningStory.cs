@@ -1332,6 +1332,7 @@ namespace Opening
             }
 
             if (Event.current.type == EventType.MouseDown) tapped = true;
+            if (PcPlay.PcInput.Advance()) { if (fullPhoto != null) fullPhoto = null; else tapped = true; }      // Space or Enter on a PC (B1701)
         }
 
         /// <summary>Soft motes of light drifting up across the view (no particle module in this project).</summary>

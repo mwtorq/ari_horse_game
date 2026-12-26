@@ -303,6 +303,36 @@
   },
   {
    "model": "LM_Cinema",
+   "text": "BISCUIT AND THE",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "EXIT",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "EXIT",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_Cinema",
    "text": "EXIT",
    "ink": "t_white",
    "back": "t_green",
@@ -372,6 +402,16 @@
   },
   {
    "model": "LM_Cinema",
+   "text": "PICKLE GOES",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_Cinema",
    "text": "REFRESHMENTS",
    "ink": "t_red",
    "back": "t_white",
@@ -379,6 +419,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 6.39
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "RUNAWAY CARROT",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
   },
   {
    "model": "LM_Cinema",
@@ -392,23 +442,23 @@
   },
   {
    "model": "LM_Cinema",
-   "text": "SCREEN  A",
-   "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.2,
+   "text": "SCREEN A",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.58
   },
   {
    "model": "LM_Cinema",
-   "text": "SCREEN  B",
-   "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.2,
+   "text": "SCREEN B",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.58
   },
   {
    "model": "LM_Cinema",
@@ -419,6 +469,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 6.39
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "TO THE MOON",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
   },
   {
    "model": "LM_CityArena",

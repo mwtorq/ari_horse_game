@@ -56,6 +56,28 @@ namespace Ranch.EditorTools
             Finish(BuildPipeline.BuildPlayer(options), output);
         }
 
+        /// <summary>
+        /// The Windows PC version (B1701): the same generated scene and settings again, as a folder with the game's
+        /// .exe to unzip and play. Played with keyboard and mouse or a gamepad (Assets/Pc).
+        /// </summary>
+        public static void BuildWindows()
+        {
+            string output = Arg("-customBuildPath") ?? "../build/StandaloneWindows64/AHorseChapter.exe";
+            if (!output.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) output += ".exe";
+            string scene = PrepareScene();
+            ConfigurePlayer();
+            PcPlay.EditorTools.PcBuild.Configure(BundleId);
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { RanchBootScene.Make(), scene },   // a loading screen first (B1400)
+                locationPathName = output,
+                target = BuildTarget.StandaloneWindows64,
+                targetGroup = BuildTargetGroup.Standalone,
+                options = BuildOptions.None,
+            };
+            Finish(BuildPipeline.BuildPlayer(options), output);
+        }
+
         static void Finish(BuildReport report, string output)
         {
             Debug.Log($"[Ranch] build {report.summary.result}: {report.summary.totalSize} bytes, {report.summary.totalErrors} errors -> {output}");
@@ -65,7 +87,7 @@ namespace Ranch.EditorTools
             }
         }
 
-        /// <summary>Everything both platforms share before the player is built: the generated scene, the stills
+        /// <summary>Everything the platforms share before the player is built: the generated scene, the stills
         /// this build asks for, the memory report and the land streaming step. Returns the scene's path.</summary>
         static string PrepareScene()
         {
