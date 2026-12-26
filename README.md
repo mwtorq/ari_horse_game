@@ -213,7 +213,7 @@ Each sport has a venue out in the countryside, with a host:
   - the Courthouse (a wood-panelled, marble-floored Hall of Justice with a statue of Justice, tall windows and portraits of past judges, a wood-panelled courtroom with tall windows, flags, a clock, the judge's bench and gavel, jury box and gallery, and the clerk's office),
   - St. Mary's Cathedral (walk in under the rose window: worn stone flag floors, dressed stone walls with string courses and shafts between stained glass in every window, saints in niches, a stone font, pews down a red aisle under candle chandeliers, the altar up three steps, a pulpit, organ pipes and candles),
   - the Grand Theater (a foyer with a box office, a bar, wood wainscot with a gilt rail, white pilasters, gilt mirrors, wall sconces, velvet ropes, posters and the doors "to the house"),
-  - the Opera House (a glass foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
+  - the Opera House (a foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
   - the Observation Tower (the tallest landmark in the game at 240 meters, a round fluted tower of pale dressed stone that steps in three times on its way up to a stepped, battlemented crown with a lantern and a flag, with a round glass ticket hall behind a stone arcade at its foot, with photos of the view and a roped way to the lift, which carries you up to an open viewing deck 212 meters high, above every other roof),
   - the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the marked pitch with its netted goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
   - the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall;
@@ -278,6 +278,17 @@ Each sport has a venue out in the countryside, with a host:
   - The bank, department store, Union Station, Westgate Mall and City Hall are lit like real rooms: on 4 GB and larger devices their main lamp casts soft shadows, and their floors darken softly toward the walls and corners and under counters, desks, benches, pews and fountains.
   - In all five, warm light fades smoothly, with no rings, onto the walls around the sconces, onto the floors and ceilings around the chandeliers, pendants and globe lamps, onto the desks under the banker's lamps, and onto the floor and the softly lit ceiling around the department store's ceiling panels (the bank, City Hall, Union Station and the mall have softly lit ceilings too) and the mall's light strips, and onto the mall's concourse in front of each lit shop window.
   - Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only three lamps.
+  - St. Mary's Cathedral is honey sandstone with a deep pointed doorway, a tracery rose window, stepped buttresses, wooden belfry louvers and two ribbed spires with gold crosses.
+  - The Opera House is rose and cream with arched windows, fanlights over its three doors, a balustrade and a green copper dome with gilt ribs.
+  - The City Stadium has open concourses behind brick parapets and tall piers, club banners, a brick gate under the stadium's name, and a white roof hung from masts.
+  - The Market Hall has a brick gateway with its name and a clock, glazed gable ends, curved iron brackets and a vent along the ridge.
+  - Union Station has stone corners, arched windows, a clock tower with an arched stone door and a glazed iron canopy, and fan windows in its round ends.
+  - Westgate Mall has a row of shop windows under striped awnings, and a tall glazed entrance between stone pylons with its name above.
+  - The Convention Center has white steel fins along its glass, event banners and a wide canopy on slanted white legs with its name on top.
+  - The Courthouse is white stone outside, with fluted columns under a true gable, tall windows on every side and a green copper dome on a ring of windows.
+  - The City Museum is warm dressed stone with eight columns, show banners, arched windows down its sides and a railed terrace.
+  - The Public Library is red brick with white stone corners, arched windows, a columned porch carrying its name and a low green dome.
+  - The Police Station is red brick over a grooved stone street floor, with sash windows and a stone porch with blue lamps.
   - From the street the arena stables have big braced doors slid open on a rail, windows with green shutters and flower boxes, a stone foot, straw bales, a trough and two cupolas with weathervanes.
   - The arena stables have heavy timber posts and ceiling joists, braced stall fronts with kick boards and a ladder up to the hay loft.
   - Their saddle pads drape down both sides of each saddle with a white edge, under leather flaps.
@@ -399,7 +410,7 @@ Each sport has a venue out in the countryside, with a host:
   - You can sit in every seat in the courtroom, from the public pews to the judge's chair.
   - The clerk's office next door has a panelled counter with a marble top and windows lettered RECORDS, PERMITS and DEEDS, each with a clerk behind it, filing cabinets, shelves of bound records, a writing table and a notice board.
   - Its statue of Justice is a robed marble figure, blindfolded in gold, holding up brass scales and a sword point down, on a plinth with a JUSTICE plate.
-  - The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
+  - In the Public Library a green runner leads from the doors to the loans desk.
   - The Opera House foyer has a marble floor with small walnut diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
   - The runner stops short of the walnut diamonds, so each one shows whole beside its edge.
   - Its marble has pale joints, and the runner has a walnut border, a second gilt line and walnut lozenges outlined in gilt.
