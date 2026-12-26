@@ -60,6 +60,7 @@ Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `pref
 
 | ID | Title | Status | Source | Date | Detail | Related |
 |----|-------|--------|--------|------|--------|---------|
+| B1676 | Every build after the adobe homes came out with no towns, land or city | built, awaiting your check | World thread, from run 51970929953 (build 3322) | 2026-12-26 | PR 1272 listed the material name `t_adobe` a second time (the Old Mission's brick already had it), so the world failed to build and the build still passed. The desert homes' plaster is now `t_earth`, a missing world fails the build, and a one-minute check fails any PR with a repeated key in a C# table. | B1658, B1014 |
 | B1668 | No Gull Harbor house stands in the water | open | User → coordinator | 2026-12-26 | User, 10:17 AM CST, with a photo: "Gull Harbor house in water". The houses move onto dry land, and a check stops any building from standing in water. | B1111, B1669 |
 | B1669 | Gull Harbor and every other ring-shaped town is laid out on streets like a small town | open | User → coordinator | 2026-12-26 | User, 10:17 AM CST: "Gull Harbor should be arranged like a tiny town not a circle like we originally did for towns" and "Fix all towns not yet fixed in this way". | B1479, B1668 |
 | B1670 | Swimmers no longer get stuck in low spots at the Sunken Ship | open | User → coordinator | 2026-12-26 | User, 10:12 AM CST: "getting stuck in certain low spots when swimming at sunken ship". The low spots are opened up, with a check for new ones. | B1524, B1569 |
