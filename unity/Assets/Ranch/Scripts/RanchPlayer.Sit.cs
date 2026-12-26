@@ -193,7 +193,7 @@ namespace Ranch
             swingBehind = true;
         }
 
-        void StandUp()
+        public void StandUp()
         {
             if (!sitting) return;
             sitting = false;
