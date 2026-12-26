@@ -203,6 +203,7 @@ namespace CityLife.EditorTools
             cl.walkers = BuildWalkers(life.transform);
             int kids = PlayKids(world);
             int moved = OffTheStreets(cl);
+            BusRideShots.Check(cl);
             Debug.Log($"[CityLife] street map: {blocks.Count} blocks, {cl.nodes.Length} crossings, {cl.segA.Length} streets ({blockedStreets} streets blocked by buildings or joined blocks), " +
                       $"{cl.corners.Length} sidewalk corners, {walks.Count(w => !w.cross)} sidewalk sides, {walks.Count(w => w.cross)} street crossings; " +
                       $"{cl.cars.Length} cars and buses, {cl.walkers.Length} walkers, {zones} city sound zones, {shelters} bus shelters, {kids} children and parents at the park, library and museum; road y {roadY:0.00}, sidewalk y {walkY:0.00}");
@@ -1144,7 +1145,8 @@ namespace CityLife.EditorTools
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
             var cam = Camera.main;
             if (cl == null || cam == null || cl.nodes.Length == 0) { Debug.Log("[CityLife] stills skipped"); return; }
-            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png", "city-life-bus.png", "city-life-shelter.png", "city-life-kids.png", "city-life-kids-before.png", "city-life-swings.png" };
+            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png", "city-life-bus.png", "city-life-shelter.png", "city-life-kids.png", "city-life-kids-before.png", "city-life-swings.png",
+                "city-life-ride-before.png", "city-life-ride-button.png", "city-life-ride-list.png", "city-life-ride-outside.png", "city-life-ride-window.png" };
             if (!names.Any(n => Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, n)))) return;
             // The crossing nearest the city center with streets on all four sides.
             int node = -1; float best = float.MaxValue;
@@ -1324,6 +1326,7 @@ namespace CityLife.EditorTools
                     cam.transform.LookAt(curb + r * 1.5f - d * 2f + Vector3.up * 1.3f);
                     Render(render, cam, dir, names[4]);
                     NightStill(render, cam, dir, shotBus);
+                    BusRideShots.Take(cl, cam, dir, shotBus, bi);
                 }
                 // Children at play on the lawn north of the Central Park Pavilion, with and without them (B1416).
                 var kids = GameObject.Find(KidsRoot);
