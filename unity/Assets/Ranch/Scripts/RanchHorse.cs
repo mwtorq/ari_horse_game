@@ -170,6 +170,9 @@ namespace Ranch
         {
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
+                // The other sets and the martingale only come off here: the tack room (Backlog.BarnChores) puts on the
+                // set this horse wears, and all of them at once would lie on top of each other.
+                if (on && (r.gameObject.name.StartsWith("Tack_") || r.gameObject.name == "Martingale")) continue;
                 var mats = r.sharedMaterials;
                 if (mats.Length == 0) continue;
                 bool allTack = true;
@@ -314,6 +317,8 @@ namespace Ranch
         public float JumpWindow => CleanWindow * (Needs != null ? Needs.JumpFactor : 1f) * jumpBoost;
         /// <summary>Counts jumps taken at a RanchJump; LastJumpClean and LastJumpError describe the latest.</summary>
         public int JumpsTaken { get; private set; }
+        /// <summary>The fence of the latest jump.</summary>
+        public RanchJump LastJump { get; private set; }
         public bool LastJumpClean { get; private set; }
         /// <summary>Meters from the ideal takeoff: positive took off too early, negative too late.</summary>
         public float LastJumpError { get; private set; }
@@ -350,6 +355,7 @@ namespace Ranch
                 LastJumpTimed = asked;
                 if (LastJumpClean && asked && Ridden && Needs != null) Needs.TrainJumping(0.012f);
                 knockAt = LastJumpClean ? null : JumpAhead;
+                LastJump = JumpAhead;
                 JumpsTaken++;
             }
             // A clean jump visibly clears the top rail (user, Dec 23: "clearly jump over them if you don't knock
@@ -636,7 +642,23 @@ namespace Ranch
         /// <summary>Held on the start line until this time (B1213: "should not be able to move in a jumping competition
         /// before time starts"): no pace, no turning, no rein back and no jump. Set by the shows when Start is pressed.</summary>
         [System.NonSerialized] public float holdUntil;
-        public bool HeldAtStart => Ridden && Time.time < holdUntil;
+        public bool HeldAtStart => Ridden && !Jumping && Time.time < holdUntil;
+
+        /// <summary>The end of a competition: the horse pulls up by itself and stands a moment (user, Dec 25, 2026,
+        /// B1582: "horses should automatically stop at finish gate of all competitions"). From a canter or gallop it
+        /// sits down into the hard halt, so it stops within a few metres of the line.</summary>
+        public void PullUp()
+        {
+            if (!Ridden) return;
+            Sprint(false);
+            Backing = false;
+            Gait = 0;
+            holdUntil = Time.time + 2.5f;
+        }
+
+        /// <summary>What the chest last ran up against, and when (RanchRace: a barrel hit).</summary>
+        public Collider Bumped { get; private set; }
+        public float BumpedAt { get; private set; } = -10f;
         /// <summary>Barrel horse turns (B1215: "tight turns don't work well in barrel racing"): set by RanchRace during a
         /// barrel round. At a lope or gallop a full rein then turns on a circle of about BarrelRadius meters, the way a
         /// barrel horse wraps a barrel, and the horse rates (checks its speed) into the turn.</summary>
@@ -884,6 +906,8 @@ namespace Ranch
                     QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(transform) && !(hit.collider is TerrainCollider) &&
                 !(Jumping && (hit.collider.GetComponentInParent<RanchJump>() != null || wildCols.Contains(hit.collider))))
             {
+                Bumped = hit.collider;
+                BumpedAt = Time.time;
                 Speed = Mathf.MoveTowards(Speed, 0f, 14f * dt);
                 step = Mathf.Min(step, Mathf.Max(0f, hit.distance - 0.3f));
                 if (Ridden && Speed < 0.4f) Gait = 0;
@@ -1667,6 +1691,7 @@ namespace Ranch
                 Transform caller = Leader;
                 Lead(null);
                 staying = caller;
+                tagAlong = false;
                 homeRadius = Mathf.Min(homeRadius, 5f);
                 restUntil = Time.time + Random.Range(14f, 22f);
                 return;
@@ -1679,13 +1704,14 @@ namespace Ranch
             Gait = Mathf.Abs(off) > 110f && gap < 10f ? 1 : gap > 45f ? 4 : gap > 16f ? 3 : gap > 7f ? 2 : 1;
         }
 
-        // A horse you got off stays with you (user, Dec 22, 2026: "it should stay very close when not ridden";
-        // B471): it stands where you left it and walks after you once you are a few steps away, until it is
-        // ridden, led, sent to a stall or left in one.
+        // A horse you got off stands where you left it until you call it, ride it, lead it or send it to a stall
+        // (user, Dec 25, 2026, B1584: "horses should not follow you around unless you call them"; it used to walk after
+        // you, B471). Only a theater act asks a horse to walk after someone.
         Transform staying;
+        bool tagAlong;
 
-        /// <summary>Stay close to this person (null: turned loose to graze as before).</summary>
-        public void StayWith(Transform who) { staying = who; if (who != null) { wandering = false; grazing = false; } }
+        /// <summary>Wait here for this person, or with follow walk after them (null: turned loose to graze as before).</summary>
+        public void StayWith(Transform who, bool follow = false) { staying = who; tagAlong = follow; if (who != null) { wandering = false; grazing = false; } }
         public bool Staying => staying != null;
 
         /// <summary>Until this time your horses that stay close keep 8-10 m back (set by RanchPlayer near an untamed wild horse).</summary>
@@ -1709,7 +1735,7 @@ namespace Ranch
                 Gait = 1;
                 return;
             }
-            if (gap < stop || RanchClock.Indoor > 0.5f || climb > 6f) { Gait = 0; steer = 0f; return; }
+            if (!tagAlong || gap < stop || RanchClock.Indoor > 0.5f || climb > 6f) { Gait = 0; steer = 0f; return; }
             float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
             float off = Mathf.DeltaAngle(heading, want);
             steer = Mathf.MoveTowards(steer, Mathf.Clamp(off / 35f, -1f, 1f), 4f * Time.deltaTime);

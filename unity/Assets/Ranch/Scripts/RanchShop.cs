@@ -5,13 +5,14 @@ namespace Ranch
 {
     /// <summary>
     /// Coins and level at the top of the screen, and buying at the town shops. The world map leaves a
-    /// "ShopDoor &lt;shop name&gt;" marker at each shop door; on foot near one, a Shop button opens that shop's
+    /// "ShopDoor &lt;shop name&gt;" marker at each shop door, and a "LandmarkShop &lt;name&gt;" marker over each shop
+    /// inside a landmark (Westgate Mall, B1568); on foot near one, a Shop button opens that shop's
     /// list. Shops with nothing built yet say so instead of selling placeholders.
     /// </summary>
     public class RanchShop : MonoBehaviour
     {
         class Item { public string id, name, what; public int price, pack, level; }
-        class Shop { public string name; public Vector3 at; public Item[] items; }
+        class Shop { public string name; public Vector3 at; public Item[] items; public Transform room; }    // room: a shop inside a landmark (B1568)
 
         static readonly Item Carrots = new Item { id = "treat", name = "Bunch of carrots", what = "3 treats for a horse", price = 12, pack = 3 };
         static readonly Item Treats = new Item { id = "treat", name = "Horse treats", what = "8 treats for a horse", price = 28, pack = 8 };
@@ -82,6 +83,11 @@ namespace Ranch
             shops.Clear();
             foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
             {
+                if (t.name.StartsWith("LandmarkShop "))
+                {
+                    shops.Add(new Shop { name = t.name.Substring(13), at = t.position, items = new Item[0], room = t });
+                    continue;
+                }
                 if (!t.name.StartsWith("ShopDoor ")) continue;
                 string n = t.name.Substring(9);
                 shops.Add(new Shop { name = n, at = t.position, items = ItemsFor(n) });
@@ -99,6 +105,15 @@ namespace Ranch
             foreach (var s in shops)
             {
                 float d = (s.at - transform.position).sqrMagnitude;
+                if (s.room != null)
+                {
+                    // One of a landmark's shops: only while you stand on its own floor, so the shop next door never answers.
+                    if (d > 400f) continue;
+                    Vector3 p = s.room.InverseTransformPoint(transform.position);
+                    if (Mathf.Abs(p.x) > 0.5f || Mathf.Abs(p.y) > 0.5f || Mathf.Abs(p.z) > 0.5f) continue;
+                    near = s;
+                    break;
+                }
                 if (d < best) { best = d; near = s; }
             }
             if (open != null && open != near) open = null;

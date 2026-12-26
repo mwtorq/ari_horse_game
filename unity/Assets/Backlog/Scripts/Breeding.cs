@@ -140,7 +140,7 @@ namespace Backlog
             if (h == null) return null;
             var hb = h.GetComponent<HorseBreed>();
             if (hb != null && !string.IsNullOrEmpty(hb.breed)) return hb.breed;
-            if (h.gameObject.name == "AkhalTekeHorse" && Creator.CreatorLook.Done) return "Morgan";   // the creator's starter Morgan
+            if (h.gameObject.name == "AkhalTekeHorse" && Creator.CreatorLook.Done) return Creator.CreatorLook.Get("breed", "Morgan");   // the creator's starter
             return null;
         }
 

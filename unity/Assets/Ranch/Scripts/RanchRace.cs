@@ -12,6 +12,10 @@ namespace Ranch
     /// Every run starts with a countdown from 3 with the horse held at a halt; the clock starts on "Go!"
     /// (backlog B85). In the barrel pen a Tight turn button (held) swings the horse round the barrel faster
     /// than a normal turn, for the barrel round only.
+    /// No two runs are alike (B1581): the barrels stand in a new cloverleaf of the same total length each round, and
+    /// the lap goes either way round the track. A barrel knocked over costs 5 seconds (B1580), and the horse pulls up
+    /// by itself at the finish (B1582). Up to three townsfolk race the lap with you (Travelers.RaceRivals, B1583), and
+    /// the order over the line decides the ribbons.
     /// </summary>
     public class RanchRace : MonoBehaviour
     {
@@ -27,6 +31,11 @@ namespace Ranch
         readonly bool[] circled = new bool[3], inReach = new bool[3];
         Kind running = Kind.None, offer = Kind.None;
         bool away;
+        float penalty, hitUntil;                  // seconds added for barrels knocked over, and when the notice goes
+        const float BarrelPenalty = 5f;
+        Vector3 raceWay;                          // the way of travel over the finish line
+        float pastLine;
+        readonly BarrelDrum[] drums = new BarrelDrum[3];
         // Countdown (B85): the run is set but the clock waits for "Go!".
         public const float CountdownSeconds = 3f;
         float countdownEnd = -1f, goUntil;
@@ -99,7 +108,7 @@ namespace Ranch
                 if (running == Kind.Race) lastAngle = AngleAbout(raceCenter.position, transform.position);
                 else for (int i = 0; i < 3; i++) lastBarrelAngle[i] = AngleAbout(barrels[i].position, transform.position);
             }
-            float clock = Time.time - startedAt;
+            float clock = Time.time - startedAt + penalty;
             if (running == Kind.Race)
             {
                 if (clock > 150f || Flat(at, raceCenter.position) > 170f) { Stop("The lap was not finished."); return; }
@@ -111,12 +120,21 @@ namespace Ranch
                 float oval = Mathf.Sqrt(d.x * d.x / (RaceHalfX * RaceHalfX) + d.z * d.z / (RaceHalfZ * RaceHalfZ));
                 if (oval > 0.72f) turned = Mathf.Max(0f, turned + step);
                 if (turned > 180f) away = true;
-                if (away && turned >= 350f && Flat(at, raceStart.position) < 22f) Finish(clock);
+                // The lap is done as the horse crosses the line, not a little before it.
+                float past = Vector3.Dot(at - raceStart.position, raceWay);
+                if (away && turned >= 340f && pastLine < 0f && past >= 0f && Flat(at, raceStart.position) < 22f) Finish(clock);
+                pastLine = past;
             }
             else
             {
                 if (clock > 180f || Flat(at, barrelStart.position) > 120f) { Stop("The round was not finished."); return; }
                 TightTurn(mount);
+                foreach (var drum in drums)
+                    if (drum != null && drum.Hit(mount))
+                    {
+                        penalty += BarrelPenalty;
+                        hitUntil = Time.time + 2.5f;
+                    }
                 int done = 0;
                 for (int i = 0; i < 3; i++)
                 {
@@ -165,15 +183,48 @@ namespace Ranch
             mount.transform.rotation = Quaternion.Euler(0f, heading, 0f);
         }
 
+        /// <summary>Stands the three barrels in a new cloverleaf for this round (B1581). The two near barrels move in or
+        /// out and nearer or farther, and the far one is set so the straight lines gate, 1, 2, 3, gate always add up to
+        /// the same length: every pattern is as fast as the next, so times and ribbons stay fair.</summary>
+        void SetBarrels()
+        {
+            Vector3 gate = barrelStart.position, into = barrelStart.forward, right = barrelStart.right;
+            for (int i = 0; i < 3; i++) if (drums[i] == null) drums[i] = BarrelDrum.Near(barrels[i].position);
+            const float Total = 105.3f;
+            for (int tries = 0; tries < 60; tries++)
+            {
+                // Meters to the side of the gate's line, and in from the gate.
+                float side = UnityEngine.Random.Range(6.5f, 10.5f), near = UnityEngine.Random.Range(26f, 32f);
+                float fixedPart = Mathf.Sqrt(side * side + near * near) + 2f * side, far = -1f;
+                for (float z = 38f; z <= 44.5f; z += 0.05f)
+                    if (fixedPart + Mathf.Sqrt(side * side + (z - near) * (z - near)) + z >= Total) { far = z; break; }
+                if (far < 38.1f || far - near < 9f) continue;
+                Vector3[] at = { gate + right * side + into * near, gate - right * side + into * near, gate + into * far };
+                for (int i = 0; i < 3; i++)
+                {
+                    at[i].y = barrels[i].position.y;
+                    barrels[i].position = at[i];
+                    if (drums[i] != null) drums[i].Stand(at[i]);
+                }
+                Physics.SyncTransforms();
+                return;
+            }
+            foreach (var d in drums) if (d != null) d.Stand(d.transform.position);
+        }
+
         void Begin(Kind kind)
         {
             running = kind;
             // The horse is set on the line, facing the way of travel (the first barrel, in the pen).
             RanchHorse onLine = player != null ? player.Mount : null;
             Transform line = kind == Kind.Race ? raceStart : barrelStart;
+            penalty = 0f;
+            hitUntil = 0f;
+            if (kind == Kind.Barrels) SetBarrels();
+            else raceWay = raceStart.forward * (UnityEngine.Random.value < 0.5f ? -1f : 1f);   // either way round (B1581)
             if (onLine != null && line != null)
             {
-                Vector3 spot = line.position, face = line.forward;
+                Vector3 spot = line.position, face = kind == Kind.Race ? raceWay : line.forward;
                 if (kind == Kind.Barrels) face = (barrels[0].position + barrels[1].position + barrels[2].position) / 3f - spot;
                 face.y = 0f;
                 if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
@@ -191,12 +242,17 @@ namespace Ranch
             if (kind == Kind.Race)
             {
                 lastAngle = AngleAbout(raceCenter.position, transform.position);
-                // Which way round: the start marker faces the way of travel.
+                pastLine = 0f;
                 Vector3 radial = raceStart.position - raceCenter.position;
-                travel = Vector3.Cross(radial, raceStart.forward).y >= 0f ? 1f : -1f;
-                banner = "One lap of the track, the way the start line faces.";
+                travel = Vector3.Cross(radial, raceWay).y >= 0f ? 1f : -1f;
+                bool champs = RanchChampionship.RaceField(out string[] names, out float[] times);
+                int rivals = Travelers.RaceRivals.LineUp(transform, raceCenter.position, RaceHalfX, RaceHalfZ, raceStart.position, raceWay,
+                    countdownEnd, Best("race"), champs ? names : null, champs ? times : null);
+                var riders = new System.Collections.Generic.List<string>();
+                foreach (var f in Travelers.RaceRivals.Field) riders.Add(f.name);
+                banner = (rivals > 0 ? "Racing against " + (rivals == 1 ? riders[0] : string.Join(", ", riders.GetRange(0, rivals - 1)) + " and " + riders[rivals - 1]) + ".\n" : "") + "One lap of the track, " + (travel > 0f ? "clockwise" : "counterclockwise") + ": the way you are facing.";
             }
-            else banner = "Turn once around each of the three barrels, then back out through the gate.\nHold Tight turn to swing round a barrel.";
+            else banner = "Turn once around each of the three barrels, then back to the gate. A barrel knocked over adds 5 seconds.\nHold Tight turn to swing round a barrel.";
             bannerUntil = Time.time + CountdownSeconds + 2f;
         }
 
@@ -207,12 +263,18 @@ namespace Ranch
             bannerUntil = Time.time + 5f;
         }
 
+        static readonly string[] Places = { "1st", "2nd", "3rd", "4th" };
+
         void Finish(float seconds)
         {
             Kind kind = running;
             running = Kind.None;
+            if (player != null && player.Mount != null) player.Mount.PullUp();     // stops by itself (B1582)
             float blue = kind == Kind.Race ? 33f : 45f, red = kind == Kind.Race ? 39f : 56f, yellow = kind == Kind.Race ? 50f : 72f;
             int place = seconds <= blue ? 0 : seconds <= red ? 1 : seconds <= yellow ? 2 : 3;
+            // Against townsfolk (B1583) the order over the line decides, not the clock.
+            bool raced = kind == Kind.Race && Travelers.RaceRivals.Field.Count > 0;
+            if (raced) place = Travelers.RaceRivals.Beaten();
             string ribbon = new[] { "Blue ribbon!", "Red ribbon.", "Yellow ribbon.", "No ribbon this time." }[place];
             // Prizes by place (user, Dec 22, 2026; B462): 30, 20, 10 coins, then nothing; a gem for a barrel win,
             // none for the race.
@@ -231,7 +293,14 @@ namespace Ranch
             string champ = RanchChampionship.Report(id, seconds);
             if (champ.Length > 0) pay += "\n" + champ;
             RanchStore.Flush();
-            banner = $"{(kind == Kind.Race ? "Lap" : "Barrel round")}: {seconds:0.0} seconds.  {ribbon}" + (isBest ? "  A new best!" : "") + "\n" + pay;
+            if (raced)
+            {
+                var order = new System.Collections.Generic.List<(float time, string who)> { (seconds, "you") };
+                foreach (var f in Travelers.RaceRivals.Field) order.Add((f.finished >= 0f ? f.finished : Mathf.Max(f.target, seconds + 0.1f), f.name));
+                order.Sort((a, b) => a.time.CompareTo(b.time));
+                pay = string.Join(", ", order.ConvertAll(o => $"{Places[order.IndexOf(o)]} {o.who} {o.time:0.0} s")) + "\n" + pay;
+            }
+            banner = $"{(raced ? Places[Mathf.Min(place, 3)] + " place" : kind == Kind.Race ? "Lap" : "Barrel round")}: {seconds:0.0} seconds{(penalty > 0f ? $" (with {penalty:0} added for barrels)" : "")}.  {ribbon}" + (isBest ? "  A new best!" : "") + "\n" + pay;
             bannerUntil = Time.time + 11f;
         }
 
@@ -287,16 +356,18 @@ namespace Ranch
                     if (Ranch.RanchHud.RepeatButton(TightRect(), "Tight turn", button)) tightHeld = true;
                     GUI.color = Color.white;
                 }
-                float clock = Time.time - startedAt;
+                float clock = Time.time - startedAt + penalty;
                 string what;
-                if (running == Kind.Race) what = $"Race lap  {clock:0.0} s     {Mathf.Clamp(Mathf.RoundToInt(turned / 3.6f), 0, 100)}% round";
+                if (running == Kind.Race) what = $"Race lap  {clock:0.0} s     {Mathf.Clamp(Mathf.RoundToInt(turned / 3.6f), 0, 100)}% round"
+                    + (Travelers.RaceRivals.Field.Count > 0 ? $"     {Places[Mathf.Min(Travelers.RaceRivals.Ahead(), 3)]} of {Travelers.RaceRivals.Field.Count + 1}" : "");
                 else
                 {
                     int done = 0;
                     foreach (bool c in circled) if (c) done++;
-                    what = $"Barrel round  {clock:0.0} s     Barrels {done}/3" + (done == 3 ? "     Back to the gate!" : "");
+                    what = $"Barrel round  {clock:0.0} s     Barrels {done}/3" + (done == 3 ? "     Back to the gate!" : "")
+                        + (Time.time < hitUntil ? "\nBarrel down: +5 seconds" : penalty > 0f ? $"     (+{penalty:0} s)" : "");
                 }
-                Shadowed(new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.2f, GameScreen.width * 0.6f, u * 2f), what);
+                Shadowed(new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.2f, GameScreen.width * 0.6f, u * (what.IndexOf('\n') >= 0 ? 3.6f : 2f)), what);
             }
             else if (offer != Kind.None)
             {
