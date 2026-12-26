@@ -74,12 +74,12 @@
   {
    "model": "LM_Bank",
    "text": "CITY BANK",
-   "ink": "g_gold",
-   "back": "t_iron",
-   "hgt": 0.85,
+   "ink": "t_iron",
+   "back": "t_wall_gray",
+   "hgt": 0.95,
    "turned": false,
    "blocked": false,
-   "contrast": 9.5
+   "contrast": 5.36
   },
   {
    "model": "LM_Bank",
@@ -173,12 +173,12 @@
   {
    "model": "LM_CityHall",
    "text": "CITY HALL",
-   "ink": "t_white",
-   "back": "t_blue",
-   "hgt": 0.55,
+   "ink": "t_wood_old",
+   "back": "t_ashlar",
+   "hgt": 0.78,
    "turned": false,
    "blocked": false,
-   "contrast": 7.63
+   "contrast": 5.14
   },
   {
    "model": "LM_CityPool",
@@ -702,6 +702,16 @@
   },
   {
    "model": "LM_Observatory",
+   "text": "OBSERVATORY",
+   "ink": "g_gold",
+   "back": "t_blue",
+   "hgt": 0.55,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.22
+  },
+  {
+   "model": "LM_Observatory",
    "text": "THE NIGHT SKY",
    "ink": "t_white",
    "back": "t_blue",
@@ -724,11 +734,11 @@
    "model": "LM_OldTownHall",
    "text": "THE OLD HORSESHOE",
    "ink": "g_gold",
-   "back": "g_black",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 10.58
+   "contrast": 4.93
   },
   {
    "model": "LM_ParkPavilion",
@@ -785,7 +795,7 @@
    "text": "PARK CAFE",
    "ink": "t_white",
    "back": "t_green",
-   "hgt": 0.38,
+   "hgt": 0.42,
    "turned": false,
    "blocked": false,
    "contrast": 7.23

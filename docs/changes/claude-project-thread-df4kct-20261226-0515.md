@@ -1,2 +1,0 @@
-## backlog: Open
-| B1606 | Outsides of the Opera House, City Stadium and Market Hall rebuilt: they were a blue glass box before three bare white eggs, a round office block and an open frame; now a rose and cream opera house with a copper dome, open concourses with a gate and a hung roof, and a brick gateway with a clock | built, awaiting your check | Interiors realism pass | 2026-12-26 | build_landmarks.py opera_outside, stadium_outside, market_outside | B1604 |
