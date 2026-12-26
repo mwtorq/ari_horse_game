@@ -6,7 +6,7 @@
    "text": "AQUARIUM",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 1.1,
+   "hgt": 1.25,
    "turned": false,
    "blocked": false,
    "contrast": 7.63
@@ -221,14 +221,24 @@
    "contrast": 4.37
   },
   {
+   "model": "LM_ConcertHall",
+   "text": "CONCERT HALL",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.85,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
    "model": "LM_DeptStore",
    "text": "FITTING",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -243,22 +253,22 @@
   {
    "model": "LM_DeptStore",
    "text": "HATS",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
    "text": "MEN",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -273,12 +283,12 @@
   {
    "model": "LM_DeptStore",
    "text": "SHOES",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -303,22 +313,22 @@
   {
    "model": "LM_DeptStore",
    "text": "TEA ROOM",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
    "text": "WOMEN",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -338,17 +348,17 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 18.69
+   "contrast": 8.88
   },
   {
    "model": "LM_DowntownTower",
    "text": "ONE DOWNTOWN",
    "ink": "g_gold",
-   "back": "g_black",
-   "hgt": 0.22,
+   "back": "t_wood_old",
+   "hgt": 0.62,
    "turned": false,
    "blocked": false,
-   "contrast": 10.58
+   "contrast": 4.93
   },
   {
    "model": "LM_FerrisWheel",
@@ -362,13 +372,23 @@
   },
   {
    "model": "LM_GlassTower",
+   "text": "HARBOR POINT",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.62,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_GlassTower",
    "text": "HARBOR POINT TOWER",
    "ink": "g_black",
    "back": "t_plaster",
    "hgt": 0.38,
    "turned": false,
    "blocked": false,
-   "contrast": 18.69
+   "contrast": 8.88
   },
   {
    "model": "LM_HorseMarket",
@@ -608,7 +628,7 @@
    "hgt": 0.38,
    "turned": false,
    "blocked": false,
-   "contrast": 18.69
+   "contrast": 8.88
   },
   {
    "model": "LM_HotelTower",
@@ -619,6 +639,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 4.13
+  },
+  {
+   "model": "LM_HotelTower",
+   "text": "CROWN HOTEL",
+   "ink": "g_gold",
+   "back": "t_wood_old",
+   "hgt": 0.4,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.93
   },
   {
    "model": "LM_IceRink",
@@ -908,7 +938,17 @@
    "hgt": 0.38,
    "turned": false,
    "blocked": false,
-   "contrast": 18.69
+   "contrast": 8.88
+  },
+  {
+   "model": "LM_Skyscraper",
+   "text": "LIBERTY TOWER",
+   "ink": "g_gold",
+   "back": "t_wood_old",
+   "hgt": 0.62,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.93
   },
   {
    "model": "LM_SportsCenter",
@@ -1081,6 +1121,16 @@
    "contrast": 7.23
   },
   {
+   "model": "LmBandshell",
+   "text": "BANDSHELL",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.5,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
    "model": "LmBusDepot",
    "text": "BAY  EIGHT",
    "ink": "t_white",
@@ -1219,6 +1269,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 7.63
+  },
+  {
+   "model": "LmConservatory",
+   "text": "BOTANIC GARDEN",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.36,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
   },
   {
    "model": "LmConvention",
@@ -1412,6 +1472,16 @@
   },
   {
    "model": "LmEquestrian",
+   "text": "EQUESTRIAN CENTER",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.6,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmEquestrian",
    "text": "H",
    "ink": "g_black",
    "back": "t_white",
@@ -1472,6 +1542,16 @@
   },
   {
    "model": "LmFire",
+   "text": "FIRE STATION",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.95,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmFire",
    "text": "LADDER ONE",
    "ink": "t_white",
    "back": "t_red",
@@ -1495,7 +1575,7 @@
    "text": "ART GALLERY",
    "ink": "t_white",
    "back": "t_red",
-   "hgt": 0.5,
+   "hgt": 0.82,
    "turned": false,
    "blocked": false,
    "contrast": 6.39
@@ -1522,13 +1602,43 @@
   },
   {
    "model": "LmHospital",
+   "text": "CITY HOSPITAL",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 1.45,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmHospital",
+   "text": "EMERGENCY",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.62,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmHospital",
+   "text": "MAIN ENTRANCE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.42,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmHospital",
    "text": "NURSES",
    "ink": "g_black",
    "back": "t_wall_sage",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 11.98
+   "contrast": 5.92
   },
   {
    "model": "LmHospital",
@@ -2133,12 +2243,22 @@
   {
    "model": "LmMonument",
    "text": "IN MEMORY",
-   "ink": "g_black",
+   "ink": "t_beam_dark",
    "back": "t_plaster",
    "hgt": 0.32,
    "turned": false,
    "blocked": false,
-   "contrast": 8.88
+   "contrast": 7.84
+  },
+  {
+   "model": "LmMonument",
+   "text": "LIBERTY MONUMENT",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.42,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
   },
   {
    "model": "LmMuseum",
@@ -2202,6 +2322,46 @@
   },
   {
    "model": "LmObsTower",
+   "text": "DESERT",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmObsTower",
+   "text": "HIGH PEAKS",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmObsTower",
+   "text": "LIFT DOWN",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmObsTower",
+   "text": "THE SEA",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmObsTower",
    "text": "TO THE TOP",
    "ink": "g_gold",
    "back": "g_black",
@@ -2209,6 +2369,36 @@
    "turned": false,
    "blocked": false,
    "contrast": 10.58
+  },
+  {
+   "model": "LmObsTower",
+   "text": "TOWN",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmObsTower",
+   "text": "TUNDRA",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmObsTower",
+   "text": "YOUR RANCH",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
   },
   {
    "model": "LmOpera",
@@ -2346,6 +2536,16 @@
    "ink": "t_white",
    "back": "t_blue",
    "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "SCIENCE CENTER",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.74,
    "turned": false,
    "blocked": false,
    "contrast": 7.63

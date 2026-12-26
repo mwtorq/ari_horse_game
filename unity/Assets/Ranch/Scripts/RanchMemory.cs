@@ -248,13 +248,13 @@ namespace Ranch
         }
 
         /// <summary>Everything far from this start off, as in play.</summary>
-        public static void CheckStart(Vector3 start)
+        public static void CheckStart(Vector3 start, float landReach = NearReach, float placeReach = 650f)
         {
             for (int i = 0; i < checker.land.Length; i++)
             {
                 var t = checker.land[i];
                 if (t.terrainData == null) continue;
-                bool near = Gap(start, t.transform.position, t.terrainData.size) < NearReach;
+                bool near = Gap(start, t.transform.position, t.terrainData.size) < landReach;
                 if (t.name.StartsWith("World Tile", StringComparison.Ordinal))
                 {
                     bool on = near && landOn[i];
@@ -266,7 +266,7 @@ namespace Ranch
             {
                 var th = checker.things[i];
                 if (th.keep) continue;
-                bool on = thingOn[i] && Flat(start, th.at) < 650f;
+                bool on = thingOn[i] && Flat(start, th.at) < placeReach;
                 if (th.go.activeSelf != on) th.go.SetActive(on);
             }
             Physics.SyncTransforms();
@@ -463,6 +463,8 @@ namespace Ranch
         const float ThingSlack = 120f, PersonReach = 260f, PersonSlack = 60f;
         // Buildings stay out to what the camera sees on bigger devices; 650 m on a 3 GB one.
         static float ThingReach => Tiny || Shed >= 2 ? 650f : 1450f;
+        /// <summary>How far out buildings are drawn on this device now (World.WorldLookout draws its stand-ins past this).</summary>
+        public static float PlaceReach => ThingReach;
         class Thing { public GameObject go; public Vector3 at; public RanchPlaceStream stream; public bool keep; }
         class Body { public Transform root; public Animator[] animators; public SkinnedMeshRenderer[] skins; public bool[] wasOn; public bool far; public RanchPlaceStream stream; }
         Thing[] things;

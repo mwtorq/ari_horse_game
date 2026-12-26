@@ -25,8 +25,7 @@ Shader "Hidden/Backlog/FoalCoat"
             float4 _Seed;               // xyz, w: how crooked the stripe runs
             float4 _Shade;              // rgb
             float4 _Patch;              // x kind: 1 pinto, 2 blanket, 3 leopard; y how much white; z 1 = take the coat's own markings off
-            float4 _LegFill;            // lower-leg color under markings taken off
-            float4 _Body;               // the coat's plain body color
+            float4 _LegFill;            // lower-leg color under markings taken off; w 0: a little darker than the body
 
             #define WHITE float3(0.838, 0.791, 0.701)
             #define PINK float3(0.604, 0.319, 0.263)
@@ -63,9 +62,10 @@ Shader "Hidden/Backlog/FoalCoat"
                 // The coat's own socks and blaze come off first.
                 if (_Patch.z > 0.5)
                 {
-                    float b = _Body.b, soft = tex2Dbias(_MainTex, float4(v.uv, 0, 3)).b;
+                    float3 body = tex2Dlod(_MainTex, float4(0.5, 0.5, 0, 6)).rgb;       // the barrel, from a tiny copy
+                    float b = body.b, soft = tex2Dbias(_MainTex, float4(v.uv, 0, 3)).b;
                     float w = max(smoothstep(b * 1.6 + 0.02, b * 2 + 0.08, c.b), smoothstep(b * 1.5 + 0.02, b * 1.8 + 0.05, soft)) * max(leg, head);
-                    c = lerp(c, (leg > 0.5 ? _LegFill.rgb : _Body.rgb * 0.85) * detail, w);
+                    c = lerp(c, (leg < 0.5 ? body * 0.85 : _LegFill.w > 0.5 ? _LegFill.rgb : body * float3(0.7, 0.65, 0.6)) * detail, w);
                 }
                 c *= _Shade.rgb;
 
@@ -101,18 +101,23 @@ Shader "Hidden/Backlog/FoalCoat"
                     float low = p.z + (vnoise(p * 9 + s) - 0.5) * 0.2 + n1 * 0.08;
                     float cover = whole > 0.5 ? 1 : (1 - head) * smoothstep(-0.03, 0.03, edge) * smoothstep(0.76, 0.81, low);
                     white = max(white, cover);
-                    float3 q = p * 13 + s, cell = floor(q);
+                    // Uneven spots, crowded here and sparse there, with a roan rim where dark and white hairs mix.
+                    float3 bend = float3(vnoise(p * 17 + s + 5), vnoise(p * 17 + s + 31), vnoise(p * 17 + s + 57)) - 0.5;
+                    float3 q = p * 13 + s + bend * 0.75, cell = floor(q);
                     float gap = 9;
                     for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++)
                     {
                         float3 k = cell + float3(x, y, z);
-                        if (hash(k + 23.3) >= 0.55) continue;
+                        if (hash(k + 23.3) >= 0.25 + 0.6 * vnoise(k * 0.35 + s * 0.1)) continue;
                         float3 o = float3(hash(k + 7.1), hash(k + 3.7), hash(k + 11.3));
-                        gap = min(gap, length(k + o - q) - 0.12 - 0.34 * pow(hash(k + 19.9), 1.5));
+                        float3 squash = 0.7 + 0.7 * float3(hash(k + 29.3), hash(k + 31.7), hash(k + 37.9));
+                        float big = hash(k + 19.9);
+                        gap = min(gap, length((k + o - q) * squash) - 0.07 - 0.42 * big * big);
                     }
-                    float spot = (1 - smoothstep(-0.07, 0.07, gap + n1 * 0.16)) * max(whole, 1 - leg);
+                    gap += (vnoise(p * 48 + s * 2) - 0.5) * 0.16 + n1 * 0.1 - 0.05;
+                    float where = max(whole, 1 - leg), spot = (1 - smoothstep(-0.05, 0.05, gap)) * where, rim = (1 - smoothstep(0.03, 0.17, gap)) * where;
                     c *= 1 - 0.45 * spot * step(0.5, white);
-                    white *= 1 - spot;
+                    white *= (1 - spot) * (1 - 0.28 * rim);
                 }
 
                 float3 hair = WHITE * pow(detail, 0.6);
