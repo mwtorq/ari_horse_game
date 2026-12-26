@@ -20,7 +20,7 @@ def tips(path):
     bpy.ops.import_scene.fbx(filepath=path)
     rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
     first, last = rig.animation_data.action.frame_range
-    first = max(first, 1)       # frame 0 is the rest pose
+    if 'Run' in path: first += 1        # these files start with one frame of the rest pose (mocap_run.py)
     pitch = lambda foot, ball: np.degrees(np.arcsin((ball - foot).normalized().z))
     feet = []
     for t in 'lr':

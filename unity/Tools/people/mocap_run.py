@@ -263,10 +263,12 @@ for f in range(N + 1):
         pb = T.pose.bones[b]; pb.rotation_quaternion = c; pb.keyframe_insert('rotation_quaternion', frame=f + 1)
 
 T.animation_data.action.name = 'Take'
-for pb in T.pose.bones:   # rest pose one frame early, as in retarget_mh.py
+# The file starts with one frame of the rest pose. Unity builds the clip's avatar from the first frame there is, and a leg folded
+# in it came out with the foot turned by up to 170 degrees and the arms rolled (B1623). PeopleImportRules starts the clip after it.
+for pb in T.pose.bones:
     pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
     pb.keyframe_insert('rotation_quaternion', frame=0); pb.keyframe_insert('location', frame=0)
-sc.frame_start, sc.frame_end = 1, N + 1
+sc.frame_start, sc.frame_end = 0, N + 1
 sc.frame_set(0)
 bpy.ops.export_scene.fbx(filepath=out, object_types={'ARMATURE', 'EMPTY'}, add_leaf_bones=False, bake_anim=True,
                          bake_anim_use_all_actions=False, bake_anim_use_nla_strips=False, bake_anim_simplify_factor=0.0,

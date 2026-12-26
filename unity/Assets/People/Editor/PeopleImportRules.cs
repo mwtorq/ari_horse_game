@@ -119,6 +119,8 @@ namespace People.EditorTools
                 bool own = !feet || file.Contains("_Run");
                 c.keepOriginalPositionY = own;
                 c.heightFromFeet = !own;
+                // The player's jog and run files start with one frame of the rest pose, which Unity makes the clip's avatar from.
+                if (feet && file.Contains("_Run")) c.firstFrame += 1f;
                 c.keepOriginalPositionXZ = true;
             }
             mi.clipAnimations = clips;
