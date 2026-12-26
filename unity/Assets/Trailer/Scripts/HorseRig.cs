@@ -184,7 +184,7 @@ namespace Trailer
         }
 
         /// <summary>Flat, clear ground for the whole rig near a point, facing some way it can roll in along.</summary>
-        bool Spot(Vector3 near, float minR, out Vector3 at, out float yaw)
+        bool Spot(Vector3 near, float minR, out Vector3 at, out float yaw, bool paved = false, bool rollIn = true)
         {
             at = near; yaw = 0f;
             for (int ring = 0; ring < 12; ring++)
@@ -197,13 +197,28 @@ namespace Trailer
                     for (int y = 0; y < 8; y++)
                     {
                         float yw = (y * 45f + k * 17f) % 360f;
-                        if (Clear(p, yw, out Vector3 g) && Clear(p - Quaternion.Euler(0f, yw, 0f) * Vector3.forward * RollIn, yw, out Vector3 g0)
-                            && Free(g0, yw, RollIn) >= RollIn)
+                        if (Clear(p, yw, out Vector3 g, paved) && (!rollIn
+                            || (Clear(p - Quaternion.Euler(0f, yw, 0f) * Vector3.forward * RollIn, yw, out Vector3 g0, paved) && Free(g0, yw, RollIn) >= RollIn)))
                         { at = g; yaw = yw; return true; }
                     }
                 }
             }
             return false;
+        }
+
+        /// <summary>Where the rig parks at a place: open land with room to roll in, then the same on paving (the city is
+        /// paved all over), then anywhere it fits, with no room to roll in. The far land is loaded first: land far from
+        /// the player is switched off, and the search used to find no ground at all there (B1550).</summary>
+        bool ParkAt(World.WorldMap.Place to, out Vector3 at, out float yaw, out bool rollIn)
+        {
+            RanchMemory.EnsureLand(to.x, to.z);
+            bool home = to.name == "Your Ranch";
+            Vector3 dest = home ? RanchCenter() : new Vector3(to.x, 0f, to.z);
+            float minR = home ? 16f : 10f;
+            rollIn = true;
+            if (Spot(dest, minR, out at, out yaw) || Spot(dest, minR, out at, out yaw, true)) return true;
+            rollIn = false;
+            return Spot(dest, minR, out at, out yaw, true, false);
         }
 
         /// <summary>How far the rig can roll from a spot along a heading before it meets something. Terrain trees are
@@ -224,8 +239,8 @@ namespace Trailer
             return want;
         }
 
-        /// <summary>The rig fits here on dry, level terrain with nothing in the way.</summary>
-        bool Clear(Vector3 p, float yaw, out Vector3 ground)
+        /// <summary>The rig fits here on dry, level terrain (or paving lying on it) with nothing in the way.</summary>
+        bool Clear(Vector3 p, float yaw, out Vector3 ground, bool paved = false)
         {
             ground = p;
             var q = Quaternion.Euler(0f, yaw, 0f);
@@ -236,7 +251,7 @@ namespace Trailer
             {
                 var from = p + q * off + Vector3.up * 600f;
                 if (!Physics.Raycast(from, Vector3.down, out var hit, 1400f, ~0, QueryTriggerInteraction.Ignore)) return false;
-                if (!(hit.collider is TerrainCollider) || hit.normal.y < 0.95f) return false;
+                if (!(paved ? World.WorldMap.Walkable(hit) : hit.collider is TerrainCollider) || hit.normal.y < 0.95f) return false;
                 if (hit.point.y < World.WorldSea.SeaLevel + 0.6f) return false;
                 lo = Mathf.Min(lo, hit.point.y); hi = Mathf.Max(hi, hit.point.y);
             }
@@ -318,6 +333,7 @@ namespace Trailer
                 if (Time.unscaledTime > ownedAt) { ownedAt = Time.unscaledTime + 2f; if (Owned) { Place(); if (rig != null) Say("Your truck and trailer are parked by the barn."); } }
                 return;
             }
+            if (pick != null) { var to = pick; pick = null; if (!driving) StartCoroutine(Drive(to)); }
             if (driving || Time.time < nearAt) return;
             nearAt = Time.time + 0.2f;
             nearRear = nearDoor = false;
@@ -370,6 +386,8 @@ namespace Trailer
 
         static string Name(RanchHorse h) => h.Needs != null ? h.Needs.displayName : "Your horse";
 
+        static bool stillAll;        // CI stills and checks: as if every place were found
+
         /// <summary>Found places on the world map (WorldMap keeps which), minus those with no road in.</summary>
         List<World.WorldMap.Place> Places()
         {
@@ -381,7 +399,7 @@ namespace Trailer
             {
                 var pl = map.places[i];
                 if (pl == null || pl.hidden || System.Array.IndexOf(Skip, pl.name) >= 0) continue;
-                bool ok = found == null || (bool)found.Invoke(map, new object[] { i }) || pl.name == "Your Ranch";
+                bool ok = stillAll || found == null || (bool)found.Invoke(map, new object[] { i }) || pl.name == "Your Ranch";
                 if (ok) list.Add(pl);
             }
             return list;
@@ -389,14 +407,28 @@ namespace Trailer
 
         IEnumerator Drive(World.WorldMap.Place to)
         {
-            Vector3 dest = to.name == "Your Ranch" ? RanchCenter() : new Vector3(to.x, 0f, to.z);
-            if (!Spot(dest, to.name == "Your Ranch" ? 16f : 10f, out Vector3 at, out float yaw))
-            {
-                Say("There is no clear ground to park the rig there.");
-                yield break;
-            }
             driving = true;
             choosing = false;
+            trouble = "";
+            Say("Driving to " + to.Shown + "...");
+            yield return null;                                       // a frame for the words before the far land loads
+            Vector3 at = Vector3.zero; float yaw = 0f; bool rollIn = true, ok = false;
+            for (int attempt = 0; attempt < 4 && !ok; attempt++)
+            {
+                if (attempt > 0) yield return null;                  // the land settles over a few frames
+                try { ok = ParkAt(to, out at, out yaw, out rollIn); }
+                catch (System.Exception e) { Debug.LogWarning("[Rig] drive to " + to.name + ": " + e); }
+            }
+            if (!ok)
+            {
+                // Say so on the list itself, still open, so another place can be picked.
+                Debug.LogWarning("[Rig] drive to " + to.name + ": nowhere to park");
+                driving = false;
+                said = "";
+                choosing = true;
+                trouble = "No room to park at " + to.Shown + ". Pick another place.";
+                yield break;
+            }
             SetRamp(false);
             player.enabled = false;
             var body = player.GetComponent<CharacterController>();
@@ -409,27 +441,31 @@ namespace Trailer
             for (fade = 0f; fade < 1f; fade += Time.deltaTime / 0.8f) yield return null;
             fade = 1f;
             // Arrive: start back along the parking line and roll in.
-            PlaceRig(at - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * RollIn, yaw);
+            RanchMemory.EnsureLand(to.x, to.z);                      // it may have been put away again on the way
+            PlaceRig(rollIn ? at - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * RollIn : at, yaw);
             Seat();
             Physics.SyncTransforms();
             yield return null;
             Sound(true);
-            float t0 = Time.time;
-            var roll = StartCoroutine(Roll(RollIn, false));
+            var roll = rollIn ? StartCoroutine(Roll(RollIn, false)) : null;
             while (fade > 0f) { fade -= Time.deltaTime / 0.8f; yield return null; }
             fade = 0f;
-            yield return roll;
+            if (roll != null) yield return roll;
             Park(at, yaw);
             // Out of the driver's door.
             Vector3 door = Door();
             door.y = Height(door) + 0.1f;
-            player.transform.SetPositionAndRotation(door, Quaternion.Euler(0f, yaw - 90f, 0f));
+            // facing the place you drove to (B1477: every arrival faces the landmark)
+            float look = World.WorldMap.FaceLandmark(to, door, yaw - 90f);
+            player.transform.SetPositionAndRotation(door, Quaternion.Euler(0f, look, 0f));
+            player.SetSafeSpot(door);
             if (body != null) body.enabled = true;
             player.enabled = true;
+            player.FaceArrival(look);
             Physics.SyncTransforms();
             driving = false;
             player.Did("trailer");
-            Say((to.name == "Your Ranch" ? "Home at the ranch." : "Parked at " + to.name + ".") + (loaded.Count > 0 ? " Unload at the ramp." : ""));
+            Say((to.name == "Your Ranch" ? "Home at the ranch." : "Parked at " + to.Shown + ".") + (loaded.Count > 0 ? " Unload at the ramp." : ""));
         }
 
         IEnumerator Roll(float distance, bool easeIn)
@@ -533,7 +569,7 @@ namespace Trailer
                     if (loaded.Count > 0 && Ranch.RanchHud.Button(Slot(col), loaded.Count == 1 ? $"Unload {Name(loaded[0])}" : "Unload both", button)) Unload();
                     if (led == null && loaded.Count == 0) { GUI.enabled = false; Ranch.RanchHud.Button(Slot(0), "Trailer\nlead a horse here", button); GUI.enabled = true; }
                 }
-                else if (nearDoor && Ranch.RanchHud.Button(Slot(0), truck != null ? "Drive to..." : "Drive the rig", button)) choosing = true;
+                else if (nearDoor && Ranch.RanchHud.Button(Slot(0), truck != null ? "Drive to..." : "Drive the rig", button)) OpenList();
             }
             if (Time.time < saidUntil && said.Length > 0)
             {
@@ -545,26 +581,98 @@ namespace Trailer
             }
         }
 
+        // The "Drive to" list as it was when opened: nearest place first.
+        readonly List<(World.WorldMap.Place place, string words)> choices = new List<(World.WorldMap.Place place, string words)>();
+        World.WorldMap.Place pick;           // tapped on the list; Update sets off
+        Vector2 listAt;
+        string trouble = "";
+
+        void OpenList()
+        {
+            choosing = true;
+            listAt = Vector2.zero;
+            trouble = "";
+            choices.Clear();
+            Vector3 me = rig.position;
+            var near = new List<(float km, World.WorldMap.Place place)>();
+            foreach (var pl in Places())
+            {
+                float km = new Vector2(pl.x - me.x, pl.z - me.z).magnitude / 1000f;
+                if (km >= 0.12f) near.Add((km, pl));                 // not where you are now
+            }
+            near.Sort((a, b) => a.km.CompareTo(b.km));
+            foreach (var n in near) choices.Add((n.place, $"{n.place.Shown}   ({n.km / 1.60934f:0.0} mi)"));
+        }
+
+        // Every place gets a button of full size, in a list that scrolls by finger. The rows used to share one fixed
+        // height, so with most of the map found each was a few pixels tall and its words were gone (user, Dec 25 2026:
+        // "Drive To doesn't work / Looks like a piece of paper but nothing comes up"; B1550).
         void Destinations(int u)
         {
             Rect p = PanelRect();
-            GUI.color = new Color(0f, 0f, 0f, 0.8f);
+            GUI.color = new Color(0.08f, 0.06f, 0.05f, 1f);
             Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
-            float pad = u * 0.9f, y = p.y + pad;
-            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), "Drive to", title);
-            y += u * 2.2f;
-            var list = Places();
-            Vector3 me = rig.position;
-            float row = Mathf.Min(u * 2.4f, (p.yMax - y - u * 4f) / Mathf.Max(1, list.Count));
-            foreach (var pl in list)
+            float pad = u * 0.9f, bh = Mathf.Max(48f, Mathf.Max(u * 2.2f, Ranch.RanchHud.ButtonBase * 0.075f));
+            float th = u * (trouble.Length > 0 ? 3.2f : 1.8f);
+            Ranch.RanchHud.Label(new Rect(p.x + pad, p.y + pad, p.width - pad * 2f, th), trouble.Length > 0 ? trouble : "Drive to", title);
+            float top = p.y + pad + th + pad * 0.5f;
+            var view = new Rect(p.x + pad, top, p.width - pad * 2f, p.yMax - pad * 2f - bh - top);
+            if (choices.Count == 0)
+                Ranch.RanchHud.Label(view, "No places to drive to yet. Places you find on the map show up here.", note);
+            else
             {
-                float km = new Vector2(pl.x - me.x, pl.z - me.z).magnitude / 1000f;
-                if (km < 0.12f) continue;                          // where you are now
-                if (Ranch.RanchHud.Button(new Rect(p.x + pad, y, p.width - pad * 2f, row * 0.9f), $"{pl.name}   ({km / 1.60934f:0.0} mi)", button)) StartCoroutine(Drive(pl));
-                y += row;
+                float row = bh * 1.12f;
+                listAt = Ranch.RanchHud.BeginScroll(view, listAt, new Rect(0f, 0f, view.width, choices.Count * row));
+                for (int i = 0; i < choices.Count; i++)
+                    if (Ranch.RanchHud.Button(new Rect(0f, i * row, view.width, bh), choices[i].words, button)) pick = choices[i].place;
+                Ranch.RanchHud.EndScroll();
             }
-            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) choosing = false;
+            float cw = Mathf.Max(p.width * 0.3f, bh * 2.4f);
+            if (Ranch.RanchHud.Button(new Rect(p.center.x - cw * 0.5f, p.yMax - pad - bh, cw, bh), "Close", button)) choosing = false;
         }
+
+#if UNITY_EDITOR
+        /// <summary>CI stills (Trailer.EditorTools.TrailerShots): the list open with every place found.</summary>
+        public void StillOpen(RanchPlayer p, Vector3 at, float scrolled)
+        {
+            stillAll = true;
+            player = p;
+            if (rig == null) rig = new GameObject("RigStill").transform;
+            rig.position = at;
+            pick = null;
+            OpenList();
+            stillAll = false;
+            listAt = new Vector2(0f, scrolled);
+        }
+        public bool StillPicked => pick != null;
+        public bool StillChoosing => choosing;
+        public string StillRow(int i) => i < choices.Count ? choices[i].words : "no row " + i;
+        public int StillRows => choices.Count;
+        public void StillEnd()
+        {
+            if (drive != null) DestroyImmediate(drive.gameObject);
+            if (rig != null) DestroyImmediate(rig.gameObject);
+        }
+
+        /// <summary>The build's check of the drives: the places on the list with nowhere to park (B1550).</summary>
+        public List<string> CheckDrives(RanchPlayer p, out int tried)
+        {
+            player = p;
+            stillAll = true;
+            tried = 0;
+            var bad = new List<string>();
+            if (!Build()) { stillAll = false; bad.Add("no trailer model"); return bad; }
+            Physics.SyncTransforms();
+            foreach (var pl in Places())
+            {
+                tried++;
+                if (!ParkAt(pl, out _, out _, out bool roll)) bad.Add(pl.Shown);
+                else if (!roll) Debug.Log($"[Trailer] drive check: {pl.Shown} has room to park but not to roll in");
+            }
+            stillAll = false;
+            return bad;
+        }
+#endif
     }
 }

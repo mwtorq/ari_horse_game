@@ -1156,8 +1156,8 @@ namespace Ranch.EditorTools
 
         public static AnimationClip HorseClip(string model, string name)
         {
-            return AssetDatabase.LoadAllAssetsAtPath($"{Art}/Models/{model}.fbx").OfType<AnimationClip>()
-                .FirstOrDefault(c => !c.name.StartsWith("__preview__") && (c.name == name || c.name.EndsWith("|" + name)));
+            return Grounded(model, name, AssetDatabase.LoadAllAssetsAtPath($"{Art}/Models/{model}.fbx").OfType<AnimationClip>()
+                .FirstOrDefault(c => !c.name.StartsWith("__preview__") && (c.name == name || c.name.EndsWith("|" + name))));
         }
 
         static readonly Dictionary<string, AnimatorController> HorseControllers = new Dictionary<string, AnimatorController>();
@@ -1506,7 +1506,7 @@ namespace Ranch.EditorTools
 
             var seat = new GameObject("Seat").transform;
             seat.SetParent(tilt, false);
-            seat.localPosition = new Vector3(0f, h.seatY > 0f ? h.seatY : 1.5f, -0.05f);
+            seat.localPosition = new Vector3(0f, (h.seatY > 0f ? h.seatY : 1.5f) + GroundedLift(h.model, "Idle"), -0.05f);
 
             var horse = holder.gameObject.AddComponent<Ranch.RanchHorse>();
             horse.model = tilt;
