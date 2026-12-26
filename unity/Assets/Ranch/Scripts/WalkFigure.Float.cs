@@ -30,8 +30,8 @@ namespace Ranch
                 Vector3 outward = left ? -right : right;
                 float turn = slow * 1.5f + (left ? 0f : Mathf.PI), sin = Mathf.Sin(turn), cos = Mathf.Cos(turn);
                 Transform thigh = left ? thighL : thighR, calf = left ? calfL : calfR, foot = left ? footL : footR;
-                Vector3 thighTop = front * (0.95f + 0.12f * sin) + outward * 0.5f - up * (0.75f - 0.1f * sin);
-                Vector3 shinTop = -up + outward * (0.30f * cos) - front * (0.32f + 0.38f * sin);
+                Vector3 thighTop = front * (0.70f + 0.22f * sin) + outward * 0.30f - up * (0.85f - 0.1f * sin);
+                Vector3 shinTop = -up * 0.9f + outward * (0.22f * cos) - front * (0.55f + 0.42f * sin);
                 Vector3 thighDeep = -up * (0.62f - 0.10f * sin) - front * (0.30f + 0.16f * sin) + outward * 0.16f;
                 Vector3 shinDeep = -front * 0.95f - up * (0.22f - 0.22f * sin) + outward * 0.06f;
                 Aim(thigh, calf.position, Vector3.Slerp(thighTop.normalized, thighDeep.normalized, deep), w);
@@ -39,8 +39,8 @@ namespace Ranch
                 Bend(foot, Mathf.Lerp(12f, 34f, deep) * w, right);
                 Transform arm = left ? armL : armR, lower = left ? foreL : foreR, hand = left ? handL : handR;
                 float scull = Mathf.Sin(slow + 0.4f);
-                Vector3 upper = outward * 0.9f - up * 0.45f + front * (0.30f + 0.12f * scull);
-                Vector3 fore = outward * (0.45f + 0.40f * scull) + front * (0.80f - 0.15f * scull) - up * 0.16f;
+                Vector3 upper = outward * 0.72f - up * 0.62f + front * (0.32f + 0.12f * scull);
+                Vector3 fore = outward * (0.35f + 0.40f * scull) + front * (0.85f - 0.15f * scull) - up * 0.05f;
                 Aim(arm, lower.position, upper.normalized, w);
                 Aim(lower, hand.position, fore.normalized, w);
                 Paddle(left, (-up + outward * 0.35f * scull).normalized, w);
