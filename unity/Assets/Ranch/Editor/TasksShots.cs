@@ -19,7 +19,7 @@ namespace Ranch.EditorTools
             panels.Add(("tasks", on => Show(on)));
             // and the Memory page (B1448: on an Android phone it had no backdrop and clipped buttons)
             panels.RemoveAll(p => p.name == "memory");
-            panels.Add(("memory", on => Open<RanchMemoryPanel>(on, ref memory)));
+            panels.Add(("memory", on => { Open<RanchMemoryPanel>(on, ref memory); Stats(on); }));
             // and a tap on each one's Close closes it (B1473: Memory's Close did nothing on iPhone and Android)
             var taps = HorseChapter.UiLook.EditorTools.HudShots.Taps;
             taps.RemoveAll(t => t.panel == "memory" || t.panel == "tasks");
@@ -44,6 +44,16 @@ namespace Ranch.EditorTools
         }
 
         static RanchMemoryPanel memory;
+        static RanchShop stats;
+
+        // The coins, gems and level at the top of the screen, as in the game, so the still shows whether the open page
+        // hides them (user, Dec 25 2026: "Memory page still has circle and diamond from stats").
+        static void Stats(bool on)
+        {
+            if (!on) { if (stats != null) Object.DestroyImmediate(stats.gameObject); stats = null; return; }
+            if (Object.FindFirstObjectByType<RanchShop>() == null) stats = new GameObject("StatsStill").AddComponent<RanchShop>();
+        }
+
         static Economy.Backpack bag;
         static Economy.FarmStandUI stand;
 
