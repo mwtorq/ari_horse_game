@@ -1,0 +1,3 @@
+## backlog: Open
+| B1721 | Cinema films don't show: the screen is solid magenta, only the sound plays | built, awaiting your check | User → City landmarks thread | 2026-12-26 | "Films not playing correctly", "Does play audio" (build 3466, iPhone). The screen's shader called a color function Unity does not have, so it never compiled. It now carries its own, and any build with a broken shader fails instead of shipping pink. | B1715 |
+| B1722 | "No camping in the city: find a hotel" shows while you are inside a building | built, awaiting your check | User → City landmarks thread | 2026-12-26 | "All indoor locations in city". The line now shows only outdoors in the city, never under a building's roof. | B1060, B1715 |
