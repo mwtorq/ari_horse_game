@@ -55,14 +55,48 @@ namespace World
         /// <summary>Ground height (world y) under a point, or a deep sea floor where no land tile exists.</summary>
         public static float GroundAt(Vector3 worldPos)
         {
+            return LandHeight(worldPos.x, worldPos.z, out float y) ? y : -40f;
+        }
+
+        /// <summary>Height of the land at (x, z); false where no land is loaded. The home ranch counts also while it is
+        /// too far away to be drawn: its drawing is then off (RanchMemory), which takes it out of
+        /// Terrain.activeTerrains though its ground is still there. It used to read as 40 m under the sea, so a trip
+        /// home from the city found only "water" and no ground to arrive on (user, Dec 25; B1510).</summary>
+        public static bool LandHeight(float x, float z, out float y)
+        {
             foreach (var t in Terrain.activeTerrains)
             {
-                if (t == null || t.terrainData == null) continue;
-                Vector3 o = t.transform.position, sz = t.terrainData.size;
-                if (worldPos.x < o.x || worldPos.z < o.z || worldPos.x > o.x + sz.x || worldPos.z > o.z + sz.z) continue;
-                return t.SampleHeight(worldPos) + o.y;
+                if (!Covers(t, x, z)) continue;
+                y = t.SampleHeight(new Vector3(x, 0f, z)) + t.transform.position.y;
+                return true;
             }
-            return -40f;
+            bool stale = home == null;
+            if (home != null) foreach (var t in home) if (t == null) stale = true;
+            if (stale || (home.Length == 0 && Time.realtimeSinceStartup > homeAt))
+            {
+                homeAt = Time.realtimeSinceStartup + 2f;
+                home = System.Array.FindAll(FindObjectsByType<Terrain>(FindObjectsInactive.Exclude, FindObjectsSortMode.None),
+                    t => !t.name.StartsWith("World Tile", System.StringComparison.Ordinal));
+            }
+            foreach (var t in home)
+            {
+                if (!t.gameObject.activeInHierarchy || !Covers(t, x, z)) continue;
+                Vector3 o = t.transform.position, sz = t.terrainData.size;
+                y = t.terrainData.GetInterpolatedHeight((x - o.x) / sz.x, (z - o.z) / sz.z) + o.y;
+                return true;
+            }
+            y = 0f;
+            return false;
+        }
+
+        static Terrain[] home;          // land that is not a streamed world piece: the home ranch
+        static float homeAt;
+
+        static bool Covers(Terrain t, float x, float z)
+        {
+            if (t == null || t.terrainData == null) return false;
+            Vector3 o = t.transform.position, sz = t.terrainData.size;
+            return x >= o.x && z >= o.z && x <= o.x + sz.x && z <= o.z + sz.z;
         }
 
         /// <summary>Depth of water (sea or river) over the ground at a point, in meters; 0 on land and inside the mer-city.</summary>
