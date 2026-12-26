@@ -275,7 +275,7 @@ namespace People.EditorTools
                             Pose(anim, "Idle", 0.25f, 0f);
                             Face(cam, anim);
                             string stem = $"people-{model.ToLowerInvariant()}{(hair != null ? "-" + hair.ToLowerInvariant() : "")}";
-                            if (bright) Shoot(anim, cam, render, Path.Combine(dir, stem + "-bright.png"), true);
+                            if (bright) Shoot(anim, cam, render, Path.Combine(dir, stem + "-bright.png"), anim.isHuman);
                             bool had = false;
                             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
                             {
@@ -285,7 +285,7 @@ namespace People.EditorTools
                                         if (ms[i] != null && kv.Key != null && kv.Value != null && kv.Key.name == ms[i].name && kv.Value != ms[i]) { ms[i] = kv.Value; had = true; break; }
                                 r.sharedMaterials = ms;
                             }
-                            if (had) Shoot(anim, cam, render, Path.Combine(dir, stem + (bright ? "-bright-before.png" : "-sunlit-lithair.png")), true);
+                            if (had) Shoot(anim, cam, render, Path.Combine(dir, stem + (bright ? "-bright-before.png" : "-sunlit-lithair.png")), anim.isHuman);
                         }
                         finally { UnityEngine.Object.DestroyImmediate(go); }
                     }
@@ -989,7 +989,9 @@ namespace People.EditorTools
 
         static void Face(Camera cam, Animator a)
         {
-            var head = a.GetBoneTransform(HumanBodyBones.Head);
+            // The merfolk's rig is not humanoid: find its head bone by name.
+            var head = a.isHuman ? a.GetBoneTransform(HumanBodyBones.Head)
+                : a.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name.Equals("head", StringComparison.OrdinalIgnoreCase));
             var c = head != null ? head.position + Vector3.up * 0.07f : a.transform.position + Vector3.up * 1.6f;
             cam.transform.position = c + a.transform.forward * 0.85f;
             cam.transform.LookAt(c);
