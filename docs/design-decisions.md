@@ -1137,6 +1137,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Every build logs its memory numbers.
 - **Dec 24, 4:45 AM (B806):** coordinator ask: the three-dot list gets a Memory page (row 12) that shows memory now and the highest reached in each place, so play tests give real numbers.
 - **Dec 24, 6:00 AM (B807):** textures stream within a memory budget per device, instead of being cut to a fixed size: sharper up close on the iPad, never blurrier than before far away.
+- **Dec 26, 2:54 PM (B1728):** "Iphone getting hot - address."
+  The game draws 60 frames a second only while the device is cool and keeps up, and an even 30 when it is warm.
+  Picture size and shadows are cut only on a device that is already hot (thread's choice, open to change).
 
 ## 20. Profiles, saves and accounts
 
