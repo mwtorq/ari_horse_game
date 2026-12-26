@@ -27,6 +27,8 @@ namespace People
         // player's face height and the tail clear of the sea floor (B573: they swam too high to talk to).
         float top = 1.7f, bottom = 0f;
         bool meeting;
+        /// <summary>Has come over to the player to talk (MerFace smiles then).</summary>
+        public bool Meeting => meeting;
         const int MeetAtOnce = 3;
         static Transform player; static float playerLookAt = -10f;
         // Every merperson in the scene, so they keep apart and share out the places around the player.
@@ -40,6 +42,12 @@ namespace People
         void Start()
         {
             anim = GetComponent<Animator>();
+            // Each at their own point in the stroke and their own pace, so a group never beats its tails in step.
+            if (anim != null && anim.runtimeAnimatorController != null)
+            {
+                anim.speed = Random.Range(0.88f, 1.12f);
+                anim.Play(0, 0, Random.value);
+            }
             home = transform.position;
             wait = Random.Range(0.5f, hoverSeconds.y);
             var rs = GetComponentsInChildren<Renderer>();

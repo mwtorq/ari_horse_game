@@ -73,8 +73,8 @@ namespace People.EditorTools
             string file = Path.GetFileNameWithoutExtension(assetPath);
             mi.importCameras = false;
             mi.importLights = false;
-            // Riders carry the seven Face_* expression shapes (B305, driven by the opening story); nobody else has any.
-            mi.importBlendShapes = file.StartsWith("Rider_");
+            // Riders carry the seven Face_* expression shapes (B305, driven by the opening story); merfolk a smile and closed eyes (MerFace).
+            mi.importBlendShapes = file.StartsWith("Rider_") || file.StartsWith("Mer_");
             mi.isReadable = false;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
