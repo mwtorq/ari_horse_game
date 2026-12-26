@@ -1,7 +1,7 @@
 """The Pet Adoption Center (B1718, user, Dec 26, 2026: "add a Pet Adoption Center in the city"): model LM_PetCenter.
 
 Loaded by build_landmarks.py, whose helpers it uses (install(globals()) registers the landmark). The pets themselves are
-not in this model: build() also writes Assets/Pets/Data/center.json, the pens and rooms (Unity local coordinates) where
+not in this model: build() also writes Assets/Pets/Resources/Pets/center.json, the pens and rooms (Unity local coordinates) where
 Pets.PetCenter lets them walk about, so moving a pen here moves its pets too.
 
 Plan (Blender, front = -y): a lobby with the adoption desk in the middle, the dog hall on +x with six runs along the outer
@@ -449,7 +449,7 @@ def yard(m, yb):
 
 def write_pens():
     """Blender (x, y) is Unity (-x, -y); each pen as center x, floor y, center z, half width, half depth."""
-    path = os.path.normpath(os.path.join(DATA, "../../Pets/Data/center.json"))
+    path = os.path.normpath(os.path.join(DATA, "../../Pets/Resources/Pets/center.json"))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     rows = [{"kind": k, "x": round(-(a + b) / 2, 3), "y": round(z, 3), "z": round(-(c + d) / 2, 3),
              "hx": round((b - a) / 2, 3), "hz": round((d - c) / 2, 3)} for k, a, b, c, d, z in PENS]

@@ -1,0 +1,211 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Pets
+{
+    /// <summary>Makes a pet's body from Resources: its model, its coat and its movements, all loaded only when a pet
+    /// like it is near, and let go again by Tidy.</summary>
+    public static class PetMaker
+    {
+        static Material look;
+        static readonly Dictionary<string, Material> coats = new Dictionary<string, Material>();
+        static int alive;
+
+        /// <summary>The one material every coat is a copy of (made by PetsBuild, double-sided and matt).</summary>
+        static Material Look()
+        {
+            if (look != null) return look;
+            look = Resources.Load<Material>("Pets/PetLook");
+            if (look == null)
+            {
+                Debug.LogWarning("[Pets] no PetLook material");
+                look = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            }
+            return look;
+        }
+
+        public static Material Coat(string picture)
+        {
+            if (coats.TryGetValue(picture, out var m) && m != null) return m;
+            var t = Resources.Load<Texture2D>(picture);
+            if (t == null) Debug.LogWarning("[Pets] no picture " + picture);
+            m = new Material(Look()) { name = picture, mainTexture = t };
+            coats[picture] = m;
+            return m;
+        }
+
+        /// <summary>A pet standing at the parent's origin, facing its forward, or null when its model is missing.</summary>
+        public static PetActor Make(PetInfo info, Transform parent)
+        {
+            var prefab = Resources.Load<GameObject>("Pets/Models/" + info.Body);
+            if (prefab == null) { Debug.LogWarning("[Pets] no model " + info.Body); return null; }
+            var go = new GameObject("Pet " + (string.IsNullOrEmpty(info.name) ? info.Title : info.name));
+            go.transform.SetParent(parent, false);
+            var body = UnityEngine.Object.Instantiate(prefab, go.transform);
+            body.name = "Body";
+            body.transform.localPosition = Vector3.zero;
+            var coat = Coat(info.Coat.Picture(info.young));
+            foreach (var r in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                r.sharedMaterial = coat;
+                r.updateWhenOffscreen = false;
+                // Room for every pose: the rest pose's box is too low for a jump of joy and too thin for lying down.
+                var b = r.localBounds;
+                b.Expand(b.size.magnitude * 0.35f);
+                r.localBounds = b;
+            }
+            var motion = body.AddComponent<PetMotion>();
+            if (!motion.Begin(PetMoves.Load(info.Body)))
+            {
+                if (Application.isPlaying) UnityEngine.Object.Destroy(go); else UnityEngine.Object.DestroyImmediate(go);
+                return null;
+            }
+            var pet = go.AddComponent<PetActor>();
+            pet.info = info;
+            pet.motion = motion;
+            return pet;
+        }
+
+        internal static void Born() { alive++; }
+
+        internal static void Gone()
+        {
+            alive = Mathf.Max(0, alive - 1);
+            if (alive == 0) Tidy();
+        }
+
+        /// <summary>With no pet left anywhere, lets go of the coats, bodies and movements (the iPad has 3 GB).</summary>
+        static void Tidy()
+        {
+            foreach (var m in coats.Values)
+            {
+                if (m == null) continue;
+                var t = m.mainTexture;
+                if (Application.isPlaying) UnityEngine.Object.Destroy(m); else UnityEngine.Object.DestroyImmediate(m);
+                if (t != null && Application.isPlaying) Resources.UnloadAsset(t);
+            }
+            coats.Clear();
+            PetMoves.Forget();
+        }
+    }
+
+    /// <summary>A dog or cat that can walk along a path, turn, and take a pose. What it does next is decided by the place
+    /// it lives in: PetCenter at the center, PetHome at the ranch house.</summary>
+    public class PetActor : MonoBehaviour
+    {
+        public PetInfo info;
+        public PetMotion motion;
+
+        readonly List<Vector3> path = new List<Vector3>();
+        int next;
+        bool trot;
+        float speed;
+        Action there;
+        float? face;
+        float voiceAt;
+
+        /// <summary>When its place next decides something for it (Time.time).</summary>
+        public float thinkAt;
+        /// <summary>Which bed, pen or plan its place has it on.</summary>
+        public int plan;
+
+        public bool Walking => next < path.Count;
+        public float Length => motion != null && motion.Moves != null ? motion.Moves.length : 0.5f;
+        public float Height => motion != null && motion.Moves != null ? motion.Moves.height : 0.4f;
+
+        void Awake() { PetMaker.Born(); }
+        void OnDestroy() { PetMaker.Gone(); }
+
+        /// <summary>Walks these points in order, then calls back. A pet that is lying down gets up first.</summary>
+        public void Go(List<Vector3> points, bool atTrot, Action arrived = null)
+        {
+            path.Clear();
+            path.AddRange(points);
+            next = 0;
+            trot = atTrot;
+            there = arrived;
+            face = null;
+            if (!motion.OnFeet) motion.Take("Stand");
+        }
+
+        /// <summary>Stops where it is.</summary>
+        public void Stay()
+        {
+            path.Clear();
+            next = 0;
+            there = null;
+            speed = 0f;
+            motion.Halt();
+        }
+
+        /// <summary>Turns on the spot to look at a point.</summary>
+        public void Face(Vector3 at)
+        {
+            var d = at - transform.position;
+            if (d.x * d.x + d.z * d.z > 0.0004f) face = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+        }
+
+        public void FaceYaw(float yaw) { face = yaw; }
+
+        public void Take(string pose) { if (!Walking) motion.Take(pose); }
+
+        void Update()
+        {
+            if (motion == null || motion.Moves == null) return;
+            float dt = Time.deltaTime;
+            if (next < path.Count)
+            {
+                if (!motion.OnFeet) return;                 // getting up
+                var to = path[next] - transform.position;
+                float flat = new Vector2(to.x, to.z).magnitude;
+                if (flat < 0.04f)
+                {
+                    transform.position = new Vector3(transform.position.x, path[next].y, transform.position.z);
+                    next++;
+                    if (next >= path.Count)
+                    {
+                        path.Clear(); next = 0; speed = 0f;
+                        motion.Halt();
+                        var call = there; there = null;
+                        call?.Invoke();
+                    }
+                    return;
+                }
+                float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+                float off = Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, want));
+                float turn = Mathf.MoveTowardsAngle(transform.eulerAngles.y, want, 260f * dt);
+                transform.rotation = Quaternion.Euler(0f, turn, 0f);
+                float left = flat;
+                for (int i = next; i + 1 < path.Count && left < 2f; i++) left += Vector3.Distance(path[i], path[i + 1]);
+                float cruise = trot && left > 1f ? motion.Moves.trotSpeed : motion.Moves.walkSpeed;
+                float goal = off > 70f ? 0.05f : off > 25f ? Mathf.Min(cruise, motion.Moves.walkSpeed * 0.7f) : cruise;
+                speed = Mathf.MoveTowards(speed, goal, (goal < speed ? 5f : 2.2f) * dt);
+                // Straight for the point, so a sharp corner is turned on the spot and never cut through a table.
+                float step = Mathf.Min(flat, speed * dt);
+                var p = transform.position + new Vector3(to.x, 0f, to.z) / flat * step;
+                p.y = Mathf.Lerp(transform.position.y, path[next].y, step / flat);
+                transform.position = p;
+                motion.Walk(Mathf.Max(speed, motion.Moves.walkSpeed * 0.5f));
+                return;
+            }
+            if (face.HasValue)
+            {
+                float off = Mathf.DeltaAngle(transform.eulerAngles.y, face.Value);
+                if (Mathf.Abs(off) < 2f) { face = null; motion.Halt(); return; }
+                if (!motion.OnFeet) { if (motion.Settled) face = null; return; }        // it looks round when it is up, not lying down
+                transform.rotation = Quaternion.Euler(0f, Mathf.MoveTowardsAngle(transform.eulerAngles.y, face.Value, 200f * dt), 0f);
+                motion.Walk(motion.Moves.walkSpeed * 0.6f);
+            }
+        }
+
+        /// <summary>A bark or a meow, no more than one every few seconds.</summary>
+        public void Speak(float volume = 0.6f)
+        {
+            if (Time.time < voiceAt) return;
+            voiceAt = Time.time + 4f;
+            string key = info.Cat ? (info.young ? "kitten" : "cat") : info.young || Height < 0.4f ? "dog_small" : "dog_big";
+            GameSound.GameSounds.Play("Pets/" + key, transform.position + Vector3.up * Height, volume, 18f);
+        }
+    }
+}
