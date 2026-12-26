@@ -16,9 +16,9 @@ namespace World
     /// (B1731; user, Dec 26, 2026: "more detail of the surrounding countryside from the Observation Tower", "finer
     /// detail - not the limited view detail previously instructed"): every road, field and fold of the land in the
     /// season's own ground textures, every tree, and the farms and buildings in their real shapes and colors.
-    /// It is loaded when you reach the deck and let go when you leave. Wherever the game draws the real trees or
-    /// buildings, the copy is hidden. The real land is drawn only under the city: farther out it is meant to be seen
-    /// from a horse, and from up here the copy shows more of it.
+    /// It is loaded when you reach the deck and let go when you leave. Wherever the game draws the real
+    /// buildings, the copy is hidden. The real land and trees are drawn only right round the tower: they are made to be
+    /// seen from a horse, and from up here the copy shows more of them, in one look all the way out.
     /// </summary>
     public class WorldLookout : MonoBehaviour
     {
@@ -32,7 +32,6 @@ namespace World
         public const float FarClip = 22000f;
         const float HazeFrom = 2200f, HazeTo = 26000f;
         const string Asset = "WorldVista/Vista", Paint = "WorldVista/Paint", PaintSmall = "WorldVista/PaintSmall";
-        const float RealLand = 700f;            // land this near the tower (the city's) is the real one
         const float DoorReach = 3f;
 
         RanchPlayer player;
@@ -86,6 +85,9 @@ namespace World
             return dx * dx + dz * dz < (deckRadius + 1f) * (deckRadius + 1f) && p.y > deck.y - 1.5f && p.y < deck.y + 5f;
         }
 
+        /// <summary>Whether someone here (feet) sees the far world: it is loaded there and let go anywhere else.</summary>
+        bool FarViewFrom(Vector3 p) => OnDeck(p);
+
         /// <summary>In the air beside or under the deck: the glass keeps everyone in, and this catches whatever gets by it.</summary>
         bool OffTheEdge(Vector3 p)
         {
@@ -103,7 +105,7 @@ namespace World
                 if (player == null) return;
             }
             // However you got there or left (the lift, a loaded game, map travel), the far world goes with the deck.
-            bool on = player.Mount == null && OnDeck(player.transform.position);
+            bool on = player.Mount == null && FarViewFrom(player.transform.position);
             if (!on && Up && !riding && OffTheEdge(player.transform.position))       // nobody falls from up here (B1590)
             {
                 Carry(true);
@@ -203,7 +205,7 @@ namespace World
             var colors = Resources.LoadAsync<WorldVistaPaint>(RanchMemory.Tiny ? PaintSmall : Paint);
             yield return colors;
             loading = false;
-            if (player != null && OnDeck(player.transform.position)) Show(ask.asset as WorldVistaData, colors.asset as WorldVistaPaint, Camera.main, RanchMemory.PlaceReach);
+            if (player != null && FarViewFrom(player.transform.position)) Show(ask.asset as WorldVistaData, colors.asset as WorldVistaPaint, Camera.main, RanchMemory.PlaceReach);
         }
 
         /// <summary>The build's stills: the far world at once, for this camera, with buildings drawn out to a distance.</summary>
@@ -340,15 +342,15 @@ namespace World
             for (int i = 0; i < ground.Length; i++)
             {
                 var t = groundLand[i];
-                bool there = Drawn(t), real = there && Gap(t) < RealLand;
+                bool there = Drawn(t), real = there && Gap(t) <= 0f;
                 if (ground[i].enabled == real) ground[i].enabled = !real;
                 if (!there) continue;
-                treeReach = Mathf.Max(treeReach, t.treeDistance);
-                if (!real && t.drawHeightmap) { t.drawHeightmap = false; undrawn.Add(t); }
+                if (real) treeReach = Mathf.Max(treeReach, t.treeDistance);
+                else if (t.drawHeightmap) { t.drawHeightmap = t.drawTreesAndFoliage = false; undrawn.Add(t); }
             }
             for (int i = 0; i < trees.Length; i++)
             {
-                var want = Drawn(treeLand[i]) ? treeNearMat : treeFarMat;
+                var want = Drawn(treeLand[i]) && Gap(treeLand[i]) <= 0f ? treeNearMat : treeFarMat;
                 if (trees[i].sharedMaterial != want) trees[i].sharedMaterial = want;
             }
             treeNearMat.SetFloat("_Near", treeReach);
@@ -389,7 +391,7 @@ namespace World
         void Hide()
         {
             if (cam != null) cam.farClipPlane = camFar;
-            foreach (var t in undrawn) if (t != null) t.drawHeightmap = true;
+            foreach (var t in undrawn) if (t != null) t.drawHeightmap = t.drawTreesAndFoliage = true;
             undrawn.Clear();
             Gone(root);
             Gone(groundMat); Gone(treeNearMat); Gone(treeFarMat); Gone(buildingMat); Gone(copyMat);

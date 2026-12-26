@@ -117,7 +117,7 @@ Shader "World/Vista Ground"
                 half green = saturate(a.x + a.y);
                 float patches = Bump(p / 260.0) * 0.4 + Bump(p / 83.0) * 0.35 + Bump(p / 24.0) * 0.25;
                 half dry = saturate((patches - 0.36) * 3.2 + (lay.a - 0.7h) * 1.2h);
-                c *= lerp(half3(1.0h, 1.0h, 1.0h), lerp(half3(0.56h, 0.70h, 0.52h), half3(1.24h, 1.02h, 0.84h), dry), green);
+                c *= lerp(half3(1.0h, 1.0h, 1.0h), lerp(half3(0.56h, 0.70h, 0.52h), half3(1.12h, 1.0h, 0.86h), dry), green);
                 c *= 1.0h + half(patches - 0.5) * 0.35h * (1.0h - green);
 
                 Light sun = GetMainLight();

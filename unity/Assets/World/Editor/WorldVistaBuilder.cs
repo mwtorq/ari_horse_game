@@ -122,7 +122,7 @@ namespace World.EditorTools
             AssetDatabase.AddObjectToAsset(o, home != null ? home : vista);
         }
 
-        static Mesh VistaMesh<T>(string name, List<T> verts, List<ushort> tris, VertexAttributeDescriptor[] layout, int stride, float grow = 0f) where T : struct
+        static Mesh VistaMesh<T>(string name, List<T> verts, List<ushort> tris, VertexAttributeDescriptor[] layout, int stride, Bounds? box = null) where T : struct
         {
             const MeshUpdateFlags quiet = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds;
             var m = new Mesh { name = name };
@@ -133,7 +133,12 @@ namespace World.EditorTools
             m.subMeshCount = 1;
             m.SetSubMesh(0, new SubMeshDescriptor(0, tris.Count), quiet);
             m.RecalculateBounds();
-            if (grow > 0f) { var b = m.bounds; b.Expand(grow * 2f); m.bounds = b; }        // trees are opened out by their shader
+            // Unity can't measure half-float corners: a box left at one point hid whole woods whose middle was out of the picture
+            if (box.HasValue)
+            {
+                m.SetSubMesh(0, new SubMeshDescriptor(0, tris.Count) { bounds = box.Value, vertexCount = verts.Count }, quiet);
+                m.bounds = box.Value;
+            }
             vistaBytes += (long)verts.Count * stride + tris.Count * 2L;
             VistaKeep(m);
             return m;
@@ -385,9 +390,9 @@ namespace World.EditorTools
             return meta.floor + max / 65535f * meta.heightScale;
         }
 
-        /// <summary>Ground squares along a tile this far from the tower: 7.5 m each near by, 19 m at the other end of the
+        /// <summary>Ground squares along a tile this far from the tower: 5 m each under the city, 19 m at the other end of the
         /// world. The folds between them are in the relief texture.</summary>
-        static int VistaQuads(float away) => away < 2200f ? 80 : away < 4200f ? 48 : 32;
+        static int VistaQuads(float away) => away < 1000f ? 128 : away < 2200f ? 80 : away < 4200f ? 48 : 32;
 
         static void VistaGroundPieces(Vector3 eye)
         {
@@ -474,7 +479,13 @@ namespace World.EditorTools
             public Vector3 at;                       // the piece's middle: its trees are placed from there
             public readonly List<TreeVert> verts = new List<TreeVert>();
             public readonly List<ushort> tris = new List<ushort>();
-            public Mesh Done(string name) => VistaMesh(name, verts, tris, TreeLayout, 12, 30f);
+            public Vector3 lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue;
+            public Mesh Done(string name)
+            {
+                var box = new Bounds((lo + hi) / 2f, hi - lo);
+                box.Expand(60f);                     // the trees are opened out from their feet by their shader
+                return VistaMesh(name, verts, tris, TreeLayout, 12, box);
+            }
         }
 
         /// <summary>One tree: four corners at its foot, which World/Vista Tree opens out toward the camera.</summary>
@@ -487,6 +498,9 @@ namespace World.EditorTools
             float tall = Mathf.Repeat(Mathf.Sin(treeData[k] * 12.9898f + treeData[k + 1] * 78.233f) * 43758.55f, 1f);
             var color = new Color32((byte)Mathf.RoundToInt(scale / 4f * 255f), (byte)(255f * (0.68f + 0.32f * Chance(k * 7 + 3))), (byte)(255f * tall), (byte)(Chance(k + 9) < 0.5f ? 0 : 255));
             int first = s.verts.Count;
+            var foot = new Vector3(x, y, z) - s.at;
+            s.lo = Vector3.Min(s.lo, foot);
+            s.hi = Vector3.Max(s.hi, foot);
             for (int i = 0; i < 4; i++)
                 s.verts.Add(new TreeVert
                 {
@@ -794,7 +808,7 @@ namespace World.EditorTools
             List<ushort> tris;
             while (!Merged(pts, paint, part, cell, out verts, out tris)) cell *= 1.35f;
             if (tris.Count == 0) return null;
-            shape.mesh = VistaMesh("Copy " + place.name, verts, tris, CopyLayout, 16);
+            shape.mesh = VistaMesh("Copy " + place.name, verts, tris, CopyLayout, 16, new Bounds((lo + hi) / 2f, hi - lo));
             return shape;
         }
 

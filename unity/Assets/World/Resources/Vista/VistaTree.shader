@@ -96,7 +96,7 @@ Shader "World/Vista Tree"
                 half4 c = SAMPLE_TEXTURE2D_LOD(_Atlas, sampler_Atlas, i.uv, clamp(level - 0.5, 0.0, most));
                 clip(c.a - lerp(0.42, 0.28, saturate(level / most)));
                 // the atlas holds the dark between the leaves too, which small pictures mix in: lift it back, and no two trees alike
-                half3 albedo = c.rgb * _Tint.rgb * (i.look.x * 1.55h) * lerp(half3(0.86h, 0.98h, 1.02h), half3(1.2h, 1.04h, 0.82h), i.look.z);
+                half3 albedo = c.rgb * _Tint.rgb * (i.look.x * 1.3h) * lerp(half3(0.86h, 0.98h, 1.02h), half3(1.2h, 1.04h, 0.82h), i.look.z);
                 half3 n = normalize(i.normalWS);
                 Light sun = GetMainLight();
                 half wrap = saturate((dot(n, sun.direction) + 0.45h) / 1.45h);
