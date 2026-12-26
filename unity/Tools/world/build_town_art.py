@@ -2084,8 +2084,11 @@ def cave_system(k):
         rim = [t.bm.verts.new((px + R * (1 + rnd.uniform(-0.3, 0.2)) * math.cos(2 * math.pi * j / n_) * 1.3,
                                py + R * (1 + rnd.uniform(-0.3, 0.2)) * math.sin(2 * math.pi * j / n_), fz)) for j in range(n_)]
         mid = t.bm.verts.new((px, py, fz))
-        t._tag([t.bm.faces.new([mid, rim[j], rim[(j + 1) % n_]]) for j in range(n_)], "cave_water")
-    if MINE_:
+        low = t.bm.verts.new((px, py, fz - 0.05))              # closed underneath, so finish() can tell which way is up
+        t._tag([t.bm.faces.new([v_, rim[j], rim[(j + 1) % n_]]) for v_ in (mid, low) for j in range(n_)], "cave_water")
+    if L.get("quarry"):
+        quarry_works(t, L, st, rnd)
+    elif MINE_:
         mine_works(t, L, st, rnd)
     dress = t.finish()
     soften(dress, angle=50.0)
@@ -2121,11 +2124,24 @@ def cave_system(k):
         soften(go, angle=50.0)
         go.location = (x, y, z)
         obs.append(go)
+    for fi, (x, y, z, turn) in enumerate(L.get("finds", [])):          # cut stone to take (EconomyBuild.PlaceStones, B1682)
+        e = bpy.data.objects.new("QuarryFind%02d" % fi, None)
+        e.location = (x, y, z)
+        e.rotation_euler = (0, 0, math.radians(turn))
+        bpy.context.scene.collection.objects.link(e)
+        obs.append(e)
     for (x, y, z, rng) in L["lights"]:
         e = bpy.data.objects.new("CaveLight", None)
         e.location = (x, y, z)
         bpy.context.scene.collection.objects.link(e)
         obs.append(e)
+    if L.get("quarry"):                                   # the hill here is the quarry's own pale stone, not the caves' brown rock
+        for ob in obs:
+            if ob.type == 'MESH':
+                for i_, m_ in enumerate(ob.data.materials):
+                    to = {"cave_wall": "quarry_wall", "rock_face": "quarry_wall", "cave_floor": "quarry_floor"}.get(m_.name if m_ else "")
+                    if to:
+                        ob.data.materials[i_] = bpy.data.materials.get(to) or bpy.data.materials.new(to)
     return obs
 
 
@@ -2231,6 +2247,162 @@ def mine_works(t, L, st, rnd):
         hy = ry - 0.45 + q * 0.45
         t.beam("t_wood", (rx + 0.1, hy, fl + 0.1), (rx + 0.1, hy, fl + 1.42), 0.045)
         t.box("t_iron", (rx + 0.1, hy, fl + 1.5), (0.06, 0.62, 0.07))
+
+
+def quarry_works(t, L, st, rnd):
+    """The Old Quarry's gallery (B1679): a portal of cut stone set into the quarry face, a rock lid over the cutting behind
+    it that lies level with the first bench, the mouth's own tunnel, rails with a flat car of sawn blocks, and in the
+    sawing rooms stacked blocks, stone left standing in steps where it was cut out, a tripod hoist, wedges and tools.
+    Model axes as in cave_system; the bench is 7 m over the floor."""
+    # the portal: courses of big blocks either side of the opening (4.4 x 4.6), one great lintel, and blocks over it
+    course, y0 = 0.92, -0.35
+    for r_ in range(-1, 8):
+        z0 = r_ * course
+        x = -7.2 + (0.0 if r_ % 2 else 0.55)
+        while x < 7.2:
+            w = min(rnd.uniform(1.2, 1.9), 7.2 - x)
+            a, b = x, x + w
+            x = b
+            if z0 < 4.6 + 0.9 and b > -2.3 and a < 2.3:                 # leave the opening, and the lintel's bed over it
+                if a < -2.3:
+                    b = -2.3
+                elif b > 2.3:
+                    a = 2.3
+                else:
+                    continue
+            if b - a < 0.15 or z0 + course > 7.3:
+                continue
+            t.box("t_sawn" if rnd.random() < 0.75 else "t_sawn_old", ((a + b) / 2, y0 + rnd.uniform(-0.05, 0.05), z0 + course / 2),
+                  (b - a - 0.025, 1.3, course - 0.025))
+    t.box("t_sawn", (0, y0 - 0.12, 5.06), (6.2, 1.5, 0.92))                                     # the lintel
+    for sx in (-1, 1):                                                                             # its two bearing stones, and the jambs
+        t.box("t_sawn", (sx * 2.55, y0 - 0.1, 2.3), (0.6, 1.46, 4.62))
+        t.box("t_sawn", (sx * 2.75, y0 - 0.2, 0.2), (1.1, 1.7, 0.5))
+    # the lid: the bench's rock over the cutting, a rough slab with its rim sunk into the ground beside it
+    nx_, ny_ = 12, 13
+    def top(i, j):
+        x, y = -7.6 + 15.2 * i / nx_, -0.6 + 17.2 * j / ny_
+        rim = i in (0, nx_) or j == ny_
+        return (x, y, 6.55 if rim else 7.03 + 0.07 * math.sin(x * 1.9 + y) * math.cos(y * 1.3))
+    up = [[t.bm.verts.new(top(i, j)) for j in range(ny_ + 1)] for i in range(nx_ + 1)]
+    lo = [[t.bm.verts.new((*top(i, j)[:2], 6.2)) for j in range(ny_ + 1)] for i in range(nx_ + 1)]
+    lid = [[g_[i][j], g_[i + 1][j], g_[i + 1][j + 1], g_[i][j + 1]] for g_ in (up, lo) for i in range(nx_) for j in range(ny_)]
+    rim = [(i, 0) for i in range(nx_)] + [(nx_, j) for j in range(ny_)] + [(i, ny_) for i in range(nx_, 0, -1)] + [(0, j) for j in range(ny_, 0, -1)]
+    lid += [[up[a][b], up[c][d], lo[c][d], lo[a][b]] for (a, b), (c, d) in zip(rim, rim[1:] + rim[:1])]
+    t._tag([t.bm.faces.new(f_) for f_ in lid], "cave_wall")
+    for q in range(6):                                                                             # loose rock along the lip
+        x, rr = -6.0 + q * 2.4 + rnd.uniform(-0.6, 0.6), rnd.uniform(0.18, 0.4)
+        t.lathe("cave_wall", [(Vector((x, 0.5, 6.95)), rr), (Vector((x, 0.5, 7.0 + rr * 0.7)), rr * 0.6)], sides=7, jitter=0.25, tip=True)
+    # the mouth's tunnel (4.4 x 4.6), through to where the drift's own rock begins at y 6.8
+    for sx in (-1, 1):
+        t.box("cave_wall", (sx * 2.5, 4.0, 2.3), (0.6, 7.6, 5.2))
+    t.box("cave_wall", (0, 4.0, 4.9), (5.6, 7.6, 0.6))
+    # timber sets where the roof wanted holding
+    for (x, y, fl, w, hgt, nx, ny) in L["timbers"]:
+        half, ch, turn = min(w / 2 - 0.42, 2.2), min(hgt - 0.55, 3.7), math.atan2(ny, nx)
+        for sd in (-1, 1):
+            t.box("t_timber", (x + nx * sd * half, y + ny * sd * half, fl - 0.2 + (ch + 0.2) / 2), (0.28, 0.28, ch + 0.2), rot=(0, 0, turn))
+        t.beam("t_timber", (x - nx * (half + 0.25), y - ny * (half + 0.25), fl + ch + 0.14), (x + nx * (half + 0.25), y + ny * (half + 0.25), fl + ch + 0.14), 0.32, 0.28)
+    # rails on sleepers down the drift
+    rl = L["rails"]
+    rl = [(0.0, y, 0.0) for y in (1.2, 2.7, 4.2, 5.7)] + rl if rl[0][1] > 6 else rl
+    for (x0, y0_, f0), (x1, y1, f1) in zip(rl, rl[1:]):
+        for sd in (-0.36, 0.36):
+            t.beam("t_iron", (x0 + sd, y0_, f0 + 0.11), (x1 + sd, y1, f1 + 0.11), 0.06, 0.09)
+        for q in range(2):
+            u = q / 2
+            t.box("t_wood_old", (x0 + (x1 - x0) * u, y0_ + (y1 - y0_) * u, f0 + (f1 - f0) * u + 0.04), (1.15, 0.16, 0.1))
+
+    def block(x, y, z, sx, sy, sz, turn=0.0):
+        t.box("t_sawn", (x, y, z + sz / 2), (sx, sy, sz), rot=(rnd.uniform(-0.01, 0.01), rnd.uniform(-0.01, 0.01), turn))
+    # a flat car standing in each room with a block chained on it
+    for c in L["chambers"]:
+        i = min(range(len(rl)), key=lambda q: abs(rl[q][1] - c[1] - 1.5))
+        x, y, f = rl[i]
+        for sx in (-0.38, 0.38):
+            for sy in (-0.55, 0.55):
+                t.cyl("t_iron", (x + sx - 0.035, y + sy, f + 0.33), 0.18, 0.07, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        t.box("t_wood_old", (x, y, f + 0.56), (1.15, 1.9, 0.12))
+        block(x, y, f + 0.62, 0.9, 1.3, 0.75, 0.03)
+        for sy in (-0.35, 0.35):
+            t.box("t_iron", (x, y + sy, f + 1.0), (0.94, 0.05, 0.79))
+    # the sawing rooms: stone left standing in steps along one wall, stacks along the other
+    for ci, (cx, cy, cr) in enumerate(L["chambers"]):
+        fl, side = _floor_at(st, cx, cy), (-1 if ci else 1)
+        for k in range(3):                                             # in from the wall and down toward the floor
+            for q in range(3 - k):
+                xx = cx + side * (cr - 1.1 - 0.95 * q)
+                block(xx, cy - 5.6 + 0.35 * k, fl - 0.15 + k * 0.85, 0.93, 2.3 - 0.3 * k, 0.88)
+        for (dx, dy, w, d, z) in ((0, 0, 1.6, 0.95, 0.0), (0.1, 1.05, 1.5, 0.9, 0.0), (0.05, 0.5, 1.4, 0.95, 0.72)):
+            block(cx - side * (cr - 1.7) + dx, cy - 5.4 + dy, fl - 0.05 + z, w, d, 0.72, rnd.uniform(-0.05, 0.05))
+        # the tripod hoist over a block, off to the side of the rails
+        hx, hy = cx + side * 4.0, cy + 4.6
+        fz, ap = _floor_at(st, hx, hy), 3.5
+        for q in range(3):
+            a = math.radians(90 + 120 * q)
+            t.beam("t_timber", (hx + 1.35 * math.cos(a), hy + 1.35 * math.sin(a), fz - 0.1), (hx + 0.06 * math.cos(a), hy + 0.06 * math.sin(a), fz + ap), 0.15)
+        t.cyl("t_iron", (hx, hy, fz + ap - 0.45), 0.12, 0.3, sides=10)
+        t.cyl("t_iron", (hx, hy, fz + 0.95), 0.018, ap - 1.35, sides=5)
+        block(hx, hy, fz - 0.05, 0.85, 0.7, 0.95, 0.3)
+        t.box("t_iron", (hx, hy, fz + 0.93), (0.5, 0.07, 0.07), rot=(0, 0, 0.3))
+    # a bench of tools by the first room's wall: hammers, bars and wedges, with a water barrel at its end
+    cx, cy, cr = L["chambers"][0]
+    fl = _floor_at(st, cx, cy)
+    bx, by = cx - cr + 2.0, cy + 4.2
+    t.box("t_wood_old", (bx, by, fl + 0.8), (0.7, 1.9, 0.08))
+    for sx in (-0.27, 0.27):
+        for sy in (-0.8, 0.8):
+            t.box("t_timber", (bx + sx, by + sy, fl + 0.36), (0.1, 0.1, 0.84))
+    for q in range(4):
+        t.box("t_iron", (bx + rnd.uniform(-0.15, 0.15), by - 0.65 + q * 0.18, fl + 0.87), (0.24, 0.06, 0.06), rot=(0, 0, rnd.uniform(-0.3, 0.3)))
+    for q in range(2):
+        t.beam("t_wood", (bx - 0.25, by + 0.2 + q * 0.4, fl + 0.87), (bx + 0.3, by + 0.3 + q * 0.4, fl + 0.87), 0.04)
+        t.box("t_iron", (bx + 0.3, by + 0.3 + q * 0.4, fl + 0.9), (0.1, 0.24, 0.1))
+    t.cyl("t_wood_old", (bx, by - 1.6, fl - 0.05), 0.34, 0.95, sides=12)
+    for z in (0.12, 0.68):
+        t.cyl("t_iron", (bx, by - 1.6, fl + z), 0.35, 0.05, sides=12)
+
+
+def c_quarryblocks():
+    """A stack of sawn stone blocks waiting for the derrick (B1679), about 2.6 m long, set 25 cm into the ground."""
+    import random
+    rnd = random.Random(1679)
+    m = Mesh("QuarryBlocks")
+    for (x, y, z, sx, sy, sz) in ((-0.72, 0, -0.25, 1.35, 1.1, 1.05), (0.68, 0.06, -0.25, 1.3, 1.0, 1.05), (-0.1, 0.02, 0.8, 1.5, 0.95, 0.7),
+                                  (0.35, 1.05, -0.25, 1.1, 0.8, 0.8), (-0.95, -0.98, -0.25, 0.8, 0.7, 0.65)):
+        m.box("t_sawn", (x, y, z + sz / 2), (sx, sy, sz - 0.01), rot=(0, 0, rnd.uniform(-0.06, 0.06)))
+    for x in (-0.45, 0.3):                                             # laths between the courses
+        m.box("t_wood_old", (x, 0.02, 0.8), (0.1, 1.15, 0.05))
+    return m.finish()
+
+
+def c_quarryderrick():
+    """The quarry's timber derrick (B1679): a mast on a stone footing, stayed by two stiff legs, with its boom out over -y
+    and a block of stone hanging from it, and a hand winch at the mast's foot. z = 0 is the ground."""
+    m = Mesh("QuarryDerrick")
+    m.box("t_sawn", (0, 0, 0.1), (1.7, 1.7, 0.9))
+    m.beam("t_timber", (0, 0, 0.5), (0, 0, 8.6), 0.42)
+    for sx in (-1, 1):                                                 # stiff legs back to their own footings
+        m.beam("t_timber", (sx * 0.1, 0.1, 8.1), (sx * 3.4, 4.6, 0.35), 0.28)
+        m.box("t_sawn", (sx * 3.4, 4.6, 0.05), (1.0, 1.0, 0.8))
+        m.beam("t_timber", (sx * 0.15, 0.2, 0.85), (sx * 3.3, 4.4, 0.62), 0.22)
+    tip = (0, -7.4, 7.0)
+    m.beam("t_timber", (0, -0.2, 1.3), tip, 0.32)                       # the boom, its topping lift and the fall
+    m.beam("t_iron", (0, 0, 8.5), tip, 0.035)
+    m.beam("t_iron", (0, -0.3, 1.5), (0, -7.2, 6.75), 0.03)
+    m.beam("t_iron", (0, -7.4, 6.9), (0, -7.4, 3.2), 0.035)
+    m.cyl("t_iron", (-0.06, -7.4, 6.85), 0.2, 0.12, sides=14, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    m.box("t_iron", (0, -7.4, 3.1), (0.14, 0.14, 0.3))
+    for sx in (-1, 1):
+        m.beam("t_iron", (0, -7.4, 3.0), (sx * 0.55, -7.4, 2.3), 0.03)
+    m.box("t_sawn", (0, -7.4, 1.85), (1.25, 0.9, 0.9))
+    for z in (2.6, 5.2, 7.8):                                          # iron bands on the mast
+        m.box("t_iron", (0, 0, z), (0.48, 0.48, 0.12))
+    for sx in (-1, 1):                                                 # the winch
+        m.box("t_timber", (sx * 0.62, 1.05, 0.75), (0.14, 0.7, 1.5))
+        m.cyl("t_iron", (sx * 0.8 - 0.03, 1.05, 1.15), 0.36, 0.06, sides=18, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    m.cyl("t_wood", (-0.6, 1.05, 1.15), 0.2, 1.2, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    return m.finish()
 
 
 def cave_layout_step():
@@ -4344,14 +4516,19 @@ def c_stonebridge():
         q = [(-W, sy * END, FOOT), (W, sy * END, FOOT), (W, sy * END, deck(END)), (-W, sy * END, deck(END))]
         m.poly("t_stone", q if sy < 0 else q[::-1])
     for sx in (-1, 1):
-        for k in range(15):                                        # the ring of wedge stones round the arch
-            a = math.pi * (k + 0.5) / 15
-            y, z = SPAN * math.cos(a), SPRING + RISE * math.sin(a)
-            ny, nz = math.cos(a) / SPAN, math.sin(a) / RISE        # out from the arch
-            tilt = math.atan2(nz, ny)
-            big = 0.62 if k == 7 else rnd.uniform(0.42, 0.52)      # the keystone stands taller
-            m.box("t_stone_stained" if k % 3 else "t_stone", (sx * (W + 0.02), y + math.cos(tilt) * big / 2, z + math.sin(tilt) * big / 2),
-                  (0.16, big, 0.46), rot=(tilt, 0, 0))
+        for k in range(15):                                        # the ring of dressed wedge stones round the arch, side by side
+            big = 0.62 if k == 7 else rnd.uniform(0.44, 0.52)      # the keystone stands taller
+            ring = []
+            for a, out in ((math.pi * k / 15 + 0.006, 0), (math.pi * (k + 1) / 15 - 0.006, 0), (math.pi * (k + 1) / 15 - 0.006, big), (math.pi * k / 15 + 0.006, big)):
+                ny, nz = math.cos(a) / SPAN, math.sin(a) / RISE    # out from the arch
+                n_ = math.hypot(ny, nz)
+                ring.append((SPAN * math.cos(a) + out * ny / n_, SPRING + RISE * math.sin(a) + out * nz / n_))
+            mat = "t_sawn_old" if k % 3 == 1 else "t_sawn"
+            face, back = [[(sx * (W + d_), y, z) for y, z in ring] for d_ in (0.05, -0.05)]
+            m.poly(mat, face if sx > 0 else face[::-1])
+            for q in range(4):
+                side = [face[q], back[q], back[(q + 1) % 4], face[(q + 1) % 4]]
+                m.poly(mat, side if sx > 0 else side[::-1])
         # the parapet, a wall 0.42 m thick on the deck's edge, coped with rough stones, some lost long ago
         x = sx * (W - 0.17)
         y = -8.6
@@ -4427,7 +4604,7 @@ def c_reeds():
     return m.finish()
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("PoloGoal", c_pologoal), ("Reeds", c_reeds)]
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("Reeds", c_reeds)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
@@ -4524,6 +4701,91 @@ def _ball(m, mat, c, r, seg=12):
     s = bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=max(6, seg * 2 // 3), radius=r)
     bmesh.ops.translate(bm, vec=c, verts=s["verts"])
     m._tag({f for v in s["verts"] for f in v.link_faces}, mat)
+
+
+def _bar(m, mat, pts, r, sides=6, closed=False):
+    """A round bar bent along pts, r thick all along or per point; closed joins the last point to the first."""
+    n, rings = len(pts), []
+    P = [Vector(p) for p in pts]
+    R = r if isinstance(r, (list, tuple)) else [r] * n
+    side = None
+    for i in range(n):
+        d = (P[(i + 1) % n] - P[i - 1]) if closed else P[min(n - 1, i + 1)] - P[max(0, i - 1)]
+        d.normalize()
+        if side is None:
+            side = d.orthogonal()
+        side = (side - d * side.dot(d)).normalized()
+        up = d.cross(side)
+        rings.append([m.bm.verts.new(P[i] + (side * math.cos(TAU_ * k / sides) + up * math.sin(TAU_ * k / sides)) * R[i]) for k in range(sides)])
+    faces = set()
+    for i in range(n if closed else n - 1):
+        a, b = rings[i], rings[(i + 1) % n]
+        turn = 0                                                  # a closed ring's last joint lines up with the first
+        if closed and i == n - 1:
+            turn = min(range(sides), key=lambda t: (a[0].co - b[t].co).length)
+        for k in range(sides):
+            faces.add(m.bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1 + turn) % sides], b[(k + turn) % sides])))
+    if not closed:
+        faces.add(m.bm.faces.new(rings[0][::-1]))
+        faces.add(m.bm.faces.new(rings[-1]))
+    m._tag(faces, mat)
+
+
+TAU_ = 2 * math.pi
+
+
+def _porthole(m, a, z, r, d_out, d_in=None, lean=0.0):
+    """A round window of glowing pearl in a round wall, at the angle a: a pane that swells out of a thick shell frame, with
+    scallop ribs fanning up from its foot (B1569). d_out and d_in are the wall's faces from the middle, d_in only where
+    the room behind shows; lean tips it back with a wall that narrows upward (outward run for each meter up)."""
+    out, across = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+    up = Vector((out.x * lean, out.y * lean, 1.0)).normalized()
+    face = across.cross(up)
+    for d, s in ((d_out, 1), (d_in, -1)):
+        if d is None:
+            continue
+        c = out * d + Vector((0, 0, z))
+        n = 24
+        # a flat wall face round a curved room: the pane starts a little inside it, the frame covers the joint
+        P = lambda q, u, h: c + across * (u * math.cos(q)) + up * (u * math.sin(q)) + face * (s * h)
+        rings = [[m.bm.verts.new(P(TAU_ * k / n, r * u, h)) for k in range(n)] for u, h in ((1.0, -0.12), (1.0, 0.03), (0.86, 0.08), (0.62, 0.115), (0.32, 0.135))]
+        tip, back = m.bm.verts.new(P(0, 0, 0.14)), m.bm.verts.new(P(0, 0, -0.12))
+        F = set()
+        for i in range(4):
+            for k in range(n):
+                F.add(m.bm.faces.new((rings[i][k], rings[i][(k + 1) % n], rings[i + 1][(k + 1) % n], rings[i + 1][k])))
+        for k in range(n):
+            F.add(m.bm.faces.new((rings[4][k], rings[4][(k + 1) % n], tip)))
+            F.add(m.bm.faces.new((rings[0][(k + 1) % n], rings[0][k], back)))
+        m._tag(F, "m_glow")
+        _bar(m, "m_shell", [P(TAU_ * k / n, r * 1.10, 0.03) for k in range(n)], r * 0.19, 8, closed=True)
+        for k in range(5):                                        # ribs, following the pane's swell
+            q = math.radians(30 + 30 * k)
+            foot, end = Vector((0, -0.93)), Vector((math.cos(q), math.sin(q)))
+            if k in (0, 4):
+                end = Vector((math.cos(q) * 1.0, 0.18))
+                end.normalize()
+            pts = []
+            for i in range(7):
+                v = foot.lerp(end, i / 6)
+                w = min(1.0, v.length)
+                h = 0.03 + 0.11 * (1 - w ** 2.2) + 0.012
+                pts.append(c + across * (r * v.x) + up * (r * v.y) + face * (s * h))
+            _bar(m, "m_shell", pts, [r * (0.030 + 0.022 * i / 6) for i in range(7)], 6)
+        _ball(m, "m_shell", tuple(P(math.radians(270), r * 0.98, 0.10)), r * 0.17, seg=10)
+
+
+def _pearl_lantern(m, z, r, arms=4):
+    """A pearl held in a lantern of shell: a scalloped cup under it, bars bowed round it and a turned cap (B1569)."""
+    _turned(m, "m_shell", [(z - r * 1.45, r * 0.26), (z - r * 1.30, r * 0.34), (z - r * 1.12, r * 0.52), (z - r * 0.86, r * 0.80), (z - r * 0.62, r * 0.98),
+                           (z - r * 0.66, r * 0.86), (z - r * 0.95, r * 0.30)], sides=30, flutes=10, depth=0.10)
+    _ball(m, "m_glow", (0, 0, z), r * 0.86, seg=20)
+    for k in range(arms):
+        a = TAU_ * (k + 0.5) / arms
+        pts = [(r * w * math.cos(a), r * w * math.sin(a), z + r * h) for w, h in ((0.78, -0.74), (1.02, -0.35), (1.10, 0.05), (1.00, 0.48), (0.74, 0.86), (0.40, 1.10))]
+        _bar(m, "m_shell", pts, r * 0.075, 6)
+    _turned(m, "m_shell", [(z + r * 0.98, r * 0.20), (z + r * 1.00, r * 0.62), (z + r * 1.08, r * 0.64), (z + r * 1.20, r * 0.44), (z + r * 1.42, r * 0.22), (z + r * 1.50, r * 0.24),
+                           (z + r * 1.62, r * 0.10), (z + r * 1.95, r * 0.02)], sides=24)
 
 
 MER_FLOOR = 0.15          # room floor of the mer buildings, above their footing (B528)
@@ -4744,16 +5006,15 @@ def mer_dome(kind="Home"):
         a = math.radians(60 * k)
         m.beam("m_shell", (0, 0, 5.9), (0.76 * math.cos(a), 0.76 * math.sin(a), 5.08), 0.02)
         _ball(m, "m_glow", (0.76 * math.cos(a), 0.76 * math.sin(a), 4.9), 0.13, seg=10)
-    m.cyl("m_glow", (0, 0, 7.75), 0.45, 0.5, sides=12, r1=0.3)                               # pearl finial
-    m.cyl("m_shell", (0, 0, 8.2), 0.5, 0.6, sides=12, r1=0.05)
+    m.cyl("m_glow", (0, 0, 7.75), 0.45, 0.5, sides=28, r1=0.3)                               # pearl finial
+    m.cyl("m_shell", (0, 0, 8.2), 0.5, 0.6, sides=28, r1=0.05)
     for sx in (-1, 1):                                                                       # shell door posts
         m.cyl("m_shell", (sx * 1.42, -4.92, MER_FLOOR), 0.2, 3.15, sides=10)
     for k in range(8):                                                                       # round windows that glow, through the wall
         a = math.radians(45 * k + 22.5)
         if abs(a - math.radians(270)) < 0.5:
             continue
-        m.cyl("m_glow", (4.58 * math.cos(a), 4.58 * math.sin(a), 2.2), 0.42, 0.56, sides=12,
-              rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.28)))
+        _porthole(m, a, 2.2, 0.42, 4.80, 4.35)
     _mer_room(m, kind, cols)
     cols.append((0, 0, MER_FLOOR - 0.1, 8.6, 8.6, 0.2))                                         # floor
     return m.finish(), cols
@@ -4780,23 +5041,21 @@ def mer_spire():
     r, h = 2.52, 3.15
     _ring(m, "m_shell", (0, 0, 0), r - 0.34, r, UP - 0.1, 3.9 + h, segs=24, r_in1=2.0, r_out1=r * 0.84,
           cols=cols, mat_in="m_shell")
-    m.cyl("m_shell", (0, 0, 3.9 + h - 0.1), r * 0.9, 0.3, sides=16)
+    m.cyl("m_shell", (0, 0, 3.9 + h - 0.1), r * 0.9, 0.3, sides=36)
     for q in range(4):                                                                        # round windows of glowing pearl, through the wall
         a = math.radians(90 * q + 25)
-        m.cyl("m_glow", (r * 0.86 * math.cos(a), r * 0.86 * math.sin(a), 3.9 + h * 0.5), 0.3, 0.5, sides=10,
-              rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.25)))
+        _porthole(m, a, 3.9 + h * 0.5, 0.3, r * 0.92, (r - 0.34 + 2.0) / 2, lean=-r * 0.16 / h)
     z, r = 3.9 + h, r * 0.84
     for k in range(2, 6):                                                                    # stacked tapering tiers, like a turret shell
         h = 3.4 - k * 0.25
-        m.cyl("m_stone" if k % 2 == 0 else "m_shell", (0, 0, z), r, h, sides=16, r1=r * 0.84)
-        m.cyl("m_shell", (0, 0, z + h - 0.1), r * 0.9, 0.3, sides=16)
+        m.cyl("m_stone" if k % 2 == 0 else "m_shell", (0, 0, z), r, h, sides=36, r1=r * 0.84)
+        m.cyl("m_shell", (0, 0, z + h - 0.1), r * 0.9, 0.3, sides=36)
         for q in range(4):
             a = math.radians(90 * q + 25 * k)
-            m.cyl("m_glow", (r * 0.93 * math.cos(a), r * 0.93 * math.sin(a), z + h * 0.5), 0.3, 0.12, sides=10,
-                  rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'Y'))
+            _porthole(m, a, z + h * 0.5, 0.3 - 0.02 * k, r * 0.905, lean=-r * 0.16 / h)
         z += h
         r *= 0.84
-    m.cyl("m_shell", (0, 0, z), r, 3.2, sides=16, r1=0.05)
+    m.cyl("m_shell", (0, 0, z), r, 3.2, sides=36, r1=0.05)
     m.cyl("m_glow", (0, 0, z + 3.1), 0.35, 0.5, sides=10, r1=0.2)
     for sx in (-1, 1):
         m.cyl("m_shell", (sx * 1.45, -3.0, MER_FLOOR), 0.17, h0, sides=10)
@@ -5010,7 +5269,8 @@ def mer_arch():
                 (3.68 * math.cos(a1), base + 3.68 * math.sin(a1)), (3.40 * math.cos(a1), base + 3.40 * math.sin(a1))]
         m.prism("m_stone", edge, 'y', -0.42, 0.42)                                   # outer moulding, set back
     m.prism("m_shell", [(-0.34, base + 3.3), (0.34, base + 3.3), (0.26, base + 2.35), (-0.26, base + 2.35)], 'y', -0.62, 0.62)   # keystone
-    m.cyl("m_glow", (0, 0, base + 2.05), 0.28, 0.4, sides=16, rot=Matrix.Rotation(math.radians(180), 4, 'X'))
+    _bar(m, "m_shell", [(0, 0, base + 2.40), (0, 0, base + 2.20), (0, 0, base + 2.02)], 0.035, 8)       # the lantern hangs from the keystone
+    _pearl_lantern(m, base + 1.60, 0.27)
     return m.finish()
 
 
@@ -5073,13 +5333,11 @@ def mer_plaza():
 
 
 def mer_lamp():
+    """A street lamp of the sea city: a turned stone foot, a slim fluted post and a pearl in a shell lantern (B1569)."""
     m = Mesh("MerLamp")
-    m.cyl("m_stone", (0, 0, -0.2), 0.35, 0.5, sides=10, r1=0.25)
-    m.cyl("m_shell", (0, 0, 0.3), 0.09, 1.9, sides=8)
-    bm = m.bm
-    r = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.28)
-    bmesh.ops.translate(bm, vec=(0, 0, 2.4), verts=r["verts"])
-    m._tag({f for v in r["verts"] for f in v.link_faces}, "m_glow")
+    _turned(m, "m_stone", [(-0.2, 0.36), (0.04, 0.36), (0.10, 0.33), (0.14, 0.26), (0.24, 0.24), (0.32, 0.16), (0.36, 0.17)], sides=24)
+    _turned(m, "m_shell", [(0.30, 0.105), (0.40, 0.125), (0.48, 0.095), (1.10, 0.078), (1.70, 0.066), (1.88, 0.064), (1.93, 0.10), (1.97, 0.10), (2.03, 0.07)], sides=30, flutes=10, depth=0.05)
+    _pearl_lantern(m, 2.42, 0.27)
     return m.finish()
 
 
@@ -6090,7 +6348,7 @@ def shop_parts(ob):
 def export_caves():
     clear()
     export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf"), open_back=True), "CaveMouthOpen")
-    for k in range(1, 8):                                 # 7 is the Gem Mine (cave_layout.MINE, B1454)
+    for k in range(1, 9):                                 # 7 is the Gem Mine (cave_layout.MINE, B1454), 8 the Old Quarry's gallery (B1679)
         clear()
         export(cave_system(k), "CaveSystem%d" % k, smooth=True)
 
@@ -6368,6 +6626,32 @@ def main():
     export_ridge()
 
 
+def kept_goods(name):
+    """The goods of a mer room as they are in the model now, for a run without the goods downloads, so rebuilding a
+    dome never empties its shelves."""
+    path = os.path.join(MODELS, name + ".fbx")
+    if not os.path.exists(path):
+        return None
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    goods = next((o for o in new if o.type == "MESH" and o.name.split(".")[0].endswith("_Goods")), None)
+    if goods is not None:
+        goods.data.transform(goods.matrix_world)
+        goods.parent = None
+        goods.matrix_world = Matrix.Identity(4)
+    for o in new:
+        if o is not goods:
+            bpy.data.objects.remove(o)
+    if goods is None:
+        return None
+    goods.name = goods.data.name = name + "_Goods"
+    for k, mt in enumerate(goods.data.materials):                     # an import renames a material that is there already
+        plain = mt.name.split(".")[0]
+        goods.data.materials[k] = bpy.data.materials.get(plain) or mt
+    return goods
+
+
 def export_mer():
     """The hidden mer-city (B151); domes and spires are walk-in rooms (B528) whose boxes go into colliders.json.
     Its coral and kelp are build_mer_life.py's (B1569)."""
@@ -6389,6 +6673,8 @@ def export_mer():
                 g = shop_goods.Goods(GOODS, 70 + MER_ROOMS.index(kind))
                 shop_goods.mer_goods(g, kind, F=MER_FLOOR)
                 goods = g.finish(name + "_Goods")
+            elif kind in ("Pearl", "Tea", "Home"):
+                goods = kept_goods(name)
             mer_boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
         if name.startswith(mer_tiles.ROUND):
             mer_tiles.wrap(ob)

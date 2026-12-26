@@ -84,11 +84,11 @@
     1,
     1
    ],
-   "smoothness": 0.62,
-   "metallic": 0.75,
+   "smoothness": 0.55,
+   "metallic": 0.3,
    "cull": "back",
    "alphaClip": 0.0,
-   "emission": 0.06
+   "emission": 0.22
   }
  ]
 }

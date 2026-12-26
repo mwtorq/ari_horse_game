@@ -10,6 +10,18 @@ namespace World.EditorTools
 
         void OnPreprocessTexture()
         {
+            if (assetPath.StartsWith("Assets/World/Resources/Cinema/"))
+            {
+                // B1715: a film's paper puppets. No smaller copies, so low-memory steps can't blur it; it is loaded only
+                // while you are at that screen.
+                var sheet = (TextureImporter)assetImporter;
+                sheet.mipmapEnabled = false;
+                sheet.alphaIsTransparency = true;
+                sheet.wrapMode = TextureWrapMode.Clamp;
+                sheet.maxTextureSize = 2048;
+                sheet.textureCompression = TextureImporterCompression.CompressedHQ;
+                return;
+            }
             if (!assetPath.StartsWith(ArtRoot)) return;
             var ti = (TextureImporter)assetImporter;
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);

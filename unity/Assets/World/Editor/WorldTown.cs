@@ -138,6 +138,28 @@ namespace World.EditorTools
             { "t_mallprint", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.2f) },   // B1699: the mall's phone and sports pictures
             { "t_sportball", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.22f) },  // and its balls
             { "t_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },    // B1696: Union Station's board, map and mural
+            { "t_museum", new Spec(Tex + "town_museum_diff.jpg", null, Color.white, 0.1f) },    // B1707: the City Museum's mural, fossils and charts
+            { "t_parquet", new Spec(Tex + "town_parquet_diff.jpg", null, Color.white, 0.32f) },    // B1707: herringbone oak
+            { "t_wall_museum", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.50f, 0.66f, 0.60f)) },
+            { "t_science", new Spec(Tex + "town_science_diff.jpg", null, Color.white, 0.15f) },    // B1708: the Science Center's murals and planets
+            { "t_scifloor", new Spec(Tex + "town_scifloor_diff.jpg", null, Color.white, 0.3f) },    // B1708: speckled rubber floor
+            { "t_sky", new Spec(Tex + "town_sky_diff.jpg", null, Color.white, 0.2f) },    // B1709: the Observatory's star floor, moon and charts
+            { "t_litglass_sky", new Spec(Tex + "town_sky_diff.jpg", null, Color.white, 0.1f) },  // B1709: the planetarium's night all round
+            { "t_wall_night", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.46f, 0.56f, 0.76f)) },
+            { "t_halls", new Spec(Tex + "town_halls_diff.jpg", null, Color.white, 0.08f) },    // B1710: the University's tapestries and the hospital's mural
+            { "t_flagstone", new Spec(Tex + "town_flagstone_diff.jpg", null, Color.white, 0.14f) },    // B1710: worn stone flags
+            { "t_vinyl", new Spec(Tex + "town_vinyl_diff.jpg", null, Color.white, 0.4f) },    // B1710: pale green hospital floor
+            { "t_terrazzo", new Spec(Tex + "town_terrazzo_diff.jpg", null, Color.white, 0.38f) },    // B1710: gray station floor
+            { "t_marble_green", new Spec(Tex + "town_marble_green_diff.jpg", null, Color.white, 0.55f) },    // B1712: Liberty Tower's floor
+            { "t_marble_rose", new Spec(Tex + "town_marble_rose_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Crown Hotel's floor
+            { "t_marble_slate", new Spec(Tex + "town_marble_slate_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Downtown Office Tower's floor
+            { "t_filmposter", new Spec(Tex + "town_filmposter_diff.jpg", null, Color.white, 0.1f) },    // B1715: the posters of the two cinema films
+            { "t_velvet_red", new Spec(null, null, C(0.40f, 0.05f, 0.06f), 0.05f) },    // B1715: cinema curtains and wall panels
+            { "t_velvet_blue", new Spec(null, null, C(0.07f, 0.11f, 0.30f), 0.05f) },
+            { "t_modern", new Spec(Tex + "town_modern_diff.jpg", null, Color.white, 0.1f) },    // B1712: modern paintings in the office towers
+            { "t_marble_cream", new Spec(Tex + "town_marble_cream_diff.jpg", null, Color.white, 0.5f) },    // B1713: City Hall's and the department store's floor
+            { "t_marble_blue", new Spec(Tex + "town_marble_blue_diff.jpg", null, Color.white, 0.5f) },    // B1713: the Courthouse's floor
+            { "t_marble_bank", new Spec(Tex + "town_marble_bank_diff.jpg", null, Color.white, 0.5f) },    // B1713: the City Bank's floor
             { "t_mural", new Spec(Tex + "town_mural_diff.jpg", null, Color.white, 0.08f) },        // B1693: the Bus Terminal's wall paintings
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines
@@ -310,6 +332,10 @@ namespace World.EditorTools
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
             { "cave_wall", new Spec(Tex + "cave_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.72f, 0.66f, 0.6f), 0.08f) },
+            { "quarry_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.92f, 0.92f, 0.92f), 0.05f) },     // the Old Quarry's gallery (B1679): paler stone
+            { "quarry_wall", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.90f, 0.88f, 0.83f), 0.06f) },
+            { "t_sawn", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.88f, 0.89f, 0.90f), 0.06f) },          // sawn blocks
+            { "t_sawn_old", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.66f, 0.66f, 0.62f), 0.05f) },
             { "cave_water", new Spec(null, null, C(0.05f, 0.065f, 0.07f), 0.96f) },              // shallow puddles in the caves (B672)
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
             { "t_redrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.92f, 0.50f, 0.34f), 0.05f) },   // red sandstone (B679)
@@ -346,8 +372,10 @@ namespace World.EditorTools
         // B1427: tanks whose fish swim (landmarks.json "swimFlat" = min x, y, z, max x, y, z, count, kind, size per tank)
         static readonly Dictionary<string, float[]> ModelCars = new Dictionary<string, float[]>();
         static readonly Dictionary<string, float[]> ModelSwim = new Dictionary<string, float[]>();
+        // B1715: cinema screens (landmarks.json "filmsFlat" = x, y, z of the picture's middle, its width, the hall's min x, min z, max x, max z)
+        static readonly Dictionary<string, float[]> ModelFilms = new Dictionary<string, float[]>();
         static readonly Dictionary<string, LmSet> ModelShops = new Dictionary<string, LmSet>();    // B1568: counters that sell inside a landmark
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; }
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] filmsFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -488,6 +516,7 @@ namespace World.EditorTools
             ModelLamps.Clear();
             ShadowLampModels.Clear();
             ModelSwim.Clear();
+            ModelFilms.Clear();
             ModelCars.Clear();
             ModelAnimals.Clear();
             string lmJson = Path.GetFullPath(Data + "/landmarks.json");
@@ -496,6 +525,7 @@ namespace World.EditorTools
                 {
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
                     if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
+                    if (lm.filmsFlat != null && lm.filmsFlat.Length >= 8) ModelFilms[lm.m] = lm.filmsFlat;
                     if (lm.swimFlat != null && lm.swimFlat.Length >= 9) ModelSwim[lm.m] = lm.swimFlat;
                     if (lm.shopNames != null && lm.shopNames.Length > 0 && lm.shopsFlat != null) ModelShops[lm.m] = lm;
                     if (lm.carsFlat != null && lm.carsFlat.Length >= 5) ModelCars[lm.m] = lm.carsFlat;
@@ -1536,9 +1566,30 @@ namespace World.EditorTools
             }
         }
 
+        /// <summary>B1715 (user, Dec 26, 2026: "make a silly short film you can watch at the city Cinema", "two different ones -
+        /// one for each screen"): a CinemaScreen on each screen a model lists, playing Resources/Cinema/film_a, film_b, ...</summary>
+        static void AddFilms(GameObject inst, string model)
+        {
+            if (!ModelFilms.TryGetValue(model, out var f)) return;
+            for (int i = 0; i * 8 + 7 < f.Length; i++)
+            {
+                int k = i * 8;
+                var go = new GameObject("CinemaScreen " + (char)('A' + i));
+                go.transform.SetParent(inst.transform, false);
+                go.transform.localPosition = new Vector3(f[k], f[k + 1], f[k + 2]);
+                go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);       // the audience looks toward the model's -z
+                go.transform.localScale = Vector3.one * (f[k + 3] / CinemaScreen.Wide);
+                var screen = go.AddComponent<CinemaScreen>();
+                screen.film = "film_" + (char)('a' + i);
+                screen.hallMin = new Vector2(f[k + 4], f[k + 5]);
+                screen.hallMax = new Vector2(f[k + 6], f[k + 7]);
+            }
+        }
+
         static void AddColliders(GameObject inst, int kind, string model)
         {
             AddSwimmers(inst, model);
+            AddFilms(inst, model);
             AddCars(inst, model);
             AddShops(inst, model);
             AddAnimals(inst, model);

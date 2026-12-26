@@ -406,6 +406,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 11:15 AM (B1685):** Ridge Vineyard follows the year, chosen while building it (easy to change): grapes are ripe in summer and fall, the harvest job runs only in fall, the vines are bare in winter, and the farm shop sells juice, jelly and cheese boards.
 - **Dec 26, 11:15 AM (B1692):** The sunrise at the stones starts at 6:30 AM at the earliest, because that is when you wake, and lasts about an hour and three quarters of game time so there is time to travel there (set while building it, easy to change).
 - **Dec 26, 10:25 AM (B1677):** docks have rope rails along the sides and an open far end to dive from, with a ladder to climb out; this covers both of the user's suggestions.
+- **Dec 26, 12:18 PM (B1679):** "deeper": the Old Quarry's pit is 72 ft (22 m) deep instead of 26 ft, and wider, about 260 ft across, so the ramp down stays easy to ride: two turns round the wall, past a bench half way.
+- **Dec 26, 1:05 PM (B1715):** "make a silly short film you can watch at the city Cinema", "horse related", then "actually two different ones - one for each screen in the cinema": the Majestic Cinema has two halls, each with its own original horse cartoon that starts when you walk in.
 
 ## 6. Ranch, barn and house
 
