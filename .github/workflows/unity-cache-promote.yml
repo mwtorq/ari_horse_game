@@ -15,14 +15,14 @@ permissions:
   actions: write   # read the artifact, drop older Library caches
   contents: read
 
-concurrency:
-  group: unity-cache-promote
-  cancel-in-progress: false
-
 jobs:
   promote:
     name: Share ongoing's Unity Library
-    if: github.event.workflow_run.conclusion != 'cancelled'
+    # A run also counts as cancelled when only its Android half was replaced by a newer push, which is most ongoing
+    # builds on a busy day, and its iOS Library is good. So always look for the Library; with none, the rest is skipped.
+    concurrency:
+      group: unity-cache-promote
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

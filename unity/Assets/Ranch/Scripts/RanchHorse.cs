@@ -86,6 +86,12 @@ namespace Ranch
         public int StallNumber { get; private set; }
         float roamRadius;
 
+        /// <summary>Foaling and young foals (Backlog.Breeding, B1514). held: stands where it is put and does not
+        /// wander. keepIn: stays in its stall, so it can't be led, called or turned out. stepping: steps round on the
+        /// spot while it is moved a little. lying: 0 on its feet, 1 lying down (Backlog.HorseLying).</summary>
+        [System.NonSerialized] public bool held, keepIn, stepping;
+        [System.NonSerialized] public float lying;
+
         /// <summary>The horse was left in this stall: it is the horse's own from now on.</summary>
         public void TakeStall(RanchStall stall)
         {
@@ -642,7 +648,7 @@ namespace Ranch
         }
 
         /// <summary>True while the horse turns round on the spot (it steps round at a slow walk).</summary>
-        public bool Pivoting => (Ridden || route != null) && Speed < 0.3f && !Backing && !Jumping && !Swimming && !grazing && (Mathf.Abs(steer) > 0.15f || (Ridden && Mathf.Abs(spin) > 1f));
+        public bool Pivoting => stepping || (Ridden || route != null) && Speed < 0.3f && !Backing && !Jumping && !Swimming && !grazing && (Mathf.Abs(steer) > 0.15f || (Ridden && Mathf.Abs(spin) > 1f));
 
         /// <summary>True while the ridden horse is stepping backward.</summary>
         public bool Backing { get; private set; }
@@ -710,6 +716,7 @@ namespace Ranch
             if (dt <= 0f) return;
             if (route != null) { if (Ridden) { Leader = null; called = false; } StallRoute(dt); }
             else if (Ridden) { Leader = null; called = false; }
+            else if (held) { Leader = null; called = false; wandering = false; grazing = Time.time < eatUntil; Gait = 0; steer = 0f; }
             else if (Leader != null) { if (called) ComeToCall(); else Follow(); }
             else if (staying != null) StayClose();
             else Wander();
@@ -1429,7 +1436,7 @@ namespace Ranch
         /// where it grazes and stays out (B1211) until bedtime (B1217). False when it can't go now.</summary>
         public bool TurnOut()
         {
-            if (RanchPasture.Home == null || Ridden || Jumping || Swimming || body == null) return false;
+            if (keepIn || RanchPasture.Home == null || Ridden || Jumping || Swimming || body == null) return false;
             if (Leader != null) Lead(null);
             staying = null;
             called = false;

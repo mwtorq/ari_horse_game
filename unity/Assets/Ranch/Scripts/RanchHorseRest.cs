@@ -112,7 +112,7 @@ namespace Ranch
         /// <summary>Whatever stops a rest: moving, grazing, looking up, a rider, backing, a jump, the water, the walk to the stall.</summary>
         bool Busy()
         {
-            if (horse.Ridden || horse.Speed > 0.2f || horse.Backing || horse.Jumping || horse.Swimming || horse.Pivoting ||
+            if (horse.lying > 0f || horse.Ridden || horse.Speed > 0.2f || horse.Backing || horse.Jumping || horse.Swimming || horse.Pivoting ||
                 horse.Stabling || horse.UnderSea) return true;
             if (anim == null || anim.runtimeAnimatorController == null || !anim.isActiveAndEnabled) return false;
             if (hasGraze && anim.GetBool("Graze")) return true;

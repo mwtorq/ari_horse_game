@@ -666,6 +666,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1330):** "you shouldn't have to ride home to put a newly-acquired wild horse in a stable - you could be very far away": a tamed wild horse can be sent home to a free stall from anywhere, also while riding it.
 - **Dec 24, 8:05 PM (B1410):** you can feed hay, treats or grain from your bag to a wild horse, and each feed helps tame it (treats most).
 - **Dec 25 (B1410):** "you need to be able to give hay/treats/grain to wild horses to tame them": a wild horse can be fed hay, grain or treats from your arms or bag, and each one raises its trust more than a stroke, a treat most.
+- **Dec 25, 6:23 PM:** A foal is seen in the stall after it is born, needs extra care for two days as a foal, and then grows up (B1514).
+- **Dec 25, 6:24 PM:** A two-hour warning comes before a foal is born, so the player can go to the stall and watch (B1514).
+- **Dec 25, 6:27 PM:** Foals look like a combination of both parents (B1514).
 
 ## 11. Shows, championships and prizes
 
@@ -1001,6 +1004,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 7:55 PM (B1408):** the camera stays at the angle you set; it moves only briefly to dodge trees or walls, then returns to your angle; riding through trees you must always see where you are going (B1407).
 - **Dec 25 (B1408):** "camera angle keeps shifting after I put it somewhere I want it": the riding camera keeps the angle the player sets; it no longer drifts back behind the horse while moving, and it leaves the player's angle only briefly to get round an obstacle, then returns to it.
 - **Dec 25 (B1407):** "camera angles while riding through trees still not working right - can't see where you're going": under trees the riding camera goes low under the branches just off behind the rider, looking along the way ahead, and leaves out the leaves near the lens, instead of trying to get out of the leaves (which swung it out to the side).
+- **Dec 25 (B1507):** "camera still moving where I don't want it to move", "while entering a building", "needs to adjust perspective when something is in the way": the camera leaves the player's angle only when something solid really hides the rider, by the smallest slow move, and returns after;
+  leaves, posts, rails and awnings never move it.
+  This replaces the woods view of B1407 (going low under the branches): leaves in the way are left undrawn instead.
 
 ## 19. Device memory and performance
 
@@ -1074,6 +1080,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 4:20 PM:** every `ongoing` → `main` PR title starts with `MAIN: ` ("rule: all main pr titles should be prefixed with "MAIN: "").
 - **Dec 25, 4:17 PM:** whenever a run is mentioned, its build number is given with it ("rule: when you mention a run, also mention the build number").
 - **Dec 25, 4:24 PM (B1494):** the game shows its build number ("Build N", the CI build number) on the title screen and the Memory page, on both platforms ("build in app?").
+- **Dec 25, 6:26 PM CST (B1513):** The Android build cache leaves out Bee for real (deleted before saving), and every ongoing build that exported for iPhone renews the shared Unity cache, even when its Android half was replaced.
 
 ## 22. Assets, licenses and secrets
 

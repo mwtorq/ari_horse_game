@@ -209,6 +209,13 @@ namespace World.EditorTools
             { "t_litglass_red", new Spec(null, null, C(0.66f, 0.13f, 0.13f), 0.5f) },
             { "t_litglass_gold", new Spec(null, null, C(0.86f, 0.62f, 0.22f), 0.5f) },
             { "t_litglass_green", new Spec(null, null, C(0.20f, 0.46f, 0.26f), 0.5f) },
+            { "t_beam_dark", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.34f, 0.26f, 0.21f), 0.1f) },   // B1512: oiled old timber
+            // B1512: lantern paper and lit paper windows of the Lantern District, drawn unlit so they glow
+            { "t_litglass_paper", new Spec(null, null, C(1f, 0.76f, 0.42f), 0.1f) },
+            { "t_litglass_amber", new Spec(null, null, C(0.94f, 0.55f, 0.22f), 0.1f) },
+            { "t_litglass_lantern", new Spec(null, null, C(0.93f, 0.34f, 0.16f), 0.1f) },
+            { "t_litglass_ember", new Spec(null, null, C(0.74f, 0.18f, 0.09f), 0.1f) },
+            { "t_litglass_window", new Spec(null, null, C(0.98f, 0.8f, 0.52f), 0.1f) },
             { "t_litglass_pale", new Spec(null, null, C(0.86f, 0.82f, 0.68f), 0.5f) },
             { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.5f, 0f, 0.55f) },   // Hillside Chapel leaded glass, lit from outside (B1021)
             { "t_moss", new Spec(null, null, C(0.20f, 0.28f, 0.11f), 0.04f) },                    // moss at old headstones' feet (B1021)

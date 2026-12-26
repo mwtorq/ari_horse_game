@@ -82,7 +82,7 @@ namespace Summon
             var list = new List<RanchHorse>();
             foreach (var h in horses)
             {
-                if (h == null || !h.gameObject.activeInHierarchy || !h.Tamed || h.Ridden) continue;
+                if (h == null || !h.gameObject.activeInHierarchy || !h.Tamed || h.Ridden || h.keepIn) continue;
                 if (Backlog.MerHorses.IsMerHorse(h)) continue;
                 if (h.Leader == transform && !h.called) continue;
                 list.Add(h);
