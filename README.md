@@ -1278,6 +1278,11 @@ Use those only for testing a branch.
     - Every trip lands: the "No clear ground to arrive on there" message is gone, and if a place's land could not load at all you arrive at your own ranch instead.
     - The build checks every place on the map and fails if any can't be traveled to.
   - You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
+- **The edge of the world:** steep, rocky mountains close off the land on every side, so it no longer ends at bare ground against the sky.
+  - They follow the ground they rise from, such as snow in the tundra or sand in the desert, and leave the open sea and the river's mouth open.
+  - A warning, "Edge of the world ahead.
+    Turn back soon.", shows when you head for the edge on foot, on horseback, swimming or in the truck.
+  - At the very end your horse slows to a trot, then a walk, and turns along the edge.
 - **Unlock every place:** tap the World Map's title row (left of the "Whole world" button) seven times quickly, and every place on the map shows as found and can be traveled to, with the fog cleared; the hidden sea city stays secret.
   - The map still keeps track of the places you really find, and seven more quick taps take it back to only those.
   - In the city you arrive on the paved street or plaza by the place, and every place on the map is tried in each build.
