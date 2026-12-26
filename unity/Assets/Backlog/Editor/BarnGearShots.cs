@@ -214,9 +214,42 @@ namespace Backlog.EditorTools
                             render(cam, Path.Combine(dir, $"{tag}-tack-head-halter.png"));
                         }
                     }
+                    if (tag == "ranch") MotionShots(dir, render, cam, h, style => Wear(style == "western"
+                        ? new[] { westSaddle, westBridle, Find(h, "Tack_Blanket") }
+                        : new[] { Find(h, "Tack_SaddleEnglish"), Find(h, "Tack_Pad_white"), Find(h, "Tack_BridleEnglish"), Find(h, "Tack_BridleEnglishBands"), Find(h, "Tack_BootsEnglish") }));
                 }
                 finally { foreach (var kv in keep) kv.Key.SetActive(kv.Value); }
             }
+        }
+
+        /// <summary>Both tack sets while the horse moves (B1316): two moments each of the trot, canter and gallop, close
+        /// enough to see a pad or strap sink into the coat. ranch-tack-motion-gait-1|2-western|english.</summary>
+        static void MotionShots(string dir, Action<Camera, string> render, Camera cam, RanchHorse h, Action<string> wear)
+        {
+            var anim = h.GetComponentInChildren<Animator>();
+            if (anim == null || h.gaitSpeeds == null || h.gaitSpeeds.Length < 5) return;
+            foreach (var smr in h.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
+            Transform t = h.transform;
+            try
+            {
+                foreach (var (gait, index) in new[] { ("trot", 2), ("canter", 3), ("gallop", 4) })
+                    foreach (var (moment, at) in new[] { ("1", 0.40f), ("2", 0.62f) })
+                    {
+                        anim.Rebind();
+                        anim.SetFloat("Speed", h.gaitSpeeds[index]);
+                        anim.Update(0f);
+                        anim.Update(at);
+                        cam.transform.position = t.position + t.right * 3.4f + Vector3.up * 1.7f + t.forward * 0.3f;
+                        cam.transform.LookAt(t.position + Vector3.up * 1.2f + t.forward * 0.25f);
+                        foreach (var style in new[] { "western", "english" })
+                        {
+                            wear(style);
+                            render(cam, Path.Combine(dir, $"ranch-tack-motion-{gait}-{moment}-{style}.png"));
+                        }
+                    }
+            }
+            catch (Exception e) { Debug.LogWarning("[Backlog] tack motion stills failed: " + e.Message); }
+            finally { anim.Rebind(); anim.Update(0f); }
         }
 
         static GameObject Find(RanchHorse h, string name)

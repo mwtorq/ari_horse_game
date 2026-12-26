@@ -244,8 +244,8 @@ for sg in (-1, 1):
     lp = [on(yb, sg * s, h)[0] for s, h in ((.17, .037), (.21, .034), (.27, .030), (.34, .029), (.41, .030), (.47, .031))]
     ups = [on(yb, sg * .28, 0)[1]] * len(lp)
     eye = on(yb, sg * .49, .038)[0]
-    sad.tube("tack_english_leather", lp + [eye], ups + ups[:1], strap(.026, .006))
     out = np.array([sg * math.cos(math.radians(48)), -math.sin(math.radians(48)), 0.0])       # the iron hangs half turned
+    sad.tube("tack_english_leather", lp + [eye + out * .028 - np.array([0, 0, .006])], ups + ups[:1], strap(.026, .006))          # ends round the top of the iron
     prof = [(0, 0), (.026, -.012), (.045, -.040), (.056, -.075), (.060, -.108), (.056, -.118)]
     arch = [eye + out * x * s2 + np.array([0, 0, z]) for s2, seq in ((-1, prof[::-1]), (1, prof[1:])) for x, z in seq]
     arch = [p + out * .028 for p in arch]
@@ -257,16 +257,35 @@ for sg in (-1, 1):
     b = lp[2]
     sad.tube("tack_iron", [b + ups[0] * .004 + [0, d, e] for d, e in ((-.017, .014), (.017, .014), (.017, -.014), (-.017, -.014))], [ups[0]] * 4, circ(.0025, 4), closed=True)
 
-# girth: padded, round the belly just behind the elbows
-gy = -.27
+# girth: padded, round the belly a hand behind the elbows
+gy = -.22                                               # clear of the elbows, which begin at -.26
 gir = Mesh("Girth")                                    # goes with the pads: riders' feet look for the lowest iron on the saddle
 lo = [bil(A2T[k], (gy - YS[0]) / .02, .36 / STEP) for k in (0, 1)]
 ths = np.linspace(lo[1], 2 * math.pi - lo[0], 34)
-gp = [radial(gy, th, .011 - .014 * math.sin(math.pi * i / (len(ths) - 1))) for i, th in enumerate(ths)]
+# Pulled snug: it follows the body itself and only bridges its hollows. The smoothed barrel stood 5 cm below the belly (B1316).
+def snug():
+    ring = []
+    for th in np.radians(np.arange(60, 301, 2)):
+        d = Vector((math.sin(th), 0, math.cos(th)))
+        hits = [tree.ray_cast(Vector((XC, gy + o, ZC)), d)[0] for o in (-.025, 0, .025)]
+        ring.append(max((h - Vector((XC, gy + o, ZC))).length for h, o in zip(hits, (-.025, 0, .025)) if h))
+    a = np.radians(np.arange(60, 301, 2)); R = np.array(ring); out = R.copy()
+    for i in range(len(a)):                             # the straight line between any two points on either side
+        for j in range(max(0, i - 25), i):
+            for k in range(i + 1, min(len(a), i + 26)):
+                chord = R[j] * R[k] * math.sin(a[k] - a[j]) / (R[j] * math.sin(a[i] - a[j]) + R[k] * math.sin(a[k] - a[i]))
+                out[i] = max(out[i], chord)
+    out = np.convolve(np.pad(out, 3, mode="edge"), np.ones(7) / 7, "valid")
+    return lambda th, h: np.array([XC + math.sin(th) * (np.interp(th, a, out) + h), gy, ZC + math.cos(th) * (np.interp(th, a, out) + h)])
+snug_ = snug()
+gp = []
+for i, th in enumerate(ths):
+    t = i / (len(ths) - 1); under = sm((min(t, 1 - t) - .09) / .14)      # under the flap it keeps to the saddle's own surface
+    gp.append(radial(gy, th, .003) * (1 - under) + snug_(th, .006) * under)
 gu = [np.array([math.sin(th), 0, math.cos(th)]) for th in ths]
 gir.tube("tack_english_black", gp, gu, lambda t: strap(.055 + .03 * math.sin(math.pi * t) ** .5, .016))
 for th in (ths[4], ths[-5]):
-    c = radial(gy, th, .022); u = np.array([math.sin(th), 0, math.cos(th)]); t = np.array([math.cos(th), 0, -math.sin(th)])
+    c = gp[4 if th < math.pi else -5] + .011 * np.array([math.sin(th), 0, math.cos(th)]); u = np.array([math.sin(th), 0, math.cos(th)]); t = np.array([math.cos(th), 0, -math.sin(th)])
     for d in (-.02, .02):
         q = [c + np.array([0, d + a, 0]) + t * b for a, b in ((-.012, -.012), (.012, -.012), (.012, .012), (-.012, .012))]
         gir.tube("tack_iron", q, [u] * 4, circ(.0022, 4), closed=True)
@@ -460,13 +479,20 @@ def stiff(m):
 
 BODY = ("Spine", "Pelvis", "Stomach")
 sadW = stiff(sad)
-# The girth hangs from the saddle in one piece, as the Western cinch does: skin weights by the elbow pulled it out of shape.
-c_ = [i for i in range(len(WO)) if WO[i, 2] < 1.1 and abs(WO[i, 0] - XC) < .2 and WO[i, 1] < -.2]
-acc = {}
-for i in c_:
-    for g in west.data.vertices[i].groups: acc[west.vertex_groups[g.group].name] = acc.get(west.vertex_groups[g.group].name, 0) + g.weight
-t_ = sorted(acc.items(), key=lambda x: -x[1])[:4]; tot_ = sum(x[1] for x in t_)
-padW = skin(pad, BODY, 1) + [[(a, b / tot_) for a, b in t_]] * len(gir.v)
+# The girth's ends move with the flaps over them, so they never show through; the belly part moves with the belly (B1316).
+def girth_skin():
+    top, bot = max(p[2] for p in gir.v), min(p[2] for p in gir.v)
+    W = []
+    for p, a, b in zip(gir.v, stiff(gir), skin(gir, None, 2)):
+        k = sm((top - .10 - p[2]) / (top - bot - .15)); acc = {}
+        for n, w in a: acc[n] = acc.get(n, 0) + w * (1 - k)
+        for n, w in b: acc[n] = acc.get(n, 0) + w * k
+        t = sorted(acc.items(), key=lambda x: -x[1])[:4]; tot = sum(x[1] for x in t)
+        W.append([(n, w / tot) for n, w in t])
+    return W
+
+
+padW = skin(pad, BODY, 1) + girth_skin()
 for k, t in gir.t.items(): pad.tri(k, *[x + len(pad.v) for x in t])
 pad.v += gir.v; pad.uv += gir.uv
 sets = [(sad, sadW), (pad, padW), (blk, skin(blk, BODY, 1)), (bands, skin(bands, ("Head",))), (halter, skin(halter, ("Head",), 1)), (boots, skin(boots))]
