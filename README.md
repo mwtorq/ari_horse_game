@@ -352,6 +352,11 @@ Each sport has a venue out in the countryside, with a host:
   - The Sports Center has a running track with marked lanes round a mown soccer pitch, floodlights and tennis courts with nets behind wire fences.
   - The covered stands on both sides of the pitch have red and blue seats, and you can sit in them.
   - Clipped round shrubs grow in the stone planters outside the city's public buildings.
+  - The City Hospital is a brick ward tower with a window to every room, a pale entrance wing, a red ambulance bay, a landing pad on the roof and a small garden with benches.
+  - The Science Center's planetarium has a paneled dome, and a red and white rocket on its pad and a bronze armillary sphere stand on the lawns either side.
+  - The Fire Station has stone lintels over its three engine bays, lanterns, a clock on its hose tower, a flag, a hydrant and a marked drive.
+  - The Art Gallery is a white finned hall set askew on a stone base, with a sculpture garden, a pool with a bronze ring and posters of the season's shows.
+  - All four have their names in letters that glow after dark.
   - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
   - The City Stadium's pitch is real turf, mown in light and dark stripes.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.

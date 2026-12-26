@@ -1512,6 +1512,16 @@
   },
   {
    "model": "LmFire",
+   "text": "FIRE STATION",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.95,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmFire",
    "text": "LADDER ONE",
    "ink": "t_white",
    "back": "t_red",
@@ -1535,7 +1545,7 @@
    "text": "ART GALLERY",
    "ink": "t_white",
    "back": "t_red",
-   "hgt": 0.5,
+   "hgt": 0.82,
    "turned": false,
    "blocked": false,
    "contrast": 6.39
@@ -1562,13 +1572,43 @@
   },
   {
    "model": "LmHospital",
+   "text": "CITY HOSPITAL",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 1.45,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmHospital",
+   "text": "EMERGENCY",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.62,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmHospital",
+   "text": "MAIN ENTRANCE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.42,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmHospital",
    "text": "NURSES",
    "ink": "g_black",
    "back": "t_wall_sage",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 11.98
+   "contrast": 5.92
   },
   {
    "model": "LmHospital",
@@ -2396,6 +2436,16 @@
    "ink": "t_white",
    "back": "t_blue",
    "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "SCIENCE CENTER",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.74,
    "turned": false,
    "blocked": false,
    "contrast": 7.63
