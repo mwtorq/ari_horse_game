@@ -42,6 +42,9 @@ namespace Backlog
         static readonly Color[] HairTints = { new Color(0.20f, 0.55f, 0.55f), new Color(0.22f, 0.32f, 0.66f), new Color(0.50f, 0.70f, 0.80f) };
         static readonly Color[] FinTints = { new Color(0.16f, 0.60f, 0.56f), new Color(0.26f, 0.40f, 0.90f), new Color(0.62f, 0.80f, 0.95f) };
 
+        // The skin over the croup, where the fluke grows out of it (Dec 25).
+        static readonly Color[] RootTints = { new Color(0.34f, 0.52f, 0.50f), new Color(0.31f, 0.46f, 0.58f), new Color(0.74f, 0.74f, 0.72f) };
+
         RanchPlayer player;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
         readonly List<Vector3> kelpBeds = new List<Vector3>();
@@ -331,8 +334,9 @@ namespace Backlog
             if (hair >= 0 && !Application.isPlaying) Debug.Log("[Backlog] mer fluke carried back, tail bones hang " + Vector3.Angle(((Vector3)BindWorld(hair).GetColumn(3) - dockP), -up).ToString("0") + " deg from down");
             // Laid flat like a whale's (Dec 23): the blades spread to the horse's left and right, so the fluke reads
             // wide from behind and above; the tips curl up.
-            var fluke = Part("MerFluke", FlukeMesh(0.86f * k, 1.18f * k), Mat(baseMat, FinTexture(), fin, 0.55f, 0.5f));
-            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, Vector3.Cross(along, h.transform.right).normalized), Vector3.one));
+            // Its root starts a little inside the croup, so it grows out of the body and doesn't sit on it like a cap (Dec 25).
+            var fluke = Part("MerFluke", FlukeMesh(0.86f * k, 1.18f * k), FinMat(baseMat, fin));
+            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP - along * (0.06f * k), Quaternion.LookRotation(along, Vector3.Cross(along, h.transform.right).normalized), Vector3.one));
             if (Application.isPlaying) fluke.gameObject.AddComponent<MerFlukeSway>().body = h.transform;   // beats as it moves
             if (Application.isPlaying && h.GetComponent<MerManeDrift>() == null) h.gameObject.AddComponent<MerManeDrift>();   // mane drifts in the current
             if (h.GetComponent<MerSwimPose>() == null) h.gameObject.AddComponent<MerSwimPose>();   // legs tuck when it swims
@@ -405,15 +409,32 @@ namespace Backlog
             return m;
         }
 
-        static Texture2D finTex;
-
-        /// <summary>Fin rays fanning back along the fluke, darker at the rays and toward the trailing edge.</summary>
-        static Texture2D FinTexture()
+        /// <summary>The fluke's own material: the horse's skin color at the root, turning into the fin color along the
+        /// stalk, with a glow only out in the blades. One flat glowing color made it look stuck on (Dec 25).</summary>
+        static Material FinMat(Material from, Color fin)
         {
-            if (finTex != null) return finTex;
+            string key = "fin" + (from != null ? from.name : "") + ColorUtility.ToHtmlStringRGB(fin);
+            if (mats.TryGetValue(key, out var had) && had != null) return had;
+            int which = Mathf.Max(0, System.Array.IndexOf(FinTints, fin));
+            FinTextures(RootTints[which], fin, out var skin, out var glow);
+            // A copy of its own: Mat keeps one material per color, and this one gets a glow picture.
+            var m = new Material(Mat(from, skin, Color.white, 0.55f, 0.6f)) { name = "mer_fin" };
+            m.SetTexture("_BaseMap", skin);
+            if (m.HasProperty("_EmissionMap")) m.SetTexture("_EmissionMap", glow);
+            mats[key] = m;
+            return m;
+        }
+
+        /// <summary>Scales on the stalk and fin rays fanning back along the blades, darker at the rays and toward the
+        /// trailing edge, and the matching glow picture (black at the root).</summary>
+        static void FinTextures(Color root, Color fin, out Texture2D skin, out Texture2D glow)
+        {
             const int W = 128, H = 256;
-            finTex = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "mer_fin", wrapMode = TextureWrapMode.Clamp };
+            string id = ColorUtility.ToHtmlStringRGB(fin);
+            skin = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "mer_fin_" + id, wrapMode = TextureWrapMode.Clamp };
+            glow = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "mer_fin_glow_" + id, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[W * H];
+            var gx = new Color32[W * H];
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
                 {
@@ -426,14 +447,20 @@ namespace Backlog
                     float edge = Mathf.Clamp01((Mathf.Sqrt(fx * fx * 4f + fy * fy) - 0.72f) * 3.5f);   // dark rim of each scale
                     float scaleShade = 0.95f - 0.18f * fy - 0.25f * edge;
                     float scaled = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.30f, 0.62f, v));
-                    float finShade = 0.80f + 0.18f * Mathf.Pow(ray, 6f) - 0.22f * v * v;
+                    float finShade = 0.74f + 0.26f * Mathf.Pow(ray, 4f) - 0.22f * v * v;
                     float shade = Mathf.Lerp(finShade, scaleShade, scaled);
-                    byte s = (byte)Mathf.Clamp(255f * shade, 0f, 255f);
-                    px[y * W + x] = new Color32(s, s, s, 255);
+                    float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.10f, 0.55f, v));   // skin to fin
+                    Color c = Color.Lerp(root, fin, turn) * shade;
+                    c.a = 1f;
+                    px[y * W + x] = c;
+                    Color g = c * turn;
+                    g.a = 1f;
+                    gx[y * W + x] = g;
                 }
-            finTex.SetPixels32(px);
-            finTex.Apply(true, true);
-            return finTex;
+            skin.SetPixels32(px);
+            skin.Apply(true, true);
+            glow.SetPixels32(gx);
+            glow.Apply(true, true);
         }
 
         /// <summary>A unicorn horn along +y from the origin: tapered, with a spiral groove.</summary>
