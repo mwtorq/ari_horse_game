@@ -297,7 +297,8 @@ namespace World.EditorTools
         // B1427: tanks whose fish swim (landmarks.json "swimFlat" = min x, y, z, max x, y, z, count, kind, size per tank)
         static readonly Dictionary<string, float[]> ModelCars = new Dictionary<string, float[]>();
         static readonly Dictionary<string, float[]> ModelSwim = new Dictionary<string, float[]>();
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] carsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; }
+        static readonly Dictionary<string, LmSet> ModelShops = new Dictionary<string, LmSet>();    // B1568: counters that sell inside a landmark
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -430,6 +431,7 @@ namespace World.EditorTools
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
                     if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
                     if (lm.swimFlat != null && lm.swimFlat.Length >= 9) ModelSwim[lm.m] = lm.swimFlat;
+                    if (lm.shopNames != null && lm.shopNames.Length > 0 && lm.shopsFlat != null) ModelShops[lm.m] = lm;
                     if (lm.carsFlat != null && lm.carsFlat.Length >= 5) ModelCars[lm.m] = lm.carsFlat;
                     if (lm.animalsFlat != null && lm.animalsFlat.Length >= 6) ModelAnimals[lm.m] = lm.animalsFlat;
                 }
@@ -1379,10 +1381,27 @@ namespace World.EditorTools
                 ["RailStation"] = new[] { (new Vector3(0f, 3.3f, -6f), new Color(1f, 0.86f, 0.62f), 1.8f, 10f) },
             };
 
+        /// <summary>B1568 (user, of the mall: "and nothing can be bought at them!"): a "LandmarkShop &lt;name&gt;" marker for each
+        /// shop inside a landmark, stretched over the shop's floor (landmarks.json "shopsFlat" = x, y, z, half width, half depth).
+        /// Ranch.RanchShop shows the Shop button to anyone standing in it.</summary>
+        static void AddShops(GameObject inst, string model)
+        {
+            if (!ModelShops.TryGetValue(model, out var set)) return;
+            for (int i = 0; i < set.shopNames.Length && i * 5 + 4 < set.shopsFlat.Length; i++)
+            {
+                var f = set.shopsFlat;
+                var t = new GameObject("LandmarkShop " + set.shopNames[i]).transform;
+                t.SetParent(inst.transform, false);
+                t.localPosition = new Vector3(f[i * 5], f[i * 5 + 1] + 1f, f[i * 5 + 2]);
+                t.localScale = new Vector3(f[i * 5 + 3] * 2f, 3f, f[i * 5 + 4] * 2f);
+            }
+        }
+
         static void AddColliders(GameObject inst, int kind, string model)
         {
             AddSwimmers(inst, model);
             AddCars(inst, model);
+            AddShops(inst, model);
             AddAnimals(inst, model);
             AddSeats(inst, model);                                   // B1444: places to sit on its built-in seats
             if (ModelLamps.TryGetValue(model, out var hallLamps))

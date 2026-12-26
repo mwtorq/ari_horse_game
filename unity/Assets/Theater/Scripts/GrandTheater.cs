@@ -492,7 +492,7 @@ namespace Theater
                     Vector3 side = stage.start.right * (k == 0 ? -2.2f : k == 1 ? 2.2f : 0f) - stage.start.forward * (k == 2 ? 2.6f : 0.6f);
                     h.PlaceAt(stage.start.position + side + Vector3.up * 0.1f, stage.start.eulerAngles.y);
                     h.SetSafeSpot(stage.start.position + side);
-                    h.StayWith(player.transform);
+                    h.StayWith(player.transform, true);
                     k++;
                 }
             }
@@ -629,7 +629,7 @@ namespace Theater
                     Vector3 side = stage.start.right * (k == 0 ? -2.2f : k == 1 ? 2.2f : 0f) - stage.start.forward * (k == 2 ? 2.6f : 0.6f);
                     h.PlaceAt(stage.start.position + side + Vector3.up * 0.1f, stage.start.eulerAngles.y);
                     h.SetSafeSpot(stage.start.position + side);
-                    h.StayWith(player.transform);
+                    h.StayWith(player.transform, true);
                     actHorses.Add(h);
                     k++;
                 }

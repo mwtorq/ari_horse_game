@@ -873,6 +873,10 @@ namespace World.EditorTools
                     ("world-jump-ring-gate", new Vector2(609f, -45.5f), new Vector2(636f, -50f), 2.6f),     // the course as the rider meets it (B1578)
                     ("world-jump-ring-start", new Vector2(642.5f, -74f), new Vector2(641f, -52f), 2.4f),
                     ("world-jump-ring-air", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
+                    // three of the courses a round can bring (B1581)
+                    ("world-jump-ring-course-1", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
+                    ("world-jump-ring-course-7", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
+                    ("world-jump-ring-course-12", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
                     ("world-racetrack", new Vector2(735f, 45f), new Vector2(735f, -50f), 12f),
                     ("world-dark-forest", new Vector2(1180f, 980f), new Vector2(1750f, 1500f), 1.7f),
                     ("world-shop-door", new Vector2(460.5f, 30.5f), new Vector2(465f, 42.5f), 1.7f),
@@ -949,6 +953,12 @@ namespace World.EditorTools
                     ("world-city-tower-crown", new Vector2(3685.0f, 3386.0f), new Vector2(3670.0f, 3410.0f), 2.6f),
                     ("world-city-tower-downtown", new Vector2(3456.0f, 3404.0f), new Vector2(3465.0f, 3383.0f), 2.4f),
                     ("world-city-tower-riverside", new Vector2(2945.0f, 3386.0f), new Vector2(2932.0f, 3408.0f), 2.4f),
+                    ("world-city-ice-rink", new Vector2(3311.0f, 3752.0f), new Vector2(3302.0f, 3776.0f), 3.0f),   // B1559: the rink, the bus terminal and the canal
+                    ("world-city-ice-rink-in", new Vector2(3280.0f, 3786.0f), new Vector2(3304.0f, 3798.0f), 2.4f),
+                    ("world-city-bus-terminal", new Vector2(3971.0f, 3127.0f), new Vector2(3968.0f, 3112.0f), 2.2f),
+                    ("world-city-bus-terminal-street", new Vector2(3978.0f, 3171.0f), new Vector2(3966.0f, 3120.0f), 5.0f),
+                    ("world-city-canal-bridge", new Vector2(3081.0f, 3300.0f), new Vector2(3080.0f, 3276.0f), 2.2f),
+                    ("world-city-canal-bank", new Vector2(3101.0f, 3290.0f), new Vector2(3080.0f, 3274.0f), 2.6f),
                     ("world-city-liberty-tower", new Vector2(3413.0f, 3475.0f), new Vector2(3376.0f, 3350.0f), 28.0f),
                     ("world-city-zoo", new Vector2(2673.0f, 3795.0f), new Vector2(2673.0f, 3905.0f), 14.0f),
                     ("world-city-horse-plaza", new Vector2(3154.0f, 3105.0f), new Vector2(3154.0f, 3054.0f), 2.0f),
@@ -989,6 +999,12 @@ namespace World.EditorTools
                     ("world-lm-inside-office-tower", new Vector2(3465.0f, 3374.5f), new Vector2(3465.0f, 3364.5f), 1.9f),
                     ("world-lm-inside-city-hall-council", new Vector2(3441.0f, 3501.0f), new Vector2(3435.0f, 3519.0f), 2.8f),
                     ("world-lm-inside-city-hall-mayor", new Vector2(3458.5f, 3512.0f), new Vector2(3465.0f, 3520.0f), 2.8f),
+                    ("world-lm-inside-mall-saddlery", new Vector2(4032.8f, 3944.2f), new Vector2(4022.0f, 3947.4f), 1.75f),   // B1566
+                    ("world-lm-inside-mall-toys", new Vector2(4032.8f, 3937.8f), new Vector2(4022.0f, 3941.0f), 1.75f),   // B1566
+                    ("world-lm-inside-mall-sports", new Vector2(4051.2f, 3950.8f), new Vector2(4062.0f, 3953.8f), 1.75f),   // B1566
+                    ("world-lm-inside-mall-phones", new Vector2(4051.2f, 3944.2f), new Vector2(4062.0f, 3947.4f), 1.75f),   // B1566
+                    ("world-lm-inside-mall-signs", new Vector2(4042.0f, 3954.0f), new Vector2(4033.0f, 3936.0f), 2.2f),   // B1566
+                    ("world-lm-inside-mall-food", new Vector2(4042.0f, 3957.5f), new Vector2(4038.0f, 3967.0f), 1.8f),   // B1566
                     ("world-lm-inside-mall-escalator", new Vector2(4044.0f, 3925.2f), new Vector2(4028.0f, 3929.0f), 2.2f),
                     ("world-lm-inside-mall-upper", new Vector2(4031.5f, 3942.0f), new Vector2(4031.5f, 3929.0f), 6.9f),
                     ("world-lm-inside-gallery", new Vector2(3880.0f, 3564.5f), new Vector2(3894.0f, 3576.0f), 1.7f),          // shop interiors thread passes
@@ -1197,6 +1213,11 @@ namespace World.EditorTools
                     bool under = v.eye >= 1000f;                 // a cave under the hill: a fixed height, not above the ground
                     var p = new Vector3(v.from.x, under ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
                     var q = new Vector3(v.to.x, under ? v.eye - 1000.3f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
+                    if (v.name.StartsWith("world-jump-ring-course-"))
+                    {
+                        bool laid = global::Ranch.JumpCourse.Lay(int.Parse(v.name.Substring(23)));
+                        Debug.Log($"[World] {v.name} laid out: {laid}");
+                    }
                     cam.transform.position = p;
                     cam.transform.rotation = Quaternion.LookRotation(q - p);
                     var near = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None)
