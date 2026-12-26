@@ -811,6 +811,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:39 PM:** The horse stops by itself at the finish gate of every competition, not only barrel racing (B1582).
 - **Dec 25, 9:38 PM (B1583):** "other townsfolk should race with you when you do a race competition": in the race lap the order over the line decides 1st, 2nd and 3rd; the old time limits (33, 39 and 50 seconds) only count when no rider is free to race.
 - **Dec 26, 10:50 AM:** "Ccc should have same rules as other events", "And start/time rules", "Person running it has to be there, enough time to run it, etc": the Cross Country Course follows every rule of the other events, so its host must be there and there must be time to finish before you can start (B1690).
+- **Dec 26, 11:20 AM (B1690, thread's pick under "Ccc should have same rules as other events"):** a cross-country round is 12 of 14 fences and a finish within 4 minutes;
+  7 points for a clean timed jump, 4 for one the horse takes, 1 for a bad takeoff, 5 off for riding past a fence, up to 16 for speed;
+  ribbons at 30, 60 and 90 and prizes as in jumping.
+  It joins the championships and the Grand Final rotation after the one already announced.
+- **Dec 26, 11:20 AM (B1690, thread's pick under "enough time to run it"):** a cross-country round starts only when about 4 game hours are left before the 8 PM close, enough for the whole course.
 
 ## 12. Economy, shops and goods
 
