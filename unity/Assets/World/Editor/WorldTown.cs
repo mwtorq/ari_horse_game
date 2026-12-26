@@ -150,6 +150,10 @@ namespace World.EditorTools
             { "t_flagstone", new Spec(Tex + "town_flagstone_diff.jpg", null, Color.white, 0.14f) },    // B1710: worn stone flags
             { "t_vinyl", new Spec(Tex + "town_vinyl_diff.jpg", null, Color.white, 0.4f) },    // B1710: pale green hospital floor
             { "t_terrazzo", new Spec(Tex + "town_terrazzo_diff.jpg", null, Color.white, 0.38f) },    // B1710: gray station floor
+            { "t_marble_green", new Spec(Tex + "town_marble_green_diff.jpg", null, Color.white, 0.55f) },    // B1712: Liberty Tower's floor
+            { "t_marble_rose", new Spec(Tex + "town_marble_rose_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Crown Hotel's floor
+            { "t_marble_slate", new Spec(Tex + "town_marble_slate_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Downtown Office Tower's floor
+            { "t_modern", new Spec(Tex + "town_modern_diff.jpg", null, Color.white, 0.1f) },    // B1712: modern paintings in the office towers
             { "t_mural", new Spec(Tex + "town_mural_diff.jpg", null, Color.white, 0.08f) },        // B1693: the Bus Terminal's wall paintings
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines

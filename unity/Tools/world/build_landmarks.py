@@ -19,7 +19,7 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
                    **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
@@ -1374,8 +1374,16 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
                           T=0.5, top=0.5, cy=cy, door_frame=frame,
                           lamps=[(0, cy - D * 0.2, HH - 1.4), (-(W / 2 - 4.5), cy, 3.3), (W / 2 - 4.5, cy, 3.3)])
     RX = W / 2 - 8.0                                                      # the side rooms' walls
-    tile_floor(m, -RX, RX, y0, y1, 0.02, step=(1.2, 1.6, 2.0)[seed % 3],     # polished stone in the main hall,
-               grout="t_wood_old", dots="g_black")                             # dark grout and slate diamonds
+    # B1712: every tower had the same white tiles under the same red carpet. Each now has a marble, a carpet and art of its own
+    stone, field, modern = {"LM_Skyscraper": ("t_marble_green", "t_red", False), "LM_HotelTower": ("t_marble_rose", "t_red", False),
+                            "LM_GlassTower": ("t_terrazzo", "t_green", True), "LM_DowntownTower": ("t_marble_slate", "t_blue", True)}[name]
+    m.box(stone, (0, (y0 + y1) / 2, 0.0135), (2 * RX, y1 - y0, 0.027))
+    def art(c, w, h, axis, sgn, k):                                       # a painting, or a modern print in the two office towers
+        if modern:
+            u, v = k % 2 / 2, k // 2 % 2 / 2
+            sheet(m, "t_modern", *c, w, w * 0.625, (u + 0.004, v + 0.004, u + 0.496, v + 0.496), axis=axis, sgn=sgn, frame="t_wood_old", rim=0.06)
+        else:
+            painting(m, *c, w, h, axis=axis, sgn=sgn, seed=k, frame=frame)
     for sx in (-1, 1):
         wall_y(m, inner, sx * RX, y0, y1, 0.0, HH, 0.25, [(cy - D * 0.25, 2.4, 2.8), (cy + D * 0.15, 2.4, 2.8)])
     cw, cd = min(11.0, 2 * RX - 6.0), min(7.0, D * 0.25)                 # the lift core near the back
@@ -1390,7 +1398,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     narrow = RX < 9.8                                                     # a slim tower: the lounge goes beside a narrower runner
     # B1274 (Unity stills: a flat red or blue sheet): a patterned runner with a dark border, a gilt line and lozenges
     runner(m, 0, (y0 + ccy - cd / 2) / 2, 0.0, 2.4 if narrow else 4.0, (ccy - cd / 2 - y0) - 3.0,
-           field="t_red" if seed % 2 else "t_blue", border="t_wood_old", line=frame, axis='y', motif_mat="t_wood_old",
+           field=field, border="t_wood_old", line=frame, axis='y', motif_mat="t_wood_old",
            inner_line=True)                                     # B1297: black lozenges read as holes in Unity
     desk(m, -RX + 3.2, ccy - cd / 2 - 3.0, 0.0, w=3.8, d=0.9, h=1.1, mat="t_wood", top="t_plaster", screens=1 if hotel else 2)
     chair(m, -RX + 4.45, ccy - cd / 2 - 2.05, 0.0, rot=0.35, mat="g_leather")          # beside the clerk, who stood in it
@@ -1435,9 +1443,9 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     for sx in (-1, 1):
         plant(m, sx * (RX - 1.0), y0 + 1.2, 0.0, 1.3)
         plant(m, sx * (cw / 2 + 1.0), ccy - cd / 2 + 0.6, 0.0, 1.1)
-    for k in range(3):
-        painting(m, -cw / 2 + 1.8 + k * (cw - 3.6) / 2, ccy - cd / 2, 4.6 if HH > 6 else 3.3, 1.6, 1.0, axis='x', sgn=-1,
-                 seed=seed * 7 + k * 4, frame=frame)
+    slim = cw < 7.6                                                         # room for one picture, not three on top of each other
+    for k in range(1 if slim else 3):
+        art((0.0 if slim else -cw / 2 + 1.8 + k * (cw - 3.6) / 2, ccy - cd / 2, 4.6 if HH > 6 else 3.3), 1.6, 1.0, 'x', -1, seed * 7 + k * (3 if modern else 4))
     # realism pass: the tower's name in brass letters on a stone band over the lifts, plaster pilasters on the core,
     # security gate posts and a mat at each door
     title = LANDMARKS.get(name, (name, None))[0].upper()
@@ -1470,7 +1478,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
         for sx in (-1, 1):
             for q, py in enumerate((cy - D * 0.05, cy + D * 0.32)):
                 if y0 + 2.0 < py < y1 - 2.0:
-                    painting(m, sx * (RX - 0.13), py, 4.0, 2.2, 1.4, axis='y', sgn=-sx, seed=seed * 5 + q + (sx > 0) * 2, frame=frame)
+                    art((sx * (RX - 0.13), py, 4.0), 2.2, 1.4, 'y', -sx, seed * 5 + q + (sx > 0) * 2)
                     for dq in (-1.7, 1.7):
                         m.box("g_gold", (sx * (RX - 0.18), py + dq, 3.7), (0.1, 0.1, 0.34))
                         m.cyl("lamp_bulb", (sx * (RX - 0.3), py + dq, 3.82), 0.08, 0.2, sides=10)
@@ -6342,6 +6350,10 @@ def apartment_towers(m):
         plant(m, x + 3.0, ay0 + 0.9, 0.0, 1.0)
         wall_x(m, ("t_wall_butter", "t_wall_blue")[k], 6.5, x + 2.0, ax1, 0.0, 4.4, 0.2, [(x + 5.0, 1.4, 2.4)])
         wall_y(m, ("t_wall_butter", "t_wall_blue")[k], x + 2.0, 6.5, ay1, 0.0, 4.4, 0.2)
+        for ua, ub in ((x + 2.12, x + 4.2), (x + 5.8, ax1 - 0.12)):               # B1712: the laundry's wall was bare
+            wainscot(m, 'x', 6.4, ua, ub, 0.0, h=1.05, sgn=-1, panel=1.1)
+            sheet(m, "t_modern", (ua + ub) / 2, 6.4, 2.15, 1.7, 1.06, ((0.004, 0.504, 0.496, 0.996), (0.504, 0.004, 0.996, 0.496), (0.504, 0.504, 0.996, 0.996), (0.004, 0.004, 0.496, 0.496))[2 * k + (ua > x + 5)],
+                  sgn=-1, frame="t_wood_old", rim=0.05)
         for q in range(4):                                                # the laundry room: washers and dryers
             m.box("t_white", (ax1 - 0.4, 7.4 + q * 0.8, 0.45), (0.7, 0.7, 0.9))
             m.cyl("g_black", (ax1 - 0.76, 7.4 + q * 0.8, 0.5), 0.22, 0.02, sides=12, rot=RY(-90))
@@ -6393,7 +6405,7 @@ def apartment_towers(m):
         night_lamp(x, -d / 2 - 2.0, 0.08, 2.9, halo=False)
         # second pass: stone slabs over the checkerboard, a wood wainscot and rail on the side walls, a plaster
         # cornice and a sofa by the window
-        tile_floor(m, ax0, ax1, ay0, ay1, 0.02, step=(1.0, 1.3)[k], mat=("t_plaster", "t_white")[k])
+        m.box(("t_parquet", "t_marble_slate")[k], ((ax0 + ax1) / 2, (ay0 + ay1) / 2, 0.0135), (ax1 - ax0, ay1 - ay0, 0.027))     # B1712
         for sx_, xw in ((1, ax0 + 0.03), (-1, ax1 - 0.03)):
             m.box("t_wood", (xw, (ay0 + ay1) / 2, 0.55), (0.04, ay1 - ay0 - 0.2, 1.1))
             m.box("t_trim", (xw + sx_ * 0.03, (ay0 + ay1) / 2, 1.12), (0.05, ay1 - ay0 - 0.2, 0.05))
