@@ -162,6 +162,7 @@ namespace World.EditorTools
             TryShot(() => WaterCheck());
             TryShot(() => StreamCheck());
             TryShot(() => BridgeCheck());
+            TryShot(() => QuarryCheck());
             TryShot(() => LiftCheck());
             TryShot(() => WorldAurora.Check());        // the northern lights' nights and hours (B1689)
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
