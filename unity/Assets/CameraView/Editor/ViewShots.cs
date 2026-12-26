@@ -909,7 +909,8 @@ namespace CameraView.EditorTools
                     Debug.Log($"[View] on foot: swimming off the Beach over {World.WorldSea.DepthAt(swimAt):F1} m of water");
                 }
                 if (water) Still("swim", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 1.4f, swimming = true }, true, 0.12f);
-                if (water) Still("tread", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true }, false, 0.12f);
+                if (water) Still("swim2", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 1.4f, swimming = true }, true, 0.42f);
+                if (water) Still("tread", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true }, true, 0.12f);
                 // Sitting on a bench.
                 foreach (var seat in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.IndexOf("bench", StringComparison.OrdinalIgnoreCase) >= 0 && RanchPlayer.SeatNamed(t.name)
                                       && t.GetComponentInChildren<Collider>() != null).OrderBy(t => (t.position - yard).sqrMagnitude).Take(12))

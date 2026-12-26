@@ -284,7 +284,37 @@ namespace Ranch
                 Transform arm = left ? armL : armR, lower = left ? foreL : foreR, hand = left ? handL : handR;
                 Aim(arm, lower.position, Vector3.Slerp(restU, upper, go), w);
                 Aim(lower, hand.position, Vector3.Slerp(restF, fore, go), w);
+                // The palm pushes the water back and goes in flat, never turned up; still, it presses down on the water.
+                Paddle(left, Vector3.Slerp(front * 0.5f - up, front - up, go).normalized, w);
             }
+        }
+
+        /// <summary>A swimmer's hand: straight on from the arm, the palm turned toward `palm` (half in the forearm, half at
+        /// the wrist, as a real one turns), the fingers closed.</summary>
+        void Paddle(bool left, Vector3 palm, float w)
+        {
+            Transform fore = left ? foreL : foreR, hand = left ? handL : handR;
+            Transform index = Bone(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal),
+                middle = Bone(left ? HumanBodyBones.LeftMiddleProximal : HumanBodyBones.RightMiddleProximal),
+                ring = Bone(left ? HumanBodyBones.LeftRingProximal : HumanBodyBones.RightRingProximal),
+                little = Bone(left ? HumanBodyBones.LeftLittleProximal : HumanBodyBones.RightLittleProximal);
+            if (index == null || middle == null || little == null) return;
+            Aim(hand, middle.position, hand.position - fore.position, w * 0.8f);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                Vector3 along = (hand.position - fore.position).normalized;
+                Vector3 now = Vector3.Cross(middle.position - hand.position, index.position - little.position) * (left ? -1f : 1f);
+                now = Vector3.ProjectOnPlane(now, along);
+                Vector3 to = Vector3.ProjectOnPlane(palm, along);
+                if (now.sqrMagnitude < 1e-10f || to.sqrMagnitude < 1e-4f) break;
+                float turn = Vector3.SignedAngle(now, to, along) * w;
+                Bend(pass == 0 ? fore : hand, pass == 0 ? turn * 0.5f : turn, along);
+            }
+            // Each finger lies along the middle one.
+            if (middle.childCount == 0) return;
+            Vector3 straight = middle.GetChild(0).position - middle.position;
+            foreach (var f in new[] { index, ring, little })
+                if (f != null && f.childCount > 0) Aim(f, f.GetChild(0).position, straight, w * 0.85f);
         }
 
         static void Bend(Transform bone, float degrees, Vector3 axis)
