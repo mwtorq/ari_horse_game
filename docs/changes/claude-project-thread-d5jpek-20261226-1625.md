@@ -1,0 +1,3 @@
+## backlog: Open
+
+| B1737 | Cats, German Shepherds, Border Collies and Yorkies stand wrong in the game: heads hang to the floor and backs hump | built, awaiting your check | Thread "Pets and pet adoption" (seen in the stills of build 3509) | 2026-12-26 | Their model files were saved with the bones in mid-movement, and the game turns the bones from there. All 22 pet bodies are saved again at rest, and the build now stops when a pet body is not. Also fixed: pet pictures cut off at the nose and ears, an orange tabby that looked yellow, and the bed by the fire that ran into the hearthstone (it is now for small pets; big dogs get the wider places). | B1718 |
