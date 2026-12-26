@@ -1164,6 +1164,8 @@ namespace World.EditorTools
                     ("world-city-steps-botanic-garden", new Vector2(3922.0f, 3774.5f), new Vector2(3915.0f, 3790.5f), 1.8f),
                     ("world-lm-inside-post-office", new Vector2(3302.0f, 3063.0f), new Vector2(3302.0f, 3040.0f), 2.6f),
                     ("world-lm-inside-bank", new Vector2(3524.0f, 3287.5f), new Vector2(3524.0f, 3260.0f), 3.5f),
+                    ("world-lm-inside-cinema-a", new Vector2(3530.0f, 2985.6f), new Vector2(3530.3f, 2961.0f), 2.5f),   // B1715: the two screens
+                    ("world-lm-inside-cinema-b", new Vector2(3518.0f, 2985.6f), new Vector2(3517.7f, 2961.0f), 2.5f),
                     ("world-lm-inside-cinema", new Vector2(3521.0f, 2999.0f), new Vector2(3521.0f, 2970.0f), 1.7f),
                     ("world-lm-inside-station", new Vector2(3896.0f, 3135.5f), new Vector2(3896.0f, 3125.5f), 1.9f),
                     ("world-lm-inside-hospital-reception", new Vector2(3728.0f, 2986.0f), new Vector2(3728.0f, 2995.0f), 2.2f),   // B1425: the sign read mirrored
@@ -1498,6 +1500,9 @@ namespace World.EditorTools
                         RenderSettings.ambientProbe = sh;
                     }
                     Debug.Log($"[World] {v.name}: hall light {hall:F2}");
+                    if (v.name.StartsWith("world-lm-inside-cinema"))                 // B1715: a frame of the film on each screen
+                        foreach (var screen in UnityEngine.Object.FindObjectsByType<CinemaScreen>(FindObjectsSortMode.None))
+                            screen.ShowStill(screen.film.EndsWith("a") ? 30.1f : 43.4f);
                     try { Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900); }
                     finally
                     {

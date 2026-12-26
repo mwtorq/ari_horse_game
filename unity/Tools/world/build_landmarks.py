@@ -310,6 +310,16 @@ def shade_tree(x, y, kind="TreeA", s=0.7, yaw=0.0):
     TREES.setdefault(CUR_LM[0], []).append((x, y, TREE_KINDS.index(kind), s, yaw))
 
 
+# B1715: a cinema screen is not baked in either: film() lists its picture and its hall, and WorldTown.AddFilms puts a
+# World.CinemaScreen there that plays the cartoon Resources/Cinema/film_<a, b, ...> (Tools/world/make_films.py).
+FILMS = {}
+
+
+def film(x, y, z, w, lo, hi):
+    """A screen for people facing +y: the middle of a 16:9 picture w wide, and the hall it is watched from (floor plan corners lo, hi)."""
+    FILMS.setdefault(CUR_LM[0], []).append((x, y, z, w, lo, hi))
+
+
 def swim(lo, hi, n, kind=SWIM_FISH, size=0.65):
     """Lists one tank's water (lo, hi corners in Blender model coords) for n swimmers of a kind and size (B1427)."""
     SWIM.setdefault(CUR_LM[0], []).append((tuple(lo), tuple(hi), int(n), kind, size))
@@ -6809,13 +6819,159 @@ def stables_outside(m, w, d, HH, doors):
             bloom(m, x + r_ * math.cos(a), fy - 0.6 + r_ * math.sin(a), 0.62, 0.38 - r_ * 0.6, ("t_red", "t_white", "t_plaster_rose")[q % 3], q * 40.0)
 
 
+def padded_leaf(m, x, y, sx):
+    """One buttoned leather door leaf of the cinema (B1273) standing open into the hall, hinged at (x, y) and seen from the
+    doorway: a brass stud border, a porthole and a push bar. sx = -1 for the left leaf, 1 for the right."""
+    cy, f = y + 0.59, x - sx * 0.03                                        # the face toward the opening
+    m.box("t_red", (x, cy, 1.3), (0.06, 1.18, 2.5))
+    for side in (-1, 1):
+        fx = x + side * 0.03
+        rot = RY(90 * side)
+        for r in range(8):
+            for c in range(3):
+                bu = -0.36 + c * 0.36 + (0.18 if r % 2 else 0.0)
+                if abs(bu) < 0.45:
+                    m.cyl("g_black", (fx, cy + bu, 0.35 + r * 0.28), 0.014, 0.008, sides=6, rot=rot)
+        for r in range(9):
+            for u in (-0.53, 0.53):
+                m.cyl("g_gold", (fx, cy + u, 0.15 + r * 0.29), 0.016, 0.01, sides=6, rot=rot)
+        m.cyl("g_gold", (fx, cy, 1.95), 0.17, 0.02, sides=16, rot=rot)
+        m.cyl("t_pane", (fx, cy, 1.95), 0.13, 0.03, sides=16, rot=rot)
+        m.beam("g_gold", (fx + side * 0.05, cy - 0.4, 1.1), (fx + side * 0.05, cy + 0.4, 1.1), 0.035, 0.035)
+        for u in (-0.36, 0.36):
+            m.box("g_gold", (fx + side * 0.025, cy + u, 1.1), (0.05, 0.03, 0.03))
+
+
+def cinema_seat(m, x, y, mat, arm=False):
+    """A tip-up cinema chair on the floor at (x, y) facing +y: a rounded back, a thick cushion, a wood armrest on its left."""
+    m.box(mat, (x, y + 0.04, 0.42), (0.48, 0.46, 0.13))
+    m.box("g_black", (x, y + 0.02, 0.2), (0.1, 0.3, 0.32))
+    m.box(mat, (x, y - 0.22, 0.72), (0.48, 0.1, 0.62), rot=(math.radians(9), 0, 0))
+    m.cyl(mat, (x - 0.24, y - 0.265, 1.02), 0.06, 0.48, sides=8, rot=RY(90))
+    m.box("t_wood_old", (x, y - 0.29, 0.62), (0.44, 0.03, 0.6), rot=(math.radians(9), 0, 0))
+    for u in (-0.27,) + ((0.27,) if arm else ()):
+        m.box("g_black", (x + u, y - 0.04, 0.3), (0.045, 0.36, 0.6))
+        m.box("t_wood_old", (x + u, y, 0.62), (0.07, 0.42, 0.04))
+    seat_at(x, y + 0.1, 0.485, 0.0, 1.0, 0.48, 0.44, 0.485)
+
+
+def film_hall(m, side, look, y0, y1):
+    """A screen hall of the Majestic (B1715): rows of tip-up chairs you can sit in, a stage with the screen between
+    curtains, padded wall panels between gilt pilasters. Screen A is red and gold; Screen B is midnight blue with a
+    ceiling of stars. side = -1 or 1 of the middle wall, y0 = the door wall, y1 = behind the screen."""
+    red = look == "red"
+    cloth, field = ("t_velvet_red", "t_velvet_red") if red else ("t_velvet_blue", "t_velvet_blue")
+    x0, x1 = (-12.6, -0.2) if side < 0 else (0.2, 12.6)
+    cx, H, door = (x0 + x1) / 2, 8.6, side * 6.0
+    L = y1 - y0
+    m.box("t_carpet_cinema", (cx, (y0 + y1) / 2, 0.03), (x1 - x0, L, 0.04))
+    ceil = "t_velvet_blue" if not red else "t_plaster_rose"
+    m.box("c_concrete", (cx, (y0 + y1) / 2, H + 0.2), (x1 - x0, L, 0.3))
+    m.box(ceil, (cx, (y0 + y1) / 2, H + 0.02), (x1 - x0, L, 0.06))
+    if red:                                                                # gilt coffer ribs
+        for k in range(1, 6):
+            m.box("g_gold", (cx, y0 + k * L / 6, H - 0.06), (x1 - x0, 0.16, 0.1))
+        for u in (-1, 1):
+            m.box("g_gold", (cx + u * 3.1, (y0 + y1) / 2, H - 0.05), (0.14, L, 0.08))
+    else:                                                                  # stars
+        import random as _rs
+        rs = _rs.Random(1715)
+        for k in range(110):
+            q = rs.choice((0.035, 0.05, 0.075))
+            m.box("lamp_bulb", (rs.uniform(x0 + 0.5, x1 - 0.5), rs.uniform(y0 + 0.5, y1 - 2.6), H - 0.02), (q, q, 0.03), rot=(0, 0, rs.uniform(0, 1.5)))
+    # side walls: a wood dado, a gilt rail, padded panels and pilasters with lamps
+    for s in (-1, 1):
+        xw = x0 if s < 0 else x1
+        at = lambda t: xw - s * t
+        m.box("t_plaster_rose" if red else "t_wall_blue", (at(0.03), (y0 + y1) / 2, H / 2), (0.06, L, H))
+        m.box("t_wood_old", (at(0.08), (y0 + y1) / 2, 0.55), (0.06, L, 1.1))
+        m.box("g_gold", (at(0.1), (y0 + y1) / 2, 1.13), (0.09, L, 0.06))
+        m.box("g_gold", (at(0.12), (y0 + y1) / 2, H - 0.25), (0.2, L, 0.22))
+        n = 5
+        for k in range(n + 1):
+            y = y0 + 0.5 + k * (L - 3.4) / n
+            m.box("t_plaster", (at(0.12), y, (1.16 + H - 0.36) / 2), (0.16, 0.55, H - 0.36 - 1.16))
+            for u in (-0.15, 0.0, 0.15):
+                m.box("g_gold", (at(0.21), y + u, 4.4), (0.02, 0.03, 5.4))
+            if 0 < k < n:                                                  # a stepped deco lamp that throws light up the wall
+                for q, (r_, z_) in enumerate(((0.1, 2.5), (0.16, 2.66), (0.22, 2.82))):
+                    m.box("g_gold", (at(0.2 + r_ / 2), y, z_), (r_, r_ * 2.2, 0.15))
+                m.box("lamp_bulb", (at(0.3), y, 2.91), (0.16, 0.36, 0.03))
+            if k < n:
+                step = (L - 3.4) / n
+                a, b = y + 0.45, y + step - 0.45
+                m.box("g_gold", (at(0.075), (a + b) / 2, 4.6), (0.05, b - a, 6.0))
+                m.box(field, (at(0.11), (a + b) / 2, 4.6), (0.06, b - a - 0.14, 5.86))
+                for q in range(1, 4):                                      # padded in four, buttoned at the corners
+                    m.box("g_black", (at(0.142), a + q * (b - a) / 4, 4.6), (0.006, 0.02, 5.86))
+                    for z in range(6):
+                        m.box("g_gold", (at(0.148), a + q * (b - a) / 4, 2.2 + z), (0.02, 0.05, 0.05))
+    # the wall you came in through: dado, the projection window and an exit sign
+    wall_x(m, "t_plaster_rose" if red else "t_wall_blue", y0 + 0.03, x0, x1, 0.0, H, 0.06, [(door, 2.5, 2.7)])
+    for a, b in ((x0, door - 1.45), (door + 1.45, x1)):
+        m.box("t_wood_old", ((a + b) / 2, y0 + 0.08, 0.55), (b - a, 0.06, 1.1))
+        m.box("g_gold", ((a + b) / 2, y0 + 0.1, 1.13), (b - a, 0.09, 0.06))
+    for s in (-1, 1):
+        m.box("g_gold", (door + s * 1.35, y0 + 0.07, 1.4), (0.16, 0.1, 2.8))
+    m.box("g_gold", (door, y0 + 0.07, 2.85), (2.86, 0.1, 0.16))
+    m.box("t_green", (door, y0 + 0.12, 3.25), (1.3, 0.12, 0.42))
+    text(m, "EXIT", door, y0 + 0.19, 3.25, 0.24, "t_white", depth=0.02, yaw=math.pi)
+    m.box("g_gold", (cx, y0 + 0.07, 6.2), (1.5, 0.1, 0.9))
+    m.box("g_black", (cx, y0 + 0.1, 6.2), (1.3, 0.1, 0.7))
+    m.box("lamp_panel", (cx + 0.2, y0 + 0.16, 6.2), (0.32, 0.03, 0.26))
+    # the stage, the screen in its black surround, curtains and a swagged top cloth
+    sy, W = y1 - 0.62, 10.2
+    zc = 1.5 + W * 9 / 32
+    m.box("t_wood_old", (cx, y1 - 1.1, 0.35), (x1 - x0, 2.2, 0.7))
+    m.box("g_gold", (cx, y1 - 2.22, 0.66), (x1 - x0, 0.06, 0.08))
+    for k in range(17):
+        m.box("g_gold", (x0 + 0.4 + k * (x1 - x0 - 0.8) / 16, y1 - 2.215, 0.32), (0.05, 0.05, 0.6))
+    m.box("g_black", (cx, y1 - 0.2, H / 2), (x1 - x0, 0.4, H))
+    m.box("g_black", (cx, sy + 0.16, zc), (W + 0.5, 0.2, W * 9 / 16 + 0.5))
+    m.box("t_white", (cx, sy + 0.04, zc), (W, 0.04, W * 9 / 16))
+    film(cx, sy, zc, W, (x0, y0), (x1, y1))
+    for s in (-1, 1):
+        drape(m, cloth, cx + s * (6.2 - 0.62), sy - 0.35, 0.72, H - 0.5, 1.0, s)
+    n, top = 7, H - 0.02                                                   # the swags of the top cloth, with a gold fringe
+    sl, gl = m.slot(cloth), m.slot("g_gold")
+    for k in range(n):
+        a = x0 + k * (x1 - x0) / n
+        b = a + (x1 - x0) / n
+        def pt(i, j, off=0.0):
+            u, v = i / 12, j / 5
+            sag = 4 * u * (1 - u)
+            return (a + (b - a) * u, sy - 0.62 - 0.12 * sag * math.sin(math.pi * v) - 0.03 * math.sin(v * 15) * sag + off, top - v * (0.62 + 0.42 * sag))
+        for i in range(12):
+            for j in range(5):
+                m.bm.faces.new([m.bm.verts.new(pt(*q)) for q in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))][::-1]).material_index = sl
+            p, q = pt(i, 5), pt(i + 1, 5)
+            m.beam("g_gold", p, q, 0.03, 0.09)
+        m.cyl("g_gold", (b if k < n - 1 else b - 0.08, sy - 0.66, top - 1.0), 0.05, 0.36, sides=8, r1=0.03)
+    # the chairs: ten rows either side of the aisle that runs down from the door
+    for r in range(10):
+        y = -1.9 + r * 1.3
+        for a, b in ((x0 + 1.15, door - 0.95), (door + 0.95, x1 - 1.15)):
+            k = int((b - a) / 0.55)
+            x_ = (a + b) / 2 - (k - 1) * 0.275
+            for q in range(k):
+                cinema_seat(m, x_ + q * 0.55, y, "t_red" if red else "t_blue", q == k - 1)
+            m.box("lamp_bulb", ((b + 0.02) if b < door else (a - 0.02), y, 0.2), (0.02, 0.12, 0.05))       # aisle lights
+    LAMPS.setdefault("LM_Cinema:halls", []).append((cx, y0 + 4.0, H - 1.6))
+
+
 @landmark("LM_Cinema", "Majestic Cinema")
 def cinema(m):
     w, d, h = 26.0, 40.0, 14.0
     LD, LH, T = 12.0, 4.6, 0.4                         # the lobby: depth behind the front, height, wall thickness
     y0 = -d / 2                                        # the front wall line
     doors = [(-4.5 + k * 3, 2.2, 2.9) for k in range(4)]
-    m.box("t_brick", (0, (y0 + LD + d / 2) / 2, h / 2), (w, d - LD, h))     # the auditorium block
+    for sx in (-1, 1):                                                    # the screen halls (B1715): walls, not a solid block
+        m.box("t_brick", (sx * (w / 2 - T / 2), (y0 + LD + d / 2) / 2, h / 2), (T, d - LD, h))
+    m.box("t_brick", (0, d / 2 - T / 2, h / 2), (w - 2 * T, T, h))
+    wall_x(m, "t_brick", y0 + LD + T / 2, -w / 2 + T, w / 2 - T, 0.0, h, T, [(-6.0, 2.5, 2.7), (6.0, 2.5, 2.7)])
+    m.box("t_brick", (0, (y0 + LD + d / 2) / 2, h / 2), (0.4, d - LD - 2 * T, h))
+    for sx, look in ((-1, "red"), (1, "blue")):
+        film_hall(m, sx, look, y0 + LD + T, d / 2 - T)
     for sx in (-1, 1):                                                    # lobby side walls
         m.box("t_brick", (sx * (w / 2 - T / 2), y0 + LD / 2, h / 2), (T, LD, h))
     front_band(m, "t_brick", w - 2 * T, y0 + T / 2, 0.0, h, T, doors)
@@ -6876,29 +7032,21 @@ def cinema(m):
             m.box("g_gold", (sx * (iw / 2 - 0.08), y, 2.0), (0.08, 1.4, 2.0))
             m.box(("t_blue", "t_green", "g_orange", "t_red")[(k + (sx > 0)) % 4], (sx * (iw / 2 - 0.13), y, 2.0), (0.02, 1.15, 1.75))
             m.box("lamp_bulb", (sx * (iw / 2 - 0.15), y, 3.12), (0.06, 0.8, 0.06))
-    front_band(m, "t_plaster_rose", iw, ly1 - 0.02, 0.0, LH, 0.03, [])
-    for x in (-6.0, 6.0):                                                 # padded doors to the auditorium
-        m.box("g_gold", (x, ly1 - 0.06, 1.35), (2.7, 0.08, 2.7))
+    front_band(m, "t_plaster_rose", iw, ly1 - 0.02, 0.0, LH, 0.03, [(-6.0, 2.5, 2.7), (6.0, 2.5, 2.7)])
+    m.box("t_carpet_cinema", (-6.0, ly1 + T / 2, 0.03), (2.5, T + 0.04, 0.04))
+    m.box("t_carpet_cinema", (6.0, ly1 + T / 2, 0.03), (2.5, T + 0.04, 0.04))
+    for x in (-6.0, 6.0):                                                 # padded doors to the screens, standing open (B1715)
         for sx in (-1, 1):
-            m.box("t_red", (x + sx * 0.62, ly1 - 0.1, 1.3), (1.18, 0.06, 2.5))
-            m.cyl("g_gold", (x + sx * 0.12, ly1 - 0.14, 1.2), 0.04, 0.5, sides=6)
-            lx = x + sx * 0.62                                     # B1273: buttoned leather with a brass stud border
-            for r in range(8):
-                for c in range(3):
-                    bu = -0.36 + c * 0.36 + (0.18 if r % 2 else 0.0)
-                    if abs(bu) < 0.45:
-                        m.cyl("t_red", (lx + bu, ly1 - 0.13, 0.35 + r * 0.28), 0.022, 0.02, sides=6, rot=RXq(90))
-                        m.cyl("g_black", (lx + bu, ly1 - 0.135, 0.35 + r * 0.28), 0.01, 0.02, sides=6, rot=RXq(90))
-            for r in range(9):
-                for u in (-0.53, 0.53):
-                    m.cyl("g_gold", (lx + u, ly1 - 0.135, 0.15 + r * 0.29), 0.016, 0.02, sides=6, rot=RXq(90))
-            for q in range(6):
-                for zz in (0.1, 2.5):
-                    m.cyl("g_gold", (lx - 0.45 + q * 0.18, ly1 - 0.135, zz), 0.016, 0.02, sides=6, rot=RXq(90))
-            m.cyl("g_gold", (lx, ly1 - 0.14, 1.95), 0.17, 0.03, sides=16, rot=RXq(90))   # a porthole
-            m.cyl("t_pane", (lx, ly1 - 0.16, 1.95), 0.13, 0.03, sides=16, rot=RXq(90))
-        m.box("t_white", (x, ly1 - 0.08, 2.95), (1.4, 0.03, 0.3))
-        text(m, "SCREEN  " + ("A" if x < 0 else "B"), x, ly1 - 0.12, 2.95, 0.18, "g_black", depth=0.02)
+            m.box("g_gold", (x + sx * 1.32, ly1 - 0.06, 1.35), (0.14, 0.1, 2.7))
+        m.box("g_gold", (x, ly1 - 0.06, 2.77), (2.78, 0.1, 0.14))
+        for sx in (-1, 1):
+            padded_leaf(m, x + sx * 1.21, ly1 + T + 0.04, sx)
+        lines = (("SCREEN A", 0.3), ("BISCUIT AND THE", 0.2), ("RUNAWAY CARROT", 0.2)) if x < 0 else (("SCREEN B", 0.3), ("PICKLE GOES", 0.2), ("TO THE MOON", 0.2))
+        m.box("g_gold", (x, ly1 - 0.07, 3.52), (2.9, 0.06, 1.24))
+        m.box("g_black", (x, ly1 - 0.1, 3.52), (2.78, 0.04, 1.12))
+        for q, (t_, z_) in enumerate(lines):
+            text(m, t_, x, ly1 - 0.13, (3.85, 3.45, 3.15)[q], z_, "g_gold" if q == 0 else "t_white", depth=0.02, font="limelight")
+        sheet(m, "t_filmposter", x + (2.42 if x > 0 else -2.42), ly1 - 0.04, 1.95, 1.2, 1.7, (0, 0, 0.5, 1) if x < 0 else (0.5, 0, 1, 1), 'x', -1, frame="g_gold")
     # the candy counter between the screen doors: a glass case of sweets and the popcorn machine
     cy = ly1 - 2.2
     m.box("t_red", (0, cy, 0.5), (5.0, 0.8, 1.0))
@@ -7046,7 +7194,7 @@ def cinema(m):
     for k in range(20):
         a_ = 2 * math.pi * k / 20
         m.box("lamp_bulb", (math.cos(a_) * 3.6, lc - 1.0 + math.sin(a_) * 3.6, LH - 0.16), (0.1, 0.1, 0.06))
-    LAMPS["LM_Cinema"] = [(0.0, lc - 1.0, LH - 0.8), (0.0, cy - 0.6, LH - 0.6)]
+    LAMPS["LM_Cinema"] = [(0.0, lc - 1.0, LH - 0.8), (0.0, cy - 0.6, LH - 0.6)] + LAMPS.pop("LM_Cinema:halls")
     LAMPS["LM_Cinema:floor"] = 0.0
     return w, d + 14, 21.0
 
@@ -18800,6 +18948,9 @@ def main():
         out[name].pop("treesFlat", None)
         if TREES.get(name):                               # across and along only: the trunk stands on the terrain
             out[name]["treesFlat"] = [round(v, 3) for x, y, kind, s, yaw in TREES[name] for v in (-x, -y, kind, s, yaw)]
+        out[name].pop("filmsFlat", None)
+        if FILMS.get(name):                                    # B1715: x, y, z, width, then the hall's min x, min z, max x, max z
+            out[name]["filmsFlat"] = [round(v, 3) for x, y, z, w_, lo, hi in FILMS[name] for v in (-x, z, -y, w_, -hi[0], -hi[1], -lo[0], -lo[1])]
         out[name].pop("swimFlat", None)
         if SWIM.get(name):
             # B1427: Blender (x, y, z) -> Unity local (-x, z, -y): min x and z come from the max corner's x and y
