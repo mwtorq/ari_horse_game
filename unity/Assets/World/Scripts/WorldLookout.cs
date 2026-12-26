@@ -335,18 +335,21 @@ namespace World
 
         static bool Drawn(Terrain t) => t != null && t.isActiveAndEnabled && t.terrainData != null;
 
-        /// <summary>Hides the copy wherever the real thing is drawn: land by the piece, trees and buildings by distance.</summary>
+        /// <summary>The copied land stands in for all the real land, which lies too close under the city's streets to tell
+        /// apart from up here. The tower's own piece keeps its real trees; copied trees and buildings start where the real ones end.</summary>
         void Refresh(float placeReach)
         {
             float treeReach = 0f;
             for (int i = 0; i < ground.Length; i++)
             {
                 var t = groundLand[i];
-                bool there = Drawn(t), real = there && Gap(t) <= 0f;
-                if (ground[i].enabled == real) ground[i].enabled = !real;
-                if (!there) continue;
-                if (real) treeReach = Mathf.Max(treeReach, t.treeDistance);
-                else if (t.drawHeightmap) { t.drawHeightmap = t.drawTreesAndFoliage = false; undrawn.Add(t); }
+                if (!Drawn(t)) continue;
+                bool under = Gap(t) <= 0f;
+                if (under) treeReach = Mathf.Max(treeReach, t.treeDistance);
+                if (!t.drawHeightmap) continue;
+                t.drawHeightmap = false;
+                t.drawTreesAndFoliage = under;
+                undrawn.Add(t);
             }
             for (int i = 0; i < trees.Length; i++)
             {
