@@ -854,7 +854,7 @@ Use those only for testing a branch.
 - **Camera that stays where you put it:** the angle you set with two fingers holds while you ride and drive.
   - It moves by itself only when a wall, a building or a hill really hides you, never for a post, a rail, an awning or leaves.
   - Then it first comes in closer along the same line, and only right up against a wall does it make the smallest turn that shows you again, slowly, and comes back once the way is clear.
-  - Riding in at a door, it dips under the lintel a moment before you get there instead of swinging round.
+  - Riding in at a door, it keeps your angle, and if a low doorway would hide you it dips a little beforehand instead of swinging round.
   - While your fingers are on the camera, or the horse stands and shifts about, the view doesn't turn with the horse.
   - While you ride, leaves, branches and trunks between the camera and you are not drawn, nor the leaves just past you, so you can see ahead in the woods.
   - Other horses and people walking past don't make it jump in onto your back.
