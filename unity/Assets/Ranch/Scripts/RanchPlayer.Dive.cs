@@ -112,7 +112,7 @@ namespace Ranch
             }
             // The body follows the way it is going, never steeper than a shallow dive.
             float climb = dt > 0f ? Mathf.Atan2((plungeAt.y - was) / dt, plungeSpeed) * Mathf.Rad2Deg : 0f;
-            plungePitch = Mathf.SmoothDamp(plungePitch, Mathf.Clamp(90f - climb, 50f, 130f), ref plungeTurn, 0.13f, Mathf.Infinity, Mathf.Max(dt, 1e-4f));
+            plungePitch = Mathf.SmoothDamp(plungePitch, Mathf.Clamp(90f - climb, plungeIn ? 62f : 50f, 130f), ref plungeTurn, 0.13f, Mathf.Infinity, Mathf.Max(dt, 1e-4f));
             transform.position = plungeLast = plungeAt - Vector3.up * ChestUp;
             Swimming = plungeIn;
             waterTop = plungeIn ? plungeTop : float.MaxValue;
