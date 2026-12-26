@@ -377,6 +377,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:57 PM:** The player gets a warning when nearing the edge of the game world (B1553).
   The natural boundary and gentle stop there are the coordinator's reading.
 - **Dec 25, 6:52 PM (B1520):** "Need to be able to go to top of observation tower and see much of the world from up there", with "Vague looks of the whole world": the Observation Tower's lift goes to an open viewing deck, and from it the whole world shows softly through distance haze, not only the land near the tower.
+- **Dec 25, 7:53 PM (B1551):** "Castle Ruins has floating objects": no stone in any town or landmark model may hang in the air; every piece reaches the ground or touches one that does, and the build fails otherwise.
 
 ## 6. Ranch, barn and house
 
@@ -888,6 +889,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1524):** "If you buy scuba gear, you can go deep underwater and find seaweed and other items", "Collect those items" and "Different gems than the gem mine": the scuba set dives to the sea bed, where finds can be collected and sold;
   sea gems (pearl, black pearl, aquamarine, sea opal) are their own kinds and never found in the gem mine.
   The six sites, their finds and prices are the thread's choice, user may change.
+- **Dec 25, 9:10 PM:** Things can be bought at every mall shop, and each sells goods that fit it, such as special horse items at the saddlery (B1568).
+- **Dec 25, 9:09 PM:** No two mall shops share a layout, and their signs can be read from every angle (B1566, B1567).
 
 ## 13. Rider, character creator and clothes
 
@@ -1171,6 +1174,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 5:16 PM:** Every iPhone and Android download is posted in the project chat the moment it is up, with its build number, link, what it has and what it lacks, and a cancelled or replaced download build is reported right away (B1506).
 - **Dec 25, 6:14 PM:** The Builds page has a filter by IPA or APK, like the Backlog page's (B1481).
 - **Dec 25, 7:25 PM:** The In progress page uses sub-bullets, never blocks of text (B1544).
+- **Dec 25, 9:06 PM:** Every thread is named for the area it covers, not for its current task, and keeps that name (B1565).
 
 ## 24. Decisions still open
 

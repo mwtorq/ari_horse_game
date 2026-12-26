@@ -1045,9 +1045,9 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    0.82,
-    0.78,
-    0.74
+    1.0,
+    0.96,
+    0.92
    ],
    "smoothness": 0.05,
    "metallic": 0.0,

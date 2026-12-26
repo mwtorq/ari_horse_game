@@ -1,0 +1,2 @@
+## backlog: Open
+| B1139 | Mer-horses can't be seen at the Kelp Stables | built, awaiting your check | User → coordinator | 2026-12-25 | User (9:25 PM CST): "not seeing merhorses at Kelp Stable?". The game starts at the ranch with the sea city's ground not loaded, so every mer-horse was placed about 6 m under the sea floor on a device; the build's stills load all the land, so they never showed it. The mer-horses are now set on the floor when you come near, and again if one ever drops below it. The kelp beds are looked for again there too. | B109, B1537 |

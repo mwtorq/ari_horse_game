@@ -370,6 +370,7 @@ def pictures():
         "cantaloupe": skin((204, 178, 122), rough=30, var=0.26, seed=101), "blueberry": skin((58, 70, 124), rough=8, var=0.2, seed=102),
         "raspberry": skin((190, 34, 66), rough=22, var=0.24, seed=103), "blackberry": skin((40, 22, 48), rough=22, var=0.5, speck=((96, 74, 116), 60), seed=104),
         "white": skin((236, 236, 230), var=0.03, seed=105), "lettuce": skin((176, 200, 110), rough=8, var=0.12, seed=106),
+        "lavender": skin((132, 98, 190), rough=26, var=0.3, speck=((174, 144, 222), 70), seed=107),     # keep new skins last: earlier pictures then stay in their cells
     }
     # kernels on the cob
     d = ImageDraw.Draw(S["corn"])
