@@ -17,6 +17,9 @@ namespace Ranch
         /// <summary>True while the walker is afloat in deep water.</summary>
         public bool Swimming { get; private set; }
         const float SwimChest = 1.25f;                // height of the chest above the feet
+        // On foot you start to swim waist deep, not at a horse's chest depth: on a gently sloping beach you could walk
+        // some 75 m out before anything changed (B1531). A little shallower to stop again, so it doesn't flicker.
+        const float SwimFrom = 1.0f, SwimUntil = 0.85f;
         public float walkSpeed = 3.4f;          // was 2.6: "person walk needs to be faster" (B455)
         public float runSpeed = 7.0f;
         public float lookDegreesPerInch = 105f;
@@ -225,7 +228,7 @@ namespace Ranch
             if (Time.time < RanchWallet.BoostUntil) speed *= 1.2f;           // trail snack
             // Water: wading slows you; past swimming depth you float at the surface and swim.
             float sea = RanchWater.SurfaceDepth(transform.position);
-            bool swim = sea > RanchWater.SwimDepth;
+            bool swim = sea > (Swimming ? SwimUntil : SwimFrom);
             // The water's own surface: the sea's at 0, or a lake's, a river's or a pond's inland (B1222).
             float surface = Mathf.Max(0f, RanchWater.Surface(transform.position));
             // A steep bank must not trap a swimmer, and the bank goes on above the waterline: the easy climb lasts a
@@ -278,6 +281,7 @@ namespace Ranch
             }
             else seaLift = 0f;
             Swimming = swim || underSea;
+            waterTop = swim ? surface : float.MaxValue;
             var hit = body.Move((velocity + Vector3.up * fallSpeed) * dt);
             if ((hit & CollisionFlags.Above) != 0) fallSpeed = Mathf.Min(fallSpeed, 0f);      // a ceiling or a beam
             if (jumping && (Swimming || (body.isGrounded && Time.time - jumpedAt > 0.1f))) jumping = false;
@@ -1241,6 +1245,7 @@ namespace Ranch
         float diveDepth;          // meters under the surface swim level
         int diveDir;              // +1 while Dive is held, -1 while Up is held
         float seaLift, seaBedAt;  // under the sea: meters swum up off the sea bed
+        float waterTop = float.MaxValue;         // the surface you swim at, or MaxValue
         bool overSeaBed;
         bool hasScuba;
 
@@ -1267,6 +1272,18 @@ namespace Ranch
             }
             inWater = false;
             Say("Back on dry land.");
+        }
+
+        /// <summary>Stands the player on a spot, at rest (World.CanalGuard: out of the canal, back on the quay).</summary>
+        public void StandAt(Vector3 spot)
+        {
+            if (body == null) body = GetComponent<CharacterController>();
+            body.enabled = false;
+            transform.position = spot;
+            body.enabled = true;
+            fallSpeed = 0f;
+            velocity = Vector3.zero;
+            SetSafeSpot(spot);
         }
 
         static Rect MapButtonRect()

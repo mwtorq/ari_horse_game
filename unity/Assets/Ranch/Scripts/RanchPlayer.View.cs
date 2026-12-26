@@ -98,6 +98,8 @@ namespace Ranch
         void FootView(float dt)
         {
             Vector3 feet = transform.position;
+            // Swimming starts waist deep: the body lies at the surface even where the water is shallower than you float.
+            if (Swimming) feet.y = Mathf.Min(feet.y, waterTop - SwimChest);
             float camDist = WalkBack;
             if (view != null)
             {
