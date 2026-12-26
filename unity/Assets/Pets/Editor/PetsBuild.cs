@@ -101,7 +101,7 @@ namespace Pets.EditorTools
             var house = UnityEngine.Object.FindFirstObjectByType<RanchHouse>();
             if (house != null) PetHome.Check(house);
             else Debug.LogWarning("[Pets] no ranch house in the scene");
-            int bodies = 0, bad = 0;
+            int bodies = 0, bad = 0, bent = 0;
             foreach (var kind in PetKinds.All)
                 foreach (var coat in kind.coats)
                     foreach (bool young in new[] { false, true })
@@ -111,7 +111,29 @@ namespace Pets.EditorTools
                         if (Resources.Load<GameObject>("Pets/Models/" + info.Body) == null || Resources.Load<TextAsset>("Pets/Models/" + info.Body + "_moves") == null || Resources.Load<Texture2D>(coat.Picture(young)) == null)
                         { bad++; Debug.LogWarning($"[Pets] FAIL: {info.Title}, {coat.name} has no model, movements or picture"); }
                     }
+            foreach (var guid in AssetDatabase.FindAssets("t:GameObject", new[] { "Assets/Pets/Resources/Pets/Models" }))
+                if (!AtRest(AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid)))) { bad++; bent++; }
             Debug.Log($"[Pets] {bodies} kinds of pet, {bad} with something missing");
+            if (bent > 0 && Application.isBatchMode) EditorApplication.Exit(1);       // B1737: they would stand wrong in every pose
+        }
+
+        /// <summary>PetMotion turns the bones from where the file leaves them, so they must stand as the skin was bound to them. Files
+        /// saved in mid-movement hung every cat's head to the floor (Dec 26, 2026).</summary>
+        static bool AtRest(GameObject model)
+        {
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var bind = r.sharedMesh.bindposes;
+                for (int i = 0; i < bind.Length; i++)
+                {
+                    var stands = r.transform.worldToLocalMatrix * r.bones[i].localToWorldMatrix * bind[i];
+                    float off = Quaternion.Angle(Quaternion.identity, stands.rotation);
+                    if (off < 3f) continue;
+                    Debug.LogError($"[Pets] FAIL: {model.name}'s bone {r.bones[i].name} is {off:F0} degrees from rest in its file; export it with build_pets.py again");
+                    return false;
+                }
+            }
+            return true;
         }
 
         static bool Want(string dir, string name) => ShotFilter.Want(Path.Combine(dir, name + ".png"));
@@ -160,9 +182,9 @@ namespace Pets.EditorTools
                 {
                     PetInfo P(string kind, int coat, bool young, string name) => new PetInfo { kind = PetKinds.Find(kind), coat = coat, young = young, name = name };
                     made = PetHome.ForStill(house,
-                        new[] { P("bernese", 0, false, "Bear"), P("tabby", 2, false, "Ginger"), P("corgi", 0, true, "Biscuit"), P("dalmatian", 0, false, "Dot"), P("siamese", 0, false, "Luna") },
-                        new[] { "Sleep", "Sit", "Happy", "Eat", "Walk" },
-                        new[] { Vector3.zero, new Vector3(-3.4f, 3.3f, 2.1f), new Vector3(2.4f, 0.72f, 1.5f), Vector3.zero, new Vector3(1.6f, 0.72f, 1.2f) },
+                        new[] { P("tabby", 2, false, "Ginger"), P("bernese", 0, false, "Bear"), P("corgi", 0, true, "Biscuit"), P("dalmatian", 0, false, "Dot"), P("siamese", 0, false, "Luna") },
+                        new[] { "Sleep", "Sleep", "Happy", "Eat", "Sit" },
+                        new[] { Vector3.zero, Vector3.zero, new Vector3(2.4f, 0.72f, 1.5f), Vector3.zero, new Vector3(1.6f, 0.72f, 1.2f) },
                         new[] { 150f, 60f, 20f, -90f, 60f });
                     var t = house.transform;
                     // The same way HouseShots looks at the rooms (Blender x, y, z is -x, z, -y here).

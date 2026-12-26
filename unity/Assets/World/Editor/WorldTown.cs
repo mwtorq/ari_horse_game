@@ -275,6 +275,9 @@ namespace World.EditorTools
             { "t_litglass_caustic", new Spec(Tex + "town_caustic_diff.jpg", null, Color.white, 0.1f) },  // the rippling surface seen from under water
             { "t_litglass_jelly", new Spec(null, null, new Color(0.74f, 0.86f, 1f, 0.42f), 0.1f) },  // a moon jelly's clear bell
             { "t_litglass_jellyring", new Spec(null, null, new Color(0.96f, 0.74f, 0.86f, 0.8f), 0.1f) },
+            { "t_gallopers", new Spec(Tex + "town_arena_diff.jpg", null, Color.white, 0.2f) },           // the Sports Center's crest and banners (B1739)
+            { "t_litglass_arena", new Spec(Tex + "town_arena_diff.jpg", null, Color.white, 0.1f) },  // its lit scoreboard and ribbon board
+            { "t_litglass_tv", new Spec(Tex + "town_tv_diff.jpg", null, Color.white, 0.1f) },  // the TV Tower's screens and news studio (B1738)
             { "t_litglass_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },  // the stadium's lit scoreboard (B1695)
             { "t_litglass_polar", new Spec(Tex + "town_polar_diff.jpg", null, Color.white, 0.1f) },  // the ice shore behind the penguins
             { "t_kelpblade", new Spec(null, null, C(0.4f, 0.42f, 0.13f), 0.35f) },
@@ -623,6 +626,10 @@ namespace World.EditorTools
                     d.SetParent(parent, false);
                     d.position = new Vector3(s.x, s.y, s.z);
                     d.rotation = Quaternion.Euler(0f, s.face, 0f);
+                    var size = d.gameObject.AddComponent<ShopRoom>();        // B1736: closed over its whole floor
+                    string model = "Shop_" + s.name.Split('\'')[0];
+                    if (ShopWidth.TryGetValue(model, out float wide)) size.width = wide;
+                    if (ShopDepth.TryGetValue(model, out float deep)) size.depth = deep;
                 }
             }
 

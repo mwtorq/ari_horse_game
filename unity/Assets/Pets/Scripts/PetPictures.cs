@@ -72,13 +72,20 @@ namespace Pets
             var view = new Vector3(0.62f, 0.2f, 0.85f).normalized;
             camGo.transform.rotation = Quaternion.LookRotation(-view);
             Vector3 low = Vector3.positiveInfinity, high = Vector3.negativeInfinity;
+            var bone = new Dictionary<string, Vector3>();
+            void Hold(Vector3 p)
+            {
+                var at = Quaternion.Inverse(camGo.transform.rotation) * (p - Studio);
+                low = Vector3.Min(low, at); high = Vector3.Max(high, at);
+            }
             foreach (var r in stand.GetComponentsInChildren<SkinnedMeshRenderer>())
-                foreach (var b in r.bones)
-                {
-                    if (b == null) continue;
-                    var at = Quaternion.Inverse(camGo.transform.rotation) * (b.position - Studio);
-                    low = Vector3.Min(low, at); high = Vector3.Max(high, at);
-                }
+                foreach (var b in r.bones) if (b != null) { bone[b.name] = b.position; Hold(b.position); }
+            // Nose and ear tips reach past their last bone (checked on all 22 bodies: none is cut off).
+            if (bone.TryGetValue("Head", out var head))
+            {
+                if (bone.TryGetValue("Muzzle", out var nose)) Hold(nose + (nose - head) * 0.9f);
+                foreach (var ear in new[] { "EarL", "EarR" }) if (bone.TryGetValue(ear, out var tip)) Hold(tip + (tip - head));
+            }
             if (low.x > high.x) { low = new Vector3(-0.3f, 0f, 0f); high = new Vector3(0.3f, actor.Height, 0f); }
             float reach = Mathf.Max(high.x - low.x, high.y - low.y) * 0.5f + actor.Length * 0.11f;
             var middle = Studio + camGo.transform.rotation * ((low + high) * 0.5f);

@@ -24,6 +24,7 @@ namespace Economy
                     if (owner != null && owner.StartsWith("Westgate ")) { open = 9f; close = 21f; }     // the mall's own hours (B1568)
                     if (owner != null && owner.StartsWith("Lantern District ")) { open = 10f; close = 22f; }     // open while the lanterns are lit (B1595)
                     if (owner != null && Counters.TryGetValue(owner, out var c)) { open = c.open; close = c.close; }
+                    if (owner != null && owner.StartsWith("Market Hall ")) { open = 7f; close = 20f; }     // the hall's own hours (B1736)
                     if (owner != null && owner.StartsWith("Hartwell ")) { open = 9f; close = 21f; }
                     break;
             }
@@ -65,6 +66,11 @@ namespace Economy
         {
             { "LmMuseum", ("City Museum", 9f, 17f) },
             { "RidgeTasting", ("Ridge Vineyard Farm Shop", 8f, 19f) },          // on the east ridge (B1685): its keeper's hours
+            { "RidgeWinery", ("Ridge Vineyard's winery", 7f, 19f) },            // from the pickers' first shift (B1736)
+            { "RidgeCellar", ("Ridge Vineyard's cellar", 7f, 19f) },
+            { "LmMarketHall", ("Market Hall", 7f, 20f) },                       // B1736: these three stayed open all night
+            { "LmLanternGate", ("This Lantern District shop", 10f, 22f) },      // only its shops: ClosedDoors.InLanternShop
+            { "LM_Carousel", ("The Carousel", 10f, 20f) },
             { "LmLibrary", ("Public Library", 9f, 20f) },
             { "LmCourthouse", ("Courthouse", 8f, 17f) },
             { "LmCathedral", ("St. Mary's Cathedral", 7f, 21f) },
@@ -101,6 +107,15 @@ namespace Economy
             { "LM_ArenaHall", ("City Arena Stables", 6f, 22f) },
             { "LM_ParkPavilion", ("Central Park Pavilion", 7f, 21f) },
             { "LM_OldTownHall", ("Old Town Tavern", 11f, 23.5f) },
+        };
+
+        /// <summary>Landmarks that stay open day and night on purpose: travel, lodging, emergency services, the horse market's
+        /// boarding barns, and open-air places with no business to shut. Every other landmark must be in Places
+        /// (Tools/world/closed_hours_check.py fails the build on one that is in neither list, B1736).</summary>
+        public static readonly string[] NeverCloses =
+        {
+            "LmStation", "LmBusDepot", "LmPolice", "LmFire", "LmHospital", "LM_HotelTower", "LM_ApartmentTowers", "LM_ParkingGarage",
+            "LM_HorseMarket", "LM_CityArena", "LM_HorsePlaza", "LmMonument", "LmCanal", "LmBandshell",
         };
 
         /// <summary>True (with the title and hours) when the landmark with this model name keeps opening hours.</summary>
