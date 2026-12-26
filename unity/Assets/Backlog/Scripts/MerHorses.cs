@@ -549,9 +549,13 @@ namespace Backlog
 
         // ------------------------------------------------------------------ play
 
-        void Start()
+        void Start() { FindKelp(); }
+
+        // Kelp beds: the sea city's kelp (WorldTown material m_kelp). Far places are switched off (RanchMemory), so on a
+        // device there may be none to find until the player is there: Settle looks again.
+        void FindKelp()
         {
-            // Kelp beds: the sea city's kelp (WorldTown material m_kelp).
+            kelpBeds.Clear();
             foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
             {
                 var m = r != null ? r.sharedMaterial : null;
@@ -563,6 +567,64 @@ namespace Backlog
             }
         }
 
+        float kelpAt;
+        Vector3[] spots;                     // the stalls of the ones for sale
+
+        /// <summary>Puts every mer-horse on the sea floor once the ground there is loaded. The game starts at the ranch,
+        /// with the sea city's land not loaded yet (RanchMemory), so the horses made at the start had no floor to stand
+        /// on and stayed 6 m under it, out of sight (user, Dec 25: "not seeing merhorses at Kelp Stable?"; B1139).
+        /// Checked every second while the player is near, so a horse that ever ends up below the floor comes back.</summary>
+        void Settle()
+        {
+            Vector3 d = transform.position - cityCenter;
+            d.y = 0f;
+            float reach = cityRadius + 300f;
+            if (cityRadius <= 0f || d.sqrMagnitude > reach * reach || !WorldSea.LandHeight(cityCenter.x, cityCenter.z, out _)) return;
+            if (kelpBeds.Count == 0 && Time.time > kelpAt) { kelpAt = Time.time + 5f; FindKelp(); }
+            // The stalls are found once more when the ground is in: at the start they were measured without it.
+            if ((spots == null || spots[0].y < WorldSea.GroundAt(spots[0]) - 1f) && StableSpots(out var found, out _))
+            {
+                spots = found;
+                stables = (spots[0] + spots[spots.Length - 1]) * 0.5f;
+                hasStables = true;
+            }
+            bool stalls = spots != null;
+            for (int i = 0; i < horses.Count; i++)
+            {
+                var h = horses[i];
+                if (h == null || h.Ridden) continue;
+                Vector3 at = h.transform.position;
+                int stall = Number(h) - Count - 1;
+                bool inStall = stalls && stall >= 0 && stall < spots.Length;
+                if (h.home.y < WorldSea.GroundAt(h.home) - 1f)
+                    h.home = inStall ? spots[stall] : OpenFloor(h.home, i);
+                float under = WorldSea.GroundAt(at) - at.y;
+                bool strayed = inStall && ForSale(h) && (new Vector2(at.x - spots[stall].x, at.z - spots[stall].z)).sqrMagnitude > 1f;
+                if (under < 1f && !strayed) continue;
+                Vector3 to = inStall && ForSale(h) ? spots[stall] : OpenFloor(at, i);
+                var cc = h.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                h.transform.position = to + Vector3.up * 0.1f;
+                if (cc != null) cc.enabled = true;
+                h.SetSafeSpot(to);
+                Debug.Log($"[MerHorses] {h.gameObject.name} set on the sea floor, up {under:0.0} m");
+            }
+            Physics.SyncTransforms();
+        }
+
+        /// <summary>Open floor at a point, or the nearest found walking round it; the bare ground when there is none.</summary>
+        static Vector3 OpenFloor(Vector3 at, int seed)
+        {
+            for (int k = 0; k < 24; k++)
+            {
+                float a = (seed * 120f + k * 137f) * Mathf.Deg2Rad, r = 2.5f * k;
+                var p = at + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r;
+                if (WorldSea.InMerCity(p) && Street(p, out Vector3 spot)) return spot;
+            }
+            at.y = WorldSea.GroundAt(at);
+            return at;
+        }
+
         void Say(string s) { said = s; saidUntil = Time.time + 5f; }
 
         void Update()
@@ -571,6 +633,7 @@ namespace Backlog
             if (Time.time > careAt)
             {
                 careAt = Time.time + 1f;
+                Settle();
                 foreach (var h in horses)
                 {
                     if (h == null) continue;

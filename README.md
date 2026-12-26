@@ -913,6 +913,7 @@ Use those only for testing a branch.
   The pearl one is near white all over, with a soft gray sheen along its back.
   - They refuse hay and land treats.
   - Three more stand for sale in the stalls of the Kelp Stables, one of each color: sea-green for 2,000 coins, silver-blue for 2,250 and pearl for 2,500.
+  - They stand on the sea floor whichever way you arrive, by the cave passage, by map travel or by swimming.
   - To tame a wild one, grow its bond first: ten mer treats (six for 30 coins at the Kelp Stables) fill it, while strokes and kelp from the kelp beds only make a start.
   - The bond is saved, so you can come back and carry on, and once it is full the mer-horse lets you ride.
   - They are very fast swimmers: a mer-horse gallops through the sea city at about 38 mph, where any other horse keeps to a trot under water.
