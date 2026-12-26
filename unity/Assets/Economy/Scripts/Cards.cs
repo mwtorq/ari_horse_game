@@ -42,6 +42,17 @@ namespace Economy
             return new Rect(area.x + (i % cols) * (w + gap), area.y + (i / cols) * (h + gap), w, h);
         }
 
+        /// <summary>The part of a card its picture takes, for tapping it: clear of the name and the button, so no words
+        /// sit on a button (B1402). Pass the same line and button text as Draw.</summary>
+        public static Rect Picture(Rect r, string line, string btn, int u)
+        {
+            float pad = Mathf.Max(3f, u * 0.25f);
+            float bh = string.IsNullOrEmpty(btn) ? 0f : Mathf.Min(u * 2.1f, r.height * 0.2f);
+            float th = Mathf.Min(u * 1.35f, r.height * 0.14f);
+            float lh = string.IsNullOrEmpty(line) ? 0f : Mathf.Min(u * 2.3f, r.height * 0.22f);
+            return new Rect(r.x, r.y, r.width, r.height - bh - th - lh - pad * 3f);
+        }
+
         /// <summary>Draws one card. Returns true when its button is pressed. With no button text the card has none.</summary>
         public static bool Draw(Rect r, Texture pic, string title, string line, string btn, bool enabled, int u)
         {

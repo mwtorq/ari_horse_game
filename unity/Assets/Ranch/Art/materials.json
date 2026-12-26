@@ -1073,8 +1073,8 @@
    "instancing": false
   },
   {
-   "name": "garden_carrot_leaf",
-   "base": "Textures/garden_carrot_leaf_atlas.png",
+   "name": "garden_plants",
+   "base": "Textures/garden_plants_atlas.png",
    "normal": "",
    "metallicGloss": "",
    "occlusion": "",
@@ -1083,45 +1083,11 @@
     1,
     1
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.16,
    "metallic": 0.0,
    "cull": "off",
-   "alphaClip": 0.45,
+   "alphaClip": 0.42,
    "instancing": true
-  },
-  {
-   "name": "garden_lettuce_leaf",
-   "base": "Textures/garden_lettuce_leaf_atlas.png",
-   "normal": "",
-   "metallicGloss": "",
-   "occlusion": "",
-   "color": [
-    1,
-    1,
-    1
-   ],
-   "smoothness": 0.25,
-   "metallic": 0.0,
-   "cull": "off",
-   "alphaClip": 0.35,
-   "instancing": true
-  },
-  {
-   "name": "garden_carrot_root",
-   "base": "",
-   "normal": "",
-   "metallicGloss": "",
-   "occlusion": "",
-   "color": [
-    0.86,
-    0.36,
-    0.07
-   ],
-   "smoothness": 0.2,
-   "metallic": 0.0,
-   "cull": "back",
-   "alphaClip": 0.0,
-   "instancing": false
   },
   {
    "name": "br_crate",

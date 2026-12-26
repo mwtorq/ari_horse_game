@@ -16,6 +16,11 @@ namespace Ranch
         public static RanchClock Instance { get; private set; }
         /// <summary>0 outdoors, 1 inside the house (eased by RanchHouse).</summary>
         public static float Indoor;
+        /// <summary>0 outdoors, 1 inside a city hall or shop (eased by World.HallLight, B1539).</summary>
+        public static float Hall;
+        /// <summary>The fill light inside a hall, day and night: lamplight bounced off pale floors and walls.</summary>
+        public static readonly Color HallSky = new Color(0.69f, 0.61f, 0.47f), HallSide = new Color(0.58f, 0.51f, 0.41f),
+            HallGround = new Color(0.42f, 0.37f, 0.32f);
 
         public const float RealMinutesPerDay = 24f;
         public const float NewGameHour = 8f;
@@ -203,6 +208,13 @@ namespace Ranch
             RenderSettings.ambientSkyColor = Tint(Color.Lerp(night * 1.6f, Color.Lerp(baseSky, baseSky * warm, lowSun * 0.5f), day01), inside, amb);
             RenderSettings.ambientEquatorColor = Tint(Color.Lerp(night, Color.Lerp(baseEquator, baseEquator * warm, lowSun * 0.6f), day01), inside, amb);
             RenderSettings.ambientGroundColor = Tint(Color.Lerp(night * 0.5f, baseGround, day01), inside, amb);
+            if (Hall > 0f)
+            {
+                float hall = Mathf.Clamp01(Hall);
+                RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, HallSky, hall);
+                RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, HallSide, hall);
+                RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, HallGround, hall);
+            }
             RenderSettings.fogColor = Color.Lerp(new Color(0.04f, 0.05f, 0.09f), Color.Lerp(baseFog, new Color(0.95f, 0.72f, 0.56f), lowSun * 0.5f), day01);
             RenderSettings.reflectionIntensity = baseReflection * Mathf.Lerp(0.12f, 1f, day01) * Mathf.Lerp(1f, 0.5f, inside);
             if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", baseExposure * Mathf.Lerp(0.035f, 1f, day01));

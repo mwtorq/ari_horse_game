@@ -251,12 +251,43 @@ LAMPS = {}
 # World.TankSwimmers moves Swimmers.fbx copies inside them while the player is near.
 SWIM = {}
 SWIM_FISH, SWIM_SHARK, SWIM_RAY = 0, 1, 2
+# B1533: parked cars are not baked into a landmark either: park() lists where one stands and main() writes the list into
+# landmarks.json as "carsFlat" for WorldTown.AddCars, which puts the game's own SUV or pickup there.
+CARS = {}
+CAR_MODELS = ("VehCar_silver", "VehCar_navy", "VehCar_white", "VehTruck_gray", "VehCar_black", "VehCar_maroon", "VehCar_tan",
+              "VehTruck_white", "VehCar_sage", "VehTruck_red", "VehTruck_forest")     # same order as WorldTown.CarModels
 CUR_LM = [""]
+
+
+# B1545: animals and trees are not baked into a landmark either. animal() lists one (a kind from ANIMALS, where it
+# stands and how far it may roam) for WorldTown.AddAnimals, which puts the game's grazing zebra or bison there or a bird
+# from ZooBirds.fbx that World.ZooAnimals moves. shade_tree() lists a real terrain tree for WorldBuilder.
+BEASTS = {}
+ANIMALS = ("Zebra", "Bison", "PenguinWalk", "PenguinSwim", "Flamingo", "FlamingoFeed", "MacawRed", "MacawBlue", "MacawRedFly",
+           "MacawBlueFly")                                     # same order as World.ZooAnimals.Kind
+TREES = {}
+TREE_KINDS = ("TreeA", "TreeB", "TreeC", "TreeFarA", "TreeFarB", "PineA", "PineB", "AutumnA")      # world.json protos
+
+
+def animal(kind, x, y, z, yaw=0.0, roam=0.0):
+    """An animal at (x, y) with its feet at z, facing -y turned by yaw degrees, that keeps within roam meters; swimmers
+    and fliers circle (x, y) at height z, roam meters out."""
+    BEASTS.setdefault(CUR_LM[0], []).append((x, y, z, yaw, ANIMALS.index(kind), roam))
+
+
+def shade_tree(x, y, kind="TreeA", s=0.7, yaw=0.0):
+    """A real tree growing out of the ground at (x, y), s times its full size."""
+    TREES.setdefault(CUR_LM[0], []).append((x, y, TREE_KINDS.index(kind), s, yaw))
 
 
 def swim(lo, hi, n, kind=SWIM_FISH, size=0.65):
     """Lists one tank's water (lo, hi corners in Blender model coords) for n swimmers of a kind and size (B1427)."""
     SWIM.setdefault(CUR_LM[0], []).append((tuple(lo), tuple(hi), int(n), kind, size))
+
+
+def park(x, y, z, model, yaw=0):
+    """Parks a car (an index into CAR_MODELS) at (x, y) with its wheels at z, nose along +y or, with yaw 180, -y (B1533)."""
+    CARS.setdefault(CUR_LM[0], []).append((x, y, z, model, yaw))
 
 
 def hollow(m, w, d, z0, z1, t=0.4, wall="t_plaster", gaps=()):
@@ -1314,7 +1345,7 @@ def _legible_ink(mat, back):
     does), the paint of INKS that stands out most."""
     import sign_check
     if not _INK_COLS:
-        _INK_COLS.update(sign_check.material_colors(os.path.normpath(os.path.join(DATA, "..", "..", ".."))))
+        _INK_COLS.update(sign_check.material_colors(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))))
     bc = _INK_COLS.get(back) if back else sign_check.SKY
     ic = _INK_COLS.get("sl_gold" if mat == "g_gold" else mat)
     if bc is None or ic is None or sign_check.contrast(ic, bc) >= sign_check.MIN_LANDMARK:
@@ -3114,6 +3145,28 @@ def parking_garage(m):
     for i in range(6):
         for j in range(5):
             m.box("c_concrete", (-w / 2 + 1 + i * (w - 2) / 5, -d / 2 + 1 + j * (d - 2) / 4, lv * 1.6), (0.7, 0.7, lv * 3.2))
+    # B1533: painted ceilings, beams and level colors on the columns, as real garages have (it was bare dark concrete)
+    LEVEL = ("t_blue", "g_orange", "t_green", "t_red", "g_gold", "t_blue")
+    for k in range(1, lv + 1):
+        z, hx = k * 3.2 - 0.01, LANES[(k - 1) % 2]
+        for (cx, cy, sx, sy) in ((0, (-d / 2 - 3.0) / 2, w - 0.8, d / 2 - 3.8), (-4.3, (d / 2 + 9.9) / 2, w - 9.4, d / 2 - 10.7),
+                                 ((-w / 2 + hx - 4.0) / 2, 3.45, hx - 4.4 + w / 2, 12.9), ((w / 2 + hx + 4.0) / 2, 3.45, w / 2 - hx - 4.4, 12.9)):
+            m.box("t_hall_ceiling", (cx, cy, z), (sx, sy, 0.02))
+        for y, bx, bw in ((-9.5, 0, w - 0.8), (-18.6, 0, w - 0.8), (18.6, -4.4, w - 9.6)):
+            m.box("c_concrete", (bx, y, z - 0.16), (bw, 0.45, 0.34))
+        for i in range(5):
+            for j in (-12.0, 14.0):
+                if j > 0 and i == 4:
+                    continue                                          # over the stair and lift core
+                glow_rect(m, -w / 2 + 5 + i * 10.0, j, z - 0.012, 4.2, 2.6, sgn=-1)
+                glow_rect(m, -w / 2 + 5 + i * 10.0, j, z - 2.87, 4.6, 3.0, sgn=1)
+        for i in range(6):
+            for j in range(5):
+                x, y = -w / 2 + 1 + i * (w - 2) / 5, -d / 2 + 1 + j * (d - 2) / 4
+                if x > w / 2 - 9 and y > d / 2 - 9:
+                    continue
+                m.box("t_white", (x, y, z - 2.0), (0.72, 0.72, 1.6))
+                m.box(LEVEL[k - 1], (x, y, z - 1.35), (0.73, 0.73, 0.4))
     m.box("c_concrete", (w / 2 - 5, d / 2 - 5, (3.5 + lv * 3.2 + 4) / 2), (7.0, 7.0, lv * 3.2 + 4 - 3.5))  # core above
     m.box("t_glass", (w / 2 - 5, d / 2 - 8.55, (3.8 + lv * 3.2 + 3) / 2), (4.0, 0.1, lv * 3.2 + 3 - 3.8))
     for k in range(lv):                                                   # the ramps, walkable deck to deck
@@ -3124,7 +3177,7 @@ def parking_garage(m):
     # the stair and lift core: a lift lobby with a pay machine at the street level
     hall(m, "LM_ParkingGarage", 7.0, 7.0, 0.3, 2.9, [(0.0, 1.6, 2.3)], outer="c_concrete", inner="t_wall_gray",
          floor="c_pave", ceil="c_concrete", T=0.3, cx=w / 2 - 5, cy=d / 2 - 5, top=0.3, base="c_concrete",
-         lamps=[(w / 2 - 5, d / 2 - 5, 2.4), (0, 0, 2.6), (-10, -8, 2.6)])
+         lamps=[(w / 2 - 5, d / 2 - 5, 2.4), (0, -12, 2.5), (-15, -12, 2.5), (15, -12, 2.5), (-15, 14, 2.5), (5, 14, 2.5)])
     lifts(m, w / 2 - 5, d / 2 - 1.8, 0.3, n=1, face=-1, frame="t_iron")
     m.box("t_blue", (w / 2 - 7.9, d / 2 - 6.0, 1.1), (0.5, 0.6, 1.6))       # pay machine
     m.box("g_black", (w / 2 - 7.62, d / 2 - 6.0, 1.4), (0.03, 0.4, 0.3))
@@ -3134,32 +3187,6 @@ def parking_garage(m):
     text(m, "P", w / 2 - 5, -d / 2 - 0.34, 19.0, 4.2, "t_white")
     m.box("t_red", (-10, -d / 2 - 2, 1.0), (4.0, 0.12, 0.12))              # barrier arm and booth
     m.box("c_fac_glass", (-14, -d / 2 - 2, 1.3), (2.0, 2.0, 2.6))
-    def car(x, y, z, mt, face=1):                                         # a parked car, nose toward face * y
-        f = face
-        m.box("g_black", (x, y, z + 0.33), (1.6, 3.9, 0.22))                         # sills and floor
-        m.box(mt, (x, y, z + 0.66), (1.78, 4.3, 0.5))                             # body
-        m.box(mt, (x, y + f * 1.55, z + 0.95), (1.7, 1.15, 0.1), rot=(math.radians(-4 * f), 0, 0))   # bonnet
-        m.box(mt, (x, y - f * 1.75, z + 0.95), (1.7, 0.75, 0.1))                    # boot lid
-        m.box("t_glass", (x, y - f * 0.25, z + 1.2), (1.56, 2.0, 0.44))              # glasshouse
-        m.box(mt, (x, y - f * 0.25, z + 1.45), (1.5, 1.7, 0.07))                    # roof
-        m.box("t_glass", (x, y + f * 0.88, z + 1.17), (1.5, 0.05, 0.62), rot=(math.radians(52 * f), 0, 0))    # windscreen
-        m.box("t_glass", (x, y - f * 1.32, z + 1.17), (1.5, 0.05, 0.55), rot=(math.radians(-48 * f), 0, 0))   # rear screen
-        for sx in (-1, 1):
-            m.box(mt, (x + sx * 0.78, y - f * 0.2, z + 1.2), (0.04, 0.1, 0.46))      # door pillar
-            m.box("g_black", (x + sx * 0.895, y - f * 0.2, z + 0.66), (0.01, 0.02, 0.46))
-            m.box(mt, (x + sx * 0.98, y + f * 0.7, z + 1.0), (0.16, 0.1, 0.1))       # mirror
-            m.box("lamp_bulb", (x + sx * 0.6, y + f * 2.16, z + 0.74), (0.4, 0.02, 0.14))    # headlamps
-            m.box("t_red", (x + sx * 0.62, y - f * 2.16, z + 0.76), (0.4, 0.02, 0.14))       # tail lamps
-            for sy in (-1.35, 1.35):
-                m.cyl("g_black", (x + sx * 0.8, y + sy, z + 0.33), 0.33, 0.22, sides=14,
-                      rot=RY(90) @ Matrix.Translation((0, 0, -0.11)))
-                m.cyl("t_iron", (x + sx * 0.905, y + sy, z + 0.33), 0.18, 0.02, sides=10,
-                      rot=RY(90) @ Matrix.Translation((0, 0, -0.01)))
-        m.box("g_black", (x, y + f * 2.17, z + 0.6), (0.7, 0.02, 0.12))             # grille
-        for sy in (-1, 1):
-            m.box("t_iron", (x, y + sy * 2.2, z + 0.42), (1.74, 0.1, 0.16))          # bumpers
-        m.box("t_white", (x, y - f * 2.26, z + 0.52), (0.5, 0.01, 0.12))            # number plate
-    CM = ("t_red", "t_blue", "t_white", "t_green", "t_iron", "g_black", "g_gold")
     import random as _r
     rp = _r.Random(44)
     for k in range(lv + 1):                                               # bays, arrows, lights and level numbers
@@ -3171,8 +3198,8 @@ def parking_garage(m):
                     continue
                 m.box("t_white", (x - 1.35, yb, z + 0.005), (0.1, 5.0, 0.01))
                 m.box("c_concrete", (x, yb + face * 2.1, z + 0.08), (1.6, 0.2, 0.15))
-                if k < lv and rp.random() < 0.45:
-                    car(x, yb, z, rp.choice(CM), face)
+                if k < lv and rp.random() < 0.21 and not (k == 0 and row == 0 and abs(x) < 5.5):    # the way in stays open
+                    park(x, yb - face * 0.25, z, rp.randrange(len(CAR_MODELS)), 0 if (face > 0) == (rp.random() < 0.7) else 180)
         for hx in LANES:
             m.box("t_white", (hx, -14.0, z + 0.005), (0.3, 2.0, 0.01))
         if k:
@@ -3184,7 +3211,7 @@ def parking_garage(m):
             text(m, "LEVEL " + BAY_WORDS[k], -4.8, -0.4, z + 1.6, 0.26, "g_black", depth=0.01)
     for k in range(7):                                                    # parked cars on the top deck
         x = -w / 2 + 6 + k * 6
-        car(x, -8, lv * 3.2 + 0.3, ("t_red", "t_blue", "t_white", "t_green", "t_iron")[k % 5])
+        park(x, -8, lv * 3.2 + 0.3, (k * 3 + 1) % len(CAR_MODELS))
     m.box("t_red", (w / 2 - 8.6, d / 2 - 7.0, 1.4), (0.3, 0.6, 0.8))             # hose cabinet by the lobby
     return w, d + 4, lv * 3.2 + 4
 
@@ -3533,97 +3560,448 @@ def zoo_booth(m, bx, by, F=0.35):
     m.box("lamp_bulb", (bx, by, F + H - 0.03), (0.4, 0.4, 0.03))
 
 
+def annulus(m, mat, x, y, r0, r1, z0, z1, n=48):
+    """A round curb or path ring of one piece: inner radius r0, outer r1, from z0 up to z1 (B1545)."""
+    slot = m.slot(mat)
+    ring = []
+    for k in range(n):
+        c, s = math.cos(2 * math.pi * k / n), math.sin(2 * math.pi * k / n)
+        ring.append([m.bm.verts.new((x + r * c, y + r * s, z)) for r, z in ((r0, z0), (r1, z0), (r1, z1), (r0, z1))])
+    for k in range(n):
+        a, b = ring[k], ring[(k + 1) % n]
+        for i in range(4):
+            j = (i + 1) % 4
+            f = m.bm.faces.new((a[i], b[i], b[j], a[j]))
+            f.material_index = slot
+            f.normal_update()
+
+
+def pole_fence(m, x0, y0, x1, y1, z, h=1.45):
+    """A round-pole paddock fence from (x0, y0) to (x1, y1): capped posts and three rails (B1545)."""
+    L = math.hypot(x1 - x0, y1 - y0)
+    n = max(1, round(L / 3.0))
+    turn = Matrix.Rotation(math.atan2(y1 - y0, x1 - x0), 4, 'Z') @ RY(90)
+    for k in range(n + 1):
+        px, py = x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n
+        m.cyl("t_wood_old", (px, py, z - 0.05), 0.1, h + 0.05, sides=10, r1=0.09)
+        m.cyl("t_wood_old", (px, py, z + h), 0.09, 0.05, sides=10, r1=0.03)
+    for zz in (0.45, 0.85, 1.25):
+        m.cyl("t_wood", (x0, y0, z + zz), 0.055, L, sides=8, rot=turn)
+
+
+def glass_ring(m, x, y, r, z, n, gaps=(), h=1.15):
+    """A round viewing rail: steel posts, clear panes between them and a wooden hand rail; gaps lists the sides left
+    out (B1545)."""
+    P = [(x + r * math.cos(2 * math.pi * k / n), y + r * math.sin(2 * math.pi * k / n)) for k in range(n + 1)]
+    for k in range(n):
+        (ax, ay), (bx, by) = P[k], P[k + 1]
+        m.cyl("t_steel", (ax, ay, z), 0.03, h, sides=8)
+        if k in gaps:
+            continue
+        yaw = math.atan2(by - ay, bx - ax)
+        L = math.hypot(bx - ax, by - ay)
+        m.box("t_pane", ((ax + bx) / 2, (ay + by) / 2, z + 0.08 + (h - 0.16) / 2), (L - 0.12, 0.016, h - 0.16), rot=(0, 0, yaw))
+        m.box("t_wood", ((ax + bx) / 2, (ay + by) / 2, z + h + 0.02), (L + 0.03, 0.09, 0.05), rot=(0, 0, yaw))
+
+
+def zoo_board(m, x, y, z, word, yaw=0.0, w=2.6):
+    """An enclosure's name board on two posts under a small roof, facing -y turned by yaw (B1545)."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    def at(u, v):
+        return (x + u * c - v * s, y + u * s + v * c)
+    for q in (-1, 1):
+        m.cyl("t_wood_old", (*at(q * (w / 2 + 0.06), 0), z - 0.03), 0.07, 2.25, sides=10)
+    m.box("t_green", (*at(0, 0), z + 1.6), (w, 0.08, 0.72), rot=(0, 0, yaw))
+    for zz in (1.21, 1.99):
+        m.box("t_wood", (*at(0, 0), z + zz), (w + 0.02, 0.12, 0.07), rot=(0, 0, yaw))
+    for q in (-1, 1):
+        m.box("t_wood_old", (*at(0, q * 0.13), z + 2.28), (w + 0.5, 0.32, 0.04), rot=(q * math.radians(-24), 0, yaw))
+    text(m, word, *at(0, -0.06), z + 1.6, 0.38, "t_white", depth=0.03, yaw=yaw)
+
+
+def zoo_shed(m, x, y, z, w, d, word=None):
+    """An open-fronted timber shelter for the animals, its open side toward -y: corner posts, plank walls, a pitched
+    roof on rafters, and straw on the floor (B1545)."""
+    h = 2.9
+    m.box("t_wood_old", (x, y + d / 2, z + h / 2), (w, 0.12, h))
+    for s in (-1, 1):
+        m.box("t_wood_old", (x + s * w / 2, y, z + h / 2), (0.12, d, h))
+    for k in range(4):
+        px = x - w / 2 + 0.1 + (w - 0.2) * k / 3
+        m.cyl("t_wood", (px, y - d / 2, z), 0.12, h, sides=10)
+    m.box("t_wood", (x, y - d / 2, z + h + 0.1), (w + 0.5, 0.2, 0.2))
+    m.box("t_wood", (x, y + d / 2, z + h + 0.1), (w + 0.5, 0.2, 0.2))
+    rise, run = 1.3, d / 2 + 0.6
+    tilt = math.atan2(rise, run)
+    for s in (-1, 1):
+        m.box("t_roof_brown", (x, y + s * run / 2, z + h + 0.2 + rise / 2), (w + 1.2, math.hypot(run, rise) + 0.1, 0.1), rot=(-s * tilt, 0, 0))
+        for k in range(5):
+            px = x - w / 2 + w * k / 4
+            m.beam("t_wood", (px, y + s * (run - 0.1), z + h + 0.17), (px, y, z + h + 0.1 + rise), 0.09)
+        sl = m.slot("t_wood_old")                                      # the gable boards
+        px = x + s * w / 2
+        for flip in (False, True):
+            q = [(px + (0.02 if flip else -0.02), y + yy, z + zz) for yy, zz in ((-d / 2, h + 0.15), (d / 2, h + 0.15), (0, h + 0.12 + rise * 0.93))]
+            f = m.bm.faces.new([m.bm.verts.new(p) for p in (q[::-1] if flip else q)])
+            f.material_index = sl
+    m.box("t_hay", (x, y, z + 0.02), (w - 0.2, d - 0.2, 0.05))
+    if word:
+        text(m, word, x, y - d / 2 - 0.12, z + h + 0.1, 0.16, "t_white", depth=0.02)
+
+
+def leaves(m, x, y, z, ln, tiers, turn=0.0, cuts=0, wide=0.13):
+    """Arching leaves from one point (B1545): tiers of (count, rise in degrees, length share). Each is a long blade folded
+    along its rib that droops toward the tip; cuts > 0 notches its edges into that many leaflets a side, like a palm's."""
+    for k, (n, rise, share) in enumerate(tiers):
+        slot = m.slot(("g_leaf", "t_moss")[k % 2])
+        for i in range(n):
+            yaw = math.radians(360.0 * i / n + 23.0 * k + turn + 9 * math.sin(i * 2.4 + k))
+            L = ln * share * (1 + 0.1 * math.sin(i * 1.7 + k))
+            steps = cuts * 2 if cuts else 6
+            c, s_ = math.cos(yaw), math.sin(yaw)
+            r, h, a, da = 0.0, 0.0, math.radians(rise), math.radians(82.0 if cuts else 62.0) / steps
+            rib, pts = [], []
+            for q in range(steps + 1):
+                t = q / steps
+                w = wide * L * (math.sin(math.pi * min(1.0, 0.12 + 0.88 * t)) ** 0.6 if cuts else math.sin(math.pi * (0.1 + 0.9 * t)) ** 0.8)
+                if cuts and q % 2 == 0:
+                    w *= 0.38                                          # the notch between two leaflets
+                if q == steps:
+                    w = 0.004
+                rib.append((r, h))
+                pts.append(w)
+                r, h, a = r + math.cos(a) * L / steps, h + math.sin(a) * L / steps, a - da
+            for flip in (False, True):
+                rows = []
+                for (rr_, hh), w in zip(rib, pts):
+                    o = -0.004 if flip else 0.0
+                    back = 0.05 * L if cuts else 0.0                    # leaflets sweep toward the tip
+                    rows.append([m.bm.verts.new((x + c * (rr_ + b) - s_ * u, y + s_ * (rr_ + b) + c * u, z + hh + d + o))
+                                 for u, d, b in ((-w, -0.45 * w, back), (0, 0, 0), (w, -0.45 * w, back))])
+                for a_, b_ in zip(rows, rows[1:]):
+                    for e in (0, 1):
+                        q4 = (a_[e], b_[e], b_[e + 1], a_[e + 1])
+                        f = m.bm.faces.new(q4[::-1] if flip else q4)
+                        f.material_index = slot
+                        f.normal_update()
+
+
+def palm_tree(m, x, y, z, h, s=2.6, turn=0.0):
+    """A tropical palm: a ringed, slightly leaning trunk and a crown of long drooping leaves (B1545)."""
+    n = 9
+    top = (x + math.sin(turn) * 0.09 * h, y + math.cos(turn) * 0.09 * h)
+    def at(t):
+        return Vector((x + (top[0] - x) * t * t, y + (top[1] - y) * t * t, z + h * t))
+    rod_ = [(at(k / n), 0.0 if k in (0, n) else 0.17 - 0.06 * k / n, 0.0 if k in (0, n) else 0.17 - 0.06 * k / n) for k in range(n + 1)]
+    rod_[0] = (at(0) - Vector((0, 0, 0.12)), 0, 0)
+    rod_.insert(1, (at(0), 0.24, 0.24))
+    sweep(m, "t_wood_old", rod_, 10)
+    leaves(m, *top, z + h - 0.06, s, ((7, 8, 0.95), (7, 34, 1.0), (5, 62, 0.8)), turn=math.degrees(turn), cuts=7, wide=0.16)
+
+
 @landmark("LM_Zoo", "City Zoo")
 def zoo(m):
-    """2 x 2 blocks: an arched gate, paths and five enclosures (savanna, elephants, a big-cat moat, a bird house, a
-    penguin pool), with keeper sheds."""
-    m.box("g_soil", (0, 0, 0.15), (126.0, 126.0, 0.3))
-    m.box("c_pave", (0, -40.0, 0.32), (8.0, 46.0, 0.06))                  # main walk from the gate
-    m.box("c_pave", (0, -10.0, 0.32), (110.0, 8.0, 0.06))                 # cross walk
-    m.cyl("c_pave", (0, -10.0, 0.3), 10.0, 0.1, sides=24)                 # plaza with a fountain
-    m.cyl("t_stone", (0, -10.0, 0.4), 4.0, 0.8, sides=20)
-    m.cyl("t_water", (0, -10.0, 1.14), 3.6, 0.08, sides=20)
+    """2 x 2 blocks: an arched gate, tree-lined paths and five enclosures with their animals (B1545): zebras on the
+    savanna, bison on the prairie, king penguins on a rock in a moat, a flamingo lagoon and a macaw aviary you can walk
+    through, round a fountain; and the Reptile House at the back."""
+    quick_mesh(m)
+    import random
+    rr = random.Random(1545)
+    G = 0.3                                                              # the ground
+    m.box("t_lawn", (0, 0, 0.15), (126.0, 126.0, 0.3))
+    # paths, each a hair over the last so that none flicker where they cross
+    m.box("c_pave", (0, -38.0, 0.32), (8.0, 50.0, 0.06))                  # main walk from the gate
+    m.box("c_pave", (0, -10.0, 0.322), (112.0, 7.0, 0.06))                # cross walk
+    m.cyl("c_pave", (0, -10.0, 0.3), 11.0, 0.056, sides=40)               # plaza with a fountain
+    m.box("c_pave", (0, 5.0, 0.324), (5.0, 24.0, 0.06))                   # up to the Reptile House
+    m.box("c_pave", (0, 8.2, 0.326), (112.0, 3.0, 0.06))                  # along the two big yards
+    m.box("c_pave", (-34, -16.0, 0.318), (5.0, 7.0, 0.06))                # to the penguins
+    annulus(m, "c_pave", -34, -36, 14.4, 18.0, 0.25, 0.352)
+    m.box("c_pave", (22.0, -51.6, 0.318), (40.0, 4.0, 0.06))              # to the aviary's steps
+    annulus(m, "c_pave", 16, -24.5, 6.9, 9.0, 0.25, 0.348)
+    m.box("c_pave", (16, -14.6, 0.316), (4.0, 3.6, 0.06))
     # the gate: two stone piers, an iron arch with a sign board, ticket booths
     for s in (-1, 1):
         m.box("t_stone", (s * 6.0, -62.0, 4.0), (2.6, 2.6, 8.0))
-        m.cyl("t_stone", (s * 6.0, -62.0, 8.0), 1.6, 1.0, sides=12, r1=0.3)
-        m.box("t_brick", (s * 17.35, -62.0, 2.0), (9.3, 2.0, 4.0))     # perimeter wall (stops at the booth, B1276)
-        m.box("t_brick", (s * 42.0, -62.0, 2.0), (36.0, 1.0, 4.0))
+        m.box("t_trim", (s * 6.0, -62.0, 8.1), (3.0, 3.0, 0.25))
+        m.cyl("t_trim", (s * 6.0, -62.0, 8.22), 2.0, 0.55, sides=4, r1=0.5, rot=Matrix.Rotation(math.pi / 4, 4, 'Z'))
+        ball(m, "t_trim", s * 6.0, -62.0, 9.05, 0.45)
+        m.box("t_brick", (s * 18.55, -62.0, 2.0), (11.7, 1.0, 4.0))     # perimeter wall (stops at the booth, B1276)
+        m.box("t_brick", (s * 43.7, -62.0, 2.0), (38.6, 1.0, 4.0))
+        m.box("t_trim", (s * 37.85, -62.0, 4.06), (50.3, 1.2, 0.16))
         zoo_booth(m, s * 11.0, -61.0)                                   # B1276: hollow ticket booths a clerk stands in
-    pts = [Vector((math.cos(math.pi * k / 16) * 6.0, -62.0, 8.0 + math.sin(math.pi * k / 16) * 3.5)) for k in range(17)]
+    pts = [Vector((math.cos(math.pi * k / 24) * 6.0, -62.0, 8.4 + math.sin(math.pi * k / 24) * 3.6)) for k in range(25)]
     for p, q in zip(pts, pts[1:]):
-        m.beam("t_iron", p, q, 0.3)
-    m.box("t_green", (0, -62.3, 10.2), (8.4, 0.12, 2.0))
-    text(m, "CITY ZOO", 0, -62.38, 10.2, 1.2, "g_gold")
-    for k in range(15):                                                   # wall piers with stone caps and posters
+        m.beam("t_iron", p, q, 0.24)
+        m.beam("t_iron", p + (Vector((0, -62.0, 8.4)) - p) * 0.1, q + (Vector((0, -62.0, 8.4)) - q) * 0.1, 0.1)
+    for p in pts[1:-1:2]:
+        m.beam("t_iron", p, p + (Vector((0, -62.0, 8.4)) - p) * 0.1, 0.08)
+    m.box("t_iron", (0, -62.0, 8.5), (11.0, 0.16, 0.16))
+    m.box("t_green", (0, -62.3, 9.9), (8.4, 0.12, 1.9))
+    for zz in (8.95, 10.85):
+        m.box("g_gold", (0, -62.34, zz), (8.6, 0.12, 0.1))
+    for s in (-1, 1):
+        m.box("g_gold", (s * 4.25, -62.34, 9.9), (0.1, 0.12, 1.9))
+        m.beam("t_iron", (s * 3.4, -62.2, 10.8), (s * 3.4, -62.0, 11.0), 0.08)
+        m.beam("t_iron", (s * 3.4, -62.2, 8.9), (s * 3.4, -62.0, 8.5), 0.08)
+    text(m, "CITY ZOO", 0, -62.38, 9.9, 1.2, "g_gold")
+    for k in range(1, 15):                                                # wall piers with stone caps and posters
         for sgn in (-1, 1):
             x = sgn * (10.5 + k * 3.6)
-            if abs(x) > 61 or k == 0:                                  # k 0 stood inside the ticket booth (B1276)
+            if abs(x) > 61:
                 continue
-            m.box("t_brick", (x, -62.25, 2.2), (0.7, 0.5, 4.4))
-            m.box("t_trim", (x, -62.25, 4.5), (0.9, 0.7, 0.2))
-        if k % 3 == 1:
-            for sgn in (-1, 1):
-                m.box(("g_orange", "t_blue", "t_green")[k % 3], (sgn * (12.3 + k * 3.6), -62.56, 2.2), (2.0, 0.05, 2.6))
-                m.box("t_trim", (sgn * (12.3 + k * 3.6), -62.54, 2.2), (2.2, 0.04, 2.8))
-    m.box("t_trim", (0, -62.0, 4.1), (126.0, 1.2, 0.2))
+            m.box("t_brick", (x, -62.45, 2.2), (0.7, 0.3, 4.4))
+            m.box("t_trim", (x, -62.45, 4.45), (0.9, 0.5, 0.14))
+            if k % 3 == 1:
+                m.box(("g_orange", "t_blue", "t_green")[(k // 3) % 3], (x + sgn * 1.8, -62.56, 2.2), (2.0, 0.05, 2.6))
+                m.box("t_trim", (x + sgn * 1.8, -62.54, 2.2), (2.2, 0.04, 2.8))
     for s in (-1, 1):                                                      # side walls of the zoo
-        m.box("t_brick", (s * 62.0, 0, 1.5), (1.0, 126.0, 3.0))
-    m.box("t_brick", (0, 62.0, 1.5), (126.0, 1.0, 3.0))
-    def fence(cx, cy, w, d, mat="t_wood"):
+        m.box("t_brick", (s * 62.0, 0, 1.5), (1.0, 123.0, 3.0))
+        m.box("t_trim", (s * 62.0, 0, 3.06), (1.2, 123.0, 0.14))
+    m.box("t_brick", (0, 62.0, 1.5), (125.0, 1.0, 3.0))
+    m.box("t_trim", (0, 62.0, 3.06), (125.2, 1.2, 0.14))
+    # the plaza fountain: a stone basin, a turned pedestal and two bowls spilling over
+    fy = -10.0
+    m.cyl("t_stone", (0, fy, 0.3), 3.75, 0.5, sides=40)
+    annulus(m, "t_stone", 0, fy, 3.6, 4.0, 0.3, 0.95)
+    annulus(m, "t_trim", 0, fy, 3.52, 4.12, 0.95, 1.05)
+    m.cyl("t_water", (0, fy, 0.8), 3.6, 0.06, sides=40)
+    for r, z in ((1.7, 1.75), (0.95, 2.75)):
+        smooth_lathe(m, "t_trim", [((0, fy, z - 0.4), 0.2), ((0, fy, z - 0.25), r * 0.55), ((0, fy, z), r), ((0, fy, z + 0.1), r), ((0, fy, z + 0.1), r - 0.08),
+                                   ((0, fy, z + 0.02), r - 0.1), ((0, fy, z + 0.01), 0.1)], sides=28)
+        m.cyl("t_water", (0, fy, z + 0.03), r - 0.09, 0.04, sides=28)
+        for k in range(16):                                               # water falling off the lip
+            a = 2 * math.pi * k / 16
+            lo = 0.86 if r > 1 else 1.79
+            m.beam("t_pane", (math.cos(a) * (r + 0.01), fy + math.sin(a) * (r + 0.01), z + 0.09), (math.cos(a) * (r + 0.22), fy + math.sin(a) * (r + 0.22), lo), 0.12, 0.02)
+    smooth_lathe(m, "t_trim", [((0, fy, 0.8), 0.45), ((0, fy, 0.95), 0.42), ((0, fy, 1.05), 0.26), ((0, fy, 1.4), 0.2), ((0, fy, 1.9), 0.18), ((0, fy, 2.4), 0.15),
+                               ((0, fy, 2.9), 0.12), ((0, fy, 3.1), 0.16), ((0, fy, 3.25), 0.08), ((0, fy, 3.35), 0.01)], sides=18)
+    for k in range(4):                                                    # flower beds in the corners of the plaza
+        a = math.pi / 4 + k * math.pi / 2
+        bx, by = math.cos(a) * 7.6, fy + math.sin(a) * 7.6
+        annulus(m, "t_stone", bx, by, 1.05, 1.3, 0.3, 0.72, n=20)
+        flower_bed(m, bx, by, 0.62, 1.06, seed=40 + k)
+        m.cyl("g_soil", (bx, by, 0.3), 1.06, 0.32, sides=18)
+    # savanna (north-west, x -56..-8, y 10..50): dry grass, a waterhole with a muddy rim, rocks, a shelter
+    def yard(cx, cy, w, d):
         for s in (-1, 1):
-            m.box(mat, (cx, cy + s * d / 2, 1.2), (w, 0.15, 0.12))
-            m.box(mat, (cx + s * w / 2, cy, 1.2), (0.15, d, 0.12))
-            m.box(mat, (cx, cy + s * d / 2, 0.7), (w, 0.15, 0.12))
-            m.box(mat, (cx + s * w / 2, cy, 0.7), (0.15, d, 0.12))
-        for k in range(int(w / 3) + 1):
-            for s in (-1, 1):
-                m.box(mat, (cx - w / 2 + k * w / int(w / 3), cy + s * d / 2, 0.8), (0.2, 0.2, 1.6))
-        for k in range(int(d / 3) + 1):
-            for s in (-1, 1):
-                m.box(mat, (cx + s * w / 2, cy - d / 2 + k * d / int(d / 3), 0.8), (0.2, 0.2, 1.6))
-    # savanna (north-west): dry grass, a waterhole, rocks and acacia-like trees
-    fence(-32, 30, 48, 40)
-    m.box("t_dunegrass", (-32, 30, 0.34), (47.0, 39.0, 0.04))
-    m.cyl("t_water", (-38, 36, 0.36), 5.0, 0.06, sides=20)
-    for k, (x, y) in enumerate(((-46, 18), (-20, 40), (-28, 22))):
-        m.cyl("t_wood_old", (x, y, 0.3), 0.3, 4.0, sides=8, r1=0.2)
-        m.cyl("g_leaf", (x, y, 4.0), 3.2, 1.2, sides=12, r1=2.6)
-    for k in range(5):
-        m.box("t_beachrock", (-18 + k * 1.6, 18 + (k % 2), 0.8), (2.0, 1.6, 1.4), rot=(0, 0, k))
-    # elephants (north-east): big sand yard, a pool and a barn
-    fence(32, 30, 48, 40, mat="t_iron")
-    m.box("g_tan", (32, 30, 0.34), (47.0, 39.0, 0.04))
-    m.cyl("t_water", (24, 24, 0.36), 6.0, 0.06, sides=20)
-    m.box("t_wood_old", (46, 42, 3.5), (14.0, 10.0, 7.0))
-    m.prism("t_roof_brown", [(39, 7.0), (53, 7.0), (46, 10.0)], 'y', 37, 47)
-    # big cats (south-west): a rocky island behind a moat and glass
-    m.cyl("t_water", (-34, -36, 0.33), 14.0, 0.05, sides=28)
-    m.cyl("t_beachrock", (-34, -36, 0.3), 10.0, 3.5, sides=14, r1=6.0)
-    m.cyl("g_leaf", (-34, -36, 3.8), 5.0, 0.8, sides=12, r1=3.0)
-    m.box("t_glass", (-34, -51, 1.4), (20.0, 0.1, 2.2))
-    # bird house (south-east): a big domed aviary of iron mesh
-    m.cyl("c_concrete", (34, -36, 0.3), 13.0, 0.6, sides=28)
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        pts = [Vector((34 + math.cos(a) * 13 * math.cos(t), -36 + math.sin(a) * 13 * math.cos(t), 0.9 + 12 * math.sin(t))) for t in [math.pi / 2 * q / 8 for q in range(9)]]
-        for p, q in zip(pts, pts[1:]):
-            m.beam("t_iron", p, q, 0.16)
-    for k in range(4):
-        z = 0.9 + 12 * math.sin(math.pi / 2 * (k + 1) / 5)
-        rr = 13 * math.cos(math.pi / 2 * (k + 1) / 5)
-        pts = [Vector((34 + math.cos(2 * math.pi * q / 24) * rr, -36 + math.sin(2 * math.pi * q / 24) * rr, z)) for q in range(25)]
-        for p, q in zip(pts, pts[1:]):
-            m.beam("t_iron", p, q, 0.12)
-    for k in range(5):
-        m.cyl("g_leaf", (34 + math.cos(k * 1.3) * 6, -36 + math.sin(k * 1.3) * 6, 0.9), 2.0, 5.0, sides=10, r1=0.6)
-    # penguin pool by the plaza
-    m.cyl("t_white", (16, -24, 0.3), 6.5, 1.2, sides=24)
-    m.cyl("t_water", (16, -24, 1.46), 6.0, 0.06, sides=24)
-    m.cyl("t_snow", (19, -26, 1.4), 2.0, 1.2, sides=10, r1=0.8)
+            pole_fence(m, cx - w / 2, cy + s * d / 2, cx + w / 2, cy + s * d / 2, G)
+            pole_fence(m, cx + s * w / 2, cy - d / 2, cx + s * w / 2, cy + d / 2, G)
+    def blob(mat, x, y, r, z, seed, n=26, sq=0.8):                        # an uneven patch of ground, never a perfect disc
+        q = random.Random(seed)
+        ph = [q.uniform(0, 6.28) for _ in range(3)]
+        vs = []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            rad = r * (1 + 0.13 * math.sin(2 * a + ph[0]) + 0.08 * math.sin(3 * a + ph[1]) + 0.04 * math.sin(7 * a + ph[2]))
+            vs.append(m.bm.verts.new((x + rad * math.cos(a), y + rad * sq * math.sin(a), z)))
+        f = m.bm.faces.new(vs)
+        f.material_index = m.slot(mat)
+        f.normal_update()
+    def tufts(x0, x1, y0, y1, z, n, skip, mat="t_dunegrass", hh=0.45):    # clumps of long grass
+        for _ in range(n):
+            x, y = rr.uniform(x0, x1), rr.uniform(y0, y1)
+            if any(math.hypot(x - sx, y - sy) < sr for sx, sy, sr in skip):
+                continue
+            for q in range(5):
+                a = rr.uniform(0, 6.28)
+                m.cyl(mat, (x + math.cos(a) * 0.05, y + math.sin(a) * 0.05, z), 0.022, hh * rr.uniform(0.7, 1.2), sides=3, r1=0.004,
+                      rot=Matrix.Rotation(a, 4, 'Z') @ RY(rr.uniform(8, 32)), cap=False)
+    yard(-32, 30, 48, 40)
+    m.box("t_savanna", (-32, 30, 0.31), (47.6, 39.6, 0.06))
+    for k, (x, y, r) in enumerate(((-46, 20, 5.0), (-24, 28, 6.0), (-40, 34, 8.4), (-15, 42, 4.2))):
+        blob("t_street_dirt", x, y, r, 0.342 + 0.001 * k, k + 5)
+    blob("g_soil", -40, 34, 6.7, 0.348, 21)
+    blob("t_water", -40, 34, 5.9, 0.353, 21)
+    for x, y, r in ((-47.2, 35.5, 1.0), (-46.0, 37.4, 0.7), (-33.0, 38.6, 0.8), (-17, 17.5, 1.5), (-15.2, 18.6, 1.1), (-18.6, 18.9, 0.8), (-52, 46, 1.4), (-50.2, 46.8, 0.9)):
+        boulder(m, x, y, 0.28, r, h=r * 0.95)
+    m.cyl("t_wood_old", (-28.5, 21.0, 0.52), 0.26, 4.6, sides=10, r1=0.17, rot=Matrix.Rotation(0.5, 4, 'Z') @ RY(90))            # a fallen trunk
+    zoo_shed(m, -21, 46.0, 0.34, 9.0, 4.6)
+    tufts(-55, -9, 11, 49, 0.33, 210, ((-40, 34, 8.2), (-21, 46, 6.0), (-24, 28, 4)))
+    for x, y, yaw in ((-30.0, 17.5, 60), (-34.5, 25.0, 200), (-22.5, 24.0, 285), (-46.5, 26.0, 130), (-27.0, 35.5, 20)):
+        animal("Zebra", x, y, 0.34, yaw)
+    for x, y, kd, s in ((-50, 17, "TreeB", 0.62), (-13, 33, "TreeA", 0.7), (-51, 41, "TreeC", 0.75), (-31, 46, "TreeB", 0.6)):
+        shade_tree(x, y, kd, s, rr.uniform(0, 360))
+    zoo_board(m, -20.0, 9.0 - 0.0, 0.35, "ZEBRAS")
+    # prairie (north-east, x 8..56, y 10..50): bison, a pond, a hay rack and their barn
+    yard(32, 30, 48, 40)
+    m.box("t_savanna", (32, 30, 0.31), (47.6, 39.6, 0.06))
+    for k, (x, y, r) in enumerate(((45, 32, 6.5), (24, 20, 5.0), (20, 36, 8.0))):
+        blob("t_street_dirt", x, y, r, 0.342 + 0.001 * k, k + 11)
+    blob("g_soil", 20, 36, 6.3, 0.348, 31)
+    blob("t_water", 20, 36, 5.5, 0.353, 31)
+    for x, y, r in ((12.6, 38.0, 0.9), (14.0, 40.2, 0.7), (27.4, 32.0, 0.8), (52.5, 14.0, 1.3), (51.0, 15.3, 0.8)):
+        boulder(m, x, y, 0.28, r, h=r * 0.95)
+    bx, by, bw, bd, bh = 45.0, 43.0, 14.0, 9.0, 4.6                       # the barn: stone footing, board walls, big doors
+    m.box("t_stone", (bx, by, 0.55), (bw + 0.3, bd + 0.3, 0.6))
+    m.box("t_wood_old", (bx, by, 0.3 + bh / 2), (bw, bd, bh))
+    for k in range(int(bw / 0.7) + 1):
+        for s in (-1, 1):
+            m.box("t_wood", (bx - bw / 2 + k * bw / int(bw / 0.7), by + s * (bd / 2 + 0.03), 0.85 + (bh - 0.55) / 2), (0.08, 0.06, bh - 0.55))
+    m.prism("t_wood_old", [(by - bd / 2, 0.3 + bh), (by + bd / 2, 0.3 + bh), (by, 0.3 + bh + 2.6)], 'x', bx - bw / 2, bx + bw / 2)
+    run, rise = bd / 2 + 0.7, 2.6 * (bd / 2 + 0.7) / (bd / 2)
+    for s in (-1, 1):
+        m.box("t_roof_brown", (bx, by + s * run / 2, 0.3 + bh + 2.72 - rise / 2), (bw + 1.4, math.hypot(run, rise) + 0.12, 0.14), rot=(-s * math.atan2(rise, run), 0, 0))
+    for s in (-1, 1):                                                      # sliding doors with crossed braces, on a rail
+        dx, dy = bx + s * 1.55, by - bd / 2 - 0.1
+        m.box("t_wood", (dx, dy, 0.42 + 1.7), (3.0, 0.08, 3.4))
+        for a, b in (((-1.4, 0.55), (1.4, 3.7)), ((1.4, 0.55), (-1.4, 3.7))):
+            m.beam("t_trim", (dx + a[0], dy - 0.06, a[1]), (dx + b[0], dy - 0.06, b[1]), 0.14, 0.04)
+        for zz in (0.5, 3.75):
+            m.box("t_trim", (dx, dy - 0.06, zz), (3.0, 0.05, 0.16))
+        for q in (-1, 1):
+            m.box("t_trim", (dx + q * 1.43, dy - 0.06, 2.12), (0.14, 0.05, 3.4))
+        m.box("t_trim", (bx + s * 5.2, by - bd / 2 - 0.07, 2.6), (1.3, 0.08, 1.2))                      # windows
+        m.box("t_glass", (bx + s * 5.2, by - bd / 2 - 0.12, 2.6), (1.08, 0.04, 0.98))
+        m.box("t_trim", (bx + s * 5.2, by - bd / 2 - 0.15, 2.6), (0.06, 0.03, 0.98))
+    m.box("t_iron", (bx, by - bd / 2 - 0.12, 3.95), (9.4, 0.1, 0.1))
+    hx, hy = 33.5, 25.5                                                    # hay rack and a water trough
+    for s in (-1, 1):
+        m.box("t_wood", (hx + s * 1.5, hy, 0.34 + 0.8), (0.12, 0.12, 1.6))
+        m.beam("t_wood", (hx - 1.5, hy + s * 0.6, 1.75), (hx + 1.5, hy + s * 0.6, 1.75), 0.08)
+        for k in range(9):
+            m.beam("t_wood", (hx - 1.4 + k * 0.35, hy + s * 0.6, 1.75), (hx - 1.4 + k * 0.35, hy, 0.85), 0.045)
+        m.beam("t_wood", (hx + s * 1.5, hy - 0.6, 1.75), (hx + s * 1.5, hy + 0.6, 1.75), 0.08)
+    m.prism("t_hay", [(hy - 0.48, 1.7), (hy + 0.48, 1.7), (hy, 0.95)], 'x', hx - 1.4, hx + 1.4)
+    for k in range(60):
+        a = rr.uniform(0, 6.28)
+        px, py = hx + rr.uniform(-1.4, 1.4), hy + rr.uniform(-0.45, 0.45)
+        m.beam("t_hay", (px, py, 1.66), (px + math.cos(a) * 0.3, py + math.sin(a) * 0.2, 1.74 + rr.uniform(0, 0.16)), 0.025)
+    m.box("t_wood_old", (37.5, 36.6, 0.62), (3.2, 0.9, 0.56))
+    m.box("t_water", (37.5, 36.6, 0.9), (3.0, 0.7, 0.02))
+    tufts(9, 55, 11, 49, 0.33, 210, ((20, 36, 7.8), (45, 43, 9.5), (33.5, 25.5, 2.5), (37.5, 36.6, 2)))
+    for x, y, yaw in ((30.5, 17.5, 70), (39.0, 22.0, 250), (28.5, 29.0, 160), (47.5, 28.5, 20)):
+        animal("Bison", x, y, 0.34, yaw)
+    for x, y, kd, s in ((14, 16, "TreeA", 0.62), (51, 21, "TreeC", 0.72), (30, 45, "TreeB", 0.7)):
+        shade_tree(x, y, kd, s, rr.uniform(0, 360))
+    zoo_board(m, 20.0, 9.0, 0.35, "BISON")
+    # king penguins (south-west): a rock island in a round moat with a glass rail
+    px, py = -34, -36
+    m.cyl("t_beachrock", (px, py, 0.27), 13.7, 0.06, sides=48)
+    annulus(m, "t_stone", px, py, 13.55, 14.4, 0.25, 0.56)
+    annulus(m, "t_trim", px, py, 13.5, 14.45, 0.56, 0.64)
+    m.cyl("t_water", (px, py, 0.44), 13.6, 0.05, sides=48)
+    m.cyl("t_beachrock", (px, py, 0.3), 9.9, 0.4, sides=30, r1=9.2)
+    m.cyl("t_beachrock", (px, py, 0.7), 9.2, 0.35, sides=30, r1=7.9)
+    m.cyl("t_gravel", (px, py, 1.03), 7.8, 0.05, sides=30)
+    for x, y, r, h in ((0.3, 0.4, 2.3, 2.6), (1.9, -0.6, 1.5, 1.6), (-1.7, 0.9, 1.6, 1.9), (0.0, 2.2, 1.7, 1.5), (-0.8, -1.4, 1.1, 0.9), (2.4, 1.4, 1.0, 1.1), (-6.6, 3.0, 1.0, 0.8),
+                       (6.4, 3.6, 1.2, 1.0), (5.9, -4.6, 0.9, 0.7), (-5.6, -5.1, 1.1, 0.8), (7.0, 0.2, 0.7, 0.5), (0.8, 7.0, 0.9, 0.7)):
+        boulder(m, px + x, py + y, 1.02, r, h=h)
+    for k in range(22):                                                   # rocks along the water's edge
+        a = 2 * math.pi * k / 22 + rr.uniform(-0.1, 0.1)
+        boulder(m, px + math.cos(a) * 9.4, py + math.sin(a) * 9.4, 0.4, rr.uniform(0.45, 0.85), h=rr.uniform(0.45, 0.75))
+    glass_ring(m, px, py, 14.0, 0.64, 36, h=0.72)
+    for a, r in ((95, 4.9), (60, 5.3), (20, 5.0), (-35, 5.1), (-80, 4.8), (-125, 4.6), (150, 5.0), (118, 5.8), (80, 6.4), (102, 6.5), (45, 6.3), (4, 6.2), (175, 5.6), (-60, 6.2)):
+        a = math.radians(a)
+        animal("PenguinWalk", px + math.cos(a) * r, py + math.sin(a) * r, 1.08, rr.uniform(0, 360), 0.9)
+    for r in (11.0, 11.6, 12.2):
+        animal("PenguinSwim", px, py, 0.43, 0, r)
+    zoo_board(m, px, py + 18.4, 0.35, "PENGUINS", yaw=math.pi)
+    # the flamingo lagoon by the plaza
+    fx, fy2 = 16, -24.5
+    m.cyl("g_soil", (fx, fy2, 0.29), 6.6, 0.05, sides=40)
+    annulus(m, "t_stone", fx, fy2, 6.35, 6.9, 0.25, 0.7)
+    m.cyl("t_water", (fx, fy2, 0.46), 6.4, 0.04, sides=40)
+    m.cyl("t_beachrock", (fx + 2.2, fy2 - 1.6, 0.3), 2.2, 0.32, sides=16, r1=1.7)                       # a nesting island
+    m.cyl("g_soil", (fx + 2.2, fy2 - 1.6, 0.6), 1.6, 0.05, sides=16)
+    for x, y in ((2.7, -1.2), (1.7, -2.3)):
+        m.cyl("g_soil", (fx + x, fy2 + y, 0.63), 0.32, 0.26, sides=12, r1=0.2)                          # their mud nests
+    for k in range(9):
+        a = 2.2 + k * 0.23
+        leaves(m, fx + math.cos(a) * 5.9, fy2 + math.sin(a) * 5.9, 0.42, 1.1, ((7, 66, 1.0), (7, 80, 1.25)), turn=k * 31, wide=0.035)      # reeds
+    for k, (x, y) in enumerate(((0, 0), (-1.5, 1.9), (0.9, 2.6), (-2.9, -0.8), (3.4, 1.5), (-0.4, -2.9), (1.4, 0.7), (-3.4, 1.7), (-1.9, -2.6))):
+        animal("FlamingoFeed" if k % 3 == 1 else "Flamingo", fx + x, fy2 + y, 0.33, rr.uniform(0, 360))
+    animal("Flamingo", fx + 2.0, fy2 - 1.2, 0.65, 40)
+    for k in range(20):                                                   # low hoops round it
+        a, b = 2 * math.pi * k / 20, 2 * math.pi * (k + 1) / 20
+        A, B = [Vector((fx + math.cos(q) * 6.62, fy2 + math.sin(q) * 6.62, 0.7)) for q in (a, b)]
+        m.cyl("t_iron", A, 0.03, 0.65, sides=8)
+        for zz in (0.3, 0.62):
+            m.beam("t_iron", A + Vector((0, 0, zz)), B + Vector((0, 0, zz)), 0.035)
+    zoo_board(m, fx - 4.2, -14.6, 0.35, "FLAMINGOS", yaw=math.pi, w=3.2)
+    # the macaw aviary (south-east): a mesh dome to walk through, a round path under palms, perches and a pool
+    ax, ay, R = 34, -36, 13.0
+    m.cyl("t_stone", (ax, ay, 0.3), R + 0.25, 0.5, sides=48)
+    m.cyl("t_lawn", (ax, ay, 0.8), R - 0.4, 0.04, sides=48)
+    annulus(m, "c_pave", ax, ay, 7.4, 9.8, 0.8, 0.87)
+    m.box("c_pave", (37, -47.2, 0.835), (3.0, 3.6, 0.06))
+    def dome(a, t, r=R):
+        return Vector((ax + math.cos(a) * r * math.cos(t), ay + math.sin(a) * r * math.cos(t), 0.8 + 12 * math.sin(t)))
+    for k in range(48):                                                   # main ribs, then the finer mesh between them
+        a = 2 * math.pi * k / 48
+        big = k % 4 == 0
+        door = k in (37, 38, 39)                                          # the way in, over the steps
+        n = 10
+        for q in range(n - (0 if big else 1)):
+            t0, t1 = math.pi / 2 * q / n, math.pi / 2 * (q + 1) / n
+            if door and q < 2:
+                continue
+            m.beam("t_iron", dome(a, t0), dome(a, t1), 0.14 if big else 0.035)
+    for q in range(1, 10):
+        t = math.pi / 2 * q / 10
+        for k in range(48):
+            if q == 1 and 36 <= k < 40:
+                continue
+            m.beam("t_iron", dome(2 * math.pi * k / 48, t), dome(2 * math.pi * (k + 1) / 48, t), 0.07 if q % 3 == 2 else 0.035)
+    d0, d1 = dome(2 * math.pi * 36 / 48, math.pi / 10), dome(2 * math.pi * 40 / 48, math.pi / 10)
+    m.beam("t_iron", dome(2 * math.pi * 36 / 48, math.pi / 5), dome(2 * math.pi * 40 / 48, math.pi / 5), 0.12)
+    m.cyl("t_iron", (ax, ay, 12.7), 0.5, 0.25, sides=16, r1=0.2)
+    for k in range(3):
+        m.box("t_stone", (37, -48.55 - 0.35 * (2 - k), 0.3 + 0.0835 * (k + 1)), (3.6, 0.36, 0.167 * (k + 1)))
+    m.cyl("t_beachrock", (ax, ay, 0.84), 3.3, 0.35, sides=22, r1=3.0)                                  # a pool under a rock
+    annulus(m, "t_beachrock", ax, ay, 2.6, 3.05, 1.15, 1.3, n=22)
+    m.cyl("t_water", (ax, ay, 1.19), 2.62, 0.05, sides=22)
+    for x, y, r, h in ((0.2, 0.9, 1.0, 1.7), (-0.8, 0.6, 0.7, 1.1), (1.0, 0.4, 0.7, 0.9)):
+        boulder(m, ax + x, ay + y, 1.18, r, h=h)
+    for k, (deg, r, h) in enumerate(((20, 5.4, 5.6), (95, 5.6, 6.6), (160, 5.3, 5.2), (235, 5.5, 6.0), (60, 11.3, 4.4), (130, 11.2, 4.8), (195, 11.3, 4.2), (250, 11.2, 4.6), (345, 11.2, 4.5))):
+        a = math.radians(deg)
+        palm_tree(m, ax + math.cos(a) * r, ay + math.sin(a) * r, 0.82, h, s=2.9 if r < 8 else 2.3, turn=a + 2.0)
+    for k in range(34):                                                   # broad-leaved plants under them
+        a, r = 2 * math.pi * k / 34 + rr.uniform(-0.08, 0.08), (11.4 if k % 2 else 5.0) + rr.uniform(-0.6, 0.6)
+        if r > 8 and abs(math.degrees(a) - 283) < 14:
+            continue
+        leaves(m, ax + math.cos(a) * r, ay + math.sin(a) * r, 0.8, rr.uniform(0.7, 1.15), ((7, 40, 1.0), (5, 66, 1.05)), turn=k * 47)
+    for k, (deg, colors) in enumerate(((300, "Red Blue"), (40, "Blue Red"), (120, "Red Red"), (205, "Blue Blue"))):                # perches: a branch across two posts
+        a = math.radians(deg)
+        c = Vector((ax + math.cos(a) * 6.4, ay + math.sin(a) * 6.4, 0))
+        along = Vector((-math.sin(a), math.cos(a), 0))
+        for s in (-1, 1):
+            p = c + along * (s * 1.15)
+            m.cyl("t_wood_old", (p.x, p.y, 0.82), 0.07, 1.75, sides=9, r1=0.05)
+        m.beam("t_wood_old", c - along * 1.5 + Vector((0, 0, 2.52)), c + along * 1.5 + Vector((0, 0, 2.52)), 0.075)
+        for s, col in zip((-1, 1), colors.split()):
+            p = c + along * (s * 0.5)
+            animal("Macaw" + col, p.x, p.y, 2.56, math.degrees(a) + 90 + rr.uniform(-25, 25))
+        m.cyl("t_steel", (c.x, c.y, 2.56), 0.16, 0.06, sides=12)                                           # a seed bowl between them
+    for k, (col, r, h) in enumerate((("Red", 8.3, 5.6), ("Blue", 6.8, 7.2), ("Red", 4.6, 8.8))):
+        animal("Macaw" + col + "Fly", ax, ay, h, 0, r)
+    zoo_board(m, 32.2, -50.4, 0.35, "MACAWS")
+    # trees over the lawns and along the walls
+    for k, (x, y, kd, s) in enumerate([(sx * x, 1.2, ("TreeA", "TreeC", "TreeB")[k % 3], 0.52) for sx in (-1, 1) for k, x in enumerate((13, 25, 37, 49))]
+                                      + [(sx * 59, y, ("TreeC", "TreeA", "TreeB")[k % 3], 0.55) for sx in (-1, 1) for k, y in enumerate((-55, -38, -21, -4))]
+                                      + [(x, 56, ("TreeB", "TreeA", "TreeC")[k % 3], 0.78) for k, x in enumerate((-52, -38, -24, -10, 10, 24, 38, 52))]
+                                      + [(-12, -52, "TreeA", 0.6), (-9.5, -33, "TreeC", 0.55), (8.8, -38, "TreeB", 0.5), (14, -43, "TreeA", 0.6), (55, -20, "TreeB", 0.62)]):
+        shade_tree(x, y, kd, s, rr.uniform(0, 360))
+        annulus(m, "t_stone", x, y, 0.95, 1.15, 0.28, 0.42, n=16)
+        m.cyl("g_soil", (x, y, 0.28), 0.96, 0.08, sides=16)
+    # lamps, benches and bins along the walks
+    for x, y in [(s * 4.6, yy) for s in (-1, 1) for yy in (-55, -44, -33, -22)] + [(s * x, yy) for s in (-1, 1) for x in (20, 40) for yy in (-14.2,)] + [(s * 32, 6.2) for s in (-1, 1)]:
+        college_lamp(m, x, y, 0.3)
+    for x in (-50, -44, -24, 26, 32, 46):
+        slab_bench(m, x, -14.4, 0.3, 2.0, fy=1)
+        for q in range(3):
+            m.box("t_wood", (x, -14.68, 0.92 + q * 0.13), (2.0, 0.035, 0.1))
+        for s in (-1, 1):
+            m.box("t_iron", (x + s * 0.8, -14.72, 0.75), (0.05, 0.04, 0.9))
+    for s in (-1, 1):
+        for y in (-49.5, -27.5):
+            slab_bench(m, s * 5.0, y, 0.3, 2.0, axis='y', fx=-s)
+        for x, y in ((s * 6.0, -14.6), (s * 5.0, -47.5)):
+            m.cyl("t_green", (x, y, 0.3), 0.27, 0.8, sides=16)
+            m.cyl("t_iron", (x, y, 1.1), 0.29, 0.08, sides=16, r1=0.2)
+            m.cyl("c_dark", (x, y, 1.18), 0.13, 0.005, sides=12)
     # the Reptile House between the savanna and the elephants (B760): terrariums down both walls, a turtle pool, a
     # big snake tank in the middle, and the nocturnal room at the back
-    m.box("c_pave", (0, 3.0, 0.32), (4.0, 26.0, 0.06))                    # path from the cross walk
     rx0, rx1, ry0, ry1 = hall(m, "LM_Zoo", 12.0, 18.0, 0.3, 4.2, [(0.0, 2.2, 2.8)], outer="t_brick", inner="t_wall_sage",
                               floor="c_pave", ceil="t_ceiling", T=0.3, cy=25.0, top=0.3, base="g_soil",
                               lamps=[(0, 20.0, 3.4), (0, 28.0, 3.4), (0, 32.0, 2.6)])
@@ -3679,18 +4057,21 @@ def zoo(m):
                   (0.01, 0.7, 0.25), rot=(math.radians(25 if q % 2 else -25), 0, 0))
         m.box("t_beachrock", (xw - sx * 0.02, (ry0 + 29.4) / 2, 0.3 + 0.35), (0.06, 29.4 - ry0 - 0.2, 0.7))
         m.box("lamp_glass", (sx * (rx1 - 0.35), (ry0 + 29.4) / 2, 0.3 + 2.6), (0.08, 29.4 - ry0 - 1.0, 0.04))
-    # aviary: steps up onto its base, a ring path inside
-    for k in range(3):
-        m.box("c_concrete", (37, -48.9 - 0.35 * (2 - k), 0.3 + 0.1 * (k + 1)), (4.0, 0.35, 0.2 * (k + 1)))
-    # keeper sheds and benches
-    for x in (-8, 8):
-        m.box("t_wood", (x, 48, 2.0), (6.0, 5.0, 4.0))
-        m.prism("t_roof_red", [(x - 3.3, 4.0), (x + 3.3, 4.0), (x, 5.8)], 'y', 45.4, 50.6)
-    for k in range(8):
-        x = -40 + k * 11.4
-        m.box("t_wood", (x, -15.0, 0.75), (2.0, 0.5, 0.1))
-        seats_along(x - 0.7, -15.0, x + 0.7, -15.0, 0.8, 0.0, 1.0, 0.5, 0.8, back=False)          # B1444
-        m.box("t_iron", (x, -15.0, 0.4), (1.8, 0.4, 0.7))
+    # the keepers' house behind the Reptile House: board walls, a door, two windows and a porch lamp
+    kx, ky = 0.0, 43.5
+    m.box("t_stone", (kx, ky, 0.5), (11.2, 6.2, 0.5))
+    m.box("t_wood", (kx, ky, 2.1), (11.0, 6.0, 3.6))
+    m.prism("t_wood", [(ky - 3.0, 3.9), (ky + 3.0, 3.9), (ky, 5.6)], 'x', kx - 5.5, kx + 5.5)
+    for s in (-1, 1):
+        m.box("t_roof_red", (kx, ky + s * 1.8, 4.72), (12.0, math.hypot(3.6, 2.04) + 0.1, 0.12), rot=(-s * math.atan2(2.04, 3.6), 0, 0))
+        m.box("t_trim", (kx + s * 3.2, ky - 3.04, 2.2), (1.5, 0.08, 1.3))
+        m.box("t_glass", (kx + s * 3.2, ky - 3.09, 2.2), (1.26, 0.04, 1.06))
+        m.box("t_trim", (kx + s * 3.2, ky - 3.12, 2.2), (0.06, 0.03, 1.06))
+    m.box("t_trim", (kx, ky - 3.04, 1.8), (1.4, 0.08, 2.4))
+    m.box("t_green", (kx, ky - 3.09, 1.75), (1.1, 0.06, 2.1))
+    m.cyl("g_gold", (kx + 0.4, ky - 3.16, 1.7), 0.04, 0.04, sides=10)
+    m.box("t_stone", (kx, ky - 3.4, 0.45), (2.0, 0.8, 0.3))
+    text(m, "KEEPERS", kx, ky - 3.08, 3.4, 0.3, "t_white", depth=0.03)
     return 126.0, 126.0, 13.0
 
 
@@ -4374,17 +4755,76 @@ def city_pool(m):
     return w, d, 6.0
 
 
+CARVED = []
+
+
+def carved_horse(m, x, y, z, yaw, pose, ln, coat, mane, tack):
+    """A carousel horse ln long with its middle at (x, y, z), nose toward yaw (B1538: they were sticks and drums). The
+    shapes come from build_carousel_horse.py; coat, mane and tack are the paints."""
+    if not CARVED:
+        CARVED.extend(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "carousel_horses.json"))))
+    M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Scale(ln, 4)
+    for part, mat in (("coat", coat), ("hair", mane), ("tack", tack)):
+        v = CARVED[pose % len(CARVED)][part]["v"]
+        vs = [m.bm.verts.new(M @ Vector(v[i:i + 3])) for i in range(0, len(v), 3)]
+        slot = m.slot(mat)
+        for f in CARVED[pose % len(CARVED)][part]["f"]:
+            face = m.bm.faces.new([vs[i] for i in f])
+            face.material_index = slot
+            face.smooth = True
+            face.normal_update()
+
+
+def flower_bed(m, x, y, z, r, seed=0):
+    """Low clipped green with a ring of flowers, for a round planter r across its half (B1538)."""
+    import random
+    rr = random.Random(seed)
+    m.cyl("g_soil", (x, y, z - 0.02), r, 0.04, sides=18)
+    ball(m, "g_leaf", x, y, z + 0.42, 0.5, sides=14)
+    for k in range(9):
+        a = 2 * math.pi * k / 9
+        ball(m, ("g_leaf", "t_moss")[k % 2], x + math.cos(a) * r * 0.62, y + math.sin(a) * r * 0.62, z + 0.12, rr.uniform(0.24, 0.32), sides=10)
+    for k in range(26):
+        a, q = rr.uniform(0, 2 * math.pi), r * rr.uniform(0.66, 0.92)
+        h = rr.uniform(0.3, 0.42)
+        px, py = x + math.cos(a) * q, y + math.sin(a) * q
+        m.cyl("t_moss", (px, py, z), 0.012, h, sides=4)
+        m.cyl(("t_red", "t_white", "g_gold", "g_orange")[(seed + k) % 3 if k % 5 else 3], (px, py, z + h), 0.03, 0.05, sides=7, r1=0.075)
+
+
 @landmark("LM_Carousel", "Carousel Plaza")
 def carousel(m):
     w = 40.0
     m.cyl("c_pave", (0, 0, 0), 19.0, 0.2, sides=36)
-    m.cyl("t_wood", (0, 0, 0.2), 8.0, 0.6, sides=24)                       # the turntable
-    m.cyl("g_gold", (0, 0, 0.2), 8.1, 0.15, sides=24)
-    m.cyl("t_white", (0, 0, 0.8), 1.6, 4.2, sides=16)                      # centre pole housing with mirrors
-    m.cyl("t_glass", (0, 0, 1.4), 1.62, 2.2, sides=16)
-    m.cyl("t_red", (0, 0, 5.0), 8.6, 1.0, sides=24)                        # the rounding board
-    m.cyl("g_gold", (0, 0, 4.9), 8.7, 0.2, sides=24)
-    m.cyl("t_white", (0, 0, 6.0), 8.7, 2.4, sides=24, r1=1.0)              # striped tent roof
+    m.cyl("t_wood", (0, 0, 0.2), 8.0, 0.6, sides=48)                       # the turntable
+    m.cyl("g_gold", (0, 0, 0.2), 8.1, 0.12, sides=48)
+    m.cyl("t_red", (0, 0, 0.42), 8.06, 0.26, sides=48)
+    m.cyl("t_white", (0, 0, 0.8), 1.6, 4.2, sides=16)                      # centre pole housing with framed mirrors
+    m.cyl("t_red", (0, 0, 0.8), 1.7, 0.5, sides=16)
+    for z in (1.3, 3.6):
+        m.cyl("g_gold", (0, 0, z), 1.72, 0.1, sides=16)
+    for k in range(16):
+        a = 2 * math.pi * (k + 0.5) / 16
+        R = Matrix.Rotation(a, 4, 'Z')
+        c = R @ Vector((1.585, 0, 2.5))
+        m.box("t_steel", c, (0.03, 0.44, 1.9), rot=(0, 0, a))                # mirror
+        for t in (-1, 1):
+            m.box("g_gold", R @ Vector((1.6, t * 0.26, 2.5)), (0.06, 0.05, 2.1), rot=(0, 0, a))
+        m.box("lamp_bulb", R @ Vector((1.66, 0, 3.8)), (0.08, 0.08, 0.08), rot=(0, 0, a))
+        m.box("g_gold" if k % 2 else "t_red", R @ Vector((1.62, 0, 4.3)), (0.06, 0.4, 0.7), rot=(0, 0, a))
+    m.cyl("t_hall_ceiling", (0, 0, 4.86), 8.4, 0.06, sides=24)                  # the painted canopy ceiling with ribs and bulbs
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        m.beam("g_gold", (math.cos(a) * 1.7, math.sin(a) * 1.7, 4.82), (math.cos(a) * 8.3, math.sin(a) * 8.3, 4.82), 0.08)
+        for q in (3.4, 5.6, 7.6):
+            m.box("lamp_bulb", (math.cos(a) * q, math.sin(a) * q, 4.75), (0.1, 0.1, 0.08), rot=(0, 0, a))
+    m.cyl("t_red", (0, 0, 5.0), 8.6, 1.0, sides=48)                        # the rounding board
+    m.cyl("g_gold", (0, 0, 4.9), 8.7, 0.2, sides=48)
+    for k in range(48):                                                   # a scalloped valance hangs from it
+        a = 2 * math.pi * (k + 0.5) / 48
+        m.cyl("t_red" if k % 2 else "t_white", (math.cos(a) * 8.46, math.sin(a) * 8.46, 4.98), 0.56, 0.03, sides=12,
+              rot=Matrix.Rotation(a, 4, 'Z') @ RY(90))
+    m.cyl("t_white", (0, 0, 6.0), 8.7, 2.4, sides=48, r1=1.0)              # striped tent roof
     for k in range(12):
         a = 2 * math.pi * k / 12
         m.beam("t_red", (math.cos(a) * 8.6, math.sin(a) * 8.6, 6.0), (math.cos(a) * 1.0, math.sin(a) * 1.0, 8.4), 0.5, 0.06)
@@ -4401,43 +4841,30 @@ def carousel(m):
             m.cyl("g_gold", (x, y, 0.8), 0.04, 4.2, sides=6)
             z = 1.6 + 0.35 * math.sin(k * 1.7)
             col = ("t_white", "g_tan", "t_white", "g_black")[k % 4]
-            body = Vector((x, y, z))
-            t = Vector((-math.sin(a), math.cos(a), 0))                    # horses face round the ring
-            up = Vector((0, 0, 1))                                        # a carved horse: round body, neck, head
-            side = Vector((math.cos(a), math.sin(a), 0))
-            rod(m, col, body - t * 0.62, body - t * 0.35, 0.12, 0.2)
-            rod(m, col, body - t * 0.35, body + t * 0.35, 0.2, 0.21, sides=12)
-            rod(m, col, body + t * 0.35, body + t * 0.55, 0.21, 0.13)
-            rod(m, col, body + t * 0.45 + up * 0.1, body + t * 0.72 + up * 0.6, 0.12, 0.09)
-            rod(m, col, body + t * 0.7 + up * 0.62, body + t * 1.02 + up * 0.42, 0.09, 0.055)
-            for q, e in ((-0.35, -0.08), (-0.35, 0.08), (0.38, -0.08), (0.38, 0.08)):
-                knee = body + t * (q * 1.25 + (0.12 if q > 0 else -0.1)) - up * 0.45 + side * e
-                rod(m, col, body + t * q - up * 0.1 + side * e, knee, 0.06, 0.045, sides=8)
-                rod(m, col, knee, knee - up * 0.3 + t * (0.15 if q > 0 else -0.05), 0.04, 0.035, sides=8)
-            saddle = ("t_red", "t_blue", "g_gold", "t_green")[k % 4]
-            rod(m, saddle, body - t * 0.2 + up * 0.17, body + t * 0.2 + up * 0.17, 0.12, 0.12, sides=10)
-            rod(m, "g_gold", body - t * 0.22 + up * 0.17, body - t * 0.18 + up * 0.17, 0.13, 0.13, sides=10)
-            rod(m, "g_gold", body + t * 0.18 + up * 0.17, body + t * 0.22 + up * 0.17, 0.13, 0.13, sides=10)
-            mane = "g_black" if col != "g_black" else "t_white"
-            rod(m, mane, body + t * 0.42 + up * 0.25, body + t * 0.68 + up * 0.74, 0.07, 0.05, sides=6)
-            rod(m, mane, body - t * 0.6 + up * 0.05, body - t * 0.85 - up * 0.5, 0.07, 0.03, sides=6)
-            for e in (-0.05, 0.05):
-                rod(m, col, body + t * 0.74 + up * 0.68 + side * e, body + t * 0.72 + up * 0.84 + side * e, 0.03, 0.01, sides=6)
-            rod(m, "g_gold", body + t * 0.66 + up * 0.62, body + t * 0.95 + up * 0.46, 0.1, 0.07, sides=8)
+            saddle, mane = ("t_red", "t_blue", "g_orange", "t_green", "g_leather")[k % 5], ("t_wood_old", "t_white", "g_black", "t_white")[k % 4]
+            carved_horse(m, x, y, z + 0.12, a + math.pi / 2, k % 2, 1.75, col, mane, saddle)       # nose round the ring
+            for q in range(9):                                        # the brass pole is twisted
+                m.beam("g_gold", (x + 0.045 * math.cos(q * 1.4), y + 0.045 * math.sin(q * 1.4), 0.85 + q * 0.45),
+                       (x + 0.045 * math.cos(q * 1.4 + 1.4), y + 0.045 * math.sin(q * 1.4 + 1.4), 1.3 + q * 0.45), 0.022)
     for k in range(10):                                                   # benches, lamps and planters round the plaza
         a = 2 * math.pi * k / 10
         x, y = math.cos(a) * 15.5, math.sin(a) * 15.5
         if k % 2:
-            m.box("t_wood", (x, y, 0.45), (1.8, 0.45, 0.06), rot=(0, 0, a + math.pi / 2))
+            for q in (-0.13, 0.0, 0.13):                              # three slats on iron legs (the seat floated)
+                m.box("t_wood", (x + math.cos(a) * q, y + math.sin(a) * q, 0.45), (1.8, 0.11, 0.05), rot=(0, 0, a + math.pi / 2))
+            for t in (-0.7, 0.7):
+                lx, ly = x - math.sin(a) * t, y + math.cos(a) * t
+                m.box("t_iron", (lx, ly, 0.405), (0.06, 0.42, 0.04), rot=(0, 0, a + math.pi / 2))
+                for q in (-0.17, 0.17):
+                    m.box("t_iron", (lx + math.cos(a) * q, ly + math.sin(a) * q, 0.295), (0.05, 0.05, 0.2), rot=(0, 0, a + math.pi / 2))
             tx_, ty_ = -math.sin(a) * 0.65, math.cos(a) * 0.65
             seats_along(x - tx_, y - ty_, x + tx_, y + ty_, 0.48, -math.cos(a), -math.sin(a), 0.45, 0.48, back=False)   # B1444
         else:
-            m.cyl("t_iron", (x, y, 0.2), 0.1, 4.0, sides=8)
-            m.cyl("lamp_glass", (x, y, 4.2), 0.22, 0.55, sides=8, r1=0.28)
+            college_lamp(m, x, y, 0.2)
     for k in range(6):
         a = 2 * math.pi * (k + 0.25) / 6
         m.cyl("t_stone", (math.cos(a) * 12.0, math.sin(a) * 12.0, 0.2), 1.4, 0.7, sides=14)
-        bush(m, math.cos(a) * 12.0, math.sin(a) * 12.0, 0.85, 1.2)
+        flower_bed(m, math.cos(a) * 12.0, math.sin(a) * 12.0, 0.9, 1.25, seed=k)
     text(m, "CAROUSEL", 0, -8.72, 5.5, 0.5, "g_gold", depth=0.1)
     for k in range(4):                                                    # steps up onto the turntable, all round
         a = 2 * math.pi * k / 4 - math.pi / 2
@@ -7520,7 +7947,9 @@ def lm_equestrian_in(m):
 @landmark("LmStadium", "City Stadium")
 def lm_stadium_in(m):
     _BBASE(m, 134, 134, "c_concrete")
-    m.cyl("t_green", (0, 0, 0.0), 34.0, 0.12, sides=48)
+    m.cyl("t_lawn", (0, 0, 0.0), 34.0, 0.12, sides=48)               # B1525: real turf, mown in stripes (it was flat paint)
+    for k in range(-6, 7, 2):
+        m.box("t_lawn_dark", (0, k * 4.0, 0.121), (39.8, 4.0, 0.004))
     m.box("t_white", (0, 0, 0.13), (40, 0.18, 0.02))               # the halfway line and the touchlines
     for sx in (-1, 1):
         m.box("t_white", (sx * 20.0, 0, 0.13), (0.18, 52.18, 0.02))
@@ -7633,32 +8062,218 @@ def lm_stadium_in(m):
     return 134, 134, 36.0
 
 
+def college_front(m, face, at, sg, a0, a1, H, skip=(), up=()):
+    """The front of a college range (B1535: the quad's ranges were blank brick): a stone plinth and string course,
+    buttresses, two rows of tall leaded windows in stone surrounds and an oak door in the middle. face is the wall's
+    normal axis, at its plane, sg the way it faces. skip lists (from, to) stretches of the ground floor that stay
+    clear of windows, plinth and door (a wall with its own way in), and up the stretches of the upper floor."""
+    def B(mat, a, z, out, sa, sz, dp):
+        m.box(mat, (at + sg * out, a, z) if face == "x" else (a, at + sg * out, z), (dp, sa, sz) if face == "x" else (sa, dp, sz))
+    L, mid = a1 - a0, (a0 + a1) / 2
+    clear = lambda a, w: all(a + w / 2 <= u or a - w / 2 >= v for u, v in skip)
+    n = max(2, int(L / 5.0))
+    n += 1 - n % 2                                                   # a middle bay for the door
+    bay = L / n
+    e = a0
+    for u, v in sorted(skip) if skip else ((mid - 1.3, mid + 1.3),):    # the plinth stops at the doors
+        B("t_ashlar", (e + u) / 2, 0.5, 0.08, u - e, 1.0, 0.16)
+        e = v
+    B("t_ashlar", (e + a1) / 2, 0.5, 0.08, a1 - e, 1.0, 0.16)
+    B("t_ashlar", mid, 7.0, 0.07, L, 0.3, 0.14)
+    for k in range(n + 1):
+        a = min(max(a0 + k * bay, a0 + 0.35), a1 - 0.35)
+        if not clear(a, 0.9):
+            continue
+        B("t_brick", a, 5.6, 0.2, 0.7, 11.2, 0.4)
+        B("t_ashlar", a, 11.3, 0.21, 0.8, 0.25, 0.44)
+        B("t_ashlar", a, 0.5, 0.25, 0.84, 1.0, 0.5)
+    for k in range(n):
+        a = a0 + (k + 0.5) * bay
+        for z0, h in ((1.9, 3.6), (8.2, 3.6)):
+            if z0 < 5 and (not clear(a, 2.6) if skip else k == n // 2):
+                continue
+            if z0 > 5 and any(a + 1.3 > u and a - 1.3 < v for u, v in up):
+                continue
+            lit = "t_litglass_window" if (k * 7 + int(z0)) % 5 == 0 else "t_glass"
+            B(lit, a, z0 + h / 2, 0.02, 1.7, h, 0.04)
+            for t in (-1, 1):
+                B("t_ashlar", a + t * 0.96, z0 + h / 2, 0.07, 0.24, h + 0.3, 0.14)
+            B("t_ashlar", a, z0 + h + 0.14, 0.08, 2.3, 0.3, 0.18)
+            B("t_ashlar", a, z0 - 0.1, 0.13, 2.4, 0.2, 0.28)
+            B("t_ashlar", a, z0 + h / 2, 0.06, 0.12, h, 0.08)
+            B("t_ashlar", a, z0 + h * 0.66, 0.06, 1.7, 0.12, 0.08)
+            for q in range(1, 9):                                    # leading
+                B("t_iron", a, z0 + h * q / 9, 0.045, 1.7, 0.02, 0.012)
+            for q in (-0.64, -0.42, -0.2, 0.2, 0.42, 0.64):
+                B("t_iron", a + q, z0 + h / 2, 0.045, 0.02, h, 0.012)
+    if not skip:                                                     # the oak door under a stone arch block, with a step
+        B("t_wood_old", mid, 1.45, 0.05, 1.9, 2.9, 0.1)
+        for q in range(7):
+            B("t_beam_dark", mid - 0.84 + q * 0.28, 1.45, 0.105, 0.03, 2.8, 0.02)
+        for z in (0.6, 2.2):
+            B("t_iron", mid, z, 0.12, 1.7, 0.09, 0.03)
+        for t in (-1, 1):
+            B("t_ashlar", mid + t * 1.13, 1.6, 0.13, 0.36, 3.2, 0.26)
+            B("g_gold", mid + t * 0.14, 1.3, 0.15, 0.06, 0.2, 0.06)
+        B("t_ashlar", mid, 3.2, 0.14, 2.7, 0.5, 0.3)
+        B("t_ashlar", mid, 3.55, 0.17, 3.0, 0.18, 0.36)
+        B("t_ashlar", mid, 0.09, 0.55, 2.4, 0.14, 0.9)
+
+
+def college_lamp(m, x, y, z):
+    """A black iron walk lamp with a lit lantern head (B1535)."""
+    m.cyl("t_iron", (x, y, z), 0.16, 0.35, sides=12, r1=0.09)
+    m.cyl("t_iron", (x, y, z + 0.35), 0.05, 2.5, sides=10, r1=0.04)
+    m.cyl("t_iron", (x, y, z + 2.85), 0.05, 0.08, sides=6, r1=0.15)
+    m.cyl("lamp_bulb", (x, y, z + 2.93), 0.13, 0.38, sides=6, r1=0.19)
+    m.cyl("t_iron", (x, y, z + 3.31), 0.23, 0.2, sides=6, r1=0.03)
+
+
+def college_gatehouse(m, x, y):
+    """The University's way in (B1546, user: its pillars "shouldn't look like University of Missouri"): no columns, but a
+    stone gatehouse of our own, built out from the wall at y toward -y. One great arch in the shape of a horseshoe,
+    between two eight-sided stair turrets, under a steep slate gable with a round window."""
+    W, H, D, T = 7.0, 9.4, 4.8, 0.9                                 # half width, eaves, depth, wall thickness
+    c, r = 2.9, 4.0                                                  # the arch: a circle cut off by the floor
+    yf = y - D
+    lo = -math.asin(c / r)
+    k0 = math.atan2(H - c, W)
+    A = [lo + (k0 - lo) * k / 10 for k in range(10)] + [k0 + (math.pi - 2 * k0) * k / 16 for k in range(16)]
+    A += [math.pi - k0 + (k0 - lo) * k / 10 for k in range(11)]
+    rows = []
+    for k, a in enumerate(A):
+        if k <= 10:
+            o = (W, H * k / 10)
+        elif k <= 26:
+            o = (W - 2 * W * (k - 10) / 16, H)
+        else:
+            o = (-W, H * (36 - k) / 10)
+        i = (r * math.cos(a), max(0.0, c + r * math.sin(a)))
+        rows.append([m.bm.verts.new((x + px, py, pz)) for (px, pz), py in ((i, yf), (o, yf), (o, yf + T), (i, yf + T))])
+    slot = m.slot("t_ashlar")
+    for a, b in zip(rows, rows[1:]):
+        for i in range(4):
+            j = (i + 1) % 4
+            m.bm.faces.new((a[i], a[j], b[j], b[i])).material_index = slot
+    for s in (-1, 1):
+        m.box("t_ashlar", (x + s * (W - 0.4), (yf + T + y) / 2, H / 2), (0.8, D - T, H))                    # side walls
+        m.box("t_trim", (x + s * (W - 0.95), (yf + T + y) / 2, 0.45), (0.3, D - T, 0.12))                   # a bench along each
+        m.box("t_ashlar", (x + s * (W - 0.95), (yf + T + y) / 2, 0.2), (0.24, D - T, 0.4))
+    # the horseshoe: a pale band round the arch with its nail holes, on both ends a turned heel
+    n, band = 44, []
+    for k in range(n + 1):
+        a = lo - 0.02 + (math.pi - 2 * lo + 0.04) * k / n
+        band.append([m.bm.verts.new((x + math.cos(a) * q, py, c + math.sin(a) * q)) for q, py in ((r - 0.01, yf - 0.16), (r + 0.8, yf - 0.16), (r + 0.8, yf + 0.02), (r - 0.01, yf + 0.02))])
+    slot = m.slot("t_trim")
+    for a, b in zip(band, band[1:]):
+        for i in range(4):
+            m.bm.faces.new((a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i])).material_index = slot
+    for s in (-1, 1):
+        for q in (12, 30, 48, 66):
+            a = math.radians(q if s > 0 else 180 - q)
+            m.box("t_iron", (x + math.cos(a) * (r + 0.42), yf - 0.18, c + math.sin(a) * (r + 0.42)), (0.13, 0.05, 0.3), rot=(0, -a, 0))
+        hx = math.sqrt(r * r - c * c) + 0.42
+        m.box("t_trim", (x + s * hx, yf - 0.14, 0.22), (0.96, 0.4, 0.44))
+    # the porch inside: flags, a boarded ceiling on beams, lanterns
+    m.box("t_ashlar", (x, (yf + y) / 2, 0.03), (2 * W - 1.6, D, 0.06))
+    m.box("t_wood", (x, (yf + T + y) / 2, H - 0.25), (2 * W - 1.6, D - T, 0.1))
+    for k in range(5):
+        m.box("t_beam_dark", (x - 5.0 + k * 2.5, (yf + T + y) / 2, H - 0.45), (0.26, D - T, 0.34))
+    for s in (-1, 1):
+        lx = x + s * 4.4
+        m.beam("t_iron", (lx, y - 2.0, H - 0.5), (lx, y - 2.0, 5.1), 0.04)
+        m.cyl("lamp_bulb", (lx, y - 2.0, 4.5), 0.16, 0.45, sides=6, r1=0.22)
+        m.cyl("t_iron", (lx, y - 2.0, 4.95), 0.28, 0.2, sides=6, r1=0.03)
+        m.cyl("t_iron", (lx, y - 2.0, 4.42), 0.1, 0.08, sides=6, r1=0.17)
+    # the gable, its coping and round window
+    peak = H + 5.2
+    m.prism("t_ashlar", [(x - W, H), (x + W, H), (x, peak)], 'y', yf, yf + T)
+    m.box("t_trim", (x, yf - 0.04, H), (2 * W, 0.3, 0.3))
+    tilt = math.atan2(peak - H, W)
+    ln = math.hypot(W, peak - H)
+    for s in (-1, 1):
+        nx, nz = s * math.sin(tilt), math.cos(tilt)
+        mx, mz = x + s * W / 2, (H + peak) / 2
+        m.box("t_roof_slate", (mx + nx * 0.1, (yf + T + y) / 2, mz + nz * 0.1), (ln + 0.1, D - T, 0.2), rot=(0, s * tilt, 0))
+        m.box("t_trim", (mx + nx * 0.18, yf + T / 2, mz + nz * 0.18), (ln + 0.2, T + 0.3, 0.36), rot=(0, s * tilt, 0))
+    m.cyl("t_trim", (x, yf + T / 2, peak + 0.1), 0.3, 0.5, sides=8, r1=0.18)
+    ball(m, "t_trim", x, yf + T / 2, peak + 0.8, 0.3, sides=12)
+    wz = H + 1.95
+    m.cyl("t_trim", (x, yf - 0.14, wz), 1.35, 0.16, sides=32, rot=RXq(-90))
+    m.cyl("t_litglass_window", (x, yf - 0.17, wz), 1.08, 0.1, sides=32, rot=RXq(-90))
+    m.cyl("t_trim", (x, yf - 0.22, wz), 0.3, 0.1, sides=16, rot=RXq(-90))
+    for k in range(8):
+        a = math.pi * k / 4
+        m.box("t_trim", (x + math.cos(a) * 0.68, yf - 0.2, wz + math.sin(a) * 0.68), (0.82, 0.08, 0.09), rot=(0, -a, 0))
+    m.box("t_beam_dark", (x, yf - 0.1, 8.42), (8.6, 0.12, 0.86))
+    text(m, "CITY UNIVERSITY", x, yf - 0.18, 8.42, 0.5, "g_gold", depth=0.04)
+    # the stair turrets
+    for s in (-1, 1):
+        tx, ty, R_, top = x + s * (W + 0.35), yf + 0.75, 1.35, 12.6
+        eighth = Matrix.Rotation(math.pi / 8, 4, 'Z')
+        m.cyl("t_ashlar", (tx, ty, 0), R_ + 0.18, 1.0, sides=8, rot=eighth)
+        m.cyl("t_ashlar", (tx, ty, 1.0), R_, top - 1.0, sides=8, rot=eighth)
+        for z in (1.0, 5.0, H, top - 0.35):
+            m.cyl("t_trim", (tx, ty, z), R_ + 0.13, 0.24, sides=8, rot=eighth)
+        m.cyl("t_roof_slate", (tx, ty, top), R_ + 0.32, 4.6, sides=8, r1=0.04, rot=eighth)
+        ball(m, "g_gold", tx, ty, top + 4.65, 0.16, sides=10)
+        f = (R_ * math.cos(math.pi / 8))
+        for z in (2.7, 6.8, 10.6):                                       # slit windows winding up the stair
+            m.box("t_trim", (tx, ty - f - 0.02, z), (0.52, 0.1, 1.5))
+            m.box("t_litglass_window" if z == 6.8 else "t_glass", (tx, ty - f - 0.05, z), (0.24, 0.08, 1.2))
+
+
 @landmark("LmUniversity", "City University")
 def lm_university_in(m):
     _BBASE(m, 134, 134, "t_cobble")
     for (cx, cy, w, d, rot) in ((0, -48, 50, 14, "x"), (-46, 0, 18, 64, "y"), (46, 0, 18, 64, "y")):
         m.box("t_brick", (cx, cy, 7), (w, d, 14))
-        m.box("t_stone", (cx, cy, 14.2), (w + 0.6, d + 0.6, 0.5))
+        m.box("t_ashlar", (cx, cy, 14.2), (w + 0.6, d + 0.6, 0.5))
         _P(m, "t_roof_slate", (cx, cy, 14.4), w + 0.8, d + 0.8, 6, along=rot)
     # the north hall is the Great Hall you walk into (B760): long tables, portraits, a lectern, chandeliers, a library
     x0, x1, y0, y1 = hall(m, "LmUniversity", 76, 18, 0.0, 13.6, [(-2.0, 2.2, 3.8), (2.0, 2.2, 3.8), (-26.0, 2.0, 3.0), (26.0, 2.0, 3.0)],
                           outer="t_brick", inner="t_plaster", floor="t_plaster", ceil="t_ceiling", T=0.5, cy=44.0, top=0.4,
                           lamps=[(-20, 44, 9.0), (0, 44, 9.0), (20, 44, 9.0)])
-    m.box("t_stone", (0, 44, 14.2), (76.6, 18.6, 0.5))
+    m.box("t_ashlar", (0, 44, 14.02), (76.6, 18.6, 0.86))
     _P(m, "t_roof_slate", (0, 44, 14.4), 76.8, 18.8, 6, along="x")
     m.box("t_brick", (0, 44, 21.2), (10, 10, 13.6))                      # bell tower, rising from the roof
-    m.box("t_stone", (0, 44, 28.3), (11, 11, 0.6))
+    m.box("t_ashlar", (0, 44, 28.3), (11, 11, 0.6))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            m.box("t_stone", (sx * 4.2, 44 + sy * 4.2, 31), (1.4, 1.4, 5))
-    m.box("t_stone", (0, 44, 33.7), (11, 11, 0.6))
+            m.box("t_ashlar", (sx * 4.2, 44 + sy * 4.2, 31), (1.4, 1.4, 5))
+    m.box("t_ashlar", (0, 44, 33.7), (11, 11, 0.6))
     m.cyl("t_roof_slate", (0, 44, 34.0), 7.6, 9, sides=4, r1=0.1, rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
     m.cyl("t_white", (0, 38.9, 24), 2.0, 0.1, sides=32, rot=RXq(90))
-    _COLS(m, "t_stone", -8, 8, 33.5, 0, 9, 5, 0.5)
-    m.box("t_stone", (0, 33.5, 9.3), (19, 2.4, 0.8))
-    m.box("t_green", (0, -2, 0.02), (70, 72, 0.04))                 # the lawn of the quad, with cross paths
+    for k in range(12):                                             # the clock had a blank face: hour marks and hands (B1535)
+        a = math.pi * k / 6
+        m.box("t_iron", (math.sin(a) * 1.7, 38.78, 24 + math.cos(a) * 1.7), (0.1, 0.04, 0.4 if k % 3 == 0 else 0.24), rot=(0, a, 0))
+    for a, ln, w in ((math.radians(305), 1.0, 0.16), (math.radians(60), 1.5, 0.1)):
+        m.box("t_iron", (math.sin(a) * ln / 2, 38.75, 24 + math.cos(a) * ln / 2), (w, 0.04, ln), rot=(0, a, 0))
+    m.cyl("t_iron", (0, 38.8, 24), 0.14, 0.08, sides=12, rot=RXq(90))
+    college_gatehouse(m, 0.0, 35.0)
+    for sx in (-1, 1):                                              # the ranges join at the corners (sky showed between them)
+        m.box("t_brick", (sx * 38.5, 33.5, 6.95), (3.0, 3.6, 13.9))
+        m.box("t_ashlar", (sx * 38.5, 33.5, 14.1), (3.6, 3.9, 0.45))
+    m.box("t_lawn", (0, -2, 0.02), (70, 72, 0.04))                  # the lawn of the quad, with cross paths
+    for (cx, cy, w, d, rot) in ((0, -48, 50, 14, "x"), (-46, 0, 18, 64, "y"), (46, 0, 18, 64, "y")):
+        for face, at, sg, a0, a1 in (("y", cy - d / 2, -1, cx - w / 2, cx + w / 2), ("y", cy + d / 2, 1, cx - w / 2, cx + w / 2),
+                                     ("x", cx - w / 2, -1, cy - d / 2, cy + d / 2), ("x", cx + w / 2, 1, cy - d / 2, cy + d / 2)):
+            college_front(m, face, at, sg, a0, a1, 14.0)
+    college_front(m, "y", 35.0, -1, -38.0, 38.0, 13.6, skip=((-27.4, -24.6), (-9.0, 9.0), (24.6, 27.4)), up=((-8.6, 8.6),))
+    for sx in (-1, 1):                                              # benches, lamps and clipped box balls along the walks
+        for y in (-26.0, -14.0, 10.0, 22.0):
+            slab_bench(m, sx * 3.0, y, 0.04, 1.8, axis='y', fx=-sx, fy=0)
+        for y in (-32.0, -20.0, -7.0, 4.0, 16.0, 28.0):
+            college_lamp(m, sx * 2.7, y, 0.04)
+        for x in (12.0, 22.0, 32.0):
+            college_lamp(m, sx * x, -4.7, 0.04)
+        for y, xs in ((-36.0, (3.4, 4.8)), (33.0, (9.6, 11.4))):
+            for x in xs:
+                m.box("t_ashlar", (sx * x, y, 0.3), (1.0, 1.0, 0.55))
+                ball(m, "g_leaf", sx * x, y, 1.1, 0.62, sides=14)
     m.box("t_cobble", (0, -2, 0.05), (4, 72, 0.04))
-    m.box("t_cobble", (0, -2, 0.05), (70, 4, 0.04))
+    for t in (-1, 1):                                               # two arms: one slab flickered through the long walk
+        m.box("t_cobble", (t * 18.5, -2, 0.05), (33, 4, 0.04))
     for k in range(3):                                              # three long tables with benches
         y = 41.0 + k * 3.0
         table(m, -8.0, y, 0.0, w=24.0, d=1.0, top="t_wood", legs="t_wood")
@@ -8901,7 +9516,7 @@ def write_sign_report():
     """Data/sign_report.json (B1425): every line of landmark lettering with its ink, its board and their contrast."""
     sys.path.insert(0, HERE)
     import sign_check
-    cols = sign_check.material_colors(os.path.normpath(os.path.join(DATA, "..", "..", "..")))
+    cols = sign_check.material_colors(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
     path = os.path.join(DATA, "sign_report.json")
     old = json.load(open(path)).get("signs", []) if os.path.exists(path) else []
     built = {e["model"] for e in SIGN_REPORT}
@@ -9536,6 +10151,178 @@ def lantern_district(m):
     return 2 * E, 2 * E, 10.0
 
 
+def sweep(m, mat, path, sides=10):
+    """A smooth body along a path of (point, half width across x, half height the other way): birds, necks and flippers
+    (B1545). The ends close to a point."""
+    ends = [(Vector(p), rx, rz) for p, rx, rz in path]
+    path = [ends[0]]
+    for k in range(1, len(ends) - 2):                                  # curve through the points (Catmull-Rom), not straight between
+        q = [(*p, rx, rz) for p, rx, rz in (ends[k - 1], ends[k], ends[k + 1], ends[k + 2])]
+        for t in (0.0, 0.5):
+            c = [0.5 * (2 * b + (c_ - a) * t + (2 * a - 5 * b + 4 * c_ - d) * t * t + (3 * b - a - 3 * c_ + d) * t ** 3) for a, b, c_, d in zip(*q)]
+            path.append((Vector(c[:3]), max(c[3], 0.001), max(c[4], 0.001)))
+    path += [ends[-2], ends[-1]]
+    if ends[1][1] > 0.03:                                              # round the blunt ends off instead of a cone
+        path.insert(1, (ends[0][0].lerp(ends[1][0], 0.3), ends[1][1] * 0.68, ends[1][2] * 0.68))
+    if ends[-2][1] > 0.03:
+        path.insert(-1, (ends[-1][0].lerp(ends[-2][0], 0.3), ends[-2][1] * 0.68, ends[-2][2] * 0.68))
+    P = [p for p, _, _ in path]
+    loops = []
+    for k, (p, rx, rz) in enumerate(path):
+        d = (P[min(k + 1, len(P) - 1)] - P[max(k - 1, 0)]).normalized()
+        u = Vector((1, 0, 0)) - d * d.x
+        u = u.normalized() if u.length > 0.05 else Vector((0, 1, 0))
+        v = d.cross(u)
+        if k in (0, len(P) - 1):
+            loops.append([m.bm.verts.new(P[k])])
+        else:
+            loops.append([m.bm.verts.new(P[k] + u * (rx * math.cos(2 * math.pi * i / sides)) + v * (rz * math.sin(2 * math.pi * i / sides)))
+                          for i in range(sides)])
+    slot = m.slot(mat)
+    for a, b in zip(loops, loops[1:]):
+        for i in range(sides):
+            j = (i + 1) % sides
+            q = [a[0], b[j], b[i]] if len(a) == 1 else [a[i], a[j], b[0]] if len(b) == 1 else [a[i], a[j], b[j], b[i]]
+            f = m.bm.faces.new(q)
+            f.material_index = slot
+            f.smooth = True
+
+
+def penguin(m):
+    """A king penguin 0.85 m tall, facing -y, its feet at the origin (B1545)."""
+    sweep(m, "b_slate", [((0, 0.03, 0.02), 0, 0), ((0, 0.03, 0.06), 0.10, 0.09), ((0, 0.01, 0.2), 0.145, 0.13), ((0, 0, 0.34), 0.155, 0.14),
+                         ((0, 0.0, 0.48), 0.135, 0.12), ((0, 0.005, 0.6), 0.085, 0.08), ((0, 0.0, 0.67), 0.062, 0.064),
+                         ((0, -0.01, 0.74), 0.066, 0.076), ((0, -0.015, 0.8), 0.05, 0.058), ((0, -0.015, 0.835), 0, 0)], 14)
+    sweep(m, "b_feather", [((0, -0.02, 0.03), 0, 0), ((0, -0.035, 0.08), 0.085, 0.075), ((0, -0.05, 0.2), 0.122, 0.105), ((0, -0.05, 0.34), 0.13, 0.112),
+                           ((0, -0.045, 0.46), 0.11, 0.095), ((0, -0.03, 0.56), 0.066, 0.066), ((0, -0.03, 0.62), 0, 0)], 12)
+    sweep(m, "b_macaw_gold", [((0, -0.05, 0.5), 0, 0), ((0, -0.047, 0.545), 0.055, 0.045), ((0, -0.04, 0.59), 0.05, 0.043), ((0, -0.03, 0.64), 0, 0)], 10)
+    for s in (-1, 1):
+        sweep(m, "b_macaw_gold", [((s * 0.045, 0.0, 0.655), 0, 0), ((s * 0.052, -0.005, 0.69), 0.016, 0.026), ((s * 0.054, -0.005, 0.735), 0.017, 0.03),
+                                  ((s * 0.05, -0.005, 0.77), 0, 0)], 8)                               # the gold ear patches
+        sweep(m, "b_slate", [((s * 0.125, 0.0, 0.53), 0, 0), ((s * 0.155, 0.0, 0.48), 0.018, 0.05), ((s * 0.185, 0.005, 0.36), 0.016, 0.055),
+                             ((s * 0.205, 0.015, 0.26), 0.011, 0.04), ((s * 0.215, 0.025, 0.2), 0, 0)], 8)   # flippers
+        m.box("g_black", (s * 0.06, -0.045, 0.022), (0.075, 0.15, 0.032))                              # feet
+        m.cyl("g_black", (s * 0.056, -0.045, 0.755), 0.008, 0.012, sides=6, rot=RY(90) @ Matrix.Translation((0, 0, -0.006)))
+    sweep(m, "g_black", [((0, -0.06, 0.755), 0, 0), ((0, -0.075, 0.752), 0.017, 0.019), ((0, -0.13, 0.735), 0.01, 0.011), ((0, -0.185, 0.71), 0, 0)], 8)
+    m.beam("b_macaw_gold", (0, -0.085, 0.737), (0, -0.155, 0.717), 0.014, 0.006)
+    sweep(m, "b_slate", [((0, 0.09, 0.1), 0, 0), ((0, 0.13, 0.07), 0.04, 0.02), ((0, 0.19, 0.03), 0, 0)], 6)      # tail
+
+
+def flamingo_body(m, feed=False):
+    """A flamingo's body and long legs, facing -y, its feet at the origin; the neck is its own part (B1545)."""
+    sweep(m, "b_flamingo", [((0, -0.21, 0.88), 0, 0), ((0, -0.17, 0.87), 0.065, 0.07), ((0, -0.08, 0.85), 0.115, 0.12), ((0, 0.03, 0.845), 0.125, 0.125),
+                            ((0, 0.14, 0.84), 0.1, 0.095), ((0, 0.24, 0.815), 0.05, 0.05), ((0, 0.33, 0.77), 0, 0)], 14)
+    for s in (-1, 1):
+        sweep(m, "b_flamingo_deep", [((s * 0.075, -0.14, 0.9), 0, 0), ((s * 0.105, -0.06, 0.885), 0.03, 0.075), ((s * 0.115, 0.06, 0.86), 0.03, 0.085),
+                                     ((s * 0.085, 0.18, 0.835), 0.028, 0.055), ((s * 0.045, 0.31, 0.79), 0, 0)], 10)       # folded wings
+        sweep(m, "g_black", [((s * 0.075, 0.16, 0.81), 0, 0), ((s * 0.06, 0.25, 0.795), 0.016, 0.026), ((s * 0.03, 0.36, 0.755), 0, 0)], 6)
+    legs = ((-0.05, None), (0.05, None if feed else "up"))
+    for x, up in legs:
+        if up:                                                                                          # one leg tucked up
+            sweep(m, "b_flamingo_deep", [((x, 0.02, 0.77), 0, 0), ((x, 0.01, 0.73), 0.014, 0.014), ((x, -0.09, 0.6), 0.013, 0.013), ((x, -0.1, 0.58), 0, 0)], 7)
+            sweep(m, "b_flamingo_deep", [((x, -0.1, 0.59), 0, 0), ((x, -0.08, 0.6), 0.012, 0.012), ((x, 0.12, 0.68), 0.011, 0.011), ((x, 0.14, 0.69), 0, 0)], 7)
+        else:
+            sweep(m, "b_flamingo_deep", [((x, 0.03, 0.78), 0, 0), ((x, 0.03, 0.74), 0.017, 0.017), ((x, 0.045, 0.44), 0.012, 0.012), ((x, 0.047, 0.41), 0.018, 0.018),
+                                         ((x, 0.045, 0.38), 0.012, 0.012), ((x, 0.02, 0.03), 0.011, 0.011), ((x, 0.02, 0.0), 0, 0)], 7)
+            for a in (-0.45, 0, 0.45):
+                m.beam("b_flamingo_deep", (x, 0.02, 0.012), (x + math.sin(a) * 0.09, 0.02 - math.cos(a) * 0.09, 0.008), 0.014, 0.01)
+
+
+def flamingo_neck(m, feed=False):
+    """The neck and head, its root at the origin (it joins the body at y -0.17, z 0.88)."""
+    if feed:                                                                       # reaching down to sift the shallows
+        c = [(0.03, -0.01), (-0.06, 0.02), (-0.15, 0.0), (-0.2, -0.12), (-0.19, -0.28), (-0.17, -0.44), (-0.19, -0.58), (-0.235, -0.665)]
+        head, tip, side = (-0.245, -0.7), (-0.2, -0.79), 1
+    else:
+        c = [(0.03, -0.01), (-0.06, 0.03), (-0.13, 0.12), (-0.12, 0.24), (-0.05, 0.34), (-0.015, 0.45), (-0.04, 0.55), (-0.095, 0.585)]
+        head, tip, side = (-0.125, 0.583), (-0.225, 0.525), -1
+    n = len(c)
+    sweep(m, "b_flamingo", [((0, y, z), 0 if k in (0, n - 1) else 0.045 - 0.0045 * k, 0 if k in (0, n - 1) else 0.045 - 0.0045 * k)
+                            for k, (y, z) in enumerate(c)], 10)
+    H, T = Vector((0, *head)), Vector((0, *tip))
+    d = (T - H).normalized()
+    sweep(m, "b_flamingo", [(H - d * 0.055, 0, 0), (H - d * 0.03, 0.026, 0.028), (H, 0.031, 0.034), (H + d * 0.03, 0.022, 0.024), (H + d * 0.05, 0, 0)], 10)
+    bend = Vector((0, d.z, -d.y)) * (0.022 * side)
+    sweep(m, "b_feather", [(H + d * 0.025, 0, 0), (H + d * 0.035, 0.019, 0.021), (H + d * 0.075 + bend * 0.3, 0.015, 0.018), (H + d * 0.085 + bend * 0.3, 0, 0)], 8)
+    sweep(m, "g_black", [(H + d * 0.07 + bend * 0.3, 0, 0), (H + d * 0.078 + bend * 0.3, 0.015, 0.018), (T, 0.009, 0.01), (T + d * 0.012 - bend, 0, 0)], 8)
+    for s in (-1, 1):
+        ball(m, "b_macaw_gold", s * 0.027, H.y, H.z + 0.006, 0.007, sides=6)
+
+
+MACAW = {"Red": ("b_macaw_red", "b_macaw_gold", "b_macaw_blue"), "Blue": ("b_macaw_blue", "b_macaw_gold", "b_macaw_blue")}
+
+
+def macaw(m, color, fly=False):
+    """A macaw facing -y: perched upright with its claws at the origin, or stretched out in flight about the origin with
+    its wings left off (they are their own part) (B1545)."""
+    main_, mid, tip = MACAW[color]
+    belly = main_ if color == "Red" else "b_macaw_gold"
+    def at(u, w):                                                                   # u along the body from the claws, w out to the front
+        return Vector((0, -u, -w)) if fly else Vector((0, -0.02 - u * 0.34 - w * 0.94, 0.05 + u * 0.94 - w * 0.34))
+    o = -0.12 if fly else 0.0
+    sweep(m, main_, [(at(-0.04 + o, 0), 0, 0), (at(0.0 + o, 0), 0.05, 0.05), (at(0.09 + o, 0.012), 0.075, 0.08), (at(0.2 + o, 0.01), 0.078, 0.078), (at(0.29 + o, 0), 0.055, 0.056),
+                     (at(0.34 + o, 0.005), 0.054, 0.06), (at(0.4 + o, 0.012), 0.046, 0.052), (at(0.435 + o, 0.01), 0, 0)], 12)
+    sweep(m, belly, [(at(0.02 + o, 0.035), 0, 0), (at(0.09 + o, 0.045), 0.055, 0.054), (at(0.2 + o, 0.042), 0.058, 0.052), (at(0.28 + o, 0.028), 0.036, 0.036), (at(0.32 + o, 0.02), 0, 0)], 10)
+    for q, (mat, wid, ln) in enumerate(((tip, 0.03, 0.42), (main_, 0.022, 0.5), (tip, 0.012, 0.56))):                        # the long tail
+        sweep(m, mat, [(at(0.02 + o, -0.02), 0, 0), (at(-0.08 + o, -0.025 - 0.004 * q), wid * 1.1, 0.012), (at(-ln * 0.7 + o, -0.03 - 0.004 * q), wid, 0.008), (at(-ln + o, -0.03 - 0.004 * q), 0, 0)], 8)
+    for s in (-1, 1):
+        f = at(0.37 + o, 0.03)
+        sweep(m, "b_feather", [(f + Vector((s * 0.034, 0, 0)) + (at(-0.03, 0) - at(0, 0)), 0, 0), (f + Vector((s * 0.037, 0, 0)), 0.013, 0.027),
+                               (f + Vector((s * 0.034, 0, 0)) + (at(0.03, 0) - at(0, 0)), 0, 0)], 8)                             # bare white cheeks
+        e = at(0.385 + o, 0.028)
+        ball(m, "g_black", s * 0.049, e.y, e.z, 0.007, sides=6)
+        if not fly:
+            for mat, a, b, w in ((main_, 0.27, 0.1, 0.05), (mid, 0.17, 0.02, 0.046), (tip, 0.1, -0.17, 0.038)):                # folded wings
+                p, q = at(a, 0.0), at(b, -0.02)
+                sweep(m, mat, [(p + Vector((s * 0.06, 0, 0)), 0, 0), (p.lerp(q, 0.3) + Vector((s * 0.076, 0, 0)), 0.02, w), (p.lerp(q, 0.7) + Vector((s * 0.068, 0, 0)), 0.018, w * 0.85),
+                               (q + Vector((s * 0.045, 0, 0)), 0, 0)], 8)
+            m.beam("g_black", (s * 0.03, -0.03, 0.075), (s * 0.03, -0.015, 0.0), 0.018)
+            m.box("g_black", (s * 0.03, -0.02, 0.008), (0.03, 0.075, 0.016))
+    b0 = at(0.385 + o, 0.05)
+    out_, down = at(0, 1) - at(0, 0), at(-1, 0) - at(0, 0)
+    if fly:
+        out_, down = Vector((0, -1, 0)), Vector((0, 0, -1))
+        b0 = Vector((0, -0.425 - o, 0.0))
+    sweep(m, "b_feather", [(b0 - out_ * 0.02, 0, 0), (b0, 0.022, 0.03), (b0 + out_ * 0.04 + down * 0.012, 0.016, 0.022), (b0 + out_ * 0.058 + down * 0.05, 0.007, 0.01),
+                           (b0 + out_ * 0.05 + down * 0.075, 0, 0)], 8)                                                        # the hooked bill
+    sweep(m, "g_black", [(b0 + down * 0.03 - out_ * 0.01, 0, 0), (b0 + down * 0.038 + out_ * 0.004, 0.015, 0.015), (b0 + down * 0.052 + out_ * 0.032, 0, 0)], 6)
+
+
+def macaw_wing(m, color):
+    """An open wing reaching out along +x from its root at the origin, leading edge toward -y."""
+    main_, mid, tip = MACAW[color]
+    for mat, x0, x1, y0, y1, z in ((main_, 0.0, 0.3, -0.05, 0.05, 0.0), (mid, 0.02, 0.36, 0.02, 0.12, -0.004), (tip, 0.02, 0.46, 0.08, 0.22, -0.008)):
+        sl = m.slot(mat)
+        n = 6
+        for zz, flip in ((z + 0.004, False), (z - 0.004, True)):
+            row = []
+            for k in range(n + 1):
+                t = k / n
+                x = x0 + (x1 - x0) * t
+                bow = -0.05 * math.sin(math.pi * min(1, t * 1.15)) + 0.05 * t
+                row.append((m.bm.verts.new((x, y0 + bow, zz)), m.bm.verts.new((x, y1 + bow - (y1 - y0) * 0.75 * t ** 3 + 0.02 * (k % 2), zz))))
+            for (a, b), (c, d) in zip(row, row[1:]):
+                f = m.bm.faces.new((a, c, d, b) if not flip else (b, d, c, a))
+                f.material_index = sl
+
+
+def build_zoo_birds():
+    """ZooBirds.fbx (B1545): each bird or bird part at the origin, its head toward Unity +Z (Blender -y), for
+    WorldTown.AddAnimals to copy into the zoo."""
+    clear()
+    obs = []
+    parts = [("Penguin", penguin), ("Flamingo", flamingo_body), ("FlamingoFeed", lambda m: flamingo_body(m, True)),
+             ("FlamingoNeck", flamingo_neck), ("FlamingoFeedNeck", lambda m: flamingo_neck(m, True))]
+    for c in MACAW:
+        parts += [("Macaw" + c, lambda m, c=c: macaw(m, c)), ("Macaw" + c + "Fly", lambda m, c=c: macaw(m, c, True)),
+                  ("Macaw" + c + "Wing", lambda m, c=c: macaw_wing(m, c))]
+    for name, f in parts:
+        m = Mesh(name)
+        f(m)
+        obs.append(m.finish(recalc=not name.endswith("Wing")))          # wings are two open sheets
+    export(obs, "ZooBirds", smooth=True)
+
+
 def build_swimmers():
     """Swimmers.fbx (B1427): one fish per color, a shark and a ray, each at the origin with its head toward Unity +Z
     (Blender -y), for World.TankSwimmers to copy into the tanks."""
@@ -9601,6 +10388,15 @@ def main():
             out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), power, reach)]
             if name in SHADOW_HALLS:                      # B1038: the first lamp casts soft shadows (4 GB+ devices)
                 out[name]["shadowLamp"] = True
+        out[name].pop("carsFlat", None)
+        if CARS.get(name):
+            out[name]["carsFlat"] = [round(v, 3) for x, y, z, model, yaw in CARS[name] for v in (-x, z, -y, yaw, model)]
+        out[name].pop("animalsFlat", None)
+        if BEASTS.get(name):
+            out[name]["animalsFlat"] = [round(v, 3) for x, y, z, yaw, kind, roam in BEASTS[name] for v in (-x, z, -y, -yaw, kind, roam)]
+        out[name].pop("treesFlat", None)
+        if TREES.get(name):                               # across and along only: the trunk stands on the terrain
+            out[name]["treesFlat"] = [round(v, 3) for x, y, kind, s, yaw in TREES[name] for v in (-x, -y, kind, s, yaw)]
         out[name].pop("swimFlat", None)
         if SWIM.get(name):
             # B1427: Blender (x, y, z) -> Unity local (-x, z, -y): min x and z come from the max corner's x and y
@@ -9609,6 +10405,8 @@ def main():
         print("LANDMARK", name, title, "footprint", round(w, 1), "x", round(d, 1), "height", round(h, 1))
     if not WANT or "Swimmers" in WANT:
         build_swimmers()
+    if not WANT or "ZooBirds" in WANT:
+        build_zoo_birds()
     write_sign_report()
     write_door_report()
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"
