@@ -446,7 +446,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 18, 9:04 PM:** picked the free rigged paint horse ("Horse" by henry_7, CC BY) and, as a second horse, the Akhal-Teke stallion (Animal Animator, CC BY) (B131, B132).
   _(Status: built, awaiting your check)_
 - **Dec 19, 9:25 AM:** new games start with **one starter horse**, designed in the character creator; the opening calls it Nana's horse.
-- ~~**Nov 11:** the starter breed is a **Morgan**; all colors (tan, black, brown, white, bay and similar) unlocked from the start.~~ Colors replaced by the Dec 23 nine-coat line below; the Morgan stays.
+- ~~**Nov 11:** the starter breed is a **Morgan**; all colors (tan, black, brown, white, bay and similar) unlocked from the start.~~ Colors replaced by the Dec 23 nine-coat line below; the breed is one of six since Dec 25 (B1313).
 - **Dec 19 (B226):** "Add American Saddlebreds," then "Add varied breeds in fact."
   The Saddlebred has its rack gait.
   _(Status: built, awaiting your check)_
