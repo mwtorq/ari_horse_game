@@ -5,7 +5,7 @@ namespace CityLife
     /// <summary>
     /// Something a city walker carries in their right hand (B1168): a shopping bag, a briefcase or a coffee cup. A bag
     /// or case hangs from the hooked fingers and swings with the arm; a cup is held in front of the hip with the elbow
-    /// bent and the fingers round it (B1651). Either way it stays upright and turned the way the walker faces.
+    /// bent and the fingers round it (B1653). Either way it stays upright and turned the way the walker faces.
     /// Every bone is turned to a set direction, never by an amount, so frames without animation don't add up.
     /// </summary>
     public class CityCarry : MonoBehaviour

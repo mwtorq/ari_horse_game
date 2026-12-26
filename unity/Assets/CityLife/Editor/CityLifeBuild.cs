@@ -1310,7 +1310,7 @@ namespace CityLife.EditorTools
                     cam.transform.LookAt(riderAt + Vector3.up * 1.75f);
                     Render(render, cam, dir, "city-life-rider-close.png");
                 }
-                // One walker with each thing to carry, close by from the carrying side (B1651).
+                // One walker with each thing to carry, close by from the carrying side (B1653).
                 foreach (var kind in new[] { "cup", "bag", "brief" })
                     foreach (var cw in cl.walkers)
                     {

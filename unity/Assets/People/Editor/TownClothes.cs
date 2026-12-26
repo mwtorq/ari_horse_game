@@ -81,7 +81,7 @@ namespace People.EditorTools
             return covered;
         }
 
-        /// <summary>The rider's skin under sweaters and breeches goes away while they are worn (B1652). The free models say which skin the
+        /// <summary>The rider's skin under sweaters and breeches goes away while they are worn (B1654). The free models say which skin the
         /// shirts, tees and jeans hide, but not these two, so skin came through them on a moving horse. The covered part of each piece
         /// of skin becomes a piece of its own, hidden by what covers it.</summary>
         public static void SplitSkin(GameObject go, RiderAppearance app, string folder)
