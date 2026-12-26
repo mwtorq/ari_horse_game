@@ -60,6 +60,7 @@ Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `pref
 
 | ID | Title | Status | Source | Date | Detail | Related |
 |----|-------|--------|--------|------|--------|---------|
+| B1596 | English and Western tack look different when you design your first horse | in progress (breeds thread, Dec 25) | User → coordinator | 2026-12-25 | User, 9:58 PM CST: "when you are designing your first horse the english and western tack is the same . here is an example of two real english and western tack sets. (they should not look exactly like these since these are real)". The two photos are for reference only and stay out of the repo. | B225, B267 |
 | B1585 | City Ice Rink, Bus Terminal and Canal Bridge rebuilt outside to match the other landmarks | built, awaiting your check | Interiors realism pass | 2026-12-26 | build_landmarks.py ice_outside, lm_canal_in | B1559 |
 | B1312 | Morgan's neck is too thick | built, awaiting your check | User → coordinator | 2026-12-25 | User (9:53 PM CST): "morgan neck is too thick". The neck was built a third thicker than the base horse's, close to a Friesian's; it is now 8% thicker, with a shorter, lighter mane that no longer hides it. | B481 |
 | B1592 | Profile: pigtails show as a braid | in progress (city life and hair thread, Dec 25) | User → coordinator | 2026-12-25 | User, 9:51 PM CST: "profile: pigtails are in a braid". | |

@@ -937,6 +937,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 25, 9:52 PM:** The profile's hair colors include red (B1593).
 - **Dec 25, 9:52 PM:** The rider stands higher on the profile screen, so the pants are easy to see (B1594).
+- **Dec 25, 9:58 PM:** English and Western tack are two clearly different sets when you design your first horse, modeled on the real kinds but not copies of the user's photos (B1596).
 
 ## 14. Townsfolk and people
 
