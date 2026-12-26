@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1155): in active development.
+Status as of December 25, 2026 (through PR 1167): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -189,8 +189,9 @@ Each sport has a venue out in the countryside, with a host:
 - Somewhere in the northwest a cave runs from the forest toward the sea.
 - At the back of it lies a hidden city on the sea floor that no map or overview gives away.
 - Merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
-- They can only be won over with kelp.
-- Once you own a mer-horse, Mary starts selling mer treats.
+- You can buy one there for 2,000 to 2,500 coins, or win one over with mer treats and tame it.
+- They are by far the fastest swimmers in the game.
+- The Kelp Stables sell mer treats, and once you own a mer-horse, Mary sells them too.
 
 ### The world
 - The world is a large, continuous mainland about 5.6 miles across (about 31 square miles), laid out from the user's own map, with no labels on the land.
@@ -454,7 +455,7 @@ Each sport has a venue out in the countryside, with a host:
 | Who | Where | Role |
 |---|---|---|
 | Mom | On the phone | Tells you about the farm in the opening |
-| Frank | Garden center | Seeds and gardening; buys your lettuce and herbs |
+| Frank | Garden center | Seeds, starter plants and fresh vegetables; buys everything your garden grows |
 | Rosa | Horse Sales | Sells horses from her white sale barn; her stock stands in its stalls |
 | Juan | Breeding Barn | Breeds your mares to his studs, which stand in his timber stud barn, or to your own stallions |
 | Mary | Treats | Horse treats, trail snacks, sweet feed, electrolytes, mer treats |
@@ -586,7 +587,7 @@ This is where each point stands:
 | 9 | House on the ranch, wake there daily, 24 minutes = 1 day | Built |
 | 10 | Shows: jumping, dressage, barrels, racing | Built (started by each show's host; dressage set test and freestyle) |
 | 11 | Jumping with a timing bar | Built |
-| 12 | Town shops (treats, tack, clothes, equipment, garden) and selling crops | Built (picture-card shops in town, city, villages and small towns; practice jumps and barrels at Mark's) |
+| 12 | Town shops (treats, tack, clothes, equipment, garden) and selling crops | Built (picture-card shops in town, city, villages and small towns; practice jumps and barrels at Mark's; 61 kinds of plants to grow and sell from Frank's) |
 | 13 | Free water, hay and grain; horses must eat and drink | Built |
 | 14 | Pasture turnout | Built |
 | 15 | Trailer to far shows | Built (truck and two-horse trailer from Mark's) |
@@ -596,7 +597,7 @@ This is where each point stands:
 | 19 | Shows at places on the map | Built |
 | 20 | One daily favor per townsperson | Built |
 | 21 | Up to 50 levels | Built |
-| 22 | Breeding better horses costs more | Built (foals mix their parents' talents and looks) |
+| 22 | Breeding better horses costs more | Built (foals mix their parents' talents and looks, every foal is different, and every horse keeps a family record) |
 | 23 | Map unlocks as you explore | Built (fog of war) |
 | 24 | Forests, cave, mine, beaches, town, farms | Built (no apartments, by the user's rule) |
 | 25 | Farm crops that grow | Built |
@@ -737,7 +738,14 @@ Use those only for testing a branch.
   - In winter, footprints and hoof prints show in the snow, in both looks.
   - The tundra keeps its snow all year.
 - **Kitchen garden:** six raised beds in the picket-fenced yard.
-  - Buy carrot or lettuce seeds and a watering can at the garden center, plant, water once a day from the pump, and harvest carrots (horse treats) or lettuce to sell.
+  - Buy seeds or half-grown starter plants and a watering can at the garden center, plant, and water once a day from the pump.
+  - 61 kinds grow in it: 29 vegetables, 6 berries and melons, 11 herbs, 13 flowers, and oats and alfalfa for the horses.
+  - Every kind has its own plants in the beds, with the tomatoes, pumpkins or blooms showing when it is ready to pick.
+  - Sweet corn stands on slim, jointed stalks with its ears in their husks, and sunflowers carry leaves from the soil to the bloom.
+  - Each takes its own time, from two watered days for radishes to six for watermelons.
+  - An empty bed's Plant button opens a page of picture cards with the seeds and starters in your bag.
+  - Harvests go in your bag: sell them, set them out at the farm stand, eat many of them for some breath back, or feed the ones that are safe for horses to a horse.
+  - Beside Frank, one Sell harvest button sells every garden crop you carry.
   - Extras: a rake, nutrients, and fast-grow and big-grow elixirs for faster or bigger crops.
 - **Push reel mower** (10 coins at Mark's): mow tall grass and wildflowers to lawn for a little XP and bundles of cut grass.
   - With a mower in your bag, **Mow** and **Stop mowing** are on the three-dot list while you are on foot, so the main screen stays clear.
@@ -823,12 +831,17 @@ Use those only for testing a branch.
   - You are told two game hours before, so you can go to the stall and watch.
   - The mare lies down in the straw, the newborn appears behind her, and it finds its feet on the third try and goes to nurse.
   - If you sleep through it, the foal is standing beside its mother in the morning.
-  - Foals look like both parents: the coat follows real coat genes (two chestnuts always have a chestnut foal), often with a parent's own markings, and size, barrel, neck and legs fall between the two breeds.
+  - Foals look like both parents: the coat follows real coat genes (two chestnuts always have a chestnut foal), and size, barrel, neck and legs fall between the two breeds.
+  - No two foals look the same, even from the same two parents: each has its own white on the face and on each leg, its own shade of coat and mane, its own pinto patches or Appaloosa spots, and its own build.
+  - How much white a foal has follows its parents.
   - It stays a foal for 2 game days, with long legs and a big head, beside its mother.
   - In those days it needs extra care on its own care button: milk about twice a day, a daily check and fresh straw.
   - A well-kept foal grows up a little more talented.
   - Then it is grown, can be ridden, and moves to a free stall, or lives out in the pasture until one is free.
   - Its talents mix its parents', with a little luck either way.
+- **Family records**: press Family beside a horse in the Horses list to see its mother, father, grandparents and every foal it has had.
+  - The record stays when a horse is sold, and a relative's name opens that horse's own page.
+  - A horse you bought, tamed or started with begins its own line, because its parents aren't known.
 - **Wild herds** of 5 to 10 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
   - A herd of eight lives out on Wild Horse Flats and drifts across it; it is put down only once its land has loaded, so it costs no memory while you are far away.
   - Stroke one about ten times and it trusts you; feeding it gets you there sooner: hay or grain from your arms or your bag (the hay flakes and grain scoops you pack at the barn), and a treat most of all.
@@ -859,7 +872,11 @@ Use those only for testing a branch.
   - Driving plays an engine and road sound that rises with speed, and the truck stops at trees instead of driving through them.
 - **Mer-horses:** three mer-horses (sea-green, silver-blue and pearl, with a pearly spiral horn, a mermaid fluke for a tail and four horse legs) live only in the hidden sea city.
   The pearl one is near white all over, with a soft gray sheen along its back.
-  - They refuse hay and land treats; win them over with kelp from the city's kelp beds or mer treats.
+  - They refuse hay and land treats.
+  - Three more stand for sale in the stalls of the Kelp Stables, one of each color: sea-green for 2,000 coins, silver-blue for 2,250 and pearl for 2,500.
+  - To tame a wild one, grow its bond first: ten mer treats (six for 30 coins at the Kelp Stables) fill it, while strokes and kelp from the kelp beds only make a start.
+  - The bond is saved, so you can come back and carry on, and once it is full the mer-horse lets you ride.
+  - They are very fast swimmers: a mer-horse gallops through the sea city at about 38 mph, where any other horse keeps to a trot under water.
 
 ### Riding
 - **Controls:** one finger moves you (and steers while riding); two fingers move the camera.
@@ -1002,7 +1019,8 @@ Use those only for testing a branch.
     for gems, golden oats and champion's tonic.
   - **Gary's Tack Shop:** saddles, bridles, pads, halter, a soft brush, and four show sets you ride in from the bag (jumping: wider clean-jump window; barrel: quicker turns; dressage: +3 test points; racing: 5% faster gallop); for gems, the champion show set with all four.
   - **Mark's Equipment:** repair supplies, mower, pickaxe, hatchet, scuba set, practice jumps and practice barrels for the practice arena, barn yard lights, comfort stall mats, automatic waterers, auto-care machine, truck and trailer; for gems, a diamond pickaxe.
-  - **Frank's Garden Center:** carrots, seeds, watering can, rake, growing aids and hay bales; for gems, an everbloom pack.
+  - **Frank's Garden Center:** well over a hundred things in sections: seeds for 61 kinds of vegetables, fruit, herbs, flowers and horse feed, half-grown starter plants, fresh vegetables and fruit, carrots for horses, a watering can, a rake, growing aids and hay bales; for gems, an everbloom pack.
+    - His shelves, tables, windows and porch are stocked with the same plants: potted herbs and flowers, vegetable starters, crates of vegetables, racks of seed packets, and pumpkins and watermelons on a pallet.
   - **Ray's Clothing**, **Rosa's Horse Sales** and **Juan's Breeding Barn** (see Rider and Horses).
   - In the city and the villages: Nora's Clothing, Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, the City Horse Market, Greta's General Store and Diego's Trading Post;
     the eleven small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, Tess's General Store and Milo's Cafe in Sagebrush, and Hal's Fish Market and Opal's General Store in Westport).
@@ -1296,6 +1314,7 @@ Use those only for testing a branch.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
 - **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.
+  - The coins, gems and level at the top of the screen hide behind an open panel too, and the build fails if any screen draws over another screen's panel (B1519).
   - That holds for the Horses list, Training and the world map too, and the Menu button hides with the rest (B1441).
   - The Tasks list scrolls above its Close button, so Close never covers its last lines (B1442).
   - The Memory page has a solid backdrop, readable words and full-size leather buttons on every phone, and names the system it runs on (B1448).

@@ -19,6 +19,34 @@ namespace Ranch.EditorTools
             var panels = HorseChapter.UiLook.EditorTools.HudShots.Panels;
             panels.RemoveAll(p => p.name == "horses");
             panels.Add(("horses", on => Show(on)));
+            panels.RemoveAll(p => p.name == "family");
+            panels.Add(("family", on => Family(on)));
+        }
+
+        /// <summary>The family page (B1532) of the first horse in the list, with a made-up family: hud-family-DEVICE.png.</summary>
+        static void Family(bool on)
+        {
+            Backlog.Lineage.Still = null;
+            Show(on);
+            var player = UnityEngine.Object.FindFirstObjectByType<RanchPlayer>();
+            var list = player != null ? player.GetComponent<Market.HorseList>() : null;
+            var owned = on && list != null ? Market.HorseList.Owned() : null;
+            if (owned == null || owned.Count == 0) return;
+            string key = owned[0].gameObject.name;
+            var all = new System.Collections.Generic.Dictionary<string, Backlog.Lineage.Kin>();
+            void Add(string k, string name, string breed, string coat, string sex, string dam = "", string sire = "", int day = 0) =>
+                all[k] = new Backlog.Lineage.Kin { key = k, name = name, breed = breed, coat = coat, sex = sex, dam = dam, sire = sire, day = day };
+            Add(key, "Juniper", "Quarter Horse and Morgan cross", "chestnut", "mare", "m", "stud:Copper Creek:Morgan", 21);
+            Add("m", "Clover", "Quarter Horse", "sorrel", "mare", "mm", "stud:Big Sky:Quarter Horse", 9);
+            Add("stud:Copper Creek:Morgan", "Copper Creek", "Morgan", "bay", "stallion");
+            Add("mm", "Old Biscuit", "Mustang", "grulla", "mare");
+            Add("stud:Big Sky:Quarter Horse", "Big Sky", "Quarter Horse", "palomino", "stallion");
+            Add("stud:Northwind:Tennessee Walking Horse", "Northwind", "Tennessee Walking Horse", "black", "stallion");
+            Add("c1", "Pepper", "Quarter Horse and Tennessee Walking Horse cross", "bay", "stallion", key, "stud:Northwind:Tennessee Walking Horse", 30);
+            Add("c2", "Ginger", "Quarter Horse and Tennessee Walking Horse cross", "chestnut", "mare", key, "stud:Northwind:Tennessee Walking Horse", 38);
+            Add("c3", "Chestnut filly", "Quarter Horse and Morgan cross", "chestnut", "filly", key, "stud:Copper Creek:Morgan", 44);
+            Backlog.Lineage.Still = all;
+            list.FamilyForStill(key);
         }
 
         static void Show(bool on)

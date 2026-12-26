@@ -88,15 +88,13 @@ namespace Economy
             },
             ["Frank"] = new[]
             {
-                C("Seeds and treats", "haybale", "Bale of hay, delivered", "a bale of hay taken straight to the hay stack in your barn", 10),
-                C("Seeds and treats", "treat", "Bunch of carrots", "3 treats for a horse", 12, 3),
-                C("Seeds and treats", "seed_carrot", "Carrot seeds", "plants one garden bed; 3 watered days to 4 carrots (horse treats)", 6),
-                C("Seeds and treats", "seed_lettuce", "Lettuce seeds", "plants one garden bed; 2 watered days to 6 heads Frank buys", 8),
-                C("Garden tools", "can", "Watering can", "waters 6 garden beds; fill it at the pump", 15, keeps: true),
-                C("Garden tools", "rake", "Garden rake", "rake an empty bed before planting: one more of every crop from it", 18, keeps: true),
-                C("Growing aids", "nutrients", "Plant nutrients", "3 doses: feed a planted bed for two more of its crop", 12, 3),
-                C("Growing aids", "fastgrow", "Fast-grow elixir", "a planted bed grows a stage at once", 25),
-                C("Growing aids", "biggrow", "Bigger-plant elixir", "a planted bed grows big plants: twice the crop", 30, 1, 3),
+                C("Horse feed", "haybale", "Bale of hay, delivered", "a bale of hay taken straight to the hay stack in your barn", 10),
+                C("Horse feed", "treat", "Bunch of carrots", "3 treats for a horse", 12, 3),
+                C("Tools", "can", "Watering can", "waters 6 garden beds; fill it at the pump", 15, keeps: true),
+                C("Tools", "rake", "Garden rake", "rake an empty bed before planting: one more of every crop from it", 18, keeps: true),
+                C("Tools", "nutrients", "Plant nutrients", "3 doses: feed a planted bed for two more of its crop", 12, 3),
+                C("Tools", "fastgrow", "Fast-grow elixir", "a planted bed grows a day at once", 25),
+                C("Tools", "biggrow", "Bigger-plant elixir", "a planted bed grows big plants: twice the crop", 30, 1, 3),
                 G("Gem garden", "fastgrow", "Everbloom pack", "3 fast-grow elixirs", 2, 3),
             },
         };
@@ -115,6 +113,9 @@ namespace Economy
 
         static Store()
         {
+            var frank = new List<Entry>(Plants.ForSale());                   // B1508: seeds, starter plants and fresh food
+            frank.AddRange(Lists["Frank"]);
+            Lists["Frank"] = frank.ToArray();
             Lists["Owen"] = Lists["Gary"];
             Lists["Ida"] = Pick("Mary", "treat", "carrot", "sugar", "sweetfeed", "electrolytes", "powergrain", "mash", "springwater", "calmtea", "gallop", "springstep", "goldenoats", "tonic");
             Lists["Leo"] = new[]
@@ -220,6 +221,7 @@ namespace Economy
         Vector3 openedAt;
         Vector2 scroll;
         int page;
+        string aisle;                    // a long list is shown one section at a time (B1508)
         string said = "";
         float saidUntil;
         GUIStyle label, small, button, title, tabOn;
@@ -239,11 +241,15 @@ namespace Economy
 
         bool Over(Vector2 gui) => shop != null;
 
+        /// <summary>CI stills: opens a shop's screen at one tab and section, or closes it with no name.</summary>
+        public void ForStill(string name, int tab = 0, string aisle = null) { shop = name; this.tab = tab; this.aisle = aisle; page = 0; said = ""; }
+
         void Open(string name)
         {
             shop = name;
             tab = 0;
             page = 0;
+            aisle = null;
             scroll = Vector2.zero;
             said = "";
             openedAt = transform.position;
@@ -315,7 +321,7 @@ namespace Economy
             for (int i = 0; i < tabs.Length; i++)
             {
                 GUI.color = i == tab ? Color.white : new Color(1f, 1f, 1f, 0.7f);
-                if (Ranch.RanchHud.Button(new Rect(tx + i * tw, y, tw - u * 0.3f, u * 2f), tabs[i], i == tab ? tabOn : button)) { tab = i; scroll = Vector2.zero; page = 0; }
+                if (Ranch.RanchHud.Button(new Rect(tx + i * tw, y, tw - u * 0.3f, u * 2f), tabs[i], i == tab ? tabOn : button)) { tab = i; scroll = Vector2.zero; page = 0; aisle = null; }
             }
             GUI.color = Color.white;
             y += u * 2.5f;
@@ -350,6 +356,7 @@ namespace Economy
                     : "Nothing here is sold for coins. Look on the Gems tab.", title);
                 return;
             }
+            top += Aisles(new Rect(view.x, view.y + top, view.width, u * 2f), items, u);
             Cards.Layout(false, out int cols, out int rows);
             int per = cols * rows;
             var area = new Rect(view.x, view.y + top, view.width, view.height - top - u * 2.4f);
@@ -360,12 +367,36 @@ namespace Economy
                 bool owned = Owned(e), locked = e.level > 0 && RanchWallet.Level < e.level;
                 bool afford = e.gems > 0 ? RanchWallet.Gems >= e.gems : RanchWallet.Coins >= e.price;
                 int have = RanchWallet.Count(e.id);
-                string line = e.section + (!e.keeps && have > 0 && e.id != "snack" && e.boost == 0 && e.id != "haybale" ? $"\nYou have {have}" : e.pack > 1 ? $"\nPack of {e.pack}" : "");
+                string line = (aisle != null ? "" : e.section) + (!e.keeps && have > 0 && e.id != "snack" && e.boost == 0 && e.id != "haybale" ? $"\nYou have {have}" : e.pack > 1 ? $"\nPack of {e.pack}" : "");
+                line = line.TrimStart();
                 string cost = e.gems > 0 ? $"{e.gems} gem{(e.gems > 1 ? "s" : "")}" : $"{e.price} coins";
                 var cell = Cards.Cell(area, i - page * per, cols, rows);
-                if (Ranch.RanchHud.Button(new Rect(cell.x, cell.y, cell.width, cell.height * 0.75f), GUIContent.none, GUIStyle.none)) Say($"{e.name}: {e.what}.", 8f);
+                if (Ranch.RanchHud.Button(Cards.Picture(cell, line, cost, u), GUIContent.none, GUIStyle.none)) Say($"{e.name}: {e.what}.", 8f);
                 if (Cards.Draw(cell, Ribbons.Icon(e.id), e.name, line, owned ? "Owned" : locked ? $"Level {e.level}" : cost, !owned && !locked && afford, u)) Buy(e);
             }
+        }
+
+        /// <summary>A long list (Frank's has over a hundred things) gets a row of buttons, one for each section, and keeps
+        /// only the chosen section in the list. Returns the height the buttons took.</summary>
+        float Aisles(Rect at, List<Entry> items, int u)
+        {
+            if (items.Count <= 30) return 0f;
+            var names = new List<string>();
+            foreach (var e in items) if (!names.Contains(e.section)) names.Add(e.section);
+            if (aisle == null || !names.Contains(aisle)) aisle = names[0];
+            int across = RanchHud.Narrow ? 4 : 8, lines = (names.Count + across - 1) / across;
+            float gap = u * 0.3f, w = (at.width - gap * (across - 1)) / across;
+            string pick = aisle;
+            for (int i = 0; i < names.Count; i++)
+            {
+                bool on = names[i] == aisle;
+                GUI.color = on ? Color.white : new Color(1f, 1f, 1f, 0.7f);
+                if (Ranch.RanchHud.Button(new Rect(at.x + (i % across) * (w + gap), at.y + (i / across) * (at.height + gap), w, at.height), names[i], on ? tabOn : button)) pick = names[i];
+            }
+            GUI.color = Color.white;
+            if (pick != aisle) { aisle = pick; page = 0; }
+            items.RemoveAll(e => e.section != aisle);
+            return lines * (at.height + gap) + gap;
         }
 
         static List<Goods.Item> SellList(string shop)
@@ -384,12 +415,11 @@ namespace Economy
         void DrawSell(Rect view, int u)
         {
             var items = SellList(shop);
-            var names = new List<string>();
-            foreach (var it in Goods.All) if (Goods.Buys(shop, it)) names.Add(it.plural);
+            string buys = Goods.BuyWords(shop);
             float top = u * 1.5f;
             Ranch.RanchHud.Label(new Rect(view.x, view.y, view.width, top), items.Count == 0
-                ? $"You have nothing {Owner(shop)} buys right now. {Owner(shop)} buys {string.Join(", ", names)}."
-                : $"{Owner(shop)} buys {string.Join(", ", names)}. Tap a picture to sell one.", small);
+                ? $"You have nothing {Owner(shop)} buys right now. {Owner(shop)} buys {buys}."
+                : $"{Owner(shop)} buys {buys}. Tap a picture to sell one.", small);
             Cards.Layout(false, out int cols, out int rows);
             int per = cols * rows;
             var area = new Rect(view.x, view.y + top, view.width, view.height - top - u * 2.4f);
@@ -399,7 +429,7 @@ namespace Economy
                 var it = items[i];
                 int n = Goods.Count(it.id);
                 var cell = Cards.Cell(area, i - page * per, cols, rows);
-                if (Ranch.RanchHud.Button(new Rect(cell.x, cell.y, cell.width, cell.height * 0.75f), GUIContent.none, GUIStyle.none)) { Sell(it, 1); continue; }
+                if (Ranch.RanchHud.Button(Cards.Picture(cell, "coins", "Sell", u), GUIContent.none, GUIStyle.none)) { Sell(it, 1); continue; }
                 if (Cards.Draw(cell, Ribbons.Icon(it.id), $"{n} {Goods.Name(it, n)}", $"{it.sell} coins each", n > 1 ? $"Sell all  +{it.sell * n}" : $"Sell  +{it.sell}", true, u)) Sell(it, n);
             }
         }
@@ -429,6 +459,7 @@ namespace Economy
             RanchWallet.Add(e.id, e.pack);
             string tip = e.id == "practicejumps" || e.id == "practicebarrels" ? "  Put them up with the buttons at your practice arena."
                 : e.id == "lights" ? "  The lamps come on at dusk."
+                : Plants.IsSowable(e.id) ? "  Plant it in a garden bed in front of your ranch house."
                 : Kit.IsSet(e.id) ? "  Open your bag and pick Ride in it." : "";
             Say("Bought: " + e.name + "." + tip);
         }

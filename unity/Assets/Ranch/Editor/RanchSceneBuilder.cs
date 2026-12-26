@@ -1085,8 +1085,10 @@ namespace Ranch.EditorTools
                 }
                 case "garden":
                 {
-                    // Kitchen garden (Tools/blender/build_garden.py, backlog B247): six raised beds in two rows. Each
-                    // bed gets a carrot crop and a lettuce crop, hidden until planted (Backlog.Garden shows and grows them).
+                    // Kitchen garden (Tools/blender/build_garden.py, backlog B247): six raised beds in two rows. What
+                    // grows in them is loaded when it is planted (Backlog.Garden, Backlog.GardenPlants; B1508).
+                    if (Materials.TryGetValue("garden_plants", out var plantLook)) go.AddComponent<Backlog.GardenPlants>().look = plantLook;
+                    else Debug.LogWarning("[Ranch] garden: no garden_plants material, the beds will grow without their look");
                     float low = float.MaxValue;
                     foreach (float x in new[] { -2.3f, 0f, 2.3f })
                         foreach (float z in new[] { -1.05f, 1.05f })
@@ -1102,15 +1104,6 @@ namespace Ranch.EditorTools
                             var col = go.AddComponent<BoxCollider>();
                             col.center = new Vector3(-bx, 0.225f, -by);
                             col.size = new Vector3(1.26f, 0.45f, 0.48f);
-                            foreach (var crop in new[] { "GardenCarrots", "GardenLettuce" })
-                            {
-                                if (!File.Exists(Path.GetFullPath($"{Art}/Models/{crop}.fbx"))) continue;
-                                var c = (GameObject)PrefabUtility.InstantiatePrefab(Prefab(crop), bed);
-                                c.name = crop;
-                                c.transform.localPosition = Vector3.zero;
-                                c.transform.localRotation = Quaternion.identity;
-                                c.SetActive(false);
-                            }
                         }
                     int cleared = ClearGroundCover(holder, 2.6f, 1.35f, 0.35f);
                     Debug.Log($"[Ranch] garden: {n} beds, ground cover cleared in {cleared} cells");

@@ -175,7 +175,7 @@ namespace Economy
             scroll = Ranch.RanchHud.BeginScroll(view, scroll, new Rect(0, 0, view.width, Mathf.Max(view.height, rows.Count * row)));
             float w = view.width - 20f, ly = 0f;
             if (rows.Count == 0)
-                Ranch.RanchHud.Label(new Rect(0, 0, w, row * 2f), "Nothing to sell yet. Grow lettuce, or gather firewood, herbs, mushrooms, shells and crystals, and set them out here.", small);
+                Ranch.RanchHud.Label(new Rect(0, 0, w, row * 2f), "Nothing to sell yet. Grow something in your garden, or gather firewood, herbs, mushrooms, shells and crystals, and set them out here.", small);
             foreach (var it in rows)
             {
                 int on = Stock(it.id), have = Goods.Count(it.id);

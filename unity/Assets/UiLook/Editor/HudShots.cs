@@ -189,6 +189,43 @@ namespace HorseChapter.UiLook.EditorTools
             return a;
         }
 
+        // Each screen's GUI.depth as it last set it.
+        static readonly Dictionary<int, int> depthOf = new Dictionary<int, int>();
+
+        // The scene's screens in the order the game runs them: drawing goes back to front, layout and taps front to
+        // back. Screens at the same depth come in no set order in the game, so the one with the open panel is drawn
+        // first here, the worst case: anything at its depth then lands on top of it, as the coins, gems and level
+        // did on the Memory page (user, Dec 25 2026: "Memory page still has circle and diamond from stats").
+        static List<(MonoBehaviour mb, MethodInfo m)> Screens(bool drawing)
+        {
+            var list = new List<(MonoBehaviour mb, MethodInfo m)>();
+            foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            {
+                if (mb == null || !mb.isActiveAndEnabled) continue;
+                var m = mb.GetType().GetMethod("OnGUI", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (m != null && m.GetParameters().Length == 0) list.Add((mb, m));
+            }
+            int At(MonoBehaviour mb) => depthOf.TryGetValue(mb.GetInstanceID(), out int d) ? d : 0;
+            int Order(MonoBehaviour mb) => (drawing ? -At(mb) : At(mb)) * 2 + (HudSpace.PanelDrawers.Contains(mb.GetInstanceID()) ? 0 : 1);
+            list.Sort((a, b) => Order(a.mb).CompareTo(Order(b.mb)));
+            return list;
+        }
+
+        static void Draw(MonoBehaviour mb, MethodInfo m, bool panelStill)
+        {
+            GUI.depth = 0;
+            HudSpace.Drawer = panelStill ? mb.GetInstanceID() : 0;
+            HudSpace.DrawerName = mb.GetType().Name;
+            try { m.Invoke(mb, null); }
+            finally
+            {
+                if (mb != null) depthOf[mb.GetInstanceID()] = GUI.depth;
+                HudSpace.Drawer = 0;
+                GUI.matrix = Matrix4x4.identity;
+                GUI.color = Color.white;
+            }
+        }
+
         static void One(Camera cam, int w, int h, bool talk, string path, bool demo = true)
         {
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
@@ -232,20 +269,15 @@ namespace HorseChapter.UiLook.EditorTools
                     layoutPass = p == 0;
                     Event.current = new Event { type = layoutPass ? EventType.Layout : EventType.Repaint, mousePosition = new Vector2(-100, -100) };
                     if (!layoutPass) { HudSpace.NextPass(); calls = 0; fails = 0; firstFail = ""; }
-                    foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+                    foreach (var (mb, m) in Screens(!layoutPass))
                     {
-                        if (mb == null || !mb.isActiveAndEnabled) continue;
-                        var m = mb.GetType().GetMethod("OnGUI", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                        if (m == null || m.GetParameters().Length != 0) continue;
                         calls++;
-                        try { m.Invoke(mb, null); }
+                        try { Draw(mb, m, !demo); }
                         catch (Exception e)
                         {
                             fails++;
                             if (firstFail.Length == 0) firstFail = mb.GetType().Name + ": " + (e.InnerException ?? e).Message;
                         }
-                        GUI.matrix = Matrix4x4.identity;
-                        GUI.color = Color.white;
                     }
                     capDevice = Path.GetFileNameWithoutExtension(path);
                     if (demo && !noDemo) Demo(talk, cam);
@@ -258,16 +290,11 @@ namespace HorseChapter.UiLook.EditorTools
                     Ranch.RanchHud.TestPointer = at;
                     if (type != EventType.Repaint && type != EventType.Layout) HudSpace.ForgetDrawn();      // the harder case: the page changed since it was drawn
                     var sent = Event.current;
-                    foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+                    foreach (var (mb, m) in Screens(type == EventType.Repaint))
                     {
-                        if (mb == null || !mb.isActiveAndEnabled) continue;
-                        var m = mb.GetType().GetMethod("OnGUI", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                        if (m == null || m.GetParameters().Length != 0) continue;
                         var before = sent.type;
-                        try { m.Invoke(mb, null); } catch (Exception e) { Debug.Log($"[HUD] tap trace: {mb.GetType().Name} threw {(e.InnerException ?? e).Message}"); }
+                        try { Draw(mb, m, false); } catch (Exception e) { Debug.Log($"[HUD] tap trace: {mb.GetType().Name} threw {(e.InnerException ?? e).Message}"); }
                         if (before != EventType.Used && sent.type == EventType.Used && type != EventType.Layout) Debug.Log($"[HUD] tap trace {tapWhere}: {type} used by {mb.GetType().Name}");
-                        GUI.matrix = Matrix4x4.identity;
-                        GUI.color = Color.white;
                     }
                 });
             }
