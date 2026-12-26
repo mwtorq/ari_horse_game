@@ -317,8 +317,9 @@ def start_box():
     m.box("t_iron", (0, -h, 3.02), (2.9, 0.05, 0.62))
     m.box("t_white", (0, -h, 3.02), (2.82, 0.07, 0.54))
     m.box("t_white", (0, -h, 2.7), (2 * h, 0.07, 0.07))
-    lettering(m, "START", 0, -h - 0.036, 3.02, 0.36, "t_iron")
-    lettering(m, "START", 0, -h + 0.036, 3.02, 0.36, "t_iron", back=True)
+    # well clear of the board: the import packs positions to a few mm on a model this big, which buried the words
+    lettering(m, "START", 0, -h - 0.055, 3.02, 0.36, "t_iron")
+    lettering(m, "START", 0, -h + 0.055, 3.02, 0.36, "t_iron", back=True)
     return m
 
 
@@ -331,8 +332,8 @@ def finish_arch():
         m.poly(cloth, [(x, 0, 2.9), (x + s * 0.65, 0.04, 3.18), (x, 0, 3.45)])
     m.box("t_iron", (0, 0, 3.12), (6.3, 0.05, 0.66))
     m.box("t_white", (0, 0, 3.12), (6.24, 0.07, 0.58))
-    lettering(m, "FINISH", 0, -0.036, 3.12, 0.4, "t_iron")
-    lettering(m, "FINISH", 0, 0.036, 3.12, 0.4, "t_iron", back=True)
+    lettering(m, "FINISH", 0, -0.055, 3.12, 0.4, "t_iron")
+    lettering(m, "FINISH", 0, 0.055, 3.12, 0.4, "t_iron", back=True)
     return m
 
 
