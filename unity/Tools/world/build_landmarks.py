@@ -14835,10 +14835,11 @@ def lm_obstower_in(m):
     desk(m, -4.2, -4.0, 1.2, w=1.8, d=0.7, h=1.05, mat="t_red", top="t_white", screens=1)
     m.box("t_wood", (4.6, 1.0, 1.75), (0.6, 3.0, 1.1))
     shelves(m, 6.4, 1.0, 1.2, w=2.6, h=2.0, axis='y', seed=441, n=3)
-    for sx in (-1, 1):                                                    # brass posts and rope lining the way in
-        for k in range(3):
-            m.cyl("g_gold", (sx * 1.4, -7.0 + k * 1.0, 1.2), 0.04, 0.95, sides=6)
+    for sx in (-1, 1):                                                    # brass posts and rope lining the way in; they stop
+        # 1.8 m short of the lift shaft, or they fence people off from the hall (build 3414's enter check)
         for k in range(2):
+            m.cyl("g_gold", (sx * 1.4, -7.0 + k * 1.0, 1.2), 0.04, 0.95, sides=6)
+        for k in range(1):
             m.beam("t_red", (sx * 1.4, -7.0 + k * 1.0, 2.05), (sx * 1.4, -6.0 + k * 1.0, 2.05), 0.03)
     for k in range(6):                                                    # photos of the view round the shaft
         a = math.pi * (0.15 + 0.7 * k / 5)
