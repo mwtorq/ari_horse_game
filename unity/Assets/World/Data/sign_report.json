@@ -13,6 +13,16 @@
   },
   {
    "model": "LM_Aquarium",
+   "text": "DELIVERIES",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.26,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LM_Aquarium",
    "text": "OCEAN TUNNEL",
    "ink": "t_blue",
    "back": "lamp_glass",
@@ -103,12 +113,52 @@
   },
   {
    "model": "LM_Cinema",
+   "text": "EXIT",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "EXIT",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_Cinema",
    "text": "MAJESTIC",
    "ink": "lamp_bulb",
    "back": "t_red",
    "hgt": 1.05,
    "turned": false,
    "contrast": 6.79
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "MAJESTIC",
+   "ink": "t_wall_cream",
+   "back": "t_porch_red",
+   "hgt": 1.15,
+   "turned": false,
+   "blocked": false,
+   "contrast": 0.0
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "MOVING PICTURES",
+   "ink": "t_wall_cream",
+   "back": "t_porch_red",
+   "hgt": 0.48,
+   "turned": false,
+   "blocked": false,
+   "contrast": 0.0
   },
   {
    "model": "LM_Cinema",
@@ -139,6 +189,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 6.39
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "SCENERY",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.26,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
   },
   {
    "model": "LM_Cinema",
@@ -379,6 +439,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 4.93
+  },
+  {
+   "model": "LM_FerrisWheel",
+   "text": "CITY WHEEL",
+   "ink": "t_white",
+   "back": "t_porch_red",
+   "hgt": 0.62,
+   "turned": false,
+   "blocked": false,
+   "contrast": 8.44
   },
   {
    "model": "LM_FerrisWheel",
@@ -633,22 +703,22 @@
   {
    "model": "LM_HorsePlaza",
    "text": "AND RIDER",
-   "ink": "g_black",
-   "back": "t_goldleaf",
-   "hgt": 0.2,
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.27,
    "turned": false,
    "blocked": false,
-   "contrast": 10.58
+   "contrast": 9.35
   },
   {
    "model": "LM_HorsePlaza",
    "text": "FOR EVERY HORSE",
-   "ink": "g_black",
-   "back": "t_goldleaf",
-   "hgt": 0.2,
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.27,
    "turned": false,
    "blocked": false,
-   "contrast": 10.58
+   "contrast": 9.35
   },
   {
    "model": "LM_HotelTower",

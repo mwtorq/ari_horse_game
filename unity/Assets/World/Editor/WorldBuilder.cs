@@ -1018,6 +1018,10 @@ namespace World.EditorTools
                     ("world-city-station-train", new Vector2(3920.0f, 3101.6f), new Vector2(3902.0f, 3112.0f), 3.0f),   // B1618: the train at platform one
                     ("world-city-tvtower", new Vector2(2794.0f, 3758.0f), new Vector2(2784.0f, 3784.0f), 3.0f),   // B1621
                     ("world-city-hospital-back", new Vector2(3722.0f, 2938.0f), new Vector2(3746.0f, 2964.0f), 4.0f),
+                    ("world-city-horse-plaza", new Vector2(3140.0f, 3088.0f), new Vector2(3154.0f, 3054.0f), 3.0f),   // B1622
+                    ("world-city-wheel-foot", new Vector2(3806.0f, 3764.0f), new Vector2(3820.0f, 3794.0f), 3.5f),   // B1622
+                    ("world-city-cinema-back", new Vector2(3544.0f, 2932.0f), new Vector2(3524.0f, 2964.0f), 6.0f),   // B1622
+                    ("world-city-aquarium-back", new Vector2(3944.0f, 3766.0f), new Vector2(3968.0f, 3734.0f), 5.0f),   // B1622
                     ("world-city-station-platform", new Vector2(3884.0f, 3114.6f), new Vector2(3908.0f, 3109.5f), 2.8f),
                     ("world-city-mall-front", new Vector2(4010.0f, 3888.0f), new Vector2(4034.0f, 3922.0f), 3.0f),
                     ("world-city-convention", new Vector2(4146.0f, 3324.0f), new Vector2(4116.0f, 3298.0f), 3.0f),

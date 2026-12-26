@@ -39,7 +39,7 @@ CLOCKS = []          # (model, centre, normal axis, radius) for the dial UVs
 
 
 # ------------------------------------------------------------------ parts
-def loading_bay(m, x, yb, w=9.0, h=5.0, z=0.0, stone="t_ashlar", door="t_green", sign="DELIVERIES"):
+def loading_bay(m, x, yb, w=9.0, h=5.0, z=0.0, stone="t_ashlar", door="t_green", sign="DELIVERIES", posts=True):
     """A shallow stone bay on a blank back wall that faces +y at yb (B1621): a roller door, a service door, a name board,
     a rain pipe, two bins and a bollard each side of the lorry door."""
     f = yb + 1.3
@@ -52,7 +52,8 @@ def loading_bay(m, x, yb, w=9.0, h=5.0, z=0.0, stone="t_ashlar", door="t_green",
     text(m, sign, x + w * 0.31, f + 0.12, z + 3.35, 0.26, "g_gold", depth=0.02, yaw=math.pi, font="germania")
     downpipe(m, x + w / 2 - 0.35, f, h)
     for e in (-1, 1):
-        m.cyl("g_gold", (x - w * 0.2 + e * 2.15, f + 0.7, z), 0.11, 0.95, sides=12)
+        if posts:
+            m.cyl("g_gold", (x - w * 0.2 + e * 2.15, f + 0.7, z), 0.11, 0.95, sides=12)
         m.box("t_green", (x + w / 2 + 0.9 + 0.55 * (1 + e), yb + 0.75, z + 0.62), (0.95, 0.9, 1.15))
         m.box("t_iron", (x + w / 2 + 0.9 + 0.55 * (1 + e), yb + 0.77, z + 1.24), (1.0, 0.98, 0.09))
 
@@ -2760,6 +2761,23 @@ def aquarium(m):
         pts += [(w / 2 - 3 - (w - 6) * q / 10, zz(0.55 + 0.45 * math.sin(math.pi * q / 10))) for q in range(1, 10)]
         pts += [(-w / 2 + 3, zz(0.55))]
         m.prism("c_fac_glass" if k % 3 else "t_white", pts, 'y', y0_, y1_)
+    # the back and sides (B1622: a plain glass box): a tiled foot, white fins, a wave band and the keepers' doors
+    for s_ in (-1, 1):
+        m.box("m_mosaic", (s_ * 23.1, 0.7, 1.35), (0.24, 36.6, 1.1))
+        m.box("t_white", (s_ * 23.12, 0.7, 1.95), (0.36, 36.7, 0.12))
+        for k in range(10):
+            m.box("t_white", (s_ * 23.16, -17.0 + k * 4.0, 4.4), (0.36, 0.2, 6.6))
+    m.box("m_mosaic", (0, 19.1, 1.35), (46.2, 0.24, 1.1))
+    m.box("t_white", (0, 19.12, 1.95), (46.4, 0.36, 0.12))
+    for k in range(12):
+        m.box("t_white", (-23.0 + k * 46.0 / 11, 19.16, 4.4), (0.2, 0.36, 6.6))
+    for mt, z_, amp, y_, ph in (("t_blue", 6.5, 0.35, 19.3, 0.0), ("m_mosaic", 6.1, 0.3, 19.36, 1.2), ("t_white", 5.7, 0.22, 19.42, 2.2)):
+        n_ = 46
+        f_ = lambda q: z_ + amp * math.sin(2 * math.pi * 5 * q / n_ + ph)
+        for q in range(n_):
+            xa, xb = -23.2 + 46.4 * q / n_, -23.2 + 46.4 * (q + 1) / n_
+            m.prism(mt, [(xa, f_(q) - 0.45), (xb, f_(q + 1) - 0.45), (xb, f_(q + 1)), (xa, f_(q))], 'y', y_ - 0.14, y_)
+    loading_bay(m, 8.36, 19.0, w=8.3, h=4.4, z=0.8, stone="t_plaster", door="t_blue", sign="DELIVERIES", posts=False)
     # concrete front frame with the three doorways, the glass over them and fins above
     wall_x(m, "t_plaster", -d / 2 + 1.4, -(w - 4) / 2, (w - 4) / 2, 0.8, 12.2, 1.0, [(x, dw + 0.2, dh) for x, dw, dh in doors])
     # B1557: three waves roll across the top of the front, deep blue behind, foam in front (it was dark concrete and fins)
@@ -3655,11 +3673,67 @@ def parking_garage(m):
     return w, d + 4, lv * 3.2 + 4
 
 
+def wheel_dress(m):
+    """The City Wheel's platform and ticket hall (B1622: black slabs, a dark glass box and rails hanging in the air): a
+    stone edge with a railing, paving bands, footings under the legs, and a white hall with a striped awning and its name."""
+    X, Y = 20.0, 15.0
+    for s in (-1, 1):
+        m.box("t_ashlar", (s * (X + 0.02), 0, 0.185), (0.14, 2 * Y + 0.14, 0.37))
+        m.box("t_trim", (s * (X - 0.12), 0, 0.385), (0.5, 2 * Y + 0.2, 0.08))
+        for a, b in (((-X, -2.3), (2.3, X)) if s < 0 else ((-X, X),)):     # open at the steps
+            m.box("t_ashlar", ((a + b) / 2, s * (Y + 0.02), 0.184), (b - a, 0.14, 0.37))
+            m.box("t_trim", ((a + b) / 2, s * (Y - 0.12), 0.384), (b - a - 0.3, 0.5, 0.08))
+            n = max(2, int((b - a) / 2.0))
+            for z_ in (0.75, 1.3):
+                m.beam("t_white", (a + 0.15, s * (Y - 0.15), z_), (b - 0.15, s * (Y - 0.15), z_), 0.06)
+            for k in range(n + 1):
+                m.box("t_white", (a + 0.15 + (b - a - 0.3) * k / n, s * (Y - 0.15), 0.87), (0.1, 0.1, 0.94))
+        for z_ in (0.75, 1.3):
+            m.beam("t_white", (s * (X - 0.15), -Y + 0.15, z_), (s * (X - 0.15), Y - 0.15, z_), 0.06)
+        for k in range(1, 15):
+            m.box("t_white", (s * (X - 0.15), -Y + 0.15 + 29.7 * k / 15, 0.87), (0.1, 0.1, 0.94))
+        for t in (-1, 1):
+            m.box("t_ashlar", (t * 11, s * 4.0, 0.75), (2.3, 2.0, 0.7))    # footings
+            m.box("t_trim", (t * 11, s * 4.0, 1.12), (2.5, 2.2, 0.1))
+            tx, ty = t * 16.4, s * 11.4
+            m.box("t_ashlar", (tx, ty, 0.72), (3.6, 1.6, 0.66))
+            m.box("g_soil", (tx, ty, 1.03), (3.3, 1.3, 0.08))
+            for k in range(3):
+                bush(m, tx - 1.05 + k * 1.05, ty, 0.98, 0.5)
+            benches(m, t * 16.4 - 1.1, s * 8.6, 0.4, 1)
+    for k in range(1, 8):
+        m.box("t_trim", (-X + 5.0 * k, 4.8, 0.403), (0.22, 19.6, 0.01))
+    for y in (-5.0, 9.6):
+        m.box("t_trim", (0, y, 0.4035), (2 * X - 0.8, 0.22, 0.01))
+    # the hall: windows either side of the door, a skirting, a striped awning and the name in bulbs
+    for s in (-1, 1):
+        windows(m, 'y', -12.0, s * 2.95 - 1.75, s * 2.95 + 1.75, 1.0, 3.2, 2, 1, 1.35, 1.5, frame="t_porch_red")
+        windows(m, 'x', s * 5.0, -11.7, -8.3, 1.0, 3.2, 2, 1, 1.2, 1.5, frame="t_porch_red")
+        a, b = sorted((s * 1.05, s * 5.05))
+        m.box("t_porch_red", ((a + b) / 2, -12.04, 0.62), (b - a, 0.12, 0.44))
+        m.box("t_porch_red", (s * 5.04, -10, 0.62), (0.12, 4.1, 0.44))
+    windows(m, 'y', -8.0, -4.8, 1.4, 1.0, 3.2, 3, 1, 1.35, 1.5, frame="t_porch_red", out=1)
+    for k in range(20):
+        x = -5.0 + 0.5 * k + 0.25
+        mt = "t_porch_red" if k % 2 else "t_white"
+        m.beam(mt, (x, -12.0, 3.5), (x, -13.35, 2.98), 0.5, 0.05)
+        m.box(mt, (x, -13.36, 2.85), (0.5, 0.05, 0.26))
+    m.box("t_porch_red", (0, -12.1, 4.75), (7.4, 0.24, 1.15))
+    for x in (-2.8, 2.8):
+        m.box("t_steel", (x, -11.9, 4.4), (0.12, 0.3, 1.0))
+    for z_ in (4.17, 5.33):
+        m.box("g_gold", (0, -12.13, z_), (7.6, 0.32, 0.08))
+        for k in range(24):
+            m.box("lamp_bulb", (-3.6 + k * 7.2 / 23, -12.27, z_ + (0.12 if z_ < 5 else -0.12)), (0.1, 0.06, 0.1))
+    text(m, "CITY WHEEL", 0, -12.24, 4.75, 0.62, "t_white", depth=0.05, font="limelight")
+
+
 @landmark("LM_FerrisWheel", "City Wheel")
 def ferris_wheel(m):
     R, hub = 22.0, 25.0
     m.box("c_pave", (0, 0, 0.2), (40.0, 30.0, 0.4))
-    lobby_steps(m, 0, -15.0, 4.0, 0.4)                                    # up onto the platform (B1073)
+    lobby_steps(m, 0, -15.0, 4.0, 0.4, mat="t_ashlar")                    # up onto the platform (B1073)
+    wheel_dress(m)                                                         # B1622
     for s in (-1, 1):                                                     # A-frame legs
         for t in (-1, 1):
             m.beam("t_white", (t * 11, s * 4.0, 0.4), (0, s * 1.6, hub), 0.9)
@@ -3681,7 +3755,7 @@ def ferris_wheel(m):
         m.cyl("t_glass", (x, 0, z - 3.1), 1.18, 1.0, sides=10)
         m.cyl(col, (x, 0, z - 1.4), 1.25, 0.5, sides=10, r1=0.3)
     # ticket hall you walk into (B760), with a door out to the boarding deck under the wheel
-    fx0, fx1, fy0, fy1 = hall(m, "LM_FerrisWheel", 10.0, 4.0, 0.4, 3.0, [(0.0, 1.8, 2.4)], outer="c_fac_glass", inner="c_fac_glass",
+    fx0, fx1, fy0, fy1 = hall(m, "LM_FerrisWheel", 10.0, 4.0, 0.4, 3.0, [(0.0, 1.8, 2.4)], outer="t_white", inner="t_wall_butter",
          floor="t_floor_check", ceil="t_ceiling", T=0.15, cy=-10.0, top=0.2, base="c_pave", back=[(2.5, 1.6, 2.4)],
          lamps=[(0, -10, 2.6), (0, -3, 3.0)])
     tile_floor(m, fx0, fx1, fy0, fy1, 0.42, step=0.8, mat="t_plaster", grout="t_iron")   # terrazzo, not a checkerboard
@@ -3690,10 +3764,17 @@ def ferris_wheel(m):
     for k in range(3):
         picture(m, -4.6, -11.2 + k * 1.1, 2.0, 0.8, 1.0, axis='y', mat="t_sign", sgn=1)
     m.box("t_wood", (0, -4.0, 0.55), (8.0, 4.0, 0.3))                     # boarding deck under the lowest gondola
-    for x in (-3.8, 3.8):
-        m.box("t_iron", (x, -4.0, 1.4), (0.05, 4.0, 1.0))
-    for k in (0, 1, 3, 4):                                                # queue rails; the middle lane is the
-        m.box("t_iron", (-4 + k * 2, -13.5, 1.2), (0.06, 4.0, 0.06))       # way to the door (B1452: a rail split it)
+    for x in (-3.8, 3.8):                                                 # the deck's railings
+        for z_ in (0.95, 1.3, 1.7):
+            m.beam("t_white", (x, -5.9, z_), (x, -2.1, z_), 0.05)
+        for q in range(5):
+            m.box("t_white", (x, -5.9 + q * 0.95, 1.2), (0.08, 0.08, 1.04))
+    for k in (0, 1, 3, 4):                                                # queue rails on posts; the middle lane is the
+        x = -4 + k * 2                                                     # way to the door (B1452: a rail split it)
+        for z_ in (0.9, 1.3):
+            m.beam("t_steel", (x, -14.7, z_), (x, -12.6, z_), 0.05)
+        for y_ in (-14.7, -13.65, -12.6):
+            m.cyl("t_steel", (x, y_, 0.4), 0.05, 0.95, sides=10)
     # realism pass: a "TICKETS" board, a height chart for children, a queue line to the back door, a photo booth
     # counter with prints, a bench and a plant
     m.box("t_red", (-3.0, -8.24, 2.7), (2.4, 0.04, 0.4))
@@ -5128,6 +5209,26 @@ def cinema(m):
     m.box("t_brick", (0, y0 + LD / 2, (LH + h) / 2 + 0.2), (w - 2 * T, LD - T, h - LH - 0.4))   # above the lobby
     m.box("c_concrete", (0, 0, h + 0.3), (w + 0.6, d + 0.6, 0.6))
     cinema_outside(m, w, d, h)                                             # B1601
+    yb = d / 2                                                             # B1622: the back was one blank brick sheet
+    m.box("t_stone", (0, yb + 0.06, 0.45), (w, 0.22, 0.9))
+    m.box("t_trim", (0, yb + 0.05, 10.2), (w + 0.1, 0.24, 0.35))
+    for k in range(5):
+        x = -w / 2 + 0.6 + k * (w - 1.2) / 4
+        m.box("t_brick", (x, yb + 0.12, 7.0), (0.9, 0.3, 13.9))
+        m.box("t_trim", (x, yb + 0.13, 13.75), (1.1, 0.42, 0.3))
+    loading_bay(m, 5.7, yb, w=5.3 * 1.55, h=4.6, stone="t_brick", door="t_porch_red", sign="SCENERY")
+    for x in (-9.6, -3.2):
+        service_door(m, x, yb + 0.1, mat="t_green")
+        m.box("t_green", (x, yb + 0.2, 3.1), (1.3, 0.12, 0.42))
+        text(m, "EXIT", x, yb + 0.27, 3.1, 0.24, "t_white", depth=0.02, yaw=math.pi)
+    for x in (-9.6, -3.2, 3.2, 9.6):
+        tall_window(m, 'x', yb, 1, x, 11.0, 2.2, 1.7, bars=(3, 2))
+    m.box("t_wall_cream", (-0.0, yb + 0.3, 8.0), (18.0, 0.1, 2.9))         # a painted wall sign
+    m.box("t_porch_red", (-0.0, yb + 0.33, 8.0), (17.6, 0.08, 2.5))
+    text(m, "MAJESTIC", 0, yb + 0.4, 8.35, 1.15, "t_wall_cream", depth=0.03, font="limelight", yaw=math.pi)
+    text(m, "MOVING PICTURES", 0, yb + 0.4, 7.2, 0.48, "t_wall_cream", depth=0.03, font="limelight", yaw=math.pi)
+    downpipe(m, -12.0, yb, 13.4)
+    downpipe(m, 12.0, yb, 13.4)
     for x, dw, dh in doors:                                               # gold door frames, glass transoms over them
         m.box("g_gold", (x, y0 - 0.06, dh + 0.1), (dw + 0.3, 0.16, 0.2))
         for sx in (-1, 1):
@@ -5876,20 +5977,63 @@ def carousel(m):
     return w, w, 10.0
 
 
+def plaza_dress(m, w):
+    """The Horse and Rider Plaza's ground (B1622: gray slabs and four flat green blocks): a stone edge and paths, clipped
+    round-topped hedges in stone curbs with a way through the middle of each side, trees, flowers and chain posts."""
+    e_ = w / 2
+    for s in (-1, 1):
+        m.box("t_ashlar", (s * (e_ - 0.2), 0, 0.105), (0.5, w + 0.1, 0.23))
+        m.box("t_ashlar", (0, s * (e_ - 0.2), 0.104), (w - 0.7, 0.5, 0.23))
+        m.box("t_ashlar", (s * 15.2, 0, 0.125), (0.5, 30.9, 0.25))         # round the cobbles
+        m.box("t_ashlar", (0, s * 15.2, 0.124), (29.9, 0.5, 0.25))
+        for v in (-1, 1):                                                  # paths in from each side
+            m.box("t_ashlar", (v * 2.45, s * 18.5, 0.11), (0.35, 6.1, 0.2))
+            m.box("t_ashlar", (s * 18.5, v * 2.45, 0.11), (6.1, 0.35, 0.2))
+    prof = [(-0.5, 0.0), (0.5, 0.0), (0.53, 0.75), (0.47, 0.95), (0.3, 1.07), (0.0, 1.12), (-0.3, 1.07), (-0.47, 0.95), (-0.53, 0.75)]
+    for s in (-1, 1):
+        for v in (-1, 1):
+            a, b = sorted((v * 3.1, v * 12.5))
+            m.box("t_ashlar", ((a + b) / 2, s * 17.5, 0.26), (b - a + 0.3, 1.4, 0.2))
+            m.box("t_ashlar", (s * 17.5, (a + b) / 2, 0.26), (1.4, b - a + 0.3, 0.2))
+            m.prism("t_lawn", [(s * 17.5 + q, 0.34 + z) for q, z in prof], 'x', a + 0.25, b - 0.25)
+            m.prism("t_lawn", [(s * 17.5 + q, 0.34 + z) for q, z in prof], 'y', a + 0.25, b - 0.25)
+            for u in (a + 0.2, b - 0.2):
+                ball(m, "t_lawn", u, s * 17.5, 1.25, 0.62, sides=14)
+                ball(m, "t_lawn", s * 17.5, u, 1.25, 0.62, sides=14)
+            tx, ty = s * 18.6, v * 18.6                                    # a tree in each corner, two flower beds inside
+            shade_tree(tx, ty, "TreeA", 0.46, 50 * s + 20 * v)
+            annulus(m, "t_ashlar", tx, ty, 1.0, 1.28, 0.18, 0.55, n=24)
+            m.cyl("g_soil", (tx, ty, 0.18), 1.01, 0.24, sides=24)
+            flower_round(m, s * 11.6, v * 11.6, 0.24, 1.35, seed=s + 2 * v + 5)
+            m.cyl("t_iron", (s * 9.0, v * 9.0, 0.24), 0.26, 0.5, sides=14, r1=0.15)          # feet on the lamp posts
+            q = 2.4                                                        # posts and chains round the steps, open in the middle
+            for x, y in ((s * 7.2, v * 7.2), (s * 7.2, v * q), (v * q, s * 7.2)):
+                m.cyl("t_iron", (x, y, 0.24), 0.1, 0.85, sides=12)
+                ball(m, "g_gold", x, y, 1.14, 0.12, sides=10)
+            chain = [(q + (7.2 - q) * t / 8, 0.98 - 0.28 * math.sin(math.pi * t / 8)) for t in range(9)]
+            for (u0, z0), (u1, z1) in zip(chain, chain[1:]):
+                m.beam("t_iron", (s * 7.2, v * u0, z0), (s * 7.2, v * u1, z1), 0.045)
+                m.beam("t_iron", (v * u0, s * 7.2, z0), (v * u1, s * 7.2, z1), 0.045)
+
+
 @landmark("LM_HorsePlaza", "Horse and Rider Plaza")
 def horse_plaza(m):
     w = 44.0
     m.box("c_pave", (0, 0, 0.1), (w, w, 0.2))
     m.box("t_cobble", (0, 0, 0.22), (30.0, 30.0, 0.04))
+    plaza_dress(m, w)                                                      # B1622
     for k in range(3):                                                    # stepped granite plinth
         s_ = 12.0 - k * 2.6
-        m.box("t_stone", (0, 0, 0.25 + k * 0.5 + 0.25), (s_, s_, 0.5))
-    m.box("t_plaster", (0, 0, 1.75 + 2.0), (5.0, 7.0, 4.0))                # pedestal
+        m.box("t_ashlar", (0, 0, 0.25 + k * 0.5 + 0.22), (s_, s_, 0.44))
+        m.box("t_trim", (0, 0, 0.25 + k * 0.5 + 0.46), (s_ + 0.12, s_ + 0.12, 0.08))
+    m.box("t_ashlar", (0, 0, 1.75 + 2.0), (5.0, 7.0, 4.0))                 # pedestal
     m.box("t_trim", (0, 0, 5.85), (5.6, 7.6, 0.3))
     m.box("t_trim", (0, 0, 1.9), (5.6, 7.6, 0.3))
-    m.box("g_gold", (0, -3.53, 3.6), (3.4, 0.05, 1.0))                     # bronze plaque
-    text(m, "FOR EVERY HORSE", 0, -3.57, 3.75, 0.2, "g_black", depth=0.03)
-    text(m, "AND RIDER", 0, -3.57, 3.4, 0.2, "g_black", depth=0.03)
+    m.box("t_trim", (0, -3.52, 3.6), (4.2, 0.06, 1.6))                     # a dark board in a bronze frame
+    m.box("g_gold", (0, -3.55, 3.6), (3.9, 0.06, 1.36))
+    m.box("t_beam_dark", (0, -3.58, 3.6), (3.7, 0.06, 1.16))
+    text(m, "FOR EVERY HORSE", 0, -3.62, 3.83, 0.27, "g_gold", depth=0.03)
+    text(m, "AND RIDER", 0, -3.62, 3.36, 0.27, "g_gold", depth=0.03)
     for sx in (-1, 1):                                                    # four lamp standards and benches
         for sy in (-1, 1):
             m.cyl("t_iron", (sx * 9.0, sy * 9.0, 0.24), 0.12, 4.6, sides=8)
@@ -5897,9 +6041,6 @@ def horse_plaza(m):
                 m.cyl("lamp_glass", (sx * 9.0 + q, sy * 9.0, 4.4), 0.2, 0.5, sides=8, r1=0.26)
             m.box("t_iron", (sx * 9.0, sy * 9.0, 4.35), (1.4, 0.1, 0.1))
             benches(m, sx * 13.0, sy * 6.0, 0.24, 1, axis='y', w=2.2)           # B1492: a floating plank before, no Sit
-    for k in range(4):                                                    # clipped hedges round the plaza
-        a = math.pi / 2 * k
-        m.box("g_leaf", (math.cos(a) * 17.5, math.sin(a) * 17.5, 0.75), (abs(math.sin(a)) * 24 + 1.2, abs(math.cos(a)) * 24 + 1.2, 1.1))
     def statue():
         import bpy as _b
         src = os.path.join("/tmp/ph_goods", "horse_statue_01", "horse_statue_01.gltf")
