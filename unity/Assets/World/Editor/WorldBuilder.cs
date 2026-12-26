@@ -902,6 +902,12 @@ namespace World.EditorTools
                     ("world-city-tower-crown", new Vector2(3685.0f, 3386.0f), new Vector2(3670.0f, 3410.0f), 2.6f),
                     ("world-city-tower-downtown", new Vector2(3456.0f, 3404.0f), new Vector2(3465.0f, 3383.0f), 2.4f),
                     ("world-city-tower-riverside", new Vector2(2945.0f, 3386.0f), new Vector2(2932.0f, 3408.0f), 2.4f),
+                    ("world-city-ice-rink", new Vector2(3311.0f, 3752.0f), new Vector2(3302.0f, 3776.0f), 3.0f),   // B1559: the rink, the bus terminal and the canal
+                    ("world-city-ice-rink-in", new Vector2(3280.0f, 3786.0f), new Vector2(3304.0f, 3798.0f), 2.4f),
+                    ("world-city-bus-terminal", new Vector2(3971.0f, 3127.0f), new Vector2(3968.0f, 3112.0f), 2.2f),
+                    ("world-city-bus-terminal-street", new Vector2(3978.0f, 3171.0f), new Vector2(3966.0f, 3120.0f), 5.0f),
+                    ("world-city-canal-bridge", new Vector2(3081.0f, 3300.0f), new Vector2(3080.0f, 3276.0f), 2.2f),
+                    ("world-city-canal-bank", new Vector2(3101.0f, 3290.0f), new Vector2(3080.0f, 3274.0f), 2.6f),
                     ("world-city-liberty-tower", new Vector2(3413.0f, 3475.0f), new Vector2(3376.0f, 3350.0f), 28.0f),
                     ("world-city-zoo", new Vector2(2673.0f, 3795.0f), new Vector2(2673.0f, 3905.0f), 14.0f),
                     ("world-city-horse-plaza", new Vector2(3154.0f, 3105.0f), new Vector2(3154.0f, 3054.0f), 2.0f),

@@ -1211,7 +1211,7 @@ TEXT_FONT = {   # the big name signs, each in a distinctive face that suits the 
                 # the faces with many curves (Rye, Berkshire Swash, Sancreek, inline and shaded faces) stay on the flat boards
     "POST OFFICE": "marcellus", "CITY BANK": "cinzel", "HARTWELL": "limelight", "AQUARIUM": "chango",
     "CONCERT HALL": "yeseva", "THE NIGHT SKY": "limelight", "PARKING": "ranchers", "P": "ranchers", "SPORTS CENTER": "chango",
-    "CITY ZOO": "ranchers", "CROWN HOTEL": "limelight", "MAJESTIC": "limelight", "NOW SHOWING": "limelight", "ICE RINK": "emblema",
+    "CITY ZOO": "ranchers", "CROWN HOTEL": "limelight", "MAJESTIC": "limelight", "NOW SHOWING": "limelight", "ICE RINK": "emblema", "BUS TERMINAL": "ranchers", "SKATE HIRE": "ranchers",
     "LIBERTY TOWER": "limelight", "HARBOR POINT": "ranchers", "ONE DOWNTOWN": "limelight", "FIRE STATION": "germania", "SCIENCE CENTER": "fontdiner", "CITY HOSPITAL": "yeseva", "ART GALLERY": "abril",
     "CITY POOL": "fontdiner", "CAROUSEL": "peralta", "FOR EVERY HORSE": "abril", "AND RIDER": "abril",
     "UNION STATION": "cinzel", "PUBLIC LIBRARY": "yeseva", "POLICE": "ranchers", "HALL OF JUSTICE": "cinzel",
@@ -4813,46 +4813,188 @@ def cinema(m):
     return w, d + 14, 21.0
 
 
+def ice_outside(m):
+    """The rink itself (B1559): one sheet of ice with its lines, boards that follow the rounded ends with a gate by the
+    skate hut, an arched roof on white trusses with lights on wires, a stand to watch from and the resurfacer."""
+    CY, L, r = 2.0, 17.0, 10.2
+    def loop(rad, n=16):                                                  # round the rink from the front right corner
+        out = []
+        for sx in (1, -1):
+            out += [(sx * L + rad * math.cos(a), CY + rad * math.sin(a)) for a in
+                    [(-math.pi / 2 if sx > 0 else math.pi / 2) + math.pi * k / n for k in range(n + 1)]]
+        return out
+    m.poly("t_ice", [(x, y, 0.262) for x, y in loop(10.1)])
+    def line(mat, x, w):                                                 # across the ice, as far as the boards
+        m.box(mat, (x, CY, 0.262), (w, 20.1, 0.012))
+    line("t_red", 0.0, 0.3)
+    for sx in (-1, 1):
+        line("t_blue", sx * 7.0, 0.3)
+        m.box("t_red", (sx * 22.0, CY, 0.262), (0.08, 17.4, 0.012))
+        for sy in (-1, 1):
+            annulus(m, "t_red", sx * 15.5, CY + sy * 5.0, 2.2, 2.28, 0.26, 0.268, n=32)
+            m.cyl("t_red", (sx * 15.5, CY + sy * 5.0, 0.26), 0.25, 0.008, sides=20)
+    annulus(m, "t_blue", 0, CY, 2.7, 2.78, 0.26, 0.27, n=36)
+    pts = loop(r) + loop(r)[:1]
+    gate = (3.0, 5.0)                                                    # opposite the hut's back door
+    runs = []
+    for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+        if abs(ya - yb) < 1e-6 and ya < CY:                               # the front straight, from left to right
+            for a, b in ((-L, gate[0]), (gate[1], L)):
+                n = max(1, int(round((b - a) / 2.4)))
+                runs += [((a + (b - a) * k / n, ya), (a + (b - a) * (k + 1) / n, ya)) for k in range(n)]
+        elif abs(ya - yb) < 1e-6:
+            runs += [((xa + (xb - xa) * k / 14, ya), (xa + (xb - xa) * (k + 1) / 14, ya)) for k in range(14)]
+        else:
+            runs.append(((xa, ya), (xb, yb)))
+    for (xa, ya), (xb, yb) in runs:
+        cx, cy, ln, th = (xa + xb) / 2, (ya + yb) / 2, math.hypot(xb - xa, yb - ya), math.atan2(yb - ya, xb - xa)
+        m.box("t_white", (cx, cy, 0.75), (ln + 0.03, 0.14, 1.1), rot=(0, 0, th))
+        m.box("g_gold", (cx, cy, 0.33), (ln + 0.035, 0.17, 0.2), rot=(0, 0, th))
+        m.box("t_blue", (cx, cy, 1.33), (ln + 0.04, 0.2, 0.08), rot=(0, 0, th))
+        m.box("t_steel", (xa, ya, 0.72), (0.06, 0.19, 1.1), rot=(0, 0, th))
+        if abs(cx) > L:                                                   # clear screens round the ends
+            m.box("t_pane", (cx, cy, 2.05), (ln, 0.03, 1.36), rot=(0, 0, th))
+            m.box("t_steel", (xa, ya, 2.05), (0.05, 0.05, 1.4))
+            m.box("t_steel", (cx, cy, 2.75), (ln + 0.03, 0.05, 0.05), rot=(0, 0, th))
+    for x in gate:
+        m.box("t_steel", (x, CY - r, 0.78), (0.16, 0.24, 1.18))
+    m.box("t_white", (gate[1] + 0.06, CY - r - 0.98, 0.75), (0.08, 1.8, 1.0))             # the gate, standing open
+    m.box("t_blue", (gate[1] + 0.06, CY - r - 0.98, 1.29), (0.12, 1.86, 0.08))
+    m.box("g_leather", (4.0, -10.7, 0.21), (2.0, 4.6, 0.03))                              # matting from the hut to the ice
+    # the roof: five white arches, purlins, a smooth curve of steel sheet and its gutters
+    A, Zc, H, N = 14.0, 9.2, 3.4, 24
+    arc = lambda t, d=0.0: (CY + (A + d) * math.cos(t), Zc + (H + d) * math.sin(t))
+    T = [math.pi * q / N for q in range(N + 1)]
+    for i in range(5):
+        x = -24 + i * 12
+        for sy in (-1, 1):
+            y = CY + sy * A
+            m.box("t_ashlar", (x, y, 0.55), (0.9, 0.9, 0.7))
+            m.box("t_trim", (x, y, 0.93), (0.98, 0.98, 0.08))
+            m.cyl("t_white", (x, y, 0.95), 0.2, 8.3, sides=16)
+            m.cyl("t_blue", (x, y, 0.97), 0.26, 0.2, sides=16)
+        for d, w in ((0.0, 0.22), (-0.9, 0.14)):
+            for a, b in zip(T, T[1:]):
+                m.beam("t_white", (x, *arc(a, d)), (x, *arc(b, d)), w)
+        for k in range(1, N):
+            m.beam("t_white", (x, *arc(T[k], 0.0)), (x, *arc(T[k] + (0.065 if k % 2 else -0.065), -0.9)), 0.07)
+    for k in range(1, N, 2):
+        y, z = arc(T[k])
+        m.box("t_white", (0, y, z + 0.13), (50.0, 0.1, 0.14))
+    for a, b in zip(T, T[1:]):
+        (y0, z0), (y1, z1) = arc(a, 0.24), arc(b, 0.24)
+        m.prism("t_corr", [(y0, z0), (y1, z1), (y1, z1 + 0.07), (y0, z0 + 0.07)], 'x', -25.2, 25.2)
+        for sx in (-1, 1):
+            m.beam("t_blue", (sx * 25.24, y0, z0), (sx * 25.24, y1, z1), 0.08, 0.36)
+    for sy in (-1, 1):
+        m.box("t_blue", (0, CY + sy * (A + 0.32), Zc + 0.05), (50.5, 0.2, 0.36))
+    # lights: bowls under the arches, and bulbs along sagging wires between them
+    for x in (-18, -6, 6, 18):
+        for y in (-3.0, 7.0):
+            m.box("t_steel", (x, y, 10.6), (0.05, 0.05, 1.4))
+            m.cyl("t_steel", (x, y, 9.68), 0.42, 0.26, sides=20, r1=0.16)
+            m.cyl("lamp_panel", (x, y, 9.65), 0.38, 0.03, sides=20)
+    for y in (-9.0, 2.0, 13.0):
+        for i in range(4):
+            q = [(-24 + i * 12 + 1.5 * k, y, 8.2 - 0.9 * (1 - ((k - 4) / 4.0) ** 2)) for k in range(9)]
+            for a, b in zip(q, q[1:]):
+                m.beam("t_iron", a, b, 0.025)
+            for a in q[1:-1]:
+                m.cyl("lamp_bulb", (a[0], a[1], a[2] - 0.2), 0.07, 0.17, sides=8, r1=0.04)
+        for i in range(5):                                               # its hangers from the arches
+            t = math.acos((y - CY) / A)
+            m.beam("t_iron", (-24 + i * 12, y, 8.2), (-24 + i * 12, y, arc(t, -0.9)[1]), 0.03)
+    # the name on the front of the roof
+    m.box("t_steel", (0, CY - A - 0.45, 9.0), (24.6, 0.12, 0.12))
+    m.box("t_steel", (0, CY - A - 0.45, 7.7), (24.6, 0.12, 0.12))
+    m.box("t_white", (0, CY - A - 0.5, 8.35), (12.4, 0.12, 2.0))
+    m.box("t_blue", (0, CY - A - 0.56, 8.35), (12.1, 0.12, 1.7))
+    text(m, "ICE RINK", 0, CY - A - 0.64, 8.35, 1.1, "t_white", depth=0.05)
+    # a stand of three rows behind the far boards
+    for q in range(3):
+        y, z = 17.3 + q * 0.95, 0.62 + q * 0.42
+        m.box("t_wood", (0, y, z - 0.03), (20.0, 0.42, 0.06))
+        m.box("t_blue", (0, y - 0.24, z - 0.05), (20.0, 0.04, 0.12))
+        if q:
+            m.box("t_steel", (0, y - 0.475, z - 0.46), (20.0, 0.5, 0.05))
+        for k in range(6):
+            m.box("t_steel", (-9.8 + k * 3.92, y, (z + 0.14) / 2), (0.08, 0.3, z - 0.26))
+        for a, b in ((-9.8, -0.8), (0.8, 9.8)):
+            seats_along(a, y, b, y, z, 0.0, -1.0, 0.42, z - 0.2 if q == 0 else 0.42, back=False)
+    m.box("t_steel", (0, 19.75, 1.95), (20.0, 0.06, 0.06))
+    for k in range(11):
+        m.box("t_steel", (-9.97 + k * 1.994, 19.75, 1.08), (0.06, 0.06, 1.76))
+    # the resurfacer, parked by the front boards
+    x, y = -14.5, -10.4
+    m.box("t_white", (x, y, 1.05), (3.2, 1.6, 0.9))
+    m.box("t_blue", (x, y, 0.82), (3.24, 1.64, 0.16))
+    m.box("t_white", (x - 0.7, y, 1.75), (1.76, 1.54, 0.6))
+    m.box("t_steel", (x - 1.95, y, 0.55), (0.8, 2.0, 0.5))
+    m.box("g_leather", (x + 0.75, y, 1.72), (0.5, 0.6, 0.12))
+    m.box("g_leather", (x + 0.52, y, 2.0), (0.1, 0.6, 0.6))
+    rod(m, "t_iron", (x + 1.45, y, 1.5), (x + 1.25, y, 1.95), 0.03, 0.03, sides=6)
+    m.cyl("t_iron", (x + 1.23, y, 1.95), 0.2, 0.04, sides=16)
+    for ex in (-1.0, 1.05):
+        for ey in (-0.78, 0.78):
+            m.cyl("t_iron", (x + ex, y + ey - 0.12, 0.6), 0.4, 0.24, sides=20, rot=RXq(-90))
+            m.cyl("t_steel", (x + ex, y + ey - 0.13, 0.6), 0.2, 0.26, sides=16, rot=RXq(-90))
+    # the forecourt either side of the hut
+    for sx in (-1, 1):
+        lawn(m, sx * 18.6, -18.2, 13.6, 6.2, trees=((-4.2, 0.4, "TreeA", 0.5), (4.4, 0.6, "TreeA", 0.55)), z=0.2)
+        flower_round(m, sx * 18.6, -18.2, 0.34, 1.5, seed=3 + sx)
+        benches(m, sx * 12.9, -13.9, 0.2, 1)
+        college_lamp(m, sx * 10.2, -20.6, 0.2)
+        night_lamp(sx * 10.2, -20.6, 0.2, 3.1)
+    for x in (-18.0, 0.0, 18.0):
+        night_lamp(x, 2.0, 0.27, 9.0, halo=False)
+
+
 @landmark("LM_IceRink", "City Ice Rink")
 def ice_rink(m):
     w, d = 56.0, 44.0
     m.box("c_pave", (0, 0, 0.1), (w, d, 0.2))
-    m.box("t_snow", (0, 2.0, 0.24), (34.0, 20.0, 0.06))                    # the ice
-    for s in (-1, 1):                                                     # rounded ends of the ice
-        m.cyl("t_snow", (s * 17.0, 2.0, 0.2), 10.0, 0.1, sides=24)
-    m.box("t_white", (0, 2.0 - 10.2, 0.75), (34.0, 0.25, 1.1))             # dasher boards
-    m.box("t_white", (0, 2.0 + 10.2, 0.75), (34.0, 0.25, 1.1))
-    for k in range(16):
-        a = math.pi / 2 + math.pi * k / 15
-        for s in (-1, 1):
-            m.box("t_white", (s * (17.0 + 10.2 * abs(math.cos(a))), 2.0 + 10.2 * math.sin(a), 0.75), (0.25, 2.1, 1.1), rot=(0, 0, a))
-    m.box("t_red", (0, 2.0, 0.28), (0.4, 20.0, 0.01))
-    m.cyl("t_blue", (0, 2.0, 0.28), 3.0, 0.01, sides=24)
-    # a light steel roof on columns, open sides, and a warm hut
-    for i in range(5):
-        for s in (-1, 1):
-            m.cyl("t_iron", (-24 + i * 12, s * 14.0 + 2.0, 0.2), 0.3, 9.0, sides=8)
-    for i in range(5):
-        x = -24 + i * 12
-        pts = [Vector((x, 2.0 + 14.0 * math.cos(t), 9.2 + 3.0 * math.sin(t))) for t in [math.pi * q / 10 for q in range(11)]]
-        for p_, q_ in zip(pts, pts[1:]):
-            m.beam("t_iron", p_, q_, 0.35)
-    for k in range(10):
-        t0, t1 = math.pi * k / 10, math.pi * (k + 1) / 10
-        y0, z0 = 2.0 + 14.0 * math.cos(t0), 9.2 + 3.0 * math.sin(t0)
-        y1, z1 = 2.0 + 14.0 * math.cos(t1), 9.2 + 3.0 * math.sin(t1)
-        m.poly("t_corr", [(-25, y0, z0 + 0.2), (25, y0, z0 + 0.2), (25, y1, z1 + 0.2), (-25, y1, z1 + 0.2)])
-        m.poly("t_corr", [(-25, y1, z1 + 0.19), (25, y1, z1 + 0.19), (25, y0, z0 + 0.19), (-25, y0, z0 + 0.19)])
-    m.box("t_blue", (0, -22.0, 7.4), (18.0, 0.15, 1.8))                    # name board hung from the roof edge
-    text(m, "ICE RINK", 0, -22.1, 7.4, 1.1, "t_white")
-    for x in (-8.5, 8.5):
-        m.cyl("t_iron", (x, -22.0, 0.2), 0.12, 8.2, sides=8)
+    ice_outside(m)
     # skate hire hut you walk through (B760): street door in front, rink door at the back; skate counter, shoe
     # cubbies, benches to lace up, a cocoa stand and lockers
     hx0, hx1, hy0, hy1 = hall(m, "LM_IceRink", 16.0, 6.6, 0.2, 3.8, [(0.0, 1.8, 2.5)], outer="t_wood", inner="t_wood_old",
                               floor="t_wood", ceil="t_ceiling", T=0.25, cy=-16.5, top=0.3,
                               base="c_pave", back=[(4.0, 2.0, 2.5)], lamps=[(-4.0, -16.5, 3.0), (4.0, -16.5, 3.0)])
-    m.prism("t_roof_red", [(-8.5, 4.3), (8.5, 4.3), (0, 6.3)], 'y', -19.8, -13.2)
+    # the hut from outside (B1559): a gable roof on white barge boards, corner boards, framed windows with shutters,
+    # a name over the door and lanterns either side
+    m.prism("t_roof_red", [(-8.6, 4.28), (8.6, 4.28), (0, 6.4)], 'y', -20.2, -12.8)
+    for y, e in ((-20.22, -1), (-12.78, 1)):
+        m.prism("t_wood", [(-8.0, 4.32), (8.0, 4.32), (0, 6.2)], 'y', min(y, y + e * 0.05), max(y, y + e * 0.05))
+        for sx in (-1, 1):
+            m.beam("t_white", (sx * 8.75, y + e * 0.06, 4.24), (0, y + e * 0.06, 6.44), 0.12, 0.24)
+    for y in (-20.02, -12.98):
+        m.box("t_white", (0, y, 4.08), (16.8, 0.5, 0.42))
+    for sx in (-1, 1):
+        m.box("t_white", (sx * 8.13, -16.5, 4.08), (0.5, 7.5, 0.42))
+        for y in (-19.8, -13.2):
+            m.box("t_white", (sx * 8.0, y, 2.05), (0.3, 0.3, 3.7))
+        m.box("t_ashlar", (sx * 8.02, -16.5, 0.42), (0.12, 6.4, 0.44))
+        for y in (-18.0, -15.0):
+            m.box("t_white", (sx * 8.03, y, 2.2), (0.1, 1.5, 1.5))
+            m.box("t_glass", (sx * 8.06, y, 2.2), (0.08, 1.3, 1.3))
+            m.box("t_white", (sx * 8.09, y, 2.2), (0.06, 0.07, 1.3))
+    for a, b in ((-7.9, -1.25), (1.25, 7.9)):
+        m.box("t_ashlar", ((a + b) / 2, -19.84, 0.42), (b - a, 0.12, 0.44))
+    for sx in (-1, 1):
+        m.box("t_white", (sx * 1.02, -19.86, 1.45), (0.18, 0.14, 2.5))
+        wall_lantern(m, sx * 1.7, -19.83, 2.5, base=0.2)
+        m.box("t_green", (sx * 6.0 + 1.5, -19.86, 2.2), (0.42, 0.06, 1.66))
+        m.box("t_green", (sx * 6.0 - 1.5, -19.86, 2.2), (0.42, 0.06, 1.66))
+        for z in (1.36, 3.04):
+            m.box("t_white", (sx * 6.0, -19.88, z), (2.6, 0.1, 0.1))
+        for q in (-1.23, 0.0, 1.23):
+            m.box("t_white", (sx * 6.0 + q, -19.89, 2.2), (0.08, 0.06, 1.6))
+        m.box("t_wood_old", (sx * 6.0, -20.06, 1.16), (2.5, 0.34, 0.26))                    # a window box of flowers
+        for q in range(9):
+            m.cyl("t_green", (sx * 6.0 - 1.1 + q * 0.275, -20.06, 1.29), 0.02, 0.14, sides=5)
+            ball(m, ("t_red", "t_white", "g_gold")[q % 3], sx * 6.0 - 1.1 + q * 0.275, -20.06, 1.46, 0.06, sides=8)
+    m.box("t_white", (0, -19.86, 2.84), (2.3, 0.18, 0.28))
+    m.box("t_wood_old", (0, -19.92, 3.35), (3.4, 0.1, 0.56))
+    text(m, "SKATE HIRE", 0, -19.98, 3.35, 0.32, "g_gold", depth=0.02)
     for k in range(4):
         if k in (1, 2):
             continue
@@ -4907,8 +5049,6 @@ def ice_rink(m):
         m.box("t_white", (lx_, hy0 + 0.571, 1.32), (0.12, 0.004, 0.05))           # name card
     for q in range(3):
         m.cyl("t_white", (hx1 - 0.6, -16.9 + q * 0.22, 1.32), 0.045, 0.1, sides=8)   # paper cups by the urn
-    for k in range(6):                                                    # string lights across the front
-        m.box("lamp_bulb", (-25 + k * 10, -12.0, 6.0), (0.25, 0.25, 0.25))
     # realism pass: a "SKATE HIRE" board, skates hung in pairs, rubber mats, a wood stove, a cocoa menu, mittens
     # on a line, pendant lamps and photos of past winter fairs
     m.box("t_blue", (-4.5, hy1 - 0.06, 3.0), (3.6, 0.05, 0.5))
@@ -6351,10 +6491,10 @@ def fire_truck(m, x, y, z, rot=0.0, label="ENGINE ONE"):
     m.box("lamp_bulb", (x, y - 2.8, z + 3.1), (0.3, 0.24, 0.12))
 
 
-def lawn(m, x, y, w, d, trees=(), curb="t_ashlar"):
+def lawn(m, x, y, w, d, trees=(), curb="t_ashlar", z=0.0):
     """A mown lawn in a stone curb, centre (x, y), with real trees (dx, dy, kind, size) growing in it (B1558)."""
-    m.box(curb, (x, y, 0.07), (w, d, 0.14))
-    m.box("t_lawn", (x, y, 0.09), (w - 0.4, d - 0.4, 0.16))
+    m.box(curb, (x, y, z + 0.07), (w, d, 0.14))
+    m.box("t_lawn", (x, y, z + 0.09), (w - 0.4, d - 0.4, 0.16))
     for k, (dx, dy, kind, sz) in enumerate(trees):
         shade_tree(x + dx, y + dy, kind, sz, yaw=k * 77.0)
 
@@ -8402,7 +8542,7 @@ def lm_busdepot_in(m):
         m.box("t_trim", (wx, y1 - 0.04, 6.2), (3.0, 0.04, 1.5))
         m.box("lamp_glass", (wx, y1 - 0.07, 6.2), (2.7, 0.03, 1.2))
     m.box("c_concrete", (0, 20, 8.2), (30.5, 12.5, 0.5))
-    wall_x(m, "t_pane", 13.95, -10.0, 10.0, 0.6, 4.2, 0.1, [(0.0, 2.6, 2.6), (-8.0, 2.2, 2.4)])
+    wall_x(m, "t_glass", 13.95, -10.0, 10.0, 0.6, 4.2, 0.1, [(0.0, 2.6, 2.6), (-8.0, 2.2, 2.4)])
     for k in range(4):
         y = -18 + 9 * k
         m.box("c_concrete", (0, y, 0.12), (40, 2.2, 0.24))
@@ -8486,6 +8626,62 @@ def lm_busdepot_in(m):
         if k < 7:
             m.box("lamp_bulb", (bx_ + (x1 - x0 - 3.0) / 14, (y0 + y1) / 2, 7.6 - 0.03), (0.3, y1 - y0 - 2.0, 0.03))
     m.box("t_iron", (0, (y0 + y1) / 2, 7.6 - 0.1), (x1 - x0 - 0.1, 0.18, 0.2))
+    # from outside (B1559): stone foot, piers and cornice on the brick hall, tall windows, its name and a clock on the
+    # parapet, crossings and arrows on the bays, and a planted strip along the street
+    yf = 13.97
+    for a, b in ((-15.1, -10.1), (10.1, 15.1)):
+        m.box("t_ashlar", ((a + b) / 2, yf - 0.03, 0.5), (b - a, 0.14, 1.0))
+        windows(m, 'y', yf, a + 0.3, b - 0.3, 1.6, 6.6, 1, 1, 2.6, 4.6, frame="t_white", out=-1)
+    windows(m, 'y', yf, -10.0, 10.0, 4.95, 7.0, 7, 1, 2.0, 1.7, frame="t_white", out=-1)
+    m.box("t_ashlar", (0, yf - 0.1, 4.55), (20.6, 0.4, 0.4))
+    for x in (-15.05, -10.2, 10.2, 15.05):
+        m.box("t_ashlar", (x, yf - 0.1, 3.8), (0.7, 0.42, 7.6))
+    for x in range(-9, 10, 3):
+        if abs(x) > 1.4 and abs(x + 8) > 1.3:
+            m.box("t_steel", (x, yf - 0.06, 2.4), (0.09, 0.12, 3.6))
+    for x, w_ in ((0.0, 2.8), (-8.0, 2.4)):                                # frames and lights at the doors
+        for e in (-1, 1):
+            m.box("t_steel", (x + e * w_ / 2, yf - 0.08, 1.5), (0.12, 0.2, 3.0))
+        m.box("t_steel", (x, yf - 0.08, 3.06), (w_ + 0.12, 0.2, 0.12))
+    m.box("t_steel", (-3.0, yf - 1.0, 3.42), (16.0, 2.0, 0.16))             # a steel canopy over both doors
+    m.box("t_blue", (-3.0, yf - 2.02, 3.42), (16.1, 0.06, 0.34))
+    for x in range(-10, 5, 2):
+        m.box("lamp_bulb", (x, yf - 1.0, 3.33), (0.9, 0.14, 0.03))
+    for x in (-10.4, -4.0, 4.4):
+        m.beam("t_steel", (x, yf - 1.8, 3.5), (x, yf - 0.05, 4.5), 0.06)
+    m.box("t_ashlar", (0, 20.0, 7.85), (31.0, 13.0, 0.75))                  # the cornice, over the roof slab's edge
+    m.box("t_trim", (0, 20.0, 8.28), (31.3, 13.3, 0.14))
+    m.box("t_brick", (0, 14.0, 9.35), (18.0, 0.6, 2.0))
+    m.box("t_ashlar", (0, 14.0, 10.43), (18.5, 0.9, 0.2))
+    for sx in (-1, 1):
+        m.box("t_ashlar", (sx * 9.1, 14.0, 9.45), (0.9, 0.86, 2.3))
+        ball(m, "lamp_bulb", sx * 9.1, 14.0, 10.98, 0.36, sides=16)
+    m.box("t_white", (-1.2, 13.68, 9.35), (14.6, 0.08, 1.56))
+    m.box("t_blue", (-1.2, 13.64, 9.35), (14.3, 0.08, 1.3))
+    text(m, "BUS TERMINAL", -1.2, 13.58, 9.35, 0.82, "t_white", depth=0.04)
+    clock(m, "LmBusDepot", (7.35, 13.66, 9.35), "-y", 0.62)
+    for sx in (-1, 1):                                                    # the side walls, with grass beside them
+        xs = sx * 15.44
+        m.box("t_ashlar", (xs, 20.0, 0.5), (0.14, 12.0, 1.0))
+        windows(m, 'x', sx * 15.42, 15.0, 25.0, 1.9, 6.4, 3, 1, 1.9, 4.0, frame="t_white")
+        lawn(m, sx * 22.6, 20.4, 11.6, 11.6, trees=((-2.6, -2.8, "TreeA", 0.6), (2.6, 2.6, "TreeA", 0.7)))
+        flower_round(m, sx * 25.4, 17.4, 0.14, 1.3, seed=8 + sx)
+        lawn(m, sx * 16.0, -27.2, 25.0, 3.0, trees=((-9.0, 0.0, "TreeA", 0.5), (0.0, 0.0, "TreeA", 0.55), (9.0, 0.0, "TreeA", 0.5)))
+        for x in (6.0, 13.5, 20.5):
+            bush(m, sx * x + 1.3, -27.2, 0.12, 0.55)
+        college_lamp(m, sx * 2.9, -27.4, 0.01)
+        night_lamp(sx * 2.9, -27.4, 0.01, 2.9)
+        college_lamp(m, sx * 12.9, 12.0, 0.01)
+        night_lamp(sx * 12.9, 12.0, 0.01, 2.9)
+    for a, b in ((-25.6, -19.4), (-16.7, -10.4), (-7.7, -1.4), (1.3, 7.6), (10.3, 13.4)):  # the walk from the street to the doors
+        n = int((b - a) / 0.95)
+        for q in range(n):
+            m.box("t_white", (-1.7, a + (q + 0.5) * (b - a) / n, 0.018), (2.3, 0.46, 0.012))
+    for k in range(4):                                                    # arrows for the buses
+        y = -22.4 + 9 * k
+        for x in (-23.5, 22.0):
+            m.box("t_white", (x, y, 0.016), (2.0, 0.16, 0.012))
+            m.poly("t_white", [(x + 1.0, y - 0.45, 0.022), (x + 1.9, y, 0.022), (x + 1.0, y + 0.45, 0.022)])
     return 58, 58, 8.5
 
 
@@ -9824,46 +10020,133 @@ def lm_watertower_in(m):
     return 30, 30, 32.7
 
 
+def narrowboat(m, x, y, z, body, roof, name, L=11.0):
+    """A canal narrowboat afloat on z, bow toward -x: a tapered black hull, a painted cabin with panels, brass portholes,
+    a chimney, pots of flowers, a tiller, and its name on the side (B1559)."""
+    B = 1.05
+    plan = [(-L / 2, 0.0), (-L / 2 + 0.5, 0.55), (-L / 2 + 1.7, 1.0), (L / 2 - 0.7, 1.0), (L / 2 - 0.1, 0.7), (L / 2, 0.0)]
+    plan = plan + [(a, -b) for a, b in plan[-2:0:-1]]
+    lo = [(x + a * 0.97, y + b * B * 0.9, z - 0.35) for a, b in plan]
+    hi = [(x + a, y + b * B, z + (0.62 if a < -L / 2 + 1.0 else 0.5)) for a, b in plan]
+    for k in range(len(plan)):
+        q = (k + 1) % len(plan)
+        m.poly("t_iron", [lo[k], lo[q], hi[q], hi[k]])
+        m.beam("t_wood_old", hi[k], hi[q], 0.09)
+    m.poly("t_wood", [(p[0], p[1], z + 0.3) for p in hi])                                # the deck inside
+    cx, cl = x + 0.35, L - 4.2
+    m.box(body, (cx, y, z + 0.85), (cl, 1.62, 1.1))
+    m.box(roof, (cx, y, z + 1.43), (cl + 0.2, 1.8, 0.08))
+    m.box("t_white", (cx, y, z + 1.385), (cl + 0.1, 1.72, 0.05))
+    for sy in (-1, 1):
+        yy = y + sy * 0.815
+        for u in (-cl / 2 + 0.75, cl / 2 - 0.75):
+            m.box(roof, (cx + u, yy, z + 0.85), (1.2, 0.02, 0.78))
+            m.box(body, (cx + u, yy + sy * 0.012, z + 0.85), (1.06, 0.02, 0.64))
+            m.cyl("g_gold", (cx + u, yy + sy * 0.045, z + 0.88), 0.2, 0.05, sides=20, rot=RXq(90 * sy))
+            m.cyl("lamp_glass", (cx + u, yy + sy * 0.052, z + 0.88), 0.15, 0.05, sides=20, rot=RXq(90 * sy))
+        m.box(roof, (cx, yy, z + 0.85), (cl - 3.4, 0.03, 0.74))
+        m.box("g_gold", (cx, yy + sy * 0.008, z + 1.18), (cl - 3.6, 0.03, 0.02))
+        m.box("g_gold", (cx, yy + sy * 0.008, z + 0.52), (cl - 3.6, 0.03, 0.02))
+    text(m, name, cx, y - 0.84, z + 0.85, 0.34, "g_cream", depth=0.012)
+    m.cyl("t_iron", (cx - cl / 2 + 0.9, y + 0.35, z + 1.46), 0.09, 0.62, sides=14)
+    m.cyl("g_gold", (cx - cl / 2 + 0.9, y + 0.35, z + 1.9), 0.1, 0.05, sides=14)
+    m.box("t_wood", (cx + 0.6, y - 0.45, z + 1.5), (3.4, 0.06, 0.06))                     # pole on the roof
+    for k in range(4):
+        px = cx - 0.6 + k * 0.62
+        m.cyl("g_clay", (px, y + 0.3, z + 1.465), 0.1, 0.2, sides=12, r1=0.14)
+        ball(m, "t_green", px, y + 0.3, z + 1.76, 0.16, sides=10)
+        for e in range(4):
+            ball(m, ("t_red", "g_gold", "t_white")[(k + e) % 3], px + 0.12 * math.cos(1.57 * e), y + 0.3 + 0.12 * math.sin(1.57 * e), z + 1.84, 0.045, sides=6)
+    rod(m, "t_iron", (x + L / 2 - 0.15, y, z + 0.4), (x + L / 2 - 0.15, y, z + 1.15), 0.03, 0.03, sides=8)
+    rod(m, "t_iron", (x + L / 2 - 0.15, y, z + 1.15), (x + L / 2 - 1.1, y, z + 1.3), 0.025, 0.025, sides=8)
+
+
 @landmark("LmCanal", "Canal Bridge")
 def lm_canal_in(m):
-    GX0, GX1 = 16.4, 19.6                                           # the gap for the steps down to the towpath (B760)
-    def xbox(mat, y, z, d, h):                                      # a 60 m run with the steps' gap cut out
-        for a, b in ((-30.0, GX0), (GX1, 30.0)):
+    """An old arched stone bridge over the canal (B1559: iron railings used to run across both its ends, its ramps
+    were too steep, and the banks were rough rock)."""
+    GX0, GX1, BR = 16.4, 19.6, 4.35                                 # the gap for the steps down to the towpath (B760), the bridge
+    def xbox(mat, y, z, d, h, bridge=False):                        # a 60 m run with the steps' gap cut out (and the bridge's)
+        for a, b in (((-30.0, -BR), (BR, GX0), (GX1, 30.0)) if bridge else ((-30.0, GX0), (GX1, 30.0))):
             m.box(mat, ((a + b) / 2, y, z), (b - a, d, h))
     for sy in (-1, 1):
-        m.box("t_stone", (0, sy * 22.2, -0.1), (60, 15.6, 0.2))
-        xbox("t_stone", sy * 13.2, -0.1, 2.4, 0.2)
-        xbox("t_stone", sy * 12.6, -1.6, 1.2, 3.2)                   # canal walls
-        xbox("t_stone", sy * 12.4, 0.15, 1.6, 0.3)
-        for x in range(-28, 29, 4):
-            if GX0 - 0.5 < x < GX1 + 0.5:
+        m.box("c_pave", (0, sy * 22.2, -0.1), (60, 15.6, 0.2))
+        xbox("c_pave", sy * 13.8, -0.1, 1.2, 0.2)
+        xbox("t_ashlar", sy * 12.6, -1.6, 1.2, 3.2)                  # canal walls
+        xbox("t_trim", sy * 12.45, 0.09, 1.5, 0.2, bridge=True)      # and their coping
+        for x in range(-30, 31):                                     # an iron railing, open at the bridge and the steps
+            if GX0 - 0.3 < x < GX1 + 0.3 or abs(x) < BR:
                 continue
-            m.cyl("t_iron", (x, sy * 12.0, 0.3), 0.05, 1.0, sides=6)
-        xbox("t_iron", sy * 12.0, 1.3, 0.06, 0.08)
+            if x % 3 == 0:
+                m.box("t_iron", (x if abs(x) < 30 else x * 0.997, sy * 12.0, 0.74), (0.08, 0.08, 1.12))
+                ball(m, "t_iron", x if abs(x) < 30 else x * 0.997, sy * 12.0, 1.36, 0.07, sides=8)
+        for a, b in ((-29.9, -BR), (BR, GX0), (GX1, 29.9)):
+            for z in (0.36, 1.2):
+                m.box("t_iron", ((a + b) / 2, sy * 12.0, z), (b - a, 0.05, 0.05))
+            n = int((b - a) / 0.3)
+            for k in range(n + 1):
+                m.box("t_iron", (a + (b - a) * k / n, sy * 12.0, 0.78), (0.022, 0.022, 0.84))
+            for x in (a, b):
+                if abs(x) < 29:
+                    m.box("t_iron", (x, sy * 12.0, 0.74), (0.08, 0.08, 1.12))
+                    ball(m, "t_iron", x, sy * 12.0, 1.36, 0.07, sides=8)
+        m.box("t_trim", ((GX0 + GX1) / 2, sy * 14.32, -1.23), (GX1 - GX0, 0.18, 2.46))
         for q in range(8):                                          # the steps, side walls and the towpath
             top = -0.28 * (q + 1)
-            m.box("t_stone", ((GX0 + GX1) / 2, sy * (14.25 - 0.15 - q * 0.3), (top - 2.45) / 2), (GX1 - GX0, 0.3, top + 2.45))
+            m.box("t_ashlar", ((GX0 + GX1) / 2, sy * (14.25 - 0.15 - q * 0.3), (top - 2.45) / 2), (GX1 - GX0, 0.3, top + 2.45))
         for x in (GX0 - 0.15, GX1 + 0.15):
-            m.box("t_stone", (x, sy * 12.9, -1.2), (0.3, 2.7, 2.6))
-        m.box("t_stone", (0, sy * 10.8, -2.45), (60, 2.4, 0.3))
+            m.box("t_ashlar", (x, sy * 13.05, -1.2), (0.3, 2.6, 2.6))
+            m.beam("t_iron", (x, sy * 14.2, 1.0), (x, sy * 11.95, 1.0), 0.05)                # a handrail either side
+            for y in (14.2, 13.1, 11.95):
+                m.box("t_iron", (x, sy * y, 0.55), (0.05, 0.05, 0.95))
+        m.box("t_cobble", (0, sy * 10.8, -2.45), (60, 2.4, 0.3))
+        m.box("t_trim", (0, sy * 9.7, -2.43), (60, 0.36, 0.34))
+        # the banks: lawns, trees, benches and lamps
+        for sx in (-1, 1):
+            lawn(m, sx * 18.0, sy * 23.2, 20.0, 8.6, trees=((-5.5, 0.5, "TreeA", 0.75), (6.0, -0.6, "TreeA", 0.7)))
+            flower_round(m, sx * 18.2, sy * 23.0, 0.14, 1.7, seed=5 + sx + 3 * sy)
+            benches(m, sx * 10.4, sy * 17.0, 0.0, 2, gap=3.0)
+            for x in (6.4, 24.0):
+                college_lamp(m, sx * x, sy * 15.4, 0.0)
+                night_lamp(sx * x, sy * 15.4, 0.0, 2.9)
     m.box("t_stone", (0, 0, -3.2), (60, 24, 0.3))
     m.box("t_water", (0, 0, -2.6), (60, 19.2, 0.05))
-    for k in range(9):                                             # the arched stone bridge
-        a0, a1 = math.pi * k / 9, math.pi * (k + 1) / 9
-        y0, y1 = -12.6 * math.cos(a0), -12.6 * math.cos(a1)
-        z0, z1 = 2.6 * math.sin(a0) - 0.2, 2.6 * math.sin(a1) - 0.2
-        m.beam("t_stone", (0, y0, z0), (0, y1, z1), 8.0, 0.9)
+    # the bridge: a stone arch under a gently humped deck, dressed stones round the arch, and parapets
+    N = 28
+    top = lambda y: 2.5 * (1 - (y / 14.0) ** 2)
+    und = lambda y: -1.0 + 2.55 * math.sqrt(max(0.0, 1 - (y / 11.9) ** 2))
+    Y = [-14.0 + 28.0 * k / N for k in range(N + 1)]
+    for a, b in zip(Y, Y[1:]):
+        m.prism("t_ashlar", [(a, und(a)), (b, und(b)), (b, top(b) - 0.02), (a, top(a) - 0.02)], 'x', -4.0, 4.0)
+        m.prism("t_cobble", [(a, top(a) - 0.03), (b, top(b) - 0.03), (b, top(b) + 0.03), (a, top(a) + 0.03)], 'x', -3.4, 3.4)
         for sx in (-1, 1):
-            m.beam("t_stone", (sx * 3.7, y0, z0 + 0.6), (sx * 3.7, y1, z1 + 0.6), 0.5, 1.2)
-    m.cyl("lamp", (3.8, -12.8, 0.3), 0.12, 3.6, sides=8)
-    m.cyl("lamp", (-3.8, 12.8, 0.3), 0.12, 3.6, sides=8)
-    m.box("t_wood", (-16.0, 7.2, -2.6), (9.0, 2.4, 0.7))              # a moored narrow boat with its cabin
-    m.box("t_green", (-16.5, 7.2, -1.8), (5.0, 1.9, 1.0))
-    m.box("t_red", (-16.5, 7.2, -1.26), (5.2, 2.1, 0.08))
-    for k in range(3):
-        m.box("t_glass", (-18.3 + k * 1.6, 6.23, -1.7), (0.7, 0.04, 0.4))
-    for x in (-19.0, -13.0):
-        m.cyl("t_iron", (x, 10.2, -2.3), 0.12, 0.5, sides=8)
+            u, v = sorted((sx * 3.42, sx * 3.98))
+            m.prism("t_ashlar", [(a, top(a) - 0.05), (b, top(b) - 0.05), (b, top(b) + 0.92), (a, top(a) + 0.92)], 'x', u + 0.06, v - 0.03)
+            m.prism("t_trim", [(a, top(a) + 0.92), (b, top(b) + 0.92), (b, top(b) + 1.06), (a, top(a) + 1.06)], 'x', u, v + 0.03)
+            m.prism("t_trim", [(a, top(a) - 0.12), (b, top(b) - 0.12), (b, top(b) + 0.02), (a, top(a) + 0.02)], 'x', *sorted((sx * 3.97, sx * 4.1)))
+    n = 21
+    pt = lambda t, d: ((11.9 + d) * math.cos(t), -1.0 + (2.55 + d) * math.sin(t))
+    for k in range(n):                                              # the arch's stones, with a keystone
+        a, b = math.pi * (k + 0.03) / n, math.pi * (k + 0.97) / n
+        d = 0.78 if k == n // 2 else 0.55
+        for sx in (-1, 1):
+            m.prism("t_trim" if k % 2 or k == n // 2 else "t_ashlar", [pt(a, 0.0), pt(a, d), pt(b, d), pt(b, 0.0)], 'x',
+                    *sorted((sx * 3.96, sx * (4.16 if k == n // 2 else 4.08 if k % 2 else 4.1))))
+    for sy in (-1, 1):                                              # piers with globe lamps at the four corners
+        for sx in (-1, 1):
+            x, y = sx * 3.75, sy * 14.2
+            m.box("t_ashlar", (x, y, 0.8), (0.8, 0.8, 1.6))
+            m.box("t_trim", (x, y, 1.66), (0.96, 0.96, 0.14))
+            m.cyl("t_iron", (x, y, 1.73), 0.09, 0.4, sides=12, r1=0.05)
+            ball(m, "lamp_bulb", x, y, 2.34, 0.25, sides=16)
+        night_lamp(sy * 3.75, sy * 14.2, 0.0, 2.34)
+    narrowboat(m, -14.5, 8.3, -2.575, "t_green", "t_red", "ROSE")
+    narrowboat(m, 13.0, -8.3, -2.575, "t_blue", "t_wood_old", "WILLOW", L=12.0)
+    narrowboat(m, -18.0, -8.3, -2.575, "t_red", "t_green", "HERON", L=10.0)
+    for x, y in ((-19.0, 1), (-10.5, 1), (18.2, -1), (8.0, -1), (-22.4, -1), (-13.6, -1)):    # mooring posts
+        m.cyl("t_iron", (x, y * 10.0, -2.3), 0.1, 0.42, sides=12, r1=0.07)
+        m.cyl("t_iron", (x, y * 10.0, -1.9), 0.12, 0.07, sides=12)
+        m.beam("g_tan", (x, y * 10.0, -2.02), (x + 0.7, y * 9.3, -2.06), 0.03)
     return 60, 60, 4.0
 
 
