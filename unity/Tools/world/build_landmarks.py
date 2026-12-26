@@ -1973,6 +1973,23 @@ def landmark(name, title):
 
 
 # ------------------------------------------------------------------ the landmarks (each within 56 x 56 m, or 126 x 126 m)
+def mail_parcel(m, x, y, z, sz, yaw=0.0, k=0):
+    """A brown paper parcel standing on z, tied with string both ways, with an address label and a stamp (B1702)."""
+    a, b, h = sz
+    ca, sa = math.cos(yaw), math.sin(yaw)
+    at = lambda u, v, w: (x + u * ca - v * sa, y + u * sa + v * ca, z + w)
+    rot = (0, 0, yaw)
+    m.box(("g_tan", "t_canvas")[k % 2], at(0, 0, h / 2), sz, rot=rot)
+    tie = ("t_red", "g_cream", "t_blue")[k % 3]
+    m.box(tie, at(0, 0, h / 2), (a + 0.012, 0.014, h + 0.012), rot=rot)
+    m.box(tie, at(-a * 0.22, 0, h / 2), (0.014, b + 0.012, h + 0.012), rot=rot)
+    m.box("t_white", at(a * 0.17, -b * 0.25, h + 0.003), (a * 0.42, b * 0.32, 0.006), rot=rot)
+    m.box("t_white", at(a * 0.17, -b / 2 - 0.003, h * 0.5), (a * 0.42, 0.006, h * 0.45), rot=rot)
+    for q in range(2):
+        m.box("g_black", at(a * 0.15, -b / 2 - 0.008, h * (0.56 - 0.13 * q)), (a * 0.28, 0.004, h * 0.035), rot=rot)
+    m.box("t_red", at(a * 0.33, -b / 2 - 0.008, h * 0.64), (a * 0.07, 0.004, h * 0.12), rot=rot)
+
+
 @landmark("LM_PostOffice", "Post Office")
 def post_office(m):
     w, d, h = 34.0, 22.0, 13.0
@@ -2104,7 +2121,7 @@ def post_office(m):
             m.box("g_gold", (x - 0.8 + j * 0.2, cy - 0.04, F + 2.05), (0.02, 0.02, 1.0))
         m.box("t_white", (x, cy - 0.06, F + 2.75), (1.4, 0.02, 0.3))      # window card, lettered (no digits in text())
         text(m, ("STAMPS", "PARCELS", "LETTERS", "MONEY", "INQUIRIES")[k], x, cy - 0.08, F + 2.75, 0.14, "g_black", depth=0.005)
-        m.box("g_tan", (x + 0.9, cy - 0.15, F + 1.22), (0.35, 0.25, 0.15))   # a parcel waiting on the counter
+        mail_parcel(m, x + 0.9, cy - 0.15, F + 1.16, (0.36, 0.26, 0.17), 0.1 * (k - 2), k)   # a parcel waiting on the counter
     for sx in (-1, 1):                                                    # counter ends back to the walls
         m.box("t_wood", (sx * 11.6, cy + (id_ / 2 - cy) / 2, F + 0.55), (0.8, id_ / 2 - cy, 1.1))
     # behind the counter: sorting cubbies on the back wall and parcels stacked on the floor
@@ -2117,7 +2134,30 @@ def post_office(m):
     for k in range(10):
         x, y = rr.uniform(-10, 10), rr.uniform(cy + 0.9, id_ / 2 - 0.8)
         sz = (rr.uniform(0.4, 0.8), rr.uniform(0.3, 0.6), rr.uniform(0.25, 0.5))
-        m.box("g_tan", (x, y, F + sz[2] / 2), sz, rot=(0, 0, rr.uniform(-0.3, 0.3)))
+        mail_parcel(m, x, y, F, sz, rr.uniform(-0.3, 0.3), k)
+    for i in range(13):                                                  # letters and small packets in the sorting cubbies (B1702)
+        for j in range(5):
+            for q in range(rr.randint(1, 3)):
+                w_, h_ = rr.uniform(0.16, 0.3), rr.uniform(0.05, 0.24)
+                m.box(("t_white", "g_cream", "g_tan", "t_wall_butter")[rr.randint(0, 3)],
+                      (-9.1 + i * 1.4 - 0.42 + q * 0.42, id_ / 2 - 0.27, F + 1.42 + j * 0.42 + h_ / 2), (w_, 0.32, h_))
+    # the front of the counter: raised panels over a dark kick board, a brass rail and a green baize pad at each window (B1702)
+    yf = cy - 0.4
+    m.box("t_beam_dark", (0, yf - 0.01, F + 0.09), (22.0, 0.04, 0.18))
+    for k in range(15):
+        x = -10.25 + k * 20.5 / 14
+        m.box("t_wood_old", (x, yf - 0.01, F + 0.63), (1.24, 0.04, 0.78))
+        m.box("t_wood", (x, yf - 0.03, F + 0.63), (0.98, 0.04, 0.54))
+    rod(m, "g_gold", (-10.9, yf - 0.17, F + 0.22), (10.9, yf - 0.17, F + 0.22), 0.028, 0.028, sides=8)
+    for k in range(8):
+        x = -10.8 + k * 21.6 / 7
+        m.beam("g_gold", (x, yf - 0.17, F + 0.22), (x, yf, F + 0.22), 0.03)
+    for k in range(5):
+        x = -8.8 + k * 4.4
+        m.box("t_green", (x - 0.2, cy - 0.27, F + 1.166), (0.9, 0.34, 0.012))
+        for q in range(3):                                               # a sheet of stamps and two letters to post
+            m.box(("t_white", "g_cream", "t_wall_butter")[q], (x - 0.45 + q * 0.27, cy - 0.27 + 0.03 * (q % 2), F + 1.176 + q * 0.002), (0.22, 0.13, 0.004), rot=(0, 0, 0.2 * (q - 1)))
+            m.box("t_red", (x - 0.37 + q * 0.27, cy - 0.23 + 0.03 * (q % 2), F + 1.181 + q * 0.002), (0.03, 0.035, 0.004))
     # the left wall: rows of brass-doored post boxes
     bx = -iw / 2 + 0.12
     m.box("t_wood", (bx, -1.0, F + 1.9), (0.24, 9.0, 2.6))
@@ -2158,7 +2198,7 @@ def post_office(m):
     # two rows of cast-iron columns hold up the hall ceiling
     for x in (-8.0, 0.0, 8.0):
         for y in (-4.0, 2.2):
-            if x == 0.0 and y < 0:
+            if x == 0.0:                          # a middle column stood in front of the sign, the clock and a window (B1702)
                 continue
             # B1393: cream-painted cast iron with a moulded base, gilt bands, flutes and a capital (black in Unity)
             m.cyl("t_trim", (x, y, F), 0.34, 0.25, sides=16, r1=0.3)
@@ -2219,8 +2259,7 @@ def post_office(m):
     m.beam("t_iron", (tx_ - 0.6, ty_ + 0.35, F + 0.35), (tx_ - 0.7, ty_ + 0.35, F + 1.1), 0.03)
     m.beam("t_iron", (tx_ - 0.7, ty_ - 0.35, F + 1.1), (tx_ - 0.7, ty_ + 0.35, F + 1.1), 0.03)
     for q, (sx_, sz_) in enumerate(((0.5, 0.35), (0.4, 0.3), (0.35, 0.25))):
-        m.box("g_tan", (tx_ + 0.1 - q * 0.05, ty_, F + 0.37 + sum(z for _, z in ((0.5, 0.35), (0.4, 0.3), (0.35, 0.25))[:q]) + sz_ / 2),
-              (sx_ * 1.4, sx_, sz_), rot=(0, 0, 0.1 * q))
+        mail_parcel(m, tx_ + 0.1 - q * 0.05, ty_, F + 0.37 + sum(z for _, z in ((0.5, 0.35), (0.4, 0.3), (0.35, 0.25))[:q]), (sx_ * 1.4, sx_, sz_), 0.1 * q, q)
     mx_ = iw / 2 - 0.2                                                     # the route map on the right wall
     m.box("t_wood", (mx_ + 0.08, -6.5, F + 2.4), (0.21, 2.6, 1.7))
     m.box("t_art", (mx_ - 0.035, -6.5, F + 2.4), (0.02, 2.4, 1.5))              # B1657: a real map, with the mail routes pinned out in string
@@ -2231,10 +2270,10 @@ def post_office(m):
     for q, (u, v) in enumerate(stops):
         a_ = hub if q % 2 == 0 else stops[q - 1]
         m.beam(("t_red", "t_blue", "t_green")[q // 2], (mx_ - 0.056, -6.5 + a_[0], F + 2.4 + a_[1]), (mx_ - 0.056, -6.5 + u, F + 2.4 + v), 0.012)
-    m.box("g_black", (0, cy - 0.3, F + 2.85), (6.0, 0.06, 0.6))             # hung low enough to leave the clock clear
+    m.box("t_blue", (0, cy - 0.3, F + 3.43), (5.4, 0.06, 0.46))             # between the window cards and the clock
     for sx in (-1, 1):
-        m.beam("t_iron", (sx * 2.6, cy - 0.3, F + 3.15), (sx * 2.6, cy - 0.3, top - 0.44), 0.02)
-    text(m, "STAMPS  PARCELS", 0, cy - 0.34, F + 2.85, 0.32, "g_gold", depth=0.02)
+        m.beam("t_iron", (sx * 2.5, cy - 0.3, F + 3.66), (sx * 2.5, cy - 0.3, top - 0.44), 0.02)
+    text(m, "STAMPS  PARCELS", 0, cy - 0.34, F + 3.43, 0.28, "g_gold", depth=0.02)
     rooftop(m, w, d, h + 0.75, 1)
     forecourt(m, w, -d / 2 - 2.6)
     for k in range(14):                                                   # cornice brackets
@@ -14462,8 +14501,8 @@ def bus_inside(m, x0, x1, y0, y1):
             m.box("t_white", (-12.0 + k * 4.0 + q, y0 + 0.1, 6.0), (0.05, 0.03, 1.4))
             m.box("t_white", (-12.0 + k * 4.0 + q, y1 - 0.09, 6.2), (0.05, 0.03, 1.2))
     # the ticket counter: raised panels, a pale top with a brass rail, and brass grilles in front of the clerks
-    yf = y1 - 1.42
-    m.box("t_trim", (8.0, y1 - 1.0, 1.12), (6.2, 0.98, 0.06))
+    yf = y1 - 2.17
+    m.box("t_trim", (8.0, y1 - 1.75, 1.12), (6.2, 0.98, 0.06))
     m.box("t_beam_dark", (8.0, yf - 0.005, 0.09), (6.0, 0.04, 0.18))
     for k in range(6):
         m.box("t_wood_old", (5.5 + k, yf - 0.005, 0.62), (0.8, 0.04, 0.72))
@@ -14472,15 +14511,15 @@ def bus_inside(m, x0, x1, y0, y1):
     for x in (5.1, 7.0, 9.0, 10.9):
         m.beam("g_gold", (x, yf - 0.16, 0.95), (x, yf, 0.95), 0.03)
     for k in range(4):
-        m.box("t_wood", (5.0 + 2.0 * k, y1 - 1.0, 1.72), (0.14, 0.2, 1.2))
-    m.box("t_wood", (8.0, y1 - 1.0, 2.36), (6.3, 0.34, 0.12))
+        m.box("t_wood", (5.0 + 2.0 * k, y1 - 1.75, 1.72), (0.14, 0.2, 1.2))
+    m.box("t_wood", (8.0, y1 - 1.75, 2.36), (6.3, 0.34, 0.12))
     for k in range(3):
         cx = 6.0 + 2.0 * k
-        m.box("g_gold", (cx, y1 - 1.05, 2.12), (1.42, 0.03, 0.04))
-        m.box("g_gold", (cx, y1 - 1.05, 1.5), (1.42, 0.03, 0.04))
+        m.box("g_gold", (cx, y1 - 1.8, 2.12), (1.42, 0.03, 0.04))
+        m.box("g_gold", (cx, y1 - 1.8, 1.5), (1.42, 0.03, 0.04))
         for q in range(11):
-            m.beam("g_gold", (cx - 0.7 + q * 0.14, y1 - 1.05, 1.5), (cx - 0.7 + q * 0.14, y1 - 1.05, 2.12), 0.014)
-        m.box("lamp_bulb", (cx, y1 - 1.1, 2.28), (0.9, 0.1, 0.04))
+            m.beam("g_gold", (cx - 0.7 + q * 0.14, y1 - 1.8, 1.5), (cx - 0.7 + q * 0.14, y1 - 1.8, 2.12), 0.014)
+        m.box("lamp_bulb", (cx, y1 - 1.85, 2.28), (0.9, 0.1, 0.04))
     # luggage lockers along the front wall
     for k in range(8):
         for r_ in range(3):
@@ -14585,7 +14624,7 @@ def lm_busdepot_in(m):
             by_ = y - 3.4
             city_bus(m, bx_, by_, 0.0, ("t_blue", "t_red", "t_green", "t_white")[k], ("12", "7", "31", "4")[k])
     # the waiting hall: ticket counter, benches, a departures board, vending machines and restroom doors
-    m.box("t_wood", (8.0, y1 - 1.0, 0.55), (6.0, 0.8, 1.1))
+    m.box("t_wood", (8.0, y1 - 1.75, 0.55), (6.0, 0.8, 1.1))
     for k in range(3):
         m.box("t_pane", (6.0 + k * 2.0, y1 - 1.0, 1.6), (1.4, 0.04, 1.0))
     sheet(m, "t_transit", -4.0, y1 - 0.05, 4.02, 8.0, 1.8, (0, 0, 1, 460 / 1088), sgn=-1, frame="t_beam_dark")       # B1693
