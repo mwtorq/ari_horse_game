@@ -150,7 +150,7 @@ namespace World
             if (carving != null)
             {
                 if (!dullKept) { dull = carving.GetColor(Emission); dullKept = true; }
-                carving.SetColor(Emission, Color.Lerp(dull, Glow[season] * 2.6f, k * breath));
+                carving.SetColor(Emission, Color.Lerp(dull, Glow[season] * 1.25f, k * breath));
             }
             if (shaft == null) MakeShaft();
             if (shaft == null) return;
