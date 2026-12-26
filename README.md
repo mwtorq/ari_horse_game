@@ -1126,6 +1126,7 @@ Use those only for testing a branch.
   - Your horse stands still on the line through the count: it can't walk off, turn, back up or jump before the clock starts.
   - The show grounds run rounds from 8 AM and close by 8 PM, a show waits while its host has gone home, and nothing starts that cannot finish before midnight.
 - **Jumping round** at the jump ring with Hilary: 90 seconds, 10 points for a clean jump and 2 for a rail down, ribbons at 30, 60 and 90 points.
+  - Start takes you to the ring's entrance, facing the course, and a three-second countdown holds the horse there before the clock runs.
 - **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed.
   - Sprint lasts a third longer during a race lap or barrel round, and you can always sprint there, even on a hungry or thirsty horse, though its sprint runs out sooner (about 60% as long).
   - In the barrel round your horse turns like a real barrel horse: at a lope or gallop a full turn wraps the barrel on a circle about 3 m from the barrel, checking its speed into the turn, and a held **Tight turn** button swings it round faster still.
