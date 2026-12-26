@@ -5646,10 +5646,19 @@ def lm_cathedral_in(m):
     # realism pass: stained glass in the lancets and the rose window, saints in niches, a stone font
     cathedral_glass(m)                                             # B1267: lit stained glass, pointed heads, the rose
     for sx in (-1, 1):
-        for y in (-2.5, 2.5):                                    # on the nave wall (16.5 hung in the open transept, B1551)
-            m.box("t_plaster", (sx * 9.4, y, 3.0), (0.8, 1.4, 0.3))
-            m.cyl("t_white", (sx * 9.4, y, 3.15), 0.25, 1.5, sides=10, r1=0.18)
-            m.cyl("t_white", (sx * 9.4, y, 4.65), 0.15, 0.3, sides=10)
+        for y in (1.0, 8.0):                                     # under two nave windows (16.5 hung in the open transept, B1551)
+            # a carved saint on a corbel. The sandstone lining (B1466) had buried the old figures at 9.4 m out; the wall
+            # now starts at 9.1 m, so the corbel is let into it and the figure stands clear in front.
+            x = sx * 8.72
+            m.box("t_plaster", (sx * 8.8, y, 3.05), (0.74, 0.8, 0.2))
+            m.box("t_plaster", (sx * 8.9, y, 2.86), (0.54, 0.6, 0.2))
+            m.box("t_plaster", (sx * 8.98, y, 2.68), (0.38, 0.4, 0.2))
+            m.lathe("t_plaster", [((x, y, 3.15 + z), r) for z, r in ((0.0, 0.25), (0.12, 0.23), (0.55, 0.19), (0.95, 0.17), (1.2, 0.2), (1.32, 0.18),
+                                                                     (1.38, 0.08), (1.44, 0.07), (1.5, 0.105), (1.6, 0.115), (1.7, 0.08), (1.74, 0.02))],
+                    sides=14, jitter=0.02)
+            for sy in (-1, 1):                                                    # arms folded to the breast
+                m.beam("t_plaster", (x, y + sy * 0.2, 4.36), (x - sx * 0.13, y + sy * 0.19, 4.08), 0.09)
+                m.beam("t_plaster", (x - sx * 0.13, y + sy * 0.19, 4.08), (x - sx * 0.23, y + sy * 0.03, 4.24), 0.075)
     m.cyl("t_stone", (2.6, -11.6, 0.0), 0.35, 0.9, sides=10)            # the font, clear of the south tower pier
     m.cyl("t_stone", (2.6, -11.6, 0.9), 0.7, 0.25, sides=14, r1=0.75)
     m.cyl("t_water", (2.6, -11.6, 1.16), 0.62, 0.02, sides=14)
