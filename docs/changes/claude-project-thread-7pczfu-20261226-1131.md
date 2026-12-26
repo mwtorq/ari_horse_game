@@ -1,0 +1,3 @@
+## backlog: Open
+
+| B1698 | The Design decisions page is easy to skim on a phone | built, awaiting your check | User → coordinator | 2026-12-26 | User, 11:25 AM CST: "Design Decisions needs to be easier to peruse", then "Do not.lose content". Newest decisions first, areas folded, one line each with the details, original prompts and sources folded under it, a search box and status filters; a word-by-word comparison with the old page found every decision still there. Then, 11:29 AM: "Design Decisions highlight highlighted filter like othet artifact docs": the chosen filter is filled with the accent color, as on the Backlog page. | B650, B1409 |
