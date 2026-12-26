@@ -1478,6 +1478,7 @@ Use those only for testing a branch.
   - Every button counts a press and a release on the same spot as a tap, and the HUD check taps Close on the Memory page, the Tasks list and the Bag on every screen size (B1473).
   - A panel with a scrolling list keeps its own buttons working all through a tap, even when the page has just changed size (B1473).
   - Every leather button takes the slice size that fits its own height, so short buttons keep their rounded ends.
+  - That holds for the shortest buttons on a small phone too, such as the prices, tabs and Close in the shops, whose ends used to break into square stubs (B1605).
 - **World map names stay clear (B1443):** a place's name never sits on another place's square or on another name, and a name with no room is in the list you get by tapping there.
   - The map screen has a solid page behind it, and the "Which place?" chooser has a solid box with its title on top (B1446).
   - The title sits on the page above the map (B1456), Close stays inside the screen, and no name hides under the red arrow that marks you.
