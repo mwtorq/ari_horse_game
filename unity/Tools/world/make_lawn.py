@@ -1,4 +1,4 @@
-"""Makes the mown lawn picture for the stadium pitch and the university quad (B1524) from the world's own grass picture.
+"""Makes the mown lawn picture for the stadium pitch and the university quad (B1535) from the world's own grass picture.
 
 Run from unity/:  python -I Tools/world/make_lawn.py
 The world picture is bright and keeps a height in its alpha, so this drops the alpha and settles the color to a dry, matte turf."""

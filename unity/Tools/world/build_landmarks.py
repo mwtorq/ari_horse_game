@@ -7515,7 +7515,7 @@ def lm_stadium_in(m):
 
 
 def college_front(m, face, at, sg, a0, a1, H, skip=()):
-    """The front of a college range (B1524: the quad's ranges were blank brick): a stone plinth and string course,
+    """The front of a college range (B1535: the quad's ranges were blank brick): a stone plinth and string course,
     buttresses, two rows of tall leaded windows in stone surrounds and an oak door in the middle. face is the wall's
     normal axis, at its plane, sg the way it faces. skip lists (from, to) stretches of the ground floor that stay
     clear of windows, plinth and door (a wall with its own way in)."""
@@ -7571,7 +7571,7 @@ def college_front(m, face, at, sg, a0, a1, H, skip=()):
 
 
 def college_lamp(m, x, y, z):
-    """A black iron walk lamp with a lit lantern head (B1524)."""
+    """A black iron walk lamp with a lit lantern head (B1535)."""
     m.cyl("t_iron", (x, y, z), 0.16, 0.35, sides=12, r1=0.09)
     m.cyl("t_iron", (x, y, z + 0.35), 0.05, 2.5, sides=10, r1=0.04)
     m.cyl("t_iron", (x, y, z + 2.85), 0.05, 0.08, sides=6, r1=0.15)
@@ -7600,7 +7600,7 @@ def lm_university_in(m):
     m.box("t_ashlar", (0, 44, 33.7), (11, 11, 0.6))
     m.cyl("t_roof_slate", (0, 44, 34.0), 7.6, 9, sides=4, r1=0.1, rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
     m.cyl("t_white", (0, 38.9, 24), 2.0, 0.1, sides=32, rot=RXq(90))
-    for k in range(12):                                             # the clock had a blank face: hour marks and hands (B1524)
+    for k in range(12):                                             # the clock had a blank face: hour marks and hands (B1535)
         a = math.pi * k / 6
         m.box("t_iron", (math.sin(a) * 1.7, 38.78, 24 + math.cos(a) * 1.7), (0.1, 0.04, 0.4 if k % 3 == 0 else 0.24), rot=(0, a, 0))
     for a, ln, w in ((math.radians(305), 1.0, 0.16), (math.radians(60), 1.5, 0.1)):
