@@ -173,7 +173,7 @@ Shader "Style/Sky"
                 nightSky = lerp(nightSky, half3(0.10, 0.13, 0.22), max(e1, e2 * 0.7));
                 // the northern lights' own haze, green and low in the north
                 float band = (d.y - 0.32) / 0.30;
-                nightSky += half3(0.004, 0.034, 0.018) * (_AuroraOut * smoothstep(-0.4, 1.0, d.z) * exp(-band * band));
+                nightSky += half3(0.008, 0.085, 0.045) * (_AuroraOut * smoothstep(-0.4, 1.0, d.z) * exp(-band * band));
                 sky = lerp(sky, max(sky, nightSky), night * smoothstep(-0.02, 0.02, d.y));
                 if (night > 0.01 && d.y > 0.02)
                 {

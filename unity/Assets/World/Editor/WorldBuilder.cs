@@ -120,6 +120,8 @@ namespace World.EditorTools
             int T = meta.tiles, center = T / 2;
             var grid = new Terrain[T, T];
             grid[center, center] = ranchTerrain;
+            trees = Enumerable.Range(0, trees.Length / 5).Where(k => !WorldAurora.InGlade(trees[k * 5], trees[k * 5 + 1]))
+                .SelectMany(k => new ArraySegment<float>(trees, k * 5, 5)).ToArray();       // open snow round Aurora Lookout (B1689)
             var byTile = BucketTrees(trees);
             int made = 0, placed = 0;
             for (int tz = 0; tz < T; tz++)
@@ -1896,7 +1898,7 @@ namespace World.EditorTools
             var views = new (string name, Vector2 from, Vector2 to, float eye, float rise, int w, int h, bool winter)[]
             {
                 ("lookout", new Vector2(3306f, -2496f), new Vector2(3310f, -2472f), 1.7f, 9f, 1280, 720, true),        // where map travel puts you
-                ("sky", new Vector2(3306f, -2512f), new Vector2(3300f, -2440f), 1.7f, 34f, 1280, 720, true),
+                ("sky", new Vector2(3306f, -2512f), new Vector2(3300f, -2440f), 1.7f, 26f, 1280, 720, true),
                 ("west", new Vector2(3322f, -2490f), new Vector2(3270f, -2455f), 1.7f, 22f, 1280, 720, true),
                 ("phone", new Vector2(3306f, -2500f), new Vector2(3310f, -2472f), 1.7f, 12f, 720, 1280, true),
                 ("trail", new Vector2(3000f, -2640f), new Vector2(3300f, -2450f), 2.4f, 60f, 1280, 720, true),         // from Igloo Camp, 350 m off

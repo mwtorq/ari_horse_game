@@ -79,7 +79,7 @@ Shader "World/Aurora"
                 float c = i.at.z, x = i.at.x + c * 13.7, h = i.at.y, sheet = i.at.w;
                 float fine = Noise(x * 21.0 + sheet * 0.35 + _Clock * 0.22) * 0.7 + Noise(x * 47.0 + sheet * 0.8 - _Clock * 0.31) * 0.3;
                 float mid = Noise(x * 7.0 + _Clock * 0.10 + 3.0);
-                float bright = smoothstep(0.18, 0.85, Noise(x * 1.3 - _Clock * 0.045 + c * 7.0));      // where the curtain flares
+                float bright = smoothstep(0.10, 0.68, Noise(x * 1.3 - _Clock * 0.045 + c * 7.0));      // where the curtain flares
                 float rays = lerp(0.55, 1.0, fine) * lerp(0.45, 1.0, mid);
                 float tall = 0.30 + 0.70 * mid * lerp(0.6, 1.0, fine) * lerp(0.5, 1.0, bright);
                 float lift = h - 0.04 * Noise(x * 3.0 + _Clock * 0.1);
@@ -88,18 +88,19 @@ Shader "World/Aurora"
                 float high = smoothstep(0.10, 0.55, y) * exp(-y * 1.25) * (1.0 - smoothstep(0.7, 1.0, h)) * smoothstep(0.0, 0.1, h);
                 float hem = smoothstep(0.0, 0.03, lift) * (1.0 - smoothstep(0.03, 0.09, lift));
 
-                float3 green = float3(0.16, 1.0, 0.42), teal = float3(0.10, 0.72, 0.62);
-                float3 violet = float3(0.50, 0.20, 0.85), pink = float3(0.95, 0.28, 0.62);
+                float3 green = float3(0.20, 1.0, 0.46), teal = float3(0.12, 0.74, 0.66);
+                float3 violet = float3(0.42, 0.24, 0.95), pink = float3(0.95, 0.28, 0.62);
                 float3 col = lerp(green, teal, smoothstep(0.2, 0.9, y)) * body;
                 col += lerp(violet, pink, Noise(x * 0.8 + 5.0)) * (high * 0.62 * bright);
                 col += pink * (hem * 0.30 * bright * bright);
 
                 float share = c < 0.5 ? 1.0 : c < 1.5 ? 0.85 : c < 2.5 ? 0.75 : 0.5;
-                float a = rays * (0.12 + 0.95 * bright) * share * (1.0 - smoothstep(3.6, 5.4, abs(i.at.x)));
+                float a = rays * (0.30 + 0.80 * bright) * share * (1.0 - smoothstep(3.6, 5.4, abs(i.at.x)));
                 a *= smoothstep(0.03, 0.30, i.up) * _Strength;                      // thins out into the haze at the horizon
-                // Tuned on screen values; the screen's own colors are linear, and three sheets share each curtain's light.
+                // Tuned on screen values; the screen's own colors are linear, three sheets share each curtain's light, and
+                // the game's night grading pulls dim colors down hard, so the middle tones are lifted (first Unity stills).
                 float3 shown = saturate(col * a * 0.56);
-                return half4(shown * shown * 3.0 + shown * 0.05, 1.0);
+                return half4(shown * sqrt(shown) * 3.2, 1.0);
             }
             ENDHLSL
         }

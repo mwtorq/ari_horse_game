@@ -24,6 +24,16 @@ namespace World
         const float TellWithin = 130f;
         const float FadeHours = 0.25f;                          // 15 seconds to come out or fade away
 
+        /// <summary>The open snow round the lookout: no trees within 50 m of the tower, nor to the north of it out to about
+        /// 125 m, where they hid the sky (and one grew up through the tower). WorldBuilder plants none there.</summary>
+        public static bool InGlade(float x, float z)
+        {
+            float dx = x - Lookout.x, dz = z - Lookout.y;
+            float ragged = 8f * Mathf.Sin(x * 0.19f + z * 0.07f) + 5f * Mathf.Sin(z * 0.31f - x * 0.11f);     // no ruler-straight edge
+            float d = Mathf.Sqrt(dx * dx + dz * dz);
+            return d < 50f + ragged || (d < 125f + ragged && dz > Mathf.Abs(dx) * 0.6f);
+        }
+
         /// <summary>Nights with lights in each 7-day week: spring, summer, fall, winter.</summary>
         static readonly int[] NightsAWeek = { 2, 1, 2, 3 };
         /// <summary>The earliest hour they start, by season: once the last dusk has gone (RanchClock's day lengths).</summary>
@@ -118,7 +128,7 @@ namespace World
         }
 
         static readonly int ClockId = Shader.PropertyToID("_Clock"), StrengthId = Shader.PropertyToID("_Strength"), OutId = Shader.PropertyToID("_AuroraOut");
-        static readonly Color Glow = new Color(0.012f, 0.060f, 0.036f);        // on the land under the lights
+        static readonly Color Glow = new Color(0.015f, 0.085f, 0.050f);        // on the land under the lights
 
         Vector2 spot = Lookout;
         GameObject lights;
