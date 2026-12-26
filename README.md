@@ -278,6 +278,7 @@ Each sport has a venue out in the countryside, with a host:
   - The bank, department store, Union Station, Westgate Mall and City Hall are lit like real rooms: on 4 GB and larger devices their main lamp casts soft shadows, and their floors darken softly toward the walls and corners and under counters, desks, benches, pews and fountains.
   - In all five, warm light fades smoothly, with no rings, onto the walls around the sconces, onto the floors and ceilings around the chandeliers, pendants and globe lamps, onto the desks under the banker's lamps, and onto the floor and the softly lit ceiling around the department store's ceiling panels (the bank, City Hall, Union Station and the mall have softly lit ceilings too) and the mall's light strips, and onto the mall's concourse in front of each lit shop window.
   - Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only three lamps.
+  - From the street the arena stables have big braced doors slid open on a rail, windows with green shutters and flower boxes, a stone foot, straw bales, a trough and two cupolas with weathervanes.
   - The arena stables have heavy timber posts and ceiling joists, braced stall fronts with kick boards and a ladder up to the hay loft.
   - Their saddle pads drape down both sides of each saddle with a white edge, under leather flaps.
   - The tower lobbies have a plaster cornice, a dark baseboard and a coffered ceiling of deep beams round the lit panels.
@@ -377,6 +378,7 @@ Each sport has a venue out in the countryside, with a host:
     - The Bus Terminal is a brick and stone hall with a clock and its name on the roof line, covered bays, marked lanes, and a grass edge with trees and lamps.
     - The Canal Bridge is a dressed stone arch with parapets and lamps on its piers, over a canal with stone banks, iron railings, towpaths and painted narrowboats.
   - Liberty Tower, Harbor Point, One Downtown and the Crown Hotel meet the street with stone piers, tall framed windows and a canopy carrying the name in lit letters.
+  - The Crown Hotel and One Downtown rise in stone piers with a framed window in every bay of every floor.
   - The Crown Hotel has a drive-up porch on columns, with a red carpet between brass rope posts.
   - The Riverside Apartments have glass balconies, canvas awnings over the doors and planters beside them.
   - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
@@ -412,6 +414,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its skate matting is ribbed brown rubber.
   - Its walls have a panelled oak dado under warm cream plaster with a picture rail, instead of rough planks floor to ceiling, and the lacing benches stand on turned legs beside ribbed rubber matting.
   - The cocoa stand is an oak counter with a red painted front and a worn top.
+  - The Majestic is a cream stone picture palace outside, with a stepped tower behind its blade sign, tall windows between fluted piers, bulbs all under the marquee, lit film posters and a glazed ticket booth.
   - The cinema's candy counter has raised front panels with brass edging, a polished wood top, a dark kick at the floor and brass posts on the popcorn machine.
   - Its popcorn machine is heaped with popcorn under a steel kettle and a warm lamp.
   - Its glass candy case holds rows of labelled candy boxes in trays on two glass tiers, with jars of sweets on the top tier.
