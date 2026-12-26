@@ -41,7 +41,7 @@ namespace World
                 if (player == null) player = FindFirstObjectByType<Ranch.RanchPlayer>();
                 if (innList == null) innList = GetComponent<WorldInn>();
                 away = player != null && Away(Here());
-                inCityHint = player != null && InCity(Here()) && !NearInn(Here());
+                inCityHint = player != null && InCity(Here()) && !NearInn(Here()) && !Indoors(Here());
                 // the tent comes down once you ride on
                 if (camp != null && player != null && (Here() - campAt).sqrMagnitude > 150f * 150f) { Destroy(camp); camp = null; }
             }
@@ -66,6 +66,19 @@ namespace World
             if (WorldSea.InMerCity(p) || WorldSea.DepthAt(p) > 0.5f) return false;
             if (InCity(p) || NearInn(p)) return false;
             return true;
+        }
+
+        /// <summary>In a room: a roof overhead and something solid on at least three sides. The city's "find a hotel" line
+        /// stays away in every building there (user, Dec 26, 2026, B1722: "All indoor locations in city").</summary>
+        static bool Indoors(Vector3 feet)
+        {
+            Vector3 p = feet + Vector3.up * 1.9f;
+            if (!Physics.Raycast(p, Vector3.up, 60f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            int sides = 0;
+            for (int k = 0; k < 4; k++)
+                if (Physics.Raycast(p, Quaternion.Euler(0f, k * 90f, 0f) * Vector3.forward, 60f, ~0, QueryTriggerInteraction.Ignore)
+                    || Physics.Raycast(p, Quaternion.Euler(0f, k * 90f + 30f, 0f) * Vector3.forward, 60f, ~0, QueryTriggerInteraction.Ignore)) sides++;
+            return sides >= 3;
         }
 
         bool NearInn(Vector3 p)
