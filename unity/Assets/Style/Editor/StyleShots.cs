@@ -122,6 +122,8 @@ namespace Style.EditorTools
             }
             try { DeviceGround(cam, main, dir, render); }
             catch (Exception e) { Debug.LogWarning("[Style] device ground shots failed: " + e); }
+            try { DeviceEdge(cam, dir, render); }
+            catch (Exception e) { Debug.LogWarning("[Style] device edge shots failed: " + e); }
             try { Ldr(cam, main, dir, render); }
             catch (Exception e) { Debug.LogWarning("[Style] no-HDR shots failed: " + e); }
             try { Evening(cam, main, dir, render, views, grower); }
@@ -164,6 +166,38 @@ namespace Style.EditorTools
             }
             finally
             {
+                for (int i = 0; i < terrains.Length; i++) if (terrains[i] != null) terrains[i].basemapDistance = keep[i];
+            }
+        }
+
+        /// <summary>The mountains at the edge of the world as a 3 GB device draws them, with everything past 60 m from the
+        /// base map (style-device-edge-south/-tundra/-desert-after.png): there most of a cliff is far ground (B1553).</summary>
+        static void DeviceEdge(Camera cam, string dir, Action<Camera, string> render)
+        {
+            if (!global::Ranch.EditorTools.ShotFilter.Want("style-device-edge-south-after.png")) return;
+            var shots = new (string name, Vector2 from, Vector2 to)[]
+            {
+                ("south", new Vector2(3000f, -4290f), new Vector2(3030f, -4500f)),
+                ("tundra", new Vector2(4300f, -2120f), new Vector2(4500f, -2130f)),
+                ("desert", new Vector2(-4325f, -2880f), new Vector2(-4500f, -2890f)),
+            };
+            var terrains = Terrain.activeTerrains;
+            var keep = new float[terrains.Length];
+            for (int i = 0; i < terrains.Length; i++) { keep[i] = terrains[i].basemapDistance; terrains[i].basemapDistance = Mathf.Min(keep[i], 60f); }
+            try
+            {
+                StyleLook.Apply();
+                foreach (var v in shots)
+                {
+                    var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.y) + 2.6f, v.from.y);
+                    var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.y) + 1.56f, v.to.y);
+                    cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                    render(cam, Path.Combine(dir, $"style-device-edge-{v.name}-after.png"));
+                }
+            }
+            finally
+            {
+                StyleLook.Restore();
                 for (int i = 0; i < terrains.Length; i++) if (terrains[i] != null) terrains[i].basemapDistance = keep[i];
             }
         }
