@@ -240,7 +240,7 @@ Each sport has a venue out in the countryside, with a host:
   - the Majestic Cinema (walk into its lobby: red carpet, film posters in lit cases, fluted pilasters, a gilt cornice, a stepped ceiling ringed with bulbs, a candy counter with a popcorn machine, popcorn tubs and a drinks fridge under a "NOW SHOWING" board, a horse film standee, lit posters and the doors to two screens),
   - an ice rink (walk through the wood-floored skate hire hut, with skates hung in pairs, a wood stove, a cocoa stand and photos of past winter fairs, to the ice),
   - the City Pool (cushioned wooden loungers you can sit on under striped umbrellas, floats on the lane lines, an open gate in iron railings, small white tiles with blue grout, a lifeguard chair, life rings, a pool rules board, changing rooms with lockers, towels and showers, and a snack bar with its menu),
-  - a carousel plaza (step up among round carved horses with manes, tails, ears, bridles and gold-trimmed saddles;
+  - a carousel plaza (step up among 21 carved horses caught in mid-gallop, with flowing manes and painted saddles, under a lit canopy with a scalloped edge and round a mirrored center;
   - a ticket booth) and the bronze Horse and Rider Plaza (every one of the 54 places on the World map now has a way in,
   - and the new City Hall, arena stables, park café, office tower and tavern stand in their places in the city).
   - Front desks, ticket counters and the opera's grand stairs inside these places are smooth marble rather than rough fieldstone.

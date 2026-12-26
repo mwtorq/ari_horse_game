@@ -4342,17 +4342,76 @@ def city_pool(m):
     return w, d, 6.0
 
 
+CARVED = []
+
+
+def carved_horse(m, x, y, z, yaw, pose, ln, coat, mane, tack):
+    """A carousel horse ln long with its middle at (x, y, z), nose toward yaw (B1538: they were sticks and drums). The
+    shapes come from build_carousel_horse.py; coat, mane and tack are the paints."""
+    if not CARVED:
+        CARVED.extend(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "carousel_horses.json"))))
+    M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Scale(ln, 4)
+    for part, mat in (("coat", coat), ("hair", mane), ("tack", tack)):
+        v = CARVED[pose % len(CARVED)][part]["v"]
+        vs = [m.bm.verts.new(M @ Vector(v[i:i + 3])) for i in range(0, len(v), 3)]
+        slot = m.slot(mat)
+        for f in CARVED[pose % len(CARVED)][part]["f"]:
+            face = m.bm.faces.new([vs[i] for i in f])
+            face.material_index = slot
+            face.smooth = True
+            face.normal_update()
+
+
+def flower_bed(m, x, y, z, r, seed=0):
+    """Low clipped green with a ring of flowers, for a round planter r across its half (B1538)."""
+    import random
+    rr = random.Random(seed)
+    m.cyl("g_soil", (x, y, z - 0.02), r, 0.04, sides=18)
+    ball(m, "g_leaf", x, y, z + 0.42, 0.5, sides=14)
+    for k in range(9):
+        a = 2 * math.pi * k / 9
+        ball(m, ("g_leaf", "t_moss")[k % 2], x + math.cos(a) * r * 0.62, y + math.sin(a) * r * 0.62, z + 0.12, rr.uniform(0.24, 0.32), sides=10)
+    for k in range(26):
+        a, q = rr.uniform(0, 2 * math.pi), r * rr.uniform(0.66, 0.92)
+        h = rr.uniform(0.3, 0.42)
+        px, py = x + math.cos(a) * q, y + math.sin(a) * q
+        m.cyl("t_moss", (px, py, z), 0.012, h, sides=4)
+        m.cyl(("t_red", "t_white", "g_gold", "g_orange")[(seed + k) % 3 if k % 5 else 3], (px, py, z + h), 0.03, 0.05, sides=7, r1=0.075)
+
+
 @landmark("LM_Carousel", "Carousel Plaza")
 def carousel(m):
     w = 40.0
     m.cyl("c_pave", (0, 0, 0), 19.0, 0.2, sides=36)
-    m.cyl("t_wood", (0, 0, 0.2), 8.0, 0.6, sides=24)                       # the turntable
-    m.cyl("g_gold", (0, 0, 0.2), 8.1, 0.15, sides=24)
-    m.cyl("t_white", (0, 0, 0.8), 1.6, 4.2, sides=16)                      # centre pole housing with mirrors
-    m.cyl("t_glass", (0, 0, 1.4), 1.62, 2.2, sides=16)
-    m.cyl("t_red", (0, 0, 5.0), 8.6, 1.0, sides=24)                        # the rounding board
-    m.cyl("g_gold", (0, 0, 4.9), 8.7, 0.2, sides=24)
-    m.cyl("t_white", (0, 0, 6.0), 8.7, 2.4, sides=24, r1=1.0)              # striped tent roof
+    m.cyl("t_wood", (0, 0, 0.2), 8.0, 0.6, sides=48)                       # the turntable
+    m.cyl("g_gold", (0, 0, 0.2), 8.1, 0.12, sides=48)
+    m.cyl("t_red", (0, 0, 0.42), 8.06, 0.26, sides=48)
+    m.cyl("t_white", (0, 0, 0.8), 1.6, 4.2, sides=16)                      # centre pole housing with framed mirrors
+    m.cyl("t_red", (0, 0, 0.8), 1.7, 0.5, sides=16)
+    for z in (1.3, 3.6):
+        m.cyl("g_gold", (0, 0, z), 1.72, 0.1, sides=16)
+    for k in range(16):
+        a = 2 * math.pi * (k + 0.5) / 16
+        R = Matrix.Rotation(a, 4, 'Z')
+        c = R @ Vector((1.585, 0, 2.5))
+        m.box("t_steel", c, (0.03, 0.44, 1.9), rot=(0, 0, a))                # mirror
+        for t in (-1, 1):
+            m.box("g_gold", R @ Vector((1.6, t * 0.26, 2.5)), (0.06, 0.05, 2.1), rot=(0, 0, a))
+        m.box("lamp_bulb", R @ Vector((1.66, 0, 3.8)), (0.08, 0.08, 0.08), rot=(0, 0, a))
+        m.box("g_gold" if k % 2 else "t_red", R @ Vector((1.62, 0, 4.3)), (0.06, 0.4, 0.7), rot=(0, 0, a))
+    m.cyl("t_hall_ceiling", (0, 0, 4.86), 8.4, 0.06, sides=24)                  # the painted canopy ceiling with ribs and bulbs
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        m.beam("g_gold", (math.cos(a) * 1.7, math.sin(a) * 1.7, 4.82), (math.cos(a) * 8.3, math.sin(a) * 8.3, 4.82), 0.08)
+        for q in (3.4, 5.6, 7.6):
+            m.box("lamp_bulb", (math.cos(a) * q, math.sin(a) * q, 4.75), (0.1, 0.1, 0.08), rot=(0, 0, a))
+    m.cyl("t_red", (0, 0, 5.0), 8.6, 1.0, sides=48)                        # the rounding board
+    m.cyl("g_gold", (0, 0, 4.9), 8.7, 0.2, sides=48)
+    for k in range(48):                                                   # a scalloped valance hangs from it
+        a = 2 * math.pi * (k + 0.5) / 48
+        m.cyl("t_red" if k % 2 else "t_white", (math.cos(a) * 8.46, math.sin(a) * 8.46, 4.98), 0.56, 0.03, sides=12,
+              rot=Matrix.Rotation(a, 4, 'Z') @ RY(90))
+    m.cyl("t_white", (0, 0, 6.0), 8.7, 2.4, sides=48, r1=1.0)              # striped tent roof
     for k in range(12):
         a = 2 * math.pi * k / 12
         m.beam("t_red", (math.cos(a) * 8.6, math.sin(a) * 8.6, 6.0), (math.cos(a) * 1.0, math.sin(a) * 1.0, 8.4), 0.5, 0.06)
@@ -4369,43 +4428,30 @@ def carousel(m):
             m.cyl("g_gold", (x, y, 0.8), 0.04, 4.2, sides=6)
             z = 1.6 + 0.35 * math.sin(k * 1.7)
             col = ("t_white", "g_tan", "t_white", "g_black")[k % 4]
-            body = Vector((x, y, z))
-            t = Vector((-math.sin(a), math.cos(a), 0))                    # horses face round the ring
-            up = Vector((0, 0, 1))                                        # a carved horse: round body, neck, head
-            side = Vector((math.cos(a), math.sin(a), 0))
-            rod(m, col, body - t * 0.62, body - t * 0.35, 0.12, 0.2)
-            rod(m, col, body - t * 0.35, body + t * 0.35, 0.2, 0.21, sides=12)
-            rod(m, col, body + t * 0.35, body + t * 0.55, 0.21, 0.13)
-            rod(m, col, body + t * 0.45 + up * 0.1, body + t * 0.72 + up * 0.6, 0.12, 0.09)
-            rod(m, col, body + t * 0.7 + up * 0.62, body + t * 1.02 + up * 0.42, 0.09, 0.055)
-            for q, e in ((-0.35, -0.08), (-0.35, 0.08), (0.38, -0.08), (0.38, 0.08)):
-                knee = body + t * (q * 1.25 + (0.12 if q > 0 else -0.1)) - up * 0.45 + side * e
-                rod(m, col, body + t * q - up * 0.1 + side * e, knee, 0.06, 0.045, sides=8)
-                rod(m, col, knee, knee - up * 0.3 + t * (0.15 if q > 0 else -0.05), 0.04, 0.035, sides=8)
-            saddle = ("t_red", "t_blue", "g_gold", "t_green")[k % 4]
-            rod(m, saddle, body - t * 0.2 + up * 0.17, body + t * 0.2 + up * 0.17, 0.12, 0.12, sides=10)
-            rod(m, "g_gold", body - t * 0.22 + up * 0.17, body - t * 0.18 + up * 0.17, 0.13, 0.13, sides=10)
-            rod(m, "g_gold", body + t * 0.18 + up * 0.17, body + t * 0.22 + up * 0.17, 0.13, 0.13, sides=10)
-            mane = "g_black" if col != "g_black" else "t_white"
-            rod(m, mane, body + t * 0.42 + up * 0.25, body + t * 0.68 + up * 0.74, 0.07, 0.05, sides=6)
-            rod(m, mane, body - t * 0.6 + up * 0.05, body - t * 0.85 - up * 0.5, 0.07, 0.03, sides=6)
-            for e in (-0.05, 0.05):
-                rod(m, col, body + t * 0.74 + up * 0.68 + side * e, body + t * 0.72 + up * 0.84 + side * e, 0.03, 0.01, sides=6)
-            rod(m, "g_gold", body + t * 0.66 + up * 0.62, body + t * 0.95 + up * 0.46, 0.1, 0.07, sides=8)
+            saddle, mane = ("t_red", "t_blue", "g_orange", "t_green", "g_leather")[k % 5], ("t_wood_old", "t_white", "g_black", "t_white")[k % 4]
+            carved_horse(m, x, y, z + 0.12, a + math.pi / 2, k % 2, 1.75, col, mane, saddle)       # nose round the ring
+            for q in range(9):                                        # the brass pole is twisted
+                m.beam("g_gold", (x + 0.045 * math.cos(q * 1.4), y + 0.045 * math.sin(q * 1.4), 0.85 + q * 0.45),
+                       (x + 0.045 * math.cos(q * 1.4 + 1.4), y + 0.045 * math.sin(q * 1.4 + 1.4), 1.3 + q * 0.45), 0.022)
     for k in range(10):                                                   # benches, lamps and planters round the plaza
         a = 2 * math.pi * k / 10
         x, y = math.cos(a) * 15.5, math.sin(a) * 15.5
         if k % 2:
-            m.box("t_wood", (x, y, 0.45), (1.8, 0.45, 0.06), rot=(0, 0, a + math.pi / 2))
+            for q in (-0.13, 0.0, 0.13):                              # three slats on iron legs (the seat floated)
+                m.box("t_wood", (x + math.cos(a) * q, y + math.sin(a) * q, 0.45), (1.8, 0.11, 0.05), rot=(0, 0, a + math.pi / 2))
+            for t in (-0.7, 0.7):
+                lx, ly = x - math.sin(a) * t, y + math.cos(a) * t
+                m.box("t_iron", (lx, ly, 0.405), (0.06, 0.42, 0.04), rot=(0, 0, a + math.pi / 2))
+                for q in (-0.17, 0.17):
+                    m.box("t_iron", (lx + math.cos(a) * q, ly + math.sin(a) * q, 0.295), (0.05, 0.05, 0.2), rot=(0, 0, a + math.pi / 2))
             tx_, ty_ = -math.sin(a) * 0.65, math.cos(a) * 0.65
             seats_along(x - tx_, y - ty_, x + tx_, y + ty_, 0.48, -math.cos(a), -math.sin(a), 0.45, 0.48, back=False)   # B1444
         else:
-            m.cyl("t_iron", (x, y, 0.2), 0.1, 4.0, sides=8)
-            m.cyl("lamp_glass", (x, y, 4.2), 0.22, 0.55, sides=8, r1=0.28)
+            college_lamp(m, x, y, 0.2)
     for k in range(6):
         a = 2 * math.pi * (k + 0.25) / 6
         m.cyl("t_stone", (math.cos(a) * 12.0, math.sin(a) * 12.0, 0.2), 1.4, 0.7, sides=14)
-        bush(m, math.cos(a) * 12.0, math.sin(a) * 12.0, 0.85, 1.2)
+        flower_bed(m, math.cos(a) * 12.0, math.sin(a) * 12.0, 0.9, 1.25, seed=k)
     text(m, "CAROUSEL", 0, -8.72, 5.5, 0.5, "g_gold", depth=0.1)
     for k in range(4):                                                    # steps up onto the turntable, all round
         a = 2 * math.pi * k / 4 - math.pi / 2

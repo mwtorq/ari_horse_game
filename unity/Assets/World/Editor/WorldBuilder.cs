@@ -841,6 +841,7 @@ namespace World.EditorTools
                     ("world-lm-inside-university", new Vector2(3761.0f, 4016.0f), new Vector2(3797.0f, 4029.0f), 2.0f),   // B1491
                     ("world-lm-quad-university", new Vector2(3790.0f, 3943.0f), new Vector2(3777.0f, 4009.0f), 1.9f),   // B1535
                     ("world-lm-inside-garage", new Vector2(3669.0f, 3144.0f), new Vector2(3686.0f, 3134.0f), 2.0f),   // B1533
+                    ("world-city-carousel", new Vector2(3601.0f, 3779.0f), new Vector2(3596.0f, 3794.0f), 1.9f),   // B1538
                     ("world-lm-inside-courthouse", new Vector2(3524.0f, 3565.5f), new Vector2(3524.0f, 3576.0f), 3.7f),
                     ("world-lm-inside-cathedral-west", new Vector2(3302.0f, 3591.0f), new Vector2(3302.0f, 3560.0f), 1.9f),   // the rose window and west piers (B1267)
                     ("world-water-copper-pond", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),
