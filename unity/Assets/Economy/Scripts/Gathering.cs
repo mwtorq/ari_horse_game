@@ -11,6 +11,8 @@ namespace Economy
     /// Later additions (B421, B422): wildflowers and field stones in the meadows and along the roads; a soft sparkle
     /// over every spot within 24 m so they are easy to find; crystals need a pickaxe from Mark's, a hatchet doubles
     /// the firewood, and some spots hold a rare gem (the gem mine's rocks, cave crystals, a pearl in a shell).
+    /// On the sea bed, for divers with the scuba set (B1524): seaweed, sand dollars, sea glass, old gold coins and red
+    /// coral, and the sea's own gems: pearls, black pearls, aquamarine and sea opal (Economy/Editor/DiveBuild.cs).
     /// </summary>
     public class Gathering : MonoBehaviour
     {
@@ -62,7 +64,10 @@ namespace Economy
         static string Label(GatherSpot s) =>
             s.item == "wood" ? "Gather firewood" : s.item == "herb" ? "Pick wild herbs" : s.item == "mushroom" ? "Pick mushrooms"
             : s.item == "shell" ? "Pick up seashell" : s.item == "crystal" ? (HasPick ? (s.mine ? "Mine the rock" : "Chip a crystal") : "Need a pickaxe")
-            : s.item == "stone" ? "Pick up stones" : s.item == "flower" ? "Pick wildflowers" : "Pick up";
+            : s.item == "stone" ? "Pick up stones" : s.item == "flower" ? "Pick wildflowers"
+            : s.item == "seaweed" ? "Gather seaweed" : s.item == "sanddollar" ? "Pick up sand dollars" : s.item == "seaglass" ? "Pick up sea glass"
+            : s.item == "oldcoin" ? "Take the gold coins" : s.item == "redcoral" ? "Take red coral" : s.item == "pearl" ? "Take the pearl"
+            : s.item == "blackpearl" ? "Take the black pearl" : s.item == "aquamarine" ? "Take aquamarine" : s.item == "seaopal" ? "Take sea opal" : "Pick up";
 
         static bool HasPick => RanchWallet.Count("pickaxe") > 0 || RanchWallet.Count("gempick") > 0;
 
@@ -162,6 +167,7 @@ namespace Economy
             string xp = RanchWallet.Earn(0, 1);
             bool gem = (s.mine && RanchWallet.Count("gempick") > 0) || Random.value < s.gemChance;
             if (gem) xp = (s.item == "shell" ? "A pearl inside! " : "A gem! ") + RanchWallet.EarnGems(1) + "  " + xp;
+            if (s.seaGems > 0) xp = RanchWallet.EarnGems(s.seaGems) + "  " + xp;          // sea gems (B1524)
             RanchStore.SetInt(s.Key, Day);
             RanchStore.Flush();
             if (s.item == "crystal")

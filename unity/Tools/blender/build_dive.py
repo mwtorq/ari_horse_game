@@ -1,0 +1,597 @@
+"""Things to find on the sea bed with the scuba set, and the dive buoys that mark where to go down (B1524).
+
+Run (pip bpy 4.2 works):  python3 -I Tools/blender/build_dive.py -- Assets [--icons] [--preview out.png]
+
+Writes Assets/Economy/Art/Models/Dive*.fbx, their textures (Assets/Economy/Art/Textures/dive_*.jpg) and
+Assets/Economy/Art/dive_materials.json, which Economy/Editor/DiveBuild.cs reads; with --icons also the bag pictures in
+Assets/Economy/Resources/Icons. Everything is modeled and painted here from noise: no outside art.
+Sea gems are their own kinds, not the gem mine's: a white pearl and a black pearl in open oysters, aquamarine, sea opal
+and red coral. Axes: Blender z up; the origin is on the sand.
+"""
+import json
+import math
+import os
+import random
+import sys
+
+import bpy
+import bmesh
+import numpy as np
+from mathutils import Matrix, Vector, noise
+
+argv = sys.argv[sys.argv.index("--") + 1:]
+ASSETS = os.path.abspath(argv[0])
+ICONS = "--icons" in argv
+PREVIEW = os.path.abspath(argv[argv.index("--preview") + 1]) if "--preview" in argv else ""
+MODELS = os.path.join(ASSETS, "Economy", "Art", "Models")
+TEX = os.path.join(ASSETS, "Economy", "Art", "Textures")
+ICON_DIR = os.path.join(ASSETS, "Economy", "Resources", "Icons")
+bpy.ops.wm.read_factory_settings(use_empty=True)
+rnd = random.Random(1520)
+SPECS, MATS = [], {}
+
+
+# ------------------------------------------------------------------ textures
+
+def field(n, cells, seed, octaves=4, sx=1.0, sy=1.0):
+    """Tiling smooth noise in 0..1."""
+    r = np.random.default_rng(seed)
+    out = np.zeros((n, n), np.float32)
+    amp, tot = 1.0, 0.0
+    for o in range(octaves):
+        cx, cy = max(1, int(cells * sx * 2 ** o)), max(1, int(cells * sy * 2 ** o))
+        g = r.random((cy, cx), dtype=np.float32)
+        u, v = np.arange(n) / n * cx, np.arange(n) / n * cy
+        iu, iv = u.astype(int), v.astype(int)
+        fu, fv = u - iu, v - iv
+        fu, fv = fu * fu * (3 - 2 * fu), (fv * fv * (3 - 2 * fv))[:, None]
+        a = g[iv % cy][:, iu % cx] * (1 - fu) + g[iv % cy][:, (iu + 1) % cx] * fu
+        b = g[(iv + 1) % cy][:, iu % cx] * (1 - fu) + g[(iv + 1) % cy][:, (iu + 1) % cx] * fu
+        out += amp * (a * (1 - fv) + b * fv)
+        tot += amp
+        amp *= 0.5
+    out /= tot
+    return (out - out.min()) / (out.max() - out.min())
+
+
+def mix(a, b, t):
+    return np.asarray(a, np.float32) * (1 - t[..., None]) + np.asarray(b, np.float32) * t[..., None]
+
+
+def save(name, rgb):
+    n = rgb.shape[0]
+    im = bpy.data.images.new(name, n, n)
+    px = np.ones((n, n, 4), np.float32)
+    px[..., :3] = np.clip(rgb, 0, 1)
+    im.pixels.foreach_set(px.ravel())
+    path = os.path.join(TEX, name + ".jpg")
+    im.filepath_raw = path
+    im.file_format = 'JPEG'
+    bpy.context.scene.render.image_settings.quality = 88
+    im.save(quality=88)
+    return name
+
+
+def normal_of(h, k):
+    dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k
+    dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k
+    v = np.stack([-dx, -dy, np.ones_like(h)], -1)
+    return v / np.linalg.norm(v, axis=-1, keepdims=True) * 0.5 + 0.5
+
+
+def textures():
+    n = 512
+    u = np.tile(np.arange(n) / n, (n, 1)).astype(np.float32)
+    v = u.T
+    f, g = field(n, 6, 1), field(n, 24, 2)
+    # a seaweed blade: deep green at the foot (v 0), yellow-green at the tip, a pale midrib and faint side veins
+    rib = np.exp(-((u - 0.5) / 0.035) ** 2)
+    vein = 0.5 + 0.5 * np.sin((v * 34 + np.abs(u - 0.5) * 16) * math.tau)
+    c = mix((0.13, 0.25, 0.06), (0.50, 0.58, 0.16), np.clip(v * 0.9 + (f - 0.5) * 0.7, 0, 1))
+    c = c * (0.86 + 0.2 * g + 0.10 * vein)[..., None]
+    save("dive_weed_diff", mix(c, (0.52, 0.56, 0.2), rib * 0.6))
+    # oyster outside: gray and brown growth bands; the black-lipped one is darkened by its material color
+    band = 0.5 + 0.5 * np.sin((v * 15 + f * 2.2) * math.tau)
+    save("dive_shell_diff", mix((0.33, 0.29, 0.25), (0.74, 0.68, 0.58), np.clip(band * 0.55 + g * 0.5, 0, 1)) * (0.75 + 0.35 * f)[..., None])
+    save("dive_shell_nor", normal_of(band * 0.6 + g * 0.7, 3.0))
+    # mother of pearl: cream with soft pink and green bands
+    a = (f * 1.4 + v * 0.8) * math.tau
+    save("dive_nacre_diff", np.stack([0.87 + 0.05 * np.sin(a), 0.85 + 0.035 * np.sin(a + 2.3), 0.83 + 0.05 * np.sin(a + 4.2)], -1))
+    # opal: milky white-blue with soft glowing patches of green, fire orange and violet
+    milk = mix((0.66, 0.78, 0.84), (0.93, 0.95, 0.95), f * 0.7 + 0.15)
+    for tint, seed in (((0.20, 0.72, 0.52), 31), ((0.98, 0.50, 0.24), 32), ((0.45, 0.40, 0.88), 33)):
+        glow = np.clip((field(n, 6, seed, 3) - 0.54) * 5, 0, 1)
+        milk = milk * (1 - 0.75 * glow[..., None]) + np.array(tint, np.float32) * 0.75 * glow[..., None]
+    save("dive_opal_diff", milk)
+    # aquamarine: clear blue-green with paler veils
+    save("dive_aqua_diff", mix((0.16, 0.62, 0.70), (0.66, 0.95, 0.95), np.clip(f * 0.8 + g * 0.25, 0, 1)))
+    # red coral skin: fine pores
+    save("dive_redcoral_diff", mix((0.52, 0.03, 0.03), (0.90, 0.20, 0.13), np.clip(f * 0.6 + g * 0.4, 0, 1)))
+    # sand dollar: bone white disc with the five petals (planar map, center 0.5)
+    x, y = u - 0.5, v - 0.5
+    r, th = np.hypot(x, y) * 2, np.arctan2(y, x)
+    k = np.cos(5 * (th - math.pi / 2))
+    petal = np.clip((0.56 * np.clip(k, 0, 1) ** 0.6 - r) * 14, 0, 1) * np.clip((r - 0.07) * 20, 0, 1)
+    edge = np.clip((0.44 * np.clip(k, 0, 1) ** 0.75 - r) * 14, 0, 1)
+    line = np.clip(petal - edge, 0, 1)
+    c = mix((0.74, 0.68, 0.57), (0.90, 0.86, 0.77), f * 0.6 + g * 0.4)
+    save("dive_dollar_diff", mix(c, (0.40, 0.34, 0.27), line * 0.75))
+    # worn gold: a crowned shield-less coin face in relief (rings, cross and dots), with sea crust in the low parts
+    ring = np.exp(-((r - 0.88) / 0.03) ** 2) + np.exp(-((r - 0.62) / 0.02) ** 2)
+    cross = np.where(r < 0.56, np.maximum(np.exp(-(x / 0.025) ** 2), np.exp(-(y / 0.025) ** 2)), 0)
+    dots = np.where(np.abs(r - 0.75) < 0.05, np.clip(np.cos(th * 22) * 2 - 1, 0, 1), 0)
+    h = np.clip(ring + cross + dots, 0, 1)
+    c = mix((0.52, 0.34, 0.08), (0.98, 0.76, 0.28), np.clip(h * 0.6 + f * 0.5, 0, 1))
+    save("dive_gold_diff", mix(c, (0.30, 0.36, 0.28), np.clip((g - 0.62) * 4, 0, 1) * (1 - h) * 0.7))
+    save("dive_gold_nor", normal_of(h + g * 0.15, 5.0))
+    # sea stone: gray-green, speckled, with pale crust
+    save("dive_rock_diff", mix(mix((0.20, 0.23, 0.21), (0.46, 0.47, 0.41), f * 0.55 + g * 0.45), (0.70, 0.66, 0.55), np.clip((field(n, 14, 31) - 0.62) * 5, 0, 1) * 0.7))
+    save("dive_rock_nor", normal_of(f * 0.7 + g * 0.5, 3.5))
+    # the buoy: weathered red and white bands (v), the flag: red with a white slash
+    red, white = np.array((0.72, 0.07, 0.04)), np.array((0.88, 0.87, 0.83))
+    c = np.where(((v > 0.34) & (v < 0.62))[..., None], white, red) * (0.84 + 0.2 * f)[..., None]
+    save("dive_buoy_diff", mix(c, (0.24, 0.27, 0.15), np.clip(0.26 - v, 0, 1) * 3.0 * g))
+    slash = np.abs((u + v) - 1.0) < 0.17
+    save("dive_flag_diff", np.where(slash[..., None], white, red) * (0.88 + 0.14 * f)[..., None])
+
+
+# ------------------------------------------------------------------ materials
+
+def spec(name, base="", normal="", color=(1, 1, 1), smooth=0.2, metal=0.0, cull="back", emit=0.0):
+    p = "Economy/Art/Textures/"
+    SPECS.append(dict(name=name, base=p + base + ".jpg" if base else "", normal=p + normal + ".jpg" if normal else "", color=list(color),
+                      smoothness=smooth, metallic=metal, cull=cull, alphaClip=0.0, emission=emit))
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = 1 - smooth
+    b.inputs["Metallic"].default_value = metal
+    b.inputs["Base Color"].default_value = (*color, 1)
+    if base:
+        t = m.node_tree.nodes.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(os.path.join(TEX, base + ".jpg"))
+        x = m.node_tree.nodes.new("ShaderNodeMix")
+        x.data_type, x.blend_type = 'RGBA', 'MULTIPLY'
+        x.inputs[0].default_value = 1
+        x.inputs[7].default_value = (*color, 1)
+        m.node_tree.links.new(t.outputs[0], x.inputs[6])
+        m.node_tree.links.new(x.outputs[2], b.inputs["Base Color"])
+    MATS[name] = m
+
+
+def materials():
+    spec("dive_weed", "dive_weed_diff", smooth=0.3, cull="off")
+    spec("dive_shell", "dive_shell_diff", "dive_shell_nor", smooth=0.15)
+    spec("dive_shell_dark", "dive_shell_diff", "dive_shell_nor", (0.34, 0.35, 0.36), 0.25)
+    spec("dive_nacre", "dive_nacre_diff", smooth=0.72)
+    spec("dive_nacre_dark", "dive_nacre_diff", color=(0.55, 0.60, 0.62), smooth=0.72)
+    spec("dive_pearl", "dive_nacre_diff", color=(1.0, 0.97, 0.94), smooth=0.88, emit=0.12)
+    spec("dive_blackpearl", "dive_nacre_diff", color=(0.10, 0.13, 0.15), smooth=0.92)
+    spec("dive_aqua", "dive_aqua_diff", smooth=0.88, emit=0.25)
+    spec("dive_opal", "dive_opal_diff", smooth=0.9, emit=0.12)
+    spec("dive_redcoral", "dive_redcoral_diff", smooth=0.3)
+    spec("dive_dollar", "dive_dollar_diff", smooth=0.1)
+    spec("dive_gold", "dive_gold_diff", "dive_gold_nor", smooth=0.6, metal=0.8)
+    spec("dive_glass_green", color=(0.20, 0.55, 0.40), smooth=0.45, emit=0.05)
+    spec("dive_glass_blue", color=(0.16, 0.36, 0.62), smooth=0.45, emit=0.05)
+    spec("dive_glass_white", color=(0.74, 0.86, 0.84), smooth=0.45)
+    spec("dive_rock", "dive_rock_diff", "dive_rock_nor", smooth=0.12)
+    spec("dive_buoy", "dive_buoy_diff", smooth=0.35)
+    spec("dive_flag", "dive_flag_diff", smooth=0.1, cull="off")
+    spec("dive_pole", color=(0.55, 0.56, 0.56), smooth=0.45, metal=0.6)
+    spec("dive_rope", color=(0.42, 0.37, 0.27), smooth=0.05)
+
+
+# ------------------------------------------------------------------ mesh helpers
+
+def obj(name, bm, material, smooth=True):
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(MATS[material])
+    for p in me.polygons:
+        p.use_smooth = smooth
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def put(o, at=(0, 0, 0), rot=(0, 0, 0), s=1.0):
+    from mathutils import Euler
+    o.data.transform(Matrix.Translation(at) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Diagonal((s, s, s, 1)))
+    return o
+
+
+def join(objs, name):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    if len(objs) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    o.name = o.data.name = name
+    return o
+
+
+def grid(bm, P, UV, wrap=False):
+    """Quads between rows of points, with texture coordinates per point."""
+    uv = bm.loops.layers.uv.verify()
+    V = [[bm.verts.new(p) for p in row] for row in P]
+    m = len(P[0])
+    for i in range(len(P) - 1):
+        for j in range(m if wrap else m - 1):
+            k = (j + 1) % m
+            idx = ((i, j), (i, k), (i + 1, k), (i + 1, j))
+            f = bm.faces.new([V[a][b] for a, b in idx])
+            for l, (a, b) in zip(f.loops, idx):
+                t = UV[a][b]
+                l[uv].uv = (t[0] + (1.0 if wrap and k == 0 and b == 0 else 0.0), t[1])
+    return V
+
+
+def rock(name, r, seed, squash=0.55, material="dive_rock"):
+    bm = bmesh.new()
+    bm.loops.layers.uv.verify()
+    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r, calc_uvs=True)
+    off = Vector((seed * 3.1, seed * 1.7, 0))
+    for v in bm.verts:
+        d = v.co.normalized()
+        v.co += d * r * (noise.noise(d * 1.6 + off) * 0.45 + noise.noise(d * 4.5 + off) * 0.16)
+        v.co.z *= squash
+    return obj(name, bm, material)
+
+
+def crystal(base, d, length, radius, material):
+    """A six-sided crystal with a slightly uneven point."""
+    bm = bmesh.new()
+    P, UV = [], []
+    for z, k in ((-0.05, 1.0), (length * 0.74, 0.93), (length, 0.07)):
+        P.append([(math.cos(i * math.pi / 3) * radius * k + (radius * 0.12 if z == length else 0), math.sin(i * math.pi / 3) * radius * k, z) for i in range(6)])
+        UV.append([(i / 6, z / max(length, 0.01)) for i in range(6)])
+    V = grid(bm, P, UV, wrap=True)
+    bm.faces.new(V[-1])
+    o = obj("crystal", bm, material, smooth=False)
+    o.data.transform(Matrix.Translation(base) @ Vector((0, 0, 1)).rotation_difference(Vector(d).normalized()).to_matrix().to_4x4())
+    return o
+
+
+# ------------------------------------------------------------------ the finds
+
+def seaweed():
+    """A clump of broad ruffled weed, about 80 cm tall."""
+    out = []
+    for b in range(20):
+        a = b * 2.4
+        rr = 0.03 + 0.20 * rnd.random()
+        H, W = rnd.uniform(0.40, 0.92), rnd.uniform(0.05, 0.085)
+        lean, ph, tw = rnd.uniform(0.15, 0.55), rnd.uniform(0, 6.3), rnd.uniform(-1.6, 1.6)
+        P, UV = [], []
+        n = 18
+        for k in range(n + 1):
+            t = k / n
+            w = W * (math.sin(math.pi * min(1, t * 0.86 + 0.14)) ** 0.7 + 0.12 * (1 - t) + 0.05)
+            c = Vector((math.cos(a) * (rr + lean * t * t * H), math.sin(a) * (rr + lean * t * t * H), H * (t - 0.13 * t * t) - 0.03))
+            c += Vector((math.sin(t * 5 + ph), math.cos(t * 4 + ph), 0)) * 0.085 * t
+            ang = a + math.pi / 2 + tw * t
+            side = Vector((math.cos(ang), math.sin(ang), 0))
+            up = Vector((-side.y, side.x, 0))
+            row = []
+            for q in (-1, -0.5, 0, 0.5, 1):
+                ruffle = math.sin(t * 17 + ph + (2.0 if q > 0 else 0)) * 0.020 * abs(q) ** 2 * min(1, t * 4)
+                row.append(c + side * w * q + up * (ruffle - 0.012 * (1 - abs(q))))
+            P.append(row)
+            UV.append([(q / 2 + 0.5, t) for q in (-1, -0.5, 0, 0.5, 1)])
+        bm = bmesh.new()
+        grid(bm, P, UV)
+        out.append(obj("blade", bm, "dive_weed"))
+    return join(out, "DiveSeaweed")
+
+
+def valve(inside, material, r=0.17):
+    """Half an oyster shell, hinge at the origin and opening toward -y, cup up. Rough and scalloped at the lip."""
+    bm = bmesh.new()
+    P, UV = [], []
+    n, m = 9, 28
+    for i in range(n + 1):
+        t = max(0.02, i / n)
+        row, uvs = [], []
+        for j in range(m):
+            th = j / m * math.tau
+            lip = 1 + 0.05 * math.sin(th * 7 + 1) * t + 0.035 * math.sin(th * 13) * t
+            x, y = math.cos(th) * r * t * lip, -r * 0.95 + math.sin(th) * r * t * lip * 0.98
+            x *= 1 - 0.30 * max(0.0, (y + r * 0.95) / r)
+            z = 0.065 * (t ** 2.2) + (0.006 * math.sin(t * 20 + math.sin(th * 3)) * t if not inside else 0.013 + 0.002 * math.sin(th * 5) * t)
+            if t > 0.95:
+                z = 0.068
+            row.append((x, y, z))
+            uvs.append((0.5 + 0.5 * t * math.cos(th), 0.5 + 0.5 * t * math.sin(th)) if inside else (j / m * 2, t))
+        P.append(row)
+        UV.append(uvs)
+    V = grid(bm, P, UV, wrap=True)
+    bm.faces.new(V[0])
+    return obj("valve", bm, material)
+
+
+def oyster(name, shell, nacre, pearl, radius):
+    parts = []
+    for ins, m in ((False, shell), (True, nacre)):
+        parts.append(put(valve(ins, m), (0, 0.10, 0.035), (0.10, 0, 0)))
+        lid = put(valve(ins, m), rot=(0, math.pi, 0))                       # the lid: cup down, then opened back
+        parts.append(put(lid, (0, 0.10, 0.06), (-math.radians(108), 0, 0)))
+    bm = bmesh.new()
+    bm.loops.layers.uv.verify()
+    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=radius, calc_uvs=True)
+    parts.append(put(obj("pearl", bm, pearl), (0.01, -0.065, 0.066 + radius)))
+    parts.append(put(rock("bed", 0.21, 4, 0.22), (0.02, 0.05, -0.015)))
+    return join(parts, name)
+
+
+def aquamarine():
+    parts = [put(rock("r", 0.27, 11, 0.5), (0, 0, 0.03))]
+    for k in range(11):
+        a, rr = k * 2.4 + rnd.uniform(-0.3, 0.3), 0.02 + 0.018 * k
+        L = (0.38 - 0.022 * k) * rnd.uniform(0.85, 1.1)
+        parts.append(crystal(Vector((math.cos(a) * rr, math.sin(a) * rr, top_at(parts[0], math.cos(a) * rr, math.sin(a) * rr) - 0.02)), (math.cos(a) * rr * 3, math.sin(a) * rr * 3, 1), L, rnd.uniform(0.024, 0.042), "dive_aqua"))
+    return join(parts, "DiveAquamarine")
+
+
+def top_at(o, x, y):
+    """Height of a stone's top at (x, y)."""
+    return max((v.co.z for v in o.data.vertices if (v.co.x - x) ** 2 + (v.co.y - y) ** 2 < 0.05 ** 2), default=0.0)
+
+
+def opal():
+    """A split sea stone with a hollow full of rounded opal."""
+    parts = [put(rock("r", 0.26, 21, 0.62), (0, 0, 0.05))]
+    parts.append(put(rock("lid", 0.17, 23, 0.6), (0.23, 0.17, 0.03), (0.4, 0.5, 0)))
+    for k in range(15):
+        a, rr = k * 2.4, 0.042 * math.sqrt(k)
+        bm = bmesh.new()
+        r = rnd.uniform(0.032, 0.055)
+        bm.loops.layers.uv.verify()
+        bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=9, radius=r, calc_uvs=True)
+        for v in bm.verts:
+            v.co *= 1 + 0.16 * noise.noise(v.co * 22 + Vector((k, 0, 0)))
+        parts.append(put(obj("node", bm, "dive_opal"), (math.cos(a) * rr - 0.01, math.sin(a) * rr - 0.03, top_at(parts[0], math.cos(a) * rr - 0.01, math.sin(a) * rr - 0.03) + 0.008)))
+    return join(parts, "DiveOpal")
+
+
+def redcoral():
+    """A little tree of precious red coral on a stone."""
+    parts = [put(rock("r", 0.2, 31, 0.5), (0, 0, 0.0))]
+
+    def limb(p, d, r, depth):
+        n = 5
+        bm = bmesh.new()
+        P, UV = [], []
+        L = 0.085 * (0.8 + 0.25 * depth) * rnd.uniform(0.85, 1.15)
+        q = Vector(p)
+        dirs = Vector(d).normalized()
+        for i in range(n + 1):
+            t = i / n
+            dirs = (dirs + Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 0.2)) * 0.10).normalized()
+            side = dirs.cross(Vector((0.3, 1, 0.1))).normalized()
+            up = side.cross(dirs)
+            rad = r * (1 - 0.28 * t) if depth or i < n else r * 0.35
+            P.append([q + side * math.cos(j / 8 * math.tau) * rad + up * math.sin(j / 8 * math.tau) * rad for j in range(8)])
+            UV.append([(j / 8, t) for j in range(8)])
+            if i < n:
+                q = q + dirs * L / n
+        V = grid(bm, P, UV, wrap=True)
+        bm.faces.new(V[-1])
+        parts.append(obj("limb", bm, "dive_redcoral"))
+        if depth:
+            for s in (-1, 1) if depth != 2 else (-1, 0.1, 1):
+                b = Vector((dirs.x + s * rnd.uniform(0.5, 0.9), dirs.y + rnd.uniform(-0.5, 0.5), dirs.z + 0.15))
+                limb(q - dirs * r * 0.6, b, r * 0.74, depth - 1)
+    limb((0, 0, 0.05), (0.1, 0, 1), 0.026, 4)
+    return join(parts, "DiveRedCoral")
+
+
+def sanddollar():
+    parts = []
+    for x, y, a, tilt, r in ((0, 0, 0.3, 0.12, 0.13), (0.21, 0.13, 1.9, -0.25, 0.10), (-0.16, 0.18, 4.0, 0.3, 0.085)):
+        bm = bmesh.new()
+        P, UV = [], []
+        for i in range(9):
+            t = i / 8
+            ph = t * math.pi
+            rad, z = r * min(1.0, math.sin(ph) ** 0.45 if 0 < t < 1 else 0.02), r * 0.13 * math.cos(ph) + (r * 0.09 * (1 - math.sin(ph)) if t < 0.5 else 0)
+            P.append([(math.cos(j / 24 * math.tau) * rad, math.sin(j / 24 * math.tau) * rad, z) for j in range(24)])
+            UV.append([(0.5 + 0.5 * rad / r * math.cos(j / 24 * math.tau), 0.5 + 0.5 * rad / r * math.sin(j / 24 * math.tau)) for j in range(24)])
+        V = grid(bm, P, UV)
+        uv = bm.loops.layers.uv.verify()
+        for i in range(8):                                   # close the ring with its own texture places
+            f = bm.faces.new((V[i][23], V[i][0], V[i + 1][0], V[i + 1][23]))
+            for l, (q, w) in zip(f.loops, ((i, 23), (i, 0), (i + 1, 0), (i + 1, 23))):
+                l[uv].uv = UV[q][w]
+        parts.append(put(obj("dollar", bm, "dive_dollar"), (x, y, r * 0.13), (tilt, tilt * 0.5, a)))
+    return join(parts, "DiveSandDollar")
+
+
+def seaglass():
+    parts = []
+    for k in range(13):
+        bm = bmesh.new()
+        bm.loops.layers.uv.verify()
+        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rnd.uniform(0.028, 0.055), calc_uvs=True)
+        for v in bm.verts:
+            v.co *= 1 + 0.35 * noise.noise(v.co * 16 + Vector((k * 5, 0, 0)))
+            v.co.z *= 0.42
+        a, rr = k * 2.4, 0.055 * math.sqrt(k)
+        parts.append(put(obj("glass", bm, ("dive_glass_green", "dive_glass_blue", "dive_glass_white")[k % 3]),
+                         (math.cos(a) * rr, math.sin(a) * rr, 0.016), (rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), a)))
+    return join(parts, "DiveSeaGlass")
+
+
+def coins():
+    """Old gold coins, part heaped and part in the sand, by a broken pot."""
+    parts = []
+
+    def coin(at, rot, r=0.042):
+        bm = bmesh.new()
+        P, UV = [], []
+        for rad, z in ((0.002, 0.0034), (r * 0.9, 0.0034), (r * 0.93, 0.0048), (r, 0.0042), (r, -0.0042), (r * 0.93, -0.0048), (r * 0.9, -0.0034), (0.002, -0.0034)):
+            P.append([(math.cos(j / 20 * math.tau) * rad, math.sin(j / 20 * math.tau) * rad, z) for j in range(20)])
+            UV.append([(0.5 + 0.5 * rad / r * math.cos(j / 20 * math.tau), 0.5 + 0.5 * rad / r * math.sin(j / 20 * math.tau)) for j in range(20)])
+        V = grid(bm, P, UV)
+        uv = bm.loops.layers.uv.verify()
+        for i in range(len(P) - 1):
+            f = bm.faces.new((V[i][19], V[i][0], V[i + 1][0], V[i + 1][19]))
+            for l, (q, w) in zip(f.loops, ((i, 19), (i, 0), (i + 1, 0), (i + 1, 19))):
+                l[uv].uv = UV[q][w]
+        parts.append(put(obj("coin", bm, "dive_gold"), at, rot))
+    for k in range(22):
+        a, rr = k * 2.4, 0.027 * math.sqrt(k)
+        coin((math.cos(a) * rr, math.sin(a) * rr, max(0.008, 0.075 - rr * 0.6)), (rnd.uniform(-0.45, 0.45), rnd.uniform(-0.45, 0.45), a))
+    for k in range(5):
+        a = k * 1.3 + 0.4
+        coin((math.cos(a) * 0.24, math.sin(a) * 0.22, 0.012), (rnd.uniform(-0.3, 0.3) + (1.0 if k == 2 else 0), rnd.uniform(-0.2, 0.2), a))
+    # half of a clay pot, lying open toward the coins
+    bm = bmesh.new()
+    P, UV = [], []
+    prof = ((0.0, 0.05), (0.03, 0.09), (0.09, 0.125), (0.16, 0.12), (0.21, 0.08), (0.235, 0.065), (0.26, 0.08))
+    for skin in (0, -0.011):
+        rows = prof if skin == 0 else prof[::-1]
+        for h, r in rows:
+            jag = 0.05 * noise.noise(Vector((h * 40, 3, 0)))
+            P.append([(h, math.cos(math.pi * (0.08 + jag + 1.22 * j / 14)) * (r + skin), math.sin(math.pi * (0.08 + jag + 1.22 * j / 14) + math.pi) * (r + skin)) for j in range(15)])
+            UV.append([(j / 14, h * 3) for j in range(15)])
+    grid(bm, P, UV)
+    SPECS_POT = "dive_pot"
+    if SPECS_POT not in MATS:
+        spec(SPECS_POT, "econ_stone_diff", "econ_stone_nor", (0.86, 0.52, 0.36), 0.1, cull="off")
+    parts.append(put(obj("pot", bm, SPECS_POT), (-0.16, 0.13, 0.085), (0.2, -0.12, 2.6)))
+    return join(parts, "DiveCoins")
+
+
+def buoy():
+    """A dive buoy: a round red and white float with a short mast and the diver's flag, about 1.9 m above the water.
+    The origin is at the water line; DiveBuild hangs the rope under it down to the sea bed."""
+    parts = []
+    bm = bmesh.new()
+    P, UV = [], []
+    for i in range(17):
+        ph = i / 16 * math.pi
+        P.append([(math.sin(ph) * 0.42 * math.cos(j / 28 * math.tau), math.sin(ph) * 0.42 * math.sin(j / 28 * math.tau), 0.12 - 0.40 * math.cos(ph)) for j in range(28)])
+        UV.append([(j / 28, i / 16) for j in range(28)])
+    grid(bm, P, UV, wrap=True)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    parts.append(obj("float", bm, "dive_buoy"))
+
+    def tube(r, z0, z1, m, n=14):
+        bm = bmesh.new()
+        P = [[(math.cos(j / n * math.tau) * rr, math.sin(j / n * math.tau) * rr, z) for j in range(n)] for rr, z in ((0.001, z0), (r, z0), (r, z1), (0.001, z1))]
+        grid(bm, P, [[(j / n, i / 3) for j in range(n)] for i in range(4)], wrap=True)
+        return obj("tube", bm, m)
+    parts += [tube(0.10, 0.46, 0.56, "dive_pole"), tube(0.020, 0.5, 1.92, "dive_pole"), tube(0.03, 1.90, 1.95, "dive_pole"), tube(0.07, -0.42, -0.26, "dive_pole")]
+    bm = bmesh.new()
+    P, UV = [], []
+    for i in range(6):
+        P.append([(0.02 + 0.72 * j / 14, 0.05 * math.sin(j / 14 * 6.5 + i * 0.15) * (j / 14), 1.36 + 0.52 * i / 5 - 0.05 * (j / 14) ** 2) for j in range(15)])
+        UV.append([(j / 14, i / 5) for j in range(15)])
+    grid(bm, P, UV)
+    parts.append(obj("flag", bm, "dive_flag"))
+    return join(parts, "DiveBuoy")
+
+
+def rope():
+    """A meter of buoy rope, hanging down from the origin; DiveBuild stretches it to the sea bed."""
+    bm = bmesh.new()
+    grid(bm, [[(math.cos(j / 8 * math.tau) * 0.014, math.sin(j / 8 * math.tau) * 0.014, z) for j in range(8)] for z in (0, -1)], [[(j / 8, z) for j in range(8)] for z in (0, 1)], wrap=True)
+    return join([obj("rope", bm, "dive_rope")], "DiveRope")
+
+
+def export(o):
+    bpy.ops.object.select_all(action='DESELECT')
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.export_scene.fbx(filepath=os.path.join(MODELS, o.name + ".fbx"), use_selection=True, apply_scale_options='FBX_SCALE_ALL',
+                             bake_space_transform=True, object_types={'MESH'}, mesh_smooth_type='FACE', path_mode='STRIP',
+                             embed_textures=False, add_leaf_bones=False)
+    lo = [min(v.co[k] for v in o.data.vertices) for k in range(3)]
+    hi = [max(v.co[k] for v in o.data.vertices) for k in range(3)]
+    print("RESULT", o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), "tris", [round(b - a, 2) for a, b in zip(lo, hi)])
+
+
+def camera_and_lights(res, clear):
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.device = 'CPU'
+    sc.cycles.samples = 24
+    sc.cycles.use_denoising = False
+    sc.render.film_transparent = clear
+    sc.view_settings.view_transform = 'Standard'
+    sc.render.resolution_x, sc.render.resolution_y = res
+    w = bpy.data.worlds.new("w")
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs[0].default_value = (0.75, 0.82, 0.88, 1)
+    w.node_tree.nodes["Background"].inputs[1].default_value = 0.8
+    sc.world = w
+    su = bpy.data.objects.new("sun", bpy.data.lights.new("sun", 'SUN'))
+    su.data.energy, su.data.angle = 2.6, 0.2
+    su.rotation_euler = (0.7, 0.25, 0.5)
+    sc.collection.objects.link(su)
+    c = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    sc.collection.objects.link(c)
+    sc.camera = c
+    return c
+
+
+def look(c, eye, at, lens=50):
+    c.location = eye
+    c.rotation_euler = (Vector(at) - Vector(eye)).to_track_quat('-Z', 'Y').to_euler()
+    c.data.lens = lens
+
+
+textures()
+materials()
+ITEMS = [("seaweed", seaweed()), ("pearl", oyster("DivePearl", "dive_shell", "dive_nacre", "dive_pearl", 0.036)),
+         ("blackpearl", oyster("DiveBlackPearl", "dive_shell_dark", "dive_nacre_dark", "dive_blackpearl", 0.034)),
+         ("aquamarine", aquamarine()), ("seaopal", opal()), ("redcoral", redcoral()), ("sanddollar", sanddollar()),
+         ("seaglass", seaglass()), ("oldcoin", coins())]
+BUOY = buoy()
+for _, o in ITEMS:
+    export(o)
+export(BUOY)
+ROPE = rope()
+export(ROPE)
+ROPE.hide_render = True
+json.dump({"materials": SPECS}, open(os.path.join(ASSETS, "Economy", "Art", "dive_materials.json"), "w"), indent=1)
+
+if ICONS or PREVIEW:
+    cam = camera_and_lights((256, 256), True)
+    everything = [o for _, o in ITEMS] + [BUOY]
+    if ICONS:
+        for name, o in ITEMS:
+            for q in everything:
+                q.hide_render = q is not o
+            vs = [v.co for v in o.data.vertices]
+            lo, hi = Vector([min(v[k] for v in vs) for k in range(3)]), Vector([max(v[k] for v in vs) for k in range(3)])
+            mid, size = (lo + hi) / 2, (hi - lo).length
+            look(cam, mid + Vector((0.55, -1.0, 0.75)).normalized() * size * 2.0, mid, 70)
+            bpy.context.scene.render.filepath = os.path.join(ICON_DIR, name + ".png")
+            bpy.ops.render.render(write_still=True)
+    if PREVIEW:
+        for q in everything:
+            q.hide_render = False
+        for k, (_, o) in enumerate(ITEMS):
+            o.location = ((k % 5 - 2) * 0.95, -(k // 5) * 1.0, 0)
+        BUOY.location = (2.75, 0.5, 0.3)
+        BUOY.scale = (0.7, 0.7, 0.7)
+        bm = bmesh.new()
+        bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=6)
+        g = bpy.data.objects.new("sand", bpy.data.meshes.new("sand"))
+        bm.to_mesh(g.data)
+        m = bpy.data.materials.new("sand")
+        m.use_nodes = True
+        m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.55, 0.47, 0.35, 1)
+        g.data.materials.append(m)
+        bpy.context.scene.collection.objects.link(g)
+        bpy.context.scene.render.film_transparent = False
+        bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = 1400, 800
+        look(cam, (0.3, -5.0, 3.0), (0.3, -0.3, 0.25), 36)
+        bpy.context.scene.render.filepath = PREVIEW
+        bpy.ops.render.render(write_still=True)

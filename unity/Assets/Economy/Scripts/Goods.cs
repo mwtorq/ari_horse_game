@@ -37,6 +37,16 @@ namespace Economy
             new Item { id = "stone", name = "field stone", plural = "field stones", section = Section.Found, sell = 3, buyers = new[] { "Mark" }, about = "From meadows and roadsides." },
             new Item { id = "flower", name = "bunch of wildflowers", plural = "bunches of wildflowers", section = Section.Found, sell = 6, buyers = new[] { "Frank", "Mary", "Gwen" }, about = "Picked in the meadows." },
             new Item { id = "kelp", name = "strand of kelp", plural = "strands of kelp", section = Section.Found, sell = 3, buyers = new[] { "Mary" }, about = "From the sea city; mer-horses love it." },
+            // From the sea bed with the scuba set (B1524). The four sea gems also pay gems when found; none of them is in the gem mine.
+            new Item { id = "seaweed", name = "bunch of seaweed", plural = "bunches of seaweed", section = Section.Found, sell = 6, buyers = new[] { "Mary", "Frank", "Gus" }, about = "From the sea bed." },
+            new Item { id = "sanddollar", name = "sand dollar", plural = "sand dollars", section = Section.Found, sell = 8, buyers = new[] { "Gwen", "Gary" }, about = "From the sea bed." },
+            new Item { id = "seaglass", name = "piece of sea glass", plural = "pieces of sea glass", section = Section.Found, sell = 6, buyers = new[] { "Gwen", "Jade" }, about = "Old glass worn smooth by the sea." },
+            new Item { id = "oldcoin", name = "old gold coin", plural = "old gold coins", section = Section.Found, sell = 20, buyers = new[] { "Jade", "Ben" }, about = "Spilled from a pot on the sea bed." },
+            new Item { id = "redcoral", name = "sprig of red coral", plural = "sprigs of red coral", section = Section.Found, sell = 18, buyers = new[] { "Jade", "Gwen" }, about = "Grows deep under the sea." },
+            new Item { id = "pearl", name = "pearl", plural = "pearls", section = Section.Found, sell = 30, buyers = new[] { "Jade" }, about = "A sea gem from an open oyster." },
+            new Item { id = "blackpearl", name = "black pearl", plural = "black pearls", section = Section.Found, sell = 70, buyers = new[] { "Jade" }, about = "The rarest sea gem, from the deepest water." },
+            new Item { id = "aquamarine", name = "aquamarine", plural = "aquamarines", section = Section.Found, sell = 35, buyers = new[] { "Jade" }, about = "A sea-blue gem from the sea bed." },
+            new Item { id = "seaopal", name = "sea opal", plural = "sea opals", section = Section.Found, sell = 45, buyers = new[] { "Jade" }, about = "A gem of many colors from deep water." },
             // Horse food.
             new Item { id = "treat", name = "horse treat", plural = "horse treats", section = Section.Horse, about = "Feed one to a horse." },
             new Item { id = "hayflake", name = "flake of hay", plural = "flakes of hay", section = Section.Horse, about = "Pack it at the barn; feed it on the trail." },

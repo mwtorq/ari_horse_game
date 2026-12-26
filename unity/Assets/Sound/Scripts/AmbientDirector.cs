@@ -68,6 +68,8 @@ namespace GameSound
             {
                 recalcAt = Time.time + 0.25f;
                 Weigh(at, out muffle, out under);
+                // Under the sea or a lake anywhere, not only in the sea city, the world sounds muffled (B1524).
+                if (SurfaceProbe.InWater != null && SurfaceProbe.InWater(at + Vector3.up * 0.15f)) under = 1f;
                 foreach (var kv in weights)
                 {
                     if (!layers.TryGetValue(kv.Key, out var layer)) layers[kv.Key] = layer = NewLayer(kv.Key);

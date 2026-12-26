@@ -76,7 +76,7 @@ namespace Economy
                 C("Tools", "mower", "Push reel mower", "mow the tall grass on the ranch; it grows back in 3 days", 10, keeps: true),
                 C("Tools", "pickaxe", "Pickaxe", "chip crystals in the caves and mine gems in the gem mine", 60, keeps: true),
                 C("Tools", "hatchet", "Hatchet", "twice the firewood from every pile", 40, keeps: true),
-                C("Tools", "scuba", "Scuba set", "mask, fins and air tank: dive below the surface of the sea", 400, keeps: true),
+                C("Tools", "scuba", "Scuba set", "mask, fins and air tank: dive to the sea bed for seaweed, pearls and sea gems; look for the red and white buoys", 400, keeps: true),
                 C("Ranch upgrades", "practicejumps", "Practice jumps", "three more jumps for the practice arena beside your pasture", 90, keeps: true),
                 C("Ranch upgrades", "practicebarrels", "Practice barrels", "three barrels for the practice arena beside your pasture", 60, keeps: true),
                 C("Ranch upgrades", "lights", "Barn yard lights", "lamps over the feed, water and wash spots, on at night", 120, keeps: true),

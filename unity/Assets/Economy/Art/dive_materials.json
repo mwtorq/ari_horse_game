@@ -1,0 +1,319 @@
+{
+ "materials": [
+  {
+   "name": "dive_weed",
+   "base": "Economy/Art/Textures/dive_weed_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_shell",
+   "base": "Economy/Art/Textures/dive_shell_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_shell_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_shell_dark",
+   "base": "Economy/Art/Textures/dive_shell_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_shell_nor.jpg",
+   "color": [
+    0.34,
+    0.35,
+    0.36
+   ],
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_nacre",
+   "base": "Economy/Art/Textures/dive_nacre_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.72,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_nacre_dark",
+   "base": "Economy/Art/Textures/dive_nacre_diff.jpg",
+   "normal": "",
+   "color": [
+    0.55,
+    0.6,
+    0.62
+   ],
+   "smoothness": 0.72,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_pearl",
+   "base": "Economy/Art/Textures/dive_nacre_diff.jpg",
+   "normal": "",
+   "color": [
+    1.0,
+    0.97,
+    0.94
+   ],
+   "smoothness": 0.88,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.12
+  },
+  {
+   "name": "dive_blackpearl",
+   "base": "Economy/Art/Textures/dive_nacre_diff.jpg",
+   "normal": "",
+   "color": [
+    0.1,
+    0.13,
+    0.15
+   ],
+   "smoothness": 0.92,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_aqua",
+   "base": "Economy/Art/Textures/dive_aqua_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.88,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.25
+  },
+  {
+   "name": "dive_opal",
+   "base": "Economy/Art/Textures/dive_opal_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.9,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.12
+  },
+  {
+   "name": "dive_redcoral",
+   "base": "Economy/Art/Textures/dive_redcoral_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_dollar",
+   "base": "Economy/Art/Textures/dive_dollar_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_gold",
+   "base": "Economy/Art/Textures/dive_gold_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_gold_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.6,
+   "metallic": 0.8,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_glass_green",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.2,
+    0.55,
+    0.4
+   ],
+   "smoothness": 0.45,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.05
+  },
+  {
+   "name": "dive_glass_blue",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.16,
+    0.36,
+    0.62
+   ],
+   "smoothness": 0.45,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.05
+  },
+  {
+   "name": "dive_glass_white",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.74,
+    0.86,
+    0.84
+   ],
+   "smoothness": 0.45,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_rock",
+   "base": "Economy/Art/Textures/dive_rock_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_rock_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_buoy",
+   "base": "Economy/Art/Textures/dive_buoy_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_flag",
+   "base": "Economy/Art/Textures/dive_flag_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_pole",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.55,
+    0.56,
+    0.56
+   ],
+   "smoothness": 0.45,
+   "metallic": 0.6,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_rope",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.42,
+    0.37,
+    0.27
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "dive_pot",
+   "base": "Economy/Art/Textures/econ_stone_diff.jpg",
+   "normal": "Economy/Art/Textures/econ_stone_nor.jpg",
+   "color": [
+    0.86,
+    0.52,
+    0.36
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  }
+ ]
+}

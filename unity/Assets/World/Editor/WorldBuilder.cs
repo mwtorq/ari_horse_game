@@ -109,14 +109,13 @@ namespace World.EditorTools
             var grid = new Terrain[T, T];
             grid[center, center] = ranchTerrain;
             var byTile = BucketTrees(trees);
-            int made = 0, skipped = 0, placed = 0;
+            int made = 0, placed = 0;
             for (int tz = 0; tz < T; tz++)
             {
                 for (int tx = 0; tx < T; tx++)
                 {
                     if (tx == center && tz == center) continue;
-                    // open sea: the water is opaque there, so no sea bed is built, except under the hidden mer-city
-                    if (TileMaxHeight(tx, tz) < -16f && !HoldsPlace(tx, tz, "mercity")) { skipped++; continue; }
+                    // The open sea has its bed too, for divers with the scuba set (B1524); it streams like all land.
                     var t = BuildTile(tx, tz, splat, layers, protos, byTile[tx, tz], terrainMat, holder);
                     grid[tx, tz] = t;
                     placed += t.terrainData.treeInstanceCount;
@@ -135,7 +134,7 @@ namespace World.EditorTools
             try { WorldTown.Build(holder, ranchTerrain); }
             catch (Exception e) { Debug.LogError("[World] town and farms failed, the land is kept without them: " + e); }
             AssetDatabase.SaveAssets();
-            Debug.Log($"[World] {made} tiles ({skipped} open-sea tiles left out), {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
+            Debug.Log($"[World] {made} tiles, {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
 
             TryShot(() => TravelCheck());
             TryShot(() => FarTripCheck());
@@ -266,28 +265,6 @@ namespace World.EditorTools
             int c = (int)fc, r = (int)fr;
             float u = fc - c, v = fr - r;
             return Mathf.Lerp(Mathf.Lerp(H(r, c), H(r, c + 1), u), Mathf.Lerp(H(r + 1, c), H(r + 1, c + 1), u), v);
-        }
-
-        static bool HoldsPlace(int tx, int tz, string name)
-        {
-            if (meta.placeList == null) return false;
-            foreach (var p in meta.placeList)
-            {
-                if (p.name != name) continue;
-                float x0 = -meta.half + tx * meta.tile, z0 = -meta.half + tz * meta.tile;
-                return p.x >= x0 && p.x < x0 + meta.tile && p.z >= z0 && p.z < z0 + meta.tile;
-            }
-            return false;
-        }
-
-        static float TileMaxHeight(int tx, int tz)
-        {
-            int res = meta.heightRes - 1;
-            ushort max = 0;
-            for (int r = tz * res; r <= (tz + 1) * res; r += 4)
-                for (int c = tx * res; c <= (tx + 1) * res; c += 4)
-                    max = Math.Max(max, hq[r * N + c]);
-            return meta.floor + max / 65535f * meta.heightScale;
         }
 
         static List<int>[,] BucketTrees(float[] t)

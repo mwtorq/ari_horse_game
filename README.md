@@ -493,7 +493,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 ### Progression
 - **Coins** are the everyday currency.
   - **XP** only counts your progress and raises your level, up to 50; it is never spent, and selling things pays coins only.
-  - **Gems** are rare: won at championships, mined in the gem mine, found now and then in caves and shells, and one a day for finishing every task.
+  - **Gems** are rare: won at championships, mined in the gem mine, found with the sea gems on the sea bed, found now and then in caves and shells, and one a day for finishing every task.
   - They buy the better items in each shop.
 - Some things open with level: the farm stand and the auto-care machine at level 3, and dearer horse breeds at levels 3, 6 and 10.
 - Long-term goals: restore the whole ranch, fill the barn with trained horses of every breed, win championships in every sport, discover every place on the map, and find the city under the sea.
@@ -904,7 +904,15 @@ Use those only for testing a branch.
   - Lakes, rivers, creeks and ponds are water too: you and your horse wade into them, slow down, and swim at the surface where they are deep, instead of walking across the top.
   - You walk or ride straight out over the sand; a bank that holds you sets you on top of it.
   - A thirsty horse standing in shallow water lowers its head and drinks.
-- **Scuba set** (sold at Mark's Equipment): Dive and Up buttons take a swimmer down to the sea bed.
+- **Deep sea diving** with the scuba set (400 coins at Mark's Equipment): Dive and Up buttons take a swimmer all the way down to the sea bed, more than 35 m deep in places.
+  - Fins swim you faster, a diving mask frames the view, bubbles rise past you and you hear yourself breathe.
+  - Six dive sites wait off the shore, each under a striped buoy you can see from the water: Beach Reef, Harbor Bank, Driftwood Shelf, Gull Bank, Lighthouse Reef and The Deep.
+  - With the scuba set in your bag, the world map marks the dive sites with flags.
+  - Collect seaweed, sand dollars, sea glass, red coral and old gold coins from the sea bed.
+  - Sea gems are their own kinds, not the gem mine's: pearls, aquamarine, sea opals and, only in the deepest places, black pearls.
+  - Each sea gem also pays 1 to 3 gems.
+  - Sell your finds to townsfolk like anything else you gather; the sites grow back after two game days.
+  - Far out in one part of the sea the water turns too murky to go deeper.
 - The rider sits down in the saddle, astride, and follows the horse's back, leaning with the pace.
 
 ### Care and chores
@@ -1027,6 +1035,7 @@ Use those only for testing a branch.
   - Beside a horse or riding, give it food or an elixir from the bag; eat or drink your own snacks; pick the show set to ride in.
 - **Gathering:** spots all around the world, each with a soft sparkle when you are near: firewood, wild herbs and mushrooms in the forests, wildflowers and field stones in the meadows around the ranch, around town and along the road between them, seashells on the beach, crystals at the caves and the gem mine (with a pickaxe, sometimes a gem),
   - and gem veins in the explorable caves.
+  - With the scuba set, the sea bed's dive sites have seaweed, shells, coral and sea gems (see Deep sea diving).
   - A hatchet doubles the firewood.
   - Spots grow back after two game days.
 

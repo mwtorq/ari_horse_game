@@ -19,7 +19,7 @@ namespace Economy.EditorTools
     /// Models come from Assets/Economy/Art (Tools/blender/build_economy.py) with materials from its materials.json.
     /// Also writes CI stills (Shots), called by RanchBuild after the other stills.
     /// </summary>
-    public static class EconomyBuild
+    public static partial class EconomyBuild
     {
         const string Art = "Assets/Economy/Art";
         const string Gen = "Assets/Economy/Generated";
@@ -53,6 +53,9 @@ namespace Economy.EditorTools
                 if (!AssetDatabase.IsValidFolder(Gen + "/" + sub)) AssetDatabase.CreateFolder(Gen, sub);
             foreach (var m in JsonUtility.FromJson<MatFile>(File.ReadAllText(Path.GetFullPath(Art + "/materials.json"))).materials)
                 Mats[m.name] = MakeMaterial(m);
+            if (File.Exists(Path.GetFullPath(Art + "/dive_materials.json")))                       // finds on the sea bed (B1524)
+                foreach (var m in JsonUtility.FromJson<MatFile>(File.ReadAllText(Path.GetFullPath(Art + "/dive_materials.json"))).materials)
+                    Mats[m.name] = MakeMaterial(m);
             terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
             Physics.SyncTransforms();
             var root = new GameObject("Economy").transform;
@@ -60,6 +63,7 @@ namespace Economy.EditorTools
             try { BuildStand(root); } catch (Exception e) { Debug.LogWarning("[Economy] farm stand skipped: " + e); }
             try { BuildBarns(root); } catch (Exception e) { Debug.LogWarning("[Economy] town barns skipped: " + e); }
             try { BuildGathering(root); } catch (Exception e) { Debug.LogWarning("[Economy] gathering skipped: " + e); }
+            try { BuildDiveSites(world); } catch (Exception e) { Debug.LogWarning("[Economy] dive sites skipped: " + e); }
             try { BuildPracticeJumps(root); } catch (Exception e) { Debug.LogWarning("[Economy] practice jumps skipped: " + e); }
         }
 
@@ -530,6 +534,8 @@ namespace Economy.EditorTools
             catch (Exception e) { Debug.LogWarning("[Economy] barn shots failed: " + e); }
             try { GatherShots(dir, render, cam); }
             catch (Exception e) { Debug.LogWarning("[Economy] gather shots failed: " + e); }
+            try { DiveShots(dir, render, cam); }
+            catch (Exception e) { Debug.LogWarning("[Economy] dive shots failed: " + e); }
             try { PracticeShots(dir, render, cam); }
             catch (Exception e) { Debug.LogWarning("[Economy] practice jump shots failed: " + e); }
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
@@ -600,7 +606,7 @@ namespace Economy.EditorTools
             var done = new HashSet<string>();
             foreach (var s in UnityEngine.Object.FindObjectsByType<GatherSpot>(FindObjectsSortMode.InstanceID))
             {
-                if (!done.Add(s.item)) continue;
+                if (s.transform.position.y < -2f || !done.Add(s.item)) continue;       // the sea bed's have their own stills (DiveShots)
                 var t = s.transform;
                 float d = s.item == "wood" ? 2.6f : s.item == "crystal" || s.item == "flower" ? 2.0f : 1.4f;
                 Vector3 eye = t.position + new Vector3(d * 0.7f, d * 0.55f, -d * 0.7f);

@@ -30,6 +30,8 @@ namespace World
         /// <summary>Other features draw their own small badges on the map here, after the place markers: given the
         /// world-to-screen mapping of the map as drawn and the map's text unit (Jobs.CityJobs marks the workplaces, B748).</summary>
         public static System.Action<System.Func<float, float, Vector2>, float> ExtraMarkers;
+        /// <summary>The map picture on screen, for ExtraMarkers: a place outside it is out of the zoomed-in view.</summary>
+        public static Rect MapBox { get; private set; }
         public float revealRadius = 260f;          // cleared around the player as they travel
         public float startRadius = 430f;           // cleared around the ranch at the start
         public float nearSpan = 2400f;             // width of the zoomed view (m)
@@ -648,6 +650,17 @@ namespace World
         void OnApplicationPause(bool paused) { if (paused) Save(); }
         void OnDestroy() { Save(); if (instance == this) { instance = null; IsOpen = false; } }
 
+        /// <summary>True once the player has been in the hidden sea city (B151). Without a map in the scene: true.</summary>
+        public static bool SeaCityFound
+        {
+            get
+            {
+                if (Find() == null) return true;
+                if (!instance.loaded) instance.Load();
+                return instance.foundSeaCity;
+            }
+        }
+
         static Transform Viewer()
         {
             var cam = Camera.main;
@@ -662,7 +675,8 @@ namespace World
             var v = Viewer();
             if (v == null) return;
             Reveal(v.position, revealRadius);
-            if (!foundSeaCity && WorldSea.InMerCity(v.position)) { foundSeaCity = true; dirtySave = true; }
+            if (!foundSeaCity && v.position.y < WorldSea.CityRoof && WorldSea.InMerCity(v.position)) {     // in it, not in a boat's place far above (B151)
+                foundSeaCity = true; dirtySave = true; }
             FindPlaces(v.position);
         }
 
@@ -895,6 +909,7 @@ namespace World
                     Ranch.RanchHud.Shape(new Rect(s.x - d * 0.5f, s.y - d * 0.35f, d, d * 1.35f), pixel);
                 }
             }
+            MapBox = box;
             ExtraMarkers?.Invoke(ToScreen, u);
             markerRects.Add(zoomIn);                               // no name under the zoom buttons
             markerRects.Add(zoomOut);

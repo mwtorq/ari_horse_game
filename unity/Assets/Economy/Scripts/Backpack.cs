@@ -29,6 +29,7 @@ namespace Economy
             if (p == null || p.GetComponent<Backpack>() != null) return;
             p.gameObject.AddComponent<Backpack>();
             p.gameObject.AddComponent<Gathering>();
+            p.gameObject.AddComponent<DiveGear>();
             p.gameObject.AddComponent<FarmStandUI>();
             p.gameObject.AddComponent<RosaPen>();
             p.gameObject.AddComponent<Kit>();
@@ -231,7 +232,7 @@ namespace Economy
             float ly = 0f, w = view.width - 20f;
             last = null;
             if (rows.Count == 0)
-                Ranch.RanchHud.Label(new Rect(0, 0, w, row * 2f), "Your bag is empty. Look for a soft sparkle: firewood, herbs and mushrooms in the forests, wildflowers and field stones in the meadows and along the roads, shells on the beach, and crystals in the caves and the gem mine (with a pickaxe). You can also grow lettuce in your garden.", small);
+                Ranch.RanchHud.Label(new Rect(0, 0, w, row * 2f), "Your bag is empty. Look for a soft sparkle: firewood, herbs and mushrooms in the forests, wildflowers and field stones in the meadows and along the roads, shells on the beach, and crystals in the caves and the gem mine (with a pickaxe). With a scuba set, dive under the red and white buoys for seaweed and sea gems. You can also grow lettuce in your garden.", small);
             foreach (var r in rows)
             {
                 if (r.s != last)

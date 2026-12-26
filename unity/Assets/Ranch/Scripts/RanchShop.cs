@@ -25,7 +25,7 @@ namespace Ranch
         // Push reel mower (Backlog.Mowing, design point 25 grounds; older asks B64, D1 "mower costs 10 coins").
         static readonly Item Mower = new Item { id = "mower", name = "Push reel mower", what = "mow the tall grass on the ranch; it grows back in 3 days (keeps)", price = 10, pack = 1 };
         // Scuba set (backlog B108): RanchWallet.Count("scuba") > 0 lets the swimmer dive (read by the ranch swimming code).
-        static readonly Item Scuba = new Item { id = "scuba", name = "Scuba set", what = "mask, fins and air tank: dive below the surface of the sea (keeps)", price = 400, pack = 1 };
+        static readonly Item Scuba = new Item { id = "scuba", name = "Scuba set", what = "mask, fins and air tank: dive to the sea bed for seaweed, pearls and sea gems (keeps)", price = 400, pack = 1 };
         // Kitchen garden (Backlog.Garden, design point 12 "plant", backlog B247): seeds and a watering can.
         static readonly Item CarrotSeeds = new Item { id = "seed_carrot", name = "Carrot seeds", what = "plants one garden bed; 3 watered days to 4 carrots (horse treats)", price = 6, pack = 1 };
         static readonly Item LettuceSeeds = new Item { id = "seed_lettuce", name = "Lettuce seeds", what = "plants one garden bed; 2 watered days to 6 heads Frank buys", price = 8, pack = 1 };

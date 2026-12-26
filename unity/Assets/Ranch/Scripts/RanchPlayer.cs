@@ -255,6 +255,7 @@ namespace Ranch
             if (Time.time >= seaBedAt) { seaBedAt = Time.time + 0.5f; overSeaBed = RanchWater.SeaBed(transform.position); }
             bool underSea = !swim && transform.position.y < -3f && overSeaBed;
             speed = swim || underSea ? Mathf.Min(speed, RanchWater.SwimSpeed) : speed * RanchWater.Slow(sea);
+            if (hasScuba && (underSea || swim && diveDepth > 0.5f)) speed *= RanchWater.FinSpeed / RanchWater.SwimSpeed;   // fins (B1524)
             Vector3 wish = push > 0.001f ? transform.forward * Mathf.Sign(move.y) * speed : Vector3.zero;
             float rate = wish.sqrMagnitude > velocity.sqrMagnitude ? acceleration : braking;
             // Ice (the frozen lake, the ponds in winter): little grip, so you get going slowly, take a long time to
@@ -275,10 +276,18 @@ namespace Ranch
             if (swim)
             {
                 // Chest at the surface (the sea is at height 0), with a slow bob; never down to the sea bed.
-                // With the scuba set (B108) the Dive and Up buttons take the swimmer under, down to the sea bed
-                // or the dive limit, whichever comes first.
-                float deepest = surface > 0.3f ? 0f : Mathf.Max(0f, Mathf.Min(RanchWater.DiveLimit, sea - SwimChest - 0.4f));
-                diveDepth = Mathf.Clamp(diveDepth + diveDir * 1.6f * dt, 0f, deepest);
+                // With the scuba set (B108) the Dive and Up buttons take the swimmer under, all the way down to the
+                // sea bed (B1524). Without it a swimmer floats up. Over the hidden sea city the water stays too murky
+                // to go deep until the city has been found through its cave (B151).
+                if (wasUnderSea) diveDepth = Mathf.Max(0f, surface - SwimChest - transform.position.y);      // up out of the sea city
+                float deepest = surface > 0.3f || !hasScuba ? 0f : Mathf.Max(0f, sea - SwimChest - 0.4f);
+                float murky = global::World.WorldSea.DiveLimitAt(transform.position);
+                if (murky < deepest)
+                {
+                    deepest = murky;
+                    if (diveDir > 0 && diveDepth >= murky - 0.1f && Time.time > murkNoteAt) { murkNoteAt = Time.time + 20f; Say("The water is too murky to go deeper here."); }
+                }
+                diveDepth = Mathf.MoveTowards(diveDepth, Mathf.Clamp(diveDepth + diveDir * 2.4f * dt, 0f, deepest), 2.5f * dt);
                 float level = surface - SwimChest - diveDepth + Mathf.Sin(Time.time * 2.2f) * 0.04f;
                 fallSpeed = Mathf.Clamp((level - transform.position.y) * 4f, -2.5f, 2.5f);
             }
@@ -288,12 +297,15 @@ namespace Ranch
                 float bed = transform.position.y;
                 if (Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out RaycastHit under, 30f, ~0, QueryTriggerInteraction.Ignore)) bed = under.point.y;
                 float top = Mathf.Max(0f, -SwimChest - 0.6f - bed);
+                if (wasSwim) seaLift = Mathf.Max(0f, transform.position.y - bed - 0.4f);                     // down from the open sea
                 seaLift = Mathf.Clamp(seaLift - diveDir * 1.6f * dt, 0f, top);
                 float level = bed + 0.4f + seaLift + Mathf.Sin(Time.time * 2.2f) * 0.06f;
                 fallSpeed = Mathf.Clamp((level - transform.position.y) * 4f, -2.5f, 2.5f);
                 diveDepth = 1f;                            // keeps the Up button showing
             }
             else seaLift = 0f;
+            wasSwim = swim;
+            wasUnderSea = underSea;
             Swimming = swim || underSea;
             body.Move((velocity + Vector3.up * fallSpeed) * dt);
             // Sliding along a fence should not leave stored speed pushing into it.
@@ -328,7 +340,7 @@ namespace Ranch
             // crate, table), you are set back where you last stood on the floor.
             if (!swim && !underSea) KeepOffPerches();
             // Safety net: falling below the land puts you back on the last good ground.
-            if (transform.position.y < safeSpot.y - 40f)
+            if (!Swimming && transform.position.y < safeSpot.y - 40f)          // a diver on the sea bed is not falling (B1524)
             {
                 body.enabled = false;
                 transform.position = safeSpot;
@@ -921,7 +933,7 @@ namespace Ranch
         {
             if (RanchHud.OverMenu(gui, 7)) return true;
             if (RanchHud.MenuOpen && (RanchHud.MenuSlot(TurnOutRow).Contains(gui) || RanchHud.MenuSlot(SendHomeRow).Contains(gui))) return true;
-            if (mount == null && Swimming && hasScuba && (ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui))) return true;
+            if (mount == null && Swimming && (hasScuba || transform.position.y < -3f) && (ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui))) return true;
             if (statsOpen && statsHideRect.Contains(gui)) return true;
             var shown = mount != null ? mount : nearHorse;
             if (shown != null && shown.Tamed && mount == null && NameButtonRect().Contains(gui)) return true;
@@ -1304,7 +1316,10 @@ namespace Ranch
         int diveDir;              // +1 while Dive is held, -1 while Up is held
         float seaLift, seaBedAt;  // under the sea: meters swum up off the sea bed
         bool overSeaBed;
-        bool hasScuba;
+        bool hasScuba, wasSwim, wasUnderSea;
+        float murkNoteAt;
+        /// <summary>True while swimming under the sea in the scuba set (Economy.DiveGear shows the mask and bubbles).</summary>
+        public bool Diving => hasScuba && Swimming && mount == null && transform.position.y < -SwimChest - 0.45f;
 
         static Rect WaterButtonRect()
         {

@@ -1,0 +1,256 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace Economy.EditorTools
+{
+    /// <summary>
+    /// The dive sites (B1524, user: "If you buy scuba gear, you can go deep underwater and find seaweed and other items",
+    /// "Collect those items", "Gems", "Different gems than the gem mine"). Six places on the open sea bed, 13 to 36 m
+    /// down and well away from the hidden sea city (B151), each with kelp, coral, boulders, fish and things to gather,
+    /// under a red and white buoy with the diver's flag. They go under World/Places, so RanchMemory streams their
+    /// meshes by distance like every other place. Models: Tools/blender/build_dive.py, and the world's own kelp, coral
+    /// and scanned boulders. Positions are DiveGear.Places, which also marks them on the map.
+    /// </summary>
+    public static partial class EconomyBuild
+    {
+        const string WorldPrefabs = "Assets/World/Generated/Prefabs/Town_";
+        const int DiveIds = 20000;          // apart from the other spots' numbers (EconomyBuild from 1, caves from 9000)
+
+        static readonly string[] DiveTitles = { "Beach Reef", "Harbor Bank", "Driftwood Shelf", "Gull Bank", "Lighthouse Reef", "The Deep" };
+
+        // What lies at each site: (item, model, count, amount, gems it is worth, only where the bed is this deep)
+        static readonly (string item, string model, int n, int amount, int gems, float depth)[] DiveFinds =
+        {
+            ("seaweed", "DiveSeaweed", 7, 2, 0, 0f),
+            ("sanddollar", "DiveSandDollar", 2, 3, 0, 0f),
+            ("seaglass", "DiveSeaGlass", 2, 3, 0, 0f),
+            ("redcoral", "DiveRedCoral", 2, 1, 0, 0f),
+            ("oldcoin", "DiveCoins", 1, 3, 0, 0f),
+            ("pearl", "DivePearl", 2, 1, 1, 0f),
+            ("aquamarine", "DiveAquamarine", 1, 1, 1, 0f),
+            ("seaopal", "DiveOpal", 1, 1, 2, 20f),
+            ("blackpearl", "DiveBlackPearl", 1, 1, 3, 30f),
+        };
+
+        static void BuildDiveSites(Transform world)
+        {
+            var places = world.Find("Places") ?? GameObject.Find("World")?.transform.Find("Places");
+            if (places == null) { Debug.LogWarning("[Economy] no World/Places for the dive sites"); return; }
+            Material fishSkin = null;
+            var cityFish = GameObject.Find("MerCity Fish");
+            if (cityFish != null) fishSkin = cityFish.GetComponent<World.WorldFish>()?.material;
+            int finds = 0, props = 0;
+            for (int i = 0; i < DiveGear.Places.Length; i++)
+            {
+                float cx = DiveGear.Places[i].x, cz = DiveGear.Places[i].y;
+                if (TerrainAt(cx, cz) == null) { Debug.LogWarning("[Economy] no sea bed at " + DiveTitles[i]); continue; }
+                float bed = Ground(cx, cz);
+                var root = new GameObject("Dive Site " + DiveTitles[i]).transform;
+                root.SetParent(places, false);
+                root.position = new Vector3(cx, bed, cz);
+                var site = root.gameObject.AddComponent<DiveSite>();
+                site.title = DiveTitles[i];
+
+                // the buoy, its rope and the stone that holds it
+                var buoy = Place("DiveBuoy", new Vector3(cx, 0f, cz), 35f + i * 50f, root, "Dive Buoy");
+                var ball = buoy.AddComponent<SphereCollider>();
+                ball.center = new Vector3(0f, 0.12f, 0f);
+                ball.radius = 0.42f;
+                site.buoy = buoy.transform;
+                var rope = Place("DiveRope", new Vector3(cx, -0.35f, cz), 0f, root, "Buoy Rope").transform;
+                rope.localScale = Vector3.Scale(rope.localScale, new Vector3(1f, -0.35f - bed, 1f));
+
+                var rng = new System.Random(1524 + i);
+                var taken = new List<Vector3> { new Vector3(cx, 1.6f, cz) };        // x, radius, z of everything set down
+                DiveProp("MerBoulder1", new Vector3(cx, bed - 0.12f, cz), 40f * i, 1.2f, root, true);
+
+                bool Free(float x, float z, float r)
+                {
+                    foreach (var t in taken)
+                    {
+                        float dx = x - t.x, dz = z - t.z, rr = r + t.y;
+                        if (dx * dx + dz * dz < rr * rr) return false;
+                    }
+                    return TerrainAt(x, z) != null && Slope(x, z) < 26f && Clear(x, z, Ground(x, z));
+                }
+                // One free spot from inner to outer meters from the buoy, r meters clear of everything else.
+                bool Find(float inner, float outer, float r, out Vector3 at)
+                {
+                    for (int k = 0; k < 60; k++)
+                    {
+                        double a = rng.NextDouble() * Math.PI * 2, d = Math.Sqrt(inner * inner + rng.NextDouble() * (outer * outer - inner * inner));
+                        float x = cx + (float)(Math.Cos(a) * d), z = cz + (float)(Math.Sin(a) * d);
+                        if (!Free(x, z, r)) continue;
+                        taken.Add(new Vector3(x, r, z));
+                        at = new Vector3(x, Ground(x, z), z);
+                        return true;
+                    }
+                    at = default;
+                    return false;
+                }
+
+                // Reef groups: a big boulder with smaller ones, coral and kelp round it, so it reads as a reef and not as
+                // things scattered evenly.
+                for (int g = 0; g < 6; g++)
+                {
+                    if (!Find(7f, 30f, 4.2f, out Vector3 mid)) continue;
+                    float big = 1.7f + 1.6f * (float)rng.NextDouble();
+                    if (DiveProp(g % 2 == 0 ? "MerBoulder1" : "MerBoulder2", mid - Vector3.up * 0.25f, (float)rng.NextDouble() * 360f, big, root, true)) props++;
+                    int round = 5 + rng.Next(3);
+                    for (int k = 0; k < round; k++)
+                    {
+                        double a = (k + rng.NextDouble() * 0.6) * Math.PI * 2 / round;
+                        float d = big * 0.9f + 0.7f + 1.1f * (float)rng.NextDouble();
+                        float x = mid.x + (float)Math.Cos(a) * d, z = mid.z + (float)Math.Sin(a) * d, y = Ground(x, z);
+                        int kind = rng.Next(5);
+                        if (kind < 2) { if (DiveProp("Coral", new Vector3(x, y, z), (float)rng.NextDouble() * 360f, 0.7f + 0.9f * (float)rng.NextDouble(), root, false)) props++; }
+                        else if (kind < 4) { if (DiveProp(kind == 2 ? "MerBoulder1" : "MerBoulder2", new Vector3(x, y - 0.06f, z), (float)rng.NextDouble() * 360f, 0.35f + 0.5f * (float)rng.NextDouble(), root, false)) props++; }
+                        else if (Kelp(x, y, z)) props++;
+                    }
+                }
+                for (int k = 0; k < 18; k++)
+                    if (Find(9f, 42f, 1.5f, out Vector3 at) && Kelp(at.x, at.y, at.z)) props++;
+
+                // Kelp (7 to 12 m tall as modeled) is scaled so its tips stay 3 m or more under the surface.
+                bool Kelp(float x, float y, float z) =>
+                    DiveProp("Kelp", new Vector3(x, y, z), (float)rng.NextDouble() * 360f, Mathf.Min(1.25f, (-y - 3f) / 12f) * (0.65f + 0.35f * (float)rng.NextDouble()), root, false);
+
+                int id = DiveIds + i * 100;
+                foreach (var f in DiveFinds)
+                    for (int k = 0; k < f.n; k++, id++)
+                    {
+                        if (-bed < f.depth) continue;
+                        if (!Find(3f, 26f, 1.3f, out Vector3 at)) { Debug.LogWarning($"[Economy] no room for {f.item} at {DiveTitles[i]}"); continue; }
+                        var go = Place(f.model, at - Vector3.up * 0.015f, (float)rng.NextDouble() * 360f, root, $"Gather {f.item} {id}");
+                        go.transform.rotation = Quaternion.FromToRotation(Vector3.up, Normal(at.x, at.z)) * go.transform.rotation;
+                        NoShadow(go);
+                        var spot = go.AddComponent<GatherSpot>();
+                        spot.item = f.item;
+                        spot.id = id;
+                        spot.amount = f.amount;
+                        spot.seaGems = f.gems;
+                        finds++;
+                    }
+
+                if (fishSkin != null)
+                {
+                    var fishGo = new GameObject("Dive Fish");
+                    fishGo.transform.SetParent(root, false);
+                    var fish = fishGo.AddComponent<World.WorldFish>();
+                    fish.material = fishSkin;
+                    fish.center = new Vector3(cx, bed, cz);
+                    fish.radius = 45f;
+                    fish.highSchools = 2;
+                    fish.highY = 4.5f;
+                    fish.lowSpots = new[] { new Vector3(cx + 8f, Ground(cx + 8f, cz + 6f), cz + 6f), new Vector3(cx - 14f, Ground(cx - 14f, cz - 9f), cz - 9f) };
+                }
+                Debug.Log($"[Economy] dive site {DiveTitles[i]} at ({cx}, {cz}), {-bed:F0} m down");
+            }
+            Debug.Log($"[Economy] dive sites: {finds} finds, {props} rocks, corals and kelp");
+        }
+
+        static Vector3 Normal(float x, float z)
+        {
+            var t = TerrainAt(x, z);
+            if (t == null) return Vector3.up;
+            Vector3 o = t.transform.position, s = t.terrainData.size;
+            return t.terrainData.GetInterpolatedNormal((x - o.x) / s.x, (z - o.z) / s.z);
+        }
+
+        static void NoShadow(GameObject go)
+        {
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        static bool DiveProp(string model, Vector3 at, float yaw, float scale, Transform parent, bool solid)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(WorldPrefabs + model + ".prefab");
+            if (prefab == null) { Debug.LogWarning("[Economy] world model missing: " + model); return false; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.name = model;
+            go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f) * go.transform.rotation);
+            go.transform.localScale *= scale;
+            NoShadow(go);
+            if (!solid) return true;
+            var mf = go.GetComponentInChildren<MeshFilter>();        // so a diver bumps into the big ones
+            if (mf == null || mf.sharedMesh == null) return true;
+            var box = mf.sharedMesh.bounds;
+            var c = mf.gameObject.AddComponent<BoxCollider>();
+            c.center = box.center;
+            c.size = box.size * 0.72f;
+            return true;
+        }
+
+        /// <summary>dive-site-NAME.png (from a diver's eye by the buoy rope), dive-view.png (with the mask and bubbles),
+        /// dive-find-ITEM.png (each find close up) and dive-buoy.png (from the surface).</summary>
+        static void DiveShots(string dir, Action<Camera, string> render, Camera cam)
+        {
+            var sea = UnityEngine.Object.FindFirstObjectByType<World.WorldSea>();
+            if (sea == null) return;
+            void Under(string name, Vector3 eye, Vector3 at, bool gear)
+            {
+                string path = Path.Combine(dir, name + ".png");
+                if (!Ranch.EditorTools.ShotFilter.Want(path)) return;
+                cam.transform.position = eye;
+                cam.transform.LookAt(at);
+                float near = cam.nearClipPlane, fov = cam.fieldOfView;
+                cam.nearClipPlane = 0.1f;
+                GameObject still = null;
+                float aspect = cam.aspect;
+                if (gear) { cam.aspect = 1280f / 720f; still = DiveGear.StillShow(cam); }
+                sea.Apply(cam, true);
+                try { render(cam, path); }
+                finally
+                {
+                    sea.Apply(cam, false);
+                    cam.nearClipPlane = near;
+                    cam.fieldOfView = fov;
+                    if (gear) { cam.aspect = aspect; cam.ResetAspect(); }
+                    if (still != null) UnityEngine.Object.DestroyImmediate(still);
+                }
+            }
+            var done = new HashSet<string>();
+            int n = 0;
+            foreach (var site in UnityEngine.Object.FindObjectsByType<DiveSite>(FindObjectsSortMode.InstanceID))
+            {
+                Vector3 c = site.transform.position;
+                string tag = site.title.ToLowerInvariant().Replace(' ', '-');
+                // looking over the nearest find toward the middle of the site
+                GatherSpot front = null;
+                float best = 1e9f;
+                foreach (var s in site.GetComponentsInChildren<GatherSpot>(true))
+                {
+                    float d = Mathf.Abs((s.transform.position - c).magnitude - 14f) + (s.item == "seaweed" ? 0f : 4f);
+                    if (d < best) { best = d; front = s; }
+                }
+                if (front == null) continue;
+                Vector3 f = front.transform.position, outward = f - c;
+                outward.y = 0f;
+                outward.Normalize();
+                Vector3 eye = f + outward * 4.5f;
+                eye.y = Ground(eye.x, eye.z) + 2.1f;
+                Under("dive-site-" + tag, eye, c + Vector3.up * 1.4f, false);
+                if (n++ == 0) Under("dive-view", eye, c + Vector3.up * 1.4f, true);
+                foreach (var s in site.GetComponentsInChildren<GatherSpot>(true))
+                {
+                    if (!done.Add(s.item)) continue;
+                    var t = s.transform;
+                    float k = s.item == "seaweed" ? 2.0f : 1.25f;
+                    Vector3 side = Quaternion.Euler(0f, t.eulerAngles.y, 0f) * new Vector3(0.45f, 0f, 1f);
+                    Under("dive-find-" + s.item, t.position + side * k + Vector3.up * k * 0.7f, t.position + Vector3.up * 0.14f, false);
+                }
+            }
+            var beach = GameObject.Find("Dive Site Beach Reef");
+            if (beach != null)
+            {
+                Vector3 b = beach.transform.position;
+                cam.transform.position = new Vector3(b.x + 6f, 1.3f, b.z - 5f);
+                cam.transform.LookAt(new Vector3(b.x, 0.7f, b.z));
+                render(cam, Path.Combine(dir, "dive-buoy.png"));
+            }
+        }
+    }
+}
