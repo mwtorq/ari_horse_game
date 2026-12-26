@@ -2971,7 +2971,7 @@ def aquarium(m):
 def tv_foot(m):
     """The TV Tower's foot from the street (B1621: a dark drum on black slabs with a cut-out for a door): stone steps with
     lamps, a white-framed glass hall with a cornice, a canopy with the name, and a planted round forecourt."""
-    grand_steps(m, 5.0, -11.75, 1.0, 6, "t_ashlar")
+    grand_steps(m, 5.0, -12.12, 1.0, 6, "t_ashlar", back=0.5)
     R = 10.62
     for k in range(48):                                                    # frames between the panes and three rings
         a = 2 * math.pi * (k + 0.5) / 48
@@ -3565,7 +3565,7 @@ def observatory(m):
     observatory_outside(m, w, d, h, 0.9)
     top = 20.2
     m.box("t_trim", (0, -d / 2 - 1.9, 0.45), (10.6, 3.8, 0.9))              # the porch floor before the portal (B1073)
-    steps(m, 9.0, -d / 2 - 4.4, 4, mat="t_trim")
+    steps(m, 9.0, -d / 2 - 4.54, 4, mat="t_trim")
     forecourt(m, w, -d / 2 - 4.4, benches=2, planters=4)
     m.cyl("t_iron", (-12, -d / 2 - 6, 0), 0.08, 6.0, sides=6)             # a sundial and weather mast out front
     m.cyl("t_ashlar", (8, -d / 2 - 6, 0), 1.2, 0.3, sides=24)
@@ -8226,8 +8226,12 @@ def civic_walls(m, w, y0, y1, z0, z1, trim, foot, quoin=True, dent=True):
         m.box(trim, (0, yy, z1 + 1.3), (w - 1.0, 0.6, 0.14))
 
 
-def grand_steps(m, w, yb, z, n, mat, run=0.45, cheek=True):
-    """Solid stone steps from the ground at the front up to height z, whose back edge is at yb, with stone cheeks."""
+def grand_steps(m, w, yb, z, n, mat, run=0.45, cheek=True, back=0.0):
+    """Solid stone steps from the ground at the front up to height z, whose back edge is at yb, with stone cheeks.
+    On a round base, yb must be at the base's outer edge (a step inside it is buried, and two rises in one are too high
+    to climb: build 3151), and back fills the gap to the curve behind the steps."""
+    if back:
+        m.box(mat, (0, yb + back / 2, z / 2 - 0.005), (w, back, z - 0.01))
     for k in range(n):
         top = z * (1 - k / n)
         if k:
@@ -12300,7 +12304,7 @@ def lm_obstower_in(m):
         m.box("c_fac_glass", (math.cos(a) * 7.6, math.sin(a) * 7.6, 1.2 + 2.4), (0.2, 2.45, 4.8), rot=(0, 0, a))
     m.cyl("t_ceiling", (0, 0, 6.0), 7.75, 0.3, sides=20)
     round_terrazzo(m, 0, 0, 1.2, 7.4, sides=20)
-    grand_steps(m, 5.0, -13.95, 1.2, 7, "t_ashlar")                        # stone steps with lamps, and the name (B1616)
+    grand_steps(m, 5.0, -14.6, 1.2, 7, "t_ashlar", back=0.7)                        # stone steps with lamps, and the name (B1616)
     m.box("t_ashlar", (0, -13.75, 8.7), (10.6, 0.9, 1.7))
     m.box("t_trim", (0, -13.8, 9.6), (11.0, 1.1, 0.16))
     m.box("t_beam_dark", (0, -14.22, 8.68), (10.0, 0.08, 1.2))
