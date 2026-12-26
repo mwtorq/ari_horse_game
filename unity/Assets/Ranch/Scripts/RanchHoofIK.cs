@@ -17,7 +17,7 @@ namespace Ranch
         {
             public Transform upper, mid, hoof;
             public bool front;
-            public float delta, lenA, lenB;
+            public float delta;
             // How far the hoof bone is over the sole, and what the clip's own footing is off by (B1434).
             public float sole;
             // Planting (B649): where the hoof came down, how firmly it is held there, the lowest it gets.
@@ -94,12 +94,6 @@ namespace Ranch
             }
             legs = found.Count == 4 ? found.ToArray() : null;
             if (legs == null && found.Count > 0) Debug.LogWarning($"[Ranch] hoof IK: {name} has {found.Count} legs, off");
-            if (legs != null)
-                foreach (var l in legs)
-                {
-                    l.lenA = Vector3.Distance(l.upper.position, l.mid.position);
-                    l.lenB = Vector3.Distance(l.mid.position, l.hoof.position);
-                }
         }
 
         void LateUpdate()
@@ -214,7 +208,12 @@ namespace Ranch
         void Reach(Leg l, Vector3 t)
         {
             Vector3 a = l.upper.position, b = l.mid.position, c = l.hoof.position;
-            float lab = l.lenA, lcb = l.lenB;
+            // Measured in the pose as it is now (B1725: "horse back legs move weird (appaloosa)"). They used to be noted
+            // once at the start, but the leg below the hock shortens each time the fetlock bends, and a starter given
+            // its breed in the profile creator has other leg lengths from then on: the solver then folded the hocks and
+            // knees by up to 40 degrees to make up a difference that was not there.
+            float lab = (b - a).magnitude, lcb = (c - b).magnitude;
+            if (lab < 1e-4f || lcb < 1e-4f) return;
             float lat = Mathf.Clamp((t - a).magnitude, 0.05f, lab + lcb - 0.002f);
             Vector3 ca = (c - a).normalized, ba = (b - a).normalized, ab = (a - b).normalized, cb = (c - b).normalized, ta = (t - a).normalized;
             float ac_ab_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot(ca, ba), -1f, 1f));

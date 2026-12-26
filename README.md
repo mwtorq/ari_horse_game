@@ -1114,6 +1114,11 @@ Use those only for testing a branch.
   - **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
   - The rider rides with a little bend in the knee, the heel under the hip, and looks level between the ears.
 - **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.
+- **Pivot:** the horse turns in place on its hindquarters, its front end stepping round.
+  - At a halt, drag straight to the side.
+  - At a walk, drag all the way to the side and hold: the walk shortens and the horse pivots, and walks on when you ease off.
+  - Less drag at a walk rides an ordinary curve.
+  - The pivot stops before its shoulder meets a fence, a wall or another horse.
   - The gait name (Halt, Walk, Trot and so on) is written on a dark plate right above Jump and the arrows, clear of every button and of the coins, gems, level and date (B1554).
   - Each gait rolls into the next on the feet the horse is already standing on, and a hoof that bears weight stays where it landed instead of skating.
   - Turned at a halt, the horse steps round instead of sliding, and its head looks into each turn.
@@ -1656,6 +1661,7 @@ Use those only for testing a branch.
   - *(The Android build is new and still awaits its first check on a device.)*
 - **Windows PC (B1701):** the same game again, with the same world, features and saves, played with keyboard and mouse or a gamepad.
   - W A S D or the arrow keys walk, turn, steer and drive, Shift runs, Space jumps, and the right mouse button held down looks round (or the mouse always looks round, if you set it so).
+  - Riding, A and D or the left and right arrows pivot the horse in place at a halt, and with Shift held they pivot it at a walk.
   - Every button on the main screen has a key of its own, shown on a small key cap at its corner, so new features work with the keyboard as soon as they have a button.
   - Esc closes whatever is open or opens the Menu, Tab opens the three-dot list, M the map and B the Bag.
   - On an open page the arrow keys go from button to button and Enter presses, and the mouse wheel scrolls lists and zooms the map.
