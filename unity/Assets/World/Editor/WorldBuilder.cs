@@ -1636,7 +1636,7 @@ namespace World.EditorTools
 
         // The buildings a map place can stand for: city landmarks, shops, homes, cabins, the sea city's rooms, chapels.
         static readonly System.Text.RegularExpressions.Regex BuildingName = new System.Text.RegularExpressions.Regex(
-            "^(Lm|LM_|Shop_|House\\d|DesertHouse|WinterHouse|RidgeChapel|RidgeWinery|MerDome|MerSpire|MerTheater|MerStable|MountainHut|RailStation|Lighthouse)");
+            "^(Lm|LM_|Shop_|House\\d|DesertHouse|WinterHouse|RidgeChapel|RidgeWinery|RidgeTasting|RidgeCellar|RidgeBarn|RidgeBunkhouse|RidgeHouse|MerDome|MerSpire|MerTheater|MerStable|MountainHut|RailStation|Lighthouse)");
         // Landmarks that are open structures, not rooms: you walk on, round or under them, so there is nothing to enter.
         static readonly HashSet<string> OpenLandmarks = new HashSet<string> { "LM_FerrisWheel", "LM_Carousel", "LM_HorsePlaza", "LmMonument", "LmCanal", "LmLanternGate", "LmBandshell", "LM_TVTower" };
 

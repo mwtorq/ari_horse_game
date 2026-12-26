@@ -268,10 +268,10 @@ class Build:
             for sy in (-1, 1):
                 self.box("t_wood_old", p(sx * (w / 2 - 0.035), sy * (d / 2 - 0.035), h / 2), (0.035, 0.035, h), rot=r)
         if grapes:
-            self.box("t_grape", p(0, 0, h - 0.11), (w - 0.06, d - 0.06, 0.04), rot=r)
+            self.box("t_vinegrape", p(0, 0, h - 0.11), (w - 0.06, d - 0.06, 0.04), rot=r)
             for k in range(26):
                 q = p(self.rng.uniform(-w / 2 + 0.08, w / 2 - 0.08), self.rng.uniform(-d / 2 + 0.07, d / 2 - 0.07), h - 0.07 + self.rng.uniform(0, 0.05))
-                blob(self.m, "t_grape", q, (0.042, 0.042, 0.034), self.rng, 0.2, 1 if k % 3 == 0 else 0)
+                blob(self.m, "t_vinegrape", q, (0.042, 0.042, 0.034), self.rng, 0.2, 1 if k % 3 == 0 else 0)
             for k in range(3):
                 q = p(self.rng.uniform(-w / 3, w / 3), self.rng.uniform(-d / 3, d / 3), h - 0.02)
                 self.box("g_leaf", q, (0.12, 0.1, 0.006), rot=(self.rng.uniform(-0.4, 0.4), self.rng.uniform(-0.4, 0.4), self.rng.uniform(0, 3)))

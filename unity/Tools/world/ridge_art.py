@@ -487,7 +487,7 @@ def grape_cart(G):
     for cx, cy in ((-0.35, -0.6), (0.35, -0.6), (-0.35, 0.3), (0.35, 0.3), (0, 0.95)):
         m.box("t_wood", (cx, cy, 0.97), (0.6, 0.45, 0.36))
         for _ in range(4):
-            _blob(m, "t_grape", (cx + rng.uniform(-0.18, 0.18), cy + rng.uniform(-0.12, 0.12), 1.16), (0.13, 0.11, 0.08), rng)
+            _blob(m, "t_vinegrape", (cx + rng.uniform(-0.18, 0.18), cy + rng.uniform(-0.12, 0.12), 1.16), (0.13, 0.11, 0.08), rng)
     return m.finish()
 
 
@@ -526,5 +526,5 @@ def export_ridge(G):
     path = os.path.join(DATA, "landmarks.json")                             # lamps and the farm shop's counter, read by WorldTown
     lm = json.load(open(path))
     ours = {r["m"] for r in vineyard_art.ROOMS}
-    lm["landmarks"] = sorted([e for e in lm["landmarks"] if e["m"] not in ours] + vineyard_art.ROOMS, key=lambda e: e["m"])
+    lm["landmarks"] = [e for e in lm["landmarks"] if e["m"] not in ours] + vineyard_art.ROOMS
     json.dump(lm, open(path, "w"), indent=1)
