@@ -61,14 +61,20 @@ namespace World.EditorTools
         static ushort[] hq;           // global heights, rows = z (south to north), cols = x (west to east)
         static Terrain ranchTerrain;
 
+        /// <summary>Why the world could not be built, for the build to fail on; null when it was. The scene was saved
+        /// without its land, towns and city, and the build still passed (Dec 26, B1676).</summary>
+        public static string BuildFailure;
+
         public static void Build(Scene scene)
         {
+            BuildFailure = null;
             try
             {
                 BuildWorld(scene);
             }
             catch (Exception e)
             {
+                BuildFailure = e.ToString();
                 Debug.LogError("[World] world build failed, the ranch scene is kept without it: " + e);
             }
         }
