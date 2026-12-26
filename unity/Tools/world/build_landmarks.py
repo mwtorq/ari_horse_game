@@ -5674,18 +5674,20 @@ def lm_hospital_in(m):
             m.box("t_steel", (xw - sx * 0.06, by, 1.38), (0.03, 1.1, 0.09))
             for q in range(4):
                 m.box("t_white", (xw - sx * 0.08, by - 0.42 + q * 0.28, 1.38), (0.012, 0.08, 0.06))
-            m.box("t_wood", (bx + sx * 0.9, by + 0.69, 0.36), (0.4, 0.34, 0.68))           # bedside cabinet
-            m.box("t_trim", (bx + sx * 0.9, by + 0.69, 0.715), (0.44, 0.38, 0.03))
-            m.box("t_wood_old", (bx + sx * 0.695, by + 0.69, 0.48), (0.012, 0.3, 0.02))
+            m.box("t_wood", (bx + sx * 0.9, by + 0.64, 0.36), (0.4, 0.26, 0.68))           # bedside cabinet
+            m.box("t_trim", (bx + sx * 0.9, by + 0.64, 0.715), (0.44, 0.3, 0.03))
+            m.box("t_wood_old", (bx + sx * 0.695, by + 0.64, 0.48), (0.012, 0.22, 0.02))
             m.cyl("t_steel", (bx + sx * 0.9, by + 0.62, 0.73), 0.035, 0.11, sides=12, r1=0.04)
             ty = by - 0.9                                                                  # the track, on ceiling rods
-            m.box("t_steel", (bx - sx * 0.02, ty, 2.5), (2.3, 0.03, 0.04))
+            m.box("t_steel", (bx - sx * 0.02, ty, 2.5), (2.36, 0.05, 0.06))
             for u in (-1.0, 1.0):
-                m.cyl("t_steel", (bx + u, ty, 2.5), 0.012, 2.08, sides=6)
+                m.cyl("t_steel", (bx + u, ty, 2.5), 0.02, 2.08, sides=8)
             cloth = "t_wall_blue" if k % 2 else "t_wall_sage"
-            for q in range(9):                                                             # drawn back in soft pleats
-                m.cyl(cloth, (xw - sx * (0.17 + q * 0.055), ty + (0.025 if q % 2 else -0.025), 0.32), 0.042, 2.16,
-                      sides=8, r1=0.034)
+            for q in range(11):                                                            # heavy cloth in deep folds
+                px, py = xw - sx * (0.17 + q * 0.084), ty + (0.022 if q % 2 else -0.022)
+                m.cyl(cloth, (px, py, 0.3), 0.066, 2.1, sides=12, r1=0.05)
+                m.cyl("t_steel", (px, ty, 2.39), 0.009, 0.09, sides=6)                     # its hook on the rail
+            m.box(cloth, (xw - sx * 0.59, ty, 2.37), (0.93, 0.06, 0.09))                   # the stitched top band
             if k % 2:
                 chair(m, bx - sx * 0.1, by + 0.9, 0.0, rot=-sx * math.pi / 2, mat="t_blue")
             else:                                                                          # drip stand
@@ -8511,6 +8513,597 @@ def write_sign_report():
                        " Tools/world/sign_check.py.", "signs": rows}, open(path, "w"), indent=1)
 
 
+# ------------------------------------------------------------------ the Lantern District (B1512)
+# User, Dec 26: "Lantern District in the city is currently kinda silly.  Make it something more befitting of its name."
+# It was one red gate on an empty block. Now the block is an old quarter: a timber gate at each end, a cobbled lane you
+# can ride down under strings of paper lanterns, eight timber-and-plaster shops to walk into, and a square with a lantern
+# tree, a pond of floating lanterns and stalls. The lantern paper is t_litglass_*, which Unity draws unlit, so it glows.
+
+LANTERN_DOORS = []                                                   # (side, middle of the shop along the lane)
+
+
+def quick_mesh(m):
+    """Swap m's box, beam and cyl for ones that add their faces directly. The bmesh operators walk the whole mesh on
+    every call, so a model of ten thousand parts took minutes; the shapes are the same."""
+    bm = m.bm
+    quads = ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
+    cube = [Vector(v) for v in ((-.5, -.5, -.5), (.5, -.5, -.5), (.5, .5, -.5), (-.5, .5, -.5),
+                                (-.5, -.5, .5), (.5, -.5, .5), (.5, .5, .5), (-.5, .5, .5))]
+
+    def put(mat, pts, faces):
+        vs = [bm.verts.new(p) for p in pts]
+        i = m.slot(mat)
+        for f in faces:
+            face = bm.faces.new([vs[k] for k in f])
+            face.material_index = i
+            face.normal_update()                                  # text() looks for the board behind it by its normal
+
+    def box(mat, c, s, rot=(0, 0, 0)):
+        M = Matrix.Translation(Vector(c)) @ Matrix.Rotation(rot[2], 4, 'Z') @ Matrix.Rotation(rot[1], 4, 'Y') @ \
+            Matrix.Rotation(rot[0], 4, 'X') @ Matrix.Diagonal((s[0], s[1], s[2], 1))
+        put(mat, [M @ v for v in cube], quads)
+
+    def beam(mat, a, b, w, t=None):
+        a, b = Vector(a), Vector(b)
+        d = b - a
+        M = Matrix.Translation((a + b) / 2) @ d.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4() @ \
+            Matrix.Diagonal((w, t or w, d.length, 1))
+        put(mat, [M @ v for v in cube], quads)
+
+    def cyl(mat, c, r0, h, sides=12, r1=None, cap=True, rot=None):
+        r1 = r0 if r1 is None else r1
+        M = Matrix.Translation(Vector(c)) if rot is None else Matrix.Translation(Vector(c)) @ rot
+        ang = [2 * math.pi * k / sides for k in range(sides)]
+        pts = [M @ Vector((-r * math.sin(a), r * math.cos(a), z)) for r, z in ((r0, 0.0), (r1, h)) for a in ang]
+        faces = [(k, (k + 1) % sides, sides + (k + 1) % sides, sides + k) for k in range(sides)]
+        if cap:
+            faces += [tuple(range(sides))[::-1], tuple(range(sides, 2 * sides))]
+        put(mat, pts, faces)
+    m.box, m.beam, m.cyl = box, beam, cyl
+
+
+def paper_lantern(m, x, y, z, r=0.24, h=0.5, red=False, drop=0.0, sides=12):
+    """A ribbed paper lantern hung with its top at z (after a cord of length drop): bellied paper, brighter in the
+    middle, dark hoops, end caps and a tassel."""
+    mid, end = ("t_litglass_lantern", "t_litglass_ember") if red else ("t_litglass_paper", "t_litglass_amber")
+    if drop:
+        m.beam("g_black", (x, y, z), (x, y, z - drop), 0.012)
+    z = z - drop
+    small = r < 0.26                                                       # there are hundreds: few sides, open tubes
+    sides = min(sides, 8 if small else 12 if r < 0.4 else 16)
+    m.cyl("t_wood_old", (x, y, z - 0.05), r * 0.56, 0.05, sides=6 if small else sides)
+    prof = (0.55, 0.9, 1.0, 0.9, 0.55) if small else (0.55, 0.84, 0.98, 1.0, 0.98, 0.84, 0.55)
+    n = len(prof) - 1
+    hh = (h - 0.1) / n
+    for k in range(n):
+        m.cyl(mid if 0 < k < n - 1 else end, (x, y, z - 0.05 - (k + 1) * hh), r * prof[k + 1], hh, sides=sides, r1=r * prof[k], cap=False)
+        if 0 < k and (k != 2 or not small):
+            m.cyl("t_wood_old", (x, y, z - 0.056 - k * hh), r * prof[k] * 1.015, 0.012, sides=sides, cap=False)
+    m.cyl("t_wood_old", (x, y, z - h), r * 0.56, 0.05, sides=6 if small else sides)
+    m.cyl("t_red" if red else "g_gold", (x, y, z - h - 0.2), 0.024, 0.2, sides=4, r1=0.012, cap=False)
+
+
+def lantern_string(m, x0, y0, z0, x1, y1, z1, n, sag=0.55, r=0.24, seed=0):
+    """A cord hung between two points with n lanterns spaced along its sag."""
+    def at(t):
+        return (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t - sag * 4 * t * (1 - t))
+    seg = (n + 1) * 2
+    for k in range(seg):
+        m.beam("g_black", at(k / seg), at((k + 1) / seg), 0.016)
+    for k in range(n):
+        x, y, z = at((k + 1) / (n + 1))
+        big = (k + seed) % 3 == 0
+        paper_lantern(m, x, y, z, r=r * (1.2 if big else 0.95), h=0.6 if big else 0.46, red=(k + seed) % 4 == 1, drop=0.06)
+
+
+def stone_lantern(m, x, y, z, s=1.0):
+    """A garden lantern of carved stone: foot, post, a fire box with four lit windows, a spreading cap and a finial."""
+    m.cyl("t_stone", (x, y, z), 0.36 * s, 0.16 * s, sides=6, r1=0.3 * s)
+    m.cyl("t_stone", (x, y, z + 0.16 * s), 0.13 * s, 0.7 * s, sides=10)
+    m.cyl("t_stone", (x, y, z + 0.86 * s), 0.16 * s, 0.14 * s, sides=6, r1=0.34 * s)
+    m.box("t_litglass_paper", (x, y, z + 1.17 * s), (0.31 * s, 0.31 * s, 0.32 * s))
+    for u in (-1, 1):
+        for v in (-1, 1):
+            m.box("t_stone", (x + u * 0.16 * s, y + v * 0.16 * s, z + 1.17 * s), (0.09 * s, 0.09 * s, 0.34 * s))
+    m.cyl("t_stone", (x, y, z + 1.33 * s), 0.48 * s, 0.09 * s, sides=6, r1=0.42 * s)
+    m.cyl("t_stone", (x, y, z + 1.42 * s), 0.42 * s, 0.22 * s, sides=6, r1=0.1 * s)
+    m.cyl("t_stone", (x, y, z + 1.62 * s), 0.09 * s, 0.17 * s, sides=8, r1=0.03 * s)
+
+
+def lantern_post(m, x, y, z, sx):
+    """A timber lane post on a stone foot, a braced arm over the lane (toward -sx) with a lantern hung from it."""
+    m.box("t_stone", (x, y, z + 0.16), (0.42, 0.42, 0.32))
+    m.box("t_beam_dark", (x, y, z + 1.85), (0.17, 0.17, 3.1))
+    m.box("t_beam_dark", (x - sx * 0.35, y, z + 3.2), (1.1, 0.12, 0.13))
+    m.beam("t_beam_dark", (x, y, z + 2.65), (x - sx * 0.55, y, z + 3.14), 0.08)
+    m.box("t_roof_slate", (x - sx * 0.35, y, z + 3.36), (1.35, 0.5, 0.05))
+    m.box("t_beam_dark", (x - sx * 0.35, y, z + 3.29), (1.2, 0.3, 0.06))
+    paper_lantern(m, x - sx * 0.72, y, z + 3.13, r=0.27, h=0.62, drop=0.08)
+
+
+def tile_roof(m, x0, x1, y0, y1, z, rise, over=0.7, mat="t_roof_slate"):
+    """A pitched tile roof, ridge along y: two slopes that flatten toward the eaves, rolled tile rows, ridge tiles,
+    bargeboards and rafter ends."""
+    cx, hw = (x0 + x1) / 2, (x1 - x0) / 2
+    ya, yb = y0 - 0.35, y1 + 0.35
+    kx, kz = hw * 0.62, rise * 0.42                                      # the knee, where the slope eases
+    for s in (-1, 1):
+        for (ua, za), (ub, zb) in (((0.0, z + rise), (kx, z + kz)), ((kx - 0.04, z + kz + 0.012), (hw + over, z - 0.12))):
+            L, a = math.hypot(ub - ua, zb - za), math.atan2(za - zb, ub - ua)
+            c = (cx + s * (ua + ub) / 2, (ya + yb) / 2, (za + zb) / 2)
+            m.box(mat, c, (L, yb - ya, 0.12), rot=(0, s * a, 0))
+            for q in range(int((yb - ya) / 0.8) + 1):                   # rolls of cover tiles down the slope
+                yy = ya + 0.1 + q * 0.8
+                if yy < yb:
+                    m.beam(mat, (cx + s * ua, yy, za + 0.075), (cx + s * ub, yy, zb + 0.075), 0.09)
+            for yy in (ya, yb):
+                m.beam("t_beam_dark", (cx + s * ua, yy, za - 0.12), (cx + s * ub, yy, zb - 0.12), 0.07, 0.2)
+        for q in range(int((yb - ya) / 0.9) + 1):                        # rafter ends under the eaves
+            m.box("t_beam_dark", (cx + s * (hw + over * 0.5), ya + 0.2 + q * 0.9, z - 0.16), (over * 0.9, 0.08, 0.1))
+    m.cyl(mat, (cx, ya - 0.05, z + rise + 0.08), 0.17, yb - ya + 0.1, sides=10, rot=RXq(-90))
+    for yy in (ya, yb):
+        m.cyl("t_stone", (cx, yy, z + rise + 0.05), 0.12, 0.36, sides=8, r1=0.05)
+
+
+def lattice(m, x, y0, y1, z0, z1, sx, nx=4, nz=3, lit=True):
+    """A lattice window in a wall along y at x, facing the lane (-sx): paper behind dark timber bars."""
+    d = -sx
+    if lit:
+        m.box("t_litglass_window", (x + d * 0.01, (y0 + y1) / 2, (z0 + z1) / 2), (0.03, y1 - y0, z1 - z0))
+    else:
+        m.box("t_pane", (x, (y0 + y1) / 2, (z0 + z1) / 2), (0.02, y1 - y0, z1 - z0))
+    for yy in (y0, y1):
+        m.box("t_beam_dark", (x + d * 0.03, yy, (z0 + z1) / 2), (0.1, 0.09, z1 - z0 + 0.09))
+    for zz in (z0, z1):
+        m.box("t_beam_dark", (x + d * 0.03, (y0 + y1) / 2, zz), (0.1, y1 - y0 + 0.09, 0.09))
+    for k in range(1, nx):
+        m.box("t_beam_dark", (x + d * 0.03, y0 + (y1 - y0) * k / nx, (z0 + z1) / 2), (0.045, 0.035, z1 - z0))
+    for k in range(1, nz):
+        m.box("t_beam_dark", (x + d * 0.03, (y0 + y1) / 2, z0 + (z1 - z0) * k / nz), (0.045, y1 - y0, 0.035))
+
+
+def lantern_gate(m, y, sgn):
+    """The district's gate across the lane at y; sgn -1 = its name faces -y (the street), +1 = the canal."""
+    for x in (-6.1, -3.3, 3.3, 6.1):
+        tall = 6.7 if abs(x) < 4 else 4.9
+        m.box("t_stone", (x, y, 0.3), (0.95, 0.95, 0.6))
+        m.box("t_stone", (x, y, 0.68), (0.72, 0.72, 0.16))
+        m.cyl("t_beam_dark", (x, y, 0.76), 0.25, tall - 0.76, sides=16, r1=0.22)
+        for zz in (0.95, tall - 0.55):
+            m.cyl("t_iron", (x, y, zz), 0.262, 0.09, sides=16)
+        for s in (-1, 1):                                                # braces fore and aft
+            m.beam("t_beam_dark", (x, y + s * 0.95, 0.12), (x, y + s * 0.2, 2.3), 0.15)
+            m.box("t_stone", (x, y + s * 0.98, 0.1), (0.34, 0.34, 0.2))
+    m.box("t_beam_dark", (0, y, 5.0), (7.6, 0.34, 0.36))
+    m.box("t_beam_dark", (0, y, 6.35), (8.0, 0.34, 0.34))
+    for k in range(7):                                                   # struts either side of the board
+        x = -3.0 + k
+        if abs(x) > 2.9:
+            m.box("t_beam_dark", (x, y, 5.68), (0.14, 0.2, 1.0))
+    m.box("t_beam_dark", (0, y, 5.68), (5.6, 0.16, 0.92))
+    for zz in (5.24, 6.12):
+        m.box("g_gold", (0, y, zz), (5.5, 0.2, 0.05))
+    text(m, "LANTERN DISTRICT", 0, y + sgn * 0.1, 5.68, 0.36, "sl_gold", font="yeseva", depth=0.03, yaw=0.0 if sgn < 0 else math.pi)
+    for s in (-1, 1):
+        m.box("t_beam_dark", (s * 4.8, y, 4.05), (3.4, 0.26, 0.28))
+        m.box("t_beam_dark", (s * 4.8, y, 4.7), (3.6, 0.26, 0.26))
+        lattice_n = 7
+        for k in range(1, lattice_n):
+            m.box("t_beam_dark", (s * (3.5 + 2.5 * k / lattice_n), y, 4.38), (0.06, 0.08, 0.4))
+    # tiled roofs, ridge along x: each is two slopes easing toward the eave, with rolls, ridge and lifted ends
+    for cx, w, zz, rise, dep in ((0.0, 8.6, 6.6, 1.0, 1.35), (-5.0, 3.6, 4.9, 0.7, 1.05), (5.0, 3.6, 4.9, 0.7, 1.05)):
+        for s in (-1, 1):
+            for (ua, za), (ub, zb) in (((0.0, zz + rise), (dep * 0.6, zz + rise * 0.4)),
+                                       ((dep * 0.57, zz + rise * 0.41), (dep, zz + rise * 0.12))):
+                L, a = math.hypot(ub - ua, zb - za), math.atan2(za - zb, ub - ua)
+                m.box("t_roof_slate", (cx, y + s * (ua + ub) / 2, (za + zb) / 2), (w, L, 0.11), rot=(-s * a, 0, 0))
+                for q in range(int(w / 0.5) + 1):
+                    xx = cx - w / 2 + 0.05 + q * 0.5
+                    m.beam("t_roof_slate", (xx, y + s * ua, za + 0.06), (xx, y + s * ub, zb + 0.06), 0.08)
+            m.box("t_beam_dark", (cx, y + s * dep * 0.55, zz + 0.12), (w - 0.5, 0.12, 0.16))
+        m.box("t_beam_dark", (cx, y, zz + 0.2), (w - 0.6, dep * 1.2, 0.14))
+        m.cyl("t_roof_slate", (cx - w / 2 - 0.05, y, zz + rise + 0.07), 0.14, w + 0.1, sides=10, rot=RY(90))
+        for s in (-1, 1):
+            m.beam("t_roof_slate", (cx + s * (w / 2 - 0.25), y, zz + rise + 0.1), (cx + s * (w / 2 + 0.3), y, zz + rise + 0.42), 0.16)
+    for x, big in ((-2.6, True), (2.6, True), (-4.7, False), (4.7, False)):
+        paper_lantern(m, x, y, 4.8 if big else 3.9, r=0.42 if big else 0.3, h=0.95 if big else 0.66, red=big, drop=0.12, sides=16)
+
+
+def _crock(m, x, y, z, r, h, mat="g_clay", lid=True):
+    m.cyl(mat, (x, y, z), r * 0.7, h * 0.55, sides=10, r1=r, cap=False)
+    m.cyl(mat, (x, y, z + h * 0.55), r, h * 0.35, sides=10, r1=r * 0.62)
+    if lid:
+        m.cyl("t_wood", (x, y, z + h * 0.9), r * 0.66, h * 0.08, sides=10)
+
+
+def lantern_shop(m, sx, y0, y1, word, theme, seed, wall="t_plaster_ochre", He=6.3):
+    """One old timber-and-plaster shop on side sx of the lane, from y0 to y1: a room 9 m deep behind an open middle
+    bay with lattice shopfronts, an eave of tiles over the pavement, a lit upper floor and a tiled roof. The back half
+    is the house behind it. The keeper stands behind the counter."""
+    U0, UR, UB = 7.0, 16.0, 26.6                                          # front, back wall of the room, back of the house
+    F, CE = 0.16, 3.35
+    L, cy = y1 - y0, (y0 + y1) / 2
+    X = lambda u: sx * u
+    def bx(mat, u0, u1, ya, yb, za, zb):
+        m.box(mat, (X((u0 + u1) / 2), (ya + yb) / 2, (za + zb) / 2), (abs(u1 - u0), yb - ya, zb - za))
+    bx("t_stone", U0 - 0.3, UB + 0.15, y0, y1, 0.0, F - 0.02)
+    bx("t_wood", U0 - 0.05, UR, y0 + 0.1, y1 - 0.1, F - 0.02, F)
+    bx("t_stone", U0 - 0.75, U0 - 0.3, cy - 1.6, cy + 1.6, 0.0, 0.08)       # a doorstep
+    for yy in (y0 + 0.09, y1 - 0.09):                                      # side walls
+        bx(wall, U0 + 0.05, UR, yy - 0.09, yy + 0.09, F, CE)
+    bx(wall, UR, UR + 0.2, y0, y1, F, CE)
+    bx("t_wood", U0, UR + 0.2, y0, y1, CE, CE + 0.14)                       # ceiling boards under the upper floor
+    for k in range(4):
+        u = U0 + 1.4 + k * 2.2
+        bx("t_beam_dark", u - 0.09, u + 0.09, y0 + 0.18, y1 - 0.18, CE - 0.24, CE)
+    # the front: corner and bay posts, a tie beam, low panelled walls with lattice above, the middle bay open
+    bay = 1.55
+    for yy in (y0 + 0.12, cy - bay, cy + bay, y1 - 0.12):
+        bx("t_beam_dark", U0 - 0.12, U0 + 0.12, yy - 0.12, yy + 0.12, 0.0, CE + 0.2)
+        bx("t_stone", U0 - 0.18, U0 + 0.18, yy - 0.18, yy + 0.18, 0.0, 0.24)
+    bx("t_beam_dark", U0 - 0.14, U0 + 0.14, y0, y1, 2.62, 2.86)
+    bx("t_beam_dark", U0 - 0.14, U0 + 0.14, y0, y1, CE, CE + 0.3)
+    for ya, yb in ((y0 + 0.24, cy - bay - 0.12), (cy + bay + 0.12, y1 - 0.24)):
+        bx("t_beam_dark", U0 - 0.06, U0 + 0.06, ya, yb, F, 0.95)
+        n = 3
+        for q in range(n):
+            w = (yb - ya) / n
+            bx("t_wood", U0 - 0.09, U0 - 0.05, ya + q * w + 0.09, ya + (q + 1) * w - 0.09, F + 0.14, 0.83)
+        bx("t_beam_dark", U0 - 0.2, U0 + 0.12, ya, yb, 0.95, 1.02)
+        lattice(m, X(U0), ya, yb, 1.07, 2.58, sx, nx=6, nz=4, lit=False)
+        lattice(m, X(U0), ya, yb, 2.9, CE - 0.04, sx, nx=9, nz=1)
+    lattice(m, X(U0), cy - bay + 0.16, cy + bay - 0.16, 2.9, CE - 0.04, sx, nx=9, nz=1)
+    # tiled eave over the pavement, on brackets
+    a = math.atan2(0.75, 1.75)
+    m.box("t_roof_slate", (X(U0 - 0.75), cy, 3.72), (1.92, L - 0.04, 0.1), rot=(0, -sx * a, 0))
+    for q in range(int(L / 0.5)):
+        yy = y0 + 0.27 + q * 0.5
+        m.beam("t_roof_slate", (X(U0 + 0.1), yy, 4.14), (X(U0 - 1.62), yy, 3.4), 0.085)
+    for yy in (y0 + 0.14, cy - bay, cy + bay, y1 - 0.14):
+        m.beam("t_beam_dark", (X(U0 - 0.1), yy, 2.75), (X(U0 - 1.25), yy, 3.4), 0.1)
+    bx("t_beam_dark", U0 - 1.5, U0 - 1.38, y0 + 0.05, y1 - 0.05, 3.33, 3.45)
+    # upper floor: plaster panels between timbers, lit lattice windows
+    bx(wall, U0 + 0.1, UR + 0.2, y0, y1, CE + 0.14, He)
+    for zz in (4.2, 5.75, He - 0.12):
+        bx("t_beam_dark", U0 - 0.02, U0 + 0.1, y0, y1, zz - 0.08, zz + 0.08)
+    for q in range(5):
+        yy = y0 + 0.1 + (L - 0.2) * q / 4
+        bx("t_beam_dark", U0 - 0.03, U0 + 0.1, yy - 0.09, yy + 0.09, CE + 0.3, He)
+    for q in range(4):
+        w = (L - 0.2) / 4
+        ya = y0 + 0.1 + q * w
+        if (q + seed) % 4 != 3:
+            lattice(m, X(U0 + 0.08), ya + 0.35, ya + w - 0.35, 4.5, 5.5, sx, nx=4, nz=3)
+        else:
+            lattice(m, X(U0 + 0.08), ya + 0.35, ya + w - 0.35, 4.5, 5.5, sx, nx=4, nz=3, lit=False)
+            bx("g_black", U0 + 0.092, U0 + 0.1, ya + 0.35, ya + w - 0.35, 4.5, 5.5)
+    # the house behind: plaster over a brick base, timbers, a back door and small windows on the outer street
+    bx(wall, UR + 0.2, UB, y0, y1, 0.96, He - 0.5)
+    bx("t_brick_worn", UR + 0.2, UB + 0.06, y0, y1, 0.0, 1.0)
+    for zz in (3.2, He - 0.62):
+        bx("t_beam_dark", UB, UB + 0.08, y0, y1, zz - 0.09, zz + 0.09)
+    for q in range(5):
+        yy = y0 + 0.1 + (L - 0.2) * q / 4
+        bx("t_beam_dark", UB, UB + 0.09, yy - 0.09, yy + 0.09, 1.0, He - 0.5)
+    for q in range(4):
+        w = (L - 0.2) / 4
+        ya = y0 + 0.1 + q * w
+        lattice(m, X(UB + 0.02), ya + 0.5, ya + w - 0.5, 3.8, 4.9, -sx, nx=3, nz=3)
+        if q == (seed % 2) + 1:
+            bx("t_wood_old", UB + 0.02, UB + 0.1, ya + w / 2 - 0.5, ya + w / 2 + 0.5, 0.1, 2.3)
+            bx("t_beam_dark", UB + 0.02, UB + 0.13, ya + w / 2 - 0.6, ya + w / 2 + 0.6, 2.3, 2.44)
+            m.cyl("g_gold", (X(UB + 0.12), ya + w / 2 + 0.36, 1.15), 0.035, 0.05, sides=8)
+        else:
+            lattice(m, X(UB + 0.02), ya + 0.55, ya + w - 0.55, 1.5, 2.6, -sx, nx=3, nz=3)
+    ua, ub = sorted((X(U0 + 0.1), X(UR + 0.4)))
+    tile_roof(m, ua, ub, y0, y1, He, 2.5, over=0.85)
+    ua, ub = sorted((X(UR + 0.9), X(UB)))
+    tile_roof(m, ua, ub, y0, y1, He - 0.5, 2.3, over=0.45)
+    for yy in (y0, y1):                                                    # plaster gables with a king post
+        for u0, u1, zb, rise in ((U0 + 0.1, UR + 0.4, He, 2.5), (UR + 0.9, UB, He - 0.5, 2.3)):
+            hw, c = (u1 - u0) / 2, X((u0 + u1) / 2)
+            m.prism(wall, [(c - hw, zb - 0.14), (c + hw, zb - 0.14), (c + hw * 0.62, zb + rise * 0.42 - 0.07), (c, zb + rise - 0.09),
+                           (c - hw * 0.62, zb + rise * 0.42 - 0.07)], 'y', yy - 0.06, yy + 0.06)
+            m.box("t_beam_dark", (c, yy, zb + rise / 2 - 0.1), (0.16, 0.2, rise - 0.2))
+            m.box("t_beam_dark", (c, yy, zb - 0.05), (hw * 2, 0.2, 0.18))
+    for yy, s in ((y0, -1), (y1, 1)):                                      # end walls on the street and the square
+        if abs(yy) > 24 or abs(yy) < 6:
+            bx("t_brick_worn", U0 + 0.1, UB, min(yy, yy + s * 0.07), max(yy, yy + s * 0.07), 0.0, 1.0)
+            for zz, uu in ((1.05, UB), (CE + 0.1, UB), (4.2, UR + 0.4), (5.75, UR + 0.4)):
+                m.box("t_beam_dark", (X((U0 + uu) / 2), yy + s * 0.04, zz), (uu - U0, 0.1, 0.17))
+            for u in (U0 + 0.1, 9.3, 11.6, 13.9, UR + 0.3, 18.7, 21.3, 24.0, UB - 0.05):
+                top = He if u < UR + 0.5 else He - 0.5
+                m.box("t_beam_dark", (X(u), yy + s * 0.045, (1.0 + top) / 2), (0.18, 0.11, top - 1.0))
+            for u, zb in ((10.45, 1.6), (12.75, 4.45), (10.45, 4.45), (20.0, 1.6), (22.65, 3.75), (20.0, 3.75)):
+                m.box("t_litglass_window", (X(u), yy + s * 0.012, zb + 0.5), (1.3, 0.03, 1.0))
+                for t in (-1, 1):
+                    m.box("t_beam_dark", (X(u + t * 0.66), yy + s * 0.04, zb + 0.5), (0.09, 0.09, 1.1))
+                    m.box("t_beam_dark", (X(u), yy + s * 0.04, zb + 0.5 + t * 0.5), (1.4, 0.09, 0.09))
+                for t in range(1, 4):
+                    m.box("t_beam_dark", (X(u - 0.65 + t * 0.325), yy + s * 0.035, zb + 0.5), (0.035, 0.05, 1.0))
+                for t in (1, 2):
+                    m.box("t_beam_dark", (X(u), yy + s * 0.035, zb + t / 3), (1.3, 0.05, 0.035))
+            for q, u in enumerate((8.2, 17.4, 25.2)):                       # a lantern on a bracket here and there
+                m.beam("t_beam_dark", (X(u), yy, 3.05), (X(u), yy + s * 0.62, 3.05), 0.07)
+                paper_lantern(m, X(u), yy + s * 0.52, 3.0, r=0.24, h=0.56, red=q == 1, drop=0.05)
+    # the shop's name on a board over the door, two lanterns by it and a row under the eave
+    m.box("t_beam_dark", (X(U0 - 0.2), cy, 3.1), (0.07, 2.7, 0.42))
+    for zz in (2.88, 3.32):
+        m.box("g_gold", (X(U0 - 0.2), cy, zz), (0.09, 2.7, 0.03))
+    text(m, word, X(U0 - 0.245), cy, 3.1, 0.24, "g_gold", depth=0.02, yaw=-sx * math.pi / 2)
+    for q, yy in enumerate((y0 + 0.9, y0 + 2.2, cy - bay, cy + bay, y1 - 2.2, y1 - 0.9)):
+        door_side = q in (2, 3)
+        paper_lantern(m, X(U0 - 1.3), yy, 3.32, r=0.27 if door_side else 0.19, h=0.62 if door_side else 0.42, red=door_side, drop=0.05)
+    # the room: a panelled counter with the keeper's space behind it, shelves, lanterns under the beams
+    uc = 13.0
+    bx("t_beam_dark", uc - 0.36, uc + 0.36, y0 + 1.9, y1 - 0.2, F, F + 0.98)
+    n = 6
+    for q in range(n):
+        w = (L - 2.1) / n
+        bx("t_wood", uc - 0.39, uc - 0.35, y0 + 1.9 + q * w + 0.1, y0 + 1.9 + (q + 1) * w - 0.1, F + 0.16, F + 0.84)
+    bx("t_wood", uc - 0.46, uc + 0.42, y0 + 1.8, y1 - 0.2, F + 0.98, F + 1.04)
+    T = F + 1.04
+    for q in range(3):
+        paper_lantern(m, X(9.0 + 0.6 * (q % 2)), y0 + 1.7 + q * (L - 3.4) / 2, CE - 0.24, r=0.26, h=0.56, drop=0.15)
+    paper_lantern(m, X(14.3), cy, CE - 0.24, r=0.26, h=0.56, drop=0.1)
+    runner(m, X(9.9), cy, F - 0.03, 2.2, 3.6, field=("t_red", "t_blue", "t_green")[seed % 3], motif=False)
+    if theme != "books":                                                    # framed prints on the side walls
+        for k, (u, yy, s) in enumerate(((9.0, y0 + 0.18, 1), (11.4, y0 + 0.18, 1), (9.0, y1 - 0.18, -1), (11.4, y1 - 0.18, -1))):
+            painting(m, X(u), yy, 1.95, 0.9, 0.62, axis='x', sgn=s, seed=(seed + k) * 3)
+    if theme == "lanterns":                                                 # shelves and ceiling full of lanterns, frames
+        for z in (0.7, 1.45, 2.2):
+            bx("t_wood", UR - 0.55, UR - 0.05, y0 + 0.4, y1 - 0.4, F + z, F + z + 0.04)
+            for q in range(9):
+                paper_lantern(m, X(UR - 0.3), y0 + 0.9 + q * (L - 1.8) / 8, F + z + 0.62, r=0.19 + 0.03 * (q % 3), h=0.5 + 0.03 * (q % 2),
+                              red=(q + int(z * 4)) % 3 == 0)
+        for q in range(8):
+            paper_lantern(m, X(8.2 + 1.35 * (q % 4)), (y0 + 0.9) if q < 4 else (y1 - 0.9), CE - 0.24, r=0.2 + 0.05 * (q % 3), h=0.46 + 0.1 * (q % 3), red=q % 3 == 1, drop=0.1 + 0.18 * (q % 2))
+        table(m, X(9.2), y1 - 2.0, F, w=1.0, d=2.0, top="t_wood", legs="t_wood")       # the workbench: a bare frame, paper, paste
+        for q in range(8):
+            t = math.pi * 2 * q / 8
+            for za, zb, ra, rb in ((0, 0.14, 0.12, 0.21), (0.14, 0.34, 0.21, 0.21), (0.34, 0.48, 0.21, 0.12)):
+                m.beam("g_tan", (X(9.2) + ra * math.cos(t), y1 - 2.4 + ra * math.sin(t), F + 0.78 + za),
+                       (X(9.2) + rb * math.cos(t), y1 - 2.4 + rb * math.sin(t), F + 0.78 + zb), 0.012)
+        for q in range(4):
+            m.cyl(("g_cream", "t_red", "g_orange", "g_cream")[q], (X(9.0 + q * 0.12), y1 - 1.75, F + 0.82), 0.04, 0.6, sides=10, rot=RXq(-90))
+        _crock(m, X(9.5), y1 - 1.35, F + 0.77, 0.08, 0.14, "t_blue", lid=False)
+        chair(m, X(8.25), y1 - 2.0, F, rot=sx * math.pi / 2)
+        for q in range(3):
+            paper_lantern(m, X(uc), y0 + 3.0 + q * 2.2, T + 0.44, r=0.17, h=0.42, red=q == 1)
+    elif theme == "tea":
+        shelves(m, X(UR - 0.3), cy, F, w=L - 1.0, h=2.4, axis='y', seed=seed, goods=False, mat="t_wood_old", n=4)
+        for r_ in range(4):
+            for q in range(15):
+                _crock(m, X(UR - 0.32), y0 + 0.95 + q * (L - 1.9) / 14, F + 0.12 + r_ * 0.575, 0.12, 0.3 + 0.05 * ((q + r_) % 3),
+                       ("g_clay", "t_green", "g_cream", "t_blue")[(q // 3 + r_) % 4])
+        for k in range(4):                                                   # tables of four, a pot and cups on each
+            tx, ty = 8.75 + 2.3 * (k % 2), (y0 + 1.7) if k < 2 else (y1 - 1.7)
+            table(m, X(tx), ty, F, w=0.9, d=0.9, h=0.74, top="t_wood", legs="t_wood")
+            for q in range(4):
+                t = q * math.pi / 2
+                chair(m, X(tx) + math.cos(t) * 0.78, ty + math.sin(t) * 0.78, F, rot=t - math.pi / 2)
+            _crock(m, X(tx), ty, F + 0.755, 0.1, 0.17, "t_iron")
+            for q in range(3):
+                m.cyl("t_white", (X(tx) + 0.26 * math.cos(q * 2.1), ty + 0.26 * math.sin(q * 2.1), F + 0.755), 0.03, 0.06, sides=10, r1=0.042)
+        for q in range(5):
+            _crock(m, X(uc), y0 + 2.6 + q * 0.42, T, 0.11, 0.2, ("t_iron", "g_clay")[q % 2])
+        m.cyl("t_steel", (X(uc), y1 - 1.6, T), 0.2, 0.42, sides=16)            # the hot water urn
+        m.cyl("t_steel", (X(uc), y1 - 1.6, T + 0.42), 0.2, 0.09, sides=16, r1=0.05)
+        m.cyl("g_gold", (X(uc - 0.24), y1 - 1.6, T + 0.08), 0.02, 0.08, sides=8)
+    elif theme == "noodles":
+        for q in range(6):                                                   # stools along the counter
+            yy = y0 + 2.5 + q * 1.2
+            m.cyl("t_wood", (X(12.05), yy, F + 0.62), 0.19, 0.05, sides=16)
+            for t in range(4):
+                v = math.pi / 4 + t * math.pi / 2
+                m.beam("t_beam_dark", (X(12.05) + 0.17 * math.cos(v), yy + 0.17 * math.sin(v), F), (X(12.05) + 0.1 * math.cos(v), yy + 0.1 * math.sin(v), F + 0.62), 0.035)
+            seat_at(X(12.05), yy, F + 0.67, sx, 0.0, 0.38, 0.38, 0.67, back=False)
+            m.cyl(("t_white", "t_blue")[q % 2], (X(12.75), yy, T), 0.06, 0.09, sides=14, r1=0.13)      # bowls
+            m.cyl("g_cream", (X(12.75), yy, T + 0.075), 0.112, 0.006, sides=14)
+        bx("t_brick_worn", UR - 0.95, UR - 0.1, y0 + 2.4, y1 - 1.2, F, F + 0.85)      # the range, three pots on it
+        bx("t_iron", UR - 0.97, UR - 0.08, y0 + 2.38, y1 - 1.18, F + 0.85, F + 0.89)
+        for q in range(3):
+            yy = y0 + 3.3 + q * 1.8
+            m.cyl("t_steel", (X(UR - 0.52), yy, F + 0.89), 0.3, 0.4, sides=18)
+            m.cyl("t_wood", (X(UR - 0.52), yy, F + 1.29), 0.31, 0.05, sides=18)
+            m.box("g_ember", (X(UR - 0.955), yy, F + 0.32), (0.02, 0.34, 0.16))
+        bx("t_iron", UR - 1.0, UR - 0.05, y0 + 2.4, y1 - 1.2, 2.55, 2.75)
+        for q in range(9):                                                   # ladles and pans on a rail
+            m.beam("t_steel", (X(UR - 0.1), y0 + 2.7 + q * 0.62, 2.2), (X(UR - 0.1), y0 + 2.7 + q * 0.62, 1.85), 0.018)
+            m.cyl("t_steel", (X(UR - 0.12), y0 + 2.7 + q * 0.62, 1.78), 0.07, 0.06, sides=12)
+        table(m, X(9.0), y1 - 1.9, F, w=1.0, d=1.8, top="t_wood", legs="t_wood")
+        for t in (-1, 1):
+            for q in (-0.5, 0.5):
+                chair(m, X(9.0) + t * 0.82, y1 - 1.9 + q, F, rot=-t * math.pi / 2)
+    elif theme == "books":
+        for ax_, xx, yy, w in (('y', X(UR - 0.3), cy, L - 1.0), ('x', X(10.6), y0 + 0.45, 4.4), ('x', X(9.6), y1 - 0.45, 3.4)):
+            shelves(m, xx, yy, F, w=w, h=2.5, axis=ax_, seed=seed + int(w), goods=True, mat="t_wood_old", n=6, plain=True)
+        table(m, X(9.6), cy + 2.4, F, w=1.0, d=1.5, top="t_wood", legs="t_wood")
+        chair(m, X(8.75), cy + 2.4, F, rot=sx * math.pi / 2, mat="g_leather")
+        bankers_lamp(m, X(9.7), cy + 2.9, F + 0.77)
+        for q in range(7):
+            m.box(("g_leather", "t_red", "t_green", "t_blue")[q % 4], (X(uc), y0 + 2.7 + 0.5 * (q // 4) * 3 + 0.02 * q, T + 0.025 + 0.05 * (q % 4)), (0.3, 0.22, 0.045), rot=(0, 0, 0.1 * q))
+    elif theme == "herbs":                                                  # a wall of small drawers, jars, scales
+        bx("t_beam_dark", UR - 0.55, UR - 0.05, y0 + 0.3, y1 - 0.3, F, 2.75)
+        ny = 14
+        for r_ in range(6):
+            for q in range(ny):
+                w = (L - 0.8) / ny
+                yy = y0 + 0.4 + (q + 0.5) * w
+                m.box("t_wood", (X(UR - 0.565), yy, F + 0.22 + r_ * 0.29), (0.03, w - 0.05, 0.25))
+                m.cyl("g_gold", (X(UR - 0.6), yy, F + 0.2 + r_ * 0.29), 0.022, 0.03, sides=8)
+        for q in range(16):
+            _crock(m, X(UR - 0.3), y0 + 0.7 + q * (L - 1.4) / 15, 2.75, 0.11, 0.3, ("t_blue", "t_white", "g_clay")[q % 3])
+        for q in range(6):                                                   # bundles hung to dry
+            for t in range(5):
+                m.beam("g_leaf" if q % 2 else "g_tan", (X(10.0), y0 + 1.2 + q * 1.45, CE - 0.3),
+                       (X(10.0) + 0.08 * math.cos(t * 1.26), y0 + 1.2 + q * 1.45 + 0.08 * math.sin(t * 1.26), CE - 0.72), 0.03)
+        for q in range(4):                                                   # open sacks along the side wall
+            xx = X(8.1 + q * 0.95)
+            m.cyl("g_tan", (xx, y0 + 0.75, F), 0.3, 0.55, sides=14, r1=0.34)
+            m.cyl(("g_orange", "g_leaf", "t_red", "g_cream")[q], (xx, y0 + 0.75, F + 0.5), 0.31, 0.08, sides=14, r1=0.16)
+        m.cyl("g_gold", (X(uc), cy + 1.2, T), 0.1, 0.03, sides=14)
+        m.cyl("g_gold", (X(uc), cy + 1.2, T + 0.03), 0.015, 0.42, sides=8)
+        m.beam("g_gold", (X(uc), cy + 0.95, T + 0.42), (X(uc), cy + 1.45, T + 0.42), 0.02)
+        for t in (-1, 1):
+            m.cyl("g_gold", (X(uc), cy + 1.2 + t * 0.24, T + 0.14), 0.05, 0.03, sides=14, r1=0.1)
+            m.beam("g_gold", (X(uc), cy + 1.2 + t * 0.24, T + 0.17), (X(uc), cy + 1.2 + t * 0.24, T + 0.42), 0.008)
+    elif theme == "pottery":
+        for z in (0.35, 1.0, 1.65, 2.3):
+            bx("t_wood", UR - 0.55, UR - 0.05, y0 + 0.4, y1 - 0.4, F + z, F + z + 0.04)
+            for q in range(13):
+                _crock(m, X(UR - 0.3), y0 + 0.8 + q * (L - 1.6) / 12, F + z + 0.04, 0.12 + 0.04 * ((q * 5 + int(z * 9)) % 3), 0.28 + 0.09 * ((q * 3) % 3),
+                       ("g_clay", "t_blue", "g_cream", "t_green", "t_white")[(q + int(z * 7)) % 5], lid=q % 3 == 0)
+        for q in range(8):
+            _crock(m, X(8.2 + (q % 4) * 1.0), (y0 + 0.75) if q < 4 else (y1 - 0.75), F, 0.24 + 0.05 * (q % 3), 0.6 + 0.14 * (q % 3), ("g_clay", "t_blue", "g_leather", "g_clay")[q % 4], lid=False)
+        for q in range(5):
+            _crock(m, X(uc), y0 + 2.8 + q * 0.6, T, 0.11, 0.24, ("t_blue", "g_cream", "g_clay")[q % 3], lid=q % 2 == 0)
+    elif theme == "sweets":                                                 # trays of buns and glass jars
+        shelves(m, X(UR - 0.3), cy, F, w=L - 1.0, h=2.4, axis='y', seed=seed, goods=False, mat="t_wood_old", n=4)
+        for r_ in range(4):
+            for q in range(17):
+                yy = y0 + 0.9 + q * (L - 1.8) / 16
+                if r_ % 2:
+                    m.cyl(("t_red", "g_orange", "g_cream", "t_green")[(q + r_) % 4], (X(UR - 0.32), yy, F + 0.12 + r_ * 0.575), 0.09, 0.2, sides=12)
+                    m.cyl("g_gold", (X(UR - 0.32), yy, F + 0.32 + r_ * 0.575), 0.092, 0.03, sides=12)
+                else:
+                    m.cyl("g_tan", (X(UR - 0.32), yy, F + 0.12 + r_ * 0.575), 0.12, 0.08, sides=12, r1=0.06)
+        for q in range(4):
+            yy = y0 + 2.8 + q * 1.35
+            m.box("t_wood_old", (X(uc), yy, T + 0.02), (0.56, 1.0, 0.04))
+            for t in range(10):
+                m.cyl(("g_tan", "g_cream", "g_orange", "g_tan")[q], (X(uc - 0.14 + 0.28 * (t % 2)), yy - 0.38 + (t // 2) * 0.19, T + 0.04), 0.075, 0.06, sides=10, r1=0.04)
+        for q in range(2):
+            _crock(m, X(8.2 + q), y0 + 0.75, F, 0.26, 0.7, "g_clay")
+    else:                                                                    # candles
+        for z in (0.35, 1.0, 1.65, 2.3):
+            bx("t_wood", UR - 0.55, UR - 0.05, y0 + 0.4, y1 - 0.4, F + z, F + z + 0.04)
+            for q in range(24):
+                h_ = 0.14 + 0.07 * ((q * 7 + int(z * 5)) % 4)
+                m.cyl(("g_cream", "t_red", "g_cream", "g_orange", "t_blue")[(q // 3 + int(z * 6)) % 5], (X(UR - 0.3), y0 + 0.7 + q * (L - 1.4) / 23, F + z + 0.04), 0.045 + 0.015 * (q % 3), h_, sides=7)
+        for q in range(9):                                                   # dipped tapers hung in pairs on a rack
+            for t in range(2):
+                m.cyl("g_cream", (X(9.0 + t * 0.5), y0 + 0.6 + 0.0 + q * 0.16, 1.55), 0.02, 0.42, sides=8, r1=0.012)
+        for t in range(2):
+            m.beam("t_wood", (X(9.0 + t * 0.5), y0 + 0.4, 2.0), (X(9.0 + t * 0.5), y0 + 2.1, 2.0), 0.035)
+            for yy in (y0 + 0.42, y0 + 2.08):
+                m.beam("t_wood", (X(9.0 + t * 0.5), yy, F), (X(9.0 + t * 0.5), yy, 2.0), 0.05)
+        for q in range(7):
+            h_ = 0.12 + 0.05 * (q % 3)
+            m.cyl("g_cream", (X(uc), y0 + 2.8 + q * 0.5, T), 0.045, h_, sides=10)
+            m.cyl("t_litglass_paper", (X(uc), y0 + 2.8 + q * 0.5, T + h_), 0.014, 0.05, sides=6, r1=0.002)
+    LANTERN_DOORS.append((sx, cy))
+
+
+def lantern_stall(m, x, y, z, rot_s, seed):
+    """A market stall 2.4 m wide: posts, a striped canvas roof, a trestle counter with goods and lanterns on its rail."""
+    for u in (-1.15, 1.15):
+        for v in (-0.7, 0.7):
+            m.box("t_beam_dark", (x + u, y + v, z + 1.2), (0.08, 0.08, 2.4 - 0.2 * (v * rot_s < 0)))
+    for k in range(6):
+        cx = x - 1.35 + 0.45 * k + 0.225
+        for s in (-1, 1):
+            m.box(("t_red", "t_canvas")[k % 2] if seed % 2 else ("t_green", "t_canvas")[k % 2], (cx, y + s * 0.5, z + 2.5), (0.45, 1.12, 0.03), rot=(-s * 0.42, 0, 0))
+    m.box("t_wood", (x, y - rot_s * 0.35, z + 0.86), (2.4, 0.75, 0.05))
+    m.box("t_wood_old", (x, y - rot_s * 0.7, z + 0.55), (2.3, 0.03, 0.56))
+    for u in (-1.0, 1.0):
+        m.box("t_beam_dark", (x + u, y - rot_s * 0.35, z + 0.42), (0.07, 0.6, 0.84))
+    for q in range(10):
+        gx, gy = x - 0.98 + 0.435 * (q % 5), y - rot_s * (0.2 if q < 5 else 0.52)
+        if seed == 0:
+            for t in range(5):
+                m.cyl(("g_orange", "t_red", "g_leaf")[q % 3], (gx + 0.07 * math.cos(t * 1.26), gy + 0.07 * math.sin(t * 1.26), z + 0.89), 0.05, 0.08, sides=8, r1=0.03)
+        elif seed == 1:
+            _crock(m, gx, gy, z + 0.885, 0.1, 0.2, ("t_blue", "g_clay", "g_cream")[q % 3])
+        elif seed == 2:
+            m.box(("t_weave_red", "t_weave_blue", "t_weave_green")[q % 3], (gx, gy, z + 0.95), (0.36, 0.26, 0.13))
+        else:
+            paper_lantern(m, gx, gy, z + 1.2, r=0.1, h=0.3, red=q % 2 == 0)
+    for u in (-0.8, 0.0, 0.8):
+        paper_lantern(m, x + u, y - rot_s * 0.72, z + 2.2, r=0.15, h=0.34, red=u == 0.0)
+
+
+@landmark("LmLanternGate", "Lantern District")
+def lantern_district(m):
+    quick_mesh(m)
+    del LANTERN_DOORS[:]
+    E = 27.4
+    m.box("c_pave", (0, 0, 0.02), (2 * E, 2 * E, 0.04))                     # flagged ground, the cobbled lane down the middle
+    m.box("t_cobble", (0, 0, 0.05), (9.4, 2 * E, 0.06))
+    m.box("t_cobble", (0, 0, 0.049), (2 * E, 9.6, 0.06))
+    for s in (-1, 1):
+        for ya, yb in ((-E, -4.9), (4.9, E)):                                # gutters of dressed stone along the lane
+            m.box("t_stone", (s * 4.75, (ya + yb) / 2, 0.055), (0.34, yb - ya, 0.09))
+    shops = [(-1, -25.0, -15.0, "LANTERN MAKER", "lanterns", "t_plaster_ochre", 6.3), (-1, -15.0, -5.0, "TEA HOUSE", "tea", "t_plaster", 6.8),
+             (1, -25.0, -15.0, "NOODLES", "noodles", "t_plaster", 6.7), (1, -15.0, -5.0, "BOOKS AND PRINTS", "books", "t_plaster_ochre", 6.2),
+             (-1, 5.0, 15.0, "HERBS AND SPICE", "herbs", "t_plaster_ochre", 6.2), (-1, 15.0, 25.0, "POTTERY", "pottery", "t_plaster", 6.7),
+             (1, 5.0, 15.0, "SWEETS AND BUNS", "sweets", "t_plaster", 6.8), (1, 15.0, 25.0, "CANDLES", "candles", "t_plaster_ochre", 6.3)]
+    for k, (sx, ya, yb, word, theme, wall, He) in enumerate(shops):
+        lantern_shop(m, sx, ya + 0.02, yb - 0.02, word, theme, 700 + k, wall, He)
+    lantern_gate(m, -26.2, -1)
+    lantern_gate(m, 26.2, 1)
+    for k, y in enumerate((-23.0, -19.5, -16.0, -12.5, -9.0, -5.6, 5.6, 9.0, 12.5, 16.0, 19.5, 23.0)):   # strings over the lane, eave to eave
+        lantern_string(m, -5.55, y - 0.5 * (-1) ** k, 5.15, 5.55, y + 0.5 * (-1) ** k, 5.15, 6, sag=0.7, seed=k)
+        for s in (-1, 1):                                                    # iron hooks on the fronts
+            yy = y + s * 0.5 * (-1) ** k
+            m.beam("t_iron", (s * 7.05, yy, 5.3), (s * 5.5, yy, 5.15), 0.035)
+    for s in (-1, 1):
+        for y in (-15.0, -5.6, 5.6, 15.0):                                    # between the shops, clear of every door
+            lantern_post(m, s * 5.0, y, 0.08, s)
+    # the square: a lantern tree, an old mast on a stepped stone base with rings of lanterns
+    for k in range(3):
+        m.cyl("t_stone", (0, 0, 0.08 + 0.16 * k), 1.7 - 0.38 * k, 0.16, sides=8)
+    m.cyl("t_beam_dark", (0, 0, 0.56), 0.2, 8.2, sides=14, r1=0.11)
+    for zz in (0.7, 3.6, 5.2, 6.6, 7.8):
+        m.cyl("t_iron", (0, 0, zz), 0.215 - 0.011 * zz, 0.1, sides=14)
+    for r, z, n, lr in ((2.3, 5.2, 10, 0.27), (1.65, 6.6, 8, 0.24), (1.0, 7.8, 6, 0.2)):
+        for k in range(n):
+            a, b = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+            m.beam("t_beam_dark", (r * math.cos(a), r * math.sin(a), z), (r * math.cos(b), r * math.sin(b), z), 0.06)
+            if k % 2 == 0:
+                m.beam("t_beam_dark", (0, 0, z), (r * math.cos(a), r * math.sin(a), z), 0.07)
+                m.beam("g_black", (0, 0, z + 1.0), (r * math.cos(a), r * math.sin(a), z), 0.014)
+            paper_lantern(m, r * math.cos(a), r * math.sin(a), z - 0.03, r=lr, h=lr * 2.2, red=k % 2 == 1, drop=0.1)
+    paper_lantern(m, 0, 0, 9.75, r=0.42, h=1.0, red=True, sides=16)
+    for k in range(4):                                                       # strings from the tree to the corner shops
+        sx, sy = (-1, 1)[k % 2], (-1, 1)[k // 2]
+        lantern_string(m, sx * 0.15, sy * 0.15, 7.7, sx * 6.9, sy * 5.3, 5.2, 5, sag=0.6, seed=k)
+    # west court: a stone pond with floating lanterns, garden lanterns and benches
+    px, pw, pd = -17.0, 11.0, 5.0
+    for s in (-1, 1):
+        m.box("t_stone", (px, s * (pd / 2 + 0.2), 0.32), (pw + 0.8, 0.4, 0.5))
+        m.box("t_stone", (px + s * (pw / 2 + 0.2), 0, 0.32), (0.4, pd, 0.5))
+    m.box("g_black", (px, 0, 0.1), (pw, pd, 0.03))
+    m.box("t_water", (px, 0, 0.42), (pw, pd, 0.03))
+    for k in range(11):
+        fx, fy = px - 4.5 + 0.9 * k, 1.6 * math.sin(k * 2.4)
+        m.box("t_wood", (fx, fy, 0.45), (0.36, 0.36, 0.04), rot=(0, 0, k * 0.5))
+        m.box("t_litglass_paper" if k % 3 else "t_litglass_lantern", (fx, fy, 0.6), (0.24, 0.24, 0.26), rot=(0, 0, k * 0.5))
+        for zz in (0.49, 0.73):
+            m.box("t_wood_old", (fx, fy, zz), (0.27, 0.27, 0.025), rot=(0, 0, k * 0.5))
+    for k in range(9):
+        m.cyl("g_leaf", (px - 4.6 + 1.15 * k, 1.9 * math.cos(k * 1.9), 0.437), 0.2 + 0.04 * (k % 3), 0.012, sides=12)
+    for x_ in (px - pw / 2 - 1.2, px + pw / 2 + 1.2):
+        for s in (-1, 1):
+            stone_lantern(m, x_, s * 3.4, 0.08, 1.15)
+    benches(m, px - 2.6, -3.75, 0.08, 3, gap=2.6)
+    benches(m, px - 2.6, 3.75, 0.08, 3, gap=2.6)
+    # east court: four stalls round a clear middle, with strings over them
+    for k, (x_, y_, s) in enumerate(((13.0, -3.2, -1), (18.5, -3.2, -1), (13.0, 3.2, 1), (18.5, 3.2, 1))):
+        lantern_stall(m, x_, y_, 0.08, s, k)
+    benches(m, 24.3, 0.0, 0.08, 1, axis='y')
+    for k, x_ in enumerate((9.6, 15.7, 21.8)):
+        lantern_string(m, x_, -4.7, 4.6, x_, 4.7, 4.6, 5, sag=0.5, seed=k)
+    for k, x_ in enumerate((-9.6, -13.5, -20.5, -24.4)):
+        lantern_string(m, x_, -4.7, 4.6, x_, 4.7, 4.6, 5, sag=0.5, seed=k)
+    LAMPS["LmLanternGate"] = [(0.0, -20.0, 4.2), (0.0, -9.5, 4.2), (0.0, 0.0, 4.6), (0.0, 9.5, 4.2), (0.0, 20.0, 4.2), (-17.0, 0.0, 3.6), (15.7, 0.0, 3.6)] \
+        + [(sx * 10.6, (ya + yb) / 2, 2.6) for sx, ya, yb, *_ in shops]
+    LAMPS["LmLanternGate"] += [(0.0, -28.6, 4.4), (0.0, 28.6, 4.4)]          # the names on the gates
+    LAMPS["LmLanternGate:floor"] = 0.08
+    LAMPS["LmLanternGate:power"] = (3.0, 13.0)                              # many small lamps, not one hall's
+    return 2 * E, 2 * E, 10.0
+
+
 def build_swimmers():
     """Swimmers.fbx (B1427): one fish per color, a shark and a ray, each at the origin with its head toward Unity +Z
     (Blender -y), for World.TankSwimmers to copy into the tanks."""
@@ -8572,7 +9165,7 @@ def main():
             fl = LAMPS[name + ":floor"] if name + ":floor" in LAMPS else 0.9
             # flat (x, y, z, intensity, range, x, y, z, ...): Unity's JsonUtility cannot read nested arrays
             out[name].pop("lamps", None)
-            power, reach = lamp_power(LAMPS[name])
+            power, reach = LAMPS.get(name + ":power") or lamp_power(LAMPS[name])
             out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), power, reach)]
             if name in SHADOW_HALLS:                      # B1038: the first lamp casts soft shadows (4 GB+ devices)
                 out[name]["shadowLamp"] = True

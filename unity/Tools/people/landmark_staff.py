@@ -60,7 +60,9 @@ EXTRA = {
 FIXED = {"LM_Zoo": [(-11.0, -61.2, 0.39, 0.0), (11.0, -61.2, 0.39, 0.0)],
          # B1373: the Grand Hotel's reception desk (build_city_shops.lobby, desk at y 2.55): the hotel's front has no
          # owner's name, so CastPlacer's shopkeeper pass skips it; two clerks stand behind the desk
-         "Shop_Hotel": [(-0.9, 3.4, 0.19, 0.0), (0.9, 3.4, 0.19, 0.0)]}
+         "Shop_Hotel": [(-0.9, 3.4, 0.19, 0.0), (0.9, 3.4, 0.19, 0.0)],
+         # B1512: a keeper behind the counter of each of the Lantern District's eight shops, facing the lane
+         "LmLanternGate": [(sx * 14.3, y, 0.16, -90.0 if sx > 0 else 90.0) for sx in (-1, 1) for y in (-20.0, -10.0, 10.0, 20.0)]}
 # the other world scripts whose landmarks are walked through: file -> the line its own build is started from
 MORE = {"build_horse_market.py": '\nL["main"]()'}
 
