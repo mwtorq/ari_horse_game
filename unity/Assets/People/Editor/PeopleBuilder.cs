@@ -404,9 +404,9 @@ namespace People.EditorTools
             AssetDatabase.AddObjectToAsset(tree, ctrl);
             // The three clips step with the same foot at the same point of the cycle, so they blend cleanly.
             bool girl = tag == "F";
-            tree.AddChild(MH(tag + "_Walk"), girl ? 0.91f : 0.86f);
-            tree.AddChild(MH(tag + "_Run"), girl ? 2.19f : 2.61f);
-            tree.AddChild(MH(tag + "_RunFast"), girl ? 4.27f : 5.79f);
+            tree.AddChild(MH(tag + "_RunWalk"), girl ? 1.02f : 0.95f);
+            tree.AddChild(MH(tag + "_Run"), 2.72f);
+            tree.AddChild(MH(tag + "_RunFast"), 5.6f);
             var move = sm.AddState("Move"); move.motion = tree;
             move.speedParameter = "MoveRate"; move.speedParameterActive = true;
             move.iKOnFeet = true;    // The feet go exactly where the clip puts them, as for the townsfolk. Without it Unity's own guess
