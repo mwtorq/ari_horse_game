@@ -21,9 +21,11 @@ namespace Pets
         // bed, under the front window, in the kitchen corner upstairs of the drawer chest, and so on.
         static readonly Vector3[] BedSpots =
         {
-            new Vector3(3f, 0.72f, -2.4f), new Vector3(-4.2f, 3.3f, 2.35f), new Vector3(3.5f, 0.72f, 2.85f),
+            new Vector3(3f, 0.72f, -2.115f), new Vector3(-4.2f, 3.3f, 2.35f), new Vector3(3.5f, 0.72f, 2.85f),
             new Vector3(-4.2f, 3.3f, -2.3f), new Vector3(2.15f, 0.72f, 2.85f), new Vector3(2.6f, 3.3f, 2.75f),
         };
+        // The widest bed each place holds: the one by the fire lies between the footstool and the hearthstone, so it is for the small ones.
+        static readonly float[] BedRoom = { 0.86f, 1.3f, 1.3f, 1.3f, 1.3f, 1.3f };
         static readonly Vector3 FoodSpot = new Vector3(-4.82f, 0.72f, -1.15f), WaterSpot = new Vector3(-4.82f, 0.72f, -0.7f);
 
         RanchPlayer player;
@@ -155,15 +157,24 @@ namespace Pets
         {
             root = new GameObject("PetsAtHome").transform;
             root.SetParent(house.transform, false);
+            var taken = new bool[BedSpots.Length];
             for (int i = 0; i < PetBook.Mine.Count && i < BedSpots.Length; i++)
             {
                 var m = PetMoves.Load(PetBook.Mine[i].Body);
-                float size = BedSize(m != null ? m.length : 0.6f);
-                var b = Thing("PetBed", BedSpots[i], size);
-                beds.Add(b);
+                beds.Add(Bed(BedSize(m != null ? m.length : 0.6f), taken));
             }
             Thing("PetFood", FoodSpot, 1f);
             Thing("PetWater", WaterSpot, 1f);
+        }
+
+        /// <summary>A bed in the first free place wide enough for it, or cut down to fit the last one left.</summary>
+        Transform Bed(float size, bool[] taken)
+        {
+            int at = -1;
+            for (int k = 0; k < taken.Length && at < 0; k++) if (!taken[k] && BedRoom[k] >= size) at = k;
+            for (int k = 0; k < taken.Length && at < 0; k++) if (!taken[k]) at = k;
+            taken[at] = true;
+            return Thing("PetBed", BedSpots[at], Mathf.Min(size, BedRoom[at]));
         }
 
         static float BedSize(float length) => Mathf.Clamp(length * 1.2f, 0.55f, 1.3f);
@@ -392,11 +403,12 @@ namespace Pets
             home.house = h;
             home.root = new GameObject("PetsAtHome").transform;
             home.root.SetParent(h.transform, false);
+            var taken = new bool[BedSpots.Length];
             for (int i = 0; i < who.Length; i++)
             {
                 var pet = PetMaker.Make(who[i], home.root);
                 if (pet == null) continue;
-                home.beds.Add(home.Thing("PetBed", BedSpots[i], BedSize(pet.Length)));
+                home.beds.Add(home.Bed(BedSize(pet.Length), taken));
                 pet.transform.localPosition = pose[i] == "Sleep" ? h.transform.InverseTransformPoint(On(home.beds[i])) : at[i];
                 pet.transform.localRotation = Quaternion.Euler(0f, yaw[i], 0f);
                 if (pose[i] == "Eat") pet.transform.localPosition = FoodSpot + Vector3.right * (pet.Length * 0.5f + 0.02f);
@@ -419,14 +431,26 @@ namespace Pets
             if (!w.Ready) { Debug.LogWarning("[Pets] walk FAIL: no floor found in the ranch house"); return false; }
             var path = new List<Vector3>();
             bool ok = true;
-            var from = h.transform.TransformPoint(BedSpots[0]);
+            var from = h.transform.TransformPoint(BedSpots[2]);
             for (int i = 0; i < BedSpots.Length + 2; i++)
             {
                 var spot = i < BedSpots.Length ? BedSpots[i] : i == BedSpots.Length ? FoodSpot + Vector3.right * 0.5f : WaterSpot + Vector3.right * 0.5f;
                 var to = h.transform.TransformPoint(spot);
                 var stand = w.Near(to, 0f);
-                if (Vector3.Distance(stand, to) > 0.35f || !w.Way(from, to, 0.3f, path)) { ok = false; Debug.LogWarning($"[Pets] walk FAIL: no way to {(i < BedSpots.Length ? "bed " + i : "the bowls")} at {spot}, nearest {h.transform.InverseTransformPoint(stand)}"); }
+                if (Vector3.Distance(stand, to) > 0.35f || !w.Way(from, to, i == 0 ? 0.2f : 0.3f, path)) { ok = false; Debug.LogWarning($"[Pets] walk FAIL: no way to {(i < BedSpots.Length ? "bed " + i : "the bowls")} at {spot}, nearest {h.transform.InverseTransformPoint(stand)}"); }
             }
+            // No bed inside a wall, the hearthstone or a piece of furniture: nothing solid within its rim, just over the floor.
+            for (int i = 0; i < BedSpots.Length; i++)
+                for (int k = 0; k < 48; k++)
+                {
+                    float a = k * Mathf.PI / 8f, r = BedRoom[i] * 0.5f * (1f - k / 16 * 0.3f);
+                    var p = h.transform.TransformPoint(BedSpots[i] + new Vector3(Mathf.Cos(a) * r, 0.05f, Mathf.Sin(a) * r));
+                    var hit = Physics.OverlapSphere(p, 0.02f, ~0, QueryTriggerInteraction.Ignore);
+                    if (hit.Length == 0) continue;
+                    ok = false;
+                    Debug.LogWarning($"[Pets] walk FAIL: bed {i} at {BedSpots[i]} runs into {hit[0].name}");
+                    break;
+                }
             Debug.Log($"[Pets] ranch house walk check: {w.Count} squares, {(ok ? "every bed and bowl can be reached" : "FAIL")}");
             return ok;
         }
