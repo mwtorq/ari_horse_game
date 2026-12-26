@@ -943,7 +943,9 @@ Use those only for testing a branch.
   - You walk or ride straight out over the sand; a bank that holds you sets you on top of it.
   - A thirsty horse standing in shallow water lowers its head and drinks.
 - **Deep sea diving** with the scuba set (400 coins at Mark's Equipment): Dive and Up buttons take a swimmer all the way down to the sea bed, more than 35 m deep in places.
-  - Fins swim you faster, a diving mask frames the view, bubbles rise past you and you hear yourself breathe.
+  - Your rider wears the set in the water: mask, regulator and hose, a yellow air tank on a harness with a weight belt, and fins.
+  - The fins swim you faster.
+  - Under the sea your rider folds the arms and swims with the fins, bubbles rise from the regulator, and you hear the breathing.
   - Six dive sites wait off the shore, each under a striped buoy you can see from the water: Beach Reef, Harbor Bank, Driftwood Shelf, Gull Bank, Lighthouse Reef and The Deep.
   - With the scuba set in your bag, the world map marks the dive sites with flags.
   - Collect seaweed, sand dollars, sea glass, red coral and old gold coins from the sea bed.

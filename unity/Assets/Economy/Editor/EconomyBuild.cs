@@ -53,7 +53,7 @@ namespace Economy.EditorTools
                 if (!AssetDatabase.IsValidFolder(Gen + "/" + sub)) AssetDatabase.CreateFolder(Gen, sub);
             foreach (var m in JsonUtility.FromJson<MatFile>(File.ReadAllText(Path.GetFullPath(Art + "/materials.json"))).materials)
                 Mats[m.name] = MakeMaterial(m);
-            foreach (string more in new[] { "/dive_materials.json", "/wreck_materials.json" })      // finds on the sea bed (B1524) and in the Sunken Ship (B1536)
+            foreach (string more in new[] { "/dive_materials.json", "/divekit_materials.json", "/wreck_materials.json" })      // finds on the sea bed (B1524) and in the Sunken Ship (B1536)
                 if (File.Exists(Path.GetFullPath(Art + more)))
                     foreach (var m in JsonUtility.FromJson<MatFile>(File.ReadAllText(Path.GetFullPath(Art + more))).materials)
                         Mats[m.name] = MakeMaterial(m);

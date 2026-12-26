@@ -45,6 +45,7 @@ namespace Economy.EditorTools
             var cityFish = GameObject.Find("MerCity Fish");
             if (cityFish != null) fishSkin = cityFish.GetComponent<World.WorldFish>()?.material;
             int finds = 0, props = 0;
+            BuildDiveKit();
             for (int i = 0; i < DiveGear.Places.Length; i++)
             {
                 float cx = DiveGear.Places[i].x, cz = DiveGear.Places[i].y;
@@ -154,6 +155,20 @@ namespace Economy.EditorTools
             Debug.Log($"[Economy] dive sites: {finds} finds, {props} rocks, corals and kelp");
         }
 
+        /// <summary>The scuba set the rider wears, one prefab for each rider, where DiveKit loads it from.</summary>
+        static void BuildDiveKit()
+        {
+            string folder = Gen + "/Resources/Dive";
+            Directory.CreateDirectory(folder);
+            AssetDatabase.Refresh();
+            foreach (string model in new[] { "DiveKitF", "DiveKitM" })
+            {
+                AssetDatabase.DeleteAsset($"{folder}/{model}.prefab");
+                Prefab(model);
+                if (!AssetDatabase.CopyAsset($"{Gen}/Prefabs/{model}.prefab", $"{folder}/{model}.prefab")) Debug.LogWarning("[Economy] could not save " + model);
+            }
+        }
+
         static Vector3 Normal(float x, float z)
         {
             var t = TerrainAt(x, z);
@@ -186,14 +201,67 @@ namespace Economy.EditorTools
             return true;
         }
 
-        /// <summary>dive-site-NAME.png (from a diver's eye by the buoy rope), dive-view.png (with the mask and bubbles),
+        /// <summary>The player's figure swimming in the scuba set, from behind as in play, from the side and from ahead.</summary>
+        static void RiderShots(Vector3 at, Vector3 toward, Action<string, Vector3, Vector3> under)
+        {
+            var player = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchPlayer>(FindObjectsInactive.Include);
+            var fig = player != null ? player.riderFigure : null;
+            if (fig == null) { Debug.LogWarning("[Economy] no rider for the diver stills"); return; }
+            var saved = new List<(Transform t, Vector3 p, Quaternion r)>();
+            foreach (var t in fig.GetComponentsInChildren<Transform>(true)) saved.Add((t, t.localPosition, t.localRotation));
+            var parent = fig.parent;
+            int place = fig.GetSiblingIndex();
+            bool on = fig.gameObject.activeSelf;
+            var skins = fig.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var kit = new DiveKit();
+            GameObject bubbles = null;
+            try
+            {
+                Vector3 way = toward - at;
+                way.y = 0f;
+                way.Normalize();
+                Vector3 chest = at + way * 1.5f + Vector3.up * 0.2f;
+                fig.SetParent(null, true);
+                fig.gameObject.SetActive(true);
+                Quaternion lie = Quaternion.LookRotation(way) * Quaternion.Euler(70f, 0f, 0f);
+                fig.SetPositionAndRotation(chest - lie * Vector3.up * 1.2f, lie);
+                Vector3 right = lie * Vector3.right;
+                void Bend(string bone, float degrees)
+                {
+                    foreach (var x in saved) if (x.t.name == bone) { x.t.rotation = Quaternion.AngleAxis(degrees, right) * x.t.rotation; return; }
+                }
+                Bend("neck_01", -22f); Bend("head", -22f);
+                Bend("thigh_l", -16f); Bend("calf_l", 20f); Bend("thigh_r", 10f); Bend("calf_r", 14f);
+                if (!kit.Wear(fig)) return;
+                kit.Step(1f);
+                foreach (var s in skins) s.forceMatrixRecalculationPerRender = true;
+                bubbles = DiveGear.StillBubbles(kit.Mouth);
+                Vector3 mid = chest - way * 0.25f;
+                under("dive-rider-behind", mid - way * 3.6f + Vector3.up * 1.1f, mid + way * 0.6f);
+                under("dive-rider-side", mid + right * 2.6f + Vector3.up * 0.4f, mid);
+                under("dive-rider-ahead", chest + way * 2.0f + right * 1.1f + Vector3.up * 0.15f, chest);
+                under("dive-rider-face", kit.Mouth + way * 0.75f + right * 0.35f + Vector3.up * 0.05f, kit.Mouth);
+            }
+            finally
+            {
+                kit.Off();
+                if (bubbles != null) UnityEngine.Object.DestroyImmediate(bubbles);
+                foreach (var s in skins) if (s != null) s.forceMatrixRecalculationPerRender = false;
+                fig.SetParent(parent, true);
+                fig.SetSiblingIndex(place);
+                foreach (var x in saved) if (x.t != null) { x.t.localPosition = x.p; x.t.localRotation = x.r; }
+                fig.gameObject.SetActive(on);
+            }
+        }
+
+        /// <summary>dive-site-NAME.png (from a diver's eye by the buoy rope), dive-rider-*.png (the rider in the scuba set),
         /// dive-find-ITEM.png (each find close up) and dive-buoy.png (from the surface).</summary>
         static void DiveShots(string dir, Action<Camera, string> render, Camera cam)
         {
             var sea = UnityEngine.Object.FindFirstObjectByType<World.WorldSea>();
             if (sea == null) return;
             terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);      // the scene was reloaded since the build
-            void Under(string name, Vector3 eye, Vector3 at, bool gear)
+            void Under(string name, Vector3 eye, Vector3 at)
             {
                 string path = Path.Combine(dir, name + ".png");
                 if (!Ranch.EditorTools.ShotFilter.Want(path)) return;
@@ -201,9 +269,6 @@ namespace Economy.EditorTools
                 cam.transform.LookAt(at);
                 float near = cam.nearClipPlane, fov = cam.fieldOfView;
                 cam.nearClipPlane = 0.1f;
-                GameObject still = null;
-                float aspect = cam.aspect;
-                if (gear) { cam.aspect = 1280f / 720f; still = DiveGear.StillShow(cam); }
                 sea.Apply(cam, true);
                 try { render(cam, path); }
                 finally
@@ -211,8 +276,6 @@ namespace Economy.EditorTools
                     sea.Apply(cam, false);
                     cam.nearClipPlane = near;
                     cam.fieldOfView = fov;
-                    if (gear) { cam.aspect = aspect; cam.ResetAspect(); }
-                    if (still != null) UnityEngine.Object.DestroyImmediate(still);
                 }
             }
             var done = new HashSet<string>();
@@ -238,18 +301,18 @@ namespace Economy.EditorTools
                 outward.Normalize();
                 Vector3 eye = f + outward * 4.5f;
                 eye.y = Ground(eye.x, eye.z) + 2.1f;
-                Under("dive-site-" + tag, eye, c + Vector3.up * 1.4f, false);
-                if (n++ == 0) Under("dive-view", eye, c + Vector3.up * 1.4f, true);
+                Under("dive-site-" + tag, eye, c + Vector3.up * 1.4f);
+                if (n++ == 0) RiderShots(eye, c, Under);
                 foreach (var s in site.GetComponentsInChildren<GatherSpot>(true))
                 {
                     if (!done.Add(s.item)) continue;
                     var t = s.transform;
                     float k = s.item == "seaweed" ? 2.0f : 1.25f;
                     Vector3 side = Quaternion.Euler(0f, t.eulerAngles.y, 0f) * new Vector3(0.45f, 0f, 1f);
-                    Under("dive-find-" + s.item, t.position + side * k + Vector3.up * k * 0.7f, t.position + Vector3.up * 0.14f, false);
+                    Under("dive-find-" + s.item, t.position + side * k + Vector3.up * k * 0.7f, t.position + Vector3.up * 0.14f);
                 }
             }
-            WreckShots((name, eye, at) => Under(name, eye, at, false));
+            WreckShots(Under);
             var beach = GameObject.Find("Dive Site Beach Reef");
             if (beach != null)
             {

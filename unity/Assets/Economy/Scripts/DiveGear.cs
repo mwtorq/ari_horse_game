@@ -5,11 +5,11 @@ namespace Economy
 {
     /// <summary>
     /// What the scuba set looks and sounds like (B1524, user: "If you buy scuba gear, you can go deep underwater and
-    /// find seaweed and other items"). Walking and swimming are first person, so the gear is seen from inside: the
-    /// mask's rubber rim round the corners of the view, silver bubbles that rise past the mask with every breath out,
-    /// and the sound of the regulator. Also tells a swimmer by a dive buoy what it is for, and marks the dive sites on
+    /// find seaweed and other items"). A swimmer who owns the set wears it (DiveKit): mask, regulator, air tank and fins.
+    /// Under the sea silver bubbles rise from the regulator with every breath out, with its sound. Also tells a swimmer by a dive buoy what it is for, and marks the dive sites on
     /// the world map with the diver's flag. The diving itself is Ranch.RanchPlayer's swimming. No platform code.
     /// </summary>
+    [DefaultExecutionOrder(120)]     // after RanchPlayer has posed the player's figure this frame
     public class DiveGear : MonoBehaviour
     {
         const int Bubbles = 30;
@@ -19,15 +19,13 @@ namespace Economy
         class Bubble { public Transform t; public float born = -100f, life, size, phase; public Vector3 at; }
 
         RanchPlayer player;
+        readonly DiveKit kit = new DiveKit();
         Camera cam;
-        Transform rim;
-        Mesh rimMesh;
         Bubble[] bubbles;
         Mesh ball;
-        Material rubber, silver;
-        float fov, aspect, clip;
-        float breath, nextBubble, noteAt, lookAt;
-        bool diving, breathedOut;
+        Material silver;
+        float breath, nextBubble, noteAt, lookAt, tuck;
+        bool diving, breathedOut, owned;
         int turn;
         static Texture2D flag;
 
@@ -40,11 +38,9 @@ namespace Economy
         void OnDestroy()
         {
             World.WorldMap.ExtraMarkers -= MapFlags;
-            if (rim != null) Destroy(rim.gameObject);
+            kit.Off();
             if (bubbles != null) foreach (var b in bubbles) if (b.t != null) Destroy(b.t.gameObject);
-            Destroy(rimMesh);
             Destroy(ball);
-            Destroy(rubber);
             Destroy(silver);
         }
 
@@ -55,60 +51,29 @@ namespace Economy
             {
                 diving = now;
                 if (diving) { breath = OutFrom - 0.3f; breathedOut = false; }
-                if (rim != null) rim.gameObject.SetActive(diving);
             }
-            if (diving)
-            {
-                if (cam == null) cam = Camera.main;
-                if (cam != null) { Mask(); Breathe(Time.deltaTime); }
-            }
+            if (cam == null) cam = Camera.main;
+            Wear();
+            if (diving && cam != null) Breathe(Time.deltaTime);
             Rise(Time.deltaTime);
-            if (Time.time >= lookAt) { lookAt = Time.time + 0.5f; BuoyNote(); }
+            if (Time.time >= lookAt) { lookAt = Time.time + 0.5f; owned = RanchWallet.Count("scuba") > 0; BuoyNote(); }
         }
 
-        // ------------------------------------------------------------------ the mask
+        // ------------------------------------------------------------------ the set on the rider
 
-        void Mask()
+        void Wear()
         {
-            if (rim == null)
-            {
-                rubber = Lit(new Color(0.012f, 0.013f, 0.015f), 0.25f);
-                rimMesh = new Mesh { name = "Dive mask rim" };
-                rimMesh.MarkDynamic();
-                rim = Hang("Dive mask", rimMesh, rubber);
-                fov = 0f;
-            }
-            if (rim.parent != cam.transform) { rim.SetParent(cam.transform, false); rim.localPosition = Vector3.zero; rim.localRotation = Quaternion.identity; }
-            if (Mathf.Abs(fov - cam.fieldOfView) < 0.05f && Mathf.Abs(aspect - cam.aspect) < 0.001f && Mathf.Abs(clip - cam.nearClipPlane) < 0.001f) return;
-            fov = cam.fieldOfView; aspect = cam.aspect; clip = cam.nearClipPlane;
-            ShapeRim(rimMesh, fov, aspect, clip);
+            var figure = player != null ? player.riderFigure : null;
+            bool wear = owned && figure != null && player.Swimming && !player.Riding && player.isActiveAndEnabled && figure.gameObject.activeInHierarchy;
+            if (!wear) { if (kit.On) kit.Off(); tuck = 0f; return; }
+            if (!kit.Wear(figure)) return;
+            // Down below a diver folds the arms and lets the fins do the work; at the surface it is a swimmer's stroke.
+            tuck = Mathf.MoveTowards(tuck, diving && !Close ? 1f : 0f, Time.deltaTime * 2f);
+            kit.Step(tuck);
         }
 
-        /// <summary>The rim as a flat ring just past the near plane: open to the edges of the screen, closing in only at
-        /// the corners, as a real mask's rounded window does.</summary>
-        public static void ShapeRim(Mesh m, float fov, float aspect, float near)
-        {
-            const int n = 64;
-            float d = near * 1.4f + 0.03f, h = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * d, w = h * aspect;
-            var v = new Vector3[n * 2];
-            var tri = new int[n * 6];
-            for (int i = 0; i < n; i++)
-            {
-                float a = i * Mathf.PI * 2f / n, c = Mathf.Cos(a), s = Mathf.Sin(a);
-                float k = Mathf.Pow(Mathf.Pow(Mathf.Abs(c), 5f) + Mathf.Pow(Mathf.Abs(s), 5f), -0.2f);
-                v[i * 2] = new Vector3(c * k * w * 1.03f, s * k * h * 1.03f, d);
-                v[i * 2 + 1] = new Vector3(c * k * w * 1.9f, s * k * h * 1.9f, d);
-                int j = (i + 1) % n, q = i * 6;
-                // clockwise as the camera sees it
-                tri[q] = i * 2; tri[q + 1] = j * 2; tri[q + 2] = i * 2 + 1;
-                tri[q + 3] = j * 2; tri[q + 4] = j * 2 + 1; tri[q + 5] = i * 2 + 1;
-            }
-            m.Clear();
-            m.vertices = v;
-            m.triangles = tri;
-            m.RecalculateNormals();
-            m.RecalculateBounds();
-        }
+        /// <summary>The camera is at the figure's own eyes.</summary>
+        bool Close => cam != null && kit.On && (kit.Head.position - cam.transform.position).sqrMagnitude < 0.36f;
 
         static Transform Hang(string name, Mesh mesh, Material mat)
         {
@@ -174,7 +139,9 @@ namespace Economy
             // the exhaust sits either side of the mouthpiece, under the mask
             float side = Random.value < 0.5f ? -1f : 1f;
             var c = cam.transform;
-            b.at = c.position + c.forward * Random.Range(0.42f, 0.62f) + c.right * side * Random.Range(0.14f, 0.30f) - Vector3.up * Random.Range(0.26f, 0.34f);
+            b.at = kit.On && !Close
+                ? kit.Mouth + kit.Side * side * Random.Range(0.03f, 0.07f)
+                : c.position + c.forward * Random.Range(0.42f, 0.62f) + c.right * side * Random.Range(0.14f, 0.30f) - Vector3.up * Random.Range(0.26f, 0.34f);
             b.size = Mathf.Lerp(0.006f, 0.030f, Random.value * Random.value);
             b.phase = Random.value * 6.28f;
             b.life = Random.Range(1.8f, 3.2f);
@@ -221,25 +188,19 @@ namespace Economy
             return m;
         }
 
-        /// <summary>For editor stills: the mask rim and a breath of bubbles in front of a camera. Destroy the result after.</summary>
-        public static GameObject StillShow(Camera c)
+        /// <summary>For editor stills: a breath of bubbles on its way up from a diver's mouth. Destroy the result after.</summary>
+        public static GameObject StillBubbles(Vector3 mouth)
         {
-            var root = new GameObject("Dive gear still");
-            var m = new Mesh();
-            ShapeRim(m, c.fieldOfView, c.aspect, c.nearClipPlane);
-            var r = Hang("rim", m, Lit(new Color(0.012f, 0.013f, 0.015f), 0.25f));
-            r.SetParent(root.transform, false);
-            r.SetPositionAndRotation(c.transform.position, c.transform.rotation);
+            var root = new GameObject("Dive bubbles still");
             var ball = Ball();
             var silver = Lit(new Color(0.72f, 0.90f, 0.95f), 0.95f);
             var rnd = new System.Random(7);
             for (int i = 0; i < 26; i++)
             {
-                float side = rnd.NextDouble() < 0.5 ? -1f : 1f, up = (float)rnd.NextDouble();
+                float up = (float)rnd.NextDouble(), wide = 0.05f + 0.16f * up;
                 var b = Hang("bubble", ball, silver);
                 b.SetParent(root.transform, false);
-                b.position = c.transform.position + c.transform.forward * (0.45f + 0.25f * (float)rnd.NextDouble())
-                             + c.transform.right * side * (0.14f + 0.18f * (float)rnd.NextDouble()) + Vector3.up * (up * 0.75f - 0.32f);
+                b.position = mouth + new Vector3(((float)rnd.NextDouble() * 2f - 1f) * wide, up * 1.5f, ((float)rnd.NextDouble() * 2f - 1f) * wide);
                 float s = Mathf.Lerp(0.006f, 0.030f, (float)(rnd.NextDouble() * rnd.NextDouble()));
                 b.localScale = new Vector3(s, s * 0.75f, s);
             }
