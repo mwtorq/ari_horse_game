@@ -947,6 +947,7 @@ Use those only for testing a branch.
 - **Horses on hills:** on a steep grade a horse slows down, uphill and down, and never goes faster than a canter downhill.
   - Its soles stand right on the ground at a halt, grazing and in every gait, neither sunk into it nor hanging over it.
   - Its hooves stay on the ground over crests and down tundra slopes, and each leg bends so its hoof stands on the ground under it, across a slope as well as up and down one.
+  - Front and hind feet both touch the ground, standing, grazing and at every gait.
 - **Getting on and off**: the rider stands at the horse's left side with a hand on its neck and one on the saddle, puts her left foot in the iron, stands up in it and swings over into the saddle, instead of appearing in it.
   - Getting off, she swings down the same way.
 - **Half seat at the gallop**: at a flat gallop and over a jump the rider rises just clear of the saddle and folds forward from the hips, weight in the stirrups; at a canter she sits.
