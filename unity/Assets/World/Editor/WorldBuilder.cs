@@ -1822,11 +1822,11 @@ namespace World.EditorTools
             Vector2 At(Vector2 c, float r, float deg) => c + r * new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad));
             var ways = new (string name, Vector2 c, float inR, float inA, float r, float a0, float a1, float outR, float outA, float climb)[]
             {
-                ("the pit's upper ramp", pit, 45f, -91f, 36f, -90f, 92f, 28f, 93f, -11f),
+                ("the pit's upper ramp", pit, 45f, -89f, 36f, -88f, 92f, 28f, 93f, -11f),
                 ("the pit's lower ramp", pit, 36f, 92f, 28f, 93f, 288f, 12f, 300f, -11f),
-                ("the first haul ramp", yard, 62f, 46f, 74.5f, 49f, 103f, 81f, 107f, 7f),
-                ("the second haul ramp", yard, 84f, 60f, 93.5f, 59f, 105f, 100f, 108f, 7f),
-                ("the third haul ramp", yard, 103f, 126f, 112.5f, 127f, 93f, 121f, 90f, 7f),
+                ("the first haul ramp", yard, 62f, 51f, 74.5f, 51f, 103f, 81f, 107f, 7f),
+                ("the second haul ramp", yard, 84f, 62f, 93.5f, 61.5f, 105f, 100f, 108f, 7f),
+                ("the third haul ramp", yard, 103f, 125f, 112.5f, 125f, 93f, 121f, 90f, 7f),
             };
             int ok = 0;
             foreach (var w in ways)
