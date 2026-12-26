@@ -526,6 +526,14 @@ namespace Ranch.EditorTools
                 var clips = anim.runtimeAnimatorController.animationClips;
                 AnimationClip Find(string end) { foreach (var c in clips) if (c != null && c.name.EndsWith(end)) return c; return null; }
                 Transform t = horse.transform;
+                // Which horse this is and how high it stands over what is under it: the stills use whichever horse comes
+                // first, so two builds can show different spots.
+                string under = "";
+                foreach (var hit in Physics.RaycastAll(t.position + Vector3.up * 1.5f, Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore))
+                    if (!hit.transform.IsChildOf(t)) under += $" {hit.collider.name} {t.position.y - hit.point.y:0.00} m below;";
+                var land = Terrain.activeTerrain;
+                if (land != null) under += $" active terrain {t.position.y - land.SampleHeight(t.position) - land.transform.position.y:0.00} m below;";
+                Debug.Log($"[Ranch] head stills: horse {horse.name} at {t.position}, over:{under}");
                 cam.fieldOfView = 34f;
                 cam.transform.position = t.position + t.forward * 5.2f + Vector3.up * 1.7f + t.right * 1.2f;
                 cam.transform.LookAt(t.position + t.forward * 1.0f + Vector3.up * 1.4f);
