@@ -448,7 +448,7 @@ namespace Ranch
             var cam = Camera.main;
             if (!horse.Ridden && cam != null && horse.Speed < 0.5f)
             {
-                Vector3 to = cam.transform.position - transform.position;
+                Vector3 to = RanchPlayer.HeadOr(cam.transform.position) - transform.position;
                 to.y = 0f;
                 if (to.sqrMagnitude < 8f * 8f && Vector3.Dot(to.normalized, transform.forward) > 0.2f) wantPrick = 1f;
             }

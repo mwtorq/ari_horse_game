@@ -243,7 +243,6 @@ namespace Backlog
             int size = Mathf.Clamp(coat.width, 256, 1024);
             var rt = RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             var was = RenderTexture.active;
-            var body = marked ? Middle(coat) : Color.gray;
             bool dark = g != null && g.n[FoalGenes.E] > 0;
             paint.SetTexture("_Map", map);
             paint.SetTexture("_Part", parts);
@@ -252,8 +251,7 @@ namespace Backlog
             paint.SetVector("_Seed", new Vector4(seed.x, seed.y, seed.z, crook));
             paint.SetVector("_Shade", new Vector4(shade.r, shade.g, shade.b, 1f));
             paint.SetVector("_Patch", new Vector4(patch, amount, marked ? 1f : 0f, 0f));
-            paint.SetVector("_Body", new Vector4(body.r, body.g, body.b, 1f));
-            paint.SetVector("_LegFill", dark ? new Vector4(0.02f, 0.016f, 0.014f, 1f) : new Vector4(body.r * 0.7f, body.g * 0.65f, body.b * 0.6f, 1f));
+            paint.SetVector("_LegFill", dark ? new Vector4(0.02f, 0.016f, 0.014f, 1f) : Vector4.zero);
             Graphics.Blit(coat, rt, paint);
             RenderTexture.active = rt;
             var t = new Texture2D(size, size, TextureFormat.RGBA32, true) { name = "coat " + key, wrapMode = coat.wrapMode, filterMode = coat.filterMode, anisoLevel = coat.anisoLevel, hideFlags = HideFlags.DontSave };
@@ -264,23 +262,6 @@ namespace Backlog
             if (made.TryGetValue(key, out var old) && old != null) { if (Application.isPlaying) UnityEngine.Object.Destroy(old); else UnityEngine.Object.DestroyImmediate(old); }
             made[key] = t;
             return t;
-        }
-
-        /// <summary>The plain color of the barrel, in linear light: the coat's middle, read from a tiny copy.</summary>
-        static Color Middle(Texture2D coat)
-        {
-            var a = RenderTexture.GetTemporary(64, 64, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            var was = RenderTexture.active;
-            Graphics.Blit(coat, a);
-            RenderTexture.active = a;
-            var t = new Texture2D(16, 16, TextureFormat.RGBA32, false);
-            t.ReadPixels(new Rect(24, 24, 16, 16), 0, 0, false);
-            Color sum = Color.black;
-            foreach (var c in t.GetPixels()) sum += c.linear;
-            RenderTexture.active = was;
-            RenderTexture.ReleaseTemporary(a);
-            if (Application.isPlaying) UnityEngine.Object.Destroy(t); else UnityEngine.Object.DestroyImmediate(t);
-            return sum / 256f;
         }
     }
 }

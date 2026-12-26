@@ -47,7 +47,7 @@ namespace Ranch
             // Feet clear of the sea (a pier deck, a bridge): no water to wade in, whatever lies under the boards.
             if (p.y > 0.25f) return 0f;
             float d = Depth(p);
-            if (d > 0f || p.y > 1f || p.y < -DiveLimit - 4f) return d;
+            if (d > 0f || p.y > 1f || p.y < -CityRoof) return d;
             return Land(p.x, p.z, out float y) && y < -SwimDepth - 0.5f ? -y : d;
         }
 
@@ -67,8 +67,12 @@ namespace Ranch
         /// <summary>True under the open sea: the terrain here lies below the sea (not a cave under a hill).</summary>
         public static bool SeaBed(Vector3 p) => Land(p.x, p.z, out float y) && y < -2f;
 
-        /// <summary>How far under the surface a diver with the scuba set can go (B108).</summary>
-        public const float DiveLimit = 14f;
+        /// <summary>Over the hidden sea city, down to here a swimmer is in the open sea; below it they are in the city,
+        /// where the world reports no water so people can walk.</summary>
+        const float CityRoof = 18f;
+
+        /// <summary>How fast a diver in fins swims under the surface (B1524).</summary>
+        public const float FinSpeed = 3.6f;
 
         /// <summary>Height of the terrain under a point; false where there is none.</summary>
         static bool Land(float x, float z, out float y)

@@ -96,7 +96,8 @@ namespace People.EditorTools
             string file = Path.GetFileNameWithoutExtension(assetPath);
             // The walk clips carry their forward travel on the root. Baking it into the pose made people stride ahead
             // and snap back every cycle; left as root motion it is dropped (applyRootMotion is off) and PersonWander moves them.
-            bool travels = file.Contains("_Walk");   // _Walk, _Walk2 (stroll), _Walk3 (brisk)
+            bool travels = file.Contains("_Walk") || file.Contains("_Run");   // _Walk, _Walk2 (stroll), _Walk3 (brisk), the player's _Run and _RunFast
+            bool sit = file.EndsWith("_Sit");                 // the first five seconds of a longer clip: its ends are blended to loop
             bool feet = assetPath.Contains("/Animations/");   // the shared MH_/RB_ idle, walk and talk clips
             // Art/Before/ holds the Dec 19 clips with the Dec 19 settings, only for the before/after stills (PeopleShots).
             foreach (var c in clips)
@@ -105,6 +106,7 @@ namespace People.EditorTools
                 int bar = c.name.LastIndexOf('|');
                 if (bar >= 0) c.name = c.name.Substring(bar + 1);
                 c.loopTime = true;
+                c.loopPose = sit;
                 c.lockRootRotation = true;
                 c.lockRootHeightY = true;
                 c.lockRootPositionXZ = !travels;

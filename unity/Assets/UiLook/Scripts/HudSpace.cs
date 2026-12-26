@@ -131,7 +131,7 @@ namespace HorseChapter.UiLook
         public static void Button(Rect r, string label = null)
         {
             Roll();
-            if (!string.IsNullOrEmpty(label)) Labeled[label] = r;
+            if (!string.IsNullOrEmpty(label)) Labeled[label] = new Rect(r.position + Ranch.RanchHud.ListShift, r.size);
             if (!Plain || r.width <= 0f || r.height <= 0f) return;
             if (r.xMax < 0f || r.yMax < 0f || r.x > GameScreen.width || r.y > GameScreen.height) return;    // off the screen
             var type = PassType;
