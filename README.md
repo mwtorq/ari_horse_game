@@ -1132,6 +1132,8 @@ Use those only for testing a branch.
   - The six fences make one flowing course, numbered 1 to 6, with four or five canter strides between fences in a line and wide turns between lines.
   - Red and white flags mark the start and the finish, red on your right.
 - **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed.
+  - Up to three **townsfolk race the lap with you** on their own horses: they start beside you, gallop the whole track in their own lanes and move over rather than run into you, and the order over the line decides the ribbons.
+    - The quickest of them laps about as fast as your own best; in a championship they are its entered riders, riding for their posted times.
   - The lap runs either way round the track, and each barrel round has a new cloverleaf pattern of the same total length, so times stay fair.
   - A barrel you hit falls over and adds **5 seconds** to your time, shown on screen.
   - In every competition the horse pulls up by itself at the finish.

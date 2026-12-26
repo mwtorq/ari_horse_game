@@ -216,6 +216,25 @@ namespace Travelers
             if (mate != null) { int j = Out.IndexOf(mate); if (j >= 0) Out.RemoveAt(j); Gone(mate); }
         }
 
+        /// <summary>Horses for a race (RaceRivals): the pool's free ones, after any traveler who is out of sight and has
+        /// no business with you has ridden off home. They stay the race's until they are switched off again.</summary>
+        public List<TravelerHorse> Borrow()
+        {
+            var cam = Camera.main;
+            Vector3 me = player != null ? player.transform.position : transform.position;
+            for (int i = Out.Count - 1; i >= 0; i--)
+            {
+                if (i >= Out.Count || Out[i].horse == null) continue;
+                Vector3 at = Out[i].horse.transform.position;
+                float d = Flat(at - me).magnitude;
+                var mate = PartnerOf(Out[i]);
+                if (!Seen(cam, at, d) && !Busy(Out[i], Hour, d) && mate == null && !TravelerCamp.Has(Out[i])) Leave(i);
+            }
+            var free = new List<TravelerHorse>();
+            foreach (var h in pool) if (h != null && !h.gameObject.activeSelf) free.Add(h);
+            return free;
+        }
+
         static void Gone(Traveler t)
         {
             if (t.horse != null)
