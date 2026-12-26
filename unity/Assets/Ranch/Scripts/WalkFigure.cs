@@ -41,7 +41,7 @@ namespace Ranch
         Renderer[] rends;
         float pace, footY, air, land, swim, stroke, seated, holdL, holdR;
         bool footFresh = true, wasAir;
-        Vector3 acrossL, acrossR;      // straight across each foot, in the foot bone's own axes; zero when not known
+        readonly Vector3[] acrossL = new Vector3[3], acrossR = new Vector3[3];      // straight across each thigh, shin and foot, in the bone's own axes; zero when not known
 
         public bool Shown => fig != null && fig.gameObject.activeSelf;
 
@@ -63,15 +63,18 @@ namespace Ranch
             handL = Bone(HumanBodyBones.LeftHand); handR = Bone(HumanBodyBones.RightHand);
             ready = hips != null && thighL != null && thighR != null && calfL != null && calfR != null && footL != null && footR != null
                     && armL != null && armR != null && foreL != null && foreR != null && handL != null && handR != null;
-            acrossL = acrossR = Vector3.zero;
-            if (ready) { acrossL = Across(footL); acrossR = Across(footR); }
+            for (int i = 0; i < 3; i++)
+            {
+                acrossL[i] = ready ? Across(i == 0 ? thighL : i == 1 ? calfL : footL) : Vector3.zero;
+                acrossR[i] = ready ? Across(i == 0 ? thighR : i == 1 ? calfR : footR) : Vector3.zero;
+            }
         }
 
-        /// <summary>The way from the left hip to the right one, in the axes of a foot bone, with the figure standing straight
+        /// <summary>The way from the left hip to the right one, in the axes of a leg bone, with the figure standing straight
         /// as its avatar has it.</summary>
-        Vector3 Across(Transform foot)
+        Vector3 Across(Transform bone)
         {
-            if (!Rest(foot, out var f) || !Rest(thighL, out var l) || !Rest(thighR, out var r)) return Vector3.zero;
+            if (!Rest(bone, out var f) || !Rest(thighL, out var l) || !Rest(thighR, out var r)) return Vector3.zero;
             Vector3 way = f.inverse.MultiplyVector((Vector3)r.GetColumn(3) - (Vector3)l.GetColumn(3));
             return way.normalized;
         }
@@ -90,16 +93,25 @@ namespace Ranch
             return true;
         }
 
-        /// <summary>The trailing foot of a jog or run came out turned sideways at the ankle (B1589): turn it back round the
-        /// shin, leaving a natural few degrees.</summary>
-        void Straighten(Transform calf, Transform foot, Vector3 across, float w)
+        /// <summary>Unity turned the shin of a nearly straight leg half round, which pinched the knee and pointed the foot
+        /// sideways (B1589): turn the thigh, the shin and the foot back, each round its own length, leaving a natural few
+        /// degrees. No joint moves.</summary>
+        void Straighten(Transform thigh, Transform calf, Transform foot, Vector3[] across, float w)
         {
-            if (across == Vector3.zero || w <= 0f) return;
-            Vector3 shin = (foot.position - calf.position).normalized;
-            float off = Vector3.SignedAngle(Vector3.ProjectOnPlane(fig.right, shin), Vector3.ProjectOnPlane(foot.rotation * across, shin), shin);
+            if (across[0] == Vector3.zero || w <= 0f) return;
+            Quaternion shinWas = calf.rotation, footWas = foot.rotation;
+            Unturn(thigh, calf.position - thigh.position, across[0], w); calf.rotation = shinWas;
+            Unturn(calf, foot.position - calf.position, across[1], w); foot.rotation = footWas;
+            Unturn(foot, foot.position - calf.position, across[2], w);
+        }
+
+        void Unturn(Transform bone, Vector3 along, Vector3 across, float w)
+        {
+            along.Normalize();
+            float off = Vector3.SignedAngle(Vector3.ProjectOnPlane(fig.right, along), Vector3.ProjectOnPlane(bone.rotation * across, along), along);
             const float Natural = 12f;
             float keep = Natural * (float)System.Math.Tanh(off / Natural);
-            foot.rotation = Quaternion.AngleAxis((keep - off) * w, shin) * foot.rotation;
+            bone.rotation = Quaternion.AngleAxis((keep - off) * w, along) * bone.rotation;
         }
 
         Transform Bone(HumanBodyBones b) => anim.GetBoneTransform(b);
@@ -235,7 +247,7 @@ namespace Ranch
             if (swim > 0.001f) { Swim(d, dt); return; }
             if (!d.sitting)
             {
-                Straighten(calfL, footL, acrossL, 1f - seated); Straighten(calfR, footR, acrossR, 1f - seated);
+                Straighten(thighL, calfL, footL, acrossL, 1f - seated); Straighten(thighR, calfR, footR, acrossR, 1f - seated);
             }
             if (air > 0.001f)
             {
