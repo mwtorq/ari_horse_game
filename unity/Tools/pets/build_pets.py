@@ -826,7 +826,29 @@ def clips(M):
     tS, tN = .84 * leg, 16
     tS = min(tS, max(.55 * leg, room(1.25, .05)))
     out["Trot"] = (gait(tN, tS, .46, diag, .20 * leg, .035, .02, .02, (up[0] + .12, up[1], up[2]), .14 if not cat else .05, .05), True)
-    speeds = {"walk": wS / .62 / (wN / FPS), "trot": tS / .46 / (tN / FPS)}
+    # The gallop: the hind paws push off one just after the other, the body stretches out over the ground, the front paws land one
+    # after the other and the back rounds to bring the hind paws far under. Dogs run beside a horse with it (B1746).
+    rN, duty = 12, .26
+    rS = min(1.05 * leg, max(.62 * leg, room(1.55, .09)))
+    fast = []
+    for i in range(rN):
+        t = i / rN
+        feet = {}
+        for l, ph in (("HL", .0), ("HR", -.10), ("FL", .50), ("FR", .40)):
+            u, reach = (t + ph) % 1, rS * (1.15 if l[0] == "F" else 1.0)
+            if u < duty:
+                s = u / duty
+                feet[l] = (-reach / 2 + reach * s, 0, -math.radians(38) * ease((s - .6) / .4))
+            else:                                                          # thrown out behind, folded up under the body, reaching ahead
+                s = (u - duty) / (1 - duty)
+                y = reach / 2 + .16 * leg * math.sin(math.pi * min(1, s * 2.2)) - reach * ease(s) - .10 * leg * math.sin(math.pi * max(0, s * 2 - 1))
+                feet[l] = (y, (.36 if l[0] == "F" else .30) * leg * math.sin(math.pi * s) ** 1.2, -math.radians(75) * math.sin(math.pi * min(1, .12 + s * .95)) * (1 - ease((s - .7) / .3)))
+        bend = wave(t, 1, .02)                                             # +: stretched out, just after the hind paws leave
+        fast.append(add(st, {"hips": (0, -.07 * LH + .05 * LH * wave(t, 1, -.14)), "torso": (.10 * bend, -.13 * bend, -.09 * bend), "sway": 0,
+                             "neck": (-.16 + .07 * wave(t, 1, .30), -.08, .10 - .05 * wave(t, 1, .30)), "tail": (up[0] + .30, up[1], up[2]),
+                             "wag": (.05 * wave(t, 1),) * 3, "feet": feet}))
+    out["Run"] = (fast, True)
+    speeds = {"walk": wS / .62 / (wN / FPS), "trot": tS / .46 / (tN / FPS), "run": rS / duty / (rN / FPS)}
 
     def idle(p0, N, look, wagA, wagN, breath, tilt=0.0):
         fr = []
@@ -968,10 +990,10 @@ def movements(M, C, info, path):
     (x, y, z of Blender become -x, z, -y) and in the model's space."""
     X = np.array([[-1, 0, 0], [0, 0, 1], [0, -1, 0]], float)
     names = M.r.names
-    out = [struct.pack("<4sB", b"PET1", len(names))]
+    out = [struct.pack("<4sB", b"PET2", len(names))]
     text = lambda t: struct.pack("<B", len(t)) + t.encode()
     out += [text(n) for n in names]
-    out.append(struct.pack("<5f", info["walk"], info["trot"], info["height"], info["length"], info["width"]))
+    out.append(struct.pack("<6f", info["walk"], info["trot"], info["run"], info["height"], info["length"], info["width"]))
     out.append(struct.pack("<B", len(C)))
     for clip, (frames, loop) in C.items():
         ks = list(range(0, len(frames), 2))
@@ -1249,12 +1271,13 @@ def main():
     ob, ao, M, C, speeds = make(folder, breed, age)
     os.makedirs(out, exist_ok=True)
     name = breed + "_" + age
-    info = {"breed": breed, "age": age, "walk": round(float(speeds["walk"]), 4), "trot": round(float(speeds["trot"]), 4), "length": round(float(np.ptp(M.v[:, 1])), 3),
+    info = {"breed": breed, "age": age, "walk": round(float(speeds["walk"]), 4), "trot": round(float(speeds["trot"]), 4), "run": round(float(speeds["run"]), 4), "length": round(float(np.ptp(M.v[:, 1])), 3),
             "height": round(float(M.v[:, 2].max()), 3), "width": round(float(np.ptp(M.v[:, 0])), 3), "tris": len(ob.data.polygons)}
     json.dump(info, open(os.path.join(out, name + ".json"), "w"))
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, name + ".blend"))
     if len(a) > 4:
-        export(ob, ao, os.path.join(a[4], name + ".fbx"))
+        if "moves" not in a[5:]:                                             # "moves": the body is unchanged, only its movements are written
+            export(ob, ao, os.path.join(a[4], name + ".fbx"))
         movements(M, C, info, os.path.join(a[4], name + "_moves.bytes"))
     print("PET", info)
 

@@ -1462,16 +1462,6 @@
   },
   {
    "model": "LM_PetCenter",
-   "text": "GROOMING",
-   "ink": "t_white",
-   "back": "t_wood",
-   "hgt": 0.2,
-   "turned": false,
-   "blocked": false,
-   "contrast": 5.1
-  },
-  {
-   "model": "LM_PetCenter",
    "text": "KITTENS",
    "ink": "t_white",
    "back": "t_wood",
@@ -1486,6 +1476,16 @@
    "ink": "t_white",
    "back": "t_wood",
    "hgt": 0.44,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "PLAY KENNEL",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.2,
    "turned": false,
    "blocked": false,
    "contrast": 5.1
