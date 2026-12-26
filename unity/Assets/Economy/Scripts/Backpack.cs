@@ -83,7 +83,7 @@ namespace Economy
 
         bool Over(Vector2 gui) => open || (Visible && ButtonRect().Contains(gui));
 
-        bool Visible => !RanchMap.IsOpen && !Backlog.HorseDealer.IsOpen && !Store.IsOpen;
+        bool Visible => !RanchMap.IsOpen && !Backlog.HorseDealer.IsOpen && !Backlog.Garden.IsOpen && !Store.IsOpen;
 
         public void Close() => open = false;
 
@@ -231,7 +231,7 @@ namespace Economy
             float ly = 0f, w = view.width - 20f;
             last = null;
             if (rows.Count == 0)
-                Ranch.RanchHud.Label(new Rect(0, 0, w, row * 2f), "Your bag is empty. Look for a soft sparkle: firewood, herbs and mushrooms in the forests, wildflowers and field stones in the meadows and along the roads, shells on the beach, and crystals in the caves and the gem mine (with a pickaxe). You can also grow lettuce in your garden.", small);
+                Ranch.RanchHud.Label(new Rect(0, 0, w, row * 2f), "Your bag is empty. Look for a soft sparkle: firewood, herbs and mushrooms in the forests, wildflowers and field stones in the meadows and along the roads, shells on the beach, and crystals in the caves and the gem mine (with a pickaxe). You can also grow vegetables, fruit, herbs and flowers in your garden: Frank's Garden Center in Wild Oaks has the seeds.", small);
             foreach (var r in rows)
             {
                 if (r.s != last)
@@ -275,9 +275,7 @@ namespace Economy
 
         static string BuyList(string shop)
         {
-            var names = new List<string>();
-            foreach (var it in Goods.All) if (Goods.Buys(shop, it)) names.Add(it.plural);
-            return string.Join(", ", names);
+            return Goods.BuyWords(shop);
         }
 
         void Sold(Goods.Item it, int n)

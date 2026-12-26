@@ -174,6 +174,8 @@ No attribution is required. It is recorded here for provenance.
 | roof_slates_02 (texture) | Grand Theater backcloth barn roof edge (`theater_backdrop_diff.jpg`), 1k | [polyhaven.com/a/roof_slates_02](https://polyhaven.com/a/roof_slates_02) |
 | House bathroom fixtures (toilet, clawfoot tub, pedestal sink) and wear decal (grime) | `Models/H_toilet.fbx`, `H_clawfoot_tub.fbx`, `H_pedestal_sink.fbx`, `House/Textures/decal_*.png` | Original work for this project, made by `Tools/blender/build_house_fixtures.py` and `build_house_decals.py` |
 
+The plants that grow in the garden beds and stand in Frank's Garden Center (B1508: `Assets/Backlog/Resources/Crops/`, the `Shop_Frank_Plants_Goods` mesh, `garden_plants_atlas.png`, `seed_packets_diff.jpg`, and the `seed_*`, `start_*` and `g_*` pictures in `Assets/Economy/Resources/Icons/`) are painted and modeled by `Tools/blender/plant_paint.py`, `plant_kit.py` and `build_crops.py`; no outside art.
+
 ## Caladea Bold font — Apache License 2.0
 
 No longer used: the world's sign, road sign and clock textures are lettered in Signika since B700 (see "Game font" below). Earlier versions drew them with Caladea Bold; the font file was never shipped.
