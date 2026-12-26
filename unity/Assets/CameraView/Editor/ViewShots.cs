@@ -1010,6 +1010,7 @@ namespace CameraView.EditorTools
             float yaw = Mathf.Atan2(to.x - from.x, to.z - from.z) * Mathf.Rad2Deg, nearest = 99f, worst = 0f;
             int n = Mathf.CeilToInt(Vector3.Distance(from, to) / speed / dt), hidden = 0, off = 0, close = 0, jolts = 0;
             Vector3 last = Vector3.zero, lastStep = Vector3.zero, vel = Vector3.zero, focus = Vector3.zero;
+            var series = new System.Text.StringBuilder();     // meters out, degrees round, each frame
             for (int i = 0; i <= n; i++)
             {
                 Vector3 p = Vector3.Lerp(from, to, i / (float)n); Ground(ref p, 0f);
@@ -1022,6 +1023,7 @@ namespace CameraView.EditorTools
                 if (solver.WallFree(focus, d.normalized, d.magnitude, player.transform, player.riderFigure, out _) < d.magnitude - 0.35f) hidden++;
                 if (Vector3.Angle(d, Quaternion.Euler(8f, yaw + viewYaw, 0f) * Vector3.back) > 3f) off++;
                 if (d.magnitude < 0.62f) close++;
+                series.Append($"{d.magnitude:F1},{Mathf.DeltaAngle(yaw + 180f, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg):F0};");
                 nearest = Mathf.Min(nearest, d.magnitude);
                 if (i > 0)
                 {
@@ -1033,6 +1035,7 @@ namespace CameraView.EditorTools
                 ViewSolver.TestClock += dt;
             }
             ViewSolver.TestClock = -1f;
+            if (viewYaw != 0f) Debug.Log($"[View] walk series {name}: {series}");
             Debug.Log($"[View] walk {name}: {n + 1} frames, off your angle {off}, person hidden by a wall {hidden}, too close to draw {close}, nearest {nearest:F2} m, jolts {jolts} (worst {worst:F2} m), view changes {solver.Switches}");
         }
 

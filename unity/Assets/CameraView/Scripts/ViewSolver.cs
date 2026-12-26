@@ -208,8 +208,15 @@ namespace CameraView
                 float c = WallFree(focus, dir, want, ignoreA, ignoreB, out float a);
                 if (closeNarrow) c = Mathf.Min(c, a);
                 if (ahead == focus) return c;
-                c = Mathf.Min(c, WallFree(ahead, dir, want, ignoreA, ignoreB, out a));
-                return closeNarrow ? Mathf.Min(c, a) : c;
+                // All along the next 0.6 s, not only at its end: a shop's door frame is beside you for a tenth of a second,
+                // too short to be noticed at one point, and the camera then came in on your neck in one frame (walk in
+                // with the view set to one side, CI run 51883492570).
+                for (int i = 1; i <= 3; i++)
+                {
+                    c = Mathf.Min(c, WallFree(Vector3.Lerp(focus, ahead, i / 3f), dir, want, ignoreA, ignoreB, out a));
+                    if (closeNarrow) c = Mathf.Min(c, a);
+                }
+                return c;
             }
 
             bool moved = Mathf.Abs(targetYaw) > 0.5f || Mathf.Abs(targetPitch) > 0.5f;
