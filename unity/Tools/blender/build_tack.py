@@ -227,13 +227,13 @@ sad.tube("tack_english_leather", edge, [np.array([0, 0, 1.0])] * len(edge), circ
 
 for sg in (-1, 1):
     # wool panel under the seat
-    ys = np.linspace(Y0 + .02, Y1 + .035, 16)
+    ys = np.linspace(Y0 + .02, Y1 - .012, 16)
     pts = [on(y, sg * (.075 + .02 * sm((y + .1) / .2)), .013)[0] for y in ys]
     ups = [on(y, sg * .075, 0)[1] for y in ys]
     def panel(t):
         k = max(.12, math.sqrt(max(0, 1 - (2 * t - 1) ** 8)))
         return [(math.cos(a) * .054 * k, math.sin(a) * .023 * k) for a in np.linspace(0, -2 * math.pi, 10, endpoint=False)]
-    sad.tube("tack_english_black", pts, ups, panel)
+    sad.tube("tack_english_leather", pts, ups, panel)      # leather like the rest: black, its end read as a spike behind the cantle
     # flap, cut forward, with a knee roll; then the small skirt over the stirrup bar
     roll = lambda y, s: .013 * math.exp(-(((y + .335 + .10 * (s - .2)) / .026) ** 2)) * sm((s - .13) / .06) * sm((.40 - s) / .08)
     plate(sad, "tack_english_leather", [(-.335, .085), (-.20, .065), (-.05, .07), (.045, .10), (.02, .20), (-.035, .33), (-.075, .43), (-.16, .475),
@@ -503,7 +503,7 @@ yy, xx = np.mgrid[0:N, 0:N] / N
 a, b = np.abs(((xx + yy) * 2) % 1 - .5) * 2, np.abs(((xx - yy) * 2) % 1 - .5) * 2      # 0..1, 1 on a stitch line
 hgt = np.sqrt(np.clip(1 - a ** 6, 0, 1)) * np.sqrt(np.clip(1 - b ** 6, 0, 1))
 noise = rng.normal(0, 1, (N, N)); noise = (noise + np.roll(noise, 1, 0) + np.roll(noise, 1, 1)) / 3
-q = 226 * (.62 + .38 * hgt) + noise * 5
+q = 226 * (.50 + .50 * hgt) + noise * 5
 Image.fromarray(np.clip(np.dstack([q, q, q]), 0, 255).astype(np.uint8)).save(os.path.join(TEX, "tack_quilt_diff.png"))
 
 
