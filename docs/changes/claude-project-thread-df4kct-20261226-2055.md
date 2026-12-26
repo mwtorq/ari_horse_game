@@ -1,4 +1,0 @@
-## backlog: Open
-
-| B1726 | The signs at Westgate Mall are still messed up | built, awaiting your check | User → coordinator | 2026-12-26 | User, 2:43 PM CST, playing on Android: "Signs at mall still messed up". Each shop had a second board hanging in front of the first, which hid its name, and the names were small on long boards, so a board's end looked blank up close. Now every shop and food counter has one board, as long as its name, with large raised letters in its own style. Follows the earlier fix for signs that went blank from some angles (B1567). | B1567, B1425 |
-| B1727 | The bridles in the mall saddlery look offensive | built, awaiting your check | User → coordinator | 2026-12-26 | User, 2:44 PM CST, playing on Android: "Bridles at mall saddlery look offensive". The loose straps on hooks are gone. Twelve real bridles (headstall, browband, noseband, cheekpieces, throatlatch, bit and reins) sit on carved horse heads, with horseshoes between them. | B1726 |
