@@ -293,7 +293,7 @@ namespace CameraView
                     var c = hits[i].collider;
                     if (c == null || hits[i].distance >= a && hits[i].distance >= w || Mine(c, ignoreA, ignoreB)) continue;
                     a = Mathf.Min(a, hits[i].distance);
-                    if (!Narrow(c)) w = Mathf.Min(w, hits[i].distance);
+                    if (hits[i].distance < w && (!Narrow(c) || Joined(hits[i].point, dir, side, ignoreA, ignoreB))) w = hits[i].distance;
                 }
                 sightWall[k] = w; sightAny[k] = a;
             }
@@ -314,6 +314,21 @@ namespace CameraView
         {
             Vector3 e = c.bounds.size;
             return e.x < 1.6f && e.z < 1.6f;
+        }
+
+        /// <summary>A narrow piece that is part of something wide: a shop front or a barn wall built of short lengths
+        /// beside each other hides you as a whole wall does, a post or a trunk on its own doesn't. (Walking in at a
+        /// shop door with the view set to one side, the camera noticed the front only once it was at your back,
+        /// CI run 51876568280.)</summary>
+        static bool Joined(Vector3 at, Vector3 dir, Vector3 side, Transform ignoreA, Transform ignoreB)
+        {
+            bool Solid(float off)
+            {
+                Vector3 from = at + side * off - dir * 0.6f;
+                return Physics.Raycast(from, dir, out RaycastHit h, 1.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !Mine(h.collider, ignoreA, ignoreB);
+            }
+            bool l = Solid(-0.7f), r = Solid(0.7f);
+            return (l && r) || (l && Solid(-1.3f)) || (r && Solid(1.3f));
         }
 
         static bool LensInside(Vector3 at, Transform ignoreA, Transform ignoreB, out bool big)

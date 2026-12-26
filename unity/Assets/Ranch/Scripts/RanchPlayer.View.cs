@@ -8,7 +8,10 @@ namespace Ranch
     /// follows more closely in rooms, stalls and aisles.</summary>
     public partial class RanchPlayer
     {
-        const float WalkBack = 3.3f, RoomBack = 2.3f;     // meters behind you, outdoors and in a small room
+        const float WalkBack = 3.9f, RoomBack = 2.5f;     // meters behind you, outdoors and in a small room
+        const float FootPitch = 8f, SaddlePitch = 14f;    // on foot lower, so your feet and the way ahead both show
+        float otherPitch = SaddlePitch, pitchTo = -99f, pitchSpeed;      // the angle you set in the saddle, kept while you walk, and the other way round
+        float swingTo;                                    // where an easy swing round ends: 0 behind you, or the open side of a seat
         readonly WalkFigure figure = new WalkFigure();
         bool swingBehind;
         float swingSpeed;
@@ -72,9 +75,36 @@ namespace Ranch
             rideYaw += inches.x * 90f * sign;
             ridePitch = Mathf.Clamp(ridePitch + inches.y * 60f * sign * -1f, low, 55f);
             // Getting on a horse or up from a seat: one easy swing round to behind, unless you take the camera yourself.
-            if (turning || Mathf.Abs(rideYaw) < 0.5f) swingBehind = false;
-            if (swingBehind) rideYaw = Mathf.SmoothDampAngle(rideYaw, 0f, ref swingSpeed, 0.45f, 360f, Mathf.Max(Time.deltaTime, 0.0001f));
+            if (turning || Mathf.Abs(Mathf.DeltaAngle(rideYaw, swingTo)) < 0.5f) swingBehind = false;
+            if (swingBehind) rideYaw = Mathf.SmoothDampAngle(rideYaw, swingTo, ref swingSpeed, 0.45f, 360f, Mathf.Max(Time.deltaTime, 0.0001f));
             else swingSpeed = 0f;
+            if (turning || Mathf.Abs(ridePitch - pitchTo) < 0.2f) pitchTo = -99f;
+            if (pitchTo > -90f) ridePitch = Mathf.SmoothDamp(ridePitch, pitchTo, ref pitchSpeed, 0.45f, 90f, Mathf.Max(Time.deltaTime, 0.0001f));
+        }
+
+        /// <summary>Between walking and riding: each keeps its own height of view, and the camera eases from one to the other.</summary>
+        void SwapPitch()
+        {
+            float now = ridePitch, to = pitchTo > -90f ? pitchTo : ridePitch;
+            pitchTo = otherPitch;
+            otherPitch = to;
+            ridePitch = now;
+            pitchSpeed = 0f;
+        }
+
+        static readonly float[] SeatViews = { 0f, 30f, -30f, 110f, -110f, 90f, -90f, 135f, -135f, 60f, -60f };
+
+        /// <summary>The side to see a seated player from: straight behind if there is room, else the first with room.</summary>
+        public float SeatView(Vector3 focus, float faceYaw)
+        {
+            float best = 0f, most = 0f;
+            foreach (float dy in SeatViews)
+            {
+                float free = viewSolver.WallFree(focus, Quaternion.Euler(FootPitch, faceYaw + dy, 0f) * Vector3.back, 2.4f, transform, riderFigure, out _);
+                if (free > 2f) return dy;
+                if (free > most + 0.1f) { most = free; best = dy; }
+            }
+            return best;
         }
 
         void OnEnable() => onFoot = this;
@@ -121,7 +151,7 @@ namespace Ranch
                     float over = Mathf.Max(0f, RanchWater.Surface(feet)) + 0.4f;
                     if (view.position.y < over) view.position = new Vector3(view.position.x, over, view.position.z);
                 }
-                view.rotation = Quaternion.LookRotation(viewSolver.LookPoint(camFocus, view.position) + Vector3.up * 0.12f - view.position, Vector3.up);
+                view.rotation = Quaternion.LookRotation(viewSolver.LookPoint(camFocus, view.position) - view.position, Vector3.up);
                 camDist = Vector3.Distance(view.position, camFocus);
                 if (viewCam == null) viewCam = view.GetComponent<Camera>();
                 // Close quarters widen the view a little, so it is easy to see where to go (B562).
@@ -158,7 +188,7 @@ namespace Ranch
             var solver = new CameraView.ViewSolver { shortest = 1.1f, swingAt = 0.95f };
             Vector3 focus = feet + Vector3.up * (doing.swimming ? SwimChest + 0.1f : doing.sitting ? doing.seat.y - feet.y + 0.68f : 1.5f);
             for (int i = 0; i < 90; i++) cam.transform.position = solver.Solve(focus, faceYaw + viewYaw, viewPitch, Mathf.Lerp(WalkBack, RoomBack, room), transform, riderFigure, 1f / 30f);
-            cam.transform.rotation = Quaternion.LookRotation(solver.LookPoint(focus, cam.transform.position) + Vector3.up * 0.12f - cam.transform.position, Vector3.up);
+            cam.transform.rotation = Quaternion.LookRotation(solver.LookPoint(focus, cam.transform.position) - cam.transform.position, Vector3.up);
             CameraView.ViewCut.Set(cam.transform.position, focus + Vector3.down * 0.5f, 1.4f);
             doing.feet = feet; doing.yaw = faceYaw; doing.camera = Vector3.Distance(cam.transform.position, focus);
             riderFigure.gameObject.SetActive(true);

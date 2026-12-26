@@ -187,6 +187,10 @@ namespace Ranch
             transform.position = seatSpot;
             yaw = Mathf.Atan2(seatFace.x, seatFace.z) * Mathf.Rad2Deg;
             ApplyLook();
+            // Most seats stand against a wall, with no room for the camera behind you: it goes round to the nearest side
+            // that has room, unless you turn it yourself.
+            swingTo = SeatView(seatSpot + Vector3.up * (seatTop + 0.68f), yaw);
+            swingBehind = true;
         }
 
         void StandUp()
@@ -200,7 +204,7 @@ namespace Ranch
             body.enabled = true;
             fallSpeed = -1f;
             seatCheckAt = Time.time + 0.6f;
-            swingBehind = true;                    // seated, you may have been looking at your own face
+            swingBehind = true; swingTo = 0f;      // seated, you may have been looking at your own face
         }
 
         /// <summary>Seated: two fingers swing the camera round you; a push on the stick stands you up.</summary>

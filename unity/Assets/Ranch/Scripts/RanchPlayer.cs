@@ -89,7 +89,7 @@ namespace Ranch
         string notice = "";
         float noticeUntil, busyUntil;
         Texture2D white;
-        float rideYaw, ridePitch = 14f, rideDistance = 5.2f;
+        float rideYaw, ridePitch = FootPitch, rideDistance = 5.2f;
         bool wasTurning;
         float camHeading;
         bool gaitLatch, afterLook;
@@ -118,7 +118,8 @@ namespace Ranch
         {
             yaw = faceYaw;
             rideYaw = 0f;
-            ridePitch = 14f;
+            ridePitch = mount != null ? SaddlePitch : FootPitch;
+            swingBehind = false; pitchTo = -99f;
             camFocusFresh = true;
             figure.Jumped();
             if (mount == null) ApplyLook();
@@ -470,7 +471,8 @@ namespace Ranch
             // From behind you to behind the horse in one easy swing while you get on, not a cut (B1526).
             rideYaw = Mathf.DeltaAngle(h.transform.eulerAngles.y, yaw + rideYaw);
             camHeading = h.transform.eulerAngles.y;
-            swingBehind = true;
+            swingBehind = true; swingTo = 0f;
+            SwapPitch();
             jumping = hopping = false;
             figure.Release(false);
             if (view != null) view.SetParent(null, true);
@@ -681,6 +683,7 @@ namespace Ranch
             body.enabled = true;
             fallSpeed = 0f;
             swingBehind = false;
+            SwapPitch();
             if (view != null) view.SetParent(transform, true);      // the camera eases over from where it is
             ApplyLook();
         }

@@ -823,7 +823,7 @@ namespace CameraView.EditorTools
                     cam.transform.SetPositionAndRotation(eye, Quaternion.Euler(4f, yaw, 0f));
                     render(cam, Path.Combine(dir, $"view-foot-{name}-before.png"));
                     for (int i = 0; i < 90; i++) ViewComfort.Apply(cam, room * 12f, 1f / 30f);
-                    player.FootStill(cam, feet, yaw, 0f, 14f, room, d, () => Clip(clip, at), stroke);
+                    player.FootStill(cam, feet, yaw, d.sitting ? player.SeatView(d.seat + Vector3.up * 0.68f, yaw) : 0f, 8f, room, d, () => Clip(clip, at), stroke);
                     render(cam, Path.Combine(dir, $"view-foot-{name}-after.png"));
                     var hips = fig.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Hips);
                     Debug.Log($"[View] on foot {name}: at {feet}, room {room:F2}, camera {Vector3.Distance(cam.transform.position, feet + Vector3.up * 1.5f):F2} m back, " +
@@ -901,8 +901,15 @@ namespace CameraView.EditorTools
                         q.y = RanchWater.Surface(q) - 1.25f;
                         swimAt = q; water = true;
                     }
+                if (!water)
+                {
+                    // None near the ranch: 80 m off the Beach.
+                    swimAt = new Vector3(-1750f, -1.25f, 1943f); water = true;
+                    toBarn = Mathf.Atan2(90f, 22f) * Mathf.Rad2Deg;
+                    Debug.Log($"[View] on foot: swimming off the Beach over {World.WorldSea.DepthAt(swimAt):F1} m of water");
+                }
                 if (water) Still("swim", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 1.4f, swimming = true }, true, 0.12f);
-                else Debug.Log("[View] on foot: no deep water found for the swimming still");
+                if (water) Still("tread", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true }, false, 0.12f);
                 // Sitting on a bench.
                 foreach (var seat in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.IndexOf("bench", StringComparison.OrdinalIgnoreCase) >= 0 && RanchPlayer.SeatNamed(t.name)
                                       && t.GetComponentInChildren<Collider>() != null).OrderBy(t => (t.position - yard).sqrMagnitude).Take(12))
@@ -945,9 +952,9 @@ namespace CameraView.EditorTools
                 Vector3 want = p + Vector3.up * 1.5f;
                 focus = i == 0 ? want : Vector3.SmoothDamp(focus, want, ref vel, 0.08f, Mathf.Infinity, dt);
                 float room = ViewComfort.SteadyRoom(p + Vector3.up * 1.62f, player.transform, false, dt);
-                Vector3 cam = solver.Solve(focus, yaw + viewYaw, 14f, Mathf.Lerp(3.3f, 2.3f, room), player.transform, player.riderFigure, dt), d = cam - focus;
+                Vector3 cam = solver.Solve(focus, yaw + viewYaw, 8f, Mathf.Lerp(3.9f, 2.5f, room), player.transform, player.riderFigure, dt), d = cam - focus;
                 if (solver.WallFree(focus, d.normalized, d.magnitude, player.transform, player.riderFigure, out _) < d.magnitude - 0.35f) hidden++;
-                if (Vector3.Angle(d, Quaternion.Euler(14f, yaw + viewYaw, 0f) * Vector3.back) > 3f) off++;
+                if (Vector3.Angle(d, Quaternion.Euler(8f, yaw + viewYaw, 0f) * Vector3.back) > 3f) off++;
                 if (d.magnitude < 0.62f) close++;
                 nearest = Mathf.Min(nearest, d.magnitude);
                 if (i > 0)
