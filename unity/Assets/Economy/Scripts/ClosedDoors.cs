@@ -35,6 +35,15 @@ namespace Economy
         // Ridge Vineyard, on the east ridge: its farm shop, winery and cellar (B1736: outside the city's box, so they never locked).
         static readonly Rect Vineyard = new Rect(3340f, 240f, 160f, 200f);
 
+        // Landmarks with a wall, railing or deck round open ground (B1736): the whole grounds are shut, not only what has a roof.
+        // Half width and half depth in meters in the model's own directions (build_landmarks.py); round = a circle of that radius.
+        static readonly Dictionary<string, (float x, float z, bool round)> Walled = new Dictionary<string, (float, float, bool)>
+        {
+            { "LM_Zoo", (61.4f, 61.4f, false) }, { "LM_CityPool", (27.4f, 24.4f, false) },
+            { "LmStadium", (60f, 60f, true) }, { "LM_FerrisWheel", (19.8f, 14.8f, false) },
+        };
+        readonly List<Transform> grounds = new List<Transform>();
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
@@ -46,8 +55,10 @@ namespace Economy
         void Find()
         {
             doors.Clear();
+            grounds.Clear();
             foreach (var t in FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
+                if (Walled.ContainsKey(t.name)) { grounds.Add(t); continue; }
                 if (!t.name.StartsWith("ShopDoor ")) continue;
                 string n = t.name.Substring(9);
                 if (ShopHours.DoorAlwaysOpen(n)) continue;
@@ -132,6 +143,16 @@ namespace Economy
             }
             var ground = new Vector2(p.x, p.z);
             if (!City.Contains(ground) && !Vineyard.Contains(ground)) return null;
+            foreach (var t in grounds)
+            {
+                if (t == null) continue;
+                Vector3 l = t.InverseTransformPoint(p);
+                if (l.y < -1.5f || l.y > 15f) continue;
+                var size = Walled[t.name];
+                if (size.round ? l.x * l.x + l.z * l.z > size.x * size.x : Mathf.Abs(l.x) > size.x || Mathf.Abs(l.z) > size.z) continue;
+                inside = true;
+                return ShopHours.PlaceClosedLine(t.name);
+            }
             float top = body != null ? body.bounds.max.y + 0.15f : p.y + 2f;
             int n = Physics.RaycastNonAlloc(new Vector3(p.x, top, p.z), Vector3.up, Ups, 45f, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
