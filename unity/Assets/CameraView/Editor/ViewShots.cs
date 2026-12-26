@@ -940,6 +940,9 @@ namespace CameraView.EditorTools
                 if (water) Still("swim", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 1.4f, swimming = true }, true, 0.12f);
                 if (water) Still("swim2", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 1.4f, swimming = true }, true, 0.42f);
                 if (water) Still("tread", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true }, true, 0.12f);
+                // Fast under water (B1573): with the scuba set, and without it in the sea city.
+                if (water) Still("dash", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 7f, swimming = true }, true, 0.12f);
+                if (water) Still("dash2", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 5f, swimming = true }, true, 0.3f);
                 // Sitting on a bench.
                 foreach (var seat in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.IndexOf("bench", StringComparison.OrdinalIgnoreCase) >= 0 && RanchPlayer.SeatNamed(t.name)
                                       && t.GetComponentInChildren<Collider>() != null).OrderBy(t => (t.position - yard).sqrMagnitude).Take(12))
@@ -1036,7 +1039,7 @@ namespace CameraView.EditorTools
             }
             ViewSolver.TestClock = -1f;
             if (viewYaw != 0f) Debug.Log($"[View] walk series {name}: {series}");
-            Debug.Log($"[View] walk {name}: {n + 1} frames, off your angle {off}, person hidden by a wall {hidden}, too close to draw {close}, nearest {nearest:F2} m, jolts {jolts} (worst {worst:F2} m), view changes {solver.Switches}");
+            Debug.Log($"[View] walk {name}: {n + 1} frames, off your angle {off}, person hidden by a wall {hidden}, too close to draw {close}, nearest {nearest:F2} m, jolts {jolts} (worst {worst:F2} m), view changes {solver.Switches}, lens last held in by {solver.lensBy}");
         }
 
         static void HideHorse(RanchHorse horse, bool hide)

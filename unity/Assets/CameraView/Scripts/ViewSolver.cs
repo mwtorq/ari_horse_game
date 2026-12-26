@@ -207,14 +207,17 @@ namespace CameraView
             {
                 float c = WallFree(focus, dir, want, ignoreA, ignoreB, out float a);
                 if (closeNarrow) c = Mathf.Min(c, a);
+                c = LensFree(focus, dir, c, ignoreA, ignoreB);
                 if (ahead == focus) return c;
                 // All along the next 0.6 s, not only at its end: a shop's door frame is beside you for a tenth of a second,
                 // too short to be noticed at one point, and the camera then came in on your neck in one frame (walk in
                 // with the view set to one side, CI run 51883492570).
                 for (int i = 1; i <= 3; i++)
                 {
-                    c = Mathf.Min(c, WallFree(Vector3.Lerp(focus, ahead, i / 3f), dir, want, ignoreA, ignoreB, out a));
+                    Vector3 there = Vector3.Lerp(focus, ahead, i / 3f);
+                    c = Mathf.Min(c, WallFree(there, dir, want, ignoreA, ignoreB, out a));
                     if (closeNarrow) c = Mathf.Min(c, a);
+                    c = LensFree(there, dir, c, ignoreA, ignoreB);
                 }
                 return c;
             }
@@ -286,7 +289,7 @@ namespace CameraView
             }
             // The lens itself must not sit inside anything (or cut a wall open).
             bool big = false;
-            for (int i = 0; i < 12 && target > 0.5f && LensInside(focus + d * target, ignoreA, ignoreB, out bool b); i++) { big |= b; target -= 0.2f; }
+            for (int i = 0; i < 12 && target > 0.5f && LensInside(focus + d * target, ignoreA, ignoreB, out bool b); i++) { big |= b; if (b && TestClock >= 0f && lens[0] != null) lensBy = lens[0].name; target -= 0.2f; }
             if (big) wall = Mathf.Min(wall, target);
             if (dist < 0f) { dist = target; distVel = 0f; }
             else dist = Mathf.SmoothDamp(dist, target, ref distVel, target >= dist ? 0.6f : early ? 0.22f : 0.12f, 14f, dt);
@@ -354,6 +357,20 @@ namespace CameraView
             bool l = Solid(-0.7f), r = Solid(0.7f);
             return (l && r) || (l && Solid(-1.3f)) || (r && Solid(1.3f));
         }
+
+        /// <summary>How far out the lens itself fits, up to c: you can be seen past the edge of a wall that the camera would
+        /// still be half inside. Counted when picking the angle too, not only once the camera is there: at a shop's door
+        /// with the view to one side the angle passed as free, and the camera came in on your neck (CI run 51887185762).</summary>
+        float LensFree(Vector3 focus, Vector3 dir, float c, Transform ignoreA, Transform ignoreB)
+        {
+            float t = c;
+            for (int i = 0; i < 12 && t > 0.5f; i++, t -= 0.2f)
+                if (!LensInside(focus + dir * t, ignoreA, ignoreB, out bool big) || !big) return t;
+            return t;
+        }
+
+        /// <summary>For the build's checks: what the lens last had to come in for.</summary>
+        public string lensBy = "-";
 
         static bool LensInside(Vector3 at, Transform ignoreA, Transform ignoreB, out bool big)
         {

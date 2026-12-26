@@ -964,6 +964,7 @@ Use those only for testing a branch.
   - After you have ridden it, **Send home** on the three-dot list does the same from anywhere in the world, whether you are riding it, leading it or standing beside it (you get off first).
 - **Calmer wild herds:** wild horses amble slowly, each at its own pace, and let you walk up on foot; only a horse ridden at speed sends them off.
 - **Swimming in the sea city:** ridden under the sea, your horse swims off the sea bed in slow paddling strokes instead of walking; on foot you swim too, and Dive and Up take you lower or higher.
+  - On foot you swim fast under water: about 11 mph without gear and about 16 mph with the scuba set, arms back and legs kicking, and Dive and Up are quick too.
 - **Jumping** from a trot or faster: the Jump button acts on the touch and the horse leaves the ground within a fifth of a second.
   - A **timing bar** shows the takeoff window: press Jump in the green for a clean jump and its bonus; outside it, the top rail falls.
   - If you don't press, the horse squares itself to the fence and takes it by itself, without the bonus.
@@ -1022,6 +1023,7 @@ Use those only for testing a branch.
   - The only fixed buttons on foot are Menu, the three dots, Bag and Jump.
 - **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running.
   - A press just before you land counts too, so you can jump again and again.
+  - A jump, yours or the horse's, never carries you through a wall: only something low with nothing standing over it is jumped.
   - Facing a low fence, a log, a rock or a bale with room to land past it, the same button carries you over in one arc, a quick hop for something low and a slower vault over a fence rail up to about 4 feet.
   - While you lead a horse you jump in place but don't vault fences, so the horse is never left on the other side.
   - Walls, horses, people and anything taller stay in the way.

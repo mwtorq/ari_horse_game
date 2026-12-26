@@ -245,6 +245,8 @@ namespace Ranch
         void Swim(in Doing d, float dt)
         {
             float go = Mathf.Clamp01(Mathf.Abs(d.speed) / 1.2f);
+            // Under water at speed (B1573): long and narrow like a diver, the arms back along the body, driven by the legs.
+            float dash = d.surface ? 0f : Mathf.InverseLerp(2.6f, 4.6f, Mathf.Abs(d.speed));
             float was = stroke;
             stroke += dt * Mathf.Lerp(0.55f, 0.75f, go);
             // A splash as each hand goes in ahead, at the surface (not down in the sea city).
@@ -253,14 +255,14 @@ namespace Ranch
             float w = Mathf.SmoothStep(0f, 1f, swim);
             // Lie forward in the water about the chest, which stays where the player floats.
             Vector3 chest = fig.position + Vector3.up * 1.2f;
-            Quaternion lie = fig.rotation * Quaternion.Euler(Mathf.Lerp(12f, 76f, go) * w, 0f, 0f);
+            Quaternion lie = fig.rotation * Quaternion.Euler(Mathf.Lerp(Mathf.Lerp(12f, 76f, go), 84f, dash) * w, 0f, 0f);
             fig.SetPositionAndRotation(chest - lie * Vector3.up * 1.2f, lie);
             Vector3 up = lie * Vector3.up, front = lie * Vector3.forward, right = lie * Vector3.right;   // toward the head, the chest, the right
             // Looking ahead over the water.
             float lift = Mathf.Lerp(0f, 48f, go) * w;
             if (neck != null) Bend(neck, -lift * 0.5f, right);
             if (head != null) Bend(head, -lift * 0.5f, right);
-            float kick = stroke * Mathf.PI * 2f * Mathf.Lerp(1.4f, 3f, go), size = Mathf.Lerp(22f, 13f, go);
+            float kick = stroke * Mathf.PI * 2f * Mathf.Lerp(1.4f, 3f, go), size = Mathf.Lerp(Mathf.Lerp(22f, 13f, go), 21f, dash);
             for (int k = 0; k < 2; k++)
             {
                 bool left = k == 0;
@@ -282,10 +284,11 @@ namespace Ranch
                 Vector3 restU = (outward * 0.8f - up * 0.55f + front * 0.35f).normalized;
                 Vector3 restF = (front * 0.8f + outward * (0.35f + scull) - up * 0.1f).normalized;
                 Transform arm = left ? armL : armR, lower = left ? foreL : foreR, hand = left ? handL : handR;
-                Aim(arm, lower.position, Vector3.Slerp(restU, upper, go), w);
-                Aim(lower, hand.position, Vector3.Slerp(restF, fore, go), w);
+                Vector3 backU = (outward * 0.3f - up + front * 0.05f).normalized, backF = (outward * 0.02f - up + front * 0.1f).normalized;
+                Aim(arm, lower.position, Vector3.Slerp(Vector3.Slerp(restU, upper, go), backU, dash), w);
+                Aim(lower, hand.position, Vector3.Slerp(Vector3.Slerp(restF, fore, go), backF, dash), w);
                 // The palm pushes the water back and goes in flat, never turned up; still, it presses down on the water.
-                Paddle(left, Vector3.Slerp(front * 0.5f - up, front - up, go).normalized, w);
+                Paddle(left, Vector3.Slerp(Vector3.Slerp(front * 0.5f - up, front - up, go).normalized, -outward, dash).normalized, w);
             }
         }
 

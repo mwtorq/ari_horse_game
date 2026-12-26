@@ -491,6 +491,18 @@ namespace Ranch
                 wildCols.Clear();
                 return false;
             }
+            // Nothing standing over it: a tall one-sided wall is missed by the rays from above, which find only its foot
+            // (a person went through one that way, B1572).
+            int m = Physics.CapsuleCastNonAlloc(feet + Vector3.up * (top + 0.75f), feet + Vector3.up * (top + 1.5f), 0.3f, fwd, sweep,
+                face + past + 2f, layerMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < m; i++)
+            {
+                var c = sweep[i].collider;
+                if (c == null || sweep[i].distance <= 0f || c is TerrainCollider || c.transform.IsChildOf(transform)
+                    || c.GetComponentInParent<CharacterController>() != null || c.GetComponentInParent<RanchHorse>() != null) continue;
+                wildCols.Clear();
+                return false;
+            }
             if (!wildCols.Contains(hitCol)) wildCols.Add(hitCol);
             return true;
         }

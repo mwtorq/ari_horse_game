@@ -276,8 +276,14 @@ namespace Ranch
             // city"; B632).
             if (Time.time >= seaBedAt) { seaBedAt = Time.time + 0.5f; overSeaBed = RanchWater.SeaBed(transform.position); }
             bool underSea = !swim && transform.position.y < -3f && overSeaBed;
-            speed = swim || underSea ? Mathf.Min(speed, RanchWater.SwimSpeed) : speed * RanchWater.Slow(sea);
-            if (hasScuba && (underSea || swim && diveDepth > 0.5f)) speed *= RanchWater.FinSpeed / RanchWater.SwimSpeed;   // fins (B1524)
+            if (underSea || swim && diveDepth > 0.5f)
+            {
+                // Under water you are quick, quicker still with fins (B1573). Too deep for the murk round the unfound sea
+                // city, you slow down until you are up at its limit, so speed never carries you in under it.
+                bool tooDeep = swim && diveDepth > global::World.WorldSea.DiveLimitAt(transform.position) + 0.5f;
+                speed = Mathf.Min(speed, tooDeep ? RanchWater.SwimSpeed : hasScuba ? RanchWater.FinSpeed : RanchWater.UnderSpeed);
+            }
+            else speed = swim ? Mathf.Min(speed, RanchWater.SwimSpeed) : speed * RanchWater.Slow(sea);
             Vector3 wish = push > 0.001f ? transform.forward * Mathf.Sign(move.y) * speed : Vector3.zero;
             float rate = wish.sqrMagnitude > velocity.sqrMagnitude ? acceleration : braking;
             // Ice (the frozen lake, the ponds in winter): little grip, so you get going slowly, take a long time to
@@ -309,9 +315,10 @@ namespace Ranch
                     deepest = murky;
                     if (diveDir > 0 && diveDepth >= murky - 0.1f && Time.time > murkNoteAt) { murkNoteAt = Time.time + 20f; Say("The water is too murky to go deeper here."); }
                 }
-                diveDepth = Mathf.MoveTowards(diveDepth, Mathf.Clamp(diveDepth + diveDir * 2.4f * dt, 0f, deepest), 2.5f * dt);
+                diveDepth = Mathf.MoveTowards(diveDepth, Mathf.Clamp(diveDepth + diveDir * RanchWater.DiveSpeed * dt, 0f, deepest), (RanchWater.DiveSpeed + 0.1f) * dt);
                 float level = surface - SwimChest - diveDepth + Mathf.Sin(Time.time * 2.2f) * 0.04f;
-                fallSpeed = Mathf.Clamp((level - transform.position.y) * 4f, -2.5f, 2.5f);
+                float most = diveDepth > 0.1f ? RanchWater.DiveSpeed + 0.5f : 2.5f;
+                fallSpeed = Mathf.Clamp((level - transform.position.y) * 4f, -most, most);
             }
             if (underSea)
             {
@@ -320,9 +327,9 @@ namespace Ranch
                 if (Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out RaycastHit under, 30f, ~0, QueryTriggerInteraction.Ignore)) bed = under.point.y;
                 float top = Mathf.Max(0f, -SwimChest - 0.6f - bed);
                 if (wasSwim) seaLift = Mathf.Max(0f, transform.position.y - bed - 0.4f);                     // down from the open sea
-                seaLift = Mathf.Clamp(seaLift - diveDir * 1.6f * dt, 0f, top);
+                seaLift = Mathf.Clamp(seaLift - diveDir * RanchWater.DiveSpeed * dt, 0f, top);
                 float level = bed + 0.4f + seaLift + Mathf.Sin(Time.time * 2.2f) * 0.06f;
-                fallSpeed = Mathf.Clamp((level - transform.position.y) * 4f, -2.5f, 2.5f);
+                fallSpeed = Mathf.Clamp((level - transform.position.y) * 4f, -RanchWater.DiveSpeed - 0.5f, RanchWater.DiveSpeed + 0.5f);
                 diveDepth = 1f;                            // keeps the Up button showing
             }
             else seaLift = 0f;
@@ -424,6 +431,11 @@ namespace Ranch
             var cc = body != null ? body : GetComponent<CharacterController>();
             float r = cc != null ? cc.radius : 0.3f, tall = cc != null ? cc.height : 1.8f;
             if (Physics.CheckCapsule(land + Vector3.up * (r + 0.08f), land + Vector3.up * Mathf.Max(r + 0.1f, tall - r), r * 0.9f, ~0, QueryTriggerInteraction.Ignore))
+                return false;
+            // Nothing over it either: a landmark's walls are one-sided, so the feel from above went in behind a tall wall,
+            // found only the foot of it, and you jumped through the wall ("person jumped through wall at zoo?", B1572).
+            float over = top + 0.3f + r;
+            if (Physics.CapsuleCast(feet + Vector3.up * over, feet + Vector3.up * (over + 0.7f), r * 0.8f, fwd, face + past + 0.55f, ~0, QueryTriggerInteraction.Ignore))
                 return false;
             return RanchWater.SurfaceDepth(land) < RanchWater.WadeDepth;     // not into deep water
         }
