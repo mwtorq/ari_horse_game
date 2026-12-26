@@ -520,7 +520,7 @@ namespace CityLife
             if (button == null)
             {
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
-                row = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleLeft, padding = new RectOffset(14, 10, 4, 4) };
+                row = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
                 title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
                 words = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
             }
@@ -595,7 +595,7 @@ namespace CityLife
 
         // ------------------------------------------------------------------ editor stills and checks
 
-        /// <summary>For the CI stills: 1 the Take the bus button at a shelter, 2 the list of stops, 3 riding along, 4 at your stop; 0 clears.</summary>
+        /// <summary>For the CI stills: 1 the Take the bus button at a shelter, 2 the list of stops, 3 riding along, 4 at your stop, 5 riding in the window seat; 0 clears.</summary>
         public void ForStill(CityLife l, int mode, int atStop, CityCar b)
         {
             life = l;
@@ -604,6 +604,7 @@ namespace CityLife
             listOpen = mode == 2;
             state = mode >= 3 ? State.Riding : State.None;
             stillButton = mode == 1;
+            window = mode == 5;
             bus = mode >= 3 ? b : null;
             ListTrips();
             var t = trips.Find(x => x.name == "Grand Theater") ?? (trips.Count > 0 ? trips[trips.Count / 2] : null);

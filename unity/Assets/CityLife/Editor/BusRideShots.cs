@@ -95,6 +95,7 @@ namespace CityLife.EditorTools
                 cam.transform.position = b + Vector3.up * 3f - Quaternion.AngleAxis(16f, r) * d * 14f;
                 cam.transform.LookAt(b + Vector3.up * 1.6f);
                 Still("outside");
+                Put(5, stop, bus);
                 cam.transform.SetPositionAndRotation(BusRide.WindowSeat(bus.transform), Quaternion.Euler(0f, bus.transform.eulerAngles.y + 62f, 0f));
                 Still("window");
                 Clear();

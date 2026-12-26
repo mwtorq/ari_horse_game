@@ -459,10 +459,14 @@ namespace CityLife.EditorTools
                 B(paint, L / 2 - 0.25f, 0, 2.3f, 0.5f, Wd, 1.1f);
                 B("t_white", 0, 0, 2.98f, L, Wd, 0.32f);
                 B("t_white", 1.0f, 0, 3.22f, 4.0f, 1.6f, 0.18f);
+                // The inside you see from the window seat (B1547): wall panels below the windows and the ceiling, hidden
+                // in the body and roof from outside. The glass faces out, so from a seat you look straight through it.
+                foreach (float sd in new[] { -1f, 1f }) B("t_white", 0, sd * (Wd / 2 - 0.08f), 1.36f, L - 1f, 0.03f, 0.7f);
+                B("t_white", 0, 0, 2.86f, L - 1f, Wd - 0.12f, 0.03f);
                 for (int sd = -1; sd <= 1; sd += 2)
                 {
                     for (int q = 0; q < 8; q++) B(paint, -L / 2 + 1.2f + q * 1.4f, sd * (Wd / 2 - 0.01f), 2.3f, 0.12f, 0.03f, 1.06f);
-                    foreach (float wx in new[] { -3.6f, 3.9f }) B("g_black", wx, sd * (Wd / 2 + 0.005f), 1.1f, 1.3f, 0.02f, 0.1f);
+                    foreach (float wx in new[] { -3.6f, 3.9f }) body.Cylinder("g_black", new Vector3(sd * (Wd / 2 - 0.1f), 0.52f, -wx), 0.64f, 0.23f, 24);   // wheel arches
                     B("t_iron", -L / 2 - 0.12f, sd * 1.4f, 2.5f, 0.05f, 0.22f, 0.4f);
                     B("lamp_bulb", -L / 2 - 0.02f, sd * 0.85f, 0.95f, 0.04f, 0.4f, 0.2f);
                     B("g_orange", -L / 2 - 0.02f, sd * 1.12f, 0.95f, 0.04f, 0.12f, 0.2f);
@@ -490,7 +494,7 @@ namespace CityLife.EditorTools
                     {
                         var w = new GameObject((wx < 0 ? "Wheel_F" : "Wheel_R") + (sd < 0 ? "L" : "R")).transform;
                         w.SetParent(go.transform, false);
-                        w.localPosition = new Vector3(sd * 1.05f, 0.52f, -wx);
+                        w.localPosition = new Vector3(sd * 1.12f, 0.52f, -wx);
                         var tire = new Boxes();
                         tire.Cylinder("g_black", Vector3.zero, 0.52f, 0.34f, 18);
                         tire.Cylinder("t_iron", new Vector3(sd * 0.16f, 0f, 0f), 0.28f, 0.03f, 12);
@@ -552,7 +556,7 @@ namespace CityLife.EditorTools
                     int i0 = p.v.Count;
                     p.v.Add(c + hn - hu - hw); p.v.Add(c + hn + hu - hw); p.v.Add(c + hn + hu + hw); p.v.Add(c + hn - hu + hw);
                     for (int k = 0; k < 4; k++) p.n.Add(n);
-                    p.t.AddRange(new[] { i0, i0 + 2, i0 + 1, i0, i0 + 3, i0 + 2 });
+                    p.t.AddRange(new[] { i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3 });      // facing out, the way the normal points
                 }
             }
 
@@ -576,7 +580,7 @@ namespace CityLife.EditorTools
                         Vector3 f = Vector3.right * (sx * hw);
                         p.v.Add(c + f); p.v.Add(c + f + d0 * r); p.v.Add(c + f + d1 * r);
                         for (int k = 0; k < 3; k++) p.n.Add(Vector3.right * sx);
-                        if (sx > 0f) p.t.AddRange(new[] { j, j + 2, j + 1 }); else p.t.AddRange(new[] { j, j + 1, j + 2 });
+                        if (sx > 0f) p.t.AddRange(new[] { j, j + 1, j + 2 }); else p.t.AddRange(new[] { j, j + 2, j + 1 });
                     }
                 }
             }
