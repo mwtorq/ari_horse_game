@@ -98,6 +98,10 @@ namespace World.EditorTools
             { "t_roof_clay", new Spec(Tex + "town_roof_clay_diff.jpg", Tex + "town_roof_clay_nor.jpg", Color.white, 0.1f) },
             { "t_roof_slate", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.62f, 0.64f, 0.70f), 0.14f) },
             { "t_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", Color.white) },
+            // Castle Ruins (B1551): the same stones with moss in the joints, and rain-stained with lichen (Tools/world/ruin_tex.py)
+            { "t_stone_moss", new Spec(Tex + "town_stone_moss_diff.jpg", Tex + "town_stone_nor.jpg", Color.white, 0.04f) },
+            { "t_stone_stained", new Spec(Tex + "town_stone_stained_diff.jpg", Tex + "town_stone_nor.jpg", Color.white, 0.05f) },
+            { "t_ruingrass", new Spec(null, null, C(0.33f, 0.40f, 0.16f), 0.04f) },                    // grass rooted in the walls
             { "t_cobble", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", Color.white, 0.1f) },
             { "t_wood", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
@@ -706,7 +710,7 @@ namespace World.EditorTools
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
-            if (key == "m_kelp" || key == "t_dunegrass")
+            if (key == "m_kelp" || key == "t_dunegrass" || key == "t_ruingrass")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;

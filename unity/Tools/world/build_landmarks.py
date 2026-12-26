@@ -1477,20 +1477,20 @@ def bush(m, x, y, z, r, mat="t_lawn"):
         ball(m, mat, x + math.cos(a) * r * 0.42, y + math.sin(a) * r * 0.42, z + r * (0.38 + 0.1 * (k % 2)), r * 0.56, sides=12)
 
 
-def rooftop(m, w, d, z, seed=0):
-    """Plant on a flat roof: a stair house, air handlers with fan grilles, vent stacks and a low railing."""
+def rooftop(m, w, d, z, seed=0, cx=0.0):
+    """Plant on a flat roof centered on x = cx: a stair house, air handlers with fan grilles, vent stacks and a low railing."""
     import random
     r = random.Random(seed)
-    m.box("c_concrete", (w * 0.28, d * 0.22, z + 1.4), (min(5.0, w * 0.2), min(4.0, d * 0.2), 2.8))
+    m.box("c_concrete", (cx + w * 0.28, d * 0.22, z + 1.4), (min(5.0, w * 0.2), min(4.0, d * 0.2), 2.8))
     for k in range(3 + (w > 30)):
-        x, y = -w * 0.32 + k * min(4.5, w * 0.16), -d * 0.2 + r.uniform(-1, 1)
+        x, y = cx - w * 0.32 + k * min(4.5, w * 0.16), -d * 0.2 + r.uniform(-1, 1)
         m.box("t_corr", (x, y, z + 0.75), (2.2, 1.4, 1.2))
         m.cyl("g_black", (x, y, z + 1.36), 0.5, 0.04, sides=14)
     for k in range(4):
-        m.cyl("t_iron", (r.uniform(-w * 0.4, w * 0.4), r.uniform(-d * 0.4, d * 0.4), z), 0.18, 1.6, sides=8)
+        m.cyl("t_iron", (cx + r.uniform(-w * 0.4, w * 0.4), r.uniform(-d * 0.4, d * 0.4), z), 0.18, 1.6, sides=8)
     for s_ in (-1, 1):
-        m.box("t_iron", (0, s_ * (d / 2 - 0.4), z + 1.0), (w - 1.0, 0.05, 0.05))
-        m.box("t_iron", (s_ * (w / 2 - 0.4), 0, z + 1.0), (0.05, d - 1.0, 0.05))
+        m.box("t_iron", (cx, s_ * (d / 2 - 0.4), z + 1.0), (w - 1.0, 0.05, 0.05))
+        m.box("t_iron", (cx + s_ * (w / 2 - 0.4), 0, z + 1.0), (0.05, d - 1.0, 0.05))
 
 
 def forecourt(m, w, y, lamps=True, benches=2, planters=4, mat="c_pave"):
@@ -4475,7 +4475,7 @@ def apartment_towers(m):
                     m.box("t_steel", (x + b * 4.5 + e * 1.98, -d / 2 - 0.8, z + 1.0), (0.08, 1.6, 0.07))
                     m.box("t_steel", (x + b * 4.5 + e * 1.98, -d / 2 - 1.56, z + 0.55), (0.07, 0.07, 0.9))
         m.box("c_concrete", (x, 0, H + 0.4), (w + 0.4, d + 0.4, 0.8))
-        rooftop(m, w, d, H + 0.8, 5 + k)
+        rooftop(m, w, d, H + 0.8, 5 + k, cx=x)          # on its own tower, not in the air between them (B1551)
         m.cyl("t_wood_old", (x - 4, 5, H + 4.0), 1.8, 3.0, sides=14)       # water tank on legs
         m.cyl("t_roof_slate", (x - 4, 5, H + 7.0), 1.95, 1.2, sides=14, r1=0.05)
         for sx in (-1, 1):
@@ -6023,10 +6023,19 @@ def lm_cathedral_in(m):
     # realism pass: stained glass in the lancets and the rose window, saints in niches, a stone font
     cathedral_glass(m)                                             # B1267: lit stained glass, pointed heads, the rose
     for sx in (-1, 1):
-        for y in (2.5, 16.5):
-            m.box("t_plaster", (sx * 9.4, y, 3.0), (0.8, 1.4, 0.3))
-            m.cyl("t_white", (sx * 9.4, y, 3.15), 0.25, 1.5, sides=10, r1=0.18)
-            m.cyl("t_white", (sx * 9.4, y, 4.65), 0.15, 0.3, sides=10)
+        for y in (1.0, 8.0):                                     # under two nave windows (16.5 hung in the open transept, B1551)
+            # a carved saint on a corbel. The sandstone lining (B1466) had buried the old figures at 9.4 m out; the wall
+            # now starts at 9.1 m, so the corbel is let into it and the figure stands clear in front.
+            x = sx * 8.72
+            m.box("t_plaster", (sx * 8.8, y, 3.05), (0.74, 0.8, 0.2))
+            m.box("t_plaster", (sx * 8.9, y, 2.86), (0.54, 0.6, 0.2))
+            m.box("t_plaster", (sx * 8.98, y, 2.68), (0.38, 0.4, 0.2))
+            m.lathe("t_plaster", [((x, y, 3.15 + z), r) for z, r in ((0.0, 0.25), (0.12, 0.23), (0.55, 0.19), (0.95, 0.17), (1.2, 0.2), (1.32, 0.18),
+                                                                     (1.38, 0.08), (1.44, 0.07), (1.5, 0.105), (1.6, 0.115), (1.7, 0.08), (1.74, 0.02))],
+                    sides=14, jitter=0.02)
+            for sy in (-1, 1):                                                    # arms folded to the breast
+                m.beam("t_plaster", (x, y + sy * 0.2, 4.36), (x - sx * 0.13, y + sy * 0.19, 4.08), 0.09)
+                m.beam("t_plaster", (x - sx * 0.13, y + sy * 0.19, 4.08), (x - sx * 0.23, y + sy * 0.03, 4.24), 0.075)
     m.cyl("t_stone", (2.6, -11.6, 0.0), 0.35, 0.9, sides=10)            # the font, clear of the south tower pier
     m.cyl("t_stone", (2.6, -11.6, 0.9), 0.7, 0.25, sides=14, r1=0.75)
     m.cyl("t_water", (2.6, -11.6, 1.16), 0.62, 0.02, sides=14)
