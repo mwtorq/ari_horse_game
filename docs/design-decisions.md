@@ -401,6 +401,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 10:57 AM:** The magic at the Standing Stones is "Sunrise with horses of mist": the sunrise lines up through the stones, carvings glow, and pale horses of mist circle the ring and fade (B1692).
 - **Dec 26 (B1666):** without the scuba set a swimmer can dive about 20 feet on one breath; the set is still what takes you to the sea bed and its finds.
 - **Dec 26 (B1671):** merpeople never come over to you at the Kelp Stables, and elsewhere they stay beside your way and visit only for a short while.
+- **Dec 26, 11:15 AM (B1685):** Ridge Vineyard follows the year, chosen while building it (easy to change): grapes are ripe in summer and fall, the harvest job runs only in fall, the vines are bare in winter, and the farm shop sells juice, jelly and cheese boards.
+- **Dec 26, 11:15 AM (B1692):** The sunrise at the stones starts at 6:30 AM at the earliest, because that is when you wake, and lasts about an hour and three quarters of game time so there is time to travel there (set while building it, easy to change).
+- **Dec 26, 10:25 AM (B1677):** docks have rope rails along the sides and an open far end to dive from, with a ladder to climb out; this covers both of the user's suggestions.
 
 ## 6. Ranch, barn and house
 
