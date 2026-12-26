@@ -749,7 +749,10 @@ Use those only for testing a branch.
   - Jeans are boot-cut: the cuffs hang over the boots.
   - Shirts and sweaters stand clear of the skin, so none shows through.
   - The boy's button shirts have a folded collar, a button front and buttons.
-  - The girl's button shirts have an open collar and buttons down the front.
+  - The girl's button shirts have an open collar and buttons down the front, and hang over the top of her jeans.
+  - Every button shirt has cuffs with a button.
+  - Show coats, blazers and jackets have a folded collar, lapels that stand off the chest, a front edge and dark buttons.
+  - The boy's coats show a white button shirt in the V.
   - Plaid shirts are clean, even checks.
 - **The view:** the whole rider, hat to boots, stands clear of the option panel on every page, on phones and tablets either way up.
 - **Your starter horse** (one per new game, "Nana's horse"): six breeds, a color, mare, gelding or stallion, and Western or English tack in brown or black leather.

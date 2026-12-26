@@ -18,7 +18,8 @@ namespace People.EditorTools
     ///   Button shirts and sweaters: stand off the skin too, which showed as two pale slits by the boy's collar.
     ///   Collar (B1620): the boy's button shirt is a plain round-neck top. Its shirts get a folded collar, a button front and
     ///            buttons, shaped by Tools/people/make_collar.py (Data/boy_collar.json) and worn by TrimShirts. The girl's, whose
-    ///            buttons were only painted on, get real ones (Data/girl_buttons.json).
+    ///            buttons were only painted on, get real ones (Data/girl_buttons.json). All of them get cuffs, and the
+    ///            coats and blazers get lapels, a front edge and buttons (Tools/people/make_tailoring.py).
     /// Points are worked out in the figure's rest pose, in metres: x across, y toward the back, z up.
     /// </summary>
     public static class RiderClothes
@@ -343,36 +344,57 @@ namespace People.EditorTools
             {
                 var p = Load(go, name);
                 if (p == null) continue;
-                Swell(p, go, folder, (at, d) => d * by);
+                // The girl's shirt ended just above her waistband and left a gap: its bottom 9 cm hangs 3 cm lower
+                // (make_collar.py's GIRL_DROP).
+                float hem = p.at.Min(v => v.z), drop = name == "Shirt_Button" && go.name.EndsWith("_F") ? 0.03f : 0f;
+                Swell(p, go, folder, (at, d) =>
+                {
+                    float t = drop > 0f ? Mathf.Clamp01((hem + 0.09f - at.z) / 0.09f) : 0f;
+                    return d * (by + 0.004f * t) - new Vector3(0f, 0f, drop * t);
+                });
                 if (name == "Shirt_Button") Collar(p, go, folder);      // from the points in hand: the saved mesh is not readable
             }
         }
 
         // ------------------------------------------------------------------ collar and button front
 
-        const string TrimCloth = "Trim_Shirt", TrimButtons = "Trim_Buttons";
-        /// <summary>The shirts that get the collar and buttons. The show coats, blazers and jackets share the same
-        /// model with their lapels and closure painted on, so they stay as they are.</summary>
+        const string TrimCloth = "Trim_Shirt", TrimButtons = "Trim_Buttons",
+            CoatCloth = "Trim_Coat", CoatShirt = "Trim_CoatShirt", CoatButtons = "Trim_CoatButtons";
+        /// <summary>The shirts that get the collar, cuffs and buttons. Everything else on the same model is a coat, blazer or
+        /// jacket, and gets the lapels and dark buttons.</summary>
         static readonly HashSet<string> TrimShirts = new HashSet<string> { "redPlaid", "bluePlaid", "greenFlannel", "whiteShowShirt",
             "westernShowShirt", "blueOxford", "pinkOxford", "sageShirt", "chambrayShirt", "blackShirt", "turquoiseWestern",
             "purpleWestern", "blackWestern", "emeraldWestern", "pinkWestern" };
 
         [Serializable] class Piece { public float[] v, n, uv; public int[] t; }
-        [Serializable] class CollarData { public Piece trim, buttons; }
+        [Serializable] class CollarData { public Piece trim, buttons, coat, coatShirt, coatButtons; }
 
         static void Collar(Part shirt, GameObject go, string folder)
         {
-            bool boy = go.name.EndsWith("_M");                         // the girl's shirt model has a collar of its own
-            var data = JsonUtility.FromJson<CollarData>(System.IO.File.ReadAllText(PeopleBuilder.Root + (boy ? "/Data/boy_collar.json" : "/Data/girl_buttons.json")));
-            var white = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = go.name + "__M_Shirt_Buttons" };
-            white.SetColor("_BaseColor", new Color(0.86f, 0.83f, 0.77f));
-            white.SetFloat("_Metallic", 0f);
-            white.SetFloat("_Smoothness", 0.35f);
-            AssetDatabase.CreateAsset(white, $"{folder}/Materials/{white.name}.mat");
-            bool cloth = data.trim?.t != null && data.trim.t.Length > 0;
-            if (cloth) Sew(shirt, data.trim, go, TrimCloth, shirt.smr.sharedMaterial, folder);
-            Sew(shirt, data.buttons, go, TrimButtons, white, folder);
-            Debug.Log($"[People] collar on {go.name}: {(cloth ? data.trim.t.Length / 3 : 0)} triangles of cloth, {data.buttons.t.Length / 3} of buttons");
+            // The girl's shirt model has a collar of its own.
+            var data = JsonUtility.FromJson<CollarData>(System.IO.File.ReadAllText(PeopleBuilder.Root + (go.name.EndsWith("_M") ? "/Data/boy_collar.json" : "/Data/girl_buttons.json")));
+            Material Plain(string name, Color color, float smooth)
+            {
+                var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = go.name + "__" + name };
+                m.SetColor("_BaseColor", color);
+                m.SetFloat("_Metallic", 0f);
+                m.SetFloat("_Smoothness", smooth);
+                AssetDatabase.CreateAsset(m, $"{folder}/Materials/{m.name}.mat");
+                return m;
+            }
+            var log = new List<string>();
+            void Add(Piece piece, string name, Func<Material> mat)
+            {
+                if (piece?.t == null || piece.t.Length == 0) return;    // not every rider has every piece
+                Sew(shirt, piece, go, name, mat(), folder);
+                log.Add($"{name} {piece.t.Length / 3}");
+            }
+            Add(data.trim, TrimCloth, () => shirt.smr.sharedMaterial);
+            Add(data.buttons, TrimButtons, () => Plain("M_Shirt_Buttons", new Color(0.86f, 0.83f, 0.77f), 0.35f));
+            Add(data.coat, CoatCloth, () => shirt.smr.sharedMaterial);
+            Add(data.coatShirt, CoatShirt, () => Plain("M_Coat_Shirt", new Color(0.9f, 0.9f, 0.88f), 0.15f));
+            Add(data.coatButtons, CoatButtons, () => Plain("M_Coat_Buttons", new Color(0.09f, 0.085f, 0.08f), 0.4f));
+            Debug.Log($"[People] tailoring on {go.name}, triangles: {string.Join(", ", log)}");
         }
 
         /// <summary>Adds a piece that moves with the shirt: every point follows the spot of the shirt nearest to it.</summary>
@@ -466,16 +488,17 @@ namespace People.EditorTools
             return new BoneWeight { boneIndex0 = B(0), weight0 = W(0), boneIndex1 = B(1), weight1 = W(1), boneIndex2 = B(2), weight2 = W(2), boneIndex3 = B(3), weight3 = W(3) };
         }
 
-        /// <summary>Puts the collar and buttons on the shirts they belong to, once the outfit choices are set.</summary>
+        /// <summary>Puts the pieces on the shirts and coats they belong to, once the outfit choices are set.</summary>
         public static void WearTrim(GameObject go, RiderAppearance app)
         {
-            var have = go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(r => r.name).Where(n => n == TrimCloth || n == TrimButtons).ToArray();
+            var all = new HashSet<string>(go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(r => r.name));
             foreach (var o in app.options)
-                if (o.category == "shirt" && TrimShirts.Contains(o.id) && o.meshes.Contains("Shirt_Button"))
-                {
-                    o.meshes = o.meshes.Concat(have).ToArray();
-                    o.materialOn = o.materialOn.Concat(have.Where(n => n == TrimCloth)).ToArray();
-                }
+            {
+                if (o.category != "shirt" || !o.meshes.Contains("Shirt_Button")) continue;
+                var (cloth, rest) = TrimShirts.Contains(o.id) ? (TrimCloth, new[] { TrimButtons }) : (CoatCloth, new[] { CoatShirt, CoatButtons });
+                o.meshes = o.meshes.Concat(new[] { cloth }.Concat(rest).Where(all.Contains)).ToArray();
+                if (all.Contains(cloth)) o.materialOn = o.materialOn.Concat(new[] { cloth }).ToArray();     // the rest keep their own
+            }
         }
 
         static void Swell(Part p, GameObject go, string folder, Func<Vector3, Vector3, Vector3> move)
