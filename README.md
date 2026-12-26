@@ -1078,6 +1078,7 @@ Use those only for testing a branch.
   - The only fixed buttons on foot are Menu, the three dots, Bag and Jump.
 - **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running.
   - Your legs step straight ahead, each foot landing under its own hip, and a walk stays a walk up to a brisk pace before it turns into a run.
+  - Your feet point the way you go when you jog and run, too, and they stay put on the ground under you.
   - A press just before you land counts too, so you can jump again and again.
   - A jump, yours or the horse's, never carries you through a wall: only something low with nothing standing over it is jumped.
   - Facing a low fence, a log, a rock or a bale with room to land past it, the same button carries you over in one arc, a quick hop for something low and a slower vault over a fence rail up to about 4 feet.

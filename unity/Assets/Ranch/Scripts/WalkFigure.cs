@@ -41,6 +41,7 @@ namespace Ranch
         Renderer[] rends;
         float pace, footY, air, land, swim, stroke, seated, holdL, holdR;
         bool footFresh = true, wasAir;
+        Vector3 acrossL, acrossR;      // straight across each foot, in the foot bone's own axes; zero when not known
 
         public bool Shown => fig != null && fig.gameObject.activeSelf;
 
@@ -62,6 +63,43 @@ namespace Ranch
             handL = Bone(HumanBodyBones.LeftHand); handR = Bone(HumanBodyBones.RightHand);
             ready = hips != null && thighL != null && thighR != null && calfL != null && calfR != null && footL != null && footR != null
                     && armL != null && armR != null && foreL != null && foreR != null && handL != null && handR != null;
+            acrossL = acrossR = Vector3.zero;
+            if (ready) { acrossL = Across(footL); acrossR = Across(footR); }
+        }
+
+        /// <summary>The way from the left hip to the right one, in the axes of a foot bone, with the figure standing straight
+        /// as its avatar has it.</summary>
+        Vector3 Across(Transform foot)
+        {
+            if (!Rest(foot, out var f) || !Rest(thighL, out var l) || !Rest(thighR, out var r)) return Vector3.zero;
+            Vector3 way = f.inverse.MultiplyVector((Vector3)r.GetColumn(3) - (Vector3)l.GetColumn(3));
+            return way.normalized;
+        }
+
+        bool Rest(Transform bone, out Matrix4x4 at)
+        {
+            at = Matrix4x4.identity;
+            var skeleton = anim.avatar.humanDescription.skeleton;
+            if (skeleton == null) return false;
+            for (Transform t = bone; t != null && t != fig; t = t.parent)
+            {
+                int k = System.Array.FindIndex(skeleton, b => b.name == t.name);
+                if (k < 0) return false;
+                at = Matrix4x4.TRS(skeleton[k].position, skeleton[k].rotation, skeleton[k].scale) * at;
+            }
+            return true;
+        }
+
+        /// <summary>The trailing foot of a jog or run came out turned sideways at the ankle (B1589): turn it back round the
+        /// shin, leaving a natural few degrees.</summary>
+        void Straighten(Transform calf, Transform foot, Vector3 across, float w)
+        {
+            if (across == Vector3.zero || w <= 0f) return;
+            Vector3 shin = (foot.position - calf.position).normalized;
+            float off = Vector3.SignedAngle(Vector3.ProjectOnPlane(fig.right, shin), Vector3.ProjectOnPlane(foot.rotation * across, shin), shin);
+            const float Natural = 12f;
+            float keep = Natural * (float)System.Math.Tanh(off / Natural);
+            foot.rotation = Quaternion.AngleAxis((keep - off) * w, shin) * foot.rotation;
         }
 
         Transform Bone(HumanBodyBones b) => anim.GetBoneTransform(b);
@@ -133,7 +171,11 @@ namespace Ranch
             // A walk stays a walk up to a brisk 1.9 m/s, its steps quickening, and changes to a run over the next half meter
             // a second: half of each at once is neither, and the legs look lost (B1589).
             float want = pace / Quick, at = want < jog ? Mathf.Lerp(slow, jog, Mathf.InverseLerp(1.9f, 2.5f, pace)) : Mathf.Min(want, fast);
-            float rate = pace < 0.15f ? 1f : Mathf.Clamp(pace / at, 0.55f, 2.2f);
+            // How fast the ground passes under a planted foot: a little less than the body travels in the running clips (measured
+            // in Blender), so the steps quicken by that much and the feet stay put.
+            float plantedJog = girl ? 2.17f : 2.44f, plantedFast = girl ? 4.09f : 5.07f;
+            float planted = at <= jog ? Mathf.Lerp(slow, plantedJog, Mathf.InverseLerp(slow, jog, at)) : Mathf.Lerp(plantedJog, plantedFast, Mathf.InverseLerp(jog, fast, at));
+            float rate = pace < 0.15f ? 1f : Mathf.Clamp(pace / planted, 0.55f, 2.2f);
             if (d.airborne) rate *= 0.35f;
             anim.SetFloat(PaceId, pace < 0.15f ? 0f : at);
             anim.SetFloat(MoveRateId, d.speed < -0.2f ? -rate : rate);
@@ -195,6 +237,10 @@ namespace Ranch
             Vector3 right = fig.right, fwd = fig.forward;
             if (seated > 0.001f && d.sitting) Sit(d);
             if (swim > 0.001f) { Swim(d, dt); return; }
+            if (!d.sitting)
+            {
+                Straighten(calfL, footL, acrossL, 1f - seated); Straighten(calfR, footR, acrossR, 1f - seated);
+            }
             if (air > 0.001f)
             {
                 // Going up the knees come forward, one more than the other, and the arms lift; coming down the legs
