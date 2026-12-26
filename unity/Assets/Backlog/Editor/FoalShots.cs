@@ -111,7 +111,15 @@ namespace Backlog.EditorTools
                     made.Add(Horse(b, 0, Ground(mid + right * 4.0f), face, 0f));
                     cam.transform.position = Ground(mid) - fwd * 8.6f + Vector3.up * 1.5f;
                     cam.transform.LookAt(Ground(mid) + Vector3.up * 0.9f);
-                    render(cam, Path.Combine(dir, $"foal-parents-{a.Replace(" ", "").ToLowerInvariant()}-{b.Replace(" ", "").ToLowerInvariant()}.png"));
+                    string file = $"foal-parents-{a.Replace(" ", "").ToLowerInvariant()}-{b.Replace(" ", "").ToLowerInvariant()}";
+                    render(cam, Path.Combine(dir, file + ".png"));
+                    // The same with the ground drawn to the pixel: shows whether hooves that seem to hang in the air
+                    // stand on the real ground, drawn too low by the terrain's coarse mesh.
+                    var lands = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
+                    var was = Array.ConvertAll(lands, t => t.heightmapPixelError);
+                    foreach (var t in lands) t.heightmapPixelError = 1f;
+                    render(cam, Path.Combine(dir, file + "-fineground.png"));
+                    for (int i = 0; i < lands.Length; i++) lands[i].heightmapPixelError = was[i];
                     Debug.Log($"[Backlog] foal parents: {a} {ca} x {b} {cb} = {string.Join("/", genes.Looks())}, genes {genes}, wears {wears} coat {coat}");
                 }
                 finally { foreach (var g in made) if (g != null) UnityEngine.Object.DestroyImmediate(g); }
@@ -198,7 +206,8 @@ namespace Backlog.EditorTools
             go.transform.localScale = Vector3.one * full * size;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
             var h = go.GetComponent<RanchHorse>();
-            if (h != null) { h.ApplyCoat(); h.SetTack(false); }
+            // Not wild: HorseDealer.Template looks through the wild horses, and must not find this copy.
+            if (h != null) { h.wild = false; h.ApplyCoat(); h.SetTack(false); }
             return go;
         }
     }
