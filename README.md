@@ -593,7 +593,7 @@ This is where each point stands:
 | 19 | Shows at places on the map | Built |
 | 20 | One daily favor per townsperson | Built |
 | 21 | Up to 50 levels | Built |
-| 22 | Breeding better horses costs more | Built (foals mix their parents' talents and looks) |
+| 22 | Breeding better horses costs more | Built (foals mix their parents' talents and looks, every foal is different, and every horse keeps a family record) |
 | 23 | Map unlocks as you explore | Built (fog of war) |
 | 24 | Forests, cave, mine, beaches, town, farms | Built (no apartments, by the user's rule) |
 | 25 | Farm crops that grow | Built |
@@ -820,12 +820,17 @@ Use those only for testing a branch.
   - You are told two game hours before, so you can go to the stall and watch.
   - The mare lies down in the straw, the newborn appears behind her, and it finds its feet on the third try and goes to nurse.
   - If you sleep through it, the foal is standing beside its mother in the morning.
-  - Foals look like both parents: the coat follows real coat genes (two chestnuts always have a chestnut foal), often with a parent's own markings, and size, barrel, neck and legs fall between the two breeds.
+  - Foals look like both parents: the coat follows real coat genes (two chestnuts always have a chestnut foal), and size, barrel, neck and legs fall between the two breeds.
+  - No two foals look the same, even from the same two parents: each has its own white on the face and on each leg, its own shade of coat and mane, its own pinto patches or Appaloosa spots, and its own build.
+  - How much white a foal has follows its parents.
   - It stays a foal for 2 game days, with long legs and a big head, beside its mother.
   - In those days it needs extra care on its own care button: milk about twice a day, a daily check and fresh straw.
   - A well-kept foal grows up a little more talented.
   - Then it is grown, can be ridden, and moves to a free stall, or lives out in the pasture until one is free.
   - Its talents mix its parents', with a little luck either way.
+- **Family records**: press Family beside a horse in the Horses list to see its mother, father, grandparents and every foal it has had.
+  - The record stays when a horse is sold, and a relative's name opens that horse's own page.
+  - A horse you bought, tamed or started with begins its own line, because its parents aren't known.
 - **Wild herds** of 5 to 10 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
   - A herd of eight lives out on Wild Horse Flats and drifts across it; it is put down only once its land has loaded, so it costs no memory while you are far away.
   - Stroke one about ten times and it trusts you; feeding it gets you there sooner: hay or grain from your arms or your bag (the hay flakes and grain scoops you pack at the barn), and a treat most of all.

@@ -56,6 +56,9 @@ namespace Backlog.EditorTools
             try { Parents(dir, cam, player, render); }
             catch (Exception e) { Debug.LogWarning("[Backlog] foal parents stills failed: " + e); }
             finally { cam.transform.SetPositionAndRotation(keepPos, keepRot); }
+            try { Siblings(dir, cam, player, render); }
+            catch (Exception e) { Debug.LogWarning("[Backlog] foal siblings stills failed: " + e); }
+            finally { cam.transform.SetPositionAndRotation(keepPos, keepRot); FoalMarks.Done(); }
             float fov = cam.fieldOfView;
             try { Birth(dir, cam, render); }
             catch (Exception e) { Debug.LogWarning("[Backlog] foal birth stills failed: " + e); }
@@ -63,15 +66,16 @@ namespace Backlog.EditorTools
         }
 
         /// <summary>A copy of a breed in one of its coats; or a foal of two: that breed blended half way to another.</summary>
-        static GameObject Horse(string breed, int coat, Vector3 at, Quaternion rot, float young, string other = null, string wears = null)
+        static GameObject Horse(string breed, int coat, Vector3 at, Quaternion rot, float young, string other = null, string wears = null, FoalMarks marks = null, FoalGenes genes = null, string name = null)
         {
             var src = HorseDealer.Template(breed);
             if (src == null) { Debug.LogWarning("[Backlog] no herd horse for " + breed); return null; }
             var go = Copy(src, at, rot, 1f);
+            if (name != null) go.name = name;
             var h = go.GetComponent<RanchHorse>();
-            if (other != null) go.transform.localScale *= FoalLooks.Blend(h, other, 0.5f);
+            if (other != null) go.transform.localScale *= FoalLooks.Blend(h, other, 0.5f, marks?.shape);
             go.transform.localScale *= Mathf.Lerp(1f, Breeding.BornSize, young);
-            if (wears == null || !FoalLooks.Wear(h, wears, coat, other != null)) h.coatIndex = coat;
+            if (wears == null || !FoalLooks.Wear(h, wears, coat, other != null, marks, genes)) h.coatIndex = coat;
             h.ApplyCoat();
             h.SetTack(false);
             var hb = go.GetComponent<Breeds.HorseBreed>();
@@ -137,6 +141,54 @@ namespace Backlog.EditorTools
                 var line = new System.Text.StringBuilder();
                 foreach (var kv in count) line.Append($" {kv.Key} {kv.Value / 4f:0}%");
                 Debug.Log($"[Backlog] foal coats, {x} x {y}:{line}");
+            }
+        }
+
+        /// <summary>Five foals of the same two parents, grown and newborn (B1532): each must look like itself. Made the
+        /// way Breeding.Born makes them, one after the other.</summary>
+        static void Siblings(string dir, Camera cam, RanchPlayer player, Action<Camera, string> render)
+        {
+            var pairs = new[] { ("Quarter Horse", "sorrel", "Morgan", "bay"), ("Mustang", "pinto", "Quarter Horse", "bay"), ("Appaloosa", "blanket", "Arabian", "bay") };
+            Vector3 fwd = player.transform.forward, right = player.transform.right;
+            foreach (var (a, ca, b, cb) in pairs)
+            {
+                if (HorseDealer.Template(a) == null || HorseDealer.Template(b) == null) { Debug.LogWarning($"[Backlog] foal siblings: no {a} or {b}"); continue; }
+                string file = $"foal-siblings-{a.Replace(" ", "").ToLowerInvariant()}-{b.Replace(" ", "").ToLowerInvariant()}";
+                var before = new System.Collections.Generic.List<FoalMarks>();
+                var made = new System.Collections.Generic.List<GameObject>();
+                try
+                {
+                    var foals = new System.Collections.Generic.List<(string breed, string other, string wears, int coat, FoalMarks marks, FoalGenes genes)>();
+                    for (int i = 0; i < 5; i++)
+                    {
+                        var rng = new System.Random(FoalGenes.Seed(file + i));
+                        var genes = FoalGenes.Cross(FoalGenes.FromCoat(ca, a, "dam"), FoalGenes.FromCoat(cb, b, "sire"), rng);
+                        if (!genes.Solid().Pick(a, ca, b, cb, rng, out string wears, out int coat)) { wears = a; coat = 0; }
+                        var marks = FoalMarks.Make(FoalMarks.WhiteOf(a, ca), FoalMarks.WhiteOf(b, cb), genes, Breeds.BreedCatalog.Find(wears).coats[coat].Hair, rng, before);
+                        before.Add(marks);
+                        bool first = rng.Next(2) == 0;
+                        foals.Add((first ? a : b, first ? b : a, wears, coat, marks, genes));
+                        Debug.Log($"[Backlog] {file} {i + 1}: {genes.Looks()[0]}, {marks.Words()}, wears {wears} {coat}, marks {marks}");
+                        if (FoalMarks.Parse(marks.ToString())?.ToString() != marks.ToString()) Debug.LogError("[Backlog] foal marks don't read back as they were kept: " + marks);
+                    }
+                    foreach (bool grown in new[] { true, false })
+                    {
+                        foreach (var g in made) if (g != null) UnityEngine.Object.DestroyImmediate(g);
+                        made.Clear();
+                        float gap = grown ? 2.1f : 1.4f;
+                        Vector3 mid = player.transform.position + fwd * 8f;
+                        Quaternion face = Quaternion.LookRotation(right * 0.72f - fwd * 0.7f, Vector3.up);
+                        for (int i = 0; i < foals.Count; i++)
+                        {
+                            var f = foals[i];
+                            made.Add(Horse(f.breed, f.coat, Ground(mid + right * (gap * (i - 2))), face, grown ? 0f : 1f, f.other, f.wears, f.marks, f.genes, "FoalShotSibling" + i));
+                        }
+                        cam.transform.position = Ground(mid) - fwd * (grown ? 8.4f : 5.2f) + Vector3.up * (grown ? 1.6f : 1.15f);
+                        cam.transform.LookAt(Ground(mid) + Vector3.up * (grown ? 0.9f : 0.5f));
+                        render(cam, Path.Combine(dir, file + (grown ? "" : "-newborn") + ".png"));
+                    }
+                }
+                finally { foreach (var g in made) if (g != null) UnityEngine.Object.DestroyImmediate(g); }
             }
         }
 
