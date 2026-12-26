@@ -83,9 +83,9 @@ def cuffs(P, T, w, cloth, uv, trim, buttons, button):
         button(buttons, G[3, j] + up * 0.009 + out * 0.0005, out, 0.0048)
 
 
-def coat(P, T, UV, tag, cloth, uv, uv_at, coat, buttons, button, gorge, lift=0.0):
+def coat(P, T, UV, tag, cloth, uv, uv_at, coat, buttons, button, gorge, lift=0.0, rise=0.012):
     """Lapels rolled out of the V, the front edge that closes over the other side, and its buttons. gorge is how far
-    up the V the lapels end, under the collar. Returns the V: its edge, bottom and top."""
+    up the V the lapels end, under the collar, and rise how much higher their outer point is. Returns the V: its edge, bottom and top."""
     seen, dots = mask(f'coat_open_{tag}.png'), mask(f'coat_buttons_{tag}.png')
     H, W = seen.shape
 
@@ -143,7 +143,7 @@ def coat(P, T, UV, tag, cloth, uv, uv_at, coat, buttons, button, gorge, lift=0.0
             wide = 0.005 + 0.065 * ease(0.08 + s * 1.15) * (0.72 + 0.28 * s)
             for j, c in enumerate(np.linspace(0, 1, B)):
                 gap = 0.0035 + lift + 0.005 * (1 - c) ** 2 * ease(s / 0.15) + (0.0014 if side > 0 else 0.0)
-                G[i, j] = lay(x0 + side * wide * c, z0 + 0.012 * c * s, gap)
+                G[i, j] = lay(x0 + side * wide * c, z0 + rise * c * s, gap)
                 U[i, j] = uv(s * 0.2, 0.012 + wide * c)
         for _ in range(3):
             G[1:-1] = (G[:-2] + 2 * G[1:-1] + G[2:]) / 4
