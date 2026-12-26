@@ -165,6 +165,14 @@ for tag in ('F', 'M'):
     # shirts
     btn = load(src[f'Shirt_Button{tag}']['diffuseTexture']).convert('RGB'); btn = fit(btn, 1024)
     sh = shading(btn, blur=5, mean_to=0.95); h, w = sh.shape
+    # Both free shirts come painted (the girl's with pinstripes; the boy's as a tee with a round logo and bright bands
+    # down the arms), which showed through the checks. Plain cloth instead, with a fine twill and, on the girl's, the
+    # soft shade of the folds from the model's own shadow map. Her buttons are real ones (make_collar.py).
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    sh = 0.9 + 0.02 * np.sin((x + y) * 2 * np.pi / 3.2)
+    if tag == 'F':
+        ao = src[f'Shirt_Button{tag}']['diffuseTexture'].replace('_diffuse', '_ao')
+        sh = sh * np.clip(shading(fit(load(ao), 1024), blur=1.5) ** 0.7, 0.25, 1.1)
     for kind, mname in (('red', 'M_Shirt_RedPlaid'), ('blue', 'M_Shirt_BluePlaid')):
         arr = plaid(w, h, kind, 22 if tag == 'F' else 34) * sh[..., None]
         mats[mname] = {'base': save_rgb(arr, f'{P}{mname[2:]}_col.jpg'), 'normal': nrm(f'Shirt_Button{tag}'), 'smoothness': 0.18}

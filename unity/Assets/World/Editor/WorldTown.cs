@@ -21,6 +21,7 @@ namespace World.EditorTools
         const string Data = Root + "/Data";
         const string Tex = Art + "/Textures/Town/";
         const string RanchTex = "Assets/Ranch/Art/Textures/";
+        const string DiveTex = "Assets/Economy/Art/Textures/";
         const string RanchPrefabs = "Assets/Ranch/Generated/Prefabs/";
         const int SignCols = 4, SignRows = 50;   // build_town_art.sign_atlas: names past 160 had no cell (Dec 25, 2026)
 
@@ -154,10 +155,19 @@ namespace World.EditorTools
             { "m_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", C(0.62f, 0.86f, 0.80f), 0.2f) },
             { "m_shell", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.86f, 0.80f), 0.62f) },
             { "m_mosaic", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", C(0.45f, 0.82f, 0.88f), 0.35f) },
+            { "m_scale", new Spec(Tex + "mer_scale_diff.jpg", Tex + "mer_scale_nor.jpg", C(0.86f, 1f, 1f), 0.38f) },   // the domes' scale tiles (B1569, Tools/world/mer_tiles.py)
             { "m_glow", new Spec(null, null, C(0.55f, 1f, 0.92f), 0.6f, 0f, 2.2f) },
             { "m_quartz", new Spec(null, null, C(0.80f, 0.90f, 0.96f), 0.9f, 0f, 0.75f) },
             { "m_fish", new Spec(null, null, C(0.70f, 0.78f, 0.80f), 0.8f, 0.6f) },          // silvery fish in the sea city (B670)  // cave crystals (B524)
             { "m_kelp", new Spec(null, null, C(0.16f, 0.30f, 0.10f), 0.25f) },
+            // the city's coral heads and kelp (B1569, Tools/world/build_mer_life.py), on the dive reefs' textures; blue water
+            // swallows red, so the corals give some of their own color back
+            { "m_reef_rose", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1f, 0.40f, 0.36f), 0.12f, 0f, 0.38f) },
+            { "m_reef_ochre", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1f, 0.62f, 0.30f), 0.12f, 0f, 0.24f) },
+            { "m_brain", new Spec(DiveTex + "dive_brain_diff.jpg", DiveTex + "dive_brain_nor.jpg", C(0.80f, 0.62f, 0.42f), 0.12f, 0f, 0.18f) },
+            { "m_reefrock", new Spec(DiveTex + "dive_rock_diff.jpg", DiveTex + "dive_rock_nor.jpg", Color.white, 0.12f) },
+            { "m_kelpleaf", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(1.3f, 0.92f, 0.42f), 0.3f) },          // no glow: a glowing material does not sway with its stem in the bright look
+            { "m_kelpstem", new Spec(null, null, C(0.30f, 0.27f, 0.10f), 0.3f) },
             // the Sunken Ship (B1536, Tools/world/build_wreck.py)
             { "w_wood", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
             { "w_dark", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.74f, 0.71f, 0.68f)) },
@@ -176,6 +186,7 @@ namespace World.EditorTools
             { "t_galv", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
             { "t_stockwater", new Spec(null, null, C(0.13f, 0.18f, 0.16f), 0.9f) },           // dark still water in a stock tank
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
+            { "t_paint_yellow", new Spec(null, null, C(0.84f, 0.63f, 0.12f), 0.12f) },   // road and floor markings, matte
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
             // Standing Stones, headstones and the altar stone (B1023): Poly Haven rock_boulder_dry, CC0
@@ -716,7 +727,7 @@ namespace World.EditorTools
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
-            if (key == "m_kelp" || key == "t_dunegrass" || key == "t_ruingrass")
+            if (key == "m_kelp" || key == "m_kelpleaf" || key == "t_dunegrass" || key == "t_ruingrass")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;
@@ -758,6 +769,7 @@ namespace World.EditorTools
             {
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", s.tint * s.emit);
+                if ((key.StartsWith("m_reef") || key == "m_brain") && t != null) m.SetTexture("_EmissionMap", t);   // polyps and ridges keep their shade
                 if (key == "t_stained" && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the panes
                 if (key.StartsWith("g_flame") && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the painted flame
                 if (key == "g_embers")
@@ -826,6 +838,9 @@ namespace World.EditorTools
                             vlg.SetLODs(new[] { new LOD(0.02f, new Renderer[] { vr }) });
                             vlg.RecalculateBounds();
                         }
+                    // The sea city's coral and kelp (B1569): 150 of them, not drawn once the murk has swallowed them
+                    // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
+                    if (model == "Coral" || model == "Kelp") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, model == "Kelp" ? 0.04f : 0.028f);
                     if (model == "Campfire") inst.AddComponent<CampfireFlames>().Bake();       // the flames move (B1101)
                     if (model == "Windmill")
                     {

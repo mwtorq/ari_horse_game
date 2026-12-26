@@ -336,9 +336,23 @@ namespace World.EditorTools
                         float patch = Mathf.PerlinNoise(hc * 0.11f + 13.1f, hr * 0.11f + 57.7f);
                         float bare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.4f, t));
                         float wRed = ruddyHere * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.25f, t)) * Mathf.Lerp(0.8f, 1f, patch);
+                        // One ground or the other, along a broken line: far away an even mix of sand and red rock is drawn
+                        // as its average, tan peaks beside red ones.
+                        wRed = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.6f, wRed + 0.2f * (patch - 0.5f)));
                         float cover = snow * Mathf.Max(drift, rise.ContainsKey(hr * N + hc) ? 1f : 0f);
                         float crags = bare * 0.65f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 0.72f, patch));
-                        float wGray = Mathf.Lerp(bare * Mathf.Lerp(0.45f, 1f, patch) * (1f - ruddyHere), cover * crags, snow);
+                        // Grass holds the gentle ground at the foot and rock starts where it turns steep, along a broken line of
+                        // small tongues. Mixed evenly over the slope the two were a soft green blur at the foot of the cliffs.
+                        float stone = 0f;
+                        if (rise.ContainsKey(hr * N + hc))
+                        {
+                            int up = Mathf.Min(N - 1, hr + 2), down = Mathf.Max(0, hr - 2), right = Mathf.Min(N - 1, hc + 2), leftward = Mathf.Max(0, hc - 2);
+                            float gx = (H(hr, right) - H(hr, leftward)) / ((right - leftward) * d), gz = (H(up, hc) - H(down, hc)) / ((up - down) * d);
+                            float steepness = Mathf.InverseLerp(0.35f, 1.05f, Mathf.Sqrt(gx * gx + gz * gz));      // 19 to 46 degrees
+                            float tongue = 0.35f * (Mathf.PerlinNoise(hc * 0.37f + 41.3f, hr * 0.37f + 7.9f) - 0.5f);
+                            stone = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.38f, 0.62f, Mathf.Max(steepness, Mathf.InverseLerp(0.35f, 0.65f, t)) + tongue));
+                        }
+                        float wGray = Mathf.Lerp(stone * (1f - ruddyHere), cover * crags, snow);
                         float wWhite = cover * (1f - crags);
                         int g = (r * S + c) * L;
                         float sum = 0f;
@@ -499,6 +513,20 @@ namespace World.EditorTools
         static float[] treeData;
         static WorldGrass grassGrower;
 
+        [Serializable] class PlateAt { public string m; public float x, z; }
+        [Serializable] class PlateFile { public PlateAt[] props; }
+
+        /// <summary>The centers of the city's street plates, so the parks' grass doesn't grow through the road.</summary>
+        static Vector2[] StreetPlates()
+        {
+            string json = Path.GetFullPath(Data + "/props.json");
+            if (!File.Exists(json)) return new Vector2[0];
+            var plates = JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props
+                .Where(p => p.m == "CityBlock").Select(p => new Vector2(p.x, p.z)).ToArray();
+            Debug.Log($"[World] grass kept off {plates.Length} street plates");
+            return plates;
+        }
+
         static WorldGrass AddGrass(Transform holder)
         {
             var g = holder.gameObject.AddComponent<WorldGrass>();
@@ -506,6 +534,7 @@ namespace World.EditorTools
             g.prototypes = names.Select(n => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Ranch/Generated/Prefabs/{n}.prefab"))
                 .Where(p => p != null).ToArray();
             g.sizes = new[] { new Vector4(0.85f, 1.35f, 0.7f, 1.25f), new Vector4(0.8f, 1.3f, 0.65f, 1.2f), new Vector4(0.8f, 1.2f, 0.75f, 1.15f) };
+            g.streetPlates = StreetPlates();
             if (g.prototypes.Length < names.Length) Debug.LogWarning("[World] ranch grass prefabs missing; found " + g.prototypes.Length);
             return g;
         }
@@ -1015,6 +1044,17 @@ namespace World.EditorTools
                     ("world-city-obstower", new Vector2(3384.0f, 3382.0f), new Vector2(3376.0f, 3408.0f), 2.5f),
                     ("world-city-dept-store", new Vector2(3620.0f, 3170.0f), new Vector2(3599.0f, 3146.0f), 2.2f),   // B1600: awnings and shop windows
                     ("world-city-station-front", new Vector2(3922.0f, 3164.0f), new Vector2(3900.0f, 3138.0f), 3.0f),   // B1604: four big buildings from the street
+                    ("world-city-station-train", new Vector2(3920.0f, 3101.6f), new Vector2(3902.0f, 3112.0f), 3.0f),   // B1618: the train at platform one
+                    ("world-city-tvtower", new Vector2(2794.0f, 3758.0f), new Vector2(2784.0f, 3784.0f), 3.0f),   // B1621
+                    ("world-city-hospital-back", new Vector2(3722.0f, 2938.0f), new Vector2(3746.0f, 2964.0f), 4.0f),
+                    ("world-city-horse-plaza", new Vector2(3140.0f, 3088.0f), new Vector2(3154.0f, 3054.0f), 3.0f),   // B1622
+                    ("world-city-wheel-foot", new Vector2(3806.0f, 3764.0f), new Vector2(3820.0f, 3794.0f), 3.5f),   // B1622
+                    ("world-city-cinema-back", new Vector2(3544.0f, 2932.0f), new Vector2(3524.0f, 2964.0f), 6.0f),   // B1622
+                    ("world-city-aquarium-back", new Vector2(3944.0f, 3766.0f), new Vector2(3968.0f, 3734.0f), 5.0f),   // B1622
+                    ("world-city-carousel-plaza", new Vector2(3614.0f, 3767.0f), new Vector2(3599.0f, 3794.0f), 4.0f),   // B1625
+                    ("world-city-bandshell-back", new Vector2(3695.0f, 3690.0f), new Vector2(3709.0f, 3673.0f), 3.5f),   // B1625
+                    ("world-city-science-back", new Vector2(4165.0f, 3763.0f), new Vector2(4190.0f, 3738.0f), 5.0f),   // B1625
+                    ("world-city-station-platform", new Vector2(3884.0f, 3114.6f), new Vector2(3908.0f, 3109.5f), 2.8f),
                     ("world-city-mall-front", new Vector2(4010.0f, 3888.0f), new Vector2(4034.0f, 3922.0f), 3.0f),
                     ("world-city-convention", new Vector2(4146.0f, 3324.0f), new Vector2(4116.0f, 3298.0f), 3.0f),
                     ("world-city-observatory", new Vector2(2766.0f, 4050.0f), new Vector2(2784.0f, 4084.0f), 6.0f),   // B1609
@@ -1054,7 +1094,6 @@ namespace World.EditorTools
                     ("world-city-canal-bank", new Vector2(3101.0f, 3290.0f), new Vector2(3080.0f, 3274.0f), 2.6f),
                     ("world-city-liberty-tower", new Vector2(3413.0f, 3475.0f), new Vector2(3376.0f, 3350.0f), 28.0f),
                     ("world-city-zoo", new Vector2(2673.0f, 3795.0f), new Vector2(2673.0f, 3905.0f), 14.0f),
-                    ("world-city-horse-plaza", new Vector2(3154.0f, 3105.0f), new Vector2(3154.0f, 3054.0f), 2.0f),
                     ("world-city-old-town", new Vector2(3117.0f, 3017.0f), new Vector2(3117.0f, 3200.0f), 2.0f),
                     ("world-city-wheel", new Vector2(3820.0f, 3725.0f), new Vector2(3820.0f, 3794.0f), 2.0f),
                     ("world-city-steps-library", new Vector2(3605.0f, 3619.1f), new Vector2(3598.0f, 3635.1f), 1.8f),   // front steps and doors (B1073)
@@ -1074,6 +1113,10 @@ namespace World.EditorTools
                     ("world-lm-inside-stadium", new Vector2(4088.0f, 3523.0f), new Vector2(4078.0f, 3507.0f), 1.8f),   // B1521
                     ("world-lm-inside-market-hall", new Vector2(3242.0f, 3205.0f), new Vector2(3249.0f, 3210.0f), 1.9f),   // B1522
                     ("world-lm-inside-convention", new Vector2(4136.0f, 3289.0f), new Vector2(4133.0f, 3281.0f), 1.9f),   // B1523
+                    ("world-lm-inside-convention-hall", new Vector2(4102.0f, 3285.5f), new Vector2(4122.0f, 3268.0f), 2.6f),   // B1626
+                    ("world-lm-inside-bus-counter", new Vector2(3970.0f, 3111.0f), new Vector2(3958.0f, 3102.0f), 1.9f),   // B1629
+                    ("world-lm-inside-apartments", new Vector2(2946.0f, 3415.0f), new Vector2(2941.5f, 3427.0f), 1.8f),   // B1630
+                    ("world-lm-inside-fire-lockers", new Vector2(3232.4f, 3503.0f), new Vector2(3219.0f, 3510.0f), 1.8f),   // B1627
                     ("world-lm-inside-science", new Vector2(4170.0f, 3721.0f), new Vector2(4195.0f, 3730.0f), 2.0f),   // B1518
                     ("world-lm-inside-hospital-ward", new Vector2(3727.0f, 2979.4f), new Vector2(3738.0f, 2975.2f), 1.9f),   // B1487
                     ("world-lm-inside-cathedral", new Vector2(3302.0f, 3560.0f), new Vector2(3302.0f, 3570.0f), 1.9f),
@@ -1086,6 +1129,14 @@ namespace World.EditorTools
                     ("world-lm-inside-liberty-lobby", new Vector2(3374.0f, 3366.5f), new Vector2(3374.0f, 3356.5f), 1.9f),
                     ("world-lm-inside-sports-center", new Vector2(4244.0f, 3061.0f), new Vector2(4262.0f, 3061.0f), 6.2f),
                     ("world-lm-inside-city-hall", new Vector2(3450.0f, 3499.5f), new Vector2(3450.0f, 3509.5f), 3.0f),
+                    ("world-city-garage-booth", new Vector2(3677.0f, 3159.0f), new Vector2(3684.0f, 3149.0f), 1.8f),
+                    ("world-lm-inside-garage-lift", new Vector2(3656.0f, 3124.0f), new Vector2(3651.0f, 3114.0f), 1.7f),
+                    ("world-lm-inside-hotel-tower", new Vector2(3673.0f, 3411.0f), new Vector2(3670.0f, 3430.0f), 1.8f),
+                    ("world-lm-inside-hotel-desk", new Vector2(3669.0f, 3420.0f), new Vector2(3661.0f, 3426.0f), 1.7f),
+                    ("world-lm-inside-market-stalls", new Vector2(3229.0f, 3203.0f), new Vector2(3234.0f, 3209.0f), 1.8f),
+                    ("world-lm-inside-hotel-dining", new Vector2(3657.0f, 3412.0f), new Vector2(3653.0f, 3432.0f), 1.8f),
+                    ("world-lm-inside-hotel-bar", new Vector2(3687.2f, 3414.0f), new Vector2(3692.5f, 3430.0f), 1.8f),
+                    ("world-lm-inside-arena-cafe", new Vector2(3130.5f, 3810.5f), new Vector2(3121.0f, 3823.0f), 1.7f),
                     ("world-lm-inside-arena-stables", new Vector2(3110.0f, 3809.8f), new Vector2(3110.0f, 3819.8f), 1.9f),
                     ("world-lm-inside-park-cafe", new Vector2(3711.5f, 3566.3f), new Vector2(3711.5f, 3556.3f), 2.5f),
                     ("world-lm-inside-tavern", new Vector2(3133.2f, 3116.0f), new Vector2(3143.2f, 3116.0f), 2.1f),

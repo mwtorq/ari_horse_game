@@ -88,9 +88,13 @@ namespace Theater
             if (meshes == null) return;
             var renderers = new List<Renderer>();
             foreach (var r in rider.GetComponentsInChildren<Renderer>(true))
-                if (System.Array.IndexOf(meshes, r.gameObject.name) >= 0) { renderers.Add(r); materialsWas.Add((r, r.sharedMaterial)); }
+                if (System.Array.IndexOf(meshes, r.gameObject.name) >= 0 && !r.gameObject.name.StartsWith("Trim_")) { renderers.Add(r); materialsWas.Add((r, r.sharedMaterial)); }
             shirtWas = app.shirt;
             app.Set("shirt", coat);
+            // The costume's braid and gold buttons are in its own texture, so the show coat's sewn-on lapels and dark
+            // buttons come off for the act (the next RiderAppearance.Apply puts them back).
+            foreach (var r in rider.GetComponentsInChildren<Renderer>(true))
+                if (r.gameObject.name.StartsWith("Trim_Coat")) r.gameObject.SetActive(false);
             var tex = Resources.Load<Texture2D>("Theater/rider_showcoat_" + (Rider.Headwear.IsBoy(rider) ? "M" : "F") + "_col");
             if (tex == null) return;
             foreach (var r in renderers)

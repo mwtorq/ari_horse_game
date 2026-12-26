@@ -95,6 +95,7 @@ namespace People.EditorTools
                 var app = go.AddComponent<RiderAppearance>();
                 app.options = r.options.Select(o => new OutfitOption
                     { category = o.category, id = o.id, material = o.material, meshes = o.meshes, materialOn = o.materialOn }).ToArray();
+                RiderClothes.WearTrim(go, app);        // collar and buttons on the boy's shirts
                 app.bodyPieces = r.bodyPieces.Select(p => new BodyPiece { name = p.name, hiders = p.hiders }).ToArray();
                 app.conditionalHide = (r.conditionalHide ?? new Cond[0]).Select(c => new ConditionalHide { mesh = c.mesh, by = c.by }).ToArray();
                 app.materials = data.materials.Where(m => m.model == r.model && !RiderClothes.Retired(m.name))
@@ -210,6 +211,9 @@ namespace People.EditorTools
             var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = assetName };
             var col = ToColor(s.color);
             if (s.hairTint) col = new Color(0.33f, 0.21f, 0.13f, 1f); // brown until RiderAppearance tints it
+            // Blue water takes the red out of the light, so deep brown skin read as black in the sea city (B1574): the
+            // merfolk who have it are given that light back.
+            if (s.model.StartsWith("Mer_") && s.name.EndsWith("_Skin") && baseMap != null && baseMap.Contains("african")) col *= new Color(1.6f, 1.45f, 1.35f, 1f);
             m.SetColor("_BaseColor", col);
             var t = Tex(baseMap);
             if (t) m.SetTexture("_BaseMap", t);

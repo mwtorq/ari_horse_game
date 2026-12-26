@@ -21,6 +21,8 @@ namespace Creator.EditorTools
             new[] { "sex=girl", "skin=white", "hair=wavyBob", "hairColor=brown", "shirt=horseSweater", "pants=jeanShorts", "shoes=longWesternBoots" },
             new[] { "sex=boy", "skin=white", "hair=prettyShort", "hairColor=brown", "shirt=redPlaid", "pants=westernJeans", "shoes=longWesternBoots" },
             new[] { "sex=boy", "skin=black", "hair=shortPonytail", "hairColor=black", "shirt=horseTee", "pants=englishJods", "shoes=shortEnglishBoots" },
+            new[] { "sex=boy", "skin=white", "hair=prettyShort", "hairColor=brown", "shirt=navyShowCoat", "pants=englishJods", "shoes=shortEnglishBoots" },
+            new[] { "sex=girl", "skin=white", "hair=ponytail", "hairColor=brown", "shirt=navyShowCoat", "pants=englishJods", "shoes=shortEnglishBoots" },
         };
 
         /// <summary>Direction toward the sun.</summary>
@@ -54,14 +56,22 @@ namespace Creator.EditorTools
                     look.ApplyHorse();
                     look.Player.SeatRider(look.Starter);
                     var ra = look.Player.riderFigure.GetComponent<Animator>();
-                    try { if (ra != null) { ra.Rebind(); ra.SetBool("Riding", true); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); } }
-                    catch (Exception e) { Debug.LogWarning("[Creator] rider pose failed: " + e.Message); }
+                    DrawAsPosed(look.Player.riderFigure.gameObject);
+                    Seat(ra);
                     cam.transform.position = t.position + t.right * 3.9f + Vector3.up * 1.75f + t.forward * 0.9f;
                     cam.transform.LookAt(t.position + Vector3.up * 1.55f);
                     Render(cam, Path.Combine(dir, $"creator-rider-{i + 1}.png"), 1280, 720);
                     cam.transform.position = t.position + t.forward * 3.6f + Vector3.up * 1.9f + t.right * 0.7f;
                     cam.transform.LookAt(t.position + Vector3.up * 1.7f);
                     Render(cam, Path.Combine(dir, $"creator-rider-{i + 1}-front.png"), 1280, 720);
+                    // The shirt in the saddle: the collar and buttons close up, from the front and the side.
+                    cam.transform.position = t.position + t.forward * 1.5f + Vector3.up * 2.35f + t.right * 0.5f;
+                    cam.transform.LookAt(t.position + Vector3.up * 2.15f);
+                    Render(cam, Path.Combine(dir, $"creator-rider-{i + 1}-shirt.png"), 1280, 720);
+                    cam.transform.position = t.position + t.right * 1.5f + Vector3.up * 2.35f + t.forward * 0.6f;
+                    cam.transform.LookAt(t.position + Vector3.up * 2.15f);
+                    Render(cam, Path.Combine(dir, $"creator-rider-{i + 1}-shirt-side.png"), 1280, 720);
+                    UnityEditor.AnimationMode.StopAnimationMode();
                     look.Player.SeatRider(null);
                 }
                 cam.fieldOfView = 38f;
@@ -129,6 +139,31 @@ namespace Creator.EditorTools
             }
         }
 
+        /// <summary>In the editor a skinned mesh keeps the pose it was first drawn in, so a shirt drawn before and the collar
+        /// just put on it were in two different poses, and one sank into the other (build 3213).</summary>
+        static void DrawAsPosed(GameObject fig)
+        {
+            foreach (var r in fig.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.forceMatrixRecalculationPerRender = true;
+        }
+
+        /// <summary>Poses the rider with the riding clip. Animator.Update moves nobody in the editor, so without this the
+        /// rider stood straight-legged in the saddle (same fix as CameraView's ViewShots). The caller ends animation mode.</summary>
+        static void Seat(Animator a)
+        {
+            try
+            {
+                if (a == null || a.runtimeAnimatorController == null) return;
+                AnimationClip sit = null;
+                foreach (var c in a.runtimeAnimatorController.animationClips) if (c != null && c.name.Contains("Sit")) { sit = c; break; }
+                if (sit == null) { Debug.LogWarning("[Creator] no riding clip for the stills"); return; }
+                UnityEditor.AnimationMode.StartAnimationMode();
+                UnityEditor.AnimationMode.BeginSampling();
+                UnityEditor.AnimationMode.SampleAnimationClip(a.gameObject, sit, sit.length * 0.5f);
+                UnityEditor.AnimationMode.EndSampling();
+            }
+            catch (Exception e) { Debug.LogWarning("[Creator] rider pose failed: " + e.Message); }
+        }
+
         /// <summary>Puts on a look and stands the rider on the stage.</summary>
         static GameObject Dress(PlayerLook look, CreatorStage st, string picks)
         {
@@ -137,6 +172,7 @@ namespace Creator.EditorTools
             var fig = look.Figure;
             foreach (var f in new[] { look.riderF, look.riderM }) if (f != null && f != fig) f.SetActive(false);
             st.PlaceFigure(fig);
+            DrawAsPosed(fig);
             var a = fig.GetComponent<Animator>();
             try { if (a != null) { a.Rebind(); a.SetBool("Riding", false); a.Update(0f); a.Update(0.3f); } }
             catch (Exception e) { Debug.LogWarning("[Creator] rider pose failed: " + e.Message); }
@@ -182,6 +218,21 @@ namespace Creator.EditorTools
                     View($"shirt-{shirt}-{sex}", 0f, 1.25f, 2f);
                     View($"shirt-{shirt}-{sex}-side", 60f, 1.25f, 2f);
                 }
+            }
+            // The boy's collar and buttons up close, on other shirts of the same model, and the lapels of the coats and blazers.
+            foreach (string shirt in new[] { "redPlaid", "bluePlaid", "whiteShowShirt", "navyShowCoat", "camelBlazer", "denimJacket" })
+            {
+                Dress(look, st, $"sex=boy skin=white hair=prettyShort hairColor=brown shirt={shirt} pants=westernJeans shoes=longWesternBoots");
+                View($"collar-{shirt}", 0f, 1.45f, 1.1f);
+                View($"collar-{shirt}-side", 50f, 1.45f, 1.1f);
+                View($"collar-{shirt}-whole", 20f, 1.2f, 2f);      // cuffs and hem
+            }
+            foreach (string shirt in new[] { "redPlaid", "bluePlaid", "whiteShowShirt", "navyShowCoat", "camelBlazer", "denimJacket" })
+            {
+                Dress(look, st, $"sex=girl skin=white hair=ponytail hairColor=brown shirt={shirt} pants=westernJeans shoes=longWesternBoots");
+                View($"buttons-{shirt}", 0f, 1.3f, 1.4f);
+                View($"buttons-{shirt}-side", 40f, 1.3f, 1.4f);
+                View($"buttons-{shirt}-whole", 20f, 1.1f, 2f);
             }
             foreach (var k in new[] { "sex", "skin", "hair", "hairColor", "shirt", "pants", "shoes" }) CreatorLook.Set(k, "");
         }
