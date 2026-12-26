@@ -1699,14 +1699,15 @@ namespace World.EditorTools
                 if (!roofed) return false;
                 roofedAnywhere = true;
                 int walls = 0;
-                // A wall fills the view to that side: two of three rays 24 degrees apart in all must meet it. One ray each way
-                // also met porch posts, and Trapper's Cabin passed from between them with its doorway closed (B1642).
+                // A wall fills the view to that side: all three rays, 24 degrees apart in all, must meet it. With one or two of
+                // three, the log ends and posts of an open porch counted as walls, and Trapper's Cabin passed from its porch
+                // with the doorway closed (B1642).
                 foreach (var dir in new[] { fwd, -fwd, side, -side })
                 {
                     int met = 0;
                     for (int turn = -1; turn <= 1; turn++)
                         if (Physics.Raycast(p, Quaternion.Euler(0f, 12f * turn, 0f) * dir, out RaycastHit w, 80f, ~0, QueryTriggerInteraction.Ignore) && own.Contains(w.collider)) met++;
-                    if (met >= 2) walls++;
+                    if (met == 3) walls++;
                 }
                 return walls >= 3;
             }
