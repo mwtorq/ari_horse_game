@@ -1462,6 +1462,16 @@
   },
   {
    "model": "LmCourthouse",
+   "text": "COURTHOUSE",
+   "ink": "g_black",
+   "back": "t_plaster",
+   "hgt": 0.7,
+   "turned": false,
+   "blocked": false,
+   "contrast": 8.88
+  },
+  {
+   "model": "LmCourthouse",
    "text": "DEEDS",
    "ink": "g_gold",
    "back": "t_wood_old",
@@ -1889,6 +1899,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 10.58
+  },
+  {
+   "model": "LmLibrary",
+   "text": "PUBLIC LIBRARY",
+   "ink": "g_black",
+   "back": "t_plaster",
+   "hgt": 0.56,
+   "turned": false,
+   "blocked": false,
+   "contrast": 8.88
   },
   {
    "model": "LmLibrary",
@@ -2522,6 +2542,16 @@
   },
   {
    "model": "LmMuseum",
+   "text": "CITY MUSEUM",
+   "ink": "g_black",
+   "back": "t_ashlar",
+   "hgt": 0.74,
+   "turned": false,
+   "blocked": false,
+   "contrast": 11.03
+  },
+  {
+   "model": "LmMuseum",
    "text": "FOSSILS",
    "ink": "g_black",
    "back": "t_goldleaf",
@@ -2709,6 +2739,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 10.58
+  },
+  {
+   "model": "LmPolice",
+   "text": "POLICE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.6,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
   },
   {
    "model": "LmPolice",
