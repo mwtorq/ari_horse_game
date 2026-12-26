@@ -682,6 +682,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:18 PM:** Mer-horses can be bought underwater for 2000 to 2500 coins, much more than other horses (B1537).
 - **Dec 25, 7:18 PM:** Mer-horses can also be tamed, but only after special treats have grown the bond (B1537).
 - **Dec 25, 7:18 PM:** Mer-horses are very fast swimmers (B1537).
+- **Dec 25 (B1537, the thread's picks within the user's ask):** the Kelp Stables sell mer treats to everyone, so the first taming has a source, while Mary still sells them only once you own a mer-horse;
+  the mer-horses for sale cost 2,000, 2,250 and 2,500 coins by color;
+  a full bond takes ten mer treats;
+  and a mer-horse gallops at about 38 mph under the sea.
 
 ## 11. Shows, championships and prizes
 
