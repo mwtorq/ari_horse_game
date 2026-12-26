@@ -16,7 +16,7 @@ from mathutils import Matrix, Vector, noise
 RUIN_MODELS = ["RuinWall", "RuinWallB", "RuinWallC", "RuinTower"]
 GROUND = 0.3
 STEP = 0.28                                                                        # mesh spacing along and up a wall
-UV_M = {"t_stone": 3.0, "t_menhir": 2.2}
+UV_M = {"t_stone": 3.0, "t_stone_moss": 3.0, "t_stone_stained": 3.0, "t_menhir": 2.2}
 
 
 def _n(x, y, z, seed, f=1.0):
@@ -210,9 +210,65 @@ def _ivy(m, cards, rng, spots, thick, bend):
             cards.append((rng.randrange(4), rng.random() < 0.5))
 
 
-def _finish(m, cards):
+def _tufts(m, rng, spots, bend):
+    """Grass that took root in the crumbled tops and along the foot: a few thin blades to a tuft. spots = [(x, y, z, height)]."""
+    li = m.slot("t_ruingrass")
+    for x, y, z, h in spots:
+        for _ in range(9):
+            a, w = rng.uniform(0, 2 * math.pi), rng.uniform(0.012, 0.022)
+            r0, tall = rng.uniform(0, 0.13), h * rng.uniform(0.55, 1.1)
+            b = Vector(bend(x + r0 * math.cos(a), y + r0 * math.sin(a), z - 0.06))
+            out = Vector((math.cos(a), math.sin(a), 0))
+            side = Vector((-math.sin(a), math.cos(a), 0)) * w
+            mid = b + Vector((0, 0, 0.06 + tall * 0.6)) + out * tall * 0.14
+            tip = b + Vector((0, 0, 0.06 + tall)) + out * tall * rng.uniform(0.3, 0.6)
+            v = [m.bm.verts.new(q) for q in (b - side, b + side, mid + side * 0.7, mid - side * 0.7, tip)]
+            for f in (m.bm.faces.new((v[0], v[1], v[2], v[3])), m.bm.faces.new((v[3], v[2], v[4]))):
+                f.material_index = li
+
+
+def _green(m, rng, x0, x1, top, thick, bend, crest=1.0, foot=1.0, clear=()):
+    """Tufts on the broken top and at the foot of a wall; clear = [(center, half width)] keeps doorways open."""
+    spots = []
+    for _ in range(int((x1 - x0) * 2.2 * crest)):
+        x = rng.uniform(x0 + 0.3, x1 - 0.3)
+        spots.append((x, rng.uniform(-0.36, 0.36) * thick, min(top(x - 0.1), top(x), top(x + 0.1)), rng.uniform(0.18, 0.4)))
+    for _ in range(int((x1 - x0) * 4.5 * foot)):
+        x = rng.uniform(x0, x1)
+        if any(abs(x - c) < w for c, w in clear):
+            continue
+        spots.append((x, rng.choice((-1, 1)) * (thick / 2 + 0.2 + abs(rng.gauss(0, 0.14))), GROUND, rng.uniform(0.2, 0.5)))
+    _tufts(m, rng, spots, bend)
+
+
+def _weather(ob, seed):
+    """Give the plain wall faces their weather: moss low down, on ledges and in damp patches; rain stains and lichen in
+    others. All three share one set of stones, so the change from one to the next does not show as an edge."""
+    me = ob.data
+    names = [x.name for x in me.materials]
+    if "t_stone" not in names:
+        return
+    import bpy
+    idx = {"t_stone": names.index("t_stone")}
+    for n in ("t_stone_moss", "t_stone_stained"):
+        me.materials.append(bpy.data.materials.get(n) or bpy.data.materials.new(n))
+        idx[n] = len(me.materials) - 1
+    for p in me.polygons:
+        if p.material_index != idx["t_stone"]:
+            continue
+        c = p.center
+        damp = 0.9 * _n(c.x, c.y, c.z, seed + 40, 0.35) + 0.5 * _n(c.x, c.y, c.z, seed + 50, 1.3)
+        low = max(0.0, 1 - (c.z - GROUND) / 1.4)
+        if damp + 0.55 * low + (0.45 if p.normal.z > 0.6 else 0.0) > 0.36:
+            p.material_index = idx["t_stone_moss"]
+        elif 0.9 * _n(c.x, c.y, c.z, seed + 60, 0.3) + 0.4 * _n(c.x, c.y, c.z, seed + 70, 1.1) > 0.02:
+            p.material_index = idx["t_stone_stained"]
+
+
+def _finish(m, cards, seed=1):
     """Stone texture laid from the side each face looks to, so courses stay level and run on from face to face."""
     ob = m.finish()
+    _weather(ob, seed)
     me = ob.data
     uvl = me.uv_layers[0].data
     names = [x.name for x in me.materials]
@@ -249,7 +305,8 @@ def wall_gate(G):
         _rubble(m, x, y, n, sp, rng)
     cards = []
     _ivy(m, cards, rng, [(-4.1, -1, 4.6, 1.7), (-6.6, 1, 2.3, 1.6), (3.6, 1, 4.4, 1.5), (7.0, -1, 2.0, 1.6)], T, _flat)
-    return _finish(m, cards)
+    _green(m, rng, -9.3, 9.3, top, T, _flat, clear=[(0.0, 2.0)])
+    return _finish(m, cards, 1)
 
 
 def wall_tall(G):
@@ -263,7 +320,8 @@ def wall_tall(G):
         _rubble(m, x, y, n, sp, rng)
     cards = []
     _ivy(m, cards, rng, [(-1.6, -1, 5.0, 2.0), (7.0, 1, 2.4, 1.8), (-5.8, 1, 3.2, 1.6), (3.4, 1, 3.4, 1.3)], T, _flat)
-    return _finish(m, cards)
+    _green(m, rng, -9.5, 9.5, top, T, _flat, clear=())
+    return _finish(m, cards, 2)
 
 
 def wall_fallen(G):
@@ -276,7 +334,8 @@ def wall_fallen(G):
         _rubble(m, x, y, n, sp, rng, big=1.1)
     cards = []
     _ivy(m, cards, rng, [(-6.0, -1, 3.0, 1.7), (5.2, 1, 1.4, 2.0), (-5.4, 1, 2.2, 1.4)], T, _flat)
-    return _finish(m, cards)
+    _green(m, rng, -9.1, 9.1, top, T, _flat, clear=())
+    return _finish(m, cards, 3)
 
 
 def tower(G):
@@ -306,7 +365,8 @@ def tower(G):
         _rubble(m, r * math.sin(a), -r * math.cos(a), n, sp, rng, big=1.15)
     cards = []
     _ivy(m, cards, rng, [(-q * 0.62, -1, 6.4, 2.2), (-q * 0.22, -1, 3.0, 1.4), (q * 0.86, -1, 4.6, 1.9)], T, bend)
-    return _finish(m, cards)
+    _green(m, rng, -q, q, top, T, bend, clear=[(0.0, 1.1)])
+    return _finish(m, cards, 4)
 
 
 def models(G):
