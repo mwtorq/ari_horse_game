@@ -8,7 +8,7 @@ namespace Creator
 {
     /// <summary>
     /// The character creator (B225): "You" (girl or boy, skin, hair, hair color, shirt, pants, boots), "Horse"
-    /// (the starter Morgan's color, sex and tack) and, for a new game, "Names" (you, Nana's horse, the farm).
+    /// (the starter's breed, color, sex and tack) and, for a new game, "Names" (you, Nana's horse, the farm).
     /// The game camera shows the real rider and horse on the ranch while you pick; a finger drag on the
     /// picture turns the view. The save menu holds the game still while this is open.
     /// </summary>
@@ -53,6 +53,8 @@ namespace Creator
         {
             look = PlayerLook.Instance;
             if (look == null || look.Player == null) { Finish(); return; }
+            // A new profile picks the starter's breed (B1313); a game already started keeps its Morgan.
+            if (withNames && CreatorLook.Get("breed", "") == "") { CreatorLook.Set("breed", CreatorLook.Breeds[0]); look.ApplyHorse(); }
             var h = look.Starter;
             if (h != null && h.Needs != null && h.Needs.Named) horseName = h.Needs.displayName;
             var p = look.Player;
@@ -215,7 +217,7 @@ namespace Creator
             float row = Mathf.Clamp(r.height / 10.2f, 30f, GameScreen.height * 0.09f);
             float y = r.y;
             Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.1f),
-                step == Step.You ? "Design your rider" : step == Step.Horse ? "Nana's Morgan" : "Names", title);
+                step == Step.You ? "Design your rider" : step == Step.Horse ? "Nana's horse" : "Names", title);
             y += row * 1.2f;
 
             // step tabs
@@ -322,7 +324,8 @@ namespace Creator
 
         float DrawHorse(Rect r, float y, float row)
         {
-            Pick("coat", Row(r, ref y, row, "Color", CreatorLook.Coats, CreatorLook.Coat()), false);
+            if (withNames && look.Build != null) Pick("breed", Row(r, ref y, row, "Breed", CreatorLook.Breeds, look.Build.breed), false);
+            Pick("coat", Row(r, ref y, row, "Color", look.Coats, look.Coat), false);
             Pick("horseSex", Row(r, ref y, row, "Horse", CreatorLook.HorseSexes, CreatorLook.Get("horseSex", "mare")), false);
             Pick("tackStyle", Row(r, ref y, row, "Tack", CreatorLook.TackStyles, CreatorLook.Get("tackStyle", "western")), false);
             Pick("tackColor", Row(r, ref y, row, "Leather", CreatorLook.TackColors, CreatorLook.Get("tackColor", "brown")), false);

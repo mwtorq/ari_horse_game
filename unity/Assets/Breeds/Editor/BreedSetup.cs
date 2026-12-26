@@ -133,6 +133,49 @@ namespace Breeds.EditorTools
             return true;
         }
 
+        /// <summary>Each of these breeds as a build the starter can take while the game runs (Breeds.StarterBuild): the
+        /// breed is put on the horse, what changed is noted, and the horse goes back to the plain model.</summary>
+        public static StarterBuild[] StarterBuilds(Ranch.RanchHorse horse, string[] breeds)
+        {
+            if (horse == null || horse.model == null || horse.model.childCount == 0) return new StarterBuild[0];
+            var inst = horse.model.GetChild(0);
+            var skins = inst.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var meshes = skins.Select(r => r.sharedMesh).ToArray();
+            var needs = horse.GetComponent<Ranch.HorseNeeds>();
+            Vector3 body = inst.localPosition, seat = horse.seat != null ? horse.seat.localPosition : Vector3.zero, size = horse.transform.localScale;
+            float spread = horse.riderLegSpread;
+            var (tex, tints, hairs, names, index, called) = (horse.coatTextures, horse.coatTints, horse.hairTints, horse.coatNames, horse.coatIndex, needs != null ? needs.displayName : null);
+            var list = new List<StarterBuild>();
+            foreach (string name in breeds)
+            {
+                if (Apply(horse, name))
+                {
+                    var hb = horse.GetComponent<HorseBreed>();
+                    var hair = skins.FirstOrDefault(r => r.sharedMaterial != null && r.sharedMaterial.name.ToLowerInvariant().Contains("hair"));
+                    var shaped = skins.First(r => r.sharedMesh.GetBlendShapeIndex("BreedWide") >= 0);
+                    list.Add(new StarterBuild
+                    {
+                        breed = hb.breed,
+                        shapes = StarterBuild.ShapeNames.Select(s => shaped.GetBlendShapeWeight(shaped.sharedMesh.GetBlendShapeIndex(s))).ToArray(),
+                        hair = hair, hairMesh = hair != null ? hair.sharedMesh : null,
+                        bones = hb.bones, pitch = hb.pitch, scale = hb.scale,
+                        body = inst.localPosition, seat = horse.seat != null ? horse.seat.localPosition : Vector3.zero, legSpread = horse.riderLegSpread,
+                        coatTextures = horse.coatTextures, coatTints = horse.coatTints, hairTints = horse.hairTints,
+                        coats = BreedCatalog.Find(name).coats.Select(c => c.name).ToArray(),
+                    });
+                }
+                else Debug.LogError("[Breeds] no starter build for " + name);
+                for (int i = 0; i < skins.Length; i++) skins[i].sharedMesh = meshes[i];
+                inst.localPosition = body;
+                if (horse.seat != null) horse.seat.localPosition = seat;
+                horse.transform.localScale = size;
+                horse.riderLegSpread = spread;
+                (horse.coatTextures, horse.coatTints, horse.hairTints, horse.coatNames, horse.coatIndex) = (tex, tints, hairs, names, index);
+                if (needs != null) needs.displayName = called;
+            }
+            return list.ToArray();
+        }
+
         /// <summary>Which rigged model this is, found by its head bone's name; null when neither matches.</summary>
         static string BodyOf(Transform inst)
         {

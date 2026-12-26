@@ -90,12 +90,27 @@ namespace Backlog
 
         void CollectTack()
         {
+            var had = new Dictionary<RanchHorse, Tack>();
+            foreach (var t in tack) if (t.horse != null) had[t.horse] = t;
             tack.Clear();
             tackRoster = RanchHorse.Roster;
             foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
             {
-                if (h != null) tack.Add(Find(h));
+                if (h == null) continue;
+                var t = Find(h);
+                // The seat's own height is kept: read again, it would have a bareback horse's drop in it already.
+                if (had.TryGetValue(h, out var old) && old.seatKnown && h != newSeat) { t.seatKnown = true; t.seatBase = old.seatBase; }
+                tack.Add(t);
             }
+        }
+
+        static RanchHorse newSeat;
+
+        /// <summary>The horse's body changed (the creator's breed pick): its seat height is read again.</summary>
+        public static void NewSeat(RanchHorse h)
+        {
+            newSeat = h;
+            foreach (var c in FindObjectsByType<BarnChores>(FindObjectsSortMode.None)) c.tackRoster = -1;
         }
 
         static Tack Find(RanchHorse h)
@@ -222,7 +237,7 @@ namespace Backlog
         {
             if (Time.time < tackAt) return;
             tackAt = Time.time + 0.5f;
-            if (tackRoster != RanchHorse.Roster) CollectTack();
+            if (tackRoster != RanchHorse.Roster) { CollectTack(); newSeat = null; }
             if (EnglishPicked && RanchStore.GetInt("tack_kit_english", 0) != 1) GiveKit();
             inTack = !player.Riding && BarnGearRefs.Inside(gear.tackRoom, gear.tackHalf, Feet);
             if (!inTack) tackOpen = false;

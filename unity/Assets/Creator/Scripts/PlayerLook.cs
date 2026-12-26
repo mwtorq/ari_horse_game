@@ -6,7 +6,7 @@ namespace Creator
 {
     /// <summary>
     /// Puts the creator's picks on the game: the girl or boy rider figure with its outfit, hair and skin, and
-    /// the starter Morgan's coat, sex, tack color and name. Lives on the player; CreatorSetup (editor) adds it.
+    /// the starter horse's breed, coat, sex, tack and name. Lives on the player; CreatorSetup (editor) adds it.
     /// </summary>
     public class PlayerLook : MonoBehaviour
     {
@@ -20,6 +20,8 @@ namespace Creator
         [Tooltip("One per CreatorLook.Coats entry, in the same order.")]
         public Texture2D[] coatTextures;
         public Color[] coatTints, hairTints;
+        [Tooltip("The breeds the starter can be, one per CreatorLook.Breeds entry (B1313).")]
+        public Breeds.StarterBuild[] builds;
 
         public static PlayerLook Instance { get; private set; }
         RanchPlayer player;
@@ -136,6 +138,36 @@ namespace Creator
             if (System.Array.IndexOf(CreatorLook.Skins, sk) >= 0) app.Set("skin", sk);
         }
 
+        /// <summary>The build of the picked breed, or null for a game from before the breeds could be picked.</summary>
+        public Breeds.StarterBuild Build => BuildOf(CreatorLook.Get("breed", ""));
+
+        Breeds.StarterBuild BuildOf(string breed) => builds == null ? null : System.Array.Find(builds, b => b != null && b.breed == breed);
+
+        /// <summary>The colors to pick from: the picked breed's own coats.</summary>
+        public string[] Coats => Build != null ? Build.coats : CreatorLook.Coats;
+
+        /// <summary>The picked color, or the breed's first when it doesn't come in that color.</summary>
+        public string Coat
+        {
+            get
+            {
+                string c = CreatorLook.Coat();
+                var all = Coats;
+                string same = System.Array.Find(all, x => string.Equals(x, c, System.StringComparison.OrdinalIgnoreCase));
+                return same ?? all[0];
+            }
+        }
+
+        /// <summary>The starter's body, when it isn't the picked breed already. The scene's own is the Morgan.</summary>
+        void ApplyBreed(RanchHorse h)
+        {
+            var hb = h.GetComponent<Breeds.HorseBreed>();
+            var want = Build ?? BuildOf("Morgan");
+            if (hb == null || want == null || hb.breed == want.breed) return;
+            want.Shape(h);
+            Backlog.BarnChores.NewSeat(h);
+        }
+
         static bool Leather(string material) =>
             material.StartsWith("horse_tack") || material.StartsWith("tack_english_leather") || (material.StartsWith("martingale_tack") && !material.Contains("ring"));
 
@@ -144,8 +176,21 @@ namespace Creator
         {
             var h = Starter;
             if (h == null) return;
+            ApplyBreed(h);
             int n = CreatorLook.Coats.Length;
-            if (coatTextures != null && coatTextures.Length == n && coatTints != null && coatTints.Length == n && hairTints != null && hairTints.Length == n)
+            var build = Build;
+            if (build != null)
+            {
+                h.coatTextures = build.coatTextures;
+                h.coatTints = build.coatTints;
+                h.hairTints = build.hairTints;
+                var names = new string[build.coats.Length];
+                for (int i = 0; i < names.Length; i++) names[i] = build.breed + " " + build.coats[i].ToLowerInvariant();
+                h.coatNames = names;
+                h.coatIndex = Mathf.Max(0, System.Array.IndexOf(build.coats, Coat));
+                h.ApplyCoat();
+            }
+            else if (coatTextures != null && coatTextures.Length == n && coatTints != null && coatTints.Length == n && hairTints != null && hairTints.Length == n)
             {
                 h.coatTextures = coatTextures;
                 h.coatTints = coatTints;
@@ -157,6 +202,7 @@ namespace Creator
                 h.ApplyCoat();
             }
             h.kind = CreatorLook.Get("horseSex", "mare");
+            if (build != null && h.Needs != null && !h.Needs.Named) h.Needs.displayName = h.coatNames[h.coatIndex] + " " + h.kind;
             // Tack: the picked set goes on (B1596), then its color. The leather is brown; black darkens it, and leaves the
             // cloth, the metal and what is black already.
             Backlog.BarnChores.Dress(h, CreatorLook.Get("tackStyle", "western"));

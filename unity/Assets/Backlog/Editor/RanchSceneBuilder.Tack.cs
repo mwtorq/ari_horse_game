@@ -24,33 +24,19 @@ namespace Ranch.EditorTools
         [Serializable] class TackMesh { public string name; public float[] v, uv, w; public int[] b; public TackSub[] subs; }
         [Serializable] class TackFile { public float[] min, max, sample; public string[] bones; public TackMesh[] meshes; }
 
-        /// <summary>The coat mesh plus its blend shape weights: horses that share both share a fitted martingale.</summary>
-        static string ShapeKey(SkinnedMeshRenderer coat)
-        {
-            var key = coat.sharedMesh.GetInstanceID().ToString();
-            for (int i = 0; i < coat.sharedMesh.blendShapeCount; i++) key += "_" + Mathf.RoundToInt(coat.GetBlendShapeWeight(i));
-            return key;
-        }
+        /// <summary>All horses, those with breed shapes first: tack takes the blend shapes from the first coat it is fitted to.</summary>
+        static IEnumerable<RanchHorse> ShapedFirst() =>
+            UnityEngine.Object.FindObjectsByType<RanchHorse>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .OrderByDescending(h => { HorseMeshes(h, out var c, out _, out _); return c != null ? c.sharedMesh.blendShapeCount : 0; });
 
-        /// <summary>The coat's rest positions with its blend shapes applied (mesh space), so fitted tack follows
-        /// the breed's body shape and not the base mesh.</summary>
-        static Vector3[] ShapedBind(SkinnedMeshRenderer coat)
+        /// <summary>Gives a tack piece the coat's breed: the same weight on each blend shape they share.</summary>
+        static void CopyShapes(SkinnedMeshRenderer coat, SkinnedMeshRenderer piece)
         {
-            var mesh = coat.sharedMesh;
-            var v = mesh.vertices;
-            var dv = new Vector3[v.Length];
-            for (int s = 0; s < mesh.blendShapeCount; s++)
+            for (int i = 0; i < piece.sharedMesh.blendShapeCount; i++)
             {
-                float w = coat.GetBlendShapeWeight(s);
-                if (Mathf.Abs(w) < 0.01f) continue;
-                int frames = mesh.GetBlendShapeFrameCount(s);
-                if (frames == 0) continue;
-                float fw = mesh.GetBlendShapeFrameWeight(s, frames - 1);
-                mesh.GetBlendShapeFrameVertices(s, frames - 1, dv, null, null);
-                float k = fw != 0f ? w / fw : 0f;
-                for (int i = 0; i < v.Length; i++) v[i] += dv[i] * k;
+                int k = coat.sharedMesh.GetBlendShapeIndex(piece.sharedMesh.GetBlendShapeName(i));
+                if (k >= 0) piece.SetBlendShapeWeight(i, coat.GetBlendShapeWeight(k));
             }
-            return v;
         }
 
         /// <summary>The horse's coat and the model's own Western saddle and bridle (its two biggest tack meshes).</summary>
@@ -72,12 +58,11 @@ namespace Ranch.EditorTools
         static void BuildTackSets()
         {
             var file = JsonUtility.FromJson<TackFile>(File.ReadAllText(Path.GetFullPath(TackData)));
-            var horses = UnityEngine.Object.FindObjectsByType<RanchHorse>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var horses = ShapedFirst().ToArray();
             var fits = new Dictionary<string, Mesh[]>();         // by coat mesh vertex count and bones: one set for the Paint body
             var saddles = new HashSet<Mesh>();
             int made = 0, bare = 0;
-            // The horses with breed shapes first: their coat mesh has the blend shapes the tack copies.
-            foreach (var h in horses.OrderByDescending(x => { HorseMeshes(x, out var c, out _, out _); return c != null ? c.sharedMesh.blendShapeCount : 0; }))
+            foreach (var h in horses)
             {
                 try
                 {
@@ -121,11 +106,7 @@ namespace Ranch.EditorTools
             smr.rootBone = coat.rootBone;
             smr.sharedMaterials = spec.subs.Select(s => TackMaterial(s.mat == "tack_pad" && pad != null ? pad : s.mat == "bridle" ? "tack_english_black" : s.mat)).ToArray();
             smr.localBounds = coat.localBounds;
-            for (int i = 0; i < mesh.blendShapeCount; i++)
-            {
-                int k = coat.sharedMesh.GetBlendShapeIndex(mesh.GetBlendShapeName(i));
-                if (k >= 0) smr.SetBlendShapeWeight(i, coat.GetBlendShapeWeight(k));
-            }
+            CopyShapes(coat, smr);
             go.SetActive(false);
         }
 

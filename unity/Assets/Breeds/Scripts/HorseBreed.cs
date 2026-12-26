@@ -42,12 +42,13 @@ namespace Breeds
         // which already carry the breed's scale, the edit was applied twice: a Falabella for sale at the City Horse
         // Market had a head 1.44 x 1.44 its size (user, Dec 24: "falabella stallion body is small, head is gigantic").
         [SerializeField, HideInInspector] Vector3[] restScale;
-        Quaternion[] written;
+        Quaternion[] written, before;
         bool[] inherits;
 
         void Awake()
         {
             written = new Quaternion[bones.Length];
+            before = new Quaternion[bones.Length];
             inherits = new bool[bones.Length];
             if (restScale == null || restScale.Length != bones.Length)
             {
@@ -112,6 +113,27 @@ namespace Breeds
             for (int i = 0; i < n; i++) bones[i].localScale = inherits[i] ? restScale[i] : restScale[i] * scale[i];
         }
 
+        /// <summary>Turns this horse into another breed while the game runs (the profile creator's starter, B1313). The
+        /// old breed's bone edits are taken off first: the creator stops the clock, and then the Animator may not
+        /// write the bones again by itself.</summary>
+        public void Become(string name, Transform[] newBones, float[] newPitch, float[] newScale)
+        {
+            if (before != null && restScale != null && restScale.Length == bones.Length)
+                for (int i = bones.Length - 1; i >= 0; i--)
+                {
+                    if (bones[i] == null) continue;
+                    bones[i].localScale = restScale[i];
+                    Quaternion q = bones[i].localRotation, w = written[i];
+                    if ((i < pitch.Length ? pitch[i] : 0f) != 0f && q.x == w.x && q.y == w.y && q.z == w.z && q.w == w.w) bones[i].localRotation = before[i];
+                }
+            breed = name;
+            bones = newBones;
+            pitch = newPitch;
+            scale = newScale;
+            restScale = null;
+            Awake();
+        }
+
         /// <summary>Called last in the frame (Ranch.RanchHoofIK): the pose as every script left it. Next frame,
         /// a bone still in that pose was not rewritten by the Animator, so its pitch is already in place. Taken
         /// only right after this script's own edit, a later script's edit (the neck straightening) looked like a
@@ -148,6 +170,7 @@ namespace Breeds
                 // Compared exactly: Quaternion == treats rotations under about 0.2 degrees apart as equal.
                 Quaternion q = b.localRotation, w = written[i];
                 if (q.x == w.x && q.y == w.y && q.z == w.z && q.w == w.w) continue;
+                before[i] = q;
                 b.rotation = Quaternion.AngleAxis(p, side) * b.rotation;
                 written[i] = b.localRotation;
             }
