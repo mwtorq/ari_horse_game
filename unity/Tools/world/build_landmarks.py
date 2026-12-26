@@ -12339,6 +12339,89 @@ def shop_saddle(S, u, v, z, mat, pad, horn=False):
             S.beam("t_steel", (u - 0.03 + a[0], v + e * low, z + a[1]), (u - 0.03 + b[0], v + e * low, z + b[1]), 0.014 if a[1] > -0.45 else 0.03)
 
 
+def strap(m, mat, pts, outs, w, th=0.006):
+    """A flat leather strap w wide through pts, lying on a surface whose outward directions are outs (B1727)."""
+    pts, outs = [Vector(p) for p in pts], [Vector(o).normalized() for o in outs]
+    loops = []
+    for i, (p, o) in enumerate(zip(pts, outs)):
+        way = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        side = way.cross(o).normalized() * (w / 2)
+        loops.append([p - side, p + side, p + side + o * th, p - side + o * th])
+    _rings(m, mat, loops, smooth=False)
+
+
+# a horse's head from poll to lips: distance down the head, half width, half depth
+HEAD_SECS = ((-0.05, 0.045, 0.05), (0.0, 0.085, 0.09), (0.08, 0.108, 0.118), (0.17, 0.114, 0.13), (0.28, 0.092, 0.122),
+             (0.4, 0.068, 0.092), (0.5, 0.062, 0.076), (0.565, 0.071, 0.076), (0.62, 0.06, 0.062), (0.65, 0.032, 0.036))
+
+
+def bridle_head(S, u, side, z, leather, accent, wood="g_cream"):
+    """A carved wooden horse's head on a wall board, wearing a full bridle (B1727: the bridles were loose straps on a
+    hook): crownpiece behind the ears, browband, cheekpieces with buckles, noseband, throatlatch, a ring bit and
+    reins hanging in a loop. side is the wall (-1 or 1), z the height of the poll."""
+    m, o = S.m, Vector(S.at(u, side * (S.H - 0.2), z))
+    s = Vector((1, 0, 0))                                                     # across the face
+    d = Vector((0, -side * 0.24, -1)).normalized()                            # down the face, the nose a little out
+    f = Vector((0, -side, -0.24)).normalized()                                # out of the face
+    P = lambda a, b, t: o + s * a + f * b + d * t
+
+    def size(t):
+        for (t0, a0, b0), (t1, a1, b1) in zip(HEAD_SECS, HEAD_SECS[1:]):
+            if t <= t1:
+                q = max(0.0, (t - t0) / (t1 - t0))
+                return a0 + (a1 - a0) * q, b0 + (b1 - b0) * q
+        return HEAD_SECS[-1][1:]
+
+    def on(t, deg, gap=0.002):                                                # a point on the head and its outward way
+        (a, b), r = size(t), math.radians(deg)                                # 90 is the front of the face, 0 and 180 its sides
+        return P(math.cos(r) * (a + gap), math.sin(r) * (b + gap), t), s * (math.cos(r) / a) + f * (math.sin(r) / b)
+
+    def lay(mat, way, w, gap=0.002):
+        strap(m, mat, *zip(*[on(t, deg, gap) for t, deg in way]), w)
+
+    S.box("t_wood_old", u, side * (S.H - 0.045), z - 0.2, 0.34, 0.035, 0.62)  # the board, and the neck block to it
+    m.beam(wood, P(0, -0.02, 0.14), S.at(u, side * (S.H - 0.05), z - 0.14), 0.13)
+    _rings(m, wood, [[P(math.cos(math.radians(k * 30)) * a, math.sin(math.radians(k * 30)) * b, t) for k in range(12)] for t, a, b in HEAD_SECS])
+    for e in (-1, 1):
+        base, tip = P(e * 0.058, 0.02, -0.005), P(e * 0.078, 0.035, -0.15)    # pricked ears
+        _rings(m, wood, [[base + (tip - base) * q + s * (r * math.cos(k * math.pi / 3)) + f * (r * 0.6 * math.sin(k * math.pi / 3)) for k in range(6)]
+                         for q, r in ((0.0, 0.03), (0.4, 0.036), (0.75, 0.022), (1.0, 0.004))])
+        ball(m, "g_black", *on(0.185, 90 - e * 62, -0.008)[0], 0.02, sides=8)
+        ball(m, "g_leather", *on(0.565, 90 - e * 48, -0.006)[0], 0.013, sides=6)
+    crown = [(math.cos(math.radians(k * 22.5)), math.sin(math.radians(k * 22.5))) for k in range(9)]
+    strap(m, leather, [P(a * 0.112, -0.035, 0.06 - b * 0.125) for a, b in crown], [s * a - d * b for a, b in crown], 0.03)     # crownpiece
+    lay(leather, [(0.095, k * 22.5) for k in range(9)], 0.026, 0.006)         # browband with a bright strip
+    lay(accent, [(0.095, 22.5 + k * 22.5) for k in range(7)], 0.012, 0.013)
+    lay(leather, [(0.36, k * 30) for k in range(13)], 0.034, 0.007)           # noseband
+    for e in (0, 1):
+        g = lambda x: 180 - x if e else x
+        lay(leather, [(t, g(deg)) for t, deg in ((0.05, -18), (0.1, 2), (0.2, 20), (0.33, 26), (0.46, 10))], 0.022, 0.004)      # cheekpiece
+        lay("g_gold", [(0.25, g(22)), (0.285, g(23))], 0.032, 0.011)             # its buckle
+        c = on(0.485, g(4), 0.012)[0]
+        ring = [c + d * (0.036 * math.cos(math.radians(k * 45))) + f * (0.036 * math.sin(math.radians(k * 45))) for k in range(9)]
+        for a, b in zip(ring, ring[1:]):
+            m.beam("t_steel", a, b, 0.009)                                    # bit ring
+        m.beam("t_steel", c, c - s * (0.03 * (1 - 2 * e)), 0.016)             # the end of its mouthpiece
+    lay(leather, [(0.13 + 0.11 * math.sin(math.radians(k * 22.5)), -k * 22.5) for k in range(9)], 0.014, 0.012)               # throatlatch
+    a, b = [on(0.52, q, 0.012)[0] for q in (4, 176)]                          # reins: one loop from ring to ring
+    hang = Vector((0, 0, -0.42))
+    way = [a + (b - a) * (0.5 - 0.5 * math.cos(math.radians(k * 18))) + hang * math.sin(math.radians(k * 18)) ** 0.7 for k in range(11)]
+    strap(m, leather, way, [f] * 11, 0.016)
+    m.beam("g_gold", way[5] - s * 0.016, way[5] + s * 0.016, 0.02)            # the buckle joining them
+
+
+def wall_horseshoe(S, u, side, z, mat):
+    """A big horseshoe, open end up, on the tack rail between the bridles (B1727)."""
+    v = side * (S.H - 0.095)
+    way = [(math.radians(a), 0.15 if 60 < a < 300 else 0.145) for a in range(35, 326, 29)]
+    pts = [Vector(S.at(u + r * 0.86 * math.sin(a), v, z + r * math.cos(a))) for a, r in way]
+    mid = Vector(S.at(u, v, z))
+    strap(S.m, mat, pts, [Vector((0, -side, 0))] * len(pts), 0.05, 0.018)
+    for p in pts[1:4] + pts[-4:-1]:                                           # nail heads
+        q = mid + (p - mid) * 0.98
+        S.m.box("g_black", (q.x, q.y - side * 0.019, q.z), (0.012, 0.006, 0.012))
+
+
 def mall_saddlery(S):
     prints(S, (4.0, 8.0, 12.0), z=3.6, seed=960)
     S.room("t_wood_old", "t_wall_butter", dado="t_wood_old", trim="g_gold")
@@ -12347,21 +12430,13 @@ def mall_saddlery(S):
         for side in (-1, 1):
             shop_saddle(S, u, side * 1.35, 0.95, ("g_leather", "g_black", "g_tan", "t_wood_old")[(k + (side > 0)) % 4],
                         ("t_white", "t_blue", "t_red", "t_green")[(k + 2 * (side > 0)) % 4], horn=(k + (side > 0)) % 2 == 0)
-    for side in (-1, 1):                                                       # bridles on brass hooks, halters between
+    for side in (-1, 1):                                                       # the tack rail
         S.box("t_wood", 6.6, side * (S.H - 0.05), 2.35, 9.6, 0.05, 0.16)
-        for k in range(12):
-            u, v = 2.3 + k * 0.78, side * (S.H - 0.13)
-            c = ("g_leather", "g_black", "g_tan", "t_blue")[(k + (side > 0)) % 4]
-            S.box("g_gold", u, v + side * 0.03, 2.33, 0.04, 0.1, 0.04)
-            for du in (-0.09, 0.09):
-                S.beam(c, (u, v, 2.33), (u + du, v, 2.1), 0.022)
-                S.beam(c, (u + du, v, 2.1), (u + du * 0.75, v, 1.62), 0.022)
-                S.cyl("t_steel", u + du * 0.75, v, 1.58, 0.035, 0.012, sides=10)
-            for z in (2.1, 1.82):
-                S.box(c, u, v, z, 0.19, 0.024, 0.026)
-            if k % 2:
-                S.beam(c, (u - 0.07, v, 1.62), (u, v, 1.24), 0.016)
-                S.beam(c, (u + 0.07, v, 1.62), (u, v, 1.24), 0.016)
+        for k in range(6):                                                     # B1727: real bridles on carved heads, horseshoes between
+            bridle_head(S, 2.3 + k * 1.66, side, 2.42, ("g_leather", "g_black")[(k + (side > 0)) % 2],
+                        ("t_white", "t_red", "g_gold", "t_blue")[(k + 2 * (side > 0)) % 4])
+            if k < 5:
+                wall_horseshoe(S, 3.13 + k * 1.66, side, 2.35, ("t_steel", "g_gold")[(k + (side > 0)) % 2])
     for side in (-1, 1):                                                       # folded rugs on oak rails
         for j in range(3):
             z = 0.7 + j * 0.55
@@ -12884,6 +12959,36 @@ def mall_upper(S, kind):
         S.box("g_black", 0.17, -1.25, 1.2, 0.02, 0.4, 0.14)
 
 
+# B1726: each shop's name in its own lettering and paint: (font, board, letters)
+MALL_SIGNS = {
+    "BOOTS": ("peralta", "t_wood_old", "t_white"), "TOYS": ("chango", "t_blue", "t_white"), "SADDLERY": ("yeseva", "t_green", "t_white"),
+    "BOOKS": ("abril", "t_red", "t_white"), "SHIRTS": ("shrikhand", "g_cream", "t_blue"),
+    "JEANS": ("ranchers", "t_blue", "t_white"), "GIFTS": ("fontdiner", "t_red", "t_white"), "PHONES": ("germania", "g_cream", "t_blue"),
+    "SPORTS": ("emblema", "t_green", "t_white"), "HATS": ("limelight", "t_wood_old", "t_white"),
+    "CANDLES": ("cinzel", "g_cream", "t_red"), "TEA": ("yeseva", "t_green", "t_white"), "PHOTO": ("germania", "t_wood_old", "t_white"),
+    "ART": ("abril", "t_red", "t_white"), "TREATS": ("fontdiner", "t_blue", "t_white"),
+    "CAFE": ("limelight", "t_wood_old", "t_white"), "MUSIC": ("shrikhand", "t_red", "t_white"), "OPTICS": ("ranchers", "t_blue", "t_white"),
+    "SWEETS": ("chango", "g_cream", "t_red"), "CARDS": ("peralta", "t_green", "t_white"),
+    "PIZZA": ("chango", "t_red", "t_white"), "TACOS": ("peralta", "t_green", "t_white"), "NOODLES": ("ranchers", "t_blue", "t_white"),
+}
+
+
+def mall_sign(m, word, x, y, z, hgt, yaw, most=4.2):
+    """A shop's name board (B1726: the names were small on long boards, so an end of the board looked blank, and a
+    second hanging board covered them). The board is only as long as its name, so letters fill it from end to end.
+    (x, y) is the wall behind it; yaw as in text_yaw."""
+    font, board, ink = MALL_SIGNS[word]
+    _, _, a, b = _glyphs(word, font, True)
+    w = min((b - a) * hgt / _cap(font), (len(word) * 5 + (len(word) - 1) * 1.4) * hgt / 7.0 * 1.1)
+    if w > most - 0.5:
+        hgt, w = hgt * (most - 0.5) / w, most - 0.5
+    c, s_ = math.cos(yaw), math.sin(yaw)
+    out = lambda t: (x + s_ * t, y - c * t)                                   # t metres out from the wall
+    for mt, t, th, more in (("t_trim", 0.04, 0.08, 0.62), (board, 0.09, 0.06, 0.5)):
+        m.box(mt, (*out(t), z), (w + more, th, hgt + more - 0.12), rot=(0, 0, yaw))
+    text(m, word, *out(0.13), z, hgt, ink, depth=0.03, font=font, yaw=yaw)
+
+
 @landmark("LmMall", "Westgate Mall")
 def lm_mall_in(m):
     quick_mesh(m)
@@ -12923,7 +13028,6 @@ def lm_mall_in(m):
             yc = ctr[k]
             if k:
                 wall_x(m, "t_wall_butter", Y0 + k * step, min(sx * SX, sx * x1), max(sx * SX, sx * x1), 0.0, 5.0, 0.15)
-            c = signs[(k + (sx > 0)) % 5]
             m.box("t_plaster", (sx * (SX - 0.2), Y0 + k * step, 2.5), (0.35, 0.5, 5.0))      # pilaster between shops
             for e in (-1, 1):                                                                # the shop windows
                 yw = yc + e * 2.2
@@ -12937,10 +13041,7 @@ def lm_mall_in(m):
             for q in (-1.53, 1.53):                                                          # the door's frame
                 m.box("t_iron", (sx * (SX - 0.17), yc + q, 1.7), (0.06, 0.07, 3.4))
             m.box("t_iron", (sx * (SX - 0.17), yc, 3.43), (0.06, 3.13, 0.07))
-            # B1567: the big board over the door carries the shop's name (it was blank)
-            m.box("t_trim", (sx * (SX - 0.19), yc, 4.2), (0.08, 4.5, 0.94))
-            m.box(c, (sx * (SX - 0.24), yc, 4.2), (0.08, 4.34, 0.78))
-            text_yaw(m, names[sx > 0][k], sx * (SX - 0.29), yc, 4.2, 0.46, "t_white", yaw=-sx * math.pi / 2, depth=0.02)
+            mall_sign(m, names[sx > 0][k], sx * (SX - 0.15), yc, 4.12, 0.6, -sx * math.pi / 2)      # B1726
             S = MallShop(m, sx, yc)
             MALL_LAYOUT[names[sx > 0][k]](S)
             shop_point("Westgate " + names[sx > 0][k].capitalize(), *S.at(S.D / 2, 0.0), S.D / 2 + 0.2, S.H + 0.1)
@@ -13000,22 +13101,13 @@ def lm_mall_in(m):
                 m.cyl(("t_white", mt)[q % 2], (fx_ + e - 0.7 + q * 0.28, y1 - 0.14, 1.615), 0.07, 0.16, sides=10, r1=0.09)
         m.box(mt, (fx_, y1 - 2.115, 0.6), (5.6, 0.03, 0.7))
         shop_point(("Westgate Pizza", "Westgate Tacos", "Westgate Noodles")[k], fx_, y1 - 3.2, 0.0, 3.2, 2.0)
-        m.box(mt, (-14.0 + k * 14.0, y1 - 0.1, 3.95), (6.0, 0.1, 1.0))
     for y in (-8.0, 8.0):
         pendant(m, 0, y, 11.5, drop=4.0, shade="g_gold")
         glow(m, 0, y, 0.08, 3.4)                                            # B1038: a warm pool below each pendant
-    # realism pass: hanging shop name boards, mannequins in the windows, a mall map, carts, bins and food-court menus
+    # realism pass: mannequins in the windows, a mall map, carts, bins and food-court menus
     for sx in (-1, 1):
         for k in range(N):
             yc = Y0 + (k + 0.5) * step
-            bx = sx * (SX - 1.4)
-            m.box("t_trim", (bx, yc - 2.75, 3.9), (2.3, 0.07, 0.65))
-            m.box(signs[(k + (sx > 0)) % 5], (bx, yc - 2.75, 3.9), (2.2, 0.1, 0.55))
-            for e in (-0.9, 0.9):
-                m.beam("t_iron", (bx + e, yc - 2.75, 4.22), (bx + e, yc - 2.75, 5.0), 0.015)
-            m.beam("t_iron", (sx * (SX + 0.15), yc - 2.75, 5.0), (bx - sx * 1.1, yc - 2.75, 5.0), 0.06)     # from an arm on the shopfront (B1551)
-            for e in (-1, 1):                                          # B1567: the name on both faces of the hanging sign
-                text_yaw(m, names[sx > 0][k], bx, yc - 2.75 + e * 0.06, 3.9, 0.28, "t_white", yaw=0.0 if e < 0 else math.pi, depth=0.012)
             if names[sx > 0][k] in ("SHIRTS", "JEANS", "HATS", "BOOTS"):
                 for e in (-1, 1):
                     mannequin(m, sx * (SX + 0.75), yc + e * 2.2, 0.036, signs[(k + 2 + (e > 0)) % 5], yaw=-sx * math.pi / 2, skirt=(k + (e > 0)) % 2 == 0)
@@ -13050,10 +13142,10 @@ def lm_mall_in(m):
         for sx in (-1, 1):
             m.cyl("g_black", (sx * 5.8, y, 0.0), 0.25, 0.8, sides=10)
     for k, word in enumerate(("PIZZA", "TACOS", "NOODLES")):
-        text(m, word, -14.0 + k * 14.0, y1 - 0.16, 3.95, 0.5, "t_white", depth=0.01)
+        mall_sign(m, word, -14.0 + k * 14.0, y1 - 0.05, 3.95, 0.66, 0.0)
     # B1038: the tall end wall over the food court (Unity stills: a bare butter wall): the mall's name in brass on a
     # dark band, a big clock, and two tall windows of daylight in iron frames
-    m.box("g_black", (0, y1 - 0.08, 9.9), (13.0, 0.1, 1.2))
+    m.box("g_black", (0, y1 - 0.08, 9.9), (10.4, 0.1, 1.2))
     text(m, "WESTGATE MALL", 0, y1 - 0.15, 9.9, 0.7, "g_gold", depth=0.02)
     clock(m, "LmMall", (0, y1 - 0.1, 7.4), '-y', 1.1)
     for wx in (-9.0, 9.0):
@@ -13096,7 +13188,6 @@ def lm_mall_in(m):
             m.box("t_wall_butter", (sx * (SX + UX + UD / 2), wall_y_y, UZ + 1.6), (UD, 0.15, 3.2))
         for k in range(N):
             yc = Y0 + (k + 0.5) * step
-            mt = signs[(k + 3 + (sx > 0)) % 5]
             yw, yd = yc - 0.9, yc + 1.3                                   # window and door centres
             m.box("t_wood", (fx - sx * 0.17, yw, UZ + 0.25), (0.04, 2.6, 0.5))       # bulkhead facing
             m.box("t_pane", (fx, yw, UZ + 1.4), (0.04, 2.6, 1.8))
@@ -13106,8 +13197,7 @@ def lm_mall_in(m):
             for e in (-0.8, 0.8):                                         # the door's iron frame
                 m.box("t_iron", (fx - sx * 0.17, yd + e, UZ + 1.5), (0.06, 0.06, 3.0))
             m.box("t_iron", (fx - sx * 0.17, yd, UZ + 3.0), (0.06, 1.66, 0.08))
-            m.box(mt, (fx - sx * 0.18, yc, UZ + 3.75), (0.08, 3.6, 0.7))
-            text_yaw(m, unames[sx > 0][k], fx - sx * 0.22, yc, UZ + 3.75, 0.3, "t_white", yaw=-sx * math.pi / 2, depth=0.01)
+            mall_sign(m, unames[sx > 0][k], fx - sx * 0.15, yc, UZ + 3.75, 0.5, -sx * math.pi / 2, most=3.8)
             m.box("lamp_bulb", (sx * (SX + UX + UD / 2), yc, UZ + 3.19), (1.0, 2.4, 0.02))
             S = MallShop(m, sx, yc, u0=SX + UX + 0.15, depth=UD - 0.25, z=UZ + 0.02)
             mall_upper(S, unames[sx > 0][k])
