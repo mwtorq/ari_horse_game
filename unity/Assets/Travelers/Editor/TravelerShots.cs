@@ -85,6 +85,7 @@ namespace Travelers.EditorTools
                 }
                 // The evening camp (TravelerCamp): a traveler off the horse, sitting on the bedroll by the fire.
                 Camp(fh, rng, mid, dir2, cam, dir, render);
+                Race(cam, dir, render);
                 Traveler.CheckDirections();
                 Debug.Log($"[Travelers] stills on the road from {a} to {b}");
             }
@@ -161,12 +162,45 @@ namespace Travelers.EditorTools
             }
         }
 
-        static void Pose(TravelerHorse h, RanchRider rr)
+        /// <summary>The field lined up for the race lap (B1583): race-lineup.png from ahead, race-track.png mid-gallop.</summary>
+        static void Race(Camera cam, string dir, Action<Camera, string> render)
+        {
+            var line = GameObject.Find("RaceStart");
+            var middle = GameObject.Find("RaceCenter");
+            if (line == null || middle == null) { Debug.Log("[Travelers] race stills skipped: no markers"); return; }
+            var back = new List<(TravelerHorse h, bool on)>();
+            var roads = UnityEngine.Object.FindFirstObjectByType<TravelerRoads>(FindObjectsInactive.Include);
+            foreach (var h in roads.pool) if (h != null) { back.Add((h, h.gameObject.activeSelf)); h.Unseat(); h.gameObject.SetActive(false); }
+            try
+            {
+                int n = RaceRivals.StillLineUp(roads, middle.transform.position, line.transform.position, line.transform.forward);
+                foreach (var h in roads.pool)
+                    if (h != null && h.gameObject.activeSelf) PoseAt(h, h.Rider != null ? h.Rider.GetComponent<RanchRider>() : null, h.gaits[h.gaits.Length - 1]);
+                Vector3 at = line.transform.position, f = line.transform.forward, s = line.transform.right;
+                cam.fieldOfView = 40f;
+                cam.transform.position = new Vector3(at.x, TravelerHorse.Ground(at, at.y), at.z) + f * 12f + s * 5f + Vector3.up * 1.8f;
+                cam.transform.LookAt(at + Vector3.up * 1.4f);
+                render(cam, Path.Combine(dir, "race-lineup.png"));
+                cam.transform.position = new Vector3(at.x, TravelerHorse.Ground(at, at.y), at.z) - f * 2f + s * 11f + Vector3.up * 1.7f;
+                cam.transform.LookAt(at + Vector3.up * 1.3f);
+                render(cam, Path.Combine(dir, "race-side.png"));
+                Debug.Log($"[Travelers] race stills: {n} riders");
+            }
+            finally
+            {
+                RaceRivals.Clear();
+                foreach (var b in back) b.h.gameObject.SetActive(b.on);
+            }
+        }
+
+        static void Pose(TravelerHorse h, RanchRider rr) => PoseAt(h, rr, h.gaits[1]);
+
+        static void PoseAt(TravelerHorse h, RanchRider rr, float speed)
         {
             var an = h.GetComponentInChildren<Animator>();
             try
             {
-                if (an != null) { an.Rebind(); an.SetFloat("Speed", h.gaits[1]); an.Update(0f); an.Update(0.37f); }
+                if (an != null) { an.Rebind(); an.SetFloat("Speed", speed); an.Update(0f); an.Update(0.37f); }
             }
             catch (Exception e) { Debug.LogWarning("[Travelers] horse pose failed: " + e.Message); }
             if (rr == null) return;

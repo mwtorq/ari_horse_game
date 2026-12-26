@@ -19,9 +19,25 @@ namespace Economy
                 case "Leo": case "Cal": open = 7f; close = 22f; break;
                 case "Bea": open = 6f; close = 18f; break;
                 case "Gus": open = 7f; close = 21f; break;
-                default: open = 8f; close = 20f; break;
+                default:
+                    open = 8f; close = 20f;
+                    if (owner != null && owner.StartsWith("Westgate ")) { open = 9f; close = 21f; }     // the mall's own hours (B1568)
+                    if (owner != null && owner.StartsWith("Lantern District ")) { open = 10f; close = 22f; }     // open while the lanterns are lit (B1595)
+                    if (owner != null && Counters.TryGetValue(owner, out var c)) { open = c.open; close = c.close; }
+                    if (owner != null && owner.StartsWith("Hartwell ")) { open = 9f; close = 21f; }
+                    break;
             }
         }
+
+        // The city's cafes, snack bars and gift stands keep the hours of the place they are in (B1597; Places below).
+        static readonly System.Collections.Generic.Dictionary<string, (float open, float close)> Counters =
+            new System.Collections.Generic.Dictionary<string, (float, float)>
+        {
+            { "Old Horseshoe Tavern", (11f, 23.5f) }, { "Park Cafe", (7f, 21f) }, { "Arena Cafe", (6f, 22f) },
+            { "Cinema Refreshments", (10f, 23.5f) }, { "Ice Rink Cocoa", (9f, 21f) }, { "Pool Snack Bar", (6f, 21f) },
+            { "Sports Center Snacks", (6f, 22f) }, { "TV Tower Souvenirs", (9f, 22f) }, { "Station Newsstand", (6f, 22f) },
+            { "Bus Terminal Coffee", (6f, 22f) }, { "Museum Gift Shop", (9f, 17f) }, { "Lobby Cafe", (7f, 20f) }, { "Lobby Bar", (11f, 23.5f) },
+        };
 
         // Everyone who keeps a shop (World/Data/props.json "shops", Dec 24, 2026): their PersonInfo.displayName.
         static readonly System.Collections.Generic.HashSet<string> Owners = new System.Collections.Generic.HashSet<string>

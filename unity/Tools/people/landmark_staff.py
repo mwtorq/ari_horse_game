@@ -37,7 +37,9 @@ EXTRA = {
     '# newsstand': ([(1.9, -1.3)], 0, None),                                                            # station newsstand
     '# counter drum': ([(0.0, 1.35)], 180, None),                     # beside the drum, not in it                                                          # station information
     'm.box("t_white", (x1 - 0.6, -3.5, 0.55)': ([(0.0, 2.45)], -90, None),   # at its end (shelves right behind it)                              # hospital pharmacy
-    '# till counter': ([(1.25, 0.0)], -90, "sx"),                                                         # mall shops
+    '# till counter': ([(0.85, 0.0)], -90, "sx"),                                                         # mall shops
+    '# upper till': ([(0.62, 0.0)], -90, "sx"),                                                           # mall upper shops (B1568)
+    '# food counter': ([(0.0, 0.9)], 0, None),                                                            # mall food court
     'm.box("t_wood", (3.5, cy_, 0.55)': ([(1.4, 0.0)], -90, None),                                      # mall kiosk carts
     '# cloakroom counter': ([(1.0, 0.0)], -90, None),                                                   # opera cloakroom
     'm.box("t_wood", (8.0, y1 - 1.0, 0.55)': ([(-3.45, 0.0)], 0, None),          # at the end (no room behind)                     # bus depot tickets
@@ -62,7 +64,10 @@ FIXED = {"LM_Zoo": [(-11.0, -61.2, 0.39, 0.0), (11.0, -61.2, 0.39, 0.0)],
          # owner's name, so CastPlacer's shopkeeper pass skips it; two clerks stand behind the desk
          "Shop_Hotel": [(-0.9, 3.4, 0.19, 0.0), (0.9, 3.4, 0.19, 0.0)],
          # B1512: a keeper behind the counter of each of the Lantern District's eight shops, facing the lane
-         "LmLanternGate": [(sx * 14.3, y, 0.16, -90.0 if sx > 0 else 90.0) for sx in (-1, 1) for y in (-20.0, -10.0, 10.0, 20.0)]}
+         "LmLanternGate": [(sx * 14.3, y, 0.16, -90.0 if sx > 0 else 90.0) for sx in (-1, 1) for y in (-20.0, -10.0, 10.0, 20.0)],
+         # B1490: three clerks behind the courthouse's office counter and four officers at the squad room desks
+         "LmCourthouse": [(-16.0, 7.0, 2.0, 0.0), (-12.5, 7.0, 2.0, 0.0), (-9.0, 7.0, 2.0, 0.0)],
+         "LmPolice": [(-15.0, 7.0, 0.0, 0.0), (-10.0, 7.0, 0.0, 0.0), (-15.0, 10.5, 0.0, 0.0), (-10.0, 10.5, 0.0, 0.0)]}
 # the other world scripts whose landmarks are walked through: file -> the line its own build is started from
 MORE = {"build_horse_market.py": '\nL["main"]()'}
 
@@ -121,26 +126,38 @@ def main():
         n2 = {"__file__": os.path.join(WORLD, fname), "__name__": fname[:-3]}
         exec(compile(s2, fname, "exec"), n2)
         builds.append(n2["L"])
+
+    def hook(m):
+        """Watches m.box and m.cyl for the counters in EXTRA."""
+        box, cyl = m.box, m.cyl
+
+        def box_(mat, c, sz, rot=(0, 0, 0)):
+            k = spec_at(sys._getframe())
+            if k:
+                clerks(k, c[0], c[1], c[2] - sz[2] / 2)
+            return box(mat, c, sz, rot)
+
+        def cyl_(mat, c, *a, **kw):
+            k = spec_at(sys._getframe())
+            if k:
+                clerks(k, c[0], c[1], 0.0)
+            return cyl(mat, c, *a, **kw)
+
+        m.box, m.cyl = box_, cyl_
+
     for b in builds:
+        quick = b["quick_mesh"]
+
+        def quick_mesh(m, quick=quick):                  # it replaces m.box and m.cyl, so watch the new ones (B1568)
+            quick(m)
+            hook(m)
+
+        b["quick_mesh"] = quick_mesh
         for name, (title, f) in b["LANDMARKS"].items():
             ns["clear"]()
             cur["m"] = name
             m = ns["Mesh"](name)
-            box, cyl = m.box, m.cyl
-
-            def box_(mat, c, sz, rot=(0, 0, 0), box=box):
-                k = spec_at(sys._getframe())
-                if k:
-                    clerks(k, c[0], c[1], c[2] - sz[2] / 2)
-                return box(mat, c, sz, rot)
-
-            def cyl_(mat, c, *a, cyl=cyl, **kw):
-                k = spec_at(sys._getframe())
-                if k:
-                    clerks(k, c[0], c[1], 0.0)
-                return cyl(mat, c, *a, **kw)
-
-            m.box, m.cyl = box_, cyl_
+            hook(m)
             try:
                 f(m)
             except Exception as e:                       # a builder that needs exported parts: its desks are kept
