@@ -283,6 +283,8 @@ Each sport has a venue out in the countryside, with a host:
   - The City Stadium has open concourses behind brick parapets and tall piers, club banners, a brick gate under the stadium's name, and a white roof hung from masts.
   - The Market Hall has a brick gateway with its name and a clock, glazed gable ends, curved iron brackets and a vent along the ridge.
   - City Hall is ochre with white corner stones, a steep slate roof with dormers, a balcony over its porch, and a clock tower with a bell.
+  - The City Bank is a gray granite block with a giant arched window in bronze over its doors, square pilasters and globe lamps on its steps.
+  - The Old Horseshoe tavern has a walnut pub front with small-paned windows, amber lights, lanterns, barrels and a hanging horseshoe sign.
   - The City Pool's bathhouse has a blue tiled foot, round windows and striped awnings, and a blue water slide stands beside the pool.
   - The Central Park café has sage boards, a veranda with bracketed posts, pickets and lanterns, window boxes and a little lantern tower with a weathervane.
   - Union Station has stone corners, arched windows, a clock tower with an arched stone door and a glazed iron canopy, and fan windows in its round ends.
