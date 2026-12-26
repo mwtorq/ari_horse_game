@@ -120,8 +120,9 @@ class Plants:
         if self.lite:
             sides = 5 if self.flat else min(sides, 7)
         for r, z in ((0.0, 0.0), (1.0, cup)) if self.lite else ((0.0, 0.0), (0.55, cup * 0.35), (1.0, cup)):
-            rows.append([c + R @ Vector((math.cos(2 * math.pi * j / sides + turn) * r * size / 2, math.sin(2 * math.pi * j / sides + turn) * r * size / 2, z * size)) for j in range(sides)])
-            uvs.append([(0.5 + math.cos(2 * math.pi * j / sides) * r * 0.5, 0.5 + math.sin(2 * math.pi * j / sides) * r * 0.5) for j in range(sides + 1)])
+            # round the other way, so the picture side is the front the game lights
+            rows.append([c + R @ Vector((math.cos(turn - 2 * math.pi * j / sides) * r * size / 2, math.sin(turn - 2 * math.pi * j / sides) * r * size / 2, z * size)) for j in range(sides)])
+            uvs.append([(0.5 + math.cos(2 * math.pi * j / sides) * r * 0.5, 0.5 - math.sin(2 * math.pi * j / sides) * r * 0.5) for j in range(sides + 1)])
         self.grid(rows, pic, uvs, True)
 
     def arc(self, base, yaw, lean, length, segs=3, bend=0.3):
@@ -173,6 +174,7 @@ class Plants:
         pts = [Vector((math.cos(i * 1.9) * 0.022, math.sin(i * 1.9) * 0.022, h * i / 6)) for i in range(7)]
         self.tube(pts, 0.0055, stem, 4, 0.003)
         nodes = []
+        n = n if self.lite else int(n * 1.7)
         for i in range(n):
             t = 0.06 + 0.94 * i / n
             a = i * 2.4 + self.u(-0.3, 0.3)
@@ -313,6 +315,13 @@ class Plants:
 
 
 # ==================================================================== every plant
+def skirt(p, pic, L, W, n=7, pitch=1.05):
+    """Low leaves round the foot of a plant, so a full bed hides its soil. The cheap plants in the shop skip them."""
+    if not p.lite:
+        p.rosette(pic, [(n, pitch, L, W, 0.45)])
+    return p
+
+
 def down(k=0.0, r=None):
     return (r.uniform(-0.2, 0.2) if r else 0.1, r.uniform(-0.2, 0.2) if r else 0, 1)
 
@@ -371,9 +380,9 @@ def _tomato(p): hang(p, p.stake("tomato", 0.72, 19, 0.26, 0.21), "tomato", 6, 0.
 def _cucumber(p): hang(p, p.stake("cucumber", 0.7, 13, 0.17, 0.17), "cucumber", 4, 0.02, 0.05)
 def _peas(p): hang(p, p.stake("pea", 0.62, 15, 0.2, 0.17), "pod", 10, 0.015, 0.045)
 def _beans(p): hang(p, p.stake("bean", 0.68, 13, 0.2, 0.2), "bean", 9, 0.015, 0.045)
-def _pepper(p): hang(p, p.bush("oval", 0.36, 4, 8, 0.15, 0.1, 0.32)[0], "pepper", 4, 0.02, 0.03)
-def _chili(p): hang(p, p.bush("oval", 0.34, 5, 8, 0.11, 0.065, 0.36)[0], "chili", 9, 0.012, 0.025)
-def _eggplant(p): hang(p, p.bush("oval_big", 0.42, 3, 5, 0.19, 0.15, 0.32, "s_bark", 0.006)[0], "eggplant", 3, 0.03, 0.045)
+def _pepper(p): hang(skirt(p, "oval", 0.16, 0.1), p.bush("oval", 0.36, 4 if p.lite else 6, 8, 0.15, 0.1, 0.32)[0], "pepper", 4, 0.02, 0.03)
+def _chili(p): hang(skirt(p, "oval", 0.13, 0.08), p.bush("oval", 0.34, 5 if p.lite else 7, 8, 0.11, 0.065, 0.36)[0], "chili", 9, 0.012, 0.025)
+def _eggplant(p): hang(skirt(p, "oval_big", 0.2, 0.16, 6), p.bush("oval_big", 0.42, 3 if p.lite else 4, 5 if p.lite else 7, 0.19, 0.15, 0.32, "s_bark", 0.006)[0], "eggplant", 3, 0.03, 0.045)
 
 
 def _zucchini(p):
@@ -500,7 +509,7 @@ def _strawberry(p):
 
 
 def _blueberry(p):
-    n, t = p.bush("blueberry", 0.42, 5, 5, 0.17, 0.12, 0.4, "s_bark", 0.005)
+    n, t = skirt(p, "blueberry", 0.17, 0.12).bush("blueberry", 0.42, 5 if p.lite else 7, 5 if p.lite else 7, 0.17, 0.12, 0.4, "s_bark", 0.005)
     p.part = "fruit"
     for q, a in p.rnd.sample(n, min(8, len(n))):
         for k in range(5):
@@ -529,7 +538,7 @@ def sprigs(pic, n, L, W, spread, stem=None, part_top=None):
 
 def daisylike(leaf, pic, size, h, stems=5, per=4, L=0.1, W=0.07, lean=0.3, cup=0.12, pitch=0.9):
     def f(p):
-        n, t = p.bush(leaf, h, stems, per, L, W, lean, crown=False, r=0.0028, pitch=pitch)
+        n, t = skirt(p, leaf, L * 1.1, W * 1.1).bush(leaf, h, stems if p.lite else stems + 2, per if p.lite else per + 1, L, W, lean, crown=False, r=0.0028, pitch=pitch)
         flowers(p, t, "f_" + pic, size, cup)
     return f
 
@@ -559,7 +568,7 @@ def _tulip(p):
     p.tube(pts, 0.004, "s_stem_pale", 4)
     p.part = "fruit"
     for k in range(6):
-        p.card("f_tulip", pts[-1] - Vector((0, 0, 0.004)), k * math.pi / 3, 0.75 if k % 2 else 0.68, 0.066, 0.05, -1.05, 4, 0.5)
+        p.card("f_tulip", pts[-1] - Vector((0, 0, 0.004)), k * math.pi / 3, 0.75 if k % 2 else 0.68, 0.066, -0.05, -1.05, 4, -0.5)     # wound the other way: the outside is what shows
     p.part = "plant"
 
 
@@ -580,15 +589,16 @@ def _daffodil(p):
 
 
 def _rose(p):
-    n, t = p.bush("rose", 0.46, 4, 6, 0.17, 0.13, 0.3, "s_bark", 0.005, crown=False)
+    n, t = skirt(p, "rose", 0.17, 0.13).bush("rose", 0.46, 4 if p.lite else 6, 6 if p.lite else 8, 0.17, 0.13, 0.3, "s_bark", 0.005, crown=False)
     p.part = "fruit"
     for q, d in t:
         f = (d + Vector((p.u(-0.3, 0.3), p.u(-0.5, 0.1), 0.5))).normalized()
         s = p.u(0.9, 1.1)
         p.ball(q, 0.01, "s_stem", 0.9, 6, 3)
         p.bloom("f_rose", q + f * 0.004, 0.09 * s, f, 0.34, 10)
-        p.bloom("f_rose", q + f * 0.014, 0.06 * s, f, 0.4, 8, 0.4)
-        p.ball(q + f * 0.022, 0.014 * s, "s_chili", 0.9, 7, 4, tilt=f)
+        p.bloom("f_rose", q + f * 0.01, 0.068 * s, f, 0.55, 10, 0.4)
+        p.bloom("f_rose", q + f * 0.016, 0.046 * s, f, 0.8, 8, 0.9)
+        p.bloom("f_rose", q + f * 0.022, 0.026 * s, f, 1.0, 7, 0.2)
     p.part = "plant"
 
 

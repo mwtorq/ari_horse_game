@@ -372,6 +372,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:15 PM:** The sunken ship is a much more interesting place to explore, and you can collect currency gems, coins and other materials from it (B1536).
 - **Dec 25, 7:21 PM:** Diving from the sea takes you to the sea city once you have found it through the Mossy Cave; before that, it isn't there for divers (B1543).
 - **Dec 25, 7:30 PM:** The TV Tower and the Observation Tower look clearly different from each other, and neither looks like the Seattle Space Needle (B1542).
+- **Dec 25, 7:44 PM:** The player can get on a city bus and ride it from place to place in the city (B1547).
+- **Dec 25, 7:41 PM:** The University's pillars are an original design and don't look like the University of Missouri's columns (B1546).
+- **Dec 25, 7:57 PM:** The player gets a warning when nearing the edge of the game world (B1553).
+  The natural boundary and gentle stop there are the coordinator's reading.
+- **Dec 25, 6:52 PM (B1520):** "Need to be able to go to top of observation tower and see much of the world from up there", with "Vague looks of the whole world": the Observation Tower's lift goes to an open viewing deck, and from it the whole world shows softly through distance haze, not only the land near the tower.
 
 ## 6. Ranch, barn and house
 
@@ -582,6 +587,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 5:34 PM:** The Mow button lives in the three-dot menu, not on the main screen (B1509).
 - **Dec 25, 7:05 PM:** On foot, the person can always jump, like the horse, so the Jump button is always there (B1527).
   This replaces the part of the B1220 line that showed the button only with an obstacle just ahead.
+- **Dec 25, 7:58 PM:** The horse's gait is always visible while you ride, and no button or stat covers it (B1554).
+- **Dec 25, 7:59 PM:** Text, buttons and stats never cover each other on any screen, including the riding screen (B1402, B1554).
 
 ## 9. Horse care and needs
 
@@ -874,6 +881,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Not to be started until the user shares more notes.
 - **Dec 25, 6:59 PM:** Steve's Workshop in Wild Oaks, with a smaller one in the city marketplace that offers fewer things, builds things from gems and other materials for less than buying them outright (B1529).
   Not to be started until the user shares more notes.
+- **Dec 25, 5:31 PM (B1508):** How Frank's wide range works (built this way unless the user changes it): 61 kinds of plants as seeds, most also as half-grown starter plants, and vegetables, fruit and horse feed fresh by the basket.
+  Fresh food costs twice what Frank pays for it, so nothing is worth buying to sell back.
+  Every garden crop sells to Frank; Gus buys the food, Leo vegetables, Bea fruit, Cal herbs, Gwen flowers, and Ida oats and alfalfa.
+  A horse is only offered crops that are safe for horses.
 
 ## 13. Rider, character creator and clothes
 
