@@ -421,6 +421,7 @@ namespace World
             if (hit.normal.y < 0.92f) return false;                            // too steep to stand on
             if (hit.point.y < WorldSea.SeaLevel + 0.6f) return false;          // in the water
             if (WorldSea.DepthAt(hit.point) > 0.05f) return false;             // a creek, a pond, the canal
+            if (CanalGuard.Inside(hit.point)) return false;
             // nothing in the way from knee height up (the sphere clears the paving it stands on)
             foreach (var c in Physics.OverlapSphere(hit.point + Vector3.up * 1.5f, 1.1f, ~0, QueryTriggerInteraction.Ignore))
                 if (!(c is TerrainCollider)) return false;
