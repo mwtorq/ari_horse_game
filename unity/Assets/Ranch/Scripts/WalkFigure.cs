@@ -129,9 +129,11 @@ namespace Ranch
             // the walk or faster than the fast run, the steps themselves slow down or quicken, and feet don't slide.
             const float Quick = 1.25f;
             bool girl = anim.GetBoneTransform(HumanBodyBones.Hips) != null && !fig.name.EndsWith("M");
-            float slow = girl ? 0.91f : 0.86f, fast = girl ? 4.27f : 5.79f;
-            float want = pace / Quick, at = Mathf.Clamp(want, slow, fast);
-            float rate = pace < 0.15f ? 1f : Mathf.Clamp(pace / at, 0.55f, 1.9f);
+            float slow = girl ? 0.91f : 0.86f, jog = girl ? 2.19f : 2.61f, fast = girl ? 4.27f : 5.79f;
+            // A walk stays a walk up to a brisk 1.9 m/s, its steps quickening, and changes to a run over the next half meter
+            // a second: half of each at once is neither, and the legs look lost (B1589).
+            float want = pace / Quick, at = want < jog ? Mathf.Lerp(slow, jog, Mathf.InverseLerp(1.9f, 2.5f, pace)) : Mathf.Min(want, fast);
+            float rate = pace < 0.15f ? 1f : Mathf.Clamp(pace / at, 0.55f, 2.2f);
             if (d.airborne) rate *= 0.35f;
             anim.SetFloat(PaceId, pace < 0.15f ? 0f : at);
             anim.SetFloat(MoveRateId, d.speed < -0.2f ? -rate : rate);

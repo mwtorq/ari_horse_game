@@ -399,6 +399,7 @@ namespace People.EditorTools
             tree.AddChild(MH(tag + "_RunFast"), girl ? 4.27f : 5.79f);
             var move = sm.AddState("Move"); move.motion = tree;
             move.speedParameter = "MoveRate"; move.speedParameterActive = true;
+            move.iKOnFeet = true;    // the feet go exactly where the clip puts them (B1589), as for the townsfolk
             var go = idle.AddTransition(move);
             go.AddCondition(AnimatorConditionMode.If, 0f, "OnFoot"); go.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Pace");
             go.duration = 0.15f; go.hasExitTime = false;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CameraView;
@@ -808,6 +809,57 @@ namespace CameraView.EditorTools
                 UnityEditor.AnimationMode.EndSampling();
             }
 
+            // The figure really walking and running, its Animator running as in the game (B1589, user: "person walking with camera
+            // behind it is not good - legs going everywhere"). Measured on every frame: how far a foot is to the side of its
+            // own hip, and how far the foot on the ground slides. Pictures of one whole stride from behind.
+            void Gaits(string tag, Vector3 at, float yaw)
+            {
+                const float dt = 1f / 30f;
+                if (sampling) { sampling = false; UnityEditor.AnimationMode.StopAnimationMode(); }     // the Animator itself moves the figure here
+                foreach (var g in new[] { ("walk", 1.5f), ("jog", 3.4f), ("run", 7f) })
+                {
+                    try
+                    {
+                        var anim = fig.GetComponentInChildren<Animator>();
+                        Transform B(HumanBodyBones b) => anim.GetBoneTransform(b);
+                        Transform hl = B(HumanBodyBones.LeftUpperLeg), hr = B(HumanBodyBones.RightUpperLeg), fl = B(HumanBodyBones.LeftFoot), fr = B(HumanBodyBones.RightFoot);
+                        Vector3 right = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
+                        float wide = 0f, cross = 0f, slide = 0f, low = float.MaxValue;
+                        int slid = 0;
+                        Vector3 lastL = Vector3.zero, lastR = Vector3.zero;
+                        var ys = new List<(float y, float v)>();
+                        player.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+                        Physics.SyncTransforms();
+                        cam.nearClipPlane = 0.1f;
+                        player.FootGait(at, yaw, g.Item2, dt, 60, (i, p) =>
+                        {
+                            float l = Vector3.Dot(fl.position - hl.position, right), r = Vector3.Dot(fr.position - hr.position, right);
+                            wide = Mathf.Max(wide, Mathf.Max(-l, r)); cross = Mathf.Max(cross, Mathf.Max(l, -r));
+                            if (i > 0)
+                            {
+                                ys.Add((fl.position.y - p.y, Vector3.ProjectOnPlane(fl.position - lastL, Vector3.up).magnitude / dt));
+                                ys.Add((fr.position.y - p.y, Vector3.ProjectOnPlane(fr.position - lastR, Vector3.up).magnitude / dt));
+                            }
+                            lastL = fl.position; lastR = fr.position;
+                            if (i >= 24) return;
+                            Vector3 focus = p + Vector3.up * 1.2f;
+                            foreach (var v in new[] { ("back", 0f, 3.9f), ("side", 90f, 3.9f) })
+                            {
+                                cam.fieldOfView = 40f;
+                                cam.transform.position = focus + Quaternion.Euler(8f, yaw + v.Item2, 0f) * Vector3.back * v.Item3;
+                                cam.transform.rotation = Quaternion.LookRotation(focus + Vector3.down * 0.25f - cam.transform.position, Vector3.up);
+                                render(cam, Path.Combine(dir, $"view-foot-gait-{tag}-{g.Item1}-{v.Item1}-{i:00}.png"));
+                            }
+                        });
+                        foreach (var y in ys) low = Mathf.Min(low, y.y);
+                        foreach (var y in ys) if (y.y < low + 0.015f) { slide += y.v; slid++; }
+                        string say = $"[View] gait {tag} {g.Item1} at {g.Item2:F1} m/s: feet out to the side {wide * 100f:F0} cm at most, across {cross * 100f:F0} cm, the foot on the ground slides {(slid > 0 ? slide / slid : 0f):F2} m/s";
+                        if (wide > 0.1f) Debug.LogWarning(say + " FAIL: legs splay"); else Debug.Log(say);
+                    }
+                    catch (Exception e) { Debug.LogError($"[View] gait {tag} {g.Item1}: {e}"); }
+                }
+            }
+
             void Still(string name, Vector3 feet, float yaw, string clip, float at, WalkFigure.Doing d, bool look, float stroke = 0f)
             {
                 try
@@ -898,6 +950,7 @@ namespace CameraView.EditorTools
                     float t = (k + 0.5f) / 5f * 2f * 5.2f / 18f, rise = 5.2f - 18f * t;
                     Still("leap" + k, yard + Vector3.up * (5.2f * t - 9f * t * t), toBarn, $"MH_{who}_RunFast", 0.25f + 0.05f * k, new WalkFigure.Doing { speed = 7f, airborne = true, rise = rise }, true);
                 }
+                Gaits(who, yard, toBarn);
                 // The boy rider, who shares all of this through his own clips.
                 var boyPrefab = Resources.Load<GameObject>("CreatorRider_M");
                 if (boyPrefab == null) Debug.LogWarning("[View] on foot: no boy rider for the stills");
@@ -911,6 +964,7 @@ namespace CameraView.EditorTools
                     {
                         fig = boy.transform; player.riderFigure = fig;
                         Still("boy-stand", yard, toBarn, "MH_M_Idle", 0.2f, default, true);
+                        Gaits("M", yard, toBarn);
                         Still("boy-run", yard, toBarn, "MH_M_RunFast", 0.3f, new WalkFigure.Doing { speed = 7f }, true);
                     }
                     finally
