@@ -75,6 +75,8 @@ namespace World.EditorTools
             { "t_wall_sage", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.74f, 0.82f, 0.70f)) },
             { "t_wall_butter", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.90f, 0.66f)) },
             { "t_wall_court", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.86f, 0.93f, 1f)) },   // B1488: a lighter courthouse blue
+            { "t_porch_red", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.56f, 0.25f, 0.19f)) },     // B1613: behind the museum's columns
+            { "t_porch_slate", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.36f, 0.45f, 0.54f)) },   // and the courthouse's
             { "t_wall_blue", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.70f, 0.80f, 0.88f)) },
             { "t_wall_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.76f, 0.72f)) },
             { "t_wall_gray", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.80f, 0.80f, 0.78f)) },

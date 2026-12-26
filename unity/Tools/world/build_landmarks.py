@@ -7521,6 +7521,33 @@ def temple_front(m, w, yf, yb, z0, h, n, r, mat, trim, eave=1.5, ratio=0.15, nam
     return zg, gh, f
 
 
+def porch_wall(m, y0, hw, z0, h, mat, doors, lamps=(), lz=0.0, yl=0.0):
+    """The wall behind a columned porch (B1613): painted a deep color between a stone foot and a stone band, so the pale
+    columns stand out from it in the shade (in build 3099 they melted into a wall of the same stone); a stone case with a
+    bracketed hood round each door (x, width, height), and lit lanterns on chains."""
+    edges = [-hw] + [v for x, w, _ in sorted(doors) for v in (x - w / 2 - 0.45, x + w / 2 + 0.45)] + [hw]
+    for a, b in zip(edges[::2], edges[1::2]):
+        m.box(mat, ((a + b) / 2, y0 - 0.02, z0 + h / 2), (b - a, 0.06, h))
+        m.box("t_trim", ((a + b) / 2, y0 - 0.06, z0 + 0.4), (b - a, 0.14, 0.8))
+    for x, w, dh in doors:
+        m.box(mat, (x, y0 - 0.02, z0 + (dh + 0.45 + h) / 2), (w + 0.9, 0.06, h - dh - 0.45))
+        for s in (-1, 1):
+            m.box("t_trim", (x + s * (w / 2 + 0.24), y0 - 0.11, z0 + dh / 2 + 0.22), (0.46, 0.24, dh + 0.44))
+            m.box("t_trim", (x + s * (w / 2 + 0.24), y0 - 0.25, z0 + dh + 0.36), (0.3, 0.34, 0.6))
+        m.box("t_trim", (x, y0 - 0.11, z0 + dh + 0.24), (w + 0.02, 0.24, 0.46))
+        m.box("t_trim", (x, y0 - 0.26, z0 + dh + 0.76), (w + 1.5, 0.56, 0.2))
+        m.box("t_trim", (x, y0 - 0.32, z0 + dh + 0.93), (w + 1.8, 0.7, 0.14))
+    m.box("t_trim", (0, y0 - 0.07, z0 + h - 0.3), (2 * hw, 0.16, 0.6))
+    for x in lamps:
+        m.cyl("t_iron", (x, yl, z0 + lz + 1.0), 0.025, h - lz - 0.9, sides=6)
+        m.cyl("t_iron", (x, yl, z0 + lz + 0.8), 0.3, 0.26, sides=8, r1=0.05)
+        m.cyl("lamp_bulb", (x, yl, z0 + lz), 0.17, 0.8, sides=8, r1=0.24)
+        for k in range(4):
+            a = math.pi / 4 + k * math.pi / 2
+            m.beam("t_iron", (x + 0.2 * math.cos(a), yl + 0.2 * math.sin(a), z0 + lz), (x + 0.27 * math.cos(a), yl + 0.27 * math.sin(a), z0 + lz + 0.82), 0.035)
+        m.cyl("t_iron", (x, yl, z0 + lz - 0.06), 0.24, 0.08, sides=8)
+
+
 def tall_window(m, ax, at, sg, u, z0, ww, hh, trim="t_trim", hood="flat", bars=(3, 5), pane="t_glass"):
     """A tall window standing on an outside wall: a stone surround, a sill on brackets, glazing bars and a hood
     (flat with a keystone, a small gable, or a round arch)."""
@@ -7582,7 +7609,7 @@ def civic_walls(m, w, y0, y1, z0, z1, trim, foot, quoin=True, dent=True):
                     m.box(trim, (sx * (w / 2 + 0.06 - a / 2), yy + sy * 0.0, z0 + 1.55 + k * 0.62), (a, 0.2, 0.56))
                     b = 0.75 if k % 2 else 1.1
                     m.box(trim, (sx * (w / 2), yy + sy * (0.06 - b / 2), z0 + 1.55 + k * 0.62), (0.2, b, 0.56))
-    for z, o, t in ((z1 - 0.9, 0.12, 0.16), (z1 - 0.3, 0.1, 0.6)):          # bands on the wall face only: the rooms are inside
+    for z, o, t in ((z1 - 0.9, 0.12, 0.16), (z1 - 0.3, 0.14, 0.6)):         # bands on the wall face only: the rooms are inside
         for s in (-1, 1):
             m.box(trim, (s * (w / 2 + o / 2), yc, z), (o, d + 2 * o, t))
             m.box(trim, (0, yc + s * (d / 2 + o / 2), z), (w, o, t))
@@ -7600,7 +7627,7 @@ def civic_walls(m, w, y0, y1, z0, z1, trim, foot, quoin=True, dent=True):
         m.box(trim, (s * (w / 2 - 0.2), yc, z1 + 1.3), (0.6, d + 0.2, 0.14))
     for yy in (y0 + 0.2, y1 - 0.2):
         m.box(foot, (0, yy, z1 + 0.75), (w - 0.8, 0.4, 1.0))
-        m.box(trim, (0, yy, z1 + 1.3), (w - 0.6, 0.6, 0.14))
+        m.box(trim, (0, yy, z1 + 1.3), (w - 1.0, 0.6, 0.14))
 
 
 def grand_steps(m, w, yb, z, n, mat, run=0.45, cheek=True):
@@ -7630,6 +7657,7 @@ def courthouse_outside(m):
     Z, w, y0, y1, zt = 2.0, 40.0, -8.0, 16.0, 15.6
     temple_front(m, 28.0, -10.5, -8.6, Z, 11.6, 6, 0.62, "t_plaster", "t_trim", name="COURTHOUSE", ink="g_gold", hgt=0.9)
     civic_walls(m, w, y0, y1, Z, zt + 0.4, "t_trim", "t_ashlar")
+    porch_wall(m, y0, 13.7, Z, 11.6, "t_porch_slate", [(-7.0, 2.0, 3.6), (0.0, 3.0, 5.0), (7.0, 2.0, 3.6)], lamps=(-5.2, 5.2), lz=5.6, yl=-9.3)
     for x in (-17.2, 17.2):
         tall_window(m, 'x', y0, -1, x, Z + 2.0, 1.9, 4.2, hood="gable")
         tall_window(m, 'x', y0, -1, x, Z + 8.6, 1.9, 3.0, bars=(3, 4))
@@ -7683,6 +7711,7 @@ def museum_outside(m):
     Z, w, y0, y1 = 1.8, 42.0, -9.0, 17.0
     temple_front(m, 35.0, -11.6, -9.6, Z, 11.8, 8, 0.66, "t_ashlar", "t_trim", name="CITY MUSEUM", ink="g_gold", hgt=0.95, ratio=0.12)
     civic_walls(m, w, y0, y1, Z, Z + 15.0, "t_trim", "t_ashlar")
+    porch_wall(m, y0, 17.2, Z, 11.8, "t_porch_red", [(0.0, 4.0, 6.0)], lamps=(-4.73, 4.73), lz=7.4, yl=-10.4)
     for x in (-19.2, 19.2):
         tall_window(m, 'x', y0, -1, x, Z + 2.2, 1.7, 5.6, hood="arch", bars=(3, 6))
     cols = [-17.5 + 0.99 + (35.0 - 1.98) * k / 7 for k in range(8)]
