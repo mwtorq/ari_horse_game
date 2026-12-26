@@ -72,6 +72,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   No preview-only or branch-only features.
 - **Dec 22, 8:15 PM:** "do everything I've asked" and "no, proceed": build every open ask without pausing.
 - **Dec 23, 12:41 PM:** an Android copy of the game with exact iOS parity, kept at 100% parity going forward (threads start at 2:40 PM CST Dec 23).
+- **Dec 25, 11:55 PM (B1617):** "Previously we said game levels up to 50.
+  Make this unlimited."
+  Levels never run out; each costs 50 XP more than the last.
+  Replaces "Design point 21: up to 50 levels".
+  _(Status: built, awaiting your check)_
 
 ## 2. Names
 
