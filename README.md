@@ -933,6 +933,7 @@ Use those only for testing a branch.
   - overo (white along the lower sides that never crosses the back: the Paint's dark pinto),
   - sabino (high white legs, a white belly that climbs into the flanks with ragged, speckled edges, and a wide blaze: Saddlebred, Tennessee Walker) and splashed white (as if dipped in white from below, with a wide blaze: Icelandic).
   - No pinto wears the same patches as the Paint anymore (B771).
+  - White patches have smooth, wavy, slightly hairy edges, and the blanket Appaloosas carry round spots on a white blanket with frosted edges.
   - Bays are a warm brown with black mane, tail and lower legs, as real bays have, buckskins a deeper tan body with black points, palominos a gold body with a white mane, and duns and grullas a muted body with a dark stripe down the back and darker legs, so they never look alike.
   - Breeds that share a color still differ: a light sorrel Belgian Draft, a golden Haflinger, a deep chestnut Suffolk Punch, a chocolate Rocky Mountain Horse, a dark bay Dutch Warmblood, a brown Standardbred, a burnished gold Akhal-Teke, a silver dapple Icelandic and a white Lipizzaner.
   - The sellers offer every coat a breed has.
