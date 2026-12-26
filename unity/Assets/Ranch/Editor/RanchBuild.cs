@@ -178,6 +178,9 @@ namespace Ranch.EditorTools
             var blur = World.EditorTools.WorldImportRules.SignTextureFailures();
             if (blur.Count > 0)
                 throw new Exception($"[World] {blur.Count} sign texture(s) would blur: " + string.Join("; ", blur));
+            // Never hand over a game without its world (B1676).
+            if (World.EditorTools.WorldBuilder.BuildFailure != null)
+                throw new Exception("[World] the world was not built: " + World.EditorTools.WorldBuilder.BuildFailure);
             var shut = World.EditorTools.WorldBuilder.EnterFailures;
             if (shut.Count > 0)
                 throw new Exception($"[World] {shut.Count} landmark(s) can't be entered: " + string.Join("; ", shut));
