@@ -1,2 +1,0 @@
-## backlog: Open
-| B1314 | English saddle seat too deep, and the mer-horse tail fin a thin edge from the side (found in the build 3090 pictures) | built, awaiting your check | Breeds thread | 2026-12-25 | The seat dip is about half as deep; the fin had been arching up instead of down, and now arches down behind the horse; the horse designer's check pictures are taken from the sunlit side | B1596, B1138 |
