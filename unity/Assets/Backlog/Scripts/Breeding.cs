@@ -8,20 +8,20 @@ namespace Backlog
 {
     /// <summary>
     /// Juan's Breeding Barn (design points 8, 22 and 32; backlog B310): breed one of your mares to one of your
-    /// stallions or to one of Juan's two stud stallions. The foal is born in a free stall of your barn
-    /// FoalDays game days later. It takes its breed (and, for a matching breed, its coat) from one parent, and
-    /// its speed and jumping from both parents with a little luck either way. Better parents cost more, and
-    /// Juan's best studs need a higher level.
+    /// stallions or to one of Juan's two stud stallions. The foal is born in the mare's own stall FoalDays game
+    /// days later (Breeding.Birth.cs, B1514). It looks like both parents: its coat by their genes (FoalGenes), its
+    /// build between theirs (FoalLooks); its talents come from both with a little luck either way. Better parents
+    /// cost more, and Juan's best studs need a higher level.
     ///
-    /// A foal is small at birth and grows to full size over GrowDays game days; it can't be ridden until it is
-    /// RideDays old. Like Rosa's horses, a foal is a copy of a herd horse of its breed, so it costs the 3 GB iPad
-    /// almost no memory. Foals are kept per profile and put back in their stalls at every start.
+    /// A foal stays a foal for RideDays game days, beside its mother and in need of extra care; then it is grown,
+    /// can be ridden and takes a stall of its own. Like Rosa's horses, a foal is a copy of a herd horse, so it
+    /// costs the 3 GB iPad almost no memory. Foals are kept per profile and put back at every start.
     /// Needs no scene-build step: it adds itself to the player when the ranch scene loads.
     /// </summary>
-    public class Breeding : MonoBehaviour
+    public partial class Breeding : MonoBehaviour
     {
         public const string ShopName = "Breeding Barn";
-        public const int FoalDays = 4, GrowDays = 6, RideDays = 4, StudsPerPeriod = 2, DaysPerStud = 3, MinLevel = 2;
+        public const int FoalDays = 4, GrowDays = 2, RideDays = 2, StudsPerPeriod = 2, DaysPerStud = 3, MinLevel = 2;
         public const float BornSize = 0.6f;
         const string CountKey = "foal_count", DueKey = "breed_due_", SireKey = "breed_sire_";
 
@@ -31,7 +31,7 @@ namespace Backlog
         public List<Sire> JuanStuds() => Studs();
 
         /// <summary>A sire: one of your stallions (horse set) or one of Juan's studs (horse null).</summary>
-        public class Sire { public RanchHorse horse; public string breed, name; public float speed, jumping, turn = 0.5f, obedience = 0.5f, calm = 0.5f, dressage = 0.5f; public int coat = -1, fee, level = 1; }
+        public class Sire { public RanchHorse horse; public string breed, name; public float speed, jumping, turn = 0.5f, obedience = 0.5f, calm = 0.5f, dressage = 0.5f; public int coat = -1, fee, level = 1; public string genes, coatName; }
 
         RanchPlayer player;
         bool open;
@@ -44,7 +44,7 @@ namespace Backlog
         GUIStyle label, button, title;
         static Transform foalRoot;
         readonly List<Sire> studs = new List<Sire>();
-        int studPeriod = -1, waitDay;
+        int studPeriod = -1;
         int marePage, sirePage;
         bool ownSires;
 
@@ -72,6 +72,7 @@ namespace Backlog
             RanchShop.OpenSpecial += OpenFor;
             RanchPlayer.ExtraOver += Over;
             RanchPlayer.RefuseRide += TooYoung;
+            RanchPlayer.CareFirst += IsYoung;
         }
 
         void OnDestroy()
@@ -80,6 +81,7 @@ namespace Backlog
             RanchShop.OpenSpecial -= OpenFor;
             RanchPlayer.ExtraOver -= Over;
             RanchPlayer.RefuseRide -= TooYoung;
+            RanchPlayer.CareFirst -= IsYoung;
         }
 
         bool OpenFor(string shop)
@@ -107,6 +109,7 @@ namespace Backlog
                 d.y = 0f;
                 if (d.magnitude > 9f) open = false;
             }
+            BirthFrame();
             if (Time.unscaledTime < checkAt) return;
             checkAt = Time.unscaledTime + 2f;
             Deliver();
@@ -151,10 +154,11 @@ namespace Backlog
 
         public static bool InFoal(RanchHorse h) => h != null && RanchStore.GetInt(DueKey + h.gameObject.name, 0) > 0;
         public static bool IsFoal(RanchHorse h) => h != null && h.gameObject.name.StartsWith("Foal");
-        public static int AgeDays(RanchHorse h) => IsFoal(h) ? Day - RanchStore.GetInt(h.gameObject.name.ToLowerInvariant() + "_born", Day) : 99;
+        public static int AgeDays(RanchHorse h) => IsFoal(h) ? Mathf.FloorToInt(Age(h)) : 99;
 
         string TooYoung(RanchHorse h)
         {
+            if (InLabor(h)) return $"{Name(h)} is having her foal. Let her be for now.";
             if (!IsFoal(h) || AgeDays(h) >= RideDays) return null;
             int left = RideDays - AgeDays(h);
             return $"{Name(h)} is too young to carry a rider. Wait {left} more day{(left == 1 ? "" : "s")}.";
@@ -165,8 +169,8 @@ namespace Backlog
         {
             if (h == null) return null;
             int due = RanchStore.GetInt(DueKey + h.gameObject.name, 0);
-            if (due > 0) { int left = Mathf.Max(0, due - Day); return left == 0 ? "foal due today" : $"in foal, {left} day{(left == 1 ? "" : "s")} to go"; }
-            if (IsFoal(h) && AgeDays(h) < GrowDays) { int a = AgeDays(h); return a == 0 ? "born today" : $"{a} day{(a == 1 ? "" : "s")} old"; }
+            if (due > 0) { int left = Mathf.Max(0, due - Day); return left == 0 ? "foal due " + (Hour >= DueHour(h.gameObject.name) ? "now" : "about " + RanchClock.HourText(Mathf.Round(DueHour(h.gameObject.name)))) : $"in foal, {left} day{(left == 1 ? "" : "s")} to go"; }
+            if (IsFoal(h) && AgeDays(h) < GrowDays) { int a = AgeDays(h); string need = Need(h); return (a == 0 ? "newborn" : $"{a} day{(a == 1 ? "" : "s")} old") + (need != null ? ", " + need : ""); }
             return null;
         }
 
@@ -208,6 +212,8 @@ namespace Backlog
                 // Breed prices were cut on Dec 24 (B1131: new = 100 + old / 5); 110 + 0.4 x the new price keeps the stud fees as they were.
                 s.fee = Mathf.RoundToInt((110f + b.price * 0.4f + 500f * (best - 0.5f)) / 25f) * 25;
                 s.level = best >= 0.78f ? 8 : best >= 0.68f ? 5 : 2;
+                s.coatName = coats > 0 ? b.coats[s.coat].name.ToLowerInvariant() : "";
+                s.genes = FoalGenes.FromCoat(s.coatName, b.name, s.name + period).ToString();
                 studs.Add(s);
             }
             return studs;
@@ -218,7 +224,7 @@ namespace Backlog
             var list = new List<Sire>();
             foreach (var h in ownedCache ?? Owned())
                 if (HorseSex.Of(h) == "stallion")
-                    list.Add(new Sire { horse = h, breed = BreedOf(h), name = Name(h), speed = h.Needs.speed, jumping = h.Needs.jumping, coat = h.coatIndex, fee = 0,
+                    list.Add(new Sire { horse = h, breed = BreedOf(h), name = Name(h), genes = FoalGenes.Of(h).ToString(), coatName = FoalGenes.CoatOf(h), speed = h.Needs.speed, jumping = h.Needs.jumping, coat = h.coatIndex, fee = 0,
                         turn = HorseStats.Turn(h), obedience = HorseStats.Obedience(h), calm = HorseStats.Calm(h), dressage = HorseStats.DressageSkill(h) });
             list.AddRange(Studs());
             return list;
@@ -245,12 +251,15 @@ namespace Backlog
             if (!RanchWallet.Spend(fee)) return "Not enough coins.";
             string k = dam.gameObject.name;
             RanchStore.SetInt(DueKey + k, Day + FoalDays);
+            RanchStore.SetFloat(HourKey + k, 9f + Random.Range(0, 17) * 0.5f);      // 9 AM to 5 PM, so the birth can be watched
+            RanchStore.SetInt(WarnKey + k, 0);
             // The sire is written down when bred, so the foal is the same even if the stallion is sold or moved.
-            RanchStore.SetText(SireKey + k, string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}|{1:0.000}|{2:0.000}|{3}|{4}|{5:0.000}|{6:0.000}|{7:0.000}",
-                sire.breed ?? "", sire.speed, sire.jumping, sire.coat, sire.name.Replace("|", " "), sire.turn, sire.obedience, sire.calm));
+            RanchStore.SetText(SireKey + k, string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}|{1:0.000}|{2:0.000}|{3}|{4}|{5:0.000}|{6:0.000}|{7:0.000}|{8}|{9}|{10:0.000}",
+                sire.breed ?? "", sire.speed, sire.jumping, sire.coat, sire.name.Replace("|", " "), sire.turn, sire.obedience, sire.calm,
+                sire.genes ?? "", (sire.coatName ?? "").Replace("|", " "), sire.dressage));
             RanchStore.Flush();
             if (player != null) player.Did("breed");
-            return $"{Name(dam)} is in foal to {sire.name}. The foal is due in {FoalDays} days, in a free stall of your barn.  " + RanchWallet.Earn(0, 10);
+            return $"{Name(dam)} is in foal to {sire.name}. The foal is due in {FoalDays} days, in her own stall. You'll hear two hours before, so you can go and watch.  " + RanchWallet.Earn(0, 10);
         }
 
         /// <summary>The foal's breed: one parent's, at even odds; a parent with no herd copy (the Paint) gives way.</summary>
@@ -264,98 +273,12 @@ namespace Backlog
             return rng.Next(2) == 0 ? a : b;
         }
 
-        /// <summary>Foals that are due are born into free stalls.</summary>
-        void Deliver()
-        {
-            foreach (var dam in Owned())
-            {
-                string k = dam.gameObject.name;
-                int due = RanchStore.GetInt(DueKey + k, 0);
-                if (due <= 0 || Day < due) continue;
-                var stall = HorseDealer.FreeStall();
-                if (stall == null)
-                {
-                    if (waitDay != Day) { waitDay = Day; Say($"Juan is keeping {Name(dam)}'s foal until a stall in your barn is free."); }
-                    continue;
-                }
-                string[] s = RanchStore.GetText(SireKey + k, "").Split('|');
-                var sire = new Sire { breed = s.Length > 0 && s[0].Length > 0 ? s[0] : null, name = s.Length > 4 ? s[4] : "the stallion" };
-                if (s.Length > 2) { float.TryParse(s[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out sire.speed); float.TryParse(s[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out sire.jumping); }
-                if (s.Length > 3) int.TryParse(s[3], out sire.coat);
-                if (s.Length > 7)
-                {
-                    var inv = System.Globalization.CultureInfo.InvariantCulture;
-                    float.TryParse(s[5], System.Globalization.NumberStyles.Float, inv, out sire.turn);
-                    float.TryParse(s[6], System.Globalization.NumberStyles.Float, inv, out sire.obedience);
-                    float.TryParse(s[7], System.Globalization.NumberStyles.Float, inv, out sire.calm);
-                }
-                var rng = new System.Random(k.GetHashCode() ^ due * 7919);
-                string breed = PickBreed(dam, sire, rng);
-                RanchStore.SetInt(DueKey + k, 0);
-                if (breed == null) { RanchStore.Flush(); continue; }
-                var src = HorseDealer.Template(breed);
-                var cat = BreedCatalog.Find(breed);
-                int coats = cat != null && cat.coats != null ? cat.coats.Length : (src.coatNames != null ? src.coatNames.Length : 1);
-                // Coat: from the parent of the foal's breed when known, else drawn from the breed's coats.
-                int coat = breed == BreedOf(dam) ? dam.coatIndex : breed == sire.breed ? sire.coat : -1;
-                if (coat < 0 || coat >= coats || rng.Next(4) == 0) coat = rng.Next(Mathf.Max(1, coats));
-                bool filly = rng.Next(2) == 0;
-                // Talents: the parents' average, a small lift for good care and a little luck either way.
-                float sp = Mathf.Clamp(0.5f * (dam.Needs.speed + sire.speed) + 0.03f + (float)(rng.NextDouble() - 0.5) * 0.14f, 0.1f, 0.92f);
-                float jp = Mathf.Clamp(0.5f * (dam.Needs.jumping + sire.jumping) + 0.03f + (float)(rng.NextDouble() - 0.5) * 0.14f, 0.1f, 0.92f);
-
-                int n = RanchStore.GetInt(CountKey, 0) + 1;
-                string f = "foal_" + n + "_";
-                RanchStore.SetText(f + "breed", breed);
-                RanchStore.SetInt(f + "coat", coat);
-                RanchStore.SetText(f + "sex", filly ? "filly" : "colt");
-                RanchStore.SetText(f + "dam", Name(dam));
-                RanchStore.SetText(f + "sire", sire.name);
-                RanchStore.SetInt("foal" + n + "_born", Day);
-                RanchStore.SetFloat("ranch_need_Foal" + n + "_speed", sp);      // read by HorseNeeds.Awake
-                RanchStore.SetFloat("ranch_need_Foal" + n + "_jumping", jp);
-                float Mix(float a, float b) => Mathf.Clamp(0.5f * (a + b) + 0.02f + (float)(rng.NextDouble() - 0.5) * 0.14f, 0.1f, 0.92f);
-                HorseStats.SetFor("Foal" + n, Mix(HorseStats.Turn(dam), sire.turn), Mix(HorseStats.Obedience(dam), sire.obedience), Mix(HorseStats.Calm(dam), sire.calm),
-                    Mix(HorseStats.DressageSkill(dam), sire.dressage));
-                RanchStore.SetInt(CountKey, n);
-                var h = Spawn(n, src, coat, filly ? "filly" : "colt", 0, stall);
-                if (h == null) { RanchStore.SetInt(CountKey, n - 1); RanchStore.Flush(); continue; }
-                h.TakeStall(stall);
-                RanchStore.Flush();
-                RanchHorse.Roster++;
-                if (player != null) player.Did("foal");
-                Say($"{Name(dam)} has a {(filly ? "filly" : "colt")}! A {breed} foal by {sire.name}, in stall {stall.number}.  " + RanchWallet.Earn(0, 20));
-                return;                                         // one birth at a time, so each gets its own line
-            }
-        }
-
-        void Say(string s) { said = s; saidUntil = Time.time + 6f; }
-
-        /// <summary>Foals grow from BornSize to full size over GrowDays; at RideDays a filly is a mare, a colt a stallion.</summary>
-        void Grow()
-        {
-            if (foalRoot == null) return;
-            foreach (Transform t in foalRoot)
-            {
-                var h = t.GetComponent<RanchHorse>();
-                if (h == null) continue;
-                ApplySize(h);
-                int age = AgeDays(h);
-                if (age >= RideDays && (h.kind == "filly" || h.kind == "colt"))
-                {
-                    string grown = h.kind == "filly" ? "mare" : "stallion";
-                    if (h.Needs != null && !h.Needs.Named) h.Needs.displayName = h.Needs.displayName.Replace(h.kind, grown);
-                    h.kind = grown;
-                    h.SetTack(true);
-                    Say($"{Name(h)} is grown and ready to ride.");
-                }
-            }
-        }
+        void Say(string s, float seconds = 6f) { said = s; saidUntil = Time.time + seconds; }
 
         static void ApplySize(RanchHorse h)
         {
             float full = RanchStore.GetFloat(h.gameObject.name.ToLowerInvariant() + "_full", 1f);
-            float k = Mathf.Clamp01(AgeDays(h) / (float)GrowDays);
+            float k = Grown(Age(h));
             float size = Mathf.Lerp(BornSize, 1f, k) * full;
             if (Mathf.Abs(h.transform.localScale.x - size) > 0.002f) h.transform.localScale = Vector3.one * size;
             var fb = h.GetComponent<FoalBuild>();
@@ -372,10 +295,12 @@ namespace Backlog
                 string breed = RanchStore.GetText(f + "breed", "");
                 var src = HorseDealer.Template(breed);
                 if (src == null) { Debug.LogWarning("[Breeding] no herd horse to copy for " + breed); continue; }
+                // A young foal has no stall of its own: it stands in its mother's (B1514).
                 int stallNo = RanchStore.GetInt("ranch_stall_Foal" + i, 0);
+                if (stallNo == 0 && AgeOf(i) < RideDays) stallNo = RanchStore.GetInt(f + "stall", 0);
                 var stall = stallNo > 0 ? RanchStall.Numbered(stallNo) : null;
                 string sex = RanchStore.GetText(f + "sex", "filly");
-                int age = Day - RanchStore.GetInt("foal" + i + "_born", Day);
+                float age = AgeOf(i);
                 string kind = age >= RideDays ? (sex == "filly" ? "mare" : "stallion") : sex;
                 if (Spawn(i, src, RanchStore.GetInt(f + "coat", 0), kind, age, stall) != null) made++;
             }
@@ -383,12 +308,13 @@ namespace Backlog
         }
 
         /// <summary>Copies a herd horse into an owned horse named Foal&lt;n&gt;, sized for its age.</summary>
-        static RanchHorse Spawn(int n, RanchHorse src, int coat, string kind, int age, RanchStall stall)
+        static RanchHorse Spawn(int n, RanchHorse src, int coat, string kind, float age, RanchStall stall)
         {
             if (foalRoot == null) foalRoot = new GameObject("Foals").transform;
             var hold = new GameObject("FoalHold");
             hold.SetActive(false);
-            Vector3 at = stall != null ? stall.transform.position + Vector3.up * 0.1f : src.ranchHome + new Vector3(-2f * n, 0.5f, 2f);
+            Vector3 at = stall != null ? stall.transform.position + Vector3.up * 0.1f
+                : RanchPasture.Home != null ? RanchPasture.Home.transform.position + new Vector3(-2f * n, 0.5f, 2f) : src.ranchHome + new Vector3(-2f * n, 0.5f, 2f);
             Quaternion rot = stall != null ? stall.transform.rotation : Quaternion.identity;
             var go = Instantiate(src.gameObject, at, rot, hold.transform);
             go.name = "Foal" + n;
@@ -401,8 +327,13 @@ namespace Backlog
             h.enabled = true;
             if (h.coatNames != null && h.coatNames.Length > 0) h.coatIndex = Mathf.Clamp(coat, 0, h.coatNames.Length - 1);
             float full = src.transform.localScale.x * ((src.kind == "colt" || src.kind == "filly") ? 1f / 0.9f : 1f);
+            // Looks from both parents (B1514): foals born before that keep the look they had.
+            string f = "foal_" + n + "_", other = RanchStore.GetText(f + "breed2", null), wears = RanchStore.GetText(f + "wears", "");
+            float part = RanchStore.GetFloat(f + "mix", 0f);
+            if (part > 0f) full *= FoalLooks.Blend(h, other, part);
+            if (wears.Length > 0) FoalLooks.Wear(h, wears, RanchStore.GetInt(f + "coat", 0), part > 0f);
             RanchStore.SetFloat("foal" + n + "_full", full);
-            go.transform.localScale = Vector3.one * Mathf.Lerp(BornSize, 1f, Mathf.Clamp01(age / (float)GrowDays)) * full;
+            go.transform.localScale = Vector3.one * Mathf.Lerp(BornSize, 1f, Grown(age)) * full;
             foreach (var an in go.GetComponentsInChildren<Animator>(true)) an.enabled = true;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
             var needs = go.GetComponent<HorseNeeds>();
@@ -414,7 +345,7 @@ namespace Backlog
                 needs.thirst = 0.9f;
                 needs.coat = 0.9f;
             }
-            if (age < GrowDays) go.AddComponent<FoalBuild>().SetAge(1f - age / (float)GrowDays);   // long legs, big head (runs Awake on activation)
+            if (age < GrowDays) go.AddComponent<FoalBuild>().SetAge(1f - Grown(age));   // long legs, big head (runs Awake on activation)
             go.transform.SetParent(foalRoot, true);       // active now: Awake runs with the right name
             Destroy(hold);
             h.SetTack(age >= RideDays);
@@ -480,7 +411,7 @@ namespace Backlog
                 Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u * 2.4f),
                     RanchWallet.Level < MinLevel ? $"Juan breeds for riders of level {MinLevel} and up." :
                     mares.Count == 0 ? "You need a grown mare at your ranch to breed. Rosa sells them." :
-                    $"Pick one of your mares. Her foal is born in your barn {FoalDays} days later.", label);
+                    $"Pick one of your mares. Her foal is born in her stall {FoalDays} days later.", label);
                 y += u * 2.6f;
                 var area = new Rect(p.x + pad, y, p.width - pad * 2f, p.yMax - y - u * 8.6f);
                 Economy.Cards.Pager(new Rect(area.x, area.yMax + u * 0.3f, area.width, u * 2f), ref marePage, mares.Count, per, u);

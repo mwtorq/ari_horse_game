@@ -573,7 +573,7 @@ This is where each point stands:
 | 5 | Care area: wash, brush, feed, clothes, tack | Built (wash rack, tack room, Ray's) |
 | 6 | Dismount when stopped | Built |
 | 7 | Barn starts with empty stalls | Built (six stalls) |
-| 8 | Tame, breed and buy horses | Built (breeding at Juan's, foals grow up) |
+| 8 | Tame, breed and buy horses | Built (breeding at Juan's, foals are born in the mare's stall and grow up) |
 | 9 | House on the ranch, wake there daily, 24 minutes = 1 day | Built |
 | 10 | Shows: jumping, dressage, barrels, racing | Built (started by each show's host; dressage set test and freestyle) |
 | 11 | Jumping with a timing bar | Built |
@@ -587,7 +587,7 @@ This is where each point stands:
 | 19 | Shows at places on the map | Built |
 | 20 | One daily favor per townsperson | Built |
 | 21 | Up to 50 levels | Built |
-| 22 | Breeding better horses costs more | Built (foals mix their parents' talents) |
+| 22 | Breeding better horses costs more | Built (foals mix their parents' talents and looks) |
 | 23 | Map unlocks as you explore | Built (fog of war) |
 | 24 | Forests, cave, mine, beaches, town, farms | Built (no apartments, by the user's rule) |
 | 25 | Farm crops that grow | Built |
@@ -806,8 +806,16 @@ Use those only for testing a branch.
   - The three-dot menu has a Training page with every horse's five bars, who trains each, today's price and its training level (Green, Started, Schooled, Finished, Champion).
   - Trained horses sell for more.
 - **Breeding and foals** at Juan's Breeding Barn (level 2 and up): pick one of your mares by her portrait, then breed her to one of **Juan's studs** (they stand in his barn's stalls) or to **your own stallions**.
-  - The foal is born after 4 game days with newborn proportions (long legs, big head) that fade as it grows over 6 days.
-  - It can be ridden from 4 days old, and its talents mix its parents'.
+  - The foal is born after 4 game days in the mare's own stall, by daylight.
+  - You are told two game hours before, so you can go to the stall and watch.
+  - The mare lies down in the straw, the newborn appears behind her, and it finds its feet on the third try and goes to nurse.
+  - If you sleep through it, the foal is standing beside its mother in the morning.
+  - Foals look like both parents: the coat follows real coat genes (two chestnuts always have a chestnut foal), often with a parent's own markings, and size, barrel, neck and legs fall between the two breeds.
+  - It stays a foal for 2 game days, with long legs and a big head, beside its mother.
+  - In those days it needs extra care on its own care button: milk about twice a day, a daily check and fresh straw.
+  - A well-kept foal grows up a little more talented.
+  - Then it is grown, can be ridden, and moves to a free stall, or lives out in the pasture until one is free.
+  - Its talents mix its parents', with a little luck either way.
 - **Wild herds** of 5 to 10 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
   - A herd of eight lives out on Wild Horse Flats and drifts across it; it is put down only once its land has loaded, so it costs no memory while you are far away.
   - Stroke one about ten times and it trusts you; feeding it gets you there sooner: hay or grain from your arms or your bag (the hay flakes and grain scoops you pack at the barn), and a treat most of all.
