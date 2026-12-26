@@ -883,7 +883,7 @@ namespace Ranch
         static bool StepKey(int dir)
         {
             Event e = Event.current;
-            if (PcPlay.PcInput.Pointing) return false;             // the arrows go from button to button on an open page
+            if (PcPlay.PcInput.On) return false;                   // there the arrows move you, and step the gait as W and S do (B1719)
             if (e.type != EventType.KeyDown || e.keyCode != (dir > 0 ? KeyCode.UpArrow : KeyCode.DownArrow)) return false;
             e.Use();
             return true;
@@ -1313,6 +1313,8 @@ namespace Ranch
             if (Input.touchCount > 0 || PcPlay.PcInput.Typing) return;
             float x = (Input.GetKey(KeyCode.D) ? 1f : 0f) - (Input.GetKey(KeyCode.A) ? 1f : 0f);
             float y = (Input.GetKey(KeyCode.W) ? 1f : 0f) - (Input.GetKey(KeyCode.S) ? 1f : 0f);
+            Vector2 arrows = PcPlay.PcInput.Arrows;                 // on a PC they move you too (B1719)
+            x = Mathf.Clamp(x + arrows.x, -1f, 1f); y = Mathf.Clamp(y + arrows.y, -1f, 1f);
             if (x != 0f || y != 0f)
             {
                 Vector2 k = new Vector2(x, y).normalized * (Input.GetKey(KeyCode.LeftShift) ? 1f : 0.7f);
@@ -1692,7 +1694,7 @@ namespace Ranch
                 var rect = new Rect(0f, GameScreen.height * 0.86f, GameScreen.width, GameScreen.height * 0.1f);
                 string hint = !PcPlay.PcInput.On ? "One finger: move and turn     Two fingers: look around"
                     : PcPlay.PcInput.PadLast ? "Left stick: move and turn     Right stick: look around"
-                    : "W A S D: move and turn     Right mouse button: look around";
+                    : "Arrow keys or W A S D: move     Right mouse button: look around";
                 GUI.color = new Color(0f, 0f, 0f, 0.55f * hintAlpha);
                 Ranch.RanchHud.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), hint, hintStyle);
                 GUI.color = new Color(1f, 1f, 1f, hintAlpha);

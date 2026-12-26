@@ -474,7 +474,7 @@ namespace Vehicles
                 stick.y += (Input.GetKey(KeyCode.W) ? 1f : 0f) - (Input.GetKey(KeyCode.S) ? 1f : 0f);
                 if (PcPlay.PcInput.On)
                 {
-                    stick += PcPlay.PcInput.Stick + new Vector2(0f, PcPlay.PcInput.Gas);
+                    stick += PcPlay.PcInput.Arrows + PcPlay.PcInput.Stick + new Vector2(0f, PcPlay.PcInput.Gas);
                     look.x += PcPlay.PcInput.LookDegrees.x / 0.25f;
                 }
                 else if (Input.GetMouseButton(1)) look += new Vector2(Input.GetAxisRaw("Mouse X"), 0f) * 12f;
