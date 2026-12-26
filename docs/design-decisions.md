@@ -370,6 +370,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:03 PM:** Nobody can walk in the city canal, and no tree stands in it (B1530).
 - **Dec 25, 7:05 PM:** On foot, going out into the sea means swimming, not walking (B1531).
 - **Dec 25, 7:15 PM:** The sunken ship is a much more interesting place to explore, and you can collect currency gems, coins and other materials from it (B1536).
+- **Dec 25, 7:21 PM:** Diving from the sea takes you to the sea city once you have found it through the Mossy Cave; before that, it isn't there for divers (B1543).
+- **Dec 25, 7:30 PM:** The TV Tower and the Observation Tower look clearly different from each other, and neither looks like the Seattle Space Needle (B1542).
 
 ## 6. Ranch, barn and house
 
@@ -560,7 +562,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24 (B758):** "After 8pm the \"camp here\" button is in basically the middle of the screen": the world's evening buttons ("Stay the night", "Camp here") go in the right-hand action column above the riding buttons, not on the left edge mid-screen.
 - **Dec 24, 5:24 PM (B1190):** shop and business signs, inside and outside, use varied free fonts and designs, so each place has its own look; this replaces the B700 rule for signs only, and all game and menu text (UI) stays Signika.
 - **Dec 24 (B1170):** every HUD icon, box and bar is drawn through RanchHud.Shape, which draws nothing while a full-screen page (menu, map) covers the HUD, so no money or gem shapes show through.
-- **Dec 25 (B1220):** "person needs to be able to jump over obstacles": on foot you can jump over low fences, logs, rocks and bales; ~~the Jump button shows only while one is just ahead, so the on-foot screen keeps only Menu, the three dots and Bag as fixed buttons~~ (replaced Dec 25, 7:05 PM: the Jump button is always there, B1527).
+- **Dec 25 (B1220):** "person needs to be able to jump over obstacles": on foot you can jump over low fences, logs, rocks and bales;
+  ~~the Jump button shows only while one is just ahead, so the on-foot screen keeps only Menu, the three dots and Bag as fixed buttons~~ (replaced Dec 25, 7:05 PM: the Jump button is always there, B1527).
 - **Dec 25 (B1221):** "icy textures should be slippery": on ice, on foot and riding, there is less grip, slower stops and a slide when turning.
 - **Dec 25 (B1222):** "walking on water should not be allowed": every lake, river, creek and pond is water you wade or swim in, never a floor to walk across; frozen ponds in winter are ice you can walk on.
 - **Dec 24, 7:34 PM (B1402):** "random text blurbs should never overlay buttons, and vice versa, no matter device or orientation": notices find free room so text and buttons never overlap on any phone or tablet either way up, but only in sensible places ("we don't necessarily want text blurbs right in the middle of the game/player space"): banner areas near the edges, shrinking or stacking there, never mid-screen.
@@ -1153,6 +1156,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 5:12 PM:** Every thread works on Opus 5.6, the coordinator stays on Opus 5.5, and nothing uses Fable until the user says so, because it adds to the weekly limit (B1505); this replaces the Dec 21-23 lines on models.
 - **Dec 25, 5:16 PM:** Every iPhone and Android download is posted in the project chat the moment it is up, with its build number, link, what it has and what it lacks, and a cancelled or replaced download build is reported right away (B1506).
 - **Dec 25, 6:14 PM:** The Builds page has a filter by IPA or APK, like the Backlog page's (B1481).
+- **Dec 25, 7:25 PM:** The In progress page uses sub-bullets, never blocks of text (B1544).
 
 ## 24. Decisions still open
 
