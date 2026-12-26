@@ -1,0 +1,2 @@
+## backlog: Open
+| B1548 | Flowers in the garden and at Frank's look too dark, and garden beds show too much bare soil | built, in PR; awaits device check | Thread "Stock Frank's with a wide range of plants and seeds" | 2026-12-25 | Found in the game screenshots of build 2803: the petals' lit side faced the ground. The petals now face the sun, and vines, bushes and flowers have more leaves and stems down to the soil. | B1508 |
