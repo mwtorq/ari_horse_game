@@ -287,6 +287,16 @@
     0,
     3.61,
     21.4
+   ],
+   "shopNames": [
+    "Arena Cafe"
+   ],
+   "shopsFlat": [
+    -8.5,
+    0.0,
+    -4.9,
+    3.2,
+    1.5
    ]
   },
   {
@@ -402,6 +412,16 @@
     10.8,
     3.12,
     16.8
+   ],
+   "shopNames": [
+    "Cinema Refreshments"
+   ],
+   "shopsFlat": [
+    -0.0,
+    0.0,
+    11.9,
+    2.8,
+    1.5
    ]
   },
   {
@@ -466,6 +486,16 @@
     -21.0,
     4.33,
     29.0
+   ],
+   "shopNames": [
+    "Pool Snack Bar"
+   ],
+   "shopsFlat": [
+    -0.0,
+    0.2,
+    -20.4,
+    4.2,
+    1.4
    ]
   },
   {
@@ -590,7 +620,73 @@
     4.6,
     34.0
    ],
-   "shadowLamp": true
+   "shadowLamp": true,
+   "shopNames": [
+    "Hartwell Perfume",
+    "Hartwell Jewelry",
+    "Hartwell Clothes",
+    "Hartwell Clothes",
+    "Hartwell Shoes",
+    "Hartwell Hats",
+    "Hartwell Gifts",
+    "Hartwell Tea Room"
+   ],
+   "shopsFlat": [
+    5.6,
+    0.0,
+    11.0,
+    2.6,
+    5.4,
+    -5.6,
+    0.0,
+    11.0,
+    2.6,
+    5.4,
+    16.5,
+    0.0,
+    8.0,
+    7.5,
+    9.0,
+    -16.5,
+    0.0,
+    8.0,
+    7.5,
+    9.0,
+    16.0,
+    0.0,
+    -8.5,
+    8.0,
+    2.0,
+    -8.0,
+    0.0,
+    -8.5,
+    5.0,
+    2.0,
+    -0.0,
+    0.0,
+    -4.0,
+    2.8,
+    1.6,
+    -15.4,
+    0.0,
+    -15.4,
+    8.8,
+    3.9
+   ],
+   "nightFlat": [
+    -0.0,
+    0.0,
+    22.4,
+    -4.4,
+    19.0,
+    0.0,
+    21.6,
+    -3.6,
+    -19.0,
+    0.0,
+    21.6,
+    -3.6
+   ]
   },
   {
    "m": "LM_DowntownTower",
@@ -619,6 +715,16 @@
     -0.0,
     3.83,
     23.6
+   ],
+   "shopNames": [
+    "Lobby Cafe"
+   ],
+   "shopsFlat": [
+    9.35,
+    0.0,
+    -6.3,
+    3.15,
+    1.4
    ],
    "nightFlat": [
     1.3,
@@ -682,6 +788,16 @@
     -0.0,
     4.19,
     27.4
+   ],
+   "shopNames": [
+    "Lobby Cafe"
+   ],
+   "shopsFlat": [
+    11.75,
+    0.0,
+    -12.1,
+    3.15,
+    1.4
    ],
    "nightFlat": [
     1.3,
@@ -831,6 +947,16 @@
     4.6,
     34.0
    ],
+   "shopNames": [
+    "Lobby Bar"
+   ],
+   "shopsFlat": [
+    -18.1,
+    0.0,
+    -0.0,
+    1.4,
+    6.75
+   ],
    "nightFlat": [
     4.0,
     0.05,
@@ -900,6 +1026,16 @@
     16.5,
     2.96,
     15.4
+   ],
+   "shopNames": [
+    "Ice Rink Cocoa"
+   ],
+   "shopsFlat": [
+    -6.0,
+    0.2,
+    16.5,
+    1.3,
+    1.6
    ],
    "nightFlat": [
     10.2,
@@ -1013,6 +1149,16 @@
     -1,
     2.88,
     14.7
+   ],
+   "shopNames": [
+    "Old Horseshoe Tavern"
+   ],
+   "shopsFlat": [
+    -3.0,
+    0.3,
+    -3.6,
+    3.6,
+    1.5
    ]
   },
   {
@@ -1037,6 +1183,16 @@
     0,
     2.98,
     15.5
+   ],
+   "shopNames": [
+    "Park Cafe"
+   ],
+   "shopsFlat": [
+    -2.0,
+    0.6,
+    -3.0,
+    3.2,
+    1.5
    ]
   },
   {
@@ -1397,6 +1553,16 @@
     4.48,
     30.6
    ],
+   "shopNames": [
+    "Lobby Cafe"
+   ],
+   "shopsFlat": [
+    -13.75,
+    0.0,
+    -14.1,
+    3.15,
+    1.4
+   ],
    "nightFlat": [
     1.5,
     0.05,
@@ -1473,6 +1639,16 @@
     -5.0,
     4.49,
     30.8
+   ],
+   "shopNames": [
+    "Sports Center Snacks"
+   ],
+   "shopsFlat": [
+    12.3,
+    0.3,
+    -6.2,
+    1.3,
+    2.2
    ],
    "nightFlat": [
     29.0,
@@ -1601,6 +1777,16 @@
     0,
     3.41,
     19.4
+   ],
+   "shopNames": [
+    "TV Tower Souvenirs"
+   ],
+   "shopsFlat": [
+    -4.7,
+    1.0,
+    -1.0,
+    1.2,
+    2.6
    ]
   },
   {
@@ -2208,6 +2394,16 @@
     -20,
     3.55,
     20.8
+   ],
+   "shopNames": [
+    "Bus Terminal Coffee"
+   ],
+   "shopsFlat": [
+    -12.4,
+    0.0,
+    -21.9,
+    1.8,
+    1.4
    ],
    "nightFlat": [
     2.9,
@@ -3076,6 +3272,58 @@
     3.0,
     13.0
    ],
+   "shopNames": [
+    "Lantern District Lanterns",
+    "Lantern District Tea House",
+    "Lantern District Noodles",
+    "Lantern District Books",
+    "Lantern District Herbs",
+    "Lantern District Pottery",
+    "Lantern District Sweets",
+    "Lantern District Candles"
+   ],
+   "shopsFlat": [
+    11.5,
+    0.16,
+    20.0,
+    4.4,
+    4.8,
+    11.5,
+    0.16,
+    10.0,
+    4.4,
+    4.8,
+    -11.5,
+    0.16,
+    20.0,
+    4.4,
+    4.8,
+    -11.5,
+    0.16,
+    10.0,
+    4.4,
+    4.8,
+    11.5,
+    0.16,
+    -10.0,
+    4.4,
+    4.8,
+    11.5,
+    0.16,
+    -20.0,
+    4.4,
+    4.8,
+    -11.5,
+    0.16,
+    -10.0,
+    4.4,
+    4.8,
+    -11.5,
+    0.16,
+    -20.0,
+    4.4,
+    4.8
+   ],
    "nightFlat": [
     -0.0,
     0.04,
@@ -3334,6 +3582,76 @@
     0,
     3.65,
     21.8
+   ],
+   "shopNames": [
+    "Market Hall Fruit",
+    "Market Hall Vegetables",
+    "Market Hall Flowers",
+    "Market Hall Cheese",
+    "Market Hall Bread",
+    "Market Hall Fish",
+    "Market Hall Honey",
+    "Market Hall Eggs",
+    "Market Hall Spices",
+    "Market Hall Sausages",
+    "Market Hall Cafe"
+   ],
+   "shopsFlat": [
+    20.0,
+    0.04,
+    4.4,
+    2.6,
+    1.6,
+    20.0,
+    0.04,
+    -4.4,
+    2.6,
+    1.6,
+    12.0,
+    0.04,
+    4.4,
+    2.6,
+    1.6,
+    12.0,
+    0.04,
+    -4.4,
+    2.6,
+    1.6,
+    4.0,
+    0.04,
+    4.4,
+    2.6,
+    1.6,
+    4.0,
+    0.04,
+    -4.4,
+    2.6,
+    1.6,
+    -4.0,
+    0.04,
+    4.4,
+    2.6,
+    1.6,
+    -4.0,
+    0.04,
+    -4.4,
+    2.6,
+    1.6,
+    -12.0,
+    0.04,
+    4.4,
+    2.6,
+    1.6,
+    -12.0,
+    0.04,
+    -4.4,
+    2.6,
+    1.6,
+    -20.6,
+    0.04,
+    -0.0,
+    2.0,
+    3.2
    ]
   },
   {
@@ -3404,6 +3722,16 @@
     -4,
     4.55,
     31.4
+   ],
+   "shopNames": [
+    "Museum Gift Shop"
+   ],
+   "shopsFlat": [
+    -0.0,
+    1.8,
+    -13.8,
+    7.0,
+    1.6
    ]
   },
   {
@@ -3560,7 +3888,17 @@
     4.6,
     33.7
    ],
-   "shadowLamp": true
+   "shadowLamp": true,
+   "shopNames": [
+    "Station Newsstand"
+   ],
+   "shopsFlat": [
+    -16.0,
+    0.0,
+    7.9,
+    2.2,
+    1.4
+   ]
   },
   {
    "m": "LmTheater",

@@ -135,6 +135,8 @@ namespace Ranch.EditorTools
                     if (n == "Tack_BridleEnglish") { th.englishBridle = r.gameObject; continue; }
                     if (n == "Tack_BridleEnglishBands") { th.englishBands = r.gameObject; continue; }
                     if (n == "Tack_Halter") { th.halter = r.gameObject; continue; }
+                    if (n == "Tack_Blanket") { th.blanket = r.gameObject; continue; }
+                    if (n == "Tack_BootsEnglish") { th.boots = r.gameObject; continue; }
                     if (n.StartsWith("Tack_Pad_")) { pads.Add(r.gameObject); continue; }
                     if (n.StartsWith("Tack_")) continue;
                     var mats = r.sharedMaterials;

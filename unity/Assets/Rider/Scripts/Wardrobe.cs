@@ -179,18 +179,20 @@ namespace Rider
         string only, shopTitle = ShopName;           // a mall shop sells one kind of clothes; null: all of them
 
         static string WestgateRange(string shop) => shop == "Westgate Boots" ? "shoes" : shop == "Westgate Shirts" ? "shirt"
-            : shop == "Westgate Jeans" ? "pants" : shop == "Westgate Hats" ? "hat" : null;
+            : shop == "Westgate Jeans" ? "pants" : shop == "Westgate Hats" ? "hat"
+            : shop == "Hartwell Shoes" ? "shoes" : shop == "Hartwell Hats" ? "hat" : null;       // the department store (B1597)
 
         bool OpenFor(string shop)
         {
             if (shop == null) return false;
             bool ray = shop.Contains("Ray"), nora = shop.Contains("Nora");
             string one = WestgateRange(shop);                        // Westgate Mall's clothes shops (B1568)
-            if (!ray && !nora && one == null) return false;
-            if (one != null && Economy.ShopHours.Shut(shop)) return true;
+            bool clothes = shop == "Hartwell Clothes";              // the department store's racks: the whole city range
+            if (!ray && !nora && one == null && !clothes) return false;
+            if ((one != null || clothes) && Economy.ShopHours.Shut(shop)) return true;
             only = one;
-            shopTitle = one != null ? shop : nora ? CityShopName : ShopName;
-            inCity = nora || one != null;
+            shopTitle = one != null || clothes ? shop : nora ? CityShopName : ShopName;
+            inCity = nora || one != null || clothes;
             showPage = one != null ? false : showPage;
             hatPage = one != null ? one == "hat" : hatPage;
             page = 0;

@@ -209,7 +209,7 @@ namespace Ranch.EditorTools
             if (!Materials.TryGetValue("martingale_tack", out var leather)) { Debug.LogWarning("[Backlog] no martingale_tack material"); return; }
             if (!Materials.TryGetValue("martingale_tack_ring", out var ring)) ring = leather;
             int made = 0;
-            foreach (var h in UnityEngine.Object.FindObjectsByType<RanchHorse>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var h in ShapedFirst())
             {
                 try { if (FitMartingale(h, leather, ring)) made++; }
                 catch (Exception e) { Debug.LogWarning("[Backlog] martingale for " + h.name + ": " + e.Message); }
@@ -238,12 +238,13 @@ namespace Ranch.EditorTools
             var saddle = tack[0];
             var bridle = tack.Count > 1 ? tack[1] : null;
 
-            if (!martingales.TryGetValue(ShapeKey(coat), out var mesh))
+            string key = coat.sharedMesh.vertexCount + "_" + coat.bones.Length;      // one for the Paint body: it carries the breeds' shapes
+            if (!martingales.TryGetValue(key, out var mesh))
             {
                 mesh = MakeMartingale(h, coat, saddle, bridle);
                 if (mesh == null) return false;
                 AssetDatabase.CreateAsset(mesh, $"{Gen}/Martingale_{martingales.Count}.asset");
-                martingales[ShapeKey(coat)] = mesh;
+                martingales[key] = mesh;
             }
             var go = new GameObject("Martingale");
             go.transform.SetParent(coat.transform.parent, false);
@@ -256,22 +257,42 @@ namespace Ranch.EditorTools
             smr.bones = coat.bones;
             smr.rootBone = coat.rootBone;
             smr.sharedMaterials = new[] { leather, ring };
+            CopyShapes(coat, smr);
             smr.localBounds = coat.localBounds;
             smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             go.SetActive(false);
             return true;
         }
 
-        /// <summary>World positions of a skinned mesh as it stands now (the builder's idle pose).</summary>
+        /// <summary>World positions of a skinned mesh as it stands now (the builder's idle pose), without its breed's shape, each point moved by its
+        /// bones as the GPU does. BakeMesh gave points 100 times off on the Paint body, whose meshes sit under a scaled
+        /// node, so no martingale was ever fitted there (B1596).</summary>
         static Vector3[] Baked(SkinnedMeshRenderer r)
         {
-            var m = new Mesh();
-            r.BakeMesh(m, true);
-            var v = m.vertices;
-            var t = r.transform;
-            for (int i = 0; i < v.Length; i++) v[i] = t.position + t.rotation * v[i];
-            UnityEngine.Object.DestroyImmediate(m);
+            var v = r.sharedMesh.vertices;
+            var skin = SkinMatrices(r);
+            for (int i = 0; i < v.Length; i++) v[i] = skin[i].MultiplyPoint3x4(v[i]);
             return v;
+        }
+
+        /// <summary>For each point of a skinned mesh, the matrix from its rest place in the mesh to where it is in the world.</summary>
+        static Matrix4x4[] SkinMatrices(SkinnedMeshRenderer r)
+        {
+            var bones = r.bones;
+            var bind = r.sharedMesh.bindposes;
+            var m = new Matrix4x4[bones.Length];
+            for (int i = 0; i < m.Length; i++) m[i] = bones[i] != null ? bones[i].localToWorldMatrix * bind[i] : r.transform.localToWorldMatrix;
+            var weights = r.sharedMesh.boneWeights;
+            var skin = new Matrix4x4[weights.Length];
+            for (int i = 0; i < skin.Length; i++)
+            {
+                var w = weights[i];
+                var sum = Matrix4x4.zero;
+                for (int k = 0; k < 16; k++)
+                    sum[k] = m[w.boneIndex0][k] * w.weight0 + m[w.boneIndex1][k] * w.weight1 + m[w.boneIndex2][k] * w.weight2 + m[w.boneIndex3][k] * w.weight3;
+                skin[i] = sum;
+            }
+            return skin;
         }
 
         /// <summary>
@@ -388,7 +409,7 @@ namespace Ranch.EditorTools
             }
 
             // Back to the coat's mesh space, with the nearest coat vertex's bone weights.
-            var bind = ShapedBind(coat);                                 // breed body shape included
+            var skin = SkinMatrices(coat);
             var weights = coat.sharedMesh.boneWeights;
             var outV = new Vector3[verts.Count];
             var outW = new BoneWeight[verts.Count];
@@ -402,7 +423,7 @@ namespace Ranch.EditorTools
                     float dd = (c[k] - p).sqrMagnitude;
                     if (dd < bestD) { bestD = dd; bestK = k; }
                 }
-                outV[i] = bind[bestK] + coat.transform.InverseTransformVector(W(p) - cw[bestK]);
+                outV[i] = skin[bestK].inverse.MultiplyPoint3x4(W(p));
                 outW[i] = weights.Length > bestK ? weights[bestK] : new BoneWeight { boneIndex0 = 0, weight0 = 1f };
             }
             var mesh = new Mesh { name = "Martingale" };
@@ -415,6 +436,7 @@ namespace Ranch.EditorTools
             mesh.bindposes = coat.sharedMesh.bindposes;
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
+            ShapeLikeCoat(mesh, outV, coat, null);
             return mesh;
         }
 

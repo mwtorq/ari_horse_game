@@ -896,7 +896,11 @@ namespace Jobs
             y = Mathf.Clamp(y, m, GameScreen.height - m);
             var c = edge ? new Color(0.96f, 0.78f, 0.25f, 0.7f) : new Color(0.96f, 0.78f, 0.25f, 0.95f);
             GUI.color = c;
-            Ranch.RanchHud.Shape(new Rect(x - size / 2f, y - size / 2f, size, size), RanchHud.Coin);
+            // never on words or a button (B1554): it slides up, or down from the top half, to the nearest clear spot
+            var dot = new Rect(x - size / 2f, y - size / 2f, size, size);
+            float way = y > GameScreen.height * 0.5f ? -size * 0.5f : size * 0.5f;
+            for (int k = 0; k < 24 && HorseChapter.UiLook.HudSpace.Busy(dot); k++) dot.y += way;
+            Ranch.RanchHud.Shape(dot, RanchHud.Coin);
             GUI.color = Color.white;
         }
 
