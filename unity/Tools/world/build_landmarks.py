@@ -7045,13 +7045,58 @@ def lm_busdepot_in(m):
     return 58, 58, 8.5
 
 
+def obs_deck(m, z):
+    """The open viewing deck on top of the Observation Tower (B1520): you ride the lift up and walk all the way
+    round. World.WorldLookout stands the player here and draws the far world. The rail is 1.32 m, over the 1.25 m a
+    person can hop (RanchPlayer.MaxHop), and the glass under it is clear, so the city shows below it. The tower is
+    placed turned half round, so here x is east and y is north; a compass bearing a is (sin a, cos a)."""
+    round_terrazzo(m, 0, 0, z, 10.9, sides=28)
+    m.cyl("t_plaster", (0, 0, z), 2.6, 4.9, sides=20)                       # the lift core
+    m.box("t_plaster", (0, -2.1, z + 1.6), (2.6, 1.6, 3.2))
+    m.box("t_trim", (0, -2.1, z + 3.26), (2.8, 1.8, 0.12))
+    lifts(m, 0, -2.9, z + 0.03, n=1, face=-1, frame="g_gold")
+    m.box("g_black", (0, -2.93, z + 2.98), (1.5, 0.05, 0.34))
+    text(m, "LIFT DOWN", 0, -2.965, z + 2.98, 0.17, "g_gold", depth=0.02)
+    m.cyl("t_hall_ceiling", (0, 0, z + 4.86), 11.2, 0.14, sides=28)
+    n, R = 28, 10.6
+    side = 2 * R * math.sin(math.pi / n)
+    for k in range(n):
+        a = 2 * math.pi * (k + 0.5) / n
+        x, y = math.sin(a) * R, math.cos(a) * R
+        m.box("c_concrete", (x, y, z + 0.1), (side + 0.04, 0.24, 0.2), rot=(0, 0, -a))
+        m.box("t_pane", (x, y, z + 0.73), (side - 0.12, 0.02, 0.98), rot=(0, 0, -a))
+        m.box("t_wood", (x, y, z + 1.28), (side + 0.04, 0.13, 0.08), rot=(0, 0, -a))
+        b = 2 * math.pi * k / n
+        m.cyl("t_iron", (math.sin(b) * R, math.cos(b) * R, z + 0.1), 0.045 if k % 2 else 0.03, 4.8 if k % 2 else 1.15, sides=8)
+    for k in range(10):                                                    # lights under the roof
+        a = 2 * math.pi * (k + 0.5) / 10
+        m.cyl("t_iron", (math.sin(a) * 7.0, math.cos(a) * 7.0, z + 4.76), 0.24, 0.1, sides=12)
+        m.cyl("lamp_bulb", (math.sin(a) * 7.0, math.cos(a) * 7.0, z + 4.73), 0.18, 0.03, sides=12)
+    # what you are looking at: boards on the rail, each under the place it names (bearings from the tower)
+    for deg, names in ((188, ("TUNDRA",)), (216, ("TOWN",)), (225, ("YOUR RANCH", "DESERT")), (257, ("THE SEA",)),
+                       (292, ("HIGH PEAKS",))):
+        a = math.radians(deg)
+        for i, word in enumerate(names):
+            r, zz = R - 0.13, z + 1.05 - i * 0.36
+            m.box("t_wood_old", (math.sin(a) * r, math.cos(a) * r, zz), (1.36, 0.05, 0.3), rot=(0, 0, -a))
+            text(m, word, math.sin(a) * (r - 0.03), math.cos(a) * (r - 0.03), zz, 0.15, "t_white", depth=0.012, yaw=-a)
+    for deg in (200, 250, 20, 110):                                        # benches facing the view
+        a = math.radians(deg)
+        c, s_ = math.cos(a), math.sin(a)
+        bx, by = s_ * 6.6, c * 6.6
+        m.box("t_wood", (bx, by, z + 0.45), (1.9, 0.42, 0.07), rot=(0, 0, -a))
+        for u in (-0.75, 0.75):
+            m.box("t_iron", (bx + c * u, by - s_ * u, z + 0.22), (0.06, 0.34, 0.4), rot=(0, 0, -a))
+        seats_along(bx - c * 0.85, by + s_ * 0.85, bx + c * 0.85, by - s_ * 0.85, z + 0.49, s_, c, 0.42, 0.46, back=False)
+
+
 @landmark("LmObsTower", "Observation Tower")
 def lm_obstower_in(m):
     m.cyl("c_concrete", (0, 0, 0), 9.0, 1.2, sides=24)
     m.cyl("c_concrete", (0, 0, 1.2), 4.2, 108, sides=20, r1=3.0)
     m.cyl("c_concrete", (0, 0, 108), 9.0, 2.0, sides=28, r1=11.0)
-    m.cyl("t_glass", (0, 0, 110), 11.0, 5.0, sides=28)
-    m.cyl("c_concrete", (0, 0, 115), 11.0, 1.2, sides=28, r1=8.0)
+    m.cyl("c_concrete", (0, 0, 115), 11.4, 1.2, sides=28, r1=8.0)
+    obs_deck(m, 110.0)
     m.cyl("t_iron", (0, 0, 116.2), 0.5, 24, sides=8, r1=0.08)
     for a in range(0, 360, 60):
         x, y = 8.5 * math.cos(math.radians(a)), 8.5 * math.sin(math.radians(a))

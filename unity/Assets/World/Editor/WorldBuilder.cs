@@ -18,7 +18,7 @@ namespace World.EditorTools
     /// Called by RanchSceneBuilder through reflection after the ranch is built and before the scene is saved.
     /// Unity space: +X east, +Z north, sea level y = 0.
     /// </summary>
-    public static class WorldBuilder
+    public static partial class WorldBuilder
     {
         const string Root = "Assets/World";
         const string Gen = Root + "/Generated";
@@ -134,6 +134,8 @@ namespace World.EditorTools
             BuildEdges(holder);
             try { WorldTown.Build(holder, ranchTerrain); }
             catch (Exception e) { Debug.LogError("[World] town and farms failed, the land is kept without them: " + e); }
+            try { BuildVista(holder, splat, trees, layers); }          // the far world from the Observation Tower (B1520)
+            catch (Exception e) { Debug.LogError("[World] vista FAIL, the tower's far view is left out: " + e); }
             AssetDatabase.SaveAssets();
             Debug.Log($"[World] {made} tiles ({skipped} open-sea tiles left out), {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
 
@@ -175,6 +177,8 @@ namespace World.EditorTools
             TryShot(() => NightShots(shots));
             Reopen();
             TryShot(() => WinterPondShots(shots));
+            Reopen();
+            TryShot(() => TowerShots(shots));
         }
 
         /// <summary>The world stills, once the scene is saved at <paramref name="scenePath"/>. Leaves that scene

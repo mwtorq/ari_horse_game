@@ -203,7 +203,7 @@ Each sport has a venue out in the countryside, with a host:
   - St. Mary's Cathedral (walk in under the rose window: worn stone flag floors, dressed stone walls with string courses and shafts between stained glass in every window, saints in niches, a stone font, pews down a red aisle under candle chandeliers, the altar up three steps, a pulpit, organ pipes and candles),
   - the Grand Theater (a foyer with a box office, a bar, wood wainscot with a gilt rail, white pilasters, gilt mirrors, wall sconces, velvet ropes, posters and the doors "to the house"),
   - the Opera House (a glass foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
-  - the Observation Tower (a round glass ticket hall at its foot, with photos of the view and a roped way to the lift up),
+  - the Observation Tower (a round glass ticket hall at its foot, with photos of the view and a roped way to the lift, which carries you up to an open viewing deck 110 meters high),
   - the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the pitch with its goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
   - the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall),
   - the City University (a Great Hall with stone flags, plaster walls over wood panelling, tall arched windows, hammer beams, long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
@@ -1123,6 +1123,11 @@ Use those only for testing a branch.
   - On 3 GB devices the pools are smaller (10 cars, 22 walkers).
 
 ### World
+- The Observation Tower in the city takes you up to see the whole world (B1520).
+  - Take the lift in its ticket hall to an open deck 110 meters up, walk all the way round behind a glass-paneled rail, and take the lift down again.
+  - From up there the whole world lies in front of you in soft distance haze: the woods, roads, towns, mountains, the desert, the snow country and the sea, in the colors of the season.
+  - Boards on the rail name what lies that way, such as your ranch, the high peaks and the sea.
+  - Four benches let you sit and look, and after dark the far windows are lit.
 - A **large world** (about 5.6 miles across, about 31 square miles) around the ranch, laid out from the user's map, built from terrain tiles about 2,000 ft across.
   - See [`docs/world-map-guide.md`](docs/world-map-guide.md).
 - **Wild Oaks**, an American country town close to the ranch, without walls, laid out on streets: Main Street and a cross street run straight on from the four roads and meet at a round cobbled town square with the fountain and a brick clock tower.
