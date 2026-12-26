@@ -1,0 +1,94 @@
+{
+ "materials": [
+  {
+   "name": "stone_granite",
+   "base": "Economy/Art/Textures/stone_granite_diff.jpg",
+   "normal": "Economy/Art/Textures/stone_rough_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.22,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "stone_limestone",
+   "base": "Economy/Art/Textures/stone_limestone_diff.jpg",
+   "normal": "Economy/Art/Textures/stone_rough_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.06,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "stone_slate",
+   "base": "Economy/Art/Textures/stone_slate_diff.jpg",
+   "normal": "Economy/Art/Textures/stone_rough_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.28,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "stone_flint",
+   "base": "Economy/Art/Textures/stone_flint_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.72,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "stone_chalk",
+   "base": "Economy/Art/Textures/stone_chalk_diff.jpg",
+   "normal": "Economy/Art/Textures/stone_rough_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.04,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "stone_copper",
+   "base": "Economy/Art/Textures/stone_copper_diff.jpg",
+   "normal": "Economy/Art/Textures/stone_rough_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.62,
+   "metallic": 0.75,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.06
+  }
+ ]
+}
