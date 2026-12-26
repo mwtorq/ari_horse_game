@@ -282,6 +282,9 @@ Each sport has a venue out in the countryside, with a host:
   - The Opera House is rose and cream with arched windows, fanlights over its three doors, a balustrade and a green copper dome with gilt ribs.
   - The City Stadium has open concourses behind brick parapets and tall piers, club banners, a brick gate under the stadium's name, and a white roof hung from masts.
   - The Market Hall has a brick gateway with its name and a clock, glazed gable ends, curved iron brackets and a vent along the ridge.
+  - City Hall is ochre with white corner stones, a steep slate roof with dormers, a balcony over its porch, and a clock tower with a bell.
+  - The City Pool's bathhouse has a blue tiled foot, round windows and striped awnings, and a blue water slide stands beside the pool.
+  - The Central Park café has sage boards, a veranda with bracketed posts, pickets and lanterns, window boxes and a little lantern tower with a weathervane.
   - Union Station has stone corners, arched windows, a clock tower with an arched stone door and a glazed iron canopy, and fan windows in its round ends.
   - Westgate Mall has a row of shop windows under striped awnings, and a tall glazed entrance between stone pylons with its name above.
   - The Convention Center has white steel fins along its glass, event banners and a wide canopy on slanted white legs with its name on top.
