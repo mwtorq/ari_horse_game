@@ -1,0 +1,430 @@
+"""The inside of the city bus (B1672): seats, poles, straps, driver's area, doors and framed windows, with the light baked in.
+
+    python3 -I unity/Tools/city/build_bus_inside.py [texture size] [samples]        (Blender's bpy module; about 10 minutes)
+
+Writes unity/Assets/CityLife/Art/Bus_Inside.fbx, Bus_Inside_col.jpg (color with the light in it, for an unlit material) and
+CityLife/Data/bus_seats.json (where people sit and stand). All sizes are in the bus's own space as Unity has it (CityLifeBuild.BuildBuses):
+x to the curb, y up from the road, z to the nose, in meters. The numbers below follow that shell: windows from 1.775 to 2.825 m,
+posts every 1.4 m, doors at z 4.9 and -0.4. Run bus_signs.py first.
+"""
+import json
+import math
+import os
+import sys
+import bpy
+import bmesh
+from mathutils import Matrix, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from bus_signs import CARDS                                             # noqa: E402
+
+OUT = os.path.normpath(HERE + '/../../Assets/CityLife')
+SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 2048
+SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 96
+GAIN = 1.6                                                              # the camera's exposure indoors
+FLOOR, CEIL, WALL, NOSE, TAIL = 0.88, 2.98, 1.2, 5.92, -5.92
+SILL, HEAD = 1.775, 2.8
+POSTS = [4.8, 3.4, 2.0, 0.6, -0.8, -2.2, -3.6, -5.0]
+DOORS = [(4.25, 5.55), (-1.05, 0.25)]
+ROWS = {-1: [3.35 - 0.78 * i for i in range(10)], 1: [3.25, 2.47, 1.69, 0.91, -1.95, -2.73, -3.51]}
+BENCH = -5.4                                                            # the five seats across the back
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+U = lambda x, y, z: Vector((-x, -z, y))                                 # Unity's axes to Blender's; the FBX import turns them back
+made = []
+
+
+# ------------------------------------------------------------------ materials (only for the bake)
+
+def mat(name, color, rough=0.6, metal=0.0, speck=None, glow=0.0, cloth=False):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*color, 1)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    if glow:
+        b.inputs['Emission Color'].default_value = (1.0, 0.95, 0.86, 1)
+        b.inputs['Emission Strength'].default_value = glow
+    at = nt.nodes.new('ShaderNodeTexCoord')
+    if speck:                                                           # fine flecks, as in rubber flooring and laminate
+        v = nt.nodes.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = speck[0]
+        r = nt.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = 0.10; r.color_ramp.elements[1].position = 0.22
+        r.color_ramp.elements[0].color = (*speck[1], 1); r.color_ramp.elements[1].color = (*color, 1)
+        nt.links.new(at.outputs['Object'], v.inputs['Vector']); nt.links.new(v.outputs['Distance'], r.inputs['Fac'])
+        nt.links.new(r.outputs['Color'], b.inputs['Base Color'])
+    if cloth:                                                           # blue seat plush with small woven diamonds
+        ck = nt.nodes.new('ShaderNodeTexVoronoi'); ck.inputs['Scale'].default_value = 26; ck.inputs['Randomness'].default_value = 0.0; ck.distance = 'MANHATTAN'
+        r = nt.nodes.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; r.color_ramp.interpolation = 'CONSTANT'
+        e[0].position, e[0].color = 0.0, (0.55, 0.33, 0.08, 1)
+        e[1].position, e[1].color = 0.17, (0.05, 0.10, 0.24, 1)
+        x = r.color_ramp.elements.new(0.36); x.color = (0.10, 0.19, 0.38, 1)
+        x = r.color_ramp.elements.new(0.46); x.color = (0.05, 0.10, 0.24, 1)
+        n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 220
+        mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 0.5
+        nt.links.new(at.outputs['Object'], ck.inputs['Vector']); nt.links.new(ck.outputs['Distance'], r.inputs['Fac'])
+        nt.links.new(at.outputs['Object'], n.inputs['Vector'])
+        nt.links.new(r.outputs['Color'], mx.inputs['A']); nt.links.new(n.outputs['Fac'], mx.inputs['B'])
+        nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
+    return m
+
+
+M = {
+    'floor': mat('floor', (0.078, 0.085, 0.10), 0.75, speck=(85, (0.21, 0.22, 0.24))),
+    'step': mat('step', (0.72, 0.47, 0.03), 0.7),
+    'wall': mat('wall', (0.42, 0.42, 0.40), 0.6, speck=(110, (0.36, 0.37, 0.37))),
+    'trim': mat('trim', (0.60, 0.59, 0.55), 0.55),
+    'dark': mat('dark', (0.022, 0.023, 0.026), 0.6),
+    'dash': mat('dash', (0.045, 0.046, 0.05), 0.7),
+    'steel': mat('steel', (0.50, 0.51, 0.52), 0.38),
+    'pole': mat('pole', (0.78, 0.50, 0.035), 0.42),
+    'shell': mat('shell', (0.17, 0.18, 0.20), 0.5),
+    'cloth': mat('cloth', (0.05, 0.1, 0.24), 0.95, cloth=True),
+    'light': mat('light', (1, 1, 1), 0.5, glow=7.0),
+    'red': mat('red', (0.5, 0.03, 0.02), 0.5),
+    'screen': mat('screen', (0.05, 0.16, 0.12), 0.3),
+}
+
+
+# ------------------------------------------------------------------ shapes
+
+def add(bm, m, name):
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    me.materials.append(M[m])
+    o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); made.append(o)
+    return o
+
+
+def box(m, c, s, bevel=0.0, turn=None, seg=2):
+    """A box, c its middle and s its size (x, y, z); turn is a rotation about the bus's x axis in degrees (forward tips the top ahead)."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1)
+    bmesh.ops.transform(bm, matrix=Matrix.Diagonal((s[0], s[2], s[1], 1)), verts=bm.verts)
+    if bevel:
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=min(bevel, min(s) * 0.49), segments=seg, affect='EDGES', profile=0.5)
+    if turn: bmesh.ops.rotate(bm, matrix=Matrix.Rotation(math.radians(turn), 3, 'X'), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=U(*c), verts=bm.verts)
+    o = add(bm, m, 'box')
+    if bevel:
+        for p in o.data.polygons: p.use_smooth = True
+        o.data.set_sharp_from_angle(angle=math.radians(50))
+    return o
+
+
+def tube(m, path, r=0.017, sides=10):
+    """A pipe along points in the bus's space."""
+    pts = [U(*p) for p in path]
+    bm = bmesh.new(); rings = []
+    up = None
+    for i, p in enumerate(pts):
+        t = ((pts[min(i + 1, len(pts) - 1)] - p).normalized() + (p - pts[max(i - 1, 0)]).normalized()).normalized()
+        a = t.orthogonal().normalized() if up is None else (up - t * up.dot(t)).normalized()
+        up = a; b = t.cross(a)
+        rings.append([bm.verts.new(p + (a * math.cos(q) + b * math.sin(q)) * r) for q in (2 * math.pi * k / sides for k in range(sides))])
+    for A, B in zip(rings, rings[1:]):
+        for k in range(sides): bm.faces.new((A[k], A[(k + 1) % sides], B[(k + 1) % sides], B[k]))
+    bm.faces.new(rings[0]); bm.faces.new(rings[-1])
+    o = add(bm, m, 'tube')
+    for p in o.data.polygons: p.use_smooth = len(p.vertices) == 4
+    return o
+
+
+def bend(points, r=0.05, n=4):
+    """The path with its corners rounded."""
+    out = [Vector(points[0])]
+    for a, b, c in zip(points, points[1:], points[2:]):
+        a, b, c = Vector(a), Vector(b), Vector(c)
+        s, e = b + (a - b).normalized() * r, b + (c - b).normalized() * r
+        for k in range(n + 1):
+            t = k / n
+            out.append(s.lerp(b, t).lerp(b.lerp(e, t), t))
+    return out + [Vector(points[-1])]
+
+
+def frame(m, x, y0, y1, z0, z1, w=0.03, deep=0.03):
+    """A window seal in a side wall."""
+    ym, zm = (y0 + y1) / 2, (z0 + z1) / 2
+    for y in (y0 + w / 2, y1 - w / 2): box(m, (x, y, zm), (deep, w, z1 - z0))
+    for z in (z0 + w / 2, z1 - w / 2): box(m, (x, ym, z), (deep, y1 - y0 - 2 * w, w))
+
+
+def slab(m, c, s, r=0.06, round_=0.012, turn=None):
+    """A thin upright board, its corners rounded in outline by r and its edges by round_."""
+    w, h, d = s[0] / 2, s[1] / 2, s[2] / 2
+    out = []
+    for cx, cy, q0 in ((w - r, h - r, 0), (-w + r, h - r, 90), (-w + r, -h + r, 180), (w - r, -h + r, 270)):
+        out += [(cx + r * math.cos(math.radians(q0 + 18 * k)), cy + r * math.sin(math.radians(q0 + 18 * k))) for k in range(6)]
+    bm = bmesh.new()
+    rings = []
+    for z, k in ((-d, round_), (-d + round_ * 0.3, round_ * 0.3), (-d + round_, 0), (d - round_, 0), (d - round_ * 0.3, round_ * 0.3), (d, round_)):
+        rings.append([bm.verts.new(U(x * (1 - k / w), y * (1 - k / h), z)) for x, y in out])
+    for A, B in zip(rings, rings[1:]):
+        for k in range(len(A)): bm.faces.new((A[k], A[(k + 1) % len(A)], B[(k + 1) % len(A)], B[k]))
+    bm.faces.new(rings[0]); bm.faces.new(rings[-1])
+    if turn: bmesh.ops.rotate(bm, matrix=Matrix.Rotation(math.radians(turn), 3, 'X'), verts=bm.verts)
+    bmesh.ops.translate(bm, vec=U(*c), verts=bm.verts)
+    o = add(bm, m, 'slab')
+    for p in o.data.polygons: p.use_smooth = len(p.vertices) == 4
+    return o
+
+
+signs = []
+
+
+def sign(card, c, w, h, normal, tip=0.0):
+    """A flat card facing along normal (Unity axes), its own material and texture."""
+    n = U(*normal).normalized()
+    right = Vector((0, 0, 1)).cross(n).normalized()
+    up = n.cross(right)
+    p = U(*c)
+    bm = bmesh.new()
+    vs = [bm.verts.new(p + right * (sx * w / 2) + up * (sy * h / 2)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    f = bm.faces.new(vs)
+    uv = bm.loops.layers.uv.new('UVMap')
+    X, Y, W, H = CARDS[card]
+    for loop, (u, v) in zip(f.loops, ((0, 1), (1, 1), (1, 0), (0, 0))): loop[uv].uv = ((X + u * W) / 1024, 1 - (Y + v * H) / 1024)
+    me = bpy.data.meshes.new('sign'); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new('sign', me); sc.collection.objects.link(o); signs.append(o)
+
+
+# ------------------------------------------------------------------ the room
+
+def spans(side):
+    """The wall's stretches between doors."""
+    if side < 0: return [(TAIL, NOSE)]
+    a, b = DOORS
+    return [(TAIL, b[0]), (b[1], a[0]), (a[1], NOSE)]
+
+
+box('floor', (0, FLOOR - 0.02, (TAIL + NOSE) / 2), (1.3, 0.04, NOSE - TAIL))
+box('floor', (-0.925, FLOOR - 0.02, (TAIL + NOSE) / 2), (0.55, 0.04, NOSE - TAIL))
+for z0, z1 in spans(1): box('floor', (0.925, FLOOR - 0.02, (z0 + z1) / 2), (0.55, 0.04, z1 - z0))
+for z0, z1 in DOORS:                                                   # one step down at each door
+    zm, L = (z0 + z1) / 2, z1 - z0
+    box('floor', (0.94, 0.62, zm), (0.58, 0.04, L))
+    box('wall', (0.645, 0.745, zm), (0.01, 0.23, L))
+    box('step', (0.675, FLOOR - 0.012, zm), (0.05, 0.03, L), 0.006)
+    box('step', (1.2, 0.645, zm), (0.05, 0.02, L), 0.006)
+    for z in (z0, z1): box('wall', (0.94, 0.75, z), (0.58, 0.26, 0.012))
+box('trim', (0, CEIL + 0.02, 0), (1.5, 0.04, NOSE - TAIL))
+for x in (-0.31, 0.31): box('dark', (x, CEIL - 0.001, -0.4), (0.012, 0.004, 9.6))
+for z in (2.4, -3.0):                                                  # roof hatches
+    box('trim', (0, CEIL - 0.012, z), (0.56, 0.03, 0.62), 0.012)
+    box('dark', (0, CEIL - 0.03, z), (0.2, 0.012, 0.03), 0.004)
+for sd in (-1, 1):
+    box('light', (sd * 0.72, CEIL - 0.012, -0.35), (0.13, 0.03, 9.9), 0.012)
+    for z in range(-4, 5): box('trim', (sd * 0.72, CEIL - 0.022, z * 1.1 - 0.35), (0.15, 0.03, 0.02))
+    # The cove over the windows, where the cards are.
+    a, b = Vector((sd * 0.80, CEIL)), Vector((sd * WALL, HEAD - 0.02))
+    mid, d = (a + b) / 2, b - a
+    bm = bmesh.new()
+    vs = [bm.verts.new(U(p.x, p.y, z)) for p, z in ((a, TAIL), (b, TAIL), (b, NOSE), (a, NOSE))]
+    bm.faces.new(vs if sd > 0 else vs[::-1]); add(bm, 'trim', 'cove')
+    box('steel', (sd * (WALL - 0.012), HEAD - 0.02, 0), (0.03, 0.022, NOSE - TAIL), 0.008)
+    n = Vector((-d.y, d.x)) if sd < 0 else Vector((d.y, -d.x))
+    if n.y > 0: n = -n
+    n.normalize()
+    names = ['market', 'feed', 'theater', 'vet']
+    for k, z in enumerate([3.9 - 0.95 * i for i in range(10)]):
+        if k in (4, 8) and sd > 0: continue
+        sign(names[(k + (2 if sd > 0 else 0)) % 4], (mid.x + n.x * 0.006, mid.y + n.y * 0.006, z), 0.82, 0.30, (n.x, n.y, 0))
+    # Walls: panels under the windows, a ledge, a heater along the floor, posts and seals.
+    for z0, z1 in spans(sd):
+        zm, L = (z0 + z1) / 2, z1 - z0
+        box('wall', (sd * (WALL + 0.02), (FLOOR + SILL) / 2, zm), (0.04, SILL - FLOOR, L))
+        box('steel', (sd * (WALL - 0.02), SILL - 0.01, zm), (0.075, 0.028, L), 0.01)
+        box('steel', (sd * (WALL - 0.035), FLOOR + 0.07, zm), (0.07, 0.12, L), 0.012)
+        box('dark', (sd * (WALL - 0.005), 1.36, zm), (0.014, 0.018, L))
+        edges = sorted([p for p in POSTS if z0 + 0.1 < p < z1 - 0.1] + [z0, z1])
+        for p, q in zip(edges, edges[1:]):
+            lo = p + (0.07 if p in POSTS else 0.04); hi = q - (0.07 if q in POSTS else 0.04)
+            if hi - lo < 0.2: box('trim', (sd * (WALL + 0.02), (SILL + HEAD) / 2, (p + q) / 2), (0.05, HEAD - SILL, q - p)); continue
+            frame('dark', sd * (WALL + 0.012), SILL, HEAD - 0.02, lo, hi)
+            box('dark', (sd * (WALL + 0.012), 2.5, (lo + hi) / 2), (0.022, 0.03, hi - lo - 0.05))    # the top part slides open
+            box('steel', (sd * (WALL - 0.004), 2.5, hi - 0.12), (0.014, 0.03, 0.07), 0.005)
+        for p in edges:
+            w = 0.14 if p in POSTS else 0.09
+            box('trim', (sd * (WALL + 0.012), (SILL + HEAD) / 2, p), (0.055, HEAD - SILL, w), 0.012)
+for z0, z1 in DOORS:                                                   # two glazed leaves each
+    zm = (z0 + z1) / 2
+    box('trim', (WALL + 0.0, 2.74, zm), (0.1, 0.13, z1 - z0), 0.012)
+    sign('exit', (WALL - 0.053, 2.74, zm), 0.22, 0.10, (-1, 0, 0))
+    for a, b in ((z0 + 0.02, zm - 0.008), (zm + 0.008, z1 - 0.02)):
+        frame('dark', WALL + 0.02, 0.64, 2.68, a, b, 0.055, 0.045)
+        box('dark', (WALL + 0.02, 1.46, (a + b) / 2), (0.04, 0.05, b - a - 0.08))
+        tube('pole', bend([(WALL + 0.0, 1.0, (a + b) / 2 - 0.2), (WALL - 0.06, 1.0, (a + b) / 2 - 0.2), (WALL - 0.06, 1.0 + 0.36, (a + b) / 2 + 0.2), (WALL + 0.0, 1.36, (a + b) / 2 + 0.2)], 0.04), 0.012, 8)
+    box('red', (WALL - 0.05, 2.62, z0 - 0.05), (0.03, 0.09, 0.07), 0.008)
+# Front and back walls.
+box('dash', (0, 1.2, NOSE), (2.4, 0.66, 0.04))
+box('trim', (0, 2.89, NOSE), (2.4, 0.2, 0.05))
+for sd in (-1, 1): box('trim', (sd * 1.16, 2.15, NOSE), (0.12, 1.3, 0.06), 0.012)
+box('dark', (0, 1.55, NOSE - 0.01), (2.24, 0.04, 0.05)); box('dark', (0, 2.79, NOSE - 0.01), (2.24, 0.04, 0.05))
+box('wall', (0, (FLOOR + 1.95) / 2, TAIL), (2.4, 1.95 - FLOOR, 0.04))
+box('trim', (0, 2.88, TAIL), (2.4, 0.22, 0.05))
+for sd in (-1, 1): box('trim', (sd * 1.1, 2.35, TAIL), (0.24, 0.84, 0.05), 0.012)
+box('dark', (0, 1.97, TAIL + 0.01), (2.0, 0.04, 0.04)); box('dark', (0, 2.76, TAIL + 0.01), (2.0, 0.04, 0.04))
+# The driver's place, on the left.
+box('dash', (-0.42, 1.3, 5.68), (1.5, 0.84, 0.44), 0.05, seg=3)
+box('dash', (-0.66, 1.72, 5.56), (0.72, 0.14, 0.3), 0.045, turn=-14, seg=3)
+box('screen', (-0.66, 1.735, 5.405), (0.36, 0.075, 0.012), 0.004, turn=-14)
+box('dash', (0.75, 1.1, 5.78), (0.9, 0.46, 0.24), 0.04)
+tube('dark', [(-0.66, 1.2, 5.45), (-0.66, 1.6, 5.17)], 0.035)
+ring = [(-0.66 + 0.225 * math.cos(q), 1.62 + 0.225 * math.sin(q) * 0.5, 5.16 + 0.225 * math.sin(q) * 0.866) for q in (2 * math.pi * k / 28 for k in range(29))]
+tube('dark', ring, 0.016, 8)
+for q in (0.2, math.pi - 0.2, -math.pi / 2):
+    tube('dark', [(-0.66, 1.6, 5.17), (-0.66 + 0.22 * math.cos(q), 1.62 + 0.11 * math.sin(q), 5.16 + 0.19 * math.sin(q))], 0.012, 8)
+box('shell', (-0.66, 1.08, 4.72), (0.3, 0.4, 0.3), 0.04)
+box('cloth', (-0.66, 1.33, 4.74), (0.48, 0.11, 0.46), 0.045, seg=3)
+box('cloth', (-0.66, 1.72, 4.5), (0.48, 0.72, 0.1), 0.045, turn=-8, seg=3)
+box('cloth', (-0.66, 2.13, 4.44), (0.28, 0.16, 0.08), 0.035, turn=-8, seg=3)
+box('wall', (-0.7, 1.42, 4.28), (1.0, 1.08, 0.035), 0.01)              # the screen behind the driver
+tube('pole', [(-0.19, FLOOR, 4.28), (-0.19, CEIL, 4.28)])
+tube('steel', bend([(-1.18, 1.98, 4.28), (-1.18, 2.55, 4.28), (-0.22, 2.55, 4.28), (-0.22, 1.98, 4.28)], 0.08), 0.012, 8)
+box('steel', (0.18, 1.35, 5.1), (0.26, 0.95, 0.24), 0.03, seg=3)       # the fare box (rides are free, but every bus has one)
+box('screen', (0.18, 1.79, 4.985), (0.17, 0.1, 0.012), 0.004)
+sign('sign', (0, 2.88, NOSE - 0.03), 1.1, 0.17, (0, 0, -1))
+sign('map', (-0.7, 1.72, 4.26), 0.92, 0.2, (0, 0, -1))
+sign('hold', (-0.7, 1.4, 4.26), 0.26, 0.26, (0, 0, -1))
+
+
+# ------------------------------------------------------------------ seats
+
+people = []
+
+
+def seat(x, z, aisle):
+    """One seat facing the nose: a gray shell, a plush cushion and back."""
+    box('shell', (x, FLOOR + 0.375, z), (0.43, 0.05, 0.43), 0.02)
+    box('cloth', (x, FLOOR + 0.425, z + 0.01), (0.405, 0.075, 0.41), 0.032, seg=3)
+    slab('shell', (x, FLOOR + 0.70, z - 0.262), (0.435, 0.66, 0.035), 0.075, 0.014, turn=-9)
+    slab('cloth', (x, FLOOR + 0.70, z - 0.225), (0.40, 0.59, 0.065), 0.07, 0.026, turn=-9)
+    if aisle:
+        s = aisle
+        tube('pole', bend([(x + s * 0.19, FLOOR + 0.96, z - 0.29), (x + s * 0.19, FLOOR + 1.12, z - 0.315), (x - s * 0.02, FLOOR + 1.12, z - 0.315), (x - s * 0.02, FLOOR + 0.98, z - 0.29)], 0.05), 0.014, 8)
+
+
+for sd in (-1, 1):
+    for i, z in enumerate(ROWS[sd]):
+        outer, inner = sd * 0.945, sd * 0.505
+        seat(outer, z, 0); seat(inner, z, -sd)
+        tube('steel', bend([(sd * 1.17, FLOOR + 0.33, z), (sd * 0.42, FLOOR + 0.33, z), (sd * 0.42, FLOOR, z - 0.03)], 0.06), 0.02)
+        tube('steel', [(sd * 0.42, FLOOR + 0.008, z - 0.17), (sd * 0.42, FLOOR + 0.008, z + 0.13)], 0.018, 8)
+        people += [dict(x=outer, z=round(z, 3), side=sd, row=i, window=True), dict(x=inner, z=round(z, 3), side=sd, row=i, window=False)]
+        if i % 2 == 0: tube('pole', [(sd * 0.30, FLOOR + 1.12, z - 0.315), (sd * 0.30, CEIL, z - 0.315)])
+        if i % 2 == 0: tube('pole', [(sd * 0.30, FLOOR + 1.12, z - 0.315), (sd * 0.33, FLOOR + 1.12, z - 0.315)], 0.012, 8)
+box('shell', (0, FLOOR + 0.18, BENCH), (2.38, 0.36, 0.5), 0.02)
+for k in range(5):
+    seat(-0.92 + 0.46 * k, BENCH, 0)
+    people.append(dict(x=round(-0.92 + 0.46 * k, 3), z=BENCH, side=0, row=99, window=k in (0, 4)))
+for z in (3.6, -3.9):                                                  # wheel boxes
+    for sd in (-1, 1): box('wall', (sd * 1.02, FLOOR + 0.14, z), (0.36, 0.3, 1.0), 0.04)
+# Screens by the doors, floor-to-ceiling poles, ceiling rails and straps.
+for z in (0.42, -1.2, 4.12):
+    box('wall', (0.82, 1.3, z), (0.74, 0.62, 0.03), 0.01)
+    tube('pole', bend([(0.43, FLOOR, z), (0.43, 1.75, z), (1.17, 1.75, z)], 0.08))
+    tube('pole', [(0.43, 1.7, z), (0.43, CEIL, z)])
+sign('seats', (0.82, 1.42, -1.222), 0.5, 0.125, (0, 0, -1))
+sign('seats', (0.82, 1.42, 0.398), 0.5, 0.125, (0, 0, -1))
+stand = []
+for sd in (-1, 1):
+    tube('pole', bend([(sd * 0.44, CEIL, 4.0), (sd * 0.44, 2.78, 4.0), (sd * 0.44, 2.78, -4.9), (sd * 0.44, CEIL, -4.9)], 0.07), 0.016)
+    for z in (2.0, -0.4, -2.8): tube('pole', [(sd * 0.44, CEIL, z), (sd * 0.44, 2.78, z)], 0.012, 8)
+    for i in range(13):
+        z = 3.5 - i * 0.62
+        box('dark', (sd * 0.44, 2.66, z), (0.004, 0.26, 0.026))
+        tri = [(sd * 0.44, 2.535, z), (sd * 0.44, 2.43, z + 0.062), (sd * 0.44, 2.43, z - 0.062), (sd * 0.44, 2.535, z)]
+        tube('trim', bend(tri, 0.018, 3), 0.0085, 8)
+        stand.append(dict(x=sd * 0.44, y=2.43, z=round(z, 3)))
+
+
+# ------------------------------------------------------------------ one mesh, one texture
+
+for o in bpy.data.objects: o.select_set(o in made)
+bpy.context.view_layer.objects.active = made[0]
+bpy.ops.object.join()
+bus = bpy.context.view_layer.objects.active
+bus.name = 'Bus_Inside'
+bm = bmesh.new(); bm.from_mesh(bus.data)
+gone = []
+for f in bm.faces:                                                     # what nobody inside can see
+    c, n = f.calc_center_median(), f.normal
+    if (abs(c.x) > WALL + 0.03 and c.x * n.x > 0 and abs(n.x) > 0.9) or (c.z < FLOOR - 0.03 and n.z < -0.9) or (c.z > CEIL + 0.03 and n.z > 0.9) \
+            or (abs(c.y) > NOSE + 0.01 and c.y * n.y > 0 and abs(n.y) > 0.9): gone.append(f)
+bmesh.ops.delete(bm, geom=gone, context='FACES'); bm.to_mesh(bus.data); bm.free()
+while bus.data.uv_layers: bus.data.uv_layers.remove(bus.data.uv_layers[0])
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=2.0 / SIZE, area_weight=0.0, correct_aspect=True)
+bpy.ops.object.mode_set(mode='OBJECT')
+print('RESULT', len(bus.data.vertices), 'vertices', sum(len(p.vertices) - 2 for p in bus.data.polygons), 'triangles', len(people), 'seats')
+
+w = bpy.data.worlds.new('sky'); sc.world = w; w.use_nodes = True      # daylight through the windows: bright above, street gray below
+nt = w.node_tree
+tc, sep, ramp = nt.nodes.new('ShaderNodeTexCoord'), nt.nodes.new('ShaderNodeSeparateXYZ'), nt.nodes.new('ShaderNodeValToRGB')
+nt.links.new(tc.outputs['Generated'], sep.inputs[0]); nt.links.new(sep.outputs[2], ramp.inputs[0])
+e = ramp.color_ramp.elements
+e[0].position, e[0].color = 0.0, (0.20, 0.20, 0.20, 1)
+e[1].position, e[1].color = 0.12, (0.95, 1.0, 1.08, 1)
+nt.links.new(ramp.outputs[0], nt.nodes['Background'].inputs[0]); nt.nodes['Background'].inputs[1].default_value = 1.35
+sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = False
+sc.cycles.max_bounces = 6; sc.cycles.sample_clamp_indirect = 4
+sc.view_settings.view_transform = 'Standard'
+import numpy as np                                                     # noqa: E402
+from PIL import Image, ImageFilter                                     # noqa: E402
+bpy.ops.object.select_all(action='DESELECT'); bus.select_set(True); bpy.context.view_layer.objects.active = bus
+nodes = [m.node_tree.nodes.new('ShaderNodeTexImage') for m in bus.data.materials]
+
+
+def bake(size, samples, what):
+    im = bpy.data.images.new('bake', size, size, float_buffer=True)
+    for m, n in zip(bus.data.materials, nodes): n.image = im; m.node_tree.nodes.active = n
+    sc.cycles.samples = samples
+    sc.render.bake.margin = 0
+    bpy.ops.object.bake(type='EMIT' if what == {'EMIT'} else 'DIFFUSE', pass_filter=what)
+    a = np.empty(size * size * 4, np.float32); im.pixels.foreach_get(a)
+    return a.reshape(size, size, 4)[::-1].copy()
+
+
+def spread(a, on, times, soft=False):
+    """Colors spread past the edges of their patch (or, soft, averaged with their neighbors inside it)."""
+    a = a * on[..., None]; on = on.astype(np.float32)
+    for _ in range(times):
+        A, O = np.zeros_like(a), np.zeros_like(on)
+        for dy, dx, k in ((0, 0, 4), (0, 1, 2), (0, -1, 2), (1, 0, 2), (-1, 0, 2), (1, 1, 1), (1, -1, 1), (-1, 1, 1), (-1, -1, 1)):
+            A += k * np.roll(a * on[..., None], (dy, dx), (0, 1)); O += k * np.roll(on, (dy, dx), (0, 1))
+        new = A / np.maximum(O, 1e-6)[..., None]
+        a = new * (on > 0)[..., None] if soft else np.where((on > 0)[..., None], a, new)
+        if not soft: on = ((on > 0) | (O > 0)).astype(np.float32)
+    return a
+
+
+# The light on its own, smoothed, then the colors at full size on top.
+lum = bake(SIZE // 2, SAMPLES, {'DIRECT', 'INDIRECT'})
+light = spread(spread(lum[..., :3], lum[..., 3] > 0.5, 3, soft=True), lum[..., 3] > 0.5, 6)
+light = np.stack([np.asarray(Image.fromarray(light[..., k]).resize((SIZE, SIZE), Image.BILINEAR)) for k in range(3)], -1)
+col = bake(SIZE, 8, {'COLOR'})
+emit = bake(SIZE, 1, {'EMIT'})
+a = spread(col[..., :3], col[..., 3] > 0.5, 6) * light * GAIN + spread(emit[..., :3], emit[..., 3] > 0.5, 6)
+a = a / (1 + a * 0.18)
+a = np.where(a < 0.0031308, a * 12.92, 1.055 * np.clip(a, 1e-6, None) ** (1 / 2.4) - 0.055)
+os.makedirs(OUT + '/Art', exist_ok=True)
+Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).save(OUT + '/Art/Bus_Inside_col.jpg', quality=93, subsampling=0)
+
+# ------------------------------------------------------------------ files
+
+inside, cards = bpy.data.materials.new('Bus_Inside'), bpy.data.materials.new('Bus_Signs')
+bus.data.materials.clear(); bus.data.materials.append(inside)
+for p in bus.data.polygons: p.material_index = 0
+bpy.ops.object.select_all(action='DESELECT')
+for o in signs: o.data.materials.append(cards); o.select_set(True)
+bpy.context.view_layer.objects.active = signs[0]; bpy.ops.object.join()
+signs[0].name = 'Bus_Signs'
+bus.select_set(True)
+bpy.ops.wm.save_as_mainfile(filepath='/tmp/bi/bus.blend')
+bpy.ops.export_scene.fbx(filepath=f'{OUT}/Art/Bus_Inside.fbx', use_selection=True, axis_forward='-Z', axis_up='Y', bake_space_transform=True,
+                         object_types={'MESH'}, mesh_smooth_type='FACE', add_leaf_bones=False, bake_anim=False)
+os.makedirs(OUT + '/Data', exist_ok=True)
+json.dump(dict(floor=FLOOR, seatTop=round(FLOOR + 0.455, 3), seats=people, straps=stand), open(OUT + '/Data/bus_seats.json', 'w'), indent=0)
