@@ -546,6 +546,8 @@ Each sport has a venue out in the countryside, with a host:
 - Each named person has a favor for you every day.
 - Townsfolk, children and city crowds come and go with the time of day.
 - People walk the town and city sidewalks in natural curves with their feet planted, and neighbours stop to chat.
+  - Their feet, shins and arms point the way a real walker's do, standing, talking and sitting too.
+  - The named townsfolk's shirts and sweaters hang over their pants all the way round, with no skin showing through the cloth.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
 - the small towns, villages and homesteads have people out front, every shop has its keeper behind the counter (Gull Harbor, Eastfield, Juniper Junction, Fernhill and the city shops too),

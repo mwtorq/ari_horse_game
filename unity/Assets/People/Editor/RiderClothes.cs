@@ -18,7 +18,7 @@ namespace People.EditorTools
     ///   Button shirts and sweaters: stand off the skin too, which showed as two pale slits by the boy's collar.
     /// Points are worked out in the figure's rest pose, in metres: x across, y toward the back, z up.
     /// </summary>
-    public static class RiderClothes
+    public static partial class RiderClothes
     {
         /// <summary>Materials only the replaced meshes used, kept out of the game.</summary>
         public static bool Retired(string material) => material == "M_Hair_pigtails" || material == "M_Pants_Shorts";

@@ -119,8 +119,9 @@ namespace People.EditorTools
                 bool own = !feet || file.Contains("_Run");
                 c.keepOriginalPositionY = own;
                 c.heightFromFeet = !own;
-                // The player's walk, jog and run files (_RunWalk, _Run, _RunFast) start with one frame of the rest pose, which Unity makes the clip's avatar from.
-                if (feet && file.Contains("_Run")) c.firstFrame += 1f;
+                // Every MH_ and RB_ clip file starts with one frame of the rest pose, which Unity makes the clip's avatar from (B1623, B1641;
+                // Tools/people/rest_first.py). The clip itself starts after it.
+                if (feet) c.firstFrame += 1f;
                 c.keepOriginalPositionXZ = true;
             }
             mi.clipAnimations = clips;
