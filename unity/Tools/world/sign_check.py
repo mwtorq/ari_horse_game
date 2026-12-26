@@ -110,7 +110,13 @@ def landmark_failures(unity_root):
     if not os.path.exists(path):
         return ["no Assets/World/Data/sign_report.json (run Tools/world/build_landmarks.py)"]
     bad = []
+    # Worked out again here from the paints and textures (B1540): the report's own numbers came from the machine that
+    # built the model, and one without the textures took wood for white and lettered it in black.
+    cols = material_colors(unity_root)
     for e in json.load(open(path)).get("signs", []):
+        ink, back = cols.get("sl_gold" if e["ink"] == "g_gold" else e["ink"]), cols.get(e.get("back")) if e.get("back") else SKY
+        if ink is not None and back is not None:
+            e["contrast"] = contrast(ink, back)
         where = f"{e['model']} \"{e['text']}\""
         if e.get("hgt", 1.0) < MIN_HGT:
             bad.append(f"{where}: letters {e['hgt']} m tall, under {MIN_HGT} m (too small to read across a hall)")
