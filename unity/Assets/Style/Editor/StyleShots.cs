@@ -66,6 +66,11 @@ namespace Style.EditorTools
                 ("edge-redrock", new Vector2(620f, -4325f), new Vector2(640f, -4500f), 2.6f),
                 ("edge-desert", new Vector2(-4325f, -2880f), new Vector2(-4500f, -2890f), 2.6f),
                 ("edge-south", new Vector2(3000f, -4290f), new Vector2(3030f, -4500f), 2.6f),
+                // inside the walk-in cabin, lighthouse and depot (B1438)
+                ("room-cabin", new Vector2(3879.9f, -2591.3f), new Vector2(3875.1f, -2590.3f), 1050.70f),
+                ("room-cabin-fire", new Vector2(3877.6f, -2592.4f), new Vector2(3879.0f, -2586.5f), 1050.60f),
+                ("room-lighthouse", new Vector2(-3319.5f, 3302.6f), new Vector2(-3318.7f, 3298.1f), 1005.50f),
+                ("room-depot", new Vector2(318.0f, -2372.8f), new Vector2(317.3f, -2368.2f), 1029.90f),
                 ("edge-snow-air", new Vector2(3950f, -4000f), new Vector2(4300f, -4500f), 60f),
                 ("edge-desert-air", new Vector2(-3000f, -3950f), new Vector2(-3300f, -4500f), 60f),
                 ("pond-copper", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),    // pond water (B1202), as world-water-copper-pond
@@ -94,8 +99,9 @@ namespace Style.EditorTools
                     }
                     foreach (var v in views)
                     {
-                        var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
-                        var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
+                        bool room = v.eye >= 1000f;                 // inside a building: a fixed height plus 1000, not above the ground
+                        var p = new Vector3(v.from.x, room ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
+                        var q = new Vector3(v.to.x, room ? v.eye - 1000.25f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
                         cam.transform.position = p;
                         cam.transform.rotation = Quaternion.LookRotation(q - p);
                         // world grass grows only near the player; grow it around this camera for the still
