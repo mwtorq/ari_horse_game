@@ -4,6 +4,15 @@ using UnityEngine.Rendering;
 
 namespace Opening
 {
+    /// <summary>Puts the apartment's light back each frame, after the day clock, the seasons and the drawn style (order
+    /// 1000) have set the world's.</summary>
+    [DefaultExecutionOrder(2000)]
+    public class OpeningLightHold : MonoBehaviour
+    {
+        public System.Action hold;
+        void LateUpdate() { hold?.Invoke(); }
+    }
+
     /// <summary>
     /// The 3D stage for the opening: loads the apartment far outside the world, seats a copy of the player's
     /// rider on the couch with the pink phone, lights the room for dusk (and puts the world's lighting back
@@ -121,6 +130,7 @@ namespace Opening
 
             if (riderSource != null) rider = SeatRider(riderSource);
             if (rider != null) face = new OpeningFace(rider.gameObject);
+            HoldDetail(rider != null ? rider.gameObject : null);
             SaveAndLight();
             if (cam != null)
             {
@@ -180,13 +190,6 @@ namespace Opening
             ambMode = RenderSettings.ambientMode; ambSky = RenderSettings.ambientSkyColor;
             ambEq = RenderSettings.ambientEquatorColor; ambGround = RenderSettings.ambientGroundColor;
             reflInt = RenderSettings.reflectionIntensity; fog = RenderSettings.fog;
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.35f, 0.35f, 0.42f);   // a touch more room fill: the wide shot read too dark (Dec 23)
-            RenderSettings.ambientEquatorColor = new Color(0.30f, 0.265f, 0.25f);
-            RenderSettings.ambientGroundColor = new Color(0.155f, 0.13f, 0.105f);
-            RenderSettings.reflectionIntensity = 0.18f;
-            RenderSettings.fog = false;
-
             // The world's sun becomes the cool dusk light through the window (it keeps its soft shadows).
             sun = RenderSettings.sun;
             if (sun == null) foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { sun = l; break; }
@@ -194,6 +197,24 @@ namespace Opening
             {
                 sunOn = sun.enabled; sunRot = sun.transform.rotation; sunColor = sun.color; sunInt = sun.intensity;
                 sunShadows = sun.shadows; sunStrength = sun.shadowStrength;
+            }
+            HoldLight();
+            if (Application.isPlaying) root.AddComponent<OpeningLightHold>().hold = HoldLight;
+        }
+
+        /// <summary>The room's dusk light. The game's day clock sets the sun and the fill light every frame for the world
+        /// outside, so in play this is put back each frame, after it (B1700: on phones the lamplit room had the open
+        /// world's daylight and looked flat).</summary>
+        void HoldLight()
+        {
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.35f, 0.35f, 0.42f);   // a touch more room fill: the wide shot read too dark (Dec 23)
+            RenderSettings.ambientEquatorColor = new Color(0.30f, 0.265f, 0.25f);
+            RenderSettings.ambientGroundColor = new Color(0.155f, 0.13f, 0.105f);
+            RenderSettings.reflectionIntensity = 0.18f;
+            RenderSettings.fog = false;
+            if (sun != null)
+            {
                 sun.enabled = true;
                 sun.transform.rotation = Quaternion.LookRotation(set.Dir(set.windowLightDir));
                 sun.color = new Color(0.62f, 0.68f, 0.95f);
@@ -203,8 +224,36 @@ namespace Opening
             }
         }
 
+        // The skin, hair and clothes she wears, held at full detail while the story films them close up (B1694): texture
+        // streaming may otherwise keep a smaller copy when its budget is short. Only what she has on, so a few MB.
+        readonly System.Collections.Generic.List<Texture2D> held = new System.Collections.Generic.List<Texture2D>();
+
+        void HoldDetail(GameObject figure)
+        {
+            if (figure == null || !Application.isPlaying) return;
+            foreach (var r in figure.GetComponentsInChildren<Renderer>())
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null) continue;
+                    foreach (int id in m.GetTexturePropertyNameIDs())
+                    {
+                        var t = m.GetTexture(id) as Texture2D;
+                        if (t == null || !t.streamingMipmaps || held.Contains(t)) continue;
+                        t.requestedMipmapLevel = 0;
+                        held.Add(t);
+                    }
+                }
+        }
+
+        void LetGoDetail()
+        {
+            foreach (var t in held) if (t != null) t.ClearRequestedMipmapLevel();
+            held.Clear();
+        }
+
         public void Dispose()
         {
+            LetGoDetail();
             RenderSettings.ambientMode = ambMode; RenderSettings.ambientSkyColor = ambSky;
             RenderSettings.ambientEquatorColor = ambEq; RenderSettings.ambientGroundColor = ambGround;
             RenderSettings.reflectionIntensity = reflInt; RenderSettings.fog = fog;

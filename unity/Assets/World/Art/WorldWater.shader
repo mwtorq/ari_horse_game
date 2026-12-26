@@ -48,13 +48,14 @@ Shader "World/Water"
                 float _Fresh;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
+            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; float2 uv2 : TEXCOORD1; };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 half fogFactor : TEXCOORD1;
                 float freshDepth : TEXCOORD2;
+                float2 flow : TEXCOORD3;             // meters down a brook (0 on still water) and across it (B1686)
             };
 
             Varyings vert(Attributes input)
@@ -65,6 +66,7 @@ Shader "World/Water"
                 o.positionWS = p.positionWS;
                 o.fogFactor = ComputeFogFactor(p.positionCS.z);
                 o.freshDepth = input.uv.x;
+                o.flow = float2(input.uv.y, input.uv2.x);
                 return o;
             }
 
@@ -123,6 +125,14 @@ Shader "World/Water"
                 half alpha = saturate(0.45h + depth / 3.0h);
                 alpha = max(alpha, fres);
                 alpha *= saturate(depth * 6.0);
+                // Running water (B1686): pale streaks drawn out along a brook, carried down it at walking pace, in two
+                // layers of different speeds so they never repeat in step.
+                half runs = step(0.5, i.flow.x) * step(0.5, _Fresh) * saturate(1.0h - dist / 90.0h);
+                float2 fl = float2(i.flow.y * 0.55, i.flow.x * 0.11);
+                half s1 = Ripple(fl - float2(0.0, _Time.y * 0.12)).x, s2 = Ripple(fl * float2(1.7, 1.9) + float2(0.37, -_Time.y * 0.29)).y;
+                half streak = smoothstep(0.35h, 0.80h, s1 + s2) * runs * saturate(depth * 5.0);
+                col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * 0.5h);
+                alpha = max(alpha, streak * 0.55h);
                 col = MixFog(col, i.fogFactor);
                 return half4(col, alpha);
             }

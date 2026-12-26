@@ -22,6 +22,14 @@ namespace Economy
         public string needs = "";
         [Tooltip("True for a thing there is only one of (the key, the ship's log): gone for good once it is in the bag.")]
         public bool once;
+        [Tooltip("When it is ripe: a bit per season (1 spring, 2 summer, 4 fall, 8 winter); 0 for all year.")]
+        public int ripe;
+        [Tooltip("Game days until it can be picked again; 0 for the usual two.")]
+        public int regrow;
+        [Tooltip("How far over it the sparkle shows, in meters.")]
+        public float glint = 0.45f;
+        [Tooltip("How many spots of this kind show at once, at random places that change each game day; 0 shows them all (Copper Pond, B1691).")]
+        public int roams;
         [Tooltip("Shown while this is picked, such as the empty chest.")]
         public GameObject after;
 
@@ -31,6 +39,9 @@ namespace Economy
             gameObject.SetActive(on);
             if (after != null) after.SetActive(!on);
         }
+
+        /// <summary>Whether it is there to pick in this season.</summary>
+        public bool RipeIn(Rider.Seasons.Season s) => ripe == 0 || (ripe & (1 << (int)s)) != 0;
 
         public string Key => "gather_" + id;
     }

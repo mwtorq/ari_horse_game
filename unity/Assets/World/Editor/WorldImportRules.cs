@@ -10,6 +10,18 @@ namespace World.EditorTools
 
         void OnPreprocessTexture()
         {
+            if (assetPath.StartsWith("Assets/World/Resources/Cinema/"))
+            {
+                // B1715: a film's paper puppets. No smaller copies, so low-memory steps can't blur it; it is loaded only
+                // while you are at that screen.
+                var sheet = (TextureImporter)assetImporter;
+                sheet.mipmapEnabled = false;
+                sheet.alphaIsTransparency = true;
+                sheet.wrapMode = TextureWrapMode.Clamp;
+                sheet.maxTextureSize = 2048;
+                sheet.textureCompression = TextureImporterCompression.CompressedHQ;
+                return;
+            }
             if (!assetPath.StartsWith(ArtRoot)) return;
             var ti = (TextureImporter)assetImporter;
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
@@ -93,7 +105,7 @@ namespace World.EditorTools
                 if (ti == null) { bad.Add(path + ": missing"); continue; }
                 if (!ti.ignoreMipmapLimit) bad.Add(path + ": shrinks with the low-memory texture limit");
                 if (ti.streamingMipmaps) bad.Add(path + ": streamed (may load only a small copy)");
-                foreach (var platform in new[] { "iPhone", "Android" })
+                foreach (var platform in new[] { "iPhone", "Android", "Standalone" })
                 {
                     var ps = ti.GetPlatformTextureSettings(platform);
                     if (ps.overridden && ps.maxTextureSize < ti.maxTextureSize)

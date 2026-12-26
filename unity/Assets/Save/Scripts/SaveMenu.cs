@@ -235,7 +235,7 @@ namespace Saves
                 Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.8f), "Played " + PlayTime(p.playSeconds) + Wallet(p), body);
             }
             else y += row * 0.9f;
-            y += row * 1.3f;
+            y += row * (PcPlay.PcInput.On ? 0.3f : 1.3f);      // a PC has one more row of buttons
             Rect b = new Rect(r.x + r.width * 0.2f, y, r.width * 0.6f, row);
             if (Ranch.RanchHud.Button(b, "Continue", button)) Hide();
             b.y += row * 1.25f;
@@ -247,6 +247,15 @@ namespace Saves
             if (Ranch.RanchHud.Button(half, "Change look", button)) OpenCreator(false);
             half.x = b.x + b.width * 0.52f;
             if (Ranch.RanchHud.Button(half, "Watch story", button)) StartStory(null);
+            if (PcPlay.PcInput.On)
+            {
+                b.y += row * 1.25f;
+                half.y = b.y;
+                half.x = b.x;
+                if (Ranch.RanchHud.Button(half, "Settings", button)) PcPlay.PcSettings.Open();
+                half.x = b.x + b.width * 0.52f;
+                if (Ranch.RanchHud.Button(half, "Quit game", button)) PcPlay.PcSettings.Quit();
+            }
             // Which download this is, small under the buttons (B1494).
             var was = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, 0.7f);

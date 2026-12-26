@@ -103,6 +103,7 @@ namespace Ranch
             if (RanchPlaceStream.LoadedCount > 0) s += ", places " + RanchPlaceStream.LoadedCount;
             if (cleanups > 0) s += ", cleaned " + cleanups + "x";
             if (Shed > 0) s += ", shed " + Shed;
+            if (routine > 0) s += ", warnings passed over " + routine;
             return s;
         }
 
@@ -600,6 +601,9 @@ namespace Ranch
             return Mathf.Sqrt(dx * dx + dz * dz);
         }
 
+        const int AndroidPlentyMb = 600;     // well clear of the first step's 380 MB
+        static int routine;                  // Android warnings passed over, for the Memory page
+
         float checkAt, shedAt = -100f;
         bool warned;
 
@@ -621,6 +625,13 @@ namespace Ranch
                 if (free < 140) want = 3;
                 else if (free < 240) want = Mathf.Max(want, 2);
                 else if (free < 380) want = Mathf.Max(want, 1);
+            }
+            // Android sends the same warning to every app whenever the whole phone is busy, even with plenty left for the
+            // game (B1694: it walked a phone down to textures a sixteenth of their size). There the reading decides.
+            if (warned && Application.platform == RuntimePlatform.Android && free >= AndroidPlentyMb)
+            {
+                warned = false;
+                routine++;
             }
             // A warning from iOS always moves one step on, but not twice within a few seconds.
             if (warned && Time.unscaledTime - shedAt > 4f) want = Mathf.Max(want, Shed + 1);

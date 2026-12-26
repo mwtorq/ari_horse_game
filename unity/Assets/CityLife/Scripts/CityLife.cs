@@ -33,6 +33,8 @@ namespace CityLife
         [Tooltip("Sidewalk corner points (world x, z) and the way into their block (unit x, z).")]
         public Vector2[] corners = new Vector2[0], cornerIn = new Vector2[0];
         /// <summary>Bus stops (B1059): where each shelter meets the curb, and the way buses at it face.</summary>
+        [Tooltip("The inside of the bus you ride in (B1672), one for all buses.")]
+        public BusInside busInside;
         public Vector2[] busStops = new Vector2[0], busStopDir = new Vector2[0];
         [Tooltip("Sidewalk pieces between corners: along a block side, or across a street.")]
         public int[] walkA = new int[0], walkB = new int[0];

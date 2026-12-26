@@ -36,7 +36,14 @@ namespace Economy
             new Item { id = "shell", name = "seashell", plural = "seashells", section = Section.Found, sell = 7, buyers = new[] { "Gary", "Ray", "Gwen", "Jade" }, about = "From the beach." },
             new Item { id = "crystal", name = "crystal", plural = "crystals", section = Section.Found, sell = 25, buyers = new[] { "Mark", "Gary", "Jade" }, about = "Chipped from the cave and the gem mine." },
             new Item { id = "stone", name = "field stone", plural = "field stones", section = Section.Found, sell = 3, buyers = new[] { "Mark" }, about = "From meadows and roadsides." },
+            // Copper Pond (B1691) and the Old Quarry (B1682).
+            new Item { id = "copper", name = "copper nugget", plural = "copper nuggets", section = Section.Found, sell = 12, buyers = new[] { "Mark", "Jade", "Ben" }, about = "Washed out of the hills into Copper Pond." },
+            new Item { id = "granite", name = "block of granite", plural = "blocks of granite", section = Section.Found, sell = 8, buyers = new[] { "Mark" }, about = "Hard speckled stone from the Old Quarry." },
+            new Item { id = "slate", name = "stack of slate", plural = "stacks of slate", section = Section.Found, sell = 7, buyers = new[] { "Mark" }, about = "Splits flat for roofs. From the Old Quarry." },
+            new Item { id = "limestone", name = "block of limestone", plural = "blocks of limestone", section = Section.Found, sell = 6, buyers = new[] { "Mark" }, about = "Pale building stone from the Old Quarry." },
+            new Item { id = "flint", name = "piece of flint", plural = "pieces of flint", section = Section.Found, sell = 5, buyers = new[] { "Mark", "Ben" }, about = "Strikes a spark. From the Old Quarry." },
             new Item { id = "flower", name = "bunch of wildflowers", plural = "bunches of wildflowers", section = Section.Found, sell = 6, buyers = new[] { "Frank", "Mary", "Gwen" }, about = "Picked in the meadows." },
+            new Item { id = "grapes", name = "bunch of grapes", plural = "bunches of grapes", section = Section.Found, sell = 10, buyers = new[] { "Ridge Vineyard", "Market Hall Fruit", "Frank", "Mary", "Gus" }, about = "Picked in the rows at Ridge Vineyard, ripe in summer and fall." },
             new Item { id = "kelp", name = "strand of kelp", plural = "strands of kelp", section = Section.Found, sell = 3, buyers = new[] { "Mary" }, about = "From the sea city; mer-horses love it." },
             // From the sea bed with the scuba set (B1524). The four sea gems also pay gems when found; none of them is in the gem mine.
             new Item { id = "seaweed", name = "bunch of seaweed", plural = "bunches of seaweed", section = Section.Found, sell = 6, buyers = new[] { "Mary", "Frank", "Gus" }, about = "From the sea bed." },
@@ -143,6 +150,13 @@ namespace Economy
             new Item { id = "candle_float", name = "set of floating candles", plural = "sets of floating candles", section = Section.Keepsakes, about = "Three candles for a bowl of water." },
             // The city's other counters (B1597).
             new Item { id = "bouquet", name = "bouquet of flowers", plural = "bouquets of flowers", section = Section.Keepsakes, about = "Roses and daisies tied with a ribbon, from the Market Hall." },
+            // from the altar of the Standing Stones, one on the first sunrise of each season (World/Scripts/StoneMagic, B1692)
+            new Item { id = "keep_stone_leaf", name = "leaf-carved stone", plural = "leaf-carved stones", section = Section.Keepsakes, about = "The Standing Stones left it in your hand on the first sunrise of spring." },
+            new Item { id = "keep_stone_sun", name = "sun-carved stone", plural = "sun-carved stones", section = Section.Keepsakes, about = "The Standing Stones left it in your hand on the first sunrise of summer." },
+            new Item { id = "keep_stone_horse", name = "horse-carved stone", plural = "horse-carved stones", section = Section.Keepsakes, about = "The Standing Stones left it in your hand on the first sunrise of fall." },
+            new Item { id = "keep_stone_star", name = "star-carved stone", plural = "star-carved stones", section = Section.Keepsakes, about = "The Standing Stones left it in your hand on the first sunrise of winter." },
+            new Item { id = "keep_wreath", name = "grapevine wreath", plural = "grapevine wreaths", section = Section.Keepsakes, about = "Wound from winter prunings at Ridge Vineyard, with a sprig of dried flowers." },
+            new Item { id = "keep_barrel", name = "little oak barrel", plural = "little oak barrels", section = Section.Keepsakes, about = "A cooper's sample from Ridge Vineyard, small enough for a shelf." },
             new Item { id = "spice_tin", name = "tin of spices", plural = "tins of spices", section = Section.Keepsakes, about = "Seven spices round one little spoon." },
             new Item { id = "perfume", name = "bottle of perfume", plural = "bottles of perfume", section = Section.Keepsakes, about = "Lavender and hay, in cut glass, from Hartwell." },
             new Item { id = "keep_fossil", name = "ammonite fossil", plural = "ammonite fossils", section = Section.Keepsakes, about = "A stone spiral from an old sea, from the City Museum." },

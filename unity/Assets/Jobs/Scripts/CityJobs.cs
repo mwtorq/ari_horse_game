@@ -10,6 +10,9 @@ namespace Jobs
     /// Horse jobs in the city (backlog B740 to B747; user, Dec 23, 2026: "get a job in the city - many
     /// options/different pay/all somehow horse related", then the user's own job list the same evening).
     ///
+    /// The grape harvest at Ridge Vineyard (B1685) is the one job out in the country, and it runs only in fall
+    /// (Job.season).
+    ///
     /// Nine jobs, each at a real place in the city (doors from World/Data/props.json "landmarks", "shops" and
     /// "mapPlaces"): stable hand, pony rides, vet assistant, delivery rider, park ranger, riding instructor's
     /// assistant, tour guide, stadium shop steward and mounted police officer. Each has its own pay, game-clock
@@ -63,6 +66,8 @@ namespace Jobs
         static readonly Place Stadium = new Place("City Stadium", 4046f, 3489f, 180f);      // the fan stall's corner, left of the gate
         static readonly Place Police = new Place("Police Station", 3228f, 3408f, 180f);
 
+        static readonly Place Vineyard = new Place("Ridge Vineyard", 3415.5f, 330f, 270f);       // the winery door on the east ridge (make_world.py "winery", B1685)
+
         // Ride-to stops (landmark doors).
         static readonly Place Monument = new Place("Liberty Monument", 3820f, 3376f, 0f);
         static readonly Place Theater = new Place("Grand Theater", 3598f, 3302f, 0f);
@@ -112,6 +117,8 @@ namespace Jobs
             public int level, pay, xp;
             public float open, close, hours;
             public Step[] steps;
+            /// <summary>The one season the job is there for (the grape harvest), or null for all year.</summary>
+            public Rider.Seasons.Season? season;
             /// <summary>How far apart the spots in front of the workplace are (1 on foot; wider in the saddle).</summary>
             public float spread = 1f;
         }
@@ -199,6 +206,19 @@ namespace Jobs
                     new Step("Shape the new shoe at the anvil", "Finn: \"Hot shoe, a few blows on the horn, and check it against the hoof.\"") { act = "Shape the shoe", o = 1.4f, s = -0.8f },
                     new Step("Fit and nail on the shoe", "Finn: \"Nails angle out through the wall, then clinch them over. Neat job.\"") { act = "Fit the shoe", o = 2.3f, s = -4f },
                     new Step("Walk him out and check he's sound", "Finn: \"Even on all four. He's good for another six weeks.\"") { act = "Walk him out", o = 2.3f, s = -4f } } },
+            // B1685 (user, Dec 26, 2026: "Yes, both, plus some associated buildings there"): the grape harvest at Ridge
+            // Vineyard, fall only. The pickers stand at the first row of vines; the press is in the winery.
+            new Job { id = "harvest", title = "Grape harvester", at = Vineyard, level = 1, pay = 45, xp = 5, open = 7f, close = 17f, hours = 2f,
+                season = Rider.Seasons.Season.Fall,
+                blurb = "Bring in the fall harvest at Ridge Vineyard: cut grapes, carry the crates and work the press.",
+                steps = new[] {
+                    new Step("Take a crate from Elena", "Elena: \"Only the dark bunches. Leave the green ones for the birds.\"") { act = "Take a crate", o = 4.5f, s = 3f },
+                    new Step("Cut grapes beside Rosario", "Rosario: \"Hold the bunch in your palm and snip the stem. Never pull.\"") { act = "Cut the grapes", actor = "picker1", o = -40.9f, s = -12f, turn = 180f },
+                    new Step("Fill your crate down the row with Ben", "Ben: \"That's a full one. Bend your knees when you lift it.\"") { act = "Fill the crate", actor = "picker2", o = -40.9f, s = -28f, turn = 180f },
+                    new Step("Load the crate on the grape cart", "One more crate on the cart. The bees come along for the ride.") { act = "Load the crate", o = 6.2f, s = -6.5f },
+                    new Step("Sort the grapes in the winery", "You pick out the leaves and stems until only grapes are left.") { act = "Sort the grapes", o = -3.1f, s = -1.9f, indoors = true },
+                    new Step("Tip the grapes into the press", "Sweet dark juice runs into the tub.") { act = "Tip them in", o = -3.9f, s = 1.6f, indoors = true },
+                    new Step("Report to Elena", "Elena: \"A good day's picking. Have a glass of juice in the farm shop, you've earned it.\"") { act = "Report in", o = 4.5f, s = 3f } } },
             new Job { id = "police", title = "Mounted police officer", at = Police, level = 10, pay = 120, xp = 10, riding = true, open = 8f, close = 20f, hours = 3f,
                 blurb = "Ride around the city as a police officer, keeping its streets safe.",
                 steps = new[] { new Step("Patrol past Market Hall", MarketHall), new Step("Patrol past the Canal Bridge", Canal), new Step("Patrol the Lantern District", Lantern),
@@ -278,6 +298,7 @@ namespace Jobs
                     case "instructor": return "Riding instructor";
                     case "vetassist": return "Head vet nurse";
                     case "farrier": return "Master farrier";
+                    case "harvest": return "Harvest boss";
                     case "police": return "Sergeant";
                 }
             return $"{rank} {role}";
@@ -319,10 +340,22 @@ namespace Jobs
             return OwnPony() ? 0.25f : 0f;
         }
 
+        /// <summary>Whether this job is there now: some work only in one season (the grape harvest).</summary>
+        public static bool InSeason(Job j) => j.season == null || Rider.Seasons.Of(Day) == j.season.Value;
+
+        /// <summary>Game days until the job's season begins; 0 while it lasts.</summary>
+        static int DaysToSeason(Job j)
+        {
+            int n = 0;
+            while (n < 200 && j.season != null && Rider.Seasons.Of(Day + n) != j.season.Value) n++;
+            return n;
+        }
+
         /// <summary>Why a shift of this job cannot start now, or null when it can.</summary>
         public string Refusal(Job j)
         {
             if (RanchWallet.Level < j.level) return $"{j.title} needs level {j.level}. You are level {RanchWallet.Level}.";
+            if (!InSeason(j)) return $"The grape harvest is in {Rider.Seasons.Name(j.season.Value).ToLowerInvariant()}. It starts in {DaysToSeason(j)} day{(DaysToSeason(j) == 1 ? "" : "s")}.";
             if (RanchClock.Instance == null) return "Shifts follow the city clock, which isn't running here.";
             if (!RanchClock.OpenFor(j.open, j.close, j.hours))
             {
@@ -370,6 +403,7 @@ namespace Jobs
             { "Dev", ("Dev, dispatch. Hay and grain go out to the barns, lunches go out from Leo's. Somebody has to ride them over.", new[] { "delivery" }) },
             { "Marcus", ("Marcus. I run the fan stall on game days: caps, scarves, foam fingers.", new[] { "steward" }) },
             { "Dale", ("Dale, park ranger. I ride the loop round Central Park and keep an eye on folks.", new[] { "ranger" }) },
+            { "Elena", ("Elena. My grandmother planted these rows, and I make the juice and the wine. Fresh grapes and jelly are in the farm shop across the yard.", new[] { "harvest" }) },
             { "Rivera", ("Officer Rivera, mounted unit. A horse sees over the crowd, and the crowd sees us.", new[] { "police" }) },
         };
 
@@ -391,6 +425,11 @@ namespace Jobs
                 return Array.IndexOf(c.jobs, Instance.shift.id) >= 0
                     ? "You're on the clock. Follow the gold coin on your screen to the next stop."
                     : $"Busy with your {Instance.shift.title.ToLower()} shift? Come back when you're done.";
+            if (!InSeason(held ?? first))
+            {
+                int days = DaysToSeason(held ?? first);
+                return $"{c.hello} The harvest starts in {days} day{(days == 1 ? "" : "s")}. We need every pair of hands then.";
+            }
             if (held == null)
             {
                 int lvl = RanchWallet.Level;
@@ -931,7 +970,7 @@ namespace Jobs
 
             var list = new List<Job>();
             foreach (var j in All) if (filter == null || j.at.name == filter.Value.name) list.Add(j);
-            string head = filter != null ? "Jobs at " + filter.Value.name : "Horse jobs in the city";
+            string head = filter != null ? "Jobs at " + filter.Value.name : "Jobs";
             // With a place picked, the title starts right of the All jobs button, not under it (B1402).
             float headX = filter != null ? p.x + pad * 2f + u * 3.2f : p.x + pad;
             RanchHud.Label(new Rect(headX, p.y + pad, closeR.x - headX - pad, u), head, title);
@@ -968,7 +1007,7 @@ namespace Jobs
                 Vector3 d = new Vector3(j.at.x, 0f, j.at.z) - me; d.y = 0f;
                 string where = $"{j.at.name}, {Distance(d.magnitude)} {Compass(d)}";
                 string pony = j.id == "ponyrides" ? (PonyBonus(j) > 0f ? $" (+{Mathf.RoundToInt(PonyBonus(j) * 100f)}% pony bonus)" : " (more with a pony)") : "";
-                string facts = $"{PayNow(j)} coins{pony} + {j.xp} XP a shift  ·  {Hours(j.hours)}  ·  {RanchClock.HourText(j.open)} to {RanchClock.HourText(j.close)}  ·  {(j.riding ? "On horseback" : "On foot")}  ·  "
+                string facts = $"{PayNow(j)} coins{pony} + {j.xp} XP a shift  ·  {Hours(j.hours)}  ·  {RanchClock.HourText(j.open)} to {RanchClock.HourText(j.close)}  ·  {(j.riding ? "On horseback" : "On foot")}  ·  {(j.season != null ? Rider.Seasons.Name(j.season.Value) + " only  ·  " : "")}"
                     + (Has(j) ? $"{Rank(j)} · {Shifts(j)} shift{(Shifts(j) == 1 ? "" : "s")}" : $"Level {j.level}");      // a held job shows its rank in place of the level it needed
                 // The place moves down to the facts line when name and place do not fit on one line (B1402).
                 var nameR = new Rect(r.x + pad * 0.5f, r.y + 2f, r.width - bw - pad * 1.5f, u * 0.9f);

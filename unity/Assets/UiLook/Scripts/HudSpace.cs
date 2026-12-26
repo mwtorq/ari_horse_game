@@ -349,6 +349,9 @@ namespace HorseChapter.UiLook
             return false;
         }
 
+        /// <summary>A panel is open (the PC's keys then move from button to button, B1701).</summary>
+        public static bool PanelOpen => panels.Count > 0;
+
         /// <summary>Things hidden behind an open panel this run, for the HUD stills' log.</summary>
         public static int HiddenCount { get; private set; }
 

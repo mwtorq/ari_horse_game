@@ -103,9 +103,12 @@ namespace Rider
             var cam = Camera.main;
             var season = Seasons.Now;
             float snow = season == Seasons.Season.Winter && RanchClock.Instance != null ? SnowToday(RanchClock.Instance.day) : 0f;
+            // The sky clears before the northern lights come out (B1689).
+            float cloudy = RanchClock.Instance != null ? 1f - World.WorldAurora.ClearSky(RanchClock.Instance.day, RanchClock.Instance.hour) : 1f;
+            snow *= cloudy;
             float leaves = season == Seasons.Season.Fall ? 1f : 0f;
             float rain = season == Seasons.Season.Spring && RanchClock.Instance != null
-                ? RainToday(RanchClock.Instance.day) * Shower(RanchClock.Instance.day, RanchClock.Instance.hour) : 0f;
+                ? RainToday(RanchClock.Instance.day) * Shower(RanchClock.Instance.day, RanchClock.Instance.hour) * cloudy : 0f;
             if (rain > 0f)
             {
                 // a shower dims the sky a little, indoors too (it is the same sky through the window)

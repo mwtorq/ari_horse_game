@@ -362,6 +362,16 @@ namespace Economy
             Sell("Market Hall Sausages", new[] { Eat("Fresh today", "food_sausage", "Grilled sausage", "in a roll, with mustard", 11, 230) });
             Sell("Market Hall Cafe", new[] { coffee }, cocoa, Pick("Bea", "dish_pie", "dish_pancakes"));
 
+            // Ridge Vineyard's farm shop on the east ridge (B1685): the vineyard's own juice, jelly and cheese boards. It buys grapes.
+            Sell("Ridge Vineyard Farm Shop", new[]
+            {
+                Eat("From the vineyard", "drink_grape", "Glass of grape juice", "pressed next door, cold from the cellar", 7, 150),
+                Eat("From the vineyard", "food_grapeboard", "Cheese and grapes", "a wedge of cheese and a ripe bunch", 12, 230),
+                Eat("From the vineyard", "food_grapejelly", "Bread and grape jelly", "a warm slice, thick with jelly", 8, 170),
+                Keep("To take home", "keep_wreath", "Grapevine wreath", "wound from winter prunings, with dried flowers", 26),
+                Keep("To take home", "keep_barrel", "Little oak barrel", "a cooper's sample for your shelf", 34),
+            }, Pick("Mary", "apple", "carrot", "treat"));
+
             Sell("Hartwell Perfume", new[] { Keep("Perfume", "perfume", "Bottle of perfume", "lavender and hay, in cut glass", 55) }, Mall("Candles", "candle_rose"));
             Sell("Hartwell Jewelry", Pick("Jade", "keep_pendant", "keep_brooch"));
             Sell("Hartwell Gifts", Pick("Gwen", "keep_figurine", "keep_print", "keep_globe", "keep_chime"), Mall("Optics", "sunglasses"), Mall("Sweets", "sweet_choc"));

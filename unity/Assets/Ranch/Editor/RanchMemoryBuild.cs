@@ -67,7 +67,7 @@ namespace Ranch.EditorTools
 
         static int StopStaticBatching()
         {
-            // The player setting too, for both platforms (public in newer editors; looked up so this builds either way).
+            // The player setting too, for every platform (public in newer editors; looked up so this builds either way).
             try
             {
                 var m = typeof(PlayerSettings).GetMethod("SetStaticBatchingForPlatform", BindingFlags.Public | BindingFlags.Static);
@@ -75,6 +75,7 @@ namespace Ranch.EditorTools
                 {
                     m.Invoke(null, new object[] { BuildTarget.iOS, false });
                     m.Invoke(null, new object[] { BuildTarget.Android, false });
+                    m.Invoke(null, new object[] { BuildTarget.StandaloneWindows64, false });
                 }
             }
             catch (Exception e) { Debug.LogWarning("[Memory] static batching setting not changed: " + e.Message); }

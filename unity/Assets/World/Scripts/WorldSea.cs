@@ -137,6 +137,23 @@ namespace World
             return Mathf.Max(SeaLevel, RiverSurface(worldPos, float.MaxValue));
         }
 
+        /// <summary>How deep a spot stands in a lake, river or the sea, by a plain look at every water strip with none of
+        /// the shortcuts of <see cref="DepthAt"/>: for the build's check of where map travel sets you down (B1678).</summary>
+        public static float DepthChecked(Vector3 spot)
+        {
+            if (InMerCity(spot) || !LandHeight(spot.x, spot.z, out float land) || spot.y < land - 2f) return 0f;     // the sea city, a cave under the hill
+            float top = SeaLevel, near = 0.9f;
+            var s = Instance;
+            if (s != null && s.river != null)
+                foreach (var q in s.river)
+                {
+                    // the water the spot is nearest the middle of: a brook running downhill stands higher upstream
+                    float dx = spot.x - q.x, dz = spot.z - q.z, share = q.w > 0.01f ? (dx * dx + dz * dz) / (q.w * q.w) : 1f;
+                    if (share < near && q.y < spot.y + 6f) { near = share; top = Mathf.Max(SeaLevel, q.y); }     // not the stream at the head of a waterfall
+                }
+            return Mathf.Max(0f, top - Mathf.Max(land, spot.y - 0.3f));
+        }
+
         const float JoinGap = 25f;          // neighboring points of one river lie at most this far apart
 
         // Surface of the river within its banks at a point, or -infinity, measured to the line between each two
@@ -146,12 +163,17 @@ namespace World
         {
             var s = Instance;
             if (s == null || s.river == null) return float.NegativeInfinity;
-            float best = float.MaxValue, y = float.NegativeInfinity;
+            // Of the strips the point lies within, the one whose middle it is nearest to for that strip's width. Mirror
+            // Lake is one strip up to 110 m to each side: with everything past 40 m skipped, most of the lake counted as
+            // dry land, and map travel set you down in it (user, Dec 26: "teleport to Mirror Lake dropped me in the middle
+            // of the lake"; B1678).
+            float best = 1f, y = float.NegativeInfinity;
             var r = s.river;
             for (int i = 0; i < r.Length; i++)
             {
                 float dx = p.x - r[i].x, dz = p.z - r[i].z;
-                if (dx > 40f || dx < -40f || dz > 40f || dz < -40f) continue;
+                float reach = Mathf.Max(r[i].w, i + 1 < r.Length ? r[i + 1].w : 0f) + JoinGap;
+                if (dx > reach || dx < -reach || dz > reach || dz < -reach) continue;
                 float d2 = dx * dx + dz * dz, w = r[i].w, top = r[i].y;
                 if (i + 1 < r.Length)
                 {
@@ -165,7 +187,8 @@ namespace World
                         top = Mathf.Lerp(top, r[i + 1].y, t);
                     }
                 }
-                if (d2 < best) { best = d2; y = d2 < w * w ? top : float.NegativeInfinity; }
+                float share = w > 0.01f ? d2 / (w * w) : 1f;
+                if (share < best) { best = share; y = top; }
             }
             return y;
         }

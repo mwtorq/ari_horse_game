@@ -135,6 +135,31 @@ namespace World.EditorTools
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_art", new Spec(Tex + "town_art_diff.png", null, Color.white, 0.12f) },          // B1452: paintings and globe map
             { "t_transit", new Spec(Tex + "town_transit_diff.jpg", null, Color.white, 0.12f) },    // B1693: departures board, route map, newspapers
+            { "t_mallprint", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.2f) },   // B1699: the mall's phone and sports pictures
+            { "t_sportball", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.22f) },  // and its balls
+            { "t_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },    // B1696: Union Station's board, map and mural
+            { "t_museum", new Spec(Tex + "town_museum_diff.jpg", null, Color.white, 0.1f) },    // B1707: the City Museum's mural, fossils and charts
+            { "t_parquet", new Spec(Tex + "town_parquet_diff.jpg", null, Color.white, 0.32f) },    // B1707: herringbone oak
+            { "t_wall_museum", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.50f, 0.66f, 0.60f)) },
+            { "t_science", new Spec(Tex + "town_science_diff.jpg", null, Color.white, 0.15f) },    // B1708: the Science Center's murals and planets
+            { "t_scifloor", new Spec(Tex + "town_scifloor_diff.jpg", null, Color.white, 0.3f) },    // B1708: speckled rubber floor
+            { "t_sky", new Spec(Tex + "town_sky_diff.jpg", null, Color.white, 0.2f) },    // B1709: the Observatory's star floor, moon and charts
+            { "t_litglass_sky", new Spec(Tex + "town_sky_diff.jpg", null, Color.white, 0.1f) },  // B1709: the planetarium's night all round
+            { "t_wall_night", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.46f, 0.56f, 0.76f)) },
+            { "t_halls", new Spec(Tex + "town_halls_diff.jpg", null, Color.white, 0.08f) },    // B1710: the University's tapestries and the hospital's mural
+            { "t_flagstone", new Spec(Tex + "town_flagstone_diff.jpg", null, Color.white, 0.14f) },    // B1710: worn stone flags
+            { "t_vinyl", new Spec(Tex + "town_vinyl_diff.jpg", null, Color.white, 0.4f) },    // B1710: pale green hospital floor
+            { "t_terrazzo", new Spec(Tex + "town_terrazzo_diff.jpg", null, Color.white, 0.38f) },    // B1710: gray station floor
+            { "t_marble_green", new Spec(Tex + "town_marble_green_diff.jpg", null, Color.white, 0.55f) },    // B1712: Liberty Tower's floor
+            { "t_marble_rose", new Spec(Tex + "town_marble_rose_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Crown Hotel's floor
+            { "t_marble_slate", new Spec(Tex + "town_marble_slate_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Downtown Office Tower's floor
+            { "t_filmposter", new Spec(Tex + "town_filmposter_diff.jpg", null, Color.white, 0.1f) },    // B1715: the posters of the two cinema films
+            { "t_velvet_red", new Spec(null, null, C(0.40f, 0.05f, 0.06f), 0.05f) },    // B1715: cinema curtains and wall panels
+            { "t_velvet_blue", new Spec(null, null, C(0.07f, 0.11f, 0.30f), 0.05f) },
+            { "t_modern", new Spec(Tex + "town_modern_diff.jpg", null, Color.white, 0.1f) },    // B1712: modern paintings in the office towers
+            { "t_marble_cream", new Spec(Tex + "town_marble_cream_diff.jpg", null, Color.white, 0.5f) },    // B1713: City Hall's and the department store's floor
+            { "t_marble_blue", new Spec(Tex + "town_marble_blue_diff.jpg", null, Color.white, 0.5f) },    // B1713: the Courthouse's floor
+            { "t_marble_bank", new Spec(Tex + "town_marble_bank_diff.jpg", null, Color.white, 0.5f) },    // B1713: the City Bank's floor
             { "t_mural", new Spec(Tex + "town_mural_diff.jpg", null, Color.white, 0.08f) },        // B1693: the Bus Terminal's wall paintings
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines
@@ -197,6 +222,7 @@ namespace World.EditorTools
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
             // Standing Stones, headstones and the altar stone (B1023): Poly Haven rock_boulder_dry, CC0
+            { "t_rune", new Spec(null, null, C(0.36f, 0.33f, 0.29f), 0.08f, 0f, 0.02f) },             // the Standing Stones' old carvings; World.StoneMagic makes them glow (B1692)
             { "t_menhir", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.95f, 0.94f, 0.91f), 0.06f) },
             { "r_rock07", new Spec(Tex + "rock_07_diff.jpg", Tex + "rock_07_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
             { "r_rock09", new Spec(Tex + "rock_09_diff.jpg", Tex + "rock_09_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
@@ -249,6 +275,7 @@ namespace World.EditorTools
             { "t_litglass_caustic", new Spec(Tex + "town_caustic_diff.jpg", null, Color.white, 0.1f) },  // the rippling surface seen from under water
             { "t_litglass_jelly", new Spec(null, null, new Color(0.74f, 0.86f, 1f, 0.42f), 0.1f) },  // a moon jelly's clear bell
             { "t_litglass_jellyring", new Spec(null, null, new Color(0.96f, 0.74f, 0.86f, 0.8f), 0.1f) },
+            { "t_litglass_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },  // the stadium's lit scoreboard (B1695)
             { "t_litglass_polar", new Spec(Tex + "town_polar_diff.jpg", null, Color.white, 0.1f) },  // the ice shore behind the penguins
             { "t_kelpblade", new Spec(null, null, C(0.4f, 0.42f, 0.13f), 0.35f) },
             { "t_tankglass", new Spec(null, null, new Color(0.72f, 0.88f, 0.94f, 0.07f), 0.35f) },  // tank glass: nearly clear, with no hard lamp spots on it
@@ -285,7 +312,8 @@ namespace World.EditorTools
             { "t_lichen", new Spec(null, null, C(0.70f, 0.70f, 0.50f), 0.04f) },                  // pale lichen spots on them
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
-            { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
+            { "t_grape", new Spec(null, null, C(0.19f, 0.08f, 0.24f), 0.4f) },                    // Ridge Vineyard bunches (B1021)
+            { "t_vinegrape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
             { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.56f, 0.43f, 0.34f), 0.04f) },   // the Bison Ranch herd (B1117)
@@ -304,7 +332,11 @@ namespace World.EditorTools
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
             { "cave_wall", new Spec(Tex + "cave_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.72f, 0.66f, 0.6f), 0.08f) },
-            { "cave_water", new Spec(null, null, C(0.05f, 0.065f, 0.07f), 0.96f) },              // shallow puddles in the caves (B672)
+            { "quarry_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.92f, 0.92f, 0.92f), 0.05f) },     // the Old Quarry's gallery (B1679): paler stone
+            { "quarry_wall", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.90f, 0.88f, 0.83f), 0.06f) },
+            { "t_sawn", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.88f, 0.89f, 0.90f), 0.06f) },          // sawn blocks
+            { "t_sawn_old", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.66f, 0.66f, 0.62f), 0.05f) },
+            { "cave_water", new Spec(null, null, C(0.17f, 0.25f, 0.28f), 0.9f) },              // shallow puddles in the caves (B672)
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
             { "t_redrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.92f, 0.50f, 0.34f), 0.05f) },   // red sandstone (B679)
             { "t_ice", new Spec(null, null, C(0.80f, 0.90f, 0.96f), 0.88f) },                                                  // the frozen lake (B750)
@@ -340,8 +372,10 @@ namespace World.EditorTools
         // B1427: tanks whose fish swim (landmarks.json "swimFlat" = min x, y, z, max x, y, z, count, kind, size per tank)
         static readonly Dictionary<string, float[]> ModelCars = new Dictionary<string, float[]>();
         static readonly Dictionary<string, float[]> ModelSwim = new Dictionary<string, float[]>();
+        // B1715: cinema screens (landmarks.json "filmsFlat" = x, y, z of the picture's middle, its width, the hall's min x, min z, max x, max z)
+        static readonly Dictionary<string, float[]> ModelFilms = new Dictionary<string, float[]>();
         static readonly Dictionary<string, LmSet> ModelShops = new Dictionary<string, LmSet>();    // B1568: counters that sell inside a landmark
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; }
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] filmsFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -381,30 +415,47 @@ namespace World.EditorTools
                 if (count < 2) continue;
                 var v = new List<Vector3>();
                 var uv = new List<Vector2>();
+                var uv2 = new List<Vector2>();
                 var tri = new List<int>();
+                // A brook or river runs downhill along its strip; a pond, the lake and the canal lie still.
+                float along = 0f;
+                bool flows = count > 60 && f[1] - f[(count - 1) * 4 + 1] > 0.5f;
                 for (int i = 0; i < count; i++)
                 {
                     var c = new Vector3(f[i * 4], f[i * 4 + 1] + 0.03f, f[i * 4 + 2]);
                     float w = f[i * 4 + 3] + 0.6f;
+                    if (i > 0) along += new Vector2(c.x - f[i * 4 - 4], c.z - f[i * 4 - 2]).magnitude;
                     pts.Add(new Vector4(c.x, f[i * 4 + 1], c.z, f[i * 4 + 3]));
                     int a = Mathf.Max(0, i - 1), b = Mathf.Min(count - 1, i + 1);
                     var d = new Vector3(f[b * 4] - f[a * 4], 0f, f[b * 4 + 2] - f[a * 4 + 2]).normalized;
                     var side = new Vector3(-d.z, 0f, d.x);
-                    // three across: bank, middle, bank; the middle carries the depth (B1202), the banks none
+                    // The strip carries its depth (B1202): deepest in the middle, none at the waterline. The waterline is
+                    // where the ground really comes up through the water, so nine points across read the ground under
+                    // them (B1686): the strip runs on into the banks, and with a plain bank-middle-bank depth its
+                    // straight cut edges showed on the grass.
                     float mid = Mathf.Clamp(0.35f + 0.08f * f[i * 4 + 3], 0.6f, 1.6f);
-                    v.Add(c - side * w); uv.Add(new Vector2(0f, 0f));
-                    v.Add(c); uv.Add(new Vector2(mid, 0f));
-                    v.Add(c + side * w); uv.Add(new Vector2(0f, 0f));
-                    if (i > 0)
+                    const int Across = 9;
+                    for (int a1 = 0; a1 < Across; a1++)
                     {
-                        int k = 3 * i, p = k - 3;
-                        tri.AddRange(new[] { p, p + 1, k, k, p + 1, k + 1, p + 1, p + 2, k + 1, k + 1, p + 2, k + 2 });
+                        float o = a1 * 2f / (Across - 1) - 1f;
+                        var q = c + side * (w * o);
+                        float deep = c.y - WorldBuilder.GroundAt(q.x, q.z);
+                        v.Add(q);
+                        uv.Add(new Vector2(mid * Mathf.Clamp(deep / 0.4f, 0f, 1f) * (1f - 0.35f * o * o), flows ? 1f + along : 0f));
+                        uv2.Add(new Vector2(w * o, 0f));
                     }
+                    if (i > 0)
+                        for (int a1 = 0; a1 < Across - 1; a1++)
+                        {
+                            int k = Across * i + a1, p = k - Across;
+                            tri.AddRange(new[] { p, p + 1, k, k, p + 1, k + 1 });
+                        }
                 }
                 var mesh = new Mesh { name = "River" + n };
                 if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.SetVertices(v);
                 mesh.SetUVs(0, uv);
+                mesh.SetUVs(1, uv2);
                 mesh.SetTriangles(tri, 0);
                 mesh.RecalculateNormals();
                 var nrm = new Vector3[v.Count];
@@ -465,6 +516,7 @@ namespace World.EditorTools
             ModelLamps.Clear();
             ShadowLampModels.Clear();
             ModelSwim.Clear();
+            ModelFilms.Clear();
             ModelCars.Clear();
             ModelAnimals.Clear();
             string lmJson = Path.GetFullPath(Data + "/landmarks.json");
@@ -473,6 +525,7 @@ namespace World.EditorTools
                 {
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
                     if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
+                    if (lm.filmsFlat != null && lm.filmsFlat.Length >= 8) ModelFilms[lm.m] = lm.filmsFlat;
                     if (lm.swimFlat != null && lm.swimFlat.Length >= 9) ModelSwim[lm.m] = lm.swimFlat;
                     if (lm.shopNames != null && lm.shopNames.Length > 0 && lm.shopsFlat != null) ModelShops[lm.m] = lm;
                     if (lm.carsFlat != null && lm.carsFlat.Length >= 5) ModelCars[lm.m] = lm.carsFlat;
@@ -540,6 +593,25 @@ namespace World.EditorTools
                 wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange") };   // B1420
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
             }
+
+            // Sunrise with horses of mist at the Standing Stones (B1692).
+            foreach (var p in file.props)
+            {
+                if (p.m != "AltarStone") continue;
+                var magic = new GameObject("Standing Stones Magic");
+                magic.transform.SetParent(holder, false);        // not under Places: the memory stream switches those off by distance
+                var sm = magic.AddComponent<StoneMagic>();
+                sm.altar = new Vector3(p.x, p.y, p.z);
+                sm.carving = Mat("t_rune");
+                break;
+            }
+
+            // The vineyard's vines turn with the seasons (B1685).
+            var vines = holder.gameObject.AddComponent<VineSeasons>();
+            vines.leaf = Mat("t_vineleaf");
+            vines.core = Mat("t_vinecore");
+            vines.grape = Mat("t_vinegrape");
+            vines.fallLeaf = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "vine_leaf_fall_atlas.png");
 
             // Door markers for the shopkeepers (people thread): empty objects in front of each shop, facing out.
             if (file.shops != null)
@@ -726,7 +798,9 @@ namespace World.EditorTools
             // for the bounce light URP doesn't give a big hall (its Lit emission doesn't show, as above)
             bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling"
                 || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
-            var m = new Material(Shader.Find(glow ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")) { name = "Town_" + key };
+            // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
+            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : "Universal Render Pipeline/Lit";
+            var m = new Material(Shader.Find(look) ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
             if (t != null) m.SetTexture("_BaseMap", t);
@@ -760,6 +834,12 @@ namespace World.EditorTools
                 m.EnableKeyword("_ALPHATEST_ON");
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            }
+            if (key == "t_vinecore" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
+            {
+                m.SetFloat("_AlphaClip", 1f);
+                m.SetFloat("_Cutoff", 0f);
+                m.EnableKeyword("_ALPHATEST_ON");
             }
             if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "t_dunegrass" || key == "t_ruingrass")
             {
@@ -820,7 +900,8 @@ namespace World.EditorTools
             return m;
         }
 
-        static GameObject PrefabFor(string model)
+        /// <summary>A town model's prefab, made on first use; other builds place their own copies of it (the vineyard's grapes, B1685).</summary>
+        public static GameObject PrefabFor(string model)
         {
             if (Prefabs.TryGetValue(model, out var cached)) return cached;
             GameObject prefab = null;
@@ -1325,7 +1406,7 @@ namespace World.EditorTools
             void Add(Vector3 foot) { at.Add(foot); heads.Add(head); }
             void Doors(Vector3 pos, Quaternion turn)                 // in front of the front door and beside the kitchen door
             {
-                Add(pos + turn * new Vector3(0f, 0.72f, 4.75f));
+                Add(pos + turn * new Vector3(0f, 0.72f, 5.5f));          // far enough out not to scorch the wall over the door (B1695)
                 Add(pos + turn * new Vector3(-5.9f, 0.72f, 1.2f));
             }
             var own = UnityEngine.Object.FindFirstObjectByType<global::Ranch.RanchHouse>(FindObjectsInactive.Include);
@@ -1485,9 +1566,30 @@ namespace World.EditorTools
             }
         }
 
+        /// <summary>B1715 (user, Dec 26, 2026: "make a silly short film you can watch at the city Cinema", "two different ones -
+        /// one for each screen"): a CinemaScreen on each screen a model lists, playing Resources/Cinema/film_a, film_b, ...</summary>
+        static void AddFilms(GameObject inst, string model)
+        {
+            if (!ModelFilms.TryGetValue(model, out var f)) return;
+            for (int i = 0; i * 8 + 7 < f.Length; i++)
+            {
+                int k = i * 8;
+                var go = new GameObject("CinemaScreen " + (char)('A' + i));
+                go.transform.SetParent(inst.transform, false);
+                go.transform.localPosition = new Vector3(f[k], f[k + 1], f[k + 2]);
+                go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);       // the audience looks toward the model's -z
+                go.transform.localScale = Vector3.one * (f[k + 3] / CinemaScreen.Wide);
+                var screen = go.AddComponent<CinemaScreen>();
+                screen.film = "film_" + (char)('a' + i);
+                screen.hallMin = new Vector2(f[k + 4], f[k + 5]);
+                screen.hallMax = new Vector2(f[k + 6], f[k + 7]);
+            }
+        }
+
         static void AddColliders(GameObject inst, int kind, string model)
         {
             AddSwimmers(inst, model);
+            AddFilms(inst, model);
             AddCars(inst, model);
             AddShops(inst, model);
             AddAnimals(inst, model);

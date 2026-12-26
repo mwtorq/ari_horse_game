@@ -1,6 +1,6 @@
 name: A Horse Chapter build
 
-# One workflow, three jobs side by side, each its own check (user ask, Dec 23, 2026, B670):
+# One workflow, four jobs side by side, each its own check (user ask, Dec 23, 2026, B670):
 #   - README check: a PR into ongoing or main that changes the game (unity/Assets/**) must change README.md, or
 #     say [no readme] in its description (B641-B643). Runs on every PR, again on every merge into ongoing or
 #     main (GitHub skips PR runs when the head commit says [skip ci]; the merge commit never does), and by hand
@@ -13,6 +13,8 @@ name: A Horse Chapter build
 #     [shots: all] or [no shots]).
 #   - Android: the same project as one APK to install by hand, never published to a store (B660). Builds of
 #     ongoing (and main) always make it; thread branches only when the head commit says [apk].
+#   - Windows: the same project as a PC game, one zip to unpack and play, never published to a store (B1701).
+#     Builds of ongoing (and main) always make it; thread branches only when the head commit says [pc].
 # The Unity jobs run only on pushes that change unity/** (or this file), as before. Each Unity job keeps its own
 # per-branch queue: the run in flight always finishes and only the newest waiting push builds.
 # Secrets: UNITY_LICENSE (.ulf contents), UNITY_EMAIL, UNITY_PASSWORD; optional ANDROID_KEYSTORE_BASE64,
@@ -36,6 +38,11 @@ on:
         default: auto
       apk:
         description: 'Make the APK (auto = only on ongoing and main)'
+        type: choice
+        options: [auto, 'yes', 'no']
+        default: auto
+      pc:
+        description: 'Make the Windows PC build (auto = only on ongoing and main)'
         type: choice
         options: [auto, 'yes', 'no']
         default: auto
@@ -222,10 +229,11 @@ jobs:
       unity: ${{ steps.plan.outputs.unity }}
       ipa: ${{ steps.plan.outputs.ipa }}
       apk: ${{ steps.plan.outputs.apk }}
+      pc: ${{ steps.plan.outputs.pc }}
       shots: ${{ steps.plan.outputs.shots }}
     steps:
       # The commit message goes in through env, never into the script text.
-      - name: Decide Unity, IPA, APK and stills
+      - name: Decide Unity, IPA, APK, Windows and stills
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
@@ -238,6 +246,7 @@ jobs:
           IN_UNITY: ${{ inputs.unity }}
           IN_IPA: ${{ inputs.ipa }}
           IN_APK: ${{ inputs.apk }}
+          IN_PC: ${{ inputs.pc }}
           IN_SHOTS: ${{ inputs.shots }}
         run: |
           set -uo pipefail
@@ -258,7 +267,7 @@ jobs:
           fi
           download=no
           if [ "$REF" = "ongoing" ] || [ "$REF" = "main" ]; then download=yes; fi
-          ipa="$download"; apk="$download"
+          ipa="$download"; apk="$download"; pc="$download"
           # Thread branches render only the world-farm stills by default (B1123): with the full 440 the editor
           # ran out of memory on the bigger world (exit 137, swap 13.3 GB: runs 51637869801, 51652677698).
           # Ask for more with [shots: a,b] or the full set with [shots: all].
@@ -270,6 +279,7 @@ jobs:
           if [ "$EVENT" = "workflow_dispatch" ]; then
             case "$IN_IPA" in yes|no) ipa="$IN_IPA" ;; esac
             case "$IN_APK" in yes|no) apk="$IN_APK" ;; esac
+            case "$IN_PC" in yes|no) pc="$IN_PC" ;; esac
             want="$(printf '%s' "${IN_SHOTS:-auto}" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9_,-')"
             if [ -n "$want" ] && [ "$want" != "auto" ]; then shots="$want"; fi
           else
@@ -279,14 +289,15 @@ jobs:
             if [ "$download" = "no" ]; then
               if [[ "$msg" == *"[no ipa]"* ]]; then ipa=no; elif [[ "$msg" == *"[ipa]"* ]]; then ipa=yes; fi
               if [[ "$msg" == *"[apk]"* ]]; then apk=yes; fi
+              if [[ "$msg" == *"[pc]"* ]]; then pc=yes; fi
             fi
             if [[ "$msg" == *"[no shots]"* ]]; then shots=none; fi
             tag="$(printf '%s' "$msg" | grep -oE '\[shots: *[a-z0-9_, -]+\]' | head -1 | sed -E 's/^\[shots: *//; s/\]$//' | tr -d ' ' || true)"
             if [ -n "$tag" ]; then shots="$tag"; fi
           fi
           [ -n "$shots" ] || shots=world-farm
-          if [ "$unity" = "no" ]; then ipa=no; apk=no; fi
-          for k in unity ipa apk; do
+          if [ "$unity" = "no" ]; then ipa=no; apk=no; pc=no; fi
+          for k in unity ipa apk pc; do
             if [ "${!k}" = "yes" ]; then echo "$k=true" >> "$GITHUB_OUTPUT"; else echo "$k=false" >> "$GITHUB_OUTPUT"; fi
           done
           echo "shots=$shots" >> "$GITHUB_OUTPUT"
@@ -295,9 +306,10 @@ jobs:
             echo "- Unity builds: $unity"
             echo "- IPA: $ipa"
             echo "- APK: $apk"
+            echo "- Windows: $pc"
             echo "- Stills: \`$shots\`"
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "Unity: $unity, IPA: $ipa, APK: $apk, stills: $shots"
+          echo "Unity: $unity, IPA: $ipa, APK: $apk, Windows: $pc, stills: $shots"
 
   export:
     name: iOS export (Linux)
@@ -670,8 +682,11 @@ jobs:
           # The first line above must keep "Run <id>" and "commit <sha>": the next build reads them.
           if [ -s release-notes.md ]; then notes="$notes"$'\n\n'"$(tail -n +2 release-notes.md | head -c 100000)"; fi
           # Keep the line the Android job wrote about its APK on the same page (B660).
-          apk_line="$(gh release view "$tag" --json body --jq .body 2>/dev/null | grep '^Android APK: ' | tail -1 || true)"
-          if [ -n "$apk_line" ]; then notes="$notes"$'\n\n'"$apk_line"; fi
+          # and the Windows job's line about its zip (B1701).
+          for kind in 'Android APK: ' 'Windows PC: '; do
+            kept="$(gh release view "$tag" --json body --jq .body 2>/dev/null | grep "^$kind" | tail -1 || true)"
+            if [ -n "$kept" ]; then notes="$notes"$'\n\n'"$kept"; fi
+          done
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release edit "$tag" --prerelease --title "$title" --notes "$notes"
           else
@@ -925,5 +940,144 @@ jobs:
           gh release upload "$tag" AHorseChapter-dev.apk --clobber
           # Replace this job's own line in the notes and keep the rest as the iOS IPA job wrote it.
           gh release view "$tag" --json body --jq .body | grep -v '^Android APK: ' > notes.md || true
+          printf '\n%s\n' "$line" >> notes.md
+          gh release edit "$tag" --notes-file notes.md
+
+  windows:
+    name: Windows PC (Linux)
+    needs: plan
+    if: needs.plan.outputs.pc == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    concurrency:
+      group: build-windows-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write   # only for the download prerelease below
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check Unity secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$UNITY_LICENSE" ] || missing="$missing UNITY_LICENSE"
+          [ -n "$UNITY_EMAIL" ] || missing="$missing UNITY_EMAIL"
+          [ -n "$UNITY_PASSWORD" ] || missing="$missing UNITY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (see unity/README.md)"
+            exit 1
+          fi
+          df -h /
+
+      # Starts from the iOS Library: models, scenes and scripts import the same for every platform, so only the
+      # textures and sounds are made again for Windows. No cache of its own is saved: the iOS and Android ones
+      # already fill GitHub's 10 GB limit, and a third would push them out and slow every other build (B1125).
+      - name: Restore Unity Library
+        uses: actions/cache/restore@v6
+        with:
+          path: unity/Library
+          key: unity-library-windows-${{ github.run_id }}
+          restore-keys: |
+            unity-library-ios-v2-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
+            unity-library-ios-v2-
+
+      - name: Add swap space for the Unity editor
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 16G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile >/dev/null
+          sudo swapon /mnt/swapfile
+          free -h
+
+      - name: Start the memory log
+        run: nohup bash unity/Tools/ci/memlog.sh > "$RUNNER_TEMP/memlog.txt" 2>&1 &
+
+      # No stills here: the iOS export renders them, and the scene is the same one.
+      # Mono image: a Linux machine can't make an IL2CPP game for Windows.
+      - name: Generate scene and build the PC game
+        timeout-minutes: 150
+        uses: game-ci/unity-builder@v5
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          targetPlatform: StandaloneWindows64
+          unityVersion: ${{ env.UNITY_VERSION }}
+          customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-windows-mono-4
+          buildMethod: Ranch.EditorTools.RanchBuild.BuildWindows
+          buildsPath: build
+          buildName: ${{ env.BUILD_NAME }}
+          versioning: None
+          allowDirtyBuild: true
+          dockerMemoryLimit: 13312m
+          customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots none -ranchBuildNumber ${{ github.run_number }}
+
+      - name: Show the memory log
+        if: always()
+        run: tail -n 160 "$RUNNER_TEMP/memlog.txt" || true
+
+      - name: Check and zip the game
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" build
+          SRC=build/StandaloneWindows64
+          for f in "$BUILD_NAME.exe" UnityPlayer.dll "${BUILD_NAME}_Data/globalgamemanagers"; do
+            if [ ! -s "$SRC/$f" ]; then
+              echo "The build has no $f" >&2
+              ls -la "$SRC" 2>/dev/null || true
+              exit 1
+            fi
+          done
+          # A real 64-bit Windows program, not a stub.
+          file "$SRC/$BUILD_NAME.exe" | tee /dev/stderr | grep -q 'PE32+.*x86-64'
+          rm -rf "$SRC"/*DoNotShip* "$SRC"/*BackUpThisFolder*
+          mkdir -p dist
+          mv "$SRC" "dist/A Horse Chapter"
+          ZIP="dist/$BUILD_NAME-windows-${GITHUB_RUN_NUMBER}.zip"
+          (cd dist && zip -qr "$(basename "$ZIP")" "A Horse Chapter")
+          BYTES="$(stat -c%s "$ZIP")"
+          {
+            echo "### Windows PC game"
+            echo "- File: \`$(basename "$ZIP")\`"
+            echo "- Size: $BYTES bytes ($(( BYTES / 1048576 )) MiB), $(du -sm "dist/A Horse Chapter" | cut -f1) MiB unpacked"
+            echo "- Not signed: Windows asks once before it opens it"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: unity-windows
+          path: ${{ env.ZIP }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      # The same fixed download pages as the IPA and the APK. The iOS IPA job writes the page's title and notes;
+      # this adds the zip and one line saying which run built it.
+      - name: Publish the PC game to a prerelease
+        if: github.event_name == 'push' || github.ref == 'refs/heads/ongoing'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SRC_SHA: ${{ github.sha }}
+          SRC_REF: ${{ github.ref_name }}
+        run: |
+          if [ "$SRC_REF" = "ongoing" ]; then tag=unity-dev-latest; else tag=unity-dev-preview; fi
+          cp "$ZIP" AHorseChapter-dev-windows.zip
+          line="Windows PC: Unity Windows run $GITHUB_RUN_ID (https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID), build $GITHUB_RUN_NUMBER, branch $SRC_REF, commit $SRC_SHA, built $(date -u +%Y-%m-%dT%H:%MZ). Unpack the zip and open AHorseChapter.exe."
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --prerelease --title "Unity dev build" --notes "$line"
+          fi
+          gh release upload "$tag" AHorseChapter-dev-windows.zip --clobber
+          # Replace this job's own line in the notes and keep the rest as the other jobs wrote it.
+          gh release view "$tag" --json body --jq .body | grep -v '^Windows PC: ' > notes.md || true
           printf '\n%s\n' "$line" >> notes.md
           gh release edit "$tag" --notes-file notes.md

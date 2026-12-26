@@ -7,12 +7,54 @@ namespace Opening.EditorTools
     {
         const string ArtRoot = "Assets/Opening/Art/";
         // Bump whenever these rules change: CI keeps the Library between builds.
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
+
+        const string PictureRoot = "Assets/Opening/Resources/Opening/";
+
+        /// <summary>The opening's own room, pictures and phone video (B1694). They are only loaded while the story plays,
+        /// so they skip both the low-memory texture limit and texture streaming, which had cut them to a sixteenth of
+        /// their size on an Android phone. MemoryTextureRules leaves them out of streaming.</summary>
+        public static bool KeepsDetail(string path) => path.StartsWith(ArtRoot) || path.StartsWith(PictureRoot);
+
+        /// <summary>Build check (B1694): the opening's textures and the rider's clothes keep their detail when memory runs
+        /// short. Returns what is wrong, or an empty list.</summary>
+        public static System.Collections.Generic.List<string> BlurFailures()
+        {
+            var bad = new System.Collections.Generic.List<string>();
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Opening/Art", "Assets/Opening/Resources/Opening", "Assets/People/Art/Textures" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                bool own = KeepsDetail(path);
+                if (!own && !People.EditorTools.PeopleImportRules.IsRiderColor(path)) continue;
+                var ti = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (ti == null || !ti.mipmapEnabled) continue;      // no smaller copies: always full size
+                if (!ti.ignoreMipmapLimit) bad.Add(path + ": shrinks with the low-memory texture limit");
+                if (own && ti.streamingMipmaps) bad.Add(path + ": streamed (may load only a small copy)");
+            }
+            return bad;
+        }
 
         void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith(ArtRoot)) return;
+            if (!KeepsDetail(assetPath)) return;
             var ti = (TextureImporter)assetImporter;
+            ti.ignoreMipmapLimit = true;
+            if (assetPath.StartsWith(PictureRoot))
+            {
+                // The phone video, the farm photos and the framed prints: their own size and shape (Unity's default
+                // squeezed 1280 x 540 into 1024 x 512), under 1.5 MB each.
+                ti.npotScale = TextureImporterNPOTScale.None;
+                ti.mipmapEnabled = true;
+                ti.anisoLevel = 4;
+                ti.wrapMode = UnityEngine.TextureWrapMode.Clamp;
+                foreach (string platform in new[] { "iPhone", "Android" })
+                    ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings
+                    {
+                        name = platform, overridden = true, maxTextureSize = 2048,
+                        format = TextureImporterFormat.ASTC_5x5, compressionQuality = 50,
+                    });
+                return;
+            }
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             ti.mipmapEnabled = true;
             ti.anisoLevel = 4;

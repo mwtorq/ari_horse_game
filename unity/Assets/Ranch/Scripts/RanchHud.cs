@@ -255,6 +255,7 @@ namespace Ranch
 
         public static void Label(Rect r, string text, GUIStyle style)
         {
+            text = PcPlay.PcInput.Words(text);                 // "Tap" reads "Click" on a PC (B1701)
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return;
             int was = Shrink(r, text, style);
             // Words never sit on a button: they move to free space in their own zone, or narrow beside it (B1402).
@@ -338,8 +339,10 @@ namespace Ranch
         /// <summary>For the CI tap test: where its finger is (an editor stills frame can't place the mouse).</summary>
         public static Vector2? TestPointer;
 
-        // The open list's place on screen and how far its rows are moved, for the CI tap test.
+        // The open list's place on screen and how far its rows are moved, for the CI tap test and the PC's keys.
         static Rect? listView;
+        /// <summary>The scrolling list being drawn now, if any.</summary>
+        public static Rect? ListView => listView;
         static Vector2 listShift;
 
         /// <summary>For the CI tap test: how far the rows of the open list are from the screen's own corner.</summary>
@@ -366,6 +369,7 @@ namespace Ranch
 
         public static bool Button(Rect r, string text, GUIStyle style)
         {
+            if (PcPlay.PcInput.Fired(r, text)) return true;     // its key or gamepad button, on a PC (B1701)
             if (WatchLabel != null && text == WatchLabel)
             {
                 var we = Event.current;
@@ -387,6 +391,7 @@ namespace Ranch
             hit |= Tapped(r, type, at, hit);
             style.fontSize = was;
             style.wordWrap = wrap;
+            PcPlay.PcInput.Seen(r, text, false);
             return hit;
         }
 
@@ -401,34 +406,39 @@ namespace Ranch
             HorseChapter.UiLook.HudSpace.Button(r, text);
             bool hit = GUI.RepeatButton(r, text, style);
             style.fontSize = was;
-            return hit;
+            PcPlay.PcInput.Seen(r, text, true);
+            return hit || PcPlay.PcInput.Held(text);
         }
 
         public static bool Button(Rect r, string text) => Button(r, text, GUI.skin.button);
-        public static bool Button(Rect r, Texture image) { if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); Finger(out EventType type, out Vector2 at); bool hit = GUI.Button(r, image); return hit | Tapped(r, type, at, hit); }
+        public static bool Button(Rect r, Texture image) { if (PcPlay.PcInput.Fired(r, null)) return true; if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); Finger(out EventType type, out Vector2 at); bool hit = GUI.Button(r, image); PcPlay.PcInput.Seen(r, null, false); return hit | Tapped(r, type, at, hit); }
         public static bool Button(Rect r, Texture image, GUIStyle style)
         {
+            if (PcPlay.PcInput.Fired(r, null)) return true;
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r);
             Finger(out EventType type, out Vector2 at);
             bool hit = GUI.Button(r, image, style);
+            PcPlay.PcInput.Seen(r, null, false);
             return hit | Tapped(r, type, at, hit);
         }
         public static bool Button(Rect r, GUIContent content) => Button(r, content, GUI.skin.button);
         public static bool Button(Rect r, GUIContent content, GUIStyle style)
         {
+            if (PcPlay.PcInput.Fired(r, content?.text)) return true;
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r, content?.text);
             Finger(out EventType type, out Vector2 at);
-            if (content == null || string.IsNullOrEmpty(content.text)) { bool h0 = GUI.Button(r, content, style); return h0 | Tapped(r, type, at, h0); }
+            if (content == null || string.IsNullOrEmpty(content.text)) { bool h0 = GUI.Button(r, content, style); PcPlay.PcInput.Seen(r, null, false); return h0 | Tapped(r, type, at, h0); }
             int was = style.fontSize;
             style.fontSize = ButtonFont;
             bool hit = GUI.Button(r, content, style);
             style.fontSize = was;
+            PcPlay.PcInput.Seen(r, content.text, false);
             return hit | Tapped(r, type, at, hit);
         }
 

@@ -166,6 +166,7 @@ namespace HorseChapter.UiLook
             }
 
             var e = Event.current;
+            if (PcPlay.PcInput.Advance()) return true;                     // Space or Enter on a PC (B1701)
             if (e.type == EventType.MouseDown && Area.Contains(e.mousePosition)) { e.Use(); return true; }
             return false;
         }

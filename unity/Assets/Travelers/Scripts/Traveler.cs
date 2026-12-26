@@ -88,7 +88,7 @@ namespace Travelers
             "Mesa Overlook|From the Mesa Overlook you can see half the canyon country at sunset.",
             "Canyon Camp|Canyon Camp keeps a fire going most nights. Good place to rest a horse.",
             "Winter Village|Winter Village is snug, but the road past Snowline Farm ices over early.",
-            "Aurora Lookout|On a clear night the lights over Aurora Lookout are something to see.",
+            "Aurora Lookout|Some nights, late, the northern lights come out over Aurora Lookout. Winter is best.",
             "Frozen Lake|Folks skate on the Frozen Lake. I wouldn't take a horse onto it.",
             "Trapper's Cabin|The trapper at Trapper's Cabin knows the tundra better than anyone.",
             "Igloo Camp|Igloo Camp is out on the open snow, {way}. Pack a blanket for your horse.",

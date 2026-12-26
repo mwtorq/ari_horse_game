@@ -37,6 +37,7 @@ namespace Economy
             { "Cinema Refreshments", (10f, 23.5f) }, { "Ice Rink Cocoa", (9f, 21f) }, { "Pool Snack Bar", (6f, 21f) },
             { "Sports Center Snacks", (6f, 22f) }, { "TV Tower Souvenirs", (9f, 22f) }, { "Station Newsstand", (6f, 22f) },
             { "Bus Terminal Coffee", (6f, 22f) }, { "Museum Gift Shop", (9f, 17f) }, { "Lobby Cafe", (7f, 20f) }, { "Lobby Bar", (11f, 23.5f) },
+            { "Ridge Vineyard Farm Shop", (8f, 19f) },
         };
 
         // Everyone who keeps a shop (World/Data/props.json "shops", Dec 24, 2026): their PersonInfo.displayName.
@@ -63,6 +64,7 @@ namespace Economy
             new System.Collections.Generic.Dictionary<string, (string, float, float)>
         {
             { "LmMuseum", ("City Museum", 9f, 17f) },
+            { "RidgeTasting", ("Ridge Vineyard Farm Shop", 8f, 19f) },          // on the east ridge (B1685): its keeper's hours
             { "LmLibrary", ("Public Library", 9f, 20f) },
             { "LmCourthouse", ("Courthouse", 8f, 17f) },
             { "LmCathedral", ("St. Mary's Cathedral", 7f, 21f) },

@@ -1,6 +1,6 @@
 # A Horse Chapter
 
-**A Horse Chapter** is a realistic 3D horse ranch game for **iPhone and iPad, and for Android phones and tablets**.
+**A Horse Chapter** is a realistic 3D horse ranch game for **iPhone and iPad, for Android phones and tablets, and for Windows PCs**.
 You leave a New York apartment to take over your great-grandmother Nina's rundown ranch.
 You repair it, care for and ride your horses, tame wild ones, buy and breed more, compete in shows and championships, earn coins in town, and explore a large world with a country town, neighbor farms, a city, a desert, a tundra and a hidden city under the sea.
 
@@ -9,11 +9,11 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
 
 - **Bundle ID:** `com.timberwilde.ahorsechapter`
 - **Engine:** Unity `6000.3.29f1`, Universal Render Pipeline (fallback: Godot 4)
-- **Distribution:** unsigned IPA for SideStore, built on GitHub-hosted macOS runners (there is no Mac in the loop), and an APK for Android to install by hand, built on Linux runners.
-  - Neither is published to a store.
-- **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
+- **Distribution:** unsigned IPA for SideStore, built on GitHub-hosted macOS runners (there is no Mac in the loop), an APK for Android to install by hand, and a zip for Windows to unpack and play, both built on Linux runners.
+  - None of them is published to a store.
+- **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1300): in active development.
+Status as of December 26, 2026 (through PR 1325): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -61,6 +61,8 @@ Work is still in progress.
 | On foot at the ranch, seen from behind | Walking in at a shop door |
 | ![A diver in the scuba set over a reef](docs/screenshots/scuba-diver.jpg) | ![The Sunken Ship on the sea bed](docs/screenshots/sunken-ship.jpg) |
 | Diving with the scuba set | The Sunken Ship |
+| ![Northern lights over the Aurora Lookout](docs/screenshots/aurora-lookout.jpg) | |
+| The northern lights over the Aurora Lookout, out on some nights | |
 
 ## The game
 
@@ -85,12 +87,18 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Then you name yourself, the horse and the farm (Emerald Pasture by default).
 - Every option is unlocked from the start.
 - The camera follows from behind you, on foot and in the saddle alike, so you always see your own rider in the clothes you picked.
-  - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose with your fingers closed round them.
+  - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, run evenly with a level head, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose with your fingers closed round them.
+  - Indoors, where there is no room behind you, such as at the top of the house stairs, the camera rises and looks down over your head at where you are going.
   - Two fingers swing the camera round you, and it stays where you put it.
   - Walking in at a door with the camera turned to one side, it swings round behind you just before the door, so the door frame never comes between you.
   - When you sit down against a wall, it comes round to the open side so you can see yourself and the room.
   - In the house, the barn and the shops it follows more closely, and right up against a wall your rider is left out so you can still see.
-- On foot you swim once the water is waist deep: you lie forward and swim a crawl, with a splash at each stroke, and the camera stays just over the water behind you.
+- On foot you swim once the water is waist deep: you swim a front crawl taken from a real swimmer, the body rolling and the arms coming back over the water, with a splash at each stroke, and the camera stays just over the water behind you.
+  - Under the water you swim a breaststroke, also from a real swimmer.
+  - Walk, run or jump off the edge of a dock over deep water and you dive in: up off the edge, over, hands first with a splash, a curve under the water and up into your stroke.
+  - Over shallow water it stays a plain step or jump.
+  - At a dock's ladder a **Climb out** button takes you up it hand over hand onto the deck.
+  - Your shadow on the bottom is faint and soft, and has the shape of your body as you swim.
   - Each arm comes back over the water with the elbow high and the hand just clear of the surface.
   - Holding still, you tread water with your hands sculling.
 - On foot you can sit down: walk up to a chair, bench, stool, sofa or pew anywhere in the game and press Sit, and you sit down on it with your feet on the floor, facing out, until you press Stand up or walk off.
@@ -212,25 +220,25 @@ Each sport has a venue out in the countryside, with a host:
 - Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike hire desk with helmets),
   - the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, panelled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a panelled, carpeted council chamber under a coffered ceiling with brass pendants over the councillors' desks, portraits of past council presidents beside the city seal and three landscapes of the city's history in moulded frames, with wooden public pews and a dais between flags, the mayor's office with oak floorboards, a coffered ceiling, landscapes on the walls, tall daylight windows hung with red drapes, a bookcase wall, a banker's lamp, a portrait and a sitting corner by the sofa under a standard lamp, and a records room of filing cabinets and a map table under a green hanging lamp),
-  - Union Station (a concourse of big pale stone tiles between walls of dressed stone blocks, under tall arched windows, big glowing globe lamps and a timber-beamed ceiling, its name in brass over a big clock between potted palms, with an oak ticket office of four numbered brass-grilled windows under a lettered TICKETS frieze, a room with its own light, ticket shelves and a safe where the clerks stand behind the counter, a departures board, a hanging clock, a round oak and brass information booth under a glowing globe, a compass inlaid in the floor, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
+  - Union Station (a concourse of big pale stone tiles between walls of warm cut stone over an oak dado, under tall arched windows, big glowing globe lamps and a timber-beamed ceiling, its name in brass on a green frieze over a big clock, with an oak ticket office of four numbered brass-grilled windows under a lettered TICKETS frieze, a room with its own light, ticket shelves and a safe where the clerks stand behind the counter, a split-flap departures board of trains, a map of the railroad, a wide mural of the express crossing its viaduct above grazing horses, a hanging clock, a round oak and brass information booth under a glowing globe, a compass inlaid in the floor, oak benches with tall shared backs, brass luggage carts stacked with cases, a flower stall of blooms in pails, a stocked newsstand and a cafe, with signed doors out to the platforms),
   - the Bus Terminal (a tiled waiting hall with a wood dado under high windows, a signed ticket counter, double-sided oak benches with travelers' cases, a split-flap departures board, a route map, a timetable, a clock, wall-wide murals of the city and the coast, a newsstand, a coffee kiosk and vending machines, beside numbered covered bus bays where city buses wait, each with doors, window pillars, a lit route sign, mirrors and bumpers),
-  - the City Museum (a dinosaur skeleton with an info stand in a warm, stone-floored great hall under banners and a lit skylight, a big globe, rose-walled galleries of landscapes and portraits with name cards above a wood dado rail, statues, vases, two suits of armor and a gilded sarcophagus, and a gift shop with its name in gold over the door),
+  - the City Museum (a T. rex skeleton on a herringbone oak floor under a painted prehistoric mural, banners and a lit skylight, a big globe, green galleries of landscapes and portraits over walnut panelling, marble busts, ancient jars in glass cases, two suits of armor and a painted mummy case, and a gift shop with its name in gold over the door),
   - the Public Library (arched windows of daylight round the hall and its name in gold over the clock, reading tables with green lamps, rows of book stacks with subject signs, rolling ladders on the tall wall cases, leather armchairs, a newspaper rack, a children's corner and a globe),
   - the Courthouse (a wood-panelled, marble-floored Hall of Justice with a statue of Justice, tall windows and portraits of past judges, a wood-panelled courtroom with tall windows, flags, a clock, the judge's bench and gavel, jury box and gallery, and the clerk's office),
   - St. Mary's Cathedral (walk in under the rose window: worn stone flag floors, dressed stone walls with string courses and shafts between stained glass in every window, saints in niches, a stone font, pews down a red aisle under candle chandeliers, the altar up three steps, a pulpit, organ pipes and candles),
   - the Grand Theater (a foyer with a box office, a bar, wood wainscot with a gilt rail, white pilasters, gilt mirrors, wall sconces, velvet ropes, posters and the doors "to the house"),
   - the Opera House (a foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
   - the Observation Tower (the tallest landmark in the game at 240 meters, a round fluted tower of pale dressed stone that steps in three times on its way up to a stepped, battlemented crown with a lantern and a flag, with a round glass ticket hall behind a stone arcade at its foot, with photos of the view and a roped way to the lift, which carries you up to an open viewing deck 212 meters high, above every other roof),
-  - the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the marked pitch with its netted goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
+  - the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the marked pitch with its netted goals, corner flags, team benches and a lit scoreboard with the teams, score, clock and scorers, ringed by advertising boards and rows of red and blue seats),
   - the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall;
   - outside, white-trimmed red barns with cupolas and horse weathervanes, a porch over the arena door, Dutch doors under a shed roof, a gravel yard, tree-lined lawns and a jumping course in the outdoor ring),
-  - the City University (a Great Hall with stone flags, plaster walls over wood panelling, tall arched windows, hammer beams, long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
+  - the City University (a Great Hall with stone flags, cut stone walls over wood panelling, tall arched windows, hammer beams, long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
   - the Botanic Garden (a palm house under a white-ribbed glass dome that you walk into, with tall palms in round beds, a lily pool and a stone urn;
   - a glass greenhouse wing on each side, with planting beds of leafy plants under young palms, labeled flowers, hanging baskets, a lily pond and potting tables;
   - and in front, gravel walks, lawns, trees and two flower parterres behind clipped hedges),
   - Westgate Mall (ten shops, each laid out in its own way behind real shop windows, with its name on the board over the door and on both sides of a hanging sign, and ten more glazed upper-level shops behind a glass-railed, stone-tiled walkway with benches and palms above them, lit by brass pendants and the glow of the upper shops, with plaster pilasters on the tall wall above and a mall map stand at each far end, reached by an escalator at each end of the entrance hall, along a concourse of big pale stone tiles with an inlaid stone compass by the doors, under a long skylight and light strips in a softly lit ceiling, with the mall's name in brass, a big clock and two tall daylight windows on the end wall over the food court, with a tiered stone fountain with a brass spout, palms, kiosk carts and a mall map, dress-form mannequins in the windows, and a food court with striped awnings over the pizza, taco and noodle counters),
   - the police station (front desk under a badge and flags in a sage-green hall, offices, lockers, a coffee corner, the mounted unit's saddle racks, lost-horse posters, an interview room and a holding cell) and the fire station (three numbered engines in the bay with raked windscreens, roller lockers, ladders, light bars and chrome bumpers, turnout gear, hoses and ladders on the walls, a brass pole and bell, a duty board and a day room with the station dog's bed),
-  - the City Hospital (pale tiled floors, reception with signs, a waiting room with a TV, magazines, vending machines and wheelchairs, a pharmacy, a ward of beds between heavy folded curtains with drip stands and an exam room),
+  - the City Hospital (pale green speckled floors, a wide meadow mural in the waiting room, reception with signs, a waiting room with a TV, magazines, vending machines and wheelchairs, a pharmacy, a ward of beds between heavy folded curtains with drip stands and an exam room),
   - the Market Hall (a glass-roofed hall of market stalls: fruit, vegetables, flowers, cheese, bread, fish, honey and more, heaped in crates under striped awnings with wooden name boards and scales, and a café at one end),
   - the Liberty Monument (a sandstone obelisk with a gilded tip in a square of lawns, trees, flags and flower beds;
   - with a memorial room inside its base with bronze plaques, an eternal flame, wreaths, flags and a book of names under a coffered ceiling),
@@ -255,7 +263,7 @@ Each sport has a venue out in the countryside, with a host:
   - the Concert Hall (a glass foyer with a polished stone floor and a box office, glass chandeliers, a grand piano, an easel with the programme, a bar, a cloakroom and a balcony up a staircase),
   - the City Aquarium (a ticket hall with an ocean tank, a round tank of jellyfish and a humpback whale's skeleton overhead, a gift shop, a reef gallery, a touch pool gallery with penguins, and a glass tunnel through the shark tank),
   - the City Wheel (a white ticket hall with a ticket board, a height chart for children, a queue line and a photo counter, and a boarding deck under the wheel),
-  - the Observatory (a hall with pale flagged floors, a night-blue dado with a brass rail, a ring of constellations on the ceiling, a brass orrery with round planets behind a rail, a solar system mobile, meteorites in glass cases, star charts, a planetarium with a star projector and reclining seats under a starry ceiling, a moon globe, and a gallery of brass telescopes, spyglasses and astrolabes),
+  - the Observatory (a hall with a round star map laid into its oak floor, walnut panelling, a ring of constellations on the ceiling, a brass orrery with round planets behind a rail, a solar system mobile, meteorites in glass cases, pictures of a galaxy, a comet and the moon's phases, a planetarium with a star projector and reclining seats under a starry ceiling with the night sky painted all round its walls, star charts of the Winged Horse, the Hunter and the Big Dipper, a moon globe, and a gallery of brass telescopes, spyglasses and astrolabes),
   - a parking garage (walk up its ramps deck by deck to the roof, past painted bays with parked cars with windscreens, mirrors, head and tail lamps, bumpers and number plates, numbered levels and strip lights;
   - a lift lobby with a pay machine),
   - the TV Tower (a red and white steel lattice mast on four legs with two square glazed decks, broadcast dishes and a banded antenna, over a round glass ticket hall with lifts under a "TO THE TOP" sign, a souvenir shop with a postcard spinner, a model of the tower in a glass case, a ring of ceiling lights and the tower's story on the walls),
@@ -300,9 +308,11 @@ Each sport has a venue out in the countryside, with a host:
   - People, horses and barrels stand on the street itself, and the curb is a real step up to the sidewalk.
   - Hartwell's department store is stocked like a real one, with dressed mannequins, rails of dresses and jackets, tables of folded knits, a shoe salon with sofas, and hats and handbags.
   - The Science Center has a plasma ball, a row of swinging steel balls, a train of gears, a static globe and a light table to look at, a red biplane hung over them, and a starry ceiling over a pendulum with a compass star.
+  - Two murals fill the end walls of the Science Center's long hall, one of the solar system and one of the Earth cut open down to its core, over a speckled slate-blue floor, and the planets hanging in the hall have their own real faces.
   - The Concert Hall has a full grand piano with its lid up, quilted red doors with brass portholes, a lit bar of bottles and rails of coats in the cloakroom, and the Bandshell's stage has the same piano.
   - Westgate Mall's shop windows, Hartwell's windows and the clothes shops show full dressed mannequins and clothes on hangers, and the police front desk and the courthouse have brass-tipped flags hanging in folds.
   - The University's Great Hall has a common room at one end, with a great stone fireplace, wing chairs, a sofa, chess tables and bookcases, and rows of chairs on either side of a red carpet leading to the dais.
+  - Four woven tapestries hang in the Great Hall, for honor, growth, wisdom and learning.
   - The Hospital has a stocked pharmacy under a green cross, a second waiting area with sofas, a children's table with a bead maze, and an exam room with an eye chart, a scale, an X-ray viewer and an exam lamp.
   - Bookcases in the Library, the University, City Hall and the mall's bookstore hold real-looking books, with leather and cloth spines, matched sets, leaning books and stacks.
   - Printed posters and playbills hang in the Opera House, the Grand Theater, the Concert Hall, Union Station and the Ferris wheel's ticket booth.
@@ -335,8 +345,9 @@ Each sport has a venue out in the countryside, with a host:
   - Their saddle pads drape down both sides of each saddle with a white edge, under leather flaps.
   - The tower lobbies have a plaster cornice, a dark baseboard and a coffered ceiling of deep beams round the lit panels.
   - The Central Park café has beadboard wainscot and park prints on its inner wall, white ceiling beams, potted palms and a menu easel.
-  - The Post Office hall has plaster beams across its ceiling, a hanging "STAMPS PARCELS" sign over the counter, a parcel trolley, palms by the doors and a map of the postal routes.
-  - The museum's dinosaur has a spine of vertebrae, a long tail, a jaw with teeth and clawed toes, behind a brass rail, with fossil panels and a timeline on the hall walls.
+  - The Post Office hall has plaster beams across its ceiling, a hanging "STAMPS PARCELS" sign over a panelled counter, tied parcels and letters in the sorting cubbies, a parcel trolley, palms by the doors and a map of the postal routes.
+  - The museum's T. rex strides on two clawed feet with its tail held out behind, and has a rib cage, two tiny arms, an open skull and long teeth, behind a brass rail.
+  - Slabs of a sea reptile, ammonites and ferns hang on the hall's walls, and charts tell the story of life, how big a T. rex was beside a horse and you, and how the horse grew over 55 million years.
   - The cathedral nave has a ribbed stone vault, with diagonal ribs crossing each bay and gilt bosses where they meet.
   - The Police Station and the hospital have suspended tile ceilings with lit panels; the police lobby has a wainscot, a clock, a city map and plants, and the hospital has handrails, a green guide line on the floor to the ward and landscape prints.
   - The fire station has steel beams and joists over the engines, painted bay lines, trench drains, wheel chocks, a hose drying rack and caged work lamps.
@@ -365,10 +376,18 @@ Each sport has a venue out in the countryside, with a host:
   - The city's four tower lobbies, the Fire Station and the Riverside Apartments have bright ceilings.
   - The Market Hall's stalls have painted counters, price cards and slatted crates of produce.
   - The rooms beside the tower lobbies are a laid dining room, a bar with lit bottle shelves, a mail room with brass boxes and cafes.
-  - The Bus Terminal's waiting hall has green stone lower walls, a ticket counter with brass grilles, blue luggage lockers, stocked vending machines and a coffee stand under a striped awning.
+  - The Bus Terminal's waiting hall has green stone lower walls, a ticket counter with two clerks behind its brass grilles, blue luggage lockers, stocked vending machines and a coffee stand under a striped awning.
   - The Riverside Apartments' two lobbies have brass mail boxes in a walnut case, a stone lift front with floor dials, woven carpets, armchairs and glass globe lamps.
+  - Bicycles with spoked wheels stand in a rack in each apartment lobby.
   - The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.
   - The Majestic Cinema's lobby has a picture-palace carpet with a dark border and a gold pinstripe round a woven art-deco field of gold lattice, navy-and-gold fan shells and navy dots, with a wool pile, repeating about every meter.
+  - The Majestic Cinema has two screens, each in its own hall behind the lobby with a different silly horse cartoon, made for the game.
+    - Screen A shows "Biscuit and the Runaway Carrot": a pony's breakfast grows legs and runs, and he goes after it at a gallop, on roller skates and in a clever disguise.
+    - Screen B shows "Pickle Goes to the Moon": a pony who heard that the moon is made of sugar builds a rocket out of a barrel and takes one little lick.
+    - Each film starts from its title when you walk into the hall, runs a little over a minute with its own music and sound effects, and then plays round again.
+    - Screen A is red and gold under a gilt coffered ceiling, and Screen B is midnight blue under a ceiling of stars.
+    - Both halls have padded walls, gilt pilasters with lamps, a stage with curtains, lit aisles and 280 tip-up seats in all, and you can sit in every one.
+    - The padded doors from the lobby stand open, with the film's name over each and its poster beside it.
   - The board over its candy counter reads REFRESHMENTS, as a picture-house stand does.
   - Its doors to the screens are buttoned red leather with a brass stud border and a round porthole in each leaf.
   - The queue for the screens runs between brass posts on a sagging red velvet rope.
@@ -379,7 +398,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its walls inside are cut sandstone in courses with thin mortar joints, in a warm honey tone, instead of flat plaster.
   - Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
   - The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
-  - The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
+  - The museum's T. rex stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
   - Its fossil slabs hold fish in relief with a curved spine, ribs, skull and tail over bronze FOSSILS plates, its banners have gilt borders, ammonite emblems and gold fringes, and its globe is round, with land masses and a brass meridian on a three-legged oak stand.
   - Its side galleries open through both arches again, with the paintings hung on the wall between them, and its globe is a smooth sphere with an antique map of seas, continents, ice caps and a graticule.
   - Its bones are round and tapered, with knobbed hip, knee and ankle joints, disc vertebrae with tall spines, curved ribs round a deep chest and a tail that thins to a point.
@@ -405,6 +424,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its basketball court has painted keys, free-throw circles and three-point arcs, and its hoops have clear backboards in white frames, open orange rings with nets and padded stanchion bases.
   - Above the ribbon board its drum wall has cream pilasters between the bays, a white rail under the high windows, and championship banners in team colors with a gold star and fringe.
   - The Police Station front desk has a panelled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
+  - The Police Station has a gray terrazzo floor and panelled walls, with the mounted unit's saddles on stands and a corner with a show saddle, framed horses and an oak bench.
   - The squad room has panelled desks with screens, papers and green lamps, a case board with photos joined by red string, and the mounted unit's saddles on wall racks.
   - The holding cell is brick, with iron bars from wall to wall, a barred door standing open, a bunk with a mattress and blanket, a bench, and a steel basin and toilet.
   - The police front desk screen, the police entrance glass and the Sports Center trophy case are now clear glass you can see through.
@@ -426,6 +446,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Concert Hall's foyer is clear glass between slim white frames, with its name in lit letters over the doors, music banners on flagpoles and two smooth paneled shells behind.
   - Its shells carry ribbon windows, it stands on a pale stone base with stone steps, and round the back are a stage door and a loading dock.
   - The Observation Tower has round stone arches, a wide flight of steps between lamps, and its name over the way in.
+  - Inside, you can walk all the way round its ticket hall, past the lifts, the souvenir stand and the photos of the view.
   - The Sports Center has a running track with marked lanes round a mown soccer pitch, floodlights and tennis courts with nets behind wire fences.
   - The covered stands on both sides of the pitch have red and blue seats, and you can sit in them.
   - Clipped round shrubs grow in the stone planters outside the city's public buildings.
@@ -438,7 +459,9 @@ Each sport has a venue out in the countryside, with a host:
     - Boots lines its walls with pairs of boots and has try-on benches, and the Saddlery has eight saddles on stands, bridles on brass hooks and folded rugs.
     - Toys has a train table, a rocking horse, block towers and kites on the ceiling, and Books has bookcases across the room and a reading corner.
     - Shirts has rails, a round stage of dress forms and fitting rooms, and Jeans has a brick wall, a workbench of folded jeans and pipe shelving.
-    - Gifts has lit glass cabinets and round gift tables, Phones has long tables of phones under big lit pictures, Sports has a hoop on a half court and bins of balls, and Hats has hat walls and hat trees.
+    - The food court has tiled kitchens with menu boards and big pictures of pizza, tacos and noodles, and a printed map by the doors and at each end of the upper level shows every shop.
+    - The upper level has striped awnings over its shop windows, a carpet down each walkway and big posters over the front doors.
+    - Gifts has lit glass cabinets and round gift tables, Phones has long tables of lit phones under printed advertisements and walls of patterned cases, Sports has a hoop on a half court, bins of basketballs, soccer balls and volleyballs, running shoes and team shirts, and Hats has hat walls and hat trees.
   - The City Ice Rink, the Bus Terminal and the Canal Bridge have been rebuilt outside.
     - The Ice Rink is one sheet of ice with its painted lines and blue-topped boards, under an arched roof on white trusses hung with lights, beside a stand of benches and a wooden skate hut with green shutters.
     - The Bus Terminal is a brick and stone hall with a clock and its name on the roof line, covered bays, marked lanes, and a grass edge with trees and lamps.
@@ -473,7 +496,9 @@ Each sport has a venue out in the countryside, with a host:
   - The Grand Theater's front is a real theater facade: a rusticated stone ground storey with carved door surrounds and lit poster cases, tall arched windows with keystones and little balconies behind a colonnade with bases and capitals, a dentil cornice, a balustraded parapet and a pediment with a gilt roundel.
   - Its doors to the stalls are pairs of padded red leather leaves in oak frames, studded in brass, with round windows, push plates and moulded architraves under gilt STALLS signs.
   - Pilasters, framed posters and brass sconces with lit globes stand between them under the balcony, and the runner has a dark border.
-  - The four tower lobbies (Liberty Tower, Harbor Point, Crown Hotel, Downtown Office Tower) and the City Museum halls have darker grout and small slate diamonds in their stone floors.
+  - The four tower lobbies each have a floor and carpet of their own: green and cream marble at Liberty Tower, cream marble with russet diamonds at the Crown Hotel, terrazzo at Harbor Point and gray marble with brass lines at the Downtown Office Tower.
+  - The City Bank has cream marble with green diamonds, City Hall and the department store veined cream slabs, the Courthouse white and slate blue squares, the Opera House cream marble with russet diamonds and the Cathedral worn stone flags.
+  - The Riverside Apartments have an oak herringbone floor in one lobby and gray marble in the other, and modern paintings hang there and in the two newer office towers.
   - The Post Office hall floor has dark slate diamonds at the tile corners and darker grout, and each clerk window is lettered STAMPS, PARCELS, LETTERS, MONEY or INQUIRIES.
   - The Ice Rink's skate hut has a steel locker bank on an oak plinth with a sloped top, pressed door panels, steel louvres, handles and name cards, paper cups by the cocoa urn, and clear front windows.
   - Its cocoa stand's red front has two raised oak panels with gilt beads.
@@ -510,14 +535,15 @@ Each sport has a venue out in the countryside, with a host:
 - snowy **tundra** and a winter village to the southeast
 - the **sea** to the northwest, about 2 square miles: a gulf of the open ocean that runs off the map's west edge, with the hidden underwater city deep below it.
   - Its shores have the Point Lookout lighthouse on a cape (walk up the steps into its tower room with a stone dado, a sea chart, a barometer, a bench to sit on, the keeper's desk and the railed stair to the lamp, or into the keeper's cottage beside it),
-  - the fishing village of Gull Harbor with its pier and boats, a saltmarsh of reeds and shallow pools, Driftwood Cove, and the Beach, a sand beach with a pier, umbrellas and dunes at the end of the beach lane from the ranch's west gate.
+  - the fishing village of Gull Harbor, on dry level ground with its main street running down to the pier and boats, a saltmarsh of reeds and shallow pools, Driftwood Cove, and the Beach, a sand beach with a pier, umbrellas and dunes at the end of the beach lane from the ranch's west gate.
   - Gannet Rock, a small island of bare rock and sea grass, sits in the gulf's mouth.
   - The Mossy Cave is in the hills above the east shore.
 - the **old sea bed**, the wide prairie the smaller sea left between the ranch and the west, crossed by a prairie road from the beach lane to the west coast road, with a lane to Driftwood Cove and a shallow ford over the river (Prairie Ford)
 - **landmarks on the old sea bed**: Wild Horse Flats, an open grass plain with no trees, and the Endurance Trail, a 1.5 mi loop of stone cairns off the west coast road
 - Willowmere, a hamlet on the prairie road with an inn for the night, Faye's General Store and Lottie's Tea Room on its green and a reedy little mere behind it where horses drink, and Cattle Drive Camp, a drovers' camp off the west coast road where you can also sleep
 - Sunflower Fields west of the ranch, a Picnic Meadow by the beach lane, the Rodeo Grounds (an arena with barrels and a grandstand), and the Hunt Club with a polo field and a course of brush fences and logs
-- the Old Stone Bridge, a ruined arch where the prairie road crosses Pine Brook, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes), Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
+- the Old Stone Bridge, a weathered fieldstone arch with a cobbled deck over Pine Brook that you can walk and ride across, on a worn path beside the prairie road's ford, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes),
+  Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
 - the **north**: a road from Pine Hollow along the foothills to the city's west side, with the town of Fernhill, Mirror Lake (a shallow lake to wade, with a pier and a rowboat),
   - castle ruins on a foothill: a ring of broken stone walls, mossy and grown with ivy and grass, round a grassy court, with an arched gateway you can ride through, a pointed window, arrow slits, and two shattered round towers with the foot of a stair inside
   - farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
@@ -527,15 +553,28 @@ Each sport has a venue out in the countryside, with a host:
 - a much bigger, old-growth **Dark Forest** of tall, heavy pines with fallen trunks on its floor and its own sounds: ravens, a woodpecker and creaking trunks by day, an owl at night
 - a **river** running across the south from the east hills and then north across the old sea bed to the sea, in a valley it has cut, crossed by a red covered bridge on the tundra road and by shallow fords a horse can wade, with a fishing spot (Fisher's Bend: a bench, a campfire and a rowboat) on its bank
 - **creeks, a second river and ponds** everywhere a horse might get thirsty: the Fern River runs from the north rim into Mirror Lake and on out to the sea, four creeks (Calloway Brook, Orchard Brook, Fox Run, and Pine Brook, which runs on across the old sea bed to the sea) wind through the woods and farmland and cross the roads at shallow fords, and thirteen small ponds sit in every region, from Black Pond in the Dark Forest to Snowmelt Pond at the tundra's edge and a lone spring by Coyote Ranch.
+  - Every river and creek is one unbroken stream in its own bed of pebbles and mud, with banks on both sides, mossy stones and reeds at its edge, and pale streaks of water running down it.
   - In winter the ponds and Mirror Lake freeze over while the creeks and rivers keep running, and a horse can still drink there (it breaks the ice); the desert oasis and the canyon pools never freeze.
   - Your horse wades in and drinks at any of them
 - **hill country** in the east with the Eastfield orchard and a timber lookout tower on the highest hill, the **Red Rock Canyon** of flat-topped red sandstone mesas to the south, the **pine woods** and a logging camp with its sawmill in the east, the **county fairground** with show barns, vendor tents and a cross-country course of logs and brush fences, and a **mountain pass** that climbs in switchbacks from the winter village to a hut on the saddle
 - **the east ridge** between Timber Pond and the Hilltop Lookout, on a lane over the ridge from the end of the east road to the logging camp: **Hillside Chapel**, a white clapboard country chapel with a bell tower and slate spire that you can walk into, with leaded-glass windows, wood paneling, pews, an altar and hanging lamps, and a churchyard of old headstones inside a white picket fence;
   - **Ridge Vineyard**, fourteen rows of trellised grapevines hung with dark grapes on the east slope, and a fieldstone winery barn you can ride into, with oak barrels racked along its walls, an old basket wine press, crates of picked grapes and a tasting counter with stools;
+  - The vineyard is a working farm round a gravel yard: a tasting room and farm shop with a grape arbor in front, a stone barrel cellar dug into the hillside, an equipment barn with the tractor, a bunkhouse for the pickers and the vintner's house, and you can walk into every one.
+  - The vines follow the year: small bright leaves in spring, full green rows with dark bunches in summer, gold and rust leaves in fall, and bare trunks and wires in winter.
+  - Pick grapes along the rows in summer and fall; a picked vine bears again a game week later, and the farm shop, the Market Hall's fruit stand, Frank, Mary and Gus buy them.
+  - The farm shop sells grape juice, cheese and grapes, bread with grape jelly, a grapevine wreath and a little oak barrel.
   - and the **Standing Stones**, an old ring of twelve tall weathered gray stones, one fallen, on the hilltop
+  - On the first morning of each season the Standing Stones wake: the rising sun shines in between the two tallest stones onto the altar stone, the old carvings of suns, moons, spirals and running horses glow, and pale horses of mist trot round the ring until the sun climbs.
+  - Touch the altar stone while the carvings glow and it leaves you a small carved stone to keep, a leaf in spring, the sun in summer, a running horse in fall and a star in winter.
+  - The evening before, a line on the screen tells you what the old folks say about sunrise at the stones.
 - the **mesa road** from the desert road through the town of Sagebrush, under a natural **stone arch** and past a field of rock spires into the canyon, with a camp on the canyon floor, a trail up to the **Mesa Overlook**, and the **Hidden Falls** with their pool at the canyon's head
-- in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
+- in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up two low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)
+  - On some nights the **northern lights** come out over the Aurora Lookout: green curtains that fold and drift across the northern sky, with a pink hem and violet rays, and a faint green light on the snow.
+  - They show on three nights a week in winter, two in spring and fall and one in summer, for up to about two and a half game hours between about 9 PM and midnight (from 10:30 PM in summer), and you can see them from about a mile around.
+  - Snow and rain stop and the clouds clear before they come out.
+  - The lookout stands in an open snowy clearing, so trees don't hide the sky to the north.
+  - Reach the lookout after 6 PM and the game tells you whether to expect them tonight and about when, or how many nights to wait.
 - every landmark on the map can be entered, and the build checks it: it fails if the player's own body, with its real size and step height, can't walk from outside into a room of any landmark building
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
 - north-east of the desert, a **coast road** past Windmill Ridge to Seabreeze Farm
@@ -546,6 +585,9 @@ Each sport has a venue out in the countryside, with a host:
 - a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a reed-fringed pond under big shade trees in open range, trampled where the herds drink, with a steel windpump over a round stock tank) to a **Line Camp** cowhands' log cabin with a roofed porch and a corral, a canvas-topped chuck wagon by the fire and a tin-roofed saddle lean-to with bridles on pegs, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges over bare red rock banks, with boulders fallen to its foot where the grass meets the desert
 
 - Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with a depot whose waiting room you can walk into, with a plank ceiling, board wainscot, benches, a paneled ticket counter with a rack of tickets and a shelf of ledgers and parcels behind it, wall lamps, a departures board, a stove and a clock) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
+- Blackberry Homestead has a real kitchen garden beside the house: six raised beds of tomatoes, peppers, beans, carrots, beets, cabbages, chard and strawberries, two rows of blackberries on trellises, and one picket fence round it all with an open gate.
+  - The beds, planters and flower pots in every town, village and homestead hold the same real plants.
+- Every pier (Westport, Gull Harbor, the Beach and Mirror Lake) has rope rails at two heights along both sides, an open end over the water and a ladder there.
 - Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
 - Signposts mark the road forks and road signs line the town streets.
   - Their words stay sharp up close on every phone and tablet, even when a low-memory device shrinks other textures to save room (they used to blur on Android).
@@ -629,7 +671,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - City walkers wait short of the camera instead of walking into it, and nobody stands about on a street: people step into the road only at the crossings.
 - How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
-  - You can ride them too: take the bus from any shelter to the landmark you pick, watching the city go by from a window seat.
+  - You can ride them too: take the bus from any shelter to the landmark you pick, watching the city go by from a window seat among the other riders.
 - You hear the city as you ride in: a steady traffic hum by day, quieter at night, and now and then a horn down the street.
 
 ### Progression
@@ -703,6 +745,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - The sea city's coral grows as real reef coral: rose and ochre branching colonies with round tips, and boulder corals with winding ridges, on a natural rock.
   - Its kelp is giant kelp, with a ruffled blade at every joint of the stem.
   - Its domes are roofed with overlapping scale tiles in sea greens and blues, with a little moss.
+  - Its round windows are glowing pearl panes in shell frames with scallop ribs.
+  - The street lamps and the lanterns under the arches are pearls held in shell lanterns.
   - The stones of its round walls run around the building, with no strip that repeats.
 - In the new style the tundra's snow lies in soft, pale drifts with wide blue-shaded hollows.
 - Work on the drawn style goes on (B449).
@@ -756,6 +800,12 @@ The **Android** build of the same commit is on the same page as `AHorseChapter-d
 Download it on the phone or tablet, open it and allow the install ("install unknown apps" for the browser or files app).
 It needs a 64-bit ARM device.
 A new APK installs over the old one and keeps its saves; the notes' "Android APK" line names the run that built it.
+
+The **Windows** build of the same commit is on the same page as `AHorseChapter-dev-windows.zip`.
+Unpack the whole zip into a folder and open `AHorseChapter.exe`; there is nothing to install.
+The game is not signed, so Windows shows "Windows protected your PC" the first time: choose "More info", then "Run anyway".
+It needs 64-bit Windows 10 or 11 and a graphics card with DirectX 11.
+Saves are kept outside that folder, so a new build unpacked anywhere goes on with them.
 
 Feature-branch builds go to `unity-dev-preview`, and the world map branch goes to `unity-dev-world`.
 Use those only for testing a branch.
@@ -830,7 +880,10 @@ Use those only for testing a branch.
   - with painted sash windows, weathered and rain-streaked walls that darken toward the street, chimneys, penthouses and wooden water towers on their roofs, and beyond them a skyline of setback towers, a needle-topped tower and glass towers under a pink dusk sky, with lights coming on in the windows.
   - Your own rider sits on the couch holding a pink phone.
   - A black-and-white print of the city skyline hangs on the long wall by the lamp.
+  - The phone video, the framed pictures and your rider's clothes stay sharp even on a phone or tablet that is short of memory.
+  - An iPad with 3 GB of memory plays the same moving 3D opening when it has enough memory free, and a painted version of the story when it doesn't.
   - The table lamp lights the room the way a real one does: a warm pool by the couch, a soft glow thrown up on the ceiling and walls, and gentle light bounced into the rest of the room.
+  - The room keeps this evening light whatever the time of day in the game outside.
 - A phone call from Mom about Great-Grandma Nina's farm, with messages and **then-and-now photos** of the farm, rendered live from the actual ranch (repaired, then rundown).
 - You can watch the story again from the menu at any time; when it ends you are back where you were (same place and time of day).
   - Only a new game ends at the ranch.
@@ -1234,7 +1287,7 @@ Use those only for testing a branch.
   - In the city and the villages: Nora's Clothing, Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, the City Horse Market, Greta's General Store and Diego's Trading Post;
     the eleven small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, Tess's General Store and Milo's Cafe in Sagebrush, and Hal's Fish Market and Opal's General Store in Westport).
     Each of those nine has a building and layout of its own; the fish market sells whole fish (mackerel, trout, snapper, cod and more, each with fins and a forked tail) laid out on beds of ice, with nets and buoys on the walls and a lobster pot by the door.
-- **Horse jobs in the city:** three-dot menu > Jobs lists ten jobs, each at a real place in the city, with its pay, hours, shift length, level and how far away it is.
+- **Horse jobs in the city:** three-dot menu > Jobs lists eleven jobs, ten of them at real places in the city, with its pay, hours, shift length, level and how far away it is.
   - **Stable hand** at the Equestrian Center (muck out, hay, feed, water, brush, warm up horses;
   - 30 coins a shift),
   - **pony rides** for people around the city on your horse (40, more if you own a pony and more again if you bring it),
@@ -1247,6 +1300,7 @@ Use those only for testing a branch.
   - **farrier** at Finn's Farrier, shoeing a Clydesdale at the rail: pick up the hoof, pull the old shoe, trim and rasp, shape the new shoe at the anvil, nail it on and walk him out (65),
   - **vet assistant** with Vera at the vet clinic, paid per treatment (80),
   - and **mounted police officer** (120, level 10).
+  - **Grape harvester** is the one job out in the country, at Ridge Vineyard and only in fall: take a crate from Elena the vintner, cut grapes beside the pickers, load the cart, sort the bunches and tip them into the press (45).
   - Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, golden straw bales, barrels, wheelbarrows, crates, baskets, planters, signs, practice jumps, a ranger hut in Central Park, a lamp-lit two-tent stall at the stadium under navy-and-gold and red-and-white team banners with jerseys, caps and balls on its counters, and a wash rack at the Equestrian Center.
   - The Equestrian Center's hay, rails, wash rack and lesson horses stand in its own yard between the stable and the outdoor ring, its practice jumps stand inside the fenced ring, and the riding lessons move on into the indoor arena.
   - The Police Station's rails, hay and trough stand in its forecourt, Marcus's fan stall stands in the open corner beside the stadium's gate, and the pony rides start on the Horse and Rider Plaza itself, so the sidewalks stay clear.
@@ -1278,6 +1332,8 @@ Use those only for testing a branch.
   - With the scuba set, the sea bed's dive sites have seaweed, shells, coral and sea gems (see Deep sea diving).
   - A hatchet doubles the firewood.
   - Spots grow back after two game days.
+  - Copper nuggets turn up in the shallows and along the banks of Copper Pond, about seven at a time, in different places each game day.
+  - The Old Quarry's yard has granite, limestone, slate and flint to take home; Mark buys them all, Jade and Ben buy copper too, and Ben also buys flint.
 
 ### Shows and championships
 - **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line.
@@ -1395,7 +1451,11 @@ Use those only for testing a branch.
 - **Riding the city bus** (B1547): walk up to any bus shelter, tap Take the bus, and pick a city landmark from the list, which gives the length of each ride.
   - A bus comes up the street to your stop and waits for you to tap Get on the bus.
   - It drives there along the real streets, in traffic and at red lights, and the top of the screen names the next stop.
-  - Drag a finger to look around, from behind the bus or from a window seat.
+  - You sit down in a window seat near the back, with the whole bus ahead of you, and Outside view shows the ride from behind the bus instead (B1672).
+  - The bus has a real inside: rows of blue seats with gray shells, yellow poles, hanging straps, ceiling lights, picture cards over the framed windows, two doors, a route map and a lit sign at the front.
+  - A driver sits at the wheel, and up to eleven riders sit on the seats or stand holding a strap (fewer on 3 GB devices).
+  - At night the inside is lit by its warm ceiling lights alone.
+  - Drag a finger to look all around, inside the bus or out.
   - Tap Stop the bus to get off at the next stop on the way instead.
   - You step off onto the sidewalk facing the landmark.
   - Rides are free, and a horse you left at the curb stays there.
@@ -1427,7 +1487,8 @@ Use those only for testing a branch.
 - **Signposts** at road forks, and landmarks you can see from a distance.
 - **Winter village and desert village**: a snow-roofed village at the end of the tundra road with Greta's General Store, and an adobe village on the desert sand with Diego's Trading Post.
   - Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
-  - The desert village is laid out like a small town: a packed dirt main street runs on from the road, with a cross street halfway and lamps at the crossroads.
+  - Both are laid out along streets like the small towns: the winter village's homes face one snowy street, with the store and a campfire common halfway.
+  - In the desert village a packed dirt main street runs on from the road, with a cross street halfway and lamps at the crossroads.
   - Its homes are earthen, with rounded corners, flat roofs, round roof beams that poke through the walls, painted shutters and a pole shade over the porch, and some have a second storey with a roof terrace and a ladder.
     - The streets are packed earth a shade darker than the sand, with ragged edges, two broken wheel ruts, hoof-worn patches and wandering, broken rows of edging stones, and the cross street ends at the last lots.
     - Its six homes and Diego's Trading Post stand on lots along the main street, each facing it, with a hitching rail at the store and barrels on the open lot.
@@ -1447,6 +1508,12 @@ Use those only for testing a branch.
     - Each vein is a cluster: a few large gems with small gems and milky quartz round them on a bed of rock.
     - A vein is worked out for two game days, then refills.
   - Seven more ore rocks lie in the mine yard (they used to sit 850 m away, at the mine's old spot from before the world grew).
+- **The Old Quarry** can be explored on foot or on horseback, from the bottom of its pit to its highest bench.
+  - A ramp winds twice round the wall of a pit 72 ft deep, past a bench half way down, under a timber derrick.
+  - The yard and the pit's floor are bare stone and dust, with sawn blocks waiting to be hauled up.
+  - Three haul ramps climb the stepped rock face from bench to bench, 70 ft up.
+  - A portal of cut stone leads into a lantern-lit gallery under the hill, with rails, two high sawing rooms and side headings.
+  - Granite, limestone, slate and flint lie about the yard, the pit and the gallery, and crystals grow at the far end (you need a pickaxe for those).
 - **Mining needs a pickaxe**: buy one for 60 coins at Mark's Equipment in town (Greta's and Diego's general stores sell it too), or a diamond pickaxe for 4 gems that finds a gem at every mine rock.
   - Without one, the button at a vein says **Need a pickaxe** and tells you where to buy one.
   - With one, the rider holds the pickaxe in the right hand at a vein, and mining swings it with both hands, up over the shoulder and down onto the rock twice.
@@ -1454,7 +1521,9 @@ Use those only for testing a branch.
   - Eastfield (a market town on the east road),
   - Fernhill (on the north road),
   - Juniper Junction (a rail stop with a depot on the south road), Sagebrush (on the mesa road) and Westport (a fishing town with a harbor on the west coast road),
-  - each a ring of homes and one or two shops (a general store, and a bakery, diner, tack shop or café) round a middle of its own: a cobbled square with a fountain and a paved street in (Pine Hollow),
+  - each laid out along streets like a real little town: a main street runs on from the road, with homes facing it from both sides, one or two shops side by side (a general store, and a bakery, diner, tack shop or café), lamps, mailboxes and fenced back yards,
+  - with some closed by a house at the street's end (Maple Ridge, Dry Wells, Sagebrush) and some with a side street of homes (Bluebell, Eastfield, Fernhill),
+  - and across from the shops a common of its own: a cobbled square with a fountain and a paved street in (Pine Hollow),
   - a village green under a big old shade tree (Copper Creek),
   - a windmill watering stop with troughs and hitch rails (Maple Ridge),
   - a dirt crossroads with hay, barrels, a signpost and lamps (Dry Wells) or a flower garden (Bluebell).
@@ -1545,7 +1614,7 @@ Use those only for testing a branch.
   - Once found, you can travel to each of them from the map, and you arrive on the sea bed beside it, facing it.
   - They show on the map once you have found the sea city.
   - Schools of small silvery fish circle over the city.
-- **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along, and you arrive on open ground, never inside a fountain or pen.
+- **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along, and you arrive on open, dry ground, never inside a fountain, a pen or a lake.
   - A city landmark such as Westgate Mall or the City Stadium is reached on the street outside its front door, facing it, never on the field or floor inside.
   - You always arrive facing the place you traveled to, on foot or in the saddle, with the camera behind you, so there's no need to look around for it.
     - A city landmark is faced at its door, and any other place at its middle; coming out of a passage (the sea city, the theater) faces the way it leads.
@@ -1585,6 +1654,15 @@ Use those only for testing a branch.
 - **iPhone, iPad and Android (B660):** the same game on all three, from one Unity project: the same world, features, look, controls and save format.
   - On Android the picture fills the whole screen, under a camera cut-out too, and the buttons and text keep clear of it, as they do around an iPhone's notch.
   - *(The Android build is new and still awaits its first check on a device.)*
+- **Windows PC (B1701):** the same game again, with the same world, features and saves, played with keyboard and mouse or a gamepad.
+  - W A S D or the arrow keys walk, turn, steer and drive, Shift runs, Space jumps, and the right mouse button held down looks round (or the mouse always looks round, if you set it so).
+  - Every button on the main screen has a key of its own, shown on a small key cap at its corner, so new features work with the keyboard as soon as they have a button.
+  - Esc closes whatever is open or opens the Menu, Tab opens the three-dot list, M the map and B the Bag.
+  - On an open page the arrow keys go from button to button and Enter presses, and the mouse wheel scrolls lists and zooms the map.
+  - Xbox and PlayStation gamepads work for everything: the sticks move and look round, the buttons follow the caps on screen, and on a page the left stick moves the pointer.
+  - Settings, on the title screen and the three-dot list, has full screen or a window, the picture size, four steps of detail, the frame limit, look speed and direction, and the whole list of keys.
+  - Medium detail is the iPhone's picture; High and Ultra draw every pixel of the screen, with sharper and farther shadows and more detail at a distance.
+  - *(New: it has been started in a Windows emulator, and still awaits its first check on a real PC.)*
 - **Game font (B700):** every label, menu, button and phone screen, and the lettering on shop, road and street signs, barn signs, the farm stand, notice posters and the town clock, uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters.
   - It ships inside the app, so iPhone, iPad and Android show the same letters.
 - **Buttons (B702, B704):** every button, in the HUD, the three-dot menu, the bag, shops and every panel, is rounded, stitched saddle leather with cream Signika lettering, and turns darker while you press it.
@@ -1641,7 +1719,7 @@ The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md),
 | [`docs/changes/`](docs/changes/README.md) | Per-PR change files with backlog rows and design decisions, folded in after each merge |
 | `tools/docs/` | Scripts that keep the shared docs merge-friendly: one sentence per line, folding change files |
 | `concept-art-gallery/`, `media/` | Concept art the game is judged against |
-| `.github/workflows/` | One build workflow (`build.yml`) with the README check, the UI style check, the README counts check, the iOS build and the Android build as parallel jobs; `unity-cache-promote.yml` shares the `ongoing` build cache with thread branches; `build-ios-ipa.yml` builds the legacy app |
+| `.github/workflows/` | One build workflow (`build.yml`) with the README check, the UI style check, the README counts check, the iOS, Android and Windows builds as parallel jobs; `unity-cache-promote.yml` shares the `ongoing` build cache with thread branches; `build-ios-ipa.yml` builds the legacy app |
 | `HorseGame/` | **Legacy** Swift/SceneKit app (old bundle ID `com.timberwilde.horse_game`). Kept for reference. |
 | `web-3d-game/` | **Legacy** Three.js prototype. Reference only; never published. |
 | `accounts-api/` | Scaffold for cross-device accounts and cloud saves (not yet wired to the Unity game) |
@@ -1661,15 +1739,17 @@ Its jobs run side by side, and each shows as its own check:
    - The same job checks that README.md and the design decisions keep one sentence per line, and that each PR's change files in `docs/changes/` fold cleanly (B812).
 4. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
 5. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
-6. **Fold doc changes** (seconds, Linux, after each merge into `ongoing`, B812): moves the backlog rows and design decisions from the merged PRs' change files in [`docs/changes/`](docs/changes/README.md) into `docs/request-backlog.md` and `docs/design-decisions.md`, deletes the change files and pushes one `[skip ci]` commit, so feature PRs never edit the same lines of those files.
+6. **Windows PC** (Linux only, B1701): generates the same scene and zips a 64-bit Windows game.
+   - It starts from the iOS build's import cache and saves none of its own, because the caches already fill GitHub's limit.
+7. **Fold doc changes** (seconds, Linux, after each merge into `ongoing`, B812): moves the backlog rows and design decisions from the merged PRs' change files in [`docs/changes/`](docs/changes/README.md) into `docs/request-backlog.md` and `docs/design-decisions.md`, deletes the change files and pushes one `[skip ci]` commit, so feature PRs never edit the same lines of those files.
 
-The iOS and Android jobs run only when a push changes `unity/**` (or the workflow itself).
-Builds of `ongoing` put the IPA (`AHorseChapter-dev-unsigned.ipa`) and the APK (`AHorseChapter-dev.apk`) on `unity-dev-latest`; the release title lists the PRs in the build.
+The iOS, Android and Windows jobs run only when a push changes `unity/**` (or the workflow itself).
+Builds of `ongoing` put the IPA (`AHorseChapter-dev-unsigned.ipa`), the APK (`AHorseChapter-dev.apk`) and the Windows zip (`AHorseChapter-dev-windows.zip`) on `unity-dev-latest`; the release title lists the PRs in the build.
 
 There are two kinds of run:
-- **Check builds** (pushes to feature branches): Linux only, to compile, export and render stills; no IPA and no APK.
+- **Check builds** (pushes to feature branches): Linux only, to compile, export and render stills; no IPA, no APK and no Windows zip.
   - About 20 minutes with all stills.
-  - Add `[ipa]` or `[apk]` to the head commit only when a preview IPA or APK (`unity-dev-preview`) is really needed.
+  - Add `[ipa]`, `[apk]` or `[pc]` to the head commit only when a preview IPA, APK or Windows zip (`unity-dev-preview`) is really needed.
 - **Download builds** (`ongoing`): always make the IPA and the APK and render no stills.
   - About 24 to 31 minutes for the IPA (for example run [51378984628](https://github.com/mwtorq/ari_horse_game/actions/runs/51378984628), 24 minutes) and about 35 minutes for the APK.
 

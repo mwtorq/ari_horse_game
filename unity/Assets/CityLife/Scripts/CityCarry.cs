@@ -8,6 +8,7 @@ namespace CityLife
     /// bent and the fingers round it (B1653). Either way it stays upright and turned the way the walker faces.
     /// Every bone is turned to a set direction, never by an amount, so frames without animation don't add up.
     /// </summary>
+    [DefaultExecutionOrder(50)]           // after RelaxedPose, which loosens the fingers
     public class CityCarry : MonoBehaviour
     {
         public Transform hand;

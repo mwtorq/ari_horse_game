@@ -79,6 +79,12 @@ namespace Jobs
                     new Moment("Finn checks the hoof and nods. \"Couldn't do it better myself.\""),
                     new Moment("The owner pays Finn and slips you 5 coins.", 5, "The owner thanks you both."),
                     new Moment("Finn gives you 4 coins for a tidy clinch.", 4, "Finn praises your tidy clinch.") };
+                case "harvest": return new[] {
+                    new Moment("A row of pickers starts a song, and the next row joins in."),
+                    new Moment("A robin follows you down the row, waiting for dropped grapes."),
+                    new Moment("Your fingers are stained purple to the wrist."),
+                    new Moment("Elena counts your crates and adds 5 coins.", 5, "Elena counts your crates and whistles."),
+                    new Moment("A visitor buys a bunch right off your crate for 3 coins.", 3, "A visitor asks which row is the oldest.") };
                 default: return null;
             }
         }
@@ -138,6 +144,11 @@ namespace Jobs
                     new[] { "The forge makes a hot day hotter.", "Dry summer hooves crack: Finn shows you how to dress them." },
                     new[] { "Finn's dog curls up by the warm forge.", "You fit studs for the slippery fall roads." },
                     new[] { "You warm the shoe a little longer in the cold.", "Finn fits snow pads so the ice can't ball in the hoof." } };
+                case "harvest": return new[] {                      // only fall is ever worked
+                    new[] { "New leaves open along the wires.", "Rosario ties the young vines to the wire." },
+                    new[] { "The bunches are still green and hard.", "Ben clips leaves so the sun can reach the grapes." },
+                    new[] { "The morning mist lifts off the rows, and every leaf is gold.", "Wood smoke drifts over from the bunkhouse stove." },
+                    new[] { "Bare vines tick in the wind.", "Elena prunes the vines back to two buds." } };
                 default: return null;
             }
         }

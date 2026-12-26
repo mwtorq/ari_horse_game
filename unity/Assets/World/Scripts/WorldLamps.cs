@@ -89,7 +89,7 @@ namespace World
                 lights[k].range = flood ? up * 2.6f : porch ? 9f : lightRange;
                 lights[k].color = flood ? Flood : Warm;
                 // fades in over the last third of the reach, so a light handed to a nearer lamp never pops
-                lights[k].intensity = (flood ? 1.5f * up * up : porch ? 5f : lightPower) * night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, dist[i])));
+                lights[k].intensity = (flood ? 0.75f * up * up : porch ? 2.4f : lightPower) * night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, dist[i])));
             }
             for (int k = 0; k < halos.Length; k++)
             {
