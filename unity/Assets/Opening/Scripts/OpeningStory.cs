@@ -299,15 +299,32 @@ namespace Opening
             FamilyCar.Show(false);
             // The farm's spots set their look on the first frame; the photos come after it.
             yield return null;
-            // Devices with about 3 GB (the 9th-gen iPad) close the app while the 3D apartment loads on top of the
-            // whole world, so they get the painted opening: same story and lines, no live photos, no 3D set.
+            // Devices with about 3 GB (the 9th-gen iPad) used to close the app while the 3D apartment loaded on top of
+            // the whole world. The world streams now (B800), so they get the 3D opening too when enough memory is free
+            // (B1697), and otherwise the painted one: same story and lines.
             if (VeryLowMemory)
             {
-                Crumb("opening: painted (low memory)");
-                Debug.Log($"[Opening] {SystemInfo.systemMemorySize} MB: painted opening");
-                yield return RunPanels(me, farm, horse);
-                yield break;
+                yield return Resources.UnloadUnusedAssets();
+                GC.Collect();
+                yield return null;
+                int free = RanchMemory.AvailableMb();
+                bool closedLastTime = PlayerPrefs.GetString(TryingKey, "") == Application.version;
+                bool room = free >= RoomFor3D && !closedLastTime;
+                PlayerPrefs.SetString(ModeKey, (room ? "3D, " : "painted, ") + (free < 0 ? "free memory not readable" : free + " MB free")
+                                               + (closedLastTime ? ", the 3D one closed the app last time" : ""));
+                Debug.Log($"[Opening] {SystemInfo.systemMemorySize} MB device: {PlayerPrefs.GetString(ModeKey)}");
+                if (!room)
+                {
+                    PlayerPrefs.DeleteKey(TryingKey);      // the next viewing may try 3D again
+                    PlayerPrefs.Save();
+                    Crumb("opening: painted (low memory)");
+                    yield return RunPanels(me, farm, horse);
+                    yield break;
+                }
+                PlayerPrefs.SetString(TryingKey, Application.version);
+                PlayerPrefs.Save();
             }
+            else PlayerPrefs.SetString(ModeKey, "3D");
             Crumb("opening: farm photos");
             yield return FarmPhotos();
             // Free what the menus and the creator left behind before the apartment's art loads (iPad memory).
@@ -321,7 +338,7 @@ namespace Opening
                 try { stage = OpeningStage.Create(camera3d, player != null ? player.riderFigure : null); }
                 catch (Exception e) { Debug.LogWarning("[Opening] apartment failed, painted panels instead: " + e); stage = null; }
             }
-            if (stage == null) { yield return RunPanels(me, farm, horse); yield break; }
+            if (stage == null) { ClearTrying(); yield return RunPanels(me, farm, horse); yield break; }
             if (stage.ui != null) stage.ui.SetPhotos(farmThen, farmNow);
 
             cityOn = true;
@@ -333,6 +350,7 @@ namespace Opening
             yield return Say("", "New York City.", 3f);
             stage.Go(OpeningStage.Shot.Wide, 6.5f);
             yield return Say("", "Another long week. An old video on my phone: me at five, on the lesson horse at Great-Grandma Nina's farm.", 5.5f);
+            ClearTrying();      // the room is up and has run for some seconds: loading it did not close the app
             if (skip) { yield return Finish(farm); yield break; }
 
             // 2. Over the shoulder, onto the video.
@@ -769,6 +787,20 @@ namespace Opening
         {
             try { Type.GetType("Saves.Breadcrumb, Assembly-CSharp")?.GetMethod("Mark", new[] { typeof(string) })?.Invoke(null, new object[] { step }); }
             catch (Exception) { }
+        }
+
+        /// <summary>Free memory (MB) a 3 GB device needs before the 3D apartment loads: the room, its pictures and the live
+        /// farm photos (an estimated 60 to 120 MB) and still clear of RanchMemory's 240 MB step.</summary>
+        const int RoomFor3D = 360;
+        const string TryingKey = "opening_3d_loading";      // the build whose 3D room is loading; left behind if the app closes
+        /// <summary>Which opening played last and why, for the Memory page.</summary>
+        public const string ModeKey = "opening_mode";
+
+        static void ClearTrying()
+        {
+            if (!PlayerPrefs.HasKey(TryingKey)) return;
+            PlayerPrefs.DeleteKey(TryingKey);
+            PlayerPrefs.Save();
         }
 
         static bool VeryLowMemory => SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3500;
