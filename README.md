@@ -339,6 +339,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Concert Hall's bar and cloakroom have wood panelling, framed concert posters, brass sconces and a long mirror behind the bar.
   - The bandshell is an Art Deco shell of five arches with a glowing strip behind each, a sunburst on the back wall, a grand piano, drums and an orchestra's chairs on the stage, and rows of benches on the lawn.
   - The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
+  - The Convention Center's twelve stands have steel frames, name fascias and their own goods, from saddles and hay to riding jackets, with carpeted aisles and a draped stage.
+  - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
   - The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.
   - The Majestic Cinema's lobby has a picture-palace carpet with a dark border and a gold pinstripe round a woven art-deco field of gold lattice, navy-and-gold fan shells and navy dots, with a wool pile, repeating about every meter.
   - The board over its candy counter reads REFRESHMENTS, as a picture-house stand does.

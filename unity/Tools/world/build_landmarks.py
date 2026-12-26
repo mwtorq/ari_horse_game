@@ -9416,12 +9416,93 @@ def fire_outside(m):
     rod(m, "t_steel", (17.4, -20.6, 0.5), (17.4, -20.86, 0.5), 0.08, sides=10)
 
 
+def turnout_locker(m, x, yb, k):
+    """An open steel locker against the wall at yb: a turnout coat with bright bands on a hook, the trousers standing in
+    their boots under it and a helmet on the shelf (B1627: they were yellow boxes with black boxes over and under)."""
+    y = yb - 0.27
+    for e in (-0.6, 0.6):
+        m.box("t_porch_red", (x + e, y, 1.1), (0.04, 0.54, 2.2))
+    m.box("t_porch_red", (x, yb - 0.02, 1.1), (1.2, 0.04, 2.2))
+    for z in (0.06, 1.72, 2.2):
+        m.box("t_porch_red", (x, y, z), (1.2, 0.54, 0.04))
+    m.box("t_white", (x, yb - 0.55, 2.12), (0.6, 0.02, 0.1))
+    m.beam("t_steel", (x - 0.3, y, 1.62), (x + 0.3, y, 1.62), 0.03)
+    lean = 0.03 * ((k * 7) % 3 - 1)
+    for z, w, h in ((1.06, 0.6, 0.34), (1.36, 0.54, 0.3)):                  # the coat, its sleeves and its bands
+        m.box("g_tan", (x + lean, y, z), (w, 0.24, h))
+    for z in (0.95, 1.22):
+        m.box("g_gold", (x + lean, y, z), (0.615, 0.255, 0.05))
+    for e in (-1, 1):
+        m.beam("g_tan", (x + lean + e * 0.27, y, 1.45), (x + lean + e * 0.4, y - 0.02, 0.92), 0.14)
+        m.beam("g_gold", (x + lean + e * 0.37, y - 0.018, 1.04), (x + lean + e * 0.385, y - 0.02, 0.99), 0.155)
+        m.cyl("g_black", (x + e * 0.14, y, 0.08), 0.1, 0.34, sides=12)       # boots, with the trousers folded down over them
+        m.box("g_black", (x + e * 0.14, y - 0.11, 0.13), (0.17, 0.2, 0.1))
+        m.cyl("g_tan", (x + e * 0.14, y, 0.42), 0.125, 0.2, sides=12, r1=0.135)
+    m.box("t_steel", (x + lean, y - 0.125, 1.2), (0.03, 0.01, 0.56))
+    hm = "t_red" if k % 4 else "t_white"
+    ball(m, hm, x, y, 1.8, 0.17, sides=16)                                   # the helmet, its brim and shield
+    m.cyl(hm, (x, y + 0.03, 1.755), 0.25, 0.025, sides=20)
+    m.prism("g_gold", [(x - 0.06, 1.8), (x + 0.06, 1.8), (x + 0.045, 1.95), (x, 1.99), (x - 0.045, 1.95)], 'y', y - 0.2, y - 0.17)
+
+
+def fire_inside(m, x0, x1, y0, y1):
+    """The Fire Station's engine floor (B1627: brown brick, a dark floor): white tiled lower walls under a red line, painted
+    walls, a workbench with tools, a hose cart, a hydrant and framed prints."""
+    def dado(ax, at, sg, a, b, h=2.5):
+        put = lambda mat, d, z, t, hh: m.box(mat, ((a + b) / 2, at + sg * d, z) if ax == 'x' else (at + sg * d, (a + b) / 2, z),
+                                              (b - a, t, hh) if ax == 'x' else (t, b - a, hh))
+        put("t_white", 0.055, h / 2, 0.03, h)
+        put("t_red", 0.065, h + 0.06, 0.05, 0.12)
+        put("t_porch_slate", 0.065, 0.1, 0.05, 0.2)
+        for z in (0.62, 1.04, 1.46, 1.88, 2.3):                             # the tile courses
+            put("t_wall_gray", 0.0715, z, 0.004, 0.012)
+        n = int((b - a) / 0.62)
+        for k in range(1, n):
+            u = a + (b - a) * k / n
+            m.box("t_wall_gray", (u, at + sg * 0.0715, 1.25) if ax == 'x' else (at + sg * 0.0715, u, 1.25), (0.012, 0.004, 2.1) if ax == 'x' else (0.004, 0.012, 2.1))
+    dado('x', y1, -1, x0 + 0.05, 9.45)
+    dado('y', x0, 1, y0 + 0.05, y1 - 0.05)
+    dado('y', x1, -1, y0 + 0.05, 7.45)
+    dado('y', 9.5, -1, 7.42, y1 - 0.05)                                      # round the hose tower's foot
+    dado('x', 7.5, -1, 9.43, x1 - 0.05)
+    # a workbench and tool board on the tower's face
+    m.box("t_wood", (12.0, 7.02, 0.92), (3.4, 0.7, 0.08))
+    for x in (10.45, 13.55):
+        m.box("t_wood_old", (x, 7.02, 0.44), (0.12, 0.6, 0.88))
+    m.box("t_wood_old", (12.0, 7.02, 0.25), (3.0, 0.6, 0.05))
+    m.box("t_wood", (12.0, 7.39, 1.8), (3.2, 0.04, 1.2))
+    for q in range(5):                                                      # axes, a pike and wrenches on hooks
+        x = 10.8 + q * 0.6
+        m.box("t_wood_old", (x, 7.35, 1.75), (0.045, 0.04, 0.8))
+        if q % 2 == 0:
+            m.prism("t_red", [(x - 0.03, 2.0), (x + 0.2, 1.93), (x + 0.2, 2.2), (x - 0.03, 2.13)], 'y', 7.33, 7.365)
+        else:
+            m.box("t_steel", (x, 7.345, 2.12), (0.16, 0.03, 0.1))
+    for q, mt in enumerate(("t_red", "t_blue", "t_steel")):
+        m.box(mt, (11.0 + q * 0.7, 7.05, 1.05), (0.42, 0.26, 0.18))
+        m.beam("t_steel", (10.88 + q * 0.7, 7.05, 1.18), (11.12 + q * 0.7, 7.05, 1.18), 0.025)
+    # a hydrant on a stand and an old hose cart by the far wall
+    hx, hy = -12.6, 5.6
+    m.cyl("t_red", (hx, hy, 0.02), 0.24, 0.08, sides=20)
+    m.cyl("t_red", (hx, hy, 0.1), 0.15, 0.62, sides=20)
+    m.cyl("t_red", (hx, hy, 0.72), 0.19, 0.06, sides=20)
+    ball(m, "t_red", hx, hy, 0.78, 0.15, sides=16)
+    m.cyl("g_gold", (hx, hy, 0.9), 0.04, 0.08, sides=6)
+    for a in (0, 90, 180):
+        m.cyl("g_gold", (hx + 0.13 * math.cos(math.radians(a)), hy - 0.13 * math.sin(math.radians(a)), 0.52), 0.075, 0.12, sides=12,
+              rot=Matrix.Rotation(math.radians(-a), 4, 'Z') @ RY(90))
+    for k, y in enumerate((-3.4, 1.6, 6.6)):                                # prints of the old company high on the side walls
+        painting(m, x0, y, 4.9, 1.9, 1.35, axis='y', sgn=1, seed=950 + k)
+        painting(m, x1, y - 1.2, 4.9, 1.9, 1.35, axis='y', sgn=-1, seed=954 + k)
+
+
 @landmark("LmFire", "Fire Station")
 def lm_fire_in(m):
     bays = [(-9.0, 6.5, 5.2), (0.0, 6.5, 5.2), (9.0, 6.5, 5.2)]
-    x0, x1, y0, y1 = hall(m, "LmFire", 30, 20, 0.0, 9.5, bays, outer="t_brick", inner="t_brick", floor="c_concrete",
+    x0, x1, y0, y1 = hall(m, "LmFire", 30, 20, 0.0, 9.5, bays, outer="t_brick", inner="t_wall_butter", floor="t_plaster",
                           ceil="t_ceiling", T=0.5, cy=3.0, top=0.5, door_frame="t_ashlar",
                           lamps=[(-6, 1.0, 7.5), (6, 1.0, 7.5), (0, 10.0, 3.0)])
+    fire_inside(m, x0, x1, y0, y1)                                         # B1627
     for x, _, _ in bays:
         m.cyl("t_red", (x - 3.25, -6.7, 4.9), 0.3, 6.5, sides=16, rot=RY(90))     # rolled-up doors
     m.box("t_brick", (12, 10, 9), (5, 5, 18))
@@ -9430,14 +9511,14 @@ def lm_fire_in(m):
     for k, (x, _, _) in enumerate(bays):                          # three engines, a gear wall, the pole, a day room
         fire_truck(m, x, -0.5, 0.0, label=("ENGINE ONE", "ENGINE TWO", "LADDER ONE")[k])
         m.box("g_gold", (x, -5.0, 0.02), (0.12, 3.0, 0.01))
-    for k in range(10):
+    for k in range(9):
         kx = -13.0 + k * 1.5
-        m.box("t_iron", (kx, y1 - 0.3, 1.0), (0.04, 0.4, 2.0))
-        m.box("g_gold", (kx + 0.6, y1 - 0.35, 1.3), (0.7, 0.35, 0.9))          # turnout coats
-        m.cyl("g_black", (kx + 0.6, y1 - 0.35, 2.0), 0.18, 0.22, sides=10)      # helmets
-        m.box("g_black", (kx + 0.6, y1 - 0.4, 0.2), (0.5, 0.3, 0.4))           # boots
+        turnout_locker(m, kx + 0.6, y1 - 0.05, k)
     m.cyl("g_gold", (-4.5, 8.5, 0.0), 0.05, 9.5, sides=8)                   # the brass pole
-    m.cyl("g_black", (-4.5, 8.5, 0.0), 0.6, 0.15, sides=14)
+    m.cyl("g_black", (-4.5, 8.5, 0.0), 0.75, 0.1, sides=32)                 # a rubber landing mat in a brass ring
+    annulus(m, "g_gold", -4.5, 8.5, 0.75, 0.82, 0.0, 0.11, n=32)
+    m.cyl("g_gold", (-4.5, 8.5, 0.1), 0.14, 0.1, sides=20, r1=0.06)
+    annulus(m, "t_porch_red", -4.5, 8.5, 0.62, 0.85, 9.0, 9.48, n=32)       # the hole it comes down through
     table(m, 5.0, 9.5, 0.0, w=2.4, d=1.0, top="t_wood")
     for s in (-1, 1):
         for q in (-0.6, 0.6):
@@ -9447,7 +9528,7 @@ def lm_fire_in(m):
         pendant(m, x, 1.0, 9.5, drop=1.4, shade="t_iron")
     # realism pass: engine numbers, hoses and ladders on the walls, extinguishers, a bell, a duty board, a dog bed
     # words, not digits (text() has no digits), and the end board clear of the side wall (B1445: it ran into it)
-    for x, word in ((-8.0, "ENGINE ONE"), (0.0, "LADDER TWO"), (8.0, "ENGINE THREE")):
+    for x, word in ((-8.0, "ENGINE ONE"), (0.0, "LADDER TWO"), (7.2, "ENGINE THREE")):
         m.box("t_red", (x, y1 - 0.06, 6.0), (3.4, 0.05, 0.55))
         text(m, word, x, y1 - 0.1, 6.0, 0.28, "t_white", depth=0.01)
     for sx in (-1, 1):
@@ -11391,6 +11472,60 @@ def lm_gallery_in(m):
     return 54, 48, 19.5
 
 
+def expo_stand(m, bx, by, n, tint):
+    """An exhibitor's stand (B1626: two bare colored boards with a black strip): steel posts and rails, a front fascia on
+    posts for the name, spot lamps, and the firm's own goods on show."""
+    for x, y in ((-2.5, 1.6), (-1.25, 1.6), (0.0, 1.6), (1.25, 1.6), (2.5, 1.6), (-2.5, 0.0), (-2.5, -1.6), (2.5, -1.6)):
+        m.box("t_steel", (bx + x, by + y, 1.52), (0.125, 0.205, 3.04))
+    for z in (0.06, 2.86):
+        m.box("t_steel", (bx, by + 1.6, z), (5.1, 0.18, 0.1))
+        m.box("t_steel", (bx - 2.5, by, z), (0.18, 3.2, 0.1))
+    m.box("t_steel", (bx + 2.5, by, 2.86), (0.1, 3.2, 0.1))
+    m.box(tint if tint != "t_wall_sage" else "t_green", (bx, by - 1.62, 2.72), (5.1, 0.1, 0.56))
+    for z in (2.42, 3.02):
+        m.box("t_steel", (bx, by - 1.62, z), (5.16, 0.14, 0.05))
+    for x in (-1.6, 0.0, 1.6):
+        m.cyl("g_black", (bx + x, by - 1.45, 2.72), 0.07, 0.2, sides=10)
+        m.cyl("lamp_bulb", (bx + x, by - 1.45, 2.7), 0.055, 0.02, sides=10)
+    S = MallShop(m, 1, by, u0=bx)
+    gx = -1.75                                                              # the goods stand by the side board
+    if n in (1, 3):                                                        # saddles
+        for q in range(2):
+            shop_saddle(S, gx, 0.9 - q * 1.35, 0.95, ("g_leather", "t_wood_old")[q], ("t_white", "t_blue")[q], horn=q == 1)
+    elif n in (0, 2, 5, 9):                                                # bales and feed sacks
+        for q, z in ((0, 0.23), (1, 0.23), (0.5, 0.68)):
+            m.box("t_hay", (bx + gx, by - 0.7 + q * 1.1, z), (0.6, 1.02, 0.44))
+            for e in (-0.28, 0.28):
+                m.box("t_rope", (bx + gx, by - 0.7 + q * 1.1 + e, z), (0.62, 0.02, 0.46))
+        for q in range(3):
+            m.box(("g_cream", "g_tan", "g_cream")[q], (bx + 1.7, by + 1.1 - 0.02 * q, 0.13 + q * 0.21), (0.8 - 0.04 * q, 0.5, 0.2), rot=(0, 0, 0.1 * (q - 1)))
+            m.box(tint, (bx + 1.7, by + 0.84 - 0.02 * q, 0.13 + q * 0.21), (0.4, 0.02, 0.12), rot=(0, 0, 0.1 * (q - 1)))
+    elif n in (4, 7, 11):                                                  # grooming kit and bottles on glass shelves
+        for z in (0.5, 0.95, 1.4, 1.85):
+            m.box("t_wood", (bx - 2.27, by, z), (0.34, 2.4, 0.04))
+            for q in range(9):
+                mt = ("t_white", "t_blue", "t_green", "g_orange")[(q + int(z * 10)) % 4]
+                m.cyl(mt, (bx - 2.27, by - 1.05 + q * 0.26, z + 0.02), 0.06, 0.16 + 0.05 * (q % 3), sides=10)
+                m.cyl("t_steel", (bx - 2.27, by - 1.05 + q * 0.26, z + 0.18 + 0.05 * (q % 3)), 0.03, 0.04, sides=8)
+        for y in (-1.2, 1.2):
+            m.box("t_steel", (bx - 2.27, by + y, 1.0), (0.34, 0.04, 2.0))
+    elif n == 8:                                                           # riding jackets on a rail
+        m.beam("t_steel", (bx - 1.9, by - 1.2, 1.65), (bx - 1.9, by + 1.2, 1.65), 0.04)
+        for y in (-1.2, 1.2):
+            m.beam("t_steel", (bx - 1.9, by + y, 0.0), (bx - 1.9, by + y, 1.65), 0.04)
+        for q in range(9):
+            mt, y = ("t_blue", "g_black", "t_red", "t_green")[q % 4], by - 1.0 + q * 0.25
+            m.box(mt, (bx - 1.9, y, 1.2), (0.44, 0.09, 0.72))
+            for e in (-1, 1):
+                m.box(mt, (bx - 1.9 + e * 0.26, y, 1.24), (0.12, 0.09, 0.6), rot=(0, e * 0.12, 0))
+    else:                                                                  # barn doors and fencing: a gate and post samples
+        for z in (0.35, 0.7, 1.05, 1.4):
+            m.box("t_wood", (bx - 2.3, by, z), (0.06, 2.3, 0.16))
+        m.beam("t_wood", (bx - 2.24, by - 1.1, 0.35), (bx - 2.24, by + 1.1, 1.4), 0.12, 0.05)
+        for y in (-1.2, 1.2):
+            m.box("t_wood_old", (bx - 2.3, by + y, 0.85), (0.16, 0.16, 1.7))
+
+
 @landmark("LmConvention", "Convention Center")
 def lm_convention_in(m):
     doors = [(0.0, 4.0, 3.4), (-10.0, 2.4, 3.0), (10.0, 2.4, 3.0)]
@@ -11421,9 +11556,9 @@ def lm_convention_in(m):
             m.box(("t_blue", "t_red", "t_wall_gray", "t_green")[(i + 2 * j) % 4], (bx, by + 0.0, 0.015), (5.0, 3.2, 0.01))   # stand carpet
             m.box("g_black", (bx - 1.0, by + 1.52, 1.7), (1.4, 0.05, 0.85))          # a screen on the back panel
             m.box("t_sign", (bx - 1.0, by + 1.49, 1.7), (1.25, 0.01, 0.72))
-            m.box("g_black", (bx, by + 1.6, 3.05), (5.0, 0.14, 0.5))               # the name fascia
+            expo_stand(m, bx, by, i * 3 + j, panel[(i + j) % 6])                    # frame, front fascia and goods (B1626)
             text(m, ("NORTH FARM", "SADDLE CO", "HAYWORKS", "TACK & CO", "EQUINE VET", "OAT MILL", "STABLE TECH",
-                     "HOOF CARE", "RIDE WEAR", "FEED LAB", "BARN BUILD", "GROOM PRO")[i * 3 + j], bx, by + 1.52, 3.05, 0.26, "t_white", depth=0.02)
+                     "HOOF CARE", "RIDE WEAR", "FEED LAB", "BARN BUILD", "GROOM PRO")[i * 3 + j], bx, by - 1.68, 2.72, 0.3, "t_white", depth=0.02)
             m.box("t_steel", (bx + 2.2, by - 1.17, 0.05), (0.86, 0.22, 0.07))       # a roll-up banner in its steel foot
             m.cyl("t_steel", (bx + 2.2, by - 1.13, 0.05), 0.015, 2.05, sides=8)
             m.box("t_white", (bx + 2.2, by - 1.17, 1.09), (0.8, 0.02, 2.0))
@@ -11452,8 +11587,30 @@ def lm_convention_in(m):
         m.box(panel[k], (-20.0 + k * 10.0, -0.5, 7.4), (2.0, 0.04, 3.0))
         m.beam("t_iron", (-20.0 + k * 10.0, -0.5, 8.9), (-20.0 + k * 10.0, -0.5, 11.6), 0.02)
     m.box("t_wood", (-4.5, y1 - 4.5, 1.6), (0.7, 0.5, 1.2))                   # a lectern on the stage
-    m.box("t_blue", (2.0, y1 - 0.26, 5.0), (10.0, 0.02, 5.0))               # the slide on the screen
-    text(m, "HORSE EXPO", 2.0, y1 - 0.3, 6.0, 0.9, "t_white", depth=0.02)
+    m.box("t_blue", (0.0, y1 - 0.26, 5.0), (11.4, 0.02, 5.4))               # the slide, square on its screen
+    text(m, "HORSE EXPO", 0.0, y1 - 0.3, 6.2, 1.1, "t_white", depth=0.02)
+    m.box("t_white", (0.0, y1 - 0.28, 5.2), (8.4, 0.02, 0.05))
+    text(m, "RIDE  CARE  SHOW", 0.0, y1 - 0.3, 4.3, 0.55, "t_white", depth=0.02)
+    for s_ in (-1, 1):
+        m.box("g_black", (s_ * 6.1, y1 - 0.24, 5.0), (0.16, 0.2, 6.2))        # the screen's frame, a drape and a speaker each side
+        for q in range(9):
+            m.cyl("t_weave_blue", (s_ * (6.55 + q * 0.24), y1 - 0.4 - 0.1 * (q % 2), 1.0), 0.16, 7.4, sides=10)
+        m.box("t_beam_dark", (s_ * 6.2, y1 - 5.3, 1.75), (0.75, 0.7, 1.5))
+        for z_, r_ in ((1.42, 0.27), (2.05, 0.2)):
+            m.cyl("t_steel", (s_ * 6.2, y1 - 5.66, z_), r_, 0.03, sides=20, rot=RX(90))
+        for q in range(3):                                                   # steps up to the stage
+            m.box("t_wood_old", (s_ * 7.55, y1 - 1.6, 0.17 + 0.3 * q), (1.1 - 0.36 * q, 1.4, 0.34))
+    m.box("t_wood", (0.0, y1 - 3.0, 1.015), (13.9, 5.9, 0.03))
+    for q in range(56):                                                      # a pleated skirt round the front
+        m.cyl("t_weave_blue", (-6.85 + q * 0.249, y1 - 6.02 - 0.03 * (q % 2), 0.0), 0.14, 0.96, sides=8)
+    m.box("t_trim", (0.0, y1 - 6.05, 1.0), (14.1, 0.2, 0.08))
+    for y in (-2.45, 4.55):                                                  # carpet down the aisles between the stands
+        m.box("t_weave_blue", (0.0, y, 0.036), (43.0, 2.6, 0.012))
+    for xe, sx in ((x0, 1), (x1, -1)):                                       # a slate lower wall under a pale rail, framed prints over it
+        m.box("t_porch_slate", (xe + sx * 0.06, 0, 1.4), (0.06, y1 - y0 - 0.2, 2.8))
+        m.box("t_trim", (xe + sx * 0.08, 0, 2.84), (0.1, y1 - y0 - 0.2, 0.1))
+        for k in range(6):
+            painting(m, xe, y0 + 6.6 + k * 6.6 - 0.05, 4.4, 2.6, 1.9, axis='y', sgn=sx, seed=930 + k + (6 if sx > 0 else 0))
     m.box("g_black", (0.0, y1 - 3.0, 0.5), (14.0, 6.0, 1.0))                # stage with a screen
     m.box("t_white", (0.0, y1 - 0.2, 5.0), (12.0, 0.1, 6.0))
     for r in range(4):

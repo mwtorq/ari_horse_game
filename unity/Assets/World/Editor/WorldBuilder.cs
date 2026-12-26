@@ -1022,6 +1022,9 @@ namespace World.EditorTools
                     ("world-city-wheel-foot", new Vector2(3806.0f, 3764.0f), new Vector2(3820.0f, 3794.0f), 3.5f),   // B1622
                     ("world-city-cinema-back", new Vector2(3544.0f, 2932.0f), new Vector2(3524.0f, 2964.0f), 6.0f),   // B1622
                     ("world-city-aquarium-back", new Vector2(3944.0f, 3766.0f), new Vector2(3968.0f, 3734.0f), 5.0f),   // B1622
+                    ("world-city-carousel-plaza", new Vector2(3614.0f, 3767.0f), new Vector2(3599.0f, 3794.0f), 4.0f),   // B1625
+                    ("world-city-bandshell-back", new Vector2(3695.0f, 3690.0f), new Vector2(3709.0f, 3673.0f), 3.5f),   // B1625
+                    ("world-city-science-back", new Vector2(4165.0f, 3763.0f), new Vector2(4190.0f, 3738.0f), 5.0f),   // B1625
                     ("world-city-station-platform", new Vector2(3884.0f, 3114.6f), new Vector2(3908.0f, 3109.5f), 2.8f),
                     ("world-city-mall-front", new Vector2(4010.0f, 3888.0f), new Vector2(4034.0f, 3922.0f), 3.0f),
                     ("world-city-convention", new Vector2(4146.0f, 3324.0f), new Vector2(4116.0f, 3298.0f), 3.0f),
@@ -1082,6 +1085,8 @@ namespace World.EditorTools
                     ("world-lm-inside-stadium", new Vector2(4088.0f, 3523.0f), new Vector2(4078.0f, 3507.0f), 1.8f),   // B1521
                     ("world-lm-inside-market-hall", new Vector2(3242.0f, 3205.0f), new Vector2(3249.0f, 3210.0f), 1.9f),   // B1522
                     ("world-lm-inside-convention", new Vector2(4136.0f, 3289.0f), new Vector2(4133.0f, 3281.0f), 1.9f),   // B1523
+                    ("world-lm-inside-convention-hall", new Vector2(4102.0f, 3285.5f), new Vector2(4122.0f, 3268.0f), 2.6f),   // B1626
+                    ("world-lm-inside-fire-lockers", new Vector2(3232.4f, 3503.0f), new Vector2(3219.0f, 3510.0f), 1.8f),   // B1627
                     ("world-lm-inside-science", new Vector2(4170.0f, 3721.0f), new Vector2(4195.0f, 3730.0f), 2.0f),   // B1518
                     ("world-lm-inside-hospital-ward", new Vector2(3727.0f, 2979.4f), new Vector2(3738.0f, 2975.2f), 1.9f),   // B1487
                     ("world-lm-inside-cathedral", new Vector2(3302.0f, 3560.0f), new Vector2(3302.0f, 3570.0f), 1.9f),

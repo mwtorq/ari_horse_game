@@ -1483,12 +1483,12 @@
   {
    "model": "LmConvention",
    "text": "BARN BUILD",
-   "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.26,
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 5.79
   },
   {
    "model": "LmConvention",
@@ -1503,59 +1503,59 @@
   {
    "model": "LmConvention",
    "text": "EQUINE VET",
-   "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.26,
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 5.93
   },
   {
    "model": "LmConvention",
    "text": "FEED LAB",
    "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.26,
+   "back": "t_blue",
+   "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 7.63
   },
   {
    "model": "LmConvention",
    "text": "GROOM PRO",
    "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.26,
+   "back": "t_green",
+   "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 7.23
   },
   {
    "model": "LmConvention",
    "text": "HAYWORKS",
-   "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.26,
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 5.93
   },
   {
    "model": "LmConvention",
    "text": "HOOF CARE",
    "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.26,
+   "back": "t_blue",
+   "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 7.63
   },
   {
    "model": "LmConvention",
    "text": "HORSE EXPO",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.9,
+   "hgt": 1.1,
    "turned": false,
    "blocked": false,
    "contrast": 7.63
@@ -1564,41 +1564,51 @@
    "model": "LmConvention",
    "text": "NORTH FARM",
    "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.26,
+   "back": "t_red",
+   "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 6.39
+  },
+  {
+   "model": "LmConvention",
+   "text": "RIDE  CARE  SHOW",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.55,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
   },
   {
    "model": "LmConvention",
    "text": "SADDLE CO",
    "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.26,
+   "back": "t_green",
+   "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 7.23
   },
   {
    "model": "LmConvention",
    "text": "STABLE TECH",
-   "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.26,
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 5.93
   },
   {
    "model": "LmConvention",
    "text": "TACK & CO",
    "ink": "t_white",
-   "back": "g_black",
-   "hgt": 0.26,
+   "back": "t_green",
+   "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 7.23
   },
   {
    "model": "LmConvention",
