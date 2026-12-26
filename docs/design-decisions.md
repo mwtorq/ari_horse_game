@@ -372,6 +372,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:15 PM:** The sunken ship is a much more interesting place to explore, and you can collect currency gems, coins and other materials from it (B1536).
 - **Dec 25, 7:21 PM:** Diving from the sea takes you to the sea city once you have found it through the Mossy Cave; before that, it isn't there for divers (B1543).
 - **Dec 25, 7:30 PM:** The TV Tower and the Observation Tower look clearly different from each other, and neither looks like the Seattle Space Needle (B1542).
+- **Dec 25, 7:44 PM:** The player can get on a city bus and ride it from place to place in the city (B1547).
+- **Dec 25, 7:41 PM:** The University's pillars are an original design and don't look like the University of Missouri's columns (B1546).
 
 ## 6. Ranch, barn and house
 
