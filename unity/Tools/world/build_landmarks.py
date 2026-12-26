@@ -15308,6 +15308,45 @@ def _market_crate(m, x, y, z, word, k, sg, cols):
                        (xx + 0.14 * math.cos(a), y + 0.14 * math.sin(a), z + 0.5 + 0.05 * (t % 3)), 0.014)
 
 
+def slat_crate(m, x, y, z, w=0.9, d=0.6, h=0.42, fill=None):
+    """An open wooden produce crate: corner posts, slatted sides with gaps, a floor, and a heap of round goods in it."""
+    m.box("t_wood", (x, y, z + 0.02), (w - 0.04, d - 0.04, 0.03))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("t_wood_old", (x + sx * (w / 2 - 0.04), y + sy * (d / 2 - 0.04), z + h / 2), (0.05, 0.05, h))
+    for k in range(3):
+        zz = z + 0.07 + k * (h - 0.13) / 2
+        for e in (-1, 1):
+            m.box("t_wood", (x, y + e * (d / 2 - 0.005), zz), (w, 0.02, 0.1))
+            m.box("t_wood", (x + e * (w / 2 - 0.005), y, zz), (0.02, d - 0.03, 0.1))
+    if fill:
+        m.box("g_tan", (x, y, z + h * 0.55), (w - 0.08, d - 0.08, 0.04))
+        for q in range(12):
+            ball(m, fill, x - 0.3 * w + 0.2 * w * (q % 4), y - 0.27 * d + 0.27 * d * (q // 4), z + h * 0.72, 0.1, sides=8)
+
+
+def market_stall(m, x, y, sg, col, fill):
+    """The carpentry of one stall: a boarded counter with a painted front, a kick board, a scalloped price rail, front
+    posts under the awning, a hanging lamp and slatted crates behind. sg = the side away from the aisle."""
+    f = y - sg * 1.1
+    for k in range(10):                                                   # boards with shadow gaps, painted
+        m.box(col, (x - 2.25 + 0.5 * k, f - sg * 0.02, 0.56), (0.46, 0.05, 0.72))
+    m.box("t_wood_old", (x, f - sg * 0.03, 0.12), (5.04, 0.06, 0.16))
+    m.box("t_wood", (x, f - sg * 0.05, 0.97), (5.12, 0.12, 0.08))
+    for sx in (-1, 1):
+        m.box(col, (x + sx * 2.52, y, 0.56), (0.05, 2.1, 0.72))
+        m.box("t_wood", (x + sx * 2.42, f - sg * 0.16, 1.2), (0.09, 0.09, 2.4))
+        m.beam("t_wood", (x + sx * 2.42, f - sg * 0.16, 2.0), (x + sx * 2.42, f + sg * 0.42, 2.42), 0.05)
+    for k in range(4):                                                    # a price card on a stick in every crate
+        cx = x - 1.8 + 1.2 * k
+        m.box("t_steel", (cx + 0.36, y - sg * 0.72, 1.38), (0.015, 0.015, 0.3))
+        m.box("t_white", (cx + 0.36, y - sg * 0.735, 1.54), (0.22, 0.012, 0.15))
+        m.box("t_red", (cx + 0.36, y - sg * 0.745, 1.54), (0.12, 0.01, 0.035))
+    for k in range(3):
+        slat_crate(m, x - 1.5 + k * 1.5, y + sg * 1.62, 0.04, fill=fill if k != 1 else None)
+    slat_crate(m, x - 1.5, y + sg * 1.62, 0.46, fill=fill)
+
+
 @landmark("LmMarketHall", "Market Hall")
 def lm_markethall_in(m):
     m.box("t_cobble", (0, 0, 0.02), (50, 30, 0.04))
@@ -15356,8 +15395,7 @@ def lm_markethall_in(m):
             text(m, names[n % len(names)], x, y - sg * 1.28, 1.98, 0.26, "t_white", depth=0.02)
             m.box("t_iron", (x + 1.8, y + sg * 0.5, 1.15), (0.5, 0.35, 0.3))  # scales
             m.cyl("t_iron", (x + 1.8, y + sg * 0.5, 1.3), 0.22, 0.03, sides=12)
-            for k in range(3):                                      # crates stacked behind
-                m.box("t_wood_old", (x - 1.5 + k * 1.5, y + sg * 1.6, 0.3), (0.9, 0.6, 0.6))
+            market_stall(m, x, y, sg, ("t_red", "t_green", "t_siding_yellow", "t_blue")[(i + j) % 4], g[0] if names[n % len(names)] in ("FRUIT", "VEG") else None)
             n += 1
     for k in range(4):                                              # the cafe at the east end
         cafe_set(m, 19.0 + (k % 2) * 3.0, -4.0 + (k // 2) * 4.0, 0.0)
