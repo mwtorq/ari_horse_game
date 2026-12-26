@@ -295,6 +295,7 @@ Each sport has a venue out in the countryside, with a host:
   - Hartwell's department store is stocked like a real one, with dressed mannequins, rails of dresses and jackets, tables of folded knits, a shoe salon with sofas, and hats and handbags.
   - The Science Center has a plasma ball, a row of swinging steel balls, a train of gears, a static globe and a light table to look at, a red biplane hung over them, and a starry ceiling over a pendulum with a compass star.
   - The Concert Hall has a full grand piano with its lid up, quilted red doors with brass portholes, a lit bar of bottles and rails of coats in the cloakroom, and the Bandshell's stage has the same piano.
+  - Westgate Mall's shop windows, Hartwell's windows and the clothes shops show full dressed mannequins and clothes on hangers, and the police front desk and the courthouse have brass-tipped flags hanging in folds.
   - The Observatory is white with tall windows, a blue frieze of gold stars, a stepped portal, and a dome whose open shutter shows a telescope.
   - The Post Office is red brick over cut stone, with arched windows, corner stones, a bracketed cornice and a stone middle with its clock.
   - The Old Horseshoe tavern has a walnut pub front with small-paned windows, amber lights, lanterns, barrels and a hanging horseshoe sign.

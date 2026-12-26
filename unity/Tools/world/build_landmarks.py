@@ -730,24 +730,8 @@ def lifts(m, x, y, z, n=3, gap=3.0, face=-1, frame="g_gold", door="t_iron"):
 
 
 def rack(m, x, y, z, w=1.8, seed=0, axis='x'):
-    """A clothes rail with hanging garments."""
-    import random as _r
-    rr = _r.Random(seed)
-    cols = ("t_red", "t_blue", "t_green", "t_white", "g_tan", "g_black", "g_cream", "t_plaster_rose")
-    if axis == 'x':
-        m.box("t_iron", (x, y, z + 1.45), (w, 0.04, 0.04))
-        for sx in (-1, 1):
-            m.box("t_iron", (x + sx * w / 2, y, z + 0.72), (0.04, 0.04, 1.45))
-            m.box("t_iron", (x + sx * w / 2, y, z + 0.02), (0.04, 0.6, 0.04))
-        for k in range(int(w / 0.14)):
-            m.box(rr.choice(cols), (x - w / 2 + 0.1 + k * 0.14, y, z + 1.05), (0.06, 0.5, rr.uniform(0.6, 0.85)))
-    else:
-        m.box("t_iron", (x, y, z + 1.45), (0.04, w, 0.04))
-        for sy in (-1, 1):
-            m.box("t_iron", (x, y + sy * w / 2, z + 0.72), (0.04, 0.04, 1.45))
-            m.box("t_iron", (x, y + sy * w / 2, z + 0.02), (0.6, 0.04, 0.04))
-        for k in range(int(w / 0.14)):
-            m.box(rr.choice(cols), (x, y - w / 2 + 0.1 + k * 0.14, z + 1.05), (0.5, 0.06, rr.uniform(0.6, 0.85)))
+    """A clothes rail with hanging garments (B1647: shaped clothes on hangers, not boxes)."""
+    garment_rail(m, x, y, z, w, seed=seed, axis=axis)
 
 
 def shelves(m, x, y, z, w=2.4, h=2.2, axis='x', seed=0, goods=True, mat="t_wood", n=4, plain=False):
@@ -802,16 +786,9 @@ def shelves(m, x, y, z, w=2.4, h=2.2, axis='x', seed=0, goods=True, mat="t_wood"
                 u += gw + rr.uniform(0.02, 0.1)
 
 
-def display(m, x, y, z, w=1.6, d=0.9, seed=0, mat="t_wood"):
-    """A display table with folded goods on it."""
-    import random as _r
-    rr = _r.Random(seed)
-    m.box(mat, (x, y, z + 0.4), (w, d, 0.8))
-    cols = ("t_red", "t_blue", "t_green", "t_white", "g_tan", "g_cream", "t_plaster_rose")
-    for i in range(int(w / 0.4)):
-        for j in range(2):
-            m.box(rr.choice(cols), (x - w / 2 + 0.22 + i * 0.4, y - d / 4 + j * d / 2, z + 0.8 + 0.06 * rr.randint(1, 4)),
-                  (0.32, 0.3, 0.12 * rr.randint(1, 3)))
+def display(m, x, y, z, w=1.6, d=0.9, seed=0, goods="knits"):
+    """A sales table with goods on it (B1647)."""
+    goods_table(m, x, y, z, w, d, seed=seed, goods=goods)
 
 
 def rows_of_seats(m, x0, x1, y0, n, z, mat="t_red", step=0.95, rise=0.0, face=-1):
@@ -2576,28 +2553,9 @@ def escalator(m, sx, SX, UX, UZ, Y0, run=9.5, w=1.5):
         m.cyl("t_iron", (px, Y0 - 2.2, 0.0), 0.12, UZ - 0.3, sides=10)
 
 
-def mannequin(m, x, y, z, dress="t_red", skin="t_white", yaw=0.0, skirt=True):
-    """B1036: a shop-window dress form: a round base and stand, hips, a nipped waist, chest and shoulders in the
-    clothes' color, a neck and an egg head, and arms hanging at the sides."""
-    c, s_ = math.cos(yaw), math.sin(yaw)
-    m.cyl("t_iron", (x, y, z), 0.22, 0.03, sides=12)
-    m.cyl("g_gold", (x, y, z + 0.03), 0.018, 0.75, sides=6)
-    if skirt:
-        m.cyl(dress, (x, y, z + 0.5), 0.3, 0.55, sides=12, r1=0.16)       # skirt flaring from the waist
-    else:
-        for e in (-0.09, 0.09):                                          # trouser legs
-            m.cyl(dress, (x + c * e, y + s_ * e, z + 0.08), 0.075, 0.95, sides=8, r1=0.09)
-    m.cyl(dress, (x, y, z + 1.0), 0.17, 0.12, sides=12, r1=0.14)          # hips to waist
-    m.cyl(dress, (x, y, z + 1.12), 0.14, 0.2, sides=12, r1=0.18)          # waist to chest
-    m.cyl(dress, (x, y, z + 1.32), 0.18, 0.12, sides=12, r1=0.2)
-    m.box(dress, (x, y, z + 1.47), (0.44, 0.2, 0.08), rot=(0, 0, yaw))     # shoulders
-    m.cyl(skin, (x, y, z + 1.5), 0.045, 0.1, sides=8)
-    m.cyl(skin, (x, y, z + 1.6), 0.07, 0.1, sides=10, r1=0.09)
-    m.cyl(skin, (x, y, z + 1.7), 0.09, 0.08, sides=10, r1=0.06)
-    for e in (-1, 1):
-        sxp, syp = x + c * e * 0.22, y + s_ * e * 0.22
-        m.beam(dress, (sxp, syp, z + 1.46), (sxp + c * e * 0.04, syp + s_ * e * 0.04, z + 1.12), 0.07)
-        m.beam(skin, (sxp + c * e * 0.04, syp + s_ * e * 0.04, z + 1.12), (sxp + c * e * 0.05, syp + s_ * e * 0.05, z + 0.86), 0.05)
+def mannequin(m, x, y, z, dress="t_red", yaw=0.0, skirt=True):
+    """A dressed shop mannequin facing local -y: a dress, or a jacket over trousers (B1647: a full figure)."""
+    dress_figure(m, x, y, z, yaw, "dress" if skirt else "suit", dress, "g_gold" if skirt else "t_canvas", far=True)
 
 
 def pews(m, x0, x1, y0, n, z, step=1.1, mat="t_wood_old", trim="t_wood"):
@@ -3794,44 +3752,72 @@ def plate(m, mat, pts, z0, z1):
     _rings(m, mat, [[(px, py, zz) for px, py in pts] for zz in (z0, z1)], smooth=False)
 
 
-def dress_figure(m, x, y, z, yaw, kind, mat, second="t_white"):
+def dress_figure(m, x, y, z, yaw, kind, mat, second="t_white", far=False):
     """A full shop mannequin facing local -y on a round brass-edged base (B1643): kind "dress" is a fitted dress with a
-    flared skirt, "suit" a jacket with a shirt and tie over trousers, "coat" a long belted coat."""
+    flared skirt, "suit" a jacket with a shirt and tie over trousers, "coat" a long belted coat. far makes a lighter one for shop windows and big malls."""
+    N, K, H_ = (12, 7, 10) if far else (20, 11, 16)
     c, s = math.cos(yaw), math.sin(yaw)
     P = lambda u, v, h: (x + u * c - v * s, y + u * s + v * c, z + h)
     skin = "g_cream"
     m.cyl("t_white", (x, y, z), 0.27, 0.05, sides=24)
     m.cyl("g_gold", (x, y, z + 0.012), 0.277, 0.02, sides=24)
     for e in (-1, 1):                                                         # shoes and legs
-        shoe(m, *P(e * 0.09, -0.02, 0.05), yaw, "g_leather" if kind == "suit" else "g_black")
+        shoe(m, *P(e * 0.09, -0.02, 0.05), yaw, "g_leather" if kind == "suit" else "g_black", far=far)
         if kind == "suit":
-            loft(m, second, x, y, z, yaw, [(e * 0.092, 0, 0.09, 0.062, 0.085), (e * 0.09, 0, 0.5, 0.07, 0.085), (e * 0.085, 0, 0.92, 0.088, 0.105)], 12)
+            loft(m, second, x, y, z, yaw, [(e * 0.092, 0, 0.09, 0.062, 0.085), (e * 0.09, 0, 0.5, 0.07, 0.085), (e * 0.085, 0, 0.92, 0.088, 0.105)], K)
         else:
-            loft(m, skin, x, y, z, yaw, [(e * 0.09, 0.02, 0.1, 0.034, 0.038), (e * 0.088, 0.015, 0.34, 0.052, 0.058), (e * 0.085, 0, 0.6, 0.055, 0.06)], 10)
+            loft(m, skin, x, y, z, yaw, [(e * 0.09, 0.02, 0.1, 0.034, 0.038), (e * 0.088, 0.015, 0.34, 0.052, 0.058), (e * 0.085, 0, 0.6, 0.055, 0.06)], K)
     if kind == "dress":
         loft(m, mat, x, y, z, yaw, [(0, 0, 0.5, 0.31, 0.27), (0, 0, 0.72, 0.245, 0.21), (0, 0, 0.92, 0.18, 0.15), (0, 0, 1.06, 0.13, 0.1), (0, 0, 1.18, 0.145, 0.108),
-                                    (0, -0.01, 1.28, 0.165, 0.125), (0, 0, 1.4, 0.175, 0.095), (0, 0, 1.455, 0.13, 0.07), (0, 0, 1.475, 0.07, 0.055)], 20)
-        loft(m, second, x, y, z, yaw, [(0, 0, 1.035, 0.139, 0.109), (0, 0, 1.085, 0.137, 0.106)], 20)   # belt
+                                    (0, -0.01, 1.28, 0.165, 0.125), (0, 0, 1.4, 0.175, 0.095), (0, 0, 1.455, 0.13, 0.07), (0, 0, 1.475, 0.07, 0.055)], N)
+        loft(m, second, x, y, z, yaw, [(0, 0, 1.035, 0.139, 0.109), (0, 0, 1.085, 0.137, 0.106)], N)   # belt
     else:
         hem = 0.8 if kind == "suit" else 0.5
         loft(m, mat, x, y, z, yaw, [(0, 0, hem, 0.2 if kind == "suit" else 0.26, 0.135 if kind == "suit" else 0.2), (0, 0, 1.0, 0.178, 0.125), (0, 0, 1.12, 0.17, 0.118),
-                                    (0, 0, 1.3, 0.2, 0.128), (0, 0, 1.42, 0.205, 0.1), (0, 0, 1.475, 0.14, 0.075), (0, 0, 1.495, 0.07, 0.058)], 20)
+                                    (0, 0, 1.3, 0.2, 0.128), (0, 0, 1.42, 0.205, 0.1), (0, 0, 1.475, 0.14, 0.075), (0, 0, 1.495, 0.07, 0.058)], N)
         if kind == "suit":
             for du, w, h0, h1, mt, out in ((0, 0.1, 1.2, 1.46, "t_white", 0.128), (0, 0.035, 1.18, 1.43, "t_red", 0.136)):
                 m.box(mt, P(du, -out + 0.012, (h0 + h1) / 2), (w, 0.014, h1 - h0), rot=(math.radians(-5), 0, yaw))
             for e in (-1, 1):                                                 # lapels
                 m.box(mat, P(e * 0.062, -0.122, 1.32), (0.05, 0.016, 0.3), rot=(math.radians(-5), e * math.radians(11), yaw))
         else:
-            loft(m, "g_leather", x, y, z, yaw, [(0, 0, 1.045, 0.181, 0.131), (0, 0, 1.095, 0.179, 0.129)], 20)
+            loft(m, "g_leather", x, y, z, yaw, [(0, 0, 1.045, 0.181, 0.131), (0, 0, 1.095, 0.179, 0.129)], N)
             for q in range(3):
                 m.box("g_gold", P(0.03, -0.134, 1.17 + q * 0.1), (0.02, 0.01, 0.02), rot=(0, 0, yaw))
     for e in (-1, 1):                                                         # arms, a little away from the body
         low = 1.18 if kind == "dress" else 0.9
         loft(m, skin, x, y, z, yaw, [(e * 0.275, -0.05, 0.72, 0.018, 0.03), (e * 0.27, -0.04, 0.8, 0.026, 0.042), (e * 0.262, -0.025, 0.88, 0.024, 0.028),
-                                     (e * 0.243, 0, 1.1, 0.036, 0.04), (e * 0.225, 0, low + 0.03, 0.036, 0.04)][:4 if low < 1.0 else 5], 10)
-        loft(m, mat, x, y, z, yaw, [(e * (0.262 if low < 1.0 else 0.235), -0.02 if low < 1.0 else 0, low, 0.042, 0.048), (e * 0.225, 0, 1.2, 0.05, 0.055), (e * 0.19, 0, 1.39, 0.052, 0.06), (e * 0.16, 0, 1.45, 0.03, 0.045)], 10)
+                                     (e * 0.243, 0, 1.1, 0.036, 0.04), (e * 0.225, 0, low + 0.03, 0.036, 0.04)][:4 if low < 1.0 else 5], K)
+        loft(m, mat, x, y, z, yaw, [(e * (0.262 if low < 1.0 else 0.235), -0.02 if low < 1.0 else 0, low, 0.042, 0.048), (e * 0.225, 0, 1.2, 0.05, 0.055), (e * 0.19, 0, 1.39, 0.052, 0.06), (e * 0.16, 0, 1.45, 0.03, 0.045)], K)
     loft(m, skin, x, y, z, yaw, [(0, 0, 1.46, 0.052, 0.05), (0, -0.003, 1.56, 0.043, 0.045), (0, -0.015, 1.6, 0.05, 0.062), (0, -0.018, 1.66, 0.068, 0.085), (0, -0.01, 1.72, 0.075, 0.093),
-                                 (0, 0, 1.78, 0.068, 0.084), (0, 0, 1.815, 0.042, 0.05), (0, 0, 1.825, 0.01, 0.012)], 16)
+                                 (0, 0, 1.78, 0.068, 0.084), (0, 0, 1.815, 0.042, 0.05), (0, 0, 1.825, 0.01, 0.012)], H_)
+
+
+def parade_flag(m, x, y, z, mat, second="g_gold", h=2.5):
+    """An indoor flag hanging in folds from a brass-tipped pole in a round weighted base (B1647)."""
+    tube(m, "t_wood_old", (x, y, z), (0, 0, 1), [(0, 0.2), (0.05, 0.2), (0.09, 0.07), (0.16, 0.05)], 20)
+    m.cyl("t_wood", (x, y, z + 0.1), 0.018, h - 0.1, sides=10)
+    tube(m, "g_gold", (x, y, z + h), (0, 0, 1), [(0, 0.03), (0.03, 0.045), (0.09, 0.035), (0.22, 0.004)], 12)
+    def ring(zz, r, off):                                                     # a pleated oval, wider toward the hem
+        return [(x + off + r * (1.0 + 0.24 * math.cos(6 * a)) * math.cos(a), y + 0.62 * r * (1.0 + 0.24 * math.cos(6 * a)) * math.sin(a), z + zz) for a in [2 * math.pi * k / 36 for k in range(36)]]
+    top = h - 0.06
+    secs = [(0.62, 0.2, 0.09), (0.95, 0.185, 0.08), (1.4, 0.15, 0.06), (1.9, 0.1, 0.03), (top - 0.12, 0.055, 0.01), (top, 0.03, 0.0)]
+    _rings(m, mat, [ring(zz, r, o) for zz, r, o in secs])
+    _rings(m, second, [ring(0.575, 0.198, 0.09), ring(0.65, 0.206, 0.089)])    # the fringe
+    _rings(m, second, [ring(1.2, 0.172, 0.068), ring(1.36, 0.159, 0.062)])     # a band across the folds
+
+
+def star_badge(m, x, y, z, r):
+    """A seven-pointed brass police star on a blue disc, facing -y (B1647)."""
+    tube(m, "g_gold", (x, y, z), (0, -1, 0), [(0, r), (0.05, r)], 40)
+    tube(m, "t_blue", (x, y - 0.03, z), (0, -1, 0), [(0, r * 0.93), (0.03, r * 0.93)], 40)
+    loop = lambda d: [(x + math.cos(a) * q, y - d, z + math.sin(a) * q) for k in range(14) for a, q in [(math.pi / 2 + math.pi * k / 7, r * (0.86 if k % 2 == 0 else 0.5))]]
+    _rings(m, "g_gold", [loop(0.055), loop(0.085)], smooth=False)
+    tube(m, "t_blue", (x, y - 0.08, z), (0, -1, 0), [(0, r * 0.33), (0.014, r * 0.33)], 28)
+    tube(m, "g_gold", (x, y - 0.09, z), (0, -1, 0), [(0, r * 0.24), (0.014, r * 0.24)], 28)
+    for k in range(7):
+        a = math.pi / 2 + 2 * math.pi * k / 7
+        ball(m, "g_gold", x + math.cos(a) * r * 0.86, y - 0.07, z + math.sin(a) * r * 0.86, r * 0.055, sides=10)
 
 
 def shoe(m, x, y, z, yaw, mat, boot=0.0, far=False):
@@ -9844,8 +9830,7 @@ def lm_police_in(m):
     for q in range(5):
         m.box("t_wood", (-3.2 + q * 1.6, -2.44, 0.62), (1.3, 0.06, 0.8))
     m.box("t_trim", (0.0, -2.44, 1.06), (8.1, 0.06, 0.08))
-    m.cyl("g_gold", (0.0, -2.47, 0.62), 0.26, 0.04, sides=6, rot=RXq(90))
-    m.cyl("t_blue", (0.0, -2.5, 0.62), 0.14, 0.02, sides=12, rot=RXq(90))
+    star_badge(m, 0.0, -2.46, 0.62, 0.3)
     m.box("t_iron", (0.0, -2.0, 1.16), (1.2, 0.06, 0.1))
     for xx in (-4.0, -1.35, 1.35, 4.0):
         m.box("t_iron", (xx, -2.0, 1.75), (0.06, 0.07, 1.3))
@@ -9980,13 +9965,11 @@ def lm_police_in(m):
     for k in range(3):
         m.cyl("t_white", (x1 - 0.4, -4.2 + k * 0.15, 1.0), 0.04, 0.1, sides=8)
     for s, mt in ((-1, "t_blue"), (1, "t_red")):                             # flags beside the front desk
-        m.cyl("g_gold", (s * 5.0, -2.5, 0.0), 0.03, 2.6, sides=6)
-        m.box(mt, (s * 5.0 + 0.45, -2.5, 2.2), (0.85, 0.02, 0.55))
+        parade_flag(m, s * 5.0, -2.5, 0.0, mt, "t_white" if s < 0 else "g_gold")
     for k in range(3):
         m.box("t_white", (x0 + 0.11, -1.0 + k * 0.7, 1.7), (0.01, 0.5, 0.65))
         m.box(("g_leather", "t_wood", "g_black")[k], (x0 + 0.12, -1.0 + k * 0.7, 1.78), (0.01, 0.34, 0.26))
-    m.box("t_blue", (0, -1.97, 2.55), (0.6, 0.05, 0.6))                        # badge over the desk
-    m.cyl("g_gold", (0, -2.0, 2.55), 0.25, 0.03, sides=6, rot=RXq(90))
+    star_badge(m, 0, -1.94, 2.55, 0.36)                                        # badge over the desk
     return 36, 26, 12.4
 
 
@@ -11495,7 +11478,13 @@ def lm_mall_in(m):
         for e in (-0.9, 0.9):
             m.cyl("t_iron", (3.5 + e, cy_, 1.05), 0.03, 1.2, sides=6)
         m.box(mt, (3.5, cy_, 2.3), (2.4, 1.4, 0.08))
-        display(m, 3.5, cy_, 0.0, 1.6, 0.8, seed=360 + k)
+        for q in range(8):                                                 # hats on one cart, handbags on the other (B1647)
+            gx, gy = 3.5 - 0.72 + (q % 4) * 0.48, cy_ + (-0.24 if q < 4 else 0.24)
+            if k:
+                handbag(m, gx, gy, 1.05, 0.0 if q < 4 else math.pi, ("g_leather", "t_red", "g_black", "g_tan")[q % 4])
+            else:
+                m.cyl("g_gold", (gx, gy, 1.05), 0.012, 0.14 + 0.12 * (q > 3), sides=8)
+                felt_hat(m, gx, gy, 1.17 + 0.12 * (q > 3), 0.0, ("g_tan", "g_black", "g_cream", "t_red")[q % 4], "g_leather", sides=14)
     for y in (-10.0, 6.0, 18.0):
         for sx in (-1, 1):
             m.cyl("g_black", (sx * 5.8, y, 0.0), 0.25, 0.8, sides=10)
@@ -11781,9 +11770,7 @@ def lm_courthouse_in(m):
     for sx in (-1, 1):                       # a moulded band halfway up the tall plaster walls, and two flags
         m.box("t_trim", (sx * 7.74, (y0 + y1) / 2, Z + 7.4), (0.12, y1 - y0, 0.22))
         m.box("t_trim", (sx * 7.72, (y0 + y1) / 2, Z + 7.15), (0.08, y1 - y0, 0.08))
-        m.cyl("g_gold", (sx * 3.2, y1 - 0.6, Z), 0.03, 3.0, sides=6)
-        m.cyl("g_gold", (sx * 3.2, y1 - 0.6, Z + 3.0), 0.07, 0.12, sides=8)
-        m.box(("t_blue", "t_red")[sx > 0], (sx * 3.2 + 0.48, y1 - 0.6, Z + 2.55), (0.9, 0.02, 0.6))
+        parade_flag(m, sx * 3.2, y1 - 0.6, Z, ("t_blue", "t_red")[sx > 0], h=3.0)
     # B1490: the clerk's office (left) was a plank counter that nobody stood at in a bare blue room. The counter now
     # runs the width of the room in front of the three clerks, with files behind it and a waiting side by the door
     wx1 = -8.2
