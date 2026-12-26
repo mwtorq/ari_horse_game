@@ -6421,6 +6421,47 @@ def market_outside(m):
     clock(m, "LmMarketHall", (0, yg - 0.8, 10.35), '-y', 0.95)
 
 
+def cityhall_square(m):
+    """City Hall's front square (B1619: bare cobbles with two benches): a round fountain on the way to the steps, benches
+    round it, and a clipped garden with trees and flowers on either side, clear of the doors and the flagpoles."""
+    g, fy = -0.1, -25.0                                                    # the cobbles lie 10 cm under the model
+    annulus(m, "t_ashlar", 0, fy, 4.15, 4.6, g, g + 0.03, n=48)            # a stone ring in the cobbles, and a path to the steps
+    for s in (-1, 1):
+        m.box("t_ashlar", (s * 3.0, -19.7, g + 0.015), (0.4, 3.6, 0.03))
+    m.cyl("t_ashlar", (0, fy, g), 2.95, 0.16, sides=48)
+    annulus(m, "t_ashlar", 0, fy, 2.4, 2.7, g + 0.1, 0.42, n=48)
+    annulus(m, "t_trim", 0, fy, 2.32, 2.8, 0.42, 0.52, n=48)
+    m.cyl("t_water", (0, fy, g + 0.15), 2.42, 0.28, sides=48)
+    smooth_lathe(m, "t_trim", [((0, fy, 0.1), 0.62), ((0, fy, 0.45), 0.58), ((0, fy, 0.6), 0.3), ((0, fy, 1.0), 0.2), ((0, fy, 1.35), 0.34), ((0, fy, 1.6), 1.05),
+                               ((0, fy, 1.72), 1.15), ((0, fy, 1.78), 1.12), ((0, fy, 1.7), 0.98), ((0, fy, 1.66), 0.1)], sides=36)
+    m.cyl("t_water", (0, fy, 1.69), 1.02, 0.04, sides=36)
+    smooth_lathe(m, "g_gold", [((0, fy, 1.68), 0.2), ((0, fy, 1.8), 0.12), ((0, fy, 2.0), 0.24), ((0, fy, 2.12), 0.2), ((0, fy, 2.3), 0.05), ((0, fy, 2.36), 0.01)], sides=18)
+    for k in range(12):                                                    # water falling off the bowl
+        a = 2 * math.pi * k / 12
+        c, q = math.cos(a), math.sin(a)
+        m.beam("t_pane", (c * 1.14, fy + q * 1.14, 1.76), (c * 1.36, fy + q * 1.36, 0.34), 0.1, 0.02)
+    for a in (math.pi * 0.0, math.pi):                                     # a bench each side, facing the water
+        slab_bench(m, math.cos(a) * 5.4, fy, g, 2.2, axis='y', fx=-math.cos(a), fy=0)
+    for s in (-1, 1):
+        x0, x1, ya, yb = (7.4, 20.6, -28.8, -21.2)
+        xc, yc, w, d = s * (x0 + x1) / 2, (ya + yb) / 2, x1 - x0, yb - ya
+        for e in (-1, 1):                                                  # the stone curb
+            m.box("t_ashlar", (xc, yc + e * (d / 2 - 0.12), g + 0.14), (w, 0.24, 0.28))
+            m.box("t_ashlar", (xc + e * (w / 2 - 0.12), yc, g + 0.14), (0.24, d - 0.48, 0.28))
+        m.box("t_lawn", (xc, yc, g + 0.1), (w - 0.48, d - 0.48, 0.16))
+        for e in (-1, 1):                                                  # low clipped hedges, open in the middle of each side
+            for h in (-1, 1):
+                for k in range(8):
+                    ball(m, "t_lawn", xc + e * (1.4 + k * 0.6), yc + h * (d / 2 - 0.72), g + 0.36, 0.4, sides=10)
+                for k in range(3):
+                    ball(m, "t_lawn", xc + e * (w / 2 - 0.75), yc + h * (1.5 + k * 0.6), g + 0.36, 0.4, sides=10)
+                smooth_lathe(m, "t_lawn", [((xc + e * (w / 2 - 0.8), yc + h * (d / 2 - 0.8), g + 0.1 + z_), r_) for z_, r_ in ((0, 0.5), (0.25, 0.56), (0.8, 0.42), (1.35, 0.22), (1.75, 0.03))], sides=16)
+            shade_tree(xc + e * 3.9, yc, "TreeC", 0.42, 37.0 * e + 80 * s)
+            annulus(m, "t_ashlar", xc + e * 3.9, yc, 0.62, 0.8, g + 0.12, g + 0.3, n=20)
+        flower_round(m, xc, yc, g + 0.16, 1.5, seed=3 + s)
+        night_lamp(s * 6.4, -20.6, g, 4.0, halo=False)
+
+
 def cityhall_outside(m, F, zt):
     """City Hall from the street (B1607): ochre walls with white stone corners, a steep slate roof with dormers, a
     porch with a balcony over the doors, and a clock tower with an open belfry. It was one more white building with
@@ -13597,6 +13638,7 @@ def city_hall_in(m):
         room_shade(m, rx0, rx1, y0, y1, F)
     zt = F + HH + 0.5
     cityhall_outside(m, F, zt)
+    cityhall_square(m)                                                     # B1619
     for x in (-14, 14):
         m.cyl("t_iron", (x, -d / 2 - 6.5, 0), 0.08, 12.0, sides=8)
         m.box(("t_red", "t_blue")[x > 0], (x + 0.8, -d / 2 - 6.5, 10.9), (1.6, 0.04, 1.0))
