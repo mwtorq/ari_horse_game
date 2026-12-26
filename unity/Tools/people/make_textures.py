@@ -15,7 +15,8 @@ import horse_prints as hp
 BUILD, MH, PEOPLE = sys.argv[1], sys.argv[2], sys.argv[3]
 TEX = os.path.join(PEOPLE, 'Art', 'Textures'); os.makedirs(TEX, exist_ok=True)
 
-HAIR_COLORS = {'brown': [0.24, 0.15, 0.09], 'black': [0.035, 0.03, 0.028], 'blonde': [0.78, 0.62, 0.38]}
+HAIR_COLORS = {'brown': [0.24, 0.15, 0.09], 'black': [0.035, 0.03, 0.028], 'blonde': [0.78, 0.62, 0.38],
+               'red': [0.5, 0.215, 0.095]}
 
 
 def load(rel):

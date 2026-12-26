@@ -710,6 +710,10 @@ Use those only for testing a branch.
 ### Character creator
 - Runs at the start of every new game and new profile, and later from **Menu > Change look**.
 - **You:** girl or boy, skin tone, hair style and color, shirt, pants and boots.
+  - Hair comes in brown, black, blonde and red.
+  - Pigtails are two loose tails, one behind each ear.
+  - Jean shorts are knee-length denim, and the tee hangs clean over the waistband.
+- **The view:** the whole rider, hat to boots, stands clear of the option panel on every page, on phones and tablets either way up.
 - **Your starter horse** (one per new game, "Nana's horse"): a Morgan in any of the nine classic coats (chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa or pinto), or dark brown or white; mare, gelding or stallion; Western or English tack in brown or black leather.
 - **Names:** your rider, Nana's horse and the farm.
 - A live 3D view of the real rider and horse that you can drag to turn while you design.

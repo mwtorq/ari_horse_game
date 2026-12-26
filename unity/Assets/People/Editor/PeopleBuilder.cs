@@ -91,12 +91,13 @@ namespace People.EditorTools
                 string tag = r.sex == "female" ? "F" : "M";
                 var ctrl = RiderController(r.model, tag);
                 var go = Instantiate(r.model, mats);
+                RiderClothes.Fix(go, Gen);             // loose pigtails, knee-length jean shorts, a clean tee (B1592, B1598)
                 var app = go.AddComponent<RiderAppearance>();
                 app.options = r.options.Select(o => new OutfitOption
                     { category = o.category, id = o.id, material = o.material, meshes = o.meshes, materialOn = o.materialOn }).ToArray();
                 app.bodyPieces = r.bodyPieces.Select(p => new BodyPiece { name = p.name, hiders = p.hiders }).ToArray();
                 app.conditionalHide = (r.conditionalHide ?? new Cond[0]).Select(c => new ConditionalHide { mesh = c.mesh, by = c.by }).ToArray();
-                app.materials = data.materials.Where(m => m.model == r.model)
+                app.materials = data.materials.Where(m => m.model == r.model && !RiderClothes.Retired(m.name))
                     .Select(m => new NamedMaterial { id = m.name, material = mats[m.model + "|" + m.name] }).ToArray();
                 var skin = data.materials.FirstOrDefault(m => m.model == r.model && m.name == "M_Skin");
                 app.skins = skin == null ? new NamedMaterial[0] : skin.variants

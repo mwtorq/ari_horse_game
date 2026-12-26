@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -62,29 +64,14 @@ namespace Creator.EditorTools
                     cam.transform.LookAt(t.position + Vector3.up * 1.1f);
                     Render(cam, Path.Combine(dir, $"creator-coat-{CreatorLook.Coats[c]}.png"), 960, 540);
                 }
-                // What the creator screen shows behind its panel (the panel is drawn in by hand later):
-                // the old aim (subject under the panel) and the new one, on the You and Horse pages.
-                foreach (var k in new[] { "sex", "coat" }) CreatorLook.Set(k, "");
+                foreach (var k in new[] { "sex", "skin", "hair", "hairColor", "shirt", "pants", "shoes", "coat", "tackColor" }) CreatorLook.Set(k, "");
                 look.ApplyRider();
                 look.ApplyHorse();
                 var st = new CreatorStage(look);
-                var fig = look.Figure;
-                st.PlaceFigure(fig);
-                var fa = fig != null ? fig.GetComponent<Animator>() : null;
-                try { if (fa != null) { fa.Rebind(); fa.SetBool("Riding", false); fa.Update(0f); fa.Update(0.3f); } } catch (Exception) { }
-                cam.fieldOfView = 40f;
-                float aspect = 2160f / 1620f;                      // the user's iPad
-                cam.aspect = aspect;
-                st.Aim(cam, false, 0f, 8f, -0.42f);
-                Render(cam, Path.Combine(dir, "creator-screen-you-before.png"), 1080, 810);
-                st.Aim(cam, false, 0f, 8f, 0.42f);
-                Render(cam, Path.Combine(dir, "creator-screen-you.png"), 1080, 810);
-                st.PlaceHorse();
-                st.Aim(cam, true, 0f, 8f, 0.42f);
-                Render(cam, Path.Combine(dir, "creator-screen-horse.png"), 1080, 810);
-                st.RestoreHorse();
+                Pieces(look, cam, st, dir);
+                Pages(look, cam, st, dir);
                 cam.ResetAspect();
-                if (fig != null) fig.SetActive(false);
+                if (look.Figure != null) look.Figure.SetActive(false);
             }
             finally
             {
@@ -94,6 +81,149 @@ namespace Creator.EditorTools
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
                 cam.fieldOfView = keepFov;
             }
+        }
+
+        /// <summary>Puts on a look and stands the rider on the stage.</summary>
+        static GameObject Dress(PlayerLook look, CreatorStage st, string picks)
+        {
+            foreach (var kv in picks.Split(' ')) { var p = kv.Split('='); CreatorLook.Set(p[0], p[1]); }
+            look.ApplyRider();
+            var fig = look.Figure;
+            foreach (var f in new[] { look.riderF, look.riderM }) if (f != null && f != fig) f.SetActive(false);
+            st.PlaceFigure(fig);
+            var a = fig.GetComponent<Animator>();
+            try { if (a != null) { a.Rebind(); a.SetBool("Riding", false); a.Update(0f); a.Update(0.3f); } }
+            catch (Exception e) { Debug.LogWarning("[Creator] rider pose failed: " + e.Message); }
+            return fig;
+        }
+
+        /// <summary>The pieces the user's notes were about (B1592, B1593, B1598), each beside the model it replaced:
+        /// creator-piece-NAME(-before).png, and -back for the hair.</summary>
+        static void Pieces(PlayerLook look, Camera cam, CreatorStage st, string dir)
+        {
+            void View(string name, float yaw, float up, float far)
+            {
+                Vector3 at = st.stage + Vector3.up * up, dir3 = Quaternion.Euler(0f, yaw, 0f) * st.fwd;
+                cam.fieldOfView = 30f;
+                cam.aspect = 0.75f;
+                cam.transform.position = at + dir3 * far + Vector3.up * 0.1f;
+                cam.transform.LookAt(at);
+                Render(cam, Path.Combine(dir, "creator-piece-" + name + ".png"), 900, 1200);
+            }
+            const string outfit = " skin=white shirt=redPlaid pants=westernJeans shoes=longWesternBoots";
+            foreach (string color in new[] { "blonde", "red" })
+            {
+                var girl = Dress(look, st, "sex=girl hair=pigtails hairColor=" + color + outfit);
+                View("pigtails-" + color, 25f, 1.45f, 1.7f);
+                View("pigtails-" + color + "-back", 160f, 1.45f, 1.7f);
+                if (color == "red") continue;
+                using (new OldMesh(girl, "Rider_F", "Hair_pigtails"))
+                {
+                    View("pigtails-before", 25f, 1.45f, 1.7f);
+                    View("pigtails-before-back", 160f, 1.45f, 1.7f);
+                }
+            }
+            foreach (string hair in new[] { "long", "ponytail", "braid", "wavyBob" })
+            {
+                Dress(look, st, "sex=girl hair=" + hair + " hairColor=red" + outfit);
+                View("red-" + hair, 25f, 1.5f, 1.5f);
+            }
+            foreach (string sex in new[] { "boy", "girl" })
+            {
+                var fig = Dress(look, st, $"sex={sex} hair={(sex == "boy" ? "prettyShort" : "ponytail")} hairColor={(sex == "boy" ? "red" : "brown")} skin=white shirt=horseTee pants=jeanShorts shoes=shortEnglishBoots");
+                View("shorts-" + sex, 0f, 0.92f, 4.2f);
+                View("shorts-" + sex + "-side", 65f, 0.92f, 4.2f);
+                string model = sex == "boy" ? "Rider_M" : "Rider_F";
+                using (new OldMesh(fig, model, "Pants_Shorts")) using (new OldMesh(fig, model, "Shirt_Tee")) using (new OldMesh(fig, model, "Print_Tee"))
+                    View("shorts-" + sex + "-before", 0f, 0.92f, 4.2f);
+            }
+            foreach (var k in new[] { "sex", "skin", "hair", "hairColor", "shirt", "pants", "shoes" }) CreatorLook.Set(k, "");
+        }
+
+        /// <summary>Puts a piece's mesh from the model file back on the rider, for a "before" still.</summary>
+        class OldMesh : IDisposable
+        {
+            readonly SkinnedMeshRenderer r;
+            readonly Mesh mesh;
+            readonly Transform[] bones;
+            readonly Material mat;
+
+            public OldMesh(GameObject fig, string model, string piece)
+            {
+                r = Array.Find(fig.GetComponentsInChildren<SkinnedMeshRenderer>(true), x => x.name == piece);
+                var file = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/People/Art/Models/{model}.fbx");
+                var old = file != null ? Array.Find(file.GetComponentsInChildren<SkinnedMeshRenderer>(true), x => x.name == piece) : null;
+                if (r == null || old == null) { Debug.LogWarning("[Creator] no old mesh for " + piece); r = null; return; }
+                (mesh, bones, mat) = (r.sharedMesh, r.bones, r.sharedMaterial);
+                var all = fig.GetComponentsInChildren<Transform>(true);
+                r.sharedMesh = old.sharedMesh;
+                r.bones = Array.ConvertAll(old.bones, b => Array.Find(all, t => t.name == b.name));
+                string kept = piece == "Hair_pigtails" ? "M_Hair_pigtails" : piece == "Pants_Shorts" ? "M_Pants_Shorts" : null;
+                foreach (string id in kept == null ? new string[0] : UnityEditor.AssetDatabase.FindAssets(kept + " t:Material", new[] { "Assets/People/Generated" }))
+                {
+                    string path = UnityEditor.AssetDatabase.GUIDToAssetPath(id);
+                    if (path.Contains(model)) r.sharedMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(path);
+                }
+            }
+
+            public void Dispose()
+            {
+                if (r == null) return;
+                r.sharedMesh = mesh;
+                r.bones = bones;
+                r.sharedMaterial = mat;
+            }
+        }
+
+        /// <summary>The creator screen itself, buttons and all, on each page and screen shape (B1594, B1598):
+        /// creator-page-PAGE-DEVICE.png.</summary>
+        static void Pages(PlayerLook look, Camera cam, CreatorStage st, string dir)
+        {
+            // Only this screen draws: in the game the menu behind it covers the rest.
+            var others = new List<MonoBehaviour>();
+            foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+                if (mb != null && mb.enabled && mb.GetType().GetMethod("OnGUI", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) != null) others.Add(mb);
+            foreach (var mb in others) mb.enabled = false;
+            try
+            {
+                foreach (string device in new[] { "iphone-portrait", "android-small", "ipad-portrait", "iphone", "ipad" })
+                    for (int page = 0; page < 3; page++)
+                    {
+                        string path = Path.Combine(dir, $"creator-page-{new[] { "you", "horse", "names" }[page]}-{device}.png");
+                        if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
+                        Dress(look, st, page == 2 ? "sex=boy hair=prettyShort shirt=horseTee pants=jeanShorts shoes=shortEnglishBoots" : "sex=girl hair=pigtails hairColor=red shirt=bluePlaid pants=westernJeans shoes=longWesternBoots");
+                        var d = HorseChapter.UiLook.EditorTools.HudShots.Device(device);
+                        if (page == 1) st.PlaceHorse();
+                        var screen = CharacterCreator.Preview(look, page);
+                        try
+                        {
+                            GameScreen.Simulate(d.w, d.h, d.dpi, d.safe);
+                            Rect free = CharacterCreator.FreeView();
+                            GameScreen.StopSimulating();
+                            cam.aspect = d.w / (float)d.h;
+                            st.Aim(cam, page == 1, 0f, 8f, free);
+                            Debug.Log($"[Creator] page {page} on {device}: rider on screen {OnScreen(cam, look.Figure, free)}");
+                            HorseChapter.UiLook.EditorTools.HudShots.Still(cam, path, device);
+                        }
+                        finally
+                        {
+                            GameScreen.StopSimulating();
+                            UnityEngine.Object.DestroyImmediate(screen.gameObject);
+                            if (page == 1) st.RestoreHorse();
+                        }
+                    }
+            }
+            finally { foreach (var mb in others) if (mb != null) mb.enabled = true; }
+        }
+
+        /// <summary>Whether the rider, head to boots, is inside the free part of the screen, in words for the log.</summary>
+        static string OnScreen(Camera cam, GameObject fig, Rect free)
+        {
+            var a = fig.GetComponent<Animator>();
+            Transform head = a.GetBoneTransform(HumanBodyBones.Head), foot = a.GetBoneTransform(HumanBodyBones.LeftFoot);
+            Vector3 top = cam.WorldToViewportPoint(head.position + Vector3.up * 0.22f), sole = cam.WorldToViewportPoint(foot.position + Vector3.down * 0.1f);
+            bool ok = free.Contains((Vector2)top) && free.Contains((Vector2)sole);
+            return $"{sole.y:0.00} to {top.y:0.00}, free part {free.yMin:0.00} to {free.yMax:0.00}: {(ok ? "all in view" : "FAIL, cut off")}";
         }
 
         static void Render(Camera cam, string outPath, int width, int height)
