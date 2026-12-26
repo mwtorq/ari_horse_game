@@ -834,8 +834,8 @@ namespace World.EditorTools
                             vlg.RecalculateBounds();
                         }
                     // The sea city's coral and kelp (B1569): 150 of them, not drawn once the murk has swallowed them
-                    // (a coral head 5 m tall from about 100 m, a stand of kelp from about 160 m).
-                    if (model == "Coral" || model == "Kelp") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, model == "Kelp" ? 0.06f : 0.045f);
+                    // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
+                    if (model == "Coral" || model == "Kelp") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, model == "Kelp" ? 0.04f : 0.028f);
                     if (model == "Campfire") inst.AddComponent<CampfireFlames>().Bake();       // the flames move (B1101)
                     if (model == "Windmill")
                     {
