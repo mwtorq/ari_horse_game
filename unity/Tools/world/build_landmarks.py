@@ -6075,6 +6075,285 @@ def convention_outside(m):
         painting(m, x, y0 - 0.86, 9.8, 1.8, 2.3, axis='x', sgn=-1, seed=(720, 723, 726, 729)[i], frame="t_white")
 
 
+def opera_outside(m, Z):
+    """The Opera House from the street (B1606): a rose-and-cream front with arched windows, paired pilasters and a
+    balustrade, a windowed drum under a green copper dome with gilt ribs, and the stage tower behind. It was a blue
+    glass box in front of three bare white eggs."""
+    R_ = "t_plaster_rose"
+    yf = -19.0
+    # the wings and the stage tower
+    m.box(R_, (0, 4.0, Z + 3.7), (46.0, 27.2, 7.4))
+    m.box(R_, (0, 14.4, 15.4), (20.0, 6.0, 10.0))
+    m.box("t_trim", (0, 14.4, 20.5), (20.8, 6.8, 0.4))
+    m.box("t_roof_green", (0, 14.4, 20.95), (19.4, 5.4, 0.5))
+    for x in (-7.0, -3.5, 0.0, 3.5, 7.0):
+        tall_window(m, 'x', 17.4, 1, x, 12.6, 1.3, 3.6, hood="arch", bars=(2, 4))
+    for s_ in (-1, 1):
+        for y in (-5.8, -0.4, 5.0, 10.4, 14.8):
+            tall_window(m, 'y', s_ * 23.0, s_, y, Z + 1.4, 1.7, 3.2, hood="arch", bars=(3, 4))
+        for y in (-8.9, -3.1, 2.3, 7.7, 12.6, 16.9):
+            m.box("t_trim", (s_ * 23.08, y, Z + 3.7), (0.3, 0.8, 7.4))
+        tall_window(m, 'x', -9.6, -1, s_ * 20.6, Z + 1.4, 1.7, 3.2, hood="arch", bars=(3, 4))
+        for x in (6.0, 12.0, 18.0):
+            tall_window(m, 'x', 17.6, 1, s_ * x, Z + 1.4, 1.7, 3.2, hood="arch", bars=(3, 4))
+    # a stone foot and the cornice, all the way round
+    for s_ in (-1, 1):
+        m.box("t_ashlar", (s_ * 23.12, 4.0, Z + 0.4), (0.3, 27.5, 0.8))
+        m.box("t_trim", (s_ * 23.15, 4.0, Z + 7.2), (0.7, 27.9, 0.5))
+        m.box("t_trim", (s_ * 20.75, -9.75, Z + 7.2), (4.2, 0.7, 0.5))
+        m.box("t_ashlar", (s_ * 20.65, -9.7, Z + 0.4), (4.7, 0.3, 0.8))
+        m.box("t_trim", (s_ * 18.15, -14.55, Z + 7.2), (0.7, 8.9, 0.5))
+        for y in (-16.6, -12.6):
+            tall_window(m, 'y', s_ * 18.0, s_, y, Z + 1.4, 1.5, 3.2, hood="arch", bars=(3, 4))
+    m.box("t_trim", (0, 17.75, Z + 7.2), (46.9, 0.7, 0.5))
+    m.box("t_ashlar", (0, 17.72, Z + 0.4), (46.3, 0.3, 0.8))
+    m.box("t_trim", (0, yf - 0.25, Z + 7.2), (37.3, 0.9, 0.5))
+    m.box("t_trim", (0, yf - 0.1, Z + 6.6), (36.5, 0.4, 0.22))
+    for k in range(46):
+        m.box("t_trim", (-18.0 + 0.8 * k, yf - 0.36, Z + 6.86), (0.3, 0.6, 0.22))
+    for xa, xb in ((-18.1, -9.5), (-6.5, -1.8), (1.8, 6.5), (9.5, 18.1)):
+        m.box("t_ashlar", ((xa + xb) / 2, yf - 0.06, Z + 0.4), (xb - xa, 0.3, 0.8))
+    # the front: a fanlight over every door, arched windows and pilasters with gilt capitals between them
+    for x in (-13.6, -4.15, 4.15, 13.6):
+        tall_window(m, 'x', yf, -1, x, Z + 1.3, 2.2, 3.1, hood="arch", bars=(4, 5))
+    for x, r in ((-8.0, 1.2), (0.0, 1.5), (8.0, 1.2)):
+        zc = Z + 3.75
+        fan = [(x + r * math.cos(math.pi * k / 16), zc + r * math.sin(math.pi * k / 16)) for k in range(17)]
+        m.prism("t_glass", fan, 'y', yf - 0.12, yf + 0.02)
+        for a, b in zip(fan, fan[1:]):
+            m.beam("t_trim", (a[0], yf - 0.14, a[1]), (b[0], yf - 0.14, b[1]), 0.26)
+        for k in range(1, 6):
+            a = math.pi * k / 6
+            m.beam("g_gold", (x, yf - 0.13, zc), (x + r * math.cos(a), yf - 0.13, zc + r * math.sin(a)), 0.05)
+        m.box("t_trim", (x, yf - 0.16, zc - 0.08), (2 * r + 0.5, 0.34, 0.24))
+        m.box("t_trim", (x, yf - 0.2, zc + r + 0.1), (0.4, 0.4, 0.55))
+        for e in (-1, 1):
+            m.box("t_trim", (x + e * (r + 0.2), yf - 0.12, Z + 1.8), (0.24, 0.24, 3.6))
+    for x in (-17.4, -16.5, -11.0, -10.1, -6.2, -2.35, 2.35, 6.2, 10.1, 11.0, 16.5, 17.4):
+        m.box("t_trim", (x, yf - 0.2, Z + 0.55), (0.76, 0.44, 1.1))
+        m.box("t_trim", (x, yf - 0.16, Z + 3.7), (0.56, 0.32, 5.4))
+        m.box("g_gold", (x, yf - 0.19, Z + 6.3), (0.72, 0.44, 0.3))
+    # the balustrade on the roof, and the name on a raised panel in the middle with a gilt lyre over it
+    ZR = Z + 7.45
+    for s_ in (-1, 1):
+        m.box("t_trim", (s_ * 13.0, yf + 0.1, ZR + 1.0), (10.4, 0.34, 0.16))
+        m.box("t_trim", (s_ * 13.0, yf + 0.1, ZR + 0.08), (10.4, 0.34, 0.16))
+        for k in range(24):
+            m.cyl("t_trim", (s_ * (8.1 + 0.43 * k), yf + 0.1, ZR + 0.14), 0.09, 0.8, sides=8, r1=0.06)
+        for x in (12.9, 17.8):
+            m.box("t_trim", (s_ * x, yf + 0.1, ZR + 0.6), (0.7, 0.7, 1.2))
+            m.lathe("g_gold", [(Vector((s_ * x, yf + 0.1, ZR + z)), r) for z, r in
+                               ((1.18, 0.2), (1.3, 0.12), (1.5, 0.3), (1.85, 0.36), (1.95, 0.24), (2.1, 0.1))], sides=14)
+    m.box(R_, (0, yf + 0.3, ZR + 1.2), (15.4, 0.9, 2.4))
+    for s_ in (-1, 1):
+        m.box("t_trim", (s_ * 7.5, yf + 0.25, ZR + 1.25), (0.9, 1.1, 2.5))
+    m.box("t_trim", (0, yf - 0.17, ZR + 1.2), (13.2, 0.14, 1.7))
+    text(m, "OPERA HOUSE", 0, yf - 0.25, ZR + 1.2, 1.1, "g_gold", depth=0.07)
+    m.box("t_trim", (0, yf + 0.25, ZR + 2.55), (16.4, 1.4, 0.3))
+    arc = [(5.0 * math.cos(math.pi * k / 16), ZR + 2.7 + 1.9 * math.sin(math.pi * k / 16)) for k in range(17)]
+    m.prism(R_, arc, 'y', yf - 0.1, yf + 0.6)
+    for a, b in zip(arc, arc[1:]):
+        m.beam("t_trim", (a[0], yf - 0.12, a[1]), (b[0], yf - 0.12, b[1]), 0.34)
+    for s_ in (-1, 1):                                                     # the lyre
+        q = [(0.0, 0.25), (0.42, 0.35), (0.56, 0.7), (0.36, 1.05), (0.44, 1.35)]
+        for a, b in zip(q, q[1:]):
+            m.beam("g_gold", (s_ * a[0], yf - 0.2, ZR + 2.72 + a[1]), (s_ * b[0], yf - 0.2, ZR + 2.72 + b[1]), 0.12)
+    m.beam("g_gold", (-0.5, yf - 0.2, ZR + 3.95), (0.5, yf - 0.2, ZR + 3.95), 0.08)
+    for k in range(5):
+        m.beam("g_gold", (-0.2 + 0.1 * k, yf - 0.2, ZR + 3.0), (-0.2 + 0.1 * k, yf - 0.2, ZR + 3.95), 0.025)
+    # the drum and the dome over the hall
+    cy, r, z0, z1 = 1.6, 11.0, Z + 7.3, 16.6
+    m.cyl(R_, (0, cy, z0), r, z1 - z0, sides=48)
+    for z, o, t in ((z0, 0.35, 0.6), (z1 - 0.7, 0.2, 0.25), (z1 - 0.25, 0.6, 0.4)):
+        m.cyl("t_trim", (0, cy, z), r + o, t, sides=48)
+    for k in range(24):                                                    # windows and pilasters in turn round the drum
+        a = 2 * math.pi * (k + 0.5) / 24
+        c, s_ = math.cos(a), math.sin(a)
+        m.box("t_trim", ((r + 0.05) * c, cy + (r + 0.05) * s_, (z0 + z1) / 2), (0.5, 0.5, z1 - z0 - 0.2), rot=(0, 0, a))
+        a = 2 * math.pi * k / 24
+        c, s_ = math.cos(a), math.sin(a)
+        m.box("t_trim", ((r - 0.02) * c, cy + (r - 0.02) * s_, 13.6), (0.3, 1.7, 3.7), rot=(0, 0, a))
+        m.box("t_glass", ((r + 0.02) * c, cy + (r + 0.02) * s_, 13.6), (0.3, 1.3, 3.3), rot=(0, 0, a))
+        for z in (12.8, 13.7, 14.6):
+            m.box("t_white", ((r + 0.05) * c, cy + (r + 0.05) * s_, z), (0.3, 1.3, 0.06), rot=(0, 0, a))
+        m.box("t_white", ((r + 0.045) * c, cy + (r + 0.045) * s_, 13.6), (0.3, 0.06, 3.3), rot=(0, 0, a))
+    zd, hd = z1 + 0.1, 7.4
+    _DOME(m, "t_roof_green", (0, cy, zd), r + 0.1, hd, segs=48, rings=12)
+    for k in range(24):
+        a = 2 * math.pi * (k + 0.5) / 24
+        p = [(math.cos(a) * (r + 0.13) * math.cos(t), cy + math.sin(a) * (r + 0.13) * math.cos(t), zd + (hd + 0.03) * math.sin(t))
+             for t in (math.pi / 2 * q / 10 for q in range(10))]
+        for u, v in zip(p, p[1:]):
+            m.beam("g_gold" if k % 3 == 0 else "t_roof_green", u, v, 0.16)
+    zt = zd + hd
+    m.cyl("t_trim", (0, cy, zt - 0.35), 1.7, 0.5, sides=20)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        m.cyl("t_trim", (1.25 * math.cos(a), cy + 1.25 * math.sin(a), zt + 0.1), 0.13, 1.9, sides=8)
+    m.cyl("t_glass", (0, cy, zt + 0.1), 0.95, 1.9, sides=16)
+    m.cyl("t_trim", (0, cy, zt + 2.0), 1.6, 0.25, sides=20)
+    _DOME(m, "g_gold", (0, cy, zt + 2.2), 1.35, 1.2, segs=20, rings=6)
+    m.cyl("g_gold", (0, cy, zt + 3.3), 0.07, 1.3, sides=8, r1=0.02)
+
+
+def stadium_outside(m):
+    """The City Stadium from the street (B1606): three open concourses behind brick parapets and tall concrete piers,
+    a brick ground floor, club banners, the name over the gate, and a white roof hung from masts. It was a round
+    office block with blue windows."""
+    at = lambda r, a, z: (r * math.cos(a), r * math.sin(a), z)
+    P2 = math.pi / 2
+    gates = (-P2, P2)
+    near = lambda a, w: any(abs(math.atan2(math.sin(a - g), math.cos(a - g))) < w for g in gates)
+    for g in gates:                                                        # the brick ground floor, open at the gates
+        for e in (-1, 1):
+            a0, a1 = g + e * 0.085, g + e * P2
+            for k in range(17):
+                u, v = a0 + (a1 - a0) * k / 17, a0 + (a1 - a0) * (k + 1) / 17
+                u, v = min(u, v), max(u, v)
+                bm = m.bm
+                q = [bm.verts.new(at(r, a, z)) for a, r, z in ((u, 62.35, 0), (v, 62.35, 0), (v, 62.35, 3.2), (u, 62.35, 3.2))]
+                m._tag([bm.faces.new(q)], "t_brick")
+    for z in (3.0, 8.7, 14.4, 20.0):                                       # the concourse floors and their parapets
+        _RING(m, "c_concrete", (0, 0, 0), 59.0, 62.7, z, z + 0.4, segs=72)
+        if z < 20:
+            _RING(m, "t_brick", (0, 0, 0), 62.1, 62.45, z + 0.4, z + 1.35, segs=72)
+            _RING(m, "t_trim", (0, 0, 0), 62.0, 62.6, z + 1.35, z + 1.47, segs=72)
+    for k in range(36):
+        a = 2 * math.pi * (k + 0.5) / 36                                   # the piers, each up to the roof
+        m.box("t_wall_gray", at(62.55, a, 11.05), (1.3, 0.95, 22.1), rot=(0, 0, a))
+        m.box("t_trim", at(62.55, a, 21.7), (1.6, 1.25, 0.3), rot=(0, 0, a))
+        if k % 2 == 0 and not near(a, 0.25):                               # club banners on every other pier
+            col = "t_blue" if k % 4 == 0 else "t_red"
+            m.box(col, at(63.3, a, 11.6), (0.05, 1.5, 6.4), rot=(0, 0, a))
+            m.box("t_white", at(63.32, a, 13.4), (0.05, 1.5, 0.35), rot=(0, 0, a))
+            m.box("t_white", at(63.32, a, 9.4), (0.05, 1.5, 0.35), rot=(0, 0, a))
+            for z in (8.4, 14.8):
+                m.box("t_steel", at(63.25, a, z), (0.12, 1.7, 0.1), rot=(0, 0, a))
+        b = 2 * math.pi * k / 36                                           # each bay: ways to the stands, with lit signs
+        for z in (3.4, 9.1, 14.8):
+            m.box("t_trim", at(60.22, b, z + 1.55), (0.14, 3.6, 3.1), rot=(0, 0, b))
+            m.box("t_glass", at(60.27, b, z + 1.4), (0.14, 3.0, 2.8), rot=(0, 0, b))
+            m.box("t_white", at(60.3, b, z + 1.4), (0.14, 0.1, 2.8), rot=(0, 0, b))
+            m.box("lamp_bulb", at(61.0, b, z + 5.22), (0.24, 2.4, 0.06), rot=(0, 0, b))
+            for e in (-1, 1):
+                c = b + e * 0.055
+                m.box(("t_red", "t_blue")[(k // 9) % 2], at(60.22, c, z + 1.3), (0.1, 1.9, 2.6), rot=(0, 0, c))
+        if not near(b, 0.12):                                              # wide shop-front windows in the brick
+            m.box("t_trim", at(62.32, b, 1.7), (0.3, 6.2, 2.4), rot=(0, 0, b))
+            m.box("t_glass", at(62.37, b, 1.7), (0.3, 5.7, 1.9), rot=(0, 0, b))
+            for e in (-0.95, 0.95):
+                m.box("t_white", (62.4 * math.cos(b) - e * math.sin(b), 62.4 * math.sin(b) + e * math.cos(b), 1.7), (0.3, 0.1, 1.9), rot=(0, 0, b))
+    # the roof: a white edge hung on cables from short masts
+    _RING(m, "t_white", (0, 0, 0), 62.95, 63.6, 21.95, 23.0, segs=72)
+    _RING(m, "t_blue", (0, 0, 0), 63.55, 63.66, 22.3, 22.6, segs=72)
+    _RING(m, "t_white", (0, 0, 0), 45.7, 46.1, 21.8, 22.95, segs=72)
+    for k in range(18):
+        a = 2 * math.pi * (k + 0.25) / 18
+        m.beam("t_white", at(62.4, a, 22.7), at(63.6, a, 30.0), 0.42)
+        for r in (47.0, 54.0):
+            m.beam("t_steel", at(63.55, a, 29.7), at(r, a, 22.8), 0.1)
+        m.beam("t_white", at(46.2, a, 22.95), at(63.0, a, 22.95), 0.36)
+    # the way in: brick piers with stone caps, and the name on a wide board over the gate
+    for s in (-1, 1):
+        m.box("t_brick", (s * 4.3, -63.6, 2.9), (2.2, 2.8, 5.8))
+        m.box("t_trim", (s * 4.3, -63.6, 5.9), (2.6, 3.2, 0.24))
+        m.box("t_ashlar", (s * 4.3, -63.6, 0.4), (2.4, 3.0, 0.8))
+        m.cyl("t_iron", (s * 4.3, -63.6, 6.0), 0.1, 0.5, sides=10)
+        m.cyl("lamp_bulb", (s * 4.3, -63.6, 6.45), 0.3, 0.6, sides=16, r1=0.24)
+    m.box("t_white", (0, -64.15, 11.8), (25.0, 0.4, 3.4))
+    m.box("t_blue", (0, -64.2, 11.8), (24.4, 0.4, 2.8))
+    text(m, "CITY STADIUM", 0, -64.42, 11.8, 1.8, "t_white", depth=0.1)
+    for x in (-10.0, -5.4, 0.0, 5.4, 10.0):
+        for z in (10.6, 13.0):
+            m.beam("t_steel", (x, -64.0, z), (x * 0.97, -60.0, z), 0.12)
+
+
+def market_outside(m):
+    """The Market Hall from the street (B1606): a brick and stone gateway with the name and a clock, brick corners,
+    glazed gable ends, cast-iron brackets, glazing bars and a slate-topped vent along the ridge. It was a bare frame."""
+    for x in range(-24, 25, 6):
+        for y in (-14, 14):
+            if (x, y) == (0, -14):
+                continue
+            s = -1 if y < 0 else 1
+            m.cyl("t_iron", (x, y, 0.04), 0.42, 0.5, sides=12, r1=0.26)
+            m.cyl("t_iron", (x, y, 5.9), 0.24, 0.35, sides=12, r1=0.42)
+            for e in (-1, 1):                                              # curved brackets under the beam
+                if abs(x + e * 1.4) > 24.5:
+                    continue
+                p = [(x + e * (0.2 + 1.5 * (1 - math.cos(math.pi / 2 * k / 5))), y, 5.2 + 1.7 * math.sin(math.pi / 2 * k / 5)) for k in range(6)]
+                for a, b in zip(p, p[1:]):
+                    m.beam("t_iron", a, b, 0.09)
+                m.cyl("t_iron", (x + e * 0.62, y + 0.04, 6.45), 0.24, 0.07, sides=16, rot=RXq(90))
+    for s in (-1, 1):                                                      # a cut white valance along the eaves
+        for k in range(82):
+            x = -24.3 + 0.6 * k
+            if s < 0 and abs(x) < 5.2:
+                continue
+            m.box("t_white", (x, s * 14.22, 6.74 - 0.05 * (k % 2)), (0.56, 0.05, 0.36 + 0.1 * (k % 2)))
+        m.box("t_iron", (0, s * 14.62, 7.16), (50.2, 0.3, 0.26))            # gutters
+    sl = lambda y: 7.2 + 6.5 * (1 - abs(y) / 14.5)
+    for k in range(26):                                                    # glazing bars down both slopes
+        x = -25.0 + 2.0 * k
+        for s in (-1, 1):
+            m.beam("t_iron", (x, s * 14.5, 7.24), (x, 0, 13.74), 0.07)
+    for y in (3.6, 7.2, 10.8):
+        for s in (-1, 1):
+            m.beam("t_iron", (-25.0, s * y, sl(y) - 0.08), (25.0, s * y, sl(y) - 0.08), 0.12)
+    m.box("t_white", (0, 0, 14.25), (47.0, 1.9, 0.9))                       # the ridge vent, with louvers
+    for s in (-1, 1):
+        for q in range(4):
+            m.box("t_wood_old", (0, s * 0.97, 13.96 + 0.2 * q), (46.4, 0.06, 0.09))
+    m.prism("t_roof_slate", [(-1.4, 14.68), (1.4, 14.68), (0, 15.6)], 'x', -23.9, 23.9)
+    for x in (-23.9, 23.9):
+        m.cyl("t_iron", (x, 0, 15.4), 0.07, 1.3, sides=8, r1=0.02)
+        m.cyl("t_iron", (x, 0, 15.75), 0.17, 0.17, sides=12)
+    for s in (-1, 1):
+        x = s * 24.9                                                       # the glazed gable ends
+        m.prism("t_pane", [(-14.3, 7.3), (14.3, 7.3), (0, 13.65)], 'x', x - 0.02, x + 0.02)
+        m.box("t_iron", (x, 0, 7.2), (0.3, 29.4, 0.4))
+        for k in range(-6, 7):
+            m.box("t_white", (x, k * 2.0, (7.3 + sl(k * 2.0)) / 2), (0.12, 0.1, sl(k * 2.0) - 7.3))
+        for z in (9.3, 11.4):
+            w = 14.5 * (1 - (z - 7.2) / 6.5)
+            m.box("t_white", (x, 0, z), (0.14, 2 * w, 0.1))
+        for e in (-1, 1):
+            m.beam("t_white", (x + s * 0.06, e * 14.6, 7.3), (x + s * 0.06, 0, 13.84), 0.26)
+            # brick corners, and a low brick wall under each gable with a wide way in
+            m.box("t_brick", (s * 24.7, e * 14.5, 3.9), (1.3, 1.3, 7.8))
+            m.box("t_ashlar", (s * 24.7, e * 14.5, 0.45), (1.5, 1.5, 0.9))
+            m.box("t_trim", (s * 24.7, e * 14.5, 7.9), (1.6, 1.6, 0.26))
+            m.cyl("t_trim", (s * 24.7, e * 14.5, 8.02), 0.5, 0.75, sides=16, r1=0.12)
+            m.box("t_brick", (s * 24.8, e * 9.7, 0.5), (0.4, 8.4, 1.0))
+            m.box("t_trim", (s * 24.8, e * 9.7, 1.06), (0.56, 8.5, 0.12))
+            m.box("t_brick", (s * 24.8, e * 5.3, 0.75), (0.7, 0.7, 1.5))
+            m.box("t_trim", (s * 24.8, e * 5.3, 1.56), (0.86, 0.86, 0.14))
+    # the gateway
+    yg = -15.0
+    for s in (-1, 1):
+        m.box("t_brick", (s * 4.6, yg, 4.6), (1.7, 1.7, 9.2))
+        m.box("t_ashlar", (s * 4.6, yg, 0.55), (1.95, 1.95, 1.1))
+        for z in (3.2, 5.6):
+            m.box("t_ashlar", (s * 4.6, yg, z), (1.78, 1.78, 0.35))
+        m.box("t_trim", (s * 4.6, yg, 9.3), (2.1, 2.1, 0.3))
+        m.lathe("t_trim", [(Vector((s * 4.6, yg, 9.4 + z)), r) for z, r in ((0, 0.4), (0.25, 0.22), (0.5, 0.5), (0.9, 0.62), (1.25, 0.45), (1.5, 0.08))], sides=16)
+        p = [(s * (3.75 - 2.2 * (1 - math.cos(math.pi / 2 * k / 7))), yg, 4.3 + 2.0 * math.sin(math.pi / 2 * k / 7)) for k in range(8)]
+        for a, b in zip(p, p[1:]):
+            m.beam("t_iron", a, b, 0.14)
+        m.cyl("t_iron", (s * 3.15, yg + 0.05, 5.78), 0.36, 0.1, sides=18, rot=RXq(90))
+        m.cyl("lamp_bulb", (s * 4.6, yg - 1.15, 4.3), 0.2, 0.45, sides=14, r1=0.15)
+        m.box("t_iron", (s * 4.6, yg - 0.98, 4.8), (0.12, 0.5, 0.08))
+    m.box("t_ashlar", (0, yg, 7.35), (7.6, 1.3, 2.0))
+    m.box("t_trim", (0, yg, 6.4), (7.6, 1.5, 0.22))
+    m.box("t_trim", (0, yg, 8.45), (7.6, 1.6, 0.26))
+    text(m, "MARKET HALL", 0, yg - 0.66, 7.42, 0.88, "t_wood_old", depth=0.05)
+    m.prism("t_brick", [(-3.7, 8.55), (3.7, 8.55), (3.7, 9.4), (0, 12.6), (-3.7, 9.4)], 'y', yg - 0.55, yg + 0.55)
+    for s in (-1, 1):
+        m.prism("t_trim", [(s * 3.76, 9.3), (0, 12.56), (0, 12.9), (s * 3.76, 9.64)][::s], 'y', yg - 0.75, yg + 0.75)
+    m.cyl("t_trim", (0, yg - 0.5, 10.35), 1.2, 0.24, sides=32, rot=RXq(90))
+    clock(m, "LmMarketHall", (0, yg - 0.8, 10.35), '-y', 0.95)
+
+
 def lancet(m, ax, at, sg, u, z0, ww, hh, trim="t_trim", louver=False, bars=2):
     """A pointed church window on an outside wall: stone mullions and rings in the point, or wooden louvers."""
     P = lambda v: sorted((at + sg * v[0], at + sg * v[1]))
@@ -9240,18 +9519,14 @@ def half_barrel(m, mat, length, r, z, cy=0.0, n=14, t=0.4, end=None):
 
 @landmark("LmOpera", "Opera House")
 def lm_opera_in(m):
-    m.box("t_stone", (0, 0, 1.5), (54, 40, 3))
-    for k, (x, y, r, h) in enumerate(((-14, 4, 11, 20), (2, 6, 12, 24), (17, 8, 9, 16))):
-        _DOME(m, "t_white", (x, y, 3.0), r, h, segs=24, rings=8)
-        m.box("t_glass", (x, y - r * 0.55, 3 + h * 0.25), (r * 1.2, 0.1, h * 0.5))
-    m.box("t_stone", (0, -20.3, 1.5), (40, 0.6, 3.0))                      # close the gap under the top step
-    for k in range(10):                                                    # solid steps (they floated as slabs)
-        top = 3.0 - 0.3 * (k + 1) + 0.15
-        m.box("t_stone", (0, -21 - 0.45 * k, top / 2), (40, 0.9, top))
+    m.box("t_ashlar", (0, 0, 1.5), (54, 40, 3))
+    m.box("t_trim", (0, 0, 2.89), (54.3, 40.3, 0.14))
+    grand_steps(m, 34.0, -20.0, 3.0, 11, "t_ashlar")
+    opera_outside(m, 3.0)
     # the glass foyer in front of the shells (B760): box office, a bar, a cloakroom and a grand stair to a balcony
     Z = 3.0
     fd = [(-8.0, 2.4, 3.2), (0.0, 3.0, 3.4), (8.0, 2.4, 3.2)]
-    x0, x1, y0, y1 = hall(m, "LmOpera", 36, 9, Z, 7.0, fd, outer="c_fac_glass", inner="c_fac_glass", floor="t_floor_check",
+    x0, x1, y0, y1 = hall(m, "LmOpera", 36, 9, Z, 7.0, fd, outer="t_plaster_rose", inner="c_fac_glass", floor="t_floor_check",
                           ceil="t_white", T=0.3, cy=-14.5, top=0.4, base="t_stone", door_frame="g_gold",
                           lamps=[(-6, -15.2, 5.0), (6, -15.2, 5.0), (0, -12.0, 2.6)])
     m.box("t_wall_rose", (0, y1 - 0.03, Z + 3.5), (x1 - x0, 0.06, 7.0))
@@ -10943,7 +11218,8 @@ def lm_stadium_in(m):
     G = [(-math.pi / 2, 0.075), (math.pi / 2, 0.075)]
     _RING(m, "c_concrete", (0, 0, 0), 37.0, 62.0, 0.0, 3.0, gap=G[0], segs=48)
     _RING(m, "t_red", (0, 0, 0), 38.0, 56.0, 3.0, 18.0, segs=48, r_in1=56.0, r_out1=58.0)
-    _RING(m, "c_fac_concrete", (0, 0, 0), 58.0, 62.0, 3.0, 20.0, segs=48)
+    _RING(m, "t_wall_gray", (0, 0, 0), 58.0, 60.2, 3.0, 20.0, segs=72)   # B1606: the back wall of the open concourses
+    stadium_outside(m)
     _RING(m, "c_roof", (0, 0, 0), 46.0, 63.0, 22.0, 22.8, segs=48)
     m.box("t_iron", (0, -49.5, 2.85), (5.6, 25.0, 0.1))                      # tunnel roof under the stands
     for k in range(6):                                                    # tunnel lights, team banners, turnstiles
@@ -10970,8 +11246,8 @@ def lm_stadium_in(m):
         for k in range(9):
             m.box("t_iron", (sx * 2.1, -61.5 + k * 3.0, 2.76), (0.03, 0.03, 0.12))
     for a in range(0, 360, 30):
-        x, y = 62.5 * math.cos(math.radians(a)), 62.5 * math.sin(math.radians(a))
-        m.beam("t_iron", (x, y, 3.0), (x * 0.76, y * 0.76, 22.3), 0.5)
+        x, y = 58.5 * math.cos(math.radians(a)), 58.5 * math.sin(math.radians(a))
+        m.beam("t_white", (x, y, 18.6), (x * 0.82, y * 0.82, 22.1), 0.4)
     for sx in (-1, 1):
         for sy in (-1, 1):
             x, y = sx * 50, sy * 50
@@ -10979,10 +11255,8 @@ def lm_stadium_in(m):
             m.box("t_iron", (x * 0.98, y * 0.98, 34.5), (5, 1.2, 3), rot=(0, 0, math.atan2(y, x) + math.pi / 2))
             m.box("lamp_glass", (x * 0.96, y * 0.96, 34.5), (4.4, 0.2, 2.4), rot=(0, 0, math.atan2(y, x) + math.pi / 2))
     m.box("c_concrete", (0, 62, 2.0), (10, 6, 4))
-    for sx in (-1, 1):                                             # the south gate: piers and a name board
-        m.box("c_concrete", (sx * 4.2, -63.0, 2.5), (2.4, 2.4, 5.0))
-    m.box("t_blue", (0, -63.0, 4.4), (6.0, 0.3, 1.2))
-    text(m, "GATE A", 0, -63.18, 4.4, 0.6, "t_white", depth=0.03)
+    m.box("t_blue", (0, -64.0, 4.4), (6.6, 0.3, 1.2))
+    text(m, "GATE A", 0, -64.18, 4.4, 0.6, "t_white", depth=0.03)
     # on the pitch: goals, team benches, a scoreboard
     for sy in (-1, 1):
         y = sy * 26.0
@@ -12872,7 +13146,9 @@ def lm_markethall_in(m):
     m.box("t_cobble", (0, 0, 0.02), (50, 30, 0.04))
     for x in range(-24, 25, 6):
         for y in (-14, 14):
-            m.cyl("t_iron", (x, y, 0), 0.22, 7.0, sides=8)
+            if (x, y) != (0, -14):                                     # the gateway stands in place of the middle post
+                m.cyl("t_iron", (x, y, 0), 0.22, 7.0, sides=12)
+    market_outside(m)
     m.box("t_iron", (0, -14, 7.1), (49, 0.3, 0.4))
     m.box("t_iron", (0, 14, 7.1), (49, 0.3, 0.4))
     _P(m, "t_pane", (0, 0, 7.2), 50, 29, 6.5)

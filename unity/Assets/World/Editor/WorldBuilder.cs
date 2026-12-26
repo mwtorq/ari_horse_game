@@ -1015,6 +1015,9 @@ namespace World.EditorTools
                     ("world-city-station-front", new Vector2(3922.0f, 3182.0f), new Vector2(3902.0f, 3138.0f), 3.0f),   // B1604: four big buildings from the street
                     ("world-city-mall-front", new Vector2(4010.0f, 3888.0f), new Vector2(4034.0f, 3922.0f), 3.0f),
                     ("world-city-convention", new Vector2(4150.0f, 3338.0f), new Vector2(4124.0f, 3298.0f), 3.0f),
+                    ("world-city-opera", new Vector2(3702.0f, 3328.0f), new Vector2(3672.0f, 3284.0f), 4.0f),   // B1606: the last three
+                    ("world-city-stadium-gate", new Vector2(4051.0f, 3445.0f), new Vector2(4079.0f, 3495.0f), 7.0f),
+                    ("world-city-market-gate", new Vector2(3246.0f, 3238.0f), new Vector2(3228.0f, 3212.0f), 5.0f),
                     ("world-city-cathedral-front", new Vector2(3270.0f, 3512.0f), new Vector2(3298.0f, 3560.0f), 6.0f),
                     ("world-city-courthouse", new Vector2(3498.0f, 3526.0f), new Vector2(3518.0f, 3566.0f), 3.0f),   // B1602: four civic buildings from the street
                     ("world-city-museum-front", new Vector2(3794.0f, 3522.0f), new Vector2(3814.0f, 3564.0f), 3.0f),

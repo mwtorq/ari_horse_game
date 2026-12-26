@@ -2512,6 +2512,16 @@
   },
   {
    "model": "LmMarketHall",
+   "text": "MARKET HALL",
+   "ink": "t_wood_old",
+   "back": "t_ashlar",
+   "hgt": 0.88,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.14
+  },
+  {
+   "model": "LmMarketHall",
    "text": "MEAT",
    "ink": "t_white",
    "back": "t_wood_old",
@@ -2722,6 +2732,16 @@
   },
   {
    "model": "LmOpera",
+   "text": "OPERA HOUSE",
+   "ink": "g_black",
+   "back": "t_trim",
+   "hgt": 1.1,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.64
+  },
+  {
+   "model": "LmOpera",
    "text": "STALLS",
    "ink": "g_gold",
    "back": "g_black",
@@ -2896,6 +2916,16 @@
    "ink": "t_white",
    "back": "t_blue",
    "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmStadium",
+   "text": "CITY STADIUM",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 1.8,
    "turned": false,
    "blocked": false,
    "contrast": 7.63
