@@ -49,11 +49,11 @@ namespace Backlog
         }
 
         static bool Has(string coat, string word) => coat.Contains(word);
-        static bool IsRed(string coat) => Has(coat, "chestnut") || Has(coat, "sorrel") || Has(coat, "palomino") || Has(coat, "golden");
+        static bool IsRed(string coat) => Has(coat, "chestnut") || Has(coat, "sorrel") || Has(coat, "palomino") || Has(coat, "golden") || Has(coat, "red dun");
         static bool IsGray(string coat) => (Has(coat, "gray") || Has(coat, "white")) && !Has(coat, "silver");
 
         /// <summary>Genes that give this coat. The breed (may be null) says which hidden colors its lines carry: a
-        /// Friesian is black through and through, a Lipizzaner is always gray.</summary>
+        /// breed with no red coat has no chestnut foals, and one with only gray coats is always gray.</summary>
         public static FoalGenes FromCoat(string coat, string breed, string name)
         {
             coat = (coat ?? "").ToLowerInvariant();
@@ -83,6 +83,7 @@ namespace Backlog
             if (Has(coat, "palomino")) { g.n[E] = 0; g.n[A] = Hidden(); g.n[Cream] = 1; }
             else if (Has(coat, "buckskin")) { g.n[E] = Black(); g.n[A] = Shown(0.5); g.n[Cream] = 1; }
             else if (Has(coat, "grulla")) { g.n[E] = Black(); g.n[A] = 0; g.n[Dun] = Shown(0.6); }
+            else if (Has(coat, "red dun")) { g.n[E] = 0; g.n[A] = Hidden(); g.n[Dun] = Shown(0.6); }
             else if (Has(coat, "dun")) { g.n[E] = Black(); g.n[A] = Shown(0.5); g.n[Dun] = Shown(0.6); }
             else if (Has(coat, "silver") || Has(coat, "chocolate")) { g.n[E] = Black(); g.n[A] = 0; g.n[Silver] = 1; }
             else if (Has(coat, "black")) { g.n[E] = Black(); g.n[A] = 0; }
@@ -132,10 +133,10 @@ namespace Backlog
             if (n[Gray] > 0) return new[] { "dapple gray", "gray", "white" };
             if (n[Leopard] > 0) return red ? new[] { "blanket", "leopard" } : bay ? new[] { "bay blanket", "leopard" } : new[] { "leopard" };
             if (n[Pinto] > 0) return red ? new[] { "pinto" } : bay ? new[] { "dark pinto", "pinto" } : new[] { "black pinto", "dark pinto", "pinto" };
-            if (n[Dun] > 0) return !red && !bay ? new[] { "grulla", "dun" } : new[] { "dun" };
+            if (n[Dun] > 0) return !red && !bay ? new[] { "grulla", "dun" } : red ? new[] { "red dun", "dun" } : new[] { "dun" };
             if (n[Cream] > 0 && red) return new[] { "palomino", "golden palomino" };
             if (n[Cream] > 0 && bay) return new[] { "buckskin" };
-            if (red) return new[] { "chestnut", "sorrel", "golden" };
+            if (red) return new[] { "chestnut", "sorrel", "golden", "dark chestnut", "light chestnut" };
             if (bay) return new[] { "bay", "dark bay", "brown" };
             if (n[Silver] > 0) return new[] { "silver dapple", "chocolate" };
             return new[] { "black" };
