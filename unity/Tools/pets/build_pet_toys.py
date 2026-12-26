@@ -51,7 +51,7 @@ def picture():
     tile("felt2", (188, 196, 70), (.6, 9))
     tile("rubber", (176, 44, 38), (5, 4), (.7, 2))
     tile("plush", (126, 122, 118), (.8, 10), (2.5, 6))
-    tile("leather", (112, 66, 36), (9, 8), (1.6, 4), (.6, 4))
+    tile("leather", (112, 66, 36), (12, 6), (2.2, 3), (.6, 3))
     t = tile("leather2", (96, 55, 30), (9, 7), (.7, 4))
     for k in (10, 117):                                                    # rows of stitches along both edges
         t[k - 1:k + 2][:, (np.arange(128) % 9) < 6] = (214, 190, 142)
@@ -81,8 +81,9 @@ class Part:
     def __init__(self, name):
         self.name, self.v, self.f, self.uv = name, [], [], []
 
-    def grid(self, tile, rows, closed=False, m=.03):
-        """Rows of points, joined into a skin; the tile lies once over the whole of it."""
+    def grid(self, tile, rows, closed=False, m=.03, rep=1):
+        """Rows of points, joined into a skin; the tile lies once over the whole of it, or goes round it rep times,
+        every other one mirrored so no edge shows (rep must divide the columns)."""
         u0, v0, u1, v1 = box(tile, m)
         s, R, C = len(self.v), len(rows), len(rows[0])
         for r in rows:
@@ -92,7 +93,9 @@ class Part:
                 k2 = (k + 1) % C
                 self.f.append((s + i * C + k, s + i * C + k2, s + (i + 1) * C + k2, s + (i + 1) * C + k))
                 n = C if closed else C - 1
-                self.uv.append([(u0 + (u1 - u0) * a / n, v0 + (v1 - v0) * b / (R - 1)) for a, b in ((k, i), (k + 1, i), (k + 1, i + 1), (k, i + 1))])
+                h = n // rep
+                u = [abs((a + h) % (2 * h) - h) / h if rep > 1 else a / n for a in (k, k + 1)]
+                self.uv.append([(u0 + (u1 - u0) * u[a - k], v0 + (v1 - v0) * b / (R - 1)) for a, b in ((k, i), (k + 1, i), (k + 1, i + 1), (k, i + 1))])
 
     def ball(self, tile, c, r, sq=(1, 1, 1), sides=20, rings=11):
         rows = []
@@ -165,15 +168,15 @@ def pouch():
     bulge = lambda t: 1 + .07 * math.sin(math.pi * min(1, t * 1.15))
     zz = lambda x, t: arch(x) * (1 - t) + .012 + (H - .012) * t
     rows = [[(x * W * bulge(t), y * L * bulge(t), zz(x * W, t)) for x, y in loop] for t in (0, .12, .3, .5, .7, .86, 1)]
-    p.grid("leather", rows, True)
-    p.grid("fleece", [[(x * W * q, y * L * q, zz(x * W, t)) for x, y in loop] for q, t in ((1.0, 1), (.93, .97), (.92, .5), (.91, .16))], True)
+    p.grid("leather", rows, True, rep=8)
+    p.grid("fleece", [[(x * W * q, y * L * q, zz(x * W, t)) for x, y in loop] for q, t in ((1.0, 1), (.93, .97), (.92, .5), (.91, .16))], True, rep=8)
     p.grid("fleece", [[(x * W * q, y * L * q, max(zz(x * W * q, .16), .03)) for x, y in loop] for q in (.91, .5, .01)], True)
     roll = []
     for i in range(9):
         a = 2 * math.pi * i / 8
         q = .965 + .10 * math.cos(a)
         roll.append([(x * W * q, y * L * q, H + .016 * math.sin(a)) for x, y in loop])
-    p.grid("fleece", roll, True)
+    p.grid("fleece", roll, True, rep=20)
     # the pad, a finger thick, hanging down both flanks
     xs = np.linspace(-.27, .27, 19)
     for dz, flip in ((.012, 1), (.002, -1)):
