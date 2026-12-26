@@ -897,6 +897,11 @@ namespace World.EditorTools
                     ("world-city-science-center", new Vector2(4172.0f, 3684.0f), new Vector2(4187.0f, 3708.0f), 2.4f),
                     ("world-city-fire-station", new Vector2(3220.0f, 3464.0f), new Vector2(3228.0f, 3491.0f), 2.4f),
                     ("world-city-art-gallery", new Vector2(3878.0f, 3538.0f), new Vector2(3894.0f, 3562.0f), 2.4f),
+                    ("world-city-tower-liberty", new Vector2(3372.0f, 3389.0f), new Vector2(3376.0f, 3368.0f), 2.4f),   // B1559: the street floors of five towers
+                    ("world-city-tower-harbor", new Vector2(3606.0f, 3459.0f), new Vector2(3598.0f, 3482.0f), 2.4f),
+                    ("world-city-tower-crown", new Vector2(3685.0f, 3386.0f), new Vector2(3670.0f, 3410.0f), 2.6f),
+                    ("world-city-tower-downtown", new Vector2(3456.0f, 3404.0f), new Vector2(3465.0f, 3383.0f), 2.4f),
+                    ("world-city-tower-riverside", new Vector2(2945.0f, 3386.0f), new Vector2(2932.0f, 3408.0f), 2.4f),
                     ("world-city-liberty-tower", new Vector2(3413.0f, 3475.0f), new Vector2(3376.0f, 3350.0f), 28.0f),
                     ("world-city-zoo", new Vector2(2673.0f, 3795.0f), new Vector2(2673.0f, 3905.0f), 14.0f),
                     ("world-city-horse-plaza", new Vector2(3154.0f, 3105.0f), new Vector2(3154.0f, 3054.0f), 2.0f),
