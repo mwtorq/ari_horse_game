@@ -6659,8 +6659,23 @@ def lm_convention_in(m):
             m.box("g_black", (bx, by + 1.6, 3.05), (5.0, 0.14, 0.5))               # the name fascia
             text(m, ("NORTH FARM", "SADDLE CO", "HAYWORKS", "TACK & CO", "EQUINE VET", "OAT MILL", "STABLE TECH",
                      "HOOF CARE", "RIDE WEAR", "FEED LAB", "BARN BUILD", "GROOM PRO")[i * 3 + j], bx, by + 1.52, 3.05, 0.26, "t_white", depth=0.02)
-            m.cyl("t_iron", (bx + 2.2, by - 1.2, 0.0), 0.03, 1.6, sides=6)          # a roll-up banner
-            m.box(panel[(i + j + 4) % 6], (bx + 2.2, by - 1.17, 1.15), (0.8, 0.02, 1.9))
+            m.box("t_steel", (bx + 2.2, by - 1.17, 0.05), (0.86, 0.22, 0.07))       # a roll-up banner in its steel foot
+            m.cyl("t_steel", (bx + 2.2, by - 1.13, 0.05), 0.015, 2.05, sides=8)
+            m.box("t_white", (bx + 2.2, by - 1.17, 1.09), (0.8, 0.02, 2.0))
+            m.box(panel[(i + j + 4) % 6], (bx + 2.2, by - 1.185, 1.75), (0.8, 0.012, 0.66))
+            m.box("t_sign", (bx + 2.2, by - 1.185, 1.05), (0.62, 0.012, 0.5))
+            for q in range(4):
+                m.box("t_iron", (bx + 2.2, by - 1.185, 0.7 - q * 0.1), (0.6 - 0.2 * (q == 3), 0.012, 0.035))
+            m.box(panel[(i + j + 2) % 6], (bx, by - 0.815, 0.4), (2.04, 0.02, 0.72))      # the table's cloth, leaflets, a sample
+            for sx in (-1, 1):
+                m.box(panel[(i + j + 2) % 6], (bx + sx * 1.02, by - 0.4, 0.4), (0.02, 0.82, 0.72))
+            for q in range(4):
+                m.box(("t_white", "g_cream", "t_blue", "t_white")[q], (bx - 0.75 + q * 0.27, by - 0.5, 0.775 + 0.01 * (q % 3)), (0.2, 0.28, 0.03 + 0.02 * (q % 3)))
+            m.cyl("t_steel", (bx + 0.6, by - 0.4, 0.76), 0.13, 0.2, sides=16, r1=0.17)
+            for q in range(5):
+                ball(m, ("t_red", "t_green")[(i + j) % 2], bx + 0.6 + 0.09 * math.cos(q * 1.26), by - 0.4 + 0.09 * math.sin(q * 1.26), 0.98, 0.055, sides=8)
+            for q in (-0.5, 0.45):                                                  # two chairs for the exhibitors
+                chair(m, bx + q, by + 0.55, 0.012, rot=0.0, mat="t_wood")
     for y in (-8.0, 2.0, 12.0):                                    # lighting trusses with spot lamps
         m.box("t_iron", (0, y, 9.6), (44.0, 0.4, 0.4))
         for x in range(-20, 21, 5):
@@ -7379,9 +7394,9 @@ def lm_equestrian_in(m):
 def lm_stadium_in(m):
     _BBASE(m, 134, 134, "c_concrete")
     m.cyl("t_green", (0, 0, 0.0), 34.0, 0.12, sides=48)
-    for k in range(5):                                             # the white lines of the pitch
-        m.box("t_white", (0, -24 + 12 * k, 0.13), (40, 0.25, 0.02))
-    m.box("t_white", (0, 0, 0.13), (0.25, 50, 0.02))
+    m.box("t_white", (0, 0, 0.13), (40, 0.18, 0.02))               # the halfway line and the touchlines
+    for sx in (-1, 1):
+        m.box("t_white", (sx * 20.0, 0, 0.13), (0.18, 52.18, 0.02))
     # two tunnels through the stands (B760: walk onto the pitch), south toward the street and north
     G = [(-math.pi / 2, 0.075), (math.pi / 2, 0.075)]
     _RING(m, "c_concrete", (0, 0, 0), 37.0, 62.0, 0.0, 3.0, gap=G[0], segs=48)
@@ -7429,10 +7444,33 @@ def lm_stadium_in(m):
     # on the pitch: goals, team benches, a scoreboard
     for sy in (-1, 1):
         y = sy * 26.0
-        m.box("t_white", (0, y, 2.3), (7.4, 0.12, 0.12))
-        for sx in (-1, 1):
-            m.box("t_white", (sx * 3.7, y, 1.2), (0.12, 0.12, 2.4))
-        m.box("t_white", (0, y + sy * 1.0, 1.2), (7.4, 0.02, 2.4))
+        rod(m, "t_white", (-3.72, y, 2.44), (3.72, y, 2.44), 0.06, sides=12)      # B1521: round posts and a real net (it
+        for sx in (-1, 1):                                                       # was one blank white sheet)
+            rod(m, "t_white", (sx * 3.66, y, 0.1), (sx * 3.66, y, 2.44), 0.06, sides=12)
+            rod(m, "t_steel", (sx * 3.66, y, 2.44), (sx * 3.66, y + sy * 0.9, 2.4), 0.03, sides=8)
+            rod(m, "t_steel", (sx * 3.66, y + sy * 0.9, 2.4), (sx * 3.66, y + sy * 1.9, 0.14), 0.03, sides=8)
+            rod(m, "t_steel", (sx * 3.66, y, 0.14), (sx * 3.66, y + sy * 1.9, 0.14), 0.03, sides=8)
+            for k in range(1, 8):                                                # the side nets
+                u = k / 8
+                m.beam("t_white", (sx * 3.66, y + sy * 1.9 * u, 0.14), (sx * 3.66, y + sy * 1.9 * u, 2.42 if u < 0.47 else 2.4 - (u * 1.9 - 0.9) * 2.26), 0.014)
+                zz = 0.14 + 2.26 * u
+                m.beam("t_white", (sx * 3.66, y, zz), (sx * 3.66, y + sy * (1.9 - 1.0 * u), zz), 0.014)
+        rod(m, "t_steel", (-3.66, y + sy * 1.9, 0.14), (3.66, y + sy * 1.9, 0.14), 0.03, sides=8)
+        for k in range(1, 25):                                                   # over the top and down the back
+            xx = -3.66 + 7.32 * k / 25
+            m.beam("t_white", (xx, y, 2.42), (xx, y + sy * 0.9, 2.4), 0.014)
+            m.beam("t_white", (xx, y + sy * 0.9, 2.4), (xx, y + sy * 1.9, 0.14), 0.014)
+        for k in range(12):
+            yy, zz = (y + sy * 0.3 * k, 2.42) if k < 4 else (y + sy * (0.9 + (k - 3) / 8.5), 2.4 - 2.26 * (k - 3) / 8.5)
+            m.beam("t_white", (-3.66, yy, zz), (3.66, yy, zz), 0.014)
+        for bw, bd in ((20.0, 8.0), (11.0, 3.4)):                                # the goal areas marked on the turf
+            m.box("t_white", (0, y - sy * bd, 0.13), (bw, 0.18, 0.02))
+            for sx in (-1, 1):
+                m.box("t_white", (sx * bw / 2, y - sy * bd / 2, 0.13), (0.18, bd, 0.02))
+        m.box("t_white", (0, y, 0.13), (40, 0.18, 0.02))
+    for k in range(48):                                                          # the center circle
+        a, b = 2 * math.pi * k / 48, 2 * math.pi * (k + 1) / 48
+        m.beam("t_white", (7 * math.cos(a), 7 * math.sin(a), 0.13), (7 * math.cos(b), 7 * math.sin(b), 0.13), 0.18, 0.02)
     for sx in (-1, 1):
         m.box("t_blue" if sx < 0 else "t_red", (sx * 6.0, 33.0, 0.5), (6.0, 0.6, 1.0))
         m.box("t_pane", (sx * 6.0, 33.4, 1.6), (6.0, 0.05, 1.2))
@@ -8611,6 +8649,64 @@ def old_town_in(m):
 
 
 
+def _market_crate(m, x, y, z, word, k, sg, cols):
+    """What one tipped crate on a market stall holds (B1522: every stall sold the same colored drums): round fruit and
+    vegetables, cheese wheels, loaves, fish on ice, honey jars, eggs, sacks of spice, cuts of meat, or pots of flowers."""
+    c = lambda q: cols[q % len(cols)]
+    if word in ("FRUIT", "VEG", "EGGS"):
+        rr = {"FRUIT": 0.115, "VEG": 0.125, "EGGS": 0.075}[word]
+        nx, ny = (4, 3) if word != "EGGS" else (6, 4)
+        for q in range(nx * ny):
+            ball(m, c(k) if word != "EGGS" else c(q // nx), x - 0.38 + 0.76 * (q % nx) / (nx - 1), y - 0.28 + 0.56 * (q // nx) / (ny - 1), z + rr * 0.8, rr, sides=8)
+        if word != "EGGS":
+            for q in range(4):
+                ball(m, c(k), x - 0.22 + 0.44 * (q % 2), y - 0.13 + 0.26 * (q // 2), z + rr * 2.2, rr, sides=8)
+    elif word == "CHEESE":
+        for q in range(4):
+            xx, yy = x - 0.22 + 0.44 * (q % 2), y - 0.2 + 0.4 * (q // 2)
+            for t in range(1 + (q + k) % 3):
+                m.cyl(c(q + t), (xx, yy, z + t * 0.105), 0.19, 0.1, sides=16)
+    elif word == "BREAD":
+        for q in range(5):
+            xx, e = x - 0.36 + 0.18 * q, 0.32 if k % 2 else 0.2
+            rod(m, c(q % 2), (xx, y, z + 0.07), (xx, y + e, z + 0.07), 0.085, 0.035, sides=10)
+            rod(m, c(q % 2), (xx, y, z + 0.07), (xx, y - e, z + 0.07), 0.085, 0.035, sides=10)
+    elif word == "FISH":
+        m.box("t_white", (x, y, z + 0.03), (0.94, 0.84, 0.08))                    # crushed ice
+        for q in range(4):
+            xx, yy = x - 0.33 + 0.22 * q, y - 0.05
+            rod(m, "t_steel", (xx, yy, z + 0.1), (xx, yy + 0.22, z + 0.1), 0.065, 0.02, sides=10)
+            rod(m, "t_steel", (xx, yy, z + 0.1), (xx, yy - 0.3, z + 0.1), 0.065, 0.018, sides=10)
+            m.box("t_wall_gray", (xx, yy - 0.34, z + 0.1), (0.13, 0.1, 0.015))
+    elif word == "HONEY":
+        for q in range(12):
+            xx, yy = x - 0.36 + 0.24 * (q % 4), y - 0.26 + 0.26 * (q // 4)
+            m.cyl(("g_orange", "t_petal", "g_clay")[(q + k) % 3], (xx, yy, z), 0.075, 0.17, sides=12)
+            m.cyl("t_white", (xx, yy, z + 0.17), 0.078, 0.03, sides=12)
+    elif word == "SPICES":
+        for q in range(4):
+            xx, yy = x - 0.22 + 0.44 * (q % 2), y - 0.2 + 0.4 * (q // 2)
+            m.cyl("g_tan", (xx, yy, z), 0.16, 0.18, sides=14, r1=0.19)
+            m.cyl(c(q + k), (xx, yy, z + 0.17), 0.175, 0.13, sides=14, r1=0.02)
+    elif word == "MEAT":
+        for q in range(4):
+            if k % 2:
+                rod(m, "g_leather", (x - 0.36, y - 0.27 + 0.18 * q, z + 0.05), (x + 0.36, y - 0.27 + 0.18 * q, z + 0.05), 0.05, sides=10)
+            else:
+                m.box("t_red", (x - 0.3 + 0.2 * q, y, z + 0.05), (0.13, 0.55, 0.1))
+                m.box("g_cream", (x - 0.235 + 0.2 * q, y, z + 0.05), (0.02, 0.55, 0.102))
+    else:                                                                         # flowers: tin pots of leaves and blooms
+        for q in range(2):
+            xx = x - 0.24 + 0.48 * q
+            m.cyl("t_steel", (xx, y, z), 0.15, 0.26, sides=14, r1=0.18)
+            fronds(m, xx, y, z + 0.22, 0.34, tiers=((7, 40, 0.9),))
+            for t in range(6):
+                a = t * 1.05 + q
+                ball(m, c(k + t % 2), xx + 0.14 * math.cos(a), y + 0.14 * math.sin(a), z + 0.52 + 0.05 * (t % 3), 0.065, sides=8)
+                m.beam("g_leaf", (xx + 0.05 * math.cos(a), y + 0.05 * math.sin(a), z + 0.24),
+                       (xx + 0.14 * math.cos(a), y + 0.14 * math.sin(a), z + 0.5 + 0.05 * (t % 3)), 0.014)
+
+
 @landmark("LmMarketHall", "Market Hall")
 def lm_markethall_in(m):
     m.box("t_cobble", (0, 0, 0.02), (50, 30, 0.04))
@@ -8628,11 +8724,11 @@ def lm_markethall_in(m):
     # a bakery stall, and a cafe corner with tables under the glass roof
     cols = ["t_red", "t_green", "t_canvas", "t_blue"]
     names = ["FRUIT", "VEG", "FLOWERS", "CHEESE", "BREAD", "FISH", "HONEY", "EGGS", "SPICES", "MEAT"]
-    goods = (("g_orange", "g_leaf", "g_gold", "t_red"), ("t_green", "g_leaf", "g_orange", "t_wood"),
-             ("t_red", "t_plaster_rose", "g_gold", "t_white"), ("g_gold", "t_white", "g_gold", "g_orange"),
-             ("t_wood", "g_tan", "t_wood", "g_gold"), ("t_wall_gray", "t_white", "t_blue", "t_wall_gray"),
-             ("g_gold", "g_orange", "g_gold", "g_clay"), ("t_white", "g_tan", "t_white", "g_tan"),
-             ("t_red", "g_orange", "g_clay", "g_gold"), ("t_red", "t_plaster_rose", "t_red", "t_white"))
+    goods = (("g_orange", "g_leaf", "t_petal", "t_red"), ("t_green", "g_leaf", "g_orange", "g_tan"),
+             ("t_red", "t_plaster_rose", "t_petal", "t_white"), ("t_petal", "t_white", "t_petal", "g_orange"),
+             ("t_wood", "g_tan", "t_wood", "t_petal"), ("t_wall_gray", "t_white", "t_blue", "t_wall_gray"),
+             ("t_petal", "g_orange", "t_petal", "g_clay"), ("t_white", "g_tan", "t_white", "g_tan"),
+             ("t_red", "g_orange", "g_clay", "t_petal"), ("t_red", "t_plaster_rose", "t_red", "t_white"))
     n = 0
     for i, x in enumerate(range(-20, 21, 8)):
         for j, y in enumerate((-7, 7)):
@@ -8640,17 +8736,21 @@ def lm_markethall_in(m):
                 continue
             sg = -1 if y < 0 else 1
             m.box("t_wood", (x, y, 0.5), (5, 2.2, 1.0))
-            m.box(cols[(i + j) % 4], (x, y, 2.6), (5.4, 2.8, 0.1), rot=(math.radians(10 if y < 0 else -10), 0, 0))
+            tip = math.radians(10 if y < 0 else -10)
+            for q in range(9):                                      # a striped canvas awning with a hanging edge
+                mt = cols[(i + j) % 4] if q % 2 == 0 or cols[(i + j) % 4] == "t_canvas" and q % 4 == 1 else "t_white"
+                if cols[(i + j) % 4] == "t_canvas":
+                    mt = ("t_canvas", "g_orange")[q % 2]
+                m.box(mt, (x - 2.4 + 0.6 * q, y, 2.6), (0.6, 2.8, 0.05), rot=(tip, 0, 0))
+                m.box(mt, (x - 2.4 + 0.6 * q, y - sg * 1.38, 2.6 - 0.24 - 0.1), (0.58, 0.03, 0.22 + 0.05 * (q % 2)))
             g = goods[n % len(goods)]
             for k in range(4):                                      # crates of goods, tipped toward the aisle
                 m.box("t_wood_old", (x - 1.8 + 1.2 * k, y - sg * 0.35, 1.08), (1.0, 0.9, 0.16))
-                for q in range(6):
-                    m.cyl(g[(k + q) % 4], (x - 2.15 + 1.2 * k + (q % 3) * 0.33, y - sg * 0.35 + (q // 3 - 0.5) * 0.36, 1.18),
-                          0.13, 0.16, sides=8)
+                _market_crate(m, x - 1.8 + 1.2 * k, y - sg * 0.35, 1.16, names[n % len(names)], k, sg, g)
             m.cyl("t_wood", (x - 2.4, y + sg * 1.2, 0), 0.06, 2.6, sides=6)
             m.cyl("t_wood", (x + 2.4, y + sg * 1.2, 0), 0.06, 2.6, sides=6)
-            m.box("t_white", (x, y - sg * 1.25, 2.2), (2.6, 0.05, 0.5))     # the stall's name board
-            text(m, names[n % len(names)], x, y - sg * 1.28, 2.2, 0.3, "g_black", depth=0.02)
+            m.box("t_wood_old", (x, y - sg * 1.25, 1.98), (2.6, 0.05, 0.42))     # the stall's name board
+            text(m, names[n % len(names)], x, y - sg * 1.28, 1.98, 0.26, "t_white", depth=0.02)
             m.box("t_iron", (x + 1.8, y + sg * 0.5, 1.15), (0.5, 0.35, 0.3))  # scales
             m.cyl("t_iron", (x + 1.8, y + sg * 0.5, 1.3), 0.22, 0.03, sides=12)
             for k in range(3):                                      # crates stacked behind
