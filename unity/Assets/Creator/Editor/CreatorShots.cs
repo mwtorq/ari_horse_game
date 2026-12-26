@@ -62,6 +62,13 @@ namespace Creator.EditorTools
                     cam.transform.position = t.position + t.forward * 3.6f + Vector3.up * 1.9f + t.right * 0.7f;
                     cam.transform.LookAt(t.position + Vector3.up * 1.7f);
                     Render(cam, Path.Combine(dir, $"creator-rider-{i + 1}-front.png"), 1280, 720);
+                    // The shirt in the saddle: the collar and buttons close up, from the front and the side.
+                    cam.transform.position = t.position + t.forward * 1.5f + Vector3.up * 2.35f + t.right * 0.5f;
+                    cam.transform.LookAt(t.position + Vector3.up * 2.15f);
+                    Render(cam, Path.Combine(dir, $"creator-rider-{i + 1}-shirt.png"), 1280, 720);
+                    cam.transform.position = t.position + t.right * 1.5f + Vector3.up * 2.35f + t.forward * 0.6f;
+                    cam.transform.LookAt(t.position + Vector3.up * 2.15f);
+                    Render(cam, Path.Combine(dir, $"creator-rider-{i + 1}-shirt-side.png"), 1280, 720);
                     look.Player.SeatRider(null);
                 }
                 cam.fieldOfView = 38f;
@@ -189,6 +196,12 @@ namespace Creator.EditorTools
                 Dress(look, st, $"sex=boy skin=white hair=prettyShort hairColor=brown shirt={shirt} pants=westernJeans shoes=longWesternBoots");
                 View($"collar-{shirt}", 0f, 1.45f, 1.1f);
                 View($"collar-{shirt}-side", 50f, 1.45f, 1.1f);
+            }
+            foreach (string shirt in new[] { "redPlaid", "bluePlaid", "whiteShowShirt", "navyShowCoat" })
+            {
+                Dress(look, st, $"sex=girl skin=white hair=ponytail hairColor=brown shirt={shirt} pants=westernJeans shoes=longWesternBoots");
+                View($"buttons-{shirt}", 0f, 1.3f, 1.4f);
+                View($"buttons-{shirt}-side", 40f, 1.3f, 1.4f);
             }
             foreach (var k in new[] { "sex", "skin", "hair", "hairColor", "shirt", "pants", "shoes" }) CreatorLook.Set(k, "");
         }

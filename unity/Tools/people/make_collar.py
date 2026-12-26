@@ -2,7 +2,8 @@
 
 The free shirt model of the boy is a plain round-neck top, so his plaid shirts read as pajamas. This shapes a real
 shirt collar (a band round the neck with the leaf folded over it), a sewn strip down the front and its buttons, to lie
-on that model, and writes them to People/Data/boy_collar.json. RiderClothes.cs puts them on the rider when the people
+on that model, and writes them to People/Data/boy_collar.json; and real buttons for the girl's shirts, whose model only
+had them painted on, to girl_buttons.json. RiderClothes.cs puts them on the rider when the people
 are built, moving with the nearest cloth of the shirt.
 
 Points are in meters in the figure's rest pose: x across, y toward the back, z up.
@@ -115,6 +116,52 @@ class Mesh:
 def ease(x):
     x = np.clip(x, 0, 1)
     return x * x * (3 - 2 * x)
+
+
+def button(buttons, c, n, r=0.0056):
+    """Adds a round button with a raised rim at c, facing n."""
+    n = n / np.linalg.norm(n); a = np.cross(n, [0, 0, 1.0]); a /= np.linalg.norm(a); b = np.cross(a, n)
+    K = 14
+    rings = [(1, -0.0005), (1, 0.0013), (0.86, 0.0021), (0.7, 0.0015), (0.0, 0.0014)]
+    v = [c + n * h + r * s * (np.cos(q) * a + np.sin(q) * b) for s, h in rings for q in np.arange(K) * 2 * np.pi / K]
+    t = [x for i in range(len(rings) - 1) for k in range(K) for x in
+         ((i * K + k, i * K + (k + 1) % K, (i + 1) * K + k), (i * K + (k + 1) % K, (i + 1) * K + (k + 1) % K, (i + 1) * K + k))]
+    v, t = np.array(v), np.array(t)
+    f = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
+    if (f @ n).sum() < 0:
+        t = t[:, ::-1]
+    buttons.add(v, np.full((len(v), 2), 0.5), t)
+
+
+# The girl's shirt model has a collar and an open front of its own, but its buttons were only painted on. Where they
+# were, on the shirt's texture (u, v), top to bottom.
+GIRL_BUTTONS = [(0.1215, 0.2317), (0.1209, 0.2), (0.1226, 0.1708), (0.1226, 0.1386), (0.1242, 0.1071), (0.1244, 0.0744)]
+
+
+def girl(people):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=os.path.join(people, 'Art', 'Models', 'Rider_F.fbx'))
+    shirt = bpy.data.objects['Shirt_Button']
+    P, T, _ = lifted_shirt(shirt)
+    uvs = shirt.data.uv_layers[0].data
+    faces = [(f.loop_indices[0], f.loop_indices[k - 1], f.loop_indices[k]) for f in shirt.data.polygons for k in range(2, len(f.loop_indices))]
+    buttons = Mesh()
+    for u, v in GIRL_BUTTONS:
+        for loops, t in zip(faces, T):
+            a, b, c = (np.array(uvs[l].uv) for l in loops)
+            M = np.array([b - a, c - a]).T
+            if abs(np.linalg.det(M)) < 1e-12:
+                continue
+            x, y = np.linalg.solve(M, np.array([u, v]) - a)
+            if min(x, y, 1 - x - y) < 0:
+                continue
+            p, q, r = P[t]
+            n = np.cross(q - p, r - p); n /= np.linalg.norm(n)
+            button(buttons, p + x * (q - p) + y * (r - p), n if n[1] < 0 else -n, 0.0052)
+            break
+        else:
+            raise SystemExit(f'no cloth at {u}, {v}')
+    return {'buttons': buttons.out()}
 
 
 def build(people):
@@ -267,26 +314,13 @@ def build(people):
     buttons = Mesh()
     zs = np.array([z for z, _ in hits]); ys = G[:, C // 2]
 
-    def button(c, n, r=0.0056):
-        n = n / np.linalg.norm(n); a = np.cross(n, [0, 0, 1.0]); a /= np.linalg.norm(a); b = np.cross(a, n)
-        K = 14
-        rings = [(1, -0.0005), (1, 0.0013), (0.86, 0.0021), (0.7, 0.0015), (0.0, 0.0014)]
-        v = [c + n * h + r * s * (np.cos(q) * a + np.sin(q) * b) for s, h in rings for q in np.arange(K) * 2 * np.pi / K]
-        t = [x for i in range(len(rings) - 1) for k in range(K) for x in
-             ((i * K + k, i * K + (k + 1) % K, (i + 1) * K + k), (i * K + (k + 1) % K, (i + 1) * K + (k + 1) % K, (i + 1) * K + k))]
-        v, t = np.array(v), np.array(t)
-        f = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
-        if (f @ n).sum() < 0:
-            t = t[:, ::-1]
-        buttons.add(v, np.full((len(v), 2), 0.5), t)
-
     for z in np.arange(zs[0] - 0.05, lowest + 0.05, -0.085):
         c = np.array([np.interp(-z, -zs, ys[:, k]) for k in range(3)])
         e = np.array([np.interp(-z + 0.02, -zs, ys[:, k]) for k in range(3)]) - np.array([np.interp(-z - 0.02, -zs, ys[:, k]) for k in range(3)])
         n = np.cross(e, [1.0, 0, 0]); n = n if n[1] < 0 else -n
-        button(c, n)
+        button(buttons, c, n)
     b = (band[2, 0] + band[3, 0]) / 2
-    button(b + [0, -0.0005, 0], np.array([0, -1.0, 0.15]), 0.005)
+    button(buttons, b + [0, -0.0005, 0], np.array([0, -1.0, 0.15]), 0.005)
     return {'trim': trim.out(), 'buttons': buttons.out()}
 
 
@@ -314,7 +348,7 @@ def free_patch(people):
 
 if __name__ == '__main__':
     people = sys.argv[1]
-    data = build(people)
-    with open(os.path.join(people, 'Data', 'boy_collar.json'), 'w') as f:
-        json.dump(data, f, separators=(',', ':'))
-    print({k: (len(v['v']) // 3, len(v['t']) // 3) for k, v in data.items()})
+    for name, data in (('boy_collar', build(people)), ('girl_buttons', girl(people))):
+        with open(os.path.join(people, 'Data', name + '.json'), 'w') as f:
+            json.dump(data, f, separators=(',', ':'))
+        print(name, {k: (len(v['v']) // 3, len(v['t']) // 3) for k, v in data.items()})
