@@ -660,7 +660,8 @@ namespace Style
                         m.SetFloat(Cutoff, keep.cutoff * LeafCutoffGain);
                     }
                 }
-                if (m.name.StartsWith("Town_m_kelp") && m.HasProperty(BaseColor))
+                if (m.name.StartsWith("Town_m_kelpleaf") || m.name.StartsWith("Town_m_reef")) { }     // their textures already hold the plant's own color
+                else if (m.name.StartsWith("Town_m_kelp") && m.HasProperty(BaseColor))
                 {
                     // Kelp as it grows: olive and golden brown, not grass green, so the sea city's forests read as
                     // real kelp with the sunlight playing through them.

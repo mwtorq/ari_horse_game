@@ -4,7 +4,7 @@ Run (pip bpy works):  python3 -I build_mer_life.py -- <world_art_dir> [--preview
 
 They replace the first coral (jagged pipes) and kelp (flat ribbons) of build_town_art.py, in the same places and at the
 same size, so make_world.py's layout stays as it is. The dive reefs' own plants are in Tools/blender/build_dive.py; these
-share their textures through Assets/World/Editor/WorldTown.cs (m_reef_rose, m_reef_ochre, m_brain, m_reefrock, m_kelpleaf, m_stipe).
+share their textures through Assets/World/Editor/WorldTown.cs (m_reef_rose, m_reef_ochre, m_brain, m_reefrock, m_kelpleaf, m_kelpstem).
 """
 import bpy
 import bmesh
@@ -19,7 +19,7 @@ PREVIEW = argv.pop(argv.index("--preview") + 1) if "--preview" in argv else None
 MODELS = os.path.join(argv[0], "Models", "Town")
 TEX = os.path.join(argv[0], "..", "..", "Economy", "Art", "Textures")
 LOOK = {"m_reef_rose": ("dive_reef", (0.92, 0.45, 0.42)), "m_reef_ochre": ("dive_reef", (0.86, 0.62, 0.32)), "m_brain": ("dive_brain", (0.60, 0.64, 0.42)),
-        "m_reefrock": ("dive_rock", (1, 1, 1)), "m_kelpleaf": ("dive_weed", (1.3, 0.92, 0.42)), "m_stipe": (None, (0.30, 0.27, 0.10))}
+        "m_reefrock": ("dive_rock", (1, 1, 1)), "m_kelpleaf": ("dive_weed", (1.3, 0.92, 0.42)), "m_kelpstem": (None, (0.30, 0.27, 0.10))}
 
 
 def grid(bm, P, UV, wrap=False, tip=None):
@@ -179,7 +179,7 @@ def kelp():
             grid(leaves, P, UV)
             z += r.uniform(0.27, 0.40) * (1.25 - 0.45 * t)
             k += 1
-    return join([obj(leaves, "m_kelpleaf", closed=False), obj(stems, "m_stipe")], "Kelp")
+    return join([obj(leaves, "m_kelpleaf", closed=False), obj(stems, "m_kelpstem")], "Kelp")
 
 
 def export(o):
