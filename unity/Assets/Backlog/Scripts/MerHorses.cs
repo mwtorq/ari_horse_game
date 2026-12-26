@@ -335,9 +335,10 @@ namespace Backlog
             // The blades spread to the horse's left and right and arch over, so from behind the whole fan shows
             // instead of its thin edge (Dec 25).
             // Its root starts a little inside the croup, so it grows out of the body and doesn't sit on it like a cap (Dec 25).
+            // Cross(right, along) is up: the other order is down, and the fan then arched upward and showed only its edge (B1314).
             var fluke = Part("MerFluke", FlukeMesh(0.86f * k), FinMat(baseMat, fin));
             fluke.GetComponent<MeshRenderer>().sharedMaterials = new[] { FinMat(baseMat, fin), BladeMat(baseMat, fin) };   // the stalk is solid, the blades let light through
-            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP - along * (0.06f * k), Quaternion.LookRotation(along, Vector3.Cross(along, h.transform.right).normalized), Vector3.one));
+            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP - along * (0.06f * k), Quaternion.LookRotation(along, Vector3.Cross(h.transform.right, along).normalized), Vector3.one));
             if (Application.isPlaying) fluke.gameObject.AddComponent<MerFlukeSway>().body = h.transform;   // beats as it moves
             if (Application.isPlaying && h.GetComponent<MerManeDrift>() == null) h.gameObject.AddComponent<MerManeDrift>();   // mane drifts in the current
             if (h.GetComponent<MerSwimPose>() == null) h.gameObject.AddComponent<MerSwimPose>();   // legs tuck when it swims
