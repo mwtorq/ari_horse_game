@@ -114,11 +114,11 @@ namespace Ranch
         /// <summary>Show grounds hours: rounds start from 8 AM and finish by 8 PM (B542).</summary>
         public const float ShowOpen = 8f, ShowClose = 20f;
 
-        public static bool HostButton(string role, Rect at, string startText, GUIStyle style, Vector3 from, out string said)
+        public static bool HostButton(string role, Rect at, string startText, GUIStyle style, Vector3 from, out string said, float hours = ShowHours)
         {
             said = null;
             // Nothing starts that cannot finish before midnight (B533).
-            string late = RanchClock.TooLate(ShowHours) ?? RanchClock.ClosedLine(ShowOpen, ShowClose, ShowHours);
+            string late = RanchClock.TooLate(hours) ?? RanchClock.ClosedLine(ShowOpen, ShowClose, hours);
             if (late != null)
             {
                 bool morning = RanchClock.Instance != null && RanchClock.Instance.hour < ShowOpen;

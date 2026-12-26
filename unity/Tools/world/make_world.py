@@ -3047,14 +3047,9 @@ for k_ in range(8):
     put("HayStack", *local(Fg, fy_, -70 + 20 * k_, -55), r=float(rng_cp.uniform(0, 360)), col=1)
 board("County Fairground", *ROADS[24]["pts"][0], Fg)
 COUNTRY_PLACES.append(("County Fairground", Fg[0], Fg[1], 0))
+# The course itself is stood at scene build (B1690: WorldTown.CrossCountry.cs, from CrossCountryLayout.cs), not from here.
 Xc = P["xc"]
-for k_ in range(12):
-    th_ = 2 * math.pi * k_ / 12
-    x_, z_ = Xc[0] + 230 * math.cos(th_) + rng_cp.uniform(-25, 25), Xc[1] + 160 * math.sin(th_) + rng_cp.uniform(-25, 25)
-    i_, j_ = int((z_ + HALF) / D), int((x_ + HALF) / D)
-    if road_d[i_, j_] < 12 or slope[i_, j_] > 12:
-        continue
-    put("XcLog" if k_ % 3 else "XcBrush", x_, z_, r=math.degrees(-th_), col=2)
+rng_cp.uniform(size=24)     # the draws of the 12 plain fences that stood here, so everything after keeps its place
 COUNTRY_PLACES.append(("Cross-Country Course", Xc[0], Xc[1], 0))
 # Hill country (B678): the orchard below the east road and the lookout tower on the high round hill.
 COUNTRY_PLACES.append(("Hill Country", P["hills"][0], P["hills"][1], 700.0))
