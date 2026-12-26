@@ -182,6 +182,8 @@ namespace Ranch
             Place(d, 0f);
             air = d.airborne ? 1f : 0f; swim = d.swimming ? 1f : 0f; seated = d.sitting ? 1f : 0f; land = 0f; stroke = strokeAt;
             holdL = d.holdL ? 1f : 0f; holdR = d.holdR ? 1f : 0f;
+            // A clip sampled in the editor carries its own travel; in the game the figure stays over its feet.
+            if (ready && !d.sitting && !d.swimming) fig.position += Vector3.ProjectOnPlane(d.feet - hips.position, Vector3.up);
             if (ready) Apply(d, 0f);
             Draw(d.camera > 0.62f);
         }
@@ -218,8 +220,37 @@ namespace Ranch
             }
             holdL = Mathf.MoveTowards(holdL, d.holdL ? 1f : 0f, dt * 5f);
             holdR = Mathf.MoveTowards(holdR, d.holdR ? 1f : 0f, dt * 5f);
-            if (holdL > 0.001f && d.holdL) Limb(armL, foreL, handL, Vector3.Lerp(handL.position, d.handL, holdL), -fwd - right * 0.4f - Vector3.up * 0.5f);
-            if (holdR > 0.001f && d.holdR) Limb(armR, foreR, handR, Vector3.Lerp(handR.position, d.handR, holdR), -fwd + right * 0.4f - Vector3.up * 0.5f);
+            if (holdL > 0.001f && d.holdL) Hold(true, d.handL, holdL, !d.holdR);
+            if (holdR > 0.001f && d.holdR) Hold(false, d.handR, holdR, !d.holdL);
+        }
+
+        /// <summary>A hand on a handle: the wrist stops a hand's half short of it, the palm lies on it (from above on a bar
+        /// at the waist, from the side on a handle lower down or a hose), and the fingers close round it.</summary>
+        void Hold(bool left, Vector3 grip, float w, bool alone)
+        {
+            Vector3 outward = left ? -fig.right : fig.right, elbow = -fig.forward + outward * 0.4f - Vector3.up * 0.5f;
+            Transform arm = left ? armL : armR, fore = left ? foreL : foreR, hand = left ? handL : handR;
+            float above = alone ? 0f : Mathf.InverseLerp(0.8f, 0.95f, grip.y - fig.position.y);
+            Vector3 palm = Vector3.Slerp(-outward, Vector3.down, above).normalized, free = hand.position;
+            Limb(arm, fore, hand, Vector3.Lerp(free, grip, w), elbow);
+            Vector3 along = (hand.position - fore.position).normalized;
+            Limb(arm, fore, hand, Vector3.Lerp(free, grip - along * 0.085f - palm * 0.03f, w), elbow);
+            Paddle(left, palm, w);
+            Transform index = Bone(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
+            if (index == null || index.childCount == 0) return;
+            Vector3 axis = Vector3.Cross(index.GetChild(0).position - index.position, palm);
+            if (axis.sqrMagnitude < 1e-10f) return;
+            axis.Normalize();
+            foreach (var first in new[] { index, Bone(left ? HumanBodyBones.LeftMiddleProximal : HumanBodyBones.RightMiddleProximal),
+                Bone(left ? HumanBodyBones.LeftRingProximal : HumanBodyBones.RightRingProximal), Bone(left ? HumanBodyBones.LeftLittleProximal : HumanBodyBones.RightLittleProximal) })
+            {
+                var joint = first;
+                for (int k = 0; k < 3 && joint != null; k++)
+                {
+                    Bend(joint, (k == 0 ? 58f : k == 1 ? 72f : 38f) * w, axis);
+                    joint = joint.childCount > 0 ? joint.GetChild(0) : null;
+                }
+            }
         }
 
         /// <summary>Hips on the seat, feet on the floor (or hanging, on a high stool).</summary>
