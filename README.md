@@ -1485,6 +1485,11 @@ Use those only for testing a branch.
     - Each vein is a cluster: a few large gems with small gems and milky quartz round them on a bed of rock.
     - A vein is worked out for two game days, then refills.
   - Seven more ore rocks lie in the mine yard (they used to sit 850 m away, at the mine's old spot from before the world grew).
+- **The Old Quarry** can be explored on foot or on horseback, from the bottom of its pit to its highest bench.
+  - A ramp winds twice round the wall of a pit 72 ft deep, past a bench half way down, under a timber derrick.
+  - Three haul ramps climb the stepped rock face from bench to bench, 70 ft up.
+  - A portal of cut stone leads into a lantern-lit gallery under the hill, with rails, two high sawing rooms and side headings.
+  - Granite, limestone, slate and flint lie about the yard, the pit and the gallery, and crystals grow at the far end (you need a pickaxe for those).
 - **Mining needs a pickaxe**: buy one for 60 coins at Mark's Equipment in town (Greta's and Diego's general stores sell it too), or a diamond pickaxe for 4 gems that finds a gem at every mine rock.
   - Without one, the button at a vein says **Need a pickaxe** and tells you where to buy one.
   - With one, the rider holds the pickaxe in the right hand at a vein, and mining swings it with both hands, up over the shoulder and down onto the rock twice.
