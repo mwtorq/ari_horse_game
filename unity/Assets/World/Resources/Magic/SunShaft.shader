@@ -32,7 +32,7 @@ Shader "World/Sun Shaft"
             half4 frag(Varyings i) : SV_Target
             {
                 half side = 1.0h - abs(i.uv.x * 2.0h - 1.0h);
-                half along = smoothstep(0.0h, 0.12h, i.uv.y) * (1.0h - smoothstep(0.55h, 1.0h, i.uv.y));
+                half along = smoothstep(0.0h, 0.03h, i.uv.y) * (1.0h - smoothstep(0.25h, 1.0h, i.uv.y));
                 half dust = 0.8h + 0.2h * sin(i.positionWS.y * 2.3 + i.positionWS.x * 0.9 + _Time.y * 0.5);
                 half close = saturate((distance(GetCameraPositionWS(), i.positionWS) - 0.6) * 0.5);       // no hard cut when you stand in it
                 return half4(_Color.rgb * (side * side * along * dust * close * _Color.a), 0.0h);

@@ -58,7 +58,7 @@ namespace CameraView
         bool woods;
 
         /// <summary>Forget the last pose (after a jump cut, mounting, a map trip).</summary>
-        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; plainFor = 0f; nearClip = 0.1f; lookLift = lookAhead = outOfWoods = 0f; woods = false; blockedFor = freeFor = narrowFor = nextPick = 0f; closeNarrow = false; }
+        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; plainFor = 0f; nearClip = 0.1f; lookLift = lookAhead = outOfWoods = turnRate = 0f; woods = false; blockedFor = freeFor = narrowFor = nextPick = 0f; closeNarrow = false; }
 
         // Room for every hit: when a cast hits more than the buffer holds, the physics engine keeps an arbitrary
         // subset, so the nearest wall could be dropped and the same ride came out differently from build to build.
@@ -185,6 +185,38 @@ namespace CameraView
         bool closeNarrow;
         static readonly float[] HoldYaws = { 0f, -20f, 20f, -40f, 40f, -65f, 65f, -95f, 95f };
         static readonly float[] HoldPitches = { 0f, -12f, 12f, -22f, 24f };
+        /// <summary>On foot in a room (B1665): where there is no space behind you, such as the landing at the top of the house stairs,
+        /// the camera rises and looks down over your head, still from behind, instead of going round to the side.</summary>
+        public bool over;
+        static readonly float[] OverPitches = { 0f, 12f, 24f, 36f, 48f, 56f, 64f };
+        const float OverRoom = 1.25f;      // the room to keep between you and the camera there
+        float lastYaw, turnRate;
+
+        /// <summary>How far to rise for that: the least that keeps the room now, half a second on, and between, at the
+        /// speed you walk and turn (turning on the landing brings a wall behind you quicker than walking does).</summary>
+        void RiseOver(Vector3 focus, Vector3 ahead, float yaw, float pitch, float want, Transform ignoreA, Transform ignoreB, float dt)
+        {
+            if (dt > 0f) turnRate = Mathf.Lerp(turnRate, Mathf.DeltaAngle(lastYaw, yaw) / dt, 1f - Mathf.Exp(-8f * dt));
+            lastYaw = yaw;
+            float lead = Mathf.Clamp(turnRate * 0.45f, -60f, 60f), best = float.MaxValue, rise = targetPitch;
+            targetYaw = 0f;
+            foreach (float up in OverPitches)
+            {
+                float real = Mathf.Clamp(pitch + up, lowestPitch, highestPitch) - pitch, room = want;
+                if (up > 0f && real < 4f) break;
+                for (int i = 0; i < 3 && room >= 0.4f; i++)
+                {
+                    Vector3 at = Vector3.Lerp(focus, ahead, i * 0.5f), dir = Quaternion.Euler(pitch + real, yaw + lead * i * 0.5f, 0f) * Vector3.back;
+                    room = Mathf.Min(room, LensFree(at, dir, WallFree(at, dir, want, ignoreA, ignoreB, out _), ignoreA, ignoreB));
+                }
+                // Coming back down asks for a little more room than staying up, so it doesn't bob at the edge.
+                float need = real < targetPitch - 1f ? OverRoom + 0.15f : OverRoom;
+                float cost = real * 0.8f + Mathf.Max(0f, need - room) * 150f + Mathf.Abs(real - pitchOff) * 0.15f;
+                if (cost < best) { best = cost; rise = real; }
+                if (room >= need) break;               // the first that fits is the lowest
+            }
+            if (Mathf.Abs(rise - targetPitch) > 0.5f) { targetPitch = rise; Switches++; }
+        }
 
         /// <summary>The player's own angle, always, unless a wall hides the rider. Then, in this order: come in
         /// along the same line; and only when that would put the camera on the rider's back, the smallest turn that
@@ -202,6 +234,7 @@ namespace CameraView
                 float len = step.magnitude;
                 if (len > 0.3f && !RayHits(focus, step / len, len + 0.3f, ignoreA, ignoreB)) ahead = focus + step;
             }
+            if (!hasLastFocus) lastYaw = yaw;
             lastFocus = focus; hasLastFocus = true;
             float Free(Vector3 dir)
             {
@@ -223,8 +256,9 @@ namespace CameraView
             }
 
             bool moved = Mathf.Abs(targetYaw) > 0.5f || Mathf.Abs(targetPitch) > 0.5f;
-            float plain = Free(Dir(0f, 0f));
-            if (moved && plain > swingAt + 0.5f)
+            float plain = over ? 0f : Free(Dir(0f, 0f));
+            if (over) { RiseOver(focus, ahead, yaw, pitch, want, ignoreA, ignoreB, dt); closeNarrow = false; blockedFor = freeFor = 0f; }
+            else if (moved && plain > swingAt + 0.5f)
             {
                 if ((freeFor += dt) >= 0.4f) { targetYaw = targetPitch = 0f; closeNarrow = false; blockedFor = freeFor = 0f; Switches++; }
             }
@@ -244,7 +278,7 @@ namespace CameraView
                             float real = Mathf.Clamp(pitch + dp, lowestPitch, highestPitch) - pitch;
                             if (dp != 0f && Mathf.Abs(real) < 4f) continue;
                             float c = Free(Dir(dy, real));
-                            float cost = Mathf.Abs(dy) + Mathf.Abs(real) * 0.8f                       // the smallest turn
+                            float cost = Mathf.Abs(dy) + Mathf.Abs(real) * 0.8f               // the smallest turn
                                          + (Mathf.Abs(dy - yawOff) + Mathf.Abs(real - pitchOff)) * 0.3f  // from where it is
                                          + Mathf.Max(0f, swingAt + 0.4f - c) * 120f                   // that shows the rider
                                          - Mathf.Min(c, want) * 2f;
@@ -259,7 +293,7 @@ namespace CameraView
             }
 
             yawOff = Mathf.SmoothDamp(yawOff, targetYaw, ref yawVel, Mathf.Abs(targetYaw) > Mathf.Abs(yawOff) ? 0.22f : 0.5f, 240f, dt);
-            pitchOff = Mathf.SmoothDamp(pitchOff, targetPitch, ref pitchVel, Mathf.Abs(targetPitch) > Mathf.Abs(pitchOff) ? 0.22f : 0.5f, 120f, dt);
+            pitchOff = Mathf.SmoothDamp(pitchOff, targetPitch, ref pitchVel, Mathf.Abs(targetPitch) > Mathf.Abs(pitchOff) ? (over ? 0.16f : 0.22f) : over ? 0.35f : 0.5f, over ? 220f : 120f, dt);
 
             Vector3 d = Dir(yawOff, pitchOff);
             float wall = WallFree(focus, d, want, ignoreA, ignoreB, out float any);
@@ -292,11 +326,17 @@ namespace CameraView
             for (int i = 0; i < 12 && target > 0.5f && LensInside(focus + d * target, ignoreA, ignoreB, out bool b); i++) { big |= b; if (b && TestClock >= 0f && lens[0] != null) lensBy = lens[0].name; target -= 0.2f; }
             if (big) wall = Mathf.Min(wall, target);
             if (dist < 0f) { dist = target; distVel = 0f; }
-            else dist = Mathf.SmoothDamp(dist, target, ref distVel, target >= dist ? 0.6f : early ? 0.22f : 0.12f, 14f, dt);
+            else dist = Mathf.SmoothDamp(dist, target, ref distVel, target >= dist ? (over ? 0.25f : 0.6f) : early ? 0.22f : 0.12f, 14f, dt);
             if (dist > wall) { dist = wall; distVel = Mathf.Min(distVel, 0f); }        // never through a wall
             dist = Mathf.Max(dist, 0.3f);
             fovAdd = Mathf.Lerp(fovAdd, Mathf.InverseLerp(shortest, shortest * 0.46f, dist) * 8f, 1f - Mathf.Exp(-3f * dt));
             nearClip = 0.1f; lookLift = lookAhead = 0f;
+            // Looking down from above, the view tips up toward where you are going, not onto the top of your head.
+            if (over && pitchOff > 1f)
+            {
+                float down = Mathf.Clamp(pitch + pitchOff, lowestPitch, highestPitch) * Mathf.Deg2Rad, look = down - Mathf.Min(pitchOff, 64f) * 0.5f * Mathf.Deg2Rad;
+                lookLift = dist * (Mathf.Sin(down) - Mathf.Cos(down) * Mathf.Tan(look));
+            }
             return focus + d * dist;
         }
 

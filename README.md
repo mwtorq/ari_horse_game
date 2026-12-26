@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1311): in active development.
+Status as of December 26, 2026 (through PR 1317): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -87,12 +87,18 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Then you name yourself, the horse and the farm (Emerald Pasture by default).
 - Every option is unlocked from the start.
 - The camera follows from behind you, on foot and in the saddle alike, so you always see your own rider in the clothes you picked.
-  - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose with your fingers closed round them.
+  - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, run evenly with a level head, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose with your fingers closed round them.
+  - Indoors, where there is no room behind you, such as at the top of the house stairs, the camera rises and looks down over your head at where you are going.
   - Two fingers swing the camera round you, and it stays where you put it.
   - Walking in at a door with the camera turned to one side, it swings round behind you just before the door, so the door frame never comes between you.
   - When you sit down against a wall, it comes round to the open side so you can see yourself and the room.
   - In the house, the barn and the shops it follows more closely, and right up against a wall your rider is left out so you can still see.
-- On foot you swim once the water is waist deep: you lie forward and swim a crawl, with a splash at each stroke, and the camera stays just over the water behind you.
+- On foot you swim once the water is waist deep: you swim a front crawl taken from a real swimmer, the body rolling and the arms coming back over the water, with a splash at each stroke, and the camera stays just over the water behind you.
+  - Under the water you swim a breaststroke, also from a real swimmer.
+  - Walk, run or jump off the edge of a dock over deep water and you dive in: up off the edge, over, hands first with a splash, a curve under the water and up into your stroke.
+  - Over shallow water it stays a plain step or jump.
+  - At a dock's ladder a **Climb out** button takes you up it hand over hand onto the deck.
+  - Your shadow on the bottom is faint and soft, and has the shape of your body as you swim.
   - Each arm comes back over the water with the elbow high and the hand just clear of the surface.
   - Holding still, you tread water with your hands sculling.
 - On foot you can sit down: walk up to a chair, bench, stool, sofa or pew anywhere in the game and press Sit, and you sit down on it with your feet on the floor, facing out, until you press Stand up or walk off.
@@ -853,7 +859,10 @@ Use those only for testing a branch.
   - with painted sash windows, weathered and rain-streaked walls that darken toward the street, chimneys, penthouses and wooden water towers on their roofs, and beyond them a skyline of setback towers, a needle-topped tower and glass towers under a pink dusk sky, with lights coming on in the windows.
   - Your own rider sits on the couch holding a pink phone.
   - A black-and-white print of the city skyline hangs on the long wall by the lamp.
+  - The phone video, the framed pictures and your rider's clothes stay sharp even on a phone or tablet that is short of memory.
+  - An iPad with 3 GB of memory plays the same moving 3D opening when it has enough memory free, and a painted version of the story when it doesn't.
   - The table lamp lights the room the way a real one does: a warm pool by the couch, a soft glow thrown up on the ceiling and walls, and gentle light bounced into the rest of the room.
+  - The room keeps this evening light whatever the time of day in the game outside.
 - A phone call from Mom about Great-Grandma Nina's farm, with messages and **then-and-now photos** of the farm, rendered live from the actual ranch (repaired, then rundown).
 - You can watch the story again from the menu at any time; when it ends you are back where you were (same place and time of day).
   - Only a new game ends at the ranch.
@@ -1478,6 +1487,11 @@ Use those only for testing a branch.
     - Each vein is a cluster: a few large gems with small gems and milky quartz round them on a bed of rock.
     - A vein is worked out for two game days, then refills.
   - Seven more ore rocks lie in the mine yard (they used to sit 850 m away, at the mine's old spot from before the world grew).
+- **The Old Quarry** can be explored on foot or on horseback, from the bottom of its pit to its highest bench.
+  - A ramp winds twice round the wall of a pit 72 ft deep, past a bench half way down, under a timber derrick.
+  - Three haul ramps climb the stepped rock face from bench to bench, 70 ft up.
+  - A portal of cut stone leads into a lantern-lit gallery under the hill, with rails, two high sawing rooms and side headings.
+  - Granite, limestone, slate and flint lie about the yard, the pit and the gallery, and crystals grow at the far end (you need a pickaxe for those).
 - **Mining needs a pickaxe**: buy one for 60 coins at Mark's Equipment in town (Greta's and Diego's general stores sell it too), or a diamond pickaxe for 4 gems that finds a gem at every mine rock.
   - Without one, the button at a vein says **Need a pickaxe** and tells you where to buy one.
   - With one, the rider holds the pickaxe in the right hand at a vein, and mining swings it with both hands, up over the shoulder and down onto the rock twice.

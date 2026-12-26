@@ -72,6 +72,11 @@ namespace Style.EditorTools
                 ("dock-gull", new Vector2(-1672.0f, 3174.2f), new Vector2(-1709.3f, 3157.3f), 2.4f),
                 ("dock-gull-head", new Vector2(-1702.9f, 3162.2f), new Vector2(-1721.3f, 3148.3f), 4.2f),
                 ("lake-arrival", new Vector2(48.0f, 2756.0f), new Vector2(-150.0f, 2750.0f), 1.7f),
+                ("quarry-yard", new Vector2(1688f, 3652f), new Vector2(1704f, 3770f), 6.0f),            // the Old Quarry (B1679)
+                ("quarry-pit", new Vector2(1735f, 3745f), new Vector2(1700f, 3706f), 2.4f),
+                ("quarry-pit-floor", new Vector2(1688f, 3704f), new Vector2(1728f, 3738f), 2.0f),
+                ("quarry-portal", new Vector2(1680f, 3751f), new Vector2(1667.6f, 3770.9f), 1.9f),
+                ("quarry-room", new Vector2(1657.3f, 3790.3f), new Vector2(1651.6f, 3800.9f), 1042.95f),
                 ("mine-mouth", new Vector2(2722.7f, 2674.4f), new Vector2(2701f, 2689.8f), 1.8f),
                 ("mine-inside", new Vector2(2695.4f, 2696.9f), new Vector2(2683.4f, 2709f), 1041.95f),
                 ("mine-stope", new Vector2(2686.7f, 2707.9f), new Vector2(2673.5f, 2716.2f), 1041.65f),
