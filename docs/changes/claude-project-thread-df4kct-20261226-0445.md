@@ -1,2 +1,0 @@
-## backlog: Open
-| B1602 | Outsides of the Courthouse, City Museum, Public Library and Police Station rebuilt: the first two were windowless dark rubble (and the Courthouse looked like the Cathedral), the Police Station a gray slab; now white stone with a dome, dressed stone with banners, brick with arched windows, and brick over stone. Also the HUD picture check no longer counts buttons an open shop screen hides | built, awaiting your check | Interiors realism pass | 2026-12-26 | build_landmarks.py temple_front, tall_window, civic_walls; HudShots.cs | B1485, B1601 |
