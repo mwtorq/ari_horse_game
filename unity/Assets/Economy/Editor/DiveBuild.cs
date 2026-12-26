@@ -29,10 +29,10 @@ namespace Economy.EditorTools
             ("seaglass", "DiveSeaGlass", 2, 3, 0, 0f),
             ("redcoral", "DiveRedCoral", 2, 1, 0, 0f),
             ("oldcoin", "DiveCoins", 1, 3, 0, 0f),
-            ("pearl", "DivePearl", 2, 1, 1, 0f),
+            ("pearl", "DivePearl", 2, 1, 0, 0f),
             ("aquamarine", "DiveAquamarine", 1, 1, 1, 0f),
-            ("seaopal", "DiveOpal", 1, 1, 2, 20f),
-            ("blackpearl", "DiveBlackPearl", 1, 1, 3, 30f),
+            ("seaopal", "DiveOpal", 1, 1, 1, 20f),
+            ("blackpearl", "DiveBlackPearl", 1, 1, 2, 30f),
         };
 
         static void BuildDiveSites(Transform world)
@@ -243,6 +243,7 @@ namespace Economy.EditorTools
                     Under("dive-find-" + s.item, t.position + side * k + Vector3.up * k * 0.7f, t.position + Vector3.up * 0.14f, false);
                 }
             }
+            WreckShots((name, eye, at) => Under(name, eye, at, false));
             var beach = GameObject.Find("Dive Site Beach Reef");
             if (beach != null)
             {

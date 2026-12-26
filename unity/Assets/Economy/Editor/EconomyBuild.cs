@@ -53,9 +53,10 @@ namespace Economy.EditorTools
                 if (!AssetDatabase.IsValidFolder(Gen + "/" + sub)) AssetDatabase.CreateFolder(Gen, sub);
             foreach (var m in JsonUtility.FromJson<MatFile>(File.ReadAllText(Path.GetFullPath(Art + "/materials.json"))).materials)
                 Mats[m.name] = MakeMaterial(m);
-            if (File.Exists(Path.GetFullPath(Art + "/dive_materials.json")))                       // finds on the sea bed (B1524)
-                foreach (var m in JsonUtility.FromJson<MatFile>(File.ReadAllText(Path.GetFullPath(Art + "/dive_materials.json"))).materials)
-                    Mats[m.name] = MakeMaterial(m);
+            foreach (string more in new[] { "/dive_materials.json", "/wreck_materials.json" })      // finds on the sea bed (B1524) and in the Sunken Ship (B1536)
+                if (File.Exists(Path.GetFullPath(Art + more)))
+                    foreach (var m in JsonUtility.FromJson<MatFile>(File.ReadAllText(Path.GetFullPath(Art + more))).materials)
+                        Mats[m.name] = MakeMaterial(m);
             terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
             Physics.SyncTransforms();
             var root = new GameObject("Economy").transform;
@@ -64,6 +65,7 @@ namespace Economy.EditorTools
             try { BuildBarns(root); } catch (Exception e) { Debug.LogWarning("[Economy] town barns skipped: " + e); }
             try { BuildGathering(root); } catch (Exception e) { Debug.LogWarning("[Economy] gathering skipped: " + e); }
             try { BuildDiveSites(world); } catch (Exception e) { Debug.LogWarning("[Economy] dive sites skipped: " + e); }
+            try { BuildWreck(world); } catch (Exception e) { Debug.LogWarning("[Economy] sunken ship skipped: " + e); }
             try { BuildPracticeJumps(root); } catch (Exception e) { Debug.LogWarning("[Economy] practice jumps skipped: " + e); }
         }
 

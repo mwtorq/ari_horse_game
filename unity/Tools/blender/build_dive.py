@@ -433,14 +433,14 @@ def coins():
     def coin(at, rot, r=0.042):
         bm = bmesh.new()
         P, UV = [], []
-        for rad, z in ((0.002, 0.0034), (r * 0.9, 0.0034), (r * 0.93, 0.0048), (r, 0.0042), (r, -0.0042), (r * 0.93, -0.0048), (r * 0.9, -0.0034), (0.002, -0.0034)):
-            P.append([(math.cos(j / 20 * math.tau) * rad, math.sin(j / 20 * math.tau) * rad, z) for j in range(20)])
-            UV.append([(0.5 + 0.5 * rad / r * math.cos(j / 20 * math.tau), 0.5 + 0.5 * rad / r * math.sin(j / 20 * math.tau)) for j in range(20)])
+        for rad, z in ((0.002, 0.0034), (r * 0.93, 0.0048), (r, 0.0042), (r, -0.0042), (r * 0.93, -0.0048), (0.002, -0.0034)):
+            P.append([(math.cos(j / 12 * math.tau) * rad, math.sin(j / 12 * math.tau) * rad, z) for j in range(12)])
+            UV.append([(0.5 + 0.5 * rad / r * math.cos(j / 12 * math.tau), 0.5 + 0.5 * rad / r * math.sin(j / 12 * math.tau)) for j in range(12)])
         V = grid(bm, P, UV)
         uv = bm.loops.layers.uv.verify()
         for i in range(len(P) - 1):
-            f = bm.faces.new((V[i][19], V[i][0], V[i + 1][0], V[i + 1][19]))
-            for l, (q, w) in zip(f.loops, ((i, 19), (i, 0), (i + 1, 0), (i + 1, 19))):
+            f = bm.faces.new((V[i][11], V[i][0], V[i + 1][0], V[i + 1][11]))
+            for l, (q, w) in zip(f.loops, ((i, 11), (i, 0), (i + 1, 0), (i + 1, 11))):
                 l[uv].uv = UV[q][w]
         parts.append(put(obj("coin", bm, "dive_gold"), at, rot))
     for k in range(22):

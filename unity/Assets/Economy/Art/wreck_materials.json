@@ -1,0 +1,199 @@
+{
+ "materials": [
+  {
+   "name": "wreck_chest",
+   "base": "World/Art/Textures/Town/wreck_wood_diff.jpg",
+   "normal": "World/Art/Textures/Town/town_wood_nor.jpg",
+   "color": [
+    0.8,
+    0.62,
+    0.48
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "wreck_plank",
+   "base": "World/Art/Textures/Town/wreck_wood_diff.jpg",
+   "normal": "World/Art/Textures/Town/town_wood_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "wreck_iron",
+   "base": "World/Art/Textures/Town/wreck_rust_diff.jpg",
+   "normal": "",
+   "color": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.4,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "wreck_gold",
+   "base": "Economy/Art/Textures/dive_gold_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_gold_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.6,
+   "metallic": 0.8,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "wreck_brass",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.72,
+    0.52,
+    0.22
+   ],
+   "smoothness": 0.62,
+   "metallic": 0.8,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "wreck_ruby",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.72,
+    0.03,
+    0.08
+   ],
+   "smoothness": 0.95,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.25
+  },
+  {
+   "name": "wreck_emerald",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.03,
+    0.52,
+    0.22
+   ],
+   "smoothness": 0.95,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.25
+  },
+  {
+   "name": "wreck_sapphire",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.05,
+    0.16,
+    0.72
+   ],
+   "smoothness": 0.95,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.25
+  },
+  {
+   "name": "wreck_diamond",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.86,
+    0.95,
+    1.0
+   ],
+   "smoothness": 0.97,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.3
+  },
+  {
+   "name": "wreck_china",
+   "base": "Economy/Art/Textures/wreck_china_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.8,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "wreck_silk",
+   "base": "Economy/Art/Textures/wreck_silk_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.45,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "wreck_leather",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.26,
+    0.12,
+    0.06
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "wreck_paper",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.8,
+    0.72,
+    0.54
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  }
+ ]
+}

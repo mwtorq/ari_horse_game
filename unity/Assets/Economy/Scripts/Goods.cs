@@ -47,6 +47,10 @@ namespace Economy
             new Item { id = "blackpearl", name = "black pearl", plural = "black pearls", section = Section.Found, sell = 70, buyers = new[] { "Jade" }, about = "The rarest sea gem, from the deepest water." },
             new Item { id = "aquamarine", name = "aquamarine", plural = "aquamarines", section = Section.Found, sell = 35, buyers = new[] { "Jade" }, about = "A sea-blue gem from the sea bed." },
             new Item { id = "seaopal", name = "sea opal", plural = "sea opals", section = Section.Found, sell = 45, buyers = new[] { "Jade" }, about = "A gem of many colors from deep water." },
+            // Salvage from the Sunken Ship by the sea city (B1536). Its boards go in with the fence boards.
+            new Item { id = "brass", name = "piece of ship's brass", plural = "pieces of ship's brass", section = Section.Found, sell = 16, buyers = new[] { "Mark", "Ben" }, about = "A bell and fittings from the Sea Mare." },
+            new Item { id = "china", name = "piece of old china", plural = "pieces of old china", section = Section.Found, sell = 14, buyers = new[] { "Gwen", "Ben" }, about = "Blue and white, and hardly chipped." },
+            new Item { id = "silk", name = "bolt of silk", plural = "bolts of silk", section = Section.Found, sell = 40, buyers = new[] { "Ray", "Gwen" }, about = "Red silk with gold figures, from the ship's hold." },
             // Horse food.
             new Item { id = "treat", name = "horse treat", plural = "horse treats", section = Section.Horse, about = "Feed one to a horse." },
             new Item { id = "hayflake", name = "flake of hay", plural = "flakes of hay", section = Section.Horse, about = "Pack it at the barn; feed it on the trail." },
@@ -85,6 +89,9 @@ namespace Economy
             new Item { id = "brush", name = "soft body brush", plural = "soft body brushes", section = Section.Tools, about = "Brushing cleans twice as much." },
             new Item { id = "mower", name = "push reel mower", plural = "push reel mowers", section = Section.Tools, about = "Mow the tall grass at home." },
             new Item { id = "scuba", name = "scuba set", plural = "scuba sets", section = Section.Tools, about = "Dive below the sea." },
+            // From the Sunken Ship (B1536): one of each.
+            new Item { id = "shipkey", name = "captain's key", plural = "captain's keys", section = Section.Keepsakes, about = "Opens the captain's chest in the Sunken Ship." },
+            new Item { id = "shiplog", name = "log of the Sea Mare", plural = "logs of the Sea Mare", section = Section.Keepsakes, about = "\"Broke her back on the rocks in fog. All hands and all horses swam ashore. My chest stays; its key is in the bow.\"" },
             // Keepsakes from Gwen's Gifts and books from Ben's Books (B1421): bought once each and kept in the bag.
             new Item { id = "keep_figurine", name = "brass horse figurine", plural = "brass horse figurines", section = Section.Keepsakes, about = "A little brass horse from Gwen's Gifts." },
             new Item { id = "keep_print", name = "framed horse print", plural = "framed horse prints", section = Section.Keepsakes, about = "A horse grazing a summer meadow, framed in oak." },

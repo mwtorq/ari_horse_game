@@ -5,7 +5,7 @@ namespace Economy
     /// <summary>One thing to gather in the world, placed by Economy/Editor/EconomyBuild when the scene is built.</summary>
     public class GatherSpot : MonoBehaviour
     {
-        [Tooltip("Goods id it gives: wood, herb, mushroom, shell, crystal, stone, flower, or a find from the sea bed.")]
+        [Tooltip("Goods id it gives: wood, herb, mushroom, shell, crystal, stone, flower, a find from the sea bed, or treasure in the Sunken Ship.")]
         public string item = "wood";
         [Tooltip("Unique number; keys the saved day it was picked.")]
         public int id;
@@ -16,6 +16,21 @@ namespace Economy
         public bool mine;
         [Tooltip("Gems a sea gem is worth (B1524): pearls, aquamarine and sea opal, which are not found in the gem mine.")]
         public int seaGems;
+        [Tooltip("Coins it pays (B1536): the chests and loose coins in the Sunken Ship.")]
+        public int coins;
+        [Tooltip("Bag item needed to open it, such as the captain's key; empty for none.")]
+        public string needs = "";
+        [Tooltip("True for a thing there is only one of (the key, the ship's log): gone for good once it is in the bag.")]
+        public bool once;
+        [Tooltip("Shown while this is picked, such as the empty chest.")]
+        public GameObject after;
+
+        /// <summary>Shows the find, or what is left of it.</summary>
+        public void Show(bool on)
+        {
+            gameObject.SetActive(on);
+            if (after != null) after.SetActive(!on);
+        }
 
         public string Key => "gather_" + id;
     }

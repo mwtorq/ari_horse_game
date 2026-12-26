@@ -917,9 +917,10 @@ Use those only for testing a branch.
   - With the scuba set in your bag, the world map marks the dive sites with flags.
   - Collect seaweed, sand dollars, sea glass, red coral and old gold coins from the sea bed.
   - Sea gems are their own kinds, not the gem mine's: pearls, aquamarine, sea opals and, only in the deepest places, black pearls.
-  - Each sea gem also pays 1 to 3 gems.
+  - Aquamarine, sea opals and black pearls also pay 1 or 2 gems each.
   - Sell your finds to townsfolk like anything else you gather; the sites grow back after two game days.
-  - Far out in one part of the sea the water turns too murky to go deeper.
+  - The sea city is not there for divers until you have found it through the Mossy Cave; before that, the sea over it is only dark, murky water.
+  - Once you have found it, you can dive straight down to it from the sea.
 - The rider sits down in the saddle, astride, and follows the horse's back, leaning with the pace.
 
 ### Care and chores
@@ -1248,6 +1249,12 @@ Use those only for testing a branch.
     - Your ranch and Wild Oaks always show their names, even among the squares round them, and a crowded name can sit a line further out.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
+  - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.
+    - Swim in through the break or the hole in her side and explore the cargo hold, the decks, the captain's cabin and the bow store.
+    - Collect coins and gems that go straight into your purse from treasure chests and loose piles.
+    - Salvage boards (for repairs), ship's brass, old china and silk to sell in town.
+    - The captain's chest holds the most, but it is locked: the ship's log in the cabin tells you where the key is.
+    - Everything but the key and the log comes back after two game days.
   - They show on the map once you have found the sea city.
   - Schools of small silvery fish circle over the city.
 - **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along, and you arrive on open ground, never inside a fountain or pen.
