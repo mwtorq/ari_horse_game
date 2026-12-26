@@ -184,6 +184,10 @@ namespace Ranch.EditorTools
             var shut = World.EditorTools.WorldBuilder.EnterFailures;
             if (shut.Count > 0)
                 throw new Exception($"[World] {shut.Count} landmark(s) can't be entered: " + string.Join("; ", shut));
+            // No home, shop or landmark stands in water (B1668).
+            var wet = World.EditorTools.WorldBuilder.WaterFailures;
+            if (wet.Count > 0)
+                throw new Exception($"[World] {wet.Count} building(s) stand in water: " + string.Join("; ", wet));
             // Every place on the map can be traveled to (B1495).
             var cut = World.EditorTools.WorldBuilder.TravelFailures;
             if (cut.Count > 0)

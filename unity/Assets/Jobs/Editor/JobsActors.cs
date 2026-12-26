@@ -29,6 +29,7 @@ namespace Jobs.EditorTools
             ("girl", "Female_Child_01", 1.0f), ("boy", "Male_Child_01", 1.0f), ("girl2", "Female_Child_02", 1.0f), ("boy2", "Male_Child_02", 1.0f),
             ("mom", "Female_Adult_03", 1.22f), ("fan1", "Male_Adult_07", 1.01f), ("fan2", "Female_Adult_05", 1.22f),
             ("cust1", "Female_Adult_15", 1.22f), ("cust2", "Male_Adult_09", 1.01f), ("cust3", "Male_Adult_03", 1.01f),
+            ("picker1", "Female_Adult_04", 1.22f), ("picker2", "Male_Adult_08", 1.01f),       // the grape harvest at Ridge Vineyard (B1685)
         };
 
         public static void AddToScene(Transform world)
@@ -530,6 +531,7 @@ namespace Jobs.EditorTools
                 ("stadium-fans", "steward", new[] { 1, 3 }, 9f, -2f, 2.2f),
                 ("vet-kitten", "vetassist", new[] { 2 }, 2.4f, -1f, 1.1f),
                 ("pony-child", "ponyrides", new[] { 0 }, 5f, 2f, 1.9f),
+                ("vineyard-pickers", "harvest", new[] { 1 }, 4.5f, 2.6f, 1.7f),
             };
             foreach (var sh in shots)
             {

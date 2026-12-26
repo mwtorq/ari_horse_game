@@ -157,6 +157,9 @@ namespace World.EditorTools
             TryShot(() => FarTripCheck());
             TryShot(() => CaveWalkCheck());
             TryShot(() => EnterCheck());
+            TryShot(() => WaterCheck());
+            TryShot(() => StreamCheck());
+            TryShot(() => BridgeCheck());
             TryShot(() => LiftCheck());
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
             else RunShots(shots);
@@ -190,6 +193,8 @@ namespace World.EditorTools
             TryShot(() => SeamShots(shots));
             Reopen();
             TryShot(() => NightShots(shots));
+            Reopen();
+            TryShot(() => StoneShots(shots));
             Reopen();
             TryShot(() => WinterPondShots(shots));
             Reopen();
@@ -963,6 +968,36 @@ namespace World.EditorTools
                     ("world-city-sidewalk", new Vector2(3293.0f, 3245.0f), new Vector2(3360.0f, 3246.5f), 1.7f),
                     ("world-town-lane-poles", new Vector2(402f, 76.5f), new Vector2(470f, 79.5f), 1.7f),
                     ("world-town-signs", new Vector2(538f, 33.5f), new Vector2(500f, 36f), 1.7f),
+                    // every small town on its streets, from the road and from above (B1669), and Blackberry's garden, the docks and the lake
+                    ("world-streets-pine", new Vector2(185.5f, 1137.7f), new Vector2(147.3f, 1096.7f), 2.6f),
+                    ("world-streets-pine-air", new Vector2(170.0f, 1168.3f), new Vector2(146.5f, 1094.6f), 38f),
+                    ("world-streets-copper", new Vector2(1665.7f, 1089.3f), new Vector2(1708.0f, 1052.4f), 2.6f),
+                    ("world-streets-copper-air", new Vector2(1677.9f, 1121.3f), new Vector2(1708.9f, 1050.4f), 38f),
+                    ("world-streets-maple", new Vector2(1715.5f, -1289.0f), new Vector2(1757.0f, -1251.2f), 2.6f),
+                    ("world-streets-maple-air", new Vector2(1728.4f, -1320.8f), new Vector2(1758.0f, -1249.2f), 38f),
+                    ("world-streets-dry", new Vector2(-310.3f, -1234.1f), new Vector2(-334.9f, -1183.6f), 2.6f),
+                    ("world-streets-dry-air", new Vector2(-334.0f, -1258.8f), new Vector2(-335.0f, -1181.4f), 38f),
+                    ("world-streets-bluebell", new Vector2(-590.5f, 1666.5f), new Vector2(-556.7f, 1711.3f), 2.6f),
+                    ("world-streets-bluebell-air", new Vector2(-623.3f, 1676.3f), new Vector2(-554.8f, 1712.4f), 38f),
+                    ("world-streets-gull", new Vector2(-1575.9f, 3259.5f), new Vector2(-1618.7f, 3223.2f), 2.6f),
+                    ("world-streets-gull-air", new Vector2(-1587.7f, 3291.7f), new Vector2(-1619.7f, 3221.2f), 38f),
+                    ("world-streets-east", new Vector2(2248.9f, -311.0f), new Vector2(2238.9f, -255.8f), 2.6f),
+                    ("world-streets-east-air", new Vector2(2282.7f, -317.0f), new Vector2(2237.7f, -254.0f), 38f),
+                    ("world-streets-rail", new Vector2(431.2f, -2352.5f), new Vector2(376.9f, -2366.7f), 2.6f),
+                    ("world-streets-rail-air", new Vector2(434.6f, -2318.4f), new Vector2(375.1f, -2368.0f), 38f),
+                    ("world-streets-fern", new Vector2(635.9f, 2789.7f), new Vector2(686.4f, 2765.1f), 2.6f),
+                    ("world-streets-fern-air", new Vector2(611.2f, 2766.0f), new Vector2(688.6f, 2765.0f), 38f),
+                    ("world-streets-sage", new Vector2(-807.9f, -2767.3f), new Vector2(-837.3f, -2815.2f), 2.6f),
+                    ("world-streets-sage-air", new Vector2(-774.3f, -2774.0f), new Vector2(-839.1f, -2816.4f), 38f),
+                    ("world-streets-westport", new Vector2(-3805.5f, 1318.2f), new Vector2(-3828.0f, 1369.6f), 2.6f),
+                    ("world-streets-westport-air", new Vector2(-3771.3f, 1320.3f), new Vector2(-3829.6f, 1371.1f), 38f),
+                    ("world-streets-winter", new Vector2(2488.7f, -2459.6f), new Vector2(2451.4f, -2501.4f), 2.6f),
+                    ("world-streets-winter-air", new Vector2(2472.6f, -2429.3f), new Vector2(2450.7f, -2503.5f), 38f),
+                    ("world-garden-blackberry", new Vector2(-2805.5f, 3867.0f), new Vector2(-2817.0f, 3878.0f), 2.6f),
+                    ("world-garden-blackberry-beds", new Vector2(-2810.6f, 3875.5f), new Vector2(-2820.0f, 3879.5f), 1.7f),
+                    ("world-dock-gull", new Vector2(-1672.0f, 3174.2f), new Vector2(-1709.3f, 3157.3f), 2.4f),
+                    ("world-dock-gull-head", new Vector2(-1702.9f, 3162.2f), new Vector2(-1721.3f, 3148.3f), 4.2f),
+                    ("world-lake-arrival", new Vector2(48.0f, 2756.0f), new Vector2(-150.0f, 2750.0f), 1.7f),
                     ("world-smalltown-pine", new Vector2(163.2f, 1114.7f), new Vector2(131.5f, 1084.3f), 1.7f),
                     ("world-smalltown-copper", new Vector2(1681.7f, 1066.0f), new Vector2(1709.2f, 1054.0f), 1.7f),
                     ("world-smalltown-maple", new Vector2(1740.4f, -1276.9f), new Vector2(1758.3f, -1252.8f), 1.7f),
@@ -1274,6 +1309,8 @@ namespace World.EditorTools
                     ("world-seabed-rodeo", new Vector2(-930.0f, 270.0f), new Vector2(-1000.0f, 225.0f), 3.0f),
                     ("world-seabed-polo", new Vector2(-2515.0f, -55.0f), new Vector2(-2500.0f, -200.0f), 3.5f),
                     ("world-seabed-bridge", new Vector2(-1137.0f, 564.0f), new Vector2(-1149.0f, 578.0f), 2.0f),
+                    // Orchard Brook at its map place, up and down stream (B1686)
+                    ("world-brook-orchard", new Vector2(2809.0f, -1131.0f), new Vector2(2795.0f, -1158.0f), 2.2f),
                     ("world-seabed-picnic", new Vector2(-905.0f, 690.0f), new Vector2(-935.0f, 700.0f), 2.0f),
                     ("world-seabed-cattle", new Vector2(-4060.0f, -150.0f), new Vector2(-4120.0f, -160.0f), 2.2f),
                     ("world-seabed-bison", new Vector2(-2590.0f, 4060.0f), new Vector2(-2610.0f, 4130.0f), 3.0f),
@@ -1303,6 +1340,18 @@ namespace World.EditorTools
                     ("world-ridge-winery-press", new Vector2(3429.0f, 330.4f), new Vector2(3416.0f, 330.0f), 1.9f),
                     ("world-ridge-vineyard", new Vector2(3462.5f, 236.0f), new Vector2(3466.0f, 330.0f), 1.8f),
                     ("world-ridge-vineyard-over", new Vector2(3424.0f, 210.0f), new Vector2(3480.0f, 310.0f), 14.0f),
+                    // the farm round the winery (B1685)
+                    ("world-ridge-yard", new Vector2(3380.0f, 334.0f), new Vector2(3424.0f, 334.0f), 4.5f),
+                    ("world-ridge-farm-over", new Vector2(3360.0f, 296.0f), new Vector2(3412.0f, 342.0f), 22.0f),
+                    ("world-ridge-tasting", new Vector2(3388.0f, 327.0f), new Vector2(3399.0f, 310.0f), 2.0f),
+                    ("world-ridge-tasting-inside", new Vector2(3397.6f, 311.4f), new Vector2(3398.8f, 305.0f), 1.9f),
+                    ("world-ridge-cellar", new Vector2(3404.0f, 351.0f), new Vector2(3420.0f, 358.5f), 2.0f),
+                    ("world-ridge-cellar-inside", new Vector2(3421.6f, 358.0f), new Vector2(3434.0f, 358.0f), 1.8f),
+                    ("world-ridge-barn", new Vector2(3403.0f, 338.0f), new Vector2(3396.0f, 354.0f), 2.0f),
+                    ("world-ridge-bunkhouse", new Vector2(3408.0f, 308.5f), new Vector2(3421.0f, 300.0f), 2.0f),
+                    ("world-ridge-bunkhouse-inside", new Vector2(3421.4f, 300.4f), new Vector2(3426.5f, 304.0f), 1.9f),
+                    ("world-ridge-house", new Vector2(3377.0f, 373.0f), new Vector2(3395.0f, 384.0f), 2.2f),
+                    ("world-ridge-house-inside", new Vector2(3392.4f, 383.8f), new Vector2(3399.0f, 386.0f), 1.9f),
                     ("world-ridge-stones", new Vector2(3166.0f, 290.0f), new Vector2(3187.0f, 301.0f), 1.9f),
                     ("world-ridge-lane", new Vector2(3380.0f, 80.0f), new Vector2(3370.0f, 200.0f), 2.0f),
                     ("world-new-canyon", new Vector2(250.0f, -2900.0f), new Vector2(650.0f, -3500.0f), 45.0f),
@@ -1371,8 +1420,8 @@ namespace World.EditorTools
                     ("world-cave-inside-canyon-branch", new Vector2(-2909.2f, -2940.1f), new Vector2(-2910.0f, -2959.5f), 1021.30f),
                     // Trapper's Cabin, walk-in now (B1437): from the trail, and inside at standing eye height (floor 1.26 m up)
                     ("world-trapper-cabin", new Vector2(3887.4f, -2599.1f), new Vector2(3878.6f, -2590.8f), 2.0f),
-                    ("world-trapper-cabin-inside", new Vector2(3879.9f, -2591.3f), new Vector2(3875.1f, -2590.3f), 1050.70f),
-                    ("world-trapper-cabin-fire", new Vector2(3877.6f, -2592.4f), new Vector2(3879.0f, -2586.5f), 1050.60f),
+                    ("world-trapper-cabin-inside", new Vector2(3879.9f, -2591.3f), new Vector2(3875.1f, -2590.3f), 1049.86f),
+                    ("world-trapper-cabin-fire", new Vector2(3877.6f, -2592.4f), new Vector2(3879.0f, -2586.5f), 1049.76f),
                     // the lighthouse's tower room and the Juniper Junction depot's waiting room, walk-in now (B1438)
                     ("world-lighthouse", new Vector2(-3317.8f, 3316.1f), new Vector2(-3320.0f, 3300.0f), 2.0f),
                     ("world-lighthouse-inside", new Vector2(-3319.5f, 3302.6f), new Vector2(-3318.7f, 3298.1f), 1005.50f),
@@ -1575,6 +1624,7 @@ namespace World.EditorTools
                         if (!map.CheckTrip(i, out var spot)) why = "no ground to arrive on";
                         else if (Vector2.Distance(new Vector2(spot.x, spot.z), goal) > 220f) why = $"lands far off at {spot}";
                         else if (!Physics.Raycast(spot + Vector3.up, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore)) why = $"nothing solid under {spot}";
+                        else if (WorldSea.DepthChecked(spot) > 0.1f) why = $"lands in water {WorldSea.DepthChecked(spot):F1} m deep at {spot}";     // B1678
                         if (why == null) { ok++; continue; }
                         bad++;
                         TravelFailures.Add($"{begin} to {pl.name}: {why}");
@@ -1628,12 +1678,134 @@ namespace World.EditorTools
             Debug.Log($"[World] cave walk: {caves} cave mouths checked");
         }
 
+        /// <summary>Buildings <see cref="WaterCheck"/> found standing in water, for the build to fail on (B1668).</summary>
+        public static readonly List<string> WaterFailures = new List<string>();
+
+        /// <summary>No building stands in water (user, Dec 26: "Gull Harbor house in water"; B1668: the marsh had been cut
+        /// after the town was leveled, and the sea ran in). Every home, shop and landmark is tested on a 5 x 5 grid over
+        /// its own floor plan, drawn in by a tenth for eaves and awnings; water over the ground at any point fails the
+        /// build. The sea city, and the canal itself, belong in the water.</summary>
+        static void WaterCheck()
+        {
+            WaterFailures.Clear();
+            var places = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .FirstOrDefault(t => t.name == "Places" && t.parent != null && t.parent.name == "World");
+            if (places == null) { Debug.LogWarning("[World] water check: no places"); return; }
+            int dry = 0;
+            foreach (Transform b in places)
+            {
+                if (!BuildingName.IsMatch(b.name) || b.name.StartsWith("Mer", StringComparison.Ordinal) || b.name == "LmCanal" || WorldSea.InMerCity(b.position)) continue;
+                // the floor plan in the building's own axes, from its meshes
+                var plan = new Bounds();
+                bool any = false;
+                foreach (var f in b.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (f.sharedMesh == null) continue;
+                    var m = b.worldToLocalMatrix * f.transform.localToWorldMatrix;
+                    var mb = f.sharedMesh.bounds;
+                    for (int c = 0; c < 8; c++)
+                    {
+                        var corner = m.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents, new Vector3((c & 1) * 2 - 1, (c & 2) - 1, (c & 4) / 2 - 1)));
+                        if (any) plan.Encapsulate(corner); else { plan = new Bounds(corner, Vector3.zero); any = true; }
+                    }
+                }
+                if (!any) continue;
+                int wet = 0;
+                float worst = 0f;
+                for (int i = -2; i <= 2; i++)
+                    for (int j = -2; j <= 2; j++)
+                    {
+                        var p = b.TransformPoint(plan.center + new Vector3(plan.extents.x * 0.45f * i, 0f, plan.extents.z * 0.45f * j));
+                        if (!WorldSea.LandHeight(p.x, p.z, out _)) continue;
+                        float deep = WorldSea.DepthAt(p);
+                        if (deep <= 0.02f) continue;
+                        wet++;
+                        worst = Mathf.Max(worst, deep);
+                    }
+                if (wet == 0) { dry++; continue; }
+                string what = $"{b.name} at ({b.position.x:F0}, {b.position.z:F0}): {wet} of 25 points, up to {worst:F2} m deep";
+                WaterFailures.Add(what);
+                Debug.LogWarning("[World] water FAIL: " + what);
+            }
+            Debug.Log($"[World] water check: {dry} of {dry + WaterFailures.Count} buildings stand on dry ground");
+        }
+
+        /// <summary>Every river and brook is one unbroken stream (user, Dec 26: "Orchard Brook is broken up"; B1686: the bed
+        /// was narrower than the ground's own grid, and turf stood through the water every few meters). Under the middle of
+        /// each strip, every meter, the ground must lie below the water; more than 2 m of dry bed in a row fails the build.</summary>
+        static void StreamCheck()
+        {
+            var r = UnityEngine.Object.FindFirstObjectByType<WorldSea>(FindObjectsInactive.Include)?.river;
+            if (r == null || r.Length < 2) { Debug.LogWarning("[World] stream check: no rivers"); return; }
+            int spots = 0, dry = 0, breaks = 0;
+            float run = 0f;
+            for (int i = 0; i + 1 < r.Length; i++)
+            {
+                float len = new Vector2(r[i + 1].x - r[i].x, r[i + 1].z - r[i].z).magnitude;
+                if (len < 0.01f || len > 25f) { run = 0f; continue; }              // the next stream's first point
+                int n = Mathf.Max(1, Mathf.RoundToInt(len));
+                for (int k = 0; k < n; k++)
+                {
+                    var p = Vector4.Lerp(r[i], r[i + 1], k / (float)n);
+                    if (!WorldSea.LandHeight(p.x, p.z, out float land)) continue;
+                    spots++;
+                    if (land < p.y - 0.02f || land < WorldSea.SeaLevel) { run = 0f; continue; }
+                    dry++;
+                    run += len / n;
+                    if (run < 2f) continue;
+                    run = float.NegativeInfinity;                                     // one line for each break
+                    breaks++;
+                    string what = $"a stream is dry at ({p.x:F0}, {p.z:F0}): the ground stands {land - p.y:F2} m over the water";
+                    WaterFailures.Add(what);
+                    Debug.LogWarning("[World] stream FAIL: " + what);
+                }
+            }
+            Debug.Log($"[World] stream check: {breaks} breaks, {dry} of {spots} spots dry along the middle of every river and brook");
+        }
+
+        /// <summary>Every bridge out in the country can be crossed on foot and on horseback (user, Dec 26: "Old Stone Bridge
+        /// cannot be accessed"; B1683). A body as wide as a horse walks the bridge's middle line from 6 m before one end to
+        /// 6 m past the other, both ways, in 0.25 m steps: no step up over 0.31 m, no drop over 0.6 m, nothing in the way.</summary>
+        static void BridgeCheck()
+        {
+            Physics.SyncTransforms();
+            int ok = 0, all = 0;
+            foreach (var b in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if ((b.name != "StoneBridgeRuin" && b.name != "CoveredBridge") || b.parent == null || b.parent.name != "Places") continue;
+                all++;
+                string why = null;
+                foreach (int way in new[] { 1, -1 })
+                {
+                    bool deck = false;
+                    float y = 0f;
+                    for (float t = -17f; t <= 17f && why == null; t += 0.25f)
+                    {
+                        var p = b.position + b.forward * (t * way);
+                        float from = t <= -17f ? GroundAt(p.x, p.z) + 1.5f : y + 1.2f;
+                        if (!Physics.Raycast(new Vector3(p.x, from, p.z), Vector3.down, out RaycastHit hit, 4f, ~0, QueryTriggerInteraction.Ignore)) { why = $"no floor {t:F1} m along"; break; }
+                        if (t > -17f && hit.point.y - y > 0.31f) why = $"a step {hit.point.y - y:F2} m high {t:F1} m along";
+                        else if (t > -17f && y - hit.point.y > 0.6f) why = $"a drop of {y - hit.point.y:F2} m {t:F1} m along";
+                        y = hit.point.y;
+                        deck |= !(hit.collider is TerrainCollider);
+                        foreach (var c in Physics.OverlapCapsule(hit.point + Vector3.up * 0.95f, hit.point + Vector3.up * 2.0f, 0.55f, ~0, QueryTriggerInteraction.Ignore))
+                            if (why == null && !(c is TerrainCollider)) why = $"{c.name} in the way {t:F1} m along";
+                    }
+                    if (why == null && !deck) why = "the way across never touches the deck";
+                }
+                if (why == null) { ok++; continue; }
+                WaterFailures.Add($"{b.name} at ({b.position.x:F0}, {b.position.z:F0}) can't be crossed: {why}");
+                Debug.LogWarning("[World] bridge FAIL: " + WaterFailures[WaterFailures.Count - 1]);
+            }
+            Debug.Log($"[World] bridge check: {ok} of {all} country bridges can be crossed on foot and on horseback");
+        }
+
         /// <summary>Names of the landmarks <see cref="EnterCheck"/> found no way into, for the build to fail on (B1438).</summary>
         public static readonly List<string> EnterFailures = new List<string>();
 
         // The buildings a map place can stand for: city landmarks, shops, homes, cabins, the sea city's rooms, chapels.
         static readonly System.Text.RegularExpressions.Regex BuildingName = new System.Text.RegularExpressions.Regex(
-            "^(Lm|LM_|Shop_|House\\d|DesertHouse|WinterHouse|RidgeChapel|RidgeWinery|MerDome|MerSpire|MerTheater|MerStable|MountainHut|RailStation|Lighthouse)");
+            "^(Lm|LM_|Shop_|House\\d|DesertHouse|WinterHouse|RidgeChapel|RidgeWinery|RidgeTasting|RidgeCellar|RidgeBarn|RidgeBunkhouse|RidgeHouse|MerDome|MerSpire|MerTheater|MerStable|MountainHut|RailStation|Lighthouse)");
         // Landmarks that are open structures, not rooms: you walk on, round or under them, so there is nothing to enter.
         static readonly HashSet<string> OpenLandmarks = new HashSet<string> { "LM_FerrisWheel", "LM_Carousel", "LM_HorsePlaza", "LmMonument", "LmCanal", "LmLanternGate", "LmBandshell", "LM_TVTower" };
 
@@ -1761,18 +1933,39 @@ namespace World.EditorTools
                     if (Stand(i, k, 0f, true, out float y)) { state[i, k] = 1; floorY[i, k] = y; queue.Enqueue(new Vector2Int(i, k)); }
                 }
             if (queue.Count == 0) return "no open ground round it";
+            int inside = 0;
+            var levels = new Dictionary<int, int>();           // the floors stood on inside, in 0.25 m, and how many spots each
             var steps = new[] { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1) };
             while (queue.Count > 0)
             {
                 var c = queue.Dequeue();
                 float y = floorY[c.x, c.y];
-                if (Inside(c.x, c.y, y)) return null;
+                if (Inside(c.x, c.y, y))
+                {
+                    inside++;
+                    int level = Mathf.RoundToInt(y * 4f);
+                    levels[level] = levels.TryGetValue(level, out int had) ? had + 1 : 1;
+                }
                 foreach (var s in steps)
                 {
                     int i = c.x + s.x, k = c.y + s.y;
                     if (i < 0 || k < 0 || i >= nx || k >= nz || state[i, k] == 1) continue;
                     if (Stand(i, k, y, false, out float ny)) { state[i, k] = 1; floorY[i, k] = ny; queue.Enqueue(new Vector2Int(i, k)); }
                 }
+            }
+            if (inside > 0)
+            {
+                // The walker got under the roof, but did it get into the room? Hillside Chapel passed from the porch in its
+                // bell tower, with a table across the doorway to the pews (user, Dec 26: "Can't enter Hillside Chapel";
+                // B1684). So count the spots inside, on the same floor, that a person could stand on and the walker never
+                // reached: more than twice as many as it did reach means the way into the main room is shut.
+                float at = levels.OrderByDescending(l => l.Value).First().Key / 4f;
+                int shut = 0;
+                for (int i = 0; i < nx; i++)
+                    for (int k = 0; k < nz; k++)
+                        if (state[i, k] != 1 && Stand(i, k, at, false, out float fy) && Mathf.Abs(fy - at) < 0.3f && Inside(i, k, fy)) shut++;
+                if (shut <= 2 * inside) return null;
+                return $"its main room is shut off: {inside} spots inside were reached, {shut} more on the same floor were not";
             }
             int reached = 0;
             float highest = float.MinValue, lowest = float.MaxValue;
@@ -1816,6 +2009,85 @@ namespace World.EditorTools
                 global::Rider.Seasons.Look.Restore();
                 UnityEngine.Object.DestroyImmediate(cam.gameObject);
             }
+        }
+
+        /// <summary>The Standing Stones on the first sunrise of a season (B1692): world-stones-magic-*.png, and the same
+        /// view on an ordinary morning.</summary>
+        static void StoneShots(string dir)
+        {
+            var magic = UnityEngine.Object.FindFirstObjectByType<StoneMagic>(FindObjectsInactive.Include);
+            var clock = UnityEngine.Object.FindFirstObjectByType<global::Ranch.RanchClock>();
+            if (magic == null || clock == null) { Debug.LogWarning("[World] stone stills: no magic or no day clock"); return; }
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            var start = typeof(global::Ranch.RanchClock).GetMethod("Start", flags);
+            var apply = typeof(global::Ranch.RanchClock).GetMethod("Apply", flags);
+            var sun = clock.GetComponent<Light>();
+            if (start == null || apply == null || sun == null) { Debug.LogWarning("[World] stone stills: the day clock has no Start/Apply or no light"); return; }
+            typeof(global::Ranch.RanchClock).GetField("sun", flags)?.SetValue(clock, sun);   // Awake does not run in the editor
+            var keep = (rot: clock.transform.rotation, color: sun.color, power: sun.intensity, shadow: sun.shadowStrength,
+                sky: RenderSettings.skybox, a1: RenderSettings.ambientSkyColor, a2: RenderSettings.ambientEquatorColor,
+                a3: RenderSettings.ambientGroundColor, fog: RenderSettings.fogColor, refl: RenderSettings.reflectionIntensity,
+                hour: clock.hour, day: clock.day);
+            var cam = ShotCamera(60f, 1500f);
+            Vector3 c = magic.altar;
+            var views = new (string name, int day, Vector3 from, Vector3 to)[]
+            {
+                ("before", 0, new Vector3(-19f, 2.6f, -5f), new Vector3(4f, 2.2f, 1f)),
+                ("sunrise", 29, new Vector3(-19f, 2.6f, -5f), new Vector3(4f, 2.2f, 1f)),
+                ("horses", 1, new Vector3(-7f, 1.8f, -22f), new Vector3(0f, 1.6f, -6f)),
+                ("altar", 57, new Vector3(-5.5f, 1.8f, 1.6f), new Vector3(4f, 1.7f, 0f)),
+                ("winter", 85, new Vector3(-24f, 6f, 12f), new Vector3(3f, 1.5f, -1f)),
+            };
+            try
+            {
+                start.Invoke(clock, null);
+                foreach (var v in views)
+                {
+                    clock.day = v.day == 0 ? 30 : v.day;
+                    clock.hour = StoneMagic.Begins(clock.day) + 0.5f;
+                    apply.Invoke(clock, null);
+                    if (v.day > 0) magic.ForStill(clock.day, clock.hour, clock.transform.forward);
+                    Vector3 from = c + v.from, to = c + v.to;
+                    from.y = Mathf.Max(from.y, GroundAt(from.x, from.z) + 1.4f);
+                    cam.transform.position = from;
+                    cam.transform.LookAt(to);
+                    var baked = v.day > 0 ? BakeMist(magic.transform) : null;
+                    Render(cam, $"{dir}/world-stones-{v.name}.png", 1280, 720);
+                    if (baked != null) foreach (var g in baked) UnityEngine.Object.DestroyImmediate(g);
+                    magic.StillDone();
+                }
+            }
+            finally
+            {
+                magic.StillDone();
+                clock.transform.rotation = keep.rot; sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow;
+                RenderSettings.skybox = keep.sky; RenderSettings.ambientSkyColor = keep.a1; RenderSettings.ambientEquatorColor = keep.a2;
+                RenderSettings.ambientGroundColor = keep.a3; RenderSettings.fogColor = keep.fog; RenderSettings.reflectionIntensity = keep.refl;
+                clock.hour = keep.hour; clock.day = keep.day;
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
+        }
+
+        /// <summary>Skinning does not run in a batch-mode editor: still copies of the mist horses as they are posed.</summary>
+        static List<GameObject> BakeMist(Transform root)
+        {
+            var list = new List<GameObject>();
+            foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!smr.enabled || smr.sharedMesh == null) continue;
+                var mesh = new Mesh();
+                smr.BakeMesh(mesh, true);
+                var go = new GameObject("baked " + smr.name);
+                go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                go.transform.localScale = smr.transform.lossyScale;
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = smr.sharedMaterials;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                smr.enabled = false;
+                list.Add(go);
+            }
+            return list;
         }
 
         static void NightShots(string dir)
