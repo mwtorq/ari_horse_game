@@ -135,6 +135,9 @@ namespace World.EditorTools
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_art", new Spec(Tex + "town_art_diff.png", null, Color.white, 0.12f) },          // B1452: paintings and globe map
             { "t_transit", new Spec(Tex + "town_transit_diff.jpg", null, Color.white, 0.12f) },    // B1693: departures board, route map, newspapers
+            { "t_mallprint", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.2f) },   // B1699: the mall's phone and sports pictures
+            { "t_sportball", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.22f) },  // and its balls
+            { "t_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },    // B1696: Union Station's board, map and mural
             { "t_mural", new Spec(Tex + "town_mural_diff.jpg", null, Color.white, 0.08f) },        // B1693: the Bus Terminal's wall paintings
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines
@@ -250,6 +253,7 @@ namespace World.EditorTools
             { "t_litglass_caustic", new Spec(Tex + "town_caustic_diff.jpg", null, Color.white, 0.1f) },  // the rippling surface seen from under water
             { "t_litglass_jelly", new Spec(null, null, new Color(0.74f, 0.86f, 1f, 0.42f), 0.1f) },  // a moon jelly's clear bell
             { "t_litglass_jellyring", new Spec(null, null, new Color(0.96f, 0.74f, 0.86f, 0.8f), 0.1f) },
+            { "t_litglass_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },  // the stadium's lit scoreboard (B1695)
             { "t_litglass_polar", new Spec(Tex + "town_polar_diff.jpg", null, Color.white, 0.1f) },  // the ice shore behind the penguins
             { "t_kelpblade", new Spec(null, null, C(0.4f, 0.42f, 0.13f), 0.35f) },
             { "t_tankglass", new Spec(null, null, new Color(0.72f, 0.88f, 0.94f, 0.07f), 0.35f) },  // tank glass: nearly clear, with no hard lamp spots on it
@@ -286,7 +290,7 @@ namespace World.EditorTools
             { "t_lichen", new Spec(null, null, C(0.70f, 0.70f, 0.50f), 0.04f) },                  // pale lichen spots on them
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
-            { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
+            { "t_grape", new Spec(null, null, C(0.19f, 0.08f, 0.24f), 0.4f) },                    // Ridge Vineyard bunches (B1021)
             { "t_vinegrape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
@@ -768,7 +772,9 @@ namespace World.EditorTools
             // for the bounce light URP doesn't give a big hall (its Lit emission doesn't show, as above)
             bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling"
                 || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
-            var m = new Material(Shader.Find(glow ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")) { name = "Town_" + key };
+            // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
+            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : "Universal Render Pipeline/Lit";
+            var m = new Material(Shader.Find(look) ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
             if (t != null) m.SetTexture("_BaseMap", t);
@@ -1374,7 +1380,7 @@ namespace World.EditorTools
             void Add(Vector3 foot) { at.Add(foot); heads.Add(head); }
             void Doors(Vector3 pos, Quaternion turn)                 // in front of the front door and beside the kitchen door
             {
-                Add(pos + turn * new Vector3(0f, 0.72f, 4.75f));
+                Add(pos + turn * new Vector3(0f, 0.72f, 5.5f));          // far enough out not to scorch the wall over the door (B1695)
                 Add(pos + turn * new Vector3(-5.9f, 0.72f, 1.2f));
             }
             var own = UnityEngine.Object.FindFirstObjectByType<global::Ranch.RanchHouse>(FindObjectsInactive.Include);

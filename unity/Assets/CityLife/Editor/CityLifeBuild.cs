@@ -197,6 +197,7 @@ namespace CityLife.EditorTools
             // them on 3 GB devices, which take the first 10.
             var pool = BuildCars(life.transform).ToList();
             var buses = BuildBuses(life.transform);
+            cl.busInside = BusInsideBuild.Make(life.transform);
             for (int k = 0; k < buses.Length; k++) pool.Insert(Mathf.Min(pool.Count, 2 + 5 * k), buses[k]);
             cl.cars = pool.ToArray();
             int zones = CitySound(life.transform, center, blocks);
@@ -1499,7 +1500,7 @@ namespace CityLife.EditorTools
             baked.Clear(); hidden.Clear();
         }
 
-        static void BakeSkins(Animator anim, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        internal static void BakeSkins(Animator anim, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
         {
             foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
             {

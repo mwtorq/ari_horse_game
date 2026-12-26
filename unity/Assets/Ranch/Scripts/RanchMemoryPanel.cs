@@ -132,6 +132,8 @@ namespace Ranch
             string kinds = RanchMemory.Kinds();
             if (kinds.Length > 0) now += "\nIn memory: " + kinds;
             now += "\nSound: " + RanchAudio.Report();
+            string opening = PlayerPrefs.GetString(Opening.OpeningStory.ModeKey, "");
+            if (opening.Length > 0) now += "\nOpening story: " + opening;      // 3D or painted, and the memory free then (B1697)
             string crash = KeptCrash();
             if (!string.IsNullOrEmpty(crash)) now += "\nLast crash: " + crash;
             var list = new List<KeyValuePair<string, int>>(highs);
