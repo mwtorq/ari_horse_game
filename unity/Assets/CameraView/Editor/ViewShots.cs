@@ -24,9 +24,9 @@ namespace CameraView.EditorTools
 
         public static void Shots(string scene, string dir, Action<Camera, string> render)
         {
-            // [shots: view] asks for these (B610); [shots: view-foot] for the person on foot alone.
+            // [shots: view] asks for these (B610); [shots: view-foot] for the person on foot alone, view-foot-tread for the floating poses.
             bool all = global::Ranch.EditorTools.ShotFilter.Want("view-");
-            if (!all && !global::Ranch.EditorTools.ShotFilter.Want("view-foot-")) return;
+            if (!all && !global::Ranch.EditorTools.ShotFilter.Want("view-foot-") && !global::Ranch.EditorTools.ShotFilter.Want("view-foot-tread-after.png")) return;
             EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
             try
             {
