@@ -7042,8 +7042,8 @@ def cinema(m):
         for sx in (-1, 1):
             padded_leaf(m, x + sx * 1.21, ly1 + T + 0.04, sx)
         lines = (("SCREEN A", 0.3), ("BISCUIT AND THE", 0.2), ("RUNAWAY CARROT", 0.2)) if x < 0 else (("SCREEN B", 0.3), ("PICKLE GOES", 0.2), ("TO THE MOON", 0.2))
-        m.box("g_gold", (x, ly1 - 0.07, 3.52), (2.9, 0.06, 1.24))
-        m.box("g_black", (x, ly1 - 0.1, 3.52), (2.78, 0.04, 1.12))
+        m.box("g_gold", (x, ly1 - 0.07, 3.52), (3.3, 0.06, 1.24))
+        m.box("g_black", (x, ly1 - 0.1, 3.52), (3.18, 0.04, 1.12))
         for q, (t_, z_) in enumerate(lines):
             text(m, t_, x, ly1 - 0.13, (3.85, 3.45, 3.15)[q], z_, "g_gold" if q == 0 else "t_white", depth=0.02, font="limelight")
         sheet(m, "t_filmposter", x + (2.42 if x > 0 else -2.42), ly1 - 0.04, 1.95, 1.2, 1.7, (0, 0, 0.5, 1) if x < 0 else (0.5, 0, 1, 1), 'x', -1, frame="g_gold")
