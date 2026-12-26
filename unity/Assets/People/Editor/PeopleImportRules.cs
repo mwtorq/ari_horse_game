@@ -114,8 +114,13 @@ namespace People.EditorTools
                 // Root height from the feet, not the clip's original hips height: retargeted onto people with other
                 // leg lengths, the hips-based height pushed feet into the ground (user, Dec 20). Rider clips keep the
                 // original height (the seated pose has no feet on the ground).
-                c.keepOriginalPositionY = !feet;
-                c.heightFromFeet = feet;
+                // The player's jog and run start in the air, and the height from the feet then sank every footfall
+                // (B1623): they keep their own height, and WalkFigure lifts a foot that would still go under.
+                bool own = !feet || file.Contains("_Run");
+                c.keepOriginalPositionY = own;
+                c.heightFromFeet = !own;
+                // The player's walk, jog and run files (_RunWalk, _Run, _RunFast) start with one frame of the rest pose, which Unity makes the clip's avatar from.
+                if (feet && file.Contains("_Run")) c.firstFrame += 1f;
                 c.keepOriginalPositionXZ = true;
             }
             mi.clipAnimations = clips;

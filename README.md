@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1246): in active development.
+Status as of December 26, 2026 (through PR 1261): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -304,6 +304,7 @@ Each sport has a venue out in the countryside, with a host:
   - The City Wheel stands on a stone-edged platform with white railings, planters and benches, and its white ticket hall has a striped awning and its name in lights.
   - Carousel Plaza has a cobbled ring with rays of pale stone, trees round its edge and a striped ticket booth with a peaked tent roof.
   - The Bandshell's back has a stage door, windows and a concert poster, and the Science Center's shows the planets in order along a blue band.
+  - The grass of the city parks stops at the curb, clear of the road.
   - The Majestic Cinema's back has exits, a scenery dock, high windows and a painted wall sign, and the City Aquarium's has a tiled foot, white fins, wave bands and a keepers' dock.
   - The hospital, the gallery, the apartments and the two tallest office towers have doors, windows and loading bays at the back.
   - The platforms are paved, with iron brackets, hanging lamps, name boards, benches and a trolley of trunks.
@@ -778,7 +779,10 @@ Use those only for testing a branch.
   - Jeans are boot-cut: the cuffs hang over the boots.
   - Shirts and sweaters stand clear of the skin, so none shows through.
   - The boy's button shirts have a folded collar, a button front and buttons.
-  - The girl's button shirts have an open collar and buttons down the front.
+  - The girl's button shirts have an open collar and buttons down the front, and hang over the top of her jeans.
+  - Every button shirt has cuffs with a button.
+  - Show coats, blazers and jackets have a folded collar, lapels that stand off the chest, a front edge and dark buttons.
+  - Every coat shows a white shirt with its own collar in the V, buttoned up on the boy and open at the neck on the girl.
   - Plaid shirts are clean, even checks.
 - **The view:** the whole rider, hat to boots, stands clear of the option panel on every page, on phones and tablets either way up.
 - **Your starter horse** (one per new game, "Nana's horse"): six breeds, a color, mare, gelding or stallion, and Western or English tack in brown or black leather.
@@ -1120,6 +1124,7 @@ Use those only for testing a branch.
   - The only fixed buttons on foot are Menu, the three dots, Bag and Jump.
 - **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running.
   - Your legs step straight ahead, each foot landing under its own hip, and a walk stays a walk up to a brisk pace before it turns into a run.
+  - You jog and run like a real person, from recordings of real runners: leaning forward, arms driving back and forth, legs reaching out behind and a moment in the air at every step.
   - A press just before you land counts too, so you can jump again and again.
   - A jump, yours or the horse's, never carries you through a wall: only something low with nothing standing over it is jumped.
   - Facing a low fence, a log, a rock or a bale with room to land past it, the same button carries you over in one arc, a quick hop for something low and a slower vault over a fence rail up to about 4 feet.
