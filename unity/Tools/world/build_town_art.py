@@ -24,6 +24,7 @@ MER_ONLY = "--mer-only" in argv              # only the mer-city models and thei
 COUNTRY_ONLY = "--country-only" in argv  # only the country models of the bigger world (B688)
 LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the sign sheet (B674)
 RIDGE_ONLY = "--ridge-only" in argv
+RUINS_ONLY = "--ruins-only" in argv          # only the Castle Ruins' walls and tower (ruins_art.py, B1551)
 LODGING_ONLY = "--lodging-only" in argv      # only the stall at the places you can stay (B1412)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
 argv = [a for a in argv if not a.startswith("--")]
@@ -295,6 +296,10 @@ def clock_face():
 
 
 # ------------------------------------------------------------------ mesh building
+ONE_SIDED = ("t_shade", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass")
+# soft shadows and glows, clear glass (both would double), pictures, lanterns, and leaves (tens of thousands of them)
+
+
 class Mesh:
     """Collects boxes, cylinders and polygons with material slots, then writes planar per-face UVs."""
 
@@ -403,10 +408,71 @@ class Mesh:
     def finish_raw(self):
         return self.finish(recalc=False)
 
+    def face_out(self):
+        """Make every face show from where it can be seen (B1560). recalc_face_normals() works on pieces that share
+        vertices, but prisms, arches, lawns and domes are loose faces, so it left some facing away: the game draws only
+        the front of a face, and those walls and lawns were missing. Here corners at the same spot count as one: a closed
+        solid gets its faces outward, and an open sheet gets a copy facing the other way."""
+        bm = self.bm
+        ids, keys, edges = {}, [], {}
+        faces = [f for f in bm.faces if f.calc_area() > 1e-7]
+        for i, f in enumerate(faces):
+            k = [ids.setdefault((round(v.co.x, 3), round(v.co.y, 3), round(v.co.z, 3)), len(ids)) for v in f.verts]
+            keys.append(k)
+            for a, b in zip(k, k[1:] + k[:1]):
+                if a != b:
+                    edges.setdefault((min(a, b), max(a, b)), []).append((i, a < b))
+        twice = {}
+        for k in keys:
+            twice[frozenset(k)] = twice.get(frozenset(k), 0) + 1
+        near, is_open = [[] for _ in faces], [False] * len(faces)
+        for e in edges.values():
+            if len(e) == 2:
+                (i, p), (j, q) = e
+                near[i].append((j, p == q))                              # same direction along the edge: one of them is flipped
+                near[j].append((i, p == q))
+            elif len(e) % 2:
+                for i, _ in e:
+                    is_open[i] = True
+        side, flips, sheets = [None] * len(faces), [], []
+        for start in range(len(faces)):
+            if side[start] is not None:
+                continue
+            side[start], group = False, [start]
+            for i in group:
+                for j, turned in near[i]:
+                    if side[j] is None:
+                        side[j] = side[i] != turned
+                        group.append(j)
+            if any(is_open[i] for i in group):
+                at = [v.co for i in group for v in faces[i].verts]
+                if max(max(c[k] for c in at) - min(c[k] for c in at) for k in range(3)) < 0.5:
+                    continue                                             # leaves and small fittings: no one sees behind them
+                sheets += [i for i in group if twice[frozenset(keys[i])] == 1]
+                continue
+            c = sum((faces[i].calc_center_median() for i in group), Vector()) / len(group)
+            vol = 0.0
+            for i in group:
+                co = [v.co - c for v in faces[i].verts]
+                vol += sum(co[0].dot(co[n].cross(co[n + 1])) for n in range(1, len(co) - 1)) * (-1 if side[i] else 1)
+            flips += [i for i in group if side[i] != (vol < 0)]
+        for i in flips:
+            faces[i].normal_flip()
+        for i in sheets:
+            f = faces[i]
+            if self.mats[f.material_index].startswith(ONE_SIDED):
+                continue
+            g = bm.faces.new([bm.verts.new(v.co) for v in reversed(f.verts)])
+            g.material_index, g.smooth = f.material_index, f.smooth
+        bm.normal_update()
+        return len(flips), len(sheets)
+
     def finish(self, recalc=True):
         bm = self.bm
         if recalc:
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            if recalc == "out":
+                print("FACES turned %d, sheets given a back %d" % self.face_out())
         else:
             bm.normal_update()
         uv = bm.loops.layers.uv.new("UVMap")
@@ -2881,35 +2947,6 @@ def c_lighthouse():
     return m.finish()
 
 
-def c_ruinwall():
-    import random as _r
-    rng = _r.Random(683)
-    m = Mesh("RuinWall")
-    x = -7.0
-    while x < 7.0:                                                                # a broken curtain wall, stone by stone
-        w = rng.uniform(1.1, 2.2)
-        h = rng.uniform(1.2, 6.5) if abs(x) > 1.5 else 0.0
-        if h > 0:
-            m.box("t_stone", (x + w / 2, 0, h / 2), (w, 1.5, h))
-            if rng.random() < 0.5:                                                # a stepped, crumbled top
-                m.box("t_stone", (x + w / 2 + rng.uniform(-0.3, 0.3), rng.uniform(-0.2, 0.2), h + 0.35), (w * 0.55, 1.2, 0.7))
-        x += w
-    m.box("t_stone", (0, 0, 5.6), (3.4, 1.5, 0.8))                                # lintel over the old gateway
-    for k in range(9):                                                            # fallen blocks
-        m.box("t_stone", (rng.uniform(-7, 7), rng.uniform(-3.5, -1.2) * (1 if k % 2 else -1), 0.3),
-              (rng.uniform(0.6, 1.2), rng.uniform(0.5, 0.9), rng.uniform(0.4, 0.7)), rot=(0, 0, rng.uniform(0, 3)))
-    return m.finish()
-
-
-def c_ruintower():
-    m = Mesh("RuinTower")
-    _ring(m, "t_stone", (0, 0, 0), 3.0, 4.2, 0.0, 6.0, gap=(-math.pi / 2, 0.28), segs=28)
-    _ring(m, "t_stone", (0, 0, 0), 3.0, 4.2, 6.0, 10.5, gap=(math.radians(20), 1.3), segs=28)
-    _ring(m, "t_stone", (0, 0, 0), 3.0, 4.2, 10.5, 13.0, gap=(math.radians(60), 2.1), segs=28)
-    m.cyl("t_stone", (0, 0, 0), 4.6, 0.6, sides=28)                               # the plinth
-    return m.finish()
-
-
 def c_coveredbridge():
     m = Mesh("CoveredBridge")
     L, W = 26.0, 5.6
@@ -3408,7 +3445,7 @@ def c_wagonwreck():
     return m.finish()
 
 
-COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("RuinTower", c_ruintower),
+COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("Lighthouse", c_lighthouse),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
                   ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack),
@@ -5774,8 +5811,19 @@ def export_ridge():
     ridge_art.export_ridge(globals())
 
 
+def export_ruins():
+    import ruins_art                             # Castle Ruins (B1551)
+    for name, fn in ruins_art.models(globals()):
+        clear()
+        export([soften(fn(), angle=42.0)], name, smooth=True)
+
+
 def main():
     global GOODS, shop_goods
+    if RUINS_ONLY:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        export_ruins()
+        return
     if RIDGE_ONLY:
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -5802,6 +5850,7 @@ def main():
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])     # new places bring new name boards
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_country()
+        export_ruins()
         return
     if LANDMARKS_ONLY:
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
@@ -6024,6 +6073,7 @@ def main():
     export_mer()
     export_landmarks()
     export_country()
+    export_ruins()
     export_ridge()
 
 

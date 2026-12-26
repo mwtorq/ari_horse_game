@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1182): in active development.
+Status as of December 25, 2026 (through PR 1201): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -59,6 +59,8 @@ Work is still in progress.
 | A navy show coat from Ray's Clothing | A mer-horse in the hidden city under the sea |
 | ![On foot, with the camera behind you](docs/screenshots/on-foot-ranch.jpg) | ![Walking in at a shop door](docs/screenshots/on-foot-shop.jpg) |
 | On foot at the ranch, seen from behind | Walking in at a shop door |
+| ![A diver in the scuba set over a reef](docs/screenshots/scuba-diver.jpg) | ![The Sunken Ship on the sea bed](docs/screenshots/sunken-ship.jpg) |
+| Diving with the scuba set | The Sunken Ship |
 
 ## The game
 
@@ -364,6 +366,9 @@ Each sport has a venue out in the countryside, with a host:
   - The Fire Station has stone lintels over its three engine bays, lanterns, a clock on its hose tower, a flag, a hydrant and a marked drive.
   - The Art Gallery is a white finned hall set askew on a stone base, with a sculpture garden, a pool with a bronze ring and posters of the season's shows.
   - All four have their names in letters that glow after dark.
+  - Liberty Tower, Harbor Point, One Downtown and the Crown Hotel meet the street with stone piers, tall framed windows and a canopy carrying the name in lit letters.
+  - The Crown Hotel has a drive-up porch on columns, with a red carpet between brass rope posts.
+  - The Riverside Apartments have glass balconies, canvas awnings over the doors and planters beside them.
   - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
   - The City Stadium's pitch is real turf, mown in light and dark stripes.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
@@ -433,7 +438,8 @@ Each sport has a venue out in the countryside, with a host:
 - Sunflower Fields west of the ranch, a Picnic Meadow by the beach lane, the Rodeo Grounds (an arena with barrels and a grandstand), and the Hunt Club with a polo field and a course of brush fences and logs
 - the Old Stone Bridge, a ruined arch where the prairie road crosses Pine Brook, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes), Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
 - the **north**: a road from Pine Hollow along the foothills to the city's west side, with the town of Fernhill, Mirror Lake (a shallow lake to wade, with a pier and a rowboat),
-  - castle ruins on a foothill, farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
+  - castle ruins on a foothill: a ring of broken stone walls, mossy and grown with ivy and grass, round a grassy court, with an arched gateway you can ride through, a pointed window, arrow slits, and two shattered round towers with the foot of a stair inside
+  - farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
 - **street lamps that light up after dark** in the town, the small towns and the city (two on every city block): each lamp glows and throws a warm pool of light on the street, coming on through dusk
 - **lit windows at night**: after dark the windows of the houses and shops glow warm, as if lamps were on inside, so a town at night is never just black between the street lamps
 - **lit signs at night**: after dark every shop's name board and the city landmarks' big letters glow in their own paint colors, as if a lamp shone on each, coming on through dusk with the windows
@@ -526,12 +532,13 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - City walkers wait short of the camera instead of walking into it, and nobody stands about on a street: people step into the road only at the crossings.
 - How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
+  - You can ride them too: take the bus from any shelter to the landmark you pick, watching the city go by from a window seat.
 - You hear the city as you ride in: a steady traffic hum by day, quieter at night, and now and then a horn down the street.
 
 ### Progression
 - **Coins** are the everyday currency.
   - **XP** only counts your progress and raises your level, up to 50; it is never spent, and selling things pays coins only.
-  - **Gems** are rare: won at championships, mined in the gem mine, found now and then in caves and shells, and one a day for finishing every task.
+  - **Gems** are rare: won at championships, mined in the gem mine, found with the sea gems on the sea bed, found now and then in caves and shells, and one a day for finishing every task.
   - They buy the better items in each shop.
 - Some things open with level: the farm stand and the auto-care machine at level 3, and dearer horse breeds at levels 3, 6 and 10.
 - Long-term goals: restore the whole ranch, fill the barn with trained horses of every breed, win championships in every sport, discover every place on the map, and find the city under the sea.
@@ -770,6 +777,7 @@ Use those only for testing a branch.
   - 61 kinds grow in it: 29 vegetables, 6 berries and melons, 11 herbs, 13 flowers, and oats and alfalfa for the horses.
   - Every kind has its own plants in the beds, with the tomatoes, pumpkins or blooms showing when it is ready to pick.
   - Vines, bushes and flowers grow in thick with leaves down to the soil, and every bloom is bright in the sun.
+  - The beds are filled with brown, crumbly soil, and the vegetables hang clear of it.
   - Sweet corn stands on slim, jointed stalks with its ears in their husks, and sunflowers carry leaves from the soil to the bloom.
   - Each takes its own time, from two watered days for radishes to six for watermelons.
   - An empty bed's Plant button opens a page of picture cards with the seeds and starters in your bag.
@@ -822,8 +830,8 @@ Use those only for testing a branch.
   - Grays, chestnuts, blacks and palominos differ by breed too: a flea-bitten gray Arabian, an iron-gray Connemara, a dapple-gray Welsh pony, a steel-gray Icelandic, a slate grulla Mustang, a liver chestnut Hanoverian, a dark chestnut Paso Fino, a flaxen chestnut Falabella, a jet black Friesian, a smoky black Mustang, a golden Haflinger, a golden palomino Quarter Horse beside a pale palomino Welsh pony, and dapple grays from the near-white Andalusian to the dark steel Percheron.
   - Blacks run from the blue-black Percheron and raven Arabian to a brown-black Thoroughbred, and the Quarter Horse comes in red dun and the Icelandic in yellow dun.
   - Bays and buckskins vary as well: a blood bay Morgan, a light bay Quarter Horse, a dark bay Thoroughbred, a dappled bay Andalusian, a wild bay Mustang, and golden, sooty and pale buckskins.
-  - The Morgan's blood bay is a warm red-brown, and the palomino Paso Fino is a soft gold with faint, uneven dapples.
-  - The Suffolk Punch's light chestnut is a coppery red-gold, between its chestnut and a true gold.
+  - The Morgan's blood bay is a warm red-brown, and the palomino Paso Fino is a soft gold with soft, faint dapples.
+  - The Suffolk Punch's light chestnut is a clear copper, a shade lighter than its chestnut, with a flaxen mane.
   - More breeds wear their own shade: a deep golden bay and a pale cream buckskin Akhal-Teke with a sheen, a red buckskin Morgan, a dappled buckskin Missouri Fox Trotter, a bay Knabstrupper with white snowflake spots, a very dark bay Shetland pony with a mealy muzzle, and a bay dun Connemara.
   - Grays differ too: a Shire with a dark head and legs, a steel-gray Hanoverian and a pewter-gray Akhal-Teke with a silver sheen, plus a dusky dun and a sooty palomino Mustang.
   - The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner are compact and deep-bodied on sturdy legs, with thick, crested necks held high and arched at the poll.
@@ -842,6 +850,7 @@ Use those only for testing a branch.
   - it beats slowly up and down while they stand and faster as they walk or swim.
   - Their manes drift and ripple in the sea current.
   - Their horn is ivory with a deep spiral groove, and their fluke is broad, wider than the horse.
+  - The fluke grows out of the croup in the color of the skin and turns into its fin color toward the blades, which glow softly.
   - The horn and fins glow softly in the dark water, and at a fast pace, or off the sea floor, a mer-horse tucks its forelegs and trails its hind legs to glide.
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
@@ -906,6 +915,7 @@ Use those only for testing a branch.
   The pearl one is near white all over, with a soft gray sheen along its back.
   - They refuse hay and land treats.
   - Three more stand for sale in the stalls of the Kelp Stables, one of each color: sea-green for 2,000 coins, silver-blue for 2,250 and pearl for 2,500.
+  - They stand on the sea floor whichever way you arrive, by the cave passage, by map travel or by swimming.
   - To tame a wild one, grow its bond first: ten mer treats (six for 30 coins at the Kelp Stables) fill it, while strokes and kelp from the kelp beds only make a start.
   - The bond is saved, so you can come back and carry on, and once it is full the mer-horse lets you ride.
   - They are very fast swimmers: a mer-horse gallops through the sea city at about 38 mph, where any other horse keeps to a trot under water.
@@ -971,7 +981,18 @@ Use those only for testing a branch.
   - Lakes, rivers, creeks and ponds are water too: you and your horse wade into them, slow down, and swim at the surface where they are deep, instead of walking across the top.
   - You walk or ride straight out over the sand; a bank that holds you sets you on top of it.
   - A thirsty horse standing in shallow water lowers its head and drinks.
-- **Scuba set** (sold at Mark's Equipment): Dive and Up buttons take a swimmer down to the sea bed.
+- **Deep sea diving** with the scuba set (400 coins at Mark's Equipment): Dive and Up buttons take a swimmer all the way down to the sea bed, more than 35 m deep in places.
+  - Your rider wears the set in the water: mask, regulator and hose, a yellow air tank on a harness with a weight belt, and fins.
+  - The fins swim you faster.
+  - Under the sea your rider folds the arms and swims with the fins, bubbles rise from the regulator, and you hear the breathing.
+  - Six dive sites wait off the shore, each under a striped buoy you can see from the water: Beach Reef, Harbor Bank, Driftwood Shelf, Gull Bank, Lighthouse Reef and The Deep.
+  - With the scuba set in your bag, the world map marks the dive sites with flags.
+  - Collect seaweed, sand dollars, sea glass, red coral and old gold coins from the sea bed.
+  - Sea gems are their own kinds, not the gem mine's: pearls, aquamarine, sea opals and, only in the deepest places, black pearls.
+  - Aquamarine, sea opals and black pearls also pay 1 or 2 gems each.
+  - Sell your finds to townsfolk like anything else you gather; the sites grow back after two game days.
+  - The sea city is not there for divers until you have found it through the Mossy Cave; before that, the sea over it is only dark, murky water.
+  - Once you have found it, you can dive straight down to it from the sea.
 - The rider sits down in the saddle, astride, and follows the horse's back, leaning with the pace.
 
 ### Care and chores
@@ -1098,6 +1119,7 @@ Use those only for testing a branch.
   - Beside a horse or riding, give it food or an elixir from the bag; eat or drink your own snacks; pick the show set to ride in.
 - **Gathering:** spots all around the world, each with a soft sparkle when you are near: firewood, wild herbs and mushrooms in the forests, wildflowers and field stones in the meadows around the ranch, around town and along the road between them, seashells on the beach, crystals at the caves and the gem mine (with a pickaxe, sometimes a gem),
   - and gem veins in the explorable caves.
+  - With the scuba set, the sea bed's dive sites have seaweed, shells, coral and sea gems (see Deep sea diving).
   - A hatchet doubles the firewood.
   - Spots grow back after two game days.
 
@@ -1187,9 +1209,17 @@ Use those only for testing a branch.
   - About one city rider in four is a mounted police officer on patrol, in a fluorescent yellow jacket, navy breeches, black helmet and tall black boots, with a navy POLICE panel across the back, on a horse with a matching yellow saddle cloth and yellow bands on the bridle (one at a time, and too busy on duty to stop and chat).
   - Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
+  - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.
   - After dark the buses' windows glow warm from inside, showing the ceiling lights, the grab rail, the seat backs and a few passengers riding home.
   - About one walker in four who passes a shelter stops there to wait for a while.
   - When a bus pulls up, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.
+- **Riding the city bus** (B1547): walk up to any bus shelter, tap Take the bus, and pick a city landmark from the list, which gives the length of each ride.
+  - A bus comes up the street to your stop and waits for you to tap Get on the bus.
+  - It drives there along the real streets, in traffic and at red lights, and the top of the screen names the next stop.
+  - Drag a finger to look around, from behind the bus or from a window seat.
+  - Tap Stop the bus to get off at the next stop on the way instead.
+  - You step off onto the sidewalk facing the landmark.
+  - Rides are free, and a horse you left at the curb stays there.
   - The city has its own sound: a traffic hum (a CC0 street recording) that fades in as you reach the blocks, a softer one at night, and a horn now and then by day.
   - On 3 GB devices the pools are smaller (10 cars, 22 walkers).
 
@@ -1197,7 +1227,7 @@ Use those only for testing a branch.
 - The Observation Tower in the city takes you up to see the whole world (B1520).
   - Take the lift in its ticket hall to an open deck 110 meters up, walk all the way round behind a glass-paneled rail, and take the lift down again.
   - From up there the whole world lies in front of you in soft distance haze: the woods, roads, towns, mountains, the desert, the snow country and the sea, in the colors of the season.
-  - Rock bluffs with ledges, buttresses and gullies close the city in on the north and east, and pine woods climb the mountain to its north-west.
+  - Rock bluffs in pale and dark bands, with ledges, buttresses and gullies, close the city in on the north and east, and pine woods climb the mountain to its north-west.
   - Boards on the rail name what lies that way, such as your ranch, the high peaks and the sea.
   - Four benches let you sit and look, and after dark the far windows are lit.
 - A **large world** (about 5.6 miles across, about 31 square miles) around the ranch, laid out from the user's map, built from terrain tiles about 2,000 ft across.
@@ -1309,6 +1339,12 @@ Use those only for testing a branch.
     - Your ranch and Wild Oaks always show their names, even among the squares round them, and a crowded name can sit a line further out.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
+  - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.
+    - Swim in through the break or the hole in her side and explore the cargo hold, the decks, the captain's cabin and the bow store.
+    - Collect coins and gems that go straight into your purse from treasure chests and loose piles.
+    - Salvage boards (for repairs), ship's brass, old china and silk to sell in town.
+    - The captain's chest holds the most, but it is locked: the ship's log in the cabin tells you where the key is.
+    - Everything but the key and the log comes back after two game days.
   - Once found, you can travel to each of them from the map, and you arrive on the sea bed beside it, facing it.
   - They show on the map once you have found the sea city.
   - Schools of small silvery fish circle over the city.
@@ -1324,7 +1360,8 @@ Use those only for testing a branch.
     - The build checks every place on the map and fails if any can't be traveled to.
   - You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **The edge of the world:** steep, rocky mountains close off the land on every side, so it no longer ends at bare ground against the sky.
-  - They follow the ground they rise from, such as snow in the tundra or sand in the desert, and leave the open sea and the river's mouth open.
+  - They match the country behind them: snow-covered by the snowfields and the high northern peaks, red rock by the desert and the canyons, and gray rock with green elsewhere.
+  - They leave the open sea and the river's mouth open.
   - A warning, "Edge of the world ahead.
     Turn back soon.", shows when you head for the edge on foot, on horseback, swimming or in the truck.
   - At the very end your horse slows to a trot, then a walk, and turns along the edge.

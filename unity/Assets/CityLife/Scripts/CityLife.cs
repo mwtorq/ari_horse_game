@@ -102,6 +102,7 @@ namespace CityLife
             bool low = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
             carCap = Mathf.Min(cars.Length, low ? 10 : 17);   // 14 cars and 3 buses (2 buses in the first 10)
             walkerCap = Mathf.Min(walkers.Length, low ? 22 : 32);   // a quarter of them children (B1416)
+            if (GetComponent<BusRide>() == null) gameObject.AddComponent<BusRide>();       // riding the bus (B1547)
             foreach (var c in cars) if (c != null) { c.life = this; c.gameObject.SetActive(false); }
             foreach (var w in walkers) if (w != null) { w.life = this; w.gameObject.SetActive(false); }
         }
@@ -136,7 +137,7 @@ namespace CityLife
         public Vector3 CornerPos(int c) => new Vector3(corners[c].x, walkY, corners[c].y);
         public int Other(int seg, int node) => segA[seg] == node ? segB[seg] : segA[seg];
         public int OtherCorner(int e, int c) => walkA[e] == c ? walkB[e] : walkA[e];
-        public List<int> Streets(int node) => carAdj[node];
+        public List<int> Streets(int node) { Map(); return carAdj[node]; }
         public List<int> Walks(int corner) => walkAdj[corner];
 
         public bool InCity(Vector3 p) => p.x >= min.x && p.z >= min.y && p.x + p.z >= diagonal;
@@ -229,8 +230,20 @@ namespace CityLife
             return -1;
         }
 
-        public float BusStopAlong(Vector3 start, Vector3 dir, float len)
+        /// <summary>The bus stop on the street from crossing a to b, for buses driving that way, and how far past a's
+        /// stop line the bus halts for it; -1 for none (B1547).</summary>
+        public int StopOn(int a, int b, out float along)
         {
+            Vector3 pa = NodePos(a), pb = NodePos(b), d = Flat(pb - pa).normalized;
+            along = BusStopAlong(pa + d * StopBack + new Vector3(d.z, 0f, -d.x) * LaneOff, d, Vector3.Distance(pa, pb) - 2f * StopBack, out int stop);
+            return stop;
+        }
+
+        public float BusStopAlong(Vector3 start, Vector3 dir, float len) => BusStopAlong(start, dir, len, out _);
+
+        float BusStopAlong(Vector3 start, Vector3 dir, float len, out int stop)
+        {
+            stop = -1;
             for (int i = 0; i < busStops.Length; i++)
             {
                 if (Vector2.Dot(busStopDir[i], new Vector2(dir.x, dir.z)) < 0.9f) continue;
@@ -238,6 +251,7 @@ namespace CityLife
                 float along = Vector3.Dot(v, dir);
                 float side = Vector3.Dot(v, new Vector3(dir.z, 0f, -dir.x));
                 if (along < 8f || along > len - 2f || side < 2f || side > 9f) continue;
+                stop = i;
                 return along - 3f;                                          // the doors either side of the shelter
             }
             return -1f;
@@ -280,7 +294,7 @@ namespace CityLife
             Obstacles.Clear();
             if (!inCity && Time.time < tickAt) return;
             Vector3 me = PlayerPos;
-            if (player != null) Obstacles.Add(new Obstacle { pos = me, r = player.Riding ? 0.6f : 0.4f, who = player });
+            if (player != null && !BusRide.Riding) Obstacles.Add(new Obstacle { pos = me, r = player.Riding ? 0.6f : 0.4f, who = player });
             foreach (var v in Vehicles.VehicleDrive.All)
                 if (v != null && v.isActiveAndEnabled && Flat(v.transform.position - me).sqrMagnitude < 90000f)
                     Obstacles.Add(new Obstacle { pos = v.transform.position, r = 1.2f, who = v });
@@ -335,6 +349,7 @@ namespace CityLife
             {
                 var c = pool[i];
                 if (c == null || !c.gameObject.activeSelf) continue;
+                if (c is CityCar mine && mine.ride != null) { out_++; continue; }       // the player's bus is never put away (B1547)
                 float d = Flat(c.transform.position - me).magnitude;
                 bool seen = Seen(cam, c.transform.position + Vector3.up, 200f);
                 bool over = out_ >= want || (c is CityWalker cw && cw.child && (Hour < 8f || Hour >= 19f));   // children are home by 7 PM
@@ -433,6 +448,13 @@ namespace CityLife
                 if (w != null && w.child == child && !w.gameObject.activeSelf) return w;
             }
             return null;
+        }
+
+        /// <summary>A car out on the streets, other than <paramref name="not"/>, within r of p.</summary>
+        public bool CarWithin(Vector3 p, float r, CityCar not)
+        {
+            foreach (var c in cars) if (c != null && c != not && c.gameObject.activeSelf && Flat(c.transform.position - p).sqrMagnitude < r * r) return true;
+            return false;
         }
 
         bool Crowded(Vector3 p, float r)

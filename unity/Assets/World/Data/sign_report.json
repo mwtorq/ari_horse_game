@@ -54,22 +54,22 @@
   {
    "model": "LM_ArenaHall",
    "text": "ARENA CAFE",
-   "ink": "g_black",
+   "ink": "t_white",
    "back": "t_wood",
    "hgt": 0.34,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 5.1
   },
   {
    "model": "LM_ArenaHall",
    "text": "STABLES",
-   "ink": "g_black",
+   "ink": "t_white",
    "back": "t_wood",
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 5.1
   },
   {
    "model": "LM_Bank",
@@ -703,12 +703,12 @@
   {
    "model": "LM_OldTownHall",
    "text": "THE OLD HORSESHOE",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkPavilion",
@@ -1668,7 +1668,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 9.35
   },
   {
    "model": "LmLanternGate",
@@ -1678,7 +1678,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 9.35
   },
   {
    "model": "LmLanternGate",
@@ -1688,7 +1688,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 9.35
   },
   {
    "model": "LmLanternGate",
@@ -1698,7 +1698,7 @@
    "hgt": 0.36,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 9.35
   },
   {
    "model": "LmLanternGate",
@@ -1708,7 +1708,7 @@
    "hgt": 0.36,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 9.35
   },
   {
    "model": "LmLanternGate",
@@ -1718,7 +1718,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 9.35
   },
   {
    "model": "LmLanternGate",
@@ -1728,7 +1728,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 9.35
   },
   {
    "model": "LmLanternGate",
@@ -1738,7 +1738,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 9.35
   },
   {
    "model": "LmLanternGate",
@@ -1748,7 +1748,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 9.35
   },
   {
    "model": "LmLanternGate",
@@ -1758,7 +1758,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 9.35
   },
   {
    "model": "LmLibrary",
@@ -1908,7 +1908,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 11.51
+   "contrast": 5.79
   },
   {
    "model": "LmMall",
@@ -2058,7 +2058,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 11.51
+   "contrast": 5.79
   },
   {
    "model": "LmMall",
@@ -2068,7 +2068,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 11.51
+   "contrast": 5.79
   },
   {
    "model": "LmMall",
@@ -2098,7 +2098,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 11.51
+   "contrast": 5.79
   },
   {
    "model": "LmMall",
@@ -2443,12 +2443,12 @@
   {
    "model": "LmPolice",
    "text": "MOUNTED UNIT",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LmPolice",

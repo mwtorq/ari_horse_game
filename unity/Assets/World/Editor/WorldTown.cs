@@ -98,6 +98,10 @@ namespace World.EditorTools
             { "t_roof_clay", new Spec(Tex + "town_roof_clay_diff.jpg", Tex + "town_roof_clay_nor.jpg", Color.white, 0.1f) },
             { "t_roof_slate", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.62f, 0.64f, 0.70f), 0.14f) },
             { "t_stone", new Spec(Tex + "town_stone_diff.jpg", Tex + "town_stone_nor.jpg", Color.white) },
+            // Castle Ruins (B1551): the same stones with moss in the joints, and rain-stained with lichen (Tools/world/ruin_tex.py)
+            { "t_stone_moss", new Spec(Tex + "town_stone_moss_diff.jpg", Tex + "town_stone_nor.jpg", Color.white, 0.04f) },
+            { "t_stone_stained", new Spec(Tex + "town_stone_stained_diff.jpg", Tex + "town_stone_nor.jpg", Color.white, 0.05f) },
+            { "t_ruingrass", new Spec(null, null, C(0.33f, 0.40f, 0.16f), 0.04f) },                    // grass rooted in the walls
             { "t_cobble", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", Color.white, 0.1f) },
             { "t_wood", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
@@ -152,6 +156,15 @@ namespace World.EditorTools
             { "m_quartz", new Spec(null, null, C(0.80f, 0.90f, 0.96f), 0.9f, 0f, 0.75f) },
             { "m_fish", new Spec(null, null, C(0.70f, 0.78f, 0.80f), 0.8f, 0.6f) },          // silvery fish in the sea city (B670)  // cave crystals (B524)
             { "m_kelp", new Spec(null, null, C(0.16f, 0.30f, 0.10f), 0.25f) },
+            // the Sunken Ship (B1536, Tools/world/build_wreck.py)
+            { "w_wood", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
+            { "w_dark", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.62f, 0.59f, 0.57f)) },
+            { "w_weed", new Spec(Tex + "wreck_weed_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
+            { "w_carved", new Spec(Tex + "wreck_wood_diff.jpg", null, C(1f, 0.88f, 0.62f), 0.2f) },
+            { "w_canvas", new Spec(Tex + "wreck_canvas_diff.jpg", null, Color.white, 0.03f) },
+            { "w_rust", new Spec(Tex + "wreck_rust_diff.jpg", null, Color.white, 0.25f, 0.2f) },
+            { "w_chart", new Spec(Tex + "wreck_chart_diff.jpg", null, Color.white, 0.05f) },
+            { "w_gilt", new Spec(null, null, C(0.62f, 0.46f, 0.17f), 0.4f, 0.35f) },
             { "m_coral", new Spec(null, null, C(0.86f, 0.33f, 0.26f), 0.2f) },
             // the beach (B342)
             { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
@@ -697,7 +710,7 @@ namespace World.EditorTools
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
-            if (key == "m_kelp" || key == "t_dunegrass")
+            if (key == "m_kelp" || key == "t_dunegrass" || key == "t_ruingrass")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;

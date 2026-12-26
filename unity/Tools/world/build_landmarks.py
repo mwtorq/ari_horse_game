@@ -1477,20 +1477,20 @@ def bush(m, x, y, z, r, mat="t_lawn"):
         ball(m, mat, x + math.cos(a) * r * 0.42, y + math.sin(a) * r * 0.42, z + r * (0.38 + 0.1 * (k % 2)), r * 0.56, sides=12)
 
 
-def rooftop(m, w, d, z, seed=0):
-    """Plant on a flat roof: a stair house, air handlers with fan grilles, vent stacks and a low railing."""
+def rooftop(m, w, d, z, seed=0, cx=0.0):
+    """Plant on a flat roof centered on x = cx: a stair house, air handlers with fan grilles, vent stacks and a low railing."""
     import random
     r = random.Random(seed)
-    m.box("c_concrete", (w * 0.28, d * 0.22, z + 1.4), (min(5.0, w * 0.2), min(4.0, d * 0.2), 2.8))
+    m.box("c_concrete", (cx + w * 0.28, d * 0.22, z + 1.4), (min(5.0, w * 0.2), min(4.0, d * 0.2), 2.8))
     for k in range(3 + (w > 30)):
-        x, y = -w * 0.32 + k * min(4.5, w * 0.16), -d * 0.2 + r.uniform(-1, 1)
+        x, y = cx - w * 0.32 + k * min(4.5, w * 0.16), -d * 0.2 + r.uniform(-1, 1)
         m.box("t_corr", (x, y, z + 0.75), (2.2, 1.4, 1.2))
         m.cyl("g_black", (x, y, z + 1.36), 0.5, 0.04, sides=14)
     for k in range(4):
-        m.cyl("t_iron", (r.uniform(-w * 0.4, w * 0.4), r.uniform(-d * 0.4, d * 0.4), z), 0.18, 1.6, sides=8)
+        m.cyl("t_iron", (cx + r.uniform(-w * 0.4, w * 0.4), r.uniform(-d * 0.4, d * 0.4), z), 0.18, 1.6, sides=8)
     for s_ in (-1, 1):
-        m.box("t_iron", (0, s_ * (d / 2 - 0.4), z + 1.0), (w - 1.0, 0.05, 0.05))
-        m.box("t_iron", (s_ * (w / 2 - 0.4), 0, z + 1.0), (0.05, d - 1.0, 0.05))
+        m.box("t_iron", (cx, s_ * (d / 2 - 0.4), z + 1.0), (w - 1.0, 0.05, 0.05))
+        m.box("t_iron", (cx + s_ * (w / 2 - 0.4), 0, z + 1.0), (0.05, d - 1.0, 0.05))
 
 
 def forecourt(m, w, y, lamps=True, benches=2, planters=4, mat="c_pave"):
@@ -1535,13 +1535,13 @@ def tower_base(m, W, D, H, doors, stone="t_ashlar", metal="t_steel", sign="", bo
     for a, b in zip(px, px[1:]):                                          # each bay's glazing bars, clear of its door
         a, b = a + 0.5, b - 0.5
         dd = [d for d in dr if a < d[0] < b]
-        n = max(2, int(round((b - a) / 1.7)))
+        n, zt = max(2, int(round((b - a) / 1.7))), max(d[2] for d in dr) + 0.9
         for k in range(n + 1):
             x = a + (b - a) * k / n
             hit = [d for d in dd if abs(x - d[0]) < d[1] / 2 + 0.35]
-            z0 = hit[0][2] + 0.45 if hit else 0.1
+            z0 = zt if hit else 0.1
             m.box(metal, (x, yf - 0.14, (z0 + top) / 2), (0.09, 0.16, top - z0))
-        for z in (0.5, max(d[2] for d in dr) + 0.5, top - 0.06):
+        for z in (0.5, zt, top - 0.06):
             for u0, u1 in spans(a, b, [(d[0], d[1] + 0.5) for d in dd] if z < 1.0 else []):
                 m.box(metal, ((u0 + u1) / 2, yf - 0.14, z), (u1 - u0, 0.14, 0.1))
     # the sides and back: pilasters with a tall window in every bay, on a stone foot
@@ -4475,7 +4475,7 @@ def apartment_towers(m):
                     m.box("t_steel", (x + b * 4.5 + e * 1.98, -d / 2 - 0.8, z + 1.0), (0.08, 1.6, 0.07))
                     m.box("t_steel", (x + b * 4.5 + e * 1.98, -d / 2 - 1.56, z + 0.55), (0.07, 0.07, 0.9))
         m.box("c_concrete", (x, 0, H + 0.4), (w + 0.4, d + 0.4, 0.8))
-        rooftop(m, w, d, H + 0.8, 5 + k)
+        rooftop(m, w, d, H + 0.8, 5 + k, cx=x)          # on its own tower, not in the air between them (B1551)
         m.cyl("t_wood_old", (x - 4, 5, H + 4.0), 1.8, 3.0, sides=14)       # water tank on legs
         m.cyl("t_roof_slate", (x - 4, 5, H + 7.0), 1.95, 1.2, sides=14, r1=0.05)
         for sx in (-1, 1):
@@ -4569,7 +4569,7 @@ def hotel_tower(m):
     rooftop(m, w, d, H + 4.0, 9)
     m.cyl("t_iron", (0, 0, H + 4.0), 0.12, 10.0, sides=6)
     m.box("t_blue", (0.9, 0, H + 12.6), (1.8, 0.04, 1.2))
-    return w + 18, d + 34, H + 14
+    return w + 10, d + 22, H + 14
 
 
 @landmark("LM_Cinema", "Majestic Cinema")
@@ -6023,10 +6023,19 @@ def lm_cathedral_in(m):
     # realism pass: stained glass in the lancets and the rose window, saints in niches, a stone font
     cathedral_glass(m)                                             # B1267: lit stained glass, pointed heads, the rose
     for sx in (-1, 1):
-        for y in (2.5, 16.5):
-            m.box("t_plaster", (sx * 9.4, y, 3.0), (0.8, 1.4, 0.3))
-            m.cyl("t_white", (sx * 9.4, y, 3.15), 0.25, 1.5, sides=10, r1=0.18)
-            m.cyl("t_white", (sx * 9.4, y, 4.65), 0.15, 0.3, sides=10)
+        for y in (1.0, 8.0):                                     # under two nave windows (16.5 hung in the open transept, B1551)
+            # a carved saint on a corbel. The sandstone lining (B1466) had buried the old figures at 9.4 m out; the wall
+            # now starts at 9.1 m, so the corbel is let into it and the figure stands clear in front.
+            x = sx * 8.72
+            m.box("t_plaster", (sx * 8.8, y, 3.05), (0.74, 0.8, 0.2))
+            m.box("t_plaster", (sx * 8.9, y, 2.86), (0.54, 0.6, 0.2))
+            m.box("t_plaster", (sx * 8.98, y, 2.68), (0.38, 0.4, 0.2))
+            m.lathe("t_plaster", [((x, y, 3.15 + z), r) for z, r in ((0.0, 0.25), (0.12, 0.23), (0.55, 0.19), (0.95, 0.17), (1.2, 0.2), (1.32, 0.18),
+                                                                     (1.38, 0.08), (1.44, 0.07), (1.5, 0.105), (1.6, 0.115), (1.7, 0.08), (1.74, 0.02))],
+                    sides=14, jitter=0.02)
+            for sy in (-1, 1):                                                    # arms folded to the breast
+                m.beam("t_plaster", (x, y + sy * 0.2, 4.36), (x - sx * 0.13, y + sy * 0.19, 4.08), 0.09)
+                m.beam("t_plaster", (x - sx * 0.13, y + sy * 0.19, 4.08), (x - sx * 0.23, y + sy * 0.03, 4.24), 0.075)
     m.cyl("t_stone", (2.6, -11.6, 0.0), 0.35, 0.9, sides=10)            # the font, clear of the south tower pier
     m.cyl("t_stone", (2.6, -11.6, 0.9), 0.7, 0.25, sides=14, r1=0.75)
     m.cyl("t_water", (2.6, -11.6, 1.16), 0.62, 0.02, sides=14)
@@ -6650,7 +6659,9 @@ def hospital_outside(m):
         m.box("lamp_panel", (x, -17.8, 4.28), (1.4, 0.5, 0.05))
         night_lamp(x, -17.8, 0.1, 4.0, halo=False)
     # the ambulance bay on the tower's left: a red canopy over three roller doors, white bollards, a hatched drive
-    m.box("c_asphalt", (-16.0, -16.3, 0.02), (11.0, 22.4, 0.05))
+    m.box("c_asphalt", (-16.0, -11.55, 0.02), (11.0, 12.9, 0.05))           # wide under the canopy, one lane out to the street
+    m.box("c_asphalt", (-18.1, -23.0, 0.02), (6.8, 10.0, 0.05))
+    lawn(m, -12.4, -23.0, 4.0, 9.8)                                        # the street lamp stands in this one
     for q in range(8):
         m.box("g_gold", (-20.6 + q * 1.35, -10.6, 0.048), (0.2, 2.6, 0.016), rot=(0, 0, math.radians(-40)))
     m.box("t_trim", (-16.0, -7.4, 4.35), (11.0, 4.6, 0.4))
@@ -9889,7 +9900,7 @@ def lm_bandshell_in(m):
     m.box("t_ashlar", (0, 3.4, F / 2 - 0.05), (22.4, 11.6, F - 0.1))
     m.box("t_trim", (0, 3.4, F - 0.055), (22.6, 11.8, 0.09))
     m.box("t_wood", (0, 3.2, F + 0.02), (19.0, 10.4, 0.05))
-    lobby_steps(m, 0, -8.7, 5.0, F, mat="t_ashlar")
+    lobby_steps(m, 0, -8.7, 5.0, F - 0.012, mat="t_ashlar")
     # the arches
     R, Y = [9.6 - 0.85 * k for k in range(5)], [-2.0 + 2.0 * k for k in range(6)]
     for k in range(5):
@@ -11723,7 +11734,7 @@ def main():
         m.box = box
         res = f(m)
         w, d, h = res[:3]
-        ob = m.finish()
+        ob = m.finish(recalc="out")
         fix_clocks(ob)
         fix_art(ob)
         check_doorways(ob, name)
