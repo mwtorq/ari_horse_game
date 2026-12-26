@@ -444,7 +444,7 @@
       "legLength": 0.93,
       "wide": 1.22,
       "deep": 1.22,
-      "neck": 1.32,
+      "neck": 1.08,
       "legs": 1.1,
       "edits": [
         {
@@ -465,7 +465,7 @@
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.84
+          "scale": 1.5
         },
         {
           "bone": "tail_hair",
