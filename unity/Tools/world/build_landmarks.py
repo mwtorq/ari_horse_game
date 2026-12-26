@@ -5223,10 +5223,10 @@ def cinema(m):
         text(m, "EXIT", x, yb + 0.27, 3.1, 0.24, "t_white", depth=0.02, yaw=math.pi)
     for x in (-9.6, -3.2, 3.2, 9.6):
         tall_window(m, 'x', yb, 1, x, 11.0, 2.2, 1.7, bars=(3, 2))
-    m.box("t_wall_cream", (-0.0, yb + 0.3, 8.0), (18.0, 0.1, 2.9))         # a painted wall sign
-    m.box("t_porch_red", (-0.0, yb + 0.33, 8.0), (17.6, 0.08, 2.5))
-    text(m, "MAJESTIC", 0, yb + 0.4, 8.35, 1.15, "t_wall_cream", depth=0.03, font="limelight", yaw=math.pi)
-    text(m, "MOVING PICTURES", 0, yb + 0.4, 7.2, 0.48, "t_wall_cream", depth=0.03, font="limelight", yaw=math.pi)
+    m.box("t_white", (0, yb + 0.3, 8.0), (18.0, 0.1, 2.9))         # a painted wall sign
+    m.box("t_porch_red", (0, yb + 0.33, 8.0), (17.6, 0.08, 2.5))
+    text(m, "MAJESTIC", 0, yb + 0.4, 8.35, 1.15, "t_white", depth=0.03, font="limelight", yaw=math.pi)
+    text(m, "MOVING PICTURES", 0, yb + 0.4, 7.2, 0.48, "t_white", depth=0.03, font="limelight", yaw=math.pi)
     downpipe(m, -12.0, yb, 13.4)
     downpipe(m, 12.0, yb, 13.4)
     for x, dw, dh in doors:                                               # gold door frames, glass transoms over them

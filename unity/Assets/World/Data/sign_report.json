@@ -143,22 +143,22 @@
   {
    "model": "LM_Cinema",
    "text": "MAJESTIC",
-   "ink": "t_wall_cream",
+   "ink": "t_white",
    "back": "t_porch_red",
    "hgt": 1.15,
    "turned": false,
    "blocked": false,
-   "contrast": 0.0
+   "contrast": 8.44
   },
   {
    "model": "LM_Cinema",
    "text": "MOVING PICTURES",
-   "ink": "t_wall_cream",
+   "ink": "t_white",
    "back": "t_porch_red",
    "hgt": 0.48,
    "turned": false,
    "blocked": false,
-   "contrast": 0.0
+   "contrast": 8.44
   },
   {
    "model": "LM_Cinema",
