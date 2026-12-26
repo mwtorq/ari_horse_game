@@ -611,7 +611,7 @@ Each sport has a venue out in the countryside, with a host:
   - Merfolk blink, look calm on their own, and smile when they swim over to you.
   - The mermaids' tops are plain woven cloth.
   - Their fingers curl loosely, and their tail fins are thin and softly ruffled.
-  - They swim with their arms swept back along their sides, each at their own rhythm.
+  - They swim with their arms along their hips, each at their own rhythm.
 - Nobody's head tips over to one side as they talk.
 - Their hands rest in a loose, natural curl at their sides, fingers together and bent gently toward the palm and the thumb alongside.
 - Their hair has soft edges instead of hard cut-out strands, and stays full rather than thinning to wisps a few metres away.
@@ -678,6 +678,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - The sea city's columns are carved like real stone: a moulded round base, a fluted shaft that narrows toward the top, and a flared capital.
 - Boulders and smaller stones, from real scanned rocks, lie in a broken ring round its plaza and out across the sea floor, clear of the way in from the cave and the paths to the dome doors.
 - Its arches are smooth curved bands with a keystone.
+- In the middle of its plaza an open giant clam, with deep folds, a wavy lip and a soft rose mantle, holds a glowing pearl.
 - The sea floor shows soft sand ripples.
 - Its kelp forests grow olive and golden brown, as real kelp does, and the domes and columns keep a sunlit side under the water.
 - The domes and plinths are built of calm, fitted stone blocks, and the columns are pearly shell.
@@ -1097,8 +1098,11 @@ Use those only for testing a branch.
 - **Send a wild horse home:** once a wild horse trusts you fully, "Send to stall" puts it in a free stall in your barn without riding it home.
   - After you have ridden it, **Send home** on the three-dot list does the same from anywhere in the world, whether you are riding it, leading it or standing beside it (you get off first).
 - **Calmer wild herds:** wild horses amble slowly, each at its own pace, and let you walk up on foot; only a horse ridden at speed sends them off.
-- **Swimming in the sea city:** ridden under the sea, your horse swims off the sea bed in slow paddling strokes instead of walking; on foot you swim too, and Dive and Up take you lower or higher.
-  - On foot you swim fast under water: about 11 mph without gear and about 16 mph with the scuba set, arms back and legs kicking, and Dive and Up are quick too.
+- **Swimming in the sea city:** ridden under the sea, your horse swims off the sea bed in slow paddling strokes instead of walking; on foot you swim too, and Down and Up take you lower or higher.
+  - You keep your height as you swim, over holes and past ledges, so a low spot never draws you in.
+  - A swimmer lies low and fits under decks and fallen masts, slips over or under what blocks the way, and is set free if ever wedged.
+  - At the Kelp Stables the merpeople leave you to the horses; anywhere else a visit is short, they stay beside your way instead of in front of you, and they move aside when you swim on.
+  - On foot you swim fast under water: about 11 mph without gear and about 16 mph with the scuba set, arms back and legs kicking, and Down and Up are quick too.
 - **Jumping** from a trot or faster: the Jump button acts on the touch and the horse leaves the ground within a fifth of a second.
   - A **timing bar** shows the takeoff window: press Jump in the green for a clean jump and its bonus; outside it, the top rail falls.
   - If you don't press, the horse squares itself to the fence and takes it by itself, without the bonus.
@@ -1119,8 +1123,11 @@ Use those only for testing a branch.
 - **Wading and swimming** in the sea, slower in deep water, with water steps and splashes.
   - Lakes, rivers, creeks and ponds are water too: you and your horse wade into them, slow down, and swim at the surface where they are deep, instead of walking across the top.
   - You walk or ride straight out over the sand; a bank that holds you sets you on top of it.
+  - Stop in deep water and you float there: treading water at the top, hovering under it.
+  - Off any beach the Dive button takes you under, and then Down and Up, the same buttons as in the sea city.
+  - Without scuba gear one breath takes you about 20 feet down.
   - A thirsty horse standing in shallow water lowers its head and drinks.
-- **Deep sea diving** with the scuba set (400 coins at Mark's Equipment): Dive and Up buttons take a swimmer all the way down to the sea bed, more than 35 m deep in places.
+- **Deep sea diving** with the scuba set (400 coins at Mark's Equipment): the Dive, Down and Up buttons take a swimmer all the way down to the sea bed, more than 35 m deep in places.
   - Your rider wears the set in the water: mask, regulator and hose, a yellow air tank on a harness with a weight belt, and fins.
   - Under the set is a black wetsuit, and your own clothes are back on when you leave the water.
   - The fins swim you faster.
