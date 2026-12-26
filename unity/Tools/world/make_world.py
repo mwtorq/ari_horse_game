@@ -1163,6 +1163,29 @@ _qf = float(h[int((P["quarry"][1] + HALF) / D), int((P["quarry"][0] + HALF) / D)
 quarry_cut = (_qd < 135) & (Z > P["quarry"][1] - 25)
 h = np.where(quarry_cut, np.minimum(h, _qf + 7.0 * np.floor(np.maximum(_qd - 52, 0) / 19.0)), h)
 quarry_rock = quarry_cut & (_qd > 46)
+# Into the quarry (B1679, user: "can go in Old Quarry - like a mine, etc."): haul ramps 7 m wide climb from the yard to
+# the first bench, on to the second and the third; a round pit 8 m deep is sunk in the yard, with a ramp winding down
+# its wall; and a gallery (CAVES' "cave_quarry") runs into the hill from the foot of the face. Ramps start and end with
+# 5 m on the level, and climb about 1 in 7 at the steepest.
+_qt = np.degrees(np.arctan2(Z - (P["quarry"][1] + 20), X - P["quarry"][0]))
+QUARRY_RAMPS = [(71.0, 48.0, 104.0), (90.0, 58.0, 106.0), (109.0, 128.0, 92.0)]      # (inner radius, start and end angle)
+for k_, (r0_, a0_, a1_) in enumerate(QUARRY_RAMPS):
+    long_ = abs(math.radians(a1_ - a0_)) * (r0_ + 3.5)
+    along_ = (_qt - a0_) / (a1_ - a0_) * long_
+    on_ = (_qd >= r0_ - 0.6) & (_qd < r0_ + 7.0) & (along_ >= 0) & (along_ <= long_)
+    h = np.where(on_, np.minimum(h, _qf + 7.0 * (k_ + np.clip((along_ - 5.0) / (long_ - 10.0), 0, 1))), h)
+QUARRY_PIT, PIT_R, PIT_DEEP = (P["quarry"][0] + 6.0, P["quarry"][1] + 22.0), 28.0, 8.0
+_pd = np.hypot(X - QUARRY_PIT[0], Z - QUARRY_PIT[1])
+_pa = (np.degrees(np.arctan2(Z - QUARRY_PIT[1], X - QUARRY_PIT[0])) + 100.0) % 360.0       # 0 at the south rim, by the lane
+_plong = math.radians(230.0) * 23.5
+_palong = _pa / 230.0 * _plong
+_ptread = np.where((_pd > 19.5) & (_pa < 230.0), np.clip((_palong - 5.0) / (_plong - 10.0), 0, 1), 1.0)
+h = np.where(_pd < PIT_R, _qf - PIT_DEEP * _ptread, h)
+quarry_rock |= (_pd < PIT_R + 2.5) & (_pd > 17.0)
+_ga = math.radians(118.0)                                       # the gallery's mouth: between the first ramp's top and the west side
+_gm = [round(P["quarry"][0] + 69.0 * math.cos(_ga), 1), round(P["quarry"][1] + 20 + 69.0 * math.sin(_ga), 1)]
+P["cave_quarry"] = [round(_gm[0] - 8 * math.cos(_ga), 1), round(_gm[1] - 8 * math.sin(_ga), 1)]
+CAVES.append(("cave_quarry", "Old Quarry", _gm, math.degrees(math.atan2(-math.cos(_ga), -math.sin(_ga)))))
 print("river: %.1f km, surface %.0f m at the source, %d fords, bridge at %s" % (_rss[-1] / 1000, RSURF[0], len(FORDS),
       None if BRIDGE is None else (round(float(BRIDGE[0])), round(float(BRIDGE[1])))))
 # Side caves (user, Dec 23: "Hilltop Cave - can't enter?"): the hills raised behind the mouths (B517) filled the
@@ -2451,7 +2474,7 @@ for mp_ in map_places:
     if mp_["name"] == "Town":                 # user, Dec 25, 2026 (B1478): "Main town should be called Wild Oaks now";
         mp_["label"] = "Wild Oaks"            # the data name stays "Town", which other code looks up
 # Appended after the sea city so the saved "found places" bits keep their meaning (WorldMap stores them by index).
-map_places += [{"name": label_, "x": float(mouth_[0]), "z": float(mouth_[1]), "hidden": False, "cave": True} for _k, label_, mouth_, _y in CAVES if _k != "cave_gem"]
+map_places += [{"name": label_, "x": float(mouth_[0]), "z": float(mouth_[1]), "hidden": False, "cave": True} for _k, label_, mouth_, _y in CAVES if _k not in ("cave_gem", "cave_quarry")]
 map_places += [{"name": name_, "x": float(c_[0]), "z": float(c_[1]), "hidden": False} for _k, name_, c_, _y, _p in HOMES[:10]]
 map_places += [{"name": "Winter Village", "x": P["village_winter"][0], "z": P["village_winter"][1], "hidden": False},
                {"name": "Desert Village", "x": P["village_desert"][0], "z": P["village_desert"][1], "hidden": False}]
@@ -2496,9 +2519,10 @@ for dx_, dz_, r_ in ((4.5, 2.6, 20), (6.0, -2.9, 140), (9.0, 3.4, 250)):
 # from the one that leads to the sea city.
 for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
     # open behind, at full size so its tunnel meets the cave beyond (B524)
-    put("CaveMouthOpen", mouth_[0], mouth_[1], r=yaw_, col=2, y=ground(*P[key_]) - 0.35)
+    if key_ != "cave_quarry":                       # the quarry's gallery has its own portal of cut stone (B1679)
+        put("CaveMouthOpen", mouth_[0], mouth_[1], r=yaw_, col=2, y=ground(*P[key_]) - 0.35)
     put("CaveSystem%d" % (k_ + 1), mouth_[0], mouth_[1], r=yaw_, col=2, y=CAVE_FLOOR[key_] - 0.03,
-        cell=cell("Gem Mine") if key_ == "cave_gem" else -1)            # the mine's name board over its portal
+        cell=cell("Gem Mine") if key_ == "cave_gem" else cell("Old Quarry") if key_ == "cave_quarry" else -1)      # the name board over the portal
 
 Ct = P["city"]
 c_y = ground(*Ct)
@@ -2849,13 +2873,34 @@ LATE_PLACES = [("Mirror Lake", Lkc[0], Lkc[1], 0)]         # the north (B711): a
 # The old quarry: a yard under stepped rock benches, with a shed, cart rails and cut stone lying about.
 Qy = P["quarry"]
 put("HomesteadShed", Qy[0] - 30, Qy[1] - 6, r=90, col=2)
-for k_ in range(3):
-    put("RailTrack", Qy[0] + 8, Qy[1] - 14 + 12 * k_, r=0, col=1)
+_gk, _gmouth, _gyaw = next((i_, c_[2], c_[3]) for i_, c_ in enumerate(CAVES) if c_[0] == "cave_quarry")
+_gfx, _gfz = math.sin(math.radians(_gyaw)), math.cos(math.radians(_gyaw))
+put("RailTrack", _gmouth[0] + 7.2 * _gfx, _gmouth[1] + 7.2 * _gfz, r=_gyaw, col=1)          # out of the gallery onto the yard (B1679)
+for k_ in range(2):
+    put("RailTrack", Qy[0] - 38, Qy[1] + 12 + 12 * k_, r=0, col=1)                          # an old siding by the shed
+def _quarry_way(x_, z_, by_=2.5):
+    """True on the quarry's ramps, in its pit or before its gallery, where a loose rock would be in the way."""
+    q_, a_ = math.hypot(x_ - Qy[0], z_ - Qy[1] - 20), math.degrees(math.atan2(z_ - Qy[1] - 20, x_ - Qy[0]))
+    for r0_, a0_, a1_ in QUARRY_RAMPS:
+        m_ = math.degrees((by_ + 6) / q_)
+        if r0_ - by_ - 4 < q_ < r0_ + 7 + by_ and min(a0_, a1_) - m_ < a_ < max(a0_, a1_) + m_:
+            return True
+    return math.hypot(x_ - QUARRY_PIT[0], z_ - QUARRY_PIT[1]) < PIT_R + by_ + 1 or math.hypot(x_ - QUARRY_PIT[0] - 34, z_ - QUARRY_PIT[1]) < 13 + by_ or (abs(a_ - 118) < 12 and 45 < q_ < 92)
 for k_ in range(26):
     th_ = rng_cp.uniform(0.15, math.pi - 0.15)
     rr_ = rng_cp.uniform(30, 125)
-    put("BeachRock", Qy[0] + math.cos(th_) * rr_, Qy[1] + 20 + math.sin(th_) * rr_, r=float(rng_cp.uniform(0, 360)),
-        s=float(rng_cp.uniform(1.5, 4.0)), col=1, dy=-0.25)
+    x_, z_ = Qy[0] + math.cos(th_) * rr_, Qy[1] + 20 + math.sin(th_) * rr_
+    r_, s_ = float(rng_cp.uniform(0, 360)), float(rng_cp.uniform(1.5, 4.0))
+    if not _quarry_way(x_, z_, s_):
+        put("BeachRock", x_, z_, r=r_, s=s_, col=1, dy=-0.25)
+# The quarry at work: a derrick on the rim, swung out over the pit, and sawn blocks stacked round the yard, on the
+# pit's floor and along the outer edge of the benches.
+put("QuarryDerrick", QUARRY_PIT[0] + 30.5, QUARRY_PIT[1] + 3.0, r=yaw_to(-1.0, -0.1), col=2)
+for bx_, bz_, r_ in ((-33, -16, 20), (-31, -10, 95), (31, -16, 60), (38, -10, 10), (20, -28, 80), (4, 5, 30), (-7, 8, 110), (9, -7, 150)):
+    put("QuarryBlocks", QUARRY_PIT[0] + bx_, QUARRY_PIT[1] + bz_, r=float(r_), col=2)
+for a_, q_ in ((78, 86), (66, 86.5), (90, 105), (112, 105), (76, 123.5), (104, 124)):
+    x_, z_ = Qy[0] + math.cos(math.radians(a_)) * q_, Qy[1] + 20 + math.sin(math.radians(a_)) * q_
+    put("QuarryBlocks", x_, z_, r=90.0 - a_, col=2)
 # A fishing spot on the river (B677): a bench, a campfire and a rowboat on the bank a third of the way down.
 _fk = len(RX) // 3
 _ftx, _ftz = RX[_fk + 2] - RX[_fk - 2], RZ[_fk + 2] - RZ[_fk - 2]

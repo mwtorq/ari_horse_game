@@ -1441,6 +1441,11 @@ Use those only for testing a branch.
   - It opens into two big stopes (worked-out chambers) with spare timbers, powder crates, a water barrel and a tool rack, and three cross-cuts lead off them to smaller stopes.
   - Iron lanterns light the drifts, and four more on posts round each big stope light its walls.
   - Sixteen gem veins glint in the walls: stand at one and tap **Mine the rock** to mine it for crystals and a good chance of a gem, which go in your bag.
+- **The Old Quarry** can be explored on foot or on horseback, from the bottom of its pit to its highest bench.
+  - A ramp winds down the wall of a round pit 26 ft deep, sunk in the quarry's yard under a timber derrick.
+  - Three haul ramps climb the stepped rock face from bench to bench, 70 ft up.
+  - A portal of cut stone leads into a lantern-lit gallery under the hill, with rails, two high sawing rooms and side headings.
+  - Granite, limestone, slate and flint lie about the yard, the pit and the gallery, and crystals grow at the far end (you need a pickaxe for those).
     - Each vein is a cluster: a few large gems with small gems and milky quartz round them on a bed of rock.
     - A vein is worked out for two game days, then refills.
   - Seven more ore rocks lie in the mine yard (they used to sit 850 m away, at the mine's old spot from before the world grew).

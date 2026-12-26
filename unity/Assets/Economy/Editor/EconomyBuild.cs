@@ -500,7 +500,22 @@ namespace Economy.EditorTools
                 placed += got;
                 if (got < b.n) Debug.LogWarning($"[Economy] only {got} of {b.n} {b.item} spots fit near ({b.at.x}, {b.at.y})");
             }
-            return placed;
+            // the cut stone lying in the quarry's gallery (B1679): marks in the CaveSystem8 model, ids from 8200
+            string[] kinds = { "granite", "limestone", "slate", "flint" }, shapes = { "GatherGranite", "GatherLimestone", "GatherSlate", "GatherFlint" };
+            int inside = 0;
+            foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!t.name.StartsWith("QuarryFind", StringComparison.Ordinal) || !int.TryParse(t.name.Substring(10), out int k)) continue;
+                Vector3 p = t.position;
+                if (Physics.Raycast(p + Vector3.up * 1.5f, Vector3.down, out RaycastHit hit, 3f, ~0, QueryTriggerInteraction.Ignore)) p = hit.point;
+                var spot = Place(shapes[k % 4], p - Vector3.up * 0.02f, t.eulerAngles.y, holder, $"Gather {kinds[k % 4]} {8200 + k}").AddComponent<GatherSpot>();
+                spot.item = kinds[k % 4];
+                spot.id = 8200 + k;
+                spot.amount = 2;
+                inside++;
+            }
+            Debug.Log($"[Economy] cut stone in the Old Quarry's gallery: {inside}");
+            return placed + inside;
         }
 
         // ------------------------------------------------------------------ practice jumps (B420)

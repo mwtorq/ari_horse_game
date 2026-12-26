@@ -16,12 +16,16 @@ START = 6.8         # where the passage takes over from the CaveMouth's own shor
 
 MINE = 7            # the seventh "cave" is the Gem Mine (B1454): straight timbered drifts, not a natural cave
 
+QUARRY = 8          # the Old Quarry's gallery (B1679): wide square-cut rooms where stone was sawn out under the hill
+
 
 def layout(seed, drop=2.4):
     """Returns dict(stations=[(x, y, floor, width, height)], chambers=[(x, y, r)], lanterns=[(x, y, z, side)],
     lights=[(x, y, z, range)], crystals=[(x, y, z, size, tilt, turn)], rocks=[(x, y, r, h)])."""
     if seed == MINE:
         return mine_layout()
+    if seed == QUARRY:
+        return quarry_layout()
     rnd = random.Random(1000 + seed)
     length = rnd.uniform(78.0, 96.0)
     chamber_s = sorted([rnd.uniform(24, 34), rnd.uniform(52, 62)] + ([length - 6.0] if rnd.random() < 0.85 else []))
@@ -140,15 +144,14 @@ def layout(seed, drop=2.4):
                 branches=branches, gems=gems)
 
 
-def mine_layout():
+def mine_layout(seed=7007, length=72.0, stopes=(30.0, 66.0), wide=4.4, high=4.2, room=(10.0, 3.8)):
     """The Gem Mine (B1454, user: "Should be a large mineable gem mine"): a straight main drift (adit) 72 m into the
     hill, sloping gently down, with two big stopes (worked-out chambers) on it, and a cross-cut out of each side of
     both stopes, 18-26 m long, ending in a smaller stope. Drifts are 4.4 m wide and 4.2 m high (room to ride), squared
     off and held up by timber sets (a post each side and a cap across) every 2.5 m; rails run down the main drift.
     Gem veins glint in the walls of every stope and along the drifts. Same keys as layout(), plus timbers=[(x, y,
     floor, width, height, nx, ny)] and rails=[(x, y, floor)], and mine=True."""
-    rnd = random.Random(7007)
-    length, stopes = 72.0, (30.0, 66.0)
+    rnd = random.Random(seed)
 
     def drift(x, y, hd, ln, w0, h0, chambers_s, end_wide, drop_):
         line, s_ = [], 0.0
@@ -162,7 +165,7 @@ def mine_layout():
             s_ += STEP
         return line
 
-    st = drift(0.0, START, 0.0, length, 4.4, 4.2, stopes, (10.0, 3.8), 1.6)
+    st = drift(0.0, START, 0.0, length, wide, high, stopes, room, 1.6)
     for i, (x, y, fl, w, hgt) in enumerate(st):
         if i * STEP < 10.0:                              # match the mouth's tunnel (4.4 x 4.6) where they meet
             k = i * STEP / 10.0
@@ -197,7 +200,7 @@ def mine_layout():
         total = (len(line) - 1) * STEP
         while s_ < total - (1.5 if li == 0 else 5.0):
             (x, y, fl, w, hgt), j = at(line, s_)
-            if w < 5.6:
+            if w < wide + 1.2:
                 nx, ny = _normal(line, j)
                 timbers.append((x, y, fl, w, hgt, nx, ny))
                 if s_ - last_lamp >= 7.5 and s_ > 6.0:
@@ -219,7 +222,7 @@ def mine_layout():
     for br in branches:
         vein(br, len(br) - 2)
         vein(br, len(br) - 4)
-    for s_ in (17.0, 47.0):
+    for s_ in (length * 17 / 72, length * 47 / 72):
         vein(st, at(st, s_)[1])
     for c in stopes:                                     # quartz and fallen rock in the stopes
         (cx, cy, fl, w, hgt), i = at(st, c)
@@ -247,6 +250,29 @@ def mine_layout():
     rails = [(x, y, fl) for (x, y, fl, w, hgt) in st if y > 1.0]
     return dict(stations=st, chambers=chambers, lanterns=lanterns, lights=lights, crystals=crystals, rocks=rocks,
                 branches=branches, gems=gems, timbers=timbers, rails=rails, mine=True)
+
+
+def quarry_layout():
+    """The Old Quarry's gallery (B1679, user: "can go in Old Quarry - like a mine, etc."): a cart drift 60 m into the hill
+    from the foot of the quarry face, wider and squarer than the Gem Mine's, through two high sawing rooms, each with a
+    side heading. Same keys as mine_layout(), with quarry=True, few timbers, a small pocket of crystals at the far end,
+    and finds=[(x, y, z, turn)]: spots where cut stone lies to be taken (Economy.GatherSpot)."""
+    L = mine_layout(seed=8008, length=60.0, stopes=(25.0, 53.0), wide=5.0, high=4.4, room=(13.0, 4.0))
+    st = L["stations"]
+    rnd = random.Random(8009)
+    finds = []
+    for line in [st] + L["branches"]:
+        for j in range(8 if line is st else 4, len(line) - 1, 5 if line is st else 4):
+            x, y, fl, w, _ = line[j]
+            nx, ny = _normal(line, j)
+            side = 1 if len(finds) % 2 else -1
+            r = side * (w / 2 - 1.2)
+            finds.append((x + nx * r, y + ny * r, fl + 0.04, rnd.uniform(0, 360)))
+    gx, gy = st[-3][0], st[-3][1]
+    L["gems"] = sorted(L["gems"], key=lambda g: (g[0] - gx) ** 2 + (g[1] - gy) ** 2)[:3]
+    far = [f for f in finds if all((f[0] - g[0]) ** 2 + (f[1] - g[1]) ** 2 > 4.0 for g in L["gems"])]
+    L.update(finds=far, quarry=True, timbers=L["timbers"][::2])
+    return L
 
 
 def all_stations(L):
