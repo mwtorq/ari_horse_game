@@ -146,6 +146,10 @@ namespace World.EditorTools
             { "t_sky", new Spec(Tex + "town_sky_diff.jpg", null, Color.white, 0.2f) },    // B1709: the Observatory's star floor, moon and charts
             { "t_litglass_sky", new Spec(Tex + "town_sky_diff.jpg", null, Color.white, 0.1f) },  // B1709: the planetarium's night all round
             { "t_wall_night", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.46f, 0.56f, 0.76f)) },
+            { "t_halls", new Spec(Tex + "town_halls_diff.jpg", null, Color.white, 0.08f) },    // B1710: the University's tapestries and the hospital's mural
+            { "t_flagstone", new Spec(Tex + "town_flagstone_diff.jpg", null, Color.white, 0.14f) },    // B1710: worn stone flags
+            { "t_vinyl", new Spec(Tex + "town_vinyl_diff.jpg", null, Color.white, 0.4f) },    // B1710: pale green hospital floor
+            { "t_terrazzo", new Spec(Tex + "town_terrazzo_diff.jpg", null, Color.white, 0.38f) },    // B1710: gray station floor
             { "t_mural", new Spec(Tex + "town_mural_diff.jpg", null, Color.white, 0.08f) },        // B1693: the Bus Terminal's wall paintings
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines

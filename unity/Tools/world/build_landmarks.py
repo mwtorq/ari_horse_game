@@ -19,7 +19,7 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
                    **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
@@ -10794,7 +10794,7 @@ def lm_police_in(m):
     x0, x1, y0, y1 = hall(m, "LmPolice", 36, 22, 0.0, 4.2, [(0.0, 2.2, 3.0), (-11.0, 1.8, 2.6)], outer="t_ashlar",
                           inner="t_wall_sage", floor="t_plaster", ceil="t_ceiling", T=0.4, cy=3.0, top=0.4,
                           lamps=[(0, -2.0, 3.4), (-10, 8.0, 3.2), (11, 8.0, 3.2)])
-    tile_floor(m, x0, x1, y0, y1, 0.02, step=0.9, grout="t_iron")
+    m.box("t_terrazzo", ((x0 + x1) / 2, (y0 + y1) / 2, 0.014), (x1 - x0, y1 - y0, 0.028))     # B1710
     police_outside(m)                                                      # B1602
     _STEPS(m, "c_concrete", 0, -13, 12, 3)
     _FLAG(m, -15, -12)
@@ -10902,10 +10902,21 @@ def lm_police_in(m):
     # clock over the desk, a framed city map, a plant by the doors and a "MOUNTED PATROL" plaque
     ceiling_grid(m, x0, x1, y0, 2.9, 4.2, step=1.2, lights=4)
     ceiling_grid(m, x0, x1, 3.1, y1, 4.2, step=1.2, lights=5)
-    for sx, xx in ((-1, x0), (1, x1)):
-        m.box("t_wood", (xx - sx * 0.04, (y0 + 2.9) / 2, 0.5), (0.04, 2.9 - y0 - 0.2, 1.0))
-        m.box("t_trim", (xx - sx * 0.07, (y0 + 2.9) / 2, 1.02), (0.06, 2.9 - y0 - 0.2, 0.05))
-    front_band(m, "t_wood", x1 - x0 - 0.2, 2.88, 0.0, 1.0, 0.04, [(-10.0, 1.8, 2.4), (0.0, 2.0, 2.4), (11.0, 1.8, 2.4)])
+    for sx, xx in ((1, x0), (-1, x1)):                                      # B1710: panelled all round (it was a plank wall)
+        wainscot(m, 'y', xx + sx * 0.02, y0 + 0.1, 2.85, 0.0, h=1.05, sgn=sx, panel=1.2)
+    for yy, sg in ((2.9, -1), (y0 + 0.02, 1)):
+        wainscot(m, 'x', yy, x0 + 0.1, x1 - 0.1, 0.0, h=1.05, sgn=sg, panel=1.2)
+    # the Mounted Patrol's corner: a show saddle on a stepped plinth, three framed horses and an oak bench
+    m.box("t_wood_old", (15.2, 1.2, 0.09), (1.9, 1.5, 0.18))
+    m.box("t_wood", (15.2, 1.2, 0.26), (1.6, 1.2, 0.17))
+    shop_saddle(MallShop(m, 1, 1.2, u0=15.2, z=0.345), 0.0, 0.0, 0.85, "t_wood_old", "t_blue")
+    star_badge(m, 15.2, 0.59, 0.26, 0.075)
+    for k, tl in enumerate((0, 4, 11)):
+        yy = -2.6 + k * 1.75
+        m.box("t_wood_old", (x1 - 0.06, yy, 2.05), (0.05, 1.42, 1.02))
+        m.box("g_gold", (x1 - 0.09, yy, 2.05), (0.03, 1.3, 0.9))
+        photo(m, (x1 - 0.112, yy, 2.05), 0.012, 1.22, 0.82, tl)
+    station_bench(m, 12.0, -3.4, 0.028, w=3.0, seats=4)
     m.cyl("t_white", (-6.0, 2.85, 3.1), 0.35, 0.04, sides=18, rot=RXq(90))
     m.box("g_black", (-6.0, 2.80, 3.2), (0.03, 0.01, 0.25))
     m.box("g_black", (-5.92, 2.80, 3.1), (0.18, 0.01, 0.03))
@@ -10918,18 +10929,9 @@ def lm_police_in(m):
     m.box("g_gold", (-13.0, 2.86, 2.4), (2.0, 0.04, 0.5))
     text(m, "MOUNTED PATROL", -13.0, 2.83, 2.4, 0.16, "g_black", depth=0.01)
     # realism pass: the mounted unit's tack corner, lockers, a water cooler and coffee, flags, lost-horse posters
-    for k in range(3):                                            # saddle racks for the mounted patrol
+    for k in range(3):                                            # saddles for the mounted patrol, on stands (B1710)
         sx_ = -16.5 + k * 1.3
-        m.box("t_wood_old", (sx_, y1 - 0.42, 1.28), (0.12, 0.8, 0.1))
-        m.beam("t_wood_old", (sx_, y1 - 0.1, 1.08), (sx_, y1 - 0.5, 1.24), 0.05)
-        m.cyl("g_leather", (sx_, y1 - 0.8, 1.27), 0.17, 0.62, sides=18, rot=RXq(-90))          # the seat over the rail
-        m.cyl("g_leather", (sx_, y1 - 0.22, 1.32), 0.2, 0.06, sides=18, rot=RXq(-90))           # cantle
-        m.cyl("g_leather", (sx_, y1 - 0.82, 1.35), 0.12, 0.07, sides=16, rot=RXq(-90))          # pommel
-        for u in (-1, 1):
-            m.box("t_blue", (sx_ + u * 0.17, y1 - 0.5, 1.08), (0.03, 0.64, 0.5), rot=(0, -u * 0.1, 0))
-            m.box("g_leather", (sx_ + u * 0.2, y1 - 0.54, 1.08), (0.03, 0.4, 0.44), rot=(0, -u * 0.1, 0))
-            m.box("t_leather", (sx_ + u * 0.225, y1 - 0.54, 0.78), (0.02, 0.04, 0.3))
-            m.box("t_steel", (sx_ + u * 0.225, y1 - 0.54, 0.62), (0.03, 0.12, 0.03))
+        shop_saddle(MallShop(m, 1, y1 - 0.62, u0=sx_, z=0.028), 0.0, 0.0, 0.95, ("g_leather", "t_wood_old", "g_black")[k], "t_blue")
         m.cyl("g_black", (sx_, y1 - 0.1, 1.8), 0.15, 0.18, sides=10, r1=0.13)
     m.box("t_wood", (-14.0, y1 - 0.3, 2.6), (2.0, 0.04, 0.3))
     text(m, "MOUNTED UNIT", -14.0, y1 - 0.33, 2.6, 0.1, "g_gold", depth=0.005)
@@ -11686,7 +11688,7 @@ def lm_hospital_in(m):
                           lamps=[(14, -9.0, 3.8), (15, 2.0, 3.8), (15, 10.0, 3.6)])
     m.box("t_plaster", (12, 0, 5.0 + 3.5), (24, 30, 7.0))
     m.box("t_plaster", (3, -10, 2.5), (6, 10, 5.0))
-    tile_floor(m, x0, x1, y0, y1, 0.02, step=0.6, mat="t_white", grout="t_wall_sage")   # pale vinyl tiles
+    m.box("t_vinyl", ((x0 + x1) / 2, (y0 + y1) / 2, 0.014), (x1 - x0, y1 - y0, 0.028))   # pale vinyl tiles
     # inside: reception and waiting room, a pharmacy, then a ward of beds behind curtains and an exam room
     desk(m, 18.0, -9.5, 0.0, w=4.0, d=0.8, h=1.1, mat="t_white", top="t_wood", screens=2)
     for r in range(2):
@@ -11834,7 +11836,8 @@ def lm_hospital_in(m):
     m.cyl("t_white", (16.0, -0.72, 3.4), 0.32, 0.04, sides=18, rot=RXq(90))
     m.box("g_black", (16.0, -0.78, 3.48), (0.03, 0.01, 0.2))
     m.box("g_black", (16.08, -0.78, 3.4), (0.16, 0.01, 0.03))
-    for k, px in enumerate((7.4, 14.0)):
+    sheet(m, "t_halls", 14.4, -0.6, 2.17, 5.4, 5.4 * 688 / 2048, (0, 0, 1, 688 / 1600), sgn=-1, frame="t_wood", rim=0.07)
+    for k, px in enumerate((7.4,)):
         painting(m, px, -0.62, 2.1, 1.4, 0.9, axis='x', sgn=-1, seed=3 + k * 3, frame="t_wood")
     return 54, 52, 35.0
 
@@ -15763,7 +15766,7 @@ def lm_university_in(m):
         _P(m, "t_roof_slate", (cx, cy, 14.4), w + 0.8, d + 0.8, 6, along=rot)
     # the north hall is the Great Hall you walk into (B760): long tables, portraits, a lectern, chandeliers, a library
     x0, x1, y0, y1 = hall(m, "LmUniversity", 76, 18, 0.0, 13.6, [(-2.0, 2.2, 3.8), (2.0, 2.2, 3.8), (-26.0, 2.0, 3.0), (26.0, 2.0, 3.0)],
-                          outer="t_brick", inner="t_plaster", floor="t_plaster", ceil="t_ceiling", T=0.5, cy=44.0, top=0.4,
+                          outer="t_brick", inner="t_ashlar", floor="t_wood_old", ceil="t_ceiling", T=0.5, cy=44.0, top=0.4,
                           lamps=[(-20, 44, 9.0), (0, 44, 9.0), (20, 44, 9.0)])
     m.box("t_ashlar", (0, 44, 14.02), (76.6, 18.6, 0.86))
     _P(m, "t_roof_slate", (0, 44, 14.4), 76.8, 18.8, 6, along="x")
@@ -15841,7 +15844,13 @@ def lm_university_in(m):
             if rail:
                 m.box("g_gold", ((ua + ub) / 2, y1 - 0.11, 2.62), (ub - ua, 0.04, 0.06))
     # a great hall, not a wooden box: plaster above the panelling, stone flags, tall windows, hammer beams
-    tile_floor(m, x0, x1, y0, y1, 0.02, step=1.2)
+    m.box("t_flagstone", ((x0 + x1) / 2, (y0 + y1) / 2, 0.013), (x1 - x0, y1 - y0, 0.026))      # B1710: worn stone flags
+    for k, tx in enumerate((-18.0, -10.0, 10.0, 18.0)):                    # and four tapestries on iron rods along the front wall
+        sheet(m, "t_halls", tx, y0 + 0.02, 5.6, 2.5, 2.5 * 900 / 512, (k / 4, 696 / 1600, (k + 1) / 4, 1596 / 1600), sgn=1, frame="t_wood_old", rim=0.03)
+        rod(m, "t_iron", (tx - 1.5, y0 + 0.12, 7.88), (tx + 1.5, y0 + 0.12, 7.88), 0.03, 0.03, sides=10)
+        for e in (-1, 1):
+            m.beam("t_iron", (tx + e * 1.3, y0, 7.88), (tx + e * 1.3, y0 + 0.12, 7.88), 0.03)
+            ball(m, "g_gold", tx + e * 1.52, y0 + 0.12, 7.88, 0.05, sides=12)
     for sx, xe in ((1, x0), (-1, x1)):
         wainscot(m, 'y', xe, y0 + 0.1, y1 - 0.1, 0.0, h=2.58, sgn=sx, panel=1.25)
         m.box("g_gold", (xe + sx * 0.11, 44, 2.62), (0.04, y1 - y0 - 0.2, 0.06))

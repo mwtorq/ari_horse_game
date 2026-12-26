@@ -1241,6 +1241,7 @@ namespace World.EditorTools
                     ("world-lm-inside-library", new Vector2(3598.0f, 3638.0f), new Vector2(3598.0f, 3648.0f), 2.9f),
                     ("world-lm-inside-courtroom", new Vector2(3536.6f, 3565.4f), new Vector2(3538.0f, 3586.0f), 3.8f),   // B1488
                     ("world-lm-inside-court-clerk", new Vector2(3515.0f, 3565.5f), new Vector2(3508.0f, 3580.0f), 3.8f),   // B1490
+                    ("world-lm-inside-police-desk", new Vector2(3241.0f, 3418.0f), new Vector2(3226.0f, 3421.5f), 1.8f),   // B1710
                     ("world-lm-inside-police-cell", new Vector2(3236.0f, 3427.8f), new Vector2(3242.0f, 3437.0f), 1.7f),
                     ("world-lm-inside-police-squad", new Vector2(3222.0f, 3427.8f), new Vector2(3213.0f, 3436.0f), 1.8f),
                     ("world-lm-inside-university", new Vector2(3761.0f, 4016.0f), new Vector2(3797.0f, 4029.0f), 2.0f),   // B1491
