@@ -266,7 +266,7 @@ Each sport has a venue out in the countryside, with a host:
   - the Observatory (a hall with a round star map laid into its oak floor, walnut paneling, a ring of constellations on the ceiling, a brass orrery with round planets behind a rail, a solar system mobile, meteorites in glass cases, pictures of a galaxy, a comet and the moon's phases, a planetarium with a star projector and reclining seats under a starry ceiling with the night sky painted all around its walls, star charts of the Winged Horse, the Hunter and the Big Dipper, a moon globe, and a gallery of brass telescopes, spyglasses and astrolabes),
   - a parking garage (walk up its ramps deck by deck to the roof, past painted bays with parked cars with windshields, mirrors, head and tail lamps, bumpers and license plates, numbered levels and strip lights;
   - an elevator lobby with a pay machine),
-  - the TV Tower (a red and white steel lattice mast on four legs with two square glazed decks, broadcast dishes and a banded antenna, over a round glass ticket hall with elevators under a "TO THE TOP" sign, a souvenir shop with a postcard spinner, a model of the tower in a glass case, a ring of ceiling lights and the tower's story on the walls),
+  - the TV Tower (a red and white steel lattice mast on four legs with two square glazed decks, broadcast dishes and a banded antenna, over a round glass ticket hall with elevators under a "TO THE TOP" sign, a souvenir shop with a postcard spinner, a model of the tower in a glass case, a ring of ceiling lights and a working news studio),
   - the Sports Center (walk into its arena under steel roof trusses, a catwalk ring and a band of high windows: a foyer with tickets, snacks and a trophy case, a basketball court with team benches and ball racks ringed by stands and a team-blue wall under a lit scoreboard, banners of past wins and rows of high lights, and locker rooms),
   - the City Zoo (with a Reptile House of terrariums with lizards on branches under heat lamps and name cards, vines from the beams, a rock-ringed turtle pool and a dark night room, and steps into the aviary),
   - the Pet Adoption Center (a red-brick house with white trim, a green roof, a cupola and a horse weathervane: a lobby with the adoption desk, a hall of dog runs with a puppy pen, a cat room with climbing trees, wall shelves and a kitten pen, check-up and grooming rooms, and a fenced play yard with a tunnel, weave poles and a paddling pool),
@@ -421,7 +421,8 @@ Each sport has a venue out in the countryside, with a host:
   - Its tables are set with plates and pewter tankards, and iron lantern sconces glow between the prints on the back wall.
   - Its back bar holds rows of green, amber, clear and ruby bottles under a green OLD HORSESHOE board with gilt letters, and the bar stools stand on three legs with brass foot rings beside a brass foot rail.
   - Iron lanterns with glass sides and pointed caps hang from the beams.
-  - The Sports Center arena has folding seats with backs on stems in its stands and a colored ribbon board around the drum.
+  - The Sports Center arena, home of the City Gallopers, has folding seats on three sides, a lit scoreboard, a ribbon board, championship banners and the team's crest in the center circle.
+  - Its lobby has a wall of champions with trophies and framed shirts, a snack bar with stools and a popcorn machine, and a ticket desk, and its locker rooms have steel lockers, some standing open.
   - Its basketball court has painted keys, free-throw circles and three-point arcs, and its hoops have clear backboards in white frames, open orange rings with nets and padded stanchion bases.
   - Above the ribbon board its drum wall has cream pilasters between the bays, a white rail under the high windows, and championship banners in team colors with a gold star and fringe.
   - The Police Station front desk has a paneled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
@@ -513,6 +514,8 @@ Each sport has a venue out in the countryside, with a host:
   - Its glass candy case holds rows of labeled candy boxes in trays on two glass tiers, with jars of candy on the top tier.
   - The Majestic Cinema's open door leaves and transoms and the City Pool's viewing windows are clear glass you can see through.
   - The TV Tower's ticket hall has hanging TICKETS and SOUVENIRS boards, a clear glass case with a brass rail around the tower model, and soft shade under its counters.
+  - The TV Tower's lobby has clear glass all around and a news studio at the back: a curved desk with an anchor behind it, the city at dusk on the backdrop, the weather map, two cameras, spotlights and an ON AIR sign.
+  - Six televisions, from a walnut console to a big flat screen, tell the story of television along the TV Tower's front glass, and nine lit screens hang on each side of its elevators.
   - Its two counters have steel kick plinths, white-framed panels and a brass TICKETS plate, and the souvenir counter holds snow globes, model towers and a postcard stand.
   - Its elevators have brushed steel doors with a brass floor dial over each, the shaft has an oak baseboard and a molded band with a brass rail, and the line runs between brass posts on a sagging red velvet rope.
   - The Art Gallery has its name on the red banner out front, a WELCOME board over the front desk, clear front glass, and baseboards on its hanging walls and plinths.
@@ -531,7 +534,7 @@ Each sport has a venue out in the countryside, with a host:
   - The hospital ward has eight real beds with casters, side rails, a raised head, a pillow and a turned-down blanket, where flat slabs stood on dark blocks.
   - Each bed has a lit wood headboard panel, a bedside cabinet and a pleated curtain on a track that hangs from the ceiling, and four have a visitor's chair you can sit on.
   - A nurses' station stands in the middle of the ward, and the exam room has a padded couch, a cabinet with doors and a sink with a faucet.
-  - The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards, and the Sports Center foyer has stone slabs.
+  - The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards.
   - The City Horse Market is a whole market grounds of four city blocks on the southwest edge, where the road from the country ends at its gate: a brick sale hall with an auction ring and stands, two red stable barns of 24 stalls each, paddocks, a try-out arena, a round pen, a farrier's shed, a hay barn, wash racks, a bunkhouse and parked round-nosed horse trailers with roof vents and tail lights, with its horses for sale standing in the stalls, paddocks and ring.
   - It also has a Main Street of shops, a market square and the Grand Hotel, and a gem mine just outside
 - **desert** dunes and a desert village to the southwest

@@ -366,3 +366,5 @@ The pets' voices (`Assets/Sound/Resources/Sound/Pets/*.wav`) are from Freesound,
 | [Cute Kitten Meow](https://freesound.org/s/448084/) | Breviceps | `Pets/kitten_01` |
 | [meow-1.wav](https://freesound.org/s/686775/) | nathan-osman | `Pets/kitten_02` |
 | [Cat purr](https://freesound.org/s/585775/) | Richard1052 | `Pets/purr_01` |
+
+The pictures of the TV Tower and the Sports Center (`Assets/World/Art/Textures/Town/town_tv_diff.jpg`, `town_arena_diff.jpg`), the City Six news and the City Gallopers team are original, drawn for this game by `Tools/world/make_tv.py` and `Tools/world/make_arena.py`.
