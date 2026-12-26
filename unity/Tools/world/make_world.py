@@ -1336,8 +1336,13 @@ W[L["beach"]] += (1 - smoothstep(0.0, 4.0, _rdist - _w)) * _rw * 4.0 + (lake_e <
 W[L["meadow"]] += (1 - smoothstep(0.0, 6.0, _cdist - _cw)) * _cwt * 3.0 + ((_wet_e > 0.9) & (_wet_e < 1.6)) * 3.0   # green banks (B753)
 W[L["forest"]] += pines * 1.4
 W[L["rock"]] += passm * smoothstep(90, 140, h) * 2.5 + quarry_rock * 9.0
-W[L["path"]] += quarry_yard * ~quarry_rock * 9.0
 W[L["path"]] = road * 6.0 + _mw * 1.6 * smoothstep(0.1, 0.4, fbm(40, 2, seed=66))   # mud in the marsh
+_qpit = _pd < PIT_R
+for k_ in LAYERS:                                                # the old quarry's yard and pit are bare: no lawn between the stones
+    if k_ not in ("rock", "path"):
+        W[L[k_]] *= 1 - np.maximum(quarry_yard, quarry_rock)
+W[L["path"]] += quarry_yard * ~quarry_rock * np.where(_qpit, 3.0, 7.0)
+W[L["rock"]] += quarry_yard * ~quarry_rock * np.where(_qpit, 6.0, 1.5)
 # A brook's bed is pebbles and mud, not turf: the grass showed right through the water (B1686).
 _cbd = (1 - smoothstep(0.2, 1.8, _cdist - _ccore)) * _cwt
 for k_ in ("grass", "meadow", "forest", "field"):
