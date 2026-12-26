@@ -1101,6 +1101,7 @@ namespace World.EditorTools
                     ("world-lm-inside-liberty-lobby", new Vector2(3374.0f, 3366.5f), new Vector2(3374.0f, 3356.5f), 1.9f),
                     ("world-lm-inside-sports-center", new Vector2(4244.0f, 3061.0f), new Vector2(4262.0f, 3061.0f), 6.2f),
                     ("world-lm-inside-city-hall", new Vector2(3450.0f, 3499.5f), new Vector2(3450.0f, 3509.5f), 3.0f),
+                    ("world-lm-inside-arena-cafe", new Vector2(3130.5f, 3810.5f), new Vector2(3121.0f, 3823.0f), 1.7f),
                     ("world-lm-inside-arena-stables", new Vector2(3110.0f, 3809.8f), new Vector2(3110.0f, 3819.8f), 1.9f),
                     ("world-lm-inside-park-cafe", new Vector2(3711.5f, 3566.3f), new Vector2(3711.5f, 3556.3f), 2.5f),
                     ("world-lm-inside-tavern", new Vector2(3133.2f, 3116.0f), new Vector2(3143.2f, 3116.0f), 2.1f),

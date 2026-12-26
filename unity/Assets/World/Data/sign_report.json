@@ -73,6 +73,46 @@
   },
   {
    "model": "LM_ArenaHall",
+   "text": "COCOA 2",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_ArenaHall",
+   "text": "COFFEE 2",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_ArenaHall",
+   "text": "PIE 3",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_ArenaHall",
+   "text": "SOUP 4",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_ArenaHall",
    "text": "STABLES",
    "ink": "t_white",
    "back": "t_wood",

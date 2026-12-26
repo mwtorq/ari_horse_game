@@ -14495,6 +14495,97 @@ def city_hall_in(m):
     return w, d + 6, zt + 15.5
 
 
+def espresso_machine(m, x, y, z):
+    """A two-group espresso machine on a counter at height z, facing -y, with cups warming on top."""
+    m.box("t_steel", (x, y, z + 0.24), (0.75, 0.45, 0.48))
+    m.box("t_red", (x, y - 0.226, z + 0.28), (0.6, 0.01, 0.2))
+    m.box("t_steel", (x, y, z + 0.5), (0.7, 0.4, 0.04))
+    for q in (-0.18, 0.18):
+        m.cyl("g_black", (x + q, y - 0.28, z + 0.16), 0.05, 0.06, sides=8)
+        m.beam("g_black", (x + q, y - 0.3, z + 0.13), (x + q, y - 0.45, z + 0.1), 0.02)
+        m.cyl("t_white", (x + q, y - 0.3, z), 0.035, 0.06, sides=8, r1=0.045)
+    for q in range(4):
+        m.cyl("t_white", (x - 0.24 + q * 0.16, y, z + 0.52), 0.04, 0.06, sides=8, r1=0.05)
+
+
+def arena_cafe(m, xa, xb, y0, y1, HH):
+    """The Arena Cafe's room: cream walls over a barn-red dado, joists and lamps, windows, a wall bench with a saddle
+    stand beside it, cakes on stands, an espresso machine and a lettered menu."""
+    fl = 0.05
+    for axis, at, sgn, a0, a1 in (('x', y0, 1, xa, xb), ('x', y1, -1, xa, xb), ('y', xa, 1, y0, y1), ('y', xb, -1, y0, y1)):
+        for ua, ub in spans(a0, a1, wall_doors(axis, at)):
+            for mat, off, dep, za, zb in (("t_plaster", 0.05, 0.02, fl, HH), ("t_siding_red", 0.07, 0.03, fl, 1.15),
+                                          ("t_white", 0.09, 0.07, 1.15, 1.22), ("t_white", 0.08, 0.05, fl, 0.2),
+                                          ("t_white", 0.08, 0.05, HH - 0.14, HH)):
+                c = ((ua + ub) / 2, at + sgn * off) if axis == 'x' else (at + sgn * off, (ua + ub) / 2)
+                m.box(mat, (*c, (za + zb) / 2), (ub - ua, dep, zb - za) if axis == 'x' else (dep, ub - ua, zb - za))
+    m.box("t_plaster", (8.5, y0 + 0.049, (2.98 + HH) / 2), (2.4, 0.02, HH - 2.98))       # over the street door
+    m.box("t_white", (8.5, y0 + 0.079, HH - 0.07), (2.4, 0.05, 0.14))
+    for px, py in ((6.2, 0.9), (10.4, 0.9)):
+        cafe_set(m, px, py, 0.0)
+    for k in range(6):                                                    # joists across the ceiling
+        m.box("t_wood", ((xa + xb) / 2, y0 + 1.3 + k * 2.55, HH - 0.12), (xb - xa - 0.12, 0.16, 0.24))
+    for px, py in ((5.0, -3.0), (8.0, -3.0), (11.0, -3.0), (7.0, y1 - 1.6), (10.0, y1 - 1.6)):
+        pendant(m, px, py, HH, drop=1.1, shade="t_red")
+    for wy in (-2.4, 0.4, 3.2):                                           # windows onto the arena
+        m.box("t_litglass_pale", (xb - 0.07, wy, 2.2), (0.03, 1.7, 1.5))
+        for e in (-1, 1):
+            m.box("t_white", (xb - 0.1, wy + e * 0.9, 2.2), (0.09, 0.12, 1.74))
+            m.box("t_white", (xb - 0.1, wy, 2.2 + e * 0.81), (0.09, 1.7, 0.12))
+        m.box("t_white", (xb - 0.095, wy, 2.2), (0.06, 0.05, 1.5))
+        m.box("t_white", (xb - 0.095, wy, 2.2), (0.06, 1.7, 0.05))
+        m.box("t_white", (xb - 0.15, wy, 1.36), (0.2, 2.0, 0.05))
+    # the wall bench along the stable side, with a panelled back, and pictures over it
+    slab_bench(m, xa + 0.42, 2.2, fl, 4.6, d=0.45, axis='y', fx=1, fy=0)
+    m.box("t_wood", (xa + 0.14, 2.2, fl + 0.72), (0.05, 4.6, 0.5))
+    for k in range(3):
+        painting(m, xa + 0.06, 0.7 + k * 1.5, 2.25, 1.0, 0.75, axis='y', sgn=1, seed=721 + k * 3, frame="t_wood")
+    # a jumping saddle on a stand between the bench and the counter
+    sx, sy = xa + 0.7, 5.6
+    for e in (-1, 1):
+        for q in (-1, 1):
+            m.beam("t_wood", (sx + e * 0.3, sy + q * 0.24, fl), (sx + e * 0.26, sy + q * 0.05, fl + 0.88), 0.045)
+        m.beam("t_wood", (sx + e * 0.285, sy - 0.17, fl + 0.3), (sx + e * 0.285, sy + 0.17, fl + 0.3), 0.035)
+    m.box("t_wood", (sx, sy, fl + 0.88), (0.75, 0.12, 0.08))
+    rod(m, "g_leather", (sx - 0.26, sy, fl + 0.96), (sx + 0.22, sy, fl + 0.96), 0.12, 0.12, sides=14)
+    m.cyl("g_leather", (sx - 0.28, sy, fl + 0.9), 0.16, 0.22, sides=14, r1=0.12)
+    m.cyl("g_leather", (sx + 0.24, sy, fl + 0.9), 0.12, 0.2, sides=14, r1=0.07)
+    for e in (-1, 1):
+        m.box("g_leather", (sx, sy + e * 0.15, fl + 0.78), (0.42, 0.025, 0.38), rot=(e * math.radians(12), 0, 0))
+        m.beam("g_leather", (sx, sy + e * 0.18, fl + 0.9), (sx, sy + e * 0.23, fl + 0.48), 0.018)
+        m.box("t_steel", (sx, sy + e * 0.235, fl + 0.44), (0.12, 0.03, 0.09))
+    # the counter: red boarded front, a kick, an espresso machine and three cakes on stands
+    cy, top = y1 - 1.0, 1.16
+    m.box("t_siding_red", (8.5, cy - 0.415, 0.62), (5.9, 0.03, 0.8))
+    m.box("t_white", (8.5, cy - 0.42, 1.05), (6.0, 0.05, 0.07))
+    m.box("t_wood_old", (8.5, cy - 0.42, 0.14), (6.0, 0.05, 0.18))
+    espresso_machine(m, 6.6, cy - 0.1, top)
+    for k, (cake, ice) in enumerate((("t_wood_old", "t_white"), ("g_tan", "t_plaster_rose"), ("t_red", "t_white"))):
+        cx = 9.0 + k * 0.9
+        m.cyl("t_white", (cx, cy - 0.1, top), 0.1, 0.12, sides=16, r1=0.03)
+        m.cyl("t_white", (cx, cy - 0.1, top + 0.12), 0.22, 0.02, sides=24)
+        m.cyl(cake, (cx, cy - 0.1, top + 0.14), 0.17, 0.11, sides=24)
+        m.cyl(ice, (cx, cy - 0.1, top + 0.25), 0.175, 0.025, sides=24)
+        for q in range(8):
+            a = 2 * math.pi * q / 8
+            m.cyl(ice, (cx + 0.13 * math.cos(a), cy - 0.1 + 0.13 * math.sin(a), top + 0.275), 0.025, 0.03, sides=6, r1=0.005)
+    # rosettes: a pleated ring, a gold button and two tails, along the wall over the shelves
+    for k in range(6):
+        rx, mt = 6.4 + k * 0.85, ("t_blue", "t_red", "g_orange", "t_green", "t_red", "t_blue")[k]
+        for e in (-1, 1):
+            m.box(mt, (rx + e * 0.05, y1 - 0.09, 3.12), (0.07, 0.012, 0.4), rot=(0, e * math.radians(-9), 0))
+        for q in range(12):
+            a = 2 * math.pi * q / 12
+            m.cyl(mt, (rx + 0.12 * math.cos(a), y1 - 0.07, 3.4 + 0.12 * math.sin(a)), 0.055, 0.03, sides=8, rot=RXq(90))
+        m.cyl(mt, (rx, y1 - 0.075, 3.4), 0.13, 0.03, sides=20, rot=RXq(90))
+        m.cyl("g_gold", (rx, y1 - 0.09, 3.4), 0.08, 0.03, sides=16, rot=RXq(90))
+    # the menu, lettered, on the street wall beside the door
+    m.box("t_wood", (xb - 0.13, -5.6, 2.1), (0.05, 2.2, 1.5))
+    m.box("g_black", (xb - 0.16, -5.6, 2.1), (0.03, 2.05, 1.35))
+    for q, word in enumerate(("COFFEE 2", "COCOA 2", "PIE 3", "SOUP 4")):
+        text(m, word, xb - 0.18, -5.6, 2.58 - q * 0.32, 0.22, "t_white", depth=0.008, yaw=-math.pi / 2)
+
+
 @landmark("LM_ArenaHall", "City Arena Stables")
 def arena_hall_in(m):
     w, d, HH, T = 30.0, 16.0, 4.6, 0.35
@@ -14551,15 +14642,13 @@ def arena_hall_in(m):
     # the cafe: a counter with a coffee machine and cakes, tables by a window onto the arena
     m.box("t_wood", (8.5, y1 - 1.0, 0.55), (6.0, 0.8, 1.1))
     m.box("t_plaster", (8.5, y1 - 1.05, 1.13), (6.1, 0.95, 0.06))
-    m.box("t_iron", (6.6, y1 - 1.1, 1.45), (0.6, 0.45, 0.6))
-    for k in range(3):
-        m.cyl("t_pane", (9.0 + k * 0.9, y1 - 1.1, 1.16), 0.3, 0.35, sides=12)          # clear cake domes
+    arena_cafe(m, 2.325, x1, y0, y1, HH)
     shelves(m, 8.5, y1 - 0.25, 1.3, w=5.0, h=1.6, axis='x', seed=481, n=3)
     for k in range(3):
         cafe_set(m, 5.0 + k * 3.0, -3.0, 0.0)
     m.box("c_fac_glass", (x1 + 0.12, 0.0, 2.2), (0.06, 8.0, 2.4))
     for k in range(3):
-        painting(m, (3.6, 6.0, 11.2)[k], y0, 2.2, 1.0, 0.7, axis='x', sgn=1, seed=720 + k * 3)   # B1452: clear of the door
+        painting(m, (3.6, 6.0, 11.2)[k], y0 + 0.06, 2.2, 1.0, 0.7, axis='x', sgn=1, seed=720 + k * 3)   # B1452: clear of the door
     # realism pass: tack trunks and hay nets in the stalls, saddles and bridles in the aisle, a wheelbarrow, fork
     # and broom, rubber mats, lamps along the aisle, rosettes over the cafe counter and a chalk menu
     for sx in (-1, 1):
@@ -14629,13 +14718,6 @@ def arena_hall_in(m):
     for q in range(1, 9):
         z = q * HH / 9
         m.beam("t_wood", (-5.9, y1 - 0.5 - z * 1.2 / HH, z), (-5.3, y1 - 0.5 - z * 1.2 / HH, z), 0.025)
-    for k in range(6):                                                    # rosettes over the cafe counter
-        rx = 6.4 + k * 0.85
-        m.cyl(("t_blue", "t_red", "g_gold", "t_green", "t_white", "t_plaster_rose")[k], (rx, y1 - 0.05, 3.3), 0.16, 0.03, sides=12, rot=RXq(90))
-        m.box(("t_blue", "t_red", "g_gold", "t_green", "t_white", "t_plaster_rose")[k], (rx, y1 - 0.06, 3.0), (0.1, 0.01, 0.35))
-    m.box("g_black", (x1 - 0.06, -5.5, 1.8), (0.04, 1.4, 1.0))
-    for q in range(4):
-        m.box("t_white", (x1 - 0.09, -5.5, 2.1 - q * 0.2), (0.01, 1.1, 0.05))
     return w, d, HH + 3.6
 
 
@@ -14698,16 +14780,7 @@ def park_pavilion_in(m):
                     m.cyl("g_black", (px + 0.04 + q * 0.08, SY, zz + 0.2), 0.012, 0.06, sides=6)
                 u += 0.28
             u += 0.06
-    EX, EY, EZ = 3.9, y1 - 1.15, 0.6 + 1.16                        # the espresso machine
-    m.box("t_steel", (EX, EY, EZ + 0.24), (0.75, 0.45, 0.48))
-    m.box("t_red", (EX, EY - 0.226, EZ + 0.28), (0.6, 0.01, 0.2))
-    m.box("t_steel", (EX, EY, EZ + 0.5), (0.7, 0.4, 0.04))
-    for q in (-0.18, 0.18):
-        m.cyl("g_black", (EX + q, EY - 0.28, EZ + 0.16), 0.05, 0.06, sides=8)
-        m.beam("g_black", (EX + q, EY - 0.3, EZ + 0.13), (EX + q, EY - 0.45, EZ + 0.1), 0.02)
-        m.cyl("t_white", (EX + q, EY - 0.3, EZ + 0.0), 0.035, 0.06, sides=8, r1=0.045)
-    for q in range(4):
-        m.cyl("t_white", (EX - 0.24 + q * 0.16, EY, EZ + 0.52), 0.04, 0.06, sides=8, r1=0.05)
+    espresso_machine(m, 3.9, y1 - 1.15, 0.6 + 1.16)
     m.box("t_white", (6.0, y1 - 1.0, 0.6 + 0.45), (1.6, 0.8, 0.9))
     m.box("t_pane", (6.0, y1 - 1.0, 0.6 + 0.92), (1.5, 0.7, 0.04))
     # B1296: the ice cream freezer gets a steel lid frame, a dark kick, a blue front panel with its name and feet
