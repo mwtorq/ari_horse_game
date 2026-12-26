@@ -30,10 +30,22 @@ namespace Ranch.EditorTools
             panels.Add(("bag", on => Open<Economy.Backpack>(on, ref bag)));
             taps.RemoveAll(t => t.panel == "bag");
             taps.Add(("bag", "Close", () => IsOpen<Economy.Backpack>("open")));
+            // and the farm stand (user, Dec 25 2026: "farm stand, too?"); it draws only with the player beside it
+            panels.RemoveAll(p => p.name == "farmstand");
+            panels.Add(("farmstand", on =>
+            {
+                Open<Economy.FarmStandUI>(on, ref stand);
+                var c = Object.FindFirstObjectByType<Economy.FarmStandUI>();
+                var f = typeof(Economy.FarmStandUI).GetField("near", BindingFlags.Instance | BindingFlags.NonPublic);
+                if (c != null && f != null) f.SetValue(c, on);
+            }));
+            taps.RemoveAll(t => t.panel == "farmstand");
+            taps.Add(("farmstand", "Close", () => IsOpen<Economy.FarmStandUI>("open")));
         }
 
         static RanchMemoryPanel memory;
         static Economy.Backpack bag;
+        static Economy.FarmStandUI stand;
 
         static bool IsOpen<T>(string field) where T : MonoBehaviour
         {
