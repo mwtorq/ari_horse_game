@@ -21,16 +21,17 @@ namespace World
         bool kept;
         Texture leafMap;
         Color leafColor, coreColor;
-        float leafCut;
+        float leafCut, wanted;
         int shown = -1;
         float checkAt;
 
         void Update()
         {
-            if (Time.unscaledTime < checkAt) return;
+            if (Time.unscaledTime < checkAt || leaf == null) return;
             checkAt = Time.unscaledTime + 2f;
             int now = (int)Rider.Seasons.Now;
-            if (now == shown) return;
+            // The style switch puts materials back as it found them: dress the vines again when that undid a season.
+            if (now == shown && Mathf.Abs(leaf.GetFloat(Cutoff) - wanted) < 0.01f) return;
             Show(Rider.Seasons.Now);
         }
 
@@ -52,7 +53,8 @@ namespace World
             bool spring = s == Rider.Seasons.Season.Spring, fall = s == Rider.Seasons.Season.Fall, winter = s == Rider.Seasons.Season.Winter;
             leaf.SetTexture(BaseMap, fall && fallLeaf != null ? fallLeaf : leafMap);
             leaf.SetColor(BaseColor, spring ? leafColor * new Color(1.35f, 1.3f, 0.8f) : fall ? Color.white : leafColor);
-            leaf.SetFloat(Cutoff, winter ? Hidden : spring ? 0.7f : leafCut);          // young leaves are smaller
+            wanted = winter ? Hidden : spring ? 0.7f : leafCut;                         // young leaves are smaller
+            leaf.SetFloat(Cutoff, wanted);
             core.SetColor(BaseColor, spring ? coreColor * new Color(1.6f, 1.45f, 1.1f) : fall ? new Color(0.27f, 0.17f, 0.05f) : coreColor);
             core.SetFloat(Cutoff, winter ? Hidden : 0f);
             grape.SetFloat(Cutoff, spring || winter ? Hidden : 0f);
