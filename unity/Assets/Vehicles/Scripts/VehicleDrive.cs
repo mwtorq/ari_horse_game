@@ -313,7 +313,8 @@ namespace Vehicles
                 float offPitch = Mathf.Asin(Mathf.Clamp(offDir.y, -1f, 1f)) * Mathf.Rad2Deg;
                 Vector3 solved = viewSolver.Solve(roof, offYaw, offPitch, far, transform, trailer != null ? trailer.transform : null, dt);
                 view.position = Vector3.Lerp(view.position, solved, 1f - Mathf.Exp(-6f * dt));
-                if (viewSolver.Clear(roof, (view.position - roof).normalized, (view.position - roof).magnitude, transform, trailer != null ? trailer.transform : null) < (view.position - roof).magnitude - 0.1f)
+                Vector3 eased = view.position - roof;
+                if (viewSolver.WallFree(roof, eased.normalized, eased.magnitude, transform, trailer != null ? trailer.transform : null, out _) < eased.magnitude - 0.1f)
                     view.position = solved;                    // never let the easing carry it through a wall
                 view.rotation = Quaternion.Slerp(view.rotation, Quaternion.LookRotation(transform.position + Vector3.up * 1.1f + fwd * 4f - view.position), 1f - Mathf.Exp(-8f * dt));
             }

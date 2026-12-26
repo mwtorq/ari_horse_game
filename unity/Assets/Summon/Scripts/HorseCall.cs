@@ -82,7 +82,7 @@ namespace Summon
             var list = new List<RanchHorse>();
             foreach (var h in horses)
             {
-                if (h == null || !h.gameObject.activeInHierarchy || !h.Tamed || h.Ridden) continue;
+                if (h == null || !h.gameObject.activeInHierarchy || !h.Tamed || h.Ridden || h.keepIn) continue;
                 if (Backlog.MerHorses.IsMerHorse(h)) continue;
                 if (h.Leader == transform && !h.called) continue;
                 list.Add(h);
@@ -227,7 +227,7 @@ namespace Summon
             // Land, or a flat paving slab or road laid on it; not a roof, a fence or a rock.
             if (!(hit.collider is TerrainCollider) && hit.collider.bounds.size.y > 0.8f) return false;
             if (Mathf.Abs(hit.point.y - transform.position.y) > 8f) return false;
-            if (RanchWater.SurfaceDepth(hit.point) > 0.1f) return false;
+            if (RanchWater.SurfaceDepth(hit.point) > 0.1f || World.CanalGuard.Inside(hit.point)) return false;
             var barn = RanchBarn.Home;
             if (barn != null && barn.Contains(hit.point)) return false;
             // Room for the body: a capsule from chest to rump, clear of everything but the ground.

@@ -365,6 +365,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Make organized like a small town like the main town": the desert village is a main street with a cross street and lots facing the streets, like Wild Oaks, not a ring round a square.
 - **Dec 25, 2026:** Every trip on the map lands; "No clear ground to arrive on there" is never shown (user: "This is a message that should never happen"; B1510).
 - **Dec 25, 5:57 PM:** The World map page (not the in-game map) lists the city landmarks in three columns, under a larger city map (B1511).
+- **Dec 25, 6:16 PM:** The city's Lantern District must live up to its name instead of being one small gate on an empty block (B1512).
+- **Dec 25, 7:18 PM (B1534):** "Can't teleport to kelp stables": map travel to a sea city landmark arrives on the sea bed beside it, facing it; a trip to Sea City itself still arrives at the passage.
+- **Dec 25, 7:03 PM:** Nobody can walk in the city canal, and no tree stands in it (B1530).
+- **Dec 25, 7:05 PM:** On foot, going out into the sea means swimming, not walking (B1531).
+- **Dec 25, 7:15 PM:** The sunken ship is a much more interesting place to explore, and you can collect currency gems, coins and other materials from it (B1536).
 
 ## 6. Ranch, barn and house
 
@@ -460,6 +465,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Design point 8 (B79, B260):** every horse is a mare, stallion or gelding.
   _(Status: built, awaiting your check)_
 - **Dec 24, 11:48 AM (B1132):** "all pony bodies are small, heads are big" and "make the horses look similar to the reference example provided": ponies keep a head in proportion to their body, as on the reference board (a pony is a smaller horse, not a big head on a small body).
+- **Dec 25, 7:11 PM (B1136):** "All the breeds can come in different colors, except meteors" (mer-horses, confirmed "Yes"): every land breed has at least two coat colors, and each mer-horse keeps its own fixed color; the shades chosen for each breed are the thread's picks from real breed colors.
+  Replaces the parts of B770 that kept the Friesian only black and the Fjord only dun.
+- **Dec 25, 7:12 PM (B1136):** "Rocky Mountain different shades of brown": the Rocky Mountain Horse comes only in browns: chocolate, dark chocolate, light chocolate, brown and dark brown.
 
 ## 8. Riding, controls and screen layout
 
@@ -569,6 +577,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:19 AM (B1444):** every seat in the game (chairs, benches, sofas, stools, pews, including those built into bigger buildings) can be sat on with Sit, and a Stand up button gets you up.
 - **Dec 25, 9:22 AM (B1449):** on Android, the system Back, Home and app-switch buttons stay visible at the bottom while playing, and the game's buttons sit above them.
 - **Dec 25, 5:34 PM:** The Mow button lives in the three-dot menu, not on the main screen (B1509).
+- **Dec 25, 7:05 PM:** On foot, the person can always jump, like the horse, so the Jump button is always there (B1527).
+  This replaces the part of the B1220 line that showed the button only with an obstacle just ahead.
 
 ## 9. Horse care and needs
 
@@ -665,6 +675,13 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1330):** "you shouldn't have to ride home to put a newly-acquired wild horse in a stable - you could be very far away": a tamed wild horse can be sent home to a free stall from anywhere, also while riding it.
 - **Dec 24, 8:05 PM (B1410):** you can feed hay, treats or grain from your bag to a wild horse, and each feed helps tame it (treats most).
 - **Dec 25 (B1410):** "you need to be able to give hay/treats/grain to wild horses to tame them": a wild horse can be fed hay, grain or treats from your arms or bag, and each one raises its trust more than a stroke, a treat most.
+- **Dec 25, 6:23 PM:** A foal is seen in the stall after it is born, needs extra care for two days as a foal, and then grows up (B1514).
+- **Dec 25, 6:24 PM:** A two-hour warning comes before a foal is born, so the player can go to the stall and watch (B1514).
+- **Dec 25, 6:27 PM:** Foals look like a combination of both parents (B1514).
+- **Dec 25, 7:08 PM:** Foals look different on every breeding, even repeat breedings of the same parents, and each horse's lineage is tracked (B1532).
+- **Dec 25, 7:18 PM:** Mer-horses can be bought underwater for 2000 to 2500 coins, much more than other horses (B1537).
+- **Dec 25, 7:18 PM:** Mer-horses can also be tamed, but only after special treats have grown the bond (B1537).
+- **Dec 25, 7:18 PM:** Mer-horses are very fast swimmers (B1537).
 
 ## 11. Shows, championships and prizes
 
@@ -846,6 +863,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 8:12 PM (B1413):** "--but there was no one to tell these things": every job stop that names a person, animal or thing shows it at the stop, with the marker on it and a button to do the task there; stops that are just places (patrols, tour stops) still finish on arrival.
 - **Dec 24, 8:24 PM (B1422):** "add city job as a farrier": a tenth city job, Farrier at Finn's Farrier, on foot, shoeing a tied horse step by step.
 - **Dec 25, 5:31 PM:** Frank's shop sells a very wide range of plants, plant seeds, vegetables and vegetable seeds (B1508).
+- **Dec 25, 6:57 PM:** There will be different kinds of gems with different values, used to build different things; some come from the Gem Mine and others from scuba diving (B1528).
+  Not to be started until the user shares more notes.
+- **Dec 25, 6:59 PM:** Steve's Workshop in Wild Oaks, with a smaller one in the city marketplace that offers fewer things, builds things from gems and other materials for less than buying them outright (B1529).
+  Not to be started until the user shares more notes.
 
 ## 13. Rider, character creator and clothes
 
@@ -1000,6 +1021,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 7:55 PM (B1408):** the camera stays at the angle you set; it moves only briefly to dodge trees or walls, then returns to your angle; riding through trees you must always see where you are going (B1407).
 - **Dec 25 (B1408):** "camera angle keeps shifting after I put it somewhere I want it": the riding camera keeps the angle the player sets; it no longer drifts back behind the horse while moving, and it leaves the player's angle only briefly to get round an obstacle, then returns to it.
 - **Dec 25 (B1407):** "camera angles while riding through trees still not working right - can't see where you're going": under trees the riding camera goes low under the branches just off behind the rider, looking along the way ahead, and leaves out the leaves near the lens, instead of trying to get out of the leaves (which swung it out to the side).
+- **Dec 25 (B1507):** "camera still moving where I don't want it to move", "while entering a building", "needs to adjust perspective when something is in the way": the camera leaves the player's angle only when something solid really hides the rider, by the smallest slow move, and returns after;
+  leaves, posts, rails and awnings never move it.
+  This replaces the woods view of B1407 (going low under the branches): leaves in the way are left undrawn instead.
+- **Dec 25, 7:05 PM:** On foot, the camera is behind the person, just like on the horse, not first person (B1526).
 
 ## 19. Device memory and performance
 
@@ -1073,6 +1098,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 4:20 PM:** every `ongoing` → `main` PR title starts with `MAIN: ` ("rule: all main pr titles should be prefixed with "MAIN: "").
 - **Dec 25, 4:17 PM:** whenever a run is mentioned, its build number is given with it ("rule: when you mention a run, also mention the build number").
 - **Dec 25, 4:24 PM (B1494):** the game shows its build number ("Build N", the CI build number) on the title screen and the Memory page, on both platforms ("build in app?").
+- **Dec 25, 6:26 PM CST (B1513):** The Android build cache leaves out Bee for real (deleted before saving), and every ongoing build that exported for iPhone renews the shared Unity cache, even when its Android half was replaced.
 
 ## 22. Assets, licenses and secrets
 
@@ -1122,6 +1148,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 4:34 PM:** The In progress page's "Needs you" list holds only PRs that are still open, and it is rebuilt from live PR states on every check rather than added to (B1503).
 - **Dec 25, 5:12 PM:** Every thread works on Opus 5.6, the coordinator stays on Opus 5.5, and nothing uses Fable until the user says so, because it adds to the weekly limit (B1505); this replaces the Dec 21-23 lines on models.
 - **Dec 25, 5:16 PM:** Every iPhone and Android download is posted in the project chat the moment it is up, with its build number, link, what it has and what it lacks, and a cancelled or replaced download build is reported right away (B1506).
+- **Dec 25, 6:14 PM:** The Builds page has a filter by IPA or APK, like the Backlog page's (B1481).
 
 ## 24. Decisions still open
 
