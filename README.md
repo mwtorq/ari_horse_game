@@ -59,6 +59,8 @@ Work is still in progress.
 | A navy show coat from Ray's Clothing | A mer-horse in the hidden city under the sea |
 | ![On foot, with the camera behind you](docs/screenshots/on-foot-ranch.jpg) | ![Walking in at a shop door](docs/screenshots/on-foot-shop.jpg) |
 | On foot at the ranch, seen from behind | Walking in at a shop door |
+| ![A diver in the scuba set over a reef](docs/screenshots/scuba-diver.jpg) | ![The Sunken Ship on the sea bed](docs/screenshots/sunken-ship.jpg) |
+| Diving with the scuba set | The Sunken Ship |
 
 ## The game
 
