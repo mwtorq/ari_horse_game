@@ -3166,9 +3166,10 @@ def c_mountainhut():
     # body steps up, which a real CharacterController (skin width included) did not manage at 0.32 m (user, Dec 25:
     # "can't enter trapper's cabin"). The last ones meet ground that falls away.
     m.box("t_wood", (0, -4.2, F - 0.075), (8.0, 2.2, 0.15))
+    m.box("t_stone", (0, -4.15, (F - 0.15 - 1.5) / 2), (7.7, 2.0, F - 0.15 + 1.5))   # on stone, not on air (B1688)
     for k in range(8):
         top = F - 0.21 * (k + 1)
-        m.box("t_wood_old", (0, -5.45 - 0.3 * k, (top - 1.5) / 2), (2.2, 0.32, top + 1.5))
+        m.box("t_wood_old", (0, -5.45 - 0.3 * k, (top - 1.5) / 2), (3.0, 0.32, top + 1.5))
     m.box("t_wood", (-2.6, -4.6, F + 0.38), (1.8, 0.4, 0.1))                      # bench
     seats_along(-3.3, -4.6, -1.9, -4.6, F + 0.43, 0.0, -1.0, 0.4, 0.43, back=False)   # B1444
     for x in (-3.4, -1.8):
@@ -3639,7 +3640,7 @@ def export_country():
     for name, fn in COUNTRY_MODELS:
         clear()
         made = fn()                                                      # one object, or a list (Campfire: logs + flames)
-        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge"))
+        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
@@ -4309,24 +4310,82 @@ def c_sunflower():
     return m.finish()
 
 
-def c_stonebridgeruin():
-    """The Old Stone Bridge: a fieldstone arch bridge, 16 m long along x, broken out in the middle long ago.
-    Its two halves stand on their abutments either side of the creek; the ford runs beside it."""
+def c_stonebridge():
+    """The Old Stone Bridge: a weathered fieldstone arch bridge over Pine Brook, 22 m long along y, that people and
+    horses cross (user, Dec 26: "Old Stone Bridge cannot be accessed"; B1683: it was two broken halves with a deck at
+    chest height). z = 0 is the brook's surface. The brook runs in a little valley, so the deck rises only gently, to
+    2.55 m over the water in the middle, and both its ends run down into the banks: there is no step anywhere."""
+    import random
+    rnd = random.Random(1683)
     m = Mesh("StoneBridgeRuin")
+    END, W, SPAN, SPRING, RISE, FOOT = 11.0, 2.05, 2.9, -0.35, 2.3, -1.1     # half length, half width, the arch, the footing
+
+    def deck(t):
+        return 2.55 - 0.0095 * t * t
+
+    def under(t):
+        return SPRING + RISE * math.sqrt(max(0.0, 1 - (t / SPAN) ** 2)) if abs(t) < SPAN else FOOT
+
+    ts = sorted({round(-END + 0.5 * k, 3) for k in range(45)} | {round(SPAN * math.sin(math.radians(a)), 3) for a in range(-90, 91, 10)})
+    for t0, t1 in zip(ts, ts[1:]):
+        arch = abs(t0 + t1) / 2 < SPAN
+        u0, u1 = (under(t0), under(t1)) if arch else (FOOT, FOOT)
+        if arch:                                                   # at the springing the arch starts on the pier's face
+            u0, u1 = max(u0, SPRING), max(u1, SPRING)
+        m.poly("t_cobble", [(-W, t0, deck(t0)), (W, t0, deck(t0)), (W, t1, deck(t1)), (-W, t1, deck(t1))])
+        for sx in (-1, 1):
+            q = [(sx * W, t0, u0), (sx * W, t1, u1), (sx * W, t1, deck(t1)), (sx * W, t0, deck(t0))]
+            m.poly("t_stone_moss" if abs(t0) > 5.5 else "t_stone", q if sx > 0 else q[::-1])
+        if arch:
+            m.poly("t_stone_stained", [(-W, t1, u1), (W, t1, u1), (W, t0, u0), (-W, t0, u0)])
+    for sy in (-1, 1):                                             # the piers' faces under the arch, down to the bed
+        q = [(-W, sy * SPAN, FOOT), (W, sy * SPAN, FOOT), (W, sy * SPAN, SPRING), (-W, sy * SPAN, SPRING)]
+        m.poly("t_stone_moss", q[::-1] if sy < 0 else q)
+        q = [(-W, sy * END, FOOT), (W, sy * END, FOOT), (W, sy * END, deck(END)), (-W, sy * END, deck(END))]
+        m.poly("t_stone", q if sy < 0 else q[::-1])
     for sx in (-1, 1):
-        m.box("t_stone", (sx * 6.4, 0, 0.9), (3.2, 3.6, 2.6))                                 # abutment
-        for k in range(5):                                                                     # the arch springs out from it
-            t = k / 5
-            x = sx * (4.8 - 1.0 * k)
-            z = 1.6 + 0.55 * math.sin((1 - t) * 1.2) + 0.35 * t
-            m.box("t_stone", (x, 0, z), (1.05, 3.4, 0.7 - 0.05 * k), rot=(0, sx * (0.32 - 0.06 * k), 0))
-        for sy in (-1, 1):                                                                     # parapets, ragged where they broke
-            for k in range(4):
-                m.box("t_stone", (sx * (7.2 - 1.3 * k), sy * 1.55, 2.55 + 0.12 * k - (0.25 if k == 3 else 0)),
-                      (1.25, 0.42, 0.7 - (0.25 if k == 3 else 0)))
-        _blob(m, "t_stone", (sx * 2.4, 0.9 * sx, -0.1), (0.8, 0.7, 0.45), 40 + sx, sub=3, rough=0.4, freq=1.6)   # fallen blocks
-        _blob(m, "t_stone", (sx * 1.6, -1.2 * sx, -0.15), (0.6, 0.55, 0.35), 42 + sx, sub=3, rough=0.4, freq=1.6)
-    bmesh.ops.rotate(m.bm, verts=list(m.bm.verts), cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'Z'))   # length along y, as placed
+        for k in range(15):                                        # the ring of wedge stones round the arch
+            a = math.pi * (k + 0.5) / 15
+            y, z = SPAN * math.cos(a), SPRING + RISE * math.sin(a)
+            ny, nz = math.cos(a) / SPAN, math.sin(a) / RISE        # out from the arch
+            tilt = math.atan2(nz, ny)
+            big = 0.62 if k == 7 else rnd.uniform(0.42, 0.52)      # the keystone stands taller
+            m.box("t_stone_stained" if k % 3 else "t_stone", (sx * (W + 0.02), y + math.cos(tilt) * big / 2, z + math.sin(tilt) * big / 2),
+                  (0.16, big, 0.46), rot=(tilt, 0, 0))
+        # the parapet, a wall 0.42 m thick on the deck's edge, coped with rough stones, some lost long ago
+        x = sx * (W - 0.17)
+        y = -8.6
+        while y < 8.6:
+            ln = min(rnd.uniform(0.7, 1.05), 8.6 - y)
+            if ln < 0.3:
+                break
+            c = y + ln / 2
+            slope = math.atan2(deck(y + ln) - deck(y), ln)
+            m.box("t_stone_moss" if rnd.random() < 0.35 else "t_stone", (x, c, deck(c) + 0.34), (0.42 + rnd.uniform(0.0, 0.03), ln + 0.08, 0.86), rot=(slope, 0, 0))
+            if rnd.random() > 0.12:
+                m.box("t_stone_stained", (x + rnd.uniform(-0.02, 0.02), c, deck(c) + 0.84), (0.54, ln - 0.03, 0.17 + rnd.uniform(-0.02, 0.03)),
+                      rot=(slope + rnd.uniform(-0.02, 0.02), rnd.uniform(-0.03, 0.03), rnd.uniform(-0.04, 0.04)))
+            y += ln
+        for sy in (-1, 1):                                         # a square post at each end of it
+            m.box("t_stone", (x, sy * 8.75, deck(8.75) + 0.3), (0.62, 0.62, 1.7))
+            m.box("t_stone_stained", (x, sy * 8.75, deck(8.75) + 1.22), (0.76, 0.76, 0.16))
+        for sy, r_ in ((-1, 0.55), (1, 0.42)):                     # stones that have rolled down to the brook's edge
+            _blob(m, "t_stone_moss", (sx * (W + 0.8), sy * 2.6, 0.0), (r_, r_ * 0.8, r_ * 0.7), 40 + sx + sy, sub=3, rough=0.4, freq=1.6)
+    return m.finish(recalc=False)
+
+
+def c_brookstones():
+    """A run of mossy stones at a brook's edge (B1686), 4.2 m along y and about a meter wide, z = 0 at the water: big
+    ones half in the bank (+x is the bank's side), small ones trailing into the water."""
+    import random
+    rnd = random.Random(1686)
+    m = Mesh("BrookStones")
+    for k in range(11):
+        big = k in (1, 5, 8)
+        r_ = rnd.uniform(0.34, 0.5) if big else rnd.uniform(0.12, 0.26)
+        x = rnd.uniform(0.15, 0.55) if big else rnd.uniform(-0.7, 0.35)
+        _blob(m, "t_stone_moss" if big or k % 3 == 0 else "t_stone_stained", (x, -2.0 + 0.4 * k + rnd.uniform(-0.15, 0.15), 0.02 + (0.05 if big else -0.03)),
+              (r_ * rnd.uniform(0.9, 1.3), r_, r_ * rnd.uniform(0.5, 0.7)), 60 + k, sub=2 if big else 1, rough=0.45, freq=1.5)
     return m.finish()
 
 
@@ -4368,7 +4427,7 @@ def c_reeds():
     return m.finish()
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridgeruin), ("PoloGoal", c_pologoal), ("Reeds", c_reeds)]
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("PoloGoal", c_pologoal), ("Reeds", c_reeds)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)

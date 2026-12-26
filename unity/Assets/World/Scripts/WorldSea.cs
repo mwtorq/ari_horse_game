@@ -142,13 +142,14 @@ namespace World
         public static float DepthChecked(Vector3 spot)
         {
             if (InMerCity(spot) || !LandHeight(spot.x, spot.z, out float land) || spot.y < land - 2f) return 0f;     // the sea city, a cave under the hill
-            float top = SeaLevel;
+            float top = SeaLevel, near = 0.9f;
             var s = Instance;
             if (s != null && s.river != null)
                 foreach (var q in s.river)
                 {
-                    float dx = spot.x - q.x, dz = spot.z - q.z;
-                    if (dx * dx + dz * dz < q.w * q.w * 0.9f && q.y < spot.y + 6f) top = Mathf.Max(top, q.y);     // not the stream at the head of a waterfall
+                    // the water the spot is nearest the middle of: a brook running downhill stands higher upstream
+                    float dx = spot.x - q.x, dz = spot.z - q.z, share = q.w > 0.01f ? (dx * dx + dz * dz) / (q.w * q.w) : 1f;
+                    if (share < near && q.y < spot.y + 6f) { near = share; top = Mathf.Max(SeaLevel, q.y); }     // not the stream at the head of a waterfall
                 }
             return Mathf.Max(0f, top - Mathf.Max(land, spot.y - 0.3f));
         }

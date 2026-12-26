@@ -851,6 +851,8 @@ for ri_, lab_ in ((WR0, "west coast road"), (WR0 + 1, "West Range lane"), (WR0 +
     h = grade_road(h, ROADS[ri_]["pts"], lab_, keep=10 if ri_ == WR0 else 2)
 # The river (B677). Its surface follows the ground down from the east hills to the sea, never rising; the bed is
 # 0.9 m below it (a horse wades across), and the valley sides rise from the banks at about 9 degrees.
+def yaw_to(dx, dz):
+    return math.degrees(math.atan2(dx, dz))
 def _crossing(a_pts, b_pts):
     """First point where two polylines cross, with the segment direction of the first."""
     for i_ in range(len(a_pts) - 1):
@@ -884,6 +886,21 @@ for ri_ in (19, 15, SR0):                                                     # 
     if c_ is not None:
         FORDS.append((float(c_[0]), float(c_[1])))
 BRIDGE, BRIDGE_DIR = _crossing(ROADS[14]["pts"], [[x_, z_] for x_, z_ in zip(RX, RZ)])
+def near_line(dist, reach, lines):
+    """Exact distance to a set of center lines, and each line's own values there, for the cells within `reach`. Marking
+    the line on the 2.3 m grid first put it up to 1.7 m off and in steps, and a brook 3 m wide came out as a row of
+    puddles with grass between them (user, Dec 26: "Orchard Brook is broken up"; B1686). lines: (x, z, [values])."""
+    from scipy.spatial import cKDTree
+    xs_, zs_, vs_ = [], [], None
+    for lx_, lz_, vals_ in lines:
+        s_ = np.concatenate([[0], np.cumsum(np.hypot(np.diff(lx_), np.diff(lz_)))])
+        u_ = np.arange(0, s_[-1], 0.4)
+        xs_.append(np.interp(u_, s_, lx_)); zs_.append(np.interp(u_, s_, lz_))
+        got_ = [np.interp(u_, s_, v_) for v_ in vals_]
+        vs_ = [[g_] for g_ in got_] if vs_ is None else [a_ + [g_] for a_, g_ in zip(vs_, got_)]
+    at_ = np.nonzero(dist < reach)
+    d_, k_ = cKDTree(np.column_stack([np.concatenate(xs_), np.concatenate(zs_)])).query(np.column_stack([X[at_], Z[at_]]), workers=-1)
+    return at_, d_.astype(np.float32), [np.concatenate(v_)[k_].astype(np.float32) for v_ in vs_]
 _mark = np.zeros((N, N), bool)
 _mark[_ri, _rj] = True
 _rdist, (_ni, _nj) = ndimage.distance_transform_edt(~_mark, return_indices=True)
@@ -893,18 +910,28 @@ _ix[_ri, _rj] = np.arange(len(_ri))
 _near = _ix[_ni, _nj]
 _surf = RSURF[_near].astype(np.float32)
 _w = RIVW[_near].astype(np.float32)
+_at_r, _d_r, (_s_r, _w_r) = near_line(_rdist, 410.0, [(RX, RZ, [RSURF, RIVW])])
+_rdist[_at_r], _surf[_at_r], _w[_at_r] = _d_r, _s_r, _w_r
+del _at_r, _d_r, _s_r, _w_r
 _depth = np.full((N, N), 0.9, np.float32)
 for fx_, fz_ in FORDS:                                                        # fords: wide and shallow
     _f = 1 - smoothstep(10.0, 30.0, np.hypot(X - fx_, Z - fz_))
     _depth = _depth * (1 - _f) + 0.32 * _f
     _w = _w * (1 - _f) + (_w + 5.0) * _f
-_bed = _surf - _depth * (1 - (np.minimum(_rdist, _w) / _w) ** 2)
-_valley = _surf + 0.3 + np.maximum(_rdist - _w, 0) * 0.16
-_inriver = _rdist < _w
-_newh = np.where(_inriver, _bed, np.minimum(h, _valley))
+# The bed runs a little past the river's half width, and then the bank stands over the water on both sides: where the
+# land beside it lay lower than the water, the water's edge hung in the air (B1686).
+_core = _w + 1.2
+_bed = _surf - _depth * (1 - (np.minimum(_rdist, _core) / _core) ** 2)
+# Under Windmill Ridge the river used to vanish into the hill for 170 m, because the ridge kept its ground (B1686): it
+# runs through in a short gorge there, with banks steep enough to leave the windmills standing where they are.
+_gorge = 1 - smoothstep(60, 130, np.hypot(X - P["windmills"][0], Z - P["windmills"][1]))
+_valley = _surf + 0.3 + np.maximum(_rdist - _core, 0) * (0.16 + 0.34 * _gorge)
+_inriver = _rdist < _core
+_newh = np.where(_inriver, _bed, np.maximum(np.minimum(h, _valley), _surf + 0.3 - np.maximum(_rdist - _core - 5.0, 0) * 0.15))
 _rw = 1 - smoothstep(250.0, 400.0, _rdist)                                   # only near the river
 for _n, c_, r_, f_ in pads:                                                   # and never under a yard or a town
-    _rw = _rw * smoothstep(r_ + 10, r_ + f_ + 60, pad_dist(_n, c_))
+    if _n != "windmills":
+        _rw = _rw * smoothstep(r_ + 10, r_ + f_ + 60, pad_dist(_n, c_))
 h = h * (1 - _rw) + _newh * _rw
 RIVER_SURF = np.where(_inriver, _surf, -1e3).astype(np.float32)               # for the water depth map
 # Mirror Lake (the north): a shallow oval lake a horse can wade, in a gentle bowl below the foothills.
@@ -1016,7 +1043,11 @@ for ci_, (name_, pts_, w0_, w1_, dep_, kind_) in enumerate(WATER_CHANNELS):
     amp_ = 9.0 if w1_ < 3 else 16.0
     cx_ = cx_ + taper_ * (amp_ * np.sin(ss_ / 61.0 + ci_) + amp_ * 0.45 * np.sin(ss_ / 23.0 + 2 * ci_))   # meanders
     cz_ = cz_ + taper_ * (amp_ * np.cos(ss_ / 73.0 + ci_) + amp_ * 0.45 * np.sin(ss_ / 29.0 + 3 * ci_))
-    raw_ = np.array([_at(h, x_, z_) for x_, z_ in zip(cx_, cz_)], np.float64)
+    tx_, tz_ = np.gradient(cx_), np.gradient(cz_)
+    tl_ = np.maximum(np.hypot(tx_, tz_), 1e-6)
+    # the lowest ground within 8 m to either side, so on a hillside the brook lies in the land and not on its edge (B1686)
+    raw_ = np.min([[_at(h, x_ - o_ * b_ / l_, z_ + o_ * a_ / l_) for x_, z_, a_, b_, l_ in zip(cx_, cz_, tx_, tz_, tl_)]
+                   for o_ in (-8.0, -4.0, 0.0, 4.0, 8.0)], axis=0).astype(np.float64)
     g_ = ndimage.gaussian_filter1d(raw_, 8)
     sf_ = np.minimum.accumulate(np.minimum(g_, raw_)) - (0.6 if w1_ < 3 else 0.9)       # never runs uphill, never above its banks
     if kind_ == "in":
@@ -1058,12 +1089,23 @@ _cnear = _cix[_cni, _cnj]
 del _cni, _cnj, _cix
 _csurf = _CS[_cnear].astype(np.float32)
 _cw = _CW[_cnear].astype(np.float32)
-_cbed = _csurf - _CD[_cnear].astype(np.float32) * (1 - (np.minimum(_cdist, _cw) / _cw) ** 2)
-_cin = _cdist < _cw
+_cdep = _CD[_cnear].astype(np.float32)
+_at_c, _d_c, (_s_c, _w_c, _p_c) = near_line(_cdist, 75.0, [(_CX[_CK == k_], _CZ[_CK == k_], [_CS[_CK == k_], _CW[_CK == k_], _CD[_CK == k_]])
+                                                         for k_ in range(len(WATER_CHANNELS))])
+_cdist[_at_c], _csurf[_at_c], _cw[_at_c], _cdep[_at_c] = _d_c, _s_c, _w_c, _p_c
+del _at_c, _d_c, _s_c, _w_c, _p_c
+# A brook is narrow for a ground grid 2.3 m wide, so its bed is cut wide enough (BED past its half width) that every
+# ground point beside its middle line lies under the water, and its banks stand over the water on both sides (B1686).
+BED = 1.6
+_ccore = _cw + BED
+_cin = _cdist < _ccore
+_cbed = _csurf - _cdep * (1 - (np.minimum(_cdist, _ccore) / _ccore) ** 2)
 _cwt = (1 - smoothstep(35.0, 70.0, _cdist)) * _wpad
-h = h * (1 - _cwt) + np.where(_cin, _cbed, np.minimum(h, _csurf + 0.25 + np.maximum(_cdist - _cw, 0) * 0.2)) * _cwt
+_cbank = np.maximum(np.minimum(h, _csurf + 0.25 + np.maximum(_cdist - _ccore, 0) * 0.2), _csurf + 0.25 - np.maximum(_cdist - _ccore - 5.0, 0) * 0.2)
+h = h * (1 - _cwt) + np.where(_cin, _cbed, _cbank) * _cwt
 _cin &= _cwt > 0.97
 RIVER_SURF = np.maximum(RIVER_SURF, np.where(_cin, _csurf, -1e3)).astype(np.float32)
+del _cbank, _cbed, _cdep
 del _cnear
 channel_ribbons = []
 for ci_, (name_, _p, _w0, _w1, _d, kind_) in enumerate(WATER_CHANNELS):
@@ -1074,13 +1116,24 @@ for ci_, (name_, _p, _w0, _w1, _d, kind_) in enumerate(WATER_CHANNELS):
         if good_:
             run_.append(k_)
         if (not good_ or k_ == sel_[-1]) and len(run_) > 3:
-            channel_ribbons.append({"flat": [float(round(v_, 2)) for q_ in run_[::2] for v_ in (_CX[q_], _CS[q_], _CZ[q_], _CW[q_])]})
+            channel_ribbons.append({"flat": [float(round(v_, 2)) for q_ in run_ for v_ in (_CX[q_], _CS[q_], _CZ[q_], _CW[q_] + BED + 2.6)]})     # its edges run on into the banks
         if not good_:
             run_ = []
     print("channel %s: %.0f%% in water" % (name_, 100.0 * ok_.mean()))
     if kind_ != "in":
         mid_ = sel_[len(sel_) // 2]
         WATER_PLACES.append((name_, float(_CX[mid_]), float(_CZ[mid_]), 0))
+# Where the Old Stone Bridge crosses Pine Brook (B1119, B1683): 16 m downstream of the prairie road's ford.
+_pb = [k_ for k_, w_ in enumerate(WATER_CHANNELS) if w_[0] == "Pine Brook"][0]
+_pbs = np.nonzero(_CK == _pb)[0]
+_sbc, _sbd = _crossing(ROADS[SR0]["pts"], [[float(_CX[k_]), float(_CZ[k_])] for k_ in _pbs])
+STONE_BRIDGE = None
+if _sbc is not None:
+    _k = int(_pbs[int(np.argmin(np.hypot(_CX[_pbs] - _sbc[0], _CZ[_pbs] - _sbc[1])))])
+    _k = int(min(_k + 5, _pbs[-1] - 6))
+    _fd = np.array([_CX[_k + 3] - _CX[_k - 3], _CZ[_k + 3] - _CZ[_k - 3]], np.float64)
+    _fd /= max(1e-6, float(np.linalg.norm(_fd)))
+    STONE_BRIDGE = (float(_CX[_k]), float(_CZ[_k]), yaw_to(-_fd[1], _fd[0]), float(_CS[_k]))
 # Small towns stand on level, dry ground (B1668): later passes (the marsh, the trails) had tilted two of them. Gull
 # Harbor's street runs on down an easy slope to the water, through the bank that had buried its pier.
 for key_ in TOWN_PLAN:
@@ -1100,6 +1153,10 @@ for key_ in TOWN_PLAN:
         t_ = np.interp(_u, [58, GULL_SHORE - 6, GULL_SHORE + 6, GULL_SHORE + 30, 175], [t_, 0.45, -0.35, -2.7, -4.5]).astype(np.float32)
     h = h * (1 - w_) + t_ * w_
     print("small town leveled again:", key_, "at %.1f m" % float(h[int((c_[1] + HALF) / D), int((c_[0] + HALF) / D)]))
+# The Mountain Hut's yard is level: the road's grading had tipped it, and the porch steps stood in the air (B1688).
+_hd = np.hypot(X - P["hut"][0], Z - P["hut"][1])
+_hy = float(np.median(h[_hd < 9]))
+h = h * smoothstep(13, 30, _hd) + _hy * (1 - smoothstep(13, 30, _hd))
 # The old quarry under the north rim: the hillside behind the yard is cut into stepped benches of bare rock.
 _qd = np.hypot(X - P["quarry"][0], Z - (P["quarry"][1] + 20))
 _qf = float(h[int((P["quarry"][1] + HALF) / D), int((P["quarry"][0] + HALF) / D)])
@@ -1242,6 +1299,12 @@ W[L["meadow"]] += (1 - smoothstep(0.0, 6.0, _cdist - _cw)) * _cwt * 3.0 + ((_wet
 W[L["forest"]] += pines * 1.4
 W[L["rock"]] += passm * smoothstep(90, 140, h) * 2.5 + quarry_rock * 9.0
 W[L["path"]] = road * 6.0 + _mw * 1.6 * smoothstep(0.1, 0.4, fbm(40, 2, seed=66))   # mud in the marsh
+# A brook's bed is pebbles and mud, not turf: the grass showed right through the water (B1686).
+_cbd = (1 - smoothstep(0.2, 1.8, _cdist - _ccore)) * _cwt
+for k_ in ("grass", "meadow", "forest", "field"):
+    W[L[k_]] *= 1 - 0.96 * _cbd
+W[L["beach"]] += _cbd * (1.6 + 1.6 * smoothstep(-0.1, 0.25, fbm(14, 2, seed=1686)))
+W[L["path"]] += _cbd * 1.8
 W[L["path"]] += (1 - smoothstep(0.0, 1.5, _cdist - _cw)) * _cwt * 1.5 + ((_wet_e > 0.85) & (_wet_e < 1.08)) * 2.0     # a muddy edge
 _csm = np.clip((_cwe - 0.85) / 0.2, 0, 1) * np.clip((1.6 - _cwe) / 0.45, 0, 1) * np.clip((X - _cwx - 2) / 10.0, 0, 1)
 W[L["path"]] += (_csm * _csm * (3 - 2 * _csm)) * 1.6                              # Cottonwood Spring: trampled where the herds drink, fading softly into the grass
@@ -1351,6 +1414,19 @@ bare_ = np.maximum(bare_, np.where((_bx > GARDEN_BB[1] - 1) & (_bx < -4) & (np.a
 W[L["path"]] += bare_ * 12.0
 for k2_ in ("grass", "meadow", "forest"):
     W[L[k2_]] *= 1 - 0.95 * bare_
+# A worn way off the prairie road, over the Old Stone Bridge and back to the road on the far bank (B1683).
+if STONE_BRIDGE is not None:
+    _ba = math.radians(STONE_BRIDGE[2])
+    _bx, _bz = X - STONE_BRIDGE[0], Z - STONE_BRIDGE[1]
+    _bl = _bx * math.sin(_ba) + _bz * math.cos(_ba)                                 # along the bridge
+    _bo = _bx * math.cos(_ba) - _bz * math.sin(_ba)                                 # across it
+    _rsd = 1.0 if (_sbc[0] - STONE_BRIDGE[0]) * math.cos(_ba) - (_sbc[1] - STONE_BRIDGE[1]) * math.sin(_ba) > 0 else -1.0    # the road's side
+    bare_ = (1 - smoothstep(1.1, 2.0, np.abs(_bo))) * (np.abs(_bl) > 5.5) * (np.abs(_bl) < 13)
+    _bt = np.maximum(np.abs(_bl) - 13, 0)                                             # then it bends over to the road
+    bare_ = np.maximum(bare_, (1 - smoothstep(1.1, 2.0, np.abs(_bo - _rsd * _bt * 1.1))) * (np.abs(_bl) >= 13) * (np.abs(_bl) < 28) * (road_d > 1.5))
+    W[L["path"]] += bare_ * 7.0
+    for k2_ in ("grass", "meadow", "forest"):
+        W[L[k2_]] *= 1 - 0.85 * bare_
 # Show grounds: sand arenas; racetrack: a dirt oval with a grass infield.
 def rect(c, hx, hz, soft=1.5):
     return (1 - smoothstep(hx - soft, hx + soft, np.abs(X - c[0]))) * (1 - smoothstep(hz - soft, hz + soft, np.abs(Z - c[1])))
@@ -1640,9 +1716,6 @@ def ground(x, z):
     i, j = int(np.clip(fi, 0, N - 2)), int(np.clip(fj, 0, N - 2))
     a, b = fi - i, fj - j
     return float(h[i, j] * (1 - a) * (1 - b) + h[i, j + 1] * (1 - a) * b + h[i + 1, j] * a * (1 - b) + h[i + 1, j + 1] * a * b)
-
-def yaw_to(dx, dz):
-    return math.degrees(math.atan2(dx, dz))
 
 props, sign_texts = [], []
 _beds = [0]
@@ -2257,7 +2330,7 @@ for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
             th_ = in_ + math.pi / 4 + math.pi / 2 * k_
             put("StreetLamp", V[0] + 11 * math.cos(th_), V[1] + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=vy_ + up_ + 0.02)
     if centre_ in ("square", "green"):
-        put("WaterTrough", *at_(9.5, math.pi / 2), r=math.degrees(-in_), col=1, y=vy_ + up_)
+        put("WaterTrough", *at_(8.0, math.pi / 2), r=math.degrees(-in_), col=1, y=vy_ + up_)
     if centre_ in ("square", "windmill"):
         bx_, bz_ = V[0] + 7.0 * math.cos(in_ + math.pi), V[1] + 7.0 * math.sin(in_ + math.pi)
         if centre_ == "windmill":
@@ -2320,14 +2393,14 @@ for i in range(4):
 # B1578): start flags at the south end, up the east side over 1 and 2, left round the top, down the west side over 3
 # and 4, left again and across the middle over 5, right round the top and back across over 6 to the finish, by the gate.
 # The two lines are 18 and 21.6 m, four and five canter strides; the turns are 7.5 m or wider and no fence stands in the
-# way of the line. h = the way the rider goes, degrees clockwise from north. The fences' planted front faces the rider.
+# way of the line. go_ = the way the rider goes, degrees clockwise from north. The fences' planted front faces the rider.
 COURSE = [("JumpVertical", 12, -9, 0), ("JumpOxer", 12, 9, 0), ("JumpVertical", -12, 10.8, 180), ("JumpOxer", -12, -10.8, 180),
           ("JumpVertical", 4, -8, -18.5), ("JumpOxer", 5, 12, 204)]
-for n_, (m, lx, lz, h) in enumerate(COURSE):
-    put(m, Jc[0] + lx, Jc[1] + lz, r=h + 180, col=3)       # col 3: a Ranch.RanchJump with its rail collider
-    a_ = math.radians(h)                                     # its number: at the rider's right, a little before the fence
+for n_, (m, lx, lz, go_) in enumerate(COURSE):
+    put(m, Jc[0] + lx, Jc[1] + lz, r=go_ + 180, col=3)       # col 3: a Ranch.RanchJump with its rail collider
+    a_ = math.radians(go_)                                     # its number: at the rider's right, a little before the fence
     put("JumpNumber%d" % (n_ + 1), Jc[0] + lx + 3.0 * math.cos(a_) - 0.7 * math.sin(a_),
-        Jc[1] + lz - 3.0 * math.sin(a_) - 0.7 * math.cos(a_), r=h + 180, col=0)
+        Jc[1] + lz - 3.0 * math.sin(a_) - 0.7 * math.cos(a_), r=go_ + 180, col=0)
 put("JumpStart", Jc[0] + 12, Jc[1] - 20.5, r=180, col=0)
 put("JumpFinish", Jc[0] - 3.13, Jc[1] - 6.27, r=204 + 180, col=0)
 Bc = P["barrel"]
@@ -2858,7 +2931,10 @@ for k_, (u_, v_) in enumerate(((-40, 10), (-12, -35), (25, 20), (48, -18))):
     put("IceHut", Il[0] + u_, Il[1] + v_, r=float(rng_cp.uniform(0, 360)), col=2, y=ICE_Y + 0.08)
 LATE_PLACES.append(("Frozen Lake", Il[0], Il[1], 0))
 Tp = P["trapper"]
-put("MountainHut", Tp[0], Tp[1], r=yaw_to(Il[0] - Tp[0], Il[1] - Tp[1]), col=2)
+# The log cabins stand low (user, Dec 26, the Mountain Hut "raised on a stone base"; B1688): the model has a deep footing for a
+# slope, and on level ground its floor stood 1.26 m up. Sunk 0.84 m, the floor is two easy steps over the yard.
+HUT_SINK = -0.84
+put("MountainHut", Tp[0], Tp[1], r=yaw_to(Il[0] - Tp[0], Il[1] - Tp[1]), col=2, dy=HUT_SINK)
 put("LogPile", Tp[0] - 12, Tp[1] + 6, r=40, col=2)
 put("Campfire", Tp[0] + 9, Tp[1] - 8, col=1)
 board("Frozen Lake", _tt[-2][0] + 8, _tt[-2][1] - 8, Il)
@@ -2890,7 +2966,7 @@ LATE_PLACES.append(("Old Quarry", Qy[0], Qy[1], 0))
 # The ranger station: a cabin and a fire lookout at the foot of the north rim, at the end of a trail.
 Rg = P["ranger"]
 _rt = ROADS[29]["pts"]
-put("MountainHut", Rg[0], Rg[1], r=yaw_to(_rt[-2][0] - Rg[0], _rt[-2][1] - Rg[1]), col=2)
+put("MountainHut", Rg[0], Rg[1], r=yaw_to(_rt[-2][0] - Rg[0], _rt[-2][1] - Rg[1]), col=2, dy=HUT_SINK)
 put("LookoutTower", Rg[0] - 16, Rg[1] + 10, r=20, col=2)
 put("Campfire", Rg[0] + 10, Rg[1] - 10, col=1)
 put("HitchRail", Rg[0] + 14, Rg[1] + 2, r=90, col=1)
@@ -2908,10 +2984,37 @@ for k_, (fx_, fz_) in enumerate(FORDS[:2]):
     COUNTRY_PLACES.append((["Juniper Ford", "Dry Creek Ford"][k_], fx_, fz_, 0))
 COUNTRY_PLACES.append(("River Valley", float(RX[len(RX) // 2]), float(RZ[len(RZ) // 2]), 0))
 rivers = [{"flat": [float(round(v_, 2)) for k_ in range(0, len(RX), 3) for v_ in (RX[k_], RSURF[k_], RZ[k_],
-          RIVW[k_] + (5.0 if any(math.hypot(RX[k_] - fx_, RZ[k_] - fz_) < 20 for fx_, fz_ in FORDS) else 0.0))]}]
+          RIVW[k_] + 3.4 + (5.0 if any(math.hypot(RX[k_] - fx_, RZ[k_] - fz_) < 20 for fx_, fz_ in FORDS) else 0.0))]}]
 rivers.append(_lake_river)
 rivers += _pond_rivers
 rivers += channel_ribbons + pond_ribbons              # creeks, the Fern River and the ponds (B753)
+# Every river and brook is one unbroken stream (B1686): under its middle line the ground lies below the water.
+for rb_ in rivers[:1] + channel_ribbons:
+    f_ = np.array(rb_["flat"]).reshape(-1, 4)
+    dry_ = [(round(float(p_[0])), round(float(p_[2]))) for a_, b_ in zip(f_, f_[1:]) for t_ in (0.0, 0.33, 0.67)
+            for p_ in [a_ + (b_ - a_) * t_] if ground(p_[0], p_[2]) > p_[1] - 0.04]
+    print("stream from (%.0f, %.0f): %d of %d points dry %s" % (f_[0][0], f_[0][2], len(dry_), 3 * len(f_), dry_[:6]))
+    if len(dry_) > 6:
+        raise SystemExit("a brook is broken up: " + str(dry_[:20]))
+# Mossy stones along the brooks' edges and reeds here and there (B1686), clear of the fords and the stone bridge.
+rng_br = np.random.default_rng(1686)
+_nst = 0
+for ci_ in range(len(WATER_CHANNELS)):
+    sel_ = np.nonzero(_CK == ci_)[0]
+    for n_, k_ in enumerate(sel_[4:-4:8]):
+        side_, turn_, reed_ = (1 if n_ % 2 else -1), float(rng_br.uniform(-12, 12)), rng_br.random() < 0.35
+        if _at(_wpad, _CX[k_], _CZ[k_]) < 0.98 or _at(road_d, _CX[k_], _CZ[k_]) < 11 or (STONE_BRIDGE and math.hypot(_CX[k_] - STONE_BRIDGE[0], _CZ[k_] - STONE_BRIDGE[1]) < 14):
+            continue
+        tx_, tz_ = _CX[k_ + 2] - _CX[k_ - 2], _CZ[k_ + 2] - _CZ[k_ - 2]
+        tl_ = math.hypot(tx_, tz_)
+        off_ = side_ * (_CW[k_] + 0.9)
+        put("BrookStones", _CX[k_] - tz_ / tl_ * off_, _CZ[k_] + tx_ / tl_ * off_, r=yaw_to(tx_, tz_) + turn_ + (180 if side_ < 0 else 0),
+            s=float(rng_br.uniform(0.8, 1.25)), col=0, y=float(_CS[k_]))
+        if reed_:
+            off_ = -side_ * (_CW[k_] + 1.7)
+            put("Reeds", _CX[k_] - tz_ / tl_ * off_, _CZ[k_] + tx_ / tl_ * off_, r=float(rng_br.uniform(0, 360)), s=float(rng_br.uniform(0.7, 1.0)), col=0, dy=-0.05)
+        _nst += 1
+print("brook stones:", _nst)
 rivers.append(CANAL_RIBBON)                           # the city canal (B1061)
 # ---- West between the sea and the desert (B1010-B1019; user Dec 24: "Western map, south of sea, needs to be filled
 # out", "North of desert"). Map places go in WEST_PLACES, appended after everything older.
@@ -3045,7 +3148,7 @@ _lt = ROADS[WR0 + 3]["pts"]
 lf_ = yaw_to(_lt[-2][0] - Lc[0], _lt[-2][1] - Lc[1])
 lcy_ = ground(*Lc)
 _lh = local(Lc, lf_, -6, 4)
-put("MountainHut", *_lh, r=lf_, col=2, y=lcy_)
+put("MountainHut", *_lh, r=lf_, col=2, y=lcy_ + HUT_SINK)
 dx_, dz_ = local(_lh, lf_, 0, 7)
 inns.append({"name": "Line Camp", "x": round(dx_, 2), "z": round(dz_, 2), "y": round(lcy_, 2), "face": round(lf_, 1), "price": 4})
 cn_ = [local(Lc, lf_, 6, -4), local(Lc, lf_, 20, -4), local(Lc, lf_, 20, -18), local(Lc, lf_, 6, -18)]
@@ -3257,7 +3360,7 @@ board("Logging Camp", *ROADS[20]["pts"][-1], Lc)
 COUNTRY_PLACES.append(("Logging Camp", Lc[0], Lc[1], 0))
 # The mountain pass (B684): the hut at the saddle.
 Ht = P["hut"]
-put("MountainHut", Ht[0], Ht[1], r=yaw_to(ROADS[21]["pts"][-2][0] - Ht[0], ROADS[21]["pts"][-2][1] - Ht[1]), col=2)
+put("MountainHut", Ht[0], Ht[1], r=yaw_to(ROADS[21]["pts"][-2][0] - Ht[0], ROADS[21]["pts"][-2][1] - Ht[1]), col=2, dy=HUT_SINK)
 put("Campfire", Ht[0] - 8, Ht[1] - 9, col=1)
 board("Mountain Pass", *ROADS[21]["pts"][1], P["pass"])
 COUNTRY_PLACES.append(("Mountain Pass", P["pass"][0], P["pass"][1], 0))
@@ -3466,23 +3569,17 @@ put("WaterTrough", Cd_[0] + 27, Cd_[1] - 2, r=0, col=1)
 inns.append({"name": "Cattle Drive Camp", "x": round(Cd_[0] - 3, 2), "z": round(Cd_[1] + 2, 2), "y": round(ground(*Cd_), 2), "face": 0.0, "price": 3})
 board("Cattle Drive Camp", ROADS[SR0 + 7]["pts"][0][0] - 8, ROADS[SR0 + 7]["pts"][0][1] + 8, Cd_)
 SEA_PLACES.append(("Cattle Drive Camp", Cd_[0], Cd_[1], 0))
-# Old Stone Bridge (B1119): the broken arches of an old fieldstone bridge where the prairie road fords Pine Brook,
-# 16 m downstream of the ford, its length across the brook.
-_pb = [k_ for k_, w_ in enumerate(WATER_CHANNELS) if w_[0] == "Pine Brook"][0]
-_pbs = np.nonzero(_CK == _pb)[0]
-_sbc, _sbd = _crossing(ROADS[SR0]["pts"], [[float(_CX[k_]), float(_CZ[k_])] for k_ in _pbs])
-STONE_BRIDGE = None
-if _sbc is not None:
-    _k = int(_pbs[int(np.argmin(np.hypot(_CX[_pbs] - _sbc[0], _CZ[_pbs] - _sbc[1])))])
-    _k2 = int(min(_k + 6, _pbs[-1]))
-    _fd = np.array([_CX[_k2] - _CX[_k], _CZ[_k2] - _CZ[_k]], np.float64)
-    _fd /= max(1e-6, float(np.linalg.norm(_fd)))
-    STONE_BRIDGE = (float(_CX[_k] + _fd[0] * 16), float(_CZ[_k] + _fd[1] * 16), yaw_to(-_fd[1], _fd[0]))
+# Old Stone Bridge (B1119, B1683): a fieldstone arch over Pine Brook, 16 m downstream of the prairie road's ford. The
+# model's zero is the brook's surface; its deck runs down into both banks.
 if STONE_BRIDGE is not None:
-    sbx_, sbz_, sby_ = STONE_BRIDGE
+    sbx_, sbz_, sby_, sbw_ = STONE_BRIDGE
+    put("StoneBridgeRuin", sbx_, sbz_, r=sby_, col=2, y=sbw_)
     _sa = math.radians(sby_)
-    put("StoneBridgeRuin", sbx_, sbz_, r=sby_, col=2,
-        y=max(ground(sbx_ + 6 * math.sin(_sa), sbz_ + 6 * math.cos(_sa)), ground(sbx_ - 6 * math.sin(_sa), sbz_ - 6 * math.cos(_sa))) - 0.4)
+    for e_ in (-1, 1):                                       # the deck must meet the ground between the posts
+        gap_ = [ground(sbx_ + e_ * t_ * math.sin(_sa), sbz_ + e_ * t_ * math.cos(_sa)) - (sbw_ + 2.55 - 0.0095 * t_ * t_) for t_ in (6.0, 10.6)]
+        print("old stone bridge end %+d: ground against the deck %.2f m at 6 m, %.2f m at 10.6 m" % (e_, *gap_))
+        if gap_[1] < 0.05:
+            raise SystemExit("the Old Stone Bridge's end hangs over the ground")
     print("old stone bridge", round(sbx_), round(sbz_))
     SEA_PLACES.append(("Old Stone Bridge", sbx_, sbz_, 0))
 # Hawk Ridge Overlook (B1119): a timber lookout on the high ground above the sea's mouth, a bench and a cairn.
