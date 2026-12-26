@@ -281,15 +281,20 @@ namespace Pets
 
         string Field(Rect r, string value)
         {
-            if (!TouchScreenKeyboard.isSupported && !GameScreen.Simulated) return Short(GUI.TextField(r, value, 20, field));
             if (keyboard != null)
             {
                 var st = keyboard.status;
                 if (st == TouchScreenKeyboard.Status.Visible || st == TouchScreenKeyboard.Status.Done) value = Short(keyboard.text);
                 if (st != TouchScreenKeyboard.Status.Visible) keyboard = null;
             }
-            if (RanchHud.Button(r, (value.Length > 0 ? value : "Name") + (keyboard != null ? "|" : ""), field) && keyboard == null && TouchScreenKeyboard.isSupported)
+            if (RanchHud.Button(r, (value.Length > 0 ? value : "Name") + (keyboard != null ? "|" : ""), field) && keyboard == null)
             {
+                // A PC types in the shared box, which keeps the letters from pressing the game's own keys.
+                if (!TouchScreenKeyboard.isSupported)
+                {
+                    if (PcPlay.PcInput.On) PcPlay.PcTextBox.Ask("Name", value, 20, words => { if (words.Length > 0) typed = Short(words); });
+                    return value;
+                }
                 Saves.Breadcrumb.Mark("pets: keyboard open");
                 keyboard = TouchScreenKeyboard.Open(value, TouchScreenKeyboardType.Default, false, false, false, false, "Name", 20);
             }
