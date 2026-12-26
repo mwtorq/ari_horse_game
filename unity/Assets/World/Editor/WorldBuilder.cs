@@ -1214,7 +1214,10 @@ namespace World.EditorTools
                     var p = new Vector3(v.from.x, under ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
                     var q = new Vector3(v.to.x, under ? v.eye - 1000.3f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
                     if (v.name.StartsWith("world-jump-ring-course-"))
-                        Debug.Log($"[World] {v.name} laid out: {global::Ranch.JumpCourse.Lay(int.Parse(v.name.Substring(23)))}");
+                    {
+                        bool laid = global::Ranch.JumpCourse.Lay(int.Parse(v.name.Substring(23)));
+                        Debug.Log($"[World] {v.name} laid out: {laid}");
+                    }
                     cam.transform.position = p;
                     cam.transform.rotation = Quaternion.LookRotation(q - p);
                     var near = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None)
