@@ -57,6 +57,8 @@ Work is still in progress.
 | Juan's stud barn | The championship notice board |
 | ![Show clothes from Ray's](docs/screenshots/show-clothes.jpg) | ![A mer-horse in the hidden sea city](docs/screenshots/mer-horse.jpg) |
 | A navy show coat from Ray's Clothing | A mer-horse in the hidden city under the sea |
+| ![On foot, with the camera behind you](docs/screenshots/on-foot-ranch.jpg) | ![Walking in at a shop door](docs/screenshots/on-foot-shop.jpg) |
+| On foot at the ranch, seen from behind | Walking in at a shop door |
 
 ## The game
 
@@ -80,10 +82,14 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - You pick its color from all nine classic coats (chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa and pinto) or dark brown and white, whether it is a mare, gelding or stallion, and Western or English tack.
 - Then you name yourself, the horse and the farm (Emerald Pasture by default).
 - Every option is unlocked from the start.
-- The game plays in first person on foot, and the camera pulls back to show you in the saddle when you ride.
-- On foot you swim once the water is waist deep: your eyes drop to just over the surface and your own arms reach over the water in a crawl, with a splash at each stroke.
-  - Holding still, your hands scull at the surface to keep you afloat.
-- On foot you can sit down: walk up to a chair, bench, stool, sofa or pew anywhere in the game and press Sit, and you sit facing out from it at seated eye height until you press Stand up or walk off.
+- The camera follows from behind you, on foot and in the saddle alike, so you always see your own rider in the clothes you picked.
+  - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose in your hands.
+  - Two fingers swing the camera round you, and it stays where you put it.
+  - When you sit down against a wall, it comes round to the open side so you can see yourself and the room.
+  - In the house, the barn and the shops it follows more closely, and right up against a wall your rider is left out so you can still see.
+- On foot you swim once the water is waist deep: you lie forward and swim a crawl, with a splash at each stroke, and the camera stays just over the water behind you.
+  - Holding still, you tread water with your hands sculling.
+- On foot you can sit down: walk up to a chair, bench, stool, sofa or pew anywhere in the game and press Sit, and you sit down on it with your feet on the floor, facing out, until you press Stand up or walk off.
   - Chairs at desks and tables in the city's buildings face the table, so you sit down to it and not with your back to it.
   - Sofas in the Crown Hotel, the Riverside Apartments and the mayor's office face the room, and the Sports Center's team, locker room and lobby benches, the department store's fitting-room benches and the hospital's wheelchairs can all be sat on.
   - The Horse and Rider Plaza has four slatted benches with iron frames round its statue, and you can sit on all of them.
@@ -701,7 +707,7 @@ Use those only for testing a branch.
   - Where you leave it is saved.
 
 ### The ranch
-- Walk the ranch in first person: farmhouse, gambrel barn, board fences, gates that swing open, a home pasture, trees and wildflower meadows on matte, dry turf.
+- Walk the ranch on foot: farmhouse, gambrel barn, board fences, gates that swing open, a home pasture, trees and wildflower meadows on matte, dry turf.
 - **Rundown at the start, repaired by you:** broken fence runs and gate, broken stall gates and roof holes in the barn, a seized pump and leaky trough, tired paint, a sagging gutter, loose porch boards, weeds and junk piles.
   - Each spot is fixed with boards, nails and paint (bought at Mark's Equipment) and a short hold-to-fix action.
   - Finishing all of them pays a bonus, and the ranch then matches the "farm fifteen years ago" photo.
@@ -972,8 +978,10 @@ Use those only for testing a branch.
 
 ### Rider
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
-  - The only fixed buttons on foot are Menu, the three dots and Bag.
-- **Jumping on foot:** facing a low fence, a log, a rock or a bale with room to land past it, a Jump button shows and carries you over in one arc, a quick hop for something low and a slower vault over a fence rail up to about 4 feet.
+  - The only fixed buttons on foot are Menu, the three dots, Bag and Jump.
+- **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running.
+  - Facing a low fence, a log, a rock or a bale with room to land past it, the same button carries you over in one arc, a quick hop for something low and a slower vault over a fence rail up to about 4 feet.
+  - While you lead a horse you jump in place but don't vault fences, so the horse is never left on the other side.
   - Walls, horses, people and anything taller stay in the way.
 - **Ice is slippery:** on the frozen lake and on the ponds frozen in winter, you and your horse are slow to get going, slow to stop and slide on when you turn.
   - Frozen ponds bear your weight, so you walk out on the ice instead of wading.

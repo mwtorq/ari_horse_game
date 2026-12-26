@@ -1,6 +1,6 @@
 """Retarget a Rocketbox clip onto a MakeHuman (MPFB game_engine) skeleton and export it as that skeleton's own clip.
 
-  python3 -I retarget_mh.py <fixed RB clip.fbx> <a MakeHuman person .fbx (Townsfolk_*/Rider_*)> <out.fbx>
+  python3 -I retarget_mh.py <fixed RB clip.fbx> <a MakeHuman person .fbx (Townsfolk_*/Rider_*)> <out.fbx> [most frames]
 
 Why: Unity's Humanoid retargeting treats each avatar's rest pose as its reference. The MakeHuman rest pose has
 bent elbows (~15 degrees) and knees (~8 degrees) where the Rocketbox rest is nearly straight, so Rocketbox clips
@@ -12,7 +12,9 @@ skeleton like their own, so the rest-pose difference cancels out.
 import sys, bpy
 from mathutils import Matrix, Vector
 
-clip_path, model_path, out_path = sys.argv[sys.argv.index('--') + 1:][:3]
+args = sys.argv[sys.argv.index('--') + 1:]
+clip_path, model_path, out_path = args[:3]
+most = int(args[3]) if len(args) > 3 else 0      # keep only the first frames of a long clip (the seated idle)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
@@ -65,6 +67,7 @@ k = hip_t.z / hip_s.z
 for pb in T.pose.bones: pb.rotation_mode = 'QUATERNION'
 act = S.animation_data.action
 f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
+if most: f1 = min(f1, f0 + most - 1)
 sc = bpy.context.scene
 inv3 = R3T.inverted()
 
@@ -101,4 +104,4 @@ sc.frame_set(f0 - 1)
 bpy.ops.export_scene.fbx(filepath=out_path, object_types={'ARMATURE', 'EMPTY'}, add_leaf_bones=False,
                          bake_anim=True, bake_anim_use_all_actions=False, bake_anim_use_nla_strips=False,
                          bake_anim_simplify_factor=0.0, use_armature_deform_only=False)
-print('RESULT', out_path, f1 - f0 + 1, 'frames, hip scale %.3f' % k)
+print('RESULT', out_path, f1 - f0 + 1, 'frames, hip scale %.3f' % k, 'fps', sc.render.fps)
