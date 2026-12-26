@@ -132,6 +132,20 @@ namespace Economy
             new Item { id = "binoculars", name = "pair of binoculars", plural = "pairs of binoculars", section = Section.Keepsakes, about = "For watching wild horses from far off." },
             new Item { id = "card_birthday", name = "birthday card", plural = "birthday cards", section = Section.Keepsakes, about = "A horse in a party hat." },
             new Item { id = "card_playing", name = "deck of cards", plural = "decks of cards", section = Section.Keepsakes, about = "With horses on the backs." },
+            // The Lantern District (B1595): keepsakes from its shops.
+            new Item { id = "lantern_red", name = "red paper lantern", plural = "red paper lanterns", section = Section.Keepsakes, about = "The kind that hangs over the lane, with a gold tassel." },
+            new Item { id = "lantern_lotus", name = "lotus lantern", plural = "lotus lanterns", section = Section.Keepsakes, about = "A paper flower that floats with a candle in it." },
+            new Item { id = "tea_tin", name = "tin of jasmine tea", plural = "tins of jasmine tea", section = Section.Keepsakes, about = "Green, with a gold rim." },
+            new Item { id = "book_lantern", name = "book of lantern tales", plural = "books of lantern tales", section = Section.Keepsakes, about = "Old stories from the Lantern District." },
+            new Item { id = "print_ink", name = "ink print of a horse", plural = "ink prints of a horse", section = Section.Keepsakes, about = "A galloping horse in a few brush strokes, on a scroll." },
+            new Item { id = "pot_bowl", name = "blue glazed bowl", plural = "blue glazed bowls", section = Section.Keepsakes, about = "Thrown and fired in the Lantern District." },
+            new Item { id = "pot_pony", name = "clay pony", plural = "clay ponies", section = Section.Keepsakes, about = "Fired red clay, small enough for a windowsill." },
+            new Item { id = "candle_float", name = "set of floating candles", plural = "sets of floating candles", section = Section.Keepsakes, about = "Three candles for a bowl of water." },
+            // The city's other counters (B1597).
+            new Item { id = "bouquet", name = "bouquet of flowers", plural = "bouquets of flowers", section = Section.Keepsakes, about = "Roses and daisies tied with a ribbon, from the Market Hall." },
+            new Item { id = "spice_tin", name = "tin of spices", plural = "tins of spices", section = Section.Keepsakes, about = "Seven spices round one little spoon." },
+            new Item { id = "perfume", name = "bottle of perfume", plural = "bottles of perfume", section = Section.Keepsakes, about = "Lavender and hay, in cut glass, from Hartwell." },
+            new Item { id = "keep_fossil", name = "ammonite fossil", plural = "ammonite fossils", section = Section.Keepsakes, about = "A stone spiral from an old sea, from the City Museum." },
         };
 
         /// <summary>Everything above, and the seeds, starter plants and crops of every garden plant (B1508).</summary>

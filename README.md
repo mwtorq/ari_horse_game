@@ -1321,6 +1321,14 @@ Use those only for testing a branch.
     - Boots, Shirts, Jeans and Hats open the clothes screen with just that kind of clothes.
     - Toys, Phones, Sports, Candles, Tea, Photo, Art, Music, Optics, Sweets and Cards sell 24 new keepsakes and treats, from a guitar to a rocking horse, each with its own picture.
     - Treats, Books, Gifts and Cafe sell what the city's own shops of that kind do, and the food court serves pizza, tacos, noodles and salad.
+  - The Lantern District's eight shops sell things: walk in and press Shop (open 10 AM to 10 PM).
+    - Paper and lotus lanterns, jasmine tea, noodles and dumplings, lantern tales and an ink print of a horse, herbs for the garden, blue bowls and clay ponies, honey cakes and sweet buns, and floating candles.
+  - The Market Hall's ten stalls and its café sell what they show: fruit and vegetables, flowers and flower seeds, cheese, bread, fish, honey, eggs, spices and herb seeds, and grilled sausages.
+  - The department store sells perfume, jewelry and gifts, and its clothes, shoes and hats open the clothes screen.
+    - Its tea room at the back serves jasmine tea, iced tea, pie and honey cakes.
+  - The city's cafés, snack bars and stands sell too, in the hours of the place they are in.
+    - The Old Horseshoe tavern, the Park Café, the Arena Café, the cinema, the ice rink's cocoa stand, the pool, the Sports Center, the bus terminal and the tower lobbies serve food and drinks that give you energy.
+    - The TV Tower, the station newsstand and the City Museum sell souvenirs, books and a real ammonite fossil.
   - Nora's Clothing hangs its stock on double chrome rails of shirts, coats and jeans between low display tables, with dress forms in smooth wool, plaid and leather dresses on round oak plinths by the windows, on a pale stone floor.
   - Leo's Diner has red leather booths with chrome-edged tables on a checkered floor, and chrome stools along the counter.
   - Vera's Vet Clinic is a city clinic and pharmacy, with white steel shelving bays of medicines, stainless exam tables with stools and a waiting row of benches by the windows.
