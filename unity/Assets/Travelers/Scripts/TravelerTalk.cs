@@ -208,6 +208,7 @@ namespace Travelers
                 case "jump": return "at the jump ring";
                 case "racetrack": return "at the racetrack";
                 case "barrel": return "at the barrel pen";
+                case "cross": return "at the Cross-Country Course";
                 case "city": return "in the city";
             }
             return string.IsNullOrEmpty(p.place) ? "" : "out at " + p.place.Replace('_', ' ');
