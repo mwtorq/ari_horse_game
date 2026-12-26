@@ -364,6 +364,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 1:41 PM (B1479):** "Desert village is a circle?
   Make organized like a small town like the main town": the desert village is a main street with a cross street and lots facing the streets, like Wild Oaks, not a ring round a square.
 - **Dec 25, 2026:** Every trip on the map lands; "No clear ground to arrive on there" is never shown (user: "This is a message that should never happen"; B1510).
+- **Dec 25, 5:57 PM:** The World map page (not the in-game map) lists the city landmarks in three columns, under a larger city map (B1511).
+- **Dec 25, 6:16 PM:** The city's Lantern District must live up to its name instead of being one small gate on an empty block (B1512).
 
 ## 6. Ranch, barn and house
 
@@ -1121,6 +1123,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 4:34 PM:** The In progress page's "Needs you" list holds only PRs that are still open, and it is rebuilt from live PR states on every check rather than added to (B1503).
 - **Dec 25, 5:12 PM:** Every thread works on Opus 5.6, the coordinator stays on Opus 5.5, and nothing uses Fable until the user says so, because it adds to the weekly limit (B1505); this replaces the Dec 21-23 lines on models.
 - **Dec 25, 5:16 PM:** Every iPhone and Android download is posted in the project chat the moment it is up, with its build number, link, what it has and what it lacks, and a cancelled or replaced download build is reported right away (B1506).
+- **Dec 25, 6:14 PM:** The Builds page has a filter by IPA or APK, like the Backlog page's (B1481).
 
 ## 24. Decisions still open
 

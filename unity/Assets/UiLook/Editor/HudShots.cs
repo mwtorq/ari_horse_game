@@ -256,6 +256,7 @@ namespace HorseChapter.UiLook.EditorTools
                 {
                     Event.current = new Event { type = type, mousePosition = at, delta = delta, button = 0, clickCount = 1 };
                     Ranch.RanchHud.TestPointer = at;
+                    if (type != EventType.Repaint && type != EventType.Layout) HudSpace.ForgetDrawn();      // the harder case: the page changed since it was drawn
                     var sent = Event.current;
                     foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
                     {
