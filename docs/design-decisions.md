@@ -425,6 +425,14 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Open day and night: Union Station, the Bus Terminal, hospital, police, fire, hotels, apartments, the parking garage, the horse boarding barns and open-air places (our choice, for travel, lodging and emergencies; say if any should close).
 - **Dec 26, 3:06 PM:** "more detail of the surrounding countryside from the Observation Tower", "finer detail - not the limited view detail previously instructed": from the Observation Tower the surrounding countryside shows in fine detail, not the vague, limited view asked for on Dec 25 (B1731).
   This replaces the "Vague looks of the whole world" part of B1520.
+- **Dec 26, 5:18 PM:** "pet adoption - this is the order of adoption": the Adopt button takes you to the animal's kennel, which has toys (balls and cat toys); you play with it to build a bond, then feed and water it "to make sure you know how to", and then it goes to your house (B1742, B1743).
+- **Dec 26, 5:18 PM:** "they can ride in the car/trailer with you": pets ride along in the car and the trailer (B1744).
+- **Dec 26, 5:18 PM:** "cat can sit in a pouch on the horse's saddle (or small dogs)" (B1745).
+- **Dec 26, 5:18 PM:** "dogs can run beside your horse while you're riding - hit a button to summon them" (B1746).
+- **Dec 26, 3:49 PM:** "when taking the elevator, you choose if you want to go to the exhibit floor or the observation deck": the Observation Tower's elevator asks which floor you want (B1717).
+- **Dec 26, 3:51 PM:** "good" to the exhibit floor plan (B1717).
+  It is a round museum room about 300 ft up, with wall panels on the engine, the models, the motion, the world map, sound and builds, and a timeline from Nov 10 to today that wraps around the elevator.
+  Its exhibits are a relief model of the world, a horse shown from wire frame to finished coat, a frozen gallop, a developer's desk you can sit at, and devices running the game.
 
 ## 6. Ranch, barn and house
 
