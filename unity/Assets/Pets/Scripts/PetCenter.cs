@@ -191,9 +191,18 @@ namespace Pets
 
         void Think(PetActor pet, Place place)
         {
-            if (pet.Walking || Time.time < pet.thinkAt) return;
+            if (pet.Walking) return;
             var you = player.transform.position;
             float gap = Flat(you - pet.transform.position);
+            if (gap < 0.3f + pet.Length * 0.2f && Mathf.Abs(you.y - pet.transform.position.y) < 1f)
+            {
+                // The cats and the yard dogs are loose: one you walk into moves over.
+                var far = Spot(pet, place);
+                for (int k = 0; k < 6 && Flat(root.TransformPoint(far) - you) < 1f; k++) far = Spot(pet, place);
+                Send(pet, far, false, null);
+                return;
+            }
+            if (Time.time < pet.thinkAt) return;
             float r = UnityEngine.Random.value;
             if (gap < 4.5f && Mathf.Abs(you.y - pet.transform.position.y) < 1.5f && r < (pet.info.Cat ? 0.35f : 0.75f) && !player.Riding)
             {
