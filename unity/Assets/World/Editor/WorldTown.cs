@@ -290,7 +290,7 @@ namespace World.EditorTools
             { "t_lichen", new Spec(null, null, C(0.70f, 0.70f, 0.50f), 0.04f) },                  // pale lichen spots on them
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
-            { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
+            { "t_grape", new Spec(null, null, C(0.19f, 0.08f, 0.24f), 0.4f) },                    // Ridge Vineyard bunches (B1021)
             { "t_vinegrape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
@@ -768,7 +768,9 @@ namespace World.EditorTools
             // for the bounce light URP doesn't give a big hall (its Lit emission doesn't show, as above)
             bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling"
                 || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
-            var m = new Material(Shader.Find(glow ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")) { name = "Town_" + key };
+            // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
+            string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : "Universal Render Pipeline/Lit";
+            var m = new Material(Shader.Find(look) ?? Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
             if (t != null) m.SetTexture("_BaseMap", t);

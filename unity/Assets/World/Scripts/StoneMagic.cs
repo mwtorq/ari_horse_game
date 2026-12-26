@@ -158,7 +158,7 @@ namespace World
             Vector3 toSun = -sunDown;
             toSun.y = Mathf.Clamp(toSun.y, 0.1f, 0.34f);
             shaft.transform.rotation = Quaternion.LookRotation(toSun.normalized, Vector3.up);
-            shaftMat.SetColor(Tone, new Color(1f, 0.72f, 0.42f, 0.34f * k));
+            shaftMat.SetColor(Tone, new Color(1f, 0.72f, 0.42f, 0.26f * k));
             if (glowLight != null) { glowLight.color = Color.Lerp(new Color(1f, 0.8f, 0.55f), Glow[season], 0.5f); glowLight.intensity = 2.6f * k * breath; }
         }
 
@@ -170,9 +170,9 @@ namespace World
             shaft = new GameObject("Stone Sun Shaft");
             shaft.transform.SetParent(transform, false);
             shaft.transform.position = altar + Vector3.up * 0.75f;
-            // Seven sheets fanned round the beam, 26 m long, narrow at the altar and as wide as the gap where they come in.
+            // Seven sheets fanned round the beam, 70 m long: it covers the altar stone, fills the gap and goes on up toward the sun.
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
-            const float far = 26f, w0 = 0.55f, w1 = 1.9f;
+            const float far = 70f, w0 = 1.1f, w1 = 4.2f;
             for (int i = 0; i < 7; i++)
             {
                 float a = i * Mathf.PI / 7f;
