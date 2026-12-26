@@ -273,7 +273,15 @@ namespace People.EditorTools
         static void StrandHair(Material m, Texture2D flow)
         {
             var sh = AssetDatabase.LoadAssetAtPath<Shader>(Art + "/Hair.shader");
-            if (sh == null || ShaderUtil.ShaderHasError(sh)) throw new Exception("[People] Hair.shader is missing or does not compile");
+            if (sh == null || ShaderUtil.ShaderHasError(sh))
+            {
+                // Say why, and keep the hair on Lit: people without the new hair are better than no people.
+                string why = "";
+                if (sh != null)
+                    foreach (var e in ShaderUtil.GetShaderMessages(sh)) why += $"\n  {e.severity} {e.file}({e.line}): {e.message} (on {e.platform})";
+                Debug.LogError($"[People] Hair.shader FAIL on {m.name}: {(sh == null ? "not found" : "does not compile")}{why}");
+                return;
+            }
             HairOnLit[m] = new Material(m) { hideFlags = HideFlags.HideAndDontSave };
             WasSmoothness.Remove(m);            // no smoothness on this shader
             int queue = m.renderQueue;

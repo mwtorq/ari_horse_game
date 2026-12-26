@@ -29,6 +29,7 @@ Shader "People/Hair"
         Tags { "RenderType" = "TransparentCutout" "Queue" = "AlphaTest" "RenderPipeline" = "UniversalPipeline" }
 
         HLSLINCLUDE
+        #define _ALPHATEST_ON 1         // always cut out; URP only gives AlphaClip to shaders that say so
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Assets/Style/Resources/Style/StyleUnder.hlsl"
@@ -130,8 +131,7 @@ Shader "People/Hair"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
-                half alpha = saturate((tex.a - _Cutoff) / max(fwidth(tex.a), 0.0001h) + 0.5h);
-                clip(alpha - (IsAlphaToMaskAvailable() ? 0.0001h : 0.5h));
+                half alpha = AlphaClip(tex.a, _Cutoff);             // soft edges with MSAA, a plain cut without
 
                 half4 flow = SAMPLE_TEXTURE2D(_FlowMap, sampler_FlowMap, i.uv);
                 half strand = flow.a - 0.5h;                        // below 0 in the gaps, above on the locks
