@@ -847,6 +847,16 @@ namespace CameraView.EditorTools
             // own hip, and how far the foot on the ground slides. Pictures of one whole stride from behind.
             void Gaits(string tag, Vector3 at, float yaw)
             {
+                // Each clip's own avatar against the figure's: a joint that rests differently turns the wrong way in the game.
+                foreach (var clip in new[] { "Walk", "Run", "RunFast" })
+                    try
+                    {
+                        var own = UnityEditor.AssetDatabase.LoadAllAssetsAtPath($"Assets/People/Art/Animations/MH_{tag}_{clip}.fbx").OfType<Avatar>().First().humanDescription.skeleton;
+                        var mine = fig.GetComponentInChildren<Animator>().avatar.humanDescription.skeleton;
+                        var far = from a in own join b in mine on a.name equals b.name let deg = Quaternion.Angle(a.rotation, b.rotation) where deg > 3f orderby -deg select $"{a.name} {deg:F0}";
+                        Debug.Log($"[View] gait avatar {tag} {clip}: {own.Length} joints, resting differently: {string.Join(", ", far.Take(14))}");
+                    }
+                    catch (Exception e) { Debug.LogWarning($"[View] gait avatar {tag} {clip}: {e.Message}"); }
                 const float dt = 1f / 30f;
                 if (sampling) { sampling = false; UnityEditor.AnimationMode.StopAnimationMode(); }     // the Animator itself moves the figure here
                 foreach (var g in new[] { ("walk", 1.5f), ("jog", 3.4f), ("run", 7f) })
@@ -872,6 +882,8 @@ namespace CameraView.EditorTools
                         int slid = 0;
                         Vector3 lastL = Vector3.zero, lastR = Vector3.zero;
                         var ys = new List<(float y, float v)>();
+                        var tips = new List<(float y, float up)>();      // each ankle's height and how far the toes are over it, degrees
+                        float Up(Transform f, Transform t) => t == null ? 0f : Mathf.Asin(Mathf.Clamp((t.position - f.position).normalized.y, -1f, 1f)) * Mathf.Rad2Deg;
                         player.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
                         Physics.SyncTransforms();
                         cam.nearClipPlane = 0.1f;
@@ -880,6 +892,7 @@ namespace CameraView.EditorTools
                             float l = Vector3.Dot(fl.position - hl.position, right), r = Vector3.Dot(fr.position - hr.position, right);
                             wide = Mathf.Max(wide, Mathf.Max(-l, r)); cross = Mathf.Max(cross, Mathf.Max(l, -r));
                             Leg(hl, kl, fl, tl); Leg(hr, kr, fr, tr);
+                            tips.Add((fl.position.y - p.y, Up(fl, tl))); tips.Add((fr.position.y - p.y, Up(fr, tr)));
                             if (i > 0)
                             {
                                 ys.Add((fl.position.y - p.y, Vector3.ProjectOnPlane(fl.position - lastL, Vector3.up).magnitude / dt));
@@ -897,6 +910,8 @@ namespace CameraView.EditorTools
                             }
                         });
                         foreach (var y in ys) low = Mathf.Min(low, y.y);
+                        float upL = -90f, upR = -90f;                    // on the ground: the highest the toes of each foot are (a level foot is about 25 to 30 below)
+                        for (int k = 0; k < tips.Count; k++) if (tips[k].y < low + 0.02f) { if (k % 2 == 0) upL = Mathf.Max(upL, tips[k].up); else upR = Mathf.Max(upR, tips[k].up); }
                         // Sliding, at the toes (the ankle moves as the heel lifts) and in short steps: at a run a foot is down for a tenth of a second.
                         if (tl != null && tr != null)
                         {
@@ -915,7 +930,7 @@ namespace CameraView.EditorTools
                             foreach (var y in toe) floor = Mathf.Min(floor, y.y);
                             foreach (var y in toe) if (y.y < floor + 0.01f) { slide += y.v; slid++; }
                         }
-                        string say = $"[View] gait {tag} {g.Item1} at {g.Item2:F1} m/s: feet out to the side {wide * 100f:F0} cm at most, across {cross * 100f:F0} cm, lowest ankle {low * 100f:F0} cm up, the foot on the ground slides {(slid > 0 ? slide / slid : 0f):F2} m/s, knees {knee * 100f:F0} cm to the side, toes {toes:F0} deg to the side";
+                        string say = $"[View] gait {tag} {g.Item1} at {g.Item2:F1} m/s: feet out to the side {wide * 100f:F0} cm at most, across {cross * 100f:F0} cm, lowest ankle {low * 100f:F0} cm up, the foot on the ground slides {(slid > 0 ? slide / slid : 0f):F2} m/s, knees {knee * 100f:F0} cm to the side, toes {toes:F0} deg to the side, toes over the ankle on the ground {upL:F0} left, {upR:F0} right";
                         if (wide > 0.1f) Debug.LogWarning(say + " FAIL: legs splay"); else Debug.Log(say);
                     }
                     catch (Exception e) { Debug.LogError($"[View] gait {tag} {g.Item1}: {e}"); }

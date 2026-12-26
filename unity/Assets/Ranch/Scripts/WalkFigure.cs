@@ -39,12 +39,17 @@ namespace Ranch
         Transform hips, spine, neck, head;
         Transform toesL, toesR;
         float ankleUp, toesUp;       // how high the ankle and toe joints are over the sole, m; 0 when not known
+        Quaternion levelL, levelR;   // the feet standing level, in the figure's axes
         Vector3 crown;               // the way out of the top of the head, in the head's own axes
         Transform thighL, thighR, calfL, calfR, footL, footR, armL, armR, foreL, foreR, handL, handR;
         Renderer[] rends;
         float pace, footY, air, land, swim, stroke, seated, holdL, holdR;
         bool footFresh = true, wasAir;
         readonly Vector3[] acrossL = new Vector3[3], acrossR = new Vector3[3];      // straight across each thigh, shin and foot, in the bone's own axes; zero when not known
+
+        const float SlowGirl = 1.02f, SlowBoy = 0.95f, Jog = 2.72f, Fast = 5.6f;     // the clips' own ground speeds, as in PeopleBuilder.OnFootStates; the last two are 3.4 and 7 m/s (B1623)
+        static readonly int MoveId = Animator.StringToHash("Move");
+        bool Girl => !fig.name.EndsWith("M");
 
         public bool Shown => fig != null && fig.gameObject.activeSelf;
 
@@ -68,7 +73,11 @@ namespace Ranch
                     && armL != null && armR != null && foreL != null && foreR != null && handL != null && handR != null;
             toesL = Bone(HumanBodyBones.LeftToes); toesR = Bone(HumanBodyBones.RightToes);
             ankleUp = toesUp = 0f; crown = Vector3.zero;
-            if (ready && Rest(footL, out var ankle)) ankleUp = ankle.GetColumn(3).y;
+            if (ready && Rest(footL, out var ankle) && Rest(footR, out var other))
+            {
+                ankleUp = ankle.GetColumn(3).y;
+                levelL = ankle.rotation; levelR = other.rotation;
+            }
             if (ready && toesL != null && toesR != null && Rest(toesL, out var toe)) toesUp = toe.GetColumn(3).y;
             if (ready && head != null && Rest(head, out var top)) crown = top.inverse.MultiplyVector(Vector3.up).normalized;
             for (int i = 0; i < 3; i++)
@@ -138,8 +147,38 @@ namespace Ranch
             Bend(neck, -nod * 0.35f * w, right); Bend(head, -nod * 0.4f * w, right);
         }
 
+        /// <summary>At a jog and a run the feet are tipped as the runners' were (RunFeet). Unity's import of those clips bends the
+        /// right foot up at the ankle, and the player came down on that heel with the toes in the air (B1623).</summary>
+        void Tip(float w)
+        {
+            if (toesUp <= 0f || ankleUp <= 0f || w <= 0f) return;
+            // How far into the stride, and how much of the Move state is showing.
+            var state = anim.GetCurrentAnimatorStateInfo(0);
+            float shown = 1f;
+            if (anim.IsInTransition(0))
+            {
+                shown = anim.GetAnimatorTransitionInfo(0).normalizedTime;
+                var next = anim.GetNextAnimatorStateInfo(0);
+                if (next.shortNameHash == MoveId) state = next; else shown = 1f - shown;
+            }
+            if (state.shortNameHash != MoveId) return;
+            bool girl = Girl;
+            float at = anim.GetFloat(PaceId), run = Mathf.InverseLerp(Jog, Fast, at);
+            w *= shown * Mathf.InverseLerp(girl ? SlowGirl : SlowBoy, Jog, at);
+            if (w <= 0f) return;
+            for (int k = 0; k < 2; k++)
+            {
+                bool left = k == 0;
+                Transform foot = left ? footL : footR;
+                float tip = Mathf.Lerp(RunFeet.Tip(girl, false, left, state.normalizedTime), RunFeet.Tip(girl, true, left, state.normalizedTime), run);
+                Quaternion to = Quaternion.AngleAxis(left ? -5f : 5f, fig.up) * Quaternion.AngleAxis(-tip, fig.right) * fig.rotation * (left ? levelL : levelR);
+                foot.rotation = Quaternion.Slerp(foot.rotation, to, w);
+            }
+        }
+
         Vector3 pinL, pinR, slipL, slipR;      // where each foot's toes came down, and how far the foot is held from where the clip has it
         bool downL, downR;
+        float hang, sink;                      // how far over the floor the lower foot stays at its lowest, and what of it is taken off, m
 
         /// <summary>A foot that is on the ground stays where it came down until it lifts again (B1623). The clip keeps it close to
         /// that already; this takes out the rest, at every speed between the clips' own and in turns.</summary>
@@ -177,12 +216,17 @@ namespace Ranch
         }
 
         /// <summary>No sole goes under the floor: the figure is lifted by as much as its lower foot would sink.</summary>
-        void OutOfTheGround(float floor)
+        void OutOfTheGround(float floor, float dt)
         {
             if (ankleUp <= 0f || toesUp <= 0f) return;
             float size = fig.lossyScale.y;
             float under = Mathf.Min(Mathf.Min(footL.position.y, footR.position.y) - ankleUp * size, Mathf.Min(toesL.position.y, toesR.position.y) - toesUp * size) - floor;
-            if (under < 0f) hips.position += Vector3.up * Mathf.Min(-under, 0.15f);
+            // And no higher over it than it has to be: what the lower foot misses the floor by, step after step, comes off (B1623).
+            // The lowest it has been lately, which creeps up a centimeter a second, so a runner's flight does not count.
+            hang = pace > 0.3f ? Mathf.Clamp(Mathf.Min(hang + 0.01f * dt, under), 0f, 0.05f) : 0f;
+            sink = Mathf.Lerp(sink, hang, 1f - Mathf.Exp(-5f * dt));
+            under -= sink;
+            hips.position += Vector3.up * (Mathf.Clamp(-under, 0f, 0.15f) - sink);
         }
 
         void Unturn(Transform bone, Vector3 along, Vector3 across, float w)
@@ -257,8 +301,7 @@ namespace Ranch
             // stored at 24), so Pace, in the clips' own meters a second, is that much under the real speed. Slower than
             // the walk or faster than the fast run, the steps themselves slow down or quicken, and feet don't slide.
             const float Quick = 1.25f;
-            bool girl = anim.GetBoneTransform(HumanBodyBones.Hips) != null && !fig.name.EndsWith("M");
-            float slow = girl ? 1.02f : 0.95f, jog = 2.72f, fast = 5.6f;     // 3.4 and 7 m/s (B1623)
+            float slow = Girl ? SlowGirl : SlowBoy, jog = Jog, fast = Fast;
             // A walk stays a walk up to a brisk 1.9 m/s, its steps quickening, and changes to a run over the next half meter
             // a second: half of each at once is neither, and the legs look lost (B1589).
             float want = pace / Quick, at = want < jog ? Mathf.Lerp(slow, jog, Mathf.InverseLerp(1.9f, 2.5f, pace)) : Mathf.Min(want, fast);
@@ -287,7 +330,7 @@ namespace Ranch
                 footY = footFresh || Mathf.Abs(footY - y) > 0.6f ? y : Mathf.Lerp(footY, y, 1f - Mathf.Exp(-16f * dt));
             }
             else footY = y;
-            if (footFresh) { downL = downR = false; slipL = slipR = Vector3.zero; }
+            if (footFresh) { downL = downR = false; slipL = slipR = Vector3.zero; hang = sink = 0f; }
             footFresh = false;
             fig.SetPositionAndRotation(new Vector3(d.feet.x, footY, d.feet.z), face);
         }
@@ -328,8 +371,9 @@ namespace Ranch
             if (!d.sitting)
             {
                 Straighten(thighL, calfL, footL, acrossL, 1f - seated); Straighten(thighR, calfR, footR, acrossR, 1f - seated);
+                Tip(1f - seated);
                 Carry();
-                if (!d.airborne && seated < 0.01f) OutOfTheGround(footY);
+                if (!d.airborne && seated < 0.01f) OutOfTheGround(footY, dt);
                 Plant(d, dt);
             }
             if (air > 0.001f)
