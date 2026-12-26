@@ -730,6 +730,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - The sea city's coral grows as real reef coral: rose and ochre branching colonies with round tips, and boulder corals with winding ridges, on a natural rock.
   - Its kelp is giant kelp, with a ruffled blade at every joint of the stem.
   - Its domes are roofed with overlapping scale tiles in sea greens and blues, with a little moss.
+  - Its round windows are glowing pearl panes in shell frames with scallop ribs.
+  - The street lamps and the lanterns under the arches are pearls held in shell lanterns.
   - The stones of its round walls run around the building, with no strip that repeats.
 - In the new style the tundra's snow lies in soft, pale drifts with wide blue-shaded hollows.
 - Work on the drawn style goes on (B449).
