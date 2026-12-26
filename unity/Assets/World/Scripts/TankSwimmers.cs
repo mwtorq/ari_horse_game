@@ -7,16 +7,16 @@ namespace World
     /// move"). The scene builder (WorldTown.AddSwimmers) puts copies of Swimmers.fbx under this object, one list entry
     /// each, and gives every tank its water box in the landmark's local space (Tools/world/build_landmarks.py swim()).
     /// Fish swim in small schools toward a goal that moves every few seconds, turning gently, with a tail wiggle and
-    /// varied speeds; sharks and rays glide slower and turn wider. Nothing moves while the camera is farther than
+    /// varied speeds; jellyfish drift and pulse; sharks and rays glide slower and turn wider. Nothing moves while the camera is farther than
     /// <see cref="wakeDistance"/> from every tank, so far aquariums cost no time on the 3 GB iPad.
     /// </summary>
     public class TankSwimmers : MonoBehaviour
     {
-        public const int Fish = 0, Shark = 1, Ray = 2;
+        public const int Fish = 0, Shark = 1, Ray = 2, Jelly = 3;
 
         /// <summary>Each tank's water, min and max corners, in this object's local space.</summary>
         public Vector3[] lo, hi;
-        /// <summary>Per swimmer: its object, its tank, its kind (Fish, Shark, Ray), its school and its cruising speed.</summary>
+        /// <summary>Per swimmer: its object, its tank, its kind (Fish, Shark, Ray, Jelly), its school and its cruising speed.</summary>
         public Transform[] swimmers;
         public int[] tankOf, kindOf, schoolOf;
         public float[] speedOf;
@@ -24,7 +24,7 @@ namespace World
         public int[] schoolTank;
         public float wakeDistance = 40f;
 
-        Vector3[] dir, offset, goal;
+        Vector3[] dir, offset, goal, full;
         float[] phase, goalAt;
         Vector3[] centers;
         float checkAt;
@@ -35,6 +35,7 @@ namespace World
             int n = swimmers != null ? swimmers.Length : 0, ns = schoolTank != null ? schoolTank.Length : 0;
             dir = new Vector3[n];
             offset = new Vector3[n];
+            full = new Vector3[n];
             phase = new float[n];
             goal = new Vector3[ns];
             goalAt = new float[ns];
@@ -43,6 +44,7 @@ namespace World
                 if (swimmers[i] == null) continue;
                 dir[i] = swimmers[i].localRotation * Vector3.forward;
                 phase[i] = Random.value * 10f;
+                full[i] = swimmers[i].localScale;
                 var size = hi[tankOf[i]] - lo[tankOf[i]];
                 offset[i] = Vector3.Scale(Random.insideUnitSphere, Vector3.Min(size * 0.25f, new Vector3(0.6f, 0.35f, 0.6f)));
             }
@@ -94,6 +96,17 @@ namespace World
                 float v = speedOf[i] * (0.75f + 0.25f * Mathf.Sin(phase[i] * 0.23f)) * (0.35f + 0.65f * near);
                 pos += dir[i] * v * dt;
                 pos = new Vector3(Mathf.Clamp(pos.x, a.x, b.x), Mathf.Clamp(pos.y, a.y, b.y), Mathf.Clamp(pos.z, a.z, b.z));
+                if (k == Jelly)
+                {
+                    // B1681: a jellyfish drifts; its bell squeezes in, which lifts it, then opens again and it sinks a little
+                    float beat = Mathf.Sin(phase[i]);
+                    pos.y = Mathf.Clamp(pos.y + (beat > 0f ? 0.11f : -0.055f) * Mathf.Abs(beat) * dt, a.y, b.y);
+                    tr.localPosition = pos;
+                    float squeeze = 1f - 0.09f * Mathf.Max(0f, beat);
+                    tr.localScale = Vector3.Scale(full[i], new Vector3(squeeze, 2f - squeeze, squeeze));
+                    tr.localRotation = Quaternion.Euler(Mathf.Sin(phase[i] * 0.31f) * 8f, phase[i] * 3f, Mathf.Cos(phase[i] * 0.27f) * 8f);
+                    continue;
+                }
                 tr.localPosition = pos;
                 var flat = dir[i];
                 flat.y *= 0.4f;                                                      // keep bodies near level

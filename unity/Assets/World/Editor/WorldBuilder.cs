@@ -1131,6 +1131,8 @@ namespace World.EditorTools
                     ("world-lm-inside-market-hall", new Vector2(3242.0f, 3205.0f), new Vector2(3249.0f, 3210.0f), 1.9f),   // B1522
                     ("world-lm-inside-convention", new Vector2(4136.0f, 3289.0f), new Vector2(4133.0f, 3281.0f), 1.9f),   // B1523
                     ("world-lm-inside-convention-hall", new Vector2(4102.0f, 3285.5f), new Vector2(4122.0f, 3268.0f), 2.6f),   // B1626
+                    ("world-lm-inside-bus-hall", new Vector2(3980.0f, 3113.0f), new Vector2(3962.0f, 3103.0f), 1.9f),       // B1693
+                    ("world-lm-inside-bus-news", new Vector2(3966.0f, 3104.0f), new Vector2(3955.0f, 3114.0f), 1.9f),
                     ("world-lm-inside-bus-counter", new Vector2(3970.0f, 3111.0f), new Vector2(3958.0f, 3102.0f), 1.9f),   // B1629
                     ("world-lm-inside-apartments", new Vector2(2946.0f, 3415.0f), new Vector2(2941.5f, 3427.0f), 1.8f),   // B1630
                     ("world-lm-inside-fire-lockers", new Vector2(3232.4f, 3503.0f), new Vector2(3219.0f, 3510.0f), 1.8f),   // B1627
@@ -1154,7 +1156,11 @@ namespace World.EditorTools
                     ("world-lm-inside-observatory", new Vector2(2787.5f, 4081.0f), new Vector2(2783.0f, 4092.0f), 3.0f),   // B1644
                     ("world-lm-inside-observatory-gallery", new Vector2(2791.0f, 4081.5f), new Vector2(2795.5f, 4092.0f), 2.8f),
                     ("world-lm-inside-observatory-planetarium", new Vector2(2776.0f, 4082.0f), new Vector2(2773.0f, 4090.0f), 2.8f),
-                    ("world-lm-inside-aquarium", new Vector2(3968.0f, 3716.5f), new Vector2(3968.0f, 3726.5f), 3.5f),
+                    ("world-lm-inside-aquarium", new Vector2(3968.0f, 3717.0f), new Vector2(3968.0f, 3732.0f), 2.6f),             // B1681: the shark tunnel
+                    ("world-lm-inside-aquarium-hall", new Vector2(3977.0f, 3702.2f), new Vector2(3960.0f, 3713.0f), 2.6f),
+                    ("world-lm-inside-aquarium-reef", new Vector2(3958.0f, 3717.2f), new Vector2(3951.0f, 3732.0f), 2.6f),
+                    ("world-lm-inside-aquarium-touch", new Vector2(3978.0f, 3717.2f), new Vector2(3985.0f, 3732.0f), 2.6f),
+                    ("world-lm-inside-aquarium-tank", new Vector2(3948.6f, 3726.2f), new Vector2(3945.4f, 3726.6f), 2.4f),
                     ("world-lm-inside-liberty-lobby", new Vector2(3374.0f, 3366.5f), new Vector2(3374.0f, 3356.5f), 1.9f),
                     ("world-lm-inside-sports-center", new Vector2(4244.0f, 3061.0f), new Vector2(4262.0f, 3061.0f), 6.2f),
                     ("world-lm-inside-city-hall", new Vector2(3450.0f, 3499.5f), new Vector2(3450.0f, 3509.5f), 3.0f),
