@@ -41,7 +41,7 @@ SIGN_FONT = FONT                   # road, street and place signs use the game f
 UVS = {"t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
-       "t_beam_dark": 9.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
+       "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
@@ -579,8 +579,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     hw, hd = w / 2, d / 2
     cols = []                                   # collider boxes in Blender coords: (cx, cy, cz, sx, sy, sz)
     seat0 = len(_SEAT_LOG)                      # B1444: sit points this house logs slide back with it (see BK below)
-    global LAST_GOODS
-    LAST_GOODS = None
+    global LAST_GOODS, LAST_STOCK
+    LAST_GOODS, LAST_STOCK = None, []
     store = shop and theme != "home"            # B400: shops get a storefront, homes stay houses
     # B602: every shop has its own layout (counter, tables, shelves, finishes); None keeps the classic one
     lay = shop_goods.make_layout(layout, name, theme, w) if (layout is not None and store and theme != "hotel") else {}
@@ -978,6 +978,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         if dressed:
             # B511: what the shop really sells, from the shared goods library (one material, one atlas)
             LAST_GOODS = shop_goods.dress(GOODS, theme, rows, hw, hd, seed, cols, FLOOR, WT, CEIL).finish(name + "_Goods")
+            if shop_goods.STOCK is not None:                    # B1508: the garden center's plants, with their own materials
+                LAST_STOCK, shop_goods.STOCK = shop_goods.STOCK.finish(name + "_Plants_Goods"), None
         else:
             stock_shop(m, theme if theme in ("garden", "sales", "breeding", "treats", "tack", "clothing", "equipment") else "garden",
                        rows, hw, hd, seed, cols)
@@ -1030,7 +1032,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                         if upright else ((c_.x + 1.05) / 2.1, (c_.y - y0) / (y1 - y0))
     if BK:
         # built centered on the room; slide it back so the front wall, door and porch stay where every shop has them
-        for o in [ob] + ([LAST_GOODS] if LAST_GOODS is not None else []):
+        for o in shop_parts(ob):
             for v in o.data.vertices:
                 v.co.y += BK
         cols = [(c[0], c[1] + BK) + tuple(c[2:]) for c in cols]
@@ -1043,6 +1045,7 @@ SHOP_ROOMS = []       # per shop model: width, depth and keeper spot, written to
 CITY_SHOPS = {"Nora", "Owen", "Ida", "Leo", "Bea", "Cal", "Gus", "Vera", "Finn", "Jade", "Ben", "Gwen", "Hotel"}
 GOODS = None          # shop_goods.Library, built once in main() when the goods downloads are given
 LAST_GOODS = None     # the goods object of the last shop house() built
+LAST_STOCK = []       # and its plants and seed packets, when it is a garden center (garden_stock.py)
 
 
 def stock_shop(m, theme, rows, hw, hd, seed, cols):
@@ -5755,7 +5758,7 @@ def dune_grass():
 
 def shop_parts(ob):
     """The shop shell plus its goods (one more mesh with the shared pg_goods material), for export."""
-    return [ob] + ([LAST_GOODS] if LAST_GOODS is not None else [])
+    return [ob] + ([LAST_GOODS] if LAST_GOODS is not None else []) + LAST_STOCK
 
 
 def export_caves():

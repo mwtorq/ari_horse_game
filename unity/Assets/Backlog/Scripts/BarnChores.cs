@@ -83,6 +83,7 @@ namespace Backlog
 
         void OnGUI()
         {
+            GUI.depth = TackOpen ? -12 : 0;                   // an open panel is in front of the HUD, so nothing of it draws over the panel (B1431)
             if (gear == null || player == null) return;
             if (RanchMap.IsOpen || HorseDealer.IsOpen) { shown = 0; return; }
             if (button == null)
