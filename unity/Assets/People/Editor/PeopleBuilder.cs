@@ -95,6 +95,7 @@ namespace People.EditorTools
                 var app = go.AddComponent<RiderAppearance>();
                 app.options = r.options.Select(o => new OutfitOption
                     { category = o.category, id = o.id, material = o.material, meshes = o.meshes, materialOn = o.materialOn }).ToArray();
+                RiderClothes.WearTrim(go, app);        // collar and buttons on the boy's shirts
                 app.bodyPieces = r.bodyPieces.Select(p => new BodyPiece { name = p.name, hiders = p.hiders }).ToArray();
                 app.conditionalHide = (r.conditionalHide ?? new Cond[0]).Select(c => new ConditionalHide { mesh = c.mesh, by = c.by }).ToArray();
                 app.materials = data.materials.Where(m => m.model == r.model && !RiderClothes.Retired(m.name))

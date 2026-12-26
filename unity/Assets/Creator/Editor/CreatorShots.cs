@@ -183,6 +183,13 @@ namespace Creator.EditorTools
                     View($"shirt-{shirt}-{sex}-side", 60f, 1.25f, 2f);
                 }
             }
+            // The boy's collar and buttons up close, on other shirts of the same model, and a show coat, which has neither.
+            foreach (string shirt in new[] { "redPlaid", "bluePlaid", "whiteShowShirt", "navyShowCoat" })
+            {
+                Dress(look, st, $"sex=boy skin=white hair=prettyShort hairColor=brown shirt={shirt} pants=westernJeans shoes=longWesternBoots");
+                View($"collar-{shirt}", 0f, 1.45f, 1.1f);
+                View($"collar-{shirt}-side", 50f, 1.45f, 1.1f);
+            }
             foreach (var k in new[] { "sex", "skin", "hair", "hairColor", "shirt", "pants", "shoes" }) CreatorLook.Set(k, "");
         }
 

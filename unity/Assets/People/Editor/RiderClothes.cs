@@ -16,6 +16,8 @@ namespace People.EditorTools
     ///   Tee (B1598): stands off the skin, which showed through at the shoulders, and its hem hangs over the waistband.
     ///   Jeans: the cuffs hang over the ankle of the boots, which stuck out through them like a torn edge.
     ///   Button shirts and sweaters: stand off the skin too, which showed as two pale slits by the boy's collar.
+    ///   Collar (B1620): the boy's button shirt is a plain round-neck top. Its shirts get a folded collar, a button front and
+    ///            buttons, shaped by Tools/people/make_collar.py (Data/boy_collar.json) and worn by TrimShirts.
     /// Points are worked out in the figure's rest pose, in metres: x across, y toward the back, z up.
     /// </summary>
     public static class RiderClothes
@@ -339,8 +341,139 @@ namespace People.EditorTools
             foreach (var (name, by) in new[] { ("Shirt_Button", 0.008f), ("Shirt_Sweater", 0.008f), ("Print_Sweater", 0.0095f) })
             {
                 var p = Load(go, name);
-                if (p != null) Swell(p, go, folder, (at, d) => d * by);
+                if (p == null) continue;
+                Swell(p, go, folder, (at, d) => d * by);
+                if (name == "Shirt_Button") Collar(p, go, folder);      // from the points in hand: the saved mesh is not readable
             }
+        }
+
+        // ------------------------------------------------------------------ collar and button front
+
+        const string TrimCloth = "Trim_Shirt", TrimButtons = "Trim_Buttons";
+        /// <summary>The boy's shirts that get the collar and buttons. His show coats, blazers and jackets share the same
+        /// model with their lapels and closure painted on, so they stay as they are.</summary>
+        static readonly HashSet<string> TrimShirts = new HashSet<string> { "redPlaid", "bluePlaid", "greenFlannel", "whiteShowShirt",
+            "westernShowShirt", "blueOxford", "pinkOxford", "sageShirt", "chambrayShirt", "blackShirt", "turquoiseWestern",
+            "purpleWestern", "blackWestern", "emeraldWestern", "pinkWestern" };
+
+        [Serializable] class Piece { public float[] v, n, uv; public int[] t; }
+        [Serializable] class CollarData { public Piece trim, buttons; }
+
+        static void Collar(Part shirt, GameObject go, string folder)
+        {
+            if (!go.name.EndsWith("_M")) return;                        // the girl's shirt model has its own collar and buttons
+            var data = JsonUtility.FromJson<CollarData>(System.IO.File.ReadAllText(PeopleBuilder.Root + "/Data/boy_collar.json"));
+            var white = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Rider_M__M_Shirt_Buttons" };
+            white.SetColor("_BaseColor", new Color(0.86f, 0.83f, 0.77f));
+            white.SetFloat("_Metallic", 0f);
+            white.SetFloat("_Smoothness", 0.35f);
+            AssetDatabase.CreateAsset(white, $"{folder}/Materials/{white.name}.mat");
+            Sew(shirt, data.trim, go, TrimCloth, shirt.smr.sharedMaterial, folder);
+            Sew(shirt, data.buttons, go, TrimButtons, white, folder);
+            Debug.Log($"[People] collar on {go.name}: {data.trim.t.Length / 3} triangles of cloth, {data.buttons.t.Length / 3} of buttons");
+        }
+
+        /// <summary>Adds a piece that moves with the shirt: every point follows the spot of the shirt nearest to it.</summary>
+        static void Sew(Part shirt, Piece piece, GameObject go, string name, Material mat, string folder)
+        {
+            int n = piece.v.Length / 3;
+            if (n == 0 || piece.n.Length != piece.v.Length || piece.uv.Length != n * 2) throw new Exception("bad data for " + name);
+            Vector3 V(float[] a, int i) => new Vector3(a[i * 3], a[i * 3 + 1], a[i * 3 + 2]);
+            var tris = shirt.mesh.triangles;
+            var own = shirt.mesh.boneWeights;
+            var wts = new BoneWeight[n];
+            float far = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 p = V(piece.v, i), best = Vector3.zero;
+                float least = float.MaxValue;
+                int at = 0;
+                for (int t = 0; t < tris.Length; t += 3)
+                {
+                    Vector3 a = shirt.at[tris[t]], b = shirt.at[tris[t + 1]], c = shirt.at[tris[t + 2]];
+                    Vector3 k = Nearest(p, a, b, c);
+                    float d = (a * k.x + b * k.y + c * k.z - p).sqrMagnitude;
+                    if (d < least) { least = d; best = k; at = t; }
+                }
+                far = Mathf.Max(far, least);
+                wts[i] = Blend(own[tris[at]], best.x, own[tris[at + 1]], best.y, own[tris[at + 2]], best.z);
+            }
+            if (far > 0.05f * 0.05f) throw new Exception($"{name} is {Mathf.Sqrt(far) * 100f:0.0} cm off the shirt");
+            var m = new Mesh();
+            m.SetVertices(Enumerable.Range(0, n).Select(i => shirt.Back(V(piece.v, i))).ToList());
+            m.SetNormals(Enumerable.Range(0, n).Select(i => shirt.BackDir(V(piece.n, i))).ToList());
+            m.SetUVs(0, Enumerable.Range(0, n).Select(i => new Vector2(piece.uv[i * 2], piece.uv[i * 2 + 1])).ToList());
+            // The front of a triangle is the side its normals are on, whichever way the axes were turned.
+            var idx = (int[])piece.t.Clone();
+            var pos = m.vertices; var nor = m.normals;
+            float side = 0f;
+            for (int t = 0; t < idx.Length; t += 3)
+                side += Vector3.Dot(Vector3.Cross(pos[idx[t + 1]] - pos[idx[t]], pos[idx[t + 2]] - pos[idx[t]]), nor[idx[t]]);
+            if (side < 0f) for (int t = 0; t < idx.Length; t += 3) (idx[t + 1], idx[t + 2]) = (idx[t + 2], idx[t + 1]);
+            m.boneWeights = wts;
+            m.bindposes = shirt.mesh.bindposes;
+            m.SetTriangles(idx, 0);
+            m.RecalculateTangents();
+            var to = new GameObject(name);
+            to.layer = shirt.smr.gameObject.layer;
+            to.transform.SetParent(shirt.smr.transform.parent, false);
+            to.transform.localPosition = shirt.smr.transform.localPosition;
+            to.transform.localRotation = shirt.smr.transform.localRotation;
+            to.transform.localScale = shirt.smr.transform.localScale;
+            var smr = to.AddComponent<SkinnedMeshRenderer>();
+            smr.shadowCastingMode = shirt.smr.shadowCastingMode;
+            smr.receiveShadows = shirt.smr.receiveShadows;
+            smr.quality = shirt.smr.quality;
+            smr.updateWhenOffscreen = shirt.smr.updateWhenOffscreen;
+            Wear(smr, shirt.smr, Save(m, go, name, folder));
+            smr.sharedMaterial = mat;
+        }
+
+        /// <summary>How much of a, b and c makes up the point of their triangle nearest to p.</summary>
+        static Vector3 Nearest(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 ab = b - a, ac = c - a, ap = p - a;
+            float d1 = Vector3.Dot(ab, ap), d2 = Vector3.Dot(ac, ap);
+            if (d1 <= 0f && d2 <= 0f) return new Vector3(1f, 0f, 0f);
+            Vector3 bp = p - b;
+            float d3 = Vector3.Dot(ab, bp), d4 = Vector3.Dot(ac, bp);
+            if (d3 >= 0f && d4 <= d3) return new Vector3(0f, 1f, 0f);
+            float vc = d1 * d4 - d3 * d2;
+            if (vc <= 0f && d1 >= 0f && d3 <= 0f) { float v = d1 / (d1 - d3); return new Vector3(1f - v, v, 0f); }
+            Vector3 cp = p - c;
+            float d5 = Vector3.Dot(ab, cp), d6 = Vector3.Dot(ac, cp);
+            if (d6 >= 0f && d5 <= d6) return new Vector3(0f, 0f, 1f);
+            float vb = d5 * d2 - d1 * d6;
+            if (vb <= 0f && d2 >= 0f && d6 <= 0f) { float w = d2 / (d2 - d6); return new Vector3(1f - w, 0f, w); }
+            float va = d3 * d6 - d5 * d4;
+            if (va <= 0f && d4 - d3 >= 0f && d5 - d6 >= 0f) { float w = (d4 - d3) / (d4 - d3 + d5 - d6); return new Vector3(0f, 1f - w, w); }
+            float sum = va + vb + vc;
+            return sum > 0f ? new Vector3(va, vb, vc) / sum : new Vector3(1f, 0f, 0f);
+        }
+
+        static BoneWeight Blend(BoneWeight a, float ka, BoneWeight b, float kb, BoneWeight c, float kc)
+        {
+            var sum = new Dictionary<int, float>();
+            foreach (var (w, k) in new[] { (a, ka), (b, kb), (c, kc) })
+                foreach (var (bone, x) in new[] { (w.boneIndex0, w.weight0), (w.boneIndex1, w.weight1), (w.boneIndex2, w.weight2), (w.boneIndex3, w.weight3) })
+                    if (x * k > 0f) sum[bone] = (sum.TryGetValue(bone, out float was) ? was : 0f) + x * k;
+            var top = sum.OrderByDescending(e => e.Value).Take(4).ToArray();
+            float all = top.Sum(e => e.Value);
+            int B(int i) => i < top.Length ? top[i].Key : 0;
+            float W(int i) => i < top.Length ? top[i].Value / all : 0f;
+            return new BoneWeight { boneIndex0 = B(0), weight0 = W(0), boneIndex1 = B(1), weight1 = W(1), boneIndex2 = B(2), weight2 = W(2), boneIndex3 = B(3), weight3 = W(3) };
+        }
+
+        /// <summary>Puts the collar and buttons on the shirts they belong to, once the outfit choices are set.</summary>
+        public static void WearTrim(GameObject go, RiderAppearance app)
+        {
+            if (!go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Any(r => r.name == TrimButtons)) return;
+            foreach (var o in app.options)
+                if (o.category == "shirt" && TrimShirts.Contains(o.id) && o.meshes.Contains("Shirt_Button"))
+                {
+                    o.meshes = o.meshes.Concat(new[] { TrimCloth, TrimButtons }).ToArray();
+                    o.materialOn = o.materialOn.Concat(new[] { TrimCloth }).ToArray();
+                }
         }
 
         static void Swell(Part p, GameObject go, string folder, Func<Vector3, Vector3, Vector3> move)
