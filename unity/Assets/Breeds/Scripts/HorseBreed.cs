@@ -69,8 +69,9 @@ namespace Breeds
 
         /// <summary>Moves this build part of the way to another breed's (a foal between its parents, B1514): t = 0 keeps
         /// this one, 1 takes the other. The other breed's edits are given bone by bone. Called on a copy before it is
-        /// switched on; it writes the new bone scales at once, so whatever measures the copy next sees the blended build.</summary>
-        public void Blend(Transform[] others, float[] otherPitch, float[] otherScale, float t)
+        /// switched on; it writes the new bone scales at once, so whatever measures the copy next sees the blended build.
+        /// share gives t bone by bone (B1532: a foal may have one parent's neck and the other's legs).</summary>
+        public void Blend(Transform[] others, float[] otherPitch, float[] otherScale, System.Func<Transform, float> share)
         {
             var order = new System.Collections.Generic.List<Transform>();
             var mine = new System.Collections.Generic.Dictionary<Transform, Vector2>();      // x pitch, y scale
@@ -102,6 +103,7 @@ namespace Breeds
             {
                 var a = mine.TryGetValue(bones[i], out var va) ? va : new Vector2(0f, 1f);
                 var b = theirs.TryGetValue(bones[i], out var vb) ? vb : new Vector2(0f, 1f);
+                float t = share(bones[i]);
                 pitch[i] = Mathf.Lerp(a.x, b.x, t);
                 scale[i] = Mathf.Lerp(a.y, b.y, t);
                 restScale[i] = rests.TryGetValue(bones[i], out var r) ? r : bones[i].localScale;

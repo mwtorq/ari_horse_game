@@ -24,6 +24,16 @@ namespace Backlog
     {
         public const string Kelp = "kelp", MerTreat = "mertreat", OwnedKey = "mer_owned";
         public const int KelpMax = 10, Count = 3;
+        // Mer-horses for sale at the Kelp Stables, one of each color (user, Dec 25, 2026: "can buy merhorses underwater,
+        // cost much more - 2000 to 2500 coins"; B1537). They are MerHorse4 to MerHorse6; a bought one is simply tamed.
+        static readonly int[] Prices = { 2000, 2250, 2500 };
+        const string StablesName = "Kelp Stables";
+        // "require special treats to grow bond before taming them" (B1537): ten mer treats for a full bond; kelp and
+        // strokes only make a start.
+        const float TreatBond = 0.1f, KelpBond = 0.05f, KelpBondMax = 0.3f, StartCap = 0.2f;
+        const int TreatPack = 6, TreatPrice = 30;
+        // "They are very fast swimmers" (B1537): a gallop of about 17 m/s under the sea, where a land horse keeps to a trot.
+        const float SwimPace = 1.5f, EdgePace = 0.33f;
         const string Template = "Arabian";
         static readonly string[] Kinds = { "mare", "stallion", "mare" };
         static readonly string[] CoatNames = { "Sea-green mer-horse", "Silver-blue mer-horse", "Pearl mer-horse" };
@@ -35,8 +45,12 @@ namespace Backlog
         RanchPlayer player;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
         readonly List<Vector3> kelpBeds = new List<Vector3>();
-        RanchHorse near;
-        bool nearKelp;
+        RanchHorse near, asking;             // asking: the one for sale whose Buy button was pressed once
+        bool nearKelp, nearStables;
+        Vector3 stables;
+        bool hasStables;
+        static Vector3 cityCenter;
+        static float cityRadius;
         float nearAt, careAt;
         string said = "";
         float saidUntil;
@@ -67,8 +81,50 @@ namespace Backlog
         void Awake() { RanchPlayer.ExtraOver += Over; RanchPlayer.RefuseFood += Refuse; }
         void OnDestroy() { RanchPlayer.ExtraOver -= Over; RanchPlayer.RefuseFood -= Refuse; }
 
+        /// <summary>One of the three at the Kelp Stables that has not been bought yet.</summary>
+        public static bool ForSale(RanchHorse h) => IsMerHorse(h) && !h.Tamed && Number(h) > Count;
+        static int Number(RanchHorse h) => int.TryParse(h.gameObject.name.Substring("MerHorse".Length), out int n) ? n : 0;
+        static int PriceOf(RanchHorse h) => Prices[Mathf.Clamp(Number(h) - Count - 1, 0, Prices.Length - 1)];
+
+        static string BondKey(RanchHorse h) => "mer_bond_" + h.gameObject.name;
+        static float Bond(RanchHorse h) => RanchStore.GetFloat(BondKey(h), 0f);
+
+        /// <summary>The three stalls at the Kelp Stables where the mer-horses for sale stand, facing out toward the city.
+        /// False when the scene has no such place.</summary>
+        public static bool StableSpots(out Vector3[] spots, out float yaw)
+        {
+            spots = new Vector3[Prices.Length];
+            yaw = 0f;
+            var sea = FindFirstObjectByType<WorldSea>();
+            var map = FindFirstObjectByType<WorldMap>(FindObjectsInactive.Include);
+            if (sea == null || map == null || map.places == null) return false;
+            WorldMap.Place at = null;
+            foreach (var p in map.places) if (p != null && p.name == StablesName) at = p;
+            if (at == null) return false;
+            var mid = new Vector3(at.x, 0f, at.z);
+            Vector3 fwd = sea.cityCenter - mid;
+            fwd.y = 0f;
+            if (fwd.sqrMagnitude < 1f) return false;
+            fwd.Normalize();
+            yaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg;
+            Vector3 side = Vector3.Cross(Vector3.up, fwd);
+            float[] stall = { -4.95f, -1.65f, 1.65f };       // stall middles of the MerStable model; the fourth is free
+            for (int i = 0; i < spots.Length; i++)
+            {
+                Vector3 s = mid + side * stall[i] + fwd * 0.3f;
+                float floor = WorldSea.GroundAt(s);
+                s.y = floor + 0.14f;                          // the stable's tiled floor
+                // From under the shell roof down onto the tiles.
+                if (Physics.Raycast(new Vector3(s.x, floor + 2.6f, s.z), Vector3.down, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore)
+                    && Mathf.Abs(hit.point.y - floor) < 0.5f) s.y = hit.point.y;
+                spots[i] = s;
+            }
+            return true;
+        }
+
         static string Refuse(RanchHorse h) =>
-            IsMerHorse(h) ? "Mer-horses won't eat land food. Pick kelp from the kelp beds here in the sea city." : null;
+            ForSale(h) ? "This one is for sale. Buy it here at the Kelp Stables." :
+            IsMerHorse(h) ? "Mer-horses won't eat land food. Mer treats from the Kelp Stables grow its bond." : null;
 
         // ------------------------------------------------------------------ making them
 
@@ -108,6 +164,8 @@ namespace Backlog
             var src = FindTemplate();
             if (src == null) { Debug.LogWarning("[MerHorses] no herd Arabian to copy"); return; }
             Vector3 c = sea.cityCenter;
+            cityCenter = c;
+            cityRadius = sea.cityRadius;
             for (int i = 0; i < Count; i++)
             {
                 Vector3 spot = Vector3.zero;
@@ -120,6 +178,18 @@ namespace Backlog
                 if (!found) Street(c, out spot);
                 var h = Make(src, i, spot, Random.Range(0f, 360f));
                 if (h != null) horses.Add(h);
+            }
+            if (StableSpots(out var stalls, out float stallYaw))
+            {
+                hasStables = true;
+                stables = (stalls[0] + stalls[stalls.Length - 1]) * 0.5f;
+                for (int i = 0; i < stalls.Length; i++)
+                {
+                    var h = Make(src, Count + i, stalls[i], stallYaw);
+                    if (h == null) continue;
+                    if (ForSale(h)) h.held = true;            // stands in its stall until it is bought
+                    horses.Add(h);
+                }
             }
             if (horses.Count > 0) RanchHorse.Roster++;          // the player and the gates gather horses again
             Debug.Log("[MerHorses] placed " + horses.Count + " mer-horses in the sea city");
@@ -162,13 +232,21 @@ namespace Backlog
             // A sea-creature skin (Dec 23): blue-green, countershaded, finely scaled (Tools/blender/mer_skin.py).
             var skin = Resources.Load<Texture2D>("Backlog/mer_skin");
             if (skin != null) gray = skin;
-            h.coatTextures = new[] { gray, gray, gray };
+            h.coatTextures = new[] { gray, gray, PearlSkin(gray) };
             h.coatIndex = i % CoatNames.Length;
             RanchStore.SetInt("ranch_coat_" + go.name, i % CoatNames.Length);   // one of each color
             foreach (var an in go.GetComponentsInChildren<Animator>(true)) an.enabled = true;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
             h.enabled = true;
             h.LoadTamed();
+            h.seaOnly = true;
+            h.seaPace = SwimPace;
+            if (!h.Tamed)
+            {
+                float bond = Bond(h);
+                h.trustCap = Mathf.Max(StartCap, bond);
+                h.Befriend(bond, 1f);                          // the bond grown in earlier games
+            }
             if (h.Tamed && h.LooseSpot(out Vector3 left, out float leftYaw) && WorldSea.InMerCity(left))
             {
                 left.y = WorldSea.GroundAt(left);
@@ -474,15 +552,17 @@ namespace Backlog
                     {
                         RanchStore.SetInt(OwnedKey, 1);
                         RanchStore.Flush();
-                        Say((h.Needs != null ? h.Needs.displayName : "The mer-horse") + " is yours. It lives here in the sea. Mary's Treats now sells mer treats.");
+                        Say((h.Needs != null ? h.Needs.displayName : "The mer-horse") + " is yours. It lives here in the sea, and it swims very fast. Mary's Treats now sells mer treats too.");
                     }
                     if (!WorldSea.InMerCity(h.transform.position)) SendBack(h);
                 }
             }
+            var ridden = player != null ? player.Mount : null;
+            if (ridden != null && IsMerHorse(ridden)) ridden.seaPace = PaceHere(ridden.transform);
             if (Time.time < nearAt) return;
             nearAt = Time.time + 0.25f;
             near = null;
-            nearKelp = false;
+            nearKelp = nearStables = false;
             if (player == null || player.Riding) return;
             Vector3 me = transform.position;
             if (!WorldSea.InMerCity(me)) return;
@@ -493,9 +573,45 @@ namespace Backlog
                 float d = (h.transform.position - me).sqrMagnitude;
                 if (d < best) { best = d; near = h; }
             }
-            if (near == null)
+            if (near != asking) asking = null;
+            nearStables = hasStables && (stables - me).sqrMagnitude < 9f * 9f;
+            if (near == null && !nearStables)
                 foreach (var k in kelpBeds)
                     if ((k - me).sqrMagnitude < 2.6f * 2.6f) { nearKelp = true; break; }
+        }
+
+        /// <summary>Full speed inside the city; heading out near its edge the mer-horse eases to a trot, so a fast swim
+        /// doesn't end by being put off at the edge.</summary>
+        static float PaceHere(Transform t)
+        {
+            if (cityRadius <= 0f) return SwimPace;
+            Vector3 d = t.position - cityCenter;
+            d.y = 0f;
+            if (Vector3.Dot(d, t.forward) <= 0f) return SwimPace;
+            return Mathf.Lerp(SwimPace, EdgePace, Mathf.InverseLerp(cityRadius - 34f, cityRadius - 12f, d.magnitude));
+        }
+
+        void Buy(RanchHorse h)
+        {
+            asking = null;
+            int price = PriceOf(h);
+            if (!ForSale(h)) return;
+            if (!RanchWallet.Spend(price)) { Say($"You need {price:N0} coins. You have {RanchWallet.Coins:N0}."); return; }
+            Market.HorseLedger.Record(h.gameObject.name, Market.HorseLedger.Today, price);
+            h.held = false;
+            h.trustCap = 1f;
+            h.Tame();
+            RanchHorse.Roster++;
+            RanchStore.SetInt(OwnedKey, 1);
+            RanchStore.Flush();
+            Say((h.Needs != null ? h.Needs.displayName : "The mer-horse") + " is yours! It lives here in the sea, and it swims very fast.");
+        }
+
+        void BuyTreats()
+        {
+            if (!RanchWallet.Spend(TreatPrice)) { Say($"{TreatPack} mer treats cost {TreatPrice} coins."); return; }
+            RanchWallet.Add(MerTreat, TreatPack);
+            Say($"{TreatPack} mer treats. Feed them to a wild mer-horse to grow its bond.");
         }
 
         /// <summary>Ridden or wandered out of the sea city (through the cave): off it comes, and it swims home.</summary>
@@ -519,9 +635,15 @@ namespace Backlog
             if (!h.Tamed)
             {
                 bool was = h.Trust >= 0.999f;
-                h.Befriend(treat ? 0.6f : 0.34f, 1f);
+                float bond = Bond(h);
+                bond = treat ? Mathf.Min(1f, bond + TreatBond) : Mathf.Max(bond, Mathf.Min(KelpBondMax, bond + KelpBond));
+                if (bond > 0.995f) bond = 1f;
+                RanchStore.SetFloat(BondKey(h), bond);
+                RanchStore.Flush();
+                h.trustCap = Mathf.Max(StartCap, bond);
+                h.Befriend(1f, Mathf.Max(bond, h.Trust));
                 if (h.Trust >= 0.999f && !was) Say(who + " nuzzles your hand. It will let you ride.  " + RanchWallet.Earn(60, 40));
-                else Say(who + (treat ? " loves the mer treat." : " nibbles the kelp.") + (h.Trust >= 0.999f ? "" : " Give it some more."));
+                else Say(who + (treat ? " loves the mer treat." : " nibbles the kelp.") + (h.Trust >= 0.999f ? "" : $" Bond {bond * 100f:0}%." + (treat ? "" : bond >= KelpBondMax - 0.001f ? " Only mer treats will grow it now." : "")));
             }
             else
             {
@@ -536,7 +658,7 @@ namespace Backlog
         static float Hgt => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
         static Rect Slot(int col) => new Rect(Hgt * 0.5f + col * Hgt * 2.9f, GameScreen.height * 0.42f + Hgt * 2.5f, Hgt * 2.7f, Hgt);
 
-        bool Over(Vector2 gui) => (near != null || nearKelp) && (Slot(0).Contains(gui) || Slot(1).Contains(gui));
+        bool Over(Vector2 gui) => (near != null || nearKelp || nearStables) && (Slot(0).Contains(gui) || Slot(1).Contains(gui));
 
         void OnGUI()
         {
@@ -552,11 +674,28 @@ namespace Backlog
             if (player != null && !player.Riding)
             {
                 int kelp = RanchWallet.Count(Kelp), treats = RanchWallet.Count(MerTreat);
-                if (near != null)
+                if (near != null && ForSale(near))
+                {
+                    if (asking == near)
+                    {
+                        if (Ranch.RanchHud.Button(Slot(0), $"Pay {PriceOf(near):N0}", button)) Buy(near);
+                        if (Ranch.RanchHud.Button(Slot(1), "Not now", button)) asking = null;
+                    }
+                    else
+                    {
+                        if (Ranch.RanchHud.Button(Slot(0), $"Buy: {PriceOf(near):N0} coins", button)) asking = near;
+                        if (Ranch.RanchHud.Button(Slot(1), $"{TreatPack} mer treats\n{TreatPrice} coins", button)) BuyTreats();
+                    }
+                }
+                else if (near != null)
                 {
                     int col = 0;
                     if (kelp > 0 && Ranch.RanchHud.Button(Slot(col++), $"Give kelp ({kelp})", button)) Give(near, Kelp);
                     if (treats > 0 && Ranch.RanchHud.Button(Slot(col), $"Mer treat ({treats})", button)) Give(near, MerTreat);
+                }
+                else if (nearStables)
+                {
+                    if (Ranch.RanchHud.Button(Slot(0), $"{TreatPack} mer treats\n{TreatPrice} coins", button)) BuyTreats();
                 }
                 else if (nearKelp)
                 {
@@ -580,8 +719,16 @@ namespace Backlog
             }
         }
 
+        /// <summary>The pearl one has a near-white skin of its own (Tools/blender/mer_pearl.py): on the blue-green
+        /// skin its white tint still looked green (B1135, Dec 25).</summary>
+        static Texture2D PearlSkin(Texture2D otherwise)
+        {
+            var pearl = Resources.Load<Texture2D>("Backlog/mer_skin_pearl");
+            return pearl != null ? pearl : otherwise;
+        }
+
         /// <summary>For the CI still: a dressed mer-horse copy standing at a point (editor; the caller destroys it).</summary>
-        public static GameObject MakeForShot(Vector3 at, float yaw)
+        public static GameObject MakeForShot(Vector3 at, float yaw, int color = 0)
         {
             var src = FindTemplate();
             if (src == null) return null;
@@ -607,12 +754,12 @@ namespace Backlog
             // A sea-creature skin (Dec 23): blue-green, countershaded, finely scaled (Tools/blender/mer_skin.py).
             var skin = Resources.Load<Texture2D>("Backlog/mer_skin");
             if (skin != null) gray = skin;
-            h.coatTextures = new[] { gray, gray, gray };
-            h.coatIndex = 0;
+            h.coatTextures = new[] { gray, gray, PearlSkin(gray) };
+            h.coatIndex = color % CoatNames.Length;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
             h.ApplyCoat();
             h.SetTack(false);
-            Dress(h, FinTints[0]);
+            Dress(h, FinTints[color % FinTints.Length]);
             // The still shows the same longer mane as the game: no frame runs here, so pose the bones by hand.
             var hb = go.GetComponent<HorseBreed>();
             if (hb != null && hb.bones != null) { LongMane(hb); hb.PoseNow(); }

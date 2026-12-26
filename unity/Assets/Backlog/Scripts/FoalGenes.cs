@@ -49,11 +49,11 @@ namespace Backlog
         }
 
         static bool Has(string coat, string word) => coat.Contains(word);
-        static bool IsRed(string coat) => Has(coat, "chestnut") || Has(coat, "sorrel") || Has(coat, "palomino") || Has(coat, "golden");
+        static bool IsRed(string coat) => Has(coat, "chestnut") || Has(coat, "sorrel") || Has(coat, "palomino") || Has(coat, "golden") || Has(coat, "red dun");
         static bool IsGray(string coat) => (Has(coat, "gray") || Has(coat, "white")) && !Has(coat, "silver");
 
         /// <summary>Genes that give this coat. The breed (may be null) says which hidden colors its lines carry: a
-        /// Friesian is black through and through, a Lipizzaner is always gray.</summary>
+        /// breed with no red coat has no chestnut foals, and one with only gray coats is always gray.</summary>
         public static FoalGenes FromCoat(string coat, string breed, string name)
         {
             coat = (coat ?? "").ToLowerInvariant();
@@ -83,6 +83,7 @@ namespace Backlog
             if (Has(coat, "palomino")) { g.n[E] = 0; g.n[A] = Hidden(); g.n[Cream] = 1; }
             else if (Has(coat, "buckskin")) { g.n[E] = Black(); g.n[A] = Shown(0.5); g.n[Cream] = 1; }
             else if (Has(coat, "grulla")) { g.n[E] = Black(); g.n[A] = 0; g.n[Dun] = Shown(0.6); }
+            else if (Has(coat, "red dun")) { g.n[E] = 0; g.n[A] = Hidden(); g.n[Dun] = Shown(0.6); }
             else if (Has(coat, "dun")) { g.n[E] = Black(); g.n[A] = Shown(0.5); g.n[Dun] = Shown(0.6); }
             else if (Has(coat, "silver") || Has(coat, "chocolate")) { g.n[E] = Black(); g.n[A] = 0; g.n[Silver] = 1; }
             else if (Has(coat, "black")) { g.n[E] = Black(); g.n[A] = 0; }
@@ -132,13 +133,21 @@ namespace Backlog
             if (n[Gray] > 0) return new[] { "dapple gray", "gray", "white" };
             if (n[Leopard] > 0) return red ? new[] { "blanket", "leopard" } : bay ? new[] { "bay blanket", "leopard" } : new[] { "leopard" };
             if (n[Pinto] > 0) return red ? new[] { "pinto" } : bay ? new[] { "dark pinto", "pinto" } : new[] { "black pinto", "dark pinto", "pinto" };
-            if (n[Dun] > 0) return !red && !bay ? new[] { "grulla", "dun" } : new[] { "dun" };
+            if (n[Dun] > 0) return !red && !bay ? new[] { "grulla", "dun" } : red ? new[] { "red dun", "dun" } : new[] { "dun" };
             if (n[Cream] > 0 && red) return new[] { "palomino", "golden palomino" };
             if (n[Cream] > 0 && bay) return new[] { "buckskin" };
-            if (red) return new[] { "chestnut", "sorrel", "golden" };
-            if (bay) return new[] { "bay", "dark bay", "brown" };
-            if (n[Silver] > 0) return new[] { "silver dapple", "chocolate" };
+            if (red) return new[] { "chestnut", "sorrel", "golden", "dark chestnut", "light chestnut" };
+            if (bay) return new[] { "bay", "dark bay", "brown", "dark brown" };
+            if (n[Silver] > 0) return new[] { "silver dapple", "chocolate", "dark chocolate", "light chocolate" };
             return new[] { "black" };
+        }
+
+        /// <summary>The same horse without patches or spots: what a foal's own patches are painted over (B1532).</summary>
+        public FoalGenes Solid()
+        {
+            var g = Parse(ToString());
+            if (g.n[Gray] == 0) g.n[Pinto] = g.n[Leopard] = 0;
+            return g;
         }
 
         /// <summary>A coat for these genes: the breed it is painted for and its place in that breed's list, or
@@ -182,13 +191,17 @@ namespace Backlog
         const float ShapeStep = 0.5f;           // Breeds/Editor/BreedSetup.ShapeStep: a blend shape at 100 is 1.5 times
 
         /// <summary>Reshapes this horse (not switched on yet) toward another breed; t is that breed's share. A parent
-        /// with no catalog breed counts as the plain body. Gives the size factor for the horse.</summary>
-        public static float Blend(RanchHorse h, string otherBreed, float t)
+        /// with no catalog breed counts as the plain body. Gives the size factor for the horse. With shape (FoalMarks, B1532)
+        /// each trait has its own share and its own luck, so no two foals of a pair are built the same.</summary>
+        public static float Blend(RanchHorse h, string otherBreed, float t, float[] shape = null)
         {
+            bool own1 = shape != null && shape.Length >= 10;
+            float Share(int i) => own1 ? Mathf.Clamp(shape[i], 0.2f, 0.8f) : t;
+            float Luck(int i) => own1 ? shape[i] : 0f;
             var hb = h.GetComponent<HorseBreed>();
             var own = hb != null ? BreedCatalog.Find(hb.breed) : null;
             var other = BreedCatalog.Find(string.IsNullOrEmpty(otherBreed) ? "Paint" : otherBreed);
-            if (own == null || other == null || own == other || t <= 0f || hb.axis == null || own.model != other.model) return 1f;
+            if (own == null || other == null || (own == other && !own1) || (t <= 0f && !own1) || hb.axis == null || own.model != other.model) return 1f;
             var rig = BreedCatalog.RigFor(own.model);
             var animator = h.GetComponentInChildren<Animator>(true);
             if (rig == null || animator == null) return 1f;
@@ -197,15 +210,15 @@ namespace Backlog
             foreach (var smr in h.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (smr.sharedMesh == null) continue;
-                void Shape(string name, float a, float b)
+                void Shape(string name, float a, float b, int trait, int luck)
                 {
                     int i = smr.sharedMesh.GetBlendShapeIndex(name);
-                    if (i >= 0) smr.SetBlendShapeWeight(i, Mathf.Lerp(W(a), W(b), t));
+                    if (i >= 0) smr.SetBlendShapeWeight(i, Mathf.Lerp(W(a + Luck(luck)), W(b + Luck(luck)), Share(trait)));
                 }
-                Shape("BreedWide", own.wide, other.wide);
-                Shape("BreedDeep", own.deep, other.deep);
-                Shape("BreedNeck", own.neck, other.neck);
-                Shape("BreedLegs", own.legs, other.legs);
+                Shape("BreedWide", own.wide, other.wide, 1, 6);
+                Shape("BreedDeep", own.deep, other.deep, 1, 6);
+                Shape("BreedNeck", own.neck, other.neck, 2, 7);
+                Shape("BreedLegs", own.legs, other.legs, 3, 8);
             }
 
             var tilt = hb.axis;
@@ -226,28 +239,36 @@ namespace Backlog
                 foreach (var b in all) if (b.name.Contains(key)) { bones.Add(b); pitch.Add(p); scale.Add(s <= 0f ? 1f : s); }
             }
             foreach (var e in other.edits ?? new BreedCatalog.Edit[0]) Edit(rig.Bone(e.bone), e.pitch, e.scale);
-            if (Mathf.Abs(other.legLength - 1f) > 0.001f) { Edit(fore, 0f, other.legLength); Edit(hind, 0f, other.legLength); }
-            hb.Blend(bones.ToArray(), pitch.ToArray(), scale.ToArray(), t);
+            // The luck in leg length is worked into the other parent's, so the share between them comes out right.
+            float tl = Share(3), otherLeg = other.legLength + (tl > 0f ? Luck(9) / tl : 0f);
+            if (Mathf.Abs(otherLeg - 1f) > 0.001f) { Edit(fore, 0f, otherLeg); Edit(hind, 0f, otherLeg); }
+            string head = rig.Bone("head"), neck = rig.neck != null && rig.neck.Length > 0 ? rig.neck[0] : "Neck";
+            hb.Blend(bones.ToArray(), pitch.ToArray(), scale.ToArray(),
+                b => b.name.Contains(fore) || b.name.Contains(hind) ? tl : b.name.Contains(head) ? Share(4) : b.name.Contains(neck) ? Share(2) : Share(1));
 
             // Longer or shorter legs raise or lower the body, as BreedSetup does for a whole breed.
-            Vector3 up = Vector3.up * ((Mathf.Lerp(own.legLength, other.legLength, t) - own.legLength) * legHeight);
+            Vector3 up = Vector3.up * ((Mathf.Lerp(own.legLength, otherLeg, tl) - own.legLength) * legHeight);
             animator.transform.localPosition += up;
             if (h.seat != null) h.seat.localPosition += up;
-            h.riderLegSpread *= Mathf.Lerp(1f, Mathf.Lerp(own.wide, other.wide, t), 1.5f) / Mathf.Lerp(1f, own.wide, 1.5f);
-            return Mathf.Lerp(own.size, other.size, t) / own.size;
+            h.riderLegSpread *= Mathf.Lerp(1f, Mathf.Lerp(own.wide, other.wide, Share(1)) + Luck(6), 1.5f) / Mathf.Lerp(1f, own.wide, 1.5f);
+            return Mathf.Lerp(own.size, other.size, Share(0)) * (1f + Luck(5)) / own.size;
         }
 
         /// <summary>Gives the horse one coat of any breed (the breeds share one body, so the coats fit all of them).
-        /// The name leaves the breed out for a cross.</summary>
-        public static bool Wear(RanchHorse h, string coatBreed, int index, bool cross)
+        /// The name leaves the breed out for a cross. marks paints it as this one foal's own (B1532); look names a
+        /// painted pattern ("black pinto").</summary>
+        public static bool Wear(RanchHorse h, string coatBreed, int index, bool cross, FoalMarks marks = null, FoalGenes genes = null, string look = null)
         {
             var from = HorseDealer.Template(coatBreed);
             var cat = BreedCatalog.Find(coatBreed);
             if (from == null || cat == null || cat.coats == null || from.coatTextures == null || index < 0 || index >= cat.coats.Length || index >= from.coatTextures.Length) return false;
             string own = Breeding.BreedOf(h), name = cat.coats[index].name.ToLowerInvariant();
-            h.coatTextures = new[] { from.coatTextures[index] };
+            var tex = from.coatTextures[index];
+            if (marks != null) tex = marks.Paint(h.gameObject.name, tex, cat.name, name, genes);
+            if (!string.IsNullOrEmpty(look)) name = look;
+            h.coatTextures = new[] { tex };
             h.coatTints = new[] { from.coatTints != null && index < from.coatTints.Length ? from.coatTints[index] : Color.white };
-            h.hairTints = new[] { from.hairTints != null && index < from.hairTints.Length ? from.hairTints[index] : Color.white };
+            h.hairTints = new[] { marks != null ? marks.hair : from.hairTints != null && index < from.hairTints.Length ? from.hairTints[index] : Color.white };
             h.coatNames = new[] { cross || own == null ? name : own + " " + name };
             h.coatIndex = 0;
             return true;

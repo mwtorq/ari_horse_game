@@ -102,6 +102,7 @@ namespace Ranch
 
         void OnGUI()
         {
+            GUI.depth = open ? -14 : 0;                       // an open panel is in front of the HUD, so nothing of it draws over the panel (B1431)
             if (RanchHud.Covered) return;
             Styles();
             if (RanchHud.MenuOpen && !open)
@@ -142,7 +143,7 @@ namespace Ranch
             // the buttons, on a solid page, so nothing runs over the buttons or onto the bare game view (B1448).
             float h = Mathf.Min(Mathf.Min(GameScreen.height * 0.86f, RanchHud.SafeHeight * 0.96f), pad + u + bodyH + pad + bh + pad);
             var p = Ranch.RanchHud.Centered(w, h);
-            GUI.color = new Color(0.08f, 0.06f, 0.05f, 0.94f);
+            GUI.color = new Color(0.08f, 0.06f, 0.05f, 1f);
             Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float y = p.y + pad;

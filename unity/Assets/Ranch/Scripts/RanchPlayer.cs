@@ -17,6 +17,11 @@ namespace Ranch
         /// <summary>True while the walker is afloat in deep water.</summary>
         public bool Swimming { get; private set; }
         const float SwimChest = 1.25f;                // height of the chest above the feet
+        // On foot you start to swim waist deep, not at a horse's chest depth: on a gently sloping beach you could walk
+        // some 75 m out before anything changed (B1531). A little shallower to stop again, so it doesn't flicker.
+        const float SwimFrom = 1.0f, SwimUntil = 0.85f;
+        const float SwimEye = 0.22f;                  // the eyes just over the water, as a swimmer's are
+        SwimStroke stroke;
         public float walkSpeed = 3.4f;          // was 2.6: "person walk needs to be faster" (B455)
         public float runSpeed = 7.0f;
         public float lookDegreesPerInch = 105f;
@@ -243,7 +248,7 @@ namespace Ranch
             if (Time.time < RanchWallet.BoostUntil) speed *= 1.2f;           // trail snack
             // Water: wading slows you; past swimming depth you float at the surface and swim.
             float sea = RanchWater.SurfaceDepth(transform.position);
-            bool swim = sea > RanchWater.SwimDepth;
+            bool swim = sea > (Swimming ? SwimUntil : SwimFrom);
             // The water's own surface: the sea's at 0, or a lake's, a river's or a pond's inland (B1222).
             float surface = Mathf.Max(0f, RanchWater.Surface(transform.position));
             // A steep bank must not trap a swimmer, and the bank goes on above the waterline: the easy climb lasts a
@@ -296,6 +301,13 @@ namespace Ranch
             }
             else seaLift = 0f;
             Swimming = swim || underSea;
+            // Your own arms in the water, so swimming looks like swimming and not like walking (B1531).
+            if (Swimming && riderFigure != null)
+            {
+                if (stroke == null) stroke = GetComponent<SwimStroke>() ?? gameObject.AddComponent<SwimStroke>();
+                stroke.Swim(riderFigure, view, yaw, surface, velocity.magnitude / RanchWater.SwimSpeed, dt);
+            }
+            else if (stroke != null) stroke.Release();
             body.Move((velocity + Vector3.up * fallSpeed) * dt);
             // Sliding along a fence should not leave stored speed pushing into it.
             Vector3 moved = transform.position - before;
@@ -346,8 +358,18 @@ namespace Ranch
             if (view != null && (hasMoved || look.sqrMagnitude > 0f))
             {
                 Vector3 lp = view.localPosition;
-                baseEye = Mathf.MoveTowards(baseEye < 0f ? lp.y : baseEye, eyeHeight, Time.deltaTime * 0.9f);
+                // Swimming at the surface the eyes are just over the water, lower than wading; they rise and dip, and the
+                // head rolls a little to each side, with the strokes (B1531).
+                float eye = eyeHeight;
+                if (swim) eye = Mathf.Clamp(surface + SwimEye - diveDepth - transform.position.y, 0.6f, eyeHeight);
+                baseEye = Mathf.MoveTowards(baseEye < 0f ? lp.y : baseEye, eye, Time.deltaTime * 0.9f);
                 lp.y = baseEye + Mathf.Sin(bobPhase) * 0.022f * bobAmount;
+                if (Swimming && stroke != null)
+                {
+                    float beat = stroke.Phase * Mathf.PI * 2f;
+                    lp.y += Mathf.Sin(beat * 2f) * 0.025f * stroke.Crawl;
+                    view.localRotation = Quaternion.Euler(pitch, 0f, Mathf.Sin(beat) * 1.6f * stroke.Crawl);
+                }
                 view.localPosition = lp;
             }
             // In a stall, an aisle or a small room the view widens a little, so it is easy to see where to go (B562).
@@ -527,6 +549,7 @@ namespace Ranch
             var rider = riderFigure.GetComponent<RanchRider>();
             if (rider == null) rider = riderFigure.gameObject.AddComponent<RanchRider>();
             rider.anchor = riderAnchor;
+            if (stroke != null) stroke.Release();
             if (h == null) rider.Stand(); else rider.Sit(h);
         }
 
@@ -1340,6 +1363,18 @@ namespace Ranch
             Say("Back on dry land.");
         }
 
+        /// <summary>Stands the player on a spot, at rest (World.CanalGuard: out of the canal, back on the quay).</summary>
+        public void StandAt(Vector3 spot)
+        {
+            if (body == null) body = GetComponent<CharacterController>();
+            body.enabled = false;
+            transform.position = spot;
+            body.enabled = true;
+            fallSpeed = 0f;
+            velocity = Vector3.zero;
+            SetSafeSpot(spot);
+        }
+
         static Rect MapButtonRect()
         {
             Rect look = LookButtonRect();
@@ -1485,13 +1520,13 @@ namespace Ranch
                         if (Ranch.RanchHud.Button(ActionRect(0), "Ride", buttonStyle))
                         {
                             MountHorse(nearHorse);
-                            Say(who + " trusts you. Ride it home, or send it to a stall from wherever you are: \"Send home\" on the ... list.");
+                            Say(nearHorse.seaOnly ? who + " trusts you. It lives here in the sea, and it swims very fast." : who + " trusts you. Ride it home, or send it to a stall from wherever you are: \"Send home\" on the ... list.");
                             GUI.color = Color.white;
                             return;
                         }
                         // Bonded: it can go straight home to a free stall (user, Dec 23: "once you bond with a wild
                         // horse enough, you should be able to send to a stall"; B634).
-                        if (Ranch.RanchHud.Button(ActionRect(1), "Send to stall", buttonStyle)) { SendHome(nearHorse); GUI.color = Color.white; return; }
+                        if (!nearHorse.seaOnly && Ranch.RanchHud.Button(ActionRect(1), "Send to stall", buttonStyle)) { SendHome(nearHorse); GUI.color = Color.white; return; }
                     }
                     else
                     {
@@ -1504,6 +1539,7 @@ namespace Ranch
                             bool calmBefore = nearHorse.Trust >= 0.5f;
                             nearHorse.Befriend(0.1f, 1f);
                             Say(nearHorse.Trust >= 0.999f ? who + " rests its head against you. It will let you ride.  " + RanchWallet.Earn(40, 25)
+                                : nearHorse.trustCap < 1f ? who + " likes that, but only mer treats grow its bond."
                                 : nearHorse.Trust >= 0.5f ? (calmBefore ? who + " leans into your hand. Keep going; a treat, hay or grain from your bag would hurry it along." : who + " is calm with you now. Keep stroking it.")
                                 : who + " lets you stroke its neck.");
                             Did("pet");
