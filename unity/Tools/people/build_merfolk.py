@@ -380,8 +380,10 @@ def make_mer_actions(arm, tail, F):
         r = {'pelvis': (X, 82 + 4 * math.sin(ph - 0.4)),
              'spine_02': (X, -4 * math.sin(ph)), 'spine_03': (X, -6 - 2 * math.sin(ph)),
              'neck_01': (X, -24), 'head': (X, -30),
-             'upperarm_l': (Y, 8), 'upperarm_r': (Y, -8),
-             'lowerarm_l': (X, -6), 'lowerarm_r': (X, -6), **relaxed_hands(axes, 0.6, 2, ph)}
+             # arms swept back along the sides, close to the hips, hands steering a little
+             'upperarm_l': (Y, 33 + 3 * math.sin(ph)), 'upperarm_r': (Y, -33 - 3 * math.sin(ph)),
+             'lowerarm_l': (X, -10 + 3 * math.sin(ph + 1)), 'lowerarm_r': (X, -10 + 3 * math.sin(ph + 1)),
+             'hand_l': (Y, 6 * math.sin(ph + 1.5)), 'hand_r': (Y, -6 * math.sin(ph + 1.5)), **relaxed_hands(axes, 0.6, 2, ph)}
         for k, n in enumerate(tail):
             r[n] = (X, (10 + 6 * k) * math.sin(ph - 0.75 * (k + 1)))
         pose(arm, r); key_all(arm, fr)

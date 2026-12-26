@@ -42,6 +42,12 @@ namespace People
         void Start()
         {
             anim = GetComponent<Animator>();
+            // Each at their own point in the stroke and their own pace, so a group never beats its tails in step.
+            if (anim != null && anim.runtimeAnimatorController != null)
+            {
+                anim.speed = Random.Range(0.88f, 1.12f);
+                anim.Play(0, 0, Random.value);
+            }
             home = transform.position;
             wait = Random.Range(0.5f, hoverSeconds.y);
             var rs = GetComponentsInChildren<Renderer>();
