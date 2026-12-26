@@ -61,6 +61,8 @@ Work is still in progress.
 | On foot at the ranch, seen from behind | Walking in at a shop door |
 | ![A diver in the scuba set over a reef](docs/screenshots/scuba-diver.jpg) | ![The Sunken Ship on the sea bed](docs/screenshots/sunken-ship.jpg) |
 | Diving with the scuba set | The Sunken Ship |
+| ![Northern lights over the Aurora Lookout](docs/screenshots/aurora-lookout.jpg) | |
+| The northern lights over the Aurora Lookout, out on some nights | |
 
 ## The game
 
@@ -545,6 +547,11 @@ Each sport has a venue out in the countryside, with a host:
 - the **mesa road** from the desert road through the town of Sagebrush, under a natural **stone arch** and past a field of rock spires into the canyon, with a camp on the canyon floor, a trail up to the **Mesa Overlook**, and the **Hidden Falls** with their pool at the canyon's head
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up two low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)
+  - On some nights the **northern lights** come out over the Aurora Lookout: green curtains that fold and drift across the northern sky, with a pink hem and violet rays, and a faint green light on the snow.
+  - They show on three nights a week in winter, two in spring and fall and one in summer, for up to about two and a half game hours between about 9 PM and midnight (from 10:30 PM in summer), and you can see them from about a mile around.
+  - Snow and rain stop and the clouds clear before they come out.
+  - The lookout stands in an open snowy clearing, so trees don't hide the sky to the north.
+  - Reach the lookout after 6 PM and the game tells you whether to expect them tonight and about when, or how many nights to wait.
 - every landmark on the map can be entered, and the build checks it: it fails if the player's own body, with its real size and step height, can't walk from outside into a room of any landmark building
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
 - north-east of the desert, a **coast road** past Windmill Ridge to Seabreeze Farm
