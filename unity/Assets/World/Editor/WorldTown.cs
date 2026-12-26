@@ -336,7 +336,7 @@ namespace World.EditorTools
             { "quarry_wall", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.90f, 0.88f, 0.83f), 0.06f) },
             { "t_sawn", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.88f, 0.89f, 0.90f), 0.06f) },          // sawn blocks
             { "t_sawn_old", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.66f, 0.66f, 0.62f), 0.05f) },
-            { "cave_water", new Spec(null, null, C(0.05f, 0.065f, 0.07f), 0.96f) },              // shallow puddles in the caves (B672)
+            { "cave_water", new Spec(null, null, C(0.17f, 0.25f, 0.28f), 0.9f) },              // shallow puddles in the caves (B672)
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
             { "t_redrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.92f, 0.50f, 0.34f), 0.05f) },   // red sandstone (B679)
             { "t_ice", new Spec(null, null, C(0.80f, 0.90f, 0.96f), 0.88f) },                                                  // the frozen lake (B750)
