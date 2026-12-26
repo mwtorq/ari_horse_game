@@ -399,6 +399,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 10:52 AM:** "Can collect copper at random spots in Copper Pond" (B1691).
 - **Dec 26, 10:53 AM:** "Some sort of "magic" at Standing Stones, like Stonehenge": the Standing Stones have some magic; the kind is still to be picked (B1692).
 - **Dec 26, 10:57 AM:** The magic at the Standing Stones is "Sunrise with horses of mist": the sunrise lines up through the stones, carvings glow, and pale horses of mist circle the ring and fade (B1692).
+- **Dec 26 (B1666):** without the scuba set a swimmer can dive about 20 feet on one breath; the set is still what takes you to the sea bed and its finds.
+- **Dec 26 (B1671):** merpeople never come over to you at the Kelp Stables, and elsewhere they stay beside your way and visit only for a short while.
 
 ## 6. Ranch, barn and house
 
@@ -1229,6 +1231,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:25 PM:** The In progress page uses sub-bullets, never blocks of text (B1544).
 - **Dec 25, 9:06 PM:** Every thread is named for the area it covers, not for its current task, and keeps that name (B1565).
 - **Dec 26, 11:14 AM:** "STOP letting In Progress, Builds, Backlog, Design Decisions fall behind!": all four pages are refreshed within minutes of every new ask, decision or merge, not only on a timer (B1409).
+- **Dec 26, 11:21 AM:** To "stretch it a bit" on the weekly limit, threads work leaner: fewer test builds and changes batched together, with every thread staying on Opus ("good on the leaner/test builds/batching").
+- **Dec 26, 11:17 AM:** The realtime rule for all four pages is in the project instructions, so every session follows it: each page changes in the same turn as the ask, decision, PR, merge or build ("realtime as I said!", "This must [be] the last time I have to ask") (B1409).
+- **Dec 26, 11:25 AM:** "Design Decisions needs to be easier to peruse", "Do not.lose content": the page opens with the newest decisions, folds each area, shows each decision as one line with its details under it, and keeps every word (B1698).
 
 ## 24. Decisions still open
 
