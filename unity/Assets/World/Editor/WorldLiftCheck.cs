@@ -19,6 +19,7 @@ namespace World.EditorTools
             var look = UnityEngine.Object.FindFirstObjectByType<WorldLookout>(FindObjectsInactive.Include);
             if (look == null) { LiftFail("there is no lookout in the scene"); return; }
             Physics.SyncTransforms();
+            TallestCheck();
             var go = new GameObject("Lift Check") { hideFlags = HideFlags.HideAndDontSave };
             int bearings = 0;
             try
@@ -66,6 +67,31 @@ namespace World.EditorTools
             catch (Exception e) { LiftFail("the check stopped: " + e.Message); Debug.LogException(e); }
             finally { UnityEngine.Object.DestroyImmediate(go); }
             Debug.Log($"[World] lift check: {(LiftFailures.Count == 0 ? "up and down again, and the rail holds all round" : LiftFailures.Count + " failure(s)")}; {bearings} of 36 bearings reached on foot round the deck");
+        }
+
+        /// <summary>The Observation Tower is the tallest landmark in the game (B1570; user, Dec 25, 2026: "make the
+        /// Observation Tower the tallest landmark in the game"), and its deck looks out over every other roof.</summary>
+        static void TallestCheck()
+        {
+            var tower = GameObject.Find("World/Places/LmObsTower");
+            if (tower == null) { LiftFail("no Observation Tower among the places"); return; }
+            float Tall(Transform t)
+            {
+                float top = float.MinValue;
+                foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true)) top = Mathf.Max(top, r.bounds.max.y);
+                return top - t.position.y;
+            }
+            float own = Tall(tower.transform), next = 0f;
+            string who = "nothing";
+            foreach (Transform t in tower.transform.parent)
+            {
+                if (t == tower.transform || !(BuildingName.IsMatch(t.name) || t.name.StartsWith("City", StringComparison.Ordinal))) continue;
+                float h = Tall(t);
+                if (h > next) { next = h; who = t.name; }
+            }
+            if (next >= own) LiftFail($"{who} is {next:F0} m tall and the Observation Tower only {own:F0} m; it must be the tallest");
+            if (next >= ObsDeck) LiftFail($"{who} stands {next:F0} m tall, over the deck at {ObsDeck:F0} m");
+            Debug.Log($"[World] tallest check: the Observation Tower is {own:F0} m tall with its deck at {ObsDeck:F0} m; next is {who} at {next:F0} m");
         }
 
         static void LiftFail(string why)

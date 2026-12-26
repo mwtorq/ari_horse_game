@@ -16,6 +16,7 @@ namespace World.EditorTools
     /// </summary>
     public static partial class WorldBuilder
     {
+        const float ObsDeck = 212f;                // the deck floor over the street: OBS_DECK in Tools/world/build_landmarks.py (B1570)
         const string VistaFolder = "Assets/Resources/WorldVista";
         const int VistaQuads = 16;                 // ground squares along a tile: 37.5 m each
         const int VistaBlock = 4;                  // ground-paint cells averaged into one: 9.4 m
@@ -62,8 +63,8 @@ namespace World.EditorTools
             var go = new GameObject("Tower Lookout");
             go.transform.SetParent(holder, false);              // not under Places: the memory stream switches those off
             var look = go.AddComponent<WorldLookout>();
-            look.deck = Spot(0f, 0f, 110.03f);
-            look.deckSpot = Spot(-6.2f, -6.3f, 110.03f);
+            look.deck = Spot(0f, 0f, ObsDeck + 0.03f);
+            look.deckSpot = Spot(-6.2f, -6.3f, ObsDeck + 0.03f);
             look.hallSpot = Spot(0f, -5.3f, 1.24f);
             look.hallDoor = Spot(0f, -4.8f, 1.24f);
             look.deckYaw = Mathf.Atan2(-look.deck.x, -look.deck.z) * Mathf.Rad2Deg;        // toward the ranch, at the world's middle
@@ -740,12 +741,12 @@ namespace World.EditorTools
                 Ranch.RanchMemory.CheckBegin();
                 Ranch.RanchMemory.CheckStart(look.deck, 1650f, 1450f);
                 // the two towers from the street and the air (B1542)
-                Vector3 foot = look.deck + Vector3.down * 110f, tv = new Vector3(2784f, 34.9f, 3794f);
-                Outside("look-obs", foot + new Vector3(-34f, 2.2f, -118f), foot + new Vector3(0f, 58f, 0f), 62f);
+                Vector3 foot = look.deck + Vector3.down * ObsDeck, tv = new Vector3(2784f, 34.9f, 3794f);
+                Outside("look-obs", foot + new Vector3(-34f, 2.2f, -118f), foot + new Vector3(0f, 100f, 0f), 84f);
                 Outside("look-obs-foot", foot + new Vector3(-9f, 1.9f, -33f), foot + new Vector3(0f, 7f, 0f), 60f);
                 Outside("look-tv", tv + new Vector3(-30f, 2.2f, -118f), tv + new Vector3(0f, 58f, 0f), 62f);
                 Outside("look-tv-foot", tv + new Vector3(-10f, 1.9f, -36f), tv + new Vector3(0f, 9f, 0f), 60f);
-                Outside("look-both", foot + new Vector3(150f, 95f, -190f), (foot + tv) / 2f + Vector3.up * 55f, 50f);
+                Outside("look-both", foot + new Vector3(210f, 150f, -330f), (foot + tv) / 2f + Vector3.up * 85f, 52f);
                 // the rock bluffs round the city from the street, along them and at the corner (B1556)
                 Vector3 On(float x, float z, float up) => new Vector3(x, GroundAt(x, z) + up, z);
                 Outside("bluffs", On(3300f, 4432f, 1.8f), On(3420f, 4470f, 22f), 66f);

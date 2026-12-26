@@ -9,7 +9,7 @@ namespace World
     /// <summary>
     /// The top of the Observation Tower (B1520; user, Dec 25, 2026: "Need to be able to go to top of observation tower
     /// and see much of the world from up there", "Vague looks of the whole world"). The lift in the ticket hall carries
-    /// you to the open deck 110 m up, and back down.
+    /// you to the open deck 212 m up, over every other building in the game, and back down.
     ///
     /// Only the land and buildings near the player are in memory (RanchMemory), so from the deck the far ones are
     /// drawn from a light copy of the whole world, made by the build (WorldVistaData): all the land in its season's
