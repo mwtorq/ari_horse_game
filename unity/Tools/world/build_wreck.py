@@ -739,6 +739,10 @@ def find(p, item, model, at, yaw=0.0, after="", needs="", **pay):
 
 
 def dress(p, model, at, scale, yaw=None):
+    if model == "Kelp":                                    # the dive sites' kelp and corals (Tools/blender/build_dive.py)
+        model, scale = rnd.choice(("DiveKelp1", "DiveKelp2")), scale * 1.5
+    elif model == "Coral":
+        model = rnd.choice(("DiveStaghorn", "DiveBrainCoral", "DiveTableCoral"))
     DRESS.append((p, model, Vector(at), scale, rnd.uniform(0, 360) if yaw is None else yaw))
 
 

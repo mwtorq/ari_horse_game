@@ -35,6 +35,8 @@ namespace Economy.EditorTools
             ("blackpearl", "DiveBlackPearl", 1, 1, 2, 30f),
         };
 
+        static readonly string[] ReefCoral = { "DiveStaghorn", "DiveBrainCoral", "DiveTableCoral" };
+
         static void BuildDiveSites(Transform world)
         {
             var places = world.Find("Places") ?? GameObject.Find("World")?.transform.Find("Places");
@@ -106,17 +108,17 @@ namespace Economy.EditorTools
                         float d = big * 0.9f + 0.7f + 1.1f * (float)rng.NextDouble();
                         float x = mid.x + (float)Math.Cos(a) * d, z = mid.z + (float)Math.Sin(a) * d, y = Ground(x, z);
                         int kind = rng.Next(5);
-                        if (kind < 2) { if (DiveProp("Coral", new Vector3(x, y, z), (float)rng.NextDouble() * 360f, 0.7f + 0.9f * (float)rng.NextDouble(), root, false)) props++; }
-                        else if (kind < 4) { if (DiveProp(kind == 2 ? "MerBoulder1" : "MerBoulder2", new Vector3(x, y - 0.06f, z), (float)rng.NextDouble() * 360f, 0.35f + 0.5f * (float)rng.NextDouble(), root, false)) props++; }
+                        if (kind < 2 || kind == 3) { if (DiveProp(ReefCoral[rng.Next(ReefCoral.Length)], new Vector3(x, y, z), (float)rng.NextDouble() * 360f, 0.7f + 0.9f * (float)rng.NextDouble(), root, false)) props++; }
+                        else if (kind == 2) { if (DiveProp(k % 2 == 0 ? "MerBoulder1" : "MerBoulder2", new Vector3(x, y - 0.06f, z), (float)rng.NextDouble() * 360f, 0.35f + 0.5f * (float)rng.NextDouble(), root, false)) props++; }
                         else if (Kelp(x, y, z)) props++;
                     }
                 }
                 for (int k = 0; k < 18; k++)
                     if (Find(9f, 42f, 1.5f, out Vector3 at) && Kelp(at.x, at.y, at.z)) props++;
 
-                // Kelp (7 to 12 m tall as modeled) is scaled so its tips stay 3 m or more under the surface.
+                // Kelp (up to 8 m tall as modeled) is scaled so its tips stay 3 m or more under the surface.
                 bool Kelp(float x, float y, float z) =>
-                    DiveProp("Kelp", new Vector3(x, y, z), (float)rng.NextDouble() * 360f, Mathf.Min(1.25f, (-y - 3f) / 12f) * (0.65f + 0.35f * (float)rng.NextDouble()), root, false);
+                    DiveProp(rng.Next(2) == 0 ? "DiveKelp1" : "DiveKelp2", new Vector3(x, y, z), (float)rng.NextDouble() * 360f, Mathf.Min(1.5f, (-y - 3f) / 8f) * (0.65f + 0.35f * (float)rng.NextDouble()), root, false);
 
                 int id = DiveIds + i * 100;
                 foreach (var f in DiveFinds)
@@ -167,7 +169,7 @@ namespace Economy.EditorTools
 
         static bool DiveProp(string model, Vector3 at, float yaw, float scale, Transform parent, bool solid)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(WorldPrefabs + model + ".prefab");
+            var prefab = model.StartsWith("Dive") ? Prefab(model) : AssetDatabase.LoadAssetAtPath<GameObject>(WorldPrefabs + model + ".prefab");
             if (prefab == null) { Debug.LogWarning("[Economy] world model missing: " + model); return false; }
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             go.name = model;
@@ -190,6 +192,7 @@ namespace Economy.EditorTools
         {
             var sea = UnityEngine.Object.FindFirstObjectByType<World.WorldSea>();
             if (sea == null) return;
+            terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);      // the scene was reloaded since the build
             void Under(string name, Vector3 eye, Vector3 at, bool gear)
             {
                 string path = Path.Combine(dir, name + ".png");

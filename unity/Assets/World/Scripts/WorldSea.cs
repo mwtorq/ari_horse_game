@@ -240,7 +240,7 @@ namespace World
             float k = Mathf.Clamp01(depth / 25f);
             Color haze = Color.Lerp(hazeShallow, hazeDeep, k);
             RenderSettings.fogColor = haze;
-            RenderSettings.fogDensity = Mathf.Lerp(0.045f, 0.014f, k);       // murkier near the surface chop, clearer deep
+            RenderSettings.fogDensity = Mathf.Lerp(0.030f, 0.012f, k);       // murkier near the surface chop, clearer deep
             if (cam != null && Application.isPlaying && !(depth > -CityRoof && InMerCity(cam.transform.position)))   // in the city itself it is clear
                 RenderSettings.fogDensity = Mathf.Max(RenderSettings.fogDensity, 0.22f * MurkAt(cam.transform.position));
             if (cam != null) cam.backgroundColor = haze;

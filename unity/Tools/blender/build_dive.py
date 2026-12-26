@@ -107,6 +107,12 @@ def textures():
     save("dive_aqua_diff", mix((0.16, 0.62, 0.70), (0.66, 0.95, 0.95), np.clip(f * 0.8 + g * 0.25, 0, 1)))
     # red coral skin: fine pores
     save("dive_redcoral_diff", mix((0.52, 0.03, 0.03), (0.90, 0.20, 0.13), np.clip(f * 0.6 + g * 0.4, 0, 1)))
+    # reef coral skin: rows of small cups, pale at the rims
+    au, av = u * 26, v * 26
+    cu, cv = (au + 0.5 * (np.floor(av) % 2)) % 1 - 0.5, av % 1 - 0.5
+    cup = np.clip(np.hypot(cu, cv) * 2.1, 0, 1) ** 2
+    save("dive_reef_diff", mix((0.56, 0.51, 0.45), (0.97, 0.93, 0.86), np.clip(cup * 0.75 + f * 0.35, 0, 1)))
+    save("dive_reef_nor", normal_of(cup + g * 0.2, 2.2))
     # sand dollar: bone white disc with the five petals (planar map, center 0.5)
     x, y = u - 0.5, v - 0.5
     r, th = np.hypot(x, y) * 2, np.arctan2(y, x)
@@ -161,15 +167,20 @@ def spec(name, base="", normal="", color=(1, 1, 1), smooth=0.2, metal=0.0, cull=
 
 def materials():
     spec("dive_weed", "dive_weed_diff", smooth=0.3, cull="off")
-    spec("dive_shell", "dive_shell_diff", "dive_shell_nor", smooth=0.15)
-    spec("dive_shell_dark", "dive_shell_diff", "dive_shell_nor", (0.34, 0.35, 0.36), 0.25)
-    spec("dive_nacre", "dive_nacre_diff", smooth=0.72)
-    spec("dive_nacre_dark", "dive_nacre_diff", color=(0.55, 0.60, 0.62), smooth=0.72)
+    spec("dive_shell", "dive_shell_diff", "dive_shell_nor", smooth=0.15, cull="off")
+    spec("dive_shell_dark", "dive_shell_diff", "dive_shell_nor", (0.34, 0.35, 0.36), 0.25, cull="off")
+    spec("dive_nacre", "dive_nacre_diff", smooth=0.72, cull="off")
+    spec("dive_nacre_dark", "dive_nacre_diff", color=(0.55, 0.60, 0.62), smooth=0.72, cull="off")
     spec("dive_pearl", "dive_nacre_diff", color=(1.0, 0.97, 0.94), smooth=0.88, emit=0.12)
     spec("dive_blackpearl", "dive_nacre_diff", color=(0.10, 0.13, 0.15), smooth=0.92)
     spec("dive_aqua", "dive_aqua_diff", smooth=0.88, emit=0.25)
     spec("dive_opal", "dive_opal_diff", smooth=0.9, emit=0.12)
-    spec("dive_redcoral", "dive_redcoral_diff", smooth=0.3)
+    spec("dive_redcoral", "dive_redcoral_diff", smooth=0.3, emit=0.45)              # blue water swallows red, so it glows a little
+    spec("dive_reef_ochre", "dive_reef_diff", "dive_reef_nor", (0.86, 0.62, 0.32), 0.12, emit=0.10)
+    spec("dive_reef_violet", "dive_reef_diff", "dive_reef_nor", (0.62, 0.40, 0.66), 0.12, emit=0.12)
+    spec("dive_reef_rose", "dive_reef_diff", "dive_reef_nor", (0.92, 0.45, 0.42), 0.12, emit=0.18)
+    spec("dive_kelp", "dive_weed_diff", color=(1.25, 1.05, 0.62), smooth=0.3, cull="off", emit=0.06)
+    spec("dive_stipe", color=(0.30, 0.27, 0.10), smooth=0.3)
     spec("dive_dollar", "dive_dollar_diff", smooth=0.1)
     spec("dive_gold", "dive_gold_diff", "dive_gold_nor", smooth=0.6, metal=0.8)
     spec("dive_glass_green", color=(0.20, 0.55, 0.40), smooth=0.45, emit=0.05)
@@ -287,6 +298,131 @@ def seaweed():
         grid(bm, P, UV)
         out.append(obj("blade", bm, "dive_weed"))
     return join(out, "DiveSeaweed")
+
+
+def kelp(name, seed):
+    """Giant kelp: four stipes 6 to 8 m tall, with a ruffled blade and a float at every joint, leaning with the water."""
+    r = random.Random(seed)
+    leaves, stems = bmesh.new(), bmesh.new()
+    for q in range(4):
+        a0 = q * 1.7 + r.uniform(0, 1)
+        x0, y0, H, ph = math.cos(a0) * 0.32, math.sin(a0) * 0.32, r.uniform(5.8, 8.0), r.uniform(0, 6.3)
+
+        def at(z):
+            t = z / H
+            return Vector((x0 + 0.95 * t * t + 0.20 * math.sin(z * 0.9 + ph) * t, y0 + 0.30 * t * t + 0.20 * math.cos(z * 0.75 + ph) * t, z - 0.08))
+        P, UV = [], []
+        for k in range(15):
+            z = H * k / 14
+            rad = 0.022 * (1 - 0.55 * k / 14)
+            c = at(z)
+            P.append([c + Vector((math.cos(j / 5 * math.tau) * rad, math.sin(j / 5 * math.tau) * rad, 0)) for j in range(5)])
+            UV.append([(j / 5, z) for j in range(5)])
+        grid(stems, P, UV, wrap=True)
+        z, k = 0.35, 0
+        while z < H:
+            t = z / H
+            a = k * 2.5 + q + r.uniform(-0.5, 0.5)
+            out = Vector((math.cos(a), math.sin(a), 0))
+            side = Vector((-out.y, out.x, 0))
+            Lb, W = r.uniform(0.55, 0.95) * (0.75 + 0.5 * math.sin(math.pi * min(1, t + 0.15))), r.uniform(0.055, 0.085)
+            base = at(z)
+            tw = r.uniform(-0.9, 0.9)
+            P, UV = [], []
+            for i in range(6):
+                e = i / 5
+                c = base + out * (0.05 + Lb * e * 0.86) + Vector((0.12 * e * e, 0, Lb * (0.42 * e - 0.62 * e * e))) + side * 0.05 * math.sin(e * 5 + k)
+                w = W * (math.sin(math.pi * min(1, e * 0.88 + 0.10)) ** 0.65 + 0.03)
+                d = side * math.cos(tw * e) + Vector((0, 0, math.sin(tw * e)))
+                P.append([c + d * w * j + Vector((0, 0, 0.018 * math.sin(e * 19 + j * 2 + k) * abs(j))) for j in (-1, 0, 1)])
+                UV.append([(j / 2 + 0.5, e) for j in (-1, 0, 1)])
+            grid(leaves, P, UV)
+            stems.loops.layers.uv.verify()
+            res = bmesh.ops.create_icosphere(stems, subdivisions=1, radius=0.030)
+            for v in res["verts"]:
+                v.co = base + out * 0.045 + Vector((v.co.x, v.co.y, v.co.z * 1.7))
+            z += r.uniform(0.20, 0.30) * (1.25 - 0.45 * t)
+            k += 1
+    return join([obj("blades", leaves, "dive_kelp"), obj("stems", stems, "dive_stipe")], name)
+
+
+def staghorn():
+    """Branching coral: rounded antlers from one foot."""
+    r = random.Random(41)
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.verify()
+
+    def limb(p, d, length, rad, left):
+        P, UV = [], []
+        s = d.orthogonal().normalized()
+        n = 3 if left else 4
+        for i in range(n):
+            t = i / (n - 1)
+            c = p + d * length * t + Vector((0, 0, 0.10 * length * t * t))
+            q = rad * (1 - 0.28 * t) if left or i < n - 1 else rad * 0.25
+            P.append([c + (s * math.cos(j / 5 * math.tau) + d.cross(s) * math.sin(j / 5 * math.tau)) * q for j in range(5)])
+            UV.append([(j / 5 * 0.5 + 0.1, (t * length + left) * 1.6) for j in range(5)])
+        grid(bm, P, UV, wrap=True)
+        if left:
+            for _ in range(r.randint(2, 3)):
+                v = Vector((d.x + r.uniform(-1, 1), d.y + r.uniform(-1, 1), d.z + r.uniform(0.0, 0.7))).normalized()
+                limb(p + d * length * 0.94 + Vector((0, 0, 0.09 * length)), v, length * r.uniform(0.62, 0.86), rad * 0.74, left - 1)
+    for k in range(6):
+        a = k * 1.05
+        limb(Vector((math.cos(a) * 0.12, math.sin(a) * 0.12, -0.08)), Vector((math.cos(a) * 0.75, math.sin(a) * 0.75, 0.9)).normalized(), 0.30, 0.050, 3)
+    return join([obj("limbs", bm, "dive_reef_ochre"), rock("foot", 0.30, 6)], "DiveStaghorn")
+
+
+def braincoral():
+    """Domes of boulder coral, grown together."""
+    parts = []
+    for k, (x, y, q) in enumerate(((0, 0, 0.42), (0.44, 0.16, 0.26), (-0.32, 0.30, 0.22), (0.12, -0.42, 0.19))):
+        P, UV = [], []
+        for i in range(13):
+            ph = 0.02 + i / 12 * 1.72
+            P.append([Vector((x, y, -0.03)) + Vector((math.sin(ph) * math.cos(j / 26 * math.tau), math.sin(ph) * math.sin(j / 26 * math.tau), math.cos(ph) * 0.80)) * q
+                      * (1 + 0.13 * noise.noise(Vector((math.sin(ph) * math.cos(j / 26 * math.tau) * 1.8, math.sin(ph) * math.sin(j / 26 * math.tau) * 1.8, k * 3 + math.cos(ph))))) for j in range(26)])
+            UV.append([(0.5 + 0.62 * ph * q / 0.42 * math.cos(j / 26 * math.tau), 0.5 + 0.62 * ph * q / 0.42 * math.sin(j / 26 * math.tau)) for j in range(26)])
+        bm = bmesh.new()
+        uv = bm.loops.layers.uv.verify()
+        V = [[bm.verts.new(p) for p in row] for row in P]
+        for i in range(12):
+            for j in range(26):
+                m = (j + 1) % 26
+                f = bm.faces.new((V[i][j], V[i][m], V[i + 1][m], V[i + 1][j]))
+                for l, (a, b) in zip(f.loops, ((i, j), (i, m), (i + 1, m), (i + 1, j))):
+                    l[uv].uv = UV[a][b]
+        parts.append(obj("dome", bm, "dive_reef_rose" if k != 1 else "dive_reef_ochre"))
+    return join(parts, "DiveBrainCoral")
+
+
+def tablecoral():
+    """Tiers of flat, wavy plates on short stalks."""
+    parts = []
+    for k, (x, y, z, q) in enumerate(((0, 0, 0.42, 0.62), (0.34, 0.26, 0.24, 0.40), (-0.36, 0.14, 0.18, 0.36), (0.02, -0.40, 0.14, 0.32))):
+        P, UV = [], []
+        prof = [(0.03, 0.030), (0.35, 0.030), (0.70, 0.055), (0.95, 0.090), (1.0, 0.080), (0.93, 0.060), (0.60, 0.010), (0.22, -0.05), (0.13, -0.18), (0.16, -0.70)]
+        for rr, h in prof:
+            row, uvs = [], []
+            for j in range(30):
+                a = j / 30 * math.tau
+                e = q * rr * (1 + (0.16 * noise.noise(Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, k * 5))) + 0.05 * math.sin(a * 9 + k)) * min(1, rr * 1.4))
+                row.append((x + math.cos(a) * e, y + math.sin(a) * e, z + h * (1 if h > -0.1 else z / 0.6) + 0.05 * q * math.sin(a * 2 + k) * rr))
+                uvs.append((0.5 + e * math.cos(a) * 0.7, 0.5 + e * math.sin(a) * 0.7))
+            P.append(row)
+            UV.append(uvs)
+        bm = bmesh.new()
+        uv = bm.loops.layers.uv.verify()
+        V = [[bm.verts.new(p) for p in row] for row in P]
+        for i in range(len(P) - 1):
+            for j in range(30):
+                m = (j + 1) % 30
+                f = bm.faces.new((V[i][j], V[i][m], V[i + 1][m], V[i + 1][j]))
+                for l, (a, b) in zip(f.loops, ((i, j), (i, m), (i + 1, m), (i + 1, j))):
+                    l[uv].uv = UV[a][b]
+        bm.faces.new(V[0])
+        parts.append(obj("plate", bm, "dive_reef_violet" if k % 2 == 0 else "dive_reef_ochre"))
+    return join(parts, "DiveTableCoral")
 
 
 def valve(inside, material, r=0.17):
@@ -556,6 +692,9 @@ BUOY = buoy()
 for _, o in ITEMS:
     export(o)
 export(BUOY)
+REEF = [kelp("DiveKelp1", 5), kelp("DiveKelp2", 9), staghorn(), braincoral(), tablecoral()]
+for q in REEF:
+    export(q)
 ROPE = rope()
 export(ROPE)
 ROPE.hide_render = True
@@ -563,7 +702,7 @@ json.dump({"materials": SPECS}, open(os.path.join(ASSETS, "Economy", "Art", "div
 
 if ICONS or PREVIEW:
     cam = camera_and_lights((256, 256), True)
-    everything = [o for _, o in ITEMS] + [BUOY]
+    everything = [o for _, o in ITEMS] + [BUOY] + REEF
     if ICONS:
         for name, o in ITEMS:
             for q in everything:
@@ -580,6 +719,8 @@ if ICONS or PREVIEW:
         for k, (_, o) in enumerate(ITEMS):
             o.location = ((k % 5 - 2) * 0.95, -(k // 5) * 1.0, 0)
         BUOY.location = (2.75, 0.5, 0.3)
+        for k, q in enumerate(REEF):
+            q.location = ((k - 1.5) * 2.2, 5.0 if k < 2 else 2.4, 0)
         BUOY.scale = (0.7, 0.7, 0.7)
         bm = bmesh.new()
         bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=6)

@@ -485,7 +485,7 @@
    "model": "DiveCoins",
    "at": [
     -2.7,
-    0.0,
+    0.1425,
     1.2
    ],
    "forward": [
@@ -555,284 +555,284 @@
  ],
  "dress": [
   {
-   "model": "Coral",
+   "model": "DiveStaghorn",
    "at": [
     6.6,
     2.6351,
     -1.3808
    ],
    "scale": 0.9,
-   "yaw": 46.0
+   "yaw": 33.6
   },
   {
-   "model": "Coral",
+   "model": "DiveTableCoral",
    "at": [
     0.2,
     2.9693,
     1.2991
    ],
    "scale": 1.1,
-   "yaw": 353.1
+   "yaw": 257.1
   },
   {
-   "model": "Coral",
+   "model": "DiveTableCoral",
    "at": [
     12.6,
     5.0287,
     -2.3863
    ],
    "scale": 0.9,
-   "yaw": 230.8
+   "yaw": 178.6
   },
   {
-   "model": "Coral",
+   "model": "DiveStaghorn",
    "at": [
     8.4,
     5.5474,
     1.3854
    ],
    "scale": 0.7,
-   "yaw": 346.7
+   "yaw": 320.5
   },
   {
-   "model": "Coral",
+   "model": "DiveTableCoral",
    "at": [
     2.0,
     0.416,
     2.2176
    ],
    "scale": 0.8,
-   "yaw": 178.6
+   "yaw": 63.9
   },
   {
-   "model": "Kelp",
+   "model": "DiveKelp1",
    "at": [
     7.3,
     3.0108,
     1.6961
    ],
-   "scale": 0.22,
-   "yaw": 53.6
+   "scale": 0.33,
+   "yaw": 230.7
   },
   {
-   "model": "Kelp",
+   "model": "DiveKelp2",
    "at": [
     -1.0,
     2.589,
     -1.7778
    ],
-   "scale": 0.26,
-   "yaw": 63.9
+   "scale": 0.39,
+   "yaw": 277.1
   },
   {
-   "model": "Kelp",
+   "model": "DiveKelp1",
    "at": [
     12.9,
     5.4824,
     0.8891
    ],
-   "scale": 0.2,
-   "yaw": 63.9
+   "scale": 0.3,
+   "yaw": 325.2
   },
   {
-   "model": "Coral",
+   "model": "DiveStaghorn",
    "at": [
     -6.6623,
     2.9973,
     -2.4856
    ],
    "scale": 1.0,
-   "yaw": 79.1
+   "yaw": 139.3
   },
   {
-   "model": "Coral",
+   "model": "DiveStaghorn",
    "at": [
     -13.9611,
     4.6858,
     -2.9148
    ],
    "scale": 0.8,
-   "yaw": 193.5
+   "yaw": 76.6
   },
   {
-   "model": "Coral",
+   "model": "DiveTableCoral",
    "at": [
     -9.9636,
     2.7523,
     -3.2772
    ],
    "scale": 0.7,
-   "yaw": 52.9
+   "yaw": 20.4
   },
   {
-   "model": "Kelp",
+   "model": "DiveKelp2",
    "at": [
     -7.4591,
     2.4119,
     0.0455
    ],
-   "scale": 0.24,
-   "yaw": 276.4
+   "scale": 0.36,
+   "yaw": 82.2
   },
   {
-   "model": "Coral",
+   "model": "DiveTableCoral",
    "at": [
     12.5,
     0.0,
     4.9
    ],
    "scale": 2.0,
-   "yaw": 75.4
+   "yaw": 19.4
   },
   {
-   "model": "Coral",
+   "model": "DiveStaghorn",
    "at": [
     8.6,
     0.0,
     -5.3
    ],
    "scale": 1.7,
-   "yaw": 130.3
+   "yaw": 22.6
   },
   {
-   "model": "Coral",
+   "model": "DiveBrainCoral",
    "at": [
     3.0,
     0.0,
     -5.6
    ],
    "scale": 1.4,
-   "yaw": 217.8
+   "yaw": 326.7
   },
   {
-   "model": "Coral",
+   "model": "DiveBrainCoral",
    "at": [
     -4.9,
-    0.0,
+    0.0874,
     -3.9
    ],
    "scale": 1.2,
-   "yaw": 47.1
+   "yaw": 147.1
   },
   {
-   "model": "Coral",
+   "model": "DiveBrainCoral",
    "at": [
     -9.8,
     0.0,
     5.2
    ],
    "scale": 1.6,
-   "yaw": 328.5
+   "yaw": 197.3
   },
   {
-   "model": "Coral",
+   "model": "DiveBrainCoral",
    "at": [
     -15.6,
     0.0,
     -2.4
    ],
    "scale": 1.8,
-   "yaw": 252.2
+   "yaw": 13.7
   },
   {
-   "model": "Coral",
+   "model": "DiveBrainCoral",
    "at": [
     15.2,
     0.0,
     -1.3
    ],
    "scale": 1.6,
-   "yaw": 355.8
+   "yaw": 348.8
   },
   {
-   "model": "Coral",
+   "model": "DiveBrainCoral",
    "at": [
     -0.2,
     0.0,
     6.4
    ],
    "scale": 1.3,
-   "yaw": 19.4
+   "yaw": 268.0
   },
   {
-   "model": "Kelp",
+   "model": "DiveKelp1",
    "at": [
     13.6,
     0.0,
     -4.4
    ],
-   "scale": 0.75,
-   "yaw": 6.7
+   "scale": 1.125,
+   "yaw": 14.7
   },
   {
-   "model": "Kelp",
+   "model": "DiveKelp1",
    "at": [
     10.6,
     0.0,
     6.6
    ],
-   "scale": 0.6,
-   "yaw": 50.5
+   "scale": 0.9,
+   "yaw": 22.9
   },
   {
-   "model": "Kelp",
+   "model": "DiveKelp1",
    "at": [
     -7.8,
     0.0,
     -6.6
    ],
-   "scale": 0.7,
-   "yaw": 326.7
+   "scale": 1.05,
+   "yaw": 205.8
   },
   {
-   "model": "Kelp",
+   "model": "DiveKelp1",
    "at": [
     -14.6,
     0.0,
     4.4
    ],
-   "scale": 0.55,
-   "yaw": 140.5
+   "scale": 0.825,
+   "yaw": 144.8
   },
   {
-   "model": "Kelp",
+   "model": "DiveKelp1",
    "at": [
     5.8,
     0.0,
     -7.2
    ],
-   "scale": 0.55,
-   "yaw": 272.5
+   "scale": 0.825,
+   "yaw": 245.2
   },
   {
-   "model": "Kelp",
+   "model": "DiveKelp2",
    "at": [
     -6.4,
     0.0,
     7.0
    ],
-   "scale": 0.5,
-   "yaw": 197.3
+   "scale": 0.75,
+   "yaw": 330.7
   },
   {
-   "model": "Kelp",
+   "model": "DiveKelp1",
    "at": [
     -16.4,
     0.0,
     -4.4
    ],
-   "scale": 0.6,
-   "yaw": 99.7
+   "scale": 0.9,
+   "yaw": 204.0
   },
   {
-   "model": "Kelp",
+   "model": "DiveKelp2",
    "at": [
     16.2,
     0.0,
     2.3
    ],
-   "scale": 0.7,
-   "yaw": 345.6
+   "scale": 1.05,
+   "yaw": 157.5
   },
   {
    "model": "MerBoulder1",
@@ -842,7 +842,7 @@
     -4.9
    ],
    "scale": 1.0,
-   "yaw": 348.8
+   "yaw": 84.2
   },
   {
    "model": "MerBoulder2",
@@ -852,7 +852,7 @@
     -3.6
    ],
    "scale": 0.6,
-   "yaw": 92.0
+   "yaw": 243.3
   },
   {
    "model": "MerBoulder2",
@@ -862,7 +862,7 @@
     4.6
    ],
    "scale": 0.9,
-   "yaw": 146.0
+   "yaw": 24.5
   },
   {
    "model": "MerBoulder1",
@@ -872,7 +872,7 @@
     -3.4
    ],
    "scale": 1.1,
-   "yaw": 14.7
+   "yaw": 125.9
   },
   {
    "model": "MerBoulder2",
@@ -882,7 +882,7 @@
     -5.2
    ],
    "scale": 0.55,
-   "yaw": 44.0
+   "yaw": 19.8
   },
   {
    "model": "MerBoulder1",
@@ -892,7 +892,7 @@
     4.9
    ],
    "scale": 0.5,
-   "yaw": 70.7
+   "yaw": 74.6
   }
  ],
  "lights": [

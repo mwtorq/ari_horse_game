@@ -26,7 +26,7 @@
    ],
    "smoothness": 0.15,
    "metallic": 0.0,
-   "cull": "back",
+   "cull": "off",
    "alphaClip": 0.0,
    "emission": 0.0
   },
@@ -41,7 +41,7 @@
    ],
    "smoothness": 0.25,
    "metallic": 0.0,
-   "cull": "back",
+   "cull": "off",
    "alphaClip": 0.0,
    "emission": 0.0
   },
@@ -56,7 +56,7 @@
    ],
    "smoothness": 0.72,
    "metallic": 0.0,
-   "cull": "back",
+   "cull": "off",
    "alphaClip": 0.0,
    "emission": 0.0
   },
@@ -71,7 +71,7 @@
    ],
    "smoothness": 0.72,
    "metallic": 0.0,
-   "cull": "back",
+   "cull": "off",
    "alphaClip": 0.0,
    "emission": 0.0
   },
@@ -143,6 +143,81 @@
     1,
     1,
     1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.45
+  },
+  {
+   "name": "dive_reef_ochre",
+   "base": "Economy/Art/Textures/dive_reef_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_reef_nor.jpg",
+   "color": [
+    0.86,
+    0.62,
+    0.32
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.1
+  },
+  {
+   "name": "dive_reef_violet",
+   "base": "Economy/Art/Textures/dive_reef_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_reef_nor.jpg",
+   "color": [
+    0.62,
+    0.4,
+    0.66
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.12
+  },
+  {
+   "name": "dive_reef_rose",
+   "base": "Economy/Art/Textures/dive_reef_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_reef_nor.jpg",
+   "color": [
+    0.92,
+    0.45,
+    0.42
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.18
+  },
+  {
+   "name": "dive_kelp",
+   "base": "Economy/Art/Textures/dive_weed_diff.jpg",
+   "normal": "",
+   "color": [
+    1.25,
+    1.05,
+    0.62
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "emission": 0.06
+  },
+  {
+   "name": "dive_stipe",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.3,
+    0.27,
+    0.1
    ],
    "smoothness": 0.3,
    "metallic": 0.0,
