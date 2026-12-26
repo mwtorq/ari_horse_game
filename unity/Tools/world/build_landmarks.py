@@ -270,6 +270,7 @@ TREE_KINDS = ("TreeA", "TreeB", "TreeC", "TreeFarA", "TreeFarB", "PineA", "PineB
 
 
 NIGHT = {}
+CLEAR = {}                                                               # half width and depth a landmark keeps clear of the park's trees
 
 
 def night_lamp(x, y, z, head, halo=True):
@@ -8466,122 +8467,387 @@ def lm_university_in(m):
     return 134, 134, 43.0
 
 
+def stripe_flag(m, x, y, h, colors, z=0.0, yaw=0.0, w=2.6, d=1.6):
+    """A tapered flagpole with a gilt ball and a three-striped flag rippling in the breeze (B1555)."""
+    m.cyl("t_stone", (x, y, z), 0.45, 0.35, sides=8)
+    m.cyl("t_white", (x, y, z + 0.3), 0.085, h, sides=12, r1=0.05)
+    ball(m, "g_gold", x, y, z + h + 0.4, 0.13, sides=10)
+    c, s = math.cos(yaw), math.sin(yaw)
+    top, n = z + h + 0.15, 12
+    for b, col in enumerate(colors):
+        slot = m.slot(col)
+        for flip in (0.0, 0.012):
+            rows = []
+            for k in range(n + 1):
+                t = k / n
+                u, v = 0.07 + w * t, 0.16 * t * math.sin(t * 9.0)
+                rows.append([m.bm.verts.new((x + u * c - (v + flip) * s, y + u * s + (v + flip) * c, top - (b + e) * d / 3 - 0.18 * t * t)) for e in (0, 1)])
+            for a, q in zip(rows, rows[1:]):
+                f = m.bm.faces.new((a[0], a[1], q[1], q[0]) if not flip else (a[0], q[0], q[1], a[1]))
+                f.material_index = slot
+                f.smooth = True
+                f.normal_update()
+
+
+def parterre(m, x, y, w, d, z, seed=0):
+    """A formal bed: a clipped hedge round four triangles of flowers, crossed by two low hedges with a clipped ball in
+    the middle (B1555)."""
+    import random
+    rr = random.Random(seed)
+    m.box("g_soil", (x, y, z + 0.03), (w, d, 0.1))
+    for s in (-1, 1):
+        m.box("t_lawn", (x, y + s * d / 2, z + 0.24), (w + 0.5, 0.5, 0.52))
+        m.box("t_lawn", (x + s * w / 2, y, z + 0.24), (0.5, d - 0.5, 0.52))
+        L, a = math.hypot(w, d) - 1.0, math.atan2(d, w) * s
+        m.box("t_lawn", (x, y, z + 0.2 + 0.004 * s), (L, 0.4, 0.44), rot=(0, 0, a))
+        for t in (-1, 1):
+            ball(m, "t_moss", x + s * w / 2, y + t * d / 2, z + 0.72, 0.42, sides=14)
+    m.cyl("t_wood_old", (x, y, z), 0.09, 0.9, sides=8)
+    ball(m, "t_moss", x, y, z + 1.15, 0.6, sides=16)
+    tones = (("t_red", "g_orange"), ("t_white", "g_gold"), ("t_plaster_rose", "t_white"), ("t_blue", "t_white"))
+    for t, (u, v, l) in enumerate(((w / 2, 0, d), (-w / 2, 0, d), (0, d / 2, w), (0, -d / 2, w))):     # low leaves filling each triangle
+        base = [(x + u * 0.94 + (0 if u else e * l * 0.44), y + v * 0.94 + (0 if v else e * l * 0.44)) for e in (-1, 1)]
+        tri = base + [(x + u * 0.12, y + v * 0.12)]
+        if (tri[1][0] - tri[0][0]) * (tri[2][1] - tri[0][1]) - (tri[1][1] - tri[0][1]) * (tri[2][0] - tri[0][0]) < 0:
+            tri = tri[::-1]
+        f = m.bm.faces.new([m.bm.verts.new((px, py, z + 0.2)) for px, py in tri])
+        f.material_index = m.slot("t_lawn")
+        f.normal_update()
+    nx, ny = int(w / 0.2), int(d / 0.2)
+    for i in range(1, nx):
+        for j in range(1, ny):
+            u, v = -w / 2 + (i + rr.uniform(-0.4, 0.4)) * w / nx, -d / 2 + (j + rr.uniform(-0.4, 0.4)) * d / ny
+            e = abs(u) / (w / 2) - abs(v) / (d / 2)
+            if abs(e) < 0.12 or max(abs(u) / (w / 2), abs(v) / (d / 2)) > 0.93:
+                continue
+            q = (0 if u > 0 else 1) if e > 0 else (2 if v > 0 else 3)
+            h, r, a = z + rr.uniform(0.24, 0.33), rr.uniform(0.045, 0.075), rr.uniform(0, 6.28)
+            tone = m.slot("g_leaf" if rr.random() < 0.3 else tones[q][abs(e) > 0.5])
+            mid = m.bm.verts.new((x + u, y + v, h - 0.03))                                  # a small open flower, seen from above
+            rim = [m.bm.verts.new((x + u + r * math.cos(a + k * 1.2566), y + v + r * math.sin(a + k * 1.2566), h)) for k in range(5)]
+            for k in range(5):
+                f = m.bm.faces.new((mid, rim[k], rim[(k + 1) % 5]))
+                f.material_index = tone
+                f.normal_update()
+
+
+def bloom(m, x, y, z, h, mat, turn=0.0):
+    """One flower up close: a tuft of leaves, a stem and a cup of six petals round a gold eye (B1555)."""
+    leaves(m, x, y, z, 0.22, ((4, 58, 1.0),), turn=turn, wide=0.17)
+    m.cyl("g_leaf", (x, y, z), 0.012, h, sides=5)
+    sl = m.slot(mat)
+    for q in range(6):
+        a = math.radians(turn + 60 * q)
+        c, s = math.cos(a), math.sin(a)
+        for up in (0, 1):
+            p = [m.bm.verts.new((x + r * c - w * s, y + r * s + w * c, z + h + k + 0.002 * up)) for r, w, k in ((0.01, 0.0, 0.0), (0.06, -0.032, 0.03), (0.1, 0.0, 0.035), (0.06, 0.032, 0.03))]
+            f = m.bm.faces.new(p if up else p[::-1])
+            f.material_index = sl
+            f.normal_update()
+    m.cyl("g_gold" if mat != "g_gold" else "t_wood_old", (x, y, z + h), 0.022, 0.025, sides=6)
+
+
+def round_bed(m, x, y, z, r, seed, palm):
+    """A raised round bed in the palm house: a stone curb, one tall palm, ferns and flowers under it (B1555)."""
+    import random
+    rr = random.Random(seed)
+    annulus(m, "t_ashlar", x, y, r - 0.22, r, z, z + 0.5, n=24)
+    m.cyl("g_soil", (x, y, z), r - 0.2, 0.4, sides=24)
+    palm_tree(m, x, y, z + 0.4, palm, 2.3, turn=seed * 1.3)
+    for k in range(6):
+        a = 2 * math.pi * k / 6 + seed
+        leaves(m, x + math.cos(a) * r * 0.55, y + math.sin(a) * r * 0.55, z + 0.4, rr.uniform(0.7, 1.0), ((6, 45, 1.0), (4, 72, 0.9)), turn=k * 40.0)
+    for k in range(14):
+        a = 2 * math.pi * (k + 0.5) / 14
+        px, py = x + math.cos(a) * r * 0.8, y + math.sin(a) * r * 0.8
+        bloom(m, px, py, z + 0.4, 0.28, ("t_red", "t_white", "g_gold", "t_plaster_rose")[(k + seed) % 4], k * 50.0)
+
+
 @landmark("LmConservatory", "Botanic Garden")
 def lm_conservatory_in(m):
-    m.box("t_stone", (0, 0, 0.5), (24, 24, 1.0))
-    _SDOME(m, "t_pane", (0, 0, 1.0), 11.0, 13.0, 0.08, segs=24, rings=8)
-    for k in range(12):                                            # iron ribs
-        a = 2 * math.pi * k / 12
-        pts = [(11.05 * math.cos(t) * math.cos(a), 11.05 * math.cos(t) * math.sin(a), 1.0 + 13.05 * math.sin(t)) for t in [i * math.pi / 16 for i in range(9)]]
-        for p0, p1 in zip(pts, pts[1:]):
-            m.beam("t_iron", p0, p1, 0.18)
-    for k in range(6):                                             # palms under the dome
-        a = k * 1.05
-        px, py = math.cos(a) * 5.5, math.sin(a) * 5.5
-        m.cyl("t_wood_old", (px, py, 1.0), 0.25, 5.5, sides=8, r1=0.18)
-        for q in range(6):
-            b = q * 1.05
-            m.beam("g_leaf", (px, py, 6.5), (px + math.cos(b) * 2.0, py + math.sin(b) * 2.0, 5.6), 0.3, 0.05)
+    """A Victorian glasshouse in its garden (B1555): a palm house under a white-ribbed glass dome you can walk into, a
+    greenhouse wing on each side, and in front lawns, gravel walks and two flower parterres behind clipped hedges."""
+    quick_mesh(m)
+    import random
+    rr = random.Random(1557)
+    # the garden
+    m.box("t_lawn", (0, 0, 0.0), (59.4, 59.4, 0.08))
+    m.box("t_gravel", (0, -21.3, 0.03), (5.0, 16.6, 0.06))
+    m.box("t_gravel", (0, -10.0, 0.031), (56.0, 3.4, 0.06))
+    annulus(m, "t_gravel", 0, 0, 11.5, 14.9, 0.0, 0.064)
+    for s in (-1, 1):
+        parterre(m, s * 11.6, -20.8, 14.0, 9.6, 0.04, seed=s + 3)
+        m.box("t_lawn", (s * 16.5, -28.9, 0.5), (25.8, 0.88, 1.0))                       # the hedge along the street
+        m.box("t_ashlar", (s * 3.3, -28.9, 1.5), (0.9, 0.9, 3.0))
+        m.box("t_trim", (s * 3.3, -28.9, 3.08), (1.2, 1.2, 0.18))
+        ball(m, "t_ashlar", s * 3.3, -28.9, 3.5, 0.36, sides=16)
+        m.beam("t_iron", (s * 2.9, -28.9, 3.0), (s * 1.6, -28.9, 3.75), 0.08)
+        m.beam("t_iron", (s * 1.6, -28.9, 3.75), (0, -28.9, 4.0), 0.08)
+        for y in (-16.6, -25.4):
+            college_lamp(m, s * 3.0, y, 0.05)
+        benches(m, s * 3.1, -20.9, 0.05, 1, axis='y')
+        for y in (-14.4, -23.0):
+            shade_tree(s * 25.4, y, "TreeA", 0.5, rr.uniform(0, 360))
+        for x, y, k in ((26.0, 12.5, "TreeB"), (26.0, 24.5, "TreeA"), (17.0, 17.0, "TreeC"), (15.5, 26.0, "TreeA"), (6.5, 23.5, "TreeB")):
+            shade_tree(s * x, y, k, rr.uniform(0.55, 0.72), rr.uniform(0, 360))
+        for k in range(6):                                                              # shrubs along the back of the wings
+            sweep(m, "t_moss", [((s * (13.5 + k * 3.0), 8.2, -0.1), 0, 0), ((s * (13.5 + k * 3.0), 8.2, 0.2), 0.75, 0.6), ((s * (13.5 + k * 3.0), 8.2, 0.8), 0.7, 0.6), ((s * (13.5 + k * 3.0), 8.2, 1.25), 0, 0)], 10)
+    m.box("t_beam_dark", (0, -28.95, 3.4), (4.6, 0.1, 0.62))
+    text(m, "BOTANIC GARDEN", 0, -29.01, 3.4, 0.36, "g_gold", depth=0.03)
+    # the palm house: a stone drum, a white iron cage and curved glass, open at the front
+    m.cyl("t_ashlar", (0, 0, 0), 12.0, 0.92, sides=48)
+    m.cyl("t_trim", (0, 0, 0.92), 12.12, 0.08, sides=48)
+    m.cyl("c_pave", (0, 0, 1.0), 10.9, 0.012, sides=48)
+    lobby_steps(m, 0, -11.75, 4.0, 1.0, mat="t_ashlar")
+    A = lambda i: -math.pi / 2 + math.radians(7.5) * i
+    T = lambda j: math.radians(7.5) * j
+    def on(i, j, k=1.0):
+        return (11.0 * k * math.cos(T(j)) * math.cos(A(i)), 11.0 * k * math.cos(T(j)) * math.sin(A(i)), 1.0 + 13.0 * k * math.sin(T(j)))
+    slot = m.slot("t_pane")
+    for k in (1.0, 0.994):
+        V = [[m.bm.verts.new(on(i, j, k)) for i in range(48)] for j in range(12)] + [[m.bm.verts.new((0, 0, 1.0 + 13.0 * k))]]
+        for j in range(12):
+            for i in range(48):
+                if j < 2 and i in (47, 0):                                              # the way in
+                    continue
+                q = [V[j][i], V[j][(i + 1) % 48]] + ([V[12][0]] if j == 11 else [V[j + 1][(i + 1) % 48], V[j + 1][i]])
+                f = m.bm.faces.new(q if k == 1.0 else q[::-1])
+                f.material_index = slot
+                f.smooth = True
+                f.normal_update()
+    for i in range(1, 48, 2):                                                           # ribs, heavier every third
+        r_ = 0.17 if i % 6 == 1 else 0.09
+        for j in range(12 if i % 6 == 1 else 10):
+            m.beam("t_white", on(i, j), on(i, j + 1), r_)
+    for j in (0, 2, 4, 6, 8, 10):
+        for i in range(48):
+            if j == 0 and i in (47, 0):
+                continue
+            m.beam("t_white", on(i, j), on(i + 1, j), 0.16 if j in (0, 10) else 0.09)
+    m.cyl("t_white", (0, 0, 13.7), 1.5, 0.5, sides=16)                                 # a little lantern on the crown
+    m.cyl("t_pane", (0, 0, 14.2), 1.2, 1.2, sides=16)
+    for k in range(8):
+        a = math.pi * k / 4
+        m.box("t_white", (1.22 * math.cos(a), 1.22 * math.sin(a), 14.8), (0.1, 0.1, 1.2))
+    m.cyl("t_white", (0, 0, 15.4), 1.5, 0.12, sides=16)
+    m.cyl("t_roof_green", (0, 0, 15.52), 1.45, 0.9, sides=16, r1=0.1)
+    ball(m, "g_gold", 0, 0, 16.6, 0.22, sides=12)
+    for s in (-1, 1):                                                                   # the door's white porch
+        m.box("t_white", (s * 1.62, -11.3, 2.75), (0.26, 0.9, 3.5))
+        tilt = math.atan2(1.0, 2.0)
+        m.box("t_white", (s * 1.0, -11.3, 4.98), (2.36, 1.1, 0.12), rot=(0, s * tilt, 0))
+    m.box("t_white", (0, -11.3, 4.42), (3.5, 0.9, 0.2))
+    m.prism("t_pane", [(-1.7, 4.5), (1.7, 4.5), (0, 5.35)], 'y', -11.6, -11.5)
+    for k in range(6):
+        a = math.pi / 3 * k
+        round_bed(m, 7.5 * math.cos(a), 7.5 * math.sin(a), 1.0, 1.9, k + 1, 5.2 + 0.7 * (k % 3))
+    annulus(m, "t_ashlar", 0, 0, 2.0, 2.4, 1.0, 1.55, n=36)                            # a lily pool with a stone urn
+    m.cyl("t_water", (0, 0, 1.0), 2.02, 0.42, sides=36)
+    smooth_lathe(m, "t_ashlar", [((0, 0, 1.0), 0.5), ((0, 0, 1.6), 0.42), ((0, 0, 1.75), 0.2), ((0, 0, 2.2), 0.16), ((0, 0, 2.4), 0.4), ((0, 0, 2.62), 0.85), ((0, 0, 2.7), 0.88), ((0, 0, 2.7), 0.76), ((0, 0, 2.55), 0.1)], sides=24)
+    m.cyl("t_water", (0, 0, 2.55), 0.78, 0.09, sides=24)
+    for k in range(9):
+        a, q = k * 2.4, 0.9 + 0.8 * ((k * 0.37) % 1)
+        m.cyl("g_leaf", (q * math.cos(a), q * math.sin(a), 1.42), 0.24, 0.015, sides=12)
+        if k % 3 == 0:
+            leaves(m, q * math.cos(a), q * math.sin(a), 1.43, 0.16, ((7, 50, 1.0),), wide=0.3)
+            m.cyl("t_plaster_rose", (q * math.cos(a), q * math.sin(a), 1.43), 0.03, 0.12, sides=8, r1=0.1)
+    benches(m, 0, 4.7, 1.012, 1)
+    for s in (-1, 1):
+        benches(m, s * 4.4, 0, 1.012, 1, axis='y')
     # the two glass wings are greenhouses you walk into (B760): beds of plants, a lily pond, benches, potting tables
+    FL = ("t_red", "g_gold", "t_plaster_rose", "t_white", "g_orange", "t_blue")
     for sx in (-1, 1):
         x = sx * 21
-        m.box("t_stone", (x, 0, 0.4), (18, 12, 0.8))
-        lobby_steps(m, x, -6.0, 3.2, 0.8, mat="t_stone")                   # up to each wing's door (B1073)
+        m.box("t_ashlar", (x, 0, 0.38), (18, 12, 0.76))
+        lobby_steps(m, x, -6.0, 3.2, 0.8, mat="t_ashlar")                  # up to each wing's door (B1073)
         hall(m, "LmConservatory", 18, 12, 0.8, 6.0, [(0.0, 2.4, 3.0)], outer="t_pane", inner="t_pane", floor="c_pave",
-             ceil=None, T=0.08, cx=x, door_frame="t_iron", base="t_stone", lamps=[(x, 0, 4.5)])
+             ceil=None, T=0.08, cx=x, door_frame="t_white", base="t_ashlar", lamps=[(x, 0, 4.5)])
         _P(m, "t_pane", (x, 0, 6.8), 18, 12, 3.5)
-        _P(m, "t_pane", (x, 0, 6.79), 17.9, 11.9, 3.48)
-        for k in range(7):
-            if k != 3:                                                     # B1452: no post in the doorway
-                m.box("t_iron", (x - 9 + 3 * k, -6.05, 3.8), (0.15, 0.15, 6.0))
-            m.box("t_iron", (x - 9 + 3 * k, 6.05, 3.8), (0.15, 0.15, 6.0))
-        m.box("t_iron", (x, 0, 6.85), (18.2, 0.15, 0.15))
+        # a stone knee wall outside the glass, and the white iron frame
+        for s in (-1, 1):
+            m.box("t_ashlar", (x + s * 9.1, 0, 0.7), (0.24, 12.38, 1.4))
+            m.box("t_trim", (x + s * 9.1, 0, 1.44), (0.34, 12.48, 0.1))
+            if s > 0:
+                m.box("t_ashlar", (x, 6.1, 0.7), (18.4, 0.24, 1.4))
+                m.box("t_trim", (x, 6.1, 1.44), (18.5, 0.34, 0.1))
+            m.box("t_ashlar", (x + s * 5.3, -6.1, 0.7), (7.8, 0.24, 1.4))
+            m.box("t_trim", (x + s * 5.3, -6.1, 1.44), (7.9, 0.34, 0.1))
+            for k in range(13):                                             # glazing bars, one heavier at each bay
+                u = -9 + 1.5 * k
+                if s < 0 and abs(u) < 1.3:                                  # B1452: no post in the doorway
+                    m.box("t_white", (x + u, s * 6.06, 5.35), (0.07, 0.1, 2.9))
+                    continue
+                big = 0.16 if k % 2 == 0 else 0.07
+                m.box("t_white", (x + u, s * 6.06, 4.1), (big, 0.1 if k % 2 else 0.16, 5.4))
+            for zz, t_ in ((3.9, 0.07), (5.4, 0.07), (6.8, 0.2)):
+                m.box("t_white", (x, s * 6.06, zz), (18.2, 0.12 if t_ < 0.1 else 0.22, t_))
+            for k in range(9):
+                v = -6 + 1.5 * k
+                m.box("t_white", (x + s * 9.06, v, 4.1), (0.1, 0.16 if k % 2 == 0 else 0.07, 5.4))
+                if 0 < k < 8:
+                    m.beam("t_white", (x + s * 9.04, v, 6.8), (x + s * 9.04, v, 6.8 + 3.5 * (1 - abs(v) / 6)), 0.07)
+            for zz, t_ in ((3.9, 0.07), (5.4, 0.07), (6.8, 0.2)):
+                m.box("t_white", (x + s * 9.06, 0, zz), (0.12, 12.2, t_))
+            for k in range(13):
+                m.beam("t_white", (x - 9 + 1.5 * k, s * 6.04, 6.86), (x - 9 + 1.5 * k, 0, 10.36), 0.15 if k % 2 == 0 else 0.07)
+            m.beam("t_white", (x - 9, s * 3.0, 8.61), (x + 9, s * 3.0, 8.61), 0.08)
+        m.box("t_white", (x, 0, 10.4), (18.3, 0.24, 0.2))
+        for k in range(37):                                                 # the ridge's iron cresting
+            m.cyl("t_white", (x - 9 + 0.5 * k, 0, 10.5), 0.035, 0.36 if k % 4 else 0.6, sides=5, r1=0.01)
         for k in range(3):
             bx = x - 6.0 + k * 6.0
             m.box("t_wood_old", (bx, 3.6, 1.1), (4.0, 3.0, 0.6))
             m.box("g_soil", (bx, 3.6, 1.42), (3.8, 2.8, 0.04))
             for q in range(6):
-                fronds(m, bx - 1.5 + q * 0.6, 3.6 + (q % 2) * 0.8 - 0.4, 1.44, 0.7 + 0.25 * ((q + k) % 3),
-                       mats=(("g_leaf", "t_green"), ("t_green", "g_leaf"), ("g_leaf",))[(q + k) % 3], turn=q * 17.0)
-            m.cyl("t_wood_old", (bx, 4.4, 1.42), 0.14, 2.6, sides=10, r1=0.1)            # a palm over each bed
-            fronds(m, bx, 4.4, 4.0, 2.2, tiers=((8, 105, 0.9), (8, 78, 1.0), (6, 48, 0.9)), turn=k * 31.0)
+                leaves(m, bx - 1.5 + q * 0.6, 3.6 + (q % 2) * 0.8 - 0.4, 1.44, 0.75 + 0.2 * ((q + k) % 3), ((6, 42, 1.0), (5, 70, 0.95)), turn=q * 17.0)
+            palm_tree(m, bx, 4.3, 1.42, 2.9, 1.7, turn=k * 1.7 + sx)        # a young palm over each bed
+            for q in range(10):
+                fx, fy = bx - 1.8 + q * 0.4, 2.4 + (q % 2) * 0.17
+                bloom(m, fx, fy, 1.42, 0.3, FL[(q + k) % 6], q * 40.0)
+            m.box("t_white", (bx, 2.05, 1.5), (0.4, 0.02, 0.18), rot=(math.radians(-30), 0, 0))
         if sx < 0:
-            m.cyl("t_stone", (x, -2.5, 0.8), 2.4, 0.5, sides=20)
-            m.cyl("t_water", (x, -2.5, 1.27), 2.2, 0.045, sides=20)   # top 1.315, above the rim top (was coplanar: z-fight)
-            for q in range(5):
-                m.cyl("g_leaf", (x - 1.2 + q * 0.6, -2.5 + (q % 2) * 0.6, 1.31), 0.3, 0.02, sides=10)
+            annulus(m, "t_ashlar", x, -2.5, 2.1, 2.45, 0.8, 1.32, n=36)
+            m.cyl("t_water", (x, -2.5, 0.8), 2.12, 0.42, sides=36)
+            for q in range(7):
+                a, u = q * 2.4, 0.7 + 1.1 * ((q * 0.37) % 1)
+                m.cyl("g_leaf", (x + u * math.cos(a), -2.5 + u * math.sin(a), 1.22), 0.27, 0.015, sides=12)
+                if q % 2 == 0:
+                    m.cyl("t_plaster_rose", (x + u * math.cos(a), -2.5 + u * math.sin(a), 1.235), 0.04, 0.11, sides=9, r1=0.11)
         else:
             for q in range(2):
                 table(m, x - 3.0 + q * 6.0, -3.0, 0.8, w=2.4, d=0.9, top="t_wood_old", legs="t_wood_old")
                 for r in range(5):
-                    m.cyl("g_clay", (x - 3.9 + q * 6.0 + r * 0.45, -3.0, 1.55), 0.12, 0.18, sides=8, r1=0.09)
-        benches(m, x - 1.1, -4.6, 0.8, 1)
-        # realism pass: flowers in the beds, hanging baskets, ferns in pots along the glass, labels, a watering can
-        FL = ("t_red", "g_gold", "t_plaster_rose", "t_white", "g_orange", "t_blue")
-        for k in range(3):
-            bx = x - 6.0 + k * 6.0
-            for q in range(10):
-                m.cyl(FL[(q + k) % 6], (bx - 1.8 + q * 0.4, 2.45 + (q % 2) * 0.15, 1.45), 0.13, 0.3, sides=8, r1=0.18)
-            m.box("t_white", (bx, 2.05, 1.5), (0.4, 0.02, 0.18), rot=(math.radians(-30), 0, 0))
-        for q in range(4):
+                    px = x - 3.9 + q * 6.0 + r * 0.45
+                    m.cyl("g_clay", (px, -3.0, 1.55), 0.09, 0.18, sides=12, r1=0.12)
+                    leaves(m, px, -3.0, 1.7, 0.24, ((6, 55, 1.0),), turn=r * 25.0)
+        benches(m, x - 3.1, -4.9, 0.8, 1)
+        for q in range(4):                                                  # hanging baskets
             hx = x - 6.0 + q * 4.0
-            m.beam("t_iron", (hx, 0, 6.8), (hx, 0, 5.4), 0.015)
-            m.cyl("t_wood_old", (hx, 0, 5.0), 0.35, 0.35, sides=10, r1=0.25)
-            fronds(m, hx, 0, 5.3, 0.6, tiers=((9, 115, 0.9), (8, 80, 0.8), (5, 35, 0.7)), turn=q * 20.0)
-            for r in range(4):
-                a_ = r * 1.57
-                m.beam("g_leaf", (hx, 0, 5.2), (hx + math.cos(a_) * 0.5, math.sin(a_) * 0.5, 4.5), 0.06, 0.02)
+            m.beam("t_iron", (hx, 0, 10.3), (hx, 0, 5.4), 0.015)
+            m.cyl("t_wood_old", (hx, 0, 5.0), 0.22, 0.35, sides=14, r1=0.36)
+            leaves(m, hx, 0, 5.32, 0.75, ((9, 8, 1.0), (7, 40, 0.9), (5, 70, 0.7)), turn=q * 20.0)
         for q in range(5):
             fx = x - 8.0 + q * 4.0
             if abs(fx - x) < 1.6:
                 continue
-            m.cyl("g_clay", (fx, -5.5, 0.8), 0.35, 0.5, sides=10, r1=0.42)
-            for r in range(6):
-                a_ = r * 1.05
-                m.beam("t_green", (fx, -5.5, 1.3), (fx + math.cos(a_) * 0.7, -5.5 + math.sin(a_) * 0.4, 2.0), 0.08, 0.02)
-        m.cyl("t_green", (x + 7.5, -1.0, 0.8), 0.18, 0.3, sides=10)
+            m.cyl("g_clay", (fx, -5.45, 0.8), 0.27, 0.5, sides=14, r1=0.36)
+            leaves(m, fx, -5.45, 1.28, 0.7, ((7, 45, 1.0), (5, 72, 1.0)), turn=q * 31.0)
+        m.cyl("t_green", (x + 7.5, -1.0, 0.8), 0.18, 0.3, sides=12)         # a watering can
         m.beam("t_green", (x + 7.5, -1.0, 1.0), (x + 7.9, -1.0, 1.15), 0.03)
-    m.cyl("t_iron", (0, 0, 14.0), 0.5, 2.0, sides=8, r1=0.1)
-    return 60, 24, 16.0
-
-
+    CLEAR["LmConservatory"] = (30.0, 30.0)                                  # the park's own trees grew through the glass
+    return 60, 24, 16.8
 
 
 @landmark("LmMonument", "Liberty Monument")
 def lm_monument_in(m):
+    """A sandstone obelisk with a gilded tip on a panelled base (B1555), in a square of lawns, trees, flags and flowers;
+    a memorial room inside the base (B760)."""
+    quick_mesh(m)
     m.box("t_cobble", (0, 0, 0.05), (44, 44, 0.1))
+    for s in (-1, 1):
+        m.box("c_pave", (s * 15.3, 0, 0.055), (13.2, 5.0, 0.11))            # smooth walks up to the steps
+        m.box("c_pave", (0, s * 15.3, 0.055), (5.0, 13.2, 0.11))
+        for t in (-1, 1):
+            x, y = s * 14.4, t * 14.4
+            m.box("t_ashlar", (x, y, 0.14), (12.4, 12.4, 0.28))
+            m.box("t_lawn", (x, y, 0.16), (11.8, 11.8, 0.28))
+            shade_tree(x + s * 2.6, y + t * 2.6, ("TreeA", "TreeC")[s * t > 0], 0.62, 40.0 * s + 77.0 * t)
+            annulus(m, "t_ashlar", x - s * 2.9, y - t * 2.9, 1.65, 1.95, 0.28, 0.56, n=28)
+            m.cyl("g_soil", (x - s * 2.9, y - t * 2.9, 0.28), 1.67, 0.2, sides=28)
+            flower_bed(m, x - s * 2.9, y - t * 2.9, 0.5, 1.6, seed=5 + s + 2 * t)
+            stripe_flag(m, s * 4.2, t * 11.6, 9.0, (("t_blue", "t_white", "t_plaster_ochre"), ("t_green", "t_white", "t_plaster_ochre"))[s * t > 0], z=0.1, yaw=0.35)
+            # a stone pedestal at each corner of the steps with a bronze bowl of light
+            px, py = s * 6.6, t * 6.6
+            m.box("t_ashlar", (px, py, 0.95), (1.1, 1.1, 1.9))
+            m.box("t_trim", (px, py, 1.95), (1.35, 1.35, 0.14))
+            smooth_lathe(m, "g_gold", [((px, py, 2.02), 0.3), ((px, py, 2.12), 0.12), ((px, py, 2.3), 0.16), ((px, py, 2.55), 0.5), ((px, py, 2.62), 0.55), ((px, py, 2.62), 0.46), ((px, py, 2.5), 0.02)], sides=20)
+            ball(m, "lamp_bulb", px, py, 2.72, 0.34, sides=16)
+            night_lamp(px + s * 0.6, py + t * 0.6, 0.1, 2.9)
+        benches(m, s * 11.0, -3.1, 0.11, 2, gap=2.6 * s)
+        benches(m, s * 11.0, 3.1, 0.11, 2, gap=2.6 * s)
     for k in range(3):
-        m.box("t_stone", (0, 0, 0.4 * k + 0.2), (16 - 3 * k, 16 - 3 * k, 0.4))
-    lobby_steps(m, 0, -5.0, 3.0, 1.2, mat="t_stone")                      # the tiers are 0.4 m: steps up to the door
-    # a memorial room inside the base (B760): walk in through the bronze-framed door, plaques, a flame, a book
-    x0, x1, y0, y1 = hall(m, "LmMonument", 8.0, 8.0, 1.2, 4.0, [(0.0, 1.8, 2.6)], outer="t_plaster", inner="t_plaster",
+        m.box("t_ashlar", (0, 0, 0.4 * k + 0.2), (16 - 3 * k, 16 - 3 * k, 0.4))
+        m.box("t_trim", (0, 0, 0.4 * k + 0.37), (16.12 - 3 * k, 16.12 - 3 * k, 0.05))
+    lobby_steps(m, 0, -5.0, 3.0, 1.2, mat="t_ashlar")                     # the tiers are 0.4 m: steps up to the door
+    x0, x1, y0, y1 = hall(m, "LmMonument", 8.0, 8.0, 1.2, 4.0, [(0.0, 1.8, 2.6)], outer="t_ashlar", inner="t_plaster",
                           floor="t_stone", ceil="t_ceiling", T=0.5, top=0.6, door_frame="g_gold",
                           lamps=[(0, 0, 3.6)])
-    m.cyl("t_plaster", (0, 0, 5.8), 2.6, 36, sides=4, r1=1.4, rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
-    m.cyl("t_plaster", (0, 0, 41.8), 1.0, 2.6, sides=4, r1=0.02, rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
-    m.box("t_sign", (0, -4.07, 4.6), (3.6, 0.06, 0.8))
+    # the base outside: plinth, corner piers, a frieze and a stepped cornice
+    for s in (-1, 1):
+        for t in (-1, 1):
+            m.box("t_ashlar", (s * 3.65, t * 3.65, 3.2), (1.0, 1.0, 4.0))
+        m.box("t_ashlar", (s * 4.12, 0, 1.45), (0.27, 8.3, 0.5))
+        m.box("t_ashlar", (s * 2.6, -4.12, 1.45), (3.1, 0.28, 0.5))
+        m.box("t_trim", (s * 1.12, -4.1, 2.55), (0.24, 0.24, 2.7))
+        m.box("t_trim", (s * 1.12, -4.12, 1.35), (0.34, 0.3, 0.3))
+    m.box("t_ashlar", (0, 4.12, 1.45), (8.35, 0.28, 0.5))
+    m.box("t_trim", (0, -4.12, 4.0), (2.8, 0.3, 0.24))
+    m.box("t_trim", (0, 0, 5.3), (8.5, 8.5, 0.2))
+    m.box("t_ashlar", (0, 0, 5.6), (8.9, 8.9, 0.45))
+    m.box("t_trim", (0, 0, 5.9), (9.2, 9.2, 0.18))
+    m.box("t_beam_dark", (0, -4.2, 4.68), (6.6, 0.12, 0.7))
+    text(m, "LIBERTY MONUMENT", 0, -4.27, 4.68, 0.42, "g_gold", depth=0.03)
+    def star(cx, cy, cz, r, axis, sg, d=0.08):
+        pts = [((r if q % 2 == 0 else r * 0.4) * math.sin(math.pi * q / 5), (r if q % 2 == 0 else r * 0.4) * math.cos(math.pi * q / 5)) for q in range(10)]
+        at = cx if axis == 'x' else cy
+        o = cy if axis == 'x' else cx
+        a, b = sorted((at, at + sg * d))
+        for q in range(5):                                                # five points round a middle, each part convex
+            p = [pts[(2 * q - 1) % 10], pts[2 * q], pts[(2 * q + 1) % 10], (0, 0)]
+            m.prism("g_gold", [(o + u, cz + v) for u, v in p], axis, a, b)
+    for ax, sg in (('x', 1), ('x', -1), ('y', 1)):                        # a bronze star in a laurel wreath on the other three sides
+        at = (lambda u, z, o: (sg * (4.02 + o), u, z)) if ax == 'x' else (lambda u, z, o: (u, sg * (4.02 + o), z))
+        size = (lambda w, h, d: (d, w, h)) if ax == 'x' else (lambda w, h, d: (w, d, h))
+        m.box("t_trim", at(0, 3.3, 0.02), size(4.6, 3.0, 0.1))
+        m.box("t_beam_dark", at(0, 3.3, 0.06), size(4.2, 2.6, 0.08))
+        cx, cy, cz = at(0, 3.3, 0.1)
+        star(cx, cy, cz, 0.62, ax, sg)
+        for q in range(26):
+            a = math.pi * 2 * (q + 0.5) / 26
+            u, v, out = math.sin(a), math.cos(a), 0.95 + 0.09 * (q % 2)
+            p0, p1 = at(u * out, 3.3 + v * out, 0.13), at(u * out + (0.24 * v if u > 0 else -0.24 * v) * -1, 3.3 + v * out + 0.24 * abs(u), 0.16)
+            m.beam("g_gold", p0, p1, 0.1, 0.05)
+    # the obelisk: two setbacks, a tapering shaft and a gilded tip
+    m.box("t_ashlar", (0, 0, 6.5), (6.4, 6.4, 1.1))
+    m.box("t_trim", (0, 0, 7.1), (6.7, 6.7, 0.14))
+    m.box("t_ashlar", (0, 0, 7.6), (5.0, 5.0, 0.95))
+    m.box("t_trim", (0, 0, 8.13), (5.25, 5.25, 0.14))
+    turn = Matrix.Rotation(math.radians(45), 4, 'Z')
+    m.cyl("t_ashlar", (0, 0, 8.2), 2.75, 33.6, sides=4, r1=1.5, rot=turn)
+    m.cyl("t_trim", (0, 0, 41.8), 1.68, 0.22, sides=4, rot=turn)
+    m.cyl("g_gold", (0, 0, 42.02), 1.52, 2.6, sides=4, r1=0.02, rot=turn)
+    # the memorial room: plaques, a flame, a book of names, wreaths, flags and stone benches
     for sx in (-1, 1):
         m.box("g_gold", (sx * x1, 0.0, 2.8), (0.04, 4.6, 1.8))
         for r in range(6):
             m.box("g_black", (sx * (x1 - 0.03), 0.0, 2.2 + r * 0.22), (0.02, 3.8, 0.06))
-    m.box("t_stone", (0, y1 - 0.6, 1.7), (1.4, 0.8, 1.0))                 # the eternal flame
-    m.cyl("g_orange", (0, y1 - 0.6, 2.2), 0.25, 0.5, sides=10, r1=0.02)
+    m.box("t_ashlar", (0, y1 - 0.6, 1.7), (1.4, 0.8, 1.0))                # the eternal flame
+    m.box("t_trim", (0, y1 - 0.6, 2.22), (1.5, 0.9, 0.06))
+    m.cyl("g_gold", (0, y1 - 0.6, 2.25), 0.14, 0.14, sides=16, r1=0.32)
+    for q, (dx, h, r) in enumerate(((0.0, 0.5, 0.13), (-0.12, 0.34, 0.09), (0.12, 0.38, 0.1))):
+        sweep(m, "lamp_bulb" if q == 0 else "g_orange", [((dx, y1 - 0.6, 2.34), 0, 0), ((dx, y1 - 0.6, 2.42), r, r), ((dx * 1.2, y1 - 0.6, 2.42 + h * 0.45), r * 0.7, r * 0.7), ((dx * 1.3, y1 - 0.6, 2.4 + h), 0, 0)], 10)
     m.box("t_wood", (2.2, y1 - 0.8, 2.1), (0.9, 0.6, 0.06))               # a book of names on a stand
     m.box("t_white", (2.2, y1 - 0.8, 2.15), (0.8, 0.5, 0.04))
-    m.cyl("t_wood", (2.2, y1 - 0.8, 1.2), 0.08, 0.9, sides=6)
+    m.cyl("t_wood", (2.2, y1 - 0.8, 1.2), 0.08, 0.9, sides=10)
+    m.cyl("t_wood", (2.2, y1 - 0.8, 1.2), 0.28, 0.05, sides=16)
     rug(m, 0, -0.5, 1.2, 1.4, 5.0, "t_red", "g_gold")
-    text(m, "IN MEMORY", 0, y1 - 0.05, 4.2, 0.32, "g_gold", depth=0.02)
-    for sx in (-1, 1):                                                    # wreaths, flags and stone benches
-        m.cyl("g_leaf", (sx * 1.3, y1 - 0.25, 2.0), 0.4, 0.12, sides=16, rot=RXq(90))
-        m.cyl("t_red", (sx * 1.3, y1 - 0.32, 1.65), 0.08, 0.3, sides=6)
-        m.cyl("t_iron", (sx * (x1 - 0.5), y1 - 0.5, 1.2), 0.03, 2.6, sides=6)
-        m.box(("t_blue", "t_red")[sx > 0], (sx * (x1 - 0.5) - sx * 0.35, y1 - 0.5, 3.4), (0.7, 0.02, 0.5))
-        m.box("t_stone", (sx * (x1 - 0.6), -2.0, 1.45), (0.7, 2.2, 0.5))
+    text(m, "IN MEMORY", 0, y1 - 0.05, 4.2, 0.32, "t_beam_dark", depth=0.02)
+    for sx in (-1, 1):
+        for q in range(16):                                               # a laurel wreath
+            a = 2 * math.pi * q / 16
+            m.beam(("g_leaf", "t_moss")[q % 2], (sx * 1.45 + 0.3 * math.cos(a), y1 - 0.1, 2.9 + 0.3 * math.sin(a)), (sx * 1.45 + 0.4 * math.cos(a + 0.5), y1 - 0.14, 2.9 + 0.4 * math.sin(a + 0.5)), 0.12, 0.05)
+        m.box("t_red", (sx * 1.45, y1 - 0.12, 2.52), (0.2, 0.06, 0.16))
+        m.cyl("t_iron", (sx * (x1 - 0.5), y1 - 0.5, 1.2), 0.2, 0.05, sides=16)
+        m.cyl("g_gold", (sx * (x1 - 0.5), y1 - 0.5, 1.2), 0.03, 2.7, sides=8)
+        for q, col in enumerate(("t_blue", "t_white", "t_red")):          # a furled flag
+            m.cyl(col, (sx * (x1 - 0.5) + 0.05 * (q - 1), y1 - 0.56, 2.0), 0.13 - 0.02 * q, 1.75, sides=8, r1=0.04)
+        m.box("t_ashlar", (sx * (x1 - 0.6), -2.0, 1.45), (0.7, 2.2, 0.5))
+        seats_along(sx * (x1 - 0.6), -2.8, sx * (x1 - 0.6), -1.2, 1.7, -sx, 0.0, 0.6, 0.5, back=False)
     for k in range(4):                                                    # a coffered, lit ceiling
         for q in range(4):
             m.box("t_trim", (-2.4 + k * 1.6, -2.4 + q * 1.6, 1.2 + 4.0 - 0.06), (1.2, 1.2, 0.04))
     m.cyl("lamp_bulb", (0, 0, 1.2 + 3.9), 0.35, 0.06, sides=16)
-    return 44, 44, 44.4
+    return 44, 44, 44.7
 
 
 @landmark("LmWaterTower", "Old Water Tower")
@@ -8698,41 +8964,123 @@ def lm_canal_in(m):
     return 60, 60, 4.0
 
 
+def half_ring(m, mat, zc, r0, r1, y0, y1, n=40):
+    """Half a round arch, open below: a face between radii r0 and r1 at y0 when y0 == y1 (looking toward -y, or +y if
+    r1 < r0), or a curved band from y0 to y1 at one radius (its smooth side in when y1 > y0, out when y1 < y0) (B1555)."""
+    slot = m.slot(mat)
+    rows = [[m.bm.verts.new((r * math.cos(math.pi * k / n), y, zc + r * math.sin(math.pi * k / n))) for r, y in ((r0, y0), (r1, y1))] for k in range(n + 1)]
+    for a, b in zip(rows, rows[1:]):
+        f = m.bm.faces.new((a[0], a[1], b[1], b[0]))
+        f.material_index = slot
+        f.smooth = y0 != y1
+        f.normal_update()
+
+
 @landmark("LmBandshell", "Bandshell")
 def lm_bandshell_in(m):
-    m.cyl("t_stone", (0, 0, 0), 9.0, 1.2, sides=24)
-    bm = m.bm                                                      # a quarter-sphere shell, open to the front (-y)
-    segs, rings = 16, 8
-    def shell_rows(R, H):
-        out = []
-        for j in range(rings + 1):
-            t = (math.pi / 2) * j / rings
-            rr, zz = R * math.cos(t), H * math.sin(t)
-            out.append([bm.verts.new((rr * math.cos(math.pi * i / segs), 2 + rr * math.sin(math.pi * i / segs), 1.2 + zz)) for i in range(segs + 1)])
-        return out
-    outer, inner = shell_rows(8.5, 8.0), shell_rows(8.35, 7.85)
-    faces = []
-    for j in range(rings):
-        for i in range(segs):
-            a_, b_ = outer[j], outer[j + 1]
-            faces.append(bm.faces.new((a_[i + 1], a_[i], b_[i], b_[i + 1])))
-            a_, b_ = inner[j], inner[j + 1]
-            faces.append(bm.faces.new((a_[i], a_[i + 1], b_[i + 1], b_[i])))
-    m._tag(faces, "t_white")
-    m.box("t_wood", (0, -1, 1.25), (16, 8, 0.1))
-    # steps up onto the stage (B760), music stands, chairs and a piano; a green room behind the shell
-    lobby_steps(m, 0, -8.7, 4.0, 1.2, mat="t_stone")
-    for k in range(9):
-        a = math.pi * (0.15 + 0.7 * k / 8)
-        x, y = math.cos(a) * 4.5, 1.0 + math.sin(a) * 1.5
-        chair(m, x, y, 1.3, rot=a + math.pi / 2)
-        m.cyl("t_iron", (x - math.cos(a) * 0.6, y - math.sin(a) * 0.6, 1.3), 0.02, 1.1, sides=4)
-        m.box("t_iron", (x - math.cos(a) * 0.6, y - math.sin(a) * 0.6, 2.45), (0.4, 0.03, 0.3))
-    m.box("g_black", (4.5, 3.6, 1.8), (1.6, 0.6, 1.0))
-    m.box("g_black", (4.5, 3.6, 2.32), (1.6, 0.62, 0.04))
-    for sx in (-1, 1):
-        m.box("t_wood", (4.5 + sx * 0.7, 3.6, 1.55), (0.1, 0.5, 0.5))
-    x0, x1, y0, y1 = hall(m, "LmBandshell", 12.0, 5.0, 0.0, 3.2, [(4.0, 1.6, 2.4)], outer="t_wood", inner="t_wall_butter",
+    """An Art Deco bandshell (B1555): five arches stepping back like a telescope with a glowing strip behind each, a
+    sandstone front arch between two stepped pylons, an orchestra's chairs on the stage and rows of benches on the lawn."""
+    quick_mesh(m)
+    F = 1.2
+    m.cyl("t_ashlar", (0, 0, 0), 9.0, F - 0.1, sides=48)
+    m.cyl("t_trim", (0, 0, F - 0.1), 9.12, 0.1, sides=48)
+    m.cyl("t_wood", (0, 0, F), 8.6, 0.05, sides=48)
+    m.box("t_ashlar", (0, 3.4, F / 2 - 0.05), (22.4, 11.6, F - 0.1))
+    m.box("t_trim", (0, 3.4, F - 0.055), (22.6, 11.8, 0.09))
+    m.box("t_wood", (0, 3.2, F + 0.02), (19.0, 10.4, 0.05))
+    lobby_steps(m, 0, -8.7, 5.0, F, mat="t_ashlar")
+    # the arches
+    R, Y = [9.6 - 0.85 * k for k in range(5)], [-2.0 + 2.0 * k for k in range(6)]
+    for k in range(5):
+        r, ya, yb = R[k], Y[k], Y[k + 1]
+        out = r + (1.3 if k == 0 else 1.0)
+        half_ring(m, "t_ashlar" if k == 0 else "t_plaster", F, r, out, ya, ya)
+        half_ring(m, "t_plaster_ochre" if k % 2 else "t_plaster", F, r, r, ya, yb)
+        half_ring(m, "t_trim", F, out, out, yb, ya)
+        half_ring(m, "t_trim", F, out, r - 0.85 + 0.99 if k < 4 else 0.01, yb, yb)          # its back, down to the next arch
+        half_ring(m, "lamp_panel", F, r - 0.02, r - 0.02, ya + 0.3, ya + 0.46)               # the glowing strip
+        half_ring(m, "g_gold", F, r - 0.01, r + 0.13, ya - 0.012, ya - 0.012)
+    half_ring(m, "t_plaster_ochre", F, 0.01, R[4], Y[5] - 0.02, Y[5] - 0.02)
+    for k in range(13):                                                                     # sunbeams on the back wall
+        a0, a1 = math.pi * (k + 0.22) / 13, math.pi * (k + 0.78) / 13
+        p = [(q * math.cos(a), F + 0.0 + q * math.sin(a)) for q, a in ((1.7, a0), (5.9, a0), (5.9, a1), (1.7, a1))]
+        m.prism("t_trim", p, 'y', Y[5] - 0.07, Y[5] - 0.03)
+    half_ring(m, "g_gold", F, 0.01, 1.35, Y[5] - 0.08, Y[5] - 0.08)
+    for k in range(17):                                                                     # joints of the stone arch, and a keystone
+        a = math.pi * (k + 0.5) / 17
+        if k != 8:
+            m.beam("t_trim", (9.75 * math.cos(a), -2.02, F + 9.75 * math.sin(a)), (10.85 * math.cos(a), -2.02, F + 10.85 * math.sin(a)), 0.05, 0.05)
+    m.prism("t_ashlar", [(-0.55, F + 9.5), (0.55, F + 9.5), (0.8, F + 11.2), (-0.8, F + 11.2)], 'y', -2.25, -1.7)
+    m.box("t_beam_dark", (0, -2.3, F + 10.35), (6.4, 0.12, 0.8))
+    text(m, "BANDSHELL", 0, -2.37, F + 10.35, 0.5, "g_gold", depth=0.03)
+    for s in (-1, 1):                                                                       # stepped pylons with lamps
+        for w, z1 in ((2.46, 1.6), (2.0, 6.4), (1.5, 7.4), (1.0, 8.2)):
+            m.box("t_ashlar", (s * 11.5, -1.3, z1 / 2), (w, w, z1))
+        m.box("t_trim", (s * 11.5, -1.3, 6.45), (2.15, 2.15, 0.12))
+        m.box("t_trim", (s * 11.5, -1.3, 7.45), (1.65, 1.65, 0.12))
+        ball(m, "lamp_bulb", s * 11.5, -1.3, 8.55, 0.4, sides=16)
+        for q in (-0.5, 0.0, 0.5):
+            m.box("t_trim", (s * 11.5 + q, -2.32, 4.0), (0.16, 0.08, 4.2))
+        night_lamp(s * 11.5, -3.2, 0.02, 8.5)
+        night_lamp(s * 4.0, -4.5, F + 0.02, 5.5, halo=False)
+        # the audience: benches on the lawn either side of an aisle
+        for y in (-15.0, -17.0, -19.0, -21.0):
+            benches(m, s * 2.6, y, -0.05, 3, gap=2.4 * s)
+    # the orchestra: two curves of chairs facing the conductor, music on their stands, percussion and a grand piano
+    cx, cy = 0.0, -5.6
+    m.box("t_wood_old", (cx, cy, F + 0.13), (1.1, 1.1, 0.16))
+    def stand(x, y, a, h=1.05):
+        for q in range(3):
+            b = a + 2.1 * q
+            m.beam("t_iron", (x, y, F + 0.25), (x + 0.24 * math.cos(b), y + 0.24 * math.sin(b), F + 0.06), 0.02)
+        m.cyl("t_iron", (x, y, F + 0.2), 0.015, h - 0.2, sides=6)
+        M = Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(24), 4, 'Y')
+        for mat, off, w, h_ in (("t_iron", 0.0, 0.5, 0.34), ("t_white", 0.016, 0.42, 0.28)):
+            c = [M @ Vector((off, u * w / 2, v * h_ / 2)) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            for flip in (0, 1):
+                f = m.bm.faces.new([m.bm.verts.new((x + p.x, y + p.y, F + h + 0.12 + p.z)) for p in (c if not flip else c[::-1])])
+                f.material_index = m.slot(mat)
+                f.normal_update()
+    stand(cx, cy + 0.75, -math.pi / 2, 1.15)
+    for r, n, lo in ((3.4, 6, 0.14), (5.3, 9, 0.12), (7.2, 7, 0.27)):
+        for k in range(n):
+            a = math.pi * (lo + (1 - 2 * lo) * k / (n - 1))
+            chair(m, cx + r * math.cos(a), cy + r * math.sin(a), F + 0.05, rot=a - math.pi / 2)
+            stand(cx + (r - 0.72) * math.cos(a), cy + (r - 0.72) * math.sin(a), a)
+    for x, y, r in ((4.4, 3.4, 0.42), (5.4, 2.5, 0.38), (6.1, 1.3, 0.34)):                   # kettledrums
+        smooth_lathe(m, "g_gold", [((x, y, F + 0.3), 0.05), ((x, y, F + 0.36), r * 0.55), ((x, y, F + 0.55), r * 0.92), ((x, y, F + 0.8), r)], sides=20)
+        m.cyl("t_iron", (x, y, F + 0.78), r + 0.02, 0.05, sides=20)
+        m.cyl("t_white", (x, y, F + 0.83), r, 0.012, sides=20)
+        for q in range(4):
+            a = math.pi / 4 + q * math.pi / 2
+            m.beam("t_iron", (x + r * math.cos(a), y + r * math.sin(a), F + 0.78), (x + r * 1.05 * math.cos(a), y + r * 1.05 * math.sin(a), F + 0.05), 0.03)
+    m.cyl("t_red", (2.4, 4.75, F + 0.68), 0.5, 0.4, sides=28, rot=RX(90))                    # a bass drum on its cradle
+    m.cyl("t_white", (2.4, 4.76, F + 0.68), 0.47, 0.42, sides=28, rot=RX(90))
+    for s in (-1, 1):
+        m.beam("t_iron", (2.4 + s * 0.42, 4.55, F + 0.05), (2.4 + s * 0.2, 4.55, F + 0.3), 0.04)
+    px, py, pz = -6.2, 0.6, F + 0.05                                                       # the grand piano, its lid up toward the lawn
+    case = [(-0.75, 1.0), (0.75, 1.0), (0.75, 0.2), (0.45, -0.5), (0.25, -1.0), (-0.2, -1.25), (-0.6, -1.15), (-0.75, -0.8)]
+    vs = [[m.bm.verts.new((px + v * 1.0, py + u, pz + z)) for u, v in case] for z in (0.66, 0.98)]
+    sl = m.slot("g_black")
+    for k in range(8):
+        f = m.bm.faces.new((vs[0][k], vs[0][(k + 1) % 8], vs[1][(k + 1) % 8], vs[1][k])); f.material_index = sl
+    f = m.bm.faces.new(vs[1]); f.material_index = m.slot("t_beam_dark")
+    f = m.bm.faces.new(vs[0][::-1]); f.material_index = sl
+    import bmesh as _bm
+    _bm.ops.recalc_face_normals(m.bm, faces=list({f for row in vs for v in row for f in v.link_faces}))
+    m.box("g_black", (px + 1.12, py, pz + 0.72), (0.3, 1.5, 0.1))
+    m.box("t_white", (px + 1.14, py, pz + 0.785), (0.18, 1.3, 0.03))
+    m.box("g_black", (px - 0.1, py + 0.35, pz + 1.38), (1.9, 1.05, 0.04), rot=(math.radians(-48), 0, 0))
+    m.beam("g_black", (px + 0.3, py - 0.6, pz + 0.98), (px + 0.3, py - 0.02, pz + 1.66), 0.03)
+    for ex, ey in ((0.8, 0.6), (0.8, -0.6), (-0.95, 0.1)):
+        m.cyl("g_black", (px + ex, py + ey, pz), 0.04, 0.68, sides=10, r1=0.07)
+    m.box("g_black", (px + 1.75, py, pz + 0.46), (0.36, 0.8, 0.08))
+    for ex in (-0.13, 0.13):
+        for ey in (-0.34, 0.34):
+            m.box("g_black", (px + 1.75 + ex, py + ey, pz + 0.21), (0.05, 0.05, 0.42))
+    seat_at(px + 1.75, py, pz + 0.5, -1.0, 0.0, 0.8, 0.36, back=False)
+    # a green room behind the shell (B760)
+    x0, x1, y0, y1 = hall(m, "LmBandshell", 12.0, 5.0, 0.0, 3.2, [(4.0, 1.6, 2.4)], outer="t_plaster", inner="t_wall_butter",
                           floor="t_wood", ceil="t_ceiling", T=0.25, cy=13.5, top=0.25, lamps=[(0, 13.5, 2.6)])
     _P(m, "t_roof_green", (0, 13.5, 3.45), 12.6, 5.6, 1.2, along="x")
     for k in range(3):
@@ -8762,7 +9110,7 @@ def lm_bandshell_in(m):
     m.box("g_black", (x1 - 0.25, 14.8, 0.6), (0.18, 0.4, 1.2), rot=(0, math.radians(8), 0))
     for k in range(3):
         painting(m, -4.5 + k * 2.2, y0, 2.0, 0.6, 0.85, axis='x', sgn=1, seed=520 + k * 2, frame="t_wood")
-    return 24, 24, 9.2
+    return 24, 24, 12.9
 
 
 @landmark("LM_CityHall", "City Hall")
@@ -10507,6 +10855,9 @@ def main():
         out[name].pop("nightFlat", None)
         if NIGHT.get(name):
             out[name]["nightFlat"] = [round(v, 3) for x, y, z, head in NIGHT[name] for v in (-x, z, -y, head)]
+        out[name].pop("clearFlat", None)
+        if CLEAR.get(name):
+            out[name]["clearFlat"] = list(CLEAR[name])
         out[name].pop("treesFlat", None)
         if TREES.get(name):                               # across and along only: the trunk stands on the terrain
             out[name]["treesFlat"] = [round(v, 3) for x, y, kind, s, yaw in TREES[name] for v in (-x, -y, kind, s, yaw)]

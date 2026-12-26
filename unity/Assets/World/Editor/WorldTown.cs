@@ -283,7 +283,7 @@ namespace World.EditorTools
         // B1427: tanks whose fish swim (landmarks.json "swimFlat" = min x, y, z, max x, y, z, count, kind, size per tank)
         static readonly Dictionary<string, float[]> ModelCars = new Dictionary<string, float[]>();
         static readonly Dictionary<string, float[]> ModelSwim = new Dictionary<string, float[]>();
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] carsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; }
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] carsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -1245,6 +1245,32 @@ namespace World.EditorTools
                 }
             }
             lampAt = at.ToArray(); headAt = head.ToArray();
+        }
+
+        /// <summary>B1555: the world's trees without the ones standing on a landmark that lays out its own garden
+        /// (landmarks.json "clearFlat": half its width and depth): park trees grew through the glasshouses.</summary>
+        public static float[] ClearTrees(float[] trees)
+        {
+            string lmJson = Path.GetFullPath(Data + "/landmarks.json"), json = Path.GetFullPath(Data + "/props.json");
+            if (!File.Exists(lmJson) || !File.Exists(json)) return trees;
+            var sets = (JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
+                .Where(l => l.clearFlat != null && l.clearFlat.Length >= 2).ToDictionary(l => l.m, l => l.clearFlat);
+            if (sets.Count == 0) return trees;
+            var lots = JsonUtility.FromJson<PropFile>(File.ReadAllText(json)).props.Where(p => sets.ContainsKey(p.m)).ToArray();
+            var o = new List<float>(trees.Length);
+            for (int i = 0; i + 4 < trees.Length; i += 5)
+            {
+                bool on = false;
+                foreach (var p in lots)
+                {
+                    if (Mathf.Abs(trees[i] - p.x) > 90f || Mathf.Abs(trees[i + 1] - p.z) > 90f) continue;
+                    var at = Quaternion.Euler(0f, -p.r, 0f) * new Vector3(trees[i] - p.x, 0f, trees[i + 1] - p.z);
+                    var half = sets[p.m];
+                    if (Mathf.Abs(at.x) < half[0] && Mathf.Abs(at.z) < half[1]) { on = true; break; }
+                }
+                if (!on) for (int k = 0; k < 5; k++) o.Add(trees[i + k]);
+            }
+            return o.ToArray();
         }
 
         /// <summary>B1545: real terrain trees that belong to a landmark (landmarks.json "treesFlat": x, z, kind, scale, yaw in

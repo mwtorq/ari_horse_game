@@ -1081,6 +1081,16 @@
    "contrast": 7.23
   },
   {
+   "model": "LmBandshell",
+   "text": "BANDSHELL",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.5,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
    "model": "LmBusDepot",
    "text": "BAY  EIGHT",
    "ink": "t_white",
@@ -1219,6 +1229,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 7.63
+  },
+  {
+   "model": "LmConservatory",
+   "text": "BOTANIC GARDEN",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.36,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
   },
   {
    "model": "LmConvention",
@@ -2143,12 +2163,22 @@
   {
    "model": "LmMonument",
    "text": "IN MEMORY",
-   "ink": "g_black",
+   "ink": "t_beam_dark",
    "back": "t_plaster",
    "hgt": 0.32,
    "turned": false,
    "blocked": false,
-   "contrast": 8.88
+   "contrast": 7.84
+  },
+  {
+   "model": "LmMonument",
+   "text": "LIBERTY MONUMENT",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.42,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
   },
   {
    "model": "LmMuseum",

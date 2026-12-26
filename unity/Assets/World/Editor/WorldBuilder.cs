@@ -92,7 +92,7 @@ namespace World.EditorTools
 
             hq = DecodeHeights(Inflate(Data + "/height.bin"));
             byte[] splat = Inflate(Data + "/splat.bin");
-            float[] trees = ToFloats(Inflate(Data + "/trees.bin")).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
+            float[] trees = WorldTown.ClearTrees(ToFloats(Inflate(Data + "/trees.bin"))).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
             var layers = meta.layers.Select(MakeLayer).ToArray();
             var protos = meta.protos.Select(MakeTreePrefab).ToArray();
 
@@ -790,6 +790,9 @@ namespace World.EditorTools
                     ("world-city-equestrian", new Vector2(2985.0f, 3519.0f), new Vector2(2895.0f, 3609.0f), 12.0f),
                     ("world-city-equestrian-stable", new Vector2(2877.0f, 3587.0f), new Vector2(2859.0f, 3609.0f), 2.0f),   // B1549: the Dutch doors
                     ("world-city-equestrian-door", new Vector2(2897.0f, 3603.0f), new Vector2(2894.0f, 3623.0f), 2.0f),   // and the porch over the arena door
+                    ("world-city-garden", new Vector2(3894.0f, 3757.0f), new Vector2(3894.0f, 3790.0f), 3.2f),   // B1555: the Botanic Garden
+                    ("world-city-garden-palms", new Vector2(3894.0f, 3784.8f), new Vector2(3894.0f, 3800.0f), 2.8f),
+                    ("world-city-monument", new Vector2(3827.0f, 3376.0f), new Vector2(3820.0f, 3350.0f), 1.8f),
                     ("world-city-liberty-tower", new Vector2(3413.0f, 3475.0f), new Vector2(3376.0f, 3350.0f), 28.0f),
                     ("world-city-zoo", new Vector2(2673.0f, 3795.0f), new Vector2(2673.0f, 3905.0f), 14.0f),
                     ("world-city-horse-plaza", new Vector2(3154.0f, 3105.0f), new Vector2(3154.0f, 3054.0f), 2.0f),
