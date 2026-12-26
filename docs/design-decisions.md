@@ -132,6 +132,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B660, thread's choice):** the APK is signed with one key that is the same in every build (derived in CI from the Unity license secret, stored nowhere), so a new APK installs over the old one and keeps its saves.
   The APK sits beside the IPA on `unity-dev-latest` as `AHorseChapter-dev.apk`.
   _(Status: built, awaiting your check)_
+- **Dec 26, 11:47 AM:** a Windows PC version, from the same Unity project as iPhone, iPad and Android: "question: could we add a port to pc?", then "start it!"
+  (B1701).
 
 ## 4. Art direction and look
 
