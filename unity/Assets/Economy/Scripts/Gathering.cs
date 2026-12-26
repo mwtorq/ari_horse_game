@@ -11,6 +11,10 @@ namespace Economy
     /// Later additions (B421, B422): wildflowers and field stones in the meadows and along the roads; a soft sparkle
     /// over every spot within 24 m so they are easy to find; crystals need a pickaxe from Mark's, a hatchet doubles
     /// the firewood, and some spots hold a rare gem (the gem mine's rocks, cave crystals, a pearl in a shell).
+    /// On the sea bed, for divers with the scuba set (B1524): seaweed, sand dollars, sea glass, old gold coins and red
+    /// coral, and the sea's own gems: pearls, black pearls, aquamarine and sea opal (Economy/Editor/DiveBuild.cs).
+    /// In the Sunken Ship by the sea city (B1536): chests and loose coins and gems that pay straight into the purse, the
+    /// captain's chest that needs the key from the bow, and salvage (boards, brass, china, silk).
     /// </summary>
     public class Gathering : MonoBehaviour
     {
@@ -55,14 +59,20 @@ namespace Economy
             {
                 if (s == null) continue;
                 int picked = RanchStore.GetInt(s.Key, 0);
-                s.gameObject.SetActive(picked == 0 || Day >= picked + RegrowDays);
+                s.Show(s.once ? RanchWallet.Count(s.item) == 0 : picked == 0 || Day >= picked + RegrowDays);
             }
         }
 
         static string Label(GatherSpot s) =>
+            s.needs != "" && RanchWallet.Count(s.needs) == 0 ? "Locked chest" : s.item == "captainchest" ? "Unlock the captain's chest" : s.item == "chest" ? "Take the treasure"
+            : s.item == "coinpile" ? "Take the coins" : s.item == "gempile" ? "Take the gems" : s.item == "salvage" ? "Salvage the boards" : s.item == "brass" ? "Take the brass"
+            : s.item == "china" ? "Take the china" : s.item == "silk" ? "Take the silk" : s.item == "shipkey" ? "Pick up the key" : s.item == "shiplog" ? "Take the ship's log" :
             s.item == "wood" ? "Gather firewood" : s.item == "herb" ? "Pick wild herbs" : s.item == "mushroom" ? "Pick mushrooms"
             : s.item == "shell" ? "Pick up seashell" : s.item == "crystal" ? (HasPick ? (s.mine ? "Mine the rock" : "Chip a crystal") : "Need a pickaxe")
-            : s.item == "stone" ? "Pick up stones" : s.item == "flower" ? "Pick wildflowers" : "Pick up";
+            : s.item == "stone" ? "Pick up stones" : s.item == "flower" ? "Pick wildflowers"
+            : s.item == "seaweed" ? "Gather seaweed" : s.item == "sanddollar" ? "Pick up sand dollars" : s.item == "seaglass" ? "Pick up sea glass"
+            : s.item == "oldcoin" ? "Take the gold coins" : s.item == "redcoral" ? "Take red coral" : s.item == "pearl" ? "Take the pearl"
+            : s.item == "blackpearl" ? "Take the black pearl" : s.item == "aquamarine" ? "Take aquamarine" : s.item == "seaopal" ? "Take sea opal" : "Pick up";
 
         static bool HasPick => RanchWallet.Count("pickaxe") > 0 || RanchWallet.Count("gempick") > 0;
 
@@ -149,7 +159,14 @@ namespace Economy
         void Pick(GatherSpot s)
         {
             if (swing != null && swing.Swinging) return;
-            var it = Goods.Get(s.item);
+            if (s.needs != "" && RanchWallet.Count(s.needs) == 0)
+            {
+                said = "It is locked. The captain hid the key in the bow.";
+                saidUntil = Time.time + 4f;
+                return;
+            }
+            string give = s.item == "salvage" ? "boards" : s.item;       // the ship's timber mends fences
+            var it = Goods.Get(give);
             if (s.item == "crystal" && !HasPick)
             {
                 said = "You need a pickaxe to mine. Mark's Equipment in Wild Oaks sells one for 60 coins.";
@@ -158,10 +175,11 @@ namespace Economy
             }
             int n = Mathf.Max(1, s.amount);
             if (s.item == "wood" && RanchWallet.Count("hatchet") > 0) n *= 2;
-            RanchWallet.Add(s.item, n);
-            string xp = RanchWallet.Earn(0, 1);
+            if (it != null) RanchWallet.Add(give, n);                     // coins and gems go straight into the purse
+            string xp = RanchWallet.Earn(s.coins, 1);
             bool gem = (s.mine && RanchWallet.Count("gempick") > 0) || Random.value < s.gemChance;
             if (gem) xp = (s.item == "shell" ? "A pearl inside! " : "A gem! ") + RanchWallet.EarnGems(1) + "  " + xp;
+            if (s.seaGems > 0) xp = RanchWallet.EarnGems(s.seaGems) + "  " + xp;          // sea gems (B1524)
             RanchStore.SetInt(s.Key, Day);
             RanchStore.Flush();
             if (s.item == "crystal")
@@ -171,10 +189,10 @@ namespace Economy
                 swing.Swing(s.transform.position);
                 StartCoroutine(HideAfter(s.gameObject, PickSwing.SwingTime));
             }
-            else s.gameObject.SetActive(false);
+            else s.Show(false);
             near = null;
-            said = it != null ? $"+{n} {Goods.Name(it, n)}  {xp}" : xp;
-            saidUntil = Time.time + 3f;
+            said = s.item == "shiplog" ? it.about : it != null ? $"+{n} {Goods.Name(it, n)}  {xp}" : xp;
+            saidUntil = Time.time + (s.item == "shiplog" ? 9f : 3f);
             if (player != null) player.Did("gather");
         }
 
