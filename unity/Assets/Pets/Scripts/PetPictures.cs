@@ -73,10 +73,12 @@ namespace Pets
             camGo.transform.rotation = Quaternion.LookRotation(-view);
             Vector3 low = Vector3.positiveInfinity, high = Vector3.negativeInfinity;
             var bone = new Dictionary<string, Vector3>();
+            var held = new List<Vector3>();
             void Hold(Vector3 p)
             {
                 var at = Quaternion.Inverse(camGo.transform.rotation) * (p - Studio);
                 low = Vector3.Min(low, at); high = Vector3.Max(high, at);
+                held.Add(at);
             }
             foreach (var r in stand.GetComponentsInChildren<SkinnedMeshRenderer>())
                 foreach (var b in r.bones) if (b != null) { bone[b.name] = b.position; Hold(b.position); }
@@ -87,9 +89,13 @@ namespace Pets
                 foreach (var ear in new[] { "EarL", "EarR" }) if (bone.TryGetValue(ear, out var tip)) Hold(tip + (tip - head));
             }
             if (low.x > high.x) { low = new Vector3(-0.3f, 0f, 0f); high = new Vector3(0.3f, actor.Height, 0f); }
-            float reach = Mathf.Max(high.x - low.x, high.y - low.y) * 0.5f + actor.Length * 0.11f;
-            var middle = Studio + camGo.transform.rotation * ((low + high) * 0.5f);
-            camGo.transform.position = middle + view * (reach / Mathf.Tan(12f * Mathf.Deg2Rad));
+            var mid = (low + high) * 0.5f;
+            float room = actor.Length * 0.11f, slope = Mathf.Tan(12f * Mathf.Deg2Rad);
+            float away = (Mathf.Max(high.x - low.x, high.y - low.y) * 0.5f + room) / slope;
+            // What is nearer the camera looks bigger: step back until a nose pointing at it fits too.
+            foreach (var at in held)
+                away = Mathf.Max(away, (Mathf.Max(Mathf.Abs(at.x - mid.x), Mathf.Abs(at.y - mid.y)) + room) / slope + (mid.z - at.z));
+            camGo.transform.position = Studio + camGo.transform.rotation * mid + view * away;
             var lamp = new GameObject("PetPictureLight").AddComponent<Light>();
             lamp.transform.SetParent(stand.transform, false);
             lamp.transform.rotation = Quaternion.LookRotation(new Vector3(-0.35f, -0.6f, -0.75f));
