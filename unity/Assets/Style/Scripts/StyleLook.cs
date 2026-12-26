@@ -374,7 +374,7 @@ namespace Style
             foreach (var kv in groundMats)
                 if (kv.Key != null && kv.Value != null && kv.Key.shader == groundShader) { kv.Key.shader = kv.Value; ground = true; }
             groundMats.Clear();
-            if (ground) RebakeFarGround();
+            if (ground) { FreshGround(); RebakeFarGround(); }
             TallGrass(false);
 
             if (volumeGo != null) Kill(volumeGo);
@@ -660,7 +660,8 @@ namespace Style
                         m.SetFloat(Cutoff, keep.cutoff * LeafCutoffGain);
                     }
                 }
-                if (m.name.StartsWith("Town_m_kelp") && m.HasProperty(BaseColor))
+                if (m.name.StartsWith("Town_m_kelpleaf") || m.name.StartsWith("Town_m_reef")) { }     // their textures already hold the plant's own color
+                else if (m.name.StartsWith("Town_m_kelp") && m.HasProperty(BaseColor))
                 {
                     // Kelp as it grows: olive and golden brown, not grass green, so the sea city's forests read as
                     // real kelp with the sunlight playing through them.
@@ -855,6 +856,7 @@ namespace Style
         {
             if (!groundLooked) { groundShader = Resources.Load<Shader>("Style/StyleTerrain"); groundLooked = true; }
             if (groundShader == null || !groundShader.isSupported) return;
+            bool swapped = false;
             foreach (var t in Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 var m = t != null ? t.materialTemplate : null;
@@ -862,7 +864,9 @@ namespace Style
                 if (m.shader == null || !m.shader.name.Contains("Terrain/Lit")) continue;
                 groundMats[m] = m.shader;
                 m.shader = groundShader;
+                swapped = true;
             }
+            if (swapped) FreshGround();
         }
 
         /// <summary>Names the drawn parts this device cannot show (a style shader that is missing from the build or
@@ -881,6 +885,20 @@ namespace Style
             Check(skyLooked, skyShader, "sky");
             Check(seaLooked, seaShader, "water");
             return list.Length > 0 ? " (plain: " + list + ")" : "";
+        }
+
+        /// <summary>Hands every terrain its material again. A terrain makes its own hidden material for far ground the
+        /// first time it is drawn, and kept that one when only the shader changed: past the base map distance the
+        /// ground stayed plain beside drawn ground (B1553).</summary>
+        static void FreshGround()
+        {
+            foreach (var t in Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var m = t != null ? t.materialTemplate : null;
+                if (m == null) continue;
+                t.materialTemplate = null;
+                t.materialTemplate = m;
+            }
         }
 
         static readonly Dictionary<Material, Shader> groundMats = new Dictionary<Material, Shader>();

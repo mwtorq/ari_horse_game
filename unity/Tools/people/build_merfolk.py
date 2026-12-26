@@ -359,6 +359,35 @@ def make_mer_actions(arm, tail, F):
     return acts
 
 
+def clear_under(body, top, rim=0.018, gap=0.008):
+    """Take away the skin a top covers, and tuck what is left near its rim `gap` metres below it. The tube top has no
+    delete list of its own, and both meshes are thinned separately, so the skin came through it in patches (B1574)."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils.kdtree import KDTree
+    tb = bmesh.new(); tb.from_mesh(top.data); tb.transform(body.matrix_world.inverted() @ top.matrix_world)
+    tree = BVHTree.FromBMesh(tb); tb.free()
+    k = body.matrix_world.to_scale().x                    # metres per unit of the body's own space
+    arms = {g.index for g in body.vertex_groups if any(w in g.name for w in ('upperarm', 'lowerarm', 'hand'))}
+    bm = bmesh.new(); bm.from_mesh(body.data); bm.normal_update(); dl = bm.verts.layers.deform.active
+    under, bare = {}, []
+    for v in bm.verts:
+        arm = sum(w for g, w in v[dl].items() if g in arms) > 0.5       # the inside of an arm faces the top, but is not under it
+        hit = None if arm else tree.ray_cast(v.co - v.normal * 0.03 / k, v.normal, 0.07 / k)[0]
+        if hit is None: bare.append(v.co.copy())
+        else: under[v] = hit
+    kd = KDTree(len(bare))
+    for i, p in enumerate(bare): kd.insert(p, i)
+    kd.balance()
+    deep = {v for v in under if kd.find(v.co)[2] * k > rim}
+    gone = [f for f in bm.faces if all(v in deep for v in f.verts)]
+    for v, p in under.items():
+        depth = (p - v.co).dot(v.normal) * k               # how far under the top the skin lies now
+        if depth < gap: v.co -= v.normal * (gap - depth) / k
+    print(f'RESULT under the top: {len(gone)} faces of skin removed, {len(under)} points covered, {len(under) - len(deep)} by the rim')
+    bmesh.ops.delete(bm, geom=gone, context='FACES')
+    bm.to_mesh(body.data); bm.free()
+
+
 ARM_NAME = None
 for name, c in CAST.items():
     if ONLY and name not in ONLY: continue
@@ -463,6 +492,7 @@ for name, c in CAST.items():
     setm(fluke, f'M_{name}_Fin', {'base': fc, 'alphaClip': 0.0, 'transparent': False, 'doubleSided': True, 'smoothness': 0.55})
     pc.limit_tris(body, 14000)
     for o in objs.values(): pc.limit_tris(o, 8000)
+    if c['top']: clear_under(body, objs[c['top'][0]])
     make_mer_actions(arm, tail_names, F)
     meshes = [body, eyes, cornea, brows, lashes, tail, fluke] + list(objs.values())
     fbx = os.path.join(MODELS, f'Mer_{name}.fbx')
