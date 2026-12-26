@@ -12,7 +12,10 @@ namespace Economy
     ///               golden oats (gems). Boosts: calm tea, gallop and spring-step elixirs, champion's tonic (gems).
     ///   For you:    apple and pink lemonade (breath back, through Rider.RiderStamina).
     ///   Tack sets:  one worn at a time ("econ_set"): jumping (wider clean-jump window), barrel (quicker turns),
-    ///               dressage (+3 test points), racing (5% faster gallop), champion (all four; gems).
+    ///               dressage (+3 test points), racing (5% faster gallop), champion (all four; gems). From the Westgate
+    ///               Saddlery (B1568): all-round (half of each lift) and endurance (hungry and thirsty half as fast).
+    ///   Gear:       trail hoof boots (3% faster gallop), fly bonnet (calmer as you ride), fleece stable rug (stalled
+    ///               horses get hungry a third slower); each is on every horse of yours once bought.
     ///   Upgrades:   automatic waterers (stalled horses get thirsty a third as fast), comfort stall mats (stalled
     ///               horses wake each day with full energy and a little calmer), barn yard lights (on at night) and
     ///               practice jumps (three more fences in the home paddock, built hidden by EconomyBuild).
@@ -29,7 +32,7 @@ namespace Economy
 
         RanchPlayer player;
         RanchHorse lastMount;
-        float tickAt, waterAt;
+        float tickAt, waterAt, rideAt;
         int seenDay = -1;
         readonly List<Light> lights = new List<Light>();
         Transform practice;
@@ -55,7 +58,7 @@ namespace Economy
         static readonly HashSet<string> HorseFood = new HashSet<string>
             { "carrot", "sugar", "powergrain", "mash", "springwater", "goldenoats", "calmtea", "gallop", "springstep", "tonic" };
         static readonly HashSet<string> ForYou = new HashSet<string> { "apple", "lemonade" };
-        static readonly HashSet<string> Sets = new HashSet<string> { "set_jump", "set_barrel", "set_dressage", "set_race", "set_champion" };
+        static readonly HashSet<string> Sets = new HashSet<string> { "set_jump", "set_barrel", "set_dressage", "set_race", "set_champion", "set_trail", "set_allround" };
 
         public static bool IsSet(string id) => Sets.Contains(id);
         public static string Worn => RanchStore.GetText(SetKey, "");
@@ -198,10 +201,27 @@ namespace Economy
         void ApplyBoosts(RanchHorse h)
         {
             bool gallop = Time.time < gallopUntil, jump = Time.time < jumpUntil;
-            h.speedBoost = (gallop ? 1.15f : 1f) * (Wearing("set_race") ? 1.05f : 1f);
-            h.jumpBoost = (jump ? 1.3f : 1f) * (Wearing("set_jump") ? 1.2f : 1f);
-            h.turnBoost = Wearing("set_barrel") ? 1.12f : 1f;
-            h.showPoints = Wearing("set_dressage") ? 3f : 0f;
+            bool all = Worn == "set_allround" && Owns("set_allround");          // half of each show set's lift (B1568)
+            h.speedBoost = (gallop ? 1.15f : 1f) * (Wearing("set_race") ? 1.05f : all ? 1.025f : 1f) * (Owns("trailboots") ? 1.03f : 1f);
+            h.jumpBoost = (jump ? 1.3f : 1f) * (Wearing("set_jump") ? 1.2f : all ? 1.1f : 1f);
+            h.turnBoost = Wearing("set_barrel") ? 1.12f : all ? 1.06f : 1f;
+            h.showPoints = Wearing("set_dressage") ? 3f : all ? 1.5f : 0f;
+        }
+
+        /// <summary>The Westgate Saddlery's gear at work on the horse you ride (B1568), every 5 seconds: the endurance set gives
+        /// back half of what the ride uses up, and under a fly bonnet the horse grows calmer as it goes.</summary>
+        void RideGear(RanchHorse h)
+        {
+            if (Time.time < rideAt) return;
+            float dt = Mathf.Min(Time.time - rideAt + 5f, 10f);
+            rideAt = Time.time + 5f;
+            if (h.Needs == null || h.Gait <= 0) return;
+            if (Worn == "set_trail" && Owns("set_trail"))
+            {
+                h.Needs.Feed(dt / (h.Needs.hungerMinutes * 60f) * 0.5f);
+                h.Needs.Drink(dt / (h.Needs.thirstMinutes * 60f) * 0.5f);
+            }
+            if (Owns("flybonnet")) Backlog.HorseStats.TrainCalm(h, 0.0004f);
         }
 
         static void ClearBoosts(RanchHorse h)
@@ -260,7 +280,7 @@ namespace Economy
             // The ridden horse gets the elixir and tack-set lifts; the last one is cleared when you get off.
             var m = player != null ? player.Mount : null;
             if (m != lastMount) { ClearBoosts(lastMount); lastMount = m; }
-            if (m != null) ApplyBoosts(m);
+            if (m != null) { ApplyBoosts(m); RideGear(m); }
 
             if (Owns("practicejumps") != practiceShown) ShowPractice(!practiceShown);
 
@@ -271,8 +291,8 @@ namespace Economy
                 foreach (var l in lights) if (l != null && l.gameObject.activeSelf != night) l.gameObject.SetActive(night);
             }
 
-            bool waterers = Owns("waterers"), mats = Owns("mats");
-            if ((waterers && Time.time > waterAt) || (mats && Day != seenDay))
+            bool waterers = Owns("waterers"), mats = Owns("mats"), rug = Owns("rug_stable");
+            if (((waterers || rug) && Time.time > waterAt) || (mats && Day != seenDay))
             {
                 bool morning = Day != seenDay;
                 float dt = Time.time - waterAt + 5f;
@@ -284,6 +304,8 @@ namespace Economy
                     if (stall == null || (stall.transform.position - h.transform.position).sqrMagnitude > 25f) continue;
                     // Automatic waterer: tops up two thirds of what the horse drinks, so it gets thirsty a third as fast.
                     if (waterers) h.Needs.Drink(Mathf.Min(dt, 10f) / (h.Needs.thirstMinutes * 60f) * 0.67f);
+                    // Fleece stable rug (B1568): a warm horse burns less feed, so it gets hungry about a third slower.
+                    if (rug) h.Needs.Feed(Mathf.Min(dt, 10f) / (h.Needs.hungerMinutes * 60f) * 0.35f);
                     if (mats && morning) { h.Refill(); Backlog.HorseStats.TrainCalm(h, 0.01f); }
                 }
             }

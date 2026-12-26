@@ -6965,8 +6965,662 @@ def lm_hospital_in(m):
     return 54, 52, 35.0
 
 
+# ---------------------------------------------------------------- Westgate Mall's shops (B1566, B1567, B1568)
+SHOPS = {}                                          # shop counters that sell: landmarks.json "shopNames" and "shopsFlat"
+
+
+def shop_point(name, x, y, z, hx, hy):
+    """A shop that sells (B1568): the Shop button shows while you stand on its floor, hx and hy either side of (x, y), under
+    this name (Economy.Store's lists)."""
+    SHOPS.setdefault(CUR_LM[0], []).append((name, x, y, z, hx, hy))
+
+
+class MallShop:
+    """One shop unit off the concourse: u runs from the shopfront to the back wall, v across the shop, z up."""
+    def __init__(self, m, sx, yc, u0=8.15, depth=19.3, half=3.03, z=0.0):
+        self.m, self.sx, self.yc, self.u0, self.D, self.H, self.z = m, sx, yc, u0, depth, half, z
+
+    def at(self, u, v, z=0.0):
+        return (self.sx * (self.u0 + u), self.yc + v, self.z + z)
+
+    def box(self, mat, u, v, z, du, dv, dz):
+        self.m.box(mat, self.at(u, v, z), (du, dv, dz))
+
+    def cyl(self, mat, u, v, z, r, h, r1=None, sides=12):
+        sides = min(sides, 6 if r < 0.06 else 8 if r < 0.12 else 12 if r < 0.3 else sides)       # small goods: few sides
+        self.m.cyl(mat, self.at(u, v, z), r, h, sides=sides, **({} if r1 is None else {"r1": r1}))
+
+    def beam(self, mat, a, b, w):
+        self.m.beam(mat, self.at(*a), self.at(*b), w)
+
+    def ball(self, mat, u, v, z, r, sides=12):
+        sides = 6 if r < 0.06 else 8 if r < 0.16 else 10
+        ball(self.m, mat, *self.at(u, v, z), r, sides=sides)
+
+    def room(self, floor, wall, dado=None, trim="t_trim"):
+        """The shop's own floor, wall color and skirting (or a panelled lower wall)."""
+        self.box(floor, self.D / 2, 0, 0.022, self.D, 2 * self.H, 0.036)
+        for v in (-self.H + 0.012, self.H - 0.012):
+            self.box(wall, self.D / 2, v, 2.5, self.D, 0.024, 4.95)
+            self.box(dado or trim, self.D / 2, v * 0.994, 0.55 if dado else 0.1, self.D, 0.03, 1.05 if dado else 0.14)
+            if dado:
+                self.box(trim, self.D / 2, v * 0.99, 1.1, self.D, 0.05, 0.06)
+        self.box(wall, self.D - 0.02, 0, 2.5, 0.024, 2 * self.H, 4.95)
+        self.box(dado or trim, self.D - 0.045, 0, 0.55 if dado else 0.1, 0.03, 2 * self.H, 1.05 if dado else 0.14)
+
+    def till(self, u, v, body="t_wood_old", top="t_wood", w=1.8):
+        self.m.box(body, self.at(u, v, 0.52), (0.6, w, 0.96))                                    # till counter
+        self.box(top, u, v, 1.02, 0.72, w + 0.12, 0.05)
+        self.box("t_steel", u, v + w * 0.25, 1.13, 0.34, 0.36, 0.16)
+        self.box("t_white", u - 0.1, v + w * 0.25, 1.31, 0.03, 0.34, 0.22)
+        self.box("lamp_glass", u + 0.085 - 0.17, v + w * 0.25, 1.31, 0.035, 0.3, 0.18)
+        self.box("t_canvas", u, v - w * 0.25, 1.17, 0.2, 0.3, 0.24)                               # a paper bag
+
+    def planks(self, side, u0, u1, zs, d=0.34, mat="t_wood", back=None):
+        """Shelves along a side wall (side -1 or 1) or, with side 0, along the back wall from v = u0 to u1."""
+        for z in zs:
+            if side:
+                self.box(mat, (u0 + u1) / 2, side * (self.H - 0.03 - d / 2), z, u1 - u0, d, 0.04)
+            else:
+                self.box(mat, self.D - 0.05 - d / 2, (u0 + u1) / 2, z, d, u1 - u0, 0.04)
+        for e in (u0, u1) if side else ():
+            self.box(mat, e, side * (self.H - 0.03 - d / 2), (zs[0] + zs[-1]) / 2, 0.04, d - 0.02, zs[-1] - zs[0] + 0.12)
+
+    def along(self, side, u0, u1, step, d=0.34):
+        """Places along such a shelf: (u, v, sign toward the room)."""
+        n = int((u1 - u0) / step)
+        for k in range(n):
+            t = u0 + (k + 0.5) * (u1 - u0) / n
+            yield (t, side * (self.H - 0.03 - d / 2)) if side else (self.D - 0.05 - d / 2, t)
+
+
+def prints(S, us, z=3.5, w=1.7, h=1.05, seed=940):
+    """Framed pictures up both side walls, over the goods."""
+    for side in (-1, 1):
+        for q, u in enumerate(us):
+            painting(S.m, S.at(u, 0)[0], S.at(0, side * (S.H - 0.03))[1], z, w, h, axis='x', sgn=-side, seed=seed + q + 5 * (side > 0), frame="t_wood_old")
+
+
+def mall_boots(S):
+    prints(S, (4.0, 8.0, 12.0), z=3.3)
+    S.room("t_wood", "g_cream", dado="t_wood_old")
+    cols = ("g_leather", "g_tan", "t_wood_old", "g_black", "t_red")
+    for side in (-1, 1):
+        zs = (0.55, 1.15, 1.75)
+        S.planks(side, 2.2, 13.8, zs)
+        for j, z in enumerate(zs):
+            for k, (u, v) in enumerate(S.along(side, 2.3, 13.7, 0.72)):
+                mt = cols[(k // 2 + 2 * j + side) % 5]
+                for e in (-0.1, 0.1):                                       # a pair: foot, heel, shaft and top band
+                    S.box(mt, u + e, v - side * 0.03, z + 0.07, 0.1, 0.27, 0.09)
+                    S.box("t_wood_old", u + e, v + side * 0.08, z + 0.03, 0.09, 0.08, 0.03)
+                    S.cyl(mt, u + e, v + side * 0.06, z + 0.1, 0.05, 0.3 if j < 2 else 0.2, r1=0.062, sides=8)
+    for u in (4.6, 8.8):                                                     # try-on benches on a rug, with mirrors
+        S.box("t_red", u, 0, 0.044, 3.2, 1.7, 0.012)
+        slab_bench(S.m, *S.at(u, 0), 2.2, fy=-1, mat="t_wood_old")
+        S.box("t_wood_old", u + 2.1, 0, 0.36, 0.3, 0.62, 0.66)
+        S.box("lamp_glass", u + 1.94, 0, 0.36, 0.03, 0.5, 0.5)
+    for q in range(5):                                                       # boxes stacked at the back
+        for j in range(5 - abs(q - 2)):
+            S.box(("g_tan", "t_white", "t_canvas")[(q + j) % 3], S.D - 0.3, -2.3 + q * 0.62, 0.17 + j * 0.24, 0.36, 0.55, 0.22)
+    S.till(15.6, 0.0)
+
+
+def pony(S, u, v, z, s, mat, mane):
+    """A plush pony on its feet, s metres tall at the ears."""
+    for du in (-0.24, 0.24):
+        for dv in (-0.1, 0.1):
+            S.cyl(mat, u + du * s, v + dv * s, z, 0.07 * s, 0.42 * s, sides=8)
+            S.cyl(mane, u + du * s, v + dv * s, z, 0.075 * s, 0.07 * s, sides=8)
+    small = s < 0.5                                                          # a shelf-size one is a few plain shapes
+    for q in () if small else (-0.2, 0.0, 0.2):
+        S.ball(mat, u + q * s, v, z + 0.5 * s, 0.2 * s, sides=10)
+    if small:
+        S.ball(mat, u, v, z + 0.52 * s, 0.3 * s)
+    S.beam(mat, (u + 0.24 * s, v, z + 0.55 * s), (u + 0.36 * s, v, z + 0.85 * s), 0.17 * s)
+    S.ball(mat, u + 0.4 * s, v, z + 0.86 * s, 0.14 * s, sides=10)
+    S.ball("g_cream", u + 0.52 * s, v, z + 0.81 * s, 0.09 * s, sides=8)
+    for dv in () if small else (-0.07, 0.07):
+        S.cyl(mat, u + 0.36 * s, v + dv * s, z + 0.95 * s, 0.035 * s, 0.1 * s, r1=0.005, sides=6)
+        S.ball("t_iron", u + 0.5 * s, v + dv * 1.4 * s, z + 0.9 * s, 0.02 * s, sides=6)
+    S.beam(mane, (u + 0.2 * s, v, z + 0.72 * s), (u + 0.32 * s, v, z + 1.0 * s), 0.07 * s)
+    S.beam(mane, (u - 0.38 * s, v, z + 0.55 * s), (u - 0.48 * s, v, z + 0.2 * s), 0.07 * s)
+
+
+def mall_toys(S):
+    S.room("t_plaster", "t_wall_butter", dado="t_blue")
+    bright = ("t_red", "t_blue", "t_green", "g_gold", "g_orange")
+    for k, (u, v, r) in enumerate(((3.6, 1.2, 1.1), (6.6, -1.3, 1.2), (10.2, 1.1, 1.3), (13.4, -1.2, 1.1))):   # bright round rugs
+        S.cyl(bright[k], u, v, 0.03, r, 0.022, sides=28)
+    S.cyl("t_wood", 3.6, 1.2, 0.05, 0.85, 0.3, sides=24)                      # plush ponies on a round stand
+    pony(S, 3.4, 1.45, 0.35, 0.9, "t_plaster_rose", "t_white")
+    pony(S, 3.9, 0.9, 0.35, 0.6, "g_tan", "t_wood_old")
+    S.cyl("t_wood", 6.6, -1.3, 0.05, 0.08, 0.5, sides=12)                     # a toy train running round a table
+    S.cyl("t_green", 6.6, -1.3, 0.55, 1.05, 0.08, sides=28)
+    annulus(S.m, "t_wood_old", *S.at(6.6, -1.3)[:2], 0.76, 0.86, 0.63, 0.65, n=28)
+    for k in range(5):
+        a = 0.55 * k
+        S.box(("t_red", "t_blue", "g_gold", "t_green", "t_red")[k], 6.6 + 0.81 * math.cos(a), -1.3 + 0.81 * math.sin(a), 0.75, 0.2, 0.2, 0.17)
+    S.cyl("t_iron", 7.41, -1.3, 0.83, 0.04, 0.12, sides=8)
+    S.box("t_white", 6.6, -1.3, 0.76, 0.3, 0.4, 0.26)
+    S.m.prism("t_roof_red", [(S.at(6.4, 0)[0], 0.89), (S.at(6.8, 0)[0], 0.89), (S.at(6.6, 0)[0], 1.08)], 'y', S.yc - 1.55, S.yc - 1.05)
+    for j in range(4):                                                        # building blocks in a pyramid
+        for q in range(4 - j):
+            S.box(bright[(q + j) % 5], 10.2, 1.1 - 0.33 * (3 - j) / 2 + 0.33 * q, 0.2 + 0.3 * j, 0.29, 0.29, 0.29)
+    pony(S, 13.4, -1.2, 0.19, 1.15, "t_white", "g_orange")                      # a rocking horse on its rockers
+    for dv in (-0.16, 0.16):
+        for q in range(6):
+            a, b = -0.75 + 0.25 * q, -0.5 + 0.25 * q
+            S.beam("t_red", (13.4 + a, -1.2 + dv, 0.08 + 0.2 * a * a), (13.4 + b, -1.2 + dv, 0.08 + 0.2 * b * b), 0.05)
+    for side in (-1, 1):                                                      # cubbies with a different toy in each
+        zs = (0.12, 0.72, 1.32, 1.92, 2.52)
+        S.planks(side, 8.4 if side < 0 else 4.9, 16.2, zs, d=0.4, mat="t_white")
+        for k in range(12 if side > 0 else 8):
+            u0 = (4.9 if side > 0 else 8.4) + (k + 1) * (0.94 if side > 0 else 0.975)
+            S.box("t_white", u0, side * (S.H - 0.23), 1.32, 0.04, 0.38, 2.4)
+            for j in range(4):
+                uu, vv, z, c = u0 - 0.47, side * (S.H - 0.23), zs[j] + 0.02, bright[(k + 2 * j) % 5]
+                kind = (k + j) % 4
+                if kind == 0:
+                    S.ball(c, uu, vv, z + 0.2, 0.2)
+                elif kind == 1:
+                    S.box(c, uu, vv, z + 0.18, 0.6, 0.28, 0.36)
+                    S.box("t_white", uu, vv - side * 0.145, z + 0.2, 0.4, 0.01, 0.2)
+                elif kind == 2:
+                    pony(S, uu - 0.05, vv, z, 0.42, ("g_tan", "t_white", "t_plaster_rose")[(k + j) % 3], c)
+                else:
+                    for q in range(3):
+                        S.cyl(bright[(k + q) % 5], uu, vv, z + 0.12 * q, 0.17 - 0.045 * q, 0.12, sides=14)
+    for k, (u, v) in enumerate(((2.8, -1.4), (5.2, 0.2), (8.4, 0.9), (11.8, -0.4), (14.8, 1.2))):   # kites on the ceiling
+        S.m.prism(bright[k], [(S.at(u - 0.4, 0)[0], 3.9), (S.at(u, 0)[0], 4.4), (S.at(u + 0.4, 0)[0], 3.9), (S.at(u, 0)[0], 3.1)], 'y', S.yc + v, S.yc + v + 0.02)
+        S.beam("t_white", (u, v + 0.01, 4.4), (u, v + 0.01, 4.98), 0.012)
+        for q in range(3):
+            S.box(bright[(k + q + 1) % 5], u, v + 0.01, 2.95 - 0.17 * q, 0.13, 0.015, 0.06)
+    S.till(17.2, -0.6, body="t_red", top="t_white")
+
+
+def shop_saddle(S, u, v, z, mat, pad, horn=False):
+    """A saddle on its stand: a pad, a rounded seat between cantle and pommel, flaps and stirrups."""
+    S.box("t_wood", u, v, z / 2, 0.1, 0.1, z)
+    S.box("t_wood", u, v, 0.07, 0.5, 0.42, 0.06)
+    rod(S.m, "t_wood", S.at(u - 0.36, v, z), S.at(u + 0.36, v, z), 0.09, 0.09, sides=12)
+    S.box(pad, u, v, z + 0.1, 0.68, 0.32, 0.03)
+    for e in (-1, 1):
+        S.m.box(pad, S.at(u, v + e * 0.2, z - 0.05), (0.68, 0.025, 0.32), rot=(e * math.radians(14), 0, 0))
+        S.m.box(mat, S.at(u, v + e * 0.225, z - 0.05), (0.42, 0.025, 0.4), rot=(e * math.radians(13), 0, 0))
+        rod(S.m, mat, S.at(u, v + e * 0.17, z + 0.1), S.at(u, v + e * 0.28, z - 0.34), 0.013, 0.013, sides=5)
+        S.box("t_steel", u, v + e * 0.285, z - 0.41, 0.12, 0.05, 0.02)
+        for q in (-0.055, 0.055):
+            S.box("t_steel", u + q, v + e * 0.285, z - 0.36, 0.014, 0.03, 0.1)
+    rod(S.m, mat, S.at(u - 0.26, v, z + 0.14), S.at(u + 0.26, v, z + 0.14), 0.105, 0.105, sides=14)
+    S.cyl(mat, u + 0.28, v, z + 0.09, 0.15, 0.21, r1=0.11, sides=14)
+    S.cyl(mat, u - 0.27, v, z + 0.09, 0.11, 0.17, r1=0.07, sides=14)
+    if horn:
+        S.cyl(mat, u - 0.28, v, z + 0.25, 0.022, 0.09, sides=8)
+        S.cyl(mat, u - 0.28, v, z + 0.33, 0.05, 0.025, sides=10)
+
+
+def mall_saddlery(S):
+    prints(S, (4.0, 8.0, 12.0), z=3.6, seed=960)
+    S.room("t_wood_old", "t_wall_butter", dado="t_wood_old", trim="g_gold")
+    S.box("t_green", 7.0, 0, 0.044, 10.0, 1.5, 0.012)
+    for k, u in enumerate((3.2, 5.4, 7.6, 9.8)):
+        for side in (-1, 1):
+            shop_saddle(S, u, side * 1.35, 0.95, ("g_leather", "g_black", "g_tan", "t_wood_old")[(k + (side > 0)) % 4],
+                        ("t_white", "t_blue", "t_red", "t_green")[(k + 2 * (side > 0)) % 4], horn=(k + (side > 0)) % 2 == 0)
+    for side in (-1, 1):                                                       # bridles on brass hooks, halters between
+        S.box("t_wood", 6.6, side * (S.H - 0.05), 2.35, 9.6, 0.05, 0.16)
+        for k in range(12):
+            u, v = 2.3 + k * 0.78, side * (S.H - 0.13)
+            c = ("g_leather", "g_black", "g_tan", "t_blue")[(k + (side > 0)) % 4]
+            S.box("g_gold", u, v + side * 0.03, 2.33, 0.04, 0.1, 0.04)
+            for du in (-0.09, 0.09):
+                S.beam(c, (u, v, 2.33), (u + du, v, 2.1), 0.022)
+                S.beam(c, (u + du, v, 2.1), (u + du * 0.75, v, 1.62), 0.022)
+                S.cyl("t_steel", u + du * 0.75, v, 1.58, 0.035, 0.012, sides=10)
+            for z in (2.1, 1.82):
+                S.box(c, u, v, z, 0.19, 0.024, 0.026)
+            if k % 2:
+                S.beam(c, (u - 0.07, v, 1.62), (u, v, 1.24), 0.016)
+                S.beam(c, (u + 0.07, v, 1.62), (u, v, 1.24), 0.016)
+    for side in (-1, 1):                                                       # folded rugs on oak rails
+        for j in range(3):
+            z = 0.7 + j * 0.55
+            rod(S.m, "t_wood", S.at(12.2, side * 2.6, z), S.at(14.8, side * 2.6, z), 0.03, 0.03, sides=8)
+            for q in range(4):
+                c = ("t_red", "t_blue", "g_tan", "t_green", "t_plaster_rose")[(q + 2 * j + (side > 0)) % 5]
+                for e in (-0.05, 0.05):
+                    S.box(c, 12.55 + q * 0.62, side * 2.6 + e, z - 0.16, 0.54, 0.025, 0.36)
+                S.box(c, 12.55 + q * 0.62, side * 2.6, z + 0.03, 0.54, 0.125, 0.025)
+                S.box("t_white", 12.55 + q * 0.62, side * 2.6 - side * 0.066, z - 0.26, 0.545, 0.012, 0.04)
+        for u in (12.15, 14.85):
+            S.box("t_wood", u, side * 2.6, 0.92, 0.07, 0.3, 1.8)
+    for q in range(7):                                                         # rosettes over the back shelf
+        S.cyl("t_wood", S.D - 0.24, -2.4 + q * 0.8, 1.17, 0.02, 0.02, sides=6)
+        c = ("t_red", "t_blue", "g_gold")[q % 3]
+        for r, d in ((0.15, 0.0), (0.09, 0.02)):
+            S.m.cyl(c if r > 0.1 else "t_white", S.at(S.D - 0.07 - d, -2.4 + q * 0.8, 2.5), r, 0.02, sides=16, rot=RY(90))
+        for e in (-0.05, 0.05):
+            S.box(c, S.D - 0.07, -2.4 + q * 0.8 + e, 2.27, 0.012, 0.06, 0.32)
+    S.planks(0, -2.7, 2.7, (0.6, 1.15), d=0.4)
+    for j, z in enumerate((0.62, 1.17)):                                       # tins, brushes and boots in rows
+        for k, (u, v) in enumerate(S.along(0, -2.6, 2.6, 0.26)):
+            if (k // 4 + j) % 2:
+                S.cyl(("g_tan", "t_green", "t_red")[k // 4 % 3], u, v, z, 0.085, 0.15, sides=12)
+                S.cyl("g_gold", u, v, z + 0.15, 0.088, 0.02, sides=12)
+            else:
+                S.box("t_wood", u, v, z + 0.07, 0.1, 0.2, 0.05)
+                S.box("g_tan", u, v, z + 0.03, 0.09, 0.19, 0.05)
+    S.till(16.6, 0.0)
+
+
+def mall_books(S):
+    prints(S, (4.7, 9.9), z=3.2, seed=970)
+    S.room("t_weave_green", "g_cream", dado="t_wood_old")
+    m = S.m
+    for k, u in enumerate((3.4, 6.0, 8.6, 11.2)):                              # bookcases across the shop, an aisle down the middle
+        for side in (-1, 1):
+            x, y, _ = S.at(u, side * 1.95)
+            for v in (0.93, 2.97):                                           # end boards, a board down the middle, shelves
+                S.box("t_wood_old", u, side * v, 0.97, 0.9, 0.04, 1.88)
+            S.box("t_wood_old", u, side * 1.95, 0.97, 0.03, 2.02, 1.88)
+            for j in range(4):
+                z = 0.12 + j * 0.45
+                S.box("t_wood_old", u, side * 1.95, z, 0.88, 2.02, 0.035)
+                for e in (-0.23, 0.23):                                       # books by their spines, with a gap here and there
+                    for q in range(15):
+                        r = (q * 7 + j * 5 + k * 3 + (e > 0) * 4 + side) % 11
+                        if r == 10:
+                            continue
+                        h = 0.25 + 0.012 * r
+                        S.box(("t_red", "t_blue", "g_tan", "t_green", "g_leather", "g_cream", "t_plaster_rose", "t_drum")[((q // 3) * 3 + j + k + r % 2) % 8],
+                              u + e, side * (1.02 + q * 0.13), z + 0.018 + h / 2, 0.25, 0.1, h)
+            S.box("t_wood_old", u, side * 1.95, 1.93, 0.98, 2.2, 0.06)
+            S.box("t_green", u, side * 0.875, 1.6, 0.4, 0.02, 0.2)
+    for j in range(3):                                                        # the tall case on the back wall
+        S.planks(0, -3.0, 3.0, (0.12, 0.62, 1.12, 1.62, 2.12, 2.62), d=0.34, mat="t_wood_old") if j == 0 else None
+    for j, z in enumerate((0.14, 0.64, 1.14, 1.64, 2.14)):
+        for k, (u, v) in enumerate(S.along(0, -2.95, 2.95, 0.115)):
+            h = 0.26 + 0.05 * ((k * 7 + j * 3) % 4)
+            S.box(("t_red", "t_blue", "g_tan", "t_green", "g_leather", "g_cream", "t_plaster_rose")[(k * 5 + j * 2 + k // 9) % 7], u, v, z + h / 2, 0.22, 0.095, h)
+    sofa(m, *S.at(14.0, -2.2), rot=math.pi, w=1.7, mat="g_leather")               # a reading corner under a lamp
+    S.cyl("t_wood_old", 14.0, -0.95, 0.04, 0.34, 0.44, sides=18)
+    S.box("t_red", 14.0, -0.95, 0.5, 0.2, 0.28, 0.05)
+    S.box("t_blue", 14.03, -0.93, 0.55, 0.18, 0.26, 0.04)
+    S.cyl("t_iron", 12.75, -2.6, 0.04, 0.15, 0.03, sides=14)
+    S.cyl("t_iron", 12.75, -2.6, 0.06, 0.018, 1.5, sides=8)
+    S.cyl("lamp_bulb", 12.75, -2.6, 1.5, 0.2, 0.24, r1=0.12, sides=16)
+    S.box("t_wood", 14.6, 1.6, 0.42, 1.5, 0.9, 0.8)                             # new books laid out on a table
+    for q in range(10):
+        S.box(("t_red", "t_blue", "g_gold", "t_green")[q % 4], 14.05 + (q % 5) * 0.28, 1.38 + (q // 5) * 0.42, 0.85, 0.19, 0.27, 0.05 + 0.04 * (q % 3))
+    S.till(17.0, 0.6)
+
+
+def folded(S, u, v, z, mat, n, du=0.34, dv=0.42):
+    for q in range(n):
+        S.box(mat, u + 0.008 * (q % 2), v, z + 0.03 + q * 0.055, du, dv, 0.048)
+
+
+def mall_shirts(S):
+    S.room("t_wood", "g_cream")
+    S.box("t_plaster_rose", S.D - 0.04, 0, 2.2, 0.02, 2 * S.H, 4.35)
+    for k, u in enumerate((3.9, 7.0)):                                         # two islands of rails, and a stage of dress forms
+        for side in (-1, 1):
+            rack(S.m, *S.at(u, side * 1.75)[:2], 0.04, 2.2, seed=300 + k + 3 * side)
+    S.cyl("t_white", 10.6, 0.0, 0.04, 1.25, 0.16, sides=32)
+    S.cyl("g_gold", 10.6, 0.0, 0.17, 1.27, 0.03, sides=32)
+    for k in range(3):
+        a = 2.1 * k + 0.5
+        mannequin(S.m, *S.at(10.6 + 0.7 * math.cos(a), 0.7 * math.sin(a))[:2], 0.2, ("t_plaster_rose", "t_blue", "t_green")[k], yaw=(math.pi / 2 if S.sx < 0 else -math.pi / 2), skirt=k != 1)
+    for side in (-1, 1):                                                       # a rail along each wall with a shelf of folded knits over it
+        S.beam("t_steel", (2.6, side * 2.72, 1.75), (9.2, side * 2.72, 1.75), 0.035)
+        for q in range(4):
+            S.box("t_steel", 2.6 + q * 2.2, side * 2.9, 1.75, 0.03, 0.4, 0.03)
+        for q in range(44):
+            c = ("t_white", "t_blue", "t_plaster_rose", "g_tan", "t_green", "t_red")[(q // 7 + (side > 0)) % 6]
+            S.box(c, 2.75 + q * 0.148, side * 2.72, 1.32, 0.045, 0.42, 0.72)
+        S.planks(side, 2.4, 9.4, (2.05,), d=0.4, mat="t_white")
+        for q, (u, v) in enumerate(S.along(side, 2.5, 9.3, 0.55)):
+            folded(S, u, v, 2.07, ("t_red", "g_cream", "t_blue", "t_green", "g_tan")[(q + (side > 0)) % 5], 2 + q % 3)
+    for q in range(3):                                                         # fitting rooms with curtains, a mirror by them
+        v0 = -2.95 + q * 1.3
+        S.box("t_white", S.D - 0.85, v0 + 1.3, 1.15, 1.6, 0.06, 2.2)
+        S.box("t_white", S.D - 1.65, v0 + 0.65, 2.28, 0.08, 1.3, 0.1)
+        for e in range(6):
+            S.cyl("t_plaster_rose", S.D - 1.65, v0 + 0.13 + e * 0.12, 0.12, 0.06, 2.1, sides=8)
+    S.box("t_wood_old", 13.6, S.H - 0.09, 1.25, 1.0, 0.06, 2.1)
+    S.box("lamp_glass", 13.6, S.H - 0.13, 1.25, 0.86, 0.03, 1.96)
+    S.till(14.6, -1.6, body="t_white", top="t_wood")
+
+
+def mall_jeans(S):
+    S.room("c_concrete", "t_brick", trim="t_iron")
+    blues = ("t_blue", "t_drum", "t_blue", "g_black", "t_drum")
+    S.box("t_wood", 6.0, 0, 0.78, 4.2, 1.3, 0.08)                                # a long workbench of folded jeans
+    for u in (4.1, 7.9):
+        for v in (-0.5, 0.5):
+            S.box("t_iron", u, v, 0.39, 0.08, 0.08, 0.7)
+    S.box("t_iron", 6.0, 0, 0.22, 3.8, 0.05, 0.05)
+    for q in range(9):
+        for v in (-0.32, 0.32):
+            folded(S, 4.25 + q * 0.44, v, 0.82, blues[(q + (v > 0)) % 5], 3 + (q * 5 + (v > 0)) % 4)
+    for j in range(4):                                                         # a wall of cubbies in black pipe and planks
+        S.planks(-1, 2.6, 14.2, (0.5 + j * 0.52,), d=0.42)
+        for q, (u, v) in enumerate(S.along(-1, 2.7, 14.1, 0.6)):
+            if j < 3 or q % 2:
+                folded(S, u, v, 0.52 + j * 0.52, blues[(q // 3 + j) % 5], 3 + (q + j) % 4, du=0.42, dv=0.34)
+    for u in (2.6, 5.5, 8.4, 11.3, 14.2):
+        S.cyl("t_iron", u, -S.H + 0.42, 0.04, 0.03, 2.5, sides=8)
+    S.beam("t_iron", (3.0, 2.62, 1.55), (10.0, 2.62, 1.55), 0.04)               # jeans hung by the waist
+    for u in (3.0, 6.5, 10.0):
+        S.cyl("t_iron", u, 2.62, 0.04, 0.025, 1.55, sides=8)
+    for q in range(20):
+        u, c = 3.2 + q * 0.34, blues[(q // 4) % 5]
+        S.box(c, u, 2.62, 1.41, 0.07, 0.36, 0.2)
+        for e in (-0.09, 0.09):
+            S.box(c, u, 2.62 + e, 0.92, 0.06, 0.15, 0.82)
+        S.box("g_leather", u - 0.038, 2.62, 1.49, 0.01, 0.36, 0.05)
+    for q in range(3):                                                         # three pairs standing on crates
+        u, v, c = 10.4 + q * 1.15, 0.2 - 0.5 * (q % 2), blues[q]
+        S.box("t_wood", u, v, 0.24, 0.7, 0.7, 0.4)
+        for e in (-0.1, 0.1):
+            S.cyl(c, u, v + e, 0.46, 0.075, 0.78, r1=0.1, sides=12)
+            S.box("t_white", u - 0.04, v + e, 0.46, 0.24, 0.1, 0.05)
+        S.cyl(c, u, v, 1.2, 0.2, 0.24, r1=0.17, sides=14)
+        S.cyl("g_leather", u, v, 1.4, 0.178, 0.05, sides=14)
+    for q in range(3):
+        S.box("t_iron", 4.0 + 2.0 * q, 0, 3.6, 0.03, 0.03, 2.7)
+        S.cyl("t_iron", 4.0 + 2.0 * q, 0, 2.2, 0.24, 0.16, r1=0.06, sides=16)
+        S.cyl("lamp_bulb", 4.0 + 2.0 * q, 0, 2.14, 0.09, 0.08, sides=10)
+    S.till(15.8, 0.9, body="t_brick", top="t_wood")
+
+
+def mall_gifts(S):
+    S.room("t_wood", "t_plaster_rose", dado="t_white")
+    for k, (u, v) in enumerate(((3.6, 1.3), (6.4, -1.3), (9.2, 1.3), (12.0, -1.3))):   # round tables in cloths, each with its own gifts
+        S.cyl(("t_white", "t_blue", "g_cream", "t_green")[k], u, v, 0.05, 0.8, 0.72, r1=0.72, sides=24)
+        S.cyl("t_white", u, v, 0.77, 0.74, 0.02, sides=24)
+        for q in range(7):
+            a, r = 0.9 * q, 0.5 if q else 0.0
+            uu, vv = u + r * math.cos(a), v + r * math.sin(a)
+            if k == 0:                                                       # snow globes
+                S.cyl("t_wood_old", uu, vv, 0.79, 0.1, 0.07, sides=14)
+                S.ball("t_pane", uu, vv, 0.95, 0.11, sides=14)
+                S.box("t_white", uu, vv, 0.93, 0.05, 0.05, 0.12)
+            elif k == 1:                                                     # wrapped boxes with ribbons
+                h = 0.16 + 0.05 * (q % 3)
+                S.box(("t_red", "g_gold", "t_green", "t_white")[q % 4], uu, vv, 0.79 + h / 2, 0.24, 0.24, h)
+                S.box("t_white" if q % 4 < 3 else "t_red", uu, vv, 0.79 + h / 2, 0.05, 0.25, h + 0.012)
+                S.box("t_white" if q % 4 < 3 else "t_red", uu, vv, 0.79 + h / 2, 0.25, 0.05, h + 0.012)
+                S.ball("t_white" if q % 4 < 3 else "t_red", uu, vv, 0.82 + h, 0.05, sides=8)
+            elif k == 2:                                                     # vases with flowers
+                S.cyl(("t_blue", "t_green", "g_gold")[q % 3], uu, vv, 0.79, 0.05, 0.12, r1=0.09, sides=12)
+                S.cyl(("t_blue", "t_green", "g_gold")[q % 3], uu, vv, 0.91, 0.09, 0.14, r1=0.035, sides=12)
+                for e in range(3):
+                    S.beam("t_green", (uu, vv, 1.03), (uu + 0.07 * math.cos(2.1 * e), vv + 0.07 * math.sin(2.1 * e), 1.25), 0.01)
+                    S.ball(("t_red", "t_white", "g_orange")[(q + e) % 3], uu + 0.07 * math.cos(2.1 * e), vv + 0.07 * math.sin(2.1 * e), 1.27, 0.04, sides=8)
+            else:                                                            # brass horses
+                S.box("t_wood_old", uu, vv, 0.81, 0.24, 0.12, 0.04)
+                pony(S, uu, vv, 0.83, 0.24, "g_gold", "g_gold")
+    for side in (-1, 1):                                                       # glass cabinets lit from inside
+        for q in range(4):
+            u, v = 3.2 + q * 3.0, side * (S.H - 0.27)
+            S.box("t_white", u, v, 0.3, 1.8, 0.42, 0.52)
+            S.box("t_white", u, side * (S.H - 0.06), 1.45, 1.8, 0.04, 1.8)
+            S.box("t_white", u, v, 2.38, 1.86, 0.46, 0.08)
+            S.box("lamp_bulb", u, v, 2.33, 1.5, 0.06, 0.02)
+            S.box("t_pane", u, side * (S.H - 0.47), 1.45, 1.76, 0.02, 1.76)
+            for e in (-0.88, 0.88):
+                S.box("g_gold", u + e, side * (S.H - 0.47), 1.45, 0.04, 0.04, 1.8)
+            for z in (0.58, 1.15, 1.72):
+                S.box("t_pane", u, v, z, 1.74, 0.36, 0.02)
+                for e in range(5):
+                    c = ("g_gold", "t_blue", "t_white", "t_red", "t_green")[(e + q + int(z * 2)) % 5]
+                    uu = u - 0.68 + e * 0.34
+                    if (e + q) % 2:
+                        S.cyl(c, uu, v, z + 0.01, 0.07, 0.13, r1=0.1, sides=12)
+                        S.cyl("t_white", uu, v, z + 0.14, 0.1, 0.02, sides=12)
+                    else:
+                        S.box(c, uu, v, z + 0.13, 0.2, 0.05, 0.24)
+                        S.box("t_white", uu, v - side * 0.028, z + 0.13, 0.15, 0.01, 0.18)
+    for q in range(3):
+        painting(S.m, S.sx * (S.u0 + S.D - 0.03), S.yc - 1.9 + 1.9 * q, 2.3, 1.2, 0.9, axis='y', sgn=-S.sx, seed=910 + q)
+    S.till(15.6, 0.0, body="t_white", top="g_gold")
+
+
+def mall_phones(S):
+    S.room("t_white", "t_white", trim="t_steel")
+    for k, u in enumerate((4.0, 7.6, 11.2)):                                    # three long pale tables of phones on stands
+        S.box("t_wood", u, 0, 0.92, 2.5, 1.05, 0.07)
+        for e in (-1.05, 1.05):
+            S.box("t_white", u + e, 0, 0.46, 0.08, 0.95, 0.86)
+        for q in range(5):
+            for v in (-0.3, 0.3):
+                uu = u - 0.96 + q * 0.48
+                S.box("t_steel", uu, v, 0.98, 0.1, 0.1, 0.05)
+                if (k + q) % 5 == 4:                                         # a tablet among them
+                    S.m.box("t_steel", S.at(uu, v, 1.12), (0.3, 0.02, 0.22), rot=((1 if v > 0 else -1) * math.radians(-22), 0, 0))
+                    S.m.box("lamp_glass", S.at(uu, v * 1.05, 1.122), (0.27, 0.02, 0.19), rot=((1 if v > 0 else -1) * math.radians(-22), 0, 0))
+                else:
+                    S.m.box(("g_black", "t_blue", "t_red", "t_steel")[(q + k) % 4], S.at(uu, v, 1.09), (0.1, 0.02, 0.2), rot=((1 if v > 0 else -1) * math.radians(-22), 0, 0))
+                    S.m.box("lamp_glass", S.at(uu, v * 1.05, 1.092), (0.086, 0.02, 0.18), rot=((1 if v > 0 else -1) * math.radians(-22), 0, 0))
+        for e in (-0.6, 0.6):                                                # stools
+            S.cyl("t_steel", u + e, 1.1, 0.04, 0.17, 0.03, sides=16)
+            S.cyl("t_steel", u + e, 1.1, 0.06, 0.03, 0.58, sides=10)
+            S.cyl("t_blue", u + e, 1.1, 0.64, 0.18, 0.06, sides=16)
+            seat_at(*S.at(u + e, 1.1, 0.7), 0.0, -1.0, 0.36, 0.36, 0.66)
+    for side in (-1, 1):                                                       # big lit pictures, and cases on pegs
+        for q in range(3):
+            u = 3.6 + q * 4.0
+            S.box("t_steel", u, side * (S.H - 0.05), 2.3, 2.5, 0.05, 1.7)
+            S.box("lamp_glass", u, side * (S.H - 0.08), 2.3, 2.4, 0.03, 1.6)
+            c = ("t_blue", "g_orange", "t_green")[(q + (side > 0)) % 3]
+            S.box("t_iron", u, side * (S.H - 0.1), 2.3, 0.72, 0.02, 1.36)
+            S.box(c, u, side * (S.H - 0.112), 2.3, 0.64, 0.02, 1.24)
+            for a in range(3):                                               # rows of little pictures on the screen
+                for b in range(4):
+                    S.box(("t_white", "g_gold", "t_plaster_rose", "t_white", "g_cream")[(a + 2 * b + q) % 5], u - 0.18 + a * 0.18, side * (S.H - 0.126), 1.9 + b * 0.24, 0.12, 0.02, 0.12)
+            for j in range(2):
+                for e in range(7):
+                    S.box(("t_red", "t_blue", "t_green", "g_gold", "t_plaster_rose")[(e + q + 2 * j) % 5], u - 0.9 + e * 0.3, side * (S.H - 0.09), 0.72 + j * 0.42, 0.14, 0.05, 0.28)
+    S.box("t_steel", S.D - 0.06, 0, 2.6, 0.05, 3.2, 1.6)
+    S.box("lamp_glass", S.D - 0.09, 0, 2.6, 0.03, 3.1, 1.5)
+    for q, h in enumerate((0.3, 0.5, 0.7, 0.95)):                               # signal bars on the big screen
+        S.box("t_blue", S.D - 0.11, S.sx * (-0.6 + 0.4 * q), 2.05 + h / 2, 0.02, 0.26, h)
+    S.till(15.2, 0.0, body="t_white", top="t_steel")
+
+
+def mall_sports(S):
+    S.room("t_wood", "t_white", dado="t_blue")
+    S.cyl("t_blue", 11.0, 0, 0.03, 1.55, 0.02, sides=32)                         # a half court with a hoop at the back
+    S.box("t_blue", 14.6, 0, 0.044, 6.6, 3.0, 0.012)
+    for v in (-1.5, 1.5):
+        S.box("t_white", 14.6, v, 0.047, 6.6, 0.06, 0.014)
+    S.box("t_white", 11.3, 0, 0.047, 0.06, 3.0, 0.014)
+    S.box("t_white", S.D - 0.75, 0, 3.4, 0.05, 1.7, 1.05)
+    S.box("t_red", S.D - 0.785, 0, 3.22, 0.02, 0.6, 0.45)
+    S.box("t_white", S.D - 0.795, 0, 3.22, 0.02, 0.5, 0.35)
+    for v in (-0.4, 0.4):
+        S.beam("t_steel", (S.D - 0.05, v, 3.4), (S.D - 0.74, v, 3.4), 0.06)
+    annulus(S.m, "g_orange", *S.at(S.D - 1.05, 0)[:2], 0.21, 0.24, 3.0, 3.025, n=20)
+    for q in range(10):
+        a = 0.628 * q
+        S.beam("t_white", (S.D - 1.05 + 0.22 * math.cos(a), 0.22 * math.sin(a), 3.0), (S.D - 1.05 + 0.13 * math.cos(a + 0.5), 0.13 * math.sin(a + 0.5), 2.62), 0.012)
+    for k, u in enumerate((3.4, 6.0)):                                          # wire bins full of balls
+        for v in (-1.7,):
+            for du in (-0.55, 0.55):
+                for dv in (-0.45, 0.45):
+                    S.box("t_steel", u + du, v + dv, 0.55, 0.04, 0.04, 1.0)
+            for z in (0.2, 0.62, 1.03):
+                for dv in (-0.45, 0.45):
+                    S.box("t_steel", u, v + dv, z, 1.1, 0.025, 0.025)
+                for du in (-0.55, 0.55):
+                    S.box("t_steel", u + du, v, z, 0.025, 0.9, 0.025)
+            S.box("t_steel", u, v, 0.18, 1.1, 0.9, 0.03)
+            for j in range(4):
+                for q in range(12):
+                    if j == 3 and q % 2:
+                        continue
+                    c = (("g_orange", "g_orange", "g_clay"), ("t_white", "t_red", "t_white"))[k][(q + j) % 3]
+                    S.ball(c, u - 0.4 + (q % 4) * 0.265, v - 0.29 + (q // 4) * 0.29, 0.32 + 0.24 * j, 0.125, sides=10)
+    S.planks(1, 2.4, 10.0, (0.4, 1.0, 1.6), d=0.4, mat="t_steel")                 # helmets, gloves and pads on steel
+    for j, z in enumerate((0.42, 1.02, 1.62)):
+        for q, (u, v) in enumerate(S.along(1, 2.5, 9.9, 0.48)):
+            c = ("t_red", "t_blue", "t_white", "t_green", "g_gold")[(q // 2 + j) % 5]
+            if j == 0:
+                S.box(c, u, v, z + 0.13, 0.36, 0.26, 0.26)
+                S.box("t_white", u, v - 0.14, z + 0.13, 0.24, 0.02, 0.1)
+            elif j == 1:
+                S.ball(c, u, v, z + 0.13, 0.13, sides=12)
+                S.box("g_black", u, v - 0.12, z + 0.05, 0.2, 0.1, 0.03)
+            else:
+                S.cyl(c, u, v, z, 0.05, 0.28, sides=10)
+                S.cyl("t_white", u, v, z + 0.28, 0.035, 0.05, sides=10)
+    for q in range(9):                                                         # bats and racquets on the other wall
+        u = 8.2 + q * 0.62
+        if q % 2:
+            rod(S.m, "t_wood", S.at(u, -S.H + 0.09, 1.2), S.at(u, -S.H + 0.09, 2.05), 0.02, 0.04, sides=8)
+        else:
+            S.m.cyl("t_red" if q % 4 else "t_blue", S.at(u, -S.H + 0.1, 1.95), 0.16, 0.03, sides=18, rot=RXq(90))
+            S.m.cyl("t_white", S.at(u, -S.H + 0.118, 1.95), 0.135, 0.03, sides=18, rot=RXq(90))
+            S.box("t_iron", u, -S.H + 0.09, 1.55, 0.035, 0.03, 0.5)
+    S.box("t_iron", 10.7, -S.H + 0.05, 1.62, 6.0, 0.03, 0.05)
+    for side in (-1, 1):                                                       # team pennants on a line
+        S.beam("t_white", (1.0, side * (S.H - 0.06), 3.9), (17.0, side * (S.H - 0.06), 3.9), 0.02)
+        for q in range(16):
+            u0, y_ = 1.4 + q, S.at(0, side * (S.H - 0.05))[1]
+            S.m.prism(("t_red", "t_blue", "g_gold", "t_green")[q % 4], [(S.at(u0 - 0.35, 0)[0], 3.89), (S.at(u0 + 0.35, 0)[0], 3.89), (S.at(u0, 0)[0], 3.1)], 'y', y_ - 0.01, y_ + 0.01)
+        S.box("t_blue" if side < 0 else "t_red", 4.6, side * (S.H - 0.02), 2.35, 3.2, 0.03, 1.0)
+        S.box("t_white", 4.6, side * (S.H - 0.03), 2.35, 3.0, 0.03, 0.1)
+    slab_bench(S.m, *S.at(9.0, 0.6), 1.6)
+    S.till(13.6, 2.0, body="t_blue", top="t_white", w=1.6)
+
+
+def shop_hat(S, u, v, z, mat, band, western=True):
+    S.cyl(mat, u, v, z, 0.19 if western else 0.15, 0.015, sides=18)
+    if western:
+        for e in (-1, 1):
+            S.m.box(mat, S.at(u, v + e * 0.165, z + 0.03), (0.26, 0.07, 0.012), rot=(e * math.radians(32), 0, 0))
+    S.cyl(mat, u, v, z + 0.01, 0.1, 0.11, r1=0.08, sides=14)
+    S.cyl(band, u, v, z + 0.015, 0.103, 0.028, sides=14)
+
+
+def mall_hats(S):
+    prints(S, (4.4, 9.4), z=3.7, seed=980)
+    S.room("t_wood_old", "t_wall_court", dado="t_white")
+    cols = ("g_tan", "g_black", "g_cream", "t_wood_old", "t_red", "g_leather")
+    for side in (-1, 1):                                                       # hats on little shelves all the way up
+        for j in range(3):
+            z = 1.3 + j * 0.48
+            S.planks(side, 2.2, 12.6, (z,), d=0.38, mat="t_white")
+            for q, (u, v) in enumerate(S.along(side, 2.3, 12.5, 0.66, d=0.38)):
+                shop_hat(S, u, v, z + 0.02, cols[(q + 2 * j + (side > 0)) % 6], "t_wood_old" if q % 3 else "g_gold", western=(q + j) % 4 != 0)
+    for u in (4.0, 7.2):                                                        # hat trees
+        S.cyl("t_wood", u, 0.0, 0.04, 0.32, 0.04, sides=18)
+        S.cyl("t_wood", u, 0.0, 0.06, 0.03, 1.8, sides=10)
+        for j in range(3):
+            for q in range(4):
+                a = 1.571 * q + 0.5 * j
+                du, dv, z = 0.34 * math.cos(a), 0.34 * math.sin(a), 0.8 + 0.42 * j
+                S.beam("t_wood", (u, 0, z - 0.08), (u + du, dv, z), 0.025)
+                shop_hat(S, u + du, dv, z, cols[(q + j) % 6], "g_gold" if q % 2 else "t_wood_old", western=q % 2 == 0)
+    S.box("t_wood_old", 10.6, 0, 0.46, 1.5, 0.9, 0.84)                             # a dressing table with a mirror
+    S.box("g_gold", 11.0, 0, 1.35, 0.05, 0.8, 0.9)
+    S.box("lamp_glass", 10.97, 0, 1.35, 0.03, 0.7, 0.8)
+    shop_hat(S, 10.3, 0.2, 0.89, "g_cream", "t_red")
+    for q in range(6):                                                         # hat boxes
+        S.cyl(("t_plaster_rose", "t_white", "t_blue")[q % 3], S.D - 0.45, -2.4 + (q % 3) * 0.62 + 0.1 * (q // 3), 0.04 + 0.3 * (q // 3), 0.26, 0.28, sides=20)
+        S.cyl("g_gold", S.D - 0.45, -2.4 + (q % 3) * 0.62 + 0.1 * (q // 3), 0.26 + 0.3 * (q // 3), 0.268, 0.03, sides=20)
+    S.till(15.0, 0.4, body="t_wood", top="t_white")
+
+
+MALL_LAYOUT = {"BOOTS": mall_boots, "TOYS": mall_toys, "SADDLERY": mall_saddlery, "BOOKS": mall_books, "SHIRTS": mall_shirts,
+               "JEANS": mall_jeans, "GIFTS": mall_gifts, "PHONES": mall_phones, "SPORTS": mall_sports, "HATS": mall_hats}
+
+
+def mall_upper(S, kind):
+    """A small upper shop: its counter in the window, and its own goods on the back wall (B1566)."""
+    wall, wood = {"CANDLES": ("g_cream", "t_wood"), "TEA": ("t_green", "t_wood_old"), "PHOTO": ("t_white", "t_steel"), "ART": ("t_white", "t_wood"),
+                  "TREATS": ("t_wall_butter", "t_wood"), "CAFE": ("t_wall_blue", "t_wood"), "MUSIC": ("t_red", "t_wood_old"), "OPTICS": ("t_white", "t_steel"),
+                  "SWEETS": ("t_plaster_rose", "t_white"), "CARDS": ("g_cream", "t_white")}[kind]
+    S.box(wall, S.D - 0.012, 0, 1.6, 0.024, 2 * S.H, 3.15)
+    S.m.box(wood, S.at(0.36, -0.9, 0.5), (0.4, 1.4, 0.96))                                      # upper till
+    S.box("t_trim", 0.36, -0.9, 1.0, 0.5, 1.5, 0.04)
+    S.box("t_steel", 0.36, -0.5, 1.1, 0.3, 0.3, 0.16)
+    bright = ("t_red", "t_blue", "t_green", "g_gold", "g_orange", "t_plaster_rose")
+    if kind == "ART":
+        for q in range(4):
+            painting(S.m, S.at(S.D - 0.03, 0)[0], S.yc - 2.3 + q * 1.5, S.z + 1.7, 1.15, 0.9 if q % 2 else 1.3, axis='y', sgn=-S.sx, seed=930 + q, frame="t_wood")
+        return
+    if kind == "MUSIC":                                                       # guitars and fiddles on the wall
+        for q in range(7):
+            v, c = -2.5 + q * 0.83, ("t_wood", "g_orange", "g_black", "t_wood_old")[q % 4]
+            for z, r in ((1.05, 0.2), (1.34, 0.15)):
+                S.m.cyl(c, S.at(S.D - (0.13 if S.sx > 0 else 0.03), v, z), r, 0.1, sides=18, rot=RY(90))
+            S.m.cyl("g_black", S.at(S.D - (0.14 if S.sx > 0 else 0.135), v, 1.24), 0.05, 0.012, sides=12, rot=RY(90))
+            S.box("t_wood_old", S.D - 0.12, v, 1.8, 0.035, 0.06, 0.8)
+            S.box("g_black", S.D - 0.12, v, 2.25, 0.04, 0.09, 0.16)
+        return
+    S.planks(0, -2.75, 2.75, (0.12, 0.6, 1.08, 1.56, 2.04), d=0.34, mat=wood)
+    for j, z in enumerate((0.14, 0.62, 1.1, 1.58)):
+        for k, (u, v) in enumerate(S.along(0, -2.7, 2.7, 0.3 if kind in ("CANDLES", "TEA", "SWEETS", "CARDS") else 0.42)):
+            c = bright[(k + 2 * j) % 6]
+            if kind == "CANDLES":
+                h = 0.12 + 0.07 * ((k + j) % 3)
+                S.cyl(("g_cream", "t_plaster_rose", "t_white", "t_red")[(k + j) % 4], u, v, z, 0.055, h, sides=12)
+                S.cyl("lamp_bulb", u, v, z + h, 0.014, 0.05, r1=0.002, sides=6)
+            elif kind == "TEA":
+                S.cyl(c, u, v, z, 0.08, 0.2, sides=14)
+                S.cyl("g_gold", u, v, z + 0.2, 0.083, 0.03, sides=14)
+                S.box("t_white", u - 0.075, v, z + 0.1, 0.02, 0.09, 0.09)
+            elif kind == "SWEETS":
+                S.cyl(c, u, v, z, 0.09, 0.19, sides=14)
+                S.cyl("t_pane", u, v, z, 0.1, 0.25, sides=14)
+                S.cyl("t_steel", u, v, z + 0.25, 0.08, 0.04, sides=14)
+            elif kind == "CARDS":
+                S.m.box(c, S.at(u - 0.05, v, z + 0.14), (0.015, 0.18, 0.25))
+                S.box("t_white", u - 0.062, v, z + 0.16, 0.012, 0.1, 0.1)
+            elif kind == "PHOTO":
+                if (k + j) % 3 == 0:                                          # a camera
+                    S.box("g_black", u, v, z + 0.09, 0.12, 0.22, 0.15)
+                    S.m.cyl("t_steel", S.at(u - (0.14 if S.sx > 0 else 0.06), v, z + 0.09), 0.055, 0.08, sides=14, rot=RY(90))
+                    S.box("t_steel", u, v, z + 0.18, 0.08, 0.08, 0.04)
+                else:
+                    S.box("t_wood_old", u, v, z + 0.15, 0.03, 0.3, 0.28)
+                    S.box("t_white", u - 0.017, v, z + 0.15, 0.01, 0.25, 0.23)
+                    S.box(c, u - 0.023, v, z + 0.13, 0.01, 0.19, 0.12)
+            elif kind == "TREATS":                                           # sacks and tins for horses
+                if (k + j) % 2:
+                    S.box("g_tan", u, v, z + 0.15, 0.2, 0.3, 0.3)
+                    S.box("t_white", u - 0.105, v, z + 0.16, 0.01, 0.2, 0.16)
+                    S.box("t_red", u, v, z + 0.31, 0.12, 0.2, 0.03)
+                else:
+                    S.cyl(c, u, v, z, 0.13, 0.24, sides=14)
+                    S.cyl("t_white", u, v, z + 0.24, 0.133, 0.03, sides=14)
+            elif kind == "CAFE":
+                if j < 2:
+                    for e in (-0.09, 0.09):
+                        S.cyl("t_white", u, v + e, z, 0.04, 0.09, r1=0.055, sides=12)
+                        S.cyl("t_white", u, v + e, z - 0.005, 0.075, 0.012, sides=12)
+                else:
+                    S.box(("g_tan", "t_wood_old", "t_green")[k % 3], u, v, z + 0.15, 0.13, 0.22, 0.3)
+            else:                                                            # OPTICS: glasses on stands, and binoculars
+                if (k + j) % 3 == 0:
+                    for e in (-0.05, 0.05):
+                        S.m.cyl("g_black", S.at(u - 0.1, v + e, z + 0.07), 0.042, 0.18, sides=7, rot=RY(90))
+                else:
+                    S.box("t_steel", u, v, z + 0.07, 0.03, 0.03, 0.14)
+                    for e in (-0.06, 0.06):
+                        S.m.cyl(("g_black", "t_red", "t_wood_old")[k % 3], S.at(u - 0.03, v + e, z + 0.16), 0.05, 0.012, sides=8, rot=RY(90))
+                        S.m.cyl("t_blue", S.at(u - 0.035, v + e, z + 0.16), 0.04, 0.02, sides=8, rot=RY(90))
+    if kind == "CAFE":                                                        # the coffee machine on the counter
+        S.box("t_steel", 0.36, -1.25, 1.22, 0.36, 0.5, 0.4)
+        S.box("g_black", 0.17, -1.25, 1.2, 0.02, 0.4, 0.14)
+
+
 @landmark("LmMall", "Westgate Mall")
 def lm_mall_in(m):
+    quick_mesh(m)
     doors = [(0.0, 4.0, 3.4), (-6.0, 2.4, 3.0), (6.0, 2.4, 3.0)]
     x0, x1, y0, y1 = hall(m, "LmMall", 56, 44, 0.0, 11.5, doors, outer="c_fac_concrete", inner="t_wall_butter",
                           floor="t_plaster", ceil="t_hall_ceiling", T=0.5, cy=4.0, top=0.5,
@@ -6991,43 +7645,41 @@ def lm_mall_in(m):
     # inside: a concourse between two rows of shops with lit name boards, a fountain, benches, palms and a food court
     SX, Y0, Y1, N = 8.0, -12.0, 20.0, 5
     step = (Y1 - Y0) / N
-    kinds = ("rack", "shelves", "display", "rack", "shelves")
     signs = ("t_red", "t_blue", "t_green", "g_orange", "t_plaster_rose")
+    names = (("BOOTS", "TOYS", "SADDLERY", "BOOKS", "SHIRTS"), ("JEANS", "GIFTS", "PHONES", "SPORTS", "HATS"))
     for sx in (-1, 1):
-        gaps = [(Y0 + (k + 0.5) * step, 3.0, 3.4) for k in range(N)]
-        wall_y(m, "t_wall_butter", sx * SX, Y0, Y1, 0.0, 5.0, 0.3, gaps)
+        ctr = [Y0 + (k + 0.5) * step for k in range(N)]
+        # B1566: a window either side of each door, down to a low bulkhead (they were panes on a blank wall)
+        wall_y(m, "t_wall_butter", sx * SX, Y0, Y1, 0.0, 0.55, 0.3, [(y, 3.0, 3.4) for y in ctr])
+        wall_y(m, "t_wall_butter", sx * SX, Y0, Y1, 0.55, 5.0, 0.3, sorted([(y, 3.0, 2.85) for y in ctr] + [(y + e * 2.2, 1.2, 1.88) for y in ctr for e in (-1, 1)]))
         wall_x(m, "t_wall_butter", Y0, min(sx * SX, sx * (x1 - 0.01)), max(sx * SX, sx * (x1 - 0.01)), 0.0, 5.0, 0.3)
         wall_x(m, "t_wall_butter", Y1, min(sx * SX, sx * (x1 - 0.01)), max(sx * SX, sx * (x1 - 0.01)), 0.0, 5.0, 0.3)
         m.box("t_hall_ceiling", (sx * (SX + x1) / 2, (Y0 + Y1) / 2, 5.15), (x1 - SX, Y1 - Y0, 0.3))   # B1038: lit-looking
         for k in range(N):
-            yc = Y0 + (k + 0.5) * step
+            yc = ctr[k]
             if k:
                 wall_x(m, "t_wall_butter", Y0 + k * step, min(sx * SX, sx * x1), max(sx * SX, sx * x1), 0.0, 5.0, 0.15)
-            m.box(signs[(k + (sx > 0)) % 5], (sx * (SX - 0.2), yc, 4.2), (0.1, 4.0, 0.8))
+            c = signs[(k + (sx > 0)) % 5]
             m.box("t_plaster", (sx * (SX - 0.2), Y0 + k * step, 2.5), (0.35, 0.5, 5.0))      # pilaster between shops
-            m.box("t_wood", (sx * (SX - 0.17), yc - 2.0, 0.3), (0.08, 0.9, 0.6))           # shop window base (B1452:
-                                                                                            # under the window, not in the door)
-            m.box("t_pane", (sx * (SX - 0.18), yc - 2.0, 1.8), (0.06, 0.9, 2.4))
-            kind = kinds[(k + 2 * (sx > 0)) % 5]
-            cx = sx * (SX + (x1 - SX) / 2)
-            if kind == "rack":
-                rack(m, cx, yc - 1.4, 0.0, 2.4, seed=300 + k + sx)
-                rack(m, cx, yc + 1.4, 0.0, 2.4, seed=310 + k + sx)
-            elif kind == "shelves":
-                shelves(m, sx * (x1 - 0.25), yc, 0.0, w=step - 1.0, h=2.4, axis='y', seed=320 + k + sx)
-                display(m, cx, yc, 0.0, 2.0, 1.0, seed=330 + k)
-            else:
-                display(m, cx - 2.0, yc, 0.0, 1.6, 1.0, seed=340 + k)
-                display(m, cx + 2.0, yc, 0.0, 1.6, 1.0, seed=350 + k)
-            m.box("t_wood", (sx * (x1 - 2.0), yc + step / 2 - 0.8, 0.5), (1.6, 0.6, 1.0))   # till counter
-            # B1038: the shop's side walls stocked from the door inward (Unity stills: bare butter walls seen through
-            # the doorways) and a band in the shop's color across its back wall
-            for e in (0, 1):
-                wy = Y0 + (k + e) * step + (0.4 if e == 0 else -0.4)
-                for q in range(2):
-                    shelves(m, sx * (SX + 1.9 + q * 2.7), wy, 0.0, w=2.5, h=2.0, axis='x',
-                            seed=600 + 10 * k + 3 * e + q + 50 * (sx > 0), n=3, plain=True)
-            m.box(signs[(k + (sx > 0)) % 5], (sx * (x1 - 0.04), yc, 3.3), (0.03, step - 0.8, 0.45))
+            for e in (-1, 1):                                                                # the shop windows
+                yw = yc + e * 2.2
+                m.box("t_pane", (sx * SX, yw, 1.49), (0.04, 1.2, 1.88))
+                m.box("t_wood", (sx * (SX - 0.17), yw, 0.3), (0.05, 1.3, 0.5))
+                for q in (-0.62, 0.62):
+                    m.box("t_iron", (sx * (SX - 0.16), yw + q, 1.49), (0.06, 0.06, 1.94))
+                for z in (0.55, 2.44):
+                    m.box("t_iron", (sx * (SX - 0.16), yw, z), (0.06, 1.3, 0.06))
+                m.box("lamp_bulb", (sx * (SX + 0.2), yw, 2.47), (0.06, 0.9, 0.04))
+            for q in (-1.53, 1.53):                                                          # the door's frame
+                m.box("t_iron", (sx * (SX - 0.17), yc + q, 1.7), (0.06, 0.07, 3.4))
+            m.box("t_iron", (sx * (SX - 0.17), yc, 3.43), (0.06, 3.13, 0.07))
+            # B1567: the big board over the door carries the shop's name (it was blank)
+            m.box("t_trim", (sx * (SX - 0.19), yc, 4.2), (0.08, 4.5, 0.94))
+            m.box(c, (sx * (SX - 0.24), yc, 4.2), (0.08, 4.34, 0.78))
+            text_yaw(m, names[sx > 0][k], sx * (SX - 0.29), yc, 4.2, 0.46, "t_white", yaw=-sx * math.pi / 2, depth=0.02)
+            S = MallShop(m, sx, yc)
+            MALL_LAYOUT[names[sx > 0][k]](S)
+            shop_point("Westgate " + names[sx > 0][k].capitalize(), *S.at(S.D / 2, 0.0), S.D / 2 + 0.2, S.H + 0.1)
     # B1033: a tiered fountain in dressed stone with a moulded rim and a brass spout, instead of rough cobbles
     m.cyl("t_plaster", (0, 2.0, 0.0), 3.0, 0.5, sides=32)                  # basin wall
     shade_disc(m, 0, 2.0, 0.0, 3.0)
@@ -7047,25 +7699,57 @@ def lm_mall_in(m):
         for sx in (-1, 1):
             plant(m, sx * 5.6, y, 0.0, 1.5)                                  # B1452: leaves clear of the shop doors
     for k in range(8):                                            # food court at the back
-        cafe_set(m, -12.0 + (k % 4) * 8.0, 22.5 + (k // 4) * 2.6, 0.0)
+        cafe_set(m, -21.0 + k * 6.0, 21.7, 0.0)
     for k, mt in enumerate(("t_red", "t_green", "g_orange")):
-        m.box("t_wood", (-14.0 + k * 14.0, y1 - 0.8, 0.55), (6.0, 1.0, 1.1))
-        m.box(mt, (-14.0 + k * 14.0, y1 - 0.1, 3.0), (6.0, 0.1, 1.0))
+        # B1568: the food counters stand off the wall, with a cook behind each, a menu and hot dishes on top
+        fx_ = -14.0 + k * 14.0
+        m.box("t_wood", (fx_, y1 - 1.75, 0.55), (6.0, 0.7, 1.1))                                      # food counter
+        m.box("t_steel", (fx_, y1 - 1.75, 1.12), (6.1, 0.8, 0.05))
+        for q in range(5):
+            m.box("t_white", (fx_ - 2.4 + q * 0.8, y1 - 1.75, 1.16), (0.5, 0.34, 0.03))
+            if k == 0:
+                m.cyl("g_orange", (fx_ - 2.4 + q * 0.8, y1 - 1.75, 1.175), 0.16, 0.03, sides=16)
+                for e in range(4):
+                    m.cyl("t_red", (fx_ - 2.4 + q * 0.8 + 0.08 * math.cos(1.6 * e), y1 - 1.75 + 0.08 * math.sin(1.6 * e), 1.2), 0.03, 0.012, sides=8)
+            elif k == 1:
+                for e in (-0.14, 0.0, 0.14):
+                    m.cyl("g_gold", (fx_ - 2.4 + q * 0.8 + e, y1 - 1.82, 1.235), 0.06, 0.14, sides=12, rot=RXq(-90))
+                    m.box("t_green", (fx_ - 2.4 + q * 0.8 + e, y1 - 1.75, 1.29), (0.05, 0.12, 0.03))
+            else:
+                m.cyl("t_red", (fx_ - 2.4 + q * 0.8, y1 - 1.75, 1.175), 0.09, 0.11, sides=16, r1=0.15)
+                m.cyl("g_cream", (fx_ - 2.4 + q * 0.8, y1 - 1.75, 1.27), 0.135, 0.02, sides=16)
+        m.box("t_pane", (fx_, y1 - 2.08, 1.36), (5.8, 0.02, 0.44))
+        for q in range(12):                                                   # a striped awning on brackets over the counter
+            m.box(mt if q % 2 == 0 else "t_white", (fx_ - 2.86 + q * 0.52, y1 - 1.0, 3.0), (0.52, 2.0, 0.04), rot=(math.radians(16), 0, 0))
+            m.box(mt if q % 2 == 0 else "t_white", (fx_ - 2.86 + q * 0.52, y1 - 1.95, 2.62), (0.52, 0.04, 0.24))
+        for e in (-2.9, 0.0, 2.9):
+            m.beam("t_iron", (fx_ + e, y1 - 0.02, 2.45), (fx_ + e, y1 - 1.7, 2.75), 0.04)
+        for e in (-1.9, 1.9):                                                 # ovens and shelves of cups on the wall behind
+            m.box("t_steel", (fx_ + e, y1 - 0.2, 0.5), (1.6, 0.36, 0.96))
+            m.box("g_black", (fx_ + e, y1 - 0.39, 0.6), (1.2, 0.02, 0.5))
+            m.box("t_wood", (fx_ + e, y1 - 0.14, 1.6), (1.8, 0.26, 0.04))
+            for q in range(6):
+                m.cyl(("t_white", mt)[q % 2], (fx_ + e - 0.7 + q * 0.28, y1 - 0.14, 1.615), 0.07, 0.16, sides=10, r1=0.09)
+        m.box(mt, (fx_, y1 - 2.115, 0.6), (5.6, 0.03, 0.7))
+        shop_point(("Westgate Pizza", "Westgate Tacos", "Westgate Noodles")[k], fx_, y1 - 3.2, 0.0, 3.2, 2.0)
+        m.box(mt, (-14.0 + k * 14.0, y1 - 0.1, 3.95), (6.0, 0.1, 1.0))
     for y in (-8.0, 8.0):
         pendant(m, 0, y, 11.5, drop=4.0, shade="g_gold")
         glow(m, 0, y, 0.08, 3.4)                                            # B1038: a warm pool below each pendant
     # realism pass: hanging shop name boards, mannequins in the windows, a mall map, carts, bins and food-court menus
-    names = (("BOOTS", "TOYS", "SADDLERY", "BOOKS", "SHOES"), ("JEANS", "GIFTS", "PHONES", "SPORTS", "HATS"))
     for sx in (-1, 1):
         for k in range(N):
             yc = Y0 + (k + 0.5) * step
             bx = sx * (SX - 1.4)
-            m.box(signs[(k + (sx > 0)) % 5], (bx, yc - 1.0, 3.9), (2.2, 0.08, 0.55))
+            m.box("t_trim", (bx, yc - 2.75, 3.9), (2.3, 0.07, 0.65))
+            m.box(signs[(k + (sx > 0)) % 5], (bx, yc - 2.75, 3.9), (2.2, 0.1, 0.55))
             for e in (-0.9, 0.9):
-                m.beam("t_iron", (bx + e, yc - 1.0, 4.17), (bx + e, yc - 1.0, 5.0), 0.015)
-            text(m, names[sx > 0][k], bx, yc - 1.05, 3.9, 0.26, "t_white", depth=0.01)
-            mx = sx * (SX + 0.6)
-            mannequin(m, mx, yc - 2.0, 0.0, signs[(k + 2) % 5], yaw=0.0, skirt=k % 2 == 0)
+                m.beam("t_iron", (bx + e, yc - 2.75, 4.22), (bx + e, yc - 2.75, 5.0), 0.015)
+            for e in (-1, 1):                                          # B1567: the name on both faces of the hanging sign
+                text_yaw(m, names[sx > 0][k], bx, yc - 2.75 + e * 0.06, 3.9, 0.28, "t_white", yaw=0.0 if e < 0 else math.pi, depth=0.012)
+            if names[sx > 0][k] in ("SHIRTS", "JEANS", "HATS", "BOOTS"):
+                for e in (-1, 1):
+                    mannequin(m, sx * (SX + 0.75), yc + e * 2.2, 0.036, signs[(k + 2 + (e > 0)) % 5], yaw=-sx * math.pi / 2, skirt=(k + (e > 0)) % 2 == 0)
             for q in range(2):                                    # lit ceiling panels in each shop
                 m.box("lamp_bulb", (sx * (SX + (x1 - SX) * (0.3 + 0.4 * q)), yc, 4.98), (1.2, 0.6, 0.03))
                 glow_rect(m, sx * (SX + (x1 - SX) * (0.3 + 0.4 * q)), yc, 0.08, 2.6, 2.0, layers=4)
@@ -7074,7 +7758,6 @@ def lm_mall_in(m):
         glow_rect(m, sx * 4.0, (Y0 + Y1) / 2, 0.08, 3.2, Y1 - Y0 - 2.0)   # B1038: the strips' light along the floor
     for sx in (-1, 1):                                                    # lit shop window glow
         for k in range(N):
-            m.box("lamp_bulb", (sx * (SX + 0.05), Y0 + (k + 0.5) * step - 2.0, 3.05), (0.05, 0.9, 0.06))
             glow(m, sx * (SX - 1.1), Y0 + (k + 0.5) * step, 0.08, 1.8)    # light spilling out of each shop window
     m.box("t_iron", (-3.0, -15.0, 1.0), (1.4, 0.15, 2.0))                    # mall map
     m.box("t_white", (-3.0, -15.08, 1.2), (1.2, 0.02, 1.4))
@@ -7091,7 +7774,7 @@ def lm_mall_in(m):
         for sx in (-1, 1):
             m.cyl("g_black", (sx * 5.8, y, 0.0), 0.25, 0.8, sides=10)
     for k, word in enumerate(("PIZZA", "TACOS", "NOODLES")):
-        text(m, word, -14.0 + k * 14.0, y1 - 0.16, 3.0, 0.4, "t_white", depth=0.01)
+        text(m, word, -14.0 + k * 14.0, y1 - 0.16, 3.95, 0.5, "t_white", depth=0.01)
     # B1038: the tall end wall over the food court (Unity stills: a bare butter wall): the mall's name in brass on a
     # dark band, a big clock, and two tall windows of daylight in iron frames
     m.box("g_black", (0, y1 - 0.08, 9.9), (13.0, 0.1, 1.2))
@@ -7108,7 +7791,7 @@ def lm_mall_in(m):
     # behind a glass balustrade with a steel handrail, a fascia under its edge, and a row of glazed upper shopfronts
     # with lit name boards, shelves of goods and a ceiling of light panels; and a long skylight down the concourse
     UZ, UX, UD = 5.3, 4.5, 2.0                                            # upper floor, walkway width, shop depth
-    unames = (("CANDLES", "TEA", "PHOTO", "ART", "TACK"), ("CAFE", "MUSIC", "OPTICS", "TOYS", "CARDS"))
+    unames = (("CANDLES", "TEA", "PHOTO", "ART", "TREATS"), ("CAFE", "MUSIC", "OPTICS", "SWEETS", "CARDS"))
     for sx in (-1, 1):
         ex = sx * SX                                                      # the walkway edge over the concourse
         m.box("t_trim", (ex - sx * 0.1, (Y0 + Y1) / 2, UZ - 0.25), (0.3, Y1 - Y0, 0.6))     # fascia
@@ -7150,8 +7833,9 @@ def lm_mall_in(m):
             m.box(mt, (fx - sx * 0.18, yc, UZ + 3.75), (0.08, 3.6, 0.7))
             text_yaw(m, unames[sx > 0][k], fx - sx * 0.22, yc, UZ + 3.75, 0.3, "t_white", yaw=-sx * math.pi / 2, depth=0.01)
             m.box("lamp_bulb", (sx * (SX + UX + UD / 2), yc, UZ + 3.19), (1.0, 2.4, 0.02))
-            shelves(m, bx_ - sx * 0.3, yc, UZ, w=step - 1.2, h=2.2, axis='y', seed=380 + k + 5 * (sx > 0), n=3, plain=True)
-            display(m, sx * (SX + UX + 0.9), yw, UZ, 1.0, 0.7, seed=390 + k)   # behind the window, off the door
+            S = MallShop(m, sx, yc, u0=SX + UX + 0.15, depth=UD - 0.25, z=UZ + 0.02)
+            mall_upper(S, unames[sx > 0][k])
+            shop_point("Westgate " + unames[sx > 0][k].capitalize(), *S.at(-0.1, 0.0), 2.1, 2.9)
     for sx in (-1, 1):                                                    # the walkway: stone tiles, benches and palms
         xa, xb = sorted((sx * (SX + 0.05), sx * (SX + UX - 0.02)))
         tile_floor(m, xa, xb, Y0 + 3.0, Y1, UZ + 0.005, step=1.5)
@@ -12035,6 +12719,11 @@ def main():
         out[name].pop("animalsFlat", None)
         if BEASTS.get(name):
             out[name]["animalsFlat"] = [round(v, 3) for x, y, z, yaw, kind, roam in BEASTS[name] for v in (-x, z, -y, -yaw, kind, roam)]
+        out[name].pop("shopNames", None)
+        out[name].pop("shopsFlat", None)
+        if SHOPS.get(name):                                    # B1568: where a landmark's shops sell
+            out[name]["shopNames"] = [p[0] for p in SHOPS[name]]
+            out[name]["shopsFlat"] = [round(v, 3) for n, x, y, z, hx, hy in SHOPS[name] for v in (-x, z, -y, hx, hy)]
         out[name].pop("nightFlat", None)
         if NIGHT.get(name):
             out[name]["nightFlat"] = [round(v, 3) for x, y, z, head in NIGHT[name] for v in (-x, z, -y, head)]

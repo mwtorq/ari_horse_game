@@ -1935,7 +1935,27 @@
    "text": "BOOKS",
    "ink": "g_black",
    "back": "g_orange",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmMall",
+   "text": "BOOKS",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmMall",
+   "text": "BOOKS",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 5.93
@@ -1945,7 +1965,27 @@
    "text": "BOOTS",
    "ink": "t_white",
    "back": "t_red",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "BOOTS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "BOOTS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 6.39
@@ -1985,7 +2025,27 @@
    "text": "GIFTS",
    "ink": "t_white",
    "back": "t_green",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmMall",
+   "text": "GIFTS",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmMall",
+   "text": "GIFTS",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 7.23
@@ -1995,7 +2055,27 @@
    "text": "HATS",
    "ink": "t_white",
    "back": "t_red",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "HATS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "HATS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 6.39
@@ -2005,7 +2085,27 @@
    "text": "JEANS",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmMall",
+   "text": "JEANS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmMall",
+   "text": "JEANS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 7.63
@@ -2045,7 +2145,7 @@
    "text": "NOODLES",
    "ink": "g_black",
    "back": "g_orange",
-   "hgt": 0.4,
+   "hgt": 0.5,
    "turned": false,
    "blocked": false,
    "contrast": 5.93
@@ -2065,7 +2165,27 @@
    "text": "PHONES",
    "ink": "g_black",
    "back": "g_orange",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmMall",
+   "text": "PHONES",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmMall",
+   "text": "PHONES",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 5.93
@@ -2085,7 +2205,7 @@
    "text": "PIZZA",
    "ink": "t_white",
    "back": "t_red",
-   "hgt": 0.4,
+   "hgt": 0.5,
    "turned": false,
    "blocked": false,
    "contrast": 6.39
@@ -2095,17 +2215,57 @@
    "text": "SADDLERY",
    "ink": "t_white",
    "back": "t_green",
-   "hgt": 0.26,
+   "hgt": 0.46,
    "turned": false,
    "blocked": false,
    "contrast": 7.23
   },
   {
    "model": "LmMall",
-   "text": "SHOES",
+   "text": "SADDLERY",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmMall",
+   "text": "SADDLERY",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmMall",
+   "text": "SHIRTS",
    "ink": "g_black",
    "back": "t_plaster_rose",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.79
+  },
+  {
+   "model": "LmMall",
+   "text": "SHIRTS",
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.79
+  },
+  {
+   "model": "LmMall",
+   "text": "SHIRTS",
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 5.79
@@ -2115,14 +2275,34 @@
    "text": "SPORTS",
    "ink": "g_black",
    "back": "t_plaster_rose",
-   "hgt": 0.26,
+   "hgt": 0.46,
    "turned": false,
    "blocked": false,
    "contrast": 5.79
   },
   {
    "model": "LmMall",
-   "text": "TACK",
+   "text": "SPORTS",
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.79
+  },
+  {
+   "model": "LmMall",
+   "text": "SPORTS",
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.79
+  },
+  {
+   "model": "LmMall",
+   "text": "SWEETS",
    "ink": "t_white",
    "back": "t_green",
    "hgt": 0.3,
@@ -2135,7 +2315,7 @@
    "text": "TACOS",
    "ink": "t_white",
    "back": "t_green",
-   "hgt": 0.4,
+   "hgt": 0.5,
    "turned": false,
    "blocked": false,
    "contrast": 7.23
@@ -2155,7 +2335,7 @@
    "text": "TOYS",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.26,
+   "hgt": 0.46,
    "turned": false,
    "blocked": false,
    "contrast": 7.63
@@ -2163,6 +2343,26 @@
   {
    "model": "LmMall",
    "text": "TOYS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmMall",
+   "text": "TOYS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmMall",
+   "text": "TREATS",
    "ink": "t_white",
    "back": "t_green",
    "hgt": 0.3,
