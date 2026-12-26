@@ -1,10 +1,12 @@
 """Printed pictures for Westgate Mall's phone and sports shops (B1699), all original:
-Assets/World/Art/Textures/Town/town_mallprints_diff.jpg  2048 x 1536
+Assets/World/Art/Textures/Town/town_mallprints_diff.jpg  2048 x 2048
   y 0      three phone advertisements, 682 x 455 each
   y 455    three sports pictures, 682 x 455 each
   y 910    four balls seen from the side (basketball, soccer, volleyball, tennis), 256 x 256 each, and the wide phone banner, 1024 x 480
   y 1166   four phone screens and a tablet screen (128 x 256 and 384 x 256)
-  y 1422   sixteen phone cases, 56 x 112 each
+  y 1390   the food court's three menu boards, 341 x 146 each, from x 1024
+  y 1424   sixteen phone cases, 56 x 112 each
+  y 1536   three food pictures, 384 x 512 each, and the mall's map, 768 x 512
 
 Run: python3 -I unity/Tools/world/make_mall_prints.py   (needs numpy and pillow; deterministic)
 """
@@ -282,8 +284,149 @@ def case(k):
     return im.resize((56, 112), Image.LANCZOS)
 
 
+FOOD = (("PIZZA", (176, 40, 34), (250, 226, 180), (("Cheese pie", "3"), ("Garden pie", "4"), ("Meadow pie", "5"), ("Lemonade", "2"))),
+        ("TACOS", (34, 104, 62), (250, 214, 120), (("Bean taco", "2"), ("Fish taco", "3"), ("Rancher plate", "6"), ("Lime soda", "2"))),
+        ("NOODLES", (214, 112, 34), (44, 36, 40), (("Miso bowl", "4"), ("Egg noodles", "4"), ("Chili broth", "5"), ("Green tea", "1"))))
+
+
+def menu(k):
+    name, a, _, rows = FOOD[k]
+    im = Image.new("RGB", (1364, 584), (28, 30, 32))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 1364, 150), fill=a)
+    d.text((682, 78), name, font=T.font(120), fill=(255, 250, 236), anchor="mm")
+    for q, (dish, price) in enumerate(rows):
+        x, y = 40 + 670 * (q % 2), 260 + 180 * (q // 2)
+        d.text((x, y), dish, font=T.font(78), fill=(248, 242, 226), anchor="lm")
+        d.text((x + 590, y), price, font=T.font(92), fill=(255, 208, 92), anchor="rm")
+    return im.resize((341, 146), Image.LANCZOS)
+
+
+def food(k):
+    """A stall's big picture: a pizza with a slice drawn out, three tacos on a board, or a bowl of noodles."""
+    name, a, b, _ = FOOD[k]
+    W, H = 1152, 1536
+    im = grad(W, H, tuple(min(255, int(c * 1.12)) for c in a), tuple(int(c * 0.72) for c in a))
+    d = ImageDraw.Draw(im)
+    r = np.random.default_rng(60 + k)
+    sh = Image.new("L", (W, H), 0)
+    ds = ImageDraw.Draw(sh)
+    if k == 0:
+        ds.ellipse((130, 560, 1050, 1480), fill=150)
+        im.paste((40, 10, 8), (0, 0), sh.filter(ImageFilter.GaussianBlur(26)))
+        d.ellipse((96, 500, 1056, 1460), fill=(150, 104, 62))
+        d.ellipse((116, 520, 1036, 1440), fill=(120, 80, 46))
+        for sx, sy, t0, t1 in ((576, 980, 22, 337), (640, 980, 337, 382)):                                      # the pie and its slice
+            d.pieslice((sx - 420, sy - 420, sx + 420, sy + 420), t0, t1, fill=(206, 140, 68))
+            d.pieslice((sx - 372, sy - 372, sx + 372, sy + 372), t0, t1, fill=(196, 62, 34))
+            d.pieslice((sx - 356, sy - 356, sx + 356, sy + 356), t0, t1, fill=(248, 206, 110))
+        for _ in range(70):
+            t, q = r.uniform(0, 6.28), 330 * math.sqrt(r.random())
+            x, y, e = 576 + q * math.cos(t) + (64 if math.cos(t) > 0.927 else 0), 980 + q * math.sin(t), r.uniform(10, 30)
+            d.ellipse((x - e, y - e * 0.8, x + e, y + e * 0.8), fill=((252, 226, 150), (238, 180, 84))[int(r.integers(0, 2))])
+        for q, t in [(280, 45 + v * 45) for v in range(7)] + [(130, 90 + v * 72) for v in range(4)] + [(250, 0)]:
+            x, y = 576 + q * math.cos(math.radians(t)) + (64 if t == 0 else 0), 980 + q * math.sin(math.radians(t))
+            d.ellipse((x - 48, y - 48, x + 48, y + 48), fill=(150, 34, 26))
+            d.ellipse((x - 42, y - 44, x + 40, y + 38), fill=(200, 58, 40))
+        for q in range(14):
+            t, e = r.uniform(0.6, 5.7), r.uniform(60, 320)
+            x, y = 576 + e * math.cos(t), 980 + e * math.sin(t)
+            d.ellipse((x - 26, y - 11, x + 26, y + 11), fill=(58, 128, 52))
+    elif k == 1:
+        ds.rounded_rectangle((90, 1130, 1090, 1350), 40, fill=160)
+        im.paste((8, 30, 18), (0, 0), sh.filter(ImageFilter.GaussianBlur(26)))
+        d.rounded_rectangle((70, 1090, 1082, 1300), 44, fill=(166, 112, 66))
+        d.rounded_rectangle((70, 1090, 1082, 1150), 30, fill=(194, 138, 86))
+        for q in range(3):
+            x, y = 300 + q * 276, 1130
+            for e in range(34):                                                                                  # lettuce, tomato and cheese over the shell
+                t = math.pi * (0.04 + 0.92 * r.random())
+                u, v = x - 196 * math.cos(t), y - 212 * math.sin(t) + 6
+                c = ((96, 170, 66), (128, 196, 84), (206, 56, 42), (250, 206, 90))[int(r.integers(0, 4))]
+                s_ = r.uniform(22, 40)
+                d.ellipse((u - s_, v - s_, u + s_, v + s_), fill=c)
+            d.pieslice((x - 200, y - 206, x + 200, y + 206), 180, 360, fill=(222, 160, 70))
+            d.pieslice((x - 186, y - 188, x + 186, y + 188), 180, 360, fill=(240, 188, 96))
+            for _ in range(26):
+                t, e = math.pi * r.random(), 170 * math.sqrt(r.random())
+                u, v = x - e * math.cos(t), y - 6 - e * math.sin(t) * 0.94
+                d.ellipse((u - 7, v - 7, u + 7, v + 7), fill=(214, 150, 66))
+        for x in (190, 950):                                                                                     # lime halves
+            d.ellipse((x - 74, 1200, x + 74, 1348), fill=(92, 156, 50))
+            d.ellipse((x - 62, 1212, x + 62, 1336), fill=(212, 232, 140))
+            for q in range(8):
+                t = q * math.pi / 4
+                d.line((x, 1274, x + 60 * math.cos(t), 1274 + 60 * math.sin(t)), fill=(244, 248, 214), width=7)
+    else:
+        ds.ellipse((180, 1300, 980, 1440), fill=160)
+        im.paste((60, 24, 6), (0, 0), sh.filter(ImageFilter.GaussianBlur(26)))
+        d.pieslice((116, 560, 1036, 1400), 0, 180, fill=(44, 62, 96))
+        d.rectangle((396, 1380, 756, 1420), fill=(34, 48, 78))
+        for q in range(12):
+            d.arc((116 + 14, 560 + 14, 1036 - 14, 1400 - 14), 12 + q * 13, 19 + q * 13, fill=(236, 230, 214), width=16)
+        d.ellipse((116, 830, 1036, 1130), fill=(236, 230, 214))
+        d.ellipse((146, 848, 1006, 1112), fill=(196, 112, 44))
+        for q in range(46):                                                                                      # loops of noodles
+            x, y = 300 + r.uniform(0, 470), 940 + r.uniform(0, 90)
+            w, h = r.uniform(70, 170), r.uniform(24, 60)
+            d.arc((x - w, y - h, x + w, y + h), int(r.integers(0, 360)), int(r.integers(380, 660)), fill=((250, 222, 150), (238, 198, 116))[q % 2], width=13)
+        for x, y in ((420, 950), (560, 1010)):                                                                   # halves of egg
+            d.ellipse((x - 84, y - 52, x + 84, y + 52), fill=(252, 248, 238))
+            d.ellipse((x - 42, y - 28, x + 46, y + 30), fill=(246, 164, 44))
+        for _ in range(26):
+            x, y = r.uniform(650, 900), r.uniform(930, 1040)
+            d.ellipse((x - 17, y - 11, x + 17, y + 11), outline=(74, 146, 60), width=8)
+        d.polygon([(700, 960), (1090, 560), (1112, 578), (728, 978)], fill=(112, 40, 30))
+        d.polygon([(770, 980), (1126, 640), (1144, 660), (794, 998)], fill=(134, 52, 38))
+        for q in range(3):                                                                                       # steam
+            pts = [(360 + q * 170 + 26 * math.sin(e / 5 + q), 800 - e * 9) for e in range(26)]
+            d.line(pts, fill=tuple(int(c + (255 - c) * 0.45) for c in a), width=22, joint="curve")
+    size = 250
+    while T.font(size).getlength(name) > 1010:
+        size -= 6
+    d.text((576, 210), name, font=T.font(size), fill=(255, 250, 236), anchor="mm")
+    d.text((576, 372), ("Baked while you wait", "Folded fresh all day", "Hot bowls, long noodles")[k], font=T.font(84), fill=b if k != 2 else (255, 232, 190), anchor="mm")
+    return im.resize((384, 512), Image.LANCZOS)
+
+
+LEFT, RIGHT = ("SHIRTS", "BOOKS", "SADDLERY", "TOYS", "BOOTS"), ("HATS", "SPORTS", "PHONES", "GIFTS", "JEANS")       # from the food court to the doors
+UP_LEFT, UP_RIGHT = ("TREATS", "ART", "PHOTO", "TEA", "CANDLES"), ("CARDS", "SWEETS", "OPTICS", "MUSIC", "CAFE")
+
+
+def mall_map():
+    s = 2
+    im = Image.new("RGB", (768 * s, 512 * s), (246, 243, 234))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 768 * s, 62 * s), fill=(26, 58, 110))
+    d.text((24 * s, 32 * s), "WESTGATE MALL", font=T.font(40 * s), fill=(255, 255, 255), anchor="lm")
+    d.text((744 * s, 32 * s), "MAP", font=T.font(40 * s), fill=(250, 208, 96), anchor="rm")
+    hues = ((222, 120, 90), (240, 190, 90), (124, 176, 116), (110, 164, 206), (182, 138, 194))
+    for f, (x0, title, L, R) in enumerate(((22, "STREET LEVEL", LEFT, RIGHT), (400, "UPPER LEVEL", UP_LEFT, UP_RIGHT))):
+        X = lambda v: (x0 + v) * s
+        d.text((X(173), 84 * s), title, font=T.font(24 * s), fill=(26, 58, 110), anchor="mm")
+        d.rounded_rectangle((X(0), 102 * s, X(346), 490 * s), 8 * s, fill=(228, 222, 206), outline=(70, 74, 82), width=3 * s)
+        if f == 0:
+            d.rounded_rectangle((X(8), 110 * s, X(338), 162 * s), 6 * s, fill=(250, 214, 140))
+            d.text((X(173), 137 * s), "PIZZA   TACOS   NOODLES", font=T.font(23 * s), fill=(90, 50, 30), anchor="mm")
+            d.ellipse((X(151), 286 * s, X(195), 330 * s), fill=(120, 180, 206), outline=(80, 120, 150), width=3 * s)
+        else:
+            d.rounded_rectangle((X(124), 114 * s, X(222), 440 * s), 6 * s, fill=(204, 214, 220))
+            d.text((X(173), 277 * s), "OPEN\nBELOW", font=T.font(20 * s), fill=(96, 108, 120), anchor="mm", align="center")
+        for k in range(5):
+            y = (172 + k * 54) if f == 0 else (114 + k * 66)
+            h = 48 if f == 0 else 60
+            for a, name, c in ((8, L[k], hues[k]), (228, R[k], hues[(k + 2) % 5])):
+                d.rounded_rectangle((X(a), y * s, X(a + 110), (y + h) * s), 5 * s, fill=c)
+                d.text((X(a + 55), (y + h / 2) * s), name, font=T.font(20 * s), fill=(30, 28, 32), anchor="mm")
+        for a in (134, 176):                                                                                     # the escalators by the doors
+            for q in range(5):
+                d.line((X(a), (446 + q * 7) * s, X(a + 36), (446 + q * 7) * s), fill=(110, 116, 126), width=3 * s)
+        d.text((X(173), 484 * s), "DOORS" if f == 0 else "DOWN", font=T.font(15 * s), fill=(90, 96, 106), anchor="mm")
+    return im.resize((768, 512), Image.LANCZOS)
+
+
 def main():
-    im = Image.new("RGB", (2048, 1536), (40, 42, 46))
+    im = Image.new("RGB", (2048, 2048), (40, 42, 46))
     for k, q in enumerate(phone_ads()):
         im.paste(q, (k * 683, 0))
     for k, q in enumerate(sports()):
@@ -296,6 +439,10 @@ def main():
     im.paste(banner(), (1024, 910))
     for k in range(16):
         im.paste(case(k), (k * 64, 1424))
+    for k in range(3):
+        im.paste(menu(k), (1024 + k * 341, 1390))
+        im.paste(food(k), (k * 384, 1536))
+    im.paste(mall_map(), (1152, 1536))
     im.save(os.path.join(T.OUT, "town_mallprints_diff.jpg"), quality=91)
 
 

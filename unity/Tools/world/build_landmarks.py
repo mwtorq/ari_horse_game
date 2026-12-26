@@ -12185,7 +12185,7 @@ BALLS = []                                          # printed balls: (model, cen
 
 def mall_rect(a, b, c, d):
     """A place in town_mallprints_diff.jpg (make_mall_prints.py), from pixels to shares."""
-    return a / 2048, b / 1536, c / 2048, d / 1536
+    return a / 2048, b / 2048, c / 2048, d / 2048
 
 
 def mall_print(at, px, w, h):
@@ -12200,7 +12200,7 @@ def print_ball(m, x, y, z, r, kind, seed=0, sides=14):
              for t in (math.pi * (k + 0.35) / (n + 0.7 - 1) if k else 0.12 for k in range(n))]
     _rings(m, "t_sportball", loops)
     turn = Matrix.Rotation(seed * 1.9, 3, 'X') @ Matrix.Rotation(seed * 2.3, 3, 'Z') @ Matrix.Rotation(0.3 + seed * 0.7, 3, 'Y')
-    BALLS.append((CUR_LM[0], Vector((x, y, z)), turn, r, ((kind * 256 + 128) / 2048, 1038 / 1536)))
+    BALLS.append((CUR_LM[0], Vector((x, y, z)), turn, r, ((kind * 256 + 128) / 2048, 1038 / 2048)))
 
 
 def fix_balls(ob):
@@ -12217,7 +12217,7 @@ def fix_balls(ob):
         _, c, turn, r, (u, v) = min(mine, key=lambda q: (q[1] - p.center).length)
         for li in p.loop_indices:
             w = turn @ (me.vertices[me.loops[li].vertex_index].co - c)
-            uvl[li].uv = (u + w.x / r * 0.96 * 128 / 2048, 1 - (v - w.z / r * 0.96 * 128 / 1536))
+            uvl[li].uv = (u + w.x / r * 0.96 * 128 / 2048, 1 - (v - w.z / r * 0.96 * 128 / 2048))
 
 
 def sneaker(m, x, y, z, yaw, mat, stripe="t_white"):
@@ -12570,6 +12570,10 @@ def lm_mall_in(m):
                 m.cyl("t_red", (fx_ - 2.4 + q * 0.8, y1 - 1.75, 1.175), 0.09, 0.11, sides=16, r1=0.15)
                 m.cyl("g_cream", (fx_ - 2.4 + q * 0.8, y1 - 1.75, 1.27), 0.135, 0.02, sides=16)
         m.box("t_pane", (fx_, y1 - 2.08, 1.36), (5.8, 0.02, 0.44))
+        m.box("t_white", (fx_, y1 - 0.045, 1.3), (6.0, 0.05, 2.6))               # a tiled wall, the menu and a big picture beside (B1699)
+        coursing(m, 'x', y1 - 0.07, fx_ - 3.0, fx_ + 3.0, 0.0, 2.6, sgn=-1, step=0.24, run=0.5)
+        sheet(m, "t_mallprint", fx_, y1 - 0.09, 1.98, 1.75, 1.75 * 146 / 341, mall_rect(1024 + k * 341, 1390, 1365 + k * 341, 1536), sgn=-1, rim=0.05)
+        sheet(m, "t_mallprint", fx_ + 4.75, y1 - 0.02, 2.35, 1.95, 2.6, mall_rect(k * 384, 1536, k * 384 + 384, 2048), sgn=-1, frame="t_beam_dark", rim=0.09)
         for q in range(12):                                                   # a striped awning on brackets over the counter
             m.box(mt if q % 2 == 0 else "t_white", (fx_ - 2.86 + q * 0.52, y1 - 1.0, 3.0), (0.52, 2.0, 0.04), rot=(math.radians(16), 0, 0))
             m.box(mt if q % 2 == 0 else "t_white", (fx_ - 2.86 + q * 0.52, y1 - 1.95, 2.62), (0.52, 0.04, 0.24))
@@ -12611,11 +12615,12 @@ def lm_mall_in(m):
     for sx in (-1, 1):                                                    # lit shop window glow
         for k in range(N):
             glow(m, sx * (SX - 1.1), Y0 + (k + 0.5) * step, 0.08, 1.8)    # light spilling out of each shop window
-    m.box("t_iron", (-3.0, -15.0, 1.0), (1.4, 0.15, 2.0))                    # mall map
-    m.box("t_white", (-3.0, -15.08, 1.2), (1.2, 0.02, 1.4))
-    for q in range(6):
-        m.box(signs[q % 5], (-3.4 + (q % 3) * 0.4, -15.1, 0.8 + (q // 3) * 0.6), (0.3, 0.02, 0.4))
-    text(m, "YOU ARE HERE", -3.0, -15.1, 1.75, 0.08, "t_red", depth=0.005)
+    m.box("t_steel", (-3.0, -15.0, 0.03), (2.0, 0.6, 0.06))                    # the mall's map on a steel stand (B1699: colored squares)
+    for e in (-0.9, 0.9):
+        m.box("t_steel", (-3.0 + e, -15.0, 1.08), (0.07, 0.07, 2.1))
+    m.box("t_beam_dark", (-3.0, -15.0, 1.5), (1.74, 0.06, 1.18))
+    for e in (-1, 1):
+        sheet(m, "t_mallprint", -3.0, -15.0 - 0.01 * e, 1.5, 1.62, 1.08, mall_rect(1152, 1536, 1920, 2048), sgn=-e, rim=0.05)
     for k, (cy_, mt) in enumerate(((-4.0, "t_blue"), (14.0, "t_red"))):    # kiosk carts in the concourse
         m.box("t_wood", (3.5, cy_, 0.55), (2.0, 1.0, 1.0))
         for e in (-0.9, 0.9):
@@ -12722,10 +12727,7 @@ def lm_mall_in(m):
         for e in (-0.5, 0.5):
             m.box("t_iron", (wx + e, my, UZ + 0.8), (0.06, 0.06, 1.6))
         m.box("t_wood", (wx, my, UZ + 1.45), (1.3, 0.1, 1.0))
-        m.box("t_white", (wx, my - 0.055, UZ + 1.4), (1.1, 0.02, 0.75))
-        text(m, "MALL MAP", wx, my - 0.07, UZ + 1.7, 0.12, "t_red", depth=0.01)
-        for q in range(4):
-            m.box(signs[(q + (sx > 0)) % 5], (wx - 0.3 + 0.2 * q, my - 0.07, UZ + 1.3 - 0.05 * (q % 2)), (0.16, 0.01, 0.3))
+        sheet(m, "t_mallprint", wx, my - 0.03, UZ + 1.45, 1.2, 0.8, mall_rect(1152, 1536, 1920, 2048), sgn=-1, rim=0.04)
     m.box("lamp_glass", (0, (Y0 + Y1) / 2, 11.47), (5.0, Y1 - Y0, 0.02))     # the skylight down the concourse
     for q in range(int((Y1 - Y0) / 1.6) + 1):
         m.box("t_iron", (0, Y0 + q * 1.6, 11.44), (5.2, 0.08, 0.08))
