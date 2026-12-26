@@ -397,18 +397,35 @@ def ground(leaf, kind, n, h, L, places, s=1.0):
     return f
 
 
+def along(pts, t):
+    """The point a share t of the way up a stalk."""
+    k = min(max(t, 0.0), 0.999) * (len(pts) - 1)
+    return pts[int(k)].lerp(pts[int(k) + 1], k - int(k))
+
+
 def _corn(p):
-    pts = p.arc((0, 0, 0), p.u(0, 6), 0.0, 1.35, 4, 0.05)
-    p.tube(pts, 0.012, "s_husk", 5, 0.006)
-    for i in range(8):
-        z = 0.12 + i * 0.145
-        p.card("blade", (0, 0, z), i * math.pi + p.u(-0.4, 0.4), 0.45, p.u(0.5, 0.62), 0.16, 1.5, 4, 0.35)
+    pts = p.arc((0, 0, 0), p.u(0, 6), 0.0, 1.35, 4, 0.06)
+    p.tube(pts, 0.0092, "s_stem", 6, 0.0035)
+    turn = p.u(0, 6)
+    for i in range(10):
+        t = 0.05 + i * 0.088
+        c = along(pts, t)
+        if not p.lite:
+            p.tube([c - Vector((0, 0, 0.012)), c + Vector((0, 0, 0.055))], 0.0118 - i * 0.0006, "s_husk", 5, 0.0085 - i * 0.0005)
+        size = 0.78 + 0.22 * math.sin(math.pi * min(1, (i + 1) / 7))
+        p.card("blade", c + Vector((0, 0, 0.04)), turn + i * math.pi + p.u(-0.45, 0.45), 0.4, p.u(0.46, 0.6) * size, 0.14, 1.55, 4, 0.35)
     for i in range(5):
         p.card("oats", pts[-1], i * 1.3, 0.35 if i else 0.0, 0.22, 0.1, 0.4, 2)
     p.part = "fruit"
-    for z, a in ((0.55, 0.6), (0.7, 3.6)):
-        d = Vector((math.cos(a) * 0.38, math.sin(a) * 0.38, 1)).normalized()
-        p.fruit("corn", Vector((math.cos(a), math.sin(a), 0)) * 0.014 + Vector((0, 0, z)), 1.05, d)
+    for t, a in ((0.4, 0.6), (0.51, 3.6)):
+        d = Vector((math.cos(a) * 0.27, math.sin(a) * 0.27, 1)).normalized()
+        c = along(pts, t) + Vector((math.cos(a), math.sin(a), 0)) * 0.016
+        p.fruit("corn", c, 0.88, d)
+        for k in range(4):
+            p.husk(c, d, 1.2 + k * 1.57, 0.165 + 0.012 * (k % 2), 0.062)
+        for k in range(4):
+            tip = c + d * 0.16
+            p.tube([tip, tip + d * 0.03 + Vector((math.cos(k * 1.6), math.sin(k * 1.6), 0)) * 0.014, tip + d * 0.03 + Vector((math.cos(k * 1.6), math.sin(k * 1.6), -0.5)) * 0.03], 0.0014, "s_twine", 3)
     p.part = "plant"
 
 
@@ -518,11 +535,15 @@ def daisylike(leaf, pic, size, h, stems=5, per=4, L=0.1, W=0.07, lean=0.3, cup=0
 
 
 def _sunflower(p):
-    pts = p.arc((0, 0, 0), 0.0, 0.0, 1.35, 4, 0.05)
-    p.tube(pts, 0.012, "s_stem", 5, 0.008)
-    for i in range(9):
-        z = 0.2 + i * 0.12
-        p.card("heart", (0, 0, z), i * 2.4 + p.u(-0.3, 0.3), 0.95, 0.27 * (1.08 - i * 0.05), 0.24 * (1.08 - i * 0.05), 0.7, 3)
+    pts = p.arc((0, 0, 0), p.u(-0.5, 0.5), 0.0, 1.3, 5, 0.16)
+    p.tube(pts, 0.0088, "s_stem", 6, 0.0055)
+    for i in range(13):
+        c = along(pts, 0.07 + i * 0.07)
+        yaw, k = i * 2.4 + p.u(-0.3, 0.3), 0.66 + 0.42 * math.sin(math.pi * (0.2 + i / 15))
+        out = c + Vector((-math.sin(yaw), math.cos(yaw), 0)) * 0.05 + Vector((0, 0, 0.035))
+        if not p.lite:
+            p.tube([c, out], 0.0028, "s_stem", 3, 0.002)
+        p.card("heart", c if p.lite else out, yaw, 0.9, 0.28 * k, 0.25 * k, 0.8, 3)
     p.part = "fruit"
     d = Vector((p.u(-0.3, 0.3), -1, 0.35)).normalized()
     top = pts[-1]
