@@ -332,10 +332,11 @@ namespace Backlog
             // down, so following them left the fluke dangling flat against the hocks: user, Dec 23.)
             Vector3 along = (-fwd * 0.95f - up * 0.28f).normalized;
             if (hair >= 0 && !Application.isPlaying) Debug.Log("[Backlog] mer fluke carried back, tail bones hang " + Vector3.Angle(((Vector3)BindWorld(hair).GetColumn(3) - dockP), -up).ToString("0") + " deg from down");
-            // Laid flat like a whale's (Dec 23): the blades spread to the horse's left and right, so the fluke reads
-            // wide from behind and above; the tips curl up.
+            // The blades spread to the horse's left and right and arch over, so from behind the whole fan shows
+            // instead of its thin edge (Dec 25).
             // Its root starts a little inside the croup, so it grows out of the body and doesn't sit on it like a cap (Dec 25).
-            var fluke = Part("MerFluke", FlukeMesh(0.86f * k, 1.18f * k), FinMat(baseMat, fin));
+            var fluke = Part("MerFluke", FlukeMesh(0.86f * k), FinMat(baseMat, fin));
+            fluke.GetComponent<MeshRenderer>().sharedMaterials = new[] { FinMat(baseMat, fin), BladeMat(baseMat, fin) };   // the stalk is solid, the blades let light through
             Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP - along * (0.06f * k), Quaternion.LookRotation(along, Vector3.Cross(along, h.transform.right).normalized), Vector3.one));
             if (Application.isPlaying) fluke.gameObject.AddComponent<MerFlukeSway>().body = h.transform;   // beats as it moves
             if (Application.isPlaying && h.GetComponent<MerManeDrift>() == null) h.gameObject.AddComponent<MerManeDrift>();   // mane drifts in the current
@@ -425,11 +426,30 @@ namespace Backlog
             return m;
         }
 
-        /// <summary>Scales on the stalk and fin rays fanning back along the blades, darker at the rays and toward the
-        /// trailing edge, and the matching glow picture (black at the root).</summary>
+        /// <summary>The blades: the same pictures, see-through between the rays. The blend is set by values alone, with no
+        /// shader keyword, because a keyword that no saved material uses is left out of the phone builds.</summary>
+        static Material BladeMat(Material from, Color fin)
+        {
+            string key = "blade" + (from != null ? from.name : "") + ColorUtility.ToHtmlStringRGB(fin);
+            if (mats.TryGetValue(key, out var had) && had != null) return had;
+            var m = new Material(FinMat(from, fin)) { name = "mer_fin_blade" };
+            m.DisableKeyword("_ALPHATEST_ON");
+            m.SetFloat("_AlphaClip", 0f);
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 1f);   // the pleats hide each other, so they never sort wrong
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            mats[key] = m;
+            return m;
+        }
+
+        /// <summary>Scales on the stalk and fin rays fanning out along the blades, with thin see-through skin
+        /// between the rays (the alpha), and the matching glow picture (black at the root).</summary>
         static void FinTextures(Color root, Color fin, out Texture2D skin, out Texture2D glow)
         {
-            const int W = 128, H = 256;
+            const int W = 256, H = 256;
             string id = ColorUtility.ToHtmlStringRGB(fin);
             skin = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "mer_fin_" + id, wrapMode = TextureWrapMode.Clamp };
             glow = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "mer_fin_glow_" + id, wrapMode = TextureWrapMode.Clamp };
@@ -439,19 +459,21 @@ namespace Backlog
                 for (int x = 0; x < W; x++)
                 {
                     float u = x / (W - 1f) * 2f - 1f, v = y / (H - 1f);
-                    float ray = Mathf.Abs(Mathf.Sin((u * (0.35f + v * 1.4f)) * 18f));
+                    float ray = Mathf.Pow(Mathf.Abs(Mathf.Cos(u * Pleats * Mathf.PI)), 6f);   // one ray on every fold of the blade mesh
                     // Overlapping fish scales on the stalk, fading into fin rays toward the blade tips (Dec 23).
                     const float Cell = 9f;
-                    float row = Mathf.Floor(y / Cell), cx = x / Cell + (row % 2f) * 0.5f;
+                    float row = Mathf.Floor(y / Cell), cx = x / (Cell * 2f) + (row % 2f) * 0.5f;
                     float fx = cx - Mathf.Floor(cx) - 0.5f, fy = y / Cell - row;   // inside one scale: fy 0 at its free edge
                     float edge = Mathf.Clamp01((Mathf.Sqrt(fx * fx * 4f + fy * fy) - 0.72f) * 3.5f);   // dark rim of each scale
                     float scaleShade = 0.95f - 0.18f * fy - 0.25f * edge;
                     float scaled = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.30f, 0.62f, v));
-                    float finShade = 0.74f + 0.26f * Mathf.Pow(ray, 4f) - 0.22f * v * v;
+                    float finShade = 0.78f + 0.34f * ray - 0.10f * v * v;
                     float shade = Mathf.Lerp(finShade, scaleShade, scaled);
                     float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.10f, 0.55f, v));   // skin to fin
                     Color c = Color.Lerp(root, fin, turn) * shade;
-                    c.a = 1f;
+                    // Solid where the blades leave the stalk, then thinner skin toward the edge; the rays stay firmer.
+                    float thin = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.42f, 0.80f, v));
+                    c.a = Mathf.Lerp(1f, Mathf.Lerp(0.42f, 0.92f, ray), thin);
                     px[y * W + x] = c;
                     Color g = c * turn;
                     g.a = 1f;
@@ -497,51 +519,87 @@ namespace Backlog
             return m;
         }
 
-        /// <summary>A mermaid fluke along +z from the origin: a narrow tail stock that flares into two lobes with a
-        /// notch in the middle of the trailing edge, thick at the root, thin at the edges, curling a little down.</summary>
-        static Mesh FlukeMesh(float length, float span)
+        const float Pleats = 9f;   // folds across the blades: a fin ray on each, 19 in all
+
+        /// <summary>A mermaid fluke along +z from the origin. Submesh 0 is the stalk: round at the croup, flattening as it
+        /// widens into the blades. Submesh 1 is the blades: a pleated fan of fin rays in two pointed lobes with a notch
+        /// between them and a scalloped edge. The whole tail arches down toward its end, so the fan faces whoever
+        /// rides behind (Dec 25).</summary>
+        static Mesh FlukeMesh(float length)
         {
-            const int Across = 16, Along = 18;
+            const int Around = 24, Rings = 14, Across = 72, Out = 14;
+            const float Hinge = 0.26f, StalkEnd = 0.42f, Arch = 46f;
             var v = new List<Vector3>();
             var uv = new List<Vector2>();
-            var t = new List<int>();
+            var stalk = new List<int>();
+            var blades = new List<int>();
+            // Bends a point of the straight tail onto the arch: z runs along a curve that turns down, y stands off it.
+            Vector3 Bend(float x, float y, float z)
+            {
+                const int Steps = 12;
+                float cy = 0f, cz = 0f, a = 0f, step = z / Steps;
+                for (int n = 0; n < Steps; n++)
+                {
+                    a = Arch * Mathf.Deg2Rad * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.85f, (n + 0.5f) * step));
+                    cz += Mathf.Cos(a) * step;
+                    cy -= Mathf.Sin(a) * step;
+                }
+                return new Vector3(x, cy + Mathf.Cos(a) * y, cz + Mathf.Sin(a) * y) * length;
+            }
+            for (int r = 0; r <= Rings; r++)
+            {
+                float s = r / (float)Rings;
+                float narrow = Mathf.SmoothStep(0f, 1f, s / 0.6f), widen = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, s));
+                float rx = Mathf.Lerp(0.13f, 0.075f, narrow) + 0.06f * widen;
+                float ry = Mathf.Lerp(0.11f, 0.008f, Mathf.SmoothStep(0f, 1f, s));
+                for (int a = 0; a <= Around; a++)
+                {
+                    float th = (a / (float)Around - 0.25f) * Mathf.PI * 2f;   // the seam runs along the underside
+                    v.Add(Bend(Mathf.Cos(th) * rx, Mathf.Sin(th) * ry, s * StalkEnd));
+                    uv.Add(new Vector2(a / (float)Around, s * 0.45f));
+                }
+            }
+            for (int r = 0; r < Rings; r++)
+                for (int a = 0; a < Around; a++)
+                {
+                    int i0 = r * (Around + 1) + a, i1 = i0 + 1, j0 = i0 + Around + 1, j1 = j0 + 1;
+                    stalk.AddRange(new[] { i0, i1, j0, i1, j1, j0 });
+                }
             for (int side = 0; side < 2; side++)
             {
                 int start = v.Count;
-                for (int j = 0; j <= Along; j++)
+                for (int j = 0; j <= Out; j++)
                 {
-                    float s = j / (float)Along;
-                    float flare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.28f, 1f, s));
-                    float half = Mathf.Lerp(0.13f * length * (1f - 0.45f * Mathf.SmoothStep(0f, 1f, s / 0.3f)), span * 0.5f, Mathf.Pow(flare, 0.8f));   // a thick stalk at the croup, narrowing before the blades (Dec 23)
+                    float t = j / (float)Out;
                     for (int i = 0; i <= Across; i++)
                     {
-                        float u = i / (float)Across * 2f - 1f;
-                        float notch = 0.3f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, s)) * Mathf.Pow(1f - Mathf.Abs(u), 1.5f);
-                        float z = s * length * (1f - notch);
-                        // The stock leaves the tail round and thick, then thins into the blades by a third of the way.
-                        float stock = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.38f, s));
-                        float round = Mathf.Sqrt(Mathf.Max(0f, 1f - u * u));
-                        float fin = (0.035f * Mathf.Pow(1f - s, 1.2f) * (1f - u * u) + 0.003f) * length / 0.62f;
-                        float th = Mathf.Lerp(fin, 0.11f * length * round, stock);
-                        // The blade tips curl up a little, so the fluke shows its shape from behind as well as above.
-                        float curl = 0.26f * span * u * u * flare;   // more curl so the fluke reads from behind, not as a thin line (Dec 23)
-                        float y = (side == 0 ? th : -th) - 0.08f * length * s * s + curl;
-                        v.Add(new Vector3(u * half, y, z));
-                        uv.Add(new Vector2(u * 0.5f + 0.5f, s));
+                        float u = i / (float)Across * 2f - 1f, au = Mathf.Abs(u);
+                        float fold = Mathf.Cos(u * Pleats * Mathf.PI);
+                        // Each ray leaves the hinge at its own angle and curves back toward the trailing edge.
+                        float th = u * (74f - 26f * t) * Mathf.Deg2Rad;
+                        float reach = Mathf.Lerp(0.44f, 0.80f, Mathf.SmoothStep(0f, 1f, au / 0.85f));          // the notch, out to the lobes
+                        reach *= 1f - 0.16f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.88f, 1f, au));    // the rounded leading edge
+                        reach *= 1f - 0.07f * t * (1f - Mathf.Abs(fold));                                       // a scallop between rays
+                        float thick = 0.026f * Mathf.Pow(1f - t, 1.4f) * (1f - au * au) + 0.0015f;
+                        float y = (side == 0 ? thick : -thick) + 0.018f * fold * Mathf.Pow(t, 1.3f) + 0.13f * u * u * t * t;
+                        v.Add(Bend(Mathf.Sin(th) * reach * t, y, Hinge + Mathf.Cos(th) * reach * t));
+                        uv.Add(new Vector2(u * 0.5f + 0.5f, 0.30f + 0.70f * t));
                     }
                 }
-                for (int j = 0; j < Along; j++)
+                for (int j = 0; j < Out; j++)
                     for (int i = 0; i < Across; i++)
                     {
                         int a = start + j * (Across + 1) + i, b = a + 1, c = a + Across + 1, d = c + 1;
-                        if (side == 0) t.AddRange(new[] { a, c, b, b, c, d });
-                        else t.AddRange(new[] { a, b, c, b, d, c });
+                        if (side == 0) blades.AddRange(new[] { a, c, b, b, c, d });
+                        else blades.AddRange(new[] { a, b, c, b, d, c });
                     }
             }
             var m = new Mesh { name = "MerFluke" };
             m.SetVertices(v);
             m.SetUVs(0, uv);
-            m.SetTriangles(t, 0);
+            m.subMeshCount = 2;
+            m.SetTriangles(stalk, 0);
+            m.SetTriangles(blades, 1);
             m.RecalculateNormals();
             m.RecalculateBounds();
             return m;

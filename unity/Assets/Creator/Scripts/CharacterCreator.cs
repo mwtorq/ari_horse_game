@@ -293,6 +293,7 @@ namespace Creator
         {
             if (CreatorLook.Get(key, "") == id) return;
             CreatorLook.Set(key, id);
+            if (key == "tackStyle") Backlog.BarnChores.ForgetTack(look.Starter);
             if (rider) look.ApplyRider(); else look.ApplyHorse();
         }
 

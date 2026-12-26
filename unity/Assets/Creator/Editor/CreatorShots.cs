@@ -62,6 +62,19 @@ namespace Creator.EditorTools
                     cam.transform.LookAt(t.position + Vector3.up * 1.1f);
                     Render(cam, Path.Combine(dir, $"creator-coat-{CreatorLook.Coats[c]}.png"), 960, 540);
                 }
+                // The two tack sets on the starter, as the creator shows them (B1596).
+                CreatorLook.Set("coat", "chestnut");
+                foreach (var style in CreatorLook.TackStyles)
+                    foreach (var leather in CreatorLook.TackColors)
+                    {
+                        CreatorLook.Set("tackStyle", style);
+                        CreatorLook.Set("tackColor", leather);
+                        look.ApplyHorse();
+                        cam.transform.position = t.position + t.right * 4.2f + Vector3.up * 1.6f + t.forward * 1.2f;
+                        cam.transform.LookAt(t.position + Vector3.up * 1.15f + t.forward * 0.15f);
+                        Render(cam, Path.Combine(dir, $"creator-tack-{style}-{leather}.png"), 1280, 720);
+                    }
+                foreach (var k in new[] { "tackStyle", "tackColor" }) CreatorLook.Set(k, "");
                 // What the creator screen shows behind its panel (the panel is drawn in by hand later):
                 // the old aim (subject under the panel) and the new one, on the You and Horse pages.
                 foreach (var k in new[] { "sex", "coat" }) CreatorLook.Set(k, "");
@@ -88,7 +101,7 @@ namespace Creator.EditorTools
             }
             finally
             {
-                foreach (var k in new[] { "sex", "skin", "hair", "hairColor", "shirt", "pants", "shoes", "coat", "tackColor" }) CreatorLook.Set(k, "");
+                foreach (var k in new[] { "sex", "skin", "hair", "hairColor", "shirt", "pants", "shoes", "coat", "tackColor", "tackStyle" }) CreatorLook.Set(k, "");
                 look.ApplyRider();
                 look.ApplyHorse();
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);

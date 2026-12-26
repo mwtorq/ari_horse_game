@@ -136,7 +136,10 @@ namespace Creator
             if (System.Array.IndexOf(CreatorLook.Skins, sk) >= 0) app.Set("skin", sk);
         }
 
-        /// <summary>Coat, sex and tack color on the starter horse.</summary>
+        static bool Leather(string material) =>
+            material.StartsWith("horse_tack") || material.StartsWith("tack_english_leather") || (material.StartsWith("martingale_tack") && !material.Contains("ring"));
+
+        /// <summary>Coat, sex, tack set and tack color on the starter horse.</summary>
         public void ApplyHorse()
         {
             var h = Starter;
@@ -154,7 +157,9 @@ namespace Creator
                 h.ApplyCoat();
             }
             h.kind = CreatorLook.Get("horseSex", "mare");
-            // Tack: the model's own leather is brown; black darkens it.
+            // Tack: the picked set goes on (B1596), then its color. The leather is brown; black darkens it, and leaves the
+            // cloth, the metal and what is black already.
+            Backlog.BarnChores.Dress(h, CreatorLook.Get("tackStyle", "western"));
             bool black = CreatorLook.Get("tackColor", "brown") == "black";
             var block = new MaterialPropertyBlock();
             foreach (var r in h.GetComponentsInChildren<Renderer>(true))
@@ -162,7 +167,7 @@ namespace Creator
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {
-                    if (mats[i] == null || !mats[i].name.ToLowerInvariant().Contains("tack")) continue;
+                    if (mats[i] == null || !Leather(mats[i].name.ToLowerInvariant())) continue;
                     r.GetPropertyBlock(block, i);
                     Color c = mats[i].HasProperty("_BaseColor") ? mats[i].GetColor("_BaseColor") : Color.white;
                     block.SetColor("_BaseColor", black ? c * new Color(0.24f, 0.22f, 0.21f, 1f) : c);
