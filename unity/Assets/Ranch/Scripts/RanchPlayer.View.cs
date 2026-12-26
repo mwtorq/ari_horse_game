@@ -157,7 +157,7 @@ namespace Ranch
                 // Close quarters widen the view a little, so it is easy to see where to go (B562).
                 CameraView.ViewComfort.Apply(viewCam, Mathf.Max(room * 12f, viewSolver.FovAdd), dt);
                 CameraView.ViewComfort.NearWanted = 0f;
-                if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = 0.1f;
+                if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = CameraView.ViewComfort.NearBy(view.position, 0.1f);
                 CameraView.ViewCut.Set(view.position, camFocus + Vector3.down * 0.5f, 1.4f);       // leaves and branches between are not drawn
             }
             bool air = hopping || jumping;

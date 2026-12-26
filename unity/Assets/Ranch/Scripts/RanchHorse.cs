@@ -233,6 +233,21 @@ namespace Ranch
             if (skins != null) foreach (var r in skins) if (r != null) r.enabled = shown;
         }
 
+        // Only the horse you ride or lead is posed and skinned while the camera looks elsewhere. The ranch, sale and
+        // market horses were built to do so always, up to 600 m away behind your back, which cost the phone heat for
+        // nothing (B1728). Wild and travelers' horses have been like this since they were made.
+        Animator culledFor;
+        bool culledFull;
+
+        void FitCulling()
+        {
+            bool full = Ridden || Leader != null;
+            if (animator == null || (culledFor == animator && culledFull == full)) return;
+            culledFor = animator; culledFull = full;
+            animator.cullingMode = full ? AnimatorCullingMode.AlwaysAnimate : AnimatorCullingMode.CullUpdateTransforms;
+            foreach (var smr in animator.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = full;
+        }
+
         CharacterController body;
         Animator animator;
         RanchStation trough;
@@ -698,7 +713,59 @@ namespace Ranch
         }
 
         /// <summary>True while the horse turns round on the spot (it steps round at a slow walk).</summary>
-        public bool Pivoting => stepping || (Ridden || route != null) && Speed < 0.3f && !Backing && !Jumping && !Swimming && !grazing && (Mathf.Abs(steer) > 0.15f || (Ridden && Mathf.Abs(spin) > 1f));
+        public bool Pivoting => stepping || Mathf.Abs(pivot) > 0.15f || (Ridden || route != null) && Speed < 0.3f && !Backing && !Jumping && !Swimming && !grazing && (Mathf.Abs(steer) > 0.15f || (Ridden && Mathf.Abs(spin) > 1f));
+
+        // Turn on the haunches (user, Dec 26, 2026, B1724: "Horse needs to be able to pivot while walking or halt").
+        // At a halt any rein turns the horse in place. At a walk the rein held over all the way for a moment does: the
+        // walk shortens to almost nothing and the forehand steps round the hindquarters; let the rein back and it walks
+        // on. Less rein at a walk is the ordinary curve.
+        const float PivotRate = 85f, PivotRein = 0.85f, PivotAfter = 0.3f, PivotBack = 0.5f;
+        float pivot, fullRein;
+
+        /// <summary>How hard the ridden horse is turning on its haunches: -1 (left) to 1 (right), 0 when it is not.</summary>
+        public float Pivot => pivot;
+
+        void StepPivot(float dt)
+        {
+            fullRein = Mathf.Abs(steer) >= PivotRein ? fullRein + dt : 0f;
+            bool can = Ridden && route == null && Gait <= 1 && Speed < gaitSpeeds[1] * 1.25f && !Backing && !Jumping && !halting && !Swimming && !UnderSea
+                && !HeldAtStart && paceOverride < 0f && Mathf.Abs(spin) < 1f;
+            float ask = !can ? 0f : Gait == 0 ? (Speed < 0.4f ? steer : 0f) : fullRein >= PivotAfter ? steer : 0f;
+            // It eases in and out: a horse shifts its weight back before the forehand swings.
+            pivot = Mathf.MoveTowards(pivot, ask, (ask == 0f ? 4f : 2.8f) * dt);
+        }
+
+        static readonly Collider[] beside = new Collider[8];
+
+        // Something the shoulder would swing into: a fence, a wall, another horse. What it already touches does not
+        // count, so a horse standing at a rail can still turn away from it.
+        bool ShoulderBlocked(Vector3 from, Vector3 to)
+        {
+            float r = bodyRadius * 0.7f;
+            int n = Physics.OverlapSphereNonAlloc(to, r, beside, layerMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = beside[i];
+                if (c == null || c is TerrainCollider || c.transform.IsChildOf(transform)) continue;
+                if (c is MeshCollider m && !m.convex) { if (!Physics.CheckSphere(from, r, layerMask, QueryTriggerInteraction.Ignore)) return true; continue; }
+                if ((c.ClosestPoint(from) - from).sqrMagnitude > r * r) return true;
+            }
+            return false;
+        }
+
+        // Turns by this many degrees about a point under the haunches, half a metre behind the middle.
+        void SwingForehand(float degrees)
+        {
+            Vector3 old = Quaternion.Euler(0f, heading, 0f) * Vector3.forward, now = Quaternion.Euler(0f, heading + degrees, 0f) * Vector3.forward;
+            float size = Mathf.Max(0.3f, transform.lossyScale.y);
+            Vector3 haunch = transform.position - old * (PivotBack * size), up = Vector3.up * size;
+            float reach = (chestAhead - bodyRadius + PivotBack) * size;
+            // looked for a hand's breadth further round, so it stops before the fence and not in it
+            Vector3 ahead = Quaternion.Euler(0f, heading + degrees + Mathf.Sign(degrees) * 6f, 0f) * Vector3.forward;
+            if (ShoulderBlocked(haunch + old * reach + up, haunch + ahead * reach + up)) return;
+            heading += degrees;
+            if (body != null && body.enabled) body.Move((now - old) * (PivotBack * size));
+        }
 
         /// <summary>True while the ridden horse is stepping backward.</summary>
         public bool Backing { get; private set; }
@@ -764,6 +831,7 @@ namespace Ranch
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+            FitCulling();
             if (route != null) { if (Ridden) { Leader = null; called = false; } StallRoute(dt); }
             else if (Ridden) { Leader = null; called = false; }
             else if (held) { Leader = null; called = false; wandering = false; grazing = Time.time < eatUntil; Gait = 0; steer = 0f; }
@@ -887,20 +955,24 @@ namespace Ranch
             // Rating into a barrel: a hard turn at a lope or gallop checks the pace to about 70% (B1215).
             if (BarrelTurns && Ridden && Gait >= 3 && !Jumping) want *= Mathf.Lerp(1f, 0.7f, Mathf.InverseLerp(0.4f, 1f, Mathf.Abs(steer)));
             if (HeldAtStart) want = 0f;
+            StepPivot(dt);
+            if (Gait == 1) want *= Mathf.Lerp(1f, 0.1f, Mathf.Abs(pivot));
             // On ice the horse picks up pace and pulls up about three times slower, and cannot sit down to a hard halt.
             if (grip < 1f) { rate *= 0.32f; halting = false; }
             Speed = Mathf.MoveTowards(Speed, want, rate * dt);
 
             // Tight at a walk, wide at a gallop. A halted horse can still pivot slowly.
             float turnRate = Mathf.Lerp(75f, 38f, Mathf.InverseLerp(1.5f, 11f, Speed));
-            if (Speed < 0.3f) turnRate = 40f;
+            if (Speed < 0.3f) turnRate = Ridden && !Backing && !Swimming && !UnderSea ? 0f : 40f;       // ridden, StepPivot turns it in place
             // A barrel horse wraps the barrel at speed: yaw rate = speed / radius, up to 200 degrees a second.
             if (BarrelTurns && Ridden && !Swimming && !Jumping && Speed > gaitSpeeds[2])
                 turnRate = Mathf.Max(turnRate, Mathf.Min(200f, Speed / BarrelRadius * Mathf.Rad2Deg));
             if (HeldAtStart) { Backing = false; Gait = 0; Sprinting = false; }
             else
             {
-                heading += steer * turnRate * turnFactor * turnBoost * dt;
+                // The curve gives way to the turn on the haunches as that comes in.
+                heading += steer * turnRate * (1f - Mathf.Abs(pivot)) * turnFactor * turnBoost * dt;
+                if (pivot != 0f) SwingForehand(pivot * PivotRate * turnFactor * turnBoost * dt);
                 if (Ridden && !Swimming) heading += spin * dt;
             }
             transform.rotation = Quaternion.Euler(0f, heading, 0f);
@@ -1018,7 +1090,7 @@ namespace Ranch
                         animator.speed = 0.6f;
                     }
                 }
-                animator.SetFloat(TurnId, Mathf.Abs(spin) > 1f && Ridden ? Mathf.Sign(spin) * 0.7f : Speed > 0.3f ? steer : 0f, 0.2f, dt);
+                animator.SetFloat(TurnId, Mathf.Abs(spin) > 1f && Ridden ? Mathf.Sign(spin) * 0.7f : Mathf.Abs(pivot) > 0.05f ? pivot * 0.8f : Speed > 0.3f ? steer : 0f, 0.2f, dt);
                 animator.SetBool(GrazeId, (grazing || seaDrinking || troughDrinking) && Speed < 0.05f);
             }
         }

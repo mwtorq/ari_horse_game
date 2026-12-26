@@ -40,6 +40,7 @@ namespace PcPlay
             "Shift|Run",
             "Esc|Close what is open, or the Menu",
             "W and S, or Up and Down|A gait faster or slower, riding",
+            "A and D, or Left and Right|Pivot in place at a halt; at a walk, hold Shift too",
             "Space|Jump; swim up; go on talking",
             "Ctrl|Dive",
             "Right mouse button|Hold and move the mouse to look round",

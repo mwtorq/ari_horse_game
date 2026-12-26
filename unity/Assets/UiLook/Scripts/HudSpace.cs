@@ -69,7 +69,10 @@ namespace HorseChapter.UiLook
                 // drawing pass paints the screens behind a panel before it, so whatever the layout pass found must
                 // not make those count as the panel's own (B1441: buttons showed behind Horses and Training).
                 // A drawing pass that drew no panel means the panel closed.
-                if (panelsBuilding.Count > 0 || lastType == EventType.Repaint) { panels.Clear(); panels.AddRange(panelsBuilding); }
+                // With most screens skipping the layout pass (HudCost, B1728), that pass knows only a few of the open
+                // panels, so it adds to what the last drawing pass found instead of replacing it.
+                if (HudCost.On && lastType == EventType.Layout) panels.AddRange(panelsBuilding);
+                else if (panelsBuilding.Count > 0 || lastType == EventType.Repaint) { panels.Clear(); panels.AddRange(panelsBuilding); }
                 panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear();
                 if (type == EventType.Repaint) drawnHidden.Clear();
                 lastType = type; moved.Clear(); KeepWritten(); shifted.Clear();

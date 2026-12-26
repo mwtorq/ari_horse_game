@@ -384,7 +384,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:41 PM:** The University's pillars are an original design and don't look like the University of Missouri's columns (B1546).
 - **Dec 25, 7:57 PM:** The player gets a warning when nearing the edge of the game world (B1553).
   The natural boundary and gentle stop there are the coordinator's reading.
-- **Dec 25, 6:52 PM (B1520):** "Need to be able to go to top of observation tower and see much of the world from up there", with "Vague looks of the whole world": the Observation Tower's lift goes to an open viewing deck, and from it the whole world shows softly through distance haze, not only the land near the tower.
+- **Dec 25, 6:52 PM (B1520):** "Need to be able to go to top of observation tower and see much of the world from up there", with "Vague looks of the whole world": the Observation Tower's lift goes to an open viewing deck, and from it you see the whole world, not only the land near the tower.
+  ~~The world shows softly through distance haze.~~ Replaced on Dec 26 by fine detail (B1731).
 - **Dec 25, 7:53 PM (B1551):** "Castle Ruins has floating objects": no stone in any town or landmark model may hang in the air; every piece reaches the ground or touches one that does, and the build fails otherwise.
 - **Dec 25, 9:24 PM:** The sea city has more merpeople than before (B1574).
 - **Dec 25, 9:50 PM:** The player can't jump off the Observation Tower deck (B1590).
@@ -410,6 +411,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 12:18 PM (B1679):** "deeper": the Old Quarry's pit is 72 ft (22 m) deep instead of 26 ft, and wider, about 260 ft across, so the ramp down stays easy to ride: two turns round the wall, past a bench half way.
 - **Dec 26, 1:05 PM (B1715):** "make a silly short film you can watch at the city Cinema", "horse related", then "actually two different ones - one for each screen in the cinema": the Majestic Cinema has two halls, each with its own original horse cartoon that starts when you walk in.
 - **Dec 26, 1:13 PM:** "todo: create a middle floor on the Observation Tower that explains how this game was made": the Observation Tower gets a middle floor with an exhibit on how this game was made (B1717).
+- **Dec 26 (B1705, the coordinator's go-ahead):** the timber lookout towers have real stairs up to an open deck with a roofed bench, and a railing with an unseen guard above it, so nobody can jump off; the Aurora Lookout's deck is open to the north, where the northern lights show.
 
 ## 6. Ranch, barn and house
 
@@ -628,6 +630,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:24 PM:** The player can swim faster underwater than before (B1573).
 - **Dec 26, 10:09 AM:** Swimming off the beach has the same buttons as the sea city, "dive" and "down"/"up" as they apply, and stopping in deep water never makes you stand (B1666).
 - **Dec 26, 10:10 AM:** The player swims "like a real swim motion", with no arms jutting out (B1667).
+- **Dec 26, 2:40 PM:** "Horse needs to be able to pivot while walking or halt": the ridden horse can turn in place at a halt and at a walk (B1724).
+- **Dec 26, 3:10 PM (B1724, thread's pick):** no new button: the same sideways drag pivots at a halt, and at a walk when held all the way over; a smaller drag at a walk still rides a curve.
+  On Windows, Shift with A or D pivots at a walk.
 
 ## 9. Horse care and needs
 
@@ -1133,6 +1138,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Every build logs its memory numbers.
 - **Dec 24, 4:45 AM (B806):** coordinator ask: the three-dot list gets a Memory page (row 12) that shows memory now and the highest reached in each place, so play tests give real numbers.
 - **Dec 24, 6:00 AM (B807):** textures stream within a memory budget per device, instead of being cut to a fixed size: sharper up close on the iPad, never blurrier than before far away.
+- **Dec 26, 2:54 PM (B1728):** "Iphone getting hot - address."
+  The game draws 60 frames a second only while the device is cool and keeps up, and an even 30 when it is warm.
+  Picture size and shadows are cut only on a device that is already hot (thread's choice, open to change).
 
 ## 20. Profiles, saves and accounts
 
