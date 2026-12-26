@@ -8850,6 +8850,12 @@ def lantern_shop(m, sx, y0, y1, word, theme, seed, wall="t_plaster_ochre", He=6.
     if theme != "books":                                                    # framed prints on the side walls
         for k, (u, yy, s) in enumerate(((9.0, y0 + 0.18, 1), (11.4, y0 + 0.18, 1), (9.0, y1 - 0.18, -1), (11.4, y1 - 0.18, -1))):
             painting(m, X(u), yy, 1.95, 0.9, 0.62, axis='x', sgn=s, seed=(seed + k) * 3)
+    for wy, wd in ((y0 + 0.18, 1), (y1 - 0.18, -1)):                         # side walls: boards to waist height, a rail, posts
+        bx("t_wood", U0 + 0.15, UR, min(wy, wy + wd * 0.025), max(wy, wy + wd * 0.025), F, F + 0.95)
+        bx("t_beam_dark", U0 + 0.15, UR, min(wy, wy + wd * 0.06), max(wy, wy + wd * 0.06), F + 0.95, F + 1.03)
+        for q in range(4):
+            u = U0 + 1.4 + q * 2.2                                          # under each ceiling beam
+            bx("t_beam_dark", u - 0.08, u + 0.08, min(wy, wy + wd * 0.05), max(wy, wy + wd * 0.05), F, CE - 0.24)
     if theme == "lanterns":                                                 # shelves and ceiling full of lanterns, frames
         for z in (0.7, 1.45, 2.2):
             bx("t_wood", UR - 0.55, UR - 0.05, y0 + 0.4, y1 - 0.4, F + z, F + z + 0.04)
@@ -8948,6 +8954,9 @@ def lantern_shop(m, sx, y0, y1, word, theme, seed, wall="t_plaster_ochre", He=6.
         for t in (-1, 1):
             m.cyl("g_gold", (X(uc), cy + 1.2 + t * 0.24, T + 0.14), 0.05, 0.03, sides=14, r1=0.1)
             m.beam("g_gold", (X(uc), cy + 1.2 + t * 0.24, T + 0.17), (X(uc), cy + 1.2 + t * 0.24, T + 0.42), 0.008)
+        table(m, X(9.1), y1 - 1.7, F, w=1.0, d=1.9, top="t_wood", legs="t_wood")       # packing table: jars and paper twists
+        for q in range(6):
+            _crock(m, X(8.9 + 0.36 * (q % 2)), y1 - 2.4 + 0.27 * q, F + 0.765, 0.09, 0.22, ("t_white", "t_blue", "g_clay")[q % 3])
     elif theme == "pottery":
         for z in (0.35, 1.0, 1.65, 2.3):
             bx("t_wood", UR - 0.55, UR - 0.05, y0 + 0.4, y1 - 0.4, F + z, F + z + 0.04)
@@ -8958,6 +8967,13 @@ def lantern_shop(m, sx, y0, y1, word, theme, seed, wall="t_plaster_ochre", He=6.
             _crock(m, X(8.2 + (q % 4) * 1.0), (y0 + 0.75) if q < 4 else (y1 - 0.75), F, 0.24 + 0.05 * (q % 3), 0.6 + 0.14 * (q % 3), ("g_clay", "t_blue", "g_leather", "g_clay")[q % 4], lid=False)
         for q in range(5):
             _crock(m, X(uc), y0 + 2.8 + q * 0.6, T, 0.11, 0.24, ("t_blue", "g_cream", "g_clay")[q % 3], lid=q % 2 == 0)
+        for k in range(2):                                                   # sets laid out on two tables
+            tx, ty = 9.4, (y0 + 2.2) if k == 0 else (y1 - 2.2)
+            table(m, X(tx), ty, F, w=1.6, d=0.9, top="t_wood", legs="t_wood")
+            for q in range(5):
+                m.cyl(("t_blue", "g_cream", "g_clay")[(q + k) % 3], (X(tx - 0.6 + q * 0.3), ty + 0.2, F + 0.765), 0.06, 0.07, sides=14, r1=0.12)
+            for q in range(3):
+                _crock(m, X(tx - 0.45 + q * 0.45), ty - 0.2, F + 0.765, 0.11, 0.24 + 0.05 * q, ("g_cream", "g_clay", "t_blue")[(q + k) % 3], lid=q == 1)
     elif theme == "sweets":                                                 # trays of buns and glass jars
         shelves(m, X(UR - 0.3), cy, F, w=L - 1.0, h=2.4, axis='y', seed=seed, goods=False, mat="t_wood_old", n=4)
         for r_ in range(4):
@@ -8975,6 +8991,14 @@ def lantern_shop(m, sx, y0, y1, word, theme, seed, wall="t_plaster_ochre", He=6.
                 m.cyl(("g_tan", "g_cream", "g_orange", "g_tan")[q], (X(uc - 0.14 + 0.28 * (t % 2)), yy - 0.38 + (t // 2) * 0.19, T + 0.04), 0.075, 0.06, sides=10, r1=0.04)
         for q in range(2):
             _crock(m, X(8.2 + q), y0 + 0.75, F, 0.26, 0.7, "g_clay")
+        for k in range(2):                                                   # two small tables to eat at
+            tx, ty = 8.9 + 2.2 * k, y1 - 1.5
+            table(m, X(tx), ty, F, w=0.8, d=0.8, h=0.74, top="t_wood", legs="t_wood")
+            for t in (-1, 1):
+                chair(m, X(tx), ty + t * 0.74, F, rot=math.pi if t < 0 else 0.0)
+            m.cyl("t_white", (X(tx), ty, F + 0.755), 0.13, 0.02, sides=16)
+            for t in range(3):
+                m.cyl("g_cream", (X(tx) + 0.06 * math.cos(t * 2.1), ty + 0.06 * math.sin(t * 2.1), F + 0.775), 0.05, 0.05, sides=10, r1=0.028)
     else:                                                                    # candles
         for z in (0.35, 1.0, 1.65, 2.3):
             bx("t_wood", UR - 0.55, UR - 0.05, y0 + 0.4, y1 - 0.4, F + z, F + z + 0.04)
@@ -8988,6 +9012,11 @@ def lantern_shop(m, sx, y0, y1, word, theme, seed, wall="t_plaster_ochre", He=6.
             m.beam("t_wood", (X(9.0 + t * 0.5), y0 + 0.4, 2.0), (X(9.0 + t * 0.5), y0 + 2.1, 2.0), 0.035)
             for yy in (y0 + 0.42, y0 + 2.08):
                 m.beam("t_wood", (X(9.0 + t * 0.5), yy, F), (X(9.0 + t * 0.5), yy, 2.0), 0.05)
+        table(m, X(9.2), y1 - 2.0, F, w=1.0, d=2.0, top="t_wood", legs="t_wood")       # a table of candles in brass sticks
+        for q in range(12):
+            xx, yy, h_ = X(8.95 + 0.25 * (q % 3)), y1 - 2.75 + 0.5 * (q // 3), 0.16 + 0.07 * ((q * 5) % 4)
+            m.cyl("g_gold", (xx, yy, F + 0.765), 0.055, 0.03, sides=10, r1=0.02)
+            m.cyl(("g_cream", "t_red", "g_cream", "g_orange")[(q // 3 + q) % 4], (xx, yy, F + 0.795), 0.022, h_, sides=8)
         for q in range(7):
             h_ = 0.12 + 0.05 * (q % 3)
             m.cyl("g_cream", (X(uc), y0 + 2.8 + q * 0.5, T), 0.045, h_, sides=10)
