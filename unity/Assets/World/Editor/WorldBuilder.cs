@@ -1011,12 +1011,17 @@ namespace World.EditorTools
                     ("world-city-monument", new Vector2(3827.0f, 3376.0f), new Vector2(3820.0f, 3350.0f), 1.8f),
                     ("world-city-aquarium", new Vector2(3951.0f, 3675.0f), new Vector2(3966.0f, 3700.0f), 2.2f),   // B1557: the seal pool and the wave front
                     ("world-city-concert-hall", new Vector2(3716.0f, 3387.0f), new Vector2(3744.0f, 3414.0f), 2.2f),
+                    ("world-city-concert-back", new Vector2(3772.0f, 3462.0f), new Vector2(3753.0f, 3438.0f), 4.0f),   // B1616: the stage door
+                    ("world-city-obstower", new Vector2(3384.0f, 3382.0f), new Vector2(3376.0f, 3408.0f), 2.5f),
                     ("world-city-dept-store", new Vector2(3620.0f, 3170.0f), new Vector2(3599.0f, 3146.0f), 2.2f),   // B1600: awnings and shop windows
-                    ("world-city-station-front", new Vector2(3922.0f, 3182.0f), new Vector2(3902.0f, 3138.0f), 3.0f),   // B1604: four big buildings from the street
+                    ("world-city-station-front", new Vector2(3922.0f, 3164.0f), new Vector2(3900.0f, 3138.0f), 3.0f),   // B1604: four big buildings from the street
                     ("world-city-mall-front", new Vector2(4010.0f, 3888.0f), new Vector2(4034.0f, 3922.0f), 3.0f),
-                    ("world-city-convention", new Vector2(4150.0f, 3338.0f), new Vector2(4124.0f, 3298.0f), 3.0f),
+                    ("world-city-convention", new Vector2(4146.0f, 3324.0f), new Vector2(4116.0f, 3298.0f), 3.0f),
                     ("world-city-observatory", new Vector2(2766.0f, 4050.0f), new Vector2(2784.0f, 4084.0f), 6.0f),   // B1609
                     ("world-city-postoffice", new Vector2(3318.0f, 3086.0f), new Vector2(3302.0f, 3060.0f), 4.0f),
+                    ("world-city-theater-back", new Vector2(3574.0f, 3230.0f), new Vector2(3598.0f, 3262.0f), 4.0f),   // B1610
+                    ("world-city-mall-back", new Vector2(4070.0f, 3996.0f), new Vector2(4042.0f, 3966.0f), 4.0f),
+                    ("world-city-watertower", new Vector2(4092.0f, 3976.0f), new Vector2(4116.0f, 4016.0f), 9.0f),   // B1615
                     ("world-city-bank-front", new Vector2(3546.0f, 3318.0f), new Vector2(3524.0f, 3288.0f), 5.0f),   // B1608
                     ("world-city-tavern-front", new Vector2(3115.0f, 3123.0f), new Vector2(3132.0f, 3113.0f), 4.0f),
                     ("world-city-cityhall-front", new Vector2(3424.0f, 3464.0f), new Vector2(3450.0f, 3500.0f), 8.0f),   // B1607

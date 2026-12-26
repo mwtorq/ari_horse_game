@@ -34,6 +34,17 @@ namespace Economy
             else { cols = narrow ? 3 : 5; rows = narrow ? 3 : 2; }
         }
 
+        /// <summary>As Layout for small cards, but a short screen (a phone on its side) shows a short list in one row of taller
+        /// cards: with two rows there the price buttons were thinner than their words.</summary>
+        public static void Layout(Rect area, int count, int u, out int cols, out int rows)
+        {
+            Layout(false, out cols, out rows);
+            while (rows > 1 && count <= cols * (rows - 1) && area.height / rows < u * 8f) rows--;
+        }
+
+        /// <summary>A card's button is a fifth of the card, and never thinner than its words.</summary>
+        static float ButtonHeight(Rect r, int u) => Mathf.Max(Mathf.Min(u * 2.1f, r.height * 0.2f), Mathf.Min(u * 1.5f, r.height * 0.3f));
+
         /// <summary>The place of card i (0 is top left) in an area cut into cols by rows.</summary>
         public static Rect Cell(Rect area, int i, int cols, int rows)
         {
@@ -47,7 +58,7 @@ namespace Economy
         public static Rect Picture(Rect r, string line, string btn, int u)
         {
             float pad = Mathf.Max(3f, u * 0.25f);
-            float bh = string.IsNullOrEmpty(btn) ? 0f : Mathf.Min(u * 2.1f, r.height * 0.2f);
+            float bh = string.IsNullOrEmpty(btn) ? 0f : ButtonHeight(r, u);
             float th = Mathf.Min(u * 1.35f, r.height * 0.14f);
             float lh = string.IsNullOrEmpty(line) ? 0f : Mathf.Min(u * 2.3f, r.height * 0.22f);
             return new Rect(r.x, r.y, r.width, r.height - bh - th - lh - pad * 3f);
@@ -61,7 +72,7 @@ namespace Economy
             Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = Mathf.Max(3f, u * 0.25f);
-            float bh = string.IsNullOrEmpty(btn) ? 0f : Mathf.Min(u * 2.1f, r.height * 0.2f);
+            float bh = string.IsNullOrEmpty(btn) ? 0f : ButtonHeight(r, u);
             float th = Mathf.Min(u * 1.35f, r.height * 0.14f);
             float lh = string.IsNullOrEmpty(line) ? 0f : Mathf.Min(u * 2.3f, r.height * 0.22f);
             float ph = r.height - bh - th - lh - pad * 4f;

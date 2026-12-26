@@ -241,6 +241,16 @@
    "contrast": 9.35
   },
   {
+   "model": "LM_ConcertHall",
+   "text": "STAGE DOOR",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
    "model": "LM_DeptStore",
    "text": "FITTING",
    "ink": "g_gold",
@@ -2682,6 +2692,16 @@
   },
   {
    "model": "LmObsTower",
+   "text": "OBSERVATION TOWER",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.72,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmObsTower",
    "text": "THE SEA",
    "ink": "g_black",
    "back": "t_white",
@@ -3110,6 +3130,16 @@
   },
   {
    "model": "LmTheater",
+   "text": "STAGE DOOR",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmTheater",
    "text": "TO THE HOUSE",
    "ink": "g_gold",
    "back": "g_black",
@@ -3137,6 +3167,26 @@
    "turned": false,
    "blocked": false,
    "contrast": 10.58
+  },
+  {
+   "model": "LmWaterTower",
+   "text": "OLD WATER TOWER",
+   "ink": "g_black",
+   "back": "t_ashlar",
+   "hgt": 0.27,
+   "turned": false,
+   "blocked": false,
+   "contrast": 11.03
+  },
+  {
+   "model": "LmWaterTower",
+   "text": "PUMP HOUSE",
+   "ink": "g_gold",
+   "back": "t_green",
+   "hgt": 0.36,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.95
   }
  ]
 }
