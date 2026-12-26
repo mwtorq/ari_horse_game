@@ -186,8 +186,9 @@ Each sport has a venue out in the countryside, with a host:
 - Somewhere in the northwest a cave runs from the forest toward the sea.
 - At the back of it lies a hidden city on the sea floor that no map or overview gives away.
 - Merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
-- They can only be won over with kelp.
-- Once you own a mer-horse, Mary starts selling mer treats.
+- You can buy one there for 2,000 to 2,500 coins, or win one over with mer treats and tame it.
+- They are by far the fastest swimmers in the game.
+- The Kelp Stables sell mer treats, and once you own a mer-horse, Mary sells them too.
 
 ### The world
 - The world is a large, continuous mainland about 5.6 miles across (about 31 square miles), laid out from the user's own map, with no labels on the land.
@@ -861,7 +862,11 @@ Use those only for testing a branch.
   - Driving plays an engine and road sound that rises with speed, and the truck stops at trees instead of driving through them.
 - **Mer-horses:** three mer-horses (sea-green, silver-blue and pearl, with a pearly spiral horn, a mermaid fluke for a tail and four horse legs) live only in the hidden sea city.
   The pearl one is near white all over, with a soft gray sheen along its back.
-  - They refuse hay and land treats; win them over with kelp from the city's kelp beds or mer treats.
+  - They refuse hay and land treats.
+  - Three more stand for sale in the stalls of the Kelp Stables, one of each color: sea-green for 2,000 coins, silver-blue for 2,250 and pearl for 2,500.
+  - To tame a wild one, grow its bond first: ten mer treats (six for 30 coins at the Kelp Stables) fill it, while strokes and kelp from the kelp beds only make a start.
+  - The bond is saved, so you can come back and carry on, and once it is full the mer-horse lets you ride.
+  - They are very fast swimmers: a mer-horse gallops through the sea city at about 38 mph, where any other horse keeps to a trot under water.
 
 ### Riding
 - **Controls:** one finger moves you (and steers while riding); two fingers move the camera.

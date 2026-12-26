@@ -155,8 +155,15 @@ namespace Ranch
         /// <summary>Builds trust by an amount, up to a cap.</summary>
         public void Befriend(float amount, float cap)
         {
+            cap = Mathf.Min(cap, trustCap);
             if (Trust < cap) Trust = Mathf.Min(cap, Trust + amount);
         }
+
+        /// <summary>Set by Backlog.MerHorses (B1537). trustCap: strokes and land food can't win more trust than
+        /// this (a mer-horse needs its own treats). seaOnly: it can't be sent to a stall. seaPace: above 0, it keeps every
+        /// gait under the sea and swims them this many times faster; other horses stay at a trot's pace there.</summary>
+        [System.NonSerialized] public float trustCap = 1f, seaPace;
+        [System.NonSerialized] public bool seaOnly;
 
         /// <summary>Saddle, bridle and shoes: a wild horse wears none until it is tamed.</summary>
         public void SetTack(bool on)
@@ -798,7 +805,9 @@ namespace Ranch
                 if (pitchTilt > 14f && gaitSpeeds.Length > 3) want = Mathf.Min(want, gaitSpeeds[3]);
             }
             if (route != null && routePace >= 0f && !Jumping) want = Mathf.Min(want, routePace);      // the short walk through a stall turn
-            if (UnderSea && gaitSpeeds.Length > 2) want = Mathf.Min(want, gaitSpeeds[2]);                 // swimming, not galloping
+            bool seaSwimmer = seaPace > 0f && UnderSea;
+            if (seaSwimmer) { if (Gait >= 2) want *= seaPace; }                                          // a mer-horse (B1537)
+            else if (UnderSea && gaitSpeeds.Length > 2) want = Mathf.Min(want, gaitSpeeds[2]);            // swimming, not galloping
             // Wild horses amble, each at its own pace (user, Dec 23: "wild horses need to walk around a little slower",
             // "randomize that"): 45 to 80% of a walk while they wander, more when they hurry after the herd.
             if (wild && !Tamed && !Ridden && Time.time >= fleeUntil)
@@ -814,6 +823,7 @@ namespace Ranch
             float rate = want > Speed ? 2.6f : 4.2f;
             if (!Ridden && Time.time >= fleeUntil) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
             if (route != null) rate = want > Speed ? 1.6f : 2.2f;
+            if (seaSwimmer && Ridden) rate *= 2.2f;                                                       // off like a dolphin
             // Hard halt (B1000): asked to halt while still above a trot, the horse sits down on its hocks and stops
             // in about a second (half the RunStop clip), then steps up square for the rest of the clip.
             if (animator != null && animator.runtimeAnimatorController != haltCtrl) FindHaltClip();   // a breed swapped the model
