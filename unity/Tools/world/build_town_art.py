@@ -4815,57 +4815,6 @@ def mer_lamp():
     return m.finish()
 
 
-def kelp():
-    """A stand of kelp: wavy blades 7 to 12 m tall (its material is drawn two-sided)."""
-    import random
-    rnd = random.Random(3)
-    m = Mesh("Kelp")
-    bm = m.bm
-    faces = []
-    for b in range(7):
-        x0, y0 = rnd.uniform(-1.2, 1.2), rnd.uniform(-1.2, 1.2)
-        H, ph, tw = rnd.uniform(7, 12), rnd.uniform(0, 6.28), rnd.uniform(0, 3.14)
-        n = 14
-        prev = None
-        for k in range(n + 1):
-            z = H * k / n
-            w = 0.32 * (1 - 0.75 * (k / n) ** 2) + 0.03
-            cx = x0 + 0.5 * math.sin(z * 0.7 + ph) * (k / n)
-            cy = y0 + 0.5 * math.cos(z * 0.55 + ph) * (k / n)
-            ang = tw + z * 0.35
-            dx, dy = math.cos(ang) * w, math.sin(ang) * w
-            cur = (bm.verts.new((cx - dx, cy - dy, z - 0.3)), bm.verts.new((cx + dx, cy + dy, z - 0.3)))
-            if prev:
-                faces.append(bm.faces.new((prev[0], prev[1], cur[1], cur[0])))
-            prev = cur
-    m._tag(faces, "m_kelp")
-    ob = m.finish_raw() if hasattr(m, "finish_raw") else None
-    return ob
-
-
-def coral():
-    """A coral head: round branching arms (tapered, smooth), two brain-coral mounds and a rock foot."""
-    import random
-    rnd = random.Random(11)
-    m = Mesh("Coral")
-    def branch(p, d, L, r, depth):
-        d = Vector(d).normalized()
-        q = Vector(p) + d * L
-        m.cyl("m_coral", p, r, L * 1.04, sides=7, r1=r * 0.74, cap=depth == 0, rot=d.to_track_quat('Z', 'Y').to_matrix().to_4x4())
-        if depth == 0:
-            return
-        for _ in range(rnd.randint(2, 3)):
-            v = Vector((d[0] + rnd.uniform(-1.2, 1.2), d[1] + rnd.uniform(-1.2, 1.2), d[2] + rnd.uniform(0.0, 0.5)))
-            branch(tuple(q), v, L * 0.72, r * 0.74, depth - 1)
-    for k in range(3):
-        branch((rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), -0.2), (rnd.uniform(-0.2, 0.2), rnd.uniform(-0.2, 0.2), 1), 0.8, 0.13, 3)
-    _dome(m, "m_coral", (0.75, -0.35, -0.12), 0.42, 0.34, segs=12, rings=4)
-    _dome(m, "m_coral", (-0.6, 0.55, -0.12), 0.3, 0.26, segs=12, rings=4)
-    _dome(m, "m_stone", (0, 0, -0.3), 1.0, 0.42, segs=12, rings=4)
-    return m.finish()
-
-
-
 # ------------------------------------------------------------------ main
 # ------------------------------------------------------------------ the beach (B342)
 def pier():
@@ -6078,11 +6027,12 @@ def main():
 
 
 def export_mer():
-    """The hidden mer-city (B151); domes and spires are walk-in rooms (B528) whose boxes go into colliders.json."""
+    """The hidden mer-city (B151); domes and spires are walk-in rooms (B528) whose boxes go into colliders.json.
+    Its coral and kelp are build_mer_life.py's (B1569)."""
     mer_boxes = []
     for name, fn in [("MerSpire", mer_spire), ("MerColumn", mer_column),
                      ("MerColumnBroken", lambda: mer_column(True)), ("MerArch", mer_arch), ("MerPlaza", mer_plaza),
-                     ("MerLamp", mer_lamp), ("Kelp", kelp), ("Coral", coral), ("MerStable", mer_stable),
+                     ("MerLamp", mer_lamp), ("MerStable", mer_stable),
                      ("MerTheater", mer_theater), ("MerWreck", mer_wreck)] + \
                     [("MerDome" + k, (lambda k=k: mer_dome(k))) for k in MER_ROOMS]:
         clear()
@@ -6097,9 +6047,8 @@ def export_mer():
                 shop_goods.mer_goods(g, kind, F=MER_FLOOR)
                 goods = g.finish(name + "_Goods")
             mer_boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
-        if name != "Kelp":                       # kelp blades are single faces; everything else is round stone and shell
-            soften(ob, recalc=name in ("MerArch", "MerStable"))
-        export([ob] + ([goods] if goods is not None else []), name, smooth=name != "Kelp")
+        soften(ob, recalc=name in ("MerArch", "MerStable"))
+        export([ob] + ([goods] if goods is not None else []), name, smooth=True)
     path = os.path.join(DATA, "colliders.json")
     old = json.load(open(path))["models"] if os.path.exists(path) else []
     keep = [e for e in old if not (e["m"].startswith("MerDome") or e["m"] == "MerSpire")]

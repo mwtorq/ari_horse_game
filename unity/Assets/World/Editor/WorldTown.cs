@@ -21,6 +21,7 @@ namespace World.EditorTools
         const string Data = Root + "/Data";
         const string Tex = Art + "/Textures/Town/";
         const string RanchTex = "Assets/Ranch/Art/Textures/";
+        const string DiveTex = "Assets/Economy/Art/Textures/";
         const string RanchPrefabs = "Assets/Ranch/Generated/Prefabs/";
         const int SignCols = 4, SignRows = 50;   // build_town_art.sign_atlas: names past 160 had no cell (Dec 25, 2026)
 
@@ -156,6 +157,14 @@ namespace World.EditorTools
             { "m_quartz", new Spec(null, null, C(0.80f, 0.90f, 0.96f), 0.9f, 0f, 0.75f) },
             { "m_fish", new Spec(null, null, C(0.70f, 0.78f, 0.80f), 0.8f, 0.6f) },          // silvery fish in the sea city (B670)  // cave crystals (B524)
             { "m_kelp", new Spec(null, null, C(0.16f, 0.30f, 0.10f), 0.25f) },
+            // the city's coral heads and kelp (B1569, Tools/world/build_mer_life.py), on the dive reefs' textures; blue water
+            // swallows red, so the corals glow a little, as the reefs' do
+            { "m_reef_rose", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(0.92f, 0.45f, 0.42f), 0.12f, 0f, 0.18f) },
+            { "m_reef_ochre", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(0.86f, 0.62f, 0.32f), 0.12f, 0f, 0.10f) },
+            { "m_brain", new Spec(DiveTex + "dive_brain_diff.jpg", DiveTex + "dive_brain_nor.jpg", C(0.60f, 0.64f, 0.42f), 0.12f, 0f, 0.08f) },
+            { "m_reefrock", new Spec(DiveTex + "dive_rock_diff.jpg", DiveTex + "dive_rock_nor.jpg", Color.white, 0.12f) },
+            { "m_kelpleaf", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(1.3f, 0.92f, 0.42f), 0.3f, 0f, 0.05f) },
+            { "m_stipe", new Spec(null, null, C(0.30f, 0.27f, 0.10f), 0.3f) },
             // the Sunken Ship (B1536, Tools/world/build_wreck.py)
             { "w_wood", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
             { "w_dark", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.74f, 0.71f, 0.68f)) },
@@ -713,7 +722,7 @@ namespace World.EditorTools
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
-            if (key == "m_kelp" || key == "t_dunegrass" || key == "t_ruingrass")
+            if (key == "m_kelp" || key == "m_kelpleaf" || key == "t_dunegrass" || key == "t_ruingrass")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;

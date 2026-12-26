@@ -618,6 +618,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - In the new style the fall woods and fields are a warm gold under the trees.
 - In the new style tree trunks are drawn with fine, soft-edged strokes, so they look painted even up close.
 - In the new style the sea city's domes show clean drawn blocks with no photo grit.
+- The sea city's coral grows as real reef coral: rose and ochre branching colonies with round tips, and boulder corals with winding ridges, on a natural rock.
+  - Its kelp is giant kelp, with a ruffled blade at every joint of the stem.
 - In the new style the tundra's snow lies in soft, pale drifts with wide blue-shaded hollows.
 - Work on the drawn style goes on (B449).
 
