@@ -873,6 +873,10 @@ namespace World.EditorTools
                     ("world-jump-ring-gate", new Vector2(609f, -45.5f), new Vector2(636f, -50f), 2.6f),     // the course as the rider meets it (B1578)
                     ("world-jump-ring-start", new Vector2(642.5f, -74f), new Vector2(641f, -52f), 2.4f),
                     ("world-jump-ring-air", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
+                    // three of the courses a round can bring (B1581)
+                    ("world-jump-ring-course-1", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
+                    ("world-jump-ring-course-7", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
+                    ("world-jump-ring-course-12", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
                     ("world-racetrack", new Vector2(735f, 45f), new Vector2(735f, -50f), 12f),
                     ("world-dark-forest", new Vector2(1180f, 980f), new Vector2(1750f, 1500f), 1.7f),
                     ("world-shop-door", new Vector2(460.5f, 30.5f), new Vector2(465f, 42.5f), 1.7f),
@@ -1197,6 +1201,8 @@ namespace World.EditorTools
                     bool under = v.eye >= 1000f;                 // a cave under the hill: a fixed height, not above the ground
                     var p = new Vector3(v.from.x, under ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
                     var q = new Vector3(v.to.x, under ? v.eye - 1000.3f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
+                    if (v.name.StartsWith("world-jump-ring-course-"))
+                        Debug.Log($"[World] {v.name} laid out: {global::Ranch.JumpCourse.Lay(int.Parse(v.name.Substring(23)))}");
                     cam.transform.position = p;
                     cam.transform.rotation = Quaternion.LookRotation(q - p);
                     var near = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None)

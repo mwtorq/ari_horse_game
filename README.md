@@ -901,7 +901,7 @@ Use those only for testing a branch.
 - **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one).
   - It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes round out of sight behind you first.
   - The horse you last rode comes with you when you travel by the map.
-- **Your horse stays with you:** get off and it stands close and walks after you.
+- **Your horse waits for you:** get off and it stands where you left it until you call it, lead it or ride it again.
   - Standing horses carry their heads straight.
   - **Stable all** on the three-dot list sends every horse you own to its stall, and in the evening, horses loose near the barn take themselves in.
   - **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
@@ -1125,14 +1125,20 @@ Use those only for testing a branch.
 - **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line.
   - Your horse stands still on the line through the count: it can't walk off, turn, back up or jump before the clock starts.
   - The show grounds run rounds from 8 AM and close by 8 PM, a show waits while its host has gone home, and nothing starts that cannot finish before midnight.
-- **Jumping round** at the jump ring with Hilary: 90 seconds, 10 points for a clean jump and 2 for a rail down, ribbons at 30, 60 and 90 points.
+- **Jumping round** at the jump ring with Hilary: jump the six fences in the order of their numbers, then ride through the finish flags, within 90 seconds.
+  - A clean jump you time yourself scores 15 points, one the horse takes by itself 9 and a rail down 3, a quick finish adds up to 15, and ribbons come at 30, 60 and 90 points.
+  - Every round has a new course, drawn from 13 checked layouts, and its fences change height and grow as you level up.
   - Start takes you to the ring's entrance, facing the course, and a three-second countdown holds the horse there before the clock runs.
-  - The six fences make one flowing course, numbered 1 to 6: up one side, down the other and twice across the middle, with four or five canter strides between fences in a line and wide turns between lines.
+  - The six fences make one flowing course, numbered 1 to 6, with four or five canter strides between fences in a line and wide turns between lines.
   - Red and white flags mark the start and the finish, red on your right.
 - **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed.
+  - The lap runs either way round the track, and each barrel round has a new cloverleaf pattern of the same total length, so times stay fair.
+  - A barrel you hit falls over and adds **5 seconds** to your time, shown on screen.
+  - In every competition the horse pulls up by itself at the finish.
   - Sprint lasts a third longer during a race lap or barrel round, and you can always sprint there, even on a hungry or thirsty horse, though its sprint runs out sooner (about 60% as long).
   - In the barrel round your horse turns like a real barrel horse: at a lope or gallop a full turn wraps the barrel on a circle about 3 m from the barrel, checking its speed into the turn, and a held **Tight turn** button swings it round faster still.
-- **Dressage test** at the dressage arena with Abby: start near the letter A and ride 5 movements (trot to X, halt and salute, piaffe, collected canter, collected walk to C), one prompt at a time, each marked out of 10, with ribbons at 70, 62 and 55 percent.
+- **Dressage test** at the dressage arena with Abby: start near the letter A and ride 5 movements, one prompt at a time, each marked out of 10, with ribbons at 70, 62 and 55 percent.
+  - Every test is different: up the center line to X, a halt and salute, then movements drawn from circles, collected gaits, rein back, piaffe, passage and pirouettes, and a finish at one of the letters.
   - The arena letters are large boards, and the one to ride to is lit.
   - On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
 - **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
