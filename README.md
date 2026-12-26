@@ -281,6 +281,8 @@ Each sport has a venue out in the countryside, with a host:
   - The city pool's changing rooms have blue wall tiles, mirrors over a shelf, towels on hooks and tile ceilings, and the ice rink's hire hut has real skates with boots, cuffs and blades on its shelves.
   - The Riverside apartment lobbies have stone slab floors, a wood wainscot, a plaster cornice, a sofa and a slatted bench, and the Ferris wheel ticket hut has a terrazzo floor.
   - The water tower's pump room has pressure gauges, red valve wheels, a control panel with dials, a log book and a caged lamp over the door.
+  - The City Zoo has animals: striped zebras graze on a dry savanna, bison graze by a barn and a hay rack, king penguins waddle on a rock island and swim round its moat, flamingos wade in a lagoon, and macaws perch and fly in a mesh dome you can walk through.
+  - The zoo's paths run under real trees past a tiered fountain, flower beds, benches and lamps, and every enclosure has a name board.
   - The zoo's reptile house has a jungle leaf band round its upper walls, a rock-work dado and warm heat-lamp strips over the tanks.
   - The zoo gate's two ticket booths are hollow timber booths with a TICKETS board, a glass-screened window over a counter, a till, a stool and a back door, so a clerk can sell tickets from inside.
   - The Concert Hall's bar and cloakroom have wood panelling, framed concert posters, brass sconces and a long mirror behind the bar.
@@ -331,12 +333,13 @@ Each sport has a venue out in the countryside, with a host:
   - The Courthouse's great hall has framed portraits of past judges where blank canvases hung, a moulded band halfway up its tall walls and two flags by the back wall.
   - The Public Library's circulation desk has raised wood panels in dark moulded frames on a dark kick, a top rail and a brass LOANS plate, and the reading-room clock has a dark rim and hour marks.
   - The Fire Station's engines carry their names, ENGINE ONE, ENGINE TWO and LADDER ONE, across their cab fronts, with round chrome headlamps and black corner trims.
+  - The University is entered through a stone gatehouse with a great arch in the shape of a horseshoe, between two stair turrets under a steep slate gable with a round window.
   - The University's quad is a real college court: brick ranges with stone-framed leaded windows, some of them lit, buttresses, oak doors, a mown lawn, lamps and benches along the stone walks, and a tower clock with hands.
   - City halls and shops are lit warmly and evenly from the inside, day and night, where the gray outdoor light once left them dim and nearly black after dark.
   - The University's Great Hall has benches on legs, a red runner down each long table, candles in the candlesticks and plates laid at every place.
   - Its walls have raised walnut panels, you can sit at the long tables, the two chairs on the dais face the hall, and the college library's reading tables have leather chairs.
   - The Botanic Garden's lily pond shows clean water instead of black shards where the water met its stone rim.
-  - The aquarium's outdoor seal pool and the zoo's penguin pool and plaza fountain show their water, which sat at or below their rims.
+  - The aquarium's outdoor seal pool shows its water, which sat below its rim.
   - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
   - The City Stadium's pitch is real turf, mown in light and dark stripes.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.

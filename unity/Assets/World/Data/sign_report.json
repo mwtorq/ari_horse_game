@@ -982,6 +982,16 @@
   },
   {
    "model": "LM_Zoo",
+   "text": "BISON",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.38,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_Zoo",
    "text": "CITY ZOO",
    "ink": "g_gold",
    "back": "t_green",
@@ -989,6 +999,46 @@
    "turned": false,
    "blocked": false,
    "contrast": 4.95
+  },
+  {
+   "model": "LM_Zoo",
+   "text": "FLAMINGOS",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.38,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_Zoo",
+   "text": "KEEPERS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_Zoo",
+   "text": "MACAWS",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.38,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_Zoo",
+   "text": "PENGUINS",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.38,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
   },
   {
    "model": "LM_Zoo",
@@ -1019,6 +1069,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 4.95
+  },
+  {
+   "model": "LM_Zoo",
+   "text": "ZEBRAS",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.38,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
   },
   {
    "model": "LmBusDepot",
@@ -2487,6 +2547,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 10.58
+  },
+  {
+   "model": "LmUniversity",
+   "text": "CITY UNIVERSITY",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.5,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
   },
   {
    "model": "LmUniversity",

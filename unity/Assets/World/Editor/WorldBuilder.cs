@@ -92,7 +92,7 @@ namespace World.EditorTools
 
             hq = DecodeHeights(Inflate(Data + "/height.bin"));
             byte[] splat = Inflate(Data + "/splat.bin");
-            float[] trees = ToFloats(Inflate(Data + "/trees.bin"));
+            float[] trees = ToFloats(Inflate(Data + "/trees.bin")).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
             var layers = meta.layers.Select(MakeLayer).ToArray();
             var protos = meta.protos.Select(MakeTreePrefab).ToArray();
 
@@ -843,6 +843,12 @@ namespace World.EditorTools
                     ("world-lm-inside-university", new Vector2(3761.0f, 4016.0f), new Vector2(3797.0f, 4029.0f), 2.0f),   // B1491
                     ("world-lm-quad-university", new Vector2(3790.0f, 3943.0f), new Vector2(3777.0f, 4009.0f), 1.9f),   // B1535
                     ("world-lm-inside-garage", new Vector2(3669.0f, 3144.0f), new Vector2(3686.0f, 3134.0f), 2.0f),   // B1533
+                    ("world-city-zoo-gate", new Vector2(2673.0f, 3829.0f), new Vector2(2673.0f, 3905.0f), 16.0f),   // B1545: over the gate
+                    ("world-city-zoo-zebras", new Vector2(2649.0f, 3907.0f), new Vector2(2641.0f, 3935.0f), 2.0f),
+                    ("world-city-zoo-bison", new Vector2(2697.0f, 3907.0f), new Vector2(2708.0f, 3929.0f), 2.0f),
+                    ("world-city-zoo-penguins", new Vector2(2645.0f, 3887.5f), new Vector2(2638.0f, 3869.0f), 2.0f),
+                    ("world-city-zoo-flamingos", new Vector2(2682.5f, 3889.5f), new Vector2(2690.0f, 3880.0f), 2.0f),
+                    ("world-city-zoo-macaws", new Vector2(2709.5f, 3859.5f), new Vector2(2706.0f, 3871.0f), 2.6f),   // inside the aviary
                     ("world-city-carousel", new Vector2(3601.0f, 3779.0f), new Vector2(3596.0f, 3794.0f), 1.9f),   // B1538
                     ("world-lm-inside-courthouse", new Vector2(3524.0f, 3565.5f), new Vector2(3524.0f, 3576.0f), 3.7f),
                     ("world-lm-inside-cathedral-west", new Vector2(3302.0f, 3591.0f), new Vector2(3302.0f, 3560.0f), 1.9f),   // the rose window and west piers (B1267)
