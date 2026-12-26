@@ -108,7 +108,8 @@ namespace CityLife
             if (p.pose == Pose.Stand)
             {
                 tr.position = at;
-                Arm(a, false, me.TransformPoint(p.hold) - up * 0.085f, r * 0.7f - up, up, f);
+                Arm(a, false, me.TransformPoint(p.hold) - up * 0.082f + r * 0.02f, r * 0.7f - up, up, f);
+                Grip(a, false, 45f, 125f, 185f);
             }
             else
             {
@@ -134,6 +135,7 @@ namespace CityLife
                                 a.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot), to - up * drop, f + up * 0.6f + r * (sd * 0.05f));
                     if (p.pose == Pose.Drive)
                         Arm(a, left, me.TransformPoint(new Vector3(-0.66f + sd * 0.2f, 1.70f, 5.12f)), -up + r * (sd * 0.55f), f * 0.8f + up * 0.5f, r * sd);
+                    if (p.pose == Pose.Drive) Grip(a, left, 40f, 105f, 150f);
                     else
                     {
                         // Hands in the lap for some, on the thighs for the others.
@@ -163,6 +165,26 @@ namespace CityLife
             var last = a.GetBoneTransform(left ? HumanBodyBones.LeftLittleProximal : HumanBodyBones.RightLittleProximal);
             if (hand == null || mid == null || first == null || last == null) return;
             hand.rotation = Quaternion.LookRotation(fingers, little) * Quaternion.Inverse(Quaternion.LookRotation(mid.position - hand.position, last.position - first.position)) * hand.rotation;
+        }
+
+        /// <summary>Closes the fingers toward the palm: the bend of each joint from the line of the hand, in degrees.</summary>
+        static void Grip(Animator a, bool left, float a0, float a1, float a2)
+        {
+            int first = (int)(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
+            Transform Bone(int finger, int joint) => a.GetBoneTransform((HumanBodyBones)(first + finger * 3 + joint));
+            Transform hand = a.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand), index = Bone(0, 0), middle = Bone(1, 0), little = Bone(3, 0);
+            if (hand == null || index == null || middle == null || little == null) return;
+            Vector3 d = (middle.position - hand.position).normalized;
+            Vector3 palm = Vector3.Cross(Vector3.ProjectOnPlane(little.position - index.position, d).normalized, d) * (left ? -1f : 1f);
+            for (int finger = 0; finger < 4; finger++)
+                for (int j = 0; j < 3; j++)
+                {
+                    var b = Bone(finger, j);
+                    var end = j < 2 ? Bone(finger, j + 1) : b != null && b.childCount > 0 ? b.GetChild(0) : null;
+                    if (b == null || end == null) continue;
+                    float bend = (j == 0 ? a0 : j == 1 ? a1 : a2) * Mathf.Deg2Rad;
+                    b.rotation = Quaternion.FromToRotation(end.position - b.position, d * Mathf.Cos(bend) + palm * Mathf.Sin(bend)) * b.rotation;
+                }
         }
     }
 }
