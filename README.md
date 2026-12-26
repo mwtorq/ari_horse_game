@@ -91,6 +91,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - When you sit down against a wall, it comes round to the open side so you can see yourself and the room.
   - In the house, the barn and the shops it follows more closely, and right up against a wall your rider is left out so you can still see.
 - On foot you swim once the water is waist deep: you lie forward and swim a crawl, with a splash at each stroke, and the camera stays just over the water behind you.
+  - Each arm comes back over the water with the elbow high and the hand just clear of the surface.
   - Holding still, you tread water with your hands sculling.
 - On foot you can sit down: walk up to a chair, bench, stool, sofa or pew anywhere in the game and press Sit, and you sit down on it with your feet on the floor, facing out, until you press Stand up or walk off.
   - Your hands rest on your thighs, and in the ranch house you sit right on top of the bench, the chairs, the sofa and the ottoman, each at its own height and facing the way it faces.

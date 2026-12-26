@@ -559,9 +559,21 @@ namespace Ranch
                 bool over = a > 185f;
                 Vector3 outward = left ? -right : right;
                 Vector3 reach = Quaternion.AngleAxis(a, right) * up;
-                Vector3 upper = (reach + outward * (over ? 0.55f : 0.18f)).normalized;
-                Vector3 fore = over ? (Quaternion.AngleAxis(a + 50f, right) * up + outward * 0.15f).normalized
-                                    : (Quaternion.AngleAxis(a + 14f, right) * up + outward * 0.05f).normalized;
+                Vector3 upper = (reach + outward * 0.18f).normalized;
+                Vector3 fore = (Quaternion.AngleAxis(a + 14f, right) * up + outward * 0.05f).normalized;
+                if (over)
+                {
+                    // Back over the water: the elbow lifts high and leads, the forearm hangs from it with the hand just
+                    // over the surface, and then the hand reaches ahead.
+                    float u = (a - 185f) / 175f;
+                    Vector3 leaveU = (outward * 0.18f - up - front * 0.09f).normalized, leaveF = (outward * 0.05f - up * 0.95f - front * 0.33f).normalized;
+                    Vector3 highU = (outward * 0.65f - up * 0.4f - front * 0.75f).normalized, highF = (outward * 0.45f - up * 0.4f + front * 0.6f).normalized;
+                    Vector3 passU = (outward * 0.7f + up * 0.4f - front * 0.55f).normalized, passF = (outward * 0.2f + up * 0.75f + front * 0.5f).normalized;
+                    Vector3 inU = (outward * 0.18f + up).normalized, inF = (outward * 0.05f + up * 0.97f + front * 0.24f).normalized;
+                    float k1 = Mathf.SmoothStep(0f, 1f, u / 0.35f), k2 = Mathf.Clamp01((u - 0.35f) / 0.3f), k3 = Mathf.SmoothStep(0f, 1f, (u - 0.65f) / 0.35f);
+                    upper = Vector3.Slerp(Vector3.Slerp(Vector3.Slerp(leaveU, highU, k1), passU, k2), inU, k3);
+                    fore = Vector3.Slerp(Vector3.Slerp(Vector3.Slerp(leaveF, highF, k1), passF, k2), inF, k3);
+                }
                 // Still: elbows out, hands sculling in front of the chest.
                 float scull = Mathf.Sin(stroke * Mathf.PI * 4f) * 0.35f;
                 Vector3 restU = (outward * 0.8f - up * 0.55f + front * 0.35f).normalized;
