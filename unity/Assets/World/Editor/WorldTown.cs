@@ -548,6 +548,7 @@ namespace World.EditorTools
                 inst.transform.localPosition = Vector3.zero;
                 if (p.c >= 0) ApplySign(inst, p.c);
                 AddColliders(inst, p.col, p.m);
+                if (p.m == "LookoutTower") GuardDeck(h);
                 if (p.m == "ranch:Barn") FitFarmBarn(inst.transform);
                 if (p.m.StartsWith("CaveSystem")) LightCave(inst.transform);
                 if (p.m == "Bison")
@@ -1430,6 +1431,22 @@ namespace World.EditorTools
             Debug.Log($"[World] house lanterns that light at night: {heads.Count(h => h == head)}");
         }
 
+        /// <summary>An unseen wall 4.8 m tall along the railing of a lookout tower's deck (B1705), as the Observation Tower's
+        /// glass is: the rails are footholds, so a player could hop up them, and from the stair railing onto the shelter's roof (its
+        /// ridge is 3.1 m over the deck), and over the edge.</summary>
+        static void GuardDeck(Transform tower)
+        {
+            const float deck = 12f, tall = 4.8f, edge = 3.22f;
+            for (int k = 0; k < 4; k++)
+            {
+                float s = k < 2 ? 1f : -1f;
+                var wall = tower.gameObject.AddComponent<BoxCollider>();
+                bool side = k % 2 == 0;
+                wall.center = new Vector3(side ? s * edge : 0f, deck + tall / 2f, side ? 0f : s * edge);
+                wall.size = new Vector3(side ? 0.12f : 2f * edge + 0.12f, tall, side ? 2f * edge + 0.12f : 0.12f);
+            }
+        }
+
         /// <summary>B1555: the world's trees without the ones standing on a landmark that lays out its own garden
         /// (landmarks.json "clearFlat": half its width and depth): park trees grew through the glasshouses.</summary>
         public static float[] ClearTrees(float[] trees)
@@ -1438,7 +1455,7 @@ namespace World.EditorTools
             if (!File.Exists(lmJson) || !File.Exists(json)) return trees;
             var sets = (JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
                 .Where(l => l.clearFlat != null && l.clearFlat.Length >= 2).ToDictionary(l => l.m, l => l.clearFlat);
-            if (sets.Count == 0) return trees;
+            sets["LookoutTower"] = new[] { 8f, 8f };              // none inside a lookout tower or its stairs (B1705)
             var lots = JsonUtility.FromJson<PropFile>(File.ReadAllText(json)).props.Where(p => sets.ContainsKey(p.m)).ToArray();
             var o = new List<float>(trees.Length);
             for (int i = 0; i + 4 < trees.Length; i += 5)
