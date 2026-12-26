@@ -46,10 +46,10 @@ namespace People.EditorTools
                 // metres only the densest strokes pass the cut and the brows read as thin drawn lines (B642).
                 // Rocketbox hair cards (RB_*_opacity) too: without it the hair thins to loose wisps a few metres away.
                 // The townsfolk's hair (strand-cut ends, B1450) too, at its 0.4 cutoff.
-                if (file.Contains("Eyebrow") || file.Contains("Eyelash") || IsRbHair(file) || IsTownHair(file))
+                if (file.Contains("Eyebrow") || file.Contains("Eyelash") || IsRbHair(file) || IsStrandHair(file))
                 {
                     ti.mipMapsPreserveCoverage = true;
-                    ti.alphaTestReferenceValue = IsRbHair(file) || IsTownHair(file) ? 0.4f : 0.3f;   // the cutoff each material uses
+                    ti.alphaTestReferenceValue = IsRbHair(file) || IsStrandHair(file) ? 0.4f : 0.3f;   // the cutoff each material uses
                 }
             }
             if (file.StartsWith("Print_")) ti.wrapMode = TextureWrapMode.Clamp;
@@ -57,6 +57,9 @@ namespace People.EditorTools
 
         /// <summary>The townsfolk's MakeHuman hair (Tools/people/hair_strands.py): Cast_Hair_* and Name_Hair_col.</summary>
         public static bool IsTownHair(string file) => file.StartsWith("Cast_Hair_") || file == "Town_HairCards_col" || (file.EndsWith("_Hair_col") && !file.StartsWith("Rider"));
+
+        /// <summary>Hair lit by Hair.shader: the townsfolk's and merfolk's, and the rider's (RiderF_Hair_*, RiderM_Hair_*).</summary>
+        public static bool IsStrandHair(string file) => IsTownHair(file) || (file.StartsWith("Rider") && file.Contains("_Hair_") && file.EndsWith("_col"));
 
         static bool IsRbHair(string file) => file.StartsWith("RB_") && file.EndsWith("_opacity_col") && !file.Contains("glasses");
 

@@ -462,6 +462,7 @@ namespace Style
         static readonly Dictionary<string, float> GlowGains = new Dictionary<string, float>
         {
             { "Town_t_glass", 0.9f },          // town houses, shops' upper floors, landmarks' glass walls
+            { "Town_t_winglass", 0.9f },       // landmark windows (B1599)
             { "Town_t_pane", 1.6f },           // see-through shop windows (alpha 0.22 dims the glow)
             { "glass", 0.55f },                // ranch buildings' windows (Ranch/Art/materials.json)
             { "Town_lamp_glass", 1.6f },       // street lamp heads
