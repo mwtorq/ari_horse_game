@@ -913,7 +913,7 @@ def stern():
     find(p, "coinpile", "DiveCoins", (-2.3, 1.7, HOLD), 40, coins=15)
     find(p, "coinpile", "DiveCoins", (-7.0, -0.4, HOLD), 250, coins=15)
     find(p, "coinpile", "DiveCoins", (-11.9, 1.0, DECK), 10, coins=15)
-    find(p, "gempile", "WreckGems", (-9.75, 1.7, HOLD + 0.0), 0, gems=1)
+    find(p, "gempile", "WreckGems", (-5.6, -1.2, HOLD), 0, gems=1)
     find(p, "gempile", "WreckGems", (-11.2, -0.85, DECK + 0.82), 30, gems=1)
     find(p, "shiplog", "WreckLog", (-10.3, -1.45, DECK + 0.82), 20)
     find(p, "china", "WreckChina", (-7.1, 0.9, HOLD), 70, amount=2)
@@ -1322,6 +1322,11 @@ def settle(ship):
             hit = tree.ray_cast(c + Vector((0, 0, 0.35)), Vector((0, 0, -1)), 3.0)[0]
             c.z, was = max(hit.z if hit else -9, 0.0), c.z
             at[:] = part.M.inverted() @ c
+            if many is FINDS:                               # a diver must be able to see it and swim up to it
+                eye = c + Vector((0, 0, 0.35))
+                clear = sum(1 for a in range(12) if not tree.ray_cast(eye, Vector((math.cos(a * TAU / 12), math.sin(a * TAU / 12), 0.35)).normalized(), 1.1)[0])
+                if clear < 3:
+                    print("RESULT line: %s at %s is shut in (%d of 12 sides open)" % (f[1], [round(v, 1) for v in f[3]], clear))
             if abs(c.z - was) > 0.3:
                 print("RESULT line: %s moved %.2f m to its floor" % (f[1], c.z - was))
 
