@@ -18,7 +18,7 @@ namespace World.EditorTools
     /// Called by RanchSceneBuilder through reflection after the ranch is built and before the scene is saved.
     /// Unity space: +X east, +Z north, sea level y = 0.
     /// </summary>
-    public static class WorldBuilder
+    public static partial class WorldBuilder
     {
         const string Root = "Assets/World";
         const string Gen = Root + "/Generated";
@@ -91,9 +91,11 @@ namespace World.EditorTools
             AssetDatabase.CreateFolder(Gen, "Prefabs");
 
             hq = DecodeHeights(Inflate(Data + "/height.bin"));
+            SoftenCorner();
             byte[] splat = Inflate(Data + "/splat.bin");
             RaiseRim(splat);
             float[] trees = ToFloats(Inflate(Data + "/trees.bin")).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
+            trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
             var layers = meta.layers.Select(MakeLayer).ToArray();
             var protos = meta.protos.Select(MakeTreePrefab).ToArray();
 
@@ -133,8 +135,12 @@ namespace World.EditorTools
             grassGrower = AddGrass(holder);
             BuildWater(holder);
             BuildEdges(holder);
+            try { BuildBluffs(holder); }                                // rock faces round the city (B1556)
+            catch (Exception e) { Debug.LogError("[World] bluffs FAIL, the city's edge stays plain ground: " + e); }
             try { WorldTown.Build(holder, ranchTerrain); }
             catch (Exception e) { Debug.LogError("[World] town and farms failed, the land is kept without them: " + e); }
+            try { BuildVista(holder, splat, trees, layers); }          // the far world from the Observation Tower (B1520)
+            catch (Exception e) { Debug.LogError("[World] vista FAIL, the tower's far view is left out: " + e); }
             AssetDatabase.SaveAssets();
             Debug.Log($"[World] {made} tiles ({skipped} open-sea tiles left out), {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
 
@@ -142,6 +148,7 @@ namespace World.EditorTools
             TryShot(() => FarTripCheck());
             TryShot(() => CaveWalkCheck());
             TryShot(() => EnterCheck());
+            TryShot(() => LiftCheck());
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
             else RunShots(shots);
             _ = scene;
@@ -176,6 +183,8 @@ namespace World.EditorTools
             TryShot(() => NightShots(shots));
             Reopen();
             TryShot(() => WinterPondShots(shots));
+            Reopen();
+            TryShot(() => TowerShots(shots));
         }
 
         /// <summary>The world stills, once the scene is saved at <paramref name="scenePath"/>. Leaves that scene
