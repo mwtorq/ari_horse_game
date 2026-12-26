@@ -1422,10 +1422,30 @@
   },
   {
    "model": "LmBusDepot",
+   "text": "COFFEE",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.26,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmBusDepot",
    "text": "DEPARTURES",
    "ink": "t_white",
    "back": "t_blue",
    "hgt": 0.26,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "LOCKERS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.27,
    "turned": false,
    "blocked": false,
    "contrast": 7.63

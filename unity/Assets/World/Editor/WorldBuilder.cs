@@ -1086,6 +1086,7 @@ namespace World.EditorTools
                     ("world-lm-inside-market-hall", new Vector2(3242.0f, 3205.0f), new Vector2(3249.0f, 3210.0f), 1.9f),   // B1522
                     ("world-lm-inside-convention", new Vector2(4136.0f, 3289.0f), new Vector2(4133.0f, 3281.0f), 1.9f),   // B1523
                     ("world-lm-inside-convention-hall", new Vector2(4102.0f, 3285.5f), new Vector2(4122.0f, 3268.0f), 2.6f),   // B1626
+                    ("world-lm-inside-bus-counter", new Vector2(3970.0f, 3111.0f), new Vector2(3958.0f, 3102.0f), 1.9f),   // B1629
                     ("world-lm-inside-fire-lockers", new Vector2(3232.4f, 3503.0f), new Vector2(3219.0f, 3510.0f), 1.8f),   // B1627
                     ("world-lm-inside-science", new Vector2(4170.0f, 3721.0f), new Vector2(4195.0f, 3730.0f), 2.0f),   // B1518
                     ("world-lm-inside-hospital-ward", new Vector2(3727.0f, 2979.4f), new Vector2(3738.0f, 2975.2f), 1.9f),   // B1487
