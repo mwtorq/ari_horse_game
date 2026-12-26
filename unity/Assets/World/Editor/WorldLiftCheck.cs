@@ -33,16 +33,16 @@ namespace World.EditorTools
                 body.slopeLimit = 50f;
                 body.skinWidth = 0.04f;
 
-                if (look.LiftAt(look.hallDoor + (look.hallSpot - look.hallDoor).normalized * 2.5f) != 1) LiftFail("no button in front of the lift doors in the ticket hall");
+                if (look.LiftAt(look.hallDoor + (look.hallSpot - look.hallDoor).normalized * 2.5f) != WorldLookout.Hall) LiftFail("no button in front of the lift doors in the ticket hall");
                 Vector3 street = look.hallSpot + Quaternion.Euler(0f, look.hallYaw, 0f) * Vector3.forward * 30f;
-                if (look.LiftAt(street) != 0) LiftFail("the button shows out on the street");
-                look.SetDown(go.transform, body, true);
-                Stands(look, body, "the deck", look.deckSpot, -1);
+                if (look.LiftAt(street) != WorldLookout.None) LiftFail("the button shows out on the street");
+                look.SetDown(go.transform, body, WorldLookout.Deck);
+                Stands(look, body, "the deck", look.deckSpot, WorldLookout.Deck);
 
                 // out to the rail from all round the deck
                 for (int a = 0; a < 360; a += 10)
                 {
-                    look.SetDown(go.transform, body, true);
+                    look.SetDown(go.transform, body, WorldLookout.Deck);
                     var toward = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
                     // round the middle to this bearing first, then straight at the rail
                     Vector3 off = go.transform.position - look.deck;
@@ -58,7 +58,7 @@ namespace World.EditorTools
                     Vector3 now = go.transform.position - look.deck;
                     if (Mathf.Abs(Mathf.DeltaAngle(Mathf.Atan2(now.x, now.z) * Mathf.Rad2Deg, a)) < 12f) bearings++;
                     for (int i = 0; i < 60; i++) body.Move(toward * 0.15f + Vector3.down * 0.1f);
-                    if (look.LiftAt(go.transform.position) != -1) LiftFail($"walked off the deck toward {a} degrees, to {go.transform.position}");
+                    if (look.LiftAt(go.transform.position) != WorldLookout.Deck) LiftFail($"walked off the deck toward {a} degrees, to {go.transform.position}");
                 }
 
                 // jumping at the glass all round, on the run, off the floor and off the benches (B1590; user, Dec 25, 2026:
@@ -86,17 +86,91 @@ namespace World.EditorTools
                                 rise -= 18f * dt;
                                 if (body.isGrounded) rise = 6.5f;                // and again at once
                             }
-                            if (look.LiftAt(go.transform.position) != -1)
+                            if (look.LiftAt(go.transform.position) != WorldLookout.Deck)
                                 LiftFail($"jumped off the deck toward {a} degrees, to {go.transform.position}");
                         }
                 }
 
-                look.SetDown(go.transform, body, false);
-                Stands(look, body, "the ticket hall", look.hallSpot, 1);
+                ExhibitCheck(look, go.transform, body);
+
+                look.SetDown(go.transform, body, WorldLookout.Hall);
+                Stands(look, body, "the ticket hall", look.hallSpot, WorldLookout.Hall);
             }
             catch (Exception e) { LiftFail("the check stopped: " + e.Message); Debug.LogException(e); }
             finally { UnityEngine.Object.DestroyImmediate(go); }
             Debug.Log($"[World] lift check: {(LiftFailures.Count == 0 ? "up and down again, and the glass holds walkers and jumpers all round" : LiftFailures.Count + " failure(s)")}; {bearings} of 36 bearings reached on foot round the deck");
+        }
+
+        /// <summary>The exhibit floor (B1717), with its exhibits in place: the elevator and the stairs let out on clear floor,
+        /// each offers the way back, every panel can be walked up to, and nobody gets out through the windows.</summary>
+        static void ExhibitCheck(WorldLookout look, Transform who, CharacterController body)
+        {
+            var show = look.GetComponent<WorldExhibit>();
+            if (show == null || show.StillShow() == null) { LiftFail("the exhibit floor has no exhibits"); return; }
+            try
+            {
+                Physics.SyncTransforms();
+                look.SetDown(who, body, WorldLookout.Exhibit);
+                Stands(look, body, "the exhibit", look.exhibitSpot, WorldLookout.Exhibit);
+                look.SetDown(who, body, WorldLookout.Exhibit, true);
+                Stands(look, body, "the exhibit, by the stairs", look.exhibitStairs, WorldLookout.Exhibit, true);
+                look.SetDown(who, body, WorldLookout.Hall, true);
+                Stands(look, body, "the ticket hall, by the stairs", look.hallStairs, WorldLookout.Hall, true);
+
+                if (show.PanelCount < 31) LiftFail($"only {show.PanelCount} of the exhibit's 31 panels hang");
+                // flood the floor on foot from the elevator: which spots of a half-meter grid can be walked to
+                const float cell = 0.5f;
+                const int n = 24;
+                bool Free(int x, int z)
+                {
+                    Vector3 p = look.exhibit + new Vector3(x * cell, 0f, z * cell);
+                    if (new Vector2(x, z).magnitude * cell > look.exhibitRadius - 0.4f) return false;
+                    return !Physics.CheckCapsule(p + Vector3.up * 0.45f, p + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore);
+                }
+                var seen = new HashSet<(int, int)>();
+                var next = new Queue<(int, int)>();
+                Vector3 from = look.exhibitSpot - look.exhibit;
+                next.Enqueue((Mathf.RoundToInt(from.x / cell), Mathf.RoundToInt(from.z / cell)));
+                seen.Add(next.Peek());
+                while (next.Count > 0)
+                {
+                    var (x, z) = next.Dequeue();
+                    foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                        if (Mathf.Abs(x + dx) <= n && Mathf.Abs(z + dz) <= n && !seen.Contains((x + dx, z + dz)) && Free(x + dx, z + dz))
+                        {
+                            seen.Add((x + dx, z + dz));
+                            next.Enqueue((x + dx, z + dz));
+                        }
+                }
+                foreach (var name in show.PanelsOutOfReach(p =>
+                {
+                    foreach (var (x, z) in seen)
+                    {
+                        Vector3 at = look.exhibit + new Vector3(x * cell, 0f, z * cell);
+                        if (p(at)) return true;
+                    }
+                    return false;
+                })) LiftFail($"nobody can walk up to the exhibit's {name}");
+                Vector3 back = look.exhibitStairs - look.exhibit;
+                if (!seen.Contains((Mathf.RoundToInt(back.x / cell), Mathf.RoundToInt(back.z / cell)))) LiftFail("the exhibit's stairs can't be reached from the elevator");
+
+                for (int a = 0; a < 360; a += 5)
+                {
+                    var toward = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
+                    for (float height = 0.4f; height <= 4.2f; height += 0.4f)
+                        if (!Physics.Raycast(look.exhibit + toward * 10.4f + Vector3.up * height, toward, 2.2f, ~0, QueryTriggerInteraction.Ignore))
+                        {
+                            LiftFail($"nothing solid in the exhibit's wall toward {a} degrees, {height:F1} m up");
+                            break;
+                        }
+                }
+                int seats = 0;
+                foreach (var seat in UnityEngine.Object.FindObjectsByType<SeatSpot>(FindObjectsSortMode.None))
+                    if (look.InExhibit(seat.transform.position)) seats++;
+                if (seats < 9) LiftFail($"only {seats} places to sit in the exhibit");
+                Debug.Log($"[World] exhibit check: {show.PanelCount} panels, {seats} seats, {seen.Count * cell * cell:F0} square meters of floor walked from the elevator");
+            }
+            finally { show.StillHide(); Physics.SyncTransforms(); }
         }
 
         /// <summary>The Observation Tower is the tallest landmark in the game (B1570; user, Dec 25, 2026: "make the
@@ -131,7 +205,7 @@ namespace World.EditorTools
         }
 
         /// <summary>Where the lift lets out: floor under the feet, room for the body, and the button for the way back.</summary>
-        static void Stands(WorldLookout look, CharacterController body, string where, Vector3 spot, int back)
+        static void Stands(WorldLookout look, CharacterController body, string where, Vector3 spot, int back, bool stairs = false)
         {
             body.enabled = false;
             if (!Physics.Raycast(spot + Vector3.up, Vector3.down, out var floor, 3f, ~0, QueryTriggerInteraction.Ignore)) LiftFail($"no floor in {where} at {spot}");
@@ -141,7 +215,7 @@ namespace World.EditorTools
             body.enabled = true;
             Physics.SyncTransforms();
             for (int i = 0; i < 10; i++) body.Move(Vector3.down * 0.05f);
-            if (look.LiftAt(body.transform.position) != back) LiftFail($"no button for the way back in {where}, standing at {body.transform.position}");
+            if ((stairs ? look.StairsAt(body.transform.position) : look.LiftAt(body.transform.position)) != back) LiftFail($"no button for the way back in {where}, standing at {body.transform.position}");
         }
     }
 }

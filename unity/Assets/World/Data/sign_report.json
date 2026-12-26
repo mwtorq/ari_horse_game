@@ -1411,6 +1411,96 @@
    "contrast": 7.63
   },
   {
+   "model": "LM_PetCenter",
+   "text": "ADOPT",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.4,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "CATS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "CHECK UPS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "DOGS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "FIND A FRIEND",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "KITTENS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "PET ADOPTION CENTER",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.44,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "PLAY KENNEL",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "PUPPIES",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
    "model": "LM_PostOffice",
    "text": "INQUIRIES",
    "ink": "g_black",
@@ -1512,23 +1602,123 @@
   },
   {
    "model": "LM_SportsCenter",
-   "text": "GUEST",
-   "ink": "g_black",
-   "back": "lamp_bulb",
-   "hgt": 0.32,
+   "text": "10",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.34,
    "turned": false,
    "blocked": false,
-   "contrast": 16.43
+   "contrast": 7.63
   },
   {
    "model": "LM_SportsCenter",
-   "text": "HOME",
-   "ink": "g_black",
-   "back": "lamp_bulb",
-   "hgt": 0.32,
+   "text": "11",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 16.43
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "11",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "23",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "23",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "29",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "35",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "47",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "HOT DOG  3",
+   "ink": "t_white",
+   "back": "t_iron",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 13.88
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "POPCORN  2",
+   "ink": "t_white",
+   "back": "t_iron",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 13.88
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "PRETZEL  2",
+   "ink": "t_white",
+   "back": "t_iron",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 13.88
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "SNACK BAR",
+   "ink": "g_gold",
+   "back": "t_iron",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.5
   },
   {
    "model": "LM_SportsCenter",
@@ -1539,6 +1729,56 @@
    "turned": false,
    "blocked": false,
    "contrast": 7.63
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "TICKETS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "TO THE COURT",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.26,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "TO THE COURT",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.26,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_TVTower",
+   "text": "6",
+   "ink": "t_porch_red",
+   "back": "t_white",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 8.44
+  },
+  {
+   "model": "LM_TVTower",
+   "text": "ON AIR",
+   "ink": "t_white",
+   "back": "t_litglass_red",
+   "hgt": 0.26,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.73
   },
   {
    "model": "LM_TVTower",
@@ -3062,10 +3302,30 @@
   },
   {
    "model": "LmObsTower",
+   "text": "ELEVATOR",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmObsTower",
    "text": "ELEVATOR DOWN",
    "ink": "g_gold",
    "back": "g_black",
    "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmObsTower",
+   "text": "EXHIBIT AND DECK",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.24,
    "turned": false,
    "blocked": false,
    "contrast": 10.58
@@ -3092,6 +3352,26 @@
   },
   {
    "model": "LmObsTower",
+   "text": "STAIRS",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmObsTower",
+   "text": "STAIRS TO THE EXHIBIT",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmObsTower",
    "text": "THE SEA",
    "ink": "g_black",
    "back": "t_white",
@@ -3099,16 +3379,6 @@
    "turned": false,
    "blocked": false,
    "contrast": 15.46
-  },
-  {
-   "model": "LmObsTower",
-   "text": "TO THE TOP",
-   "ink": "g_gold",
-   "back": "g_black",
-   "hgt": 0.24,
-   "turned": false,
-   "blocked": false,
-   "contrast": 10.58
   },
   {
    "model": "LmObsTower",

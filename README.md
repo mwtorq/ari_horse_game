@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1333): in active development.
+Status as of December 26, 2026 (through PR 1343): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -218,7 +218,7 @@ Each sport has a venue out in the countryside, with a host:
 - Close by are a small American country town, Wild Oaks, and four neighbor farms (Heather's, Arianna's, Liz's and Willow), with the show grounds (all four venues side by side).
 - Forests and a darker pine forest lie between them.
 - Farther out:
-- a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike rental desk with helmets),
+- a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 55 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike rental desk with helmets),
   - the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, paneled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a paneled, carpeted council chamber under a coffered ceiling with brass pendants over the councillors' desks, portraits of past council presidents beside the city seal and three landscapes of the city's history in molded frames, with wooden public pews and a dais between flags, the mayor's office with oak floorboards, a coffered ceiling, landscapes on the walls, tall daylight windows hung with red drapes, a bookcase wall, a banker's lamp, a portrait and a sitting corner by the sofa under a standard lamp, and a records room of filing cabinets and a map table under a green hanging lamp),
   - Union Station (a concourse of big pale stone tiles between walls of warm cut stone over an oak dado, under tall arched windows, big glowing globe lamps and a timber-beamed ceiling, its name in brass on a green frieze over a big clock, with an oak ticket office of four numbered brass-grilled windows under a lettered TICKETS frieze, a room with its own light, ticket shelves and a safe where the clerks stand behind the counter, a split-flap departures board of trains, a map of the railroad, a wide mural of the express crossing its viaduct above grazing horses, a hanging clock, a round oak and brass information booth under a glowing globe, a compass inlaid in the floor, oak benches with tall shared backs, brass luggage carts stacked with cases, a flower stall of blooms in pails, a stocked newsstand and a cafe, with signed doors out to the platforms),
   - the Bus Terminal (a tiled waiting hall with a wood dado under high windows, a signed ticket counter, double-sided oak benches with travelers' cases, a split-flap departures board, a route map, a schedule, a clock, wall-wide murals of the city and the coast, a newsstand, a coffee kiosk and vending machines, beside numbered covered bus bays where city buses wait, each with doors, window pillars, a lit route sign, mirrors and bumpers),
@@ -228,7 +228,7 @@ Each sport has a venue out in the countryside, with a host:
   - St. Mary's Cathedral (walk in under the rose window: worn stone flag floors, dressed stone walls with string courses and shafts between stained glass in every window, saints in niches, a stone font, pews down a red aisle under candle chandeliers, the altar up three steps, a pulpit, organ pipes and candles),
   - the Grand Theater (a foyer with a box office, a bar, wood wainscot with a gilt rail, white pilasters, gilt mirrors, wall sconces, velvet ropes, posters and the doors "to the house"),
   - the Opera House (a foyer under three gilt chandeliers, with a box office, a coat check, red sofas, posters, and stone stairs up both sides to a balcony bar),
-  - the Observation Tower (the tallest landmark in the game at 240 meters, a round fluted tower of pale dressed stone that steps in three times on its way up to a stepped, battlemented crown with a lantern and a flag, with a round glass ticket hall behind a stone arcade at its foot, with photos of the view and a roped way to the elevator, which carries you up to an open viewing deck 212 meters high, above every other roof),
+  - the Observation Tower (the tallest landmark in the game at 240 meters, a round fluted tower of pale dressed stone that steps in three times on its way up to a stepped, battlemented crown with a lantern and a flag, with a round glass ticket hall behind a stone arcade at its foot, with photos of the view and a roped way to the elevator, which carries you up to an exhibit on how the game was made, or to an open viewing deck 212 meters high, above every other roof),
   - the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the marked field with its netted goals, corner flags, team benches and a lit scoreboard with the teams, score, clock and scorers, ringed by advertising boards and rows of red and blue seats),
   - the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall;
   - outside, white-trimmed red barns with cupolas and horse weathervanes, a porch over the arena door, Dutch doors under a shed roof, a gravel yard, tree-lined lawns and a jumping course in the outdoor ring),
@@ -266,9 +266,10 @@ Each sport has a venue out in the countryside, with a host:
   - the Observatory (a hall with a round star map laid into its oak floor, walnut paneling, a ring of constellations on the ceiling, a brass orrery with round planets behind a rail, a solar system mobile, meteorites in glass cases, pictures of a galaxy, a comet and the moon's phases, a planetarium with a star projector and reclining seats under a starry ceiling with the night sky painted all around its walls, star charts of the Winged Horse, the Hunter and the Big Dipper, a moon globe, and a gallery of brass telescopes, spyglasses and astrolabes),
   - a parking garage (walk up its ramps deck by deck to the roof, past painted bays with parked cars with windshields, mirrors, head and tail lamps, bumpers and license plates, numbered levels and strip lights;
   - an elevator lobby with a pay machine),
-  - the TV Tower (a red and white steel lattice mast on four legs with two square glazed decks, broadcast dishes and a banded antenna, over a round glass ticket hall with elevators under a "TO THE TOP" sign, a souvenir shop with a postcard spinner, a model of the tower in a glass case, a ring of ceiling lights and the tower's story on the walls),
+  - the TV Tower (a red and white steel lattice mast on four legs with two square glazed decks, broadcast dishes and a banded antenna, over a round glass ticket hall with elevators under a "TO THE TOP" sign, a souvenir shop with a postcard spinner, a model of the tower in a glass case, a ring of ceiling lights and a working news studio),
   - the Sports Center (walk into its arena under steel roof trusses, a catwalk ring and a band of high windows: a foyer with tickets, snacks and a trophy case, a basketball court with team benches and ball racks ringed by stands and a team-blue wall under a lit scoreboard, banners of past wins and rows of high lights, and locker rooms),
   - the City Zoo (with a Reptile House of terrariums with lizards on branches under heat lamps and name cards, vines from the beams, a rock-ringed turtle pool and a dark night room, and steps into the aviary),
+  - the Pet Adoption Center (a red-brick house with white trim, a green roof, a cupola and a horse weathervane: a lobby with the adoption desk, a hall of dog runs with a puppy pen, a cat room with climbing trees, wall shelves and a kitten pen, a check-up room with a grooming tub, a play kennel where you get to know your pet, and a fenced play yard with a tunnel, weave poles and a paddling pool),
   - the Majestic Cinema (walk into its lobby: red carpet, film posters in lit cases, fluted pilasters, a gilt cornice, a stepped ceiling ringed with bulbs, a candy counter with a popcorn machine, popcorn tubs and a drinks fridge under a "NOW SHOWING" board, a horse film standee, lit posters and the doors to two screens),
   - an ice rink (walk through the wood-floored skate rental hut, with skates hung in pairs, a wood stove, a cocoa stand and photos of past winter fairs, to the ice),
   - the City Pool (cushioned wooden loungers you can sit on under striped umbrellas, floats on the lane lines, an open gate in iron railings, small white tiles with blue grout, a lifeguard chair, life rings, a pool rules board, changing rooms with lockers, towels and showers, and a snack bar with its menu),
@@ -415,12 +416,14 @@ Each sport has a venue out in the countryside, with a host:
   - Their elevators have brushed steel doors, their security gates are steel posts with card readers and glass flaps, their runners have walnut borders and gilt-outlined lozenges, and each tower's full name fits the band over the elevators.
   - Their lobby rugs have a walnut inner line, corner lozenges and a colored medallion, and the sofas have contrasting cushions.
   - The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
+  - Under its beams and wagon wheel lights, the tavern has booths, round tables with a checkers game, wing chairs by a stone fireplace, a dart board, and a small stage with an upright piano and a fiddle.
   - Two low stone steps lead up to each of its doors, so you walk in from the street without catching on the sill.
   - Its fireplace is coursed stone around a sooty firebox on a raised hearth, with logs burning on an iron grate, firelight on the floor, a chimney breast to the ceiling and an oak mantel with candlesticks and a clock.
   - Its tables are set with plates and pewter tankards, and iron lantern sconces glow between the prints on the back wall.
   - Its back bar holds rows of green, amber, clear and ruby bottles under a green OLD HORSESHOE board with gilt letters, and the bar stools stand on three legs with brass foot rings beside a brass foot rail.
   - Iron lanterns with glass sides and pointed caps hang from the beams.
-  - The Sports Center arena has folding seats with backs on stems in its stands and a colored ribbon board around the drum.
+  - The Sports Center arena, home of the City Gallopers, has folding seats on three sides, a lit scoreboard, a ribbon board, championship banners and the team's crest in the center circle.
+  - Its lobby has a wall of champions with trophies and framed shirts, a snack bar with stools and a popcorn machine, and a ticket desk, and its locker rooms have steel lockers, some standing open.
   - Its basketball court has painted keys, free-throw circles and three-point arcs, and its hoops have clear backboards in white frames, open orange rings with nets and padded stanchion bases.
   - Above the ribbon board its drum wall has cream pilasters between the bays, a white rail under the high windows, and championship banners in team colors with a gold star and fringe.
   - The Police Station front desk has a paneled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
@@ -512,6 +515,8 @@ Each sport has a venue out in the countryside, with a host:
   - Its glass candy case holds rows of labeled candy boxes in trays on two glass tiers, with jars of candy on the top tier.
   - The Majestic Cinema's open door leaves and transoms and the City Pool's viewing windows are clear glass you can see through.
   - The TV Tower's ticket hall has hanging TICKETS and SOUVENIRS boards, a clear glass case with a brass rail around the tower model, and soft shade under its counters.
+  - The TV Tower's lobby has clear glass all around and a news studio at the back: a curved desk with an anchor behind it, the city at dusk on the backdrop, the weather map, two cameras, spotlights and an ON AIR sign.
+  - Six televisions, from a walnut console to a big flat screen, tell the story of television along the TV Tower's front glass, and nine lit screens hang on each side of its elevators.
   - Its two counters have steel kick plinths, white-framed panels and a brass TICKETS plate, and the souvenir counter holds snow globes, model towers and a postcard stand.
   - Its elevators have brushed steel doors with a brass floor dial over each, the shaft has an oak baseboard and a molded band with a brass rail, and the line runs between brass posts on a sagging red velvet rope.
   - The Art Gallery has its name on the red banner out front, a WELCOME board over the front desk, clear front glass, and baseboards on its hanging walls and plinths.
@@ -530,7 +535,7 @@ Each sport has a venue out in the countryside, with a host:
   - The hospital ward has eight real beds with casters, side rails, a raised head, a pillow and a turned-down blanket, where flat slabs stood on dark blocks.
   - Each bed has a lit wood headboard panel, a bedside cabinet and a pleated curtain on a track that hangs from the ceiling, and four have a visitor's chair you can sit on.
   - A nurses' station stands in the middle of the ward, and the exam room has a padded couch, a cabinet with doors and a sink with a faucet.
-  - The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards, and the Sports Center foyer has stone slabs.
+  - The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards.
   - The City Horse Market is a whole market grounds of four city blocks on the southwest edge, where the road from the country ends at its gate: a brick sale hall with an auction ring and stands, two red stable barns of 24 stalls each, paddocks, a try-out arena, a round pen, a farrier's shed, a hay barn, wash racks, a bunkhouse and parked round-nosed horse trailers with roof vents and tail lights, with its horses for sale standing in the stalls, paddocks and ring.
   - It also has a Main Street of shops, a market square and the Grand Hotel, and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
@@ -1237,6 +1242,38 @@ Use those only for testing a branch.
   - Each hand's work ethic and calmness show beside Hire.
   - Farmhand training is slow and stops at 75; paid trainers go on to 100.
 
+### Pets
+
+- **Pet Adoption Center (B1718, B1720):** adopt dogs and cats in the city, up to six of them.
+  - Dogs are Corgi, German Shepherd, Jack Russell, Yorkie, Great Dane, Dalmatian, Bernese Mountain Dog and Border Collie, each in the colors its breed comes in.
+  - Cats are black, tabby, calico, Siamese, British Shorthair, Russian Blue and white.
+  - Every one comes as a puppy or kitten, or grown up.
+  - Walk up to a pet in its room to meet it, or pick any breed, color and age in the adoption book at the front desk.
+  - The center has new animals every game day.
+- **Get to know your pet first (B1742):** the Adopt button takes you to the play kennel, where the animal is waiting.
+  - A dog chases the ball you throw, carries it back and drops it at your feet, and shakes and chews a squeaky bone.
+  - A cat bats a bell ball about and hunts a wind-up mouse.
+  - You can pet it too, and playing fills the bond bar, faster when you change toys.
+- **Feed and water it (B1743):** once you know each other, you show that you can look after it.
+  - You choose the right food out of three, and a wrong pick tells you why it is bad for that animal.
+  - Hold the button to pour the food and then the water, and let go in the green part of the bar.
+  - Then you name your pet, pay the fee, and it goes home to your ranch house.
+  - Leave kennel keeps the visit where you left it.
+- **At home (B1718):** your pets live in the ranch house with you.
+  - Each has its own bed, and they share the bowls in the kitchen.
+  - They walk about both floors, nap, eat, sleep through the night and come to greet you.
+  - Pet them, rename them or tap Come along to take one out, and the bond grows with every pat.
+  - The Pets row of the three-dot list opens the page of all your pets, where any of them can come along or go home.
+- **In the car and the truck (B1744):** pets that are out with you get in when you drive.
+  - They sit beside you and behind you and look out of the windows, which turn clearer while they are in.
+  - In the truck, big dogs ride in the bed, and the empty horse trailer takes the ones that don't fit.
+- **In the saddle pouch (B1745):** a cat, or else your smallest dog, rides in a fleece-lined leather pouch strapped behind the saddle.
+  - One cat comes out with you at a time.
+- **Beside your horse (B1746):** tap Call dogs beside the riding buttons and your dogs come running to your whistle, wherever you are.
+  - They run left and right of the horse, from a walk to a full gallop, go around trees and jump low fences.
+  - At deep water they wait on the bank and catch up with you on the other side.
+  - On foot they walk with you and sit down when you stop, and Send home sends them back to the house.
+
 ### Rider
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
   - The only fixed buttons on foot are Menu, the three dots, Bag and Jump.
@@ -1286,6 +1323,9 @@ Use those only for testing a branch.
   - Every shop screen shows **picture cards**: a picture of each thing with its name and price (tap it to read what it does), with Buy, Gems and Sell tabs.
   - Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   - A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
+  - The same goes for the city's landmarks with opening hours, among them the museum, cinema, mall, bank, Pet Adoption Center, Market Hall (7 AM to 8 PM), Lantern District shops (10 AM to 10 PM) and Carousel (10 AM to 8 PM), and for Ridge Vineyard's farm shop, winery and cellar.
+  - Walled and fenced grounds shut as a whole: after hours you can't walk in at the gate of the City Zoo, City Pool, City Stadium or City Wheel either.
+  - Open day and night: Union Station, the Bus Terminal, the hospital, police and fire stations, the hotels, the apartments, the parking garage, the barns where you board horses, and open-air places such as the lantern lane.
   - The city's walk-in landmarks keep hours too (the museum 9 AM to 5 PM, the bank 9 to 5, the cinema and concert halls until 11:30 PM, the Equestrian Center from 6 AM), and their every door is shut while they are closed.
   - Someone works every counter in the city's landmarks while they are open: the Ferris wheel's ticket booth, box offices, ticket windows at the station and the bus depot, the post office and bank windows, reception desks, cafe and snack bars, the market hall stalls and the mall's registers, the Old Town Tavern's bar, the hotel and office tower cafes and bars, the horse market's sale office, coffee counter and auctioneer, and the zoo's ticket booths, 125 clerks in 39 places, each on open floor behind or beside the counter and never inside it, and the station, hospital and police desks are staffed day and night.
   - The station, bus terminal, hospital, police and fire stations, hotel, apartments, parking garage, plazas and the horse barns never close.
@@ -1483,10 +1523,28 @@ Use those only for testing a branch.
 ### World
 - The Observation Tower in the city takes you up to see the whole world (B1520).
   - Take the elevator in its ticket hall to an open deck 212 meters up, walk all the way around behind a wall of clear glass 3 meters tall that nobody can jump over, and take the elevator down again.
-  - From up there the whole world lies in front of you in soft distance haze: the woods, roads, towns, mountains, the desert, the snow country and the sea, in the colors of the season.
+  - From up there the whole world lies in front of you, in the colors of the season: the woods, roads, towns, mountains, the desert, the snow country and the sea.
+  - The countryside shows in fine detail all the way out (B1731): every one of its more than 300,000 trees stands where it grows, with its shade on the ground;
+  - every road, path and field edge is sharp, the pastures have lush hollows and dry rises, and the light picks out each fold of the hills;
+  - farmhouses, barns, silos, fences and whole towns have their real shapes and colors.
+  - Only the farthest land fades into the haze of a clear day.
   - Rock bluffs in pale and dark bands, with ledges, buttresses and gullies, close the city in on the north and east, and pine woods climb the mountain to its north-west.
   - Boards on the rail name what lies that way, such as your ranch, the high peaks and the sea.
   - Four benches let you sit and look, and after dark the far windows are lit.
+- An **exhibit on how this game was made** fills a floor of the Observation Tower, about 300 feet up (B1717).
+  - The elevator asks where you want to go: from the ticket hall, the exhibit or the deck you choose either of the other two floors.
+  - Stairs also lead from a door in the ticket hall to the exhibit.
+  - The round room has an oak and stone floor, tall windows over the city and the countryside, picture lamps, and leather benches to sit on.
+  - Eight panels around the elevator tell the story by date, from the four words of November 10 to today.
+  - Fourteen panels on the walls explain the idea, the game engine, the models, the breeds, the gaits, the people, the map, the land, the drawn look, the city, the sound, the tests, how a build reaches your phone, and whose work to thank.
+  - Two big boards welcome you and show the game in numbers.
+  - A life-size paint horse stands in four steps: bones inside a wire net, clay, coat and finished.
+  - Eight small horses show one gallop stride, moment by moment.
+  - A table holds the whole world in relief, 3,000 times smaller, with flags on the ranch, Wild Oaks, the city, the sea city, the desert and the tundra.
+  - The city's clock tower stands as bare edges, as clay and as brick and slate.
+  - You can sit at a desk with the code and the ranch on its screens and the first pencil map beside the keyboard.
+  - A PC, a tablet and two phones show the game, and a rack of samples shows the coats and grounds up close.
+  - Near a panel, the Read button opens it over the whole screen, so its words are easy to read on a phone.
 - A **large world** (about 5.6 miles across, about 31 square miles) around the ranch, laid out from the user's map, built from terrain tiles about 2,000 ft across.
   - See [`docs/world-map-guide.md`](docs/world-map-guide.md).
 - **Wild Oaks**, an American country town close to the ranch, without walls, laid out on streets: Main Street and a cross street run straight on from the four roads and meet at a round cobbled town square with the fountain and a brick clock tower.

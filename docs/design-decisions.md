@@ -90,6 +90,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: confirmed by you)_
 - **Nov 11:** say "rebublish" (not "republish") when talking about the concept gallery.
 - Never call usage estimates "Copilot credits."
+- **Dec 26, 3:14 PM:** "stop using British terms - use American terms. ex.
+  "lift" instead of elevator" (B1733).
+  Every word the player sees, every sign and every doc uses the American term, such as elevator and never lift.
+  This is a standing rule for all new text.
 
 ## 3. Platform, engine and distribution
 
@@ -135,6 +139,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 11:47 AM:** a Windows PC version, from the same Unity project as iPhone, iPad and Android: "question: could we add a port to pc?", then "start it!"
   (B1701).
 - **Dec 26, 1:53 PM:** "on Windows, arrow keys for movement!": on a Windows PC, the arrow keys move you (B1719).
+- **Dec 26, 3:18 PM:** "show latest Windows download at top of builds page, too" (B1734).
 
 ## 4. Art direction and look
 
@@ -412,6 +417,14 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 1:05 PM (B1715):** "make a silly short film you can watch at the city Cinema", "horse related", then "actually two different ones - one for each screen in the cinema": the Majestic Cinema has two halls, each with its own original horse cartoon that starts when you walk in.
 - **Dec 26, 1:13 PM:** "todo: create a middle floor on the Observation Tower that explains how this game was made": the Observation Tower gets a middle floor with an exhibit on how this game was made (B1717).
 - **Dec 26 (B1705, the coordinator's go-ahead):** the timber lookout towers have real stairs up to an open deck with a roofed bench, and a railing with an unseen guard above it, so nobody can jump off; the Aurora Lookout's deck is open to the north, where the northern lights show.
+- **Dec 26, 1:18 PM:** "add a Pet Adoption Center in the city": the city has a Pet Adoption Center where you can adopt dogs and cats, as puppies, kittens or adults, and they live in your ranch house with you (B1718).
+  The dogs are Corgi, German Shepherd, Jack Russell, Yorkie, Great Dane, Dalmatian, Bernese Mountain dog and Border Collie, each in different colors that suit its breed.
+  The cats are black, tabby, calico, Siamese, British shorthair, Russian blue and white.
+- **Dec 26, 2:30 PM (thread's reading, B1720):** adopting costs 25 coins for a grown pet and 40 for a puppy or kitten, up to six pets live in the ranch house, new animals come to the center every game day, and a pet stays the age it was adopted at.
+- **Dec 26, 3:57 PM (B1736):** Closed shops and businesses can't be entered anywhere in town or the city (repeats B1070).
+  Open day and night: Union Station, the Bus Terminal, hospital, police, fire, hotels, apartments, the parking garage, the horse boarding barns and open-air places (our choice, for travel, lodging and emergencies; say if any should close).
+- **Dec 26, 3:06 PM:** "more detail of the surrounding countryside from the Observation Tower", "finer detail - not the limited view detail previously instructed": from the Observation Tower the surrounding countryside shows in fine detail, not the vague, limited view asked for on Dec 25 (B1731).
+  This replaces the "Vague looks of the whole world" part of B1520.
 
 ## 6. Ranch, barn and house
 
@@ -1261,6 +1274,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Check build 3464 was canceled the same way at 2:15 PM ("what is the point of build 3464 if 3466 is done?").
 - **Dec 26, 2:51 PM:** "Skip this build so we get cinema fix": the rest of build 3473 was canceled so that the next download carries the Cinema fix.
   At 2:55 PM the user also picked "Cancel 3484" on a card, in favor of build 3486, which has the same fix and everything merged after it.
+- **Dec 26, 3:10 PM:** "in progress header is a wall of text again": the header of the In progress page is one short line, and every update goes into the page's sections (B1735).
 
 ## 24. Decisions still open
 

@@ -31,6 +31,14 @@ namespace World.EditorTools
             HorseChapter.UiLook.EditorTools.HudShots.Panels.Add(("worldmap", show => World.WorldMap.StillShow(show)));
             // zoomed in four times on Wild Oaks and the ranch, where the names have room (B1496)
             HorseChapter.UiLook.EditorTools.HudShots.Panels.Add(("worldmap-zoom", show => World.WorldMap.StillShow(show, 4f, 220f, 15f)));
+            // the Observation Tower's elevator with a floor to choose, and a panel to read beside it (B1717)
+            HorseChapter.UiLook.EditorTools.HudShots.Panels.Add(("elevator", show => { World.WorldLookout.StillLift = show; World.WorldExhibit.StillRead = show; }));
+            HorseChapter.UiLook.EditorTools.HudShots.Panels.Add(("exhibit-page", show =>
+            {
+                var exhibit = UnityEngine.Object.FindFirstObjectByType<World.WorldExhibit>();
+                if (exhibit != null) exhibit.StillPage(show ? AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>("Assets/World/Art/Exhibit/title.jpg") : null);
+            }));
+            HorseChapter.UiLook.EditorTools.HudShots.Taps.Add(("exhibit-page", "Close", () => World.WorldExhibit.IsOpen));
         }
     }
 }

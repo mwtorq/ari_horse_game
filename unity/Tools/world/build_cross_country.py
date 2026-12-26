@@ -317,7 +317,7 @@ def start_box():
     m.box("t_iron", (0, -h, 3.02), (2.9, 0.05, 0.62))
     m.box("t_white", (0, -h, 3.02), (2.82, 0.07, 0.54))
     m.box("t_white", (0, -h, 2.7), (2 * h, 0.07, 0.07))
-    # well clear of the board: the import packs positions to a few mm on a model this big, which buried the words
+    # letters on both sides, wound as the font gives them: recalculated (finish), the ones at the back faced the board
     lettering(m, "START", 0, -h - 0.055, 3.02, 0.36, "t_iron")
     lettering(m, "START", 0, -h + 0.055, 3.02, 0.36, "t_iron", back=True)
     return m
@@ -400,4 +400,4 @@ if __name__ == "__main__":
     for make in made:
         clear()
         m = make()
-        export([m.finish()], m.name)
+        export([m.finish(recalc=m.name != "XcStartBox")], m.name)

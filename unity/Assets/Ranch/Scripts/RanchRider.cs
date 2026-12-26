@@ -684,7 +684,7 @@ namespace Ranch
         /// it is a few centimeters off on a scaled horse (the Akhal-Teke body). How a baked mesh maps to the world
         /// differs with the model's import scale (the western saddle's model sits under a 100x node): of the three
         /// readings, the one that lands on the drawn mesh is kept. Null if none does.</summary>
-        static Vector3[] DrawnPoints(SkinnedMeshRenderer smr, string who)
+        internal static Vector3[] DrawnPoints(SkinnedMeshRenderer smr, string who)
         {
             Transform rt = smr.transform;
             Bounds drawn = smr.bounds;

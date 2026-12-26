@@ -206,6 +206,8 @@ namespace World.EditorTools
             TryShot(() => WinterPondShots(shots));
             Reopen();
             TryShot(() => TowerShots(shots));
+            Reopen();
+            TryShot(() => ExhibitShots(shots));
         }
 
         /// <summary>The world stills, once the scene is saved at <paramref name="scenePath"/>. Leaves that scene
@@ -949,6 +951,22 @@ namespace World.EditorTools
             }
         }
 
+        /// <summary>The fill light of a hall (B1539) for a still taken inside one; hall is HallLight.Measure at the camera.
+        /// The caller puts RenderSettings.ambientMode and ambientProbe back.</summary>
+        public static void HallFill(float hall)
+        {
+            if (hall <= 0f) return;
+            Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall) * global::Style.StyleLook.SkyFill;
+            Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall) * global::Style.StyleLook.SideFill;
+            Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall) * global::Style.StyleLook.GroundFill;
+            var sh = new SphericalHarmonicsL2();
+            sh.AddAmbientLight(side);
+            sh.AddDirectionalLight(Vector3.up, up - side, 0.5f);
+            sh.AddDirectionalLight(Vector3.down, down - side, 0.5f);
+            RenderSettings.ambientMode = AmbientMode.Custom;
+            RenderSettings.ambientProbe = sh;
+        }
+
         /// <summary>Eye-level frames in each region, to judge the ground, trees and sea up close.</summary>
         static void GroundShots(string dir)
         {
@@ -1219,6 +1237,7 @@ namespace World.EditorTools
                     ("world-lm-inside-arena-cafe", new Vector2(3130.5f, 3810.5f), new Vector2(3121.0f, 3823.0f), 1.7f),
                     ("world-lm-inside-arena-stables", new Vector2(3110.0f, 3809.8f), new Vector2(3110.0f, 3819.8f), 1.9f),
                     ("world-lm-inside-park-cafe", new Vector2(3711.5f, 3566.3f), new Vector2(3711.5f, 3556.3f), 2.5f),
+                    ("world-lm-inside-tavern-fire", new Vector2(3144.0f, 3116.5f), new Vector2(3135.0f, 3121.0f), 2.2f),      // B1740
                     ("world-lm-inside-tavern", new Vector2(3133.2f, 3116.0f), new Vector2(3143.2f, 3116.0f), 2.1f),
                     ("world-lm-inside-office-tower", new Vector2(3465.0f, 3374.5f), new Vector2(3465.0f, 3364.5f), 1.9f),
                     ("world-lm-inside-city-hall-council", new Vector2(3441.0f, 3501.0f), new Vector2(3435.0f, 3519.0f), 2.8f),
@@ -1238,6 +1257,11 @@ namespace World.EditorTools
                     ("world-lm-inside-mall-upper", new Vector2(4031.5f, 3942.0f), new Vector2(4031.5f, 3929.0f), 6.9f),
                     ("world-lm-inside-gallery", new Vector2(3880.0f, 3564.5f), new Vector2(3894.0f, 3576.0f), 1.7f),          // shop interiors thread passes
                     ("world-lm-inside-bus-terminal", new Vector2(3967.0f, 3134.5f), new Vector2(3970.5f, 3127.2f), 1.9f),
+                    ("world-lm-inside-tv-studio", new Vector2(2784.6f, 3798.6f), new Vector2(2784.0f, 3803.0f), 2.7f),        // B1738
+                    ("world-lm-inside-tv-history", new Vector2(2782.0f, 3789.0f), new Vector2(2776.6f, 3786.6f), 2.7f),
+                    ("world-lm-inside-sports-lobby", new Vector2(4249.0f, 3087.6f), new Vector2(4249.0f, 3082.0f), 2.2f),      // B1739
+                    ("world-lm-inside-sports-snacks", new Vector2(4248.0f, 3087.0f), new Vector2(4237.0f, 3084.5f), 2.2f),
+                    ("world-lm-inside-sports-lockers", new Vector2(4253.0f, 3038.0f), new Vector2(4263.0f, 3034.0f), 2.1f),
                     ("world-lm-inside-tv-tower", new Vector2(2785.5f, 3784.7f), new Vector2(2784.0f, 3796.0f), 2.7f),
                     ("world-lm-inside-ice-rink-hut", new Vector2(3300.5f, 3780.0f), new Vector2(3307.5f, 3775.2f), 1.9f),
                     ("world-lm-inside-opera-foyer", new Vector2(3672.0f, 3294.5f), new Vector2(3672.0f, 3286.5f), 4.7f),
@@ -1488,18 +1512,7 @@ namespace World.EditorTools
                     // mode doesn't rebuild fill light from its colors, so hand the renderer a match, as RiderShots does.
                     var fillMode = RenderSettings.ambientMode; var fillProbe = RenderSettings.ambientProbe;
                     float hall = v.name.StartsWith("world-lm-inside") ? HallLight.Measure(p) : 0f;
-                    if (hall > 0f)
-                    {
-                        Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall) * global::Style.StyleLook.SkyFill;
-                        Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall) * global::Style.StyleLook.SideFill;
-                        Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall) * global::Style.StyleLook.GroundFill;
-                        var sh = new SphericalHarmonicsL2();
-                        sh.AddAmbientLight(side);
-                        sh.AddDirectionalLight(Vector3.up, up - side, 0.5f);
-                        sh.AddDirectionalLight(Vector3.down, down - side, 0.5f);
-                        RenderSettings.ambientMode = AmbientMode.Custom;
-                        RenderSettings.ambientProbe = sh;
-                    }
+                    HallFill(hall);
                     Debug.Log($"[World] {v.name}: hall light {hall:F2}");
                     if (v.name.StartsWith("world-lm-inside-cinema"))                 // B1715: a frame of the film on each screen
                         foreach (var screen in UnityEngine.Object.FindObjectsByType<CinemaScreen>(FindObjectsSortMode.None))

@@ -1,12 +1,13 @@
-// Far woods and buildings seen from the Observation Tower (B1520). Vertex color is the paint; its alpha says what it
-// is: 0 a building part, 1/255 a building wall with windows, (10 + kind) / 255 a tree, which takes the season's leaf color.
-// uv.x is how far the whole tree or building stands from the tower: nearer than _Near the real one is drawn, so this
-// one folds away.
+// Far streets, fences and buildings seen from the Observation Tower (B1520, in their real shapes since B1731). Vertex color
+// is the paint; its alpha says what it is: 0 a plain part, 1/255 a wall whose texture has rows of windows, 2/255 a window.
+// uv.x, in the meshes that have it (streets, fences), is how far the whole thing stands from the tower: nearer than
+// _Near the real one is drawn, so this one folds away. Buildings are switched off one by one (World.WorldLookout).
 Shader "World/Vista Solid"
 {
     Properties
     {
         _Near ("Real ones are drawn out to (m)", Float) = 0
+        _Cull ("Cull", Float) = 0
     }
     SubShader
     {
@@ -15,7 +16,7 @@ Shader "World/Vista Solid"
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
-            Cull Off
+            Cull [_Cull]
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -26,8 +27,8 @@ Shader "World/Vista Solid"
 
             CBUFFER_START(UnityPerMaterial)
                 float _Near;
+                float _Cull;
             CBUFFER_END
-            float4 _VistaLeaf[8];        // linear leaf color of each tree kind (World.WorldLookout)
             float _VistaNight;           // 0 day to 1 night: windows light up
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 uv : TEXCOORD0; };
@@ -36,7 +37,7 @@ Shader "World/Vista Solid"
                 float4 positionCS : SV_POSITION;
                 half3 color : TEXCOORD0;
                 half3 normalWS : TEXCOORD1;
-                float4 positionWS : TEXCOORD2;       // w: 1 on a wall with windows
+                float4 positionWS : TEXCOORD2;       // w: 1 on a wall with windows, 2 on a window
                 half fogFactor : TEXCOORD3;
             };
 
@@ -46,9 +47,8 @@ Shader "World/Vista Solid"
                 o.positionWS.xyz = TransformObjectToWorld(v.positionOS.xyz);
                 o.positionCS = TransformWorldToHClip(o.positionWS.xyz);
                 float kind = floor(v.color.a * 255.0 + 0.5);
-                half3 paint = pow(abs(v.color.rgb), 2.2) * 1.4;        // as bright as the real ones beside them (build 2868)
-                o.color = kind >= 10.0 ? v.color.rgb * _VistaLeaf[(int)clamp(kind - 10.0, 0.0, 7.0)].rgb : paint;        // a tree's is plain shade
-                o.positionWS.w = kind == 1.0 ? 1.0 : 0.0;
+                o.color = pow(abs(v.color.rgb), 2.2) * 1.4;        // as bright as the real ones beside them (build 2868)
+                o.positionWS.w = kind;
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 if (v.uv.x < _Near) o.positionCS = float4(2.0, 2.0, 2.0, 1.0);        // all its corners in one point: nothing drawn
@@ -69,7 +69,8 @@ Shader "World/Vista Solid"
                 half3 n = normalize(i.normalWS);
                 half3 c = i.color;
                 half3 lit = 0.0h;
-                if (i.positionWS.w > 0.5)
+                if (i.positionWS.w > 1.5) lit = half3(0.9h, 0.62h, 0.3h) * (_VistaNight * 0.8h);
+                else if (i.positionWS.w > 0.5)
                 {
                     // rows of windows, fading to the wall's own color where they get smaller than a pixel
                     float along = abs(n.x) > abs(n.z) ? i.positionWS.z : i.positionWS.x;
