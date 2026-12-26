@@ -518,6 +518,8 @@ namespace Ranch
             if (gaitStyle == null) gaitStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
             gaitStyle.fontSize = Mathf.RoundToInt(ButtonFont * 1.15f);
             var r = GaitRect;
+            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return;
+            HorseChapter.UiLook.HudSpace.Reserve(r, "gait name");      // nothing else is written or laid here (B1554)
             var keep = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.55f);
             Shape(r, Texture2D.whiteTexture);

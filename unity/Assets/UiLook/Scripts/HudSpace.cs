@@ -152,6 +152,10 @@ namespace HorseChapter.UiLook
             if (!building.Contains(r)) building.Add(r);
         }
 
+        /// <summary>Keeps a place of the main screen for its own words (the gait name): other words and boxes move off it
+        /// as they do off a button, and a button drawn on it is counted as a clash. Call before drawing there.</summary>
+        public static void Reserve(Rect r, string what) => Button(r, what);
+
         static bool OnButton(Rect box, out Rect hit)
         {
             hit = default;
@@ -361,15 +365,24 @@ namespace HorseChapter.UiLook
             return any;
         }
 
+        // A box of the size that goes behind a line of words: not an icon, a thin bar or an open panel.
+        static bool Backdrop(Rect r) => r.height >= Ranch.RanchHud.ButtonFont * 1.2f && r.width >= r.height * 1.5f
+            && r.width * r.height < GameScreen.width * GameScreen.height * 0.15f;
+
         /// <summary>The place for a box behind words (RanchHud.Shape with a plain backdrop).</summary>
         public static Rect Box(Rect r)
         {
             Roll();
             Panel(r);
             foreach (var m in moved) if (m.from == r) return m.to;
-            if (!Movable(r) || !OnButton(r, out _) || HoldsButtons(r)) return r;
+            if (!Movable(r)) return r;
+            bool onWords = Backdrop(r) && OnWords(r, "");
+            if ((!OnButton(r, out _) && !onWords) || HoldsButtons(r)) return r;
             var to = Free(r, r, null, null);
             if (to != r) moved.Add(new Placed { from = r, to = to });
+            // A box is drawn over what is there already, so words under it are lost (B1554: the "No camping" note's box
+            // lay on the gait name on a sideways phone, and only words on words were checked).
+            if (PassType == EventType.Repaint && Backdrop(to) && OnWords(to, "")) Note("a box covers words", to);
             return to;
         }
 
@@ -454,7 +467,7 @@ namespace HorseChapter.UiLook
         {
             Rect Test(Rect c) => text == null ? c : Words(c, text, style);
             // The words, not the rect they sit in, must stay on the safe area and out of the middle.
-            bool Clear(Rect c) { var t = Test(c); return Allowed(t, wasMiddle) && !OnButton(t, out _) && !OnWords(t, text); }
+            bool Clear(Rect c) { var t = Test(c); return Allowed(t, wasMiddle) && !OnButton(t, out _) && !OnWords(t, text ?? ""); }
             if (OnButton(words, out var b) || OnWordsAt(words, text, out b))
             {
                 // Narrow: keep the side of the rect away from the button.
