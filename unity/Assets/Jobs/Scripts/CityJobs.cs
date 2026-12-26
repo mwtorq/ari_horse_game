@@ -50,7 +50,7 @@ namespace Jobs
         }
 
         // Doors from World/Data/props.json (world PR 427 positions, Dec 23, 2026). Keep in step if the city moves.
-        static readonly Place Equestrian = new Place("Equestrian Center", 2895f, 3557f, 180f);
+        static readonly Place Equestrian = new Place("Equestrian Center", 2865f, 3582f, 90f);     // the stable yard, out from the stable wall (B1586)
         static readonly Place HorseMarket = new Place("City Horse Market", 3067f, 2950.5f, 180f);   // the market office door inside the grounds' gate (B1080)
         static readonly Place Zoo = new Place("City Zoo", 2673f, 3842f, 180f);
         static readonly Place FeedStore = new Place("Ida's Horse Feed", 3308.5f, 3248.5f, 180f);
@@ -88,6 +88,8 @@ namespace Jobs
             public Place? place;
             /// <summary>The button that does the stop (B1413: "Talk to her"), or null to do it just by getting there.</summary>
             public string act;
+            /// <summary>The stop is under a roof: its gold dot stands on the floor, not on the roof above.</summary>
+            public bool indoors;
             /// <summary>Who or what is at the stop (a JobActors key: "girl", "cyclist", "branch"...), or null.</summary>
             public string actor;
             /// <summary>What happens after: "follow" (the actor follows you), "reunite" (the follower goes to this actor),
@@ -168,11 +170,12 @@ namespace Jobs
                     new Step("Lead the tour to the Liberty Monument", Monument, "\"The Liberty Monument marks where the old post road entered the city. Riders changed horses here.\""),
                     new Step("Lead the tour to the City Museum", Museum, "\"The City Museum keeps the last horse tram that ran these streets, harness and all.\""),
                     new Step("Bring the tour back to the plaza", HorsePlaza, "\"And the Horse and Rider statue honors every horse that built this city. Thank you for riding along!\"") } },
-            new Job { id = "instructor", title = "Riding instructor's assistant", at = Equestrian, level = 5, pay = 70, xp = 7, riding = true, open = 9f, close = 18f, hours = 2f, spread = 2.4f,
+            new Job { id = "instructor", title = "Riding instructor's assistant", at = Equestrian, level = 5, pay = 70, xp = 7, riding = true, open = 9f, close = 18f, hours = 2f,
                 blurb = "Help riders train at the city barns: ride lead, set poles and show them how.",
-                steps = new[] { new Step("Lead the beginners at a walk") { act = "Lead them off", actor = "girl2" }, new Step("Show a rider a trot circle") { act = "Ride the circle" },
-                    new Step("Coach a nervous rider through a halt") { act = "Talk him through it", actor = "boy2" },
-                    new Step("Lead the class over ground poles") { act = "Lead them over" }, new Step("Show a balanced canter") { act = "Canter it" } } },
+                // The beginners set off in the yard; the lesson is in the indoor arena, clear of its jumps (B1586).
+                steps = new[] { new Step("Lead the beginners at a walk") { act = "Lead them off", actor = "girl2", o = 10f, s = -3f }, new Step("Show a rider a trot circle") { act = "Ride the circle", o = 23f, s = -65f, indoors = true },
+                    new Step("Coach a nervous rider through a halt") { act = "Talk him through it", actor = "boy2", o = 38f, s = -48f, indoors = true },
+                    new Step("Lead the class over ground poles") { act = "Lead them over", o = 52f, s = -53f, indoors = true }, new Step("Show a balanced canter") { act = "Canter it", o = 8f, s = -63.5f, indoors = true } } },
             new Job { id = "vetassist", title = "Vet assistant", at = VetClinic, level = 6, pay = 80, xp = 8, open = 9f, close = 17f, hours = 2f,
                 blurb = "Vera, the city vet, teaches you to care for sick horses and pets. You are paid for every treatment.",
                 // The patients you see outside the clinic: the mare at the rail and the pony past the planters (JobHorses
@@ -340,7 +343,7 @@ namespace Jobs
 
         // ------------------------------------------------------------------ a shift
 
-        class Stop { public string what, tip, act, actor, then; public float turn = float.NaN; public Vector3 pos; public bool ground; public JobActor who; }
+        class Stop { public string what, tip, act, actor, then; public float turn = float.NaN; public Vector3 pos; public bool ground, indoors; public JobActor who; }
 
         Job shift;
         readonly List<Stop> stops = new List<Stop>();
@@ -437,7 +440,7 @@ namespace Jobs
                 if (st.place != null) pos = st.place.Value.name == Park.name ? st.place.Value.At(0f, 0f) : st.place.Value.At(8f, 0f);
                 else if (st.o != null) pos = j.at.At(st.o.Value, st.s ?? 0f);
                 else { var s = ring[spot++ % ring.Length]; pos = j.at.At(s.o * j.spread, s.s * j.spread); }
-                stops.Add(new Stop { what = st.what, tip = st.tip, pos = pos, act = st.act, actor = st.actor, then = st.then, turn = st.turn });
+                stops.Add(new Stop { what = st.what, tip = st.tip, pos = pos, act = st.act, actor = st.actor, then = st.then, turn = st.turn, indoors = st.indoors });
             }
             shift = j;
             ready = null;
@@ -874,8 +877,9 @@ namespace Jobs
             if (cam == null) return;
             if (!s.ground)
             {
+                if (s.indoors) s.pos.y = JobHorses.Ground(s.pos);
                 // The ground there may not be loaded yet (the world streams in): look again until it is.
-                if (Physics.Raycast(new Vector3(s.pos.x, 900f, s.pos.z), Vector3.down, out var hit, 1200f, ~0, QueryTriggerInteraction.Ignore))
+                else if (Physics.Raycast(new Vector3(s.pos.x, 900f, s.pos.z), Vector3.down, out var hit, 1200f, ~0, QueryTriggerInteraction.Ignore))
                 { s.pos.y = hit.point.y; s.ground = true; }
                 else if (player != null) s.pos.y = player.transform.position.y;
             }

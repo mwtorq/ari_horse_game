@@ -1,0 +1,6 @@
+## backlog: Open
+| B1586 | Equestrian Center in the city: jumps and hay sit on the sidewalk | built, awaiting your check | User → coordinator | 2026-12-25 | User, 9:40 PM CST: "at Equestrian Center in city, jumps and hay sitting on sidewalk, not enclosed in the Equestrian Center". They were the stable hand job's own props, put down at the street edge of the block. The hay, rails, trough, wash rack and tied horses now stand in the yard between the stable and the outdoor ring, the two jumps stand in the fenced ring, and the riding lessons are ridden in the yard and the indoor arena instead of out in the street. The build fails if any of them leaves the grounds (`JobsBuild.CheckGrounds`). | B1549 |
+| B1587 | Equestrian Center wall glitches: a huge wall fills the view | fixed by PR 1176 (B1549), in the download from build 2937 on; awaiting your check | User → coordinator | 2026-12-25 | User, 9:41 PM CST, with a screenshot: "Glitching at eq center wall". A pale board with a wood trim hung across the arena door from 2.6 m up, just over the rider's head, so the camera behind the rider looked into it. The door is now clear to 6.5 m. | B1586, B1549 |
+
+## decisions: World map and places
+- Dec 25: Everything that belongs to the Equestrian Center (jumps, hay, rails, the tied horses, lessons) stays inside its own grounds, never on the sidewalk (B1586).
