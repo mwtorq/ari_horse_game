@@ -138,16 +138,33 @@ for t, s in (('l', 'Left'), ('r', 'Right')):
             (f'foot_{t}', s + 'Foot', None), (f'ball_{t}', s + 'ToeBase', None)]
 
 
+def tucked(t, thigh, calf):
+    """The same hip and ankle, with a folded knee swung in when it is wide of the line between them."""
+    side = 1 if t == 'l' else -1
+    a, b = thigh * (head('calf_' + t) - head('thigh_' + t)).length, calf * (head('foot_' + t) - head('calf_' + t)).length
+    axis = (a + b).normalized(); p = a - axis * a.dot(axis); off = side * p.x
+    if off <= 0.03: return thigh, calf
+    want = 0.03 + 0.03 * math.tanh((off - 0.03) / 0.08); best = (9, 0)
+    for step in range(-600, 601):
+        x = math.radians(step / 10)
+        miss = abs(side * (p * math.cos(x) + axis.cross(p) * math.sin(x)).x - want) + abs(step) * 1e-7
+        if miss < best[0]: best = (miss, x)
+    m = Matrix.Rotation(best[1], 3, axis)
+    return m @ thigh, m @ calf
+
+
 def world(i):
     """World rotation of every mapped bone, and the hips' place, in recorded frame i."""
-    p, r = F[i]; out = {}
+    p, r = F[i]; out = {}; aim = {}
+    for t, s in (('l', 'Left'), ('r', 'Right')):
+        m = Matrix.Rotation(math.radians(wide[t] * (1 if t == 'l' else -1)), 3, 'Y').inverted()
+        aim['thigh_' + t], aim['calf_' + t] = tucked(t, m @ (p[s + 'Leg'] - p[s + 'UpLeg']).normalized(), m @ (p[s + 'Foot'] - p[s + 'Leg']).normalized())
     for b, j, seg in MAP:
         d = r[j] @ rest[1][j].inverted()
         m = d @ restb[b]
         if seg:
             want = (p[seg[1]] - p[seg[0]]).normalized()
-            if b[:5] in ('thigh', 'calf_'):
-                want = Matrix.Rotation(math.radians(wide[b[-1]] * (1 if b[-1] == 'l' else -1)), 3, 'Y').inverted() @ want
+            want = aim.get(b, want)
             have = d @ (head(seg[2]) - head(b)).normalized()
             m = have.rotation_difference(want).to_matrix() @ m
         out[b] = m.to_quaternion()
@@ -193,13 +210,13 @@ for i in range(n):
     c = 0
     for t in 'lr':
         z = legs[i]['ball_' + t].z - low; v = (legs[(i + 1) % n]['ball_' + t] - legs[i]['ball_' + t]).y / dt
-        if z < 0.035 and v > 1.0: c = 1; back.append(v)
+        if z < 0.035 and v > 1.0: c = max(c, v); back.append(v)
     on.append(c)
-ground = float(np.median(back)); contact = sum(on) * dt / 2; flight = (n - sum(on)) * dt / 2
+ground = float(np.median(back)); held = sum(c > 0 for c in on); contact = held * dt / 2; flight = (n - held) * dt / 2
 step = 60 / steps
 new_contact = contact * ground / speed; new_flight = step - new_contact
-rate = np.array([ground / speed if c else new_flight / max(flight, 1e-3) for c in on])
-sig = 0.012 / dt; ker = np.exp(-0.5 * (np.arange(-20, 21) / sig) ** 2); ker /= ker.sum()
+rate = np.array([min(1.3, max(0.35, c / speed)) if c else new_flight / max(flight, 1e-3) for c in on])
+sig = 0.008 / dt; ker = np.exp(-0.5 * (np.arange(-20, 21) / sig) ** 2); ker /= ker.sum()
 rate = np.array([sum(ker[j + 20] * rate[(i + j) % n] for j in range(-20, 21)) for i in range(n)])
 when = np.concatenate([[0], np.cumsum(rate * dt)]); when *= 2 * step / when[-1]
 for t, side in (('l', 1), ('r', -1)):

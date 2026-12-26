@@ -897,7 +897,24 @@ namespace CameraView.EditorTools
                             }
                         });
                         foreach (var y in ys) low = Mathf.Min(low, y.y);
-                        foreach (var y in ys) if (y.y < low + 0.015f) { slide += y.v; slid++; }
+                        // Sliding, at the toes (the ankle moves as the heel lifts) and in short steps: at a run a foot is down for a tenth of a second.
+                        if (tl != null && tr != null)
+                        {
+                            const float fine = 1f / 120f;
+                            var toe = new List<(float y, float v)>();
+                            float floor = float.MaxValue;
+                            player.FootGait(at, yaw, g.Item2, fine, 240, (i, p) =>
+                            {
+                                if (i > 60)
+                                {
+                                    toe.Add((Mathf.Max(tl.position.y, lastL.y) - p.y, Vector3.ProjectOnPlane(tl.position - lastL, Vector3.up).magnitude / fine));
+                                    toe.Add((Mathf.Max(tr.position.y, lastR.y) - p.y, Vector3.ProjectOnPlane(tr.position - lastR, Vector3.up).magnitude / fine));
+                                }
+                                lastL = tl.position; lastR = tr.position;
+                            });
+                            foreach (var y in toe) floor = Mathf.Min(floor, y.y);
+                            foreach (var y in toe) if (y.y < floor + 0.01f) { slide += y.v; slid++; }
+                        }
                         string say = $"[View] gait {tag} {g.Item1} at {g.Item2:F1} m/s: feet out to the side {wide * 100f:F0} cm at most, across {cross * 100f:F0} cm, lowest ankle {low * 100f:F0} cm up, the foot on the ground slides {(slid > 0 ? slide / slid : 0f):F2} m/s, knees {knee * 100f:F0} cm to the side, toes {toes:F0} deg to the side";
                         if (wide > 0.1f) Debug.LogWarning(say + " FAIL: legs splay"); else Debug.Log(say);
                     }
