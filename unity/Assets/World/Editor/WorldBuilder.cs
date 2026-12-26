@@ -1125,6 +1125,9 @@ namespace World.EditorTools
                     ("world-lm-inside-museum-arch", new Vector2(3817.0f, 3570.0f), new Vector2(3808.0f, 3570.0f), 3.6f),   // B1452: into the gallery arch
                     ("world-lm-inside-museum-wall", new Vector2(3813.5f, 3580.5f), new Vector2(3812.2f, 3569.0f), 3.6f),   // the gallery wall, arch and fossil slab
                     ("world-lm-inside-department-store", new Vector2(3598.0f, 3146.5f), new Vector2(3598.0f, 3136.5f), 1.9f),
+                    ("world-lm-inside-science-exhibits", new Vector2(4177.5f, 3727.5f), new Vector2(4190.0f, 3732.0f), 1.8f),   // B1645
+                    ("world-lm-inside-science-dome", new Vector2(4187.0f, 3703.5f), new Vector2(4190.0f, 3714.0f), 1.8f),
+                    ("world-lm-inside-concert", new Vector2(3742.6f, 3405.8f), new Vector2(3740.0f, 3408.2f), 2.3f),   // B1646
                     ("world-lm-inside-store-clothes", new Vector2(3604.0f, 3145.0f), new Vector2(3613.0f, 3139.0f), 1.7f),   // B1643
                     ("world-lm-inside-store-shoes", new Vector2(3606.0f, 3125.0f), new Vector2(3618.0f, 3117.0f), 1.8f),
                     ("world-lm-inside-observatory", new Vector2(2787.5f, 4081.0f), new Vector2(2783.0f, 4092.0f), 3.0f),   // B1644
