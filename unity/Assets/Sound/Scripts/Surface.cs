@@ -29,7 +29,7 @@ namespace GameSound
             ("water", Surface.Water), ("puddle", Surface.Water), ("stream", Surface.Water), ("shallows", Surface.Water),
             ("mud", Surface.Mud), ("swamp", Surface.Mud), ("bog", Surface.Mud),
             ("snow", Surface.Snow), ("ice_", Surface.Ice), ("icy", Surface.Ice), ("frozen", Surface.Ice), ("frost", Surface.Snow), ("tundra", Surface.Snow),
-            ("sand", Surface.Sand), ("beach", Surface.Sand), ("dune", Surface.Sand), ("desert", Surface.Sand), ("arena", Surface.Sand),
+            ("sand", Surface.Sand), ("beach", Surface.Sand), ("seabed", Surface.Sand), ("dune", Surface.Sand), ("desert", Surface.Sand), ("arena", Surface.Sand),
             ("gravel", Surface.Gravel), ("pebble", Surface.Gravel), ("shingle", Surface.Gravel),
             ("hay", Surface.Straw), ("straw", Surface.Straw), ("bedding", Surface.Straw), ("stall", Surface.Straw),
             ("concrete", Surface.Concrete), ("asphalt", Surface.Concrete), ("pavement", Surface.Concrete),

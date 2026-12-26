@@ -193,6 +193,193 @@ namespace Economy
             Lists["Opal"] = Lists["Greta"];
             Lists["Faye"] = Lists["Greta"];    // Willowmere, on the old sea bed (B1114)
             Lists["Lottie"] = Lists["Cal"];
+            Westgate();
+            LanternDistrict();
+            Counters();
+        }
+
+        /// <summary>Westgate Mall (B1568; user: "nothing can be bought at them!", "the saddlery at the mall has special items for
+        /// horses"): what each shop there sells, by the name on its LandmarkShop marker. The Saddlery's gear works on your
+        /// horses (Economy.Kit). Boots, Shirts, Jeans and Hats open the clothes screen (Rider.Wardrobe).</summary>
+        static void Westgate()
+        {
+            Entry Keep(string sec, string id, string name, string what, int price) => C(sec, id, name, what + ", kept in your bag", price, keeps: true);
+            Entry Eat(string sec, string id, string name, string what, int price, int boost) { var e = D(id, name, what, price, boost); e.section = sec; return e; }
+            void Sell(string shop, params Entry[][] parts)
+            {
+                var l = new List<Entry>();
+                foreach (var p in parts) l.AddRange(p);
+                Lists["Westgate " + shop] = l.ToArray();
+            }
+            Sell("Saddlery", new[]
+            {
+                C("Only at Westgate", "set_trail", "Endurance trail set", "light saddle and breastplate: your horse gets hungry and thirsty half as fast on a ride", 170, 1, 2, true),
+                C("Only at Westgate", "set_allround", "All-round show set", "half of every show set's lift: speed, jumps, turns and dressage", 260, 1, 4, true),
+                C("Only at Westgate", "trailboots", "Trail hoof boots", "four grippy boots: 3% faster at a gallop, on top of any tack set", 110, 1, 3, true),
+                C("Only at Westgate", "flybonnet", "Fly bonnet", "keeps flies and noise out: your horse grows a little calmer as you ride", 55, keeps: true),
+                C("Only at Westgate", "rug_stable", "Fleece stable rug", "horses in their stalls stay warm and get hungry a third slower", 150, 1, 2, true),
+            }, Pick("Gary", "tack_saddle_english", "tack_saddle_western", "tack_bridle_english", "tack_bridle_western", "tack_pads", "tack_halter", "brush", "set_champion"));
+            Sell("Toys", new[]
+            {
+                Keep("Toys", "toy_pony", "Plush pony", "soft, with a yarn mane", 22),
+                Keep("Toys", "toy_rocker", "Rocking horse", "white, with a red saddle and rockers", 65),
+                Keep("Toys", "toy_train", "Toy train", "an engine and two cars that hook together", 38),
+                Keep("Toys", "toy_kite", "Kite", "red and yellow, with a long tail", 16),
+            });
+            Sell("Books", Lists["Ben"]);
+            Sell("Gifts", Lists["Gwen"]);
+            Sell("Phones", new[]
+            {
+                Keep("Phones and sound", "phone_case", "Horse phone case", "a running horse on the back", 18),
+                Keep("Phones and sound", "headphones", "Headphones", "for music in the hay loft", 45),
+                Keep("Phones and sound", "trail_radio", "Trail radio", "wind it up and it plays", 35),
+            });
+            Sell("Sports", new[]
+            {
+                Keep("Balls", "ball_soccer", "Soccer ball", "black and white, for the yard", 15),
+                Keep("Balls", "ball_basket", "Basketball", "for the hoop at the Sports Center", 18),
+            }, Pick("Mark", "scuba", "practicejumps", "practicebarrels"));
+            Sell("Candles", Pick("Gwen", "keep_candle"), new[]
+            {
+                Keep("Keepsakes", "candle_rose", "Rose candle", "smells like the garden in June", 14),
+                Keep("Keepsakes", "candle_lantern", "Brass candle lantern", "a candle behind glass", 28),
+            });
+            Sell("Tea", new[] { Eat("Tea", "tea_iced", "Iced peach tea", "cold, with a slice of peach", 7, 120), Keep("Tea", "teapot", "Blue teapot", "enough for four cups", 26) }, Pick("Mary", "calmtea"));
+            Sell("Photo", new[]
+            {
+                Keep("Cameras and pictures", "camera", "Camera", "for pictures of your horses", 80),
+                Keep("Cameras and pictures", "photo_album", "Photo album", "room for a whole ranch of pictures", 20),
+            }, Pick("Gwen", "keep_print"));
+            Sell("Art", new[]
+            {
+                Keep("Art", "art_city", "Painting of the city", "the towers at sunset, in a gold frame", 48),
+                Keep("Art", "paint_set", "Paint set", "eight colors and a brush", 24),
+            }, Pick("Gwen", "keep_print", "keep_figurine"));
+            Sell("Treats", Pick("Mary", "treat", "carrot", "sugar", "mertreat", "sweetfeed", "electrolytes", "springwater", "goldenoats"));
+            Sell("Cafe", Lists["Cal"], Pick("Bea", "dish_pie"));
+            Sell("Music", new[]
+            {
+                Keep("Music", "guitar", "Guitar", "for songs by the campfire", 95),
+                Keep("Music", "harmonica", "Harmonica", "small enough for a shirt pocket", 20),
+                Keep("Music", "record", "Country record", "twelve songs about horses", 15),
+            });
+            Sell("Optics", new[]
+            {
+                Keep("Eyewear", "sunglasses", "Sunglasses", "for long rides in the desert", 30),
+                Keep("Eyewear", "binoculars", "Binoculars", "for watching wild horses from far off", 55),
+            });
+            Sell("Sweets", new[]
+            {
+                Eat("Sweets", "sweet_lolly", "Swirl lollipop", "red and white, on a stick", 4, 60),
+                Eat("Sweets", "sweet_choc", "Box of chocolates", "eight of them, all different", 16, 300),
+            }, Pick("Mary", "sugar"));
+            Sell("Cards", new[]
+            {
+                Keep("Cards", "card_birthday", "Birthday card", "a horse in a party hat", 4),
+                Keep("Cards", "card_playing", "Deck of cards", "with horses on the backs", 9),
+            });
+            Sell("Pizza", new[] { D("dish_pizza", "Slice of pizza", "tomato, basil and melted cheese", 11, 210), D("dish_salad", "Garden salad", "crisp and green", 9, 180) }, Pick("Mary", "lemonade"));
+            Sell("Tacos", new[] { D("dish_tacos", "Two tacos", "with beans, lettuce and salsa", 12, 220) }, Pick("Leo", "dish_chili"), Pick("Mary", "lemonade"));
+            Sell("Noodles", new[] { D("dish_noodles", "Bowl of noodles", "in hot broth, with green onion", 13, 240), D("dish_salad", "Garden salad", "crisp and green", 9, 180) }, Pick("Mary", "lemonade"));
+        }
+
+        /// <summary>The Lantern District (B1595): what its eight shops sell, by the name on their LandmarkShop markers.</summary>
+        static void LanternDistrict()
+        {
+            Entry Keep(string sec, string id, string name, string what, int price) => C(sec, id, name, what + ", kept in your bag", price, keeps: true);
+            Entry Eat(string sec, string id, string name, string what, int price, int boost) { var e = D(id, name, what, price, boost); e.section = sec; return e; }
+            void Sell(string shop, Entry[] own, params Entry[][] more)
+            {
+                var l = new List<Entry>(own);
+                foreach (var p in more) l.AddRange(p);
+                Lists["Lantern District " + shop] = l.ToArray();
+            }
+            Entry[] Mall(string shop, params string[] ids) => Pick("Westgate " + shop, ids);
+            Sell("Lanterns", new[]
+            {
+                Keep("Lanterns", "lantern_red", "Red paper lantern", "like the ones over the lane, with a gold tassel", 24),
+                Keep("Lanterns", "lantern_lotus", "Lotus lantern", "a paper flower that floats with a candle in it", 20),
+            }, Mall("Candles", "candle_lantern"));
+            Sell("Tea House", new[]
+            {
+                Eat("Tea", "tea_jasmine", "Bowl of jasmine tea", "hot, with a flower in it", 6, 110),
+                Keep("Tea", "tea_tin", "Tin of jasmine tea", "green, with a gold rim", 15),
+            }, Mall("Tea", "teapot"), Pick("Mary", "calmtea"));
+            Sell("Noodles", new[] { Eat("Hot from the kitchen", "dish_dumplings", "Steamed dumplings", "six, in a bamboo basket", 12, 230) }, Mall("Noodles", "dish_noodles", "lemonade"));
+            Sell("Books", new[]
+            {
+                Keep("Books and prints", "book_lantern", "Book of lantern tales", "old stories from the Lantern District", 22),
+                Keep("Books and prints", "print_ink", "Ink print of a horse", "a galloping horse in a few brush strokes, on a scroll", 32),
+            }, Pick("Ben", "book_breeds", "book_atlas", "book_city"));
+            var herbs = new List<Entry>();                                   // the garden's herbs, as seeds and starter plants
+            foreach (var e in Plants.ForSale())
+                foreach (var h in new[] { "basil", "mint", "lavender", "chamomile" })
+                    if (e.id.EndsWith(h)) { herbs.Add(e); break; }
+            Sell("Herbs", Pick("Mary", "calmtea", "tonic", "electrolytes", "goldenoats"), herbs.ToArray());
+            Sell("Pottery", new[]
+            {
+                Keep("Pottery", "pot_bowl", "Blue glazed bowl", "thrown and fired in the back of the shop", 28),
+                Keep("Pottery", "pot_pony", "Clay pony", "fired red clay, small enough for a windowsill", 18),
+            }, Mall("Tea", "teapot"));
+            Sell("Sweets", new[]
+            {
+                Eat("Sweets and buns", "bun_sweet", "Sweet bean buns", "three, warm from the steamer", 9, 170),
+                Eat("Sweets and buns", "cake_honey", "Honey cakes", "pressed in a flower mold", 11, 200),
+            }, Mall("Sweets", "sweet_lolly", "sugar"));
+            Sell("Candles", new[] { Keep("Candles", "candle_float", "Floating candles", "three, for a bowl of water", 16) }, Mall("Candles", "keep_candle", "candle_rose", "candle_lantern"));
+        }
+
+        /// <summary>The city's other counters (B1597): the Market Hall's stalls, Hartwell department store, cafes, snack bars
+        /// and gift stands, by the name on their LandmarkShop markers (Tools/world/build_landmarks.py COUNTERS). Hartwell's
+        /// clothes, shoes and hats open the clothes screen (Rider.Wardrobe).</summary>
+        static void Counters()
+        {
+            Entry Keep(string sec, string id, string name, string what, int price) => C(sec, id, name, what + ", kept in your bag", price, keeps: true);
+            Entry Eat(string sec, string id, string name, string what, int price, int boost) { var e = D(id, name, what, price, boost); e.section = sec; return e; }
+            void Sell(string shop, params Entry[][] parts)
+            {
+                var l = new List<Entry>();
+                foreach (var p in parts) l.AddRange(p);
+                Lists[shop] = l.ToArray();
+            }
+            Entry[] Mall(string shop, params string[] ids) => Pick("Westgate " + shop, ids);
+            Entry[] Fresh(params string[] ids) { var l = new List<Entry>(); foreach (var id in ids) foreach (var e in Plants.ForSale()) if (e.id == "g_" + id) l.Add(e); return l.ToArray(); }
+            Entry[] Grow(params string[] ids) { var l = new List<Entry>(); foreach (var e in Plants.ForSale()) foreach (var id in ids) if (e.id.EndsWith("_" + id) && !e.id.StartsWith("g_")) l.Add(e); return l.ToArray(); }
+            var coffee = Eat("Hot drinks", "drink_coffee", "Cup of coffee", "hot, with cream", 6, 130);
+            var popcorn = Eat("Snacks", "dish_popcorn", "Box of popcorn", "warm, with butter", 7, 120);
+            var cocoa = Pick("Leo", "dish_cocoa");
+            var cold = Pick("Mary", "lemonade");
+
+            Sell("Market Hall Fruit", Pick("Mary", "apple"), Fresh("strawberry", "blueberry", "raspberry", "cantaloupe", "watermelon"));
+            Sell("Market Hall Vegetables", Pick("Mary", "carrot"), Fresh("tomato", "cucumber", "pepper", "broccoli", "corn", "peas", "pumpkin"));
+            Sell("Market Hall Flowers", new[] { Keep("Flowers", "bouquet", "Bouquet", "roses and daisies tied with a ribbon", 18) }, Grow("rose", "tulip", "sunflower", "daisy", "lily"));
+            Sell("Market Hall Cheese", new[] { Eat("Fresh today", "food_cheese", "Wedge of cheese", "nutty, with a waxed rind", 10, 190) });
+            Sell("Market Hall Bread", new[] { Eat("Fresh today", "food_bread", "Crusty loaf", "still warm from the oven", 7, 150) }, Pick("Bea", "dish_pie"));
+            Sell("Market Hall Fish", new[] { Eat("Fresh today", "food_fish", "Smoked trout", "with a slice of lemon", 13, 240) });
+            Sell("Market Hall Honey", new[] { Eat("Fresh today", "food_honey", "Jar of honey", "golden, from hives on the hills", 12, 220) }, Pick("Gwen", "keep_candle"));
+            Sell("Market Hall Eggs", new[] { Eat("Fresh today", "food_eggs", "Boiled eggs", "three, with salt", 6, 140) });
+            Sell("Market Hall Spices", new[] { Keep("Spices", "spice_tin", "Tin of spices", "seven spices round one little spoon", 22) }, Grow("rosemary", "thyme", "sage", "basil", "chives"));
+            Sell("Market Hall Sausages", new[] { Eat("Fresh today", "food_sausage", "Grilled sausage", "in a roll, with mustard", 11, 230) });
+            Sell("Market Hall Cafe", new[] { coffee }, cocoa, Pick("Bea", "dish_pie", "dish_pancakes"));
+
+            Sell("Hartwell Perfume", new[] { Keep("Perfume", "perfume", "Bottle of perfume", "lavender and hay, in cut glass", 55) }, Mall("Candles", "candle_rose"));
+            Sell("Hartwell Jewelry", Pick("Jade", "keep_pendant", "keep_brooch"));
+            Sell("Hartwell Gifts", Pick("Gwen", "keep_figurine", "keep_print", "keep_globe", "keep_chime"), Mall("Optics", "sunglasses"), Mall("Sweets", "sweet_choc"));
+            Sell("Hartwell Tea Room", Pick("Lantern District Tea House", "tea_jasmine"), Mall("Tea", "tea_iced"), Pick("Bea", "dish_pie"), Pick("Lantern District Sweets", "cake_honey"));
+
+            Sell("Old Horseshoe Tavern", new[] { Eat("At the bar", "drink_rootbeer", "Mug of root beer", "cold, with a head of foam", 6, 120) }, Pick("Leo", "dish_chili", "dish_burger", "dish_pie"), cold);
+            Sell("Park Cafe", new[] { coffee, Eat("Gelato", "dish_gelato", "Cup of gelato", "strawberry, pistachio and cream", 8, 150) }, cocoa, Pick("Bea", "dish_pie"));
+            Sell("Arena Cafe", new[] { coffee }, cocoa, Pick("Cal", "dish_burger"), Pick("Mary", "snack", "apple"), cold);
+            Sell("Cinema Refreshments", new[] { popcorn }, Mall("Sweets", "sweet_choc", "sweet_lolly"), cold);
+            Sell("Ice Rink Cocoa", cocoa, Pick("Bea", "dish_pie"));
+            Sell("Pool Snack Bar", new[] { Eat("Gelato", "dish_gelato", "Cup of gelato", "strawberry, pistachio and cream", 8, 150) }, Mall("Tea", "tea_iced"), Mall("Pizza", "dish_pizza"), Pick("Mary", "snack"), cold);
+            Sell("Sports Center Snacks", new[] { popcorn, Eat("Snacks", "food_sausage", "Hot dog", "in a roll, with mustard", 11, 230) }, Pick("Mary", "snack", "electrolytes"), cold);
+            Sell("TV Tower Souvenirs", Pick("Gwen", "keep_globe"), Mall("Art", "art_city"), Mall("Optics", "binoculars"), Pick("Ben", "book_city"));
+            Sell("Station Newsstand", Mall("Cards", "card_playing", "card_birthday"), Pick("Ben", "book_atlas", "book_city"), Mall("Sweets", "sweet_lolly"), Pick("Mary", "snack"));
+            Sell("Bus Terminal Coffee", new[] { coffee }, cocoa, Pick("Bea", "dish_pie"), Pick("Mary", "snack"));
+            Sell("Museum Gift Shop", new[] { Keep("From the museum", "keep_fossil", "Ammonite fossil", "a stone spiral from an old sea", 34) }, Pick("Ben", "book_city", "book_breeds"), Pick("Lantern District Pottery", "pot_pony"));
+            Sell("Lobby Cafe", new[] { coffee }, cocoa, Pick("Bea", "dish_pie", "dish_pancakes"));
+            Sell("Lobby Bar", Mall("Tea", "tea_iced"), Pick("Cal", "dish_burger"), cold);
         }
 
         static string Owner(string shop) { int i = shop.IndexOf('\''); return i > 0 ? shop.Substring(0, i) : shop; }

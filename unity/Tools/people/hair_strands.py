@@ -13,15 +13,19 @@ so in the game the hair read as a smooth brown hood. This pass works on the text
   the alpha keeps only the strands long enough to reach it, so the cutout (alpha clip 0.4 in PeopleBuilder) shows
   strand-cut ends instead of a smooth line. The sides and roots of each piece (its seams on the head) stay whole.
 
-Only the townsfolk's hair textures are changed (Cast_Hair_* and <Name>_Hair_col.png, see TOWNSFOLK_HAIR).
-The riders keep their own. Every run starts again from the untouched textures, read from git at SOURCE_REV
+- Gathers the strands into locks (locks()): clumps about a finger wide that run the length of the hair with a groove
+  between them, in the color, the relief and the flow map, so long hair does not read as one smooth sheet.
+
+The townsfolk's color textures are changed (TOWNSFOLK_HAIR). The rider's and the merfolk's (OWN_COLOR) keep theirs,
+and only get the relief and flow maps. Every run starts again from the untouched textures, read from git at SOURCE_REV
 (the last commit before this pass), so it can be rerun and tuned without stacking.
 
-Usage: python3 -I unity/Tools/people/hair_strands.py unity/Assets/People/Art/Textures [--preview out.png]
+Usage: python3 -I unity/Tools/people/hair_strands.py unity/Assets/People/Art/Textures [name ...]
 Needs numpy and pillow.
 """
 import os
 import io
+import multiprocessing
 import subprocess
 import sys
 
@@ -35,6 +39,15 @@ TOWNSFOLK_HAIR = [
     "Cast_Hair_toigo_blunt_bob_col.png", "Frank_Hair_col.png", "Rosa_Hair_col.png", "Juan_Hair_col.png",
     "Mary_Hair_col.png", "Gary_Hair_col.png", "Ray_Hair_col.png", "Mark_Hair_col.png",
 ]
+OWN_COLOR = [
+    "RiderF_Hair_long_col.png", "RiderF_Hair_shortBob_col.png", "RiderF_Hair_wavyLong_col.png", "RiderF_Hair_wavyBob_col.png",
+    "RiderF_Hair_braid_col.png", "RiderF_Hair_pigtails_col.png", "RiderF_Hair_ponytail_col.png", "RiderF_Hair_bun_col.png",
+    "RiderM_Hair_prettyShort_col.png", "RiderM_Hair_shortPonytail_col.png",
+    "Cast_Hair_culturalibre_hair_01_col.png", "Cast_Hair_culturalibre_hair_05_col.png",
+]
+# Long or smooth hair, which needs the grooves between locks most (0 to 1). The rest already breaks up on its own.
+LOCKS = {"Cast_Hair_long01_col.png": 1.0, "Cast_Hair_toigo_inverted_bob_col.png": 1.0, "Cast_Hair_toigo_blunt_bob_col.png": 1.0,
+         "RiderF_Hair_long_col.png": 0.8, "RiderF_Hair_shortBob_col.png": 0.9, "RiderF_Hair_wavyBob_col.png": 0.9, "RiderF_Hair_wavyLong_col.png": 0.8}
 
 
 def box(a, r):
@@ -91,6 +104,22 @@ def along(a, dx, dy, reach, times):
     return a
 
 
+def locks(gray, rng, scale):
+    """Height of the hair gathered into locks: round-topped clumps about 24 texels wide (at 1024) with narrow grooves
+    between them, 0 in a groove to 1 on top. They follow a broader strand direction than the single strands do, so the
+    swirls painted into some textures don't break them up."""
+    gy, gx = np.gradient(blur(gray, max(1, int(scale))))
+    r = max(4, int(26 * scale))
+    jxx, jyy, jxy = blur(gx * gx, r), blur(gy * gy, r), blur(gx * gy, r)
+    ang = 0.5 * np.arctan2(2 * jxy, jxx - jyy) + np.pi / 2
+    dx, dy = np.cos(ang), np.sin(ang)
+    a = blur(rng.random(gray.shape, dtype=np.float32), max(2, int(5 * scale)))
+    a = along(a, dx, dy, max(8, int(64 * scale)), 5)
+    a = a - blur(a, max(8, int(22 * scale)))
+    a = a / (a.std() + 1e-6)
+    return np.clip(np.abs(a) * 1.5, 0.0, 1.0) ** 0.6            # the zero lines of the noise are the grooves
+
+
 def root_band(alpha, dx, dy, r):
     """1 at the root of a strand (where walking back along it, up the map, leaves the hair), fading to 0 at r texels."""
     return tip_band(alpha[::-1], dx[::-1], -dy[::-1], r, 4)[::-1]
@@ -113,7 +142,7 @@ def tip_band(alpha, dx, dy, r, step=1):
     return band * solid
 
 
-def process(src, dst, seed):
+def process(src, dst, seed, own_color=False):
     im = Image.open(io.BytesIO(src)).convert("RGBA")
     a = np.asarray(im).astype(np.float32) / 255.0
     rgb, alpha = a[..., :3], a[..., 3]
@@ -121,8 +150,17 @@ def process(src, dst, seed):
     scale = im.size[0] / 1024.0
     rng = np.random.default_rng(seed)
     n, dx, dy = strands(gray, alpha, rng, max(0.5, scale))
+    much = LOCKS.get(os.path.basename(dst), 0.35)
+    clump = locks(gray, np.random.default_rng(seed + 7000), max(0.5, scale))
+    # Broad light and dark patches painted into the texture read as blotches on the head: even them out.
+    solid = (alpha > 0.4).astype(np.float32)
+    broad = blur(gray * solid, int(28 * scale)) / np.maximum(blur(solid, int(28 * scale)), 0.05)
+    mean = float((gray * solid).sum() / max(1.0, solid.sum()))
+    rgb = rgb * np.clip(mean / np.maximum(broad, 0.05), 0.75, 1.5)[..., None] ** (0.7 * much)
     # Color: deeper streaks, so single strands read (darker gaps between lighter strands).
     shade = np.clip(1.0 + 0.12 * n, 0.7, 1.25)[..., None]
+    groove = 1.0 - 0.5 * much * (1.0 - clump)
+    shade = shade * (groove / float((groove * solid).sum() / max(1.0, solid.sum())))[..., None]     # same overall color
     rgb2 = np.clip(rgb * shade, 0.0, 1.0)
     # Alpha: a band inside every edge of the opaque regions keeps only the strands long enough to reach it.
     band = tip_band(alpha, dx, dy, max(2, int(40 * scale)))
@@ -130,9 +168,10 @@ def process(src, dst, seed):
     cut = np.clip((tips - 0.12) * 3.0, 0.0, 1.0)
     alpha2 = np.where(band > 0.02, np.minimum(alpha, alpha * (0.35 + 0.65 * cut) + 0.0), alpha)
     out = np.dstack([rgb2, alpha2])
-    Image.fromarray((out * 255.0 + 0.5).astype(np.uint8), "RGBA").save(dst)
+    if not own_color:
+        Image.fromarray((out * 255.0 + 0.5).astype(np.uint8), "RGBA").save(dst)
     # Strand relief (second pass): a normal map from the same strands, so each one catches the light on its own.
-    hgt = blur(n, 1)
+    hgt = blur(n, 1) + blur(clump, max(1, int(2 * scale))) * 5.0 * much
     gy_i, gx_i = np.gradient(hgt)
     k = 0.9
     nx, ny, nz = -gx_i * k, gy_i * k, np.ones_like(hgt)       # image rows run down the map, v runs up
@@ -146,6 +185,7 @@ def process(src, dst, seed):
     lock = along(blur(rng.random(n.shape, dtype=np.float32), max(1, int(1.5 * scale))), dx, dy, max(8, int(48 * scale)), 4)
     lock = lock - blur(lock, max(8, int(24 * scale)))           # no broad patches
     lock = np.clip(0.5 + 0.18 * lock / (lock.std() + 1e-6), 0.0, 1.0)
+    lock = np.clip(lock - 0.4 * much * (1.0 - clump), 0.0, 1.0)
     root = blur(root_band(alpha, dx, dy, max(8, int(130 * scale))), max(2, int(8 * scale)))
     flow = np.dstack([blur(np.cos(2 * ang).astype(np.float32), 2) * 0.5 + 0.5, blur(np.sin(2 * ang).astype(np.float32), 2) * 0.5 + 0.5,
                       np.clip(root, 0, 1), lock])
@@ -155,16 +195,23 @@ def process(src, dst, seed):
     print(f"{os.path.basename(dst)}: {im.size[0]}px, opaque kept {kept:.2f}")
 
 
-def main():
-    tex = sys.argv[1]
+def one(job):
+    tex, i, f = job
     root = subprocess.run(["git", "-C", tex, "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip()
     rel = os.path.relpath(os.path.abspath(tex), root).replace(os.sep, "/")
-    for i, f in enumerate(TOWNSFOLK_HAIR):
-        src = subprocess.run(["git", "-C", root, "show", f"{SOURCE_REV}:{rel}/{f}"], capture_output=True)
-        if src.returncode != 0:
-            print("missing", f)
-            continue
-        process(src.stdout, os.path.join(tex, f), 1450 + i)
+    src = subprocess.run(["git", "-C", root, "show", f"{SOURCE_REV}:{rel}/{f}"], capture_output=True)
+    if src.returncode != 0:
+        print("missing", f)
+        return
+    process(src.stdout, os.path.join(tex, f), 1450 + i, f in OWN_COLOR)
+
+
+def main():
+    """All the textures, or only those whose name holds one of the words after the folder."""
+    tex, words = sys.argv[1], sys.argv[2:]
+    jobs = [(tex, i, f) for i, f in enumerate(TOWNSFOLK_HAIR + OWN_COLOR) if not words or any(w in f for w in words)]
+    with multiprocessing.Pool() as pool:
+        pool.map(one, jobs, chunksize=1)
 
 
 if __name__ == "__main__":

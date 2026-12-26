@@ -161,6 +161,16 @@
    "contrast": 15.46
   },
   {
+   "model": "LM_Cinema",
+   "text": "TICKETS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
    "model": "LM_CityHall",
    "text": "CITY HALL",
    "ink": "t_white",
@@ -669,6 +679,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 7.63
+  },
+  {
+   "model": "LM_IceRink",
+   "text": "SKATE HIRE",
+   "ink": "g_gold",
+   "back": "t_wood_old",
+   "hgt": 0.32,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.93
   },
   {
    "model": "LM_IceRink",
@@ -1252,6 +1272,16 @@
   },
   {
    "model": "LmBusDepot",
+   "text": "BUS TERMINAL",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.82,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
    "text": "DEPARTURES",
    "ink": "t_white",
    "back": "t_blue",
@@ -1269,6 +1299,36 @@
    "turned": false,
    "blocked": false,
    "contrast": 7.63
+  },
+  {
+   "model": "LmCanal",
+   "text": "HERON",
+   "ink": "g_cream",
+   "back": "t_green",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.98
+  },
+  {
+   "model": "LmCanal",
+   "text": "ROSE",
+   "ink": "g_cream",
+   "back": "t_red",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.28
+  },
+  {
+   "model": "LmCanal",
+   "text": "WILLOW",
+   "ink": "g_cream",
+   "back": "t_wood_old",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.95
   },
   {
    "model": "LmConservatory",
@@ -1885,7 +1945,27 @@
    "text": "BOOKS",
    "ink": "g_black",
    "back": "g_orange",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmMall",
+   "text": "BOOKS",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmMall",
+   "text": "BOOKS",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 5.93
@@ -1895,7 +1975,27 @@
    "text": "BOOTS",
    "ink": "t_white",
    "back": "t_red",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "BOOTS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "BOOTS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 6.39
@@ -1935,7 +2035,27 @@
    "text": "GIFTS",
    "ink": "t_white",
    "back": "t_green",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmMall",
+   "text": "GIFTS",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmMall",
+   "text": "GIFTS",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 7.23
@@ -1945,7 +2065,27 @@
    "text": "HATS",
    "ink": "t_white",
    "back": "t_red",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "HATS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "HATS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 6.39
@@ -1955,7 +2095,27 @@
    "text": "JEANS",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmMall",
+   "text": "JEANS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmMall",
+   "text": "JEANS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 7.63
@@ -1995,7 +2155,7 @@
    "text": "NOODLES",
    "ink": "g_black",
    "back": "g_orange",
-   "hgt": 0.4,
+   "hgt": 0.5,
    "turned": false,
    "blocked": false,
    "contrast": 5.93
@@ -2015,7 +2175,27 @@
    "text": "PHONES",
    "ink": "g_black",
    "back": "g_orange",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmMall",
+   "text": "PHONES",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmMall",
+   "text": "PHONES",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 5.93
@@ -2035,7 +2215,7 @@
    "text": "PIZZA",
    "ink": "t_white",
    "back": "t_red",
-   "hgt": 0.4,
+   "hgt": 0.5,
    "turned": false,
    "blocked": false,
    "contrast": 6.39
@@ -2045,17 +2225,57 @@
    "text": "SADDLERY",
    "ink": "t_white",
    "back": "t_green",
-   "hgt": 0.26,
+   "hgt": 0.46,
    "turned": false,
    "blocked": false,
    "contrast": 7.23
   },
   {
    "model": "LmMall",
-   "text": "SHOES",
+   "text": "SADDLERY",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmMall",
+   "text": "SADDLERY",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmMall",
+   "text": "SHIRTS",
    "ink": "g_black",
    "back": "t_plaster_rose",
-   "hgt": 0.26,
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.79
+  },
+  {
+   "model": "LmMall",
+   "text": "SHIRTS",
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.79
+  },
+  {
+   "model": "LmMall",
+   "text": "SHIRTS",
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.28,
    "turned": false,
    "blocked": false,
    "contrast": 5.79
@@ -2065,14 +2285,34 @@
    "text": "SPORTS",
    "ink": "g_black",
    "back": "t_plaster_rose",
-   "hgt": 0.26,
+   "hgt": 0.46,
    "turned": false,
    "blocked": false,
    "contrast": 5.79
   },
   {
    "model": "LmMall",
-   "text": "TACK",
+   "text": "SPORTS",
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.79
+  },
+  {
+   "model": "LmMall",
+   "text": "SPORTS",
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.79
+  },
+  {
+   "model": "LmMall",
+   "text": "SWEETS",
    "ink": "t_white",
    "back": "t_green",
    "hgt": 0.3,
@@ -2085,7 +2325,7 @@
    "text": "TACOS",
    "ink": "t_white",
    "back": "t_green",
-   "hgt": 0.4,
+   "hgt": 0.5,
    "turned": false,
    "blocked": false,
    "contrast": 7.23
@@ -2105,7 +2345,7 @@
    "text": "TOYS",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.26,
+   "hgt": 0.46,
    "turned": false,
    "blocked": false,
    "contrast": 7.63
@@ -2113,6 +2353,26 @@
   {
    "model": "LmMall",
    "text": "TOYS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmMall",
+   "text": "TOYS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmMall",
+   "text": "TREATS",
    "ink": "t_white",
    "back": "t_green",
    "hgt": 0.3,

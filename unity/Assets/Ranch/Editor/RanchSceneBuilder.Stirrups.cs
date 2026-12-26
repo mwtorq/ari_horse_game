@@ -44,7 +44,7 @@ namespace Ranch.EditorTools
         {
             if (r == null || r.sharedMesh == null) return false;
             string n = r.gameObject.name;
-            if (n == "Tack_SaddleEnglish") return true;
+            // The English saddle is modeled with its irons at the rider's feet already (build_tack.py, B1596).
             if (n.StartsWith("Tack_") || n == "Martingale") return false;
             var mats = r.sharedMaterials;
             if (mats.Length == 0) return false;

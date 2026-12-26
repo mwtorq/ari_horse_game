@@ -13,7 +13,8 @@ namespace Backlog
     /// pad colour, and a running martingale. A horse in just a halter can be led but not ridden. Every ranch comes
     /// with the Western saddle, Western bridle and a halter; if you picked English tack in the creator you also get
     /// the English saddle, English bridle and martingale, and your starter horse wears them.
-    /// The English saddle, pads, English bridle and halter are meshes the scene builder fitted to each horse
+    /// The Western saddle lies on a woven blanket; with the English saddle come front boots (B1596).
+    /// The English saddle, pads, English bridle, boots, blanket and halter are meshes the scene builder put on each horse
     /// (children named "Tack_..."); the Western saddle and bridle are the horse model's own.
     /// </summary>
     public partial class BarnChores
@@ -24,13 +25,14 @@ namespace Backlog
         class Tack
         {
             public RanchHorse horse;
-            public GameObject westernSaddle, westernBridle, englishSaddle, englishBridle, englishBands, halter, martingale;
+            public GameObject westernSaddle, westernBridle, englishSaddle, englishBridle, englishBands, halter, martingale, blanket, boots;
             public readonly Dictionary<string, GameObject> pads = new Dictionary<string, GameObject>();
             public bool seatKnown;
             public Vector3 seatBase;
         }
-        /// <summary>How much lower the rider sits without the Western saddle's tree and padding.</summary>
-        const float BarebackDrop = 0.07f, EnglishDrop = 0.035f;
+        /// <summary>How much lower the rider sits without the Western saddle's tree and padding. The English saddle's
+        /// seat is as high as the Western one's.</summary>
+        const float BarebackDrop = 0.07f, EnglishDrop = 0f;
 
         readonly List<Tack> tack = new List<Tack>();
         int tackRoster = -1;
@@ -88,36 +90,93 @@ namespace Backlog
 
         void CollectTack()
         {
+            var had = new Dictionary<RanchHorse, Tack>();
+            foreach (var t in tack) if (t.horse != null) had[t.horse] = t;
             tack.Clear();
             tackRoster = RanchHorse.Roster;
             foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
             {
                 if (h == null) continue;
-                var t = new Tack { horse = h };
-                Renderer best = null, second = null;
-                int bestVerts = 0, secondVerts = 0;
-                foreach (var r in h.GetComponentsInChildren<Renderer>(true))
-                {
-                    string n = r.gameObject.name;
-                    if (n == "Martingale") { t.martingale = r.gameObject; continue; }
-                    if (n == "Tack_SaddleEnglish") { t.englishSaddle = r.gameObject; continue; }
-                    if (n == "Tack_BridleEnglish") { t.englishBridle = r.gameObject; continue; }
-                    if (n == "Tack_BridleEnglishBands") { t.englishBands = r.gameObject; continue; }
-                    if (n == "Tack_Halter") { t.halter = r.gameObject; continue; }
-                    if (n.StartsWith("Tack_Pad_")) { t.pads[n.Substring(9)] = r.gameObject; continue; }
-                    if (n.StartsWith("Tack_") || !AllTack(r)) continue;
-                    var smr = r as SkinnedMeshRenderer;
-                    var mf = r.GetComponent<MeshFilter>();
-                    var mesh = smr != null ? smr.sharedMesh : mf != null ? mf.sharedMesh : null;
-                    int v = mesh != null ? mesh.vertexCount : 0;
-                    if (v > bestVerts) { second = best; secondVerts = bestVerts; best = r; bestVerts = v; }
-                    else if (v > secondVerts) { second = r; secondVerts = v; }
-                }
-                // The saddle is the biggest of the model's own tack meshes (saddle, girth and stirrups); the bridle is next.
-                if (best != null) t.westernSaddle = best.gameObject;
-                if (second != null) t.westernBridle = second.gameObject;
+                var t = Find(h);
+                // The seat's own height is kept: read again, it would have a bareback horse's drop in it already.
+                if (had.TryGetValue(h, out var old) && old.seatKnown && h != newSeat) { t.seatKnown = true; t.seatBase = old.seatBase; }
                 tack.Add(t);
             }
+        }
+
+        static RanchHorse newSeat;
+
+        /// <summary>The horse's body changed (the creator's breed pick): its seat height is read again.</summary>
+        public static void NewSeat(RanchHorse h)
+        {
+            newSeat = h;
+            foreach (var c in FindObjectsByType<BarnChores>(FindObjectsSortMode.None)) c.tackRoster = -1;
+        }
+
+        static Tack Find(RanchHorse h)
+        {
+            var t = new Tack { horse = h };
+            Renderer best = null, second = null;
+            int bestVerts = 0, secondVerts = 0;
+            foreach (var r in h.GetComponentsInChildren<Renderer>(true))
+            {
+                string n = r.gameObject.name;
+                if (n == "Martingale") { t.martingale = r.gameObject; continue; }
+                if (n == "Tack_SaddleEnglish") { t.englishSaddle = r.gameObject; continue; }
+                if (n == "Tack_BridleEnglish") { t.englishBridle = r.gameObject; continue; }
+                if (n == "Tack_BridleEnglishBands") { t.englishBands = r.gameObject; continue; }
+                if (n == "Tack_Halter") { t.halter = r.gameObject; continue; }
+                if (n == "Tack_Blanket") { t.blanket = r.gameObject; continue; }
+                if (n == "Tack_BootsEnglish") { t.boots = r.gameObject; continue; }
+                if (n.StartsWith("Tack_Pad_")) { t.pads[n.Substring(9)] = r.gameObject; continue; }
+                if (n.StartsWith("Tack_") || !AllTack(r)) continue;
+                var smr = r as SkinnedMeshRenderer;
+                var mf = r.GetComponent<MeshFilter>();
+                var mesh = smr != null ? smr.sharedMesh : mf != null ? mf.sharedMesh : null;
+                int v = mesh != null ? mesh.vertexCount : 0;
+                if (v > bestVerts) { second = best; secondVerts = bestVerts; best = r; bestVerts = v; }
+                else if (v > secondVerts) { second = r; secondVerts = v; }
+            }
+            // The saddle is the biggest of the model's own tack meshes (saddle, girth and stirrups); the bridle is next.
+            if (best != null) t.westernSaddle = best.gameObject;
+            if (second != null) t.westernBridle = second.gameObject;
+            return t;
+        }
+
+        /// <summary>Shows one saddle ("western", "english", "none") with what goes under it, and one bridle
+        /// ("western", "english", "halter"). True when the English saddle is on.</summary>
+        static bool Wear(Tack t, string saddle, string bridle, string pad, bool martingale)
+        {
+            bool english = saddle == "english" && t.englishSaddle != null;
+            bool western = saddle == "western" || (saddle == "english" && t.englishSaddle == null);
+            Show(t.westernSaddle, western);
+            Show(t.blanket, western);
+            Show(t.englishSaddle, english);
+            Show(t.boots, english);
+            foreach (var kv in t.pads) Show(kv.Value, english && kv.Key == pad);
+            bool engBridle = bridle == "english" && t.englishBridle != null;
+            Show(t.westernBridle, bridle == "western" || (bridle == "english" && t.englishBridle == null));
+            Show(t.englishBridle, engBridle);
+            Show(t.englishBands, engBridle);
+            Show(t.halter, bridle == "halter");
+            Show(t.martingale, martingale && saddle != "none" && bridle != "halter");
+            return english;
+        }
+
+        /// <summary>Puts the whole Western or English set on a horse at once. The character creator shows the pick this
+        /// way: the game's clock is stopped there, so UpdateTack doesn't run.</summary>
+        public static void Dress(RanchHorse h, string style)
+        {
+            if (h != null) Wear(Find(h), style, style, "white", false);
+        }
+
+        /// <summary>The creator's tack pick replaces what the tack room last put on that horse.</summary>
+        public static void ForgetTack(RanchHorse h)
+        {
+            if (h == null) return;
+            RanchStore.SetText(SaddleKey + Key(h), "");
+            RanchStore.SetText(BridleKey + Key(h), "");
+            RanchStore.SetInt(BareKey + Key(h), 0);
         }
 
         static bool AllTack(Renderer r)
@@ -178,7 +237,7 @@ namespace Backlog
         {
             if (Time.time < tackAt) return;
             tackAt = Time.time + 0.5f;
-            if (tackRoster != RanchHorse.Roster) CollectTack();
+            if (tackRoster != RanchHorse.Roster) { CollectTack(); newSeat = null; }
             if (EnglishPicked && RanchStore.GetInt("tack_kit_english", 0) != 1) GiveKit();
             inTack = !player.Riding && BarnGearRefs.Inside(gear.tackRoom, gear.tackHalf, Feet);
             if (!inTack) tackOpen = false;
@@ -187,16 +246,7 @@ namespace Backlog
                 if (t.horse == null || !t.horse.Tamed) continue;      // wild horses wear no tack (RanchHorse.SetTack)
                 if (t.horse.gameObject.name.StartsWith("MerHorse")) continue;
                 string saddle = Saddle(t.horse), bridle = Bridle(t.horse), pad = Pad(t.horse);
-                bool english = saddle == "english" && t.englishSaddle != null;
-                bool western = saddle == "western" || (saddle == "english" && t.englishSaddle == null);
-                Show(t.westernSaddle, western);
-                Show(t.englishSaddle, english);
-                foreach (var kv in t.pads) Show(kv.Value, english && kv.Key == pad);
-                bool engBridle = bridle == "english" && t.englishBridle != null;
-                Show(t.westernBridle, bridle == "western" || (bridle == "english" && t.englishBridle == null));
-                Show(t.englishBridle, engBridle);
-                Show(t.englishBands, engBridle);
-                Show(t.halter, bridle == "halter");
+                bool english = Wear(t, saddle, bridle, pad, Martingale(t.horse));
                 var seat = t.horse.seat;
                 if (seat != null && !t.horse.Ridden)
                 {
@@ -204,7 +254,6 @@ namespace Backlog
                     float drop = saddle == "none" ? BarebackDrop : english ? EnglishDrop : 0f;
                     seat.localPosition = t.seatBase + Vector3.down * drop;
                 }
-                Show(t.martingale, saddle != "none" && bridle != "halter" && Martingale(t.horse));
             }
         }
 

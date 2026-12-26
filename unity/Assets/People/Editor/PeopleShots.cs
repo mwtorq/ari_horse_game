@@ -238,9 +238,17 @@ namespace People.EditorTools
             }
         }
 
-        // The named townsfolk's hair (B1475) in the bright style, the game's default look, which the other sunlit stills
+        // The named townsfolk's, the rider's and the merfolk's hair (B1475) in the bright style, the game's default look, which the other sunlit stills
         // don't show, and the same on its old Lit material: people-townsfolk_<name>-bright.png and -bright-before.png,
         // plus -sunlit-lithair.png for the classic look before.
+        static readonly (string model, string hair)[] HairHeads =
+        {
+            ("Townsfolk_Abby", null), ("Townsfolk_Arianna", null), ("Townsfolk_Heather", null), ("Townsfolk_Gary", null),
+            ("Townsfolk_Hilary", null), ("Townsfolk_Mary", null), ("Townsfolk_Caroline", null),
+            ("Rider_F", "ponytail"), ("Rider_F", "long"), ("Rider_F", "wavyBob"), ("Rider_F", "braid"), ("Rider_M", "prettyShort"),
+            ("Mer_Marina", null), ("Mer_Nereus", null), ("Mer_Coralyn", null),
+        };
+
         static void HairBothLooks(string dir, Camera cam, Action<Camera, string> render)
         {
             if (PeopleBuilder.HairOnLit.Count == 0) { Debug.Log("[People] hair stills: people were not rebuilt in this run, no before"); }
@@ -249,9 +257,10 @@ namespace People.EditorTools
                 foreach (bool bright in new[] { false, true })
                 {
                     if (bright) Style.StyleLook.Apply();
-                    foreach (var name in new[] { "Abby", "Arianna", "Heather", "Gary", "Hilary", "Mary" })
+                    foreach (var (model, hair) in HairHeads)
                     {
-                        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/Townsfolk_{name}.prefab");
+                        if (!bright && !model.StartsWith("Townsfolk_")) continue;       // the rider and merfolk in the default look only
+                        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{model}.prefab");
                         if (prefab == null) continue;
                         var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                         try
@@ -260,11 +269,13 @@ namespace People.EditorTools
                             foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>()) mb.enabled = false;
                             var anim = go.GetComponent<Animator>();
                             if (anim == null) continue;
+                            var look = go.GetComponent<RiderAppearance>();
+                            if (look != null && hair != null) look.Set("hair", hair);
                             anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                             Pose(anim, "Idle", 0.25f, 0f);
                             Face(cam, anim);
-                            string stem = $"people-townsfolk_{name.ToLowerInvariant()}";
-                            if (bright) Shoot(anim, cam, render, Path.Combine(dir, stem + "-bright.png"), true);
+                            string stem = $"people-{model.ToLowerInvariant()}{(hair != null ? "-" + hair.ToLowerInvariant() : "")}";
+                            if (bright) Shoot(anim, cam, render, Path.Combine(dir, stem + "-bright.png"), anim.isHuman);
                             bool had = false;
                             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
                             {
@@ -274,7 +285,7 @@ namespace People.EditorTools
                                         if (ms[i] != null && kv.Key != null && kv.Value != null && kv.Key.name == ms[i].name && kv.Value != ms[i]) { ms[i] = kv.Value; had = true; break; }
                                 r.sharedMaterials = ms;
                             }
-                            if (had) Shoot(anim, cam, render, Path.Combine(dir, stem + (bright ? "-bright-before.png" : "-sunlit-lithair.png")), true);
+                            if (had) Shoot(anim, cam, render, Path.Combine(dir, stem + (bright ? "-bright-before.png" : "-sunlit-lithair.png")), anim.isHuman);
                         }
                         finally { UnityEngine.Object.DestroyImmediate(go); }
                     }
@@ -803,18 +814,21 @@ namespace People.EditorTools
         ///   using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, path);
         /// Pose once around several renders of the same scene: it costs a bake per person.
         /// </summary>
-        public static IDisposable PoseForStills()
+        /// The merfolk hover, and every third one swims. merfolkOnly leaves the people on land alone (faster).
+        public static IDisposable PoseForStills(bool merfolkOnly = false)
         {
             var undo = new StillPose();
             int i = 0;
-            foreach (var w in UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            var who = new List<Component>(UnityEngine.Object.FindObjectsByType<MerWander>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID));
+            if (!merfolkOnly) who.AddRange(UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Exclude, FindObjectsSortMode.None));
+            foreach (var w in who)
             {
                 var anim = w.GetComponent<Animator>();
                 if (anim == null || !anim.enabled || anim.runtimeAnimatorController == null) continue;
                 undo.anims.Add((anim, anim.applyRootMotion, anim.cullingMode, anim.transform.position, anim.transform.rotation));
                 anim.applyRootMotion = false;
                 anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                Pose(anim, "Idle", (0.13f + 0.37f * i++) % 1f, 0f);
+                Pose(anim, w is MerWander && i % 3 == 2 ? "Swim" : "Idle", (0.13f + 0.37f * i++) % 1f, 0f);
                 undo.copies.AddRange(Bake(anim, 0f));
                 undo.hidden.AddRange(Hidden);
                 Hidden.Clear();
@@ -879,7 +893,7 @@ namespace People.EditorTools
             bool walk = state.StartsWith("Walk"), talk = state == "Talk" || state == "Listen";
             foreach (var p in anim.parameters)
             {
-                if (p.name == "Speed") anim.SetFloat("Speed", walk ? 1f : 0f);
+                if (p.name == "Speed") anim.SetFloat("Speed", walk || state == "Swim" ? 1f : 0f);
                 else if (p.name == "Talking") anim.SetBool("Talking", talk);
                 else if (p.name == "WalkVar") anim.SetInteger("WalkVar", walk ? n : 0);
                 else if (p.name == "IdleVar") anim.SetInteger("IdleVar", state.StartsWith("Idle") ? n : 0);
@@ -978,7 +992,9 @@ namespace People.EditorTools
 
         static void Face(Camera cam, Animator a)
         {
-            var head = a.GetBoneTransform(HumanBodyBones.Head);
+            // The merfolk's rig is not humanoid: find its head bone by name.
+            var head = a.isHuman ? a.GetBoneTransform(HumanBodyBones.Head)
+                : a.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name.Equals("head", StringComparison.OrdinalIgnoreCase));
             var c = head != null ? head.position + Vector3.up * 0.07f : a.transform.position + Vector3.up * 1.6f;
             cam.transform.position = c + a.transform.forward * 0.85f;
             cam.transform.LookAt(c);

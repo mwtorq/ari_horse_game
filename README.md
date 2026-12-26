@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1209): in active development.
+Status as of December 25, 2026 (through PR 1222): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -80,8 +80,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
 
 ### Who you play
 - Before the story starts you design your rider in the character creator: a girl or a boy, with your choice of skin tone, hair style and color, and a riding outfit.
-- You also design your one starter horse, "Nana's horse," a Morgan.
-- You pick its color from all nine classic coats (chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa and pinto) or dark brown and white, whether it is a mare, gelding or stallion, and Western or English tack.
+- You also design your one starter horse, "Nana's horse," from six breeds: Morgan, Quarter Horse, Paint, Thoroughbred, Standardbred or Appaloosa.
+- You pick its color from its breed's own coats, whether it is a mare, gelding or stallion, and Western or English tack.
 - Then you name yourself, the horse and the farm (Emerald Pasture by default).
 - Every option is unlocked from the start.
 - The camera follows from behind you, on foot and in the saddle alike, so you always see your own rider in the clothes you picked.
@@ -193,7 +193,7 @@ Each sport has a venue out in the countryside, with a host:
 **The secret**
 - Somewhere in the northwest a cave runs from the forest toward the sea.
 - At the back of it lies a hidden city on the sea floor that no map or overview gives away.
-- Merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
+- Twelve merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
 - You can buy one there for 2,000 to 2,500 coins, or win one over with mer treats and tame it.
 - They are by far the fastest swimmers in the game.
 - The Kelp Stables sell mer treats, and once you own a mer-horse, Mary sells them too.
@@ -222,7 +222,7 @@ Each sport has a venue out in the countryside, with a host:
   - the Botanic Garden (a palm house under a white-ribbed glass dome that you walk into, with tall palms in round beds, a lily pool and a stone urn;
   - a glass greenhouse wing on each side, with planting beds of leafy plants under young palms, labeled flowers, hanging baskets, a lily pond and potting tables;
   - and in front, gravel walks, lawns, trees and two flower parterres behind clipped hedges),
-  - Westgate Mall (ten shops with lit name boards and hanging name boards between plaster pilasters, shelves of goods along their side walls and a band of each shop's color across its back wall, and ten more glazed upper-level shops behind a glass-railed, stone-tiled walkway with benches and palms above them, lit by brass pendants and the glow of the upper shops, with plaster pilasters on the tall wall above and a mall map stand at each far end, reached by an escalator at each end of the entrance hall, along a concourse of big pale stone tiles with an inlaid stone compass by the doors, under a long skylight and light strips in a softly lit ceiling, with the mall's name in brass, a big clock and two tall daylight windows on the end wall over the food court, with a tiered stone fountain with a brass spout, palms, kiosk carts and a mall map, dress-form mannequins in the windows, and a food court with menus over the counters),
+  - Westgate Mall (ten shops, each laid out in its own way behind real shop windows, with its name on the board over the door and on both sides of a hanging sign, and ten more glazed upper-level shops behind a glass-railed, stone-tiled walkway with benches and palms above them, lit by brass pendants and the glow of the upper shops, with plaster pilasters on the tall wall above and a mall map stand at each far end, reached by an escalator at each end of the entrance hall, along a concourse of big pale stone tiles with an inlaid stone compass by the doors, under a long skylight and light strips in a softly lit ceiling, with the mall's name in brass, a big clock and two tall daylight windows on the end wall over the food court, with a tiered stone fountain with a brass spout, palms, kiosk carts and a mall map, dress-form mannequins in the windows, and a food court with striped awnings over the pizza, taco and noodle counters),
   - the police station (front desk under a badge and flags in a sage-green hall, offices, lockers, a coffee corner, the mounted unit's saddle racks, lost-horse posters, an interview room and a holding cell) and the fire station (three numbered engines in the bay with raked windscreens, roller lockers, ladders, light bars and chrome bumpers, turnout gear, hoses and ladders on the walls, a brass pole and bell, a duty board and a day room with the station dog's bed),
   - the City Hospital (pale tiled floors, reception with signs, a waiting room with a TV, magazines, vending machines and wheelchairs, a pharmacy, a ward of beds between heavy folded curtains with drip stands and an exam room),
   - the Market Hall (a glass-roofed hall of market stalls: fruit, vegetables, flowers, cheese, bread, fish, honey and more, heaped in crates under striped awnings with wooden name boards and scales, and a café at one end),
@@ -243,7 +243,8 @@ Each sport has a venue out in the countryside, with a host:
   - the Liberty Tower skyscraper, the Harbor Point glass tower and the Crown Hotel (each with a lobby you walk into: wood panelling, polished stone floors, lit ceiling panels, the tower's name in brass over lifts with brass doors, security gates, paintings, a reception desk, sofas, and a café, mail room, restaurant or bar down the sides),
   - the Riverside apartment towers (lobbies with brass mail boxes and parcels, a notice board, lifts, bikes by the stair door, a rug and bench under a pendant lamp, and a laundry room),
   - the City Bank and the Post Office (both with halls you can walk into: the bank's banking hall has a marble slab floor in a dark border, a patterned runner, walnut-panelled walls with pilasters, a coffered ceiling, fluted columns, six tellers' windows, panelled writing desks with green banker's lamps, loan officers' desks behind a brass rail, chandeliers, glowing brass wall sconces, a clock and a round vault door, and the post office has clerk windows behind brass grilles, a wall of post boxes and writing desks, both lit by hanging lamps),
-  - a department store you walk into (pale stone slab floors with patterned runners, panelled walls all round with framed prints on the back wall, hanging department signs under a grid of lit ceiling panels and beams, lit glass perfume and jewelry cases with brass corners and vanity mirrors by the door, a store directory, clothing rails, handbags, tables and dress-form mannequins in skirts and trousers, fitting rooms, a stockroom and a tea room at the back),
+  - a department store you walk into (from the street: a pale stone front with tall windows between fluted piers, dressed mannequins and wrapped gifts in brass-framed shop windows under striped awnings, a brass-edged canopy with lamps over the main doors, and the name and a clock on a tall glass bay;
+  - inside: pale stone slab floors with patterned runners, panelled walls all round with framed prints on the back wall, hanging department signs under a grid of lit ceiling panels and beams, lit glass perfume and jewelry cases with brass corners and vanity mirrors by the door, a store directory, clothing rails, handbags, tables and dress-form mannequins in skirts and trousers, fitting rooms, a stockroom and a tea room at the back),
   - the Concert Hall (a glass foyer with a polished stone floor and a box office, glass chandeliers, a grand piano, an easel with the programme, a bar, a cloakroom and a balcony up a staircase),
   - the City Aquarium (a ticket hall with an aqua stone floor under a whale skeleton, with a jellyfish column, a wave mural and lit signs over each doorway, two galleries of tanks with info panels, a touch pool and a glass ocean tunnel through kelp, rocks and coral with fish, a ray and sharks overhead),
   - the City Wheel (a glass ticket hall with a ticket board, a height chart for children, a queue line and a photo counter, and a boarding deck under the wheel),
@@ -270,12 +271,14 @@ Each sport has a venue out in the countryside, with a host:
   - The paintings in the museum, galleries, lobbies and halls are oil paintings: landscapes with clouds, hills, rivers and trees, seascapes with sailing ships, portraits in the old-master style and still lifes, with brush texture and an aged varnish, instead of flat color blocks.
   - No painting, rail, case or plant stands in a landmark doorway: the build checks every doorway and fails if anything blocks one.
   - The check covers the whole height of each opening, so a slab or frame hanging into the top of an arch fails it too, and the museum's fossil slab now hangs clear of its gallery arch.
+  - Windows on the city's landmark buildings mirror the sky and a soft skyline by day, and glow warm at night.
   - Every upper-level shop of Westgate Mall has its own door beside a glazed window, and the palms, shelves, window bases and windows that stood in mall, City Hall and department store doorways have moved aside.
   - City Hall, the Post Office and the Police Station have stone slab floors instead of checkerboards, and the mall has a gold-edged welcome panel at its doors.
   - The lamps in the big halls reach across the whole room, so the far ends of the station, cathedral, mall and arenas are lit too.
   - The bank, department store, Union Station, Westgate Mall and City Hall are lit like real rooms: on 4 GB and larger devices their main lamp casts soft shadows, and their floors darken softly toward the walls and corners and under counters, desks, benches, pews and fountains.
   - In all five, warm light fades smoothly, with no rings, onto the walls around the sconces, onto the floors and ceilings around the chandeliers, pendants and globe lamps, onto the desks under the banker's lamps, and onto the floor and the softly lit ceiling around the department store's ceiling panels (the bank, City Hall, Union Station and the mall have softly lit ceilings too) and the mall's light strips, and onto the mall's concourse in front of each lit shop window.
   - Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only three lamps.
+  - From the street the arena stables have big braced doors slid open on a rail, windows with green shutters and flower boxes, a stone foot, straw bales, a trough and two cupolas with weathervanes.
   - The arena stables have heavy timber posts and ceiling joists, braced stall fronts with kick boards and a ladder up to the hay loft.
   - Their saddle pads drape down both sides of each saddle with a white edge, under leather flaps.
   - The tower lobbies have a plaster cornice, a dark baseboard and a coffered ceiling of deep beams round the lit panels.
@@ -365,7 +368,17 @@ Each sport has a venue out in the countryside, with a host:
   - The Fire Station has stone lintels over its three engine bays, lanterns, a clock on its hose tower, a flag, a hydrant and a marked drive.
   - The Art Gallery is a white finned hall set askew on a stone base, with a sculpture garden, a pool with a bronze ring and posters of the season's shows.
   - All four have their names in letters that glow after dark.
+  - Each ground-floor shop at Westgate Mall has its own floor, walls and fittings.
+    - Boots lines its walls with pairs of boots and has try-on benches, and the Saddlery has eight saddles on stands, bridles on brass hooks and folded rugs.
+    - Toys has a train table, a rocking horse, block towers and kites on the ceiling, and Books has bookcases across the room and a reading corner.
+    - Shirts has rails, a round stage of dress forms and fitting rooms, and Jeans has a brick wall, a workbench of folded jeans and pipe shelving.
+    - Gifts has lit glass cabinets and round gift tables, Phones has long tables of phones under big lit pictures, Sports has a hoop on a half court and bins of balls, and Hats has hat walls and hat trees.
+  - The City Ice Rink, the Bus Terminal and the Canal Bridge have been rebuilt outside.
+    - The Ice Rink is one sheet of ice with its painted lines and blue-topped boards, under an arched roof on white trusses hung with lights, beside a stand of benches and a wooden skate hut with green shutters.
+    - The Bus Terminal is a brick and stone hall with a clock and its name on the roof line, covered bays, marked lanes, and a grass edge with trees and lamps.
+    - The Canal Bridge is a dressed stone arch with parapets and lamps on its piers, over a canal with stone banks, iron railings, towpaths and painted narrowboats.
   - Liberty Tower, Harbor Point, One Downtown and the Crown Hotel meet the street with stone piers, tall framed windows and a canopy carrying the name in lit letters.
+  - The Crown Hotel and One Downtown rise in stone piers with a framed window in every bay of every floor.
   - The Crown Hotel has a drive-up porch on columns, with a red carpet between brass rope posts.
   - The Riverside Apartments have glass balconies, canvas awnings over the doors and planters beside them.
   - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
@@ -401,6 +414,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its skate matting is ribbed brown rubber.
   - Its walls have a panelled oak dado under warm cream plaster with a picture rail, instead of rough planks floor to ceiling, and the lacing benches stand on turned legs beside ribbed rubber matting.
   - The cocoa stand is an oak counter with a red painted front and a worn top.
+  - The Majestic is a cream stone picture palace outside, with a stepped tower behind its blade sign, tall windows between fluted piers, bulbs all under the marquee, lit film posters and a glazed ticket booth.
   - The cinema's candy counter has raised front panels with brass edging, a polished wood top, a dark kick at the floor and brass posts on the popcorn machine.
   - Its popcorn machine is heaped with popcorn under a steel kettle and a warm lamp.
   - Its glass candy case holds rows of labelled candy boxes in trays on two glass tiers, with jars of sweets on the top tier.
@@ -499,7 +513,8 @@ Each sport has a venue out in the countryside, with a host:
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
 | June | Training farm, north-east of town | Trainer: paid jumping and dressage lessons |
 | Walt, Nell | Training tracks, east of the ranch | Track hands: paid speed sessions |
-| Marina, Nereus, Coralyn | Underwater city | Merfolk: they swim over and hover face to face in front of you when you come near, each in their own place, arms relaxed at their sides |
+| Marina, Nereus, Coralyn, Thalassa, Delphine, Ondine, Triton, Caspian, Nerissa, Proteus, Naia, Galene | Underwater city | Merfolk: up to three at a time swim over and hover face to face in front of you when you come near, each in their own place, arms relaxed at their sides |
+| Melia, Glaucus, Lorelei, Finn, Isla, Morgan | The six dive reefs | Merfolk visiting the reefs, one at each, once you have found the sea city |
 
 - Each named person has a favor for you every day.
 - Townsfolk, children and city crowds come and go with the time of day.
@@ -514,6 +529,8 @@ Each sport has a venue out in the countryside, with a host:
 - Townsfolk and city people have matte skin, hair and clothes in daylight, with no wet or plastic sheen.
   - The townsfolk's hair shows single strands that catch the light, and its ends are cut into strand tips instead of a smooth edge.
   - The named townsfolk's hair has a soft, matte highlight that follows the strands and darker roots, with no pale shine over the top of the head, in both the bright and the classic style.
+  - Long and bobbed hair falls in separate locks with darker gaps between them.
+  - Your rider's hair and the merfolk's have the same soft, matte look.
 - Nobody's head tips over to one side as they talk.
 - Their hands rest in a loose, natural curl at their sides, fingers together and bent gently toward the palm and the thumb alongside.
 - Their hair has soft edges instead of hard cut-out strands, and stays full rather than thinning to wisps a few metres away.
@@ -699,7 +716,11 @@ Use those only for testing a branch.
 ### Character creator
 - Runs at the start of every new game and new profile, and later from **Menu > Change look**.
 - **You:** girl or boy, skin tone, hair style and color, shirt, pants and boots.
-- **Your starter horse** (one per new game, "Nana's horse"): a Morgan in any of the nine classic coats (chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa or pinto), or dark brown or white; mare, gelding or stallion; Western or English tack in brown or black leather.
+- **Your starter horse** (one per new game, "Nana's horse"): six breeds, a color, mare, gelding or stallion, and Western or English tack in brown or black leather.
+  - The breeds are Morgan, Quarter Horse, Paint, Thoroughbred, Standardbred and Appaloosa, each with its own build, carriage, mane and tail (B1313).
+  - Each comes in its own breed's coats, such as sorrel or buckskin for a Quarter Horse and leopard or blanket spots for an Appaloosa.
+  - The horse changes in front of you as you pick, and all six are still for sale from the horse sellers.
+  - A game started before the breeds could be picked keeps its Morgan, with the nine classic coats, dark brown and white.
 - **Names:** your rider, Nana's horse and the farm.
 - A live 3D view of the real rider and horse that you can drag to turn while you design.
 
@@ -812,7 +833,7 @@ Use those only for testing a branch.
   - Twenty-seven are rare: American Saddlebred (with the rack in place of the trot),
   - Friesian, Clydesdale, Appaloosa, Mustang, Shetland pony, Andalusian, Haflinger, Gypsy Vanner, Percheron, Knabstrupper, Shire, Belgian Draft, Suffolk Punch, Fjord, Icelandic, Tennessee Walking Horse, Missouri Fox Trotter, Hanoverian, Dutch Warmblood, Lipizzaner, Paso Fino, Connemara, Welsh pony, Falabella, Rocky Mountain Horse and Standardbred.
   - They live in the wild herds as well as at the sellers.
-  - Every breed, Nana's starter Morgan included, is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage.
+  - Every breed, Nana's starter horse included, is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage.
   - Every breed carries its neck and head higher, like the Saddlebred, with a rounded barrel and chest, and manes and tails are fine strands that hang naturally, so flaxen and light manes keep their color.
   - Draft and pony breeds (Clydesdale, Shire, Belgian Draft, Gypsy Vanner, Friesian, Shetland) have feathering: fine strands at the back of the leg that stop above the hoof.
   - The pony breeds have their own stocky build: the Shetland is short-legged, round-bellied and broad, heavier through the barrel than any riding breed, with a short, thick neck, a head in proportion and a full mane;
@@ -822,7 +843,7 @@ Use those only for testing a branch.
   - The draft breeds are massive: the Clydesdale, Shire and Percheron are deep and broad with thick necks and heavy legs, and the Belgian Draft and Suffolk Punch are rounder still on shorter legs.
   - The Quarter Horse is stocky and muscular with a lower neck.
   - Among the sport and gaited breeds, the Hanoverian is tall and powerful with a long, arched neck, the Dutch Warmblood tall and leggy with an upright neck, the Standardbred plainer, with a level neck and a larger head, the Tennessee Walking Horse tall with a very high head and a lifted tail, and the Missouri Fox Trotter compact and sturdy.
-  - The Friesian carries a thick, high-arched neck, the Morgan is compact with a crested neck, the Thoroughbred is lean and long-legged with a long, level neck, the Gypsy Vanner is a broad, short-legged cob, the Haflinger and Connemara are sturdy and deep, the Paso Fino is small and proud, and the Mustang is tough and plain-headed with a level neck.
+  - The Friesian carries a thick, high-arched neck, the Morgan is compact with a slim, upright, gently arched neck, the Thoroughbred is lean and long-legged with a long, level neck, the Gypsy Vanner is a broad, short-legged cob, the Haflinger and Connemara are sturdy and deep, the Paso Fino is small and proud, and the Mustang is tough and plain-headed with a level neck.
   - The Appaloosa is stocky with a low neck, the Knabstrupper taller with an arched neck, and the Rocky Mountain Horse small and deep with a long flaxen mane.
   - Manes and tails differ by breed too: long and full on the Friesian, Gypsy Vanner, Andalusian, Lipizzaner, Icelandic and Haflinger, neat and short on the Thoroughbred, Quarter Horse and warmbloods, thin on the Appaloosa, Knabstrupper and Akhal-Teke, and short tails on the draft breeds.
   - Some breeds wear their own cut: the Fjord an upright, close-cropped brush mane, the Thoroughbred, Quarter Horse, Standardbred, Akhal-Teke and warmbloods a pulled, neat mane, the Hanoverian, Dutch Warmblood and Knabstrupper a tail cut square above the hocks, and the Appaloosa and Akhal-Teke a thin, sparse tail.
@@ -850,6 +871,7 @@ Use those only for testing a branch.
   - Their manes drift and ripple in the sea current.
   - Their horn is ivory with a deep spiral groove, and their fluke is broad, wider than the horse.
   - The fluke grows out of the croup in the color of the skin and turns into its fin color toward the blades, which glow softly.
+  - Its blades are a pleated fan of fin rays with thin, see-through skin between them, in two lobes with a scalloped edge, and they arch over so the whole fan shows from behind.
   - The horn and fins glow softly in the dark water, and at a fast pace, or off the sea floor, a mer-horse tucks its forelegs and trails its hind legs to glide.
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
@@ -928,6 +950,7 @@ Use those only for testing a branch.
   - **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
   - The rider rides with a little bend in the knee, the heel under the hip, and looks level between the ears.
 - **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.
+  - The gait name (Halt, Walk, Trot and so on) is written on a dark plate right above Jump and the arrows, clear of every button and of the coins, gems, level and date (B1554).
   - Each gait rolls into the next on the feet the horse is already standing on, and a hoof that bears weight stays where it landed instead of skating.
   - Turned at a halt, the horse steps round instead of sliding, and its head looks into each turn.
   - Slower from a halt makes the horse rein back as a real horse does: slow, short steps backward in diagonal pairs, a little over half a meter a second.
@@ -977,15 +1000,21 @@ Use those only for testing a branch.
 - **Trail care:** ride past wildflowers and "Let horse graze" lets your horse eat them.
   - At home, "Pack feed and water" on the three-dot list fills your bag with up to 4 scoops of grain, 8 hay flakes and 6 water jugs (twice what it takes to fill a horse from empty), and "Feed and water" feeds and waters your horse from the bag in the middle of a long ride.
 - **Tack per horse,** set in the tack room: saddle or bareback, and a running martingale that comes free with every saddle (on or off).
+  - **Western:** a saddle with a horn and wide fenders on a striped woven blanket, with a plain brown bridle.
+  - **English:** a small, close-contact saddle with knee rolls and metal irons on a quilted, piped saddle pad, with a black bridle, a flash noseband and front boots.
+  - Both sets fit every breed's own body, and your horse wears the one you pick in the creator while you are still picking.
 - **Wading and swimming** in the sea, slower in deep water, with water steps and splashes.
   - Lakes, rivers, creeks and ponds are water too: you and your horse wade into them, slow down, and swim at the surface where they are deep, instead of walking across the top.
   - You walk or ride straight out over the sand; a bank that holds you sets you on top of it.
   - A thirsty horse standing in shallow water lowers its head and drinks.
 - **Deep sea diving** with the scuba set (400 coins at Mark's Equipment): Dive and Up buttons take a swimmer all the way down to the sea bed, more than 35 m deep in places.
   - Your rider wears the set in the water: mask, regulator and hose, a yellow air tank on a harness with a weight belt, and fins.
+  - Under the set is a black wetsuit, and your own clothes are back on when you leave the water.
   - The fins swim you faster.
   - Under the sea your rider folds the arms and swims with the fins, bubbles rise from the regulator, and you hear the breathing.
   - Six dive sites wait off the shore, each under a striped buoy you can see from the water: Beach Reef, Harbor Bank, Driftwood Shelf, Gull Bank, Lighthouse Reef and The Deep.
+  - The sea bed is pale sand in ripples, with sea grass meadows, broken shell and coral, and reefs of rock, brain coral, staghorn and table coral, tube sponges, sea fans and kelp.
+  - Once you have found the sea city, one of the merfolk visits each reef.
   - With the scuba set in your bag, the world map marks the dive sites with flags.
   - Collect seaweed, sand dollars, sea glass, red coral and old gold coins from the sea bed.
   - Sea gems are their own kinds, not the gem mine's: pearls, aquamarine, sea opals and, only in the deepest places, black pearls.
@@ -1062,8 +1091,9 @@ Use those only for testing a branch.
   - Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   - A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
   - The city's walk-in landmarks keep hours too (the museum 9 AM to 5 PM, the bank 9 to 5, the cinema and concert halls until 11:30 PM, the Equestrian Center from 6 AM), and their every door is shut while they are closed.
-  - Someone works every counter in the city's landmarks while they are open: the Ferris wheel's ticket booth, box offices, ticket windows at the station and the bus depot, the post office and bank windows, reception desks, cafe and snack bars, the market hall stalls and the mall's tills, the Old Town Tavern's bar, the hotel and office tower cafes and bars, the horse market's sale office, coffee counter and auctioneer, and the zoo's ticket booths, 100 clerks in 37 places, each on open floor behind or beside the counter and never inside it, and the station, hospital and police desks are staffed day and night.
+  - Someone works every counter in the city's landmarks while they are open: the Ferris wheel's ticket booth, box offices, ticket windows at the station and the bus depot, the post office and bank windows, reception desks, cafe and snack bars, the market hall stalls and the mall's tills, the Old Town Tavern's bar, the hotel and office tower cafes and bars, the horse market's sale office, coffee counter and auctioneer, and the zoo's ticket booths, 125 clerks in 39 places, each on open floor behind or beside the counter and never inside it, and the station, hospital and police desks are staffed day and night.
   - The station, bus terminal, hospital, police and fire stations, hotel, apartments, parking garage, plazas and the horse barns never close.
+  - Clerks dress for their job: uniforms at the police station, office clothes at the bank, hotel and halls, and a neat shirt or jacket at every shop and ticket window.
   - Shopkeepers arrive a quarter hour before their shop opens and leave a quarter hour after it closes, and anyone inside at closing time can still walk out.
   - Nobody is ever called away while you can see them: a show host who is still standing or walking off after their hours still counts as there, and only once they have gone out of sight does the show say they have gone home.
   - The show hosts keep the show grounds' hours, in before 8 AM and out after 8 PM, so a show is never open while its host has gone home, and on a championship or Grand Final day they are there from an hour before it opens.
@@ -1074,7 +1104,7 @@ Use those only for testing a branch.
   - **Gary's Tack Shop:** saddles, bridles, pads, halter, a soft brush, and four show sets you ride in from the bag (jumping: wider clean-jump window; barrel: quicker turns; dressage: +3 test points; racing: 5% faster gallop); for gems, the champion show set with all four.
   - **Mark's Equipment:** repair supplies, mower, pickaxe, hatchet, scuba set, practice jumps and practice barrels for the practice arena, barn yard lights, comfort stall mats, automatic waterers, auto-care machine, truck and trailer; for gems, a diamond pickaxe.
   - **Frank's Garden Center:** well over a hundred things in sections: seeds for 61 kinds of vegetables, fruit, herbs, flowers and horse feed, half-grown starter plants, fresh vegetables and fruit, carrots for horses, a watering can, a rake, growing aids and hay bales; for gems, an everbloom pack.
-    - His shelves, tables, windows and porch are stocked with the same plants: potted herbs and flowers, vegetable starters, crates of vegetables, racks of seed packets, and pumpkins and watermelons on a pallet.
+    - His shelves, tables, windows and porch are stocked with the same plants: potted herbs and flowers (lavender, roses, lilies and more), vegetable starters, crates of vegetables, racks of seed packets, and pumpkins and watermelons on a pallet.
   - **Ray's Clothing**, **Rosa's Horse Sales** and **Juan's Breeding Barn** (see Rider and Horses).
   - In the city and the villages: Nora's Clothing, Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, the City Horse Market, Greta's General Store and Diego's Trading Post;
     the eleven small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, Tess's General Store and Milo's Cafe in Sagebrush, and Hal's Fish Market and Opal's General Store in Westport).
@@ -1171,7 +1201,7 @@ Use those only for testing a branch.
 - Realistic people built from MakeHuman (CC0) and Microsoft Rocketbox (MIT) models: your rider (slim, tapered fingers with knuckles and nails;
   - soft brown brows, light lashes and a natural inner lip when she smiles or speaks),
   - seven town shopkeepers, the city's shopkeepers, the twenty in the small towns (Hank, Hazel, Walt, Dot, Ruth, Amos, Earl, Lou, Pearl, Marge, Nell, Otis, Clem, Rhea, Ada, Wes, Tess, Milo, Hal and Opal) and Greta and Diego in the villages, all behind their counters during shop hours, neighbor-farm owners Heather, Arianna and Liz, show hosts (Bob, Abby, Hilary, Olivia),
-  - four stablehands, townsfolk, children, city pedestrians and three merfolk (Marina, Nereus and Coralyn) in the sea city.
+  - four stablehands, townsfolk, children, city pedestrians and 18 merfolk: twelve in the sea city and six at the dive reefs, eight bodies in different hair, tops and tails.
 - People walk, idle and talk with natural hands and feet on the ground.
   - Each person has a walk of their own (usual, stroll or brisk), and standing still they stand easy, shifting their weight and turning a little now and then.
   - Nobody tilts or bobs their head or waves their hands about: in conversation they stand calmly and face each other, and the same holds for clerks, city walkers, travelers, the theater company and the people at work in the city.
@@ -1304,6 +1334,22 @@ Use those only for testing a branch.
   - Gwen's Gifts sets its gifts out on round white three-tier display stands with gold edges, with wrapped gift boxes in colored paper and ribbon bows among the vases, bowls and candles, on an oak plank floor under rose walls.
   - Gwen's Gifts sells gift tins of horse treats, sugar cubes and apples and keepsakes (a brass horse figurine, a framed horse print, a city snow globe, a wind chime and a candle),
   - Ben's Books sells four books and Jade's Jewelers sells a horseshoe pendant and a horse-head brooch, all kept in the bag's Keepsakes.
+  - All 20 shops and the three food counters of Westgate Mall sell things: walk in and press Shop (open 9 AM to 9 PM, like the mall).
+    - The Saddlery has five things for horses that no other shop has.
+      - The endurance trail set makes your horse hungry and thirsty half as fast on a ride.
+      - The all-round show set gives half of every show set's lift.
+      - Trail hoof boots make every gallop 3% faster, a fly bonnet makes your horse a little calmer as you ride, and a fleece stable rug keeps stalled horses from getting hungry as fast.
+    - Boots, Shirts, Jeans and Hats open the clothes screen with just that kind of clothes.
+    - Toys, Phones, Sports, Candles, Tea, Photo, Art, Music, Optics, Sweets and Cards sell 24 new keepsakes and treats, from a guitar to a rocking horse, each with its own picture.
+    - Treats, Books, Gifts and Cafe sell what the city's own shops of that kind do, and the food court serves pizza, tacos, noodles and salad.
+  - The Lantern District's eight shops sell things: walk in and press Shop (open 10 AM to 10 PM).
+    - Paper and lotus lanterns, jasmine tea, noodles and dumplings, lantern tales and an ink print of a horse, herbs for the garden, blue bowls and clay ponies, honey cakes and sweet buns, and floating candles.
+  - The Market Hall's ten stalls and its café sell what they show: fruit and vegetables, flowers and flower seeds, cheese, bread, fish, honey, eggs, spices and herb seeds, and grilled sausages.
+  - The department store sells perfume, jewelry and gifts, and its clothes, shoes and hats open the clothes screen.
+    - Its tea room at the back serves jasmine tea, iced tea, pie and honey cakes.
+  - The city's cafés, snack bars and stands sell too, in the hours of the place they are in.
+    - The Old Horseshoe tavern, the Park Café, the Arena Café, the cinema, the ice rink's cocoa stand, the pool, the Sports Center, the bus terminal and the tower lobbies serve food and drinks that give you energy.
+    - The TV Tower, the station newsstand and the City Museum sell souvenirs, books and a real ammonite fossil.
   - Nora's Clothing hangs its stock on double chrome rails of shirts, coats and jeans between low display tables, with dress forms in smooth wool, plaid and leather dresses on round oak plinths by the windows, on a pale stone floor.
   - Leo's Diner has red leather booths with chrome-edged tables on a checkered floor, and chrome stools along the counter.
   - Vera's Vet Clinic is a city clinic and pharmacy, with white steel shelving bays of medicines, stainless exam tables with stools and a waiting row of benches by the windows.
@@ -1350,6 +1396,7 @@ Use those only for testing a branch.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
   - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.
+    - She has lain there a long time: weed hangs from her sides, coral, sponges and sea fans grow on her, and her gold trim has tarnished.
     - Swim in through the break or the hole in her side and explore the cargo hold, the decks, the captain's cabin and the bow store.
     - Collect coins and gems that go straight into your purse from treasure chests and loose piles.
     - Salvage boards (for repairs), ship's brass, old china and silk to sell in town.
@@ -1371,6 +1418,7 @@ Use those only for testing a branch.
   - You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **The edge of the world:** steep, rocky mountains close off the land on every side, so it no longer ends at bare ground against the sky.
   - They match the country behind them: snow-covered by the snowfields and the high northern peaks, red rock by the desert and the canyons, and gray rock with green elsewhere.
+  - Leafy trees keep off the cliffs, and pines grow in the snow, here and across the snow country.
   - They leave the open sea and the river's mouth open.
   - A warning, "Edge of the world ahead.
     Turn back soon.", shows when you head for the edge on foot, on horseback, swimming or in the truck.

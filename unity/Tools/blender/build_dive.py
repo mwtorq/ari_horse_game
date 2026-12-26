@@ -113,6 +113,18 @@ def textures():
     cup = np.clip(np.hypot(cu, cv) * 2.1, 0, 1) ** 2
     save("dive_reef_diff", mix((0.56, 0.51, 0.45), (0.97, 0.93, 0.86), np.clip(cup * 0.75 + f * 0.35, 0, 1)))
     save("dive_reef_nor", normal_of(cup + g * 0.2, 2.2))
+    # brain coral: long winding grooves between pale ridges
+    # (white noise with all but one band of wavelengths taken out: that leaves winding ridges of one width)
+    fx, fy = np.meshgrid(np.fft.fftfreq(n) * n, np.fft.fftfreq(n) * n)
+    band = np.exp(-((np.hypot(fx, fy) - 26) / 3.0) ** 2)
+    maze = np.fft.ifft2(np.fft.fft2(np.random.default_rng(61).standard_normal((n, n))) * band).real
+    maze = 0.5 + 0.5 * np.tanh(maze / maze.std() * 1.6)
+    save("dive_brain_diff", mix((0.50, 0.45, 0.37), (0.94, 0.88, 0.77), np.clip(maze * 0.85 + g * 0.2, 0, 1)))
+    save("dive_brain_nor", normal_of(maze * 1.2 + g * 0.2, 2.6))
+    # sponge: soft walls with pits of all sizes
+    pits = np.clip(field(n, 22, 71, 2) * 1.5 - 0.35, 0, 1) * 0.6 + field(n, 60, 72, 2) * 0.4
+    save("dive_sponge_diff", mix((0.45, 0.38, 0.32), (0.95, 0.90, 0.82), pits))
+    save("dive_sponge_nor", normal_of(pits, 2.4))
     # sand dollar: bone white disc with the five petals (planar map, center 0.5)
     x, y = u - 0.5, v - 0.5
     r, th = np.hypot(x, y) * 2, np.arctan2(y, x)
@@ -179,6 +191,11 @@ def materials():
     spec("dive_reef_ochre", "dive_reef_diff", "dive_reef_nor", (0.86, 0.62, 0.32), 0.12, emit=0.10)
     spec("dive_reef_violet", "dive_reef_diff", "dive_reef_nor", (0.56, 0.47, 0.50), 0.12, emit=0.08)
     spec("dive_reef_rose", "dive_reef_diff", "dive_reef_nor", (0.92, 0.45, 0.42), 0.12, emit=0.18)
+    spec("dive_brain", "dive_brain_diff", "dive_brain_nor", (0.78, 0.66, 0.44), 0.12, emit=0.08)
+    spec("dive_brain_green", "dive_brain_diff", "dive_brain_nor", (0.52, 0.64, 0.40), 0.12, emit=0.08)
+    spec("dive_sponge", "dive_sponge_diff", "dive_sponge_nor", (0.86, 0.50, 0.24), 0.08, emit=0.16, cull="off")
+    spec("dive_fan", "dive_redcoral_diff", color=(0.80, 0.42, 0.95), smooth=0.2, emit=0.20, cull="off")
+    spec("dive_grass", "dive_weed_diff", color=(0.75, 0.82, 0.55), smooth=0.25, cull="off", emit=0.04)
     spec("dive_kelp", "dive_weed_diff", color=(1.45, 0.92, 0.42), smooth=0.3, cull="off", emit=0.05)
     spec("dive_stipe", color=(0.30, 0.27, 0.10), smooth=0.3)
     spec("dive_dollar", "dive_dollar_diff", smooth=0.1)
@@ -242,10 +259,10 @@ def grid(bm, P, UV, wrap=False):
     return V
 
 
-def rock(name, r, seed, squash=0.55, material="dive_rock"):
+def rock(name, r, seed, squash=0.55, material="dive_rock", detail=3):
     bm = bmesh.new()
     bm.loops.layers.uv.verify()
-    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r, calc_uvs=True)
+    bmesh.ops.create_icosphere(bm, subdivisions=detail, radius=r, calc_uvs=True)
     off = Vector((seed * 3.1, seed * 1.7, 0))
     for v in bm.verts:
         d = v.co.normalized()
@@ -392,7 +409,7 @@ def braincoral():
                 f = bm.faces.new((V[i][j], V[i][m], V[i + 1][m], V[i + 1][j]))
                 for l, (a, b) in zip(f.loops, ((i, j), (i, m), (i + 1, m), (i + 1, j))):
                     l[uv].uv = UV[a][b]
-        parts.append(obj("dome", bm, "dive_reef_rose" if k != 1 else "dive_reef_ochre"))
+        parts.append(obj("dome", bm, "dive_brain" if k != 1 else "dive_brain_green"))
     return join(parts, "DiveBrainCoral")
 
 
@@ -640,6 +657,98 @@ def rope():
     return join([obj("rope", bm, "dive_rope")], "DiveRope")
 
 
+def seagrass():
+    """A round patch of sea grass, thin at its edge, up to 45 cm tall."""
+    r = random.Random(71)
+    bm = bmesh.new()
+    for k in range(150):
+        a, d = r.uniform(0, math.tau), 0.95 * math.sqrt(r.random())
+        H, w = r.uniform(0.20, 0.45) * (1.1 - 0.5 * d), r.uniform(0.006, 0.011)
+        yaw, lean = r.uniform(0, math.tau), Vector((0.5 + r.uniform(-0.3, 0.3), 0.2 + r.uniform(-0.3, 0.3), 0))
+        side = Vector((math.cos(yaw), math.sin(yaw), 0)) * w
+        P, UV = [], []
+        for i in range(4):
+            t = i / 3
+            c = Vector((math.cos(a) * d, math.sin(a) * d, -0.03)) + lean * H * 0.7 * t * t + Vector((0, 0, H * (t - 0.12 * t * t)))
+            s = side * (1 - 0.75 * t * t)
+            P.append([c - s, c + s])
+            UV.append([(0.3, t), (0.7, t)])
+        grid(bm, P, UV)
+    return join([obj("grass", bm, "dive_grass")], "DiveSeaGrass")
+
+
+def rubble():
+    """Broken coral, pebbles and shell on the sand."""
+    r = random.Random(81)
+    parts = []
+    for k in range(16):
+        a, d = r.uniform(0, math.tau), 0.85 * r.random() ** 0.7
+        at = (math.cos(a) * d, math.sin(a) * d, 0.0)
+        if k % 3 == 0:                                    # a broken branch
+            bm = bmesh.new()
+            q, L = r.uniform(0.010, 0.020), r.uniform(0.10, 0.22)
+            grid(bm, [[(x * L - L / 2, math.cos(j / 6 * math.tau) * q * s, math.sin(j / 6 * math.tau) * q * s + 0.03 * x * x) for j in range(6)] for x, s in ((0, 0.3), (0.05, 1), (0.5, 0.9), (0.95, 0.8), (1, 0.2))],
+                 [[(j / 6, x) for j in range(6)] for x in (0, 0.05, 0.5, 0.95, 1)], wrap=True)
+            parts.append(put(obj("twig", bm, "dive_reef_ochre"), (at[0], at[1], q * 0.7), (0, 0, a * 3)))
+        elif k % 3 == 1:
+            bm = bmesh.new()                               # half a clam shell, ribbed
+            q = r.uniform(0.022, 0.045)
+            P = [[(math.cos(j / 12 * math.pi - 0.0) * q * t, math.sin(j / 12 * math.pi) * q * 1.15 * t, q * 0.45 * (1 - t * t) + 0.0015 * (j % 2) * t) for j in range(13)] for t in (0.05, 0.4, 0.75, 1.0)]
+            grid(bm, P, [[(j / 12, t) for j in range(13)] for t in (0.05, 0.4, 0.75, 1.0)])
+            parts.append(put(obj("clam", bm, "dive_shell"), at, (0, 0, a * 5)))
+        else:
+            q = r.uniform(0.03, 0.08)
+            parts.append(put(rock("pebble", q, 40 + k, 0.6, detail=2), (at[0], at[1], q * 0.12)))
+    return join(parts, "DiveRubble")
+
+
+def sponge():
+    """Tube sponges: hollow pipes of different heights from one foot."""
+    r = random.Random(91)
+    parts = []
+    for k in range(7):
+        a = k * 2.4
+        x, y, H, q = math.cos(a) * 0.07 * math.sqrt(k), math.sin(a) * 0.07 * math.sqrt(k), r.uniform(0.28, 0.62), r.uniform(0.045, 0.065)
+        lean = Vector((math.cos(a), math.sin(a), 0)) * r.uniform(0.05, 0.16)
+        P, UV = [], []
+        for h, s in ((-0.05, 0.7), (0.15, 0.85), (0.5, 1.0), (0.85, 1.12), (0.97, 1.10), (1.0, 0.95), (0.96, 0.78), (0.6, 0.6)):
+            row = []
+            for j in range(14):
+                b = j / 14 * math.tau
+                e = q * s * (1 + 0.14 * noise.noise(Vector((math.cos(b) * 1.5, math.sin(b) * 1.5, h * 4 + k * 7))))
+                row.append(Vector((x + math.cos(b) * e, y + math.sin(b) * e, h * H)) + lean * h * h)
+            P.append(row)
+            UV.append([(j / 14, h) for j in range(14)])
+        bm = bmesh.new()
+        V = grid(bm, P, UV, wrap=True)
+        bm.faces.new(V[-1])
+        parts.append(obj("tube", bm, "dive_sponge"))
+    return join(parts, "DiveSponge")
+
+
+def seafan():
+    """A sea fan: fine branches in one flat sheet, set across the current."""
+    r = random.Random(97)
+    bm = bmesh.new()
+
+    def limb(x, z, a, length, rad, left):
+        P, UV = [], []
+        for i in range(3):
+            t = i / 2
+            c = Vector((x + math.sin(a) * length * t, 0.02 * math.sin((x + z) * 9), z + math.cos(a) * length * t))
+            q = rad * (1 - 0.35 * t)
+            s = Vector((math.cos(a), 0, -math.sin(a)))
+            P.append([c + (s * math.cos(j / 3 * math.tau) + Vector((0, 1, 0)) * math.sin(j / 3 * math.tau) * 0.7) * q for j in range(3)])
+            UV.append([(j / 3, t) for j in range(3)])
+        grid(bm, P, UV, wrap=True)
+        if left:
+            ex, ez = x + math.sin(a) * length * 0.97, z + math.cos(a) * length * 0.97
+            for da in ((-0.42, 0.10, 0.50) if left > 2 else (-0.34, 0.34)):
+                limb(ex, ez, a + da + r.uniform(-0.12, 0.12), length * r.uniform(0.74, 0.92), rad * 0.66, left - 1)
+    limb(0, -0.04, 0.0, 0.18, 0.020, 5)
+    return join([obj("fan", bm, "dive_fan"), rock("foot", 0.11, 12)], "DiveSeaFan")
+
+
 def export(o):
     bpy.ops.object.select_all(action='DESELECT')
     o.select_set(True)
@@ -692,7 +801,7 @@ BUOY = buoy()
 for _, o in ITEMS:
     export(o)
 export(BUOY)
-REEF = [kelp("DiveKelp1", 5), kelp("DiveKelp2", 9), staghorn(), braincoral(), tablecoral()]
+REEF = [kelp("DiveKelp1", 5), kelp("DiveKelp2", 9), staghorn(), braincoral(), tablecoral(), seagrass(), rubble(), sponge(), seafan()]
 for q in REEF:
     export(q)
 ROPE = rope()
@@ -720,7 +829,7 @@ if ICONS or PREVIEW:
             o.location = ((k % 5 - 2) * 0.95, -(k // 5) * 1.0, 0)
         BUOY.location = (2.75, 0.5, 0.3)
         for k, q in enumerate(REEF):
-            q.location = ((k - 1.5) * 2.2, 5.0 if k < 2 else 2.4, 0)
+            q.location = ((k - 1.5) * 2.2, 5.0 if k < 2 else 2.4, 0) if k < 5 else ((k - 6.5) * 1.5, 30.0, 0)
         BUOY.scale = (0.7, 0.7, 0.7)
         bm = bmesh.new()
         bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=6)
@@ -735,4 +844,9 @@ if ICONS or PREVIEW:
         bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = 1400, 800
         look(cam, (0.3, -5.0, 3.0), (0.3, -0.3, 0.25), 36)
         bpy.context.scene.render.filepath = PREVIEW
+        bpy.ops.render.render(write_still=True)
+        g.location = (0, 30, 0)                            # and the small reef life, closer
+        REEF[3].location = (1.4, 31.2, 0)
+        look(cam, (0.0, 25.6, 1.9), (0.0, 30.2, 0.25), 36)
+        bpy.context.scene.render.filepath = PREVIEW[:-4] + "-reef.png"
         bpy.ops.render.render(write_still=True)
