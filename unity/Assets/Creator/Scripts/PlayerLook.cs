@@ -120,7 +120,7 @@ namespace Creator
                 }
                 Player.riderFigure = want.transform;
                 Player.riderAnchor = want.transform.Find("SeatAnchor");
-                if (Player.Riding) Player.SeatRider(Player.Mount);
+                if (Player.Riding) Player.SeatRider(Player.Mount);      // on foot, RanchPlayer stands the new figure up itself
             }
             var app = want.GetComponent<RiderAppearance>();
             if (app == null) return;

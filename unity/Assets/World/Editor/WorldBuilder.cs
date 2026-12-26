@@ -18,7 +18,7 @@ namespace World.EditorTools
     /// Called by RanchSceneBuilder through reflection after the ranch is built and before the scene is saved.
     /// Unity space: +X east, +Z north, sea level y = 0.
     /// </summary>
-    public static class WorldBuilder
+    public static partial class WorldBuilder
     {
         const string Root = "Assets/World";
         const string Gen = Root + "/Generated";
@@ -91,8 +91,11 @@ namespace World.EditorTools
             AssetDatabase.CreateFolder(Gen, "Prefabs");
 
             hq = DecodeHeights(Inflate(Data + "/height.bin"));
+            SoftenCorner();
             byte[] splat = Inflate(Data + "/splat.bin");
-            float[] trees = ToFloats(Inflate(Data + "/trees.bin")).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
+            RaiseRim(splat);
+            float[] trees = WorldTown.ClearTrees(ToFloats(Inflate(Data + "/trees.bin"))).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
+            trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
             var layers = meta.layers.Select(MakeLayer).ToArray();
             var protos = meta.protos.Select(MakeTreePrefab).ToArray();
 
@@ -131,8 +134,12 @@ namespace World.EditorTools
             grassGrower = AddGrass(holder);
             BuildWater(holder);
             BuildEdges(holder);
+            try { BuildBluffs(holder); }                                // rock faces round the city (B1556)
+            catch (Exception e) { Debug.LogError("[World] bluffs FAIL, the city's edge stays plain ground: " + e); }
             try { WorldTown.Build(holder, ranchTerrain); }
             catch (Exception e) { Debug.LogError("[World] town and farms failed, the land is kept without them: " + e); }
+            try { BuildVista(holder, splat, trees, layers); }          // the far world from the Observation Tower (B1520)
+            catch (Exception e) { Debug.LogError("[World] vista FAIL, the tower's far view is left out: " + e); }
             AssetDatabase.SaveAssets();
             Debug.Log($"[World] {made} tiles, {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
 
@@ -140,6 +147,7 @@ namespace World.EditorTools
             TryShot(() => FarTripCheck());
             TryShot(() => CaveWalkCheck());
             TryShot(() => EnterCheck());
+            TryShot(() => LiftCheck());
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
             else RunShots(shots);
             _ = scene;
@@ -174,6 +182,8 @@ namespace World.EditorTools
             TryShot(() => NightShots(shots));
             Reopen();
             TryShot(() => WinterPondShots(shots));
+            Reopen();
+            TryShot(() => TowerShots(shots));
         }
 
         /// <summary>The world stills, once the scene is saved at <paramref name="scenePath"/>. Leaves that scene
@@ -216,6 +226,92 @@ namespace World.EditorTools
                 .FirstOrDefault(t => !t.name.StartsWith("World Tile", StringComparison.Ordinal) && t.GetComponentInParent<WorldGrass>() == null);
             Debug.Log("[World] scene opened again for the next stills");
         }
+
+        // ------------------------------------------------------------------ the world's rim
+        /// <summary>Raises a wall of steep rocky mountains along the last 85 to 135 m of land on every side, so the world ends
+        /// at mountains instead of bare ground against the sky (user, Dec 25: "Edge of game world.  Some sort of
+        /// warning needed."; B1553). The foot wanders in and out and the ridge goes up and down. It fades out at the
+        /// open sea, leaves a gap where a river runs in, and skips the city, which has its own mountains.</summary>
+        static void RaiseRim(byte[] splat)
+        {
+            float d = meta.tile / (meta.heightRes - 1);
+            int band = Mathf.CeilToInt(140f / d);
+            // river points near the edge, to keep their beds open
+            var rivers = new List<Vector2>();
+            try
+            {
+                var file = JsonUtility.FromJson<RimFile>(File.ReadAllText(Path.GetFullPath(Data + "/props.json")));
+                if (file != null && file.rivers != null)
+                    foreach (var line in file.rivers)
+                        for (int i = 0; line.flat != null && i + 3 < line.flat.Length; i += 4)
+                            if (Mathf.Max(Mathf.Abs(line.flat[i]), Mathf.Abs(line.flat[i + 2])) > meta.half - 200f)
+                                rivers.Add(new Vector2(line.flat[i], line.flat[i + 2]));
+            }
+            catch (Exception e) { Debug.LogWarning("[World] rim: no rivers read: " + e.Message); }
+
+            var rise = new Dictionary<int, float>();                // height sample -> how far up the slope it is, 0 to 1
+            float top = 0f;
+            for (int r = 0; r < N; r++)
+            {
+                bool rowEdge = r < band || r >= N - band;
+                for (int c = 0; c < N; c++)
+                {
+                    if (!rowEdge && c == band) c = N - band;        // the middle of the row is far from the edge
+                    float edge = Mathf.Min(Mathf.Min(r, N - 1 - r), Mathf.Min(c, N - 1 - c)) * d;
+                    float x = -meta.half + c * d, z = -meta.half + r * d;
+                    float foot = 85f + 50f * Mathf.PerlinNoise(x * 0.012f + 311.3f, z * 0.012f + 97.7f);
+                    if (edge >= foot) continue;
+                    float keep = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, 14f, H(r, c) - meta.seaLevel));
+                    float city = Mathf.Max(2400f - x, 2350f - z);   // meters outside the city's corner
+                    keep *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 150f, city));
+                    foreach (var p in rivers)
+                    {
+                        if (keep <= 0f) break;
+                        float away = Vector2.Distance(p, new Vector2(x, z));
+                        if (away < 50f) keep = Mathf.Min(keep, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(14f, 50f, away)));
+                    }
+                    if (keep <= 0f) continue;
+                    float t = 1f - edge / foot;
+                    float up = t * t * (3f - 2f * t);
+                    float tall = 85f + 60f * Mathf.PerlinNoise(x * 0.006f + 41.9f, z * 0.006f + 233.1f);
+                    float crag = (Mathf.PerlinNoise(x * 0.045f + 17.7f, z * 0.045f + 5.3f) - 0.5f) * 34f
+                               + (Mathf.PerlinNoise(x * 0.13f + 71.1f, z * 0.13f + 29.9f) - 0.5f) * 9f;
+                    float add = Mathf.Max(0f, up * (tall + crag)) * keep;
+                    top = Mathf.Max(top, add);
+                    int i = r * N + c;
+                    hq[i] = (ushort)Mathf.Clamp(hq[i] + Mathf.RoundToInt(add / meta.heightScale * 65535f), 0, 65535);
+                    rise[i] = t * keep;
+                }
+            }
+
+            // bare rock on the steep part, over whatever ground is there
+            int L = meta.layers.Length, gray = Array.IndexOf(meta.layers, "rock"), red = Array.IndexOf(meta.layers, "redrock"), white = Array.IndexOf(meta.layers, "snow"), S = meta.tiles * meta.splatRes;
+            if (gray >= 0)
+                for (int r = 0; r < S; r++)
+                {
+                    int hr = Mathf.Min(N - 1, Mathf.RoundToInt((r + 0.5f) / S * (N - 1)));
+                    bool rowEdge = hr < band || hr >= N - band;
+                    for (int c = 0; c < S; c++)
+                    {
+                        int hc = Mathf.Min(N - 1, Mathf.RoundToInt((c + 0.5f) / S * (N - 1)));
+                        if (!rowEdge && hc >= band && hc < N - band) continue;
+                        if (!rise.TryGetValue(hr * N + hc, out float t)) continue;
+                        float patch = Mathf.PerlinNoise(hc * 0.11f + 13.1f, hr * 0.11f + 57.7f);
+                        float w = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.4f, t)) * Mathf.Lerp(0.45f, 1f, patch);
+                        int g = (r * S + c) * L;
+                        float sum = 0f;
+                        for (int k = 0; k < L; k++) sum += splat[g + k];
+                        int rock = red >= 0 && splat[g + red] > sum * 0.3f ? red : gray;      // red cliffs in the red rock country
+                        if (white >= 0) w *= 1f - 0.5f * Mathf.Clamp01(splat[g + white] / Mathf.Max(1f, sum));     // snowy crags in the snow
+                        for (int k = 0; k < L; k++)
+                            splat[g + k] = (byte)Mathf.Clamp(Mathf.RoundToInt(splat[g + k] * (1f - w) + (k == rock ? sum * w : 0f)), 0, 255);
+                    }
+                }
+            Debug.Log($"[World] rim: mountains up to {top:F0} m over {rise.Count} height samples round the edge, {rivers.Count} river points kept open");
+        }
+
+        [Serializable] class RimLine { public float[] flat; }
+        [Serializable] class RimFile { public RimLine[] rivers; }
 
         // ------------------------------------------------------------------ data
         static byte[] Inflate(string assetPath)
@@ -591,8 +687,9 @@ namespace World.EditorTools
 
         static void BuildEdges(Transform holder)
         {
-            // Invisible walls at the map edge, so riders cannot leave the land.
-            float h = meta.half, tall = 1200f;
+            // Invisible walls up in the rim's mountains, 5 m past where a rider or a walker is turned back (B1553), so
+            // nothing else, such as the truck, leaves the land either.
+            float h = global::Ranch.RanchHorse.WorldEdge + 5f, tall = 1200f;
             var edges = new GameObject("World Edge").transform;
             edges.SetParent(holder, false);
             void Wall(string name, Vector3 c, Vector3 size)
@@ -765,6 +862,18 @@ namespace World.EditorTools
                     ("world-city-skyline", new Vector2(2750.0f, 2650.0f), new Vector2(3450.0f, 3350.0f), 25.0f),
                     ("world-city-theater", new Vector2(3590.0f, 3338.0f), new Vector2(3598.0f, 3276.0f), 2.0f),
                     ("world-city-equestrian", new Vector2(2985.0f, 3519.0f), new Vector2(2895.0f, 3609.0f), 12.0f),
+                    ("world-city-equestrian-stable", new Vector2(2877.0f, 3587.0f), new Vector2(2859.0f, 3609.0f), 2.0f),   // B1549: the Dutch doors
+                    ("world-city-equestrian-door", new Vector2(2897.0f, 3603.0f), new Vector2(2894.0f, 3623.0f), 2.0f),   // and the porch over the arena door
+                    ("world-city-garden", new Vector2(3894.0f, 3757.0f), new Vector2(3894.0f, 3790.0f), 3.2f),   // B1555: the Botanic Garden
+                    ("world-city-garden-palms", new Vector2(3894.0f, 3784.8f), new Vector2(3894.0f, 3800.0f), 2.8f),
+                    ("world-city-monument", new Vector2(3827.0f, 3376.0f), new Vector2(3820.0f, 3350.0f), 1.8f),
+                    ("world-city-aquarium", new Vector2(3951.0f, 3675.0f), new Vector2(3966.0f, 3700.0f), 2.2f),   // B1557: the seal pool and the wave front
+                    ("world-city-concert-hall", new Vector2(3716.0f, 3387.0f), new Vector2(3744.0f, 3414.0f), 2.2f),
+                    ("world-city-sports-center", new Vector2(4207.0f, 3141.0f), new Vector2(4223.0f, 3080.0f), 3.0f),
+                    ("world-city-hospital", new Vector2(3760.0f, 3016.0f), new Vector2(3750.0f, 2986.0f), 4.0f),   // B1558: four landmarks from the street
+                    ("world-city-science-center", new Vector2(4172.0f, 3684.0f), new Vector2(4187.0f, 3708.0f), 2.4f),
+                    ("world-city-fire-station", new Vector2(3220.0f, 3464.0f), new Vector2(3228.0f, 3491.0f), 2.4f),
+                    ("world-city-art-gallery", new Vector2(3878.0f, 3538.0f), new Vector2(3894.0f, 3562.0f), 2.4f),
                     ("world-city-liberty-tower", new Vector2(3413.0f, 3475.0f), new Vector2(3376.0f, 3350.0f), 28.0f),
                     ("world-city-zoo", new Vector2(2673.0f, 3795.0f), new Vector2(2673.0f, 3905.0f), 14.0f),
                     ("world-city-horse-plaza", new Vector2(3154.0f, 3105.0f), new Vector2(3154.0f, 3054.0f), 2.0f),
@@ -938,6 +1047,16 @@ namespace World.EditorTools
                     ("world-coast", new Vector2(-1000f, 350f), new Vector2(-1500f, 900f), 6f),
                     ("world-desert", new Vector2(-2930.0f, -3140.0f), new Vector2(-2750.0f, -2950.0f), 2.5f),
                     ("world-tundra", new Vector2(2400.0f, -2400.0f), new Vector2(3200.0f, -3200.0f), 1.7f),
+                    // the edge of the world (B1553): snow, desert, green country and the coast
+                    ("world-edge-south", new Vector2(3000f, -4290f), new Vector2(3030f, -4500f), 2.6f),
+                    ("world-edge-snow", new Vector2(400f, 4300f), new Vector2(420f, 4500f), 2.6f),
+                    ("world-edge-tundra", new Vector2(4300f, -2120f), new Vector2(4500f, -2130f), 2.6f),
+                    ("world-edge-redrock", new Vector2(620f, -4325f), new Vector2(640f, -4500f), 2.6f),
+                    ("world-edge-desert", new Vector2(-4080f, -4300f), new Vector2(-4100f, -4500f), 2.6f),
+                    ("world-edge-east", new Vector2(4270f, 1740f), new Vector2(4500f, 1750f), 2.6f),
+                    ("world-edge-west", new Vector2(-4300f, -140f), new Vector2(-4500f, -120f), 2.6f),
+                    ("world-edge-coast", new Vector2(-4300f, 3480f), new Vector2(-4500f, 3520f), 2.6f),
+                    ("world-edge-air", new Vector2(2700f, -3900f), new Vector2(3100f, -4500f), 90f),
                     ("world-beach", new Vector2(-1607.1f, 1927.1f), new Vector2(-1723.9f, 1953.8f), 1.9f),
                     ("world-beach-pier", new Vector2(-1667.2f, 1900.1f), new Vector2(-1676.1f, 1985.3f), 1.8f),
                     ("world-beach-shore", new Vector2(-1676.3f, 2026.0f), new Vector2(-1678.3f, 1936.9f), 1.8f),

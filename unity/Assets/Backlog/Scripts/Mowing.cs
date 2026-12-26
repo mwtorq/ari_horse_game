@@ -236,18 +236,18 @@ namespace Backlog
 
         void PlaceMower()
         {
-            Vector3 fwd = transform.forward;
-            if (player.view != null) fwd = player.view.forward;
+            Vector3 fwd = player.transform.forward;      // the way you face, not the camera (B1526)
             fwd.y = 0f;
             if (fwd.sqrMagnitude < 0.01f) fwd = transform.forward;
             fwd.Normalize();
-            Vector3 at = transform.position + fwd * 1.05f;
+            Vector3 at = transform.position + fwd * 1.4f;
             float ground = transform.position.y - 0.9f;
             if (Physics.Raycast(at + Vector3.up * 1.5f, Vector3.down, out var hit, 4f, ~0, QueryTriggerInteraction.Ignore)
                 && hit.collider.GetComponentInParent<RanchPlayer>() == null)
                 ground = hit.point.y;
             else ground = terrain.SampleHeight(at) + terrain.transform.position.y;
             mower.SetPositionAndRotation(new Vector3(at.x, ground, at.z), Quaternion.LookRotation(fwd, Vector3.up));
+            player.HoldAt(mower.TransformPoint(new Vector3(-0.21f, 1.02f, -1.02f)), mower.TransformPoint(new Vector3(0.21f, 1.02f, -1.02f)));
         }
 
         void StartMowing()

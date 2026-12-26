@@ -89,11 +89,15 @@ namespace Rider
         void Find(Vector3 eye)
         {
             headCount = 0;
-            var rider = GetComponentInChildren<Animator>();
+            // The player's figure stands on its own, on foot and in the saddle, not under the player object.
+            var player = GetComponent<RanchPlayer>();
+            if (player == null) player = FindFirstObjectByType<RanchPlayer>();
+            var figure = player != null && player.riderFigure != null && player.riderFigure.gameObject.activeInHierarchy ? player.riderFigure : null;
+            var rider = figure != null ? figure.GetComponentInChildren<Animator>() : GetComponentInChildren<Animator>();
             Transform rh = null;
             if (rider != null && rider.isHuman) rh = rider.GetBoneTransform(HumanBodyBones.Head);
             if (rh == null) rh = HeadBone(transform, null);
-            if (rh != null && (rh.position - eye).sqrMagnitude < Near * Near) Add(rh, transform, false);
+            if (rh != null && (rh.position - eye).sqrMagnitude < Near * Near) Add(rh, figure != null ? figure : transform, false);
             var horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None);
             System.Array.Sort(horses, (a, b) => (a.transform.position - eye).sqrMagnitude.CompareTo((b.transform.position - eye).sqrMagnitude));
             foreach (var h in horses)

@@ -260,8 +260,38 @@ namespace People.EditorTools
                 m.SetOverrideTag("RenderType", "Transparent");
                 m.renderQueue = (int)RenderQueue.Transparent;
             }
+            // The named townsfolk's hair takes its own matte strand shader (B1475), in the classic and the bright style.
+            var flow = s.model.StartsWith("Townsfolk_") && s.name.EndsWith("_Hair") && baseMap != null ? Tex(baseMap.Replace("_col.png", "_flow.png")) : null;
+            if (flow != null) StrandHair(m, flow);
             AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{assetName}.mat");
             return m;
+        }
+
+        /// <summary>The townsfolk's hair materials as they were on URP Lit (for the before/after stills only).</summary>
+        public static readonly Dictionary<Material, Material> HairOnLit = new Dictionary<Material, Material>();
+
+        static void StrandHair(Material m, Texture2D flow)
+        {
+            var sh = AssetDatabase.LoadAssetAtPath<Shader>(Art + "/Hair.shader");
+            if (sh == null || ShaderUtil.ShaderHasError(sh))
+            {
+                // Say why, and keep the hair on Lit: people without the new hair are better than no people.
+                string why = "";
+                if (sh != null)
+                    foreach (var e in ShaderUtil.GetShaderMessages(sh)) why += $"\n  {e.severity} {e.file}({e.line}): {e.message} (on {e.platform})";
+                Debug.LogError($"[People] Hair.shader FAIL on {m.name}: {(sh == null ? "not found" : "does not compile")}{why}");
+                return;
+            }
+            HairOnLit[m] = new Material(m) { hideFlags = HideFlags.HideAndDontSave };
+            WasSmoothness.Remove(m);            // no smoothness on this shader
+            int queue = m.renderQueue;
+            m.shader = sh;                      // same property names as Lit, so color, cutoff and relief carry over
+            m.renderQueue = queue;
+            m.SetTexture("_FlowMap", flow);
+            m.SetFloat("_Sheen", 0.6f);
+            m.SetFloat("_RootDark", 0.35f);
+            m.SetFloat("_BumpScale", 0.8f);
+            m.SetFloat("_LockDepth", 0.25f);
         }
 
         /// <summary>The townsfolk and cityfolk materials made matte by <see cref="Matte"/>, with their old smoothness
@@ -346,7 +376,42 @@ namespace People.EditorTools
             var off = ride.AddTransition(idle);
             off.AddCondition(AnimatorConditionMode.IfNot, 0f, "Riding");
             off.duration = 0.25f; off.hasExitTime = false;
+            OnFootStates(ctrl, sm, idle, tag);
             return ctrl;
+        }
+
+        /// <summary>The player on foot, seen from behind (B1526; driven by Ranch.WalkFigure): Move blends walk, run and
+        /// fast run by Pace (the clips' own ground speeds, measured in Blender, m/s) and plays at MoveRate; ChairSit is
+        /// sitting on a chair or bench. Only while OnFoot or Seated is set, so the creator, the opening, the jobs and
+        /// the travelers, who share this controller, are as before.</summary>
+        static void OnFootStates(AnimatorController ctrl, AnimatorStateMachine sm, AnimatorState idle, string tag)
+        {
+            ctrl.AddParameter("Pace", AnimatorControllerParameterType.Float);
+            ctrl.AddParameter(new AnimatorControllerParameter { name = "MoveRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            ctrl.AddParameter("OnFoot", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter("Seated", AnimatorControllerParameterType.Bool);
+            var tree = new BlendTree { name = "Move", blendType = BlendTreeType.Simple1D, blendParameter = "Pace", useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
+            AssetDatabase.AddObjectToAsset(tree, ctrl);
+            // The three clips step with the same foot at the same point of the cycle, so they blend cleanly.
+            bool girl = tag == "F";
+            tree.AddChild(MH(tag + "_Walk"), girl ? 0.91f : 0.86f);
+            tree.AddChild(MH(tag + "_Run"), girl ? 2.19f : 2.61f);
+            tree.AddChild(MH(tag + "_RunFast"), girl ? 4.27f : 5.79f);
+            var move = sm.AddState("Move"); move.motion = tree;
+            move.speedParameter = "MoveRate"; move.speedParameterActive = true;
+            var go = idle.AddTransition(move);
+            go.AddCondition(AnimatorConditionMode.If, 0f, "OnFoot"); go.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Pace");
+            go.duration = 0.15f; go.hasExitTime = false;
+            var stop = move.AddTransition(idle);
+            stop.AddCondition(AnimatorConditionMode.Less, 0.1f, "Pace"); stop.duration = 0.2f; stop.hasExitTime = false;
+            var leave = move.AddTransition(idle);
+            leave.AddCondition(AnimatorConditionMode.IfNot, 0f, "OnFoot"); leave.duration = 0.1f; leave.hasExitTime = false;
+            var sit = sm.AddState("ChairSit"); sit.motion = MH(tag + "_Sit");
+            var down = sm.AddAnyStateTransition(sit);
+            down.AddCondition(AnimatorConditionMode.If, 0f, "Seated");
+            down.canTransitionToSelf = false; down.duration = 0.35f; down.hasExitTime = false;
+            var up = sit.AddTransition(idle);
+            up.AddCondition(AnimatorConditionMode.IfNot, 0f, "Seated"); up.duration = 0.3f; up.hasExitTime = false;
         }
 
         static readonly Dictionary<string, AnimatorController> npcCtrls = new Dictionary<string, AnimatorController>();

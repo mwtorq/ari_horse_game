@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace World.EditorTools
+{
+    /// <summary>
+    /// Rides the Observation Tower's lift up and down in the finished scene, with a body of the player's size and the
+    /// lookout's own code for the button and the ride (B1520): each end is solid floor with room to stand, each end
+    /// offers the way back, and nobody can walk off the deck. Any failure stops the build.
+    /// </summary>
+    public static partial class WorldBuilder
+    {
+        public static readonly List<string> LiftFailures = new List<string>();
+
+        static void LiftCheck()
+        {
+            LiftFailures.Clear();
+            var look = UnityEngine.Object.FindFirstObjectByType<WorldLookout>(FindObjectsInactive.Include);
+            if (look == null) { LiftFail("there is no lookout in the scene"); return; }
+            Physics.SyncTransforms();
+            var go = new GameObject("Lift Check") { hideFlags = HideFlags.HideAndDontSave };
+            int bearings = 0;
+            try
+            {
+                // the player's own size (RanchPlayer), feet at the origin
+                var body = go.AddComponent<CharacterController>();
+                body.radius = 0.34f;
+                body.height = 1.83f;
+                body.center = new Vector3(0f, 0.915f, 0f);
+                body.stepOffset = 0.35f;
+                body.slopeLimit = 50f;
+                body.skinWidth = 0.04f;
+
+                if (look.LiftAt(look.hallDoor + (look.hallSpot - look.hallDoor).normalized * 2.5f) != 1) LiftFail("no button in front of the lift doors in the ticket hall");
+                Vector3 street = look.hallSpot + Quaternion.Euler(0f, look.hallYaw, 0f) * Vector3.forward * 30f;
+                if (look.LiftAt(street) != 0) LiftFail("the button shows out on the street");
+                look.SetDown(go.transform, body, true);
+                Stands(look, body, "the deck", look.deckSpot, -1);
+
+                // out to the rail from all round the deck
+                for (int a = 0; a < 360; a += 10)
+                {
+                    look.SetDown(go.transform, body, true);
+                    var toward = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
+                    // round the middle to this bearing first, then straight at the rail
+                    Vector3 off = go.transform.position - look.deck;
+                    float turn = Mathf.DeltaAngle(Mathf.Atan2(off.x, off.z) * Mathf.Rad2Deg, a), from = Mathf.Atan2(off.x, off.z) * Mathf.Rad2Deg;
+                    float ring = new Vector2(off.x, off.z).magnitude;
+                    for (int i = 1; i <= 60; i++)
+                    {
+                        Vector3 aim = look.deck + Quaternion.Euler(0f, from + turn * i / 60f, 0f) * Vector3.forward * ring;
+                        Vector3 go2 = aim - go.transform.position;
+                        go2.y = 0f;
+                        body.Move(Vector3.ClampMagnitude(go2, 0.8f) + Vector3.down * 0.1f);
+                    }
+                    Vector3 now = go.transform.position - look.deck;
+                    if (Mathf.Abs(Mathf.DeltaAngle(Mathf.Atan2(now.x, now.z) * Mathf.Rad2Deg, a)) < 12f) bearings++;
+                    for (int i = 0; i < 60; i++) body.Move(toward * 0.15f + Vector3.down * 0.1f);
+                    if (look.LiftAt(go.transform.position) != -1) LiftFail($"walked off the deck toward {a} degrees, to {go.transform.position}");
+                }
+
+                look.SetDown(go.transform, body, false);
+                Stands(look, body, "the ticket hall", look.hallSpot, 1);
+            }
+            catch (Exception e) { LiftFail("the check stopped: " + e.Message); Debug.LogException(e); }
+            finally { UnityEngine.Object.DestroyImmediate(go); }
+            Debug.Log($"[World] lift check: {(LiftFailures.Count == 0 ? "up and down again, and the rail holds all round" : LiftFailures.Count + " failure(s)")}; {bearings} of 36 bearings reached on foot round the deck");
+        }
+
+        static void LiftFail(string why)
+        {
+            LiftFailures.Add(why);
+            Debug.LogWarning("[World] lift FAIL: " + why);
+        }
+
+        /// <summary>Where the lift lets out: floor under the feet, room for the body, and the button for the way back.</summary>
+        static void Stands(WorldLookout look, CharacterController body, string where, Vector3 spot, int back)
+        {
+            body.enabled = false;
+            if (!Physics.Raycast(spot + Vector3.up, Vector3.down, out var floor, 3f, ~0, QueryTriggerInteraction.Ignore)) LiftFail($"no floor in {where} at {spot}");
+            else if (Mathf.Abs(floor.point.y - spot.y) > 0.08f) LiftFail($"the floor in {where} is {floor.point.y - spot.y:F2} m off");
+            var hits = Physics.OverlapCapsule(spot + Vector3.up * 0.45f, spot + Vector3.up * 1.5f, 0.33f, ~0, QueryTriggerInteraction.Ignore);
+            if (hits.Length > 0) LiftFail($"{hits[0].name} is in the way where the lift lets out in {where}");
+            body.enabled = true;
+            Physics.SyncTransforms();
+            for (int i = 0; i < 10; i++) body.Move(Vector3.down * 0.05f);
+            if (look.LiftAt(body.transform.position) != back) LiftFail($"no button for the way back in {where}, standing at {body.transform.position}");
+        }
+    }
+}

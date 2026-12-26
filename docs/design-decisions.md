@@ -376,6 +376,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:41 PM:** The University's pillars are an original design and don't look like the University of Missouri's columns (B1546).
 - **Dec 25, 7:57 PM:** The player gets a warning when nearing the edge of the game world (B1553).
   The natural boundary and gentle stop there are the coordinator's reading.
+- **Dec 25, 6:52 PM (B1520):** "Need to be able to go to top of observation tower and see much of the world from up there", with "Vague looks of the whole world": the Observation Tower's lift goes to an open viewing deck, and from it the whole world shows softly through distance haze, not only the land near the tower.
 
 ## 6. Ranch, barn and house
 
@@ -586,6 +587,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 5:34 PM:** The Mow button lives in the three-dot menu, not on the main screen (B1509).
 - **Dec 25, 7:05 PM:** On foot, the person can always jump, like the horse, so the Jump button is always there (B1527).
   This replaces the part of the B1220 line that showed the button only with an obstacle just ahead.
+- **Dec 25, 7:58 PM:** The horse's gait is always visible while you ride, and no button or stat covers it (B1554).
+- **Dec 25, 7:59 PM:** Text, buttons and stats never cover each other on any screen, including the riding screen (B1402, B1554).
 
 ## 9. Horse care and needs
 

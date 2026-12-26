@@ -62,9 +62,9 @@ namespace HorseChapter.UiLook.EditorTools
                     string path = Path.Combine(dir, $"hud-{panel.name}-{d.name}.png");
                     if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
                     GameScreen.Simulate(d.w, d.h, d.dpi, d.safe);
-                    tapNow = Taps.Find(t => t.panel == panel.name);
                     tapWhere = $"{panel.name} on {d.name}";
-                    try { panel.show(true); One(cam, d.w, d.h, false, path, false); }
+                    // the tap is looked up once the screen is open: a list's row may only get its words then
+                    try { panel.show(true); tapNow = Taps.Find(t => t.panel == panel.name); One(cam, d.w, d.h, false, path, false); }
                     catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
                     finally { tapNow = default; try { panel.show(false); } catch { } GameScreen.StopSimulating(); }
                 }

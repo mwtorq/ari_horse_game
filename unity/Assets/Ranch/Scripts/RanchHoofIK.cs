@@ -18,6 +18,8 @@ namespace Ranch
             public Transform upper, mid, hoof;
             public bool front;
             public float delta, lenA, lenB;
+            // How far the hoof bone is over the sole, and what the clip's own footing is off by (B1434).
+            public float sole;
             // Planting (B649): where the hoof came down, how firmly it is held there, the lowest it gets.
             public Vector3 plantAt, slide, held;
             public float plantW, floor;
@@ -43,6 +45,40 @@ namespace Ranch
 
         void Start() { Find(); }
 
+        /// <summary>Whether a bone is a hoof, which end it is on, and how far over the sole it sits on the model as made
+        /// (m, measured on the meshes): Akhal-Teke "DEF-fore_hoof.L" under the pastern; Paint "BN_L_Toe..." under Hand
+        /// or Foot.</summary>
+        public static bool IsHoof(Transform t, out bool front, out float sole)
+        {
+            front = false;
+            sole = 0f;
+            var p = t.parent;
+            if (p == null) return false;
+            string n = t.name, pn = p.name;
+            if (n.IndexOf("end", System.StringComparison.OrdinalIgnoreCase) >= 0) return false;
+            bool akhal = n.IndexOf("hoof", System.StringComparison.OrdinalIgnoreCase) >= 0 &&
+                         pn.IndexOf("pastern", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool hand = pn.IndexOf("Hand", System.StringComparison.Ordinal) >= 0;
+            bool paint = n.IndexOf("Toe", System.StringComparison.Ordinal) >= 0 && (hand || pn.IndexOf("Foot", System.StringComparison.Ordinal) >= 0);
+            if (!akhal && !paint) return false;
+            front = akhal ? n.IndexOf("fore", System.StringComparison.OrdinalIgnoreCase) >= 0 : hand;
+            sole = akhal ? 0.068f : front ? 0.07f : 0.086f;
+            return true;
+        }
+
+        // The clip's own footing (B1434): with the hoof at the bottom of its stride the sole should be on the ground the
+        // horse stands on, but a clip can hold it a few centimeters under or over it. Returns what the hoof has to move
+        // so that it is not; the lift of the stride on top of that is the clip's own.
+        const float FootUp = 0.12f, FootDown = 0.05f;
+
+        float Footing(Leg l, float height, bool still)
+        {
+            float sole = l.sole * transform.lossyScale.y;
+            // A still has only the one frame: a hoof well off the ground is in its stride and is left there.
+            if (still) return height > sole + 0.06f ? 0f : Mathf.Clamp(sole - height, -FootDown, FootUp);
+            return Mathf.Clamp(sole - l.floor, -FootDown, FootUp);
+        }
+
         void Find()
         {
             horse = GetComponent<RanchHorse>();
@@ -52,18 +88,9 @@ namespace Ranch
             {
                 var p = t.parent;
                 if (p == null || p.parent == null || p.parent.parent == null) continue;
-                string n = t.name, pn = p.name;
-                if (n.IndexOf("end", System.StringComparison.OrdinalIgnoreCase) >= 0) continue;
-                // The hoof: Akhal-Teke "DEF-fore_hoof.L" under the pastern; Paint "BN_L_Toe..." under Hand or Foot.
-                bool akhal = n.IndexOf("hoof", System.StringComparison.OrdinalIgnoreCase) >= 0 &&
-                             pn.IndexOf("pastern", System.StringComparison.OrdinalIgnoreCase) >= 0;
-                bool paint = n.IndexOf("Toe", System.StringComparison.Ordinal) >= 0 &&
-                             (pn.IndexOf("Hand", System.StringComparison.Ordinal) >= 0 || pn.IndexOf("Foot", System.StringComparison.Ordinal) >= 0);
-                if (!akhal && !paint) continue;
+                if (!IsHoof(t, out bool front, out float sole)) continue;
                 var mid = p.parent;
-                var leg = new Leg { hoof = t, mid = mid, upper = mid.parent };
-                leg.front = akhal ? n.IndexOf("fore", System.StringComparison.OrdinalIgnoreCase) >= 0 : pn.IndexOf("Hand", System.StringComparison.Ordinal) >= 0;
-                found.Add(leg);
+                found.Add(new Leg { hoof = t, mid = mid, upper = mid.parent, front = front, sole = sole });
             }
             legs = found.Count == 4 ? found.ToArray() : null;
             if (legs == null && found.Count > 0) Debug.LogWarning($"[Ranch] hoof IK: {name} has {found.Count} legs, off");
@@ -88,12 +115,14 @@ namespace Ranch
 
         Breeds.HorseBreed breed;
         bool breedLooked;
+        RanchHorseRest rest;
 
         void Step()
         {
             if (legs == null || horse == null || horse.model == null) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+            if (rest == null) rest = GetComponent<RanchHorseRest>();
             var cam = Camera.main;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > 60f * 60f) return;
             // Full at a stand and a walk, less at speed (the hooves are mostly in the air), none in a jump or swimming.
@@ -116,10 +145,10 @@ namespace Ranch
                 Vector3 c = l.hoof.position;
                 // Where the clip thinks the ground is under this hoof: the horse's own (tilted) ground plane.
                 float planeY = p0.y - (n.x * (c.x - p0.x) + n.z * (c.z - p0.z)) / Mathf.Max(0.2f, n.y);
-                float d = 0f;
-                if (Ground(c, out float g)) d = Mathf.Clamp(g - planeY, -MaxDown, MaxUp);
-                l.delta = still ? d : Mathf.Lerp(l.delta, d, ease);
                 Plant(l, c, c.y - planeY, still);
+                float d = 0f;
+                if (Ground(c, out float g)) d = Mathf.Clamp(g - planeY + Footing(l, c.y - planeY, still), -MaxDown, MaxUp);
+                l.delta = still ? d : Mathf.Lerp(l.delta, d, ease);
             }
             foreach (var l in legs)
             {
@@ -145,7 +174,9 @@ namespace Ranch
             float dt = Time.deltaTime;
             // The lowest the hoof gets (the rig's hoof bone sits a little above the sole), eased up slowly so it
             // follows a change of gait or rig.
-            l.floor = l.seen ? Mathf.Min(l.floor + 0.04f * dt, height) : height;
+            // A hind hoof tipped onto its toe (RanchHorseRest) is held up on purpose, so the footing stays as it was.
+            bool cocked = !l.front && rest != null && rest.Weight > 0f;
+            l.floor = l.seen ? Mathf.Min(l.floor + (cocked ? 0f : 0.04f * dt), height) : height;
             l.seen = true;
             bool down = height < l.floor + PlantBand && horse.Speed > 0.2f && !horse.Pivoting && !horse.Backing;
             if (down && !l.planted) { l.planted = true; l.plantAt = c; RanchHoofDust.Strike(c, horse.transform.forward, horse.Speed); RanchHoofPrints.Strike(c, horse.transform.forward, horse.Speed); }

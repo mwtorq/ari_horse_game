@@ -94,7 +94,7 @@ namespace Backlog
             foreach (var c in crumbs) { used += Vector3.Distance(prev, c); prev = c; }
             if (used > HoseLength) { DropHose("That's as far as the hose reaches. It reels back in."); return; }
 
-            Vector3 fwd = player.view != null ? player.view.forward : transform.forward;
+            Vector3 fwd = player.transform.forward;      // the way you face, not the camera (B1526)
             fwd.y = 0f;
             fwd = fwd.sqrMagnitude > 0.01f ? fwd.normalized : transform.forward;
             Vector3 right = Vector3.Cross(Vector3.up, fwd);
@@ -103,6 +103,7 @@ namespace Backlog
             foreach (var c in crumbs) pts.Add(c);
             pts.Add(new Vector3(foot.x, Ground(foot, foot.y) + 0.03f, foot.z) + fwd * 0.2f);
             pts.Add(hand);
+            player.HoldAt(null, hand);
             line.positionCount = pts.Count;
             line.SetPositions(pts.ToArray());
 
