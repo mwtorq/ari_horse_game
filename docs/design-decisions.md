@@ -379,6 +379,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 6:52 PM (B1520):** "Need to be able to go to top of observation tower and see much of the world from up there", with "Vague looks of the whole world": the Observation Tower's lift goes to an open viewing deck, and from it the whole world shows softly through distance haze, not only the land near the tower.
 - **Dec 25, 7:53 PM (B1551):** "Castle Ruins has floating objects": no stone in any town or landmark model may hang in the air; every piece reaches the ground or touches one that does, and the build fails otherwise.
 - **Dec 25, 9:24 PM:** The sea city has more merpeople than before (B1574).
+- **Dec 25, 9:50 PM:** The player can't jump off the Observation Tower deck (B1590).
 
 ## 6. Ranch, barn and house
 
@@ -785,6 +786,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:32 PM:** The jumping course is laid out in a logical order (B1578).
 - **Dec 25, 9:31 PM:** Start in jumping takes you to the ring's entrance, then a 3-second countdown runs (B1576).
 - **Dec 25, 9:39 PM (B1581, B1582):** a jumping round is the six numbered fences in order and then the finish flags, so it has a finish gate for the horse to stop at; it was as many fences as you could jump in 90 seconds.
+- **Dec 25, 9:39 PM:** The horse stops by itself at the finish gate of every competition, not only barrel racing (B1582).
+- **Dec 25, 9:38 PM:** Other townsfolk race with you in a race competition (B1583).
+- **Dec 25, 9:38 PM (B1583):** "other townsfolk should race with you when you do a race competition": in the race lap the order over the line decides 1st, 2nd and 3rd; the old time limits (33, 39 and 50 seconds) only count when no rider is free to race.
 
 ## 12. Economy, shops and goods
 
