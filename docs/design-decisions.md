@@ -233,7 +233,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 22 (B403):** the map shows landmarks (such as the arenas) as unnamed markers from the start, "to encourage exploring"; names and travel only once found.
   _(Status: built, awaiting your check)_
-- **Dec 22 (B406):** homesteads scattered round the map where people live; pay 5-15 coins to stay the night.
+- **Dec 22 (B406):** homesteads scattered around the map where people live; pay 5-15 coins to stay the night.
   _(Status: built, awaiting your check)_
 - **Dec 22 (B407-B409):** more towns: a winter village and a desert village; the city "will be very important" (clothing, tack, horse feed, people's food that quietly makes the rider run faster as an elixir without saying so); drive the car to the city.
   B510: "need many more options in the city than that."
@@ -246,7 +246,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B522):** road signs such as "horse crossing" in town.
   **Dec 20 (B291):** road signs more legible.
   _(Status: in progress)_
-- **Dec 23 (B523):** more small towns scattered round the world (five built).
+- **Dec 23 (B523):** more small towns scattered around the world (five built).
   _(Status: in progress)_
 - **Dec 23 (B517):** caves are built into rolling hills and small cliffs, never so steep a horse can't cross them.
   _(Status: built, awaiting your check)_
@@ -345,7 +345,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - 2026-12-24: The Canal Bridge stands over a real canal three blocks long, which runs under the cross streets and ends in culverts at both sides (user: "Canal Bridge should go over a canal").
 - **Dec 24 (B1090):** "In general, businesses in the city should be more substantial than those in town.
   It is the city, after all.
-  Should be appropriate to the business.": city stores are city buildings sized to their trade (a supermarket, a feed warehouse, an animal hospital, a full diner, four- to six-storey shop buildings and an eight-storey hotel),
+  Should be appropriate to the business.": city stores are city buildings sized to their trade (a supermarket, a feed warehouse, an animal hospital, a full diner, four- to six-story shop buildings and an eight-story hotel),
   wall to wall along Main Street, each with a full walk-in shop floor;
   town shops keep their country-town look.
   _(Status: built, awaiting your check)_
@@ -370,7 +370,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   a standing rule in CLAUDE.md.
 - **Dec 25, 1:42 PM (B1478):** "Main town should be called Wild Oaks now" / "Labels on maps signs etc.": the main town is **Wild Oaks** on the map, the road signs and in all game text; its data name stays "Town".
 - **Dec 25, 1:41 PM (B1479):** "Desert village is a circle?
-  Make organized like a small town like the main town": the desert village is a main street with a cross street and lots facing the streets, like Wild Oaks, not a ring round a square.
+  Make organized like a small town like the main town": the desert village is a main street with a cross street and lots facing the streets, like Wild Oaks, not a ring around a square.
 - **Dec 25, 2026:** Every trip on the map lands; "No clear ground to arrive on there" is never shown (user: "This is a message that should never happen"; B1510).
 - **Dec 25, 5:57 PM:** The World map page (not the in-game map) lists the city landmarks in three columns, under a larger city map (B1511).
 - **Dec 25, 6:16 PM:** The city's Lantern District must live up to its name instead of being one small gate on an empty block (B1512).
@@ -384,7 +384,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:41 PM:** The University's pillars are an original design and don't look like the University of Missouri's columns (B1546).
 - **Dec 25, 7:57 PM:** The player gets a warning when nearing the edge of the game world (B1553).
   The natural boundary and gentle stop there are the coordinator's reading.
-- **Dec 25, 6:52 PM (B1520):** "Need to be able to go to top of observation tower and see much of the world from up there", with "Vague looks of the whole world": the Observation Tower's lift goes to an open viewing deck, and from it you see the whole world, not only the land near the tower.
+- **Dec 25, 6:52 PM (B1520):** "Need to be able to go to top of observation tower and see much of the world from up there", with "Vague looks of the whole world": the Observation Tower's elevator goes to an open viewing deck, and from it you see the whole world, not only the land near the tower.
   ~~The world shows softly through distance haze.~~ Replaced on Dec 26 by fine detail (B1731).
 - **Dec 25, 7:53 PM (B1551):** "Castle Ruins has floating objects": no stone in any town or landmark model may hang in the air; every piece reaches the ground or touches one that does, and the build fails otherwise.
 - **Dec 25, 9:24 PM:** The sea city has more merpeople than before (B1574).
@@ -392,7 +392,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:19 PM (B1570):** "make the Observation Tower the tallest landmark in the game, to ensure it makes sense to be able to see the hazy world from it": it stands 240 m tall with its deck at 212 m, above every other roof, and the build fails if any building is taller.
 - Dec 25: Everything that belongs to the Equestrian Center (jumps, hay, rails, the tied horses, lessons) stays inside its own grounds, never on the sidewalk (B1586).
 - Dec 25: What belongs to a city landmark stands on its own grounds, never on the sidewalk or in the street; shops on a shop row keep their hitching rail and goods in front (B1586).
-- **Dec 26, 10:02 AM:** no lights stand on the soccer stadium's pitch: "why are there lights ON the pitch at futbol stadium?"
+- **Dec 26, 10:02 AM:** no lights stand on the soccer stadium's field: "why are there lights ON the pitch at futbol stadium?"
   (B1662).
 - **Dec 26, 10:17 AM:** "Gull Harbor should be arranged like a tiny town not a circle like we originally did for towns", "Fix all towns not yet fixed in this way": every town is laid out on streets like a small town, never in a ring (B1669).
 - **Dec 26, 10:25 AM:** at Westport Harbor you don't just fall in the water from the dock: it has proper edges, "or let you dive into the water properly from the dock if you move to the water" (B1677).
@@ -408,7 +408,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 11:15 AM (B1685):** Ridge Vineyard follows the year, chosen while building it (easy to change): grapes are ripe in summer and fall, the harvest job runs only in fall, the vines are bare in winter, and the farm shop sells juice, jelly and cheese boards.
 - **Dec 26, 11:15 AM (B1692):** The sunrise at the stones starts at 6:30 AM at the earliest, because that is when you wake, and lasts about an hour and three quarters of game time so there is time to travel there (set while building it, easy to change).
 - **Dec 26, 10:25 AM (B1677):** docks have rope rails along the sides and an open far end to dive from, with a ladder to climb out; this covers both of the user's suggestions.
-- **Dec 26, 12:18 PM (B1679):** "deeper": the Old Quarry's pit is 72 ft (22 m) deep instead of 26 ft, and wider, about 260 ft across, so the ramp down stays easy to ride: two turns round the wall, past a bench half way.
+- **Dec 26, 12:18 PM (B1679):** "deeper": the Old Quarry's pit is 72 ft (22 m) deep instead of 26 ft, and wider, about 260 ft across, so the ramp down stays easy to ride: two turns around the wall, past a bench half way.
 - **Dec 26, 1:05 PM (B1715):** "make a silly short film you can watch at the city Cinema", "horse related", then "actually two different ones - one for each screen in the cinema": the Majestic Cinema has two halls, each with its own original horse cartoon that starts when you walk in.
 - **Dec 26, 1:13 PM:** "todo: create a middle floor on the Observation Tower that explains how this game was made": the Observation Tower gets a middle floor with an exhibit on how this game was made (B1717).
 - **Dec 26 (B1705, the coordinator's go-ahead):** the timber lookout towers have real stairs up to an open deck with a roofed bench, and a railing with an unseen guard above it, so nobody can jump off; the Aurora Lookout's deck is open to the north, where the northern lights show.
@@ -661,7 +661,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Nov 26 (B53, B261):** muck stalls with the wheelbarrow.
   **(B48, B262):** a hose to the trough and buckets.
   _(Status: built, awaiting your check)_
-- **Nov 26 (B89):** a wash rack ("bathe" button later cancelled by the user); built behind the barn (B244).
+- **Nov 26 (B89):** a wash rack ("bathe" button later canceled by the user); built behind the barn (B244).
   _(Status: built, awaiting your check)_
 - **Nov 26 (B64, D1):** a mower that costs 10 coins, and grass that grows back.
   _(Status: confirmed by you)_
@@ -748,7 +748,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Nov 26 (B45):** rails fall when hit.
   **(B85, B272):** fast turn only in barrels; races count down from 3.
   _(Status: built, awaiting your check)_
-- **Dec 19, 2:07 PM (B235):** a town notice board announces a championship every 2-5 **game days** (not calendar days), with a time; win gems and coins.
+- **Dec 19, 2:07 PM (B235):** a town bulletin board announces a championship every 2-5 **game days** (not calendar days), with a time; win gems and coins.
   Gems are a new currency.
   Confirmed on device Dec 22.
   _(Status: confirmed by you)_
@@ -1007,7 +1007,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Built as: 3 to 7 a game day, at most two near you at once, on the country roads from 7 AM to 7:30 PM, never in towns, farms or on the ranch; Buy, Sell, News and Errand (deliveries to a named person, or fetching gathered things).
   _(Status: built, awaiting your check)_
 - **Dec 24 (B1050-B1053):** "city needs activity!
-  Too desolate. cars, people, horses, etc.": the city gets moving traffic on the right with a light cycle at every crossing, sidewalk walkers who go round the blocks and cross at corners, and riders on horseback near the curb, all following the clock (busiest at lunch and after work, a few at night) and only in the blocks around the player.
+  Too desolate. cars, people, horses, etc.": the city gets moving traffic on the right with a light cycle at every crossing, sidewalk walkers who go around the blocks and cross at corners, and riders on horseback near the curb, all following the clock (busiest at lunch and after work, a few at night) and only in the blocks around the player.
 - **Dec 25 (B1417):** a traveler in the city said "the city is a long ride to the northeast": travelers' news never names the place you are in, and directions are worked out from where you stand (just / a short ride / a good ride / a long ride, and one of eight compass directions).
 - **Dec 24, 11:05 PM (B1436):** "Calm all that down across the board": every character's head tilts and hand motions stay calm and natural.
 - **Dec 25, 9:29 AM (B1451):** "What is going on here?
@@ -1114,9 +1114,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 22 (B562, B563):** in barns, stalls, the ranch house and every tight space the camera keeps enough distance to move around easily.
   _(Status: built, awaiting your check)_
-- **Dec 24 (B564):** "camera angles changing due to obstructions too jumpy": the camera eases (damped) round obstructions, holds its view with hysteresis instead of flickering past thin branches, and cuts only when a wall is at the rider's head.
+- **Dec 24 (B564):** "camera angles changing due to obstructions too jumpy": the camera eases (damped) around obstructions, holds its view with hysteresis instead of flickering past thin branches, and cuts only when a wall is at the rider's head.
 - **Dec 24, 7:55 PM (B1408):** the camera stays at the angle you set; it moves only briefly to dodge trees or walls, then returns to your angle; riding through trees you must always see where you are going (B1407).
-- **Dec 25 (B1408):** "camera angle keeps shifting after I put it somewhere I want it": the riding camera keeps the angle the player sets; it no longer drifts back behind the horse while moving, and it leaves the player's angle only briefly to get round an obstacle, then returns to it.
+- **Dec 25 (B1408):** "camera angle keeps shifting after I put it somewhere I want it": the riding camera keeps the angle the player sets; it no longer drifts back behind the horse while moving, and it leaves the player's angle only briefly to get around an obstacle, then returns to it.
 - **Dec 25 (B1407):** "camera angles while riding through trees still not working right - can't see where you're going": under trees the riding camera goes low under the branches just off behind the rider, looking along the way ahead, and leaves out the leaves near the lens, instead of trying to get out of the leaves (which swung it out to the side).
 - **Dec 25 (B1507):** "camera still moving where I don't want it to move", "while entering a building", "needs to adjust perspective when something is in the way": the camera leaves the player's angle only when something solid really hides the rider, by the smallest slow move, and returns after;
   leaves, posts, rails and awnings never move it.
@@ -1249,7 +1249,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 4:20 PM:** Every ongoing → main PR title starts with "MAIN: " (B1501).
 - **Dec 25, 4:34 PM:** The In progress page's "Needs you" list holds only PRs that are still open, and it is rebuilt from live PR states on every check rather than added to (B1503).
 - **Dec 25, 5:12 PM:** Every thread works on Opus 5.6, the coordinator stays on Opus 5.5, and nothing uses Fable until the user says so, because it adds to the weekly limit (B1505); this replaces the Dec 21-23 lines on models.
-- **Dec 25, 5:16 PM:** Every iPhone and Android download is posted in the project chat the moment it is up, with its build number, link, what it has and what it lacks, and a cancelled or replaced download build is reported right away (B1506).
+- **Dec 25, 5:16 PM:** Every iPhone and Android download is posted in the project chat the moment it is up, with its build number, link, what it has and what it lacks, and a canceled or replaced download build is reported right away (B1506).
 - **Dec 25, 6:14 PM:** The Builds page has a filter by IPA or APK, like the Backlog page's (B1481).
 - **Dec 25, 7:25 PM:** The In progress page uses sub-bullets, never blocks of text (B1544).
 - **Dec 25, 9:06 PM:** Every thread is named for the area it covers, not for its current task, and keeps that name (B1565).
