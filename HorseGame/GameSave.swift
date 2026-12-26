@@ -360,7 +360,7 @@ struct GameSave: Codable, Equatable {
     mutating func addXP(_ amount: Int) -> Bool {
         var leveled = false
         xp += amount
-        while xp >= Self.xpForLevel(level) && level < 50 {
+        while xp >= Self.xpForLevel(level) {
             xp -= Self.xpForLevel(level)
             level += 1
             leveled = true

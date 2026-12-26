@@ -117,7 +117,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 3. **Earn:** win shows and championships, work shifts at a horse job in the city, do daily tasks and favors for the townsfolk, gather things in the wild, grow crops and sell at shops or your own farm stand.
 4. **Grow:** spend your coins on repairs, gear, clothes, upgrades, stablehands and more horses.
    - Fill the barn by taming wild horses, buying from Rosa or breeding foals at Juan's.
-   - Level up toward level 50.
+   - Level up as far as you like: there is no top level.
 
 **A day on the ranch**
 - A game day lasts 24 real minutes, from sunrise to midnight.
@@ -577,7 +577,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 
 ### Progression
 - **Coins** are the everyday currency.
-  - **XP** only counts your progress and raises your level, up to 50; it is never spent, and selling things pays coins only.
+  - **XP** only counts your progress and raises your level, with no top level; it is never spent, and selling things pays coins only.
   - **Gems** are rare: won at championships, mined in the gem mine, found with the sea gems on the sea bed, found now and then in caves and shells, and one a day for finishing every task.
   - They buy the better items in each shop.
 - Some things open with level: the farm stand and the auto-care machine at level 3, and dearer horse breeds at levels 3, 6 and 10.
@@ -671,7 +671,7 @@ This is where each point stands:
 | 18 | Shows townspeople ask you to do | Partly (favors include jumping) |
 | 19 | Shows at places on the map | Built |
 | 20 | One daily favor per townsperson | Built |
-| 21 | Up to 50 levels | Built |
+| 21 | Unlimited levels | Built |
 | 22 | Breeding better horses costs more | Built (foals mix their parents' talents and looks, every foal is different, and every horse keeps a family record) |
 | 23 | Map unlocks as you explore | Built (fog of war) |
 | 24 | Forests, cave, mine, beaches, town, farms | Built (no apartments, by the user's rule) |
@@ -1107,7 +1107,7 @@ Use those only for testing a branch.
   - Show tall boots are plain English boots that hug the calf up to just under the knee (B434).
 
 ### Coins, levels and the town economy
-- **Coins and XP,** with levels up to 50, shown at the top of the screen.
+- **Coins and XP,** with levels that never run out, shown at the top of the screen.
   - XP counts progress only.
   - **Gems** are the rare currency for better items (see Progression).
 - **Daily tasks:** three a day, with coin and XP rewards, under three-dot menu > Tasks, with the main task and today's favors.
