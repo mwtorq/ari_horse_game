@@ -176,6 +176,7 @@ namespace World.EditorTools
             { "t_galv", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
             { "t_stockwater", new Spec(null, null, C(0.13f, 0.18f, 0.16f), 0.9f) },           // dark still water in a stock tank
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
+            { "t_paint_yellow", new Spec(null, null, C(0.84f, 0.63f, 0.12f), 0.12f) },   // road and floor markings, matte
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
             // Standing Stones, headstones and the altar stone (B1023): Poly Haven rock_boulder_dry, CC0

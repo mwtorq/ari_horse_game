@@ -343,6 +343,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
   - The City Hospital's lobby has folding wheelchairs with spoked wheels and stocked, lit vending machines.
   - The Arena Cafe at the City Arena Stables has cream and barn-red walls, a wall bench, ribbon rosettes and cakes on the counter.
+  - The City Parking Garage has an attendant's booth, a striped barrier, floor arrows and a bright elevator lobby.
   - The Bus Terminal's waiting hall has green stone lower walls, a ticket counter with brass grilles, blue luggage lockers, stocked vending machines and a coffee stand under a striped awning.
   - The Riverside Apartments' two lobbies have brass mail boxes in a walnut case, a stone lift front with floor dials, woven carpets, armchairs and glass globe lamps.
   - The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.

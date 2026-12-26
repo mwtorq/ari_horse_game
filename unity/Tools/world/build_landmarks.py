@@ -3575,6 +3575,76 @@ def observatory(m):
     return w, d + 8, top
 
 
+def floor_arrow(m, x, y, z, dx, dy, L=2.6, mat="t_white"):
+    """A painted traffic arrow on a floor at z, centered at (x, y), pointing along (dx, dy)."""
+    tx, ty = x + dx * L / 2, y + dy * L / 2
+    m.box(mat, (x - dx * 0.38, y - dy * 0.38, z + 0.006), (L - 0.8 if dx else 0.2, L - 0.8 if dy else 0.2, 0.012))
+    for q in range(6):                                                    # the head, in narrowing strips
+        w, o = 0.95 - q * 0.16, 0.75 - q * 0.13
+        m.box(mat, (tx - dx * o, ty - dy * o, z + 0.006), (0.13 if dx else w, 0.13 if dy else w, 0.012))
+
+
+def garage_dress(m, w, d, lv, lanes):
+    """The garage's street front and street level: an attendant's booth, a striped barrier, floor arrows, red sprinkler
+    pipes, a painted crossing to the lift and a bright lift lobby with its name over the door."""
+    bx, by = -14.0, -d / 2 - 2.0
+    m.box("c_concrete", (bx, by, 0.09), (2.3, 2.3, 0.18))                 # the booth
+    m.box("t_white", (bx, by, 0.64), (2.0, 2.0, 0.92))
+    m.box("t_blue", (bx, by, 0.98), (2.03, 2.03, 0.12))
+    m.box("t_steel", (bx, by, 1.12), (2.08, 2.08, 0.05))
+    m.box("t_winglass", (bx, by, 1.72), (1.88, 1.88, 1.15))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("t_white", (bx + sx * 0.95, by + sy * 0.95, 1.72), (0.12, 0.12, 1.16))
+        m.box("t_white", (bx + sx * 0.96, by, 1.72), (0.07, 0.06, 1.15))
+    m.box("t_steel", (bx, by + 0.98, 1.22), (0.8, 0.07, 1.98))             # the door, on the garage side
+    m.box("t_winglass", (bx, by + 1.0, 1.72), (0.55, 0.05, 0.8))
+    m.box("g_black", (bx + 0.3, by + 1.03, 1.15), (0.12, 0.05, 0.03))
+    m.box("t_white", (bx, by, 2.36), (2.5, 2.5, 0.14))
+    m.box("t_blue", (bx, by, 2.5), (2.54, 2.54, 0.16))
+    m.box("t_white", (bx, by - 1.29, 2.5), (1.5, 0.03, 0.26))
+    text(m, "PAY HERE", bx, by - 1.31, 2.5, 0.2, "t_blue", depth=0.01)
+    gx = bx + 1.75                                                        # the barrier: a cabinet, an arm, a rest
+    m.box("t_paint_yellow", (gx, by, 0.56), (0.42, 0.36, 1.12))
+    m.box("g_black", (gx, by, 1.14), (0.46, 0.4, 0.05))
+    m.box("t_red", (gx, by, 1.22), (0.12, 0.12, 0.1))
+    for q in range(8):
+        m.box("t_white" if q % 2 else "t_red", (gx + 0.46 + q * 0.5, by - 0.23, 0.98), (0.5, 0.06, 0.13))
+    m.box("t_steel", (gx + 0.22, by - 0.2, 0.98), (0.12, 0.1, 0.2))
+    ex = gx + 4.0
+    m.box("t_steel", (ex, by - 0.23, 0.45), (0.08, 0.08, 0.9))
+    m.box("t_steel", (ex, by - 0.23, 0.02), (0.3, 0.3, 0.04))
+    for e in (-1, 1):
+        m.box("t_steel", (ex, by - 0.23 + e * 0.06, 0.96), (0.08, 0.03, 0.14))
+    for k in range(lv + 1):                                               # the drive aisles
+        z = k * 3.2 + 0.3
+        for x in (-14.0, -2.0, 16.0):
+            floor_arrow(m, x, -12.6, z, 1, 0)
+        for x in (15.0, 0.5, -13.0):
+            floor_arrow(m, x, 12.4, z, -1, 0)
+        if k:
+            for y in (-13.4, 15.6):                                       # sprinkler mains under the ceiling
+                xa, xb = -w / 2 + 0.6, w / 2 - (0.6 if y < 0 else 9.2)
+                zp = k * 3.2 - 0.2
+                m.beam("t_red", (xa, y, zp), (xb, y, zp), 0.07)
+                n = int((xb - xa) / 5.0)
+                for q in range(n):
+                    x = xa + 2.5 + q * 5.0
+                    m.box("t_red", (x, y, k * 3.2 - 0.1), (0.04, 0.04, 0.18))
+                    m.cyl("t_steel", (x, y, zp - 0.12), 0.05, 0.06, sides=8, r1=0.02)
+    lx, ly = w / 2 - 5.0, d / 2 - 8.5                                     # a crossing to the lift lobby's door
+    for q in range(6):
+        m.box("t_paint_yellow", (lx, ly - 1.0 - q * 0.85, 0.306), (2.0, 0.42, 0.012))
+    m.box("t_blue", (lx, ly - 0.06, 2.98), (3.6, 0.1, 0.42))
+    text(m, "ELEVATOR", lx, ly - 0.12, 2.98, 0.26, "t_white", depth=0.01)
+    m.box("t_hall_ceiling", (lx, d / 2 - 5.0, 3.14), (6.36, 6.36, 0.03))   # the lobby: ceiling, blue band, level sign
+    for s in (-1, 1):
+        m.box("t_blue", (lx + s * 3.13, d / 2 - 5.0, 1.0), (0.03, 6.2, 0.4))
+        m.box("t_blue", (lx + s * 1.95, d / 2 - 1.86, 1.0), (2.3, 0.03, 0.4))
+    m.box("t_white", (lx + 2.0, d / 2 - 1.87, 1.95), (1.9, 0.03, 0.5))
+    text(m, "LEVEL ONE", lx + 2.0, d / 2 - 1.89, 1.95, 0.2, "t_blue", depth=0.01)
+
+
 @landmark("LM_ParkingGarage", "City Parking Garage")
 def parking_garage(m):
     w, d, lv = 50.0, 40.0, 6
@@ -3642,8 +3712,7 @@ def parking_garage(m):
     text(m, "PARKING", 0, -d / 2 - 0.44, 2.3, 1.0, "t_white")
     m.box("t_blue", (w / 2 - 5, -d / 2 - 0.2, 19.0), (5.0, 0.2, 6.0))       # tall P panel on the corner
     text(m, "P", w / 2 - 5, -d / 2 - 0.34, 19.0, 4.2, "t_white")
-    m.box("t_red", (-10, -d / 2 - 2, 1.0), (4.0, 0.12, 0.12))              # barrier arm and booth
-    m.box("c_fac_glass", (-14, -d / 2 - 2, 1.3), (2.0, 2.0, 2.6))
+    garage_dress(m, w, d, lv, LANES)
     import random as _r
     rp = _r.Random(44)
     for k in range(lv + 1):                                               # bays, arrows, lights and level numbers
@@ -3654,7 +3723,7 @@ def parking_garage(m):
                 if row == 1 and x > w / 2 - 9.5:
                     continue
                 m.box("t_white", (x - 1.35, yb, z + 0.005), (0.1, 5.0, 0.01))
-                m.box("c_concrete", (x, yb + face * 2.1, z + 0.08), (1.6, 0.2, 0.15))
+                m.box("t_paint_yellow", (x, yb + face * 2.1, z + 0.08), (1.6, 0.2, 0.15))
                 if k < lv and rp.random() < 0.21 and not (k == 0 and row == 0 and abs(x) < 5.5):    # the way in stays open
                     park(x, yb - face * 0.25, z, rp.randrange(len(CAR_MODELS)), 0 if (face > 0) == (rp.random() < 0.7) else 180)
         for hx in LANES:

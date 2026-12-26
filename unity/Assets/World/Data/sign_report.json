@@ -952,6 +952,16 @@
   },
   {
    "model": "LM_ParkingGarage",
+   "text": "ELEVATOR",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.26,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_ParkingGarage",
    "text": "LEVEL FIVE",
    "ink": "g_black",
    "back": "t_goldleaf",
@@ -969,6 +979,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 10.58
+  },
+  {
+   "model": "LM_ParkingGarage",
+   "text": "LEVEL ONE",
+   "ink": "t_blue",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
   },
   {
    "model": "LM_ParkingGarage",
@@ -1026,6 +1046,16 @@
    "ink": "t_white",
    "back": "t_blue",
    "hgt": 1.0,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_ParkingGarage",
+   "text": "PAY HERE",
+   "ink": "t_blue",
+   "back": "t_white",
+   "hgt": 0.2,
    "turned": false,
    "blocked": false,
    "contrast": 7.63
