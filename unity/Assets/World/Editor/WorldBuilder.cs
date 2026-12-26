@@ -157,6 +157,7 @@ namespace World.EditorTools
             TryShot(() => CaveWalkCheck());
             TryShot(() => EnterCheck());
             TryShot(() => LiftCheck());
+            TryShot(() => WorldAurora.Check());        // the northern lights' nights and hours (B1689)
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
             else RunShots(shots);
             _ = scene;
@@ -189,6 +190,8 @@ namespace World.EditorTools
             TryShot(() => SeamShots(shots));
             Reopen();
             TryShot(() => NightShots(shots));
+            Reopen();
+            TryShot(() => AuroraShots(shots));
             Reopen();
             TryShot(() => WinterPondShots(shots));
             Reopen();
@@ -1870,6 +1873,73 @@ namespace World.EditorTools
             {
                 lamps.Clear();
                 global::Ranch.RanchClock.Lamplit = 0f;
+                clock.hour = keep.hour; clock.day = keep.day;
+                clock.transform.rotation = keep.rot;
+                sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow;
+                RenderSettings.skybox = keep.sky;
+                RenderSettings.ambientSkyColor = keep.a1; RenderSettings.ambientEquatorColor = keep.a2; RenderSettings.ambientGroundColor = keep.a3;
+                RenderSettings.fogColor = keep.fog; RenderSettings.reflectionIntensity = keep.refl;
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
+        }
+
+        /// <summary>The northern lights over Aurora Lookout (B1689), world-aurora-&lt;view&gt;-before/after.png: a winter
+        /// night without them and the same moment with them, in the game's own style; and a spring night.</summary>
+        static void AuroraShots(string dir)
+        {
+            var clock = UnityEngine.Object.FindFirstObjectByType<global::Ranch.RanchClock>();
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            var start = typeof(global::Ranch.RanchClock).GetMethod("Start", flags);
+            var apply = typeof(global::Ranch.RanchClock).GetMethod("Apply", flags);
+            var sun = clock != null ? clock.GetComponent<Light>() : null;
+            if (start == null || apply == null || sun == null) { Debug.LogWarning("[World] aurora stills: no day clock or no light"); return; }
+            var views = new (string name, Vector2 from, Vector2 to, float eye, float rise, int w, int h, bool winter)[]
+            {
+                ("lookout", new Vector2(3306f, -2496f), new Vector2(3310f, -2472f), 1.7f, 9f, 1280, 720, true),        // where map travel puts you
+                ("sky", new Vector2(3306f, -2512f), new Vector2(3300f, -2440f), 1.7f, 34f, 1280, 720, true),
+                ("west", new Vector2(3322f, -2490f), new Vector2(3270f, -2455f), 1.7f, 22f, 1280, 720, true),
+                ("phone", new Vector2(3306f, -2500f), new Vector2(3310f, -2472f), 1.7f, 12f, 720, 1280, true),
+                ("trail", new Vector2(3000f, -2640f), new Vector2(3300f, -2450f), 2.4f, 60f, 1280, 720, true),         // from Igloo Camp, 350 m off
+                ("spring", new Vector2(3306f, -2512f), new Vector2(3310f, -2472f), 1.7f, 16f, 1280, 720, false),
+            };
+            if (!views.Any(v => new[] { "before", "after" }.Any(t => global::Ranch.EditorTools.ShotFilter.Want($"world-aurora-{v.name}-{t}.png")))) return;
+            typeof(global::Ranch.RanchClock).GetField("sun", flags)?.SetValue(clock, sun);   // Awake does not run in the editor
+            var keep = (rot: clock.transform.rotation, color: sun.color, power: sun.intensity, shadow: sun.shadowStrength,
+                sky: RenderSettings.skybox, a1: RenderSettings.ambientSkyColor, a2: RenderSettings.ambientEquatorColor,
+                a3: RenderSettings.ambientGroundColor, fog: RenderSettings.fogColor, refl: RenderSettings.reflectionIntensity,
+                hour: clock.hour, day: clock.day);
+            var cam = ShotCamera(60f, 3000f);
+            var aurora = new GameObject("Aurora Stills").AddComponent<WorldAurora>();
+            try
+            {
+                start.Invoke(clock, null);
+                foreach (var v in views)
+                {
+                    int day = v.winter ? 85 : 1;                  // the first night of that season's lights, halfway through them
+                    while (!WorldAurora.NightOn(day)) day++;
+                    WorldAurora.Hours(day, out float from, out float to);
+                    clock.day = day;
+                    clock.hour = (from + to) / 2f;
+                    if (v.winter) global::Rider.Seasons.Look.Apply(global::Rider.Seasons.Season.Winter);
+                    else global::Rider.Seasons.Look.Restore();
+                    var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
+                    var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.y) + v.rise, v.to.y);
+                    cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                    foreach (bool on in new[] { false, true })
+                    {
+                        if (on) aurora.Show(1f, day, clock.hour); else aurora.Clear();
+                        apply.Invoke(clock, null);
+                        global::Style.StyleLook.Apply();
+                        try { Render(cam, $"{dir}/world-aurora-{v.name}-{(on ? "after" : "before")}.png", v.w, v.h); }
+                        finally { global::Style.StyleLook.Restore(); }
+                    }
+                }
+            }
+            finally
+            {
+                aurora.Clear();
+                UnityEngine.Object.DestroyImmediate(aurora.gameObject);
+                global::Rider.Seasons.Look.Restore();
                 clock.hour = keep.hour; clock.day = keep.day;
                 clock.transform.rotation = keep.rot;
                 sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow;

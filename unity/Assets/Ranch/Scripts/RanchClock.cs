@@ -20,6 +20,9 @@ namespace Ranch
         public static float Hall;
         /// <summary>0 to 1: how much the ranch house's lamps fill the view after dark (eased by RanchHouse, B1663).</summary>
         public static float Lamplit;
+        /// <summary>Light from the night sky itself on the land, black for none: the northern lights over Aurora Lookout
+        /// (set by World.WorldAurora, B1689).</summary>
+        public static Color SkyGlow = Color.black;
         static readonly Color HomeSky = new Color(0.30f, 0.25f, 0.19f), HomeSide = new Color(0.27f, 0.22f, 0.165f), HomeGround = new Color(0.19f, 0.155f, 0.12f);
         /// <summary>The fill light inside a hall, day and night: lamplight bounced off pale floors and walls.</summary>
         public static readonly Color HallSky = new Color(0.69f, 0.61f, 0.47f), HallSide = new Color(0.58f, 0.51f, 0.41f),
@@ -211,6 +214,12 @@ namespace Ranch
             RenderSettings.ambientSkyColor = Tint(Color.Lerp(night * 1.6f, Color.Lerp(baseSky, baseSky * warm, lowSun * 0.5f), day01), inside, amb);
             RenderSettings.ambientEquatorColor = Tint(Color.Lerp(night, Color.Lerp(baseEquator, baseEquator * warm, lowSun * 0.6f), day01), inside, amb);
             RenderSettings.ambientGroundColor = Tint(Color.Lerp(night * 0.5f, baseGround, day01), inside, amb);
+            if (SkyGlow.maxColorComponent > 0f)
+            {
+                float open = (1f - inside) * (1f - day01);
+                RenderSettings.ambientSkyColor += SkyGlow * open;
+                RenderSettings.ambientEquatorColor += SkyGlow * (0.6f * open);
+            }
             if (Lamplit > 0f)
             {
                 // Lamplight bounced off the walls: without it the house was near black after dark but for a pool under each

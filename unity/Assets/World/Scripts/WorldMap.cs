@@ -372,6 +372,7 @@ namespace World
         public static readonly (string name, float x, float z, float yaw)[] Fronts =   // public: the editor lodging placer reads it too
         {
             ("City Horse Market", 3047f, 2943f, 90f),
+            ("Aurora Lookout", 3306f, -2496f, 9f),       // south of the tower, so you face it and the northern lights behind it (B1689)
         };
 
         /// <summary>Ground you can stand on: the terrain, or a flat paved surface lying on it (the city's block plates,

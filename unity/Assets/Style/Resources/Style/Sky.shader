@@ -44,6 +44,7 @@ Shader "Style/Sky"
                 half _Cover;
                 float _Scale;
                 float _Drift;
+                float _AuroraOut;               // 0 to 1 while the northern lights are out (World.WorldAurora, B1689)
                 float4 _MainLightPosition;      // set by the render pipeline: direction to the sun
                 half4 _MainLightColor;          // and its color (the game's clock turns it orange at sunset, blue at night)
 
@@ -149,6 +150,8 @@ Shader "Style/Sky"
                 float c1 = Cumulus(az, el, 12.0, 0.19, 0.82, 0.0, h1);
                 float c2 = Cumulus(az, el, 19.0, 0.08, 0.48, 13.0, h2);
                 half e1 = smoothstep(0.0, 0.035, c1), e2 = smoothstep(0.0, 0.05, c2);
+                e1 *= 1.0 - _AuroraOut;                                   // the northern lights need a clear sky
+                e2 *= 1.0 - _AuroraOut;
                 half3 under = _CloudBase.rgb, top = _CloudTop.rgb;
                 half3 cloud1 = lerp(under, top, smoothstep(0.04, 0.42, h1));
                 half3 cloud2 = lerp(lerp(under, _Horizon.rgb, 0.45), lerp(top, _Horizon.rgb, 0.25), smoothstep(0.04, 0.42, h2));
@@ -168,6 +171,9 @@ Shader "Style/Sky"
                 // a deep blue night sky, lighter toward the horizon, with clouds as soft blue-gray shapes
                 half3 nightSky = lerp(half3(0.07, 0.11, 0.22), half3(0.025, 0.045, 0.12), smoothstep(0.0, 0.6, up));
                 nightSky = lerp(nightSky, half3(0.10, 0.13, 0.22), max(e1, e2 * 0.7));
+                // the northern lights' own haze, green and low in the north
+                float band = (d.y - 0.32) / 0.30;
+                nightSky += half3(0.004, 0.034, 0.018) * (_AuroraOut * smoothstep(-0.4, 1.0, d.z) * exp(-band * band));
                 sky = lerp(sky, max(sky, nightSky), night * smoothstep(-0.02, 0.02, d.y));
                 if (night > 0.01 && d.y > 0.02)
                 {
