@@ -1,0 +1,3 @@
+## backlog: Open
+| B1643 | Hartwell's department store sells real-looking goods | built, awaiting your check | City landmarks thread | 2026-12-26 | Plain blocks stood in for the goods, and the back half of the sales floor was empty; now full mannequins, clothes rails, folded knits, shoes, boots, hats and handbags, with a shoe salon and a hat department on carpets with sofas | B1031 |
+| B1644 | The Observatory's rooms have real instruments | built, awaiting your check | City landmarks thread | 2026-12-26 | Round planets on the orrery behind a brass rail, meteorite cases, brass telescopes on walnut tripods, astrolabes and spyglasses, a carpeted planetarium with a star projector and reclining seats; planetarium sitters now face the projector (they faced sideways) | B1444 |

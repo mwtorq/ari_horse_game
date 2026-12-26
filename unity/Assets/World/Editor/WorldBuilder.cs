@@ -1125,6 +1125,11 @@ namespace World.EditorTools
                     ("world-lm-inside-museum-arch", new Vector2(3817.0f, 3570.0f), new Vector2(3808.0f, 3570.0f), 3.6f),   // B1452: into the gallery arch
                     ("world-lm-inside-museum-wall", new Vector2(3813.5f, 3580.5f), new Vector2(3812.2f, 3569.0f), 3.6f),   // the gallery wall, arch and fossil slab
                     ("world-lm-inside-department-store", new Vector2(3598.0f, 3146.5f), new Vector2(3598.0f, 3136.5f), 1.9f),
+                    ("world-lm-inside-store-clothes", new Vector2(3604.0f, 3145.0f), new Vector2(3613.0f, 3139.0f), 1.7f),   // B1643
+                    ("world-lm-inside-store-shoes", new Vector2(3606.0f, 3125.0f), new Vector2(3618.0f, 3117.0f), 1.8f),
+                    ("world-lm-inside-observatory", new Vector2(2787.5f, 4081.0f), new Vector2(2783.0f, 4092.0f), 3.0f),   // B1644
+                    ("world-lm-inside-observatory-gallery", new Vector2(2791.0f, 4081.5f), new Vector2(2795.5f, 4092.0f), 2.8f),
+                    ("world-lm-inside-observatory-planetarium", new Vector2(2776.0f, 4082.0f), new Vector2(2773.0f, 4090.0f), 2.8f),
                     ("world-lm-inside-aquarium", new Vector2(3968.0f, 3716.5f), new Vector2(3968.0f, 3726.5f), 3.5f),
                     ("world-lm-inside-liberty-lobby", new Vector2(3374.0f, 3366.5f), new Vector2(3374.0f, 3356.5f), 1.9f),
                     ("world-lm-inside-sports-center", new Vector2(4244.0f, 3061.0f), new Vector2(4262.0f, 3061.0f), 6.2f),
