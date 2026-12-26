@@ -544,9 +544,9 @@ namespace Economy
                 return;
             }
             top += Aisles(new Rect(view.x, view.y + top, view.width, u * 2f), items, u);
-            Cards.Layout(false, out int cols, out int rows);
-            int per = cols * rows;
             var area = new Rect(view.x, view.y + top, view.width, view.height - top - u * 2.4f);
+            Cards.Layout(area, items.Count, u, out int cols, out int rows);
+            int per = cols * rows;
             Cards.Pager(new Rect(area.x, area.yMax + u * 0.3f, area.width, u * 2f), ref page, items.Count, per, u);
             for (int i = page * per; i < items.Count && i < (page + 1) * per; i++)
             {
@@ -607,9 +607,9 @@ namespace Economy
             Ranch.RanchHud.Label(new Rect(view.x, view.y, view.width, top), items.Count == 0
                 ? $"You have nothing {Owner(shop)} buys right now. {Owner(shop)} buys {buys}."
                 : $"{Owner(shop)} buys {buys}. Tap a picture to sell one.", small);
-            Cards.Layout(false, out int cols, out int rows);
-            int per = cols * rows;
             var area = new Rect(view.x, view.y + top, view.width, view.height - top - u * 2.4f);
+            Cards.Layout(area, items.Count, u, out int cols, out int rows);
+            int per = cols * rows;
             Cards.Pager(new Rect(area.x, area.yMax + u * 0.3f, area.width, u * 2f), ref page, items.Count, per, u);
             for (int i = page * per; i < items.Count && i < (page + 1) * per; i++)
             {

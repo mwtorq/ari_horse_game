@@ -6623,6 +6623,15 @@ def poolhouse_outside(m, d):
     """The City Pool's bathhouse (B1607): a white front with a blue tiled foot, round windows, a stepped middle with a
     wave, striped awnings, and a blue water slide with stairs. It was a gray box with flat colored squares."""
     yf, yc = d / 2 - 7.5, d / 2 - 4.0
+    m.box("t_blue", (0, d / 2 - 0.46, 0.75), (40.0, 0.14, 1.1))               # the back (B1611: a blank white wall)
+    m.box("t_white", (0, d / 2 - 0.44, 1.34), (40.1, 0.2, 0.1))
+    for k in range(9):
+        wx = -17.8 + k * 4.45
+        if k in (2, 6):
+            service_door(m, wx, d / 2 - 0.42, mat="t_blue")
+            continue
+        m.cyl("t_trim", (wx, d / 2 - 0.36, 2.9), 0.78, 0.26, sides=28, rot=RXq(90))
+        m.cyl("t_glass", (wx, d / 2 - 0.33, 2.9), 0.62, 0.26, sides=28, rot=RXq(90))
     doors = ((-12.5, 1.1), (0.0, 1.35), (12.5, 1.1))
     edges = [-20.0] + [v for x, g in doors for v in (x - g, x + g)] + [20.0]
     for xa, xb in zip(edges[::2], edges[1::2]):
@@ -6817,6 +6826,15 @@ def tavern_outside(m, W, D, H):
     m.box(O, (0, yf - 0.3, 4.8), (W + 0.4, 0.66, 0.16))
     m.box(O, (0, yf - 0.22, 3.84), (W + 0.2, 0.46, 0.1))
     text(m, "THE OLD HORSESHOE", 0, yf - 0.34, 4.3, 0.5, "g_gold", depth=0.04)
+    for s in (-1, 1):                                                      # the sides and the back at street level (B1611: blank brick)
+        m.box("t_stone", (s * (W / 2 + 0.04), 0, 0.4), (0.24, D + 0.2, 0.8))
+        for y in (-3.6, 0.0, 3.6):
+            tall_window(m, 'y', s * W / 2, s, y, 1.6, 1.6, 2.1, bars=(3, 3))
+        downpipe(m, s * (W / 2 - 0.3), D / 2 + 0.1, H - 0.8)
+    m.box("t_stone", (0, D / 2 + 0.04, 0.4), (W + 0.3, 0.26, 0.8))
+    for x in (-7.4, -4.4, 1.6, 4.4, 7.4):
+        tall_window(m, 'x', D / 2, 1, x, 1.6, 1.5, 2.1, bars=(3, 3))
+    service_door(m, -1.4, D / 2 + 0.12, z=0.05)
     for x in (-10.0, -4.35, -1.65, 3.85, 6.15, 10.0):                        # posts with bases and carved heads
         m.box(K, (x, yf - 0.12, 2.1), (0.42, 0.26, 3.5))
         m.box(O, (x, yf - 0.15, 0.6), (0.54, 0.34, 0.6))
@@ -6884,6 +6902,8 @@ def observatory_outside(m, w, d, h, F):
     stars, a stepped portal with a rayed star over the door, and a dome whose shutter stands open for a real telescope.
     It was one more little temple, with black blocks for the shutter and the telescope."""
     yf, W_, T_, G = -d / 2, "t_white", "t_trim", "g_gold"
+    for x in (-2.6, 0.0, 2.6):                                             # the middle of the back (B1611: it was a blank panel)
+        tall_window(m, 'x', d / 2, 1, x, 2.0, 1.5, 4.7, hood="flat", bars=(3, 7))
 
     def star(x, y, z, r, sg=-1):
         """A six-pointed gold star standing 3 cm proud of a wall that faces y."""
@@ -11737,6 +11757,29 @@ def eq_outside(m):
         m.box("t_stone", (s * 19.75, fy, 0.45), (30.5, 0.24, 0.9))
         m.box("t_stone", (s * bx, 30.0, 0.45), (0.3, 34.6, 0.9))
     m.box("t_white", (0, fy - 0.03, 10.85), (70.9, 0.3, 0.55))
+    # the long back wall (B1611: it was one blank red sheet): a stone foot, white boards, windows and two sliding doors
+    yb = 47.0
+    m.box("t_stone", (0, yb + 0.06, 0.45), (70.7, 0.26, 0.9))
+    m.box("t_white", (0, yb + 0.08, 10.85), (70.9, 0.3, 0.55))
+    for k in range(8):
+        m.box("t_white", (-35.0 + k * 10.0, yb + 0.07, 5.85), (0.42, 0.24, 9.9))
+    for k in range(7):
+        x = -30.0 + k * 10.0
+        tall_window(m, 'x', yb, 1, x, 7.7, 4.8, 1.6, trim="t_white", bars=(6, 2))
+        if k in (1, 5):                                                    # sliding doors on a rail, with crossed boards
+            m.box("t_siding_red", (x, yb + 0.22, 2.2), (4.4, 0.12, 4.2))
+            for e in (-1, 1):
+                m.box("t_white", (x + e * 2.12, yb + 0.3, 2.2), (0.22, 0.08, 4.2))
+                m.box("t_white", (x + e * 0.13, yb + 0.3, 2.2), (0.2, 0.08, 4.2))
+                for zz in (0.22, 4.18):
+                    m.box("t_white", (x + e * 1.1, yb + 0.302, zz), (2.0, 0.08, 0.22))
+                m.beam("t_white", (x + e * 0.24, yb + 0.31, 0.32), (x + e * 2.0, yb + 0.31, 4.08), 0.18, 0.05)
+                m.beam("t_white", (x + e * 0.24, yb + 0.325, 4.08), (x + e * 2.0, yb + 0.325, 0.32), 0.18, 0.05)
+            m.box("t_iron", (x, yb + 0.26, 4.46), (9.0, 0.16, 0.12))
+        else:
+            tall_window(m, 'x', yb, 1, x, 2.0, 2.4, 2.4, trim="t_white", bars=(3, 3))
+    for x in (-25.0, 5.0, 25.0):
+        downpipe(m, x, yb + 0.2, 10.5)
     for k in range(8):
         m.box("t_white", (-35.0 + k * 10.0, fy + 0.05, 5.85), (0.42, 0.24, 9.9))
     for x in range(-30, 31, 10):
@@ -12309,6 +12352,13 @@ def lm_university_in(m):
                                      ("x", cx - w / 2, -1, cy - d / 2, cy + d / 2), ("x", cx + w / 2, 1, cy - d / 2, cy + d / 2)):
             college_front(m, face, at, sg, a0, a1, 14.0)
     college_front(m, "y", 35.0, -1, -38.0, 38.0, 13.6, skip=((-27.4, -24.6), (-9.0, 9.0), (24.6, 27.4)), up=((-8.6, 8.6),))
+    college_front(m, "y", 53.0, 1, -38.0, 38.0, 13.6)               # B1611: the Great Hall's back and ends were blank brick
+    for sx in (-1, 1):
+        college_front(m, "x", sx * 38.0, sx, 35.6, 53.0, 13.6)
+        tall_window(m, 'y', sx * 5.0, sx, 44.0, 22.0, 1.8, 3.6, trim="t_ashlar", hood="arch", bars=(3, 5))
+        for y in (39.0, 49.0):                                      # stone corners up the bell tower
+            m.box("t_ashlar", (sx * 4.9, 44.0 + (4.9 if y > 44 else -4.9), 24.2), (0.7, 0.7, 7.7))
+    tall_window(m, 'x', 49.0, 1, 0.0, 22.0, 1.8, 3.6, trim="t_ashlar", hood="arch", bars=(3, 5))
     for sx in (-1, 1):                                              # benches, lamps and clipped box balls along the walks
         for y in (-26.0, -14.0, 10.0, 22.0):
             slab_bench(m, sx * 3.0, y, 0.04, 1.8, axis='y', fx=-sx, fy=0)

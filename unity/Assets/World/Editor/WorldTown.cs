@@ -1440,6 +1440,9 @@ namespace World.EditorTools
                 }
             }
             if (kind <= 0) return;
+            // A city block is a street with a raised paved middle. One box round both was as high as the paving out over the
+            // street, so people, horses and things on the street stood 15 cm above it (B1612): use its own shape.
+            if (model == "CityBlock") kind = 2;
             if (ModelBoxes.ContainsKey(model)) kind = 5;      // every model with its own collider boxes is enterable (homes, B212)
             if (kind == 5)
             {

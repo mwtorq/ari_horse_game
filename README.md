@@ -286,6 +286,8 @@ Each sport has a venue out in the countryside, with a host:
   - The City Bank is a gray granite block with a giant arched window in bronze over its doors, square pilasters and globe lamps on its steps.
   - City buildings are finished on every side: the Grand Theater has pilasters, arched windows, a stage tower and a stage door, and the Fire Station and Bus Terminal have brick piers and windows at the back.
   - Westgate Mall and Hartwell's have delivery doors, service doors and rain pipes at the back.
+  - The University's Great Hall, the Equestrian Center's arena barn, the City Pool, the Observatory and the Old Town Tavern have windows and doors at the back too.
+  - People, horses and barrels stand on the street itself, and the curb is a real step up to the sidewalk.
   - The Observatory is white with tall windows, a blue frieze of gold stars, a stepped portal, and a dome whose open shutter shows a telescope.
   - The Post Office is red brick over cut stone, with arched windows, corner stones, a bracketed cornice and a stone middle with its clock.
   - The Old Horseshoe tavern has a walnut pub front with small-paned windows, amber lights, lanterns, barrels and a hanging horseshoe sign.
