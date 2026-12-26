@@ -183,6 +183,7 @@ namespace World.EditorTools
             { "t_driftwood", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.86f, 0.83f, 0.78f), 0.04f) },
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
             // shop interiors (B172)
+            { "t_winglass", new Spec(Tex + "town_window_glass_diff.jpg", null, Color.white, 0.72f) },   // B1599: landmark windows (Tools/world/make_window_glass.py)
             { "t_pane", new Spec(null, null, new Color(0.75f, 0.85f, 0.9f, 0.22f), 0.9f) },
             { "t_skylight", new Spec(null, null, new Color(0.86f, 0.9f, 0.88f, 0.3f), 0.7f) },   // clear roof panels (City Horse Market sale hall)
             { "g_tan", new Spec(null, null, C(0.66f, 0.54f, 0.36f), 0.05f) },
@@ -296,7 +297,8 @@ namespace World.EditorTools
         // B1427: tanks whose fish swim (landmarks.json "swimFlat" = min x, y, z, max x, y, z, count, kind, size per tank)
         static readonly Dictionary<string, float[]> ModelCars = new Dictionary<string, float[]>();
         static readonly Dictionary<string, float[]> ModelSwim = new Dictionary<string, float[]>();
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] carsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; }
+        static readonly Dictionary<string, LmSet> ModelShops = new Dictionary<string, LmSet>();    // B1568: counters that sell inside a landmark
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -429,6 +431,7 @@ namespace World.EditorTools
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
                     if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
                     if (lm.swimFlat != null && lm.swimFlat.Length >= 9) ModelSwim[lm.m] = lm.swimFlat;
+                    if (lm.shopNames != null && lm.shopNames.Length > 0 && lm.shopsFlat != null) ModelShops[lm.m] = lm;
                     if (lm.carsFlat != null && lm.carsFlat.Length >= 5) ModelCars[lm.m] = lm.carsFlat;
                     if (lm.animalsFlat != null && lm.animalsFlat.Length >= 6) ModelAnimals[lm.m] = lm.animalsFlat;
                 }
@@ -485,7 +488,7 @@ namespace World.EditorTools
                 wl.lamps = lampAt;
                 wl.heads = headAt;
                 wl.glow = LampGlowMaterial();
-                wl.windows = new[] { Mat("t_glass") };        // house and shop windows glow warm at night (B759)
+                wl.windows = new[] { Mat("t_glass"), Mat("t_winglass") };        // house and shop windows glow warm at night (B759)
                 wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange") };   // B1420
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
             }
@@ -740,7 +743,7 @@ namespace World.EditorTools
                 m.SetColor("_EmissionColor", Color.black);
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
-            if (key == "t_glass")
+            if (key == "t_glass" || key == "t_winglass")
             {
                 // Windows light up after dark (B759): WorldLamps raises this from black at dusk. The keyword is on
                 // from the start, so the lit shader variant is in every build.
@@ -1378,10 +1381,27 @@ namespace World.EditorTools
                 ["RailStation"] = new[] { (new Vector3(0f, 3.3f, -6f), new Color(1f, 0.86f, 0.62f), 1.8f, 10f) },
             };
 
+        /// <summary>B1568 (user, of the mall: "and nothing can be bought at them!"): a "LandmarkShop &lt;name&gt;" marker for each
+        /// shop inside a landmark, stretched over the shop's floor (landmarks.json "shopsFlat" = x, y, z, half width, half depth).
+        /// Ranch.RanchShop shows the Shop button to anyone standing in it.</summary>
+        static void AddShops(GameObject inst, string model)
+        {
+            if (!ModelShops.TryGetValue(model, out var set)) return;
+            for (int i = 0; i < set.shopNames.Length && i * 5 + 4 < set.shopsFlat.Length; i++)
+            {
+                var f = set.shopsFlat;
+                var t = new GameObject("LandmarkShop " + set.shopNames[i]).transform;
+                t.SetParent(inst.transform, false);
+                t.localPosition = new Vector3(f[i * 5], f[i * 5 + 1] + 1f, f[i * 5 + 2]);
+                t.localScale = new Vector3(f[i * 5 + 3] * 2f, 3f, f[i * 5 + 4] * 2f);
+            }
+        }
+
         static void AddColliders(GameObject inst, int kind, string model)
         {
             AddSwimmers(inst, model);
             AddCars(inst, model);
+            AddShops(inst, model);
             AddAnimals(inst, model);
             AddSeats(inst, model);                                   // B1444: places to sit on its built-in seats
             if (ModelLamps.TryGetValue(model, out var hallLamps))

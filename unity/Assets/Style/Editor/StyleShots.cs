@@ -60,6 +60,14 @@ namespace Style.EditorTools
                 ("town", new Vector2(370f, 30f), new Vector2(440f, 30f), 2.0f),             // the town from its west road
                 ("homestead", new Vector2(15f, 1235f), new Vector2(63.3f, 1275f), 2.0f),    // Miller Homestead
                 ("bluffs", new Vector2(-3690f, -2110f), new Vector2(-3640f, -2262f), 2.2f), // Red Bluffs bank (west), same view as world-west-bluffs
+                // the mountains at the edge of the world, as players see them (B1553)
+                ("edge-snow", new Vector2(400f, 4300f), new Vector2(420f, 4500f), 2.6f),
+                ("edge-tundra", new Vector2(4300f, -2120f), new Vector2(4500f, -2130f), 2.6f),
+                ("edge-redrock", new Vector2(620f, -4325f), new Vector2(640f, -4500f), 2.6f),
+                ("edge-desert", new Vector2(-4325f, -2880f), new Vector2(-4500f, -2890f), 2.6f),
+                ("edge-south", new Vector2(3000f, -4290f), new Vector2(3030f, -4500f), 2.6f),
+                ("edge-snow-air", new Vector2(3950f, -4000f), new Vector2(4300f, -4500f), 60f),
+                ("edge-desert-air", new Vector2(-3000f, -3950f), new Vector2(-3300f, -4500f), 60f),
                 ("pond-copper", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),    // pond water (B1202), as world-water-copper-pond
                 ("pond-mere", new Vector2(-2008f, 834f), new Vector2(-1998f, 856f), 1.6f),           // Willowmere's mere, as world-seabed-willowmere-mere
             };

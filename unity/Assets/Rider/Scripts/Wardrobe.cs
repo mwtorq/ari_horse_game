@@ -176,12 +176,25 @@ namespace Rider
             race = GetComponent<RanchRace>();
         }
 
+        string only, shopTitle = ShopName;           // a mall shop sells one kind of clothes; null: all of them
+
+        static string WestgateRange(string shop) => shop == "Westgate Boots" ? "shoes" : shop == "Westgate Shirts" ? "shirt"
+            : shop == "Westgate Jeans" ? "pants" : shop == "Westgate Hats" ? "hat"
+            : shop == "Hartwell Shoes" ? "shoes" : shop == "Hartwell Hats" ? "hat" : null;       // the department store (B1597)
+
         bool OpenFor(string shop)
         {
             if (shop == null) return false;
             bool ray = shop.Contains("Ray"), nora = shop.Contains("Nora");
-            if (!ray && !nora) return false;
-            inCity = nora;
+            string one = WestgateRange(shop);                        // Westgate Mall's clothes shops (B1568)
+            bool clothes = shop == "Hartwell Clothes";              // the department store's racks: the whole city range
+            if (!ray && !nora && one == null && !clothes) return false;
+            if ((one != null || clothes) && Economy.ShopHours.Shut(shop)) return true;
+            only = one;
+            shopTitle = one != null || clothes ? shop : nora ? CityShopName : ShopName;
+            inCity = nora || one != null || clothes;
+            showPage = one != null ? false : showPage;
+            hatPage = one != null ? one == "hat" : hatPage;
             page = 0;
             open = true;
             openedAt = transform.position;
@@ -273,19 +286,20 @@ namespace Rider
             Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.8f, y = p.y + pad;
-            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), (inCity ? CityShopName : ShopName) + $"   (coins {RanchWallet.Coins})", title);
+            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), shopTitle + $"   (coins {RanchWallet.Coins})", title);
             y += u * 2.1f;
             // Two ranges: everyday and show.
             float tw = p.width * 0.25f;
             Color dim = new Color(1f, 1f, 1f, 0.6f);
             GUI.color = !showPage && !hatPage ? Color.white : dim;
-            if (Ranch.RanchHud.Button(new Rect(p.center.x - tw * 1.5f - pad * 0.4f, y, tw, bh0), "Everyday", button)) { showPage = false; hatPage = false; page = 0; }
+            float tx = only == null ? p.center.x - tw * 0.5f : p.center.x + pad * 0.2f;        // two tabs, not three, at a mall shop
+            if (only != "hat" && Ranch.RanchHud.Button(new Rect(tx - tw - pad * 0.4f, y, tw, bh0), "Everyday", button)) { showPage = false; hatPage = false; page = 0; }
             GUI.color = showPage ? Color.white : dim;
-            if (Ranch.RanchHud.Button(new Rect(p.center.x - tw * 0.5f, y, tw, bh0), "Show", button)) { showPage = true; hatPage = false; page = 0; }
+            if (only != "hat" && Ranch.RanchHud.Button(new Rect(tx, y, tw, bh0), "Show", button)) { showPage = true; hatPage = false; page = 0; }
             GUI.color = hatPage ? Color.white : dim;
-            if (Ranch.RanchHud.Button(new Rect(p.center.x + tw * 0.5f + pad * 0.4f, y, tw, bh0), "Hats", button)) { showPage = false; hatPage = true; page = 0; }
+            if (only == null && Ranch.RanchHud.Button(new Rect(tx + tw + pad * 0.4f, y, tw, bh0), "Hats", button)) { showPage = false; hatPage = true; page = 0; }
             GUI.color = Color.white;
-            y += bh0 + u * 0.4f;
+            if (only != "hat") y += bh0 + u * 0.4f;
             if (showPage)
             {
                 string outfit = "";
@@ -304,6 +318,7 @@ namespace Rider
             foreach (var it in All)
             {
                 bool hat = it.cat == "hat";
+                if (only != null && it.cat != only) continue;
                 if (hatPage ? !hat : (hat || it.show != showPage)) continue;
                 if (inCity || !it.city || Owned(it.id)) rows.Add(it);
             }

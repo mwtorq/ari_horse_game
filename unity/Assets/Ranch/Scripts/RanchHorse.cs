@@ -170,6 +170,9 @@ namespace Ranch
         {
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
+                // The other sets and the martingale only come off here: the tack room (Backlog.BarnChores) puts on the
+                // set this horse wears, and all of them at once would lie on top of each other.
+                if (on && (r.gameObject.name.StartsWith("Tack_") || r.gameObject.name == "Martingale")) continue;
                 var mats = r.sharedMaterials;
                 if (mats.Length == 0) continue;
                 bool allTack = true;

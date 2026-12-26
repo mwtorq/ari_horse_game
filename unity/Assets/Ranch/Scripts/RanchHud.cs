@@ -524,6 +524,31 @@ namespace Ranch
             return new Rect(faster ? r.xMax - w : r.x, r.y, w, r.height);
         }
 
+        /// <summary>Where the gait name is written while riding: action slot 3, right above Jump and the gait arrows. No
+        /// button uses it while riding, and the coins, level and date at the top are far from it. It used to be at the
+        /// top center, where the Bag button lies on an upright phone (user, Dec 25, 2026: "gait should be visible again
+        /// and not blocked by buttons", "Also stats don't cover it"; B1554).</summary>
+        public static Rect GaitRect => ActionSlot(3);
+
+        static GUIStyle gaitStyle;
+
+        /// <summary>The gait name on its dark plate, readable over snow and sky alike.</summary>
+        public static void DrawGait(string gait)
+        {
+            if (string.IsNullOrEmpty(gait)) return;
+            if (gaitStyle == null) gaitStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
+            gaitStyle.fontSize = Mathf.RoundToInt(ButtonFont * 1.15f);
+            var r = GaitRect;
+            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return;
+            HorseChapter.UiLook.HudSpace.Reserve(r, "gait name");      // nothing else is written or laid here (B1554)
+            var keep = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
+            Shape(r, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            Label(r, gait, gaitStyle);
+            GUI.color = keep;
+        }
+
         /// <summary>Where Jump (and the stall buttons that take its place) sits while riding: action slot 2.</summary>
         public static Rect JumpSlot => ActionSlot(2);
 
