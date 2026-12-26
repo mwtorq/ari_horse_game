@@ -197,11 +197,9 @@ namespace World.EditorTools
             Reopen();
             TryShot(() => NightShots(shots));
             Reopen();
-<<<<<<< HEAD
             TryShot(() => AuroraShots(shots));
-=======
+            Reopen();
             TryShot(() => StoneShots(shots));
->>>>>>> origin/ongoing
             Reopen();
             TryShot(() => WinterPondShots(shots));
             Reopen();
