@@ -277,8 +277,8 @@ namespace World.EditorTools
             }
 
             // bare rock on the steep part, over whatever ground is there
-            int L = meta.layers.Length, rock = Array.IndexOf(meta.layers, "rock"), S = meta.tiles * meta.splatRes;
-            if (rock >= 0)
+            int L = meta.layers.Length, gray = Array.IndexOf(meta.layers, "rock"), red = Array.IndexOf(meta.layers, "redrock"), white = Array.IndexOf(meta.layers, "snow"), S = meta.tiles * meta.splatRes;
+            if (gray >= 0)
                 for (int r = 0; r < S; r++)
                 {
                     int hr = Mathf.Min(N - 1, Mathf.RoundToInt((r + 0.5f) / S * (N - 1)));
@@ -293,6 +293,8 @@ namespace World.EditorTools
                         int g = (r * S + c) * L;
                         float sum = 0f;
                         for (int k = 0; k < L; k++) sum += splat[g + k];
+                        int rock = red >= 0 && splat[g + red] > sum * 0.3f ? red : gray;      // red cliffs in the red rock country
+                        if (white >= 0) w *= 1f - 0.5f * Mathf.Clamp01(splat[g + white] / Mathf.Max(1f, sum));     // snowy crags in the snow
                         for (int k = 0; k < L; k++)
                             splat[g + k] = (byte)Mathf.Clamp(Mathf.RoundToInt(splat[g + k] * (1f - w) + (k == rock ? sum * w : 0f)), 0, 255);
                     }
@@ -1048,12 +1050,14 @@ namespace World.EditorTools
                     ("world-desert", new Vector2(-2930.0f, -3140.0f), new Vector2(-2750.0f, -2950.0f), 2.5f),
                     ("world-tundra", new Vector2(2400.0f, -2400.0f), new Vector2(3200.0f, -3200.0f), 1.7f),
                     // the edge of the world (B1553): snow, desert, green country and the coast
-                    ("world-edge-tundra", new Vector2(3000f, -4290f), new Vector2(3030f, -4500f), 2.6f),
-                    ("world-edge-tundra-near", new Vector2(2600f, -4350f), new Vector2(2640f, -4500f), 2.6f),
-                    ("world-edge-desert", new Vector2(-3000f, -4280f), new Vector2(-3030f, -4500f), 2.6f),
-                    ("world-edge-east", new Vector2(4270f, 500f), new Vector2(4500f, 520f), 2.6f),
-                    ("world-edge-west", new Vector2(-4260f, 300f), new Vector2(-4500f, 330f), 2.6f),
-                    ("world-edge-coast", new Vector2(-4200f, 1330f), new Vector2(-4500f, 1480f), 6f),
+                    ("world-edge-south", new Vector2(3000f, -4290f), new Vector2(3030f, -4500f), 2.6f),
+                    ("world-edge-snow", new Vector2(400f, 4300f), new Vector2(420f, 4500f), 2.6f),
+                    ("world-edge-tundra", new Vector2(4300f, -2120f), new Vector2(4500f, -2130f), 2.6f),
+                    ("world-edge-redrock", new Vector2(620f, -4325f), new Vector2(640f, -4500f), 2.6f),
+                    ("world-edge-desert", new Vector2(-4080f, -4300f), new Vector2(-4100f, -4500f), 2.6f),
+                    ("world-edge-east", new Vector2(4270f, 1740f), new Vector2(4500f, 1750f), 2.6f),
+                    ("world-edge-west", new Vector2(-4300f, -140f), new Vector2(-4500f, -120f), 2.6f),
+                    ("world-edge-coast", new Vector2(-4300f, 3480f), new Vector2(-4500f, 3520f), 2.6f),
                     ("world-edge-air", new Vector2(2700f, -3900f), new Vector2(3100f, -4500f), 90f),
                     ("world-beach", new Vector2(-1607.1f, 1927.1f), new Vector2(-1723.9f, 1953.8f), 1.9f),
                     ("world-beach-pier", new Vector2(-1667.2f, 1900.1f), new Vector2(-1676.1f, 1985.3f), 1.8f),
