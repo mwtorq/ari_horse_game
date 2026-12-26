@@ -123,7 +123,7 @@ namespace Summon
 
         bool Hidden =>
             player == null || player.Riding || RanchMap.IsOpen || Backlog.HorseDealer.IsOpen ||
-            (show != null && show.Running) || (race != null && race.Running);
+            (show != null && show.Running) || (race != null && race.Running) || Ranch.CrossCountry.Running;
 
         // ------------------------------------------------------------------ calling
         void Whistle(RanchHorse h)

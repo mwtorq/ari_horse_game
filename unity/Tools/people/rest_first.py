@@ -1,10 +1,11 @@
-"""A copy of a walk clip that starts with one frame of the rest pose, for the player on foot (B1589, B1623).
+"""A copy of a clip that starts with one frame of the rest pose (B1589, B1623; the townsfolk's and the crowd's clips B1641).
 
 Unity builds a clip file's avatar from the first frame there is. With a leg in mid-step there, the feet, shins and arms came out
-turned. PeopleImportRules starts every *_Run* clip after that frame, so the player's copy of the walk is named MH_?_RunWalk.
+turned. PeopleImportRules starts every clip in Art/Animations after that frame. A file that already has it stays as it is.
 
-    python3 -I unity/Tools/people/rest_first.py <in.fbx> <out.fbx>
+    python3 -I unity/Tools/people/rest_first.py <in.fbx> <out.fbx>          (they may be the same file)
 """
+import shutil
 import sys
 import bpy
 
@@ -15,6 +16,11 @@ rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
 rig.name = 'Rider'
 sc = bpy.context.scene
 first, last = (round(f) for f in rig.animation_data.action.frame_range)
+sc.frame_set(first)
+if all(abs(b.matrix_basis.to_quaternion().w) > 0.99999 for b in rig.pose.bones):
+    if src != out: shutil.copyfile(src, out)
+    print('RESULT', out, 'had the rest pose already')
+    sys.exit()
 # every pose as it is, one frame later than the rest pose
 poses = []
 for f in range(first, last + 1):

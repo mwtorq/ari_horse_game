@@ -102,6 +102,7 @@ namespace World.EditorTools
             SoftenCorner();
             byte[] splat = Inflate(Data + "/splat.bin");
             RaiseRim(splat);
+            ShapeCourse(splat);                                    // the Cross Country Course's ditches, pond and track (B1690)
             float[] trees = WorldTown.ClearTrees(ToFloats(Inflate(Data + "/trees.bin"))).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
             trees = EdgeTrees(trees, splat);                       // no leafy trees up the edge's cliffs or on the snow (B1553)
             trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
@@ -973,6 +974,16 @@ namespace World.EditorTools
                     ("world-show-grounds", new Vector2(560f, 30f), new Vector2(700f, 12f), 42f),
                     ("world-show-avenue", new Vector2(584f, 34f), new Vector2(700f, 37f), 1.9f),
                     ("world-jump-ring", new Vector2(596f, -70f), new Vector2(632f, -45f), 1.9f),
+                    // the Cross Country Course (B1690): as you arrive, over the start, the table, a ditch, the water, the last fence, from above
+                    ("world-crosscountry-arrive", new Vector2(1507f, -446f), new Vector2(1566f, -458f), 2.2f),
+                    ("world-crosscountry-start", new Vector2(1526f, -462f), new Vector2(1566f, -462f), 2.3f),
+                    ("world-crosscountry-table", new Vector2(1676f, -455f), new Vector2(1692f, -466f), 2.1f),
+                    ("world-crosscountry-ditch", new Vector2(1764f, -549f), new Vector2(1757f, -561f), 2.4f),
+                    ("world-crosscountry-coop", new Vector2(1747f, -608f), new Vector2(1730f, -628f), 2.2f),
+                    ("world-crosscountry-water", new Vector2(1601f, -590f), new Vector2(1589f, -570f), 2.6f),
+                    ("world-crosscountry-cabin", new Vector2(1545f, -513f), new Vector2(1526f, -505f), 2.1f),
+                    ("world-crosscountry-finish", new Vector2(1468f, -426f), new Vector2(1500f, -434f), 2.4f),
+                    ("world-crosscountry-air", new Vector2(1440f, -340f), new Vector2(1590f, -545f), 95f),
                     ("world-jump-ring-gate", new Vector2(609f, -45.5f), new Vector2(636f, -50f), 2.6f),     // the course as the rider meets it (B1578)
                     ("world-jump-ring-start", new Vector2(642.5f, -74f), new Vector2(641f, -52f), 2.4f),
                     ("world-jump-ring-air", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
@@ -1299,7 +1310,9 @@ namespace World.EditorTools
                     ("world-city-park", new Vector2(3709.0f, 3572.0f), new Vector2(3709.0f, 3640.0f), 2f),
                     ("world-city-bandshell", new Vector2(3699.0f, 3631.0f), new Vector2(3709.0f, 3655.0f), 1.7f),
                     ("world-city-hall", new Vector2(3450.0f, 3460.0f), new Vector2(3450.0f, 3512.0f), 2f),
-                    ("world-city-arena", new Vector2(3180.0f, 3757.0f), new Vector2(3117.0f, 3757.0f), 4f),
+                    ("world-city-arena", new Vector2(3117.0f, 3676.0f), new Vector2(3117.0f, 3720.0f), 3.2f),          // B1674: the gateway,
+                    ("world-city-arena-ring", new Vector2(3103.0f, 3724.0f), new Vector2(3127.0f, 3787.0f), 2.4f),     // the ring and its stands,
+                    ("world-city-arena-air", new Vector2(3050.0f, 3650.0f), new Vector2(3117.0f, 3757.0f), 48.0f),     // and all of it
                     ("world-farm-fields", new Vector2(330f, 330f), new Vector2(400f, 520f), 2.5f),
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                     ("world-coast", new Vector2(-1000f, 350f), new Vector2(-1500f, 900f), 6f),

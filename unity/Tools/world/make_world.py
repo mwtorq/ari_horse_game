@@ -2353,6 +2353,8 @@ for ci_ in range(-14, 15):
         for sg_ in (-1.0, 1.0):
             if ((ci_, cj_) if sg_ > 0 else (ci_ - 1, cj_ - 1)) in DOUBLE_GROUNDS:   # B1662: not in the middle of one place's grounds
                 continue
+            if (ci_, cj_) == (-5, 6) and sg_ > 0:              # the arena's stables stand on this corner
+                continue
             put("StreetLamp", bx_ + sg_ * 29.1, bz_ + sg_ * 29.1, r=45.0 if sg_ > 0 else 225.0, col=1, y=c_y + 0.25)
         if (ci_, cj_) in CITY_MARKET_BLOCKS + CITY_ARENA + (CITY_HALL, CITY_HORSE_BLOCK) or (ci_, cj_) in LANDMARK_BLOCKS:   # market, horse market (B409), more places (B510), landmarks
             continue
@@ -2419,14 +2421,7 @@ for ox_ in (-14.0, 14.0):
     put("Bench", Ch[0] + ox_, Ch[1] - 20, r=180, col=1, y=c_y + 0.16)
     rng_c.integers(0, 3)                                                 # keeps the city's other random picks as they were
 Ca = (P["city"][0] - 4.5 * CITY_CELL, P["city"][1] + 5.5 * CITY_CELL)          # City Arena: a show ring with stands
-for k_ in range(4):
-    a0_, a1_ = [(-40, -26), (40, -26), (40, 26), (-40, 26)][k_], [(-40, -26), (40, -26), (40, 26), (-40, 26)][(k_ + 1) % 4]
-    x0, z0, x1, z1 = Ca[0] + a0_[0], Ca[1] + a0_[1], Ca[0] + a1_[0], Ca[1] + a1_[1]
-    Ls = math.hypot(x1 - x0, z1 - z0)
-    put("TrackRail", (x0 + x1) / 2, (z0 + z1) / 2, r=yaw_to(x1 - x0, z1 - z0) - 90, s=[Ls / 3.0, 1, 1], col=1, y=c_y + 0.05)
-put("Grandstand", Ca[0], Ca[1] - 40, r=0, col=2, y=c_y + 0.05)
-put("Grandstand", Ca[0], Ca[1] + 40, r=180, col=2, y=c_y + 0.05)
-put("JudgeBox", Ca[0] + 46, Ca[1], r=-90, col=2, y=c_y + 0.05)
+put("LM_CityArena", Ca[0], Ca[1], r=180, col=2, y=c_y + 0.26)             # ring, stands, gateway and lawns in one model (B1674)
 put("LM_ArenaHall", Ca[0], Ca[1] + 60, r=180, col=2, y=c_y + 0.26)        # the arena's stables and cafe face the ring
 put("LM_ParkPavilion", Cp[0], Cp[1] - 48, r=0, col=2, y=c_y + 0.05)       # the park cafe looks up the lawn at the fountain
 LM_DOOR = {r_["m"]: r_["door"][1] for r_ in json.load(open(os.path.join(OUT, "landmarks.json")))["landmarks"] if "door" in r_} \
@@ -3052,14 +3047,9 @@ for k_ in range(8):
     put("HayStack", *local(Fg, fy_, -70 + 20 * k_, -55), r=float(rng_cp.uniform(0, 360)), col=1)
 board("County Fairground", *ROADS[24]["pts"][0], Fg)
 COUNTRY_PLACES.append(("County Fairground", Fg[0], Fg[1], 0))
+# The course itself is stood at scene build (B1690: WorldTown.CrossCountry.cs, from CrossCountryLayout.cs), not from here.
 Xc = P["xc"]
-for k_ in range(12):
-    th_ = 2 * math.pi * k_ / 12
-    x_, z_ = Xc[0] + 230 * math.cos(th_) + rng_cp.uniform(-25, 25), Xc[1] + 160 * math.sin(th_) + rng_cp.uniform(-25, 25)
-    i_, j_ = int((z_ + HALF) / D), int((x_ + HALF) / D)
-    if road_d[i_, j_] < 12 or slope[i_, j_] > 12:
-        continue
-    put("XcLog" if k_ % 3 else "XcBrush", x_, z_, r=math.degrees(-th_), col=2)
+rng_cp.uniform(size=24)     # the draws of the 12 plain fences that stood here, so everything after keeps its place
 COUNTRY_PLACES.append(("Cross-Country Course", Xc[0], Xc[1], 0))
 # Hill country (B678): the orchard below the east road and the lookout tower on the high round hill.
 COUNTRY_PLACES.append(("Hill Country", P["hills"][0], P["hills"][1], 700.0))

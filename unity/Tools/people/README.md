@@ -11,7 +11,7 @@ These rebuild everything in `unity/Assets/People/Art` and `Data`. The Unity side
   - Outfits can take half of a combined MakeHuman suit (`'female_casualsuit01:bottom'`) and reuse a texture already in `Art/Textures` (the riders' plaid and denim). `boots='over'` tucks breeches into tall boots.
 - `Mer_<Name>.fbx`: merfolk Marina, Nereus, Coralyn, Thalassa, Delphine, Ondine, Triton, Caspian (`build_merfolk.py`; its `LOOKS` are ten more on the same bodies, by materials only): MakeHuman top, procedural scaled tail and fluke on new `tail_01..06` bones (leg bones removed, so they import as Generic), clips `Idle` (treading water) and `Swim` (prone, tail strokes). Tail textures from `mer_textures.py`.
 - `RB_*.fbx`: Microsoft Rocketbox background people and the idle, walk and talk clips. The clips are re-exported by `fix_rb_clips.py` so their rest pose is a Rocketbox model's bind pose (the originals rest on their first frame, which Unity's Humanoid took as the reference pose).
-- `Animations/MH_*.fbx`: the same clips retargeted onto the MakeHuman skeleton by `retarget_mh.py` (Rosa for F, Frank for M), matching every limb direction per frame. MakeHuman townsfolk and riders play these; Rocketbox people play `RB_*`. The walk clips keep their forward travel as root motion (dropped), and `PersonWander` scales walk speed by hip height (F 1.222 m/s at 0.923 m hips, M 1.012 m/s at 0.895 m) so feet don't slide.
+- `Animations/MH_*.fbx`: the same clips retargeted onto the MakeHuman skeleton by `retarget_mh.py` (Rosa for F, Frank for M), matching every limb direction per frame, while the trunk and head turn by as much as the source's (B1641). MakeHuman townsfolk and riders play these; Rocketbox people play `RB_*`. The walk clips keep their forward travel as root motion (dropped), and `PersonWander` scales walk speed by hip height (F 1.222 m/s at 0.923 m hips, M 1.012 m/s at 0.895 m) so feet don't slide.
 
 ## Setup
 
@@ -52,6 +52,7 @@ run() { python3 -I unity/Tools/people/mocap_run.py <cmu>/$1.bvh $M/$2.fbx $N/MH_
 run 09_10 Rider_F F Run 3.4 164; run 35_26 Rider_M M Run 3.4 162; run 78_12 Rider_F F RunFast 7 200; run 78_12 Rider_M M RunFast 7 196
 for g in F M; do python3 -I unity/Tools/people/rest_first.py $N/MH_${g}_Walk.fbx $N/MH_${g}_RunWalk.fbx; done   # the player's own copy of the walk, starting with the rest pose
 python3 -I unity/Tools/people/run_feet.py $N unity/Assets/Ranch/Scripts/RunFeet.cs   # how the feet tip through a stride
+for f in $N/MH_*.fbx $N/RB_*.fbx; do python3 -I unity/Tools/people/rest_first.py $f $f; done   # last of the clip steps: every clip starts with the rest pose (B1641)
 python3 -I unity/Tools/people/make_unity_data.py $P
 python3 -I unity/Tools/people/make_wardrobe.py <mh_data> $P   # Ray's Clothing looks (B273); always after make_unity_data.py
 # preview (Blender, not Unity):

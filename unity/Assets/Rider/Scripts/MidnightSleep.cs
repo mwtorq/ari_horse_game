@@ -60,7 +60,7 @@ namespace Rider
             if (new Vector2(at.x, at.z).magnitude >= RanchReach) return false;
             if (show == null) show = FindFirstObjectByType<RanchShow>();
             if (race == null) race = FindFirstObjectByType<RanchRace>();
-            if ((show != null && show.Running) || (race != null && race.Running) || Backlog.DressageShow.Running) return false;
+            if ((show != null && show.Running) || (race != null && race.Running) || Backlog.DressageShow.Running || CrossCountry.Running) return false;
             if (bed == null) bed = FindFirstObjectByType<RanchBed>(FindObjectsInactive.Include);
             if (bed == null) return false;
             return player.Riding || (at - bed.transform.position).sqrMagnitude >= bed.reach * bed.reach;

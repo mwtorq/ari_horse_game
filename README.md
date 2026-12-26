@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1274): in active development.
+Status as of December 26, 2026 (through PR 1288): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -173,6 +173,7 @@ Each sport has a venue out in the countryside, with a host:
 - Bob runs the racetrack.
 - Olivia runs the barrel pen.
 - Abby runs the dressage arena.
+- Robin runs the Cross Country Course, a gallop over natural fences and through water.
 
 - Rounds pay ribbons, coins and XP.
 - Every two to five game days, the notice board in town announces a championship at one of the venues, where you ride against three rival riders from the neighbor farms.
@@ -243,6 +244,7 @@ Each sport has a venue out in the countryside, with a host:
   - the Canal Bridge over a real canal of dark, rippled water (steps down to a towpath under the arch, closed off by iron railings, with a narrow boat moored;
   - railings run along both quays, so nobody walks, rides or jumps into the canal;
   - the canal runs on through the blocks either side, under two cross streets on stone road bridges, past rowboats tied up at quays lined with lamps and planters, and ends at each side in a stone culvert that carries it on under the city),
+  - the City Arena's show grounds: a brick gateway, a fenced sand ring with open gates and six jumps, covered stands you can sit in, a judges' stand, a scoreboard and lawns
   - the City Arena (with a stable block of eight straw-bedded stalls with hay nets and tack trunks along a cobblestone aisle with a drain grates, saddles and bridles in the aisle, a wheelbarrow and lamps, and the wood-floored Arena Café beside it with rosettes over the counter and a chalk menu),
   - Old Town (low old streets by the horse market, on the country side, with The Old Horseshoe tavern: a long bar under its sign with mugs and barrels, small-paned windows, plates and pewter tankards on the plate rail, horse prints, ceiling beams and lanterns, dark wood wainscot with a plate rail, a fireplace with a horseshoe and logs, candlelit tables and stairs up),
   - the Liberty Tower skyscraper, the Harbor Point glass tower and the Crown Hotel (each with a lobby you walk into: wood panelling, polished stone floors, lit ceiling panels, the tower's name in brass over lifts with brass doors, security gates, paintings, a reception desk, sofas, and a café, mail room, restaurant or bar down the sides),
@@ -446,7 +448,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Riverside Apartments have glass balconies, canvas awnings over the doors and planters beside them.
   - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
   - The City Stadium's pitch is real turf, mown in light and dark stripes.
-  - Floodlight racks stand on the roof edge all round the City Stadium and light the pitch at night.
+  - Floodlight racks stand on the roof edge all round the City Stadium and light the pitch at night, and floodlight masts light the City Arena's ring.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
   - The Bus Terminal's bay signs read BAY ONE to BAY TWELVE, each bay has a painted yellow line and a raised kerb at its edge, and its front wall and vending machines are clear glass.
   - Its bay canopies stand on round steel posts with bolted base plates, collars and braced cross beams, under a smooth painted soffit with strip lights and white fascias, and the bay signs have white frames.
@@ -574,7 +576,7 @@ Each sport has a venue out in the countryside, with a host:
 | Ray | Clothing | Everyday and show clothes |
 | Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine, truck and trailer |
 | Heather, Arianna, Liz | Neighbor farms | Neighbors and championship rivals |
-| Bob, Abby, Hilary, Olivia | Racetrack, dressage, jumping, barrels | Show hosts |
+| Bob, Abby, Hilary, Olivia, Robin | Racetrack, dressage, jumping, barrels, cross-country | Show hosts |
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
 | June | Training farm, north-east of town | Trainer: paid jumping and dressage lessons |
 | Walt, Nell | Training tracks, east of the ranch | Track hands: paid speed sessions |
@@ -584,6 +586,11 @@ Each sport has a venue out in the countryside, with a host:
 - Each named person has a favor for you every day.
 - Townsfolk, children and city crowds come and go with the time of day.
 - People walk the town and city sidewalks in natural curves with their feet planted, and neighbours stop to chat.
+  - Their feet, shins and arms point the way a real walker's do, standing, talking and sitting too.
+  - They stand and walk with straight backs.
+  - The named townsfolk's shirts and sweaters hang over their pants all the way round, with no skin showing through the cloth.
+  - Addie's and Danny's tees have the same ribbed necks, stitched hems and soft folds as your rider's.
+  - City walkers hold their coffee in front of them with their fingers round the cup, and carry bags and briefcases by the handles.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
 - the small towns, villages and homesteads have people out front, every shop has its keeper behind the counter (Gull Harbor, Eastfield, Juniper Junction, Fernhill and the city shops too),
@@ -709,7 +716,7 @@ This is where each point stands:
 | 7 | Barn starts with empty stalls | Built (six stalls) |
 | 8 | Tame, breed and buy horses | Built (breeding at Juan's, foals are born in the mare's stall and grow up) |
 | 9 | House on the ranch, wake there daily, 24 minutes = 1 day | Built |
-| 10 | Shows: jumping, dressage, barrels, racing | Built (started by each show's host; dressage set test and freestyle) |
+| 10 | Shows: jumping, dressage, barrels, racing, cross-country | Built (started by each show's host; dressage set test and freestyle; a 12-fence cross-country course) |
 | 11 | Jumping with a timing bar | Built |
 | 12 | Town shops (treats, tack, clothes, equipment, garden) and selling crops | Built (picture-card shops in town, city, villages and small towns; practice jumps and barrels at Mark's; 61 kinds of plants to grow and sell from Frank's) |
 | 13 | Free water, hay and grain; horses must eat and drink | Built |
@@ -796,6 +803,7 @@ Use those only for testing a branch.
   - The tee's horse is a leaping horse in two inks, and the sweater's is a horse's head knitted stitch by stitch, both drawn from the game's own paint horse.
   - Jeans are boot-cut: the cuffs hang over the boots.
   - Shirts and sweaters stand clear of the skin, so none shows through.
+  - Skin under a sweater or breeches isn't drawn, so none comes through on a moving horse.
   - The boy's button shirts have a folded collar, a button front and buttons.
   - The girl's button shirts have an open collar and buttons down the front, and hang over the top of her jeans.
   - Every button shirt has cuffs with a button.
@@ -947,6 +955,7 @@ Use those only for testing a branch.
   - More breeds wear their own shade: a deep golden bay and a pale cream buckskin Akhal-Teke with a sheen, a red buckskin Morgan, a dappled buckskin Missouri Fox Trotter, a bay Knabstrupper with white snowflake spots, a very dark bay Shetland pony with a mealy muzzle, and a bay dun Connemara.
   - Grays differ too: a mid-gray Shire with big soft dapples and dark legs, a dark steel-gray Hanoverian and a pale silver Akhal-Teke with faint dapples, plus a dusky dun Mustang.
   - Buckskin and palomino Mustangs carry a smooth wash of soot along the back, a black Shetland pony is a little sun-faded along the top, and a black Percheron shows only a hint of dapples.
+  - Light bay and red dun Quarter Horses and the Suffolk, Standardbred and Tennessee Walking Horse chestnuts are warm red-browns with no pink in them, and the gray Hanoverian, Percheron and Thoroughbred are true grays.
   - The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner are compact and deep-bodied on sturdy legs, with thick, crested necks held high and arched at the poll.
 - **Coats:** every breed comes in more than one color, from the real colors of its breed among the nine classic coats: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto, all from photo-based textures, 142 coats across the 33 breeds.
   - So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, and the Paint in three pintos, as in real life (B770).
@@ -1280,7 +1289,19 @@ Use those only for testing a branch.
   - Every test is different: up the center line to X, a halt and salute, then movements drawn from circles, collected gaits, rein back, piaffe, passage and pirouettes, and a finish at one of the letters.
   - The arena letters are large boards, and the one to ride to is lit.
   - On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
-- **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
+- **Cross-country round** at the Cross Country Course with Robin: 12 numbered fences over about 1,050 yards of open meadow, then the finish arch, within 4 minutes.
+  - The fences are solid country ones: rolled and stacked logs, a palisade, a table, cordwood, a coop, a brush box, an oxer, a hay feeder, a little log cabin, flower boxes and rails over two dug ditches.
+  - One fence is a log at the edge of a pond, and the way on runs through the water.
+  - Red and white flags mark each fence, red on your right, with its number beside it.
+  - Every round leaves out two of the 14 fences and numbers the rest afresh, so the course is not the same twice running.
+  - Start puts you in the start box, and the horse stands through the 3, 2, 1 count before the clock runs.
+  - The screen shows the time left, your score, and how far and which way the next fence is.
+  - A clean jump you time yourself scores 7 points, one the horse takes by itself 4 and a bad takeoff 1, and a quick round adds up to 16.
+  - Riding past a fence costs 5 points, and you turn back and jump it.
+  - Ribbons come at 30, 60 and 90 points and pay what the jumping round pays.
+  - The round starts only while Robin is there, with time to ride the whole course before the grounds close at 8 PM.
+  - Travel on the map brings you to the start, by the course board, tents, horse rail and trough.
+- **Prizes:** jumping, dressage and cross-country pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
   - Full pay for the first run of a day; best scores and times are kept per profile.
 - **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a timber-framed backstage stable (three box stalls bedded deep in straw banked up the walls, each with a barred gate swung open on its post, hay, tack trunks, rolled drops stored high on the walls and the stage manager's desk),
   - a stage footed in matte, hoof-worn sand with its five spots marked by crosses of white spike tape, behind a gilt proscenium lit by a front-of-house spot that keeps the plaster above it from glaring (fluted pilasters, an arched crown and velvet panels in double gilt frames round a gilt medallion) with red velvet drapes, a backcloth of open pasture under a soft gray sky with a weathered red barn whose open door leads to the stable, footlights, an apron and orchestra pit rail dressed in gilt-beaded velvet panels, about 700 upholstered seats (rolled backs, wood shells and arm caps) on a raked floor filled with an audience of real seated townsfolk (faces lifted out of the stage-side shade, everyday clothes in three colorways each, hands in their laps;
@@ -1298,10 +1319,10 @@ Use those only for testing a branch.
   - Good shows add stage fame, which moves your billing up and fills more of the house.
   - Each show once a day.
   - The three-dot list has a **Theater** page with today's show times, your billing, fame and best show.
-- **Town notice board:** every 2 to 5 game days a championship opens at one of the four shows for six game hours.
+- **Town notice board:** every 2 to 5 game days a championship opens at one of the five shows for six game hours.
   - A normal round there is your entry against three rival riders from the neighbor farms.
   - Championships pay double.
-  - Every three game weeks an advertised **Grand Final**, rotating through the four shows, pays triple; its dressage freestyle class pays 150 coins + 8 gems, 110 + 5 and 75 + 2, and its set test 120 + 5, 90 + 3 and 30 + 1.
+  - Every three game weeks an advertised **Grand Final**, rotating through the five shows, pays triple; its dressage freestyle class pays 150 coins + 8 gems, 110 + 5 and 75 + 2, and its set test 120 + 5, 90 + 3 and 30 + 1.
 
 ### People
 - Realistic people built from MakeHuman (CC0) and Microsoft Rocketbox (MIT) models: your rider (slim, tapered fingers with knuckles and nails;

@@ -1304,7 +1304,25 @@ namespace CityLife.EditorTools
                     cam.transform.position = riderAt - hf * 7f + new Vector3(hf.z, 0f, -hf.x) * 2.5f + Vector3.up * 2.4f;
                     cam.transform.LookAt(riderAt + Vector3.up * 1.5f);
                     Render(render, cam, dir, "city-life-rider-back.png");
+                    // Close by, for the officer's clothes.
+                    cam.fieldOfView = 30f;
+                    cam.transform.position = riderAt - new Vector3(hf.z, 0f, -hf.x) * 3.2f + hf * 1.8f + Vector3.up * 2f;
+                    cam.transform.LookAt(riderAt + Vector3.up * 1.75f);
+                    Render(render, cam, dir, "city-life-rider-close.png");
                 }
+                // One walker with each thing to carry, close by from the carrying side (B1653).
+                foreach (var kind in new[] { "cup", "bag", "brief" })
+                    foreach (var cw in cl.walkers)
+                    {
+                        var cc = cw != null && cw.gameObject.activeSelf ? cw.GetComponent<CityCarry>() : null;
+                        if (cc == null || cc.item == null || !cc.item.name.StartsWith("Carry_" + kind)) continue;
+                        Vector3 cf = CityLife.Flat(cw.transform.forward).normalized;
+                        cam.fieldOfView = 35f;
+                        cam.transform.position = cw.transform.position + new Vector3(cf.z, 0f, -cf.x) * 1.9f + cf * 1.9f + Vector3.up * 1.5f;
+                        cam.transform.LookAt(cw.transform.position + Vector3.up * 0.95f);
+                        Render(render, cam, dir, "city-life-carry-" + kind + ".png");
+                        break;
+                    }
                 if (shotBus != null)
                 {
                     Vector3 bp = shotBus.transform.position, side = shotBus.transform.right, fwd = shotBus.transform.forward;
@@ -1407,6 +1425,8 @@ namespace CityLife.EditorTools
                 anim.Update(0f);
                 anim.Update(0f);
                 anim.transform.SetPositionAndRotation(keep, keepR);
+                var carry = anim.GetComponent<CityCarry>();
+                if (carry != null) carry.Place();   // the arm and fingers round what they carry, before the skin is baked
                 foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
                     if (!smr.enabled || !smr.gameObject.activeInHierarchy || smr.sharedMesh == null) continue;

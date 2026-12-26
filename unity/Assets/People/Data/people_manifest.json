@@ -3989,7 +3989,8 @@
    },
    "M_Danny_elvs_crude_t-shirt_male": {
     "base": "Cast_elvs_crude_t-shirt_male_66735c_col.jpg",
-    "smoothness": 0.2
+    "smoothness": 0.2,
+    "normal": "RiderM_Neutral_Tee_nor.png"
    },
    "M_Danny_male_casualsuit02_bottom": {
     "base": "RiderM_Pants_Jeans_col.jpg",
@@ -4103,7 +4104,8 @@
    },
    "M_Addie_joepal_crude_t-shirt_female": {
     "base": "Cast_joepal_crude_t-shirt_female_73292e_col.jpg",
-    "smoothness": 0.2
+    "smoothness": 0.2,
+    "normal": "RiderF_Neutral_Tee_nor.png"
    },
    "M_Addie_female_casualsuit01_bottom": {
     "base": "RiderF_Pants_Jeans_col.jpg",
