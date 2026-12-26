@@ -1,9 +1,10 @@
 """The sea city's roof tiles (B1569): overlapping scale tiles on the domes, in place of the cobble texture.
 
-    python3 -I mer_tiles.py -- <world_art_dir>            draws Textures/Town/mer_scale_{diff,nor}.jpg and lays the tiles
-                                                          on the built Models/Town/MerDome*.fbx (needs pip bpy, numpy, pillow)
+    python3 -I mer_tiles.py -- <world_art_dir>            draws Textures/Town/mer_scale_{diff,nor}.jpg, lays the tiles on the
+                                                          built Models/Town/MerDome*.fbx, and runs the stone round the curved
+                                                          walls of the ROUND models (needs pip bpy, numpy, pillow)
 
-build_town_art.py calls lay() on every dome it builds, so a rebuild keeps the tiles. The material is m_scale in
+build_town_art.py calls lay() and wrap() on what it builds, so a rebuild keeps both. The material is m_scale in
 Assets/World/Editor/WorldTown.cs. The texture is original procedural work.
 """
 import bpy
@@ -12,6 +13,7 @@ import math
 import os
 import sys
 
+ROUND = ("MerDome", "MerSpire", "MerTheater", "MerPlaza")
 ROW = 8                       # scales across the texture, and rows up it
 AROUND = 10                   # texture repeats round a dome: 80 scales, about 0.38 m wide at its foot
 
@@ -46,6 +48,33 @@ def lay(ob, foot=3.65, r=4.9, h=4.2):
             uv[li].uv = (a / math.tau * AROUND, up(p.z))
         laid += 1
     return laid
+
+
+def wrap(ob, scale={"m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0}):
+    """Run the stone round the building's curved walls in one piece. The flat mapping of build_town_art.py starts again
+    on every facet, so each facet of a round wall showed the same strip of stones. `scale` is meters per repeat (UVS)."""
+    me = ob.data
+    uv = me.uv_layers.active.data
+    M, N = ob.matrix_world, ob.matrix_world.to_3x3()
+    names = [m.name.split(".")[0] for m in me.materials]
+    done = 0
+    for f in me.polygons:
+        s = scale.get(names[f.material_index])
+        if s is None:
+            continue
+        P = [M @ me.vertices[i].co for i in f.vertices]
+        x, y = sum(p.x for p in P) / len(P), sum(p.y for p in P) / len(P)
+        R, n = math.hypot(x, y), (N @ f.normal).normalized()
+        if R < 1.2 or abs(n.z) > 0.6 or abs(n.x * x + n.y * y) / R < 0.985 * math.hypot(n.x, n.y):
+            continue                                      # not a wall that faces straight out from the middle, or in to it
+        if max(p.z for p in P) - min(p.z for p in P) < 0.02 or max(math.dist((p.x, p.y), (x, y)) for p in P) > 0.6 * R:
+            continue
+        a0, repeats = math.atan2(y, x), max(1, round(math.tau * round(R * 2) / 2 / s))
+        for li, p in zip(f.loop_indices, P):
+            a = a0 + (math.atan2(p.y, p.x) - a0 + math.pi) % math.tau - math.pi
+            uv[li].uv = (a / math.tau * repeats, p.z / s)
+        done += 1
+    return done
 
 
 def texture(folder, n=1024):
@@ -91,16 +120,18 @@ def texture(folder, n=1024):
 if __name__ == "__main__":
     ART = sys.argv[sys.argv.index("--") + 1]
     texture(os.path.join(ART, "Textures", "Town"))
-    for path in sorted(glob.glob(os.path.join(ART, "Models", "Town", "MerDome*.fbx"))):
+    for path in sorted(q for n in ROUND for q in glob.glob(os.path.join(ART, "Models", "Town", n + "*.fbx"))):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.fbx(filepath=path)
         obs = list(bpy.context.scene.objects)
         before = sum(len(o.data.polygons) for o in obs if o.type == 'MESH')
         bpy.ops.object.select_all(action='SELECT')
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-        laid = sum(lay(o) for o in obs if o.type == 'MESH' and "Goods" not in o.name)
+        body = [o for o in obs if o.type == 'MESH' and "Goods" not in o.name]
+        wrapped = sum(wrap(o) for o in body)
+        laid = sum(lay(o) for o in body) if "MerDome" in path else 0
         bpy.context.view_layer.objects.active = obs[0]
         bpy.ops.export_scene.fbx(filepath=path, use_selection=True, apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True,
                                  object_types={'MESH', 'EMPTY'}, mesh_smooth_type='EDGE', use_mesh_modifiers=True, path_mode='STRIP',
                                  embed_textures=False, add_leaf_bones=False)
-        print("RESULT", os.path.basename(path), "tiles on", laid, "of", before, "faces", [o.name for o in obs])
+        print("RESULT", os.path.basename(path), "tiles on", laid, "stone round", wrapped, "of", before, "faces", [o.name for o in obs])

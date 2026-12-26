@@ -6029,6 +6029,7 @@ def main():
 def export_mer():
     """The hidden mer-city (B151); domes and spires are walk-in rooms (B528) whose boxes go into colliders.json.
     Its coral and kelp are build_mer_life.py's (B1569)."""
+    import mer_tiles
     mer_boxes = []
     for name, fn in [("MerSpire", mer_spire), ("MerColumn", mer_column),
                      ("MerColumnBroken", lambda: mer_column(True)), ("MerArch", mer_arch), ("MerPlaza", mer_plaza),
@@ -6047,8 +6048,9 @@ def export_mer():
                 shop_goods.mer_goods(g, kind, F=MER_FLOOR)
                 goods = g.finish(name + "_Goods")
             mer_boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+        if name.startswith(mer_tiles.ROUND):
+            mer_tiles.wrap(ob)
         if name.startswith("MerDome"):
-            import mer_tiles
             mer_tiles.lay(ob)
         soften(ob, recalc=name in ("MerArch", "MerStable"))
         export([ob] + ([goods] if goods is not None else []), name, smooth=True)
