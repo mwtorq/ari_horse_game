@@ -80,6 +80,17 @@ def strands(gray, alpha, rng, scale):
     return acc, dx, dy
 
 
+def along(a, dx, dy, reach, times):
+    """Smooth a along the strands only, again and again, so it follows their bends: long locks, no blotches."""
+    h, w = a.shape
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    ks = range(-reach, reach + 1, max(1, reach // 8))
+    idx = [(np.clip((ys + dy * k).round().astype(np.int32), 0, h - 1), np.clip((xs + dx * k).round().astype(np.int32), 0, w - 1)) for k in ks]
+    for _ in range(times):
+        a = sum(a[i] for i in idx) / len(idx)
+    return a
+
+
 def root_band(alpha, dx, dy, r):
     """1 at the root of a strand (where walking back along it, up the map, leaves the hair), fading to 0 at r texels."""
     return tip_band(alpha[::-1], dx[::-1], -dy[::-1], r, 4)[::-1]
@@ -131,8 +142,10 @@ def process(src, dst, seed):
     nor.save(dst.replace("_col.png", "_nor.png"))
     # Flow for the hair shader. v runs up the map while image rows run down, so the angle is mirrored.
     ang = np.arctan2(-dy, dx)
-    lock = blur(n, max(2, int(3 * scale)))
-    lock = np.clip(0.5 + 0.22 * lock / (lock.std() + 1e-6), 0.0, 1.0)
+    # Locks a few strands wide that run the length of the hair. Short ones read as blotches on light hair.
+    lock = along(blur(rng.random(n.shape, dtype=np.float32), max(1, int(1.5 * scale))), dx, dy, max(8, int(48 * scale)), 4)
+    lock = lock - blur(lock, max(8, int(24 * scale)))           # no broad patches
+    lock = np.clip(0.5 + 0.18 * lock / (lock.std() + 1e-6), 0.0, 1.0)
     root = blur(root_band(alpha, dx, dy, max(8, int(130 * scale))), max(2, int(8 * scale)))
     flow = np.dstack([blur(np.cos(2 * ang).astype(np.float32), 2) * 0.5 + 0.5, blur(np.sin(2 * ang).astype(np.float32), 2) * 0.5 + 0.5,
                       np.clip(root, 0, 1), lock])

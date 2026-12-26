@@ -16,13 +16,13 @@ Shader "People/Hair"
         _BaseColor ("Color", Color) = (1, 1, 1, 1)
         _BumpMap ("Strand relief", 2D) = "bump" {}
         _FlowMap ("Strand direction, roots, locks", 2D) = "gray" {}
-        _BumpScale ("Relief", Float) = 1
+        _BumpScale ("Relief", Float) = 0.8
         _Cutoff ("Alpha cutoff", Range(0, 1)) = 0.4
         _Cull ("Cull", Float) = 0
         _AlphaToMask ("Alpha to coverage", Float) = 1
-        _Sheen ("Strand highlight", Range(0, 1)) = 0.65
-        _RootDark ("Root darkening", Range(0, 1)) = 0.45
-        _LockDepth ("Depth between locks", Range(0, 1)) = 0.4
+        _Sheen ("Strand highlight", Range(0, 1)) = 0.6
+        _RootDark ("Root darkening", Range(0, 1)) = 0.35
+        _LockDepth ("Depth between locks", Range(0, 1)) = 0.25
     }
     SubShader
     {
@@ -120,10 +120,12 @@ Shader "People/Hair"
                 half3 H = normalize(L + V);
                 half facing = saturate(ndl * 1.5h + 0.2h);
                 // Sheared along the strand, so the two highlights sit a little apart, as on real hair.
-                half first = StrandLobe(normalize(T + N * (0.12h + strand * 0.18h)), H, 60.0h);
-                half second = StrandLobe(normalize(T - N * (0.18h - strand * 0.18h)), H, 14.0h);
-                half gloss = saturate(0.5h + strand);
+                half first = StrandLobe(normalize(T + N * (0.12h + strand * 0.06h)), H, 60.0h);
+                half second = StrandLobe(normalize(T - N * (0.18h - strand * 0.06h)), H, 14.0h);
+                half gloss = 0.8h + 0.8h * strand;
                 half3 sheen = (albedo * 1.6h + 0.012h) * first * gloss + albedo * 0.8h * second;
+                // Blond and gray hair already reflects most of the light, so a full highlight on top burned out like foil.
+                sheen *= 1.0h - 0.75h * saturate(Luminance(albedo) * 2.2h);
                 return color * (albedo * wrap + sheen * (_Sheen * facing));
             }
 

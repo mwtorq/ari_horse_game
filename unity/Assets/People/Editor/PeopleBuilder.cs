@@ -288,9 +288,10 @@ namespace People.EditorTools
             m.shader = sh;                      // same property names as Lit, so color, cutoff and relief carry over
             m.renderQueue = queue;
             m.SetTexture("_FlowMap", flow);
-            m.SetFloat("_Sheen", 0.65f);
-            m.SetFloat("_RootDark", 0.45f);
-            m.SetFloat("_LockDepth", 0.4f);
+            m.SetFloat("_Sheen", 0.6f);
+            m.SetFloat("_RootDark", 0.35f);
+            m.SetFloat("_BumpScale", 0.8f);
+            m.SetFloat("_LockDepth", 0.25f);
         }
 
         /// <summary>The townsfolk and cityfolk materials made matte by <see cref="Matte"/>, with their old smoothness
