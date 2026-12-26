@@ -4746,6 +4746,76 @@ def glass_tower(m):
     return w + 4, w + 4, H + 20
 
 
+def apartment_lobby(m, x, k, ax0, ax1, ay0, ay1):
+    """A Riverside Apartments lobby (B1630: gold squares for mail boxes, a park bench and a flat red mat): brass mail boxes
+    with doors in a walnut case, a stone lift front with a floor dial and lanterns, two armchairs at a round table, a
+    console with a mirror, and glass globes under the ceiling. The two towers differ in color and in their details."""
+    # the mail boxes: a walnut case, a door, slot and lock on each box, a shelf under them
+    yc, zc = -6.1, 1.72
+    m.box("t_wood_old", (ax0 + 0.09, yc, zc), (0.16, 4.5, 1.72))
+    m.box("t_wood", (ax0 + 0.12, yc, zc + 0.92), (0.26, 4.7, 0.12))
+    m.box("t_wood", (ax0 + 0.2, yc, zc - 0.92), (0.4, 4.7, 0.06))
+    for i in range(10):
+        for j in range(4):
+            y, z = yc - 1.94 + i * 0.431, zc - 0.62 + j * 0.415
+            m.box("g_gold", (ax0 + 0.18, y, z), (0.03, 0.4, 0.38))
+            m.box("t_beam_dark", (ax0 + 0.196, y, z + 0.1), (0.008, 0.26, 0.035))
+            m.box("t_white", (ax0 + 0.197, y - 0.07, z - 0.02), (0.008, 0.16, 0.05))
+            m.box("t_steel", (ax0 + 0.2, y + 0.13, z - 0.06), (0.015, 0.035, 0.05))
+    m.box("lamp_bulb", (ax0 + 0.22, yc, zc + 0.84), (0.05, 3.6, 0.03))
+    # the lift front: side piers and a head in stone, a floor dial over each door, lanterns
+    lx, yf = x - 2.0, 3.0
+    for e in (-1, 1):
+        m.box("t_trim", (lx + e * 2.36, yf - 0.04, 2.2), (0.3, 0.12, 4.36))
+        m.box("t_trim", (lx + e * 2.36, yf - 0.07, 0.16), (0.36, 0.18, 0.32))
+        m.box("g_gold", (lx + e * 2.36, yf - 0.16, 2.5), (0.12, 0.1, 0.5))
+        m.box("lamp_bulb", (lx + e * 2.36, yf - 0.19, 2.5), (0.08, 0.1, 0.36))
+    m.box("t_trim", (lx, yf - 0.05, 3.7), (4.9, 0.14, 0.14))
+    for e in (-1.1, 1.1):
+        m.cyl("g_gold", (lx + e, yf - 0.02, 3.22), 0.34, 0.03, sides=28, rot=RX(90))
+        m.cyl("g_cream", (lx + e, yf - 0.05, 3.22), 0.29, 0.012, sides=28, rot=RX(90))
+        for q in range(9):
+            a = math.pi * q / 8
+            m.box("t_beam_dark", (lx + e + 0.23 * math.cos(a), yf - 0.07, 3.18 + 0.23 * math.sin(a)), (0.02, 0.01, 0.05), rot=(0, math.pi / 2 - a, 0))
+        a = math.radians(65 if e < 0 else 130)
+        m.beam("t_red", (lx + e, yf - 0.08, 3.18), (lx + e + 0.2 * math.cos(a), yf - 0.08, 3.18 + 0.2 * math.sin(a)), 0.022)
+    # armchairs at a round table by the window, facing each other across a small rug
+    sx, sy, mat = x - 5.6 if k == 0 else x - 5.4, ay0 + 2.0, ("g_leather", "t_blue")[k]
+    rug(m, sx, sy, 0.02, 3.6, 2.2, ("t_weave_green", "t_weave_blue")[k], "t_wood_old")
+    for e in (-1, 1):
+        sofa(m, sx + e * 1.25, sy, 0.03, rot=-e * math.pi / 2, w=1.0, mat=mat)
+    m.cyl("t_wood", (sx, sy, 0.5), 0.42, 0.04, sides=28)
+    m.cyl("t_wood_old", (sx, sy, 0.05), 0.05, 0.46, sides=12)
+    m.cyl("t_wood_old", (sx, sy, 0.03), 0.26, 0.04, sides=20)
+    m.cyl("t_white", (sx, sy, 0.54), 0.07, 0.2, sides=16, r1=0.1)
+    for q in range(6):
+        a = q * 1.05
+        bloom(m, sx + 0.07 * math.cos(a), sy + 0.07 * math.sin(a), 0.72, 0.16 + 0.03 * (q % 3), ("t_white", "g_gold", "t_red")[q % 3], q * 60.0)
+    # a console under a mirror on the right wall, with a lamp and the evening papers
+    cy = -7.4
+    m.box("t_wood", (ax1 - 0.32, cy, 0.86), (0.44, 1.7, 0.05))
+    for e in (-0.75, 0.75):
+        for u in (0.16, 0.48):
+            m.box("t_wood_old", (ax1 - u, cy + e, 0.42), (0.05, 0.05, 0.84))
+    m.box("t_wood_old", (ax1 - 0.32, cy, 0.22), (0.4, 1.6, 0.03))
+    m.box("g_gold", (ax1 - 0.05, cy, 1.95), (0.05, 1.3, 1.5))
+    m.box("t_winglass", (ax1 - 0.085, cy, 1.95), (0.02, 1.14, 1.34))
+    m.cyl("t_blue" if k == 0 else "t_green", (ax1 - 0.34, cy + 0.5, 0.885), 0.09, 0.3, sides=16, r1=0.05)
+    m.cyl("lamp_bulb", (ax1 - 0.34, cy + 0.5, 1.24), 0.18, 0.24, sides=20, r1=0.12)
+    for q in range(3):
+        m.box("t_white", (ax1 - 0.32, cy - 0.35, 0.895 + q * 0.022), (0.3, 0.4, 0.02), rot=(0, 0, 0.12 * (q - 1)))
+    # glass globes on brass stems down the middle, and a border in the floor
+    for y in (ay0 + 3.0, -3.0, 0.8):
+        gx = x - 1.0
+        m.cyl("g_gold", (gx, y, 4.34), 0.16, 0.05, sides=20)
+        m.cyl("g_gold", (gx, y, 3.82), 0.02, 0.54, sides=8)
+        m.cyl("g_gold", (gx, y, 3.78), 0.1, 0.05, sides=16)
+        ball(m, "lamp_bulb", gx, y, 3.6, 0.21, sides=18)
+    for e in (-1, 1):
+        m.box("t_beam_dark", ((ax0 + ax1) / 2 + e * ((ax1 - ax0) / 2 - 0.7), (ay0 + ay1) / 2, 0.032), (0.16, ay1 - ay0 - 1.4, 0.004))
+    m.box("t_beam_dark", ((ax0 + ax1) / 2, ay0 + 0.45, 0.0325), (ax1 - ax0 - 1.2, 0.16, 0.004))
+
+
 @landmark("LM_ApartmentTowers", "Riverside Apartments")
 def apartment_towers(m):
     for k, (x, H) in enumerate(((-12.0, 64.0), (12.0, 76.0))):
@@ -4773,14 +4843,16 @@ def apartment_towers(m):
             m.box("t_iron", (x + e * 7.4, d / 2 + 0.75, 0.6), (1.5, 0.95, 1.12))
             m.box("t_green", (x + e * 7.4, d / 2 + 0.75, 1.2), (1.56, 1.02, 0.1))
         service_door(m, x, d / 2, mat=("t_green", "t_blue")[k])
-        for i in range(10):                                               # brass mail boxes on the left wall
-            for j in range(5):
-                m.box("g_gold", (ax0 + 0.03, -8.0 + i * 0.42, 0.8 + j * 0.34), (0.03, 0.36, 0.28))
+        apartment_lobby(m, x, k, ax0, ax1, ay0, ay1)                       # B1630
         lifts(m, x - 2.0, 3.0, 0.0, n=2, gap=2.2, face=-1, frame="t_iron")
-        m.box("t_plaster", (x - 2.0, 4.6, 2.2), (5.0, 3.2, 4.4))            # lift shaft
-        m.box("t_iron", (ax1 - 0.03, -2.0, 1.1), (0.04, 1.0, 2.2))           # the stair door
+        m.box(("t_ashlar", "t_white")[k], (x - 2.0, 4.6, 2.2), (5.0, 3.2, 4.4))            # lift shaft
+        m.box("t_porch_slate", (ax1 - 0.09, -2.0, 1.1), (0.08, 1.0, 2.2))    # the stair door, in front of the wainscot
+        for e in (-0.56, 0.56):
+            m.box("t_trim", (ax1 - 0.09, -2.0 + e, 1.13), (0.13, 0.12, 2.26))
+        m.box("t_trim", (ax1 - 0.09, -2.0, 2.29), (0.14, 1.26, 0.12))
+        m.box("t_steel", (ax1 - 0.15, -2.38, 1.05), (0.05, 0.05, 0.22))
+        m.box("t_winglass", (ax1 - 0.135, -2.0, 1.62), (0.015, 0.22, 0.6))
         m.box("t_green", (ax1 - 0.06, -2.0, 2.5), (0.02, 0.6, 0.2))
-        benches(m, x - 2.0, -6.5, 0.0, 1, w=2.0)                          # a slatted bench (was a floating board)
         plant(m, ax0 + 0.8, ay0 + 0.9, 0.0, 1.1)
         plant(m, x + 3.0, ay0 + 0.9, 0.0, 1.0)
         wall_x(m, ("t_wall_butter", "t_wall_blue")[k], 6.5, x + 2.0, ax1, 0.0, 4.4, 0.2, [(x + 5.0, 1.4, 2.4)])
@@ -4795,7 +4867,8 @@ def apartment_towers(m):
         m.box("t_canvas", (ax0 + 0.09, 2.0, 1.6), (0.02, 1.45, 0.85))
         for q in range(5):
             m.box(("t_white", "g_gold", "t_plaster_rose", "t_blue", "t_white")[q], (ax0 + 0.11, 1.5 + (q % 3) * 0.45, 1.4 + (q // 3) * 0.35), (0.01, 0.3, 0.25))
-        rug(m, x - 1.0, -4.5, 0.0, 2.0, 4.0, ("t_red", "t_green")[k], "g_gold")
+        runner(m, x - 1.0, -2.6, 0.02, 2.2, 8.4, field=("t_green", "t_blue")[k], border="t_wood_old", line="g_gold", axis='y',
+               motif_mat="t_wood_old", inner_line=True)
         m.box("g_black", (x, ay0 + 0.9, 0.012), (2.6, 1.2, 0.02))
         for q in range(3):
             m.box("g_tan", (ax0 + 0.5, -8.6 + q * 0.6, 0.2 + 0.1 * (q % 2)), (0.5, 0.45, 0.4 + 0.2 * (q % 2)))
@@ -4808,7 +4881,6 @@ def apartment_towers(m):
             m.beam(("t_red", "t_blue", "t_green")[q], (ax1 - 0.45, by_, 0.35), (ax1 - 1.0, by_, 0.8), 0.03)
             m.beam(("t_red", "t_blue", "t_green")[q], (ax1 - 1.45, by_, 0.35), (ax1 - 1.0, by_, 0.8), 0.03)
         painting(m, ax1, 1.0, 2.4, 1.2, 0.8, axis='y', sgn=-1, seed=700 + k * 3)
-        pendant(m, x - 2.0, -6.5, 4.4, drop=0.8, shade="g_gold")
         for f in range(2, int(H / 3.4)):                                  # balconies on the front, every floor
             z = f * 3.4 - 0.1
             for b in (-1, 1):
@@ -4840,6 +4912,10 @@ def apartment_towers(m):
         for sx_, xw in ((1, ax0 + 0.03), (-1, ax1 - 0.03)):
             m.box("t_wood", (xw, (ay0 + ay1) / 2, 0.55), (0.04, ay1 - ay0 - 0.2, 1.1))
             m.box("t_trim", (xw + sx_ * 0.03, (ay0 + ay1) / 2, 1.12), (0.05, ay1 - ay0 - 0.2, 0.05))
+            m.box("t_wood_old", (xw + sx_ * 0.03, (ay0 + ay1) / 2, 0.08), (0.05, ay1 - ay0 - 0.2, 0.16))
+            for q in range(int((ay1 - ay0 - 0.4) / 1.2)):                 # raised panels
+                m.box("t_wood_old", (xw + sx_ * 0.025, ay0 + 0.8 + q * 1.2, 0.62), (0.02, 1.0, 0.74))
+                m.box("t_wood", (xw + sx_ * 0.04, ay0 + 0.8 + q * 1.2, 0.62), (0.025, 0.84, 0.58))
             m.box("t_trim", (xw + sx_ * 0.08, (ay0 + ay1) / 2, 4.4 - 0.12), (0.14, ay1 - ay0 - 0.1, 0.24))
         m.box("t_trim", (x, ay0 + 0.1, 4.4 - 0.12), (ax1 - ax0 - 0.1, 0.14, 0.24))
         sofa(m, ax0 + 0.9, -1.5, 0.0, rot=math.pi / 2, w=2.0, mat=("g_leather", "t_blue")[k])
