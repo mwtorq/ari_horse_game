@@ -55,6 +55,9 @@ namespace Ranch
         float weight, want, stillFor, restAfter, swapAt;
         bool swapping;
 
+        /// <summary>0 square on all four legs, 1 with a hind leg cocked.</summary>
+        public float Weight => weight;
+
         void Start()
         {
             horse = GetComponent<RanchHorse>();

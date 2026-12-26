@@ -229,7 +229,7 @@ namespace Backlog.EditorTools
                         if (g != null) shown.Add(g);
                     }
                     Vector3 front = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward, mid = stalls[1];
-                    cam.transform.position = mid + front * 9.5f + Vector3.Cross(Vector3.up, front) * 3.5f + Vector3.up * 2.0f;
+                    cam.transform.position = mid + front * 9.5f + Vector3.Cross(Vector3.up, front) * 0.8f + Vector3.up * 2.0f;
                     cam.transform.LookAt(mid + Vector3.up * 1.4f);
                     sea.Apply(cam, true);
                     render(cam, Path.Combine(dir, "mer-horse-stables.png"));

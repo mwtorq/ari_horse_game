@@ -19,7 +19,7 @@ namespace Ranch.EditorTools
             panels.Add(("tasks", on => Show(on)));
             // and the Memory page (B1448: on an Android phone it had no backdrop and clipped buttons)
             panels.RemoveAll(p => p.name == "memory");
-            panels.Add(("memory", on => { Open<RanchMemoryPanel>(on, ref memory); Stats(on); }));
+            panels.Add(("memory", on => { Open<RanchMemoryPanel>(on, ref memory); Stats(on); if (on) Fill(memory); }));
             // and a tap on each one's Close closes it (B1473: Memory's Close did nothing on iPhone and Android)
             var taps = HorseChapter.UiLook.EditorTools.HudShots.Taps;
             taps.RemoveAll(t => t.panel == "memory" || t.panel == "tasks");
@@ -56,6 +56,14 @@ namespace Ranch.EditorTools
 
         static Economy.Backpack bag;
         static Economy.FarmStandUI stand;
+
+        // A long list of places, as after days of play, so the page is tall enough to reach the stats at the top.
+        static void Fill(RanchMemoryPanel page)
+        {
+            var f = typeof(RanchMemoryPanel).GetField("highs", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (page == null || f == null || !(f.GetValue(page) is System.Collections.Generic.Dictionary<string, int> highs)) return;
+            for (int i = 1; i <= 40; i++) highs["Sample place " + i] = 2300 - i * 15;
+        }
 
         static bool IsOpen<T>(string field) where T : MonoBehaviour
         {

@@ -1021,19 +1021,44 @@ namespace Ranch
             safeAt = Time.time + 3f;
         }
 
+        /// <summary>How far out from the middle of the world anyone can go, along x or z: 45 m short of the last ground,
+        /// up in the mountains that close the world off (WorldBuilder.RaiseRim; B1553).</summary>
+        public const float WorldEdge = 4455f;
+
+        /// <summary>Meters past the edge of the land a rider may use (negative inside it), and the way out from there: the
+        /// circle set on the player and the horses, and in the big world its square edge too.</summary>
+        public static float PastEdge(Vector3 p, Vector3 center, float radius, out Vector3 outward)
+        {
+            Vector3 flat = p - center;
+            flat.y = 0f;
+            float over = flat.magnitude - radius;
+            outward = flat.normalized;
+            if (radius <= 1000f) return over;
+            float ax = Mathf.Abs(p.x), az = Mathf.Abs(p.z), square = Mathf.Max(ax, az) - WorldEdge;
+            if (square <= over) return over;
+            outward = ax >= az ? new Vector3(Mathf.Sign(p.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(p.z));
+            return square;
+        }
+
         void KeepOnRanch(float dt)
         {
             // Edge of the built land: push back inside, slow down, and turn the horse along the edge.
-            Vector3 flat = transform.position - boundsCenter;
-            flat.y = 0f;
-            float over = flat.magnitude - boundsRadius;
-            AtEdge = over > -4f && Vector3.Dot(transform.forward, flat.normalized) > 0.2f;
+            float over = PastEdge(transform.position, boundsCenter, boundsRadius, out Vector3 outward);
+            float toward = Vector3.Dot(transform.forward, outward);
+            AtEdge = over > -4f && toward > 0.2f;
+            // The world's edge stops a horse gently (B1553): it comes down to a trot, then a walk, over the last 40 m.
+            if (boundsRadius > 1000f && over > -40f && toward > 0.2f)
+            {
+                int most = over > -15f ? 1 : 2;
+                if (Gait > most) Gait = most;
+                Speed = Mathf.MoveTowards(Speed, Mathf.Min(Speed, gaitSpeeds[most]), 9f * dt);
+            }
             if (over > 0f)
             {
-                body.Move(-flat.normalized * over);
+                body.Move(-outward * over);
                 Speed = Mathf.Min(Speed, gaitSpeeds[1]);
                 if (Gait > 1) Gait = 1;
-                float side = Vector3.Dot(transform.right, flat.normalized) > 0f ? -1f : 1f;
+                float side = Vector3.Dot(transform.right, outward) > 0f ? -1f : 1f;
                 heading += side * 120f * dt;
             }
             // Safety net: anything that ever drops below the land goes back to where it lives.
