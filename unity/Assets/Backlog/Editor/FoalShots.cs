@@ -177,15 +177,15 @@ namespace Backlog.EditorTools
                         foreach (var g in made) if (g != null) UnityEngine.Object.DestroyImmediate(g);
                         made.Clear();
                         float gap = grown ? 2.1f : 1.4f;
-                        Vector3 mid = player.transform.position + fwd * 8f;
+                        Vector3 mid = Ground(player.transform.position + fwd * 8f);       // before a horse stands there
                         Quaternion face = Quaternion.LookRotation(right * 0.72f - fwd * 0.7f, Vector3.up);
                         for (int i = 0; i < foals.Count; i++)
                         {
                             var f = foals[i];
-                            made.Add(Horse(f.breed, f.coat, Ground(mid + right * (gap * (i - 2))), face, grown ? 0f : 1f, f.other, f.wears, f.marks, f.genes, "FoalShotSibling" + i));
+                            made.Add(Horse(f.breed, f.coat, Ground(mid + right * (gap * (i - 2.3f))), face, grown ? 0f : 1f, f.other, f.wears, f.marks, f.genes, "FoalShotSibling" + i));
                         }
-                        cam.transform.position = Ground(mid) - fwd * (grown ? 8.4f : 5.2f) + Vector3.up * (grown ? 1.6f : 1.15f);
-                        cam.transform.LookAt(Ground(mid) + Vector3.up * (grown ? 0.9f : 0.5f));
+                        cam.transform.position = mid - fwd * (grown ? 8.4f : 5.2f) + Vector3.up * (grown ? 1.6f : 1.15f);
+                        cam.transform.LookAt(mid + Vector3.up * (grown ? 0.9f : 0.5f));
                         render(cam, Path.Combine(dir, file + (grown ? "" : "-newborn") + ".png"));
                         Hooves(file, made);
                     }

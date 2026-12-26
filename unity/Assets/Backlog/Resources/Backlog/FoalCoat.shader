@@ -25,8 +25,7 @@ Shader "Hidden/Backlog/FoalCoat"
             float4 _Seed;               // xyz, w: how crooked the stripe runs
             float4 _Shade;              // rgb
             float4 _Patch;              // x kind: 1 pinto, 2 blanket, 3 leopard; y how much white; z 1 = take the coat's own markings off
-            float4 _LegFill;            // lower-leg color under markings taken off
-            float4 _Body;               // the coat's plain body color
+            float4 _LegFill;            // lower-leg color under markings taken off; w 0: a little darker than the body
 
             #define WHITE float3(0.838, 0.791, 0.701)
             #define PINK float3(0.604, 0.319, 0.263)
@@ -63,9 +62,10 @@ Shader "Hidden/Backlog/FoalCoat"
                 // The coat's own socks and blaze come off first.
                 if (_Patch.z > 0.5)
                 {
-                    float b = _Body.b, soft = tex2Dbias(_MainTex, float4(v.uv, 0, 3)).b;
+                    float3 body = tex2Dlod(_MainTex, float4(0.5, 0.5, 0, 6)).rgb;       // the barrel, from a tiny copy
+                    float b = body.b, soft = tex2Dbias(_MainTex, float4(v.uv, 0, 3)).b;
                     float w = max(smoothstep(b * 1.6 + 0.02, b * 2 + 0.08, c.b), smoothstep(b * 1.5 + 0.02, b * 1.8 + 0.05, soft)) * max(leg, head);
-                    c = lerp(c, (leg > 0.5 ? _LegFill.rgb : _Body.rgb * 0.85) * detail, w);
+                    c = lerp(c, (leg < 0.5 ? body * 0.85 : _LegFill.w > 0.5 ? _LegFill.rgb : body * float3(0.7, 0.65, 0.6)) * detail, w);
                 }
                 c *= _Shade.rgb;
 
