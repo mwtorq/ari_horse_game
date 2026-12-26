@@ -80,13 +80,20 @@ Everything here is free and allowed in a public repository. Nothing was bought.
 - The merfolk tails, flukes, fin and scale textures (`Mer_*_Scales_*`, `Mer_*_Fin_*`) are made by `Tools/people/build_merfolk.py` and `Tools/people/mer_textures.py`. The merfolk bodies above the hips are MakeHuman CC0.
 - The red and blue plaid patterns, the rearing-horse tee print and the horse-head sweater print (`Print_*` textures) are drawn by `Tools/people/make_textures.py` and `Tools/people/horse_prints.py`. No third-party art was used.
 
+## Carnegie Mellon University motion capture: free for any use
+
+- Files: `Art/Animations/MH_F_Run.fbx`, `MH_M_Run.fbx`, `MH_F_RunFast.fbx`, `MH_M_RunFast.fbx` (the player's jog and run, Dec 2026).
+- Source: recordings 09_10, 35_24 and 78_12 of the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), in the BVH conversion by Bruce Hahne ([github.com/una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)). CMU: "This data is free for use in research and commercial projects worldwide."
+- Changes: one stride cut out, made to loop, moved onto the MakeHuman skeleton and timed to the game's speeds by `Tools/people/mocap_run.py`.
+- Acknowledgment CMU asks for: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
 ## Microsoft Rocketbox: MIT
 
 - Files: `Art/Models/RB_*.fbx`, `Art/Animations/RB_*.fbx` and the `RB_*` textures.
 - Source: [github.com/microsoft/Microsoft-Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), commit `0943055db6ec570bcef9f2c8b41c9e5467c808f9`.
 - Avatars: Female_Adult_04, Female_Adult_08, Female_Adult_13, Male_Adult_05, Male_Adult_13, Wood_Male_01; town plaza extras Female_Child_01, Male_Child_01, Female_Adult_01, Female_Adult_07, Female_Adult_14, Male_Adult_02, Male_Adult_08, Male_Adult_11 (unchanged FBX; textures re-encoded at 1024, normal maps 512; the pink blouse of Female_Adult_01 and the magenta tee of Female_Child_01 recoloured to muted blues).
 - Clips f/m idle_neutral_01, walk_neutral_01, gestic_talk_neutral_01: re-exported with a proper rest pose (`RB_*`) and retargeted onto the MakeHuman skeleton (`MH_*`). Derived from the MIT-licensed originals.
-- Clips f/m run_neutral_01, run_fast_01 and the first five seconds of sit_chair_idle_neutral_01: retargeted onto the MakeHuman skeleton (`MH_*_Run`, `MH_*_RunFast`, `MH_*_Sit`) for the player on foot.
+- The first five seconds of f/m sit_chair_idle_neutral_01: retargeted onto the MakeHuman skeleton (`MH_*_Sit`) for the player on foot.
 - Clips: f/m_idle_neutral_01, f/m_walk_neutral_01 (in place), f/m_gestic_talk_neutral_01. Unity retargets them to every person through the Humanoid rig.
 - The MIT license text, which must stay with these files, is in `Art/ROCKETBOX_LICENSE.md`:
 

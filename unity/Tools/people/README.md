@@ -39,12 +39,15 @@ for c in "F_Idle static/f_idle_neutral_01 Female_Adult_04 Rosa" "F_Walk xy/f_wal
          "F_Walk3 xy/f_walk_neutral_02 Female_Adult_04 Rosa" "F_Listen static/f_gestic_listen_neutral_01 Female_Adult_04 Rosa" \
          "M_Idle2 static/m_idle_neutral_02 Male_Adult_05 Frank" "M_Idle3 static/m_idle_look_around_01 Male_Adult_05 Frank" "M_Walk2 xy/m_walk_stroll_01 Male_Adult_05 Frank" \
          "M_Walk3 xy/m_walk_neutral_02 Male_Adult_05 Frank" "M_Listen static/m_gestic_listen_neutral_01 Male_Adult_05 Frank" \
-         "F_Run xy/f_run_neutral_01 Female_Adult_04 Rosa" "F_RunFast xy/f_run_fast_01 Female_Adult_04 Rosa" "F_Sit static/f_sit_chair_idle_neutral_01 Female_Adult_04 Rosa 150" \
-         "M_Run xy/m_run_neutral_01 Male_Adult_05 Frank" "M_RunFast xy/m_run_fast_01 Male_Adult_05 Frank" "M_Sit static/m_sit_chair_idle_neutral_01 Male_Adult_05 Frank 150"; do   # the player on foot (B1526); only the MH_ files are kept
+         "F_Sit static/f_sit_chair_idle_neutral_01 Female_Adult_04 Rosa 150" \
+         "M_Sit static/m_sit_chair_idle_neutral_01 Male_Adult_05 Frank 150"; do   # the player on foot (B1526); only the MH_ files are kept
   set -- $c
   python3 -I unity/Tools/people/fix_rb_clips.py -- $A/all_animations_max_motextr_$2.max.fbx $M/RB_$3.fbx $N/RB_$1.fbx
   python3 -I unity/Tools/people/retarget_mh.py -- $N/RB_$1.fbx $M/Townsfolk_$4.fbx $N/MH_$1.fbx $5
 done
+# the player's jog and run, from recordings of real runners (B1623); <cmu> holds the BVH files of github.com/una-dinosauria/cmu-mocap
+run() { python3 -I unity/Tools/people/mocap_run.py <cmu>/$1.bvh $M/Townsfolk_$2.fbx $N/MH_$3_Walk.fbx $N/MH_$3_$4.fbx -1 $5 $6; }
+run 09_10 Rosa F Run 3.4 164; run 35_24 Frank M Run 3.4 162; run 78_12 Rosa F RunFast 7 200; run 78_12 Frank M RunFast 7 196
 python3 -I unity/Tools/people/make_unity_data.py $P
 python3 -I unity/Tools/people/make_wardrobe.py <mh_data> $P   # Ray's Clothing looks (B273); always after make_unity_data.py
 # preview (Blender, not Unity):
