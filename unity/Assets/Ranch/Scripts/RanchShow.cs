@@ -5,9 +5,10 @@ namespace Ranch
 {
     /// <summary>
     /// The jumping show at the jump ring (design points 10, 11, 19). Ride up to the ring's host and a button
-    /// starts a 90 second round: every jump in the ring counts, clean ones for most, and a rail down for
-    /// little. The round pays coins and XP by score and remembers your best. The first round of a day pays in
-    /// full; later rounds that day pay a quarter of the coins, so the ring is a show and not a coin machine.
+    /// starts a round over a fresh course (JumpCourse): the six fences in the order of their numbers, then through the
+    /// finish flags, within 90 seconds. Clean jumps score most, a rail down little, and a quick round adds a few
+    /// points. The round pays coins and XP by score and remembers your best. Later rounds of a day pay fewer coins,
+    /// so the ring is a show and not a coin machine.
     /// </summary>
     public class RanchShow : MonoBehaviour
     {
@@ -19,12 +20,18 @@ namespace Ranch
         float lookAt = 3f, endAt, bannerUntil;
         bool running, nearHost;
         float goAt;
-        int score, clean, rails, jumpsSeen;
+        int score, clean, rails, jumpsSeen, next;
+        bool course;
+        float pastFinish;
+        // Points: six fences ridden with a timed takeoff make a blue ribbon; the time bonus helps a round without them.
+        const int Timed = 15, Clean = 9, Rail = 3;
+        const float QuickSeconds = 75f, QuickMost = 15f;
+        const string BestKey = "ranch_show_jump_course_best";     // rounds were scored another way before B1581
         string banner = "";
         GUIStyle title, button;
 
         static int Day => DateTime.Now.Year * 400 + DateTime.Now.DayOfYear;
-        public static int Best => RanchStore.GetInt("ranch_show_jump_best", 0);
+        public static int Best => RanchStore.GetInt(BestKey, 0);
         /// <summary>True while a round is on (Rider.Wardrobe changes into the show outfit).</summary>
         public bool Running => running;
 
@@ -47,59 +54,79 @@ namespace Ranch
             if (mount.JumpsTaken != jumpsSeen)
             {
                 jumpsSeen = mount.JumpsTaken;
-                if (mount.LastJumpClean) { clean++; score += mount.LastJumpTimed ? 10 : 6; }      // a timed takeoff scores most
-                else { rails++; score += 2; }
+                int fence = course ? JumpCourse.IndexOf(mount.LastJump) : next;
+                if (course && fence != next)
+                {
+                    if (fence >= 0 && next < JumpCourse.Fences) Tell($"That was fence {fence + 1}. Fence {next + 1} is next.");
+                }
+                else
+                {
+                    next++;
+                    if (mount.LastJumpClean) { clean++; score += mount.LastJumpTimed ? Timed : Clean; }      // a timed takeoff scores most
+                    else { rails++; score += Rail; }
+                    if (course && next == JumpCourse.Fences) Tell("Now through the finish flags!");
+                }
             }
-            if (Time.time >= endAt) Finish("");
+            if (course)
+            {
+                float past = JumpCourse.PastFinish(mount.transform.position);
+                if (next >= JumpCourse.Fences && pastFinish > -50f && pastFinish < 0f && past >= 0f)
+                {
+                    float took = Time.time - goAt;
+                    score += Mathf.RoundToInt(Mathf.Clamp((QuickSeconds - took) * 0.4f, 0f, QuickMost));
+                    Finish($"Finished in {took:0.0} seconds.");
+                    return;
+                }
+                pastFinish = past;
+            }
+            if (Time.time >= endAt) Finish("Time is up.");
         }
+
+        void Tell(string what) { banner = what; bannerUntil = Time.time + 3f; }
 
         void Begin()
         {
             running = true;
+            next = 0;
+            pastFinish = -100f;
+            course = JumpCourse.Lay();      // a new course each round (B1581)
             score = clean = rails = 0;
             jumpsSeen = player.Mount.JumpsTaken;
             PlaceOnStart(player.Mount);
             goAt = Time.time + 3f;          // the round begins three seconds after Start
-            player.Mount.holdUntil = goAt;  // and the horse stands on the start spot until then (B1213)
+            player.Mount.holdUntil = goAt;  // and the horse stands in the gate until then (B1213)
             endAt = goAt + RoundSeconds;
-            banner = "Jump as many fences as you can. Clean jumps score most.";
+            banner = course ? "A new course: jump fences 1 to 6 in order, then ride through the finish flags. Clean jumps score most."
+                : "Jump as many fences as you can. Clean jumps score most.";
             bannerUntil = Time.time + 5f;
         }
 
-        /// <summary>Start takes you to the start spot (user, Dec 23: "when starting a show (any show), it should
-        /// automatically take you to the starting spot"): inside the ring, between the host and the middle, facing
-        /// the nearest fence with room to pick up the canter.</summary>
+        // The jump ring's gate (Tools/world/make_world.py, P["jump"]): the opening in its west fence, at the end of the
+        // path, and the middle of the ring. The show used to measure from the rider instead of the ring, so Start left
+        // you about where you were (user, Dec 25: "did not take me to entrance. started where I was"; B1576).
+        static readonly Vector2 Gate = new Vector2(611f, -45.5f), Middle = new Vector2(630f, -47f);
+
+        /// <summary>Start takes you to the ring's entrance: standing in the gate, horse and view facing the course.</summary>
         void PlaceOnStart(RanchHorse h)
         {
             if (h == null) return;
-            Vector3 mid = transform.position;
-            Vector3 from = host != null ? host.position : mid - transform.forward * 12f;
-            Vector3 spot = Vector3.Lerp(from, mid, 0.6f);
-            RanchJump first = null;
-            float best = float.MaxValue;
-            foreach (var j in FindObjectsByType<RanchJump>(FindObjectsSortMode.None))
-            {
-                float d = (j.transform.position - spot).sqrMagnitude;
-                if ((j.transform.position - mid).sqrMagnitude > LeaveReach * LeaveReach) continue;
-                if (d < best) { best = d; first = j; }
-            }
-            Vector3 face = (first != null ? first.transform.position : mid) - spot;
-            face.y = 0f;
-            if (first != null && face.magnitude < 9f) { spot -= face.normalized * (9f - face.magnitude); face = first.transform.position - spot; face.y = 0f; }
+            Vector3 spot = new Vector3(Gate.x, h.transform.position.y, Gate.y);
             if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
-            h.PlaceAt(spot + Vector3.up * 0.1f, face.sqrMagnitude > 0.01f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : h.transform.eulerAngles.y);
+            float yaw = Mathf.Atan2(Middle.x - Gate.x, Middle.y - Gate.y) * Mathf.Rad2Deg;
+            h.PlaceAt(spot + Vector3.up * 0.1f, yaw);
+            player.FaceArrival(yaw);
         }
 
         void Finish(string why)
         {
             running = false;
-            if (player != null && player.Mount != null) player.Mount.holdUntil = 0f;
+            if (player != null && player.Mount != null) { player.Mount.holdUntil = 0f; if (!why.StartsWith("You ")) player.Mount.PullUp(); }   // stops by itself (B1582)
             string ribbon = score >= 90 ? "Blue ribbon!" : score >= 60 ? "Red ribbon." : score >= 30 ? "Yellow ribbon." : "No ribbon this time.";
             string key = "ranch_show_jump_" + Day;
             int rounds = RanchStore.GetInt(key, 0);
             RanchStore.SetInt(key, rounds + 1);
             bool best = score > Best;
-            if (best) RanchStore.SetInt("ranch_show_jump_best", score);
+            if (best) RanchStore.SetInt(BestKey, score);
             // Prizes by place (user, Dec 22, 2026; B462): 50 coins and 5 gems, 30 coins and 1 gem, 10 coins, then
             // nothing. In full for the first round of a day; later rounds pay 80%, 75%, then 70% of the coins (B475) and no gems.
             int place = score >= 90 ? 0 : score >= 60 ? 1 : score >= 30 ? 2 : 3;
@@ -148,7 +175,8 @@ namespace Ranch
             {
                 int left = Mathf.Max(0, Mathf.CeilToInt(endAt - Time.time));
                 Shadowed(new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.2f, GameScreen.width * 0.6f, u * 2f),
-                    $"Jumping round  {left / 60}:{left % 60:00}     Score {score}     Rails down {rails}");
+                    $"Jumping round  {left / 60}:{left % 60:00}     " +
+                    (!course ? "" : next < JumpCourse.Fences ? $"Next: fence {next + 1}     " : "To the finish!     ") + $"Score {score}     Rails down {rails}");
             }
             else if (nearHost)
             {
