@@ -35,7 +35,8 @@ namespace Economy.EditorTools
             ("blackpearl", "DiveBlackPearl", 1, 1, 2, 30f),
         };
 
-        static readonly string[] ReefCoral = { "DiveStaghorn", "DiveBrainCoral", "DiveTableCoral" };
+        static readonly string[] ReefCoral = { "DiveStaghorn", "DiveBrainCoral", "DiveTableCoral", "DiveSponge", "DiveSeaFan" };
+        static readonly string[] SmallReef = { "DiveSponge", "DiveSeaFan", "DiveRubble", "DiveSeaGrass" };
 
         static void BuildDiveSites(Transform world)
         {
@@ -56,6 +57,9 @@ namespace Economy.EditorTools
                 root.position = new Vector3(cx, bed, cz);
                 var site = root.gameObject.AddComponent<DiveSite>();
                 site.title = DiveTitles[i];
+                var life = new GameObject("Life").transform;      // everything soft and small, shown only near the site
+                life.SetParent(root, false);
+                site.life = life.gameObject;
 
                 // the buoy, its rope and the stone that holds it
                 var buoy = Place("DiveBuoy", new Vector3(cx, 0f, cz), 35f + i * 50f, root, "Dive Buoy");
@@ -103,13 +107,20 @@ namespace Economy.EditorTools
                     float big = 1.7f + 1.6f * (float)rng.NextDouble();
                     if (DiveProp(g % 2 == 0 ? "MerBoulder1" : "MerBoulder2", mid - Vector3.up * 0.25f, (float)rng.NextDouble() * 360f, big, root, true)) props++;
                     int round = 7 + rng.Next(4);
+                    for (int k = 0; k < 9; k++)                 // small life close round the rock, and rubble that has fallen off it
+                    {
+                        double a = rng.NextDouble() * Math.PI * 2;
+                        float d = big * 0.8f + 0.5f + 2.6f * (float)rng.NextDouble();
+                        float x = mid.x + (float)Math.Cos(a) * d, z = mid.z + (float)Math.Sin(a) * d;
+                        if (Patch(SmallReef[k % SmallReef.Length], x, z, 0.8f + 0.7f * (float)rng.NextDouble())) props++;
+                    }
                     for (int k = 0; k < round; k++)
                     {
                         double a = (k + rng.NextDouble() * 0.6) * Math.PI * 2 / round;
                         float d = big * 0.9f + 0.7f + 1.1f * (float)rng.NextDouble();
                         float x = mid.x + (float)Math.Cos(a) * d, z = mid.z + (float)Math.Sin(a) * d, y = Ground(x, z);
                         int kind = rng.Next(5);
-                        if (kind < 2 || kind == 3) { if (DiveProp(ReefCoral[rng.Next(ReefCoral.Length)], new Vector3(x, y, z), (float)rng.NextDouble() * 360f, 0.7f + 0.9f * (float)rng.NextDouble(), root, false)) props++; }
+                        if (kind < 2 || kind == 3) { if (DiveProp(ReefCoral[rng.Next(ReefCoral.Length)], new Vector3(x, y, z), (float)rng.NextDouble() * 360f, 0.7f + 0.9f * (float)rng.NextDouble(), life, false)) props++; }
                         else if (kind == 2) { if (DiveProp(k % 2 == 0 ? "MerBoulder1" : "MerBoulder2", new Vector3(x, y - 0.06f, z), (float)rng.NextDouble() * 360f, 0.35f + 0.5f * (float)rng.NextDouble(), root, false)) props++; }
                         else if (Kelp(x, y, z)) props++;
                     }
@@ -117,9 +128,38 @@ namespace Economy.EditorTools
                 for (int k = 0; k < 18; k++)
                     if (Find(9f, 42f, 1.5f, out Vector3 at) && Kelp(at.x, at.y, at.z)) props++;
 
+                // Meadows of sea grass, and shell and rubble on the open sand between the reefs.
+                for (int m = 0; m < 6; m++)
+                {
+                    double a = rng.NextDouble() * Math.PI * 2;
+                    float d = 6f + 24f * (float)rng.NextDouble(), mx = cx + (float)Math.Cos(a) * d, mz = cz + (float)Math.Sin(a) * d, wide = 2.5f + 3f * (float)rng.NextDouble();
+                    for (int k = 0; k < 16; k++)
+                    {
+                        double b = rng.NextDouble() * Math.PI * 2;
+                        float e = wide * Mathf.Sqrt((float)rng.NextDouble());
+                        if (Patch("DiveSeaGrass", mx + (float)Math.Cos(b) * e * 1.5f, mz + (float)Math.Sin(b) * e, 0.9f + 0.6f * (float)rng.NextDouble())) props++;
+                    }
+                }
+                for (int k = 0; k < 34; k++)
+                {
+                    double a = rng.NextDouble() * Math.PI * 2;
+                    float d = 34f * Mathf.Sqrt((float)rng.NextDouble());
+                    if (Patch("DiveRubble", cx + (float)Math.Cos(a) * d, cz + (float)Math.Sin(a) * d, 0.7f + 0.9f * (float)rng.NextDouble())) props++;
+                }
+
+                // Low things that lie along the slope of the sand.
+                bool Patch(string model, float x, float z, float scale)
+                {
+                    if (TerrainAt(x, z) == null || Slope(x, z) > 26f || !Clear(x, z, Ground(x, z))) return false;
+                    if (!DiveProp(model, new Vector3(x, Ground(x, z), z), (float)rng.NextDouble() * 360f, scale, life, false)) return false;
+                    var t = life.GetChild(life.childCount - 1);
+                    t.rotation = Quaternion.FromToRotation(Vector3.up, Normal(x, z)) * t.rotation;
+                    return true;
+                }
+
                 // Kelp (up to 8 m tall as modeled) is scaled so its tips stay 3 m or more under the surface.
                 bool Kelp(float x, float y, float z) =>
-                    DiveProp(rng.Next(2) == 0 ? "DiveKelp1" : "DiveKelp2", new Vector3(x, y, z), (float)rng.NextDouble() * 360f, Mathf.Min(1.5f, (-y - 3f) / 8f) * (0.65f + 0.35f * (float)rng.NextDouble()), root, false);
+                    DiveProp(rng.Next(2) == 0 ? "DiveKelp1" : "DiveKelp2", new Vector3(x, y, z), (float)rng.NextDouble() * 360f, Mathf.Min(1.5f, (-y - 3f) / 8f) * (0.65f + 0.35f * (float)rng.NextDouble()), life, false);
 
                 int id = DiveIds + i * 100;
                 foreach (var f in DiveFinds)

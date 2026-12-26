@@ -980,9 +980,11 @@ Use those only for testing a branch.
   - A thirsty horse standing in shallow water lowers its head and drinks.
 - **Deep sea diving** with the scuba set (400 coins at Mark's Equipment): Dive and Up buttons take a swimmer all the way down to the sea bed, more than 35 m deep in places.
   - Your rider wears the set in the water: mask, regulator and hose, a yellow air tank on a harness with a weight belt, and fins.
+  - Under the set is a black wetsuit, and your own clothes are back on when you leave the water.
   - The fins swim you faster.
   - Under the sea your rider folds the arms and swims with the fins, bubbles rise from the regulator, and you hear the breathing.
   - Six dive sites wait off the shore, each under a striped buoy you can see from the water: Beach Reef, Harbor Bank, Driftwood Shelf, Gull Bank, Lighthouse Reef and The Deep.
+  - The sea bed is pale sand in ripples, with sea grass meadows, broken shell and coral, and reefs of rock, brain coral, staghorn and table coral, tube sponges, sea fans and kelp.
   - With the scuba set in your bag, the world map marks the dive sites with flags.
   - Collect seaweed, sand dollars, sea glass, red coral and old gold coins from the sea bed.
   - Sea gems are their own kinds, not the gem mine's: pearls, aquamarine, sea opals and, only in the deepest places, black pearls.
@@ -1336,6 +1338,7 @@ Use those only for testing a branch.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
   - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.
+    - She has lain there a long time: weed hangs from her sides, coral, sponges and sea fans grow on her, and her gold trim has tarnished.
     - Swim in through the break or the hole in her side and explore the cargo hold, the decks, the captain's cabin and the bow store.
     - Collect coins and gems that go straight into your purse from treasure chests and loose piles.
     - Salvage boards (for repairs), ship's brass, old china and silk to sell in town.

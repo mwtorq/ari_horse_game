@@ -48,11 +48,13 @@ namespace World.EditorTools
             ["forest"] = (Art + "/Textures/world_forest_diff.png", Art + "/Textures/world_forest_nor.jpg", 4.0f),
             ["sand"] = (Art + "/Textures/world_sand_diff.png", Art + "/Textures/world_sand_nor.jpg", 6.0f),
             ["beach"] = (Art + "/Textures/world_beach_diff.png", Art + "/Textures/world_beach_nor.jpg", 5.0f),
+            [SeaBed] = (Art + "/Textures/world_seabed_diff.png", Art + "/Textures/world_seabed_nor.jpg", 5.0f),     // rippled sand under the sea (B1524)
             ["rock"] = (Art + "/Textures/world_rock_diff.png", Art + "/Textures/world_rock_nor.jpg", 16.0f),
             ["snow"] = (Art + "/Textures/world_snow_diff.png", Art + "/Textures/world_snow_nor.jpg", 6.0f),
             ["redrock"] = (Art + "/Textures/world_redrock_diff.png", Art + "/Textures/world_rock_nor.jpg", 16.0f),   // Red Rock Canyon (B679)
         };
 
+        const string SeaBed = "seabed";
         const float TreeDistance = 2600f;
         static Meta meta;
         static int N;                 // global height samples per side
@@ -96,7 +98,7 @@ namespace World.EditorTools
             RaiseRim(splat);
             float[] trees = WorldTown.ClearTrees(ToFloats(Inflate(Data + "/trees.bin"))).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
             trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
-            var layers = meta.layers.Select(MakeLayer).ToArray();
+            var layers = meta.layers.Append(SeaBed).Select(MakeLayer).ToArray();     // the sea bed is not in the world data: BuildTile lays it by depth
             var protos = meta.protos.Select(MakeTreePrefab).ToArray();
 
             var terrainMat = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "WorldTerrain" };
@@ -464,7 +466,7 @@ namespace World.EditorTools
         static Terrain BuildTile(int tx, int tz, byte[] splat, TerrainLayer[] layers, GameObject[] protos, List<int> trees,
             Material terrainMat, Transform holder)
         {
-            int res = meta.heightRes - 1, sres = meta.splatRes, S = meta.tiles * sres, L = layers.Length;
+            int res = meta.heightRes - 1, sres = meta.splatRes, S = meta.tiles * sres, L = layers.Length - 1;     // the last layer is the sea bed
             float x0 = -meta.half + tx * meta.tile, z0 = -meta.half + tz * meta.tile;
             var td = new TerrainData();
             td.heightmapResolution = meta.heightRes;
@@ -495,6 +497,19 @@ namespace World.EditorTools
             // The TerrainData must be an asset before its layers and splat weights are set (see RanchSceneBuilder).
             AssetDatabase.CreateAsset(td, $"{Gen}/Tiles/T{tx:D2}_{tz:D2}.asset");
 
+            // Beach sand turns to the rippled sea bed from 2 to 5 m under the sea.
+            int beach = Array.IndexOf(meta.layers, "beach");
+            var wet = new float[sres, sres];
+            bool sea = false;
+            if (beach >= 0)
+                for (int r = 0; r < sres; r++)
+                    for (int c = 0; c < sres; c++)
+                    {
+                        float y = meta.floor + meta.heightScale * h[Mathf.RoundToInt((r + 0.5f) / sres * res), Mathf.RoundToInt((c + 0.5f) / sres * res)];
+                        wet[r, c] = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-2f, -5f, y));
+                        sea |= wet[r, c] > 0.05f;
+                    }
+
             // Only the ground layers this tile uses, so most tiles draw in one 4-layer pass.
             var sum = new float[L];
             var peak = new int[L];
@@ -511,6 +526,8 @@ namespace World.EditorTools
                 }
             var used = Enumerable.Range(0, L).Where(k => peak[k] > 12).OrderByDescending(k => sum[k]).Take(8).OrderBy(k => k).ToArray();
             if (used.Length == 0) used = new[] { 0 };
+            int bedAt = -1, beachAt = Array.IndexOf(used, beach);
+            if (sea && beachAt >= 0 && used.Length < 8) { bedAt = used.Length; used = used.Append(L).ToArray(); }
             td.alphamapResolution = sres;
             td.terrainLayers = used.Select(k => layers[k]).ToArray();
             var a = new float[sres, sres, used.Length];
@@ -519,9 +536,12 @@ namespace World.EditorTools
                 {
                     int g = ((tz * sres + r) * S + tx * sres + c) * L;
                     float tot = 0f;
-                    for (int u = 0; u < used.Length; u++) tot += splat[g + used[u]];
+                    for (int u = 0; u < used.Length; u++) if (u != bedAt) tot += splat[g + used[u]];
                     if (tot <= 0f) { a[r, c, 0] = 1f; continue; }
-                    for (int u = 0; u < used.Length; u++) a[r, c, u] = splat[g + used[u]] / tot;
+                    for (int u = 0; u < used.Length; u++) if (u != bedAt) a[r, c, u] = splat[g + used[u]] / tot;
+                    if (bedAt < 0) continue;
+                    a[r, c, bedAt] = a[r, c, beachAt] * wet[r, c];
+                    a[r, c, beachAt] *= 1f - wet[r, c];
                 }
             td.SetAlphamaps(0, 0, a);
 
