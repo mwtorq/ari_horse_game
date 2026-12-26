@@ -29,11 +29,14 @@ def picture():
     # Fleece: cream, in soft curls (bottom left half of the sheet, v 0 to 0.5).
     curl = noise(256, 256, 3.0) * 7 + noise(256, 256, 1.0) * 5
     im[256:, :256] = np.array([214, 202, 180]) + curl[..., None]
-    # Rim: brown and rust check with a fine weave (v 0.5 to 1, u 0 to 1).
+    # Rim: oatmeal-brown plush, clumped, with a cream seam along the inside and stitched tucks round the roll (v 0.5 to 1).
     y, x = np.mgrid[0:256, 0:512]
-    a, b = (x // 32) % 2, (y // 32) % 2
-    base = np.where((a + b)[..., None] == 0, [112, 74, 48], np.where((a + b)[..., None] == 1, [139, 66, 44], [92, 46, 34])).astype("f4")
-    im[:256] = base + (((x + y) % 4 < 2) * 9.0 - 4)[..., None] + noise(512, 256, 0.8)[..., None] * 4
+    # The picture goes 2.6 m round the roll and 0.35 m across it: the curls are drawn narrow so they come out round.
+    plush = sum(np.asarray(Image.fromarray(noise(512, 256 // 4, b).astype("f4")).resize((512, 256), Image.BICUBIC)) * k for b, k in ((2.4, 7), (1.0, 8), (0.5, 5)))
+    tuck = np.abs(((x + 32) % 64) - 32) / 32.0
+    base = np.array([150, 122, 94], "f4") * (0.8 + 0.2 * np.clip(tuck * 7, 0, 1))[..., None]
+    base[(y > 28) & (y < 38)] = [206, 192, 168]
+    im[:256] = base + plush[..., None]
     # Bowl glaze, food, water.
     im[256:384, 256:384] = np.array([58, 88, 104]) + noise(128, 128, 6)[..., None] * 3
     food = np.zeros((128, 128, 3), "f4") + [96, 62, 38]
@@ -113,7 +116,7 @@ def main():
     for i in range(13):
         a = math.radians(-100 + i * 260 / 12)
         roll.append((0.42 + 0.078 * math.cos(a), 0.075 + 0.075 * math.sin(a), rim, i / 12))
-    cushion = [(0.37, 0.035, fleece, None), (0.33, 0.05, fleece, None), (0.2, 0.052, fleece, None), (0.08, 0.05, fleece, None), (0.001, 0.049, fleece, None)]
+    cushion = [(0.4, 0.035, fleece, None), (0.33, 0.05, fleece, None), (0.2, 0.052, fleece, None), (0.08, 0.05, fleece, None), (0.001, 0.049, fleece, None)]
     out(lathe("PetBed", roll + [None] + cushion))
     # Bowls, 24 cm across.
     shell = [(0.105, 0.0, glaze, 0), (0.12, 0.012, glaze, 0.2), (0.108, 0.055, glaze, 0.6), (0.104, 0.062, glaze, 0.7), (0.098, 0.058, glaze, 0.8), (0.088, 0.02, glaze, 1)]

@@ -101,7 +101,9 @@ namespace Pets
         void OnGUI()
         {
             if (RanchHud.Covered) return;
-            int f = Mathf.Max(13, RanchHud.FontBase / 32);
+            var p = PageRect();
+            float u = Mathf.Min(Mathf.Max(34f, RanchHud.ButtonBase * 0.075f), p.height / 11.5f), pad = u * 0.35f;
+            int f = Mathf.Max(13, RanchHud.FontBase / 32, Mathf.RoundToInt(u * 0.44f));      // an upright phone's words stay readable
             Styles(f);
             if (page == Page.None)
             {
@@ -115,8 +117,6 @@ namespace Pets
                 return;
             }
             GUI.depth = -16;
-            var p = PageRect();
-            float u = Mathf.Min(Mathf.Max(34f, RanchHud.ButtonBase * 0.075f), p.height / 11.5f), pad = u * 0.35f;
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.95f));
             var close = new Rect(p.xMax - u * 2.8f - pad, p.y + pad, u * 2.8f, u);
             if (RanchHud.Button(close, "Close", button)) { Close(); return; }

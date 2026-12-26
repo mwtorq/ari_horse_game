@@ -68,17 +68,28 @@ namespace Pets
             cam.farClipPlane = 20f;
             cam.allowHDR = false;
             cam.depth = -50f;
-            float h = actor.Height, l = actor.Length;
-            float reach = Mathf.Max(h * 0.62f, l * 0.5f) * 1.12f;
-            var middle = new Vector3(0f, h * 0.5f, 0f);
+            // Framed on the pet as it stands: the middle of its bones as the camera sees them, with room for ears and coat.
             var view = new Vector3(0.62f, 0.2f, 0.85f).normalized;
-            camGo.transform.position = Studio + middle + view * (reach / Mathf.Tan(12f * Mathf.Deg2Rad));
-            camGo.transform.LookAt(Studio + middle);
+            camGo.transform.rotation = Quaternion.LookRotation(-view);
+            Vector3 low = Vector3.positiveInfinity, high = Vector3.negativeInfinity;
+            foreach (var r in stand.GetComponentsInChildren<SkinnedMeshRenderer>())
+                foreach (var b in r.bones)
+                {
+                    if (b == null) continue;
+                    var at = Quaternion.Inverse(camGo.transform.rotation) * (b.position - Studio);
+                    low = Vector3.Min(low, at); high = Vector3.Max(high, at);
+                }
+            if (low.x > high.x) { low = new Vector3(-0.3f, 0f, 0f); high = new Vector3(0.3f, actor.Height, 0f); }
+            float reach = Mathf.Max(high.x - low.x, high.y - low.y) * 0.5f + actor.Length * 0.11f;
+            var middle = Studio + camGo.transform.rotation * ((low + high) * 0.5f);
+            camGo.transform.position = middle + view * (reach / Mathf.Tan(12f * Mathf.Deg2Rad));
             var lamp = new GameObject("PetPictureLight").AddComponent<Light>();
             lamp.transform.SetParent(stand.transform, false);
             lamp.transform.rotation = Quaternion.LookRotation(new Vector3(-0.35f, -0.6f, -0.75f));
             lamp.type = LightType.Directional;
-            lamp.intensity = 0.9f;
+            // The sun reaches the stand too: by day the lamp only fills in, after dark it does the lighting.
+            float sun = RenderSettings.sun != null && RenderSettings.sun.isActiveAndEnabled ? RenderSettings.sun.intensity : 0f;
+            lamp.intensity = Mathf.Clamp(0.85f - sun * 0.6f, 0.15f, 0.85f);
             lamp.cullingMask = 1 << Layer;
             lamp.shadows = LightShadows.None;
             return stand;

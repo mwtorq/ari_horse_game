@@ -130,7 +130,12 @@ namespace Pets.EditorTools
                 cam.transform.position = of.TransformPoint(eye);
                 cam.transform.LookAt(of.TransformPoint(at));
                 cam.fieldOfView = angle;
-                using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, name + ".png"));
+                // Indoors the game lights a hall with its own fill; far off, a very near clip plane blurs this renderer's depth.
+                var mode = RenderSettings.ambientMode; var probe = RenderSettings.ambientProbe;
+                cam.nearClipPlane = of.name.StartsWith("LM_") ? 0.3f : 0.05f;
+                World.EditorTools.WorldBuilder.HallFill(of.name.StartsWith("LM_") ? World.HallLight.Measure(cam.transform.position) : 0f);
+                try { using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, name + ".png")); }
+                finally { RenderSettings.ambientMode = mode; RenderSettings.ambientProbe = probe; }
             }
             try
             {
@@ -162,7 +167,7 @@ namespace Pets.EditorTools
                     var t = house.transform;
                     // The same way HouseShots looks at the rooms (Blender x, y, z is -x, z, -y here).
                     Look(t, new Vector3(1.4f, 2.1f, 3.1f), new Vector3(3f, 0.9f, -1.4f), 72f, "pets-home-living");
-                    Look(t, new Vector3(1.6f, 1.75f, 0.2f), new Vector3(3f, 0.75f, -2.4f), 60f, "pets-home-fire");
+                    Look(t, new Vector3(2.5f, 2.0f, -0.5f), new Vector3(3.1f, 0.6f, -2.3f), 62f, "pets-home-fire");
                     Look(t, new Vector3(-2.2f, 1.9f, -2.6f), new Vector3(-4.6f, 0.9f, -1f), 62f, "pets-home-kitchen");
                     Look(t, new Vector3(-1.7f, 4.7f, 1.4f), new Vector3(-4f, 3.5f, 2.2f), 66f, "pets-home-bedroom");
                     UnityEngine.Object.DestroyImmediate(made);

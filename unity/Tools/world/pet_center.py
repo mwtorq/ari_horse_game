@@ -37,11 +37,9 @@ def bowl(m, x, y, z, mat="t_steel", fill="t_water", r=0.13):
 
 def pet_bed(m, x, y, z, r=0.42, rim="t_weave_blue", pad="g_cream"):
     """A round bolster bed with a soft cushion."""
-    n = 26
-    ring = [(x + math.cos(2 * math.pi * k / n) * r, y + math.sin(2 * math.pi * k / n) * r, z + 0.1) for k in range(n)]
-    for k in range(n):
-        rod(m, rim, ring[k], ring[(k + 1) % n], 0.1, sides=10)
-    m.cyl(pad, (x, y, z), r, 0.1, sides=24, r1=r * 0.96)
+    roll = [(0.095 + 0.095 * math.sin(a), r + 0.1 * math.cos(a)) for a in (2 * math.pi * k / 12 for k in range(13))]
+    tube(m, rim, (x, y, z), (0, 0, 1), roll, 30)
+    tube(m, pad, (x, y, z), (0, 0, 1), [(0.07, r), (0.1, r * 0.8), (0.108, r * 0.4), (0.108, 0.002)], 30)
 
 
 def cat_tree(m, x, y, z, h=1.9, seed=0):
@@ -79,7 +77,7 @@ def low_fence(m, x0, x1, y0, y1, z, h, posts="t_steel", rail="t_wood", step=0.09
 def dog_run(m, x0, x1, y0, y1, z, k):
     """One dog's run: a warm rubber floor, half-high side walls, a barred front with a gate (toward -x), a raised cot,
     bowls, a ball and a name plate."""
-    m.box("t_wall_butter", ((x0 + x1) / 2, (y0 + y1) / 2, z + 0.008), (x1 - x0 - 0.02, y1 - y0 - 0.1, 0.016))
+    m.box("t_wall_gray", ((x0 + x1) / 2, (y0 + y1) / 2, z + 0.008), (x1 - x0 - 0.02, y1 - y0 - 0.1, 0.016))
     if k:
         m.box("t_white", ((x0 + x1) / 2, y0, z + 0.65), (x1 - x0, 0.08, 1.3))
         m.box("t_steel", ((x0 + x1) / 2, y0, z + 1.315), (x1 - x0, 0.1, 0.03))
@@ -124,7 +122,7 @@ def build(m):
     del PENS[:]
     W, D, CY, HH = 36.0, 24.0, 3.0, 4.0
     yf = CY - D / 2
-    x0, x1, y0, y1 = hall(m, "LM_PetCenter", W, D, 0.0, HH, [(0.0, 2.6, 2.9)], outer="t_brick", inner="t_wall_butter",
+    x0, x1, y0, y1 = hall(m, "LM_PetCenter", W, D, 0.0, HH, [(0.0, 2.6, 2.9)], outer="t_brick", inner="t_plaster",
                           floor="t_plaster", ceil="t_ceiling", T=0.4, cy=CY, top=0.35, door_frame="t_white",
                           back=[(10.2, 1.8, 2.5)], lamps=[(0.0, -3.0, 3.3), (11.0, 3.0, 3.3), (-11.5, 3.0, 3.3), (0.0, 10.5, 3.3)])
     Z = 0.02
@@ -238,7 +236,7 @@ def dog_hall(m, x1, y0, y1, Z, HH):
     ball(m, "t_paint_yellow", px1 - 0.5, py0 + 0.4, Z + 0.06, 0.035, sides=12)
     pen("puppy", px0 + 0.45, px1 - 0.45, py0 + 0.45, py1 - 1.25)
     m.box("t_wood", (9.6, py0 - 0.03, Z + 0.4), (1.3, 0.04, 0.26))
-    text(m, "PUPPIES", 9.6, py0 - 0.06, Z + 0.4, 0.17, "t_white", depth=0.015)
+    text(m, "PUPPIES", 9.6, py0 - 0.06, Z + 0.4, 0.17, "t_white", depth=0.03)
     # leads on hooks, a sink and a cupboard along the lobby side
     m.box("t_wood", (6.15, 8.0, 1.65), (0.05, 1.8, 0.12))
     for k in range(6):
@@ -257,12 +255,14 @@ def dog_hall(m, x1, y0, y1, Z, HH):
     for yy in (-4.0, 3.4, 10.5):
         pendant(m, 10.0, yy, HH, drop=0.6, shade="t_steel")
     for k in range(3):
-        m.box("lamp_panel", (15.6, y0 + 4.0 + k * 7.6, HH - 0.02), (1.2, 2.4, 0.03))
+        for xx in (15.6, 9.6):
+            m.box("lamp_panel", (xx, y0 + 4.0 + k * 7.6, HH - 0.02), (1.2, 2.4, 0.03))
+    wainscot(m, x1 - 0.05, y0, y1, Z, "t_wall_blue")
 
 
 def cat_room(m, x0, y0, y1, Z, HH):
     m.box("t_parquet", ((x0 - 6.1) / 2, (y0 + y1) / 2, Z + 0.012), (-6.1 - x0, y1 - y0, 0.012))
-    rug(m, -11.6, -3.6, Z + 0.02, 4.2, 3.0, mat="t_weave_red", edge="g_cream")
+    rug(m, -11.6, -3.6, Z - 0.01, 4.2, 3.0, mat="t_weave_red", edge="g_cream")
     for k, (cx, cy, h) in enumerate(((-16.7, -6.4, 2.0), (-16.75, 1.2, 1.7), (-16.7, 8.2, 2.1), (-8.0, 13.6, 1.8))):
         cat_tree(m, cx, cy, Z, h, k)
     for k in range(5):                                                    # stepping shelves up the end wall
@@ -287,12 +287,33 @@ def cat_room(m, x0, y0, y1, Z, HH):
     ball(m, "t_blue", px1 - 0.4, py0 + 0.4, Z + 0.062, 0.03, sides=10)
     pen("kitten", px0 + 0.4, px1 - 0.4, py0 + 0.4, py1 - 1.15, Z + 0.03)
     m.box("t_wood", (-11.2, py0 - 0.03, Z + 0.45), (1.3, 0.04, 0.26))
-    text(m, "KITTENS", -11.2, py0 - 0.06, Z + 0.45, 0.17, "t_white", depth=0.015)
+    text(m, "KITTENS", -11.2, py0 - 0.06, Z + 0.45, 0.17, "t_white", depth=0.03)
     # floor each grown cat has to itself, clear of furniture, pen and the way in from the lobby
     for a, b, c, d in ((-15.7, -13.6, -5.4, -2.2), (-13.0, -9.9, -5.0, -0.4), (-15.7, -13.9, 0.0, 6.6), (-13.4, -9.6, 7.6, 12.6), (-8.6, -7.2, 2.0, 12.2)):
-        pen("cat", a, b, c, d, Z + 0.012)
+        pen("cat", a, b, c, d, Z + 0.02)
     for xx, yy in ((-11.6, -3.6), (-11.4, 4.8), (-11.6, 11.4)):
         pendant(m, xx, yy, HH, drop=0.7, shade="g_cream")
+    # more to climb and a second rug, so the room is as busy as cats like it; benches for the people who come to sit
+    rug(m, -11.5, 10.1, Z - 0.01, 3.8, 4.4, mat="t_weave_green", edge="g_cream")
+    for k, (cx, cy, h) in enumerate(((-16.75, 4.7, 2.2), (-6.75, 4.6, 1.8), (-13.4, 13.7, 1.5), (-16.75, -2.6, 1.6))):
+        cat_tree(m, cx, cy, Z, h, k + 1)
+    for cy in (-0.4, 9.6):
+        slab_bench(m, -6.45, cy, Z, 1.9, axis='y', fx=-1, fy=0)
+    wainscot(m, x0 + 0.05, y0, y1, Z, "t_wall_rose")
+    for k in range(6):                                                    # pictures of cats that went home, along the wall
+        yy = -7.4 + k * 3.7
+        m.box("t_wood", (x0 + 0.075, yy, 2.05), (0.05, 0.62, 0.78))
+        m.box(("g_cream", "t_wall_sage", "t_wall_blue")[k % 3], (x0 + 0.105, yy, 2.05), (0.02, 0.5, 0.66))
+    for xa, yy in ((-9.0, -5.8), (-14.2, 0.6), (-9.0, 8.4), (-14.2, 8.4)):
+        m.box("lamp_panel", (xa, yy, HH - 0.02), (1.2, 2.4, 0.03))
+
+
+def wainscot(m, x, y0, y1, Z, mat, h=1.05):
+    """A painted lower wall with a white rail along it, on the side wall at x facing the room."""
+    e = 1 if x < 0 else -1
+    m.box(mat, (x + e * 0.012, (y0 + y1) / 2, Z + h / 2), (0.024, y1 - y0, h))
+    m.box("t_white", (x + e * 0.03, (y0 + y1) / 2, Z + h), (0.06, y1 - y0, 0.07))
+    m.box("t_white", (x + e * 0.025, (y0 + y1) / 2, Z + 0.07), (0.05, y1 - y0, 0.14))
 
 
 def back_rooms(m, y1, Z, HH):
@@ -380,7 +401,7 @@ def outside(m, W, D, CY, HH, yf):
         wall_lantern(m, sx * 1.95, yf - 0.02, 2.5)
     m.box("t_white", (0, yf - pd / 2 - 0.05, 3.62), (pw + 0.2, pd + 0.1, 0.24))
     m.box("t_wood", (0, yf - pd - 0.14, 4.06), (pw, 0.14, 0.7))
-    text(m, "PET ADOPTION CENTER", 0, yf - pd - 0.23, 4.06, 0.44, "t_white", depth=0.04)
+    text(m, "PET ADOPTION CENTER", 0, yf - pd - 0.23, 4.06, 0.44, "t_white", depth=0.1)
     m.prism("t_white", [(-pw / 2 - 0.1, 4.42), (pw / 2 + 0.1, 4.42), (0, 6.5)], 'y', yf - pd - 0.08, yf - pd + 0.1)
     paw(m, "g_leather", 0, yf - pd - 0.1, 5.15, 0.52, d=0.06)
     ny = yf + 6.2
