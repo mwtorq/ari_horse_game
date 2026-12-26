@@ -1174,8 +1174,8 @@ quarry_cut = (_qd < 135) & (Z > P["quarry"][1] - 25)
 h = np.where(quarry_cut, np.minimum(h, _qf + 7.0 * np.floor(np.maximum(_qd - 52, 0) / 19.0)), h)
 quarry_rock = quarry_cut & (_qd > 46)
 # Into the quarry (B1679, user: "can go in Old Quarry - like a mine, etc."): haul ramps 7 m wide climb from the yard to
-# the first bench, on to the second and the third; a round pit 8 m deep is sunk in the yard, with a ramp winding down
-# its wall; and a gallery (CAVES' "cave_quarry") runs into the hill from the foot of the face. Ramps start and end with
+# the first bench, on to the second and the third; a round pit 22 m deep (user, Dec 26: "deeper") is sunk in the yard, with a ramp
+# winding down its wall in two turns, past a bench half way; and a gallery (CAVES' "cave_quarry") runs into the hill from the foot of the face. Ramps start and end with
 # 5 m on the level, and climb about 1 in 7 at the steepest.
 _qt = np.degrees(np.arctan2(Z - (P["quarry"][1] + 20), X - P["quarry"][0]))
 QUARRY_RAMPS = [(71.0, 48.0, 104.0), (90.0, 58.0, 106.0), (109.0, 128.0, 92.0)]      # (inner radius, start and end angle)
@@ -1184,14 +1184,17 @@ for k_, (r0_, a0_, a1_) in enumerate(QUARRY_RAMPS):
     along_ = (_qt - a0_) / (a1_ - a0_) * long_
     on_ = (_qd >= r0_ - 0.6) & (_qd < r0_ + 7.0) & (along_ >= 0) & (along_ <= long_)
     h = np.where(on_, np.minimum(h, _qf + 7.0 * (k_ + np.clip((along_ - 5.0) / (long_ - 10.0), 0, 1))), h)
-QUARRY_PIT, PIT_R, PIT_DEEP = (P["quarry"][0] + 6.0, P["quarry"][1] + 22.0), 28.0, 8.0
+QUARRY_PIT, PIT_R, PIT_DEEP = (P["quarry"][0] + 6.0, P["quarry"][1] + 22.0), 40.0, 22.0
 _pd = np.hypot(X - QUARRY_PIT[0], Z - QUARRY_PIT[1])
 _pa = (np.degrees(np.arctan2(Z - QUARRY_PIT[1], X - QUARRY_PIT[0])) + 100.0) % 360.0       # 0 at the south rim, by the lane
-_plong = math.radians(230.0) * 23.5
-_palong = _pa / 230.0 * _plong
-_ptread = np.where((_pd > 19.5) & (_pa < 230.0), np.clip((_palong - 5.0) / (_plong - 10.0), 0, 1), 1.0)
+_p1 = math.radians(170.0) * 36.0                                # the first turn, 32 to 40 m out: down to a bench at half depth
+_p2 = math.radians(205.0) * 28.0                                # the second, 24 to 32 m out, from that bench to the floor
+_pd1 = np.where(_pa < 170.0, np.clip((_pa / 170.0 * _p1 - 5.0) / (_p1 - 10.0), 0, 1), 1.0)
+_pa2 = (_pa - 185.0) % 360.0
+_pd2 = np.where(_pa2 < 205.0, np.clip((_pa2 / 205.0 * _p2 - 8.0) / (_p2 - 13.0), 0, 1), 1.0)
+_ptread = np.where(_pd >= 32.0, 0.5 * _pd1, np.where(_pd >= 24.0, 0.5 + 0.5 * _pd2, 1.0))
 h = np.where(_pd < PIT_R, _qf - PIT_DEEP * _ptread, h)
-quarry_rock |= (_pd < PIT_R + 2.5) & (_pd > 17.0)
+quarry_rock |= (_pd < PIT_R + 2.5) & (_pd > 21.5)
 # The yard and the pit's floor are trodden stone dust, not lawn (seen in build 3393's pictures of the cut stone).
 quarry_yard = np.where(quarry_cut & (_qd < 71), 1.0, 1 - smoothstep(44, 62, np.hypot(X - P["quarry"][0], Z - P["quarry"][1] - 12) + 9 * fbm(14, 3, seed=1679)))
 _ga = math.radians(118.0)                                       # the gallery's mouth: between the first ramp's top and the west side
@@ -2886,12 +2889,12 @@ board("Mirror Lake", _le_[0] + 12, _le_[1] + 14, Lkc)
 LATE_PLACES = [("Mirror Lake", Lkc[0], Lkc[1], 0)]         # the north (B711): after the country places, so found-bits keep their index
 # The old quarry: a yard under stepped rock benches, with a shed, cart rails and cut stone lying about.
 Qy = P["quarry"]
-put("HomesteadShed", Qy[0] - 30, Qy[1] - 6, r=90, col=2)
+put("HomesteadShed", Qy[0] - 44, Qy[1] - 10, r=90, col=2)
 _gk, _gmouth, _gyaw = next((i_, c_[2], c_[3]) for i_, c_ in enumerate(CAVES) if c_[0] == "cave_quarry")
 _gfx, _gfz = math.sin(math.radians(_gyaw)), math.cos(math.radians(_gyaw))
 put("RailTrack", _gmouth[0] + 7.2 * _gfx, _gmouth[1] + 7.2 * _gfz, r=_gyaw, col=1)          # out of the gallery onto the yard (B1679)
 for k_ in range(2):
-    put("RailTrack", Qy[0] - 38, Qy[1] + 12 + 12 * k_, r=0, col=1)                          # an old siding by the shed
+    put("RailTrack", Qy[0] - 46, Qy[1] + 12 + 12 * k_, r=0, col=1)                          # an old siding by the shed
 def _quarry_way(x_, z_, by_=2.5):
     """True on the quarry's ramps, in its pit or before its gallery, where a loose rock would be in the way."""
     q_, a_ = math.hypot(x_ - Qy[0], z_ - Qy[1] - 20), math.degrees(math.atan2(z_ - Qy[1] - 20, x_ - Qy[0]))
@@ -2899,7 +2902,7 @@ def _quarry_way(x_, z_, by_=2.5):
         m_ = math.degrees((by_ + 6) / q_)
         if r0_ - by_ - 4 < q_ < r0_ + 7 + by_ and min(a0_, a1_) - m_ < a_ < max(a0_, a1_) + m_:
             return True
-    return math.hypot(x_ - QUARRY_PIT[0], z_ - QUARRY_PIT[1]) < PIT_R + by_ + 1 or math.hypot(x_ - QUARRY_PIT[0] - 34, z_ - QUARRY_PIT[1]) < 13 + by_ or (abs(a_ - 118) < 12 and 45 < q_ < 92)
+    return math.hypot(x_ - QUARRY_PIT[0], z_ - QUARRY_PIT[1]) < PIT_R + by_ + 1 or math.hypot(x_ - QUARRY_PIT[0] - PIT_R - 6, z_ - QUARRY_PIT[1]) < 13 + by_ or (abs(a_ - 118) < 12 and 45 < q_ < 92)
 for k_ in range(26):
     th_ = rng_cp.uniform(0.15, math.pi - 0.15)
     rr_ = rng_cp.uniform(30, 125)
@@ -2909,8 +2912,8 @@ for k_ in range(26):
         put("BeachRock", x_, z_, r=r_, s=s_, col=1, dy=-0.25)
 # The quarry at work: a derrick on the rim, swung out over the pit, and sawn blocks stacked round the yard, on the
 # pit's floor and along the outer edge of the benches.
-put("QuarryDerrick", QUARRY_PIT[0] + 30.5, QUARRY_PIT[1] + 3.0, r=yaw_to(-1.0, -0.1), col=2)
-for bx_, bz_, r_ in ((-33, -16, 20), (-31, -10, 95), (31, -16, 60), (38, -10, 10), (20, -28, 80), (4, 5, 30), (-7, 8, 110), (9, -7, 150)):
+put("QuarryDerrick", QUARRY_PIT[0] + PIT_R + 2.5, QUARRY_PIT[1] + 3.0, r=yaw_to(-1.0, -0.1), col=2)
+for bx_, bz_, r_ in ((-41, -21, 20), (-45, -12, 95), (41, -22, 60), (47, -14, 10), (24, -41, 80), (4, 5, 30), (-9, 11, 110), (15, -3, 150), (-24, 28, 140)):
     put("QuarryBlocks", QUARRY_PIT[0] + bx_, QUARRY_PIT[1] + bz_, r=float(r_), col=2)
 for a_, q_ in ((78, 86), (66, 86.5), (90, 105), (112, 105), (76, 123.5), (104, 124)):
     x_, z_ = Qy[0] + math.cos(math.radians(a_)) * q_, Qy[1] + 20 + math.sin(math.radians(a_)) * q_
