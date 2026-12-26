@@ -233,6 +233,21 @@ namespace Ranch
             if (skins != null) foreach (var r in skins) if (r != null) r.enabled = shown;
         }
 
+        // Only the horse you ride or lead is posed and skinned while the camera looks elsewhere. The ranch, sale and
+        // market horses were built to do so always, up to 600 m away behind your back, which cost the phone heat for
+        // nothing (B1728). Wild and travelers' horses have been like this since they were made.
+        Animator culledFor;
+        bool culledFull;
+
+        void FitCulling()
+        {
+            bool full = Ridden || Leader != null;
+            if (animator == null || (culledFor == animator && culledFull == full)) return;
+            culledFor = animator; culledFull = full;
+            animator.cullingMode = full ? AnimatorCullingMode.AlwaysAnimate : AnimatorCullingMode.CullUpdateTransforms;
+            foreach (var smr in animator.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = full;
+        }
+
         CharacterController body;
         Animator animator;
         RanchStation trough;
@@ -816,6 +831,7 @@ namespace Ranch
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+            FitCulling();
             if (route != null) { if (Ridden) { Leader = null; called = false; } StallRoute(dt); }
             else if (Ridden) { Leader = null; called = false; }
             else if (held) { Leader = null; called = false; wandering = false; grazing = Time.time < eatUntil; Gait = 0; steer = 0f; }
