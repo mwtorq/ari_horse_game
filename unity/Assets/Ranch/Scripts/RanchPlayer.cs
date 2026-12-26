@@ -830,7 +830,7 @@ namespace Ranch
             CameraView.ViewComfort.NearWanted = viewSolver.NearClip;
             // Leaves between the camera and the rider are not drawn, so a low branch never hides you (B1407).
             CameraView.ViewCut.Set(view.position, camFocus + Vector3.down * 0.4f, 2.4f);
-            if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = Mathf.Max(0.1f, viewSolver.NearClip);
+            if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = CameraView.ViewComfort.NearBy(viewCam.transform.position, Mathf.Max(0.1f, viewSolver.NearClip));
         }
 
         // Ten times a second on foot: what is under the feet, and is it a perch? A perch is a surface that is not

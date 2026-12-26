@@ -12996,6 +12996,9 @@ def lm_mall_in(m):
     x0, x1, y0, y1 = hall(m, "LmMall", 56, 44, 0.0, 11.5, doors, outer="t_ashlar", inner="t_wall_butter",
                           floor="t_plaster", ceil="t_hall_ceiling", T=0.5, cy=4.0, top=0.5,
                           lamps=[(0, -8.0, 9.0), (0, 8.0, 9.0), (0, 20.0, 7.0), (-10.5, 4.0, 8.6), (10.5, 4.0, 8.6), (0.0, -15.0, 4.5)])
+    for sx in (-1, 1):                                                     # B1729: a second face deep inside the walls behind
+        m.box("t_wall_butter", (sx * 27.86, 4.0, 5.75), (0.04, 43.4, 11.4))  # the shops, so a view that cuts into a wall
+    m.box("t_wall_butter", (0.0, 25.86, 5.75), (55.4, 0.04, 11.4))         # ends on plaster and never shows the street
     # big pale stone tiles with fine grout lines and a darker border, instead of the checkerboard every hall had
     for k in range(1, int((x1 - x0) / 1.6)):
         m.box("t_trim", (x0 + k * 1.6, (y0 + y1) / 2, 0.022), (0.03, y1 - y0, 0.004))

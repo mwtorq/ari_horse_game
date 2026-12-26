@@ -622,6 +622,12 @@ namespace CameraView
         /// also set the near clip each frame (RanchHouse): they keep at least this outdoors. 0 when on foot.</summary>
         public static float NearWanted;
 
+        /// <summary>The near clip for a camera at a spot (B1729): with a wall or a counter within reach of the lens the
+        /// view starts 3 cm out, not 10. Looking along a wall from right beside it, the corners of a 10 cm near clip
+        /// reached through the wall and showed the street behind it. A larger clip (leaves in a wood) stays as asked.</summary>
+        public static float NearBy(Vector3 at, float wanted)
+            => wanted <= 0.11f && Physics.CheckSphere(at, 0.35f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? 0.03f : wanted;
+
         public static void Apply(Camera cam, float extra, float dt)
         {
             if (cam == null) return;
