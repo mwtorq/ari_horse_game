@@ -7379,7 +7379,7 @@ def ice_rink(m):
             m.cyl("t_green", (sx * 6.0 - 1.1 + q * 0.275, -20.06, 1.29), 0.02, 0.14, sides=5)
             ball(m, ("t_red", "t_white", "g_gold")[q % 3], sx * 6.0 - 1.1 + q * 0.275, -20.06, 1.46, 0.06, sides=8)
     m.box("t_white", (0, -19.86, 2.84), (2.3, 0.18, 0.28))
-    m.box("t_wood_old", (0, -19.92, 3.35), (3.4, 0.1, 0.56))
+    m.box("t_wood_old", (0, -19.92, 3.35), (4.3, 0.1, 0.56))
     text(m, "SKATE RENTAL", 0, -19.98, 3.35, 0.32, "g_gold", depth=0.02)
     for k in range(4):
         if k in (1, 2):
