@@ -809,6 +809,39 @@ namespace CameraView.EditorTools
                 UnityEditor.AnimationMode.EndSampling();
             }
 
+            // Skinned meshes are only skinned once per editor frame, so a figure moved again in the same frame is drawn as it was
+            // (the first gait pictures, CI run 51896826662): draw copies of its meshes as they are now.
+            void Baked(string file)
+            {
+                var made = new List<UnityEngine.Object>();
+                var hid = new List<SkinnedMeshRenderer>();
+                var block = new MaterialPropertyBlock();
+                try
+                {
+                    foreach (var s in fig.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    {
+                        if (!s.enabled || s.forceRenderingOff || s.sharedMesh == null) continue;
+                        var mesh = new Mesh(); made.Add(mesh);
+                        s.BakeMesh(mesh, true);
+                        var go = new GameObject("Baked"); made.Add(go);
+                        go.layer = s.gameObject.layer;
+                        go.transform.SetPositionAndRotation(s.transform.position, s.transform.rotation);
+                        go.transform.localScale = s.transform.lossyScale;
+                        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                        var r = go.AddComponent<MeshRenderer>();
+                        r.sharedMaterials = s.sharedMaterials; r.shadowCastingMode = s.shadowCastingMode;
+                        s.GetPropertyBlock(block); r.SetPropertyBlock(block);
+                        s.forceRenderingOff = true; hid.Add(s);
+                    }
+                    render(cam, file);
+                }
+                finally
+                {
+                    foreach (var s in hid) s.forceRenderingOff = false;
+                    foreach (var o in made) UnityEngine.Object.DestroyImmediate(o);
+                }
+            }
+
             // The figure really walking and running, its Animator running as in the game (B1589, user: "person walking with camera
             // behind it is not good - legs going everywhere"). Measured on every frame: how far a foot is to the side of its
             // own hip, and how far the foot on the ground slides. Pictures of one whole stride from behind.
@@ -824,6 +857,19 @@ namespace CameraView.EditorTools
                         Transform B(HumanBodyBones b) => anim.GetBoneTransform(b);
                         Transform hl = B(HumanBodyBones.LeftUpperLeg), hr = B(HumanBodyBones.RightUpperLeg), fl = B(HumanBodyBones.LeftFoot), fr = B(HumanBodyBones.RightFoot);
                         Vector3 right = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
+                        Transform kl = B(HumanBodyBones.LeftLowerLeg), kr = B(HumanBodyBones.RightLowerLeg), tl = B(HumanBodyBones.LeftToes), tr = B(HumanBodyBones.RightToes);
+                        Vector3 ahead = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                        float knee = 0f, toes = 0f;
+                        // Sideways offset of the knee from the line hip to ankle, and how far the toes of a flat foot point off the way ahead.
+                        void Leg(Transform h, Transform k, Transform f, Transform t)
+                        {
+                            Vector3 line = f.position - h.position;
+                            float s = Mathf.Clamp01(Vector3.Dot(k.position - h.position, line) / Mathf.Max(1e-4f, line.sqrMagnitude));
+                            knee = Mathf.Max(knee, Mathf.Abs(Vector3.Dot(k.position - h.position - line * s, right)));
+                            if (t == null) return;
+                            Vector3 d = Vector3.ProjectOnPlane(t.position - f.position, Vector3.up);
+                            if (d.magnitude > 0.07f) toes = Mathf.Max(toes, Vector3.Angle(d, ahead) > 120f ? 0f : Vector3.Angle(d, ahead));
+                        }
                         float wide = 0f, cross = 0f, slide = 0f, low = float.MaxValue;
                         int slid = 0;
                         Vector3 lastL = Vector3.zero, lastR = Vector3.zero;
@@ -835,25 +881,26 @@ namespace CameraView.EditorTools
                         {
                             float l = Vector3.Dot(fl.position - hl.position, right), r = Vector3.Dot(fr.position - hr.position, right);
                             wide = Mathf.Max(wide, Mathf.Max(-l, r)); cross = Mathf.Max(cross, Mathf.Max(l, -r));
+                            Leg(hl, kl, fl, tl); Leg(hr, kr, fr, tr);
                             if (i > 0)
                             {
                                 ys.Add((fl.position.y - p.y, Vector3.ProjectOnPlane(fl.position - lastL, Vector3.up).magnitude / dt));
                                 ys.Add((fr.position.y - p.y, Vector3.ProjectOnPlane(fr.position - lastR, Vector3.up).magnitude / dt));
                             }
                             lastL = fl.position; lastR = fr.position;
-                            if (i >= 24) return;
+                            if (i >= 24 || i % 4 != 0) return;       // measured on every frame, six pictures of it
                             Vector3 focus = p + Vector3.up * 1.2f;
                             foreach (var v in new[] { ("back", 0f, 3.9f), ("side", 90f, 3.9f) })
                             {
                                 cam.fieldOfView = 40f;
                                 cam.transform.position = focus + Quaternion.Euler(8f, yaw + v.Item2, 0f) * Vector3.back * v.Item3;
                                 cam.transform.rotation = Quaternion.LookRotation(focus + Vector3.down * 0.25f - cam.transform.position, Vector3.up);
-                                render(cam, Path.Combine(dir, $"view-foot-gait-{tag}-{g.Item1}-{v.Item1}-{i:00}.png"));
+                                Baked(Path.Combine(dir, $"view-foot-gait-{tag}-{g.Item1}-{v.Item1}-{i:00}.png"));
                             }
                         });
                         foreach (var y in ys) low = Mathf.Min(low, y.y);
                         foreach (var y in ys) if (y.y < low + 0.015f) { slide += y.v; slid++; }
-                        string say = $"[View] gait {tag} {g.Item1} at {g.Item2:F1} m/s: feet out to the side {wide * 100f:F0} cm at most, across {cross * 100f:F0} cm, the foot on the ground slides {(slid > 0 ? slide / slid : 0f):F2} m/s";
+                        string say = $"[View] gait {tag} {g.Item1} at {g.Item2:F1} m/s: feet out to the side {wide * 100f:F0} cm at most, across {cross * 100f:F0} cm, the foot on the ground slides {(slid > 0 ? slide / slid : 0f):F2} m/s, knees {knee * 100f:F0} cm to the side, toes {toes:F0} deg off";
                         if (wide > 0.1f) Debug.LogWarning(say + " FAIL: legs splay"); else Debug.Log(say);
                     }
                     catch (Exception e) { Debug.LogError($"[View] gait {tag} {g.Item1}: {e}"); }
@@ -1033,8 +1080,8 @@ namespace CameraView.EditorTools
                 Vector3 was = gear.barrow.position; Quaternion wasRot = gear.barrow.rotation;
                 try
                 {
-                    Vector3 at = feet + fwd * 1.3f, wheel = new Vector3(0f, 0f, 0.72f); Ground(ref at, 0f);
-                    Quaternion lift = Quaternion.Euler(7f, 0f, 0f);
+                    Vector3 at = feet + fwd * 1.05f, wheel = new Vector3(0f, 0f, 0.72f); Ground(ref at, 0f);
+                    Quaternion lift = Quaternion.Euler(11f, 0f, 0f);
                     gear.barrow.SetPositionAndRotation(at + face * (wheel - lift * wheel), face * lift);
                     still("barrow", new WalkFigure.Doing { speed = 1.4f, holdL = true, holdR = true,
                         handL = gear.barrow.TransformPoint(new Vector3(-0.29f, 0.5f, -0.95f)), handR = gear.barrow.TransformPoint(new Vector3(0.29f, 0.5f, -0.95f)) });

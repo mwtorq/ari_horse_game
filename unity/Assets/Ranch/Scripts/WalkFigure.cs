@@ -236,7 +236,7 @@ namespace Ranch
             Vector3 palm = Vector3.Slerp(-outward, Vector3.down, above).normalized, free = hand.position;
             Limb(arm, fore, hand, Vector3.Lerp(free, grip, w), elbow);
             Vector3 along = (hand.position - fore.position).normalized;
-            Limb(arm, fore, hand, Vector3.Lerp(free, grip - along * 0.085f - palm * 0.03f, w), elbow);
+            Limb(arm, fore, hand, Vector3.Lerp(free, grip - along * 0.085f - palm * 0.01f, w), elbow);
             Paddle(left, palm, w);
             Transform index = Bone(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
             if (index == null || index.childCount == 0) return;

@@ -8,14 +8,8 @@ played on MakeHuman people came out with bent-forward arms and a crouch. Here ev
 direction matches the Rocketbox bone's direction on each frame (twist carried over from the Rocketbox rotation),
 which gives the same joint angles on the MakeHuman skeleton. In Unity the townsfolk then play clips made on a
 skeleton like their own, so the rest-pose difference cancels out.
-
-Knees (B1589, "legs going everywhere"): a Humanoid knee is a hinge, it only bends straight back in the thigh's own
-frame. Turning each bone by its direction alone left the thighs rolled some 20 degrees off that, so Unity dropped the
-sideways part of every knee bend and the feet flew out up to 16 cm to the side with each step. knee_twist() rolls the
-thigh about its own length until the knee bends straight back. The feet stay where the Rocketbox clip put them.
 """
 import sys, bpy
-from math import exp, pi, sin
 from mathutils import Matrix, Vector
 
 args = sys.argv[sys.argv.index('--') + 1:]
@@ -77,54 +71,6 @@ if most: f1 = min(f1, f0 + most - 1)
 sc = bpy.context.scene
 inv3 = R3T.inverted()
 
-
-
-def thigh_turn(a, b, ac, bc):
-    """World turn of a thigh since rest, aimed at the knee (what the main loop does for every bone)."""
-    sa = S.pose.bones[a]
-    delta = (R3S @ sa.matrix.to_3x3()) @ rest_s[a].inverted()
-    want = (WS @ S.pose.bones[ac].head - WS @ sa.head).normalized()
-    have = delta @ (head_rest_t(bc) - head_rest_t(b)).normalized()
-    return have.rotation_difference(want).to_matrix() @ delta, want
-
-
-def knee_twist(s):
-    """Per frame, the roll about the thigh (radians) that makes the knee bend straight back. A nearly straight knee
-    does not say which way it bends, so each frame leans on its neighbors with a clearly bent knee."""
-    t = s.lower()
-    th = [p for p in pairs if p[1] == f'thigh_{t}'][0]
-    rt = (head_rest_t(f'calf_{t}') - head_rest_t(f'thigh_{t}')).normalized()
-    rc = (head_rest_t(f'foot_{t}') - head_rest_t(f'calf_{t}')).normalized()
-    raw = []
-    for f in range(f0, f1 + 1):
-        sc.frame_set(f)
-        D, u = thigh_turn(*th)
-        w = (WS @ S.pose.bones[f'{pre}{s} Foot'].head - WS @ S.pose.bones[f'{pre}{s} Calf'].head).normalized()
-        # The hinge angle that gives the same knee angle, then the roll that brings the hinge plane round to it.
-        best = min((abs((Matrix.Rotation(i * pi / 360, 3, 'X') @ rc).angle(rt) - w.angle(u)), i) for i in range(-10, 300))[1]
-        h = D @ (Matrix.Rotation(best * pi / 360, 3, 'X') @ rc)
-        p, q = h - u * h.dot(u), w - u * w.dot(u)
-        if p.length < 1e-4 or q.length < 1e-4:
-            raw.append((0.0, 0.0)); continue
-        turn = p.angle(q) * (1 if u.dot(p.cross(q)) > 0 else -1)
-        raw.append((turn, max(0.0, sin(w.angle(u)) - 0.2) ** 2))
-    n = len(raw) - 1                                      # the last frame is the first again
-    loop = '_Walk' in out_path or '_Run' in out_path
-    out = []
-    for i in range(len(raw)):
-        top = low = 0.0
-        for j in range(len(raw) - (1 if loop else 0)):
-            d = abs(i - j)
-            if loop: d = min(d % n, n - d % n)
-            k = exp(-(d / 1.6) ** 2) * raw[j][1] + exp(-(d / 8.0) ** 2) * raw[j][1] * 0.02
-            top += raw[j][0] * k; low += k
-        out.append(top / low if low > 1e-9 else 0.0)
-    print('KNEE', s, 'roll deg', ' '.join('%.0f' % (x * 180 / pi) for x in out))
-    return out
-
-
-twist = {f'thigh_{s.lower()}': knee_twist(s) for s in 'LR'}
-
 for f in range(f0, f1 + 1):
     sc.frame_set(f)
     for a, b, ac, bc in pairs:
@@ -135,7 +81,6 @@ for f in range(f0, f1 + 1):
             want = (WS @ S.pose.bones[ac].head - WS @ sa.head).normalized()
             have = delta @ (head_rest_t(bc) - head_rest_t(b)).normalized()
             rw = have.rotation_difference(want).to_matrix() @ rw
-            if b in twist: rw = Matrix.Rotation(twist[b][f - f0], 3, want) @ rw
         pb = T.pose.bones[b]
         loc = pb.matrix.to_translation()
         if b == 'pelvis':
