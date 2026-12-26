@@ -165,16 +165,15 @@ namespace Economy
             // Level and XP (B428): XP so far in this level, what the next level needs, and a bar.
             {
                 int level = RanchWallet.Level, xp = RanchWallet.Xp;
-                bool top = level >= RanchWallet.MaxLevel;
-                int from = RanchWallet.XpFor(level), to = top ? from : RanchWallet.XpFor(level + 1);
-                string line = top ? $"Level {level} (the highest)     {xp} XP in all" : $"Level {level}     {xp - from} of {to - from} XP to level {level + 1}     {xp} XP in all";
+                int from = RanchWallet.XpFor(level), to = RanchWallet.XpFor(level + 1);
+                string line = $"Level {level}     {xp - from} of {to - from} XP to level {level + 1}     {xp} XP in all";
                 Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.4f), line, title);
                 y += u * 1.5f;
                 var bar = new Rect(p.x + p.width * 0.2f, y, p.width * 0.6f, u * 0.5f);
                 GUI.color = new Color(1f, 1f, 1f, 0.22f);
                 Ranch.RanchHud.Shape(bar, Texture2D.whiteTexture);
                 GUI.color = new Color(0.96f, 0.78f, 0.25f);
-                Ranch.RanchHud.Shape(new Rect(bar.x, bar.y, bar.width * (top ? 1f : Mathf.Clamp01((xp - from) / (float)Mathf.Max(1, to - from))), bar.height), Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01((xp - from) / (float)Mathf.Max(1, to - from)), bar.height), Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 y += u * 0.9f;
             }

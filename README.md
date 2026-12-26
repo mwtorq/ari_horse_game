@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1235): in active development.
+Status as of December 26, 2026 (through PR 1246): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -117,7 +117,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 3. **Earn:** win shows and championships, work shifts at a horse job in the city, do daily tasks and favors for the townsfolk, gather things in the wild, grow crops and sell at shops or your own farm stand.
 4. **Grow:** spend your coins on repairs, gear, clothes, upgrades, stablehands and more horses.
    - Fill the barn by taming wild horses, buying from Rosa or breeding foals at Juan's.
-   - Level up toward level 50.
+   - Level up as far as you like: there is no top level.
 
 **A day on the ranch**
 - A game day lasts 24 real minutes, from sunrise to midnight.
@@ -288,6 +288,7 @@ Each sport has a venue out in the countryside, with a host:
   - City buildings are finished on every side: the Grand Theater has pilasters, arched windows, a stage tower and a stage door, and the Fire Station and Bus Terminal have brick piers and windows at the back.
   - Westgate Mall and Hartwell's have delivery doors, service doors and rain pipes at the back.
   - The University's Great Hall, the Equestrian Center's arena barn, the City Pool, the Observatory and the Old Town Tavern have windows and doors at the back too.
+  - The Old Water Tower is a tank of wooden staves and iron hoops over a brick pump house, in a small square with trees and benches.
   - The City Museum has a deep red wall behind its columns and the Courthouse a slate blue one, with stone door frames and hanging lanterns.
   - People, horses and barrels stand on the street itself, and the curb is a real step up to the sidewalk.
   - The Observatory is white with tall windows, a blue frieze of gold stars, a stepped portal, and a dome whose open shutter shows a telescope.
@@ -384,6 +385,8 @@ Each sport has a venue out in the countryside, with a host:
   - The City Aquarium's front rolls up in white, sea-green and blue waves with riveted portholes at its corners.
   - Three seals bask on the rocks of the pool outside it, and a bronze whale's tail rises from a second pool.
   - The Concert Hall's foyer is clear glass between slim white frames, with its name in lit letters over the doors, music banners on flagpoles and two smooth paneled shells behind.
+  - Its shells carry ribbon windows, it stands on a pale stone base with stone steps, and round the back are a stage door and a loading dock.
+  - The Observation Tower has round stone arches, a wide flight of steps between lamps, and its name over the way in.
   - The Sports Center has a running track with marked lanes round a mown soccer pitch, floodlights and tennis courts with nets behind wire fences.
   - The covered stands on both sides of the pitch have red and blue seats, and you can sit in them.
   - Clipped round shrubs grow in the stone planters outside the city's public buildings.
@@ -577,7 +580,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 
 ### Progression
 - **Coins** are the everyday currency.
-  - **XP** only counts your progress and raises your level, up to 50; it is never spent, and selling things pays coins only.
+  - **XP** only counts your progress and raises your level, with no top level; it is never spent, and selling things pays coins only.
   - **Gems** are rare: won at championships, mined in the gem mine, found with the sea gems on the sea bed, found now and then in caves and shells, and one a day for finishing every task.
   - They buy the better items in each shop.
 - Some things open with level: the farm stand and the auto-care machine at level 3, and dearer horse breeds at levels 3, 6 and 10.
@@ -671,7 +674,7 @@ This is where each point stands:
 | 18 | Shows townspeople ask you to do | Partly (favors include jumping) |
 | 19 | Shows at places on the map | Built |
 | 20 | One daily favor per townsperson | Built |
-| 21 | Up to 50 levels | Built |
+| 21 | Unlimited levels | Built |
 | 22 | Breeding better horses costs more | Built (foals mix their parents' talents and looks, every foal is different, and every horse keeps a family record) |
 | 23 | Map unlocks as you explore | Built (fog of war) |
 | 24 | Forests, cave, mine, beaches, town, farms | Built (no apartments, by the user's rule) |
@@ -1109,7 +1112,7 @@ Use those only for testing a branch.
   - Show tall boots are plain English boots that hug the calf up to just under the knee (B434).
 
 ### Coins, levels and the town economy
-- **Coins and XP,** with levels up to 50, shown at the top of the screen.
+- **Coins and XP,** with levels that never run out, shown at the top of the screen.
   - XP counts progress only.
   - **Gems** are the rare currency for better items (see Progression).
 - **Daily tasks:** three a day, with coin and XP rewards, under three-dot menu > Tasks, with the main task and today's favors.
@@ -1458,7 +1461,7 @@ Use those only for testing a branch.
 - **The edge of the world:** steep, rocky mountains close off the land on every side, so it no longer ends at bare ground against the sky.
   - They match the country behind them: snow-covered by the snowfields and the high northern peaks, red rock by the desert and the canyons, and gray rock with green elsewhere.
   - Leafy trees keep off the cliffs, and pines grow in the snow, here and across the snow country.
-  - Their rock shows broad painted planes and level bands, and pines far away keep their pointed shape.
+  - Their rock lies in long level layers, like real cliffs, and pines far away keep their pointed shape.
   - They leave the open sea and the river's mouth open.
   - A warning, "Edge of the world ahead.
     Turn back soon.", shows when you head for the edge on foot, on horseback, swimming or in the truck.

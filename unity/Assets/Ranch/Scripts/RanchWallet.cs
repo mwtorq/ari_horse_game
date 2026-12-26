@@ -3,27 +3,25 @@ using UnityEngine;
 namespace Ranch
 {
     /// <summary>
-    /// Coins (common) and XP (harder to get), levels up to 50, and the few things bought so far. Everything is
+    /// Coins (common) and XP (harder to get), levels without end (B1617), and the few things bought so far. Everything is
     /// kept through RanchStore, so it is saved with the player's profile.
     /// </summary>
     public static class RanchWallet
     {
-        public const int MaxLevel = 50;
         const string CoinsKey = "ranch_coins", XpKey = "ranch_xp", StartKey = "ranch_wallet_started";
 
         public static int Coins => RanchStore.GetInt(CoinsKey, 0);
         public static int Xp => RanchStore.GetInt(XpKey, 0);
 
         /// <summary>XP needed in all to reach a level: 0, 50, 150, 300, 500, ... (each level costs 50 more).</summary>
-        public static int XpFor(int level) { level = Mathf.Clamp(level, 1, MaxLevel); return 25 * level * (level - 1); }
+        public static int XpFor(int level) { long l = Mathf.Max(1, level); return (int)System.Math.Min(int.MaxValue, 25L * l * (l - 1)); }
 
         public static int Level
         {
             get
             {
-                int xp = Xp, level = 1;
-                while (level < MaxLevel && xp >= XpFor(level + 1)) level++;
-                return level;
+                // The highest level whose XpFor is reached. There is no top level (it was 50 until Dec 25, 2026).
+                return Mathf.Max(1, (int)((1.0 + System.Math.Sqrt(1.0 + 4.0 * (Xp / 25))) / 2.0));
             }
         }
 
@@ -44,7 +42,7 @@ namespace Ranch
         {
             int before = Level;
             if (coins != 0) RanchStore.SetInt(CoinsKey, Mathf.Max(0, Coins + coins));
-            if (xp != 0) RanchStore.SetInt(XpKey, Mathf.Max(0, Xp + xp));
+            if (xp != 0) RanchStore.SetInt(XpKey, (int)System.Math.Max(0L, System.Math.Min(int.MaxValue, (long)Xp + xp)));
             RanchStore.Flush();
             string note = coins > 0 && xp > 0 ? $"+{coins} coins, +{xp} XP" : coins > 0 ? $"+{coins} coins" : xp > 0 ? $"+{xp} XP" : "";
             int after = Level;

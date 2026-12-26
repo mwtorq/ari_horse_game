@@ -308,6 +308,9 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         target = np.array([178, 96, 66], np.float32) / 255.0      # warm terracotta canyon rock
     elif "rock" in name:
         target = np.array([168, 148, 150], np.float32) / 255.0    # soft pink-beige stone
+    if "world_redrock" in name or "world_rock" in name:
+        mid_tone = a.mean((0, 1))                                  # quiet planes: strong ones covered tall cliffs in blotches
+        a = mid_tone + (a - mid_tone) * (0.65 if "redrock" in name else 0.5)
     return finish(a, target, alpha, os.path.join(out_dir, name))
 
 
