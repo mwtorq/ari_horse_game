@@ -1,2 +1,0 @@
-## backlog: Open
-| B1607 | Outsides of City Hall, the City Pool bathhouse and the Central Park café rebuilt: City Hall was one more white building with a columned front, the bathhouse a gray box with flat squares, the café a plain white box; now an ochre town hall with a slate roof and clock tower, a white and blue tiled bathhouse with a water slide, and a sage café with a trimmed veranda | built, awaiting your check | Interiors realism pass | 2026-12-26 | build_landmarks.py cityhall_outside, poolhouse_outside, pavilion_outside | B1606 |
