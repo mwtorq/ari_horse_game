@@ -22,44 +22,11 @@ namespace People.EditorTools
         /// does all of it under shoes and hats, which can be open on top.</summary>
         static void HideSkin(GameObject go, string folder)
         {
-            const float Near = 0.025f, Opening = 0.03f;
             var name = go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(r => r.name).FirstOrDefault(n => n.EndsWith("_Body"));
             var body = name == null ? null : Load(go, name);
             if (body == null) return;
-            float neck = Bone(go, "neck_01").z - 0.02f;               // a collar folds over: the skin behind it shows
-            var covered = new bool[body.at.Length];
-            foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-            {
-                if (NotCloth.Any(n => r.name.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0)) continue;
-                var cloth = Load(go, r.name);
-                if (cloth == null) continue;
-                var tris = cloth.mesh.triangles;
-                var edges = OpenEdges(cloth.at, tris);
-                if (edges.Count == 0) continue;
-                var box = new Bounds[tris.Length / 3];
-                for (int t = 0; t < box.Length; t++)
-                {
-                    box[t] = new Bounds(cloth.at[tris[t * 3]], Vector3.zero);
-                    box[t].Encapsulate(cloth.at[tris[t * 3 + 1]]);
-                    box[t].Encapsulate(cloth.at[tris[t * 3 + 2]]);
-                    box[t].Expand(Near * 2f);
-                }
-                for (int i = 0; i < covered.Length; i++)
-                {
-                    if (covered[i] || body.at[i].z > neck) continue;
-                    Vector3 p = body.at[i], spot = Vector3.zero;
-                    float least = Near * Near;
-                    bool found = false;
-                    for (int t = 0; t < box.Length; t++)
-                    {
-                        if (!box[t].Contains(p)) continue;
-                        var q = OnTriangle(p, cloth.at[tris[t * 3]], cloth.at[tris[t * 3 + 1]], cloth.at[tris[t * 3 + 2]]);
-                        float d = (q - p).sqrMagnitude;
-                        if (d < least) { least = d; spot = q; found = true; }
-                    }
-                    covered[i] = found && edges.All(e => (OnLine(spot, e.a, e.b) - spot).sqrMagnitude > Opening * Opening);
-                }
-            }
+            var covered = Covered(body, go.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .Where(r => !NotCloth.Any(n => r.name.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0)).Select(r => Load(go, r.name)), Bone(go, "neck_01").z);
             var m = UnityEngine.Object.Instantiate(body.mesh);
             int gone = 0, all = 0;
             for (int s = 0; s < m.subMeshCount; s++)
@@ -74,6 +41,105 @@ namespace People.EditorTools
             if (gone == 0) { UnityEngine.Object.DestroyImmediate(m); return; }
             body.smr.sharedMesh = Save(m, go, name, folder);
             Debug.Log($"[People] skin under the clothes of {go.name}: {gone} of {all} triangles taken away");
+        }
+
+        /// <summary>Which of the skin's points one of the clothes covers, 3 cm or more from its openings.</summary>
+        static bool[] Covered(Part body, IEnumerable<Part> clothes, float neck)
+        {
+            const float Near = 0.025f, Opening = 0.03f;
+            var covered = new bool[body.at.Length];
+            foreach (var cloth in clothes)
+            {
+                if (cloth == null) continue;
+                var tris = cloth.mesh.triangles;
+                var edges = OpenEdges(cloth.at, tris);
+                if (edges.Count == 0) continue;
+                var box = new Bounds[tris.Length / 3];
+                for (int t = 0; t < box.Length; t++)
+                {
+                    box[t] = new Bounds(cloth.at[tris[t * 3]], Vector3.zero);
+                    box[t].Encapsulate(cloth.at[tris[t * 3 + 1]]);
+                    box[t].Encapsulate(cloth.at[tris[t * 3 + 2]]);
+                    box[t].Expand(Near * 2f);
+                }
+                for (int i = 0; i < covered.Length; i++)
+                {
+                    if (covered[i] || body.at[i].z > neck - 0.02f) continue;               // a collar folds over: the skin behind it shows
+                    Vector3 p = body.at[i], spot = Vector3.zero;
+                    float least = Near * Near;
+                    bool found = false;
+                    for (int t = 0; t < box.Length; t++)
+                    {
+                        if (!box[t].Contains(p)) continue;
+                        var q = OnTriangle(p, cloth.at[tris[t * 3]], cloth.at[tris[t * 3 + 1]], cloth.at[tris[t * 3 + 2]]);
+                        float d = (q - p).sqrMagnitude;
+                        if (d < least) { least = d; spot = q; found = true; }
+                    }
+                    covered[i] = found && edges.All(e => (OnLine(spot, e.a, e.b) - spot).sqrMagnitude > Opening * Opening);
+                }
+            }
+            return covered;
+        }
+
+        /// <summary>The rider's skin under sweaters and breeches goes away while they are worn (B1652). The free models say which skin the
+        /// shirts, tees and jeans hide, but not these two, so skin came through them on a moving horse. The covered part of each piece
+        /// of skin becomes a piece of its own, hidden by what covers it.</summary>
+        public static void SplitSkin(GameObject go, RiderAppearance app, string folder)
+        {
+            string[] clothes = { "Shirt_Sweater", "Pants_Jods" };
+            const int Few = 20;                                       // triangles not worth a piece of their own
+            var pieces = new List<BodyPiece>();
+            float neck = Bone(go, "neck_01").z;
+            int gone = 0;
+            foreach (var piece in app.bodyPieces)
+            {
+                var body = Load(go, piece.name);
+                if (body == null) { pieces.Add(piece); continue; }
+                var by = clothes.Select(c => piece.hiders.Contains(c) ? null : Load(go, c)).Select(c => c == null ? null : Covered(body, new[] { c }, neck)).ToArray();
+                var tris = body.mesh.triangles;
+                var groups = Enumerable.Range(0, 1 << clothes.Length).Select(_ => new List<int>()).ToArray();
+                for (int t = 0; t < tris.Length; t += 3)
+                {
+                    int g = 0;
+                    for (int c = 0; c < clothes.Length; c++)
+                        if (by[c] != null && by[c][tris[t]] && by[c][tris[t + 1]] && by[c][tris[t + 2]]) g |= 1 << c;
+                    groups[g].AddRange(new[] { tris[t], tris[t + 1], tris[t + 2] });
+                }
+                for (int g = 1; g < groups.Length; g++)
+                    if (groups[g].Count < Few * 3) { groups[0].AddRange(groups[g]); groups[g].Clear(); }
+                if (groups[0].Count == tris.Length) { pieces.Add(piece); continue; }
+                for (int g = 1; g < groups.Length; g++)
+                {
+                    if (groups[g].Count == 0) continue;
+                    var part = UnityEngine.Object.Instantiate(body.smr.gameObject, body.smr.transform.parent);
+                    part.name = piece.name + "_" + g;
+                    part.GetComponent<SkinnedMeshRenderer>().sharedMesh = Save(Only(body.mesh, groups[g]), go, part.name, folder);
+                    pieces.Add(new BodyPiece { name = part.name, hiders = piece.hiders.Concat(clothes.Where((_, c) => (g >> c & 1) == 1)).ToArray() });
+                    gone += groups[g].Count / 3;
+                }
+                if (groups[0].Count == 0) { UnityEngine.Object.DestroyImmediate(body.smr.gameObject); continue; }
+                var rest = UnityEngine.Object.Instantiate(body.mesh);     // the face's shapes stay with it
+                rest.subMeshCount = 1;
+                rest.SetTriangles(groups[0], 0);
+                body.smr.sharedMesh = Save(rest, go, piece.name, folder);
+                pieces.Add(piece);
+            }
+            app.bodyPieces = pieces.ToArray();
+            Debug.Log($"[People] skin under sweaters and breeches of {go.name}: {gone} triangles, {pieces.Count} pieces of skin");
+        }
+
+        /// <summary>A mesh of these triangles and only the points they use.</summary>
+        static Mesh Only(Mesh from, List<int> tris)
+        {
+            var used = tris.Distinct().ToArray();
+            var to = new Dictionary<int, int>();
+            for (int i = 0; i < used.Length; i++) to[used[i]] = i;
+            T[] Pick<T>(T[] all) => all == null || all.Length == 0 ? new T[0] : used.Select(i => all[i]).ToArray();
+            var m = new Mesh { vertices = Pick(from.vertices), normals = Pick(from.normals), tangents = Pick(from.tangents), uv = Pick(from.uv) };
+            m.boneWeights = Pick(from.boneWeights);
+            m.bindposes = from.bindposes;
+            m.SetTriangles(tris.Select(i => to[i]).ToArray(), 0);
+            return m;
         }
 
         static readonly string[] ArmBones = { "arm", "hand", "thumb", "index", "middle", "ring", "pinky" };
