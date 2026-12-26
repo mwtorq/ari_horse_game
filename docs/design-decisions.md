@@ -378,6 +378,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   The natural boundary and gentle stop there are the coordinator's reading.
 - **Dec 25, 6:52 PM (B1520):** "Need to be able to go to top of observation tower and see much of the world from up there", with "Vague looks of the whole world": the Observation Tower's lift goes to an open viewing deck, and from it the whole world shows softly through distance haze, not only the land near the tower.
 - **Dec 25, 7:53 PM (B1551):** "Castle Ruins has floating objects": no stone in any town or landmark model may hang in the air; every piece reaches the ground or touches one that does, and the build fails otherwise.
+- **Dec 25, 9:24 PM:** The sea city has more merpeople than before (B1574).
 
 ## 6. Ranch, barn and house
 
@@ -590,6 +591,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   This replaces the part of the B1220 line that showed the button only with an obstacle just ahead.
 - **Dec 25, 7:58 PM:** The horse's gait is always visible while you ride, and no button or stat covers it (B1554).
 - **Dec 25, 7:59 PM:** Text, buttons and stats never cover each other on any screen, including the riding screen (B1402, B1554).
+- **Dec 25, 9:24 PM:** The player can swim faster underwater than before (B1573).
 
 ## 9. Horse care and needs
 
