@@ -14,6 +14,7 @@ namespace People.EditorTools
     ///   Jean shorts (B1598, user photo: "This is not a good look"): the free model is cut like underwear. These are the
     ///            rider's jeans cut off above the knee, a little wider so the legs don't show through.
     ///   Tee (B1598): stands off the skin, which showed through at the shoulders, and its hem hangs over the waistband.
+    ///   Jeans: the cuffs hang over the ankle of the boots, which stuck out through them like a torn edge.
     /// Points are worked out in the figure's rest pose, in metres: x across, y toward the back, z up.
     /// </summary>
     public static class RiderClothes
@@ -33,7 +34,7 @@ namespace People.EditorTools
 
         public static void Fix(GameObject go, string folder)
         {
-            foreach (var (what, fix) in new (string, Action<GameObject, string>)[] { ("pigtails", Pigtails), ("shorts", Shorts), ("tee", Tee) })
+            foreach (var (what, fix) in new (string, Action<GameObject, string>)[] { ("pigtails", Pigtails), ("shorts", Shorts), ("jeans", Jeans), ("tee", Tee) })
                 try { fix(go, folder); }
                 catch (Exception e) { Debug.LogError($"[People] rider {what} FAIL on {go.name}: {e}"); }
         }
@@ -268,6 +269,50 @@ namespace People.EditorTools
             m.SetTriangles(idx, 0);
             Wear(shorts, jeans.smr, Save(m, go, "Pants_Shorts", folder));
             Debug.Log($"[People] jean shorts on {go.name}: hem {cut:0.00} m up, {idx.Count / 3} triangles");
+        }
+
+        // ------------------------------------------------------------------ jeans
+
+        /// <summary>Boot-cut cuffs: near the ankle every point stands just outside the widest the boot reaches in its
+        /// direction, easing in from 12 cm above the ankle boot.</summary>
+        static void Jeans(GameObject go, string folder)
+        {
+            const float Ease = 0.12f, Gap = 0.006f;
+            var jeans = Load(go, "Pants_Jeans");
+            if (jeans == null) return;
+            var boots = new List<Vector3>();
+            foreach (string name in new[] { "Shoes_Western", "Shoes_Short" }) { var b = Load(go, name); if (b != null) boots.AddRange(b.at); }
+            if (boots.Count == 0) return;
+            float top = boots.Max(b => b.z), hem = jeans.at.Min(p => p.z), most = 0f;
+            int moved = 0;
+            var at = (Vector3[])jeans.at.Clone();
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var leg = Enumerable.Range(0, at.Length).Where(i => jeans.at[i].x * s > 0f && jeans.at[i].z < top + Ease).ToArray();
+                var boot = boots.Where(b => b.x * s > 0f && b.z > hem - 0.01f).ToArray();
+                foreach (int i in leg)
+                {
+                    Vector3 p = jeans.at[i];
+                    Vector2 lo = new Vector2(9f, 9f), hi = -lo;
+                    foreach (int k in leg)
+                        if (Mathf.Abs(jeans.at[k].z - p.z) < 0.02f) { lo = Vector2.Min(lo, jeans.at[k]); hi = Vector2.Max(hi, jeans.at[k]); }
+                    Vector2 mid = (lo + hi) * 0.5f, v = (Vector2)p - mid;
+                    float r = v.magnitude, reach = 0f, w = Mathf.SmoothStep(0f, 1f, (top + Ease - p.z) / Ease);
+                    if (r < 1e-5f) continue;
+                    foreach (var b in boot)
+                        if (Mathf.Abs(b.z - Mathf.Min(p.z, top)) < 0.03f) reach = Mathf.Max(reach, Vector2.Dot((Vector2)b - mid, v / r));
+                    if (reach <= 0f || reach + Gap <= r) continue;
+                    float to = Mathf.Lerp(r, reach + Gap, w);
+                    at[i] = new Vector3(mid.x + v.x / r * to, mid.y + v.y / r * to, p.z);
+                    most = Mathf.Max(most, to - r);
+                    moved++;
+                }
+            }
+            jeans.at = at;
+            var m = UnityEngine.Object.Instantiate(jeans.mesh);
+            m.vertices = at.Select(jeans.Back).ToArray();
+            jeans.smr.sharedMesh = Save(m, go, "Pants_Jeans", folder);
+            Debug.Log($"[People] jeans cuffs on {go.name}: {moved} points out over the boots, at most {most * 100f:0.0} cm");
         }
 
         // ------------------------------------------------------------------ tee

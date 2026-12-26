@@ -131,8 +131,8 @@ namespace Creator.EditorTools
             return fig;
         }
 
-        /// <summary>The pieces the user's notes were about (B1592, B1593, B1598), each beside the model it replaced:
-        /// creator-piece-NAME(-before).png, and -back for the hair.</summary>
+        /// <summary>The pieces the user's notes were about (B1592, B1593, B1598):
+        /// creator-piece-NAME.png, and -back for the hair.</summary>
         static void Pieces(PlayerLook look, Camera cam, CreatorStage st, string dir)
         {
             void View(string name, float yaw, float up, float far)
@@ -147,15 +147,9 @@ namespace Creator.EditorTools
             const string outfit = " skin=white shirt=redPlaid pants=westernJeans shoes=longWesternBoots";
             foreach (string color in new[] { "blonde", "red" })
             {
-                var girl = Dress(look, st, "sex=girl hair=pigtails hairColor=" + color + outfit);
+                Dress(look, st, "sex=girl hair=pigtails hairColor=" + color + outfit);
                 View("pigtails-" + color, 25f, 1.45f, 1.7f);
                 View("pigtails-" + color + "-back", 160f, 1.45f, 1.7f);
-                if (color == "red") continue;
-                using (new OldMesh(girl, "Rider_F", "Hair_pigtails"))
-                {
-                    View("pigtails-before", 25f, 1.45f, 1.7f);
-                    View("pigtails-before-back", 160f, 1.45f, 1.7f);
-                }
             }
             foreach (string hair in new[] { "long", "ponytail", "braid", "wavyBob" })
             {
@@ -164,49 +158,14 @@ namespace Creator.EditorTools
             }
             foreach (string sex in new[] { "boy", "girl" })
             {
-                var fig = Dress(look, st, $"sex={sex} hair={(sex == "boy" ? "prettyShort" : "ponytail")} hairColor={(sex == "boy" ? "red" : "brown")} skin=white shirt=horseTee pants=jeanShorts shoes=shortEnglishBoots");
+                Dress(look, st, $"sex={sex} hair={(sex == "boy" ? "prettyShort" : "ponytail")} hairColor={(sex == "boy" ? "red" : "brown")} skin=white shirt=horseTee pants=jeanShorts shoes=shortEnglishBoots");
                 View("shorts-" + sex, 0f, 0.92f, 4.2f);
                 View("shorts-" + sex + "-side", 65f, 0.92f, 4.2f);
-                string model = sex == "boy" ? "Rider_M" : "Rider_F";
-                using (new OldMesh(fig, model, "Pants_Shorts")) using (new OldMesh(fig, model, "Shirt_Tee")) using (new OldMesh(fig, model, "Print_Tee"))
-                    View("shorts-" + sex + "-before", 0f, 0.92f, 4.2f);
+                Dress(look, st, $"sex={sex} skin=white shirt=redPlaid pants=westernJeans shoes=longWesternBoots");
+                View("jeans-" + sex, 0f, 0.92f, 4.2f);
+                View("jeans-" + sex + "-boots", 25f, 0.3f, 1.8f);
             }
             foreach (var k in new[] { "sex", "skin", "hair", "hairColor", "shirt", "pants", "shoes" }) CreatorLook.Set(k, "");
-        }
-
-        /// <summary>Puts a piece's mesh from the model file back on the rider, for a "before" still.</summary>
-        class OldMesh : IDisposable
-        {
-            readonly SkinnedMeshRenderer r;
-            readonly Mesh mesh;
-            readonly Transform[] bones;
-            readonly Material mat;
-
-            public OldMesh(GameObject fig, string model, string piece)
-            {
-                r = Array.Find(fig.GetComponentsInChildren<SkinnedMeshRenderer>(true), x => x.name == piece);
-                var file = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/People/Art/Models/{model}.fbx");
-                var old = file != null ? Array.Find(file.GetComponentsInChildren<SkinnedMeshRenderer>(true), x => x.name == piece) : null;
-                if (r == null || old == null) { Debug.LogWarning("[Creator] no old mesh for " + piece); r = null; return; }
-                (mesh, bones, mat) = (r.sharedMesh, r.bones, r.sharedMaterial);
-                var all = fig.GetComponentsInChildren<Transform>(true);
-                r.sharedMesh = old.sharedMesh;
-                r.bones = Array.ConvertAll(old.bones, b => Array.Find(all, t => t.name == b.name));
-                string kept = piece == "Hair_pigtails" ? "M_Hair_pigtails" : piece == "Pants_Shorts" ? "M_Pants_Shorts" : null;
-                foreach (string id in kept == null ? new string[0] : UnityEditor.AssetDatabase.FindAssets(kept + " t:Material", new[] { "Assets/People/Generated" }))
-                {
-                    string path = UnityEditor.AssetDatabase.GUIDToAssetPath(id);
-                    if (path.Contains(model)) r.sharedMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(path);
-                }
-            }
-
-            public void Dispose()
-            {
-                if (r == null) return;
-                r.sharedMesh = mesh;
-                r.bones = bones;
-                r.sharedMaterial = mat;
-            }
         }
 
         /// <summary>The creator screen itself, buttons and all, on each page and screen shape (B1594, B1598):
@@ -218,6 +177,8 @@ namespace Creator.EditorTools
             foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
                 if (mb != null && mb.enabled && mb.GetType().GetMethod("OnGUI", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) != null) others.Add(mb);
             foreach (var mb in others) mb.enabled = false;
+            CreatorLook.Set("breed", CreatorLook.Breeds[0]);          // as a new profile opens it, with the Breed row
+            look.ApplyHorse();
             try
             {
                 foreach (string device in new[] { "iphone-portrait", "android-small", "ipad-portrait", "iphone", "ipad" })

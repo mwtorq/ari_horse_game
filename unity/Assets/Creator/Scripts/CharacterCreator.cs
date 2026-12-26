@@ -285,7 +285,7 @@ namespace Creator
         {
             var words = new GUIContent(text);
             var fit = new GUIStyle(style);
-            while (fit.fontSize > 11 && (fit.wordWrap ? fit.CalcHeight(words, box.width) > box.height : fit.CalcSize(words).x > box.width)) fit.fontSize--;
+            while (fit.fontSize > 11 && (fit.wordWrap ? fit.CalcHeight(words, box.width) > box.height : fit.CalcSize(words).x > box.width || fit.CalcSize(words).y > box.height)) fit.fontSize--;
             return fit;
         }
 
