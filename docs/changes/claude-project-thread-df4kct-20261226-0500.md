@@ -1,0 +1,2 @@
+## backlog: Open
+| B1604 | Outsides of St. Mary's Cathedral, Union Station, Westgate Mall and the Convention Center rebuilt: they were dark rubble, bare brick, a gray office block and a plain blue glass box; now sandstone Gothic, brick and stone with a clock tower, shop windows with awnings, and white steel with a canopy | built, awaiting your check | Interiors realism pass | 2026-12-26 | build_landmarks.py cathedral_outside, station_outside, mall_outside, convention_outside | B1602 |

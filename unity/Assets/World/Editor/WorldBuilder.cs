@@ -1012,6 +1012,10 @@ namespace World.EditorTools
                     ("world-city-aquarium", new Vector2(3951.0f, 3675.0f), new Vector2(3966.0f, 3700.0f), 2.2f),   // B1557: the seal pool and the wave front
                     ("world-city-concert-hall", new Vector2(3716.0f, 3387.0f), new Vector2(3744.0f, 3414.0f), 2.2f),
                     ("world-city-dept-store", new Vector2(3620.0f, 3170.0f), new Vector2(3599.0f, 3146.0f), 2.2f),   // B1600: awnings and shop windows
+                    ("world-city-station-front", new Vector2(3922.0f, 3182.0f), new Vector2(3902.0f, 3138.0f), 3.0f),   // B1604: four big buildings from the street
+                    ("world-city-mall-front", new Vector2(4010.0f, 3888.0f), new Vector2(4034.0f, 3922.0f), 3.0f),
+                    ("world-city-convention", new Vector2(4150.0f, 3338.0f), new Vector2(4124.0f, 3298.0f), 3.0f),
+                    ("world-city-cathedral-front", new Vector2(3270.0f, 3512.0f), new Vector2(3298.0f, 3560.0f), 6.0f),
                     ("world-city-courthouse", new Vector2(3498.0f, 3526.0f), new Vector2(3518.0f, 3566.0f), 3.0f),   // B1602: four civic buildings from the street
                     ("world-city-museum-front", new Vector2(3794.0f, 3522.0f), new Vector2(3814.0f, 3564.0f), 3.0f),
                     ("world-city-library", new Vector2(3574.0f, 3604.0f), new Vector2(3594.0f, 3638.0f), 3.0f),

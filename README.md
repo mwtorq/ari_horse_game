@@ -278,6 +278,10 @@ Each sport has a venue out in the countryside, with a host:
   - The bank, department store, Union Station, Westgate Mall and City Hall are lit like real rooms: on 4 GB and larger devices their main lamp casts soft shadows, and their floors darken softly toward the walls and corners and under counters, desks, benches, pews and fountains.
   - In all five, warm light fades smoothly, with no rings, onto the walls around the sconces, onto the floors and ceilings around the chandeliers, pendants and globe lamps, onto the desks under the banker's lamps, and onto the floor and the softly lit ceiling around the department store's ceiling panels (the bank, City Hall, Union Station and the mall have softly lit ceilings too) and the mall's light strips, and onto the mall's concourse in front of each lit shop window.
   - Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only three lamps.
+  - St. Mary's Cathedral is honey sandstone with a deep pointed doorway, a tracery rose window, stepped buttresses, wooden belfry louvers and two ribbed spires with gold crosses.
+  - Union Station has stone corners, arched windows, a clock tower with an arched stone door and a glazed iron canopy, and fan windows in its round ends.
+  - Westgate Mall has a row of shop windows under striped awnings, and a tall glazed entrance between stone pylons with its name above.
+  - The Convention Center has white steel fins along its glass, event banners and a wide canopy on slanted white legs with its name on top.
   - The Courthouse is white stone outside, with fluted columns under a true gable, tall windows on every side and a green copper dome on a ring of windows.
   - The City Museum is warm dressed stone with eight columns, show banners, arched windows down its sides and a railed terrace.
   - The Public Library is red brick with white stone corners, arched windows, a columned porch carrying its name and a low green dome.

@@ -1352,6 +1352,16 @@
   },
   {
    "model": "LmConvention",
+   "text": "CONVENTION CENTER",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 1.0,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmConvention",
    "text": "EQUINE VET",
    "ink": "t_white",
    "back": "g_black",
@@ -2403,6 +2413,16 @@
   {
    "model": "LmMall",
    "text": "WESTGATE MALL",
+   "ink": "t_red",
+   "back": "t_white",
+   "hgt": 1.15,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "WESTGATE MALL",
    "ink": "g_gold",
    "back": "g_black",
    "hgt": 0.7,
@@ -2979,6 +2999,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 10.58
+  },
+  {
+   "model": "LmStation",
+   "text": "UNION STATION",
+   "ink": "g_black",
+   "back": "t_ashlar",
+   "hgt": 0.82,
+   "turned": false,
+   "blocked": false,
+   "contrast": 11.03
   },
   {
    "model": "LmStation",
