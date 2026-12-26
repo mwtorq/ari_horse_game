@@ -34,7 +34,7 @@ namespace Creator
 
         public static readonly string[] Sexes = { "girl", "boy" };
         public static readonly string[] Skins = { "white", "black" };
-        public static readonly string[] HairColors = { "brown", "black", "blonde" };
+        public static readonly string[] HairColors = { "brown", "black", "blonde", "red" };
 
         /// <summary>The starter Morgan's colors: the nine the user listed on Dec 23, 2026 (B770), then dark brown and
         /// white from the first list (Nov 10). An old save's "tan" reads as palomino (see Coat()).</summary>
@@ -57,11 +57,11 @@ namespace Creator
         static readonly Dictionary<string, string> Names = new Dictionary<string, string>
         {
             { "girl", "Girl" }, { "boy", "Boy" },
-            { "white", "White" }, { "black", "Black" }, { "brown", "Brown" }, { "blonde", "Blonde" },
+            { "white", "White" }, { "black", "Black" }, { "brown", "Brown" }, { "blonde", "Blonde" }, { "red", "Red" },
             { "redPlaid", "Red plaid" }, { "bluePlaid", "Blue plaid" }, { "horseTee", "Rearing horse tee" }, { "horseSweater", "Horse sweater" },
             { "westernJeans", "Western jeans" }, { "englishJods", "English jods" }, { "jeanShorts", "Jean shorts" },
             { "shortEnglishBoots", "Short English boots" }, { "longWesternBoots", "Tall Western boots" },
-            { "long", "Long" }, { "shortBob", "Short bob" }, { "wavyLong", "Wavy long" }, { "wavyBob", "Wavy bob" },
+            { "long", "Long" }, { "shortBob", "Short bob" }, { "wavyLong", "Wavy long" }, { "wavyBob", "Rounded bob" },
             { "braid", "Braid" }, { "pigtails", "Pigtails" }, { "ponytail", "Ponytail" }, { "bun", "Bun" },
             { "prettyShort", "Short" }, { "shortPonytail", "Short ponytail" },
             { "bay", "Bay" }, { "tan", "Palomino" }, { "chestnut", "Chestnut" }, { "gray", "Dapple gray" }, { "dun", "Dun" },

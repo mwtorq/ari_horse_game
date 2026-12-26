@@ -2760,7 +2760,7 @@ def aquarium(m):
             for q in range(12):
                 a = math.pi * q / 6
                 m.cyl("t_iron", (s_ * (w / 2 - 4.5) + 1.1 * math.cos(a), fy - 0.17, z_ + 1.1 * math.sin(a)), 0.05, 0.05, sides=8, rot=RX(90))
-    forecourt(m, w, -d / 2 - 0.5, benches=0, planters=6)
+    forecourt(m, w, -d / 2 - 0.5, benches=0, planters=2)                 # the pool and the whale fill the middle
     for x in (-7.5, 7.5):
         benches(m, x, -d / 2 - 7.6, 0.08, 1)
     wall_x(m, "t_glass", -d / 2 + 0.85, -(w - 14) / 2, (w - 14) / 2, 1.0, 7.0, 0.1, [(x, dw + 0.4, dh + 0.2) for x, dw, dh in doors])
@@ -2777,16 +2777,20 @@ def aquarium(m):
         m.box("t_steel", (0, -d / 2 + 0.43, z_), (17.2, 0.6, 0.1))
     text(m, "AQUARIUM", 0, -d / 2 + 0.2, 8.4, 1.25, "t_white", depth=0.08)
     # outdoor seal pool and a whale tail sculpture by the door
-    px, py = -15.0, -d / 2 - 8
+    # (an oval between the steps and the sidewalk: round, it reached 5 m into the street, B1586)
+    px, py, sq = -15.0, -d / 2 - 3.8, 0.55
+    n0 = len(m.bm.verts)
     annulus(m, "t_ashlar", px, py, 5.55, 6.0, 0.0, 1.05, n=48)
     m.cyl("t_wall_blue", (px, py, 0), 5.56, 0.3, sides=48)
     m.cyl("t_water", (px, py, 0.3), 5.57, 0.6, sides=48)
+    for v in list(m.bm.verts)[n0:]:
+        v.co.y = py + (v.co.y - py) * sq
     for x_, y_, r_, h_ in ((0.6, 0.8, 1.9, 1.35), (-1.6, 0.2, 1.4, 1.2), (2.6, -0.4, 1.2, 1.15), (-0.4, 2.4, 1.2, 1.9), (-3.0, -1.6, 0.8, 1.1), (3.2, 2.2, 0.7, 1.2)):
-        boulder(m, px + x_, py + y_, 0.25, r_, h=h_)
+        boulder(m, px + x_, py + y_ * sq, 0.25, r_ * 0.8, h=h_)
     for x_, y_, z_, yaw, up in ((0.7, 0.5, 1.6, 0.4, 1.0), (-1.7, 0.0, 1.45, 2.6, 0.3), (2.7, -0.5, 1.4, -0.7, 0.6)):
-        seal(m, px + x_, py + y_, z_, yaw, up)
+        seal(m, px + x_, py + y_ * sq, z_, yaw * 0.5, up)
     # a whale's tail in bronze, diving into a round of blue tiles
-    px, py = 15.0, -d / 2 - 8
+    px, py = 15.0, -d / 2 - 3.8
     annulus(m, "t_ashlar", px, py, 2.6, 2.95, 0.0, 0.5, n=40)
     m.cyl("m_mosaic", (px, py, 0), 2.62, 0.32, sides=40)
     sweep(m, "g_leather", [((px, py - 0.5, 0.0), 0, 0), ((px, py - 0.5, 0.2), 0.85, 0.75), ((px, py - 0.35, 1.3), 0.6, 0.55), ((px, py - 0.05, 2.5), 0.36, 0.34), ((px, py + 0.2, 3.4), 0.24, 0.26), ((px, py + 0.32, 4.0), 0, 0)], 18)
@@ -4914,7 +4918,7 @@ def cinema_outside(m, w, d, h):
                 m.box("t_trim", (s * (w / 2 + 0.03), y, 5.6), (0.12, 3.4, 5.6))
                 m.box("t_brick", (s * (w / 2 + 0.08), y, 5.6), (0.08, 3.0, 5.2))
                 m.box("t_trim", (s * (w / 2 + 0.12), y, 2.75), (0.3, 3.7, 0.2))
-    forecourt(m, w, fy - 6.2, lamps=True, benches=0, planters=4)
+    forecourt(m, w, fy - 2.0, lamps=True, benches=0, planters=4)       # up to the sidewalk, not out into the street (B1586)
     rooftop(m, w, d, h + 0.6, 11)
 
 
@@ -7420,6 +7424,8 @@ def lm_station_in(m):
         for x in range(-26, 27, 6):
             m.cyl("t_iron", (x, y, 1.0), 0.15, 4.0, sides=8)
         m.box("t_corr", (0, y, 5.1), (56, 6.5, 0.2), rot=(math.radians(4), 0, 0))
+        if k:                                                     # platform two backs onto the street: its own track ran in it (B1586)
+            continue
         for ry in (y + 4.0, y + 5.5):
             m.box("t_iron", (0, ry, 0.08), (58, 0.12, 0.16))
         for x in range(-28, 29, 2):
