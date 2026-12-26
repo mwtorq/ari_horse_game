@@ -178,7 +178,8 @@ def girl(people):
     sides, low, high = tailoring.coat(P, T, UV, 'F', cloth, uv, uv_at, coat, coat_buttons, button, 0.86)
     # RiderClothes.cs cuts the white shirt in the V out of the game's own copy of her shirt, along these lines (x = a z + b).
     vee = {'left': [float(k) for k in sides[-1]], 'right': [float(k) for k in sides[1]], 'low': float(low), 'high': float(high)}
-    return {'trim': trim.out(), 'buttons': buttons.out(), 'coat': coat.out(), 'vee': vee, 'coatButtons': coat_buttons.out()}
+    out = {'trim': trim, 'buttons': buttons, 'coat': coat, 'coatButtons': coat_buttons}
+    return {**{k: tailoring.heights(m.out(), cloth) for k, m in out.items()}, 'vee': vee}
 
 
 def build(people):

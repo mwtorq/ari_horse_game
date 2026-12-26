@@ -167,6 +167,16 @@ def coat(P, T, UV, tag, cloth, uv, uv_at, coat, buttons, button, gorge, lift=0.0
     return sides, low, high
 
 
+def heights(piece, cloth):
+    """How far each point of a piece stands off the cloth, so that RiderClothes.cs can keep it that far off the game's
+    copy of the cloth, whose four-sided faces are split differently."""
+    out = []
+    for p in np.array(piece['v']).reshape(-1, 3):
+        h, n, _, _ = cloth.find_nearest(Vector(p))
+        out.append(round((Vector(p) - h).dot(n), 5))
+    return dict(piece, h=out)
+
+
 def shirt_front(cloth, sides, low, neck, mesh, buttons, button):
     """The white shirt seen in the V of a coat: its front, the sewn strip down the middle and its buttons."""
     def lay(x, z, gap):
@@ -180,7 +190,7 @@ def shirt_front(cloth, sides, low, neck, mesh, buttons, button):
     def strip(xs, gaps, zs):
         up = lambda z: 0.0035 * ease((z - neck + 0.035) / 0.015)     # the coat's own neckline is thicker
         cols = [[x(z) if callable(x) else x for x in xs] for z in zs]
-        rows = [[lay(x, z, g + up(z) * (1 - ease((abs(x) - 0.038) / 0.012))) for x, g in zip(c, gaps)] for c, z in zip(cols, zs)]
+        rows = [[lay(x, z, g + up(z) * (1 - ease((abs(x) - 0.043) / 0.012))) for x, g in zip(c, gaps)] for c, z in zip(cols, zs)]
         G = np.array(rows)
         R, C = G.shape[:2]
         mesh.add(G.reshape(-1, 3), np.full((R * C, 2), 0.5), [t for i in range(R - 1) for j in range(C - 1)

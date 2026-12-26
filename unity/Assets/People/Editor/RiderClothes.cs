@@ -366,7 +366,7 @@ namespace People.EditorTools
             "westernShowShirt", "blueOxford", "pinkOxford", "sageShirt", "chambrayShirt", "blackShirt", "turquoiseWestern",
             "purpleWestern", "blackWestern", "emeraldWestern", "pinkWestern" };
 
-        [Serializable] class Piece { public float[] v, n, uv; public int[] t; }
+        [Serializable] class Piece { public float[] v, n, uv, h; public int[] t; }     // h: how far each point stands off the cloth
         [Serializable] class Vee { public float[] left, right; public float low, high; }
         [Serializable] class CollarData { public Piece trim, buttons, coat, coatShirt, coatButtons; public Vee vee; }
 
@@ -410,10 +410,12 @@ namespace People.EditorTools
             for (int i = 0; i < at.Length; i++) sum[id[i]] += up[i];
             var depth = at.Select(p => p.y).OrderBy(y => y).ToArray();
             float back = depth[depth.Length / 2] + 0.05f;
+            // It reaches 6 mm under the lapels, and less toward the bottom of the V, where they are narrow and close to it.
+            float Under(float z) => 0.006f - 0.008f * Mathf.Clamp(1f - (z - v.low - 0.012f) / 0.06f, 0f, 1f);
             var inside = new Func<Vector3, float>[]
             {
-                p => p.x - (v.left[0] * p.z + v.left[1]) + 0.006f,
-                p => v.right[0] * p.z + v.right[1] + 0.006f - p.x,
+                p => p.x - (v.left[0] * p.z + v.left[1]) + Under(p.z),
+                p => v.right[0] * p.z + v.right[1] + Under(p.z) - p.x,
                 p => p.z - v.low - 0.012f,
                 p => v.high + 0.08f - p.z,
             };
@@ -475,6 +477,11 @@ namespace People.EditorTools
                     if (d < least) { least = d; best = k; at = t; }
                 }
                 far = Mathf.Max(far, least);
+                if (piece.h != null && piece.h.Length == n)
+                {
+                    Vector3 lift = Lift(p, best, shirt.at, shirt.up, tris, at, piece.h[i]);
+                    for (int k = 0; k < 3; k++) piece.v[i * 3 + k] += lift[k];
+                }
                 wts[i] = Blend(own[tris[at]], best.x, own[tris[at + 1]], best.y, own[tris[at + 2]], best.z);
             }
             if (far > 0.05f * 0.05f) throw new Exception($"{name} is {Mathf.Sqrt(far) * 100f:0.0} cm off the shirt");
@@ -507,6 +514,17 @@ namespace People.EditorTools
             smr.updateWhenOffscreen = shirt.smr.updateWhenOffscreen;
             Wear(smr, shirt.smr, Save(m, go, name, folder));
             smr.sharedMaterial = mat;
+        }
+
+        /// <summary>What brings a point back to the height it was made for, where the cloth in the game is closer than that.
+        /// Only outward and under 4 mm (more is the other layer of a fold); parts over 8 mm up are clear of the cloth anyway.</summary>
+        static Vector3 Lift(Vector3 p, Vector3 mix, Vector3[] at, Vector3[] up, int[] tris, int t, float height)
+        {
+            Vector3 a = at[tris[t]], b = at[tris[t + 1]], c = at[tris[t + 2]];
+            Vector3 n = (up[tris[t]] * mix.x + up[tris[t + 1]] * mix.y + up[tris[t + 2]] * mix.z).normalized;
+            float now = Vector3.Dot(p - (a * mix.x + b * mix.y + c * mix.z), n);
+            float lift = height - now;
+            return height > 0f && height < 0.008f && lift > 0f && lift < 0.004f ? n * lift : Vector3.zero;
         }
 
         /// <summary>How much of a, b and c makes up the point of their triangle nearest to p.</summary>
