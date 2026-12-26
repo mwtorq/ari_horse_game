@@ -61,6 +61,11 @@ namespace Travelers
         /// <summary>The rider's look toward you (added in Awake).</summary>
         public TravelerLook Look { get; private set; }
 
+        /// <summary>Racing (RaceRivals): it rides at raceAim at racePace (m/s), at any gait up to a flat-out gallop.</summary>
+        [System.NonSerialized] public bool racing;
+        [System.NonSerialized] public Vector3 raceAim;
+        [System.NonSerialized] public float racePace;
+
         readonly List<Vector3> path = new List<Vector3>();
         int next;
         float heading, pitch, roll, tempo = 1f, seatBase, groundAt;
@@ -102,6 +107,7 @@ namespace Travelers
             Speed = 0f;
             Gait = 0;
             hold = false;
+            racing = false;
             graze = false;
             easy = false;
             follow = null;
@@ -109,6 +115,15 @@ namespace Travelers
             pitch = roll = 0f;
             Coat(coat);
             Tack(english);
+        }
+
+        /// <summary>Stands the horse at a spot facing a way (the start of a race).</summary>
+        public void Stand(Vector3 at, Vector3 facing)
+        {
+            heading = Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg;
+            at.y = targetY = Ground(at, at.y);
+            transform.SetPositionAndRotation(at, Quaternion.Euler(0f, heading, 0f));
+            Speed = 0f;
         }
 
         /// <summary>Turns back the way it came (end of the road, or at a town's edge).</summary>
@@ -150,7 +165,15 @@ namespace Travelers
             float want = 0f;
             float wantSteer = 0f;
             if (follow != null && !follow.gameObject.activeInHierarchy) follow = null;
-            if (follow != null && !hold)
+            if (racing)
+            {
+                Vector3 to = Flat(raceAim - pos);
+                want = Mathf.Max(0f, racePace);
+                if (want > 0.05f && to.sqrMagnitude > 0.01f)
+                    wantSteer = Mathf.Clamp(Mathf.DeltaAngle(heading, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg) / 18f, -1f, 1f);
+                Gait = want < 0.05f ? 0 : NearestGait(want);
+            }
+            else if (follow != null && !hold)
             {
                 // Riding with a companion: keep a spot a few metres behind and a little to the side, at its pace.
                 Vector3 lf = Flat(follow.transform.forward);
@@ -182,9 +205,9 @@ namespace Travelers
                 Gait = g;
             }
             else Gait = 0;
-            Steering = Mathf.MoveTowards(Steering, wantSteer, 3f * dt);
-            Speed = Mathf.MoveTowards(Speed, want, (want > Speed ? 0.9f : 1.6f) * dt);
-            float turnRate = Mathf.Lerp(60f, 38f, Mathf.InverseLerp(1.5f, 5f, Speed));
+            Steering = Mathf.MoveTowards(Steering, wantSteer, (racing ? 5f : 3f) * dt);
+            Speed = Mathf.MoveTowards(Speed, want, (racing ? (want > Speed ? 4.5f : 3f) : want > Speed ? 0.9f : 1.6f) * dt);
+            float turnRate = racing ? 72f : Mathf.Lerp(60f, 38f, Mathf.InverseLerp(1.5f, 5f, Speed));
             if (Speed > 0.1f) heading += Steering * turnRate * dt;
             pos += Quaternion.Euler(0f, heading, 0f) * Vector3.forward * (Speed * dt);
             // Ground under the body, a few times a second, then eased so the horse never hops.
@@ -207,7 +230,7 @@ namespace Travelers
             if (animator != null)
             {
                 // One gait at a time, its clip at the pace that covers the ground (as RanchHorse shows its gaits).
-                int shown = Speed > Mathf.Sqrt(gaits[1] * gaits[2]) * 1.06f ? 2 : 1;
+                int shown = racing ? Mathf.Max(1, NearestGait(Speed)) : Speed > Mathf.Sqrt(gaits[1] * gaits[2]) * 1.06f ? 2 : 1;
                 float gp = Mathf.Max(0.1f, gaits[shown]);
                 float show = shown == 1 ? gp * Mathf.SmoothStep(0f, 1f, Speed / (gp * 0.5f)) : gp;
                 animator.SetFloat(SpeedId, show, 0.14f, dt);
@@ -217,6 +240,14 @@ namespace Travelers
                 animator.SetFloat(TurnId, Speed > 0.3f ? Steering : 0f, 0.2f, dt);
                 animator.SetBool(GrazeId, graze && hold && Speed < 0.05f);
             }
+        }
+
+        /// <summary>The gait whose pace is nearest this speed, 1 (walk) to the gallop.</summary>
+        int NearestGait(float speed)
+        {
+            int g = 1;
+            while (g < gaits.Length - 1 && speed > Mathf.Sqrt(gaits[g] * gaits[g + 1]) * 1.03f) g++;
+            return g;
         }
 
         float targetY, wantPitch, wantRoll;

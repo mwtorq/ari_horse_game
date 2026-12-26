@@ -14,7 +14,8 @@ namespace Ranch
     /// than a normal turn, for the barrel round only.
     /// No two runs are alike (B1581): the barrels stand in a new cloverleaf of the same total length each round, and
     /// the lap goes either way round the track. A barrel knocked over costs 5 seconds (B1580), and the horse pulls up
-    /// by itself at the finish (B1582).
+    /// by itself at the finish (B1582). Up to three townsfolk race the lap with you (Travelers.RaceRivals, B1583), and
+    /// the order over the line decides the ribbons.
     /// </summary>
     public class RanchRace : MonoBehaviour
     {
@@ -244,7 +245,12 @@ namespace Ranch
                 pastLine = 0f;
                 Vector3 radial = raceStart.position - raceCenter.position;
                 travel = Vector3.Cross(radial, raceWay).y >= 0f ? 1f : -1f;
-                banner = "One lap of the track, " + (travel > 0f ? "clockwise" : "counterclockwise") + ": the way you are facing.";
+                bool champs = RanchChampionship.RaceField(out string[] names, out float[] times);
+                int rivals = Travelers.RaceRivals.LineUp(transform, raceCenter.position, RaceHalfX, RaceHalfZ, raceStart.position, raceWay,
+                    countdownEnd, Best("race"), champs ? names : null, champs ? times : null);
+                var riders = new System.Collections.Generic.List<string>();
+                foreach (var f in Travelers.RaceRivals.Field) riders.Add(f.name);
+                banner = (rivals > 0 ? "Racing against " + (rivals == 1 ? riders[0] : string.Join(", ", riders.GetRange(0, rivals - 1)) + " and " + riders[rivals - 1]) + ".\n" : "") + "One lap of the track, " + (travel > 0f ? "clockwise" : "counterclockwise") + ": the way you are facing.";
             }
             else banner = "Turn once around each of the three barrels, then back to the gate. A barrel knocked over adds 5 seconds.\nHold Tight turn to swing round a barrel.";
             bannerUntil = Time.time + CountdownSeconds + 2f;
@@ -257,6 +263,8 @@ namespace Ranch
             bannerUntil = Time.time + 5f;
         }
 
+        static readonly string[] Places = { "1st", "2nd", "3rd", "4th" };
+
         void Finish(float seconds)
         {
             Kind kind = running;
@@ -264,6 +272,9 @@ namespace Ranch
             if (player != null && player.Mount != null) player.Mount.PullUp();     // stops by itself (B1582)
             float blue = kind == Kind.Race ? 33f : 45f, red = kind == Kind.Race ? 39f : 56f, yellow = kind == Kind.Race ? 50f : 72f;
             int place = seconds <= blue ? 0 : seconds <= red ? 1 : seconds <= yellow ? 2 : 3;
+            // Against townsfolk (B1583) the order over the line decides, not the clock.
+            bool raced = kind == Kind.Race && Travelers.RaceRivals.Field.Count > 0;
+            if (raced) place = Travelers.RaceRivals.Beaten();
             string ribbon = new[] { "Blue ribbon!", "Red ribbon.", "Yellow ribbon.", "No ribbon this time." }[place];
             // Prizes by place (user, Dec 22, 2026; B462): 30, 20, 10 coins, then nothing; a gem for a barrel win,
             // none for the race.
@@ -282,7 +293,14 @@ namespace Ranch
             string champ = RanchChampionship.Report(id, seconds);
             if (champ.Length > 0) pay += "\n" + champ;
             RanchStore.Flush();
-            banner = $"{(kind == Kind.Race ? "Lap" : "Barrel round")}: {seconds:0.0} seconds{(penalty > 0f ? $" (with {penalty:0} added for barrels)" : "")}.  {ribbon}" + (isBest ? "  A new best!" : "") + "\n" + pay;
+            if (raced)
+            {
+                var order = new System.Collections.Generic.List<(float time, string who)> { (seconds, "you") };
+                foreach (var f in Travelers.RaceRivals.Field) order.Add((f.finished >= 0f ? f.finished : Mathf.Max(f.target, seconds + 0.1f), f.name));
+                order.Sort((a, b) => a.time.CompareTo(b.time));
+                pay = string.Join(", ", order.ConvertAll(o => $"{Places[order.IndexOf(o)]} {o.who} {o.time:0.0} s")) + "\n" + pay;
+            }
+            banner = $"{(raced ? Places[Mathf.Min(place, 3)] + " place" : kind == Kind.Race ? "Lap" : "Barrel round")}: {seconds:0.0} seconds{(penalty > 0f ? $" (with {penalty:0} added for barrels)" : "")}.  {ribbon}" + (isBest ? "  A new best!" : "") + "\n" + pay;
             bannerUntil = Time.time + 11f;
         }
 
@@ -340,7 +358,8 @@ namespace Ranch
                 }
                 float clock = Time.time - startedAt + penalty;
                 string what;
-                if (running == Kind.Race) what = $"Race lap  {clock:0.0} s     {Mathf.Clamp(Mathf.RoundToInt(turned / 3.6f), 0, 100)}% round";
+                if (running == Kind.Race) what = $"Race lap  {clock:0.0} s     {Mathf.Clamp(Mathf.RoundToInt(turned / 3.6f), 0, 100)}% round"
+                    + (Travelers.RaceRivals.Field.Count > 0 ? $"     {Places[Mathf.Min(Travelers.RaceRivals.Ahead(), 3)]} of {Travelers.RaceRivals.Field.Count + 1}" : "");
                 else
                 {
                     int done = 0;
