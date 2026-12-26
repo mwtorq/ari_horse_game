@@ -112,6 +112,16 @@
    "contrast": 10.58
   },
   {
+   "model": "LM_Carousel",
+   "text": "TICKETS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.36,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
    "model": "LM_Cinema",
    "text": "EXIT",
    "ink": "t_white",
@@ -1266,6 +1276,16 @@
    "ink": "g_gold",
    "back": "t_beam_dark",
    "hgt": 0.5,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmBandshell",
+   "text": "STAGE DOOR",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.24,
    "turned": false,
    "blocked": false,
    "contrast": 9.35
@@ -2969,6 +2989,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "EXHIBITS",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.26,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
   },
   {
    "model": "LmScience",

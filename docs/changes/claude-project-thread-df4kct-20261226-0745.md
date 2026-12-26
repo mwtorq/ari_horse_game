@@ -1,0 +1,2 @@
+## backlog: Open
+| B1625 | Carousel Plaza (stone edge, cobbled ring and rays, ring of trees, a striped ticket booth with a peaked tent roof and its name; it was one gray disc and a plain red box), and finished backs for the Bandshell (stage door, windows, concert poster) and the Science Center (blue piers, the planets in order along a band, exhibits dock) | built, awaiting your check | Interiors realism pass | 2026-12-26 | build_landmarks.py carousel_dress(), bandshell_back(), lm_science_in |

@@ -5892,10 +5892,61 @@ def flower_bed(m, x, y, z, r, seed=0):
         m.cyl(("t_red", "t_white", "g_gold", "g_orange")[(seed + k) % 3 if k % 5 else 3], (px, py, z + h), 0.03, 0.05, sides=7, r1=0.075)
 
 
+def carousel_dress(m):
+    """The Carousel Plaza's ground and ticket booth (B1625: one gray disc and a red box): a stone edge, a cobbled ring and
+    rays of pale stone, trees along the back, and a striped booth under a peaked tent roof with its name in bulbs."""
+    annulus(m, "t_ashlar", 0, 0, 18.5, 19.06, 0.0, 0.24, n=72)
+    annulus(m, "t_cobble", 0, 0, 8.3, 10.2, 0.1, 0.225, n=48)
+    annulus(m, "t_ashlar", 0, 0, 10.2, 10.6, 0.1, 0.24, n=48)
+    annulus(m, "t_ashlar", 0, 0, 13.7, 14.05, 0.1, 0.235, n=60)
+    for k in range(20):
+        a = 2 * math.pi * k / 20
+        if k % 5:
+            m.box("t_ashlar", (math.cos(a) * 12.15, math.sin(a) * 12.15, 0.17), (3.2, 0.24, 0.12), rot=(0, 0, a))
+    for k in range(7):                                                     # trees along the back
+        a = math.radians(-18 + 36 * k)
+        x, y = math.cos(a) * 16.7, math.sin(a) * 16.7
+        shade_tree(x, y, "TreeA", 0.42, 40 * k)
+        annulus(m, "t_ashlar", x, y, 0.95, 1.2, 0.18, 0.5, n=24)
+        m.cyl("g_soil", (x, y, 0.18), 0.97, 0.2, sides=24)
+    # the booth: red stripes, gilt rails, a peaked roof with a scalloped edge, and its name
+    cx, cy = 12.0, -14.0
+    for s in (-1, 1):
+        for k in range(5):
+            m.box("t_red", (cx + s * 1.515, cy - 0.96 + k * 0.48, 1.5), (0.03, 0.24, 2.6))
+            m.box("t_red", (cx - 1.2 + k * 0.6, cy + 1.215, 1.5), (0.3, 0.03, 2.6))
+        for q in (0, 1):
+            m.box("t_red", (cx + s * (0.72 + q * 0.52), cy - 1.215, 1.5), (0.26, 0.03, 2.6))
+        for e in (-1, 1):
+            m.box("g_gold", (cx + s * 1.5, cy + e * 1.2, 1.5), (0.1, 0.1, 2.6))
+    zr = 2.92
+    m.box("t_red", (cx, cy, zr + 0.06), (3.7, 3.1, 0.12))
+    m.box("g_gold", (cx, cy, zr + 0.15), (3.8, 3.2, 0.07))
+    n, top = 8, Vector((cx, cy, zr + 1.55))
+    P = [Vector((cx - 1.85, cy - 1.55, zr + 0.19)), Vector((cx + 1.85, cy - 1.55, zr + 0.19)), Vector((cx + 1.85, cy + 1.55, zr + 0.19)), Vector((cx - 1.85, cy + 1.55, zr + 0.19))]
+    for i in range(4):
+        for k in range(n):
+            u, v = P[i].lerp(P[(i + 1) % 4], k / n), P[i].lerp(P[(i + 1) % 4], (k + 1) / n)
+            sl = m.slot("t_red" if k % 2 else "t_white")
+            f = m.bm.faces.new([m.bm.verts.new(q) for q in (u, v, top)])
+            f.material_index = sl
+            f.normal_update()
+            c, d = (u + v) / 2, (v - u).normalized()
+            m.box("t_red" if k % 2 else "t_white", (c.x + d.y * 0.02, c.y - d.x * 0.02, zr - 0.1), ((v - u).length, 0.04, 0.26), rot=(0, 0, math.atan2(d.y, d.x)))
+    ball(m, "g_gold", cx, cy, zr + 1.62, 0.13, sides=12)
+    m.box("t_red", (cx, cy - 1.72, zr + 0.42), (2.7, 0.1, 0.56))
+    for e in (-1.2, 1.2):
+        m.box("g_gold", (cx + e, cy - 1.62, zr + 0.25), (0.08, 0.2, 0.5))
+    for z_ in (0.11, 0.73):
+        m.box("g_gold", (cx, cy - 1.73, zr + z_), (2.8, 0.14, 0.05))
+    text(m, "TICKETS", cx, cy - 1.78, zr + 0.42, 0.36, "t_white", depth=0.03, font="limelight")
+
+
 @landmark("LM_Carousel", "Carousel Plaza")
 def carousel(m):
     w = 40.0
-    m.cyl("c_pave", (0, 0, 0), 19.0, 0.2, sides=36)
+    m.cyl("c_pave", (0, 0, 0), 19.0, 0.2, sides=72)
+    carousel_dress(m)                                                      # B1625
     m.cyl("t_wood", (0, 0, 0.2), 8.0, 0.6, sides=48)                       # the turntable
     m.cyl("g_gold", (0, 0, 0.2), 8.1, 0.12, sides=48)
     m.cyl("t_red", (0, 0, 0.42), 8.06, 0.26, sides=48)
@@ -5963,15 +6014,13 @@ def carousel(m):
             college_lamp(m, x, y, 0.2)
     for k in range(6):
         a = 2 * math.pi * (k + 0.25) / 6
-        m.cyl("t_stone", (math.cos(a) * 12.0, math.sin(a) * 12.0, 0.2), 1.4, 0.7, sides=14)
-        flower_bed(m, math.cos(a) * 12.0, math.sin(a) * 12.0, 0.9, 1.25, seed=k)
+        flower_round(m, math.cos(a) * 12.0, math.sin(a) * 12.0, 0.24, 1.4, seed=k)
     text(m, "CAROUSEL", 0, -8.72, 5.5, 0.5, "g_gold", depth=0.1)
     for k in range(4):                                                    # steps up onto the turntable, all round
         a = 2 * math.pi * k / 4 - math.pi / 2
-        m.box("c_concrete", (math.cos(a) * 8.45, math.sin(a) * 8.45, 0.2 + 0.15), (1.0, 2.4, 0.3), rot=(0, 0, a))
-    hall(m, "LM_Carousel", 3.0, 2.4, 0.2, 2.6, [(0.0, 0.9, 2.1)], outer="t_red", inner="t_wood", floor="t_wood",
+        m.box("t_ashlar", (math.cos(a) * 8.45, math.sin(a) * 8.45, 0.2 + 0.15), (1.0, 2.4, 0.3), rot=(0, 0, a))
+    hall(m, "LM_Carousel", 3.0, 2.4, 0.2, 2.6, [(0.0, 0.9, 2.1)], outer="t_white", inner="t_wood", floor="t_wood",
          ceil="t_white", T=0.12, cx=12.0, cy=-14.0, top=0.12, base="c_pave", lamps=[(12.0, -14.0, 2.2), (0, 0, 4.2)])
-    m.prism("t_white", [(10.4, 2.9), (13.6, 2.9), (12.0, 3.9)], 'y', -15.3, -12.7)
     m.box("t_wood", (12.0, -13.2, 0.95), (2.4, 0.5, 0.06))                 # the ticket shelf and a till
     m.box("g_gold", (12.6, -13.2, 1.1), (0.4, 0.3, 0.25))
     return w, w, 10.0
@@ -11504,6 +11553,14 @@ def science_panel(m, x, y, z, word, sgn):
         disc("g_gold", 0.38, 0.27, 0.17, 0.01)
 
 
+def annulus_y(m, mat, x, y, z, r0, r1, d, n=32):
+    """A flat ring standing up, its face to +y."""
+    for k in range(n):
+        a, b = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        m.prism(mat, [(x + r0 * math.cos(a), z + r0 * math.sin(a)), (x + r1 * math.cos(a), z + r1 * math.sin(a)),
+                      (x + r1 * math.cos(b), z + r1 * math.sin(b)), (x + r0 * math.cos(b), z + r0 * math.sin(b))], 'y', y, y + d)
+
+
 def science_outside(m, cyx, R0):
     """The Science Center from the street: a ribbed white planetarium dome on a pale ring, a glazed wing, a rocket on
     its pad, an armillary sphere and sun panels (B1558)."""
@@ -11564,6 +11621,19 @@ def science_outside(m, cyx, R0):
         m.box("t_ashlar", (sg * 23.05, 8, 0.45), (0.24, 20.1, 0.9))
     windows(m, 'y', 18.0, -22.0, 22.0, 1.6, 9.0, 11, 2, 2.2, 2.4)
     m.box("t_ashlar", (0, 18.05, 0.45), (46.1, 0.24, 0.9))
+    for k in range(12):                                                    # the back (B1625: rows of windows in a gray sheet)
+        m.box("t_blue" if k % 2 == 0 else "t_trim", (-22.7 + k * 45.4 / 11, 18.14, 5.1), (0.3, 0.34, 8.6))
+    m.box("t_blue", (0, 18.05, 5.3), (45.6, 0.16, 1.06))                   # the planets in order along a blue band
+    for z in (4.74, 5.86):
+        m.box("t_trim", (0, 18.08, z), (45.8, 0.24, 0.1))
+    for x, r_, mt in ((-20.6, 0.62, "g_gold"), (-16.5, 0.16, "t_steel"), (-12.4, 0.25, "g_cream"), (-8.3, 0.27, "t_green"), (-4.2, 0.2, "t_red"),
+                      (0.0, 0.46, "g_tan"), (4.1, 0.4, "g_cream"), (8.2, 0.32, "m_mosaic"), (12.4, 0.31, "t_white")):
+        ball(m, mt, x, 18.14, 5.3, min(r_, 0.5), sides=20)
+        if x == 4.1:
+            annulus_y(m, "g_gold", x, 18.36, 5.3, 0.55, 0.7, 0.04)
+    loading_bay(m, 15.6, 18.0, w=8.3, h=4.4, stone="t_ashlar", door="t_blue", sign="EXHIBITS")
+    for x in (-14.0, 2.0):
+        service_door(m, x, 18.1, mat="t_blue")
     for k in range(6):                                                    # sun panels in rows on the roof
         for r_ in range(2):
             x, y = -18.0 + k * 4.4, 4.5 + r_ * 6.5
@@ -13705,6 +13775,29 @@ def half_ring(m, mat, zc, r0, r1, y0, y1, n=40):
         f.normal_update()
 
 
+def bandshell_back(m):
+    """The bandshell's green room from behind (B1625: a bare gray box): a stone foot, corner piers, windows, a stage door
+    under a hood with its name, concert posters in lit frames and a clipped hedge along the shell."""
+    y, w = 16.0, 6.0
+    m.box("t_ashlar", (0, y + 0.03, 0.4), (12.16, 0.2, 0.8))
+    m.box("t_trim", (0, y + 0.04, 0.83), (12.2, 0.24, 0.08))
+    m.box("t_trim", (0, y + 0.03, 3.05), (12.2, 0.2, 0.3))
+    for s in (-1, 1):
+        m.box("t_ashlar", (s * (w + 0.03), 13.5, 0.4), (0.2, 4.9, 0.8))
+        m.box("t_trim", (s * (w + 0.04), 13.5, 0.83), (0.24, 4.95, 0.08))
+        for v in (11.25, 15.8):
+            m.box("t_ashlar", (s * (w - 0.12), v + 0.05, 1.6), (0.55, 0.55, 3.2))
+        tall_window(m, 'y', s * w, s, 13.5, 1.2, 1.5, 1.35, bars=(3, 2))
+    for x in (-4.0, -1.6):
+        tall_window(m, 'x', y, 1, x, 1.2, 1.4, 1.35, bars=(3, 2))
+    service_door(m, 1.6, y + 0.1, mat="t_green")
+    m.box("t_beam_dark", (1.6, y + 0.22, 2.86), (2.5, 0.1, 0.42))
+    text(m, "STAGE DOOR", 1.6, y + 0.28, 2.86, 0.24, "g_gold", depth=0.02, yaw=math.pi)
+    m.box("g_gold", (4.2, y + 0.1, 1.9), (1.3, 0.1, 1.7))                  # a concert poster in a frame, a lamp over it
+    painting(m, 4.2, y + 0.16, 1.9, 1.1, 1.5, axis='x', sgn=1, seed=527)
+    m.box("lamp_bulb", (4.2, y + 0.3, 2.86), (0.8, 0.12, 0.06))
+
+
 @landmark("LmBandshell", "Bandshell")
 def lm_bandshell_in(m):
     """An Art Deco bandshell (B1555): five arches stepping back like a telescope with a glowing strip behind each, a
@@ -13812,6 +13905,7 @@ def lm_bandshell_in(m):
     x0, x1, y0, y1 = hall(m, "LmBandshell", 12.0, 5.0, 0.0, 3.2, [(4.0, 1.6, 2.4)], outer="t_plaster", inner="t_wall_butter",
                           floor="t_wood", ceil="t_ceiling", T=0.25, cy=13.5, top=0.25, lamps=[(0, 13.5, 2.6)])
     _P(m, "t_roof_green", (0, 13.5, 3.45), 12.6, 5.6, 1.2, along="x")
+    bandshell_back(m)
     for k in range(3):
         m.box("t_wood", (-4.0 + k * 1.4, y1 - 0.3, 0.9), (1.0, 0.5, 1.8))
     m.box("t_white", (2.0, y1 - 0.04, 1.6), (1.4, 0.04, 0.9))
