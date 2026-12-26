@@ -147,8 +147,8 @@ namespace Ranch
             Bend(neck, -nod * 0.35f * w, right); Bend(head, -nod * 0.4f * w, right);
         }
 
-        /// <summary>At a jog and a run the feet are tipped as the runners' were (RunFeet). Unity's import of those clips bends the
-        /// right foot up at the ankle, and the player came down on that heel with the toes in the air (B1623).</summary>
+        /// <summary>The feet are tipped as the walkers' and runners' were (RunFeet). Unity gives each clip an avatar whose feet rest
+        /// at the wrong angle, and the player came down on a heel with the toes in the air (B1623).</summary>
         void Tip(float w)
         {
             if (toesUp <= 0f || ankleUp <= 0f || w <= 0f) return;
@@ -163,14 +163,14 @@ namespace Ranch
             }
             if (state.shortNameHash != MoveId) return;
             bool girl = Girl;
-            float at = anim.GetFloat(PaceId), run = Mathf.InverseLerp(Jog, Fast, at);
-            w *= shown * Mathf.InverseLerp(girl ? SlowGirl : SlowBoy, Jog, at);
-            if (w <= 0f) return;
+            float at = anim.GetFloat(PaceId), part = Mathf.InverseLerp(girl ? SlowGirl : SlowBoy, Jog, at) + Mathf.InverseLerp(Jog, Fast, at);
+            int gait = part < 1f ? 0 : 1;      // between the walk and the jog, or between the jog and the run
+            w *= shown;
             for (int k = 0; k < 2; k++)
             {
                 bool left = k == 0;
                 Transform foot = left ? footL : footR;
-                float tip = Mathf.Lerp(RunFeet.Tip(girl, false, left, state.normalizedTime), RunFeet.Tip(girl, true, left, state.normalizedTime), run);
+                float tip = Mathf.Lerp(RunFeet.Tip(girl, gait, left, state.normalizedTime), RunFeet.Tip(girl, gait + 1, left, state.normalizedTime), part - gait);
                 Quaternion to = Quaternion.AngleAxis(left ? -5f : 5f, fig.up) * Quaternion.AngleAxis(-tip, fig.right) * fig.rotation * (left ? levelL : levelR);
                 foot.rotation = Quaternion.Slerp(foot.rotation, to, w);
             }

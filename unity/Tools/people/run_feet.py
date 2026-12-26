@@ -1,7 +1,8 @@
-"""How the feet are tipped through the player's jog and run, written to unity/Assets/Ranch/Scripts/RunFeet.cs.
+"""How the feet are tipped through the player's walk, jog and run, written to unity/Assets/Ranch/Scripts/RunFeet.cs.
 
-Unity's Humanoid import bends the right foot of these clips up at the ankle, so the player landed on a heel. The game sets
-both feet from this table instead (Ranch.WalkFigure.Tip). Run it again whenever the _Run or _RunFast clips are rebuilt:
+Unity gives each clip file an avatar of its own whose feet rest at the wrong angle (by 30 to 170 degrees, build 3229),
+so a foot came down on its heel with the toes in the air. The game sets
+both feet from this table instead (Ranch.WalkFigure.Tip). Run it again whenever the _Walk, _Run or _RunFast clips are rebuilt:
 
     python3 -I unity/Tools/people/run_feet.py unity/Assets/People/Art/Animations unity/Assets/Ranch/Scripts/RunFeet.cs
 """
@@ -24,23 +25,27 @@ def tips(path):
     feet = []
     for t in 'lr':
         level = pitch(*(rig.matrix_world @ rig.data.bones[b + t].head_local for b in ('foot_', 'ball_')))
-        row = []
+        row, high = [], []
         for i in range(STEPS):
             f = first + (last - first) * i / STEPS
             bpy.context.scene.frame_set(int(f), subframe=f - int(f))
-            row.append(pitch(*(rig.matrix_world @ rig.pose.bones[b + t].head for b in ('foot_', 'ball_'))) - level)
+            foot, ball = (rig.matrix_world @ rig.pose.bones[b + t].head for b in ('foot_', 'ball_'))
+            row.append(pitch(foot, ball) - level); high.append(ball.z)
+        if 'Walk' in path:      # the walks were fitted to other boots: what the foot has while it stands is level
+            stands = np.median([v for v, z in zip(row, high) if z < min(high) + 0.012])
+            row = [v - stands for v in row]
         feet.append(row)
     return feet
 
 
 rows = []
 for who in 'FM':
-    for clip in ('Run', 'RunFast'):
+    for clip in ('Walk', 'Run', 'RunFast'):
         for side, row in zip(('left', 'right'), tips(f'{folder}/MH_{who}_{clip}.fbx')):
             rows.append('            { ' + ', '.join(f'{v:.0f}' for v in row) + f' }},      // MH_{who}_{clip}, {side}')
 open(out, 'w').write(f'''namespace Ranch
 {{
-    /// <summary>Written by unity/Tools/people/run_feet.py from the player's jog and run clips; do not edit by hand.</summary>
+    /// <summary>Written by unity/Tools/people/run_feet.py from the player's walk, jog and run clips; do not edit by hand.</summary>
     static class RunFeet
     {{
         const int Steps = {STEPS};
@@ -51,10 +56,10 @@ open(out, 'w').write(f'''namespace Ranch
 {chr(10).join(rows)}
         }};
 
-        /// <summary>The tip of one foot at this point of the cycle, 0 to 1.</summary>
-        public static float Tip(bool girl, bool run, bool left, float cycle)
+        /// <summary>The tip of one foot at this point of the cycle, 0 to 1. Gait 0 is the walk, 1 the jog, 2 the run.</summary>
+        public static float Tip(bool girl, int gait, bool left, float cycle)
         {{
-            int row = (girl ? 0 : 4) + (run ? 2 : 0) + (left ? 0 : 1);
+            int row = (girl ? 0 : 6) + gait * 2 + (left ? 0 : 1);
             float at = UnityEngine.Mathf.Repeat(cycle, 1f) * Steps;
             int i = (int)at;
             return UnityEngine.Mathf.Lerp(Tips[row, i % Steps], Tips[row, (i + 1) % Steps], at - i);
