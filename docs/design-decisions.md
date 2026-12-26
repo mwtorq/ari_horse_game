@@ -90,6 +90,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: confirmed by you)_
 - **Nov 11:** say "rebublish" (not "republish") when talking about the concept gallery.
 - Never call usage estimates "Copilot credits."
+- **Dec 26, 3:14 PM:** "stop using British terms - use American terms. ex.
+  "lift" instead of elevator" (B1733).
+  Every word the player sees, every sign and every doc uses the American term, such as elevator and never lift.
+  This is a standing rule for all new text.
 
 ## 3. Platform, engine and distribution
 
@@ -135,6 +139,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 11:47 AM:** a Windows PC version, from the same Unity project as iPhone, iPad and Android: "question: could we add a port to pc?", then "start it!"
   (B1701).
 - **Dec 26, 1:53 PM:** "on Windows, arrow keys for movement!": on a Windows PC, the arrow keys move you (B1719).
+- **Dec 26, 3:18 PM:** "show latest Windows download at top of builds page, too" (B1734).
 
 ## 4. Art direction and look
 
@@ -1261,6 +1266,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Check build 3464 was canceled the same way at 2:15 PM ("what is the point of build 3464 if 3466 is done?").
 - **Dec 26, 2:51 PM:** "Skip this build so we get cinema fix": the rest of build 3473 was canceled so that the next download carries the Cinema fix.
   At 2:55 PM the user also picked "Cancel 3484" on a card, in favor of build 3486, which has the same fix and everything merged after it.
+- **Dec 26, 3:10 PM:** "in progress header is a wall of text again": the header of the In progress page is one short line, and every update goes into the page's sections (B1735).
 
 ## 24. Decisions still open
 
