@@ -393,6 +393,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 10:17 AM:** "Gull Harbor should be arranged like a tiny town not a circle like we originally did for towns", "Fix all towns not yet fixed in this way": every town is laid out on streets like a small town, never in a ring (B1669).
 - **Dec 26, 10:25 AM:** at Westport Harbor you don't just fall in the water from the dock: it has proper edges, "or let you dive into the water properly from the dock if you move to the water" (B1677).
 - **Dec 26, 10:28 AM:** "can go in Old Quarry - like a mine, etc.": the Old Quarry is a place you can go into and explore, like the Gem Mine (B1679).
+- **Dec 26, 10:33 AM:** "Add materials you can gather in Old Quarry": the Old Quarry has materials to gather (B1682).
+- **Dec 26, 10:42 AM:** "Yes, both, plus some associated buildings there": Ridge Vineyard gets grape picking to sell, a seasonal harvest job, and buildings that belong with it (B1685).
+- **Dec 26, 10:48 AM:** "Aurora Lookout shows Aurora Borealis on some nights - certain times": the northern lights show over Aurora Lookout only on some nights, at certain times (B1689).
+- **Dec 26, 10:52 AM:** "Can collect copper at random spots in Copper Pond" (B1691).
+- **Dec 26, 10:53 AM:** "Some sort of "magic" at Standing Stones, like Stonehenge": the Standing Stones have some magic; the kind is still to be picked (B1692).
 
 ## 6. Ranch, barn and house
 
@@ -805,6 +810,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:39 PM (B1581, B1582):** a jumping round is the six numbered fences in order and then the finish flags, so it has a finish gate for the horse to stop at; it was as many fences as you could jump in 90 seconds.
 - **Dec 25, 9:39 PM:** The horse stops by itself at the finish gate of every competition, not only barrel racing (B1582).
 - **Dec 25, 9:38 PM (B1583):** "other townsfolk should race with you when you do a race competition": in the race lap the order over the line decides 1st, 2nd and 3rd; the old time limits (33, 39 and 50 seconds) only count when no rider is free to race.
+- **Dec 26, 10:50 AM:** "Ccc should have same rules as other events", "And start/time rules", "Person running it has to be there, enough time to run it, etc": the Cross Country Course follows every rule of the other events, so its host must be there and there must be time to finish before you can start (B1690).
 
 ## 12. Economy, shops and goods
 

@@ -161,6 +161,15 @@ namespace Jobs.EditorTools
                 }
                 catch (Exception e) { Debug.LogWarning($"[Jobs] {site.name} skipped: {e}"); }
             }
+            // The Cross Country Course's host (B1690), who runs its rounds as the other shows' hosts do.
+            try
+            {
+                Vector2 h = Ranch.CrossCountryLayout.Host;
+                var host = Person(world, "Background_Female_Adult_13", "Robin", Ranch.CrossCountry.Role, OnGround(new Vector3(h.x, 0f, h.y)), 250f);
+                if (host != null) { host.name = "Host_Robin"; host.GetComponent<People.PersonInfo>().place = "cross"; }
+                else Debug.LogError("[Jobs] the Cross Country Course has no host");
+            }
+            catch (Exception e) { Debug.LogError("[Jobs] cross-country host failed: " + e); }
             Debug.Log($"[Jobs] job places: {Sites.Length} sites, {props} props, {people} coworkers");
             CheckGrounds(root);
             try { JobsActors.AddToScene(world); } catch (Exception e) { Debug.LogWarning("[Jobs] job actors skipped: " + e); }    // B1413

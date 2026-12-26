@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1286): in active development.
+Status as of December 26, 2026 (through PR 1288): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -173,6 +173,7 @@ Each sport has a venue out in the countryside, with a host:
 - Bob runs the racetrack.
 - Olivia runs the barrel pen.
 - Abby runs the dressage arena.
+- Robin runs the Cross Country Course, a gallop over natural fences and through water.
 
 - Rounds pay ribbons, coins and XP.
 - Every two to five game days, the notice board in town announces a championship at one of the venues, where you ride against three rival riders from the neighbor farms.
@@ -575,7 +576,7 @@ Each sport has a venue out in the countryside, with a host:
 | Ray | Clothing | Everyday and show clothes |
 | Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine, truck and trailer |
 | Heather, Arianna, Liz | Neighbor farms | Neighbors and championship rivals |
-| Bob, Abby, Hilary, Olivia | Racetrack, dressage, jumping, barrels | Show hosts |
+| Bob, Abby, Hilary, Olivia, Robin | Racetrack, dressage, jumping, barrels, cross-country | Show hosts |
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
 | June | Training farm, north-east of town | Trainer: paid jumping and dressage lessons |
 | Walt, Nell | Training tracks, east of the ranch | Track hands: paid speed sessions |
@@ -715,7 +716,7 @@ This is where each point stands:
 | 7 | Barn starts with empty stalls | Built (six stalls) |
 | 8 | Tame, breed and buy horses | Built (breeding at Juan's, foals are born in the mare's stall and grow up) |
 | 9 | House on the ranch, wake there daily, 24 minutes = 1 day | Built |
-| 10 | Shows: jumping, dressage, barrels, racing | Built (started by each show's host; dressage set test and freestyle) |
+| 10 | Shows: jumping, dressage, barrels, racing, cross-country | Built (started by each show's host; dressage set test and freestyle; a 12-fence cross-country course) |
 | 11 | Jumping with a timing bar | Built |
 | 12 | Town shops (treats, tack, clothes, equipment, garden) and selling crops | Built (picture-card shops in town, city, villages and small towns; practice jumps and barrels at Mark's; 61 kinds of plants to grow and sell from Frank's) |
 | 13 | Free water, hay and grain; horses must eat and drink | Built |
@@ -1288,7 +1289,19 @@ Use those only for testing a branch.
   - Every test is different: up the center line to X, a halt and salute, then movements drawn from circles, collected gaits, rein back, piaffe, passage and pirouettes, and a finish at one of the letters.
   - The arena letters are large boards, and the one to ride to is lit.
   - On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
-- **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
+- **Cross-country round** at the Cross Country Course with Robin: 12 numbered fences over about 1,050 yards of open meadow, then the finish arch, within 4 minutes.
+  - The fences are solid country ones: rolled and stacked logs, a palisade, a table, cordwood, a coop, a brush box, an oxer, a hay feeder, a little log cabin, flower boxes and rails over two dug ditches.
+  - One fence is a log at the edge of a pond, and the way on runs through the water.
+  - Red and white flags mark each fence, red on your right, with its number beside it.
+  - Every round leaves out two of the 14 fences and numbers the rest afresh, so the course is not the same twice running.
+  - Start puts you in the start box, and the horse stands through the 3, 2, 1 count before the clock runs.
+  - The screen shows the time left, your score, and how far and which way the next fence is.
+  - A clean jump you time yourself scores 7 points, one the horse takes by itself 4 and a bad takeoff 1, and a quick round adds up to 16.
+  - Riding past a fence costs 5 points, and you turn back and jump it.
+  - Ribbons come at 30, 60 and 90 points and pay what the jumping round pays.
+  - The round starts only while Robin is there, with time to ride the whole course before the grounds close at 8 PM.
+  - Travel on the map brings you to the start, by the course board, tents, horse rail and trough.
+- **Prizes:** jumping, dressage and cross-country pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
   - Full pay for the first run of a day; best scores and times are kept per profile.
 - **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a timber-framed backstage stable (three box stalls bedded deep in straw banked up the walls, each with a barred gate swung open on its post, hay, tack trunks, rolled drops stored high on the walls and the stage manager's desk),
   - a stage footed in matte, hoof-worn sand with its five spots marked by crosses of white spike tape, behind a gilt proscenium lit by a front-of-house spot that keeps the plaster above it from glaring (fluted pilasters, an arched crown and velvet panels in double gilt frames round a gilt medallion) with red velvet drapes, a backcloth of open pasture under a soft gray sky with a weathered red barn whose open door leads to the stable, footlights, an apron and orchestra pit rail dressed in gilt-beaded velvet panels, about 700 upholstered seats (rolled backs, wood shells and arm caps) on a raked floor filled with an audience of real seated townsfolk (faces lifted out of the stage-side shade, everyday clothes in three colorways each, hands in their laps;
@@ -1306,10 +1319,10 @@ Use those only for testing a branch.
   - Good shows add stage fame, which moves your billing up and fills more of the house.
   - Each show once a day.
   - The three-dot list has a **Theater** page with today's show times, your billing, fame and best show.
-- **Town notice board:** every 2 to 5 game days a championship opens at one of the four shows for six game hours.
+- **Town notice board:** every 2 to 5 game days a championship opens at one of the five shows for six game hours.
   - A normal round there is your entry against three rival riders from the neighbor farms.
   - Championships pay double.
-  - Every three game weeks an advertised **Grand Final**, rotating through the four shows, pays triple; its dressage freestyle class pays 150 coins + 8 gems, 110 + 5 and 75 + 2, and its set test 120 + 5, 90 + 3 and 30 + 1.
+  - Every three game weeks an advertised **Grand Final**, rotating through the five shows, pays triple; its dressage freestyle class pays 150 coins + 8 gems, 110 + 5 and 75 + 2, and its set test 120 + 5, 90 + 3 and 30 + 1.
 
 ### People
 - Realistic people built from MakeHuman (CC0) and Microsoft Rocketbox (MIT) models: your rider (slim, tapered fingers with knuckles and nails;
