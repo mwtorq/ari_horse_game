@@ -7,9 +7,8 @@ namespace Backlog
 {
     /// <summary>
     /// The dressage show at the Dressage Arena (design points 10 and 38, Abby's venue; backlog B311). Ride up to
-    /// the A marker at the arena's entry and start a test: eight movements are called one after another (collected
-    /// trot down the center line, halt at X, piaffe, passage, collected canter, a pirouette each way, collected walk
-    /// to C). Each is marked out of 10 for doing what was asked promptly and steadily; the test's score is a
+    /// the A marker at the arena's entry and start a test: five movements, drawn afresh for every test
+    /// (B1579), are called one after another. Each is marked out of 10 for doing what was asked promptly and steadily; the test's score is a
     /// percentage, as in real dressage, nudged by the horse's obedience (HorseStats, B312). Pays coins and XP by
     /// score (a quarter after the first test of the day), keeps your best, and counts as the entry while a
     /// dressage championship is open (RanchChampionship). Uses the moves of Backlog.Dressage.
@@ -21,7 +20,7 @@ namespace Backlog
         public static readonly Vector2 Center = new Vector2(640f, 80f), A = new Vector2(640f, 48.5f), X = new Vector2(640f, 80f), C = new Vector2(640f, 111.5f);   // arena moved onto the show grounds (B401)
         const float HalfW = 10f, HalfL = 30f, StartReach = 12f, LeaveMargin = 8f;
 
-        enum Kind { Reach, Hold, Pirouette }
+        enum Kind { Reach, Hold, Pirouette, Circle }
         class Step
         {
             public string ask; public Kind kind; public float need, time; public Vector2 to;
@@ -41,10 +40,74 @@ namespace Backlog
             new Step { ask = "Canter pirouette right", kind = Kind.Pirouette, pirouette = "PirouetteRight", time = 15f, form = (h, d) => d.MoveName == "PirouetteRight" },
             new Step { ask = "Collected walk to C", kind = Kind.Reach, to = C, time = 35f, form = (h, d) => d.Collected && h.Gait == 1 },
         };
-        // The set test, five movements, one prompt at a time ("dressage shows don't make sense - very complicated",
-        // user, Dec 22, 2026; B463): trot to X, halt, piaffe, collected canter, walk to C.
-        static readonly Step[] SetTest = { Moves[0], Moves[1], Moves[2], Moves[4], Moves[7] };
-        Step[] Test = SetTest;
+        // The set test: five movements, one prompt at a time ("dressage shows don't make sense - very complicated",
+        // user, Dec 22, 2026; B463), and a different test every time ("switch up to moves each time - should not always
+        // be the same", user, Dec 25, 2026; B1579). As in a real test you come up the center line to X, halt and salute
+        // at X or at the very end, ride two or three movements between, and finish at a letter. No test holds more than
+        // one of the hardest movements (piaffe, passage, a pirouette), so one test is about as hard as the next.
+        const int SetMoves = 5;
+        Step[] Test = Moves;
+
+        static Step Circle(int gait, bool left)
+        {
+            string g = gait == 2 ? "trot" : "canter";
+            return new Step { ask = $"Collected {g}, one full circle to the {(left ? "left" : "right")}", kind = Kind.Circle, need = left ? -330f : 330f,
+                time = 35f, form = (h, d) => d.Collected && h.Gait == gait };
+        }
+
+        static Step To(int gait, int spot) => new Step
+        {
+            ask = $"Collected {(gait == 1 ? "walk" : "trot")} to {LetterNames[spot]}", kind = Kind.Reach, to = LetterSpots[spot], time = gait == 1 ? 40f : 28f,
+            form = (h, d) => d.Collected && h.Gait == gait
+        };
+
+        // The movements ridden between the salute and the finish. Tests must differ in what is asked, not only in order.
+        static System.Collections.Generic.List<Step> Middle(int count)
+        {
+            var easy = new System.Collections.Generic.List<Step>
+            {
+                Moves[4], Circle(2, UnityEngine.Random.value < 0.5f), Circle(3, UnityEngine.Random.value < 0.5f),
+                new Step { ask = "Collected trot, steady", kind = Kind.Hold, need = 8f, time = 20f, form = (h, d) => d.Collected && h.Gait == 2 },
+                new Step { ask = "Collected walk, steady", kind = Kind.Hold, need = 6f, time = 18f, form = (h, d) => d.Collected && h.Gait == 1 },
+                new Step { ask = "Rein back (halt, then slow down once more)", kind = Kind.Hold, need = 2.5f, time = 15f, form = (h, d) => h.Backing },
+            };
+            var hard = new[] { Moves[2], Moves[3], Moves[5], Moves[6] };
+            var list = new System.Collections.Generic.List<Step>();
+            while (list.Count < count - 1)
+            {
+                int i = UnityEngine.Random.Range(0, easy.Count);
+                list.Add(easy[i]);
+                easy.RemoveAt(i);
+            }
+            list.Insert(UnityEngine.Random.Range(0, list.Count + 1), hard[UnityEngine.Random.Range(0, hard.Length)]);
+            return list;
+        }
+
+        /// <summary>Draws a new test, with at least two movements the last one did not have.</summary>
+        static Step[] Draw()
+        {
+            string before = RanchStore.GetText("dressage_show_last", "");
+            Step[] test = null;
+            for (int tries = 0; tries < 40; tries++)
+            {
+                var t = new System.Collections.Generic.List<Step>();
+                bool early = UnityEngine.Random.value < 0.6f;               // salute at X, or at the end
+                t.Add(UnityEngine.Random.value < 0.7f ? Moves[0] : new Step { ask = "Collected walk up the center line to X", kind = Kind.Reach, to = X, time = 45f, form = Moves[7].form });
+                if (early) t.Add(Moves[1]);
+                t.AddRange(Middle(SetMoves - 3));
+                t.Add(To(UnityEngine.Random.value < 0.6f ? 1 : 2, new[] { 0, 2, 3, 4 }[UnityEngine.Random.Range(0, 4)]));
+                if (!early) t.Add(Moves[1]);
+                test = t.ToArray();
+                int fresh = 0;
+                foreach (var s in test) if (before.IndexOf("|" + s.ask + "|", StringComparison.Ordinal) < 0) fresh++;
+                if (fresh >= 2) break;
+            }
+            string now = "|";
+            foreach (var s in test) now += s.ask + "|";
+            RanchStore.SetText("dressage_show_last", now);
+            return test;
+        }
+
         bool picking, freestyle;
         readonly System.Collections.Generic.List<int> picked = new System.Collections.Generic.List<int>();
 
@@ -58,7 +121,7 @@ namespace Backlog
         float goAt;
         GUIStyle letter;
         int step;
-        float stepAt, held, inForm, seen, total, bannerUntil;
+        float stepAt, held, inForm, seen, total, bannerUntil, lastYaw;
         bool pirouetted;
         readonly float[] marks = new float[8];
         string banner = "";
@@ -133,6 +196,14 @@ namespace Backlog
                     done = held >= s.need;
                     progress = held / s.need;
                     break;
+                case Kind.Circle:
+                    // Turning the asked way in the asked gait counts; a drift the other way takes a little back.
+                    float yaw = mount.transform.eulerAngles.y;
+                    if (ok) held = Mathf.Max(0f, held + Mathf.DeltaAngle(lastYaw, yaw) * Mathf.Sign(s.need));
+                    lastYaw = yaw;
+                    done = held >= Mathf.Abs(s.need);
+                    progress = held / Mathf.Abs(s.need);
+                    break;
                 case Kind.Pirouette:
                     done = pirouetted;
                     progress = ok ? 0.5f : 0f;
@@ -156,9 +227,9 @@ namespace Backlog
             banner = $"{Test[step].ask}: {m:0.#}/10{note}";
             step++;
             if (step >= Test.Length) { Finish(""); return; }
+            NextStep();
             banner += "\nNext: " + Test[step].ask;
             bannerUntil = Time.time + 4f;
-            NextStep();
         }
 
         void NextStep()
@@ -166,6 +237,14 @@ namespace Backlog
             stepAt = Time.time;
             held = inForm = seen = 0f;
             pirouetted = false;
+            if (player != null && player.Mount != null) lastYaw = player.Mount.transform.eulerAngles.y;
+            // A finish at a letter you already stand by is no ride at all: the farthest letter is asked instead.
+            if (!freestyle && running && step == Test.Length - (Test[Test.Length - 1].kind == Kind.Reach ? 1 : 2) && Test[step].kind == Kind.Reach && (Flat - Test[step].to).magnitude < 9f)
+            {
+                int far = 0;
+                for (int i = 0; i < LetterSpots.Length; i++) if ((Flat - LetterSpots[i]).sqrMagnitude > (Flat - LetterSpots[far]).sqrMagnitude) far = i;
+                Test[step] = To(Test[step].ask.Contains("walk") ? 1 : 2, far);
+            }
         }
 
         void Begin()
@@ -176,6 +255,7 @@ namespace Backlog
                 Vector3 spot = new Vector3(A.x, ridden.transform.position.y, A.y + 1.5f);
                 if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
                 ridden.PlaceAt(spot + Vector3.up * 0.1f, 0f);      // at A, facing up the center line to C
+                player.FaceArrival(0f);
             }
             running = true;
             goAt = Time.time + 3f;          // the test begins three seconds after Start
@@ -209,6 +289,8 @@ namespace Backlog
                 bannerUntil = Time.time + 6f;
                 return;
             }
+            if (Dressage.Instance != null) Dressage.Instance.EndMove();
+            if (h != null) h.PullUp();                                          // stops by itself (B1582)
             float pct = Percent(h);
             int score = Mathf.RoundToInt(pct);
             string ribbon = pct >= 70f ? "Blue ribbon!" : pct >= 62f ? "Red ribbon." : pct >= 55f ? "Yellow ribbon." : "No ribbon this time.";
@@ -273,7 +355,7 @@ namespace Backlog
             {
                 var s = Test[step];
                 int left = Mathf.Max(0, Mathf.CeilToInt(s.time - (Time.time - stepAt)));
-                string extra = s.kind == Kind.Hold ? $"   {Mathf.Min(held, s.need):0}/{s.need:0} s" : "";
+                string extra = s.kind == Kind.Hold ? $"   {Mathf.Min(held, s.need):0}/{s.need:0} s" : s.kind == Kind.Circle ? $"   {Mathf.Clamp(held / Mathf.Abs(s.need) * 100f, 0f, 100f):0}%" : "";
                 Shadowed(new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.18f, GameScreen.width * 0.7f, u * 2f),
                     $"Movement {step + 1}/{Test.Length}: {s.ask}{extra}   ({left} s)     Marks {total:0.#}");
             }
@@ -281,7 +363,7 @@ namespace Backlog
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
                 if (RanchQuests.HostButton("dressage host", StartRect(), Best > 0 ? $"Start dressage test (best {Best}%)" : "Start dressage test", button,
-                        transform.position, out string hostSaid)) { freestyle = false; Test = SetTest; Begin(); }
+                        transform.position, out string hostSaid)) { freestyle = false; Test = Draw(); Begin(); }
                 // Championship days: the freestyle class, your own choice of movements.
                 if (RanchChampionship.DressageOpen && RanchQuests.HostReady("dressage host") && !picking &&
                     Ranch.RanchHud.Button(FreeRect(), "Freestyle: choose your moves", button)) { picking = true; picked.Clear(); }

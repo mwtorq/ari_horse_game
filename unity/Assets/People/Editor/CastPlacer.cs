@@ -503,6 +503,8 @@ namespace People.EditorTools
                 bool logger = s.kind == "logger";
                 var k = logger ? "man" : s.place == "ranch" || s.prefab == null || !s.prefab.StartsWith("Background_") ? null : Kind(s.prefab);
                 if (k == null) continue;
+                var wear = StaffWear(s);                       // people at work dress for the job (B1571)
+                if (wear == PoliceWear) k = "man";             // the uniformed bodies are both men
                 var here = new Vector2(s.x, s.z);
                 if (!bodies.ContainsKey(k)) continue;
                 if (pass == 1 && at.TryGetValue(s.prefab, out var mine)) mine.Remove(here);
@@ -513,6 +515,7 @@ namespace People.EditorTools
                 var pool = logger ? new List<string>(bodies[k]) { "Background_Wood_Male_01", "Background_Construction_Male_02" } : bodies[k];
                 foreach (var b in pool)
                 {
+                    if (wear != null && Array.IndexOf(wear, b.Substring("Background_".Length)) < 0) continue;
                     if (logger && b.Contains("Construction")) { }   // work clothes belong at the camp too
                     else if (CityOnly(b) && !inCity) continue;   // office clothes, uniforms: city streets only
                     at.TryGetValue(b, out var l);
@@ -527,6 +530,34 @@ namespace People.EditorTools
                 list.Add(here);
             }
             return changed;
+        }
+
+        static readonly string[] PoliceWear = { "Police_Male_01", "Security_Male_01" };
+        static readonly string[] FormalWear =
+        {
+            "Business_Female_01", "Business_Female_02", "Business_Female_03", "Female_Adult_02", "Female_Adult_05", "Female_Adult_09", "Female_Adult_15",
+            "Business_Male_01", "Business_Male_02", "Business_Male_03", "Business_Male_04", "Male_Adult_02", "Male_Adult_03", "Male_Adult_07", "Male_Adult_13",
+        };
+        static readonly string[] NeatWear =
+        {
+            "Female_Adult_01", "Female_Adult_02", "Female_Adult_05", "Female_Adult_07", "Female_Adult_09", "Female_Adult_13", "Female_Adult_14", "Female_Adult_15",
+            "Male_Adult_02", "Male_Adult_03", "Male_Adult_07", "Male_Adult_08", "Male_Adult_11", "Male_Adult_12", "Male_Adult_13", "Male_Adult_14",
+        };
+        static readonly HashSet<string> FormalPlaces = new HashSet<string>
+        {
+            "LM_Bank", "LM_CityHall", "LM_ConcertHall", "LM_DeptStore", "LM_DowntownTower", "LM_GlassTower", "LM_HotelTower", "LM_OldTownHall",
+            "LM_Skyscraper", "LmConvention", "LmCourthouse", "LmGallery", "LmOpera", "LmTheater", "Shop_Hotel",
+        };
+
+        /// <summary>The bodies whose clothes fit a person at work (B1571, user: "guy at ticket counter at zoo and carousel
+        /// was wearing a hard hat"), or null for anyone not behind a counter. Uniforms at the police station, office
+        /// clothes at the bank, hotel and halls, and a neat shirt or jacket at every shop and ticket window: never a hard
+        /// hat, a police cap, shorts or a hood.</summary>
+        static string[] StaffWear(Spot s)
+        {
+            if (s.kind != "clerk" && s.role != "shopkeeper") return null;
+            if (s.model == "LmPolice") return PoliceWear;
+            return s.model != null && FormalPlaces.Contains(s.model) ? FormalWear : NeatWear;
         }
 
         /// <summary>Bodies dressed for the city (office clothes, uniforms): never in the ranch-country towns.</summary>
