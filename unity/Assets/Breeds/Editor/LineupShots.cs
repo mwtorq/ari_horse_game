@@ -9,7 +9,7 @@ namespace Breeds.EditorTools
 {
     /// <summary>
     /// Stills for one picture of every breed in the game, mer-horses included (user, Dec 25, 2026: "generate image
-    /// of all horse breeds in game, including merhorses"; B1135). Each horse stands bare in its idle pose, alone on a
+    /// of all horse breeds in game, including merhorses"; B1515). Each horse stands bare in its idle pose, alone on a
     /// plain background, all from the same distance so their sizes compare truly. Only rendered when the build asks
     /// for [shots: lineup]. Tools/breeds/lineup_sheet.py puts them together.
     /// Per horse: lineup-(name).png with the game's look, and -black and -white, which give the cut-out edge.

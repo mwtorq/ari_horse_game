@@ -1,4 +1,4 @@
-"""One labeled picture of every breed and the mer-horses, from the [shots: lineup] stills (B1135).
+"""One labeled picture of every breed and the mer-horses, from the [shots: lineup] stills (B1515).
 
     python3 lineup_sheet.py <folder with lineup-*.png> <breeds.json> <out.jpg>
 
@@ -12,10 +12,10 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-COLS, CELL_W, CELL_H, LABEL = 6, 620, 500, 64
-PX_SCALE = 0.44           # still pixels to sheet pixels, the same for every horse
-BG_TOP, BG_BOTTOM = (236, 231, 221), (214, 206, 192)
-FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+COLS, CELL_W, CELL_H, LABEL = 6, 640, 610, 66
+PX_SCALE = 0.62           # still pixels to sheet pixels, the same for every horse
+BG_TOP, BG_BOTTOM = (190, 184, 172), (160, 152, 138)
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../Assets/Fonts/Resources/GameFont/Signika-Bold.ttf')
 MER = [('Mer-horse (sea-green)', 'mer-horse-sea-green'), ('Mer-horse (silver-blue)', 'mer-horse-silver-blue'),
        ('Mer-horse (pearl)', 'mer-horse-pearl')]
 
