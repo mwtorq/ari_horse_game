@@ -93,6 +93,9 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - In the house, the barn and the shops it follows more closely, and right up against a wall your rider is left out so you can still see.
 - On foot you swim once the water is waist deep: you swim a front crawl taken from a real swimmer, the body rolling and the arms coming back over the water, with a splash at each stroke, and the camera stays just over the water behind you.
   - Under the water you swim a breaststroke, also from a real swimmer.
+  - Walk, run or jump off the edge of a dock over deep water and you dive in: up off the edge, over, hands first with a splash, a curve under the water and up into your stroke.
+  - Over shallow water it stays a plain step or jump.
+  - At a dock's ladder a **Climb out** button takes you up it hand over hand onto the deck.
   - Your shadow on the bottom is faint and soft, and has the shape of your body as you swim.
   - Each arm comes back over the water with the elbow high and the hand just clear of the surface.
   - Holding still, you tread water with your hands sculling.
