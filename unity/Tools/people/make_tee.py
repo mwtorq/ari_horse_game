@@ -7,6 +7,7 @@ Everything is worked out on the garment itself: each texel knows the spot of the
 follow the openings and cross the edges of the pattern pieces. Writes, for each rider:
   Tools/people/data/tee_{F,M}.png           cloth shading, read by make_textures.py and make_wardrobe.py
   Art/Textures/Rider{F,M}_Neutral_Tee_nor.png   the folds, ribs and stitches as a normal map
+Addie and Danny wear the same two tees: their colors (TOWN) are written too, so run it again after build_townsfolk.py.
 """
 import os, sys
 import bpy
@@ -17,6 +18,8 @@ PEOPLE = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIZE = 1024
 rng = np.random.default_rng(11)
+TOWN = {'F': ('Cast_joepal_crude_t-shirt_female_73292e_col.jpg', [0.45, 0.16, 0.18]),       # Addie
+        'M': ('Cast_elvs_crude_t-shirt_male_66735c_col.jpg', [0.4, 0.45, 0.36])}            # Danny
 
 
 def garment(tag):
@@ -199,6 +202,9 @@ for tag in ('F', 'M'):
     knit = rng.normal(0, 1, (SIZE, SIZE)).astype(np.float32)
     S *= 1 + 0.018 * knit
     Image.fromarray((np.clip(S * 0.8, 0, 1) * 255).astype(np.uint8)).save(os.path.join(HERE, 'data', f'tee_{tag}.png'))
+
+    name, color = TOWN[tag]
+    Image.fromarray((np.clip(S[..., None] * np.array(color), 0, 1) * 255).astype(np.uint8)).save(os.path.join(PEOPLE, 'Art', 'Textures', name), quality=90)
 
     # meters a texel, from the garment, so the folds are as steep as they were drawn
     texel = np.median(np.linalg.norm(np.diff(pos, axis=1), axis=-1)[mask[:, 1:] & mask[:, :-1]])

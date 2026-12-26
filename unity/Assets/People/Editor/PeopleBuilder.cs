@@ -97,6 +97,8 @@ namespace People.EditorTools
                     { category = o.category, id = o.id, material = o.material, meshes = o.meshes, materialOn = o.materialOn }).ToArray();
                 RiderClothes.WearTrim(go, app);        // collar and buttons on the boy's shirts
                 app.bodyPieces = r.bodyPieces.Select(p => new BodyPiece { name = p.name, hiders = p.hiders }).ToArray();
+                try { RiderClothes.SplitSkin(go, app, Gen); }   // no skin through sweaters and breeches
+                catch (Exception e) { Debug.LogError($"[People] rider skin under clothes FAIL on {go.name}: {e}"); }
                 app.conditionalHide = (r.conditionalHide ?? new Cond[0]).Select(c => new ConditionalHide { mesh = c.mesh, by = c.by }).ToArray();
                 app.materials = data.materials.Where(m => m.model == r.model && !RiderClothes.Retired(m.name))
                     .Select(m => new NamedMaterial { id = m.name, material = mats[m.model + "|" + m.name] }).ToArray();
@@ -132,6 +134,7 @@ namespace People.EditorTools
             {
                 bool bg = p.role == "background";
                 var go = Instantiate(p.model, mats);
+                if (!bg) RiderClothes.FixTown(go, Gen);          // no skin through the cloth, shirts hang over the pants (B1641)
                 var info = go.AddComponent<PersonInfo>();
                 info.displayName = bg ? "" : p.name;
                 info.role = p.role;

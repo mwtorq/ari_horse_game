@@ -77,6 +77,13 @@ namespace People.EditorTools
                             Side(cam, anim);
                             Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-{w.ToLowerInvariant()}-{i}.png"), true);
                         }
+                        for (int i = 0; i < 4; i++)     // and from ahead, where a foot or shin that is turned shows (B1641)
+                        {
+                            Pose(anim, w, i / 4f, 0f);
+                            Side(cam, anim, front: true);
+                            Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-{w.ToLowerInvariant()}-front-{i}.png"), true);
+                        }
+                        Debug.Log($"[People] {w.ToLowerInvariant()} probe {name}: left foot points {FootTurn(anim, w, true):F0} and right foot {FootTurn(anim, w, false):F0} degrees outward on average");
                         float mmin = float.MaxValue, mmax = float.MinValue;
                         for (int i = 0; i < 24; i++)
                         {
@@ -994,6 +1001,21 @@ namespace People.EditorTools
                 if (t != null) y = Mathf.Min(y, t.position.y - (b >= HumanBodyBones.LeftToes ? 0.02f : 0.07f));   // joint to sole
             }
             return y == float.MaxValue ? 0f : y - a.transform.position.y;
+        }
+
+        /// <summary>How far a foot points out to its own side, seen from above, averaged over the clip.</summary>
+        static float FootTurn(Animator a, string state, bool left)
+        {
+            var sum = Vector3.zero;
+            for (int i = 0; i < 24; i++)
+            {
+                Pose(a, state, i / 24f, 0f);
+                var foot = a.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+                var toe = a.GetBoneTransform(left ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes);
+                if (foot == null || toe == null) return float.NaN;
+                sum += Vector3.ProjectOnPlane(a.transform.InverseTransformVector(toe.position - foot.position), Vector3.up).normalized;
+            }
+            return Mathf.Atan2(left ? -sum.x : sum.x, sum.z) * Mathf.Rad2Deg;
         }
 
         static void Side(Camera cam, Animator a, bool front = false)
