@@ -94,6 +94,7 @@ namespace Ranch
         Texture2D white;
         float rideYaw, ridePitch = 14f, rideDistance = 5.2f;
         bool wasTurning;
+        float camHeading;
         bool gaitLatch, afterLook;
         int jumpsSeen;
         readonly System.Collections.Generic.HashSet<int> buttonFingers = new System.Collections.Generic.HashSet<int>();
@@ -382,7 +383,7 @@ namespace Ranch
                     CameraView.ViewComfort.NearWanted = 0f;
                     if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = 0.1f;
                 }
-                CameraView.ViewComfort.Apply(viewCam, Mathf.Max(RanchHouse.CameraInside ? 1f : 0f, CameraView.ViewComfort.Closeness(view.position, transform)) * 16f, dt);
+                CameraView.ViewComfort.Apply(viewCam, CameraView.ViewComfort.SteadyRoom(view.position, transform, RanchHouse.CameraInside, dt) * 16f, dt);
             }
             if (hasMoved) hintAlpha = Mathf.MoveTowards(hintAlpha, 0f, Time.deltaTime * 0.8f);
         }
@@ -579,7 +580,7 @@ namespace Ranch
             int sent = 0, noStall = 0;
             foreach (var h in horses)
             {
-                if (h == null || h == mount || !h.Tamed || (h.wild && !h.AtRanch) || h.InStall || h.Stabling) continue;
+                if (h == null || h == mount || !h.Tamed || (h.wild && !h.AtRanch) || h.InStall || h.Stabling || h.keepIn) continue;
                 if (h.gameObject.name.StartsWith("MerHorse")) continue;
                 RanchStall stall = StallFor(h, false);
                 if (stall == null && h.StallNumber > 0) stall = RanchStall.Numbered(h.StallNumber);
@@ -613,7 +614,7 @@ namespace Ranch
             int sent = 0;
             foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
             {
-                if (h == null || h == mount || h == leading || !h.Tamed || (h.wild && !h.AtRanch) || h.Stabling) continue;
+                if (h == null || h == mount || h == leading || !h.Tamed || (h.wild && !h.AtRanch) || h.Stabling || h.keepIn) continue;
                 if (h.gameObject.name.StartsWith("MerHorse")) continue;
                 if (RanchBarn.Home != null && (RanchBarn.Home.transform.position - h.transform.position).magnitude > 150f) continue;
                 if (RanchPasture.TurnedOut(h.transform.position)) continue;
@@ -634,7 +635,7 @@ namespace Ranch
             int put = 0;
             foreach (var h in all)
             {
-                if (h == null || !h.Tamed || (h.wild && !h.AtRanch) || h.InStall) continue;
+                if (h == null || !h.Tamed || (h.wild && !h.AtRanch) || h.InStall || h.keepIn) continue;
                 if (h.gameObject.name.StartsWith("MerHorse")) continue;
                 if (away && (h == mount || h == leading || (h.transform.position - transform.position).magnitude < 60f)) continue;
                 if (h == mount) continue;
@@ -811,6 +812,12 @@ namespace Ranch
                 ridePitch = Mathf.Clamp(ridePitch + pitchBy, -4f, 55f);
             }
             wasTurning = turning;
+            // The view goes round with the horse only while you ride it somewhere: not while your fingers are on
+            // the camera, and not when a standing horse shifts by itself (B1507).
+            float heading = mount.transform.eulerAngles.y;
+            bool follow = !turning && (Mathf.Abs(mount.Speed) > 0.3f || Mathf.Abs(move.x) > 0.15f);
+            if (!follow && !camFocusFresh) rideYaw = Mathf.Repeat(rideYaw - Mathf.DeltaAngle(camHeading, heading) + 180f, 360f) - 180f;
+            camHeading = heading;
             rideYaw += inches.x * 90f * sign;
             ridePitch = Mathf.Clamp(ridePitch + inches.y * 60f * sign * -1f, -4f, 55f);
 
@@ -823,14 +830,13 @@ namespace Ranch
             if (camFocusFresh) { camFocus = focus; camVelocity = Vector3.zero; camFocusFresh = false; viewSolver.Reset(); }
             camFocus = Vector3.SmoothDamp(camFocus, focus, ref camVelocity, 0.08f);
             float dist = rideDistance + mount.Speed * 0.12f;
-            // Walls, buildings, hills and tree crowns never come between the camera and the rider (B560-B562).
+            // The angle stays as set; only a wall or a hill that hides the rider moves the camera (B560, B1507).
             view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);
-            // Under trees it aims a little higher and cuts away the leaves right at the lens (B1407).
             view.rotation = Quaternion.LookRotation(viewSolver.LookPoint(camFocus, view.position) - view.position, Vector3.up);
             CameraView.ViewComfort.Apply(viewCam != null ? viewCam : (viewCam = view.GetComponent<Camera>()), viewSolver.FovAdd, dt);
             CameraView.ViewComfort.NearWanted = viewSolver.NearClip;
             // Leaves between the camera and the rider are not drawn, so a low branch never hides you (B1407).
-            CameraView.ViewCut.Set(view.position, camFocus + Vector3.down * 0.4f, 1.25f);
+            CameraView.ViewCut.Set(view.position, camFocus + Vector3.down * 0.4f, 2.4f);
             if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = Mathf.Max(0.1f, viewSolver.NearClip);
         }
 
@@ -1018,6 +1024,9 @@ namespace Ranch
         /// <summary>One more care button for a tame horse (Backlog.HorseBoosts): called with false for the label
         /// (null hides it), with true to do it (returns the line to show).</summary>
         public static System.Func<RanchHorse, bool, string> ExtraCare;
+
+        /// <summary>True for a horse whose own care (ExtraCare) comes before hay and grain: a young foal drinks milk (B1514).</summary>
+        public static System.Func<RanchHorse, bool> CareFirst;
 
         /// <summary>More stat bars for a tame horse's care panel (Backlog.HorseStats: turn, obedience, calm).</summary>
         public static System.Action<RanchHorse, System.Collections.Generic.List<string>, System.Collections.Generic.List<float>> ExtraStats;
@@ -1574,9 +1583,10 @@ namespace Ranch
                     if (WashRackAt(nearHorse) != null) { if (Ranch.RanchHud.Button(ActionRect(1), "Wash", buttonStyle)) WashHorse(nearHorse); }
                     else if (Ranch.RanchHud.Button(ActionRect(1), "Brush", buttonStyle)) BrushHorse(nearHorse);
                     GUI.enabled = true;
-                    if (grain > 0 && Ranch.RanchHud.Button(ActionRect(2), "Feed grain (" + grain + ")", buttonStyle)) FeedGrain(nearHorse);
-                    else if (grain == 0 && carryingHay && Ranch.RanchHud.Button(ActionRect(2), "Feed hay (" + hay + ")", buttonStyle)) FeedHorse(nearHorse);
-                    else if (grain == 0 && !carryingHay && ExtraCare != null)
+                    bool own = CareFirst != null && CareFirst(nearHorse);
+                    if (!own && grain > 0 && Ranch.RanchHud.Button(ActionRect(2), "Feed grain (" + grain + ")", buttonStyle)) FeedGrain(nearHorse);
+                    else if (!own && grain == 0 && carryingHay && Ranch.RanchHud.Button(ActionRect(2), "Feed hay (" + hay + ")", buttonStyle)) FeedHorse(nearHorse);
+                    else if ((own || (grain == 0 && !carryingHay)) && ExtraCare != null)
                     {
                         // Sweet feed or electrolytes from the treat shop (Backlog.HorseBoosts).
                         string extra = ExtraCare(nearHorse, false);
@@ -1584,7 +1594,7 @@ namespace Ranch
                     }
                 }
                 // Lead a horse of your own on foot: to a stall, to the trough, or out to grass.
-                if (leading == null && nearHorse.Tamed && nearHorse.Leader == null && Ranch.RanchHud.Button(ActionRect(4), "Lead", buttonStyle))
+                if (leading == null && nearHorse.Tamed && !nearHorse.keepIn && nearHorse.Leader == null && Ranch.RanchHud.Button(ActionRect(4), "Lead", buttonStyle))
                 {
                     leading = nearHorse;
                     nearHorse.Lead(transform);
@@ -1595,9 +1605,9 @@ namespace Ranch
                 if (nearHorse.wild && nearHorse.Tamed && !nearHorse.AtRanch && leading == null &&
                     Ranch.RanchHud.Button(RanchHud.ActionSlot(1, 1), "Send to stall", buttonStyle)) { SendHome(nearHorse); GUI.color = Color.white; return; }
                 // Near the barn, a horse of yours can be sent to its stall by itself (B411); the treat button gives way there.
-                var sendTo = nearHorse.Stabling ? null : StallFor(nearHorse, false);
+                var sendTo = nearHorse.Stabling || nearHorse.keepIn ? null : StallFor(nearHorse, false);
                 // A horse of yours standing in a stall can be brought out onto the aisle (B454).
-                bool bringOut = sendTo == null && !nearHorse.Stabling && nearHorse.Tamed && nearHorse.InStall;
+                bool bringOut = sendTo == null && !nearHorse.keepIn && !nearHorse.Stabling && nearHorse.Tamed && nearHorse.InStall;
                 // Or straight out to the pasture (B1218).
                 if (bringOut && RanchPasture.Home != null && Ranch.RanchHud.Button(RanchHud.ActionSlot(3, 1), "To pasture", buttonStyle))
                 {

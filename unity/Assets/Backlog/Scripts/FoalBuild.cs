@@ -25,6 +25,9 @@ namespace Backlog
         float legHeight;                                    // mean height of the upper leg bones above the hooves, tilt space
         bool ready;
 
+        /// <summary>How long the legs are now for the breed (1 when grown).</summary>
+        public float Legs => Mathf.Lerp(1f, NewbornLegs, young);
+
         public void SetAge(float youngness)
         {
             young = Mathf.Clamp01(youngness);

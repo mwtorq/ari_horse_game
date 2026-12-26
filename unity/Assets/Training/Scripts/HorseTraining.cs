@@ -206,7 +206,7 @@ namespace Training
             if (h == null) return "Bring a horse along: ride it here.";
             string name = h.Needs != null ? h.Needs.displayName : "Your horse";
             if (!h.Tamed) return "That horse is not yours yet.";
-            if (Breeding.IsFoal(h) && Breeding.AgeDays(h) < 4) return name + " is too young for lessons.";
+            if (Breeding.IsFoal(h) && Breeding.AgeDays(h) < Breeding.RideDays) return name + " is too young for lessons.";
             if (h.Needs != null && !h.Needs.Fit) return name + " needs feed and water before a lesson.";
             if (Get(h, stat) >= 0.999f) return name + " has nothing left to learn here.";
             if (TrainedToday(h, stat)) return name + " has had this lesson today. Come back tomorrow.";
