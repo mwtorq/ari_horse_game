@@ -65,8 +65,9 @@ namespace Ranch
             anim = fig.GetComponent<Animator>();
             ready = anim != null && anim.isHuman;
             moves = false;
-            rends = null;
+            rends = fig.GetComponentsInChildren<Renderer>(true);
             hidden = false;
+            foreach (var r in rends) if (r != null && r.forceRenderingOff) hidden = true;      // left hidden by whoever had it before
             if (!ready) return;
             hips = Bone(HumanBodyBones.Hips); spine = Bone(HumanBodyBones.Spine); neck = Bone(HumanBodyBones.Neck); head = Bone(HumanBodyBones.Head);
             thighL = Bone(HumanBodyBones.LeftUpperLeg); thighR = Bone(HumanBodyBones.RightUpperLeg);

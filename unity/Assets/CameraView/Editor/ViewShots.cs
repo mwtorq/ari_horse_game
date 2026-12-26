@@ -26,7 +26,7 @@ namespace CameraView.EditorTools
         {
             // [shots: view] asks for these (B610); [shots: view-foot] for the person on foot alone.
             bool all = global::Ranch.EditorTools.ShotFilter.Want("view-");
-            if (!all && !global::Ranch.EditorTools.ShotFilter.Want("view-foot-")) return;
+            if (!all && !global::Ranch.EditorTools.ShotFilter.Any("view-foot-")) return;
             EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
             try
             {
@@ -847,6 +847,7 @@ namespace CameraView.EditorTools
             // own hip, and how far the foot on the ground slides. Pictures of one whole stride from behind.
             void Gaits(string tag, Vector3 at, float yaw)
             {
+                if (!global::Ranch.EditorTools.ShotFilter.Any("view-foot-gait")) return;
                 // Each clip's own avatar against the figure's: a joint that rests differently turns the wrong way in the game.
                 foreach (var clip in new[] { "RunWalk", "Run", "RunFast" })
                     try
@@ -947,6 +948,7 @@ namespace CameraView.EditorTools
 
             void Still(string name, Vector3 feet, float yaw, string clip, float at, WalkFigure.Doing d, bool look, float stroke = 0f)
             {
+                if (!global::Ranch.EditorTools.ShotFilter.Any("view-foot-" + name)) return;       // no posing for a still nobody asked for
                 try
                 {
                     // Everything the camera must not mind belongs to the player: the capsule goes along.
@@ -1027,7 +1029,8 @@ namespace CameraView.EditorTools
                             for (int c = 0; c + 1 < climb.Length; c++)
                             {
                                 Vector3 a = Spot(climb[c]), b = Spot(climb[c + 1]);
-                                int n = Mathf.CeilToInt(Vector3.Distance(a, b) / 1.6f / dt);
+                                // A person drags the view round at about 120 degrees a second, slower than they could walk the bend.
+                                int n = Mathf.CeilToInt(Mathf.Max(Vector3.Distance(a, b) / 1.6f, Mathf.Abs(climb[c].Item4 - climb[c + 1].Item4) / 120f) / dt);
                                 for (int i = 0; i < n; i++, frames++)
                                 {
                                     Vector3 p = Vector3.Lerp(a, b, i / (float)n);
@@ -1125,7 +1128,7 @@ namespace CameraView.EditorTools
                     Debug.Log($"[View] on foot: swimming off the Beach over {World.WorldSea.DepthAt(swimAt):F1} m of water");
                 }
                 // One whole stroke of the crawl (B1667).
-                for (int k = 0; k < 8 && water; k++)
+                for (int k = 0; k < 8 && water; k += 2)
                     Still("swim" + k, swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 2.4f, swimming = true, surface = true }, true, k / 8f);
                 if (water)
                 {
@@ -1140,7 +1143,7 @@ namespace CameraView.EditorTools
                     if (sea != null) sea.Apply(cam, true);
                     try
                     {
-                        for (int k = 0; k < 8; k++)
+                        for (int k = 0; k < 8; k += 2)
                             Still("under" + k, deep, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 2.4f, swimming = true }, true, k / 8f);
                         Still("dash", deep, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 7f, swimming = true }, true, 0.12f);
                         SwimShadow.off = true;
@@ -1178,7 +1181,7 @@ namespace CameraView.EditorTools
                         Debug.Log($"[View] on foot: at the dock's edge a dive {(edge ? "starts" : "does NOT start: FAIL")}, two and a half meters back it {(player.WouldDive(0.45f) ? "starts: FAIL" : "does not")}");
                         foreach (var (n, out_, y, tip) in new[] { (0, 0.55f, 0.95f, 55f), (1, 1.5f, 1.15f, 88f), (2, 2.8f, 0.35f, 122f), (3, 3.6f, -0.75f, 118f) })
                             Still("dive" + n, new Vector3(swimAt.x, top + y, swimAt.z) + ahead * out_, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 3f, diving = true, divePitch = tip }, true);
-                        for (int k = 0; k < 5; k++)
+                        for (int k = 0; k < 5; k += 2)
                             Still("climb" + k, new Vector3(swimAt.x, top - 1.1f + k * 0.4f, swimAt.z) + ahead * WalkFigure.LadderStand, toBarn + 180f, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { climbing = true, ladder = dock.position }, true);
                     }
                     finally { UnityEngine.Object.DestroyImmediate(dock.gameObject); UnityEngine.Object.DestroyImmediate(wood); }
