@@ -86,7 +86,7 @@ namespace Style
 
         // Leaf cards get the style's own leaf shader (Resources/Style/Leaf.shader): light wraps round the crown and
         // shade stays green. A lower cut-out keeps more of each leaf cluster, so crowns read fuller.
-        static readonly string[] LeafWords = { "leaf_cards", "leaf_autumn", "bloom_cards", "needle_cards" };
+        static readonly string[] LeafWords = { "leaf_cards", "leaf_autumn", "bloom_cards", "needle_cards", "impostor" };   // far trees too: lit by side, one of a far tree's two crossed cards went dark (B1553)
         const float LeafCutoffGain = 0.72f;
         const float CorePull = -0.22f;
         static readonly int Cutoff = Shader.PropertyToID("_Cutoff");

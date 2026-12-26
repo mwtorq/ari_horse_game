@@ -106,7 +106,7 @@ namespace Rider
             var sm = shaftMesh;
             // Work in the rider's own space (y up, x across the legs, z front to back): the meshes' points are the
             // standing figure as built, placed by their objects' transforms.
-            var root = pants.transform.root;
+            var root = Figure(pants.transform);
             Matrix4x4 toRoot = root.worldToLocalMatrix * pants.transform.localToWorldMatrix;
             Matrix4x4 shaftToRoot = root.worldToLocalMatrix * shaft.transform.localToWorldMatrix;
             var sv = sm.vertices;
@@ -234,7 +234,7 @@ namespace Rider
         {
             if (western == null || !LoadBoots() || !boots.TryGetValue(tag, out var b)) return null;
             if (!western.isReadable && !Application.isEditor) return null;
-            var root = shaft.transform.root;
+            var root = Figure(shaft.transform);
             Matrix4x4 toRoot = root.worldToLocalMatrix * shaft.transform.localToWorldMatrix, fromRoot = toRoot.inverse;
             var wv = western.vertices;
             if (wv == null || wv.Length == 0) return null;
@@ -290,6 +290,14 @@ namespace Rider
             m.RecalculateBounds();
             Debug.Log($"[TallBoots] {name}: English shaft, {v.Length} points, scale {s:F3}");
             return m;
+        }
+
+        /// <summary>The rider figure itself, whatever it sits on: its topmost parent is a turned horse or the whole herd
+        /// when it is in the saddle, and boots made there came out as black slabs (B1603).</summary>
+        static Transform Figure(Transform part)
+        {
+            var app = part.GetComponentInParent<People.RiderAppearance>(true);
+            return app != null ? app.transform : part.root;
         }
 
         static int Turn(Vector2 d, int turns)

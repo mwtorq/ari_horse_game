@@ -63,7 +63,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: confirmed by you)_
 - **Nov 26 (B86):** the "find junk" requirement is 4 items.
   _(Status: confirmed by you)_
-- **Design point 21:** up to 50 levels.
+- ~~**Design point 21:** up to 50 levels.~~ Levels are unlimited since Dec 25 (B1617).
 - **Dec 18, 8:22 PM:** gameplay first (walk the ranch, care loop, riding) before accounts and saves in the Unity port order (B127).
   _(Status: standing rule)_
 - **Dec 19, 8:31 AM (B190):** the inherited farm starts run down and the player repairs it.
@@ -72,6 +72,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   No preview-only or branch-only features.
 - **Dec 22, 8:15 PM:** "do everything I've asked" and "no, proceed": build every open ask without pausing.
 - **Dec 23, 12:41 PM:** an Android copy of the game with exact iOS parity, kept at 100% parity going forward (threads start at 2:40 PM CST Dec 23).
+- **Dec 25, 11:55 PM (B1617):** "Previously we said game levels up to 50.
+  Make this unlimited."
+  Levels never run out; each costs 50 XP more than the last.
+  Replaces "Design point 21: up to 50 levels".
+  _(Status: built, awaiting your check)_
 
 ## 2. Names
 
@@ -382,6 +387,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:50 PM:** The player can't jump off the Observation Tower deck (B1590).
 - **Dec 25, 9:19 PM (B1570):** "make the Observation Tower the tallest landmark in the game, to ensure it makes sense to be able to see the hazy world from it": it stands 240 m tall with its deck at 212 m, above every other roof, and the build fails if any building is taller.
 - Dec 25: Everything that belongs to the Equestrian Center (jumps, hay, rails, the tied horses, lessons) stays inside its own grounds, never on the sidewalk (B1586).
+- Dec 25: What belongs to a city landmark stands on its own grounds, never on the sidewalk or in the street; shops on a shop row keep their hitching rail and goods in front (B1586).
 
 ## 6. Ranch, barn and house
 

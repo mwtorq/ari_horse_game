@@ -70,7 +70,6 @@ namespace Creator
                 mainWas = mainCam.enabled;
                 mainCam.enabled = false;
             }
-            camera.fieldOfView = 40f;
             camera.nearClipPlane = 0.05f;
             camera.rect = new Rect(0f, 0f, 1f, 1f);
             camera.targetTexture = null;
@@ -122,9 +121,45 @@ namespace Creator
         void LateUpdate()
         {
             if (camera == null || stageSet == null) return;
-            bool portrait = GameScreen.width < GameScreen.height;
-            stageSet.Aim(camera, step == Step.Horse, orbitYaw, orbitPitch, portrait ? 0f : 0.42f);
+            stageSet.Aim(camera, step == Step.Horse, orbitYaw, orbitPitch, FreeView());
         }
+
+        /// <summary>The safe area, from the top left.</summary>
+        static Rect Safe()
+        {
+            Rect s = GameScreen.safeArea;
+            return new Rect(s.x, GameScreen.height - s.yMax, s.width, s.height);
+        }
+
+        /// <summary>The option panel: along the bottom on an upright screen, else down the right side.</summary>
+        static Rect Panel(Rect safe) => safe.width < safe.height
+            ? new Rect(safe.x, safe.y + safe.height * 0.46f, safe.width, safe.height * 0.54f)
+            : new Rect(safe.x + safe.width * 0.54f, safe.y, safe.width * 0.46f, safe.height);
+
+        /// <summary>The part of the screen the panel leaves for the rider and horse, 0 to 1 from the bottom left.</summary>
+        public static Rect FreeView()
+        {
+            Rect safe = Safe(), panel = Panel(safe);
+            float w = Mathf.Max(1f, GameScreen.width), h = Mathf.Max(1f, GameScreen.height);
+            return safe.width < safe.height
+                ? Rect.MinMaxRect(safe.xMin / w, 1f - panel.yMin / h, safe.xMax / w, 1f - safe.yMin / h)
+                : Rect.MinMaxRect(safe.xMin / w, 1f - safe.yMax / h, panel.xMin / w, 1f - safe.yMin / h);
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Editor stills: the screen on one page (0 You, 1 Horse, 2 Names), as a new game shows it.</summary>
+        public static CharacterCreator Preview(PlayerLook look, int page)
+        {
+            var c = new GameObject("CharacterCreator").AddComponent<CharacterCreator>();
+            c.look = look;
+            c.withNames = true;
+            c.step = (Step)page;
+            c.playerName = "Casey";
+            c.horseName = "Juniper";
+            c.farmName = "Emerald Pasture";
+            return c;
+        }
+#endif
 
         // ------------------------------------------------------------------ closing
 
@@ -176,9 +211,9 @@ namespace Creator
             float h = GameScreen.height;
             if (title == null)
             {
-                title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold, wordWrap = true };
+                title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold, wordWrap = false };
                 label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft };
-                value = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
+                value = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = false };
                 note = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, wordWrap = true, fontStyle = FontStyle.Italic };
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
                 tab = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
@@ -186,7 +221,7 @@ namespace Creator
                 tabOn.normal = tabOn.active;
                 field = new GUIStyle(GUI.skin.textField) { alignment = TextAnchor.MiddleLeft };
                 panelTex = new Texture2D(1, 1);
-                panelTex.SetPixel(0, 0, new Color(0.07f, 0.06f, 0.045f, 0.82f));
+                panelTex.SetPixel(0, 0, new Color(0.07f, 0.06f, 0.045f, 0.96f));
                 panelTex.Apply();
             }
             title.fontSize = Mathf.Max(20, (int)(h / 17f));
@@ -204,20 +239,19 @@ namespace Creator
             if (Event.current.type == EventType.Layout) PollKeyboard();
             Styles();
             GUI.depth = -20;
-            Rect s = GameScreen.safeArea;
-            Rect safe = new Rect(s.x, GameScreen.height - s.yMax, s.width, s.height);
-            bool narrow = safe.width < safe.height;   // portrait: panel along the bottom
-            Rect panel = narrow
-                ? new Rect(safe.x, safe.y + safe.height * 0.46f, safe.width, safe.height * 0.54f)
-                : new Rect(safe.x + safe.width * 0.54f, safe.y, safe.width * 0.46f, safe.height);
+            Rect safe = Safe(), panel = Panel(safe);
             DragView(panel);
-            Ranch.RanchHud.Shape(panel, panelTex);
+            // The backdrop runs on to the edges of the glass; the words and buttons stay in the safe area.
+            Ranch.RanchHud.Shape(safe.width < safe.height
+                ? Rect.MinMaxRect(0f, panel.yMin, GameScreen.width, GameScreen.height)
+                : Rect.MinMaxRect(panel.xMin, 0f, GameScreen.width, GameScreen.height), panelTex);
             Rect r = new Rect(panel.x + panel.width * 0.05f, panel.y + panel.height * 0.03f, panel.width * 0.9f, panel.height * 0.94f);
 
             float row = Mathf.Clamp(r.height / 10.2f, 30f, GameScreen.height * 0.09f);
             float y = r.y;
-            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.1f),
-                step == Step.You ? "Design your rider" : step == Step.Horse ? "Nana's horse" : "Names", title);
+            string head = step == Step.You ? "Design your rider" : step == Step.Horse ? "Nana's horse" : "Names";
+            Rect headAt = new Rect(r.x, y, r.width, row * 1.1f);
+            Ranch.RanchHud.Label(headAt, head, Fit(title, head, headAt));
             y += row * 1.2f;
 
             // step tabs
@@ -244,6 +278,15 @@ namespace Creator
             {
                 if (last) { Saves.Breadcrumb.Mark("creator: Start pressed"); Finish(); } else Go(steps[at + 1]);
             }
+        }
+
+        /// <summary>The style, its letters made smaller where these words would not fit the box.</summary>
+        static GUIStyle Fit(GUIStyle style, string text, Rect box)
+        {
+            var words = new GUIContent(text);
+            var fit = new GUIStyle(style);
+            while (fit.fontSize > 11 && (fit.wordWrap ? fit.CalcHeight(words, box.width) > box.height : fit.CalcSize(words).x > box.width || fit.CalcSize(words).y > box.height)) fit.fontSize--;
+            return fit;
         }
 
         void Go(Step s)
@@ -279,14 +322,16 @@ namespace Creator
         /// <summary>One option row: name on the left, the pick between two arrows. Returns the new pick.</summary>
         string Row(Rect r, ref float y, float row, string name, IList<string> ids, string pick)
         {
-            Ranch.RanchHud.Label(new Rect(r.x, y, r.width * 0.3f, row * 0.8f), name, label);
+            Rect nameAt = new Rect(r.x, y, r.width * 0.29f, row * 0.8f);
+            Ranch.RanchHud.Label(nameAt, name, Fit(label, name, nameAt));
             int i = Mathf.Max(0, ids.IndexOf(pick));
             float bw = row * 0.95f;
             Rect left = new Rect(r.x + r.width * 0.3f, y, bw, row * 0.8f);
             Rect right = new Rect(r.xMax - bw, y, bw, row * 0.8f);
             if (Ranch.RanchHud.Button(left, "‹", button)) i = (i + ids.Count - 1) % ids.Count;
             if (Ranch.RanchHud.Button(right, "›", button)) i = (i + 1) % ids.Count;
-            Ranch.RanchHud.Label(new Rect(left.xMax, y, right.x - left.xMax, row * 0.8f), CreatorLook.Label(ids[i]), value);
+            Rect pickAt = new Rect(left.xMax + 4f, y, right.x - left.xMax - 8f, row * 0.8f);
+            Ranch.RanchHud.Label(pickAt, CreatorLook.Label(ids[i]), Fit(value, CreatorLook.Label(ids[i]), pickAt));
             y += row * 0.9f;
             return ids[i];
         }
@@ -329,8 +374,9 @@ namespace Creator
             Pick("horseSex", Row(r, ref y, row, "Horse", CreatorLook.HorseSexes, CreatorLook.Get("horseSex", "mare")), false);
             Pick("tackStyle", Row(r, ref y, row, "Tack", CreatorLook.TackStyles, CreatorLook.Get("tackStyle", "western")), false);
             Pick("tackColor", Row(r, ref y, row, "Leather", CreatorLook.TackColors, CreatorLook.Get("tackColor", "brown")), false);
-            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.2f),
-                "Everything is unlocked. More tack and horses come later at the ranch.", note);
+            const string more = "Everything is unlocked. More tack and horses come later at the ranch.";
+            Rect moreAt = new Rect(r.x, y, r.width, row * 1.2f);
+            Ranch.RanchHud.Label(moreAt, more, Fit(note, more, moreAt));
             return y + row * 1.2f;
         }
 
@@ -378,7 +424,7 @@ namespace Creator
 
         string Field(Rect r, string text, int id, string hint)
         {
-            if (!TouchScreenKeyboard.isSupported) return Trim(GUI.TextField(r, text, 24, field));
+            if (!TouchScreenKeyboard.isSupported && !GameScreen.Simulated) return Trim(GUI.TextField(r, text, 24, field));
             string shown = text.Length > 0 ? text : hint;
             if (Ranch.RanchHud.Button(r, shown + (typing == id ? "|" : ""), field))
             {

@@ -162,7 +162,7 @@ namespace Ranch
             // Coins, gems and level, top center: a coin and a gem drawn as icons with their numbers (B324). The XP
             // count moved to the tasks list.
             int level = RanchWallet.Level;
-            string xpLine = level >= RanchWallet.MaxLevel ? $"Level {level}" : $"Level {level}   XP {RanchWallet.Xp - RanchWallet.XpFor(level)}/{RanchWallet.XpFor(level + 1) - RanchWallet.XpFor(level)}";
+            string xpLine = $"Level {level}   XP {RanchWallet.Xp - RanchWallet.XpFor(level)}/{RanchWallet.XpFor(level + 1) - RanchWallet.XpFor(level)}";
             {
                 float ih = u * 1.25f, gap = u * 0.45f, hy0 = RanchHud.CoinsY;
                 bool hasGems = RanchWallet.Gems > 0;

@@ -280,7 +280,7 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         v = np.clip((v - lo) / (hi - lo + 1e-4), 0, 0.999)
         tones = np.array([(132, 112, 118), (160, 138, 142), (186, 166, 164), (206, 190, 184)], np.float32)
         if "redrock" in name:                                      # Red Rock Canyon keeps its warm terracotta
-            tones = np.array([(146, 68, 46), (176, 90, 60), (202, 118, 80), (222, 148, 106)], np.float32)
+            tones = np.array([(150, 70, 47), (174, 90, 60), (190, 106, 72), (202, 122, 85)], np.float32)
         flat = tones[(v * 4).astype(int)]
         smooth = tones[0] + (tones[3] - tones[0]) * v[..., None]
         w = flat * 0.7 + smooth * 0.3
@@ -308,6 +308,9 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         target = np.array([178, 96, 66], np.float32) / 255.0      # warm terracotta canyon rock
     elif "rock" in name:
         target = np.array([168, 148, 150], np.float32) / 255.0    # soft pink-beige stone
+    if "world_redrock" in name or "world_rock" in name:
+        mid_tone = a.mean((0, 1))                                  # quiet planes: strong ones covered tall cliffs in blotches
+        a = mid_tone + (a - mid_tone) * (0.65 if "redrock" in name else 0.5)
     return finish(a, target, alpha, os.path.join(out_dir, name))
 
 

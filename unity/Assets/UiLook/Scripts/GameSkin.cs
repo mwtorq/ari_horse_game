@@ -26,8 +26,17 @@ namespace HorseChapter.UiLook
             go.AddComponent<GameSkin>();
         }
 
-        /// <summary>The texture height for buttons of about this many pixels: corners at most 3/8 of it.</summary>
-        static int SizeFor(float buttonHeight) => buttonHeight < 72f ? 64 : buttonHeight < 104f ? 96 : 128;
+        // The texture heights made by Tools/ui/make_buttons.py, largest first.
+        static readonly int[] sizes = { 128, 96, 64, 48, 32, 24 };
+
+        /// <summary>The largest texture whose two rounded ends (3/8 of its height each) fit in this button height.
+        /// A taller texture would leave IMGUI drawing square stubs past the corners (B1448, B1605).</summary>
+        static int SizeFor(float buttonHeight)
+        {
+            foreach (int size in sizes)
+                if (size * 0.75f <= buttonHeight) return size;
+            return sizes[sizes.Length - 1];
+        }
 
         void OnGUI() => Apply();
 

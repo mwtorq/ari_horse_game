@@ -211,7 +211,7 @@ namespace Ranch
             bight.SetPositions(reinPts);
         }
 
-        /// <summary>One rein: bit to fist, bowed out round the neck (widest a little behind the middle, where the
+        /// <summary>One rein: bit to fist, bowed out round the neck (widest two thirds of the way back, where the
         /// neck is thickest), with whatever slack the length leaves hanging below the line.</summary>
         void Side(LineRenderer lr, Vector3 bit, Vector3 fist, Vector3 outward, float length)
         {
@@ -231,7 +231,7 @@ namespace Ranch
             for (int i = 0; i < ReinPts; i++)
             {
                 float t = i / (ReinPts - 1f);
-                float wide = Mathf.Sin(Mathf.PI * Mathf.Pow(t, 1.25f));
+                float wide = Mathf.Sin(Mathf.PI * Mathf.Pow(t, 1.6f));
                 reinPts[i] = bit + dir * (d * t) + o * (bow * wide) + down * (sag * Mathf.Sin(Mathf.PI * t));
             }
             lr.positionCount = ReinPts;
