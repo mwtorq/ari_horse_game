@@ -248,6 +248,7 @@ namespace Backlog
 
         void OnGUI()
         {
+            GUI.depth = picking ? -12 : 0;                    // an open panel is in front of the HUD, so nothing of it draws over the panel (B1431)
             if (RanchMap.IsOpen) return;
             DrawLetters();
             if (!nearA || running) picking = false;

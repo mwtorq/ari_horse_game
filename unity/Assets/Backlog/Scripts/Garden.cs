@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Economy;
 using Ranch;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -6,38 +8,38 @@ namespace Backlog
 {
     /// <summary>
     /// The kitchen garden in front of the ranch house (design point 12 "plant", backlog B247; older ask B53).
-    /// Six raised beds (GardenBeds from Tools/blender/build_garden.py, placed by RanchSceneBuilder). Buy carrot or
-    /// lettuce seeds and a watering can at the garden center; fill the can at the pump (6 beds a can). On foot beside
-    /// an empty bed, Plant; beside a planted bed, Water once a game day. Each morning after a watered day the crop
-    /// grows a stage: carrots are ready after 3 watered days (4 horse treats), lettuce after 2 (6 heads that Frank,
-    /// the gardener in town, buys for 5 coins each). An unwatered bed waits; nothing dies. Kept per profile.
+    /// Six raised beds (GardenBeds from Tools/blender/build_garden.py, placed by RanchSceneBuilder). Buy seeds or
+    /// starter plants (Economy.Plants, over sixty kinds; B1508) and a watering can at Frank's Garden Center; fill the
+    /// can at the pump (6 beds a can). On foot beside an empty bed, Plant opens a page of picture cards with the seeds
+    /// you have; beside a planted bed, Water once a game day. Each morning after a watered day the crop grows a day;
+    /// each kind takes its own number of watered days. An unwatered bed waits; nothing dies. Kept per profile.
     /// Extras from the garden center (design point 12; backlog B314): a rake (keeps) to rake an empty bed before
-    /// planting (+1 of its crop), plant nutrients (+2), a fast-grow elixir (the crop grows a stage at once) and a
+    /// planting (+1 of its crop), plant nutrients (+2), a fast-grow elixir (the crop grows a day at once) and a
     /// bigger-plant elixir (twice the crop, and the plants stand a quarter taller).
     /// Needs no scene-build step for the game logic: it adds itself to the player when the ranch scene loads.
     /// </summary>
     public class Garden : MonoBehaviour
     {
-        public const string CarrotSeeds = "seed_carrot", LettuceSeeds = "seed_lettuce", Can = "can", Lettuce = "lettuce";
+        public const string Can = "can";
         public const string Rake = "rake", Nutrients = "nutrients", FastGrow = "fastgrow", BigGrow = "biggrow";
-        public const int CanHolds = 6, LettucePrice = 5, CarrotTreats = 4, LettuceHeads = 6;
+        public const int CanHolds = 6;
         const string WaterKey = "garden_can_water";
         const float Reach = 0.95f;
-        static readonly float[] StageScale = { 0.16f, 0.42f, 0.72f, 1f };
-
-        enum Crop { None, Carrot, Lettuce }
 
         class Bed
         {
             public int index;
             public Transform at;
-            public GameObject carrots, lettuce;
             string K(string what) => "garden_" + index + "_" + what;
-            public Crop crop { get => (Crop)RanchStore.GetInt(K("crop"), 0); set => RanchStore.SetInt(K("crop"), (int)value); }
+            /// <summary>What grows here, by its number in Economy.Plants; 0 is an empty bed (1 carrots and 2 lettuce, as
+            /// saves from before B1508 have them).</summary>
+            public int crop { get => RanchStore.GetInt(K("crop"), 0); set => RanchStore.SetInt(K("crop"), value); }
+            public Plants.Plant plant => Plants.Numbered(crop);
+            /// <summary>Days grown so far.</summary>
             public int stage { get => RanchStore.GetInt(K("stage"), 0); set => RanchStore.SetInt(K("stage"), value); }
             public int wet { get => RanchStore.GetInt(K("wet"), 0); set => RanchStore.SetInt(K("wet"), value); }
             public int seen { get => RanchStore.GetInt(K("seen"), 0); set => RanchStore.SetInt(K("seen"), value); }
-            public bool Ready => crop != Crop.None && stage >= 3;
+            public bool Ready => plant != null && stage >= plant.days;
             public bool raked { get => RanchStore.GetInt(K("raked"), 0) == 1; set => RanchStore.SetInt(K("raked"), value ? 1 : 0); }
             public bool fed { get => RanchStore.GetInt(K("fed"), 0) == 1; set => RanchStore.SetInt(K("fed"), value ? 1 : 0); }
             public bool big { get => RanchStore.GetInt(K("big"), 0) == 1; set => RanchStore.SetInt(K("big"), value ? 1 : 0); }
@@ -46,15 +48,22 @@ namespace Backlog
         }
 
         RanchPlayer player;
-        readonly System.Collections.Generic.List<Bed> beds = new System.Collections.Generic.List<Bed>();
+        readonly List<Bed> beds = new List<Bed>();
+        GardenPlants plants;
+        Bed picking;                 // the bed the seed page is open for
+        int page;
         Bed near;
         RanchStation nearPump;
         Transform frank;
-        bool nearFrank;
+        int harvestWorth;           // coins Frank, standing beside you, pays for every crop in the bag
         float nearAt, tickAt, lookFrankAt;
         string said = "";
         float saidUntil;
-        GUIStyle button, note;
+        GUIStyle button, note, title;
+        static Garden instance;
+
+        /// <summary>The page of seeds to plant is open.</summary>
+        public static bool IsOpen => instance != null && instance.picking != null;
 
         static int Day => RanchClock.Instance != null ? RanchClock.Instance.day : Mathf.Max(1, RanchStore.GetInt("ranch_clock_day", 1));
         public static int Water => RanchStore.GetInt(WaterKey, 0);
@@ -73,8 +82,8 @@ namespace Backlog
             p.gameObject.AddComponent<Garden>().player = p;
         }
 
-        void Awake() { RanchPlayer.ExtraOver += Over; }
-        void OnDestroy() { RanchPlayer.ExtraOver -= Over; }
+        void Awake() { instance = this; RanchPlayer.ExtraOver += Over; }
+        void OnDestroy() { if (instance == this) instance = null; RanchPlayer.ExtraOver -= Over; }
 
         void Start()
         {
@@ -84,19 +93,18 @@ namespace Backlog
             foreach (var t0 in FindObjectsByType<Transform>(FindObjectsSortMode.None))
                 if (t0.name == "GardenBed0") { root = t0.parent; break; }
             if (root == null) return;
+            plants = root.GetComponentInParent<GardenPlants>();
             for (int i = 0; i < 6; i++)
             {
                 var t = root.Find("GardenBed" + i);
                 if (t == null) continue;
-                var c = t.Find("GardenCarrots");
-                var l = t.Find("GardenLettuce");
-                beds.Add(new Bed { index = i, at = t, carrots = c ? c.gameObject : null, lettuce = l ? l.gameObject : null });
+                beds.Add(new Bed { index = i, at = t });
             }
             Grow();
             foreach (var b in beds) Show(b);
         }
 
-        /// <summary>Each new day: a bed watered the day before grows one stage.</summary>
+        /// <summary>Each new day: a bed watered the day before grows one day.</summary>
         void Grow()
         {
             int day = Day;
@@ -104,7 +112,7 @@ namespace Backlog
             foreach (var b in beds)
             {
                 if (b.seen >= day) continue;
-                if (b.crop != Crop.None && b.stage < 3 && b.wet >= day - 1 && b.wet >= b.seen && b.wet < day)
+                if (b.plant != null && !b.Ready && b.wet >= day - 1 && b.wet >= b.seen && b.wet < day)
                 {
                     b.stage = b.stage + 1;
                     Show(b);
@@ -115,30 +123,26 @@ namespace Backlog
             if (changed) RanchStore.Flush();
         }
 
-        static void Show(Bed b)
+        void Show(Bed b)
         {
-            var crop = b.crop;
-            if (b.carrots != null) b.carrots.SetActive(crop == Crop.Carrot);
-            if (b.lettuce != null) b.lettuce.SetActive(crop == Crop.Lettuce);
-            var go = crop == Crop.Carrot ? b.carrots : crop == Crop.Lettuce ? b.lettuce : null;
-            if (go == null) return;
-            float s = StageScale[Mathf.Clamp(b.stage, 0, 3)] * (b.big ? 1.25f : 1f);
-            go.transform.localScale = new Vector3(s, s * (b.stage == 0 ? 0.7f : 1f), s);
+            if (plants == null) return;
+            var p = b.plant;
+            plants.Set(b.at, p != null ? p.id : null, p != null ? b.stage / (float)p.days : 0f, b.big);
         }
 
-        void Plant(Bed b, Crop crop)
+        void Plant(Bed b, Plants.Plant p, bool starter)
         {
-            string seeds = crop == Crop.Carrot ? CarrotSeeds : LettuceSeeds;
-            if (RanchWallet.Count(seeds) < 1) return;
-            RanchWallet.Add(seeds, -1);
-            b.crop = crop;
-            b.stage = crop == Crop.Lettuce ? 1 : 0;     // lettuce comes up fast: ready after two watered days
+            string item = starter ? p.StarterId : p.SeedId;
+            if (b.crop != 0 || RanchWallet.Count(item) < 1) return;
+            RanchWallet.Add(item, -1);
+            b.crop = p.n;
+            b.stage = starter ? p.StarterDays : p.start;
             b.wet = 0;
             b.seen = Day;
             RanchStore.Flush();
             Show(b);
             if (player != null) player.Did("plant");
-            Say((crop == Crop.Carrot ? "Carrots" : "Lettuce") + " planted. Water the bed once a day.");
+            Say($"{p.title} planted. Water the bed " + (p.days - b.stage == 1 ? "for one day." : $"once a day for {p.days - b.stage} days."));
         }
 
         void WaterBed(Bed b)
@@ -153,11 +157,14 @@ namespace Backlog
 
         void Harvest(Bed b)
         {
-            string got;
-            int carrots = b.Yield(CarrotTreats), heads = b.Yield(LettuceHeads);
-            if (b.crop == Crop.Carrot) { RanchWallet.Add("treat", carrots); got = $"{carrots} carrots (horse treats)"; }
-            else { RanchWallet.Add(Lettuce, heads); got = $"{heads} heads of lettuce (Frank in Wild Oaks buys them)"; }
-            b.crop = Crop.None;
+            var p = b.plant;
+            if (p == null) return;
+            int n = b.Yield(p.yield);
+            RanchWallet.Add(p.GoodsId, n);
+            var goods = Goods.Get(p.GoodsId);
+            string got = p.id == "carrot" ? $"{n} {(n == 1 ? p.one : p.many)} (horse treats)" : $"{n} {(n == 1 ? p.one : p.many)}";
+            if (goods != null && goods.Sellable) got += " (Frank in Wild Oaks buys them)";
+            b.crop = 0;
             b.stage = 0;
             b.wet = 0;
             b.raked = b.fed = b.big = false;
@@ -186,10 +193,10 @@ namespace Backlog
                 Say("Fed the bed: two more of its crop at harvest.");
                 return;
             }
-            if (col <= 2 && f > 0 && Ranch.RanchHud.Button(Slot(col++), $"Fast-grow ({f})\ngrows a stage now", button))
+            if (col <= 2 && f > 0 && Ranch.RanchHud.Button(Slot(col++), $"Fast-grow ({f})\ngrows a day now", button))
             {
-                RanchWallet.Add(FastGrow, -1); b.stage = Mathf.Min(3, b.stage + 1); RanchStore.Flush(); Show(b);
-                Say(b.Ready ? "It shoots up: ready to harvest!" : "It shoots up a stage.");
+                RanchWallet.Add(FastGrow, -1); b.stage = Mathf.Min(b.plant.days, b.stage + 1); RanchStore.Flush(); Show(b);
+                Say(b.Ready ? "It shoots up: ready to harvest!" : "It shoots up a day.");
                 return;
             }
             if (col <= 2 && g > 0 && !b.big && Ranch.RanchHud.Button(Slot(col), $"Bigger-plant ({g})\ntwice the crop", button))
@@ -206,15 +213,6 @@ namespace Backlog
             Say($"The watering can is full: enough for {CanHolds} beds.");
         }
 
-        void SellLettuce()
-        {
-            int n = RanchWallet.Count(Lettuce);
-            if (n < 1) return;
-            RanchWallet.Add(Lettuce, -n);
-            string earned = RanchWallet.Earn(n * LettucePrice, 0);      // selling pays coins only; XP is progress (B423)
-            Say($"Frank buys {n} lettuce.  {earned}");
-        }
-
         void Say(string s) { said = s; saidUntil = Time.time + 4.5f; }
 
         void Update()
@@ -222,8 +220,8 @@ namespace Backlog
             if (Time.time > tickAt) { tickAt = Time.time + 2f; if (beds.Count > 0) Grow(); }
             if (Time.time < nearAt) return;
             nearAt = Time.time + 0.2f;
-            near = null; nearPump = null; nearFrank = false;
-            if (player == null || player.Riding) return;
+            near = null; nearPump = null; harvestWorth = 0;
+            if (player == null || player.Riding) { picking = null; return; }
             Vector3 me = transform.position;
             float best = float.MaxValue;
             foreach (var b in beds)
@@ -234,15 +232,34 @@ namespace Backlog
                 float d = dx * dx + dz * dz;
                 if (d < Reach * Reach && d < best && Mathf.Abs(l.y) < 2f) { best = d; near = b; }
             }
+            if (picking != null && (picking != near || picking.crop != 0)) picking = null;      // walked away, or planted
             if (near != null) return;
             if (RanchWallet.Count(Can) > 0 && Water < CanHolds)
                 foreach (var st in FindObjectsByType<RanchStation>(FindObjectsSortMode.None))
                     if (st != null && st.kind == RanchStation.Kind.Pump && (st.transform.position - me).sqrMagnitude < st.reach * st.reach * 1.4f) { nearPump = st; break; }
-            if (RanchWallet.Count(Lettuce) > 0)
+            if (frank == null && Time.time > lookFrankAt) { lookFrankAt = Time.time + 10f; frank = RanchQuests.PersonWithRole("gardener"); }
+            if (frank != null && (frank.position - me).sqrMagnitude < 3.6f * 3.6f)
+                foreach (var it in Harvested()) harvestWorth += RanchWallet.Count(it.id) * it.sell;
+        }
+
+        /// <summary>Every garden crop Frank buys.</summary>
+        static IEnumerable<Goods.Item> Harvested()
+        {
+            foreach (var it in Goods.All) if ((it.grown || it.id == "lettuce") && Goods.Buys("Frank", it)) yield return it;
+        }
+
+        void SellHarvest()
+        {
+            int n = 0, coins = 0;
+            foreach (var it in Harvested())
             {
-                if (frank == null && Time.time > lookFrankAt) { lookFrankAt = Time.time + 10f; frank = RanchQuests.PersonWithRole("gardener"); }
-                nearFrank = frank != null && (frank.position - me).sqrMagnitude < 3.6f * 3.6f;
+                int c = RanchWallet.Count(it.id);
+                if (c < 1) continue;
+                RanchWallet.Add(it.id, -c);
+                n += c; coins += c * it.sell;
             }
+            harvestWorth = 0;
+            if (n > 0) Say("Frank buys your whole harvest.  " + RanchWallet.Earn(coins, 0));      // coins only; XP is progress (B423)
         }
 
         // ------------------------------------------------------------------ screen
@@ -252,30 +269,29 @@ namespace Backlog
 
         bool Over(Vector2 gui)
         {
-            if (near == null && nearPump == null && !nearFrank) return false;
+            if (picking != null) return true;
+            if (near == null && nearPump == null && harvestWorth <= 0) return false;
             return Slot(0).Contains(gui) || (near != null && (Slot(1).Contains(gui) || Slot(2).Contains(gui)));
         }
 
         void OnGUI()
         {
-            if (RanchMap.IsOpen || HorseDealer.IsOpen) return;
+            if (RanchMap.IsOpen || HorseDealer.IsOpen || Backpack.IsOpen) { picking = null; return; }
             if (button == null)
             {
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
+                title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
                 note = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
             }
             int u = Mathf.Max(12, Ranch.RanchHud.FontBase / 34);
             button.fontSize = Mathf.RoundToInt(u * 0.9f);
             note.fontSize = u;
+            if (picking != null) { Pick(picking, u); return; }
             if (player != null && !player.Riding)
             {
                 if (near != null) BedButtons(near);
                 else if (nearPump != null) { if (Ranch.RanchHud.Button(Slot(0), $"Fill watering can\n({Water}/{CanHolds})", button)) FillCan(); }
-                else if (nearFrank)
-                {
-                    int n = RanchWallet.Count(Lettuce);
-                    if (Ranch.RanchHud.Button(Slot(0), $"Sell {n} lettuce\n+{n * LettucePrice} coins", button)) SellLettuce();
-                }
+                else if (harvestWorth > 0 && !Store.IsOpen && Ranch.RanchHud.Button(Slot(0), $"Sell harvest\n+{harvestWorth} coins", button)) SellHarvest();
             }
             if (Time.time < saidUntil && said.Length > 0)
             {
@@ -289,28 +305,31 @@ namespace Backlog
 
         void BedButtons(Bed b)
         {
-            var crop = b.crop;
-            if (crop == Crop.None)
+            var p = b.plant;
+            if (p == null)
             {
-                int c = RanchWallet.Count(CarrotSeeds), l = RanchWallet.Count(LettuceSeeds);
+                var have = Sowable();
                 bool canRake = RanchWallet.Count(Rake) > 0 && !b.raked;
-                if (c + l == 0)
+                if (have.Count == 0)
                 {
-                    GUI.enabled = false; Ranch.RanchHud.Button(Slot(0), "Empty bed\nbuy seeds in Wild Oaks", button); GUI.enabled = true;
+                    GUI.enabled = false; Ranch.RanchHud.Button(Slot(0), "Empty bed\nFrank has seeds", button); GUI.enabled = true;
                     if (canRake && Ranch.RanchHud.Button(Slot(1), "Rake bed\n(+1 crop)", button)) RakeBed(b);
                     return;
                 }
                 int col = 0;
                 if (canRake && Ranch.RanchHud.Button(Slot(col++), "Rake bed\n(+1 crop)", button)) { RakeBed(b); return; }
-                if (c > 0 && Ranch.RanchHud.Button(Slot(col++), $"Plant carrots\n({c} packet{(c == 1 ? "" : "s")})", button)) Plant(b, Crop.Carrot);
-                if (l > 0 && Ranch.RanchHud.Button(Slot(col), $"Plant lettuce\n({l} packet{(l == 1 ? "" : "s")})", button)) Plant(b, Crop.Lettuce);
+                if (Ranch.RanchHud.Button(Slot(col), have.Count == 1 ? "Plant bed\n" + have[0].p.title : $"Plant bed\n({have.Count} kinds)", button))
+                {
+                    if (have.Count == 1) Plant(b, have[0].p, have[0].starter);
+                    else { picking = b; page = 0; }
+                }
                 return;
             }
-            string name = crop == Crop.Carrot ? "carrots" : "lettuce";
+            string name = p.title.ToLowerInvariant();
             if (b.Ready) { if (Ranch.RanchHud.Button(Slot(0), "Harvest " + name, button)) Harvest(b); return; }
             ExtraButtons(b);
-            int left = 3 - b.stage;
-            string grow = $"{(crop == Crop.Carrot ? "Carrots" : "Lettuce")}: {left} more day{(left == 1 ? "" : "s")}";
+            int left = p.days - b.stage;
+            string grow = $"{p.title}: {left} more day{(left == 1 ? "" : "s")}";
             if (b.wet == Day)
             {
                 GUI.enabled = false;
@@ -325,5 +344,47 @@ namespace Backlog
             }
             else if (Ranch.RanchHud.Button(Slot(0), $"Water {name}\n(can {Water}/{CanHolds})", button)) WaterBed(b);
         }
+
+        /// <summary>The seeds and starter plants in the bag, in the order Frank sells them.</summary>
+        static List<(Plants.Plant p, bool starter)> Sowable()
+        {
+            var l = new List<(Plants.Plant, bool)>();
+            foreach (var p in Plants.All)
+            {
+                if (RanchWallet.Count(p.SeedId) > 0) l.Add((p, false));
+                if (p.starter > 0 && RanchWallet.Count(p.StarterId) > 0) l.Add((p, true));
+            }
+            return l;
+        }
+
+        /// <summary>The page of picture cards, one for each kind of seed or starter plant in the bag (B1508).</summary>
+        void Pick(Bed b, int u)
+        {
+            GUI.depth = -12;
+            Rect r = Ranch.RanchHud.Centered(Mathf.Min(Ranch.RanchHud.PanelWidth(0.8f), GameScreen.height * 1.45f), GameScreen.height * 0.84f);
+            GUI.color = new Color(0f, 0f, 0f, 0.84f);
+            Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            float pad = u * 0.9f;
+            title.fontSize = Mathf.RoundToInt(u * 1.25f);
+            Ranch.RanchHud.Label(new Rect(r.x, r.y + pad, r.width, u * 1.8f), "What will you plant in this bed?", title);
+            var have = Sowable();
+            Cards.Layout(false, out int cols, out int rows);
+            int per = cols * rows;
+            var area = new Rect(r.x + pad, r.y + pad + u * 2.2f, r.width - pad * 2f, r.height - pad - u * 7.9f);
+            Cards.Pager(new Rect(area.x, area.yMax + u * 0.3f, area.width, u * 2f), ref page, have.Count, per, u);
+            for (int i = page * per; i < have.Count && i < (page + 1) * per; i++)
+            {
+                var (p, starter) = have[i];
+                string id = starter ? p.StarterId : p.SeedId;
+                int days = p.days - (starter ? p.StarterDays : p.start), n = RanchWallet.Count(id);
+                if (Cards.Draw(Cards.Cell(area, i - page * per, cols, rows), Ribbons.Icon(id), starter ? p.Single + " starters" : p.Packet,
+                        $"{days} day{(days == 1 ? "" : "s")}, gives {b.Yield(p.yield)}\nYou have {n}", "Plant", true, u)) { Plant(b, p, starter); picking = null; break; }
+            }
+            if (Ranch.RanchHud.Button(new Rect(r.x + r.width * 0.35f, r.yMax - u * 2.9f, r.width * 0.3f, u * 2.3f), "Close", button)) picking = null;
+        }
+
+        /// <summary>CI stills of the seed page: opens it for the first bed, or closes it.</summary>
+        public void ForStill(bool on) { picking = on ? new Bed { index = 0 } : null; page = 0; }
     }
 }

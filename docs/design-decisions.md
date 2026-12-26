@@ -370,6 +370,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:03 PM:** Nobody can walk in the city canal, and no tree stands in it (B1530).
 - **Dec 25, 7:05 PM:** On foot, going out into the sea means swimming, not walking (B1531).
 - **Dec 25, 7:15 PM:** The sunken ship is a much more interesting place to explore, and you can collect currency gems, coins and other materials from it (B1536).
+- **Dec 25, 7:21 PM:** Diving from the sea takes you to the sea city once you have found it through the Mossy Cave; before that, it isn't there for divers (B1543).
+- **Dec 25, 7:30 PM:** The TV Tower and the Observation Tower look clearly different from each other, and neither looks like the Seattle Space Needle (B1542).
 
 ## 6. Ranch, barn and house
 
@@ -523,7 +525,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 22 (B459):** riding buttons are only gaits up and down, jump, get off, dressage, menu, bag and the three-dot menu.
   _(Status: built, awaiting your check)_
-- **Dec 22 (B483):** on foot, the fixed buttons are only menu, three-dot menu and bag; the person always runs.
+- **Dec 22 (B483):** on foot, the fixed buttons are only menu, three-dot menu and bag (plus Jump since Dec 25, B1527); the person always runs.
   _(Status: built, awaiting your check)_
 - **Dec 22 (B460):** horse stats only under the three-dot menu; daily, main quest and side quest tasks all under three-dot menu > Tasks; no task text at the top left.
   _(Status: built, awaiting your check)_
@@ -560,7 +562,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24 (B758):** "After 8pm the \"camp here\" button is in basically the middle of the screen": the world's evening buttons ("Stay the night", "Camp here") go in the right-hand action column above the riding buttons, not on the left edge mid-screen.
 - **Dec 24, 5:24 PM (B1190):** shop and business signs, inside and outside, use varied free fonts and designs, so each place has its own look; this replaces the B700 rule for signs only, and all game and menu text (UI) stays Signika.
 - **Dec 24 (B1170):** every HUD icon, box and bar is drawn through RanchHud.Shape, which draws nothing while a full-screen page (menu, map) covers the HUD, so no money or gem shapes show through.
-- **Dec 25 (B1220):** "person needs to be able to jump over obstacles": on foot you can jump over low fences, logs, rocks and bales; the Jump button shows only while one is just ahead, so the on-foot screen keeps only Menu, the three dots and Bag as fixed buttons.
+- **Dec 25 (B1220):** "person needs to be able to jump over obstacles": on foot you can jump over low fences, logs, rocks and bales;
+  ~~the Jump button shows only while one is just ahead, so the on-foot screen keeps only Menu, the three dots and Bag as fixed buttons~~ (replaced Dec 25, 7:05 PM: the Jump button is always there, B1527).
 - **Dec 25 (B1221):** "icy textures should be slippery": on ice, on foot and riding, there is less grip, slower stops and a slide when turning.
 - **Dec 25 (B1222):** "walking on water should not be allowed": every lake, river, creek and pond is water you wade or swim in, never a floor to walk across; frozen ponds in winter are ice you can walk on.
 - **Dec 24, 7:34 PM (B1402):** "random text blurbs should never overlay buttons, and vice versa, no matter device or orientation": notices find free room so text and buttons never overlap on any phone or tablet either way up, but only in sensible places ("we don't necessarily want text blurbs right in the middle of the game/player space"): banner areas near the edges, shrinking or stacking there, never mid-screen.
@@ -682,6 +685,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:18 PM:** Mer-horses can be bought underwater for 2000 to 2500 coins, much more than other horses (B1537).
 - **Dec 25, 7:18 PM:** Mer-horses can also be tamed, but only after special treats have grown the bond (B1537).
 - **Dec 25, 7:18 PM:** Mer-horses are very fast swimmers (B1537).
+- **Dec 25 (B1537, the thread's picks within the user's ask):** the Kelp Stables sell mer treats to everyone, so the first taming has a source, while Mary still sells them only once you own a mer-horse;
+  the mer-horses for sale cost 2,000, 2,250 and 2,500 coins by color;
+  a full bond takes ten mer treats;
+  and a mer-horse gallops at about 38 mph under the sea.
 
 ## 11. Shows, championships and prizes
 
@@ -867,6 +874,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Not to be started until the user shares more notes.
 - **Dec 25, 6:59 PM:** Steve's Workshop in Wild Oaks, with a smaller one in the city marketplace that offers fewer things, builds things from gems and other materials for less than buying them outright (B1529).
   Not to be started until the user shares more notes.
+- **Dec 25, 5:31 PM (B1508):** How Frank's wide range works (built this way unless the user changes it): 61 kinds of plants as seeds, most also as half-grown starter plants, and vegetables, fruit and horse feed fresh by the basket.
+  Fresh food costs twice what Frank pays for it, so nothing is worth buying to sell back.
+  Every garden crop sells to Frank; Gus buys the food, Leo vegetables, Bea fruit, Cal herbs, Gwen flowers, and Ida oats and alfalfa.
+  A horse is only offered crops that are safe for horses.
 
 ## 13. Rider, character creator and clothes
 
@@ -1149,6 +1160,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 5:12 PM:** Every thread works on Opus 5.6, the coordinator stays on Opus 5.5, and nothing uses Fable until the user says so, because it adds to the weekly limit (B1505); this replaces the Dec 21-23 lines on models.
 - **Dec 25, 5:16 PM:** Every iPhone and Android download is posted in the project chat the moment it is up, with its build number, link, what it has and what it lacks, and a cancelled or replaced download build is reported right away (B1506).
 - **Dec 25, 6:14 PM:** The Builds page has a filter by IPA or APK, like the Backlog page's (B1481).
+- **Dec 25, 7:25 PM:** The In progress page uses sub-bullets, never blocks of text (B1544).
 
 ## 24. Decisions still open
 

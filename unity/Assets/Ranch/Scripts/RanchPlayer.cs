@@ -1520,13 +1520,13 @@ namespace Ranch
                         if (Ranch.RanchHud.Button(ActionRect(0), "Ride", buttonStyle))
                         {
                             MountHorse(nearHorse);
-                            Say(who + " trusts you. Ride it home, or send it to a stall from wherever you are: \"Send home\" on the ... list.");
+                            Say(nearHorse.seaOnly ? who + " trusts you. It lives here in the sea, and it swims very fast." : who + " trusts you. Ride it home, or send it to a stall from wherever you are: \"Send home\" on the ... list.");
                             GUI.color = Color.white;
                             return;
                         }
                         // Bonded: it can go straight home to a free stall (user, Dec 23: "once you bond with a wild
                         // horse enough, you should be able to send to a stall"; B634).
-                        if (Ranch.RanchHud.Button(ActionRect(1), "Send to stall", buttonStyle)) { SendHome(nearHorse); GUI.color = Color.white; return; }
+                        if (!nearHorse.seaOnly && Ranch.RanchHud.Button(ActionRect(1), "Send to stall", buttonStyle)) { SendHome(nearHorse); GUI.color = Color.white; return; }
                     }
                     else
                     {
@@ -1539,6 +1539,7 @@ namespace Ranch
                             bool calmBefore = nearHorse.Trust >= 0.5f;
                             nearHorse.Befriend(0.1f, 1f);
                             Say(nearHorse.Trust >= 0.999f ? who + " rests its head against you. It will let you ride.  " + RanchWallet.Earn(40, 25)
+                                : nearHorse.trustCap < 1f ? who + " likes that, but only mer treats grow its bond."
                                 : nearHorse.Trust >= 0.5f ? (calmBefore ? who + " leans into your hand. Keep going; a treat, hay or grain from your bag would hurry it along." : who + " is calm with you now. Keep stroking it.")
                                 : who + " lets you stroke its neck.");
                             Did("pet");

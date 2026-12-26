@@ -579,8 +579,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     hw, hd = w / 2, d / 2
     cols = []                                   # collider boxes in Blender coords: (cx, cy, cz, sx, sy, sz)
     seat0 = len(_SEAT_LOG)                      # B1444: sit points this house logs slide back with it (see BK below)
-    global LAST_GOODS
-    LAST_GOODS = None
+    global LAST_GOODS, LAST_STOCK
+    LAST_GOODS, LAST_STOCK = None, []
     store = shop and theme != "home"            # B400: shops get a storefront, homes stay houses
     # B602: every shop has its own layout (counter, tables, shelves, finishes); None keeps the classic one
     lay = shop_goods.make_layout(layout, name, theme, w) if (layout is not None and store and theme != "hotel") else {}
@@ -978,6 +978,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         if dressed:
             # B511: what the shop really sells, from the shared goods library (one material, one atlas)
             LAST_GOODS = shop_goods.dress(GOODS, theme, rows, hw, hd, seed, cols, FLOOR, WT, CEIL).finish(name + "_Goods")
+            if shop_goods.STOCK is not None:                    # B1508: the garden center's plants, with their own materials
+                LAST_STOCK, shop_goods.STOCK = shop_goods.STOCK.finish(name + "_Plants_Goods"), None
         else:
             stock_shop(m, theme if theme in ("garden", "sales", "breeding", "treats", "tack", "clothing", "equipment") else "garden",
                        rows, hw, hd, seed, cols)
@@ -1030,7 +1032,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                         if upright else ((c_.x + 1.05) / 2.1, (c_.y - y0) / (y1 - y0))
     if BK:
         # built centered on the room; slide it back so the front wall, door and porch stay where every shop has them
-        for o in [ob] + ([LAST_GOODS] if LAST_GOODS is not None else []):
+        for o in shop_parts(ob):
             for v in o.data.vertices:
                 v.co.y += BK
         cols = [(c[0], c[1] + BK) + tuple(c[2:]) for c in cols]
@@ -1043,6 +1045,7 @@ SHOP_ROOMS = []       # per shop model: width, depth and keeper spot, written to
 CITY_SHOPS = {"Nora", "Owen", "Ida", "Leo", "Bea", "Cal", "Gus", "Vera", "Finn", "Jade", "Ben", "Gwen", "Hotel"}
 GOODS = None          # shop_goods.Library, built once in main() when the goods downloads are given
 LAST_GOODS = None     # the goods object of the last shop house() built
+LAST_STOCK = []       # and its plants and seed packets, when it is a garden center (garden_stock.py)
 
 
 def stock_shop(m, theme, rows, hw, hd, seed, cols):
@@ -5755,7 +5758,7 @@ def dune_grass():
 
 def shop_parts(ob):
     """The shop shell plus its goods (one more mesh with the shared pg_goods material), for export."""
-    return [ob] + ([LAST_GOODS] if LAST_GOODS is not None else [])
+    return [ob] + ([LAST_GOODS] if LAST_GOODS is not None else []) + LAST_STOCK
 
 
 def export_caves():
