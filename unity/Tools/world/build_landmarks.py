@@ -9805,10 +9805,14 @@ def lm_busdepot_in(m):
     return 58, 58, 8.5
 
 
+OBS_DECK = 212.0                 # the deck floor over the street; WorldBuilder.ObsDeck in WorldVistaBuilder.cs says the same
+
+
 def obs_deck(m, z):
     """The open viewing deck on top of the Observation Tower (B1520): you ride the lift up and walk all the way
-    round. World.WorldLookout stands the player here and draws the far world. The rail is 1.32 m, over the 1.25 m a
-    person can hop (RanchPlayer.MaxHop), and the glass under it is clear, so the city shows below it. The tower is
+    round. World.WorldLookout stands the player here and draws the far world. B1590 ("you should not be
+    able to jump off the observation tower deck!"): clear glass 3 m tall stands on the parapet all round, far over any
+    jump, with a wooden handrail inside it, so the city still shows above and below the rail. The tower is
     placed turned half round, so here x is east and y is north; a compass bearing a is (sin a, cos a)."""
     round_terrazzo(m, 0, 0, z, 10.9, sides=28)
     m.cyl("t_plaster", (0, 0, z), 2.6, 4.9, sides=20)                       # the lift core
@@ -9824,10 +9828,11 @@ def obs_deck(m, z):
         a = 2 * math.pi * (k + 0.5) / n
         x, y = math.sin(a) * R, math.cos(a) * R
         m.box("c_concrete", (x, y, z + 0.1), (side + 0.04, 0.24, 0.2), rot=(0, 0, -a))
-        m.box("t_pane", (x, y, z + 0.73), (side - 0.12, 0.02, 0.98), rot=(0, 0, -a))
+        m.box("t_viewglass", (x, y, z + 1.6), (side - 0.02, 0.05, 2.8), rot=(0, 0, -a))
+        m.box("t_steel", (x, y, z + 3.03), (side + 0.04, 0.09, 0.07), rot=(0, 0, -a))
         m.box("t_wood", (x, y, z + 1.28), (side + 0.04, 0.13, 0.08), rot=(0, 0, -a))
         b = 2 * math.pi * k / n
-        m.cyl("t_iron", (math.sin(b) * R, math.cos(b) * R, z + 0.1), 0.03, 1.15, sides=8)
+        m.cyl("t_iron", (math.sin(b) * R, math.cos(b) * R, z + 0.1), 0.035, 2.95, sides=8)
     for k in range(8):                                                     # stone piers carry the crown, clear of the boards
         a = math.radians(14.5 + 45 * k)
         m.box("t_ashlar", (math.sin(a) * 10.65, math.cos(a) * 10.65, z + 2.5), (0.8, 0.62, 5.0), rot=(0, 0, -a))
@@ -9857,54 +9862,64 @@ def obs_deck(m, z):
 @landmark("LmObsTower", "Observation Tower")
 def lm_obstower_in(m):
     # B1542 ("TV tower looks the same as the observation tower", "Neither should look like Seattle Space Needle"):
-    # a broad round tower of dressed stone, the same width all the way up like an old lighthouse or a castle keep, with
+    # a round tower of dressed stone like an old lighthouse or a castle keep, with
     # tall window strips between stone ribs, an arcade round the ticket hall at its foot and a stepped stone crown
-    m.cyl("t_ashlar", (0, 0, 0), 11.6, 1.2, sides=28)
+    m.cyl("t_ashlar", (0, 0, 0), 14.6, 1.2, sides=36)
     m.cyl("t_plaster", (0, 0, 1.2), 4.2, 5.0, sides=20)                    # the lift shaft inside the hall
     for k in range(12):                                                    # the arcade: piers and round arches
         a = 2 * math.pi * (k + 0.5) / 12
-        x, y = math.sin(a) * 10.3, math.cos(a) * 10.3
-        m.box("t_ashlar", (x, y, 4.5), (1.3, 1.2, 6.6), rot=(0, 0, -a))
-        m.box("t_trim", (x, y, 1.45), (1.6, 1.5, 0.5), rot=(0, 0, -a))
-        m.box("t_trim", (x, y, 6.1), (1.55, 1.45, 0.3), rot=(0, 0, -a))
+        x, y = math.sin(a) * 13.3, math.cos(a) * 13.3
+        m.box("t_ashlar", (x, y, 4.5), (1.5, 1.2, 6.6), rot=(0, 0, -a))
+        m.box("t_trim", (x, y, 1.45), (1.8, 1.5, 0.5), rot=(0, 0, -a))
+        m.box("t_trim", (x, y, 5.1), (1.75, 1.45, 0.3), rot=(0, 0, -a))
         a += math.pi / 12                                                  # the round arch to the next pier, in strips
         for t in range(12):
-            u = (t - 5.5) / 6 * 2.1
-            lo = 5.7 + math.sqrt(max(0.0, 2.1 ** 2 - (abs(u) - 0.175) ** 2))
-            m.box("t_ashlar", (math.sin(a) * 9.95 + math.cos(a) * u, math.cos(a) * 9.95 - math.sin(a) * u, (lo + 7.9) / 2), (0.351, 1.0, 7.9 - lo), rot=(0, 0, -a))
-    m.cyl("t_ashlar", (0, 0, 7.8), 10.9, 1.8, sides=28)
-    m.cyl("t_trim", (0, 0, 9.6), 11.25, 0.5, sides=28)
-    m.cyl("t_ashlar", (0, 0, 10.1), 10.3, 97.0, sides=28)
-    for k in range(28):                                                    # ribs, with windows in every other bay
-        a = 2 * math.pi * k / 28
-        m.box("t_ashlar", (math.sin(a) * 10.35, math.cos(a) * 10.35, 57.4), (0.75, 0.8, 94.6), rot=(0, 0, -a))
-        if k % 2:
-            u = 2 * math.pi * (k + 0.5) / 28
-            for z0, z1 in ((13.0, 38.0), (41.0, 66.0), (69.0, 98.0)):
-                m.box("c_fac_glass", (math.sin(u) * 10.2, math.cos(u) * 10.2, (z0 + z1) / 2), (0.95, 0.2, z1 - z0), rot=(0, 0, -u))
-                m.box("t_trim", (math.sin(u) * 10.25, math.cos(u) * 10.25, z0 - 0.2), (1.3, 0.4, 0.4), rot=(0, 0, -u))
-                m.box("t_trim", (math.sin(u) * 10.25, math.cos(u) * 10.25, z1 + 0.2), (1.3, 0.4, 0.4), rot=(0, 0, -u))
-    m.cyl("t_trim", (0, 0, 104.6), 11.0, 0.7, sides=28)
-    m.cyl("t_ashlar", (0, 0, 107.1), 10.7, 2.9, sides=28, r1=11.0)
-    obs_deck(m, 110.0)
+            u = (t - 5.5) / 6 * 2.75
+            lo = 4.85 + math.sqrt(max(0.0, 2.75 ** 2 - (abs(u) - 0.23) ** 2))
+            m.box("t_ashlar", (math.sin(a) * 12.85 + math.cos(a) * u, math.cos(a) * 12.85 - math.sin(a) * u, (lo + 7.9) / 2), (0.46, 1.0, 7.9 - lo), rot=(0, 0, -a))
+    m.cyl("t_ashlar", (0, 0, 7.8), 13.9, 1.8, sides=36)
+    m.cyl("t_trim", (0, 0, 9.6), 14.25, 0.5, sides=36)
+    # B1570 ("make the Observation Tower the tallest landmark in the game"): the deck is 212 m up, over the skyscraper's
+    # 192 m mast, and the shaft steps in three times on its way there, so it stands firm at that height
+    top = OBS_DECK
+    steps = ((10.1, 66.0, 13.4), (66.0, 122.0, 12.2), (122.0, 172.0, 11.1), (172.0, top - 5.4, 10.0))
+    for i, (z0, z1, r) in enumerate(steps):
+        m.cyl("t_ashlar", (0, 0, z0), r, z1 - z0, sides=28)
+        w = r / 10.3
+        for k in range(28):                                                # ribs, with windows in every other bay
+            a = 2 * math.pi * k / 28
+            m.box("t_ashlar", (math.sin(a) * (r + 0.05), math.cos(a) * (r + 0.05), (z0 + z1) / 2), (0.75 * w, 0.8, z1 - z0 - 0.5), rot=(0, 0, -a))
+            if k % 2:
+                u = 2 * math.pi * (k + 0.5) / 28
+                mid, lo, hi = (z0 + z1) / 2, z0 + 3.2, z1 - 3.4
+                for w0, w1 in ((lo, mid - 1.4), (mid + 1.4, hi)):
+                    m.box("c_fac_glass", (math.sin(u) * (r - 0.1), math.cos(u) * (r - 0.1), (w0 + w1) / 2), (0.95 * w, 0.2, w1 - w0), rot=(0, 0, -u))
+                    m.box("t_trim", (math.sin(u) * (r - 0.05), math.cos(u) * (r - 0.05), w0 - 0.2), (1.3 * w, 0.4, 0.4), rot=(0, 0, -u))
+                    m.box("t_trim", (math.sin(u) * (r - 0.05), math.cos(u) * (r - 0.05), w1 + 0.2), (1.3 * w, 0.4, 0.4), rot=(0, 0, -u))
+        if i < 3:                                                          # a molded ledge where the next step begins
+            m.cyl("t_trim", (0, 0, z1 - 1.0), r + 0.55, 0.5, sides=28)
+            m.cyl("t_ashlar", (0, 0, z1 - 0.5), r + 0.45, 1.5, sides=28, r1=r - 0.9)
+    m.cyl("t_trim", (0, 0, top - 5.4), 10.75, 0.7, sides=28)
+    m.cyl("t_ashlar", (0, 0, top - 4.7), 10.2, 4.7, sides=28, r1=11.0)
+    obs_deck(m, top)
     # the crown over the deck, in steps, with a stone lantern and a flag
-    m.cyl("t_ashlar", (0, 0, 115.0), 11.3, 1.5, sides=28)
-    m.cyl("t_trim", (0, 0, 116.5), 11.6, 0.4, sides=28)
+    m.cyl("t_ashlar", (0, 0, top + 5), 11.3, 1.5, sides=28)
+    m.cyl("t_trim", (0, 0, top + 6.5), 11.6, 0.4, sides=28)
     for k in range(28):                                                    # battlements
         a = 2 * math.pi * (k + 0.5) / 28
-        m.box("t_ashlar", (math.sin(a) * 11.0, math.cos(a) * 11.0, 117.5), (1.35, 0.7, 1.3), rot=(0, 0, -a))
-    m.cyl("t_ashlar", (0, 0, 116.9), 8.2, 3.4, sides=28)
-    m.cyl("t_trim", (0, 0, 120.3), 8.5, 0.35, sides=28)
-    m.cyl("t_ashlar", (0, 0, 120.65), 5.4, 3.2, sides=20)
-    m.cyl("t_trim", (0, 0, 123.85), 5.7, 0.3, sides=20)
+        m.box("t_ashlar", (math.sin(a) * 11.0, math.cos(a) * 11.0, top + 7.5), (1.35, 0.7, 1.3), rot=(0, 0, -a))
+    m.cyl("t_ashlar", (0, 0, top + 6.9), 8.2, 3.4, sides=28)
+    m.cyl("t_trim", (0, 0, top + 10.3), 8.5, 0.35, sides=28)
+    m.cyl("t_ashlar", (0, 0, top + 10.65), 5.4, 3.2, sides=20)
+    m.cyl("t_trim", (0, 0, top + 13.85), 5.7, 0.3, sides=20)
     for k in range(8):
         a = 2 * math.pi * k / 8
-        m.cyl("t_trim", (math.sin(a) * 2.6, math.cos(a) * 2.6, 124.15), 0.26, 3.4, sides=8)
-    m.cyl("lamp_bulb", (0, 0, 124.15), 0.9, 2.6, sides=12)                 # the lantern burns after dark
-    m.cyl("t_trim", (0, 0, 127.55), 3.2, 0.35, sides=20)
-    m.cyl("t_roof_green", (0, 0, 127.9), 3.0, 2.6, sides=20, r1=0.25)
-    m.cyl("t_iron", (0, 0, 130.3), 0.07, 8.0, sides=6)
-    m.box("t_red", (1.35, 0, 137.3), (2.5, 0.04, 1.4))
+        m.cyl("t_trim", (math.sin(a) * 2.6, math.cos(a) * 2.6, top + 14.15), 0.26, 3.4, sides=8)
+    m.cyl("lamp_bulb", (0, 0, top + 14.15), 0.9, 2.6, sides=12)                 # the lantern burns after dark
+    m.cyl("t_trim", (0, 0, top + 17.55), 3.2, 0.35, sides=20)
+    m.cyl("t_roof_green", (0, 0, top + 17.9), 3.0, 2.6, sides=20, r1=0.25)
+    m.cyl("t_iron", (0, 0, top + 20.3), 0.07, 8.0, sides=6)
+    m.box("t_red", (1.35, 0, top + 27.3), (2.5, 0.04, 1.4))
     # a round glass ticket pavilion round the foot of the shaft (B760): tickets, lifts, a souvenir stand
     for k in range(20):
         a = 2 * math.pi * k / 20
@@ -9914,7 +9929,7 @@ def lm_obstower_in(m):
         m.box("c_fac_glass", (math.cos(a) * 7.6, math.sin(a) * 7.6, 1.2 + 2.4), (0.2, 2.45, 4.8), rot=(0, 0, a))
     m.cyl("t_ceiling", (0, 0, 6.0), 7.75, 0.3, sides=20)
     round_terrazzo(m, 0, 0, 1.2, 7.4, sides=20)
-    lobby_steps(m, 0, -11.45, 3.6, 1.2)
+    lobby_steps(m, 0, -14.45, 3.6, 1.2)
     lifts(m, 0, -4.15, 1.2, n=1, face=-1, frame="g_gold", door="t_steel")
     desk(m, -4.2, -4.0, 1.2, w=1.8, d=0.7, h=1.05, mat="t_red", top="t_white", screens=1)
     m.box("t_wood", (4.6, 1.0, 1.75), (0.6, 3.0, 1.1))
@@ -9933,7 +9948,7 @@ def lm_obstower_in(m):
         plant(m, x, -6.4, 1.2, 1.1)
     LAMPS["LmObsTower"] = [(0, -5.5, 4.0), (0, 5.5, 4.0)]
     LAMPS["LmObsTower:floor"] = 1.2
-    return 24, 28, 138.5
+    return 30, 34, OBS_DECK + 28.5
 
 
 def cupola(m, x, y, z, s=1.0, vane=False):
