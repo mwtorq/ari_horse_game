@@ -43,7 +43,7 @@ namespace Backlog
         static readonly Color[] FinTints = { new Color(0.16f, 0.60f, 0.56f), new Color(0.26f, 0.40f, 0.90f), new Color(0.62f, 0.80f, 0.95f) };
 
         // The skin over the croup, where the fluke grows out of it (Dec 25).
-        static readonly Color[] RootTints = { new Color(0.34f, 0.52f, 0.50f), new Color(0.31f, 0.46f, 0.58f), new Color(0.74f, 0.74f, 0.72f) };
+        static readonly Color[] RootTints = { new Color(0.40f, 0.62f, 0.61f), new Color(0.37f, 0.55f, 0.70f), new Color(0.84f, 0.84f, 0.81f) };
 
         RanchPlayer player;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
@@ -338,7 +338,7 @@ namespace Backlog
             // Cross(right, along) is up: the other order is down, and the fan then arched upward and showed only its edge (B1314).
             var fluke = Part("MerFluke", FlukeMesh(0.86f * k), FinMat(baseMat, fin));
             fluke.GetComponent<MeshRenderer>().sharedMaterials = new[] { FinMat(baseMat, fin), BladeMat(baseMat, fin) };   // the stalk is solid, the blades let light through
-            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP - along * (0.06f * k), Quaternion.LookRotation(along, Vector3.Cross(h.transform.right, along).normalized), Vector3.one));
+            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP - along * (0.10f * k) - up * (0.035f * k), Quaternion.LookRotation(along, Vector3.Cross(h.transform.right, along).normalized), Vector3.one));
             if (Application.isPlaying) fluke.gameObject.AddComponent<MerFlukeSway>().body = h.transform;   // beats as it moves
             if (Application.isPlaying && h.GetComponent<MerManeDrift>() == null) h.gameObject.AddComponent<MerManeDrift>();   // mane drifts in the current
             if (h.GetComponent<MerSwimPose>() == null) h.gameObject.AddComponent<MerSwimPose>();   // legs tuck when it swims
@@ -462,11 +462,11 @@ namespace Backlog
                     float u = x / (W - 1f) * 2f - 1f, v = y / (H - 1f);
                     float ray = Mathf.Pow(Mathf.Abs(Mathf.Cos(u * Pleats * Mathf.PI)), 6f);   // one ray on every fold of the blade mesh
                     // Overlapping fish scales on the stalk, fading into fin rays toward the blade tips (Dec 23).
-                    const float Cell = 9f;
-                    float row = Mathf.Floor(y / Cell), cx = x / (Cell * 2f) + (row % 2f) * 0.5f;
+                    const float Cell = 6f;   // near the size of the body's own scales
+                    float row = Mathf.Floor(y / Cell), cx = x / (Cell * 2.67f) + (row % 2f) * 0.5f;
                     float fx = cx - Mathf.Floor(cx) - 0.5f, fy = y / Cell - row;   // inside one scale: fy 0 at its free edge
                     float edge = Mathf.Clamp01((Mathf.Sqrt(fx * fx * 4f + fy * fy) - 0.72f) * 3.5f);   // dark rim of each scale
-                    float scaleShade = 0.95f - 0.18f * fy - 0.25f * edge;
+                    float scaleShade = 1.02f - 0.10f * fy - 0.16f * edge;
                     float scaled = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.30f, 0.62f, v));
                     float finShade = 0.78f + 0.34f * ray - 0.10f * v * v;
                     float shade = Mathf.Lerp(finShade, scaleShade, scaled);
@@ -529,7 +529,7 @@ namespace Backlog
         static Mesh FlukeMesh(float length)
         {
             const int Around = 24, Rings = 14, Across = 72, Out = 14;
-            const float Hinge = 0.26f, StalkEnd = 0.42f, Arch = 46f;
+            const float Hinge = 0.34f, StalkEnd = 0.50f, Arch = 46f;
             var v = new List<Vector3>();
             var uv = new List<Vector2>();
             var stalk = new List<int>();
@@ -541,7 +541,7 @@ namespace Backlog
                 float cy = 0f, cz = 0f, a = 0f, step = z / Steps;
                 for (int n = 0; n < Steps; n++)
                 {
-                    a = Arch * Mathf.Deg2Rad * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.85f, (n + 0.5f) * step));
+                    a = Arch * Mathf.Deg2Rad * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.22f, 0.93f, (n + 0.5f) * step));
                     cz += Mathf.Cos(a) * step;
                     cy -= Mathf.Sin(a) * step;
                 }
@@ -550,9 +550,11 @@ namespace Backlog
             for (int r = 0; r <= Rings; r++)
             {
                 float s = r / (float)Rings;
-                float narrow = Mathf.SmoothStep(0f, 1f, s / 0.6f), widen = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, s));
-                float rx = Mathf.Lerp(0.13f, 0.075f, narrow) + 0.06f * widen;
-                float ry = Mathf.Lerp(0.11f, 0.008f, Mathf.SmoothStep(0f, 1f, s));
+                // Slim where it starts under the skin, fullest where it leaves the croup (s about 0.4, over the folded
+                // tail hair), then flat into the blades: a wide open end stood up off the back like a cap (B1315).
+                float swell = Mathf.SmoothStep(0f, 1f, s / 0.40f), widen = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, s));
+                float rx = Mathf.Lerp(0.055f, 0.095f, swell) + 0.04f * widen;
+                float ry = Mathf.Lerp(0.045f, 0.088f, swell) * (1f - widen) + 0.008f * widen;
                 for (int a = 0; a <= Around; a++)
                 {
                     float th = (a / (float)Around - 0.25f) * Mathf.PI * 2f;   // the seam runs along the underside

@@ -1,14 +1,17 @@
 """Paints dapples into a gray horse coat: lighter rounds in a darker net over the body, and darker legs.
-usage: python breed_dapple.py <model.fbx> <coat_in.jpg> <coat_out.jpg> [spacing_m] [strength]
+usage: python breed_dapple.py <model.fbx> <coat_in.jpg> <coat_out.jpg> [spacing_m] [strength] [net=r,g,b round=r,g,b leg=r,g,b]
 The pattern is made in 3D on the horse (Worley noise on the body's surface), so it doesn't stretch or break at
 UV seams. Not part of the build: run it by hand and commit the texture (B481).
-A strength below 1 paints softer dapples for a golden coat and leaves the legs their own color (Paso Fino palomino)."""
+A strength below 1 paints softer dapples for a golden coat and leaves the legs their own color (Paso Fino palomino).
+With net, round and leg colors (0 to 1) it paints a real dapple gray on an undappled gray coat: small, uneven, soft-edged
+rounds in a darker net, strongest on the barrel and quarters, faint on the neck, none on the face, darker legs (B1315)."""
 import bpy, sys, os
 import numpy as np
 from PIL import Image, ImageFilter
 FBX, SRC, DST = sys.argv[1:4]
 SPACING = float(sys.argv[4]) if len(sys.argv) > 4 else 0.12
 STRENGTH = float(sys.argv[5]) if len(sys.argv) > 5 else None
+COLORS = {k: np.array([float(x) for x in v.split(",")]) for k, v in (a.split("=") for a in sys.argv[6:])}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=FBX)
 coat = max((o for o in bpy.data.objects if o.type == 'MESH' and o.data.materials and "coat" in o.data.materials[0].name), key=lambda o: len(o.data.vertices))
@@ -44,6 +47,8 @@ for tri in me.loop_triangles:
 # Worley noise: jittered centers on a 3D grid, F1 and F2 distances.
 rng = np.random.default_rng(3)
 p = pos[have]
+if COLORS:      # wavy space, so the rounds are uneven ovals and not circles on a grid
+    p = p + 0.20 * SPACING * np.sin(p[:, [1, 2, 0]] * 23 + [0, 2, 4])
 cell = np.floor(p / SPACING).astype(int)
 best1 = np.full(len(p), 9.0); best2 = np.full(len(p), 9.0); rad = np.full(len(p), 0.45)
 for dx in (-1, 0, 1):
@@ -78,5 +83,26 @@ if im.size != (S, S): im = im.resize((S, S), Image.LANCZOS)
 sh = np.asarray(sh, float)[..., None] / 255 * 1.2
 if STRENGTH is not None: sh = sh ** np.array([0.8, 1.0, 1.3])   # the darker net stays warm gold, not gray
 out = np.asarray(im, float) * sh
+if COLORS:
+    soft = lambda v, r: np.asarray(Image.fromarray((np.clip(v, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)), float) / 255
+    ramp = lambda v, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
+    q = pos[have]
+    wave = lambda f, o: np.sin(q[:, 0] * f + o) * np.sin(q[:, 1] * f * .8 + 2 * o) * np.sin(q[:, 2] * f * .9 + 3 * o)
+    # Not every round is as pale as the next, and patches of the coat hardly show any.
+    much = np.clip(0.72 + 0.45 * wave(5.0, 1.0) + 0.22 * wave(13.0, 2.0), 0.15, 1) * k
+    much *= ramp(q[:, 2], 0.60, 0.95) * (0.30 + 0.70 * ramp(q[:, 1], -0.75, -0.30))       # faint up the neck, gone down the legs
+    round_ = np.zeros((S, S)); leg = np.zeros((S, S)); belly = np.zeros((S, S))
+    # packed rounds: each fills its cell up to a thin net where two cells meet
+    gap = np.clip((best2 - best1) / SPACING / 0.55, 0, 1)
+    round_[have] = np.clip((rad * 1.45 - r) / 0.34, 0, 1) * gap * (3 - 2 * gap) * gap * much
+    leg[have] = 1 - ramp(q[:, 2], 0.30, 0.78)
+    face = ramp(-q[:, 1], 1.0, 1.35) * (1 - k)
+    belly[have] = 0.35 * ramp(-q[:, 2], -1.05, -0.80) * k + 0.55 * face
+    base = np.asarray(im.convert("L"), float)
+    base = np.clip(base / np.median(base[have]), 0.35, 1.15)[..., None]              # keeps the coat's own shading and hair
+    mix = np.clip(soft(round_, 3.2) * STRENGTH + soft(belly, 6), 0, 1)[..., None]
+    c = COLORS["net"] * (1 - mix) + COLORS["round"] * mix
+    lg = soft(leg, 5)[..., None]
+    out = (c * (1 - lg) + COLORS["leg"] * lg) * base ** 0.8 * 255
 Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(DST, quality=90)
 print("RESULT dapple", DST, int(have.sum()), "texels")
