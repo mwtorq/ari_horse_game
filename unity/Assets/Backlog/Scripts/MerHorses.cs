@@ -572,7 +572,7 @@ namespace Backlog
 
         /// <summary>Puts every mer-horse on the sea floor once the ground there is loaded. The game starts at the ranch,
         /// with the sea city's land not loaded yet (RanchMemory), so the horses made at the start had no floor to stand
-        /// on and stayed 6 m under it, out of sight (user, Dec 25: "not seeing merhorses at Kelp Stable?"; B1139).
+        /// on and stayed 6 m under it, out of sight (user, Dec 25: "not seeing merhorses at Kelp Stable?"; B1575).
         /// Checked every second while the player is near, so a horse that ever ends up below the floor comes back.</summary>
         void Settle()
         {
