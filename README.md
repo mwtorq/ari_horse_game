@@ -1458,7 +1458,7 @@ Use those only for testing a branch.
     - The build checks every place on the map and fails if any can't be traveled to.
   - You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **The edge of the world:** steep, rocky mountains close off the land on every side, so it no longer ends at bare ground against the sky.
-  - They match the country behind them: snow-covered by the snowfields and the high northern peaks, red rock by the desert and the canyons, and gray rock with green elsewhere.
+  - They match the country behind them: snow-covered by the snowfields and the high northern peaks, red rock by the desert and the canyons, and gray rock elsewhere, with grass on the gentle ground up to where the rock turns steep.
   - Leafy trees keep off the cliffs, and pines grow in the snow, here and across the snow country.
   - Their rock lies in long level layers with a sunny and a shaded side, like real cliffs, snow and rock meet along clean lines, and pines far away keep their pointed shape.
   - They leave the open sea and the river's mouth open.
