@@ -155,6 +155,16 @@ namespace Ranch
             bannerUntil = Time.time + 11f;
         }
 
+        /// <summary>The middle of a round on screen, for the HUD stills (CrossCountryShots).</summary>
+        public void ForStill()
+        {
+            running = still = true;
+            next = 6; score = 41;
+            goAt = Time.time - 60f; endAt = Time.time + 172f;
+            banner = "Through the water!"; bannerUntil = Time.time + 1000f;
+        }
+        bool still;
+
         static Rect StartRect()
         {
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.12f);
@@ -169,6 +179,7 @@ namespace Ranch
         /// <summary>"fence 5, 60 yd ahead", so the next fence is found on a course this wide.</summary>
         string NextText()
         {
+            if (still) return $"Fence {next + 1}, 60 yd to the left";
             bool home = next >= CrossCountryLayout.PerRound;
             Vector2 to = (home ? CrossCountryLayout.Finish : CrossCountryLayout.Fences[course.Nth(next)].at) - Flat(transform.position);
             float turn = Mathf.DeltaAngle(player.Mount != null ? player.Mount.transform.eulerAngles.y : transform.eulerAngles.y, Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg);
