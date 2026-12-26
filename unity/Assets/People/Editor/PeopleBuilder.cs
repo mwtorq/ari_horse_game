@@ -208,6 +208,9 @@ namespace People.EditorTools
             var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = assetName };
             var col = ToColor(s.color);
             if (s.hairTint) col = new Color(0.33f, 0.21f, 0.13f, 1f); // brown until RiderAppearance tints it
+            // Blue water takes the red out of the light, so deep brown skin read as black in the sea city (B1574): the
+            // merfolk who have it are given that light back.
+            if (s.model.StartsWith("Mer_") && s.name.EndsWith("_Skin") && baseMap != null && baseMap.Contains("african")) col *= new Color(1.6f, 1.45f, 1.35f, 1f);
             m.SetColor("_BaseColor", col);
             var t = Tex(baseMap);
             if (t) m.SetTexture("_BaseMap", t);

@@ -164,7 +164,7 @@ namespace World.EditorTools
             { "m_reef_ochre", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(0.86f, 0.62f, 0.32f), 0.12f, 0f, 0.10f) },
             { "m_brain", new Spec(DiveTex + "dive_brain_diff.jpg", DiveTex + "dive_brain_nor.jpg", C(0.60f, 0.64f, 0.42f), 0.12f, 0f, 0.08f) },
             { "m_reefrock", new Spec(DiveTex + "dive_rock_diff.jpg", DiveTex + "dive_rock_nor.jpg", Color.white, 0.12f) },
-            { "m_kelpleaf", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(1.3f, 0.92f, 0.42f), 0.3f, 0f, 0.05f) },
+            { "m_kelpleaf", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(1.3f, 0.92f, 0.42f), 0.3f) },          // no glow: a glowing material does not sway with its stem in the bright look
             { "m_kelpstem", new Spec(null, null, C(0.30f, 0.27f, 0.10f), 0.3f) },
             // the Sunken Ship (B1536, Tools/world/build_wreck.py)
             { "w_wood", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
