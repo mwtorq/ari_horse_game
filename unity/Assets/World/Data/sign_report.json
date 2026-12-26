@@ -161,6 +161,16 @@
    "contrast": 15.46
   },
   {
+   "model": "LM_Cinema",
+   "text": "TICKETS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
    "model": "LM_CityHall",
    "text": "CITY HALL",
    "ink": "t_white",
