@@ -81,6 +81,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Then you name yourself, the horse and the farm (Emerald Pasture by default).
 - Every option is unlocked from the start.
 - The game plays in first person on foot, and the camera pulls back to show you in the saddle when you ride.
+- On foot you swim once the water is waist deep: your eyes drop to just over the surface and your own arms reach over the water in a crawl, with a splash at each stroke.
+  - Holding still, your hands scull at the surface to keep you afloat.
 - On foot you can sit down: walk up to a chair, bench, stool, sofa or pew anywhere in the game and press Sit, and you sit facing out from it at seated eye height until you press Stand up or walk off.
   - Chairs at desks and tables in the city's buildings face the table, so you sit down to it and not with your back to it.
   - Sofas in the Crown Hotel, the Riverside Apartments and the mayor's office face the room, and the Sports Center's team, locker room and lobby benches, the department store's fitting-room benches and the hospital's wheelchairs can all be sat on.
@@ -220,7 +222,8 @@ Each sport has a venue out in the countryside, with a host:
   - eight old timber shops you can walk into, each with a keeper behind the counter: a lantern maker, a tea house, a noodle bar, books and prints, herbs and spice, pottery, sweets and buns, and candles;
   - a stone pond with floating lanterns and benches on one side of the square, market stalls on the other, and warm light everywhere after dark),
   - a downtown office tower (a lobby with its name in brass over the lifts, paintings, a café and a mail room),
-  - the Canal Bridge over a real canal of dark, rippled water (steps down to a towpath under the arch, with a narrow boat moored;
+  - the Canal Bridge over a real canal of dark, rippled water (steps down to a towpath under the arch, closed off by iron railings, with a narrow boat moored;
+  - railings run along both quays, so nobody walks, rides or jumps into the canal;
   - the canal runs on through the blocks either side, under two cross streets on stone road bridges, past rowboats tied up at quays lined with lamps and planters, and ends at each side in a stone culvert that carries it on under the city),
   - the City Arena (with a stable block of eight straw-bedded stalls with hay nets and tack trunks along a cobblestone aisle with a drain grates, saddles and bridles in the aisle, a wheelbarrow and lamps, and the wood-floored Arena Café beside it with rosettes over the counter and a chalk menu),
   - Old Town (low old streets by the horse market, on the country side, with The Old Horseshoe tavern: a long bar under its sign with mugs and barrels, small-paned windows, plates and pewter tankards on the plate rail, horse prints, ceiling beams and lanterns, dark wood wainscot with a plate rail, a fireplace with a horseshoe and logs, candlelit tables and stairs up),
