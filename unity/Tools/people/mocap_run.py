@@ -1,6 +1,6 @@
 """A jog or a run for the MakeHuman people from a recording of a real person running (B1623).
 
-  python3 -I mocap_run.py <recording.bvh> <a MakeHuman person .fbx (Townsfolk_*)> <that person's MH_?_Walk.fbx> <out.fbx> \
+  python3 -I mocap_run.py <recording.bvh> <the player, Rider_F.fbx or Rider_M.fbx: other legs than theirs slide> <that person's MH_?_Walk.fbx> <out.fbx> \
       <start: which recorded frame the cycle begins at, -1 to find the best> <speed over the ground, m/s> <steps a minute>
 
 Recordings: Carnegie Mellon University Graphics Lab Motion Capture Database (free to use, also in products), as the BVH
