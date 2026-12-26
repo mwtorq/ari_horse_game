@@ -175,6 +175,8 @@ class Plants:
         self.tube(pts, 0.0055, stem, 4, 0.003)
         nodes = []
         n = n if self.lite else int(n * 1.7)
+        if not self.lite:
+            self.rosette(pic, [(6, 1.1, L * 0.85, W * 0.85, 0.4)])
         for i in range(n):
             t = 0.06 + 0.94 * i / n
             a = i * 2.4 + self.u(-0.3, 0.3)
@@ -328,6 +330,8 @@ def down(k=0.0, r=None):
 
 def hang(p, nodes, kind, n, drop=0.02, out=0.03, s=1.0):
     """Fruit on short stalks from places along the stems."""
+    long = {"eggplant": 0.15, "bean": 0.13, "cucumber": 0.16, "pod": 0.09, "pepper": 0.08, "chili": 0.07, "tomato": 0.065}.get(kind, 0.03) * s
+    nodes = [q for q in nodes if q[0].z - drop > long] or nodes[-n:]       # high enough to hang clear of the soil
     p.part = "fruit"
     for (q, a) in p.rnd.sample(nodes, min(n, len(nodes))):
         o = Vector((-math.sin(a), math.cos(a), 0)) * out
@@ -396,7 +400,7 @@ def _zucchini(p):
 
 def ground(leaf, kind, n, h, L, places, s=1.0):
     def f(p):
-        p.leaves_on_stalks(leaf, n, h, L, L * 1.05, 0.26)
+        p.leaves_on_stalks(leaf, n if p.lite else int(n * 1.7), h, L, L * 1.05, 0.26)
         for sd in (-1, 1):
             p.tube([(0, 0, 0.01), (sd * 0.12, 0.03 * sd, 0.018), (sd * 0.24, -0.04 * sd, 0.012)], 0.005, "s_stem", 3)
         p.part = "fruit"
@@ -615,11 +619,22 @@ def spikes(pic, leafpic, n, h, L, W):
 
 
 def _lavender(p):
-    for i in range(16):
-        a, k = i * 2.4, math.sqrt((i + 0.5) / 16)
-        s = p.u(0.85, 1.08)
-        for t in (0, 1.57):
-            p.card("lavender", (math.cos(a) * 0.015, math.sin(a) * 0.015, 0), a + t, 0.5 * k, 0.36 * s, 0.16, 0.12, 2, 0.0)
+    if p.lite:
+        for i in range(16):
+            a, k = i * 2.4, math.sqrt((i + 0.5) / 16)
+            s = p.u(0.85, 1.08)
+            for t in (0, 1.57):
+                p.card("lavender", (math.cos(a) * 0.015, math.sin(a) * 0.015, 0), a + t, 0.5 * k, 0.36 * s, 0.16, 0.12, 2, 0.0)
+        return
+    # a loose mound of narrow gray-green leaves with the flower stems standing out of it
+    p.rosette("rosemary", [(10, 1.05, 0.17, 0.085, 0.3), (9, 0.65, 0.19, 0.085, 0.25), (6, 0.25, 0.19, 0.08, 0.2)])
+    for i in range(34):
+        a, k = i * 2.4, math.sqrt((i + 0.5) / 34)
+        pts = p.arc((-math.sin(a) * 0.03 * k, math.cos(a) * 0.03 * k, 0.03), a, 0.1 + 0.42 * k, p.u(0.22, 0.29), 2, 0.12)
+        p.tube(pts, 0.0016, "s_stem", 3)
+        d = (pts[-1] - pts[-2]).normalized()
+        L = p.u(0.055, 0.08)
+        p.turned(pts[-1], [(0, -0.004), (0.0062, 0.006), (0.0068, L * 0.45), (0, L)], "s_lavender", 5, tilt=d)
 
 
 def _lily(p):
@@ -636,7 +651,8 @@ def _lily(p):
 def _oats(p):
     for i in range(13):
         a, k = i * 2.4, math.sqrt((i + 0.5) / 13)
-        pts = p.arc((math.cos(a) * 0.02, math.sin(a) * 0.02, 0), a, 0.12 * k, 0.52, 3, 0.25 * k)
+        R = 0.02 if p.lite else 0.065 * k      # sown loose in a bed, bunched in a pot
+        pts = p.arc((-math.sin(a) * R, math.cos(a) * R, 0), a, 0.12 * k, 0.52, 3, 0.25 * k)
         p.tube(pts, 0.0022, "s_straw", 3)
         p.card("blade", pts[1], a + 1.2, 0.5, 0.22, 0.03, 0.9, 2)
         p.part = "fruit"
@@ -656,11 +672,11 @@ PLANTS = {
     "chard": (1, 5, leafy("chard", [(6, 0.6, 0.32, 0.16, 0.5), (4, 0.2, 0.28, 0.13, 0.3)])), "onion": (2, 5, _onion), "garlic": (2, 5, _garlic), "leek": (2, 5, _leek),
     "potato": (1, 4, _potato), "sweetpotato": (1, 3, _yam), "beet": (2, 5, root("beet", "beet", [(7, 0.55, 0.22, 0.11, 0.5)], 0.012)),
     "turnip": (2, 4, root("radish", "turnip", [(8, 0.65, 0.24, 0.11, 0.5)], 0.014)), "radish": (2, 7, root("radish", "radish", [(6, 0.6, 0.14, 0.07, 0.4)], 0.008, 1.2)),
-    "parsnip": (2, 5, root("parsnip", "parsnip", [(7, 0.5, 0.27, 0.15, 0.6)], 0.008)), "celery": (1, 5, _celery), "corn": (2, 4, _corn), "peas": (1, 4, _peas), "beans": (1, 4, _beans),
+    "parsnip": (2, 5, root("parsnip", "parsnip", [(7, 0.5, 0.27, 0.15, 0.6)], 0.008)), "celery": (1, 5, _celery), "corn": (2, 4, _corn), "peas": (1, 5, _peas), "beans": (1, 5, _beans),
     "pumpkin": (1, 2, ground("squash", "pumpkin", 9, 0.22, 0.21, [(0.13, -0.05, None), (-0.16, 0.06, None)])),
     "squash": (1, 2, ground("squash", "squash", 9, 0.2, 0.2, [(0.12, -0.06, (0.9, 0.4, 0.25)), (-0.1, 0.08, (-0.6, 0.9, 0.3)), (-0.16, -0.08, (-0.9, -0.2, 0.25))], 1.0)),
     # fruit
-    "strawberry": (2, 4, _strawberry), "blueberry": (1, 3, _blueberry), "raspberry": (1, 4, bramble("raspberry")), "blackberry": (1, 4, bramble("blackberry")),
+    "strawberry": (2, 4, _strawberry), "blueberry": (1, 3, _blueberry), "raspberry": (1, 5, bramble("raspberry")), "blackberry": (1, 5, bramble("blackberry")),
     "watermelon": (1, 2, ground("melon", "watermelon", 10, 0.15, 0.17, [(0.13, -0.03, (1, 0.3, 0.05)), (-0.15, 0.05, (0.3, 1, 0.05))])),
     "cantaloupe": (1, 2, ground("cucumber", "cantaloupe", 10, 0.15, 0.16, [(0.12, -0.05, None), (-0.13, 0.05, None), (-0.02, 0.09, None)])),
     # herbs
@@ -668,16 +684,16 @@ PLANTS = {
     "mint": (2, 4, herb("mint", 0.22, 6, 6, 0.075, 0.045)), "cilantro": (2, 5, leafy("parsley", [(7, 0.6, 0.23, 0.13, 0.3), (6, 0.25, 0.24, 0.12, 0.2)])),
     "dill": (2, 5, leafy("dill", [(6, 0.5, 0.34, 0.24, 0.4), (4, 0.15, 0.38, 0.22, 0.2)])), "chives": (2, 5, lambda p: blades(p, "blade", 22, 0.24, 0.007, 0.35, 0.4)),
     "rosemary": (1, 4, sprigs("rosemary", 13, 0.32, 0.075, 0.5)), "thyme": (2, 5, sprigs("thyme", 14, 0.15, 0.05, 1.0)), "sage": (1, 4, herb("sage", 0.24, 6, 6, 0.11, 0.05, 0.4)),
-    "lavender": (1, 4, _lavender), "chamomile": (2, 4, daisylike("feather", "daisy", 0.034, 0.27, 8, 3, 0.11, 0.08)),
+    "lavender": (1, 5, _lavender), "chamomile": (2, 4, daisylike("feather", "daisy", 0.034, 0.27, 8, 3, 0.11, 0.08)),
     # flowers
     "sunflower": (1, 4, _sunflower), "marigold": (2, 4, daisylike("feather", "marigold", 0.066, 0.2, 6, 4, 0.1, 0.075, 0.35, 0.3)),
     "zinnia": (2, 4, daisylike("oval", "zinnia", 0.08, 0.34, 4, 4, 0.1, 0.055, 0.22, 0.16)), "daisy": (2, 4, daisylike("lance", "daisy", 0.075, 0.32, 5, 3, 0.13, 0.08, 0.28)),
-    "poppy": (2, 4, daisylike("feather", "poppy", 0.085, 0.36, 4, 3, 0.15, 0.1, 0.22, 0.34)), "tulip": (2, 6, _tulip), "daffodil": (2, 5, _daffodil), "rose": (1, 3, _rose),
+    "poppy": (2, 4, daisylike("feather", "poppy", 0.085, 0.36, 4, 3, 0.15, 0.1, 0.22, 0.34)), "tulip": (2, 9, _tulip), "daffodil": (2, 7, _daffodil), "rose": (1, 3, _rose),
     "dahlia": (1, 4, daisylike("dahlia", "dahlia", 0.12, 0.4, 4, 5, 0.17, 0.14, 0.26, 0.2)), "petunia": (2, 4, daisylike("sprig", "petunia", 0.066, 0.17, 7, 4, 0.1, 0.07, 0.5, 0.26)),
     "pansy": (2, 5, daisylike("oval", "pansy", 0.055, 0.14, 5, 4, 0.065, 0.04, 0.4, 0.05)), "snapdragon": (2, 5, lambda p: spikes("snap_pink" if p.rnd.random() < 0.6 else "snap_gold", "lance", 3, 0.3, 0.26, 0.2)(p)),
     "lily": (2, 4, _lily),
     # feed for the horses
-    "oats": (2, 5, _oats), "alfalfa": (2, 5, herb("alfalfa", 0.3, 8, 4, 0.16, 0.11, 0.35)),
+    "oats": (2, 7, _oats), "alfalfa": (2, 5, herb("alfalfa", 0.3, 8, 4, 0.16, 0.11, 0.35)),
 }
 
 

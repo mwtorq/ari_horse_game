@@ -1,0 +1,2 @@
+## backlog: Open
+| B1561 | The soil in the garden beds is flat black, and lavender looks like a gray cone | built, in PR; awaits device check | Coordinator → thread "Stock Frank's with a wide range of plants and seeds" | 2026-12-25 | Found in the game screenshots of build 2883: the soil model had lost its texture coordinates, so its picture never showed. The soil now has its texture and small clods, lavender is a loose mound of flower stems, vines, tulips, daffodils, oats and melons are fuller, and eggplants, beans and peas no longer poke into the soil. | B1508, B1548 |
