@@ -376,7 +376,7 @@ namespace World
         /// streets and plazas, a small town's square), never a roof, a table or a rock. User, Dec 24: "most landmarks in
         /// the city say this" ("No clear ground to arrive on there"): the city is paved all over, so a terrain-only test
         /// found nothing there (B1100).</summary>
-        static bool Walkable(RaycastHit h)
+        public static bool Walkable(RaycastHit h)       // public: the truck and trailer park by it too (B1550)
         {
             if (h.collider is TerrainCollider) return true;
             if (h.normal.y < 0.97f) return false;

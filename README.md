@@ -881,6 +881,8 @@ Use those only for testing a branch.
   - **Stable all** on the three-dot list sends every horse you own to its stall, and in the evening, horses loose near the barn take themselves in.
   - **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
 - **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
+  - "Drive to..." lists every place you have found, nearest first, as full-size buttons you scroll with a finger (B1550).
+  - It parks at far places and on the city's paving too, and you step out facing the place.
   - Left away from the ranch overnight, the truck and trailer (and the family car) are back at the ranch in the morning.
   - Driving plays an engine and road sound that rises with speed, and the truck stops at trees instead of driving through them.
 - **Mer-horses:** three mer-horses (sea-green, silver-blue and pearl, with a pearly spiral horn, a mermaid fluke for a tail and four horse legs) live only in the hidden sea city.
