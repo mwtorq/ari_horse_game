@@ -74,6 +74,16 @@ def picture(kind, name, pos, faces, w, h, tilt=0.0):
          "face": round((faces + 180) % 360, 2), "tilt": tilt, "w": w, "h": h})
 
 
+def frame(T, z, w, h, face, pw, ph, back, mat="t_goldleaf", front=-1):
+    """Four bars round a picture of pw x ph, w x h over all: from the board at v = back out to v = face. Nothing gold
+    lies behind the picture, which hangs a finger's width off its board: thin layers flicker through each other from
+    across the room."""
+    bu, bz, d, c = (w - pw) / 2 + 0.004, (h - ph) / 2 + 0.004, abs(face - back) + 0.004, (face + back) / 2 - front * 0.002
+    for s in (-1, 1):
+        T.box(mat, (s * (w - bu) / 2, c, z), (bu, d, h))
+        T.box(mat, (0, c, z + s * (h - bz) / 2), (w - 2 * bu, d, bz))
+
+
 def done(m, smooth=False, solid=True):
     ob = m.finish(recalc="out")
     if not solid:
@@ -120,8 +130,8 @@ def room():
             T.box("x_wall", (0, -0.02, 2.42), (side - 0.02, 0.04, 3.4))
             name = walls[order.index(k)]
             T.box("t_wood_old", (0, -0.065, 1.72), (2.0, 0.05, 1.34))
-            T.box("t_goldleaf", (0, -0.092, 1.72), (1.92, 0.01, 1.27))
-            c = T.p(0, -0.103, 1.72)
+            frame(T, 1.72, 1.92, 1.284, -0.125, 1.86, 1.2237, -0.09)
+            c = T.p(0, -0.112, 1.72)
             picture("panel", name, c, deg + 180, 1.86, 1.2237)
             T.beam("t_iron", (0, -0.05, 2.62), (0, -0.32, 2.62), 0.025)
             T.box("t_iron", (0, -0.34, 2.6), (1.3, 0.09, 0.05))
@@ -162,18 +172,18 @@ def core():
         T.o = at(2.72, deg)
         T.M = Matrix.Translation(T.o) @ Matrix.Rotation(-math.radians(deg + 180), 4, 'Z')
         T.box("t_wood_old", (0, 0, 1.6), (1.27, 0.05, 1.05))
-        T.box("t_goldleaf", (0, -0.027, 1.6), (1.24, 0.01, 1.02))
-        c = T.p(0, -0.037, 1.6)
+        frame(T, 1.6, 1.24, 1.024, -0.058, 1.2, 0.984, -0.025)
+        c = T.p(0, -0.046, 1.6)
         picture("panel", "time%d" % (i + 1), c, deg, 1.2, 0.984)
         T.box("t_iron", (0, 0, 1.0), (1.27, 0.07, 0.05))
         T.box("t_goldleaf", (0, -0.04, 1.0), (0.06, 0.03, 0.09))
     done(m)
     m = Mesh("Signs")
     for deg, word in ((125, "THE TIMELINE"),):
-        p = at(2.78, deg, 2.42)
-        m.box("g_black", tuple(p), (1.24, 0.05, 0.26), rot=(0, 0, -math.radians(deg + 180)))
-        q = at(2.83, deg, 2.42)
-        text(m, word, q.x, q.y, q.z, 0.13, "g_gold", depth=0.012, yaw=-math.radians(deg + 180))
+        p = at(2.82, deg, 2.42)
+        m.box("g_black", tuple(p), (1.5, 0.16, 0.26), rot=(0, 0, -math.radians(deg + 180)))
+        q = at(2.905, deg, 2.42)
+        text(m, word, q.x, q.y, q.z, 0.12, "g_gold", depth=0.012, yaw=-math.radians(deg + 180))
     done(m, solid=False)
 
 
@@ -486,9 +496,9 @@ def title():
     T.box("t_wood_old", (0, 0, 2.78), (3.5, 0.3, 0.08))
     for s in (-1, 1):
         T.box("t_wood_old", (s * 1.7, 0, 1.42), (0.07, 0.28, 2.66))
-        T.box("t_goldleaf", (0, s * 0.113, 1.5), (3.02, 0.012, 1.99))
-    picture("panel", "title", T.p(0, -0.123, 1.5), 0, 2.94, 1.934)
-    picture("panel", "numbers", T.p(0, 0.123, 1.5), 180, 2.94, 1.934)
+        frame(T, 1.5, 3.02, 2.014, s * 0.147, 2.94, 1.934, s * 0.11, front=s)
+    picture("panel", "title", T.p(0, -0.134, 1.5), 0, 2.94, 1.934)
+    picture("panel", "numbers", T.p(0, 0.134, 1.5), 180, 2.94, 1.934)
     done(m)
 
 
