@@ -26,7 +26,7 @@ Recovered from the message Steve shared with [Playable 3D horse game](bc-9354287
 18. Shows townspeople ask you to do
 19. Shows at places on the map
 20. Each townsperson has 1 daily quest for a reward
-21. Up to 50 levels
+21. Unlimited levels (up to 50 until Dec 25, 2026)
 22. Breeding better horses costs more resources/XP
 23. Map unlocks via quests and exploring (starts small)
 24. Map places: forests (resources), caves, mines (gems), beaches, town (shops, apartments, subdivisions), paths to other people’s houses/farms and yours

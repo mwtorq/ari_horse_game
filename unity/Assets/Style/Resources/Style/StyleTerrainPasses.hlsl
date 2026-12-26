@@ -188,19 +188,28 @@ half3 StyleSideSplat(float3 pos, half4 splatControl, half3 top)
     // patches line up into a grid.
     float tile = max(perM.x, perM.y) * 0.5;
     half steep = half(smoothstep(0.78, 0.5, n.y));
-    float2 uvX = float2(pos.z, pos.y) * tile;          // a bank facing east or west
-    float2 uvZ = float2(pos.x + 37.0, pos.y * 0.93 + 11.0) * tile;         // a bank facing north or south
+    // Level layers dip gently across the land, the same way as the bands of strata below.
+    float rise = pos.y + sin(pos.x * 0.021 + pos.z * 0.017) * 2.5 + pos.x * 0.03;
+    float2 uvX = float2(pos.z, rise) * tile;          // a bank facing east or west
+    float2 uvZ = float2(pos.x + 37.0, rise * 0.93 + 11.0) * tile;         // a bank facing north or south
     float2 gxX = ddx(uvX), gyX = ddy(uvX), gxZ = ddx(uvZ), gyZ = ddy(uvZ);
     UNITY_BRANCH
     if (steep < 0.004h) return top;
     half fx = half(n.x * n.x / max(n.x * n.x + n.z * n.z, 1e-4));
     float2 r1 = _Splat1_ST.xy / max(_Splat0_ST.xy, 1e-4), r2 = _Splat2_ST.xy / max(_Splat0_ST.xy, 1e-4), r3 = _Splat3_ST.xy / max(_Splat0_ST.xy, 1e-4);
+    // Rock (the layers laid 12 m or more to a repeat) lies in long level beds: its painted patches are drawn out four
+    // times along the cliff. At their own shape they read as camouflage blotches on a tall wall (B1553).
+    const float2 beds = float2(0.25, 1.07);
+    float2 r0 = _Splat0_ST.x < 50.0 ? beds : float2(1.0, 1.0);
+    if (_Splat1_ST.x < 50.0) r1 *= beds;
+    if (_Splat2_ST.x < 50.0) r2 *= beds;
+    if (_Splat3_ST.x < 50.0) r3 *= beds;
     #define STYLE_SIDE(tex, r, uv, gx, gy) SAMPLE_TEXTURE2D_GRAD(tex, sampler_Splat0, (uv) * (r), (gx) * (r), (gy) * (r)).rgb
-    half3 sx = STYLE_SIDE(_Splat0, 1.0, uvX, gxX, gyX) * _DiffuseRemapScale0.rgb * splatControl.r
+    half3 sx = STYLE_SIDE(_Splat0, r0, uvX, gxX, gyX) * _DiffuseRemapScale0.rgb * splatControl.r
              + STYLE_SIDE(_Splat1, r1, uvX, gxX, gyX) * _DiffuseRemapScale1.rgb * splatControl.g
              + STYLE_SIDE(_Splat2, r2, uvX, gxX, gyX) * _DiffuseRemapScale2.rgb * splatControl.b
              + STYLE_SIDE(_Splat3, r3, uvX, gxX, gyX) * _DiffuseRemapScale3.rgb * splatControl.a;
-    half3 sz = STYLE_SIDE(_Splat0, 1.0, uvZ, gxZ, gyZ) * _DiffuseRemapScale0.rgb * splatControl.r
+    half3 sz = STYLE_SIDE(_Splat0, r0, uvZ, gxZ, gyZ) * _DiffuseRemapScale0.rgb * splatControl.r
              + STYLE_SIDE(_Splat1, r1, uvZ, gxZ, gyZ) * _DiffuseRemapScale1.rgb * splatControl.g
              + STYLE_SIDE(_Splat2, r2, uvZ, gxZ, gyZ) * _DiffuseRemapScale2.rgb * splatControl.b
              + STYLE_SIDE(_Splat3, r3, uvZ, gxZ, gyZ) * _DiffuseRemapScale3.rgb * splatControl.a;

@@ -15,6 +15,7 @@ namespace People.EditorTools
     ///            rider's jeans cut off above the knee, a little wider so the legs don't show through.
     ///   Tee (B1598): stands off the skin, which showed through at the shoulders, and its hem hangs over the waistband.
     ///   Jeans: the cuffs hang over the ankle of the boots, which stuck out through them like a torn edge.
+    ///   Button shirts and sweaters: stand off the skin too, which showed as two pale slits by the boy's collar.
     /// Points are worked out in the figure's rest pose, in metres: x across, y toward the back, z up.
     /// </summary>
     public static class RiderClothes
@@ -34,7 +35,7 @@ namespace People.EditorTools
 
         public static void Fix(GameObject go, string folder)
         {
-            foreach (var (what, fix) in new (string, Action<GameObject, string>)[] { ("pigtails", Pigtails), ("shorts", Shorts), ("jeans", Jeans), ("tee", Tee) })
+            foreach (var (what, fix) in new (string, Action<GameObject, string>)[] { ("pigtails", Pigtails), ("shorts", Shorts), ("jeans", Jeans), ("tee", Tee), ("shirts", Shirts) })
                 try { fix(go, folder); }
                 catch (Exception e) { Debug.LogError($"[People] rider {what} FAIL on {go.name}: {e}"); }
         }
@@ -330,6 +331,16 @@ namespace People.EditorTools
             var print = Load(go, "Print_Tee");
             if (print != null) Swell(print, go, folder, (p, d) => d * 0.0105f);        // the picture stays on top of the cloth
             Debug.Log($"[People] tee on {go.name}: hem {hem - 0.05f:0.00} m up");
+        }
+
+        /// <summary>The button shirt and the sweater, 8 mm off the skin; the sweater's picture stays on top.</summary>
+        static void Shirts(GameObject go, string folder)
+        {
+            foreach (var (name, by) in new[] { ("Shirt_Button", 0.008f), ("Shirt_Sweater", 0.008f), ("Print_Sweater", 0.0095f) })
+            {
+                var p = Load(go, name);
+                if (p != null) Swell(p, go, folder, (at, d) => d * by);
+            }
         }
 
         static void Swell(Part p, GameObject go, string folder, Func<Vector3, Vector3, Vector3> move)
