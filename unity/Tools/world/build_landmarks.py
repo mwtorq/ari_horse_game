@@ -12916,7 +12916,23 @@ def lm_mall_in(m):
     for sx in (-1, 1):                                                    # the walkway: stone tiles, benches and palms
         xa, xb = sorted((sx * (SX + 0.05), sx * (SX + UX - 0.02)))
         tile_floor(m, xa, xb, Y0 + 3.0, Y1, UZ + 0.005, step=1.5)
-        room_shade(m, xa, xb, Y0 + 3.0, Y1, UZ - 0.02, bands=(0.2, 0.5, 0.9, 1.4), walls=("e" if sx > 0 else "w"))
+        # B1711: gray stripes lay along the shops instead of shade, and the walls were bare: a carpet down the walkway,
+        # striped awnings and pale piers on the upper shops, and big posters over the front doors
+        runner(m, sx * (SX + 2.9), (Y0 + 3.6 + Y1 - 2.4) / 2, UZ + 0.012, 1.9, Y1 - Y0 - 6.0, field="t_blue" if sx < 0 else "t_red", border="t_wood_old", axis='y')
+        for k in range(N):
+            yw, n = Y0 + (k + 0.5) * step - 0.9, 9
+            for q in range(n):
+                m.box((("t_green", "t_red", "t_blue")[(k + (sx > 0)) % 3], "t_canvas")[q % 2], (sx * (SX + UX - 0.6), yw - 1.45 + 2.9 * (q + 0.5) / n, UZ + 2.62), (0.98, 2.9 / n, 0.03),
+                      rot=(0, -sx * 0.42, 0))
+                m.box((("t_green", "t_red", "t_blue")[(k + (sx > 0)) % 3], "t_canvas")[q % 2], (sx * (SX + UX - 1.045), yw - 1.45 + 2.9 * (q + 0.5) / n, UZ + 2.34), (0.02, 2.9 / n, 0.16))
+            for e in (-1.42, 1.42):
+                m.beam("t_iron", (sx * (SX + UX - 0.15), yw + e, UZ + 2.38), (sx * (SX + UX - 1.03), yw + e, UZ + 2.4), 0.025)
+        for k in range(N + 1):
+            yp = min(max(Y0 + k * step, Y0 + 0.2), Y1 - 0.2)
+            m.box("t_plaster", (sx * (SX + UX - 0.21), yp, UZ + 1.66), (0.12, 0.4, 3.32))
+            m.box("t_wood_old", (sx * (SX + UX - 0.23), yp, UZ + 0.16), (0.16, 0.46, 0.32))
+        for q in range(3):
+            poster(m, sx * (2.2 + q * 2.35), y0 + 0.03, 8.0, ("fair", "travel", "concert")[q], q + (sx > 0), h=3.0, axis='x', sgn=1)
         for yy in (-5.0, 9.0):
             benches(m, sx * (SX + 1.0), yy, UZ, 1, axis='y')
         for yy in (-8.0, 2.0, 15.0):

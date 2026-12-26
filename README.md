@@ -452,6 +452,7 @@ Each sport has a venue out in the countryside, with a host:
     - Toys has a train table, a rocking horse, block towers and kites on the ceiling, and Books has bookcases across the room and a reading corner.
     - Shirts has rails, a round stage of dress forms and fitting rooms, and Jeans has a brick wall, a workbench of folded jeans and pipe shelving.
     - The food court has tiled kitchens with menu boards and big pictures of pizza, tacos and noodles, and a printed map by the doors and at each end of the upper level shows every shop.
+    - The upper level has striped awnings over its shop windows, a carpet down each walkway and big posters over the front doors.
     - Gifts has lit glass cabinets and round gift tables, Phones has long tables of lit phones under printed advertisements and walls of patterned cases, Sports has a hoop on a half court, bins of basketballs, soccer balls and volleyballs, running shoes and team shirts, and Hats has hat walls and hat trees.
   - The City Ice Rink, the Bus Terminal and the Canal Bridge have been rebuilt outside.
     - The Ice Rink is one sheet of ice with its painted lines and blue-topped boards, under an arched roof on white trusses hung with lights, beside a stand of benches and a wooden skate hut with green shutters.
