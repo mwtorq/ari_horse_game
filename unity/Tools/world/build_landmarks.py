@@ -19,7 +19,7 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
                    **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
@@ -12397,24 +12397,36 @@ def print_ball(m, x, y, z, r, kind, seed=0, sides=14):
              for t in (math.pi * (k + 0.35) / (n + 0.7 - 1) if k else 0.12 for k in range(n))]
     _rings(m, "t_sportball", loops)
     turn = Matrix.Rotation(seed * 1.9, 3, 'X') @ Matrix.Rotation(seed * 2.3, 3, 'Z') @ Matrix.Rotation(0.3 + seed * 0.7, 3, 'Y')
-    BALLS.append((CUR_LM[0], Vector((x, y, z)), turn, r, ((kind * 256 + 128) / 2048, 1038 / 2048)))
+    BALLS.append((CUR_LM[0], Vector((x, y, z)), turn, r, ((kind * 256 + 128) / 2048, 1038 / 2048), "t_sportball"))
+
+
+def planet(m, x, y, z, r, kind, turn=0.0, sides=28):
+    """A round planet with its own face (B1708): 0 Sun, 1 Mercury, 2 Venus, 3 Earth, 4 Moon, 5 Mars, 6 Jupiter, 7 Saturn."""
+    n = sides // 2
+    loops = [[(x + r * math.sin(t) * math.cos(a), y + r * math.sin(t) * math.sin(a), z - r * math.cos(t)) for a in (2 * math.pi * i / sides for i in range(sides))]
+             for t in (math.pi * (k + 0.2) / (n - 0.6) for k in range(n))]
+    _rings(m, "t_science", loops)
+    BALLS.append((CUR_LM[0], Vector((x, y, z)), Matrix.Rotation(turn, 3, 'Z'), r, ((kind * 256 + 128) / 2048, 1028 / 2048), "t_science"))
 
 
 def fix_balls(ob):
-    """UVs for print_ball(): each side of a ball takes the picture of the ball seen straight on, turned its own way."""
+    """UVs for print_ball() and planet(): each side of a ball takes its picture seen straight on, turned its own way."""
     me = ob.data
-    mine = [q for q in BALLS if q[0] == ob.name]
-    ids = [i for i, mm in enumerate(me.materials) if mm and mm.name == "t_sportball"]
-    if not mine or not ids:
-        return
-    uvl = me.uv_layers.active.data
-    for p in me.polygons:
-        if p.material_index != ids[0]:
+    uvl = me.uv_layers.active.data if me.uv_layers.active else None
+    for mat in ("t_sportball", "t_science"):
+        mine = [q for q in BALLS if q[0] == ob.name and q[5] == mat]
+        ids = [i for i, mm in enumerate(me.materials) if mm and mm.name == mat]
+        if not mine or not ids:
             continue
-        _, c, turn, r, (u, v) = min(mine, key=lambda q: (q[1] - p.center).length)
-        for li in p.loop_indices:
-            w = turn @ (me.vertices[me.loops[li].vertex_index].co - c)
-            uvl[li].uv = (u + w.x / r * 0.96 * 128 / 2048, 1 - (v - w.z / r * 0.96 * 128 / 2048))
+        for p in me.polygons:
+            if p.material_index != ids[0]:
+                continue
+            _, c, turn, r, (u, v), _ = min(mine, key=lambda q: (q[1] - p.center).length)
+            if (p.center - c).length > r * 1.05:                             # a flat picture of the same material
+                continue
+            for li in p.loop_indices:
+                w = turn @ (me.vertices[me.loops[li].vertex_index].co - c)
+                uvl[li].uv = (u + w.x / r * 0.96 * 128 / 2048, 1 - (v - w.z / r * 0.96 * 128 / 2048))
 
 
 def sneaker(m, x, y, z, yaw, mat, stripe="t_white"):
@@ -14224,11 +14236,14 @@ def lm_science_in(m):
     for x in (-15.0, -5.0, 5.0, 15.0):                             # industrial pendants over the wing
         pendant(m, x, 10.0, 9.5, drop=3.0, shade="t_iron")
     # a bright gallery: white walls over a blue dado, and pale tiles with blue grout in the wing
-    tile_floor(m, x0, x1, yj + 0.1, y1, 0.02, step=1.0, mat="t_white", grout="t_wall_blue")
+    m.box("t_scifloor", ((x0 + x1) / 2, (yj + 0.1 + y1) / 2, 0.012), (x1 - x0, y1 - yj - 0.1, 0.024))      # B1708: speckled slate-blue rubber
+    SC = lambda t, b_: (0, t / 2048, 1, b_ / 2048)
+    sheet(m, "t_science", x1 - 0.05, 8.0, 5.55, 15.4, 15.4 * 900 / 2048, SC(0, 900), axis='y', sgn=-1, frame="t_steel", rim=0.12)     # the end walls: the solar system, and the Earth cut open
+    sheet(m, "t_science", x0 + 0.05, 8.0, 5.55, 15.4, 15.4 * 892 / 2048, SC(1156, 2048), axis='y', sgn=1, frame="t_steel", rim=0.12)
     m.box("t_blue", (0, y1 - 0.03, 0.6), (x1 - x0, 0.04, 1.2))
     for sx in (-1, 1):
         m.box("t_blue", (sx * (x1 - 0.03), (yj + y1) / 2, 0.6), (0.04, y1 - yj, 1.2))
-    m.box("t_blue", (0, y1 - 0.06, 7.6), (14.0, 0.06, 1.2))                   # the gallery's name band
+    m.box("t_blue", (0, y1 - 0.06, 7.6), (x1 - x0, 0.06, 1.2))                   # the gallery's name band
     text(m, "HOW THINGS WORK", 0, y1 - 0.1, 7.6, 0.7, "t_white", depth=0.03)
     for k in range(6):                                            # lit info panels along the back wall
         science_panel(m, -17.5 + k * 7.0, y1, 2.4, ("ATOMS", "MAGNETS", "LIGHT", "ORBITS", "WAVES", "GEARS")[k], -1)
@@ -14246,10 +14261,10 @@ def lm_science_in(m):
                 rod(m, "t_steel", (hx, hy, hz), (-12.0 + math.cos(a + 0.45 + s) * 0.7, 5.0 + math.sin(a + 0.45 + s) * 0.7, hz + 0.22), 0.045, sides=8)
             rod(m, ("g_gold", "t_green")[(q + (s > 0)) % 2], (hx, hy, hz), (-12.0, 5.0, hz), 0.035, sides=8)
     m.cyl("t_iron", (-12.0, 5.0, 0.0), 1.2, 0.3, sides=16)
-    for k, (r, mt) in enumerate(((1.2, "g_orange"), (0.25, "t_stone"), (0.4, "g_gold"), (0.45, "t_blue"), (0.3, "t_red"), (0.9, "g_tan"))):
+    for k, (r, mt) in enumerate(((1.2, 0), (0.3, 1), (0.45, 2), (0.5, 3), (0.36, 5), (1.0, 7))):
         px = 4.0 + k * 2.6                                        # planets hung in a row
         m.cyl("t_iron", (px, 4.0, 6.2 + r), 0.01, 9.5 - 6.2 - r, sides=4)
-        ball(m, mt, px, 4.0, 6.2, r, sides=28 if r > 0.5 else 18)
+        planet(m, px, 4.0, 6.2, r, mt, 0.4 * k)
         if k == 5:                                                # Saturn's rings
             m.cyl("g_cream", (px, 4.0, 6.19), r * 1.9, 0.02, sides=40)
     m.box("t_wood", (x1 - 0.6, 6.0, 0.9), (0.8, 8.0, 1.8))                    # a wall of push-button experiments
@@ -14267,7 +14282,7 @@ def lm_science_in(m):
         kx = -20.5 + k * 3.2
         m.box("t_blue", (kx, 15.5, 0.5), (0.9, 0.6, 1.0))
         m.box("g_black", (kx, 15.32, 1.2), (0.8, 0.06, 0.55), rot=(math.radians(-25), 0, 0))
-        m.box("lamp_glass", (kx, 15.28, 1.2), (0.7, 0.02, 0.45), rot=(math.radians(-25), 0, 0))
+        photo(m, (kx, 15.28, 1.2), 0.7, 0.02, 0.45, (13, 9, 4, 11)[k], rot=(math.radians(-25), 0, 0))
     mx, my = -14.0, 6.0
     m.cyl("t_white", (mx, my, 0.0), 0.9, 0.8, sides=16)
     m.cyl("t_blue", (mx, my, 0.8), 0.92, 0.04, sides=16)
@@ -14289,12 +14304,12 @@ def lm_science_in(m):
             m.box("t_steel", (ux + e, 3.76, 0.8), (0.076, 0.1, 0.072))
     for k in range(6):
         bx_ = -22.0 + k * 2.6
-        m.box("t_white", (bx_, 8.0, 8.4), (0.06, 16.0, 1.0))
+        m.box("t_white", (bx_, 8.0, 9.12), (0.06, 16.0, 0.42))
         for e in (-7.5, 7.5):
-            m.beam("t_iron", (bx_, 8.0 + e, 8.9), (bx_, 8.0 + e, 9.5), 0.015)
+            m.beam("t_iron", (bx_, 8.0 + e, 9.3), (bx_, 8.0 + e, 9.5), 0.015)
     for (cx_, cy_, mt) in ((mx, my, "t_wall_blue"), (-19.0, 4.0, "g_orange")):
         m.box(mt, (cx_, cy_, 0.024), (2.8, 2.8, 0.006))
-        m.box("t_white", (cx_, cy_, 0.026), (2.5, 2.5, 0.006))
+        m.box("t_scifloor", (cx_, cy_, 0.027), (2.5, 2.5, 0.006))
     benches(m, -14.0, 11.0, 0.0, 1, gap=1.0)
     return 54, 46, 21.0
 
