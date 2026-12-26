@@ -945,7 +945,7 @@ def picture(m, x, y, z, w=1.2, h=0.9, axis='x', mat="t_canvas", frame="g_gold", 
 
 # B1452 (user's device photo, Dec 25: the museum's paintings were flat color blocks and its globe a ball of green
 # boxes): paintings and globes take their pictures from Textures/Town/town_art_diff.png (Tools/world/make_art_atlas.py):
-# twelve oil paintings (tiles 0-4 landscapes, 5-7 portraits, 8-9 seascapes, 10-11 still lifes) and a globe map.
+# twelve oil paintings (tiles 0-4 horses and fields, 5-7 portraits, 8-9 coast, 10 a cabin, 11 a horse) and a globe map.
 ART = []          # (model, canvas centre, axis, sgn, w, h, tile)
 GLOBES = []       # (model, centre, radius)
 ART_LAND, ART_PORT, ART_OTHER = (0, 1, 2, 3, 4), (5, 6, 7), (8, 9, 10, 11)

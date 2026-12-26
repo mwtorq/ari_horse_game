@@ -269,7 +269,7 @@ Each sport has a venue out in the countryside, with a host:
   - The aquarium's fish and sharks have rounded bodies, forked tails and fins, and lizards bask on rocks in the reptile house tanks.
   - The fish in the aquarium's tanks and ocean tunnel and in the zoo's night tank swim in small schools of one color, turning gently at varied speeds with a wag of the tail, while the sharks and the ray glide slowly overhead; they move only while you are near.
   - The chairs have turned legs, seat pads and slatted backs, and the tower lobbies have paintings between brass sconces above their panelling.
-  - The paintings in the museum, galleries, lobbies and halls are oil paintings: landscapes with clouds, hills, rivers and trees, seascapes with sailing ships, portraits in the old-master style and still lifes, with brush texture and an aged varnish, instead of flat color blocks.
+  - The paintings in the museum, galleries, lobbies and halls are oil paintings of the game's own world: its horses, a rider at the ranch, fields in fall, the coast and a mountain cabin, with portraits of townspeople against dark studio backdrops, in visible brushstrokes under an aged varnish.
   - No painting, rail, case or plant stands in a landmark doorway: the build checks every doorway and fails if anything blocks one.
   - The check covers the whole height of each opening, so a slab or frame hanging into the top of an arch fails it too, and the museum's fossil slab now hangs clear of its gallery arch.
   - Windows on the city's landmark buildings mirror the sky and a soft skyline by day, and glow warm at night.

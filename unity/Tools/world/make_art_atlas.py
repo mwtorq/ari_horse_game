@@ -1,17 +1,20 @@
 """Paintings and a globe map for the city landmarks (B1452): Assets/World/Art/Textures/Town/town_art_diff.png.
 
 The user's device photo (Dec 25, 2026, City Museum) showed the gallery paintings as flat color blocks and the
-globe as a blue ball with green boxes. This draws real-looking oil paintings instead, procedurally (nothing is
-copied from any artwork): landscapes, portraits, seascapes and still lifes, with soft light, atmospheric depth,
-brush texture, canvas weave and a warm varnish; plus an antique globe map with continents and a graticule.
+globe as a blue ball with green boxes. B1652: the drawn portraits and
+lollipop trees still looked like cartoons, so the paintings are now painted from scenes of the game itself. The
+twelve pictures in art_sources/ are crops of the build's own stills (our horses, fields, coast and townspeople;
+no outside artwork). Each is painted over: flat strokes that follow the forms (a Kuwahara filter), brush ridges lit
+from the upper left, a dark studio backdrop behind the portraits, canvas weave and a warm varnish.
 
 Atlas 2048 x 2048: rows 0-2 hold twelve 512 px paintings (tile = row * 4 + col; see TILES in build_landmarks.py),
 row 3 holds the globe map at x 0-1023 (equirectangular, with 64 px of wrap after it) and plain dark canvas after.
 
-Run: python3 -I unity/Tools/world/make_art_atlas.py   (needs numpy and pillow; deterministic)
+Run: python3 -I unity/Tools/world/make_art_atlas.py   (needs numpy, scipy and pillow; deterministic)
 """
 import os
 import numpy as np
+from scipy import ndimage as nd
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,10 +43,6 @@ def fbm(h, w, seed, oct=5, base=4, aniso=1.0):
     return out / tot
 
 
-def ridge(w, seed, base=6, oct=4):
-    return fbm(2, w, seed, oct=oct, base=base)[0]
-
-
 def C(*rgb):
     return np.array(rgb, np.float32) / 255.0
 
@@ -51,10 +50,6 @@ def C(*rgb):
 def lerp(a, b, t):
     t = np.asarray(t, np.float32)[..., None] if np.ndim(t) else t
     return a * (1 - t) + b * t
-
-
-def soft(x, edge=0.01):
-    return np.clip(0.5 + x / (2 * edge), 0, 1)
 
 
 def grid():
@@ -76,154 +71,79 @@ def finish(img, seed, warm=1.0):
     return np.clip(img, 0, 1)
 
 
-def landscape(seed):
+def paint(img, seed, r=4, ridge_k=0.16):
+    """Oil paint over a picture: each pixel takes the calmest neighboring patch (flat dabs with firm edges), then
+    bristle ridges run along the forms and catch the light."""
+    lum = img @ np.float32([0.3, 0.59, 0.11])
+    best, out = np.full(lum.shape, 1e9, np.float32), img.copy()
+    n = 2 * r + 1
+    mean = [nd.uniform_filter(img[..., c], n) for c in range(3)]
+    var = np.maximum(nd.uniform_filter(lum * lum, n) - nd.uniform_filter(lum, n) ** 2, 0)
+    for dy, dx in ((-r, -r), (-r, r), (r, -r), (r, r), (0, 0)):              # four patches with the pixel in a corner, one around it
+        v = nd.shift(var, (dy, dx), order=0, mode="nearest") + (1e-4 if (dy, dx) == (0, 0) else 0)
+        m = v < best
+        best = np.where(m, v, best)
+        for c in range(3):
+            out[..., c] = np.where(m, nd.shift(mean[c], (dy, dx), order=0, mode="nearest"), out[..., c])
+    # the direction of the forms, smoothed; bristle noise is dragged along it
+    l = nd.gaussian_filter(lum, 1.5)
+    gy, gx = np.gradient(l)
+    a, b, c = (nd.gaussian_filter(q, 7) for q in (gx * gx, gy * gy, gx * gy))
+    th = 0.5 * np.arctan2(2 * c, a - b) + np.pi / 2
+    vx, vy = np.cos(th), np.sin(th)
     rng = np.random.default_rng(seed)
+    noise = nd.gaussian_filter(rng.random(lum.shape).astype(np.float32), 0.7)
+    yy, xx = np.mgrid[0:lum.shape[0], 0:lum.shape[1]].astype(np.float32)
+    acc = np.zeros_like(noise)
+    for t in range(-10, 11, 2):
+        acc += nd.map_coordinates(noise, [yy + vy * t, xx + vx * t], order=1, mode="reflect")
+    acc = (acc - acc.mean()) / acc.std()
+    lit = nd.sobel(acc, 0) + nd.sobel(acc, 1)
+    return np.clip(out * (1 + ridge_k * 0.35 * np.clip(lit / lit.std(), -2.5, 2.5)[..., None]), 0, 1)
+
+
+def source(name):
+    im = Image.open(os.path.join(HERE, "art_sources", name + ".jpg")).convert("RGB").resize((T, T), Image.LANCZOS)
+    return np.asarray(im, np.float32) / 255.0
+
+
+def scene(name, seed):
+    """An outdoor painting: the greens calmed to earth colors, a warm sky and a gentle fall of light."""
+    img = source(name)
     yy, xx = grid()
-    hz = 0.52 + rng.uniform(-0.06, 0.06)
-    dusk = rng.random() < 0.35
-    top = C(70, 105, 160) if not dusk else C(80, 90, 140)
-    low = C(232, 220, 190) if not dusk else C(240, 180, 120)
-    img = lerp(top, low, np.clip(yy / hz, 0, 1) ** 1.6)
-    cl = fbm(T, T, seed, oct=5, base=3, aniso=2.2)
-    cm = soft(cl - 0.55 + 0.25 * (yy / hz), 0.08) * (yy < hz)
-    lit = np.clip(1.05 - 0.25 * (cl - 0.5), 0.8, 1.1)
-    ccol = lerp(C(250, 245, 232) if not dusk else C(250, 205, 160), C(150, 150, 165), np.clip(cl - 0.5, 0, 1) * 2)
-    img = lerp(img, ccol * lit[..., None], cm * 0.85)
-    xs = np.arange(T) / T
-    layers = [(hz - 0.10, 0.10, C(120, 135, 160), 0.6), (hz - 0.02, 0.08, C(95, 115, 110), 0.3),
-              (hz + 0.06, 0.07, C(80, 105, 60), 0.12), (hz + 0.16, 0.06, C(105, 120, 55), 0.0)]
-    for k, (h0, amp, col, haze) in enumerate(layers):
-        r = h0 + amp * (ridge(T, seed + 11 + k, base=4 + 2 * k) - 0.5) * 2
-        mask = soft(yy - r[None, :], 0.004)
-        shade = 0.85 + 0.3 * fbm(T, T, seed + 21 + k, oct=4, base=8)[..., None]
-        c = lerp(col, low, haze) * shade
-        img = lerp(img, c, mask)
-    # a river or path winding to the horizon
-    if rng.random() < 0.6:
-        cx = 0.5 + 0.25 * np.sin((yy - hz) * 9 + seed)
-        wdt = np.clip((yy - hz - 0.06) * 0.35, 0, 0.12)
-        m = soft(wdt - np.abs(xx - cx), 0.006) * (yy > hz + 0.06)
-        img = lerp(img, lerp(low, top, 0.35) * 1.05, m * 0.9)
-    # trees: dark rounded crowns with a lit side and trunks
-    for q in range(rng.integers(3, 8)):
-        tx, ty = rng.uniform(0.05, 0.95), rng.uniform(hz + 0.08, 0.9)
-        s = 0.04 + 0.12 * (ty - hz)
-        n = fbm(T, T, seed + 40 + q, oct=4, base=10)
-        d = np.sqrt(((xx - tx) / s) ** 2 + ((yy - (ty - s * 1.3)) / (s * 1.3)) ** 2)
-        crown = soft(1.0 - d + 0.35 * (n - 0.5), 0.05)
-        light = np.clip(0.6 + 0.8 * ((tx - xx) / s * 0.3 + (ty - s * 1.3 - yy) / s * 0.3), 0.4, 1.2)
-        img = lerp(img, C(45, 65, 35) * light[..., None], crown)
-        trunk = soft(s * 0.12 - np.abs(xx - tx), 0.002) * (yy > ty - s * 0.6) * (yy < ty)
-        img = lerp(img, C(55, 42, 30), trunk)
-    return finish(img, seed)
+    lum = (img @ np.float32([0.3, 0.59, 0.11]))[..., None]
+    green = np.clip((img[..., 1:2] - np.maximum(img[..., 0:1], img[..., 2:3])) * 5, 0, 1)
+    img = img * (1 - 0.42 * green) + lum * np.float32([0.98, 0.94, 0.62]) * 0.42 * green
+    blue = np.clip((img[..., 2:3] - img[..., 0:1]) * 3, 0, 1)
+    img = img * (1 - 0.45 * blue) + lum * np.float32([0.96, 0.99, 1.02]) * 0.45 * blue
+    img = lerp(img, C(250, 214, 158), 0.30 * np.clip(1 - yy * 1.7, 0, 1) * np.clip(lum[..., 0] * 1.3 - 0.35, 0, 1))
+    img = np.clip(img, 0, 1)
+    shade = nd.gaussian_filter(img @ np.float32([0.3, 0.59, 0.11]), 14)[..., None]
+    img = img * (1 + 0.9 * np.clip(0.32 - shade, 0, 1) / 0.32)                 # open up deep shade, as a painter would
+    img = np.clip(img, 0, 1) ** 1.08 * 0.95
+    return finish(paint(img, seed, r=2), seed)
 
 
-def seascape(seed):
-    rng = np.random.default_rng(seed)
+def portrait(name, seed):
+    """A sitter against a dark studio backdrop, lit from the upper left."""
+    img = source(name)
     yy, xx = grid()
-    hz = 0.5 + rng.uniform(-0.04, 0.05)
-    img = lerp(C(95, 125, 165), C(225, 215, 195), np.clip(yy / hz, 0, 1) ** 1.4)
-    cl = fbm(T, T, seed, oct=5, base=3, aniso=2.5)
-    img = lerp(img, C(245, 240, 228), soft(cl - 0.56, 0.1) * (yy < hz) * 0.8)
-    sea = lerp(C(110, 135, 140), C(35, 60, 75), np.clip((yy - hz) / (1 - hz), 0, 1))
-    wav = fbm(T, T, seed + 3, oct=5, base=10, aniso=6.0)
-    sea = sea * (0.85 + 0.35 * wav[..., None])
-    crest = soft(wav - 0.72, 0.03) * (yy > hz)
-    sea = lerp(sea, C(230, 230, 222), crest * 0.7)
-    img = np.where((yy > hz)[..., None], sea, img)
-    # a headland on one side
-    side = 1 if rng.random() < 0.5 else -1
-    r = hz - 0.12 * np.clip((xx - 0.5) * side * 2.2 - 0.2, 0, 1) - 0.03 * (ridge(T, seed + 5)[None, :] - 0.5)
-    land = soft(yy - r, 0.004) * (yy < hz + 0.004) * (((xx - 0.5) * side) > 0.05)
-    img = lerp(img, C(95, 100, 85) * (0.8 + 0.4 * fbm(T, T, seed + 6, base=12))[..., None], land)
-    # a sailing ship
-    sx, sy, s = rng.uniform(0.25, 0.7), hz + rng.uniform(0.03, 0.08), rng.uniform(0.06, 0.1)
-    hull = soft(s * 0.9 - np.abs(xx - sx), 0.003) * soft(s * 0.12 - np.abs(yy - sy), 0.003)
-    img = lerp(img, C(50, 38, 30), hull)
-    for k, (ox, hh) in enumerate(((-0.35, 1.6), (0.25, 2.0))):
-        mx = sx + ox * s
-        tri = (yy < sy - s * 0.12) & (yy > sy - s * hh) & (np.abs(xx - mx - s * 0.05) < (sy - yy) / (s * hh) * s * 0.0 + s * 0.42 * (1 - (sy - s * 0.12 - yy) / (s * hh)))
-        img = lerp(img, C(238, 230, 210) * 0.95, tri.astype(np.float32) * 0.95)
-        mast = soft(0.0016 - np.abs(xx - mx), 0.001) * (yy < sy) * (yy > sy - s * hh * 1.05)
-        img = lerp(img, C(50, 38, 30), mast)
-    return finish(img, seed)
-
-
-def portrait(seed):
-    rng = np.random.default_rng(seed)
-    yy, xx = grid()
-    bg = lerp(C(70, 55, 40), C(25, 20, 16), np.clip(np.sqrt((xx - 0.4) ** 2 + (yy - 0.35) ** 2) * 1.6, 0, 1))
-    img = bg * (0.9 + 0.2 * fbm(T, T, seed, base=5))[..., None]
-    coat = [C(30, 30, 35), C(70, 25, 25), C(30, 45, 60), C(55, 45, 30)][seed % 4]
-    sh = soft(0.42 - np.sqrt(((xx - 0.5) / 1.0) ** 2 + ((yy - 1.05) / 0.62) ** 2) * 0.42 / 0.42 * 1.0 + 0.0, 0.01)
-    shoulders = soft(1.0 - np.sqrt(((xx - 0.5) / 0.46) ** 2 + ((yy - 1.02) / 0.42) ** 2), 0.02)
-    lit = np.clip(1.1 - (xx - 0.3) * 0.8, 0.5, 1.2)
-    img = lerp(img, coat * lit[..., None] * (0.85 + 0.3 * fbm(T, T, seed + 2, base=14, aniso=0.5))[..., None], shoulders)
-    collar = soft(1.0 - np.sqrt(((xx - 0.5) / 0.12) ** 2 + ((yy - 0.66) / 0.05) ** 2), 0.05)
-    img = lerp(img, C(225, 218, 200) * lit[..., None], collar * (seed % 3 != 2))
-    neck = soft(0.055 - np.abs(xx - 0.5), 0.01) * (yy > 0.5) * (yy < 0.66)
-    skin = [C(225, 185, 150), C(205, 160, 125), C(180, 130, 95), C(150, 105, 75)][(seed // 2) % 4]
-    img = lerp(img, skin * 0.75, neck)
-    fx, fy, fw, fh = 0.5, 0.40, 0.13, 0.17
-    nx, ny = (xx - fx) / fw, (yy - fy) / fh
-    d2 = nx * nx + ny * ny
-    face = soft(1 - d2, 0.06)
-    nz = np.sqrt(np.clip(1 - d2, 0, 1))
-    light = np.clip(0.35 + 0.75 * (-nx * 0.55 - ny * 0.35 + nz * 0.75), 0.25, 1.15)
-    fc = skin * light[..., None]
-    for ex in (-0.38, 0.38):                                                 # eye sockets, eyes, brows
-        e = np.exp(-(((nx - ex) / 0.16) ** 2 + ((ny + 0.12) / 0.07) ** 2))
-        fc = fc * (1 - 0.35 * e[..., None])
-        pe = np.exp(-(((nx - ex) / 0.06) ** 2 + ((ny + 0.12) / 0.04) ** 2))
-        fc = lerp(fc, C(40, 30, 25), pe * 0.8)
-        br = np.exp(-(((nx - ex) / 0.2) ** 2 + ((ny + 0.32) / 0.04) ** 2))
-        fc = lerp(fc, C(60, 45, 35), br * 0.5)
-    nose = np.exp(-(((nx + 0.07) / 0.06) ** 2 + ((ny - 0.18) / 0.16) ** 2))
-    fc = fc * (1 - 0.25 * nose[..., None])
-    mouth = np.exp(-((nx / 0.25) ** 2 + ((ny - 0.5) / 0.035) ** 2))
-    fc = lerp(fc, C(140, 70, 60) * light[..., None], mouth * 0.6)
-    img = lerp(img, fc, face)
-    hair = [C(40, 28, 20), C(90, 60, 35), C(150, 140, 130), C(20, 18, 16)][(seed // 3) % 4]
-    hn = fbm(T, T, seed + 9, oct=4, base=16, aniso=0.3)
-    hm = soft(1 - np.sqrt((nx / 1.12) ** 2 + ((ny + 0.18) / 0.95) ** 2) + 0.15 * (hn - 0.5), 0.05)
-    hm = hm * np.clip(1 - face * soft(ny + 0.42, 0.05), 0, 1)
-    img = lerp(img, hair * (0.8 + 0.5 * hn)[..., None] * light.clip(0.6, 1.1)[..., None], hm)
-    return finish(img, seed, warm=1.5)
-
-
-def still_life(seed):
-    rng = np.random.default_rng(seed)
-    yy, xx = grid()
-    img = lerp(C(60, 50, 38), C(20, 17, 14), np.clip(np.sqrt((xx - 0.3) ** 2 + (yy - 0.3) ** 2) * 1.4, 0, 1))
-    tab = 0.66
-    tcol = C(95, 60, 35) * (0.8 + 0.4 * fbm(T, T, seed, base=6, aniso=5))[..., None]
-    img = np.where((yy > tab)[..., None], tcol * np.clip(1.2 - (yy - tab), 0.6, 1.2)[..., None], img)
-    cloth = soft(0.25 - np.abs(xx - 0.35 - 0.1 * (yy - tab)), 0.02) * (yy > tab - 0.02)
-    folds = 0.9 + 0.12 * np.sin(xx * 40 + fbm(T, T, seed + 1, base=6) * 6)
-    img = lerp(img, C(225, 220, 205) * folds[..., None], cloth)
-    # a vase: lathe profile, lit from the left
-    vx, vb, vh = 0.62, tab + 0.02, 0.42
-    t = np.clip((vb - yy) / vh, 0, 1)
-    prof = 0.06 + 0.07 * np.clip(np.sin(t * np.pi * 1.1), 0, 1) ** 1.5 - 0.03 * t
-    inside = (np.abs(xx - vx) < prof) & (yy < vb) & (yy > vb - vh)
-    nxx = np.clip((xx - vx) / np.maximum(prof, 1e-3), -1, 1)
-    vl = np.clip(0.3 + 0.9 * (-nxx * 0.6 + np.sqrt(1 - nxx ** 2) * 0.8), 0.2, 1.3)
-    vcol = [C(60, 90, 120), C(150, 80, 40), C(200, 190, 170)][seed % 3]
-    img = np.where(inside[..., None], vcol * vl[..., None], img)
-    spec = np.exp(-(((nxx + 0.45) / 0.12) ** 2)) * inside
-    img = lerp(img, C(255, 250, 240), spec * 0.6)
-    for q in range(rng.integers(4, 7)):                                     # fruit
-        fx_, r = rng.uniform(0.2, 0.5), rng.uniform(0.035, 0.06)
-        fy_ = tab + rng.uniform(0.01, 0.12) - r * 0.6
-        dx, dy = (xx - fx_) / r, (yy - fy_) / r
-        d2 = dx * dx + dy * dy
-        m = soft(1 - d2, 0.08)
-        nz = np.sqrt(np.clip(1 - d2, 0, 1))
-        l = np.clip(0.25 + 0.9 * (-dx * 0.5 - dy * 0.5 + nz * 0.7), 0.15, 1.3)
-        col = [C(170, 40, 30), C(220, 140, 40), C(130, 150, 50), C(90, 40, 80)][int(rng.integers(0, 4))]
-        img = lerp(img, col * l[..., None], m)
-        img = lerp(img, C(255, 245, 230), np.exp(-(((dx + 0.35) / 0.18) ** 2 + ((dy + 0.4) / 0.18) ** 2)) * m * 0.5)
-    return finish(img, seed, warm=1.3)
+    edge = np.median(source("06_scholar")[:, :10], axis=1)                  # the studio wall and floor, where no shoulder covers them
+    d = np.abs(img - edge[:, None, :]).max(axis=2)
+    sat = np.abs(img - np.median(edge[:150], axis=0)).max(axis=2)
+    mask = nd.binary_opening((d > 0.085) & (sat > 0.07), iterations=2)
+    lab, n = nd.label(mask)
+    if n > 1:
+        mask = lab == 1 + np.argmax(nd.sum(mask, lab, range(1, n + 1)))
+    pad = np.pad(mask, ((0, 1), (0, 0)), constant_values=True)
+    mask = nd.binary_fill_holes(nd.binary_closing(pad, iterations=3, border_value=0) | pad)[:-1]
+    soft_m = nd.gaussian_filter(mask.astype(np.float32), 1.6)
+    soft_m = np.clip(soft_m * 2 - 1, 0, 1)
+    glow = np.exp(-(((xx - 0.42) / 0.42) ** 2 + ((yy - 0.42) / 0.45) ** 2))
+    back = lerp(C(24, 18, 13), C(112, 84, 54), glow * 0.75) * (0.8 + 0.4 * fbm(T, T, seed + 3, oct=4, base=5))[..., None]
+    light = np.clip(1.16 - 0.55 * np.clip((xx - 0.40) * 1.7, 0, 1) - 0.65 * np.clip(yy - 0.62, 0, 1) * 1.5, 0.3, 1.2)
+    fig = np.clip(img, 0, 1) ** 1.12 * light[..., None] * np.float32([1.04, 0.97, 0.86])
+    return finish(paint(lerp(back, fig, soft_m), seed, r=2, ridge_k=0.12), seed, warm=1.2)
 
 
 def globe_map(w=1024, h=512, seed=1398):
@@ -251,19 +171,18 @@ def globe_map(w=1024, h=512, seed=1398):
     return np.clip(img, 0, 1)
 
 
-TILES = [("land", 3), ("land", 17), ("land", 29), ("land", 41), ("land", 53),
-         ("port", 2), ("port", 5), ("port", 11),
-         ("sea", 7), ("sea", 19),
-         ("still", 4), ("still", 9)]
+TILES = [("land", "00_gray_horse"), ("land", "01_paint_rider"), ("land", "02_autumn"), ("land", "03_wild_herd"),
+         ("land", "04_chestnut"), ("port", "05_dean"), ("port", "06_scholar"), ("port", "07_founder"),
+         ("land", "08_coast"), ("land", "09_mountain"), ("land", "10_cabin"), ("land", "11_halter")]
 
 
 def main():
     atlas = np.zeros((2048, 2048, 3), np.float32)
     atlas[:] = C(40, 33, 26)
-    fns = {"land": landscape, "sea": seascape, "port": portrait, "still": still_life}
-    for i, (k, s) in enumerate(TILES):
+    fns = {"land": scene, "port": portrait}
+    for i, (k, name) in enumerate(TILES):
         r, c = divmod(i, 4)
-        atlas[r * T:(r + 1) * T, c * T:(c + 1) * T] = fns[k](s)
+        atlas[r * T:(r + 1) * T, c * T:(c + 1) * T] = fns[k](name, 11 + i)
     g = np.roll(globe_map(), 665, axis=1)                                  # a continent toward the visitor
     atlas[1536:2048, 0:1024] = g
     atlas[1536:2048, 1024:1088] = g[:, :64]
