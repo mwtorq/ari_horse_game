@@ -411,7 +411,7 @@ namespace People.EditorTools
             var depth = at.Select(p => p.y).OrderBy(y => y).ToArray();
             float back = depth[depth.Length / 2] + 0.05f;
             // It reaches 6 mm under the lapels, and less toward the bottom of the V, where they are narrow and close to it.
-            float Under(float z) => 0.006f - 0.010f * Mathf.Clamp(1f - (z - v.low - 0.012f) / 0.06f, 0f, 1f);
+            float Under(float z) => 0.006f - 0.012f * Mathf.Clamp(1f - (z - v.low - 0.012f) / 0.09f, 0f, 1f);
             var inside = new Func<Vector3, float>[]
             {
                 p => p.x - (v.left[0] * p.z + v.left[1]) + Under(p.z),

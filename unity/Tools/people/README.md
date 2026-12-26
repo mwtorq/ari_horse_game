@@ -28,6 +28,8 @@ Always run Python with `-I`: MPFB ships a `types.py` that hides the standard lib
 P=unity/Assets/People
 for s in f m; do python3 -I unity/Tools/people/build_player.py -- $s <mpfb2>/src/mpfb <mh_data> build/people; done
 cp build/people/Models/Rider_*.fbx $P/Art/Models/
+python3 -I unity/Tools/people/make_tee.py $P                    # needs bpy: the tees' ribbing, hems, seams and folds (B1640)
+python3 -I unity/Tools/people/make_horse_prints.py unity/Assets  # needs bpy: the horses on the tee and the sweater
 python3 -I unity/Tools/people/make_textures.py build/people <mh_data> $P
 python3 -I unity/Tools/people/build_townsfolk.py -- <mpfb2>/src/mpfb <mh_data> $P
 python3 -I unity/Tools/people/build_merfolk.py -- <mpfb2>/src/mpfb <mh_data> $P

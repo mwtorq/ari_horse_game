@@ -10,7 +10,6 @@ import json, os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import horse_prints as hp
 
 BUILD, MH, PEOPLE = sys.argv[1], sys.argv[2], sys.argv[3]
 TEX = os.path.join(PEOPLE, 'Art', 'Textures'); os.makedirs(TEX, exist_ok=True)
@@ -90,26 +89,6 @@ def plaid(w, h, kind, periods=22):
     return out.astype(np.float32)
 
 
-def add_print(arr, region, poly, rgb, scale=0.9, knit=None):
-    if not region: return arr
-    h, w = arr.shape[:2]
-    u0, v0, u1, v1 = region[:4]
-    x0, x1 = int(u0 * w), int(u1 * w); y0, y1 = int((1 - v1) * h), int((1 - v0) * h)
-    size = int(min(x1 - x0, y1 - y0) * scale)
-    if size < 8: return arr
-    m = np.asarray(hp.draw(poly, size, (255, 255, 255, 255)).split()[3], np.float32) / 255
-    if region[5] < 0: m = m[::-1]
-    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2 - int(size * 0.05)
-    xs, ys = cx - size // 2, cy - size // 2
-    sl = arr[ys:ys + size, xs:xs + size]
-    m = m[:sl.shape[0], :sl.shape[1]]
-    col = np.array(rgb, np.float32)[None, None]
-    if knit is not None:
-        col = col * knit[ys:ys + size, xs:xs + size][:m.shape[0], :m.shape[1], None]
-    sl[:] = sl * (1 - m[..., None]) + col * m[..., None]
-    return arr
-
-
 def paint_nails(im, tris):
     """Nail beds a touch lighter and pinker than the fingertip skin, with a fine darker edge (hands pass, Dec 23)."""
     if not tris:
@@ -176,17 +155,17 @@ for tag in ('F', 'M'):
     for kind, mname in (('red', 'M_Shirt_RedPlaid'), ('blue', 'M_Shirt_BluePlaid')):
         arr = plaid(w, h, kind, 22 if tag == 'F' else 34) * sh[..., None]
         mats[mname] = {'base': save_rgb(arr, f'{P}{mname[2:]}_col.jpg'), 'normal': nrm(f'Shirt_Button{tag}'), 'smoothness': 0.18}
-    tee = fit(load(src[f'Shirt_Tee{tag}']['diffuseTexture']).convert('RGB'), 1024)
-    arr = tint(shading(tee, blur=2, mean_to=0.95), [0.93, 0.91, 0.86])
-    mats['M_Shirt_HorseTee'] = {'base': save_rgb(arr, f'{P}Shirt_HorseTee_col.jpg'), 'smoothness': 0.15}
+    # the free tee is one flat color; its ribbing, hems and folds are ours (make_tee.py, which also makes the normal map)
+    sh = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', f'tee_{tag}.png')), np.float32) / 204
+    arr = tint(sh, [0.88, 0.86, 0.81])
+    mats['M_Shirt_HorseTee'] = {'base': save_rgb(arr, f'{P}Shirt_HorseTee_col.jpg'), 'normal': f'{P}Neutral_Tee_nor.png', 'smoothness': 0.15}
     sw = fit(load(src[f'Shirt_Sweater{tag}']['diffuseTexture']).convert('RGB'), 1024)
     knit = shading(sw, 0, 1.0)
     arr = tint(knit, [0.6, 0.47, 0.33])
     mats['M_Shirt_HorseSweater'] = {'base': save_rgb(arr, f'{P}Shirt_HorseSweater_col.jpg'), 'smoothness': 0.1}
-    mats['M_Print_RearingHorse'] = {'base': save_png(hp.draw(hp.REARING, 512, (84, 54, 31, 255), scale=0.92), 'Print_RearingHorse_col.png'),
-                                    'alphaClip': 0.5, 'smoothness': 0.1}
-    mats['M_Print_HorseHead'] = {'base': save_png(hp.draw(hp.HEAD, 512, (232, 220, 192, 255), scale=0.9), 'Print_HorseHead_col.png'),
-                                 'alphaClip': 0.5, 'smoothness': 0.05}
+    # the horses on the tee and the sweater: make_horse_prints.py
+    mats['M_Print_RearingHorse'] = {'base': 'Print_RearingHorse_col.png', 'alphaClip': 0.5, 'smoothness': 0.1}
+    mats['M_Print_HorseHead'] = {'base': 'Print_HorseHead_col.png', 'alphaClip': 0.5, 'smoothness': 0.05}
     # pants
     j = fit(load(src[f'Pants_Jeans{tag}']['diffuseTexture']).convert('RGB'), 1024)
     mats['M_Pants_Jeans'] = {'base': save_rgb(np.asarray(j, np.float32) / 255, f'{P}Pants_Jeans_col.jpg'), 'normal': nrm(f'Pants_Jeans{tag}'), 'smoothness': 0.2}
