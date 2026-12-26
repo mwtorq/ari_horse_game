@@ -211,6 +211,10 @@ namespace World.EditorTools
             { "t_litglass_red", new Spec(null, null, C(0.66f, 0.13f, 0.13f), 0.5f) },
             { "t_litglass_gold", new Spec(null, null, C(0.86f, 0.62f, 0.22f), 0.5f) },
             { "t_litglass_green", new Spec(null, null, C(0.20f, 0.46f, 0.26f), 0.5f) },
+            // B1535: a mown lawn and its darker mowing stripe, from Tools/world/make_lawn.py
+            { "t_lawn", new Spec(Tex + "town_lawn_diff.jpg", null, C(1f, 1f, 1f), 0.03f) },
+            { "t_lawn_dark", new Spec(Tex + "town_lawn_diff.jpg", null, C(0.80f, 0.84f, 0.80f), 0.03f) },
+            { "t_savanna", new Spec(Tex + "town_savanna_diff.jpg", null, C(1f, 1f, 1f), 0.03f) },   // B1545: sun-dried grass of the zoo's big yards
             { "t_beam_dark", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.34f, 0.26f, 0.21f), 0.1f) },   // B1512: oiled old timber
             // B1512: lantern paper and lit paper windows of the Lantern District, drawn unlit so they glow
             { "t_litglass_paper", new Spec(null, null, C(1f, 0.76f, 0.42f), 0.1f) },
@@ -229,6 +233,14 @@ namespace World.EditorTools
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
             { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.56f, 0.43f, 0.34f), 0.04f) },   // the Bison Ranch herd (B1117)
             { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.46f, 0.33f, 0.23f), 0.02f) },  // its shaggy front fur
+            { "b_zebra", new Spec(Tex + "zebra_coat_diff.jpg", null, C(1f, 1f, 1f), 0.04f) },      // the City Zoo's animals (B1545)
+            { "b_slate", new Spec(null, null, C(0.09f, 0.10f, 0.13f), 0.18f) },
+            { "b_feather", new Spec(null, null, C(0.90f, 0.88f, 0.83f), 0.10f) },
+            { "b_flamingo", new Spec(null, null, C(0.94f, 0.55f, 0.50f), 0.08f) },
+            { "b_flamingo_deep", new Spec(null, null, C(0.88f, 0.36f, 0.33f), 0.08f) },
+            { "b_macaw_red", new Spec(null, null, C(0.74f, 0.08f, 0.07f), 0.12f) },
+            { "b_macaw_blue", new Spec(null, null, C(0.07f, 0.25f, 0.62f), 0.14f) },
+            { "b_macaw_gold", new Spec(null, null, C(0.95f, 0.66f, 0.10f), 0.12f) },
             { "b_horn", new Spec(null, null, C(0.04f, 0.035f, 0.03f), 0.35f) },
             { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.52f, 0.38f, 0.26f), 0.05f) },   // hair cards hanging off its front
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
@@ -269,8 +281,9 @@ namespace World.EditorTools
         static readonly Dictionary<string, float[]> ModelLamps = new Dictionary<string, float[]>();
         static readonly HashSet<string> ShadowLampModels = new HashSet<string>();    // halls whose first lamp casts shadows (B1038)
         // B1427: tanks whose fish swim (landmarks.json "swimFlat" = min x, y, z, max x, y, z, count, kind, size per tank)
+        static readonly Dictionary<string, float[]> ModelCars = new Dictionary<string, float[]>();
         static readonly Dictionary<string, float[]> ModelSwim = new Dictionary<string, float[]>();
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; }
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] carsFlat; public float[] animalsFlat; public float[] treesFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -394,6 +407,8 @@ namespace World.EditorTools
             ModelLamps.Clear();
             ShadowLampModels.Clear();
             ModelSwim.Clear();
+            ModelCars.Clear();
+            ModelAnimals.Clear();
             string lmJson = Path.GetFullPath(Data + "/landmarks.json");
             if (File.Exists(lmJson))
                 foreach (var lm in JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
@@ -401,6 +416,8 @@ namespace World.EditorTools
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
                     if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
                     if (lm.swimFlat != null && lm.swimFlat.Length >= 9) ModelSwim[lm.m] = lm.swimFlat;
+                    if (lm.carsFlat != null && lm.carsFlat.Length >= 5) ModelCars[lm.m] = lm.carsFlat;
+                    if (lm.animalsFlat != null && lm.animalsFlat.Length >= 6) ModelAnimals[lm.m] = lm.animalsFlat;
                 }
 
             var parent = new GameObject("Places").transform;
@@ -425,14 +442,11 @@ namespace World.EditorTools
                 {
                     // B1117: the skinned bison grazes (WorldGraze); it has no mesh filter for AddColliders, so one
                     // body box keeps riders from passing through it.
-                    inst.AddComponent<WorldGraze>();
-                    var body = inst.AddComponent<BoxCollider>();
-                    body.center = new Vector3(0f, 0.95f, 0f);
-                    body.size = new Vector3(1.0f, 1.6f, 2.2f);
+                    AddGrazer(inst, new Vector3(1.0f, 1.6f, 2.2f));
                 }
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
                     if (r.GetComponentInParent<WorldSpin>() == null && r.GetComponentInParent<CampfireFlames>() == null && r.GetComponentInParent<WorldGraze>() == null
-                        && r.GetComponentInParent<TankSwimmers>() == null)
+                        && r.GetComponentInParent<TankSwimmers>() == null && r.GetComponentInParent<ZooAnimals>() == null)
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
                 placed++;
             }
@@ -1046,6 +1060,190 @@ namespace World.EditorTools
             return m;
         }
 
+        // B1533: landmarks.json "carsFlat" lists parked cars (x, y, z, yaw, index into CarModels), the same order as
+        // CAR_MODELS in Tools/world/build_landmarks.py.
+        static readonly string[] CarModels = { "VehCar_silver", "VehCar_navy", "VehCar_white", "VehTruck_gray", "VehCar_black",
+            "VehCar_maroon", "VehCar_tan", "VehTruck_white", "VehCar_sage", "VehTruck_red", "VehTruck_forest" };
+
+        /// <summary>B1533: the game's own SUVs and pickups in a landmark's parking bays. Up close the full model shows, from
+        /// about 14 m a light copy (Tools/world/build_vehicle_lods.py), and past about 50 m nothing.</summary>
+        static void AddCars(GameObject inst, string model)
+        {
+            if (!ModelCars.TryGetValue(model, out var cars)) return;
+            var holder = new GameObject("ParkedCars").transform;
+            holder.SetParent(inst.transform, false);
+            int n = 0;
+            for (int i = 0; i + 4 < cars.Length; i += 5)
+            {
+                string kind = CarModels[Mathf.Clamp((int)cars[i + 4], 0, CarModels.Length - 1)];
+                var full = PrefabFor(kind);
+                var low = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "/Models/Vehicles/" + (kind.StartsWith("VehCar") ? "CarLow" : "TruckLow") + ".fbx");
+                if (full == null || low == null) { Debug.LogWarning("[World] parked car model missing: " + kind); continue; }
+                var car = new GameObject(kind);
+                car.transform.SetParent(holder, false);
+                car.transform.localPosition = new Vector3(cars[i], cars[i + 1], cars[i + 2]);
+                car.transform.localRotation = Quaternion.Euler(0f, cars[i + 3], 0f);
+                var near = (GameObject)PrefabUtility.InstantiatePrefab(full, car.transform);
+                var far = (GameObject)PrefabUtility.InstantiatePrefab(low, car.transform);
+                var nearR = near.GetComponentsInChildren<Renderer>(true);
+                var farR = far.GetComponentsInChildren<Renderer>(true);
+                var paints = nearR.SelectMany(r => r.sharedMaterials).Where(m => m != null).ToArray();
+                foreach (var r in farR)
+                {
+                    var shared = r.sharedMaterials;
+                    for (int k = 0; k < shared.Length; k++)
+                    {
+                        // the light copy keeps the model's own names ("Car_Body"); the painted ones end "..._Car_Body_navy"
+                        string own = shared[k] != null ? "_" + shared[k].name.Split(' ')[0] : null;
+                        var pm = own == null ? null : paints.FirstOrDefault(m => (m.name + "_").Contains(own + "_"));
+                        if (pm != null) shared[k] = pm;
+                    }
+                    r.sharedMaterials = shared;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                var lods = car.AddComponent<LODGroup>();
+                lods.fadeMode = LODFadeMode.None;
+                lods.SetLODs(new[] { new LOD(0.28f, nearR), new LOD(0.08f, farR) });
+                lods.RecalculateBounds();
+                var box = car.AddComponent<BoxCollider>();
+                box.center = new Vector3(0f, 0.9f, 0f);
+                box.size = new Vector3(1.9f, 1.6f, 4.6f);
+                n++;
+            }
+            Debug.Log($"[World] parked cars in {model}: {n}");
+        }
+
+        /// <summary>A grazing animal of the world: WorldGraze plays its clip, and since it has no mesh filter for
+        /// AddColliders, one body box keeps riders from passing through it (B1117).</summary>
+        static void AddGrazer(GameObject inst, Vector3 size)
+        {
+            inst.AddComponent<WorldGraze>();
+            var body = inst.AddComponent<BoxCollider>();
+            body.center = new Vector3(0f, size.y / 2f + 0.15f, 0f);
+            body.size = size;
+        }
+
+        // B1545: landmarks.json "animalsFlat" lists a landmark's animals (x, y, z, yaw, ZooAnimals.Kind, roam in meters).
+        static readonly Dictionary<string, float[]> ModelAnimals = new Dictionary<string, float[]>();
+
+        /// <summary>B1545: the City Zoo's animals. Zebras and bison are their own grazing models; the birds are put together
+        /// from the parts in ZooBirds.fbx and moved by World.ZooAnimals. Small ones are drawn only up to a fair distance.</summary>
+        static void AddAnimals(GameObject inst, string model)
+        {
+            if (!ModelAnimals.TryGetValue(model, out var list)) return;
+            var proto = PrefabFor("ZooBirds");
+            var parts = new Dictionary<string, GameObject>();
+            if (proto != null)
+                foreach (var r in proto.GetComponentsInChildren<MeshRenderer>(true)) parts[r.name] = r.gameObject;
+            var holder = new GameObject("ZooBirds");
+            holder.transform.SetParent(inst.transform, false);
+            var birds = new List<Transform>(); var kinds = new List<ZooAnimals.Kind>(); var homes = new List<Vector3>();
+            var roam = new List<float>(); var partA = new List<Transform>(); var partB = new List<Transform>();
+            Transform Part(string name, Transform under, Vector3 at)
+            {
+                if (!parts.TryGetValue(name, out var src)) { Debug.LogWarning("[World] zoo bird part missing: " + name); return null; }
+                var go = UnityEngine.Object.Instantiate(src, under);
+                go.name = name;
+                go.transform.localPosition = at;
+                go.transform.localRotation = Quaternion.identity;
+                return go.transform;
+            }
+            int herd = 0;
+            for (int i = 0; i + 5 < list.Length; i += 6)
+            {
+                var at = new Vector3(list[i], list[i + 1], list[i + 2]);
+                var turn = Quaternion.Euler(0f, list[i + 3], 0f);
+                var kind = (ZooAnimals.Kind)(int)list[i + 4];
+                if (kind == ZooAnimals.Kind.Zebra || kind == ZooAnimals.Kind.Bison)
+                {
+                    var src = PrefabFor(kind.ToString());
+                    if (src == null) continue;
+                    var spot = new GameObject(kind.ToString()).transform;
+                    spot.SetParent(inst.transform, false);
+                    spot.localPosition = at;
+                    spot.localRotation = turn;
+                    var beast = (GameObject)PrefabUtility.InstantiatePrefab(src, spot);
+                    beast.transform.localPosition = Vector3.zero;
+                    AddGrazer(beast, kind == ZooAnimals.Kind.Bison ? new Vector3(1.0f, 1.6f, 2.2f) : new Vector3(0.7f, 1.2f, 1.9f));
+                    Cull(spot.gameObject, 0.012f);
+                    herd++;
+                    continue;
+                }
+                var bird = new GameObject(kind.ToString()).transform;
+                bird.SetParent(holder.transform, false);
+                bird.localPosition = at;
+                bird.localRotation = turn;
+                string body = kind == ZooAnimals.Kind.PenguinWalk || kind == ZooAnimals.Kind.PenguinSwim ? "Penguin" : kind.ToString();
+                if (Part(body, bird, Vector3.zero) == null) { UnityEngine.Object.DestroyImmediate(bird.gameObject); continue; }
+                Transform a = null, b = null;
+                if (kind == ZooAnimals.Kind.Flamingo || kind == ZooAnimals.Kind.FlamingoFeed)
+                    a = Part(kind + "Neck", bird, new Vector3(0f, 0.88f, 0.17f));                      // where the neck joins the body
+                else if (kind == ZooAnimals.Kind.MacawRedFly || kind == ZooAnimals.Kind.MacawBlueFly)
+                {
+                    string wing = kind == ZooAnimals.Kind.MacawRedFly ? "MacawRedWing" : "MacawBlueWing";
+                    // the model reaches out along Blender +x, Unity -x; the other wing is its mirror image
+                    a = Pivot("Left", bird, new Vector3(-0.04f, 0.03f, 0.06f));
+                    b = Pivot("Right", bird, new Vector3(0.04f, 0.03f, 0.06f));
+                    Part(wing, a, Vector3.zero);
+                    var mirror = Part(wing, b, Vector3.zero);
+                    if (mirror != null) mirror.localScale = Vector3.Scale(mirror.localScale, new Vector3(-1f, 1f, 1f));
+                }
+                if (kind == ZooAnimals.Kind.PenguinSwim) bird.localPosition = at + new Vector3(0f, 0f, list[i + 5]);
+                else if (kind >= ZooAnimals.Kind.MacawRedFly) bird.localPosition = at + new Vector3(0f, 0f, list[i + 5]);
+                if (kind == ZooAnimals.Kind.PenguinSwim) bird.localRotation = Quaternion.Euler(0f, 90f, 0f) * Quaternion.Euler(80f, 0f, 0f);
+                else if (kind >= ZooAnimals.Kind.MacawRedFly) bird.localRotation = Quaternion.Euler(0f, 90f, 0f);
+                foreach (var r in bird.GetComponentsInChildren<MeshRenderer>(true))
+                    r.shadowCastingMode = kind >= ZooAnimals.Kind.MacawRed || kind == ZooAnimals.Kind.PenguinSwim
+                        ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
+                Cull(bird.gameObject, 0.01f);
+                birds.Add(bird); kinds.Add(kind); homes.Add(at); roam.Add(list[i + 5]); partA.Add(a); partB.Add(b);
+            }
+            var zoo = holder.AddComponent<ZooAnimals>();
+            zoo.birds = birds.ToArray(); zoo.kinds = kinds.ToArray(); zoo.homes = homes.ToArray(); zoo.roam = roam.ToArray();
+            zoo.partA = partA.ToArray(); zoo.partB = partB.ToArray();
+            Debug.Log($"[World] animals in {model}: {herd} grazing, {birds.Count} birds");
+        }
+
+        static Transform Pivot(string name, Transform under, Vector3 at)
+        {
+            var t = new GameObject(name).transform;
+            t.SetParent(under, false);
+            t.localPosition = at;
+            return t;
+        }
+
+        /// <summary>Draws the object only while it is taller than the given share of the screen.</summary>
+        static void Cull(GameObject go, float share)
+        {
+            var lods = go.AddComponent<LODGroup>();
+            lods.fadeMode = LODFadeMode.None;
+            lods.SetLODs(new[] { new LOD(share, go.GetComponentsInChildren<Renderer>(true)) });
+            lods.RecalculateBounds();
+        }
+
+        /// <summary>B1545: real terrain trees that belong to a landmark (landmarks.json "treesFlat": x, z, kind, scale, yaw in
+        /// the model's own space), as world.json tree entries (x, z, kind, scale, yaw) for WorldBuilder to plant.</summary>
+        public static List<float> LandmarkTrees()
+        {
+            var o = new List<float>();
+            string lmJson = Path.GetFullPath(Data + "/landmarks.json"), json = Path.GetFullPath(Data + "/props.json");
+            if (!File.Exists(lmJson) || !File.Exists(json)) return o;
+            var sets = (JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
+                .Where(l => l.treesFlat != null && l.treesFlat.Length >= 5).ToDictionary(l => l.m, l => l.treesFlat);
+            if (sets.Count == 0) return o;
+            foreach (var p in JsonUtility.FromJson<PropFile>(File.ReadAllText(json)).props)
+            {
+                if (!sets.TryGetValue(p.m, out var t)) continue;
+                var turn = Quaternion.Euler(0f, p.r, 0f);
+                for (int i = 0; i + 4 < t.Length; i += 5)
+                {
+                    var at = turn * new Vector3(t[i], 0f, t[i + 1]);
+                    o.AddRange(new[] { p.x + at.x, p.z + at.z, t[i + 2], t[i + 3], t[i + 4] });
+                }
+            }
+            return o;
+        }
+
         /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in
         /// schools of one color, moved by World.TankSwimmers while the camera is near. No shadows, no colliders.</summary>
         static void AddSwimmers(GameObject inst, string model)
@@ -1118,6 +1316,8 @@ namespace World.EditorTools
         static void AddColliders(GameObject inst, int kind, string model)
         {
             AddSwimmers(inst, model);
+            AddCars(inst, model);
+            AddAnimals(inst, model);
             AddSeats(inst, model);                                   // B1444: places to sit on its built-in seats
             if (ModelLamps.TryGetValue(model, out var hallLamps))
                 for (int i = 0; i + 4 < hallLamps.Length; i += 5)
@@ -1267,9 +1467,12 @@ namespace World.EditorTools
                 holder.AddComponent(jumpType);
                 return;
             }
+            var cars = inst.transform.Find("ParkedCars");
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null || mf.GetComponentInParent<WorldSpin>() != null) continue;
+                // parked cars have a box of their own, and nothing collides with fish or the zoo's birds
+                if (mf.GetComponentInParent<TankSwimmers>() != null || mf.GetComponentInParent<ZooAnimals>() != null || (cars != null && mf.transform.IsChildOf(cars))) continue;
                 if (kind == 2)
                 {
                     var mc = mf.gameObject.AddComponent<MeshCollider>();
