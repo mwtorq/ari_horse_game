@@ -1410,11 +1410,12 @@ namespace World.EditorTools
             Debug.Log($"[World] house lanterns that light at night: {heads.Count(h => h == head)}");
         }
 
-        /// <summary>An unseen wall 2.6 m tall along the railing of a lookout tower's deck (B1705), as the Observation Tower's
-        /// glass is: the rails are footholds, so a player could hop up them, or off the stair railing, and over the top.</summary>
+        /// <summary>An unseen wall 4.8 m tall along the railing of a lookout tower's deck (B1705), as the Observation Tower's
+        /// glass is: the rails are footholds, so a player could hop up them, and from the stair railing onto the shelter's roof (its
+        /// ridge is 3.1 m over the deck), and over the edge.</summary>
         static void GuardDeck(Transform tower)
         {
-            const float deck = 12f, tall = 2.6f, edge = 3.22f;
+            const float deck = 12f, tall = 4.8f, edge = 3.22f;
             for (int k = 0; k < 4; k++)
             {
                 float s = k < 2 ? 1f : -1f;
