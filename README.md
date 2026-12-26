@@ -435,7 +435,7 @@ Each sport has a venue out in the countryside, with a host:
 | Who | Where | Role |
 |---|---|---|
 | Mom | On the phone | Tells you about the farm in the opening |
-| Frank | Garden center | Seeds and gardening; buys your lettuce and herbs |
+| Frank | Garden center | Seeds, starter plants and fresh vegetables; buys everything your garden grows |
 | Rosa | Horse Sales | Sells horses from her white sale barn; her stock stands in its stalls |
 | Juan | Breeding Barn | Breeds your mares to his studs, which stand in his timber stud barn, or to your own stallions |
 | Mary | Treats | Horse treats, trail snacks, sweet feed, electrolytes, mer treats |
@@ -567,7 +567,7 @@ This is where each point stands:
 | 9 | House on the ranch, wake there daily, 24 minutes = 1 day | Built |
 | 10 | Shows: jumping, dressage, barrels, racing | Built (started by each show's host; dressage set test and freestyle) |
 | 11 | Jumping with a timing bar | Built |
-| 12 | Town shops (treats, tack, clothes, equipment, garden) and selling crops | Built (picture-card shops in town, city, villages and small towns; practice jumps and barrels at Mark's) |
+| 12 | Town shops (treats, tack, clothes, equipment, garden) and selling crops | Built (picture-card shops in town, city, villages and small towns; practice jumps and barrels at Mark's; 61 kinds of plants to grow and sell from Frank's) |
 | 13 | Free water, hay and grain; horses must eat and drink | Built |
 | 14 | Pasture turnout | Built |
 | 15 | Trailer to far shows | Built (truck and two-horse trailer from Mark's) |
@@ -718,7 +718,13 @@ Use those only for testing a branch.
   - In winter, footprints and hoof prints show in the snow, in both looks.
   - The tundra keeps its snow all year.
 - **Kitchen garden:** six raised beds in the picket-fenced yard.
-  - Buy carrot or lettuce seeds and a watering can at the garden center, plant, water once a day from the pump, and harvest carrots (horse treats) or lettuce to sell.
+  - Buy seeds or half-grown starter plants and a watering can at the garden center, plant, and water once a day from the pump.
+  - 61 kinds grow in it: 29 vegetables, 6 berries and melons, 11 herbs, 13 flowers, and oats and alfalfa for the horses.
+  - Every kind has its own plants in the beds, with the tomatoes, pumpkins or blooms showing when it is ready to pick.
+  - Each takes its own time, from two watered days for radishes to six for watermelons.
+  - An empty bed's Plant button opens a page of picture cards with the seeds and starters in your bag.
+  - Harvests go in your bag: sell them, set them out at the farm stand, eat many of them for some breath back, or feed the ones that are safe for horses to a horse.
+  - Beside Frank, one Sell harvest button sells every garden crop you carry.
   - Extras: a rake, nutrients, and fast-grow and big-grow elixirs for faster or bigger crops.
 - **Push reel mower** (10 coins at Mark's): mow tall grass and wildflowers to lawn for a little XP and bundles of cut grass.
   - Mowed ground grows back after three game days.
@@ -972,7 +978,8 @@ Use those only for testing a branch.
     for gems, golden oats and champion's tonic.
   - **Gary's Tack Shop:** saddles, bridles, pads, halter, a soft brush, and four show sets you ride in from the bag (jumping: wider clean-jump window; barrel: quicker turns; dressage: +3 test points; racing: 5% faster gallop); for gems, the champion show set with all four.
   - **Mark's Equipment:** repair supplies, mower, pickaxe, hatchet, scuba set, practice jumps and practice barrels for the practice arena, barn yard lights, comfort stall mats, automatic waterers, auto-care machine, truck and trailer; for gems, a diamond pickaxe.
-  - **Frank's Garden Center:** carrots, seeds, watering can, rake, growing aids and hay bales; for gems, an everbloom pack.
+  - **Frank's Garden Center:** well over a hundred things in sections: seeds for 61 kinds of vegetables, fruit, herbs, flowers and horse feed, half-grown starter plants, fresh vegetables and fruit, carrots for horses, a watering can, a rake, growing aids and hay bales; for gems, an everbloom pack.
+    - His shelves, tables, windows and porch are stocked with the same plants: potted herbs and flowers, vegetable starters, crates of vegetables, racks of seed packets, and pumpkins and watermelons on a pallet.
   - **Ray's Clothing**, **Rosa's Horse Sales** and **Juan's Breeding Barn** (see Rider and Horses).
   - In the city and the villages: Nora's Clothing, Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, the City Horse Market, Greta's General Store and Diego's Trading Post;
     the eleven small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, Tess's General Store and Milo's Cafe in Sagebrush, and Hal's Fish Market and Opal's General Store in Westport).

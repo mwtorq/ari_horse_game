@@ -51,6 +51,8 @@ namespace World.EditorTools
         {
             // Shop goods (B511, Tools/world/shop_goods.py): one atlas for everything on the shelves; metal and
             // smoothness come from goods_atlas_mask.png (set up in Mat()).
+            { "garden_plants", new Spec(RanchTex + "garden_plants_atlas.png", null, Color.white, 0.18f) },     // the plants in Frank's shop (B1508), the garden's own sheet
+            { "seed_packets", new Spec(Tex + "seed_packets_diff.jpg", null, Color.white, 0.3f) },
             { "pg_goods", new Spec(Tex + "goods_atlas_diff.jpg", Tex + "goods_atlas_nor.jpg", Color.white, 1f) },
             { "t_plaster", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
             { "t_plaster_ochre", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.95f, 0.80f, 0.55f)) },
@@ -656,7 +658,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] goods mask missing: " + Tex + "goods_atlas_mask.png");
             }
-            if (key == "t_vineleaf" || key == "b_bisonhair")
+            if (key == "t_vineleaf" || key == "b_bisonhair" || key == "garden_plants")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;
