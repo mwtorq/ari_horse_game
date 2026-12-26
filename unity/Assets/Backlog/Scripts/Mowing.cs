@@ -247,7 +247,7 @@ namespace Backlog
                 ground = hit.point.y;
             else ground = terrain.SampleHeight(at) + terrain.transform.position.y;
             mower.SetPositionAndRotation(new Vector3(at.x, ground, at.z), Quaternion.LookRotation(fwd, Vector3.up));
-            player.HoldAt(mower.TransformPoint(new Vector3(-0.21f, 1.02f, -1.02f)), mower.TransformPoint(new Vector3(0.21f, 1.02f, -1.02f)));
+            player.HoldAt(mower.TransformPoint(new Vector3(-0.21f, 1f, -1.02f)), mower.TransformPoint(new Vector3(0.21f, 1f, -1.02f)));
         }
 
         void StartMowing()

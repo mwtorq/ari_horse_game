@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1265): in active development.
+Status as of December 26, 2026 (through PR 1274): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -85,14 +85,17 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Then you name yourself, the horse and the farm (Emerald Pasture by default).
 - Every option is unlocked from the start.
 - The camera follows from behind you, on foot and in the saddle alike, so you always see your own rider in the clothes you picked.
-  - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose in your hands.
+  - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose with your fingers closed round them.
   - Two fingers swing the camera round you, and it stays where you put it.
   - Walking in at a door with the camera turned to one side, it swings round behind you just before the door, so the door frame never comes between you.
   - When you sit down against a wall, it comes round to the open side so you can see yourself and the room.
   - In the house, the barn and the shops it follows more closely, and right up against a wall your rider is left out so you can still see.
 - On foot you swim once the water is waist deep: you lie forward and swim a crawl, with a splash at each stroke, and the camera stays just over the water behind you.
+  - Each arm comes back over the water with the elbow high and the hand just clear of the surface.
   - Holding still, you tread water with your hands sculling.
 - On foot you can sit down: walk up to a chair, bench, stool, sofa or pew anywhere in the game and press Sit, and you sit down on it with your feet on the floor, facing out, until you press Stand up or walk off.
+  - You step round and lower yourself onto the seat, and get up off it the same way, instead of popping there.
+  - Your hands rest on your thighs, and in the ranch house you sit right on top of the bench, the chairs, the sofa and the ottoman, each at its own height and facing the way it faces.
   - Chairs at desks and tables in the city's buildings face the table, so you sit down to it and not with your back to it.
   - Sofas in the Crown Hotel, the Riverside Apartments and the mayor's office face the room, and the Sports Center's team, locker room and lobby benches, the department store's fitting-room benches and the hospital's wheelchairs can all be sat on.
   - The Horse and Rider Plaza has four slatted benches with iron frames round its statue, and you can sit on all of them.
@@ -122,6 +125,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 **A day on the ranch**
 - A game day lasts 24 real minutes, from sunrise to midnight.
 - You wake up in the ranch house.
+  - After dark, iron lanterns light the porch and the kitchen door, and warm lamplight fills the rooms and the doorway.
 - You feed and water the horses, perhaps turning one out to graze, and then the day is free.
 - You might:
 - enter a show
@@ -132,7 +136,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - do the day's tasks and favors
 - fuss over a horse with a wash, a brush and new tack
 
-- You can sleep from 6 PM on.
+- You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
 - If you are still up at midnight, the day ends and you wake at home.
 - The calendar runs through spring, summer, fall and winter, one game month (28 game days) each, and the land changes color with them.
 
@@ -298,6 +302,10 @@ Each sport has a venue out in the countryside, with a host:
   - Westgate Mall's shop windows, Hartwell's windows and the clothes shops show full dressed mannequins and clothes on hangers, and the police front desk and the courthouse have brass-tipped flags hanging in folds.
   - The University's Great Hall has a common room at one end, with a great stone fireplace, wing chairs, a sofa, chess tables and bookcases, and rows of chairs on either side of a red carpet leading to the dais.
   - The Hospital has a stocked pharmacy under a green cross, a second waiting area with sofas, a children's table with a bead maze, and an exam room with an eye chart, a scale, an X-ray viewer and an exam lamp.
+  - Bookcases in the Library, the University, City Hall and the mall's bookstore hold real-looking books, with leather and cloth spines, matched sets, leaning books and stacks.
+  - Printed posters and playbills hang in the Opera House, the Grand Theater, the Concert Hall, Union Station and the Ferris wheel's ticket booth.
+  - City Hall has a carved seal in the council chamber, flags hanging in folds, draped curtains in the mayor's office and named counters for permits, licenses and records.
+  - The mall's toy store has stuffed ponies, teddy bears and a toy train on its track.
   - The Observatory is white with tall windows, a blue frieze of gold stars, a stepped portal, and a dome whose open shutter shows a telescope.
   - The Post Office is red brick over cut stone, with arched windows, corner stones, a bracketed cornice and a stone middle with its clock.
   - The Old Horseshoe tavern has a walnut pub front with small-paned windows, amber lights, lanterns, barrels and a hanging horseshoe sign.
@@ -438,6 +446,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Riverside Apartments have glass balconies, canvas awnings over the doors and planters beside them.
   - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
   - The City Stadium's pitch is real turf, mown in light and dark stripes.
+  - Floodlight racks stand on the roof edge all round the City Stadium and light the pitch at night.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
   - The Bus Terminal's bay signs read BAY ONE to BAY TWELVE, each bay has a painted yellow line and a raised kerb at its edge, and its front wall and vending machines are clear glass.
   - Its bay canopies stand on round steel posts with bolted base plates, collars and braced cross beams, under a smooth painted soffit with strip lights and white fascias, and the bay signs have white frames.
@@ -483,6 +492,7 @@ Each sport has a venue out in the countryside, with a host:
   - The gallery's sculptures and the Justice statue are smooth-shaded, so their curves read round instead of in flat facets.
   - Its plinths hold real sculptures: a marble bust, a bronze ring, a marble twist, a bronze horse's head, a tall bronze spindle and a glazed blue urn with a gold band.
   - Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
+  - The mall's boots, jeans, hats and saddles are shaped goods: boots with heels, soft folded jeans, hats with curled brims, and English and Western saddles.
   - The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.
   - Union Station has a timber crossing over the rails with steps onto platform two, and the City Museum's side galleries open through their doorways again.
   - The Sports Center's football stands are solid concrete rows, and the Liberty Tower's pilasters reach the ground.
@@ -532,7 +542,7 @@ Each sport has a venue out in the countryside, with a host:
 - the **Old Mission** ruins at the desert's edge, on a trail north from the Old Well: an adobe church front with corner buttresses, rain spouts, a curved parapet and its arched bell gable and two bells still standing, and broken adobe walls with bare brick where the plaster fell, and the broken walls of the nave and cloister
 - a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a reed-fringed pond under big shade trees in open range, trampled where the herds drink, with a steel windpump over a round stock tank) to a **Line Camp** cowhands' log cabin with a roofed porch and a corral, a canvas-topped chuck wagon by the fire and a tin-roofed saddle lean-to with bridles on pegs, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges over bare red rock banks, with boulders fallen to its foot where the grass meets the desert
 
-- Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with a depot whose waiting room you can walk into, with a plank ceiling, board wainscot, benches, a paneled ticket counter, wall lamps, a departures board, a stove and a clock) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
+- Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with a depot whose waiting room you can walk into, with a plank ceiling, board wainscot, benches, a paneled ticket counter with a rack of tickets and a shelf of ledgers and parcels behind it, wall lamps, a departures board, a stove and a clock) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
 - Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
 - Signposts mark the road forks and road signs line the town streets.
   - Their words stay sharp up close on every phone and tablet, even when a low-memory device shrinks other textures to save room (they used to blur on Android).
@@ -843,9 +853,12 @@ Use those only for testing a branch.
 - **Practice arena:** a fenced ring beside the home pasture where two buttons put jumps and barrels up or away (buy more at Mark's).
   - The old fence stands whole and only looks worn until you mend it.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
+  - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
   - Furnished and lived in, with room to move easily through its doors and halls.
 - **Day clock:** a game day lasts 24 real minutes, with the sun moving across the sky.
   - From 6 PM on, sleep in your bed to skip to morning.
+  - From 9 PM on, a **Sleep** button shows anywhere on your ranch, on foot, riding or driving, so there is no walk back to the bedroom.
+    - You wake beside your bed, and the horse, car or truck you had with you is put away for the night.
   - At midnight, if you are still up, the screen fades and you wake beside your bed at 6:30 AM (a horse you were riding goes home).
   - The car and the truck go home overnight too, even if you were driving one at midnight (the truck stays out while a horse is in its trailer).
   - After waking, "Out to porch" takes you straight to the front porch.
@@ -1019,6 +1032,7 @@ Use those only for testing a branch.
   The pearl one is near white all over, with a soft gray sheen along its back.
   - They refuse hay and land treats.
   - Three more stand for sale in the stalls of the Kelp Stables, one of each color: sea-green for 2,000 coins, silver-blue for 2,250 and pearl for 2,500.
+  - A card over each of the three shows its price and its stats: speed, jump, turn, obedience, calm and dressage, the same ones it keeps once you buy it.
   - They stand on the sea floor whichever way you arrive, by the cave passage, by map travel or by swimming.
   - To tame a wild one, grow its bond first: ten mer treats (six for 30 coins at the Kelp Stables) fill it, while strokes and kelp from the kelp beds only make a start.
   - The bond is saved, so you can come back and carry on, and once it is full the mer-horse lets you ride.
@@ -1136,6 +1150,7 @@ Use those only for testing a branch.
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
   - The only fixed buttons on foot are Menu, the three dots, Bag and Jump.
 - **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running.
+  - A running jump pushes off the back leg and reaches down for the ground with the front one, and from standing you go up off both feet with your arms.
   - Your legs step straight ahead, each foot landing under its own hip, and a walk stays a walk up to a brisk pace before it turns into a run.
   - You jog and run like a real person, from recordings of real runners: leaning forward, arms driving back and forth, legs reaching out behind and a moment in the air at every step.
   - A press just before you land counts too, so you can jump again and again.
@@ -1378,9 +1393,10 @@ Use those only for testing a branch.
   - Nothing shows from the surface; you find it only by exploring the caves: there are seven around the world, and just one of them goes through.
   - Its own cave leads back.
 - **Signposts** at road forks, and landmarks you can see from a distance.
-- **Winter village and desert village**: a snow-roofed village at the end of the tundra road with Greta's General Store, and a clay-roofed village on the desert sand with Diego's Trading Post.
+- **Winter village and desert village**: a snow-roofed village at the end of the tundra road with Greta's General Store, and an adobe village on the desert sand with Diego's Trading Post.
   - Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
   - The desert village is laid out like a small town: a packed dirt main street runs on from the road, with a cross street halfway and lamps at the crossroads.
+  - Its homes are earthen, with rounded corners, flat roofs, round roof beams that poke through the walls, painted shutters and a pole shade over the porch, and some have a second storey with a roof terrace and a ladder.
     - The streets are packed earth a shade darker than the sand, with ragged edges, two broken wheel ruts, hoof-worn patches and wandering, broken rows of edging stones, and the cross street ends at the last lots.
     - Its six homes and Diego's Trading Post stand on lots along the main street, each facing it, with a hitching rail at the store and barrels on the open lot.
     - The Oasis track goes on from the far end of the main street.

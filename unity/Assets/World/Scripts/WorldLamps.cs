@@ -11,7 +11,7 @@ namespace World
     public class WorldLamps : MonoBehaviour
     {
         public Vector3[] lamps;             // lamp bases, world space (set by WorldTown from props.json)
-        public float[] heads;               // each lamp's own height when it is not a street lamp (B1552): 0 = headHeight, below 0 = no halo
+        public float[] heads;               // each lamp's own height when it is not a street lamp (B1552): 0 = headHeight, below 0 = no halo; under 2 m = a glow alone (a floodlight rack), over 10 m = a floodlight (B1662); 2 to 2.2 m = a small lantern by a house door, with no pool on the ground (B1663)
         public Material glow;               // soft warm dot, alpha blended (made by WorldTown)
         public float headHeight = 3.45f;    // the bulb of StreetLamp.fbx
         public float lightRange = 24f;
@@ -27,6 +27,8 @@ namespace World
         Shader[] signLit; Color[] signTint; Shader unlit;
 
         static readonly Color Warm = new Color(1f, 0.83f, 0.56f);
+        static readonly Color Flood = new Color(0.96f, 0.98f, 1f);       // stadium floodlights: a clean white
+        const float GlowOnly = 2f, PorchTo = 2.2f, FloodFrom = 10f;       // head heights that mark a rack's glow and a floodlight
         static readonly Color Lamplight = new Color(1f, 0.70f, 0.40f);   // a room lit by lamps, seen through the glass
         static readonly Color SignLight = new Color(1f, 0.90f, 0.74f);   // a warm floodlight on a painted board
         float windowsAt = -1f;
@@ -78,20 +80,25 @@ namespace World
             for (int k = 0; k < lights.Length; k++)
             {
                 int i = k < order.Length ? order[k] : -1;
-                bool on = i >= 0 && dist[i] < lightReach;
+                bool on = i >= 0 && dist[i] < lightReach && Mathf.Abs(Head(i)) >= GlowOnly;
                 if (lights[k].enabled != on) lights[k].enabled = on;
                 if (!on) continue;
-                lights[k].transform.position = lamps[i] + Vector3.up * (Mathf.Abs(Head(i)) - 0.25f);
+                float up = Mathf.Abs(Head(i));
+                bool flood = up >= FloodFrom, porch = up < PorchTo;
+                lights[k].transform.position = lamps[i] + Vector3.up * (up - 0.25f);
+                lights[k].range = flood ? up * 2.6f : porch ? 9f : lightRange;
+                lights[k].color = flood ? Flood : Warm;
                 // fades in over the last third of the reach, so a light handed to a nearer lamp never pops
-                lights[k].intensity = lightPower * night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, dist[i])));
+                lights[k].intensity = (flood ? 1.5f * up * up : porch ? 5f : lightPower) * night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, dist[i])));
             }
             for (int k = 0; k < halos.Length; k++)
             {
                 int i = k < order.Length ? order[k] : -1;
                 bool on = i >= 0 && dist[i] < glowReach;
                 bool ring = on && Head(i) > 0f;
+                bool pool = on && Mathf.Abs(Head(i)) >= PorchTo && Mathf.Abs(Head(i)) < FloodFrom;   // light on the ground
                 if (haloR[k].enabled != ring) haloR[k].enabled = ring;
-                if (poolR[k].enabled != on) poolR[k].enabled = on;
+                if (poolR[k].enabled != pool) poolR[k].enabled = pool;
                 if (!on) continue;
                 Vector3 head = lamps[i] + Vector3.up * Mathf.Abs(Head(i));
                 float s = Mathf.Lerp(2.2f, 6f, Mathf.InverseLerp(10f, 250f, dist[i]));   // holds its size on screen a little

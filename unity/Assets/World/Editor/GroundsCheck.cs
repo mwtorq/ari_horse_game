@@ -23,7 +23,8 @@ namespace World.EditorTools
         static bool done;
 
         [Serializable] class Landmark { public string name, model; public float x, z; public int blocks; }
-        [Serializable] class PropFile { public Landmark[] landmarks; }
+        [Serializable] class Prop { public string m; public float x, z; }
+        [Serializable] class PropFile { public Landmark[] landmarks; public Prop[] props; }
 
         static GroundsCheck()
         {
@@ -31,10 +32,10 @@ namespace World.EditorTools
             {
                 if (done || !path.EndsWith("/Ranch.unity")) return;
                 done = true;
-                int bad = Run();
+                int bad = Run() + Lamps();
                 if (bad > 0 && Application.isBatchMode)
                 {
-                    Debug.LogError($"[World] grounds check failed: {bad} landmarks reach into the street (B1586)");
+                    Debug.LogError($"[World] grounds check failed: {bad} landmarks reach into the street (B1586) or have lights on their grounds (B1662)");
                     EditorApplication.Exit(1);
                 }
             };
@@ -52,6 +53,51 @@ namespace World.EditorTools
                 return Rect.MinMaxRect(l.x - h, l.z - h, l.x + h, l.z + h);
             }
             return null;
+        }
+
+        /// <summary>B1662 (user, Dec 26: "why are there lights ON the pitch at futbol stadium?"): no street lamp stands inside a
+        /// double block's grounds or a landmark's own walls, and no lamp of the stadium model is low over the pitch.</summary>
+        static int Lamps()
+        {
+            var file = JsonUtility.FromJson<PropFile>(File.ReadAllText(PropsFile));
+            int bad = 0, seen = 0;
+            foreach (var l in file.landmarks ?? new Landmark[0])
+            {
+                float h = l.blocks > 1 ? Double - 6f : 10f;                   // the corner lamps by the street stay
+                foreach (var p in file.props ?? new Prop[0])
+                {
+                    if (p.m != "StreetLamp") continue;
+                    seen++;
+                    if (Mathf.Abs(p.x - l.x) > h || Mathf.Abs(p.z - l.z) > h) continue;
+                    bad++;
+                    Debug.LogWarning($"[World] grounds FAIL {l.model} ({l.name}): a street lamp stands on its grounds at {p.x:0.0}, {p.z:0.0}");
+                }
+            }
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "LmStadium.fbx");
+            foreach (var r in src != null ? src.GetComponentsInChildren<MeshRenderer>(true) : new MeshRenderer[0])
+            {
+                var mf = r.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null) continue;
+                var mats = r.sharedMaterials;
+                using var data = MeshUtility.AcquireReadOnlyMeshData(mf.sharedMesh);
+                using var verts = new NativeArray<Vector3>(data[0].vertexCount, Allocator.TempJob);
+                data[0].GetVertices(verts);
+                for (int s = 0; s < data[0].subMeshCount && s < mats.Length; s++)
+                {
+                    if (mats[s] == null || !mats[s].name.Contains("lamp")) continue;
+                    var sub = data[0].GetSubMesh(s);
+                    for (int i = sub.firstVertex; i < sub.firstVertex + sub.vertexCount; i++)
+                    {
+                        Vector3 p = mf.transform.localToWorldMatrix.MultiplyPoint3x4(verts[i]);
+                        if (p.y > 9f || new Vector2(p.x, p.z).magnitude > 36f) continue;
+                        bad++;
+                        Debug.LogWarning($"[World] grounds FAIL LmStadium: a lamp stands on the pitch at {p}");
+                        break;
+                    }
+                }
+            }
+            Debug.Log($"[World] lights on grounds check (B1662): {(seen > 0 ? "street lamps read" : "NO street lamps read")}, {bad} on a landmark's grounds");
+            return bad;
         }
 
         static int Run()

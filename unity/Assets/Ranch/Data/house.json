@@ -215,7 +215,7 @@
   {
    "model": "H_painted_wooden_cabinet",
    "pos": [
-    1.47,
+    2.42,
     1.55,
     0.72
    ],
@@ -327,7 +327,7 @@
   {
    "model": "H_vintage_wooden_drawer_01",
    "pos": [
-    1.65,
+    2.6,
     1.6,
     3.3
    ],
@@ -341,7 +341,7 @@
   {
    "model": "H_ornate_mirror_01",
    "pos": [
-    1.18,
+    2.13,
     1.6,
     4.5
    ],
@@ -397,7 +397,7 @@
   {
    "model": "H_GothicCommode_01",
    "pos": [
-    -1.45,
+    -2.4,
     -0.75,
     3.3
    ],
@@ -411,7 +411,7 @@
   {
    "model": "H_hanging_picture_frame_01",
    "pos": [
-    -1.17,
+    -2.12,
     -0.75,
     4.65
    ],
@@ -552,12 +552,12 @@
  "lamps": [
   {
    "pos": [
-    0.0,
-    -2.0,
-    2.9
+    -0.45,
+    -1.75,
+    2.98
    ],
-   "intensity": 2.2,
-   "range": 5.0,
+   "intensity": 3.0,
+   "range": 6.0,
    "down": true,
    "color": [
     1.0,
