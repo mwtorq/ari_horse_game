@@ -174,16 +174,16 @@ void NormalMapMix(float4 uvSplat01, float4 uvSplat23, inout half4 splatControl, 
 // stretched down the whole slope and the ground reads as smooth vertical streaks. Where the ground is steep the
 // drawn style lays the layers from the side instead (from whichever side the bank faces, blended between the
 // two), at the layer's own scale. Only steep pixels pay for the extra samples.
-half3 StyleSideSplat(float3 pos, float2 uv0, half4 splatControl, half3 top)
+half3 StyleSideSplat(float3 pos, half4 splatControl, half3 top)
 {
     float3 dpx = ddx(pos), dpy = ddy(pos);
     float3 n = normalize(cross(dpy, dpx));
     if (n.y < 0.0) n = -n;
-    // The layer's texels per meter, read from how its coordinates move against the ground's (exact on a terrain,
-    // whose coordinates follow x and z alone).
-    float2 duv = abs(ddx(uv0)) + abs(ddy(uv0));
-    float2 dxz = abs(dpx.xz) + abs(dpy.xz);
-    float2 perM = duv / max(dxz, 1e-5);
+    // The layer's repeats per meter: every terrain, the ranch and the world's tiles, is 600 m across. It was read
+    // from how the coordinates change between pixels, but thousands of meters from the middle of the world that is
+    // off by a fraction of a percent from pixel to pixel, which times the distance is half a repeat: cliffs near the
+    // edge of the world turned to speckle (B1553).
+    float2 perM = _Splat0_ST.xy / 600.0;
     // Half the scale from above: at full scale the layer repeats every few meters up a tall wall and its light
     // patches line up into a grid.
     float tile = max(perM.x, perM.y) * 0.5;
@@ -480,7 +480,7 @@ void SplatmapFragment(
     half4 mixedDiffuse;
     half4 defaultSmoothness;
     SplatmapMix(IN.uvMainAndLM, IN.uvSplat01, IN.uvSplat23, splatControl, weight, mixedDiffuse, defaultSmoothness, normalTS);
-    mixedDiffuse.rgb = StyleSideSplat(IN.positionWS, IN.uvSplat01.xy, splatControl, mixedDiffuse.rgb);
+    mixedDiffuse.rgb = StyleSideSplat(IN.positionWS, splatControl, mixedDiffuse.rgb);
     half3 albedo = mixedDiffuse.rgb;
 
     half4 defaultMetallic = half4(_Metallic0, _Metallic1, _Metallic2, _Metallic3);
