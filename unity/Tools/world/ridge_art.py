@@ -10,6 +10,8 @@ import json, math, os, random
 import bmesh
 from mathutils import Matrix, Vector
 
+import vineyard_art
+
 RIDGE_MODELS = ["RidgeChapel", "RidgeWinery", "VineRowA", "VineRowB", "GraveRound", "GraveCross", "GraveSlab",
                 "StandingStoneA", "StandingStoneB", "StandingStoneC", "StandingStoneFallen", "AltarStone", "GrapeCart"]
 
@@ -71,7 +73,8 @@ def chapel(G):
     y0, y1 = -L / 2, L / 2
     # footing and floor
     m.box("t_stone", (0, 0, F / 2 - 0.05), (W + 0.3, L + 0.3, F + 0.1))
-    solid("t_wood", (0, 0, F - 0.03), (W - 2 * T, L - 2 * T, 0.06))
+    # the boards lie 3 cm over the stone: level with it they flickered (user, Dec 26: "red flickering on ground"; B1684)
+    solid("t_wood", (0, 0, F), (W - 2 * T, L - 2 * T, 0.06))
     cols.append((0, 0, F / 2, W, L, F))
     # side walls (white lap siding) with four pointed windows each
     zw = (F + EH) / 2
@@ -111,7 +114,9 @@ def chapel(G):
     ty0 = y0 - TD                                                                         # tower front face
     tcy = y0 - TD / 2
     m.box("t_stone", (0, tcy, F / 2 - 0.05), (TW + 0.3, TD + 0.3, F + 0.1))
-    solid("t_wood", (0, tcy, F - 0.03), (TW - 2 * T, TD, 0.06), col=False)
+    solid("t_wood", (0, tcy + T / 2, F), (TW - 2 * T, TD - T, 0.06))
+    for cy in (ty0 + T / 2, y0 + T / 2):                              # a sill in each doorway
+        solid("t_wood_old", (0, cy, F), (DW, T, 0.064))
     cols.append((0, tcy, F / 2, TW, TD, F))
     for sx in (-1, 1):
         solid("t_siding", (sx * (TW / 2 - T / 2), tcy, (F + TH) / 2), (T, TD, TH - F))
@@ -128,8 +133,10 @@ def chapel(G):
     m.box("t_trim", (0, ty0 - 0.05, F + DH + 0.12), (DW + 0.4, 0.14, 0.24))
     _prism(m, "t_trim", (0, ty0 - 0.08, F + DH + 0.24), DW + 0.6, 0.1, 0.45, along="y")                  # a little pediment
     m.box("t_trim", (0, y0 - 0.03, F + DH + 0.08), (DW + 0.24, 0.1, 0.16))
-    for k, (dy, dz) in enumerate(((-0.75, 0.10), (-0.38, 0.2))):                          # front steps
-        solid("t_stone", (0, ty0 + dy * (2 - k) - 0.0, dz / 2), (DW + 1.2, 0.4 + 0.38 * (1 - k), dz))
+    # front steps, each running back under the next: they stood apart with bare ground between them, and from there
+    # the porch was 2 cm too high to step up to (B1684)
+    for out, dz in ((1.3, 0.12), (0.75, 0.22)):
+        solid("t_stone", (0, ty0 - out / 2 + 0.05, dz / 2), (DW + 1.2, out + 0.1, dz))
     for cy in (ty0, y0):
         for sx in (-1, 1):
             m.box("t_trim", (sx * (TW / 2 + 0.02), cy + (0.0 if cy == y0 else 0.02), (F + TH) / 2), (0.14, 0.14, TH - F))
@@ -168,8 +175,8 @@ def chapel(G):
             for ex in (-1.22, 1.22):
                 m.box("t_wood", (px + ex, py + 0.05, F + 0.42), (0.06, 0.55, 0.84))     # pew ends
             cols.append((px, py + 0.05, F + 0.42, 2.56, 0.56, 0.84))
-    m.box("t_red", (0, -0.6, F + 0.005), (1.1, 10.4, 0.012))                              # aisle runner
-    CH = 0.36
+    m.box("t_red", (0, -1.05, F + 0.045), (1.1, 10.3, 0.04))                              # aisle runner, clear of the boards
+    CH = 0.30                                                                              # low enough to step up to from the boards
     solid("t_wood", (0, 5.45, F + CH / 2), (W - 2 * T, 2.6, CH))                           # chancel step
     m.box("t_trim", (0, 4.15, F + CH / 2), (W - 2 * T, 0.04, CH))
     solid("t_wood_old", (0, 5.95, F + CH + 0.48), (2.0, 0.8, 0.96))                        # altar
@@ -186,8 +193,10 @@ def chapel(G):
         m.box("t_iron", (0, ly, EH - 0.75), (0.02, 0.02, 1.5))
         m.cyl("t_iron", (0, ly, EH - 1.75), 0.3, 0.26, sides=12, r1=0.12)
         m.cyl("lamp_bulb", (0, ly, EH - 1.78), 0.26, 0.03, sides=12)
-    m.box("t_wood_old", (0, -6.2, F + 0.45), (1.0, 0.35, 0.9))                             # a hymn-book table by the door
-    cols.append((0, -6.2, F + 0.45, 1.0, 0.35, 0.9))
+    # a hymn-book table against the front wall, out of the way: it stood across the doorway (B1684)
+    solid("t_wood_old", (2.3, -6.55, F + 0.45), (1.2, 0.36, 0.9))
+    for k in range(5):
+        m.box("t_red" if k % 2 else "t_wood", (1.95 + 0.17 * k, -6.55, F + 0.915), (0.13, 0.19, 0.035 + 0.02 * (k % 3)))
     # a lamp over the door outside
     m.cyl("t_iron", (0, ty0 - 0.25, F + DH + 0.75), 0.12, 0.3, sides=8, r1=0.08)
     m.cyl("lamp_bulb", (0, ty0 - 0.25, F + DH + 0.72), 0.08, 0.04, sides=8)
@@ -374,7 +383,7 @@ def vine_row(G, name, seed):
         gy = rng.uniform(-Lh + 0.5, Lh - 0.5)
         gx = rng.choice((-1, 1)) * rng.uniform(0.2, 0.3)
         for k, (dz, r) in enumerate(((0.0, 0.07), (-0.1, 0.045))):
-            _blob(m, "t_grape", (gx + rng.uniform(-0.01, 0.01), gy, 0.95 + dz), (r, r, r * 1.1), rng, jitter=0.15, subdiv=0)
+            _blob(m, "t_vinegrape", (gx + rng.uniform(-0.01, 0.01), gy, 0.95 + dz), (r, r, r * 1.1), rng, jitter=0.15, subdiv=0)
     ob = m.finish()
     me = ob.data                                                                           # each card shows one spray of the 2 x 2 atlas
     leaf = [i for i, mm in enumerate(me.materials) if mm.name == "t_vineleaf"][0]
@@ -456,7 +465,94 @@ def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
         for v in m.bm.verts:
             v.co = Vector((v.co.x, v.co.z - h / 2, -v.co.y * 0.9 + d * 0.25))
     m._tag(list(m.bm.faces), "t_menhir")
+    if not fallen:
+        _carve(m, CARVINGS[name], 0.045 / 1.4)
     return m.finish()
+
+
+def _ring(cx, cz, r, a0=0.0, a1=360.0, n=28):
+    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cz + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+
+def _spiral(cx, cz, r, turns, a0=0.0, n=60, flip=1):
+    return [(cx + flip * r * i / n * math.cos(math.radians(a0) + 2 * math.pi * turns * i / n),
+             cz + r * i / n * math.sin(math.radians(a0) + 2 * math.pi * turns * i / n)) for i in range(n + 1)]
+
+
+def _curve(pts, n=6):
+    """A smooth line through the points (Catmull-Rom)."""
+    p = [pts[0]] + list(pts) + [pts[-1]]
+    out = []
+    for i in range(1, len(p) - 2):
+        for k in range(n):
+            t = k / n
+            out.append(tuple(0.5 * (2 * p[i][j] + (p[i + 1][j] - p[i - 1][j]) * t + (2 * p[i - 1][j] - 5 * p[i][j] + 4 * p[i + 1][j] - p[i + 2][j]) * t * t
+                                    + (3 * p[i][j] - p[i - 1][j] - 3 * p[i + 1][j] + p[i + 2][j]) * t ** 3) for j in (0, 1)))
+    return out + [pts[-1]]
+
+
+def _horse(cx, cz, s):
+    """A running horse in a few flowing lines, like a chalk hill figure."""
+    lines = [
+        [(-0.62, 0.1), (-0.42, 0.2), (-0.2, 0.17), (0.02, 0.13), (0.22, 0.2), (0.36, 0.38), (0.46, 0.48), (0.62, 0.4), (0.68, 0.32)],      # tail root, back, neck, head
+        [(0.68, 0.32), (0.58, 0.3), (0.48, 0.3), (0.4, 0.14), (0.34, -0.02), (0.1, -0.06), (-0.12, 0.0), (-0.3, -0.06)],                # jaw, chest, belly
+        [(0.34, 0.0), (0.52, -0.06), (0.68, -0.2)], [(0.28, -0.04), (0.44, -0.2), (0.4, -0.34)],                                            # forelegs, reaching
+        [(-0.36, 0.0), (-0.48, -0.18), (-0.7, -0.26)], [(-0.3, -0.06), (-0.3, -0.24), (-0.5, -0.38)],                                       # hind legs, pushing
+        [(-0.6, 0.1), (-0.78, 0.18), (-0.98, 0.1)], [(0.3, 0.36), (0.14, 0.36), (0.02, 0.28)],                                              # tail, mane
+    ]
+    return [[(cx + x * s, cz + z * s) for x, z in _curve(l)] for l in lines]
+
+
+# The old carvings on the side that faces the ring (B1692), in the stone's own meters before it is scaled up: the sun
+# on the two tallest stones, a running horse, and spirals with a moon.
+CARVINGS = {
+    "StandingStoneA": [_ring(0.1, 2.15, 0.2)] + [_spiral(0.1, 2.15, 0.13, 1.6)]
+                      + [[(0.1 + r * math.cos(math.radians(a)), 2.15 + r * math.sin(math.radians(a))) for r in (0.25, 0.3, 0.35)] for a in range(0, 360, 30)]
+                      + _horse(0.07, 1.3, 0.46),
+    "StandingStoneB": _horse(-0.03, 1.5, 0.44) + [_spiral(-0.2, 0.85, 0.17, 2.4), _spiral(0.16, 0.85, 0.17, 2.4, 180, flip=-1)],
+    "StandingStoneC": [_ring(0.06, 2.9, 0.26, 40, 320), _ring(0.15, 2.9, 0.21, 62, 298)]
+                      + [_spiral(-0.12, 2.0, 0.2, 2.6), _spiral(0.27, 2.0, 0.2, 2.6, 180, flip=-1), _spiral(0.075, 1.62, 0.2, 2.6, 90)],
+}
+
+
+def _carve(m, lines, width, top=False):
+    """Lays carved lines on the front (-Y) of a stone, or on its top: each point is dropped onto the rough surface, and the line is a
+    narrow worn groove's worth of face just off it, in the t_rune material that World.StoneMagic lights up."""
+    from mathutils.bvhtree import BVHTree
+    m.bm.normal_update()
+    tree = BVHTree.FromBMesh(m.bm)
+
+    def on(x, z):
+        if top:
+            hit = tree.ray_cast(Vector((x, z, 6.0)), Vector((0, 0, -1)))
+            return None if hit[0] is None else hit[0] + Vector((0, 0, 0.009))
+        hit = tree.ray_cast(Vector((x, -6.0, z)), Vector((0, 1, 0)))
+        return None if hit[0] is None else hit[0] + Vector((0, -0.009, 0))
+    faces = []
+    for line in lines:
+        pts = []                                                                              # no step longer than 3 cm, to follow the rock
+        for (x0, z0), (x1, z1) in zip(line, line[1:]):
+            n = max(1, math.ceil(math.hypot(x1 - x0, z1 - z0) / 0.03))
+            pts += [(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n) for i in range(n)]
+        pts.append(line[-1])
+        pts = [p for i, p in enumerate(pts) if i == 0 or math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 0.004]
+        edge = []
+        for i, (x, z) in enumerate(pts):
+            a, b = pts[max(0, i - 1)], pts[min(len(pts) - 1, i + 1)]
+            dx, dz = b[0] - a[0], b[1] - a[1]
+            n = math.hypot(dx, dz) or 1.0
+            w = width * 0.5 * (0.55 if i in (0, len(pts) - 1) else 1.0)
+            l, r = on(x - dz / n * w, z + dx / n * w), on(x + dz / n * w, z - dx / n * w)
+            edge.append(None if l is None or r is None else (l, r))
+        for a, b in zip(edge, edge[1:]):
+            if a is None or b is None:
+                continue
+            f = m.bm.faces.new([m.bm.verts.new(v) for v in (a[0], a[1], b[1], b[0])])
+            f.normal_update()
+            if (f.normal.z < 0) if top else (f.normal.y > 0):
+                f.normal_flip()
+            faces.append(f)
+    m._tag(faces, "t_rune")
 
 
 def altar_stone(G):
@@ -464,6 +560,8 @@ def altar_stone(G):
     rng = random.Random(1025)
     m = Mesh("AltarStone")
     _blob(m, "t_menhir", (0, 0, 0.25), (1.6, 0.9, 0.42), rng, jitter=0.08, subdiv=2)
+    _carve(m, [_ring(0, 0, 0.42), _spiral(0, 0, 0.32, 3.2)] + [[(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for r in (0.5, 0.62)]
+                                                              for a in range(0, 360, 30)], 0.04, top=True)
     for k in range(5):
         _blob(m, "t_menhir", (rng.uniform(-2.5, 2.5), rng.uniform(-2.2, 2.2), 0.05), (rng.uniform(0.2, 0.4), rng.uniform(0.2, 0.35), 0.15), rng)
     return m.finish()
@@ -485,7 +583,7 @@ def grape_cart(G):
     for cx, cy in ((-0.35, -0.6), (0.35, -0.6), (-0.35, 0.3), (0.35, 0.3), (0, 0.95)):
         m.box("t_wood", (cx, cy, 0.97), (0.6, 0.45, 0.36))
         for _ in range(4):
-            _blob(m, "t_grape", (cx + rng.uniform(-0.18, 0.18), cy + rng.uniform(-0.12, 0.12), 1.16), (0.13, 0.11, 0.08), rng)
+            _blob(m, "t_vinegrape", (cx + rng.uniform(-0.18, 0.18), cy + rng.uniform(-0.12, 0.12), 1.16), (0.13, 0.11, 0.08), rng)
     return m.finish()
 
 
@@ -500,6 +598,10 @@ def export_ridge(G):
                 ("StandingStoneC", lambda: standing_stone(G, "StandingStoneC", 4.4, 1.5, 0.8, 3, lean=0.02)),
                 ("StandingStoneFallen", lambda: standing_stone(G, "StandingStoneFallen", 3.6, 1.3, 0.7, 4, lean=0.0, fallen=True)),
                 ("AltarStone", lambda: altar_stone(G)), ("GrapeCart", lambda: grape_cart(G))]
+    builders += vineyard_art.models(G)                                      # the vineyard's farm buildings (B1685)
+    only = os.environ.get("RIDGE_MODELS")                                   # a comma list builds just those
+    if only:
+        builders = [b for b in builders if b[0] in only.split(",")]
     for name, fn in builders:
         clear()
         ob = fn()
@@ -511,8 +613,14 @@ def export_ridge(G):
             soften(ob, angle=55.0)
         elif name.startswith("VineRow"):
             soften(ob, angle=70.0)
-        export([ob], name, smooth=rough or name.startswith("VineRow"))
+        export(ob if isinstance(ob, list) else [ob], name, smooth=rough or name.startswith("VineRow"))
     path = os.path.join(DATA, "colliders.json")
     old = json.load(open(path))["models"] if os.path.exists(path) else []
-    keep = [e for e in old if e["m"] not in ("RidgeChapel", "RidgeWinery")]
+    built = {b["m"] for b in boxes}
+    keep = [e for e in old if e["m"] not in built]
     json.dump({"models": keep + boxes}, open(path, "w"))
+    path = os.path.join(DATA, "landmarks.json")                             # lamps and the farm shop's counter, read by WorldTown
+    lm = json.load(open(path))
+    ours = {r["m"] for r in vineyard_art.ROOMS}
+    lm["landmarks"] = [e for e in lm["landmarks"] if e["m"] not in ours] + vineyard_art.ROOMS
+    json.dump(lm, open(path, "w"), indent=1)
