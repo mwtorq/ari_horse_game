@@ -1,2 +1,0 @@
-## backlog: Open
-| B1608 | Outsides of the City Bank and the Old Town Tavern rebuilt: the bank had the same columned front as the Courthouse, with a column before its door, and the tavern was a brick wall with office windows; now a granite bank with a giant arched bronze window and a walnut pub front with a hanging sign | built, awaiting your check | Interiors realism pass | 2026-12-26 | build_landmarks.py bank_outside, tavern_outside | B1607 |

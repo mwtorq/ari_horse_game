@@ -1,2 +1,0 @@
-## backlog: Open
-| B1609 | Outsides of the Observatory and the Post Office rebuilt, and cut-stone street planters: the Observatory was one more columned temple with black blocks for its telescope, the Post Office had a rubble foot and odd windows; now white walls with a star frieze and an open dome with a real telescope, and brick over cut stone with arched windows | built, awaiting your check | Interiors realism pass | 2026-12-26 | build_landmarks.py observatory_outside, post_office, forecourt | B1608 |
