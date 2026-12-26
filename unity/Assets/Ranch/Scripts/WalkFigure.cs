@@ -130,10 +130,15 @@ namespace Ranch
         /// <summary>The runner's own lean, but no deeper than a real one's, and eyes on the way ahead, not on the ground.</summary>
         void Carry()
         {
-            float w = Mathf.InverseLerp(1.9f, 3f, pace);
-            if (w <= 0f || spine == null || neck == null) return;
+            if (spine == null || neck == null) return;
             Vector3 right = fig.right;
             float lean = Vector3.SignedAngle(Vector3.up, Vector3.ProjectOnPlane(neck.position - hips.position, right), right);
+            // Nobody walks leaning back: the chest comes over the hips, a touch forward, and the head stays as it was.
+            const float Upright = 2.5f;
+            float walk = Mathf.InverseLerp(0.2f, 1f, pace), up = Mathf.Max(0f, Upright - lean) * walk;
+            if (up > 0f) { Bend(spine, up, right); Bend(neck, -up, right); lean += up; }
+            float w = Mathf.InverseLerp(1.9f, 3f, pace);
+            if (w <= 0f) return;
             const float Deep = 11f;
             if (lean > Deep) Bend(spine, (Deep - lean) * 0.8f * w, right);
             // A runner's hands: thumbs up, palms in, fingers loosely closed.
