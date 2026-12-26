@@ -1974,101 +1974,101 @@
    "model": "LmMarketHall",
    "text": "BREAD",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "CHEESE",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "EGGS",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "FISH",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "FLOWERS",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "FRUIT",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "HONEY",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "MEAT",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "SPICES",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "VEG",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMonument",
