@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Ranch;
+using UnityEditor;
 using UnityEngine;
 
 namespace Trailer.EditorTools
@@ -11,12 +12,61 @@ namespace Trailer.EditorTools
     /// </summary>
     public static class TrailerShots
     {
+        // The "Drive to" list as hud-trailer-DEVICE.png and hud-trailer-pick-DEVICE.png, with every place found (B1550:
+        // user, Dec 25 2026, "Drive To doesn't work / Looks like a piece of paper but nothing comes up"). The build
+        // fails when a place's words don't fit its button, or when a tap on Close or on a place does nothing.
+        [InitializeOnLoadMethod]
+        static void Register()
+        {
+            var panels = HorseChapter.UiLook.EditorTools.HudShots.Panels;
+            var taps = HorseChapter.UiLook.EditorTools.HudShots.Taps;
+            panels.RemoveAll(p => p.name.StartsWith("trailer"));
+            taps.RemoveAll(t => t.panel.StartsWith("trailer"));
+            panels.Add(("trailer", on => List(on, 0f)));
+            taps.Add(("trailer", "Close", () => rig.StillChoosing));
+            panels.Add(("trailer-pick", on =>
+            {
+                List(on, 150f);                        // moved up a little by the finger, so the tap is on a moved row
+                taps.RemoveAll(t => t.panel == "trailer-pick");
+                if (on) taps.Add(("trailer-pick", rig.StillRow(4), () => !rig.StillPicked));
+            }));
+        }
+
+        static HorseRig rig;
+
+        static void List(bool on, float scrolled)
+        {
+            if (!on) { if (rig != null) { rig.StillEnd(); UnityEngine.Object.DestroyImmediate(rig.gameObject); } rig = null; return; }
+            var player = UnityEngine.Object.FindFirstObjectByType<RanchPlayer>();
+            rig = new GameObject("TrailerListStill").AddComponent<HorseRig>();
+            rig.StillOpen(player, player.transform.position, scrolled);
+            Debug.Log($"[Trailer] Drive to list: {rig.StillRows} places");
+        }
+
+        // Every place on the list has somewhere to park the truck and trailer, looked for as in play.
+        static void DriveCheck(RanchPlayer player)
+        {
+            if (!Ranch.EditorTools.ShotFilter.Want("hud-trailer-pick.png")) return;
+            var began = DateTime.Now;
+            var check = new GameObject("DriveCheck").AddComponent<HorseRig>();
+            try
+            {
+                var bad = check.CheckDrives(player, out int tried);
+                string took = $"({(DateTime.Now - began).TotalSeconds:F0} s)";
+                if (bad.Count == 0) Debug.Log($"[Trailer] drive check: all {tried} places have room to park {took}");
+                else Debug.LogWarning($"[Trailer] drive check: {bad.Count} of {tried} places have no room to park {took}: " + string.Join("; ", bad));
+            }
+            catch (Exception e) { Debug.LogWarning("[Trailer] drive check stopped: " + e); }
+            finally { check.StillEnd(); UnityEngine.Object.DestroyImmediate(check.gameObject); }
+        }
+
         public static void Shots(string dir, Action<Camera, string> render)
         {
             var cam = Camera.main;
             var player = UnityEngine.Object.FindFirstObjectByType<RanchPlayer>();
             var tp = Resources.Load<GameObject>("Trailer/HorseTrailer");
             if (cam == null || player == null || tp == null) { Debug.Log("[Trailer] stills skipped"); return; }
+            DriveCheck(player);
             var keepPos = cam.transform.position;
             var keepRot = cam.transform.rotation;
             GameObject root = null;

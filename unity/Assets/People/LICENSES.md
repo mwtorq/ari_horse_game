@@ -86,6 +86,7 @@ Everything here is free and allowed in a public repository. Nothing was bought.
 - Source: [github.com/microsoft/Microsoft-Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), commit `0943055db6ec570bcef9f2c8b41c9e5467c808f9`.
 - Avatars: Female_Adult_04, Female_Adult_08, Female_Adult_13, Male_Adult_05, Male_Adult_13, Wood_Male_01; town plaza extras Female_Child_01, Male_Child_01, Female_Adult_01, Female_Adult_07, Female_Adult_14, Male_Adult_02, Male_Adult_08, Male_Adult_11 (unchanged FBX; textures re-encoded at 1024, normal maps 512; the pink blouse of Female_Adult_01 and the magenta tee of Female_Child_01 recoloured to muted blues).
 - Clips f/m idle_neutral_01, walk_neutral_01, gestic_talk_neutral_01: re-exported with a proper rest pose (`RB_*`) and retargeted onto the MakeHuman skeleton (`MH_*`). Derived from the MIT-licensed originals.
+- Clips f/m run_neutral_01, run_fast_01 and the first five seconds of sit_chair_idle_neutral_01: retargeted onto the MakeHuman skeleton (`MH_*_Run`, `MH_*_RunFast`, `MH_*_Sit`) for the player on foot.
 - Clips: f/m_idle_neutral_01, f/m_walk_neutral_01 (in place), f/m_gestic_talk_neutral_01. Unity retargets them to every person through the Humanoid rig.
 - The MIT license text, which must stay with these files, is in `Art/ROCKETBOX_LICENSE.md`:
 

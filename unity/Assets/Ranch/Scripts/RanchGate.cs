@@ -31,7 +31,7 @@ namespace Ranch
         void Update()
         {
             if (player == null) return;
-            Vector3 to = player.position - midpoint;
+            Vector3 to = RanchPlayer.HeadOr(player.position) - midpoint;      // you, not the camera behind you (B1526)
             to.y = 0f;
             float d = to.magnitude;
             // A ridden horse opens the gate too; the camera trails well behind it.

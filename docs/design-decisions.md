@@ -885,6 +885,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Fresh food costs twice what Frank pays for it, so nothing is worth buying to sell back.
   Every garden crop sells to Frank; Gus buys the food, Leo vegetables, Bea fruit, Cal herbs, Gwen flowers, and Ida oats and alfalfa.
   A horse is only offered crops that are safe for horses.
+- **Dec 25 (B1524):** "If you buy scuba gear, you can go deep underwater and find seaweed and other items", "Collect those items" and "Different gems than the gem mine": the scuba set dives to the sea bed, where finds can be collected and sold;
+  sea gems (pearl, black pearl, aquamarine, sea opal) are their own kinds and never found in the gem mine.
+  The six sites, their finds and prices are the thread's choice, user may change.
 
 ## 13. Rider, character creator and clothes
 

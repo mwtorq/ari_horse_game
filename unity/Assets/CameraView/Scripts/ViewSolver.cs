@@ -58,7 +58,7 @@ namespace CameraView
         bool woods;
 
         /// <summary>Forget the last pose (after a jump cut, mounting, a map trip).</summary>
-        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; plainFor = 0f; nearClip = 0.1f; lookLift = lookAhead = outOfWoods = 0f; woods = false; blockedFor = freeFor = narrowFor = nextPick = 0f; }
+        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; plainFor = 0f; nearClip = 0.1f; lookLift = lookAhead = outOfWoods = 0f; woods = false; blockedFor = freeFor = narrowFor = nextPick = 0f; closeNarrow = false; }
 
         // Room for every hit: when a cast hits more than the buffer holds, the physics engine keeps an arbitrary
         // subset, so the nearest wall could be dropped and the same ride came out differently from build to build.
@@ -177,9 +177,12 @@ namespace CameraView
         }
 
         // ------------------------------------------------------------------ holding the player's angle (B1507)
-        const float SwingAt = 2.0f;       // nearer than this to the rider, coming straight in no longer helps: go round
+        /// <summary>Riding 2 m; on foot, a smaller figure, less.</summary>
+        public float swingAt = 2.0f;      // nearer than this to the rider, coming straight in no longer helps: go round
         float blockedFor, freeFor, narrowFor, nextPick;
         // Smallest moves first: a little lower (under a door's lintel) or higher, then round to the side.
+        const float Touching = 0.9f;
+        bool closeNarrow;
         static readonly float[] HoldYaws = { 0f, -20f, 20f, -40f, 40f, -65f, 65f, -95f, 95f };
         static readonly float[] HoldPitches = { 0f, -12f, 12f, -22f, 24f };
 
@@ -202,21 +205,24 @@ namespace CameraView
             lastFocus = focus; hasLastFocus = true;
             float Free(Vector3 dir)
             {
-                float c = WallFree(focus, dir, want, ignoreA, ignoreB, out _);
-                return ahead == focus ? c : Mathf.Min(c, WallFree(ahead, dir, want, ignoreA, ignoreB, out _));
+                float c = WallFree(focus, dir, want, ignoreA, ignoreB, out float a);
+                if (closeNarrow) c = Mathf.Min(c, a);
+                if (ahead == focus) return c;
+                c = Mathf.Min(c, WallFree(ahead, dir, want, ignoreA, ignoreB, out a));
+                return closeNarrow ? Mathf.Min(c, a) : c;
             }
 
             bool moved = Mathf.Abs(targetYaw) > 0.5f || Mathf.Abs(targetPitch) > 0.5f;
             float plain = Free(Dir(0f, 0f));
-            if (moved && plain > SwingAt + 0.5f)
+            if (moved && plain > swingAt + 0.5f)
             {
-                if ((freeFor += dt) >= 0.4f) { targetYaw = targetPitch = 0f; blockedFor = freeFor = 0f; Switches++; }
+                if ((freeFor += dt) >= 0.4f) { targetYaw = targetPitch = 0f; closeNarrow = false; blockedFor = freeFor = 0f; Switches++; }
             }
             else
             {
                 freeFor = 0f;
                 float held = moved ? Free(Dir(targetYaw, targetPitch)) : plain;
-                blockedFor = held < SwingAt ? blockedFor + dt : 0f;
+                blockedFor = held < swingAt ? blockedFor + dt : 0f;
                 nextPick -= dt;
                 if (blockedFor > 0.1f && nextPick <= 0f)
                 {
@@ -230,7 +236,7 @@ namespace CameraView
                             float c = Free(Dir(dy, real));
                             float cost = Mathf.Abs(dy) + Mathf.Abs(real) * 0.8f                       // the smallest turn
                                          + (Mathf.Abs(dy - yawOff) + Mathf.Abs(real - pitchOff)) * 0.3f  // from where it is
-                                         + Mathf.Max(0f, SwingAt + 0.4f - c) * 120f                   // that shows the rider
+                                         + Mathf.Max(0f, swingAt + 0.4f - c) * 120f                   // that shows the rider
                                          - Mathf.Min(c, want) * 2f;
                             if (cost < best) { best = cost; by = dy; bp = real; }
                         }
@@ -250,7 +256,19 @@ namespace CameraView
             // A trunk, post or sign between is let go by; only one that stays there brings the camera in.
             narrowFor = any < wall - 0.05f ? narrowFor + dt : Mathf.Max(0f, narrowFor - dt * 2f);
             narrowFor = Mathf.Min(narrowFor, 1.2f);
-            float target = narrowFor > 0.8f ? any : wall;
+            float target = wall;
+            if (any < Touching)
+            {
+                // An open door or a post right at your back, close enough to hide you whole: coming in would put the camera
+                // on your neck (walking in at a shop door with the view to one side, CI run 51880035211), so it is
+                // turned away from like a wall.
+                if (narrowFor > 0.15f) closeNarrow = true;
+            }
+            else
+            {
+                if (narrowFor > 0.8f) target = any;
+                if (Mathf.Abs(targetYaw) < 0.5f && Mathf.Abs(targetPitch) < 0.5f) closeNarrow = false;
+            }
             // A wall about to come between: start coming in now, gently, but not onto the rider for it (at the barn's
             // corner the camera came in 2.6 m in one frame, CI run 51865081572).
             bool early = false;
@@ -267,7 +285,7 @@ namespace CameraView
             else dist = Mathf.SmoothDamp(dist, target, ref distVel, target >= dist ? 0.6f : early ? 0.22f : 0.12f, 14f, dt);
             if (dist > wall) { dist = wall; distVel = Mathf.Min(distVel, 0f); }        // never through a wall
             dist = Mathf.Max(dist, 0.3f);
-            fovAdd = Mathf.Lerp(fovAdd, Mathf.InverseLerp(shortest, 1.2f, dist) * 8f, 1f - Mathf.Exp(-3f * dt));
+            fovAdd = Mathf.Lerp(fovAdd, Mathf.InverseLerp(shortest, shortest * 0.46f, dist) * 8f, 1f - Mathf.Exp(-3f * dt));
             nearClip = 0.1f; lookLift = lookAhead = 0f;
             return focus + d * dist;
         }
@@ -292,7 +310,7 @@ namespace CameraView
                     var c = hits[i].collider;
                     if (c == null || hits[i].distance >= a && hits[i].distance >= w || Mine(c, ignoreA, ignoreB)) continue;
                     a = Mathf.Min(a, hits[i].distance);
-                    if (!Narrow(c)) w = Mathf.Min(w, hits[i].distance);
+                    if (hits[i].distance < w && (!Narrow(c) || Joined(hits[i].point, dir, side, ignoreA, ignoreB))) w = hits[i].distance;
                 }
                 sightWall[k] = w; sightAny[k] = a;
             }
@@ -313,6 +331,21 @@ namespace CameraView
         {
             Vector3 e = c.bounds.size;
             return e.x < 1.6f && e.z < 1.6f;
+        }
+
+        /// <summary>A narrow piece that is part of something wide: a shop front or a barn wall built of short lengths
+        /// beside each other hides you as a whole wall does, a post or a trunk on its own doesn't. (Walking in at a
+        /// shop door with the view set to one side, the camera noticed the front only once it was at your back,
+        /// CI run 51876568280.)</summary>
+        static bool Joined(Vector3 at, Vector3 dir, Vector3 side, Transform ignoreA, Transform ignoreB)
+        {
+            bool Solid(float off)
+            {
+                Vector3 from = at + side * off - dir * 0.6f;
+                return Physics.Raycast(from, dir, out RaycastHit h, 1.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !Mine(h.collider, ignoreA, ignoreB);
+            }
+            bool l = Solid(-0.7f), r = Solid(0.7f);
+            return (l && r) || (l && Solid(-1.3f)) || (r && Solid(1.3f));
         }
 
         static bool LensInside(Vector3 at, Transform ignoreA, Transform ignoreB, out bool big)

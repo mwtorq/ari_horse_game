@@ -23,6 +23,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   Every person, horse, animal and object stands on a floor or the ground, and nothing is inside a solid: no wall, counter, shelf, prop or another body.
   Place people and animals on open floor beside or behind what they use, never in its footprint.
   The build checks it: `unity/Assets/People/Editor/PlacementCheck.cs` tests every placed person and horse when the scene is saved (feet within 8 cm of the floor under them, body touching no collider) and fails the check build on any failure; read its `[People] placement FAIL` lines.
+  `unity/Assets/World/Editor/FloatCheck.cs` does the same for the models themselves (B1551): every piece of stone, brick, concrete or plaster in a town or landmark model must reach the ground or touch a piece that does; read its `[World] float FAIL` lines and fix the model's builder in `unity/Tools/world`.
 - **Every seat can be sat on** (user rule, Dec 25, 2026, B1444: "need to be able to sit on all such things").
   Every chair, bench, stool, sofa, pew, rocker, stand and theater seat in the game gets the Sit button, with Stand up to get off.
   A seat that is its own object is named as one (chair, bench, stool, sofa, pew, seat) and has a collider.
