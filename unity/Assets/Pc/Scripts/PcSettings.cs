@@ -38,6 +38,7 @@ namespace PcPlay
         {
             "W A S D|Walk, turn, steer and drive",
             "Shift|Run",
+            "Esc|Close what is open, or the Menu",
             "W and S, or Up and Down|A gait faster or slower, riding",
             "Space|Jump; swim up; go on talking",
             "Ctrl|Dive",
@@ -49,7 +50,6 @@ namespace PcPlay
             "B|Bag",
             "M|Map; turn the wheel to zoom",
             "Tab|The three-dot list",
-            "Esc|Close what is open, or the Menu",
             "Arrows and Enter|Go from button to button on a page, and press",
             "F11|Full screen or window",
             "Gamepad: sticks|Move and look round; on a page, the pointer",
