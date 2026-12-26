@@ -10,7 +10,7 @@ namespace People.EditorTools
         const string ArtRoot = "Assets/People/Art/";
 
         // Bump when these rules change so a cached Library reimports the people art.
-        public override uint GetVersion() => 10;
+        public override uint GetVersion() => 11;
 
         void OnPreprocessTexture()
         {
@@ -27,6 +27,15 @@ namespace People.EditorTools
             {
                 ti.textureType = TextureImporterType.NormalMap;
                 ti.maxTextureSize = 512;
+                return;
+            }
+            if (file.EndsWith("_flow"))
+            {
+                // Strand directions, roots and locks for Hair.shader: plain numbers, not color, and alpha is data too.
+                ti.sRGBTexture = false;
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
+                ti.alphaIsTransparency = false;
+                ti.maxTextureSize = 256;
                 return;
             }
             if (assetPath.EndsWith(".png"))

@@ -260,8 +260,38 @@ namespace People.EditorTools
                 m.SetOverrideTag("RenderType", "Transparent");
                 m.renderQueue = (int)RenderQueue.Transparent;
             }
+            // The named townsfolk's hair takes its own matte strand shader (B1475), in the classic and the bright style.
+            var flow = s.model.StartsWith("Townsfolk_") && s.name.EndsWith("_Hair") && baseMap != null ? Tex(baseMap.Replace("_col.png", "_flow.png")) : null;
+            if (flow != null) StrandHair(m, flow);
             AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{assetName}.mat");
             return m;
+        }
+
+        /// <summary>The townsfolk's hair materials as they were on URP Lit (for the before/after stills only).</summary>
+        public static readonly Dictionary<Material, Material> HairOnLit = new Dictionary<Material, Material>();
+
+        static void StrandHair(Material m, Texture2D flow)
+        {
+            var sh = AssetDatabase.LoadAssetAtPath<Shader>(Art + "/Hair.shader");
+            if (sh == null || ShaderUtil.ShaderHasError(sh))
+            {
+                // Say why, and keep the hair on Lit: people without the new hair are better than no people.
+                string why = "";
+                if (sh != null)
+                    foreach (var e in ShaderUtil.GetShaderMessages(sh)) why += $"\n  {e.severity} {e.file}({e.line}): {e.message} (on {e.platform})";
+                Debug.LogError($"[People] Hair.shader FAIL on {m.name}: {(sh == null ? "not found" : "does not compile")}{why}");
+                return;
+            }
+            HairOnLit[m] = new Material(m) { hideFlags = HideFlags.HideAndDontSave };
+            WasSmoothness.Remove(m);            // no smoothness on this shader
+            int queue = m.renderQueue;
+            m.shader = sh;                      // same property names as Lit, so color, cutoff and relief carry over
+            m.renderQueue = queue;
+            m.SetTexture("_FlowMap", flow);
+            m.SetFloat("_Sheen", 0.6f);
+            m.SetFloat("_RootDark", 0.35f);
+            m.SetFloat("_BumpScale", 0.8f);
+            m.SetFloat("_LockDepth", 0.25f);
         }
 
         /// <summary>The townsfolk and cityfolk materials made matte by <see cref="Matte"/>, with their old smoothness
