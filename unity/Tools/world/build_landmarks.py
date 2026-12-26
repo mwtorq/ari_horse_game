@@ -2827,8 +2827,9 @@ def tv_tower(m):
     for q in range(3):                                                         # model towers
         ty_ = 1.4 + q * 0.4
         m.cyl("t_steel", (6.2, ty_, 2.16), 0.05, 0.02, sides=8)
-        m.cyl("t_white", (6.2, ty_, 2.18), 0.018, 0.32, sides=8, r1=0.008)
-        m.cyl("t_red", (6.2, ty_, 2.4), 0.04, 0.04, sides=8)
+        for lo_, hi_, r_, q_, mat in ((2.18, 2.27, 0.05, 0.033, "t_red"), (2.27, 2.36, 0.033, 0.018, "t_white"), (2.36, 2.5, 0.014, 0.003, "t_red")):
+            m.cyl(mat, (6.2, ty_, lo_), r_, hi_ - lo_, sides=4, r1=q_)
+        m.box("t_white", (6.2, ty_, 2.3), (0.075, 0.075, 0.025))
     m.cyl("t_steel", (6.2, 3.0, 2.16), 0.015, 0.6, sides=6)                    # postcard stand
     for q in range(3):
         for e in (-1, 1):
@@ -2854,9 +2855,16 @@ def tv_tower(m):
     text(m, "TO THE TOP", 0, -4.52, 5.0, 0.3, "t_white", depth=0.01)
     m.box("t_wood", (-6.5, 3.5, 1.45), (1.0, 1.0, 0.9))
     m.box("t_pane", (-6.5, 3.5, 2.55), (0.9, 0.9, 1.3))      # clear case (t_glass reads black)
-    m.cyl("t_white", (-6.5, 3.5, 1.9), 0.12, 0.8, sides=8, r1=0.06)
-    m.cyl("t_white", (-6.5, 3.5, 2.7), 0.25, 0.15, sides=12)
-    m.cyl("t_red", (-6.5, 3.5, 2.85), 0.03, 0.3, sides=6)
+    corner = ((1, 1), (1, -1), (-1, -1), (-1, 1))                          # B1542: the model has the mast's lattice too
+    for i, (w0, w1) in enumerate(((0.2, 0.13), (0.13, 0.085), (0.085, 0.055), (0.055, 0.03))):
+        z0, mat = 1.9 + i * 0.22, "t_red" if i % 2 == 0 else "t_white"
+        for (ax, ay), (bx, by) in zip(corner, corner[1:] + corner[:1]):
+            m.beam(mat, (-6.5 + ax * w0, 3.5 + ay * w0, z0), (-6.5 + ax * w1, 3.5 + ay * w1, z0 + 0.22), 0.018)
+            m.beam(mat, (-6.5 + ax * w0, 3.5 + ay * w0, z0), (-6.5 + bx * w1, 3.5 + by * w1, z0 + 0.22), 0.009)
+            m.beam(mat, (-6.5 + ax * w1, 3.5 + ay * w1, z0 + 0.22), (-6.5 + bx * w1, 3.5 + by * w1, z0 + 0.22), 0.01)
+    m.box("t_white", (-6.5, 3.5, 2.33), (0.24, 0.24, 0.07))
+    m.box("t_white", (-6.5, 3.5, 2.62), (0.13, 0.13, 0.05))
+    m.cyl("t_red", (-6.5, 3.5, 2.78), 0.014, 0.3, sides=6, r1=0.004)
     m.cyl("t_iron", (5.0, -4.5, 1.0), 0.03, 1.6, sides=6)                    # postcard spinner
     for q in range(4):
         for r in range(3):
@@ -2891,22 +2899,52 @@ def tv_tower(m):
     LAMPS["LM_TVTower"] = [(0, -6.5, 4.8), (0, 6.5, 4.8), (-6.5, 0, 4.8)]
     LAMPS["LM_TVTower:floor"] = 1.0
     m.cyl("c_concrete", (0, 0, 7.0), 11.0, 0.6, sides=24)
-    m.cyl("c_concrete", (0, 0, 7.6), 4.2, H * 0.62, sides=20, r1=2.6)     # tapering shaft
-    for k in range(3):                                                    # three slim buttress legs
-        a = 2 * math.pi * k / 3
-        m.beam("c_concrete", (math.cos(a) * 9, math.sin(a) * 9, 7.6), (math.cos(a) * 3.2, math.sin(a) * 3.2, 40), 1.4, 0.9)
-    z = 7.6 + H * 0.62
-    rings = [(Vector((0, 0, z - 6)), 2.7), (Vector((0, 0, z - 2)), 8.0), (Vector((0, 0, z + 2)), 11.0),
-             (Vector((0, 0, z + 6)), 11.0), (Vector((0, 0, z + 9)), 8.5), (Vector((0, 0, z + 11)), 2.5)]
-    m.lathe("c_concrete", rings, sides=28, tip=False)                     # the pod
-    m.cyl("c_fac_glass", (0, 0, z + 2.2), 11.05, 3.6, sides=28)           # observation deck glazing
-    m.cyl("t_red", (0, 0, z + 6.6), 9.6, 0.5, sides=28)                   # revolving restaurant band
-    m.cyl("c_concrete", (0, 0, z + 11), 2.0, 14.0, sides=12, r1=1.2)
-    m.cyl("t_white", (0, 0, z + 25), 0.8, 18.0, sides=8, r1=0.12)         # antenna mast, banded red and white
-    for k in range(4):
-        m.cyl("t_red", (0, 0, z + 26 + k * 4.2), 0.72 - k * 0.14, 1.6, sides=8, r1=0.64 - k * 0.14)
-    m.cyl("t_red", (0, 0, z + 43), 0.25, 0.5, sides=8)
-    return 24.0, 24.0, z + 44
+    # B1542 ("TV tower looks the same as the observation tower", "Neither should look like Seattle Space Needle"):
+    # a red and white steel lattice mast on four legs that stand round the hall, with two square glazed decks, a slim
+    # lift shaft up the middle, broadcast dishes and an antenna. No concrete column and no round pod.
+    prof = [(0.0, 9.3), (12.0, 7.9), (24.0, 6.6), (36.0, 5.5), (48.0, 4.6), (60.0, 3.8), (71.0, 3.2), (82.0, 2.7),
+            (93.0, 2.25), (104.0, 1.85), (115.0, 1.5)]
+    side = ((1, 1), (1, -1), (-1, -1), (-1, 1))
+    for i in range(len(prof) - 1):
+        (z0, w0), (z1, w1) = prof[i], prof[i + 1]
+        mat = "t_red" if i % 2 == 0 else "t_white"
+        leg, tie = max(0.4, 1.15 - i * 0.09), max(0.16, 0.42 - i * 0.03)
+        for (ax, ay), (bx, by) in zip(side, side[1:] + side[:1]):
+            m.beam(mat, (ax * w0, ay * w0, z0), (ax * w1, ay * w1, z1), leg)
+            m.beam(mat, (ax * w1, ay * w1, z1), (bx * w1, by * w1, z1), tie * 1.3)
+            if i == 0:                                                     # an open arch over the way in on each side
+                m.beam(mat, (ax * w0 * 0.93, ay * w0 * 0.93, 5.0), ((ax * 0.7 + bx * 0.3) * w1, (ay * 0.7 + by * 0.3) * w1, z1), 0.4)
+                m.beam(mat, (bx * w0 * 0.93, by * w0 * 0.93, 5.0), ((bx * 0.7 + ax * 0.3) * w1, (by * 0.7 + ay * 0.3) * w1, z1), 0.4)
+            else:
+                m.beam(mat, (ax * w0, ay * w0, z0), (bx * w1, by * w1, z1), tie)
+                m.beam(mat, (bx * w0, by * w0, z0), (ax * w1, ay * w1, z1), tie)
+                zm, wm = (z0 + z1) / 2, (w0 + w1) / 2
+                m.beam(mat, (ax * wm, ay * wm, zm), (bx * wm, by * wm, zm), tie * 0.8)
+    for ax, ay in side:                                                    # concrete feet
+        m.box("c_concrete", (ax * 9.3, ay * 9.3, 0.45), (2.2, 2.2, 0.9), rot=(0, 0, math.pi / 4))
+    m.box("t_steel", (0, 0, 55.0), (2.4, 2.4, 95.0))                       # the lift shaft, with a window strip
+    for t in (-1, 1):
+        m.box("c_fac_glass", (0, t * 1.22, 55.0), (0.9, 0.06, 93.0))
+    for zd, w, h in ((46.0, 15.0, 8.0), (90.5, 8.4, 4.6)):                 # two square decks
+        m.box("t_white", (0, 0, zd), (w, w, 0.9))
+        m.box("c_fac_glass", (0, 0, zd + h / 2 + 0.2), (w - 0.5, w - 0.5, h - 0.4))
+        if h > 6:
+            m.box("t_white", (0, 0, zd + h / 2 + 0.2), (w - 0.1, w - 0.1, 0.7))
+        m.box("t_white", (0, 0, zd + h + 0.3), (w + 0.5, w + 0.5, 0.8))
+        m.box("t_red", (0, 0, zd + h + 0.9), (w - 0.8, w - 0.8, 0.5))
+        for ax, ay in side:
+            m.box("t_white", (ax * (w / 2 - 0.2), ay * (w / 2 - 0.2), zd + h / 2 + 0.2), (0.45, 0.45, h))
+    for k, (zd, yaw) in enumerate(((62.0, 200), (66.0, 20), (75.0, 290), (79.0, 110), (85.0, 245), (100.0, 160))):
+        a, w = math.radians(yaw), 4.0 - k * 0.35                           # broadcast dishes on the lattice
+        tilt = Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(-90), 4, 'X')
+        m.cyl("t_white", (-math.sin(a) * w, math.cos(a) * w, zd), 0.35, 0.6, sides=16, r1=1.3 - k * 0.08, rot=tilt)
+    z = 115.0
+    m.box("t_white", (0, 0, z + 0.2), (4.0, 4.0, 0.5))
+    for k in range(6):                                                     # the antenna, banded red and white
+        r0, r1 = 0.85 - k * 0.12, 0.85 - (k + 1) * 0.12
+        m.cyl("t_white" if k % 2 else "t_red", (0, 0, z + 0.4 + k * 5.0), r0, 5.0, sides=8, r1=r1)
+    m.cyl("lamp_bulb", (0, 0, z + 30.4), 0.28, 0.5, sides=8)
+    return 24.0, 24.0, z + 31
 
 
 @landmark("LM_Skyscraper", "Liberty Tower")
@@ -8449,17 +8487,106 @@ def lm_busdepot_in(m):
     return 58, 58, 8.5
 
 
+def obs_deck(m, z):
+    """The open viewing deck on top of the Observation Tower (B1520): you ride the lift up and walk all the way
+    round. World.WorldLookout stands the player here and draws the far world. The rail is 1.32 m, over the 1.25 m a
+    person can hop (RanchPlayer.MaxHop), and the glass under it is clear, so the city shows below it. The tower is
+    placed turned half round, so here x is east and y is north; a compass bearing a is (sin a, cos a)."""
+    round_terrazzo(m, 0, 0, z, 10.9, sides=28)
+    m.cyl("t_plaster", (0, 0, z), 2.6, 4.9, sides=20)                       # the lift core
+    m.box("t_plaster", (0, -2.1, z + 1.6), (2.6, 1.6, 3.2))
+    m.box("t_trim", (0, -2.1, z + 3.26), (2.8, 1.8, 0.12))
+    lifts(m, 0, -2.9, z + 0.03, n=1, face=-1, frame="g_gold", door="t_steel")
+    m.box("g_black", (0, -2.93, z + 2.98), (1.5, 0.05, 0.34))
+    text(m, "LIFT DOWN", 0, -2.965, z + 2.98, 0.17, "g_gold", depth=0.02)
+    m.cyl("t_hall_ceiling", (0, 0, z + 4.86), 11.2, 0.14, sides=28)
+    n, R = 28, 10.6
+    side = 2 * R * math.sin(math.pi / n)
+    for k in range(n):
+        a = 2 * math.pi * (k + 0.5) / n
+        x, y = math.sin(a) * R, math.cos(a) * R
+        m.box("c_concrete", (x, y, z + 0.1), (side + 0.04, 0.24, 0.2), rot=(0, 0, -a))
+        m.box("t_pane", (x, y, z + 0.73), (side - 0.12, 0.02, 0.98), rot=(0, 0, -a))
+        m.box("t_wood", (x, y, z + 1.28), (side + 0.04, 0.13, 0.08), rot=(0, 0, -a))
+        b = 2 * math.pi * k / n
+        m.cyl("t_iron", (math.sin(b) * R, math.cos(b) * R, z + 0.1), 0.03, 1.15, sides=8)
+    for k in range(8):                                                     # stone piers carry the crown, clear of the boards
+        a = math.radians(14.5 + 45 * k)
+        m.box("t_ashlar", (math.sin(a) * 10.65, math.cos(a) * 10.65, z + 2.5), (0.8, 0.62, 5.0), rot=(0, 0, -a))
+        m.box("t_trim", (math.sin(a) * 10.65, math.cos(a) * 10.65, z + 4.55), (1.1, 0.72, 0.3), rot=(0, 0, -a))
+    for k in range(10):                                                    # lights under the roof
+        a = 2 * math.pi * (k + 0.5) / 10
+        m.cyl("t_iron", (math.sin(a) * 7.0, math.cos(a) * 7.0, z + 4.76), 0.24, 0.1, sides=12)
+        m.cyl("lamp_bulb", (math.sin(a) * 7.0, math.cos(a) * 7.0, z + 4.73), 0.18, 0.03, sides=12)
+    # what you are looking at: boards on the rail, each under the place it names (bearings from the tower)
+    for deg, names in ((188, ("TUNDRA",)), (216, ("TOWN",)), (225, ("YOUR RANCH", "DESERT")), (257, ("THE SEA",)),
+                       (292, ("HIGH PEAKS",))):
+        a = math.radians(deg)
+        for i, word in enumerate(names):
+            r, zz = R - 0.13, z + 1.05 - i * 0.36
+            m.box("t_white", (math.sin(a) * r, math.cos(a) * r, zz), (1.36, 0.05, 0.3), rot=(0, 0, -a))     # white plates: wood is dark in the roof's shade
+            text(m, word, math.sin(a) * (r - 0.03), math.cos(a) * (r - 0.03), zz, 0.15, "g_black", depth=0.012, yaw=-a)
+    for deg in (200, 250, 20, 110):                                        # benches facing the view
+        a = math.radians(deg)
+        c, s_ = math.cos(a), math.sin(a)
+        bx, by = s_ * 6.6, c * 6.6
+        m.box("t_wood", (bx, by, z + 0.45), (1.9, 0.42, 0.07), rot=(0, 0, -a))
+        for u in (-0.75, 0.75):
+            m.box("t_iron", (bx + c * u, by - s_ * u, z + 0.22), (0.06, 0.34, 0.4), rot=(0, 0, -a))
+        seats_along(bx - c * 0.85, by + s_ * 0.85, bx + c * 0.85, by - s_ * 0.85, z + 0.49, s_, c, 0.42, 0.46, back=False)
+
+
 @landmark("LmObsTower", "Observation Tower")
 def lm_obstower_in(m):
-    m.cyl("c_concrete", (0, 0, 0), 9.0, 1.2, sides=24)
-    m.cyl("c_concrete", (0, 0, 1.2), 4.2, 108, sides=20, r1=3.0)
-    m.cyl("c_concrete", (0, 0, 108), 9.0, 2.0, sides=28, r1=11.0)
-    m.cyl("t_glass", (0, 0, 110), 11.0, 5.0, sides=28)
-    m.cyl("c_concrete", (0, 0, 115), 11.0, 1.2, sides=28, r1=8.0)
-    m.cyl("t_iron", (0, 0, 116.2), 0.5, 24, sides=8, r1=0.08)
-    for a in range(0, 360, 60):
-        x, y = 8.5 * math.cos(math.radians(a)), 8.5 * math.sin(math.radians(a))
-        m.beam("c_concrete", (x, y, 1.2), (x * 0.4, y * 0.4, 20), 0.8)
+    # B1542 ("TV tower looks the same as the observation tower", "Neither should look like Seattle Space Needle"):
+    # a broad round tower of dressed stone, the same width all the way up like an old lighthouse or a castle keep, with
+    # tall window strips between stone ribs, an arcade round the ticket hall at its foot and a stepped stone crown
+    m.cyl("t_ashlar", (0, 0, 0), 11.6, 1.2, sides=28)
+    m.cyl("t_plaster", (0, 0, 1.2), 4.2, 5.0, sides=20)                    # the lift shaft inside the hall
+    for k in range(12):                                                    # the arcade: piers and round arches
+        a = 2 * math.pi * (k + 0.5) / 12
+        x, y = math.sin(a) * 10.3, math.cos(a) * 10.3
+        m.box("t_ashlar", (x, y, 4.5), (1.3, 1.2, 6.6), rot=(0, 0, -a))
+        m.box("t_trim", (x, y, 1.45), (1.6, 1.5, 0.5), rot=(0, 0, -a))
+        m.box("t_trim", (x, y, 6.1), (1.55, 1.45, 0.3), rot=(0, 0, -a))
+        a += math.pi / 12                                                  # the round arch to the next pier, in strips
+        for t in range(12):
+            u = (t - 5.5) / 6 * 2.1
+            lo = 5.7 + math.sqrt(max(0.0, 2.1 ** 2 - (abs(u) - 0.175) ** 2))
+            m.box("t_ashlar", (math.sin(a) * 9.95 + math.cos(a) * u, math.cos(a) * 9.95 - math.sin(a) * u, (lo + 7.9) / 2), (0.351, 1.0, 7.9 - lo), rot=(0, 0, -a))
+    m.cyl("t_ashlar", (0, 0, 7.8), 10.9, 1.8, sides=28)
+    m.cyl("t_trim", (0, 0, 9.6), 11.25, 0.5, sides=28)
+    m.cyl("t_ashlar", (0, 0, 10.1), 10.3, 97.0, sides=28)
+    for k in range(28):                                                    # ribs, with windows in every other bay
+        a = 2 * math.pi * k / 28
+        m.box("t_ashlar", (math.sin(a) * 10.35, math.cos(a) * 10.35, 57.4), (0.75, 0.8, 94.6), rot=(0, 0, -a))
+        if k % 2:
+            u = 2 * math.pi * (k + 0.5) / 28
+            for z0, z1 in ((13.0, 38.0), (41.0, 66.0), (69.0, 98.0)):
+                m.box("c_fac_glass", (math.sin(u) * 10.2, math.cos(u) * 10.2, (z0 + z1) / 2), (0.95, 0.2, z1 - z0), rot=(0, 0, -u))
+                m.box("t_trim", (math.sin(u) * 10.25, math.cos(u) * 10.25, z0 - 0.2), (1.3, 0.4, 0.4), rot=(0, 0, -u))
+                m.box("t_trim", (math.sin(u) * 10.25, math.cos(u) * 10.25, z1 + 0.2), (1.3, 0.4, 0.4), rot=(0, 0, -u))
+    m.cyl("t_trim", (0, 0, 104.6), 11.0, 0.7, sides=28)
+    m.cyl("t_ashlar", (0, 0, 107.1), 10.7, 2.9, sides=28, r1=11.0)
+    obs_deck(m, 110.0)
+    # the crown over the deck, in steps, with a stone lantern and a flag
+    m.cyl("t_ashlar", (0, 0, 115.0), 11.3, 1.5, sides=28)
+    m.cyl("t_trim", (0, 0, 116.5), 11.6, 0.4, sides=28)
+    for k in range(28):                                                    # battlements
+        a = 2 * math.pi * (k + 0.5) / 28
+        m.box("t_ashlar", (math.sin(a) * 11.0, math.cos(a) * 11.0, 117.5), (1.35, 0.7, 1.3), rot=(0, 0, -a))
+    m.cyl("t_ashlar", (0, 0, 116.9), 8.2, 3.4, sides=28)
+    m.cyl("t_trim", (0, 0, 120.3), 8.5, 0.35, sides=28)
+    m.cyl("t_ashlar", (0, 0, 120.65), 5.4, 3.2, sides=20)
+    m.cyl("t_trim", (0, 0, 123.85), 5.7, 0.3, sides=20)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        m.cyl("t_trim", (math.sin(a) * 2.6, math.cos(a) * 2.6, 124.15), 0.26, 3.4, sides=8)
+    m.cyl("lamp_bulb", (0, 0, 124.15), 0.9, 2.6, sides=12)                 # the lantern burns after dark
+    m.cyl("t_trim", (0, 0, 127.55), 3.2, 0.35, sides=20)
+    m.cyl("t_roof_green", (0, 0, 127.9), 3.0, 2.6, sides=20, r1=0.25)
+    m.cyl("t_iron", (0, 0, 130.3), 0.07, 8.0, sides=6)
+    m.box("t_red", (1.35, 0, 137.3), (2.5, 0.04, 1.4))
     # a round glass ticket pavilion round the foot of the shaft (B760): tickets, lifts, a souvenir stand
     for k in range(20):
         a = 2 * math.pi * k / 20
@@ -8469,8 +8596,8 @@ def lm_obstower_in(m):
         m.box("c_fac_glass", (math.cos(a) * 7.6, math.sin(a) * 7.6, 1.2 + 2.4), (0.2, 2.45, 4.8), rot=(0, 0, a))
     m.cyl("t_ceiling", (0, 0, 6.0), 7.75, 0.3, sides=20)
     round_terrazzo(m, 0, 0, 1.2, 7.4, sides=20)
-    lobby_steps(m, 0, -9.0, 3.0, 1.2)
-    lifts(m, 0, -4.15, 1.2, n=1, face=-1, frame="g_gold")
+    lobby_steps(m, 0, -11.45, 3.6, 1.2)
+    lifts(m, 0, -4.15, 1.2, n=1, face=-1, frame="g_gold", door="t_steel")
     desk(m, -4.2, -4.0, 1.2, w=1.8, d=0.7, h=1.05, mat="t_red", top="t_white", screens=1)
     m.box("t_wood", (4.6, 1.0, 1.75), (0.6, 3.0, 1.1))
     shelves(m, 6.4, 1.0, 1.2, w=2.6, h=2.0, axis='y', seed=441, n=3)
@@ -8488,7 +8615,7 @@ def lm_obstower_in(m):
         plant(m, x, -6.4, 1.2, 1.1)
     LAMPS["LmObsTower"] = [(0, -5.5, 4.0), (0, 5.5, 4.0)]
     LAMPS["LmObsTower:floor"] = 1.2
-    return 18, 22, 140.0
+    return 24, 28, 138.5
 
 
 def cupola(m, x, y, z, s=1.0, vane=False):

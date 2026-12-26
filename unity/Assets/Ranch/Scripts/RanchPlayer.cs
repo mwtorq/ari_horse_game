@@ -163,6 +163,39 @@ namespace Ranch
             else if (favor.Length > 0) Say(favor);
         }
 
+        float edgeSaidAt = -100f;
+        bool edgeStopSaid;
+
+        /// <summary>The warning near the edge of the world (user, Dec 25: "Edge of game world.  Some sort of warning
+        /// needed."; B1553): once when heading out toward it with 150 m to go, again every 15 s while still heading
+        /// out, and other words where the way ends. In the city, whose streets run almost to the edge, only for the
+        /// last 35 m.</summary>
+        void EdgeWarning(Vector3 at, Vector3 going)
+        {
+            string words = EdgeWords(at, going, out bool stop);
+            if (words == null) return;
+            if (stop && !edgeStopSaid) edgeSaidAt = -100f;         // say so at once where the way ends
+            if (Time.time < edgeSaidAt + 15f) return;
+            edgeSaidAt = Time.time;
+            edgeStopSaid = stop;
+            Say(words);
+        }
+
+        /// <summary>What to say to someone at a spot going some way near the edge of the world, or null when they are not
+        /// near it or not heading out. Also read by the truck (VehicleDrive).</summary>
+        public string EdgeWords(Vector3 at, Vector3 going, out bool stop)
+        {
+            stop = false;
+            if (boundsRadius <= 1000f) return null;
+            float over = RanchHorse.PastEdge(at, boundsCenter, boundsRadius, out Vector3 outward);
+            bool city = at.x > 2450f && at.z > 2400f;
+            if (over < (city ? -35f : -150f)) { edgeStopSaid = false; return null; }
+            going.y = 0f;
+            if (going.magnitude < 0.3f || Vector3.Dot(going.normalized, outward) < 0.3f) return null;
+            stop = over > -4f;
+            return stop ? "This is the edge of the world. Turn back." : "Edge of the world ahead. Turn back soon.";
+        }
+
         void Say(string text)
         {
             notice = text;
@@ -331,10 +364,9 @@ namespace Ranch
             bobPhase += dt * Mathf.Lerp(7f, 12f, Mathf.InverseLerp(walkSpeed, runSpeed, pace));
 
             // Stay on the built part of the ranch.
-            Vector3 flat = transform.position - boundsCenter;
-            flat.y = 0f;
-            float over = flat.magnitude - boundsRadius;
-            if (over > 0f) body.Move(-flat.normalized * over);
+            float over = RanchHorse.PastEdge(transform.position, boundsCenter, boundsRadius, out Vector3 outward);
+            if (over > 0f) body.Move(-outward * over);
+            EdgeWarning(transform.position, velocity);
             // No standing on small props (user, Dec 24: "I am still able to climb up on the trashcan in the tack room
             // ... you said you would eliminate the ability to climb on these types of objects"; B654): on top of
             // anything that is not the ground and falls away more than 0.4 m on every side (a can, drum, stool,
@@ -794,7 +826,7 @@ namespace Ranch
             else if (!mount.Swimming && swam && Time.time > swimNoteAt) { swam = false; swimNoteAt = Time.time + 20f; }
             if (mount.TryAdopt())
                 Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " has a home at your ranch now.  " + RanchWallet.Earn(60, 40));
-            if (mount.AtEdge && Time.time > noticeUntil) Say("This is the edge of the ranch for now. The wider world is being built.");
+            EdgeWarning(mountNow, mount.transform.forward * mount.Speed);
 
             // Camera rides behind and above; a drag swings it around the horse, and the angle the player sets
             // stays (B1408: it used to drift back behind the horse while moving, which read as the camera

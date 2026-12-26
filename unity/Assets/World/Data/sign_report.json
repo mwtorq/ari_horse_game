@@ -2322,6 +2322,46 @@
   },
   {
    "model": "LmObsTower",
+   "text": "DESERT",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmObsTower",
+   "text": "HIGH PEAKS",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmObsTower",
+   "text": "LIFT DOWN",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmObsTower",
+   "text": "THE SEA",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmObsTower",
    "text": "TO THE TOP",
    "ink": "g_gold",
    "back": "g_black",
@@ -2329,6 +2369,36 @@
    "turned": false,
    "blocked": false,
    "contrast": 10.58
+  },
+  {
+   "model": "LmObsTower",
+   "text": "TOWN",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmObsTower",
+   "text": "TUNDRA",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmObsTower",
+   "text": "YOUR RANCH",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
   },
   {
    "model": "LmOpera",

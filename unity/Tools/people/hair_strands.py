@@ -7,6 +7,8 @@ so in the game the hair read as a smooth brown hood. This pass works on the text
 - Draws fine strand noise along that way (line integral convolution of white noise).
 - Deepens the streaks in the color with it, so single strands read, and writes a matching normal map
   (<name>_nor.png, 512) so each strand catches the light.
+- Writes a flow map for the hair shader (<name>_flow.png, 256, Art/Hair.shader): which way the strands run (rg, as a
+  doubled angle, so it filters cleanly), how near the root a texel is (b) and the depth of its lock (a).
 - Cuts the ends of the hair into strand tips: in a band before the edge where the strands run out (down the map),
   the alpha keeps only the strands long enough to reach it, so the cutout (alpha clip 0.4 in PeopleBuilder) shows
   strand-cut ends instead of a smooth line. The sides and roots of each piece (its seams on the head) stay whole.
@@ -78,7 +80,23 @@ def strands(gray, alpha, rng, scale):
     return acc, dx, dy
 
 
-def tip_band(alpha, dx, dy, r):
+def along(a, dx, dy, reach, times):
+    """Smooth a along the strands only, again and again, so it follows their bends: long locks, no blotches."""
+    h, w = a.shape
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    ks = range(-reach, reach + 1, max(1, reach // 8))
+    idx = [(np.clip((ys + dy * k).round().astype(np.int32), 0, h - 1), np.clip((xs + dx * k).round().astype(np.int32), 0, w - 1)) for k in ks]
+    for _ in range(times):
+        a = sum(a[i] for i in idx) / len(idx)
+    return a
+
+
+def root_band(alpha, dx, dy, r):
+    """1 at the root of a strand (where walking back along it, up the map, leaves the hair), fading to 0 at r texels."""
+    return tip_band(alpha[::-1], dx[::-1], -dy[::-1], r, 4)[::-1]
+
+
+def tip_band(alpha, dx, dy, r, step=1):
     """1 near the end of a strand (where walking on along the strand, down the map, leaves the hair), 0 elsewhere.
     Only the tips are cut: the sides and the roots of each piece (seams on the head) stay whole."""
     h, w = alpha.shape
@@ -87,7 +105,7 @@ def tip_band(alpha, dx, dy, r):
     ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
     solid = alpha > 0.5
     band = np.zeros((h, w), np.float32)
-    for k in range(1, r + 1):
+    for k in range(1, r + 1, step):
         xi = np.clip((xs + ux * k).round().astype(np.int32), 0, w - 1)
         yi = np.clip((ys + uy * k).round().astype(np.int32), 0, h - 1)
         out = ~solid[yi, xi]
@@ -122,6 +140,17 @@ def process(src, dst, seed):
     nrm = np.dstack([nx / ln, ny / ln, nz / ln]) * 0.5 + 0.5
     nor = Image.fromarray((nrm * 255.0 + 0.5).astype(np.uint8), "RGB").resize((512, 512), Image.LANCZOS)
     nor.save(dst.replace("_col.png", "_nor.png"))
+    # Flow for the hair shader. v runs up the map while image rows run down, so the angle is mirrored.
+    ang = np.arctan2(-dy, dx)
+    # Locks a few strands wide that run the length of the hair. Short ones read as blotches on light hair.
+    lock = along(blur(rng.random(n.shape, dtype=np.float32), max(1, int(1.5 * scale))), dx, dy, max(8, int(48 * scale)), 4)
+    lock = lock - blur(lock, max(8, int(24 * scale)))           # no broad patches
+    lock = np.clip(0.5 + 0.18 * lock / (lock.std() + 1e-6), 0.0, 1.0)
+    root = blur(root_band(alpha, dx, dy, max(8, int(130 * scale))), max(2, int(8 * scale)))
+    flow = np.dstack([blur(np.cos(2 * ang).astype(np.float32), 2) * 0.5 + 0.5, blur(np.sin(2 * ang).astype(np.float32), 2) * 0.5 + 0.5,
+                      np.clip(root, 0, 1), lock])
+    small = [Image.fromarray((np.clip(flow[..., c], 0, 1) * 255.0 + 0.5).astype(np.uint8)).resize((256, 256), Image.LANCZOS) for c in range(4)]
+    Image.merge("RGBA", small).save(dst.replace("_col.png", "_flow.png"))
     kept = float((alpha2 > 0.4).mean()) / max(1e-6, float((alpha > 0.4).mean()))
     print(f"{os.path.basename(dst)}: {im.size[0]}px, opaque kept {kept:.2f}")
 

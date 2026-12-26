@@ -185,6 +185,10 @@ namespace Ranch.EditorTools
             var cut = World.EditorTools.WorldBuilder.TravelFailures;
             if (cut.Count > 0)
                 throw new Exception($"[World] {cut.Count} map place(s) can't be traveled to: " + string.Join("; ", cut));
+            // The Observation Tower's lift goes up and comes down again (B1520).
+            var lift = World.EditorTools.WorldBuilder.LiftFailures;
+            if (lift.Count > 0)
+                throw new Exception("[World] the Observation Tower's lift fails: " + string.Join("; ", lift));
             // Nobody stands about on a city street's asphalt (B1451).
             var street = CityLife.EditorTools.CityLifeBuild.StreetStanders;
             if (street.Count > 0)

@@ -51,6 +51,8 @@ namespace Vehicles
         Vector2 stickOrigin, stickNow;
         readonly HashSet<int> buttonFingers = new HashSet<int>();
         GUIStyle btn, note;
+        string edgeWords = "";
+        float edgeUntil;
 
         void Awake()
         {
@@ -509,6 +511,19 @@ namespace Vehicles
             {
                 GUI.depth = -5;
                 if (Ranch.RanchHud.Button(r, "Get out", btn)) Exit();
+                // the warning near the edge of the world, as on foot and in the saddle (B1553)
+                string words = player != null ? player.EdgeWords(transform.position, transform.forward * speed, out _) : null;
+                if (words != null) { edgeWords = words; edgeUntil = Time.time + 3f; }
+                if (Time.time < edgeUntil)
+                {
+                    note.fontStyle = FontStyle.Bold;
+                    note.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 28);
+                    var nr = new Rect(0f, GameScreen.height * 0.74f, GameScreen.width, GameScreen.height * 0.1f);
+                    GUI.color = new Color(0f, 0f, 0f, 0.6f);
+                    Ranch.RanchHud.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), edgeWords, note);
+                    GUI.color = Color.white;
+                    Ranch.RanchHud.Label(nr, edgeWords, note);
+                }
                 return;
             }
             if (Current != null) return;
