@@ -2914,7 +2914,15 @@ def c_lighthouse():
     _ring_wall(m, "t_wood", (0, 0), 3.03, 0.05, F + 0.95, F + 1.03, gap=(DOOR, 1.5))
     m.box("t_wood", (-3.04, -0.4, F + 1.75), (0.04, 1.1, 0.8))                    # a sea chart in a frame
     m.box("g_cream", (-3.01, -0.4, F + 1.75), (0.02, 0.96, 0.66))
-    m.box("t_blue", (-3.0, -0.25, F + 1.7), (0.01, 0.5, 0.3))
+    coast = ((-0.44, 0.10), (-0.30, 0.16), (-0.18, 0.08), (-0.06, 0.12), (0.08, 0.02), (0.20, 0.06), (0.32, -0.08), (0.44, -0.04))
+    for (y0_, z0_), (y1_, z1_) in zip(coast, coast[1:]):                          # an inked coastline, soundings and a compass rose
+        m.beam("t_timber", (-2.998, -0.4 + y0_, F + 1.75 + z0_), (-2.998, -0.4 + y1_, F + 1.75 + z1_), 0.008)
+    for y_, z_ in ((-0.3, -0.05), (-0.2, -0.18), (-0.05, -0.08), (0.08, -0.2), (0.02, 0.22), (0.3, 0.2)):
+        m.box("t_timber", (-2.998, -0.4 + y_, F + 1.75 + z_), (0.004, 0.02, 0.012))
+    for a_ in (0, 45, 90, 135):
+        r_ = 0.07 if a_ % 90 == 0 else 0.04
+        dy, dz = r_ * math.cos(math.radians(a_)), r_ * math.sin(math.radians(a_))
+        m.beam("t_red", (-2.996, -0.12 - dy, F + 1.55 - dz), (-2.996, -0.12 + dy, F + 1.55 + dz), 0.007)
     m.cyl("t_wood", (3.0, -0.9, F + 1.6), 0.2, 0.05, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))   # barometer
     m.cyl("g_gold", (2.96, -0.9, F + 1.6), 0.16, 0.02, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
     m.box("t_canvas", (-2.6, -1.9, F + 1.5), (0.06, 0.5, 1.0), rot=(0, 0, math.radians(-30)))   # oilskin coat on a peg
@@ -3091,7 +3099,13 @@ def c_mountainhut():
     for (ax, fixed, a0, a1) in (("x", -2.65, -3.65, 3.65), ("x", 2.65, -3.65, 3.65), ("y", -3.65, -2.65, 2.65), ("y", 3.65, -2.65, 2.65)):
         inward = -1 if fixed > 0 else 1
         if ax == "x":
-            m.box("t_plaster", (0, fixed + inward * 0.006, (F + 3.73) / 2), (7.3, 0.01, 3.73 - F))
+            # in the front wall the chinking stops at the door: in one piece it closed the doorway (B1642)
+            if fixed < 0:
+                for sx in (-1, 1):
+                    m.box("t_plaster", (sx * (DX + 3.65) / 2, fixed + inward * 0.006, (F + 3.73) / 2), (3.65 - DX, 0.01, 3.73 - F))
+                m.box("t_plaster", (0, fixed + inward * 0.006, (DT + 3.73) / 2), (2 * DX, 0.01, 3.73 - DT))
+            else:
+                m.box("t_plaster", (0, fixed + inward * 0.006, (F + 3.73) / 2), (7.3, 0.01, 3.73 - F))
         else:
             m.box("t_plaster", (fixed + inward * 0.006, 0, (F + 3.73) / 2), (0.01, 5.3, 3.73 - F))
         for k in range(9):
@@ -3189,7 +3203,11 @@ def c_mountainhut():
     for k in range(5):                                                            # herbs drying from the middle beam
         y_ = -1.2 + 0.55 * k
         m.box("t_rope", (0, y_, 3.6), (0.008, 0.008, 0.18))
-        m.cyl("g_leaf" if k % 2 else "t_hay", (0, y_, 3.25), 0.07, 0.26, sides=6, r1=0.02)
+        for j in range(9):                                                        # a tied bunch, stems up and tips fanning out
+            a_ = 2.4 * j
+            r_ = 0.03 + 0.012 * j
+            m.beam("t_hay" if (j + k) % 3 else "t_moss", (0, y_, 3.53), (r_ * math.cos(a_), y_ + r_ * math.sin(a_), 3.2 + 0.02 * (j % 4)), 0.022)
+        m.cyl("t_rope", (0, y_, 3.46), 0.03, 0.03, sides=6)
     return m.finish()
 
 
@@ -3293,8 +3311,16 @@ def c_railstation():
                 sgn = 1 if fixed < 0 else -1
                 m.box("t_wood", (fixed, c_, P + 0.3), (0.03, L_, 0.6))
                 m.box("t_trim", (fixed + 0.02 * sgn, c_, P + 0.62), (0.05, L_, 0.06))
+    zlo, zhi = P + 0.65, H - 0.06                                                 # cream plaster over the wainscot: the outside boards were glaring
+    m.box("t_plaster", (0, Y0 + D / 2 - 0.205, (zlo + zhi) / 2), (W - 0.4, 0.01, zhi - zlo))
+    for sx in (-1, 1):
+        m.box("t_plaster", (sx * (W / 2 - 0.205), Y0, (zlo + zhi) / 2), (0.01, D - 0.4, zhi - zlo))
+        for x0_, x1_ in ((DX + 0.12, 1.7), (2.7, 3.5), (4.5, 5.8)):               # between the front windows and the door
+            m.box("t_plaster", (sx * (x0_ + x1_) / 2, Y0 - D / 2 + 0.205, (zlo + 2.7) / 2), (x1_ - x0_, 0.01, 2.7 - zlo))
+        m.box("t_plaster", (sx * (DX + 0.12 + 5.8) / 2, Y0 - D / 2 + 0.205, (2.7 + zhi) / 2), (5.8 - DX - 0.12, 0.01, zhi - 2.7))
+    m.box("t_plaster", (0, Y0 - D / 2 + 0.205, (3.4 + zhi) / 2), (2 * DX + 0.24, 0.01, zhi - 3.4))
     for x in (-3.0, 0.0, 3.0):                                                    # ceiling beams
-        m.box("t_timber", (x, Y0, H - 0.17), (0.2, D - 0.4, 0.22))
+        m.box("t_wood_old", (x, Y0, H - 0.17), (0.2, D - 0.4, 0.22))
     for x in (-3.4, 3.4):                                                         # back-to-back benches in the middle
         for sy in (-1, 1):
             m.box("t_wood", (x, Y0 + 0.1 + sy * 0.25, P + 0.45), (2.4, 0.42, 0.05))
@@ -3317,7 +3343,7 @@ def c_railstation():
         for dx in (-1.1, 1.1):
             m.box("t_iron", (x + dx, Y0 - 2.4, P + 0.22), (0.06, 0.4, 0.45))
     m.box("t_wood", (-1.5, Y0 + 2.2, P + 0.55), (3.2, 0.9, 1.1))                  # ticket counter
-    m.box("t_timber", (-1.5, Y0 + 2.15, P + 1.12), (3.4, 1.05, 0.06))            # its top, overhanging
+    m.box("t_wood", (-1.5, Y0 + 2.15, P + 1.12), (3.4, 1.05, 0.06))            # its top, overhanging
     for k in range(4):                                                            # raised panels on its front
         m.box("t_wood_old", (-2.7 + 0.8 * k, Y0 + 1.74, P + 0.55), (0.62, 0.02, 0.7))
     for x in (-4, -2.2, 2.2, 4):                                                  # window frames inside
