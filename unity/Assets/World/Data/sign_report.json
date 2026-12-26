@@ -3124,6 +3124,16 @@
    "model": "LmScience",
    "text": "GEARS",
    "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmScience",
+   "text": "GEARS",
+   "ink": "t_white",
    "back": "t_blue",
    "hgt": 0.22,
    "turned": false,
@@ -3153,6 +3163,16 @@
   {
    "model": "LmScience",
    "text": "LIGHT",
+   "ink": "g_black",
+   "back": "t_goldleaf",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmScience",
+   "text": "LIGHT",
    "ink": "t_white",
    "back": "t_blue",
    "hgt": 0.22,
@@ -3172,6 +3192,16 @@
   },
   {
    "model": "LmScience",
+   "text": "MOMENTUM",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmScience",
    "text": "ORBITS",
    "ink": "t_white",
    "back": "t_blue",
@@ -3179,6 +3209,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "PLASMA",
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.79
   },
   {
    "model": "LmScience",
@@ -3199,6 +3239,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "STATIC",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
   },
   {
    "model": "LmScience",

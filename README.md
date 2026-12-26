@@ -249,7 +249,7 @@ Each sport has a venue out in the countryside, with a host:
   - the Concert Hall (a glass foyer with a polished stone floor and a box office, glass chandeliers, a grand piano, an easel with the programme, a bar, a cloakroom and a balcony up a staircase),
   - the City Aquarium (a ticket hall with an aqua stone floor under a whale skeleton, with a jellyfish column, a wave mural and lit signs over each doorway, two galleries of tanks with info panels, a touch pool and a glass ocean tunnel through kelp, rocks and coral with fish, a ray and sharks overhead),
   - the City Wheel (a white ticket hall with a ticket board, a height chart for children, a queue line and a photo counter, and a boarding deck under the wheel),
-  - the Observatory (a hall with pale flagged floors, a night-blue dado with a brass rail, a ring of constellations on the ceiling, a brass orrery and a solar system mobile, star charts, a moon globe, a planetarium under a starry ceiling and a gallery of old telescopes),
+  - the Observatory (a hall with pale flagged floors, a night-blue dado with a brass rail, a ring of constellations on the ceiling, a brass orrery with round planets behind a rail, a solar system mobile, meteorites in glass cases, star charts, a planetarium with a star projector and reclining seats under a starry ceiling, a moon globe, and a gallery of brass telescopes, spyglasses and astrolabes),
   - a parking garage (walk up its ramps deck by deck to the roof, past painted bays with parked cars with windscreens, mirrors, head and tail lamps, bumpers and number plates, numbered levels and strip lights;
   - a lift lobby with a pay machine),
   - the TV Tower (a red and white steel lattice mast on four legs with two square glazed decks, broadcast dishes and a banded antenna, over a round glass ticket hall with lifts under a "TO THE TOP" sign, a souvenir shop with a postcard spinner, a model of the tower in a glass case, a ring of ceiling lights and the tower's story on the walls),
@@ -269,7 +269,7 @@ Each sport has a venue out in the countryside, with a host:
   - The aquarium's fish and sharks have rounded bodies, forked tails and fins, and lizards bask on rocks in the reptile house tanks.
   - The fish in the aquarium's tanks and ocean tunnel and in the zoo's night tank swim in small schools of one color, turning gently at varied speeds with a wag of the tail, while the sharks and the ray glide slowly overhead; they move only while you are near.
   - The chairs have turned legs, seat pads and slatted backs, and the tower lobbies have paintings between brass sconces above their panelling.
-  - The paintings in the museum, galleries, lobbies and halls are oil paintings: landscapes with clouds, hills, rivers and trees, seascapes with sailing ships, portraits in the old-master style and still lifes, with brush texture and an aged varnish, instead of flat color blocks.
+  - The paintings in the museum, galleries, lobbies and halls are oil paintings of the game's own world: its horses, a rider at the ranch, fields in fall, the coast and a mountain cabin, with portraits of townspeople against dark studio backdrops, in visible brushstrokes under an aged varnish.
   - No painting, rail, case or plant stands in a landmark doorway: the build checks every doorway and fails if anything blocks one.
   - The check covers the whole height of each opening, so a slab or frame hanging into the top of an arch fails it too, and the museum's fossil slab now hangs clear of its gallery arch.
   - Windows on the city's landmark buildings mirror the sky and a soft skyline by day, and glow warm at night.
@@ -292,6 +292,12 @@ Each sport has a venue out in the countryside, with a host:
   - The Old Water Tower is a tank of wooden staves and iron hoops over a brick pump house, in a small square with trees and benches.
   - The City Museum has a deep red wall behind its columns and the Courthouse a slate blue one, with stone door frames and hanging lanterns.
   - People, horses and barrels stand on the street itself, and the curb is a real step up to the sidewalk.
+  - Hartwell's department store is stocked like a real one, with dressed mannequins, rails of dresses and jackets, tables of folded knits, a shoe salon with sofas, and hats and handbags.
+  - The Science Center has a plasma ball, a row of swinging steel balls, a train of gears, a static globe and a light table to look at, a red biplane hung over them, and a starry ceiling over a pendulum with a compass star.
+  - The Concert Hall has a full grand piano with its lid up, quilted red doors with brass portholes, a lit bar of bottles and rails of coats in the cloakroom, and the Bandshell's stage has the same piano.
+  - Westgate Mall's shop windows, Hartwell's windows and the clothes shops show full dressed mannequins and clothes on hangers, and the police front desk and the courthouse have brass-tipped flags hanging in folds.
+  - The University's Great Hall has a common room at one end, with a great stone fireplace, wing chairs, a sofa, chess tables and bookcases, and rows of chairs on either side of a red carpet leading to the dais.
+  - The Hospital has a stocked pharmacy under a green cross, a second waiting area with sofas, a children's table with a bead maze, and an exam room with an eye chart, a scale, an X-ray viewer and an exam lamp.
   - The Observatory is white with tall windows, a blue frieze of gold stars, a stepped portal, and a dome whose open shutter shows a telescope.
   - The Post Office is red brick over cut stone, with arched windows, corner stones, a bracketed cornice and a stone middle with its clock.
   - The Old Horseshoe tavern has a walnut pub front with small-paned windows, amber lights, lanterns, barrels and a hanging horseshoe sign.

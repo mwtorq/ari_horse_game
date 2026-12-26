@@ -1,0 +1,5 @@
+## backlog: Open
+| B1649 | The University's Great Hall is furnished end to end | built, awaiting your check | City landmarks thread | 2026-12-26 | Both ends were bare floor; now a common room round a great fireplace with chess tables and bookcases, chairs in rows before the dais, a real shield and hanging banners | B1491 |
+| B1650 | The Hospital's lobby, pharmacy and exam room look real | built, awaiting your check | City landmarks thread | 2026-12-26 | The pharmacy held books and the exam room only a couch; now medicines, a second waiting area, a children's corner and full exam equipment | B1487 |
+| B1651 | The Arena has real flowers in its window boxes and barrels | built, awaiting your check | City landmarks thread | 2026-12-26 | They were small cones; now leafy plants with petaled flowers | B1632 |
+| B1652 | Paintings on the city's walls look like real oil paintings | built, awaiting your check | City landmarks thread | 2026-12-26 | The portraits and trees looked like cartoons; now brushwork paintings of the game's own horses, ranch, coast and townspeople, in the museum, galleries, hotel, courthouse, City Hall, University and Hospital | B1452 |
