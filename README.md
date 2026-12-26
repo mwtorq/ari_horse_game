@@ -752,7 +752,7 @@ Use those only for testing a branch.
   - The girl's button shirts have an open collar and buttons down the front, and hang over the top of her jeans.
   - Every button shirt has cuffs with a button.
   - Show coats, blazers and jackets have a folded collar, lapels that stand off the chest, a front edge and dark buttons.
-  - The boy's coats show a white button shirt in the V.
+  - Every coat shows a white shirt with its own collar in the V, buttoned up on the boy and open at the neck on the girl.
   - Plaid shirts are clean, even checks.
 - **The view:** the whole rider, hat to boots, stands clear of the option panel on every page, on phones and tablets either way up.
 - **Your starter horse** (one per new game, "Nana's horse"): six breeds, a color, mare, gelding or stallion, and Western or English tack in brown or black leather.

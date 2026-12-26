@@ -175,8 +175,10 @@ def girl(people):
     uv = lambda a, b: np.array([0.1 + a * UV_PER_M, 0.52 + b * UV_PER_M])      # her texture is empty there
     trim, coat, coat_buttons = Mesh(), Mesh(), Mesh()
     tailoring.cuffs(P, T, w, cloth, uv, trim, buttons, button)
-    tailoring.coat(P, T, UV, 'F', cloth, uv, uv_at, coat, coat_buttons, button, 0.86)
-    return {'trim': trim.out(), 'buttons': buttons.out(), 'coat': coat.out(), 'coatButtons': coat_buttons.out()}
+    coat_shirt = Mesh()
+    sides, low, high = tailoring.coat(P, T, UV, 'F', cloth, uv, uv_at, coat, coat_buttons, button, 0.86)
+    tailoring.lining(P, T, w, sides, low, high, coat_shirt)
+    return {'trim': trim.out(), 'buttons': buttons.out(), 'coat': coat.out(), 'coatShirt': coat_shirt.out(), 'coatButtons': coat_buttons.out()}
 
 
 def build(people):
