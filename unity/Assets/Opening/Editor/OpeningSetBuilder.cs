@@ -530,7 +530,7 @@ namespace Opening.EditorTools
                     }
                     stage.face.Set(OpeningFace.Mood.Calm, 0f);
                 }
-                // On an upright phone that is short of memory (B1152): the texture limit at its strongest step, as RanchMemory
+                // On an upright phone that is short of memory (B1694): the texture limit at its strongest step, as RanchMemory
                 // sets it. The video, the prints on the wall and her clothes must stay sharp.
                 {
                     int keepLimit = QualitySettings.globalTextureMipmapLimit;

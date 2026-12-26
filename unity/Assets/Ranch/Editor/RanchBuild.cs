@@ -178,7 +178,7 @@ namespace Ranch.EditorTools
             var blur = World.EditorTools.WorldImportRules.SignTextureFailures();
             if (blur.Count > 0)
                 throw new Exception($"[World] {blur.Count} sign texture(s) would blur: " + string.Join("; ", blur));
-            // The opening's pictures and the rider's clothes keep their detail when memory runs short (B1152).
+            // The opening's pictures and the rider's clothes keep their detail when memory runs short (B1694).
             var soft = Opening.EditorTools.OpeningImportRules.BlurFailures();
             if (soft.Count > 0)
                 throw new Exception($"[Opening] {soft.Count} texture(s) would blur: " + string.Join("; ", soft));

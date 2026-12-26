@@ -56,7 +56,7 @@ namespace People.EditorTools
             if (file.StartsWith("Print_")) ti.wrapMode = TextureWrapMode.Clamp;
         }
 
-        /// <summary>The player's own skin, hair and clothes colors (B1152): always on screen, so the low-memory texture
+        /// <summary>The player's own skin, hair and clothes colors (B1694): always on screen, so the low-memory texture
         /// limit leaves them alone (it turned the plaid shirt into a smear). They still stream, so clothes nobody
         /// wears stay small in memory.</summary>
         public static bool IsRiderColor(string path)

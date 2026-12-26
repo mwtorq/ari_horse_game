@@ -11,12 +11,12 @@ namespace Opening.EditorTools
 
         const string PictureRoot = "Assets/Opening/Resources/Opening/";
 
-        /// <summary>The opening's own room, pictures and phone video (B1152). They are only loaded while the story plays,
+        /// <summary>The opening's own room, pictures and phone video (B1694). They are only loaded while the story plays,
         /// so they skip both the low-memory texture limit and texture streaming, which had cut them to a sixteenth of
         /// their size on an Android phone. MemoryTextureRules leaves them out of streaming.</summary>
         public static bool KeepsDetail(string path) => path.StartsWith(ArtRoot) || path.StartsWith(PictureRoot);
 
-        /// <summary>Build check (B1152): the opening's textures and the rider's clothes keep their detail when memory runs
+        /// <summary>Build check (B1694): the opening's textures and the rider's clothes keep their detail when memory runs
         /// short. Returns what is wrong, or an empty list.</summary>
         public static System.Collections.Generic.List<string> BlurFailures()
         {

@@ -204,7 +204,7 @@ namespace Opening
             }
         }
 
-        // The skin, hair and clothes she wears, held at full detail while the story films them close up (B1152): texture
+        // The skin, hair and clothes she wears, held at full detail while the story films them close up (B1694): texture
         // streaming may otherwise keep a smaller copy when its budget is short. Only what she has on, so a few MB.
         readonly System.Collections.Generic.List<Texture2D> held = new System.Collections.Generic.List<Texture2D>();
 

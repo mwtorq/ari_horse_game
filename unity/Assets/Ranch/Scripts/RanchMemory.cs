@@ -627,7 +627,7 @@ namespace Ranch
                 else if (free < 380) want = Mathf.Max(want, 1);
             }
             // Android sends the same warning to every app whenever the whole phone is busy, even with plenty left for the
-            // game (B1152: it walked a phone down to textures a sixteenth of their size). There the reading decides.
+            // game (B1694: it walked a phone down to textures a sixteenth of their size). There the reading decides.
             if (warned && Application.platform == RuntimePlatform.Android && free >= AndroidPlentyMb)
             {
                 warned = false;
