@@ -176,6 +176,12 @@ namespace Creator.EditorTools
                 Dress(look, st, $"sex={sex} skin=white shirt=redPlaid pants=westernJeans shoes=longWesternBoots");
                 View("jeans-" + sex, 0f, 0.92f, 4.2f);
                 View("jeans-" + sex + "-boots", 25f, 0.3f, 1.8f);
+                foreach (string shirt in new[] { "redPlaid", "horseSweater", "horseTee" })
+                {
+                    Dress(look, st, $"sex={sex} skin=white shirt={shirt} pants=westernJeans shoes=longWesternBoots");
+                    View($"shirt-{shirt}-{sex}", 0f, 1.25f, 2f);
+                    View($"shirt-{shirt}-{sex}-side", 60f, 1.25f, 2f);
+                }
             }
             foreach (var k in new[] { "sex", "skin", "hair", "hairColor", "shirt", "pants", "shoes" }) CreatorLook.Set(k, "");
         }
