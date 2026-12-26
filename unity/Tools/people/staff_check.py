@@ -1,7 +1,7 @@
 """How much room does each landmark clerk have? The clerks of landmark_staff.json against the models alone (B1629).
 
 Eight clerks stood in a desk chair or against a counter, which Unity's PlacementCheck lets pass (it allows for a clerk
-at a counter). This prints every clerk whose feet miss the floor by over 8 cm or who has under 0.15 m of room between
+at a counter). This prints every clerk whose feet miss the floor by over 12 cm (the placer settles smaller gaps) or who has under 0.15 m of room between
 knee and head, and exits 1.
 
 Run from unity/:  /tmp/bpyenv/bin/python -I Tools/people/staff_check.py -- Assets/World/Art/Models/Town/Lm*.fbx
@@ -10,6 +10,7 @@ import json
 import os
 import sys
 
+import bpy  # noqa: F401  (gives mathutils)
 from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +35,7 @@ def main():
             gap = (hit.z if hit else 0.0) - z
             room = min((tree.find_nearest(Vector((x, y, z + h)), 1.0)[3] for h in HEIGHTS), key=lambda d: 1.0 if d is None else d)
             room = 1.0 if room is None else room
-            if abs(gap) > 0.08 or room < ROOM:
+            if abs(gap) > 0.12 or room < ROOM:
                 bad += 1
                 print("staff check %s: FAIL clerk at (%.2f, %.2f): floor %+.2f m, room %.2f m" % (name, x, y, gap, room), flush=True)
         print("staff check %s: %d clerks looked at" % (name, len(mine)), flush=True)
