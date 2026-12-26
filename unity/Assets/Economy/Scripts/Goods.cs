@@ -113,7 +113,7 @@ namespace Economy
             // Westgate Mall (B1568): the Saddlery's special gear, and keepsakes from the other shops.
             new Item { id = "set_trail", name = "endurance tack set", plural = "endurance tack sets", section = Section.Tack, about = "Endurance set: your horse gets hungry and thirsty half as fast on a ride." },
             new Item { id = "set_allround", name = "all-round show set", plural = "all-round show sets", section = Section.Tack, about = "All-round set: half of every show set's lift." },
-            new Item { id = "rug_stable", name = "fleece stable rug", plural = "fleece stable rugs", section = Section.Tack, about = "Horses in their stalls get hungry a third slower." },
+            new Item { id = "rug_stable", name = "fleece stable blanket", plural = "fleece stable blankets", section = Section.Tack, about = "Horses in their stalls get hungry a third slower." },
             new Item { id = "flybonnet", name = "fly bonnet", plural = "fly bonnets", section = Section.Tack, about = "Your horse grows a little calmer as you ride." },
             new Item { id = "trailboots", name = "set of trail hoof boots", plural = "sets of trail hoof boots", section = Section.Tack, about = "Sure grip on any ground: 3% faster at a gallop." },
             new Item { id = "toy_pony", name = "plush pony", plural = "plush ponies", section = Section.Keepsakes, about = "Soft, with a yarn mane." },
@@ -157,7 +157,7 @@ namespace Economy
             new Item { id = "keep_stone_star", name = "star-carved stone", plural = "star-carved stones", section = Section.Keepsakes, about = "The Standing Stones left it in your hand on the first sunrise of winter." },
             new Item { id = "keep_wreath", name = "grapevine wreath", plural = "grapevine wreaths", section = Section.Keepsakes, about = "Wound from winter prunings at Ridge Vineyard, with a sprig of dried flowers." },
             new Item { id = "keep_barrel", name = "little oak barrel", plural = "little oak barrels", section = Section.Keepsakes, about = "A cooper's sample from Ridge Vineyard, small enough for a shelf." },
-            new Item { id = "spice_tin", name = "tin of spices", plural = "tins of spices", section = Section.Keepsakes, about = "Seven spices round one little spoon." },
+            new Item { id = "spice_tin", name = "tin of spices", plural = "tins of spices", section = Section.Keepsakes, about = "Seven spices around one little spoon." },
             new Item { id = "perfume", name = "bottle of perfume", plural = "bottles of perfume", section = Section.Keepsakes, about = "Lavender and hay, in cut glass, from Hartwell." },
             new Item { id = "keep_fossil", name = "ammonite fossil", plural = "ammonite fossils", section = Section.Keepsakes, about = "A stone spiral from an old sea, from the City Museum." },
         };

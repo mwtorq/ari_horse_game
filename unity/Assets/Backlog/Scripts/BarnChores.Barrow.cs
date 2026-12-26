@@ -149,7 +149,7 @@ namespace Backlog
                     Add("Take the wheelbarrow", () =>
                     {
                         pushing = true;
-                        Say(load >= BarrowHolds ? "The barrow is full. Empty it on the manure heap behind the barn."
+                        Say(load >= BarrowHolds ? "The wheelbarrow is full. Empty it on the manure heap behind the barn."
                             : "Push it into a dirty stall to muck out. It holds three stalls.");
                     });
                 return;
@@ -157,9 +157,9 @@ namespace Backlog
             if (dirtyNear != null)
             {
                 var st = dirtyNear;
-                Add(load >= BarrowHolds ? "Barrow full" : "Muck out", () =>
+                Add(load >= BarrowHolds ? "Wheelbarrow full" : "Muck out", () =>
                 {
-                    if (load >= BarrowHolds) { Say("The barrow is full. Empty it on the manure heap behind the barn."); return; }
+                    if (load >= BarrowHolds) { Say("The wheelbarrow is full. Empty it on the manure heap behind the barn."); return; }
                     RanchStore.SetFloat(DirtKey + st.number, 0f);
                     load++;
                     RanchStore.SetInt(LoadKey, load);
@@ -173,7 +173,7 @@ namespace Backlog
                 });
             }
             if (load > 0 && gear.heap != null && (gear.heap.position - gear.barrow.position).magnitude < 3.6f)
-                Add("Empty the barrow", () =>
+                Add("Empty the wheelbarrow", () =>
                 {
                     string xp = RanchWallet.Earn(0, load);
                     load = 0;
@@ -183,7 +183,7 @@ namespace Backlog
                     ShowLoad();
                     Say("Tipped onto the manure heap.  " + xp);
                 });
-            Add("Park the barrow", Park);
+            Add("Park the wheelbarrow", Park);
         }
     }
 }

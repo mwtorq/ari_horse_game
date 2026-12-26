@@ -91,7 +91,7 @@ namespace World.EditorTools
                         Vector3 p = mf.transform.localToWorldMatrix.MultiplyPoint3x4(verts[i]);
                         if (p.y > 9f || new Vector2(p.x, p.z).magnitude > 36f) continue;
                         bad++;
-                        Debug.LogWarning($"[World] grounds FAIL LmStadium: a lamp stands on the pitch at {p}");
+                        Debug.LogWarning($"[World] grounds FAIL LmStadium: a lamp stands on the field at {p}");
                         break;
                     }
                 }

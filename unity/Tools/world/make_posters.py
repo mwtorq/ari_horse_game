@@ -221,7 +221,7 @@ def sheets():
     return [
         symphony(), piano(), strings(),
         wheel(), fair(), lanterns(),
-        travel("08_coast", "The Coast", "BY MORNING COACH", "Lobster-Regular", (20, 52, 74), (244, 228, 190), (92, 164, 172)),
+        travel("08_coast", "The Coast", "BY MORNING BUS", "Lobster-Regular", (20, 52, 74), (244, 228, 190), (92, 164, 172)),
         travel("10_cabin", "HIGH COUNTRY", "PINES AND QUIET", "Rye-Regular", (40, 34, 30), (242, 220, 176), (126, 140, 92)),
         travel("02_autumn", "Fall Fields", "ORCHARDS IN COLOR", "OleoScript-Bold", (64, 30, 20), (250, 226, 170), (208, 116, 46)),
         opera("06_scholar", "Aida", "A GRAND OPERA IN FOUR ACTS", "CinzelDecorative-Bold", (34, 22, 44), (240, 208, 140), (168, 88, 60)),

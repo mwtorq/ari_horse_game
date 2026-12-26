@@ -137,7 +137,7 @@ namespace Jobs
                     new Step("Feed the morning grain") { act = "Scoop the grain", o = 4.4f, s = -6f },
                     new Step("Fill the water buckets") { act = "Fill the buckets", o = 5f, s = 11.5f },
                     new Step("Brush the lesson horse") { act = "Brush him", o = 5.8f, s = 2f },
-                    new Step("Warm up the warmblood for its rider") { act = "Lead him round", o = 5.8f, s = 8f } } },
+                    new Step("Warm up the warmblood for its rider") { act = "Lead him around", o = 5.8f, s = 8f } } },
             new Job { id = "ponyrides", title = "Pony rides", at = HorsePlaza, level = 1, pay = 40, xp = 4, riding = true, open = 10f, close = 18f, hours = 2f,
                 blurb = "People all over the city pay to ride your horse. Owning a pony pays extra; bringing it pays more.",
                 // A child waits for a ride at every stop (B1413).
@@ -157,7 +157,7 @@ namespace Jobs
                     new Step("Sell a team jersey") { act = "Sell the jersey", actor = "fan1", o = 14.6f, s = 14f, turn = 180f },
                     new Step("Restock the caps and scarves") { act = "Restock the shelves", o = 12.6f, s = 19.5f },
                     new Step("Sell a signed ball") { act = "Sell the ball", actor = "fan2", o = 14.6f, s = 19.5f, turn = 180f },
-                    new Step("Count the till with Marcus") { act = "Count the till", o = 12.6f, s = 12f } } },
+                    new Step("Count the register with Marcus") { act = "Count the register", o = 12.6f, s = 12f } } },
             new Job { id = "ranger", title = "Park ranger", at = Park, level = 4, pay = 60, xp = 6, riding = true, open = 7f, close = 19f, hours = 2f, spread = 1f,
                 blurb = "Ride around Central Park making sure everyone is safe.",
                 // Real people and things on the park loop (B1413; user: "--but there was no one to tell these things").
@@ -176,7 +176,7 @@ namespace Jobs
                     new Step("Lead the tour to the Grand Theater", Theater, "\"The Grand Theater has staged horse shows since it opened. Its stage floor is built to carry them.\""),
                     new Step("Lead the tour to St. Mary's Cathedral", Cathedral, "\"St. Mary's bells rang to call the horse-drawn fire wagons. The old hitching rings are still in the wall.\""),
                     new Step("Lead the tour to the Liberty Monument", Monument, "\"The Liberty Monument marks where the old post road entered the city. Riders changed horses here.\""),
-                    new Step("Lead the tour to the City Museum", Museum, "\"The City Museum keeps the last horse tram that ran these streets, harness and all.\""),
+                    new Step("Lead the tour to the City Museum", Museum, "\"The City Museum keeps the last horse-drawn streetcar that ran these streets, harness and all.\""),
                     new Step("Bring the tour back to the plaza", HorsePlaza, "\"And the Horse and Rider statue honors every horse that built this city. Thank you for riding along!\"") } },
             new Job { id = "instructor", title = "Riding instructor's assistant", at = Equestrian, level = 5, pay = 70, xp = 7, riding = true, open = 9f, close = 18f, hours = 2f,
                 blurb = "Help riders train at the city barns: ride lead, set poles and show them how.",
@@ -235,15 +235,15 @@ namespace Jobs
                 "A tip in the bucket.  +1 ride", "\"Best part of my day!\"  +1 ride", "The last rider waves goodbye.  +1 ride" } },
             { "delivery", new[] { "Signed for. Five stars.", "Order dropped off. \"Just in time!\"", "Lunches packed in the saddlebags.",
                 "\"Still hot! Thank you.\"  Five stars.", "Delivered. A tip for the horse: a carrot.", "Delivered. \"Fastest delivery in the city!\"" } },
-            { "steward", new[] { "Shutters up. Fans are already queuing.", "Sold: home team jersey.", "Shelves full again.",
-                "Sold: a ball signed by the whole team.", "Till balanced to the coin." } },
+            { "steward", new[] { "Shutters up. Fans are already lining up.", "Sold: home team jersey.", "Shelves full again.",
+                "Sold: a ball signed by the whole team.", "Register balanced to the coin." } },
             { "ranger", new[] { "All quiet by the pond.", "\"I can't find my mommy.\"  She takes hold of your stirrup and walks along with you.",
                 "\"Mommy!\"  Reunited. Her mother thanks you twice.", "\"Sorry, ranger!\"  The cyclist slows right down and waves.",
                 "The picnickers offer you a sandwich. All safe.", "You drag the branch into the trees. Bridle path clear.", "Dale: \"Quiet day. Just how we like it.\"" } },
             { "instructor", new[] { "The beginners follow in a neat line.", "\"Oh, I get it now!\"", "A clean halt. The rider grins.",
                 "Over the poles, every one.", "\"Can I try that next week?\"" } },
             { "police", new[] { "A tourist asks for a photo with your horse.", "Traffic flows again at the bridge.", "The Lantern District is calm.",
-                "A lost wallet handed in.", "All clear by the theater.", "Bank doors checked. All secure.", "Rivera: \"Good patrol, officer.\"" } },
+                "A lost wallet turned in.", "All clear by the theater.", "Bank doors checked. All secure.", "Rivera: \"Good patrol, officer.\"" } },
         };
 
         static string DoneLine(Job j, int i)
@@ -296,7 +296,7 @@ namespace Jobs
                     case "ranger": return "Head ranger";
                     case "tour": return "Head guide";
                     case "instructor": return "Riding instructor";
-                    case "vetassist": return "Head vet nurse";
+                    case "vetassist": return "Head vet technician";
                     case "farrier": return "Master farrier";
                     case "harvest": return "Harvest boss";
                     case "police": return "Sergeant";
@@ -399,10 +399,10 @@ namespace Jobs
         static readonly Dictionary<string, (string hello, string[] jobs)> Coworkers = new Dictionary<string, (string, string[])>
         {
             { "Hannah", ("I'm Hannah, I run the barns at the Equestrian Center. Forty stalls don't muck themselves.", new[] { "stablehand", "instructor" }) },
-            { "Theo", ("Theo. I take visitors round the city on horseback, and give the little ones pony rides here at the plaza.", new[] { "ponyrides", "tour" }) },
+            { "Theo", ("Theo. I take visitors around the city on horseback, and give the little ones pony rides here at the plaza.", new[] { "ponyrides", "tour" }) },
             { "Dev", ("Dev, dispatch. Hay and grain go out to the barns, lunches go out from Leo's. Somebody has to ride them over.", new[] { "delivery" }) },
             { "Marcus", ("Marcus. I run the fan stall on game days: caps, scarves, foam fingers.", new[] { "steward" }) },
-            { "Dale", ("Dale, park ranger. I ride the loop round Central Park and keep an eye on folks.", new[] { "ranger" }) },
+            { "Dale", ("Dale, park ranger. I ride the loop around Central Park and keep an eye on folks.", new[] { "ranger" }) },
             { "Elena", ("Elena. My grandmother planted these rows, and I make the juice and the wine. Fresh grapes and jelly are in the farm shop across the yard.", new[] { "harvest" }) },
             { "Rivera", ("Officer Rivera, mounted unit. A horse sees over the crowd, and the crowd sees us.", new[] { "police" }) },
         };

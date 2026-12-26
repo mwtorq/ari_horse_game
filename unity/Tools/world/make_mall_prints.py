@@ -390,7 +390,7 @@ def food(k):
 
 
 LEFT, RIGHT = ("SHIRTS", "BOOKS", "SADDLERY", "TOYS", "BOOTS"), ("HATS", "SPORTS", "PHONES", "GIFTS", "JEANS")       # from the food court to the doors
-UP_LEFT, UP_RIGHT = ("TREATS", "ART", "PHOTO", "TEA", "CANDLES"), ("CARDS", "SWEETS", "OPTICS", "MUSIC", "CAFE")
+UP_LEFT, UP_RIGHT = ("TREATS", "ART", "PHOTO", "TEA", "CANDLES"), ("CARDS", "CANDY", "OPTICS", "MUSIC", "CAFE")
 
 
 def mall_map():

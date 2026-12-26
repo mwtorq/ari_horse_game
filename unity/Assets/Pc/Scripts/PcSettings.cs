@@ -43,7 +43,7 @@ namespace PcPlay
             "A and D, or Left and Right|Pivot in place at a halt; at a walk, hold Shift too",
             "Space|Jump; swim up; go on talking",
             "Ctrl|Dive",
-            "Right mouse button|Hold and move the mouse to look round",
+            "Right mouse button|Hold and move the mouse to look around",
             "E, R, F, G, T, Q...|The buttons on the right, as their key caps show",
             "1 to 9|The other buttons on screen",
             "X|Drive the vehicle beside you",
@@ -53,7 +53,7 @@ namespace PcPlay
             "Tab|The three-dot list",
             "Arrow keys and Enter|Go from button to button on a page, and press",
             "F11|Full screen or window",
-            "Gamepad: sticks|Move and look round; on a page, the pointer",
+            "Gamepad: sticks|Move and look around; on a page, the pointer",
             "Gamepad: A X Y B|Jump, and the buttons as their caps show",
             "Gamepad: LB and RB|A gait slower or faster, riding",
             "Gamepad: LT and RT|Back and forward, driving",
@@ -125,7 +125,7 @@ namespace PcPlay
             if ((by = Turn(3, "Frames a second", PcGraphics.Limits[PcGraphics.Limit], w, row, bh)) != 0) PcGraphics.Limit = Round(PcGraphics.Limit + by, PcGraphics.Limits.Length);
             if (Turn(4, "Look with the mouse", PcInput.AlwaysLook ? "Always (Alt frees it)" : "Hold right button", w, row, bh) != 0) PcInput.AlwaysLook = !PcInput.AlwaysLook;
             if ((by = Turn(5, "Look speed", PcInput.LookSpeed.ToString(), w, row, bh)) != 0) PcInput.LookSpeed = Mathf.Clamp(PcInput.LookSpeed + by, 1, 9);
-            if (Turn(6, "Look up and down", PcInput.InvertLook ? "Turned round" : "Normal", w, row, bh) != 0) PcInput.InvertLook = !PcInput.InvertLook;
+            if (Turn(6, "Look up and down", PcInput.InvertLook ? "Turned around" : "Normal", w, row, bh) != 0) PcInput.InvertLook = !PcInput.InvertLook;
             if (Turn(7, "Keys on buttons", PcInput.KeyHints ? "Shown" : "Hidden", w, row, bh) != 0) PcInput.KeyHints = !PcInput.KeyHints;
         }
 

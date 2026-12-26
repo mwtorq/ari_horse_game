@@ -217,7 +217,7 @@ namespace Economy
                 C("Only at Westgate", "set_allround", "All-round show set", "half of every show set's lift: speed, jumps, turns and dressage", 260, 1, 4, true),
                 C("Only at Westgate", "trailboots", "Trail hoof boots", "four grippy boots: 3% faster at a gallop, on top of any tack set", 110, 1, 3, true),
                 C("Only at Westgate", "flybonnet", "Fly bonnet", "keeps flies and noise out: your horse grows a little calmer as you ride", 55, keeps: true),
-                C("Only at Westgate", "rug_stable", "Fleece stable rug", "horses in their stalls stay warm and get hungry a third slower", 150, 1, 2, true),
+                C("Only at Westgate", "rug_stable", "Fleece stable blanket", "horses in their stalls stay warm and get hungry a third slower", 150, 1, 2, true),
             }, Pick("Gary", "tack_saddle_english", "tack_saddle_western", "tack_bridle_english", "tack_bridle_western", "tack_pads", "tack_halter", "brush", "set_champion"));
             Sell("Toys", new[]
             {
@@ -268,10 +268,10 @@ namespace Economy
                 Keep("Eyewear", "sunglasses", "Sunglasses", "for long rides in the desert", 30),
                 Keep("Eyewear", "binoculars", "Binoculars", "for watching wild horses from far off", 55),
             });
-            Sell("Sweets", new[]
+            Sell("Candy", new[]
             {
-                Eat("Sweets", "sweet_lolly", "Swirl lollipop", "red and white, on a stick", 4, 60),
-                Eat("Sweets", "sweet_choc", "Box of chocolates", "eight of them, all different", 16, 300),
+                Eat("Candy", "sweet_lolly", "Swirl lollipop", "red and white, on a stick", 4, 60),
+                Eat("Candy", "sweet_choc", "Box of chocolates", "eight of them, all different", 16, 300),
             }, Pick("Mary", "sugar"));
             Sell("Cards", new[]
             {
@@ -321,11 +321,11 @@ namespace Economy
                 Keep("Pottery", "pot_bowl", "Blue glazed bowl", "thrown and fired in the back of the shop", 28),
                 Keep("Pottery", "pot_pony", "Clay pony", "fired red clay, small enough for a windowsill", 18),
             }, Mall("Tea", "teapot"));
-            Sell("Sweets", new[]
+            Sell("Cakes", new[]
             {
-                Eat("Sweets and buns", "bun_sweet", "Sweet bean buns", "three, warm from the steamer", 9, 170),
-                Eat("Sweets and buns", "cake_honey", "Honey cakes", "pressed in a flower mold", 11, 200),
-            }, Mall("Sweets", "sweet_lolly", "sugar"));
+                Eat("Cakes and buns", "bun_sweet", "Sweet bean buns", "three, warm from the steamer", 9, 170),
+                Eat("Cakes and buns", "cake_honey", "Honey cakes", "pressed in a flower mold", 11, 200),
+            }, Mall("Candy", "sweet_lolly", "sugar"));
             Sell("Candles", new[] { Keep("Candles", "candle_float", "Floating candles", "three, for a bowl of water", 16) }, Mall("Candles", "keep_candle", "candle_rose", "candle_lantern"));
         }
 
@@ -358,7 +358,7 @@ namespace Economy
             Sell("Market Hall Fish", new[] { Eat("Fresh today", "food_fish", "Smoked trout", "with a slice of lemon", 13, 240) });
             Sell("Market Hall Honey", new[] { Eat("Fresh today", "food_honey", "Jar of honey", "golden, from hives on the hills", 12, 220) }, Pick("Gwen", "keep_candle"));
             Sell("Market Hall Eggs", new[] { Eat("Fresh today", "food_eggs", "Boiled eggs", "three, with salt", 6, 140) });
-            Sell("Market Hall Spices", new[] { Keep("Spices", "spice_tin", "Tin of spices", "seven spices round one little spoon", 22) }, Grow("rosemary", "thyme", "sage", "basil", "chives"));
+            Sell("Market Hall Spices", new[] { Keep("Spices", "spice_tin", "Tin of spices", "seven spices around one little spoon", 22) }, Grow("rosemary", "thyme", "sage", "basil", "chives"));
             Sell("Market Hall Sausages", new[] { Eat("Fresh today", "food_sausage", "Grilled sausage", "in a roll, with mustard", 11, 230) });
             Sell("Market Hall Cafe", new[] { coffee }, cocoa, Pick("Bea", "dish_pie", "dish_pancakes"));
 
@@ -374,18 +374,18 @@ namespace Economy
 
             Sell("Hartwell Perfume", new[] { Keep("Perfume", "perfume", "Bottle of perfume", "lavender and hay, in cut glass", 55) }, Mall("Candles", "candle_rose"));
             Sell("Hartwell Jewelry", Pick("Jade", "keep_pendant", "keep_brooch"));
-            Sell("Hartwell Gifts", Pick("Gwen", "keep_figurine", "keep_print", "keep_globe", "keep_chime"), Mall("Optics", "sunglasses"), Mall("Sweets", "sweet_choc"));
-            Sell("Hartwell Tea Room", Pick("Lantern District Tea House", "tea_jasmine"), Mall("Tea", "tea_iced"), Pick("Bea", "dish_pie"), Pick("Lantern District Sweets", "cake_honey"));
+            Sell("Hartwell Gifts", Pick("Gwen", "keep_figurine", "keep_print", "keep_globe", "keep_chime"), Mall("Optics", "sunglasses"), Mall("Candy", "sweet_choc"));
+            Sell("Hartwell Tea Room", Pick("Lantern District Tea House", "tea_jasmine"), Mall("Tea", "tea_iced"), Pick("Bea", "dish_pie"), Pick("Lantern District Cakes", "cake_honey"));
 
             Sell("Old Horseshoe Tavern", new[] { Eat("At the bar", "drink_rootbeer", "Mug of root beer", "cold, with a head of foam", 6, 120) }, Pick("Leo", "dish_chili", "dish_burger", "dish_pie"), cold);
             Sell("Park Cafe", new[] { coffee, Eat("Gelato", "dish_gelato", "Cup of gelato", "strawberry, pistachio and cream", 8, 150) }, cocoa, Pick("Bea", "dish_pie"));
             Sell("Arena Cafe", new[] { coffee }, cocoa, Pick("Cal", "dish_burger"), Pick("Mary", "snack", "apple"), cold);
-            Sell("Cinema Refreshments", new[] { popcorn }, Mall("Sweets", "sweet_choc", "sweet_lolly"), cold);
+            Sell("Cinema Refreshments", new[] { popcorn }, Mall("Candy", "sweet_choc", "sweet_lolly"), cold);
             Sell("Ice Rink Cocoa", cocoa, Pick("Bea", "dish_pie"));
             Sell("Pool Snack Bar", new[] { Eat("Gelato", "dish_gelato", "Cup of gelato", "strawberry, pistachio and cream", 8, 150) }, Mall("Tea", "tea_iced"), Mall("Pizza", "dish_pizza"), Pick("Mary", "snack"), cold);
             Sell("Sports Center Snacks", new[] { popcorn, Eat("Snacks", "food_sausage", "Hot dog", "in a roll, with mustard", 11, 230) }, Pick("Mary", "snack", "electrolytes"), cold);
             Sell("TV Tower Souvenirs", Pick("Gwen", "keep_globe"), Mall("Art", "art_city"), Mall("Optics", "binoculars"), Pick("Ben", "book_city"));
-            Sell("Station Newsstand", Mall("Cards", "card_playing", "card_birthday"), Pick("Ben", "book_atlas", "book_city"), Mall("Sweets", "sweet_lolly"), Pick("Mary", "snack"));
+            Sell("Station Newsstand", Mall("Cards", "card_playing", "card_birthday"), Pick("Ben", "book_atlas", "book_city"), Mall("Candy", "sweet_lolly"), Pick("Mary", "snack"));
             Sell("Bus Terminal Coffee", new[] { coffee }, cocoa, Pick("Bea", "dish_pie"), Pick("Mary", "snack"));
             Sell("Museum Gift Shop", new[] { Keep("From the museum", "keep_fossil", "Ammonite fossil", "a stone spiral from an old sea", 34) }, Pick("Ben", "book_city", "book_breeds"), Pick("Lantern District Pottery", "pot_pony"));
             Sell("Lobby Cafe", new[] { coffee }, cocoa, Pick("Bea", "dish_pie", "dish_pancakes"));
