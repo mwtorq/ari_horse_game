@@ -206,7 +206,11 @@ Shader "Style/Toon"
                 // Mostly its brightness, little of its blue: a full-strength sky tint turned white coats and
                 // white walls blue in shade (first build of this shader).
                 ambient = lerp(ambient, dot(ambient, half3(0.2126h, 0.7152h, 0.0722h)).xxx, 0.6h);
-                half3 light = sun.color * lit + ambient * lerp(_ShadeTint.rgb, half3(1.0h, 1.0h, 1.0h), lit);
+                // The night's fill light is blue too, and it lights the coat as much as the moon does: graying the moon
+                // alone barely changed a white coat (B1493, blue to red 1.77 before and 1.62 after in the stills).
+                ambient = lerp(ambient, dot(ambient, half3(0.2126h, 0.7152h, 0.0722h)).xxx, _MoonGray);
+                half3 shade = lerp(_ShadeTint.rgb, half3(1.0h, 1.0h, 1.0h), max(lit, _MoonGray));
+                half3 light = sun.color * lit + ambient * shade;
 
             #if defined(_ADDITIONAL_LIGHTS)
                 uint lightCount = GetAdditionalLightsCount();

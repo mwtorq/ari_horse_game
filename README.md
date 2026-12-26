@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1143): in active development.
+Status as of December 25, 2026 (through PR 1152): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -210,13 +210,16 @@ Each sport has a venue out in the countryside, with a host:
   - the Botanic Garden (walk into the two glass greenhouse wings: planting beds of leafy plants under young palms, edged with labeled flowers, trailing hanging baskets, potted ferns along the glass, a lily pond and potting tables),
   - Westgate Mall (ten shops with lit name boards and hanging name boards between plaster pilasters, shelves of goods along their side walls and a band of each shop's color across its back wall, and ten more glazed upper-level shops behind a glass-railed, stone-tiled walkway with benches and palms above them, lit by brass pendants and the glow of the upper shops, with plaster pilasters on the tall wall above and a mall map stand at each far end, reached by an escalator at each end of the entrance hall, along a concourse of big pale stone tiles with an inlaid stone compass by the doors, under a long skylight and light strips in a softly lit ceiling, with the mall's name in brass, a big clock and two tall daylight windows on the end wall over the food court, with a tiered stone fountain with a brass spout, palms, kiosk carts and a mall map, dress-form mannequins in the windows, and a food court with menus over the counters),
   - the police station (front desk under a badge and flags in a sage-green hall, offices, lockers, a coffee corner, the mounted unit's saddle racks, lost-horse posters, an interview room and a holding cell) and the fire station (three numbered engines in the bay with raked windscreens, roller lockers, ladders, light bars and chrome bumpers, turnout gear, hoses and ladders on the walls, a brass pole and bell, a duty board and a day room with the station dog's bed),
-  - the City Hospital (pale tiled floors, reception with signs, a waiting room with a TV, magazines, vending machines and wheelchairs, a pharmacy, a ward of curtained beds with drip stands and an exam room),
+  - the City Hospital (pale tiled floors, reception with signs, a waiting room with a TV, magazines, vending machines and wheelchairs, a pharmacy, a ward of beds between heavy folded curtains with drip stands and an exam room),
   - the Market Hall (a glass-roofed hall of market stalls: fruit, vegetables, flowers, cheese, bread, fish, honey and more in crates under striped awnings with name boards and scales, and a café at one end),
   - the Liberty Monument (a memorial room inside its base with bronze plaques, an eternal flame, wreaths, flags and a book of names under a coffered ceiling),
   - the Art Gallery (white rooms of landscapes, portraits and abstracts with name cards under track lights, sculptures on plinths and a roped-off back wall),
-  - the Convention Center (a warm, pale-floored horse expo hall: twelve exhibitors' stands with name boards, screens and banners under lighting trusses, a stage with a lectern and a coffee bar) and the Science Center (a round hall under the planetarium dome with a rocket, a globe and a pendulum, and a bright white "How Things Work" wing over pale blue-grouted tiles with a DNA helix, hanging planets and push-button experiments),
+  - the Convention Center (a warm, pale-floored horse expo hall: twelve exhibitors' stands with name boards, screens and banners under lighting trusses, a stage with a lectern and a coffee bar) and the Science Center (a round hall under the planetarium dome with a rocket, a globe and a pendulum, and a bright white "How Things Work" wing over pale blue-grouted tiles with a DNA helix, hanging planets, exhibit panels on atoms, magnets, light and more, and push-button experiments),
   - the Old Water Tower (a brick pump house at its feet with pumps, pipes and a tool rack and a ladder up to the catwalk round the tank),
-  - Lantern Street, a downtown office tower (a lobby with its name in brass over the lifts, paintings, a café and a mail room),
+  - the Lantern District (a cobbled lane between two tiled timber gates, under strings of glowing paper lanterns, that opens on a square with a tall lantern tree;
+  - eight old timber shops you can walk into, each with a keeper behind the counter: a lantern maker, a tea house, a noodle bar, books and prints, herbs and spice, pottery, sweets and buns, and candles;
+  - a stone pond with floating lanterns and benches on one side of the square, market stalls on the other, and warm light everywhere after dark),
+  - a downtown office tower (a lobby with its name in brass over the lifts, paintings, a café and a mail room),
   - the Canal Bridge over a real canal of dark, rippled water (steps down to a towpath under the arch, with a narrow boat moored;
   - the canal runs on through the blocks either side, under two cross streets on stone road bridges, past rowboats tied up at quays lined with lamps and planters, and ends at each side in a stone culvert that carries it on under the city),
   - the City Arena (with a stable block of eight straw-bedded stalls with hay nets and tack trunks along a cobblestone aisle with a drain grates, saddles and bridles in the aisle, a wheelbarrow and lamps, and the wood-floored Arena Café beside it with rosettes over the counter and a chalk menu),
@@ -236,7 +239,7 @@ Each sport has a venue out in the countryside, with a host:
   - the City Zoo (with a Reptile House of terrariums with lizards on branches under heat lamps and name cards, vines from the beams, a rock-ringed turtle pool and a dark night room, and steps into the aviary),
   - the Majestic Cinema (walk into its lobby: red carpet, film posters in lit cases, fluted pilasters, a gilt cornice, a stepped ceiling ringed with bulbs, a candy counter with a popcorn machine, popcorn tubs and a drinks fridge under a "NOW SHOWING" board, a horse film standee, lit posters and the doors to two screens),
   - an ice rink (walk through the wood-floored skate hire hut, with skates hung in pairs, a wood stove, a cocoa stand and photos of past winter fairs, to the ice),
-  - the City Pool (small white tiles with blue grout, a lifeguard chair, life rings, a pool rules board, changing rooms with lockers, towels and showers, and a snack bar with its menu),
+  - the City Pool (cushioned wooden loungers you can sit on under striped umbrellas, floats on the lane lines, an open gate in iron railings, small white tiles with blue grout, a lifeguard chair, life rings, a pool rules board, changing rooms with lockers, towels and showers, and a snack bar with its menu),
   - a carousel plaza (step up among round carved horses with manes, tails, ears, bridles and gold-trimmed saddles;
   - a ticket booth) and the bronze Horse and Rider Plaza (every one of the 54 places on the World map now has a way in,
   - and the new City Hall, arena stables, park café, office tower and tavern stand in their places in the city).
@@ -731,6 +734,7 @@ Use those only for testing a branch.
   - Buy carrot or lettuce seeds and a watering can at the garden center, plant, water once a day from the pump, and harvest carrots (horse treats) or lettuce to sell.
   - Extras: a rake, nutrients, and fast-grow and big-grow elixirs for faster or bigger crops.
 - **Push reel mower** (10 coins at Mark's): mow tall grass and wildflowers to lawn for a little XP and bundles of cut grass.
+  - With a mower in your bag, **Mow** and **Stop mowing** are on the three-dot list while you are on foot, so the main screen stays clear.
   - Mowed ground grows back after three game days.
 - **Wash rack** behind the barn for washing a horse.
 - **Farm stand** by the ranch gate (from level 3): put things from your bag on it and open it.
@@ -746,7 +750,7 @@ Use those only for testing a branch.
   - On the same dry ground, at a walk too, each hoof leaves a faint pressed print turned the way the horse was heading, which fades away over a minute or so (none in snow or water).
   - Their manes and forelocks bounce with each step and swing out in turns.
   - Manes and tails take the light as soft hair, not as a mass of bright-edged strands, and coats have a soft sheen rather than a polished shine.
-  - At night a white coat takes the moonlight as a cool pale gray, not a glowing lavender.
+  - At night a white coat takes both the moonlight and the night's fill light as a cool pale gray, not a glowing lavender.
   - Standing loose, a horse now and then lifts its head to look at something and paws the ground.
   - A horse left standing for a while rests a hind leg, tipping that hoof onto its toe with the hip dropped, and every half minute or so shifts its weight to rest the other one.
 - **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled round, and wash when you are not looking.
