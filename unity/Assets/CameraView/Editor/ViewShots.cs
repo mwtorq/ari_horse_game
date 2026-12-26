@@ -1030,6 +1030,9 @@ namespace CameraView.EditorTools
                     float t = (k + 0.5f) / 5f * 2f * 5.2f / 18f, rise = 5.2f - 18f * t;
                     Still("leap" + k, yard + Vector3.up * (5.2f * t - 9f * t * t), toBarn, $"MH_{who}_RunFast", 0.25f + 0.05f * k, new WalkFigure.Doing { speed = 7f, airborne = true, rise = rise }, true);
                 }
+                // And straight up from standing.
+                for (int k = 0; k < 3; k++)
+                    Still("hop" + k, yard + Vector3.up * (0.1f + 0.5f * (k == 1 ? 1f : 0f)), toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { airborne = true, rise = 4.5f - 4.5f * k }, true);
                 Gaits(who, yard, toBarn);
                 // The boy rider, who shares all of this through his own clips.
                 var boyPrefab = Resources.Load<GameObject>("CreatorRider_M");
@@ -1077,8 +1080,9 @@ namespace CameraView.EditorTools
                 // Fast under water (B1573): with the scuba set, and without it in the sea city.
                 if (water) Still("dash", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 7f, swimming = true }, true, 0.12f);
                 if (water) Still("dash2", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 5f, swimming = true }, true, 0.3f);
-                // Sitting on a bench.
-                foreach (var seat in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.IndexOf("bench", StringComparison.OrdinalIgnoreCase) >= 0 && RanchPlayer.SeatNamed(t.name)
+                // Sitting on a bench, on the sofa and at the table.
+                foreach (var (still, kind) in new[] { ("sit", "bench"), ("sit-sofa", "H_sofa"), ("sit-chair", "H_painted_wooden_chair") })
+                foreach (var seat in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.IndexOf(kind, StringComparison.OrdinalIgnoreCase) >= 0 && RanchPlayer.SeatNamed(t.name)
                                       && t.GetComponentInChildren<Collider>() != null).OrderBy(t => (t.position - yard).sqrMagnitude).Take(12))
                 {
                     bool sat = false;
@@ -1093,7 +1097,24 @@ namespace CameraView.EditorTools
                         player.SeatNow(out Vector3 hips, out float floor, out float yaw);
                         player.StandForStill();
                         if (capsule != null) capsule.enabled = false;
-                        Still("sit", new Vector3(hips.x, floor, hips.z), yaw, $"MH_{who}_Sit", 0.1f, new WalkFigure.Doing { sitting = true, seat = hips, floor = floor }, true);
+                        Still(still, new Vector3(hips.x, floor, hips.z), yaw, $"MH_{who}_Sit", 0.1f, new WalkFigure.Doing { sitting = true, seat = hips, floor = floor }, true);
+                        if (still != "sit-sofa") break;
+                        // Sitting down on it and getting up again, a picture every tenth of a second.
+                        try
+                        {
+                            if (sampling) { sampling = false; UnityEditor.AnimationMode.StopAnimationMode(); }
+                            Vector3 look = hips + Vector3.up * 0.25f;
+                            player.FootSit(new Vector3(stand.x, floor, stand.z), Quaternion.LookRotation(-a).eulerAngles.y, new Vector3(hips.x, floor, hips.z), yaw, hips, floor, 1f / 30f, 30, i =>
+                            {
+                                if (i % 3 != 0) return;
+                                cam.fieldOfView = 50f;
+                                cam.transform.position = look + Quaternion.Euler(12f, yaw + 125f, 0f) * Vector3.back * 2.6f;
+                                cam.transform.rotation = Quaternion.LookRotation(look - cam.transform.position, Vector3.up);
+                                Baked(Path.Combine(dir, $"view-foot-sitting-{i:00}.png"));
+                            });
+                        }
+                        catch (Exception e) { Debug.LogWarning($"[View] on foot sitting down: {e}"); }
+                        finally { cam.fieldOfView = fov0; }
                         break;
                     }
                     if (sat) break;
@@ -1117,7 +1138,7 @@ namespace CameraView.EditorTools
                     Quaternion lift = Quaternion.Euler(11f, 0f, 0f);
                     gear.barrow.SetPositionAndRotation(at + face * (wheel - lift * wheel), face * lift);
                     still("barrow", new WalkFigure.Doing { speed = 1.4f, holdL = true, holdR = true,
-                        handL = gear.barrow.TransformPoint(new Vector3(-0.29f, 0.5f, -0.95f)), handR = gear.barrow.TransformPoint(new Vector3(0.29f, 0.5f, -0.95f)) });
+                        handL = gear.barrow.TransformPoint(new Vector3(-0.29f, 0.48f, -0.97f)), handR = gear.barrow.TransformPoint(new Vector3(0.29f, 0.48f, -0.97f)) });
                 }
                 finally { gear.barrow.SetPositionAndRotation(was, wasRot); }
             }
@@ -1131,7 +1152,7 @@ namespace CameraView.EditorTools
                     Vector3 at = feet + fwd * 1.4f; Ground(ref at, 0f);
                     mower.SetPositionAndRotation(at, face);
                     still("mower", new WalkFigure.Doing { speed = 1.4f, holdL = true, holdR = true,
-                        handL = mower.TransformPoint(new Vector3(-0.21f, 1.02f, -1.02f)), handR = mower.TransformPoint(new Vector3(0.21f, 1.02f, -1.02f)) });
+                        handL = mower.TransformPoint(new Vector3(-0.21f, 1f, -1.02f)), handR = mower.TransformPoint(new Vector3(0.21f, 1f, -1.02f)) });
                 }
                 finally { UnityEngine.Object.DestroyImmediate(mower.gameObject); }
             }

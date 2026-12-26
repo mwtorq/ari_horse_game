@@ -143,6 +143,9 @@ namespace Ranch.EditorTools
                     box.size = new Vector3(s.x, tall, s.y);
                     box.center = new Vector3(0f, tall / 2f, 0f);
                 }
+                // The house's chairs, sofa and bench: exact places to sit (the H_ rows of World/Data/seats.json, measured on
+                // the models), because their collider boxes say nothing about how high the seat is.
+                global::World.EditorTools.WorldTown.AddSeats(holder.gameObject, p.model, false);
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.On;
                 props++;
             }
