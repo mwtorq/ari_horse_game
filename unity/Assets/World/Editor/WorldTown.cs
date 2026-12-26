@@ -270,8 +270,9 @@ namespace World.EditorTools
         static readonly Dictionary<string, float[]> ModelLamps = new Dictionary<string, float[]>();
         static readonly HashSet<string> ShadowLampModels = new HashSet<string>();    // halls whose first lamp casts shadows (B1038)
         // B1427: tanks whose fish swim (landmarks.json "swimFlat" = min x, y, z, max x, y, z, count, kind, size per tank)
+        static readonly Dictionary<string, float[]> ModelCars = new Dictionary<string, float[]>();
         static readonly Dictionary<string, float[]> ModelSwim = new Dictionary<string, float[]>();
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; }
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] carsFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -395,6 +396,7 @@ namespace World.EditorTools
             ModelLamps.Clear();
             ShadowLampModels.Clear();
             ModelSwim.Clear();
+            ModelCars.Clear();
             string lmJson = Path.GetFullPath(Data + "/landmarks.json");
             if (File.Exists(lmJson))
                 foreach (var lm in JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
@@ -402,6 +404,7 @@ namespace World.EditorTools
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
                     if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
                     if (lm.swimFlat != null && lm.swimFlat.Length >= 9) ModelSwim[lm.m] = lm.swimFlat;
+                    if (lm.carsFlat != null && lm.carsFlat.Length >= 5) ModelCars[lm.m] = lm.carsFlat;
                 }
 
             var parent = new GameObject("Places").transform;
@@ -1043,6 +1046,59 @@ namespace World.EditorTools
             return m;
         }
 
+        // B1533: landmarks.json "carsFlat" lists parked cars (x, y, z, yaw, index into CarModels), the same order as
+        // CAR_MODELS in Tools/world/build_landmarks.py.
+        static readonly string[] CarModels = { "VehCar_silver", "VehCar_navy", "VehCar_white", "VehTruck_gray", "VehCar_black",
+            "VehCar_maroon", "VehCar_tan", "VehTruck_white", "VehCar_sage", "VehTruck_red", "VehTruck_forest" };
+
+        /// <summary>B1533: the game's own SUVs and pickups in a landmark's parking bays. Up close the full model shows, from
+        /// about 14 m a light copy (Tools/world/build_vehicle_lods.py), and past about 50 m nothing.</summary>
+        static void AddCars(GameObject inst, string model)
+        {
+            if (!ModelCars.TryGetValue(model, out var cars)) return;
+            var holder = new GameObject("ParkedCars").transform;
+            holder.SetParent(inst.transform, false);
+            int n = 0;
+            for (int i = 0; i + 4 < cars.Length; i += 5)
+            {
+                string kind = CarModels[Mathf.Clamp((int)cars[i + 4], 0, CarModels.Length - 1)];
+                var full = PrefabFor(kind);
+                var low = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "/Models/Vehicles/" + (kind.StartsWith("VehCar") ? "CarLow" : "TruckLow") + ".fbx");
+                if (full == null || low == null) { Debug.LogWarning("[World] parked car model missing: " + kind); continue; }
+                var car = new GameObject(kind);
+                car.transform.SetParent(holder, false);
+                car.transform.localPosition = new Vector3(cars[i], cars[i + 1], cars[i + 2]);
+                car.transform.localRotation = Quaternion.Euler(0f, cars[i + 3], 0f);
+                var near = (GameObject)PrefabUtility.InstantiatePrefab(full, car.transform);
+                var far = (GameObject)PrefabUtility.InstantiatePrefab(low, car.transform);
+                var nearR = near.GetComponentsInChildren<Renderer>(true);
+                var farR = far.GetComponentsInChildren<Renderer>(true);
+                var paints = nearR.SelectMany(r => r.sharedMaterials).Where(m => m != null).ToArray();
+                foreach (var r in farR)
+                {
+                    var shared = r.sharedMaterials;
+                    for (int k = 0; k < shared.Length; k++)
+                    {
+                        // the light copy keeps the model's own names ("Car_Body"); the painted ones end "..._Car_Body_navy"
+                        string own = shared[k] != null ? "_" + shared[k].name.Split(' ')[0] : null;
+                        var pm = own == null ? null : paints.FirstOrDefault(m => (m.name + "_").Contains(own + "_"));
+                        if (pm != null) shared[k] = pm;
+                    }
+                    r.sharedMaterials = shared;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                var lods = car.AddComponent<LODGroup>();
+                lods.fadeMode = LODFadeMode.None;
+                lods.SetLODs(new[] { new LOD(0.28f, nearR), new LOD(0.08f, farR) });
+                lods.RecalculateBounds();
+                var box = car.AddComponent<BoxCollider>();
+                box.center = new Vector3(0f, 0.9f, 0f);
+                box.size = new Vector3(1.9f, 1.6f, 4.6f);
+                n++;
+            }
+            Debug.Log($"[World] parked cars in {model}: {n}");
+        }
+
         /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in
         /// schools of one color, moved by World.TankSwimmers while the camera is near. No shadows, no colliders.</summary>
         static void AddSwimmers(GameObject inst, string model)
@@ -1115,6 +1171,7 @@ namespace World.EditorTools
         static void AddColliders(GameObject inst, int kind, string model)
         {
             AddSwimmers(inst, model);
+            AddCars(inst, model);
             AddSeats(inst, model);                                   // B1444: places to sit on its built-in seats
             if (ModelLamps.TryGetValue(model, out var hallLamps))
                 for (int i = 0; i + 4 < hallLamps.Length; i += 5)

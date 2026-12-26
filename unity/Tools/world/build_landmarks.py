@@ -251,12 +251,22 @@ LAMPS = {}
 # World.TankSwimmers moves Swimmers.fbx copies inside them while the player is near.
 SWIM = {}
 SWIM_FISH, SWIM_SHARK, SWIM_RAY = 0, 1, 2
+# B1533: parked cars are not baked into a landmark either: park() lists where one stands and main() writes the list into
+# landmarks.json as "carsFlat" for WorldTown.AddCars, which puts the game's own SUV or pickup there.
+CARS = {}
+CAR_MODELS = ("VehCar_silver", "VehCar_navy", "VehCar_white", "VehTruck_gray", "VehCar_black", "VehCar_maroon", "VehCar_tan",
+              "VehTruck_white", "VehCar_sage", "VehTruck_red", "VehTruck_forest")     # same order as WorldTown.CarModels
 CUR_LM = [""]
 
 
 def swim(lo, hi, n, kind=SWIM_FISH, size=0.65):
     """Lists one tank's water (lo, hi corners in Blender model coords) for n swimmers of a kind and size (B1427)."""
     SWIM.setdefault(CUR_LM[0], []).append((tuple(lo), tuple(hi), int(n), kind, size))
+
+
+def park(x, y, z, model, yaw=0):
+    """Parks a car (an index into CAR_MODELS) at (x, y) with its wheels at z, nose along +y or, with yaw 180, -y (B1533)."""
+    CARS.setdefault(CUR_LM[0], []).append((x, y, z, model, yaw))
 
 
 def hollow(m, w, d, z0, z1, t=0.4, wall="t_plaster", gaps=()):
@@ -3076,6 +3086,28 @@ def parking_garage(m):
     for i in range(6):
         for j in range(5):
             m.box("c_concrete", (-w / 2 + 1 + i * (w - 2) / 5, -d / 2 + 1 + j * (d - 2) / 4, lv * 1.6), (0.7, 0.7, lv * 3.2))
+    # B1533: painted ceilings, beams and level colors on the columns, as real garages have (it was bare dark concrete)
+    LEVEL = ("t_blue", "g_orange", "t_green", "t_red", "g_gold", "t_blue")
+    for k in range(1, lv + 1):
+        z, hx = k * 3.2 - 0.01, LANES[(k - 1) % 2]
+        for (cx, cy, sx, sy) in ((0, (-d / 2 - 3.0) / 2, w - 0.8, d / 2 - 3.8), (-4.3, (d / 2 + 9.9) / 2, w - 9.4, d / 2 - 10.7),
+                                 ((-w / 2 + hx - 4.0) / 2, 3.45, hx - 4.4 + w / 2, 12.9), ((w / 2 + hx + 4.0) / 2, 3.45, w / 2 - hx - 4.4, 12.9)):
+            m.box("t_hall_ceiling", (cx, cy, z), (sx, sy, 0.02))
+        for y, bx, bw in ((-9.5, 0, w - 0.8), (-18.6, 0, w - 0.8), (18.6, -4.4, w - 9.6)):
+            m.box("c_concrete", (bx, y, z - 0.16), (bw, 0.45, 0.34))
+        for i in range(5):
+            for j in (-12.0, 14.0):
+                if j > 0 and i == 4:
+                    continue                                          # over the stair and lift core
+                glow_rect(m, -w / 2 + 5 + i * 10.0, j, z - 0.012, 4.2, 2.6, sgn=-1)
+                glow_rect(m, -w / 2 + 5 + i * 10.0, j, z - 2.87, 4.6, 3.0, sgn=1)
+        for i in range(6):
+            for j in range(5):
+                x, y = -w / 2 + 1 + i * (w - 2) / 5, -d / 2 + 1 + j * (d - 2) / 4
+                if x > w / 2 - 9 and y > d / 2 - 9:
+                    continue
+                m.box("t_white", (x, y, z - 2.0), (0.72, 0.72, 1.6))
+                m.box(LEVEL[k - 1], (x, y, z - 1.35), (0.73, 0.73, 0.4))
     m.box("c_concrete", (w / 2 - 5, d / 2 - 5, (3.5 + lv * 3.2 + 4) / 2), (7.0, 7.0, lv * 3.2 + 4 - 3.5))  # core above
     m.box("t_glass", (w / 2 - 5, d / 2 - 8.55, (3.8 + lv * 3.2 + 3) / 2), (4.0, 0.1, lv * 3.2 + 3 - 3.8))
     for k in range(lv):                                                   # the ramps, walkable deck to deck
@@ -3086,7 +3118,7 @@ def parking_garage(m):
     # the stair and lift core: a lift lobby with a pay machine at the street level
     hall(m, "LM_ParkingGarage", 7.0, 7.0, 0.3, 2.9, [(0.0, 1.6, 2.3)], outer="c_concrete", inner="t_wall_gray",
          floor="c_pave", ceil="c_concrete", T=0.3, cx=w / 2 - 5, cy=d / 2 - 5, top=0.3, base="c_concrete",
-         lamps=[(w / 2 - 5, d / 2 - 5, 2.4), (0, 0, 2.6), (-10, -8, 2.6)])
+         lamps=[(w / 2 - 5, d / 2 - 5, 2.4), (0, -12, 2.5), (-15, -12, 2.5), (15, -12, 2.5), (-15, 14, 2.5), (5, 14, 2.5)])
     lifts(m, w / 2 - 5, d / 2 - 1.8, 0.3, n=1, face=-1, frame="t_iron")
     m.box("t_blue", (w / 2 - 7.9, d / 2 - 6.0, 1.1), (0.5, 0.6, 1.6))       # pay machine
     m.box("g_black", (w / 2 - 7.62, d / 2 - 6.0, 1.4), (0.03, 0.4, 0.3))
@@ -3096,32 +3128,6 @@ def parking_garage(m):
     text(m, "P", w / 2 - 5, -d / 2 - 0.34, 19.0, 4.2, "t_white")
     m.box("t_red", (-10, -d / 2 - 2, 1.0), (4.0, 0.12, 0.12))              # barrier arm and booth
     m.box("c_fac_glass", (-14, -d / 2 - 2, 1.3), (2.0, 2.0, 2.6))
-    def car(x, y, z, mt, face=1):                                         # a parked car, nose toward face * y
-        f = face
-        m.box("g_black", (x, y, z + 0.33), (1.6, 3.9, 0.22))                         # sills and floor
-        m.box(mt, (x, y, z + 0.66), (1.78, 4.3, 0.5))                             # body
-        m.box(mt, (x, y + f * 1.55, z + 0.95), (1.7, 1.15, 0.1), rot=(math.radians(-4 * f), 0, 0))   # bonnet
-        m.box(mt, (x, y - f * 1.75, z + 0.95), (1.7, 0.75, 0.1))                    # boot lid
-        m.box("t_glass", (x, y - f * 0.25, z + 1.2), (1.56, 2.0, 0.44))              # glasshouse
-        m.box(mt, (x, y - f * 0.25, z + 1.45), (1.5, 1.7, 0.07))                    # roof
-        m.box("t_glass", (x, y + f * 0.88, z + 1.17), (1.5, 0.05, 0.62), rot=(math.radians(52 * f), 0, 0))    # windscreen
-        m.box("t_glass", (x, y - f * 1.32, z + 1.17), (1.5, 0.05, 0.55), rot=(math.radians(-48 * f), 0, 0))   # rear screen
-        for sx in (-1, 1):
-            m.box(mt, (x + sx * 0.78, y - f * 0.2, z + 1.2), (0.04, 0.1, 0.46))      # door pillar
-            m.box("g_black", (x + sx * 0.895, y - f * 0.2, z + 0.66), (0.01, 0.02, 0.46))
-            m.box(mt, (x + sx * 0.98, y + f * 0.7, z + 1.0), (0.16, 0.1, 0.1))       # mirror
-            m.box("lamp_bulb", (x + sx * 0.6, y + f * 2.16, z + 0.74), (0.4, 0.02, 0.14))    # headlamps
-            m.box("t_red", (x + sx * 0.62, y - f * 2.16, z + 0.76), (0.4, 0.02, 0.14))       # tail lamps
-            for sy in (-1.35, 1.35):
-                m.cyl("g_black", (x + sx * 0.8, y + sy, z + 0.33), 0.33, 0.22, sides=14,
-                      rot=RY(90) @ Matrix.Translation((0, 0, -0.11)))
-                m.cyl("t_iron", (x + sx * 0.905, y + sy, z + 0.33), 0.18, 0.02, sides=10,
-                      rot=RY(90) @ Matrix.Translation((0, 0, -0.01)))
-        m.box("g_black", (x, y + f * 2.17, z + 0.6), (0.7, 0.02, 0.12))             # grille
-        for sy in (-1, 1):
-            m.box("t_iron", (x, y + sy * 2.2, z + 0.42), (1.74, 0.1, 0.16))          # bumpers
-        m.box("t_white", (x, y - f * 2.26, z + 0.52), (0.5, 0.01, 0.12))            # number plate
-    CM = ("t_red", "t_blue", "t_white", "t_green", "t_iron", "g_black", "g_gold")
     import random as _r
     rp = _r.Random(44)
     for k in range(lv + 1):                                               # bays, arrows, lights and level numbers
@@ -3133,8 +3139,8 @@ def parking_garage(m):
                     continue
                 m.box("t_white", (x - 1.35, yb, z + 0.005), (0.1, 5.0, 0.01))
                 m.box("c_concrete", (x, yb + face * 2.1, z + 0.08), (1.6, 0.2, 0.15))
-                if k < lv and rp.random() < 0.45:
-                    car(x, yb, z, rp.choice(CM), face)
+                if k < lv and rp.random() < 0.21 and not (k == 0 and row == 0 and abs(x) < 5.5):    # the way in stays open
+                    park(x, yb - face * 0.25, z, rp.randrange(len(CAR_MODELS)), 0 if (face > 0) == (rp.random() < 0.7) else 180)
         for hx in LANES:
             m.box("t_white", (hx, -14.0, z + 0.005), (0.3, 2.0, 0.01))
         if k:
@@ -3146,7 +3152,7 @@ def parking_garage(m):
             text(m, "LEVEL " + BAY_WORDS[k], -4.8, -0.4, z + 1.6, 0.26, "g_black", depth=0.01)
     for k in range(7):                                                    # parked cars on the top deck
         x = -w / 2 + 6 + k * 6
-        car(x, -8, lv * 3.2 + 0.3, ("t_red", "t_blue", "t_white", "t_green", "t_iron")[k % 5])
+        park(x, -8, lv * 3.2 + 0.3, (k * 3 + 1) % len(CAR_MODELS))
     m.box("t_red", (w / 2 - 8.6, d / 2 - 7.0, 1.4), (0.3, 0.6, 0.8))             # hose cabinet by the lobby
     return w, d + 4, lv * 3.2 + 4
 
@@ -9564,6 +9570,9 @@ def main():
             out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), power, reach)]
             if name in SHADOW_HALLS:                      # B1038: the first lamp casts soft shadows (4 GB+ devices)
                 out[name]["shadowLamp"] = True
+        out[name].pop("carsFlat", None)
+        if CARS.get(name):
+            out[name]["carsFlat"] = [round(v, 3) for x, y, z, model, yaw in CARS[name] for v in (-x, z, -y, yaw, model)]
         out[name].pop("swimFlat", None)
         if SWIM.get(name):
             # B1427: Blender (x, y, z) -> Unity local (-x, z, -y): min x and z come from the max corner's x and y

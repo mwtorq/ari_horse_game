@@ -333,6 +333,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its walls have raised walnut panels, you can sit at the long tables, the two chairs on the dais face the hall, and the college library's reading tables have leather chairs.
   - The Botanic Garden's lily pond shows clean water instead of black shards where the water met its stone rim.
   - The aquarium's outdoor seal pool and the zoo's penguin pool and plaza fountain show their water, which sat at or below their rims.
+  - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
   - The City Stadium's pitch is real turf, mown in light and dark stripes.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
   - The Bus Terminal's bay signs read BAY ONE to BAY TWELVE, each bay has a painted yellow line and a raised kerb at its edge, and its front wall and vending machines are clear glass.
