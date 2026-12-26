@@ -522,6 +522,7 @@ namespace World.EditorTools
                 inst.transform.localPosition = Vector3.zero;
                 if (p.c >= 0) ApplySign(inst, p.c);
                 AddColliders(inst, p.col, p.m);
+                if (p.m == "LookoutTower") GuardDeck(h);
                 if (p.m == "ranch:Barn") FitFarmBarn(inst.transform);
                 if (p.m.StartsWith("CaveSystem")) LightCave(inst.transform);
                 if (p.m == "Bison")
@@ -1402,6 +1403,21 @@ namespace World.EditorTools
             }
             lampAt = at.ToArray(); headAt = heads.ToArray();
             Debug.Log($"[World] house lanterns that light at night: {heads.Count(h => h == head)}");
+        }
+
+        /// <summary>An unseen wall 2.6 m tall along the railing of a lookout tower's deck (B1705), as the Observation Tower's
+        /// glass is: the rails are footholds, so a player could hop up them, or off the stair railing, and over the top.</summary>
+        static void GuardDeck(Transform tower)
+        {
+            const float deck = 12f, tall = 2.6f, edge = 3.22f;
+            for (int k = 0; k < 4; k++)
+            {
+                float s = k < 2 ? 1f : -1f;
+                var wall = tower.gameObject.AddComponent<BoxCollider>();
+                bool side = k % 2 == 0;
+                wall.center = new Vector3(side ? s * edge : 0f, deck + tall / 2f, side ? 0f : s * edge);
+                wall.size = new Vector3(side ? 0.12f : 2f * edge + 0.12f, tall, side ? 2f * edge + 0.12f : 0.12f);
+            }
         }
 
         /// <summary>B1555: the world's trees without the ones standing on a landmark that lays out its own garden
