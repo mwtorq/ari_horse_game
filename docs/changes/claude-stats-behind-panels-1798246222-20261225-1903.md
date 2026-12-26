@@ -1,0 +1,3 @@
+## backlog: Open
+
+| B1519 | Coin circle, gem diamond and "Lv 5" from the top of the screen draw over the open Memory page | built, awaiting your check (font, buttons and speech bubbles thread): Memory was on the same layer as the top stats, so the game could draw them after it; Memory, the town shop, the tack room, the dressage move picker, the trailer's destinations and the notice board now open in front of the main screen, Memory's background is fully solid, and the build fails if a panel's screen sets no layer or another screen draws over an open panel | User → coordinator | 2026-12-25 | User: "Memory page still has circle and diamond from stats" (screenshot, iPhone build 2789) |
