@@ -417,6 +417,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 1:05 PM (B1715):** "make a silly short film you can watch at the city Cinema", "horse related", then "actually two different ones - one for each screen in the cinema": the Majestic Cinema has two halls, each with its own original horse cartoon that starts when you walk in.
 - **Dec 26, 1:13 PM:** "todo: create a middle floor on the Observation Tower that explains how this game was made": the Observation Tower gets a middle floor with an exhibit on how this game was made (B1717).
 - **Dec 26 (B1705, the coordinator's go-ahead):** the timber lookout towers have real stairs up to an open deck with a roofed bench, and a railing with an unseen guard above it, so nobody can jump off; the Aurora Lookout's deck is open to the north, where the northern lights show.
+- **Dec 26, 1:18 PM:** "add a Pet Adoption Center in the city": the city has a Pet Adoption Center where you can adopt dogs and cats, as puppies, kittens or adults, and they live in your ranch house with you (B1718).
+  The dogs are Corgi, German Shepherd, Jack Russell, Yorkie, Great Dane, Dalmatian, Bernese Mountain dog and Border Collie, each in different colors that suit its breed.
+  The cats are black, tabby, calico, Siamese, British shorthair, Russian blue and white.
+- **Dec 26, 2:30 PM (thread's reading, B1720):** adopting costs 25 coins for a grown pet and 40 for a puppy or kitten, up to six pets live in the ranch house, new animals come to the center every game day, and a pet stays the age it was adopted at.
 
 ## 6. Ranch, barn and house
 
