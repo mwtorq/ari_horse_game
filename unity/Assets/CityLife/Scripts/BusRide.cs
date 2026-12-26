@@ -47,7 +47,7 @@ namespace CityLife
         CharacterController body;
         Transform view, viewParent;
         Vector3 viewPos; Quaternion viewRot;
-        bool window;
+        bool window = true;                             // you get on and sit down; Outside view is a button away
         float lookYaw, lookPitch;
         readonly CameraView.ViewSolver solver = new CameraView.ViewSolver { shortest = 4f };
         readonly HashSet<int> buttonFingers = new HashSet<int>();
@@ -279,6 +279,7 @@ namespace CityLife
 
         void LetGo()
         {
+            if (life != null && life.busInside != null) life.busInside.Hide();
             if (bus != null) { bus.ride = null; bus.Reroute(); }
             bus = null;
             wanted = goal = -1;
@@ -440,9 +441,11 @@ namespace CityLife
             Transform b = bus.transform;
             if (window)
             {
-                view.SetPositionAndRotation(WindowSeat(b), Quaternion.Euler(lookPitch, b.eulerAngles.y + 62f + lookYaw, 0f));
+                if (life.busInside != null) life.busInside.Show(bus);
+                view.SetPositionAndRotation(WindowSeat(b), Quaternion.Euler(SeatPitch + lookPitch, b.eulerAngles.y + SeatYaw + lookYaw, 0f));
                 return;
             }
+            if (life.busInside != null) life.busInside.Hide();
             Vector3 roof = b.position + Vector3.up * 3f;
             Vector3 dir = Quaternion.Euler(16f + lookPitch, b.eulerAngles.y + lookYaw, 0f) * Vector3.back;
             float far = 14f;
@@ -454,9 +457,11 @@ namespace CityLife
             view.rotation = Quaternion.Slerp(view.rotation, Quaternion.LookRotation(b.position + Vector3.up * 1.6f - view.position), 1f - Mathf.Exp(-9f * dt));
         }
 
-        /// <summary>Seated eyes at a window on the sidewalk side, half way along the bus. The bus's walls are drawn from
-        /// outside only, so from here you see out between the window posts.</summary>
-        public static Vector3 WindowSeat(Transform bus) => bus.TransformPoint(new Vector3(0.45f, 2.3f, 0.9f));
+        /// <summary>Seated eyes at a window on the sidewalk side, near the back, so the whole bus is ahead of you (B1672).</summary>
+        public static Vector3 WindowSeat(Transform bus) => bus.TransformPoint(new Vector3(0.9f, 2.08f, -3.42f));
+
+        /// <summary>Where you look when you sit down: up the bus, with the window beside you.</summary>
+        public const float SeatYaw = 12f, SeatPitch = 4f;
 
         void Look()
         {
@@ -478,7 +483,7 @@ namespace CityLife
             if (n == 0) return;
             float perPixel = 95f / (GameScreen.dpi > 1f ? GameScreen.dpi : 326f);          // degrees; about 95 for an inch of drag
             lookYaw = Mathf.Repeat(lookYaw + d.x / n * perPixel + 180f, 360f) - 180f;
-            lookPitch = Mathf.Clamp(lookPitch - d.y / n * perPixel, window ? -35f : -12f, window ? 40f : 45f);
+            lookPitch = Mathf.Clamp(lookPitch - d.y / n * perPixel, window ? -45f : -12f, window ? 55f : 45f);
         }
 
         // ------------------------------------------------------------------ on screen

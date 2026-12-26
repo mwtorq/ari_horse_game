@@ -133,8 +133,10 @@ def chapel(G):
     m.box("t_trim", (0, ty0 - 0.05, F + DH + 0.12), (DW + 0.4, 0.14, 0.24))
     _prism(m, "t_trim", (0, ty0 - 0.08, F + DH + 0.24), DW + 0.6, 0.1, 0.45, along="y")                  # a little pediment
     m.box("t_trim", (0, y0 - 0.03, F + DH + 0.08), (DW + 0.24, 0.1, 0.16))
-    for k, (dy, dz) in enumerate(((-0.75, 0.10), (-0.38, 0.2))):                          # front steps
-        solid("t_stone", (0, ty0 + dy * (2 - k) - 0.0, dz / 2), (DW + 1.2, 0.4 + 0.38 * (1 - k), dz))
+    # front steps, each running back under the next: they stood apart with bare ground between them, and from there
+    # the porch was 2 cm too high to step up to (B1684)
+    for out, dz in ((1.3, 0.12), (0.75, 0.22)):
+        solid("t_stone", (0, ty0 - out / 2 + 0.05, dz / 2), (DW + 1.2, out + 0.1, dz))
     for cy in (ty0, y0):
         for sx in (-1, 1):
             m.box("t_trim", (sx * (TW / 2 + 0.02), cy + (0.0 if cy == y0 else 0.02), (F + TH) / 2), (0.14, 0.14, TH - F))
@@ -174,7 +176,7 @@ def chapel(G):
                 m.box("t_wood", (px + ex, py + 0.05, F + 0.42), (0.06, 0.55, 0.84))     # pew ends
             cols.append((px, py + 0.05, F + 0.42, 2.56, 0.56, 0.84))
     m.box("t_red", (0, -1.05, F + 0.045), (1.1, 10.3, 0.04))                              # aisle runner, clear of the boards
-    CH = 0.36
+    CH = 0.30                                                                              # low enough to step up to from the boards
     solid("t_wood", (0, 5.45, F + CH / 2), (W - 2 * T, 2.6, CH))                           # chancel step
     m.box("t_trim", (0, 4.15, F + CH / 2), (W - 2 * T, 0.04, CH))
     solid("t_wood_old", (0, 5.95, F + CH + 0.48), (2.0, 0.8, 0.96))                        # altar
@@ -609,9 +611,9 @@ def export_ridge(G):
         rough = name.startswith(("StandingStone", "AltarStone"))
         if rough:
             soften(ob, angle=55.0)
-        elif name.startswith("VineRow"):
+        elif name.startswith(("VineRow", "GrapeBunch")):
             soften(ob, angle=70.0)
-        export(ob if isinstance(ob, list) else [ob], name, smooth=rough or name.startswith("VineRow"))
+        export(ob if isinstance(ob, list) else [ob], name, smooth=rough or name.startswith(("VineRow", "GrapeBunch")))
     path = os.path.join(DATA, "colliders.json")
     old = json.load(open(path))["models"] if os.path.exists(path) else []
     built = {b["m"] for b in boxes}

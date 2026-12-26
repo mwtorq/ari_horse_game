@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1302): in active development.
+Status as of December 26, 2026 (through PR 1314): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -61,6 +61,8 @@ Work is still in progress.
 | On foot at the ranch, seen from behind | Walking in at a shop door |
 | ![A diver in the scuba set over a reef](docs/screenshots/scuba-diver.jpg) | ![The Sunken Ship on the sea bed](docs/screenshots/sunken-ship.jpg) |
 | Diving with the scuba set | The Sunken Ship |
+| ![Northern lights over the Aurora Lookout](docs/screenshots/aurora-lookout.jpg) | |
+| The northern lights over the Aurora Lookout, out on some nights | |
 
 ## The game
 
@@ -218,7 +220,7 @@ Each sport has a venue out in the countryside, with a host:
 - Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike hire desk with helmets),
   - the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, panelled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a panelled, carpeted council chamber under a coffered ceiling with brass pendants over the councillors' desks, portraits of past council presidents beside the city seal and three landscapes of the city's history in moulded frames, with wooden public pews and a dais between flags, the mayor's office with oak floorboards, a coffered ceiling, landscapes on the walls, tall daylight windows hung with red drapes, a bookcase wall, a banker's lamp, a portrait and a sitting corner by the sofa under a standard lamp, and a records room of filing cabinets and a map table under a green hanging lamp),
-  - Union Station (a concourse of big pale stone tiles between walls of dressed stone blocks, under tall arched windows, big glowing globe lamps and a timber-beamed ceiling, its name in brass over a big clock between potted palms, with an oak ticket office of four numbered brass-grilled windows under a lettered TICKETS frieze, a room with its own light, ticket shelves and a safe where the clerks stand behind the counter, a departures board, a hanging clock, a round oak and brass information booth under a glowing globe, a compass inlaid in the floor, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
+  - Union Station (a concourse of big pale stone tiles between walls of warm cut stone over an oak dado, under tall arched windows, big glowing globe lamps and a timber-beamed ceiling, its name in brass on a green frieze over a big clock, with an oak ticket office of four numbered brass-grilled windows under a lettered TICKETS frieze, a room with its own light, ticket shelves and a safe where the clerks stand behind the counter, a split-flap departures board of trains, a map of the railroad, a wide mural of the express crossing its viaduct above grazing horses, a hanging clock, a round oak and brass information booth under a glowing globe, a compass inlaid in the floor, oak benches with tall shared backs, brass luggage carts stacked with cases, a flower stall of blooms in pails, a stocked newsstand and a cafe, with signed doors out to the platforms),
   - the Bus Terminal (a tiled waiting hall with a wood dado under high windows, a signed ticket counter, double-sided oak benches with travelers' cases, a split-flap departures board, a route map, a timetable, a clock, wall-wide murals of the city and the coast, a newsstand, a coffee kiosk and vending machines, beside numbered covered bus bays where city buses wait, each with doors, window pillars, a lit route sign, mirrors and bumpers),
   - the City Museum (a dinosaur skeleton with an info stand in a warm, stone-floored great hall under banners and a lit skylight, a big globe, rose-walled galleries of landscapes and portraits with name cards above a wood dado rail, statues, vases, two suits of armor and a gilded sarcophagus, and a gift shop with its name in gold over the door),
   - the Public Library (arched windows of daylight round the hall and its name in gold over the clock, reading tables with green lamps, rows of book stacks with subject signs, rolling ladders on the tall wall cases, leather armchairs, a newspaper rack, a children's corner and a globe),
@@ -227,7 +229,7 @@ Each sport has a venue out in the countryside, with a host:
   - the Grand Theater (a foyer with a box office, a bar, wood wainscot with a gilt rail, white pilasters, gilt mirrors, wall sconces, velvet ropes, posters and the doors "to the house"),
   - the Opera House (a foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
   - the Observation Tower (the tallest landmark in the game at 240 meters, a round fluted tower of pale dressed stone that steps in three times on its way up to a stepped, battlemented crown with a lantern and a flag, with a round glass ticket hall behind a stone arcade at its foot, with photos of the view and a roped way to the lift, which carries you up to an open viewing deck 212 meters high, above every other roof),
-  - the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the marked pitch with its netted goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
+  - the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the marked pitch with its netted goals, corner flags, team benches and a lit scoreboard with the teams, score, clock and scorers, ringed by advertising boards and rows of red and blue seats),
   - the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall;
   - outside, white-trimmed red barns with cupolas and horse weathervanes, a porch over the arena door, Dutch doors under a shed roof, a gravel yard, tree-lined lawns and a jumping course in the outdoor ring),
   - the City University (a Great Hall with stone flags, plaster walls over wood panelling, tall arched windows, hammer beams, long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
@@ -432,6 +434,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Concert Hall's foyer is clear glass between slim white frames, with its name in lit letters over the doors, music banners on flagpoles and two smooth paneled shells behind.
   - Its shells carry ribbon windows, it stands on a pale stone base with stone steps, and round the back are a stage door and a loading dock.
   - The Observation Tower has round stone arches, a wide flight of steps between lamps, and its name over the way in.
+  - Inside, you can walk all the way round its ticket hall, past the lifts, the souvenir stand and the photos of the view.
   - The Sports Center has a running track with marked lanes round a mown soccer pitch, floodlights and tennis courts with nets behind wire fences.
   - The covered stands on both sides of the pitch have red and blue seats, and you can sit in them.
   - Clipped round shrubs grow in the stone planters outside the city's public buildings.
@@ -444,7 +447,8 @@ Each sport has a venue out in the countryside, with a host:
     - Boots lines its walls with pairs of boots and has try-on benches, and the Saddlery has eight saddles on stands, bridles on brass hooks and folded rugs.
     - Toys has a train table, a rocking horse, block towers and kites on the ceiling, and Books has bookcases across the room and a reading corner.
     - Shirts has rails, a round stage of dress forms and fitting rooms, and Jeans has a brick wall, a workbench of folded jeans and pipe shelving.
-    - Gifts has lit glass cabinets and round gift tables, Phones has long tables of phones under big lit pictures, Sports has a hoop on a half court and bins of balls, and Hats has hat walls and hat trees.
+    - The food court has tiled kitchens with menu boards and big pictures of pizza, tacos and noodles, and a printed map by the doors and at each end of the upper level shows every shop.
+    - Gifts has lit glass cabinets and round gift tables, Phones has long tables of lit phones under printed advertisements and walls of patterned cases, Sports has a hoop on a half court, bins of basketballs, soccer balls and volleyballs, running shoes and team shirts, and Hats has hat walls and hat trees.
   - The City Ice Rink, the Bus Terminal and the Canal Bridge have been rebuilt outside.
     - The Ice Rink is one sheet of ice with its painted lines and blue-topped boards, under an arched roof on white trusses hung with lights, beside a stand of benches and a wooden skate hut with green shutters.
     - The Bus Terminal is a brick and stone hall with a clock and its name on the roof line, covered bays, marked lanes, and a grass edge with trees and lamps.
@@ -551,6 +555,11 @@ Each sport has a venue out in the countryside, with a host:
 - the **mesa road** from the desert road through the town of Sagebrush, under a natural **stone arch** and past a field of rock spires into the canyon, with a camp on the canyon floor, a trail up to the **Mesa Overlook**, and the **Hidden Falls** with their pool at the canyon's head
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up two low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)
+  - On some nights the **northern lights** come out over the Aurora Lookout: green curtains that fold and drift across the northern sky, with a pink hem and violet rays, and a faint green light on the snow.
+  - They show on three nights a week in winter, two in spring and fall and one in summer, for up to about two and a half game hours between about 9 PM and midnight (from 10:30 PM in summer), and you can see them from about a mile around.
+  - Snow and rain stop and the clouds clear before they come out.
+  - The lookout stands in an open snowy clearing, so trees don't hide the sky to the north.
+  - Reach the lookout after 6 PM and the game tells you whether to expect them tonight and about when, or how many nights to wait.
 - every landmark on the map can be entered, and the build checks it: it fails if the player's own body, with its real size and step height, can't walk from outside into a room of any landmark building
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
 - north-east of the desert, a **coast road** past Windmill Ridge to Seabreeze Farm
@@ -647,7 +656,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - City walkers wait short of the camera instead of walking into it, and nobody stands about on a street: people step into the road only at the crossings.
 - How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
-  - You can ride them too: take the bus from any shelter to the landmark you pick, watching the city go by from a window seat.
+  - You can ride them too: take the bus from any shelter to the landmark you pick, watching the city go by from a window seat among the other riders.
 - You hear the city as you ride in: a steady traffic hum by day, quieter at night, and now and then a horn down the street.
 
 ### Progression
@@ -848,7 +857,10 @@ Use those only for testing a branch.
   - with painted sash windows, weathered and rain-streaked walls that darken toward the street, chimneys, penthouses and wooden water towers on their roofs, and beyond them a skyline of setback towers, a needle-topped tower and glass towers under a pink dusk sky, with lights coming on in the windows.
   - Your own rider sits on the couch holding a pink phone.
   - A black-and-white print of the city skyline hangs on the long wall by the lamp.
+  - The phone video, the framed pictures and your rider's clothes stay sharp even on a phone or tablet that is short of memory.
+  - An iPad with 3 GB of memory plays the same moving 3D opening when it has enough memory free, and a painted version of the story when it doesn't.
   - The table lamp lights the room the way a real one does: a warm pool by the couch, a soft glow thrown up on the ceiling and walls, and gentle light bounced into the rest of the room.
+  - The room keeps this evening light whatever the time of day in the game outside.
 - A phone call from Mom about Great-Grandma Nina's farm, with messages and **then-and-now photos** of the farm, rendered live from the actual ranch (repaired, then rundown).
 - You can watch the story again from the menu at any time; when it ends you are back where you were (same place and time of day).
   - Only a new game ends at the ranch.
@@ -1416,7 +1428,11 @@ Use those only for testing a branch.
 - **Riding the city bus** (B1547): walk up to any bus shelter, tap Take the bus, and pick a city landmark from the list, which gives the length of each ride.
   - A bus comes up the street to your stop and waits for you to tap Get on the bus.
   - It drives there along the real streets, in traffic and at red lights, and the top of the screen names the next stop.
-  - Drag a finger to look around, from behind the bus or from a window seat.
+  - You sit down in a window seat near the back, with the whole bus ahead of you, and Outside view shows the ride from behind the bus instead (B1672).
+  - The bus has a real inside: rows of blue seats with gray shells, yellow poles, hanging straps, ceiling lights, picture cards over the framed windows, two doors, a route map and a lit sign at the front.
+  - A driver sits at the wheel, and up to eleven riders sit on the seats or stand holding a strap (fewer on 3 GB devices).
+  - At night the inside is lit by its warm ceiling lights alone.
+  - Drag a finger to look all around, inside the bus or out.
   - Tap Stop the bus to get off at the next stop on the way instead.
   - You step off onto the sidewalk facing the landmark.
   - Rides are free, and a horse you left at the curb stays there.

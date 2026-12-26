@@ -531,7 +531,7 @@ namespace Jobs.EditorTools
                 ("stadium-fans", "steward", new[] { 1, 3 }, 9f, -2f, 2.2f),
                 ("vet-kitten", "vetassist", new[] { 2 }, 2.4f, -1f, 1.1f),
                 ("pony-child", "ponyrides", new[] { 0 }, 5f, 2f, 1.9f),
-                ("vineyard-pickers", "harvest", new[] { 1 }, 4.5f, 2.6f, 1.7f),
+                ("vineyard-pickers", "harvest", new[] { 1 }, 2.2f, 3.4f, 1.7f),
             };
             foreach (var sh in shots)
             {
@@ -568,7 +568,7 @@ namespace Jobs.EditorTools
                     // Look at the stop from the workplace side, a little to one side and above.
                     Vector3 eye = mid - o * sh.back + sd * sh.side;
                     if (sh.job == "ranger") { var toMid = (mid - new Vector3(j.at.x, 0f, j.at.z)); toMid.y = 0f; var dirIn = toMid.normalized; eye = mid + dirIn * sh.back + new Vector3(dirIn.z, 0f, -dirIn.x) * sh.side; }
-                    if (sh.job == "steward" || sh.job == "vetassist") eye = mid + o * sh.back + sd * sh.side;
+                    if (sh.job == "steward" || sh.job == "vetassist" || sh.job == "harvest") eye = mid + o * sh.back + sd * sh.side;
                     eye.y = JobHorses.Ground(eye) + sh.h;
                     cam.transform.position = eye;
                     cam.transform.LookAt(mid + Vector3.up * 0.8f);
