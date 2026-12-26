@@ -197,6 +197,23 @@ namespace Backlog.EditorTools
                     render(cam, Path.Combine(dir, "mer-horse-swim.png"));
                     sea.Apply(cam, false);
                 }
+                // The three for sale in their stalls at the Kelp Stables (B1537).
+                if (Backlog.MerHorses.StableSpots(out var stalls, out float yaw))
+                {
+                    var shown = new System.Collections.Generic.List<GameObject>();
+                    for (int i = 0; i < stalls.Length; i++)
+                    {
+                        var g = Backlog.MerHorses.MakeForShot(stalls[i], yaw, i);
+                        if (g != null) shown.Add(g);
+                    }
+                    Vector3 front = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward, mid = stalls[1];
+                    cam.transform.position = mid + front * 9.5f + Vector3.Cross(Vector3.up, front) * 3.5f + Vector3.up * 2.0f;
+                    cam.transform.LookAt(mid + Vector3.up * 1.4f);
+                    sea.Apply(cam, true);
+                    render(cam, Path.Combine(dir, "mer-horse-stables.png"));
+                    sea.Apply(cam, false);
+                    foreach (var g in shown) UnityEngine.Object.DestroyImmediate(g);
+                }
             }
             finally
             {
