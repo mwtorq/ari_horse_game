@@ -77,3 +77,27 @@ def fin(path_col, colour, w=1024, h=1024, rays=34):
     alpha = np.clip(0.95 - 0.5 * v + 0.25 * ray, 0.35, 1.0)
     out = np.dstack([np.clip(rgb, 0, 1), alpha])
     Image.fromarray((out * 255).astype(np.uint8), 'RGBA').save(path_col)
+
+
+def weave(path_col, path_nor, colour, size=1024, step=8, seed=3):
+    """A basket weave of flat sea-grass strands for the mermaids' tops, `step` pixels a strand (about half a centimeter on the body).
+    It looks the same whichever way up a piece of the pattern lies, and it repeats across the edges of the image."""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32)
+    n = size // step
+    cx, cy = (x // step).astype(int), (y // step).astype(int)
+    fx, fy = (x % step + 0.5) / step - 0.5, (y % step + 0.5) / step - 0.5      # -0.5..0.5 across each crossing
+    flat = (cx + cy) % 2 == 0                                                  # the strand running across lies on top
+    along, across = np.where(flat, fx, fy), np.where(flat, fy, fx)
+    hgt = np.cos(along * np.pi * 0.9) * (0.45 + 0.55 * np.cos(across * np.pi * 0.92))
+    fibre = np.cos(across * np.pi * 4) * 0.05                                  # fine threads along the strand
+    strand = np.where(flat, rng.random(n)[cy], rng.random(n)[cx]).astype(np.float32)
+    patch = rng.random((n, n)).astype(np.float32)[cy, cx]
+    shade = 0.62 + 0.42 * hgt + fibre + 0.16 * (strand - 0.5) + 0.08 * (patch - 0.5)
+    rgb = np.clip(np.array(colour, np.float32) * shade[..., None], 0, 1)
+    Image.fromarray((rgb * 255).astype(np.uint8), 'RGB').save(path_col, quality=90)
+    hh = hgt + fibre
+    dx, dy = np.roll(hh, -1, 1) - np.roll(hh, 1, 1), np.roll(hh, -1, 0) - np.roll(hh, 1, 0)
+    nor = np.dstack([-dx * 1.4, dy * 1.4, np.ones_like(dx)])
+    nor /= np.linalg.norm(nor, axis=2, keepdims=True)
+    Image.fromarray(((nor * 0.5 + 0.5) * 255).astype(np.uint8), 'RGB').save(path_nor)

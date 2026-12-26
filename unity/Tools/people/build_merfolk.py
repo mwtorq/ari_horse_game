@@ -412,7 +412,12 @@ for name, c in CAST.items():
     for asset, _ in items:
         objs[asset] = HumanService.add_mhclo_asset(os.path.join(MHDATA, pc.asset_rel(MHDATA, asset)), body,
                                                    asset_type='Clothes', subdiv_levels=0, material_type='MAKESKIN')
-    pc.bake_shape_keys(); pc.drop_helpers(body)
+    pc.bake_shape_keys()
+    # MerFace.cs blinks and smiles with these two; the player's other face shapes are left out to keep the file small
+    race = max(zip(c['race'], ('asian', 'caucasian', 'african')))[1]
+    face_world, face = pc.face_unit_deltas(body, os.path.join(MPFB_SRC, 'data', 'targets', 'expression', 'units', race))
+    face = {k: face[k] for k in ('Face_Smile', 'Face_EyesClosed')}
+    pc.drop_helpers(body)
     hide = set()
     for asset, o in objs.items():
         g = pc.delete_group(body, o)
@@ -479,8 +484,10 @@ for name, c in CAST.items():
             o.name = f'{name}_Hair'
         else:
             tag = ''.join(f'{int(round(v * 255)):02x}' for v in col)
-            fn = tex_out(t['diffuseTexture'], f'Cast_{asset}_{tag}', 1024, recolor=col)
-            setm(o, f'M_{name}_{asset}', {'base': fn, 'smoothness': 0.45})
+            # the asset's own pattern reads as dark stains under water, so the top is a plain woven cloth
+            fn = f'Cast_{asset}_{tag}_col.jpg'
+            mt.weave(os.path.join(TEX, fn), os.path.join(TEX, 'Mer_Top_nor.png'), col)
+            setm(o, f'M_{name}_{asset}', {'base': fn, 'normal': 'Mer_Top_nor.png', 'smoothness': 0.3})
             o.name = f'{name}_{asset}'
     top_c, bot_c, belly_c = c['tail']
     # every tail has the same scale relief: one normal map for all but the first three
@@ -493,6 +500,9 @@ for name, c in CAST.items():
     pc.limit_tris(body, 14000)
     for o in objs.values(): pc.limit_tris(o, 8000)
     if c['top']: clear_under(body, objs[c['top'][0]])
+    # the brows lie close enough to the lids to be pulled down with them, so they only follow the smile
+    on = pc.add_face_shapes([body, lashes], face_world, face) + pc.add_face_shapes([brows], face_world, {'Face_Smile': face['Face_Smile']})
+    print(f'RESULT face shapes on {on} meshes')
     make_mer_actions(arm, tail_names, F)
     meshes = [body, eyes, cornea, brows, lashes, tail, fluke] + list(objs.values())
     fbx = os.path.join(MODELS, f'Mer_{name}.fbx')
