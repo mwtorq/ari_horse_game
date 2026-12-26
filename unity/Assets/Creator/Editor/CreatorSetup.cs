@@ -76,9 +76,10 @@ namespace Creator.EditorTools
             if (look.starter != null)
             {
                 Vector3 keep = look.starter.transform.localScale;
+                look.builds = Breeds.EditorTools.BreedSetup.StarterBuilds(look.starter, CreatorLook.Breeds);      // the six to pick from (B1313)
                 if (Breeds.EditorTools.BreedSetup.Apply(look.starter, "Morgan")) look.starter.transform.localScale = keep;
             }
-            Debug.Log($"[Creator] installed: boy rider in Resources {(boy ? "yes" : "no")}, coats {found}/{n}, starter {(look.starter != null ? look.starter.name : "found at run time")}");
+            Debug.Log($"[Creator] installed: boy rider in Resources {(boy ? "yes" : "no")}, coats {found}/{n}, {(look.builds != null ? look.builds.Length : 0)} starter breeds, starter {(look.starter != null ? look.starter.name : "found at run time")}");
         }
     }
 }

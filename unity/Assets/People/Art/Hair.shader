@@ -1,4 +1,4 @@
-// Matte hair for the named townsfolk (B1475, user: "Hair does not look natural now"; B1450: no wet or plastic sheen).
+// Matte hair for the named townsfolk, the rider and the merfolk (B1475, user: "Hair does not look natural now"; B1450: no wet or plastic sheen).
 // Their hair is a solid shell, so lighting it like cloth (URP Lit, or the drawn style's Toon) made it read as a cap.
 // This lights it as strands instead, on the same mesh, so nothing reaches past the hair's outline:
 //   highlight  soft and low, running across the strands (Kajiya-Kay), tinted by the hair's own colour, broken up

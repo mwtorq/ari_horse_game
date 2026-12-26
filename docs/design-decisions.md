@@ -446,7 +446,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 18, 9:04 PM:** picked the free rigged paint horse ("Horse" by henry_7, CC BY) and, as a second horse, the Akhal-Teke stallion (Animal Animator, CC BY) (B131, B132).
   _(Status: built, awaiting your check)_
 - **Dec 19, 9:25 AM:** new games start with **one starter horse**, designed in the character creator; the opening calls it Nana's horse.
-- ~~**Nov 11:** the starter breed is a **Morgan**; all colors (tan, black, brown, white, bay and similar) unlocked from the start.~~ Colors replaced by the Dec 23 nine-coat line below; the Morgan stays.
+- ~~**Nov 11:** the starter breed is a **Morgan**; all colors (tan, black, brown, white, bay and similar) unlocked from the start.~~ Colors replaced by the Dec 23 nine-coat line below; the breed is one of six since Dec 25 (B1313).
 - **Dec 19 (B226):** "Add American Saddlebreds," then "Add varied breeds in fact."
   The Saddlebred has its rack gait.
   _(Status: built, awaiting your check)_
@@ -480,6 +480,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:12 PM (B1136):** "Rocky Mountain different shades of brown": the Rocky Mountain Horse comes only in browns: chocolate, dark chocolate, light chocolate, brown and dark brown.
 - **Dec 25, 9:44 PM (B1584):** "horses should not follow you around unless you call them": a horse stands where you leave it; this replaces the B471 rule that it walks after you.
 - **Dec 25, 9:53 PM:** The Morgan has a slim neck, not a thick, crested one (B1312).
+- **Dec 25, 10:18 PM (B1596):** The Western saddle always lies on a striped woven blanket, and the English saddle always comes with a quilted pad and front boots, on every breed (the thread's choice, open to change).
 
 ## 8. Riding, controls and screen layout
 
@@ -938,6 +939,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:52 PM:** The profile's hair colors include red (B1593).
 - **Dec 25, 9:52 PM:** The rider stands higher on the profile screen, so the pants are easy to see (B1594).
 - **Dec 25, 9:58 PM:** English and Western tack are two clearly different sets when you design your first horse, modeled on the real kinds but not copies of the user's photos (B1596).
+- **Dec 25, 10:03 PM:** The starter horse in the profile creator is one of six breeds: Morgan, Quarter Horse, Paint, Thoroughbred, Standardbred or Appaloosa.
+  All six also stay for sale in the shops (B1313).
+- **Dec 25, 10:40 PM (B1313):** The starter's colors are its breed's own coats, and the breed is picked only when a new profile is set up, not later in Change look (the thread's choice, open to change).
 
 ## 14. Townsfolk and people
 

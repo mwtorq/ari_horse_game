@@ -20,7 +20,7 @@ namespace Travelers
         public Texture2D[] coatTextures;
         public Color[] coatTints, hairTints;
         public string[] coatNames;
-        public GameObject westernSaddle, westernBridle, englishSaddle, englishBridle, englishBands, halter, martingale;
+        public GameObject westernSaddle, westernBridle, englishSaddle, englishBridle, englishBands, halter, martingale, blanket, boots;
         public GameObject[] pads = new GameObject[0];
         /// <summary>What a traveler carries behind the saddle (built with the scene): a bedroll and a pair of saddlebags.</summary>
         public GameObject bedroll, bags;
@@ -72,7 +72,7 @@ namespace Travelers
         bool seatKnown;
         Animator animator;
         static readonly int SpeedId = Animator.StringToHash("Speed"), GrazeId = Animator.StringToHash("Graze"), TurnId = Animator.StringToHash("Turn");
-        const float EnglishDrop = 0.035f;       // as the tack room lowers the seat (Backlog.BarnChores.Tack)
+        const float EnglishDrop = 0f;       // as the tack room lowers the seat (Backlog.BarnChores.Tack)
 
         /// <summary>True when the last point of the path has been reached.</summary>
         public bool Arrived => next >= path.Count;
@@ -386,6 +386,8 @@ namespace Travelers
             English = english && englishSaddle != null;
             Show(westernSaddle, !English);
             Show(englishSaddle, English);
+            Show(blanket, !English);
+            Show(boots, English);
             // English saddles sit on a pad: any of the colors, white the most often.
             int pad = -1;
             if (English && pads.Length > 0)
