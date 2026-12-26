@@ -141,7 +141,7 @@ namespace World
             if ((up || down) && !riding && !WorldPanels.AnyOpen)
             {
                 if (style == null) style = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
-                string label = up ? "Take the lift to the top" : "Take the lift down";
+                string label = up ? "Take the elevator to the top" : "Take the elevator down";
                 button = WorldPanels.EveningButton(0, label, style);
                 buttonShown = true;
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);

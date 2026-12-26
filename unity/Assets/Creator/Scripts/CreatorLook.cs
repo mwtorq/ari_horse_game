@@ -59,7 +59,7 @@ namespace Creator
             { "girl", "Girl" }, { "boy", "Boy" },
             { "white", "White" }, { "black", "Black" }, { "brown", "Brown" }, { "blonde", "Blonde" }, { "red", "Red" },
             { "redPlaid", "Red plaid" }, { "bluePlaid", "Blue plaid" }, { "horseTee", "Rearing horse tee" }, { "horseSweater", "Horse sweater" },
-            { "westernJeans", "Western jeans" }, { "englishJods", "English jods" }, { "jeanShorts", "Jean shorts" },
+            { "westernJeans", "Western jeans" }, { "englishJods", "English breeches" }, { "jeanShorts", "Jean shorts" },
             { "shortEnglishBoots", "Short English boots" }, { "longWesternBoots", "Tall Western boots" },
             { "long", "Long" }, { "shortBob", "Short bob" }, { "wavyLong", "Wavy long" }, { "wavyBob", "Rounded bob" },
             { "braid", "Braid" }, { "pigtails", "Pigtails" }, { "ponytail", "Ponytail" }, { "bun", "Bun" },

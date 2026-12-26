@@ -85,7 +85,7 @@ namespace Ranch
                 {
                     missed++;
                     score = Mathf.Max(0, score - Missed);
-                    Tell($"You ran past fence {next + 1}. Turn round and jump it.");
+                    Tell($"You ran past fence {next + 1}. Turn around and jump it.");
                 }
                 if (side >= 16f) pastFence = 0f;
                 else if (along < -1f) pastFence = along;

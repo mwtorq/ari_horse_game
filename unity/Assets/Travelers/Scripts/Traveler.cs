@@ -78,7 +78,7 @@ namespace Travelers
             "|There are caves by the roads if you know where to look. Some have crystals in them.",
             "Gem Mine|The Gem Mine is {way}. They say there are crystals deep inside.",
             "|If night catches you on the road, the homesteads will put you up.",
-            "Town|Town has a notice board. The championships pay well.",
+            "Town|Town has a bulletin board. The championships pay well.",
             "Forest|Herbs and mushrooms grow in the Forest, {way}. A cook will always buy them.",
             "Oasis|The Oasis is the only sweet water deep in the desert. Ride for it before noon.",
             "Desert Village|Desert Village folk trade at the Old Well. Mind the heat on the way.",
@@ -237,12 +237,12 @@ namespace Travelers
         };
         static readonly string[] MailRiderAbout =
         {
-            "I carry the post. {to} is on my round today.",
+            "I carry the mail. {to} is on my route today.",
             "Rain or shine, the letters go through. Next stop, {to}.",
             "I've a bag of letters for {to}, and they're waiting on me.",
-            "Thirty miles a day on the mail round. {to} is next.",
+            "Thirty miles a day on the mail route. {to} is next.",
             "This horse knows the mail route better than I do. On to {to}.",
-            "A parcel for {to}, a postcard for the farms. Busy day.",
+            "A package for {to}, a postcard for the farms. Busy day.",
             "Folks run out to meet me at {to}. Mail day is a big day.",
         };
         static readonly string[] CookAbout =
@@ -301,7 +301,7 @@ namespace Travelers
             {
                 case "peddler": l.AddRange(new[] { "Hello, hello! Care to see my wares?", "Good day! A peddler's always glad of a customer." }); break;
                 case "trail rider": l.AddRange(new[] { "Hello! Lovely country to ride through.", "Hi there. Out for a long ride myself." }); break;
-                case "mail rider": l.AddRange(new[] { "Hello! Can't stop long, the mail won't wait.", "Hello! Rain or shine, the post goes through." }); break;
+                case "mail rider": l.AddRange(new[] { "Hello! Can't stay long, the mail won't wait.", "Hello! Rain or shine, the mail goes through." }); break;
                 case "camp cook": l.AddRange(new[] { "Hello! Smell that? Coffee's in my saddlebag.", "Howdy! Hungry? I'm a cook, I always ask." }); break;
             }
             switch (season)

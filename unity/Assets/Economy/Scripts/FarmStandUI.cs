@@ -7,7 +7,7 @@ namespace Economy
     /// <summary>
     /// Running the farm stand (backlog B82, design point 31; web version's roadside stand): from level 3 the player
     /// sets out things from the backpack and opens the stand. While it is open (8 AM to 6 PM) passers-by buy one
-    /// thing about every 40 seconds, at half again what a shop owner pays, and the coins wait in the till. The
+    /// thing about every 40 seconds, at half again what a shop owner pays, and the coins wait in the cash box. The
     /// chalkboard says OPEN or CLOSED. It is self-serve, pay as you go, so it keeps no hours (B1072; user, Dec 24, 2026:
     /// "why does your farmstand have hours if it is just pay as you go?"): open day and night until the player closes it.
     /// Saved per profile: stand_open, stand_till and stand_stock_&lt;id&gt;.
@@ -81,7 +81,7 @@ namespace Economy
             stand.Show(true, Stocked());
             if ((stand.transform.position - transform.position).sqrMagnitude < 80f * 80f)
             {
-                said = $"A customer bought a {pick.name} at your stand (+{price} in the till).";
+                said = $"A customer bought a {pick.name} at your stand (+{price} in the cash box).";
                 saidUntil = Time.time + 4f;
             }
         }
@@ -126,7 +126,7 @@ namespace Economy
             if (!open)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (Ranch.RanchHud.Button(ButtonRect(), Till > 0 ? $"Farm stand\n{Till} in the till" : "Farm stand", button))
+                if (Ranch.RanchHud.Button(ButtonRect(), Till > 0 ? $"Farm stand\n{Till} in the cash box" : "Farm stand", button))
                 {
                     if (RanchWallet.Level < Level) Say($"Reach level {Level} to open your own farm stand.");
                     else { open = true; said = ""; scroll = Vector2.zero; }
@@ -162,7 +162,7 @@ namespace Economy
             {
                 int t = Till;
                 RanchStore.SetInt(TillKey, 0);
-                Say($"You take {t} coins from the till.  " + RanchWallet.Earn(t, 0));
+                Say($"You take {t} coins from the cash box.  " + RanchWallet.Earn(t, 0));
             }
             GUI.enabled = true;
             y += bh + u * 0.6f;

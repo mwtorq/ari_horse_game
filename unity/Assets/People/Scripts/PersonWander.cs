@@ -11,7 +11,7 @@ namespace People
     /// </summary>
     public class PersonWander : MonoBehaviour
     {
-        [Tooltip("Metres from the home spot this person strolls. 0 = stand still.")]
+        [Tooltip("Meters from the home spot this person strolls. 0 = stand still.")]
         public float radius = 4f;
         [Tooltip("Sidewalk walker: half-length (m) of a straight lane along the home facing that this person paces up and down, instead of a circle (0 = off).")]
         public float lane = 0f;
