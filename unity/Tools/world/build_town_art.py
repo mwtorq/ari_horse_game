@@ -26,6 +26,7 @@ LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the s
 RIDGE_ONLY = "--ridge-only" in argv
 RUINS_ONLY = "--ruins-only" in argv          # only the Castle Ruins' walls and tower (ruins_art.py, B1551)
 LODGING_ONLY = "--lodging-only" in argv      # only the stall at the places you can stay (B1412)
+LOOKOUT_ONLY = "--lookout-only" in argv      # only the lookout tower with its stairs (B1689)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
@@ -3330,23 +3331,139 @@ def c_xcbrush():
     return m.finish()
 
 
+# The lookout tower's stairs (B1689), shared with nothing else: a square spiral inside the legs, six flights of ten
+# 0.2 m rises up to the deck at LOOKOUT_DECK. WorldTowerCheck.cs walks a player-sized body up the same path.
+LOOKOUT_DECK = 12.0
+LOOKOUT_IN, LOOKOUT_OUT = 1.35, 2.35      # inner and outer edge of the stairs, from the tower's middle
+
+
+def _lookout_flight(k):
+    """How flight k lies: a function from (along the flight, outward from the middle, height) to model space."""
+    u, o = (1, 0), (0, 1)
+    for _ in range(k):
+        u, o = (-o[0], -o[1]), u
+    return lambda a, b, z: (u[0] * a + o[0] * b, u[1] * a + o[1] * b, z)
+
+
 def c_lookout():
+    """A timber lookout tower you can climb: stairs with handrails go up inside the braced legs to an open railed deck,
+    with a roofed bench along its back (+y) and a clear view to the front."""
+    import random as _r
+    rng = _r.Random(1689)
     m = Mesh("LookoutTower")
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            m.beam("t_timber", (sx * 2.6, sy * 2.6, 0), (sx * 1.7, sy * 1.7, 12.0), 0.3)
-    for z in (3.0, 6.0, 9.0):
-        k = 2.6 - 0.9 * z / 12
-        for (a, b) in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):
-            m.beam("t_timber", (a[0] * k, a[1] * k, z), (b[0] * k, b[1] * k, z), 0.18)
-    m.box("t_wood", (0, 0, 12.1), (4.4, 4.4, 0.25))                               # cab floor
-    m.box("t_wood_old", (0, 0, 12.75), (4.0, 4.0, 1.0))                           # cab walls (half height)
-    for (cx, cy) in ((0, -2.0), (0, 2.0), (-2.0, 0), (2.0, 0)):
-        m.box("t_glass", (cx, cy, 13.8), (4.0 if cy else 0.06, 0.06 if cy else 4.0, 1.1))
-    _prism(m, "t_roof_brown", (0, 0, 14.35), 5.0, 5.0, 1.4)
-    for k in range(12):                                                           # stairs winding up one side
-        z = 0.5 + k
-        m.box("t_wood", (2.9, -2.4 + 0.42 * k, z), (1.0, 0.5, 0.12))
+    T, IN, OUT, MID = LOOKOUT_DECK, LOOKOUT_IN, LOOKOUT_OUT, (LOOKOUT_IN + LOOKOUT_OUT) / 2
+    posts = set()
+    D, RAIL = 3.3, 1.3                                                            # half the deck; its railing's height
+
+    def flat(p, q, mat, lo, hi):                                                  # an upright box between two plan points
+        m.box(mat, ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (lo + hi) / 2), (abs(p[0] - q[0]) + 0.06, abs(p[1] - q[1]) + 0.06, hi - lo))
+
+    def railing(p, q, z, h):
+        """Posts and three rails from p to q on a floor at z."""
+        L = math.hypot(q[0] - p[0], q[1] - p[1])
+        n = max(1, round(L / 1.2))
+        for i in range(n + 1):
+            x, y = p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n
+            spot = (round(x, 2), round(y, 2), round(z, 2))
+            if spot in posts:
+                continue                                                          # two railings share a corner post
+            posts.add(spot)
+            m.box("t_timber", (x, y, z + h / 2 - 0.05), (0.09, 0.09, h + 0.1))
+        for t, w in ((0.36, 0.05), (0.7, 0.05), (1.0, 0.07)):
+            flat(p, q, "t_wood", z + h * t - w, z + h * t + 0.03)
+
+    # legs, girts and cross braces
+    def leg(sx, sy, z):
+        r = 3.05 - 0.30 * z / T
+        return (sx * r, sy * r, z)
+    corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+    for c in corners:
+        m.beam("t_timber", leg(*c, -1.4), leg(*c, T - 0.05), 0.28)
+    for z0, z1 in ((0.3, 4.0), (4.0, 8.0), (8.0, T - 0.3)):
+        for a, b in zip(corners, corners[1:] + corners[:1]):
+            m.beam("t_timber", leg(*a, z1), leg(*b, z1), 0.18)
+            if z0 < 1.0 and a == (-1, 1):
+                continue                                                          # the way in
+            m.beam("t_timber", leg(*a, z0), leg(*b, z1), 0.13)
+            m.beam("t_timber", leg(*b, z0), leg(*a, z1), 0.13)
+
+    # stairs
+    for k in range(6):
+        at, z0 = _lookout_flight(k), 2.0 * k
+        across = k % 2 == 1                                                       # flights along y
+        for i in range(1, 10):
+            w = (0.32, OUT - IN + 0.02)
+            c = at(-IN + 0.3 * (i - 0.5), MID, z0 + 0.2 * i - 0.03)
+            m.box("t_wood", c, (w[1], w[0], 0.06) if across else (w[0], w[1], 0.06))
+        for b in (IN - 0.04, OUT + 0.04):
+            m.beam("t_timber", at(-IN - 0.12, b, z0 - 0.16), at(IN + 0.05, b, z0 + 1.80), 0.26 if not across else 0.07, 0.07 if not across else 0.26)
+            for t in (-1.2, 0.0, 1.2):                                            # handrails, both sides
+                zt = z0 + 0.1 + (t + IN) / 0.3 * 0.2
+                m.beam("t_timber", at(t, b, zt - 0.25), at(t, b, zt + 1.0), 0.07)
+            for h in (0.5, 1.0):
+                m.beam("t_wood", at(-IN, b, z0 + 0.1 + h), at(IN, b, z0 + 1.9 + h), 0.06)
+        if k < 5:                                                                 # the landing at its head
+            z = z0 + 2.0
+            c = at(MID, MID, z - 0.05)
+            m.box("t_wood", c, (1.06, 1.06, 0.1))
+            m.beam("t_timber", at(IN, IN, z - 0.17), leg(*[1 if v > 0 else -1 for v in c[:2]], z - 0.17), 0.14)
+            m.beam("t_timber", at(IN - 0.04, OUT, z - 0.17), at(OUT, OUT, z - 0.17), 0.12)
+            m.beam("t_timber", at(OUT, IN - 0.04, z - 0.17), at(OUT, OUT, z - 0.17), 0.12)
+            railing(at(IN, OUT + 0.04, 0)[:2], at(OUT + 0.04, OUT + 0.04, 0)[:2], z, 1.0)
+            railing(at(OUT + 0.04, OUT + 0.04, 0)[:2], at(OUT + 0.04, IN, 0)[:2], z, 1.0)
+    # the foot: a plank landing, and steps on down for ground that falls away
+    m.box("t_wood", (-MID, MID, -0.28), (1.06, 1.06, 0.6))
+    for i in range(4):
+        m.box("t_wood", (-OUT - 0.18 - 0.32 * i, MID, -0.44 - 0.18 * i), (0.34, 1.0, 0.6))
+    railing((-OUT, OUT + 0.04), (-IN, OUT + 0.04), 0.02, 1.0)
+    railing((-OUT, IN - 0.04), (-IN, IN - 0.04), 0.02, 1.0)
+
+    # the deck, planked round the stairwell
+    X0 = 0.75                                                                     # the well reaches this far over the flight below, for headroom
+    n = 33
+    for i in range(n):
+        y = -D + (i + 0.5) * 2 * D / n
+        wells = [] if y < -IN else [(IN - 0.05, OUT + 0.05)] if y < IN - 0.05 else [(X0, OUT + 0.05)] if y < OUT + 0.05 else []
+        x = -D
+        for a, b in wells + [(D, D)]:
+            if a - x > 0.02:
+                m.box("t_wood", ((x + a) / 2, y, T - 0.025 + rng.uniform(-0.004, 0.0)), (a - x, 2 * D / n - 0.012, 0.05))
+            x = b
+    for x in (-3.15, -2.1, -1.05, 0.0, X0 - 0.06, OUT + 0.12, 3.15):              # joists
+        m.box("t_timber", (x, 0, T - 0.13), (0.1, 2 * D, 0.16))
+    m.box("t_timber", (IN - 0.11, (-D + IN) / 2, T - 0.13), (0.1, D + IN - 0.1, 0.16))
+    for sy in (-1, 1):
+        m.box("t_timber", (0, sy * 2.76, T - 0.30), (2 * D, 0.2, 0.2))            # the beams the joists sit on
+        m.box("t_timber", (0, sy * (D - 0.03), T - 0.12), (2 * D, 0.06, 0.24))    # and the fascia
+        m.box("t_timber", (sy * (D - 0.03), 0, T - 0.12), (0.06, 2 * D, 0.24))
+    e = D - 0.08
+    for p, q in (((-e, -e), (e, -e)), ((e, -e), (e, e)), ((e, e), (0.5, e)), ((-e, -e), (-e, 1.9))):
+        railing(p, q, T, RAIL)
+    railing((IN - 0.06, -IN), (IN - 0.06, IN - 0.1), T, 1.1)                      # round the stairwell, open where you step off
+    railing((X0 - 0.04, IN - 0.1), (IN - 0.06, IN - 0.1), T, 1.1)
+    railing((X0 - 0.04, IN - 0.1), (X0 - 0.04, OUT + 0.1), T, 1.1)
+    railing((X0 - 0.04, OUT + 0.1), (OUT + 0.1, OUT + 0.1), T, 1.1)
+    railing((OUT + 0.1, OUT + 0.1), (OUT + 0.1, -IN), T, 1.1)
+
+    # the shelter: board walls at the back and ends, a bench, windows that glow at night
+    xa, xb, ya, yb, H = -e, 0.4, 1.9, e, 2.35
+    for x in (xa, xb):
+        for y in (ya, yb):
+            m.box("t_timber", (x, y, T + H / 2), (0.14, 0.14, H))
+        m.box("t_wood_old", (x, (ya + yb) / 2, T + 0.55), (0.06, yb - ya, 1.1))
+        m.box("t_glass", (x, (ya + yb) / 2, T + 1.55), (0.04, yb - ya - 0.14, 0.9))
+        m.box("t_wood_old", (x, (ya + yb) / 2, T + 2.17), (0.06, yb - ya, 0.36))
+    m.box("t_wood_old", ((xa + xb) / 2, yb, T + 0.6), (xb - xa, 0.06, 1.2))
+    m.box("t_wood_old", ((xa + xb) / 2, yb, T + 2.17), (xb - xa, 0.06, 0.36))
+    m.box("t_glass", ((xa + xb) / 2, yb, T + 1.6), (xb - xa - 0.14, 0.04, 0.8))
+    for x in (-2.0, -0.8):
+        m.box("t_timber", (x, yb, T + 1.6), (0.08, 0.09, 0.8))
+    m.box("t_timber", ((xa + xb) / 2, ya, T + H - 0.06), (xb - xa + 0.14, 0.14, 0.14))
+    _prism(m, "t_roof_brown", ((xa + xb) / 2, (ya + yb) / 2, T + H - 0.02), xb - xa + 0.6, yb - ya + 0.7, 0.75)
+    m.box("t_wood", (-1.4, 2.86, T + 0.42), (2.8, 0.46, 0.06))                    # bench
+    for x in (-2.6, -1.4, -0.2):
+        m.box("t_timber", (x, 2.86, T + 0.2), (0.08, 0.4, 0.4))
+    seats_along(-2.7, 2.76, -0.1, 2.76, T + 0.45, 0, -1)
     return m.finish()
 
 
@@ -6127,6 +6244,11 @@ def main():
         for name, fn in LODGING_MODELS:
             clear()
             export([fn()], name, smooth=False)
+        return
+    if LOOKOUT_ONLY:                        # no textures or props needed
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        clear()
+        export([c_lookout()], "LookoutTower", smooth=False)
         return
     if SEABED_ONLY:                         # only the old sea bed's new models (B1113-B1119) and the sign sheet
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])

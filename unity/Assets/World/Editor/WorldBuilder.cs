@@ -163,6 +163,7 @@ namespace World.EditorTools
             TryShot(() => StreamCheck());
             TryShot(() => BridgeCheck());
             TryShot(() => LiftCheck());
+            TryShot(() => TowerClimbCheck());          // the lookout towers' stairs (B1705)
             TryShot(() => WorldAurora.Check());        // the northern lights' nights and hours (B1689)
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
             else RunShots(shots);
@@ -2220,6 +2221,8 @@ namespace World.EditorTools
                 ("lookout", new Vector2(3306f, -2496f), new Vector2(3310f, -2472f), 1.7f, 9f, 1280, 720, true),        // where map travel puts you
                 ("sky", new Vector2(3306f, -2512f), new Vector2(3300f, -2440f), 1.7f, 26f, 1280, 720, true),
                 ("west", new Vector2(3322f, -2490f), new Vector2(3270f, -2455f), 1.7f, 22f, 1280, 720, true),
+                ("deck", new Vector2(3310.3f, -2473.6f), new Vector2(3301f, -2440f), 13.7f, 26f, 1280, 720, true),      // from the top of the tower (B1705)
+                ("stairs", new Vector2(3322f, -2481f), new Vector2(3310f, -2472f), 1.7f, 6.5f, 1280, 720, true),
                 ("phone", new Vector2(3306f, -2500f), new Vector2(3310f, -2472f), 1.7f, 12f, 720, 1280, true),
                 ("trail", new Vector2(3000f, -2640f), new Vector2(3300f, -2450f), 2.4f, 60f, 1280, 720, true),         // from Igloo Camp, 350 m off
                 ("spring", new Vector2(3306f, -2512f), new Vector2(3310f, -2472f), 1.7f, 16f, 1280, 720, false),

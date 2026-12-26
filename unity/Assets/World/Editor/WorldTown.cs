@@ -1402,7 +1402,7 @@ namespace World.EditorTools
             if (!File.Exists(lmJson) || !File.Exists(json)) return trees;
             var sets = (JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
                 .Where(l => l.clearFlat != null && l.clearFlat.Length >= 2).ToDictionary(l => l.m, l => l.clearFlat);
-            if (sets.Count == 0) return trees;
+            sets["LookoutTower"] = new[] { 8f, 8f };              // none inside a lookout tower or its stairs (B1705)
             var lots = JsonUtility.FromJson<PropFile>(File.ReadAllText(json)).props.Where(p => sets.ContainsKey(p.m)).ToArray();
             var o = new List<float>(trees.Length);
             for (int i = 0; i + 4 < trees.Length; i += 5)
