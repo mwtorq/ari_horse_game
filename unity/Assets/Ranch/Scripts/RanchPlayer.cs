@@ -299,8 +299,8 @@ namespace Ranch
                 if (Time.time > iceNoteAt) { iceNoteAt = Time.time + 90f; Say("Ice! It is slippery: go easy, and start slowing down early."); }
             }
             velocity = Vector3.MoveTowards(velocity, wish, rate * dt);
-            // On off a dock's edge over deep water: a dive (B1677).
-            if (!Swimming && body.isGrounded && move.y > 0f && push > 0.05f && leading == null && FindDive(0.45f, velocity.magnitude, out float outward2, out float top2)) { StartPlunge(outward2, top2); return; }
+            // On off a dock's edge over deep water, or past it in a jump: a dive (B1677).
+            if (!Swimming && (jumping || Time.time - groundedAt < 0.25f) && move.y > 0f && push > 0.05f && leading == null && FindDive(0.45f, velocity.magnitude, out float outward2, out float top2)) { StartPlunge(outward2, top2); return; }
 
             // follow the ground down slopes instead of running off them (B518)
             if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f - velocity.magnitude * 1.2f;
