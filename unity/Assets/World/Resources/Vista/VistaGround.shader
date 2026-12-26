@@ -63,6 +63,14 @@ Shader "World/Vista Ground"
                 return lerp(lerp(h.x, h.y, f.x), lerp(h.z, h.w, f.x), f.y);
             }
 
+            // The sky's fill light as RenderSettings has it, never less than its light probe says: see World/Vista Solid.
+            half3 SkyLight(half3 n)
+            {
+                half3 side = unity_AmbientEquator.rgb;
+                half3 sky = n.y > 0 ? lerp(side, unity_AmbientSky.rgb, n.y) : lerp(side, unity_AmbientGround.rgb, -n.y);
+                return max(SampleSH(n), sky);
+            }
+
             half4 frag(Varyings i) : SV_Target
             {
                 half4 a = SAMPLE_TEXTURE2D(_LayersA, sampler_LayersA, i.uv);
@@ -77,7 +85,7 @@ Shader "World/Vista Ground"
                 c *= 1.0h + half((patches - 0.5) * (0.35 + 0.45 * saturate(b.z + b.w + red)));
                 half3 n = normalize(i.normalWS);
                 Light sun = GetMainLight();
-                half3 col = c * (sun.color * saturate(dot(n, sun.direction)) + SampleSH(n));
+                half3 col = c * (sun.color * saturate(dot(n, sun.direction)) + SkyLight(n));
                 return half4(MixFog(col, i.fogFactor), 1.0h);
             }
             ENDHLSL

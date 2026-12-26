@@ -47,12 +47,21 @@ Shader "World/Vista Solid"
                 o.positionCS = TransformWorldToHClip(o.positionWS.xyz);
                 float kind = floor(v.color.a * 255.0 + 0.5);
                 half3 paint = pow(abs(v.color.rgb), 2.2);
-                o.color = kind >= 10.0 ? paint * _VistaLeaf[(int)clamp(kind - 10.0, 0.0, 7.0)].rgb : paint;
+                o.color = kind >= 10.0 ? v.color.rgb * _VistaLeaf[(int)clamp(kind - 10.0, 0.0, 7.0)].rgb : paint;        // a tree's is plain shade
                 o.positionWS.w = kind == 1.0 ? 1.0 : 0.0;
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 if (v.uv.x < _Near) o.positionCS = float4(2.0, 2.0, 2.0, 1.0);        // all its corners in one point: nothing drawn
                 return o;
+            }
+
+            // The sky's fill light as RenderSettings has it, never less than its light probe says: walls away from the sun
+            // came out black in build 2830.
+            half3 SkyLight(half3 n)
+            {
+                half3 side = unity_AmbientEquator.rgb;
+                half3 sky = n.y > 0 ? lerp(side, unity_AmbientSky.rgb, n.y) : lerp(side, unity_AmbientGround.rgb, -n.y);
+                return max(SampleSH(n), sky);
             }
 
             half4 frag(Varyings i) : SV_Target
@@ -75,7 +84,7 @@ Shader "World/Vista Solid"
                     lit = half3(0.9h, 0.62h, 0.3h) * (lerp(0.55h, some, fade) * cover * _VistaNight * 0.8h);
                 }
                 Light sun = GetMainLight();
-                half3 col = c * (sun.color * saturate(dot(n, sun.direction)) + SampleSH(n)) + lit;
+                half3 col = c * (sun.color * saturate(dot(n, sun.direction)) + SkyLight(n)) + lit;
                 return half4(MixFog(col, i.fogFactor), 1.0h);
             }
             ENDHLSL

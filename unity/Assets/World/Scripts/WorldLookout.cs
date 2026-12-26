@@ -205,7 +205,7 @@ namespace World
             if (gs == null || ss == null || ps == null) { Debug.LogWarning("[World] the tower's far view has no shader"); return; }
             data = set;
             cam = c;
-            strip = new RenderTexture(10, 1, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
+            strip = new RenderTexture(10, 1, 0, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear)
                 { name = "Vista layers", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
             stripMat = Made(ps);
             groundMat = Made(gs);
@@ -270,7 +270,7 @@ namespace World
             r.sharedMaterial = mat;
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;
-            r.lightProbeUsage = LightProbeUsage.Off;
+            r.lightProbeUsage = LightProbeUsage.BlendProbes;
             r.reflectionProbeUsage = ReflectionProbeUsage.Off;
             return r;
         }

@@ -2144,21 +2144,21 @@
    "model": "LmObsTower",
    "text": "DESERT",
    "ink": "g_black",
-   "back": "t_wood_old",
+   "back": "t_white",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 15.46
   },
   {
    "model": "LmObsTower",
    "text": "HIGH PEAKS",
    "ink": "g_black",
-   "back": "t_wood_old",
+   "back": "t_white",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 15.46
   },
   {
    "model": "LmObsTower",
@@ -2174,11 +2174,11 @@
    "model": "LmObsTower",
    "text": "THE SEA",
    "ink": "g_black",
-   "back": "t_wood_old",
+   "back": "t_white",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 15.46
   },
   {
    "model": "LmObsTower",
@@ -2194,31 +2194,31 @@
    "model": "LmObsTower",
    "text": "TOWN",
    "ink": "g_black",
-   "back": "t_wood_old",
+   "back": "t_white",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 15.46
   },
   {
    "model": "LmObsTower",
    "text": "TUNDRA",
    "ink": "g_black",
-   "back": "t_wood_old",
+   "back": "t_white",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 15.46
   },
   {
    "model": "LmObsTower",
    "text": "YOUR RANCH",
    "ink": "g_black",
-   "back": "t_wood_old",
+   "back": "t_white",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 15.46
   },
   {
    "model": "LmOpera",

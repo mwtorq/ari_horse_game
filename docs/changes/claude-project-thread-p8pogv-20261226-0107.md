@@ -1,4 +1,5 @@
 ## backlog: Open
 | B1520 | Go to the top of the Observation Tower and see the world from up there | built, in the check build | User | 2026-12-26 | "Need to be able to go to top of observation tower and see much of the world from up there"; "Vague looks of the whole world". The lift carries you to an open deck 110 m up, with a hazy view over the whole world | B760 |
+| B1542 | The TV Tower and the Observation Tower look clearly different, and neither looks like the Space Needle | built, in the check build | User | 2026-12-26 | "TV tower looks the same as the observation tower"; "Neither should look like Seattle Space Needle". The TV Tower is a red and white steel lattice mast on four legs with two square decks; the Observation Tower is a broad fluted stone tower with an arcade and a stepped crown | B1520 |
 ## decisions: World map and places
 - **Dec 25, 6:52 PM (B1520):** "Need to be able to go to top of observation tower and see much of the world from up there", with "Vague looks of the whole world": the Observation Tower's lift goes to an open viewing deck, and from it the whole world shows softly through distance haze, not only the land near the tower.

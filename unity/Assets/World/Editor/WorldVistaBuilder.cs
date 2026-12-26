@@ -79,6 +79,7 @@ namespace World.EditorTools
             vista.half = meta.half;
             vista.layerNames = meta.layers;
             vista.layerColors = layers.Select(l => l != null && l.diffuseTexture != null ? AverageColor(l.diffuseTexture) : new Color(0.4f, 0.4f, 0.3f)).ToArray();
+            Debug.Log("[World] vista ground colors: " + string.Join(", ", vista.layerNames.Select((n, i) => n + " #" + ColorUtility.ToHtmlStringRGB(vista.layerColors[i]))));
             VistaPaint(splat);
             VistaGroundPieces();
             VistaWoods(trees, look.deck);
@@ -130,24 +131,27 @@ namespace World.EditorTools
         {
             if (averages.TryGetValue(t, out var known)) return known;
             var was = RenderTexture.active;
-            // halving steps, so textures without mips average too
-            var rt = RenderTexture.GetTemporary(256, 256, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            // Halving steps, so textures without mips average too. Linear half floats all the way: an sRGB target darkens
+            // the color at every step where the blit does not convert on write.
+            RenderTexture Small(int size) => RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
+            var rt = Small(256);
             Graphics.Blit(t, rt);
             for (int s = 128; s >= 4; s /= 2)
             {
-                var next = RenderTexture.GetTemporary(s, s, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                var next = Small(s);
                 Graphics.Blit(rt, next);
                 RenderTexture.ReleaseTemporary(rt);
                 rt = next;
             }
             RenderTexture.active = rt;
-            var read = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+            var read = new Texture2D(4, 4, TextureFormat.RGBAHalf, false, true);
             read.ReadPixels(new Rect(0, 0, 4, 4), 0, 0);
             read.Apply();
             RenderTexture.active = was;
             RenderTexture.ReleaseTemporary(rt);
             Color sum = Color.clear;
             foreach (var c in read.GetPixels()) sum += c / 16f;
+            sum = sum.gamma;
             UnityEngine.Object.DestroyImmediate(read);
             sum.a = 1f;
             return averages[t] = sum;
@@ -452,7 +456,7 @@ namespace World.EditorTools
             if (s.tris.Count > 0) groups.Add(SolidDone("Buildings " + groups.Count, s));
             vista.buildings = groups.ToArray();
             Debug.Log($"[World] vista buildings: {count} from {shapes.Values.Count(v => v != null)} shapes: "
-                + string.Join(", ", shapes.Where(v => v.Value != null).Select(v => v.Key + (v.Value.flat ? " (flat)" : ":" + v.Value.rings.Count))));
+                + string.Join(", ", shapes.Where(v => v.Value != null).Select(v => $"{v.Key} {(v.Value.flat ? "flat" : v.Value.rings.Count.ToString())} #{ColorUtility.ToHtmlStringRGB(v.Value.wall)}")));
         }
 
         /// <summary>A building's outline from the ground up and its wall and roof colors, or null for small things.</summary>
@@ -705,10 +709,30 @@ namespace World.EditorTools
                 cam.transform.SetPositionAndRotation(look.deck + new Vector3(Mathf.Sin(a) * out_, 1.65f, Mathf.Cos(a) * out_), Quaternion.Euler(down, bearing, 0f));
                 Render(cam, $"{dir}/world-tower-{name}.png", 1280, 720);
             }
+            void Inside(string name)                       // along the deck: benches, rail, piers and the view past them
+            {
+                cam.fieldOfView = 68f;
+                cam.transform.SetPositionAndRotation(look.deck + new Vector3(-0.5f, 1.65f, -9.2f), Quaternion.Euler(3f, 292f, 0f));
+                Render(cam, $"{dir}/world-tower-{name}.png", 1280, 720);
+            }
+            void Outside(string name, Vector3 from, Vector3 at, float fov)
+            {
+                cam.fieldOfView = fov;
+                cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from));
+                Render(cam, $"{dir}/world-tower-{name}.png", 1280, 720);
+            }
             try
             {
                 Ranch.RanchMemory.CheckBegin();
                 Ranch.RanchMemory.CheckStart(look.deck, 1650f, 1450f);
+                // the two towers from the street and the air (B1542)
+                Vector3 foot = look.deck + Vector3.down * 110f, tv = new Vector3(2784f, 34.9f, 3794f);
+                Outside("look-obs", foot + new Vector3(-34f, 2.2f, -118f), foot + new Vector3(0f, 58f, 0f), 62f);
+                Outside("look-obs-foot", foot + new Vector3(-9f, 1.9f, -33f), foot + new Vector3(0f, 7f, 0f), 60f);
+                Outside("look-tv", tv + new Vector3(-30f, 2.2f, -118f), tv + new Vector3(0f, 58f, 0f), 62f);
+                Outside("look-tv-foot", tv + new Vector3(-10f, 1.9f, -36f), tv + new Vector3(0f, 9f, 0f), 60f);
+                Outside("look-both", foot + new Vector3(150f, 95f, -190f), (foot + tv) / 2f + Vector3.up * 55f, 50f);
+                cam.fieldOfView = 60f;
                 Shot("southwest-before", look.deckYaw, 6f);
                 if (!look.StillShow(cam, 1450f)) { Debug.LogError("[World] tower stills: vista FAIL"); return; }
                 Shot("southwest-after", look.deckYaw, 6f);
@@ -718,7 +742,7 @@ namespace World.EditorTools
                 Shot("northwest", 300f, 6f);
                 Shot("north", 0f, 6f);
                 Shot("east", 90f, 6f);
-                Shot("deck", 250f, 8f, -8f, 68f);
+                Inside("deck");
                 Shot("ranch-zoom", look.deckYaw, 2.5f, 10.4f, 16f);
                 cam.transform.SetPositionAndRotation(look.deck + new Vector3(-1.5f, 1.65f, -8.6f), Quaternion.LookRotation(new Vector3(1.4f, -0.1f, 5f)));
                 Render(cam, $"{dir}/world-tower-lift-deck.png", 1280, 720);
@@ -742,7 +766,7 @@ namespace World.EditorTools
 
                 Ranch.RanchMemory.CheckStart(look.deck, 1650f, 1450f);
                 look.StillShow(cam, 1450f);
-                TowerNight(look, () => { Shot("night", look.deckYaw, 6f); Shot("night-deck", 250f, 8f, -8f, 68f); });
+                TowerNight(look, () => { Shot("night", look.deckYaw, 6f); Inside("night-deck"); });
             }
             finally
             {
