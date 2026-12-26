@@ -64,6 +64,7 @@ namespace Economy
             new System.Collections.Generic.Dictionary<string, (string, float, float)>
         {
             { "LmMuseum", ("City Museum", 9f, 17f) },
+            { "RidgeTasting", ("Ridge Vineyard Farm Shop", 8f, 19f) },          // on the east ridge (B1685): its keeper's hours
             { "LmLibrary", ("Public Library", 9f, 20f) },
             { "LmCourthouse", ("Courthouse", 8f, 17f) },
             { "LmCathedral", ("St. Mary's Cathedral", 7f, 21f) },
