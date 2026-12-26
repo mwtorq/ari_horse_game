@@ -2522,6 +2522,26 @@
   },
   {
    "model": "LmMall",
+   "text": "10",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "7",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmMall",
    "text": "ART",
    "ink": "t_white",
    "back": "t_blue",
@@ -3582,6 +3602,16 @@
   },
   {
    "model": "LmStation",
+   "text": "DEPARTURES",
+   "ink": "g_gold",
+   "back": "t_green",
+   "hgt": 0.4,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.95
+  },
+  {
+   "model": "LmStation",
    "text": "FOUR",
    "ink": "g_black",
    "back": "t_goldleaf",
@@ -3599,6 +3629,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 7.63
+  },
+  {
+   "model": "LmStation",
+   "text": "NEWS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
   },
   {
    "model": "LmStation",
@@ -3834,11 +3874,11 @@
    "model": "LmStation",
    "text": "UNION STATION",
    "ink": "g_gold",
-   "back": "g_black",
-   "hgt": 0.8,
+   "back": "t_green",
+   "hgt": 0.42,
    "turned": false,
    "blocked": false,
-   "contrast": 10.58
+   "contrast": 4.95
   },
   {
    "model": "LmTheater",

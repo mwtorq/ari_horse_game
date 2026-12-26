@@ -135,6 +135,9 @@ namespace World.EditorTools
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_art", new Spec(Tex + "town_art_diff.png", null, Color.white, 0.12f) },          // B1452: paintings and globe map
             { "t_transit", new Spec(Tex + "town_transit_diff.jpg", null, Color.white, 0.12f) },    // B1693: departures board, route map, newspapers
+            { "t_mallprint", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.2f) },   // B1699: the mall's phone and sports pictures
+            { "t_sportball", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.22f) },  // and its balls
+            { "t_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },    // B1696: Union Station's board, map and mural
             { "t_mural", new Spec(Tex + "town_mural_diff.jpg", null, Color.white, 0.08f) },        // B1693: the Bus Terminal's wall paintings
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines
@@ -249,6 +252,7 @@ namespace World.EditorTools
             { "t_litglass_caustic", new Spec(Tex + "town_caustic_diff.jpg", null, Color.white, 0.1f) },  // the rippling surface seen from under water
             { "t_litglass_jelly", new Spec(null, null, new Color(0.74f, 0.86f, 1f, 0.42f), 0.1f) },  // a moon jelly's clear bell
             { "t_litglass_jellyring", new Spec(null, null, new Color(0.96f, 0.74f, 0.86f, 0.8f), 0.1f) },
+            { "t_litglass_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },  // the stadium's lit scoreboard (B1695)
             { "t_litglass_polar", new Spec(Tex + "town_polar_diff.jpg", null, Color.white, 0.1f) },  // the ice shore behind the penguins
             { "t_kelpblade", new Spec(null, null, C(0.4f, 0.42f, 0.13f), 0.35f) },
             { "t_tankglass", new Spec(null, null, new Color(0.72f, 0.88f, 0.94f, 0.07f), 0.35f) },  // tank glass: nearly clear, with no hard lamp spots on it
@@ -1325,7 +1329,7 @@ namespace World.EditorTools
             void Add(Vector3 foot) { at.Add(foot); heads.Add(head); }
             void Doors(Vector3 pos, Quaternion turn)                 // in front of the front door and beside the kitchen door
             {
-                Add(pos + turn * new Vector3(0f, 0.72f, 4.75f));
+                Add(pos + turn * new Vector3(0f, 0.72f, 5.5f));          // far enough out not to scorch the wall over the door (B1695)
                 Add(pos + turn * new Vector3(-5.9f, 0.72f, 1.2f));
             }
             var own = UnityEngine.Object.FindFirstObjectByType<global::Ranch.RanchHouse>(FindObjectsInactive.Include);
