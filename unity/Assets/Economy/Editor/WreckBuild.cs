@@ -91,6 +91,7 @@ namespace Economy.EditorTools
                 lamp.shadows = LightShadows.None;
                 lamp.renderMode = LightRenderMode.ForcePixel;
             }
+            TightSpots(root);
             var cityFish = GameObject.Find("MerCity Fish");
             var skin = cityFish != null ? cityFish.GetComponent<World.WorldFish>()?.material : null;
             if (skin != null)
@@ -106,6 +107,38 @@ namespace Economy.EditorTools
                 fish.lowSpots = new[] { root.TransformPoint(new Vector3(-2.8f, 1.2f, 3.4f)), root.TransformPoint(new Vector3(8f, 1.5f, 7.5f)) };
             }
             Debug.Log($"[Economy] Sunken Ship: {file.finds.Length} finds ({off} off their floor), {file.dress.Length} corals, kelp and rocks, {file.lights.Length} lanterns");
+        }
+
+        /// <summary>Counts the low spots of the wreck where a swimmer floating off the floor can go neither to any side nor
+        /// up, for a body standing upright (as it was) and for the low swimming body (B1670). Only spots the body fits in
+        /// count: a wedged swimmer is one who got in and can't get out.</summary>
+        static void TightSpots(Transform root)
+        {
+            Physics.SyncTransforms();
+            string line = "";
+            foreach (var (name, center, height) in new[] { ("upright", 0.9f, 1.75f), ("low", 1.15f, 1.0f) })
+            {
+                int fits = 0, shut = 0, oneWay = 0;
+                string where = "";
+                for (float x = -15f; x <= 17f; x += 0.4f)
+                    for (float z = -8f; z <= 10f; z += 0.4f)
+                    {
+                        // Every floor in this column: the quarterdeck, the deck, the hold, the sand.
+                        foreach (var floor in Physics.RaycastAll(root.TransformPoint(new Vector3(x, 9f, z)), Vector3.down, 12f, ~0, QueryTriggerInteraction.Ignore))
+                        {
+                            if (floor.normal.y < 0.5f) continue;
+                            Vector3 at = floor.point + Vector3.up * 0.4f;
+                            if (!Ranch.RanchPlayer.SwimClear(at, Vector3.zero, center, height, null)) continue;
+                            fits++;
+                            int ways = Ranch.RanchPlayer.SwimClear(at, Vector3.up * 0.6f, center, height, null) ? 1 : 0;
+                            for (int k = 0; k < 8; k++) if (Ranch.RanchPlayer.SwimClear(at, Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward * 0.5f, center, height, null)) ways++;
+                            if (ways == 0) { shut++; if (shut <= 4) where += $" ({x:F1}, {floor.point.y - root.position.y:F1}, {z:F1})"; }
+                            else if (ways == 1) oneWay++;
+                        }
+                    }
+                line += $"  {name}: {fits} spots, {shut} with no way out{where}, {oneWay} with one;";
+            }
+            Debug.Log("[Economy] Sunken Ship tight spots:" + line);
         }
 
         /// <summary>dive-ship-*.png: the wreck from outside, on her deck, in the hold, the cabin and the bow store, and each

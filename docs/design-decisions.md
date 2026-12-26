@@ -132,6 +132,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B660, thread's choice):** the APK is signed with one key that is the same in every build (derived in CI from the Unity license secret, stored nowhere), so a new APK installs over the old one and keeps its saves.
   The APK sits beside the IPA on `unity-dev-latest` as `AHorseChapter-dev.apk`.
   _(Status: built, awaiting your check)_
+- **Dec 26, 11:47 AM:** a Windows PC version, from the same Unity project as iPhone, iPad and Android: "question: could we add a port to pc?", then "start it!"
+  (B1701).
 
 ## 4. Art direction and look
 
@@ -398,6 +400,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 10:48 AM:** "Aurora Lookout shows Aurora Borealis on some nights - certain times": the northern lights show over Aurora Lookout only on some nights, at certain times (B1689).
 - **Dec 26, 10:52 AM:** "Can collect copper at random spots in Copper Pond" (B1691).
 - **Dec 26, 10:53 AM:** "Some sort of "magic" at Standing Stones, like Stonehenge": the Standing Stones have some magic; the kind is still to be picked (B1692).
+- **Dec 26, 10:57 AM:** The magic at the Standing Stones is "Sunrise with horses of mist": the sunrise lines up through the stones, carvings glow, and pale horses of mist circle the ring and fade (B1692).
+- **Dec 26 (B1666):** without the scuba set a swimmer can dive about 20 feet on one breath; the set is still what takes you to the sea bed and its finds.
+- **Dec 26 (B1671):** merpeople never come over to you at the Kelp Stables, and elsewhere they stay beside your way and visit only for a short while.
+- **Dec 26, 11:15 AM (B1685):** Ridge Vineyard follows the year, chosen while building it (easy to change): grapes are ripe in summer and fall, the harvest job runs only in fall, the vines are bare in winter, and the farm shop sells juice, jelly and cheese boards.
+- **Dec 26, 11:15 AM (B1692):** The sunrise at the stones starts at 6:30 AM at the earliest, because that is when you wake, and lasts about an hour and three quarters of game time so there is time to travel there (set while building it, easy to change).
+- **Dec 26, 10:25 AM (B1677):** docks have rope rails along the sides and an open far end to dive from, with a ladder to climb out; this covers both of the user's suggestions.
 
 ## 6. Ranch, barn and house
 
@@ -1034,6 +1042,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 24 (B699):** watching the opening again later in a game never moves you: when it ends (or is skipped) you are back where you were, at the same time of day, and the family car stays where you left it; only a new game ends at the ranch.
 - **Dec 24 (B698):** Mom's two farm photos always show the ranch's barn and house from the front of the yard, never trees.
+- **Dec 26, 11:13 AM:** The iPad gets the same 3D moving opening scene as iPhone and Android, "if memory allows it" (B1697).
 
 ## 16. Time, seasons, sleep and staying out
 
@@ -1068,6 +1077,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 10:11 AM (B1661):** "sleep from 9pm on ranch": the Sleep button anywhere on the ranch starts at 9 PM; the bed itself still lets you sleep from 6 PM.
 - **Dec 26 (B1661, the thread's picks):** the Sleep button reaches 350 m from the farmhouse yard (where "Camp here" takes over), works on foot, riding or driving, and is hidden during a show or race.
   _(Status: built, awaiting your check)_
+- **Dec 26 (B1689, the thread's picks):** three nights a week in winter, two in spring and fall, one in summer; between about 9 PM and midnight (from 10:30 PM in summer), for about 1.5 to 2.5 game hours, always over before midnight bedtime.
+  They are seen from about a mile around the lookout, snow and rain stop first, and reaching the lookout after 6 PM tells you whether and when to expect them.
+- **Dec 26 (B1689, the thread's pick):** the trees within 50 m of the Aurora Lookout tower, and to the north of it out to about 125 m, are cleared (one grew up through the tower), and map travel sets you down south of the tower, facing it with the northern sky behind.
 
 ## 17. Sound
 
@@ -1125,6 +1137,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 19 (B164):** profiles, new games from the start, and saved progress on the device.
   _(Status: built, awaiting your check)_
 - **Dec 19, 2:38 AM:** "No cloud profiles yet": cloud sign-in is parked until asked.
+- **Dec 26, 11:53 AM:** cloud profiles are back on the list as a todo: "what will it take to have cloud profiles? profiles that can be ported from device to device."
+  Not started; this reopens "No cloud profiles yet" from Dec 19 (B1703).
 
 ## 21. Builds, CI and repository
 
@@ -1226,6 +1240,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 6:14 PM:** The Builds page has a filter by IPA or APK, like the Backlog page's (B1481).
 - **Dec 25, 7:25 PM:** The In progress page uses sub-bullets, never blocks of text (B1544).
 - **Dec 25, 9:06 PM:** Every thread is named for the area it covers, not for its current task, and keeps that name (B1565).
+- **Dec 26, 11:14 AM:** "STOP letting In Progress, Builds, Backlog, Design Decisions fall behind!": all four pages are refreshed within minutes of every new ask, decision or merge, not only on a timer (B1409).
+- **Dec 26, 11:21 AM:** To "stretch it a bit" on the weekly limit, threads work leaner: fewer test builds and changes batched together, with every thread staying on Opus ("good on the leaner/test builds/batching").
+- **Dec 26, 11:17 AM:** The realtime rule for all four pages is in the project instructions, so every session follows it: each page changes in the same turn as the ask, decision, PR, merge or build ("realtime as I said!", "This must [be] the last time I have to ask") (B1409).
+- **Dec 26, 11:25 AM:** "Design Decisions needs to be easier to peruse", "Do not.lose content": the page opens with the newest decisions, folds each area, shows each decision as one line with its details under it, and keeps every word (B1698).
 
 ## 24. Decisions still open
 

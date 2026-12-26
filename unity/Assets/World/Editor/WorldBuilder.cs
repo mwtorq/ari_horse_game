@@ -121,6 +121,8 @@ namespace World.EditorTools
             int T = meta.tiles, center = T / 2;
             var grid = new Terrain[T, T];
             grid[center, center] = ranchTerrain;
+            trees = Enumerable.Range(0, trees.Length / 5).Where(k => !WorldAurora.InGlade(trees[k * 5], trees[k * 5 + 1]))
+                .SelectMany(k => new ArraySegment<float>(trees, k * 5, 5)).ToArray();       // open snow round Aurora Lookout (B1689)
             var byTile = BucketTrees(trees);
             int made = 0, placed = 0;
             for (int tz = 0; tz < T; tz++)
@@ -161,6 +163,7 @@ namespace World.EditorTools
             TryShot(() => StreamCheck());
             TryShot(() => BridgeCheck());
             TryShot(() => LiftCheck());
+            TryShot(() => WorldAurora.Check());        // the northern lights' nights and hours (B1689)
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
             else RunShots(shots);
             _ = scene;
@@ -193,6 +196,8 @@ namespace World.EditorTools
             TryShot(() => SeamShots(shots));
             Reopen();
             TryShot(() => NightShots(shots));
+            Reopen();
+            TryShot(() => AuroraShots(shots));
             Reopen();
             TryShot(() => StoneShots(shots));
             Reopen();
@@ -1061,7 +1066,7 @@ namespace World.EditorTools
                     ("world-city-lantern-pond", new Vector2(3014.0f, 3352.5f), new Vector2(3026.0f, 3349.0f), 2.2f),
                     ("world-city-station", new Vector2(3894.0f, 3198.0f), new Vector2(3894.0f, 3128.0f), 3.0f),
                     ("world-city-cathedral", new Vector2(3291.0f, 3536.0f), new Vector2(3302.0f, 3572.0f), 1.7f),
-                    ("world-city-stadium", new Vector2(3959.0f, 3415.0f), new Vector2(4079.0f, 3535.0f), 40.0f),
+                    ("world-city-stadium", new Vector2(3984.0f, 3440.0f), new Vector2(4079.0f, 3535.0f), 90.0f),
                     ("world-city-museum", new Vector2(3820.0f, 3510.0f), new Vector2(3820.0f, 3572.0f), 2.0f),
                     ("world-city-horse-market", new Vector2(3052.0f, 2918.0f), new Vector2(3068.0f, 2964.0f), 2.2f),
                     // the City Horse Market grounds on four blocks by the road in (B1080): from the air, the gate, the yard
@@ -1215,13 +1220,16 @@ namespace World.EditorTools
                     ("world-lm-inside-city-hall-mayor", new Vector2(3458.5f, 3512.0f), new Vector2(3465.0f, 3520.0f), 2.8f),
                     ("world-lm-inside-mall-saddlery", new Vector2(4032.8f, 3944.2f), new Vector2(4022.0f, 3947.4f), 1.75f),   // B1566
                     ("world-lm-inside-mall-books", new Vector2(4032.5f, 3951.0f), new Vector2(4022.0f, 3951.0f), 1.75f),   // B1655
+                    ("world-lm-inside-station-mural", new Vector2(3897.0f, 3119.7f), new Vector2(3891.0f, 3137.0f), 2.0f),     // B1696
+                    ("world-lm-inside-station-flowers", new Vector2(3906.0f, 3130.5f), new Vector2(3916.0f, 3126.0f), 1.9f),
+                    ("world-lm-inside-station-news", new Vector2(3881.0f, 3130.0f), new Vector2(3877.0f, 3137.0f), 1.9f),
                     ("world-lm-inside-station-posters", new Vector2(3907.0f, 3131.5f), new Vector2(3916.0f, 3132.5f), 2.0f),   // B1657
                     ("world-lm-inside-mall-toys", new Vector2(4032.8f, 3937.8f), new Vector2(4022.0f, 3941.0f), 1.75f),   // B1566
                     ("world-lm-inside-mall-sports", new Vector2(4051.2f, 3950.8f), new Vector2(4062.0f, 3953.8f), 1.75f),   // B1566
                     ("world-lm-inside-mall-phones", new Vector2(4051.2f, 3944.2f), new Vector2(4062.0f, 3947.4f), 1.75f),   // B1566
                     ("world-lm-inside-mall-signs", new Vector2(4042.0f, 3954.0f), new Vector2(4033.0f, 3936.0f), 2.2f),   // B1566
                     ("world-lm-inside-mall-food", new Vector2(4042.0f, 3957.5f), new Vector2(4038.0f, 3967.0f), 1.8f),   // B1566
-                    ("world-lm-inside-mall-escalator", new Vector2(4044.0f, 3925.2f), new Vector2(4028.0f, 3929.0f), 2.2f),
+                    ("world-lm-inside-mall-escalator", new Vector2(4040.6f, 3924.6f), new Vector2(4036.5f, 3933.0f), 1.8f),
                     ("world-lm-inside-mall-upper", new Vector2(4031.5f, 3942.0f), new Vector2(4031.5f, 3929.0f), 6.9f),
                     ("world-lm-inside-gallery", new Vector2(3880.0f, 3564.5f), new Vector2(3894.0f, 3576.0f), 1.7f),          // shop interiors thread passes
                     ("world-lm-inside-bus-terminal", new Vector2(3967.0f, 3134.5f), new Vector2(3970.5f, 3127.2f), 1.9f),
@@ -1367,7 +1375,7 @@ namespace World.EditorTools
                     ("world-city-hall", new Vector2(3450.0f, 3460.0f), new Vector2(3450.0f, 3512.0f), 2f),
                     ("world-city-arena", new Vector2(3117.0f, 3676.0f), new Vector2(3117.0f, 3720.0f), 3.2f),          // B1674: the gateway,
                     ("world-city-arena-ring", new Vector2(3103.0f, 3724.0f), new Vector2(3127.0f, 3787.0f), 2.4f),     // the ring and its stands,
-                    ("world-city-arena-air", new Vector2(3050.0f, 3650.0f), new Vector2(3117.0f, 3757.0f), 48.0f),     // and all of it
+                    ("world-city-arena-air", new Vector2(3066.0f, 3676.0f), new Vector2(3117.0f, 3757.0f), 80.0f),     // and all of it
                     ("world-farm-fields", new Vector2(330f, 330f), new Vector2(400f, 520f), 2.5f),
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                     ("world-coast", new Vector2(-1000f, 350f), new Vector2(-1500f, 900f), 6f),
@@ -2190,6 +2198,73 @@ namespace World.EditorTools
             {
                 lamps.Clear();
                 global::Ranch.RanchClock.Lamplit = 0f;
+                clock.hour = keep.hour; clock.day = keep.day;
+                clock.transform.rotation = keep.rot;
+                sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow;
+                RenderSettings.skybox = keep.sky;
+                RenderSettings.ambientSkyColor = keep.a1; RenderSettings.ambientEquatorColor = keep.a2; RenderSettings.ambientGroundColor = keep.a3;
+                RenderSettings.fogColor = keep.fog; RenderSettings.reflectionIntensity = keep.refl;
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
+        }
+
+        /// <summary>The northern lights over Aurora Lookout (B1689), world-aurora-&lt;view&gt;-before/after.png: a winter
+        /// night without them and the same moment with them, in the game's own style; and a spring night.</summary>
+        static void AuroraShots(string dir)
+        {
+            var clock = UnityEngine.Object.FindFirstObjectByType<global::Ranch.RanchClock>();
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            var start = typeof(global::Ranch.RanchClock).GetMethod("Start", flags);
+            var apply = typeof(global::Ranch.RanchClock).GetMethod("Apply", flags);
+            var sun = clock != null ? clock.GetComponent<Light>() : null;
+            if (start == null || apply == null || sun == null) { Debug.LogWarning("[World] aurora stills: no day clock or no light"); return; }
+            var views = new (string name, Vector2 from, Vector2 to, float eye, float rise, int w, int h, bool winter)[]
+            {
+                ("lookout", new Vector2(3306f, -2496f), new Vector2(3310f, -2472f), 1.7f, 9f, 1280, 720, true),        // where map travel puts you
+                ("sky", new Vector2(3306f, -2512f), new Vector2(3300f, -2440f), 1.7f, 26f, 1280, 720, true),
+                ("west", new Vector2(3322f, -2490f), new Vector2(3270f, -2455f), 1.7f, 22f, 1280, 720, true),
+                ("phone", new Vector2(3306f, -2500f), new Vector2(3310f, -2472f), 1.7f, 12f, 720, 1280, true),
+                ("trail", new Vector2(3000f, -2640f), new Vector2(3300f, -2450f), 2.4f, 60f, 1280, 720, true),         // from Igloo Camp, 350 m off
+                ("spring", new Vector2(3306f, -2512f), new Vector2(3310f, -2472f), 1.7f, 16f, 1280, 720, false),
+            };
+            if (!views.Any(v => new[] { "before", "after" }.Any(t => global::Ranch.EditorTools.ShotFilter.Want($"world-aurora-{v.name}-{t}.png")))) return;
+            typeof(global::Ranch.RanchClock).GetField("sun", flags)?.SetValue(clock, sun);   // Awake does not run in the editor
+            var keep = (rot: clock.transform.rotation, color: sun.color, power: sun.intensity, shadow: sun.shadowStrength,
+                sky: RenderSettings.skybox, a1: RenderSettings.ambientSkyColor, a2: RenderSettings.ambientEquatorColor,
+                a3: RenderSettings.ambientGroundColor, fog: RenderSettings.fogColor, refl: RenderSettings.reflectionIntensity,
+                hour: clock.hour, day: clock.day);
+            var cam = ShotCamera(60f, 3000f);
+            var aurora = new GameObject("Aurora Stills").AddComponent<WorldAurora>();
+            try
+            {
+                start.Invoke(clock, null);
+                foreach (var v in views)
+                {
+                    int day = v.winter ? 85 : 1;                  // the first night of that season's lights, halfway through them
+                    while (!WorldAurora.NightOn(day)) day++;
+                    WorldAurora.Hours(day, out float from, out float to);
+                    clock.day = day;
+                    clock.hour = (from + to) / 2f;
+                    if (v.winter) global::Rider.Seasons.Look.Apply(global::Rider.Seasons.Season.Winter);
+                    else global::Rider.Seasons.Look.Restore();
+                    var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
+                    var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.y) + v.rise, v.to.y);
+                    cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                    foreach (bool on in new[] { false, true })
+                    {
+                        if (on) aurora.Show(1f, day, clock.hour); else aurora.Clear();
+                        apply.Invoke(clock, null);
+                        global::Style.StyleLook.Apply();
+                        try { Render(cam, $"{dir}/world-aurora-{v.name}-{(on ? "after" : "before")}.png", v.w, v.h); }
+                        finally { global::Style.StyleLook.Restore(); }
+                    }
+                }
+            }
+            finally
+            {
+                aurora.Clear();
+                UnityEngine.Object.DestroyImmediate(aurora.gameObject);
+                global::Rider.Seasons.Look.Restore();
                 clock.hour = keep.hour; clock.day = keep.day;
                 clock.transform.rotation = keep.rot;
                 sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow;
