@@ -3039,12 +3039,12 @@ def c_mountainhut():
     for sy in (-1, 1):
         if sy < 0:
             for sx in (-1, 1):
-                m.box("t_timber", (sx * (DX + 3.75) / 2, sy * 2.75, (F + 4.0) / 2), (3.75 - DX, 0.2, 4.0 - F))
-            m.box("t_timber", (0, -2.75, (DT + 4.0) / 2), (2 * DX, 0.2, 4.0 - DT))
+                m.box("t_wood_old", (sx * (DX + 3.75) / 2, sy * 2.75, (F + 4.0) / 2), (3.75 - DX, 0.2, 4.0 - F))
+            m.box("t_wood_old", (0, -2.75, (DT + 4.0) / 2), (2 * DX, 0.2, 4.0 - DT))
         else:
-            m.box("t_timber", (0, 2.75, (F + 4.0) / 2), (7.7, 0.2, 4.0 - F))
+            m.box("t_wood_old", (0, 2.75, (F + 4.0) / 2), (7.7, 0.2, 4.0 - F))
     for sx in (-1, 1):
-        m.box("t_timber", (sx * 3.75, 0, (F + 4.0) / 2), (0.2, 5.7, 4.0 - F))
+        m.box("t_wood_old", (sx * 3.75, 0, (F + 4.0) / 2), (0.2, 5.7, 4.0 - F))
     rx_, ry_ = Matrix.Rotation(math.radians(90), 4, 'Y'), Matrix.Rotation(math.radians(-90), 4, 'X')
     for k in range(10):                                                           # round logs, crossing at the corners
         z_ = 1.35 + 0.28 * k
@@ -3060,7 +3060,7 @@ def c_mountainhut():
     _prism(m, "t_roof_slate", (0, 0, 4.0), 9.2, 7.4, 3.0)
     m.box("t_wood", (0, 0, 3.97), (7.3, 5.3, 0.05))                               # plank ceiling
     for x in (-2.4, 0, 2.4):                                                      # and the beams under it
-        m.box("t_timber", (x, 0, 3.84), (0.22, 5.3, 0.22))
+        m.box("t_wood_old", (x, 0, 3.84), (0.22, 5.3, 0.22))
     m.box("t_stone", (3.0, 2.0, 5.2), (0.9, 0.9, 3.6))                            # chimney
     m.box("t_stone", (3.0, 2.0, 7.05), (1.05, 1.05, 0.15))                        # its cap
     # door frame: posts, lintel, and the plank door standing open inward against the wall
@@ -3141,7 +3141,7 @@ def c_mountainhut():
     m.box("t_stone", (3.0, 2.25, (F + 3.84) / 2), (1.5, 0.8, 3.84 - F))
     m.box("c_dark", (3.0, 1.84, F + 0.45), (0.8, 0.04, 0.7))
     m.box("t_stone", (3.0, 1.5, F + 0.06), (1.7, 0.7, 0.12))                      # hearth stone
-    m.box("t_timber", (3.0, 1.8, F + 1.05), (1.7, 0.22, 0.1))                     # mantel
+    m.box("t_wood_old", (3.0, 1.8, F + 1.05), (1.7, 0.22, 0.1))                     # mantel
     for k, x in enumerate((-0.2, 0.15)):
         m.cyl("t_wood_old", (3.0 + x - 0.25, 1.74, F + 0.2 + 0.1 * k), 0.07, 0.5, sides=6, rot=rx_)
     m.box("g_embers", (3.0, 1.74, F + 0.14), (0.6, 0.18, 0.04))
@@ -3200,14 +3200,15 @@ def c_mountainhut():
         m.box("t_iron", (x, 2.47, F + 1.98 - 0.1 * k), (0.02, 0.02, 0.2))
     m.beam("t_wood_old", (-3.3, -2.25, F), (-3.35, -2.3, F + 1.3), 0.03)          # a broom in the corner
     m.cyl("t_hay", (-3.3, -2.25, F), 0.12, 0.3, sides=8, r1=0.04)
-    for k in range(5):                                                            # herbs drying from the middle beam
-        y_ = -1.2 + 0.55 * k
-        m.box("t_rope", (0, y_, 3.6), (0.008, 0.008, 0.18))
-        for j in range(9):                                                        # a tied bunch, stems up and tips fanning out
+    for k in range(6):                                                            # herbs drying from the left beam, clear of the lamp
+        y_ = -1.3 + 0.42 * k
+        m.box("t_rope", (-2.4, y_, 3.66), (0.008, 0.008, 0.14))
+        for j in range(12):                                                       # a tied bunch: stems up, tips fanning a little
             a_ = 2.4 * j
-            r_ = 0.03 + 0.012 * j
-            m.beam("t_hay" if (j + k) % 3 else "t_moss", (0, y_, 3.53), (r_ * math.cos(a_), y_ + r_ * math.sin(a_), 3.2 + 0.02 * (j % 4)), 0.022)
-        m.cyl("t_rope", (0, y_, 3.46), 0.03, 0.03, sides=6)
+            r_ = 0.012 + 0.0045 * j
+            m.beam("t_moss" if (j + k) % 3 else "t_rope", (-2.4 + 0.2 * r_ * math.cos(a_), y_ + 0.2 * r_ * math.sin(a_), 3.61),
+                   (-2.4 + r_ * math.cos(a_), y_ + r_ * math.sin(a_), 3.36 + 0.012 * (j % 5)), 0.011)
+        m.cyl("t_wood_old", (-2.4, y_, 3.555), 0.017, 0.02, sides=6)
     return m.finish()
 
 
@@ -3358,7 +3359,32 @@ def c_railstation():
     for k in range(9):                                                            # the brass grille over it
         m.box("g_gold", (-2.9 + 0.35 * k, Y0 + 1.76, P + 1.6), (0.02, 0.02, 0.9))
     m.box("g_gold", (-1.5, Y0 + 1.76, P + 2.06), (3.0, 0.03, 0.04))
-    m.box("t_wall_butter", (-1.5, Y0 + 2.5, P + 2.4), (3.2, 0.6, 0.06))           # a shelf of timetables behind
+    m.box("t_wood", (-1.5, Y0 + 2.62, P + 2.4), (3.2, 0.34, 0.05))                # a shelf of ledgers and parcels behind
+    for sx in (-1.4, 0, 1.4):
+        m.box("t_wood_old", (-1.5 + sx, Y0 + 2.68, P + 2.3), (0.05, 0.2, 0.16))   # its brackets
+    x_ = -2.95
+    for k in range(17):
+        w_, h_ = 0.05 + 0.012 * (k * 7 % 4), 0.24 + 0.02 * (k * 5 % 4)
+        m.box(("t_leather", "t_wood_old", "t_blue", "g_leather", "t_red")[k * 3 % 5], (x_ + w_ / 2, Y0 + 2.62, P + 2.425 + h_ / 2), (w_, 0.2, h_))
+        x_ += w_ + 0.006
+    for x_, w_, h_ in ((-1.35, 0.42, 0.26), (-0.85, 0.32, 0.2), (-0.4, 0.4, 0.3)):   # parcels tied with string
+        m.box("t_canvas", (x_, Y0 + 2.62, P + 2.425 + h_ / 2), (w_, 0.24, h_))
+        m.box("t_rope", (x_, Y0 + 2.62, P + 2.425 + h_ / 2), (0.014, 0.25, h_ + 0.01))
+        m.box("t_rope", (x_, Y0 + 2.62, P + 2.425 + h_ / 2), (w_ + 0.01, 0.25, 0.014))
+    m.box("t_wood_old", (-1.5, Y0 + 2.77, P + 1.76), (2.9, 0.05, 0.96))           # the ticket rack on the wall: pigeonholes with tickets
+    for k in range(9):
+        m.box("t_wood", (-2.95 + 0.3625 * k, Y0 + 2.7, P + 1.76), (0.025, 0.12, 0.96))
+    for k in range(5):
+        m.box("t_wood", (-1.5, Y0 + 2.7, P + 1.28 + 0.24 * k), (2.925, 0.12, 0.025))
+    for i_ in range(8):
+        for k in range(4):
+            if (i_ * 3 + k * 5) % 7:
+                h_ = 0.09 + 0.02 * ((i_ + k) % 4)
+                m.box(("t_white", "g_cream", "t_canvas")[(i_ + 2 * k) % 3], (-2.77 + 0.3625 * i_, Y0 + 2.72, P + 1.2925 + 0.24 * k + h_ / 2), (0.2, 0.05, h_))
+    for sy_ in (-1, 1):                                                           # a picture rail round the room
+        m.box("t_wood_old", (0, Y0 + sy_ * (D / 2 - 0.22), H - 0.42), (W - 0.4, 0.03, 0.07))
+    for sx in (-1, 1):
+        m.box("t_wood_old", (sx * (W / 2 - 0.22), Y0, H - 0.42), (0.03, D - 0.4, 0.07))
     m.box("t_iron", (4.6, Y0 + 2.2, P + 0.45), (0.8, 0.7, 0.9))                   # pot-belly stove
     m.cyl("t_iron", (4.6, Y0 + 2.2, P + 0.9), 0.09, H - P - 0.9, sides=8)
     m.cyl("t_white", (0.85, Y0 + 2.77, 3.1), 0.32, 0.04, sides=20, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # clock face
