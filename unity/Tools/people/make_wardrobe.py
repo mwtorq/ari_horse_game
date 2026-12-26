@@ -9,7 +9,7 @@ only. Run it again after make_textures.py and make_unity_data.py, which rewrite 
 
 Folds and seams come from the garment itself: the MakeHuman ambient occlusion map for the button top
 (female_elegantsuit01, male_casualsuit02 from makehuman_system_assets, CC0), and the riders' own textures
-divided by the tint make_textures.py gave them for the tee, sweater, jods and boots. A fine procedural weave
+divided by the tint make_textures.py gave them for the sweater, jods and boots, and make_tee.py's shading for the tee. A fine procedural weave
 (wool, twill or denim) gives the cloth a surface at arm's length. Never a flat color.
 """
 import json, os, sys
@@ -23,7 +23,7 @@ SIZE = 1024
 rng = np.random.default_rng(7)
 
 # The tints make_textures.py used, to recover each garment's shading from the game texture.
-TINT = {'Shirt_HorseTee': [0.93, 0.91, 0.86], 'Shirt_HorseSweater': [0.6, 0.47, 0.33], 'Pants_Jods': [0.8, 0.69, 0.5],
+TINT = {'Shirt_HorseSweater': [0.6, 0.47, 0.33], 'Pants_Jods': [0.8, 0.69, 0.5],
         'Shoes_Western': [0.45, 0.27, 0.14]}
 BUTTON_SRC = {'F': 'clothes/female_elegantsuit01/female_elegantsuit01', 'M': 'clothes/male_casualsuit02/male_casualsuit02'}
 
@@ -40,6 +40,11 @@ def recovered(tag, name):
     g = (a / t[None, None]).mean(-1)
     m = g[g > 0.05].mean()
     return np.clip(g / m, 0, 1.6)
+
+
+def tee_shading(tag):
+    """The tee's ribbed neck, hems, seams and folds (make_tee.py)."""
+    return np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', f'tee_{tag}.png')), np.float32) / 204
 
 
 def button_shading(tag):
@@ -238,12 +243,13 @@ made = 0
 for tag, looks in (('F', LOOKS), ('M', LOOKS)):
     model = f'Rider_{tag}'
     P = f'Rider{tag}_'
-    shade = {'button': button_shading(tag), 'tee': recovered(tag, 'Shirt_HorseTee'),
+    shade = {'button': button_shading(tag), 'tee': tee_shading(tag),
              'sweater': recovered(tag, 'Shirt_HorseSweater'), 'jods': with_knees(tag, recovered(tag, 'Pants_Jods')),
              'boots': with_boot_detail(tag, recovered(tag, 'Shoes_Western'))}
     jeans = np.asarray(load(os.path.join(TEX, f'{P}Pants_Jeans_col.jpg')), np.float32) / 255
     normals = {'button': f'{P}Shirt_Button_nor.png', 'jeans': f'{P}Pants_Jeans_nor.png'}
-    for part in ('tee', 'sweater', 'jods', 'boots'):
+    normals['tee'] = f'{P}Neutral_Tee_nor.png'        # from make_tee.py
+    for part in ('sweater', 'jods', 'boots'):
         normals[part] = fold_normal(tag, part, shade[part], f'{P}Neutral_{part.capitalize()}_nor.png')
     mats = man['materials'][model]
     r = man['riders'][model]
@@ -287,7 +293,7 @@ STALE = {'M_Shirt_CharcoalSweater', 'M_Shirt_BurgundyShowCoat', 'M_Pants_TanBree
 for tag in ('F', 'M'):
     model = f'Rider_{tag}'
     P = f'Rider{tag}_'
-    shade = {'button': button_shading(tag), 'tee': recovered(tag, 'Shirt_HorseTee'),
+    shade = {'button': button_shading(tag), 'tee': tee_shading(tag),
              'sweater': recovered(tag, 'Shirt_HorseSweater'), 'jods': with_knees(tag, recovered(tag, 'Pants_Jods')),
              'boots': with_boot_detail(tag, recovered(tag, 'Shoes_Western'))}
     g = (np.asarray(load(os.path.join(TEX, f'{P}Pants_Jeans_col.jpg')), np.float32) / 255).mean(-1)
