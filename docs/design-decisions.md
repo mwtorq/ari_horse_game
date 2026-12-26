@@ -477,6 +477,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:11 PM (B1136):** "All the breeds can come in different colors, except meteors" (mer-horses, confirmed "Yes"): every land breed has at least two coat colors, and each mer-horse keeps its own fixed color; the shades chosen for each breed are the thread's picks from real breed colors.
   Replaces the parts of B770 that kept the Friesian only black and the Fjord only dun.
 - **Dec 25, 7:12 PM (B1136):** "Rocky Mountain different shades of brown": the Rocky Mountain Horse comes only in browns: chocolate, dark chocolate, light chocolate, brown and dark brown.
+- **Dec 25, 9:44 PM (B1584):** "horses should not follow you around unless you call them": a horse stands where you leave it; this replaces the B471 rule that it walks after you.
 
 ## 8. Riding, controls and screen layout
 
@@ -783,6 +784,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:35 PM:** The dressage test's moves change each time (B1579).
 - **Dec 25, 9:32 PM:** The jumping course is laid out in a logical order (B1578).
 - **Dec 25, 9:31 PM:** Start in jumping takes you to the ring's entrance, then a 3-second countdown runs (B1576).
+- **Dec 25, 9:39 PM (B1581, B1582):** a jumping round is the six numbered fences in order and then the finish flags, so it has a finish gate for the horse to stop at; it was as many fences as you could jump in 90 seconds.
 
 ## 12. Economy, shops and goods
 
