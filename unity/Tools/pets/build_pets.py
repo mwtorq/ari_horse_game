@@ -542,7 +542,7 @@ class Mover:
         u = d / np.linalg.norm(d)
         pole = np.array([0, 1.0, 0]) if fore else np.array([0, -1.0, 0])      # elbows point back, knees forward
         if "pole" in q and not fore:
-            pole = np.array([(1 if l[1] == "L" else -1) * q["pole"], -1.0, max(-.15, 1.3 - q["pole"])])
+            pole = np.array([(1 if l[1] == "L" else -1) * q["pole"], -1.0, q["poleup"]])
         pole = pole - u * (pole @ u)
         pole /= np.linalg.norm(pole)
         ca = np.clip((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1)
@@ -598,7 +598,29 @@ def add(a, b):
 
 
 def poses(M):
-    """The still poses everything else moves between."""
+    """The still poses everything else moves between, with the rump of a sitting or lying animal right on the floor."""
+    sink = [0.0, 0.0]
+    n = M.r.names
+    rump = M.W[:, [n.index(k) for k in ("Hips", "HLThigh", "HRThigh")]].sum(1) > .7
+    for _ in range(4):
+        P = settle(M, sink)
+        for k in (0, 1):
+            sink[k] += np.percentile(skin(M, P[k + 1], rump)[:, 2], .5) - .004 * M.legH
+    return P
+
+
+def skin(M, q, some):
+    """Where the skin of a pose lies."""
+    T = M.pose(q)
+    v, W = M.v[some], M.W[some]
+    out = np.zeros_like(v)
+    for k, b in enumerate(M.r.names):
+        R, p = T[b]
+        out += W[:, k:k + 1] * ((v - M.r.head[b]) @ R.T + p)
+    return out / W.sum(1, keepdims=True)
+
+
+def settle(M, sink):
     r, cat = M.r, M.cat
     H = r.head
     st = {"hips": (0, M.lift), "torso": (0, 0, 0), "tail": (0, 0, 0)}
@@ -624,6 +646,7 @@ def poses(M):
     # sitting: the rump near the floor, the hind paws flat in front of it, the front legs upright. The back tips until the
     # shoulders stand at (almost) their usual height over the front paws
     seat = (.34 if not cat else .30) * M.legH + pawH
+    seat = max(.12 * M.legH, seat - sink[0])
     P0 = M.pose(st)
     sh0 = (P0["FLShoulder"][1] + P0["FRShoulder"][1]) / 2
     arm = sh0 - hip0
@@ -635,11 +658,11 @@ def poses(M):
     dy, dz = sh0[1] + .03 * M.legF - now[1] - hip0[1], seat - hip0[2]
     flat = math.radians(66)
     hipy = hip0[1] + dy
-    fy = np.mean([M.foot[l][1] for l in ("HL", "HR")])
-    want = hipy - .55 * lenH - (.34 if not cat else .36) * M.legH
-    sit = {"hips": (st["hips"][0] + dy, st["hips"][1] + dz), "torso": (th * 1.06, th, th * .93), "neck": (th * .40, th * .15, -.02), "pole": .55,
+    fy = {l: M.foot[l][1] for l in ("HL", "HR")}
+    want = hipy - .55 * lenH - M.S.get("sitfeet", .34 if not cat else .36) * M.legH
+    sit = {"hips": (st["hips"][0] + dy, st["hips"][1] + dz), "torso": (th * 1.06, th, th * .93), "neck": (th * .40, th * .15, -.02), "pole": .60, "poleup": .45,
            "tail": (-th - (.1 if not cat else .15), .15, .2 if not cat else .1), "wag": (0, 0, 0),
-           "feet": {"HL": (want - fy, 0, flat, .10 * M.legH), "HR": (want - fy, 0, flat, .10 * M.legH),
+           "feet": {"HL": (want - fy["HL"], 0, flat, .10 * M.legH), "HR": (want - fy["HR"], 0, flat, .10 * M.legH),
                     "FL": (.04 * M.legF, 0, 0), "FR": (.04 * M.legF, 0, 0)}}
     # lying like a sphinx: chest and hips on the floor, forearms stretched ahead, hind legs folded beside the belly
     v = M.v
@@ -650,14 +673,24 @@ def poses(M):
     belly = under(H["Chest"][1] * .7 + H["Hips"][1] * .3)
     down = -(belly if not M.level else .24 * M.legF) + .01 * M.legH
     hipz = M.S.get("lay", .29 if not cat else .38) * M.legH + pawH
-    drop = max(hipz - hip0[2], down - .22 * np.linalg.norm(arm))
+    drop = max(max(hipz - sink[1], .12 * M.legH) - hip0[2], down - .30 * np.linalg.norm(arm))
     tip = math.asin(np.clip((down - drop) / np.linalg.norm(arm), 0, .5))   # the rump lies lower than the deep chest
     fwd = -(M.len["FL"][1] * .95)
-    fold = hip0[1] - .50 * M.legH - fy
-    lie = {"hips": (st["hips"][0], st["hips"][1] + drop), "torso": (tip, tip, tip), "neck": (.05 + tip * .5, .02, -.02), "pole": 1.7,
+    # The knee lies low, ahead of the hip and out to the side; the shin runs back from it along the floor to the hock, and
+    # the foot points ahead. (With the hock right under the hip, a shin longer than the thigh stood the knee up in the air.)
+    t1, t2 = (np.mean([M.len[l][i] for l in ("HL", "HR")]) for i in (0, 1))
+    low, out_ = pawH + .16 * M.legH, .75
+    rise = np.clip(low - (hip0[2] + drop), -.8 * t1, .8 * t1)
+    ahead = math.sqrt(t1 * t1 - rise * rise) / math.hypot(1, out_)
+    hipx = np.mean([abs(H[l + "Thigh"][0]) for l in ("HL", "HR")])
+    footx = np.mean([abs(M.foot[l][0]) for l in ("HL", "HR")])
+    side = max(footx, hipx + ahead * out_ * .6)
+    back = math.sqrt(max(.01 * t2 * t2, t2 * t2 - (low - pawH) ** 2 - (hipx + ahead * out_ - side) ** 2))
+    fold = hip0[1] - ahead + back - lenH
+    lie = {"hips": (st["hips"][0], st["hips"][1] + drop), "torso": (tip, tip, tip), "neck": (.05 + tip * .5, .02, -.02), "pole": out_, "poleup": rise / ahead,
            "tail": (-.45 - tip if not cat else -.3 - tip, .1, .15), "wag": (0, 0, 0),
            "feet": {"FL": (fwd, .01 * M.legF, math.radians(66)), "FR": (fwd * .93, .01 * M.legF, math.radians(66)),
-                    "HL": (fold, 0, flat, .16 * M.legH), "HR": (fold - .05 * M.legH, 0, flat, .16 * M.legH)}}
+                    "HL": (fold - fy["HL"], 0, flat, side - footx), "HR": (fold - fy["HR"] - .05 * M.legH, 0, flat, side - footx)}}
     for q in (sit, lie):
         q["neck"] = tuple(np.array(q["neck"]) + np.array(st["neck"]) * (.6, .6, 1))
         q["tail"] = tuple(np.array(q["tail"]) + st["tail"])
