@@ -702,6 +702,16 @@
   },
   {
    "model": "LM_Observatory",
+   "text": "OBSERVATORY",
+   "ink": "g_gold",
+   "back": "t_blue",
+   "hgt": 0.55,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.22
+  },
+  {
+   "model": "LM_Observatory",
    "text": "THE NIGHT SKY",
    "ink": "t_white",
    "back": "t_blue",
