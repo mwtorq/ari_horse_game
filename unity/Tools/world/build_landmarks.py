@@ -1151,6 +1151,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
         xm = (xa + xb) / 2
         if kind == "cafe":
             m.box("t_wood", (xm, y1 - 1.6, 0.55), (xb - xa - 1.5, 0.8, 1.1))
+            shop_point("Lobby Cafe", xm, y1 - 3.4, 0.0, (xb - xa) / 2 - 0.6, 1.4)      # B1597
             m.box("t_plaster", (xm, y1 - 1.65, 1.13), (xb - xa - 1.4, 0.95, 0.06))
             shelves(m, xm, y1 - 0.3, 1.2, w=xb - xa - 2.0, h=1.4, axis='x', seed=seed + 3, n=3)
             m.box("t_iron", (xm - 1.0, y1 - 1.5, 1.4), (0.6, 0.45, 0.5))      # coffee machine
@@ -1177,6 +1178,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
             m.box("t_wood", (xm, y1 - 0.6, 1.1), (xb - xa - 1.0, 0.6, 2.2))
         elif kind == "bar":
             m.box("t_wood", (xb - 1.6, (y0 + y1) / 2, 0.55), (0.8, (y1 - y0) * 0.5, 1.1))
+            shop_point("Lobby Bar", xb - 3.4, (y0 + y1) / 2, 0.0, 1.4, (y1 - y0) * 0.25)
             m.box("t_stone", (xb - 1.65, (y0 + y1) / 2, 1.13), (0.95, (y1 - y0) * 0.5 + 0.1, 0.06))
             shelves(m, xb - 0.3, (y0 + y1) / 2, 1.2, w=(y1 - y0) * 0.45, h=1.8, axis='y', seed=seed + 7, n=3)
             for k in range(int((y1 - y0) * 0.5 / 1.2)):
@@ -6984,6 +6986,30 @@ def shop_point(name, x, y, z, hx, hy):
     SHOPS.setdefault(CUR_LM[0], []).append((name, x, y, z, hx, hy))
 
 
+# Counters that sell in the other landmarks (B1597): model -> (shop name, middle of the floor in front of the counter x, y,
+# floor z, half its size across x and y). The names are the keys of Economy.Store's lists.
+COUNTERS = {
+    "LmMarketHall": [(f"Market Hall {w}", -20.0 + 8.0 * (k // 2), (-4.4, 4.4)[k % 2], 0.04, 2.6, 1.6)
+                     for k, w in enumerate(("Fruit", "Vegetables", "Flowers", "Cheese", "Bread", "Fish", "Honey", "Eggs", "Spices", "Sausages"))]
+                    + [("Market Hall Cafe", 20.6, 0.0, 0.04, 2.0, 3.2)],
+    "LM_DeptStore": [("Hartwell Perfume", -5.6, -11.0, 0.0, 2.6, 5.4), ("Hartwell Jewelry", 5.6, -11.0, 0.0, 2.6, 5.4),
+                     ("Hartwell Clothes", -16.5, -8.0, 0.0, 7.5, 9.0), ("Hartwell Clothes", 16.5, -8.0, 0.0, 7.5, 9.0),
+                     ("Hartwell Shoes", -16.0, 8.5, 0.0, 8.0, 2.0), ("Hartwell Hats", 8.0, 8.5, 0.0, 5.0, 2.0),
+                     ("Hartwell Gifts", 0.0, 4.0, 0.0, 2.8, 1.6), ("Hartwell Tea Room", 15.4, 15.4, 0.0, 8.8, 3.9)],
+    "LM_OldTownHall": [("Old Horseshoe Tavern", 3.0, 3.6, 0.3, 3.6, 1.5)],
+    "LM_ParkPavilion": [("Park Cafe", 2.0, 3.0, 0.6, 3.2, 1.5)],
+    "LM_ArenaHall": [("Arena Cafe", 8.5, 4.9, 0.0, 3.2, 1.5)],
+    "LM_Cinema": [("Cinema Refreshments", 0.0, -11.9, 0.0, 2.8, 1.5)],
+    "LM_IceRink": [("Ice Rink Cocoa", 6.0, -16.5, 0.2, 1.3, 1.6)],
+    "LM_CityPool": [("Pool Snack Bar", 0.0, 20.4, 0.2, 4.2, 1.4)],
+    "LM_SportsCenter": [("Sports Center Snacks", -12.3, 6.2, 0.3, 1.3, 2.2)],
+    "LM_TVTower": [("TV Tower Souvenirs", 4.7, 1.0, 1.0, 1.2, 2.6)],
+    "LmStation": [("Station Newsstand", 16.0, -7.9, 0.0, 2.2, 1.4)],
+    "LmBusDepot": [("Bus Terminal Coffee", 12.4, 21.9, 0.0, 1.8, 1.4)],
+    "LmMuseum": [("Museum Gift Shop", 0.0, 13.8, 1.8, 7.0, 1.6)],
+}
+
+
 class MallShop:
     """One shop unit off the concourse: u runs from the shopfront to the back wall, v across the shop, z up."""
     def __init__(self, m, sx, yc, u0=8.15, depth=19.3, half=3.03, z=0.0):
@@ -12419,6 +12445,9 @@ def lantern_district(m):
              (1, 5.0, 15.0, "SWEETS AND BUNS", "sweets", "t_plaster", 6.8), (1, 15.0, 25.0, "CANDLES", "candles", "t_plaster_ochre", 6.3)]
     for k, (sx, ya, yb, word, theme, wall, He) in enumerate(shops):
         lantern_shop(m, sx, ya + 0.02, yb - 0.02, word, theme, 700 + k, wall, He)
+        shop_point("Lantern District " + {"lanterns": "Lanterns", "tea": "Tea House", "noodles": "Noodles", "books": "Books", "herbs": "Herbs",
+                                          "pottery": "Pottery", "sweets": "Sweets", "candles": "Candles"}[theme],
+                   sx * 11.5, (ya + yb) / 2, 0.16, 4.4, 4.8)                 # the room, front to back (B1595)
     lantern_gate(m, -26.2, -1)
     lantern_gate(m, 26.2, 1)
     for k, y in enumerate((-23.0, -19.5, -16.0, -12.5, -9.0, -5.6, 5.6, 9.0, 12.5, 16.0, 19.5, 23.0)):   # strings over the lane, eave to eave
@@ -12728,6 +12757,7 @@ def main():
         out[name].pop("animalsFlat", None)
         if BEASTS.get(name):
             out[name]["animalsFlat"] = [round(v, 3) for x, y, z, yaw, kind, roam in BEASTS[name] for v in (-x, z, -y, -yaw, kind, roam)]
+        SHOPS.setdefault(name, []).extend(COUNTERS.get(name, ()))
         out[name].pop("shopNames", None)
         out[name].pop("shopsFlat", None)
         if SHOPS.get(name):                                    # B1568: where a landmark's shops sell
