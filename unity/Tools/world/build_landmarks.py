@@ -39,6 +39,24 @@ CLOCKS = []          # (model, centre, normal axis, radius) for the dial UVs
 
 
 # ------------------------------------------------------------------ parts
+def loading_bay(m, x, yb, w=9.0, h=5.0, z=0.0, stone="t_ashlar", door="t_green", sign="DELIVERIES"):
+    """A shallow stone bay on a blank back wall that faces +y at yb (B1621): a roller door, a service door, a name board,
+    a rain pipe, two bins and a bollard each side of the lorry door."""
+    f = yb + 1.3
+    m.box(stone, (x, yb + 0.6, z + h / 2), (w, 1.4, h))
+    m.box("t_trim", (x, yb + 0.7, z + h + 0.12), (w + 0.4, 1.7, 0.26))
+    m.box("t_trim", (x, f + 0.04, z + 0.3), (w + 0.1, 0.1, 0.12))
+    roller_door(m, x - w * 0.2, f, 3.4, 3.3, z=z)
+    service_door(m, x + w * 0.31, f, z=z, mat=door)
+    m.box("t_beam_dark", (x + w * 0.31, f + 0.05, z + 3.35), (2.6, 0.1, 0.5))
+    text(m, sign, x + w * 0.31, f + 0.12, z + 3.35, 0.26, "g_gold", depth=0.02, yaw=math.pi, font="germania")
+    downpipe(m, x + w / 2 - 0.35, f, h)
+    for e in (-1, 1):
+        m.cyl("g_gold", (x - w * 0.2 + e * 2.15, f + 0.7, z), 0.11, 0.95, sides=12)
+        m.box("t_green", (x + w / 2 + 0.9 + 0.55 * (1 + e), yb + 0.75, z + 0.62), (0.95, 0.9, 1.15))
+        m.box("t_iron", (x + w / 2 + 0.9 + 0.55 * (1 + e), yb + 0.77, z + 1.24), (1.0, 0.98, 0.09))
+
+
 def windows(m, face, at, a0, a1, z0, z1, na, nz, ww, wh, frame="t_trim", pane="t_glass", sill=True, arch=False, out=0):
     """A grid of inset windows on a flat wall. face: 'x' or 'y' (wall normal axis), at: wall plane coordinate
     (its sign says which way it faces, unless out does)."""
@@ -2932,10 +2950,44 @@ def aquarium(m):
         m.beam("t_iron", (x, -12.0, Z + 5.8), (x, -12.0, WH), 0.01)
     return w, d + 14, 16.0
 
+def tv_foot(m):
+    """The TV Tower's foot from the street (B1621: a dark drum on black slabs with a cut-out for a door): stone steps with
+    lamps, a white-framed glass hall with a cornice, a canopy with the name, and a planted round forecourt."""
+    grand_steps(m, 5.0, -11.75, 1.0, 6, "t_ashlar")
+    R = 10.62
+    for k in range(48):                                                    # frames between the panes and three rings
+        a = 2 * math.pi * (k + 0.5) / 48
+        front = abs(math.sin(a) + 1) < 0.02
+        lo = 4.05 if front else 1.0
+        m.box("t_white", (math.cos(a) * R, math.sin(a) * R, (lo + 7.0) / 2), (0.22 if k % 2 else 0.12, 0.13, 7.0 - lo), rot=(0, 0, a))
+        b = 2 * math.pi * (k + 1.5) / 48
+        for z_, w_ in ((1.12, 0.22), (4.0, 0.14), (6.5, 0.14)):
+            if z_ < 3 and abs(math.sin((a + b) / 2) + 1) < 0.02:
+                continue
+            m.beam("t_white", (math.cos(a) * R, math.sin(a) * R, z_), (math.cos(b) * R, math.sin(b) * R, z_), 0.14, w_)
+    annulus(m, "t_trim", 0, 0, 10.2, 11.35, 6.9, 7.45, n=48)
+    annulus(m, "t_porch_red", 0, 0, 11.0, 11.42, 7.05, 7.3, n=48)
+    m.box("t_steel", (0, -12.2, 4.35), (6.4, 3.4, 0.2))                    # the canopy, hung on rods, with the name
+    m.box("t_porch_red", (0, -13.94, 4.85), (6.6, 0.14, 1.15))
+    m.box("t_steel", (0, -13.94, 5.46), (6.8, 0.24, 0.1))
+    text(m, "TV TOWER", 0, -14.03, 4.85, 0.74, "t_white", depth=0.05, font="limelight")
+    for e in (-1, 1):
+        m.beam("t_steel", (e * 2.9, -13.6, 4.4), (e * 2.9, -10.4, 6.8), 0.06)
+        m.cyl("lamp_bulb", (e * 1.6, -12.4, 4.21), 0.15, 0.06, sides=14)
+        night_lamp(e * 1.6, -12.4, 1.0, 3.1, halo=False)
+        for x, y in ((9.0, -20.5), (18.0, -16.5)):                         # trees in curbs, long beds, benches
+            shade_tree(e * x, y, "TreeA", 0.42, 40 * x * e)
+            annulus(m, "t_ashlar", e * x, y, 0.95, 1.2, -0.02, 0.34, n=24)
+            m.cyl("g_soil", (e * x, y, 0.0), 0.96, 0.22, sides=24)
+        flower_round(m, e * 13.6, -20.2, 0.0, 1.5, seed=5 + e)
+        benches(m, e * 6.0, -18.6, 0.0, 1)
+
+
 @landmark("LM_TVTower", "TV Tower")
 def tv_tower(m):
     H = 150.0
-    m.cyl("c_concrete", (0, 0, 0), 12.0, 1.0, sides=24)                  # podium
+    m.cyl("t_ashlar", (0, 0, 0), 12.0, 0.92, sides=48)                    # podium
+    m.cyl("t_trim", (0, 0, 0.88), 12.12, 0.12, sides=48)
     # the round glass ticket hall you walk into (B760): tickets, a souvenir shop, the lift doors on the shaft, the
     # tower's story on the walls
     for k in range(24):
@@ -3005,7 +3057,7 @@ def tv_tower(m):
         for e in (-1, 1):
             m.box(("t_blue", "t_green", "g_orange")[q], (6.2 - e * 0.04, 3.0, 2.3 + q * 0.15), (0.01, 0.14, 0.1))
     shelves(m, 8.4, 1.0, 1.0, w=4.0, h=2.2, axis='y', seed=171)
-    lobby_steps(m, 0, -12.0, 3.2, 1.0)
+    tv_foot(m)                                                             # B1621
     for k in range(4):
         a = math.radians(205 + k * 15)
         picture(m, math.cos(a) * 10.0, math.sin(a) * 10.0, 3.4, 1.4, 1.0, axis='y' if abs(math.cos(a)) > 0.7 else 'x',
@@ -3091,7 +3143,7 @@ def tv_tower(m):
                 zm, wm = (z0 + z1) / 2, (w0 + w1) / 2
                 m.beam(mat, (ax * wm, ay * wm, zm), (bx * wm, by * wm, zm), tie * 0.8)
     for ax, ay in side:                                                    # concrete feet
-        m.box("c_concrete", (ax * 9.3, ay * 9.3, 0.45), (2.2, 2.2, 0.9), rot=(0, 0, math.pi / 4))
+        m.box("t_ashlar", (ax * 9.3, ay * 9.3, 0.45), (2.2, 2.2, 0.9), rot=(0, 0, math.pi / 4))
     m.box("t_steel", (0, 0, 55.0), (2.4, 2.4, 95.0))                       # the lift shaft, with a window strip
     for t in (-1, 1):
         m.box("c_fac_glass", (0, t * 1.22, 55.0), (0.9, 0.06, 93.0))
@@ -3125,6 +3177,7 @@ def skyscraper(m):
                 seed=1, left="mail", right="cafe", lift_n=4, frame="g_gold")
     wall_x(m, "t_glass", -(w + 6) / 2 - 0.05, -(w - 2) / 2, (w - 2) / 2, 0.5, 6.7, 0.1, [(x, dw + 0.3, dh + 0.2) for x, dw, dh in dr])
     tower_base(m, w + 6, w + 6, 8.0, dr, metal="t_goldleaf", sign="LIBERTY TOWER", board="t_wood_old", ink="g_gold", grounds=9.6)
+    loading_bay(m, -7.7, (w + 6) / 2, w=9.6, h=6.7, door="t_porch_red")                 # B1621
     tiers = [(w, 70.0), (w - 6, 40.0), (w - 12, 25.0), (w - 18, 15.0)]   # stepped-back art deco tiers
     z = 8.0
     for k, (tw, th) in enumerate(tiers):
@@ -4579,6 +4632,7 @@ def glass_tower(m):
                 seed=2, left="cafe", right="mail", lift_n=3, frame="t_iron")
     wall_x(m, "t_glass", -(w + 4) / 2 - 0.05, -w / 2, w / 2, 0.5, 6.1, 0.1, [(x, dw + 0.3, dh + 0.2) for x, dw, dh in dr])
     tower_base(m, w + 4, w + 4, 7.0, dr, sign="HARBOR POINT", grounds=11.6)
+    loading_bay(m, 2.29, (w + 4) / 2, w=8.7, h=5.85, door="t_blue")                        # B1621
     # a glass shaft with chamfered corners and a slanted crown
     cut = 4.0
     pts = [(-w / 2 + cut, -w / 2), (w / 2 - cut, -w / 2), (w / 2, -w / 2 + cut), (w / 2, w / 2 - cut),
@@ -4630,7 +4684,14 @@ def apartment_towers(m):
             m.box("t_ashlar", (x + e * (w / 2 + 0.06), 0, 0.32), (0.24, d + 0.2, 0.64))
             m.box("t_ashlar", (x + e * 5.2, -d / 2 - 0.06, 0.32), (7.6, 0.24, 0.64))
             wall_lantern(m, x + e * 1.75, -d / 2, 2.5)
-        m.box("t_ashlar", (x, d / 2 + 0.06, 0.32), (w + 0.2, 0.24, 0.64))
+        for xa, xb in ((x - w / 2 - 0.1, x - 0.85), (x + 0.85, x + w / 2 + 0.1)):   # the back (B1621: a blank stone band)
+            m.box("t_ashlar", ((xa + xb) / 2, d / 2 + 0.06, 0.32), (xb - xa, 0.24, 0.64))
+        for e in (-1, 1):
+            windows(m, 'y', d / 2, x + e * 5.1 - 3.4, x + e * 5.1 + 3.4, 1.0, 3.9, 3, 1, 1.4, 1.7)
+            downpipe(m, x + e * 1.75, d / 2, 4.2)
+            m.box("t_iron", (x + e * 7.4, d / 2 + 0.75, 0.6), (1.5, 0.95, 1.12))
+            m.box("t_green", (x + e * 7.4, d / 2 + 0.75, 1.2), (1.56, 1.02, 0.1))
+        service_door(m, x, d / 2, mat=("t_green", "t_blue")[k])
         for i in range(10):                                               # brass mail boxes on the left wall
             for j in range(5):
                 m.box("g_gold", (ax0 + 0.03, -8.0 + i * 0.42, 0.8 + j * 0.34), (0.03, 0.36, 0.28))
@@ -9335,6 +9396,15 @@ def hospital_outside(m):
         m.box("t_ashlar", ((xa + xb) / 2, -15.06, 0.4), (xb - xa, 0.18, 0.8))
     m.box("t_ashlar", (24.06, 0, 0.4), (0.18, 30.1, 0.8))
     m.box("t_ashlar", (15.0, 15.06, 0.4), (18.1, 0.18, 0.8))
+    # the back at street level (B1621: blank): ward garden windows, a staff door and the supply dock
+    for xa, xb in ((6.8, 13.2), (16.8, 23.4)):
+        windows(m, 'y', 15.0, xa, xb, 1.1, 4.3, 3, 1, 1.7, 1.8)
+    service_door(m, 15.0, 15.12, mat="t_blue")
+    windows(m, 'y', 17.15, -21.4, -13.0, 1.0, 4.0, 4, 1, 1.5, 1.9)
+    windows(m, 'y', 17.15, 0.6, 5.2, 1.0, 4.0, 2, 1, 1.5, 1.9)
+    loading_bay(m, -6.4, 17.15, h=4.0, door="t_blue", sign="SUPPLIES")
+    downpipe(m, 6.6, 15.0, 12.0)
+    downpipe(m, 23.7, 15.0, 12.0)
     # glass either side of the open doors, in white frames, under a deep canopy on round columns
     wall_x(m, "t_glass", -15.05, 7.0, 17.0, 0.12, 3.9, 0.1, [(12.0, 2.9, 3.3)])
     for x in (7.0, 8.75, 10.45, 13.55, 15.25, 17.0):
@@ -11044,6 +11114,7 @@ def lm_gallery_in(m):
                           floor="t_wood", ceil="t_white", T=0.4, cy=4.0, top=0.5,
                           lamps=[(-8, 0, 6.0), (8, 0, 6.0), (0, 10, 6.0)])
     gallery_outside(m)
+    loading_bay(m, 9.0, 17.0, h=4.7, door="t_porch_red", sign="ART HANDLING")   # B1621
     # white rooms: free-standing walls hung with paintings, sculptures on plinths, benches and a front desk
     import random as _r
     rr = _r.Random(17)

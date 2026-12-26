@@ -299,6 +299,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Central Park café has sage boards, a veranda with bracketed posts, pickets and lanterns, window boxes and a little lantern tower with a weathervane.
   - Union Station has stone corners, arched windows, a clock tower with an arched stone door and a glazed iron canopy, and fan windows in its round ends.
   - A green steam engine, the Palomino, stands at platform one with its tender and two red coaches, beside a finished back wall of arched windows.
+  - The TV Tower stands on a stone base with lamplit steps, a white-framed glass hall, a canopy with its name and a planted forecourt.
+  - The hospital, the gallery, the apartments and the two tallest office towers have doors, windows and loading bays at the back.
   - The platforms are paved, with iron brackets, hanging lamps, name boards, benches and a trolley of trunks.
   - Westgate Mall has a row of shop windows under striped awnings, and a tall glazed entrance between stone pylons with its name above.
   - The Convention Center has white steel fins along its glass, event banners and a wide canopy on slanted white legs with its name on top.
