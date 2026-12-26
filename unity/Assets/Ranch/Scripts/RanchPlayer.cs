@@ -135,6 +135,7 @@ namespace Ranch
             if (quests == null) quests = gameObject.AddComponent<RanchQuests>();
             show = GetComponent<RanchShow>();
             if (show == null) show = gameObject.AddComponent<RanchShow>();
+            if (GetComponent<CrossCountry>() == null) gameObject.AddComponent<CrossCountry>();      // B1690
             race = GetComponent<RanchRace>();
             if (race == null) race = gameObject.AddComponent<RanchRace>();
             safeSpot = transform.position + Vector3.up * 0.2f;
