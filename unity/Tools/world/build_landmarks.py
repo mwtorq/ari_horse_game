@@ -5580,10 +5580,10 @@ def arena_lobby(m, ax, ay, z, FY):
         text(m, "TO THE COURT", ax + sd * 6.0, yw - 0.07, z + 3.72, 0.26, "t_white", depth=0.01)
     # the wall of champions: the crest, two banners, framed shirts, and a lit trophy case below
     m.cyl("t_white", (ax, yw - 0.005, z + 3.2), 0.93, 0.05, sides=48, rot=RXq(90))
-    rod(m, "t_arena", (ax, yw - 0.05, z + 3.2), (ax, yw - 0.075, z + 3.2), 0.88, sides=48)
-    SHEETS.append((CUR_LM[0], Vector((ax, yw - 0.075, z + 3.2)), "t_arena", (640 / 1024, 0, 1, 384 / 1024), 1.76, 1.76))
+    rod(m, "t_gallopers", (ax, yw - 0.05, z + 3.2), (ax, yw - 0.075, z + 3.2), 0.88, sides=48)
+    SHEETS.append((CUR_LM[0], Vector((ax, yw - 0.075, z + 3.2)), "t_gallopers", (640 / 1024, 0, 1, 384 / 1024), 1.76, 1.76))
     for e, b in ((-1, 0), (1, 4)):
-        arena_pic(m, "t_arena", (ax + e * 1.75, yw - 0.03, z + 3.1), 1.05, 2.2, -math.pi / 2, (2 + b * 205, 598, 202 + b * 205, 1018))
+        arena_pic(m, "t_gallopers", (ax + e * 1.75, yw - 0.03, z + 3.1), 1.05, 2.2, -math.pi / 2, (2 + b * 205, 598, 202 + b * 205, 1018))
         x = ax + e * 3.35
         m.box("t_wood_old", (x, yw - 0.03, z + 2.75), (1.06, 0.06, 1.36))
         m.box("t_canvas", (x, yw - 0.065, z + 2.75), (0.92, 0.02, 1.22))
@@ -5773,8 +5773,8 @@ def arena_inside(m, name, ax, ay, z):
         m.box("t_iron", (ax + sd * 9.5, ay + 1.0 - 8.8, z + 0.5), (1.2, 0.5, 1.0))
         for q in range(4):
             m.cyl("g_orange", (ax + sd * 9.5 - 0.42 + q * 0.28, ay + 1.0 - 8.8, z + 1.14), 0.12, 0.24, sides=10, r1=0.12)
-    rod(m, "t_arena", (ax, ay + 1.0, z + 0.055), (ax, ay + 1.0, z + 0.08), 1.74, sides=48)      # the team's crest in the center circle
-    SHEETS.append((CUR_LM[0], Vector((ax, ay + 1.0, z + 0.08)), "t_arena", (640 / 1024, 0, 1, 384 / 1024), 3.48, 3.48))
+    rod(m, "t_gallopers", (ax, ay + 1.0, z + 0.055), (ax, ay + 1.0, z + 0.08), 1.74, sides=48)      # the team's crest in the center circle
+    SHEETS.append((CUR_LM[0], Vector((ax, ay + 1.0, z + 0.08)), "t_gallopers", (640 / 1024, 0, 1, 384 / 1024), 3.48, 3.48))
     # warm the foyer and the drum (Unity stills showed bare gray): a team-blue dado and a lit ring under the roof
     for k in range(36):
         if k == 27:
@@ -5805,7 +5805,7 @@ def arena_inside(m, name, ax, ay, z):
         def at(r):
             return (ax + math.cos(a) * r, ay + math.sin(a) * r)
         b = 2 + (k // 2) % 5 * 205                                       # B1739: printed championship banners (blank cloth with a square)
-        arena_pic(m, "t_arena", (*at(29.17), z + 7.0), 1.62, 3.4, a + math.pi, (b, 598, b + 200, 1018))
+        arena_pic(m, "t_gallopers", (*at(29.17), z + 7.0), 1.62, 3.4, a + math.pi, (b, 598, b + 200, 1018))
         m.box("t_iron", (*at(29.15), z + 8.75), (0.06, 2.0, 0.05), rot=(0, 0, a))              # hanging rod
     # a real arena roof: steel trusses radiating to a central ring over the scoreboard, a catwalk, a band of high
     # windows round the drum and acoustic panels between the trusses (Unity stills: a flat dark lid over bare walls)
@@ -15213,7 +15213,7 @@ def fix_sheets(ob):
             v = me.vertices[me.loops[li].vertex_index].co - c
             a = min(max((-n.y * v.x + n.x * v.y) / w + 0.5, 0.0), 1.0)
             b = min(max(0.5 - v.z / h, 0.0), 1.0)
-            if names[p.material_index] in ("t_sky", "t_arena") and abs(n.z) > 0.7:           # a picture laid flat in a floor
+            if names[p.material_index] in ("t_sky", "t_gallopers") and abs(n.z) > 0.7:           # a picture laid flat in a floor
                 a, b = min(max(v.x / w + 0.5, 0.0), 1.0), min(max(0.5 - v.y / h, 0.0), 1.0)
             uvl[li].uv = (u0 + (u1 - u0) * a, 1 - (v0 + (v1 - v0) * b))
 

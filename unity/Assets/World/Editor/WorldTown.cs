@@ -275,7 +275,7 @@ namespace World.EditorTools
             { "t_litglass_caustic", new Spec(Tex + "town_caustic_diff.jpg", null, Color.white, 0.1f) },  // the rippling surface seen from under water
             { "t_litglass_jelly", new Spec(null, null, new Color(0.74f, 0.86f, 1f, 0.42f), 0.1f) },  // a moon jelly's clear bell
             { "t_litglass_jellyring", new Spec(null, null, new Color(0.96f, 0.74f, 0.86f, 0.8f), 0.1f) },
-            { "t_arena", new Spec(Tex + "town_arena_diff.jpg", null, Color.white, 0.2f) },           // the Sports Center's crest and banners (B1739)
+            { "t_gallopers", new Spec(Tex + "town_arena_diff.jpg", null, Color.white, 0.2f) },           // the Sports Center's crest and banners (B1739)
             { "t_litglass_arena", new Spec(Tex + "town_arena_diff.jpg", null, Color.white, 0.1f) },  // its lit scoreboard and ribbon board
             { "t_litglass_tv", new Spec(Tex + "town_tv_diff.jpg", null, Color.white, 0.1f) },  // the TV Tower's screens and news studio (B1738)
             { "t_litglass_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },  // the stadium's lit scoreboard (B1695)
