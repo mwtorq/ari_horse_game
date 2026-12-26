@@ -222,6 +222,9 @@ namespace Ranch
             // Jumping on foot: always there, like the horse's (B1527). Facing something to get over it carries you
             // over (B1220); anywhere else it is a plain jump, up and on the way you are going.
             if (hopping) { Orbit(look, move); HopStep(dt); return; }
+            if (plunging) { Orbit(look, move); PlungeStep(dt); return; }        // a dive (B1677)
+            if (climbing) { Orbit(look, move); ClimbStep(dt); return; }
+            FindLadder();
             if (body.isGrounded) groundedAt = Time.time;
             if (!PcPlay.PcInput.On && Input.GetKeyDown(KeyCode.Space)) hopAsk = true;      // on a PC, Space holds the Jump button itself
             // A press just before the feet are down again counts, so jumps can follow one another.
@@ -231,6 +234,7 @@ namespace Ranch
                 if (CanJump && Time.time - groundedAt < 0.15f && !jumping)
                 {
                     hopAskedAt = -1f;
+                    if (leading == null && !sitting && FindDive(1.3f, velocity.magnitude, out float far, out float water)) { StartPlunge(far, water); return; }
                     if (leading == null && FindHop(out hopLand, out hopHeight)) { StartHop(); return; }
                     fallSpeed = JumpUp;
                     jumping = true;
@@ -297,6 +301,8 @@ namespace Ranch
                 if (Time.time > iceNoteAt) { iceNoteAt = Time.time + 90f; Say("Ice! It is slippery: go easy, and start slowing down early."); }
             }
             velocity = Vector3.MoveTowards(velocity, wish, rate * dt);
+            // On off a dock's edge over deep water, or past it in a jump: a dive (B1677).
+            if (!Swimming && (jumping || Time.time - groundedAt < 0.25f) && move.y > 0f && push > 0.05f && leading == null && FindDive(0.45f, velocity.magnitude, out float outward2, out float top2)) { StartPlunge(outward2, top2); return; }
 
             // follow the ground down slopes instead of running off them (B518)
             if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f - velocity.magnitude * 1.2f;
@@ -406,7 +412,7 @@ namespace Ranch
         bool hopping, hopAsk, hopHeld, jumping;
         float hopClock, hopTime, hopPeak, hopHeight, groundedAt = -1f, hopAskedAt = -1f, jumpedAt, turnRate;
         /// <summary>On your feet (not swimming, seated or on a horse): the Jump button shows.</summary>
-        bool CanJump => mount == null && !sitting && !Swimming && !RanchMap.IsOpen;
+        bool CanJump => mount == null && !sitting && !plunging && !climbing && !Swimming && !RanchMap.IsOpen;
         Vector3 hopFrom, hopLand;
 
         bool FindHop(out Vector3 land, out float top)
@@ -528,6 +534,8 @@ namespace Ranch
         void MountHorse(RanchHorse h)
         {
             if (sitting) StandUp();
+            if (plunging) EndPlunge(false);
+            if (climbing) EndClimb();
             if (leading != null) { if (leading != h) leading.Lead(null); leading = null; }
             if (lastMount != null && lastMount != h) lastMount.StayWith(null);
             steppingDown = null;
@@ -815,7 +823,7 @@ namespace Ranch
             camFocus = Vector3.SmoothDamp(camFocus, focus, ref camVelocity, 0.08f);
             float dist = rideDistance + mount.Speed * 0.12f;
             // The angle stays as set; only a wall or a hill that hides the rider moves the camera (B560, B1507).
-            viewSolver.shortest = 2.6f; viewSolver.swingAt = 2.0f;
+            viewSolver.shortest = 2.6f; viewSolver.swingAt = 2.0f; viewSolver.over = false;
             view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);
             view.rotation = Quaternion.LookRotation(viewSolver.LookPoint(camFocus, view.position) - view.position, Vector3.up);
             CameraView.ViewComfort.Apply(viewCam != null ? viewCam : (viewCam = view.GetComponent<Camera>()), viewSolver.FovAdd, dt);
@@ -947,6 +955,7 @@ namespace Ranch
             if (show != null && show.Over(gui)) return true;
             if (race != null && race.Over(gui)) return true;
             if (CanJump && HopRect().Contains(gui)) return true;
+            if (OverClimb(gui)) return true;
             if (OverSit(gui)) return true;
             if (mount == null && nearHorse == null && nearStation == null && leading == null) return false;
             if (mount == null && nearHorse != null && nearStation != null && StationSideRect().Contains(gui)) return true;
@@ -1444,6 +1453,7 @@ namespace Ranch
             if (leading != null && leading.Leader != transform) leading = null;       // the rope slipped
             if (leading != null && mount == null && Ranch.RanchHud.Button(ActionRect(4), "Let go", buttonStyle)) LetGo();
             DrawSit();
+            DrawClimb();
             if (CanJump)
             {
                 // On the touch itself, like the riding Jump (B621).

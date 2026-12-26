@@ -182,6 +182,39 @@ def fk(q, hipmid):
     return {b: v + d for b, v in P.items()}
 
 
+def turned(b, q):
+    """How far a bone has turned from its rest, in the world."""
+    return q @ restb[b].to_quaternion().inverted()
+
+
+def even(rots, hips):
+    """Both sides run alike: every pose is averaged with its own mirror image half a cycle later. One recorded cycle has the
+    runner's habits in it (a head held 15 degrees to one side, one arm wider, one step longer), and a loop repeats them for ever."""
+    other = lambda b: b[:-2] + {'_l': '_r', '_r': '_l'}[b[-2:]] if b[-2:] in ('_l', '_r') else b
+    at = lambda v, x: v[int(x) % n].lerp(v[(int(x) + 1) % n], x % 1) if isinstance(v[0], Vector) else v[int(x) % n].slerp(v[(int(x) + 1) % n], x % 1)
+    was = {b: list(q) for b, q in rots.items()}; h0 = list(hips)
+    for b in rots:
+        for i in range(n + 1):
+            d = turned(other(b), at(was[other(b)], (i + n / 2) % n))
+            flip = Quaternion((d.w, d.x, -d.y, -d.z)) @ restb[b].to_quaternion()
+            rots[b][i] = was[b][i % n].slerp(flip, 0.5)
+    for i in range(n + 1):
+        h = at(h0, (i + n / 2) % n)
+        hips[i] = (h0[i % n] + Vector((-h.x, h.y, h.z))) / 2
+
+
+def steady(rots):
+    """The chest leans no more than a real runner's, and the head rides level, looking where the runner is going."""
+    pitch = lambda b, q: math.atan2(-(turned(b, q) @ Vector((0, 0, 1))).y, (turned(b, q) @ Vector((0, 0, 1))).z)
+    for b, most in (('spine_01', 7), ('spine_02', 9), ('spine_03', 11)):
+        lean = sum(pitch(b, q) for q in rots[b][:n]) / n; back = max(0.0, lean - math.radians(most))
+        # nose down is a turn about +X here (the runner faces -Y)
+        rots[b] = [Quaternion((1, 0, 0), -back) @ q for q in rots[b]]
+    for b, part, nod in (('neck_01', 0.5, 7), ('head', 0.8, 1)):
+        level = Quaternion((1, 0, 0), math.radians(nod)) @ restb[b].to_quaternion()
+        rots[b] = [q.slerp(level, part) for q in rots[b]]
+
+
 HALF = (head('thigh_l') - head('thigh_r')).length / 2
 for go_round in range(3):
     C = [world(i) for i in range(i0, i0 + n + 1)]
@@ -196,6 +229,7 @@ for go_round in range(3):
     hips = [hip[i] - go * i for i in range(n + 1)]
     c0 = sum((h for h in hips[:n]), Vector()) / n
     hips = [Vector((h.x - c0.x, h.y - c0.y, h.z)) for h in hips]
+    even(rots, hips); steady(rots)
     legs = [fk({b: rots[b][i] for b in rots}, hips[i]) for i in range(n + 1)]
     low = min(min(l['ball_l'].z, l['ball_r'].z) for l in legs)
     # a foot comes down at most two thirds of the way from its own hip to the middle

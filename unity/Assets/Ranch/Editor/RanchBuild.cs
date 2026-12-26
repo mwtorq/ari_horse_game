@@ -200,6 +200,10 @@ namespace Ranch.EditorTools
             var blur = World.EditorTools.WorldImportRules.SignTextureFailures();
             if (blur.Count > 0)
                 throw new Exception($"[World] {blur.Count} sign texture(s) would blur: " + string.Join("; ", blur));
+            // The opening's pictures and the rider's clothes keep their detail when memory runs short (B1694).
+            var soft = Opening.EditorTools.OpeningImportRules.BlurFailures();
+            if (soft.Count > 0)
+                throw new Exception($"[Opening] {soft.Count} texture(s) would blur: " + string.Join("; ", soft));
             // Never hand over a game without its world (B1676).
             if (World.EditorTools.WorldBuilder.BuildFailure != null)
                 throw new Exception("[World] the world was not built: " + World.EditorTools.WorldBuilder.BuildFailure);
