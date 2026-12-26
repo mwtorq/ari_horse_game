@@ -288,6 +288,7 @@ Each sport has a venue out in the countryside, with a host:
   - City buildings are finished on every side: the Grand Theater has pilasters, arched windows, a stage tower and a stage door, and the Fire Station and Bus Terminal have brick piers and windows at the back.
   - Westgate Mall and Hartwell's have delivery doors, service doors and rain pipes at the back.
   - The University's Great Hall, the Equestrian Center's arena barn, the City Pool, the Observatory and the Old Town Tavern have windows and doors at the back too.
+  - The Old Water Tower is a tank of wooden staves and iron hoops over a brick pump house, in a small square with trees and benches.
   - The City Museum has a deep red wall behind its columns and the Courthouse a slate blue one, with stone door frames and hanging lanterns.
   - People, horses and barrels stand on the street itself, and the curb is a real step up to the sidewalk.
   - The Observatory is white with tall windows, a blue frieze of gold stars, a stepped portal, and a dome whose open shutter shows a telescope.
@@ -384,6 +385,8 @@ Each sport has a venue out in the countryside, with a host:
   - The City Aquarium's front rolls up in white, sea-green and blue waves with riveted portholes at its corners.
   - Three seals bask on the rocks of the pool outside it, and a bronze whale's tail rises from a second pool.
   - The Concert Hall's foyer is clear glass between slim white frames, with its name in lit letters over the doors, music banners on flagpoles and two smooth paneled shells behind.
+  - Its shells carry ribbon windows, it stands on a pale stone base with stone steps, and round the back are a stage door and a loading dock.
+  - The Observation Tower has round stone arches, a wide flight of steps between lamps, and its name over the way in.
   - The Sports Center has a running track with marked lanes round a mown soccer pitch, floodlights and tennis courts with nets behind wire fences.
   - The covered stands on both sides of the pitch have red and blue seats, and you can sit in them.
   - Clipped round shrubs grow in the stone planters outside the city's public buildings.
