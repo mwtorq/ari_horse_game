@@ -94,6 +94,8 @@ class Body:
         hd = self.w("Head", "Muzzle") > .6
         front = hd & (y < S["nose"][0] + .06)
         self.nx = float((x[front].min() + x[front].max()) / 2) if name in ("yorkie", "bernese") else float((x[hd].min() + x[hd].max()) / 2)
+        if name == "british":                                                  # it holds its head a little to one side
+            self.nx = -.060
         self.cx = float(z["mid"])
         self.strand = self._strand()
         L = self.C @ np.array([.3, .59, .11], np.float32)
@@ -101,6 +103,10 @@ class Body:
         self.det = self._detail(L)
         (ex, ey, ez, er), (ny, n0, n1) = FACE[name]
         self.eyec = [np.array([self.nx + s * ex, ey, ez]) for s in (-1, 1)]
+        if name == "british":                                                  # each eye as deep as the face is there
+            for e in self.eyec:
+                at = hd & (np.hypot(x - e[0], zz - e[2]) < er * .3)
+                e[1] = np.percentile(y[at], 20)
         self.er = er
         self.eyed = np.min([np.linalg.norm((self.P - c) * np.array([1, .8, 1.15]), axis=1) for c in self.eyec], 0)
         self.eye = 1 - smooth(er * .95, er * 1.45, self.eyed)
@@ -430,7 +436,7 @@ def cat(B, coat):
     if coat.startswith("tabby"):
         ink = hexc({"tabbybrown": "2a1f18", "tabbygray": "2f2e30", "tabbyorange": "a14f1c"}[coat])
         light = hexc({"tabbybrown": "cbb08a", "tabbygray": "c9c7c2", "tabbyorange": "f0cfa0"}[coat])
-        muzzle = (1 - smooth(.035, .075, B.y - n[0])) * (B.z < n[1] + .02) * face
+        muzzle = (1 - smooth(.035, .075, B.y - n[0])) * (1 - smooth(n[1] - .035, n[1] + .015, B.z + rag * 1.2 + .5 * np.abs(x))) * face
         c = paint(c, np.maximum(under * .8 * (1 - B.legs), np.maximum(muzzle, face * (1 - smooth(.62, .68, B.z)))), light)
         wob = (fbm(P, 9, 81) - .5)
         ribs = np.sin(B.y * 46 + wob * 9 + 5 * (B.z - .5))
@@ -490,7 +496,13 @@ def cat(B, coat):
     c = lerp(c, np.broadcast_to(hexc(nose), c.shape) * np.clip(B.det, .5, 1.2)[:, None], B.nose * (1 - smooth(0, .004, np.abs(x) - .007 - .020 * np.clip((B.z - .757) / .033, 0, 1))))
     line = (1 - smooth(.18, .32, B.L)) * face * (B.z < n[1]) * (np.abs(x) < .06) * (B.y < n[0] + .05)      # the mouth
     c = paint(c, line * .7, hexc("2a1c1a"))
-    return eyes(B, c, iris, .62, slit=True)
+    # the model's own eyes, with the iris in this cat's color and the pupil black
+    r, g, b = B.C.T
+    ring = smooth(.22, .50, (r - b) / np.maximum(r, .05))
+    shine = smooth(.62, .85, B.L) * (1 - ring)
+    own = lerp(B.C * .22, np.broadcast_to(hexc(iris), c.shape) * np.clip(B.L / .48, .15, 1.5)[:, None], ring)
+    own = lerp(own, np.broadcast_to(np.array([.9, .9, .92], np.float32), c.shape), shine)
+    return lerp(c, own, (1 - smooth(B.er * .78, B.er * .98, B.eyed)) * (B.head > .5))
 
 
 # breed -> (painter, bodies that wear it, coats); the first coat is the breed's best known
