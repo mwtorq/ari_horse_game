@@ -158,6 +158,7 @@ namespace World
             buttonShown = false;
             if (style == null) style = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
             if (open != null) { Page(); return; }
+            if (StillRead) RanchHud.Button(WorldPanels.EveningButton(2, "Read", style), "Read", style);
             if (near < 0 || near >= panels.Count || panels[near].picture == null || WorldPanels.AnyOpen) return;
             button = WorldPanels.EveningButton(2, "Read", style);          // over the elevator's two (WorldLookout)
             buttonShown = true;
@@ -165,6 +166,10 @@ namespace World
             if (RanchHud.Button(button, "Read", style)) open = panels[near].picture;
             GUI.color = Color.white;
         }
+
+        /// <summary>The build's HUD stills: the Read button, and a panel open over the whole screen.</summary>
+        public static bool StillRead;
+        public void StillPage(Texture2D picture) { open = picture; instance = picture != null ? this : null; }
 
         /// <summary>The panel as large as the screen allows, with Close under it, or beside it on a wide screen.</summary>
         void Page()

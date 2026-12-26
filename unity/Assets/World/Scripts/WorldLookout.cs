@@ -176,6 +176,7 @@ namespace World
         void OnGUI()
         {
             buttonsShown = 0;
+            if (StillLift) { Offer(StopNames[Hall]); Offer(StopNames[Deck]); }
             if (player == null) return;
             if (player.Mount == null && !riding && !WorldPanels.AnyOpen)
             {
@@ -199,6 +200,9 @@ namespace World
                 GUI.color = Color.white;
             }
         }
+
+        /// <summary>The build's HUD stills: the elevator's two buttons as on the exhibit floor.</summary>
+        public static bool StillLift;
 
         bool Offer(string label)
         {
