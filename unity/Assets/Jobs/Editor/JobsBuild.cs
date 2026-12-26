@@ -29,8 +29,9 @@ namespace Jobs.EditorTools
             public float x, z, face;
             public (string model, float o, float s, float turn)[] kit;
             public (string name, string prefab, string role, float o, float s)? coworker;
-            /// <summary>The place's own fenced grounds in world x and z (B1586). When given, everything of the site must stand
-            /// inside them, or the build fails (CheckGrounds).</summary>
+            /// <summary>The place's own grounds in world x and z (B1586), when they are not simply its block inside the sidewalk
+            /// (World.EditorTools.GroundsCheck.Of). Everything of the site must stand inside them, or the build fails
+            /// (CheckGrounds). The shops have none: their rail and goods stand on the shop row's sidewalk.</summary>
             public Rect? grounds;
         }
 
@@ -46,7 +47,7 @@ namespace Jobs.EditorTools
                     ("HitchRail", 5f, 2f, 0f), ("HayStack", 8.2f, -12.8f, 25f), ("Barrel", 5.1f, -5.4f, 0f), ("R:H_wooden_broom", 4.3f, -8.8f, 80f),
                     ("JumpVertical", 34f, -3f, 70f), ("JumpOxer", 54f, -5f, 110f), ("StreetLamp", 3f, 6.5f, 0f), ("StreetLamp", 3f, -6.5f, 0f), ("Bench", 3f, 9f, 180f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f) },
                 coworker = ("Hannah", "Background_Female_Adult_09", "barn manager", 3f, -4f) },
-            new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3076f, face = 0f,
+            new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3073f, face = 0f,
                 kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f),
                     ("HayStack", 7.5f, -14f, 0f), ("Planter", 2.5f, 4f, 0f), ("Planter", 2.5f, -4f, 0f), ("SignBoard", 3.2f, -2.2f, 0f), ("TrashCan", 4f, 10.5f, 0f),
                     ("HitchRail", 6f, -2f, 0f), ("R:H_wicker_basket_02", 7.4f, -12.2f, 0f), ("FlowerPot", 2.2f, 1.2f, 0f), ("FlowerPot", 2.2f, -1.2f, 0f), ("RoadSignHorse", 5f, 4.5f, 0f) },
@@ -60,7 +61,7 @@ namespace Jobs.EditorTools
             new Site { id = "farrier", name = "Finn's Farrier", x = 3322.4f, z = 3248.5f, face = 180f,
                 kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("Anvil", 1.4f, -0.8f, 90f), ("Barrel", 1.3f, 1.4f, 0f),
                     ("R:H_wooden_crate_01", 1.2f, 2.4f, 10f), ("R:H_wicker_basket_02", 1.1f, -7.2f, 0f) } },
-            new Site { id = "stadium", name = "City Stadium", x = 4079f, z = 3483f, face = 180f,
+            new Site { id = "stadium", name = "City Stadium", x = 4046f, z = 3489f, face = 180f,      // the open corner left of the gate (B1586)
                 kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f),
                     ("R:H_wooden_crate_01", 12.6f, 15.4f, 0f), ("R:H_wooden_crate_01", 13.2f, 12.8f, 20f), ("Planter", 9f, 6f, 0f), ("Planter", 9f, 21f, 0f),
                     ("SignBoard", 9.5f, 12f, 90f), ("StreetLamp", 8f, 16f, 0f),
@@ -69,7 +70,7 @@ namespace Jobs.EditorTools
                     ("Banner0", 8.2f, 7.5f, 0f), ("Banner1", 8.2f, 13f, 0f), ("Banner0", 8.2f, 18.5f, 0f), ("Banner1", 8.2f, 21.5f, 0f), ("Banner0", 8.2f, 27f, 0f),
                     ("FanGear", 12.9f, 14f, 0f), ("FanGear", 12.9f, 19.5f, 0f) },
                 coworker = ("Marcus", "Background_Male_Adult_14", "fan shop", 12f, 11.5f) },
-            new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f,
+            new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f, grounds = Rect.MinMaxRect(3644f, 3544f, 3774f, 3674f),
                 kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f),
                     ("TrashCan", 29f, -6.5f, 0f), ("HayStack", 32f, 11.5f, 0f), ("R:H_wooden_crate_01", 31.2f, 1.5f, 0f),
                     ("HomesteadShed", 23f, 11f, 0f), ("RoadSignHorse", 29.5f, -2.5f, 0f), ("LogPile", 24f, 18f, 90f), ("XcLog", 34f, -10f, 0f), ("Barrel", 26.5f, 7.2f, 0f) },
@@ -78,7 +79,7 @@ namespace Jobs.EditorTools
                 kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f),
                     ("Planter", 1.4f, 2.4f, 0f), ("R:H_wooden_crate_01", 1.2f, -2.4f, 0f), ("R:H_wicker_basket_02", 1.3f, -9.4f, 0f),
                     ("FlowerPot", 1.2f, 3.6f, 0f), ("FlowerPot", 1.2f, -10.4f, 0f), ("R:H_wooden_crate_01", 1.25f, -3.2f, 25f) } },
-            new Site { id = "police", name = "Police Station", x = 3228f, z = 3398f, face = 180f,
+            new Site { id = "police", name = "Police Station", x = 3228f, z = 3408f, face = 180f,       // the forecourt, between the porch and the sidewalk (B1586)
                 kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f),
                     ("R:Wheelbarrow", 4.6f, -6f, 30f), ("Barrel", 4.4f, 14f, 0f), ("SignBoard", 3.4f, -3f, 0f), ("Planter", 2.5f, 3f, 0f),
                     ("HitchRail", 5f, 2f, 0f), ("Barrel", 4.6f, 14.8f, 20f), ("Bench", 3f, -6f, 180f), ("StreetLamp", 3f, 7f, 0f), ("R:H_wooden_crate_01", 6.4f, -11.2f, 15f) },
@@ -173,8 +174,9 @@ namespace Jobs.EditorTools
             int bad = 0, seen = 0;
             foreach (var site in Sites)
             {
-                if (site.grounds == null) continue;
-                Rect g = site.grounds.Value;
+                Rect? own = site.grounds ?? World.EditorTools.GroundsCheck.Of(site.name);
+                if (own == null) continue;
+                Rect g = own.Value;
                 void Test(string what, float x0, float z0, float x1, float z1)
                 {
                     seen++;
