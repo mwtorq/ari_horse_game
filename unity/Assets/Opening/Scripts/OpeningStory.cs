@@ -311,11 +311,10 @@ namespace Opening
                 bool closedLastTime = PlayerPrefs.GetString(TryingKey, "") == Application.version;
                 bool room = free >= RoomFor3D && !closedLastTime;
                 PlayerPrefs.SetString(ModeKey, (room ? "3D, " : "painted, ") + (free < 0 ? "free memory not readable" : free + " MB free")
-                                               + (closedLastTime ? ", the 3D one closed the app last time" : ""));
+                                               + (closedLastTime ? ", the 3D one closed the app in this build" : ""));      // a newer build tries 3D again
                 Debug.Log($"[Opening] {SystemInfo.systemMemorySize} MB device: {PlayerPrefs.GetString(ModeKey)}");
                 if (!room)
                 {
-                    PlayerPrefs.DeleteKey(TryingKey);      // the next viewing may try 3D again
                     PlayerPrefs.Save();
                     Crumb("opening: painted (low memory)");
                     yield return RunPanels(me, farm, horse);
