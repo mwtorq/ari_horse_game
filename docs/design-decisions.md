@@ -63,7 +63,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: confirmed by you)_
 - **Nov 26 (B86):** the "find junk" requirement is 4 items.
   _(Status: confirmed by you)_
-- **Design point 21:** up to 50 levels.
+- ~~**Design point 21:** up to 50 levels.~~ Levels are unlimited since Dec 25 (B1617).
 - **Dec 18, 8:22 PM:** gameplay first (walk the ranch, care loop, riding) before accounts and saves in the Unity port order (B127).
   _(Status: standing rule)_
 - **Dec 19, 8:31 AM (B190):** the inherited farm starts run down and the player repairs it.
