@@ -80,8 +80,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
 
 ### Who you play
 - Before the story starts you design your rider in the character creator: a girl or a boy, with your choice of skin tone, hair style and color, and a riding outfit.
-- You also design your one starter horse, "Nana's horse," a Morgan.
-- You pick its color from all nine classic coats (chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa and pinto) or dark brown and white, whether it is a mare, gelding or stallion, and Western or English tack.
+- You also design your one starter horse, "Nana's horse," from six breeds: Morgan, Quarter Horse, Paint, Thoroughbred, Standardbred or Appaloosa.
+- You pick its color from its breed's own coats, whether it is a mare, gelding or stallion, and Western or English tack.
 - Then you name yourself, the horse and the farm (Emerald Pasture by default).
 - Every option is unlocked from the start.
 - The camera follows from behind you, on foot and in the saddle alike, so you always see your own rider in the clothes you picked.
@@ -712,7 +712,11 @@ Use those only for testing a branch.
 ### Character creator
 - Runs at the start of every new game and new profile, and later from **Menu > Change look**.
 - **You:** girl or boy, skin tone, hair style and color, shirt, pants and boots.
-- **Your starter horse** (one per new game, "Nana's horse"): a Morgan in any of the nine classic coats (chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa or pinto), or dark brown or white; mare, gelding or stallion; Western or English tack in brown or black leather.
+- **Your starter horse** (one per new game, "Nana's horse"): six breeds, a color, mare, gelding or stallion, and Western or English tack in brown or black leather.
+  - The breeds are Morgan, Quarter Horse, Paint, Thoroughbred, Standardbred and Appaloosa, each with its own build, carriage, mane and tail (B1313).
+  - Each comes in its own breed's coats, such as sorrel or buckskin for a Quarter Horse and leopard or blanket spots for an Appaloosa.
+  - The horse changes in front of you as you pick, and all six are still for sale from the horse sellers.
+  - A game started before the breeds could be picked keeps its Morgan, with the nine classic coats, dark brown and white.
 - **Names:** your rider, Nana's horse and the farm.
 - A live 3D view of the real rider and horse that you can drag to turn while you design.
 
@@ -825,7 +829,7 @@ Use those only for testing a branch.
   - Twenty-seven are rare: American Saddlebred (with the rack in place of the trot),
   - Friesian, Clydesdale, Appaloosa, Mustang, Shetland pony, Andalusian, Haflinger, Gypsy Vanner, Percheron, Knabstrupper, Shire, Belgian Draft, Suffolk Punch, Fjord, Icelandic, Tennessee Walking Horse, Missouri Fox Trotter, Hanoverian, Dutch Warmblood, Lipizzaner, Paso Fino, Connemara, Welsh pony, Falabella, Rocky Mountain Horse and Standardbred.
   - They live in the wild herds as well as at the sellers.
-  - Every breed, Nana's starter Morgan included, is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage.
+  - Every breed, Nana's starter horse included, is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage.
   - Every breed carries its neck and head higher, like the Saddlebred, with a rounded barrel and chest, and manes and tails are fine strands that hang naturally, so flaxen and light manes keep their color.
   - Draft and pony breeds (Clydesdale, Shire, Belgian Draft, Gypsy Vanner, Friesian, Shetland) have feathering: fine strands at the back of the leg that stop above the hoof.
   - The pony breeds have their own stocky build: the Shetland is short-legged, round-bellied and broad, heavier through the barrel than any riding breed, with a short, thick neck, a head in proportion and a full mane;
@@ -863,6 +867,7 @@ Use those only for testing a branch.
   - Their manes drift and ripple in the sea current.
   - Their horn is ivory with a deep spiral groove, and their fluke is broad, wider than the horse.
   - The fluke grows out of the croup in the color of the skin and turns into its fin color toward the blades, which glow softly.
+  - Its blades are a pleated fan of fin rays with thin, see-through skin between them, in two lobes with a scalloped edge, and they arch over so the whole fan shows from behind.
   - The horn and fins glow softly in the dark water, and at a fast pace, or off the sea floor, a mer-horse tucks its forelegs and trails its hind legs to glide.
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
@@ -989,6 +994,9 @@ Use those only for testing a branch.
 - **Trail care:** ride past wildflowers and "Let horse graze" lets your horse eat them.
   - At home, "Pack feed and water" on the three-dot list fills your bag with up to 4 scoops of grain, 8 hay flakes and 6 water jugs (twice what it takes to fill a horse from empty), and "Feed and water" feeds and waters your horse from the bag in the middle of a long ride.
 - **Tack per horse,** set in the tack room: saddle or bareback, and a running martingale that comes free with every saddle (on or off).
+  - **Western:** a saddle with a horn and wide fenders on a striped woven blanket, with a plain brown bridle.
+  - **English:** a small, close-contact saddle with knee rolls and metal irons on a quilted, piped saddle pad, with a black bridle, a flash noseband and front boots.
+  - Both sets fit every breed's own body, and your horse wears the one you pick in the creator while you are still picking.
 - **Wading and swimming** in the sea, slower in deep water, with water steps and splashes.
   - Lakes, rivers, creeks and ponds are water too: you and your horse wade into them, slow down, and swim at the surface where they are deep, instead of walking across the top.
   - You walk or ride straight out over the sand; a bank that holds you sets you on top of it.

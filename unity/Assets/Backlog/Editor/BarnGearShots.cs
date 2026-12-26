@@ -199,13 +199,13 @@ namespace Backlog.EditorTools
                     {
                         cam.transform.position = eye;
                         cam.transform.LookAt(look);
-                        Wear(westSaddle, westBridle);
+                        Wear(westSaddle, westBridle, Find(h, "Tack_Blanket"));
                         render(cam, Path.Combine(dir, $"{tag}-tack-{name}-western.png"));
-                        Wear(Find(h, "Tack_SaddleEnglish"), Find(h, "Tack_Pad_white"), Find(h, "Tack_BridleEnglish"), Find(h, "Tack_BridleEnglishBands"));
+                        Wear(Find(h, "Tack_SaddleEnglish"), Find(h, "Tack_Pad_white"), Find(h, "Tack_BridleEnglish"), Find(h, "Tack_BridleEnglishBands"), Find(h, "Tack_BootsEnglish"));
                         render(cam, Path.Combine(dir, $"{tag}-tack-{name}-english.png"));
                         if (name == "side")
                         {
-                            Wear(Find(h, "Tack_SaddleEnglish"), Find(h, "Tack_Pad_navy"), Find(h, "Tack_BridleEnglish"), Find(h, "Tack_BridleEnglishBands"));
+                            Wear(Find(h, "Tack_SaddleEnglish"), Find(h, "Tack_Pad_navy"), Find(h, "Tack_BridleEnglish"), Find(h, "Tack_BridleEnglishBands"), Find(h, "Tack_BootsEnglish"));
                             render(cam, Path.Combine(dir, $"{tag}-tack-side-english-navy.png"));
                         }
                         if (name == "head")
