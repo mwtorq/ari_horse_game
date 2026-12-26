@@ -26,6 +26,15 @@
     0.38,
     1
    ]
+  },
+  {
+   "id": "red",
+   "color": [
+    0.5,
+    0.215,
+    0.095,
+    1
+   ]
   }
  ],
  "materials": [
@@ -10625,7 +10634,7 @@
      "meshes": [
       "Pants_Shorts"
      ],
-     "material": "M_Pants_Shorts",
+     "material": "M_Pants_Jeans",
      "materialOn": [
       "Pants_Shorts"
      ]
@@ -10715,7 +10724,7 @@
      "meshes": [
       "Hair_pigtails"
      ],
-     "material": "M_Hair_pigtails",
+     "material": "M_Hair_ponytail",
      "materialOn": [
       "Hair_pigtails"
      ]
@@ -11626,7 +11635,7 @@
      "meshes": [
       "Pants_Shorts"
      ],
-     "material": "M_Pants_Shorts",
+     "material": "M_Pants_Jeans",
      "materialOn": [
       "Pants_Shorts"
      ]

@@ -46,7 +46,7 @@ There is no `docs/project-context*` file in the store (see Gaps).
   - The default farm name is **Emerald Pasture** and is shown on the profile.
 - **Profiles:** profiles auto-save progress. Central cloud accounts are required (B7, section 9.5).
 - **Full scope** is the 42 points in `docs/game-design-42.md`. In summary:
-  - **Economy:** coins (common) and XP (harder to get), up to 50 levels.
+  - **Economy:** coins (common) and XP (harder to get), unlimited levels (up to 50 until Dec 25, 2026).
   - **Care:** feed, water, brush, wash, tack and clothes.
   - **Barn:** 5 empty stalls at the start, plus pasture turnout.
   - **Horses:** tame wild horses, breed them, or buy them.
