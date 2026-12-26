@@ -93,7 +93,7 @@ namespace People.EditorTools
                 var w = go.GetComponent<PersonWander>();
                 if (w != null) { w.radius = s.wander; w.lane = s.lane; if (s.kind != null) w.hours = s.kind == "clerk" ? s.hours : HoursFor(s.kind, pos); }
                 // Clothing variety (B643): the same background body turns up 4 to 10 times, so every second and third
-                // copy wears one of its other outfit colourings (Tools/people/make_outfit_variants.py).
+                // copy wears one of its other outfit colorings (Tools/people/make_outfit_variants.py).
                 if (s.prefab.StartsWith("Background_"))
                 {
                     seen.TryGetValue(s.prefab, out int k); seen[s.prefab] = k + 1;
@@ -124,7 +124,7 @@ namespace People.EditorTools
                 }
                 placed++;
             }
-            Debug.Log($"[People] world cast placed: {placed} of {total}, {recoloured} in another outfit colouring, {spread} background bodies swapped to spread look-alikes apart, {blocked} made-up spots left out (no open ground)");
+            Debug.Log($"[People] world cast placed: {placed} of {total}, {recoloured} in another outfit coloring, {spread} background bodies swapped to spread look-alikes apart, {blocked} made-up spots left out (no open ground)");
             return placed;
         }
 

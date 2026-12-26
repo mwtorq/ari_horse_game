@@ -81,10 +81,32 @@ namespace Ranch.EditorTools
         static void Finish(BuildReport report, string output)
         {
             Debug.Log($"[Ranch] build {report.summary.result}: {report.summary.totalSize} bytes, {report.summary.totalErrors} errors -> {output}");
-            if (report.summary.result != BuildResult.Succeeded)
+            if (report.summary.result != BuildResult.Succeeded || BrokenShaders(report) > 0)
             {
                 EditorApplication.Exit(1);
             }
+        }
+
+        /// <summary>B1721: Unity finishes a build whose shader does not compile, and what it draws is bright pink in the
+        /// game (the cinema screens, Dec 26, 2026). One of our own shaders with an error now fails the build.</summary>
+        static int BrokenShaders(BuildReport report)
+        {
+            var bad = new HashSet<string>();
+            foreach (var step in report.steps)
+                foreach (var m in step.messages)
+                    if (m.type != LogType.Log && m.type != LogType.Warning && m.content.Contains("Shader error in")) bad.Add(m.content);
+            foreach (var guid in AssetDatabase.FindAssets("t:Shader", new[] { "Assets" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
+                if (shader == null) continue;
+                foreach (var m in ShaderUtil.GetShaderMessages(shader))
+                    if (m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error)
+                        bad.Add($"{path}({m.line}): {m.message} (on {m.platform})");
+            }
+            foreach (var line in bad) Debug.LogError("[Ranch] shader FAIL: " + line);
+            Debug.Log($"[Ranch] shader check: {bad.Count} broken");
+            return bad.Count;
         }
 
         /// <summary>Everything the platforms share before the player is built: the generated scene, the stills
@@ -222,6 +244,10 @@ namespace Ranch.EditorTools
             var lift = World.EditorTools.WorldBuilder.LiftFailures;
             if (lift.Count > 0)
                 throw new Exception("[World] the Observation Tower's lift fails: " + string.Join("; ", lift));
+            // The timber lookout towers can be climbed, and nobody gets over the railing (B1705).
+            var climb = World.EditorTools.WorldBuilder.TowerFailures;
+            if (climb.Count > 0)
+                throw new Exception("[World] a lookout tower can't be climbed: " + string.Join("; ", climb));
             // Nobody stands about on a city street's asphalt (B1451).
             var street = CityLife.EditorTools.CityLifeBuild.StreetStanders;
             if (street.Count > 0)
@@ -1118,6 +1144,7 @@ namespace Ranch.EditorTools
             }
             // Hooves on a slope (B518): a horse stands on a test ramp high above the ranch, across the slope and up
             // it, before and after the hoof IK. The ramp is only for these stills.
+            HorseLegsShots.Shots(cam, dir, Render);              // legs through the walk and trot (B1725)
             try { SlopeShots(cam, dir); }
             catch (Exception e) { Debug.LogWarning("[Ranch] slope stills skipped: " + e.Message); }
             // The care stations at the back of the barn aisle: trough, pump and the hay bales.

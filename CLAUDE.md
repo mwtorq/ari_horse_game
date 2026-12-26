@@ -108,6 +108,11 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 
 - Never address the user by a name, and don't ask for one.
   Use American English.
+- **American terms only, never British** (user rule, Dec 26, 2026, B1733: "stop using British terms - use American terms").
+  This covers every word players see or hear, every sign, the README, the docs, PR titles and messages to the user, and it means the words as well as the spelling:
+  elevator (not lift), around (not round), candy (not sweets), package (not parcel), mail (not post), rental (not hire), line (not queue), cash register (not till), sidewalk, truck, gas, trash, pants, faucet, baseboard, story.
+  The user's own quoted words stay as written.
+  The build checks it: `unity/Tools/ci/american_english_check.py` fails on a British term in game text, signs or the README; add new ones you meet to its list.
 - Give an estimate before starting new work, as percentages with ranges of the 5-hour limit, the weekly all-models limit and the weekly per-model limit (user rule, Dec 19, 2026; no dollar figures).
   Token counts may be added as the basis.
   Never call it "Copilot credits."

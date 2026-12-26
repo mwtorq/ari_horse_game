@@ -47,7 +47,7 @@ namespace Travelers
             {
                 case "peddler": pick.AddRange(new[] { "Wares for sale! Stop me anytime.", "Hello! Got a little of everything back here.", "Need anything? Just ask." }); break;
                 case "trail rider": pick.AddRange(new[] { "Happy trails!", "Hello! Grand country for riding.", "Lovely day on the trail." }); break;
-                case "mail rider": pick.AddRange(new[] { "Mail coming through!", "Hello! Can't stop, letters to deliver.", "The post is on its way!" }); break;
+                case "mail rider": pick.AddRange(new[] { "Mail coming through!", "Hello! Can't stop, letters to deliver.", "The mail is on its way!" }); break;
                 case "camp cook": pick.AddRange(new[] { "Howdy! Supper's on later.", "Hello! Hungry crews ahead.", "Smell that coffee? That's me." }); break;
             }
             switch (global::Rider.Seasons.Now)

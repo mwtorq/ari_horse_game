@@ -252,7 +252,7 @@ namespace Ranch
                 foreach (var f in Travelers.RaceRivals.Field) riders.Add(f.name);
                 banner = (rivals > 0 ? "Racing against " + (rivals == 1 ? riders[0] : string.Join(", ", riders.GetRange(0, rivals - 1)) + " and " + riders[rivals - 1]) + ".\n" : "") + "One lap of the track, " + (travel > 0f ? "clockwise" : "counterclockwise") + ": the way you are facing.";
             }
-            else banner = "Turn once around each of the three barrels, then back to the gate. A barrel knocked over adds 5 seconds.\nHold Tight turn to swing round a barrel.";
+            else banner = "Turn once around each of the three barrels, then back to the gate. A barrel knocked over adds 5 seconds.\nHold Tight turn to swing around a barrel.";
             bannerUntil = Time.time + CountdownSeconds + 2f;
         }
 
@@ -358,7 +358,7 @@ namespace Ranch
                 }
                 float clock = Time.time - startedAt + penalty;
                 string what;
-                if (running == Kind.Race) what = $"Race lap  {clock:0.0} s     {Mathf.Clamp(Mathf.RoundToInt(turned / 3.6f), 0, 100)}% round"
+                if (running == Kind.Race) what = $"Race lap  {clock:0.0} s     {Mathf.Clamp(Mathf.RoundToInt(turned / 3.6f), 0, 100)}% around"
                     + (Travelers.RaceRivals.Field.Count > 0 ? $"     {Places[Mathf.Min(Travelers.RaceRivals.Ahead(), 3)]} of {Travelers.RaceRivals.Field.Count + 1}" : "");
                 else
                 {

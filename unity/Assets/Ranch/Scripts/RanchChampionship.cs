@@ -387,7 +387,7 @@ namespace Ranch
                 GUI.color = new Color(0f, 0f, 0f, 0.62f);
                 Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                Ranch.RanchHud.Label(new Rect(r.x, r.y + u * 0.4f, r.width, u * 1.8f), "Town notice board", title);
+                Ranch.RanchHud.Label(new Rect(r.x, r.y + u * 0.4f, r.width, u * 1.8f), "Town bulletin board", title);
                 Ranch.RanchHud.Label(new Rect(r.x + u, r.y + u * 2.4f, r.width - u * 2f, r.height - u * 2.6f), Notice(), body);
                 return;
             }
