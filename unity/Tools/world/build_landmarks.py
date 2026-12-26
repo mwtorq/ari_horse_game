@@ -3478,7 +3478,7 @@ def parking_garage(m):
         if k:
             for s in (-1, 1):
                 m.box("c_concrete", (0, s * (d / 2 - 0.15), z + 0.75), (w, 0.3, 0.9))
-                m.box("c_concrete", (s * (w / 2 - 0.15), 0, z + 0.75), (0.3, d, 0.9))
+                m.box("c_concrete", (s * (w / 2 - 0.15), 0, z + 0.75), (0.3, d - 0.6, 0.9))   # between the front and back ones (B1615: black corners)
                 m.box("t_green" if k % 2 else "t_white", (0, s * (d / 2 + 0.02), z + 1.05), (w, 0.04, 0.12))
     for i in range(6):
         for j in range(5):
@@ -6542,6 +6542,13 @@ def pavilion_outside(m, w, d, HH):
         m.box(T_, (s * (w / 2 + 0.03), 0, zf + HH + 0.02), (0.16, d + 0.2, 0.56))
         m.box(T_, (0, s * (d / 2 + 0.03), zf + HH + 0.02), (w + 0.2, 0.16, 0.56))
         m.box(T_, (s * (w / 2 + 0.03), 0, zf + 0.14), (0.12, d + 0.1, 0.28))
+    for x in (-7.6, -4.2, 0.4, 7.6):                                       # the back (B1615: a blank wall)
+        tall_window(m, 'x', d / 2, 1, x, zf + 1.1, 1.5, 1.9, trim=T_, bars=(3, 3))
+        for e in (-1, 1):
+            m.box("t_green", (x + e * 1.42, d / 2 + 0.07, zf + 2.05), (0.62, 0.08, 2.0))
+            for q in range(7):
+                m.box("t_green", (x + e * 1.42, d / 2 + 0.12, zf + 1.24 + q * 0.27), (0.48, 0.04, 0.16))
+    service_door(m, 4.0, d / 2, z=zf, mat="t_red")
     step = (w + 5.0) / 6
     for k in range(7):
         x = -w / 2 - 2.5 + k * step
@@ -7126,6 +7133,76 @@ def theater_sides(m):
     for x in (-6.0, -2.0, 2.0, 6.0):
         for z in (8.6, 12.6):
             tall_window(m, 'x', y1, 1, x, z, 1.7, 2.6, bars=(2, 3))
+
+
+def watertower_outside(m):
+    """The Old Water Tower (B1615): a tank of upright staves held by iron hoops, crossed tie rods between the legs, stone
+    footings, a feed pipe, a brick pump house with arched windows and its name, and a little garden square round it. It was
+    a plain drum that looked like brick, on bare cobbles."""
+    n = 40
+    for k in range(n):                                                     # the staves, two tones of old wood
+        a = 2 * math.pi * k / n
+        m.box("t_wood" if (k * 7) % 5 < 2 else "t_wood_old", (6.0 * math.cos(a), 6.0 * math.sin(a), 25.75), (0.14, 2 * math.pi * 6.0 / n - 0.03, 7.5), rot=(0, 0, a))
+    for z in (22.5, 23.2, 24.0, 24.95, 26.0, 27.2, 28.6):                    # hoops, closer together at the bottom where the water pushes
+        p = [(6.13 * math.cos(2 * math.pi * k / n), 6.13 * math.sin(2 * math.pi * k / n), z) for k in range(n + 1)]
+        for a, b in zip(p, p[1:]):
+            m.beam("t_iron", a, b, 0.09)
+    m.cyl("t_wood_old", (0, 0, 29.35), 6.55, 0.18, sides=40)                 # the eave, and a ball on the roof
+    m.cyl("t_iron", (0, 0, 32.6), 0.32, 0.3, sides=12)
+    m.cyl("g_gold", (0, 0, 32.85), 0.2, 0.9, sides=10, r1=0.03)
+    for k in range(7):                                                     # beams under the tank
+        m.box("t_wood_old", (-5.1 + 1.7 * k, 0, 21.8), (0.3, 2 * math.sqrt(5.9 ** 2 - (5.1 - 1.7 * k) ** 2), 0.4))
+    for s in (-1, 1):
+        m.box("t_iron", (0, s * 3.4, 21.45), (8.4, 0.35, 0.4))
+    leg = lambda z: 5 - 1.6 * z / 22
+    for z0, z1 in ((0.6, 6.0), (6.0, 12.0), (12.0, 18.0)):                   # tie rods; the lowest front pair is left out over the door
+        for a, b in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):
+            if z0 < 1:
+                continue
+            k0, k1 = leg(z0), leg(z1)
+            m.beam("t_iron", (a[0] * k0, a[1] * k0, z0), (b[0] * k1, b[1] * k1, z1), 0.07)
+            m.beam("t_iron", (b[0] * k0, b[1] * k0, z0), (a[0] * k1, a[1] * k1, z1), 0.07)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("t_ashlar", (sx * 5, sy * 5, 0.35), (1.4, 1.4, 0.7))
+            m.box("t_trim", (sx * 5, sy * 5, 0.74), (1.55, 1.55, 0.12))
+    m.cyl("t_iron", (0, 0, 5.2), 0.28, 16.6, sides=16)                       # the feed pipe from the pump house roof to the tank
+    for z in (6.0, 12.0, 18.0):
+        m.cyl("t_iron", (0, 0, z - 0.1), 0.4, 0.2, sides=16)
+    # the pump house
+    for s in (-1, 1):
+        m.box("t_ashlar", (s * 3.52, 0, 0.45), (0.2, 6.2, 0.7))
+        tall_window(m, 'y', s * 3.5, s, 0.0, 1.15, 1.3, 1.3, trim="t_ashlar", hood="arch", bars=(3, 3))
+        m.box("t_ashlar", (s * 2.17, -3.03, 0.45), (2.7, 0.2, 0.7))
+        for yy in (-3.0, 3.0):
+            for k in range(6):
+                b = 0.55 if k % 2 else 0.35
+                m.box("t_ashlar", (s * (3.55 - b / 2), yy, 1.02 + k * 0.45), (b, 0.18, 0.4))
+                m.box("t_ashlar", (s * 3.5, yy - (1 if yy > 0 else -1) * (0.45 - b / 2 - 0.05), 1.02 + k * 0.45), (0.18, 0.9 - b, 0.4))
+        tall_window(m, 'x', 3.0, 1, s * 1.7, 1.15, 1.2, 1.3, trim="t_ashlar", hood="arch", bars=(3, 3))
+        m.box("t_iron", (s * 1.35, -3.1, 2.2), (0.1, 0.16, 0.3))
+        m.cyl("lamp_bulb", (s * 1.35, -3.24, 2.05), 0.07, 0.24, sides=8)
+        m.cyl("t_iron", (s * 1.35, -3.24, 2.29), 0.13, 0.12, sides=8, r1=0.03)
+    m.box("t_ashlar", (0, 3.03, 0.45), (7.1, 0.2, 0.7))
+    m.box("t_green", (0, -3.09, 3.1), (3.7, 0.1, 0.6))
+    for z in (2.79, 3.41):
+        m.box("g_gold", (0, -3.11, z), (3.8, 0.12, 0.05))
+    text(m, "PUMP HOUSE", 0, -3.15, 3.1, 0.36, "g_gold", depth=0.03)
+    # the square: lawns with a stone edge and a tree in each corner, benches between, a name stone by the way in
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cx, cy = sx * 10.9, sy * 10.9
+            m.box("t_lawn", (cx, cy, 0.14), (7.0, 7.0, 0.12))
+            for e in (-1, 1):
+                m.box("t_ashlar", (cx + e * 3.6, cy, 0.18), (0.24, 7.44, 0.28))
+                m.box("t_ashlar", (cx, cy + e * 3.6, 0.176), (6.96, 0.24, 0.28))
+            shade_tree(cx + sx * 0.6, cy + sy * 0.6, s=0.62, yaw=40.0 * (sx + 2 * sy))
+            for e in (-1, 1):
+                ball(m, "g_leaf", cx - sx * 2.6, cy + e * 2.4, 0.62, 0.55, sides=14)
+        slab_bench(m, sx * 9.0, 0.0, 0.1, 2.2, axis='y', fx=-sx, fy=0)
+    m.box("t_ashlar", (-4.9, -13.4, 0.75), (3.4, 0.7, 1.3))
+    m.box("t_trim", (-4.9, -13.4, 1.46), (3.7, 0.95, 0.14))
+    text(m, "OLD WATER TOWER", -4.9, -13.77, 0.85, 0.27, "g_black", depth=0.03)
 
 
 def lancet(m, ax, at, sg, u, z0, ww, hh, trim="t_trim", louver=False, bars=2):
@@ -12879,10 +12956,8 @@ def lm_watertower_in(m):
         for (a, b) in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):
             k = 5 - 1.6 * z / 22
             m.beam("t_iron", (a[0] * k, a[1] * k, z), (b[0] * k, b[1] * k, z), 0.2)
-    m.cyl("t_wood_old", (0, 0, 22), 6.0, 7.5, sides=24)
+    m.cyl("t_wood_old", (0, 0, 22.05), 5.93, 7.4, sides=24)
     m.cyl("t_roof_slate", (0, 0, 29.5), 6.4, 3.2, sides=24, r1=0.2)
-    m.cyl("t_iron", (0, 0, 22.5), 6.05, 0.3, sides=24)
-    m.cyl("t_iron", (0, 0, 26.5), 6.05, 0.3, sides=24)
     # the old pump house between the legs (B760): pumps, gauges, a workbench; a caged ladder up to a catwalk
     x0, x1, y0, y1 = hall(m, "LmWaterTower", 7.0, 6.0, 0.1, 3.6, [(0.0, 1.6, 2.4)], outer="t_brick", inner="t_wall_gray",
                           floor="c_concrete", ceil="t_ceiling", T=0.3, top=0.3, door_frame="t_iron",
@@ -12927,6 +13002,7 @@ def lm_watertower_in(m):
     m.cyl("t_red", (x1 - 0.4, 1.8, 0.1), 0.15, 0.3, sides=10, r1=0.18)
     m.box("t_iron", (0, y0 + 0.12, 2.9), (0.2, 0.15, 0.15))
     m.cyl("lamp_bulb", (0, y0 + 0.25, 2.78), 0.08, 0.16, sides=8)
+    watertower_outside(m)                                                  # B1615
     lx, ly = 5.5, -0.0                                                   # the ladder on a leg, a catwalk round the tank
     for s in (-0.25, 0.25):
         m.box("t_iron", (lx, ly + s, 11.0), (0.06, 0.06, 22.0))
@@ -12934,7 +13010,8 @@ def lm_watertower_in(m):
         m.box("t_iron", (lx, ly, z * 1.0), (0.05, 0.5, 0.04))
     for k in range(20):
         a = 2 * math.pi * k / 20
-        m.box("t_wood", (math.cos(a) * 6.8, math.sin(a) * 6.8, 22.0), (1.3, 2.3, 0.08), rot=(0, 0, a))
+        m.box("t_wood", (math.cos(a) * 6.8, math.sin(a) * 6.8, 22.0 + 0.012 * (k % 2)), (1.3, 2.3, 0.08), rot=(0, 0, a))
+        m.box("t_iron", (math.cos(a) * 7.4, math.sin(a) * 7.4, 22.55), (0.04, 2.3, 0.04), rot=(0, 0, a))
         m.box("t_iron", (math.cos(a) * 7.4, math.sin(a) * 7.4, 23.0), (0.05, 2.3, 0.05), rot=(0, 0, a))
         m.cyl("t_iron", (math.cos(a) * 7.4, math.sin(a) * 7.4, 22.0), 0.03, 1.0, sides=4)
     return 30, 30, 32.7

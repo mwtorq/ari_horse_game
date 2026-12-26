@@ -1,0 +1,2 @@
+## backlog: Open
+| B1615 | Old Water Tower rebuilt (staves and hoops, tie rods, stone footings, a pump house with its name, a square with trees and benches; it was a plain drum on bare cobbles), windows with shutters and a door on the park cafe's blank back, and black corners on the Parking Garage gone | built, awaiting your check | Interiors realism pass | 2026-12-26 | build_landmarks.py watertower_outside, pavilion_outside, parking_garage | B1613 |

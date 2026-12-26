@@ -1019,6 +1019,7 @@ namespace World.EditorTools
                     ("world-city-postoffice", new Vector2(3318.0f, 3086.0f), new Vector2(3302.0f, 3060.0f), 4.0f),
                     ("world-city-theater-back", new Vector2(3574.0f, 3230.0f), new Vector2(3598.0f, 3262.0f), 4.0f),   // B1610
                     ("world-city-mall-back", new Vector2(4070.0f, 3996.0f), new Vector2(4042.0f, 3966.0f), 4.0f),
+                    ("world-city-watertower", new Vector2(4092.0f, 3976.0f), new Vector2(4116.0f, 4016.0f), 9.0f),   // B1615
                     ("world-city-bank-front", new Vector2(3546.0f, 3318.0f), new Vector2(3524.0f, 3288.0f), 5.0f),   // B1608
                     ("world-city-tavern-front", new Vector2(3115.0f, 3123.0f), new Vector2(3132.0f, 3113.0f), 4.0f),
                     ("world-city-cityhall-front", new Vector2(3424.0f, 3464.0f), new Vector2(3450.0f, 3500.0f), 8.0f),   // B1607

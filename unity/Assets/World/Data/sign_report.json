@@ -3147,6 +3147,26 @@
    "turned": false,
    "blocked": false,
    "contrast": 10.58
+  },
+  {
+   "model": "LmWaterTower",
+   "text": "OLD WATER TOWER",
+   "ink": "g_black",
+   "back": "t_ashlar",
+   "hgt": 0.27,
+   "turned": false,
+   "blocked": false,
+   "contrast": 11.03
+  },
+  {
+   "model": "LmWaterTower",
+   "text": "PUMP HOUSE",
+   "ink": "g_gold",
+   "back": "t_green",
+   "hgt": 0.36,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.95
   }
  ]
 }
