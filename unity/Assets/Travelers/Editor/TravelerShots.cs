@@ -83,9 +83,11 @@ namespace Travelers.EditorTools
                     cam.transform.LookAt(hp);
                     render(cam, Path.Combine(dir, $"traveler-face-{k + 1}.png"));
                 }
+                // The race before the camp: a figure posed by the fire keeps its folded legs in the next still.
+                Race(cam, dir, render);
+                fh.gameObject.SetActive(true);
                 // The evening camp (TravelerCamp): a traveler off the horse, sitting on the bedroll by the fire.
                 Camp(fh, rng, mid, dir2, cam, dir, render);
-                Race(cam, dir, render);
                 Traveler.CheckDirections();
                 Debug.Log($"[Travelers] stills on the road from {a} to {b}");
             }
