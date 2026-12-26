@@ -49,7 +49,7 @@ namespace Jobs.EditorTools
                 coworker = ("Hannah", "Background_Female_Adult_09", "barn manager", 3f, -4f) },
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3073f, face = 0f,
                 kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f),
-                    ("HayStack", 7.5f, -14f, 0f), ("Planter", 2.5f, 4f, 0f), ("Planter", 2.5f, -4f, 0f), ("SignBoard", 3.2f, -2.2f, 0f), ("TrashCan", 4f, 10.5f, 0f),
+                    ("HayStack", 7.5f, -14f, 0f), ("Planter", 2.5f, 4f, 0f), ("Planter", 2.5f, -4f, 0f), ("TrashCan", 4f, 10.5f, 0f),
                     ("HitchRail", 6f, -2f, 0f), ("R:H_wicker_basket_02", 7.4f, -12.2f, 0f), ("FlowerPot", 2.2f, 1.2f, 0f), ("FlowerPot", 2.2f, -1.2f, 0f), ("RoadSignHorse", 5f, 4.5f, 0f) },
                 coworker = ("Theo", "Background_Male_Adult_11", "tours and pony rides", 3.5f, -5f) },
             new Site { id = "feed", name = "Ida's Horse Feed", x = 3308.5f, z = 3248.5f, face = 180f,
@@ -64,7 +64,7 @@ namespace Jobs.EditorTools
             new Site { id = "stadium", name = "City Stadium", x = 4046f, z = 3489f, face = 180f,      // the open corner left of the gate (B1586)
                 kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f),
                     ("R:H_wooden_crate_01", 12.6f, 15.4f, 0f), ("R:H_wooden_crate_01", 13.2f, 12.8f, 20f), ("Planter", 9f, 6f, 0f), ("Planter", 9f, 21f, 0f),
-                    ("SignBoard", 9.5f, 12f, 90f), ("StreetLamp", 8f, 16f, 0f),
+                    ("StreetLamp", 8f, 16f, 0f),
                     ("FairTent", 12f, 19.5f, 0f), ("Barrel", 10.6f, 16.8f, 0f), ("RoadSignHorse", 8.5f, 10.5f, 0f), ("HitchRail", 8f, 23f, 0f),
                     ("Bench", 9f, 25.5f, 90f), ("TrashCan", 9f, 23.8f, 0f), ("FlowerPot", 13.8f, 11.6f, 0f), ("FlowerPot", 13.8f, 22f, 0f), ("TreeGrate", 7f, 4f, 0f),
                     ("Banner0", 8.2f, 7.5f, 0f), ("Banner1", 8.2f, 13f, 0f), ("Banner0", 8.2f, 18.5f, 0f), ("Banner1", 8.2f, 21.5f, 0f), ("Banner0", 8.2f, 27f, 0f),
@@ -81,7 +81,7 @@ namespace Jobs.EditorTools
                     ("FlowerPot", 1.2f, 3.6f, 0f), ("FlowerPot", 1.2f, -10.4f, 0f), ("R:H_wooden_crate_01", 1.25f, -3.2f, 25f) } },
             new Site { id = "police", name = "Police Station", x = 3228f, z = 3408f, face = 180f,       // the forecourt, between the porch and the sidewalk (B1586)
                 kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f),
-                    ("R:Wheelbarrow", 4.6f, -6f, 30f), ("Barrel", 4.4f, 14f, 0f), ("SignBoard", 3.4f, -3f, 0f), ("Planter", 2.5f, 3f, 0f),
+                    ("R:Wheelbarrow", 4.6f, -6f, 30f), ("Barrel", 4.4f, 14f, 0f), ("Planter", 2.5f, 3f, 0f),
                     ("HitchRail", 5f, 2f, 0f), ("Barrel", 4.6f, 14.8f, 20f), ("Bench", 3f, -6f, 180f), ("StreetLamp", 3f, 7f, 0f), ("R:H_wooden_crate_01", 6.4f, -11.2f, 15f) },
                 coworker = ("Rivera", "Background_Police_Male_01", "mounted police", 3f, 5f) },
         };
