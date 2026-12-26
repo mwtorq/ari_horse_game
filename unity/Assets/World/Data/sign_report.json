@@ -1351,6 +1351,96 @@
    "contrast": 7.63
   },
   {
+   "model": "LM_PetCenter",
+   "text": "ADOPT",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.4,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "CATS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "CHECK UPS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "DOGS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "FIND A FRIEND",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "GROOMING",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "KITTENS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "PET ADOPTION CENTER",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.44,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "PUPPIES",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
    "model": "LM_PostOffice",
    "text": "INQUIRIES",
    "ink": "g_black",

@@ -17825,6 +17825,11 @@ def lm_markethall_in(m):
 
 
 
+sys.path.insert(0, HERE)
+import pet_center                                       # the Pet Adoption Center (B1718), in its own file
+pet_center.install(globals())
+
+
 def write_sign_report():
     """Data/sign_report.json (B1425): every line of landmark lettering with its ink, its board and their contrast."""
     sys.path.insert(0, HERE)
