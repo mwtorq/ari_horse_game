@@ -1,6 +1,6 @@
 # A Horse Chapter
 
-**A Horse Chapter** is a realistic 3D horse ranch game for **iPhone and iPad, and for Android phones and tablets**.
+**A Horse Chapter** is a realistic 3D horse ranch game for **iPhone and iPad, for Android phones and tablets, and for Windows PCs**.
 You leave a New York apartment to take over your great-grandmother Nina's rundown ranch.
 You repair it, care for and ride your horses, tame wild ones, buy and breed more, compete in shows and championships, earn coins in town, and explore a large world with a country town, neighbor farms, a city, a desert, a tundra and a hidden city under the sea.
 
@@ -9,9 +9,9 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
 
 - **Bundle ID:** `com.timberwilde.ahorsechapter`
 - **Engine:** Unity `6000.3.29f1`, Universal Render Pipeline (fallback: Godot 4)
-- **Distribution:** unsigned IPA for SideStore, built on GitHub-hosted macOS runners (there is no Mac in the loop), and an APK for Android to install by hand, built on Linux runners.
-  - Neither is published to a store.
-- **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
+- **Distribution:** unsigned IPA for SideStore, built on GitHub-hosted macOS runners (there is no Mac in the loop), an APK for Android to install by hand, and a zip for Windows to unpack and play, both built on Linux runners.
+  - None of them is published to a store.
+- **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
 Status as of December 26, 2026 (through PR 1320): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
@@ -800,6 +800,12 @@ The **Android** build of the same commit is on the same page as `AHorseChapter-d
 Download it on the phone or tablet, open it and allow the install ("install unknown apps" for the browser or files app).
 It needs a 64-bit ARM device.
 A new APK installs over the old one and keeps its saves; the notes' "Android APK" line names the run that built it.
+
+The **Windows** build of the same commit is on the same page as `AHorseChapter-dev-windows.zip`.
+Unpack the whole zip into a folder and open `AHorseChapter.exe`; there is nothing to install.
+The game is not signed, so Windows shows "Windows protected your PC" the first time: choose "More info", then "Run anyway".
+It needs 64-bit Windows 10 or 11 and a graphics card with DirectX 11.
+Saves are kept outside that folder, so a new build unpacked anywhere goes on with them.
 
 Feature-branch builds go to `unity-dev-preview`, and the world map branch goes to `unity-dev-world`.
 Use those only for testing a branch.
@@ -1647,6 +1653,15 @@ Use those only for testing a branch.
 - **iPhone, iPad and Android (B660):** the same game on all three, from one Unity project: the same world, features, look, controls and save format.
   - On Android the picture fills the whole screen, under a camera cut-out too, and the buttons and text keep clear of it, as they do around an iPhone's notch.
   - *(The Android build is new and still awaits its first check on a device.)*
+- **Windows PC (B1701):** the same game again, with the same world, features and saves, played with keyboard and mouse or a gamepad.
+  - W A S D walks, turns, steers and drives, Shift runs, Space jumps, and the right mouse button held down looks round (or the mouse always looks round, if you set it so).
+  - Every button on the main screen has a key of its own, shown on a small key cap at its corner, so new features work with the keyboard as soon as they have a button.
+  - Esc closes whatever is open or opens the Menu, Tab opens the three-dot list, M the map and B the Bag.
+  - On an open page the arrow keys go from button to button and Enter presses, and the mouse wheel scrolls lists and zooms the map.
+  - Xbox and PlayStation gamepads work for everything: the sticks move and look round, the buttons follow the caps on screen, and on a page the left stick moves the pointer.
+  - Settings, on the title screen and the three-dot list, has full screen or a window, the picture size, four steps of detail, the frame limit, look speed and direction, and the whole list of keys.
+  - Medium detail is the iPhone's picture; High and Ultra draw every pixel of the screen, with sharper and farther shadows and more detail at a distance.
+  - *(New, and still awaits its first check on a PC.)*
 - **Game font (B700):** every label, menu, button and phone screen, and the lettering on shop, road and street signs, barn signs, the farm stand, notice posters and the town clock, uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters.
   - It ships inside the app, so iPhone, iPad and Android show the same letters.
 - **Buttons (B702, B704):** every button, in the HUD, the three-dot menu, the bag, shops and every panel, is rounded, stitched saddle leather with cream Signika lettering, and turns darker while you press it.
@@ -1703,7 +1718,7 @@ The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md),
 | [`docs/changes/`](docs/changes/README.md) | Per-PR change files with backlog rows and design decisions, folded in after each merge |
 | `tools/docs/` | Scripts that keep the shared docs merge-friendly: one sentence per line, folding change files |
 | `concept-art-gallery/`, `media/` | Concept art the game is judged against |
-| `.github/workflows/` | One build workflow (`build.yml`) with the README check, the UI style check, the README counts check, the iOS build and the Android build as parallel jobs; `unity-cache-promote.yml` shares the `ongoing` build cache with thread branches; `build-ios-ipa.yml` builds the legacy app |
+| `.github/workflows/` | One build workflow (`build.yml`) with the README check, the UI style check, the README counts check, the iOS, Android and Windows builds as parallel jobs; `unity-cache-promote.yml` shares the `ongoing` build cache with thread branches; `build-ios-ipa.yml` builds the legacy app |
 | `HorseGame/` | **Legacy** Swift/SceneKit app (old bundle ID `com.timberwilde.horse_game`). Kept for reference. |
 | `web-3d-game/` | **Legacy** Three.js prototype. Reference only; never published. |
 | `accounts-api/` | Scaffold for cross-device accounts and cloud saves (not yet wired to the Unity game) |
@@ -1723,15 +1738,17 @@ Its jobs run side by side, and each shows as its own check:
    - The same job checks that README.md and the design decisions keep one sentence per line, and that each PR's change files in `docs/changes/` fold cleanly (B812).
 4. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
 5. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
-6. **Fold doc changes** (seconds, Linux, after each merge into `ongoing`, B812): moves the backlog rows and design decisions from the merged PRs' change files in [`docs/changes/`](docs/changes/README.md) into `docs/request-backlog.md` and `docs/design-decisions.md`, deletes the change files and pushes one `[skip ci]` commit, so feature PRs never edit the same lines of those files.
+6. **Windows PC** (Linux only, B1701): generates the same scene and zips a 64-bit Windows game.
+   - It starts from the iOS build's import cache and saves none of its own, because the caches already fill GitHub's limit.
+7. **Fold doc changes** (seconds, Linux, after each merge into `ongoing`, B812): moves the backlog rows and design decisions from the merged PRs' change files in [`docs/changes/`](docs/changes/README.md) into `docs/request-backlog.md` and `docs/design-decisions.md`, deletes the change files and pushes one `[skip ci]` commit, so feature PRs never edit the same lines of those files.
 
-The iOS and Android jobs run only when a push changes `unity/**` (or the workflow itself).
-Builds of `ongoing` put the IPA (`AHorseChapter-dev-unsigned.ipa`) and the APK (`AHorseChapter-dev.apk`) on `unity-dev-latest`; the release title lists the PRs in the build.
+The iOS, Android and Windows jobs run only when a push changes `unity/**` (or the workflow itself).
+Builds of `ongoing` put the IPA (`AHorseChapter-dev-unsigned.ipa`), the APK (`AHorseChapter-dev.apk`) and the Windows zip (`AHorseChapter-dev-windows.zip`) on `unity-dev-latest`; the release title lists the PRs in the build.
 
 There are two kinds of run:
-- **Check builds** (pushes to feature branches): Linux only, to compile, export and render stills; no IPA and no APK.
+- **Check builds** (pushes to feature branches): Linux only, to compile, export and render stills; no IPA, no APK and no Windows zip.
   - About 20 minutes with all stills.
-  - Add `[ipa]` or `[apk]` to the head commit only when a preview IPA or APK (`unity-dev-preview`) is really needed.
+  - Add `[ipa]`, `[apk]` or `[pc]` to the head commit only when a preview IPA, APK or Windows zip (`unity-dev-preview`) is really needed.
 - **Download builds** (`ongoing`): always make the IPA and the APK and render no stills.
   - About 24 to 31 minutes for the IPA (for example run [51378984628](https://github.com/mwtorq/ari_horse_game/actions/runs/51378984628), 24 minutes) and about 35 minutes for the APK.
 

@@ -12,7 +12,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 ## What we are building
 
 - **A Horse Chapter** (also the app's display name;
-  the user retired "Horse Game" on Dec 19, 2026, so call it A Horse Chapter everywhere): a native **3D game for iPhone and iPad, and for Android phones and tablets** (the Android copy, from Dec 23, 2026, is the same game from the same Unity project),
+  the user retired "Horse Game" on Dec 19, 2026, so call it A Horse Chapter everywhere): a native **3D game for iPhone and iPad, and for Android phones and tablets** (the Android copy, from Dec 23, 2026, is the same game from the same Unity project; so is the Windows PC version, from Dec 26, 2026),
   character and horse driven.
   Ride, care, show, race, plus quests.
   Full scope is the 42-point design plus the request backlog; **100% feature parity**, never a cut-down demo.
@@ -67,6 +67,12 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
     Builds of `ongoing` always make the APK and put it beside the IPA on `unity-dev-latest` (`AHorseChapter-dev.apk`); on a thread branch add `[apk]` to the head commit only when a preview APK is really needed.
     It runs on Linux beside the iOS build and does not count against the one-IPA rule.
   - Don't change the APK's signing key (derived in CI from the `UNITY_LICENSE` secret by `unity/Tools/ci/android_signing_key.py`): with a different key a new APK will not install over the old one, and removing the old one removes its saves.
+- **The Windows PC version is the same game too** (user, Dec 26, 2026, B1701: "could we add a port to pc?", "start it!").
+  The keyboard, mouse and gamepad code is in `unity/Assets/Pc`, switched on by `PcPlay.PcInput.On`.
+  - Draw every button with `RanchHud.Button` or `RanchHud.RepeatButton` and it gets a key, a gamepad button and a key cap by itself; put action buttons in `RanchHud.ActionSlot` places so their keys stay the same.
+  - A control that reads `Input.touches` or fingers directly (a drag, a pinch) needs its mouse and `PcInput` match in the same PR; type names with `PcPlay.PcTextBox` where a phone opens its keyboard.
+  - The build is the `windows` job of `build.yml`: builds of `ongoing` put `AHorseChapter-dev-windows.zip` on `unity-dev-latest`; on a thread branch add `[pc]` to the head commit only when it is really needed.
+    Never published to a store, and it does not count against the one-IPA rule.
 - **One build workflow** (user ask, Dec 23, 2026, B670): [`.github/workflows/build.yml`](.github/workflows/build.yml) runs the README check, the iOS build (Linux export, then the macOS IPA) and the Android APK as parallel jobs, each its own check, in one run per push or PR.
   Don't add separate workflows for these again.
 - **Actions minutes are precious** (macOS bills 10x Linux on a private repo):
