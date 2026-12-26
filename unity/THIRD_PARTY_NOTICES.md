@@ -27,7 +27,7 @@ Changes made: only the SUV kept, repainted sage green, textures resized, wheels 
 
 ## People (riders, townsfolk, background people)
 
-See [`Assets/People/LICENSES.md`](Assets/People/LICENSES.md): MakeHuman assets are CC0 and Microsoft Rocketbox avatars are MIT. The player's jog and run come from Carnegie Mellon University motion capture (free for any use): the data used in this project was obtained from mocap.cs.cmu.edu; the database was created with funding from NSF EIA-0196217.
+See [`Assets/People/LICENSES.md`](Assets/People/LICENSES.md): MakeHuman assets are CC0 and Microsoft Rocketbox avatars are MIT. The player's jog, run and swim stroke come from Carnegie Mellon University motion capture (free for any use): the data used in this project was obtained from mocap.cs.cmu.edu; the database was created with funding from NSF EIA-0196217.
 
 ## Akhal-Teke horse — CC BY 4.0 (credit required)
 

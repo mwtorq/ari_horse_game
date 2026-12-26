@@ -611,9 +611,9 @@ def export_ridge(G):
         rough = name.startswith(("StandingStone", "AltarStone"))
         if rough:
             soften(ob, angle=55.0)
-        elif name.startswith("VineRow"):
+        elif name.startswith(("VineRow", "GrapeBunch")):
             soften(ob, angle=70.0)
-        export(ob if isinstance(ob, list) else [ob], name, smooth=rough or name.startswith("VineRow"))
+        export(ob if isinstance(ob, list) else [ob], name, smooth=rough or name.startswith(("VineRow", "GrapeBunch")))
     path = os.path.join(DATA, "colliders.json")
     old = json.load(open(path))["models"] if os.path.exists(path) else []
     built = {b["m"] for b in boxes}

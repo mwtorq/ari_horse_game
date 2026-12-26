@@ -34,7 +34,7 @@ EXTRA = {
     '# snack bar counter': ([(-2.0, 0.95), (2.0, 0.95)], 0, None),                                      # city pool
     '# the ticket shelf and a till': ([(0.0, -0.7)], 180, None, -0.72),      # on the hut floor, not the shelf                                        # carousel hut
     'm.box("t_wood_old", (CX, TY, 0.55), (CW, 1.4, 1.1))': ([(-3.4, 0.9), (1.1, 0.9)], 0, None),      # station ticket office (B1433)
-    '# newsstand': ([(1.9, -1.3)], 0, None),                                                            # station newsstand
+    '# newsstand': ([(0.0, -0.8)], 180, None),                                                          # station newsstand
     '# counter drum': ([(0.0, 1.35)], 180, None),                     # beside the drum, not in it                                                          # station information
     'm.box("t_white", (x1 - 0.6, -3.5, 0.55)': ([(0.0, 2.45)], -90, None),   # at its end (shelves right behind it)                              # hospital pharmacy
     '# till counter': ([(0.85, 0.0)], -90, "sx"),                                                         # mall shops

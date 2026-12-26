@@ -372,6 +372,7 @@ namespace World
         public static readonly (string name, float x, float z, float yaw)[] Fronts =   // public: the editor lodging placer reads it too
         {
             ("City Horse Market", 3047f, 2943f, 90f),
+            ("Old Quarry", 1694f, 3659f, 10f),                // the yard by the lane's end, looking over the pit to the face, not in the pit (B1679)
             ("Aurora Lookout", 3306f, -2496f, 9f),       // south of the tower, so you face it and the northern lights behind it (B1689)
             ("Mirror Lake", 48f, 2756f, -90f),               // the lane's end by the pier and benches, facing the water (B1678)
             (Ranch.CrossCountryLayout.Place, 1507f, -446f, Ranch.CrossCountryLayout.ArriveHeading),      // by the start box, not out in the middle (B1690)
