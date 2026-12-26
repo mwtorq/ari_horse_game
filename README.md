@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1340): in active development.
+Status as of December 26, 2026 (through PR 1343): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -1491,7 +1491,11 @@ Use those only for testing a branch.
 ### World
 - The Observation Tower in the city takes you up to see the whole world (B1520).
   - Take the elevator in its ticket hall to an open deck 212 meters up, walk all the way around behind a wall of clear glass 3 meters tall that nobody can jump over, and take the elevator down again.
-  - From up there the whole world lies in front of you in soft distance haze: the woods, roads, towns, mountains, the desert, the snow country and the sea, in the colors of the season.
+  - From up there the whole world lies in front of you, in the colors of the season: the woods, roads, towns, mountains, the desert, the snow country and the sea.
+  - The countryside shows in fine detail all the way out (B1731): every one of its more than 300,000 trees stands where it grows, with its shade on the ground;
+  - every road, path and field edge is sharp, the pastures have lush hollows and dry rises, and the light picks out each fold of the hills;
+  - farmhouses, barns, silos, fences and whole towns have their real shapes and colors.
+  - Only the farthest land fades into the haze of a clear day.
   - Rock bluffs in pale and dark bands, with ledges, buttresses and gullies, close the city in on the north and east, and pine woods climb the mountain to its north-west.
   - Boards on the rail name what lies that way, such as your ranch, the high peaks and the sea.
   - Four benches let you sit and look, and after dark the far windows are lit.
