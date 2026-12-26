@@ -2,7 +2,8 @@
 
 The free shirt model of the boy is a plain round-neck top, so his plaid shirts read as pajamas. This shapes a real
 shirt collar (a band round the neck with the leaf folded over it), a sewn strip down the front and its buttons, to lie
-on that model, and writes them to People/Data/boy_collar.json. RiderClothes.cs puts them on the rider when the people
+on that model, with cuffs, and the lapels, collar and shirt front of his coats (make_tailoring.py), and writes them to People/Data/boy_collar.json; and real buttons for the girl's shirts, whose model only
+had them painted on, to girl_buttons.json, with the lines of the V of her coats. RiderClothes.cs puts them on the rider when the people
 are built, moving with the nearest cloth of the shirt.
 
 Points are in meters in the figure's rest pose: x across, y toward the back, z up.
@@ -18,6 +19,9 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_tailoring as tailoring
+
 LIFT = 0.008            # RiderClothes.Shirts moves the shirt this far off the skin
 UV_PER_M = 0.585        # how much of the shirt's texture one meter of its cloth takes
 UV_AT = (0.0, 0.0)      # set by free_patch: a corner of the texture no other cloth uses
@@ -27,7 +31,10 @@ def world(o):
     return np.array([o.matrix_world @ v.co for v in o.data.vertices])
 
 
-def lifted_shirt(o):
+GIRL_DROP = 0.03        # and hangs the girl's hem this much lower, over the waistband
+
+
+def lifted_shirt(o, drop=0.0):
     """The shirt's points moved off the skin as RiderClothes does, and its triangles."""
     P = world(o)
     ids = {}
@@ -38,7 +45,8 @@ def lifted_shirt(o):
     for k in range(3):
         np.add.at(acc, w[T[:, k]], n)
     acc /= np.maximum(np.linalg.norm(acc, axis=1, keepdims=True), 1e-12)
-    return P + acc[w] * LIFT, T, w
+    low = np.clip((P[:, 2].min() + 0.09 - P[:, 2]) / 0.09, 0, 1)[:, None] if drop else np.zeros((len(P), 1))
+    return P + acc[w] * (LIFT + 0.004 * low) - np.array([0, 0, drop]) * low, T, w
 
 
 def neck_loop(P, T, w):
@@ -117,6 +125,63 @@ def ease(x):
     return x * x * (3 - 2 * x)
 
 
+def button(buttons, c, n, r=0.0056):
+    """Adds a round button with a raised rim at c, facing n."""
+    n = n / np.linalg.norm(n); a = np.cross(n, [0, 0, 1.0]); a /= np.linalg.norm(a); b = np.cross(a, n)
+    K = 14
+    rings = [(1, -0.0005), (1, 0.0013), (0.86, 0.0021), (0.7, 0.0015), (0.0, 0.0014)]
+    v = [c + n * h + r * s * (np.cos(q) * a + np.sin(q) * b) for s, h in rings for q in np.arange(K) * 2 * np.pi / K]
+    t = [x for i in range(len(rings) - 1) for k in range(K) for x in
+         ((i * K + k, i * K + (k + 1) % K, (i + 1) * K + k), (i * K + (k + 1) % K, (i + 1) * K + (k + 1) % K, (i + 1) * K + k))]
+    v, t = np.array(v), np.array(t)
+    f = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
+    if (f @ n).sum() < 0:
+        t = t[:, ::-1]
+    buttons.add(v, np.full((len(v), 2), 0.5), t)
+
+
+# The girl's shirt model has a collar and an open front of its own, but its buttons were only painted on. Where they
+# were, on the shirt's texture (u, v), top to bottom.
+GIRL_BUTTONS = [(0.1215, 0.2317), (0.1209, 0.2), (0.1226, 0.1708), (0.1226, 0.1386), (0.1242, 0.1071), (0.1244, 0.0744)]
+
+
+def girl(people):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=os.path.join(people, 'Art', 'Models', 'Rider_F.fbx'))
+    shirt = bpy.data.objects['Shirt_Button']
+    P, T, w = lifted_shirt(shirt, GIRL_DROP)
+    uvs = shirt.data.uv_layers[0].data
+    faces = [(f.loop_indices[0], f.loop_indices[k - 1], f.loop_indices[k]) for f in shirt.data.polygons for k in range(2, len(f.loop_indices))]
+    buttons = Mesh()
+    for u, v in GIRL_BUTTONS:
+        for loops, t in zip(faces, T):
+            a, b, c = (np.array(uvs[l].uv) for l in loops)
+            M = np.array([b - a, c - a]).T
+            if abs(np.linalg.det(M)) < 1e-12:
+                continue
+            x, y = np.linalg.solve(M, np.array([u, v]) - a)
+            if min(x, y, 1 - x - y) < 0:
+                continue
+            p, q, r = P[t]
+            n = np.cross(q - p, r - p); n /= np.linalg.norm(n)
+            button(buttons, p + x * (q - p) + y * (r - p), n if n[1] < 0 else -n, 0.0052)
+            break
+        else:
+            raise SystemExit(f'no cloth at {u}, {v}')
+    UV = np.zeros((len(P), 2))
+    for l in shirt.data.loops:
+        UV[l.vertex_index] = uvs[l.index].uv
+    cloth = BVHTree.FromPolygons([tuple(p) for p in P], T.tolist())
+    uv = lambda a, b: np.array([0.1 + a * UV_PER_M, 0.52 + b * UV_PER_M])      # her texture is empty there
+    trim, coat, coat_buttons = Mesh(), Mesh(), Mesh()
+    tailoring.cuffs(P, T, w, cloth, uv, trim, buttons, button)
+    sides, low, high = tailoring.coat(P, T, UV, 'F', cloth, uv, uv_at, coat, coat_buttons, button, 0.86)
+    # RiderClothes.cs cuts the white shirt in the V out of the game's own copy of her shirt, along these lines (x = a z + b).
+    vee = {'left': [float(k) for k in sides[-1]], 'right': [float(k) for k in sides[1]], 'low': float(low), 'high': float(high)}
+    out = {'trim': trim, 'buttons': buttons, 'coat': coat, 'coatButtons': coat_buttons}
+    return {**{k: tailoring.heights(m.out(), cloth) for k, m in out.items()}, 'vee': vee}
+
+
 def build(people):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.fbx(filepath=os.path.join(people, 'Art', 'Models', 'Rider_M.fbx'))
@@ -166,83 +231,86 @@ def build(people):
             p = loop[j] + up * tall[j] * s - out[j] * 0.006 * max(s, 0) + out[j] * 0.001
             band[i, j] = clear(p, skin, 0.005)
     G = band[::-1]
-    trim.sheet(G, np.array([[uv(arc[j], 0.02 + tall[j] * s) for j in range(N)] for s in rows[::-1]]), 0.0015)
+    G_band, U_band = G, np.array([[uv(arc[j], 0.02 + tall[j] * s) for j in range(N)] for s in rows[::-1]])
+    trim.sheet(G_band, U_band, 0.0015)
 
     # The leaf, folded over the band: 4.4 cm at the back, 6.8 cm to the two points in front.
-    gap = 0.010
-    inner = np.linspace(gap, arc[-1] - gap, N)
-    at = lambda A, t: np.stack([np.interp(t, arc, A[:, k]) for k in range(3)], 1)
-    top, dirs, low = at(band[-1], inner), at(out, inner), at(loop, inner)
-    dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
-    tang = np.gradient(low, axis=0); tang /= np.linalg.norm(tang, axis=1, keepdims=True)
-    d = np.minimum(inner, arc[-1] - inner)
-    point = np.exp(-(d - gap) / 0.035)                      # 1 at the two front ends
-    size = 0.044 + 0.024 * point
-    away = np.where(inner < arc[-1] / 2, 1, -1)
-    S = np.linspace(0, 1, 11)
-    leaf = np.zeros((len(S), N, 3))
-    for j in range(N):
-        fall = 0.0
-        for i, s in enumerate(S):
-            r = s * size[j]
-            bend = ease(r / 0.012)                          # rolls over in the first 12 mm
-            slope = 0.45 + 0.25 * (1 - point[j])            # how far out it leans while it falls
-            step = (S[1] * size[j]) if i else 0
-            fall += step * bend * 0.93
-            p = top[j] + up * (0.003 * np.sin(min(r / 0.012, 1) * np.pi) - fall) \
-                + dirs[j] * (0.004 * ease(r / 0.008) + r * slope) + tang[j] * away[j] * point[j] * r * 0.42
-            leaf[i, j] = p
-    for turn in range(6):                                   # the lower part comes to rest on the shirt; small steps even out
-        for i, s in enumerate(S):
-            for j in range(N):
-                p = clear(leaf[i, j], cloth, 0.0045)
-                h, n, _, _ = cloth.find_nearest(Vector(p), 0.08)
-                if h is not None:
-                    over = (Vector(p) - h).dot(n) - 0.0055
-                    p = p - np.array(n) * max(over, 0) * ease((s - 0.35) / 0.65)
-                leaf[i, j] = clear(p, skin, 0.006) if s < 0.4 else p
-        if turn < 5:
-            old = leaf.copy()
-            leaf[:, 1:-1] = (old[:, :-2] + 2 * old[:, 1:-1] + old[:, 2:]) / 4
-            old = leaf.copy()
-            leaf[1:-1] = (old[:-2] + 4 * old[1:-1] + old[2:]) / 6
-            for e, k in ((0, 1), (-1, -1)):                  # straight front edges, down to the points
-                want = leaf[0, e] + (leaf[-1, e] - leaf[0, e]) * S[:, None]
-                roll = ease((S - 0.25) / 0.3)[:, None]
-                leaf[:, e] = leaf[:, e] * (1 - 0.6 * roll) + want * 0.6 * roll
-                leaf[:, e + k] = (leaf[:, e] + leaf[:, e + 2 * k]) / 2
-    # The two points lie flat: each is a smooth patch between the fold, the front edge, the lower edge and the cloth beside it.
-    K = 7
-    for side in (leaf, leaf[:, ::-1]):
-        a, b = S[:, None, None], np.linspace(0, 1, K + 1)[None, :, None]
-        fold, beside = side[0, :K + 1].copy(), side[:, K].copy()
-        tip = side[-1, 0].copy()
-        edge, hem = side[0, 0] + (tip - side[0, 0]) * S[:, None], tip + (side[-1, K] - tip) * b[0]
-        edge = edge * 0.8 + side[:, 0] * 0.2
-        side[:, :K + 1] = ((1 - a) * fold[None] + a * hem[None] + (1 - b) * edge[:, None] + b * beside[:, None]
-                           - (1 - a) * (1 - b) * side[0, 0] - (1 - a) * b * side[0, K] - a * (1 - b) * tip - a * b * side[-1, K])
-        for i in range(4, len(S)):
-            low = 0.004 - min((Vector(side[i, j]) - h).dot(n) for j in range(K + 1) for h, n, _, _ in [cloth.find_nearest(Vector(side[i, j]), 0.08)])
-            for j in range(K + 1):                           # a row that meets the cloth steps out together, so it stays even
-                h, n, _, _ = cloth.find_nearest(Vector(side[i, j]), 0.08)
-                side[i, j] += np.array(n) * max(low, 0) * (1 - ease(j / K))
-    for _ in range(3):                                       # no step where the points meet the rest of the lower edge
-        for m in (slice(3, K + 6), slice(N - K - 6, N - 3)):
-            old = leaf[4:].copy()
-            leaf[4:, m] = (old[:, m.start - 1:m.stop - 1] + 2 * old[:, m] + old[:, m.start + 1:m.stop + 1]) / 4
-    # Clear of the shirt all along, pushed out evenly so the lower edge doesn't ripple.
-    soft = lambda A: (np.concatenate([A[:, :1], A[:, :-1]], 1) + 2 * A + np.concatenate([A[:, 1:], A[:, -1:]], 1)) / 4
-    for _ in range(4):
-        short, way = np.zeros((len(S), N, 1)), np.zeros((len(S), N, 3))
-        for i in range(4, len(S)):
-            for j in range(N):
-                h, n, _, _ = cloth.find_nearest(Vector(leaf[i, j]), 0.08)
-                short[i, j], way[i, j] = max(0.004 - (Vector(leaf[i, j]) - h).dot(n), 0), n
-        wide = np.max([np.pad(short, ((0, 0), (3, 3), (0, 0)))[:, 3 + k:3 + k + N] for k in range(-3, 4)], 0)
+    def fold(mesh, gap, back, tip, drop, lift=0.0):
+        inner = np.linspace(gap, arc[-1] - gap, N)
+        at = lambda A, t: np.stack([np.interp(t, arc, A[:, k]) for k in range(3)], 1)
+        top, dirs, low = at(band[-1], inner) - up * drop, at(out, inner), at(loop, inner)
+        dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
+        tang = np.gradient(low, axis=0); tang /= np.linalg.norm(tang, axis=1, keepdims=True)
+        d = np.minimum(inner, arc[-1] - inner)
+        point = np.exp(-(d - gap) / 0.035)                      # 1 at the two front ends
+        size = back + (tip - back) * point
+        away = np.where(inner < arc[-1] / 2, 1, -1)
+        S = np.linspace(0, 1, 11)
+        leaf = np.zeros((len(S), N, 3))
+        for j in range(N):
+            fall = 0.0
+            for i, s in enumerate(S):
+                r = s * size[j]
+                bend = ease(r / 0.012)                          # rolls over in the first 12 mm
+                slope = 0.45 + 0.25 * (1 - point[j])            # how far out it leans while it falls
+                step = (S[1] * size[j]) if i else 0
+                fall += step * bend * 0.93
+                p = top[j] + up * (0.003 * np.sin(min(r / 0.012, 1) * np.pi) - fall) \
+                    + dirs[j] * (lift + 0.004 * ease(r / 0.008) + r * slope) + tang[j] * away[j] * point[j] * r * 0.42
+                leaf[i, j] = p
+        for turn in range(6):                                   # the lower part comes to rest on the shirt; small steps even out
+            for i, s in enumerate(S):
+                for j in range(N):
+                    p = clear(leaf[i, j], cloth, 0.0045 + lift)
+                    h, n, _, _ = cloth.find_nearest(Vector(p), 0.08)
+                    if h is not None:
+                        over = (Vector(p) - h).dot(n) - 0.0055 - lift
+                        p = p - np.array(n) * max(over, 0) * ease((s - 0.35) / 0.65)
+                    leaf[i, j] = clear(p, skin, 0.006) if s < 0.4 else p
+            if turn < 5:
+                old = leaf.copy()
+                leaf[:, 1:-1] = (old[:, :-2] + 2 * old[:, 1:-1] + old[:, 2:]) / 4
+                old = leaf.copy()
+                leaf[1:-1] = (old[:-2] + 4 * old[1:-1] + old[2:]) / 6
+                for e, k in ((0, 1), (-1, -1)):                  # straight front edges, down to the points
+                    want = leaf[0, e] + (leaf[-1, e] - leaf[0, e]) * S[:, None]
+                    roll = ease((S - 0.25) / 0.3)[:, None]
+                    leaf[:, e] = leaf[:, e] * (1 - 0.6 * roll) + want * 0.6 * roll
+                    leaf[:, e + k] = (leaf[:, e] + leaf[:, e + 2 * k]) / 2
+        # The two points lie flat: each is a smooth patch between the fold, the front edge, the lower edge and the cloth beside it.
+        K = 7
+        for side in (leaf, leaf[:, ::-1]):
+            a, b = S[:, None, None], np.linspace(0, 1, K + 1)[None, :, None]
+            fold, beside = side[0, :K + 1].copy(), side[:, K].copy()
+            corner_ = side[-1, 0].copy()
+            edge, hem = side[0, 0] + (corner_ - side[0, 0]) * S[:, None], corner_ + (side[-1, K] - corner_) * b[0]
+            edge = edge * 0.8 + side[:, 0] * 0.2
+            side[:, :K + 1] = ((1 - a) * fold[None] + a * hem[None] + (1 - b) * edge[:, None] + b * beside[:, None]
+                               - (1 - a) * (1 - b) * side[0, 0] - (1 - a) * b * side[0, K] - a * (1 - b) * corner_ - a * b * side[-1, K])
+            for i in range(4, len(S)):
+                low = 0.004 + lift - min((Vector(side[i, j]) - h).dot(n) for j in range(K + 1) for h, n, _, _ in [cloth.find_nearest(Vector(side[i, j]), 0.08)])
+                for j in range(K + 1):                           # a row that meets the cloth steps out together, so it stays even
+                    h, n, _, _ = cloth.find_nearest(Vector(side[i, j]), 0.08)
+                    side[i, j] += np.array(n) * max(low, 0) * (1 - ease(j / K))
+        for _ in range(3):                                       # no step where the points meet the rest of the lower edge
+            for m in (slice(3, K + 6), slice(N - K - 6, N - 3)):
+                old = leaf[4:].copy()
+                leaf[4:, m] = (old[:, m.start - 1:m.stop - 1] + 2 * old[:, m] + old[:, m.start + 1:m.stop + 1]) / 4
+        # Clear of the shirt all along, pushed out evenly so the lower edge doesn't ripple.
+        soft = lambda A: (np.concatenate([A[:, :1], A[:, :-1]], 1) + 2 * A + np.concatenate([A[:, 1:], A[:, -1:]], 1)) / 4
         for _ in range(4):
-            wide, way = soft(wide), soft(way)
-        leaf += wide * way / np.maximum(np.linalg.norm(way, axis=2, keepdims=True), 1e-9)
-    trim.sheet(leaf[:, ::-1], np.array([[uv(inner[j], 0.045 + s * size[j]) for j in range(N)][::-1] for s in S]), 0.0018)
+            short, way = np.zeros((len(S), N, 1)), np.zeros((len(S), N, 3))
+            for i in range(4, len(S)):
+                for j in range(N):
+                    h, n, _, _ = cloth.find_nearest(Vector(leaf[i, j]), 0.08)
+                    short[i, j], way[i, j] = max(0.004 + lift - (Vector(leaf[i, j]) - h).dot(n), 0), n
+            wide = np.max([np.pad(short, ((0, 0), (3, 3), (0, 0)))[:, 3 + k:3 + k + N] for k in range(-3, 4)], 0)
+            for _ in range(4):
+                wide, way = soft(wide), soft(way)
+            leaf += wide * way / np.maximum(np.linalg.norm(way, axis=2, keepdims=True), 1e-9)
+        mesh.sheet(leaf[:, ::-1], np.array([[uv(inner[j], 0.045 + s * size[j]) for j in range(N)][::-1] for s in S]), 0.0018)
+
+    fold(trim, 0.010, 0.044, 0.068, 0.0)
 
     # The front strip, 3.4 cm wide from under the band to the hem, 2 mm proud of the cloth.
     lowest = P[:, 2].min()
@@ -267,27 +335,25 @@ def build(people):
     buttons = Mesh()
     zs = np.array([z for z, _ in hits]); ys = G[:, C // 2]
 
-    def button(c, n, r=0.0056):
-        n = n / np.linalg.norm(n); a = np.cross(n, [0, 0, 1.0]); a /= np.linalg.norm(a); b = np.cross(a, n)
-        K = 14
-        rings = [(1, -0.0005), (1, 0.0013), (0.86, 0.0021), (0.7, 0.0015), (0.0, 0.0014)]
-        v = [c + n * h + r * s * (np.cos(q) * a + np.sin(q) * b) for s, h in rings for q in np.arange(K) * 2 * np.pi / K]
-        t = [x for i in range(len(rings) - 1) for k in range(K) for x in
-             ((i * K + k, i * K + (k + 1) % K, (i + 1) * K + k), (i * K + (k + 1) % K, (i + 1) * K + (k + 1) % K, (i + 1) * K + k))]
-        v, t = np.array(v), np.array(t)
-        f = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
-        if (f @ n).sum() < 0:
-            t = t[:, ::-1]
-        buttons.add(v, np.full((len(v), 2), 0.5), t)
-
     for z in np.arange(zs[0] - 0.05, lowest + 0.05, -0.085):
         c = np.array([np.interp(-z, -zs, ys[:, k]) for k in range(3)])
         e = np.array([np.interp(-z + 0.02, -zs, ys[:, k]) for k in range(3)]) - np.array([np.interp(-z - 0.02, -zs, ys[:, k]) for k in range(3)])
         n = np.cross(e, [1.0, 0, 0]); n = n if n[1] < 0 else -n
-        button(c, n)
+        button(buttons, c, n)
     b = (band[2, 0] + band[3, 0]) / 2
-    button(b + [0, -0.0005, 0], np.array([0, -1.0, 0.15]), 0.005)
-    return {'trim': trim.out(), 'buttons': buttons.out()}
+    button(buttons, b + [0, -0.0005, 0], np.array([0, -1.0, 0.15]), 0.005)
+    tailoring.cuffs(P, T, w, cloth, uv, trim, buttons, button)
+
+    # His coats: lapels, a collar, and the white shirt under it: its collar, front and buttons.
+    coat, coat_shirt, coat_buttons = Mesh(), Mesh(), Mesh()
+    sides, low, _ = tailoring.coat(P, T, UV, 'M', cloth, uv, uv_at, coat, coat_buttons, button, 0.98, 0.003, -0.008)
+    start = min(arc[j] for j in range(N) if loop[j, 0] > 0.042)
+    fold(coat, start, 0.048, 0.066, 0.010, 0.002)
+    coat_shirt.sheet(G_band, U_band, 0.0015)
+    fold(coat_shirt, 0.010, 0.018, 0.056, 0.0)
+    tailoring.shirt_front(cloth, sides, low, loop[0, 2], coat_shirt, coat_shirt, button)
+    button(coat_shirt, b + [0, -0.0005, 0], np.array([0, -1.0, 0.15]), 0.005)
+    return {'trim': trim.out(), 'buttons': buttons.out(), 'coat': coat.out(), 'coatShirt': coat_shirt.out(), 'coatButtons': coat_buttons.out()}
 
 
 def uv_at(P, UV, tri, p):
@@ -314,7 +380,7 @@ def free_patch(people):
 
 if __name__ == '__main__':
     people = sys.argv[1]
-    data = build(people)
-    with open(os.path.join(people, 'Data', 'boy_collar.json'), 'w') as f:
-        json.dump(data, f, separators=(',', ':'))
-    print({k: (len(v['v']) // 3, len(v['t']) // 3) for k, v in data.items()})
+    for name, data in (('boy_collar', build(people)), ('girl_buttons', girl(people))):
+        with open(os.path.join(people, 'Data', name + '.json'), 'w') as f:
+            json.dump(data, f, separators=(',', ':'))
+        print(name, {k: (len(v['v']) // 3, len(v['t']) // 3) for k, v in data.items() if k != 'vee'})

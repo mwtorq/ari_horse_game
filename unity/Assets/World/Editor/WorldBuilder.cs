@@ -513,6 +513,20 @@ namespace World.EditorTools
         static float[] treeData;
         static WorldGrass grassGrower;
 
+        [Serializable] class PlateAt { public string m; public float x, z; }
+        [Serializable] class PlateFile { public PlateAt[] props; }
+
+        /// <summary>The centers of the city's street plates, so the parks' grass doesn't grow through the road.</summary>
+        static Vector2[] StreetPlates()
+        {
+            string json = Path.GetFullPath(Data + "/props.json");
+            if (!File.Exists(json)) return new Vector2[0];
+            var plates = JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props
+                .Where(p => p.m == "CityBlock").Select(p => new Vector2(p.x, p.z)).ToArray();
+            Debug.Log($"[World] grass kept off {plates.Length} street plates");
+            return plates;
+        }
+
         static WorldGrass AddGrass(Transform holder)
         {
             var g = holder.gameObject.AddComponent<WorldGrass>();
@@ -520,6 +534,7 @@ namespace World.EditorTools
             g.prototypes = names.Select(n => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Ranch/Generated/Prefabs/{n}.prefab"))
                 .Where(p => p != null).ToArray();
             g.sizes = new[] { new Vector4(0.85f, 1.35f, 0.7f, 1.25f), new Vector4(0.8f, 1.3f, 0.65f, 1.2f), new Vector4(0.8f, 1.2f, 0.75f, 1.15f) };
+            g.streetPlates = StreetPlates();
             if (g.prototypes.Length < names.Length) Debug.LogWarning("[World] ranch grass prefabs missing; found " + g.prototypes.Length);
             return g;
         }
@@ -1110,6 +1125,18 @@ namespace World.EditorTools
                     ("world-lm-inside-museum-arch", new Vector2(3817.0f, 3570.0f), new Vector2(3808.0f, 3570.0f), 3.6f),   // B1452: into the gallery arch
                     ("world-lm-inside-museum-wall", new Vector2(3813.5f, 3580.5f), new Vector2(3812.2f, 3569.0f), 3.6f),   // the gallery wall, arch and fossil slab
                     ("world-lm-inside-department-store", new Vector2(3598.0f, 3146.5f), new Vector2(3598.0f, 3136.5f), 1.9f),
+                    ("world-lm-inside-science-exhibits", new Vector2(4177.5f, 3727.5f), new Vector2(4190.0f, 3732.0f), 1.8f),   // B1645
+                    ("world-lm-inside-science-dome", new Vector2(4187.0f, 3703.5f), new Vector2(4190.0f, 3714.0f), 1.8f),
+                    ("world-lm-inside-concert", new Vector2(3742.6f, 3405.8f), new Vector2(3740.0f, 3408.2f), 2.3f),   // B1646
+                    ("world-lm-inside-university-fire", new Vector2(3758.0f, 4017.0f), new Vector2(3746.0f, 4024.5f), 2.0f),   // B1649
+                    ("world-lm-inside-university-dais", new Vector2(3792.0f, 4015.5f), new Vector2(3798.0f, 4029.0f), 2.2f),
+                    ("world-lm-inside-hospital-lobby", new Vector2(3738.0f, 2993.0f), new Vector2(3729.0f, 2980.0f), 1.8f),   // B1650
+                    ("world-lm-inside-hospital-exam", new Vector2(3729.5f, 2970.9f), new Vector2(3733.0f, 2966.0f), 1.8f),
+                    ("world-lm-inside-store-clothes", new Vector2(3604.0f, 3145.0f), new Vector2(3613.0f, 3139.0f), 1.7f),   // B1643
+                    ("world-lm-inside-store-shoes", new Vector2(3606.0f, 3125.0f), new Vector2(3618.0f, 3117.0f), 1.8f),
+                    ("world-lm-inside-observatory", new Vector2(2787.5f, 4081.0f), new Vector2(2783.0f, 4092.0f), 3.0f),   // B1644
+                    ("world-lm-inside-observatory-gallery", new Vector2(2791.0f, 4081.5f), new Vector2(2795.5f, 4092.0f), 2.8f),
+                    ("world-lm-inside-observatory-planetarium", new Vector2(2776.0f, 4082.0f), new Vector2(2773.0f, 4090.0f), 2.8f),
                     ("world-lm-inside-aquarium", new Vector2(3968.0f, 3716.5f), new Vector2(3968.0f, 3726.5f), 3.5f),
                     ("world-lm-inside-liberty-lobby", new Vector2(3374.0f, 3366.5f), new Vector2(3374.0f, 3356.5f), 1.9f),
                     ("world-lm-inside-sports-center", new Vector2(4244.0f, 3061.0f), new Vector2(4262.0f, 3061.0f), 6.2f),
@@ -1684,8 +1711,15 @@ namespace World.EditorTools
                 if (!roofed) return false;
                 roofedAnywhere = true;
                 int walls = 0;
+                // A wall fills the view to that side: two of three rays 24 degrees apart in all must meet it. One ray each way
+                // also met porch posts, and Trapper's Cabin passed from between them with its doorway closed (B1642).
                 foreach (var dir in new[] { fwd, -fwd, side, -side })
-                    if (Physics.Raycast(p, dir, out RaycastHit w, 80f, ~0, QueryTriggerInteraction.Ignore) && own.Contains(w.collider)) walls++;
+                {
+                    int met = 0;
+                    for (int turn = -1; turn <= 1; turn++)
+                        if (Physics.Raycast(p, Quaternion.Euler(0f, 12f * turn, 0f) * dir, out RaycastHit w, 80f, ~0, QueryTriggerInteraction.Ignore) && own.Contains(w.collider)) met++;
+                    if (met >= 2) walls++;
+                }
                 return walls >= 3;
             }
 

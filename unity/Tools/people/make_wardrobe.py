@@ -9,7 +9,7 @@ only. Run it again after make_textures.py and make_unity_data.py, which rewrite 
 
 Folds and seams come from the garment itself: the MakeHuman ambient occlusion map for the button top
 (female_elegantsuit01, male_casualsuit02 from makehuman_system_assets, CC0), and the riders' own textures
-divided by the tint make_textures.py gave them for the tee, sweater, jods and boots. A fine procedural weave
+divided by the tint make_textures.py gave them for the sweater, jods and boots, and make_tee.py's shading for the tee. A fine procedural weave
 (wool, twill or denim) gives the cloth a surface at arm's length. Never a flat color.
 """
 import json, os, sys
@@ -23,7 +23,7 @@ SIZE = 1024
 rng = np.random.default_rng(7)
 
 # The tints make_textures.py used, to recover each garment's shading from the game texture.
-TINT = {'Shirt_HorseTee': [0.93, 0.91, 0.86], 'Shirt_HorseSweater': [0.6, 0.47, 0.33], 'Pants_Jods': [0.8, 0.69, 0.5],
+TINT = {'Shirt_HorseSweater': [0.6, 0.47, 0.33], 'Pants_Jods': [0.8, 0.69, 0.5],
         'Shoes_Western': [0.45, 0.27, 0.14]}
 BUTTON_SRC = {'F': 'clothes/female_elegantsuit01/female_elegantsuit01', 'M': 'clothes/male_casualsuit02/male_casualsuit02'}
 
@@ -40,6 +40,11 @@ def recovered(tag, name):
     g = (a / t[None, None]).mean(-1)
     m = g[g > 0.05].mean()
     return np.clip(g / m, 0, 1.6)
+
+
+def tee_shading(tag):
+    """The tee's ribbed neck, hems, seams and folds (make_tee.py)."""
+    return np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', f'tee_{tag}.png')), np.float32) / 204
 
 
 def button_shading(tag):
@@ -98,27 +103,10 @@ def with_boot_detail(tag, shading):
     return shading * (1 - 0.6 * data_mask(f'boot_sole_{tag}.png')) * (1 - 0.15 * data_mask(f'boot_seam_{tag}.png'))
 
 
-def coat_parts(tag):
-    """The tailoring of a show coat or blazer on the button top (coat_mask.py): the lapels' V opening, the sewn
-    lapel edges and front closure, and two buttons."""
-    return (data_mask(f'coat_open_{tag}.png'), data_mask(f'coat_lines_{tag}.png'), data_mask(f'coat_buttons_{tag}.png'),
-            data_mask(f'coat_lapel_{tag}.png'))
-
-
-def coat_color(tag, shading, col):
-    """A colored show coat: the coat cloth, its sewn edges and buttons a shade darker, and the white show shirt
-    in the V of the lapels."""
-    o, l, b, f = coat_parts(tag)
-    c = np.array(col, np.float32)[None, None]
-    cloth = c * ((1 - 0.55 * l) * (1 + 0.12 * f))[..., None] * (1 - b)[..., None] + 0.08 * b[..., None]
-    shirt = np.array([0.9, 0.9, 0.88], np.float32)[None, None]
-    return (cloth * (1 - o)[..., None] + shirt * o[..., None]) * shading[..., None]
-
-
-def coat_neutral(tag, shading):
-    """The same tailoring for the tinted city coats: edges and buttons darker, the V in the shadow of the lapels."""
-    o, l, b, f = coat_parts(tag)
-    return shading * (1 - 0.55 * l) * (1 + 0.12 * f) * (1 - 0.75 * b) * (1 - 0.3 * o)
+def coat_color(shading, col):
+    """A colored show coat: only its cloth. The lapels, front edge, buttons and the shirt in the V are sewn on
+    (make_tailoring.py); painted ones showed beside them."""
+    return shading[..., None] * np.array(col, np.float32)[None, None]
 
 
 def with_knees(tag, shading):
@@ -255,12 +243,13 @@ made = 0
 for tag, looks in (('F', LOOKS), ('M', LOOKS)):
     model = f'Rider_{tag}'
     P = f'Rider{tag}_'
-    shade = {'button': button_shading(tag), 'tee': recovered(tag, 'Shirt_HorseTee'),
+    shade = {'button': button_shading(tag), 'tee': tee_shading(tag),
              'sweater': recovered(tag, 'Shirt_HorseSweater'), 'jods': with_knees(tag, recovered(tag, 'Pants_Jods')),
              'boots': with_boot_detail(tag, recovered(tag, 'Shoes_Western'))}
     jeans = np.asarray(load(os.path.join(TEX, f'{P}Pants_Jeans_col.jpg')), np.float32) / 255
     normals = {'button': f'{P}Shirt_Button_nor.png', 'jeans': f'{P}Pants_Jeans_nor.png'}
-    for part in ('tee', 'sweater', 'jods', 'boots'):
+    normals['tee'] = f'{P}Neutral_Tee_nor.png'        # from make_tee.py
+    for part in ('sweater', 'jods', 'boots'):
         normals[part] = fold_normal(tag, part, shade[part], f'{P}Neutral_{part.capitalize()}_nor.png')
     mats = man['materials'][model]
     r = man['riders'][model]
@@ -272,7 +261,7 @@ for tag, looks in (('F', LOOKS), ('M', LOOKS)):
             g = g / g[g > 0.05].mean()
             arr = np.clip(g, 0, 1.8)[..., None] * np.array(col)[None, None] * weave('twill', 0.05)[..., None]
         elif kind == 'wool' and part == 'button':
-            arr = coat_color(tag, shade[part] * weave('wool', 0.03), col)
+            arr = coat_color(shade[part] * weave('wool', 0.03), col)
         elif kind == 'plaid':
             arr = plaid(col, 22 if tag == 'F' else 34) * (shade[part] * weave('twill', 0.04))[..., None]
         else:
@@ -304,12 +293,12 @@ STALE = {'M_Shirt_CharcoalSweater', 'M_Shirt_BurgundyShowCoat', 'M_Pants_TanBree
 for tag in ('F', 'M'):
     model = f'Rider_{tag}'
     P = f'Rider{tag}_'
-    shade = {'button': button_shading(tag), 'tee': recovered(tag, 'Shirt_HorseTee'),
+    shade = {'button': button_shading(tag), 'tee': tee_shading(tag),
              'sweater': recovered(tag, 'Shirt_HorseSweater'), 'jods': with_knees(tag, recovered(tag, 'Pants_Jods')),
              'boots': with_boot_detail(tag, recovered(tag, 'Shoes_Western'))}
     g = (np.asarray(load(os.path.join(TEX, f'{P}Pants_Jeans_col.jpg')), np.float32) / 255).mean(-1)
     shade['jeans'] = np.clip(g / g[g > 0.05].mean(), 0, 1.6)
-    shade['coat'] = coat_neutral(tag, shade['button'])
+    shade['coat'] = shade['button']
     normals = {'button': f'{P}Shirt_Button_nor.png', 'jeans': f'{P}Pants_Jeans_nor.png'}
     for part in ('tee', 'sweater', 'jods', 'boots'):
         normals[part] = f'{P}Neutral_{part.capitalize()}_nor.png'
@@ -330,8 +319,8 @@ for tag in ('F', 'M'):
         tint = [round(c / NEUTRAL_GAIN, 4) for c in col] + [1]
         base = neutral[part]
         if oid.endswith('ShowCoat'):
-            # a show coat has the white show shirt in its V, which a tint can't keep white: its own small texture
-            base = save(coat_color(tag, shade['button'] * weave('wool', 0.03), col), f'{P}City_{oid[0].upper() + oid[1:]}_col.jpg')
+            # a show coat keeps a texture of its own
+            base = save(coat_color(shade['button'] * weave('wool', 0.03), col), f'{P}City_{oid[0].upper() + oid[1:]}_col.jpg')
             tint = [1, 1, 1, 1]; made += 1
         spec = {'base': base, 'smoothness': smooth, 'color': tint}
         if part in normals and os.path.exists(os.path.join(TEX, normals[part])): spec['normal'] = normals[part]

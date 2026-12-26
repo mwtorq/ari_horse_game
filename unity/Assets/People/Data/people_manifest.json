@@ -1677,7 +1677,8 @@
    },
    "M_Shirt_HorseTee": {
     "base": "RiderF_Shirt_HorseTee_col.jpg",
-    "smoothness": 0.15
+    "smoothness": 0.15,
+    "normal": "RiderF_Neutral_Tee_nor.png"
    },
    "M_Shirt_HorseSweater": {
     "base": "RiderF_Shirt_HorseSweater_col.jpg",
@@ -2386,7 +2387,8 @@
    },
    "M_Shirt_HorseTee": {
     "base": "RiderM_Shirt_HorseTee_col.jpg",
-    "smoothness": 0.15
+    "smoothness": 0.15,
+    "normal": "RiderM_Neutral_Tee_nor.png"
    },
    "M_Shirt_HorseSweater": {
     "base": "RiderM_Shirt_HorseSweater_col.jpg",
