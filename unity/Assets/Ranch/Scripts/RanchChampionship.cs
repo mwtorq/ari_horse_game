@@ -334,6 +334,7 @@ namespace Ranch
 
         void OnGUI()
         {
+            GUI.depth = nearBoard ? -4 : 0;                   // an open panel is in front of the HUD, so nothing of it draws over the panel (B1431)
             if (RanchMap.IsOpen) return;
             if (title == null)
             {

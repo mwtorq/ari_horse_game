@@ -65,6 +65,12 @@ namespace Economy
         {
             if (ForYou.Contains(id)) return id == "apple" ? "Eat" : "Drink";
             if (Sets.Contains(id)) return Worn == id ? "Take off" : "Ride in it";
+            var grown = Plants.Grown(id);                  // garden crops (B1508): to a horse beside you, else to you
+            if (grown != null)
+            {
+                if (horse != null && grown.eat.Contains("h") && (!horse.wild || horse.Tamed)) return "Give to " + Name(horse);
+                return grown.eat.Contains("y") ? "Eat" : null;
+            }
             if (!HorseFood.Contains(id)) return null;
             if (horse == null) return null;
             return "Give to " + Name(horse);
@@ -113,6 +119,22 @@ namespace Economy
                 return "Pink lemonade: you have all your breath back.";
             }
             var h = HorseBy(p);
+            var grown = Plants.Grown(id);
+            if (grown != null)
+            {
+                bool toHorse = h != null && grown.eat.Contains("h") && (!h.wild || h.Tamed);
+                if (!toHorse && !grown.eat.Contains("y")) return "Stand beside your horse to give it this.";
+                RanchWallet.Add(id, -1);
+                if (toHorse)
+                {
+                    if (p != null) p.Did("treat");
+                    h.Eat(2.5f);
+                    if (h.Needs != null) h.Needs.Feed(Mathf.Clamp(grown.sell * 0.018f, 0.08f, 0.4f));
+                    return Name(h) + " munches the " + grown.one + ".";
+                }
+                if (Rider.RiderStamina.Instance != null) Rider.RiderStamina.Instance.Restore(Mathf.Clamp(grown.sell * 0.03f, 0.15f, 0.6f));
+                return "Fresh from the garden: you have some breath back.";
+            }
             if (h == null) return "Stand beside a horse, or ride one, to give it this.";
             string who = Name(h);
             bool wildOne = h.wild && !h.Tamed;

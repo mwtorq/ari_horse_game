@@ -12,7 +12,7 @@ namespace Economy
     /// </summary>
     public static class Goods
     {
-        public enum Section { Crops, Found, Horse, Boosts, Supplies, Tack, Tools, Keepsakes }
+        public enum Section { Crops, Found, Horse, Boosts, Garden, Supplies, Tack, Tools, Keepsakes }
 
         public class Item
         {
@@ -20,10 +20,11 @@ namespace Economy
             public Section section;
             public int sell;
             public string[] buyers = new string[0];     // shop owners' first names, as in the ShopDoor names
+            public bool grown;                          // a crop of the ranch garden (Economy.Plants)
             public bool Sellable => sell > 0 && buyers.Length > 0;
         }
 
-        public static readonly Item[] All =
+        static readonly Item[] Base =
         {
             // Grown on the ranch (Backlog.Garden, B247) and cut by the mower (Backlog.Mowing, B245).
             new Item { id = "lettuce", name = "head of lettuce", plural = "heads of lettuce", section = Section.Crops, sell = 5, buyers = new[] { "Frank", "Mary", "Gus" }, about = "From your garden." },
@@ -72,8 +73,6 @@ namespace Economy
             new Item { id = "apple", name = "apple", plural = "apples", section = Section.Boosts, about = "For you: breath back and a quick jog." },
             new Item { id = "lemonade", name = "pink lemonade", plural = "pink lemonades", section = Section.Boosts, about = "For you: all your breath back." },
             // Supplies and tools bought in town.
-            new Item { id = "seed_carrot", name = "packet of carrot seeds", plural = "packets of carrot seeds", section = Section.Supplies, about = "Plants one garden bed." },
-            new Item { id = "seed_lettuce", name = "packet of lettuce seeds", plural = "packets of lettuce seeds", section = Section.Supplies, about = "Plants one garden bed." },
             new Item { id = "boards", name = "fence board", plural = "fence boards", section = Section.Supplies, about = "For repairs." },
             new Item { id = "nails", name = "box of nails", plural = "boxes of nails", section = Section.Supplies, about = "For repairs." },
             new Item { id = "paint", name = "can of paint", plural = "cans of paint", section = Section.Supplies, about = "For repairs." },
@@ -106,6 +105,16 @@ namespace Economy
             new Item { id = "book_city", name = "picture book of the city", plural = "picture books of the city", section = Section.Keepsakes, about = "The city's streets and landmarks in photographs." },
         };
 
+        /// <summary>Everything above, and the seeds, starter plants and crops of every garden plant (B1508).</summary>
+        public static readonly Item[] All = Join();
+
+        static Item[] Join()
+        {
+            var l = new List<Item>(Base);
+            l.AddRange(Plants.Items());
+            return l.ToArray();
+        }
+
         static Dictionary<string, Item> byId;
 
         public static Item Get(string id)
@@ -121,7 +130,7 @@ namespace Economy
         public static string Name(Item it, int n) => n == 1 ? it.name : it.plural;
 
         public static string SectionTitle(Section s) =>
-            s == Section.Crops ? "Crops" : s == Section.Found ? "Things you found" : s == Section.Horse ? "Horse food" : s == Section.Boosts ? "Boosts" : s == Section.Supplies ? "Supplies" : s == Section.Tack ? "Tack sets" : s == Section.Tools ? "Tools" : "Keepsakes";
+            s == Section.Crops ? "Crops" : s == Section.Found ? "Things you found" : s == Section.Horse ? "Horse food" : s == Section.Boosts ? "Boosts" : s == Section.Garden ? "Seeds and starter plants" : s == Section.Supplies ? "Supplies" : s == Section.Tack ? "Tack sets" : s == Section.Tools ? "Tools" : "Keepsakes";
 
         /// <summary>True when this shop owner (a first name, or a ShopDoor shop name) buys the item.</summary>
         public static bool Buys(string shop, Item it)
@@ -129,6 +138,17 @@ namespace Economy
             if (string.IsNullOrEmpty(shop) || it == null || !it.Sellable) return false;
             foreach (var b in it.buyers) if (shop.StartsWith(b)) return true;
             return false;
+        }
+
+        /// <summary>What a shop owner buys, in words. Garden crops are named by kind, not one by one.</summary>
+        public static string BuyWords(string shop)
+        {
+            var names = new List<string>();
+            foreach (var it in All) if (!it.grown && Buys(shop, it)) names.Add(it.plural);
+            foreach (var (kind, words) in new[] { (Plants.Kind.Vegetable, "garden vegetables"), (Plants.Kind.Fruit, "berries and melons"), (Plants.Kind.Herb, "garden herbs"), (Plants.Kind.Flower, "cut flowers"), (Plants.Kind.Feed, "oats and alfalfa") })
+                foreach (var it in All)
+                    if (it.grown && Plants.Grown(it.id).kind == kind && Buys(shop, it)) { names.Add(words); break; }
+            return string.Join(", ", names);
         }
 
         /// <summary>What a customer pays at the farm stand (B82): half again the shop price.</summary>

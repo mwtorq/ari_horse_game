@@ -31,7 +31,7 @@ namespace Backlog
         public List<Sire> JuanStuds() => Studs();
 
         /// <summary>A sire: one of your stallions (horse set) or one of Juan's studs (horse null).</summary>
-        public class Sire { public RanchHorse horse; public string breed, name; public float speed, jumping, turn = 0.5f, obedience = 0.5f, calm = 0.5f, dressage = 0.5f; public int coat = -1, fee, level = 1; public string genes, coatName; }
+        public class Sire { public RanchHorse horse; public string breed, name; public float speed, jumping, turn = 0.5f, obedience = 0.5f, calm = 0.5f, dressage = 0.5f; public int coat = -1, fee, level = 1; public string genes, coatName, white, key; }
 
         RanchPlayer player;
         bool open;
@@ -151,6 +151,20 @@ namespace Backlog
             return h.gameObject.name == "PaintHorse" ? "Paint" : h.gameObject.name.Contains("Akhal") ? "Akhal-Teke" : "horse";
         }
 
+        /// <summary>How many foals have been born here.</summary>
+        public static int Foals => RanchStore.GetInt(CountKey, 0);
+
+        /// <summary>"Arabian", or for a foal of two breeds "Arabian and Friesian cross".</summary>
+        public static string BreedText(RanchHorse h)
+        {
+            if (!IsFoal(h)) return BreedLabel(h);
+            string f = FoalKey(h);
+            return CrossText(RanchStore.GetText(f + "breed", ""), RanchStore.GetText(f + "breed2", null));
+        }
+
+        static string CrossText(string breed, string other) =>
+            other == null || other == breed ? breed : $"{breed} and {(other.Length == 0 ? "Paint" : other)} cross";
+
         static string Name(RanchHorse h) => h.Needs != null ? h.Needs.displayName : h.gameObject.name;
 
         public static bool InFoal(RanchHorse h) => h != null && RanchStore.GetInt(DueKey + h.gameObject.name, 0) > 0;
@@ -215,6 +229,8 @@ namespace Backlog
                 s.level = best >= 0.78f ? 8 : best >= 0.68f ? 5 : 2;
                 s.coatName = coats > 0 ? b.coats[s.coat].name.ToLowerInvariant() : "";
                 s.genes = FoalGenes.FromCoat(s.coatName, b.name, s.name + period).ToString();
+                s.white = FoalMarks.WhiteOf(b.name, s.coatName).ToString();
+                s.key = Lineage.StudKey(s.name, b.name);
                 studs.Add(s);
             }
             return studs;
@@ -225,7 +241,7 @@ namespace Backlog
             var list = new List<Sire>();
             foreach (var h in ownedCache ?? Owned())
                 if (HorseSex.Of(h) == "stallion")
-                    list.Add(new Sire { horse = h, breed = BreedOf(h), name = Name(h), genes = FoalGenes.Of(h).ToString(), coatName = FoalGenes.CoatOf(h), speed = h.Needs.speed, jumping = h.Needs.jumping, coat = h.coatIndex, fee = 0,
+                    list.Add(new Sire { horse = h, breed = BreedOf(h), name = Name(h), genes = FoalGenes.Of(h).ToString(), coatName = FoalGenes.CoatOf(h), white = FoalMarks.WhiteOf(h).ToString(), key = h.gameObject.name, speed = h.Needs.speed, jumping = h.Needs.jumping, coat = h.coatIndex, fee = 0,
                         turn = HorseStats.Turn(h), obedience = HorseStats.Obedience(h), calm = HorseStats.Calm(h), dressage = HorseStats.DressageSkill(h) });
             list.AddRange(Studs());
             return list;
@@ -255,9 +271,12 @@ namespace Backlog
             RanchStore.SetFloat(HourKey + k, 9f + Random.Range(0, 17) * 0.5f);      // 9 AM to 5 PM, so the birth can be watched
             RanchStore.SetInt(WarnKey + k, 0);
             // The sire is written down when bred, so the foal is the same even if the stallion is sold or moved.
-            RanchStore.SetText(SireKey + k, string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}|{1:0.000}|{2:0.000}|{3}|{4}|{5:0.000}|{6:0.000}|{7:0.000}|{8}|{9}|{10:0.000}",
+            RanchStore.SetText(SireKey + k, string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}|{1:0.000}|{2:0.000}|{3}|{4}|{5:0.000}|{6:0.000}|{7:0.000}|{8}|{9}|{10:0.000}|{11}|{12}",
                 sire.breed ?? "", sire.speed, sire.jumping, sire.coat, sire.name.Replace("|", " "), sire.turn, sire.obedience, sire.calm,
-                sire.genes ?? "", (sire.coatName ?? "").Replace("|", " "), sire.dressage));
+                sire.genes ?? "", (sire.coatName ?? "").Replace("|", " "), sire.dressage, sire.white ?? "", (sire.key ?? "").Replace("|", " ")));
+            // The parents' pages of the family record (B1532), so they stay when a parent is sold.
+            Lineage.Of(dam);
+            if (sire.horse != null) Lineage.Of(sire.horse); else Lineage.Stud(sire.key, sire.name, sire.breed, sire.coatName);
             RanchStore.Flush();
             if (player != null) player.Did("breed");
             return $"{Name(dam)} is in foal to {sire.name}. The foal is due in {FoalDays} days, in her own stall. You'll hear two hours before, so you can go and watch.  " + RanchWallet.Earn(0, 10);
@@ -303,8 +322,22 @@ namespace Backlog
                 string sex = RanchStore.GetText(f + "sex", "filly");
                 float age = AgeOf(i);
                 string kind = age >= RideDays ? (sex == "filly" ? "mare" : "stallion") : sex;
-                if (Spawn(i, src, RanchStore.GetInt(f + "coat", 0), kind, age, stall) != null) made++;
+                var foal = Spawn(i, src, RanchStore.GetInt(f + "coat", 0), kind, age, stall);
+                if (foal == null) continue;
+                made++;
+                // Born before the family record: its parents' names were kept, so it gets its page now.
+                if (Lineage.Missing("Foal" + i))
+                {
+                    string sireName = RanchStore.GetText(f + "sire", ""), sire = sireName.Length > 0 ? "stud:" + sireName : "";
+                    foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                        if (sire.Length > 0 && !h.wild && h.GetComponent<HorseNeeds>() is HorseNeeds hn && hn.displayName == sireName) sire = h.gameObject.name;
+                    if (Lineage.IsStud(sire)) Lineage.Stud(sire, sireName, " ", "");
+                    Lineage.Foal("Foal" + i, foal.GetComponent<HorseNeeds>().displayName, BreedText(foal), FoalGenes.CoatOf(foal), kind, RanchStore.GetText(f + "damkey", ""), sire, RanchStore.GetInt("foal" + i + "_born", 1));
+                    string dam = RanchStore.GetText(f + "damkey", "");
+                    if (dam.Length > 0 && Lineage.Missing(dam)) Lineage.Foal(dam, RanchStore.GetText(f + "dam", ""), "", "", "mare", "", "", 0);
+                }
             }
+            FoalMarks.Done();
             if (made > 0) { RanchHorse.Roster++; Debug.Log("[Breeding] foals back in the barn: " + made); }
         }
 
@@ -331,8 +364,10 @@ namespace Backlog
             // Looks from both parents (B1514): foals born before that keep the look they had.
             string f = "foal_" + n + "_", other = RanchStore.GetText(f + "breed2", null), wears = RanchStore.GetText(f + "wears", "");
             float part = RanchStore.GetFloat(f + "mix", 0f);
-            if (part > 0f) full *= FoalLooks.Blend(h, other, part);
-            if (wears.Length > 0) FoalLooks.Wear(h, wears, RanchStore.GetInt(f + "coat", 0), part > 0f);
+            // Its own marks, shade and build (B1532); foals born before that have none and stay as they were.
+            var marks = FoalMarks.Parse(RanchStore.GetText(f + "marks", ""));
+            if (part > 0f || marks != null) full *= FoalLooks.Blend(h, other, part, marks?.shape);
+            if (wears.Length > 0) FoalLooks.Wear(h, wears, RanchStore.GetInt(f + "coat", 0), part > 0f, marks, FoalGenes.Parse(RanchStore.GetText(f + "genes", "")), RanchStore.GetText(f + "look", null));
             RanchStore.SetFloat("foal" + n + "_full", full);
             go.transform.localScale = Vector3.one * Mathf.Lerp(BornSize, 1f, Grown(age)) * full;
             foreach (var an in go.GetComponentsInChildren<Animator>(true)) an.enabled = true;

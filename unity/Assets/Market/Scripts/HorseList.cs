@@ -10,7 +10,7 @@ namespace Market
     /// stats, the day it became yours, what it cost and what it could be sold for. Adds itself to the player when
     /// the ranch scene loads; needs no scene-build step.
     /// </summary>
-    public class HorseList : MonoBehaviour
+    public partial class HorseList : MonoBehaviour
     {
         public const int Slot = 8;                    // row of the three-dot list, under "Training" (row 7, training thread)
         public static bool IsOpen { get; private set; }
@@ -107,6 +107,7 @@ namespace Market
             IsOpen = on;
             page = 0;
             confirm = null;
+            family = null;
             if (on) Refresh();
         }
 
@@ -129,7 +130,7 @@ namespace Market
             {
                 button.fontSize = Mathf.Max(12, RanchHud.FontBase / 38);
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);
-                if (RanchHud.Button(RanchHud.MenuSlot(Slot), "Horses", button)) { RanchHud.MenuOpen = false; IsOpen = true; page = 0; confirm = null; Refresh(); }
+                if (RanchHud.Button(RanchHud.MenuSlot(Slot), "Horses", button)) { RanchHud.MenuOpen = false; IsOpen = true; page = 0; confirm = null; family = null; Refresh(); }
                 GUI.color = Color.white;
             }
             if (!IsOpen) return;
@@ -143,6 +144,7 @@ namespace Market
             Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, y = p.y + pad;
+            if (family != null) { Family(p, u, pad); return; }
             RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), "Your horses (" + rows.Count + ")", title);
             y += u * 2.2f;
 
@@ -170,11 +172,14 @@ namespace Market
                 RanchHud.Label(new Rect(tx, y + headH + statsH, inner, Mathf.Max(u * 1.3f, rowH - headH - statsH - u * 0.3f)), r.tail, small);
                 // Sell (B492): one press asks, the second sells. A horse that can't be sold says why.
                 float bx = p.xMax - pad - sellW, sh = Mathf.Min(u * 2.2f, rowH * 0.42f);
+                float low = y + sh + u * 0.25f;
+                // Its family (B1532), above Sell; the two answers of a sale take both places.
+                if (r.horse != null && confirm != r.horse && RanchHud.Button(new Rect(bx, y, sellW, sh), "Family", button)) { OpenFamily(r.horse.gameObject.name); break; }
                 if (r.horse == null) { }
                 else if (r.noSale != null)
                 {
                     small.alignment = TextAnchor.MiddleCenter;
-                    RanchHud.Label(new Rect(bx, y, sellW, rowH - u * 0.5f), r.noSale, small);
+                    RanchHud.Label(new Rect(bx, low, sellW, sh), r.noSale, small);
                     small.alignment = TextAnchor.UpperLeft;
                 }
                 else if (confirm == r.horse)
@@ -187,9 +192,9 @@ namespace Market
                         Refresh();
                         break;
                     }
-                    if (RanchHud.Button(new Rect(bx, y + sh + u * 0.25f, sellW, sh), "Keep", button)) confirm = null;
+                    if (RanchHud.Button(new Rect(bx, low, sellW, sh), "Keep", button)) confirm = null;
                 }
-                else if (RanchHud.Button(new Rect(bx, y + (rowH - u * 0.5f - sh) / 2f, sellW, sh), "Sell", button)) confirm = r.horse;
+                else if (RanchHud.Button(new Rect(bx, low, sellW, sh), "Sell", button)) confirm = r.horse;
                 y += rowH;
                 GUI.color = new Color(1f, 1f, 1f, 0.18f);
                 Ranch.RanchHud.Shape(new Rect(p.x + pad, y - u * 0.25f, p.width - pad * 2f, 1f), Texture2D.whiteTexture);

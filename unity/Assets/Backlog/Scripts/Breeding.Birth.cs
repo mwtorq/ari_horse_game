@@ -287,6 +287,7 @@ namespace Backlog
                 breed = s[0].Length > 0 ? s[0] : null, name = s.Length > 4 ? s[4] : "the stallion", speed = Num(s, 1, 0.5f), jumping = Num(s, 2, 0.5f),
                 coat = Mathf.RoundToInt(Num(s, 3, -1f)), turn = Num(s, 5, 0.5f), obedience = Num(s, 6, 0.5f), calm = Num(s, 7, 0.5f),
                 genes = s.Length > 8 ? s[8] : "", coatName = s.Length > 9 ? s[9] : null, dressage = Num(s, 10, 0.5f),
+                white = s.Length > 11 ? s[11] : null, key = s.Length > 12 ? s[12] : null,
             };
             var rng = new System.Random(FoalGenes.Seed(k + due + sire.name));
             string damBreed = BreedOf(dam), breed = PickBreed(dam, sire, rng);
@@ -303,7 +304,15 @@ namespace Backlog
                 sire.coatName = sb != null && sb.coats != null && sire.coat >= 0 && sire.coat < sb.coats.Length ? sb.coats[sire.coat].name.ToLowerInvariant() : "pinto";
             }
             var genes = FoalGenes.Cross(FoalGenes.Of(dam), FoalGenes.Parse(sire.genes) ?? FoalGenes.FromCoat(sire.coatName, sire.breed, sire.name), rng);
-            if (!genes.Pick(damBreed, FoalGenes.CoatOf(dam), sire.breed, sire.coatName, rng, out string wears, out int coat)) { wears = breed; coat = 0; }
+            if (!genes.Solid().Pick(damBreed, FoalGenes.CoatOf(dam), sire.breed, sire.coatName, rng, out string wears, out int coat)) { wears = breed; coat = 0; }
+
+            // Unlike every foal before it, brothers and sisters most of all (B1532): white marks, shade, patches, build.
+            var before = new List<FoalMarks>();
+            for (int i = 1, count = RanchStore.GetInt(CountKey, 0); i <= count; i++) before.Add(FoalMarks.Parse(RanchStore.GetText("foal_" + i + "_marks", "")));
+            var worn = BreedCatalog.Find(wears);
+            Color mane = worn != null && worn.coats != null && coat < worn.coats.Length ? worn.coats[coat].Hair : Color.white;
+            var marks = FoalMarks.Make(FoalMarks.WhiteOf(dam), FoalMarks.White.Parse(sire.white) ?? FoalMarks.WhiteOf(sire.breed, sire.coatName), genes, mane, rng, before);
+            string look = marks.patch == FoalMarks.Plain ? "" : genes.Looks()[0];
 
             bool filly = rng.Next(2) == 0;
             // Talents: the parents' average, a small lift for good care and a little luck either way.
@@ -315,6 +324,8 @@ namespace Backlog
             RanchStore.SetFloat(f + "mix", cross ? 0.35f + 0.3f * (float)rng.NextDouble() : 0f);
             RanchStore.SetText(f + "genes", genes.ToString());
             RanchStore.SetText(f + "wears", wears);
+            RanchStore.SetText(f + "marks", marks.ToString());
+            RanchStore.SetText(f + "look", look);
             RanchStore.SetInt(f + "coat", coat);
             RanchStore.SetText(f + "sex", sex);
             RanchStore.SetText(f + "dam", Name(dam));
@@ -332,6 +343,7 @@ namespace Backlog
                 Mix(HorseStats.Calm(dam), sire.calm, 0.02f), Mix(HorseStats.DressageSkill(dam), sire.dressage, 0.02f));
             RanchStore.SetInt(CountKey, n);
             var h = Spawn(n, src, coat, sex, AgeOf(n), stall);
+            FoalMarks.Done();
             if (h == null) { RanchStore.SetInt(CountKey, n - 1); RanchStore.Flush(); return null; }
             float ms = dam.transform.localScale.x, fs = h.transform.localScale.x;
             var spot = watch ? nest.Born(ms, fs) : nest.Beside(ms, fs);
@@ -353,10 +365,16 @@ namespace Backlog
             RanchHorse.Roster++;
             if (player != null) player.Did("foal");
             string coatName = h.coatNames != null && h.coatNames.Length > 0 ? h.coatNames[0] : "";
-            string kin = cross ? $"{breed} and {(string.IsNullOrEmpty(other) ? "Paint" : other)} cross" : breed;
+            string kin = CrossText(breed, other ?? "");
+            Lineage.Of(dam);
+            string sireKey = string.IsNullOrEmpty(sire.key) ? Lineage.StudKey(sire.name, sire.breed) : sire.key;
+            if (Lineage.IsStud(sireKey)) Lineage.Stud(sireKey, sire.name, sire.breed, sire.coatName);
+            Lineage.Foal("Foal" + n, h.GetComponent<HorseNeeds>() is HorseNeeds hn ? hn.displayName : sex, kin, FoalGenes.CoatOf(h), sex, k, sireKey, day);
+            string white = marks.Words();
+            if (white.Length > 0) white = " with " + white;
             string place = stall != null ? $"in stall {stall.number}, beside her" : "beside her";
-            Say($"{Name(dam)} has a {sex}! A {(cross ? coatName + " " : "")}{kin} by {sire.name}, {place}.  " + RanchWallet.Earn(0, 20), 10f);
-            Debug.Log($"[Breeding] born: Foal{n}, {kin}, {coatName} (coat of {wears}), genes {genes}");
+            Say($"{Name(dam)} has a {sex}! A {(cross ? coatName + " " : "")}{kin}{white} by {sire.name}, {place}.  " + RanchWallet.Earn(0, 20), 10f);
+            Debug.Log($"[Breeding] born: Foal{n}, {kin}, {coatName} (coat of {wears}), genes {genes}, marks {marks}");
             return h;
         }
 

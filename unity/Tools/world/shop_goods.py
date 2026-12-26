@@ -1779,7 +1779,7 @@ def dress(lib, theme_name, rows, hw, hd, seed, cols, FLOOR, WT, CEIL):
 
 
 PORCH = {   # goods out on the boardwalk in front of the shop, clear of the doorway (left end, right end)
-    "garden": (["plant", "clay_pot", "plant"], ["planter", "can_water"]), "feed": (["sacks"], ["bale", "bucket"]),
+    "feed": (["sacks"], ["bale", "bucket"]),
     "treats": (["apples"], ["sacks", "bucket"]), "tack": (["saddle"], ["bucket", "crate"]),
     "clothing": (["boots_rubber", "bucket_hat"], ["crate"]), "equipment": (["jerry_metal", "jerry"], ["crate", "bucket"]),
     "farrier": (["bucket", "crate"], ["bale"]), "general": (["sacks"], ["crate", "apples"]),
@@ -1793,7 +1793,6 @@ PORCH = {   # goods out on the boardwalk in front of the shop, clear of the door
 WINDOW = {   # B511: a dressed display behind each front window, so the street can see what the shop sells (left, right)
     "tack": (["horse_bust", "brass_a"], ["lamp", "bucket"]), "clothing": (["bucket_hat", "boots_rubber"], ["boots_rubber", "bucket_hat"]),
     "treats": (["basket", "crock"], ["jug", "basket"]), "feed": (["bucket", "crock"], ["gallon", "basket"]),
-    "garden": (["plant", "clay_pot", "can_water"], ["plant", "sprinkler", "gloves"]),
     "equipment": (["toolbox", "oil_can"], ["lamp", "oil_tin", "hatchet"]), "farrier": (["hammer", "toolbox"], ["lamp", "bucket"]),
     "general": (["lamp", "crock"], ["cans", "basket"]), "vet": (["medbox", "spray"], ["bleach", "medtape"]),
     "bakery": (["cake", "buns"], ["croissant", "bowl_big"]), "cafe": (["plate", "cake"], ["vase", "plant"]),
@@ -1974,24 +1973,19 @@ def side_x(hw, WT):
     return hw - WT - 0.2
 
 
+STOCK = None          # the garden center's plants (garden_stock.Stock), built beside the shared goods
+
+
 @theme("garden")
 def _garden(g, rows, hw, hd, fl, cols, H, WT, CEIL):
-    fill_rows(g, rows, [ph("tray"), ph("clay_pot", 3), ph("plant", 2), ph("gloves", 2), ph("can_water"), ph("sprinkler"),
-                        seed_rack_f(), ph("clay_pot", 2), ph("plant")], H)
-    c1, c2 = _corners(hw, hd, fl)
-    g.put("compost", c1.x, c1.y, c1.z, 0.3)
-    g.put("compost", c1.x + 0.5, c1.y + 0.1, c1.z, -0.2)
-    g.put("compost", c1.x + 0.25, c1.y + 0.05, c1.z + g.dim("compost").z * 0.8, 0.1)
-    g.put("planter", c2.x, c2.y, c2.z, 0.0)
-    for k in range(3):
-        g.put("plant", c2.x - 0.3 + k * 0.3, c2.y, c2.z + g.dim("planter").z * 0.85, k)
-    for i, c in enumerate(_islands(hw, fl)):
-        top = table(g, c)
-        table_goods(g, top, [ph("tray"), ph("plant", 2), ph("clay_pot", 2), seed_rack_f()] if i == 0 else [ph("plant", 3), ph("tray")])
-        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
-    for k, key in enumerate(("spade", "sledge")):
-        g.put("spade", -hw + WT + 0.25, -3.4 - bk() + k * 0.25, fl, math.pi / 2, tilt=('X', 0.1))
-    counter_goods(g, [seed_rack_f(), ph("gloves"), ph("clay_pot", 2)])
+    """B1508: every kind of plant Frank sells, as pots, crates and packets (garden_stock.py)."""
+    global STOCK
+    import garden_stock
+    me = globals()
+    sg = type("sg", (), {k: staticmethod(me[k]) for k in ("ph", "fill_rows", "table", "_corners", "_islands", "counter_span", "bk")})
+    STOCK = garden_stock.dress(g, sg, rows, hw, hd, fl, cols, H, WT, CEIL)
+    garden_stock.floor(g, sg, STOCK, hw, hd, fl, cols, WT)
+    garden_stock.outside(g, sg, STOCK, hw, hd, fl, cols, WT)
 
 
 @theme("feed")

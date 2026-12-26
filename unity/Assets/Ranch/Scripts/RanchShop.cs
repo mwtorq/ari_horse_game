@@ -133,7 +133,7 @@ namespace Ranch
 
         void OnGUI()
         {
-            GUI.depth = tasksOpen ? -12 : 0;                  // the Tasks list is in front of the HUD (B1442)
+            GUI.depth = tasksOpen || open != null ? -12 : 0;  // the Tasks list and a shop are in front of the HUD (B1442, B1431)
             if (RanchMap.IsOpen) return;
             if (label == null)
             {

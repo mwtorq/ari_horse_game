@@ -101,13 +101,10 @@ namespace Backlog.EditorTools
             var keepRot = cam.transform.rotation;
             try
             {
-                for (int i = 0; i < 6; i++)
-                {
-                    var bed = root.Find("GardenBed" + i);
-                    if (bed == null) continue;
-                    var c = bed.Find(i < 3 ? "GardenCarrots" : "GardenLettuce");
-                    if (c != null) c.gameObject.SetActive(true);
-                }
+                // B1508: a different crop in every bed, most ready to pick, one half grown.
+                var plants = root.GetComponentInParent<GardenPlants>();
+                if (plants == null) Debug.LogWarning("[Garden] no GardenPlants on the garden: empty beds in the stills");
+                else Grow(plants, root, new[] { "tomato", "sunflower", "lettuce", "strawberry", "pumpkin", "marigold" });
                 // The fence is on the holder's +z side, the house on its -z side.
                 var views = new[]
                 {
@@ -123,6 +120,21 @@ namespace Backlog.EditorTools
                     root.gameObject.SetActive(true);
                     render(cam, Path.Combine(dir, $"ranch-garden-{v.Item1}-after.png"));
                 }
+                if (plants != null)
+                {
+                    // and three more gardens' worth, to look every kind of plant over
+                    var sets = new[]
+                    {
+                        new[] { "corn", "pepper", "eggplant", "zucchini", "cabbage", "carrot" },
+                        new[] { "rose", "tulip", "lavender", "dahlia", "daisy", "poppy" },
+                        new[] { "watermelon", "raspberry", "basil", "oats", "beans", "cauliflower" },
+                    };
+                    for (int k = 0; k < sets.Length; k++)
+                    {
+                        Grow(plants, root, sets[k]);
+                        render(cam, Path.Combine(dir, $"ranch-garden-more{k + 1}.png"));
+                    }
+                }
             }
             finally
             {
@@ -131,9 +143,19 @@ namespace Backlog.EditorTools
                 {
                     var bed = root.Find("GardenBed" + i);
                     if (bed == null) continue;
-                    foreach (Transform c in bed) c.gameObject.SetActive(false);
+                    var plants = root.GetComponentInParent<GardenPlants>();
+                    if (plants != null) plants.Set(bed, null, 0f, false);
                 }
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
+            }
+        }
+
+        static void Grow(GardenPlants plants, Transform root, string[] ids)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                var bed = root.Find("GardenBed" + i);
+                if (bed != null) plants.Set(bed, ids[i], 1f, false);
             }
         }
 
@@ -196,6 +218,23 @@ namespace Backlog.EditorTools
                     sea.Apply(cam, true);
                     render(cam, Path.Combine(dir, "mer-horse-swim.png"));
                     sea.Apply(cam, false);
+                }
+                // The three for sale in their stalls at the Kelp Stables (B1537).
+                if (Backlog.MerHorses.StableSpots(out var stalls, out float yaw))
+                {
+                    var shown = new System.Collections.Generic.List<GameObject>();
+                    for (int i = 0; i < stalls.Length; i++)
+                    {
+                        var g = Backlog.MerHorses.MakeForShot(stalls[i], yaw, i);
+                        if (g != null) shown.Add(g);
+                    }
+                    Vector3 front = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward, mid = stalls[1];
+                    cam.transform.position = mid + front * 9.5f + Vector3.Cross(Vector3.up, front) * 3.5f + Vector3.up * 2.0f;
+                    cam.transform.LookAt(mid + Vector3.up * 1.4f);
+                    sea.Apply(cam, true);
+                    render(cam, Path.Combine(dir, "mer-horse-stables.png"));
+                    sea.Apply(cam, false);
+                    foreach (var g in shown) UnityEngine.Object.DestroyImmediate(g);
                 }
             }
             finally
