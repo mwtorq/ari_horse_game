@@ -357,6 +357,20 @@ def weigh(ob, ao, rig, S):
         hind = [names.index(h + n) for h in ("HL", "HR") for n in ("Thigh", "Shin", "Hock", "Toe")]
         W[np.ix_(own, [names.index("Hips")])] += W[np.ix_(own, hind)].sum(1, keepdims=True)
         W[np.ix_(own, hind)] = 0
+    if S.get("freetail"):                                                  # a tail hanging against the hind legs moves with the tail alone
+        def off(n):
+            a, b = rig.head[n], rig.tail_[n]
+            t = np.clip((v - a) @ (b - a) / max(1e-9, (b - a) @ (b - a)), 0, 1)
+            return np.linalg.norm(v - a - t[:, None] * (b - a), axis=1)
+        tail = ["Tail1", "Tail2", "Tail3"]
+        T = np.array([off(n) for n in tail])
+        hind = [h + n for h in ("HL", "HR") for n in ("Thigh", "Shin", "Hock", "Toe")]
+        L = np.min([off(n) for n in hind], axis=0)
+        ours = (T.min(0) < S["freetail"]) & (T.min(0) < .8 * L) & (T.argmin(0) > 0)
+        W[np.ix_(ours, [names.index(n) for n in hind])] = 0
+        thin = ours & (W[:, [names.index(n) for n in tail]].sum(1) < 1e-3)
+        W[np.nonzero(thin)[0], [names.index(tail[k]) for k in T.argmin(0)[thin]]] = 1
+        print("tail: %d points, %d had only leg weights" % (ours.sum(), thin.sum()))
     if "stride" in S:                                                      # legs that touch in the stride: each vertex goes with the nearer one
         def far(leg):
             c = rig.chain(leg)
