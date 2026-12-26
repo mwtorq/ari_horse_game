@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1320): in active development.
+Status as of December 26, 2026 (through PR 1322): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -1510,6 +1510,7 @@ Use those only for testing a branch.
   - Seven more ore rocks lie in the mine yard (they used to sit 850 m away, at the mine's old spot from before the world grew).
 - **The Old Quarry** can be explored on foot or on horseback, from the bottom of its pit to its highest bench.
   - A ramp winds twice round the wall of a pit 72 ft deep, past a bench half way down, under a timber derrick.
+  - The yard and the pit's floor are bare stone and dust, with sawn blocks waiting to be hauled up.
   - Three haul ramps climb the stepped rock face from bench to bench, 70 ft up.
   - A portal of cut stone leads into a lantern-lit gallery under the hill, with rails, two high sawing rooms and side headings.
   - Granite, limestone, slate and flint lie about the yard, the pit and the gallery, and crystals grow at the far end (you need a pickaxe for those).
