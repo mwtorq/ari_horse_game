@@ -1,0 +1,94 @@
+// Far woods and buildings seen from the Observation Tower (B1520). Vertex color is the paint; its alpha says what it
+// is: 0 a building part, 1/255 a building wall with windows, (10 + kind) / 255 a tree, which takes the season's leaf color.
+// uv.x is how far the whole tree or building stands from the tower: nearer than _Near the real one is drawn, so this
+// one folds away.
+Shader "World/Vista Solid"
+{
+    Properties
+    {
+        _Near ("Real ones are drawn out to (m)", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_fog
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            CBUFFER_START(UnityPerMaterial)
+                float _Near;
+            CBUFFER_END
+            float4 _VistaLeaf[8];        // linear leaf color of each tree kind (World.WorldLookout)
+            float _VistaNight;           // 0 day to 1 night: windows light up
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                half3 color : TEXCOORD0;
+                half3 normalWS : TEXCOORD1;
+                float4 positionWS : TEXCOORD2;       // w: 1 on a wall with windows
+                half fogFactor : TEXCOORD3;
+            };
+
+            Varyings vert(Attributes v)
+            {
+                Varyings o;
+                o.positionWS.xyz = TransformObjectToWorld(v.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(o.positionWS.xyz);
+                float kind = floor(v.color.a * 255.0 + 0.5);
+                half3 paint = pow(abs(v.color.rgb), 2.2) * 1.4;        // as bright as the real ones beside them (build 2868)
+                o.color = kind >= 10.0 ? v.color.rgb * _VistaLeaf[(int)clamp(kind - 10.0, 0.0, 7.0)].rgb : paint;        // a tree's is plain shade
+                o.positionWS.w = kind == 1.0 ? 1.0 : 0.0;
+                o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+                o.fogFactor = ComputeFogFactor(o.positionCS.z);
+                if (v.uv.x < _Near) o.positionCS = float4(2.0, 2.0, 2.0, 1.0);        // all its corners in one point: nothing drawn
+                return o;
+            }
+
+            // The sky's fill light as RenderSettings has it, never less than its light probe says: walls away from the sun
+            // came out black in build 2830.
+            half3 SkyLight(half3 n)
+            {
+                half3 side = unity_AmbientEquator.rgb;
+                half3 sky = n.y > 0 ? lerp(side, unity_AmbientSky.rgb, n.y) : lerp(side, unity_AmbientGround.rgb, -n.y);
+                return max(SampleSH(n), sky);
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                half3 n = normalize(i.normalWS);
+                half3 c = i.color;
+                half3 lit = 0.0h;
+                if (i.positionWS.w > 0.5)
+                {
+                    // rows of windows, fading to the wall's own color where they get smaller than a pixel
+                    float along = abs(n.x) > abs(n.z) ? i.positionWS.z : i.positionWS.x;
+                    float2 g = float2(along / 3.4, i.positionWS.y / 3.6);
+                    float2 w = fwidth(g);
+                    half2 f = abs(frac(g) - 0.5);
+                    half pane = step(f.x, 0.28h) * step(f.y, 0.3h);
+                    half fade = saturate(1.6 - 2.2 * max(w.x, w.y));
+                    half cover = lerp(0.33h, pane, fade);
+                    c = lerp(c, c * half3(0.5h, 0.58h, 0.7h), cover);
+                    half some = step(0.45, frac(sin(dot(floor(g), float2(12.9898, 78.233))) * 43758.5453));
+                    lit = half3(0.9h, 0.62h, 0.3h) * (lerp(0.55h, some, fade) * cover * _VistaNight * 0.8h);
+                }
+                Light sun = GetMainLight();
+                half3 col = c * (sun.color * saturate(dot(n, sun.direction)) + SkyLight(n)) + lit;
+                return half4(MixFog(col, i.fogFactor), 1.0h);
+            }
+            ENDHLSL
+        }
+    }
+    FallBack Off
+}

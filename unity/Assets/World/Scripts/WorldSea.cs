@@ -52,6 +52,30 @@ namespace World
             return dx * dx + dz * dz < s.cityRadius * s.cityRadius;
         }
 
+        /// <summary>Below this height over the mer-city's ground a swimmer is in the city, not in the open sea over it.</summary>
+        public const float CityRoof = -18f;
+
+        // The mer-city must be found through its cave, not from the water over it (user, Dec 19; B151). Until then the
+        // sea round it is too murky to see or dive down through (B1524): full murk to 240 m from its middle, gone at 340 m.
+        const float MurkInner = 240f, MurkOuter = 340f;
+
+        /// <summary>0 in clear water, 1 where the hidden mer-city would show.</summary>
+        public static float MurkAt(Vector3 p)
+        {
+            var s = Instance;
+            if (s == null || s.cityRadius <= 0f) return 0f;
+            float dx = p.x - s.cityCenter.x, dz = p.z - s.cityCenter.z, d2 = dx * dx + dz * dz;
+            if (d2 > MurkOuter * MurkOuter || WorldMap.SeaCityFound) return 0f;
+            return 1f - Mathf.InverseLerp(MurkInner, MurkOuter, Mathf.Sqrt(d2));
+        }
+
+        /// <summary>How deep a diver may go here, in meters under the swimming level (B1524).</summary>
+        public static float DiveLimitAt(Vector3 p)
+        {
+            float murk = MurkAt(p);
+            return murk <= 0f ? 1000f : Mathf.Lerp(42f, 2f, murk);
+        }
+
         /// <summary>Ground height (world y) under a point, or a deep sea floor where no land tile exists.</summary>
         public static float GroundAt(Vector3 worldPos)
         {
@@ -216,7 +240,9 @@ namespace World
             float k = Mathf.Clamp01(depth / 25f);
             Color haze = Color.Lerp(hazeShallow, hazeDeep, k);
             RenderSettings.fogColor = haze;
-            RenderSettings.fogDensity = Mathf.Lerp(0.045f, 0.014f, k);       // murkier near the surface chop, clearer deep
+            RenderSettings.fogDensity = Mathf.Lerp(0.030f, 0.012f, k);       // murkier near the surface chop, clearer deep
+            if (cam != null && Application.isPlaying && !(depth > -CityRoof && InMerCity(cam.transform.position)))   // in the city itself it is clear
+                RenderSettings.fogDensity = Mathf.Max(RenderSettings.fogDensity, 0.22f * MurkAt(cam.transform.position));
             if (cam != null) cam.backgroundColor = haze;
             RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.30f, 0.62f, 0.68f), new Color(0.22f, 0.52f, 0.62f), k);
             RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.20f, 0.46f, 0.50f), new Color(0.16f, 0.42f, 0.52f), k);

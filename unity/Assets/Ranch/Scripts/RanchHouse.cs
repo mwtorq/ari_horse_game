@@ -19,10 +19,11 @@ namespace Ranch
         public float dayLampLevel = 0.35f;
         float[] lampBase;
 
-        /// <summary>True while the camera is in one of the rooms.</summary>
+        /// <summary>True while the camera, or the player on foot, is in one of the rooms.</summary>
         public static bool CameraInside { get; private set; }
 
         Camera cam;
+        RanchPlayer player;
         float outdoorNear = -1f, indoor;
 
         public bool Contains(Vector3 world)
@@ -43,7 +44,9 @@ namespace Ranch
             if (outdoorNear < 0f) outdoorNear = cam.nearClipPlane;
             Vector3 p = cam.transform.position;
             bool inRoom = Contains(p);
-            CameraInside = inRoom;
+            // The player counts too: walking in, the camera follows a few steps behind (B1526).
+            if (player == null) player = FindFirstObjectByType<RanchPlayer>();
+            CameraInside = inRoom || (player != null && player.isActiveAndEnabled && !player.Riding && Contains(player.transform.position + Vector3.up * 1.2f));
             cam.nearClipPlane = inRoom ? indoorNear : Mathf.Max(outdoorNear, CameraView.ViewComfort.NearWanted);   // raised by the riding camera under trees
             indoor = Mathf.MoveTowards(indoor, inRoom ? 1f : 0f, Time.deltaTime * 1.5f);
             RanchClock.Indoor = indoor;

@@ -156,6 +156,15 @@ namespace World.EditorTools
             { "m_quartz", new Spec(null, null, C(0.80f, 0.90f, 0.96f), 0.9f, 0f, 0.75f) },
             { "m_fish", new Spec(null, null, C(0.70f, 0.78f, 0.80f), 0.8f, 0.6f) },          // silvery fish in the sea city (B670)  // cave crystals (B524)
             { "m_kelp", new Spec(null, null, C(0.16f, 0.30f, 0.10f), 0.25f) },
+            // the Sunken Ship (B1536, Tools/world/build_wreck.py)
+            { "w_wood", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
+            { "w_dark", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.62f, 0.59f, 0.57f)) },
+            { "w_weed", new Spec(Tex + "wreck_weed_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
+            { "w_carved", new Spec(Tex + "wreck_wood_diff.jpg", null, C(1f, 0.88f, 0.62f), 0.2f) },
+            { "w_canvas", new Spec(Tex + "wreck_canvas_diff.jpg", null, Color.white, 0.03f) },
+            { "w_rust", new Spec(Tex + "wreck_rust_diff.jpg", null, Color.white, 0.25f, 0.2f) },
+            { "w_chart", new Spec(Tex + "wreck_chart_diff.jpg", null, Color.white, 0.05f) },
+            { "w_gilt", new Spec(null, null, C(0.62f, 0.46f, 0.17f), 0.4f, 0.35f) },
             { "m_coral", new Spec(null, null, C(0.86f, 0.33f, 0.26f), 0.2f) },
             // the beach (B342)
             { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
@@ -287,7 +296,7 @@ namespace World.EditorTools
         // B1427: tanks whose fish swim (landmarks.json "swimFlat" = min x, y, z, max x, y, z, count, kind, size per tank)
         static readonly Dictionary<string, float[]> ModelCars = new Dictionary<string, float[]>();
         static readonly Dictionary<string, float[]> ModelSwim = new Dictionary<string, float[]>();
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] carsFlat; public float[] animalsFlat; public float[] treesFlat; }
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] carsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -466,12 +475,15 @@ namespace World.EditorTools
             // Street lamps light up after dark (B756): only their positions and one glow material go into the scene;
             // WorldLamps pools a few lights and glow quads on the lamps near the camera.
             var lampAt = file.props.Where(lp => lp.m == "StreetLamp").Select(lp => new Vector3(lp.x, lp.y, lp.z)).ToArray();
+            var headAt = lampAt.Select(_ => 0f).ToArray();          // 0: the street lamp's own height
+            LandmarkNightLamps(file.props, ref lampAt, ref headAt);  // and the landmarks' own outdoor lamps (B1552)
             if (lampAt.Length > 0)
             {
                 var lampGo = new GameObject("Street Lamps");
                 lampGo.transform.SetParent(holder, false);   // not under Places: the memory stream switches those off by distance
                 var wl = lampGo.AddComponent<WorldLamps>();
                 wl.lamps = lampAt;
+                wl.heads = headAt;
                 wl.glow = LampGlowMaterial();
                 wl.windows = new[] { Mat("t_glass") };        // house and shop windows glow warm at night (B759)
                 wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange") };   // B1420
@@ -1223,6 +1235,55 @@ namespace World.EditorTools
             lods.fadeMode = LODFadeMode.None;
             lods.SetLODs(new[] { new LOD(share, go.GetComponentsInChildren<Renderer>(true)) });
             lods.RecalculateBounds();
+        }
+
+        /// <summary>B1552: a landmark's own outdoor lamps that light the ground after dark (landmarks.json "nightFlat": x, y, z
+        /// of the foot and the height of the light, in the model's own space; a height below zero has no halo).</summary>
+        static void LandmarkNightLamps(Prop[] props, ref Vector3[] lampAt, ref float[] headAt)
+        {
+            string lmJson = Path.GetFullPath(Data + "/landmarks.json");
+            if (!File.Exists(lmJson) || props == null) return;
+            var sets = (JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
+                .Where(l => l.nightFlat != null && l.nightFlat.Length >= 4).ToDictionary(l => l.m, l => l.nightFlat);
+            var at = new List<Vector3>(lampAt);
+            var head = new List<float>(headAt);
+            foreach (var p in props)
+            {
+                if (!sets.TryGetValue(p.m, out var n)) continue;
+                var turn = Quaternion.Euler(0f, p.r, 0f);
+                for (int i = 0; i + 3 < n.Length; i += 4)
+                {
+                    at.Add(new Vector3(p.x, p.y, p.z) + turn * new Vector3(n[i], n[i + 1], n[i + 2]));
+                    head.Add(n[i + 3]);
+                }
+            }
+            lampAt = at.ToArray(); headAt = head.ToArray();
+        }
+
+        /// <summary>B1555: the world's trees without the ones standing on a landmark that lays out its own garden
+        /// (landmarks.json "clearFlat": half its width and depth): park trees grew through the glasshouses.</summary>
+        public static float[] ClearTrees(float[] trees)
+        {
+            string lmJson = Path.GetFullPath(Data + "/landmarks.json"), json = Path.GetFullPath(Data + "/props.json");
+            if (!File.Exists(lmJson) || !File.Exists(json)) return trees;
+            var sets = (JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
+                .Where(l => l.clearFlat != null && l.clearFlat.Length >= 2).ToDictionary(l => l.m, l => l.clearFlat);
+            if (sets.Count == 0) return trees;
+            var lots = JsonUtility.FromJson<PropFile>(File.ReadAllText(json)).props.Where(p => sets.ContainsKey(p.m)).ToArray();
+            var o = new List<float>(trees.Length);
+            for (int i = 0; i + 4 < trees.Length; i += 5)
+            {
+                bool on = false;
+                foreach (var p in lots)
+                {
+                    if (Mathf.Abs(trees[i] - p.x) > 90f || Mathf.Abs(trees[i + 1] - p.z) > 90f) continue;
+                    var at = Quaternion.Euler(0f, -p.r, 0f) * new Vector3(trees[i] - p.x, 0f, trees[i + 1] - p.z);
+                    var half = sets[p.m];
+                    if (Mathf.Abs(at.x) < half[0] && Mathf.Abs(at.z) < half[1]) { on = true; break; }
+                }
+                if (!on) for (int k = 0; k < 5; k++) o.Add(trees[i + k]);
+            }
+            return o.ToArray();
         }
 
         /// <summary>B1545: real terrain trees that belong to a landmark (landmarks.json "treesFlat": x, z, kind, scale, yaw in

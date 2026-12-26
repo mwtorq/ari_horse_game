@@ -763,6 +763,8 @@ namespace Backlog
             // The still shows the same longer mane as the game: no frame runs here, so pose the bones by hand.
             var hb = go.GetComponent<HorseBreed>();
             if (hb != null && hb.bones != null) { LongMane(hb); hb.PoseNow(); }
+            // No longer an Arabian, so the next still copies a herd horse and not this one (with its horn and swim pose).
+            if (hb != null) hb.breed = "Mer-horse";
             return go;
         }
     }

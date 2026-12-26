@@ -296,6 +296,10 @@ def clock_face():
 
 
 # ------------------------------------------------------------------ mesh building
+ONE_SIDED = ("t_shade", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass")
+# soft shadows and glows, clear glass (both would double), pictures, lanterns, and leaves (tens of thousands of them)
+
+
 class Mesh:
     """Collects boxes, cylinders and polygons with material slots, then writes planar per-face UVs."""
 
@@ -404,10 +408,71 @@ class Mesh:
     def finish_raw(self):
         return self.finish(recalc=False)
 
+    def face_out(self):
+        """Make every face show from where it can be seen (B1560). recalc_face_normals() works on pieces that share
+        vertices, but prisms, arches, lawns and domes are loose faces, so it left some facing away: the game draws only
+        the front of a face, and those walls and lawns were missing. Here corners at the same spot count as one: a closed
+        solid gets its faces outward, and an open sheet gets a copy facing the other way."""
+        bm = self.bm
+        ids, keys, edges = {}, [], {}
+        faces = [f for f in bm.faces if f.calc_area() > 1e-7]
+        for i, f in enumerate(faces):
+            k = [ids.setdefault((round(v.co.x, 3), round(v.co.y, 3), round(v.co.z, 3)), len(ids)) for v in f.verts]
+            keys.append(k)
+            for a, b in zip(k, k[1:] + k[:1]):
+                if a != b:
+                    edges.setdefault((min(a, b), max(a, b)), []).append((i, a < b))
+        twice = {}
+        for k in keys:
+            twice[frozenset(k)] = twice.get(frozenset(k), 0) + 1
+        near, is_open = [[] for _ in faces], [False] * len(faces)
+        for e in edges.values():
+            if len(e) == 2:
+                (i, p), (j, q) = e
+                near[i].append((j, p == q))                              # same direction along the edge: one of them is flipped
+                near[j].append((i, p == q))
+            elif len(e) % 2:
+                for i, _ in e:
+                    is_open[i] = True
+        side, flips, sheets = [None] * len(faces), [], []
+        for start in range(len(faces)):
+            if side[start] is not None:
+                continue
+            side[start], group = False, [start]
+            for i in group:
+                for j, turned in near[i]:
+                    if side[j] is None:
+                        side[j] = side[i] != turned
+                        group.append(j)
+            if any(is_open[i] for i in group):
+                at = [v.co for i in group for v in faces[i].verts]
+                if max(max(c[k] for c in at) - min(c[k] for c in at) for k in range(3)) < 0.5:
+                    continue                                             # leaves and small fittings: no one sees behind them
+                sheets += [i for i in group if twice[frozenset(keys[i])] == 1]
+                continue
+            c = sum((faces[i].calc_center_median() for i in group), Vector()) / len(group)
+            vol = 0.0
+            for i in group:
+                co = [v.co - c for v in faces[i].verts]
+                vol += sum(co[0].dot(co[n].cross(co[n + 1])) for n in range(1, len(co) - 1)) * (-1 if side[i] else 1)
+            flips += [i for i in group if side[i] != (vol < 0)]
+        for i in flips:
+            faces[i].normal_flip()
+        for i in sheets:
+            f = faces[i]
+            if self.mats[f.material_index].startswith(ONE_SIDED):
+                continue
+            g = bm.faces.new([bm.verts.new(v.co) for v in reversed(f.verts)])
+            g.material_index, g.smooth = f.material_index, f.smooth
+        bm.normal_update()
+        return len(flips), len(sheets)
+
     def finish(self, recalc=True):
         bm = self.bm
         if recalc:
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            if recalc == "out":
+                print("FACES turned %d, sheets given a back %d" % self.face_out())
         else:
             bm.normal_update()
         uv = bm.loops.layers.uv.new("UVMap")

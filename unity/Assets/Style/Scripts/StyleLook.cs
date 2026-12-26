@@ -38,7 +38,7 @@ namespace Style
         public static readonly Color SideFill = new Color(1.30f, 1.38f, 1.52f, 1f);
         public static readonly Color GroundFill = new Color(1.38f, 1.34f, 1.24f, 1f);  // warm light bounced up from the ground
         static readonly Color HazeTint = new Color(0.94f, 1.03f, 1.12f, 1f);      // pale sky blue, as in both reference games
-        const float HazeStart = 0.45f, HazeEnd = 0.55f;        // far hills and tree lines fade into the haze (were a flat dark green)
+        public const float HazeStart = 0.45f, HazeEnd = 0.55f;        // far hills and tree lines fade into the haze (were a flat dark green)
         const float ReflectionGain = 0.55f;
         const float SkyGain = 0.9f;
         static readonly Color SkyBlue = new Color(0.86f, 0.93f, 1.20f, 1f);
