@@ -772,6 +772,8 @@ Use those only for testing a branch.
   - Hair comes in brown, black, blonde and red.
   - Pigtails are two loose tails, one behind each ear.
   - Jean shorts are knee-length denim, and the tee hangs clean over the waistband.
+  - Every tee is cotton jersey with a ribbed neck, stitched hems, shoulder and sleeve seams and soft folds.
+  - The tee's horse is a leaping horse in two inks, and the sweater's is a horse's head knitted stitch by stitch, both drawn from the game's own paint horse.
   - Jeans are boot-cut: the cuffs hang over the boots.
   - Shirts and sweaters stand clear of the skin, so none shows through.
   - The boy's button shirts have a folded collar, a button front and buttons.
