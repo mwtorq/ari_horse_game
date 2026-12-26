@@ -935,6 +935,7 @@ Use those only for testing a branch.
   - Turning at speed, the horse banks into the turn as a real one does, up to 20 degrees at a gallop, and stays upright at a walk.
   - Pulled up from speed, it sits back on its quarters as it slows, and it drops a little in front as it pushes off.
 - **Horses on hills:** on a steep grade a horse slows down, uphill and down, and never goes faster than a canter downhill.
+  - Its soles stand right on the ground at a halt, grazing and in every gait, neither sunk into it nor hanging over it.
   - Its hooves stay on the ground over crests and down tundra slopes, and each leg bends so its hoof stands on the ground under it, across a slope as well as up and down one.
 - **Getting on and off**: the rider stands at the horse's left side with a hand on its neck and one on the saddle, puts her left foot in the iron, stands up in it and swings over into the saddle, instead of appearing in it.
   - Getting off, she swings down the same way.

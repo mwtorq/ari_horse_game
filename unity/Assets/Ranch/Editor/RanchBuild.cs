@@ -530,7 +530,7 @@ namespace Ranch.EditorTools
                 if (anim == null || anim.runtimeAnimatorController == null) return;
                 foreach (var smr in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
                 var clips = anim.runtimeAnimatorController.animationClips;
-                AnimationClip Find(string end) { foreach (var c in clips) if (c != null && c.name.EndsWith(end)) return c; return null; }
+                AnimationClip Find(string end) { foreach (var c in clips) if (c != null && (c.name.EndsWith(end) || "|" + c.name == end)) return c; return null; }
                 Transform t = horse.transform;
                 // Which horse this is and how high it stands over what is under it: the stills use whichever horse comes
                 // first, so two builds can show different spots.
