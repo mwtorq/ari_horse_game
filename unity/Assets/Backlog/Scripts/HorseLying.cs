@@ -1,0 +1,198 @@
+using System.Collections.Generic;
+using Breeds;
+using Ranch;
+using UnityEngine;
+
+namespace Backlog
+{
+    /// <summary>
+    /// A horse lies down on its chest with its legs folded under it, and gets up again (B1514: the mare at the birth,
+    /// and the newborn before it finds its feet). The model has no clip for this, so the leg bones of the Paint body
+    /// are turned toward a folded pose after the animation each frame, and the body is let down as the legs give way:
+    /// it never sinks past its lowest leg bone, so the hooves stay on the straw the whole way down and up. The tail
+    /// is laid out along the ground. Tried out on the model in Blender first. Also lowers the head a little for
+    /// nursing (Head). A rig without these bones is left alone.
+    /// </summary>
+    [DefaultExecutionOrder(98)]     // after RanchHorseRest (95), before RanchHoofIK (100), which notes the final pose
+    public class HorseLying : MonoBehaviour
+    {
+        class Part
+        {
+            public Transform t;
+            Quaternion wrote, start;
+            Vector3 wrotePos, startPos;
+            bool has;
+            /// <summary>Takes last frame's edit off a bone the Animator did not write this frame (edits must never stack).</summary>
+            public void Begin()
+            {
+                if (has && t.localRotation.Equals(wrote) && t.localPosition == wrotePos) { t.localRotation = start; t.localPosition = startPos; }
+                start = t.localRotation;
+                startPos = t.localPosition;
+            }
+            public void End() { wrote = t.localRotation; wrotePos = t.localPosition; has = true; }
+        }
+
+        class Fold { public Part bone; public Transform next; public Vector3 to; }
+
+        /// <summary>0 on its feet, 1 lying down. Moves there over the seconds given.</summary>
+        public float Want { get; private set; }
+        public float Now { get; private set; }
+        /// <summary>Degrees the neck reaches down (nursing).</summary>
+        public float head;
+        /// <summary>Meters the lying body is still down in the straw (a foal being born comes up out of it).</summary>
+        public float sink;
+        float rate = 1f, headNow;
+
+        readonly List<Part> parts = new List<Part>();
+        readonly List<Fold> folds = new List<Fold>();
+        readonly List<Transform> low = new List<Transform>();
+        readonly List<(Part bone, Transform next)> tail = new List<(Part, Transform)>();
+        Part root, neck;
+        Transform elbowL, elbowR;
+        RanchHorse horse;
+        bool found, clean = true;
+
+        public void Set(float want, float seconds)
+        {
+            Want = Mathf.Clamp01(want);
+            rate = seconds <= 0f ? 1000f : 1f / seconds;
+            if (seconds <= 0f) Now = Want;
+        }
+
+        public static HorseLying On(RanchHorse h)
+        {
+            var l = h.GetComponent<HorseLying>();
+            return l != null ? l : h.gameObject.AddComponent<HorseLying>();
+        }
+
+        void Find()
+        {
+            found = true;
+            horse = GetComponent<RanchHorse>();
+            var animator = GetComponentInChildren<Animator>(true);
+            if (animator == null) return;
+            var all = animator.GetComponentsInChildren<Transform>(true);
+            Transform Bone(string starts)
+            {
+                foreach (var t in all)
+                    if (t.name.StartsWith(starts, System.StringComparison.OrdinalIgnoreCase) && t.name.IndexOf("end", System.StringComparison.OrdinalIgnoreCase) < 0) return t;
+                return null;
+            }
+            Part Add(Transform t) { var p = new Part { t = t }; parts.Add(p); return p; }
+            var r = Bone("BN_Root");
+            elbowL = Bone("BN_L_UpperArm");
+            elbowR = Bone("BN_R_UpperArm");
+            if (r == null || elbowL == null || elbowR == null) return;
+            var chain = new List<Fold>();
+            foreach (string s in new[] { "L", "R" })
+            {
+                // Each bone, the next one down, and where it points when the horse lies: outward, up, ahead.
+                var legs = new (string bone, string next, Vector3 to)[]
+                {
+                    ("UpperArm", "Forearm", new Vector3(0.10f, -0.04f, 1f)), ("Forearm", "Hand", new Vector3(0.05f, -0.12f, -1f)),
+                    ("Hand", "Toe", new Vector3(0f, -0.1f, -1f)), ("Thing", "Calf", new Vector3(0.35f, -0.62f, 0.75f)),
+                    ("Calf", "HorseLink", new Vector3(0.12f, -0.12f, -1f)), ("HorseLink", "Foot", new Vector3(0.10f, -0.07f, 1f)),
+                    ("Foot", "Toe_2", new Vector3(0f, -0.1f, 1f)),
+                };
+                foreach (var l in legs)
+                {
+                    Transform b = Bone("BN_" + s + "_" + l.bone), n = l.next == "Toe" ? null : Bone("BN_" + s + "_" + l.next);
+                    if (l.next == "Toe" && b != null) foreach (Transform c in b) if (c.name.Contains("Toe")) n = c;
+                    if (b == null || n == null) return;
+                    chain.Add(new Fold { bone = Add(b), next = n, to = l.to });
+                }
+            }
+            foreach (var t in all)
+                foreach (string k in new[] { "Hand", "Toe", "Foot", "HorseLink", "Forearm", "Calf" })
+                    if (t.name.Contains(k)) { low.Add(t); break; }
+            for (int i = 0; i < 5; i++)
+            {
+                var t = Bone("BN_Tail_0" + i);
+                if (t == null || t.childCount == 0) continue;
+                tail.Add((Add(t), t.GetChild(0)));
+            }
+            var nk = Bone("BN_Neck_00");
+            if (nk != null) neck = Add(nk);
+            root = Add(r);
+            folds.AddRange(chain);
+        }
+
+        void LateUpdate()
+        {
+            if (!found) Find();
+            if (root == null || horse == null) { Now = Want; return; }
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;            // paused: the animation is not re-posing the bones
+            Now = Mathf.MoveTowards(Now, Want, rate * dt);
+            headNow = Mathf.MoveTowards(headNow, head, 40f * dt);
+            horse.lying = Now;
+            if (Now <= 0f && headNow == 0f && clean) return;
+            Pose();
+            clean = Now <= 0f && headNow == 0f;
+        }
+
+        void Pose()
+        {
+            foreach (var p in parts) p.Begin();
+            if (Now > 0f) Lie(Mathf.SmoothStep(0f, 1f, Now));
+            if (neck != null && headNow != 0f) neck.t.rotation = Quaternion.AngleAxis(headNow, transform.right) * neck.t.rotation;
+            foreach (var p in parts) p.End();
+        }
+
+        float Lowest()
+        {
+            float y = float.MaxValue;
+            foreach (var t in low) y = Mathf.Min(y, t.position.y);
+            return y;
+        }
+
+        void Lie(float w)
+        {
+            Vector3 ahead = transform.forward, right = transform.right;
+            float ground = Lowest();                                    // the hooves as the horse stands
+            float elbow = (elbowL.position.y + elbowR.position.y) * 0.5f - ground;
+            foreach (var f in folds)
+            {
+                Vector3 at = f.next.position - f.bone.t.position;
+                if (at.sqrMagnitude < 1e-8f) continue;
+                float side = Vector3.Dot(f.bone.t.position - transform.position, right) < 0f ? -1f : 1f;
+                Vector3 to = right * (side * f.to.x) + Vector3.up * f.to.y + ahead * f.to.z;
+                f.bone.t.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(at.normalized, to.normalized), w) * f.bone.t.rotation;
+            }
+            // How far under the elbow the breastbone is, as a share of the elbow's height: 0.13 on the plain body,
+            // more on a deep barrel, less on long legs.
+            float gap = 0.13f;
+            var hb = GetComponent<HorseBreed>();
+            var cat = hb != null ? BreedCatalog.Find(hb.breed) : null;
+            if (cat != null) gap = (0.13f + 0.3f * (cat.deep - 1f)) / Mathf.Max(0.5f, cat.legLength);
+            var young = GetComponent<FoalBuild>();
+            if (young != null) gap /= young.Legs;
+            float down = -elbow * (1f - gap) * w * w * (3f - 2f * w);
+            root.t.position += Vector3.up * (Mathf.Max(down, ground - Lowest()) - sink);
+            // The tail, laid along the ground where it would hang into it.
+            float size = elbow / 1.04f, floor = ground + 0.05f * size;
+            foreach (var (bone, next) in tail)
+            {
+                Vector3 p = bone.t.position, v = next.position - p;
+                float len = v.magnitude;
+                if (len < 1e-4f || next.position.y >= floor) continue;
+                Vector3 flat = new Vector3(v.x, 0f, v.z) - ahead * (0.3f * len);
+                if (flat.sqrMagnitude < 1e-8f) flat = -ahead;
+                float dy = Mathf.Clamp((floor - p.y) / len, -1f, 1f);
+                Vector3 to = flat.normalized * Mathf.Sqrt(1f - dy * dy) + Vector3.up * dy;
+                bone.t.rotation = Quaternion.FromToRotation(v / len, to) * bone.t.rotation;
+            }
+        }
+
+        /// <summary>For the build's stills, which run no frames: poses the horse lying by this much, with its head
+        /// lowered by so many degrees, on the pose its clip has just been sampled to.</summary>
+        public void PoseForStill(float lying, float headDown)
+        {
+            if (!found) Find();
+            if (root == null) { Debug.LogWarning("[Backlog] lying pose: bones not found on " + name); return; }
+            Now = Want = lying;
+            headNow = head = headDown;
+            Pose();
+        }
+    }
+}
