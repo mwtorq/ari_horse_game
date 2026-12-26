@@ -1077,6 +1077,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 10:11 AM (B1661):** "sleep from 9pm on ranch": the Sleep button anywhere on the ranch starts at 9 PM; the bed itself still lets you sleep from 6 PM.
 - **Dec 26 (B1661, the thread's picks):** the Sleep button reaches 350 m from the farmhouse yard (where "Camp here" takes over), works on foot, riding or driving, and is hidden during a show or race.
   _(Status: built, awaiting your check)_
+- **Dec 26 (B1689, the thread's picks):** three nights a week in winter, two in spring and fall, one in summer; between about 9 PM and midnight (from 10:30 PM in summer), for about 1.5 to 2.5 game hours, always over before midnight bedtime.
+  They are seen from about a mile around the lookout, snow and rain stop first, and reaching the lookout after 6 PM tells you whether and when to expect them.
+- **Dec 26 (B1689, the thread's pick):** the trees within 50 m of the Aurora Lookout tower, and to the north of it out to about 125 m, are cleared (one grew up through the tower), and map travel sets you down south of the tower, facing it with the northern sky behind.
 
 ## 17. Sound
 
@@ -1134,6 +1137,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 19 (B164):** profiles, new games from the start, and saved progress on the device.
   _(Status: built, awaiting your check)_
 - **Dec 19, 2:38 AM:** "No cloud profiles yet": cloud sign-in is parked until asked.
+- **Dec 26, 11:53 AM:** cloud profiles are back on the list as a todo: "what will it take to have cloud profiles? profiles that can be ported from device to device."
+  Not started; this reopens "No cloud profiles yet" from Dec 19 (B1703).
 
 ## 21. Builds, CI and repository
 
