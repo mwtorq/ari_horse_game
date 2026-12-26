@@ -312,7 +312,7 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         target = np.array([130, 118, 118], np.float32) / 255.0    # cliffs: at the boulders' tone they burned out to white in the sun
     if "world_redrock" in name or "world_rock" in name:
         mid_tone = a.mean((0, 1))                                  # quiet planes: strong ones covered tall cliffs in blotches
-        a = mid_tone + (a - mid_tone) * (0.65 if "redrock" in name else 0.5)
+        a = mid_tone + (a - mid_tone) * (0.65 if "redrock" in name else 0.25)
     return finish(a, target, alpha, os.path.join(out_dir, name))
 
 

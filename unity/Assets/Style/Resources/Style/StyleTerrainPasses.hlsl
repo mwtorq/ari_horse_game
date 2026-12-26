@@ -174,8 +174,18 @@ void NormalMapMix(float4 uvSplat01, float4 uvSplat23, inout half4 splatControl, 
 // stretched down the whole slope and the ground reads as smooth vertical streaks. Where the ground is steep the
 // drawn style lays the layers from the side instead (from whichever side the bank faces, blended between the
 // two), at the layer's own scale. Only steep pixels pay for the extra samples.
-half3 StyleSideSplat(float3 pos, half4 splatControl, half3 top)
+// It also tells the light what a steep pixel is made of, from the layers' weights: how much of it is snow and how much
+// is rock. Reading that from the pixel's color flickered between the two in patches where snow meets rock (B1553).
+// A snow layer is one whose average color (its smallest mip) is pale and bluer than it is red.
+half StyleSnowLayer(half3 mean)
 {
+    return smoothstep(0.42h, 0.56h, min(mean.r, mean.g)) * smoothstep(0.035h, 0.07h, mean.b - mean.r);
+}
+
+half3 StyleSideSplat(float3 pos, half4 splatControl, half3 top, out half steep, out half snowy, out half rocky)
+{
+    snowy = 0.0h;
+    rocky = 0.0h;
     float3 dpx = ddx(pos), dpy = ddy(pos);
     float3 n = normalize(cross(dpy, dpx));
     if (n.y < 0.0) n = -n;
@@ -187,7 +197,7 @@ half3 StyleSideSplat(float3 pos, half4 splatControl, half3 top)
     // Half the scale from above: at full scale the layer repeats every few meters up a tall wall and its light
     // patches line up into a grid.
     float tile = max(perM.x, perM.y) * 0.5;
-    half steep = half(smoothstep(0.78, 0.5, n.y));
+    steep = half(smoothstep(0.78, 0.5, n.y));
     // Level layers dip gently across the land, the same way as the bands of strata below.
     float rise = pos.y + sin(pos.x * 0.021 + pos.z * 0.017) * 2.5 + pos.x * 0.03;
     float2 uvX = float2(pos.z, rise) * tile;          // a bank facing east or west
@@ -215,6 +225,17 @@ half3 StyleSideSplat(float3 pos, half4 splatControl, half3 top)
              + STYLE_SIDE(_Splat3, r3, uvZ, gxZ, gyZ) * _DiffuseRemapScale3.rgb * splatControl.a;
     #undef STYLE_SIDE
     half3 side = lerp(sz, sx, fx);
+    half4 w = splatControl / max(dot(splatControl, 1.0h), HALF_MIN);
+    rocky = dot(w, half4(_Splat0_ST.x < 50.0, _Splat1_ST.x < 50.0, _Splat2_ST.x < 50.0, _Splat3_ST.x < 50.0));
+    half3 m0 = SAMPLE_TEXTURE2D_LOD(_Splat0, sampler_Splat0, float2(0.5, 0.5), 12.0).rgb * _DiffuseRemapScale0.rgb;
+    half3 m1 = SAMPLE_TEXTURE2D_LOD(_Splat1, sampler_Splat0, float2(0.5, 0.5), 12.0).rgb * _DiffuseRemapScale1.rgb;
+    half3 m2 = SAMPLE_TEXTURE2D_LOD(_Splat2, sampler_Splat0, float2(0.5, 0.5), 12.0).rgb * _DiffuseRemapScale2.rgb;
+    half3 m3 = SAMPLE_TEXTURE2D_LOD(_Splat3, sampler_Splat0, float2(0.5, 0.5), 12.0).rgb * _DiffuseRemapScale3.rgb;
+    half4 white = w * half4(StyleSnowLayer(m0), StyleSnowLayer(m1), StyleSnowLayer(m2), StyleSnowLayer(m3));
+    snowy = dot(white, 1.0h);
+    // A tall snow face shows the snow's own average color: its texture repeats every few meters and drew a grid there.
+    half3 plain = (m0 * white.r + m1 * white.g + m2 * white.b + m3 * white.a) / max(snowy, 0.01h);
+    side = lerp(side, plain * dot(splatControl, 1.0h), snowy * snowy * 0.85h);
     return lerp(top, side, steep);
 }
 
@@ -466,6 +487,7 @@ void SplatmapFragment(
 #endif
 
     half3 normalTS = half3(0.0h, 0.0h, 1.0h);
+    half steepGround = 0.0h, snowGround = 0.0h, rockGround = 0.0h;      // set by StyleSideSplat
 #ifdef TERRAIN_SPLAT_BASEPASS
     half3 albedo = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, IN.uvMainAndLM.xy).rgb;
     half smoothness = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, IN.uvMainAndLM.xy).a;
@@ -489,7 +511,7 @@ void SplatmapFragment(
     half4 mixedDiffuse;
     half4 defaultSmoothness;
     SplatmapMix(IN.uvMainAndLM, IN.uvSplat01, IN.uvSplat23, splatControl, weight, mixedDiffuse, defaultSmoothness, normalTS);
-    mixedDiffuse.rgb = StyleSideSplat(IN.positionWS, splatControl, mixedDiffuse.rgb);
+    mixedDiffuse.rgb = StyleSideSplat(IN.positionWS, splatControl, mixedDiffuse.rgb, steepGround, snowGround, rockGround);
     half3 albedo = mixedDiffuse.rgb;
 
     half4 defaultMetallic = half4(_Metallic0, _Metallic1, _Metallic2, _Metallic3);
@@ -584,6 +606,7 @@ void SplatmapFragment(
     // The tundra's snow is out all year: ground that is pale and clearly bluer than it is red is snow in any season
     // (gray gravel and stone are not bluer than red, so they stay as they are).
     half tundra = smoothstep(0.42h, 0.56h, min(albedo.r, albedo.g)) * smoothstep(0.035h, 0.07h, albedo.b - albedo.r);
+    tundra = lerp(tundra, snowGround, steepGround);      // steep ground: from the layers themselves, not the color
     snow = max(snow, tundra);
     // On flat open snow in full sun (Winter Village's square) that light passed the tonemap's white, so the
     // whole square went one flat color with no drifts and no shadows. The snow's light in the open is capped
@@ -616,6 +639,10 @@ void SplatmapFragment(
         + inputData.positionWS.x * 0.03;
     half strata = half(sin(dip * 0.31) + 0.7 * sin(dip * 0.83 + 1.9));
     albedo *= 1.0h + redrock * (0.11h * smoothstep(-0.5h, 0.5h, strata) - 0.055h);
+    // Gray cliffs get the same level layers, a little stronger, with a thin dark seam under some of them (B1553).
+    half grayrock = saturate(rockGround * steepGround - redrock);
+    half seam = smoothstep(0.90h, 1.0h, half(sin(dip * 0.47 + 0.6 * sin(dip * 0.19))));
+    albedo *= 1.0h + grayrock * (0.20h * smoothstep(-0.7h, 0.7h, strata) - 0.10h - 0.13h * seam);
     half4 color = half4(StyleKnee(albedo * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);

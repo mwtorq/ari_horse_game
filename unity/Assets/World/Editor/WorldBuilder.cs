@@ -338,7 +338,9 @@ namespace World.EditorTools
                         float wRed = ruddyHere * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.25f, t)) * Mathf.Lerp(0.8f, 1f, patch);
                         float cover = snow * Mathf.Max(drift, rise.ContainsKey(hr * N + hc) ? 1f : 0f);
                         float crags = bare * 0.65f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 0.72f, patch));
-                        float wGray = Mathf.Lerp(bare * Mathf.Lerp(0.45f, 1f, patch) * (1f - ruddyHere), cover * crags, snow);
+                        // the ground's own green stays low on the slope: higher up it lay on the cliffs as pale smears
+                        float grassy = Mathf.Lerp(0.45f, 1f, Mathf.Max(patch, Mathf.InverseLerp(0.3f, 0.5f, t)));
+                        float wGray = Mathf.Lerp(bare * grassy * (1f - ruddyHere), cover * crags, snow);
                         float wWhite = cover * (1f - crags);
                         int g = (r * S + c) * L;
                         float sum = 0f;
