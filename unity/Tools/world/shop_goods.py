@@ -315,7 +315,7 @@ CHALK = [
     ("TODAY", ["Saddle pads ...... 12", "Hoof oil ........... 6", "Sweet feed ........ 8", "Carrots .............. 3"]),
     ("FRESH TODAY", ["Apple pie ........... 10", "Pancakes ........... 12", "Hot cocoa .......... 8", "Lemonade ........... 4"]),
     ("THIS WEEK", ["Nails, 1 lb ....... 3", "Boards ............... 5", "Seed packets ..... 2", "Lantern oil ........ 4"]),
-    ("NEW IN", ["Felt hats", "Riding boots", "Silver rings", "Picture books"]),
+    ("JUST IN", ["Felt hats", "Riding boots", "Silver rings", "Picture books"]),
 ]
 CHALK_OF = {"tack": 0, "feed": 0, "treats": 0, "vet": 0, "farrier": 0, "sales": 0, "breeding": 0,
             "bakery": 1, "cafe": 1, "diner": 1, "grocery": 1, "general": 2, "equipment": 2, "garden": 2,

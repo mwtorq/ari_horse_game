@@ -206,6 +206,14 @@ namespace Ranch.EditorTools
                     theater?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
                 }
                 catch (Exception e) { Debug.LogWarning("[Ranch] theater hall skipped: " + e); }
+                // Pets (unity/Assets/Pets): their coat material, and the check that they can walk the ranch house (B1718).
+                try
+                {
+                    var petsBuild = AppDomain.CurrentDomain.GetAssemblies()
+                        .Select(asm => asm.GetType("Pets.EditorTools.PetsBuild")).FirstOrDefault(t => t != null);
+                    petsBuild?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
+                }
+                catch (Exception e) { Debug.LogWarning("[Ranch] pets skipped: " + e); }
                 // City life (unity/Assets/CityLife): traffic, sidewalk walkers and riders on the city streets (B1050-B1053).
                 try
                 {

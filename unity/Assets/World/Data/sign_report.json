@@ -1172,7 +1172,7 @@
   },
   {
    "model": "LM_IceRink",
-   "text": "SKATE HIRE",
+   "text": "SKATE RENTAL",
    "ink": "g_gold",
    "back": "t_wood_old",
    "hgt": 0.32,
@@ -1182,7 +1182,7 @@
   },
   {
    "model": "LM_IceRink",
-   "text": "SKATE HIRE",
+   "text": "SKATE RENTAL",
    "ink": "t_white",
    "back": "t_blue",
    "hgt": 0.26,
@@ -1411,6 +1411,96 @@
    "contrast": 7.63
   },
   {
+   "model": "LM_PetCenter",
+   "text": "ADOPT",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.4,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "CATS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "CHECK UPS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "DOGS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "FIND A FRIEND",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "GROOMING",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "KITTENS",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "PET ADOPTION CENTER",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.44,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_PetCenter",
+   "text": "PUPPIES",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
    "model": "LM_PostOffice",
    "text": "INQUIRIES",
    "ink": "g_black",
@@ -1442,7 +1532,7 @@
   },
   {
    "model": "LM_PostOffice",
-   "text": "PARCELS",
+   "text": "PACKAGES",
    "ink": "g_black",
    "back": "t_white",
    "hgt": 0.2,
@@ -1472,7 +1562,7 @@
   },
   {
    "model": "LM_PostOffice",
-   "text": "STAMPS  PARCELS",
+   "text": "STAMPS  PACKAGES",
    "ink": "g_gold",
    "back": "t_blue",
    "hgt": 0.28,
@@ -2372,6 +2462,16 @@
   },
   {
    "model": "LmLanternGate",
+   "text": "CAKES AND BUNS",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmLanternGate",
    "text": "CANDLES",
    "ink": "g_gold",
    "back": "t_beam_dark",
@@ -2433,16 +2533,6 @@
   {
    "model": "LmLanternGate",
    "text": "POTTERY",
-   "ink": "g_gold",
-   "back": "t_beam_dark",
-   "hgt": 0.24,
-   "turned": false,
-   "blocked": false,
-   "contrast": 9.35
-  },
-  {
-   "model": "LmLanternGate",
-   "text": "SWEETS AND BUNS",
    "ink": "g_gold",
    "back": "t_beam_dark",
    "hgt": 0.24,
@@ -2652,6 +2742,16 @@
   },
   {
    "model": "LmMall",
+   "text": "CANDY",
+   "ink": "t_red",
+   "back": "g_cream",
+   "hgt": 0.5,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.28
+  },
+  {
+   "model": "LmMall",
    "text": "CARDS",
    "ink": "t_white",
    "back": "t_green",
@@ -2779,16 +2879,6 @@
    "turned": false,
    "blocked": false,
    "contrast": 7.23
-  },
-  {
-   "model": "LmMall",
-   "text": "SWEETS",
-   "ink": "t_red",
-   "back": "g_cream",
-   "hgt": 0.5,
-   "turned": false,
-   "blocked": false,
-   "contrast": 5.28
   },
   {
    "model": "LmMall",
@@ -2952,7 +3042,7 @@
   },
   {
    "model": "LmMarketHall",
-   "text": "VEG",
+   "text": "VEGGIES",
    "ink": "t_white",
    "back": "t_wood_old",
    "hgt": 0.26,
@@ -3062,6 +3152,16 @@
   },
   {
    "model": "LmObsTower",
+   "text": "ELEVATOR DOWN",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmObsTower",
    "text": "HIGH PEAKS",
    "ink": "g_black",
    "back": "t_white",
@@ -3069,16 +3169,6 @@
    "turned": false,
    "blocked": false,
    "contrast": 15.46
-  },
-  {
-   "model": "LmObsTower",
-   "text": "LIFT DOWN",
-   "ink": "g_gold",
-   "back": "g_black",
-   "hgt": 0.2,
-   "turned": false,
-   "blocked": false,
-   "contrast": 10.58
   },
   {
    "model": "LmObsTower",
@@ -3422,7 +3512,7 @@
   },
   {
    "model": "LmStadium",
-   "text": "TO THE PITCH",
+   "text": "TO THE FIELD",
    "ink": "t_white",
    "back": "t_blue",
    "hgt": 0.42,

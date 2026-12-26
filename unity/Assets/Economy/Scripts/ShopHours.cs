@@ -93,6 +93,7 @@ namespace Economy
             { "LM_TVTower", ("TV Tower", 9f, 22f) },
             { "LM_SportsCenter", ("Sports Center", 6f, 22f) },
             { "LM_Zoo", ("City Zoo", 9f, 18f) },
+            { "LM_PetCenter", ("Pet Adoption Center", 8f, 20f) },
             { "LM_Cinema", ("Majestic Cinema", 10f, 23.5f) },
             { "LM_IceRink", ("City Ice Rink", 9f, 21f) },
             { "LM_CityPool", ("City Pool", 6f, 21f) },

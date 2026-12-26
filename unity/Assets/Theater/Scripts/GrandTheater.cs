@@ -103,7 +103,7 @@ namespace Theater
                 results = mode >= 6;
                 encoreOffer = false;
                 if (mode == 6) { lastStars = 3; lastCoins = 0; lastGems = 0; lastFameChange = 0; lastLine = "6 of 9 cues.\nTip: Passage: hold it longer on the beat."; }
-                if (mode == 7) { stillHour = 15.5f; lastStars = 5; lastFameChange = 12; noteLine = "Marlowe hands you a Featured act rosette: it's in your bag.\nA letter from June in row F: \"Your horse bowed right to me, I'm sure of it!\""; fanLetter = true; }
+                if (mode == 7) { stillHour = 15.5f; lastStars = 5; lastFameChange = 12; noteLine = "Marlowe hands you a Featured act ribbon: it's in your bag.\nA letter from June in row F: \"Your horse bowed right to me, I'm sure of it!\""; fanLetter = true; }
             }
         }
 #else
@@ -415,7 +415,7 @@ namespace Theater
         // Marlowe's keepsakes for each new billing (once each, kept with the ribbons in the bag) and fan letters
         string noteLine = "";
         bool fanLetter;                                                     // the note ends with a fan letter (two rows)
-        static readonly string[] Keepsakes = { "", "Featured act rosette", "framed Headliner playbill", "gilt Star of the Grand Theater trophy" };
+        static readonly string[] Keepsakes = { "", "Featured act ribbon", "framed Headliner playbill", "gilt Star of the Grand Theater trophy" };
         static readonly string[] FanLetters =
         {
             "{0}: \"I cried at the halt and salute. {1} looked right at me!\" Ada, row F",
@@ -879,10 +879,10 @@ namespace Theater
             noteLine = newBilling > billing ? GiveKeepsakes(billing, newBilling) : "";
             if (gala && stars >= 4 && RanchStore.GetInt(galaKey, 0) == 0)  // the gala rosette, once per gala
             {
-                Economy.Ribbons.Record(galaName + " rosette", 0, $"from Marlowe, for a {stars}-star act at the {galaName}");
+                Economy.Ribbons.Record(galaName + " ribbon", 0, $"from Marlowe, for a {stars}-star act at the {galaName}");
                 RanchStore.SetInt(galaKey, 1);
                 RanchStore.Flush();
-                string rosette = $"Marlowe pins a {galaName} rosette on you: it's in your bag.";
+                string rosette = $"Marlowe pins a {galaName} ribbon on you: it's in your bag.";
                 noteLine = noteLine.Length > 0 ? noteLine + "\n" + rosette : rosette;
             }
             fanLetter = stars >= 4 && Random.value < 0.3f;
@@ -1304,7 +1304,7 @@ namespace Theater
             Line("Dressage to music (ridden): walk, trot, passage, collected canter, pirouette, piaffe, halt and salute. The horse's Dressage, Obedience and Calm help.", 1.4f);
             Line("Trick riding (ridden): canter, gallop, the flower hoop, sprint, halts on the marks, rein back. Speed, Jumping and Turn help.", 1.4f);
             Line("Liberty act (on foot): up to three of your horses follow you from mark to mark. Calm and trust help; each extra horse adds a little.", 1.4f);
-            Line($"Gala night: on the last day of each season the evening show is a gala, for featured acts and up: a full house, double pay, half again the fame, and a rosette for 4 stars or more.{(GalaDay ? $" Tonight: the {GalaName}!" : "")}", 1.6f);
+            Line($"Gala night: on the last day of each season the evening show is a gala, for featured acts and up: a full house, double pay, half again the fame, and a ribbon for 4 stars or more.{(GalaDay ? $" Tonight: the {GalaName}!" : "")}", 1.6f);
             Line("Do each cue before the beat bar runs out: sooner scores more. Each show once a day.", 1.0f);
             Line($"Outside show hours, Marlowe lets you rehearse any act on the empty stage, free and as often as you like, with no pay or fame (rehearsals: {Rehearsals}).", 1.4f);
         }

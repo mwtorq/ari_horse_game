@@ -949,6 +949,22 @@ namespace World.EditorTools
             }
         }
 
+        /// <summary>The fill light of a hall (B1539) for a still taken inside one; hall is HallLight.Measure at the camera.
+        /// The caller puts RenderSettings.ambientMode and ambientProbe back.</summary>
+        public static void HallFill(float hall)
+        {
+            if (hall <= 0f) return;
+            Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall) * global::Style.StyleLook.SkyFill;
+            Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall) * global::Style.StyleLook.SideFill;
+            Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall) * global::Style.StyleLook.GroundFill;
+            var sh = new SphericalHarmonicsL2();
+            sh.AddAmbientLight(side);
+            sh.AddDirectionalLight(Vector3.up, up - side, 0.5f);
+            sh.AddDirectionalLight(Vector3.down, down - side, 0.5f);
+            RenderSettings.ambientMode = AmbientMode.Custom;
+            RenderSettings.ambientProbe = sh;
+        }
+
         /// <summary>Eye-level frames in each region, to judge the ground, trees and sea up close.</summary>
         static void GroundShots(string dir)
         {
@@ -1488,18 +1504,7 @@ namespace World.EditorTools
                     // mode doesn't rebuild fill light from its colors, so hand the renderer a match, as RiderShots does.
                     var fillMode = RenderSettings.ambientMode; var fillProbe = RenderSettings.ambientProbe;
                     float hall = v.name.StartsWith("world-lm-inside") ? HallLight.Measure(p) : 0f;
-                    if (hall > 0f)
-                    {
-                        Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall) * global::Style.StyleLook.SkyFill;
-                        Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall) * global::Style.StyleLook.SideFill;
-                        Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall) * global::Style.StyleLook.GroundFill;
-                        var sh = new SphericalHarmonicsL2();
-                        sh.AddAmbientLight(side);
-                        sh.AddDirectionalLight(Vector3.up, up - side, 0.5f);
-                        sh.AddDirectionalLight(Vector3.down, down - side, 0.5f);
-                        RenderSettings.ambientMode = AmbientMode.Custom;
-                        RenderSettings.ambientProbe = sh;
-                    }
+                    HallFill(hall);
                     Debug.Log($"[World] {v.name}: hall light {hall:F2}");
                     if (v.name.StartsWith("world-lm-inside-cinema"))                 // B1715: a frame of the film on each screen
                         foreach (var screen in UnityEngine.Object.FindObjectsByType<CinemaScreen>(FindObjectsSortMode.None))

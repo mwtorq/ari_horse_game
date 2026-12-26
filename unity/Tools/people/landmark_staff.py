@@ -60,6 +60,8 @@ EXTRA = {
 # Fixed points (Blender x, y, floor z, facing) where the counter has no builder line to key on: the zoo gate's two
 # ticket booths, hollowed out with a street window by the interiors work (PR 920).
 FIXED = {"LM_Zoo": [(-11.0, -61.2, 0.39, 0.0), (11.0, -61.2, 0.39, 0.0)],
+         # B1718: two behind the desk of the Pet Adoption Center (pet_center.py)
+         "LM_PetCenter": [(-1.2, 3.55, 0.02, 0.0), (1.2, 3.55, 0.02, 0.0)],
          # B1373: the Grand Hotel's reception desk (build_city_shops.lobby, desk at y 2.55): the hotel's front has no
          # owner's name, so CastPlacer's shopkeeper pass skips it; two clerks stand behind the desk
          "Shop_Hotel": [(-0.9, 3.4, 0.19, 0.0), (0.9, 3.4, 0.19, 0.0)],

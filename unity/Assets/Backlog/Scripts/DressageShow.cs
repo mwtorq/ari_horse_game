@@ -357,7 +357,7 @@ namespace Backlog
                 int left = Mathf.Max(0, Mathf.CeilToInt(s.time - (Time.time - stepAt)));
                 string extra = s.kind == Kind.Hold ? $"   {Mathf.Min(held, s.need):0}/{s.need:0} s" : s.kind == Kind.Circle ? $"   {Mathf.Clamp(held / Mathf.Abs(s.need) * 100f, 0f, 100f):0}%" : "";
                 Shadowed(new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.18f, GameScreen.width * 0.7f, u * 2f),
-                    $"Movement {step + 1}/{Test.Length}: {s.ask}{extra}   ({left} s)     Marks {total:0.#}");
+                    $"Movement {step + 1}/{Test.Length}: {s.ask}{extra}   ({left} s)     Score {total:0.#}");
             }
             else if (nearA)
             {
@@ -414,7 +414,7 @@ namespace Backlog
             GUI.color = new Color(0f, 0f, 0f, 0.78f);
             Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
-            Ranch.RanchHud.Label(new Rect(p.x, p.y, p.width, row * 1.2f), "Freestyle: tap three or more movements, in your order. Marks are for accuracy.", title);
+            Ranch.RanchHud.Label(new Rect(p.x, p.y, p.width, row * 1.2f), "Freestyle: tap three or more movements, in your order. You are scored on accuracy.", title);
             float y = p.y + row * 1.3f;
             for (int i = 0; i < Moves.Length; i++)
             {

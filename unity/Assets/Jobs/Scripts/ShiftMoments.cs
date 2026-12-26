@@ -27,7 +27,7 @@ namespace Jobs
                     new Moment("Hannah says the barn never looked better and slips you 6 coins.", 6, "Hannah says the barn never looked better.") };
                 case "ponyrides": return new[] {
                     new Moment("A girl in a pink helmet asks the pony's name."),
-                    new Moment("A little boy waves to his mom the whole way round."),
+                    new Moment("A little boy waves to his mom the whole way around."),
                     new Moment("The pony stops to sniff a toddler's balloon."),
                     new Moment("A grateful dad hands you 5 coins.", 5, "A grateful dad shakes your hand."),
                     new Moment("A grandma tucks 3 coins into your pocket for the kind ride.", 3, "A grandma thanks you for the kind ride.") };
@@ -78,7 +78,7 @@ namespace Jobs
                     new Moment("The big horse rests his nose on your back while you work."),
                     new Moment("Finn checks the hoof and nods. \"Couldn't do it better myself.\""),
                     new Moment("The owner pays Finn and slips you 5 coins.", 5, "The owner thanks you both."),
-                    new Moment("Finn gives you 4 coins for a tidy clinch.", 4, "Finn praises your tidy clinch.") };
+                    new Moment("Finn gives you 4 coins for a neat clinch.", 4, "Finn praises your neat clinch.") };
                 case "harvest": return new[] {
                     new Moment("A row of pickers starts a song, and the next row joins in."),
                     new Moment("A robin follows you down the row, waiting for dropped grapes."),

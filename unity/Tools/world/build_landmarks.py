@@ -1598,15 +1598,15 @@ TEXT_FONT = {   # the big name signs, each in a distinctive face that suits the 
                 # the faces with many curves (Rye, Berkshire Swash, Sancreek, inline and shaded faces) stay on the flat boards
     "POST OFFICE": "marcellus", "CITY BANK": "cinzel", "HARTWELL": "limelight", "AQUARIUM": "chango",
     "CONCERT HALL": "yeseva", "THE NIGHT SKY": "limelight", "PARKING": "ranchers", "P": "ranchers", "SPORTS CENTER": "chango",
-    "CITY ZOO": "ranchers", "CROWN HOTEL": "limelight", "MAJESTIC": "limelight", "NOW SHOWING": "limelight", "ICE RINK": "emblema", "BUS TERMINAL": "ranchers", "SKATE HIRE": "ranchers",
+    "CITY ZOO": "ranchers", "CROWN HOTEL": "limelight", "MAJESTIC": "limelight", "NOW SHOWING": "limelight", "ICE RINK": "emblema", "BUS TERMINAL": "ranchers", "SKATE RENTAL": "ranchers",
     "LIBERTY TOWER": "limelight", "HARBOR POINT": "ranchers", "ONE DOWNTOWN": "limelight", "FIRE STATION": "germania", "SCIENCE CENTER": "fontdiner", "CITY HOSPITAL": "yeseva", "ART GALLERY": "abril",
     "CITY POOL": "fontdiner", "CAROUSEL": "peralta", "FOR EVERY HORSE": "abril", "AND RIDER": "abril",
     "COURTHOUSE": "cinzel", "WESTGATE MALL": "fontdiner", "CONVENTION CENTER": "ranchers", "CITY MUSEUM": "cinzel",
     "UNION STATION": "cinzel", "PUBLIC LIBRARY": "yeseva", "POLICE": "ranchers", "HALL OF JUSTICE": "cinzel",
     "WELCOME": "yeseva", "HORSE EXPO": "peralta", "HOW THINGS WORK": "fontdiner", "GIFT SHOP": "lobster",
-    "REFRESHMENTS": "limelight", "SNACKS": "lobster", "SKATE HIRE": "emblema", "BOX OFFICE": "limelight",
-    "TICKETS": "limelight", "MOUNTED PATROL": "yeseva", "MOUNTED UNIT": "yeseva", "STAMPS  PARCELS": "yeseva",
-    "TELLERS": "yeseva", "REPTILES": "peralta", "TO THE TOP": "germania", "GATE A": "ranchers", "TO THE PITCH": "ranchers",
+    "REFRESHMENTS": "limelight", "SNACKS": "lobster", "SKATE RENTAL": "emblema", "BOX OFFICE": "limelight",
+    "TICKETS": "limelight", "MOUNTED PATROL": "yeseva", "MOUNTED UNIT": "yeseva", "STAMPS  PACKAGES": "yeseva",
+    "TELLERS": "yeseva", "REPTILES": "peralta", "TO THE TOP": "germania", "GATE A": "ranchers", "TO THE FIELD": "ranchers",
 }
 # B1420: the big name letters glow after dark (WorldLamps.SetSigns); small notices inside keep the plain paint
 GLOW_MAT = {"t_white": "sl_white", "g_gold": "sl_gold", "t_red": "sl_red", "g_orange": "sl_orange"}
@@ -2143,7 +2143,7 @@ def post_office(m):
         for j in range(9):                                                 # the brass grille in the middle
             m.box("g_gold", (x - 0.8 + j * 0.2, cy - 0.04, F + 2.05), (0.02, 0.02, 1.0))
         m.box("t_white", (x, cy - 0.06, F + 2.75), (1.4, 0.02, 0.3))      # window card, lettered (no digits in text())
-        text(m, ("STAMPS", "PARCELS", "LETTERS", "MONEY", "INQUIRIES")[k], x, cy - 0.08, F + 2.75, 0.14, "g_black", depth=0.005)
+        text(m, ("STAMPS", "PACKAGES", "LETTERS", "MONEY", "INQUIRIES")[k], x, cy - 0.08, F + 2.75, 0.14, "g_black", depth=0.005)
         mail_parcel(m, x + 0.9, cy - 0.15, F + 1.16, (0.36, 0.26, 0.17), 0.1 * (k - 2), k)   # a parcel waiting on the counter
     for sx in (-1, 1):                                                    # counter ends back to the walls
         m.box("t_wood", (sx * 11.6, cy + (id_ / 2 - cy) / 2, F + 0.55), (0.8, id_ / 2 - cy, 1.1))
@@ -2261,7 +2261,7 @@ def post_office(m):
     LAMPS["LM_PostOffice"] = [(-6.0, -2.0, 2.6), (6.0, -2.0, 2.6), (0.0, 4.0, 2.4)]
     # second pass (Unity stills, run 51591688635, showed a flat ceiling over a wide bare floor): plaster beams on the
     # column lines and across the hall, a frieze band under the ceiling, palms by the doors, a parcel trolley, a
-    # wall map of the postal routes and a hanging "STAMPS  PARCELS" sign over the counter
+    # wall map of the postal routes and a hanging "STAMPS  PACKAGES" sign over the counter
     for by in (-4.0, 2.2):
         m.box("t_trim", (0, by, top - 0.22), (iw - 0.1, 0.4, 0.44))
     for k in range(9):
@@ -2296,7 +2296,7 @@ def post_office(m):
     m.box("t_blue", (0, cy - 0.3, F + 3.43), (5.4, 0.06, 0.46))             # between the window cards and the clock
     for sx in (-1, 1):
         m.beam("t_iron", (sx * 2.5, cy - 0.3, F + 3.66), (sx * 2.5, cy - 0.3, top - 0.44), 0.02)
-    text(m, "STAMPS  PARCELS", 0, cy - 0.34, F + 3.43, 0.28, "g_gold", depth=0.02)
+    text(m, "STAMPS  PACKAGES", 0, cy - 0.34, F + 3.43, 0.28, "g_gold", depth=0.02)
     rooftop(m, w, d, h + 0.75, 1)
     forecourt(m, w, -d / 2 - 2.6)
     for k in range(14):                                                   # cornice brackets
@@ -7380,7 +7380,7 @@ def ice_rink(m):
             ball(m, ("t_red", "t_white", "g_gold")[q % 3], sx * 6.0 - 1.1 + q * 0.275, -20.06, 1.46, 0.06, sides=8)
     m.box("t_white", (0, -19.86, 2.84), (2.3, 0.18, 0.28))
     m.box("t_wood_old", (0, -19.92, 3.35), (3.4, 0.1, 0.56))
-    text(m, "SKATE HIRE", 0, -19.98, 3.35, 0.32, "g_gold", depth=0.02)
+    text(m, "SKATE RENTAL", 0, -19.98, 3.35, 0.32, "g_gold", depth=0.02)
     for k in range(4):
         if k in (1, 2):
             continue
@@ -7435,10 +7435,10 @@ def ice_rink(m):
         m.box("t_white", (lx_, hy0 + 0.571, 1.32), (0.12, 0.004, 0.05))           # name card
     for q in range(3):
         m.cyl("t_white", (hx1 - 0.6, -16.9 + q * 0.22, 1.32), 0.045, 0.1, sides=8)   # paper cups by the urn
-    # realism pass: a "SKATE HIRE" board, skates hung in pairs, rubber mats, a wood stove, a cocoa menu, mittens
+    # realism pass: a "SKATE RENTAL" board, skates hung in pairs, rubber mats, a wood stove, a cocoa menu, mittens
     # on a line, pendant lamps and photos of past winter fairs
     m.box("t_blue", (-4.5, hy1 - 0.06, 3.0), (3.6, 0.05, 0.5))
-    text(m, "SKATE HIRE", -4.5, hy1 - 0.1, 3.0, 0.26, "t_white", depth=0.01)
+    text(m, "SKATE RENTAL", -4.5, hy1 - 0.1, 3.0, 0.26, "t_white", depth=0.01)
     for i in range(7):
         sx_ = -6.2 + i * 0.55
         m.beam("t_iron", (sx_, -15.3, 2.6), (sx_, -15.3, 2.3), 0.01)
@@ -12883,7 +12883,7 @@ def mall_upper(S, kind):
     """A small upper shop: its counter in the window, and its own goods on the back wall (B1566)."""
     wall, wood = {"CANDLES": ("g_cream", "t_wood"), "TEA": ("t_green", "t_wood_old"), "PHOTO": ("t_white", "t_steel"), "ART": ("t_white", "t_wood"),
                   "TREATS": ("t_wall_butter", "t_wood"), "CAFE": ("t_wall_blue", "t_wood"), "MUSIC": ("t_red", "t_wood_old"), "OPTICS": ("t_white", "t_steel"),
-                  "SWEETS": ("t_plaster_rose", "t_white"), "CARDS": ("g_cream", "t_white")}[kind]
+                  "CANDY": ("t_plaster_rose", "t_white"), "CARDS": ("g_cream", "t_white")}[kind]
     S.box(wall, S.D - 0.012, 0, 1.6, 0.024, 2 * S.H, 3.15)
     S.m.box(wood, S.at(0.36, -0.9, 0.5), (0.4, 1.4, 0.96))                                      # upper till
     S.box("t_trim", 0.36, -0.9, 1.0, 0.5, 1.5, 0.04)
@@ -12904,7 +12904,7 @@ def mall_upper(S, kind):
         return
     S.planks(0, -2.75, 2.75, (0.12, 0.6, 1.08, 1.56, 2.04), d=0.34, mat=wood)
     for j, z in enumerate((0.14, 0.62, 1.1, 1.58)):
-        for k, (u, v) in enumerate(S.along(0, -2.7, 2.7, 0.3 if kind in ("CANDLES", "TEA", "SWEETS", "CARDS") else 0.42)):
+        for k, (u, v) in enumerate(S.along(0, -2.7, 2.7, 0.3 if kind in ("CANDLES", "TEA", "CANDY", "CARDS") else 0.42)):
             c = bright[(k + 2 * j) % 6]
             if kind == "CANDLES":
                 h = 0.12 + 0.07 * ((k + j) % 3)
@@ -12914,7 +12914,7 @@ def mall_upper(S, kind):
                 S.cyl(c, u, v, z, 0.08, 0.2, sides=14)
                 S.cyl("g_gold", u, v, z + 0.2, 0.083, 0.03, sides=14)
                 S.box("t_white", u - 0.075, v, z + 0.1, 0.02, 0.09, 0.09)
-            elif kind == "SWEETS":
+            elif kind == "CANDY":
                 S.cyl(c, u, v, z, 0.09, 0.19, sides=14)
                 S.cyl("t_pane", u, v, z, 0.1, 0.25, sides=14)
                 S.cyl("t_steel", u, v, z + 0.25, 0.08, 0.04, sides=14)
@@ -12968,7 +12968,7 @@ MALL_SIGNS = {
     "CANDLES": ("cinzel", "g_cream", "t_red"), "TEA": ("yeseva", "t_green", "t_white"), "PHOTO": ("germania", "t_wood_old", "t_white"),
     "ART": ("abril", "t_red", "t_white"), "TREATS": ("fontdiner", "t_blue", "t_white"),
     "CAFE": ("limelight", "t_wood_old", "t_white"), "MUSIC": ("shrikhand", "t_red", "t_white"), "OPTICS": ("ranchers", "t_blue", "t_white"),
-    "SWEETS": ("chango", "g_cream", "t_red"), "CARDS": ("peralta", "t_green", "t_white"),
+    "CANDY": ("chango", "g_cream", "t_red"), "CARDS": ("peralta", "t_green", "t_white"),
     "PIZZA": ("chango", "t_red", "t_white"), "TACOS": ("peralta", "t_green", "t_white"), "NOODLES": ("ranchers", "t_blue", "t_white"),
 }
 
@@ -13162,7 +13162,7 @@ def lm_mall_in(m):
     # behind a glass balustrade with a steel handrail, a fascia under its edge, and a row of glazed upper shopfronts
     # with lit name boards, shelves of goods and a ceiling of light panels; and a long skylight down the concourse
     UZ, UX, UD = 5.3, 4.5, 2.0                                            # upper floor, walkway width, shop depth
-    unames = (("CANDLES", "TEA", "PHOTO", "ART", "TREATS"), ("CAFE", "MUSIC", "OPTICS", "SWEETS", "CARDS"))
+    unames = (("CANDLES", "TEA", "PHOTO", "ART", "TREATS"), ("CAFE", "MUSIC", "OPTICS", "CANDY", "CARDS"))
     for sx in (-1, 1):
         ex = sx * SX                                                      # the walkway edge over the concourse
         m.box("t_trim", (ex - sx * 0.1, (Y0 + Y1) / 2, UZ - 0.25), (0.3, Y1 - Y0, 0.6))     # fascia
@@ -15258,7 +15258,7 @@ def obs_deck(m, z):
     m.box("t_trim", (0, -2.1, z + 3.26), (2.8, 1.8, 0.12))
     lifts(m, 0, -2.9, z + 0.03, n=1, face=-1, frame="g_gold", door="t_steel")
     m.box("g_black", (0, -2.93, z + 2.98), (1.5, 0.05, 0.34))
-    text(m, "LIFT DOWN", 0, -2.965, z + 2.98, 0.17, "g_gold", depth=0.02)
+    text(m, "ELEVATOR DOWN", 0, -2.965, z + 2.98, 0.17, "g_gold", depth=0.02)
     m.cyl("t_hall_ceiling", (0, 0, z + 4.86), 11.2, 0.14, sides=28)
     n, R = 28, 10.6
     side = 2 * R * math.sin(math.pi / n)
@@ -15871,7 +15871,7 @@ def lm_stadium_in(m):
             m.box("g_orange", (sx * 20.0 + 0.2, sy * 26.0, 1.45), (0.4, 0.01, 0.28))
     m.cyl("t_white", (0, 0, 0.125), 0.2, 0.012, sides=16)                   # the center spot
     m.box("t_blue", (0, -37.2, 2.45), (5.4, 0.12, 0.8))
-    text(m, "TO THE PITCH", 0, -37.28, 2.45, 0.42, "t_white", depth=0.02)
+    text(m, "TO THE FIELD", 0, -37.28, 2.45, 0.42, "t_white", depth=0.02)
     # B1662: floodlights where a real ground has them: twelve racks on a rail round the inner edge of the stand roof,
     # tilted down at the pitch, beside the four corner masts. The night light itself comes from high over the pitch.
     for k in range(12):
@@ -17989,8 +17989,8 @@ def _market_crate(m, x, y, z, word, k, sg, cols):
     """What one tipped crate on a market stall holds (B1522: every stall sold the same colored drums): round fruit and
     vegetables, cheese wheels, loaves, fish on ice, honey jars, eggs, sacks of spice, cuts of meat, or pots of flowers."""
     c = lambda q: cols[q % len(cols)]
-    if word in ("FRUIT", "VEG", "EGGS"):
-        rr = {"FRUIT": 0.115, "VEG": 0.125, "EGGS": 0.075}[word]
+    if word in ("FRUIT", "VEGGIES", "EGGS"):
+        rr = {"FRUIT": 0.115, "VEGGIES": 0.125, "EGGS": 0.075}[word]
         nx, ny = (4, 3) if word != "EGGS" else (6, 4)
         for q in range(nx * ny):
             ball(m, c(k) if word != "EGGS" else c(q // nx), x - 0.38 + 0.76 * (q % nx) / (nx - 1), y - 0.28 + 0.56 * (q // nx) / (ny - 1), z + rr * 0.8, rr, sides=8)
@@ -18100,7 +18100,7 @@ def lm_markethall_in(m):
     # the stalls (B760 realism): produce in crates, hanging name boards, scales, a flower stall, a cheese counter,
     # a bakery stall, and a cafe corner with tables under the glass roof
     cols = ["t_red", "t_green", "t_canvas", "t_blue"]
-    names = ["FRUIT", "VEG", "FLOWERS", "CHEESE", "BREAD", "FISH", "HONEY", "EGGS", "SPICES", "MEAT"]
+    names = ["FRUIT", "VEGGIES", "FLOWERS", "CHEESE", "BREAD", "FISH", "HONEY", "EGGS", "SPICES", "MEAT"]
     goods = (("g_orange", "g_leaf", "t_petal", "t_red"), ("t_green", "g_leaf", "g_orange", "g_tan"),
              ("t_red", "t_plaster_rose", "t_petal", "t_white"), ("t_petal", "t_white", "t_petal", "g_orange"),
              ("t_wood", "g_tan", "t_wood", "t_petal"), ("t_wall_gray", "t_white", "t_blue", "t_wall_gray"),
@@ -18130,7 +18130,7 @@ def lm_markethall_in(m):
             text(m, names[n % len(names)], x, y - sg * 1.28, 1.98, 0.26, "t_white", depth=0.02)
             m.box("t_iron", (x + 1.8, y + sg * 0.5, 1.15), (0.5, 0.35, 0.3))  # scales
             m.cyl("t_iron", (x + 1.8, y + sg * 0.5, 1.3), 0.22, 0.03, sides=12)
-            market_stall(m, x, y, sg, ("t_red", "t_green", "t_siding_yellow", "t_blue")[(i + j) % 4], g[0] if names[n % len(names)] in ("FRUIT", "VEG") else None)
+            market_stall(m, x, y, sg, ("t_red", "t_green", "t_siding_yellow", "t_blue")[(i + j) % 4], g[0] if names[n % len(names)] in ("FRUIT", "VEGGIES") else None)
             n += 1
     for k in range(4):                                              # the cafe at the east end
         cafe_set(m, 19.0 + (k % 2) * 3.0, -4.0 + (k // 2) * 4.0, 0.0)
@@ -18144,6 +18144,11 @@ def lm_markethall_in(m):
     LAMPS["LmMarketHall:floor"] = 0.0
     return 50, 30, 14.0
 
+
+
+sys.path.insert(0, HERE)
+import pet_center                                       # the Pet Adoption Center (B1718), in its own file
+pet_center.install(globals())
 
 
 def write_sign_report():
@@ -18718,11 +18723,11 @@ def lantern_district(m):
     shops = [(-1, -25.0, -15.0, "LANTERN MAKER", "lanterns", "t_plaster_ochre", 6.3), (-1, -15.0, -5.0, "TEA HOUSE", "tea", "t_plaster", 6.8),
              (1, -25.0, -15.0, "NOODLES", "noodles", "t_plaster", 6.7), (1, -15.0, -5.0, "BOOKS AND PRINTS", "books", "t_plaster_ochre", 6.2),
              (-1, 5.0, 15.0, "HERBS AND SPICE", "herbs", "t_plaster_ochre", 6.2), (-1, 15.0, 25.0, "POTTERY", "pottery", "t_plaster", 6.7),
-             (1, 5.0, 15.0, "SWEETS AND BUNS", "sweets", "t_plaster", 6.8), (1, 15.0, 25.0, "CANDLES", "candles", "t_plaster_ochre", 6.3)]
+             (1, 5.0, 15.0, "CAKES AND BUNS", "sweets", "t_plaster", 6.8), (1, 15.0, 25.0, "CANDLES", "candles", "t_plaster_ochre", 6.3)]
     for k, (sx, ya, yb, word, theme, wall, He) in enumerate(shops):
         lantern_shop(m, sx, ya + 0.02, yb - 0.02, word, theme, 700 + k, wall, He)
         shop_point("Lantern District " + {"lanterns": "Lanterns", "tea": "Tea House", "noodles": "Noodles", "books": "Books", "herbs": "Herbs",
-                                          "pottery": "Pottery", "sweets": "Sweets", "candles": "Candles"}[theme],
+                                          "pottery": "Pottery", "sweets": "Cakes", "candles": "Candles"}[theme],
                    sx * 11.5, (ya + yb) / 2, 0.16, 4.4, 4.8)                 # the room, front to back (B1595)
     lantern_gate(m, -26.2, -1)
     lantern_gate(m, 26.2, 1)
