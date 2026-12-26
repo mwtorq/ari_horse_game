@@ -505,6 +505,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - City walkers wait short of the camera instead of walking into it, and nobody stands about on a street: people step into the road only at the crossings.
 - How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
+  - You can ride them too: take the bus from any shelter to the landmark you pick, watching the city go by from a window seat.
 - You hear the city as you ride in: a steady traffic hum by day, quieter at night, and now and then a horn down the street.
 
 ### Progression
@@ -1158,9 +1159,17 @@ Use those only for testing a branch.
   - About one city rider in four is a mounted police officer on patrol, in a fluorescent yellow jacket, navy breeches, black helmet and tall black boots, with a navy POLICE panel across the back, on a horse with a matching yellow saddle cloth and yellow bands on the bridle (one at a time, and too busy on duty to stop and chat).
   - Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
+  - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.
   - After dark the buses' windows glow warm from inside, showing the ceiling lights, the grab rail, the seat backs and a few passengers riding home.
   - About one walker in four who passes a shelter stops there to wait for a while.
   - When a bus pulls up, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.
+- **Riding the city bus** (B1547): walk up to any bus shelter, tap Take the bus, and pick a city landmark from the list, which gives the length of each ride.
+  - A bus comes up the street to your stop and waits for you to tap Get on the bus.
+  - It drives there along the real streets, in traffic and at red lights, and the top of the screen names the next stop.
+  - Drag a finger to look around, from behind the bus or from a window seat.
+  - Tap Stop the bus to get off at the next stop on the way instead.
+  - You step off onto the sidewalk facing the landmark.
+  - Rides are free, and a horse you left at the curb stays there.
   - The city has its own sound: a traffic hum (a CC0 street recording) that fades in as you reach the blocks, a softer one at night, and a horn now and then by day.
   - On 3 GB devices the pools are smaller (10 cars, 22 walkers).
 
