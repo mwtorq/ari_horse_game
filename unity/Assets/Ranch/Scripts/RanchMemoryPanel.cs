@@ -128,6 +128,7 @@ namespace Ranch
             string now = foot > 0 ? $"In use now: {foot} MB" + (free > 0 ? $", {free} MB more allowed" : "") : "In use now: not readable on this device";
             now = BuildInfo.Label + "\n" + now;          // which download this page is from (B1494)
             now += $"\nDevice: {SystemInfo.deviceModel}, {SystemInfo.systemMemorySize} MB" + $"\nHere: {area}";
+            if (!PcPlay.PcInput.On) now += "\nHeat: " + DeviceFit.HeatGuard.Report();          // B1728
             now += "\nDetails: " + RanchMemory.Report();
             string kinds = RanchMemory.Kinds();
             if (kinds.Length > 0) now += "\nIn memory: " + kinds;
@@ -164,9 +165,12 @@ namespace Ranch
                 ly += u * 0.55f;
             }
             RanchHud.EndScroll();
-            float bw = (w - pad * 3f) * 0.5f;
-            if (RanchHud.Button(new Rect(p.x + pad, p.yMax - bh - pad, bw, bh), "Reset highs", button)) { highs.Clear(); PlayerPrefs.DeleteKey(Key); }
-            if (RanchHud.Button(new Rect(p.x + pad * 2f + bw, p.yMax - bh - pad, bw, bh), "Close", button)) open = false;
+            // Frames a second: Auto, Cooler or Smooth (B1730). A PC has this on its Settings page.
+            int cols = PcPlay.PcInput.On ? 2 : 3;
+            float bw = (w - pad * (cols + 1)) / cols, by = p.yMax - bh - pad;
+            if (RanchHud.Button(new Rect(p.x + pad, by, bw, bh), "Reset highs", button)) { highs.Clear(); PlayerPrefs.DeleteKey(Key); }
+            if (cols == 3 && RanchHud.Button(new Rect(p.x + pad * 2f + bw, by, bw, bh), "Frames: " + DeviceFit.HeatGuard.Modes[DeviceFit.HeatGuard.Mode], button)) DeviceFit.HeatGuard.Mode++;
+            if (RanchHud.Button(new Rect(p.x + pad * cols + bw * (cols - 1), by, bw, bh), "Close", button)) open = false;
         }
 
         // The save code's kept crash line (B1400), by reflection like the other links to it.

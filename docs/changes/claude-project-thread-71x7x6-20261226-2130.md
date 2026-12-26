@@ -1,0 +1,7 @@
+## backlog: Open
+| B1728 | The iPhone gets hot while playing | built, awaiting your check (Performance and device heat thread) | User → coordinator | 2026-12-26 | User, 2:54 PM CST: "Iphone getting hot - address". The game asked for 60 frames a second at all times and never eased off. Now `Device/HeatGuard.cs` reads how warm iOS or Android says the device is: 60 frames only while it is cool and keeps up, 30 when warm, in Low Power Mode, or under the menu or map; a hot device also draws 85% (very hot 70%) of the picture size and nearer shadows. Ranch, sale and market horses the camera can't see are no longer posed and skinned, button sizes are measured once, and the HUD's empty layout pass is off (`UiLook/HudCost.cs`). How much cooler it runs is not measured yet: it needs a device. | B1730 |
+| B1730 | Frames button on the Memory page: Auto, Cooler or Smooth, and a Heat line with the device's warmth and frames a second | built, awaiting your check (Performance and device heat thread) | Performance and device heat thread | 2026-12-26 | Auto is the default; Cooler is always 30, Smooth is 60 until the device is hot. iPhone, iPad and Android; a PC has its own limit in Settings. | B1728 |
+## decisions: Device memory and performance
+- **Dec 26, 2:54 PM (B1728):** "Iphone getting hot - address."
+  The game draws 60 frames a second only while the device is cool and keeps up, and an even 30 when it is warm.
+  Picture size and shadows are cut only on a device that is already hot (thread's choice, open to change).

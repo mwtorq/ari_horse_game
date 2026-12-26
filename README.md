@@ -837,6 +837,14 @@ Use those only for testing a branch.
   - Its details line splits the footprint into what Unity tracks, sound, and memory outside Unity (graphics driver, shaders and code), to show where a device's memory goes.
   - It also counts the meshes, materials, textures, render targets, sounds and objects in memory, with how many more there are than when play settled, so anything that keeps piling up shows.
   - Each building's model is held in memory only once, with no extra copies, which saves about 220 MB.
+- **A cooler phone (B1728):** the game draws 60 pictures a second only while the phone or tablet is cool and keeps up with it, and an even 30 once it warms up.
+  - It asks iPhone, iPad and Android how warm the device is every two seconds, and also drops to 30 when the device can't hold 60, in the iPhone's Low Power Mode, and while the menu or the map covers the world.
+  - A cool or warm device keeps the full picture; only a hot one draws a slightly smaller picture and nearer shadows, and gets everything back once it has cooled for a while.
+  - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30) or Smooth (60 until the device is hot).
+  - The same page has a Heat line with how warm the device is and how many pictures a second it draws.
+  - Horses behind your back are no longer posed and drawn, except the one you ride or lead.
+  - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
+  - The Windows PC version keeps its own frame limit on its Settings page.
 - **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad).
   - On 3 GB devices only the land within about two thirds of a mile is drawn, and the game reads how much memory iOS still allows it and cuts texture size, shadows and render size in steps before iOS would close it.
   - The crash line carries those iOS figures.

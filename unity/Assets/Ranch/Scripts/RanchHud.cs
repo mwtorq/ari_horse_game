@@ -280,20 +280,30 @@ namespace Ranch
         /// The CI stills read it and fail the build (B705).</summary>
         public static readonly List<string> Overflowed = new List<string>();
 
+        static readonly Dictionary<(string, float, float, int, int, int, FontStyle), int> Fits = new Dictionary<(string, float, float, int, int, int, FontStyle), int>();
+
         // A button's words always fit inside it (user, Dec 23, 2026: "make sure text on all buttons fits on those
         // buttons", B705): on one line if they can, else wrapped, and drawn smaller, down to half size, until both
         // the width and the height fit inside the button's padding.
         static void FitButton(Rect r, string text, GUIStyle style)
         {
             if (style.fontSize <= 0 || string.IsNullOrEmpty(text) || r.width < 8f) return;
+            // Measuring is the costly part of a button and its answer never changes, so each button is measured once,
+            // not on every pass of every frame (B1728).
+            var key = (text, r.width, r.height, style.fontSize, style.padding.horizontal, style.padding.vertical, style.fontStyle);
+            if (Fits.TryGetValue(key, out int known)) { style.fontSize = known; return; }
             fitText.text = text;
             int least = Mathf.Max(8, Mathf.RoundToInt(style.fontSize * 0.5f));
             while (style.fontSize > least && !ButtonFits(r, style)) style.fontSize -= 1;
-            if (!ButtonFits(r, style) && Overflowed.Count < 200)
+            if (!ButtonFits(r, style))
             {
+                if (Overflowed.Count >= 200) return;
                 string note = $"\"{text}\" ({r.width:F0}x{r.height:F0})";
                 if (!Overflowed.Contains(note)) Overflowed.Add(note);
+                return;                                     // not kept: the CI stills note it every time
             }
+            if (Fits.Count > 600) Fits.Clear();             // labels with running numbers
+            Fits[key] = style.fontSize;
         }
 
         static bool ButtonFits(Rect r, GUIStyle style)

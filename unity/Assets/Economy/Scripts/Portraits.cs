@@ -93,6 +93,7 @@ namespace Economy
             {
                 foreach (var t in horse.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layer;
                 foreach (var a in horse.GetComponentsInChildren<Animator>(true)) a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                foreach (var s in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) s.updateWhenOffscreen = true;      // true bounds to frame the picture by
                 // Three-quarter view from the front left, the whole horse in the square.
                 camGo = new GameObject("PortraitCamera");
                 camGo.transform.position = Studio + new Vector3(3.9f, 1.55f, 3.3f);
