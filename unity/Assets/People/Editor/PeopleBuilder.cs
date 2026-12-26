@@ -400,7 +400,7 @@ namespace People.EditorTools
             AssetDatabase.AddObjectToAsset(tree, ctrl);
             // The three clips step with the same foot at the same point of the cycle, so they blend cleanly.
             bool girl = tag == "F";
-            tree.AddChild(MH(tag + "_Walk"), girl ? 1.02f : 0.95f);
+            tree.AddChild(MH(tag + "_RunWalk"), girl ? 1.02f : 0.95f);
             tree.AddChild(MH(tag + "_Run"), 2.72f);
             tree.AddChild(MH(tag + "_RunFast"), 5.6f);
             var move = sm.AddState("Move"); move.motion = tree;

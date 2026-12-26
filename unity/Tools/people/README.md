@@ -48,7 +48,8 @@ done
 # the player's jog and run, from recordings of real runners (B1623); <cmu> holds the BVH files of github.com/una-dinosauria/cmu-mocap
 run() { python3 -I unity/Tools/people/mocap_run.py <cmu>/$1.bvh $M/$2.fbx $N/MH_$3_Walk.fbx $N/MH_$3_$4.fbx -1 $5 $6; }
 run 09_10 Rider_F F Run 3.4 164; run 35_26 Rider_M M Run 3.4 162; run 78_12 Rider_F F RunFast 7 200; run 78_12 Rider_M M RunFast 7 196
-python3 -I unity/Tools/people/run_feet.py unity/Assets/People/Art/Animations unity/Assets/Ranch/Scripts/RunFeet.cs   # how the feet tip, which Unity's import gets wrong
+for g in F M; do python3 -I unity/Tools/people/rest_first.py $N/MH_${g}_Walk.fbx $N/MH_${g}_RunWalk.fbx; done   # the player's own copy of the walk, starting with the rest pose
+python3 -I unity/Tools/people/run_feet.py $N unity/Assets/Ranch/Scripts/RunFeet.cs   # how the feet tip through a stride
 python3 -I unity/Tools/people/make_unity_data.py $P
 python3 -I unity/Tools/people/make_wardrobe.py <mh_data> $P   # Ray's Clothing looks (B273); always after make_unity_data.py
 # preview (Blender, not Unity):

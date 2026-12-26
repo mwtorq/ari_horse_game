@@ -147,8 +147,8 @@ namespace Ranch
             Bend(neck, -nod * 0.35f * w, right); Bend(head, -nod * 0.4f * w, right);
         }
 
-        /// <summary>The feet are tipped as the walkers' and runners' were (RunFeet). Unity gives each clip an avatar whose feet rest
-        /// at the wrong angle, and the player came down on a heel with the toes in the air (B1623).</summary>
+        /// <summary>The feet are tipped as the walkers' and runners' were (RunFeet). The clips are blended and the player's
+        /// legs are longer than the walkers', which leaves a foot a little off level without this (B1623).</summary>
         void Tip(float w)
         {
             if (toesUp <= 0f || ankleUp <= 0f || w <= 0f) return;
@@ -195,7 +195,7 @@ namespace Ranch
         {
             if (toes == null) return;
             float over = toes.position.y - footY - toesUp * fig.lossyScale.y;
-            bool on = can && over < (down ? 0.02f : 0.012f);
+            bool on = can && over < (down ? 0.028f : 0.018f);
             if (on)
             {
                 // It comes down where it is drawn, with what is left of the last step's hold.

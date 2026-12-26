@@ -848,7 +848,7 @@ namespace CameraView.EditorTools
             void Gaits(string tag, Vector3 at, float yaw)
             {
                 // Each clip's own avatar against the figure's: a joint that rests differently turns the wrong way in the game.
-                foreach (var clip in new[] { "Walk", "Run", "RunFast" })
+                foreach (var clip in new[] { "RunWalk", "Run", "RunFast" })
                     try
                     {
                         var own = UnityEditor.AssetDatabase.LoadAllAssetsAtPath($"Assets/People/Art/Animations/MH_{tag}_{clip}.fbx").OfType<Avatar>().First().humanDescription.skeleton;

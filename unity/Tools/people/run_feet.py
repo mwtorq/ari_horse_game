@@ -1,8 +1,7 @@
 """How the feet are tipped through the player's walk, jog and run, written to unity/Assets/Ranch/Scripts/RunFeet.cs.
 
-Unity gives each clip file an avatar of its own whose feet rest at the wrong angle (by 30 to 170 degrees, build 3229),
-so a foot came down on its heel with the toes in the air. The game sets
-both feet from this table instead (Ranch.WalkFigure.Tip). Run it again whenever the _Walk, _Run or _RunFast clips are rebuilt:
+Blended clips and other leg lengths leave a foot a little off level; this holds it to what the recorded person did. The game sets
+both feet from this table instead (Ranch.WalkFigure.Tip). Run it again whenever the _RunWalk, _Run or _RunFast clips are rebuilt:
 
     python3 -I unity/Tools/people/run_feet.py unity/Assets/People/Art/Animations unity/Assets/Ranch/Scripts/RunFeet.cs
 """
@@ -20,7 +19,7 @@ def tips(path):
     bpy.ops.import_scene.fbx(filepath=path)
     rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
     first, last = rig.animation_data.action.frame_range
-    if 'Run' in path: first += 1        # these files start with one frame of the rest pose (mocap_run.py)
+    first += 1        # these files start with one frame of the rest pose (mocap_run.py, rest_first.py)
     pitch = lambda foot, ball: np.degrees(np.arcsin((ball - foot).normalized().z))
     feet = []
     for t in 'lr':
@@ -40,7 +39,7 @@ def tips(path):
 
 rows = []
 for who in 'FM':
-    for clip in ('Walk', 'Run', 'RunFast'):
+    for clip in ('RunWalk', 'Run', 'RunFast'):
         for side, row in zip(('left', 'right'), tips(f'{folder}/MH_{who}_{clip}.fbx')):
             rows.append('            { ' + ', '.join(f'{v:.0f}' for v in row) + f' }},      // MH_{who}_{clip}, {side}')
 open(out, 'w').write(f'''namespace Ranch
