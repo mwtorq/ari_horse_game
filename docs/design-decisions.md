@@ -479,6 +479,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Replaces the parts of B770 that kept the Friesian only black and the Fjord only dun.
 - **Dec 25, 7:12 PM (B1136):** "Rocky Mountain different shades of brown": the Rocky Mountain Horse comes only in browns: chocolate, dark chocolate, light chocolate, brown and dark brown.
 - **Dec 25, 9:44 PM (B1584):** "horses should not follow you around unless you call them": a horse stands where you leave it; this replaces the B471 rule that it walks after you.
+- **Dec 25, 9:53 PM:** The Morgan has a slim neck, not a thick, crested one (B1312).
 
 ## 8. Riding, controls and screen layout
 
@@ -787,7 +788,6 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:31 PM:** Start in jumping takes you to the ring's entrance, then a 3-second countdown runs (B1576).
 - **Dec 25, 9:39 PM (B1581, B1582):** a jumping round is the six numbered fences in order and then the finish flags, so it has a finish gate for the horse to stop at; it was as many fences as you could jump in 90 seconds.
 - **Dec 25, 9:39 PM:** The horse stops by itself at the finish gate of every competition, not only barrel racing (B1582).
-- **Dec 25, 9:38 PM:** Other townsfolk race with you in a race competition (B1583).
 - **Dec 25, 9:38 PM (B1583):** "other townsfolk should race with you when you do a race competition": in the race lap the order over the line decides 1st, 2nd and 3rd; the old time limits (33, 39 and 50 seconds) only count when no rider is free to race.
 
 ## 12. Economy, shops and goods
@@ -935,6 +935,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   **Dec 22 (B461):** people use **no energy at all**.
   **Dec 22 (B455):** the person walks faster, not the horse.
   _(Status: built, awaiting your check)_
+- **Dec 25, 9:52 PM:** The profile's hair colors include red (B1593).
+- **Dec 25, 9:52 PM:** The rider stands higher on the profile screen, so the pants are easy to see (B1594).
 
 ## 14. Townsfolk and people
 

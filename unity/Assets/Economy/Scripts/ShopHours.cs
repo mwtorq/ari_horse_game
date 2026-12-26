@@ -19,7 +19,10 @@ namespace Economy
                 case "Leo": case "Cal": open = 7f; close = 22f; break;
                 case "Bea": open = 6f; close = 18f; break;
                 case "Gus": open = 7f; close = 21f; break;
-                default: open = 8f; close = 20f; break;
+                default:
+                    open = 8f; close = 20f;
+                    if (owner != null && owner.StartsWith("Westgate ")) { open = 9f; close = 21f; }     // the mall's own hours (B1568)
+                    break;
             }
         }
 
