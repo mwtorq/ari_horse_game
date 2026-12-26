@@ -1535,13 +1535,13 @@ def tower_base(m, W, D, H, doors, stone="t_ashlar", metal="t_steel", sign="", bo
     for a, b in zip(px, px[1:]):                                          # each bay's glazing bars, clear of its door
         a, b = a + 0.5, b - 0.5
         dd = [d for d in dr if a < d[0] < b]
-        n = max(2, int(round((b - a) / 1.7)))
+        n, zt = max(2, int(round((b - a) / 1.7))), max(d[2] for d in dr) + 0.9
         for k in range(n + 1):
             x = a + (b - a) * k / n
             hit = [d for d in dd if abs(x - d[0]) < d[1] / 2 + 0.35]
-            z0 = hit[0][2] + 0.45 if hit else 0.1
+            z0 = zt if hit else 0.1
             m.box(metal, (x, yf - 0.14, (z0 + top) / 2), (0.09, 0.16, top - z0))
-        for z in (0.5, max(d[2] for d in dr) + 0.5, top - 0.06):
+        for z in (0.5, zt, top - 0.06):
             for u0, u1 in spans(a, b, [(d[0], d[1] + 0.5) for d in dd] if z < 1.0 else []):
                 m.box(metal, ((u0 + u1) / 2, yf - 0.14, z), (u1 - u0, 0.14, 0.1))
     # the sides and back: pilasters with a tall window in every bay, on a stone foot
@@ -4569,7 +4569,7 @@ def hotel_tower(m):
     rooftop(m, w, d, H + 4.0, 9)
     m.cyl("t_iron", (0, 0, H + 4.0), 0.12, 10.0, sides=6)
     m.box("t_blue", (0.9, 0, H + 12.6), (1.8, 0.04, 1.2))
-    return w + 18, d + 34, H + 14
+    return w + 10, d + 22, H + 14
 
 
 @landmark("LM_Cinema", "Majestic Cinema")
@@ -6650,7 +6650,9 @@ def hospital_outside(m):
         m.box("lamp_panel", (x, -17.8, 4.28), (1.4, 0.5, 0.05))
         night_lamp(x, -17.8, 0.1, 4.0, halo=False)
     # the ambulance bay on the tower's left: a red canopy over three roller doors, white bollards, a hatched drive
-    m.box("c_asphalt", (-16.0, -16.3, 0.02), (11.0, 22.4, 0.05))
+    m.box("c_asphalt", (-16.0, -11.55, 0.02), (11.0, 12.9, 0.05))           # wide under the canopy, one lane out to the street
+    m.box("c_asphalt", (-18.1, -23.0, 0.02), (6.8, 10.0, 0.05))
+    lawn(m, -12.4, -23.0, 4.0, 9.8)                                        # the street lamp stands in this one
     for q in range(8):
         m.box("g_gold", (-20.6 + q * 1.35, -10.6, 0.048), (0.2, 2.6, 0.016), rot=(0, 0, math.radians(-40)))
     m.box("t_trim", (-16.0, -7.4, 4.35), (11.0, 4.6, 0.4))
@@ -9889,7 +9891,7 @@ def lm_bandshell_in(m):
     m.box("t_ashlar", (0, 3.4, F / 2 - 0.05), (22.4, 11.6, F - 0.1))
     m.box("t_trim", (0, 3.4, F - 0.055), (22.6, 11.8, 0.09))
     m.box("t_wood", (0, 3.2, F + 0.02), (19.0, 10.4, 0.05))
-    lobby_steps(m, 0, -8.7, 5.0, F, mat="t_ashlar")
+    lobby_steps(m, 0, -8.7, 5.0, F - 0.012, mat="t_ashlar")
     # the arches
     R, Y = [9.6 - 0.85 * k for k in range(5)], [-2.0 + 2.0 * k for k in range(6)]
     for k in range(5):
@@ -11723,7 +11725,7 @@ def main():
         m.box = box
         res = f(m)
         w, d, h = res[:3]
-        ob = m.finish()
+        ob = m.finish(recalc="out")
         fix_clocks(ob)
         fix_art(ob)
         check_doorways(ob, name)
