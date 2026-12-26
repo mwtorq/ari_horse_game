@@ -611,7 +611,7 @@ namespace Ranch
             float lift = Mathf.Lerp(0f, 48f, go) * w;
             if (neck != null) Bend(neck, -lift * 0.5f, right);
             if (head != null) Bend(head, -lift * 0.5f, right);
-            float kick = stroke * Mathf.PI * 2f * Mathf.Lerp(1.4f, 3f, go), size = Mathf.Lerp(Mathf.Lerp(22f, 13f, go), 21f, dash);
+            float kick = stroke * Mathf.PI * 2f * Mathf.Lerp(1.4f, 3f, go), size = Mathf.Lerp(Mathf.Lerp(22f, 10f, go), 21f, dash);
             for (int k = 0; k < 2; k++)
             {
                 bool left = k == 0;
@@ -621,8 +621,8 @@ namespace Ranch
                 float frog = breast * go;
                 Vector3 thighTo = Quaternion.AngleAxis(s * size - (1f - go) * 28f, right) * -up,
                     calfTo = Quaternion.AngleAxis(s * size * 0.6f + 8f + (1f - go) * 34f, right) * -up;
-                Aim(thigh, calf.position, Vector3.Slerp(thighTo, SwimBreast.Limb(SwimBreast.Thigh, stroke, outward, up, chestward), frog), w);
-                Aim(calf, foot.position, Vector3.Slerp(calfTo, SwimBreast.Limb(SwimBreast.Shin, stroke, outward, up, chestward), frog), w);
+                Aim(thigh, calf.position, Vector3.Slerp(thighTo, SwimBreast.Limb(SwimBreast.Thigh, stroke, outward * 0.7f, up, chestward), frog), w);
+                Aim(calf, foot.position, Vector3.Slerp(calfTo, SwimBreast.Limb(SwimBreast.Shin, stroke, outward * 0.7f, up, chestward), frog), w);
                 Bend(foot, 40f * go * (1f - frog) * w, right);               // toes pointed
                 Transform toes = left ? toesL : toesR;
                 if (toes != null && frog > 0f)
