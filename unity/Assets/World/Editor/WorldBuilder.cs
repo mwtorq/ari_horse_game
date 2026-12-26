@@ -741,6 +741,8 @@ namespace World.EditorTools
                     ("world-campfire", new Vector2(3270.0f, 1444.4f), new Vector2(3268f, 1442f), 1.3f),     // round stones and flames (B1101)
                     ("world-canal-street", new Vector2(3117f, 3262f), new Vector2(3060f, 3276f), 7.5f),     // the city canal (B1061)
                     ("world-canal-quay", new Vector2(2990f, 3292f), new Vector2(3060f, 3276f), 1.7f),
+                    ("world-canal-steps", new Vector2(3056f, 3298f), new Vector2(3063f, 3288f), 1.7f),       // the railed steps (B1530)
+                    ("world-canal-tree", new Vector2(3006f, 3264.5f), new Vector2(2984f, 3274f), 1.6f),        // where the tree stood in the water
                     ("world-canal-air", new Vector2(3080f, 3190f), new Vector2(3080f, 3276f), 45f),
                     ("world-mer-city", new Vector2(-2222f, 2496f), new Vector2(-2300f, 2500f), 2.2f),
                     ("world-mer-plaza", new Vector2(-2262f, 2478f), new Vector2(-2300f, 2500f), 5f),
@@ -1157,10 +1159,11 @@ namespace World.EditorTools
                     for (int i = 0; i < map.places.Length; i++)
                     {
                         var pl = map.places[i];
-                        if (pl == null || pl.hidden || pl == home) continue;
+                        if (pl == null || pl == home) continue;     // hidden places too: once found, they are on the map (Kelp Stables, B1534)
                         Ranch.RanchMemory.CheckStart(new Vector3(home.x, 0f, home.z));
                         string why = null;
                         if (!map.CheckTrip(i, out var spot)) why = "no ground to arrive on";
+                        else if (Vector2.Distance(new Vector2(spot.x, spot.z), new Vector2(pl.x, pl.z)) > 220f) why = $"lands far off at {spot}";
                         else if (!Physics.Raycast(spot + Vector3.up, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore)) why = $"nothing solid under {spot}";
                         if (why == null) { ok++; continue; }
                         bad++;
