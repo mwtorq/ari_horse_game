@@ -633,6 +633,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 2:40 PM:** "Horse needs to be able to pivot while walking or halt": the ridden horse can turn in place at a halt and at a walk (B1724).
 - **Dec 26, 3:10 PM (B1724, thread's pick):** no new button: the same sideways drag pivots at a halt, and at a walk when held all the way over; a smaller drag at a walk still rides a curve.
   On Windows, Shift with A or D pivots at a walk.
+- **Dec 26, 2:24 PM:** "All indoor locations in city": the "No camping in the city: find a hotel" message never shows while you are inside a city building (B1722).
 
 ## 9. Horse care and needs
 
@@ -1256,6 +1257,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 11:21 AM:** To "stretch it a bit" on the weekly limit, threads work leaner: fewer test builds and changes batched together, with every thread staying on Opus ("good on the leaner/test builds/batching").
 - **Dec 26, 11:17 AM:** The realtime rule for all four pages is in the project instructions, so every session follows it: each page changes in the same turn as the ask, decision, PR, merge or build ("realtime as I said!", "This must [be] the last time I have to ask") (B1409).
 - **Dec 26, 11:25 AM:** "Design Decisions needs to be easier to peruse", "Do not.lose content": the page opens with the newest decisions, folds each area, shows each decision as one line with its details under it, and keeps every word (B1698).
+- **Dec 26, 2:04 PM:** "cancel 3470 and 3471": waiting builds that a newer build already covers are canceled, so the newest one runs sooner.
+  Check build 3464 was canceled the same way at 2:15 PM ("what is the point of build 3464 if 3466 is done?").
+- **Dec 26, 2:51 PM:** "Skip this build so we get cinema fix": the rest of build 3473 was canceled so that the next download carries the Cinema fix.
+  At 2:55 PM the user also picked "Cancel 3484" on a card, in favor of build 3486, which has the same fix and everything merged after it.
 
 ## 24. Decisions still open
 
