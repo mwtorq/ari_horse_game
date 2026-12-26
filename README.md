@@ -248,7 +248,7 @@ Each sport has a venue out in the countryside, with a host:
   - inside: pale stone slab floors with patterned runners, panelled walls all round with framed prints on the back wall, hanging department signs under a grid of lit ceiling panels and beams, lit glass perfume and jewelry cases with brass corners and vanity mirrors by the door, a store directory, clothing rails, handbags, tables and dress-form mannequins in skirts and trousers, fitting rooms, a stockroom and a tea room at the back),
   - the Concert Hall (a glass foyer with a polished stone floor and a box office, glass chandeliers, a grand piano, an easel with the programme, a bar, a cloakroom and a balcony up a staircase),
   - the City Aquarium (a ticket hall with an aqua stone floor under a whale skeleton, with a jellyfish column, a wave mural and lit signs over each doorway, two galleries of tanks with info panels, a touch pool and a glass ocean tunnel through kelp, rocks and coral with fish, a ray and sharks overhead),
-  - the City Wheel (a glass ticket hall with a ticket board, a height chart for children, a queue line and a photo counter, and a boarding deck under the wheel),
+  - the City Wheel (a white ticket hall with a ticket board, a height chart for children, a queue line and a photo counter, and a boarding deck under the wheel),
   - the Observatory (a hall with pale flagged floors, a night-blue dado with a brass rail, a ring of constellations on the ceiling, a brass orrery and a solar system mobile, star charts, a moon globe, a planetarium under a starry ceiling and a gallery of old telescopes),
   - a parking garage (walk up its ramps deck by deck to the roof, past painted bays with parked cars with windscreens, mirrors, head and tail lamps, bumpers and number plates, numbered levels and strip lights;
   - a lift lobby with a pay machine),
@@ -284,6 +284,7 @@ Each sport has a venue out in the countryside, with a host:
   - The City Stadium has open concourses behind brick parapets and tall piers, club banners, a brick gate under the stadium's name, and a white roof hung from masts.
   - The Market Hall has a brick gateway with its name and a clock, glazed gable ends, curved iron brackets and a vent along the ridge.
   - City Hall is ochre with white corner stones, a steep slate roof with dormers, a balcony over its porch, and a clock tower with a bell.
+  - Its front square has a round fountain with benches, and clipped gardens with trees and flowers on either side.
   - The City Bank is a gray granite block with a giant arched window in bronze over its doors, square pilasters and globe lamps on its steps.
   - City buildings are finished on every side: the Grand Theater has pilasters, arched windows, a stage tower and a stage door, and the Fire Station and Bus Terminal have brick piers and windows at the back.
   - Westgate Mall and Hartwell's have delivery doors, service doors and rain pipes at the back.
@@ -297,6 +298,15 @@ Each sport has a venue out in the countryside, with a host:
   - The City Pool's bathhouse has a blue tiled foot, round windows and striped awnings, and a blue water slide stands beside the pool.
   - The Central Park café has sage boards, a veranda with bracketed posts, pickets and lanterns, window boxes and a little lantern tower with a weathervane.
   - Union Station has stone corners, arched windows, a clock tower with an arched stone door and a glazed iron canopy, and fan windows in its round ends.
+  - A green steam engine, the Palomino, stands at platform one with its tender and two red coaches, beside a finished back wall of arched windows.
+  - The TV Tower stands on a stone base with lamplit steps, a white-framed glass hall, a canopy with its name and a planted forecourt.
+  - The Horse and Rider Plaza has clipped hedges in stone curbs with openings on all four sides, corner trees, flower beds, stone paths and chain posts round the statue.
+  - The City Wheel stands on a stone-edged platform with white railings, planters and benches, and its white ticket hall has a striped awning and its name in lights.
+  - Carousel Plaza has a cobbled ring with rays of pale stone, trees round its edge and a striped ticket booth with a peaked tent roof.
+  - The Bandshell's back has a stage door, windows and a concert poster, and the Science Center's shows the planets in order along a blue band.
+  - The Majestic Cinema's back has exits, a scenery dock, high windows and a painted wall sign, and the City Aquarium's has a tiled foot, white fins, wave bands and a keepers' dock.
+  - The hospital, the gallery, the apartments and the two tallest office towers have doors, windows and loading bays at the back.
+  - The platforms are paved, with iron brackets, hanging lamps, name boards, benches and a trolley of trunks.
   - Westgate Mall has a row of shop windows under striped awnings, and a tall glazed entrance between stone pylons with its name above.
   - The Convention Center has white steel fins along its glass, event banners and a wide canopy on slanted white legs with its name on top.
   - The Courthouse is white stone outside, with fluted columns under a true gable, tall windows on every side and a green copper dome on a ring of windows.
@@ -329,6 +339,17 @@ Each sport has a venue out in the countryside, with a host:
   - The Concert Hall's bar and cloakroom have wood panelling, framed concert posters, brass sconces and a long mirror behind the bar.
   - The bandshell is an Art Deco shell of five arches with a glowing strip behind each, a sunburst on the back wall, a grand piano, drums and an orchestra's chairs on the stage, and rows of benches on the lawn.
   - The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
+  - The Convention Center's twelve stands have steel frames, name fascias and their own goods, from saddles and hay to riding jackets, with carpeted aisles and a draped stage.
+  - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
+  - The City Hospital's lobby has folding wheelchairs with spoked wheels and stocked, lit vending machines.
+  - The Arena Cafe at the City Arena Stables has cream and barn-red walls, a wall bench, ribbon rosettes and cakes on the counter.
+  - The City Parking Garage has an attendant's booth, a striped barrier, floor arrows and a bright elevator lobby.
+  - The Crown Hotel's lobby has a chandelier, gilt panelling, a key rack behind the reception desk and a brass luggage cart.
+  - The city's four tower lobbies, the Fire Station and the Riverside Apartments have bright ceilings.
+  - The Market Hall's stalls have painted counters, price cards and slatted crates of produce.
+  - The rooms beside the tower lobbies are a laid dining room, a bar with lit bottle shelves, a mail room with brass boxes and cafes.
+  - The Bus Terminal's waiting hall has green stone lower walls, a ticket counter with brass grilles, blue luggage lockers, stocked vending machines and a coffee stand under a striped awning.
+  - The Riverside Apartments' two lobbies have brass mail boxes in a walnut case, a stone lift front with floor dials, woven carpets, armchairs and glass globe lamps.
   - The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.
   - The Majestic Cinema's lobby has a picture-palace carpet with a dark border and a gold pinstripe round a woven art-deco field of gold lattice, navy-and-gold fan shells and navy dots, with a wool pile, repeating about every meter.
   - The board over its candy counter reads REFRESHMENTS, as a picture-house stand does.

@@ -40,10 +40,10 @@ EXTRA = {
     '# till counter': ([(0.85, 0.0)], -90, "sx"),                                                         # mall shops
     '# upper till': ([(0.62, 0.0)], -90, "sx"),                                                           # mall upper shops (B1568)
     '# food counter': ([(0.0, 0.9)], 0, None),                                                            # mall food court
-    'm.box("t_wood", (3.5, cy_, 0.55)': ([(1.4, 0.0)], -90, None),                                      # mall kiosk carts
+    'm.box("t_wood", (3.5, cy_, 0.55)': ([(1.32, 0.0)], -90, None),                                     # mall kiosk carts
     '# cloakroom counter': ([(1.0, 0.0)], -90, None),                                                   # opera cloakroom
     'm.box("t_wood", (8.0, y1 - 1.0, 0.55)': ([(-3.45, 0.0)], 0, None),          # at the end (no room behind)                     # bus depot tickets
-    '# coffee kiosk': ([(0.95, 0.0)], -90, None),                                                       # bus depot coffee
+    '# coffee kiosk': ([(0.0, 1.05)], 0, None),                                                         # bus depot coffee: behind it, facing the hall
     'm.box("t_wood", (8.5, y1 - 1.0, 0.55)': ([(-3.45, 0.0)], 0, None),                                   # arena stables cafe
     'm.box("t_wood", (2.0, y1 - 1.0, 0.6 + 0.55)': ([(-3.45, 0.0)], 0, None),                            # park pavilion cafe
     'm.box("t_wood", (x, y, 0.5), (5, 2.2, 1.0))': ([(0.75, 1.4)], 0, "sy"),                            # market hall stalls
