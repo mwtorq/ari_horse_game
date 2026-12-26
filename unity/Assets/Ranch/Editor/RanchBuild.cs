@@ -1140,6 +1140,7 @@ namespace Ranch.EditorTools
             }
             // Hooves on a slope (B518): a horse stands on a test ramp high above the ranch, across the slope and up
             // it, before and after the hoof IK. The ramp is only for these stills.
+            HorseLegsShots.Shots(cam, dir, Render);              // legs through the walk and trot (B1725)
             try { SlopeShots(cam, dir); }
             catch (Exception e) { Debug.LogWarning("[Ranch] slope stills skipped: " + e.Message); }
             // The care stations at the back of the barn aisle: trough, pump and the hay bales.
