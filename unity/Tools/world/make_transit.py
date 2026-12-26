@@ -96,7 +96,7 @@ def timetable():
     im = Image.new("RGB", (460, 600), (248, 246, 238))
     d = ImageDraw.Draw(im)
     d.rectangle((0, 0, 460, 74), fill=(178, 40, 36))
-    d.text((230, 37), "TIMETABLE", font=font(46), fill=(255, 255, 255), anchor="mm")
+    d.text((230, 37), "SCHEDULE", font=font(46), fill=(255, 255, 255), anchor="mm")
     y = 92
     for num, to, times in (("12", "Westport", "8:15  11:15  2:15  5:15"), ("7", "Gull Harbor", "8:40  12:40  4:40"), ("31", "Old Mission", "9:05  1:05  5:05"),
                            ("4", "Winter Village", "9:30  3:30"), ("22", "Showgrounds", "9:50  1:50  5:50")):

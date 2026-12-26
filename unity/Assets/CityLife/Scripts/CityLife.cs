@@ -28,7 +28,7 @@ namespace CityLife
         public float diagonal = 5850f;
         [Tooltip("Crossings, grid steps from the city center: world = center + (i + 0.5, j + 0.5) * cell.")]
         public Vector2Int[] nodes = new Vector2Int[0];
-        [Tooltip("Drivable street pieces between neighbouring crossings (indices into nodes).")]
+        [Tooltip("Drivable street pieces between neighboring crossings (indices into nodes).")]
         public int[] segA = new int[0], segB = new int[0];
         [Tooltip("Sidewalk corner points (world x, z) and the way into their block (unit x, z).")]
         public Vector2[] corners = new Vector2[0], cornerIn = new Vector2[0];
