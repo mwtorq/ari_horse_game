@@ -27,13 +27,16 @@ Shader "World/CinemaFilm"
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; half4 color : COLOR; };
             struct Varyings { float4 positionCS : SV_POSITION; float4 at : TEXCOORD0; half4 color : COLOR; };
 
+            // A color picked on screen as a linear number (the usual close curve; Core.hlsl has no SRGBToLinear of its own).
+            half3 Linear(half3 c) { return c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878); }
+
             Varyings vert(Attributes v)
             {
                 Varyings o;
                 o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
                 o.at = float4(v.uv, v.positionOS.xy);
                 // tints are picked by eye on a screen, like the pictures; the game mixes light in linear numbers
-                o.color = half4(SRGBToLinear(v.color.rgb), v.color.a);
+                o.color = half4(Linear(v.color.rgb), v.color.a);
                 return o;
             }
 

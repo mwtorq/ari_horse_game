@@ -81,10 +81,32 @@ namespace Ranch.EditorTools
         static void Finish(BuildReport report, string output)
         {
             Debug.Log($"[Ranch] build {report.summary.result}: {report.summary.totalSize} bytes, {report.summary.totalErrors} errors -> {output}");
-            if (report.summary.result != BuildResult.Succeeded)
+            if (report.summary.result != BuildResult.Succeeded || BrokenShaders(report) > 0)
             {
                 EditorApplication.Exit(1);
             }
+        }
+
+        /// <summary>B1721: Unity finishes a build whose shader does not compile, and what it draws is bright pink in the
+        /// game (the cinema screens, Dec 26, 2026). One of our own shaders with an error now fails the build.</summary>
+        static int BrokenShaders(BuildReport report)
+        {
+            var bad = new HashSet<string>();
+            foreach (var step in report.steps)
+                foreach (var m in step.messages)
+                    if (m.type != LogType.Log && m.type != LogType.Warning && m.content.Contains("Shader error in")) bad.Add(m.content);
+            foreach (var guid in AssetDatabase.FindAssets("t:Shader", new[] { "Assets" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
+                if (shader == null) continue;
+                foreach (var m in ShaderUtil.GetShaderMessages(shader))
+                    if (m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error)
+                        bad.Add($"{path}({m.line}): {m.message} (on {m.platform})");
+            }
+            foreach (var line in bad) Debug.LogError("[Ranch] shader FAIL: " + line);
+            Debug.Log($"[Ranch] shader check: {bad.Count} broken");
+            return bad.Count;
         }
 
         /// <summary>Everything the platforms share before the player is built: the generated scene, the stills
