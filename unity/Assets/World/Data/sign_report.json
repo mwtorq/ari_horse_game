@@ -802,6 +802,16 @@
   },
   {
    "model": "LM_HotelTower",
+   "text": "DINING ROOM",
+   "ink": "g_gold",
+   "back": "t_wood_old",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.93
+  },
+  {
+   "model": "LM_HotelTower",
    "text": "RECEPTION",
    "ink": "g_gold",
    "back": "g_black",

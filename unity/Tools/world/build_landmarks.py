@@ -1082,6 +1082,95 @@ def fix_art(ob):
             uvl[li].uv = ((col + 0.004 + uu * 0.992) / 4, (3 - row + 0.004 + vv * 0.992) / 4)
 
 
+def side_room(m, kind, xa, xb, y0, y1, HH, sx, doors, seed):
+    """The finish of a room beside a tower's lobby (they were bare boxes 7 m high on one checkered floor): a lower ceiling
+    with lamps, a floor of its own, a dado and pictures. sx = the side of the building it is on; doors = its (y, width)
+    openings on the lobby side."""
+    xm, zc = (xa + xb) / 2, min(4.0, HH - 0.3)
+    W, D = xb - xa, y1 - y0
+    m.box("t_hall_ceiling", (xm, (y0 + y1) / 2, zc + 0.05), (W, D, 0.1))
+    if kind != "cafe":
+        m.box({"restaurant": "t_wood", "bar": "t_wood_old"}.get(kind, "t_plaster"), (xm, (y0 + y1) / 2, 0.012), (W, D, 0.024))
+    dado = {"restaurant": "t_wood_old", "bar": "t_wood_old", "cafe": "t_wall_sage"}.get(kind, "t_wood")
+    h = 1.5 if kind == "bar" else 1.05
+    inner, outer = (xb, xa) if sx < 0 else (xa, xb)
+    si, so = (-1, 1) if sx < 0 else (1, -1)                               # which way each wall faces
+    for axis, at, sgn, a0, a1, gaps in (('y', inner, si, y0, y1, doors), ('y', outer, so, y0, y1, []), ('x', y0, 1, xa, xb, wall_doors('x', y0)), ('x', y1, -1, xa, xb, [])):
+        at += 0.0 if (axis, at) == ('y', inner) else sgn * 0.045           # clear of the hall's inner wall skin (else black)
+        for ua, ub in spans(a0, a1, gaps):
+            for mat, z, off, dep, hz in ((dado, h / 2, 0.02, 0.04, h), ("t_wood", h + 0.03, 0.045, 0.09, 0.07), ("t_wood", 0.09, 0.03, 0.06, 0.18), ("t_trim", zc - 0.09, 0.05, 0.1, 0.18)):
+                m.box(mat, ((ua + ub) / 2, at + sgn * off, z) if axis == 'x' else (at + sgn * off, (ua + ub) / 2, z),
+                      (ub - ua, dep, hz) if axis == 'x' else (dep, ub - ua, hz))
+            for k in range(1, int((ub - ua) / 1.2)):                      # upright strips on the dado
+                u = ua + k * (ub - ua) / int((ub - ua) / 1.2)
+                m.box("t_wood", (u, at + sgn * 0.045, h / 2) if axis == 'x' else (at + sgn * 0.045, u, h / 2),
+                      (0.07, 0.03, h - 0.05) if axis == 'x' else (0.03, 0.07, h - 0.05))
+    n = max(2, int(D / 4.0))
+    for k in range(n):
+        y = y0 + D * (k + 0.5) / n
+        m.box("t_trim", (xm, y0 + D * k / n + 0.12 * (k == 0), zc - 0.08), (W - 0.1, 0.2, 0.15))
+        if kind == "mail":
+            m.box("lamp_bulb", (xm, y, zc - 0.02), (2.4, 0.5, 0.04))
+        else:
+            pendant(m, xm, y, zc, drop=0.8, shade={"restaurant": "t_goldleaf", "bar": "t_green"}.get(kind, "t_red"))
+    if kind != "mail" and kind != "bar":
+        for k in range(n):                                                # pictures on the outside wall
+            painting(m, outer + so * 0.045, y0 + D * (k + 0.5) / n, 2.3, 1.3, 0.9, axis='y', sgn=so, seed=seed * 3 + k * 2 + 1, frame="t_wood_old")
+    if kind == "restaurant" or kind == "bar":
+        for y in [y0 + 2.6 + 5.2 * k for k in range(int((D - 3) / 5.2))]:     # brass wall lights on the lobby side
+            if all(abs(y - c) > w / 2 + 0.4 for c, w in doors):
+                m.box("t_goldleaf", (inner + si * 0.05, y, 2.1), (0.1, 0.1, 0.3))
+                m.cyl("lamp_bulb", (inner + si * 0.16, y, 2.2), 0.08, 0.2, sides=10)
+
+
+def dining_table(m, x, y):
+    """A laid restaurant table for two: a white cloth to near the floor, plates, glasses, napkins and a candle."""
+    m.box("t_wood_old", (x, y, 0.36), (0.5, 0.5, 0.72))
+    m.box("t_white", (x, y, 0.745), (1.3, 0.95, 0.03))
+    for e in (-1, 1):
+        m.box("t_white", (x + e * 0.645, y, 0.58), (0.012, 0.95, 0.32))
+        m.box("t_white", (x, y + e * 0.47, 0.58), (1.3, 0.012, 0.32))
+        px = x + e * 0.38
+        m.cyl("t_trim", (px, y, 0.76), 0.1, 0.018, sides=20, r1=0.135)
+        m.cyl("t_goldleaf", (px, y, 0.766), 0.075, 0.004, sides=16)
+        m.box("t_red", (px, y + 0.22, 0.768), (0.16, 0.08, 0.014))
+        m.cyl("t_pane", (px - e * 0.17, y - 0.2, 0.76), 0.035, 0.012, sides=10)
+        m.cyl("t_pane", (px - e * 0.17, y - 0.2, 0.77), 0.007, 0.08, sides=6)
+        m.cyl("t_pane", (px - e * 0.17, y - 0.2, 0.85), 0.02, 0.1, sides=10, r1=0.04)
+        chair(m, x + e * 1.02, y, 0.024, rot=-e * math.pi / 2)
+    m.cyl("t_goldleaf", (x, y, 0.76), 0.05, 0.03, sides=12, r1=0.03)
+    m.cyl("t_white", (x, y, 0.79), 0.016, 0.16, sides=8)
+    m.cyl("lamp_bulb", (x, y, 0.95), 0.012, 0.04, sides=6, r1=0.002)
+
+
+def back_bar(m, x, y, w, sgn, seed=0):
+    """A bar's back wall at x facing sgn along x: dark panelling, a mirror, lit shelves and rows of bottles."""
+    import random as _r
+    rb = _r.Random(900 + seed)
+    m.box("t_wood_old", (x, y, 1.6), (0.06, w + 0.3, 3.2))
+    m.box("t_steel", (x + sgn * 0.04, y, 2.0), (0.02, w - 0.1, 1.5))
+    m.box("t_wood", (x + sgn * 0.12, y, 3.2), (0.34, w + 0.5, 0.14))
+    m.box("t_wood", (x + sgn * 0.2, y, 0.5), (0.4, w, 1.0))
+    m.box("t_wood_old", (x + sgn * 0.21, y, 1.03), (0.46, w + 0.1, 0.06))
+    for e in (-1, 1):
+        m.box("t_wood", (x + sgn * 0.12, y + e * (w / 2 + 0.06), 2.1), (0.28, 0.14, 2.1))
+    for j in range(3):
+        z = 1.06 if j == 0 else 1.08 + j * 0.55
+        if j:
+            m.box("t_wood", (x + sgn * 0.14, y, z - 0.02), (0.22, w, 0.035))
+            m.box("lamp_bulb", (x + sgn * 0.24, y, z - 0.045), (0.015, w - 0.2, 0.012))
+        for q in range(int((w - 0.2) / 0.19)):
+            v = y - w / 2 + 0.16 + q * 0.19
+            if rb.random() < 0.1:
+                continue
+            bm_ = rb.choice(("t_litglass_green", "t_litglass_gold", "t_litglass_pale", "t_litglass_red", "g_leather"))
+            hh, rr = rb.uniform(0.2, 0.27), rb.uniform(0.034, 0.045)
+            m.cyl(bm_, (x + sgn * 0.15, v, z), rr, hh * 0.66, sides=8)
+            m.cyl(bm_, (x + sgn * 0.15, v, z + hh * 0.66), rr, hh * 0.14, sides=8, r1=0.014)
+            m.cyl(bm_, (x + sgn * 0.15, v, z + hh * 0.8), 0.014, hh * 0.36, sides=6)
+            m.box("t_white", (x + sgn * (0.15 + rr * 0.95), v, z + hh * 0.33), (0.008, rr * 1.1, hh * 0.26))
+
+
 def hotel_lobby(m, y0, yl, RX, HH, dx, dy, side_doors, y1):
     """What makes the Crown Hotel's lobby a hotel's (it was the office towers' lobby, turnstiles and all): cream panelled
     walls with gilt mouldings, gilt-capped columns, a tiered chandelier, a reception desk with a key rack behind it, a
@@ -1188,7 +1277,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     HH = H - 0.5
     x0, x1, y0, y1 = hall(m, name, W, D, 0.0, HH, doors, outer=outer, inner=inner, floor=floor, ceil="t_ceiling",
                           T=0.5, top=0.5, cy=cy, door_frame=frame,
-                          lamps=[(0, cy - D * 0.2, HH - 1.4), (-(W / 2 - 4.5), cy, HH - 1.6), (W / 2 - 4.5, cy, HH - 1.6)])
+                          lamps=[(0, cy - D * 0.2, HH - 1.4), (-(W / 2 - 4.5), cy, 3.3), (W / 2 - 4.5, cy, 3.3)])
     RX = W / 2 - 8.0                                                      # the side rooms' walls
     tile_floor(m, -RX, RX, y0, y1, 0.02, step=(1.2, 1.6, 2.0)[seed % 3],     # polished stone in the main hall,
                grout="t_wood_old", dots="g_black")                             # dark grout and slate diamonds
@@ -1300,38 +1389,64 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     for sx, kind in ((-1, left), (1, right)):
         xa, xb = (x0, -RX) if sx < 0 else (RX, x1)
         xm = (xa + xb) / 2
+        side_room(m, kind, xa + 0.125 * (sx > 0), xb - 0.125 * (sx < 0), y0, y1, HH, sx, side_doors, seed)
         if kind == "cafe":
             m.box("t_wood", (xm, y1 - 1.6, 0.55), (xb - xa - 1.5, 0.8, 1.1))
             shop_point("Lobby Cafe", xm, y1 - 3.4, 0.0, (xb - xa) / 2 - 0.6, 1.4)      # B1597
             m.box("t_plaster", (xm, y1 - 1.65, 1.13), (xb - xa - 1.4, 0.95, 0.06))
             shelves(m, xm, y1 - 0.3, 1.2, w=xb - xa - 2.0, h=1.4, axis='x', seed=seed + 3, n=3)
-            m.box("t_iron", (xm - 1.0, y1 - 1.5, 1.4), (0.6, 0.45, 0.5))      # coffee machine
+            espresso_machine(m, xm - 1.0, y1 - 1.6, 1.16)
+            for q in range(3):                                            # cakes on stands
+                m.cyl("t_white", (xm + 0.5 + q * 0.55, y1 - 1.6, 1.16), 0.09, 0.12, sides=14, r1=0.03)
+                m.cyl("t_white", (xm + 0.5 + q * 0.55, y1 - 1.6, 1.28), 0.2, 0.02, sides=20)
+                m.cyl(("t_wood_old", "g_tan", "t_red")[q], (xm + 0.5 + q * 0.55, y1 - 1.6, 1.3), 0.155, 0.1, sides=20)
+                m.cyl("t_white", (xm + 0.5 + q * 0.55, y1 - 1.6, 1.4), 0.16, 0.025, sides=20)
             n = int((y1 - 2.8 - y0) / 3.0)
             for k in range(n):
                 cafe_set(m, xm + (1.4 if k % 2 else -1.4), y0 + 2.0 + k * 3.0, 0.0)
         elif kind == "mail":
-            for i in range(int((y1 - y0 - 4) / 0.42)):                  # brass mail boxes on the outer wall
+            wx, wf = (xa + 0.045, 1) if sx < 0 else (xb - 0.045, -1)                       # brass mail boxes on the outer wall, in a
+            nb = int(min(y1 - y0 - 8, 9.0) / 0.42)                         # walnut frame, each with a slot and a lock
+            yb = (y0 + y1) / 2 - nb * 0.21 - 1.0
+            m.box("t_wood_old", (wx + wf * 0.07, yb + (nb - 1) * 0.21, 1.55), (0.14, nb * 0.42 + 0.24, 2.3))
+            for i in range(nb):
                 for j in range(6):
-                    m.box("g_gold", ((xa + 0.03) if sx < 0 else (xb - 0.03), y0 + 2.0 + i * 0.42, 0.7 + j * 0.34),
-                          (0.03, 0.36, 0.28))                            # B1452: the outer wall, not the door wall
+                    c = (wx + wf * 0.15, yb + i * 0.42, 0.7 + j * 0.34)
+                    m.box("t_goldleaf", c, (0.03, 0.38, 0.3))
+                    m.box("g_black", (c[0] + wf * 0.018, c[1], c[2] + 0.07), (0.006, 0.24, 0.03))
+                    m.box("t_steel", (c[0] + wf * 0.018, c[1] + 0.1, c[2] - 0.07), (0.01, 0.035, 0.035))
+            slab_bench(m, xm, yb + nb * 0.21, 0.024, 2.4, axis='y', fx=wf, fy=0)
+            tile_floor(m, xa + 0.2, xb - 0.2, y0 + 0.1, y1 - 0.1, 0.03, step=1.0, grout="t_wood_old", dots="t_wall_gray")
+            tx = xm + wf * 0.6                                             # a sorting table with parcels and a scale
+            table(m, tx, y0 + 2.4, 0.03, w=1.0, d=2.0, h=0.85, top="t_wood", legs="t_wood_old")
+            for q, (mt, u, v, sz) in enumerate((("g_tan", 0.1, -0.6, (0.5, 0.4, 0.3)), ("t_canvas", -0.15, 0.0, (0.35, 0.5, 0.18)), ("g_tan", 0.15, 0.55, (0.4, 0.45, 0.4)))):
+                m.box(mt, (tx + u, y0 + 2.4 + v, 0.88 + sz[2] / 2), sz, rot=(0, 0, 0.12 * (q - 1)))
+                m.box("t_red", (tx + u, y0 + 2.4 + v, 0.885 + sz[2]), (0.05, sz[1], 0.006), rot=(0, 0, 0.12 * (q - 1)))
             desk(m, xm + 0.6, y1 - 3.0, 0.0, w=3.0, d=0.8, h=1.0, mat="t_wood", top="t_wood", screens=3)
             for k in range(4):                                            # security screens on the wall
                 m.box("g_black", (xb - 0.15, y1 - 4.5 + k * 1.1, 2.0), (0.04, 0.9, 0.6))
+                m.box("t_wall_blue", (xb - 0.175, y1 - 4.5 + k * 1.1, 2.0), (0.01, 0.8, 0.5))
             for k in range(4):
                 m.box("g_tan", (xm + (k % 2) * 0.9, y1 - 1.0, 0.25 + (k // 2) * 0.45), (0.7, 0.5, 0.42))
         elif kind == "restaurant":
             n = int((y1 - y0 - 3) / 3.0)
             for k in range(n):
-                table(m, xm, y0 + 2.2 + k * 3.0, 0.0, w=1.6, d=0.9, top="t_wood", legs="t_wood")
-                m.box("t_white", (xm, y0 + 2.2 + k * 3.0, 0.76), (1.65, 0.95, 0.01))
-                for sxx in (-1, 1):
-                    chair(m, xm + sxx * 1.1, y0 + 2.2 + k * 3.0, 0.0, rot=-sxx * math.pi / 2)
-            m.box("t_wood", (xm, y1 - 0.6, 1.1), (xb - xa - 1.0, 0.6, 2.2))
+                dining_table(m, xm, y0 + 2.2 + k * 3.0)
+            m.box("t_wood_old", (xm, y1 - 0.45, 0.5), (xb - xa - 1.6, 0.6, 1.0))       # the sideboard, with plates on it
+            m.box("t_trim", (xm, y1 - 0.45, 1.02), (xb - xa - 1.5, 0.68, 0.05))
+            for k in range(6):
+                for q in range(5):
+                    m.cyl("t_white", (xm - 2.0 + k * 0.8, y1 - 0.45, 1.045 + q * 0.018), 0.13, 0.014, sides=16)
+            m.box("t_wood_old", (xm, y1 - 0.08, 2.3), (3.6, 0.06, 0.7))
+            text(m, "DINING ROOM", xm, y1 - 0.12, 2.3, 0.28, "g_gold", depth=0.012)
         elif kind == "bar":
             m.box("t_wood", (xb - 1.6, (y0 + y1) / 2, 0.55), (0.8, (y1 - y0) * 0.5, 1.1))
             shop_point("Lobby Bar", xb - 3.4, (y0 + y1) / 2, 0.0, 1.4, (y1 - y0) * 0.25)
             m.box("t_stone", (xb - 1.65, (y0 + y1) / 2, 1.13), (0.95, (y1 - y0) * 0.5 + 0.1, 0.06))
-            shelves(m, xb - 0.3, (y0 + y1) / 2, 1.2, w=(y1 - y0) * 0.45, h=1.8, axis='y', seed=seed + 7, n=3)
+            back_bar(m, xb - 0.08, (y0 + y1) / 2, (y1 - y0) * 0.45, -1, seed)
+            m.beam("t_goldleaf", (xb - 2.18, (y0 + y1) / 2 - (y1 - y0) * 0.24, 0.2), (xb - 2.18, (y0 + y1) / 2 + (y1 - y0) * 0.24, 0.2), 0.05)   # foot rail
+            for q in range(5):
+                m.box("t_goldleaf", (xb - 2.09, (y0 + y1) / 2 + (y1 - y0) * 0.12 * (q - 2), 0.2), (0.2, 0.04, 0.04))
             for k in range(int((y1 - y0) * 0.5 / 1.2)):
                 m.cyl("t_iron", (xb - 2.4, y0 + (y1 - y0) * 0.25 + 0.6 + k * 1.2, 0.0), 0.04, 0.75, sides=6)
                 m.cyl("g_leather", (xb - 2.4, y0 + (y1 - y0) * 0.25 + 0.6 + k * 1.2, 0.75), 0.2, 0.06, sides=10)

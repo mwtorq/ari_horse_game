@@ -347,6 +347,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Crown Hotel's lobby has a chandelier, gilt panelling, a key rack behind the reception desk and a brass luggage cart.
   - The city's four tower lobbies, the Fire Station and the Riverside Apartments have bright ceilings.
   - The Market Hall's stalls have painted counters, price cards and slatted crates of produce.
+  - The rooms beside the tower lobbies are a laid dining room, a bar with lit bottle shelves, a mail room with brass boxes and cafes.
   - The Bus Terminal's waiting hall has green stone lower walls, a ticket counter with brass grilles, blue luggage lockers, stocked vending machines and a coffee stand under a striped awning.
   - The Riverside Apartments' two lobbies have brass mail boxes in a walnut case, a stone lift front with floor dials, woven carpets, armchairs and glass globe lamps.
   - The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.
