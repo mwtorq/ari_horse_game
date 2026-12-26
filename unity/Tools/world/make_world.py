@@ -319,6 +319,10 @@ dark = np.maximum.reduce([blob(*P["darkForest"], 820, 260, seed=8, soft=90), blo
 # The new land (B677-B684): masks for the regions the roads above lead to.
 marsh = blob(*P["marsh"], 300, 110, seed=51, soft=90) * smoothstep(10, 60, sd)
 marsh = np.maximum(marsh, blob(*P["heron"], 250, 90, seed=81, soft=90) * smoothstep(10, 60, sd))   # Heron Marsh, west (B1013)
+marsh_reeds = marsh                                                                # (the reeds' own dice still roll over the old outline)
+# Gull Harbor keeps its own dry ground (B1668: "Gull Harbor house in water"): the Saltmarsh had sunk the whole town to
+# a hand above the sea, with a tide pool under one house and the fish market.
+marsh = marsh * smoothstep(75, 125, np.hypot(X - P["town_gull"][0], Z - P["town_gull"][1]))
 _bluff_d = raster_lines([{"pts": [list(p_) for p_ in BLUFF_LINE], "w": 0.0}]) + 12 * fbm(70, 2, seed=83)
 bluff = (1 - smoothstep(16, 30, _bluff_d)) * smoothstep(-0.35, -0.1, fbm(260, 2, seed=84))   # breaks in the line
 hills = blob(*P["hills"], 720, 260, seed=52, soft=260)
@@ -443,6 +447,49 @@ def desert_xz(u, v):
     V_ = P["village_desert"]
     au_, av_ = desert_axes()
     return V_[0] + u * au_[0] + v * av_[0], V_[1] + u * au_[1] + v * av_[1]
+# Every small town and the winter village too (user, Dec 26, 2026, B1669: "Gull Harbor should be arranged like a tiny
+# town not a circle like we originally did for towns / Fix all towns not yet fixed in this way"): one main street on
+# from the road, lots along both sides with every front door on a street, the shops together in the middle, and the
+# town's own common (square, green, windmill, crossroads or garden) across the street from them. u runs along the
+# main street away from the road, v across it; side is +1 or -1 for which side the common is on.
+# Key: (side, home lots (u, which side: -1 the shops' side, +1 the common's), shop lots along the street,
+#       "end" = a house closing the street, "side" = a side street with three homes, "sea" = the street goes on to the water)
+TOWN_SET, TOWN_COMMON, TOWN_SIDE_U = 12.5, 21.0, 22.0
+TOWN_PLAN = {
+    "town_pine": (1, ((-35, -1), (-22, -1), (22, -1), (-22, 1), (22, 1), (35, 1)), (-7.5, 7.5), ""),
+    "town_copper": (-1, ((-22, -1), (22, -1), (35, -1), (-35, 1), (-22, 1), (22, 1)), (-7.5, 7.5), ""),
+    "town_maple": (1, ((-22, -1), (22, -1), (-35, 1), (-22, 1), (22, 1)), (-7.5, 7.5), "end"),
+    "town_dry": (-1, ((-28, -1), (-15, -1), (15, -1), (-22, 1), (22, 1)), (0.0,), "end"),
+    "town_bluebell": (-1, ((-35, -1), (-22, -1), (-22, 1)), (-7.5, 7.5), "side"),
+    "town_gull": (1, ((-35, -1), (-22, -1), (-9, -1), (5, -1), (-22, 1), (22, 1)), (21.0,), "sea"),
+    "town_east": (1, ((-22, -1), (-22, 1), (22, 1)), (-7.5, 7.5), "side"),
+    "town_rail": (1, ((-35, -1), (-22, -1), (22, -1), (-22, 1), (22, 1), (35, 1)), (-7.5, 7.5), ""),
+    "town_fern": (1, ((-22, -1), (-35, 1), (22, 1)), (-7.5, 7.5), "side"),
+    "town_sage": (-1, ((-35, -1), (-22, -1), (22, -1), (-22, 1), (22, 1)), (-7.5, 7.5), "end"),
+    "town_westport": (1, ((-35, -1), (-22, -1), (22, -1), (35, -1), (-22, 1), (22, 1)), (-7.5, 7.5), ""),
+    "village_winter": (1, ((-28, -1), (-15, -1), (15, -1), (-22, 1), (22, 1)), (0.0,), "end"),
+}
+TOWN_IN["village_winter"] = (2600.0, -2350.0)
+TOWN_CENTRE["village_winter"] = "winter"
+def town_axes(key):
+    """Unit vectors of a small town's u (along the main street, away from the road) and v (toward its common)."""
+    V_ = P[key]
+    a_ = math.atan2(V_[1] - TOWN_IN[key][1], V_[0] - TOWN_IN[key][0])
+    sd_ = TOWN_PLAN[key][0]
+    return (math.cos(a_), math.sin(a_)), (-math.sin(a_) * sd_, math.cos(a_) * sd_)
+def town_xz(key, u, v):
+    au_, av_ = town_axes(key)
+    return P[key][0] + u * au_[0] + v * av_[0], P[key][1] + u * au_[1] + v * av_[1]
+def town_lots(key):
+    """(homes, shops) of a small town, each lot (u, v, the way its front door faces in u and v)."""
+    _sd, homes_, shops_, kind_ = TOWN_PLAN[key]
+    hs_ = [(float(u_), s_ * TOWN_SET, 0.0, -float(s_)) for u_, s_ in homes_]
+    if kind_ == "end":
+        hs_.append((50.0, 0.0, -1.0, 0.0))
+    if kind_ == "side":
+        hs_ += [(TOWN_SIDE_U + TOWN_SET, -20.5, -1.0, 0.0), (TOWN_SIDE_U + TOWN_SET, -33.5, -1.0, 0.0), (TOWN_SIDE_U - TOWN_SET, -33.5, 1.0, 0.0)]
+    return hs_, [(float(u_), -TOWN_SET, 0.0, 1.0) for u_ in shops_]
+GULL_SHORE = 97.0                               # u where Gull Harbor's main street meets the water and its pier starts
 pads = [("town", P["town"], 100, 60), ("city", P["city"], P["cityR"] + 30, 80),
         ("village_winter", P["village_winter"], 62, 55), ("village_desert", P["village_desert"], 62, 55)]
 pads += [(t_[0], P[t_[0]], 62, 55) for t_ in TOWNS]
@@ -1034,6 +1081,25 @@ for ci_, (name_, _p, _w0, _w1, _d, kind_) in enumerate(WATER_CHANNELS):
     if kind_ != "in":
         mid_ = sel_[len(sel_) // 2]
         WATER_PLACES.append((name_, float(_CX[mid_]), float(_CZ[mid_]), 0))
+# Small towns stand on level, dry ground (B1668): later passes (the marsh, the trails) had tilted two of them. Gull
+# Harbor's street runs on down an easy slope to the water, through the bank that had buried its pier.
+for key_ in TOWN_PLAN:
+    c_ = P[key_]
+    d_ = np.hypot(X - c_[0], Z - c_[1])
+    in_town_ = d_ < 58
+    if float(np.ptp(h[in_town_])) < 0.1 and key_ != "town_gull":
+        continue
+    t_ = max(float(np.median(h[in_town_])), 2.6)
+    w_ = 1 - smoothstep(62, 100, d_)
+    if key_ == "town_gull":
+        _au, _av = town_axes(key_)
+        _u = (X - c_[0]) * _au[0] + (Z - c_[1]) * _au[1]
+        _v = (X - c_[0]) * _av[0] + (Z - c_[1]) * _av[1]
+        t_ = 2.8
+        w_ = np.maximum(w_, (1 - smoothstep(30, 62, np.abs(_v))) * (_u > 0) * (1 - smoothstep(130, 170, _u)))
+        t_ = np.interp(_u, [58, GULL_SHORE - 6, GULL_SHORE + 6, GULL_SHORE + 30, 175], [t_, 0.45, -0.35, -1.5, -4.0]).astype(np.float32)
+    h = h * (1 - w_) + t_ * w_
+    print("small town leveled again:", key_, "at %.1f m" % float(h[int((c_[1] + HALF) / D), int((c_[0] + HALF) / D)]))
 # The old quarry under the north rim: the hillside behind the yard is cut into stepped benches of bare rock.
 _qd = np.hypot(X - P["quarry"][0], Z - (P["quarry"][1] + 20))
 _qf = float(h[int((P["quarry"][1] + HALF) / D), int((P["quarry"][0] + HALF) / D)])
@@ -1247,38 +1313,36 @@ for fx_, fz_, hw_, hd_ in town_footprints():                         # bare eart
                      (1 - smoothstep(hd_ + 0.5, hd_ + 2.0, np.abs(lz_ - fz_)))) * 12.0
 W[L["meadow"]] += inside * 1.5                                                                   # mown yards and gardens
 W[L["grass"]] *= 1 - inside * 0.5
-# Small towns (B523 follow-up): no grass through the cobbled square or the paved street in, nor indoors.
-for key_, *_rest in TOWNS:
+# Small towns (B1669): packed earth along the main and side streets, a walk to each front door, the common's cobbles or
+# bare dirt, and none of the grass indoors. The streets' edges wander so they read as trodden ground, not a painted line.
+for key_ in TOWN_PLAN:
     V = P[key_]
-    in_ = math.atan2(TOWN_IN[key_][1] - V[1], TOWN_IN[key_][0] - V[0])
     tx_, tz_ = X - V[0], Z - V[1]
-    near_ = (np.abs(tx_) < 70) & (np.abs(tz_) < 70)
-    centre_ = TOWN_CENTRE[key_]
-    bare_ = np.zeros_like(tx_)
-    if centre_ in ("square", "crossroads"):                                    # cobbles (14.7 m) or bare dirt
-        bare_ = 1 - smoothstep(16.0 if centre_ == "square" else 12.0, 17.8 if centre_ == "square" else 14.0, np.hypot(tx_, tz_))
-    if centre_ == "square":                                                    # the paved street in
-        al_ = tx_ * math.cos(in_) + tz_ * math.sin(in_)
-        ac_ = np.abs(-tx_ * math.sin(in_) + tz_ * math.cos(in_))
-        bare_ = np.maximum(bare_, (1 - smoothstep(6.8, 8.0, ac_)) * (al_ > 10) * (1 - smoothstep(52.0, 56.0, al_)))
-    for k_ in range(1, 8):                                                     # under each building
-        th_ = in_ + 2 * math.pi * k_ / 8
-        bare_ = np.maximum(bare_, 1 - smoothstep(7.5, 9.0, np.hypot(tx_ - 31 * math.cos(th_), tz_ - 31 * math.sin(th_))))
-    # a worn lane round the middle that every front door opens onto, with a short walk from each door, its edges
-    # broken up so it reads as trodden ground, not a painted ring (B671)
-    rr_ = np.hypot(tx_, tz_)
-    wob_ = 0.9 * np.sin(np.arctan2(tz_, tx_) * 7 + 1.3) + 0.6 * np.sin(np.arctan2(tz_, tx_) * 13 + 0.4)
-    lane_ = (1 - smoothstep(0.8, 1.7, np.abs(rr_ - 21.0 - wob_ * 0.5))) * (0.45 + 0.2 * np.sin(tx_ * 0.9) * np.sin(tz_ * 0.8))
-    for k_ in range(1, 8):
-        th_ = in_ + 2 * math.pi * k_ / 8
-        al_ = tx_ * math.cos(th_) + tz_ * math.sin(th_)
-        ac_ = np.abs(-tx_ * math.sin(th_) + tz_ * math.cos(th_))
-        lane_ = np.maximum(lane_, (1 - smoothstep(0.5, 1.0, ac_)) * (al_ > 20.0) * (1 - smoothstep(24.5, 25.5, al_)) * 0.55)
-    bare_ = np.maximum(bare_, lane_)
-    bare_ *= near_
+    near_ = (np.abs(tx_) < 115) & (np.abs(tz_) < 115)
+    _au, _av = town_axes(key_)
+    _u, _v = tx_ * _au[0] + tz_ * _au[1], tx_ * _av[0] + tz_ * _av[1]
+    centre_, kind_ = TOWN_CENTRE[key_], TOWN_PLAN[key_][3]
+    paved_ = centre_ == "square"
+    hw_ = 6.2 if paved_ else 3.4
+    wob_ = 0.0 if paved_ else 0.35 * np.sin(_u * 0.31 + 1.3) + 0.25 * np.sin(_u * 0.83 + _v * 0.2)
+    u1_ = {"end": 43.0, "sea": GULL_SHORE - 4, "": 50.0 if key_ == "town_rail" else 44.0, "side": 44.0}[kind_]
+    bare_ = (1 - smoothstep(hw_, hw_ + 1.4, np.abs(_v) + wob_)) * smoothstep(-66, -58, _u) * (1 - smoothstep(u1_, u1_ + 4, _u))
+    if kind_ == "side":
+        bare_ = np.maximum(bare_, (1 - smoothstep(hw_ - (0.0 if paved_ else 0.5), hw_ + 0.9, np.abs(_u - TOWN_SIDE_U) + wob_)) * (_v < 0) * (1 - smoothstep(41.0, 45.0, -_v)))
+    rc_ = np.hypot(_u, _v - TOWN_COMMON)
+    if centre_ in ("square", "crossroads", "winter"):                          # cobbles (14.7 m) or bare dirt
+        bare_ = np.maximum(bare_, 1 - smoothstep(16.0 if paved_ else 12.0, 17.4 if paved_ else 14.0, rc_))
+    bare_ = np.maximum(bare_, (1 - smoothstep(1.2, 2.0, np.abs(_u))) * (_v > 0) * (1 - smoothstep(9.0, 10.0, _v)))      # the way into the common
+    homes_, shops_ = town_lots(key_)
+    for lu_, lv_, fu_, fv_ in homes_ + shops_:                                 # under each building, and its front walk
+        bare_ = np.maximum(bare_, 1 - smoothstep(7.5, 9.0, np.hypot(_u - lu_, _v - lv_)) * 1.0)
+        al_ = (_u - lu_) * fu_ + (_v - lv_) * fv_
+        ac_ = np.abs((_u - lu_) * fv_ - (_v - lv_) * fu_)
+        bare_ = np.maximum(bare_, (1 - smoothstep(0.7, 1.3, ac_)) * (al_ > 4) * (1 - smoothstep(9.5, 10.5, al_)) * 0.8)
+    bare_ = bare_ * near_
     W[L["path"]] += bare_ * 12.0
-    for k2_ in ("grass", "meadow", "forest"):
-        W[L[k2_]] *= 1 - 0.95 * bare_
+    for k2_ in ("grass", "meadow", "forest", "snow") if key_ == "village_winter" else ("grass", "meadow", "forest"):
+        W[L[k2_]] *= 1 - (0.7 if k2_ == "snow" else 0.95) * bare_
 # Show grounds: sand arenas; racetrack: a dirt oval with a grass infield.
 def rect(c, hx, hz, soft=1.5):
     return (1 - smoothstep(hx - soft, hx + soft, np.abs(X - c[0]))) * (1 - smoothstep(hz - soft, hz + soft, np.abs(Z - c[1])))
@@ -1458,25 +1522,32 @@ for ci_, cj_ in CITY_LAWNS:                                                   # 
         if (ci_, cj_) in CANAL_BLOCKS and abs(tz_ - bz_) < 16.5:             # not in the canal, on its steps or in the planters (B1530)
             tx_, tz_ = bx_ + CANAL_TREE_X.pop(0), bz_ + math.copysign(23.5, tz_ - bz_)
         trees.append((tx_, tz_, [PI["TreeA"], PI["TreeB"], PI["TreeC"]][int(rng_pk.integers(0, 3))], float(rng_pk.uniform(0.6, 0.95)), float(rng_pk.uniform(0, 360))))
-# Small towns (B523 follow-up): shade trees in the gaps between the buildings round each square, one near the
-# square's ring and one farther back, leaving the paved way in clear.
+# Small towns (B1669): shade trees behind and between the lots, clear of the streets, the houses and the common.
+yt.uniform(size=5 * 156 + 5)                    # (as many dice as the old rings of trees took, so the orchard stays put)
+ytt_ = np.random.default_rng(1669)
 for key_, *_rest in TOWNS:
-    V = P[key_]
-    in_ = math.atan2(TOWN_IN[key_][1] - V[1], TOWN_IN[key_][0] - V[0])
     if TOWN_CENTRE[key_] == "green":                                         # one big old shade tree on the green
-        trees.append((V[0], V[1], PI["TreeA"], 1.35, yt.uniform(0, 360)))
+        trees.append((*town_xz(key_, 0.0, TOWN_COMMON), PI["TreeA"], 1.35, ytt_.uniform(0, 360)))
     elif TOWN_CENTRE[key_] == "garden":                                      # a young tree in the middle of the beds
-        trees.append((V[0], V[1], PI["TreeB"], 0.6, yt.uniform(0, 360)))
-    for k_ in range(8):
-        th_ = in_ + 2 * math.pi * (k_ + 0.5) / 8
-        for rr_ in (36.0, 48.0):
-            if (k_ in (0, 7)) and rr_ > 40:              # beside the street in: only the inner ones
-                continue
-            r_ = rr_ + yt.uniform(-2.0, 2.0)
-            th2_ = th_ + yt.uniform(-0.05, 0.05)
-            trees.append((V[0] + r_ * math.cos(th2_), V[1] + r_ * math.sin(th2_),
-                          [PI["TreeA"], PI["TreeB"], PI["TreeC"]][int(yt.integers(0, 3))], yt.uniform(0.7, 0.95),
-                          yt.uniform(0, 360)))
+        trees.append((*town_xz(key_, 0.0, TOWN_COMMON), PI["TreeB"], 0.6, ytt_.uniform(0, 360)))
+    homes_, shops_ = town_lots(key_)
+    kind_, set_ = TOWN_PLAN[key_][3], []
+    for _t in range(400):
+        if len(set_) >= 15:
+            break
+        tu_, tv_ = ytt_.uniform(-54, 54), ytt_.uniform(-46, 48)
+        if math.hypot(tu_, tv_) > 58 or abs(tv_) < 9.0 or math.hypot(tu_, tv_ - TOWN_COMMON) < 18.5:
+            continue
+        if (kind_ == "side" and abs(tu_ - TOWN_SIDE_U) < 9 and tv_ < 0) or (key_ == "town_rail" and tu_ > 44) or (kind_ == "sea" and tu_ > 46):
+            continue
+        # clear of each lot: the building, its porch and its fenced back yard
+        if any(abs((tu_ - u_) * fv_ - (tv_ - v_) * fu_) < 8.6 and -18.0 < (tu_ - u_) * fu_ + (tv_ - v_) * fv_ < 9.0 for u_, v_, fu_, fv_ in homes_ + shops_):
+            continue
+        if any(math.hypot(tu_ - a_, tv_ - b_) < 8.0 for a_, b_ in set_):
+            continue
+        set_.append((tu_, tv_))
+        trees.append((*town_xz(key_, tu_, tv_), [PI["TreeA"], PI["TreeB"], PI["TreeC"]][int(ytt_.integers(0, 3))], ytt_.uniform(0.7, 0.95), ytt_.uniform(0, 360)))
+    print("small town trees", key_, len(set_))
 # The orchard on the east road (B678): rows of small fruit trees on the hillside below the road.
 _oc = P["orchard"]
 _on = 0
@@ -1996,7 +2067,7 @@ for k_, (key_, name_, c_, yaw_, price_) in enumerate(HOMES):
     dx_, dz_ = local(c_, yaw_, 0, 6)
     inns.append({"name": name_, "x": round(dx_, 2), "z": round(dz_, 2), "y": round(hy_, 2), "face": round(yaw_, 1), "price": price_})
 
-# --- villages (B407, B408): a ring of homes around a small square, one general store facing the road in
+# --- villages (B407, B408)
 keepers = []                    # (place key, world x, z, yaw): someone behind each new store's counter
 def store(model, name, x, z, face, y, key):
     put(model, x, z, r=face, col=5, y=y)
@@ -2006,26 +2077,28 @@ def store(model, name, x, z, face, y, key):
     shop_doors.append({"name": name, "x": round(dx_, 2), "z": round(dz_, 2), "y": round(y, 2), "face": round(face, 1)})
     kx_, kz_ = local((x, z), face, *keeper_spot(model))
     keepers.append((key, kx_, kz_, face))
-for key_, vname_, came_, homes_, shop_, sname_ in [
-        ("village_winter", "Winter Village", (2600, -2350), ["WinterHouse1", "WinterHouse2"], "Shop_Greta", "Greta's General Store")]:
-    V = P[key_]
-    vy_ = ground(*V)
-    in_ = math.atan2(came_[1] - V[1], came_[0] - V[0])          # direction the road comes from
-    for k_ in range(1, 8):                                       # the gap at k = 0 is the way in
-        th_ = in_ + 2 * math.pi * k_ / 8
-        x_, z_ = V[0] + 31 * math.cos(th_), V[1] + 31 * math.sin(th_)
-        face_ = yaw_to(V[0] - x_, V[1] - z_)
-        if k_ == 4:
-            store(shop_, sname_, x_, z_, face_, vy_, key_)
-        else:
-            put(homes_[k_ % 2], x_, z_, r=face_ + (k_ * 37 % 7 - 3), col=1, y=vy_)
-    for k_ in range(4):
-        th_ = in_ + math.pi / 4 + math.pi / 2 * k_
-        put("StreetLamp", V[0] + 11 * math.cos(th_), V[1] + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=vy_ + 0.02)
-    for lx_, lz_ in ((-1.2, 0.6), (0.2, -0.8), (1.1, 0.7)):
-        put("Barrel", V[0] + lx_, V[1] + lz_, col=1, y=vy_)
-    ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
-    put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
+def town_face(key, fu, fv):
+    au_, av_ = town_axes(key)
+    return yaw_to(fu * au_[0] + fv * av_[0], fu * au_[1] + fv * av_[1])
+# The winter village (B407, on streets since B1669): six snow-roofed homes and Greta's store along one street, a campfire
+# with benches on its common, lamps down the street and the name board at the way in.
+key_ = "village_winter"
+vy_ = ground(*P[key_])
+homes_, shops_ = town_lots(key_)
+for k_, (u_, v_, fu_, fv_) in enumerate(homes_):
+    put(["WinterHouse1", "WinterHouse2"][k_ % 2], *town_xz(key_, u_, v_), r=town_face(key_, fu_, fv_) + (k_ * 37 % 5 - 2), col=1, y=vy_)
+u_, v_, fu_, fv_ = shops_[0]
+store("Shop_Greta", "Greta's General Store", *town_xz(key_, u_, v_), town_face(key_, fu_, fv_), vy_, key_)
+for u_, v_ in ((-7.5, -5.4), (7.5, -5.4), (-30.0, 5.4), (30.0, 5.4)):
+    put("StreetLamp", *town_xz(key_, u_, v_), r=town_face(key_, 0.0, -math.copysign(1.0, v_)), col=1, y=vy_ + 0.02)
+put("Campfire", *town_xz(key_, 0.0, TOWN_COMMON - 3), col=1, y=vy_)
+for k_ in range(3):
+    th_ = math.pi / 2 * k_
+    put("Bench", *town_xz(key_, 4.2 * math.cos(th_), TOWN_COMMON - 3 + 4.2 * math.sin(th_)), r=town_face(key_, -math.cos(th_), -math.sin(th_)), col=1, y=vy_)
+for lu_, lv_ in ((8.6, 19.6), (10.0, 18.2), (10.9, 19.7)):
+    put("Barrel", *town_xz(key_, lu_, lv_), col=1, y=vy_)
+put("HitchRail", *town_xz(key_, 5.2, -4.4), r=town_face(key_, 0.0, 1.0), col=1, y=vy_)
+put("FarmSign", *town_xz(key_, -50.0, 6.5), r=town_face(key_, -1.0, 0.0), col=1, cell=cell("Winter Village"))
 # The desert village (B1479): the same six homes and Diego's Trading Post, now on lots along a main street and a
 # cross street, each facing its street, with lamps at the crossroads and the village's name board at the way in.
 V = P["village_desert"]
@@ -2063,8 +2136,9 @@ for su_ in (-1, 1):                                                  # lamps at 
         put("StreetLamp", lx_, lz_, r=yaw_to(-sv_ * _av[0], -sv_ * _av[1]), col=1, y=vy_ + 0.02)
 ex_, ez_ = desert_xz(DV_MAIN[0] + 6.0, 6.5)
 put("FarmSign", ex_, ez_, r=yaw_to(-_au[0], -_au[1]), col=1, cell=cell("Desert Village"))
-# Small towns (B523): the same ring round a little square, homes in all eight colors, one or two shops opposite
-# the way in, lamps, a bench, a hitching rail and a trough, and the town's name board at the lane.
+# Small towns (B523, on streets since B1669): homes in all eight colors with picket-fenced back yards, one or two shops
+# side by side with hitching rails, lamps along the street, each town's own common across from the shops, and the
+# town's name board at the lane.
 rng_st = np.random.default_rng(523)
 for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
     V = P[key_]
@@ -2072,38 +2146,53 @@ for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
     came_ = TOWN_IN[key_]
     in_ = math.atan2(came_[1] - V[1], came_[0] - V[0])
     colors_ = list(rng_st.permutation(8) + 1)
-    shop_k_ = {4: shops_[0]} if len(shops_) == 1 else {3: shops_[0], 5: shops_[1]}
-    for k_ in range(1, 8):
-        th_ = in_ + 2 * math.pi * k_ / 8
-        rr_ = 31.0 + float(rng_st.uniform(-2.5, 2.5))
-        x_, z_ = V[0] + rr_ * math.cos(th_), V[1] + rr_ * math.sin(th_)
-        face_ = yaw_to(V[0] - x_, V[1] - z_)
-        if k_ in shop_k_:
-            store(shop_k_[k_][0], shop_k_[k_][1], x_, z_, face_, vy_, key_)
-            hx_, hz_ = local((x_, z_), face_, -4.6, 8.6)
-            put("HitchRail", hx_, hz_, r=face_, col=1, y=vy_)
-            if rng_st.random() < 0.7:                  # a pickup or car parked beside the store
-                vx_, vz_ = local((x_, z_), face_, 6.6, 8.4)
-                put(["VehTruck_red", "VehTruck_white", "VehTruck_tan", "VehTruck_forest", "VehCar_silver", "VehCar_navy"][int(rng_st.integers(6))],
-                    vx_, vz_, r=face_ + 180 + float(rng_st.uniform(-6, 6)), col=1, y=vy_ + 0.05)
-            for lx_ in (-2.6, 2.6):
-                fx_, fz_ = local((x_, z_), face_, lx_, 5.9)
-                put("FlowerPot", fx_, fz_, r=face_, col=1, y=vy_ + 0.02)
-        else:
-            put("House%d" % colors_[k_ % 8], x_, z_, r=face_ + float(rng_st.uniform(-4, 4)), col=1, y=vy_)
-            mx_, mz_ = local((x_, z_), face_, 2.8, 7.4)
-            put("Mailbox", mx_, mz_, r=face_, col=1, y=vy_)
-            # a picket-fenced back yard with a garden bed, as in the main town
-            cs_ = [local((x_, z_), face_, u_, v_) for u_, v_ in ((-5.8, -5.2), (-5.8, -14.5), (5.8, -14.5), (5.8, -5.2))]
-            for a_, b_ in zip(cs_, cs_[1:]):
-                L_ = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
-                n_ = max(1, int(round(L_ / 2.4)))
-                ux_, uz_ = (b_[0] - a_[0]) / L_, (b_[1] - a_[1]) / L_
-                for j_ in range(n_):
-                    t_ = (j_ + 0.5) * L_ / n_
-                    put("PicketFence", a_[0] + ux_ * t_, a_[1] + uz_ * t_, r=yaw_to(ux_, uz_) - 90.0, s=[L_ / n_ / 2.4, 1, 1], col=1, y=vy_)
-            gx_, gz_ = local((x_, z_), face_, 0.0, -10.2)
-            put("GardenBed", gx_, gz_, r=face_ + 90, col=1, y=vy_)
+    homes_, lots_ = town_lots(key_)
+    kind_ = TOWN_PLAN[key_][3]
+    for (u_, v_, fu_, fv_), (model_, sname_) in zip(lots_, shops_):
+        x_, z_ = town_xz(key_, u_, v_)
+        face_ = town_face(key_, fu_, fv_)
+        store(model_, sname_, x_, z_, face_, vy_, key_)
+        put("HitchRail", *local((x_, z_), face_, -3.4, 8.2), r=face_, col=1, y=vy_ + (0.13 if TOWN_CENTRE[key_] == "square" else 0.0))
+        for lx_ in (-2.6, 2.6):
+            put("FlowerPot", *local((x_, z_), face_, lx_, 5.9), r=face_, col=1, y=vy_ + 0.02)
+    for k_, (u_, v_, fu_, fv_) in enumerate(homes_):
+        x_, z_ = town_xz(key_, u_, v_)
+        face_ = town_face(key_, fu_, fv_)
+        put("House%d" % colors_[k_ % 8], x_, z_, r=face_ + float(rng_st.uniform(-1.5, 1.5)), col=1, y=vy_)
+        put("Mailbox", *local((x_, z_), face_, 2.8, 7.3), r=face_, col=1, y=vy_)
+        # a picket-fenced back yard with a garden bed, as in the main town
+        cs_ = [local((x_, z_), face_, a_, b_) for a_, b_ in ((-5.8, -5.2), (-5.8, -14.5), (5.8, -14.5), (5.8, -5.2))]
+        for a_, b_ in zip(cs_, cs_[1:]):
+            L_ = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
+            n_ = max(1, int(round(L_ / 2.4)))
+            ux_, uz_ = (b_[0] - a_[0]) / L_, (b_[1] - a_[1]) / L_
+            for j_ in range(n_):
+                t_ = (j_ + 0.5) * L_ / n_
+                put("PicketFence", a_[0] + ux_ * t_, a_[1] + uz_ * t_, r=yaw_to(ux_, uz_) - 90.0, s=[L_ / n_ / 2.4, 1, 1], col=1, y=vy_)
+        put("GardenBed", *local((x_, z_), face_, 0.0, -10.2), r=face_ + 90, col=1, y=vy_)
+    for u_, v_ in ((-15.0, -5.6), (15.0, -5.6), (-28.5, 5.6), (28.5, 5.6)):    # lamps down the street
+        put("StreetLamp", *town_xz(key_, u_, v_), r=town_face(key_, 0.0, -math.copysign(1.0, v_)), col=1, y=vy_ + 0.02)
+    # a pickup or car parked along the street, past the last lot on the common's side
+    put(["VehTruck_red", "VehTruck_white", "VehTruck_tan", "VehTruck_forest", "VehCar_silver", "VehCar_navy"][int(rng_st.integers(6))],
+        *town_xz(key_, -46.0, -5.4), r=town_face(key_, 1.0, 0.0), col=1, y=vy_ + 0.05)
+    if TOWN_CENTRE[key_] == "square":                                          # a paved main street, fading into the dirt road at both ends
+        for k_ in range(8):
+            put("TownStreetB", *town_xz(key_, -35.0 + 10.0 * k_, 0.0), r=-math.degrees(in_), col=2, y=vy_)
+        put("TownStreetEndB", *town_xz(key_, -40.0, 0.0), r=-math.degrees(in_), col=2, y=vy_)
+        put("TownStreetEndB", *town_xz(key_, 40.0, 0.0), r=-math.degrees(in_) + 180, col=2, y=vy_)
+        if kind_ == "side":
+            au_, av_ = town_axes(key_)
+            sr_ = -math.degrees(math.atan2(-av_[1], -av_[0]))                  # local x down the side street, away from the main one
+            for k_ in range(3):
+                put("TownStreetB", *town_xz(key_, TOWN_SIDE_U, -10.0 - 10.0 * k_), r=sr_, col=2, y=vy_)
+            put("TownStreetEndB", *town_xz(key_, TOWN_SIDE_U, -35.0), r=sr_, col=2, y=vy_)
+    ax_ = town_axes(key_)
+    for tag_, (cu_, cv_), (qu_, qv_), eye_ in (("", (-58, -1.5), (0, 2), 2.6), ("-air", (-58, -34), (2, 3), 36.0)):
+        print('CAMERA ("world-streets-%s%s", new Vector2(%.1ff, %.1ff), new Vector2(%.1ff, %.1ff), %sf),' % (
+            (key_[5:], tag_) + town_xz(key_, cu_, cv_) + town_xz(key_, qu_, qv_) + (eye_,)))
+    # the common: everything below is placed round its middle, open toward the street
+    V = town_xz(key_, 0.0, TOWN_COMMON)
+    in_ = math.atan2(-ax_[1][1], -ax_[1][0])
     centre_ = TOWN_CENTRE[key_]
     print("small town %s centre %s camera (%.1f, %.1f) -> (%.1f, %.1f)" % (key_, centre_, V[0] + 30 * math.cos(in_ + 0.25),
           V[1] + 30 * math.sin(in_ + 0.25), V[0], V[1]))
@@ -2111,12 +2200,9 @@ for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
         return V[0] + rr_ * math.cos(in_ + th_), V[1] + rr_ * math.sin(in_ + th_)
     up_ = 0.16 if centre_ == "square" else 0.0
     if centre_ == "square":
-        # a cobbled square with a small fountain, and a paved street from the square out to the road (B523 follow-up)
+        # a cobbled square with a small fountain
         put("PlazaCobble", V[0], V[1], s=[0.8, 1.0, 0.8], col=0, y=vy_ + 0.16)
         put("Fountain", V[0], V[1], s=0.6, col=2, y=vy_ + 0.16)
-        for rr_ in (20.0, 30.0, 40.0):
-            put("TownStreetB", *at_(rr_, 0.0), r=-math.degrees(in_), col=2, y=vy_)
-        put("TownStreetEndB", *at_(49.5, 0.0), r=-math.degrees(in_), col=2, y=vy_)
     elif centre_ == "green":
         # a village green: benches round a big shade tree, inside a low split-rail fence open toward the road
         for k_ in range(4):
@@ -2193,8 +2279,9 @@ for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
             put("FlowerPot", *at_(8.2, math.pi / 3 * k_), col=1, y=vy_ + 0.02)
         for k_ in range(2):
             put("Planter", *at_(2.8, math.pi * k_ + 0.6), r=math.degrees(-(in_ + math.pi * k_)), col=1, y=vy_)
-    ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
-    put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
+    V = P[key_]
+    in_ = math.atan2(came_[1] - V[1], came_[0] - V[0])
+    put("FarmSign", *town_xz(key_, -52.0, 7.0), r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
     sx_, sz_ = came_[0] + 6.0 * math.cos(in_ + 2.4), came_[1] + 6.0 * math.sin(in_ + 2.4)
     put("RoadSignSpeed", sx_, sz_, r=yaw_to(-math.cos(in_), -math.sin(in_)), col=1)
 
@@ -2619,29 +2706,34 @@ for k_ in range(14):
     if 0 < SD[int((z_ + HALF) / D), int((x_ + HALF) / D)] < 30:
         put("BeachRock", x_, z_, r=float(rng_cp.uniform(0, 360)), s=float(rng_cp.uniform(1.2, 3.0)), col=1, dy=-0.2)
 COUNTRY_PLACES.append(("Point Lookout Light", Lh[0], Lh[1], 0))
-# Gull Harbor (B683 pick 2): the small-town ring is built with the other towns; here its harbor: a pier, boats,
-# barrels and nets by the water.
-Gh = P["town_gull"]
-_sea = [Gh[0] - TOWN_IN["town_gull"][0], Gh[1] - TOWN_IN["town_gull"][1]]
-hp_ = _shore(Gh[0], Gh[1], _sea[0], _sea[1])
-hy_ = yaw_to(_sea[0], _sea[1])
+# Gull Harbor (B683 pick 2): the town's main street runs down to its harbor (B1668: the pier stood inside a bank): a
+# pier with boats tied along it, a boat drawn up on the shore, net sheds, fish-drying racks and barrels.
+_ga = town_axes("town_gull")[0]
+hp_ = list(town_xz("town_gull", GULL_SHORE, 0.0))
+hy_ = yaw_to(*_ga)
 put("Pier", hp_[0], hp_[1], r=hy_, col=2, y=0.0)
-for k_, off_ in enumerate((-9.0, 9.0, 14.0)):
-    bx_, bz_ = local(hp_, hy_, off_, 6.0 + 7 * k_)
-    put("Rowboat", bx_, bz_, r=hy_ + 25 * (k_ - 1), col=1, dy=-0.05)
+for bu_, bv_, bt_ in ((-4.2, 12.0, 8), (4.3, 19.0, -6), (-4.4, 26.0, 14)):
+    put("Rowboat", *local(hp_, hy_, bu_, bv_), r=hy_ + bt_, col=1, y=-0.05)
+put("Rowboat", *local(hp_, hy_, 13.0, -9.0), r=hy_ + 160, col=1, dy=0.02)
 for k_ in range(6):
-    bx_, bz_ = local(hp_, hy_, rng_cp.uniform(-12, 12), -rng_cp.uniform(4, 14))
-    put("Barrel", bx_, bz_, r=float(rng_cp.uniform(0, 360)), col=1)
-_lane_g = [list(TOWN_IN["town_gull"]), [round(hp_[0] - _sea[0] / math.hypot(*_sea) * 10, 1), round(hp_[1] - _sea[1] / math.hypot(*_sea) * 10, 1)]]
+    bx_, bz_ = local(hp_, hy_, (5.5, -5.5, 6.4, -6.6, 5.9, -5.2)[k_] + 0.05 * rng_cp.uniform(-12, 12), -rng_cp.uniform(4, 14))
+    put("Barrel" if k_ % 3 else "LobsterPots", bx_, bz_, r=float(rng_cp.uniform(0, 360)), col=1)
+for bu_, bv_ in ((-17.0, -18.0), (18.0, -20.0)):
+    put("NetShed", *local(hp_, hy_, bu_, bv_), r=hy_ + 180, col=2)
+for bu_ in (-9.5, 9.5):
+    put("FishRack", *local(hp_, hy_, bu_, -20.0), r=hy_ + 90, col=1)
 # The marsh (B683 pick 7): reeds in clumps, a boardwalk-like pier into a pool, a few dead snags.
 Mh = P["marsh"]
 _nr = 0
 for k_ in range(260):
     x_, z_ = Mh[0] + rng_cp.uniform(-300, 300), Mh[1] + rng_cp.uniform(-300, 300)
     i_, j_ = int((z_ + HALF) / D), int((x_ + HALF) / D)
-    if marsh[i_, j_] < 0.4 or road_d[i_, j_] < 8:
+    if marsh_reeds[i_, j_] < 0.4 or road_d[i_, j_] < 8:
         continue
-    put("DuneGrass", x_, z_, r=float(rng_cp.uniform(0, 360)), s=float(rng_cp.uniform(1.1, 2.0)), col=0, dy=-0.05)
+    _rr, _rs = float(rng_cp.uniform(0, 360)), float(rng_cp.uniform(1.1, 2.0))
+    if marsh[i_, j_] < 0.4:
+        continue                                                         # Gull Harbor's own ground (B1668)
+    put("DuneGrass", x_, z_, r=_rr, s=_rs, col=0, dy=-0.05)
     _nr += 1
 board("Saltmarsh", *local(ROADS[17]["pts"][2], 0, 9, 0), Mh)
 COUNTRY_PLACES.append(("Saltmarsh", Mh[0], Mh[1], 300.0))

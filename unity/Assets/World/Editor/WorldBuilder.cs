@@ -150,6 +150,7 @@ namespace World.EditorTools
             TryShot(() => FarTripCheck());
             TryShot(() => CaveWalkCheck());
             TryShot(() => EnterCheck());
+            TryShot(() => WaterCheck());
             TryShot(() => LiftCheck());
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
             else RunShots(shots);
@@ -1598,6 +1599,58 @@ namespace World.EditorTools
                 else Debug.LogWarning($"[World] cave walk: {t.name} at ({mouth.x:F0}, {mouth.z:F0}): {trouble}");
             }
             Debug.Log($"[World] cave walk: {caves} cave mouths checked");
+        }
+
+        /// <summary>Buildings <see cref="WaterCheck"/> found standing in water, for the build to fail on (B1668).</summary>
+        public static readonly List<string> WaterFailures = new List<string>();
+
+        /// <summary>No building stands in water (user, Dec 26: "Gull Harbor house in water"; B1668: the marsh had been cut
+        /// after the town was leveled, and the sea ran in). Every home, shop and landmark is tested on a 5 x 5 grid over
+        /// its own floor plan, drawn in by a tenth for eaves and awnings; water over the ground at any point fails the
+        /// build. The sea city, and the canal itself, belong in the water.</summary>
+        static void WaterCheck()
+        {
+            WaterFailures.Clear();
+            var places = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .FirstOrDefault(t => t.name == "Places" && t.parent != null && t.parent.name == "World");
+            if (places == null) { Debug.LogWarning("[World] water check: no places"); return; }
+            int dry = 0;
+            foreach (Transform b in places)
+            {
+                if (!BuildingName.IsMatch(b.name) || b.name.StartsWith("Mer", StringComparison.Ordinal) || b.name == "LmCanal" || WorldSea.InMerCity(b.position)) continue;
+                // the floor plan in the building's own axes, from its meshes
+                var plan = new Bounds();
+                bool any = false;
+                foreach (var f in b.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (f.sharedMesh == null) continue;
+                    var m = b.worldToLocalMatrix * f.transform.localToWorldMatrix;
+                    var mb = f.sharedMesh.bounds;
+                    for (int c = 0; c < 8; c++)
+                    {
+                        var corner = m.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents, new Vector3((c & 1) * 2 - 1, (c & 2) - 1, (c & 4) / 2 - 1)));
+                        if (any) plan.Encapsulate(corner); else { plan = new Bounds(corner, Vector3.zero); any = true; }
+                    }
+                }
+                if (!any) continue;
+                int wet = 0;
+                float worst = 0f;
+                for (int i = -2; i <= 2; i++)
+                    for (int j = -2; j <= 2; j++)
+                    {
+                        var p = b.TransformPoint(plan.center + new Vector3(plan.extents.x * 0.45f * i, 0f, plan.extents.z * 0.45f * j));
+                        if (!WorldSea.LandHeight(p.x, p.z, out _)) continue;
+                        float deep = WorldSea.DepthAt(p);
+                        if (deep <= 0.02f) continue;
+                        wet++;
+                        worst = Mathf.Max(worst, deep);
+                    }
+                if (wet == 0) { dry++; continue; }
+                string what = $"{b.name} at ({b.position.x:F0}, {b.position.z:F0}): {wet} of 25 points, up to {worst:F2} m deep";
+                WaterFailures.Add(what);
+                Debug.LogWarning("[World] water FAIL: " + what);
+            }
+            Debug.Log($"[World] water check: {dry} of {dry + WaterFailures.Count} buildings stand on dry ground");
         }
 
         /// <summary>Names of the landmarks <see cref="EnterCheck"/> found no way into, for the build to fail on (B1438).</summary>
