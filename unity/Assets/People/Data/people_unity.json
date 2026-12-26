@@ -3498,7 +3498,7 @@
    "model": "Townsfolk_Danny",
    "name": "M_Danny_elvs_crude_t-shirt_male",
    "baseMap": "Cast_elvs_crude_t-shirt_male_66735c_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Tee_nor.png",
    "color": [
     1,
     1,
@@ -3822,7 +3822,7 @@
    "model": "Townsfolk_Addie",
    "name": "M_Addie_joepal_crude_t-shirt_female",
    "baseMap": "Cast_joepal_crude_t-shirt_female_73292e_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Tee_nor.png",
    "color": [
     1,
     1,
