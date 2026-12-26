@@ -4516,14 +4516,19 @@ def c_stonebridge():
         q = [(-W, sy * END, FOOT), (W, sy * END, FOOT), (W, sy * END, deck(END)), (-W, sy * END, deck(END))]
         m.poly("t_stone", q if sy < 0 else q[::-1])
     for sx in (-1, 1):
-        for k in range(15):                                        # the ring of wedge stones round the arch
-            a = math.pi * (k + 0.5) / 15
-            y, z = SPAN * math.cos(a), SPRING + RISE * math.sin(a)
-            ny, nz = math.cos(a) / SPAN, math.sin(a) / RISE        # out from the arch
-            tilt = math.atan2(nz, ny)
-            big = 0.62 if k == 7 else rnd.uniform(0.42, 0.52)      # the keystone stands taller
-            m.box("t_stone_stained" if k % 3 else "t_stone", (sx * (W + 0.02), y + math.cos(tilt) * big / 2, z + math.sin(tilt) * big / 2),
-                  (0.16, big, 0.46), rot=(tilt, 0, 0))
+        for k in range(15):                                        # the ring of dressed wedge stones round the arch, side by side
+            big = 0.62 if k == 7 else rnd.uniform(0.44, 0.52)      # the keystone stands taller
+            ring = []
+            for a, out in ((math.pi * k / 15 + 0.006, 0), (math.pi * (k + 1) / 15 - 0.006, 0), (math.pi * (k + 1) / 15 - 0.006, big), (math.pi * k / 15 + 0.006, big)):
+                ny, nz = math.cos(a) / SPAN, math.sin(a) / RISE    # out from the arch
+                n_ = math.hypot(ny, nz)
+                ring.append((SPAN * math.cos(a) + out * ny / n_, SPRING + RISE * math.sin(a) + out * nz / n_))
+            mat = "t_sawn_old" if k % 3 == 1 else "t_sawn"
+            face, back = [[(sx * (W + d_), y, z) for y, z in ring] for d_ in (0.05, -0.05)]
+            m.poly(mat, face if sx > 0 else face[::-1])
+            for q in range(4):
+                side = [face[q], back[q], back[(q + 1) % 4], face[(q + 1) % 4]]
+                m.poly(mat, side if sx > 0 else side[::-1])
         # the parapet, a wall 0.42 m thick on the deck's edge, coped with rough stones, some lost long ago
         x = sx * (W - 0.17)
         y = -8.6
@@ -5186,32 +5191,61 @@ def mer_arch():
     return m.finish()
 
 
+def giant_clam(m, z_lip, r=2.0, gape=56, folds=6):
+    """An open giant clam, hinge toward +y: two thick valves with deep rounded folds that end in a wavy lip and mate when
+    shut, growth ridges across them, and the soft frilled mantle along the lower lip."""
+    bm, across, along = m.bm, 96, 21
+    hinge = Vector((0, r * 0.78, z_lip))
+    lift = Matrix.Translation(hinge) @ Matrix.Rotation(math.radians(-gape), 4, 'X') @ Matrix.Translation(-hinge)
+
+    def point(t, k, up, inner=0.0):
+        """t runs round the fan (-1..1), k from the hinge (0) to the lip (1); up is 1 for the upper valve, -1 for the lower."""
+        a = t * math.radians(84)
+        reach = r * (1.72 - 0.42 * abs(t) ** 2.2) * k
+        x, y = math.sin(a) * reach * 0.92, r * 0.78 - math.cos(a) * reach
+        bowl = r * 0.46 * math.sin(math.pi * k ** 0.62) ** 0.75 * (1 - t ** 6) ** 0.5 if 0 < k < 1 else 0.0
+        fold = r * 0.115 * k ** 0.85 * math.cos(math.pi * folds * t) * (1 - abs(t) ** 4)
+        ridge = 0.022 * r * abs(math.sin(k * math.pi * 7)) * k * (0 if inner else 1)
+        z = up * max(0.0, bowl + ridge * (1 - t ** 6) - inner) + fold * (1 - (0.45 if inner else 0))
+        return Vector((x * (1 - inner * 0.12), y, z_lip + z))
+
+    def sheet(P, mat, flip):
+        V = [[bm.verts.new(q) for q in row] for row in P]
+        faces = []
+        for a in range(len(V) - 1):
+            for b in range(len(V[0]) - 1):
+                q = (V[a][b], V[a + 1][b], V[a + 1][b + 1], V[a][b + 1])
+                faces.append(bm.faces.new(q[::-1] if flip else q))
+        m._tag(faces, mat)
+
+    ks = [0.02 + 0.98 * k / along for k in range(along + 1)]
+    ts = [-1 + 2 * i / across for i in range(across + 1)]
+    for up in (-1, 1):
+        put = (lambda q: lift @ q) if up > 0 else (lambda q: q)
+        outer = [[put(point(t, k, up)) for k in ks] for t in ts]
+        inner = [[put(point(t, k, up, 0.09)) for k in ks[::3]] for t in ts]
+        sheet(outer, "m_shell", up < 0)
+        sheet(inner, "m_shell", up > 0)
+        sheet([[a[-1], b[-1]] for a, b in zip(outer, inner)], "m_shell", up < 0)            # the thick lip
+    rows = []
+    for t in [0.9 * t for t in ts]:                                                     # the mantle, in close frills
+        frill = 0.035 * r * math.sin(t * 60)
+        rows.append([point(t, k, -1, 0.09) + Vector((0, 0, h * r + f * frill)) for k, h, f in ((0.62, 0.02, 0), (0.78, 0.09, 0.5), (0.92, 0.09, 1), (0.99, 0.0, 0.3))])
+    sheet(rows, "m_reef_rose", False)
+    sheet(rows, "m_reef_rose", True)
+
+
 def mer_plaza():
     """Mosaic disc with an open giant clam holding a glowing pearl."""
     m = Mesh("MerPlaza")
     m.cyl("m_mosaic", (0, 0, -0.3), 15.0, 0.42, sides=48)
     m.cyl("m_shell", (0, 0, -0.3), 15.6, 0.34, sides=48)
     m.cyl("m_stone", (0, 0, 0.1), 2.6, 0.7, sides=20, r1=2.2)
-    _dome(m, "m_shell", (0, 0, 0.8), 2.0, 0.9, segs=18, rings=5)                      # lower shell, bowl turned up is hidden by the pearl
-    m.cyl("m_glow", (0, 0, 1.15), 0.9, 0.0001, sides=4)                               # (keeps the material slot order stable)
+    giant_clam(m, 1.55)
     bm = m.bm
-    r = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=0.85)
-    bmesh.ops.translate(bm, vec=(0, 0, 1.75), verts=r["verts"])
+    r = bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=16, radius=0.62)
+    bmesh.ops.translate(bm, vec=(0, 0.1, 1.5), verts=r["verts"])
     m._tag({f for v in r["verts"] for f in v.link_faces}, "m_glow")
-    # upper shell, hinged open at the back
-    top = Mesh("tmp")
-    _dome(top, "m_shell", (0, 0, 0), 2.0, 0.9, segs=18, rings=5)
-    M = Matrix.Translation((0, 1.9, 1.3)) @ Matrix.Rotation(math.radians(-62), 4, 'X') @ Matrix.Translation((0, -1.9, 0))
-    verts = list(top.bm.verts)
-    bmesh.ops.transform(top.bm, matrix=M, verts=verts)
-    me_tmp = bpy.data.meshes.new("tmp")
-    top.bm.to_mesh(me_tmp)
-    top.bm.free()
-    idx = m.slot("m_shell")
-    before = set(bm.faces)
-    bm.from_mesh(me_tmp)
-    for f in set(bm.faces) - before:
-        f.material_index = idx
     return m.finish()
 
 

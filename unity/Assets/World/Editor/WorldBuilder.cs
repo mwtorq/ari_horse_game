@@ -194,6 +194,8 @@ namespace World.EditorTools
             Reopen();
             TryShot(() => NightShots(shots));
             Reopen();
+            TryShot(() => StoneShots(shots));
+            Reopen();
             TryShot(() => WinterPondShots(shots));
             Reopen();
             TryShot(() => TowerShots(shots));
@@ -1338,6 +1340,18 @@ namespace World.EditorTools
                     ("world-ridge-winery-press", new Vector2(3429.0f, 330.4f), new Vector2(3416.0f, 330.0f), 1.9f),
                     ("world-ridge-vineyard", new Vector2(3462.5f, 236.0f), new Vector2(3466.0f, 330.0f), 1.8f),
                     ("world-ridge-vineyard-over", new Vector2(3424.0f, 210.0f), new Vector2(3480.0f, 310.0f), 14.0f),
+                    // the farm round the winery (B1685)
+                    ("world-ridge-yard", new Vector2(3380.0f, 334.0f), new Vector2(3424.0f, 334.0f), 4.5f),
+                    ("world-ridge-farm-over", new Vector2(3360.0f, 296.0f), new Vector2(3412.0f, 342.0f), 22.0f),
+                    ("world-ridge-tasting", new Vector2(3388.0f, 327.0f), new Vector2(3399.0f, 310.0f), 2.0f),
+                    ("world-ridge-tasting-inside", new Vector2(3397.6f, 311.4f), new Vector2(3398.8f, 305.0f), 1.9f),
+                    ("world-ridge-cellar", new Vector2(3404.0f, 351.0f), new Vector2(3420.0f, 358.5f), 2.0f),
+                    ("world-ridge-cellar-inside", new Vector2(3421.6f, 358.0f), new Vector2(3434.0f, 358.0f), 1.8f),
+                    ("world-ridge-barn", new Vector2(3403.0f, 338.0f), new Vector2(3396.0f, 354.0f), 2.0f),
+                    ("world-ridge-bunkhouse", new Vector2(3408.0f, 308.5f), new Vector2(3421.0f, 300.0f), 2.0f),
+                    ("world-ridge-bunkhouse-inside", new Vector2(3421.4f, 300.4f), new Vector2(3426.5f, 304.0f), 1.9f),
+                    ("world-ridge-house", new Vector2(3377.0f, 373.0f), new Vector2(3395.0f, 384.0f), 2.2f),
+                    ("world-ridge-house-inside", new Vector2(3392.4f, 383.8f), new Vector2(3399.0f, 386.0f), 1.9f),
                     ("world-ridge-stones", new Vector2(3166.0f, 290.0f), new Vector2(3187.0f, 301.0f), 1.9f),
                     ("world-ridge-lane", new Vector2(3380.0f, 80.0f), new Vector2(3370.0f, 200.0f), 2.0f),
                     ("world-new-canyon", new Vector2(250.0f, -2900.0f), new Vector2(650.0f, -3500.0f), 45.0f),
@@ -1603,9 +1617,12 @@ namespace World.EditorTools
                         var pl = map.places[i];
                         if (pl == null || pl == home) continue;     // hidden places too: once found, they are on the map (Kelp Stables, B1534)
                         Ranch.RanchMemory.CheckStart(new Vector3(home.x, 0f, home.z));
+                        // a place with its own way in (the Cross Country Course's start box, 290 m from its map point) is measured from there
+                        var goal = new Vector2(pl.x, pl.z);
+                        foreach (var f in WorldMap.Fronts) if (f.name == pl.name) goal = new Vector2(f.x, f.z);
                         string why = null;
                         if (!map.CheckTrip(i, out var spot)) why = "no ground to arrive on";
-                        else if (Vector2.Distance(new Vector2(spot.x, spot.z), new Vector2(pl.x, pl.z)) > 220f) why = $"lands far off at {spot}";
+                        else if (Vector2.Distance(new Vector2(spot.x, spot.z), goal) > 220f) why = $"lands far off at {spot}";
                         else if (!Physics.Raycast(spot + Vector3.up, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore)) why = $"nothing solid under {spot}";
                         else if (WorldSea.DepthChecked(spot) > 0.1f) why = $"lands in water {WorldSea.DepthChecked(spot):F1} m deep at {spot}";     // B1678
                         if (why == null) { ok++; continue; }
@@ -1835,7 +1852,7 @@ namespace World.EditorTools
 
         // The buildings a map place can stand for: city landmarks, shops, homes, cabins, the sea city's rooms, chapels.
         static readonly System.Text.RegularExpressions.Regex BuildingName = new System.Text.RegularExpressions.Regex(
-            "^(Lm|LM_|Shop_|House\\d|DesertHouse|WinterHouse|RidgeChapel|RidgeWinery|MerDome|MerSpire|MerTheater|MerStable|MountainHut|RailStation|Lighthouse)");
+            "^(Lm|LM_|Shop_|House\\d|DesertHouse|WinterHouse|RidgeChapel|RidgeWinery|RidgeTasting|RidgeCellar|RidgeBarn|RidgeBunkhouse|RidgeHouse|MerDome|MerSpire|MerTheater|MerStable|MountainHut|RailStation|Lighthouse)");
         // Landmarks that are open structures, not rooms: you walk on, round or under them, so there is nothing to enter.
         static readonly HashSet<string> OpenLandmarks = new HashSet<string> { "LM_FerrisWheel", "LM_Carousel", "LM_HorsePlaza", "LmMonument", "LmCanal", "LmLanternGate", "LmBandshell", "LM_TVTower" };
 
@@ -1989,11 +2006,39 @@ namespace World.EditorTools
                 // bell tower, with a table across the doorway to the pews (user, Dec 26: "Can't enter Hillside Chapel";
                 // B1684). So count the spots inside, on the same floor, that a person could stand on and the walker never
                 // reached: more than twice as many as it did reach means the way into the main room is shut.
+                // Only a room the walker could see into counts, over a table or through a doorway: the solid block behind the
+                // Grand Theater's foyer and the Observation Tower's stone shaft are hollow meshes, not rooms.
                 float at = levels.OrderByDescending(l => l.Value).First().Key / 4f;
-                int shut = 0;
+                var closed = new bool[nx, nz];
+                var stood = new List<Vector3>();
+                Vector3 Eye(int i, int k) => new Vector3(x0 + (i + 0.5f) * cell, at + 1.6f, z0 + (k + 0.5f) * cell);
                 for (int i = 0; i < nx; i++)
                     for (int k = 0; k < nz; k++)
-                        if (state[i, k] != 1 && Stand(i, k, at, false, out float fy) && Mathf.Abs(fy - at) < 0.3f && Inside(i, k, fy)) shut++;
+                    {
+                        if (state[i, k] == 1) { if (Mathf.Abs(floorY[i, k] - at) < 0.3f && Inside(i, k, floorY[i, k])) stood.Add(Eye(i, k)); }
+                        else closed[i, k] = Stand(i, k, at, false, out float fy) && Mathf.Abs(fy - at) < 0.3f && Inside(i, k, fy);
+                    }
+                int stride = Mathf.Max(1, stood.Count / 40);
+                for (int i = 0; i < nx; i++)
+                    for (int k = 0; k < nz; k++)
+                    {
+                        if (!closed[i, k]) continue;
+                        for (int q = 0; q < stood.Count; q += stride)
+                            if (!Physics.Linecast(stood[q], Eye(i, k), ~0, QueryTriggerInteraction.Ignore)) { closed[i, k] = false; queue.Enqueue(new Vector2Int(i, k)); break; }
+                    }
+                int shut = 0;
+                while (queue.Count > 0)                      // and the rest of the room round the spots it could see
+                {
+                    var c = queue.Dequeue();
+                    shut++;
+                    foreach (var s in steps)
+                    {
+                        int i = c.x + s.x, k = c.y + s.y;
+                        if (i < 0 || k < 0 || i >= nx || k >= nz || !closed[i, k]) continue;
+                        closed[i, k] = false;
+                        queue.Enqueue(new Vector2Int(i, k));
+                    }
+                }
                 if (shut <= 2 * inside) return null;
                 return $"its main room is shut off: {inside} spots inside were reached, {shut} more on the same floor were not";
             }
@@ -2039,6 +2084,85 @@ namespace World.EditorTools
                 global::Rider.Seasons.Look.Restore();
                 UnityEngine.Object.DestroyImmediate(cam.gameObject);
             }
+        }
+
+        /// <summary>The Standing Stones on the first sunrise of a season (B1692): world-stones-magic-*.png, and the same
+        /// view on an ordinary morning.</summary>
+        static void StoneShots(string dir)
+        {
+            var magic = UnityEngine.Object.FindFirstObjectByType<StoneMagic>(FindObjectsInactive.Include);
+            var clock = UnityEngine.Object.FindFirstObjectByType<global::Ranch.RanchClock>();
+            if (magic == null || clock == null) { Debug.LogWarning("[World] stone stills: no magic or no day clock"); return; }
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            var start = typeof(global::Ranch.RanchClock).GetMethod("Start", flags);
+            var apply = typeof(global::Ranch.RanchClock).GetMethod("Apply", flags);
+            var sun = clock.GetComponent<Light>();
+            if (start == null || apply == null || sun == null) { Debug.LogWarning("[World] stone stills: the day clock has no Start/Apply or no light"); return; }
+            typeof(global::Ranch.RanchClock).GetField("sun", flags)?.SetValue(clock, sun);   // Awake does not run in the editor
+            var keep = (rot: clock.transform.rotation, color: sun.color, power: sun.intensity, shadow: sun.shadowStrength,
+                sky: RenderSettings.skybox, a1: RenderSettings.ambientSkyColor, a2: RenderSettings.ambientEquatorColor,
+                a3: RenderSettings.ambientGroundColor, fog: RenderSettings.fogColor, refl: RenderSettings.reflectionIntensity,
+                hour: clock.hour, day: clock.day);
+            var cam = ShotCamera(60f, 1500f);
+            Vector3 c = magic.altar;
+            var views = new (string name, int day, Vector3 from, Vector3 to)[]
+            {
+                ("before", 0, new Vector3(-19f, 2.6f, -5f), new Vector3(4f, 2.2f, 1f)),
+                ("sunrise", 29, new Vector3(-19f, 2.6f, -5f), new Vector3(4f, 2.2f, 1f)),
+                ("horses", 1, new Vector3(-7f, 1.8f, -22f), new Vector3(0f, 1.6f, -6f)),
+                ("altar", 57, new Vector3(-5.5f, 1.8f, 1.6f), new Vector3(4f, 1.7f, 0f)),
+                ("winter", 85, new Vector3(-24f, 6f, 12f), new Vector3(3f, 1.5f, -1f)),
+            };
+            try
+            {
+                start.Invoke(clock, null);
+                foreach (var v in views)
+                {
+                    clock.day = v.day == 0 ? 30 : v.day;
+                    clock.hour = StoneMagic.Begins(clock.day) + 0.5f;
+                    apply.Invoke(clock, null);
+                    if (v.day > 0) magic.ForStill(clock.day, clock.hour, clock.transform.forward);
+                    Vector3 from = c + v.from, to = c + v.to;
+                    from.y = Mathf.Max(from.y, GroundAt(from.x, from.z) + 1.4f);
+                    cam.transform.position = from;
+                    cam.transform.LookAt(to);
+                    var baked = v.day > 0 ? BakeMist(magic.transform) : null;
+                    Render(cam, $"{dir}/world-stones-{v.name}.png", 1280, 720);
+                    if (baked != null) foreach (var g in baked) UnityEngine.Object.DestroyImmediate(g);
+                    magic.StillDone();
+                }
+            }
+            finally
+            {
+                magic.StillDone();
+                clock.transform.rotation = keep.rot; sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow;
+                RenderSettings.skybox = keep.sky; RenderSettings.ambientSkyColor = keep.a1; RenderSettings.ambientEquatorColor = keep.a2;
+                RenderSettings.ambientGroundColor = keep.a3; RenderSettings.fogColor = keep.fog; RenderSettings.reflectionIntensity = keep.refl;
+                clock.hour = keep.hour; clock.day = keep.day;
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
+        }
+
+        /// <summary>Skinning does not run in a batch-mode editor: still copies of the mist horses as they are posed.</summary>
+        static List<GameObject> BakeMist(Transform root)
+        {
+            var list = new List<GameObject>();
+            foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!smr.enabled || smr.sharedMesh == null) continue;
+                var mesh = new Mesh();
+                smr.BakeMesh(mesh, true);
+                var go = new GameObject("baked " + smr.name);
+                go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                go.transform.localScale = smr.transform.lossyScale;
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = smr.sharedMaterials;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                smr.enabled = false;
+                list.Add(go);
+            }
+            return list;
         }
 
         static void NightShots(string dir)

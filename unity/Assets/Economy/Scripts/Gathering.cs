@@ -17,6 +17,8 @@ namespace Economy
     /// In the Old Quarry (B1682): granite, limestone, slate and flint.
     /// In the Sunken Ship by the sea city (B1536): chests and loose coins and gems that pay straight into the purse, the
     /// captain's chest that needs the key from the bow, and salvage (boards, brass, china, silk).
+    /// At Ridge Vineyard (B1685): bunches of grapes along the rows, ripe in summer and fall; a picked vine bears again a
+    /// game week later (Economy/Editor/VineyardBuild.cs).
     /// </summary>
     public class Gathering : MonoBehaviour
     {
@@ -62,7 +64,7 @@ namespace Economy
                 if (s == null) continue;
                 int picked = RanchStore.GetInt(s.Key, 0);
                 if (s.roams > 0 && !OutToday(s)) { s.Show(false); continue; }
-                s.Show(s.once ? RanchWallet.Count(s.item) == 0 : picked == 0 || Day >= picked + RegrowDays);
+                s.Show(s.once ? RanchWallet.Count(s.item) == 0 : s.RipeIn(Rider.Seasons.Of(Day)) && (picked == 0 || Day >= picked + (s.regrow > 0 ? s.regrow : RegrowDays)));
             }
         }
 
@@ -100,7 +102,7 @@ namespace Economy
             : s.item == "copper" ? "Pick up copper" : s.item == "granite" ? "Take granite" : s.item == "slate" ? "Take slate"
             : s.item == "limestone" ? "Take limestone" : s.item == "flint" ? "Pick up flint"
             : s.item == "stone" ? "Pick up stones" : s.item == "flower" ? "Pick wildflowers"
-            : s.item == "seaweed" ? "Gather seaweed" : s.item == "sanddollar" ? "Pick up sand dollars" : s.item == "seaglass" ? "Pick up sea glass"
+            : s.item == "grapes" ? "Pick grapes" : s.item == "seaweed" ? "Gather seaweed" : s.item == "sanddollar" ? "Pick up sand dollars" : s.item == "seaglass" ? "Pick up sea glass"
             : s.item == "oldcoin" ? "Take the gold coins" : s.item == "redcoral" ? "Take red coral" : s.item == "pearl" ? "Take the pearl"
             : s.item == "blackpearl" ? "Take the black pearl" : s.item == "aquamarine" ? "Take aquamarine" : s.item == "seaopal" ? "Take sea opal" : "Pick up";
 
@@ -240,7 +242,7 @@ namespace Economy
             foreach (var s in close)
             {
                 if (s == null || !s.gameObject.activeInHierarchy) continue;
-                Vector3 at = s.transform.position + Vector3.up * 0.45f;
+                Vector3 at = s.transform.position + Vector3.up * s.glint;
                 Vector3 sp = cam.WorldToScreenPoint(at);
                 if (sp.z < 0.5f) continue;
                 float dist = sp.z, size = Mathf.Clamp(u * 3.2f / Mathf.Max(1f, dist * 0.25f), u * 0.9f, u * 2.6f);

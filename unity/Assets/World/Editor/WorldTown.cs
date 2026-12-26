@@ -197,6 +197,7 @@ namespace World.EditorTools
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
             // Standing Stones, headstones and the altar stone (B1023): Poly Haven rock_boulder_dry, CC0
+            { "t_rune", new Spec(null, null, C(0.36f, 0.33f, 0.29f), 0.08f, 0f, 0.02f) },             // the Standing Stones' old carvings; World.StoneMagic makes them glow (B1692)
             { "t_menhir", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.95f, 0.94f, 0.91f), 0.06f) },
             { "r_rock07", new Spec(Tex + "rock_07_diff.jpg", Tex + "rock_07_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
             { "r_rock09", new Spec(Tex + "rock_09_diff.jpg", Tex + "rock_09_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
@@ -286,6 +287,7 @@ namespace World.EditorTools
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
+            { "t_vinegrape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
             { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.56f, 0.43f, 0.34f), 0.04f) },   // the Bison Ranch herd (B1117)
@@ -562,6 +564,25 @@ namespace World.EditorTools
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
             }
 
+            // Sunrise with horses of mist at the Standing Stones (B1692).
+            foreach (var p in file.props)
+            {
+                if (p.m != "AltarStone") continue;
+                var magic = new GameObject("Standing Stones Magic");
+                magic.transform.SetParent(holder, false);        // not under Places: the memory stream switches those off by distance
+                var sm = magic.AddComponent<StoneMagic>();
+                sm.altar = new Vector3(p.x, p.y, p.z);
+                sm.carving = Mat("t_rune");
+                break;
+            }
+
+            // The vineyard's vines turn with the seasons (B1685).
+            var vines = holder.gameObject.AddComponent<VineSeasons>();
+            vines.leaf = Mat("t_vineleaf");
+            vines.core = Mat("t_vinecore");
+            vines.grape = Mat("t_vinegrape");
+            vines.fallLeaf = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "vine_leaf_fall_atlas.png");
+
             // Door markers for the shopkeepers (people thread): empty objects in front of each shop, facing out.
             if (file.shops != null)
             {
@@ -782,6 +803,12 @@ namespace World.EditorTools
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
+            if (key == "t_vinecore" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
+            {
+                m.SetFloat("_AlphaClip", 1f);
+                m.SetFloat("_Cutoff", 0f);
+                m.EnableKeyword("_ALPHATEST_ON");
+            }
             if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "t_dunegrass" || key == "t_ruingrass")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
@@ -841,7 +868,8 @@ namespace World.EditorTools
             return m;
         }
 
-        static GameObject PrefabFor(string model)
+        /// <summary>A town model's prefab, made on first use; other builds place their own copies of it (the vineyard's grapes, B1685).</summary>
+        public static GameObject PrefabFor(string model)
         {
             if (Prefabs.TryGetValue(model, out var cached)) return cached;
             GameObject prefab = null;

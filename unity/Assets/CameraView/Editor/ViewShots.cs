@@ -24,9 +24,9 @@ namespace CameraView.EditorTools
 
         public static void Shots(string scene, string dir, Action<Camera, string> render)
         {
-            // [shots: view] asks for these (B610); [shots: view-foot] for the person on foot alone.
+            // [shots: view] asks for these (B610); [shots: view-foot] for the person on foot alone, view-foot-tread for the floating poses.
             bool all = global::Ranch.EditorTools.ShotFilter.Want("view-");
-            if (!all && !global::Ranch.EditorTools.ShotFilter.Want("view-foot-")) return;
+            if (!all && !global::Ranch.EditorTools.ShotFilter.Want("view-foot-") && !global::Ranch.EditorTools.ShotFilter.Want("view-foot-tread-after.png")) return;
             EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
             try
             {
@@ -1076,7 +1076,9 @@ namespace CameraView.EditorTools
                 }
                 if (water) Still("swim", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 1.4f, swimming = true }, true, 0.12f);
                 if (water) Still("swim2", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 1.4f, swimming = true }, true, 0.42f);
-                if (water) Still("tread", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true }, true, 0.12f);
+                if (water) Still("tread", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true, surface = true }, true, 0.12f);
+                // Stopped under water: hovering, not standing (B1666).
+                if (water) Still("hover", swimAt + Vector3.down * 0.9f, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true }, true, 0.3f);
                 // Fast under water (B1573): with the scuba set, and without it in the sea city.
                 if (water) Still("dash", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 7f, swimming = true }, true, 0.12f);
                 if (water) Still("dash2", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 5f, swimming = true }, true, 0.3f);

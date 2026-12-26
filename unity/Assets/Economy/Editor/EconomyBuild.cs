@@ -64,6 +64,7 @@ namespace Economy.EditorTools
             try { BuildStand(root); } catch (Exception e) { Debug.LogWarning("[Economy] farm stand skipped: " + e); }
             try { BuildBarns(root); } catch (Exception e) { Debug.LogWarning("[Economy] town barns skipped: " + e); }
             try { BuildGathering(root); } catch (Exception e) { Debug.LogWarning("[Economy] gathering skipped: " + e); }
+            try { BuildVineyard(root); } catch (Exception e) { Debug.LogWarning("[Economy] vineyard grapes skipped: " + e); }
             try { BuildDiveSites(world); } catch (Exception e) { Debug.LogWarning("[Economy] dive sites skipped: " + e); }
             try { BuildWreck(world); } catch (Exception e) { Debug.LogWarning("[Economy] sunken ship skipped: " + e); }
             try { BuildPracticeJumps(root); } catch (Exception e) { Debug.LogWarning("[Economy] practice jumps skipped: " + e); }
@@ -467,7 +468,7 @@ namespace Economy.EditorTools
             // (item, model, center, half size, inner share kept clear, count, shown at once (0 = all), first id, ground heights)
             var beds = new (string item, string model, Vector2 at, Vector2 half, float inner, int n, int roams, int first, float low, float high)[]
             {
-                ("copper", "GatherCopper", new Vector2(1993f, 385f), new Vector2(62f, 44f), 0.55f, 28, 7, 8000, 20.95f, 22.9f),      // water at 21.7 m: knee deep at most
+                ("copper", "GatherCopper", new Vector2(1993f, 385f), new Vector2(62f, 44f), 0.55f, 28, 7, 8000, 21.4f, 22.7f),      // water at 21.7 m: ankle to shin deep at most, so they show
                 ("granite", "GatherGranite", new Vector2(1700f, 3710f), new Vector2(47f, 47f), 0.15f, 7, 0, 8100, -999f, 999f),
                 ("limestone", "GatherLimestone", new Vector2(1700f, 3710f), new Vector2(47f, 47f), 0.15f, 7, 0, 8120, -999f, 999f),
                 ("slate", "GatherSlate", new Vector2(1700f, 3710f), new Vector2(47f, 47f), 0.15f, 6, 0, 8140, -999f, 999f),
@@ -671,10 +672,12 @@ namespace Economy.EditorTools
                 var t = s.transform;
                 float d = s.item == "wood" ? 2.6f : s.item == "crystal" || s.item == "flower" ? 2.0f : 1.4f;
                 Vector3 eye = t.position + new Vector3(d * 0.7f, d * 0.55f, -d * 0.7f);
+                if (s.item == "grapes") eye = t.position + t.forward * 1.15f + t.right * 0.5f + Vector3.up * 0.25f;     // from the grass between the rows
                 cam.transform.position = eye;
-                cam.transform.LookAt(t.position + Vector3.up * 0.12f);
+                cam.transform.LookAt(t.position + Vector3.up * (s.item == "grapes" ? -0.1f : 0.12f));
                 render(cam, Path.Combine(dir, $"economy-gather-{s.item}.png"));
             }
+            VineyardShots(dir, render, cam);
         }
     }
 }
