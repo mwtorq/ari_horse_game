@@ -4,7 +4,7 @@
       <start: which recorded frame the cycle begins at, -1 to find the best> <speed over the ground, m/s> <steps a minute>
 
 Recordings: Carnegie Mellon University Graphics Lab Motion Capture Database (free to use, also in products), as the BVH
-files of github.com/una-dinosauria/cmu-mocap. Used: 09_10 and 35_24 (jogs), 78_12 (run).
+files of github.com/una-dinosauria/cmu-mocap. Used: 09_10 and 35_26 (jogs), 78_12 (run).
 
 One whole cycle is cut out, its ends are made to meet, and every bone is turned to match the recorded one. A faster runner
 does not move the legs faster all through: the foot is on the ground for a shorter time and the flight is longer. So while

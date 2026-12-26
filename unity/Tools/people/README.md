@@ -47,7 +47,7 @@ for c in "F_Idle static/f_idle_neutral_01 Female_Adult_04 Rosa" "F_Walk xy/f_wal
 done
 # the player's jog and run, from recordings of real runners (B1623); <cmu> holds the BVH files of github.com/una-dinosauria/cmu-mocap
 run() { python3 -I unity/Tools/people/mocap_run.py <cmu>/$1.bvh $M/$2.fbx $N/MH_$3_Walk.fbx $N/MH_$3_$4.fbx -1 $5 $6; }
-run 09_10 Rider_F F Run 3.4 164; run 35_24 Rider_M M Run 3.4 162; run 78_12 Rider_F F RunFast 7 200; run 78_12 Rider_M M RunFast 7 196
+run 09_10 Rider_F F Run 3.4 164; run 35_26 Rider_M M Run 3.4 162; run 78_12 Rider_F F RunFast 7 200; run 78_12 Rider_M M RunFast 7 196
 python3 -I unity/Tools/people/make_unity_data.py $P
 python3 -I unity/Tools/people/make_wardrobe.py <mh_data> $P   # Ray's Clothing looks (B273); always after make_unity_data.py
 # preview (Blender, not Unity):

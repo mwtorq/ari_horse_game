@@ -127,9 +127,53 @@ namespace Ranch
             float lean = Vector3.SignedAngle(Vector3.up, Vector3.ProjectOnPlane(neck.position - hips.position, right), right);
             const float Deep = 11f;
             if (lean > Deep) Bend(spine, (Deep - lean) * 0.8f * w, right);
+            // A runner's hands: thumbs up, palms in, fingers loosely closed.
+            for (int k = 0; k < 2; k++)
+            {
+                Vector3 palm = (k == 0 ? right : -right) - Vector3.up * 0.25f;
+                Paddle(k == 0, palm, w * 0.85f); Fist(k == 0, palm, w * 0.6f);
+            }
             if (crown == Vector3.zero) return;
             float nod = Vector3.SignedAngle(Vector3.up, Vector3.ProjectOnPlane(head.rotation * crown, right), right);
             Bend(neck, -nod * 0.35f * w, right); Bend(head, -nod * 0.4f * w, right);
+        }
+
+        Vector3 pinL, pinR, slipL, slipR;      // where each foot's toes came down, and how far the foot is held from where the clip has it
+        bool downL, downR;
+
+        /// <summary>A foot that is on the ground stays where it came down until it lifts again (B1623). The clip keeps it close to
+        /// that already; this takes out the rest, at every speed between the clips' own and in turns.</summary>
+        void Plant(in Doing d, float dt)
+        {
+            if (dt <= 0f) return;
+            bool can = toesUp > 0f && !d.airborne && seated < 0.01f && pace > 0.3f;
+            float w = 1f - land;
+            Pin(thighL, calfL, footL, toesL, ref downL, ref pinL, ref slipL, can, w, dt);
+            Pin(thighR, calfR, footR, toesR, ref downR, ref pinR, ref slipR, can, w, dt);
+        }
+
+        void Pin(Transform thigh, Transform calf, Transform foot, Transform toes, ref bool down, ref Vector3 pin, ref Vector3 slip, bool can, float w, float dt)
+        {
+            if (toes == null) return;
+            float over = toes.position.y - footY - toesUp * fig.lossyScale.y;
+            bool on = can && over < (down ? 0.02f : 0.012f);
+            if (on)
+            {
+                // It comes down where it is drawn, with what is left of the last step's hold.
+                if (!down) pin = toes.position + slip;
+                slip = Vector3.ProjectOnPlane(pin - toes.position, Vector3.up);
+                // Too far to hold (a sharp turn, a sudden stop): the foot gives and takes a new hold.
+                const float Most = 0.12f;
+                if (slip.magnitude > Most) { slip = slip.normalized * Most; pin = toes.position + slip; }
+            }
+            else slip *= Mathf.Exp(-14f * dt);
+            down = on;
+            if (slip.sqrMagnitude < 1e-7f || w <= 0f) return;
+            Quaternion was = foot.rotation;
+            Vector3 bend = calf.position - (thigh.position + foot.position) * 0.5f;
+            if (bend.sqrMagnitude < 1e-5f) bend = fig.forward;
+            Limb(thigh, calf, foot, foot.position + slip * w, bend);
+            foot.rotation = was;
         }
 
         /// <summary>No sole goes under the floor: the figure is lifted by as much as its lower foot would sink.</summary>
@@ -243,6 +287,7 @@ namespace Ranch
                 footY = footFresh || Mathf.Abs(footY - y) > 0.6f ? y : Mathf.Lerp(footY, y, 1f - Mathf.Exp(-16f * dt));
             }
             else footY = y;
+            if (footFresh) { downL = downR = false; slipL = slipR = Vector3.zero; }
             footFresh = false;
             fig.SetPositionAndRotation(new Vector3(d.feet.x, footY, d.feet.z), face);
         }
@@ -285,6 +330,7 @@ namespace Ranch
                 Straighten(thighL, calfL, footL, acrossL, 1f - seated); Straighten(thighR, calfR, footR, acrossR, 1f - seated);
                 Carry();
                 if (!d.airborne && seated < 0.01f) OutOfTheGround(footY);
+                Plant(d, dt);
             }
             if (air > 0.001f)
             {
@@ -329,6 +375,12 @@ namespace Ranch
             Vector3 along = (hand.position - fore.position).normalized;
             Limb(arm, fore, hand, Vector3.Lerp(free, grip - along * 0.085f - palm * 0.01f, w), elbow);
             Paddle(left, palm, w);
+            Fist(left, palm, w);
+        }
+
+        /// <summary>The fingers curl toward the palm: 1 is closed round a handle, a runner's hand is about half that.</summary>
+        void Fist(bool left, Vector3 palm, float w)
+        {
             Transform index = Bone(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
             if (index == null || index.childCount == 0) return;
             Vector3 axis = Vector3.Cross(index.GetChild(0).position - index.position, palm);

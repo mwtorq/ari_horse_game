@@ -83,7 +83,7 @@ Everything here is free and allowed in a public repository. Nothing was bought.
 ## Carnegie Mellon University motion capture: free for any use
 
 - Files: `Art/Animations/MH_F_Run.fbx`, `MH_M_Run.fbx`, `MH_F_RunFast.fbx`, `MH_M_RunFast.fbx` (the player's jog and run, Dec 2026).
-- Source: recordings 09_10, 35_24 and 78_12 of the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), in the BVH conversion by Bruce Hahne ([github.com/una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)). CMU: "This data is free for use in research and commercial projects worldwide."
+- Source: recordings 09_10, 35_26 and 78_12 of the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), in the BVH conversion by Bruce Hahne ([github.com/una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap)). CMU: "This data is free for use in research and commercial projects worldwide."
 - Changes: one stride cut out, made to loop, moved onto the MakeHuman skeleton and timed to the game's speeds by `Tools/people/mocap_run.py`.
 - Acknowledgment CMU asks for: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
