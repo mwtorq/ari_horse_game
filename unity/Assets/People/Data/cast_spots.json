@@ -308,6 +308,87 @@
    "dy": 3.5
   },
   {
+   "prefab": "Mer_Thalassa",
+   "place": "mercity",
+   "dx": 33,
+   "dz": 1,
+   "yaw": 270,
+   "wander": 10,
+   "dy": 3.0
+  },
+  {
+   "prefab": "Mer_Triton",
+   "place": "mercity",
+   "dx": 37,
+   "dz": -2,
+   "yaw": 300,
+   "wander": 10,
+   "dy": 2.8
+  },
+  {
+   "prefab": "Mer_Delphine",
+   "place": "mercity",
+   "dx": -42,
+   "dz": -3,
+   "yaw": 90,
+   "wander": 10,
+   "dy": 2.6
+  },
+  {
+   "prefab": "Mer_Ondine",
+   "place": "mercity",
+   "dx": -56,
+   "dz": 56,
+   "yaw": 140,
+   "wander": 10,
+   "dy": 3.0
+  },
+  {
+   "prefab": "Mer_Nerissa",
+   "place": "mercity",
+   "dx": 48,
+   "dz": 44,
+   "yaw": 220,
+   "wander": 10,
+   "dy": 3.2
+  },
+  {
+   "prefab": "Mer_Proteus",
+   "place": "mercity",
+   "dx": -45,
+   "dz": -46,
+   "yaw": 40,
+   "wander": 10,
+   "dy": 2.6
+  },
+  {
+   "prefab": "Mer_Caspian",
+   "place": "mercity",
+   "dx": 48,
+   "dz": -47,
+   "yaw": 320,
+   "wander": 10,
+   "dy": 3.0
+  },
+  {
+   "prefab": "Mer_Naia",
+   "place": "mercity",
+   "dx": -5,
+   "dz": -8,
+   "yaw": 60,
+   "wander": 10,
+   "dy": 3.4
+  },
+  {
+   "prefab": "Mer_Galene",
+   "place": "mercity",
+   "dx": 15,
+   "dz": 15,
+   "yaw": 225,
+   "wander": 10,
+   "dy": 3.0
+  },
+  {
    "prefab": "Background_Female_Adult_07",
    "place": "home_1",
    "dx": 7.54,

@@ -117,11 +117,50 @@ namespace People.EditorTools
                 {
                     mw.radius = s.wander;
                     mw.heightRange = Mathf.Clamp(s.dy - 0.8f, 0.3f, mw.heightRange);   // never down into the sea floor
+                    if (!OpenWater(go.transform)) Debug.LogWarning($"[People] {s.prefab} has no open water at its spot");
                 }
                 placed++;
             }
             Debug.Log($"[People] world cast placed: {placed} of {total}, {recoloured} in another outfit colouring, {spread} background bodies swapped to spread look-alikes apart, {blocked} made-up spots left out (no open ground)");
             return placed;
+        }
+
+        /// <summary>Moves a merperson to the nearest open water, clear of walls, arches and coral (B1574).</summary>
+        static bool OpenWater(Transform who)
+        {
+            var own = who.GetComponent<Collider>();
+            bool was = own != null && own.enabled;
+            if (own != null) own.enabled = false;
+            Physics.SyncTransforms();
+            Vector3 at = who.position;
+            bool Clear(Vector3 p) => !Physics.CheckCapsule(p + Vector3.up * 0.4f, p + Vector3.up * 1.6f, 0.9f, ~0, QueryTriggerInteraction.Ignore);
+            bool found = Clear(at);
+            for (int k = 0; !found && k < 32; k++)
+            {
+                float a = k * Mathf.PI / 4f, r = 2f + 2f * (k / 8);
+                var p = at + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+                if (found = Clear(p)) who.position = p;
+            }
+            if (own != null) own.enabled = was;
+            return found;
+        }
+
+        /// <summary>A merperson outside the sea city: the divers' reefs (Economy/Editor/DiveBuild).</summary>
+        public static GameObject PlaceMer(string prefabName, Vector3 at, float yaw, Transform parent, float radius, float heightRange)
+        {
+            PeopleBuilder.EnsureBuilt();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{prefabName}.prefab");
+            if (prefab == null) { Debug.LogWarning("[People] cast prefab missing: " + prefabName); return null; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+            var cap = go.AddComponent<CapsuleCollider>();
+            cap.center = new Vector3(0f, 0.88f, 0f);
+            cap.height = 1.76f;
+            cap.radius = 0.26f;
+            var w = go.GetComponent<MerWander>();
+            if (w != null) { w.radius = radius; w.heightRange = heightRange; }
+            if (!OpenWater(go.transform)) Debug.LogWarning($"[People] {prefabName} has no open water at its spot");
+            return go;
         }
 
         [Serializable] class Landmark { public string name, model; public float x, z, doorX, doorZ, face; }

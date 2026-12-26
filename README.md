@@ -193,7 +193,7 @@ Each sport has a venue out in the countryside, with a host:
 **The secret**
 - Somewhere in the northwest a cave runs from the forest toward the sea.
 - At the back of it lies a hidden city on the sea floor that no map or overview gives away.
-- Merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
+- Twelve merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
 - You can buy one there for 2,000 to 2,500 coins, or win one over with mer treats and tame it.
 - They are by far the fastest swimmers in the game.
 - The Kelp Stables sell mer treats, and once you own a mer-horse, Mary sells them too.
@@ -499,7 +499,8 @@ Each sport has a venue out in the countryside, with a host:
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
 | June | Training farm, north-east of town | Trainer: paid jumping and dressage lessons |
 | Walt, Nell | Training tracks, east of the ranch | Track hands: paid speed sessions |
-| Marina, Nereus, Coralyn | Underwater city | Merfolk: they swim over and hover face to face in front of you when you come near, each in their own place, arms relaxed at their sides |
+| Marina, Nereus, Coralyn, Thalassa, Delphine, Ondine, Triton, Caspian, Nerissa, Proteus, Naia, Galene | Underwater city | Merfolk: up to three at a time swim over and hover face to face in front of you when you come near, each in their own place, arms relaxed at their sides |
+| Melia, Glaucus, Lorelei, Finn, Isla, Morgan | The six dive reefs | Merfolk visiting the reefs, one at each, once you have found the sea city |
 
 - Each named person has a favor for you every day.
 - Townsfolk, children and city crowds come and go with the time of day.
@@ -985,6 +986,7 @@ Use those only for testing a branch.
   - Under the sea your rider folds the arms and swims with the fins, bubbles rise from the regulator, and you hear the breathing.
   - Six dive sites wait off the shore, each under a striped buoy you can see from the water: Beach Reef, Harbor Bank, Driftwood Shelf, Gull Bank, Lighthouse Reef and The Deep.
   - The sea bed is pale sand in ripples, with sea grass meadows, broken shell and coral, and reefs of rock, brain coral, staghorn and table coral, tube sponges, sea fans and kelp.
+  - Once you have found the sea city, one of the merfolk visits each reef.
   - With the scuba set in your bag, the world map marks the dive sites with flags.
   - Collect seaweed, sand dollars, sea glass, red coral and old gold coins from the sea bed.
   - Sea gems are their own kinds, not the gem mine's: pearls, aquamarine, sea opals and, only in the deepest places, black pearls.
@@ -1159,7 +1161,7 @@ Use those only for testing a branch.
 - Realistic people built from MakeHuman (CC0) and Microsoft Rocketbox (MIT) models: your rider (slim, tapered fingers with knuckles and nails;
   - soft brown brows, light lashes and a natural inner lip when she smiles or speaks),
   - seven town shopkeepers, the city's shopkeepers, the twenty in the small towns (Hank, Hazel, Walt, Dot, Ruth, Amos, Earl, Lou, Pearl, Marge, Nell, Otis, Clem, Rhea, Ada, Wes, Tess, Milo, Hal and Opal) and Greta and Diego in the villages, all behind their counters during shop hours, neighbor-farm owners Heather, Arianna and Liz, show hosts (Bob, Abby, Hilary, Olivia),
-  - four stablehands, townsfolk, children, city pedestrians and three merfolk (Marina, Nereus and Coralyn) in the sea city.
+  - four stablehands, townsfolk, children, city pedestrians and 18 merfolk: twelve in the sea city and six at the dive reefs, eight bodies in different hair, tops and tails.
 - People walk, idle and talk with natural hands and feet on the ground.
   - Each person has a walk of their own (usual, stroll or brisk), and standing still they stand easy, shifting their weight and turning a little now and then.
   - Nobody tilts or bobs their head or waves their hands about: in conversation they stand calmly and face each other, and the same holds for clerks, city walkers, travelers, the theater company and the people at work in the city.

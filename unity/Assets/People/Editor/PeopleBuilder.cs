@@ -52,7 +52,7 @@ namespace People.EditorTools
             public Piece[] bodyPieces;
             public Cond[] conditionalHide;
         }
-        [Serializable] class Person { public string name, role, sex, model, place; public float wander; }
+        [Serializable] class Person { public string name, role, sex, model, place, look; public float wander; }
         [Serializable] class Anim { public string id, model; }
         [Serializable] class HairColor { public string id; public float[] color; }
         [Serializable] class Data
@@ -171,18 +171,21 @@ namespace People.EditorTools
                 UnityEngine.Object.DestroyImmediate(go);
             }
             // Merfolk (hidden underwater city): Generic rig, their own Idle/Swim clips, MerWander instead of PersonWander.
+            var merControllers = new Dictionary<string, AnimatorController>();
             foreach (var p in data.merfolk ?? new Person[0])
             {
-                var go = Instantiate(p.model, mats);
+                // A look is the same body with other hair, top and tail (B1574, Tools/people/build_merfolk.py LOOKS).
+                var go = Instantiate(p.model, mats, p.look);
                 var info = go.AddComponent<PersonInfo>();
                 info.displayName = p.name;
                 info.role = p.role;
                 info.place = p.place;
-                SetAnimator(go, MerController(p.model));
+                if (!merControllers.TryGetValue(p.model, out var merController)) merControllers[p.model] = merController = MerController(p.model);
+                SetAnimator(go, merController);
                 CullWhenSmall(go);
                 var w = go.AddComponent<MerWander>();
                 if (p.wander > 0f) w.radius = p.wander;
-                PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{p.model}.prefab");
+                PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/Mer_{p.name}.prefab");
                 UnityEngine.Object.DestroyImmediate(go);
             }
             AssetDatabase.SaveAssets();
@@ -313,7 +316,7 @@ namespace People.EditorTools
             return Mathf.Min(s.smoothness, 0.08f);
         }
 
-        static GameObject Instantiate(string model, Dictionary<string, Material> mats)
+        static GameObject Instantiate(string model, Dictionary<string, Material> mats, string look = null)
         {
             var src = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}.fbx");
             if (src == null) throw new Exception("[People] missing model " + model);
@@ -326,7 +329,8 @@ namespace People.EditorTools
                 for (int i = 0; i < shared.Length; i++)
                 {
                     string key = model + "|" + (shared[i] ? shared[i].name : "");
-                    if (mats.TryGetValue(key, out var mat)) shared[i] = mat;
+                    if (!string.IsNullOrEmpty(look) && shared[i] && mats.TryGetValue(look + "|" + shared[i].name, out var own)) shared[i] = own;
+                    else if (mats.TryGetValue(key, out var mat)) shared[i] = mat;
                     else Debug.LogWarning($"[People] no material spec for '{key}'");
                 }
                 r.sharedMaterials = shared;
