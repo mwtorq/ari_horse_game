@@ -430,6 +430,17 @@ namespace World.EditorTools
             return Mathf.Lerp(Mathf.Lerp(H(r, c), H(r, c + 1), u), Mathf.Lerp(H(r + 1, c), H(r + 1, c + 1), u), v);
         }
 
+        /// <summary>The highest ground of a tile, in meters (the far view of the tower leaves out open sea by it).</summary>
+        static float TileMaxHeight(int tx, int tz)
+        {
+            int res = meta.heightRes - 1;
+            ushort max = 0;
+            for (int r = tz * res; r <= (tz + 1) * res; r += 4)
+                for (int c = tx * res; c <= (tx + 1) * res; c += 4)
+                    max = Math.Max(max, hq[r * N + c]);
+            return meta.floor + max / 65535f * meta.heightScale;
+        }
+
         static List<int>[,] BucketTrees(float[] t)
         {
             int T = meta.tiles;
