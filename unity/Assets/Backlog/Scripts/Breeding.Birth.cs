@@ -130,7 +130,7 @@ namespace Backlog
         /// <summary>Every two seconds: the two-hour warning, and the mare to her stall.</summary>
         void Deliver()
         {
-            foreach (var dam in Owned())
+            foreach (var dam in Owned(true))        // you may be miles away: that is when the warning matters most
             {
                 string k = dam.gameObject.name;
                 int due = RanchStore.GetInt(DueKey + k, 0);
@@ -172,7 +172,7 @@ namespace Backlog
             if (stall == null) return;
             Vector3 d = stall.transform.position - mare.transform.position;
             d.y = 0f;
-            if (d.magnitude > 1.2f && (d.magnitude > 80f || !mare.GoToStall(stall))) mare.PutInStall(stall);
+            if (d.magnitude > 1.2f && (d.magnitude > 80f || !mare.enabled || !mare.GoToStall(stall))) mare.PutInStall(stall);
         }
 
         void BirthFrame()
@@ -247,7 +247,7 @@ namespace Backlog
                     return;
                 }
                 default:        // the first milk
-                    if (l.foal == null) { EndLabor(); return; }
+                    if (l.foal == null || !l.foal.enabled) { EndLabor(); return; }          // nobody near to watch
                     if (l.t <= 0f && !Glide(l.foal, l.nest.Nursing(size, l.foal.transform.localScale.x))) return;
                     l.t += dt;
                     HorseLying.On(l.foal).head = l.t < 26f ? NurseHead : 0f;

@@ -119,12 +119,13 @@ namespace Backlog
         // ------------------------------------------------------------------ horses
 
         /// <summary>Owned grown horses at the ranch (mer-horses stay in the sea and are left out).</summary>
-        static List<RanchHorse> Owned()
+        static List<RanchHorse> Owned(bool asleep = false)
         {
             var list = new List<RanchHorse>();
             foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.InstanceID))
             {
-                if (h == null || !h.isActiveAndEnabled || h.Needs == null) continue;
+                // A horse of yours over 500 m away is switched off (RanchMemory); asleep = true counts it too.
+                if (h == null || !h.gameObject.activeInHierarchy || (!h.enabled && !asleep) || h.Needs == null) continue;
                 if (h.wild && !(h.Tamed && h.AtRanch)) continue;
                 if (h.gameObject.name.StartsWith("MerHorse")) continue;
                 if (IsFoal(h) && AgeDays(h) < RideDays) continue;
