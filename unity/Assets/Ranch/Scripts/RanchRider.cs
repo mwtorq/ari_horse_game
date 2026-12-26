@@ -884,8 +884,27 @@ namespace Ranch
             Quaternion r2 = axis1.sqrMagnitude < 1e-8f ? Quaternion.identity : Quaternion.AngleAxis(ac_at_0 * Mathf.Rad2Deg, axis1.normalized);
             mid.rotation = r1 * mid.rotation;
             upper.rotation = r2 * r0 * upper.rotation;
+            if (guard) KneeForward(upper, mid, t);
             end.rotation = keepFoot;
         }
+
+        /// <summary>In the saddle the knee points ahead and only a little out, the thigh along the flap: a leg bent more to
+        /// reach the iron otherwise pushed its knee straight out to the side (B1603). Turns the leg about the line from
+        /// hip to iron, so the foot stays.</summary>
+        void KneeForward(Transform upper, Transform mid, Vector3 foot)
+        {
+            Transform h = horse.transform;
+            Vector3 line = foot - upper.position;
+            if (line.sqrMagnitude < 1e-4f) return;
+            line.Normalize();
+            float side = Vector3.Dot(upper.position - transform.position, h.right) >= 0f ? 1f : -1f;
+            Vector3 knee = Vector3.ProjectOnPlane(mid.position - upper.position, line);
+            Vector3 want = Vector3.ProjectOnPlane(h.forward + h.right * (side * KneeOut), line);
+            if (knee.sqrMagnitude < 1e-4f || want.sqrMagnitude < 1e-4f) return;
+            upper.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(knee, want, line), line) * upper.rotation;
+        }
+
+        const float KneeOut = 0.4f;
 
         /// <summary>Opens the hip so the knee drops (the body has risen) while the lower leg keeps its line.</summary>
         void Extend(Transform thigh, Transform calf, float degrees)
