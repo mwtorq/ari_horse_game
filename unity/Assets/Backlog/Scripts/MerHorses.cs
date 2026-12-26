@@ -162,7 +162,7 @@ namespace Backlog
             // A sea-creature skin (Dec 23): blue-green, countershaded, finely scaled (Tools/blender/mer_skin.py).
             var skin = Resources.Load<Texture2D>("Backlog/mer_skin");
             if (skin != null) gray = skin;
-            h.coatTextures = new[] { gray, gray, gray };
+            h.coatTextures = new[] { gray, gray, PearlSkin(gray) };
             h.coatIndex = i % CoatNames.Length;
             RanchStore.SetInt("ranch_coat_" + go.name, i % CoatNames.Length);   // one of each color
             foreach (var an in go.GetComponentsInChildren<Animator>(true)) an.enabled = true;
@@ -580,6 +580,14 @@ namespace Backlog
             }
         }
 
+        /// <summary>The pearl one has a near-white skin of its own (Tools/blender/mer_pearl.py): on the blue-green
+        /// skin its white tint still looked green (B1135, Dec 25).</summary>
+        static Texture2D PearlSkin(Texture2D otherwise)
+        {
+            var pearl = Resources.Load<Texture2D>("Backlog/mer_skin_pearl");
+            return pearl != null ? pearl : otherwise;
+        }
+
         /// <summary>For the CI still: a dressed mer-horse copy standing at a point (editor; the caller destroys it).</summary>
         public static GameObject MakeForShot(Vector3 at, float yaw, int color = 0)
         {
@@ -607,7 +615,7 @@ namespace Backlog
             // A sea-creature skin (Dec 23): blue-green, countershaded, finely scaled (Tools/blender/mer_skin.py).
             var skin = Resources.Load<Texture2D>("Backlog/mer_skin");
             if (skin != null) gray = skin;
-            h.coatTextures = new[] { gray, gray, gray };
+            h.coatTextures = new[] { gray, gray, PearlSkin(gray) };
             h.coatIndex = color % CoatNames.Length;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
             h.ApplyCoat();
