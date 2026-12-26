@@ -253,6 +253,17 @@ namespace World.EditorTools
             return VistaMesh(name, verts, tris, GroundLayout, 24);
         }
 
+        // the highest ground of one world tile, in meters
+        static float TileMaxHeight(int tx, int tz)
+        {
+            int res = meta.heightRes - 1;
+            ushort max = 0;
+            for (int r = tz * res; r <= (tz + 1) * res; r += 4)
+                for (int c = tx * res; c <= (tx + 1) * res; c += 4)
+                    max = Math.Max(max, hq[r * N + c]);
+            return meta.floor + max / 65535f * meta.heightScale;
+        }
+
         static void VistaGroundPieces()
         {
             int T = meta.tiles, center = T / 2;
