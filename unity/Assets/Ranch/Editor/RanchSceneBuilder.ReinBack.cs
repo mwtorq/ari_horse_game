@@ -100,6 +100,10 @@ namespace Ranch.EditorTools
         public const float KickNeck = 34f;
         /// <summary>The head goes down before the kick and comes up after it, so its bump is wider than the legs'.</summary>
         public const float NeckAt = 0.5f, NeckWidth = 0.32f;
+        /// <summary>Both hind legs move as one pair through the buck (B1504): from PairIn to PairOut of the clip (with a
+        /// tenth of the clip to blend in and out) the leg the clip lifts on its own, stepping forward under the belly
+        /// before the kick, takes the mirror of the other leg's pose.</summary>
+        public const float PairIn = 0.3f, PairOut = 0.72f, PairBlend = 0.1f;
 
         static void AddHindKick(string model, AnimationClip clip)
         {
@@ -136,6 +140,34 @@ namespace Ranch.EditorTools
                 var boneList = new List<Transform> { pelvis, chest, thighs[0], thighs[1], calves[0], calves[1] };
                 if (lift) boneList.Add(body);
                 if (neck != null) boneList.Add(neck);
+                // Each hind leg from thigh to toe, and its bind pose (the model as imported, which stands square).
+                List<Transform> Chain(Transform top, Transform end)
+                {
+                    var c = new List<Transform>();
+                    for (var t = end; t != null; t = t.parent) { c.Insert(0, t); if (t == top) return c; }
+                    return null;
+                }
+                var legs = new[] { Chain(thighs[0], toes[0]), Chain(thighs[1], toes[1]) };
+                bool pair = legs[0] != null && legs[1] != null && legs[0].Count == legs[1].Count;
+                if (!pair) Debug.LogWarning("[Ranch] buck kick: hind legs differ on " + model + ", they are not paired");
+                var bind = new Quaternion[2][];
+                Vector3 fwd0 = head.position - pelvis.position; fwd0.y = 0f;
+                fwd0 = fwd0.sqrMagnitude > 1e-6f ? fwd0.normalized : Vector3.forward;
+                Vector3 side0 = Vector3.Cross(Vector3.up, fwd0).normalized;
+                if (pair)
+                    for (int k = 0; k < 2; k++)
+                    {
+                        bind[k] = new Quaternion[legs[k].Count];
+                        for (int i = 0; i < legs[k].Count; i++) bind[k][i] = legs[k][i].rotation;
+                        foreach (var t in legs[k]) if (!boneList.Contains(t)) boneList.Add(t);
+                    }
+                // A rotation seen in a mirror across the horse's middle (the plane whose normal is n).
+                Quaternion Mirror(Quaternion q, Vector3 n)
+                {
+                    Vector3 v = new Vector3(q.x, q.y, q.z);
+                    v = 2f * Vector3.Dot(v, n) * n - v;
+                    return new Quaternion(v.x, v.y, v.z, q.w);
+                }
                 var bones = boneList.ToArray();
                 float headDrop = 0f;
                 var moves = new AnimationCurve[3];
@@ -170,6 +202,23 @@ namespace Ranch.EditorTools
                     return y;
                 }
                 float ground = float.MaxValue, peakFloat = 0f;
+                float PairWeight(float t) =>
+                    Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(PairIn - PairBlend, PairIn, t)) *
+                    (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(PairOut, PairOut + PairBlend, t)));
+                int stepper = 0;
+                if (pair)
+                {
+                    // The leg the clip lifts more while the pair is held is the one that is moved.
+                    float lift0 = 0f, lift1 = 0f;
+                    for (int f = 0; f <= frames; f++)
+                    {
+                        float wp = PairWeight(f / (float)frames);
+                        if (wp <= 0f) continue;
+                        clip.SampleAnimation(inst, len * f / frames);
+                        lift0 += toes[0].position.y * wp; lift1 += toes[1].position.y * wp;
+                    }
+                    stepper = lift0 > lift1 ? 0 : 1;
+                }
                 if (lift)
                     for (int f = 0; f <= frames; f++)
                     {
@@ -180,6 +229,20 @@ namespace Ranch.EditorTools
                 {
                     float time = len * f / frames;
                     clip.SampleAnimation(inst, time);
+                    float wpair = pair ? PairWeight(f / (float)frames) : 0f;
+                    if (wpair > 0f)
+                    {
+                        Vector3 fw = head.position - pelvis.position; fw.y = 0f;
+                        fw = fw.sqrMagnitude > 1e-6f ? fw.normalized : fwd0;
+                        Quaternion yaw = Quaternion.FromToRotation(fwd0, fw), unyaw = Quaternion.Inverse(yaw);
+                        int lead = 1 - stepper;
+                        for (int i = 0; i < legs[stepper].Count; i++)
+                        {
+                            Quaternion mirrored = yaw * Mirror(unyaw * legs[lead][i].rotation, side0) *
+                                              Quaternion.Inverse(Mirror(bind[lead][i], side0)) * bind[stepper][i];
+                            legs[stepper][i].rotation = Quaternion.Slerp(legs[stepper][i].rotation, mirrored, wpair);
+                        }
+                    }
                     float u = (f / (float)frames - KickAt) / KickWidth;
                     float w = Mathf.Abs(u) >= 1f ? 0f : 0.5f + 0.5f * Mathf.Cos(u * Mathf.PI);
                     float un = (f / (float)frames - NeckAt) / NeckWidth;
@@ -262,7 +325,7 @@ namespace Ranch.EditorTools
                 }
                 EditorUtility.SetDirty(clip);
                 AssetDatabase.SaveAssets();
-                Debug.Log($"[Ranch] buck kick on {clip.name}: hind toes lifted up to {peakLift:0.00} m, hips up to {peakHip:0.00} m, head down {headDrop:0.00} m, front hooves set down {peakFloat:0.00} m, at {KickAt:0.00} of {len:0.00} s");
+                Debug.Log($"[Ranch] buck kick on {clip.name}: hind toes lifted up to {peakLift:0.00} m, hips up to {peakHip:0.00} m, head down {headDrop:0.00} m, front hooves set down {peakFloat:0.00} m, hind legs paired {(pair ? (stepper == 0 ? "L to R" : "R to L") : "no")}, at {KickAt:0.00} of {len:0.00} s");
             }
             finally { Object.DestroyImmediate(inst); }
         }
