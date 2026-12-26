@@ -1,0 +1,12 @@
+using UnityEngine;
+
+namespace World
+{
+    /// <summary>The size of the room behind a "ShopDoor" marker, in meters (B1736), from shop_rooms.json: how wide the shop is
+    /// and how deep from its front wall. Economy.ClosedDoors locks this whole room, so the big city stores are shut to their
+    /// corners and nobody still inside at closing time is caught at an edge.</summary>
+    public class ShopRoom : MonoBehaviour
+    {
+        public float width = 7.4f, depth = 11.5f;
+    }
+}
