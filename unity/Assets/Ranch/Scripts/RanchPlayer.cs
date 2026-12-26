@@ -4,7 +4,7 @@ namespace Ranch
 {
     /// <summary>
     /// Walking and riding round the ranch, the camera behind (on foot too since B1526). One finger anywhere is a floating stick: up and down walks, left
-    /// and right turns. Two fingers drag the camera (a corner button flips the drag direction). Keyboard and mouse work in the editor (WASD, hold right mouse button to look).
+    /// and right turns. Two fingers drag the camera (a corner button flips the drag direction). On a PC: keyboard and mouse or a gamepad (PcPlay.PcInput, B1701).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public partial class RanchPlayer : MonoBehaviour
@@ -223,7 +223,7 @@ namespace Ranch
             // over (B1220); anywhere else it is a plain jump, up and on the way you are going.
             if (hopping) { Orbit(look, move); HopStep(dt); return; }
             if (body.isGrounded) groundedAt = Time.time;
-            if (Input.GetKeyDown(KeyCode.Space)) hopAsk = true;
+            if (!PcPlay.PcInput.On && Input.GetKeyDown(KeyCode.Space)) hopAsk = true;      // on a PC, Space holds the Jump button itself
             // A press just before the feet are down again counts, so jumps can follow one another.
             if (hopAsk) { hopAsk = false; hopAskedAt = Time.time; }
             if (Time.time - hopAskedAt < 0.2f)
@@ -875,6 +875,7 @@ namespace Ranch
         static bool StepKey(int dir)
         {
             Event e = Event.current;
+            if (PcPlay.PcInput.Pointing) return false;             // the arrows go from button to button on an open page
             if (e.type != EventType.KeyDown || e.keyCode != (dir > 0 ? KeyCode.UpArrow : KeyCode.DownArrow)) return false;
             e.Use();
             return true;
@@ -1187,6 +1188,16 @@ namespace Ranch
                         naming = TouchScreenKeyboard.Open(h.Needs.Named ? h.Needs.displayName : "", TouchScreenKeyboardType.Default, false, false, false, false, "Horse's name", 18);
                         namingHorse = naming != null ? h : null;
                     }
+                    else if (PcPlay.PcInput.On)
+                    {
+                        var named = h;
+                        PcPlay.PcTextBox.Ask("Horse's name", h.Needs.Named ? h.Needs.displayName : "", 18, words =>
+                        {
+                            if (words.Length == 0 || named == null || named.Needs == null) return;
+                            named.Needs.Rename(words);
+                            Say("Named " + named.Needs.displayName + ".");
+                        });
+                    }
                     else Say("Naming needs the on-screen keyboard.");
                 }
             }
@@ -1290,7 +1301,7 @@ namespace Ranch
 
         void ReadKeyboardAndMouse(ref Vector2 move, ref Vector2 look)
         {
-            if (Input.touchCount > 0) return;
+            if (Input.touchCount > 0 || PcPlay.PcInput.Typing) return;
             float x = (Input.GetKey(KeyCode.D) ? 1f : 0f) - (Input.GetKey(KeyCode.A) ? 1f : 0f);
             float y = (Input.GetKey(KeyCode.W) ? 1f : 0f) - (Input.GetKey(KeyCode.S) ? 1f : 0f);
             if (x != 0f || y != 0f)
@@ -1298,7 +1309,14 @@ namespace Ranch
                 Vector2 k = new Vector2(x, y).normalized * (Input.GetKey(KeyCode.LeftShift) ? 1f : 0.7f);
                 move += k;
             }
-            if (Input.GetMouseButton(1))
+            if (PcPlay.PcInput.On)
+            {
+                move = Vector2.ClampMagnitude(move + PcPlay.PcInput.Stick, 1f);
+                // The mouse turns the view its own way, whichever way the fingers' drag is set; Orbit counts in inches of drag.
+                Vector2 d = PcPlay.PcInput.LookDegrees;
+                look += new Vector2(d.x / 90f, d.y / 60f) * ((GameScreen.dpi > 1f ? GameScreen.dpi : 326f) * (dragScene ? -1f : 1f));
+            }
+            else if (Input.GetMouseButton(1))
             {
                 look += new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * 12f;
             }
@@ -1402,7 +1420,8 @@ namespace Ranch
                     GUI.color = Color.white;
                     return;
                 }
-                if (Ranch.RanchHud.Button(RanchHud.MenuSlot(3), dragScene ? "Look: drag" : "Look: turn", buttonStyle))
+                if (PcPlay.PcInput.On) { if (Ranch.RanchHud.Button(RanchHud.MenuSlot(3), "Settings", buttonStyle)) PcPlay.PcSettings.Open(); }
+                else if (Ranch.RanchHud.Button(RanchHud.MenuSlot(3), dragScene ? "Look: drag" : "Look: turn", buttonStyle))
                 {
                     dragScene = !dragScene;
                     PlayerPrefs.SetInt("ranch_look_drag_scene", dragScene ? 1 : 0);
@@ -1661,7 +1680,9 @@ namespace Ranch
                 }
                 hintStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 26);
                 var rect = new Rect(0f, GameScreen.height * 0.86f, GameScreen.width, GameScreen.height * 0.1f);
-                const string hint = "One finger: move and turn     Two fingers: look around";
+                string hint = !PcPlay.PcInput.On ? "One finger: move and turn     Two fingers: look around"
+                    : PcPlay.PcInput.PadLast ? "Left stick: move and turn     Right stick: look around"
+                    : "W A S D: move and turn     Right mouse button: look around";
                 GUI.color = new Color(0f, 0f, 0f, 0.55f * hintAlpha);
                 Ranch.RanchHud.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), hint, hintStyle);
                 GUI.color = new Color(1f, 1f, 1f, hintAlpha);

@@ -93,7 +93,7 @@ namespace World.EditorTools
                 if (ti == null) { bad.Add(path + ": missing"); continue; }
                 if (!ti.ignoreMipmapLimit) bad.Add(path + ": shrinks with the low-memory texture limit");
                 if (ti.streamingMipmaps) bad.Add(path + ": streamed (may load only a small copy)");
-                foreach (var platform in new[] { "iPhone", "Android" })
+                foreach (var platform in new[] { "iPhone", "Android", "Standalone" })
                 {
                     var ps = ti.GetPlatformTextureSettings(platform);
                     if (ps.overridden && ps.maxTextureSize < ti.maxTextureSize)
