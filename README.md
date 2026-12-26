@@ -598,6 +598,10 @@ Each sport has a venue out in the countryside, with a host:
 - the fairground has visitors at its tents and in front of the grandstand, facing the ring, and the logging camp has loggers, men in work and everyday clothes, all standing on open ground rather than on a roof or a woodpile, the big city has workers at every landmark and walkers on its sidewalks, busiest at the rush hours with a few still out late in the evening, nearly fifty different bodies are shared out so copies of one almost never stand within sight of each other and differ in height and hair shade,
 - and every named person has their own face, hair, build, hat and shirt (Gary, Juan and Mary no longer share one striped shirt),
 - and nobody stands or sways in step with the person next to them.
+- Out in the country, people dress for the place (B1687).
+  - The Mountain Hut has a hut keeper in a canvas vest and work boots.
+  - Campers in jackets, flannel and denim shirts and boots stand by the campfires and wood piles at the Mountain Hut, Trapper's Cabin, the Ranger Station, Line Camp and the other camps.
+  - Hard hats are only worn at the logging camp and in the city, and the build checks it.
 - The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
 - Townsfolk and city people have matte skin, hair and clothes in daylight, with no wet or plastic sheen.
   - The townsfolk's hair shows single strands that catch the light, and its ends are cut into strand tips instead of a smooth edge.
