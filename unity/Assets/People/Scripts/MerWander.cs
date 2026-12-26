@@ -178,9 +178,14 @@ namespace People
             var cam = Camera.main;
             if (cam != null)
             {
-                var d = me - cam.transform.position; d.y = 0f;   // the body's whole height, not just its middle
-                float m = d.magnitude, keep = personalSpace * 0.8f;
-                if (m < keep) push += (m > 0.01f ? d / m : transform.forward) * (keep - m) * 2f;
+                // From the player, and from the camera behind the player.
+                Vector3 eye = cam.transform.position, who = Ranch.RanchPlayer.HeadOr(eye);
+                for (int k = who == eye ? 1 : 0; k < 2; k++)
+                {
+                    var d = me - (k == 0 ? who : eye); d.y = 0f;   // the body's whole height, not just its middle
+                    float m = d.magnitude, keep = personalSpace * 0.8f;
+                    if (m < keep) push += (m > 0.01f ? d / m : transform.forward) * (keep - m) * 2f;
+                }
             }
             if (push.sqrMagnitude < 1e-6f) return;
             transform.position += Vector3.ClampMagnitude(push, 1f) * Mathf.Min(1f, 3f * Time.deltaTime);

@@ -42,6 +42,9 @@ namespace Backlog
         static readonly Color[] HairTints = { new Color(0.20f, 0.55f, 0.55f), new Color(0.22f, 0.32f, 0.66f), new Color(0.50f, 0.70f, 0.80f) };
         static readonly Color[] FinTints = { new Color(0.16f, 0.60f, 0.56f), new Color(0.26f, 0.40f, 0.90f), new Color(0.62f, 0.80f, 0.95f) };
 
+        // The skin over the croup, where the fluke grows out of it (Dec 25).
+        static readonly Color[] RootTints = { new Color(0.34f, 0.52f, 0.50f), new Color(0.31f, 0.46f, 0.58f), new Color(0.74f, 0.74f, 0.72f) };
+
         RanchPlayer player;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
         readonly List<Vector3> kelpBeds = new List<Vector3>();
@@ -331,8 +334,9 @@ namespace Backlog
             if (hair >= 0 && !Application.isPlaying) Debug.Log("[Backlog] mer fluke carried back, tail bones hang " + Vector3.Angle(((Vector3)BindWorld(hair).GetColumn(3) - dockP), -up).ToString("0") + " deg from down");
             // Laid flat like a whale's (Dec 23): the blades spread to the horse's left and right, so the fluke reads
             // wide from behind and above; the tips curl up.
-            var fluke = Part("MerFluke", FlukeMesh(0.86f * k, 1.18f * k), Mat(baseMat, FinTexture(), fin, 0.55f, 0.5f));
-            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, Vector3.Cross(along, h.transform.right).normalized), Vector3.one));
+            // Its root starts a little inside the croup, so it grows out of the body and doesn't sit on it like a cap (Dec 25).
+            var fluke = Part("MerFluke", FlukeMesh(0.86f * k, 1.18f * k), FinMat(baseMat, fin));
+            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP - along * (0.06f * k), Quaternion.LookRotation(along, Vector3.Cross(along, h.transform.right).normalized), Vector3.one));
             if (Application.isPlaying) fluke.gameObject.AddComponent<MerFlukeSway>().body = h.transform;   // beats as it moves
             if (Application.isPlaying && h.GetComponent<MerManeDrift>() == null) h.gameObject.AddComponent<MerManeDrift>();   // mane drifts in the current
             if (h.GetComponent<MerSwimPose>() == null) h.gameObject.AddComponent<MerSwimPose>();   // legs tuck when it swims
@@ -405,15 +409,32 @@ namespace Backlog
             return m;
         }
 
-        static Texture2D finTex;
-
-        /// <summary>Fin rays fanning back along the fluke, darker at the rays and toward the trailing edge.</summary>
-        static Texture2D FinTexture()
+        /// <summary>The fluke's own material: the horse's skin color at the root, turning into the fin color along the
+        /// stalk, with a glow only out in the blades. One flat glowing color made it look stuck on (Dec 25).</summary>
+        static Material FinMat(Material from, Color fin)
         {
-            if (finTex != null) return finTex;
+            string key = "fin" + (from != null ? from.name : "") + ColorUtility.ToHtmlStringRGB(fin);
+            if (mats.TryGetValue(key, out var had) && had != null) return had;
+            int which = Mathf.Max(0, System.Array.IndexOf(FinTints, fin));
+            FinTextures(RootTints[which], fin, out var skin, out var glow);
+            // A copy of its own: Mat keeps one material per color, and this one gets a glow picture.
+            var m = new Material(Mat(from, skin, Color.white, 0.55f, 0.6f)) { name = "mer_fin" };
+            m.SetTexture("_BaseMap", skin);
+            if (m.HasProperty("_EmissionMap")) m.SetTexture("_EmissionMap", glow);
+            mats[key] = m;
+            return m;
+        }
+
+        /// <summary>Scales on the stalk and fin rays fanning back along the blades, darker at the rays and toward the
+        /// trailing edge, and the matching glow picture (black at the root).</summary>
+        static void FinTextures(Color root, Color fin, out Texture2D skin, out Texture2D glow)
+        {
             const int W = 128, H = 256;
-            finTex = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "mer_fin", wrapMode = TextureWrapMode.Clamp };
+            string id = ColorUtility.ToHtmlStringRGB(fin);
+            skin = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "mer_fin_" + id, wrapMode = TextureWrapMode.Clamp };
+            glow = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "mer_fin_glow_" + id, wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[W * H];
+            var gx = new Color32[W * H];
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
                 {
@@ -426,14 +447,20 @@ namespace Backlog
                     float edge = Mathf.Clamp01((Mathf.Sqrt(fx * fx * 4f + fy * fy) - 0.72f) * 3.5f);   // dark rim of each scale
                     float scaleShade = 0.95f - 0.18f * fy - 0.25f * edge;
                     float scaled = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.30f, 0.62f, v));
-                    float finShade = 0.80f + 0.18f * Mathf.Pow(ray, 6f) - 0.22f * v * v;
+                    float finShade = 0.74f + 0.26f * Mathf.Pow(ray, 4f) - 0.22f * v * v;
                     float shade = Mathf.Lerp(finShade, scaleShade, scaled);
-                    byte s = (byte)Mathf.Clamp(255f * shade, 0f, 255f);
-                    px[y * W + x] = new Color32(s, s, s, 255);
+                    float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.10f, 0.55f, v));   // skin to fin
+                    Color c = Color.Lerp(root, fin, turn) * shade;
+                    c.a = 1f;
+                    px[y * W + x] = c;
+                    Color g = c * turn;
+                    g.a = 1f;
+                    gx[y * W + x] = g;
                 }
-            finTex.SetPixels32(px);
-            finTex.Apply(true, true);
-            return finTex;
+            skin.SetPixels32(px);
+            skin.Apply(true, true);
+            glow.SetPixels32(gx);
+            glow.Apply(true, true);
         }
 
         /// <summary>A unicorn horn along +y from the origin: tapered, with a spiral groove.</summary>
@@ -522,9 +549,13 @@ namespace Backlog
 
         // ------------------------------------------------------------------ play
 
-        void Start()
+        void Start() { FindKelp(); }
+
+        // Kelp beds: the sea city's kelp (WorldTown material m_kelp). Far places are switched off (RanchMemory), so on a
+        // device there may be none to find until the player is there: Settle looks again.
+        void FindKelp()
         {
-            // Kelp beds: the sea city's kelp (WorldTown material m_kelp).
+            kelpBeds.Clear();
             foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
             {
                 var m = r != null ? r.sharedMaterial : null;
@@ -536,6 +567,64 @@ namespace Backlog
             }
         }
 
+        float kelpAt;
+        Vector3[] spots;                     // the stalls of the ones for sale
+
+        /// <summary>Puts every mer-horse on the sea floor once the ground there is loaded. The game starts at the ranch,
+        /// with the sea city's land not loaded yet (RanchMemory), so the horses made at the start had no floor to stand
+        /// on and stayed 6 m under it, out of sight (user, Dec 25: "not seeing merhorses at Kelp Stable?"; B1139).
+        /// Checked every second while the player is near, so a horse that ever ends up below the floor comes back.</summary>
+        void Settle()
+        {
+            Vector3 d = transform.position - cityCenter;
+            d.y = 0f;
+            float reach = cityRadius + 300f;
+            if (cityRadius <= 0f || d.sqrMagnitude > reach * reach || !WorldSea.LandHeight(cityCenter.x, cityCenter.z, out _)) return;
+            if (kelpBeds.Count == 0 && Time.time > kelpAt) { kelpAt = Time.time + 5f; FindKelp(); }
+            // The stalls are found once more when the ground is in: at the start they were measured without it.
+            if ((spots == null || spots[0].y < WorldSea.GroundAt(spots[0]) - 1f) && StableSpots(out var found, out _))
+            {
+                spots = found;
+                stables = (spots[0] + spots[spots.Length - 1]) * 0.5f;
+                hasStables = true;
+            }
+            bool stalls = spots != null;
+            for (int i = 0; i < horses.Count; i++)
+            {
+                var h = horses[i];
+                if (h == null || h.Ridden) continue;
+                Vector3 at = h.transform.position;
+                int stall = Number(h) - Count - 1;
+                bool inStall = stalls && stall >= 0 && stall < spots.Length;
+                if (h.home.y < WorldSea.GroundAt(h.home) - 1f)
+                    h.home = inStall ? spots[stall] : OpenFloor(h.home, i);
+                float under = WorldSea.GroundAt(at) - at.y;
+                bool strayed = inStall && ForSale(h) && (new Vector2(at.x - spots[stall].x, at.z - spots[stall].z)).sqrMagnitude > 1f;
+                if (under < 1f && !strayed) continue;
+                Vector3 to = inStall && ForSale(h) ? spots[stall] : OpenFloor(at, i);
+                var cc = h.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                h.transform.position = to + Vector3.up * 0.1f;
+                if (cc != null) cc.enabled = true;
+                h.SetSafeSpot(to);
+                Debug.Log($"[MerHorses] {h.gameObject.name} set on the sea floor, up {under:0.0} m");
+            }
+            Physics.SyncTransforms();
+        }
+
+        /// <summary>Open floor at a point, or the nearest found walking round it; the bare ground when there is none.</summary>
+        static Vector3 OpenFloor(Vector3 at, int seed)
+        {
+            for (int k = 0; k < 24; k++)
+            {
+                float a = (seed * 120f + k * 137f) * Mathf.Deg2Rad, r = 2.5f * k;
+                var p = at + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r;
+                if (WorldSea.InMerCity(p) && Street(p, out Vector3 spot)) return spot;
+            }
+            at.y = WorldSea.GroundAt(at);
+            return at;
+        }
+
         void Say(string s) { said = s; saidUntil = Time.time + 5f; }
 
         void Update()
@@ -544,6 +633,7 @@ namespace Backlog
             if (Time.time > careAt)
             {
                 careAt = Time.time + 1f;
+                Settle();
                 foreach (var h in horses)
                 {
                     if (h == null) continue;
@@ -763,6 +853,8 @@ namespace Backlog
             // The still shows the same longer mane as the game: no frame runs here, so pose the bones by hand.
             var hb = go.GetComponent<HorseBreed>();
             if (hb != null && hb.bones != null) { LongMane(hb); hb.PoseNow(); }
+            // No longer an Arabian, so the next still copies a herd horse and not this one (with its horn and swim pose).
+            if (hb != null) hb.breed = "Mer-horse";
             return go;
         }
     }

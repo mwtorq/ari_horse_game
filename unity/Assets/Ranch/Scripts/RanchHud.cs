@@ -338,6 +338,25 @@ namespace Ranch
         /// <summary>For the CI tap test: where its finger is (an editor stills frame can't place the mouse).</summary>
         public static Vector2? TestPointer;
 
+        // The open list's place on screen and how far its rows are moved, for the CI tap test.
+        static Rect? listView;
+        static Vector2 listShift;
+
+        /// <summary>For the CI tap test: how far the rows of the open list are from the screen's own corner.</summary>
+        public static Vector2 ListShift => listView.HasValue ? listShift : Vector2.zero;
+
+        /// <summary>This pass and where the finger is, in the coordinates the button is drawn in. The CI tap test's
+        /// finger is given on the screen, so in a list it is moved like the rows, and counts only inside the list.</summary>
+        static void Finger(out EventType type, out Vector2 at)
+        {
+            var ev = Event.current;
+            type = ev != null ? ev.type : EventType.Repaint;
+            at = ev != null ? ev.mousePosition : Vector2.zero;
+            if (!TestPointer.HasValue) return;
+            at = TestPointer.Value - ListShift;
+            if (ev != null && listView.HasValue) type = listView.Value.Contains(TestPointer.Value) ? ev.rawType : EventType.Ignore;
+        }
+
         /// <summary>For the CI tap test: forget a press.</summary>
         public static void ForgetPress() { pressedAt = default; pressedTime = -10f; }
 
@@ -363,7 +382,7 @@ namespace Ranch
             HorseChapter.UiLook.GameSkin.Fit(style, r.height); // its rounded ends sized to its own height (B1448)
             FitButton(r, text, style);
             HorseChapter.UiLook.HudSpace.Button(r, text);
-            var ev = Event.current; EventType type = ev != null ? ev.type : EventType.Repaint; Vector2 at = TestPointer ?? (ev != null ? ev.mousePosition : Vector2.zero);
+            Finger(out EventType type, out Vector2 at);
             bool hit = GUI.Button(r, text, style);
             hit |= Tapped(r, type, at, hit);
             style.fontSize = was;
@@ -386,14 +405,14 @@ namespace Ranch
         }
 
         public static bool Button(Rect r, string text) => Button(r, text, GUI.skin.button);
-        public static bool Button(Rect r, Texture image) { if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); var ev = Event.current; EventType type = ev != null ? ev.type : EventType.Repaint; Vector2 at = TestPointer ?? (ev != null ? ev.mousePosition : Vector2.zero); bool hit = GUI.Button(r, image); return hit | Tapped(r, type, at, hit); }
+        public static bool Button(Rect r, Texture image) { if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); Finger(out EventType type, out Vector2 at); bool hit = GUI.Button(r, image); return hit | Tapped(r, type, at, hit); }
         public static bool Button(Rect r, Texture image, GUIStyle style)
         {
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r);
-            var ev = Event.current; EventType type = ev != null ? ev.type : EventType.Repaint; Vector2 at = TestPointer ?? (ev != null ? ev.mousePosition : Vector2.zero);
+            Finger(out EventType type, out Vector2 at);
             bool hit = GUI.Button(r, image, style);
             return hit | Tapped(r, type, at, hit);
         }
@@ -404,7 +423,7 @@ namespace Ranch
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r, content?.text);
-            var ev = Event.current; EventType type = ev != null ? ev.type : EventType.Repaint; Vector2 at = TestPointer ?? (ev != null ? ev.mousePosition : Vector2.zero);
+            Finger(out EventType type, out Vector2 at);
             if (content == null || string.IsNullOrEmpty(content.text)) { bool h0 = GUI.Button(r, content, style); return h0 | Tapped(r, type, at, h0); }
             int was = style.fontSize;
             style.fontSize = ButtonFont;
@@ -457,12 +476,14 @@ namespace Ranch
             // so the bar came and went between frames. That renumbered every button after the list, so a tap that
             // began on Close ended on another number and did nothing (Memory's Close, build 2559).
             GUI.BeginClip(view, new Vector2(-Mathf.Round(pos.x), -Mathf.Round(pos.y)), Vector2.zero, false);
+            listView = view;
+            listShift = view.position - new Vector2(Mathf.Round(pos.x), Mathf.Round(pos.y));
             HorseChapter.UiLook.HudSpace.ListBegin();
             return pos;
         }
 
         /// <summary>Ends a list begun with BeginScroll.</summary>
-        public static void EndScroll() { HorseChapter.UiLook.HudSpace.ListEnd(); GUI.EndClip(); }
+        public static void EndScroll() { listView = null; HorseChapter.UiLook.HudSpace.ListEnd(); GUI.EndClip(); }
 
         /// <summary>The next free status row of a given height, across the screen.</summary>
         public static Rect Row(float height)

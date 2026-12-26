@@ -11,10 +11,13 @@ namespace Economy
     /// up, the pick's point along its local forward, origin at the butt. Its wood and steel take the mine's own
     /// timber and iron materials when they are found, so it is lit like the rest of the world.
     /// </summary>
+    [DefaultExecutionOrder(20)]     // after RanchPlayer has stood the player's figure where it is this frame
     public class PickSwing : MonoBehaviour
     {
         public const float SwingTime = 1.7f;                // two strokes
         Animator anim;
+        Ranch.RanchPlayer player;       // null in the build's stills, where this sits on the figure itself
+        Transform fig;                  // the player's figure, which stands on its own and not under the player
         Transform armL, foreL, handL, armR, foreR, handR, chest, hips;
         Transform pick;
         bool holding;
@@ -35,7 +38,10 @@ namespace Economy
 
         void Find()
         {
-            anim = GetComponentInChildren<Animator>();
+            player = GetComponent<Ranch.RanchPlayer>();
+            fig = player != null ? player.riderFigure : transform;
+            if (fig == null) return;
+            anim = fig.GetComponentInChildren<Animator>(true);
             if (anim == null) return;
             armL = Bone(HumanBodyBones.LeftUpperArm, "upperarm_l");
             foreL = Bone(HumanBodyBones.LeftLowerArm, "lowerarm_l");
@@ -54,7 +60,7 @@ namespace Economy
                 var t = anim.GetBoneTransform(id);
                 if (t != null) return t;
             }
-            foreach (var t in GetComponentsInChildren<Transform>(true))
+            foreach (var t in fig.GetComponentsInChildren<Transform>(true))
                 if (t.name == name) return t;
             return null;
         }
@@ -125,7 +131,7 @@ namespace Economy
 
         void LateUpdate()
         {
-            bool show = holding || Swinging;
+            bool show = (holding || Swinging) && (player == null || (!player.Riding && player.isActiveAndEnabled && !player.Swimming));
             if (!show)
             {
                 if (pick != null && pick.gameObject.activeSelf) pick.gameObject.SetActive(false);
@@ -150,7 +156,7 @@ namespace Economy
 
         void Apply(float t, float turn)
         {
-            if (anim == null || handR == null) Find();
+            if (anim == null || handR == null || (player != null && player.riderFigure != fig)) Find();
             if (handR == null) return;
             if (pick == null) MakePick();
             if (!pick.gameObject.activeSelf) pick.gameObject.SetActive(true);
@@ -159,20 +165,21 @@ namespace Economy
             if (t >= SwingTime)
             {
                 // resting: in the right hand by the thigh, head down and forward
-                Vector3 fwdR = transform.forward;
+                Vector3 fwdR = fig.forward;
                 Vector3 dir = (-up * 0.9f + fwdR * 0.45f).normalized;      // butt to head
                 Vector3 grip = handR.position;
                 pick.localScale = Vector3.one * Mathf.Clamp((armR != null && foreR != null ? Vector3.Distance(armR.position, foreR.position) + Vector3.Distance(foreR.position, grip) : 0.55f) / 0.58f, 0.8f, 1f);
-                pick.SetPositionAndRotation(grip - dir * 0.18f * pick.localScale.x, Quaternion.LookRotation(Vector3.Cross(dir, transform.right), dir));
+                pick.SetPositionAndRotation(grip - dir * 0.18f * pick.localScale.x, Quaternion.LookRotation(Vector3.Cross(dir, fig.right), dir));
                 return;
             }
 
             // face the rock while swinging
-            Vector3 to = target - transform.position;
+            Vector3 to = target - fig.position;
             to.y = 0f;
-            if (to.sqrMagnitude > 0.01f)
+            if (player != null) player.TurnTo(target, turn);
+            else if (to.sqrMagnitude > 0.01f)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(to.normalized, up), turn);
-            Vector3 fwd = transform.forward, right = transform.right;
+            Vector3 fwd = fig.forward, right = fig.right;
             // one stroke: raise (0-0.55), strike (0.55-0.72), hold on the rock (0.72-0.85), lift off (0.85-1)
             float u = (t % (SwingTime / 2f)) / (SwingTime / 2f);
             float a = u < 0.55f ? Mathf.SmoothStep(0f, 1f, u / 0.55f) * -1f
@@ -181,7 +188,7 @@ namespace Economy
             // a = -1 raised over the right shoulder, 0 held across the body, 1 point on the rock. The grips are set
             // from the rider's own arm length (a child's arms are under half a meter), so both hands reach the handle.
             Vector3 mid = armL != null && armR != null ? (armL.position + armR.position) * 0.5f
-                        : (chest != null ? chest.position : transform.position + up * 1.35f);
+                        : (chest != null ? chest.position : fig.position + up * 1.35f);
             float reach = armR != null && foreR != null ? Vector3.Distance(armR.position, foreR.position) + Vector3.Distance(foreR.position, handR.position) : 0.55f;
             float size = Mathf.Clamp(reach / 0.58f, 0.8f, 1f);                                  // a smaller pick for a small rider
             float ang = a < 0f ? Mathf.Lerp(35f, -35f, -a) : Mathf.Lerp(35f, 118f, a);       // handle from straight up

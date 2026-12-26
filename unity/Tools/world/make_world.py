@@ -2629,16 +2629,19 @@ for k_ in range(260):
     _nr += 1
 board("Saltmarsh", *local(ROADS[17]["pts"][2], 0, 9, 0), Mh)
 COUNTRY_PLACES.append(("Saltmarsh", Mh[0], Mh[1], 300.0))
-# Castle ruins on their knoll (B683 pick 4): a broken curtain wall round a court, two shattered towers.
+# Castle ruins on their knoll (B683 pick 4): a broken curtain wall round a court, two shattered towers (models: ruins_art.py,
+# B1551). The gateway stands on the far side of the court from the lane, with the tall and the fallen lengths between.
+RUIN_RING = {0: "RuinWallB", 1: "RuinWall", 2: "RuinWallC", 3: "RuinWallB", 5: "RuinWallC"}
 Rn = P["ruins"]
 for k_ in range(6):
     th_ = 2 * math.pi * k_ / 6 + 0.3
     if k_ == 4:
         continue                                                         # the fallen side, toward the lane
     x_, z_ = Rn[0] + 24 * math.cos(th_), Rn[1] + 24 * math.sin(th_)
-    put("RuinWall", x_, z_, r=math.degrees(-th_) + 90 + float(rng_cp.uniform(-6, 6)), col=2, dy=-0.3)
+    put(RUIN_RING[k_], x_, z_, r=math.degrees(-th_) + 90 + float(rng_cp.uniform(-6, 6)), col=2, dy=-0.3)
 for th_ in (0.3 + math.pi / 6, 0.3 + 7 * math.pi / 6):
-    put("RuinTower", Rn[0] + 27 * math.cos(th_), Rn[1] + 27 * math.sin(th_), r=float(rng_cp.uniform(0, 360)), col=2, dy=-0.3)
+    rng_cp.uniform(0, 360)                                               # (keeps the places after this one where they were)
+    put("RuinTower", Rn[0] + 27 * math.cos(th_), Rn[1] + 27 * math.sin(th_), r=yaw_to(-math.cos(th_), -math.sin(th_)), col=2, dy=-0.3)   # door to the court
 board("Castle Ruins", ROADS[23]["pts"][0][0] - 8, ROADS[23]["pts"][0][1] + 6, Rn)
 # Mirror Lake: a pier and a rowboat at the lane's end, benches to sit by the water.
 Lkc = P["lake"]

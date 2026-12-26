@@ -13,7 +13,7 @@ beds are in two rows along x.
 Material names are the contract with materials.json.
 """
 import bpy, bmesh, math, os, random, sys
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, noise
 from PIL import Image
 
 argv = sys.argv[sys.argv.index("--") + 1:]
@@ -98,19 +98,22 @@ def export(ob, name):
 
 
 def soil_top(c):
+    """Raked, crumbly soil: a low mound with clods, down at the sides."""
     bm = bmesh.new()
-    r = bmesh.ops.create_grid(bm, x_segments=8, y_segments=3, size=0.5)
+    r = bmesh.ops.create_grid(bm, x_segments=30, y_segments=11, size=0.5)
     for v in r["verts"]:
         v.co.x *= 1.16
         v.co.y *= 0.38
-        edge = min(1.0, (0.58 - abs(v.co.x)) / 0.08, (0.19 - abs(v.co.y)) / 0.06)
-        v.co.z = 0.012 * max(0.0, edge) + rnd.uniform(-0.004, 0.004)
+        edge = max(0.0, min(1.0, (0.58 - abs(v.co.x)) / 0.08, (0.19 - abs(v.co.y)) / 0.06))
+        q = Vector((v.co.x + c[0] * 7, v.co.y + c[1] * 7, 0.0))
+        v.co.z = 0.006 * edge + 0.007 * noise.noise(q * 9) + 0.007 * noise.noise(q * 31)
     bmesh.ops.translate(bm, vec=Vector(c), verts=bm.verts)
-    uvl = bm.loops.layers.uv.verify()
+    uvl = bm.loops.layers.uv.new("UVMap")      # the box's own layer name: with another name, joining them loses it
     for f in bm.faces:
+        f.smooth = True
         for loop in f.loops:
             co = loop.vert.co
-            loop[uvl].uv = (co.x / 0.8, co.y / 0.8)
+            loop[uvl].uv = (co.x / 0.6, co.y / 0.6)
     me = bpy.data.meshes.new("Soil")
     bm.to_mesh(me)
     bm.free()
@@ -132,7 +135,7 @@ bpy.data.objects.remove(box, do_unlink=True)
 bpy.data.objects.remove(can, do_unlink=True)
 for o in parts:
     for p in o.data.polygons:
-        p.use_smooth = o.name.startswith("Can")
+        p.use_smooth = o.name.startswith(("Can", "Soil"))
 beds = join(parts, "GardenBeds")
 for o in (beds,):
     print(o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), "tris")

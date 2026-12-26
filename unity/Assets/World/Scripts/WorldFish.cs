@@ -13,6 +13,8 @@ namespace World
         public Vector3 center;          // mer-city middle, on its floor
         public float radius = 100f;
         public Vector3[] lowSpots;      // places on the floor that get a low school of their own
+        public int highSchools = 7;     // schools circling over the whole place, from highY to 5 m above that
+        public float highY = 10.5f;
 
         class School { public Vector3 c; public float orbit, speed, phase, y; public Transform[] fish; public Vector3[] offs; public float[] wag; }
         School[] schools;
@@ -23,18 +25,18 @@ namespace World
         {
             mesh = FishMesh();
             var rnd = new System.Random(23);
-            int n = 7 + (lowSpots?.Length ?? 0);
+            int n = highSchools + (lowSpots?.Length ?? 0);
             schools = new School[n];
             for (int s = 0; s < n; s++)
             {
                 var sc = new School();
-                bool low = s >= 7;
-                if (low) { sc.c = lowSpots[s - 7]; sc.y = 2.2f + (float)rnd.NextDouble() * 1.5f; sc.orbit = 4f + (float)rnd.NextDouble() * 3f; }
+                bool low = s >= highSchools;
+                if (low) { sc.c = lowSpots[s - highSchools]; sc.y = 2.2f + (float)rnd.NextDouble() * 1.5f; sc.orbit = 4f + (float)rnd.NextDouble() * 3f; }
                 else
                 {
                     float a = (float)(rnd.NextDouble() * Mathf.PI * 2f), r = 15f + (float)rnd.NextDouble() * (radius - 30f);
                     sc.c = center + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
-                    sc.y = 10.5f + (float)rnd.NextDouble() * 5f;
+                    sc.y = highY + (float)rnd.NextDouble() * 5f;
                     sc.orbit = 6f + (float)rnd.NextDouble() * 9f;
                 }
                 sc.speed = (0.12f + (float)rnd.NextDouble() * 0.12f) * (rnd.NextDouble() < 0.5 ? -1f : 1f);

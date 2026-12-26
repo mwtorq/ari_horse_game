@@ -27,6 +27,22 @@ namespace CityLife
         public Material dayGlass, nightGlass;
         bool windowsLit;
         [System.NonSerialized] public CityLife life;
+        /// <summary>Set while this bus is the player's (B1547): it says where to turn and where to stop.</summary>
+        [System.NonSerialized] public BusRide ride;
+        public int From => from;
+        public int To => to;
+        /// <summary>The crossing after <see cref="To"/>.</summary>
+        public int Following => next;
+        public bool Turning => turning;
+        public float Along => s;
+        /// <summary>Standing at a bus stop with its doors open.</summary>
+        public bool AtStop => bus && dwell > 0f;
+        /// <summary>Its stop on this street is behind it (or it has none here).</summary>
+        public bool PastStop => turning || stopAt < 0f;
+        /// <summary>How far it still rolls before it can stand still.</summary>
+        public float StoppingRoom => Speed * Speed / (2f * Brake) + 2f;
+        /// <summary>Whether the stop it stands at is this one.</summary>
+        public bool StopsHere(int stop) => AtStop && !turning && life != null && life.StopOn(from, to, out _) == stop;
 
         public float Speed { get; private set; }
         [System.NonSerialized] public CityCar blockedBy;
@@ -55,7 +71,7 @@ namespace CityLife
         {
             from = a; to = b;
             cruise = bus ? Random.Range(7f, 8.5f) : Random.Range(8.5f, 11.5f);
-            next = life.NextNode(from, to);
+            next = Next();
             Lane();
             s = Mathf.Clamp(along, 0f, Length - 0.5f);
             Speed = cruise * 0.7f;
@@ -64,6 +80,24 @@ namespace CityLife
             stopAt = -1f; dwell = 0f;
             if (engine != null && engine.clip != null) { engine.time = Random.Range(0f, engine.clip.length * 0.9f); engine.Play(); }
             Place(true);
+        }
+
+        /// <summary>Where to go after the crossing ahead: the player's route when it is their bus, else as traffic does.</summary>
+        int Next()
+        {
+            int n = ride != null ? ride.Next(from, to) : -1;
+            return n >= 0 ? n : life.NextNode(from, to);
+        }
+
+        /// <summary>The route has changed (you got on, asked to stop, or got off): plan again from here.</summary>
+        public void Reroute()
+        {
+            if (life == null || turning) return;                    // in a crossing: the next street plans afresh
+            dwell = 0f;
+            float at = -1f;
+            if (bus && (ride == null || ride.StopsOn(from, to))) { life.StopOn(from, to, out at); if (at < s + StoppingRoom) at = -1f; }
+            stopAt = at;
+            next = Next();
         }
 
         /// <summary>Lamps on from 6:30 PM to 6:30 AM; the engine louder and higher as the car speeds up.</summary>
@@ -117,7 +151,7 @@ namespace CityLife
             pts.Add(b - d * CityLife.StopBack + r * CityLife.LaneOff);
             SetPts();
             // At the bus shelters along the street (B1059).
-            stopAt = bus ? life.BusStopAlong(pts[0], d, Length) : -1f;
+            stopAt = bus && (ride == null || ride.StopsOn(from, to)) ? life.BusStopAlong(pts[0], d, Length) : -1f;
         }
 
         /// <summary>Through the crossing <c>to</c>, from this street's stop line onto the street toward <c>next</c>.</summary>
@@ -191,7 +225,7 @@ namespace CityLife
                     if (dwell == 0f) life.BusStopped(this);       // people get on and off (B1059)
                     dwell += dt;
                     want = 0f;
-                    if (dwell > 7f) { stopAt = -1f; dwell = 0f; }
+                    if (dwell > 7f && (ride == null || ride.MayGo)) { stopAt = -1f; dwell = 0f; }
                 }
                 else if (toStop > -0.5f) want = Mathf.Min(want, Mathf.Sqrt(2f * Brake * Mathf.Max(0f, toStop)));
                 else stopAt = -1f;
@@ -216,7 +250,7 @@ namespace CityLife
             while (s >= Length)
             {
                 s -= Length;
-                if (turning) { from = to; to = next; next = life.NextNode(from, to); committed = false; Lane(); }
+                if (turning) { from = to; to = next; committed = false; Lane(); next = Next(); }
                 else Turn();
             }
             Place(false);

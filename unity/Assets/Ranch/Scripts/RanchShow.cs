@@ -60,34 +60,26 @@ namespace Ranch
             jumpsSeen = player.Mount.JumpsTaken;
             PlaceOnStart(player.Mount);
             goAt = Time.time + 3f;          // the round begins three seconds after Start
-            player.Mount.holdUntil = goAt;  // and the horse stands on the start spot until then (B1213)
+            player.Mount.holdUntil = goAt;  // and the horse stands in the gate until then (B1213)
             endAt = goAt + RoundSeconds;
             banner = "Jump as many fences as you can. Clean jumps score most.";
             bannerUntil = Time.time + 5f;
         }
 
-        /// <summary>Start takes you to the start spot (user, Dec 23: "when starting a show (any show), it should
-        /// automatically take you to the starting spot"): inside the ring, between the host and the middle, facing
-        /// the nearest fence with room to pick up the canter.</summary>
+        // The jump ring's gate (Tools/world/make_world.py, P["jump"]): the opening in its west fence, at the end of the
+        // path, and the middle of the ring. The show used to measure from the rider instead of the ring, so Start left
+        // you about where you were (user, Dec 25: "did not take me to entrance. started where I was"; B1576).
+        static readonly Vector2 Gate = new Vector2(611f, -45.5f), Middle = new Vector2(630f, -47f);
+
+        /// <summary>Start takes you to the ring's entrance: standing in the gate, horse and view facing the course.</summary>
         void PlaceOnStart(RanchHorse h)
         {
             if (h == null) return;
-            Vector3 mid = transform.position;
-            Vector3 from = host != null ? host.position : mid - transform.forward * 12f;
-            Vector3 spot = Vector3.Lerp(from, mid, 0.6f);
-            RanchJump first = null;
-            float best = float.MaxValue;
-            foreach (var j in FindObjectsByType<RanchJump>(FindObjectsSortMode.None))
-            {
-                float d = (j.transform.position - spot).sqrMagnitude;
-                if ((j.transform.position - mid).sqrMagnitude > LeaveReach * LeaveReach) continue;
-                if (d < best) { best = d; first = j; }
-            }
-            Vector3 face = (first != null ? first.transform.position : mid) - spot;
-            face.y = 0f;
-            if (first != null && face.magnitude < 9f) { spot -= face.normalized * (9f - face.magnitude); face = first.transform.position - spot; face.y = 0f; }
+            Vector3 spot = new Vector3(Gate.x, h.transform.position.y, Gate.y);
             if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
-            h.PlaceAt(spot + Vector3.up * 0.1f, face.sqrMagnitude > 0.01f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : h.transform.eulerAngles.y);
+            float yaw = Mathf.Atan2(Middle.x - Gate.x, Middle.y - Gate.y) * Mathf.Rad2Deg;
+            h.PlaceAt(spot + Vector3.up * 0.1f, yaw);
+            player.FaceArrival(yaw);
         }
 
         void Finish(string why)

@@ -176,6 +176,7 @@ namespace Backlog
                 Vector3 spot = new Vector3(A.x, ridden.transform.position.y, A.y + 1.5f);
                 if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
                 ridden.PlaceAt(spot + Vector3.up * 0.1f, 0f);      // at A, facing up the center line to C
+                player.FaceArrival(0f);
             }
             running = true;
             goAt = Time.time + 3f;          // the test begins three seconds after Start

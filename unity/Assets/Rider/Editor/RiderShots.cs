@@ -30,57 +30,6 @@ namespace Rider.EditorTools
             ("city-tee", "coralTee", "grayJeans", "shortEnglishBoots"),
         };
 
-        const float SwimX = -1750f, SwimZ = 1943f, SwimToX = -1660f, SwimToZ = 1965f;     // 80 m off the Beach, facing it
-
-        /// <summary>Swimming on foot as the player sees it (B1531): the water just under the eyes off the Beach, without
-        /// the arms (before), then at four points of the crawl and holding still.</summary>
-        static void SwimShots(string dir, Action<Camera, string> render)
-        {
-            if (!Ranch.EditorTools.ShotFilter.Want("swim-crawl")) return;
-            var cam = Camera.main;
-            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/People/Prefabs/Rider_F.prefab");
-            if (cam == null || prefab == null) { Debug.LogWarning("[Rider] no swim stills: camera or rider missing"); return; }
-            var keepPos = cam.transform.position;
-            var keepRot = cam.transform.rotation;
-            float keepFov = cam.fieldOfView;
-            Vector3 eye = new Vector3(SwimX, 0.22f, SwimZ), fwd = new Vector3(SwimToX - SwimX, 0f, SwimToZ - SwimZ).normalized;
-            Debug.Log($"[Rider] swim stills over {World.WorldSea.DepthAt(eye):F1} m of water");
-            cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(fwd) * Quaternion.Euler(6f, 0f, 0f));
-            render(cam, Path.Combine(dir, "swim-crawl-before.png"));
-            foreach (var (name, at, moving) in new[] { ("crawl-1", 0.22f, 1f), ("crawl-2", 0.32f, 1f), ("crawl-3", 0.42f, 1f), ("crawl-4", 0.8f, 1f), ("still", 0.2f, 0f) })
-            {
-                var go = UnityEngine.Object.Instantiate(prefab);
-                var baked = new System.Collections.Generic.List<GameObject>();
-                try
-                {
-                    var animator = go.GetComponent<Animator>();
-                    if (animator != null) { animator.Rebind(); animator.Update(0f); animator.enabled = false; }
-                    go.AddComponent<SwimStroke>().PoseForStill(go.transform, eye, fwd, at, moving);
-                    // Skinning doesn't run between stills: bake the posed body into plain meshes, as for the pickaxe.
-                    foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>())
-                    {
-                        if (!smr.enabled) continue;
-                        var m = new Mesh();
-                        smr.BakeMesh(m);
-                        var b = new GameObject("BakedPose");
-                        b.transform.SetParent(smr.transform, false);
-                        b.AddComponent<MeshFilter>().sharedMesh = m;
-                        b.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
-                        smr.enabled = false;
-                        baked.Add(b);
-                    }
-                    render(cam, Path.Combine(dir, $"swim-{name}.png"));
-                }
-                finally
-                {
-                    foreach (var b in baked) UnityEngine.Object.DestroyImmediate(b.GetComponent<MeshFilter>().sharedMesh);
-                    UnityEngine.Object.DestroyImmediate(go);
-                }
-            }
-            cam.fieldOfView = keepFov;
-            cam.transform.SetPositionAndRotation(keepPos, keepRot);
-        }
-
         static void ClothesShots(string dir, Action<Camera, string> render)
         {
             var cam = Camera.main;
@@ -186,8 +135,6 @@ namespace Rider.EditorTools
         {
             try { ClothesShots(dir, render); }
             catch (Exception e) { Debug.LogWarning("[Rider] clothes shots failed: " + e); }
-            try { SwimShots(dir, render); }
-            catch (Exception e) { Debug.LogWarning("[Rider] swim shots failed: " + e); }
             var cam = Camera.main;
             if (cam == null) return;
             var keepPos = cam.transform.position;

@@ -11,6 +11,7 @@ namespace World
     public class WorldLamps : MonoBehaviour
     {
         public Vector3[] lamps;             // lamp bases, world space (set by WorldTown from props.json)
+        public float[] heads;               // each lamp's own height when it is not a street lamp (B1552): 0 = headHeight, below 0 = no halo
         public Material glow;               // soft warm dot, alpha blended (made by WorldTown)
         public float headHeight = 3.45f;    // the bulb of StreetLamp.fbx
         public float lightRange = 24f;
@@ -80,7 +81,7 @@ namespace World
                 bool on = i >= 0 && dist[i] < lightReach;
                 if (lights[k].enabled != on) lights[k].enabled = on;
                 if (!on) continue;
-                lights[k].transform.position = lamps[i] + Vector3.up * (headHeight - 0.25f);
+                lights[k].transform.position = lamps[i] + Vector3.up * (Mathf.Abs(Head(i)) - 0.25f);
                 // fades in over the last third of the reach, so a light handed to a nearer lamp never pops
                 lights[k].intensity = lightPower * night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, dist[i])));
             }
@@ -88,15 +89,19 @@ namespace World
             {
                 int i = k < order.Length ? order[k] : -1;
                 bool on = i >= 0 && dist[i] < glowReach;
-                if (haloR[k].enabled != on) { haloR[k].enabled = on; poolR[k].enabled = on; }
+                bool ring = on && Head(i) > 0f;
+                if (haloR[k].enabled != ring) haloR[k].enabled = ring;
+                if (poolR[k].enabled != on) poolR[k].enabled = on;
                 if (!on) continue;
-                Vector3 head = lamps[i] + Vector3.up * headHeight;
+                Vector3 head = lamps[i] + Vector3.up * Mathf.Abs(Head(i));
                 float s = Mathf.Lerp(2.2f, 6f, Mathf.InverseLerp(10f, 250f, dist[i]));   // holds its size on screen a little
                 halos[k].SetPositionAndRotation(head, look);
                 halos[k].localScale = new Vector3(s, s, s);
                 pools[k].position = lamps[i] + Vector3.up * 0.09f;
             }
         }
+
+        float Head(int i) => heads != null && i < heads.Length && heads[i] != 0f ? heads[i] : headHeight;
 
         /// <summary>Removes the pooled lights and glows (the editor's stills leave nothing behind in the scene).</summary>
         public void Clear()
