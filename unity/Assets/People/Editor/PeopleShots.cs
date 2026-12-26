@@ -475,7 +475,7 @@ namespace People.EditorTools
                 if (shops.Count > 9) Front("people-sidewalk-smalltown.png", shops[9]);
                 if (inns.Count > 0) Front("people-sidewalk-homestead.png", inns[0]);
                 // Aimed at the people themselves: the person nearest the place, seen from 9 m with whoever stands near.
-                foreach (var key in new[] { "fairground", "logcamp", "town_gull", "town_east" })
+                foreach (var key in new[] { "fairground", "logcamp", "town_gull", "town_east", "hut", "trapper", "ranger", "linecamp" })
                 {
                     var pl = CastPlacer.Place(key);
                     if (!pl.HasValue) continue;
