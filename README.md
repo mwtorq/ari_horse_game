@@ -269,7 +269,7 @@ Each sport has a venue out in the countryside, with a host:
   - the TV Tower (a red and white steel lattice mast on four legs with two square glazed decks, broadcast dishes and a banded antenna, over a round glass ticket hall with elevators under a "TO THE TOP" sign, a souvenir shop with a postcard spinner, a model of the tower in a glass case, a ring of ceiling lights and a working news studio),
   - the Sports Center (walk into its arena under steel roof trusses, a catwalk ring and a band of high windows: a foyer with tickets, snacks and a trophy case, a basketball court with team benches and ball racks ringed by stands and a team-blue wall under a lit scoreboard, banners of past wins and rows of high lights, and locker rooms),
   - the City Zoo (with a Reptile House of terrariums with lizards on branches under heat lamps and name cards, vines from the beams, a rock-ringed turtle pool and a dark night room, and steps into the aviary),
-  - the Pet Adoption Center (a red-brick house with white trim, a green roof, a cupola and a horse weathervane: a lobby with the adoption desk, a hall of dog runs with a puppy pen, a cat room with climbing trees, wall shelves and a kitten pen, check-up and grooming rooms, and a fenced play yard with a tunnel, weave poles and a paddling pool),
+  - the Pet Adoption Center (a red-brick house with white trim, a green roof, a cupola and a horse weathervane: a lobby with the adoption desk, a hall of dog runs with a puppy pen, a cat room with climbing trees, wall shelves and a kitten pen, a check-up room with a grooming tub, a play kennel where you get to know your pet, and a fenced play yard with a tunnel, weave poles and a paddling pool),
   - the Majestic Cinema (walk into its lobby: red carpet, film posters in lit cases, fluted pilasters, a gilt cornice, a stepped ceiling ringed with bulbs, a candy counter with a popcorn machine, popcorn tubs and a drinks fridge under a "NOW SHOWING" board, a horse film standee, lit posters and the doors to two screens),
   - an ice rink (walk through the wood-floored skate rental hut, with skates hung in pairs, a wood stove, a cocoa stand and photos of past winter fairs, to the ice),
   - the City Pool (cushioned wooden loungers you can sit on under striped umbrellas, floats on the lane lines, an open gate in iron railings, small white tiles with blue grout, a lifeguard chair, life rings, a pool rules board, changing rooms with lockers, towels and showers, and a snack bar with its menu),
@@ -1241,6 +1241,38 @@ Use those only for testing a branch.
   - A hired hand moves to the ranch, tends your horses through the day and is paid each morning.
   - Each hand's work ethic and calmness show beside Hire.
   - Farmhand training is slow and stops at 75; paid trainers go on to 100.
+
+### Pets
+
+- **Pet Adoption Center (B1718, B1720):** adopt dogs and cats in the city, up to six of them.
+  - Dogs are Corgi, German Shepherd, Jack Russell, Yorkie, Great Dane, Dalmatian, Bernese Mountain Dog and Border Collie, each in the colors its breed comes in.
+  - Cats are black, tabby, calico, Siamese, British Shorthair, Russian Blue and white.
+  - Every one comes as a puppy or kitten, or grown up.
+  - Walk up to a pet in its room to meet it, or pick any breed, color and age in the adoption book at the front desk.
+  - The center has new animals every game day.
+- **Get to know your pet first (B1742):** the Adopt button takes you to the play kennel, where the animal is waiting.
+  - A dog chases the ball you throw, carries it back and drops it at your feet, and shakes and chews a squeaky bone.
+  - A cat bats a bell ball about and hunts a wind-up mouse.
+  - You can pet it too, and playing fills the bond bar, faster when you change toys.
+- **Feed and water it (B1743):** once you know each other, you show that you can look after it.
+  - You choose the right food out of three, and a wrong pick tells you why it is bad for that animal.
+  - Hold the button to pour the food and then the water, and let go in the green part of the bar.
+  - Then you name your pet, pay the fee, and it goes home to your ranch house.
+  - Leave kennel keeps the visit where you left it.
+- **At home (B1718):** your pets live in the ranch house with you.
+  - Each has its own bed, and they share the bowls in the kitchen.
+  - They walk about both floors, nap, eat, sleep through the night and come to greet you.
+  - Pet them, rename them or tap Come along to take one out, and the bond grows with every pat.
+  - The Pets row of the three-dot list opens the page of all your pets, where any of them can come along or go home.
+- **In the car and the truck (B1744):** pets that are out with you get in when you drive.
+  - They sit beside you and behind you and look out of the windows, which turn clearer while they are in.
+  - In the truck, big dogs ride in the bed, and the empty horse trailer takes the ones that don't fit.
+- **In the saddle pouch (B1745):** a cat, or else your smallest dog, rides in a fleece-lined leather pouch strapped behind the saddle.
+  - One cat comes out with you at a time.
+- **Beside your horse (B1746):** tap Call dogs beside the riding buttons and your dogs come running to your whistle, wherever you are.
+  - They run left and right of the horse, from a walk to a full gallop, go around trees and jump low fences.
+  - At deep water they wait on the bank and catch up with you on the other side.
+  - On foot they walk with you and sit down when you stop, and Send home sends them back to the house.
 
 ### Rider
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.

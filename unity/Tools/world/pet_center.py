@@ -404,6 +404,9 @@ def play_kennel(m, y1, Z):
     toy_bone(m, tx + 0.36, ty + 0.1, Z + 0.255, 0.5)
     cat_tree(m, -5.35, 10.0, Z, 1.35, 1)
     slab_bench(m, -5.6, 11.85, Z, 1.5, axis='y', fx=1, fy=0)
+    # a trail of paw prints walks up along the back wall
+    for k in range(8):
+        paw(m, ("t_paint_yellow", "t_blue", "t_white", "t_green")[k % 4], -5.45 + k * 0.7, y1 - 0.024, Z + 1.62 + 0.13 * (k % 2) + 0.035 * k, 0.12, d=0.012)
     # the bowls' rubber mat and the tap over it; the food shelf outside the bars
     m.box("t_wall_gray", (-0.5, 11.0, Z + 0.022), (0.62, 1.6, 0.012))
     rod(m, "t_steel", (-0.12, 11.45, Z + 0.3), (-0.12, 11.45, Z + 1.0), 0.014, sides=8)

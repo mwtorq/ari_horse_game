@@ -353,7 +353,7 @@ Changes: remeshed to 7,000 to 10,600 triangles, reshaped for the breed and for p
 | [Dog Puppy](https://sketchfab.com/3d-models/dog-puppy-72331763040e4314b154f84348fe0957) | kenchoo, after "3d dog cute" ([skfb.ly/6WMyH](https://skfb.ly/6WMyH)) by Tech developers | the Great Dane and Dalmatian puppies |
 | [Cat British Shorthair Blue and White](https://sketchfab.com/3d-models/cat-british-shorthair-blue-and-white-6bb01e10602241dd98bcd25143be14cf) | 3DChuang-Ke-Ji | every cat and kitten |
 
-The movements, the pets' beds and bowls (`Assets/Pets/Resources/Pets/Things/*`, `Tools/pets/build_pet_things.py`) and the Pet Adoption Center (`Tools/world/pet_center.py`) are original work.
+The movements, the pets' beds and bowls (`Assets/Pets/Resources/Pets/Things/*`, `Tools/pets/build_pet_things.py`), their toys, bowls and saddle pouch (`Tools/pets/build_pet_toys.py`) and the Pet Adoption Center (`Tools/world/pet_center.py`) are original work.
 
 The pets' voices (`Assets/Sound/Resources/Sound/Pets/*.wav`) are from Freesound, all CC0 1.0, trimmed, evened out in loudness and some lowered or raised in pitch:
 

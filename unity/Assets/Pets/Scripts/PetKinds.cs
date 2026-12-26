@@ -100,6 +100,10 @@ namespace Pets
         public int kind, coat;
         public bool young, male;
         public string name = "";
+        /// <summary>How well it knows you, 0 to 1 (B1742): built in the play kennel, and a little more with every pat at home.</summary>
+        public float bond = 0.6f;
+        /// <summary>Out with you, not at home (B1744 to B1746). Not kept in the save: after a break everyone is at home.</summary>
+        public bool along;
 
         public PetKinds.Kind Kind => PetKinds.All[kind];
         public PetKinds.Coat Coat => Kind.coats[coat];
