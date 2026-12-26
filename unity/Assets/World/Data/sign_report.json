@@ -1491,6 +1491,106 @@
    "contrast": 7.63
   },
   {
+   "model": "LmLanternGate",
+   "text": "BOOKS AND PRINTS",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LmLanternGate",
+   "text": "CANDLES",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LmLanternGate",
+   "text": "HERBS AND SPICE",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LmLanternGate",
+   "text": "LANTERN DISTRICT",
+   "ink": "sl_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.36,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LmLanternGate",
+   "text": "LANTERN DISTRICT",
+   "ink": "sl_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.36,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LmLanternGate",
+   "text": "LANTERN MAKER",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LmLanternGate",
+   "text": "NOODLES",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LmLanternGate",
+   "text": "POTTERY",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LmLanternGate",
+   "text": "SWEETS AND BUNS",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LmLanternGate",
+   "text": "TEA HOUSE",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.1
+  },
+  {
    "model": "LmLibrary",
    "text": "ART",
    "ink": "g_black",
@@ -1874,101 +1974,101 @@
    "model": "LmMarketHall",
    "text": "BREAD",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "CHEESE",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "EGGS",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "FISH",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "FLOWERS",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "FRUIT",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "HONEY",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "MEAT",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "SPICES",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMarketHall",
    "text": "VEG",
    "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.3,
+   "back": "t_wood_old",
+   "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 15.46
+   "contrast": 10.98
   },
   {
    "model": "LmMonument",
@@ -2112,10 +2212,110 @@
   },
   {
    "model": "LmScience",
+   "text": "ATOMS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "ELECTRICITY",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "GEARS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "GRAVITY",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
    "text": "HOW THINGS WORK",
    "ink": "t_white",
    "back": "t_blue",
    "hgt": 0.7,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "LIGHT",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "MAGNETS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "ORBITS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "SOUND",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "THE MOON",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "WAVES",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
    "turned": false,
    "blocked": false,
    "contrast": 7.63
