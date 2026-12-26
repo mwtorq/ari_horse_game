@@ -404,6 +404,8 @@ namespace People.EditorTools
             tree.AddChild(MH(tag + "_RunFast"), girl ? 4.27f : 5.79f);
             var move = sm.AddState("Move"); move.motion = tree;
             move.speedParameter = "MoveRate"; move.speedParameterActive = true;
+            move.iKOnFeet = true;    // The feet go exactly where the clip puts them, as for the townsfolk. Without it Unity's own guess
+                                     // from the joint angles swung the shins out and turned the feet (B1589, "legs going everywhere").
             var go = idle.AddTransition(move);
             go.AddCondition(AnimatorConditionMode.If, 0f, "OnFoot"); go.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Pace");
             go.duration = 0.15f; go.hasExitTime = false;

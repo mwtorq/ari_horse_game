@@ -72,7 +72,10 @@ namespace Ranch
         const float CityRoof = 18f;
 
         /// <summary>How fast a diver in fins swims under the surface (B1524).</summary>
-        public const float FinSpeed = 3.6f;
+        // User, Dec 26: "need to be able to swim faster underwater" (B1573; it was 3.6 with fins and 2.4 without).
+        public const float FinSpeed = 7f;            // under water with the scuba set: as fast as a run
+        public const float UnderSpeed = 5f;          // under water without it, in the sea city
+        public const float DiveSpeed = 4f;           // the Dive and Up buttons
 
         /// <summary>Height of the terrain under a point; false where there is none.</summary>
         static bool Land(float x, float z, out float y)
