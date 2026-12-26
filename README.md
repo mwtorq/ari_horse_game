@@ -581,6 +581,7 @@ Each sport has a venue out in the countryside, with a host:
   - Your rider's hair and the merfolk's have the same soft, matte look.
   - Merfolk blink, look calm on their own, and smile when they swim over to you.
   - The mermaids' tops are plain woven cloth.
+  - Their fingers curl loosely, and their tail fins are thin and softly ruffled.
 - Nobody's head tips over to one side as they talk.
 - Their hands rest in a loose, natural curl at their sides, fingers together and bent gently toward the palm and the thumb alongside.
 - Their hair has soft edges instead of hard cut-out strands, and stays full rather than thinning to wisps a few metres away.

@@ -144,6 +144,8 @@ def build_tail(body, z_top, z_cut, length, F):
             bulge = 1 + 0.08 * math.sin(math.pi * min(s / 0.35, 1.0))  # fuller over the "thighs"
             a = (a0 + 0.006) * shape * bulge * (0.96 if F else 1.0)
             b = (b0 + 0.006) * (1 - 0.68 * s ** 1.1) * bulge
+            close = 1 - 0.92 * max(0.0, (s - 0.86) / 0.14) ** 1.3      # closes softly inside the root of the fluke
+            a *= close; b *= close
             ccx = cx
             cc = cy + 0.05 * math.sin(math.pi * s) * 0.6     # a gentle forward curve, as in a relaxed tail
         ring = []
@@ -179,35 +181,35 @@ def build_tail(body, z_top, z_cut, length, F):
     return o, z_end, end_c
 
 
-def build_fluke(z_root, cx, cy, span, drop):
-    """Horizontal two-lobed fluke (spread left-right, hanging down in the rest pose), 1 cm thick, planar UVs."""
-    pts = []
-    n = 40
-    for i in range(n + 1):                   # right lobe outline, root -> tip -> notch
-        t = i / n
-        x = span * math.sin(t * math.pi * 0.5) ** 0.8
-        z = -drop * (t ** 1.6) - 0.04 * math.sin(t * math.pi)
-        pts.append((x, z))
-    for i in range(1, 12):                   # trailing edge back to the notch
-        t = i / 11
-        x = span * (1 - t)
-        z = -drop - 0.02 * math.sin(t * math.pi) + drop * 0.32 * t ** 2
-        pts.append((x, z))
-    right = pts
-    left = [(-x, z) for x, z in reversed(right[1:-1])]
-    outline = right + left
+def build_fluke(z_root, cx, cy, span, drop, w=0.042):
+    """Two-lobed fluke (spread left-right, hanging down in the rest pose): thick where it grows out of the tail (half
+    width w), thinning to a soft edge, with a scalloped, slightly ruffled trailing edge and tips that curl back."""
+    across, along = 48, 12
     bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap')
-    vs = [bm.verts.new((cx + x, cy, z_root + z)) for x, z in outline]
-    f = bm.faces.new(vs)
-    bmesh.ops.triangulate(bm, faces=[f])
-    for face in bm.faces:
-        for lp in face.loops:
-            x, z = lp.vert.co.x - cx, lp.vert.co.z - z_root
-            lp[uv].uv = (0.5 + x / (2 * span), 1 + z / drop)
-    ret = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:])
-    for v in [e for e in ret['geom'] if isinstance(e, bmesh.types.BMVert)]:
-        v.co.y += 0.01
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for face in (-1, 1):                     # front and back sheet; they meet along the rim
+        grid = []
+        for i in range(across + 1):
+            s = -1 + 2 * i / across; m = abs(s)
+            start = Vector((w * s, 0.055))
+            lobe = 0.5 + 0.5 * math.sin(min(1.0, m / 0.72) * math.pi / 2) ** 1.7 - 0.34 * max(0.0, (m - 0.72) / 0.28) ** 1.6
+            scallop = 0.012 * math.cos(m * math.pi * 9) * (1 - m ** 4)
+            end = Vector((span * math.sin(s * math.pi / 2), -drop * (lobe + scallop)))
+            bend = Vector((start.x * 0.35 + end.x * 0.65, end.y * 0.2))
+            row = []
+            for k in range(along + 1):
+                t = k / along
+                x, z = start * (1 - t) ** 2 + bend * 2 * t * (1 - t) + end * t * t
+                thick = 0.03 * math.sqrt(max(0.0, 1 - m ** 2)) * (1 - t) ** 2.5 + 0.0015
+                y = t * t * (0.05 * s * s + 0.006 * math.sin(s * 14 + 0.6))
+                if k == along or i in (0, across): thick = 0.0      # the sheets meet, each with its own shading
+                row.append(bm.verts.new((cx + x, cy + y + face * thick, z_root + z)))
+            grid.append(row)
+        for i in range(across):
+            for k in range(along):
+                q = (grid[i][k], grid[i][k + 1], grid[i + 1][k + 1], grid[i + 1][k])
+                f = bm.faces.new(q if face < 0 else tuple(reversed(q))); f.smooth = True
+                for lp in f.loops:
+                    lp[uv].uv = (0.5 + (lp.vert.co.x - cx) / (2 * span), min(1.0, 1 + (lp.vert.co.z - z_root) / drop))
     me = bpy.data.meshes.new('Fluke'); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new('Fluke', me); bpy.context.scene.collection.objects.link(o)
     return o
@@ -326,7 +328,35 @@ def key_all(arm, frame):
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 
 
+FINGER_CURL = (('index', 10), ('middle', 15), ('ring', 20), ('pinky', 24), ('thumb', 6))
+
+
+def finger_axes(arm):
+    """Per side, the armature-space axis that curls straight fingers toward the palm (thumb side = palm side)."""
+    B, axes = arm.data.bones, {}
+    for side in 'lr':
+        along = (B[f'middle_01_{side}'].head_local - B[f'hand_{side}'].head_local).normalized()
+        across = (B[f'index_01_{side}'].head_local - B[f'pinky_01_{side}'].head_local).normalized()
+        palm = along.cross(across).normalized()
+        mid = (B[f'index_01_{side}'].head_local + B[f'hand_{side}'].head_local) / 2
+        if palm.dot(B[f'thumb_03_{side}'].tail_local - mid) < 0: palm = -palm
+        axes[side] = along.cross(palm).normalized()
+    return axes
+
+
+def relaxed_hands(axes, amount, sway, ph):
+    """Loosely curled fingers, more toward the little finger, that open and close a little with the water."""
+    r = {}
+    for side, axis in axes.items():
+        for i, (f, deg) in enumerate(FINGER_CURL):
+            d = deg * amount + sway * math.sin(ph - 0.5 * i + (0.8 if side == 'r' else 0))
+            for joint, k in (('01', 1.0), ('02', 1.2), ('03', 0.7)):
+                r[f'{f}_{joint}_{side}'] = (axis, d * k)
+    return r
+
+
 def make_mer_actions(arm, tail, F):
+    axes = finger_axes(arm)
     arm.animation_data_create()
     acts = []
     # Idle: upright, slow tail beats (2 s), arms floating out a little, hands sculling
@@ -337,7 +367,7 @@ def make_mer_actions(arm, tail, F):
              'lowerarm_l': (X, -18 + 8 * math.sin(ph + 1)), 'lowerarm_r': (X, -18 + 8 * math.sin(ph + 1)),
              'hand_l': (Y, 10 * math.sin(ph + 2)), 'hand_r': (Y, -10 * math.sin(ph + 2)),
              'spine_02': (X, -1.5 * math.sin(ph)), 'head': (X, 2 * math.sin(ph + 0.5)),
-             'pelvis': (X, 3 * math.sin(ph - 0.6))}
+             'pelvis': (X, 3 * math.sin(ph - 0.6)), **relaxed_hands(axes, 0.85, 3, ph)}
         for k, n in enumerate(tail):
             r[n] = (X, (6 + 3 * k) * math.sin(ph - 0.7 * (k + 1)))
         pose(arm, r); key_all(arm, fr)
@@ -351,7 +381,7 @@ def make_mer_actions(arm, tail, F):
              'spine_02': (X, -4 * math.sin(ph)), 'spine_03': (X, -6 - 2 * math.sin(ph)),
              'neck_01': (X, -24), 'head': (X, -30),
              'upperarm_l': (Y, 8), 'upperarm_r': (Y, -8),
-             'lowerarm_l': (X, -6), 'lowerarm_r': (X, -6)}
+             'lowerarm_l': (X, -6), 'lowerarm_r': (X, -6), **relaxed_hands(axes, 0.6, 2, ph)}
         for k, n in enumerate(tail):
             r[n] = (X, (10 + 6 * k) * math.sin(ph - 0.75 * (k + 1)))
         pose(arm, r); key_all(arm, fr)
