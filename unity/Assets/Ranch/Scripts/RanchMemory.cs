@@ -212,7 +212,11 @@ namespace Ranch
             // Terrain.activeTerrains: draw it again before anything looks for ground there (B1510).
             if (instance.land != null)
                 foreach (var t in instance.land)
-                    if (t != null && !t.enabled && t.terrainData != null && Gap(at, t.transform.position, t.terrainData.size) < 40f) t.enabled = true;
+                {
+                    if (t == null || t.terrainData == null || Gap(at, t.transform.position, t.terrainData.size) >= 40f) continue;
+                    if (!t.enabled) t.enabled = true;
+                    if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);     // a world piece kept in the scene, switched off by distance
+                }
             // The places there come on too, with their walls (user, Dec 25: "teleport to Central Park put person in a
             // fountain / a second teleport was outside the fountain"; B1251): a far place is switched off with its
             // colliders, so the search for open ground saw only grass where the fountain basin stands.
@@ -225,6 +229,67 @@ namespace Ranch
             }
             Physics.SyncTransforms();
         }
+
+#if UNITY_EDITOR
+        // The build's check of trips from far away (WorldBuilder.FarTripCheck, B1510): puts land and places in the
+        // state they are in for a player standing at a start on a small device, and back again afterward.
+        static RanchMemory checker;
+        static bool[] landOn, landDrawnThen, thingOn;
+
+        public static void CheckBegin()
+        {
+            checker = new GameObject("Far trip check") { hideFlags = HideFlags.HideAndDontSave }.AddComponent<RanchMemory>();
+            instance = checker;
+            checker.land = FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            checker.CollectThings();
+            landOn = Array.ConvertAll(checker.land, t => t.gameObject.activeSelf);
+            landDrawnThen = Array.ConvertAll(checker.land, t => t.enabled);
+            thingOn = Array.ConvertAll(checker.things, th => th.go.activeSelf);
+        }
+
+        /// <summary>Everything far from this start off, as in play.</summary>
+        public static void CheckStart(Vector3 start)
+        {
+            for (int i = 0; i < checker.land.Length; i++)
+            {
+                var t = checker.land[i];
+                if (t.terrainData == null) continue;
+                bool near = Gap(start, t.transform.position, t.terrainData.size) < NearReach;
+                if (t.name.StartsWith("World Tile", StringComparison.Ordinal))
+                {
+                    bool on = near && landOn[i];
+                    if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on);
+                }
+                else if (t.enabled != (near && landDrawnThen[i])) t.enabled = near && landDrawnThen[i];
+            }
+            for (int i = 0; i < checker.things.Length; i++)
+            {
+                var th = checker.things[i];
+                if (th.keep) continue;
+                bool on = thingOn[i] && Flat(start, th.at) < 650f;
+                if (th.go.activeSelf != on) th.go.SetActive(on);
+            }
+            Physics.SyncTransforms();
+        }
+
+        public static void CheckEnd()
+        {
+            if (checker == null) return;
+            if (landOn != null)
+                for (int i = 0; i < landOn.Length; i++)
+                {
+                    checker.land[i].gameObject.SetActive(landOn[i]);
+                    checker.land[i].enabled = landDrawnThen[i];
+                }
+            if (thingOn != null)
+                for (int i = 0; i < thingOn.Length; i++) checker.things[i].go.SetActive(thingOn[i]);
+            instance = null;
+            DestroyImmediate(checker.gameObject);
+            checker = null;
+            landOn = landDrawnThen = thingOn = null;
+            Physics.SyncTransforms();
+        }
+#endif
 
         void FindStreamed()
         {

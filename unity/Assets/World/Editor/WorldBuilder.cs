@@ -138,6 +138,7 @@ namespace World.EditorTools
             Debug.Log($"[World] {made} tiles ({skipped} open-sea tiles left out), {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
 
             TryShot(() => TravelCheck());
+            TryShot(() => FarTripCheck());
             TryShot(() => CaveWalkCheck());
             TryShot(() => EnterCheck());
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
@@ -1121,9 +1122,46 @@ namespace World.EditorTools
         }
 
         /// <summary>Places on the map with no ground at all to travel to (B1495, user: "must be able to teleport to all
-        /// places on the map from all places on the map"): the build fails on any. A trip's start does not change
-        /// where it lands: the far land is loaded before the search (WorldMap.Travel), so every place is tried once.</summary>
+        /// places on the map from all places on the map"): the build fails on any.</summary>
         public static readonly List<string> TravelFailures = new List<string>();
+
+        /// <summary>Tries every trip again from two far corners, the city and the desert, with all land and places far
+        /// from the start switched off as in play (user, Dec 25: "from city teleporting to ranch, "no clear ground to
+        /// arrive on there""; B1510). The check above runs with everything switched on, so it could not see that the
+        /// far ranch read as water. A start matters only by what is switched on around the place, and every place is
+        /// far from at least one of the two.</summary>
+        static void FarTripCheck()
+        {
+            var began = DateTime.Now;
+            var map = UnityEngine.Object.FindFirstObjectByType<WorldMap>(FindObjectsInactive.Include);
+            if (map == null || map.places == null) return;
+            int ok = 0, bad = 0;
+            try
+            {
+                Ranch.RanchMemory.CheckBegin();
+                foreach (var begin in new[] { "City", "Desert" })
+                {
+                    var home = map.places.FirstOrDefault(p => p != null && p.name == begin);
+                    if (home == null) { TravelFailures.Add("the check's start " + begin + " is not on the map"); bad++; continue; }
+                    for (int i = 0; i < map.places.Length; i++)
+                    {
+                        var pl = map.places[i];
+                        if (pl == null || pl.hidden || pl == home) continue;
+                        Ranch.RanchMemory.CheckStart(new Vector3(home.x, 0f, home.z));
+                        string why = null;
+                        if (!map.CheckTrip(i, out var spot)) why = "no ground to arrive on";
+                        else if (!Physics.Raycast(spot + Vector3.up, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore)) why = $"nothing solid under {spot}";
+                        if (why == null) { ok++; continue; }
+                        bad++;
+                        TravelFailures.Add($"{begin} to {pl.name}: {why}");
+                        Debug.LogWarning($"[World] far trip FAIL {begin} to {pl.name}: {why}");
+                    }
+                }
+            }
+            catch (Exception e) { TravelFailures.Add("the far trip check stopped: " + e.Message); Debug.LogException(e); }
+            finally { Ranch.RanchMemory.CheckEnd(); }
+            Debug.Log($"[World] far trip check: {ok} of {ok + bad} trips land with the far land off ({(DateTime.Now - began).TotalSeconds:F0} s)");
+        }
 
         /// <summary>Walks a horse-sized body from the apron straight into every cave mouth and logs the first thing in
         /// the way: a wall it bumps or a step up it can't climb (user, Dec 25: "Canyon Cave - there is some obstruction
