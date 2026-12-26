@@ -973,6 +973,16 @@ namespace World.EditorTools
                     ("world-show-grounds", new Vector2(560f, 30f), new Vector2(700f, 12f), 42f),
                     ("world-show-avenue", new Vector2(584f, 34f), new Vector2(700f, 37f), 1.9f),
                     ("world-jump-ring", new Vector2(596f, -70f), new Vector2(632f, -45f), 1.9f),
+                    // the Cross Country Course (B1690): as you arrive, over the start, the table, a ditch, the water, the last fence, from above
+                    ("world-crosscountry-arrive", new Vector2(1507f, -446f), new Vector2(1566f, -458f), 2.2f),
+                    ("world-crosscountry-start", new Vector2(1526f, -462f), new Vector2(1566f, -462f), 2.3f),
+                    ("world-crosscountry-table", new Vector2(1676f, -455f), new Vector2(1692f, -466f), 2.1f),
+                    ("world-crosscountry-ditch", new Vector2(1764f, -549f), new Vector2(1757f, -561f), 2.4f),
+                    ("world-crosscountry-coop", new Vector2(1747f, -608f), new Vector2(1730f, -628f), 2.2f),
+                    ("world-crosscountry-water", new Vector2(1601f, -590f), new Vector2(1589f, -570f), 2.6f),
+                    ("world-crosscountry-cabin", new Vector2(1545f, -513f), new Vector2(1526f, -505f), 2.1f),
+                    ("world-crosscountry-finish", new Vector2(1468f, -426f), new Vector2(1500f, -434f), 2.4f),
+                    ("world-crosscountry-air", new Vector2(1440f, -340f), new Vector2(1590f, -545f), 95f),
                     ("world-jump-ring-gate", new Vector2(609f, -45.5f), new Vector2(636f, -50f), 2.6f),     // the course as the rider meets it (B1578)
                     ("world-jump-ring-start", new Vector2(642.5f, -74f), new Vector2(641f, -52f), 2.4f),
                     ("world-jump-ring-air", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
