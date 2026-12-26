@@ -36,10 +36,10 @@ big, warp, fine, grain = field(3, 1), field(3, 2, 3), field(24, 3), np.random.de
 # ripples run across v, wander with the warp, fork, and die out in smooth patches
 phase = (v * 27 + u * 4 + warp * 1.7 + field(7, 8, 2) * 0.75) * TAU
 wave = 0.5 + 0.5 * np.sin(phase + 0.55 * np.sin(phase))
-strong = np.clip((field(5, 9, 3) - 0.2) * 2.4, 0.2, 1)
+strong = np.clip((field(5, 9, 3) - 0.34) * 2.4, 0.06, 1)     # smooth patches between the rippled ones
 h = wave * strong + fine * 0.22
-col = np.array((0.68, 0.61, 0.49)) * (0.86 + 0.14 * wave * strong + 0.10 * fine + 0.10 * (grain - 0.5) + 0.06 * (big - 0.5))[..., None]
-silt = np.clip((0.42 - wave) * 2.0, 0, 1) * strong * np.clip(field(8, 5) * 1.7 - 0.4, 0, 1)
+col = np.array((0.68, 0.61, 0.49)) * (0.86 + 0.07 * wave * strong + 0.10 * fine + 0.10 * (grain - 0.5) + 0.06 * (big - 0.5))[..., None]
+silt = 0.6 * np.clip((0.42 - wave) * 2.0, 0, 1) * strong * np.clip(field(8, 5) * 1.7 - 0.4, 0, 1)
 col = col * (1 - 0.42 * silt[..., None]) + np.array((0.17, 0.16, 0.12)) * 0.42 * silt[..., None]
 r = np.random.default_rng(6)
 for k in range(1500):                                     # shell grit and pebbles, gathered in the troughs
