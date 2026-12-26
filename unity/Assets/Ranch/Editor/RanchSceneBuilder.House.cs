@@ -86,6 +86,10 @@ namespace Ranch.EditorTools
                     {
                         m.SetColor("_EmissionColor", new Color(h.emission[0], h.emission[1], h.emission[2]));
                         m.EnableKeyword("_EMISSION");
+                        // Lamp glass shows its own light: lit by the room, the bowls hung as dark shapes at night (B1663).
+                        // The keyword stays on, so the drawn style leaves the glass alone.
+                        var glow = h.name == "ip_lampglass" ? Shader.Find("Universal Render Pipeline/Unlit") : null;
+                        if (glow != null) { m.shader = glow; m.SetColor("_BaseColor", new Color(1f, 0.93f, 0.78f)); m.EnableKeyword("_EMISSION"); }
                         m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
                     }
                     EditorUtility.SetDirty(m);
@@ -292,6 +296,7 @@ namespace Ranch.EditorTools
                 ("house-hall", new Vector3(-0.5f, -3.3f, fl + 1.62f), new Vector3(0.4f, 2f, fl + 1.8f), 70f),
                 ("house-living", new Vector3(-1.6f, -2.9f, fl + 1.62f), new Vector3(-3.4f, 2.5f, fl + 0.9f), 72f),
                 ("house-kitchen", new Vector3(1.6f, -3.2f, fl + 1.62f), new Vector3(3.8f, 2.2f, fl + 0.9f), 72f),
+                ("house-mudroom", new Vector3(-6.9f, 0.3f, fl + 1.35f), new Vector3(-7.6f, 2.6f, fl + 0.35f), 55f),   // B1648
                 ("house-bedroom", new Vector3(1.5f, -3f, uf + 1.62f), new Vector3(4.6f, 1f, uf + 0.6f), 72f),
             };
             var go = new GameObject("HouseShotCamera");

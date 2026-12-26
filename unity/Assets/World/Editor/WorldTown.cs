@@ -133,6 +133,8 @@ namespace World.EditorTools
             { "t_roadsign", new Spec(Tex + "town_roadsign_diff.png", null, Color.white, 0.25f) },   // town road signs (B522)
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_art", new Spec(Tex + "town_art_diff.png", null, Color.white, 0.12f) },          // B1452: paintings and globe map
+            { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
+            { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines
             { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.78f, 0.13f, 0.12f), 0.05f) },     // B1460: runner fields
             { "t_weave_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.18f, 0.30f, 0.60f), 0.05f) },
             { "t_weave_green", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.18f, 0.40f, 0.22f), 0.05f) },
@@ -496,6 +498,7 @@ namespace World.EditorTools
             var lampAt = file.props.Where(lp => lp.m == "StreetLamp").Select(lp => new Vector3(lp.x, lp.y, lp.z)).ToArray();
             var headAt = lampAt.Select(_ => 0f).ToArray();          // 0: the street lamp's own height
             LandmarkNightLamps(file.props, ref lampAt, ref headAt);  // and the landmarks' own outdoor lamps (B1552)
+            HouseNightLamps(file.props, ref lampAt, ref headAt);     // the lanterns by the doors of the houses (B1663)
             if (lampAt.Length > 0)
             {
                 var lampGo = new GameObject("Street Lamps");
@@ -1281,6 +1284,40 @@ namespace World.EditorTools
                 }
             }
             lampAt = at.ToArray(); headAt = head.ToArray();
+        }
+
+        /// <summary>B1663 (user, Dec 26: "Entrance to ranch house at night"): the lanterns by the doors of the ranch house and its
+        /// copies (build_house.py, lantern()), and a light under the porch of every other home that has one.</summary>
+        static void HouseNightLamps(Prop[] props, ref Vector3[] lampAt, ref float[] headAt)
+        {
+            const float head = -2.1f;                                // WorldLamps: a small lantern's light, no halo
+            var at = new List<Vector3>(lampAt);
+            var heads = new List<float>(headAt);
+            void Add(Vector3 foot) { at.Add(foot); heads.Add(head); }
+            void Doors(Vector3 pos, Quaternion turn)                 // in front of the front door and beside the kitchen door
+            {
+                Add(pos + turn * new Vector3(0f, 0.72f, 4.75f));
+                Add(pos + turn * new Vector3(-5.9f, 0.72f, 1.2f));
+            }
+            var own = UnityEngine.Object.FindFirstObjectByType<global::Ranch.RanchHouse>(FindObjectsInactive.Include);
+            if (own != null) Doors(own.transform.position, own.transform.rotation);
+            foreach (var p in props ?? new Prop[0])
+            {
+                var pos = new Vector3(p.x, p.y, p.z);
+                var turn = Quaternion.Euler(0f, p.r, 0f);
+                if (p.m == "ranch:House") { Doors(pos, turn); continue; }
+                if (!p.m.Contains("House") || !ModelBoxes.TryGetValue(p.m, out var b)) continue;
+                float x0 = float.MaxValue, x1 = float.MinValue, z = 0f, low = 0f;
+                int posts = 0;
+                for (int i = 0; i + 5 < b.Length; i += 6)            // the porch posts, as in AddColliders
+                {
+                    if (Mathf.Abs(Mathf.Abs(b[i + 3]) - 0.14f) > 0.02f || Mathf.Abs(Mathf.Abs(b[i + 4]) - 2.62f) > 0.05f || Mathf.Abs(Mathf.Abs(b[i + 5]) - 0.14f) > 0.02f) continue;
+                    x0 = Mathf.Min(x0, b[i]); x1 = Mathf.Max(x1, b[i]); z = b[i + 2]; low = b[i + 1] - 1.31f; posts++;
+                }
+                if (posts >= 2) Add(pos + turn * new Vector3((x0 + x1) / 2f, low + 0.1f, z - Mathf.Sign(z) * 0.9f));
+            }
+            lampAt = at.ToArray(); headAt = heads.ToArray();
+            Debug.Log($"[World] house lanterns that light at night: {heads.Count(h => h == head)}");
         }
 
         /// <summary>B1555: the world's trees without the ones standing on a landmark that lays out its own garden
