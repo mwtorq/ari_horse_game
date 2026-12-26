@@ -67,6 +67,9 @@ namespace People.EditorTools
             listed.CopyTo(all, 0); extra.CopyTo(all, listed.Length);
             int spread = Spread(all);
             foreach (var s in all)
+                if (s.prefab != null && s.prefab.Contains("Construction_") && s.kind != "logger" && (s.place == null || !s.place.StartsWith("city")))
+                    Debug.LogError($"[People] cast FAIL: a hard hat at {s.x:0}, {s.z:0} ({s.place}), outside the city and the logging camp");
+            foreach (var s in all)
             {
                 if (s.place == "ranch") continue;
                 total++;
@@ -206,7 +209,7 @@ namespace People.EditorTools
         /// between builds. City workers 8-9 AM to 5-6:30 PM. City walkers come in three kinds: commuters (7-9 AM to
         /// 5-7 PM), daytime shoppers (10 AM-noon to 3-6 PM) and an evening crowd (5-7 PM to 9-11:30 PM), so the
         /// city is busiest at the rush hours and still has a few people out late. Fair folk 9-10 AM to 6-8 PM;
-        /// loggers 6:30-7 AM to 4-5 PM.</summary>
+        /// loggers 6:30-7 AM to 4-5 PM; campers 6:30-7:30 AM to 7-9 PM.</summary>
         static Vector2 HoursFor(string kind, Vector3 at)
         {
             var r = new System.Random(Mathf.RoundToInt(at.x * 13f) ^ Mathf.RoundToInt(at.z * 7f) ^ kind.GetHashCode());
@@ -220,6 +223,7 @@ namespace People.EditorTools
                     return new Vector2(17f + a * 2f, 21f + b * 2.5f);
                 case "fair": return new Vector2(9f + a, 18f + b * 2f);
                 case "logger": return new Vector2(6.5f + a * 0.5f, 16f + b);
+                case "camper": case "hutkeeper": return new Vector2(6.5f + a, 19f + b * 2f);
             }
             return new Vector2(-1f, -1f);
         }
@@ -335,7 +339,10 @@ namespace People.EditorTools
 
         /// <summary>People at the fairground and the logging camp (B652, the world thread's PR 434), found by the props
         /// there: two or three visitors around each fair tent and below the grandstand, a logger at each log pile, two
-        /// at the sawmill and two by the campfire. Each stands on a ring just outside the prop, at a random angle.</summary>
+        /// at the sawmill and two by the campfire. Each stands on a ring just outside the prop, at a random angle.
+        /// Only the camp with the sawmill has loggers. The other campfires and wood piles (the Mountain Hut, Trapper's
+        /// Cabin, the Ranger Station and other camps) have campers in outdoor clothes, and the Mountain Hut its keeper
+        /// (B1687, user, Dec 26, 2026: "Mountain Hut has a guy with a hardhat").</summary>
         static List<Spot> PropSpots()
         {
             var list = new List<Spot>();
@@ -343,6 +350,11 @@ namespace People.EditorTools
             var props = JsonUtility.FromJson<PropList>(File.ReadAllText(PropsFile)).props;
             if (props == null) return list;
             var rnd = new System.Random(434);
+            bool Near(string model, Prop q, float r)
+            {
+                foreach (var o in props) if (o.m == model && (o.x - q.x) * (o.x - q.x) + (o.z - q.z) * (o.z - q.z) < r * r) return true;
+                return false;
+            }
             foreach (var p in props)
             {
                 int n; float ring; string kind;
@@ -355,6 +367,8 @@ namespace People.EditorTools
                     case "Campfire": n = 2; ring = 2.2f; kind = "logger"; break;
                     default: continue;
                 }
+                if (kind == "logger" && !Near("Sawmill", p, 120f)) kind = "camper";
+                bool keeper = p.m == "Campfire" && Near("MountainHut", p, 30f);
                 if (p.m == "Grandstand")
                 {
                     // The stand is 16 m wide; in Unity its seats rise toward local -z (back wall at z -4.7, CI probe in
@@ -375,7 +389,7 @@ namespace People.EditorTools
                     var q = new Vector3(p.x, 0f, p.z) + dir * (ring + (float)rnd.NextDouble() * 1.5f);
                     list.Add(new Spot { prefab = list.Count % 2 == 0 ? "Background_Female_Adult_07" : "Background_Male_Adult_08", place = kind,
                         x = q.x, z = q.z, yaw = ang + 180f + (float)(rnd.NextDouble() * 60 - 30), wander = p.m == "Campfire" ? 0f : 3f,
-                        role = "background", kind = kind });
+                        role = "background", kind = keeper && k == 0 ? "hutkeeper" : kind });
                 }
             }
             Debug.Log($"[People] fair and camp cast: {list.Count} spots");
@@ -539,10 +553,10 @@ namespace People.EditorTools
             for (int pass = 0; pass < 2; pass++)
             foreach (var s in spots)
             {
-                bool logger = s.kind == "logger";
-                var k = logger ? "man" : s.place == "ranch" || s.prefab == null || !s.prefab.StartsWith("Background_") ? null : Kind(s.prefab);
+                bool logger = s.kind == "logger", camper = s.kind == "camper" || s.kind == "hutkeeper";
+                var k = logger || s.kind == "hutkeeper" ? "man" : s.place == "ranch" || s.prefab == null || !s.prefab.StartsWith("Background_") ? null : Kind(s.prefab);
                 if (k == null) continue;
-                var wear = StaffWear(s);                       // people at work dress for the job (B1571)
+                var wear = s.kind == "hutkeeper" ? KeeperWear : camper ? CampWear : StaffWear(s);                       // people at work dress for the job (B1571)
                 if (wear == PoliceWear) k = "man";             // the uniformed bodies are both men
                 var here = new Vector2(s.x, s.z);
                 if (!bodies.ContainsKey(k)) continue;
@@ -551,11 +565,12 @@ namespace People.EditorTools
                 string best = s.prefab; float bestD = -1f; int bestUses = int.MaxValue;
                 bool inCity = s.place != null && s.place.StartsWith("city");
                 // Loggers are men in work clothes: the woodsman and the construction worker join the everyday men.
-                var pool = logger ? new List<string>(bodies[k]) { "Background_Wood_Male_01", "Background_Construction_Male_02" } : bodies[k];
+                var pool = logger ? new List<string>(bodies[k]) { "Background_Wood_Male_01", "Background_Construction_Male_02" }
+                    : camper && k == "man" ? new List<string>(bodies[k]) { "Background_Wood_Male_01" } : bodies[k];
                 foreach (var b in pool)
                 {
                     if (wear != null && Array.IndexOf(wear, b.Substring("Background_".Length)) < 0) continue;
-                    if (logger && b.Contains("Construction")) { }   // work clothes belong at the camp too
+                    if ((logger && b.Contains("Construction")) || camper) { }   // a hard hat only at the sawmill's camp; campers wear what CampWear lists
                     else if (CityOnly(b) && !inCity) continue;   // office clothes, uniforms: city streets only
                     at.TryGetValue(b, out var l);
                     float d = float.MaxValue;
@@ -571,6 +586,14 @@ namespace People.EditorTools
             return changed;
         }
 
+        // Outdoor clothes: jackets, vests, flannel and denim shirts, long pants and boots (Delivery_Male_01 is the man in
+        // the red plaid shirt and wool hat). The hut's keeper wears the canvas vest and work boots.
+        static readonly string[] CampWear =
+        {
+            "Male_Adult_04", "Male_Adult_05", "Male_Adult_08", "Male_Adult_12", "Delivery_Male_01", "Wood_Male_01",
+            "Female_Adult_04", "Female_Adult_07", "Female_Adult_09",
+        };
+        static readonly string[] KeeperWear = { "Male_Adult_05" };
         static readonly string[] PoliceWear = { "Police_Male_01", "Security_Male_01" };
         static readonly string[] FormalWear =
         {
