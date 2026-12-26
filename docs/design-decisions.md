@@ -1051,6 +1051,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 8:08 PM (B1412):** a lodging's horse that is tied out at the rail is not fed or watered overnight (it was before, at every inn); only the stall feeds, waters and brushes it.
   The stall costs 8 + 0.6 × the bed price, kept within 10-20 coins (10 at a camp or a cheap homestead, 17 at the Grand Hotel, 20 at the Crown Hotel).
 - **Dec 26, 10:06 AM:** "should be a "sleep" button anywhere on your ranch when it's time": once it is bedtime, a Sleep button shows wherever you are on your own ranch, not only at the bed (B1661).
+- **Dec 26, 10:11 AM (B1661):** "sleep from 9pm on ranch": the Sleep button anywhere on the ranch starts at 9 PM; the bed itself still lets you sleep from 6 PM.
+- **Dec 26 (B1661, the thread's picks):** the Sleep button reaches 350 m from the farmhouse yard (where "Camp here" takes over), works on foot, riding or driving, and is hidden during a show or race.
+  _(Status: built, awaiting your check)_
 
 ## 17. Sound
 
