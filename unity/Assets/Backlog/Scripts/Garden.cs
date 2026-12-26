@@ -378,7 +378,7 @@ namespace Backlog
                 var (p, starter) = have[i];
                 string id = starter ? p.StarterId : p.SeedId;
                 int days = p.days - (starter ? p.StarterDays : p.start), n = RanchWallet.Count(id);
-                if (Cards.Draw(Cards.Cell(area, i - page * per, cols, rows), Ribbons.Icon(id), starter ? p.title + " starters" : p.Packet,
+                if (Cards.Draw(Cards.Cell(area, i - page * per, cols, rows), Ribbons.Icon(id), starter ? p.Single + " starters" : p.Packet,
                         $"{days} day{(days == 1 ? "" : "s")}, gives {b.Yield(p.yield)}\nYou have {n}", "Plant", true, u)) { Plant(b, p, starter); picking = null; break; }
             }
             if (Ranch.RanchHud.Button(new Rect(r.x + r.width * 0.35f, r.yMax - u * 2.9f, r.width * 0.3f, u * 2.3f), "Close", button)) picking = null;

@@ -37,15 +37,15 @@ namespace Economy
             public int FreshPack => sell <= 7 ? 4 : sell <= 13 ? 2 : 1;
             public int FreshPrice => FreshPack * sell * 2;
             /// <summary>What is in the packet: "Tomato seeds", "Tulip bulbs", "Seed potatoes".</summary>
-            public string Packet
+            public string Packet => id == "potato" ? "Seed potatoes" : Single + (id == "tulip" || id == "daffodil" || id == "lily" || id == "garlic" ? " bulbs" : id == "onion" ? " sets" : id == "sweetpotato" ? " slips" : " seeds");
+            /// <summary>The plant's name for one of it: "Bell pepper", "Strawberry", "Kale".</summary>
+            public string Single
             {
                 get
                 {
-                    if (id == "potato") return "Seed potatoes";
-                    string s = title.EndsWith("ies") ? title.Substring(0, title.Length - 3) + "y"
+                    return title.EndsWith("ies") ? title.Substring(0, title.Length - 3) + "y"
                         : title.EndsWith("oes") || title.EndsWith("shes") ? title.Substring(0, title.Length - 2)
                         : title.EndsWith("s") ? title.Substring(0, title.Length - 1) : title;
-                    return s + (id == "tulip" || id == "daffodil" || id == "lily" || id == "garlic" ? " bulbs" : id == "onion" ? " sets" : id == "sweetpotato" ? " slips" : " seeds");
                 }
             }
         }
@@ -162,7 +162,7 @@ namespace Economy
         {
             foreach (var p in All)
             {
-                string low = p.title.ToLowerInvariant(), sown = p.Packet.ToLowerInvariant();
+                string low = p.Single.ToLowerInvariant(), sown = p.Packet.ToLowerInvariant();
                 yield return new Goods.Item { id = p.SeedId, name = "packet of " + sown, plural = "packets of " + sown, section = Goods.Section.Garden, about = "Plants one garden bed." };
                 if (p.starter > 0)
                     yield return new Goods.Item { id = p.StarterId, name = $"tray of {low} starters", plural = $"trays of {low} starters", section = Goods.Section.Garden, about = "Plants one garden bed, already half grown." };

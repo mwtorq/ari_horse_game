@@ -371,7 +371,7 @@ namespace Economy
                 line = line.TrimStart();
                 string cost = e.gems > 0 ? $"{e.gems} gem{(e.gems > 1 ? "s" : "")}" : $"{e.price} coins";
                 var cell = Cards.Cell(area, i - page * per, cols, rows);
-                if (Ranch.RanchHud.Button(new Rect(cell.x, cell.y, cell.width, cell.height * 0.75f), GUIContent.none, GUIStyle.none)) Say($"{e.name}: {e.what}.", 8f);
+                if (Ranch.RanchHud.Button(Cards.Picture(cell, line, cost, u), GUIContent.none, GUIStyle.none)) Say($"{e.name}: {e.what}.", 8f);
                 if (Cards.Draw(cell, Ribbons.Icon(e.id), e.name, line, owned ? "Owned" : locked ? $"Level {e.level}" : cost, !owned && !locked && afford, u)) Buy(e);
             }
         }
@@ -429,7 +429,7 @@ namespace Economy
                 var it = items[i];
                 int n = Goods.Count(it.id);
                 var cell = Cards.Cell(area, i - page * per, cols, rows);
-                if (Ranch.RanchHud.Button(new Rect(cell.x, cell.y, cell.width, cell.height * 0.75f), GUIContent.none, GUIStyle.none)) { Sell(it, 1); continue; }
+                if (Ranch.RanchHud.Button(Cards.Picture(cell, "coins", "Sell", u), GUIContent.none, GUIStyle.none)) { Sell(it, 1); continue; }
                 if (Cards.Draw(cell, Ribbons.Icon(it.id), $"{n} {Goods.Name(it, n)}", $"{it.sell} coins each", n > 1 ? $"Sell all  +{it.sell * n}" : $"Sell  +{it.sell}", true, u)) Sell(it, n);
             }
         }
