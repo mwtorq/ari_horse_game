@@ -1148,6 +1148,41 @@ namespace CameraView.EditorTools
                     }
                     finally { SwimShadow.off = false; if (sea != null) sea.Apply(cam, false); }
                 }
+                // Off a dock and back up its ladder (B1677): a plain deck and ladder stand in for the docks' own.
+                if (water)
+                {
+                    float top = swimAt.y + 1.25f;
+                    Quaternion faceOut = Quaternion.Euler(0f, toBarn, 0f);
+                    var dock = new GameObject("Test dock").transform;
+                    dock.SetPositionAndRotation(new Vector3(swimAt.x, top + 0.85f, swimAt.z), faceOut);
+                    var wood = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.45f, 0.36f, 0.27f) };
+                    void Bar(PrimitiveType kind, Vector3 at, Vector3 size, bool solid, float roll = 0f)
+                    {
+                        var g = GameObject.CreatePrimitive(kind);
+                        g.transform.SetParent(dock, false);
+                        g.transform.localPosition = at; g.transform.localScale = size; g.transform.localRotation = Quaternion.Euler(0f, 0f, roll);
+                        g.GetComponent<Renderer>().sharedMaterial = wood;
+                        if (!solid) UnityEngine.Object.DestroyImmediate(g.GetComponent<Collider>());
+                    }
+                    try
+                    {
+                        Bar(PrimitiveType.Cube, new Vector3(0f, -0.1f, -3f), new Vector3(3f, 0.2f, 6f), true);
+                        foreach (float x in new[] { -0.24f, 0.24f }) Bar(PrimitiveType.Cylinder, new Vector3(x, -0.55f, 0.04f), new Vector3(0.05f, 0.95f, 0.05f), false);
+                        for (int k = 0; k < 6; k++) Bar(PrimitiveType.Cylinder, new Vector3(0f, 0.3f - 0.3f * k, 0.04f), new Vector3(0.035f, 0.24f, 0.035f), false, 90f);
+                        Physics.SyncTransforms();
+                        Vector3 ahead = faceOut * Vector3.forward;
+                        player.transform.SetPositionAndRotation(dock.position - ahead * 0.3f, faceOut);
+                        Physics.SyncTransforms();
+                        bool edge = player.WouldDive(0.45f);
+                        player.transform.position = dock.position - ahead * 2.5f; Physics.SyncTransforms();
+                        Debug.Log($"[View] on foot: at the dock's edge a dive {(edge ? "starts" : "does NOT start: FAIL")}, two and a half meters back it {(player.WouldDive(0.45f) ? "starts: FAIL" : "does not")}");
+                        foreach (var (n, out_, y, tip) in new[] { (0, 0.55f, 0.95f, 55f), (1, 1.5f, 1.15f, 88f), (2, 2.8f, 0.35f, 122f), (3, 3.6f, -0.75f, 118f) })
+                            Still("dive" + n, new Vector3(swimAt.x, top + y, swimAt.z) + ahead * out_, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 3f, diving = true, divePitch = tip }, true);
+                        for (int k = 0; k < 5; k++)
+                            Still("climb" + k, new Vector3(swimAt.x, top - 1.1f + k * 0.4f, swimAt.z) + ahead * WalkFigure.LadderStand, toBarn + 180f, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { climbing = true, ladder = dock.position }, true);
+                    }
+                    finally { UnityEngine.Object.DestroyImmediate(dock.gameObject); UnityEngine.Object.DestroyImmediate(wood); }
+                }
                 // Sitting on a bench, on the sofa and at the table.
                 foreach (var (still, kind) in new[] { ("sit", "bench"), ("sit-sofa", "H_sofa"), ("sit-chair", "H_painted_wooden_chair") })
                 foreach (var seat in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.IndexOf(kind, StringComparison.OrdinalIgnoreCase) >= 0 && RanchPlayer.SeatNamed(t.name)

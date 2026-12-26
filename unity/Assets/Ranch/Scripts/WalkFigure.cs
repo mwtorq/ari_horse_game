@@ -25,6 +25,12 @@ namespace Ranch
             public bool surface;
             /// <summary>Rising (over 0) or falling, m/s; only read while airborne.</summary>
             public float rise;
+            /// <summary>In a dive (B1677), and how far the body is tipped: 0 upright, 90 lying, more is head down.</summary>
+            public bool diving;
+            public float divePitch;
+            /// <summary>On a ladder, whose top edge at the deck is `ladder`; the figure faces it.</summary>
+            public bool climbing;
+            public Vector3 ladder;
             /// <summary>Meters from the camera's focus to the camera: right up against the figure it is not drawn.</summary>
             public float camera;
             public Vector3 seat;           // where the hips go, on the seat's top
@@ -43,7 +49,7 @@ namespace Ranch
         Vector3 crown;               // the way out of the top of the head, in the head's own axes
         Transform thighL, thighR, calfL, calfR, footL, footR, armL, armR, foreL, foreR, handL, handR;
         Renderer[] rends;
-        float pace, footY, air, land, swim, under, stroke, seated, holdL, holdR;
+        float pace, footY, air, land, swim, under, plunge, climb, stroke, seated, holdL, holdR;
         bool footFresh = true, wasAir;
         readonly Vector3[] acrossL = new Vector3[3], acrossR = new Vector3[3];      // straight across each thigh, shin and foot, in the bone's own axes; zero when not known
 
@@ -389,7 +395,7 @@ namespace Ranch
         {
             Quaternion face = Quaternion.Euler(0f, d.yaw, 0f);
             float y = d.feet.y;
-            if (!d.airborne && !d.swimming && !d.sitting)
+            if (!d.airborne && !d.swimming && !d.sitting && !d.diving && !d.climbing)
             {
                 // Feet on the floor itself: the walking capsule rides a few centimeters over it, more on a slope.
                 int n = Physics.RaycastNonAlloc(d.feet + Vector3.up * 0.6f, Vector3.down, below, 1.0f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
@@ -415,7 +421,7 @@ namespace Ranch
                 if (!near && !d.sitting) seated = 0f;
             }
             if (d.sitting) { seatAt = d.seat; seatFloor = d.floor; }
-            if (fresh || d.airborne || d.swimming) shift = 0f;
+            if (fresh || d.airborne || d.swimming || d.diving) shift = 0f;
             shift = Mathf.MoveTowards(shift, 0f, dt * 2.2f);
             float k = Mathf.SmoothStep(0f, 1f, shift);
             baseAt = Vector3.Lerp(at, shiftFrom, k);
@@ -433,6 +439,8 @@ namespace Ranch
             land = Mathf.MoveTowards(land, 0f, dt * 3.6f);
             swim = Mathf.MoveTowards(swim, d.swimming ? 1f : 0f, dt * 2.5f);
             seated = Mathf.MoveTowards(seated, d.sitting ? 1f : 0f, dt * 3.2f);
+            plunge = Mathf.MoveTowards(plunge, d.diving ? 1f : 0f, dt * (d.diving ? 4f : 2.5f));
+            climb = Mathf.MoveTowards(climb, d.climbing ? 1f : 0f, dt * 3f);
             Apply(d, dt);
         }
 
@@ -445,9 +453,10 @@ namespace Ranch
             fig.gameObject.SetActive(true);
             Place(d, 0f);
             air = d.airborne ? 1f : 0f; swim = d.swimming ? 1f : 0f; under = d.surface ? 0f : 1f; seated = d.sitting ? 1f : 0f; land = 0f; stroke = strokeAt;
+            plunge = d.diving ? 1f : 0f; climb = d.climbing ? 1f : 0f;
             holdL = d.holdL ? 1f : 0f; holdR = d.holdR ? 1f : 0f;
             // A clip sampled in the editor carries its own travel; in the game the figure stays over its feet.
-            if (ready && !d.sitting && !d.swimming) fig.position += Vector3.ProjectOnPlane(d.feet - hips.position, Vector3.up);
+            if (ready && !d.sitting && !d.swimming && !d.diving && !d.climbing) fig.position += Vector3.ProjectOnPlane(d.feet - hips.position, Vector3.up);
             if (ready) Apply(d, 0f);
             Draw(d.camera > 0.62f);
         }
@@ -456,7 +465,15 @@ namespace Ranch
         {
             Vector3 right = fig.right, fwd = fig.forward;
             if (seated > 0.001f && !d.swimming) Sit(d);
-            if (swim > 0.001f) { Swim(d, dt); Shade(); return; }
+            if (swim > 0.001f || plunge > 0.001f || climb > 0.001f)
+            {
+                if (swim > 0.001f) Swim(d, dt);
+                else { Straighten(thighL, calfL, footL, acrossL, 1f); Straighten(thighR, calfR, footR, acrossR, 1f); }
+                if (plunge > 0.001f) Plunge(d);
+                if (climb > 0.001f) Climb(d);
+                if (swim > 0.001f) Shade(); else shadow.Stop();
+                return;
+            }
             shadow.Stop();
             if (!d.sitting)
             {
@@ -631,6 +648,70 @@ namespace Ranch
                 Paddle(left, Vector3.Slerp(Vector3.Slerp(front * 0.5f - up, front - up, go).normalized, -outward, dash).normalized, w);
             }
         }
+
+        /// <summary>A dive (B1677): the body long and straight about the chest, arms stretched ahead with the head between them,
+        /// legs together and toes pointed.</summary>
+        void Plunge(in Doing d)
+        {
+            float w = Mathf.SmoothStep(0f, 1f, plunge);
+            if (d.diving) diveTip = d.divePitch;
+            Vector3 chest = baseAt + Vector3.up * 1.2f;
+            Quaternion lie = Quaternion.Slerp(fig.rotation, baseRot * Quaternion.Euler(diveTip, 0f, 0f), w);
+            fig.SetPositionAndRotation(chest - lie * Vector3.up * 1.2f, lie);
+            Vector3 up = lie * Vector3.up, front = lie * Vector3.forward, right = lie * Vector3.right;
+            if (spine != null && neck != null) Bend(spine, -Vector3.SignedAngle(up, Vector3.ProjectOnPlane(neck.position - hips.position, right), right) * w, right);
+            if (head != null && crown != Vector3.zero) Bend(head, -Vector3.SignedAngle(up, Vector3.ProjectOnPlane(head.rotation * crown, right), right) * 0.7f * w, right);
+            for (int k = 0; k < 2; k++)
+            {
+                bool left = k == 0;
+                Vector3 outward = left ? -right : right;
+                Transform thigh = left ? thighL : thighR, calf = left ? calfL : calfR, foot = left ? footL : footR, toes = left ? toesL : toesR;
+                Aim(thigh, calf.position, -up + front * 0.05f, w);
+                Aim(calf, foot.position, -up - front * 0.04f - outward * 0.03f, w);
+                if (toes != null) Aim(foot, toes.position, -up + front * 0.3f, w);
+                Transform arm = left ? armL : armR, fore = left ? foreL : foreR, hand = left ? handL : handR;
+                Aim(arm, fore.position, up + front * 0.22f - outward * 0.12f, w);
+                Aim(fore, hand.position, up + front * 0.12f - outward * 0.42f, w);
+                Paddle(left, front, w);
+            }
+        }
+
+        float diveTip;
+
+        /// <summary>How far out from a ladder's rungs the climber stands.</summary>
+        public const float LadderStand = 0.36f;
+
+        /// <summary>Up a ladder hand over hand (B1677): each hand and the other side's foot stay on a rung while the body rises
+        /// past, then reach for the next but one. Rungs are 0.3 m apart, the top one 0.3 m over the deck.</summary>
+        void Climb(in Doing d)
+        {
+            float w = Mathf.SmoothStep(0f, 1f, climb);
+            if (d.climbing) rungs = d.ladder;
+            Vector3 right = baseRot * Vector3.right, fwd = baseRot * Vector3.forward, plane = rungs - fwd * 0.04f;
+            float risen = baseAt.y - rungs.y;
+            if (spine != null) Bend(spine, 7f * w, right);
+            for (int k = 0; k < 2; k++)
+            {
+                bool left = k == 0;
+                Vector3 outward = left ? -right : right;
+                float Rung(float reach, bool first, out float moving)
+                {
+                    float s = (risen + reach) / 0.6f + (first ? 0f : 0.5f), i = Mathf.Floor(s);
+                    float go = Mathf.Clamp01((s - i - 0.55f) / 0.45f);
+                    moving = Mathf.Sin(go * Mathf.PI);
+                    return (i + Mathf.SmoothStep(0f, 1f, go)) * 0.6f - (first ? 0f : 0.3f) - 0.6f;
+                }
+                float y = Mathf.Min(0f, Rung(1.2f, !left, out float step));
+                Transform thigh = left ? thighL : thighR, calf = left ? calfL : calfR, foot = left ? footL : footR;
+                Vector3 sole = plane + outward * 0.11f - fwd * (0.12f + 0.1f * step) + Vector3.up * (y + Mathf.Max(0.08f, ankleUp));
+                Limb(thigh, calf, foot, Vector3.Lerp(foot.position, sole, w), fwd + outward * 0.3f);
+                foot.rotation = Quaternion.Slerp(foot.rotation, fig.rotation * (left ? levelL : levelR), w);
+                float grip = Mathf.Min(0.3f, Rung(2.05f, left, out step));
+                Hold(left, plane + outward * 0.17f - fwd * (0.09f * step) + Vector3.up * grip, w * Mathf.InverseLerp(0.45f, 0.7f, grip - risen), false);
+            }
+        }
+
+        Vector3 rungs;
 
         static readonly SwimShadow shadow = new SwimShadow();      // one player, one shadow
 
