@@ -889,6 +889,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1524):** "If you buy scuba gear, you can go deep underwater and find seaweed and other items", "Collect those items" and "Different gems than the gem mine": the scuba set dives to the sea bed, where finds can be collected and sold;
   sea gems (pearl, black pearl, aquamarine, sea opal) are their own kinds and never found in the gem mine.
   The six sites, their finds and prices are the thread's choice, user may change.
+- **Dec 25, 9:10 PM:** Things can be bought at every mall shop, and each sells goods that fit it, such as special horse items at the saddlery (B1568).
+- **Dec 25, 9:09 PM:** No two mall shops share a layout, and their signs can be read from every angle (B1566, B1567).
 
 ## 13. Rider, character creator and clothes
 
