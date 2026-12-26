@@ -1676,17 +1676,21 @@ def forecourt(m, w, y, lamps=True, benches=2, planters=4, mat="c_pave"):
             m.box("t_iron", (x + sx, y - 7.05, 0.22), (0.06, 0.45, 0.44))
 
 
+def cornice_ring(m, mat, cx, cy, zc, W, D, hz, t=0.8):
+    """A stone course round the outside of a building, W x D over all, made of strips t deep (B1634: a solid slab at this
+    height hangs under the ceiling of the hall inside and hides its lights)."""
+    for e in (-1, 1):
+        m.box(mat, (cx, cy + e * (D - t) / 2, zc), (W, t, hz))
+        m.box(mat, (cx + e * (W - t) / 2, cy, zc), (t, D - 2 * t, hz))
+
+
 def tower_base(m, W, D, H, doors, stone="t_ashlar", metal="t_steel", sign="", board="t_blue", ink="t_white", depth=3.0, grounds=0.0):
     """The street floors of a tower with a lobby (B1559: they were blank dark walls round a flat blue sheet): stone
     corner piers and pilasters, framed glazing over the glass wall, tall side windows, a cornice, a metal canopy with
     the tower's name on it and lights under it, and, with grounds metres of room in front, a planted forecourt."""
     yf = -D / 2
-    # the cornice, over the edge of the floor above: strips round the outside (B1634: solid slabs here hung under the
-    # lobby's ceiling and hid its lit panels and beams)
-    for zc, hz, o in ((H - 0.3, 0.75, 0.35), (H - 0.82, 0.18, 0.15)):
-        for e in (-1, 1):
-            m.box(stone, (0, e * (D / 2 + o - 0.4), zc), (W + 2 * o, 0.8, hz))
-            m.box(stone, (e * (W / 2 + o - 0.4), 0, zc), (0.8, D + 2 * o - 1.6, hz))
+    cornice_ring(m, stone, 0, 0, H - 0.3, W + 0.7, D + 0.7, 0.75)            # the cornice, over the edge of the floor above
+    cornice_ring(m, stone, 0, 0, H - 0.82, W + 0.3, D + 0.3, 0.18)
     top = H - 0.92
     dr = sorted(doors)
     # front piers: the corners, and the middle of each stretch between doors
@@ -5004,8 +5008,8 @@ def apartment_towers(m):
                                   T=0.4, cx=x, top=0.4, door_frame="t_iron",
                                   lamps=[(x, -5.0, 3.6), (x + 4.5, 6.0, 3.4)])
         m.box(fac, (x, 0, 4.8 + (H - 4.8) / 2), (w, d, H - 4.8))
-        m.box("t_ashlar", (x, 0, 4.6), (w + 0.5, d + 0.5, 0.56))
-        m.box("t_ashlar", (x, 0, 4.22), (w + 0.2, d + 0.2, 0.14))
+        cornice_ring(m, "t_ashlar", x, 0, 4.6, w + 0.5, d + 0.5, 0.56, t=0.65)
+        cornice_ring(m, "t_ashlar", x, 0, 4.22, w + 0.2, d + 0.2, 0.14, t=0.5)
         for e in (-1, 1):                                                 # a front window each side of the door, and down the sides
             windows(m, 'y', -d / 2, x + e * 5.4 - 2.6, x + e * 5.4 + 2.6, 1.0, 3.9, 2, 1, 1.9, 2.0)
             windows(m, 'x', x + e * w / 2, -d / 2 + 0.8, d / 2 - 0.8, 1.0, 3.9, 6, 1, 1.9, 2.0, out=e)
@@ -9597,7 +9601,7 @@ def fire_outside(m):
     for x in (-9.2, 9.2):
         windows(m, 'y', yf, x - 3.4, x + 3.4, 6.6, 9.1, 2, 1, 2.0, 1.7)
     m.box("t_ashlar", (0, 3, 10.0), (30.7, 20.7, 0.7))                     # cornice, then a stepped gable with the badge
-    m.box("t_ashlar", (0, 3, 9.55), (30.3, 20.3, 0.34))
+    cornice_ring(m, "t_ashlar", 0, 3, 9.55, 30.3, 20.3, 0.34, t=0.64)
     m.box("t_brick", (0, yf + 0.3, 11.0), (11.0, 0.6, 1.4))
     m.box("t_ashlar", (0, yf + 0.3, 11.78), (11.3, 0.8, 0.18))
     m.box("t_brick", (0, yf + 0.3, 12.5), (5.6, 0.6, 1.4))
