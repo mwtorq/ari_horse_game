@@ -218,6 +218,21 @@ namespace Backlog.EditorTools
                     sea.Apply(cam, true);
                     render(cam, Path.Combine(dir, "mer-horse-swim.png"));
                     sea.Apply(cam, false);
+                    // The top and bottom of a full-speed tail beat, as MerFlukeSway swings it (B1316).
+                    foreach (var fluke in m.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (fluke.name != "MerFluke") continue;
+                        Quaternion rest = fluke.localRotation;
+                        foreach (var (label, beat) in new[] { ("up", -20f), ("down", 20f) })
+                        {
+                            fluke.localRotation = rest * Quaternion.Euler(beat, 6f, 0f);
+                            sea.Apply(cam, true);
+                            render(cam, Path.Combine(dir, $"mer-horse-swim-tail-{label}.png"));
+                            sea.Apply(cam, false);
+                        }
+                        fluke.localRotation = rest;
+                        break;
+                    }
                 }
                 // The three for sale in their stalls at the Kelp Stables (B1537).
                 if (Backlog.MerHorses.StableSpots(out var stalls, out float yaw))
