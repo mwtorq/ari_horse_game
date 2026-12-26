@@ -170,15 +170,15 @@
    "base": "Economy/Art/Textures/dive_reef_diff.jpg",
    "normal": "Economy/Art/Textures/dive_reef_nor.jpg",
    "color": [
-    0.62,
-    0.4,
-    0.66
+    0.56,
+    0.47,
+    0.5
    ],
    "smoothness": 0.12,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
-   "emission": 0.12
+   "emission": 0.08
   },
   {
    "name": "dive_reef_rose",
@@ -200,15 +200,15 @@
    "base": "Economy/Art/Textures/dive_weed_diff.jpg",
    "normal": "",
    "color": [
-    1.25,
-    1.05,
-    0.62
+    1.45,
+    0.92,
+    0.42
    ],
    "smoothness": 0.3,
    "metallic": 0.0,
    "cull": "off",
    "alphaClip": 0.0,
-   "emission": 0.06
+   "emission": 0.05
   },
   {
    "name": "dive_stipe",

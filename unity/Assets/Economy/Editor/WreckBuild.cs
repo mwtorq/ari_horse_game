@@ -56,7 +56,7 @@ namespace Economy.EditorTools
                 if (!Physics.Raycast(at + Vector3.up * 0.3f, Vector3.down, out RaycastHit floor, 2f, ~0, QueryTriggerInteraction.Ignore) || Mathf.Abs(floor.point.y - at.y) > 0.08f)
                 {
                     off++;
-                    Debug.LogWarning($"[Economy] ship find {f.item} is off its floor at {f.at[0]:F1}, {f.at[1]:F1}, {f.at[2]:F1}");
+                    Debug.LogWarning($"[Economy] ship find {f.item} is off its floor at {f.at[0]:F1}, {f.at[1]:F1}, {f.at[2]:F1} ({(floor.collider != null ? floor.collider.name + " " + (floor.point.y - at.y).ToString("F2") : "nothing")} under it)");
                 }
                 var go = Set(f, f.model, $"Gather {f.item} {id}");
                 var spot = go.AddComponent<GatherSpot>();
@@ -86,7 +86,7 @@ namespace Economy.EditorTools
                 var lamp = go.AddComponent<Light>();
                 lamp.type = LightType.Point;
                 lamp.color = new Color(0.72f, 0.98f, 0.90f);
-                lamp.intensity = 3.2f;
+                lamp.intensity = 3.0f;
                 lamp.range = l.range * 1.4f;
                 lamp.shadows = LightShadows.None;
                 lamp.renderMode = LightRenderMode.ForcePixel;
@@ -125,13 +125,24 @@ namespace Economy.EditorTools
             Shot("deck", 0.2f, 4.9f, 1.4f, 8f, 3.9f, -0.2f);
             Shot("hold", -0.2f, 1.8f, 1.3f, 9f, 0.8f, -0.6f);
             Shot("cabin", 8.0f, 4.4f, 0.1f, 12.4f, 3.2f, 0.3f);
-            Shot("bowstore", -14.0f, 4.5f, -2.0f, -17.4f, 3.0f, -2.6f);
+            Shot("bowstore", -11.45f, 3.8f, -1.9f, -13.6f, 2.45f, -2.35f);
             var done = new HashSet<string>();
             foreach (var s in root.GetComponentsInChildren<GatherSpot>(true))
             {
                 if (!done.Add(s.item)) continue;
                 float k = s.item.Contains("chest") || s.item == "salvage" ? 1.6f : 0.8f;
-                Vector3 at = s.transform.position, eye = at + (s.transform.forward + s.transform.right * 0.4f) * k + Vector3.up * k * 0.75f;
+                Vector3 at = s.transform.position, eye = at;
+                // from the front if nothing is in the way, else the first side with a clear view
+                for (int side = 0; side < 8; side++)
+                {
+                    int turn = side % 2 == 0 ? side / 2 : -(side + 1) / 2;
+                    Vector3 way = Quaternion.AngleAxis(turn * 45f, s.transform.up) * (s.transform.forward + s.transform.right * 0.4f);
+                    Vector3 from = at + Vector3.up * 0.2f, to = at + way * k + Vector3.up * k * 0.75f;
+                    if (side == 0) eye = to;
+                    if (Physics.Linecast(to, from + (to - from) * 0.4f) || Physics.Linecast(from + (to - from) * 0.4f, to) || Physics.CheckSphere(to, 0.15f)) continue;
+                    eye = to;
+                    break;
+                }
                 under("dive-loot-" + s.item, eye, at + Vector3.up * 0.12f * k);
             }
         }

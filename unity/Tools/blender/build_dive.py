@@ -177,9 +177,9 @@ def materials():
     spec("dive_opal", "dive_opal_diff", smooth=0.9, emit=0.12)
     spec("dive_redcoral", "dive_redcoral_diff", smooth=0.3, emit=0.45)              # blue water swallows red, so it glows a little
     spec("dive_reef_ochre", "dive_reef_diff", "dive_reef_nor", (0.86, 0.62, 0.32), 0.12, emit=0.10)
-    spec("dive_reef_violet", "dive_reef_diff", "dive_reef_nor", (0.62, 0.40, 0.66), 0.12, emit=0.12)
+    spec("dive_reef_violet", "dive_reef_diff", "dive_reef_nor", (0.56, 0.47, 0.50), 0.12, emit=0.08)
     spec("dive_reef_rose", "dive_reef_diff", "dive_reef_nor", (0.92, 0.45, 0.42), 0.12, emit=0.18)
-    spec("dive_kelp", "dive_weed_diff", color=(1.25, 1.05, 0.62), smooth=0.3, cull="off", emit=0.06)
+    spec("dive_kelp", "dive_weed_diff", color=(1.45, 0.92, 0.42), smooth=0.3, cull="off", emit=0.05)
     spec("dive_stipe", color=(0.30, 0.27, 0.10), smooth=0.3)
     spec("dive_dollar", "dive_dollar_diff", smooth=0.1)
     spec("dive_gold", "dive_gold_diff", "dive_gold_nor", smooth=0.6, metal=0.8)

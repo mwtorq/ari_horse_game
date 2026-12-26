@@ -96,12 +96,12 @@ namespace Economy.EditorTools
 
                 // Reef groups: a big boulder with smaller ones, coral and kelp round it, so it reads as a reef and not as
                 // things scattered evenly.
-                for (int g = 0; g < 6; g++)
+                for (int g = 0; g < 9; g++)
                 {
                     if (!Find(7f, 30f, 4.2f, out Vector3 mid)) continue;
                     float big = 1.7f + 1.6f * (float)rng.NextDouble();
                     if (DiveProp(g % 2 == 0 ? "MerBoulder1" : "MerBoulder2", mid - Vector3.up * 0.25f, (float)rng.NextDouble() * 360f, big, root, true)) props++;
-                    int round = 5 + rng.Next(3);
+                    int round = 7 + rng.Next(4);
                     for (int k = 0; k < round; k++)
                     {
                         double a = (k + rng.NextDouble() * 0.6) * Math.PI * 2 / round;
@@ -227,6 +227,9 @@ namespace Economy.EditorTools
                 foreach (var s in site.GetComponentsInChildren<GatherSpot>(true))
                 {
                     float d = Mathf.Abs((s.transform.position - c).magnitude - 14f) + (s.item == "seaweed" ? 0f : 4f);
+                    Vector3 stand = s.transform.position + Vector3.Scale(s.transform.position - c, new Vector3(1f, 0f, 1f)).normalized * 3f;
+                    foreach (Transform prop in site.transform)       // no kelp right in front of the lens
+                        if (prop.name.StartsWith("DiveKelp") && Vector3.Scale(prop.position - stand, new Vector3(1f, 0f, 1f)).magnitude < 4f) { d += 20f; break; }
                     if (d < best) { best = d; front = s; }
                 }
                 if (front == null) continue;

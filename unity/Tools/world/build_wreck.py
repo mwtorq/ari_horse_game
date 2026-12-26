@@ -95,16 +95,16 @@ def textures():
     r = np.random.default_rng(6)
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
     shells = np.zeros((n, n), np.float32)
-    for _ in range(420):
+    for _ in range(2600):
         cx, cy = r.random(2) * n
         if spots[int(cy), int(cx)] < 0.50:
             continue
-        rad = r.uniform(4, 11)
+        rad = r.uniform(1.6, 5.0) * (0.7 + 0.6 * spots[int(cy), int(cx)])
         x0, x1, y0, y1 = int(max(0, cx - 14)), int(min(n, cx + 14)), int(max(0, cy - 14)), int(min(n, cy + 14))
         d = np.hypot(xx[y0:y1, x0:x1] - cx, yy[y0:y1, x0:x1] - cy) / rad
-        ring = np.clip((1 - d) * 5, 0, 1) * np.where(d < 0.34, 0.12, 0.55 + 0.4 * d)
+        ring = np.clip((1 - d) * 5, 0, 1) * np.where(d < 0.30, 0.30, 0.40 + 0.30 * d) * r.uniform(0.5, 1.0)
         shells[y0:y1, x0:x1] = np.maximum(shells[y0:y1, x0:x1], ring)
-    save(TOWN_TEX, "wreck_weed_diff", mix(weed, (0.80, 0.77, 0.68), np.clip(shells, 0, 0.95)))
+    save(TOWN_TEX, "wreck_weed_diff", mix(weed, (0.66, 0.65, 0.56), np.clip(shells, 0, 0.95)))
     n = 512
     f, g = field(n, 5, 11), field(n, 60, 12, 2)
     weave = 0.93 + 0.07 * np.sin(np.arange(n) / n * TAU * 96)[None, :] * np.sin(np.arange(n) / n * TAU * 96)[:, None]
@@ -121,7 +121,7 @@ def textures():
     x, y = u - 0.32, v - 0.62
     cross = (np.minimum(abs(x - y), abs(x + y)) < 0.009) & (np.maximum(abs(x), abs(y)) < 0.045)
     sheet[cross] = (0.60, 0.08, 0.05)
-    save(TOWN_TEX, "wreck_chart_diff", sheet)
+    save(TOWN_TEX, "wreck_chart_diff", sheet * 0.50)                          # a lantern hangs right over it
     # blue and white china, and a bolt of figured silk
     n = 256
     u, v = np.meshgrid((np.arange(n) + 0.5) / n * 2 - 1, (np.arange(n) + 0.5) / n * 2 - 1)
@@ -156,6 +156,14 @@ def material(name, base="", color=(1, 1, 1), smooth=0.1, metal=0.0, emit=0.0):
         x.inputs[0].default_value, x.inputs[7].default_value = 1, (*color, 1)
         m.node_tree.links.new(t.outputs[0], x.inputs[6])
         m.node_tree.links.new(x.outputs[2], b.inputs["Base Color"])
+    # the back of a face is see-through here as it is in the game, so a face turned the wrong way shows in the preview
+    nt = m.node_tree
+    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+    mix_, clear, geo = nt.nodes.new("ShaderNodeMixShader"), nt.nodes.new("ShaderNodeBsdfTransparent"), nt.nodes.new("ShaderNodeNewGeometry")
+    nt.links.new(geo.outputs["Backfacing"], mix_.inputs[0])
+    nt.links.new(b.outputs[0], mix_.inputs[1])
+    nt.links.new(clear.outputs[0], mix_.inputs[2])
+    nt.links.new(mix_.outputs[0], out.inputs["Surface"])
     MATS[name] = m
 
 
@@ -183,10 +191,10 @@ def materials():
     loot_material("wreck_iron", t + "wreck_rust_diff.jpg", "", (0.8, 0.8, 0.8), 0.35, 0.4)
     loot_material("wreck_gold", e + "dive_gold_diff.jpg", e + "dive_gold_nor.jpg", smooth=0.6, metal=0.8)
     loot_material("wreck_brass", "", "", (0.72, 0.52, 0.22), 0.62, 0.8)
-    loot_material("wreck_ruby", "", "", (0.72, 0.03, 0.08), 0.95, 0.0, 0.25)
-    loot_material("wreck_emerald", "", "", (0.03, 0.52, 0.22), 0.95, 0.0, 0.25)
-    loot_material("wreck_sapphire", "", "", (0.05, 0.16, 0.72), 0.95, 0.0, 0.25)
-    loot_material("wreck_diamond", "", "", (0.86, 0.95, 1.0), 0.97, 0.0, 0.3)
+    loot_material("wreck_ruby", "", "", (0.42, 0.012, 0.035), 0.95, 0.15, 0.06)
+    loot_material("wreck_emerald", "", "", (0.012, 0.27, 0.11), 0.95, 0.15, 0.06)
+    loot_material("wreck_sapphire", "", "", (0.02, 0.07, 0.36), 0.95, 0.15, 0.06)
+    loot_material("wreck_diamond", "", "", (0.50, 0.58, 0.62), 0.97, 0.25, 0.04)
     loot_material("wreck_china", e + "wreck_china_diff.jpg", "", smooth=0.8)
     loot_material("wreck_silk", e + "wreck_silk_diff.jpg", "", smooth=0.45)
     loot_material("wreck_leather", "", "", (0.26, 0.12, 0.06), 0.3)
@@ -206,8 +214,11 @@ class Part:
         self.name, self.bm, self.mats = name, bmesh.new(), []
         self.uv = self.bm.loops.layers.uv.new("UVMap")
         self.M = Matrix()
+        self.sure = set()                                   # faces whose front side is already right
 
-    def face(self, pts, uvs, mat, smooth=False):
+    def face(self, pts, uvs, mat, smooth=False, out=None, keep=False):
+        """out: a point this face looks away from. keep: the corners are already in order. Single faces with corners of
+        their own need one of them: recalc_face_normals can only guess at those, and the game draws one side only."""
         if mat not in self.mats:
             self.mats.append(mat)
         try:
@@ -217,6 +228,12 @@ class Part:
         f.material_index, f.smooth = self.mats.index(mat), smooth
         for l, t in zip(f.loops, uvs):
             l[self.uv].uv = t
+        if out is not None:
+            f.normal_update()
+            if f.normal.dot(f.calc_center_median() - Vector(out)) < 0:
+                f.normal_flip()
+        if keep or out is not None:
+            self.sure.add(f)
 
     def slab(self, stations, mat, scale=2.2):
         """A board through stations of four corners (outer low, outer high, inner high, inner low), shut at both ends."""
@@ -225,15 +242,16 @@ class Part:
         S = [[Vector(c) for c in s] for s in stations]
         thin = (row[0], row[0] + 0.012)
         for a, b in zip(S, S[1:]):
+            mid = sum(a + b, Vector()) / 8
             w = u + ((b[0] + b[2] - a[0] - a[2]) / 2).length / scale
             for i in range(4):
                 j = (i + 1) % 4
                 v = row if i in (0, 2) else thin
-                self.face((a[i], b[i], b[j], a[j]), ((u, v[0]), (w, v[0]), (w, v[1]), (u, v[1])), mat)
+                self.face((a[i], b[i], b[j], a[j]), ((u, v[0]), (w, v[0]), (w, v[1]), (u, v[1])), mat, out=mid)
             u = w
-        for s, flip in ((S[0], False), (S[-1], True)):
+        for s, flip, mid in ((S[0], False, S[1]), (S[-1], True, S[-2])):
             q = [(0, row[0]), (0, row[0] + 0.03), (0.03, row[0] + 0.03), (0.03, row[0])]
-            self.face(s[::-1] if flip else s, q, mat)
+            self.face(s[::-1] if flip else s, q, mat, out=sum(mid, Vector()) / 4)
 
     def beam(self, a, b, w, t=None, mat="w_wood", up=(0, 0, 1)):
         a, b = Vector(a), Vector(b)
@@ -274,7 +292,7 @@ class Part:
             for R in (rings[0], rings[-1]):
                 self.face(R, [(0.5 + 0.05 * math.cos(k * TAU / sides), row[0] + 0.05 + 0.04 * math.sin(k * TAU / sides)) for k in range(sides)], mat)
 
-    def lathe(self, at, prof, mat, sides=16, axis=(0, 0, 1), face_uv=False, smooth=True):
+    def lathe(self, at, prof, mat, sides=16, axis=(0, 0, 1), face_uv=False, smooth=True, tile=1.0):
         """A turned shape: prof is (height, radius) along axis from at."""
         q = Vector((0, 0, 1)).rotation_difference(Vector(axis).normalized())
         at = Vector(at)
@@ -285,14 +303,14 @@ class Part:
             h, r = prof[i]
             if face_uv:
                 return 0.5 + 0.49 * r / big * math.cos(k * TAU / sides), 0.5 + 0.49 * r / big * math.sin(k * TAU / sides)
-            return h * 0.6, k / sides * 2 * math.pi * big * 0.5
+            return h * 0.6 * tile, k / sides * 2 * math.pi * big * 0.5 * tile
         for i in range(len(prof) - 1):
             for k in range(sides):
                 j = (k + 1) % sides
                 self.face((rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k]), (uvat(i, k), uvat(i, k + 1), uvat(i + 1, k + 1), uvat(i + 1, k)), mat, smooth)
 
     def finish(self):
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        bmesh.ops.recalc_face_normals(self.bm, faces=[f for f in self.bm.faces if f not in self.sure])
         self.bm.transform(self.M)
         me = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(me)
@@ -610,7 +628,7 @@ def sail(p, a, b, drop, belly, seed, d=(1, 0, 0)):
                 if j > 1 and noise.noise(c) > 0.30 - 0.12 * j / nv:              # holes, more toward the foot
                     continue
                 k = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
-                p.face([V[q] for q in (k if side else k[::-1])], [(q[0] / nu * 1.6, q[1] / nv * 1.2) for q in (k if side else k[::-1])], "w_canvas", True)
+                p.face([V[q] for q in (k if side else k[::-1])], [(q[0] / nu * 1.6, q[1] / nv * 1.2) for q in (k if side else k[::-1])], "w_canvas", True, out=V[k[0]].co - o * 100)
 
 
 def window(p, c, w, h, right, light="m_glow"):
@@ -673,8 +691,8 @@ def anchor(p, at, yaw, lean):
         t = Vector((math.cos(a) * s, 0, math.sin(a) * s))
         v = [c + t * 0.26, c + Vector((0, 0.19, 0)) - t * 0.10, c - t * 0.16, c - Vector((0, 0.19, 0)) - t * 0.10]
         o = Vector((-math.sin(a), 0, math.cos(a))) * 0.03
-        p.face([R @ (x + o) for x in v], [(0, 0), (0.3, 0), (0.3, 0.3), (0, 0.3)], "w_rust")
-        p.face([R @ (x - o) for x in v[::-1]], [(0, 0), (0.3, 0), (0.3, 0.3), (0, 0.3)], "w_rust")
+        p.face([R @ (x + o) for x in v], [(0, 0), (0.3, 0), (0.3, 0.3), (0, 0.3)], "w_rust", out=R @ c)
+        p.face([R @ (x - o) for x in v[::-1]], [(0, 0), (0.3, 0), (0.3, 0.3), (0, 0.3)], "w_rust", out=R @ c)
     p.beam(q(0, -0.95, 2.0), q(0, 0.95, 2.0), 0.15, 0.17, "w_weed", up=R.to_3x3() @ Vector((0, 0, 1)))
     p.tube([q(0, math.cos(k * TAU / 14) * 0.13, 2.32 + math.sin(k * TAU / 14) * 0.13) for k in range(15)], 0.024, "w_rust", 6, caps=False)
     return q(0, 0, 2.45)
@@ -825,7 +843,7 @@ def stern():
     p.box((-10.6, -1.15, DECK + 0.77), (1.9, 1.1, 0.07), "w_dark")
     q = Matrix.Rotation(0.12, 3, 'Z')
     P = [Vector((-10.6, -1.15, DECK + 0.815)) + q @ Vector((a, b, 0)) for a, b in ((-0.62, -0.42), (0.62, -0.42), (0.62, 0.42), (-0.62, 0.42))]
-    p.face(P, ((0, 0), (1, 0), (1, 1), (0, 1)), "w_chart")
+    p.face(P, ((0, 0), (1, 0), (1, 1), (0, 1)), "w_chart", keep=True)
     p.lathe((-10.0, -0.78, DECK + 0.81), [(0, 0.09), (0.02, 0.09), (0.03, 0.03), (0.16, 0.022), (0.18, 0.045), (0.22, 0.04), (0.22, 0)], "w_gilt", 10)
     y = width(-10.6, DECK + 0.3) - 0.62
     p.box((-10.7, y, DECK + 0.26), (2.1, 0.95, 0.10), "w_wood")
@@ -966,7 +984,7 @@ def bow():
     find(p, "chest", "WreckChestFull", (11.6, -0.35, DECK), 90, after="WreckChestEmpty", coins=50, gems=1)
     find(p, "coinpile", "DiveCoins", (7.0, 1.2, HOLD), 0, coins=15)
     find(p, "gempile", "WreckGems", (10.0, 0.1, FORE), 0, gems=1)
-    find(p, "brass", "WreckBrass", (8.2, -1.5, DECK), 60, amount=2)
+    find(p, "brass", "WreckBrass", (8.4, -0.7, DECK), 60, amount=2)
     find(p, "china", "WreckChina", (8.7, -0.5, HOLD), 200, amount=2)
     for at, s in (((4.7, 1.5, DECK), 1.0), ((11.8, 0.9, FORE), 0.8), ((8.1, 1.6, DECK), 0.7)):
         dress(p, "Coral", at, s)
@@ -1046,11 +1064,11 @@ def gem(p, at, r, mat, yaw, tilt):
     n = 8
     prof = ((0.0, 0.34 * r), (0.56 * r, 0.34 * r), (r, 0.10 * r), (r, 0.04 * r), (0.02 * r, -0.62 * r))
     rings = [[Vector(at) + q @ Vector((math.cos((k + (0.5 if i == 1 else 0)) * TAU / n) * rr, math.sin((k + (0.5 if i == 1 else 0)) * TAU / n) * rr, h)) for k in range(n)] for i, (rr, h) in enumerate(prof)]
-    p.face(rings[1], [(0.5, 0.5)] * n, mat)
+    p.face(rings[1], [(0.5, 0.5)] * n, mat, out=at)
     for a, b in zip(rings[1:], rings[2:]):
         for k in range(n):
             j = (k + 1) % n
-            p.face((a[k], a[j], b[j], b[k]), [(0.5, 0.5)] * 4, mat)
+            p.face((a[k], a[j], b[j], b[k]), [(0.5, 0.5)] * 4, mat, out=at)
 
 
 def coin(p, at, q, r=0.036):
@@ -1079,13 +1097,13 @@ def chest(kind):
         p.slab([c(-W / 2), c(W / 2)], "wreck_chest")
     for s in (-1, 1):
         x = s * (W / 2 - 0.02)
-        p.face([lid @ Vector((x, *q)) for q in arc], [(q[0] + 0.5, 0.9 + 0.2 * q[1]) for q in arc], "wreck_chest")
-        p.face([lid @ Vector((x - s * 0.03, *q)) for q in inn[::-1]], [(q[0] + 0.5, 0.9 + 0.2 * q[1]) for q in inn[::-1]], "wreck_chest")
+        p.face([lid @ Vector((x, *q)) for q in arc], [(q[0] + 0.5, 0.9 + 0.2 * q[1]) for q in arc], "wreck_chest", out=lid @ Vector((0, 0, 0.1)))
+        p.face([lid @ Vector((x - s * 0.03, *q)) for q in inn[::-1]], [(q[0] + 0.5, 0.9 + 0.2 * q[1]) for q in inn[::-1]], "wreck_chest", out=lid @ Vector((x * 2, 0, 0.1)))
     for x in (-0.30, 0.30, -W / 2 + 0.03, W / 2 - 0.03):               # iron bands
         out = [(y * 1.03, 0.02 + (z - 0.02) * 1.05) for y, z in arc]
         for a, b in zip(out, out[1:]):
             q = [lid @ Vector((x + e, *c)) for c in (a, b) for e in (-0.025, 0.025)]
-            p.face((q[0], q[1], q[3], q[2]), ((0, 0), (0.1, 0), (0.1, 0.1), (0, 0.1)), "wreck_iron")
+            p.face((q[0], q[1], q[3], q[2]), ((0, 0), (0.1, 0), (0.1, 0.1), (0, 0.1)), "wreck_iron", out=lid @ Vector((x, 0, 0)))
         for s in (-1, 1):
             p.box((x, s * (D / 2 + 0.005), H / 2 + 0.02), (0.05, 0.012, H - 0.02), "wreck_iron")
     for s in (-1, 1):                                                   # handles
@@ -1103,7 +1121,7 @@ def chest(kind):
         P = [[p.bm.verts.new((x, y, heap(x, y))) for y in [-0.22 + 0.44 * j / m for j in range(m + 1)]] for x in [-0.39 + 0.78 * i / n for i in range(n + 1)]]
         for i in range(n):
             for j in range(m):
-                p.face((P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]), [(a * 0.25, b * 0.25) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))], "wreck_gold", True)
+                p.face((P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]), [(a * 0.25, b * 0.25) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))], "wreck_gold", True, out=(0, 0, -9))
         for k in range(64):
             x, y = rnd.uniform(-0.37, 0.37), rnd.uniform(-0.205, 0.205)
             coin(p, (x, y, heap(x, y) + rnd.uniform(0.002, 0.012)), (rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), 1))
@@ -1145,7 +1163,7 @@ def silk():
         d = Vector((math.cos(yaw), math.sin(yaw), 0))
         c = Vector((x, y, z))
         for r, w, mat in ((0.075, 0.62, "wreck_silk"), (0.022, 0.72, "wreck_plank")):
-            p.lathe(c - d * w / 2, [(0, 0), (0, r * 0.9), (0.01, r), (w - 0.01, r), (w, r * 0.9), (w, 0)], mat, 18, d)
+            p.lathe(c - d * w / 2, [(0, 0), (0, r * 0.9), (0.01, r), (w - 0.01, r), (w, r * 0.9), (w, 0)], mat, 18, d, tile=1 / (math.pi * 0.075) if mat == "wreck_silk" else 1.0)
     n = 12                                                  # the loose end lies over the front and on the floor
     for side in (0, 1):
         V = [[p.bm.verts.new((-0.25 + 0.5 * i / 8, -0.155 - 0.30 * (j / n) ** 1.4 + 0.012 * math.sin(i * 1.7), max(0.006, 0.13 * (1 - j / n * 1.7)) + 0.012 * (1 + math.sin(i * 1.3 + j)) + side * 0.004)) for i in range(9)] for j in range(n + 1)]
@@ -1153,7 +1171,7 @@ def silk():
             for i in range(8):
                 f = (V[j][i], V[j][i + 1], V[j + 1][i + 1], V[j + 1][i])
                 u = ((i / 8, j / n), ((i + 1) / 8, j / n), ((i + 1) / 8, (j + 1) / n), (i / 8, (j + 1) / n))
-                p.face(f if side else f[::-1], u if side else u[::-1], "wreck_silk", True)
+                p.face(f if side else f[::-1], u if side else u[::-1], "wreck_silk", True, out=V[j][i].co + Vector((0, 1, -1)) * (1 if side else -1))
     return p
 
 
@@ -1205,9 +1223,7 @@ def log():
         p.box((s * 0.115, 0, 0.007), (0.225, 0.31, 0.010), "wreck_leather")
         top = [(s * 0.215 * i / n, 0.014 + 0.032 * math.sin(math.pi * min(1, 0.12 + 0.88 * i / n)) ** 0.7 * (1 - 0.4 * i / n)) for i in range(n + 1)]
         for a, b in zip(top, top[1:]):
-            p.face(((a[0], -0.145, a[1]), (b[0], -0.145, b[1]), (b[0], 0.145, b[1]), (a[0], 0.145, a[1])), ((0, 0), (1, 0), (1, 1), (0, 1)), "wreck_paper", True)
-            for y in (-0.145, 0.145):
-                p.face(((a[0], y, a[1]), (b[0], y, b[1]), (b[0], y, 0.011), (a[0], y, 0.011)), ((0, 0), (1, 0), (1, 1), (0, 1)), "wreck_paper")
+            p.slab([[(a[0], y, a[1]), (b[0], y, b[1]), (b[0], y, 0.011), (a[0], y, 0.011)] for y in (-0.145, 0.145)], "wreck_paper")
         for k in range(9):                                 # lines of ink
             y = 0.115 - 0.026 * k
             if s > 0 and k > 5:
@@ -1216,7 +1232,7 @@ def log():
             for i in range(5):
                 x0, x1 = 0.035 + w * i / 5, 0.035 + w * (i + 0.75) / 5
                 h = 0.0155 + 0.032 * math.sin(math.pi * min(1, 0.12 + 0.88 * (x0 + x1) / 2 / 0.215)) ** 0.7 * (1 - 0.4 * (x0 + x1) / 2 / 0.215)
-                p.face([(s * x, yy, h) for x, yy in ((x0, y), (x1, y), (x1, y + 0.004), (x0, y + 0.004))], [(0, 0)] * 4, "wreck_leather")
+                p.face([(s * x, yy, h) for x, yy in ((x0, y), (x1, y), (x1, y + 0.004), (x0, y + 0.004))], [(0, 0)] * 4, "wreck_leather", out=(0, 0, -9))
     p.tube([(0.0, 0.15, 0.03), (0.01, 0.02, 0.034), (0.03, -0.17, 0.02), (0.05, -0.21, 0.004)], 0.005, "wreck_ruby", 5)
     return p
 
@@ -1285,6 +1301,24 @@ def settle(ship):
             if f[1].startswith("Mer"):
                 continue
             c = part.M @ at
+
+            def under(p):
+                h = tree.ray_cast(p + Vector((0, 0, 0.35)), Vector((0, 0, -1)), 3.0)[0]
+                return max(h.z if h else -9, 0.0)
+            best = None                                     # the nearest spot with a whole board under it, not a gap between two
+            for r in range(0, 8):
+                for a in range(8 if r else 1):
+                    q = c + Vector((math.cos(a * TAU / 8), math.sin(a * TAU / 8), 0)) * 0.05 * r
+                    zs = [under(q + Vector((dx, dy, 0))) for dx, dy in ((0, 0), (0.05, 0), (-0.05, 0), (0, 0.05), (0, -0.05))]
+                    if max(zs) - min(zs) < 0.04:
+                        best = q
+                        break
+                if best:
+                    break
+            if best and many is FINDS:
+                c.x, c.y = best.x, best.y
+            elif many is FINDS:
+                print("RESULT line: %s has no whole board near it" % f[1])
             hit = tree.ray_cast(c + Vector((0, 0, 0.35)), Vector((0, 0, -1)), 3.0)[0]
             c.z, was = max(hit.z if hit else -9, 0.0), c.z
             at[:] = part.M.inverted() @ c
