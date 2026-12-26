@@ -4,7 +4,9 @@ The pattern is made in 3D on the horse (Worley noise on the body's surface), so 
 UV seams. Not part of the build: run it by hand and commit the texture (B481).
 A strength below 1 paints softer dapples for a golden coat and leaves the legs their own color (Paso Fino palomino).
 With net, round and leg colors (0 to 1) it paints a real dapple gray on an undappled gray coat: small, uneven, soft-edged
-rounds in a darker net, strongest on the barrel and quarters, faint on the neck, none on the face, darker legs (B1315)."""
+rounds in a darker net, strongest on the barrel and quarters, faint on the neck, none on the face, darker legs (B1315).
+With top=r,g,b it multiplies the coat by that color toward the topline, in a smooth wash with no spots: soot on a
+Mustang's back, or a sun-faded black (B1316). Give strength 0 for the wash alone."""
 import bpy, sys, os
 import numpy as np
 from PIL import Image, ImageFilter
@@ -47,6 +49,7 @@ for tri in me.loop_triangles:
 # Worley noise: jittered centers on a 3D grid, F1 and F2 distances.
 rng = np.random.default_rng(3)
 p = pos[have]
+TOP = COLORS.pop("top", None)
 if COLORS:      # wavy space, so the rounds are uneven ovals and not circles on a grid
     p = p + 0.20 * SPACING * np.sin(p[:, [1, 2, 0]] * 23 + [0, 2, 4])
 cell = np.floor(p / SPACING).astype(int)
@@ -104,5 +107,11 @@ if COLORS:
     c = COLORS["net"] * (1 - mix) + COLORS["round"] * mix
     lg = soft(leg, 5)[..., None]
     out = (c * (1 - lg) + COLORS["leg"] * lg) * base ** 0.8 * 255
+if TOP is not None:
+    q = pos[have]
+    t = np.clip((q[:, 2] - 1.12 + 0.035 * np.sin(q[:, 1] * 9) + 0.02 * np.sin(q[:, 0] * 17 + q[:, 1] * 5)) / 0.42, 0, 1)
+    wash = np.zeros((S, S)); wash[have] = t * t * (3 - 2 * t) * bw[have]
+    wash = np.asarray(Image.fromarray((wash * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(8)), float)[..., None] / 255
+    out = out * (1 - wash + TOP * wash)
 Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(DST, quality=90)
 print("RESULT dapple", DST, int(have.sum()), "texels")

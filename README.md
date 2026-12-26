@@ -909,7 +909,8 @@ Use those only for testing a branch.
   - The Morgan's blood bay is a warm red-brown, and the palomino Paso Fino is a soft gold with soft, faint dapples.
   - The Suffolk Punch's light chestnut is a clear copper, a shade lighter than its chestnut, with a flaxen mane.
   - More breeds wear their own shade: a deep golden bay and a pale cream buckskin Akhal-Teke with a sheen, a red buckskin Morgan, a dappled buckskin Missouri Fox Trotter, a bay Knabstrupper with white snowflake spots, a very dark bay Shetland pony with a mealy muzzle, and a bay dun Connemara.
-  - Grays differ too: a Shire with a dark head and legs, a steel-gray Hanoverian and a pewter-gray Akhal-Teke with a silver sheen, plus a dusky dun and a sooty palomino Mustang.
+  - Grays differ too: a mid-gray Shire with big soft dapples and dark legs, a dark steel-gray Hanoverian and a pale silver Akhal-Teke with faint dapples, plus a dusky dun Mustang.
+  - Buckskin and palomino Mustangs carry a smooth wash of soot along the back, a black Shetland pony is a little sun-faded along the top, and a black Percheron shows only a hint of dapples.
   - The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner are compact and deep-bodied on sturdy legs, with thick, crested necks held high and arched at the poll.
 - **Coats:** every breed comes in more than one color, from the real colors of its breed among the nine classic coats: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto, all from photo-based textures, 142 coats across the 33 breeds.
   - So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, and the Paint in three pintos, as in real life (B770).
