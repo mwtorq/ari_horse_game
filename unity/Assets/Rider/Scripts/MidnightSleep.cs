@@ -9,7 +9,7 @@ namespace Rider
     /// you head home to bed and wake beside it at 6:30 the next morning, like sleeping in the bed yourself.
     /// A horse you were riding goes back to the ranch with you. The horses' night passes the same way as
     /// with RanchBed: they wake hungry and thirsty. Seasons adds this to the player.
-    /// It also draws the Sleep button that shows anywhere on your ranch from 6 PM on (B1661), because it is on the
+    /// It also draws the Sleep button that shows anywhere on your ranch from 9 PM on (B1661), because it is on the
     /// player and so always there; the bed itself is put away with the house when you are far from it.
     /// </summary>
     public class MidnightSleep : MonoBehaviour
@@ -26,6 +26,8 @@ namespace Rider
         /// <summary>The ranch is this far round the farmhouse yard, meters: as far as WorldCamp counts as home, so
         /// "Sleep" ends where "Camp here" begins.</summary>
         const float RanchReach = 350f;
+        /// <summary>User, Dec 26, 2026: "sleep from 9pm on ranch". The bed itself still lets you sleep from 6 PM.</summary>
+        const float FromHour = 21f;
         const float ScanEvery = 0.4f;
 
         /// <summary>For the HUD stills: draws the Sleep button without a running game.</summary>
@@ -48,12 +50,12 @@ namespace Rider
         bool Offering => StillShow || (offer && !sleeping && !World.WorldPanels.AnyOpen && !RanchHud.StoryRunning);
 
         /// <summary>Whether to offer sleep here and now (user, Dec 26, 2026, B1661: "should be a "sleep" button anywhere
-        /// on your ranch when it's time"): from 6 PM, as at the bed, anywhere on the ranch, on foot, riding or
+        /// on your ranch when it's time"): from 9 PM, anywhere on the ranch, on foot, riding or
         /// driving, but not in the middle of a show or race, and not beside the bed, which has its own button.</summary>
         bool CanSleepHere(RanchClock clock)
         {
             if (player == null) player = GetComponent<RanchPlayer>();
-            if (player == null || !clock.Night) return false;
+            if (player == null || (clock.hour < FromHour && clock.hour >= 5f)) return false;
             Vector3 at = player.Mount != null ? player.Mount.transform.position : player.transform.position;
             if (new Vector2(at.x, at.z).magnitude >= RanchReach) return false;
             if (show == null) show = FindFirstObjectByType<RanchShow>();
