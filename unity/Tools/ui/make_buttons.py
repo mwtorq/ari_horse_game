@@ -1,6 +1,6 @@
 """Button skins for A Horse Chapter (B702): 9-slice textures, one set per style, each with normal, pressed and
 disabled states. Usage: python3 -I make_buttons.py <out_dir> [style ...]   (styles: leather, wood, sign)
-Writes <out_dir>/btn_<style>_<h>_{normal,pressed,disabled}.png at heights 64, 96 and 128 (width 2 x height); the
+Writes <out_dir>/btn_<style>_<h>_{normal,pressed,disabled}.png at heights 24, 32, 48, 64, 96 and 128 (width 2 x height); the
 9-slice border is 3/8 of the height. The game picks the size that suits the screen (GameSkin.cs), since IMGUI draws
 slice borders at texture pixel size."""
 import os, sys, random
@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 W, H, R, S = 256, 128, 44, 1.0   # texture size, corner radius and scale (set per size by setsize)
 BORDER = 48
-SIZES = (64, 96, 128)
+SIZES = (24, 32, 48, 64, 96, 128)
 
 
 def setsize(h):
@@ -81,7 +81,7 @@ def leather(state):
     img = tint(noise(5, 26, 0.9), base, 0.35)
     img = shade(img, (255, 236, 214), (196, 170, 150)) if state != "pressed" else shade(img, (200, 178, 160), (240, 222, 204))
     stitches(img, 12, (238, 222, 186) if state != "disabled" else (190, 182, 172))
-    edge = mask(0)
+    edge = mask(0, R)     # not the default radius, which stays at the 128 size and gave the smaller sizes pointed ends
     inner = mask(max(2, round(4 * S)), R - max(2, round(4 * S)))
     rim = ImageChops.subtract(edge, inner)
     img.paste(Image.new("RGB", (W, H), (70, 40, 22)), (0, 0), rim)

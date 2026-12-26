@@ -23,6 +23,16 @@ namespace Creator.EditorTools
             new[] { "sex=boy", "skin=black", "hair=shortPonytail", "hairColor=black", "shirt=horseTee", "pants=englishJods", "shoes=shortEnglishBoots" },
         };
 
+        /// <summary>Direction toward the sun.</summary>
+        static Vector3 SunDir()
+        {
+            Light sun = RenderSettings.sun;
+            if (sun == null)
+                foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                    if (l.type == LightType.Directional && l.enabled && (sun == null || l.intensity > sun.intensity)) sun = l;
+            return sun != null ? -sun.transform.forward : Vector3.zero;
+        }
+
         public static void Shots(string dir)
         {
             var look = PlayerLook.Instance != null ? PlayerLook.Instance : UnityEngine.Object.FindFirstObjectByType<PlayerLook>();
@@ -64,6 +74,8 @@ namespace Creator.EditorTools
                     cam.transform.LookAt(t.position + Vector3.up * 1.1f);
                     Render(cam, Path.Combine(dir, $"creator-coat-{CreatorLook.Coats[c]}.png"), 960, 540);
                 }
+                // From the horse's sunlit side, so its coat and leather are seen in the light (B1314).
+                Vector3 lit = t.right * (Vector3.Dot(t.right, SunDir()) >= 0f ? 1f : -1f);
                 // The six breeds a new profile picks from, in their first and last colors, and in tack (B1313).
                 CreatorLook.Set("tackColor", "brown");
                 foreach (var breed in CreatorLook.Breeds)
@@ -78,7 +90,7 @@ namespace Creator.EditorTools
                         var hb = look.Starter.GetComponent<Breeds.HorseBreed>();
                         if (hb != null) hb.PoseNow();
                         foreach (var r in look.Starter.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.forceMatrixRecalculationPerRender = true;
-                        cam.transform.position = t.position + t.right * 5.4f + Vector3.up * 1.6f + t.forward * 1.2f;
+                        cam.transform.position = t.position + lit * 5.4f + Vector3.up * 1.6f + t.forward * 1.2f;
                         cam.transform.LookAt(t.position + Vector3.up * 1.15f + t.forward * 0.2f);
                         Render(cam, Path.Combine(dir, $"creator-breed-{breed.Replace(" ", "").ToLowerInvariant()}-{(c == 0 ? "western" : "english")}.png"), 1280, 720);
                     }
@@ -93,7 +105,7 @@ namespace Creator.EditorTools
                         CreatorLook.Set("tackStyle", style);
                         CreatorLook.Set("tackColor", leather);
                         look.ApplyHorse();
-                        cam.transform.position = t.position + t.right * 4.2f + Vector3.up * 1.6f + t.forward * 1.2f;
+                        cam.transform.position = t.position + lit * 4.2f + Vector3.up * 1.6f + t.forward * 1.2f;
                         cam.transform.LookAt(t.position + Vector3.up * 1.15f + t.forward * 0.15f);
                         Render(cam, Path.Combine(dir, $"creator-tack-{style}-{leather}.png"), 1280, 720);
                     }
