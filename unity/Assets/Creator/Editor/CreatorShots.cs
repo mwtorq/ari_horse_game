@@ -56,6 +56,7 @@ namespace Creator.EditorTools
                     look.ApplyHorse();
                     look.Player.SeatRider(look.Starter);
                     var ra = look.Player.riderFigure.GetComponent<Animator>();
+                    DrawAsPosed(look.Player.riderFigure.gameObject);
                     Seat(ra);
                     cam.transform.position = t.position + t.right * 3.9f + Vector3.up * 1.75f + t.forward * 0.9f;
                     cam.transform.LookAt(t.position + Vector3.up * 1.55f);
@@ -138,6 +139,13 @@ namespace Creator.EditorTools
             }
         }
 
+        /// <summary>In the editor a skinned mesh keeps the pose it was first drawn in, so a shirt drawn before and the collar
+        /// just put on it were in two different poses, and one sank into the other (build 3213).</summary>
+        static void DrawAsPosed(GameObject fig)
+        {
+            foreach (var r in fig.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.forceMatrixRecalculationPerRender = true;
+        }
+
         /// <summary>Poses the rider with the riding clip. Animator.Update moves nobody in the editor, so without this the
         /// rider stood straight-legged in the saddle (same fix as CameraView's ViewShots). The caller ends animation mode.</summary>
         static void Seat(Animator a)
@@ -164,6 +172,7 @@ namespace Creator.EditorTools
             var fig = look.Figure;
             foreach (var f in new[] { look.riderF, look.riderM }) if (f != null && f != fig) f.SetActive(false);
             st.PlaceFigure(fig);
+            DrawAsPosed(fig);
             var a = fig.GetComponent<Animator>();
             try { if (a != null) { a.Rebind(); a.SetBool("Riding", false); a.Update(0f); a.Update(0.3f); } }
             catch (Exception e) { Debug.LogWarning("[Creator] rider pose failed: " + e.Message); }

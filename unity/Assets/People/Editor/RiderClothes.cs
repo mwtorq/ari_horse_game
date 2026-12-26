@@ -447,7 +447,8 @@ namespace People.EditorTools
             var smr = to.AddComponent<SkinnedMeshRenderer>();
             smr.shadowCastingMode = shirt.smr.shadowCastingMode;
             smr.receiveShadows = shirt.smr.receiveShadows;
-            smr.quality = shirt.smr.quality;
+            // A low-memory device moves cloth by one or two bones, and the shirt would then come up through these pieces.
+            smr.quality = shirt.smr.quality = SkinQuality.Bone4;
             smr.updateWhenOffscreen = shirt.smr.updateWhenOffscreen;
             Wear(smr, shirt.smr, Save(m, go, name, folder));
             smr.sharedMaterial = mat;

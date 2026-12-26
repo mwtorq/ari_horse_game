@@ -169,7 +169,7 @@ def coat(P, T, UV, tag, cloth, uv, uv_at, coat, buttons, button, gorge, lift=0.0
 
 def lining(P, T, w, sides, low, high, mesh):
     """The white shirt in the V of the girl's coats. Her model has an open shirt collar and front already, so this is
-    that very cloth again, cut along the V and lying 1.5 mm over it."""
+    that very cloth again, cut along the V and lying 2.5 mm over it."""
     n = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
     acc = np.zeros((w.max() + 1, 3))
     for k in range(3):
@@ -196,7 +196,7 @@ def lining(P, T, w, sides, low, high, mesh):
         for p in poly:
             i = ids.setdefault(tuple(np.round(p, 5)), len(ids))
             if i == len(points):
-                points.append(p[:3] + p[3:] * 0.0015)
+                points.append(p[:3] + p[3:] * 0.0025)
             if i not in k:
                 k.append(i)
         tris += [(k[0], k[i - 1], k[i]) for i in range(2, len(k))]
@@ -225,8 +225,8 @@ def shirt_front(cloth, sides, low, neck, mesh, buttons, button):
     zs = np.arange(neck + 0.028, low + 0.004, -0.01)
     a = np.linspace(0, 1, 13)
     more = lambda z: 0.012 * ease((z - low - 0.05) / 0.08) + 0.012 * ease((z - neck + 0.03) / 0.03) - 0.002      # it never comes out past the lapels
-    strip([lambda z, k=k: (np.polyval(sides[-1], z) - more(z)) * (1 - k) + (np.polyval(sides[1], z) + more(z)) * k for k in a], [0.0014] * 13, zs)
-    strip([-0.0172, -0.0170, -0.0135, 0.0, 0.0135, 0.0170, 0.0172], [0.0, 0.0030, 0.0034, 0.0034, 0.0034, 0.0030, 0.0], np.arange(neck + 0.006, low + 0.02, -0.01))
+    strip([lambda z, k=k: (np.polyval(sides[-1], z) - more(z)) * (1 - k) + (np.polyval(sides[1], z) + more(z)) * k for k in a], [0.0024] * 13, zs)
+    strip([-0.0172, -0.0170, -0.0135, 0.0, 0.0135, 0.0170, 0.0172], [0.001, 0.0040, 0.0044, 0.0044, 0.0044, 0.0040, 0.001], np.arange(neck + 0.006, low + 0.02, -0.01))
     for z in np.arange(neck - 0.052, low + 0.06, -0.085):
         n = np.array(cloth.ray_cast(Vector((0, -0.6, z)), Vector((0, 1, 0)))[1])
-        button(buttons, lay(0.0, z, 0.0034), n)
+        button(buttons, lay(0.0, z, 0.0044), n)
