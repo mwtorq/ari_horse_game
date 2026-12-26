@@ -336,6 +336,9 @@ namespace World.EditorTools
                         float patch = Mathf.PerlinNoise(hc * 0.11f + 13.1f, hr * 0.11f + 57.7f);
                         float bare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.4f, t));
                         float wRed = ruddyHere * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.25f, t)) * Mathf.Lerp(0.8f, 1f, patch);
+                        // One ground or the other, along a broken line: far away an even mix of sand and red rock is drawn
+                        // as its average, tan peaks beside red ones.
+                        wRed = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.6f, wRed + 0.2f * (patch - 0.5f)));
                         float cover = snow * Mathf.Max(drift, rise.ContainsKey(hr * N + hc) ? 1f : 0f);
                         float crags = bare * 0.65f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 0.72f, patch));
                         // Grass holds the gentle ground at the foot and rock starts where it turns steep, along a broken line of
