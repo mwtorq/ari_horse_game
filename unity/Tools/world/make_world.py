@@ -375,7 +375,7 @@ LANDMARKS = [("LmStation", "Union Station", (6, -3), 1), ("LmBusDepot", "Bus Ter
              ("LmHospital", "City Hospital", (4, -5), 1), ("LmMarketHall", "Market Hall", (-3, -2), 1),
              ("LmMonument", "Liberty Monument", (5, 0), 1), ("LmGallery", "Art Gallery", (6, 3), 1),
              ("LmConvention", "Convention Center", (9, -1), 1), ("LmScience", "Science Center", (10, 5), 1),
-             ("LmWaterTower", "Old Water Tower", (9, 9), 1), ("LmLanternGate", "Lantern Street", (-6, 0), 1),
+             ("LmWaterTower", "Old Water Tower", (9, 9), 1), ("LmLanternGate", "Lantern District", (-6, 0), 1),
              ("LmCanal", "Canal Bridge", (-5, -1), 1),
              # the shop thread's landmark models (Data/landmarks.json, Tools/world/build_landmarks.py)
              ("LM_Skyscraper", "Liberty Tower", (-1, 0), 1), ("LM_GlassTower", "Harbor Point Tower", (2, 2), 1),
