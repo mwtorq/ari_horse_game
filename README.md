@@ -384,6 +384,8 @@ Each sport has a venue out in the countryside, with a host:
   - The City Aquarium's front rolls up in white, sea-green and blue waves with riveted portholes at its corners.
   - Three seals bask on the rocks of the pool outside it, and a bronze whale's tail rises from a second pool.
   - The Concert Hall's foyer is clear glass between slim white frames, with its name in lit letters over the doors, music banners on flagpoles and two smooth paneled shells behind.
+  - Its shells carry ribbon windows, it stands on a pale stone base with stone steps, and round the back are a stage door and a loading dock.
+  - The Observation Tower has round stone arches, a wide flight of steps between lamps, and its name over the way in.
   - The Sports Center has a running track with marked lanes round a mown soccer pitch, floodlights and tennis courts with nets behind wire fences.
   - The covered stands on both sides of the pitch have red and blue seats, and you can sit in them.
   - Clipped round shrubs grow in the stone planters outside the city's public buildings.

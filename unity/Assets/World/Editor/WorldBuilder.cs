@@ -1011,6 +1011,8 @@ namespace World.EditorTools
                     ("world-city-monument", new Vector2(3827.0f, 3376.0f), new Vector2(3820.0f, 3350.0f), 1.8f),
                     ("world-city-aquarium", new Vector2(3951.0f, 3675.0f), new Vector2(3966.0f, 3700.0f), 2.2f),   // B1557: the seal pool and the wave front
                     ("world-city-concert-hall", new Vector2(3716.0f, 3387.0f), new Vector2(3744.0f, 3414.0f), 2.2f),
+                    ("world-city-concert-back", new Vector2(3772.0f, 3462.0f), new Vector2(3753.0f, 3438.0f), 4.0f),   // B1616: the stage door
+                    ("world-city-obstower", new Vector2(3384.0f, 3382.0f), new Vector2(3376.0f, 3408.0f), 2.5f),
                     ("world-city-dept-store", new Vector2(3620.0f, 3170.0f), new Vector2(3599.0f, 3146.0f), 2.2f),   // B1600: awnings and shop windows
                     ("world-city-station-front", new Vector2(3922.0f, 3164.0f), new Vector2(3900.0f, 3138.0f), 3.0f),   // B1604: four big buildings from the street
                     ("world-city-mall-front", new Vector2(4010.0f, 3888.0f), new Vector2(4034.0f, 3922.0f), 3.0f),

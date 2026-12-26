@@ -3248,6 +3248,46 @@ def cloth(m, mat, x, y, z, w, h):
             f.normal_update()
 
 
+def concert_outside(m, w, d, shells):
+    """The Concert Hall's plinth, forecourt and back (B1616): a pale stone edge and paving bands instead of one black
+    slab, ribbon windows round the shells, and the stage door and loading dock behind, where there was nothing."""
+    X, Y = w / 2 + 1, d / 2 + 1
+    for s in (-1, 1):                                                     # the plinth's stone face and its lip
+        m.box("t_ashlar", (s * (X + 0.02), 0, 0.27), (0.14, 2 * Y + 0.14, 0.54))
+        m.box("t_trim", (s * (X - 0.12), 0, 0.575), (0.5, 2 * Y + 0.2, 0.09))
+        m.box("t_ashlar", (0, s * (Y + 0.02), 0.27), (2 * X, 0.14, 0.54))
+        m.box("t_trim", (0, s * (Y - 0.12), 0.574), (2 * X - 0.3, 0.5, 0.09))
+    for k in range(1, 12):                                                # paving bands
+        x = -X + 2 * X * k / 12
+        m.box("t_trim", (x, -Y + 1.85, 0.602), (0.3, 2.9, 0.012))
+        m.box("t_trim", (x, Y - 4.0, 0.602), (0.3, 7.3, 0.012))
+    m.box("t_trim", (0, Y - 7.6, 0.603), (2 * X - 0.8, 0.3, 0.012))
+    for cx, cy, rw, hh, lean in shells:                                   # a ribbon of windows round each shell
+        t0, t1 = 0.3, 0.3 + 1.8 / hh
+        tm = (t0 + t1) / 2
+        R = rw / 2 * math.sqrt(1 - tm ** 2.2) + 0.12
+        ox, z0, z1 = cx + lean * hh * tm, 0.6 + hh * t0, 0.6 + hh * t1
+        N = 32
+        pts = [(ox + math.cos(2 * math.pi * k / N) * R, cy + math.sin(2 * math.pi * k / N) * R) for k in range(N + 1)]
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            m.beam("c_fac_glass", (ax, ay, (z0 + z1) / 2), (bx, by, (z0 + z1) / 2), 0.5, z1 - z0)
+            m.beam("t_trim", (ax, ay, z0 - 0.08), (bx, by, z0 - 0.08), 0.85, 0.16)
+            m.beam("t_trim", (ax, ay, z1 + 0.08), (bx, by, z1 + 0.08), 0.85, 0.16)
+            m.box("t_white", (ax, ay, (z0 + z1) / 2), (0.62, 0.12, z1 - z0), rot=(0, 0, math.atan2(ay - cy, ax - ox)))
+    bx0, bx1, yb, zt = 4.6, 16.6, 19.0, 5.4                               # the stage house behind the shells
+    xc = (bx0 + bx1) / 2
+    m.box("t_ashlar", (xc, (8.0 + yb) / 2, (0.6 + zt) / 2), (bx1 - bx0, yb - 8.0, zt - 0.6))
+    m.box("t_trim", (xc, (8.0 + yb) / 2, zt + 0.12), (bx1 - bx0 + 0.5, yb - 8.0 + 0.5, 0.26))
+    m.box("t_trim", (xc, yb + 0.05, 0.8), (bx1 - bx0 + 0.2, 0.2, 0.4))
+    roller_door(m, 13.6, yb, 3.6, 3.4, z=0.6)
+    service_door(m, 7.2, yb, z=0.6, mat="t_red")
+    m.box("t_beam_dark", (7.2, yb + 0.06, 3.95), (3.4, 0.12, 0.6))
+    text(m, "STAGE DOOR", 7.2, yb + 0.14, 3.95, 0.34, "g_gold", depth=0.03, yaw=math.pi)
+    downpipe(m, 10.6, yb, zt - 0.6 + 0.5)
+    for y in (11.5, 15.0):
+        tall_window(m, 'y', bx1, 1, y, 2.3, 1.5, 2.0, bars=(2, 3))
+
+
 @landmark("LM_ConcertHall", "Concert Hall")
 def concert_hall(m):
     quick_mesh(m)
@@ -3301,7 +3341,11 @@ def concert_hall(m):
     text(m, "CONCERT HALL", 0, -d / 2 - 0.6, 6.45, 0.85, "g_gold", depth=0.06)
     for q in range(8):                                                    # lamps under the canopy
         m.cyl("lamp_bulb", (-12.25 + 3.5 * q, -d / 2 + 1.0, 5.4), 0.16, 0.04, sides=14)
-    steps(m, 28.0, -d / 2 - 1.75, 3, rise=0.2, run=0.5)                   # in front of the forecourt (were under it)
+    grand_steps(m, 28.0, -d / 2 - 1.0, 0.6, 4, "t_ashlar", cheek=False)    # pale stone steps (B1616: they were near black)
+    for s_ in (-1, 1):
+        m.box("t_ashlar", (s_ * 14.35, -d / 2 - 1.75, 0.4), (0.7, 1.5, 0.8))
+        m.box("t_trim", (s_ * 14.35, -d / 2 - 1.75, 0.85), (0.86, 1.66, 0.1))
+    concert_outside(m, w, d, shells)
     for k, x in enumerate((-22.0, -18.0, 18.0, 22.0)):                    # banners on poles, clear of the doors
         m.cyl("t_ashlar", (x, -d / 2 - 0.3, 0.6), 0.35, 0.4, sides=16)
         m.cyl("t_steel", (x, -d / 2 - 0.3, 0.9), 0.08, 8.2, sides=12)
@@ -11706,10 +11750,19 @@ def lm_obstower_in(m):
         m.box("t_trim", (x, y, 1.45), (1.8, 1.5, 0.5), rot=(0, 0, -a))
         m.box("t_trim", (x, y, 5.1), (1.75, 1.45, 0.3), rot=(0, 0, -a))
         a += math.pi / 12                                                  # the round arch to the next pier, in strips
-        for t in range(12):
-            u = (t - 5.5) / 6 * 2.75
-            lo = 4.85 + math.sqrt(max(0.0, 2.75 ** 2 - (abs(u) - 0.23) ** 2))
-            m.box("t_ashlar", (math.sin(a) * 12.85 + math.cos(a) * u, math.cos(a) * 12.85 - math.sin(a) * u, (lo + 7.9) / 2), (0.46, 1.0, 7.9 - lo), rot=(0, 0, -a))
+        for t in range(24):                                                # narrow ones: 12 wide ones read as stairs (B1616)
+            u = (t - 11.5) / 12 * 2.75
+            lo = 4.85 + math.sqrt(max(0.0, 2.75 ** 2 - u ** 2))
+            m.box("t_ashlar", (math.sin(a) * 12.85 + math.cos(a) * u, math.cos(a) * 12.85 - math.sin(a) * u, (lo + 7.9) / 2), (0.23, 1.0, 7.9 - lo), rot=(0, 0, -a))
+        for u in (-2.86, 2.86):                                            # and a filler where the last strip meets the pier
+            m.box("t_ashlar", (math.sin(a) * 12.85 + math.cos(a) * u, math.cos(a) * 12.85 - math.sin(a) * u, 6.37), (0.26, 0.98, 3.06), rot=(0, 0, -a))
+        ring = []                                                          # a molded stone band follows the curve and hides the strips' edges
+        for t in range(17):
+            q = math.pi * t / 16
+            u, z_ = math.cos(q) * 2.72, 4.85 + math.sin(q) * 2.72
+            ring.append((math.sin(a) * 12.87 + math.cos(a) * u, math.cos(a) * 12.87 - math.sin(a) * u, z_))
+        for p_, q_ in zip(ring, ring[1:]):
+            m.beam("t_trim", p_, q_, 1.14, 0.29)
     m.cyl("t_ashlar", (0, 0, 7.8), 13.9, 1.8, sides=36)
     m.cyl("t_trim", (0, 0, 9.6), 14.25, 0.5, sides=36)
     # B1570 ("make the Observation Tower the tallest landmark in the game"): the deck is 212 m up, over the skyscraper's
@@ -11762,7 +11815,11 @@ def lm_obstower_in(m):
         m.box("c_fac_glass", (math.cos(a) * 7.6, math.sin(a) * 7.6, 1.2 + 2.4), (0.2, 2.45, 4.8), rot=(0, 0, a))
     m.cyl("t_ceiling", (0, 0, 6.0), 7.75, 0.3, sides=20)
     round_terrazzo(m, 0, 0, 1.2, 7.4, sides=20)
-    lobby_steps(m, 0, -14.45, 3.6, 1.2)
+    grand_steps(m, 5.0, -13.95, 1.2, 7, "t_ashlar")                        # stone steps with lamps, and the name (B1616)
+    m.box("t_ashlar", (0, -13.75, 8.7), (10.6, 0.9, 1.7))
+    m.box("t_trim", (0, -13.8, 9.6), (11.0, 1.1, 0.16))
+    m.box("t_beam_dark", (0, -14.22, 8.68), (10.0, 0.08, 1.2))
+    text(m, "OBSERVATION TOWER", 0, -14.27, 8.68, 0.72, "g_gold", depth=0.05, font="germania")
     lifts(m, 0, -4.15, 1.2, n=1, face=-1, frame="g_gold", door="t_steel")
     desk(m, -4.2, -4.0, 1.2, w=1.8, d=0.7, h=1.05, mat="t_red", top="t_white", screens=1)
     m.box("t_wood", (4.6, 1.0, 1.75), (0.6, 3.0, 1.1))

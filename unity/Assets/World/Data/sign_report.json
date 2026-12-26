@@ -241,6 +241,16 @@
    "contrast": 9.35
   },
   {
+   "model": "LM_ConcertHall",
+   "text": "STAGE DOOR",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
    "model": "LM_DeptStore",
    "text": "FITTING",
    "ink": "g_gold",
@@ -2679,6 +2689,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 10.58
+  },
+  {
+   "model": "LmObsTower",
+   "text": "OBSERVATION TOWER",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.72,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
   },
   {
    "model": "LmObsTower",
