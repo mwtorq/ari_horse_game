@@ -512,9 +512,9 @@ namespace Ranch
         /// <summary>Hips on the seat, feet on the floor (or hanging, on a high stool).</summary>
         void Sit(in Doing d)
         {
-            // The hip joints sit about 10 cm over whatever you sit on.
-            // Getting up, the hips leave the same seat they were on.
+            // On the way down once the figure is over the seat; getting up, the hips leave the seat they were on.
             float w = Mathf.SmoothStep(0f, 1f, d.sitting ? Mathf.Min(seated, 1f - shift) : seated);
+            // The hip joints sit about 10 cm over whatever you sit on.
             Vector3 want = (d.sitting ? d.seat : seatAt) + Vector3.up * 0.1f;
             Vector3 by = (want - hips.position) * w;
             fig.position += by;
