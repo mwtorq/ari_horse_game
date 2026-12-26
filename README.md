@@ -946,6 +946,7 @@ Use those only for testing a branch.
   - **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
   - The rider rides with a little bend in the knee, the heel under the hip, and looks level between the ears.
 - **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.
+  - The gait name (Halt, Walk, Trot and so on) is written on a dark plate right above Jump and the arrows, clear of every button and of the coins, gems, level and date (B1554).
   - Each gait rolls into the next on the feet the horse is already standing on, and a hoof that bears weight stays where it landed instead of skating.
   - Turned at a halt, the horse steps round instead of sliding, and its head looks into each turn.
   - Slower from a halt makes the horse rein back as a real horse does: slow, short steps backward in diagonal pairs, a little over half a meter a second.
