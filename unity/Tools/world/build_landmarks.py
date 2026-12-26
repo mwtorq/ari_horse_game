@@ -4406,7 +4406,7 @@ def horse_plaza(m):
             for q in (-0.6, 0.6):
                 m.cyl("lamp_glass", (sx * 9.0 + q, sy * 9.0, 4.4), 0.2, 0.5, sides=8, r1=0.26)
             m.box("t_iron", (sx * 9.0, sy * 9.0, 4.35), (1.4, 0.1, 0.1))
-            m.box("t_wood", (sx * 13.0, sy * 6.0, 0.7), (0.45, 1.8, 0.06))
+            benches(m, sx * 13.0, sy * 6.0, 0.24, 1, axis='y', w=2.2)           # B1492: a floating plank before, no Sit
     for k in range(4):                                                    # clipped hedges round the plaza
         a = math.pi / 2 * k
         m.box("g_leaf", (math.cos(a) * 17.5, math.sin(a) * 17.5, 0.75), (abs(math.sin(a)) * 24 + 1.2, abs(math.cos(a)) * 24 + 1.2, 1.1))
