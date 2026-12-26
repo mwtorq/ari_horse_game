@@ -1,2 +1,0 @@
-## backlog: Open
-| B1574 | More merpeople in the sea city | built, awaiting your check: 18 merfolk instead of 3, five new bodies and ten more looks with their own hair, tops and tails; 12 live in the sea city (plaza, avenue, Coral Garden, theater, stables and the ship) and one visits each of the six dive reefs once the sea city has been found; at most three swim over to you at a time | User → coordinator | 2026-12-25 | User, 9:24 PM CST: "need more merpeople". | B112 |
