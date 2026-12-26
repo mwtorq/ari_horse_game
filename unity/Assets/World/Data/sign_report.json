@@ -3110,6 +3110,16 @@
   },
   {
    "model": "LmTheater",
+   "text": "STAGE DOOR",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmTheater",
    "text": "TO THE HOUSE",
    "ink": "g_gold",
    "back": "g_black",
