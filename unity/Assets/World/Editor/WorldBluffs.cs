@@ -99,7 +99,7 @@ namespace World.EditorTools
                     for (int k = 0; k < BluffRows; k++)
                     {
                         int row = b * BluffRows + k;
-                        if (gone && row > 0) { Put(f, c, row, y0 >= top ? f.pos[c * rows + row - 1] : f.pos[c * rows], t, ref along); continue; }
+                        if (gone && row > 0) { Put(f, c, row, y0 >= top ? f.pos[c * rows + row - 1] : f.pos[c * rows], t, k == 3 ? b + 1 : b, ref along); continue; }
                         // foot, middle and lip of the upright face; the last point is the lip again, for the ledge behind it
                         float u = k == 0 ? 0f : k == 1 ? 0.5f : 1f, y = Mathf.Lerp(y0, y1, u);
                         float rise = Mathf.InverseLerp(low, top, y);
@@ -113,11 +113,11 @@ namespace World.EditorTools
                         // a bed hangs out over the one below by a hand at most, and not at all down at the ground
                         if (k == 0 && b > 0) d = Mathf.Min(d, last + (rise < 0.12f ? -0.2f : 0.7f));
                         last = d;
-                        Put(f, c, row, north ? new Vector3(t, y, half - d) : new Vector3(half - d, y, t), t, ref along);
+                        Put(f, c, row, north ? new Vector3(t, y, half - d) : new Vector3(half - d, y, t), t, k == 3 ? b + 1 : b, ref along);
                     }
                 }
                 // back over the crest to the edge of the map
-                Put(f, c, rows - 1, north ? new Vector3(t, top - 1.5f, half + 2f) : new Vector3(half + 2f, top - 1.5f, t), t, ref along);
+                Put(f, c, rows - 1, north ? new Vector3(t, top - 1.5f, half + 2f) : new Vector3(half + 2f, top - 1.5f, t), t, beds.Count, ref along);
             }
             for (int c = 0; c < cols; c++)
                 for (int r = 0; r < rows; r++)
@@ -132,21 +132,27 @@ namespace World.EditorTools
             return f;
         }
 
-        static void Put(BluffFace f, int c, int r, Vector3 p, float t, ref float along)
+        /// <summary>One point of the face. Each bed takes its own part of the rock picture, so it never repeats bed over bed;
+        /// the lip's second point already belongs to the bed above, which hides the seam.</summary>
+        static void Put(BluffFace f, int c, int r, Vector3 p, float t, int bed, ref float along)
         {
             int i = c * f.rows + r;
             if (r > 0) along += Vector3.Distance(p, f.pos[i - 1]);
             f.pos[i] = p;
-            f.uv[i] = new Vector2(t / 15f, along / 15f);
+            f.uv[i] = new Vector2(t / 24f + Chance(bed * 5 + 1), along / 24f + Chance(bed * 5 + 2));
         }
 
+        /// <summary>Which of the three stone colors a bed has.</summary>
+        static int BedShade(int bed) { float k = Chance(bed * 11 + 4); return k < 0.36f ? 0 : k < 0.74f ? 1 : 2; }
+
         /// <summary>The corners of a stretch of the face, leaving out the beds under the ground and over the crest.</summary>
-        static List<int> BluffTris(BluffFace f, bool north, int from, int to)
+        static List<int> BluffTris(BluffFace f, bool north, int from, int to, int shade)
         {
             var tris = new List<int>();
             for (int c = from; c < to; c++)
                 for (int r = 0; r < f.rows - 1; r++)
                 {
+                    if (BedShade((r + 1) / BluffRows) != shade) continue;
                     int a = c * f.rows + r, b = a + f.rows;
                     void Tri(int i, int j, int k)
                     {
@@ -164,13 +170,20 @@ namespace World.EditorTools
             const int piece = 60;
             var root = new GameObject("City Bluffs").transform;
             root.SetParent(holder, false);                  // not under Places: seen from far off, so the memory stream leaves it on
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "CityBluffs" };
-            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_rock_diff.png"));
+            // pale, middle and dark beds; above 1 because the rock picture is a dark one
+            Color[] stone = { new Color(1.42f, 1.34f, 1.22f), new Color(1.2f, 1.15f, 1.08f), new Color(1.02f, 0.97f, 0.92f) };
+            var face = AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_rock_diff.png");
             var bump = AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_rock_nor.jpg");
-            if (bump != null) { mat.SetTexture("_BumpMap", bump); mat.EnableKeyword("_NORMALMAP"); }
-            mat.SetColor("_BaseColor", new Color(0.93f, 0.9f, 0.86f));
-            mat.SetFloat("_Smoothness", 0.04f);
-            AssetDatabase.CreateAsset(mat, Gen + "/Materials/CityBluffs.mat");
+            var mats = new Material[stone.Length];
+            for (int i = 0; i < stone.Length; i++)
+            {
+                var mat = mats[i] = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "CityBluffs" + i };
+                mat.SetTexture("_BaseMap", face);
+                if (bump != null) { mat.SetTexture("_BumpMap", bump); mat.EnableKeyword("_NORMALMAP"); }
+                mat.SetColor("_BaseColor", stone[i]);
+                mat.SetFloat("_Smoothness", 0.04f);
+                AssetDatabase.CreateAsset(mat, $"{Gen}/Materials/{mat.name}.mat");
+            }
             if (!AssetDatabase.IsValidFolder(Gen + "/Bluffs")) AssetDatabase.CreateFolder(Gen, "Bluffs");
             int pieces = 0, points = 0;
             foreach (bool north in new[] { true, false })
@@ -179,13 +192,15 @@ namespace World.EditorTools
                 for (int from = 0; from < f.columns - 1; from += piece)
                 {
                     int to = Mathf.Min(from + piece, f.columns - 1);
-                    var tris = BluffTris(f, north, from, to);
-                    if (tris.Count == 0) continue;
+                    var parts = new List<int>[mats.Length];
+                    int corners = 0;
+                    for (int i = 0; i < parts.Length; i++) corners += (parts[i] = BluffTris(f, north, from, to, i)).Count;
+                    if (corners == 0) continue;
                     var at = new Dictionary<int, int>();
                     var pos = new List<Vector3>();
                     var nor = new List<Vector3>();
                     var uv = new List<Vector2>();
-                    for (int i = 0; i < tris.Count; i++)
+                    foreach (var tris in parts) for (int i = 0; i < tris.Count; i++)
                     {
                         if (!at.TryGetValue(tris[i], out int k))
                         {
@@ -198,14 +213,15 @@ namespace World.EditorTools
                     m.SetVertices(pos);
                     m.SetNormals(nor);
                     m.SetUVs(0, uv);
-                    m.SetTriangles(tris, 0);
+                    m.subMeshCount = parts.Length;
+                    for (int i = 0; i < parts.Length; i++) m.SetTriangles(parts[i], i);
                     m.RecalculateTangents();
                     m.RecalculateBounds();
                     AssetDatabase.CreateAsset(m, $"{Gen}/Bluffs/{m.name}.asset");
                     var g = new GameObject(m.name);
                     g.transform.SetParent(root, false);
                     g.AddComponent<MeshFilter>().sharedMesh = m;
-                    g.AddComponent<MeshRenderer>().sharedMaterial = mat;
+                    g.AddComponent<MeshRenderer>().sharedMaterials = mats;
                     g.AddComponent<MeshCollider>().sharedMesh = m;
                     pieces++;
                     points += pos.Count;
