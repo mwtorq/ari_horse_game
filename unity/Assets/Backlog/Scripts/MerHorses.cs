@@ -811,9 +811,78 @@ namespace Backlog
 
         bool Over(Vector2 gui) => (near != null || nearKelp || nearStables) && (Slot(0).Contains(gui) || Slot(1).Contains(gui));
 
+        // ------------------------------------------------------------------ the cards over the ones for sale
+
+        const float CardsFrom = 14f;
+        GUIStyle card;
+        bool still;                          // a CI still, where no Awake has run and every horse counts as tame
+        readonly List<RanchHorse> byDistance = new List<RanchHorse>();
+        readonly List<Rect> cards = new List<Rect>();
+
+        /// <summary>What a card says: kind, price and the same stats as the sale horses on land.</summary>
+        static string CardText(RanchHorse h)
+        {
+            string coat = CoatNames[Mathf.Clamp(h.coatIndex, 0, CoatNames.Length - 1)];
+            float speed = h.Needs != null ? Mathf.Clamp01(h.Needs.speed) : 0.4f, jump = h.Needs != null ? Mathf.Clamp01(h.Needs.jumping) : 0.4f;
+            return $"{coat} {h.kind}\n{PriceOf(h):N0} coins, very fast swimmer\n"
+                 + Breeding.Bars(speed, jump, HorseStats.Turn(h), HorseStats.Obedience(h), HorseStats.Calm(h), HorseStats.DressageSkill(h));
+        }
+
+        /// <summary>A card over each mer-horse for sale at the Kelp Stables (user, Dec 26: "show stats of merhorses at
+        /// stables"; B1319), like the sale horses at Rosa's and in the city. The nearest comes first, and one that would
+        /// lie over another card or over the buttons at the left waits until you step closer or turn.</summary>
+        void Cards()
+        {
+            if (Economy.Backpack.IsOpen || HorseDealer.IsOpen || (player != null && player.Riding)) return;
+            var cam = Camera.main;
+            if (cam == null) return;
+            Vector3 me = transform.position;
+            byDistance.Clear();
+            foreach (var h in horses)
+                if (h != null && (still || ForSale(h)) && (h.transform.position - me).sqrMagnitude < CardsFrom * CardsFrom) byDistance.Add(h);
+            if (byDistance.Count == 0) return;
+            byDistance.Sort((a, b) => (a.transform.position - me).sqrMagnitude.CompareTo((b.transform.position - me).sqrMagnitude));
+            if (card == null) card = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
+            int u = Mathf.Max(11, Ranch.RanchHud.FontBase / 40);
+            card.fontSize = u;
+            cards.Clear();
+            Rect safe = GameScreen.safeArea;
+            float topEdge = GameScreen.height - safe.yMax;
+            var left = new Rect(Slot(0).x, Slot(0).y, Slot(1).xMax - Slot(0).x, Slot(0).height);
+            if (Time.time < saidUntil && said.Length > 0)          // the message banner keeps its place
+                cards.Add(new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.22f, GameScreen.width * 0.6f, Mathf.Max(12, Ranch.RanchHud.FontBase / 34) * 2.6f));
+            foreach (var h in byDistance)
+            {
+                Vector3 sp = cam.WorldToScreenPoint(h.transform.position + Vector3.up * 2.6f);
+                if (sp.z <= 0f || sp.x < 0f || sp.x > GameScreen.width) continue;
+                string text = CardText(h);
+                float w = Mathf.Min(u * 17f, safe.width * 0.8f), tall = card.CalcHeight(new GUIContent(text), w - u) + u * 0.6f;
+                var r = new Rect(Mathf.Clamp(sp.x - w / 2f, safe.xMin, safe.xMax - w),
+                                 Mathf.Clamp(GameScreen.height - sp.y - tall, topEdge + Hgt * 1.6f, GameScreen.height * 0.8f), w, tall);
+                bool free = !r.Overlaps(left);
+                foreach (var other in cards) free &= !r.Overlaps(other);
+                if (!free) continue;
+                cards.Add(r);
+                GUI.color = new Color(0f, 0f, 0f, 0.5f);
+                Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                Ranch.RanchHud.Label(new Rect(r.x + u * 0.5f, r.y, r.width - u, r.height), text, card);
+            }
+        }
+
+        /// <summary>For the CI still: stands in for the player at a point, with these horses for sale (editor only).</summary>
+        public void ForStill(IEnumerable<RanchHorse> forSale)
+        {
+            horses.Clear();
+            horses.AddRange(forSale);
+            player = FindFirstObjectByType<RanchPlayer>();
+            nearStables = still = true;
+        }
+
         void OnGUI()
         {
             if (RanchMap.IsOpen) return;
+            Cards();
             if (button == null)
             {
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
