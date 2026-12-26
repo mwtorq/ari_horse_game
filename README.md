@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1272): in active development.
+Status as of December 26, 2026 (through PR 1274): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -133,7 +133,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - do the day's tasks and favors
 - fuss over a horse with a wash, a brush and new tack
 
-- You can sleep from 6 PM on.
+- You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
 - If you are still up at midnight, the day ends and you wake at home.
 - The calendar runs through spring, summer, fall and winter, one game month (28 game days) each, and the land changes color with them.
 
@@ -853,6 +853,8 @@ Use those only for testing a branch.
   - Furnished and lived in, with room to move easily through its doors and halls.
 - **Day clock:** a game day lasts 24 real minutes, with the sun moving across the sky.
   - From 6 PM on, sleep in your bed to skip to morning.
+  - From 9 PM on, a **Sleep** button shows anywhere on your ranch, on foot, riding or driving, so there is no walk back to the bedroom.
+    - You wake beside your bed, and the horse, car or truck you had with you is put away for the night.
   - At midnight, if you are still up, the screen fades and you wake beside your bed at 6:30 AM (a horse you were riding goes home).
   - The car and the truck go home overnight too, even if you were driving one at midnight (the truck stays out while a horse is in its trailer).
   - After waking, "Out to porch" takes you straight to the front porch.
