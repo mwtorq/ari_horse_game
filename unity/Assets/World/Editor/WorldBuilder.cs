@@ -1066,7 +1066,7 @@ namespace World.EditorTools
                     ("world-city-lantern-pond", new Vector2(3014.0f, 3352.5f), new Vector2(3026.0f, 3349.0f), 2.2f),
                     ("world-city-station", new Vector2(3894.0f, 3198.0f), new Vector2(3894.0f, 3128.0f), 3.0f),
                     ("world-city-cathedral", new Vector2(3291.0f, 3536.0f), new Vector2(3302.0f, 3572.0f), 1.7f),
-                    ("world-city-stadium", new Vector2(3959.0f, 3415.0f), new Vector2(4079.0f, 3535.0f), 40.0f),
+                    ("world-city-stadium", new Vector2(3984.0f, 3440.0f), new Vector2(4079.0f, 3535.0f), 90.0f),
                     ("world-city-museum", new Vector2(3820.0f, 3510.0f), new Vector2(3820.0f, 3572.0f), 2.0f),
                     ("world-city-horse-market", new Vector2(3052.0f, 2918.0f), new Vector2(3068.0f, 2964.0f), 2.2f),
                     // the City Horse Market grounds on four blocks by the road in (B1080): from the air, the gate, the yard
@@ -1220,13 +1220,16 @@ namespace World.EditorTools
                     ("world-lm-inside-city-hall-mayor", new Vector2(3458.5f, 3512.0f), new Vector2(3465.0f, 3520.0f), 2.8f),
                     ("world-lm-inside-mall-saddlery", new Vector2(4032.8f, 3944.2f), new Vector2(4022.0f, 3947.4f), 1.75f),   // B1566
                     ("world-lm-inside-mall-books", new Vector2(4032.5f, 3951.0f), new Vector2(4022.0f, 3951.0f), 1.75f),   // B1655
+                    ("world-lm-inside-station-mural", new Vector2(3897.0f, 3119.7f), new Vector2(3891.0f, 3137.0f), 2.0f),     // B1696
+                    ("world-lm-inside-station-flowers", new Vector2(3906.0f, 3130.5f), new Vector2(3916.0f, 3126.0f), 1.9f),
+                    ("world-lm-inside-station-news", new Vector2(3881.0f, 3130.0f), new Vector2(3877.0f, 3137.0f), 1.9f),
                     ("world-lm-inside-station-posters", new Vector2(3907.0f, 3131.5f), new Vector2(3916.0f, 3132.5f), 2.0f),   // B1657
                     ("world-lm-inside-mall-toys", new Vector2(4032.8f, 3937.8f), new Vector2(4022.0f, 3941.0f), 1.75f),   // B1566
                     ("world-lm-inside-mall-sports", new Vector2(4051.2f, 3950.8f), new Vector2(4062.0f, 3953.8f), 1.75f),   // B1566
                     ("world-lm-inside-mall-phones", new Vector2(4051.2f, 3944.2f), new Vector2(4062.0f, 3947.4f), 1.75f),   // B1566
                     ("world-lm-inside-mall-signs", new Vector2(4042.0f, 3954.0f), new Vector2(4033.0f, 3936.0f), 2.2f),   // B1566
                     ("world-lm-inside-mall-food", new Vector2(4042.0f, 3957.5f), new Vector2(4038.0f, 3967.0f), 1.8f),   // B1566
-                    ("world-lm-inside-mall-escalator", new Vector2(4044.0f, 3925.2f), new Vector2(4028.0f, 3929.0f), 2.2f),
+                    ("world-lm-inside-mall-escalator", new Vector2(4040.6f, 3924.6f), new Vector2(4036.5f, 3933.0f), 1.8f),
                     ("world-lm-inside-mall-upper", new Vector2(4031.5f, 3942.0f), new Vector2(4031.5f, 3929.0f), 6.9f),
                     ("world-lm-inside-gallery", new Vector2(3880.0f, 3564.5f), new Vector2(3894.0f, 3576.0f), 1.7f),          // shop interiors thread passes
                     ("world-lm-inside-bus-terminal", new Vector2(3967.0f, 3134.5f), new Vector2(3970.5f, 3127.2f), 1.9f),
@@ -1372,7 +1375,7 @@ namespace World.EditorTools
                     ("world-city-hall", new Vector2(3450.0f, 3460.0f), new Vector2(3450.0f, 3512.0f), 2f),
                     ("world-city-arena", new Vector2(3117.0f, 3676.0f), new Vector2(3117.0f, 3720.0f), 3.2f),          // B1674: the gateway,
                     ("world-city-arena-ring", new Vector2(3103.0f, 3724.0f), new Vector2(3127.0f, 3787.0f), 2.4f),     // the ring and its stands,
-                    ("world-city-arena-air", new Vector2(3050.0f, 3650.0f), new Vector2(3117.0f, 3757.0f), 48.0f),     // and all of it
+                    ("world-city-arena-air", new Vector2(3066.0f, 3676.0f), new Vector2(3117.0f, 3757.0f), 80.0f),     // and all of it
                     ("world-farm-fields", new Vector2(330f, 330f), new Vector2(400f, 520f), 2.5f),
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                     ("world-coast", new Vector2(-1000f, 350f), new Vector2(-1500f, 900f), 6f),
