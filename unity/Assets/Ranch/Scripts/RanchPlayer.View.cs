@@ -23,6 +23,19 @@ namespace Ranch
             if (holdsR) holdR = right.Value;
         }
 
+        /// <summary>Turns the player toward a spot (the rock being mined), by turn 0 to 1; the view stays where it is.</summary>
+        public void TurnTo(Vector3 at, float turn)
+        {
+            Vector3 to = at - transform.position;
+            to.y = 0f;
+            if (mount != null || sitting || to.sqrMagnitude < 0.01f) return;
+            float by = Mathf.DeltaAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg) * Mathf.Clamp01(turn);
+            yaw += by;
+            rideYaw = Mathf.Repeat(rideYaw - by + 180f, 360f) - 180f;
+            camHeading = yaw;
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
         /// <summary>Where the player's head is on foot, for people who look at or greet the player; in the saddle or in
         /// a vehicle, the camera, as before.</summary>
         public static Vector3 HeadOr(Vector3 camera)
@@ -100,6 +113,12 @@ namespace Ranch
                 float room = CameraView.ViewComfort.SteadyRoom(feet + Vector3.up * eyeHeight, transform, RanchHouse.CameraInside, dt);
                 viewSolver.shortest = 1.1f; viewSolver.swingAt = 0.95f;
                 view.position = viewSolver.Solve(camFocus, yaw + rideYaw, ridePitch, Mathf.Lerp(WalkBack, RoomBack, room), transform, riderFigure, dt);
+                // Swimming at the top of the water, the camera stays over it too, not half under.
+                if (Swimming && diveDepth < 0.2f && feet.y > -3f)
+                {
+                    float over = Mathf.Max(0f, RanchWater.Surface(feet)) + 0.4f;
+                    if (view.position.y < over) view.position = new Vector3(view.position.x, over, view.position.z);
+                }
                 view.rotation = Quaternion.LookRotation(viewSolver.LookPoint(camFocus, view.position) + Vector3.up * 0.12f - view.position, Vector3.up);
                 camDist = Vector3.Distance(view.position, camFocus);
                 if (viewCam == null) viewCam = view.GetComponent<Camera>();
@@ -120,7 +139,7 @@ namespace Ranch
                 airborne = air,
                 rise = hopping ? Mathf.Lerp(4f, -4f, t) : fallSpeed,
                 swimming = Swimming,
-                surface = Swimming && diveDepth < 0.2f,
+                surface = Swimming && diveDepth < 0.2f && feet.y > -3f,
                 sitting = sitting,
                 seat = sitting ? new Vector3(seatSpot.x, seatFloor + seatTop, seatSpot.z) : feet,
                 floor = seatFloor,
