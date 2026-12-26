@@ -1460,14 +1460,8 @@ namespace Ranch
                 }
                 DrawJumpTiming();
                 if (Ranch.RanchHud.Button(ActionRect(0), "Get off", buttonStyle)) { StepDown(); GUI.color = Color.white; return; }
-                if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-                hintStyle.fontSize = Mathf.Max(16, Ranch.RanchHud.FontBase / 22);
-                var gr = new Rect(0f, GameScreen.height * 0.04f, GameScreen.width, GameScreen.height * 0.08f);
                 string gait = mount.Backing ? "Back" : mount.Sprinting ? "Sprint" : !string.IsNullOrEmpty(mount.styleName) ? mount.styleName : Breeds.HorseBreed.GaitName(mount, mount.Gait, RanchHorse.GaitNames);   // "Rack" on a Saddlebred
-                GUI.color = new Color(0f, 0f, 0f, 0.55f);
-                Ranch.RanchHud.Label(new Rect(gr.x + 2f, gr.y + 2f, gr.width, gr.height), gait, hintStyle);
-                GUI.color = Color.white;
-                Ranch.RanchHud.Label(gr, gait, hintStyle);
+                RanchHud.DrawGait(gait);
             }
             else if (nearHorse != null)
             {

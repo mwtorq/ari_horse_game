@@ -64,6 +64,40 @@ namespace Creator.EditorTools
                     cam.transform.LookAt(t.position + Vector3.up * 1.1f);
                     Render(cam, Path.Combine(dir, $"creator-coat-{CreatorLook.Coats[c]}.png"), 960, 540);
                 }
+                // The six breeds a new profile picks from, in their first and last colors, and in tack (B1313).
+                CreatorLook.Set("tackColor", "brown");
+                foreach (var breed in CreatorLook.Breeds)
+                {
+                    CreatorLook.Set("breed", breed);
+                    if (look.Build == null) { Debug.LogError("[Creator] no starter build for " + breed); continue; }
+                    foreach (int c in new[] { 0, look.Coats.Length - 1 })
+                    {
+                        CreatorLook.Set("coat", look.Coats[c]);
+                        CreatorLook.Set("tackStyle", c == 0 ? "western" : "english");
+                        look.ApplyHorse();
+                        var hb = look.Starter.GetComponent<Breeds.HorseBreed>();
+                        if (hb != null) hb.PoseNow();
+                        foreach (var r in look.Starter.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.forceMatrixRecalculationPerRender = true;
+                        cam.transform.position = t.position + t.right * 5.4f + Vector3.up * 1.6f + t.forward * 1.2f;
+                        cam.transform.LookAt(t.position + Vector3.up * 1.15f + t.forward * 0.2f);
+                        Render(cam, Path.Combine(dir, $"creator-breed-{breed.Replace(" ", "").ToLowerInvariant()}-{(c == 0 ? "western" : "english")}.png"), 1280, 720);
+                    }
+                }
+                foreach (var k in new[] { "breed", "coat", "tackStyle" }) CreatorLook.Set(k, "");
+                look.ApplyHorse();
+                // The two tack sets on the starter, as the creator shows them (B1596).
+                CreatorLook.Set("coat", "chestnut");
+                foreach (var style in CreatorLook.TackStyles)
+                    foreach (var leather in CreatorLook.TackColors)
+                    {
+                        CreatorLook.Set("tackStyle", style);
+                        CreatorLook.Set("tackColor", leather);
+                        look.ApplyHorse();
+                        cam.transform.position = t.position + t.right * 4.2f + Vector3.up * 1.6f + t.forward * 1.2f;
+                        cam.transform.LookAt(t.position + Vector3.up * 1.15f + t.forward * 0.15f);
+                        Render(cam, Path.Combine(dir, $"creator-tack-{style}-{leather}.png"), 1280, 720);
+                    }
+                foreach (var k in new[] { "tackStyle", "tackColor" }) CreatorLook.Set(k, "");
                 foreach (var k in new[] { "sex", "skin", "hair", "hairColor", "shirt", "pants", "shoes", "coat", "tackColor" }) CreatorLook.Set(k, "");
                 look.ApplyRider();
                 look.ApplyHorse();
@@ -75,7 +109,7 @@ namespace Creator.EditorTools
             }
             finally
             {
-                foreach (var k in new[] { "sex", "skin", "hair", "hairColor", "shirt", "pants", "shoes", "coat", "tackColor" }) CreatorLook.Set(k, "");
+                foreach (var k in new[] { "sex", "skin", "hair", "hairColor", "shirt", "pants", "shoes", "coat", "tackColor", "tackStyle", "breed" }) CreatorLook.Set(k, "");
                 look.ApplyRider();
                 look.ApplyHorse();
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);

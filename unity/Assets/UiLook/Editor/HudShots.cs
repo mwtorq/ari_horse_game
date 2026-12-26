@@ -57,9 +57,12 @@ namespace HorseChapter.UiLook.EditorTools
                     string path = Path.Combine(dir, $"hud-{d.name}{(talk ? "-talk" : "")}.png");
                     if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
                     GameScreen.Simulate(d.w, d.h, d.dpi, d.safe);      // the layout code reads GameScreen (B706)
+                    // the coins, gems and level at the top, as in the game, so they are checked against the riding HUD (B1554)
+                    Ranch.RanchShop stats = !talk && UnityEngine.Object.FindFirstObjectByType<Ranch.RanchShop>() == null
+                        ? new GameObject("StatsStill").AddComponent<Ranch.RanchShop>() : null;
                     try { One(cam, d.w, d.h, talk, path); }
                     catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
-                    finally { GameScreen.StopSimulating(); }
+                    finally { if (stats != null) UnityEngine.Object.DestroyImmediate(stats.gameObject); GameScreen.StopSimulating(); }
                 }
             }
             // Panels other screens ask for (Panels.Add), one still per device: hud-NAME-DEVICE.png.
@@ -77,6 +80,9 @@ namespace HorseChapter.UiLook.EditorTools
                 }
             Debug.Log($"[HUD] words moved off buttons or other words: {HudSpace.Moves}; words still covering: {HudSpace.Overlaps.Count}");
             // An open panel hides everything else (B1424): tested at the last screen size.
+            string insideBad = HudSpace.InsideTest();
+            Debug.Log($"[HUD] words-inside-a-button rule: {insideBad ?? "other words move off, the button's own stay"}");
+            if (insideBad != null) throw new HudOverflowException("words-inside-a-button rule: " + insideBad);
             string panelBad = HudSpace.PanelTest();
             Debug.Log($"[HUD] open-panel rule: {(panelBad ?? "a panel hides the other buttons and boxes, and keeps its own")}; hidden in the stills: {HudSpace.HiddenCount}");
             if (panelBad != null) throw new HudOverflowException("open-panel rule: " + panelBad);
@@ -402,6 +408,7 @@ namespace HorseChapter.UiLook.EditorTools
                 Ranch.RanchHud.Button(Put(TopLeft(1)), "Bag", style);
                 Put(Ranch.RanchHud.MenuRect());
                 Ranch.RanchHud.Button(Put(Ranch.RanchHud.ActionSlot(4)), "Dressage", style);
+                Ranch.RanchHud.DrawGait("Collected canter");      // the longest gait name (B1554)
                 Cap(drawn, "riding HUD", 0.08f);
                 // A notice in the same place as a button (B1402: the city's "No camping" note sat on Dressage):
                 // drawn as WorldCamp draws it, so the still shows it moved off the button.

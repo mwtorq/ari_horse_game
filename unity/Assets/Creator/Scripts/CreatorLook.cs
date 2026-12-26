@@ -40,6 +40,10 @@ namespace Creator
         /// white from the first list (Nov 10). An old save's "tan" reads as palomino (see Coat()).</summary>
         public static readonly string[] Coats = { "chestnut", "bay", "gray", "black", "dun", "buckskin", "palomino", "appaloosa", "pinto", "brown", "white" };
 
+        /// <summary>The breeds a new profile's starter can be (user, Dec 25, 2026; B1313). Games made before that have no
+        /// pick and keep their Morgan with the colors above.</summary>
+        public static readonly string[] Breeds = { "Morgan", "Quarter Horse", "Paint", "Thoroughbred", "Standardbred", "Appaloosa" };
+
         /// <summary>The picked coat id, with the retired "tan" read as "palomino".</summary>
         public static string Coat()
         {

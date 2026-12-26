@@ -183,6 +183,7 @@ namespace World.EditorTools
             { "t_driftwood", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.86f, 0.83f, 0.78f), 0.04f) },
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
             // shop interiors (B172)
+            { "t_winglass", new Spec(Tex + "town_window_glass_diff.jpg", null, Color.white, 0.72f) },   // B1599: landmark windows (Tools/world/make_window_glass.py)
             { "t_pane", new Spec(null, null, new Color(0.75f, 0.85f, 0.9f, 0.22f), 0.9f) },
             { "t_skylight", new Spec(null, null, new Color(0.86f, 0.9f, 0.88f, 0.3f), 0.7f) },   // clear roof panels (City Horse Market sale hall)
             { "g_tan", new Spec(null, null, C(0.66f, 0.54f, 0.36f), 0.05f) },
@@ -487,7 +488,7 @@ namespace World.EditorTools
                 wl.lamps = lampAt;
                 wl.heads = headAt;
                 wl.glow = LampGlowMaterial();
-                wl.windows = new[] { Mat("t_glass") };        // house and shop windows glow warm at night (B759)
+                wl.windows = new[] { Mat("t_glass"), Mat("t_winglass") };        // house and shop windows glow warm at night (B759)
                 wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange") };   // B1420
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
             }
@@ -742,7 +743,7 @@ namespace World.EditorTools
                 m.SetColor("_EmissionColor", Color.black);
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
-            if (key == "t_glass")
+            if (key == "t_glass" || key == "t_winglass")
             {
                 // Windows light up after dark (B759): WorldLamps raises this from black at dusk. The keyword is on
                 // from the start, so the lit shader variant is in every build.
