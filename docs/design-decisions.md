@@ -388,6 +388,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:19 PM (B1570):** "make the Observation Tower the tallest landmark in the game, to ensure it makes sense to be able to see the hazy world from it": it stands 240 m tall with its deck at 212 m, above every other roof, and the build fails if any building is taller.
 - Dec 25: Everything that belongs to the Equestrian Center (jumps, hay, rails, the tied horses, lessons) stays inside its own grounds, never on the sidewalk (B1586).
 - Dec 25: What belongs to a city landmark stands on its own grounds, never on the sidewalk or in the street; shops on a shop row keep their hitching rail and goods in front (B1586).
+- **Dec 26, 10:02 AM:** no lights stand on the soccer stadium's pitch: "why are there lights ON the pitch at futbol stadium?"
+  (B1662).
 
 ## 6. Ranch, barn and house
 
@@ -604,6 +606,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:58 PM:** The horse's gait is always visible while you ride, and no button or stat covers it (B1554).
 - **Dec 25, 7:59 PM:** Text, buttons and stats never cover each other on any screen, including the riding screen (B1402, B1554).
 - **Dec 25, 9:24 PM:** The player can swim faster underwater than before (B1573).
+- **Dec 26, 10:09 AM:** Swimming off the beach has the same buttons as the sea city, "dive" and "down"/"up" as they apply, and stopping in deep water never makes you stand (B1666).
+- **Dec 26, 10:10 AM:** The player swims "like a real swim motion", with no arms jutting out (B1667).
 
 ## 9. Horse care and needs
 
@@ -1046,6 +1050,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 8:08 PM (B1412):** every place you can stay the night, in the city or anywhere in the world, has a visible spot for your horse: tying it out is free, and a stall costs 10-20 coins and includes feed, water and brushing.
 - **Dec 24, 8:08 PM (B1412):** a lodging's horse that is tied out at the rail is not fed or watered overnight (it was before, at every inn); only the stall feeds, waters and brushes it.
   The stall costs 8 + 0.6 × the bed price, kept within 10-20 coins (10 at a camp or a cheap homestead, 17 at the Grand Hotel, 20 at the Crown Hotel).
+- **Dec 26, 10:06 AM:** "should be a "sleep" button anywhere on your ranch when it's time": once it is bedtime, a Sleep button shows wherever you are on your own ranch, not only at the bed (B1661).
 
 ## 17. Sound
 
