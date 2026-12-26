@@ -117,6 +117,7 @@ namespace Backlog.EditorTools
                     cam.transform.LookAt(Ground(mid) + Vector3.up * 0.9f);
                     string file = $"foal-parents-{a.Replace(" ", "").ToLowerInvariant()}-{b.Replace(" ", "").ToLowerInvariant()}";
                     render(cam, Path.Combine(dir, file + ".png"));
+                    Hooves(file, made);
                     // The same with the ground drawn to the pixel: shows whether hooves that seem to hang in the air
                     // stand on the real ground, drawn too low by the terrain's coarse mesh.
                     var lands = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
@@ -186,6 +187,7 @@ namespace Backlog.EditorTools
                         cam.transform.position = Ground(mid) - fwd * (grown ? 8.4f : 5.2f) + Vector3.up * (grown ? 1.6f : 1.15f);
                         cam.transform.LookAt(Ground(mid) + Vector3.up * (grown ? 0.9f : 0.5f));
                         render(cam, Path.Combine(dir, file + (grown ? "" : "-newborn") + ".png"));
+                        Hooves(file, made);
                     }
                 }
                 finally { foreach (var g in made) if (g != null) UnityEngine.Object.DestroyImmediate(g); }
@@ -246,8 +248,41 @@ namespace Backlog.EditorTools
 
         internal static Vector3 Ground(Vector3 p)
         {
-            if (Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out var hit, 12f)) p.y = hit.point.y;
+            if (Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out var hit, 12f, ~0, QueryTriggerInteraction.Ignore)) p.y = hit.point.y;
             return p;
+        }
+
+        /// <summary>Logs how far each hoof's lowest point is from the ground drawn under it, and what lies there.</summary>
+        static void Hooves(string file, System.Collections.Generic.List<GameObject> horses)
+        {
+            foreach (var go in horses)
+            {
+                if (go == null) continue;
+                SkinnedMeshRenderer coat = null;
+                foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    if (r.enabled && r.sharedMesh != null && r.sharedMaterial != null && r.sharedMaterial.name.ToLowerInvariant().Contains("coat") && (coat == null || r.sharedMesh.vertexCount > coat.sharedMesh.vertexCount)) coat = r;
+                if (coat == null) continue;
+                var mesh = new Mesh();
+                coat.BakeMesh(mesh, true);
+                var low = new Vector3[4];
+                for (int i = 0; i < 4; i++) low[i] = Vector3.up * 1e6f;
+                foreach (var v in mesh.vertices)
+                {
+                    Vector3 w = coat.transform.TransformPoint(v), l = go.transform.InverseTransformPoint(w);
+                    int leg = (l.z > 0f ? 0 : 2) + (l.x < 0f ? 0 : 1);
+                    if (w.y < low[leg].y) low[leg] = w;
+                }
+                UnityEngine.Object.DestroyImmediate(mesh);
+                string line = "";
+                foreach (var w in low)
+                {
+                    bool hit = Physics.Raycast(w + Vector3.up * 0.4f, Vector3.down, out var h, 3f, ~0, QueryTriggerInteraction.Ignore);
+                    var land = Terrain.activeTerrain;
+                    float drawn = land != null ? land.SampleHeight(w) + land.transform.position.y : 0f;
+                    line += $" {w.y - (hit ? h.point.y : drawn):0.000} ({(hit ? h.collider.name : "nothing")}, terrain {w.y - drawn:0.000})";
+                }
+                Debug.Log($"[Backlog] hooves over the ground, {file} {go.name}, root {go.transform.position.y:0.000}:{line}");
+            }
         }
 
         internal static GameObject Copy(RanchHorse src, Vector3 at, Quaternion rot, float size)
