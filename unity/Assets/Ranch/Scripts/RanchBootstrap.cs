@@ -133,12 +133,23 @@ namespace Ranch
             catch (System.Exception e) { Debug.LogWarning("[Ranch] terrain fit skipped: " + e.Message); }
         }
 
+        /// <summary>Where a small device starts to draw ground the simpler, far-away way, in meters. The outermost land pieces
+        /// keep full ground further out, because the mountains on them are only ever seen from beside them and lost
+        /// their rock layers at 60 m (B1553). It costs drawing time there, not memory.</summary>
+        public static float FarGround(Terrain t)
+        {
+            if (t == null || t.terrainData == null) return 60f;
+            Vector3 a = t.transform.position, b = a + t.terrainData.size;
+            const float rim = 4400f;            // the world ends 4,500 m out
+            return a.x < -rim || a.z < -rim || b.x > rim || b.z > rim ? 160f : 60f;
+        }
+
         /// <summary>The small-device terrain caps, also given to land pieces that stream in later.</summary>
         internal static void FitTerrain(Terrain t)
         {
             if (t == null) return;
             t.heightmapPixelError = Mathf.Max(t.heightmapPixelError, 12f);
-            t.basemapDistance = Mathf.Min(t.basemapDistance, 60f);
+            t.basemapDistance = Mathf.Min(t.basemapDistance, FarGround(t));
             t.detailObjectDensity = Mathf.Min(t.detailObjectDensity, 0.4f);
             t.detailObjectDistance = Mathf.Min(t.detailObjectDistance, 40f);
             t.treeDistance = Mathf.Min(t.treeDistance, 350f);

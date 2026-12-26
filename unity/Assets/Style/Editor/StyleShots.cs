@@ -170,8 +170,8 @@ namespace Style.EditorTools
             }
         }
 
-        /// <summary>The mountains at the edge of the world as a 3 GB device draws them, with everything past 60 m from the
-        /// base map (style-device-edge-south/-tundra/-desert-after.png): there most of a cliff is far ground (B1553).</summary>
+        /// <summary>The mountains at the edge of the world as a 3 GB device draws them, with the base map from
+        /// RanchBootstrap.FarGround on (style-device-edge-south/-tundra/-desert-after.png; B1553).</summary>
         static void DeviceEdge(Camera cam, string dir, Action<Camera, string> render)
         {
             if (!global::Ranch.EditorTools.ShotFilter.Want("style-device-edge-south-after.png")) return;
@@ -183,7 +183,7 @@ namespace Style.EditorTools
             };
             var terrains = Terrain.activeTerrains;
             var keep = new float[terrains.Length];
-            for (int i = 0; i < terrains.Length; i++) { keep[i] = terrains[i].basemapDistance; terrains[i].basemapDistance = Mathf.Min(keep[i], 60f); }
+            for (int i = 0; i < terrains.Length; i++) { keep[i] = terrains[i].basemapDistance; terrains[i].basemapDistance = Mathf.Min(keep[i], global::Ranch.RanchBootstrap.FarGround(terrains[i])); }
             try
             {
                 StyleLook.Apply();

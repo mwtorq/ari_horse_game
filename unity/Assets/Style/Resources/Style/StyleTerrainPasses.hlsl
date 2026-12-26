@@ -609,12 +609,12 @@ void SplatmapFragment(
     // (gray gravel and stone are not bluer than red, so they stay as they are).
     half tundra = smoothstep(0.42h, 0.56h, min(albedo.r, albedo.g)) * smoothstep(0.035h, 0.07h, albedo.b - albedo.r);
 #ifdef TERRAIN_SPLAT_BASEPASS
-    // Far ground is one baked color map with no layers to read, so its rock is told by color: a middling gray. Without
+    // Far ground is one baked color map with no layers to read, so its rock is told by color: any dull, not green ground that is steep. Without
     // this a far peak was one smooth patch beside the layered cliffs in front of it (B1553).
     half top3 = max(albedo.r, max(albedo.g, albedo.b)), low3 = min(albedo.r, min(albedo.g, albedo.b));
     steepGround = smoothstep(0.92h, 0.66h, inputData.normalWS.y);
     snowGround = tundra;
-    rockGround = smoothstep(0.30h, 0.18h, (top3 - low3) / max(top3, 0.02h)) * smoothstep(0.08h, 0.13h, top3) * smoothstep(0.46h, 0.34h, top3);
+    rockGround = smoothstep(0.62h, 0.42h, (top3 - low3) / max(top3, 0.02h)) * smoothstep(1.10h, 1.0h, albedo.g / max(albedo.r, 0.02h)) * (1.0h - tundra);
 #endif
     tundra = lerp(tundra, snowGround, steepGround);      // steep ground: from the layers themselves, not the color
     snow = max(snow, tundra);
