@@ -777,6 +777,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1214):** "need to always be able to sprint when doing a race competition - regardless of hungry/thirsty" and "if hungry/thirsty, sprint resets faster, though": in a race lap or barrel round sprint always works;
   read as "a hungry or thirsty horse's sprint runs out sooner", it lasts 60% as long (an exception to B620 for races only).
 - **Dec 25 (B1215):** "tight turns don't work well in barrel racing": in a barrel round the horse wraps a barrel at a lope or gallop on a circle of about 3 m, rating its pace into the turn, as a real barrel horse does.
+- **Dec 25, 9:38 PM:** At the end of a barrel race, the horse stops by itself at the finish gate (B1582).
+- **Dec 25, 9:37 PM:** Every event is randomized each time, where it makes sense (B1581).
+- **Dec 25, 9:37 PM:** Hitting a barrel in barrel racing adds 5 seconds to your time (B1580).
+- **Dec 25, 9:35 PM:** The dressage test's moves change each time (B1579).
+- **Dec 25, 9:32 PM:** The jumping course is laid out in a logical order (B1578).
+- **Dec 25, 9:31 PM:** Start in jumping takes you to the ring's entrance, then a 3-second countdown runs (B1576).
 
 ## 12. Economy, shops and goods
 
