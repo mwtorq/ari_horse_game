@@ -137,8 +137,11 @@ namespace World
             return Mathf.Max(SeaLevel, RiverSurface(worldPos, float.MaxValue));
         }
 
-        // Surface of the river within its banks at a point, or -infinity. The points are a few meters apart, so the
-        // nearest one gives the surface and the width there.
+        const float JoinGap = 25f;          // neighboring points of one river lie at most this far apart
+
+        // Surface of the river within its banks at a point, or -infinity, measured to the line between each two
+        // neighboring points. Measured to the points alone, a creek with points 9 m apart, or the canal's 19 m apart,
+        // had dry gaps between them where nobody waded and map travel could set you down on the canal (B1530).
         static float RiverSurface(Vector3 p, float ground)
         {
             var s = Instance;
@@ -149,8 +152,20 @@ namespace World
             {
                 float dx = p.x - r[i].x, dz = p.z - r[i].z;
                 if (dx > 40f || dx < -40f || dz > 40f || dz < -40f) continue;
-                float d2 = dx * dx + dz * dz;
-                if (d2 < best) { best = d2; y = d2 < r[i].w * r[i].w ? r[i].y : float.NegativeInfinity; }
+                float d2 = dx * dx + dz * dz, w = r[i].w, top = r[i].y;
+                if (i + 1 < r.Length)
+                {
+                    float ex = r[i + 1].x - r[i].x, ez = r[i + 1].z - r[i].z, len2 = ex * ex + ez * ez;
+                    if (len2 > 0.01f && len2 < JoinGap * JoinGap)             // farther apart: the next river's first point
+                    {
+                        float t = Mathf.Clamp01((dx * ex + dz * ez) / len2);
+                        float ox = dx - ex * t, oz = dz - ez * t;
+                        d2 = ox * ox + oz * oz;
+                        w = Mathf.Lerp(w, r[i + 1].w, t);
+                        top = Mathf.Lerp(top, r[i + 1].y, t);
+                    }
+                }
+                if (d2 < best) { best = d2; y = d2 < w * w ? top : float.NegativeInfinity; }
             }
             return y;
         }
