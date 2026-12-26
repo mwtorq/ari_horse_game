@@ -1098,6 +1098,23 @@ namespace CameraView.EditorTools
                         player.StandForStill();
                         if (capsule != null) capsule.enabled = false;
                         Still(still, new Vector3(hips.x, floor, hips.z), yaw, $"MH_{who}_Sit", 0.1f, new WalkFigure.Doing { sitting = true, seat = hips, floor = floor }, true);
+                        if (still != "sit-sofa") break;
+                        // Sitting down on it and getting up again, a picture every tenth of a second.
+                        try
+                        {
+                            if (sampling) { sampling = false; UnityEditor.AnimationMode.StopAnimationMode(); }
+                            Vector3 look = hips + Vector3.up * 0.25f;
+                            player.FootSit(new Vector3(stand.x, floor, stand.z), Quaternion.LookRotation(-a).eulerAngles.y, new Vector3(hips.x, floor, hips.z), yaw, hips, floor, 1f / 30f, 30, i =>
+                            {
+                                if (i % 3 != 0) return;
+                                cam.fieldOfView = 50f;
+                                cam.transform.position = look + Quaternion.Euler(12f, yaw + 125f, 0f) * Vector3.back * 2.6f;
+                                cam.transform.rotation = Quaternion.LookRotation(look - cam.transform.position, Vector3.up);
+                                Baked(Path.Combine(dir, $"view-foot-sitting-{i:00}.png"));
+                            });
+                        }
+                        catch (Exception e) { Debug.LogWarning($"[View] on foot sitting down: {e}"); }
+                        finally { cam.fieldOfView = fov0; }
                         break;
                     }
                     if (sat) break;

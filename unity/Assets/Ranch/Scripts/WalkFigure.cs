@@ -220,6 +220,11 @@ namespace Ranch
             foot.rotation = was;
         }
 
+        // Going to a seat and back up from it: where the figure was, eased to where the player now is (shift 1 to 0).
+        Vector3 baseAt, shiftFrom, seatAt;
+        Quaternion baseRot = Quaternion.identity, shiftRot = Quaternion.identity;
+        float shift, seatFloor;
+        bool satWas;
         float rise;             // the last speed up or down in the air, m/s: the landing pose fades out from it
         bool leadL = true;      // the leg that was ahead at the takeoff leads the jump
 
@@ -352,7 +357,7 @@ namespace Ranch
             anim.SetBool(SeatedId, d.sitting);
             float go = d.swimming || d.sitting ? 0f : Mathf.Abs(d.speed);
             // Turning on the spot: small steps instead of spinning like a top.
-            bool stepping = go < 0.3f && Mathf.Abs(d.turn) > 35f && !d.swimming && !d.sitting && !d.airborne;
+            bool stepping = go < 0.3f && (Mathf.Abs(d.turn) > 35f || shift > 0.1f) && !d.swimming && !d.sitting && !d.airborne;
             if (stepping) go = 0.8f;
             pace = Mathf.MoveTowards(pace, go, 12f * dt);
             // The clips play at five quarters of their stored rate (they were recorded at 30 frames a second and are
@@ -388,9 +393,25 @@ namespace Ranch
                 footY = footFresh || Mathf.Abs(footY - y) > 0.6f ? y : Mathf.Lerp(footY, y, 1f - Mathf.Exp(-16f * dt));
             }
             else footY = y;
+            bool fresh = footFresh;
             if (footFresh) { downL = downR = false; slipL = slipR = Vector3.zero; hang = sink = 0f; }
             footFresh = false;
-            fig.SetPositionAndRotation(new Vector3(d.feet.x, footY, d.feet.z), face);
+            Vector3 at = new Vector3(d.feet.x, footY, d.feet.z);
+            if (d.sitting != satWas)
+            {
+                satWas = d.sitting;
+                bool near = !fresh && (at - baseAt).sqrMagnitude < 6.25f;          // not carried off somewhere else
+                shift = near ? 1f : 0f;
+                shiftFrom = baseAt; shiftRot = baseRot;
+                if (!near && !d.sitting) seated = 0f;
+            }
+            if (d.sitting) { seatAt = d.seat; seatFloor = d.floor; }
+            if (fresh || d.airborne || d.swimming) shift = 0f;
+            shift = Mathf.MoveTowards(shift, 0f, dt * 2.2f);
+            float k = Mathf.SmoothStep(0f, 1f, shift);
+            baseAt = Vector3.Lerp(at, shiftFrom, k);
+            baseRot = Quaternion.Slerp(face, shiftRot, k);
+            fig.SetPositionAndRotation(baseAt, baseRot);
         }
 
         void Pose(in Doing d, float dt)
@@ -425,7 +446,7 @@ namespace Ranch
         void Apply(in Doing d, float dt)
         {
             Vector3 right = fig.right, fwd = fig.forward;
-            if (seated > 0.001f && d.sitting) Sit(d);
+            if (seated > 0.001f && !d.swimming) Sit(d);
             if (swim > 0.001f) { Swim(d, dt); return; }
             if (!d.sitting)
             {
@@ -492,25 +513,27 @@ namespace Ranch
         void Sit(in Doing d)
         {
             // The hip joints sit about 10 cm over whatever you sit on.
-            Vector3 want = d.seat + Vector3.up * 0.1f;
-            Vector3 by = (want - hips.position) * Mathf.SmoothStep(0f, 1f, seated);
+            // Getting up, the hips leave the same seat they were on.
+            float w = Mathf.SmoothStep(0f, 1f, d.sitting ? Mathf.Min(seated, 1f - shift) : seated);
+            Vector3 want = (d.sitting ? d.seat : seatAt) + Vector3.up * 0.1f;
+            Vector3 by = (want - hips.position) * w;
             fig.position += by;
             Vector3 fwd = fig.forward;
             foreach (bool left in new[] { true, false })
             {
                 Transform thigh = left ? thighL : thighR, calf = left ? calfL : calfR, foot = left ? footL : footR;
-                float over = foot.position.y - (d.floor + 0.09f);
+                float over = foot.position.y - ((d.sitting ? d.floor : seatFloor) + 0.09f);
                 if (over > 0.28f) continue;                                  // out of reach of the floor: hanging
                 Quaternion flat = foot.rotation;
-                Limb(thigh, calf, foot, foot.position + Vector3.down * over, fwd + Vector3.up * 0.3f);
+                Limb(thigh, calf, foot, foot.position + Vector3.down * (over * w), fwd + Vector3.up * 0.3f);
                 foot.rotation = flat;
             }
-            Rest(true, d.holdL ? 0f : Mathf.SmoothStep(0f, 1f, seated));
-            Rest(false, d.holdR ? 0f : Mathf.SmoothStep(0f, 1f, seated));
+            LapHand(true, d.holdL ? 0f : w);
+            LapHand(false, d.holdR ? 0f : w);
         }
 
         /// <summary>A sitter's hand lies on the thigh, palm down, the fingers toward the knee.</summary>
-        void Rest(bool left, float w)
+        void LapHand(bool left, float w)
         {
             if (w < 0.001f) return;
             Transform thigh = left ? thighL : thighR, calf = left ? calfL : calfR;
