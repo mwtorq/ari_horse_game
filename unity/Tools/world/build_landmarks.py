@@ -14226,6 +14226,103 @@ def city_bus(m, x, y, z, paint, num="12"):
     m.box("g_black", (x + L_ / 2 + 0.02, y, z + 1.35), (0.04, 1.6, 0.6))                    # engine grille
 
 
+SHEETS = []         # (model, middle, material, place in the texture u0 v0 u1 v1, width, height) for fix_sheets
+
+
+def sheet(m, mat, x, y, z, w, h, rect, axis='x', sgn=1, frame="t_steel", rim=0.06):
+    """A printed board, map or mural on a wall (B1693): rect is its place in the texture, (left, top, right, bottom) from 0 to 1.
+    axis = wall direction; sgn = the side of the wall it hangs on."""
+    P = lambda u, d, v: (x + u, y + sgn * d, z + v) if axis == 'x' else (x + sgn * d, y + u, z + v)
+    S = lambda a, t, b: (a, t, b) if axis == 'x' else (t, a, b)
+    m.box(mat, P(0, 0.06, 0), S(w, 0.03, h))
+    for u, v, a, b in ((0, h / 2 + rim / 2, w + 2 * rim, rim), (0, -h / 2 - rim / 2, w + 2 * rim, rim), (w / 2 + rim / 2, 0, rim, h), (-w / 2 - rim / 2, 0, rim, h)):
+        m.box(frame, P(u, 0.055, v), S(a, 0.09, b))
+    SHEETS.append((CUR_LM[0], Vector(P(0, 0.06, 0)), mat, rect, w, h))
+
+
+def fix_sheets(ob):
+    """UVs for sheet(): the board's faces show their part of the texture, upright and unmirrored."""
+    me = ob.data
+    names = [mm.name if mm else "" for mm in me.materials]
+    mine = [q for q in SHEETS if q[0] == ob.name]
+    if not mine:
+        return
+    uvl = me.uv_layers.active.data
+    for p in me.polygons:
+        pool = [q for q in mine if q[2] == names[p.material_index]]
+        if not pool:
+            continue
+        _, c, _, (u0, v0, u1, v1), w, h = min(pool, key=lambda q: (q[1] - p.center).length)
+        n = p.normal
+        for li in p.loop_indices:
+            v = me.vertices[me.loops[li].vertex_index].co - c
+            a = min(max((-n.y * v.x + n.x * v.y) / w + 0.5, 0.0), 1.0)
+            b = min(max(0.5 - v.z / h, 0.0), 1.0)
+            uvl[li].uv = (u0 + (u1 - u0) * a, 1 - (v0 + (v1 - v0) * b))
+
+
+def suitcase(m, x, y, z, w, h, d, mat, yaw=0.0):
+    """A traveler's case standing on its feet: a shell with a seam, two leather straps with buckles, corners and a handle (B1693)."""
+    c, s_ = math.cos(yaw), math.sin(yaw)
+    B = lambda mt, u, v, q, a, b, e: m.box(mt, (x + u * c - v * s_, y + u * s_ + v * c, z + q), (a, b, e), rot=(0, 0, yaw))
+    B(mat, 0, 0, 0.03 + h / 2, w, d, h)
+    B("t_beam_dark", 0, 0, 0.03 + h / 2, w + 0.008, 0.012, h + 0.008)
+    for e in (-1, 1):
+        B("g_leather", e * w * 0.3, 0, 0.03 + h / 2, 0.035, d + 0.016, h + 0.016)
+        B("g_gold", e * w * 0.3, -d / 2 - 0.012, 0.03 + h * 0.72, 0.045, 0.012, 0.045)
+        B("t_beam_dark", e * (w / 2 - 0.05), 0, 0.015, 0.05, d * 0.8, 0.03)
+        B("g_leather", e * 0.06, 0, h + 0.055, 0.02, 0.03, 0.05)
+        for q in (0.045, h - 0.005):
+            B("g_leather", e * (w / 2 - 0.028), 0, 0.012 + q, 0.075, d + 0.012, 0.075)
+    B("g_leather", 0, 0, h + 0.085, 0.16, 0.035, 0.025)
+
+
+def station_bench(m, x, y, z, w=3.0, seats=4):
+    """A double-sided oak waiting-room bench along x: slatted seats and a tall shared back, scrolled ends with arms (B1693)."""
+    for s_ in (-1, 1):
+        for q in range(4):
+            m.box("t_wood", (x, y + s_ * (0.16 + q * 0.105), z + 0.445 - 0.006 * (3 - q)), (w - 0.1, 0.092, 0.035))
+        for q in range(5):                                                 # the back leans a little
+            m.box("t_wood", (x, y + s_ * (0.105 - q * 0.017), z + 0.56 + q * 0.125), (w - 0.1, 0.028, 0.105))
+        m.box("t_wood_old", (x, y + s_ * 0.3, z + 0.4), (w - 0.1, 0.4, 0.03))
+        m.box("t_wood_old", (x, y + s_ * 0.515, z + 0.36), (w - 0.1, 0.03, 0.1))
+        seats_along(x - w / 2 + 0.4, y + s_ * 0.31, x + w / 2 - 0.4, y + s_ * 0.31, z + 0.465, 0.0, s_, 0.6, 0.465)
+        for k in range(1, seats):                                          # brass arms between places
+            u = x - w / 2 + w * k / seats
+            m.box("g_gold", (u, y + s_ * 0.33, z + 0.66), (0.035, 0.34, 0.025))
+            m.box("g_gold", (u, y + s_ * 0.48, z + 0.56), (0.03, 0.03, 0.2))
+    m.box("t_wood_old", (x, y, z + 1.19), (w, 0.14, 0.05))
+    for e in (-1, 1):
+        u = x + e * (w / 2 - 0.02)
+        m.box("t_wood_old", (u, y, z + 0.6), (0.06, 0.2, 1.2))
+        for s_ in (-1, 1):
+            m.box("t_wood_old", (u, y + s_ * 0.31, z + 0.34), (0.06, 0.44, 0.68))
+            m.box("t_wood", (u, y + s_ * 0.32, z + 0.7), (0.09, 0.5, 0.045))
+        m.cyl("t_wood", (u - 0.045, y, z + 1.2), 0.1, 0.09, sides=16, rot=RY(90))
+
+
+def news_stand(m, x, y, z, w=2.6):
+    """A newsstand against a wall behind it (-y), open to +y: stepped racks of papers and magazines under a striped awning (B1693)."""
+    m.box("t_wood_old", (x, y + 0.05, z + 1.1), (w, 0.08, 2.2))
+    for e in (-1, 1):
+        m.box("t_wood_old", (x + e * (w / 2 - 0.03), y + 0.37, z + 1.1), (0.06, 0.62, 2.2))
+    for r_ in range(3):
+        d, q = 0.52 - 0.17 * r_, 0.45 + 0.5 * r_
+        m.box("t_wood", (x, y + 0.09 + d / 2, z + q), (w - 0.12, d, 0.04))
+        m.box("t_wood", (x, y + 0.09 + d, z + q + 0.03), (w - 0.12, 0.025, 0.1))
+        for k in range(6):
+            t = (k * 3 + r_ * 2) % 4
+            u0, v0 = (1388 + (t % 2) * 330) / 2048, (474 + (t // 2) * 292) / 1088
+            u = x - w / 2 + 0.29 + k * (w - 0.58) / 5
+            m.box("t_transit", (u, y + 0.06 + d, z + q + 0.2), (0.36, 0.022, 0.315))
+            SHEETS.append((CUR_LM[0], Vector((u, y + 0.06 + d, z + q + 0.2)), "t_transit", (u0, v0, u0 + 320 / 2048, v0 + 280 / 1088), 0.36, 0.315))
+    m.box("t_wood_old", (x, y + 0.37, z + 0.2), (w - 0.12, 0.56, 0.4))
+    for k in range(10):
+        m.beam("t_red" if k % 2 else "t_white", (x - w / 2 + (k + 0.5) * w / 10, y + 0.02, z + 2.62), (x - w / 2 + (k + 0.5) * w / 10, y + 1.0, z + 2.28), w / 10, 0.03)
+    m.box("t_red", (x, y + 0.12, z + 2.85), (w, 0.06, 0.46))
+    text(m, "NEWS", x, y + 0.16, z + 2.85, 0.28, "t_white", depth=0.012, yaw=math.pi)
+
+
 def bus_inside(m, x0, x1, y0, y1):
     """The Bus Terminal's waiting hall (B1629: big plain yellow walls): green stone lower walls under three blue lines, pale
     pilasters, daylight over the doors, a panelled ticket counter with brass grilles, luggage lockers, stocked vending
@@ -14376,7 +14473,7 @@ def lm_busdepot_in(m):
             m.box("lamp_bulb", (x, y, 3.79), (2.4, 0.16, 0.03))
         for x in (-12, 0, 12):
             m.box("t_white", (x, y - 4.4, 0.02), (0.15, 6, 0.01))
-        benches(m, -14.0, y, 0.24, 3, gap=14.0)
+        benches(m, -9.0, y, 0.24, 3, gap=12.0)                              # between the posts (they stood through them)
         if k != 2:                                                        # a bus waiting at the bay
             bx_ = (-9.0, 6.0, 0.0, 11.0)[k]
             by_ = y - 3.4
@@ -14385,12 +14482,10 @@ def lm_busdepot_in(m):
     m.box("t_wood", (8.0, y1 - 1.0, 0.55), (6.0, 0.8, 1.1))
     for k in range(3):
         m.box("t_pane", (6.0 + k * 2.0, y1 - 1.0, 1.6), (1.4, 0.04, 1.0))
-    m.box("g_black", (-4.0, y1 - 0.08, 4.0), (8.0, 0.1, 1.8))
-    for r in range(4):
-        for c in range(9):
-            m.box("lamp_bulb" if (r + c) % 4 else "g_orange", (-7.4 + c * 0.85, y1 - 0.14, 3.4 + r * 0.38), (0.6, 0.02, 0.2))
-    for r in range(2):
-        benches(m, -9.0, 18.5 + r * 2.2, 0.0, 4, gap=4.0)
+    sheet(m, "t_transit", -4.0, y1 - 0.05, 4.02, 8.0, 1.8, (0, 0, 1, 460 / 1088), sgn=-1, frame="t_beam_dark")       # B1693
+    for bx in (-11.2, -7.0, -2.8):
+        for by in (18.2, 21.6):
+            station_bench(m, bx, by, 0.02, 3.2)
     for k, mt in enumerate(("t_red", "t_blue")):
         m.box(mt, (x1 - 0.5, 17.0 + k * 1.2, 0.95), (0.8, 1.0, 1.9))
         m.box("t_pane", (x1 - 0.92, 17.0 + k * 1.2, 1.2), (0.04, 0.7, 0.9))     # clear glass (t_glass reads black)
@@ -14403,17 +14498,16 @@ def lm_busdepot_in(m):
     text(m, "TICKETS", 8.0, y1 - 0.12, 2.9, 0.32, "t_white", depth=0.01)
     m.box("t_blue", (-4.0, y1 - 0.08, 5.3), (8.0, 0.06, 0.5))
     text(m, "DEPARTURES", -4.0, y1 - 0.12, 5.3, 0.26, "t_white", depth=0.01)
-    m.box("t_white", (0.5, y1 - 0.06, 2.2), (2.4, 0.04, 1.6))                 # route map
-    for q, mt in enumerate(("t_red", "t_blue", "t_green", "g_orange")):
-        m.box(mt, (0.5, y1 - 0.09, 1.7 + q * 0.32), (2.0, 0.01, 0.05), rot=(0, 0.2 * (q - 1.5), 0))
-    m.cyl("t_white", (-12.0, y1 - 0.06, 5.0), 0.5, 0.04, sides=20, rot=RXq(90))
-    m.box("g_black", (-12.0, y1 - 0.09, 5.1), (0.04, 0.02, 0.4))
-    m.box("g_black", (-11.85, y1 - 0.09, 5.0), (0.3, 0.02, 0.04))
-    for k in range(4):                                                    # suitcases by the benches
-        m.box(("g_leather", "t_red", "t_blue", "g_black")[k], (-12.5 + k * 3.7, 17.6, 0.35), (0.45, 0.25, 0.7))
-        m.box("g_black", (-12.5 + k * 3.7, 17.6, 0.78), (0.2, 0.04, 0.12))
-    for k in range(3):
-        painting(m, x0, 17.0 + k * 2.6, 2.6, 1.0, 1.4, axis='y', sgn=1, seed=600 + k * 3, frame="t_iron")
+    sheet(m, "t_transit", 1.24, y1 - 0.05, 2.25, 2.55, 1.7, (0, 474 / 1088, 900 / 2048, 1074 / 1088), sgn=-1)       # route map
+    sheet(m, "t_transit", 3.5, y1 - 0.05, 2.25, 1.3, 1.7, (914 / 2048, 474 / 1088, 1374 / 2048, 1074 / 1088), sgn=-1)
+    clock(m, "LmBusDepot", (-12.0, y1 - 0.05, 4.4), "-y", 0.55)
+    for k, (cx_, cy_, yw, mt) in enumerate(((-9.2, 18.55, 0.2, "g_leather"), (-8.75, 18.4, -0.3, "t_porch_red"), (-5.0, 21.9, 0.1, "t_blue"),
+                                             (-0.85, 18.5, -0.2, "t_green"), (-0.8, 21.8, 0.4, "g_leather"), (-13.2, 21.7, 0.1, "g_tan"))):
+        suitcase(m, cx_, cy_, 0.02, 0.5 + 0.08 * (k % 3), 0.36 + 0.07 * (k % 2), 0.2, mt, yw)
+    mw = 11.0
+    sheet(m, "t_mural", x0 + 0.02, (y0 + y1) / 2, 4.72, mw, mw / 3, (0, 0.5, 1, 1), axis='y', sgn=1, frame="t_wood_old", rim=0.12)
+    sheet(m, "t_mural", x1 - 0.02, (y0 + y1) / 2, 4.72, mw, mw / 3, (0, 0, 1, 0.5), axis='y', sgn=-1, frame="t_wood_old", rim=0.12)
+    news_stand(m, 12.0, y0 + 0.08, 0.02)
     for x in (-3.0, 3.0):
         m.cyl("g_black", (x, y0 + 0.6, 0.0), 0.25, 0.8, sides=10)
     m.box("t_wood", (x1 - 1.8, 23.5, 0.55), (2.2, 0.8, 1.1))                  # coffee kiosk
@@ -18244,6 +18338,7 @@ def main():
         fix_posters(ob)
         fix_glass(ob)
         fix_tanks(ob)
+        fix_sheets(ob)
         check_doorways(ob, name)
         BUILT.append(name)
         parts = split_rooms(ob, LAMPS.get(name))

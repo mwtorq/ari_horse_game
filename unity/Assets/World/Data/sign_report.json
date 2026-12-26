@@ -1812,6 +1812,16 @@
   },
   {
    "model": "LmBusDepot",
+   "text": "NEWS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmBusDepot",
    "text": "TICKETS",
    "ink": "t_white",
    "back": "t_blue",
