@@ -29,16 +29,22 @@ namespace Jobs.EditorTools
             public float x, z, face;
             public (string model, float o, float s, float turn)[] kit;
             public (string name, string prefab, string role, float o, float s)? coworker;
+            /// <summary>The place's own fenced grounds in world x and z (B1586). When given, everything of the site must stand
+            /// inside them, or the build fails (CheckGrounds).</summary>
+            public Rect? grounds;
         }
 
         static readonly Site[] Sites =
         {
-            new Site { id = "equestrian", name = "Equestrian Center", x = 2895f, z = 3557f, face = 180f,
+            // In the yard between the stable's Dutch doors and the outdoor ring, out from the stable wall; the two jumps stand
+            // in the ring (B1586: all of it stood out by the sidewalk). LmEquestrian's middle is 2895, 3609.
+            new Site { id = "equestrian", name = "Equestrian Center", x = 2865f, z = 3582f, face = 90f,
+                grounds = Rect.MinMaxRect(2861f, 3563f, 2945f, 3622f),
                 kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayBig", 6.5f, -10f, 0f), ("Barrel", 4.4f, -6f, 0f),
                     ("R:Wheelbarrow", 4.2f, -7.6f, 35f), ("R:H_wooden_crate_01", 4.4f, -13.4f, 10f), ("R:H_wooden_crate_01", 5.3f, -13.6f, -15f),
                     ("R:H_wicker_basket_02", 4.1f, -12.3f, 0f), ("R:WashRack", 7.5f, 14.5f, 0f),
                     ("HitchRail", 5f, 2f, 0f), ("HayStack", 8.2f, -12.8f, 25f), ("Barrel", 5.1f, -5.4f, 0f), ("R:H_wooden_broom", 4.3f, -8.8f, 80f),
-                    ("JumpVertical", 11f, 3f, 90f), ("JumpOxer", 12f, -5f, 90f), ("StreetLamp", 3f, 6.5f, 0f), ("StreetLamp", 3f, -6.5f, 0f), ("Bench", 3f, 9f, 180f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f) },
+                    ("JumpVertical", 34f, -3f, 70f), ("JumpOxer", 54f, -5f, 110f), ("StreetLamp", 3f, 6.5f, 0f), ("StreetLamp", 3f, -6.5f, 0f), ("Bench", 3f, 9f, 180f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f) },
                 coworker = ("Hannah", "Background_Female_Adult_09", "barn manager", 3f, -4f) },
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3076f, face = 0f,
                 kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f),
@@ -155,8 +161,45 @@ namespace Jobs.EditorTools
                 catch (Exception e) { Debug.LogWarning($"[Jobs] {site.name} skipped: {e}"); }
             }
             Debug.Log($"[Jobs] job places: {Sites.Length} sites, {props} props, {people} coworkers");
+            CheckGrounds(root);
             try { JobsActors.AddToScene(world); } catch (Exception e) { Debug.LogWarning("[Jobs] job actors skipped: " + e); }    // B1413
             foreach (Transform t in root) Debug.Log($"[Jobs] {t.name} ground {t.position.y:F2} m");
+        }
+
+        /// <summary>Everything of a site with its own grounds stands inside them: the props, the coworker, the tied horses and the
+        /// job's stops (B1586, after jumps and hay stood on the sidewalk by the Equestrian Center). Fails the build otherwise.</summary>
+        static void CheckGrounds(Transform root)
+        {
+            int bad = 0, seen = 0;
+            foreach (var site in Sites)
+            {
+                if (site.grounds == null) continue;
+                Rect g = site.grounds.Value;
+                void Test(string what, float x0, float z0, float x1, float z1)
+                {
+                    seen++;
+                    if (x0 >= g.xMin && z0 >= g.yMin && x1 <= g.xMax && z1 <= g.yMax) return;
+                    bad++;
+                    Debug.LogWarning($"[Jobs] grounds FAIL {site.name}: {what} at x {x0:F1} to {x1:F1}, z {z0:F1} to {z1:F1} is outside its grounds");
+                }
+                var t = root.Find("Job_" + site.id);
+                if (t == null) { bad++; Debug.LogWarning($"[Jobs] grounds FAIL {site.name}: not built"); continue; }
+                foreach (Transform prop in t)
+                {
+                    var rs = prop.GetComponentsInChildren<Renderer>();
+                    if (rs.Length == 0) continue;
+                    Bounds b = rs[0].bounds;
+                    foreach (var r in rs) b.Encapsulate(r.bounds);
+                    Test(prop.name, b.min.x, b.min.z, b.max.x, b.max.z);
+                }
+                foreach (var (what, at) in Jobs.JobHorses.TiedAt(site.name)) Test(what, at.x - 1.3f, at.z - 1.3f, at.x + 1.3f, at.z + 1.3f);
+            }
+            Debug.Log($"[Jobs] grounds check: {seen} things at places with their own grounds, {bad} outside");
+            if (bad > 0 && Application.isBatchMode)
+            {
+                Debug.LogError($"[Jobs] grounds check failed: {bad} things stand outside their place's grounds (B1586)");
+                EditorApplication.Exit(1);
+            }
         }
 
         // ------------------------------------------------------------------ ground and models
@@ -359,6 +402,7 @@ namespace Jobs.EditorTools
                     Vector3 eye = t.TransformPoint(new Vector3(0f, 0f, 18f)), look = t.TransformPoint(new Vector3(0f, 1.2f, 5f));
                     if (id == "park") { eye = t.TransformPoint(new Vector3(-6f, 0f, 42f)); look = t.TransformPoint(new Vector3(-4f, 1.2f, 30f)); }
                     if (id == "stadium") { eye = t.TransformPoint(new Vector3(2f, 0f, 30f)); look = t.TransformPoint(new Vector3(13f, 1.5f, 12f)); }
+                    if (id == "equestrian") { eye = t.TransformPoint(new Vector3(20f, 0f, 14f)); look = t.TransformPoint(new Vector3(-2f, 1.2f, 6f)); }    // along the yard, inside the ring's fence
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
                     if (id == "feed") { eye = t.TransformPoint(new Vector3(1.5f, 0f, 18f)); look = t.TransformPoint(new Vector3(1.5f, 1f, 3f)); }    // across the street: the whole front, rail to wheelbarrow
                     else if (id == "farrier") { eye = t.TransformPoint(new Vector3(3.5f, 0f, 8f)); look = t.TransformPoint(new Vector3(-2.5f, 1f, 2f)); }     // under the street trees' crowns
