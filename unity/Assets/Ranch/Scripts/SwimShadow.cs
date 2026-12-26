@@ -4,8 +4,8 @@ using UnityEngine.Rendering;
 namespace Ranch
 {
     /// <summary>The swimmer's shadow on the bottom (B1673): faint and blurred, as light through moving water makes it, and lying
-    /// along the swimmer's own trunk, arms and legs. One soft spot for each part of the body, thrown down the way the sun's
-    /// light bends into the water; wider and fainter the higher the swimmer is. The sharp shadow is off meanwhile.
+    /// along the swimmer's own trunk, arms and legs. The body is thrown down the way the sun's light bends into the water, and one flat
+    /// piece draws its blurred outline (Style/SwimShadow); wider and fainter the higher the swimmer is. The sharp shadow is off meanwhile.
     /// Same on iOS and Android (no platform code).</summary>
     public class SwimShadow
     {
@@ -16,8 +16,11 @@ namespace Ranch
         public static bool off;
 
         static readonly RaycastHit[] hits = new RaycastHit[16];
-        readonly Vector3[] verts = new Vector3[Parts * 4];
-        readonly Color[] cols = new Color[Parts * 4];
+        static readonly int BarId = Shader.PropertyToID("_Bar"), BlurId = Shader.PropertyToID("_Blur");
+        readonly Vector4[] bars = new Vector4[Parts], blurs = new Vector4[Parts];
+        readonly Vector3[] verts = new Vector3[4];
+        readonly Vector2[] uv = new Vector2[4];
+        Material mat;
         Mesh mesh;
         GameObject holder;
         Transform body;
@@ -25,31 +28,22 @@ namespace Ranch
         ShadowCastingMode[] was;
         float looked;
         int used;
-        Vector3 floor, normal, down;       // the bottom under the swimmer, and the way the light goes
+        Vector3 floor, normal, east, north, down;       // the bottom under the swimmer, two ways along it, and the way the light goes
+        Vector2 low, top;
         float dark;
 
         bool Make()
         {
             if (holder != null) return true;
-            var shader = Resources.Load<Shader>("Style/SnowPrint");
+            var shader = Resources.Load<Shader>("Style/SwimShadow");
             if (shader == null || !shader.isSupported) return false;
-            var uv = new Vector2[Parts * 4];
-            var tris = new int[Parts * 6];
-            for (int i = 0; i < Parts; i++)
-            {
-                uv[i * 4] = new Vector2(0f, 0f); uv[i * 4 + 1] = new Vector2(1f, 0f); uv[i * 4 + 2] = new Vector2(1f, 1f); uv[i * 4 + 3] = new Vector2(0f, 1f);
-                tris[i * 6] = i * 4; tris[i * 6 + 1] = i * 4 + 2; tris[i * 6 + 2] = i * 4 + 1;
-                tris[i * 6 + 3] = i * 4; tris[i * 6 + 4] = i * 4 + 3; tris[i * 6 + 5] = i * 4 + 2;
-            }
             mesh = new Mesh { name = "Swimmer's shadow", hideFlags = HideFlags.DontSave };
             mesh.MarkDynamic();
-            mesh.vertices = verts; mesh.uv = uv; mesh.colors = cols; mesh.triangles = tris;
+            mesh.vertices = verts; mesh.uv = uv; mesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
             holder = new GameObject("Swimmer's shadow") { hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild };
             holder.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = holder.AddComponent<MeshRenderer>();
-            var mat = new Material(shader) { name = "Swimmer's shadow", hideFlags = HideFlags.DontSave, renderQueue = 2900 };    // before the water's top
-            mat.SetColor("_Color", new Color(0.01f, 0.05f, 0.07f, 1f));
-            mat.SetFloat("_Soft", 1f);
+            mat = new Material(shader) { name = "Swimmer's shadow", hideFlags = HideFlags.DontSave, renderQueue = 2900 };       // before the water's top
             r.sharedMaterial = mat;
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;
@@ -71,6 +65,8 @@ namespace Ranch
                 near = h.distance; floor = h.point; normal = h.normal;
             }
             used = 0;
+            low = Vector2.one * float.MaxValue; top = -low;
+            east = Vector3.ProjectOnPlane(Vector3.right, normal).normalized; north = Vector3.Cross(east, normal);
             var sun = RenderSettings.sun;
             Vector3 light = sun != null ? sun.transform.forward : Vector3.down;
             // Light bends down steeply as it goes into water: never more than 49 degrees from straight down.
@@ -86,31 +82,31 @@ namespace Ranch
         {
             if (used >= Parts) return;
             float high = Mathf.Max(0f, Vector3.Dot((a + b) / 2f - floor, normal));
-            a = Drop(a); b = Drop(b);
-            float soft = 0.05f + 0.07f * high;
-            Vector3 along = b - a; float len = along.magnitude;
-            along = len > 0.01f ? along / len : Vector3.ProjectOnPlane(Vector3.forward, normal).normalized;
-            Vector3 across = Vector3.Cross(normal, along) * (thick + soft);
-            // The spot fades out toward its rim, so it reaches past the ends of the part.
-            Vector3 end = along * (len * 0.12f + soft + thick * 0.5f);
-            int v = used * 4;
-            verts[v] = a - end - across; verts[v + 1] = b + end - across; verts[v + 2] = b + end + across; verts[v + 3] = a - end + across;
-            var c = new Color(1f, 1f, 1f, dark * Mathf.Sqrt(thick / (thick + soft)) * Mathf.Clamp01(1.15f - high / Deepest * 1.5f));
-            for (int k = 0; k < 4; k++) cols[v + k] = c;
+            Vector2 from = Drop(a), to = Drop(b);
+            float soft = 0.06f + 0.08f * high;
+            bars[used] = new Vector4(from.x, from.y, to.x, to.y);
+            blurs[used] = new Vector4(thick, soft, dark * Mathf.Sqrt(thick * 1.6f / (thick + soft)) * Mathf.Clamp01(1.15f - high / Deepest * 1.5f), 0f);
+            low = Vector2.Min(low, Vector2.Min(from, to) - Vector2.one * (thick + soft + 0.03f));
+            top = Vector2.Max(top, Vector2.Max(from, to) + Vector2.one * (thick + soft + 0.03f));
             used++;
         }
 
-        Vector3 Drop(Vector3 p)
+        /// <summary>Where the light past this point meets the bottom, in meters along it from the point under the swimmer.</summary>
+        Vector2 Drop(Vector3 p)
         {
             float to = Vector3.Dot(floor - p, normal) / Mathf.Min(-0.2f, Vector3.Dot(down, normal));
-            return p + down * Mathf.Max(0f, to) + normal * 0.03f;
+            p += down * Mathf.Max(0f, to) - floor;
+            return new Vector2(Vector3.Dot(p, east), Vector3.Dot(p, north));
         }
 
         public void End()
         {
-            for (int v = used * 4; v < verts.Length; v++) { verts[v] = floor; cols[v] = Color.clear; }
-            mesh.vertices = verts; mesh.colors = cols;
+            for (int i = used; i < Parts; i++) { bars[i] = Vector4.zero; blurs[i] = new Vector4(0f, 0.01f, 0f, 0f); }
+            uv[0] = low; uv[1] = new Vector2(top.x, low.y); uv[2] = top; uv[3] = new Vector2(low.x, top.y);
+            for (int k = 0; k < 4; k++) verts[k] = floor + east * uv[k].x + north * uv[k].y + normal * 0.03f;
+            mesh.vertices = verts; mesh.uv = uv;
             mesh.RecalculateBounds();
+            mat.SetVectorArray(BarId, bars); mat.SetVectorArray(BlurId, blurs);
             holder.SetActive(true);
         }
 
