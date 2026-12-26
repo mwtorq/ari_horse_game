@@ -181,7 +181,8 @@ namespace Ranch
         // height and surface maps on the graphics chip. The ground stays solid everywhere (the colliders stay),
         // so people and horses far away keep standing; land beyond the reach simply is not drawn.
         const float NearReach = 900f, NearReachShed = 700f, ReachSlack = 150f;
-        static bool Tiny => SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
+        /// <summary>A device with 3 GB of memory.</summary>
+        public static bool Tiny => SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
         Terrain[] land;
         float landAt;
         Transform player;
