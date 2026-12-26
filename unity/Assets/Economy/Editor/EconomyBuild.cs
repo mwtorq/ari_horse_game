@@ -64,6 +64,7 @@ namespace Economy.EditorTools
             try { BuildStand(root); } catch (Exception e) { Debug.LogWarning("[Economy] farm stand skipped: " + e); }
             try { BuildBarns(root); } catch (Exception e) { Debug.LogWarning("[Economy] town barns skipped: " + e); }
             try { BuildGathering(root); } catch (Exception e) { Debug.LogWarning("[Economy] gathering skipped: " + e); }
+            try { BuildVineyard(root); } catch (Exception e) { Debug.LogWarning("[Economy] vineyard grapes skipped: " + e); }
             try { BuildDiveSites(world); } catch (Exception e) { Debug.LogWarning("[Economy] dive sites skipped: " + e); }
             try { BuildWreck(world); } catch (Exception e) { Debug.LogWarning("[Economy] sunken ship skipped: " + e); }
             try { BuildPracticeJumps(root); } catch (Exception e) { Debug.LogWarning("[Economy] practice jumps skipped: " + e); }
@@ -612,10 +613,12 @@ namespace Economy.EditorTools
                 var t = s.transform;
                 float d = s.item == "wood" ? 2.6f : s.item == "crystal" || s.item == "flower" ? 2.0f : 1.4f;
                 Vector3 eye = t.position + new Vector3(d * 0.7f, d * 0.55f, -d * 0.7f);
+                if (s.item == "grapes") eye = t.position + t.forward * 1.15f + t.right * 0.5f + Vector3.up * 0.25f;     // from the grass between the rows
                 cam.transform.position = eye;
-                cam.transform.LookAt(t.position + Vector3.up * 0.12f);
+                cam.transform.LookAt(t.position + Vector3.up * (s.item == "grapes" ? -0.1f : 0.12f));
                 render(cam, Path.Combine(dir, $"economy-gather-{s.item}.png"));
             }
+            VineyardShots(dir, render, cam);
         }
     }
 }

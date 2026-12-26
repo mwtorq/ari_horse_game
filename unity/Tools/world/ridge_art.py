@@ -10,6 +10,8 @@ import json, math, os, random
 import bmesh
 from mathutils import Matrix, Vector
 
+import vineyard_art
+
 RIDGE_MODELS = ["RidgeChapel", "RidgeWinery", "VineRowA", "VineRowB", "GraveRound", "GraveCross", "GraveSlab",
                 "StandingStoneA", "StandingStoneB", "StandingStoneC", "StandingStoneFallen", "AltarStone", "GrapeCart"]
 
@@ -374,7 +376,7 @@ def vine_row(G, name, seed):
         gy = rng.uniform(-Lh + 0.5, Lh - 0.5)
         gx = rng.choice((-1, 1)) * rng.uniform(0.2, 0.3)
         for k, (dz, r) in enumerate(((0.0, 0.07), (-0.1, 0.045))):
-            _blob(m, "t_grape", (gx + rng.uniform(-0.01, 0.01), gy, 0.95 + dz), (r, r, r * 1.1), rng, jitter=0.15, subdiv=0)
+            _blob(m, "t_vinegrape", (gx + rng.uniform(-0.01, 0.01), gy, 0.95 + dz), (r, r, r * 1.1), rng, jitter=0.15, subdiv=0)
     ob = m.finish()
     me = ob.data                                                                           # each card shows one spray of the 2 x 2 atlas
     leaf = [i for i, mm in enumerate(me.materials) if mm.name == "t_vineleaf"][0]
@@ -500,6 +502,10 @@ def export_ridge(G):
                 ("StandingStoneC", lambda: standing_stone(G, "StandingStoneC", 4.4, 1.5, 0.8, 3, lean=0.02)),
                 ("StandingStoneFallen", lambda: standing_stone(G, "StandingStoneFallen", 3.6, 1.3, 0.7, 4, lean=0.0, fallen=True)),
                 ("AltarStone", lambda: altar_stone(G)), ("GrapeCart", lambda: grape_cart(G))]
+    builders += vineyard_art.models(G)                                      # the vineyard's farm buildings (B1685)
+    only = os.environ.get("RIDGE_MODELS")                                   # a comma list builds just those
+    if only:
+        builders = [b for b in builders if b[0] in only.split(",")]
     for name, fn in builders:
         clear()
         ob = fn()
@@ -511,8 +517,14 @@ def export_ridge(G):
             soften(ob, angle=55.0)
         elif name.startswith("VineRow"):
             soften(ob, angle=70.0)
-        export([ob], name, smooth=rough or name.startswith("VineRow"))
+        export(ob if isinstance(ob, list) else [ob], name, smooth=rough or name.startswith("VineRow"))
     path = os.path.join(DATA, "colliders.json")
     old = json.load(open(path))["models"] if os.path.exists(path) else []
-    keep = [e for e in old if e["m"] not in ("RidgeChapel", "RidgeWinery")]
+    built = {b["m"] for b in boxes}
+    keep = [e for e in old if e["m"] not in built]
     json.dump({"models": keep + boxes}, open(path, "w"))
+    path = os.path.join(DATA, "landmarks.json")                             # lamps and the farm shop's counter, read by WorldTown
+    lm = json.load(open(path))
+    ours = {r["m"] for r in vineyard_art.ROOMS}
+    lm["landmarks"] = sorted([e for e in lm["landmarks"] if e["m"] not in ours] + vineyard_art.ROOMS, key=lambda e: e["m"])
+    json.dump(lm, open(path, "w"), indent=1)

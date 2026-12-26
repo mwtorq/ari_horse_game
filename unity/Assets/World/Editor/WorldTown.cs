@@ -261,6 +261,7 @@ namespace World.EditorTools
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
+            { "t_vinegrape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
             { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.56f, 0.43f, 0.34f), 0.04f) },   // the Bison Ranch herd (B1117)
@@ -512,6 +513,13 @@ namespace World.EditorTools
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
             }
 
+            // The vineyard's vines turn with the seasons (B1685).
+            var vines = holder.gameObject.AddComponent<VineSeasons>();
+            vines.leaf = Mat("t_vineleaf");
+            vines.core = Mat("t_vinecore");
+            vines.grape = Mat("t_vinegrape");
+            vines.fallLeaf = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "vine_leaf_fall_atlas.png");
+
             // Door markers for the shopkeepers (people thread): empty objects in front of each shop, facing out.
             if (file.shops != null)
             {
@@ -732,6 +740,12 @@ namespace World.EditorTools
                 m.SetOverrideTag("RenderType", "TransparentCutout");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
+            if (key == "t_vinecore" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
+            {
+                m.SetFloat("_AlphaClip", 1f);
+                m.SetFloat("_Cutoff", 0f);
+                m.EnableKeyword("_ALPHATEST_ON");
+            }
             if (key == "m_kelp" || key == "m_kelpleaf" || key == "t_dunegrass" || key == "t_ruingrass")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
@@ -791,7 +805,8 @@ namespace World.EditorTools
             return m;
         }
 
-        static GameObject PrefabFor(string model)
+        /// <summary>A town model's prefab, made on first use; other builds place their own copies of it (the vineyard's grapes, B1685).</summary>
+        public static GameObject PrefabFor(string model)
         {
             if (Prefabs.TryGetValue(model, out var cached)) return cached;
             GameObject prefab = null;

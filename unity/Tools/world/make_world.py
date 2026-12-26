@@ -217,7 +217,11 @@ RIDGE_LANE = {"pts": [[3420, -230], [3395, -60], [3372, 120], [3376, 290], [3362
                       [3245, 960], [3196, 1120], [3200, 1300], [3250, 1450]], "w": 2.4}
 RIDGE_PATHS = [{"pts": [[3376, 300], [3300, 302], [3205, 300]], "w": 1.6},                      # to the standing stones
                {"pts": [[3297, 742], [3336, 742]], "w": 1.6},                                    # to the chapel door
-               {"pts": [[3374, 330], [3413, 330]], "w": 1.8}]                                    # to the winery door
+               {"pts": [[3374, 330], [3413, 330]], "w": 1.8},                                    # to the winery door
+               # the farm's own tracks (B1685): to the farm shop, the equipment barn, the cellar, the bunkhouse, the house
+               {"pts": [[3398, 330], [3398, 318]], "w": 1.8}, {"pts": [[3396, 330], [3396, 349]], "w": 2.2},
+               {"pts": [[3403, 330], [3408, 346], [3416, 358]], "w": 1.8}, {"pts": [[3404, 330], [3411, 314], [3416, 301]], "w": 1.4},
+               {"pts": [[3369, 384], [3388, 384]], "w": 1.4}]
 ROADS += [RIDGE_LANE] + RIDGE_PATHS
 # --- the old sea bed (B1112): with the sea down to about 2 sq mi, a prairie road runs west from the beach lane across
 # the new land to the west coast road, with a lane north to Driftwood Cove on the sea's south shore.
@@ -729,10 +733,16 @@ for name, c, r, fall in sorted(pads, key=lambda p_: p_[0] == "town"):
     h = h * (1 - w_p) + float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]) * w_p
 # The east ridge's yards (B1020): leveled here on their own, not as pads, because a pad also smooths away the
 # rolling hills for 250 m round it and would flatten the ridge itself.
-RIDGE_PADS = [("chapel", P["chapel"], 26, 26), ("winery", P["winery"], 20, 20), ("stones", P["stones"], 15, 20)]
+# Ridge Vineyard's farm (B1685): model, middle, way its front faces (degrees), all on one level yard round the winery.
+RIDGE_FARM = [("RidgeTasting", (3398.0, 308.0), 0.0), ("RidgeBarn", (3396.0, 356.0), 180.0), ("RidgeCellar", (3428.0, 358.0), -90.0),
+              ("RidgeBunkhouse", (3424.0, 300.0), -90.0), ("RidgeHouse", (3396.0, 384.0), -90.0)]
+RIDGE_YARD = 68.8                                       # the yard's height, between the lane (70.5 m) and the vines (65.5 m)
+RIDGE_PADS = [("chapel", P["chapel"], 26, 26), ("stones", P["stones"], 15, 20)]
+RIDGE_PADS += [(m_, c_, r_, 22) for (m_, c_, f_), r_ in zip(RIDGE_FARM, (17, 16, 20, 15, 16))] + [("winery", P["winery"], 20, 20)]
 for name, c, r, fall in RIDGE_PADS:
     w_p = 1 - smoothstep(r * 0.9, r + fall * 0.7, np.hypot(X - c[0], Z - c[1]))
-    h = h * (1 - w_p) + float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]) * w_p
+    top_ = float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]) if name in ("chapel", "stones") else RIDGE_YARD
+    h = h * (1 - w_p) + top_ * w_p
 # Shore (B292). The stitch above lifts the sea bed near the ranch (it left sea bed above the water at the beach), so
 # pin the waterline to the shoreline everywhere: sea bed no higher than a 4.5% slope down from -0.15 m, land no
 # lower than a 2% slope up from +0.15 m. Cliffs and hills stay as they are (these are only a cap and a floor).
@@ -1324,7 +1334,8 @@ for name, c, r, fall in RIDGE_PADS:                                             
     clear *= smoothstep(r, r + 15, np.hypot(X - c[0], Z - c[1]))
 # Bare floors under the chapel and the winery, so no grass grows through them (grass grows only where the ground
 # is green; both buildings face west, yaw -90).
-for c_, hx_, hz_ in ((P["chapel"], 10.5, 5.2), (P["winery"], 9.6, 6.8)):
+for c_, hx_, hz_ in ((P["chapel"], 10.5, 5.2), (P["winery"], 9.6, 6.8), ((3398, 309.4), 6.2, 6.2), ((3396, 356), 7.6, 5.0),
+                     ((3426, 358), 9.6, 3.6), ((3422.8, 300), 5.0, 6.6), ((3394.6, 384), 6.4, 6.2)):
     _fl = ((np.abs(X - c_[0]) < hx_) & (np.abs(Z - c_[1]) < hz_)).astype(np.float32)
     W[L["path"]] += _fl * 8.0
 groves = np.clip((fbm(240, 3, seed=40) + 0.12) * 3.4, 0, 1)         # woods between farms, not wall to wall
@@ -1491,8 +1502,8 @@ for a_ in range(-7, 8):
 print("orchard trees", _on)
 # Shade trees on the east ridge (B1020): an old oak by the churchyard gate, two at the winery, a few along the vines.
 for tx_, tz_, pk_, ts_ in ((P["chapel"][0] - 6, P["chapel"][1] + 34, "TreeA", 1.45), (P["chapel"][0] + 24, P["chapel"][1] + 30, "TreeC", 1.1),
-                           (P["winery"][0] - 14, P["winery"][1] + 18, "TreeB", 1.2), (P["winery"][0] - 6, P["winery"][1] - 28, "TreeA", 1.05),
-                           (P["vineyard"][0] - 30, P["vineyard"][1] + 58, "TreeC", 1.0), (P["vineyard"][0] + 30, P["vineyard"][1] - 60, "TreeB", 0.95)):
+                           (3383, 398, "TreeB", 1.2), (3409, 294, "TreeA", 1.05),              # by the vintner's house and the bunkhouse
+                           (3447, 378, "TreeC", 1.0), (P["vineyard"][0] + 30, P["vineyard"][1] - 60, "TreeB", 0.95)):
     trees.append((tx_, tz_, PI[pk_], ts_, yt.uniform(0, 360)))
 # Cottonwood Spring and the Red Bluffs stand in open range (B1017, B1016): clear the forest round the spring
 # (its own cottonwoods are added just below) and off the bluffs and their foot, so both read from the trail.
@@ -3104,9 +3115,17 @@ Wy = P["winery"]
 put("RidgeWinery", Wy[0], Wy[1], r=-90.0, col=5)
 board("Ridge Vineyard", RIDGE_PATHS[2]["pts"][0][0] + 3, RIDGE_PATHS[2]["pts"][0][1] + 6, Wy)
 put("GrapeCart", Wy[0] - 13.0, Wy[1] - 6.5, r=-60.0, col=1)
-for k_, (bx_, bz_) in enumerate(((-11.0, 6.0), (-11.6, 7.3), (-10.4, 7.4), (-12.0, -9.5))):
-    put("Barrel", Wy[0] + bx_, Wy[1] + bz_, r=float(rng_e.uniform(0, 360)), col=1)
-put("Bench", Wy[0] - 11.5, Wy[1] + 3.0, r=-90.0, col=1)
+for k_, (bx_, bz_) in enumerate(((-10.0, 6.0), (-10.5, 6.9), (-9.6, 6.9), (-9.7, -6.2))):
+    put("OakBarrel", Wy[0] + bx_, Wy[1] + bz_, r=float(rng_e.uniform(0, 360)), col=1)
+put("Bench", Wy[0] - 10.0, Wy[1] + 3.6, r=-90.0, col=1)
+# The farm round the yard (B1685): tasting room and farm shop, equipment barn, barrel cellar, bunkhouse, the vintner's
+# house (vineyard_art.py; walk-in, their boxes in colliders.json), and picked grapes waiting by the winery door.
+for m_, c_, f_ in RIDGE_FARM:
+    put(m_, c_[0], c_[1], r=f_, col=5)
+_ft = RIDGE_FARM[0]
+put("ShopSign", *local(_ft[1], _ft[2], 0.0, 6.80), r=_ft[2], col=0, y=ground(*_ft[1]) + 3.52, cell=cell("Farm Shop"))
+for k_, (bx_, bz_) in enumerate(((-9.6, -3.9), (-9.6, -4.4), (-10.3, -4.1))):
+    put("GrapeCrate", Wy[0] + bx_, Wy[1] + bz_, r=[90, 87, 96][k_], col=1)
 _vy = P["vineyard"]
 _nv = 0
 for a_ in range(VINE_ROWS):
