@@ -39,7 +39,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_adobe": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -638,7 +638,81 @@ PENDANTS = ((-2.2, 0.2), (2.2, 0.2))       # shop pendant lamps over the display
 DOOR_W, DOOR_H = 1.5, 2.45
 
 
-def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme=None, layout=None, city=None):
+def adobe_shell(m, w, d, eave, wall, solid, accent, upper):
+    """B1658: the outside of a desert home above its room, in place of siding, white trim and a pitched roof: thick earthen
+    walls with rounded corners, a flat roof behind a parapet, round roof beams poking through the front and back, wooden
+    spouts, heavy lintels and a beehive chimney. upper=True adds a smaller second storey set back on the roof terrace."""
+    hw, hd = w / 2, d / 2
+    out_, back_ = Matrix.Rotation(math.radians(90), 4, 'X'), Matrix.Rotation(math.radians(-90), 4, 'X')
+
+    def parapet(cx, cy, w_, d_, z, h_, t=0.3):
+        for sy in (-1, 1):
+            m.box(wall, (cx, cy + sy * (d_ / 2 - t / 2), z + h_ / 2), (w_, t, h_))
+        for sx in (-1, 1):
+            m.box(wall, (cx + sx * (w_ / 2 - t / 2), cy, z + h_ / 2), (t, d_ - 2 * t, h_))
+            for sy in (-1, 1):                                                    # corners stand a little higher, worn round
+                m.cyl(wall, (cx + sx * (w_ / 2 - 0.2), cy + sy * (d_ / 2 - 0.2), z), 0.25, h_ + 0.06, sides=10, r1=0.2)
+
+    def opening(x, y, z, ww, wh, axis, sgn, glass="t_glass", shut=True):
+        """A window in a deep reveal: a heavy lintel, a sill, a cross and painted shutters. axis 'y' = front or back wall."""
+        def b(mat, a_, o_, z_, sa, so, sz):
+            m.box(mat, (x + a_, y + sgn * o_, z_) if axis == 'y' else (x + sgn * o_, y + a_, z_), (sa, so, sz) if axis == 'y' else (so, sa, sz))
+        b(glass, 0, 0.02, z, ww, 0.04, wh)
+        b("t_wood_old", 0, 0.05, z + wh / 2 + 0.11, ww + 0.6, 0.16, 0.22)
+        b("t_wood_old", 0, 0.06, z - wh / 2 - 0.05, ww + 0.3, 0.2, 0.1)
+        b("t_wood", 0, 0.05, z, 0.05, 0.05, wh)
+        b("t_wood", 0, 0.05, z + wh * 0.1, ww, 0.05, 0.05)
+        for s_ in (-1, 1):
+            b("t_wood", s_ * ww / 2, 0.05, z, 0.08, 0.08, wh)
+            if shut:
+                b(accent, s_ * (ww / 2 + 0.27), 0.05, z, 0.44, 0.05, wh)
+
+    parapet(0, 0, w, d, eave, 0.45)
+    for sx in (-1, 1):
+        for sy in (-1, 1):                                                        # battered corners
+            m.cyl(wall, (sx * (hw - 0.12), sy * (hd - 0.12), -0.15), 0.42, eave + 0.2, sides=12, r1=0.24)
+        for y in (-hd * 0.45, hd * 0.5):                                          # wooden spouts that drain the roof
+            m.box("t_wood_old", (sx * (hw + 0.2), y, eave + 0.06), (0.7, 0.18, 0.12))
+        for y in (-hd * 0.45, hd * 0.3):
+            opening(sx * hw, y, 2.0, 0.85, 1.05, 'x', sx)
+    n = int((w - 1.2) / 0.85)
+    for k in range(n + 1):                                                        # roof beams
+        x = -(w - 1.2) / 2 + (w - 1.2) * k / n
+        ln = 0.5 + 0.07 * (k * 3 % 4)
+        m.cyl("t_wood_old", (x, -hd + 0.05, eave - 0.24), 0.095, ln, sides=8, rot=out_)
+        m.cyl("t_wood_old", (x, hd - 0.05, eave - 0.24), 0.095, ln, sides=8, rot=back_)
+    for x in (-w / 3, w / 3):
+        opening(x, -hd, 1.95, 2.0, 1.6, 'y', -1, glass="t_pane", shut=False)
+        opening(x, hd, 2.0, 0.9, 1.1, 'y', 1)
+    ch = eave + (3.7 if upper else 1.5)                                           # the hearth's chimney, with a clay pot
+    m.cyl(wall, (-0.3, hd - 0.5, eave - 0.1), 0.52, ch - eave + 0.1, sides=12, r1=0.3)
+    m.cyl("t_roof_clay", (-0.3, hd - 0.5, ch), 0.2, 0.35, sides=12, r1=0.16)
+    if upper:
+        uw, ud, uh, ux, uy = w * 0.62, d * 0.5, 2.55, w * 0.19 - 0.02, hd - d * 0.25 - 1.1
+        solid(wall, (ux, uy, eave + uh / 2), (uw, ud, uh))
+        parapet(ux, uy, uw, ud, eave + uh, 0.32, 0.26)
+        for k in range(6):
+            m.cyl("t_wood_old", (ux - uw / 2 + 0.5 + (uw - 1.0) * k / 5, uy - ud / 2 + 0.05, eave + uh - 0.2), 0.085, 0.5, sides=8, rot=out_)
+        opening(ux + uw * 0.24, uy - ud / 2, eave + 1.35, 1.0, 1.1, 'y', -1)
+        opening(ux + uw / 2, uy, eave + 1.35, 0.9, 1.0, 'x', 1)
+        opening(ux + uw * 0.1, uy + ud / 2, eave + 1.35, 0.9, 1.0, 'y', 1)
+        dx_ = ux - uw * 0.22                                                      # the terrace door
+        m.box(accent, (dx_, uy - ud / 2 - 0.03, eave + 1.0), (0.95, 0.07, 2.0))
+        m.box("t_wood_old", (dx_, uy - ud / 2 - 0.05, eave + 2.1), (1.4, 0.16, 0.2))
+        lx, ly = ux - uw / 2 - 0.12, uy                                           # a pole ladder up to the top roof
+        for s_ in (-1, 1):
+            m.beam("t_wood_old", (lx - 0.75, ly + s_ * 0.24, eave), (lx - 0.02, ly + s_ * 0.2, eave + 3.5), 0.07)
+        for k in range(8):
+            f_ = (k + 1) / 9.0
+            m.beam("t_wood", (lx - 0.75 + 0.73 * f_, ly - 0.27, eave + 3.5 * f_), (lx - 0.75 + 0.73 * f_, ly + 0.27, eave + 3.5 * f_), 0.045)
+    for x, sg in ((-1.12, -1), (1.12, 1)):                                        # strings of red chilies by the door
+        m.box("t_rope", (x, -hd - 0.05, 2.62), (0.02, 0.02, 0.24))
+        for k in range(16):
+            a_ = 2.4 * k
+            m.beam("t_red", (x, -hd - 0.08, 2.52 - 0.045 * k), (x + 0.09 * math.cos(a_), -hd - 0.1 - 0.05 * abs(math.sin(a_)), 2.42 - 0.045 * k), 0.035)
+
+
+def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme=None, layout=None, city=None, adobe=None):
     """A country-town house: painted lap siding, white trim, brick footing and chimney (B198). With shop=True the ground floor is a hollow room with an open doorway, see-through
     shop windows, a counter, shelves and goods (theme); returns (object, collider boxes) instead of the object."""
     m = Mesh(name)
@@ -732,6 +806,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             m.box("t_ceiling", (0, 0, CEIL - 0.006), (iw, idp, T))                                   # plastered ceiling (a board one made the whole room brown)
     if city:
         city["shell"](m, w, d, wall, accent, solid, lay)   # B1090: storeys, sign band, cornice and roof of a city building
+    elif adobe:
+        adobe_shell(m, w, d, eave, wall, solid, accent, adobe == "upper")          # B1658: a flat-roofed desert home
     else:
         pitch = math.radians(33)
         rise = hd * math.tan(pitch)
@@ -836,15 +912,25 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             m.box("t_iron", (dx + 0.4, -hd - 0.1, 1.85), (0.05, 0.06, 0.05))
             return m.finish()
     # open doorway: frame, the door leaf swung in against the wall, a low stone step
-    m.box("t_trim", (0, -hd - 0.08, FLOOR + DOOR_H + 0.08), (DOOR_W + 0.3, 0.14, 0.16))
+    post = "t_wood_old" if adobe else "t_trim"
+    m.box(post, (0, -hd - 0.08, FLOOR + DOOR_H + 0.08), (DOOR_W + 0.3, 0.14, 0.16))
     for s_ in (-1, 1):
-        m.box("t_trim", (s_ * (DOOR_W / 2 + 0.07), -hd - 0.08, FLOOR + DOOR_H / 2), (0.14, 0.14, DOOR_H))
+        m.box(post, (s_ * (DOOR_W / 2 + 0.07), -hd - 0.08, FLOOR + DOOR_H / 2), (0.14, 0.14, DOOR_H))
     m.box("t_wood", (-DOOR_W / 2 - 0.02, -hd + WT + 0.66, FLOOR + 1.15), (0.07, 1.3, 2.3))
     if not city:
         # boardwalk porch: plank deck (top at 0.09), four white posts and a shed roof under the sign
         pw, pd = w * 0.94, 1.6
         solid("t_wood", (0, -hd - pd / 2, -0.06), (pw, pd, 0.3))
-        if not store:
+        if adobe:                                                                  # a shade of peeled poles on the porch beam
+            for k in range(15):
+                m.cyl("t_wood_old" if k % 3 else "t_wood", (-(pw / 2) + pw * k / 14, -hd + 0.02, 2.95), 0.055, 1.8 + 0.06 * (k * 5 % 4), sides=6, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+            for x, hh in ((-pw / 2 + 0.45, 0.55), (pw / 2 - 0.45, 0.8), (pw / 2 - 0.95, 0.35)):   # cactus in clay pots
+                m.cyl("g_clay", (x, -hd - 0.45, 0.09), 0.16, 0.32, sides=12, r1=0.22)
+                m.cyl("t_green", (x, -hd - 0.45, 0.38), 0.09, hh, sides=10, r1=0.075)
+                if hh > 0.5:
+                    m.cyl("t_green", (x + 0.17, -hd - 0.45, 0.38 + hh * 0.45), 0.05, hh * 0.4, sides=8, r1=0.04)
+                    m.beam("t_green", (x, -hd - 0.45, 0.4 + hh * 0.45), (x + 0.17, -hd - 0.45, 0.42 + hh * 0.45), 0.07)
+        elif not store:
             m.box(roof, (0, -hd - 0.75, 3.02), (pw + 0.3, 1.6, 0.08), rot=(math.radians(-13), 0, 0))
         else:
             # striped canvas awning with a hanging valance, in the shop's own color
@@ -884,9 +970,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 keg(xl, yg); keg(xl + 0.62, yg - 0.2); crate(xr, yg, 0.55)
                 m.box("g_tan", (xr - 0.75, yg, gz + 0.16), (0.7, 0.42, 0.32))                       # feed sacks
                 m.box("g_tan", (xr - 0.7, yg, gz + 0.44), (0.66, 0.4, 0.24))
-        m.box("t_trim", (0, -hd - 1.45, 2.80), (pw + 0.2, 0.1, 0.18))                                   # fascia
+        m.box(post, (0, -hd - 1.45, 2.80), (pw + 0.2, 0.1, 0.18))                                   # fascia
         for x in (-pw / 2 + 0.1, -1.7, 1.7, pw / 2 - 0.1):
-            solid("t_trim", (x, -hd - 1.45, 0.09 + 1.31), (0.14, 0.14, 2.62))
+            solid(post, (x, -hd - 1.45, 0.09 + 1.31), (0.14, 0.14, 2.62))
     if room and city and city.get("lobby"):
         city["lobby"](m, w, d, solid, cols)       # B1091: the city hotel's lobby (build_city_shops.py)
     elif room:
@@ -5961,10 +6047,11 @@ def main():
     # the desert village; and the new stores: two village general stores, the city's brick market stores (B409).
     for k, (name, e, wall, roof, sh) in enumerate([("WinterHouse1", 5.8, "t_siding_red", "t_snow", "t_white"),
                                                    ("WinterHouse2", 6.1, "t_wood_old", "t_snow", "t_green"),
-                                                   ("DesertHouse1", 5.4, "t_plaster_ochre", "t_roof_clay", "t_blue"),
-                                                   ("DesertHouse2", 5.6, "t_plaster_rose", "t_roof_clay", None)]):
+                                                   ("DesertHouse1", 3.75, "t_adobe", "t_roof_clay", "t_blue"),
+                                                   ("DesertHouse2", 3.6, "t_adobe_rose", "t_roof_clay", "t_green")]):
         clear()
-        ob, cols = house(name, 9.0, 10.0, e, wall, roof, True, sh, seed=20 + k, theme="home")
+        ob, cols = house(name, 9.0, 10.0, e, wall, roof, True, sh, seed=20 + k, theme="home",
+                         adobe={"DesertHouse1": "upper", "DesertHouse2": "flat"}.get(name))   # B1658
         export([ob], name)
         boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     for k, (first, theme, e, wall, roof, sh) in enumerate([("Greta", "general", 6.0, "t_wood_old", "t_snow", "t_red"),

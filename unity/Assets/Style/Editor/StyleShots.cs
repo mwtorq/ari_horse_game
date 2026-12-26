@@ -55,6 +55,11 @@ namespace Style.EditorTools
                 ("tundra", new Vector2(2700f, -2700f), new Vector2(3000f, -3000f), 7f),     // the tundra (SE), above its trees
                 ("lake", new Vector2(35f, 2750f), new Vector2(-150f, 2750f), 1.8f),         // Mirror Lake from its east shore
                 ("beach", new Vector2(-1606.3f, 1931.0f), new Vector2(-1723.9f, 1953.8f), 2.0f),      // the beach, looking out to sea
+                ("desert-street", new Vector2(-2710.2f, -2916.6f), new Vector2(-2750f, -2950f), 2.5f),       // the desert village's main street (B1658)
+                ("desert-street-air", new Vector2(-2688.7f, -2898.6f), new Vector2(-2750f, -2950f), 35f),
+                ("mine-mouth", new Vector2(2722.7f, 2674.4f), new Vector2(2701f, 2689.8f), 1.8f),
+                ("mine-inside", new Vector2(2695.4f, 2696.9f), new Vector2(2683.4f, 2709f), 1041.95f),
+                ("mine-stope", new Vector2(2686.7f, 2707.9f), new Vector2(2673.5f, 2716.2f), 1041.65f),
                 ("mine", new Vector2(2690f, 2600f), new Vector2(2750f, 2650f), 2.0f),       // the Gem Mine
                 ("village", new Vector2(2395f, -2445f), new Vector2(2450f, -2500f), 2.0f),  // Winter Village in the tundra
                 ("town", new Vector2(370f, 30f), new Vector2(440f, 30f), 2.0f),             // the town from its west road
