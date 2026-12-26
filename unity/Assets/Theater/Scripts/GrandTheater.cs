@@ -1046,7 +1046,9 @@ namespace Theater
             var safe = GameScreen.safeArea;
             float u = Unit;
             float w = Mathf.Min(safe.width * 0.7f, u * 14f);
-            return new Rect(safe.x + (safe.width - w) / 2f, RanchHud.TopLeftY + u * 0.4f, w, u * 3.1f);
+            // under the date line, which on an upright phone lies where the card used to start
+            float y = Mathf.Max(RanchHud.TopLeftY + u * 0.4f, RanchHud.ClockRect.yMax + u * 0.15f);
+            return new Rect(safe.x + (safe.width - w) / 2f, y, w, u * 3.1f);
         }
 
         bool Over(Vector2 gui)

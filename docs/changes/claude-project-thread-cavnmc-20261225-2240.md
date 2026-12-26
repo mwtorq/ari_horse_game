@@ -1,4 +1,0 @@
-## backlog: Open
-| B1313 | Six starter breeds to choose from in the profile creator | built, awaiting your check | User → coordinator | 2026-12-25 | User, 10:03 PM CST: "the horse breeds you can choose from when setting up profile are: morgan , quarter horse, paint, throughbred, standard bred, appaloosa. (all still for sale at shops)". The Horse page has a Breed row; the horse changes shape, mane, tail and colors as you pick, and wears its own breed's coats. Stats, value and foals follow the breed. Games started before this keep their Morgan. | B225 |
-## decisions: Rider, character creator and clothes
-- **Dec 25, 10:40 PM (B1313):** The starter's colors are its breed's own coats, and the breed is picked only when a new profile is set up, not later in Change look (the thread's choice, open to change).

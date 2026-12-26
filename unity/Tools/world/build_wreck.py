@@ -366,6 +366,25 @@ def skin(x, z, side, out=0.0):
     return Vector((x, side * (width(x, z) + out), z))
 
 
+weedy = __import__("random").Random(77)                  # its own dice, so the ship itself does not change
+
+
+def strand(p, top, side, length):
+    """A ribbon of weed hanging down the ship's side, seen from both sides."""
+    w, sway, u = weedy.uniform(0.025, 0.055), weedy.uniform(-0.10, 0.10), weedy.random()
+    rows = []
+    for k in range(5):
+        t = k / 4
+        c = top + Vector((sway * t * t + 0.02 * math.sin(t * 5 + u * 6), side * 0.02 * math.sin(t * 4 + u * 9), -length * t))
+        h = w * (1 - 0.75 * t * t)
+        rows.append((c - Vector((h, 0, 0)), c + Vector((h, 0, 0)), t))
+    for (a, b, s), (c, d, t) in zip(rows, rows[1:]):
+        mid = (a + b + c + d) / 4
+        for look in (-1, 1):
+            q, uv = [a, b, d, c], [(u, s * 0.4), (u + 0.08, s * 0.4), (u + 0.08, t * 0.4), (u, t * 0.4)]
+            p.face(q if look > 0 else q[::-1], uv if look > 0 else uv[::-1], "w_weed", True, out=mid - Vector((0, look * side, 0)))
+
+
 def hull(p, x0, x1, broken_at, holes):
     """Planks and ribs from x0 to x1. broken_at: the end that was torn off; holes: (side, x, z, half length, half height)."""
     step = 0.75
@@ -446,6 +465,14 @@ def hull(p, x0, x1, broken_at, holes):
                     continue
                 p.beam(a, b, 0.17, 0.16, "w_dark", up=(1, 0, 0))
             x += 1.2
+        # weed hangs in curtains from the wale and the cap rail
+        for z_of, long in ((lambda x: 3.35 + 0.05 * abs(x / L), 0.9), (lambda x: rail(x) + 0.02, 0.6)):
+            for i in range(int((x1 - x0) / 0.11)):
+                x = x0 + 0.1 + i * 0.11 + weedy.uniform(-0.05, 0.05)
+                thick = noise.noise(Vector((x * 0.7, side * 5.0, long * 9)))
+                if x > x1 - 0.1 or thick < -0.08 or lost(x, z_of(x), side):
+                    continue
+                strand(p, skin(x, z_of(x), side, 0.075), side, long * weedy.uniform(0.35, 1.0) * (0.9 + thick))
     for a, b in zip(xs, xs[1:]):                          # the keel
         p.beam((a, 0, keel(a)), (b, 0, keel(b)), 0.34, 0.36, "w_weed")
 
@@ -761,6 +788,9 @@ def dress(p, model, at, scale, yaw=None):
         model, scale = rnd.choice(("DiveKelp1", "DiveKelp2")), scale * 1.5
     elif model == "Coral":
         model = rnd.choice(("DiveStaghorn", "DiveBrainCoral", "DiveTableCoral"))
+        for _ in range(2):                                 # sponges, fans and rubble gather round each coral
+            a, r = weedy.uniform(0, TAU), scale * weedy.uniform(0.45, 0.75)
+            DRESS.append((p, weedy.choice(("DiveSponge", "DiveSeaFan", "DiveRubble")), Vector(at) + Vector((math.cos(a) * r, math.sin(a) * r, 0)), scale * weedy.uniform(0.35, 0.6), weedy.uniform(0, 360)))
     DRESS.append((p, model, Vector(at), scale, rnd.uniform(0, 360) if yaw is None else yaw))
 
 
@@ -1152,7 +1182,7 @@ def china():
     plate = [(0.0, 0.0), (0.0, 0.07), (0.012, 0.085), (0.026, 0.135), (0.031, 0.135), (0.018, 0.085), (0.008, 0.07), (0.008, 0.0)]
     for k in range(6):
         p.lathe((0.004 * (k % 3), 0.003 * k, 0.012 * k), plate, "wreck_china", 28, (0.01 * (k % 2), 0.012, 1), face_uv=True)
-    p.lathe((-0.23, -0.04, 0.115), plate, "wreck_china", 28, (0.88, -0.2, 0.42), face_uv=True)
+    p.lathe((-0.130, -0.02, 0.120), plate, "wreck_china", 28, (-0.90, -0.1, 0.42), face_uv=True)
     p.lathe((0.24, 0.05, 0), [(0, 0.0), (0, 0.055), (0.01, 0.06), (0.06, 0.09), (0.13, 0.105), (0.19, 0.085), (0.215, 0.055), (0.235, 0.055), (0.24, 0.066), (0.27, 0.05), (0.29, 0.018), (0.30, 0.022), (0.32, 0.018), (0.325, 0)], "wreck_china", 24, face_uv=True)
     return p
 

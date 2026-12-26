@@ -52,7 +52,7 @@ namespace People.EditorTools
             public Piece[] bodyPieces;
             public Cond[] conditionalHide;
         }
-        [Serializable] class Person { public string name, role, sex, model, place; public float wander; }
+        [Serializable] class Person { public string name, role, sex, model, place, look; public float wander; }
         [Serializable] class Anim { public string id, model; }
         [Serializable] class HairColor { public string id; public float[] color; }
         [Serializable] class Data
@@ -171,18 +171,21 @@ namespace People.EditorTools
                 UnityEngine.Object.DestroyImmediate(go);
             }
             // Merfolk (hidden underwater city): Generic rig, their own Idle/Swim clips, MerWander instead of PersonWander.
+            var merControllers = new Dictionary<string, AnimatorController>();
             foreach (var p in data.merfolk ?? new Person[0])
             {
-                var go = Instantiate(p.model, mats);
+                // A look is the same body with other hair, top and tail (B1574, Tools/people/build_merfolk.py LOOKS).
+                var go = Instantiate(p.model, mats, p.look);
                 var info = go.AddComponent<PersonInfo>();
                 info.displayName = p.name;
                 info.role = p.role;
                 info.place = p.place;
-                SetAnimator(go, MerController(p.model));
+                if (!merControllers.TryGetValue(p.model, out var merController)) merControllers[p.model] = merController = MerController(p.model);
+                SetAnimator(go, merController);
                 CullWhenSmall(go);
                 var w = go.AddComponent<MerWander>();
                 if (p.wander > 0f) w.radius = p.wander;
-                PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{p.model}.prefab");
+                PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/Mer_{p.name}.prefab");
                 UnityEngine.Object.DestroyImmediate(go);
             }
             AssetDatabase.SaveAssets();
@@ -211,7 +214,7 @@ namespace People.EditorTools
             var n = Tex(s.normalMap);
             // The townsfolk's hair: strand relief from Tools/people/hair_strands.py (B1475), on the shell itself, so
             // single strands catch the light with nothing past the hair's outline.
-            if (n == null && baseMap != null && PeopleImportRules.IsTownHair(System.IO.Path.GetFileNameWithoutExtension(baseMap)))
+            if (n == null && baseMap != null && PeopleImportRules.IsStrandHair(System.IO.Path.GetFileNameWithoutExtension(baseMap)))
                 n = Tex(baseMap.Replace("_col.png", "_nor.png"));
             if (n)
             {
@@ -244,7 +247,7 @@ namespace People.EditorTools
                 // Soft stroke edges with MSAA (alpha to coverage) on brows, lashes (B642) and Rocketbox hair cards, instead of hard cut lines.
                 if (baseMap != null && (baseMap.Contains("Eyebrow") || baseMap.Contains("Eyelash")
                         || (baseMap.StartsWith("RB_") && baseMap.Contains("_opacity_col") && !baseMap.Contains("glasses"))
-                        || PeopleImportRules.IsTownHair(System.IO.Path.GetFileNameWithoutExtension(baseMap)))
+                        || PeopleImportRules.IsStrandHair(System.IO.Path.GetFileNameWithoutExtension(baseMap)))
                     && m.HasProperty("_AlphaToMask"))
                     m.SetFloat("_AlphaToMask", 1f);
             }
@@ -260,8 +263,9 @@ namespace People.EditorTools
                 m.SetOverrideTag("RenderType", "Transparent");
                 m.renderQueue = (int)RenderQueue.Transparent;
             }
-            // The named townsfolk's hair takes its own matte strand shader (B1475), in the classic and the bright style.
-            var flow = s.model.StartsWith("Townsfolk_") && s.name.EndsWith("_Hair") && baseMap != null ? Tex(baseMap.Replace("_col.png", "_flow.png")) : null;
+            // The named townsfolk's, the rider's and the merfolk's hair takes its own matte strand shader (B1475), in the
+            // classic and the bright style. Every such hair texture has a flow map beside it.
+            var flow = s.name.Contains("_Hair") && baseMap != null && PeopleImportRules.IsStrandHair(System.IO.Path.GetFileNameWithoutExtension(baseMap)) ? Tex(baseMap.Replace("_col.png", "_flow.png")) : null;
             if (flow != null) StrandHair(m, flow);
             AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{assetName}.mat");
             return m;
@@ -313,7 +317,7 @@ namespace People.EditorTools
             return Mathf.Min(s.smoothness, 0.08f);
         }
 
-        static GameObject Instantiate(string model, Dictionary<string, Material> mats)
+        static GameObject Instantiate(string model, Dictionary<string, Material> mats, string look = null)
         {
             var src = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}.fbx");
             if (src == null) throw new Exception("[People] missing model " + model);
@@ -326,7 +330,8 @@ namespace People.EditorTools
                 for (int i = 0; i < shared.Length; i++)
                 {
                     string key = model + "|" + (shared[i] ? shared[i].name : "");
-                    if (mats.TryGetValue(key, out var mat)) shared[i] = mat;
+                    if (!string.IsNullOrEmpty(look) && shared[i] && mats.TryGetValue(look + "|" + shared[i].name, out var own)) shared[i] = own;
+                    else if (mats.TryGetValue(key, out var mat)) shared[i] = mat;
                     else Debug.LogWarning($"[People] no material spec for '{key}'");
                 }
                 r.sharedMaterials = shared;

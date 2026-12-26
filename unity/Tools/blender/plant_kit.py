@@ -620,11 +620,12 @@ def spikes(pic, leafpic, n, h, L, W):
 
 def _lavender(p):
     if p.lite:
-        for i in range(16):
-            a, k = i * 2.4, math.sqrt((i + 0.5) / 16)
-            s = p.u(0.85, 1.08)
-            for t in (0, 1.57):
-                p.card("lavender", (math.cos(a) * 0.015, math.sin(a) * 0.015, 0), a + t, 0.5 * k, 0.36 * s, 0.16, 0.12, 2, 0.0)
+        p.rosette("rosemary", [(6, 0.8, 0.18, 0.09, 0.3)])
+        for i in range(11):
+            a, k = i * 2.4, math.sqrt((i + 0.5) / 11)
+            tip = Vector((-math.sin(a) * 0.12 * k, math.cos(a) * 0.12 * k, p.u(0.24, 0.31) - 0.05 * k))
+            p.tube([(0, 0, 0.02), tip], 0.002, "s_stem", 3)
+            p.turned(tip, [(0, -0.004), (0.0085, 0.03), (0, 0.08)], "s_lavender", 5, tilt=tip)
         return
     # a loose mound of narrow gray-green leaves with the flower stems standing out of it
     p.rosette("rosemary", [(10, 1.05, 0.17, 0.085, 0.3), (9, 0.65, 0.19, 0.085, 0.25), (6, 0.25, 0.19, 0.08, 0.2)])
