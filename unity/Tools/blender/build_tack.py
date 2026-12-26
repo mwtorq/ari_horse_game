@@ -233,7 +233,7 @@ for sg in (-1, 1):
     def panel(t):
         k = max(.12, math.sqrt(max(0, 1 - (2 * t - 1) ** 8)))
         return [(math.cos(a) * .054 * k, math.sin(a) * .023 * k) for a in np.linspace(0, -2 * math.pi, 10, endpoint=False)]
-    sad.tube("tack_english_black", pts, ups, panel)
+    sad.tube("tack_english_leather", pts, ups, panel)      # leather like the rest: black, its end read as a spike behind the cantle
     # flap, cut forward, with a knee roll; then the small skirt over the stirrup bar
     roll = lambda y, s: .013 * math.exp(-(((y + .335 + .10 * (s - .2)) / .026) ** 2)) * sm((s - .13) / .06) * sm((.40 - s) / .08)
     plate(sad, "tack_english_leather", [(-.335, .085), (-.20, .065), (-.05, .07), (.045, .10), (.02, .20), (-.035, .33), (-.075, .43), (-.16, .475),
