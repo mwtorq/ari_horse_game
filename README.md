@@ -304,6 +304,7 @@ Each sport has a venue out in the countryside, with a host:
   - The City Wheel stands on a stone-edged platform with white railings, planters and benches, and its white ticket hall has a striped awning and its name in lights.
   - Carousel Plaza has a cobbled ring with rays of pale stone, trees round its edge and a striped ticket booth with a peaked tent roof.
   - The Bandshell's back has a stage door, windows and a concert poster, and the Science Center's shows the planets in order along a blue band.
+  - The grass of the city parks stops at the curb, clear of the road.
   - The Majestic Cinema's back has exits, a scenery dock, high windows and a painted wall sign, and the City Aquarium's has a tiled foot, white fins, wave bands and a keepers' dock.
   - The hospital, the gallery, the apartments and the two tallest office towers have doors, windows and loading bays at the back.
   - The platforms are paved, with iron brackets, hanging lamps, name boards, benches and a trolley of trunks.
