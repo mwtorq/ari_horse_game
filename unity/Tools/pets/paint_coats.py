@@ -229,7 +229,7 @@ def jack(B, coat):
     if coat == "tan":
         c = B.C
     elif coat == "lemon":
-        c = np.broadcast_to(hexc("d9a968"), B.C.shape) * k
+        c = np.broadcast_to(hexc("d9a968"), B.C.shape) * np.minimum(k, 1.08)       # no bright line where it meets the white
     elif coat == "black":
         c = np.broadcast_to(hexc("201d1d"), B.C.shape) * k
     else:
@@ -239,7 +239,10 @@ def jack(B, coat):
         bl = (1 - smooth(.012, .026, np.abs(B.x - B.nx) + ragged(B, .008))) * hd * smooth(.80, .84, B.z) * (1 - B.nose) * smooth(-.63, -.60, B.y)
         c = lerp(c, np.broadcast_to(hexc("ece6df"), c.shape), bl)
     c = np.clip(c * (1 + .04 * B.strand)[:, None], 0, 1)
-    return keep(B, c, nose=False, lum=.95)
+    c = keep(B, c, nose=False, lum=.95)
+    r, g, b = B.C.T
+    white = (1 - smooth(B.er * 1.7, B.er * 2.0, B.eyed)) * (B.head > .5) * smooth(.22, .42, np.minimum(np.minimum(r, g), b))
+    return paint(c, white * .93, hexc("3a2414"))                                 # a dog shows hardly any white of the eye
 
 
 def shepherd(B, coat):
