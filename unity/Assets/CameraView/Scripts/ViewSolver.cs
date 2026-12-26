@@ -251,12 +251,20 @@ namespace CameraView
             narrowFor = any < wall - 0.05f ? narrowFor + dt : Mathf.Max(0f, narrowFor - dt * 2f);
             narrowFor = Mathf.Min(narrowFor, 1.2f);
             float target = narrowFor > 0.8f ? any : wall;
+            // A wall about to come between: start coming in now, gently, but not onto the rider for it (at the barn's
+            // corner the camera came in 2.6 m in one frame, CI run 51865081572).
+            bool early = false;
+            if (ahead != focus)
+            {
+                float next = Mathf.Max(WallFree(ahead, d, want, ignoreA, ignoreB, out _), shortest);
+                if (next < target) { target = next; early = true; }
+            }
             // The lens itself must not sit inside anything (or cut a wall open).
             bool big = false;
             for (int i = 0; i < 12 && target > 0.5f && LensInside(focus + d * target, ignoreA, ignoreB, out bool b); i++) { big |= b; target -= 0.2f; }
             if (big) wall = Mathf.Min(wall, target);
             if (dist < 0f) { dist = target; distVel = 0f; }
-            else dist = Mathf.SmoothDamp(dist, target, ref distVel, target < dist ? 0.12f : 0.6f, 14f, dt);
+            else dist = Mathf.SmoothDamp(dist, target, ref distVel, target >= dist ? 0.6f : early ? 0.22f : 0.12f, 14f, dt);
             if (dist > wall) { dist = wall; distVel = Mathf.Min(distVel, 0f); }        // never through a wall
             dist = Mathf.Max(dist, 0.3f);
             fovAdd = Mathf.Lerp(fovAdd, Mathf.InverseLerp(shortest, 1.2f, dist) * 8f, 1f - Mathf.Exp(-3f * dt));
@@ -289,7 +297,7 @@ namespace CameraView
                 sightWall[k] = w; sightAny[k] = a;
             }
             System.Array.Sort(sightWall); System.Array.Sort(sightAny);
-            any = Back(Mathf.Min(sightAny[2], Canopy.TrunkFree(focus, dir, length, 0f)), length);
+            any = Back(sightAny[2], length);
             return Back(sightWall[2], length);
         }
 

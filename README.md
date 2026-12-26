@@ -846,7 +846,7 @@ Use those only for testing a branch.
   - Then it first comes in closer along the same line, and only right up against a wall does it make the smallest turn that shows you again, slowly, and comes back once the way is clear.
   - Riding in at a door, it dips under the lintel a moment before you get there instead of swinging round.
   - While your fingers are on the camera, or the horse stands and shifts about, the view doesn't turn with the horse.
-  - While you ride, leaves between the camera and you, and just past you, are not drawn, so you can see ahead in the woods.
+  - While you ride, leaves, branches and trunks between the camera and you are not drawn, nor the leaves just past you, so you can see ahead in the woods.
   - Other horses and people walking past don't make it jump in onto your back.
   - In stalls, aisles, shops and small rooms the view widens a little so it is easy to see where to go, slowly and without zooming in and out at the door, and on an iPad the view is never narrower than 62 degrees across.
   - In the ranch house you turn more gently, walk a little slower and fit through every doorway, including the mudroom's.

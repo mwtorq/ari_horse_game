@@ -118,6 +118,18 @@ namespace CameraView.EditorTools
                         float axis = 0.5f * Mathf.Atan2(2f * sxz, sxx - szz);
                         Vector3 along = new Vector3(Mathf.Cos(axis), 0f, Mathf.Sin(axis));
                         if (along.x + along.z < 0f) along = -along;
+                        // Two rows of three stalls spread wider across the aisle than along it, so the "aisle" rides went
+                        // through the stalls and the side wall (stills of CI run 51865081572): take the direction with an
+                        // open way out of the barn, the door end.
+                        Vector3 across = new Vector3(-along.z, 0f, along.x), outWay = along;
+                        float open = 0f;
+                        foreach (Vector3 w in new[] { along, -along, across, -across })
+                        {
+                            float free = Physics.SphereCast(mid + Vector3.up * 1.6f, 0.7f, w, out RaycastHit dh, 20f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? dh.distance : 20f;
+                            if (free > open) { open = free; outWay = w; }
+                        }
+                        along = -outWay;                        // in from the door
+                        Debug.Log($"[View] barn door is {open:F1} m of open way from the aisle's middle, toward {outWay}");
                         float yaw = Mathf.Atan2(along.x, along.z) * Mathf.Rad2Deg;
                         Riding(cam, horse, player, mid, yaw, 70f, 14f, Path.Combine(dir, "view-barn-aisle"), render);
 
@@ -148,8 +160,9 @@ namespace CameraView.EditorTools
                         RideTest("barn aisle back", horse, player, new[] { a1, a0 }, 0f, 1.6f);
                         // In at the door from the yard and out at the other end (B1507), with the view behind and
                         // turned to one side, and stills on the way in.
-                        Vector3 b0 = mid + along * (lo - 14f), b1 = mid + along * (hi + 12f);
-                        RideTest("barn door", horse, player, new[] { b0, b1 }, 0f, 1.6f, cam, render, Path.Combine(dir, "view-barn-door"), 120, 180, 240, 300, 360);
+                        Vector3 b0 = mid - along * 16f, b1 = mid + along * 3f;
+                        RideTest("barn door", horse, player, new[] { b0, b1 }, 0f, 1.6f, cam, render, Path.Combine(dir, "view-barn-door"), 60, 120, 180, 240, 300);
+                        RideTest("barn door out", horse, player, new[] { b1, b0 }, 0f, 1.6f);
                         RideTest("barn door set 35", horse, player, new[] { b0, b1 }, 35f, 1.6f);
                     }
                 }
@@ -202,6 +215,13 @@ namespace CameraView.EditorTools
                     OnFoot(cam, inside, inDir, Path.Combine(dir, $"view-shop{k + 1}"), doors[k].name, fov0, render);
                 }
                 HideHorse(horse, false);
+            }
+            for (int k = 0; k < Mathf.Min(3, doors.Length); k++)
+            {
+                Vector3 step = -doors[k].forward; step.y = 0f; step.Normalize();
+                Vector3 s0 = doors[k].position - step * 7f, s1 = doors[k].position + step * 5f;
+                WalkZoom(doors[k].name, s0, s1);
+                RideTest(doors[k].name, horse, player, new[] { s0, s1 }, 0f, 1.6f);
             }
             var inn = UnityEngine.Object.FindFirstObjectByType<global::World.WorldInn>();
             if (inn != null && inn.inns.Length > 0)
@@ -772,6 +792,27 @@ namespace CameraView.EditorTools
             cam.fieldOfView = fov0;
         }
 
+        /// <summary>Walking in at a door on foot: how much the view zooms by itself, before and after B1507.</summary>
+        static void WalkZoom(string name, Vector3 from, Vector3 to)
+        {
+            float was = 0f, now = 0f, wasTurn = 0f, nowTurn = 0f, fastWas = 0f, fastNow = 0f;
+            const float dt = 1f / 30f;
+            ViewSolver.StartTestClock();
+            int n = Mathf.CeilToInt(Vector3.Distance(from, to) / 1.6f / dt);
+            for (int i = 0; i <= n; i++)
+            {
+                Vector3 p = Vector3.Lerp(from, to, i / (float)n); Ground(ref p, 1.62f);
+                float a = Mathf.Lerp(was, ViewComfort.Closeness(p, null) * 16f, 1f - Mathf.Exp(-3f * dt));
+                float b = Mathf.Lerp(now, ViewComfort.SteadyRoom(p, null, false, dt) * 16f, 1f - Mathf.Exp(-3f * dt));
+                wasTurn += Mathf.Abs(a - was); nowTurn += Mathf.Abs(b - now);
+                fastWas = Mathf.Max(fastWas, Mathf.Abs(a - was) / dt); fastNow = Mathf.Max(fastNow, Mathf.Abs(b - now) / dt);
+                was = a; now = b;
+                ViewSolver.TestClock += dt;
+            }
+            ViewSolver.TestClock = -1f;
+            Debug.Log($"[View] walk in at {name}: zoom before {wasTurn:F0} deg all told, up to {fastWas:F0} deg a second; now {nowTurn:F0} deg, up to {fastNow:F0} deg a second");
+        }
+
         /// <summary>The nearest wall to at (within 6 m): direction and distance.</summary>
         static float NearestWall(Vector3 at, out Vector3 wallDir)
         {
@@ -938,6 +979,7 @@ namespace CameraView.EditorTools
             // riding camera's cut-away; the editor stills don't run StyleLook, so put it on the wood's leaves here.
             var swapped = new System.Collections.Generic.List<(Material m, Shader was)>();
             var leafShader = Resources.Load<Shader>("Style/Leaf");
+            var barkShader = Resources.Load<Shader>("Style/Toon");
             try
             {
                 if (leafShader != null)
@@ -950,6 +992,13 @@ namespace CameraView.EditorTools
                             foreach (var r in proto.prefab.GetComponentsInChildren<Renderer>(true))
                                 foreach (var m in r.sharedMaterials)
                                 {
+                                    if (m != null && barkShader != null && m.name.StartsWith("bark") && m.shader != barkShader && !swapped.Exists(x => x.m == m))
+                                    {
+                                        swapped.Add((m, m.shader));
+                                        m.shader = barkShader;
+                                        m.SetFloat("_ViewCutOn", 1f);
+                                        continue;
+                                    }
                                     if (m == null || m.shader == leafShader || !m.HasProperty("_Cutoff")) continue;
                                     string n = m.name;
                                     if (!(n.Contains("leaf") || n.Contains("needle") || n.Contains("canopy_core") || n.Contains("pine_core") || n.Contains("bloom"))) continue;

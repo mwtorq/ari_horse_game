@@ -168,6 +168,7 @@ namespace Style
         static readonly Color KelpColor = new Color(0.46f, 0.42f, 0.15f, 1f);
         static readonly Color CoralColor = new Color(1.0f, 0.36f, 0.40f, 1f);   // vivid enough to stay pink under the blue water
         static readonly int SwayId = Shader.PropertyToID("_Sway");
+        static readonly int ViewCutOn = Shader.PropertyToID("_ViewCutOn");
         static readonly Color CoreGain = new Color(7.0f, 7.4f, 6.2f, 1f);
         // The sea: clear turquoise shallows over a brighter blue (World/Water's own colors are darker and grayer).
         static readonly Color SeaShallow = new Color(0.26f, 0.80f, 0.90f, 1f), SeaDeep = new Color(0.06f, 0.40f, 0.84f, 1f);
@@ -711,6 +712,7 @@ namespace Style
                     m.SetColor(BaseColor, keep.color * (keep.shader != null ? CoreGain : new Color(1.5f, 1.9f, 1.4f, 1f)));
                 }
                 if (keep.shader == null) Toon(m, keep, false);          // everything that did not get the leaf shader
+                if (m.name.StartsWith("bark") && m.HasProperty(ViewCutOn)) m.SetFloat(ViewCutOn, 1f);     // trees never hide the rider (B1507)
                 if (m.name.StartsWith("Town_m_kelp") && m.HasProperty(SwayId)) m.SetFloat(SwayId, 1f);   // swings in the current
                 mats[m] = keep;
             }
