@@ -85,6 +85,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - The camera follows from behind you, on foot and in the saddle alike, so you always see your own rider in the clothes you picked.
   - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose in your hands.
   - Two fingers swing the camera round you, and it stays where you put it.
+  - Walking in at a door with the camera turned to one side, it swings round behind you just before the door, so the door frame never comes between you.
   - When you sit down against a wall, it comes round to the open side so you can see yourself and the room.
   - In the house, the barn and the shops it follows more closely, and right up against a wall your rider is left out so you can still see.
 - On foot you swim once the water is waist deep: you lie forward and swim a crawl, with a splash at each stroke, and the camera stays just over the water behind you.
@@ -999,6 +1000,7 @@ Use those only for testing a branch.
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
   - The only fixed buttons on foot are Menu, the three dots, Bag and Jump.
 - **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running.
+  - A press just before you land counts too, so you can jump again and again.
   - Facing a low fence, a log, a rock or a bale with room to land past it, the same button carries you over in one arc, a quick hop for something low and a slower vault over a fence rail up to about 4 feet.
   - While you lead a horse you jump in place but don't vault fences, so the horse is never left on the other side.
   - Walls, horses, people and anything taller stay in the way.
