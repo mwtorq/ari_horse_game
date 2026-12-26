@@ -4220,19 +4220,35 @@ def city_pool(m):
     m.box("t_white", (0, 4.0, 0.25), (27.0, 14.0, 0.1))                   # coping round the main pool
     m.box("t_water", (0, 4.0, 0.31), (25.0, 12.5, 0.02))
     for k in range(1, 6):                                                 # lane ropes
-        m.box(("t_red", "t_blue")[k % 2], (0, 4.0 - 6.25 + k * 2.08, 0.34), (25.0, 0.08, 0.04))
+        for q in range(50):                                               # red, white and blue floats on each line
+            m.box(("t_red", "t_white", "t_blue", "t_white")[(q // 2) % 4], (-12.25 + q * 0.5, 4.0 - 6.25 + k * 2.08, 0.335), (0.44, 0.1, 0.05))
+    for sy in (-1, 1):                                                    # blue tile line, starting blocks, steel ladders
+        m.box("t_blue", (0, 4.0 + sy * 6.32, 0.303), (25.4, 0.14, 0.012))
+        for sx in (-1, 1):
+            for e in (-0.25, 0.25):
+                xx, y0_, y1_ = sx * 9.0 + e, 4.0 + sy * 6.75, 4.0 + sy * 6.1
+                m.beam("t_steel", (xx, y0_, 0.3), (xx, y0_, 1.1), 0.045)
+                m.beam("t_steel", (xx, y0_, 1.1), (xx, y1_, 1.1), 0.045)
+                m.beam("t_steel", (xx, y1_, 1.1), (xx, y1_, 0.31), 0.045)
+    for k in range(6):
+        yy = 4.0 - 6.25 + 1.04 + k * 2.08
+        m.box("t_white", (-13.0, yy, 0.5), (0.5, 0.6, 0.4))
+        m.box("t_blue", (-12.98, yy, 0.72), (0.6, 0.6, 0.04), rot=(0, math.radians(6), 0))
     m.box("t_white", (-17, 4.0, 0.25), (6.0, 8.0, 0.1))                    # kiddie pool
     m.box("t_water", (-17, 4.0, 0.31), (5.2, 7.2, 0.02))
     m.box("t_iron", (13.0, 9.0, 2.8), (0.2, 2.4, 0.08))                    # diving board tower
     for y in (8.0, 10.0):
         m.cyl("t_iron", (14.0, y, 0.2), 0.1, 3.0, sides=6)
     m.box("t_blue", (12.2, 9.0, 3.0), (3.0, 0.6, 0.1))
-    for k in range(12):                                                   # loungers and umbrellas
+    for k in range(0, 12, 2):                                             # loungers and umbrellas
         x, y = -22 + (k % 6) * 8.6, -10.0 - (k // 6) * 4.0
-        m.box("t_white", (x, y, 0.5), (0.7, 1.9, 0.1), rot=(math.radians(8), 0, 0))
-        if k % 2 == 0:
-            m.cyl("t_iron", (x + 1.2, y, 0.2), 0.04, 2.4, sides=6)
-            m.cyl(("t_red", "t_blue", "g_gold")[k % 3], (x + 1.2, y, 2.4), 1.4, 0.5, sides=10, r1=0.05)
+        cloth = ("t_red", "t_blue", "t_green")[(k // 2) % 3]
+        for e in (0.0, 2.4):                                              # in pairs, an umbrella and a low table between
+            lounger(m, x + e, y, 0.2, cloth)
+        sunshade(m, x + 1.2, y - 0.5, 0.2, cloth)
+        m.cyl("t_wood", (x + 1.2, y + 0.45, 0.2), 0.04, 0.42, sides=8)
+        m.cyl("t_wood", (x + 1.2, y + 0.45, 0.62), 0.28, 0.035, sides=16)
+        m.cyl(("g_orange", "t_white")[k % 2], (x + 1.12, y + 0.45, 0.655), 0.035, 0.12, sides=10)
     # changing rooms and a snack bar you walk into (B760), doors facing the pool
     pd = [(-12.5, 2.0, 2.6), (0.0, 2.4, 2.6), (12.5, 2.0, 2.6)]
     px0, px1, py0, py1 = hall(m, "LM_CityPool", 40.0, 7.0, 0.2, 4.6, pd, outer="t_plaster", inner="t_white",
@@ -4259,9 +4275,19 @@ def city_pool(m):
     m.box("t_iron", (-2.5, py1 - 2.0, 1.55), (0.8, 0.5, 0.5))
     m.box("t_red", (0.0, d / 2 - 7.6, 3.6), (6.0, 0.06, 0.8))
     text(m, "SNACKS", 0.0, d / 2 - 7.65, 3.6, 0.45, "t_white", depth=0.03)
-    for s in (-1, 1):                                                     # chain-link fence round the lot
-        m.box("t_iron", (0, s * (d / 2 - 0.2), 1.0), (w, 0.04, 2.0))
-        m.box("t_iron", (s * (w / 2 - 0.2), 0, 1.0), (0.04, d, 2.0))
+    ex, ey = w / 2 - 0.2, d / 2 - 0.2                                     # iron railings round the lot, open at the gate
+    rail_fence(m, -ex, ey, ex, ey, 0.2)
+    for s in (-1, 1):
+        rail_fence(m, s * ex, -ey, s * ex, ey, 0.2)
+        rail_fence(m, s * 4.6, -ey, s * ex, -ey, 0.2)
+        for q in range(5):                                                # planter boxes of leafy plants along the sides
+            yy = -14.0 + q * 6.0
+            m.box("t_wood_old", (s * (ex - 0.6), yy, 0.45), (0.7, 3.0, 0.5))
+            m.box("g_soil", (s * (ex - 0.6), yy, 0.702), (0.6, 2.9, 0.01))
+            for e in (-1.05, -0.35, 0.35, 1.05):
+                fronds(m, s * (ex - 0.6), yy + e, 0.68, 0.62, tiers=((7, 55, 0.85), (5, 24, 1.05)), turn=40.0 * e)
+        plant(m, s * 3.9, -ey + 0.8, 0.2, 1.3)
+        plant(m, s * 3.0, d / 2 - 8.2, 0.2, 1.2)
     m.box("t_blue", (0, -d / 2 - 0.3, 3.2), (9.0, 0.12, 1.4))               # gate sign
     text(m, "CITY POOL", 0, -d / 2 - 0.38, 3.2, 0.76, "t_white")
     for x in (-4.6, 4.6):
@@ -6397,6 +6423,65 @@ def smooth_lathe(m, mat, rings, sides=24, **kw):
             f.smooth = True
 
 
+def ball(m, mat, x, y, z, r, sides=16):
+    """A round, smooth-shaded ball (B1518): planets, atoms and beads that used to be stacked drums and cubes."""
+    n = max(5, sides // 2)
+    rings = [((x, y, z - r * math.cos(math.pi * k / n)), max(0.01 * r, r * math.sin(math.pi * k / n))) for k in range(n + 1)]
+    smooth_lathe(m, mat, rings, sides=sides)
+
+
+def lounger(m, x, y, z, cloth):
+    """A slatted wooden sun lounger on four legs with a raised back and a cushion, its foot toward +y; you can sit on
+    it (B1517)."""
+    for sx in (-1, 1):
+        m.beam("t_wood", (x + sx * 0.32, y - 0.95, z + 0.32), (x + sx * 0.32, y + 0.95, z + 0.32), 0.06)
+        for yy in (-0.8, 0.8):
+            m.box("t_wood", (x + sx * 0.32, y + yy, z + 0.15), (0.06, 0.06, 0.3))
+        m.beam("t_wood", (x + sx * 0.28, y - 0.25, z + 0.38), (x + sx * 0.28, y - 0.9, z + 0.85), 0.045)      # the back
+        m.beam("t_wood", (x + sx * 0.28, y - 0.78, z + 0.32), (x + sx * 0.28, y - 0.7, z + 0.69), 0.04)
+    for q in range(8):
+        m.box("t_wood", (x, y - 0.18 + q * 0.155, z + 0.365), (0.7, 0.1, 0.03))
+    for q in range(5):
+        t = (q + 0.5) / 5
+        m.box("t_wood", (x, y - 0.25 - 0.65 * t, z + 0.41 + 0.47 * t), (0.62, 0.1, 0.03), rot=(math.radians(-36), 0, 0))
+    m.box(cloth, (x, y + 0.33, z + 0.415), (0.6, 1.2, 0.07))
+    m.box(cloth, (x, y - 0.55, z + 0.67), (0.58, 0.76, 0.07), rot=(math.radians(-36), 0, 0))
+    m.box("t_white", (x, y - 0.74, z + 0.86), (0.42, 0.2, 0.06), rot=(math.radians(-36), 0, 0))           # head pillow
+    seat_at(x, y + 0.1, z + 0.45, 0.0, 1.0, 0.6, 0.5, 0.45)
+
+
+def sunshade(m, x, y, z, mat):
+    """A pool umbrella: a weighted stone foot, a wooden pole, eight ribs and a two-color canvas (B1517)."""
+    m.cyl("c_concrete", (x, y, z), 0.28, 0.1, sides=16)
+    m.cyl("t_wood", (x, y, z + 0.1), 0.032, 2.5, sides=10)
+    pts = [(x + 1.45 * math.cos(math.pi * k / 4), y + 1.45 * math.sin(math.pi * k / 4), z + 2.1) for k in range(9)]
+    for k in range(8):
+        a, b = pts[k], pts[k + 1]
+        for tip, flip in ((z + 2.62, False), (z + 2.59, True)):                                          # both sides of the cloth
+            vs = [m.bm.verts.new(v) for v in ((a, b, (x, y, tip)) if not flip else (b, a, (x, y, tip)))]
+            m.bm.faces.new(vs).material_index = m.slot(mat if k % 2 else "t_white")
+        m.beam("t_wood", (x, y, z + 2.55), (a[0], a[1], z + 2.06), 0.02)
+        m.box(mat if k % 2 else "t_white", ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z + 2.03), (1.11, 0.015, 0.14),
+              rot=(0, 0, math.pi * (k + 0.5) / 4 + math.pi / 2))                                           # the valance
+    ball(m, "t_wood", x, y, z + 2.65, 0.05, sides=8)
+
+
+def rail_fence(m, x0, y0, x1, y1, z, h=1.7):
+    """An iron railing you can see through, from (x0, y0) to (x1, y1): posts, two rails and thin pickets (B1517)."""
+    L = math.hypot(x1 - x0, y1 - y0)
+    along = abs(x1 - x0) > abs(y1 - y0)
+    n = max(1, round(L / 2.8))
+    for k in range(n + 1):
+        t = k / n
+        m.box("t_iron", (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z + (h + 0.1) / 2), (0.08, 0.08, h + 0.1))
+    for zz in (0.15, h - 0.12):
+        m.box("t_iron", ((x0 + x1) / 2, (y0 + y1) / 2, z + zz), (L, 0.04, 0.05) if along else (0.04, L, 0.05))
+    k = int(L / 0.24)
+    for q in range(1, k):
+        t = q / k
+        m.box("t_iron", (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z + h / 2 + 0.04), (0.02, 0.02, h - 0.1))
+
+
 def gallery_piece(m, x, y, z, k):
     """B1272: a sculpture on a gallery plinth (Unity stills: black and red sticks): 0 a marble bust, 1 a bronze
     ring on a foot, 2 a marble torso-like twist, 3 a bronze horse's head, 4 a tall bronze spindle, 5 a glazed urn."""
@@ -6622,6 +6707,72 @@ def lm_convention_in(m):
     return 56, 56, 14.2
 
 
+def science_panel(m, x, y, z, word, sgn):
+    """A framed white exhibit panel on a wall along x (sgn: the side it hangs on), its heading over a raised diagram of
+    the subject and lines of text (B1518: the panels were plain sheets of one color)."""
+    f = lambda d: y + sgn * d
+    m.box("t_wood", (x, f(0.03), z), (2.8, 0.06, 2.0))
+    m.box("t_white", (x, f(0.065), z), (2.64, 0.02, 1.84))
+    m.box("t_blue", (x, f(0.08), z + 0.72), (2.64, 0.02, 0.4))
+    text(m, word, x, f(0.095), z + 0.72, 0.22, "t_white", depth=0.012, yaw=0.0 if sgn < 0 else math.pi)
+    for q in range(5):                                            # the lines of print beside the picture
+        m.box("t_iron", (x + 0.72, f(0.08), z + 0.3 - q * 0.2), (0.95 - 0.25 * (q % 3 == 2), 0.012, 0.045))
+    cx, cz, d = x - 0.62, z - 0.12, f(0.085)
+    turn = Matrix.Rotation(math.radians(90), 4, 'X')
+    disc = lambda mat, u, v, r_, lift=0.0, n=24: m.cyl(mat, (cx + u, f(0.075 + lift) + 0.01, cz + v), r_, 0.02, sides=n, rot=turn)
+    line = lambda mat, a, b, w=0.025: m.beam(mat, (cx + a[0], d, cz + a[1]), (cx + b[0], d, cz + b[1]), w)
+    def loop(mat, rx, rz, tilt=0.0, n=28, w=0.02):
+        pt = [(rx * math.cos(2 * math.pi * k / n) * math.cos(tilt) - rz * math.sin(2 * math.pi * k / n) * math.sin(tilt),
+               rx * math.cos(2 * math.pi * k / n) * math.sin(tilt) + rz * math.sin(2 * math.pi * k / n) * math.cos(tilt)) for k in range(n + 1)]
+        for a, b in zip(pt, pt[1:]):
+            line(mat, a, b, w)
+    if word == "ATOMS":
+        for t in range(3):
+            loop("t_blue", 0.55, 0.2, math.pi * t / 3)
+        disc("t_red", 0, 0, 0.12, 0.01)
+        for u, v in ((0.55, 0.0), (-0.28, 0.48), (-0.27, -0.47)):
+            disc("g_orange", u, v, 0.05, 0.02)
+    elif word == "MAGNETS":
+        for t in (-1, 1):
+            m.box(("t_blue", "t_red")[t > 0], (cx + t * 0.15, d, cz), (0.3, 0.03, 0.18))
+            for k in range(3):
+                loop("t_iron", 0.36 + 0.1 * k, 0.1 + 0.07 * k, 0.0, w=0.012) if t > 0 else None
+    elif word == "LIGHT":
+        line("g_gold", (-0.6, -0.1), (-0.12, 0.02), 0.03)
+        for a, b in (((-0.3, -0.25), (0.3, -0.25)), ((-0.3, -0.25), (0.0, 0.3)), ((0.3, -0.25), (0.0, 0.3))):
+            line("t_blue", a, b, 0.03)
+        for k, mt in enumerate(("t_red", "g_orange", "g_gold", "t_green", "t_blue")):
+            line(mt, (0.13, 0.04), (0.6, 0.16 - 0.1 * k), 0.028)
+    elif word in ("ORBITS", "GRAVITY", "THE MOON"):
+        disc({"ORBITS": "g_gold", "GRAVITY": "t_green", "THE MOON": "t_blue"}[word], 0, 0, {"ORBITS": 0.13}.get(word, 0.2), 0.01)
+        for k in range(3 if word == "ORBITS" else 1):
+            rr = 0.27 + 0.14 * k if word == "ORBITS" else 0.5
+            loop("t_iron", rr, rr * 0.9, w=0.012)
+            disc(("t_red", "t_blue", "g_orange")[k] if word == "ORBITS" else "g_cream", rr * math.cos(1.0 + 2 * k), rr * 0.9 * math.sin(1.0 + 2 * k), 0.055 + 0.01 * k, 0.02)
+        if word == "GRAVITY":
+            for t in range(4):
+                a = math.pi * t / 2 + 0.6
+                line("t_red", (0.45 * math.cos(a), 0.4 * math.sin(a)), (0.24 * math.cos(a), 0.22 * math.sin(a)), 0.03)
+    elif word in ("WAVES", "SOUND"):
+        for row, mt in enumerate(("t_blue", "t_red")):
+            pts = [(-0.6 + 1.2 * k / 32, 0.2 - 0.42 * row + 0.14 * math.sin(k * (0.4 + 0.5 * row))) for k in range(33)]
+            for a, b in zip(pts, pts[1:]):
+                line(mt, a, b, 0.028)
+    elif word == "GEARS":
+        for u, v, r_, n, mt in ((-0.18, 0.05, 0.27, 12, "g_orange"), (0.27, -0.12, 0.17, 8, "t_blue")):
+            disc(mt, u, v, r_, 0.0)
+            for k in range(n):
+                a = 2 * math.pi * k / n
+                line(mt, (u + r_ * math.cos(a), v + r_ * math.sin(a)), (u + (r_ + 0.06) * math.cos(a), v + (r_ + 0.06) * math.sin(a)), 0.05)
+            disc("t_white", u, v, 0.05, 0.012)
+    else:                                                         # ELECTRICITY: a battery, a lamp and the wires between
+        m.box("t_red", (cx - 0.35, d, cz - 0.3), (0.34, 0.03, 0.16))
+        for a, b in (((-0.18, -0.3), (0.45, -0.3)), ((0.45, -0.3), (0.45, 0.1)), ((-0.52, -0.3), (-0.6, -0.3)), ((-0.6, -0.3), (-0.6, 0.3)),
+                     ((-0.6, 0.3), (0.2, 0.3))):
+            line("t_iron", a, b, 0.02)
+        disc("g_gold", 0.38, 0.27, 0.17, 0.01)
+
+
 @landmark("LmScience", "Science Center")
 def lm_science_in(m):
     x0, x1, y0, y1 = hall(m, "LmScience", 46, 20, 0.0, 9.5, [(0.0, 11.0, 4.0)], outer="c_concrete", inner="t_white",
@@ -6648,6 +6799,14 @@ def lm_science_in(m):
             m.box(("g_orange", "t_green", "t_red", "g_tan")[(k // 2) % 4], (ix - math.cos(a) * 0.02, iy - math.sin(a) * 0.02, 2.3),
                   (0.03, 1.8, 1.1), rot=(0, 0, a))
             m.box("t_white", (ix - math.cos(a) * 0.03, iy - math.sin(a) * 0.03, 2.65), (0.02, 1.4, 0.16), rot=(0, 0, a))
+            for q in range(4):                                    # lines of print, and a diagram disc beside them
+                u = 0.36
+                m.box("g_cream", (ix - math.cos(a) * 0.03 - math.sin(a) * u, iy - math.sin(a) * 0.03 + math.cos(a) * u, 2.4 - q * 0.16),
+                      (0.02, 0.8 - 0.25 * (q == 3), 0.05), rot=(0, 0, a))
+            u = -0.45
+            for r_, mt, li in ((0.3, "g_cream", 0.03), (0.2, "t_blue", 0.045), (0.08, "g_gold", 0.06)):
+                m.cyl(mt, (ix - math.cos(a) * li - math.sin(a) * u, iy - math.sin(a) * li + math.cos(a) * u, 2.18), r_, 0.015, sides=20,
+                      rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'Y'))
             m.box("lamp_bulb", (ix - math.cos(a) * 0.2, iy - math.sin(a) * 0.2, 3.1), (0.12, 1.6, 0.06), rot=(0, 0, a))
     ang = math.asin((yj - cyx) / R)
     pts = []
@@ -6662,14 +6821,19 @@ def lm_science_in(m):
     m.cyl("t_iron", (16, 14, 10), 2.0, 4, sides=16)
     _DOME(m, "t_white", (16, 14, 14), 2.6, 2.4, segs=16, rings=6)
     # exhibits: a rocket, a big globe, a pendulum, a plasma ball, a hanging plane, tables of experiments
-    m.cyl("t_white", (-4.0, -13.0, 0.0), 0.8, 3.0, sides=14)
-    m.cyl("t_red", (-4.0, -13.0, 3.0), 0.8, 0.8, sides=14, r1=0.05)
+    c_ = lambda zz: (-4.0, -13.0, zz)
+    smooth_lathe(m, "t_white", [(c_(0.3), 0.55), (c_(0.9), 0.76), (c_(1.7), 0.8), (c_(2.4), 0.72)], sides=28, tip=False)
+    smooth_lathe(m, "t_red", [(c_(2.4), 0.72), (c_(2.9), 0.55), (c_(3.35), 0.3), (c_(3.7), 0.05)], sides=28)
+    m.cyl("t_steel", c_(0.05), 0.5, 0.27, sides=20, r1=0.36)                # the engine bell, a riveted band, a round window
+    for zz in (0.95, 2.3):
+        m.cyl("t_steel", c_(zz), 0.785 if zz < 1 else 0.755, 0.05, sides=28)
+    m.cyl("t_steel", (-4.0, -13.68, 1.85), 0.24, 0.12, sides=20, rot=RXq(90))
+    m.cyl("t_blue", (-4.0, -13.72, 1.85), 0.18, 0.12, sides=20, rot=RXq(90))
     for k in range(3):
         a = 2 * math.pi * k / 3
         m.box("t_red", (-4.0 + math.cos(a) * 0.9, -13.0 + math.sin(a) * 0.9, 0.6), (0.5, 0.08, 1.2), rot=(0, 0, a))
     m.cyl("t_wood", (4.0, -13.0, 0.0), 0.5, 0.8, sides=10)
-    m.cyl("t_blue", (4.0, -13.0, 0.8), 1.3, 2.4, sides=18, r1=1.3)
-    m.cyl("t_green", (4.0, -13.0, 1.6), 1.32, 0.8, sides=18)
+    art_globe(m, (4.0, -13.0, 2.15), 1.3)
     m.cyl("t_plaster", (0.0, -8.5, 0.0), 1.6, 0.45, sides=24)       # the pendulum's pit: a dressed stone rim, a dark
     m.cyl("t_iron", (0.0, -8.5, 0.45), 1.35, 0.012, sides=24)        # dial with brass hour pins round its edge
     for q in range(24):
@@ -6691,21 +6855,34 @@ def lm_science_in(m):
     m.box("t_blue", (0, y1 - 0.06, 7.6), (14.0, 0.06, 1.2))                   # the gallery's name band
     text(m, "HOW THINGS WORK", 0, y1 - 0.1, 7.6, 0.7, "t_white", depth=0.03)
     for k in range(6):                                            # lit info panels along the back wall
-        picture(m, -17.5 + k * 7.0, y1, 2.4, 2.6, 1.8, axis='x', mat=("t_sign", "t_blue", "g_orange")[k % 3], sgn=-1)
+        science_panel(m, -17.5 + k * 7.0, y1, 2.4, ("ATOMS", "MAGNETS", "LIGHT", "ORBITS", "WAVES", "GEARS")[k], -1)
+    for sx in (-1, 1):
+        m.box("t_blue", (sx * (5.9 + x1) / 2, y0 + 0.03, 0.6), (x1 - 5.9, 0.04, 1.2))
+        m.box("t_white", (sx * (5.9 + x1) / 2, y0 + 0.04, 1.22), (x1 - 5.9, 0.06, 0.05))
+    for k, px in enumerate((-19.5, -14.5, 14.5, 19.5)):           # and on the bare front wall of the wing
+        science_panel(m, px, y0, 2.4, ("GRAVITY", "SOUND", "ELECTRICITY", "THE MOON")[k], 1)
     for q in range(28):                                           # a DNA helix you walk round
         a = q * 0.45
         for s in (0, math.pi):
-            m.box(("t_red", "t_blue")[q % 2 if s else 1 - q % 2], (-12.0 + math.cos(a + s) * 0.7, 5.0 + math.sin(a + s) * 0.7, 0.3 + q * 0.22), (0.22, 0.22, 0.22))
-        m.box("t_white", (-12.0, 5.0, 0.3 + q * 0.22), (1.3, 0.05, 0.05), rot=(0, 0, a))
+            hx, hy, hz = -12.0 + math.cos(a + s) * 0.7, 5.0 + math.sin(a + s) * 0.7, 0.45 + q * 0.22
+            ball(m, "t_red" if s else "t_blue", hx, hy, hz, 0.13, sides=12)
+            if q < 27:                                            # the two strands, round tubes from ball to ball
+                rod(m, "t_steel", (hx, hy, hz), (-12.0 + math.cos(a + 0.45 + s) * 0.7, 5.0 + math.sin(a + 0.45 + s) * 0.7, hz + 0.22), 0.045, sides=8)
+            rod(m, ("g_gold", "t_green")[(q + (s > 0)) % 2], (hx, hy, hz), (-12.0, 5.0, hz), 0.035, sides=8)
     m.cyl("t_iron", (-12.0, 5.0, 0.0), 1.2, 0.3, sides=16)
     for k, (r, mt) in enumerate(((1.2, "g_orange"), (0.25, "t_stone"), (0.4, "g_gold"), (0.45, "t_blue"), (0.3, "t_red"), (0.9, "g_tan"))):
         px = 4.0 + k * 2.6                                        # planets hung in a row
         m.cyl("t_iron", (px, 4.0, 6.2 + r), 0.01, 9.5 - 6.2 - r, sides=4)
-        m.cyl(mt, (px, 4.0, 6.2 - r), r, 2 * r, sides=14)
-        m.cyl(mt, (px, 4.0, 6.2 - r * 0.6), r * 1.15, r * 1.2, sides=14)
+        ball(m, mt, px, 4.0, 6.2, r, sides=28 if r > 0.5 else 18)
+        if k == 5:                                                # Saturn's rings
+            m.cyl("g_cream", (px, 4.0, 6.19), r * 1.9, 0.02, sides=40)
     m.box("t_wood", (x1 - 0.6, 6.0, 0.9), (0.8, 8.0, 1.8))                    # a wall of push-button experiments
     for k in range(8):
-        m.cyl(("t_red", "g_orange", "t_green", "t_blue")[k % 4], (x1 - 1.02, 2.6 + k * 1.0, 1.4), 0.1, 0.06, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        m.box("t_white", (x1 - 1.01, 2.6 + k * 1.0, 1.4), (0.02, 0.8, 0.5))          # a plate, a lamp over each button, print under it
+        ball(m, "lamp_bulb", x1 - 1.03, 2.6 + k * 1.0 + 0.25, 1.52, 0.05, sides=10)
+        for q in range(2):
+            m.box("t_iron", (x1 - 1.025, 2.6 + k * 1.0, 1.24 - q * 0.05), (0.01, 0.6 - 0.2 * q, 0.02))
+        m.cyl(("t_red", "g_orange", "t_green", "t_blue")[k % 4], (x1 - 1.08, 2.6 + k * 1.0, 1.4), 0.1, 0.08, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
     m.box("t_white", (0.0, 8.0, 7.0), (6.0, 0.8, 0.3))                       # a plane hanging in the wing
     m.box("t_white", (0.0, 8.0, 7.0), (0.6, 4.0, 0.5))
     m.box("t_red", (0.0, 9.8, 7.6), (0.1, 0.6, 1.0))
@@ -6725,8 +6902,7 @@ def lm_science_in(m):
     atoms = [(0, 0, 2.2, "t_red", 0.32), (0.8, 0.3, 2.7, "t_white", 0.2), (-0.7, 0.4, 2.8, "t_white", 0.2),
              (0.1, -0.8, 2.6, "g_black", 0.26), (0.5, -1.2, 3.3, "t_white", 0.18), (-0.4, -0.2, 1.5, "t_blue", 0.26)]
     for x, y, z, mt, r in atoms:
-        m.cyl(mt, (mx + x, my + y, z - r), r, 2 * r, sides=12)
-        m.cyl(mt, (mx + x, my + y, z - r * 0.6), r * 1.15, r * 1.2, sides=12)
+        ball(m, mt, mx + x, my + y, z, r * 1.1, sides=20)
     for i in (1, 2, 3, 5):
         m.beam("t_iron", (mx, my, 2.2), (mx + atoms[i][0], my + atoms[i][1], atoms[i][2]), 0.05)
     m.beam("t_iron", (mx + 0.1, my - 0.8, 2.6), (mx + 0.5, my - 1.2, 3.3), 0.05)
