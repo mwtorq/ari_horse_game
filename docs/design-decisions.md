@@ -398,6 +398,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 10:48 AM:** "Aurora Lookout shows Aurora Borealis on some nights - certain times": the northern lights show over Aurora Lookout only on some nights, at certain times (B1689).
 - **Dec 26, 10:52 AM:** "Can collect copper at random spots in Copper Pond" (B1691).
 - **Dec 26, 10:53 AM:** "Some sort of "magic" at Standing Stones, like Stonehenge": the Standing Stones have some magic; the kind is still to be picked (B1692).
+- **Dec 26, 10:57 AM:** The magic at the Standing Stones is "Sunrise with horses of mist": the sunrise lines up through the stones, carvings glow, and pale horses of mist circle the ring and fade (B1692).
 
 ## 6. Ranch, barn and house
 
@@ -1034,6 +1035,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 24 (B699):** watching the opening again later in a game never moves you: when it ends (or is skipped) you are back where you were, at the same time of day, and the family car stays where you left it; only a new game ends at the ranch.
 - **Dec 24 (B698):** Mom's two farm photos always show the ranch's barn and house from the front of the yard, never trees.
+- **Dec 26, 11:13 AM:** The iPad gets the same 3D moving opening scene as iPhone and Android, "if memory allows it" (B1697).
 
 ## 16. Time, seasons, sleep and staying out
 
@@ -1226,6 +1228,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 6:14 PM:** The Builds page has a filter by IPA or APK, like the Backlog page's (B1481).
 - **Dec 25, 7:25 PM:** The In progress page uses sub-bullets, never blocks of text (B1544).
 - **Dec 25, 9:06 PM:** Every thread is named for the area it covers, not for its current task, and keeps that name (B1565).
+- **Dec 26, 11:14 AM:** "STOP letting In Progress, Builds, Backlog, Design Decisions fall behind!": all four pages are refreshed within minutes of every new ask, decision or merge, not only on a timer (B1409).
 
 ## 24. Decisions still open
 
