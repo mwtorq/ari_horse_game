@@ -1183,6 +1183,7 @@ namespace World.EditorTools
                     ("world-lm-inside-museum", new Vector2(3820.0f, 3565.5f), new Vector2(3820.0f, 3575.5f), 3.7f),
                     ("world-lm-inside-museum-arch", new Vector2(3817.0f, 3570.0f), new Vector2(3808.0f, 3570.0f), 3.6f),   // B1452: into the gallery arch
                     ("world-lm-inside-museum-wall", new Vector2(3813.5f, 3580.5f), new Vector2(3812.2f, 3569.0f), 3.6f),   // the gallery wall, arch and fossil slab
+                    ("world-lm-inside-museum-gallery", new Vector2(3832.0f, 3564.2f), new Vector2(3835.0f, 3582.0f), 3.7f),   // B1707: busts, jars, armor and the mummy case
                     ("world-lm-inside-department-store", new Vector2(3598.0f, 3146.5f), new Vector2(3598.0f, 3136.5f), 1.9f),
                     ("world-lm-inside-science-exhibits", new Vector2(4177.5f, 3727.5f), new Vector2(4190.0f, 3732.0f), 1.8f),   // B1645
                     ("world-lm-inside-science-dome", new Vector2(4187.0f, 3703.5f), new Vector2(4190.0f, 3714.0f), 1.8f),
