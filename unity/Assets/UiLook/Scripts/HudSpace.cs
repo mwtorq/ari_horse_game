@@ -72,13 +72,13 @@ namespace HorseChapter.UiLook
                 if (panelsBuilding.Count > 0 || lastType == EventType.Repaint) { panels.Clear(); panels.AddRange(panelsBuilding); }
                 panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear();
                 if (type == EventType.Repaint) drawnHidden.Clear();
-                lastType = type; moved.Clear(); written.Clear(); shifted.Clear();
+                lastType = type; moved.Clear(); KeepWritten(); shifted.Clear();
             }
             if (!newFrame) return;
             frame = Time.frameCount;
             if (building.Count > 0) { buttons.Clear(); buttons.AddRange(building); }
             building.Clear();
-            moved.Clear(); written.Clear(); shifted.Clear();
+            moved.Clear(); KeepWritten(); shifted.Clear();
         }
 
         /// <summary>CI panel stills: the screen drawing now (0 in the game), and the screens that drew a panel. In the
@@ -89,10 +89,10 @@ namespace HorseChapter.UiLook
         static readonly List<int> drawersBuilding = new List<int>();
 
         /// <summary>Editor HUD stills: forget everything and start a frame drawn by hand.</summary>
-        public static void BeginStill() { PanelDrawers.Clear(); InList = 0; drawnHidden.Clear(); panels.Clear(); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); frame = Time.frameCount; }
+        public static void BeginStill() { PanelDrawers.Clear(); InList = 0; drawnHidden.Clear(); panels.Clear(); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); building.Clear(); moved.Clear(); KeepWritten(); shifted.Clear(); frame = Time.frameCount; }
 
         /// <summary>Editor HUD stills: the buttons found by the first pass count for the second.</summary>
-        public static void NextPass() { panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); buttons.AddRange(building); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); }
+        public static void NextPass() { panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); buttons.AddRange(building); building.Clear(); moved.Clear(); KeepWritten(); shifted.Clear(); }
 
         /// <summary>Lists open now (RanchHud.BeginScroll / EndScroll). Their rows are drawn in the list's own
         /// coordinates, so they are neither moved nor hidden by screen place (the theater horse list drew empty).</summary>
@@ -150,6 +150,20 @@ namespace HorseChapter.UiLook
             }
             if (pressed.Count < 200) pressed.Add((r, name));
             if (!building.Contains(r)) building.Add(r);
+        }
+
+        // The words of the last pass, for things drawn before this pass has written its own.
+        static readonly List<Words_> lastWritten = new List<Words_>();
+        static void KeepWritten() { if (written.Count > 0) { lastWritten.Clear(); lastWritten.AddRange(written); } written.Clear(); }
+
+        /// <summary>True when a mark here (a pointer dot) would lie on a button or on words.</summary>
+        public static bool Busy(Rect r)
+        {
+            Roll();
+            if (OnButton(r, out _)) return true;
+            foreach (var w in lastWritten) if (w.at.Overlaps(r)) return true;
+            foreach (var w in written) if (w.at.Overlaps(r)) return true;
+            return false;
         }
 
         /// <summary>Keeps a place of the main screen for its own words (the gait name): other words and boxes move off it
@@ -375,6 +389,10 @@ namespace HorseChapter.UiLook
             Roll();
             Panel(r);
             foreach (var m in moved) if (m.from == r) return m.to;
+            // What lies on a moved box goes with it, as its words do (the theater cue's time bar stayed behind and
+            // covered the cue's hint).
+            foreach (var m in moved)
+                if (m.from.Contains(r.min) && m.from.Contains(r.max - Vector2.one * 0.5f)) return new Rect(r.position + m.to.position - m.from.position, r.size);
             if (!Movable(r)) return r;
             bool onWords = Backdrop(r) && OnWords(r, "");
             if ((!OnButton(r, out _) && !onWords) || HoldsButtons(r)) return r;
