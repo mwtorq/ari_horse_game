@@ -874,6 +874,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Not to be started until the user shares more notes.
 - **Dec 25, 6:59 PM:** Steve's Workshop in Wild Oaks, with a smaller one in the city marketplace that offers fewer things, builds things from gems and other materials for less than buying them outright (B1529).
   Not to be started until the user shares more notes.
+- **Dec 25, 5:31 PM (B1508):** How Frank's wide range works (built this way unless the user changes it): 61 kinds of plants as seeds, most also as half-grown starter plants, and vegetables, fruit and horse feed fresh by the basket.
+  Fresh food costs twice what Frank pays for it, so nothing is worth buying to sell back.
+  Every garden crop sells to Frank; Gus buys the food, Leo vegetables, Bea fruit, Cal herbs, Gwen flowers, and Ida oats and alfalfa.
+  A horse is only offered crops that are safe for horses.
 
 ## 13. Rider, character creator and clothes
 
