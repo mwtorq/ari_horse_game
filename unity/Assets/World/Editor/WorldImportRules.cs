@@ -7,6 +7,8 @@ namespace World.EditorTools
     public class WorldImportRules : AssetPostprocessor
     {
         const string ArtRoot = "Assets/World/Art/";
+        /// <summary>The pictures of the Observation Tower's exhibit (Tools/world/make_exhibit.py).</summary>
+        public const string ExhibitRoot = "Assets/World/Art/Exhibit/";
 
         void OnPreprocessTexture()
         {
@@ -20,6 +22,20 @@ namespace World.EditorTools
                 sheet.wrapMode = TextureWrapMode.Clamp;
                 sheet.maxTextureSize = 2048;
                 sheet.textureCompression = TextureImporterCompression.CompressedHQ;
+                return;
+            }
+            if (assetPath.StartsWith(ExhibitRoot))
+            {
+                // B1717: the exhibit's panels carry small words, so they keep their full size on every device. Only the
+                // exhibit's prefab uses them, and it is in memory only while you are on that floor.
+                var panel = (TextureImporter)assetImporter;
+                panel.npotScale = TextureImporterNPOTScale.None;
+                panel.mipmapEnabled = true;
+                panel.ignoreMipmapLimit = true;
+                panel.anisoLevel = 6;
+                panel.wrapMode = TextureWrapMode.Clamp;
+                panel.maxTextureSize = 2048;
+                panel.textureCompression = TextureImporterCompression.Compressed;
                 return;
             }
             if (!assetPath.StartsWith(ArtRoot)) return;
