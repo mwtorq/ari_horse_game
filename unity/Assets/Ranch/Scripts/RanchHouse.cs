@@ -50,12 +50,28 @@ namespace Ranch
             cam.nearClipPlane = inRoom ? indoorNear : Mathf.Max(outdoorNear, CameraView.ViewComfort.NearWanted);   // raised by the riding camera under trees
             indoor = Mathf.MoveTowards(indoor, inRoom ? 1f : 0f, Time.deltaTime * 1.5f);
             RanchClock.Indoor = indoor;
+            RanchClock.Lamplit = Mathf.MoveTowards(RanchClock.Lamplit, Lamplight(p), Time.deltaTime * 1.5f);
             DimLamps();
             if (inside != null)
             {
                 bool show = inRoom || (p - transform.position).sqrMagnitude < showDistance * showDistance;
                 if (inside.activeSelf != show) inside.SetActive(show);
             }
+        }
+
+        /// <summary>How much the house's lamplight fills the view from a point (B1663): all of it indoors, and fading out
+        /// over a few steps from the porch, so the doorway isn't a bright room behind a black figure.</summary>
+        public float Lamplight(Vector3 world)
+        {
+            Vector3 p = transform.InverseTransformPoint(world);
+            float near = float.MaxValue;
+            for (int i = 0; i < roomMin.Length && i < roomMax.Length; i++)
+            {
+                Vector3 a = roomMin[i], b = roomMax[i];
+                var gap = new Vector3(Mathf.Max(a.x - p.x, 0f, p.x - b.x), Mathf.Max(a.y - p.y, 0f, p.y - b.y), Mathf.Max(a.z - p.z, 0f, p.z - b.z));
+                near = Mathf.Min(near, gap.magnitude);
+            }
+            return near <= 0f ? 1f : 0.7f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.5f, 9f, near)));
         }
 
         void DimLamps()
@@ -76,6 +92,7 @@ namespace Ranch
         {
             CameraInside = false;
             RanchClock.Indoor = 0f;
+            RanchClock.Lamplit = 0f;
         }
     }
 }

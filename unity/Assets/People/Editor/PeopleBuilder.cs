@@ -186,6 +186,7 @@ namespace People.EditorTools
                 SetAnimator(go, merController);
                 CullWhenSmall(go);
                 var w = go.AddComponent<MerWander>();
+                go.AddComponent<MerFace>();
                 if (p.wander > 0f) w.radius = p.wander;
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/Mer_{p.name}.prefab");
                 UnityEngine.Object.DestroyImmediate(go);

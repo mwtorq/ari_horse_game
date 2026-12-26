@@ -388,6 +388,9 @@ LANDMARKS = [("LmStation", "Union Station", (6, -3), 1), ("LmBusDepot", "Bus Ter
              ("LM_Zoo", "City Zoo", (-11, 7), 2), ("LM_Cinema", "Majestic Cinema", (1, -5), 1),
              ("LM_IceRink", "Ice Rink", (-2, 6), 1), ("LM_CityPool", "City Pool", (0, 6), 1),
              ("LM_Carousel", "Carousel Plaza", (2, 6), 1), ("LM_HorsePlaza", "Horse and Rider Plaza", (-4, -4), 1)]
+# The south-west block of every place that fills a 2 x 2 group: no street runs through it, so no street lamps in its middle
+# (user, Dec 26: "why are there lights ON the pitch at futbol stadium?", B1662).
+DOUBLE_GROUNDS = {l_[2] for l_ in LANDMARKS if l_[3] == 2} | {min(CITY_ARENA), min(CITY_HORSE_BLOCKS)}
 LANDMARK_BLOCKS = {(l_[2][0] + a_, l_[2][1] + b_) for l_ in LANDMARKS for a_ in range(l_[3]) for b_ in range(l_[3])}
 for l_ in LANDMARKS:
     for a_ in range(l_[3]):
@@ -2348,6 +2351,8 @@ for ci_ in range(-14, 15):
         # Street lamps on two opposite corners of every paved block (B756): along each street that is a lamp about
         # every 37 m, on alternating sides. They light up after dark (World.WorldLamps).
         for sg_ in (-1.0, 1.0):
+            if ((ci_, cj_) if sg_ > 0 else (ci_ - 1, cj_ - 1)) in DOUBLE_GROUNDS:   # B1662: not in the middle of one place's grounds
+                continue
             put("StreetLamp", bx_ + sg_ * 29.1, bz_ + sg_ * 29.1, r=45.0 if sg_ > 0 else 225.0, col=1, y=c_y + 0.25)
         if (ci_, cj_) in CITY_MARKET_BLOCKS + CITY_ARENA + (CITY_HALL, CITY_HORSE_BLOCK) or (ci_, cj_) in LANDMARK_BLOCKS:   # market, horse market (B409), more places (B510), landmarks
             continue

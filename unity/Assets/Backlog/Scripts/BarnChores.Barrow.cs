@@ -109,7 +109,7 @@ namespace Backlog
             Vector3 wheel = new Vector3(0f, 0f, 0.72f);
             Vector3 lifted = Quaternion.Euler(tilt, 0f, 0f) * wheel;
             gear.barrow.SetPositionAndRotation(at + rot * (wheel - lifted), rot * Quaternion.Euler(tilt, 0f, 0f));
-            player.HoldAt(gear.barrow.TransformPoint(new Vector3(-0.29f, 0.5f, -0.95f)), gear.barrow.TransformPoint(new Vector3(0.29f, 0.5f, -0.95f)));
+            player.HoldAt(gear.barrow.TransformPoint(new Vector3(-0.29f, 0.48f, -0.97f)), gear.barrow.TransformPoint(new Vector3(0.29f, 0.48f, -0.97f)));
         }
 
         float Ground(Vector3 at, float fallback)

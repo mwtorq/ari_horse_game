@@ -87,6 +87,7 @@ namespace Ranch
             {
                 var seat = SeatOf(seatHits[i]);
                 if (seat == null || seat == best) continue;
+                if (seat.GetComponentInChildren<global::World.SeatSpot>(true) != null) continue;   // it has exact places to sit, below
                 if (!SeatBounds(seat, out Bounds b)) continue;
                 // Not something up on a shelf or down a step: its foot near your feet, and not taller than a high stool.
                 if (Mathf.Abs(b.min.y - feet.y) > 0.45f || b.size.y < 0.3f || b.size.y > 2.2f) continue;
@@ -193,7 +194,7 @@ namespace Ranch
             swingBehind = true;
         }
 
-        void StandUp()
+        public void StandUp()
         {
             if (!sitting) return;
             sitting = false;

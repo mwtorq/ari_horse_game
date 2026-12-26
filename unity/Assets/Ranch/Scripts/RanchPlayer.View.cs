@@ -196,6 +196,28 @@ namespace Ranch
             new WalkFigure().PoseForStill(riderFigure, doing, stroke);
         }
 
+        /// <summary>For the build's stills: the figure standing, sitting down and getting up again as in the game, its Animator
+        /// stepped by hand: `half` frames of each after a standing start. Each frame is handed over after the figure is posed.</summary>
+        public void FootSit(Vector3 stand, float standYaw, Vector3 seatFeet, float seatYaw, Vector3 seat, float floor, float dt, int half, System.Action<int> each)
+        {
+            var anim = riderFigure.GetComponent<Animator>();
+            if (anim == null) return;
+            var was = anim.cullingMode;
+            anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            riderFigure.gameObject.SetActive(true);
+            anim.Rebind();
+            var sitter = new WalkFigure();
+            for (int i = -20; i < half * 2; i++)
+            {
+                bool down = i >= 0 && i < half;
+                anim.Update(dt);
+                sitter.Step(riderFigure, new WalkFigure.Doing { feet = down ? seatFeet : stand, yaw = down || i >= half ? seatYaw : standYaw,
+                    sitting = down, seat = down ? seat : stand, floor = floor, camera = 4f }, dt);
+                if (i >= 0) each(i);
+            }
+            anim.cullingMode = was;
+        }
+
         /// <summary>For the build's check of the walk (B1589): the figure moving as in the game, its Animator stepped by hand.
         /// Each frame is handed over after the figure is posed; the player walks along its own line from `feet`.</summary>
         public void FootGait(Vector3 feet, float faceYaw, float speed, float dt, int frames, System.Action<int, Vector3> each)

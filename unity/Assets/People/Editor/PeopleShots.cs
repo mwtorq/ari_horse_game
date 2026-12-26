@@ -276,6 +276,21 @@ namespace People.EditorTools
                             Face(cam, anim);
                             string stem = $"people-{model.ToLowerInvariant()}{(hair != null ? "-" + hair.ToLowerInvariant() : "")}";
                             if (bright) Shoot(anim, cam, render, Path.Combine(dir, stem + "-bright.png"), anim.isHuman);
+                            // The merfolk's living faces (MerFace): the smile they meet the player with, and a blink.
+                            if (bright && model.StartsWith("Mer_"))
+                                foreach (var (shape, file) in new[] { ("Face_Smile", "smile"), ("Face_EyesClosed", "blink") })
+                                {
+                                    int on = 0;
+                                    foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                                        for (int i = 0; r.sharedMesh != null && i < r.sharedMesh.blendShapeCount; i++)
+                                        {
+                                            bool hit = r.sharedMesh.GetBlendShapeName(i) == shape;
+                                            r.SetBlendShapeWeight(i, hit ? 85f : 0f);
+                                            if (hit) on++;
+                                        }
+                                    Debug.Log($"[People] face {model} {shape}: on {on} meshes");
+                                    Shoot(anim, cam, render, Path.Combine(dir, $"{stem}-{file}.png"), false);
+                                }
                             bool had = false;
                             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
                             {

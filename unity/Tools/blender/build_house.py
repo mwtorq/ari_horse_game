@@ -34,6 +34,7 @@ TILE = {"trim_white": (1.2, False), "house_siding": (2.4, True), "roof_slate": (
         "ip_beadboard": (1.0, False), "ip_rug": (0.9, False), "ip_runner": (0.6, False), "ip_porcelain": (1.0, False),
         "ip_chrome": (1.0, False), "ip_firebox": (1.0, False), "ip_ember": (1.0, False), "ip_lampglass": (1.0, False), "ip_towel": (0.5, False),
         "ip_quilt": (0.7, False), "ip_floor_planks": (2.0, True), "ip_seat": (1.0, False)}
+SMOOTH = {"ip_boot_brown", "ip_boot_black", "ip_boot_green", "ip_lampglass"}            # round shapes, shaded smooth
 
 
 class Mesh:
@@ -157,7 +158,7 @@ class Mesh:
         ob = bpy.data.objects.new(self.name, me)
         bpy.context.scene.collection.objects.link(ob)
         for p in me.polygons:
-            p.use_smooth = False
+            p.use_smooth = self.mats[p.material_index] in SMOOTH
         return ob
 
 
@@ -441,8 +442,8 @@ house.span("ip_floor_old", (-HX, -iy, FL - 0.06), (HX, iy, FL))
 house.span("ip_tile", (HX, -iy, FL - 0.06), (ix, iy, FL))
 house.span("ip_floor_planks", (WX0 + T, wy0 + T, FL - 0.06), (WX1, wy1 - T, FL))
 house.span("ip_floor_old", (-hw - 0.01, WY - 0.8, FL - 0.06), (-hw + T + 0.01, WY + 0.8, FL))   # threshold to the wing
-house.span("ip_floor_old", (-0.55, -hd - 0.01, FL - 0.06), (0.55, -hd + T + 0.01, FL))        # front door threshold
-house.span("ip_tile", (hw - T - 0.01, -2.1, FL - 0.06), (hw + 0.01, -1.1, FL))                 # side door threshold
+house.span("ip_floor_old", (-0.55, -hd - 0.01, FL - 0.06), (0.55, -hd + T + 0.01, FL + 0.01))        # front door threshold
+house.span("ip_tile", (hw - T - 0.01, -2.1, FL - 0.06), (hw + 0.01, -1.1, FL + 0.01))                 # side door threshold
 
 
 def slab(mat_top, x0, x1, y0, y1):
@@ -632,24 +633,64 @@ house.span("ip_towel", (-1.85, 1.0 + PT / 2 + 0.03, UF + 0.75), (-1.35, 1.0 + PT
 for k in range(5):                                                                              # coat pegs (wing)
     house.cyl("metal_dark", (-8.2 + k * 0.32, wy_in1 - 0.06, FL + 1.7), 0.015, 0.015, 0.12, sides=6, axis='Y')
 house.span("ip_counter", (-8.4, wy_in1 - 0.03, FL + 1.62), (-6.6, wy_in1 - 0.005, FL + 1.78))
-for k in range(4):                                                                              # boots
-    bx = -8.0 + k * 0.28
-    house.span("metal_dark", (bx, wy_in1 - 0.62, FL), (bx + 0.1, wy_in1 - 0.36, FL + 0.08))
-    house.span("metal_dark", (bx, wy_in1 - 0.42, FL), (bx + 0.1, wy_in1 - 0.34, FL + 0.32))
+def boot(x, y, z, mat, tall, yaw):
+    """One boot standing on z with its toe toward -y, turned by yaw: a sole and heel, a shaped foot, a shaft tall
+    metres high that is open and dark inside, and a pull loop at the back (B1648)."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    P = lambda u, v, h: (x + u * c - v * s, y + u * s + v * c, z + h)
+    ring = lambda v, h, ru, rv: [P(ru * math.cos(2 * math.pi * k / 16), v + rv * math.sin(2 * math.pi * k / 16), h) for k in range(16)]
+    house.loft("ip_boot_sole", [ring(0.085, 0.0, 0.036, 0.05), ring(0.085, 0.02, 0.038, 0.052)])                  # heel
+    house.loft("ip_boot_sole", [ring(-0.03, 0.0, 0.043, 0.105), ring(-0.03, 0.012, 0.045, 0.108), ring(-0.03, 0.013, 0.001, 0.001)])
+    house.loft("ip_boot_sole", [ring(0.0, 0.012, 0.047, 0.139), ring(0.0, 0.026, 0.048, 0.14), ring(0.0, 0.0265, 0.001, 0.001)])
+    house.loft(mat, [ring(0.0, 0.024, 0.044, 0.134), ring(0.002, 0.045, 0.045, 0.131), ring(0.013, 0.07, 0.043, 0.113), ring(0.034, 0.095, 0.039, 0.085),
+                     ring(0.052, 0.125, 0.039, 0.064), ring(0.057, 0.17, 0.044, 0.058), ring(0.055, tall * 0.8, 0.05, 0.063), ring(0.055, tall, 0.052, 0.065),
+                     ring(0.055, tall + 0.004, 0.048, 0.061)])
+    house.loft("ip_boot_sole", [ring(0.055, tall + 0.004, 0.048, 0.061), ring(0.055, tall - 0.07, 0.042, 0.053), ring(0.055, tall - 0.071, 0.001, 0.001)], closed_bottom=False)
+    house.box("ip_boot_sole", P(0, 0.055 + 0.066, tall - 0.005), (0.018, 0.006, 0.05), rz=yaw)
+
+
+SHELF = FL + 0.21                                                                               # the bench's lower shelf (its underside of the seat is at 0.54)
+for bx, mat, tall, yaw in ((-7.72, "ip_boot_brown", 0.25, 0.05), (-7.18, "ip_boot_black", 0.27, -0.06)):       # two pairs on the shelf
+    for e in (-1, 1):
+        boot(bx + e * 0.06, wy_in1 - 0.27, SHELF, mat, tall, yaw + e * 0.05)
+for e in (-1, 1):                                                                               # tall rubber boots beside the bench
+    boot(-8.27 + e * 0.065, wy_in1 - 0.2, FL, "ip_boot_green", 0.38, -e * 0.08)
 house.span("ip_runner", (-0.5, -iy + 0.15, FL), (0.5, -iy + 1.1, FL + 0.012))                    # door mat
 for k in range(4):                                                                              # hall coat pegs
     house.cyl("metal_dark", (-HX + e + 0.07, -3.2 + k * 0.25, FL + 1.68), 0.015, 0.015, 0.12, sides=6, axis='X')
 house.span("ip_counter", (-HX + e + 0.005, -3.35, FL + 1.6), (-HX + e + 0.03, -2.35, FL + 1.76))
 
 # ------------------------------------------------------------------ ceiling lights
-# Old flush-mount ceiling lights: a brass cap and a frosted glass bowl. The lamp sits in the bowl, pointing down.
-CEILING_LIGHTS = [(0.0, -2.0, GC), (-3.0, 0.4, GC), (3.0, 2.7, GC), (-7.0, WY, 3.08), (-0.5, 0.5, UC), (3.1, 0.0, UC),
+# Old flush-mount ceiling lights: a thin rim against the ceiling and a shallow frosted glass dome, 11 cm in all.
+# The hall's hangs over the way past the stairs, clear of the front door and the steps (B1663: from the porch it hung in the
+# middle of the doorway, a deep dark bowl over the bottom of the stairs).
+CEILING_LIGHTS = [(-0.62, -1.75, GC), (-3.0, 0.4, GC), (3.0, 2.7, GC), (-7.0, WY, 3.08), (-0.5, 0.5, UC), (3.1, 0.0, UC),
                   (-3.1, -1.3, UC), (-3.1, 2.3, UC)]
 for (x, y, z) in CEILING_LIGHTS:
-    house.cyl("ip_chrome", (x, y, z - 0.015), 0.2, 0.2, 0.03, sides=20)
-    house.cyl("ip_lampglass", (x, y, z - 0.07), 0.17, 0.19, 0.08, sides=20)       # frosted bowl, straight side
-    house.cyl("ip_lampglass", (x, y, z - 0.14), 0.07, 0.17, 0.06, sides=20)       # and its rounded bottom
-    house.cyl("ip_chrome", (x, y, z - 0.175), 0.02, 0.03, 0.025, sides=10)        # brass finial
+    house.cyl("metal_dark", (x, y, z - 0.012), 0.185, 0.19, 0.024, sides=24)
+    for (h, r0, r1, d) in ((0.034, 0.165, 0.172, 0.022), (0.056, 0.14, 0.165, 0.022), (0.074, 0.095, 0.14, 0.014), (0.085, 0.03, 0.095, 0.008)):
+        house.cyl("ip_lampglass", (x, y, z - h), r0, r1, d, sides=24)             # the frosted dome
+    house.cyl("metal_dark", (x, y, z - 0.098), 0.012, 0.016, 0.02, sides=8)       # and its knob
+
+
+def lantern(m, x, y, z, nx, ny):
+    """A black iron porch lantern on a wall that faces (nx, ny): back plate, arm, four posts, a warm glass, a peaked cap (B1663)."""
+    m.box("metal_dark", (x + nx * 0.012, y + ny * 0.012, z), (0.13 if ny else 0.024, 0.13 if nx else 0.024, 0.26))
+    cx, cy = x + nx * 0.15, y + ny * 0.15
+    m.beam("metal_dark", (x, y, z + 0.17), (cx, cy, z + 0.17), 0.025, 0.025)
+    m.beam("metal_dark", (x, y, z + 0.08), (x, y, z + 0.18), 0.025, 0.025)
+    m.box("metal_dark", (cx, cy, z - 0.13), (0.15, 0.15, 0.02))
+    m.box("metal_dark", (cx, cy, z + 0.1), (0.17, 0.17, 0.02))
+    m.cyl("metal_dark", (cx, cy, z + 0.135), 0.1, 0.025, 0.055, sides=4)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("metal_dark", (cx + sx * 0.062, cy + sy * 0.062, z - 0.015), (0.014, 0.014, 0.22))
+    m.cyl("ip_lampglass", (cx, cy, z - 0.015), 0.05, 0.05, 0.21, sides=12)
+
+
+for s in (-1, 1):                                                                 # beside the front door
+    lantern(house, s * 0.875, -hd, FL + 1.72, 0, -1)
+lantern(house, hw, -0.78, FL + 1.72, 1, 0)                                        # and the kitchen door
 
 # ------------------------------------------------------------------ rugs
 house.span("ip_rug", (-4.25, -0.15, FL), (-1.75, 2.35, FL + 0.012))                              # living room
@@ -686,6 +727,8 @@ OUTSIDE = {"house_siding", "trim_white", "shutter_green", "roof_slate", "glass",
 
 def room_of(c, mat):
     x, y, z = c
+    if mat in OUTSIDE | {"metal_dark", "ip_lampglass"} and z < 3.6 and (y < -hd + 0.02 or x > hw - 0.005) and abs(x) < hw + 0.5:
+        return "Entry"                                 # the walls the porch lamps light: their own object, so those lamps count (B1663)
     if mat in OUTSIDE or mat == "foundation" and z < FL - 0.02 or x > ix + 0.01 or x < WX0 + T - 0.01 \
             or abs(y) > iy + 0.01 and x > WX1 or z > UC + 0.03 or mat == "brick" and y > iy + 0.01:
         return None
@@ -784,6 +827,10 @@ IP = [
     ("ip_towel", tex("fabric_pattern_05_diff.jpg"), "", [0.95, 0.97, 1.0], 0.02),
     ("ip_porcelain", "", "", [0.9, 0.89, 0.85], 0.75),
     ("ip_seat", "", "", [0.93, 0.92, 0.88], 0.55),
+    ("ip_boot_brown", "", "", [0.27, 0.15, 0.08], 0.38),
+    ("ip_boot_black", "", "", [0.07, 0.06, 0.055], 0.45),
+    ("ip_boot_green", "", "", [0.12, 0.18, 0.1], 0.5),
+    ("ip_boot_sole", "", "", [0.045, 0.04, 0.035], 0.15),
     ("ip_chrome", "", "", [0.8, 0.8, 0.82], 0.85),
     ("ip_firebox", "", "", [0.05, 0.045, 0.04], 0.05),
     ("ip_ember", "", "", [1.0, 0.42, 0.1], 0.1),
@@ -882,7 +929,7 @@ def L(x, y, z, intensity, rng, warm=True, down=True):
             "color": [1.0, 0.82, 0.6] if warm else [1.0, 0.93, 0.84]}
 
 lamps = [
-    L(0.0, -2.0, GC - 0.2, 2.2, 5.0),                     # hall
+    L(-0.45, -1.75, GC - 0.12, 3.0, 6.0),                 # hall
     L(-3.0, 0.4, GC - 0.2, 2.6, 6.0),                     # living room
     L(3.15, -1.2, GC - 0.6, 3.0, 6.0, down=False),        # kitchen, in the chandelier
     L(3.0, 2.7, GC - 0.2, 1.8, 4.0, False),               # over the sink
