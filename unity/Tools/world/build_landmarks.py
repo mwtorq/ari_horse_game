@@ -19,7 +19,7 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
                    **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
@@ -527,6 +527,11 @@ def ceiling_grid(m, x0, x1, y0, y1, z, step=1.2, lights=3, mat="t_trim"):
             if (i + 2 * j) % lights == 1:
                 m.box("lamp_bulb", (x0 + (i + 0.5) * (x1 - x0) / nx, y0 + (j + 0.5) * (y1 - y0) / ny, z - 0.02),
                       ((x1 - x0) / nx - 0.12, (y1 - y0) / ny - 0.12, 0.02))
+
+
+def slab_floor(m, mat, x0, x1, y0, y1, z):
+    """One thin sheet of a tiling floor picture over a hall's own floor at z (B1713), as high as tile_floor()'s tiles."""
+    m.box(mat, ((x0 + x1) / 2, (y0 + y1) / 2, z + 0.0135), (x1 - x0, y1 - y0, 0.027))
 
 
 def tile_floor(m, x0, x1, y0, y1, z, step=1.6, mat="t_plaster", grout="t_trim", dots=None):
@@ -2321,7 +2326,7 @@ def bank(m):
     m.box("t_floor_check", (0, 0, F + 0.01), (iw, id_, 0.02))
     # a marble floor of big pale slabs inside a dark border, instead of the checkerboard
     m.box("t_wood_old", (0, 0, F + 0.022), (iw - 0.2, id_ - 0.2, 0.004))
-    tile_floor(m, -iw / 2 + 0.9, iw / 2 - 0.9, -id_ / 2 + 0.9, id_ / 2 - 0.9, F + 0.02, step=1.5)
+    slab_floor(m, "t_marble_bank", -iw / 2 + 0.9, iw / 2 - 0.9, -id_ / 2 + 0.9, id_ / 2 - 0.9, F)
     room_shade(m, -iw / 2, iw / 2, -id_ / 2, id_ / 2, F)                  # B1038: dimmer edges and corners
     m.box("t_hall_ceiling", (0, 0, top + 0.1), (iw, id_, 0.2))   # B1038: lit-looking (unlit plaster)
     for sx in (-1, 1):
@@ -2395,7 +2400,7 @@ def bank(m):
         m.cyl("g_gold", (x, cy - 1.8, F), 0.035, 0.95, sides=8)
         if k < 5:
             m.beam("t_red", (x, cy - 1.8, F + 0.85), (x + 2.0, cy - 1.8, F + 0.85), 0.05, 0.05)
-    runner(m, 0, -id_ / 2 + 3.8, F, 2.8, 7.0, field="g_leather")         # an oxblood runner from the doors (B1038)
+    runner(m, 0, -id_ / 2 + 3.8, F, 2.8, 7.0, field="t_green")         # an oxblood runner from the doors (B1038)
     for x, y in ((-4.0, -4.0), (4.0, -4.0), (-4.0, 2.5), (4.0, 2.5)):
         m.box("g_gold", (x, y, top - 1.2), (0.03, 0.03, 2.4))
         for k in range(8):                                                # a ring of glowing globes (lamp_bulb is unlit, so it reads as lit)
@@ -2947,7 +2952,7 @@ def dept_store(m):
     doors = [(0.0, 4.0, 3.4), (-2 * bay, 2.4, 3.0), (2 * bay, 2.4, 3.0)]
     x0, x1, y0, y1 = hall(m, "LM_DeptStore", w, d, 0.0, GH, doors, outer="t_ashlar", inner="t_wall_butter",
                           floor="t_plaster", ceil="t_hall_ceiling", T=0.45, lamps=[(-12, -6, 3.6), (12, -6, 3.6), (0, 6, 3.6), (0, -14, 3.6), (-19, 2, 3.6), (19, 2, 3.6)])
-    tile_floor(m, x0, x1, y0, y1, 0.02, step=1.2)
+    slab_floor(m, "t_marble_cream", x0, x1, y0, y1, 0.0)
     room_shade(m, x0, x1, y0, y1, 0.0)                                    # B1038: dimmer edges and corners
     dept_outside(m, w, d, h, GH, [x for x, _, _ in doors])
     # ---- inside: the sales floor, fitting rooms, a stockroom and a tea room at the back
@@ -2988,7 +2993,7 @@ def dept_store(m):
         m.cyl("g_gold", (cx + 1.2, cy + 0.15, 1.11), 0.015, 0.3, sides=6)
         m.box("g_gold", (cx + 1.2, cy + 0.15, 1.62), (0.5, 0.04, 0.62))
         m.box("t_glass", (cx + 1.2, cy + 0.12, 1.62), (0.42, 0.02, 0.54))
-    runner(m, 0, -9.5, 0.0, 3.0, 9.0, field="g_leather")
+    runner(m, 0, -9.5, 0.0, 3.0, 9.0, field="t_blue")
     # ladies' and men's clothing on the left and right: rails, tables, mannequins and wall shelves
     for side in (-1, 1):
         for i in range(3):
@@ -3064,7 +3069,7 @@ def dept_store(m):
                 m.cyl("g_black", (cx - 1.0 + q * 0.28, -15.0, 0.55), 0.09, 0.03, sides=10)
                 m.cyl(mt, (cx - 1.0 + q * 0.28, -15.0, 0.58), 0.06, 0.03, sides=10)
     goods_table(m, -2.7, -9.2, 0.0, 1.8, 1.0, seed=2, goods="handbags")      # handbags by the main aisle
-    runner(m, 0.0, -2.0, 0.0, 6.0, 4.0, axis="x", field="g_leather")
+    runner(m, 0.0, -2.0, 0.0, 6.0, 4.0, axis="x", field="t_blue")
     # B1031: panelled dados, beams on the column lines and a cornice round the sales floor ceiling
     for sx, xw in ((-1, x0 + 0.04), (1, x1 - 0.04)):
         wainscot(m, 'y', xw, y0, BY, 0.0, h=1.1, sgn=-sx)
@@ -10635,9 +10640,9 @@ def lm_cathedral_in(m):
     # walk in through the west door under the rose window
     m.box("t_plaster", (0, 6, 0.005), (18.4, 42.4, 0.01))               # worn stone flags, not a checkerboard
     m.box("t_plaster", (0, 16, 0.005), (38.4, 10.4, 0.01))
-    tile_floor(m, -9.2, 9.2, -15.2, 27.2, 0.02, step=1.4)
+    slab_floor(m, "t_flagstone", -9.2, 9.2, -15.2, 27.2, 0.0)
     for sx in (-1, 1):
-        tile_floor(m, min(sx * 9.2, sx * 19.2), max(sx * 9.2, sx * 19.2), 10.8, 21.2, 0.02, step=1.4)
+        slab_floor(m, "t_flagstone", min(sx * 9.2, sx * 19.2), max(sx * 9.2, sx * 19.2), 10.8, 21.2, 0.0)
     wall_x(m, S, -16 + T / 2, -10, 10, 0.0, 18.0, T, [(0.0, 3.2, 6.0)])
     wall_x(m, S, 28 - T / 2, -10, 10, 0.0, 18.0, T)
     for sx in (-1, 1):
@@ -12993,7 +12998,7 @@ def lm_courthouse_in(m):
     m.box("t_trim", (0, 6.0, Z + 1.22), (1.8, 1.8, 0.08))
     # the great hall dressed (Blender check: tall bare walls): wood panelling to 3 m with a rail, plaster pilasters,
     # a cornice, "HALL OF JUSTICE" in gold on the back wall, two tall windows of daylight and marble slab floors
-    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.6, grout="t_wood_old", dots="g_black")   # stone over the whole hall
+    slab_floor(m, "t_marble_blue", x0, x1, y0, y1, Z)
     for sx in (-1, 1):
         xi = sx * 7.78
         segs_ = [(y0, 0.8), (3.2, 8.8), (11.2, y1)]
@@ -13258,7 +13263,7 @@ def lm_opera_in(m):
                           ceil="t_white", T=0.3, cy=-14.5, top=0.4, base="t_stone", door_frame="g_gold",
                           lamps=[(-6, -15.2, 5.0), (6, -15.2, 5.0), (0, -12.0, 2.6)])
     m.box("t_wall_rose", (0, y1 - 0.03, Z + 3.5), (x1 - x0, 0.06, 7.0))
-    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.5, grout="t_trim", dots="t_wood_old")   # marble; B1294 pale joints; B1486 walnut insets (black read as holes)
+    slab_floor(m, "t_marble_rose", x0, x1, y0, y1, Z)
     runner(m, 0, -14.5, Z, 24.0, 2.9, field="t_red", border="t_wood_old", axis='x', motif_mat="t_wood_old",   # B1484: 2.9 m clears the slate insets at y0 + 6 (they showed as dark half-diamonds at its edge)
            inner_line=True)   # B1294: walnut border and lozenges outlined in gilt (black ones read as holes in Unity)
     # realism pass: a coffered ceiling with gilt bosses over the foyer and a panelled dado on the rose back wall
@@ -16709,7 +16714,7 @@ def city_hall_in(m):
     x0, x1, y0, y1 = hall(m, "LM_CityHall", w, d, F, HH, doors, outer="t_plaster_ochre", inner="t_wall_butter",
                           floor="t_plaster", ceil="t_hall_ceiling", T=T, base="t_stone", top=0.5, door_frame="t_trim",
                           lamps=[(0, -4, 4.6), (-12, 2, 4.4), (12, 2, 4.4), (0, 6.5, 4.4)])
-    tile_floor(m, x0, x1, y0, y1, F + 0.02, step=1.3)                     # marble slabs, not a checkerboard
+    slab_floor(m, "t_marble_cream", x0, x1, y0, y1, F)
     for rx0, rx1 in ((x0, -7.0), (-7.0, 7.0), (7.0, x1)):                 # B1038: dimmer edges and corners per room
         room_shade(m, rx0, rx1, y0, y1, F)
     zt = F + HH + 0.5
@@ -16734,7 +16739,7 @@ def city_hall_in(m):
         plant(m, sx * 4.3, y0 + 0.8, F, 1.2)                           # B1452: clear of the doors at x +-2
         benches(m, sx * 4.6 - 1.1, -1.0, F, 1)
         parade_flag(m, sx * 2.4, y0 + 1.6, F, ("t_red", "t_blue")[sx > 0], h=2.5)
-    runner(m, 0, -8.95, F, 2.6, 5.0, field="g_leather")                   # oxblood, like the bank
+    runner(m, 0, -8.95, F, 2.6, 5.0, field="t_red")                   # oxblood, like the bank
     # B1034: a coffered ceiling over the lobby, panelled dados, pilasters and a crown moulding, and notices
     coffered(m, -RX + 0.15, RX - 0.15, y0, y1, F + HH, 4, 7)
     for sx in (-1, 1):
@@ -16827,7 +16832,7 @@ def city_hall_in(m):
     for k, y in enumerate((-8.0, -2.7, 2.6)):                            # B1038: a painting of the city's history
         painting(m, -(x1 - 0.06), y, F + 3.3, 2.0, 1.3, axis='y', sgn=1, seed=9 + 3 * k)   # in each frame (landscapes)
     coffered(m, -(x1 - 0.1), -(RX + 0.2), y0 + 0.1, y1 - 0.1, F + HH, 3, 6, rosette=None)   # council ceiling
-    runner(m, cxm, (y0 + 0.6 + y1 - 3.2) / 2, F, 11.0, y1 - 3.2 - y0 - 0.6, field="g_leather", motif=False)   # chamber carpet
+    runner(m, cxm, (y0 + 0.6 + y1 - 3.2) / 2, F, 11.0, y1 - 3.2 - y0 - 0.6, field="t_red", motif=False)   # chamber carpet
     m.box("t_wood_old", (cxm, y1 - 1.6, F + 0.12), (8.0, 3.0, 0.24))            # the dais
     m.box("t_trim", (cxm, y1 - 3.1, F + 0.12), (8.0, 0.06, 0.24))
     for k, mt in enumerate(("t_red", "t_blue")):

@@ -2,6 +2,9 @@
 town_marble_green_diff.jpg  1024  cream and deep green squares          (Liberty Tower)
 town_marble_rose_diff.jpg   1024  cream squares with russet diamonds    (Crown Hotel)
 town_marble_slate_diff.jpg  1024  gray squares in thin brass lines      (Downtown Office Tower)
+town_marble_cream_diff.jpg  1024  big cream slabs with soft veins        (City Hall, Department Store)
+town_marble_blue_diff.jpg   1024  white and slate blue squares           (Courthouse)
+town_marble_bank_diff.jpg   1024  cream squares with green diamonds      (City Bank)
 town_modern_diff.jpg        2048 x 1280  2 x 2 paintings: blue horses, circles, a city and hills
 
 Run: python3 -I unity/Tools/world/make_marble.py   (needs numpy and pillow; deterministic)
@@ -60,10 +63,11 @@ def green():
     return a
 
 
-def rose():
-    a = checker(((232, 222, 204), (190, 164, 140)), ((226, 212, 192), (184, 156, 130)), 21)
+def inlaid(color, vein, seed):
+    """Cream squares with a small diamond of colored marble at every corner."""
+    a = checker(((232, 222, 204), (190, 164, 140)), ((226, 212, 192), (184, 156, 130)), seed)
     joints(a, 256, (166, 148, 126))
-    red = marble((150, 82, 62), (214, 164, 140), 40, 0.6)
+    gem = marble(color, vein, seed + 19, 0.6)
     mask = Image.new("L", (N, N), 0)
     d = ImageDraw.Draw(mask)
     for i in range(5):
@@ -71,7 +75,27 @@ def rose():
             x, y, r = j * 256, i * 256, 62
             d.polygon([(x, y - r), (x + r, y), (x, y + r), (x - r, y)], fill=255)
     t = np.asarray(mask.filter(ImageFilter.GaussianBlur(0.8)), np.float32)[..., None] / 255
-    return a * (1 - t) + red * t
+    return a * (1 - t) + gem * t
+
+
+def rose():
+    return inlaid((150, 82, 62), (214, 164, 140), 21)
+
+
+def bank():
+    return inlaid((56, 92, 76), (142, 170, 150), 90)
+
+
+def cream():
+    a = checker(((226, 216, 196), (184, 160, 132)), ((220, 208, 186), (178, 152, 124)), 120, 512)
+    joints(a, 512, (170, 152, 128), 4)
+    return a
+
+
+def blue():
+    a = checker(((226, 224, 216), (166, 168, 170)), ((92, 112, 138), (170, 186, 202)), 150)
+    joints(a, 256, (136, 140, 144))
+    return a
 
 
 def slate():
@@ -155,7 +179,7 @@ def hills():
 
 
 def main():
-    for name, f in (("green", green), ("rose", rose), ("slate", slate)):
+    for name, f in (("green", green), ("rose", rose), ("slate", slate), ("cream", cream), ("blue", blue), ("bank", bank)):
         Image.fromarray(np.clip(f(), 0, 255).astype(np.uint8)).save(os.path.join(T.OUT, f"town_marble_{name}_diff.jpg"), quality=89)
     im = Image.new("RGB", (2 * W, 2 * H))
     for k, f in enumerate((horses, circles, city, hills)):
