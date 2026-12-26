@@ -884,8 +884,8 @@ def bunkhouse(G):
             by = hd - T - 1.05
             for px in (-0.47, 0.47):
                 for py in (-0.98, 0.98):
-                    B.box("t_timber", (bx + px, by + py, F + 0.95), (0.08, 0.08, 1.9))
-            for z in (0.42, 1.42):
+                    B.box("t_timber", (bx + px, by + py, F + 1.05), (0.08, 0.08, 2.1))
+            for z in (0.42, 1.62):
                 B.box("t_wood", (bx, by, F + z - 0.06), (0.9, 1.98, 0.1))
                 B.box("g_cream", (bx, by, F + z + 0.06), (0.86, 1.9, 0.14))
                 B.box(quilts[(k + (z > 1) * 2) % 4], (bx, by - 0.3, F + z + 0.135), (0.9, 1.3, 0.035))
@@ -894,13 +894,14 @@ def bunkhouse(G):
                 B.box("t_white", (bx, by + 0.7, F + z + 0.18), (0.62, 0.36, 0.11))
                 B.box("t_timber", (bx, by + 0.98, F + z + 0.2), (0.94, 0.05, 0.4))
                 B.box("t_timber", (bx, by - 0.98, F + z + 0.02), (0.94, 0.05, 0.24))
-            B.box("t_timber", (bx - s * 0.47, by - 0.1, F + 1.62), (0.05, 1.5, 0.08))
-            for j in range(4):
+            B.box("t_timber", (bx - s * 0.47, by - 0.1, F + 1.84), (0.05, 1.5, 0.08))
+            for j in range(5):
                 B.box("t_wood_old", (bx, by - 1.03, F + 0.62 + j * 0.27), (0.34, 0.04, 0.04))
             for e in (-0.18, 0.18):
-                B.box("t_wood_old", (bx + e, by - 1.03, F + 0.95), (0.04, 0.05, 1.3))
-            B.col((bx, by, F + 0.9), (1.02, 2.06, 1.8))
-            G["seats_along"](bx, by - 0.98, bx, by - 0.97, F + 0.56, 0, -1, 0.45, 0.56, back=False)
+                B.box("t_wood_old", (bx + e, by - 1.03, F + 1.07), (0.04, 0.05, 1.55))
+            B.col((bx, by, F + 0.26), (1.02, 2.06, 0.52))
+            B.col((bx, by, F + 1.8), (0.56, 1.9, 0.5))                                   # the upper bunk, clear of a sitter's head below
+            G["seats_along"](bx - s * 0.43, by - 0.7, bx - s * 0.43, by + 0.4, F + 0.56, -s, 0, 0.45, 0.56, back=False)
             B.box("t_leather", (bx, by - 0.55, F + 0.15), (0.7, 0.45, 0.28))              # a trunk under the bunk
             k += 1
     # table, benches, stove, washstand, pegs
@@ -1066,8 +1067,13 @@ def grape_bunch(G):
     """One ripe bunch on its stem with a leaf, hung from its top at z = 0: what a picker takes from the vine."""
     B = Build(G, "GrapeBunch")
     rng = random.Random(5001)
-    B.m.beam("t_wood_old", (0, 0, 0.04), (0, 0, -0.07), 0.01)
-    bunch(B.m, (0, 0, -0.07), rng, 1.35, "t_grape", 24)
+    B.m.beam("t_wood_old", (0, 0, 0.04), (0, 0, -0.05), 0.006)
+    # Rings of round berries, widest near the top and narrowing to the tip, each ring settled between the berries above.
+    for ring, (n, r) in enumerate(((3, 0.016), (7, 0.038), (8, 0.045), (8, 0.043), (7, 0.037), (5, 0.028), (4, 0.02), (3, 0.012), (1, 0.0))):
+        for j in range(n):
+            a = 2 * math.pi * (j + 0.5 * (ring % 2)) / n + rng.uniform(-0.12, 0.12)
+            s = 0.0125 * rng.uniform(0.92, 1.08)
+            blob(B.m, "t_grape", (r * math.cos(a), r * math.sin(a), -0.05 - 0.0185 * ring + rng.uniform(-0.004, 0.004)), (s, s, s * 1.08), rng, 0.0, 2)
     return B.m.finish()
 
 

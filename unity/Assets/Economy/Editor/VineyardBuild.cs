@@ -68,10 +68,10 @@ namespace Economy.EditorTools
             var vines = UnityEngine.Object.FindFirstObjectByType<World.VineSeasons>();
             var grapes = GameObject.Find("VineyardGrapes");
             if (vines == null || grapes == null) { Debug.LogWarning("[Economy] no vines for the stills"); return; }
-            var eye = new Vector3(3462.5f, 0f, 262f);
-            eye.y = Ground(eye.x, eye.z) + 1.7f;
-            cam.transform.position = eye;
-            cam.transform.LookAt(new Vector3(3465f, Ground(3465f, 285f) + 1.0f, 285f));
+            // Between two rows near the south end, from the height of the vines there (the world's tiles may be put away by now).
+            float foot = grapes.transform.Cast<Transform>().OrderBy(t => (new Vector2(t.position.x, t.position.z) - new Vector2(3462.5f, 262f)).sqrMagnitude).First().position.y - 1.02f;
+            cam.transform.position = new Vector3(3462.5f, foot + 2.1f, 262f);
+            cam.transform.LookAt(new Vector3(3464.6f, foot + 1.0f, 276f));
             try
             {
                 foreach (Rider.Seasons.Season s in Enum.GetValues(typeof(Rider.Seasons.Season)))
