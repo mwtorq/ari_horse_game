@@ -1654,14 +1654,14 @@ Use those only for testing a branch.
   - On Android the picture fills the whole screen, under a camera cut-out too, and the buttons and text keep clear of it, as they do around an iPhone's notch.
   - *(The Android build is new and still awaits its first check on a device.)*
 - **Windows PC (B1701):** the same game again, with the same world, features and saves, played with keyboard and mouse or a gamepad.
-  - W A S D walks, turns, steers and drives, Shift runs, Space jumps, and the right mouse button held down looks round (or the mouse always looks round, if you set it so).
+  - W A S D or the arrow keys walk, turn, steer and drive, Shift runs, Space jumps, and the right mouse button held down looks round (or the mouse always looks round, if you set it so).
   - Every button on the main screen has a key of its own, shown on a small key cap at its corner, so new features work with the keyboard as soon as they have a button.
   - Esc closes whatever is open or opens the Menu, Tab opens the three-dot list, M the map and B the Bag.
   - On an open page the arrow keys go from button to button and Enter presses, and the mouse wheel scrolls lists and zooms the map.
   - Xbox and PlayStation gamepads work for everything: the sticks move and look round, the buttons follow the caps on screen, and on a page the left stick moves the pointer.
   - Settings, on the title screen and the three-dot list, has full screen or a window, the picture size, four steps of detail, the frame limit, look speed and direction, and the whole list of keys.
   - Medium detail is the iPhone's picture; High and Ultra draw every pixel of the screen, with sharper and farther shadows and more detail at a distance.
-  - *(New, and still awaits its first check on a PC.)*
+  - *(New: it has been started in a Windows emulator, and still awaits its first check on a real PC.)*
 - **Game font (B700):** every label, menu, button and phone screen, and the lettering on shop, road and street signs, barn signs, the farm stand, notice posters and the town clock, uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters.
   - It ships inside the app, so iPhone, iPad and Android show the same letters.
 - **Buttons (B702, B704):** every button, in the HUD, the three-dot menu, the bag, shops and every panel, is rounded, stitched saddle leather with cream Signika lettering, and turns darker while you press it.

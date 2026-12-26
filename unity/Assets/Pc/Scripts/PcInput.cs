@@ -149,7 +149,7 @@ namespace PcPlay
             }
             if (label.StartsWith("Drive the ")) return Take(out k, KeyCode.X, PadButton.RB);
             if (Same(r, Ranch.RanchHud.MenuRect())) return Take(out k, KeyCode.Tab, PadButton.Back);
-            // W and S already step the gait, so the two arrows only show them.
+            // W and S (and the up and down arrow keys) already step the gait, so the two buttons only show them.
             if (Same(r, Ranch.RanchHud.GaitArrow(true))) return Take(out k, KeyCode.None, PadButton.RB, "W");
             if (Same(r, Ranch.RanchHud.GaitArrow(false))) return Take(out k, KeyCode.None, PadButton.LB, "S");
             for (int col = 0; col < 2; col++)
@@ -292,6 +292,11 @@ namespace PcPlay
 
         /// <summary>The pad's left stick, for walking, steering and driving.</summary>
         public static Vector2 Stick => On && !Pointing && !Typing ? Pad.Left : Vector2.zero;
+        /// <summary>The arrow keys, which move you just as W A S D does (B1719): on foot, riding and driving. On an open
+        /// page they go from button to button instead.</summary>
+        public static Vector2 Arrows => On && !Pointing && !Typing
+            ? new Vector2((Input.GetKey(KeyCode.RightArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f), (Input.GetKey(KeyCode.UpArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.DownArrow) ? 1f : 0f))
+            : Vector2.zero;
         /// <summary>The triggers, for driving: right forward, left back.</summary>
         public static float Gas => On && !Pointing && !Typing ? Pad.Trigger(true) - Pad.Trigger(false) : 0f;
 
