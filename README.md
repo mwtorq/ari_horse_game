@@ -747,6 +747,7 @@ Use those only for testing a branch.
   - Pigtails are two loose tails, one behind each ear.
   - Jean shorts are knee-length denim, and the tee hangs clean over the waistband.
   - Jeans are boot-cut: the cuffs hang over the boots.
+  - Shirts and sweaters stand clear of the skin, so none shows through.
 - **The view:** the whole rider, hat to boots, stands clear of the option panel on every page, on phones and tablets either way up.
 - **Your starter horse** (one per new game, "Nana's horse"): six breeds, a color, mare, gelding or stallion, and Western or English tack in brown or black leather.
   - The breeds are Morgan, Quarter Horse, Paint, Thoroughbred, Standardbred and Appaloosa, each with its own build, carriage, mane and tail (B1313).
