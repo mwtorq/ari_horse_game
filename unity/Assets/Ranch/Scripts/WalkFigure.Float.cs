@@ -21,7 +21,7 @@ namespace Ranch
             Quaternion level = Quaternion.LookRotation(Vector3.Cross(right, Vector3.up), Vector3.up);
             Vector3 up = Vector3.up, front = level * Vector3.forward;
             right = level * Vector3.right;
-            float look = Mathf.Lerp(10f, 34f, deep) * w;               // the face stays up, looking ahead
+            float look = Mathf.Lerp(20f, 44f, deep) * w;               // the face stays up, looking ahead
             if (neck != null) Bend(neck, -look * 0.5f, right);
             if (head != null) Bend(head, -look * 0.5f, right);
             for (int k = 0; k < 2; k++)
