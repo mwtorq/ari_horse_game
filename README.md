@@ -486,6 +486,8 @@ Each sport has a venue out in the countryside, with a host:
 - Townsfolk and city people have matte skin, hair and clothes in daylight, with no wet or plastic sheen.
   - The townsfolk's hair shows single strands that catch the light, and its ends are cut into strand tips instead of a smooth edge.
   - The named townsfolk's hair has a soft, matte highlight that follows the strands and darker roots, with no pale shine over the top of the head, in both the bright and the classic style.
+  - Long and bobbed hair falls in separate locks with darker gaps between them.
+  - Your rider's hair and the merfolk's have the same soft, matte look.
 - Nobody's head tips over to one side as they talk.
 - Their hands rest in a loose, natural curl at their sides, fingers together and bent gently toward the palm and the thumb alongside.
 - Their hair has soft edges instead of hard cut-out strands, and stays full rather than thinning to wisps a few metres away.

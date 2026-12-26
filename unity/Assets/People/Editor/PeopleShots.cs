@@ -238,9 +238,17 @@ namespace People.EditorTools
             }
         }
 
-        // The named townsfolk's hair (B1475) in the bright style, the game's default look, which the other sunlit stills
+        // The named townsfolk's, the rider's and the merfolk's hair (B1475) in the bright style, the game's default look, which the other sunlit stills
         // don't show, and the same on its old Lit material: people-townsfolk_<name>-bright.png and -bright-before.png,
         // plus -sunlit-lithair.png for the classic look before.
+        static readonly (string model, string hair)[] HairHeads =
+        {
+            ("Townsfolk_Abby", null), ("Townsfolk_Arianna", null), ("Townsfolk_Heather", null), ("Townsfolk_Gary", null),
+            ("Townsfolk_Hilary", null), ("Townsfolk_Mary", null), ("Townsfolk_Caroline", null),
+            ("Rider_F", "ponytail"), ("Rider_F", "long"), ("Rider_F", "wavyBob"), ("Rider_F", "braid"), ("Rider_M", "prettyShort"),
+            ("Mer_Marina", null), ("Mer_Nereus", null), ("Mer_Coralyn", null),
+        };
+
         static void HairBothLooks(string dir, Camera cam, Action<Camera, string> render)
         {
             if (PeopleBuilder.HairOnLit.Count == 0) { Debug.Log("[People] hair stills: people were not rebuilt in this run, no before"); }
@@ -249,9 +257,10 @@ namespace People.EditorTools
                 foreach (bool bright in new[] { false, true })
                 {
                     if (bright) Style.StyleLook.Apply();
-                    foreach (var name in new[] { "Abby", "Arianna", "Heather", "Gary", "Hilary", "Mary" })
+                    foreach (var (model, hair) in HairHeads)
                     {
-                        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/Townsfolk_{name}.prefab");
+                        if (!bright && !model.StartsWith("Townsfolk_")) continue;       // the rider and merfolk in the default look only
+                        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{model}.prefab");
                         if (prefab == null) continue;
                         var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                         try
@@ -260,10 +269,12 @@ namespace People.EditorTools
                             foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>()) mb.enabled = false;
                             var anim = go.GetComponent<Animator>();
                             if (anim == null) continue;
+                            var look = go.GetComponent<RiderAppearance>();
+                            if (look != null && hair != null) look.Set("hair", hair);
                             anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                             Pose(anim, "Idle", 0.25f, 0f);
                             Face(cam, anim);
-                            string stem = $"people-townsfolk_{name.ToLowerInvariant()}";
+                            string stem = $"people-{model.ToLowerInvariant()}{(hair != null ? "-" + hair.ToLowerInvariant() : "")}";
                             if (bright) Shoot(anim, cam, render, Path.Combine(dir, stem + "-bright.png"), true);
                             bool had = false;
                             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
