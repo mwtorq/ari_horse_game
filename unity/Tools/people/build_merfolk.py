@@ -314,10 +314,11 @@ def rot_arm(arm, name, axis, deg):
 def pose(arm, rots):
     for pb in arm.pose.bones:
         pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = Quaternion()
-    for name, (axis, deg) in rots.items():
+    for name, turns in rots.items():         # one (axis, degrees), or a list of them, the first applied last
         if name in arm.pose.bones:
             pb = arm.pose.bones[name]
-            pb.rotation_quaternion = pb.rotation_quaternion @ rot_arm(arm, name, axis, deg)
+            for axis, deg in (turns if isinstance(turns, list) else [turns]):
+                pb.rotation_quaternion = pb.rotation_quaternion @ rot_arm(arm, name, axis, deg)
 
 
 def key_all(arm, frame):
@@ -357,6 +358,7 @@ def relaxed_hands(axes, amount, sway, ph):
 
 def make_mer_actions(arm, tail, F):
     axes = finger_axes(arm)
+    sweep = 22 if F else 29                  # how far the swimming arms close: the hands pass 2 to 5 cm outside the hips
     arm.animation_data_create()
     acts = []
     # Idle: upright, slow tail beats (2 s), arms floating out a little, hands sculling
@@ -381,8 +383,8 @@ def make_mer_actions(arm, tail, F):
              'spine_02': (X, -4 * math.sin(ph)), 'spine_03': (X, -6 - 2 * math.sin(ph)),
              'neck_01': (X, -24), 'head': (X, -30),
              # arms swept back along the sides, close to the hips, hands steering a little
-             'upperarm_l': (Y, 33 + 3 * math.sin(ph)), 'upperarm_r': (Y, -33 - 3 * math.sin(ph)),
-             'lowerarm_l': (X, -10 + 3 * math.sin(ph + 1)), 'lowerarm_r': (X, -10 + 3 * math.sin(ph + 1)),
+             'upperarm_l': [(X, 21), (Y, sweep + 2 * math.sin(ph))], 'upperarm_r': [(X, 21), (Y, -sweep - 2 * math.sin(ph))],
+             'lowerarm_l': (X, 17 + 3 * math.sin(ph + 1)), 'lowerarm_r': (X, 17 + 3 * math.sin(ph + 1)),
              'hand_l': (Y, 6 * math.sin(ph + 1.5)), 'hand_r': (Y, -6 * math.sin(ph + 1.5)), **relaxed_hands(axes, 0.6, 2, ph)}
         for k, n in enumerate(tail):
             r[n] = (X, (10 + 6 * k) * math.sin(ph - 0.75 * (k + 1)))

@@ -1617,9 +1617,12 @@ namespace World.EditorTools
                         var pl = map.places[i];
                         if (pl == null || pl == home) continue;     // hidden places too: once found, they are on the map (Kelp Stables, B1534)
                         Ranch.RanchMemory.CheckStart(new Vector3(home.x, 0f, home.z));
+                        // a place with its own way in (the Cross Country Course's start box, 290 m from its map point) is measured from there
+                        var goal = new Vector2(pl.x, pl.z);
+                        foreach (var f in WorldMap.Fronts) if (f.name == pl.name) goal = new Vector2(f.x, f.z);
                         string why = null;
                         if (!map.CheckTrip(i, out var spot)) why = "no ground to arrive on";
-                        else if (Vector2.Distance(new Vector2(spot.x, spot.z), new Vector2(pl.x, pl.z)) > 220f) why = $"lands far off at {spot}";
+                        else if (Vector2.Distance(new Vector2(spot.x, spot.z), goal) > 220f) why = $"lands far off at {spot}";
                         else if (!Physics.Raycast(spot + Vector3.up, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore)) why = $"nothing solid under {spot}";
                         else if (WorldSea.DepthChecked(spot) > 0.1f) why = $"lands in water {WorldSea.DepthChecked(spot):F1} m deep at {spot}";     // B1678
                         if (why == null) { ok++; continue; }
