@@ -158,8 +158,10 @@ namespace HorseChapter.UiLook
             foreach (var b in buttons)
             {
                 if (!b.Overlaps(box)) continue;
-                // Words written on a button (a price, a count) belong to it.
-                if (b.Contains(new Vector2(box.xMin + 1f, box.yMin + 1f)) && b.Contains(new Vector2(box.xMax - 1f, box.yMax - 1f))) continue;
+                // Words written on a button (a price, a count) belong to it, but only when they are written right after it.
+                // Any other words that happen to lie wholly inside a button are in its way like the rest: the gait name
+                // "Halt" fitted inside the Bag button on an upright iPhone and was taken for the button's own (B1554).
+                if (b.Contains(new Vector2(box.xMin + 1f, box.yMin + 1f)) && b.Contains(new Vector2(box.xMax - 1f, box.yMax - 1f)) && OwnWords(b, box)) continue;
                 // A panel holding its own buttons is not a blurb.
                 if (!Movable(box) && box.Contains(b.min) && box.Contains(b.max)) continue;
                 Rect o = Rect.MinMaxRect(Mathf.Max(b.xMin, box.xMin), Mathf.Max(b.yMin, box.yMin), Mathf.Min(b.xMax, box.xMax), Mathf.Min(b.yMax, box.yMax));
@@ -168,6 +170,39 @@ namespace HorseChapter.UiLook
                 return true;
             }
             return false;
+        }
+
+        // Words lying wholly inside button b are b's own: drawn after it in this pass with at most three more buttons in
+        // between. An open panel lays out its own words, and there any button may carry them.
+        static bool OwnWords(Rect b, Rect box)
+        {
+            if (Hold || InPanel(box)) return true;
+            if (pressedType != PassType || pressedFrame != Time.frameCount) return false;
+            for (int i = pressed.Count - 1; i >= 0 && i >= pressed.Count - 4; i--) if (pressed[i].at == b) return true;
+            return false;
+        }
+
+        /// <summary>CI self-test: words that another part of the screen wrote wholly inside a button move off it, and a
+        /// button's own words stay (B1554). Null when all is well.</summary>
+        public static string InsideTest()
+        {
+            var style = new GUIStyle { fontSize = 20, alignment = TextAnchor.MiddleCenter, font = HorseChapter.Fonts.GameFont.Regular };
+            float w = GameScreen.width, h = GameScreen.height;
+            var bag = new Rect(w * 0.1f, h * 0.1f, w * 0.25f, h * 0.08f);
+            try
+            {
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    if (pass == 0) BeginStill(); else NextPass();
+                    pressed.Clear();
+                    Button(bag, "Bag");
+                    if (pass == 1 && Label(bag, "3", style) != bag) return "a button's own words were moved off it";
+                    for (int i = 0; i < 5; i++) Button(new Rect(w * 0.8f, h * (0.3f + i * 0.1f), w * 0.1f, h * 0.05f), "Other " + i);
+                }
+                var at = Words(Label(bag, "Halt", style), "Halt", style);
+                return at.Overlaps(bag) ? "words inside another part's button stayed on it" : null;
+            }
+            finally { BeginStill(); pressed.Clear(); }
         }
 
         // Other words already written this frame that these words would cover. The same words a few pixels
