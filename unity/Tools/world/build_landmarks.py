@@ -1324,7 +1324,7 @@ def _legible_ink(mat, back):
     does), the paint of INKS that stands out most."""
     import sign_check
     if not _INK_COLS:
-        _INK_COLS.update(sign_check.material_colors(os.path.normpath(os.path.join(DATA, "..", "..", ".."))))
+        _INK_COLS.update(sign_check.material_colors(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))))
     bc = _INK_COLS.get(back) if back else sign_check.SKY
     ic = _INK_COLS.get("sl_gold" if mat == "g_gold" else mat)
     if bc is None or ic is None or sign_check.contrast(ic, bc) >= sign_check.MIN_LANDMARK:
@@ -8916,7 +8916,7 @@ def write_sign_report():
     """Data/sign_report.json (B1425): every line of landmark lettering with its ink, its board and their contrast."""
     sys.path.insert(0, HERE)
     import sign_check
-    cols = sign_check.material_colors(os.path.normpath(os.path.join(DATA, "..", "..", "..")))
+    cols = sign_check.material_colors(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
     path = os.path.join(DATA, "sign_report.json")
     old = json.load(open(path)).get("signs", []) if os.path.exists(path) else []
     built = {e["model"] for e in SIGN_REPORT}

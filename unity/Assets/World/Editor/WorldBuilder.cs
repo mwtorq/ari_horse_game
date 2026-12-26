@@ -1034,8 +1034,29 @@ namespace World.EditorTools
                             if (anim != null && anim.isHuman && anim.gameObject.activeInHierarchy &&
                                 (anim.transform.position - p).sqrMagnitude < 45f * 45f)
                                 posed.AddRange(Jobs.EditorTools.JobsBuild.BakePeople(anim.transform));
+                    // B1539: inside a hall the game swaps the sky's fill light for the hall's own (World.HallLight). Edit
+                    // mode doesn't rebuild fill light from its colors, so hand the renderer a match, as RiderShots does.
+                    var fillMode = RenderSettings.ambientMode; var fillProbe = RenderSettings.ambientProbe;
+                    float hall = v.name.StartsWith("world-lm-inside") ? HallLight.Measure(p) : 0f;
+                    if (hall > 0f)
+                    {
+                        Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall) * global::Style.StyleLook.SkyFill;
+                        Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall) * global::Style.StyleLook.SideFill;
+                        Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall) * global::Style.StyleLook.GroundFill;
+                        var sh = new SphericalHarmonicsL2();
+                        sh.AddAmbientLight(side);
+                        sh.AddDirectionalLight(Vector3.up, up - side, 0.5f);
+                        sh.AddDirectionalLight(Vector3.down, down - side, 0.5f);
+                        RenderSettings.ambientMode = AmbientMode.Custom;
+                        RenderSettings.ambientProbe = sh;
+                    }
+                    Debug.Log($"[World] {v.name}: hall light {hall:F2}");
                     try { Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900); }
-                    finally { Jobs.EditorTools.JobsBuild.Unbake(posed); }
+                    finally
+                    {
+                        Jobs.EditorTools.JobsBuild.Unbake(posed);
+                        RenderSettings.ambientMode = fillMode; RenderSettings.ambientProbe = fillProbe;
+                    }
                     QualitySettings.globalTextureMipmapLimit = keepLimit;
                     if (seaLook != null) seaLook.Apply(cam, false);
                     foreach (var t in near) WorldGrass.Clear(t);

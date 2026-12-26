@@ -1283,12 +1283,12 @@
   {
    "model": "LmCourthouse",
    "text": "DEEDS",
-   "ink": "g_black",
+   "ink": "g_gold",
    "back": "t_wood_old",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 4.93
   },
   {
    "model": "LmCourthouse",
@@ -1323,22 +1323,22 @@
   {
    "model": "LmCourthouse",
    "text": "PERMITS",
-   "ink": "g_black",
+   "ink": "g_gold",
    "back": "t_wood_old",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 4.93
   },
   {
    "model": "LmCourthouse",
    "text": "RECORDS",
-   "ink": "g_black",
+   "ink": "g_gold",
    "back": "t_wood_old",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 4.93
   },
   {
    "model": "LmEquestrian",
@@ -1593,42 +1593,42 @@
   {
    "model": "LmLibrary",
    "text": "ART",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "FICTION",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "HISTORY",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "HORSES",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
@@ -1643,32 +1643,32 @@
   {
    "model": "LmLibrary",
    "text": "NATURE",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "POETRY",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "PUBLIC LIBRARY",
-   "ink": "g_black",
+   "ink": "g_gold",
    "back": "t_wood_old",
    "hgt": 0.62,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 4.93
   },
   {
    "model": "LmLibrary",
@@ -1683,22 +1683,22 @@
   {
    "model": "LmLibrary",
    "text": "SCIENCE",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "TRAVEL",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LmMall",
@@ -1973,102 +1973,102 @@
   {
    "model": "LmMarketHall",
    "text": "BREAD",
-   "ink": "g_black",
+   "ink": "t_white",
    "back": "t_wood_old",
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 7.2
   },
   {
    "model": "LmMarketHall",
    "text": "CHEESE",
-   "ink": "g_black",
+   "ink": "t_white",
    "back": "t_wood_old",
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 7.2
   },
   {
    "model": "LmMarketHall",
    "text": "EGGS",
-   "ink": "g_black",
+   "ink": "t_white",
    "back": "t_wood_old",
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 7.2
   },
   {
    "model": "LmMarketHall",
    "text": "FISH",
-   "ink": "g_black",
+   "ink": "t_white",
    "back": "t_wood_old",
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 7.2
   },
   {
    "model": "LmMarketHall",
    "text": "FLOWERS",
-   "ink": "g_black",
+   "ink": "t_white",
    "back": "t_wood_old",
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 7.2
   },
   {
    "model": "LmMarketHall",
    "text": "FRUIT",
-   "ink": "g_black",
+   "ink": "t_white",
    "back": "t_wood_old",
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 7.2
   },
   {
    "model": "LmMarketHall",
    "text": "HONEY",
-   "ink": "g_black",
+   "ink": "t_white",
    "back": "t_wood_old",
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 7.2
   },
   {
    "model": "LmMarketHall",
    "text": "MEAT",
-   "ink": "g_black",
+   "ink": "t_white",
    "back": "t_wood_old",
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 7.2
   },
   {
    "model": "LmMarketHall",
    "text": "SPICES",
-   "ink": "g_black",
+   "ink": "t_white",
    "back": "t_wood_old",
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 7.2
   },
   {
    "model": "LmMarketHall",
    "text": "VEG",
-   "ink": "g_black",
+   "ink": "t_white",
    "back": "t_wood_old",
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 7.2
   },
   {
    "model": "LmMonument",
@@ -2403,12 +2403,12 @@
   {
    "model": "LmStation",
    "text": "TICKETS",
-   "ink": "g_black",
+   "ink": "g_gold",
    "back": "t_wood_old",
    "hgt": 0.4,
    "turned": false,
    "blocked": false,
-   "contrast": 10.98
+   "contrast": 4.93
   },
   {
    "model": "LmStation",
