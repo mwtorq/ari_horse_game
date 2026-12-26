@@ -47,8 +47,7 @@ namespace CityLife.EditorTools
             var c = go.AddComponent<CityCarry>();
             c.hand = hand; c.item = item.transform;
             // Pivots are at the grip: handles for bags and the case, the middle of the cup.
-            c.drop = kind == "cup" ? 0.0f : 0.035f;
-            c.forward = kind == "cup" ? 0.05f : 0f;
+            c.cup = kind == "cup";
             c.Place();
         }
 

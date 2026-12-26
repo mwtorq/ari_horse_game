@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1274): in active development.
+Status as of December 26, 2026 (through PR 1280): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -584,6 +584,11 @@ Each sport has a venue out in the countryside, with a host:
 - Each named person has a favor for you every day.
 - Townsfolk, children and city crowds come and go with the time of day.
 - People walk the town and city sidewalks in natural curves with their feet planted, and neighbours stop to chat.
+  - Their feet, shins and arms point the way a real walker's do, standing, talking and sitting too.
+  - They stand and walk with straight backs.
+  - The named townsfolk's shirts and sweaters hang over their pants all the way round, with no skin showing through the cloth.
+  - Addie's and Danny's tees have the same ribbed necks, stitched hems and soft folds as your rider's.
+  - City walkers hold their coffee in front of them with their fingers round the cup, and carry bags and briefcases by the handles.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
 - the small towns, villages and homesteads have people out front, every shop has its keeper behind the counter (Gull Harbor, Eastfield, Juniper Junction, Fernhill and the city shops too),
@@ -797,6 +802,7 @@ Use those only for testing a branch.
   - The tee's horse is a leaping horse in two inks, and the sweater's is a horse's head knitted stitch by stitch, both drawn from the game's own paint horse.
   - Jeans are boot-cut: the cuffs hang over the boots.
   - Shirts and sweaters stand clear of the skin, so none shows through.
+  - Skin under a sweater or breeches isn't drawn, so none comes through on a moving horse.
   - The boy's button shirts have a folded collar, a button front and buttons.
   - The girl's button shirts have an open collar and buttons down the front, and hang over the top of her jeans.
   - Every button shirt has cuffs with a button.
@@ -948,6 +954,7 @@ Use those only for testing a branch.
   - More breeds wear their own shade: a deep golden bay and a pale cream buckskin Akhal-Teke with a sheen, a red buckskin Morgan, a dappled buckskin Missouri Fox Trotter, a bay Knabstrupper with white snowflake spots, a very dark bay Shetland pony with a mealy muzzle, and a bay dun Connemara.
   - Grays differ too: a mid-gray Shire with big soft dapples and dark legs, a dark steel-gray Hanoverian and a pale silver Akhal-Teke with faint dapples, plus a dusky dun Mustang.
   - Buckskin and palomino Mustangs carry a smooth wash of soot along the back, a black Shetland pony is a little sun-faded along the top, and a black Percheron shows only a hint of dapples.
+  - Light bay and red dun Quarter Horses and the Suffolk, Standardbred and Tennessee Walking Horse chestnuts are warm red-browns with no pink in them, and the gray Hanoverian, Percheron and Thoroughbred are true grays.
   - The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner are compact and deep-bodied on sturdy legs, with thick, crested necks held high and arched at the poll.
 - **Coats:** every breed comes in more than one color, from the real colors of its breed among the nine classic coats: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto, all from photo-based textures, 142 coats across the 33 breeds.
   - So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, and the Paint in three pintos, as in real life (B770).

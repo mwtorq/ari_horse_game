@@ -3,27 +3,99 @@ using UnityEngine;
 namespace CityLife
 {
     /// <summary>
-    /// Something a city walker carries in their right hand (B1168): a shopping bag, a briefcase or a coffee cup. It
-    /// follows the hand and hangs (or, for a cup, stands) upright, turned the way the walker faces, so it swings with
-    /// the arm without tipping over.
+    /// Something a city walker carries in their right hand (B1168): a shopping bag, a briefcase or a coffee cup. A bag
+    /// or case hangs from the hooked fingers and swings with the arm; a cup is held in front of the hip with the elbow
+    /// bent and the fingers round it (B1653). Either way it stays upright and turned the way the walker faces.
+    /// Every bone is turned to a set direction, never by an amount, so frames without animation don't add up.
     /// </summary>
     public class CityCarry : MonoBehaviour
     {
         public Transform hand;
         public Transform item;
-        [Tooltip("How far below the hand the item's pivot sits (negative: above).")]
-        public float drop = 0.02f;
-        public float forward = 0f;
+        [Tooltip("Held in front with a bent elbow (a cup), not hanging from the fingers (a bag or case).")]
+        public bool cup;
+
+        const float CupRadius = 0.04f, PalmHalf = 0.018f;
+
+        Transform upper, lower, middle, index, little;
+        Transform[][] fingers;   // four fingers, three joints each
+        bool looked;
 
         void LateUpdate() => Place();
+
+        void Find()
+        {
+            if (looked) return;
+            looked = true;
+            var a = GetComponent<Animator>();
+            if (a == null || !a.isHuman) return;
+            upper = a.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            lower = a.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            int first = (int)HumanBodyBones.RightIndexProximal;   // index, middle, ring, little: three joints each, in a row
+            fingers = new Transform[4][];
+            for (int f = 0; f < 4; f++)
+            {
+                fingers[f] = new Transform[3];
+                for (int j = 0; j < 3; j++) fingers[f][j] = a.GetBoneTransform((HumanBodyBones)(first + f * 3 + j));
+            }
+            index = fingers[0][0]; middle = fingers[1][0]; little = fingers[3][0];
+        }
 
         public void Place()
         {
             if (hand == null || item == null) return;
+            Find();
             Vector3 f = transform.forward; f.y = 0f;
-            if (f.sqrMagnitude < 1e-4f) f = Vector3.forward;
-            var rot = Quaternion.LookRotation(f.normalized, Vector3.up);
-            item.SetPositionAndRotation(hand.position + Vector3.down * drop + rot * new Vector3(0f, 0f, forward), rot);
+            f = f.sqrMagnitude < 1e-4f ? Vector3.forward : f.normalized;
+            var facing = Quaternion.LookRotation(f, Vector3.up);
+            if (middle == null || index == null || little == null)
+            {
+                item.SetPositionAndRotation(hand.position + Vector3.down * 0.08f, facing);
+                return;
+            }
+            if (cup && upper != null && lower != null)
+            {
+                Vector3 side = facing * Vector3.right;
+                // The upper arm keeps a quarter of its swing; the forearm points ahead, a little up and in.
+                Aim(upper, lower.position, Vector3.down - f * 0.05f + side * 0.14f + (lower.position - upper.position).normalized * 0.35f);
+                Vector3 ahead = (f + Vector3.up * 0.22f - side * 0.18f).normalized;
+                Aim(lower, hand.position, ahead);
+                // Thumb side up, palm in.
+                Vector3 along = middle.position - hand.position, across = little.position - index.position;
+                hand.rotation = Quaternion.LookRotation(ahead, Vector3.down) * Quaternion.Inverse(Quaternion.LookRotation(along, across)) * hand.rotation;
+            }
+            else if (upper != null && lower != null)
+            {
+                // The arm a little out from the side, so a bag or case swings past the leg and not through it.
+                Vector3 side = facing * Vector3.right, arm = (lower.position - upper.position).normalized;
+                float to = Vector3.Dot(arm, side);
+                if (to < 0.2f) Aim(upper, lower.position, arm + side * (0.2f - to));
+            }
+            Vector3 d = (middle.position - hand.position).normalized;
+            Vector3 axis = Vector3.ProjectOnPlane(little.position - index.position, d).normalized;
+            Vector3 palm = Vector3.Cross(axis, d);   // out of the palm
+            float a0 = cup ? 28f : 50f, a1 = cup ? 78f : 125f, a2 = cup ? 118f : 170f;
+            foreach (var joint in fingers)
+            {
+                if (joint[0] == null || joint[1] == null || joint[2] == null) continue;
+                Aim(joint[0], joint[1].position, Curl(d, palm, a0));
+                Aim(joint[1], joint[2].position, Curl(d, palm, a1));
+                if (joint[2].childCount > 0) Aim(joint[2], joint[2].GetChild(0).position, Curl(d, palm, a2));
+            }
+            Vector3 at = cup
+                ? middle.position - d * 0.012f + palm * (CupRadius + PalmHalf)
+                : (fingers[1][1] != null ? fingers[1][1].position : middle.position) - d * 0.012f + palm * 0.012f;
+            item.SetPositionAndRotation(at, facing);
+        }
+
+        static Vector3 Curl(Vector3 d, Vector3 palm, float degrees) =>
+            d * Mathf.Cos(degrees * Mathf.Deg2Rad) + palm * Mathf.Sin(degrees * Mathf.Deg2Rad);
+
+        /// <summary>Turns a bone so that the point on it now at end lies along dir from it.</summary>
+        static void Aim(Transform bone, Vector3 end, Vector3 dir)
+        {
+            Vector3 now = end - bone.position;
+            if (now.sqrMagnitude > 1e-8f) bone.rotation = Quaternion.FromToRotation(now, dir) * bone.rotation;
         }
     }
 }

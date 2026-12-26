@@ -390,6 +390,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - Dec 25: What belongs to a city landmark stands on its own grounds, never on the sidewalk or in the street; shops on a shop row keep their hitching rail and goods in front (B1586).
 - **Dec 26, 10:02 AM:** no lights stand on the soccer stadium's pitch: "why are there lights ON the pitch at futbol stadium?"
   (B1662).
+- **Dec 26, 10:17 AM:** "Gull Harbor should be arranged like a tiny town not a circle like we originally did for towns", "Fix all towns not yet fixed in this way": every town is laid out on streets like a small town, never in a ring (B1669).
 
 ## 6. Ranch, barn and house
 

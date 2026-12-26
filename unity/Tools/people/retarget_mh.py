@@ -32,12 +32,13 @@ for o in tobjs:
     if o.type not in ('ARMATURE', 'EMPTY'): bpy.data.objects.remove(o, do_unlink=True)
 
 pre = 'Bip01 ' if 'Bip01 Pelvis' in S.pose.bones else 'Bip02 '
-pairs = [('Pelvis', 'pelvis', 'Spine', 'spine_01'), ('Spine', 'spine_01', 'Spine1', 'spine_02'),
-         ('Spine1', 'spine_02', 'Spine2', 'spine_03'), ('Spine2', 'spine_03', 'Neck', 'neck_01'),
-         ('Neck', 'neck_01', 'Head', 'head'), ('Head', 'head', None, None)]
+# The trunk and head turn by as much as the Rocketbox ones do. Their joints lie elsewhere in the body (the MakeHuman spine starts
+# behind and below), so aimed joint to joint like the limbs, people stood with a hollow back and the belly pushed forward (B1641).
+pairs = [('Pelvis', 'pelvis', None, None), ('Spine', 'spine_01', None, None), ('Spine1', 'spine_02', None, None),
+         ('Spine2', 'spine_03', None, None), ('Neck', 'neck_01', None, None), ('Head', 'head', None, None)]
 for s in 'LR':
     t = s.lower()
-    pairs += [(f'{s} Clavicle', f'clavicle_{t}', f'{s} UpperArm', f'upperarm_{t}'),
+    pairs += [(f'{s} Clavicle', f'clavicle_{t}', None, None),
               (f'{s} UpperArm', f'upperarm_{t}', f'{s} Forearm', f'lowerarm_{t}'),
               (f'{s} Forearm', f'lowerarm_{t}', f'{s} Hand', f'hand_{t}'),
               (f'{s} Hand', f'hand_{t}', f'{s} Finger2', f'middle_01_{t}'),   # wrist aimed at the middle knuckle
@@ -67,8 +68,10 @@ k = hip_t.z / hip_s.z
 for pb in T.pose.bones: pb.rotation_mode = 'QUATERNION'
 act = S.animation_data.action
 f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
-if most: f1 = min(f1, f0 + most - 1)
 sc = bpy.context.scene
+sc.frame_set(f0)
+if all(abs(b.matrix_basis.to_quaternion().w) > 0.99999 for b in S.pose.bones): f0 += 1     # the rest pose rest_first.py put in front
+if most: f1 = min(f1, f0 + most - 1)
 inv3 = R3T.inverted()
 
 for f in range(f0, f1 + 1):
