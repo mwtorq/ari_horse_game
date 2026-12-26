@@ -33,7 +33,7 @@ def grid(bm, P, UV, wrap=False, tip=None):
             idx = ((i, j), (i, k), (i + 1, k), (i + 1, j))
             f = bm.faces.new([V[a][b] for a, b in idx])
             for l, (a, b) in zip(f.loops, idx):
-                l[uv].uv = (UV[a][b][0] + (0.5 if wrap and k == 0 and b == 0 else 0.0), UV[a][b][1])
+                l[uv].uv = (UV[a][b][0] + (1.0 if wrap and k == 0 and b == 0 else 0.0), UV[a][b][1])
     if tip is not None:
         t = bm.verts.new(tip)
         for j in range(m):
@@ -78,9 +78,13 @@ def antlers(bm, r, at, starts, length, rad, depth, spread):
             c = p + d * L * e + bend * e * e
             w = q * (1 - 0.25 * e) * (1.0 if left or i < 2 else 0.8)
             P.append([c + (s * math.cos(j / 5 * math.tau) + t * math.sin(j / 5 * math.tau)) * w for j in range(5)])
-            UV.append([(j / 10, (left * 0.7 + e * L) * 1.5) for j in range(5)])
+            UV.append([(j / 5, (left * 0.7 + e * L) * 3.0) for j in range(5)])
         end = p + d * L + bend
-        grid(bm, P, UV, wrap=True, tip=end + (d + bend / L).normalized() * q * 0.55)
+        on = (d + bend / L).normalized()
+        if not left:                                      # a round tip: one more ring drawn in, then the point
+            P.append([(c - end) * 0.72 + end + on * q * 0.42 for c in P[-1]])
+            UV.append([(u, v + 0.1) for u, v in UV[-1]])
+        grid(bm, P, UV, wrap=True, tip=end + on * q * (0.55 if left else 0.66))
         if left:
             for _ in range(r.choice((2, 2, 3))):
                 v = Vector((d.x + r.uniform(-0.9, 0.9), d.y + r.uniform(-0.9, 0.9), d.z + r.uniform(0.0, 0.6))).normalized()
@@ -101,7 +105,7 @@ def dome(bm, at, q, seed, rows=8, seg=16):
             a = j / seg * math.tau
             n = Vector((math.sin(ph) * math.cos(a), math.sin(ph) * math.sin(a), math.cos(ph) * 0.8))
             row.append(Vector(at) + n * q * (1 + 0.16 * noise.noise(n * 1.7 + Vector((seed, 0, 0)))))
-            tx.append((0.5 + ph * q * 0.9 * math.cos(a), 0.5 + ph * q * 0.9 * math.sin(a)))
+            tx.append((0.5 + ph * q * 1.7 * math.cos(a), 0.5 + ph * q * 1.7 * math.sin(a)))
         P.append(row)
         UV.append(tx)
     uv = bm.loops.layers.uv.verify()
@@ -160,7 +164,7 @@ def kelp():
         for k in range(12):
             c, w = at(H * k / 11), 0.034 * (1 - 0.6 * k / 11)
             P.append([c + Vector((math.cos(j / 4 * math.tau) * w, math.sin(j / 4 * math.tau) * w, 0)) for j in range(4)])
-        grid(stems, P, [[(j / 8, k) for j in range(4)] for k in range(12)], wrap=True, tip=at(H) + Vector((0, 0, 0.05)))
+        grid(stems, P, [[(j / 4, k) for j in range(4)] for k in range(12)], wrap=True, tip=at(H) + Vector((0, 0, 0.05)))
         z, k = 0.8, 0
         while z < H:
             t = z / H

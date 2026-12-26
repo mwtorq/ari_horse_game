@@ -308,7 +308,7 @@ namespace Economy.EditorTools
             {
                 ("plaza", new Vector3(17f, 5f, -9f), new Vector3(-3f, 2.8f, 3f)),
                 ("avenue", new Vector3(49f, 4f, 3f), new Vector3(34f, 3f, -0.5f)),
-                ("garden", new Vector3(-49.7f, 4.5f, 56f), new Vector3(-63f, 2.6f, 61f)),   // from inside the ring of corals
+                ("garden", new Vector3(-51.6f, 4.2f, 57.4f), new Vector3(-63f, 2.4f, 61f)),   // from inside the ring of corals
                 ("theater", new Vector3(54f, 4.5f, 37f), new Vector3(47f, 3f, 45f)),
             };
             for (int i = 0; i < views.Count; i++)
