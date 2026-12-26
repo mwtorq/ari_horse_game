@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1130): in active development.
+Status as of December 25, 2026 (through PR 1143): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -82,6 +82,9 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Every option is unlocked from the start.
 - The game plays in first person on foot, and the camera pulls back to show you in the saddle when you ride.
 - On foot you can sit down: walk up to a chair, bench, stool, sofa or pew anywhere in the game and press Sit, and you sit facing out from it at seated eye height until you press Stand up or walk off.
+  - Chairs at desks and tables in the city's buildings face the table, so you sit down to it and not with your back to it.
+  - Sofas in the Crown Hotel, the Riverside Apartments and the mayor's office face the room, and the Sports Center's team, locker room and lobby benches, the department store's fitting-room benches and the hospital's wheelchairs can all be sat on.
+  - The Horse and Rider Plaza has four slatted benches with iron frames round its statue, and you can sit on all of them.
   - That includes every seat inside buildings and places: the Grand Hotel's sofas and armchairs, the café and diner chairs and booths, the City Horse Market's benches, rocking chairs and the tiered stands round the sale ring, the Grand Theater's rows, boxes and orchestra chairs, church pews, stadium and arena seats, the rail station's benches, the grandstand, homes' dining chairs, and the mer city's shell stools, benches, theater tiers and the spire lookout's cushion, about 3,860 places in all.
   - A theater seat with someone in it is taken while they are there, and a bench or stool with no back lets you sit facing either way.
   - The build checks that every seat can be sat on, and that no seat is inside its own furniture.
@@ -143,7 +146,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
 - A horse you turn out in the home pasture stays out there: it never walks into the barn on its own, and when it gets thirsty it drinks at the pasture's own water trough, which a float valve keeps full.
 - Let out of the barn into the pasture, a horse kicks up its heels with a buck and canters off across the field twice before it settles down to graze.
-  - At the buck it plants its front feet, drops its head low before the kick and keeps it low until it lands, and throws its hindquarters up as both hind legs kick out behind, hooves up near hip height.
+  - At the buck it plants its front feet, drops its head low before the kick and keeps it low until it lands, and throws its hindquarters up as both hind legs, gathered together, kick out behind with the hooves up near hip height.
 - When you go to bed, at home, at an inn or in camp, every horse of yours is put in its stall for the night, pasture horses too; away from home, the horse you have with you stays by you.
 - Every place you can stay the night, from the homesteads and camps to the city hotels, has a hitching rail and a timber box stall by its door.
 - When you take a bed with your horse along, you choose: tie it out at the rail for free, or pay 10 to 20 coins more for the stall, where it is fed, watered and brushed overnight.
@@ -313,6 +316,8 @@ Each sport has a venue out in the countryside, with a host:
   - Its basketball court has painted keys, free-throw circles and three-point arcs, and its hoops have clear backboards in white frames, open orange rings with nets and padded stanchion bases.
   - Above the ribbon board its drum wall has cream pilasters between the bays, a white rail under the high windows, and championship banners in team colors with a gold star and fringe.
   - The Police Station front desk has a panelled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
+  - The squad room has panelled desks with screens, papers and green lamps, a case board with photos joined by red string, and the mounted unit's saddles on wall racks.
+  - The holding cell is brick, with iron bars from wall to wall, a barred door standing open, a bunk with a mattress and blanket, a bench, and a steel basin and toilet.
   - The police front desk screen, the police entrance glass and the Sports Center trophy case are now clear glass you can see through.
   - The Post Office counter screens, the cinema's snack case and poster frames, the observatory display cases, the bus terminal ticket windows, the stadium box windows and the park café counter case are clear glass too.
   - The Opera House foyer has a coffered ceiling with gilt bosses and a panelled dado along its rose back wall.
@@ -321,6 +326,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Public Library's circulation desk has raised wood panels in dark moulded frames on a dark kick, a top rail and a brass LOANS plate, and the reading-room clock has a dark rim and hour marks.
   - The Fire Station's engines carry their names, ENGINE ONE, ENGINE TWO and LADDER ONE, across their cab fronts, with round chrome headlamps and black corner trims.
   - The University's Great Hall has benches on legs, a red runner down each long table, candles in the candlesticks and plates laid at every place.
+  - Its walls have raised walnut panels, you can sit at the long tables, the two chairs on the dais face the hall, and the college library's reading tables have leather chairs.
   - The Botanic Garden's lily pond shows clean water instead of black shards where the water met its stone rim.
   - The aquarium's outdoor seal pool and the zoo's penguin pool and plaza fountain show their water, which sat at or below their rims.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
@@ -333,7 +339,11 @@ Each sport has a venue out in the countryside, with a host:
   - The Central Park cafe has a BOATS BIKES sign on its rental desk, clear cake domes and vases, beadboard grooves in its white wainscot and soft shade under the counter.
   - Its shelves hold stacks of cups, coffee bags, cookie jars and syrups instead of shop boxes, an espresso machine stands on the counter, and the menu board lists COFFEE TEA and COCOA CAKE on two lines that no longer run into each other.
   - The Courthouse hall has stone tiles with slate diamonds across its whole floor and a patterned red runner to the bench.
-  - Unlike the cathedral's stone nave, it is a civic hall: slate-blue plaster walls over dark walnut panelling 4 m high with rails and stiles, and a woven blue runner to Justice.
+  - Unlike the cathedral's stone nave, it is a civic hall: pale blue plaster walls over dark walnut panelling 4 m high with rails and stiles, and a woven blue runner to Justice.
+  - Its courtroom has wooden pews on each side of a green aisle runner, a bar of turned balusters with an open gate, and counsel tables with papers and green lamps.
+  - The jury box has a raised back row behind a panelled rail, the witness stand is a real box with a chair in it, and the judge sits behind a panelled bench under a blue and gold seal of the scales.
+  - You can sit in every seat in the courtroom, from the public pews to the judge's chair.
+  - The clerk's office next door has a panelled counter with a marble top and windows lettered RECORDS, PERMITS and DEEDS, each with a clerk behind it, filing cabinets, shelves of bound records, a writing table and a notice board.
   - Its statue of Justice is a robed marble figure, blindfolded in gold, holding up brass scales and a sword point down, on a plinth with a JUSTICE plate.
   - The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
   - The Opera House foyer has a marble floor with small walnut diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
@@ -1227,13 +1237,14 @@ Use those only for testing a branch.
   - Every found place can be reached from anywhere on the map, your own ranch included.
     - While the far land settles, the search for open ground tries again for about a second, and if it still finds none you land on the plain ground nearest the place.
     - While a far place loads, the map says "Teleporting to" and the place's name until you arrive.
-    - A trip that can't be made says why on the map itself, so "Travel here" never seems to do nothing.
+    - Every trip lands: the "No clear ground to arrive on there" message is gone, and if a place's land could not load at all you arrive at your own ranch instead.
     - The build checks every place on the map and fails if any can't be traveled to.
   - You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **Unlock every place:** tap the World Map's title row (left of the "Whole world" button) seven times quickly, and every place on the map shows as found and can be traveled to, with the fog cleared; the hidden sea city stays secret.
   - The map still keeps track of the places you really find, and seven more quick taps take it back to only those.
-  - In the city you arrive on the paved street or plaza by the place, and every place on the map is tried in each build so none says "No clear ground to arrive on there".
-  - Travel home to your ranch always works from anywhere, the city too: if the ground at the ranch's map point can't be used, you arrive on open ground beside the stalls, and if a trip can't be made the map says so instead of doing nothing.
+  - In the city you arrive on the paved street or plaza by the place, and every place on the map is tried in each build.
+  - Travel home to your ranch always works from anywhere, the city too: if the ground at the ranch's map point can't be used, you arrive on open ground beside the stalls.
+    - The ranch's ground now counts even while the ranch is too far away to be drawn; it used to read as deep water from the city, so no arrival spot was found.
   - Getting off your horse anywhere, even in the sea city, leaves you right there.
   - **(Checked on device: "fast travel worked".)**
 - World bounds and respawn, so you can't ride off a cliff into nothing.
@@ -1266,6 +1277,7 @@ Use those only for testing a branch.
   - Every centered panel stays inside the area clear of the notch and of Android's system bar, so its Close never sits under the Back, Home and Recents buttons (B1459).
   - A button below a finger-scrolled list always answers its tap, because the list no longer adds hidden scroll bar controls that renumbered the buttons after it (B1473: Memory's Close did nothing).
   - Every button counts a press and a release on the same spot as a tap, and the HUD check taps Close on the Memory page, the Tasks list and the Bag on every screen size (B1473).
+  - A panel with a scrolling list keeps its own buttons working all through a tap, even when the page has just changed size (B1473).
   - Every leather button takes the slice size that fits its own height, so short buttons keep their rounded ends.
 - **World map names stay clear (B1443):** a place's name never sits on another place's square or on another name, and a name with no room is in the list you get by tapping there.
   - The map screen has a solid page behind it, and the "Which place?" chooser has a solid box with its title on top (B1446).

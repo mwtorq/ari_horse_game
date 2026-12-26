@@ -42,12 +42,26 @@ namespace HorseChapter.UiLook
         /// <summary>Where each labeled button was last drawn (the CI tap test finds Close by it).</summary>
         public static readonly System.Collections.Generic.Dictionary<string, Rect> Labeled = new System.Collections.Generic.Dictionary<string, Rect>();
 
+        /// <summary>The kind of pass the screens are in now (layout, a press, a release, drawing). Not Event.current.type:
+        /// inside a clipped list Unity answers Ignore for a press or release that is outside the list, and Used once a
+        /// button has taken it. Reading those as new passes made a panel with a list forget its own backdrop half way
+        /// through a tap, so its Close counted as something behind it and never got the tap (B1473).</summary>
+        static EventType PassType
+        {
+            get
+            {
+                if (Event.current == null) return EventType.Repaint;
+                var type = Event.current.rawType;
+                return type == EventType.Used || type == EventType.Ignore ? lastType : type;
+            }
+        }
+
         static void Roll()
         {
             // A new frame: the buttons of the last frame are where the buttons are (IMGUI draws each screen in
             // turn, so a label drawn before a button of a later screen still knows where that button is).
             // Each pass over the screens (layout, then drawing) places its words afresh.
-            var type = Event.current != null ? Event.current.type : EventType.Repaint;
+            var type = PassType;
             bool newFrame = frame != Time.frameCount;
             if (type != lastType || newFrame)
             {
@@ -82,7 +96,7 @@ namespace HorseChapter.UiLook
         /// half way (an exception in a list) is dropped.</summary>
         public static void ListBegin()
         {
-            var type = Event.current != null ? Event.current.type : EventType.Repaint;
+            var type = PassType;
             if (listFrame != Time.frameCount || listType != type) InList = 0;
             listFrame = Time.frameCount; listType = type;
             InList++;
@@ -113,7 +127,7 @@ namespace HorseChapter.UiLook
             if (!string.IsNullOrEmpty(label)) Labeled[label] = r;
             if (!Plain || r.width <= 0f || r.height <= 0f) return;
             if (r.xMax < 0f || r.yMax < 0f || r.x > GameScreen.width || r.y > GameScreen.height) return;    // off the screen
-            var type = Event.current != null ? Event.current.type : EventType.Repaint;
+            var type = PassType;
             // Two buttons on each other are judged on the drawing pass only: in the layout pass before it, a panel
             // opened this frame is not known yet, so the main screen's buttons it hides are still there.
             bool judge = type == EventType.Repaint;
@@ -179,7 +193,7 @@ namespace HorseChapter.UiLook
         // the HUD's buttons from before the page covered it are not on screen.
         static bool OnButtonNow(Rect box)
         {
-            var type = Event.current != null ? Event.current.type : EventType.Repaint;
+            var type = PassType;
             if (type != pressedType || pressedFrame != Time.frameCount) return false;
             foreach (var (b, _) in pressed)
             {
@@ -222,15 +236,19 @@ namespace HorseChapter.UiLook
         /// NEVER HAVE OVERLAYS"). What belongs to the panel (inside it, or within half a button's height of its edge,
         /// such as its Close) stays.</summary>
         // What the last drawing pass showed or hid, by place. A tap's press and release (and any other input) get the
-        // same answer, so a button the player sees always takes its tap (B1473: on iPhone and Android the press and
-        // release passes hid Memory's and Tasks' Close although the drawn pass showed them, so Close did nothing).
+        // same answer, so a button the player sees takes its tap, and one hidden behind a panel does not (B1473). A button
+        // that was not at this place in the last drawing pass is judged afresh.
         static readonly Dictionary<Rect, bool> drawnHidden = new Dictionary<Rect, bool>();
+
+        /// <summary>CI tap test: forget what the last drawing pass showed, as when a page has just changed size, so the
+        /// press and release have to find the panel's own buttons by themselves.</summary>
+        public static void ForgetDrawn() { drawnHidden.Clear(); }
 
         public static bool Hidden(Rect r)
         {
             Roll();
-            var type = Event.current != null ? Event.current.type : EventType.Repaint;
-            if (type != EventType.Repaint && type != EventType.Layout && type != EventType.Used && drawnHidden.TryGetValue(r, out bool shown)) return shown;
+            var type = PassType;
+            if (type != EventType.Repaint && type != EventType.Layout && drawnHidden.TryGetValue(r, out bool shown)) return shown;
             bool h = Judge(r);
             if (type == EventType.Repaint && Plain) drawnHidden[r] = h;
             return h;
