@@ -134,6 +134,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 26, 11:47 AM:** a Windows PC version, from the same Unity project as iPhone, iPad and Android: "question: could we add a port to pc?", then "start it!"
   (B1701).
+- **Dec 26, 1:53 PM:** "on Windows, arrow keys for movement!": on a Windows PC, the arrow keys move you (B1719).
 
 ## 4. Art direction and look
 
