@@ -623,6 +623,10 @@ namespace World.EditorTools
                     d.SetParent(parent, false);
                     d.position = new Vector3(s.x, s.y, s.z);
                     d.rotation = Quaternion.Euler(0f, s.face, 0f);
+                    var size = d.gameObject.AddComponent<ShopRoom>();        // B1736: closed over its whole floor
+                    string model = "Shop_" + s.name.Split('\'')[0];
+                    if (ShopWidth.TryGetValue(model, out float wide)) size.width = wide;
+                    if (ShopDepth.TryGetValue(model, out float deep)) size.depth = deep;
                 }
             }
 
