@@ -6244,6 +6244,40 @@ def glass_tower(m):
     return w + 4, w + 4, H + 20
 
 
+def bicycle(m, x, y, z, mat, basket=False):
+    """A town bicycle along x, its front wheel toward +x (B1714; it was two black discs and two sticks): spoked wheels,
+    a diamond frame, a fork, swept bars, a saddle, cranks and a chain guard, with a wicker basket if asked."""
+    P = lambda u, v, w: (x + u, y + v, z + w)
+    R = 0.33
+    for wx in (-0.53, 0.53):
+        ring = [P(wx + R * math.cos(t * math.pi / 10), 0, R + R * math.sin(t * math.pi / 10)) for t in range(20)]
+        for t in range(20):
+            rod(m, "t_beam_dark", ring[t], ring[(t + 1) % 20], 0.019, 0.019, sides=6)
+            if t % 2 == 0:
+                m.beam("t_steel", P(wx, 0, R), ring[t], 0.006)
+        m.cyl("t_steel", P(wx, 0.05, R), 0.025, 0.1, sides=8, rot=RXq(90))
+    crank, seat, head = (-0.1, 0.3), (-0.23, 0.8), (0.33, 0.82)
+    tube = lambda a, b, r=0.017, v=0.0, mt=mat: rod(m, mt, P(a[0], v, a[1]), P(b[0], v, b[1]), r, r, sides=8)
+    tube(crank, seat), tube(crank, (0.36, 0.68)), tube((-0.2, 0.7), head), tube((0.37, 0.64), (0.3, 0.98))
+    for v in (-0.05, 0.05):
+        tube(crank, (-0.53, R), 0.011, v), tube((-0.2, 0.7), (-0.53, R), 0.01, v), tube((0.38, 0.62), (0.53, R), 0.012, v)
+        rod(m, "t_steel", P(0.3, 0, 0.98), P(0.26, v * 5, 1.02), 0.012, 0.012, sides=8)
+        rod(m, "g_leather", P(0.26, v * 5, 1.02), P(0.14, v * 5.6, 1.0), 0.016, 0.016, sides=8)
+        side = 1 if v > 0 else -1
+        m.beam("t_steel", P(crank[0], v, crank[1]), P(crank[0] + side * 0.12, v * 1.6, crank[1] - side * 0.1), 0.018)
+        m.box("t_beam_dark", P(crank[0] + side * 0.12, v * 2.6, crank[1] - side * 0.1), (0.09, 0.08, 0.02))
+    rod(m, "t_steel", P(-0.23, 0, 0.8), P(-0.25, 0, 0.9), 0.012, 0.012, sides=8)
+    m.box("g_leather", P(-0.28, 0, 0.92), (0.17, 0.15, 0.045))
+    m.box("g_leather", P(-0.15, 0, 0.92), (0.12, 0.06, 0.04))
+    m.box(mat, P(-0.31, -0.065, 0.315), (0.44, 0.012, 0.09))
+    if basket:
+        m.box("g_tan", P(0.5, 0, 0.86), (0.26, 0.32, 0.02))
+        for e in (-1, 1):
+            m.box("g_tan", P(0.5 + e * 0.13, 0, 0.96), (0.015, 0.34, 0.2))
+            m.box("g_tan", P(0.5, e * 0.16, 0.96), (0.26, 0.015, 0.2))
+        m.beam(mat, P(0.35, 0, 0.8), P(0.42, 0, 0.85), 0.02)
+
+
 def apartment_lobby(m, x, k, ax0, ax1, ay0, ay1):
     """A Riverside Apartments lobby (B1630: gold squares for mail boxes, a park bench and a flat red mat): brass mail boxes
     with doors in a walnut case, a stone lift front with a floor dial and lanterns, two armchairs at a round table, a
@@ -6376,12 +6410,12 @@ def apartment_towers(m):
             m.box("g_tan", (ax0 + 0.5, -8.6 + q * 0.6, 0.2 + 0.1 * (q % 2)), (0.5, 0.45, 0.4 + 0.2 * (q % 2)))
         m.cyl("t_white", (ax1 - 1.6, 9.0, 0.0), 0.3, 0.5, sides=10, r1=0.35)
         m.box("t_white", (ax1 - 1.8, 10.8, 0.9), (0.6, 1.2, 0.05))
-        for q in range(3):                                                # bikes against the stair wall
-            by_ = -5.6 + q * 0.7
-            for wx in (ax1 - 0.45, ax1 - 1.45):
-                m.cyl("g_black", (wx, by_ - 0.02, 0.35), 0.33, 0.04, sides=14, rot=RXq(90))
-            m.beam(("t_red", "t_blue", "t_green")[q], (ax1 - 0.45, by_, 0.35), (ax1 - 1.0, by_, 0.8), 0.03)
-            m.beam(("t_red", "t_blue", "t_green")[q], (ax1 - 1.45, by_, 0.35), (ax1 - 1.0, by_, 0.8), 0.03)
+        for q in range(3):                                                # bikes in a steel rack against the stair wall
+            bicycle(m, ax1 - 0.95, -5.6 + q * 0.7, 0.027, ("t_red", "t_blue", "t_green")[(q + k) % 3], basket=q == 1)
+        m.box("t_steel", (ax1 - 0.3, -4.9, 0.05), (0.08, 2.2, 0.05))
+        for q in range(3):
+            for e in (-0.06, 0.06):
+                m.beam("t_steel", (ax1 - 0.3, -5.6 + q * 0.7 + e, 0.05), (ax1 - 0.3, -5.6 + q * 0.7 + e, 0.55), 0.025)
         painting(m, ax1, 1.0, 2.4, 1.2, 0.8, axis='y', sgn=-1, seed=700 + k * 3)
         for f in range(2, int(H / 3.4)):                                  # balconies on the front, every floor
             z = f * 3.4 - 0.1
