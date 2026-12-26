@@ -3,7 +3,7 @@
 The free shirt model of the boy is a plain round-neck top, so his plaid shirts read as pajamas. This shapes a real
 shirt collar (a band round the neck with the leaf folded over it), a sewn strip down the front and its buttons, to lie
 on that model, with cuffs, and the lapels, collar and shirt front of his coats (make_tailoring.py), and writes them to People/Data/boy_collar.json; and real buttons for the girl's shirts, whose model only
-had them painted on, to girl_buttons.json. RiderClothes.cs puts them on the rider when the people
+had them painted on, to girl_buttons.json, with the lines of the V of her coats. RiderClothes.cs puts them on the rider when the people
 are built, moving with the nearest cloth of the shirt.
 
 Points are in meters in the figure's rest pose: x across, y toward the back, z up.
@@ -175,10 +175,10 @@ def girl(people):
     uv = lambda a, b: np.array([0.1 + a * UV_PER_M, 0.52 + b * UV_PER_M])      # her texture is empty there
     trim, coat, coat_buttons = Mesh(), Mesh(), Mesh()
     tailoring.cuffs(P, T, w, cloth, uv, trim, buttons, button)
-    coat_shirt = Mesh()
     sides, low, high = tailoring.coat(P, T, UV, 'F', cloth, uv, uv_at, coat, coat_buttons, button, 0.86)
-    tailoring.lining(P, T, w, sides, low, high, coat_shirt)
-    return {'trim': trim.out(), 'buttons': buttons.out(), 'coat': coat.out(), 'coatShirt': coat_shirt.out(), 'coatButtons': coat_buttons.out()}
+    # RiderClothes.cs cuts the white shirt in the V out of the game's own copy of her shirt, along these lines (x = a z + b).
+    vee = {'left': [float(k) for k in sides[-1]], 'right': [float(k) for k in sides[1]], 'low': float(low), 'high': float(high)}
+    return {'trim': trim.out(), 'buttons': buttons.out(), 'coat': coat.out(), 'vee': vee, 'coatButtons': coat_buttons.out()}
 
 
 def build(people):
@@ -382,4 +382,4 @@ if __name__ == '__main__':
     for name, data in (('boy_collar', build(people)), ('girl_buttons', girl(people))):
         with open(os.path.join(people, 'Data', name + '.json'), 'w') as f:
             json.dump(data, f, separators=(',', ':'))
-        print(name, {k: (len(v['v']) // 3, len(v['t']) // 3) for k, v in data.items()})
+        print(name, {k: (len(v['v']) // 3, len(v['t']) // 3) for k, v in data.items() if k != 'vee'})

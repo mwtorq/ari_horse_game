@@ -367,7 +367,8 @@ namespace People.EditorTools
             "purpleWestern", "blackWestern", "emeraldWestern", "pinkWestern" };
 
         [Serializable] class Piece { public float[] v, n, uv; public int[] t; }
-        [Serializable] class CollarData { public Piece trim, buttons, coat, coatShirt, coatButtons; }
+        [Serializable] class Vee { public float[] left, right; public float low, high; }
+        [Serializable] class CollarData { public Piece trim, buttons, coat, coatShirt, coatButtons; public Vee vee; }
 
         static void Collar(Part shirt, GameObject go, string folder)
         {
@@ -382,6 +383,7 @@ namespace People.EditorTools
                 AssetDatabase.CreateAsset(m, $"{folder}/Materials/{m.name}.mat");
                 return m;
             }
+            if (data.vee?.left != null && data.vee.left.Length == 2) data.coatShirt = Lining(shirt.at, shirt.up, shirt.mesh.triangles, data.vee);
             var log = new List<string>();
             void Add(Piece piece, string name, Func<Material> mat)
             {
@@ -395,6 +397,59 @@ namespace People.EditorTools
             Add(data.coatShirt, CoatShirt, () => Plain("M_Coat_Shirt", new Color(0.9f, 0.9f, 0.88f), 0.15f));
             Add(data.coatButtons, CoatButtons, () => Plain("M_Coat_Buttons", new Color(0.09f, 0.085f, 0.08f), 0.4f));
             Debug.Log($"[People] tailoring on {go.name}, triangles: {string.Join(", ", log)}");
+        }
+
+        /// <summary>The white shirt in the V of the girl's coats. Her model has an open shirt collar and front already, so this
+        /// is that very cloth again, cut along the lapels and lying 2.5 mm over it. It is cut from the mesh as the game has it:
+        /// one shaped in Blender crossed the coat's cloth, whose four-sided faces are split and lifted a little differently
+        /// there (build 3219).</summary>
+        static Piece Lining(Vector3[] at, Vector3[] up, int[] tris, Vee v)
+        {
+            var id = Weld(at);
+            var sum = new Vector3[at.Length];
+            for (int i = 0; i < at.Length; i++) sum[id[i]] += up[i];
+            var depth = at.Select(p => p.y).OrderBy(y => y).ToArray();
+            float back = depth[depth.Length / 2] + 0.05f;
+            var inside = new Func<Vector3, float>[]
+            {
+                p => p.x - (v.left[0] * p.z + v.left[1]) + 0.006f,
+                p => v.right[0] * p.z + v.right[1] + 0.006f - p.x,
+                p => p.z - v.low - 0.012f,
+                p => v.high + 0.08f - p.z,
+            };
+            var points = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var idx = new List<int>();
+            for (int t = 0; t < tris.Length; t += 3)
+            {
+                Vector3 a = at[tris[t]], b = at[tris[t + 1]], c = at[tris[t + 2]];
+                Vector3 face = Vector3.Cross(b - a, c - a).normalized;
+                if (Vector3.Dot(face, up[tris[t]] + up[tris[t + 1]] + up[tris[t + 2]]) < 0f) face = -face;
+                if (face.y > 0.3f || (a.y + b.y + c.y) / 3f > back) continue;
+                var poly = Enumerable.Range(t, 3).Select(k => (p: at[tris[k]], n: sum[id[tris[k]]].normalized)).ToList();
+                foreach (var d in inside)                           // what is left of the triangle on this side of the line
+                {
+                    var kept = new List<(Vector3 p, Vector3 n)>();
+                    for (int k = 0; k < poly.Count; k++)
+                    {
+                        var p = poly[k];
+                        var q = poly[(k + 1) % poly.Count];
+                        float dp = d(p.p), dq = d(q.p);
+                        if (dp >= 0f) kept.Add(p);
+                        if (dp * dq < 0f) { float s = dp / (dp - dq); kept.Add((p.p + (q.p - p.p) * s, p.n + (q.n - p.n) * s)); }
+                    }
+                    poly = kept;
+                }
+                int first = points.Count;
+                for (int k = 0; k < poly.Count; k++)
+                {
+                    if (k >= 2) idx.AddRange(new[] { first, first + k - 1, first + k });
+                    points.Add(poly[k].p + poly[k].n * 0.0025f);
+                    normals.Add(poly[k].n.normalized);
+                }
+            }
+            float[] Flat(List<Vector3> l) => l.SelectMany(p => new[] { p.x, p.y, p.z }).ToArray();
+            return new Piece { v = Flat(points), n = Flat(normals), uv = new float[points.Count * 2], t = idx.ToArray() };
         }
 
         /// <summary>Adds a piece that moves with the shirt: every point follows the spot of the shirt nearest to it.</summary>

@@ -167,42 +167,6 @@ def coat(P, T, UV, tag, cloth, uv, uv_at, coat, buttons, button, gorge, lift=0.0
     return sides, low, high
 
 
-def lining(P, T, w, sides, low, high, mesh):
-    """The white shirt in the V of the girl's coats. Her model has an open shirt collar and front already, so this is
-    that very cloth again, cut along the V and lying 2.5 mm over it."""
-    n = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
-    acc = np.zeros((w.max() + 1, 3))
-    for k in range(3):
-        np.add.at(acc, w[T[:, k]], n)
-    acc /= np.maximum(np.linalg.norm(acc, axis=1, keepdims=True), 1e-12)
-    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
-    inside = [lambda p: p[0] - np.polyval(sides[-1], p[2]) + 0.006, lambda p: np.polyval(sides[1], p[2]) + 0.006 - p[0],
-              lambda p: p[2] - low - 0.012, lambda p: high + 0.08 - p[2]]
-    ids, points, tris = {}, [], []
-    for t, f in zip(T, n):
-        if f[1] > 0.3 or P[t][:, 1].mean() > np.median(P[:, 1]) + 0.05:
-            continue
-        poly = [np.r_[P[i], acc[w[i]]] for i in t]
-        for d in inside:                                       # what is left of the triangle on this side of the line
-            out = []
-            for a, b in zip(poly, poly[1:] + poly[:1]):
-                da, db = d(a), d(b)
-                if da >= 0:
-                    out.append(a)
-                if da * db < 0:
-                    out.append(a + (b - a) * da / (da - db))
-            poly = out
-        k = []
-        for p in poly:
-            i = ids.setdefault(tuple(np.round(p, 5)), len(ids))
-            if i == len(points):
-                points.append(p[:3] + p[3:] * 0.0025)
-            if i not in k:
-                k.append(i)
-        tris += [(k[0], k[i - 1], k[i]) for i in range(2, len(k))]
-    mesh.add(points, np.full((len(points), 2), 0.5), tris)
-
-
 def shirt_front(cloth, sides, low, neck, mesh, buttons, button):
     """The white shirt seen in the V of a coat: its front, the sewn strip down the middle and its buttons."""
     def lay(x, z, gap):
