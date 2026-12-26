@@ -31,6 +31,7 @@ namespace DeviceFit
         {
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (urp == null || Application.isEditor) return;
+            if (PcPlay.PcInput.On) { PcPlay.PcGraphics.Apply(); return; }      // a PC has its own settings (B1701)
             float px = (float)GameScreen.width * GameScreen.height;
             bool ipad = IsTablet;
             bool small = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;

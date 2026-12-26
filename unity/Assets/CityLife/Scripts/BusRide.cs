@@ -478,7 +478,8 @@ namespace CityLife
             if (Input.touchCount == 0)
             {
                 buttonFingers.Clear();
-                if (Input.GetMouseButton(1)) { d = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * 12f; n = 1; }
+                if (PcPlay.PcInput.On) { d = PcPlay.PcInput.LookDegrees * ((GameScreen.dpi > 1f ? GameScreen.dpi : 326f) / 95f); n = d == Vector2.zero ? 0 : 1; }
+                else if (Input.GetMouseButton(1)) { d = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * 12f; n = 1; }
             }
             if (n == 0) return;
             float perPixel = 95f / (GameScreen.dpi > 1f ? GameScreen.dpi : 326f);          // degrees; about 95 for an inch of drag

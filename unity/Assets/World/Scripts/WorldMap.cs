@@ -848,6 +848,12 @@ namespace World
                 dragged = true;                                    // a pinch is never a tap on a place
             }
             else pinchFrom = -1f;
+            // a mouse's wheel zooms too (B1701)
+            if (ev.type == EventType.ScrollWheel && box.Contains(ev.mousePosition) && cluster.Count == 0)
+            {
+                zoom = Mathf.Clamp(zoom * Mathf.Pow(1.12f, -ev.delta.y), 1f, MaxZoom);
+                ev.Use();
+            }
             float span = baseSpan / zoom;
             float cx = whole ? 0f : vp.x, cz = whole ? 0f : vp.z;
             pan.x = Mathf.Clamp(pan.x, -half - cx + span / 2f, half - cx - span / 2f);
@@ -1063,7 +1069,7 @@ namespace World
                 if (Ranch.RanchHud.Button(new Rect(hint.xMax - tw - u * 0.5f, hint.y + u * 0.3f, tw, hint.height - u * 0.6f), traveling ? "Teleporting..." : "Travel here", button))
                     TravelTo(picked);
             }
-            else Ranch.RanchHud.Label(hint, "Tap a gold place to travel there. Pinch or + to zoom in", label);
+            else Ranch.RanchHud.Label(hint, PcPlay.PcInput.On ? "Click a gold place to travel there. Turn the wheel or + to zoom in" : "Tap a gold place to travel there. Pinch or + to zoom in", label);
 
             if (cluster.Count > 1)
             {

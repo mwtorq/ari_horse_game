@@ -28,6 +28,7 @@ namespace HorseChapter.UiLook.EditorTools
             ("ipad-portrait", 1620, 2160, 264f, new Rect(0, 0, 1620, 2160)),     // iPad held upright
             ("android-small", 720, 1600, 270f, new Rect(0, 48, 720, 1552)),      // a small, low-cost Android phone held upright
             ("android-tablet", 2000, 1200, 224f, new Rect(0, 0, 2000, 1200)),    // a 10-inch Android tablet
+            ("pc", 1920, 1080, 96f, new Rect(0, 0, 1920, 1080)),                 // a full HD computer screen, with the key caps (B1701)
         };
 
         /// <summary>One stand-in screen by name: its size and safe area.</summary>
@@ -60,9 +61,10 @@ namespace HorseChapter.UiLook.EditorTools
                     // the coins, gems and level at the top, as in the game, so they are checked against the riding HUD (B1554)
                     Ranch.RanchShop stats = !talk && UnityEngine.Object.FindFirstObjectByType<Ranch.RanchShop>() == null
                         ? new GameObject("StatsStill").AddComponent<Ranch.RanchShop>() : null;
+                    PcPlay.PcInput.ForStill(d.name == "pc");
                     try { One(cam, d.w, d.h, talk, path); }
                     catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
-                    finally { if (stats != null) UnityEngine.Object.DestroyImmediate(stats.gameObject); GameScreen.StopSimulating(); }
+                    finally { if (stats != null) UnityEngine.Object.DestroyImmediate(stats.gameObject); PcPlay.PcInput.ForStill(false); GameScreen.StopSimulating(); }
                 }
             }
             // Panels other screens ask for (Panels.Add), one still per device: hud-NAME-DEVICE.png.
@@ -70,13 +72,15 @@ namespace HorseChapter.UiLook.EditorTools
                 foreach (var d in Devices)
                 {
                     string path = Path.Combine(dir, $"hud-{panel.name}-{d.name}.png");
+                    if (panel.name.StartsWith("pc-") && d.name != "pc") continue;       // a page only a PC has
                     if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
                     GameScreen.Simulate(d.w, d.h, d.dpi, d.safe);
+                    PcPlay.PcInput.ForStill(d.name == "pc");
                     tapWhere = $"{panel.name} on {d.name}";
                     // the tap is looked up once the screen is open: a list's row may only get its words then
                     try { panel.show(true); tapNow = Taps.Find(t => t.panel == panel.name); One(cam, d.w, d.h, false, path, false); }
                     catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
-                    finally { tapNow = default; try { panel.show(false); } catch { } GameScreen.StopSimulating(); }
+                    finally { tapNow = default; try { panel.show(false); } catch { } PcPlay.PcInput.ForStill(false); GameScreen.StopSimulating(); }
                 }
             Debug.Log($"[HUD] words moved off buttons or other words: {HudSpace.Moves}; words still covering: {HudSpace.Overlaps.Count}");
             // An open panel hides everything else (B1424): tested at the last screen size.

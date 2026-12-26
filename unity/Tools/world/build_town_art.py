@@ -4642,10 +4642,10 @@ def c_stonebridge():
                 ring.append((SPAN * math.cos(a) + out * ny / n_, SPRING + RISE * math.sin(a) + out * nz / n_))
             mat = "t_sawn_old" if k % 3 == 1 else "t_sawn"
             face, back = [[(sx * (W + d_), y, z) for y, z in ring] for d_ in (0.05, -0.05)]
-            m.poly(mat, face if sx > 0 else face[::-1])
+            m.poly(mat, face[::-1] if sx > 0 else face)
             for q in range(4):
                 side = [face[q], back[q], back[(q + 1) % 4], face[(q + 1) % 4]]
-                m.poly(mat, side if sx > 0 else side[::-1])
+                m.poly(mat, side[::-1] if sx > 0 else side)
         # the parapet, a wall 0.42 m thick on the deck's edge, coped with rough stones, some lost long ago
         x = sx * (W - 0.17)
         y = -8.6
