@@ -1065,7 +1065,6 @@ namespace World.EditorTools
                     ("world-city-canal-bank", new Vector2(3101.0f, 3290.0f), new Vector2(3080.0f, 3274.0f), 2.6f),
                     ("world-city-liberty-tower", new Vector2(3413.0f, 3475.0f), new Vector2(3376.0f, 3350.0f), 28.0f),
                     ("world-city-zoo", new Vector2(2673.0f, 3795.0f), new Vector2(2673.0f, 3905.0f), 14.0f),
-                    ("world-city-horse-plaza", new Vector2(3154.0f, 3105.0f), new Vector2(3154.0f, 3054.0f), 2.0f),
                     ("world-city-old-town", new Vector2(3117.0f, 3017.0f), new Vector2(3117.0f, 3200.0f), 2.0f),
                     ("world-city-wheel", new Vector2(3820.0f, 3725.0f), new Vector2(3820.0f, 3794.0f), 2.0f),
                     ("world-city-steps-library", new Vector2(3605.0f, 3619.1f), new Vector2(3598.0f, 3635.1f), 1.8f),   // front steps and doors (B1073)
@@ -1103,6 +1102,8 @@ namespace World.EditorTools
                     ("world-lm-inside-city-hall", new Vector2(3450.0f, 3499.5f), new Vector2(3450.0f, 3509.5f), 3.0f),
                     ("world-city-garage-booth", new Vector2(3677.0f, 3159.0f), new Vector2(3684.0f, 3149.0f), 1.8f),
                     ("world-lm-inside-garage-lift", new Vector2(3656.0f, 3124.0f), new Vector2(3651.0f, 3114.0f), 1.7f),
+                    ("world-lm-inside-hotel-tower", new Vector2(3673.0f, 3411.0f), new Vector2(3670.0f, 3430.0f), 1.8f),
+                    ("world-lm-inside-hotel-desk", new Vector2(3669.0f, 3420.0f), new Vector2(3661.0f, 3426.0f), 1.7f),
                     ("world-lm-inside-arena-cafe", new Vector2(3130.5f, 3810.5f), new Vector2(3121.0f, 3823.0f), 1.7f),
                     ("world-lm-inside-arena-stables", new Vector2(3110.0f, 3809.8f), new Vector2(3110.0f, 3819.8f), 1.9f),
                     ("world-lm-inside-park-cafe", new Vector2(3711.5f, 3566.3f), new Vector2(3711.5f, 3556.3f), 2.5f),

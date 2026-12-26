@@ -1082,8 +1082,107 @@ def fix_art(ob):
             uvl[li].uv = ((col + 0.004 + uu * 0.992) / 4, (3 - row + 0.004 + vv * 0.992) / 4)
 
 
+def hotel_lobby(m, y0, yl, RX, HH, dx, dy, side_doors, y1):
+    """What makes the Crown Hotel's lobby a hotel's (it was the office towers' lobby, turnstiles and all): cream panelled
+    walls with gilt mouldings, gilt-capped columns, a tiered chandelier, a reception desk with a key rack behind it, a
+    brass luggage cart and a clock over the elevators. yl = the elevator wall, (dx, dy) = the reception desk."""
+    def panel(axis, at, sgn, c, wd):                                      # a raised cream panel with a gilt frame
+        def b(mat, u, z, su, off, dep, sz):
+            m.box(mat, (c + u, at + sgn * off, z) if axis == 'x' else (at + sgn * off, c + u, z),
+                  (su, dep, sz) if axis == 'x' else (dep, su, sz))
+        b("t_trim", 0, 1.68, wd - 0.24, 0.025, 0.03, 1.5)
+        for e in (-1, 1):
+            b("t_goldleaf", e * (wd / 2 - 0.2), 1.68, 0.035, 0.045, 0.03, 1.34)
+            b("t_goldleaf", 0, 1.68 + e * 0.67, wd - 0.365, 0.045, 0.03, 0.035)
+        b("t_wood_old", 0, 0.42, wd - 0.24, 0.025, 0.03, 0.6)
+    for axis, at, sgn, a0, a1, gaps in (('y', -RX + 0.12, 1, y0 + 0.2, y1 - 0.2, side_doors), ('y', RX - 0.12, -1, y0 + 0.2, y1 - 0.2, side_doors),
+                                        ('x', y0 + 0.05, 1, -RX + 0.3, RX - 0.3, wall_doors('x', y0))):
+        for ua, ub in spans(a0, a1, gaps):
+            for mat, z, off, dep, hz in (("t_wall_rose", 1.3, 0.015, 0.03, 2.6), ("t_goldleaf", 2.64, 0.04, 0.08, 0.07), ("t_trim", 0.86, 0.04, 0.07, 0.08), ("t_wood_old", 0.07, 0.04, 0.05, 0.14)):
+                m.box(mat, ((ua + ub) / 2, at + sgn * off, z) if axis == 'x' else (at + sgn * off, (ua + ub) / 2, z),
+                      (ub - ua, dep, hz) if axis == 'x' else (dep, ub - ua, hz))
+            n = max(1, int(round((ub - ua) / 1.6)))
+            if ub - ua > 0.8:
+                for k in range(n):
+                    panel(axis, at, sgn, ua + (k + 0.5) * (ub - ua) / n, (ub - ua) / n)
+    m.box("t_trim", (0, (y0 + yl) / 2, HH - 0.006), (2 * RX - 0.3, yl - y0 - 0.1, 0.012))   # a white coffered ceiling
+    for sx in (-1, 1):                                                    # columns either side of the carpet
+        for y in (y0 + 3.0, yl - 3.4):
+            x = sx * 4.7
+            m.box("t_wood_old", (x, y, 0.15), (0.95, 0.95, 0.3))
+            m.cyl("t_goldleaf", (x, y, 0.3), 0.4, 0.12, sides=24)
+            m.cyl("t_trim", (x, y, 0.42), 0.32, HH - 1.3, sides=28, r1=0.27)
+            m.cyl("t_goldleaf", (x, y, HH - 0.88), 0.31, 0.08, sides=24)
+            m.cyl("t_goldleaf", (x, y, HH - 0.8), 0.29, 0.34, sides=24, r1=0.46)
+            m.box("t_trim", (x, y, HH - 0.41), (1.0, 1.0, 0.12))
+    cx, cy = 0.0, (y0 + yl) / 2                                           # the chandelier: three rings of candle lamps
+    m.cyl("t_goldleaf", (cx, cy, HH - 0.1), 0.3, 0.09, sides=20)
+    m.cyl("t_goldleaf", (cx, cy, 4.75), 0.035, HH - 4.85, sides=10)
+    ball(m, "t_goldleaf", cx, cy, 4.75, 0.16, sides=14)
+    ball(m, "t_goldleaf", cx, cy, 5.85, 0.12, sides=14)
+    for R, z, n in ((1.45, 5.0, 14), (0.95, 5.6, 10), (0.5, 6.15, 6)):
+        ring = [(cx + R * math.cos(2 * math.pi * q / 28), cy + R * math.sin(2 * math.pi * q / 28), z) for q in range(29)]
+        for a, b in zip(ring, ring[1:]):
+            m.beam("t_goldleaf", a, b, 0.055)
+        for q in range(n):
+            t = 2 * math.pi * q / n
+            x, y = cx + R * math.cos(t), cy + R * math.sin(t)
+            if q % 2 == 0:
+                m.beam("t_goldleaf", (cx, cy, z + 0.32), (x, y, z), 0.028)
+            m.cyl("t_goldleaf", (x, y, z), 0.07, 0.05, sides=10)
+            m.cyl("t_white", (x, y, z + 0.05), 0.025, 0.12, sides=8)
+            m.cyl("lamp_bulb", (x, y, z + 0.17), 0.045, 0.13, sides=8, r1=0.012)
+            ball(m, "t_white", x, y, z - 0.09, 0.035, sides=8)
+    # the reception: a gilt-trimmed front, a bell and a guest book, and a key rack standing behind the clerk
+    m.box("t_wall_rose", (dx, dy - 0.465, 0.6), (3.6, 0.03, 0.76))
+    for e in (-1, 1):
+        m.box("t_goldleaf", (dx, dy - 0.485, 0.6 + e * 0.4), (3.7, 0.03, 0.05))
+        m.box("t_goldleaf", (dx + e * 1.83, dy - 0.485, 0.6), (0.05, 0.03, 0.85))
+    m.box("t_red", (dx + 0.2, dy - 0.2, 1.185), (0.5, 0.34, 0.03))
+    m.box("t_white", (dx + 0.2, dy - 0.2, 1.205), (0.46, 0.3, 0.015))
+    m.cyl("t_goldleaf", (dx + 0.8, dy - 0.25, 1.17), 0.07, 0.05, sides=16, r1=0.02)
+    kx, ky = dx - 0.1, dy + 2.35
+    m.box("t_wood_old", (kx, ky, 1.55), (4.0, 0.22, 3.1))
+    m.box("t_wood", (kx, ky - 0.02, 3.14), (4.2, 0.34, 0.12))
+    m.box("t_wood", (kx, ky - 0.05, 0.45), (4.02, 0.2, 0.9))
+    for i in range(11):
+        m.box("t_wood", (kx - 1.8 + i * 0.36, ky - 0.19, 1.62), (0.03, 0.18, 1.32))
+    for j in range(6):
+        m.box("t_wood", (kx, ky - 0.19, 0.97 + j * 0.26), (3.63, 0.18, 0.025))
+    for i in range(10):
+        for j in range(5):
+            x, z = kx - 1.62 + i * 0.36, 0.99 + j * 0.26
+            if (i * 7 + j * 3) % 4:                                       # a key on its tag, or a guest's letter
+                m.box("t_goldleaf", (x, ky - 0.27, z + 0.16), (0.03, 0.012, 0.1))
+                m.box("t_red", (x, ky - 0.275, z + 0.07), (0.07, 0.014, 0.09))
+            else:
+                m.box("t_white", (x, ky - 0.2, z + 0.08), (0.2, 0.012, 0.13), rot=(0, 0.2, 0))
+    m.box("t_red", (kx, ky - 0.13, 2.72), (3.4, 0.04, 0.5))
+    text(m, "RECEPTION", kx, ky - 0.155, 2.72, 0.28, "g_gold", depth=0.012)
+    clock(m, "LM_HotelTower", (0.0, yl - 0.02, 3.42), '-y', 0.36)
+    # a brass birdcage luggage cart with cases on it, in the front corner by the restaurant
+    x, y = -RX + 3.4, y0 + 2.3
+    m.box("t_red", (x, y, 0.3), (1.2, 0.66, 0.05))
+    for e in (-1, 1):
+        m.box("t_goldleaf", (x, y + e * 0.34, 0.3), (1.26, 0.035, 0.07))
+        m.box("t_goldleaf", (x + e * 0.61, y, 0.3), (0.035, 0.7, 0.07))
+        for f in (-1, 1):
+            m.cyl("g_black", (x + e * 0.5, y + f * 0.26 - 0.025, 0.1), 0.1, 0.05, sides=14, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+            m.box("t_steel", (x + e * 0.5, y + f * 0.26, 0.22), (0.05, 0.08, 0.12))
+            m.cyl("t_goldleaf", (x + e * 0.57, y + f * 0.3, 0.32), 0.02, 1.2, sides=8)
+        pts = [(x + e * 0.57, y - 0.3 * math.cos(math.pi * q / 8), 1.52 + 0.3 * math.sin(math.pi * q / 8)) for q in range(9)]
+        for a, b in zip(pts, pts[1:]):
+            m.beam("t_goldleaf", a, b, 0.04)
+    m.beam("t_goldleaf", (x - 0.57, y, 1.82), (x + 0.57, y, 1.82), 0.04)
+    for mat, px, z, sz in (("g_leather", -0.12, 0.47, (0.85, 0.5, 0.28)), ("t_blue", 0.08, 0.72, (0.7, 0.45, 0.2)), ("t_wood_old", -0.05, 0.9, (0.5, 0.36, 0.15))):
+        m.box(mat, (x + px, y, z), sz)
+        for e in (-1, 1):
+            m.box("t_goldleaf", (x + px + e * sz[0] * 0.3, y, z), (0.035, sz[1] + 0.012, sz[2] + 0.012))
+        m.box("g_black", (x + px, y - sz[1] / 2 - 0.02, z), (0.16, 0.03, 0.03))
+
+
 def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray", floor="t_floor_check", seed=0,
-                left="mail", right="cafe", lift_n=4, frame="g_gold", cy=0.0):
+                left="mail", right="cafe", lift_n=4, frame="g_gold", cy=0.0, hotel=False):
     """The ground floor of an office or hotel tower as a lobby you walk into (B760): a lift core with brass doors,
     a reception desk, sofas, plants, and a room down each side (cafe, mail room and security, restaurant or bar)."""
     HH = H - 0.5
@@ -1098,16 +1197,18 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     cw, cd = min(11.0, 2 * RX - 6.0), min(7.0, D * 0.25)                 # the lift core near the back
     ccy = y1 - cd / 2 - 3.0
     m.box("t_plaster", (0, ccy, HH / 2), (cw, cd, HH))
-    lifts(m, 0, ccy - cd / 2, 0.0, n=lift_n, gap=cw / lift_n, face=-1, frame=frame, door="t_steel")   # B1297: steel, not black
-    m.box("g_black", (0, ccy - cd / 2 - 0.04, 3.4), (2.6, 0.04, 0.5))         # floor directory
-    for q in range(5):
-        m.box("t_white", (0, ccy - cd / 2 - 0.07, 3.25 + q * 0.07), (2.2, 0.01, 0.025))
+    lifts(m, 0, ccy - cd / 2, 0.0, n=lift_n, gap=cw / lift_n, face=-1, frame="t_wood_old" if hotel else frame,
+          door="t_goldleaf" if hotel else "t_steel")                      # B1297: steel, not black
+    if not hotel:
+        m.box("g_black", (0, ccy - cd / 2 - 0.04, 3.4), (2.6, 0.04, 0.5))     # floor directory
+        for q in range(5):
+            m.box("t_white", (0, ccy - cd / 2 - 0.07, 3.25 + q * 0.07), (2.2, 0.01, 0.025))
     narrow = RX < 9.8                                                     # a slim tower: the lounge goes beside a narrower runner
     # B1274 (Unity stills: a flat red or blue sheet): a patterned runner with a dark border, a gilt line and lozenges
     runner(m, 0, (y0 + ccy - cd / 2) / 2, 0.0, 2.4 if narrow else 4.0, (ccy - cd / 2 - y0) - 3.0,
            field="t_red" if seed % 2 else "t_blue", border="t_wood_old", line=frame, axis='y', motif_mat="t_wood_old",
            inner_line=True)                                     # B1297: black lozenges read as holes in Unity
-    desk(m, -RX + 3.2, ccy - cd / 2 - 3.0, 0.0, w=3.8, d=0.9, h=1.1, mat="t_wood", top="t_plaster", screens=2)
+    desk(m, -RX + 3.2, ccy - cd / 2 - 3.0, 0.0, w=3.8, d=0.9, h=1.1, mat="t_wood", top="t_plaster", screens=1 if hotel else 2)
     chair(m, -RX + 4.45, ccy - cd / 2 - 2.05, 0.0, rot=0.35, mat="g_leather")          # beside the clerk, who stood in it
     lx = RX - 2.0 if narrow else RX - 5.2
     seats = ((lx, y0 + 2.2, 0.0), (lx, y0 + 5.8, math.pi)) if narrow else \
@@ -1156,13 +1257,13 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     # realism pass: the tower's name in brass letters on a stone band over the lifts, plaster pilasters on the core,
     # security gate posts and a mat at each door
     title = LANDMARKS.get(name, (name, None))[0].upper()
-    m.box("t_plaster", (0, ccy - cd / 2 - 0.05, HH - 0.9), (cw, 0.1, 1.0))
+    m.box("t_plaster", (0, ccy - cd / 2 - 0.05, HH - 0.9), (cw - 1.2, 0.1, 1.0))      # between the pilasters (the ends were black)
     th = 0.38 if HH > 6 else 0.3                                  # B1297: the whole name, sized to fit the band
     th = max(0.2, min(th, 0.9 * (cw - 1.3) / (0.914 * len(title) - 0.2)))   # clear of the core pilasters
     text(m, title, 0, ccy - cd / 2 - 0.11, HH - 0.9, th, "g_gold", depth=0.02)
     for sx in (-1, 1):
         m.box("t_plaster", (sx * (cw / 2 - 0.3), ccy - cd / 2 - 0.05, HH / 2), (0.6, 0.1, HH))
-    for k in range(4):                                                    # security gate posts in front of the lifts
+    for k in range(0 if hotel else 4):                                    # security gate posts in front of the lifts
         tx = -1.8 + k * 1.2
         m.box("t_steel", (tx, ccy - cd / 2 - 2.0, 0.5), (0.2, 1.0, 1.0))   # B1297: brushed steel gate posts
         m.box("g_black", (tx, ccy - cd / 2 - 2.45, 1.0), (0.16, 0.1, 0.02))  # the card reader on top
@@ -1175,7 +1276,9 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     # warm the gray lobbies (Unity stills, run 51504107870): wood panelling to door height round the main hall,
     # a brass rail on it, and a grid of lit ceiling panels
     side_doors = [(cy - D * 0.25, 2.4 + 0.1), (cy + D * 0.15, 2.4 + 0.1)]     # B1452: break at the side-room doors
-    for sx in (-1, 1):
+    if hotel:
+        hotel_lobby(m, y0, ccy - cd / 2, RX, HH, -RX + 3.2, ccy - cd / 2 - 3.0, side_doors, y1)
+    for sx in () if hotel else (-1, 1):
         for ua, ub in spans(y0 + 0.2, y1 - 0.2, side_doors):
             m.box("t_wood", (sx * (RX - 0.14), (ua + ub) / 2, 1.3), (0.04, ub - ua, 2.6))
             m.box("g_gold", (sx * (RX - 0.17), (ua + ub) / 2, 2.62), (0.03, ub - ua, 0.05))
@@ -1189,7 +1292,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
                         m.cyl("lamp_bulb", (sx * (RX - 0.3), py + dq, 3.82), 0.08, 0.2, sides=10)
     for k in range(int((2 * RX - 1.0) / 3.0)):
         px_ = -RX + 2.0 + k * 3.0
-        if all(abs(px_ - x) > dw / 2 + 1.35 for x, dw, dh in doors):          # B1452: the whole panel clear of doors
+        if not hotel and all(abs(px_ - x) > dw / 2 + 1.35 for x, dw, dh in doors):          # B1452: the whole panel clear of doors
             m.box("t_wood", (px_, y0 + 0.07, 1.3), (2.6, 0.04, 2.6))
     for i in range(int((2 * RX - 2.0) / 4.0)):
         for j in range(int((ccy - cd / 2 - y0 - 1.0) / 4.0)):
@@ -1245,8 +1348,9 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
         m.box("t_plaster", (-RX + 1.0 + i * 4.0, (y0 + ccy - cd / 2) / 2, HH - 0.2),
               (0.25, ccy - cd / 2 - y0 - 0.2, 0.36))
     for j in range(int((ccy - cd / 2 - y0 - 1.0) / 4.0) + 1):
-        m.box("t_plaster", (0, y0 + 0.5 + j * 4.0, HH - 0.2), (2 * RX - 0.3, 0.25, 0.36))
-    pendant(m, 0, cy - D * 0.2, HH, drop=1.0, shade=frame)
+        m.box("t_plaster", (0, y0 + 0.5 + j * 4.0, HH - 0.185), (2 * RX - 0.3, 0.25, 0.36))      # a shade higher (black crossings)
+    if not hotel:
+        pendant(m, 0, cy - D * 0.2, HH, drop=1.0, shade=frame)
     return x0, x1, y0, y1
 
 
@@ -1577,8 +1681,12 @@ def tower_base(m, W, D, H, doors, stone="t_ashlar", metal="t_steel", sign="", bo
     corner piers and pilasters, framed glazing over the glass wall, tall side windows, a cornice, a metal canopy with
     the tower's name on it and lights under it, and, with grounds metres of room in front, a planted forecourt."""
     yf = -D / 2
-    m.box(stone, (0, 0, H - 0.3), (W + 0.7, D + 0.7, 0.75))                 # cornice, over the edge of the floor above
-    m.box(stone, (0, 0, H - 0.82), (W + 0.3, D + 0.3, 0.18))
+    # the cornice, over the edge of the floor above: strips round the outside (B1634: solid slabs here hung under the
+    # lobby's ceiling and hid its lit panels and beams)
+    for zc, hz, o in ((H - 0.3, 0.75, 0.35), (H - 0.82, 0.18, 0.15)):
+        for e in (-1, 1):
+            m.box(stone, (0, e * (D / 2 + o - 0.4), zc), (W + 2 * o, 0.8, hz))
+            m.box(stone, (e * (W / 2 + o - 0.4), 0, zc), (0.8, D + 2 * o - 1.6, hz))
     top = H - 0.92
     dr = sorted(doors)
     # front piers: the corners, and the middle of each stretch between doors
@@ -5037,7 +5145,7 @@ def hotel_tower(m):
     w, d, H = 34.0, 20.0, 72.0
     dr = [(0.0, 3.4, 3.4), (-7.2, 2.0, 3.0), (7.2, 2.0, 3.0)]
     tower_lobby(m, "LM_HotelTower", w + 10, d + 8, 8.0, dr, outer="t_ashlar", inner="t_wall_butter", floor="t_floor_check",
-                seed=3, left="restaurant", right="bar", lift_n=3, frame="g_gold")
+                seed=3, left="restaurant", right="bar", lift_n=3, frame="g_gold", hotel=True)
     wall_x(m, "t_glass", -(d + 8) / 2 - 0.05, -(w + 6) / 2, (w + 6) / 2, 0.4, 6.8, 0.1, [(x, dw + 0.3, dh + 0.2) for x, dw, dh in dr])
     tower_shaft(m, w, d, 8.0, H, bays=(9, 5), wall="t_plaster", spandrel="t_ashlar")     # B1601: was a flat gray slab
     m.box("t_plaster", (0, 0, H + 2.0), (w + 1, d + 1, 4.0))               # crown storey

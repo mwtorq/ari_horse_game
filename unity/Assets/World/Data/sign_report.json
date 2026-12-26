@@ -801,6 +801,16 @@
    "contrast": 4.93
   },
   {
+   "model": "LM_HotelTower",
+   "text": "RECEPTION",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.28,
+   "turned": false,
+   "blocked": false,
+   "contrast": 10.58
+  },
+  {
    "model": "LM_IceRink",
    "text": "COCOA",
    "ink": "t_white",
