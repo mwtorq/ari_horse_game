@@ -13,8 +13,12 @@ namespace Economy
     /// the firewood, and some spots hold a rare gem (the gem mine's rocks, cave crystals, a pearl in a shell).
     /// On the sea bed, for divers with the scuba set (B1524): seaweed, sand dollars, sea glass, old gold coins and red
     /// coral, and the sea's own gems: pearls, black pearls, aquamarine and sea opal (Economy/Editor/DiveBuild.cs).
+    /// In Copper Pond's shallows and along its banks (B1691): copper nuggets, at random places that change each game day.
+    /// In the Old Quarry (B1682): granite, limestone, slate and flint.
     /// In the Sunken Ship by the sea city (B1536): chests and loose coins and gems that pay straight into the purse, the
     /// captain's chest that needs the key from the bow, and salvage (boards, brass, china, silk).
+    /// At Ridge Vineyard (B1685): bunches of grapes along the rows, ripe in summer and fall; a picked vine bears again a
+    /// game week later (Economy/Editor/VineyardBuild.cs).
     /// </summary>
     public class Gathering : MonoBehaviour
     {
@@ -59,7 +63,33 @@ namespace Economy
             {
                 if (s == null) continue;
                 int picked = RanchStore.GetInt(s.Key, 0);
-                s.Show(s.once ? RanchWallet.Count(s.item) == 0 : picked == 0 || Day >= picked + RegrowDays);
+                if (s.roams > 0 && !OutToday(s)) { s.Show(false); continue; }
+                s.Show(s.once ? RanchWallet.Count(s.item) == 0 : s.RipeIn(Rider.Seasons.Of(Day)) && (picked == 0 || Day >= picked + (s.regrow > 0 ? s.regrow : RegrowDays)));
+            }
+        }
+
+        /// <summary>True when a spot that moves about (GatherSpot.roams) is one of today's: every spot of its kind draws a
+        /// number from the day, and the lowest few are out. The same day always gives the same places, so leaving and
+        /// coming back does not deal new ones.</summary>
+        bool OutToday(GatherSpot s)
+        {
+            int mine = Draw(s.id), lower = 0;
+            foreach (var o in spots)
+            {
+                if (o == null || o == s || o.item != s.item || o.roams == 0) continue;
+                int d = Draw(o.id);
+                if (d < mine || (d == mine && o.id < s.id)) lower++;
+            }
+            return lower < s.roams;
+        }
+
+        static int Draw(int id)
+        {
+            unchecked
+            {
+                uint h = (uint)Day * 2654435761u ^ (uint)id * 2246822519u;
+                h = (h ^ (h >> 15)) * 3266489917u;
+                return (int)((h ^ (h >> 13)) >> 1);
             }
         }
 
@@ -69,8 +99,10 @@ namespace Economy
             : s.item == "china" ? "Take the china" : s.item == "silk" ? "Take the silk" : s.item == "shipkey" ? "Pick up the key" : s.item == "shiplog" ? "Take the ship's log" :
             s.item == "wood" ? "Gather firewood" : s.item == "herb" ? "Pick wild herbs" : s.item == "mushroom" ? "Pick mushrooms"
             : s.item == "shell" ? "Pick up seashell" : s.item == "crystal" ? (HasPick ? (s.mine ? "Mine the rock" : "Chip a crystal") : "Need a pickaxe")
+            : s.item == "copper" ? "Pick up copper" : s.item == "granite" ? "Take granite" : s.item == "slate" ? "Take slate"
+            : s.item == "limestone" ? "Take limestone" : s.item == "flint" ? "Pick up flint"
             : s.item == "stone" ? "Pick up stones" : s.item == "flower" ? "Pick wildflowers"
-            : s.item == "seaweed" ? "Gather seaweed" : s.item == "sanddollar" ? "Pick up sand dollars" : s.item == "seaglass" ? "Pick up sea glass"
+            : s.item == "grapes" ? "Pick grapes" : s.item == "seaweed" ? "Gather seaweed" : s.item == "sanddollar" ? "Pick up sand dollars" : s.item == "seaglass" ? "Pick up sea glass"
             : s.item == "oldcoin" ? "Take the gold coins" : s.item == "redcoral" ? "Take red coral" : s.item == "pearl" ? "Take the pearl"
             : s.item == "blackpearl" ? "Take the black pearl" : s.item == "aquamarine" ? "Take aquamarine" : s.item == "seaopal" ? "Take sea opal" : "Pick up";
 
@@ -210,7 +242,7 @@ namespace Economy
             foreach (var s in close)
             {
                 if (s == null || !s.gameObject.activeInHierarchy) continue;
-                Vector3 at = s.transform.position + Vector3.up * 0.45f;
+                Vector3 at = s.transform.position + Vector3.up * s.glint;
                 Vector3 sp = cam.WorldToScreenPoint(at);
                 if (sp.z < 0.5f) continue;
                 float dist = sp.z, size = Mathf.Clamp(u * 3.2f / Mathf.Max(1f, dist * 0.25f), u * 0.9f, u * 2.6f);

@@ -135,6 +135,7 @@ namespace Ranch
             if (quests == null) quests = gameObject.AddComponent<RanchQuests>();
             show = GetComponent<RanchShow>();
             if (show == null) show = gameObject.AddComponent<RanchShow>();
+            if (GetComponent<CrossCountry>() == null) gameObject.AddComponent<CrossCountry>();      // B1690
             race = GetComponent<RanchRace>();
             if (race == null) race = gameObject.AddComponent<RanchRace>();
             safeSpot = transform.position + Vector3.up * 0.2f;
@@ -280,6 +281,7 @@ namespace Ranch
             // city"; B632).
             if (Time.time >= seaBedAt) { seaBedAt = Time.time + 0.5f; overSeaBed = RanchWater.SeaBed(transform.position); }
             bool underSea = !swim && transform.position.y < -3f && overSeaBed;
+            if (underSea) body.slopeLimit = 80f;                   // no slope holds a swimmer (B1670)
             if (underSea || swim && diveDepth > 0.5f)
             {
                 // Under water you are quick, quicker still with fins (B1573). Too deep for the murk round the unfound sea
@@ -310,11 +312,20 @@ namespace Ranch
             if (swim)
             {
                 // Chest at the surface (the sea is at height 0), with a slow bob; never down to the sea bed.
-                // With the scuba set (B108) the Dive and Up buttons take the swimmer under, all the way down to the
-                // sea bed (B1524). Without it a swimmer floats up. Over the hidden sea city the water stays too murky
-                // to go deep until the city has been found through its cave (B151).
+                // The Dive, Down and Up buttons take the swimmer under: with the scuba set (B108) all the way down to
+                // the sea bed (B1524), without it as deep as one breath goes (B1666). Over the hidden sea city
+                // the water stays too murky to go deep until the city has been found through its cave (B151).
                 if (wasUnderSea) diveDepth = Mathf.Max(0f, surface - SwimChest - transform.position.y);      // up out of the sea city
-                float deepest = surface > 0.3f || !hasScuba ? 0f : Mathf.Max(0f, sea - SwimChest - 0.4f);
+                float deepest = surface > 0.3f ? 0f : Mathf.Max(0f, sea - SwimChest - FloorGap);
+                if (!hasScuba && deepest > FreeDive)
+                {
+                    deepest = Mathf.Min(deepest, Mathf.Max(FreeDive, diveDepth));          // no deeper, and no pull up
+                    if (diveDir > 0 && diveDepth >= FreeDive - 0.1f && Time.time > gearNoteAt)
+                    {
+                        gearNoteAt = Time.time + 30f;
+                        Say("That is as deep as one breath goes. The scuba set from Mark's Equipment takes you deeper.");
+                    }
+                }
                 float murky = global::World.WorldSea.DiveLimitAt(transform.position);
                 if (murky < deepest)
                 {
@@ -322,29 +333,31 @@ namespace Ranch
                     if (diveDir > 0 && diveDepth >= murky - 0.1f && Time.time > murkNoteAt) { murkNoteAt = Time.time + 20f; Say("The water is too murky to go deeper here."); }
                 }
                 diveDepth = Mathf.MoveTowards(diveDepth, Mathf.Clamp(diveDepth + diveDir * RanchWater.DiveSpeed * dt, 0f, deepest), (RanchWater.DiveSpeed + 0.1f) * dt);
-                float level = surface - SwimChest - diveDepth + Mathf.Sin(Time.time * 2.2f) * 0.04f;
+                // Over a wreck, a rock or a reef you ride up and are never pressed into it.
+                float floor = diveDepth > 0.3f ? FloorUnder() + FloorGap : -1000f;
+                atSurface = diveDepth < 0.25f;
+                canDown = deepest > 0.4f && diveDepth < deepest - 0.2f && surface - SwimChest - diveDepth > floor + 0.25f;
+                canUp = diveDepth > 0.05f;
+                float level = Mathf.Max(surface - SwimChest - diveDepth, floor) + Mathf.Sin(Time.time * 2.2f) * 0.04f;
                 float most = diveDepth > 0.1f ? RanchWater.DiveSpeed + 0.5f : 2.5f;
                 fallSpeed = Mathf.Clamp((level - transform.position.y) * 4f, -most, most);
             }
             if (underSea)
             {
                 // Float from 0.4 m over the bed up to just under the surface, with a slow bob.
-                float bed = transform.position.y;
-                if (Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out RaycastHit under, 30f, ~0, QueryTriggerInteraction.Ignore)) bed = under.point.y;
-                float top = Mathf.Max(0f, -SwimChest - 0.6f - bed);
-                if (wasSwim) seaLift = Mathf.Max(0f, transform.position.y - bed - 0.4f);                     // down from the open sea
-                seaLift = Mathf.Clamp(seaLift - diveDir * RanchWater.DiveSpeed * dt, 0f, top);
-                float level = bed + 0.4f + seaLift + Mathf.Sin(Time.time * 2.2f) * 0.06f;
+                float level = SeaLevelAt(dt) + Mathf.Sin(Time.time * 2.2f) * 0.06f;
+                atSurface = false;
                 fallSpeed = Mathf.Clamp((level - transform.position.y) * 4f, -RanchWater.DiveSpeed - 0.5f, RanchWater.DiveSpeed + 0.5f);
-                diveDepth = 1f;                            // keeps the Up button showing
+                diveDepth = 1f;                            // under water, for the stroke and the camera
             }
-            else seaLift = 0f;
-            wasSwim = swim;
+            if (!swim && !underSea) canDown = canUp = false;
+            SwimBody(underSea || swim && diveDepth > 0.4f);
             wasUnderSea = underSea;
             Swimming = swim || underSea;
             waterTop = swim ? surface : float.MaxValue;
             var hit = body.Move((velocity + Vector3.up * fallSpeed) * dt);
             if ((hit & CollisionFlags.Above) != 0) fallSpeed = Mathf.Min(fallSpeed, 0f);      // a ceiling or a beam
+            SwimFree(wish, before, hit, dt);
             if (jumping && (Swimming || (body.isGrounded && Time.time - jumpedAt > 0.1f))) jumping = false;
             // Sliding along a fence should not leave stored speed pushing into it.
             Vector3 moved = transform.position - before;
@@ -930,7 +943,7 @@ namespace Ranch
         {
             if (RanchHud.OverMenu(gui, 7)) return true;
             if (RanchHud.MenuOpen && (RanchHud.MenuSlot(TurnOutRow).Contains(gui) || RanchHud.MenuSlot(SendHomeRow).Contains(gui))) return true;
-            if (mount == null && Swimming && (hasScuba || transform.position.y < -3f) && (ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui))) return true;
+            if (SwimButtons && (ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui))) return true;
             if (statsOpen && statsHideRect.Contains(gui)) return true;
             var shown = mount != null ? mount : nearHorse;
             if (shown != null && shown.Tamed && mount == null && NameButtonRect().Contains(gui)) return true;
@@ -1314,10 +1327,10 @@ namespace Ranch
         float waterCheckAt;
         float diveDepth;          // meters under the surface swim level
         int diveDir;              // +1 while Dive is held, -1 while Up is held
-        float seaLift, seaBedAt;  // under the sea: meters swum up off the sea bed
+        float seaBedAt;
         float waterTop = float.MaxValue;         // the surface you swim at, or MaxValue
         bool overSeaBed;
-        bool hasScuba, wasSwim, wasUnderSea;
+        bool hasScuba, wasUnderSea;
         float murkNoteAt;
         /// <summary>True while swimming under the sea in the scuba set (Economy.DiveGear shows the mask and bubbles).</summary>
         public bool Diving => hasScuba && Swimming && mount == null && transform.position.y < -SwimChest - 0.45f;
@@ -1413,14 +1426,8 @@ namespace Ranch
                 inWater = RanchWater.SurfaceDepth(spot) > RanchWater.WadeDepth;
                 hasScuba = RanchWallet.Count("scuba") > 0;
             }
-            // Scuba (B108): on foot, swimming, with the set from Mark's Equipment. Hold to go down or come up.
             if (Event.current.type == EventType.Repaint) diveDir = 0;
-            if (mount == null && Swimming && (hasScuba || transform.position.y < -3f))
-            {
-                GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (Ranch.RanchHud.RepeatButton(ActionRect(1), "Dive", buttonStyle)) diveDir = 1;
-                if (diveDepth > 0.05f && Ranch.RanchHud.RepeatButton(ActionRect(2), "Up", buttonStyle)) diveDir = -1;
-            }
+            SwimButtonsGUI();
             GUI.color = new Color(1f, 1f, 1f, 0.9f);
             buttonStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 26);
             // A horse on the lead: the button stays up wherever you walk.

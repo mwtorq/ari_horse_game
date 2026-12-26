@@ -853,8 +853,11 @@ namespace Backlog
                 cards.Add(new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.22f, GameScreen.width * 0.6f, Mathf.Max(12, Ranch.RanchHud.FontBase / 34) * 2.6f));
             foreach (var h in byDistance)
             {
-                Vector3 sp = cam.WorldToScreenPoint(h.transform.position + Vector3.up * 2.6f);
-                if (sp.z <= 0f || sp.x < 0f || sp.x > GameScreen.width) continue;
+                // By share of the view, not camera pixels: the camera's own size can differ from the game screen's.
+                Vector3 sp = cam.WorldToViewportPoint(h.transform.position + Vector3.up * 2.6f);
+                if (sp.z <= 0f || sp.x < 0f || sp.x > 1f) continue;
+                sp.x *= GameScreen.width;
+                sp.y *= GameScreen.height;
                 string text = CardText(h);
                 float w = Mathf.Min(u * 17f, safe.width * 0.8f), tall = card.CalcHeight(new GUIContent(text), w - u) + u * 0.6f;
                 var r = new Rect(Mathf.Clamp(sp.x - w / 2f, safe.xMin, safe.xMax - w),

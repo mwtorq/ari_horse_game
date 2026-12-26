@@ -65,6 +65,7 @@ namespace Ranch
         {
             plunging = true; plungeIn = plungeSplashed = false;
             jumping = false; hasMoved = true;
+            SwimBody(false); canDown = canUp = false;
             plungeGo = transform.forward; plungeGo.y = 0f; plungeGo.Normalize();
             plungeAt = transform.position + Vector3.up * ChestUp;
             plungeLast = transform.position;
@@ -125,7 +126,7 @@ namespace Ranch
             plunging = false;
             body.enabled = true;
             fallSpeed = 0f; diveDepth = 0f;
-            wasSwim = Swimming = swimming;
+            Swimming = swimming;
             if (!swimming) velocity = Vector3.zero;
         }
 
@@ -179,6 +180,7 @@ namespace Ranch
             Vector3 face = -Out(rungs);
             climbYaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg;
             velocity = Vector3.zero; fallSpeed = 0f;
+            SwimBody(false); canDown = canUp = false;
             body.enabled = false;
         }
 
@@ -193,7 +195,7 @@ namespace Ranch
             {
                 float t = Mathf.Clamp01(climbClock / 0.7f), ease = Mathf.SmoothStep(0f, 1f, t);
                 at = Vector3.Lerp(climbFrom, new Vector3(rungs.x, climbFrom.y, rungs.z), ease);
-                if (t >= 1f) { climbPart = 1; climbClock = 0f; Swimming = wasSwim = false; waterTop = float.MaxValue; }
+                if (t >= 1f) { climbPart = 1; climbClock = 0f; Swimming = false; waterTop = float.MaxValue; }
             }
             else if (climbPart == 1)
             {
@@ -214,7 +216,7 @@ namespace Ranch
         void EndClimb()
         {
             climbing = false; ladder = null;
-            Swimming = wasSwim = false; waterTop = float.MaxValue;
+            Swimming = false; waterTop = float.MaxValue;
             body.enabled = true;
             fallSpeed = -2f; velocity = Vector3.zero;
         }

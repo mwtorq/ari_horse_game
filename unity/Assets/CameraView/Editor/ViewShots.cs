@@ -24,7 +24,7 @@ namespace CameraView.EditorTools
 
         public static void Shots(string scene, string dir, Action<Camera, string> render)
         {
-            // [shots: view] asks for these (B610); [shots: view-foot] for the person on foot alone.
+            // [shots: view] asks for these (B610); [shots: view-foot] for the person on foot alone, view-foot-tread for the floating poses.
             bool all = global::Ranch.EditorTools.ShotFilter.Want("view-");
             if (!all && !global::Ranch.EditorTools.ShotFilter.Any("view-foot-")) return;
             EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
@@ -1133,6 +1133,8 @@ namespace CameraView.EditorTools
                 if (water)
                 {
                     Still("tread", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true, surface = true }, true, 0.12f);
+                    // Stopped under water: hovering, not standing (B1666).
+                    Still("hover", swimAt + Vector3.down * 0.9f, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true }, true, 0.3f);
                     // Under water, a meter and a half over the bottom: one whole breaststroke, then with fins, and the shadow as it was (B1673).
                     Vector3 deep = swimAt;
                     for (float r = 0f; r < 400f && World.WorldSea.DepthAt(deep) < 5f; r += 20f) deep = swimAt + new Vector3(-r, 0f, 0f);

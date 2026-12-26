@@ -4,7 +4,7 @@ namespace Ranch
 {
     /// <summary>
     /// Town championships (B235). Every 2 to 5 game days (RanchClock: 24 real minutes a day) one of the show
-    /// events holds a championship: the jumping round, the race lap or the barrel round. It opens at a set hour
+    /// events holds a championship: the jumping round, the race lap, the barrel round, the dressage test or cross-country. It opens at a set hour
     /// between 9 AM and 1 PM and stays open for six game hours. The notice board on the town plaza
     /// (RanchNoticeBoard) announces the next one. While it is open, any normal round at that venue is a
     /// championship entry; the three rival riders' results are fixed per championship. Placing pays once per
@@ -22,6 +22,29 @@ namespace Ranch
         const float BoardReach = 7f;
         static readonly string[] Venues3 = { "jump", "race", "barrel" };
         static readonly string[] Venues4 = { "jump", "race", "barrel", "dressage" };
+        static readonly string[] Venues5 = { "jump", "race", "barrel", "dressage", "cross" };
+
+        /// <summary>Index of the first championship that can be cross-country (B1690), worked out as DressageFrom is:
+        /// a profile that already had a schedule keeps the one announced.</summary>
+        static int CrossFrom(int dressage)
+        {
+            int f = RanchStore.GetInt("ranch_champ_cross_from", -1);
+            if (f >= 0) return f;
+            f = 0;
+            if (RanchStore.GetInt("ranch_champ_seed", 0) != 0)
+            {
+                int d = Today; float h = Hour;
+                var old = new System.Collections.Generic.List<Event>();
+                for (int i = 0; i < 100000; i++)
+                {
+                    var e = Make(i, old, i < dressage ? Venues3 : Venues4);
+                    old.Add(e);
+                    if (!e.Over(d, h)) { f = i + 1; break; }
+                }
+            }
+            RanchStore.SetInt("ranch_champ_cross_from", f);
+            return f;
+        }
 
         /// <summary>Index of the first championship that can be dressage. Set once per profile: new profiles get
         /// it from the start, older ones from the championship after the one already announced.</summary>
@@ -74,14 +97,14 @@ namespace Ranch
         static int PrizeCoins(Event e, int place)
         {
             if (e.final && e.venue == "dressage") return (FreestyleClass ? FreestyleCoins : DressageFinalCoins)[place];
-            bool ring = e.venue == "jump" || e.venue == "dressage";
+            bool ring = e.venue == "jump" || e.venue == "dressage" || e.venue == "cross";
             return (ring ? RingCoins : TimedCoins)[place] * (e.final ? 3 : 2);
         }
 
         static int PrizeGems(Event e, int place)
         {
             if (e.final && e.venue == "dressage") return (FreestyleClass ? FreestyleGems : DressageFinalGems)[place];
-            int[] gems = e.venue == "jump" || e.venue == "dressage" ? RingGems : e.venue == "barrel" ? BarrelGems : NoPrize;
+            int[] gems = e.venue == "jump" || e.venue == "dressage" || e.venue == "cross" ? RingGems : e.venue == "barrel" ? BarrelGems : NoPrize;
             return gems[place] * (e.final ? 3 : 2);
         }
 
@@ -137,18 +160,19 @@ namespace Ranch
         public static Event Get(int index)
         {
             int first = DressageFrom;                 // before Seed, which makes a seed for a new profile
+            int cross = CrossFrom(first);
             int seed = Seed;
             if (seed != cacheSeed) { cache.Clear(); cacheSeed = seed; }
-            if (cache.Count == 0) dressageFirst = first;
+            if (cache.Count == 0) { dressageFirst = first; crossFirst = cross; }
             while (cache.Count <= index)
             {
                 int i = cache.Count;
-                cache.Add(Make(i, cache, i < dressageFirst ? Venues3 : Venues4));
+                cache.Add(Make(i, cache, i < dressageFirst ? Venues3 : i < crossFirst ? Venues4 : Venues5));
             }
             return cache[index];
         }
 
-        static int dressageFirst;
+        static int dressageFirst, crossFirst;
 
         static Event Make(int i, System.Collections.Generic.List<Event> before, string[] venues)
         {
@@ -159,14 +183,15 @@ namespace Ranch
             int v = (int)(Hash(seed, i, 2) % (uint)venues.Length);
             if (i > 0 && venues[v] == before[i - 1].venue) v = (v + 1 + (int)(Hash(seed, i, 3) % (uint)(venues.Length - 1))) % venues.Length;
             var made = new Event { index = i, day = day, hour = 9f + Hash(seed, i, 4) % 5u, venue = venues[v] };
-            // Every three game weeks the next one is the grand final, at each of the four shows in turn.
+            // Every three game weeks the next one is the grand final, at each of the shows in turn.
             int round = day / FinalEvery, lastRound = i == 0 ? 0 : before[i - 1].day / FinalEvery;
             if (round > lastRound)
             {
                 made.final = true;
                 made.day = round * FinalEvery;
                 made.hour = 10f;
-                made.venue = Venues4[(round - 1) % Venues4.Length];
+                var turn = venues == Venues5 ? Venues5 : Venues4;
+                made.venue = turn[(round - 1) % turn.Length];
             }
             return made;
         }
@@ -193,9 +218,9 @@ namespace Ranch
             return c.index > 0 ? Get(c.index - 1) : new Event { index = -1 };
         }
 
-        public static string VenueName(string v) => v == "jump" ? "Jumping" : v == "race" ? "Racetrack lap" : v == "dressage" ? "Dressage" : "Barrel racing";
-        public static string VenuePlace(string v) => v == "jump" ? "the jump ring" : v == "race" ? "the racetrack" : v == "dressage" ? "the Dressage Arena" : "the barrel pen";
-        static bool LowerWins(string v) => v != "jump" && v != "dressage";
+        public static string VenueName(string v) => v == "jump" ? "Jumping" : v == "race" ? "Racetrack lap" : v == "dressage" ? "Dressage" : v == "cross" ? "Cross-country" : "Barrel racing";
+        public static string VenuePlace(string v) => v == "jump" ? "the jump ring" : v == "race" ? "the racetrack" : v == "dressage" ? "the Dressage Arena" : v == "cross" ? "the Cross-Country Course" : "the barrel pen";
+        static bool LowerWins(string v) => v != "jump" && v != "dressage" && v != "cross";
 
         public static string HourText(float h)
         {
@@ -245,7 +270,7 @@ namespace Ranch
             return true;
         }
 
-        static string Mark(string venue, float m) => venue == "jump" ? $"{m:0} points" : venue == "dressage" ? $"{m:0.0}%" : $"{m:0.0} s";
+        static string Mark(string venue, float m) => venue == "jump" || venue == "cross" ? $"{m:0} points" : venue == "dressage" ? $"{m:0.0}%" : $"{m:0.0} s";
 
         static string PlaceText(int place) => place == 0 ? "1st" : place == 1 ? "2nd" : place == 2 ? "3rd" : "4th";
 
@@ -282,7 +307,7 @@ namespace Ranch
             int coins = PrizeCoins(e, Mathf.Min(place, 3)) - (before >= 0 ? PrizeCoins(e, Mathf.Min(before, 3)) : 0);
             int gems = PrizeGems(e, Mathf.Min(place, 3)) - (before >= 0 ? PrizeGems(e, Mathf.Min(before, 3)) : 0);
             if (place < 3)   // B427: the cup or ribbon goes in the bag
-                Economy.Ribbons.Record(Title(e) + ", " + (venue == "jump" ? "show jumping" : venue == "dressage" ? "dressage" : venue == "race" ? "racing" : "barrel racing"),
+                Economy.Ribbons.Record(Title(e) + ", " + (venue == "jump" ? "show jumping" : venue == "dressage" ? "dressage" : venue == "cross" ? "cross-country" : venue == "race" ? "racing" : "barrel racing"),
                     place, Mark(venue, mark), e.final ? 2 : 1);
             RanchStore.SetInt(Key(e), place + 1);
             string pay = coins > 0 ? RanchWallet.Earn(coins, 0) : "";

@@ -379,6 +379,15 @@ namespace Ranch
             animator.SetFloat(JumpRateId, jumpRate);
             animator.CrossFadeInFixedTime("Jump", 0.03f, 0, jumpStart);
             foreach (var rail in rails) if (rail != null) Physics.IgnoreCollision(body, rail, true);
+            // A fence of a far place that was switched off when this horse started is not among its rails (B1690).
+            if (JumpAhead != null)
+                foreach (var part in JumpAhead.GetComponentsInChildren<Collider>())
+                    if (System.Array.IndexOf(rails, part) < 0)
+                    {
+                        System.Array.Resize(ref rails, rails.Length + 1);
+                        rails[rails.Length - 1] = part;
+                        Physics.IgnoreCollision(body, part, true);
+                    }
             return true;
         }
 

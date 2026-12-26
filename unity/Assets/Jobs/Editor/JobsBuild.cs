@@ -84,6 +84,11 @@ namespace Jobs.EditorTools
                     ("R:Wheelbarrow", 4.6f, -6f, 30f), ("Barrel", 4.4f, 14f, 0f), ("Planter", 2.5f, 3f, 0f),
                     ("HitchRail", 5f, 2f, 0f), ("Barrel", 4.6f, 14.8f, 20f), ("Bench", 3f, -6f, 180f), ("StreetLamp", 3f, 7f, 0f), ("R:H_wooden_crate_01", 6.4f, -11.2f, 15f) },
                 coworker = ("Rivera", "Background_Police_Male_01", "mounted police", 3f, 5f) },
+            // Ridge Vineyard (B1685): Elena by the winery door, and the crates of the grape harvest at the cart and by the first row.
+            new Site { id = "vineyard", name = "Ridge Vineyard", x = 3415.5f, z = 330f, face = 270f,
+                kit = new[] { ("GrapeCrate", 6.3f, -8.1f, 15f), ("GrapeCrate", 5.6f, -8.3f, 100f), ("GrapeCrate", -40.0f, -10.6f, 90f),
+                    ("GrapeCrate", -40.1f, -13.6f, 80f), ("GrapeCrate", -40.0f, -26.4f, 95f), ("OakBarrel", 1.2f, 4.9f, 0f) },
+                coworker = ("Elena", "Background_Female_Adult_07", "vintner", 3f, 3f) },
         };
 
         static Terrain[] terrains;
@@ -161,6 +166,15 @@ namespace Jobs.EditorTools
                 }
                 catch (Exception e) { Debug.LogWarning($"[Jobs] {site.name} skipped: {e}"); }
             }
+            // The Cross Country Course's host (B1690), who runs its rounds as the other shows' hosts do.
+            try
+            {
+                Vector2 h = Ranch.CrossCountryLayout.Host;
+                var host = Person(world, "Background_Female_Adult_13", "Robin", Ranch.CrossCountry.Role, OnGround(new Vector3(h.x, 0f, h.y)), 250f);
+                if (host != null) { host.name = "Host_Robin"; host.GetComponent<People.PersonInfo>().place = "cross"; }
+                else Debug.LogError("[Jobs] the Cross Country Course has no host");
+            }
+            catch (Exception e) { Debug.LogError("[Jobs] cross-country host failed: " + e); }
             Debug.Log($"[Jobs] job places: {Sites.Length} sites, {props} props, {people} coworkers");
             CheckGrounds(root);
             try { JobsActors.AddToScene(world); } catch (Exception e) { Debug.LogWarning("[Jobs] job actors skipped: " + e); }    // B1413
@@ -408,8 +422,9 @@ namespace Jobs.EditorTools
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
                     if (id == "feed") { eye = t.TransformPoint(new Vector3(1.5f, 0f, 18f)); look = t.TransformPoint(new Vector3(1.5f, 1f, 3f)); }    // across the street: the whole front, rail to wheelbarrow
                     else if (id == "farrier") { eye = t.TransformPoint(new Vector3(3.5f, 0f, 8f)); look = t.TransformPoint(new Vector3(-2.5f, 1f, 2f)); }     // under the street trees' crowns
+                    else if (id == "vineyard") { eye = t.TransformPoint(new Vector3(-13f, 0f, 14f)); look = t.TransformPoint(new Vector3(0f, 1.2f, 2f)); }
                     else if (id == "vet") { eye = t.TransformPoint(new Vector3(-7f, 0f, 11f)); look = t.TransformPoint(new Vector3(1f, 1.2f, 3f)); }
-                    eye.y = Ground(eye.x, eye.z) + (id == "farrier" ? 1.8f : 3.2f);
+                    eye.y = Ground(eye.x, eye.z) + (id == "farrier" || id == "vineyard" ? 1.8f : 3.2f);
                     look.y = Ground(look.x, look.z) + 1.2f;
                     cam.transform.position = eye;
                     cam.transform.LookAt(look);
