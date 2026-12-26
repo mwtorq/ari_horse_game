@@ -1119,6 +1119,7 @@ Use those only for testing a branch.
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
   - The only fixed buttons on foot are Menu, the three dots, Bag and Jump.
 - **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running.
+  - A running jump pushes off the back leg and reaches down for the ground with the front one, and from standing you go up off both feet with your arms.
   - Your legs step straight ahead, each foot landing under its own hip, and a walk stays a walk up to a brisk pace before it turns into a run.
   - You jog and run like a real person, from recordings of real runners: leaning forward, arms driving back and forth, legs reaching out behind and a moment in the air at every step.
   - A press just before you land counts too, so you can jump again and again.

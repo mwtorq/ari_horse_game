@@ -1030,6 +1030,9 @@ namespace CameraView.EditorTools
                     float t = (k + 0.5f) / 5f * 2f * 5.2f / 18f, rise = 5.2f - 18f * t;
                     Still("leap" + k, yard + Vector3.up * (5.2f * t - 9f * t * t), toBarn, $"MH_{who}_RunFast", 0.25f + 0.05f * k, new WalkFigure.Doing { speed = 7f, airborne = true, rise = rise }, true);
                 }
+                // And straight up from standing.
+                for (int k = 0; k < 3; k++)
+                    Still("hop" + k, yard + Vector3.up * (0.1f + 0.5f * (k == 1 ? 1f : 0f)), toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { airborne = true, rise = 4.5f - 4.5f * k }, true);
                 Gaits(who, yard, toBarn);
                 // The boy rider, who shares all of this through his own clips.
                 var boyPrefab = Resources.Load<GameObject>("CreatorRider_M");

@@ -220,6 +220,59 @@ namespace Ranch
             foot.rotation = was;
         }
 
+        float rise;             // the last speed up or down in the air, m/s: the landing pose fades out from it
+        bool leadL = true;      // the leg that was ahead at the takeoff leads the jump
+
+        // The jump at takeoff, at its top and as it comes down, in degrees: each thigh and upper arm forward of straight down, each
+        // knee and elbow bent, each foot tipped up (+) or down (-). First from a run, one leg ahead and the arms opposite, then from standing.
+        //                                          lead leg       other leg      arm by it   other arm   arms out, lean
+        static readonly float[,] RunLeap =
+        {
+            { 72f, 82f, -12f,  -28f, 12f, -62f,  -38f, 70f,  52f, 85f,  8f, 7f },
+            { 62f, 62f, -14f,   -8f, 74f, -70f,  -12f, 62f,  40f, 72f, 24f, 9f },
+            { 30f, 12f,   4f,    2f, 40f, -40f,   18f, 48f,  26f, 52f, 34f, 8f },
+        };
+        static readonly float[,] StandLeap =
+        {
+            { -2f,  6f, -48f,   -5f,  6f, -50f,  118f, 38f, 112f, 38f, 14f, 1f },
+            { 46f, 72f, -28f,   36f, 64f, -34f,   72f, 48f,  66f, 48f, 24f, 8f },
+            { 20f, 22f,  -8f,   14f, 22f, -10f,   34f, 46f,  30f, 46f, 34f, 9f },
+        };
+
+        /// <summary>Through the air the body has its own pose, not the stride's: it pushes off the back leg, folds at the top and
+        /// reaches down for the ground.</summary>
+        void Leap(in Doing d, Vector3 right)
+        {
+            if (d.airborne) rise = d.rise;
+            float down = Mathf.InverseLerp(4.6f, -4.6f, rise) * 2f, run = Mathf.InverseLerp(1f, 3.5f, Mathf.Abs(d.speed));
+            int at = down < 1f ? 0 : 1;
+            float part = Mathf.SmoothStep(0f, 1f, down - at);
+            float P(int k) => Mathf.Lerp(Mathf.Lerp(StandLeap[at, k], StandLeap[at + 1, k], part), Mathf.Lerp(RunLeap[at, k], RunLeap[at + 1, k], part), run);
+            Vector3 up = fig.up;
+            if (spine != null && neck != null)
+            {
+                float lean = Vector3.SignedAngle(up, Vector3.ProjectOnPlane(neck.position - hips.position, right), right), more = (P(11) - lean) * air;
+                Bend(spine, more, right); Bend(neck, -more * 0.7f, right);
+            }
+            for (int k = 0; k < 2; k++)
+            {
+                bool left = k == 0;
+                int n = left == leadL ? 0 : 1;
+                Transform thigh = left ? thighL : thighR, calf = left ? calfL : calfR, foot = left ? footL : footR;
+                Transform arm = left ? armL : armR, fore = left ? foreL : foreR, hand = left ? handL : handR;
+                Vector3 side = left ? -right : right;
+                Aim(thigh, calf.position, Quaternion.AngleAxis(-P(n * 3), right) * -up + side * 0.06f, air);
+                Aim(calf, foot.position, Quaternion.AngleAxis(P(n * 3 + 1) - P(n * 3), right) * -up, air);
+                if (ankleUp > 0f)
+                    foot.rotation = Quaternion.Slerp(foot.rotation, Quaternion.AngleAxis(-P(n * 3 + 2), right) * fig.rotation * (left ? levelL : levelR), air);
+                float swing = P(6 + n * 2), bent = P(7 + n * 2);
+                Vector3 outward = side * Mathf.Tan(P(10) * Mathf.Deg2Rad);
+                Aim(arm, fore.position, Quaternion.AngleAxis(-swing, right) * -up + outward, air);
+                Aim(fore, hand.position, Quaternion.AngleAxis(-swing - bent, right) * -up + outward * 0.4f, air);
+                Paddle(left, -side - up * 0.4f, air * 0.7f);
+            }
+        }
+
         /// <summary>No sole goes under the floor: the figure is lifted by as much as its lower foot would sink.</summary>
         void OutOfTheGround(float floor, float dt)
         {
@@ -344,8 +397,9 @@ namespace Ranch
         {
             // How far into each pose, eased.
             if (wasAir && !d.airborne) land = 1f;
+            if (d.airborne && !wasAir && ready) leadL = Vector3.Dot(calfL.position - calfR.position, fig.forward) >= 0f;
             wasAir = d.airborne;
-            air = Mathf.MoveTowards(air, d.airborne ? 1f : 0f, dt * (d.airborne ? 7f : 6f));
+            air = Mathf.MoveTowards(air, d.airborne ? 1f : 0f, dt * (d.airborne ? 10f : 6f));
             land = Mathf.MoveTowards(land, 0f, dt * 3.6f);
             swim = Mathf.MoveTowards(swim, d.swimming ? 1f : 0f, dt * 2.5f);
             seated = Mathf.MoveTowards(seated, d.sitting ? 1f : 0f, dt * 3.2f);
@@ -381,20 +435,7 @@ namespace Ranch
                 if (!d.airborne && seated < 0.01f) OutOfTheGround(footY, dt);
                 Plant(d, dt);
             }
-            if (air > 0.001f)
-            {
-                // Going up the knees come forward, one more than the other, and the arms lift; coming down the legs
-                // reach for the ground.
-                float tuck = air * Mathf.Lerp(0.35f, 1f, Mathf.InverseLerp(-4.5f, 2.5f, d.rise));
-                Bend(thighL, -58f * tuck, right); Bend(calfL, 82f * tuck, right);
-                Bend(thighR, -26f * tuck, right); Bend(calfR, 62f * tuck, right);
-                Bend(footL, 18f * tuck, right); Bend(footR, 22f * tuck, right);
-                if (spine != null) Bend(spine, 9f * tuck, right);
-                Bend(armL, -34f * tuck, right); Bend(armR, -20f * tuck, right);
-                armL.rotation = Quaternion.AngleAxis(-16f * tuck, fwd) * armL.rotation;
-                armR.rotation = Quaternion.AngleAxis(16f * tuck, fwd) * armR.rotation;
-                Bend(foreL, -38f * tuck, right); Bend(foreR, -32f * tuck, right);
-            }
+            if (air > 0.001f) Leap(d, right);
             if (land > 0.001f && !d.airborne)
             {
                 // The knees give on landing, with the feet staying where they are.
