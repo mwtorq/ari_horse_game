@@ -390,6 +390,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - Dec 25: What belongs to a city landmark stands on its own grounds, never on the sidewalk or in the street; shops on a shop row keep their hitching rail and goods in front (B1586).
 - **Dec 26, 10:02 AM:** no lights stand on the soccer stadium's pitch: "why are there lights ON the pitch at futbol stadium?"
   (B1662).
+- **Dec 26, 10:17 AM:** "Gull Harbor should be arranged like a tiny town not a circle like we originally did for towns", "Fix all towns not yet fixed in this way": every town is laid out on streets like a small town, never in a ring (B1669).
+- **Dec 26, 10:25 AM:** at Westport Harbor you don't just fall in the water from the dock: it has proper edges, "or let you dive into the water properly from the dock if you move to the water" (B1677).
+- **Dec 26, 10:28 AM:** "can go in Old Quarry - like a mine, etc.": the Old Quarry is a place you can go into and explore, like the Gem Mine (B1679).
+- **Dec 26, 10:33 AM:** "Add materials you can gather in Old Quarry": the Old Quarry has materials to gather (B1682).
+- **Dec 26, 10:42 AM:** "Yes, both, plus some associated buildings there": Ridge Vineyard gets grape picking to sell, a seasonal harvest job, and buildings that belong with it (B1685).
 
 ## 6. Ranch, barn and house
 

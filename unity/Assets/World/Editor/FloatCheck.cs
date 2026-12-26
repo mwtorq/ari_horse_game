@@ -26,7 +26,7 @@ namespace World.EditorTools
         static readonly string[] Heavy =
         {
             "t_stone", "t_menhir", "t_brick", "t_cobble", "c_concrete", "t_plaster", "m_stone", "t_beachrock", "rock_face",
-            "t_redrock", "t_adobe", "t_marble",
+            "t_redrock", "t_adobe", "t_earth", "t_adobe_rose", "t_marble",
         };
         static bool done;
 

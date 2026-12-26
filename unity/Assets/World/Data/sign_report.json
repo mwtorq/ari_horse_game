@@ -281,6 +281,106 @@
    "contrast": 6.39
   },
   {
+   "model": "LM_CityArena",
+   "text": "0",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_CityArena",
+   "text": "58",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_CityArena",
+   "text": "7",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_CityArena",
+   "text": "CITY ARENA",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.46,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_CityArena",
+   "text": "CITY ARENA",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.62,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_CityArena",
+   "text": "CITY ARENA",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.62,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_CityArena",
+   "text": "FAULTS",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_CityArena",
+   "text": "JUDGES",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_CityArena",
+   "text": "RIDER",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_CityArena",
+   "text": "TIME",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.23
+  },
+  {
    "model": "LM_CityHall",
    "text": "CITY HALL",
    "ink": "t_wood_old",

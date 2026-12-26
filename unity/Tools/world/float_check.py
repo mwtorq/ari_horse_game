@@ -11,7 +11,7 @@ import bpy
 import numpy as np
 
 HEAVY = ("t_stone", "t_menhir", "t_brick", "t_cobble", "c_concrete", "t_plaster", "m_stone", "t_beachrock", "rock_face",
-         "t_redrock", "t_adobe", "t_marble")
+         "t_redrock", "t_adobe", "t_earth", "t_adobe_rose", "t_marble")
 GAP, GROUND, MIN_SIZE, MIN_THICK = 0.08, 0.35, 0.4, 0.05
 
 
