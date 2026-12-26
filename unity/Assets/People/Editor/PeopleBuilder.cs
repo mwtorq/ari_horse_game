@@ -211,7 +211,7 @@ namespace People.EditorTools
             var n = Tex(s.normalMap);
             // The townsfolk's hair: strand relief from Tools/people/hair_strands.py (B1475), on the shell itself, so
             // single strands catch the light with nothing past the hair's outline.
-            if (n == null && baseMap != null && PeopleImportRules.IsTownHair(System.IO.Path.GetFileNameWithoutExtension(baseMap)))
+            if (n == null && baseMap != null && PeopleImportRules.IsStrandHair(System.IO.Path.GetFileNameWithoutExtension(baseMap)))
                 n = Tex(baseMap.Replace("_col.png", "_nor.png"));
             if (n)
             {
@@ -244,7 +244,7 @@ namespace People.EditorTools
                 // Soft stroke edges with MSAA (alpha to coverage) on brows, lashes (B642) and Rocketbox hair cards, instead of hard cut lines.
                 if (baseMap != null && (baseMap.Contains("Eyebrow") || baseMap.Contains("Eyelash")
                         || (baseMap.StartsWith("RB_") && baseMap.Contains("_opacity_col") && !baseMap.Contains("glasses"))
-                        || PeopleImportRules.IsTownHair(System.IO.Path.GetFileNameWithoutExtension(baseMap)))
+                        || PeopleImportRules.IsStrandHair(System.IO.Path.GetFileNameWithoutExtension(baseMap)))
                     && m.HasProperty("_AlphaToMask"))
                     m.SetFloat("_AlphaToMask", 1f);
             }
@@ -260,8 +260,9 @@ namespace People.EditorTools
                 m.SetOverrideTag("RenderType", "Transparent");
                 m.renderQueue = (int)RenderQueue.Transparent;
             }
-            // The named townsfolk's hair takes its own matte strand shader (B1475), in the classic and the bright style.
-            var flow = s.model.StartsWith("Townsfolk_") && s.name.EndsWith("_Hair") && baseMap != null ? Tex(baseMap.Replace("_col.png", "_flow.png")) : null;
+            // The named townsfolk's, the rider's and the merfolk's hair takes its own matte strand shader (B1475), in the
+            // classic and the bright style. Every such hair texture has a flow map beside it.
+            var flow = s.name.Contains("_Hair") && baseMap != null && PeopleImportRules.IsStrandHair(System.IO.Path.GetFileNameWithoutExtension(baseMap)) ? Tex(baseMap.Replace("_col.png", "_flow.png")) : null;
             if (flow != null) StrandHair(m, flow);
             AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{assetName}.mat");
             return m;
