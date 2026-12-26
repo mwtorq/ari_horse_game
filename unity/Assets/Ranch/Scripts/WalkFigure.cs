@@ -505,6 +505,23 @@ namespace Ranch
                 Limb(thigh, calf, foot, foot.position + Vector3.down * over, fwd + Vector3.up * 0.3f);
                 foot.rotation = flat;
             }
+            Rest(true, d.holdL ? 0f : Mathf.SmoothStep(0f, 1f, seated));
+            Rest(false, d.holdR ? 0f : Mathf.SmoothStep(0f, 1f, seated));
+        }
+
+        /// <summary>A sitter's hand lies on the thigh, palm down, the fingers toward the knee.</summary>
+        void Rest(bool left, float w)
+        {
+            if (w < 0.001f) return;
+            Transform thigh = left ? thighL : thighR, calf = left ? calfL : calfR;
+            Transform arm = left ? armL : armR, fore = left ? foreL : foreR, hand = left ? handL : handR;
+            Vector3 along = calf.position - thigh.position, outward = left ? -fig.right : fig.right;
+            Vector3 up = Vector3.ProjectOnPlane(Vector3.up, along).normalized;
+            Vector3 wrist = thigh.position + along * 0.48f + up * 0.105f;      // a thigh's half and a wrist's half
+            Limb(arm, fore, hand, Vector3.Lerp(hand.position, wrist, w), -fig.forward + outward * 0.7f - Vector3.up * 0.3f);
+            Paddle(left, -up, w);
+            Transform middle = Bone(left ? HumanBodyBones.LeftMiddleProximal : HumanBodyBones.RightMiddleProximal);
+            if (middle != null) Aim(hand, middle.position, along.normalized - up * 0.08f, w);
         }
 
         /// <summary>A front crawl under way, treading water when still.</summary>

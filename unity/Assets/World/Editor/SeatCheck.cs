@@ -107,7 +107,7 @@ namespace World.EditorTools
                     .Where(c => !c.transform.IsChildOf(model) && c.GetComponent<CharacterController>() == null)
                     .Concat(Physics.OverlapBox(p + Vector3.up * 0.75f, new Vector3(0.12f, 0.28f, 0.12f), spot.transform.rotation, ~0,
                                                QueryTriggerInteraction.Ignore)
-                        .Where(c => c.transform.IsChildOf(model)))
+                        .Where(c => c.transform.IsChildOf(model) && !Ranch.RanchPlayer.SeatNamed(model.name)))   // a chair's own box is no wall
                     .Distinct().ToList();
                 if (inside.Count == 0) continue;
                 // Someone placed to stand or work there (a clerk at a desk chair): the seat is theirs while they are there.

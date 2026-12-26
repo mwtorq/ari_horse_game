@@ -93,6 +93,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - On foot you swim once the water is waist deep: you lie forward and swim a crawl, with a splash at each stroke, and the camera stays just over the water behind you.
   - Holding still, you tread water with your hands sculling.
 - On foot you can sit down: walk up to a chair, bench, stool, sofa or pew anywhere in the game and press Sit, and you sit down on it with your feet on the floor, facing out, until you press Stand up or walk off.
+  - Your hands rest on your thighs, and in the ranch house you sit right on top of the bench, the chairs, the sofa and the ottoman, each at its own height and facing the way it faces.
   - Chairs at desks and tables in the city's buildings face the table, so you sit down to it and not with your back to it.
   - Sofas in the Crown Hotel, the Riverside Apartments and the mayor's office face the room, and the Sports Center's team, locker room and lobby benches, the department store's fitting-room benches and the hospital's wheelchairs can all be sat on.
   - The Horse and Rider Plaza has four slatted benches with iron frames round its statue, and you can sit on all of them.

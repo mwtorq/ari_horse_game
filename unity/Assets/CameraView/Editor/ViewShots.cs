@@ -1080,8 +1080,9 @@ namespace CameraView.EditorTools
                 // Fast under water (B1573): with the scuba set, and without it in the sea city.
                 if (water) Still("dash", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 7f, swimming = true }, true, 0.12f);
                 if (water) Still("dash2", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 5f, swimming = true }, true, 0.3f);
-                // Sitting on a bench.
-                foreach (var seat in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.IndexOf("bench", StringComparison.OrdinalIgnoreCase) >= 0 && RanchPlayer.SeatNamed(t.name)
+                // Sitting on a bench, on the sofa and at the table.
+                foreach (var (still, kind) in new[] { ("sit", "bench"), ("sit-sofa", "H_sofa"), ("sit-chair", "H_painted_wooden_chair") })
+                foreach (var seat in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.IndexOf(kind, StringComparison.OrdinalIgnoreCase) >= 0 && RanchPlayer.SeatNamed(t.name)
                                       && t.GetComponentInChildren<Collider>() != null).OrderBy(t => (t.position - yard).sqrMagnitude).Take(12))
                 {
                     bool sat = false;
@@ -1096,7 +1097,7 @@ namespace CameraView.EditorTools
                         player.SeatNow(out Vector3 hips, out float floor, out float yaw);
                         player.StandForStill();
                         if (capsule != null) capsule.enabled = false;
-                        Still("sit", new Vector3(hips.x, floor, hips.z), yaw, $"MH_{who}_Sit", 0.1f, new WalkFigure.Doing { sitting = true, seat = hips, floor = floor }, true);
+                        Still(still, new Vector3(hips.x, floor, hips.z), yaw, $"MH_{who}_Sit", 0.1f, new WalkFigure.Doing { sitting = true, seat = hips, floor = floor }, true);
                         break;
                     }
                     if (sat) break;
