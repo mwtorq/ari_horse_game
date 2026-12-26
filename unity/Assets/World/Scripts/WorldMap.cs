@@ -323,11 +323,15 @@ namespace World
             yaw = 0f;
             // Far land is loaded only near the player (ranch thread, B540): load the ground at the place first.
             Ranch.RanchMemory.EnsureLand(pl.x, pl.z);
+            // a landmark of the sea city: arrive on the sea bed beside it (user, Dec 25: "Can't teleport to kelp stables /
+            // Takes me to my ranch"; B1534). The search for dry ground can never find anything down there.
+            bool inSeaCity = WorldSea.InMerCity(new Vector3(pl.x, 0f, pl.z));
+            if (inSeaCity && SeaBedSpot(pl.x, pl.z, out spot)) return true;
             // a place reached through a passage (cave, sea city): arrive where the passage lets you out
             foreach (var portal in FindObjectsByType<WorldPortal>(FindObjectsSortMode.None))
             {
                 float dx = portal.target.x - pl.x, dz = portal.target.z - pl.z;
-                if (dx * dx + dz * dz > 100f * 100f) continue;
+                if (dx * dx + dz * dz > 100f * 100f && !(inSeaCity && WorldSea.InMerCity(portal.target))) continue;
                 spot = portal.target;
                 yaw = portal.targetYaw;
                 return true;
@@ -411,6 +415,31 @@ namespace World
             return any;
         }
 
+        /// <summary>Open sea bed beside a landmark of the sea city, 10 to 38 m from its middle, never on the city's edge or
+        /// outside it. False for the city's own map point: that trip arrives at the passage, looking over the city.</summary>
+        static bool SeaBedSpot(float x, float z, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            var sea = FindFirstObjectByType<WorldSea>();
+            if (sea == null || new Vector2(x - sea.cityCenter.x, z - sea.cityCenter.z).magnitude < 5f) return false;
+            for (float r = 10f; r <= 38f; r += 4f)
+                for (int k = 0; k < 12; k++)
+                {
+                    float a = k * Mathf.PI / 6f;
+                    var from = new Vector3(x + Mathf.Cos(a) * r, WorldSea.SeaLevel + 1f, z + Mathf.Sin(a) * r);
+                    if (!WorldSea.InMerCity(from)) continue;
+                    if (!Physics.Raycast(from, Vector3.down, out RaycastHit hit, 200f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (!Walkable(hit) || hit.normal.y < 0.92f || hit.point.y > WorldSea.SeaLevel - 5f) continue;
+                    bool clear = true;
+                    foreach (var c in Physics.OverlapSphere(hit.point + Vector3.up * 1.5f, 1.1f, ~0, QueryTriggerInteraction.Ignore))
+                        if (!(c is TerrainCollider)) { clear = false; break; }
+                    if (!clear || !OpenAround(hit.point)) continue;
+                    spot = hit.point + Vector3.up * 0.3f;
+                    return true;
+                }
+            return false;
+        }
+
         /// <summary>True when the ground seen from the sky at x, z is a spot to stand on: walkable, flat enough, dry,
         /// nothing in the way and open all round.</summary>
         static bool OpenSpot(float x, float z, out RaycastHit hit)
@@ -421,6 +450,7 @@ namespace World
             if (hit.normal.y < 0.92f) return false;                            // too steep to stand on
             if (hit.point.y < WorldSea.SeaLevel + 0.6f) return false;          // in the water
             if (WorldSea.DepthAt(hit.point) > 0.05f) return false;             // a creek, a pond, the canal
+            if (CanalGuard.Inside(hit.point)) return false;
             // nothing in the way from knee height up (the sphere clears the paving it stands on)
             foreach (var c in Physics.OverlapSphere(hit.point + Vector3.up * 1.5f, 1.1f, ~0, QueryTriggerInteraction.Ignore))
                 if (!(c is TerrainCollider)) return false;

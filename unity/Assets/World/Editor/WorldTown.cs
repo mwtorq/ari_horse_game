@@ -441,6 +441,10 @@ namespace World.EditorTools
                 placed++;
             }
 
+            // Railings that keep people and horses out of the city canal (B1530, WorldTown.Canal.cs).
+            try { BuildCanalGuard(file.props, holder, parent); }
+            catch (Exception e) { Debug.LogWarning("[World] canal guard failed: " + e); }
+
             // A hitching rail and a stall for your horse at every place you can stay the night (B1412, WorldTown.Lodging.cs).
             try { PlaceLodgings(parent, file); }
             catch (Exception e) { Debug.LogWarning("[World] lodging rails and stalls failed: " + e); }

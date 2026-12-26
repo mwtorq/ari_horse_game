@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1155): in active development.
+Status as of December 25, 2026 (through PR 1160): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -81,6 +81,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Then you name yourself, the horse and the farm (Emerald Pasture by default).
 - Every option is unlocked from the start.
 - The game plays in first person on foot, and the camera pulls back to show you in the saddle when you ride.
+- On foot you swim once the water is waist deep: your eyes drop to just over the surface and your own arms reach over the water in a crawl, with a splash at each stroke.
+  - Holding still, your hands scull at the surface to keep you afloat.
 - On foot you can sit down: walk up to a chair, bench, stool, sofa or pew anywhere in the game and press Sit, and you sit facing out from it at seated eye height until you press Stand up or walk off.
   - Chairs at desks and tables in the city's buildings face the table, so you sit down to it and not with your back to it.
   - Sofas in the Crown Hotel, the Riverside Apartments and the mayor's office face the room, and the Sports Center's team, locker room and lobby benches, the department store's fitting-room benches and the hospital's wheelchairs can all be sat on.
@@ -220,7 +222,8 @@ Each sport has a venue out in the countryside, with a host:
   - eight old timber shops you can walk into, each with a keeper behind the counter: a lantern maker, a tea house, a noodle bar, books and prints, herbs and spice, pottery, sweets and buns, and candles;
   - a stone pond with floating lanterns and benches on one side of the square, market stalls on the other, and warm light everywhere after dark),
   - a downtown office tower (a lobby with its name in brass over the lifts, paintings, a café and a mail room),
-  - the Canal Bridge over a real canal of dark, rippled water (steps down to a towpath under the arch, with a narrow boat moored;
+  - the Canal Bridge over a real canal of dark, rippled water (steps down to a towpath under the arch, closed off by iron railings, with a narrow boat moored;
+  - railings run along both quays, so nobody walks, rides or jumps into the canal;
   - the canal runs on through the blocks either side, under two cross streets on stone road bridges, past rowboats tied up at quays lined with lamps and planters, and ends at each side in a stone culvert that carries it on under the city),
   - the City Arena (with a stable block of eight straw-bedded stalls with hay nets and tack trunks along a cobblestone aisle with a drain grates, saddles and bridles in the aisle, a wheelbarrow and lamps, and the wood-floored Arena Café beside it with rosettes over the counter and a chalk menu),
   - Old Town (low old streets by the horse market, on the country side, with The Old Horseshoe tavern: a long bar under its sign with mugs and barrels, small-paned windows, plates and pewter tankards on the plate rail, horse prints, ceiling beams and lanterns, dark wood wainscot with a plate rail, a fireplace with a horseshoe and logs, candlelit tables and stairs up),
@@ -782,11 +785,14 @@ Use those only for testing a branch.
   - Grays, chestnuts, blacks and palominos differ by breed too: a flea-bitten gray Arabian, an iron-gray Connemara, a dapple-gray Welsh pony, a steel-gray Icelandic, a slate grulla Mustang, a liver chestnut Hanoverian, a dark chestnut Paso Fino, a flaxen chestnut Falabella, a jet black Friesian, a smoky black Mustang, a golden Haflinger, a golden palomino Quarter Horse beside a pale palomino Welsh pony, and dapple grays from the near-white Andalusian to the dark steel Percheron.
   - Blacks run from the blue-black Percheron and raven Arabian to a brown-black Thoroughbred, and the Quarter Horse comes in red dun and the Icelandic in yellow dun.
   - Bays and buckskins vary as well: a blood bay Morgan, a light bay Quarter Horse, a dark bay Thoroughbred, a dappled bay Andalusian, a wild bay Mustang, and golden, sooty and pale buckskins.
+  - The Morgan's blood bay is a warm red-brown, and the palomino Paso Fino is a soft, dappled gold.
   - More breeds wear their own shade: a deep golden bay and a pale cream buckskin Akhal-Teke with a sheen, a red buckskin Morgan, a dappled buckskin Missouri Fox Trotter, a bay Knabstrupper with white snowflake spots, a very dark bay Shetland pony with a mealy muzzle, and a bay dun Connemara.
   - Grays differ too: a Shire with a dark head and legs, a steel-gray Hanoverian and a pewter-gray Akhal-Teke with a silver sheen, plus a dusky dun and a sooty palomino Mustang.
   - The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner are compact and deep-bodied on sturdy legs, with thick, crested necks held high and arched at the poll.
-- **Coats:** every breed comes in the real colors of its breed among the nine classic coats: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto, all from photo-based textures, 126 coats across the 33 breeds.
-  - So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, while the Friesian stays black, the Fjord dun and the Paint pinto, as in real life (B770).
+- **Coats:** every breed comes in more than one color, from the real colors of its breed among the nine classic coats: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto, all from photo-based textures, 142 coats across the 33 breeds.
+  - So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, and the Paint in three pintos, as in real life (B770).
+  - No breed has only one color: a Friesian can be black, dark bay or chestnut, a Belgian Draft sorrel, chestnut, bay or black, a Suffolk Punch three shades of chestnut, a Fjord dun, red dun or grulla, a Lipizzaner white, dapple gray, bay or black, and a Rocky Mountain Horse five shades of brown (chocolate, dark chocolate, light chocolate, brown and dark brown) (B1136).
+  - The three mer-horses are the exception: each keeps its own sea color.
   - Pintos each have their own pattern, in four real kinds: tobiano (white crossing the back, white legs: Mustang, Shetland, Falabella),
   - overo (white along the lower sides that never crosses the back: the Paint's dark pinto),
   - sabino (high white legs, a white belly that climbs into the flanks with ragged, speckled edges, and a wide blaze: Saddlebred, Tennessee Walker) and splashed white (as if dipped in white from below, with a wide blaze: Icelandic).
@@ -852,6 +858,7 @@ Use those only for testing a branch.
   - Left away from the ranch overnight, the truck and trailer (and the family car) are back at the ranch in the morning.
   - Driving plays an engine and road sound that rises with speed, and the truck stops at trees instead of driving through them.
 - **Mer-horses:** three mer-horses (sea-green, silver-blue and pearl, with a pearly spiral horn, a mermaid fluke for a tail and four horse legs) live only in the hidden sea city.
+  The pearl one is near white all over, with a soft gray sheen along its back.
   - They refuse hay and land treats; win them over with kelp from the city's kelp beds or mer treats.
 
 ### Riding
@@ -1242,6 +1249,7 @@ Use those only for testing a branch.
     - Your ranch and Wild Oaks always show their names, even among the squares round them, and a crowded name can sit a line further out.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
+  - Once found, you can travel to each of them from the map, and you arrive on the sea bed beside it, facing it.
   - They show on the map once you have found the sea city.
   - Schools of small silvery fish circle over the city.
 - **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along, and you arrive on open ground, never inside a fountain or pen.

@@ -1445,12 +1445,15 @@ for tx_, tz_ in TOWN_STREET_TREES:
     trees.append((P["town"][0] + tx_, P["town"][1] + tz_, PI["TreeB"], 0.62, yt.uniform(0, 360)))
 for tx_, tz_ in CITY_STREET_TREES:
     trees.append((tx_, tz_, PI["TreeA"], 0.55, yt.uniform(0, 360)))
+CANAL_TREE_X = [-6.0, 8.0, 19.0]                                              # places on the quays, clear of the other trees there
 for ci_, cj_ in CITY_LAWNS:                                                   # park trees (B674)
     bx_, bz_ = city_block_xz(ci_, cj_)
     for k_ in range(9 if (ci_, cj_) in CENTRAL_PARK else 6):
         tx_, tz_ = bx_ + float(rng_pk.uniform(-26, 26)), bz_ + float(rng_pk.uniform(-26, 26))
         if (ci_, cj_) in CENTRAL_PARK and min(abs(tx_ - (P["city"][0] + 3.5 * CITY_CELL)), abs(tz_ - (P["city"][1] + 3.5 * CITY_CELL))) < 6:
             continue                                                          # the park's cross paths stay open
+        if (ci_, cj_) in CANAL_BLOCKS and abs(tz_ - bz_) < 16.5:             # not in the canal, on its steps or in the planters (B1530)
+            tx_, tz_ = bx_ + CANAL_TREE_X.pop(0), bz_ + math.copysign(23.5, tz_ - bz_)
         trees.append((tx_, tz_, [PI["TreeA"], PI["TreeB"], PI["TreeC"]][int(rng_pk.integers(0, 3))], float(rng_pk.uniform(0.6, 0.95)), float(rng_pk.uniform(0, 360))))
 # Small towns (B523 follow-up): shade trees in the gaps between the buildings round each square, one near the
 # square's ring and one farther back, leaving the paved way in clear.
