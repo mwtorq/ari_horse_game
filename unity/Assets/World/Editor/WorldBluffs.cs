@@ -85,7 +85,7 @@ namespace World.EditorTools
                 float crack = Mathf.Abs(Mathf.PerlinNoise(t / 13f + seed, 3.3f) - 0.5f) * 2f;
                 float stand = 1f + 13f * big * Mathf.Sqrt(gully) + 3.5f * Mathf.Sqrt(crack);
                 float dip = 42f * (Mathf.PerlinNoise(t / 330f + seed, 4.4f) - 0.5f) + 7f * (Mathf.PerlinNoise(t / 48f + seed, 6.2f) - 0.5f);
-                float along = 0f;
+                float along = 0f, last = BluffDeep * 2f;
                 for (int b = 0; b < beds.Count; b++)
                 {
                     float y0 = beds[b] + dip, y1 = (b + 1 < beds.Count ? beds[b + 1] : beds[b] + 8f) + dip;
@@ -110,6 +110,9 @@ namespace World.EditorTools
                         if (y >= top) y = top + share * 0.8f - (1f - share) * 1.5f;
                         if (y <= low) y = low - 1.5f;
                         float d = Mathf.Lerp(Mathf.Lerp(foot, head, u), foot, ledge) + past;
+                        // a bed hangs out over the one below by a hand at most, and not at all down at the ground
+                        if (k == 0 && b > 0) d = Mathf.Min(d, last + (rise < 0.12f ? -0.2f : 0.7f));
+                        last = d;
                         Put(f, c, row, north ? new Vector3(t, y, half - d) : new Vector3(half - d, y, t), t, ref along);
                     }
                 }
