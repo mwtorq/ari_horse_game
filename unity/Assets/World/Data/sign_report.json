@@ -2732,26 +2732,6 @@
   },
   {
    "model": "LmMall",
-   "text": "MALL MAP",
-   "ink": "t_red",
-   "back": "t_white",
-   "hgt": 0.2,
-   "turned": false,
-   "blocked": false,
-   "contrast": 6.39
-  },
-  {
-   "model": "LmMall",
-   "text": "MALL MAP",
-   "ink": "t_red",
-   "back": "t_white",
-   "hgt": 0.2,
-   "turned": false,
-   "blocked": false,
-   "contrast": 6.39
-  },
-  {
-   "model": "LmMall",
    "text": "MUSIC",
    "ink": "t_white",
    "back": "t_red",
@@ -3009,16 +2989,6 @@
    "turned": false,
    "blocked": false,
    "contrast": 10.58
-  },
-  {
-   "model": "LmMall",
-   "text": "YOU ARE HERE",
-   "ink": "t_red",
-   "back": "t_white",
-   "hgt": 0.2,
-   "turned": false,
-   "blocked": false,
-   "contrast": 6.39
   },
   {
    "model": "LmMarketHall",
