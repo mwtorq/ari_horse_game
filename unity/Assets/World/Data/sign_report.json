@@ -348,17 +348,17 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 18.69
+   "contrast": 8.88
   },
   {
    "model": "LM_DowntownTower",
    "text": "ONE DOWNTOWN",
    "ink": "g_gold",
-   "back": "g_black",
-   "hgt": 0.22,
+   "back": "t_wood_old",
+   "hgt": 0.62,
    "turned": false,
    "blocked": false,
-   "contrast": 10.58
+   "contrast": 4.93
   },
   {
    "model": "LM_FerrisWheel",
@@ -372,13 +372,23 @@
   },
   {
    "model": "LM_GlassTower",
+   "text": "HARBOR POINT",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.62,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_GlassTower",
    "text": "HARBOR POINT TOWER",
    "ink": "g_black",
    "back": "t_plaster",
    "hgt": 0.38,
    "turned": false,
    "blocked": false,
-   "contrast": 18.69
+   "contrast": 8.88
   },
   {
    "model": "LM_HorseMarket",
@@ -629,6 +639,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 4.13
+  },
+  {
+   "model": "LM_HotelTower",
+   "text": "CROWN HOTEL",
+   "ink": "g_gold",
+   "back": "t_wood_old",
+   "hgt": 0.4,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.93
   },
   {
    "model": "LM_IceRink",
@@ -918,7 +938,17 @@
    "hgt": 0.38,
    "turned": false,
    "blocked": false,
-   "contrast": 18.69
+   "contrast": 8.88
+  },
+  {
+   "model": "LM_Skyscraper",
+   "text": "LIBERTY TOWER",
+   "ink": "g_gold",
+   "back": "t_wood_old",
+   "hgt": 0.62,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.93
   },
   {
    "model": "LM_SportsCenter",
