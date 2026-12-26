@@ -37,6 +37,9 @@ namespace Ranch
         Animator anim;
         bool ready, moves, hidden;
         Transform hips, spine, neck, head;
+        Transform toesL, toesR;
+        float ankleUp, toesUp;       // how high the ankle and toe joints are over the sole, m; 0 when not known
+        Vector3 crown;               // the way out of the top of the head, in the head's own axes
         Transform thighL, thighR, calfL, calfR, footL, footR, armL, armR, foreL, foreR, handL, handR;
         Renderer[] rends;
         float pace, footY, air, land, swim, stroke, seated, holdL, holdR;
@@ -63,6 +66,11 @@ namespace Ranch
             handL = Bone(HumanBodyBones.LeftHand); handR = Bone(HumanBodyBones.RightHand);
             ready = hips != null && thighL != null && thighR != null && calfL != null && calfR != null && footL != null && footR != null
                     && armL != null && armR != null && foreL != null && foreR != null && handL != null && handR != null;
+            toesL = Bone(HumanBodyBones.LeftToes); toesR = Bone(HumanBodyBones.RightToes);
+            ankleUp = toesUp = 0f; crown = Vector3.zero;
+            if (ready && Rest(footL, out var ankle)) ankleUp = ankle.GetColumn(3).y;
+            if (ready && toesL != null && toesR != null && Rest(toesL, out var toe)) toesUp = toe.GetColumn(3).y;
+            if (ready && head != null && Rest(head, out var top)) crown = top.inverse.MultiplyVector(Vector3.up).normalized;
             for (int i = 0; i < 3; i++)
             {
                 acrossL[i] = ready ? Across(i == 0 ? thighL : i == 1 ? calfL : footL) : Vector3.zero;
@@ -102,14 +110,41 @@ namespace Ranch
             Quaternion shinWas = calf.rotation, footWas = foot.rotation;
             Unturn(thigh, calf.position - thigh.position, across[0], w); calf.rotation = shinWas;
             Unturn(calf, foot.position - calf.position, across[1], w); foot.rotation = footWas;
-            Unturn(foot, foot.position - calf.position, across[2], w);
+            // The foot also rolled at the ankle, so it is set level across, not only turned round the shin.
+            Vector3 side = foot.rotation * across[2], axis = Vector3.Cross(side, fig.right);
+            float off = Vector3.Angle(side, fig.right);
+            if (axis.sqrMagnitude > 1e-8f) foot.rotation = Quaternion.AngleAxis((off - Natural * (float)System.Math.Tanh(off / Natural)) * w, axis.normalized) * foot.rotation;
+        }
+
+        const float Natural = 12f;
+
+        /// <summary>The runner's own lean, but no deeper than a real one's, and eyes on the way ahead, not on the ground.</summary>
+        void Carry()
+        {
+            float w = Mathf.InverseLerp(1.9f, 3f, pace);
+            if (w <= 0f || spine == null || neck == null) return;
+            Vector3 right = fig.right;
+            float lean = Vector3.SignedAngle(Vector3.up, Vector3.ProjectOnPlane(neck.position - hips.position, right), right);
+            const float Deep = 11f;
+            if (lean > Deep) Bend(spine, (Deep - lean) * 0.8f * w, right);
+            if (crown == Vector3.zero) return;
+            float nod = Vector3.SignedAngle(Vector3.up, Vector3.ProjectOnPlane(head.rotation * crown, right), right);
+            Bend(neck, -nod * 0.35f * w, right); Bend(head, -nod * 0.4f * w, right);
+        }
+
+        /// <summary>No sole goes under the floor: the figure is lifted by as much as its lower foot would sink.</summary>
+        void OutOfTheGround(float floor)
+        {
+            if (ankleUp <= 0f || toesUp <= 0f) return;
+            float size = fig.lossyScale.y;
+            float under = Mathf.Min(Mathf.Min(footL.position.y, footR.position.y) - ankleUp * size, Mathf.Min(toesL.position.y, toesR.position.y) - toesUp * size) - floor;
+            if (under < 0f) hips.position += Vector3.up * Mathf.Min(-under, 0.15f);
         }
 
         void Unturn(Transform bone, Vector3 along, Vector3 across, float w)
         {
             along.Normalize();
             float off = Vector3.SignedAngle(Vector3.ProjectOnPlane(fig.right, along), Vector3.ProjectOnPlane(bone.rotation * across, along), along);
-            const float Natural = 12f;
             float keep = Natural * (float)System.Math.Tanh(off / Natural);
             bone.rotation = Quaternion.AngleAxis((keep - off) * w, along) * bone.rotation;
         }
@@ -248,6 +283,8 @@ namespace Ranch
             if (!d.sitting)
             {
                 Straighten(thighL, calfL, footL, acrossL, 1f - seated); Straighten(thighR, calfR, footR, acrossR, 1f - seated);
+                Carry();
+                if (!d.airborne && seated < 0.01f) OutOfTheGround(footY);
             }
             if (air > 0.001f)
             {

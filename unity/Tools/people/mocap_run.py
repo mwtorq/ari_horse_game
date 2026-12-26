@@ -1,7 +1,7 @@
 """A jog or a run for the MakeHuman people from a recording of a real person running (B1623).
 
   python3 -I mocap_run.py <recording.bvh> <a MakeHuman person .fbx (Townsfolk_*)> <that person's MH_?_Walk.fbx> <out.fbx> \
-      <start: which recorded frame the cycle begins at, -1 to find the best> <speed over the ground, m/s> <steps a minute> [thigh reach]
+      <start: which recorded frame the cycle begins at, -1 to find the best> <speed over the ground, m/s> <steps a minute>
 
 Recordings: Carnegie Mellon University Graphics Lab Motion Capture Database (free to use, also in products), as the BVH
 files of github.com/una-dinosauria/cmu-mocap. Used: 09_10 and 35_24 (jogs), 78_12 (run).
@@ -20,7 +20,7 @@ from mathutils import Matrix, Quaternion, Vector
 a = [x for x in sys.argv[1:] if x != '--']
 bvh, model, walk, out = a[:4]
 start, speed, steps = int(a[4]), float(a[5]), float(a[6])
-reach = float(a[7]) if len(a) > 7 else 1.0
+wide = {'l': 0.0, 'r': 0.0}          # degrees each leg is turned out, so the feet do not cross (worked out below)
 UNIT = 0.056444                      # these BVH files' unit in meters
 RATE = 60                            # poses a second
 
@@ -88,6 +88,11 @@ best = min((apart(i, i + n), i, n) for n in range(int(guess * 0.92), int(guess *
 _, i0, n = best
 print('RESULT cycle from frame', i0, 'of', len(F), 'is', n, 'frames, ends', round(math.degrees(best[0]), 1), 'degrees apart, steps a minute', round(120 / (n * dt)))
 
+# straight ahead over this one cycle, not over the whole recording
+go = mid(F[i0 + n][0]) - mid(F[i0][0])
+m = Matrix.Rotation(math.atan2(go.x, -go.y), 3, 'Z').inverted()
+F = [({q: m @ v for q, v in p.items()}, {q: m @ v for q, v in r.items()}) for p, r in F]
+
 # ---- the person
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -141,26 +146,12 @@ def world(i):
         m = d @ restb[b]
         if seg:
             want = (p[seg[1]] - p[seg[0]]).normalized()
-            if b.startswith('thigh') and reach != 1.0:
-                x = math.atan2(-want.y, -want.z); want = Matrix.Rotation(-(reach - 1) * x, 3, 'X') @ want
+            if b[:5] in ('thigh', 'calf_'):
+                want = Matrix.Rotation(math.radians(wide[b[-1]] * (1 if b[-1] == 'l' else -1)), 3, 'Y').inverted() @ want
             have = d @ (head(seg[2]) - head(b)).normalized()
             m = have.rotation_difference(want).to_matrix() @ m
         out[b] = m.to_quaternion()
     return out, mid(p) * k
-
-
-C = [world(i) for i in range(i0, i0 + n + 1)]
-# the ends meet: the difference is spread over the whole cycle
-rots = {b: [C[i][0][b] for i in range(n + 1)] for b, _, _ in MAP}
-for b, q in rots.items():
-    off = q[0] @ q[n].inverted()
-    if off.w < 0: off.negate()
-    rots[b] = [Quaternion().slerp(off, i / n) @ q[i] for i in range(n + 1)]
-hip = [c[1] for c in C]
-go = (hip[n] - hip[0]) / n
-hips = [hip[i] - go * i for i in range(n + 1)]
-c0 = sum((h for h in hips[:n]), Vector()) / n
-hips = [Vector((h.x - c0.x, h.y - c0.y, h.z)) for h in hips]
 
 
 def fk(q, hipmid):
@@ -174,8 +165,27 @@ def fk(q, hipmid):
     return {b: v + d for b, v in P.items()}
 
 
-legs = [fk({b: rots[b][i] for b in rots}, hips[i]) for i in range(n + 1)]
-low = min(min(l['ball_l'].z, l['ball_r'].z) for l in legs)
+HALF = (head('thigh_l') - head('thigh_r')).length / 2
+for go_round in range(3):
+    C = [world(i) for i in range(i0, i0 + n + 1)]
+    # the ends meet: the difference is spread over the whole cycle
+    rots = {b: [C[i][0][b] for i in range(n + 1)] for b, _, _ in MAP}
+    for b, q in rots.items():
+        off = q[0] @ q[n].inverted()
+        if off.w < 0: off.negate()
+        rots[b] = [Quaternion().slerp(off, i / n) @ q[i] for i in range(n + 1)]
+    hip = [c[1] for c in C]
+    go = (hip[n] - hip[0]) / n
+    hips = [hip[i] - go * i for i in range(n + 1)]
+    c0 = sum((h for h in hips[:n]), Vector()) / n
+    hips = [Vector((h.x - c0.x, h.y - c0.y, h.z)) for h in hips]
+    legs = [fk({b: rots[b][i] for b in rots}, hips[i]) for i in range(n + 1)]
+    low = min(min(l['ball_l'].z, l['ball_r'].z) for l in legs)
+    # a foot comes down at most two thirds of the way from its own hip to the middle
+    for t, side in (('l', 1), ('r', -1)):
+        inn = [side * (l['thigh_' + t].x - l['foot_' + t].x) for l in legs if l['ball_' + t].z < low + 0.02]
+        over = sum(inn) / len(inn) - HALF * 0.65
+        if go_round < 2 and over > 0: wide[t] += math.degrees(math.atan2(over, legT))
 flat = head('ball_l').z
 # ---- when a foot is down, and how fast the ground goes by under it
 on, back = [], []
@@ -192,6 +202,10 @@ rate = np.array([ground / speed if c else new_flight / max(flight, 1e-3) for c i
 sig = 0.012 / dt; ker = np.exp(-0.5 * (np.arange(-20, 21) / sig) ** 2); ker /= ker.sum()
 rate = np.array([sum(ker[j + 20] * rate[(i + j) % n] for j in range(-20, 21)) for i in range(n)])
 when = np.concatenate([[0], np.cumsum(rate * dt)]); when *= 2 * step / when[-1]
+for t, side in (('l', 1), ('r', -1)):
+    inn = [side * (legs[i]['thigh_' + t].x - legs[i]['foot_' + t].x) * 100 for i in range(n)]
+    print('RESULT foot', t, 'inside its hip %.0f to %.0f cm, on the ground %.0f' % (min(inn), max(inn), sum(v for i, v in enumerate(inn) if legs[i]['ball_' + t].z < low + 0.02) / max(1, sum(legs[i]['ball_' + t].z < low + 0.02 for i in range(n)))), 'hip half', round(100 * (legs[0]['thigh_l'] - legs[0]['thigh_r']).length / 2))
+print('RESULT legs turned out', {t: round(v, 1) for t, v in wide.items()}, 'travel across', round((hip[n] - hip[0]).x * 100, 1), 'cm')
 print('RESULT recorded: ground %.2f m/s, foot down %.3f s, flight %.3f s; now %.2f m/s, %.3f s, %.3f s' % (ground, contact, flight, speed, new_contact, new_flight))
 
 # ---- the same foot at the same point of the cycle as in the walk

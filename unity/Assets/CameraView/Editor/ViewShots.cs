@@ -886,7 +886,7 @@ namespace CameraView.EditorTools
                                 ys.Add((fr.position.y - p.y, Vector3.ProjectOnPlane(fr.position - lastR, Vector3.up).magnitude / dt));
                             }
                             lastL = fl.position; lastR = fr.position;
-                            if (i >= 24 || i % 4 != 0) return;       // measured on every frame, six pictures of it
+                            if (i >= 24 || i % 2 != 0) return;       // measured on every frame, twelve pictures of it
                             Vector3 focus = p + Vector3.up * 1.2f;
                             foreach (var v in new[] { ("back", 0f, 3.9f), ("side", 90f, 3.9f) })
                             {
@@ -898,7 +898,7 @@ namespace CameraView.EditorTools
                         });
                         foreach (var y in ys) low = Mathf.Min(low, y.y);
                         foreach (var y in ys) if (y.y < low + 0.015f) { slide += y.v; slid++; }
-                        string say = $"[View] gait {tag} {g.Item1} at {g.Item2:F1} m/s: feet out to the side {wide * 100f:F0} cm at most, across {cross * 100f:F0} cm, the foot on the ground slides {(slid > 0 ? slide / slid : 0f):F2} m/s, knees {knee * 100f:F0} cm to the side, toes {toes:F0} deg to the side";
+                        string say = $"[View] gait {tag} {g.Item1} at {g.Item2:F1} m/s: feet out to the side {wide * 100f:F0} cm at most, across {cross * 100f:F0} cm, lowest ankle {low * 100f:F0} cm up, the foot on the ground slides {(slid > 0 ? slide / slid : 0f):F2} m/s, knees {knee * 100f:F0} cm to the side, toes {toes:F0} deg to the side";
                         if (wide > 0.1f) Debug.LogWarning(say + " FAIL: legs splay"); else Debug.Log(say);
                     }
                     catch (Exception e) { Debug.LogError($"[View] gait {tag} {g.Item1}: {e}"); }
