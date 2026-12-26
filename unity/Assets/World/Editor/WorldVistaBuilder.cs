@@ -85,6 +85,8 @@ namespace World.EditorTools
             look.deckYaw = Mathf.Atan2(-look.deck.x, -look.deck.z) * Mathf.Rad2Deg;        // toward the ranch, at the world's middle
             Vector3 outDoor = Spot(0f, -9f, 0f) - Spot(0f, 0f, 0f);
             look.hallYaw = Mathf.Atan2(outDoor.x, outDoor.z) * Mathf.Rad2Deg;
+            try { BuildExhibit(tower, look); }                  // the floor on how the game was made (B1717)
+            catch (Exception e) { Debug.LogError("[World] exhibit FAIL, its floor stays empty: " + e); }
 
             if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
             if (AssetDatabase.IsValidFolder(VistaFolder)) AssetDatabase.DeleteAsset(VistaFolder);

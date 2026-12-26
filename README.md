@@ -228,7 +228,7 @@ Each sport has a venue out in the countryside, with a host:
   - St. Mary's Cathedral (walk in under the rose window: worn stone flag floors, dressed stone walls with string courses and shafts between stained glass in every window, saints in niches, a stone font, pews down a red aisle under candle chandeliers, the altar up three steps, a pulpit, organ pipes and candles),
   - the Grand Theater (a foyer with a box office, a bar, wood wainscot with a gilt rail, white pilasters, gilt mirrors, wall sconces, velvet ropes, posters and the doors "to the house"),
   - the Opera House (a foyer under three gilt chandeliers, with a box office, a coat check, red sofas, posters, and stone stairs up both sides to a balcony bar),
-  - the Observation Tower (the tallest landmark in the game at 240 meters, a round fluted tower of pale dressed stone that steps in three times on its way up to a stepped, battlemented crown with a lantern and a flag, with a round glass ticket hall behind a stone arcade at its foot, with photos of the view and a roped way to the elevator, which carries you up to an open viewing deck 212 meters high, above every other roof),
+  - the Observation Tower (the tallest landmark in the game at 240 meters, a round fluted tower of pale dressed stone that steps in three times on its way up to a stepped, battlemented crown with a lantern and a flag, with a round glass ticket hall behind a stone arcade at its foot, with photos of the view and a roped way to the elevator, which carries you up to an exhibit on how the game was made, or to an open viewing deck 212 meters high, above every other roof),
   - the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the marked field with its netted goals, corner flags, team benches and a lit scoreboard with the teams, score, clock and scorers, ringed by advertising boards and rows of red and blue seats),
   - the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall;
   - outside, white-trimmed red barns with cupolas and horse weathervanes, a porch over the arena door, Dutch doors under a shed roof, a gravel yard, tree-lined lawns and a jumping course in the outdoor ring),
@@ -416,6 +416,7 @@ Each sport has a venue out in the countryside, with a host:
   - Their elevators have brushed steel doors, their security gates are steel posts with card readers and glass flaps, their runners have walnut borders and gilt-outlined lozenges, and each tower's full name fits the band over the elevators.
   - Their lobby rugs have a walnut inner line, corner lozenges and a colored medallion, and the sofas have contrasting cushions.
   - The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
+  - Under its beams and wagon wheel lights, the tavern has booths, round tables with a checkers game, wing chairs by a stone fireplace, a dart board, and a small stage with an upright piano and a fiddle.
   - Two low stone steps lead up to each of its doors, so you walk in from the street without catching on the sill.
   - Its fireplace is coursed stone around a sooty firebox on a raised hearth, with logs burning on an iron grate, firelight on the floor, a chimney breast to the ceiling and an oak mantel with candlesticks and a clock.
   - Its tables are set with plates and pewter tankards, and iron lantern sconces glow between the prints on the back wall.
@@ -1498,6 +1499,20 @@ Use those only for testing a branch.
   - Rock bluffs in pale and dark bands, with ledges, buttresses and gullies, close the city in on the north and east, and pine woods climb the mountain to its north-west.
   - Boards on the rail name what lies that way, such as your ranch, the high peaks and the sea.
   - Four benches let you sit and look, and after dark the far windows are lit.
+- An **exhibit on how this game was made** fills a floor of the Observation Tower, about 300 feet up (B1717).
+  - The elevator asks where you want to go: from the ticket hall, the exhibit or the deck you choose either of the other two floors.
+  - Stairs also lead from a door in the ticket hall to the exhibit.
+  - The round room has an oak and stone floor, tall windows over the city and the countryside, picture lamps, and leather benches to sit on.
+  - Eight panels around the elevator tell the story by date, from the four words of November 10 to today.
+  - Fourteen panels on the walls explain the idea, the game engine, the models, the breeds, the gaits, the people, the map, the land, the drawn look, the city, the sound, the tests, how a build reaches your phone, and whose work to thank.
+  - Two big boards welcome you and show the game in numbers.
+  - A life-size paint horse stands in four steps: bones inside a wire net, clay, coat and finished.
+  - Eight small horses show one gallop stride, moment by moment.
+  - A table holds the whole world in relief, 3,000 times smaller, with flags on the ranch, Wild Oaks, the city, the sea city, the desert and the tundra.
+  - The city's clock tower stands as bare edges, as clay and as brick and slate.
+  - You can sit at a desk with the code and the ranch on its screens and the first pencil map beside the keyboard.
+  - A PC, a tablet and two phones show the game, and a rack of samples shows the coats and grounds up close.
+  - Near a panel, the Read button opens it over the whole screen, so its words are easy to read on a phone.
 - A **large world** (about 5.6 miles across, about 31 square miles) around the ranch, laid out from the user's map, built from terrain tiles about 2,000 ft across.
   - See [`docs/world-map-guide.md`](docs/world-map-guide.md).
 - **Wild Oaks**, an American country town close to the ranch, without walls, laid out on streets: Main Street and a cross street run straight on from the four roads and meet at a round cobbled town square with the fountain and a brick clock tower.
