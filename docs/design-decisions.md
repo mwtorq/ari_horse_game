@@ -1004,6 +1004,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 7:55 PM (B1408):** the camera stays at the angle you set; it moves only briefly to dodge trees or walls, then returns to your angle; riding through trees you must always see where you are going (B1407).
 - **Dec 25 (B1408):** "camera angle keeps shifting after I put it somewhere I want it": the riding camera keeps the angle the player sets; it no longer drifts back behind the horse while moving, and it leaves the player's angle only briefly to get round an obstacle, then returns to it.
 - **Dec 25 (B1407):** "camera angles while riding through trees still not working right - can't see where you're going": under trees the riding camera goes low under the branches just off behind the rider, looking along the way ahead, and leaves out the leaves near the lens, instead of trying to get out of the leaves (which swung it out to the side).
+- **Dec 25 (B1507):** "camera still moving where I don't want it to move", "while entering a building", "needs to adjust perspective when something is in the way": the camera leaves the player's angle only when something solid really hides the rider, by the smallest slow move, and returns after;
+  leaves, posts, rails and awnings never move it.
+  This replaces the woods view of B1407 (going low under the branches): leaves in the way are left undrawn instead.
 
 ## 19. Device memory and performance
 

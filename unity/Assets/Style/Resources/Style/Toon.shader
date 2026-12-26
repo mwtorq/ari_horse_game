@@ -24,6 +24,7 @@ Shader "Style/Toon"
         _Sheen ("Drawn highlight", Range(0, 2)) = 0.5
         _Sway ("Sway in the current", Range(0, 2)) = 0
         _MoonGray ("Moonlight color taken out", Range(0, 1)) = 0
+        _ViewCutOn ("Not drawn between the riding camera and the rider", Float) = 0
     }
     SubShader
     {
@@ -52,7 +53,25 @@ Shader "Style/Toon"
             half _Sheen;
             half _Sway;
             half _MoonGray;
+            half _ViewCutOn;
         CBUFFER_END
+
+        // Tree trunks and branches between the riding camera and the rider are not drawn (B1507), as the leaves in
+        // Leaf.shader: the camera keeps the player's angle in a wood instead of dodging trees. Only the bark
+        // material turns it on, and only up to the rider, so trees ahead stay whole.
+        float4 _ViewCutA;
+        float4 _ViewCutB;
+        void ViewCut(float3 positionWS, float4 positionCS)
+        {
+            if (_ViewCutOn < 0.5h || _ViewCutA.w < 0.5) return;
+            float3 ab = _ViewCutB.xyz - _ViewCutA.xyz;
+            float t = dot(positionWS - _ViewCutA.xyz, ab) / max(dot(ab, ab), 1e-4);
+            float d = distance(positionWS, _ViewCutA.xyz + ab * saturate(t));
+            float r = _ViewCutB.w * lerp(0.6, 1.0, saturate(t));
+            float inside = saturate((r - d) / (0.4 * r)) * saturate((1.0 - t) * 6.0);
+            float n = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
+            clip(n - inside);
+        }
 
         // Kelp and other sea plants (B449): swing slowly in the current, more toward their tips. Height is taken
         // above the object's own origin, so a merged mesh (origin far below) does not move at all.
@@ -142,6 +161,7 @@ Shader "Style/Toon"
             half4 frag(Varyings i, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
+                ViewCut(i.positionWS, i.positionCS);
                 half3 albedo = ToonSample(i.uv).rgb;
                 if (_Sway > 0.0h)
                 {
@@ -312,6 +332,7 @@ Shader "Style/Toon"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -320,7 +341,8 @@ Shader "Style/Toon"
                 Varyings o = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
-                o.positionCS = TransformObjectToHClip(Sway(input.positionOS.xyz));
+                o.positionWS = TransformObjectToWorld(Sway(input.positionOS.xyz));
+                o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return o;
             }
@@ -328,6 +350,7 @@ Shader "Style/Toon"
             half4 frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
+                ViewCut(i.positionWS, i.positionCS);
                 ToonSample(i.uv);
                 return i.positionCS.z;
             }

@@ -67,6 +67,49 @@ namespace Breeds
             }
         }
 
+        /// <summary>Moves this build part of the way to another breed's (a foal between its parents, B1514): t = 0 keeps
+        /// this one, 1 takes the other. The other breed's edits are given bone by bone. Called on a copy before it is
+        /// switched on; it writes the new bone scales at once, so whatever measures the copy next sees the blended build.</summary>
+        public void Blend(Transform[] others, float[] otherPitch, float[] otherScale, float t)
+        {
+            var order = new System.Collections.Generic.List<Transform>();
+            var mine = new System.Collections.Generic.Dictionary<Transform, Vector2>();      // x pitch, y scale
+            var theirs = new System.Collections.Generic.Dictionary<Transform, Vector2>();
+            var rests = new System.Collections.Generic.Dictionary<Transform, Vector3>();
+            bool kept = restScale != null && restScale.Length == bones.Length;
+            void Take(Transform[] list, float[] ps, float[] ss, System.Collections.Generic.Dictionary<Transform, Vector2> into)
+            {
+                for (int i = 0; i < list.Length; i++)
+                {
+                    if (list[i] == null) continue;
+                    if (!into.TryGetValue(list[i], out var v)) v = new Vector2(0f, 1f);
+                    v.x += i < ps.Length ? ps[i] : 0f;
+                    if (i < ss.Length && ss[i] != 1f && ss[i] > 0f) v.y = ss[i];
+                    into[list[i]] = v;
+                    if (!order.Contains(list[i])) order.Add(list[i]);
+                }
+            }
+            Take(bones, pitch, scale, mine);
+            for (int i = 0; i < bones.Length; i++)
+                if (bones[i] != null && !rests.ContainsKey(bones[i])) rests[bones[i]] = kept ? restScale[i] : bones[i].localScale;
+            Take(others, otherPitch, otherScale, theirs);
+            int n = order.Count;
+            bones = order.ToArray();
+            pitch = new float[n];
+            scale = new float[n];
+            restScale = new Vector3[n];
+            for (int i = 0; i < n; i++)
+            {
+                var a = mine.TryGetValue(bones[i], out var va) ? va : new Vector2(0f, 1f);
+                var b = theirs.TryGetValue(bones[i], out var vb) ? vb : new Vector2(0f, 1f);
+                pitch[i] = Mathf.Lerp(a.x, b.x, t);
+                scale[i] = Mathf.Lerp(a.y, b.y, t);
+                restScale[i] = rests.TryGetValue(bones[i], out var r) ? r : bones[i].localScale;
+            }
+            Awake();
+            for (int i = 0; i < n; i++) bones[i].localScale = inherits[i] ? restScale[i] : restScale[i] * scale[i];
+        }
+
         /// <summary>Called last in the frame (Ranch.RanchHoofIK): the pose as every script left it. Next frame,
         /// a bone still in that pose was not rewritten by the Animator, so its pitch is already in place. Taken
         /// only right after this script's own edit, a later script's edit (the neck straightening) looked like a
