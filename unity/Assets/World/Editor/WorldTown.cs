@@ -195,6 +195,7 @@ namespace World.EditorTools
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
             // Standing Stones, headstones and the altar stone (B1023): Poly Haven rock_boulder_dry, CC0
+            { "t_rune", new Spec(null, null, C(0.36f, 0.33f, 0.29f), 0.08f, 0f, 0.02f) },             // the Standing Stones' old carvings; World.StoneMagic makes them glow (B1692)
             { "t_menhir", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.95f, 0.94f, 0.91f), 0.06f) },
             { "r_rock07", new Spec(Tex + "rock_07_diff.jpg", Tex + "rock_07_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
             { "r_rock09", new Spec(Tex + "rock_09_diff.jpg", Tex + "rock_09_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
@@ -516,6 +517,18 @@ namespace World.EditorTools
                 wl.windows = new[] { Mat("t_glass"), Mat("t_winglass") };        // house and shop windows glow warm at night (B759)
                 wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange") };   // B1420
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
+            }
+
+            // Sunrise with horses of mist at the Standing Stones (B1692).
+            foreach (var p in file.props)
+            {
+                if (p.m != "AltarStone") continue;
+                var magic = new GameObject("Standing Stones Magic");
+                magic.transform.SetParent(holder, false);        // not under Places: the memory stream switches those off by distance
+                var sm = magic.AddComponent<StoneMagic>();
+                sm.altar = new Vector3(p.x, p.y, p.z);
+                sm.carving = Mat("t_rune");
+                break;
             }
 
             // The vineyard's vines turn with the seasons (B1685).

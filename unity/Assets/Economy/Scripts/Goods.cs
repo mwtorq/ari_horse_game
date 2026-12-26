@@ -144,6 +144,11 @@ namespace Economy
             new Item { id = "candle_float", name = "set of floating candles", plural = "sets of floating candles", section = Section.Keepsakes, about = "Three candles for a bowl of water." },
             // The city's other counters (B1597).
             new Item { id = "bouquet", name = "bouquet of flowers", plural = "bouquets of flowers", section = Section.Keepsakes, about = "Roses and daisies tied with a ribbon, from the Market Hall." },
+            // from the altar of the Standing Stones, one on the first sunrise of each season (World/Scripts/StoneMagic, B1692)
+            new Item { id = "keep_stone_leaf", name = "leaf-carved stone", plural = "leaf-carved stones", section = Section.Keepsakes, about = "The Standing Stones left it in your hand on the first sunrise of spring." },
+            new Item { id = "keep_stone_sun", name = "sun-carved stone", plural = "sun-carved stones", section = Section.Keepsakes, about = "The Standing Stones left it in your hand on the first sunrise of summer." },
+            new Item { id = "keep_stone_horse", name = "horse-carved stone", plural = "horse-carved stones", section = Section.Keepsakes, about = "The Standing Stones left it in your hand on the first sunrise of fall." },
+            new Item { id = "keep_stone_star", name = "star-carved stone", plural = "star-carved stones", section = Section.Keepsakes, about = "The Standing Stones left it in your hand on the first sunrise of winter." },
             new Item { id = "keep_wreath", name = "grapevine wreath", plural = "grapevine wreaths", section = Section.Keepsakes, about = "Wound from winter prunings at Ridge Vineyard, with a sprig of dried flowers." },
             new Item { id = "keep_barrel", name = "little oak barrel", plural = "little oak barrels", section = Section.Keepsakes, about = "A cooper's sample from Ridge Vineyard, small enough for a shelf." },
             new Item { id = "spice_tin", name = "tin of spices", plural = "tins of spices", section = Section.Keepsakes, about = "Seven spices round one little spoon." },

@@ -963,6 +963,34 @@ def jelly_bread():
     for x, y, r in ((-0.14, 0.04, 0.06), (0.05, -0.12, 0.07), (0.02, 0.06, 0.055)): sph(r, (x, y, 0.118), M((0.24, 0.03, 0.2), 0.08), (1, 1, 0.3))
     cyl(0.085, 0.15, (0.24, 0.2, 0.1), M((0.22, 0.03, 0.18), 0.08)); cyl(0.088, 0.035, (0.24, 0.2, 0.19), M(GOLD, 0.3, 0.9))
 
+def carved_stone(kind, glow):
+    """A smooth river stone with one old carving on its face, still glowing a little: a gift of the Standing Stones."""
+    sph(0.36, (0, 0, 0.38), M((0.2, 0.19, 0.175), 0.9), (1.0, 0.34, 1.08))
+    g = M(glow, 0.5)
+    def y(x, z): return -0.36 * 0.34 * math.sqrt(max(0.05, 1 - (x / 0.36) ** 2 - ((z - 0.38) / 0.39) ** 2)) - 0.004
+    def line(pts, r=0.015):
+        q = []
+        for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+            n = max(1, int(math.hypot(x1 - x0, z1 - z0) / 0.006)); q += [(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n) for i in range(n)]
+        q.append(pts[-1])
+        for a in q: sph(r, (a[0], y(*a), a[1]), g)                                  # so close together they read as one line
+    def ring(r, a0=0, a1=360, cx=0, cz=0.38, n=30): return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cz + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+    if kind == "sun":
+        line(ring(0.1)); line([(0.065 * i / 30 * math.cos(i * 0.36), 0.38 + 0.065 * i / 30 * math.sin(i * 0.36)) for i in range(31)], 0.011)
+        for a in range(0, 360, 45): line([(r * math.cos(math.radians(a)), 0.38 + r * math.sin(math.radians(a))) for r in (0.14, 0.2)])
+    elif kind == "star":
+        p = [((0.2, 0.085)[i % 2] * math.sin(i * math.pi / 5), 0.38 + (0.2, 0.085)[i % 2] * math.cos(i * math.pi / 5)) for i in range(11)]; line(p)
+    elif kind == "leaf":
+        for s in (-1, 1): line([(s * 0.12 * math.sin(math.pi * t / 14), 0.22 + 0.36 * t / 14) for t in range(15)])
+        line([(0, 0.15), (0, 0.5)])
+        for z in (0.28, 0.35, 0.42):
+            for s in (-1, 1): line([(0, z), (s * 0.065, z + 0.05)], 0.011)
+    else:
+        for l in ([(-0.62, 0.1), (-0.42, 0.2), (-0.2, 0.17), (0.02, 0.13), (0.22, 0.2), (0.36, 0.38), (0.46, 0.48), (0.62, 0.4), (0.68, 0.32), (0.58, 0.3), (0.48, 0.3), (0.4, 0.14), (0.34, -0.02), (0.1, -0.06), (-0.12, 0.0), (-0.3, -0.06)],
+                  [(0.34, 0.0), (0.52, -0.06), (0.68, -0.2)], [(0.28, -0.04), (0.44, -0.2), (0.4, -0.34)], [(-0.36, 0.0), (-0.48, -0.18), (-0.7, -0.26)],
+                  [(-0.3, -0.06), (-0.3, -0.24), (-0.5, -0.38)], [(-0.6, 0.1), (-0.78, 0.18), (-0.95, 0.1)]):
+            line([(0.03 + x * 0.3, 0.37 + z * 0.33) for x, z in l], 0.013)
+
 def vine_wreath():
     for k in range(5):
         pts = []
@@ -1090,6 +1118,9 @@ THINGS = {
     "drink_rootbeer": lambda: glass((0.2, 0.08, 0.03)), "keep_fossil": ammonite,
     # Ridge Vineyard and its farm shop (B1685)
     "grapes": lambda: grape_bunch((0, 0, 0.5), 1.0), "drink_grape": lambda: glass((0.16, 0.02, 0.14)), "food_grapeboard": grape_board,
+    # the Standing Stones' gifts, one a season (B1692)
+    "keep_stone_leaf": lambda: carved_stone("leaf", (0.12, 0.8, 0.08)), "keep_stone_sun": lambda: carved_stone("sun", (1.0, 0.5, 0.02)),
+    "keep_stone_horse": lambda: carved_stone("horse", (1.0, 0.22, 0.02)), "keep_stone_star": lambda: carved_stone("star", (0.12, 0.5, 1.0)),
     "food_grapejelly": jelly_bread, "keep_wreath": vine_wreath, "keep_barrel": little_barrel,
 }
 
@@ -1098,7 +1129,7 @@ def clear():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete()
 
-FRONT = {"grapes", "keep_wreath", "keep_fossil", "print_ink", "lantern_red", "flybonnet", "toy_kite", "phone_case", "headphones", "art_city", "guitar", "record", "sweet_lolly", "card_birthday", "keep_print", "keep_chime", "tack_bridle_english", "tack_bridle_western", "tack_halter", "tack_martingale", "ribbon_1", "ribbon_2", "ribbon_3", "ribbon_4", "ribbon_5", "ribbon_6"}
+FRONT = {"keep_stone_leaf", "keep_stone_sun", "keep_stone_horse", "keep_stone_star", "grapes", "keep_wreath", "keep_fossil", "print_ink", "lantern_red", "flybonnet", "toy_kite", "phone_case", "headphones", "art_city", "guitar", "record", "sweet_lolly", "card_birthday", "keep_print", "keep_chime", "tack_bridle_english", "tack_bridle_western", "tack_halter", "tack_martingale", "ribbon_1", "ribbon_2", "ribbon_3", "ribbon_4", "ribbon_5", "ribbon_6"}
 SIDE = {"set_trail", "set_allround", "tack_saddle_english", "tack_saddle_western", "set_jump", "set_barrel", "set_dressage", "set_race", "set_champion"}
 
 def shoot(name):

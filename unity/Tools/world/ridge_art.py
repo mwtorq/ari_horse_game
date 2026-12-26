@@ -458,7 +458,94 @@ def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
         for v in m.bm.verts:
             v.co = Vector((v.co.x, v.co.z - h / 2, -v.co.y * 0.9 + d * 0.25))
     m._tag(list(m.bm.faces), "t_menhir")
+    if not fallen:
+        _carve(m, CARVINGS[name], 0.045 / 1.4)
     return m.finish()
+
+
+def _ring(cx, cz, r, a0=0.0, a1=360.0, n=28):
+    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cz + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+
+def _spiral(cx, cz, r, turns, a0=0.0, n=60, flip=1):
+    return [(cx + flip * r * i / n * math.cos(math.radians(a0) + 2 * math.pi * turns * i / n),
+             cz + r * i / n * math.sin(math.radians(a0) + 2 * math.pi * turns * i / n)) for i in range(n + 1)]
+
+
+def _curve(pts, n=6):
+    """A smooth line through the points (Catmull-Rom)."""
+    p = [pts[0]] + list(pts) + [pts[-1]]
+    out = []
+    for i in range(1, len(p) - 2):
+        for k in range(n):
+            t = k / n
+            out.append(tuple(0.5 * (2 * p[i][j] + (p[i + 1][j] - p[i - 1][j]) * t + (2 * p[i - 1][j] - 5 * p[i][j] + 4 * p[i + 1][j] - p[i + 2][j]) * t * t
+                                    + (3 * p[i][j] - p[i - 1][j] - 3 * p[i + 1][j] + p[i + 2][j]) * t ** 3) for j in (0, 1)))
+    return out + [pts[-1]]
+
+
+def _horse(cx, cz, s):
+    """A running horse in a few flowing lines, like a chalk hill figure."""
+    lines = [
+        [(-0.62, 0.1), (-0.42, 0.2), (-0.2, 0.17), (0.02, 0.13), (0.22, 0.2), (0.36, 0.38), (0.46, 0.48), (0.62, 0.4), (0.68, 0.32)],      # tail root, back, neck, head
+        [(0.68, 0.32), (0.58, 0.3), (0.48, 0.3), (0.4, 0.14), (0.34, -0.02), (0.1, -0.06), (-0.12, 0.0), (-0.3, -0.06)],                # jaw, chest, belly
+        [(0.34, 0.0), (0.52, -0.06), (0.68, -0.2)], [(0.28, -0.04), (0.44, -0.2), (0.4, -0.34)],                                            # forelegs, reaching
+        [(-0.36, 0.0), (-0.48, -0.18), (-0.7, -0.26)], [(-0.3, -0.06), (-0.3, -0.24), (-0.5, -0.38)],                                       # hind legs, pushing
+        [(-0.6, 0.1), (-0.78, 0.18), (-0.98, 0.1)], [(0.3, 0.36), (0.14, 0.36), (0.02, 0.28)],                                              # tail, mane
+    ]
+    return [[(cx + x * s, cz + z * s) for x, z in _curve(l)] for l in lines]
+
+
+# The old carvings on the side that faces the ring (B1692), in the stone's own meters before it is scaled up: the sun
+# on the two tallest stones, a running horse, and spirals with a moon.
+CARVINGS = {
+    "StandingStoneA": [_ring(0.1, 2.15, 0.2)] + [_spiral(0.1, 2.15, 0.13, 1.6)]
+                      + [[(0.1 + r * math.cos(math.radians(a)), 2.15 + r * math.sin(math.radians(a))) for r in (0.25, 0.3, 0.35)] for a in range(0, 360, 30)]
+                      + _horse(0.07, 1.3, 0.46),
+    "StandingStoneB": _horse(-0.03, 1.5, 0.44) + [_spiral(-0.2, 0.85, 0.17, 2.4), _spiral(0.16, 0.85, 0.17, 2.4, 180, flip=-1)],
+    "StandingStoneC": [_ring(0.06, 2.9, 0.26, 40, 320), _ring(0.15, 2.9, 0.21, 62, 298)]
+                      + [_spiral(-0.12, 2.0, 0.2, 2.6), _spiral(0.27, 2.0, 0.2, 2.6, 180, flip=-1), _spiral(0.075, 1.62, 0.2, 2.6, 90)],
+}
+
+
+def _carve(m, lines, width, top=False):
+    """Lays carved lines on the front (-Y) of a stone, or on its top: each point is dropped onto the rough surface, and the line is a
+    narrow worn groove's worth of face just off it, in the t_rune material that World.StoneMagic lights up."""
+    from mathutils.bvhtree import BVHTree
+    m.bm.normal_update()
+    tree = BVHTree.FromBMesh(m.bm)
+
+    def on(x, z):
+        if top:
+            hit = tree.ray_cast(Vector((x, z, 6.0)), Vector((0, 0, -1)))
+            return None if hit[0] is None else hit[0] + Vector((0, 0, 0.009))
+        hit = tree.ray_cast(Vector((x, -6.0, z)), Vector((0, 1, 0)))
+        return None if hit[0] is None else hit[0] + Vector((0, -0.009, 0))
+    faces = []
+    for line in lines:
+        pts = []                                                                              # no step longer than 3 cm, to follow the rock
+        for (x0, z0), (x1, z1) in zip(line, line[1:]):
+            n = max(1, math.ceil(math.hypot(x1 - x0, z1 - z0) / 0.03))
+            pts += [(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n) for i in range(n)]
+        pts.append(line[-1])
+        pts = [p for i, p in enumerate(pts) if i == 0 or math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 0.004]
+        edge = []
+        for i, (x, z) in enumerate(pts):
+            a, b = pts[max(0, i - 1)], pts[min(len(pts) - 1, i + 1)]
+            dx, dz = b[0] - a[0], b[1] - a[1]
+            n = math.hypot(dx, dz) or 1.0
+            w = width * 0.5 * (0.55 if i in (0, len(pts) - 1) else 1.0)
+            l, r = on(x - dz / n * w, z + dx / n * w), on(x + dz / n * w, z - dx / n * w)
+            edge.append(None if l is None or r is None else (l, r))
+        for a, b in zip(edge, edge[1:]):
+            if a is None or b is None:
+                continue
+            f = m.bm.faces.new([m.bm.verts.new(v) for v in (a[0], a[1], b[1], b[0])])
+            f.normal_update()
+            if (f.normal.z < 0) if top else (f.normal.y > 0):
+                f.normal_flip()
+            faces.append(f)
+    m._tag(faces, "t_rune")
 
 
 def altar_stone(G):
@@ -466,6 +553,8 @@ def altar_stone(G):
     rng = random.Random(1025)
     m = Mesh("AltarStone")
     _blob(m, "t_menhir", (0, 0, 0.25), (1.6, 0.9, 0.42), rng, jitter=0.08, subdiv=2)
+    _carve(m, [_ring(0, 0, 0.42), _spiral(0, 0, 0.32, 3.2)] + [[(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for r in (0.5, 0.62)]
+                                                              for a in range(0, 360, 30)], 0.04, top=True)
     for k in range(5):
         _blob(m, "t_menhir", (rng.uniform(-2.5, 2.5), rng.uniform(-2.2, 2.2), 0.05), (rng.uniform(0.2, 0.4), rng.uniform(0.2, 0.35), 0.15), rng)
     return m.finish()

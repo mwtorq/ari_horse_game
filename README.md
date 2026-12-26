@@ -536,6 +536,9 @@ Each sport has a venue out in the countryside, with a host:
   - Pick grapes along the rows in summer and fall; a picked vine bears again a game week later, and the farm shop, the Market Hall's fruit stand, Frank, Mary and Gus buy them.
   - The farm shop sells grape juice, cheese and grapes, bread with grape jelly, a grapevine wreath and a little oak barrel.
   - and the **Standing Stones**, an old ring of twelve tall weathered gray stones, one fallen, on the hilltop
+  - On the first morning of each season the Standing Stones wake: the rising sun shines in between the two tallest stones onto the altar stone, the old carvings of suns, moons, spirals and running horses glow, and pale horses of mist trot round the ring until the sun climbs.
+  - Touch the altar stone while the carvings glow and it leaves you a small carved stone to keep, a leaf in spring, the sun in summer, a running horse in fall and a star in winter.
+  - The evening before, a line on the screen tells you what the old folks say about sunrise at the stones.
 - the **mesa road** from the desert road through the town of Sagebrush, under a natural **stone arch** and past a field of rock spires into the canyon, with a camp on the canyon floor, a trail up to the **Mesa Overlook**, and the **Hidden Falls** with their pool at the canyon's head
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)

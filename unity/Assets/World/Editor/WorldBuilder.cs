@@ -191,6 +191,8 @@ namespace World.EditorTools
             Reopen();
             TryShot(() => NightShots(shots));
             Reopen();
+            TryShot(() => StoneShots(shots));
+            Reopen();
             TryShot(() => WinterPondShots(shots));
             Reopen();
             TryShot(() => TowerShots(shots));
@@ -1819,6 +1821,85 @@ namespace World.EditorTools
                 global::Rider.Seasons.Look.Restore();
                 UnityEngine.Object.DestroyImmediate(cam.gameObject);
             }
+        }
+
+        /// <summary>The Standing Stones on the first sunrise of a season (B1692): world-stones-magic-*.png, and the same
+        /// view on an ordinary morning.</summary>
+        static void StoneShots(string dir)
+        {
+            var magic = UnityEngine.Object.FindFirstObjectByType<StoneMagic>(FindObjectsInactive.Include);
+            var clock = UnityEngine.Object.FindFirstObjectByType<global::Ranch.RanchClock>();
+            if (magic == null || clock == null) { Debug.LogWarning("[World] stone stills: no magic or no day clock"); return; }
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            var start = typeof(global::Ranch.RanchClock).GetMethod("Start", flags);
+            var apply = typeof(global::Ranch.RanchClock).GetMethod("Apply", flags);
+            var sun = clock.GetComponent<Light>();
+            if (start == null || apply == null || sun == null) { Debug.LogWarning("[World] stone stills: the day clock has no Start/Apply or no light"); return; }
+            typeof(global::Ranch.RanchClock).GetField("sun", flags)?.SetValue(clock, sun);   // Awake does not run in the editor
+            var keep = (rot: clock.transform.rotation, color: sun.color, power: sun.intensity, shadow: sun.shadowStrength,
+                sky: RenderSettings.skybox, a1: RenderSettings.ambientSkyColor, a2: RenderSettings.ambientEquatorColor,
+                a3: RenderSettings.ambientGroundColor, fog: RenderSettings.fogColor, refl: RenderSettings.reflectionIntensity,
+                hour: clock.hour, day: clock.day);
+            var cam = ShotCamera(60f, 1500f);
+            Vector3 c = magic.altar;
+            var views = new (string name, int day, Vector3 from, Vector3 to)[]
+            {
+                ("before", 0, new Vector3(-19f, 2.6f, -5f), new Vector3(4f, 2.2f, 1f)),
+                ("sunrise", 29, new Vector3(-19f, 2.6f, -5f), new Vector3(4f, 2.2f, 1f)),
+                ("horses", 1, new Vector3(-7f, 1.8f, -22f), new Vector3(0f, 1.6f, -6f)),
+                ("altar", 57, new Vector3(-5.5f, 1.8f, 1.6f), new Vector3(4f, 1.7f, 0f)),
+                ("winter", 85, new Vector3(-24f, 6f, 12f), new Vector3(3f, 1.5f, -1f)),
+            };
+            try
+            {
+                start.Invoke(clock, null);
+                foreach (var v in views)
+                {
+                    clock.day = v.day == 0 ? 30 : v.day;
+                    clock.hour = StoneMagic.Begins(clock.day) + 0.5f;
+                    apply.Invoke(clock, null);
+                    if (v.day > 0) magic.ForStill(clock.day, clock.hour, clock.transform.forward);
+                    Vector3 from = c + v.from, to = c + v.to;
+                    from.y = Mathf.Max(from.y, GroundAt(from.x, from.z) + 1.4f);
+                    cam.transform.position = from;
+                    cam.transform.LookAt(to);
+                    var baked = v.day > 0 ? BakeMist(magic.transform) : null;
+                    Render(cam, $"{dir}/world-stones-{v.name}.png", 1280, 720);
+                    if (baked != null) foreach (var g in baked) UnityEngine.Object.DestroyImmediate(g);
+                    magic.StillDone();
+                }
+            }
+            finally
+            {
+                magic.StillDone();
+                clock.transform.rotation = keep.rot; sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow;
+                RenderSettings.skybox = keep.sky; RenderSettings.ambientSkyColor = keep.a1; RenderSettings.ambientEquatorColor = keep.a2;
+                RenderSettings.ambientGroundColor = keep.a3; RenderSettings.fogColor = keep.fog; RenderSettings.reflectionIntensity = keep.refl;
+                clock.hour = keep.hour; clock.day = keep.day;
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
+        }
+
+        /// <summary>Skinning does not run in a batch-mode editor: still copies of the mist horses as they are posed.</summary>
+        static List<GameObject> BakeMist(Transform root)
+        {
+            var list = new List<GameObject>();
+            foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!smr.enabled || smr.sharedMesh == null) continue;
+                var mesh = new Mesh();
+                smr.BakeMesh(mesh, true);
+                var go = new GameObject("baked " + smr.name);
+                go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                go.transform.localScale = smr.transform.lossyScale;
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = smr.sharedMaterials;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                smr.enabled = false;
+                list.Add(go);
+            }
+            return list;
         }
 
         static void NightShots(string dir)
