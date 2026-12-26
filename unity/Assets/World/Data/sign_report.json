@@ -6,7 +6,7 @@
    "text": "AQUARIUM",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 1.1,
+   "hgt": 1.25,
    "turned": false,
    "blocked": false,
    "contrast": 7.63
@@ -221,14 +221,24 @@
    "contrast": 4.37
   },
   {
+   "model": "LM_ConcertHall",
+   "text": "CONCERT HALL",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.85,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
    "model": "LM_DeptStore",
    "text": "FITTING",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -243,22 +253,22 @@
   {
    "model": "LM_DeptStore",
    "text": "HATS",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
    "text": "MEN",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -273,12 +283,12 @@
   {
    "model": "LM_DeptStore",
    "text": "SHOES",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -303,22 +313,22 @@
   {
    "model": "LM_DeptStore",
    "text": "TEA ROOM",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
    "text": "WOMEN",
-   "ink": "g_black",
-   "back": "t_wood",
+   "ink": "g_gold",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 19.46
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -608,7 +618,7 @@
    "hgt": 0.38,
    "turned": false,
    "blocked": false,
-   "contrast": 18.69
+   "contrast": 8.88
   },
   {
    "model": "LM_HotelTower",

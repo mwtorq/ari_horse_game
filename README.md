@@ -346,6 +346,12 @@ Each sport has a venue out in the countryside, with a host:
   - Its walls have raised walnut panels, you can sit at the long tables, the two chairs on the dais face the hall, and the college library's reading tables have leather chairs.
   - The Botanic Garden's lily pond shows clean water instead of black shards where the water met its stone rim.
   - The aquarium's outdoor seal pool shows its water, which sat below its rim.
+  - The City Aquarium's front rolls up in white, sea-green and blue waves with riveted portholes at its corners.
+  - Three seals bask on the rocks of the pool outside it, and a bronze whale's tail rises from a second pool.
+  - The Concert Hall's foyer is clear glass between slim white frames, with its name in lit letters over the doors, music banners on flagpoles and two smooth paneled shells behind.
+  - The Sports Center has a running track with marked lanes round a mown soccer pitch, floodlights and tennis courts with nets behind wire fences.
+  - The covered stands on both sides of the pitch have red and blue seats, and you can sit in them.
+  - Clipped round shrubs grow in the stone planters outside the city's public buildings.
   - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
   - The City Stadium's pitch is real turf, mown in light and dark stripes.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.

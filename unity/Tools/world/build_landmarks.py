@@ -1468,10 +1468,12 @@ def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, fon
                 pass
 
 
-def bush(m, x, y, z, r, mat="g_leaf"):
-    rings = [(Vector((x, y, z + r * 1.3 * math.sin(t))), r * (0.55 + 0.45 * math.cos(t)) * (1.0 if t < 1.5 else 0.2))
-             for t in [math.pi / 2 * k / 4 for k in range(5)]]
-    m.lathe(mat, rings, sides=9, jitter=0.08, tip=False)
+def bush(m, x, y, z, r, mat="t_lawn"):
+    """A rounded shrub: a leafy middle with smaller mounds round it (B1557: it was one faceted lump)."""
+    ball(m, mat, x, y, z + r * 0.55, r * 0.8, sides=16)
+    for k in range(5):
+        a = 1.2566 * k + r
+        ball(m, mat, x + math.cos(a) * r * 0.42, y + math.sin(a) * r * 0.42, z + r * (0.38 + 0.1 * (k % 2)), r * 0.56, sides=12)
 
 
 def rooftop(m, w, d, z, seed=0):
@@ -1798,8 +1800,8 @@ def bank(m):
     m.box("t_roof_green", (0, 2, h + 1.8), (w * 0.55, d * 0.5, 3.0))       # attic storey with a copper roof
     m.box("t_trim", (0, 2, h + 0.4), (w * 0.6, d * 0.55, 0.3))
     # gilded letters on a dark bronze panel in the frieze (gold on plain stone read as nothing from the street)
-    m.box("t_iron", (0, -d / 2 - 4.14, zt - 0.45), (9.6, 0.06, 1.25))
-    text(m, "CITY BANK", 0, -d / 2 - 4.2, zt - 0.45, 0.85, "g_gold")
+    m.box("t_iron", (0, -d / 2 - 4.24, zt - 0.45), (9.6, 0.16, 1.25))       # stands proud of the frieze molding
+    text(m, "CITY BANK", 0, -d / 2 - 4.34, zt - 0.45, 0.85, "g_gold")
     forecourt(m, w, -d / 2 - 5.2, lamps=False, benches=2, planters=4)
     for k in range(16):                                                   # dentils under the cornice
         m.box("t_trim", (-w / 2 + 1 + k * (w - 2) / 15, -d / 2 - 0.1, h - 0.65), (0.3, 0.3, 0.3))
@@ -2470,12 +2472,26 @@ def dept_store(m):
         m.cyl("g_gold", (7.0 + q * 2.0, 12.2, 0.0), 0.03, 1.0, sides=6)
     return w, d + 4, h + 10
 
+def seal(m, x, y, z, yaw, up=0.5):
+    """A harbor seal resting on a rock with its head raised (B1557): up 0 to 1 is how high it looks."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    P = lambda u, v, w: (x + u * c - v * s, y + u * s + v * c, z + w)
+    sweep(m, "t_iron", [(P(-0.95, 0, 0.1), 0, 0), (P(-0.8, 0, 0.12), 0.09, 0.06), (P(-0.45, 0, 0.17), 0.2, 0.16), (P(0.05, 0, 0.22), 0.27, 0.22), (P(0.4, 0, 0.3 + 0.08 * up), 0.22, 0.2),
+                        (P(0.62, 0, 0.42 + 0.2 * up), 0.15, 0.14), (P(0.78, 0, 0.5 + 0.25 * up), 0.13, 0.115), (P(0.9, 0, 0.49 + 0.25 * up), 0.07, 0.06), (P(0.96, 0, 0.48 + 0.25 * up), 0, 0)], 16)
+    for t in (-1, 1):
+        sweep(m, "t_iron", [(P(0.3, t * 0.16, 0.16), 0, 0), (P(0.34, t * 0.28, 0.08), 0.09, 0.03), (P(0.3, t * 0.42, 0.04), 0.07, 0.02), (P(0.24, t * 0.52, 0.03), 0, 0)], 8)
+        sweep(m, "t_iron", [(P(-0.85, t * 0.03, 0.1), 0, 0), (P(-1.0, t * 0.09, 0.09), 0.06, 0.02), (P(-1.15, t * 0.17, 0.08), 0.06, 0.015), (P(-1.24, t * 0.2, 0.08), 0, 0)], 8)
+        ball(m, "g_black", *P(0.85, t * 0.075, 0.55 + 0.25 * up), 0.018, sides=8)
+    ball(m, "g_black", *P(0.955, 0, 0.5 + 0.25 * up), 0.025, sides=8)
+
+
 @landmark("LM_Aquarium", "City Aquarium")
 def aquarium(m):
+    quick_mesh(m)
     w, d = 52.0, 42.0
     WH = 7.5                                                              # the walk-in halls' ceiling (B760)
-    m.box("c_concrete", (0, 0, 0.4), (w, d, 0.8))
-    lobby_steps(m, 0, -d / 2, 14.0, 0.8)                                  # up the 0.8 m plinth to the doors (B1073)
+    m.box("t_ashlar", (0, 0, 0.4), (w, d, 0.8))
+    lobby_steps(m, 0, -d / 2, 14.0, 0.8, mat="t_ashlar")                                  # up the 0.8 m plinth to the doors (B1073)
     doors = [(-4.0, 2.6, 3.2), (0.0, 2.6, 3.2), (4.0, 2.6, 3.2)]
     x0, x1, y0, y1 = hall(m, "LM_Aquarium", w - 6, d - 4, 0.8, WH - 0.8, doors, outer="c_fac_glass", inner="t_wall_blue",
                           floor="m_mosaic", ceil="g_black", T=0.4, top=0.3, door_frame="t_white",
@@ -2492,10 +2508,26 @@ def aquarium(m):
         pts += [(-w / 2 + 3, zz(0.55))]
         m.prism("c_fac_glass" if k % 3 else "t_white", pts, 'y', y0_, y1_)
     # concrete front frame with the three doorways, the glass over them and fins above
-    wall_x(m, "c_concrete", -d / 2 + 1.4, -(w - 4) / 2, (w - 4) / 2, 0.8, 12.2, 1.0, [(x, dw + 0.2, dh) for x, dw, dh in doors])
-    for k in range(13):
-        m.box("t_white", (-w / 2 + 3 + k * (w - 6) / 12, -d / 2 + 0.75, 9.6), (0.35, 0.5, 5.0))
-    forecourt(m, w, -d / 2 - 0.5, benches=3, planters=6)
+    wall_x(m, "t_plaster", -d / 2 + 1.4, -(w - 4) / 2, (w - 4) / 2, 0.8, 12.2, 1.0, [(x, dw + 0.2, dh) for x, dw, dh in doors])
+    # B1557: three waves roll across the top of the front, deep blue behind, foam in front (it was dark concrete and fins)
+    fy, X0, n = -d / 2 + 0.9, -(w - 4) / 2, 64
+    for mat, y0_, y1_, base, amp, waves, ph in (("t_blue", fy + 0.12, fy + 0.9, 14.3, 1.3, 2.5, 0.0), ("m_mosaic", fy - 0.1, fy + 0.12, 13.4, 0.85, 3.5, 1.3), ("t_white", fy - 0.32, fy - 0.1, 11.2, 0.6, 5.0, 2.4)):
+        top = lambda q: base + amp * math.sin(2 * math.pi * waves * q / n + ph) + 0.35 * amp * math.sin(4 * math.pi * waves * q / n + ph)
+        for q in range(n):
+            e_ = {"t_blue": 0.04, "m_mosaic": -0.03, "t_white": -0.08}[mat]                  # ends a hair apart, so none flicker
+            xa, xb = X0 + e_ + (w - 4 - 2 * e_) * q / n, X0 + e_ + (w - 4 - 2 * e_) * (q + 1) / n
+            m.prism(mat, [(xa, 9.4), (xb, 9.4), (xb, top(q + 1)), (xa, top(q))], 'y', y0_, y1_)
+    for s_ in (-1, 1):                                                     # ends of the front, tiled, with portholes
+        m.box("m_mosaic", (s_ * (w / 2 - 4.5), fy - 0.16, 1.5), (4.9, 0.14, 1.4))
+        for z_ in (3.9, 7.0):
+            m.cyl("t_steel", (s_ * (w / 2 - 4.5), fy + 0.02, z_), 1.2, 0.2, sides=32, rot=RX(90))
+            m.cyl("t_glass", (s_ * (w / 2 - 4.5), fy - 0.12, z_), 1.0, 0.1, sides=32, rot=RX(90))
+            for q in range(12):
+                a = math.pi * q / 6
+                m.cyl("t_iron", (s_ * (w / 2 - 4.5) + 1.1 * math.cos(a), fy - 0.17, z_ + 1.1 * math.sin(a)), 0.05, 0.05, sides=8, rot=RX(90))
+    forecourt(m, w, -d / 2 - 0.5, benches=0, planters=6)
+    for x in (-7.5, 7.5):
+        benches(m, x, -d / 2 - 7.6, 0.08, 1)
     wall_x(m, "t_glass", -d / 2 + 0.85, -(w - 14) / 2, (w - 14) / 2, 1.0, 7.0, 0.1, [(x, dw + 0.4, dh + 0.2) for x, dw, dh in doors])
     for k in range(9):
         x = -w / 2 + 7 + k * (w - 14) / 8
@@ -2505,18 +2537,43 @@ def aquarium(m):
     m.box("t_white", (0, -d / 2 - 2.5, 5.0), (16.0, 6.0, 0.35))           # entrance canopy
     for x in (-7, 7):
         m.cyl("t_white", (x, -d / 2 - 5.0, 0.8), 0.18, 4.2, sides=10)
-    m.box("t_blue", (0, -d / 2 + 0.55, 8.4), (16.0, 0.3, 1.8))            # blue name band
-    text(m, "AQUARIUM", 0, -d / 2 + 0.4, 8.4, 1.1, "t_white")
+    m.box("t_blue", (0, -d / 2 + 0.45, 8.4), (17.0, 0.5, 1.9))            # blue name band
+    for z_ in (7.42, 9.38):
+        m.box("t_steel", (0, -d / 2 + 0.43, z_), (17.2, 0.6, 0.1))
+    text(m, "AQUARIUM", 0, -d / 2 + 0.2, 8.4, 1.25, "t_white", depth=0.08)
     # outdoor seal pool and a whale tail sculpture by the door
-    m.cyl("c_concrete", (-15, -d / 2 - 8, 0), 6.0, 1.0, sides=28)
-    m.cyl("t_water", (-15, -d / 2 - 8, 0.98), 5.6, 0.04, sides=28)
-    for k in range(6):
-        a = k * 1.05
-        m.box("t_beachrock", (-15 + math.cos(a) * 3.2, -d / 2 - 8 + math.sin(a) * 2.5, 1.0), (1.4, 1.0, 0.9), rot=(0, 0, a))
-    m.cyl("c_concrete", (15, -d / 2 - 8, 0), 1.6, 0.8, sides=14)
-    m.beam("t_iron", (15, -d / 2 - 8, 0.8), (15, -d / 2 - 7.6, 4.0), 0.5, 0.35)
+    px, py = -15.0, -d / 2 - 8
+    annulus(m, "t_ashlar", px, py, 5.55, 6.0, 0.0, 1.05, n=48)
+    m.cyl("t_wall_blue", (px, py, 0), 5.56, 0.3, sides=48)
+    m.cyl("t_water", (px, py, 0.3), 5.57, 0.6, sides=48)
+    for x_, y_, r_, h_ in ((0.6, 0.8, 1.9, 1.35), (-1.6, 0.2, 1.4, 1.2), (2.6, -0.4, 1.2, 1.15), (-0.4, 2.4, 1.2, 1.9), (-3.0, -1.6, 0.8, 1.1), (3.2, 2.2, 0.7, 1.2)):
+        boulder(m, px + x_, py + y_, 0.25, r_, h=h_)
+    for x_, y_, z_, yaw, up in ((0.7, 0.5, 1.6, 0.4, 1.0), (-1.7, 0.0, 1.45, 2.6, 0.3), (2.7, -0.5, 1.4, -0.7, 0.6)):
+        seal(m, px + x_, py + y_, z_, yaw, up)
+    # a whale's tail in bronze, diving into a round of blue tiles
+    px, py = 15.0, -d / 2 - 8
+    annulus(m, "t_ashlar", px, py, 2.6, 2.95, 0.0, 0.5, n=40)
+    m.cyl("m_mosaic", (px, py, 0), 2.62, 0.32, sides=40)
+    sweep(m, "g_leather", [((px, py - 0.5, 0.0), 0, 0), ((px, py - 0.5, 0.2), 0.85, 0.75), ((px, py - 0.35, 1.3), 0.6, 0.55), ((px, py - 0.05, 2.5), 0.36, 0.34), ((px, py + 0.2, 3.4), 0.24, 0.26), ((px, py + 0.32, 4.0), 0, 0)], 18)
     for sgn in (-1, 1):
-        m.prism("t_iron", [(15, 3.8), (15 + sgn * 2.4, 4.8), (15 + sgn * 2.6, 4.0)][::sgn], 'y', -d / 2 - 7.8, -d / 2 - 7.4)
+        sl = m.slot("g_leather")                                          # each fluke: a swept-back blade, thick at the root
+        prof = [(0.0, 3.35, 4.05, 0.16), (0.5, 3.55, 4.45, 0.14), (1.1, 3.9, 4.85, 0.11), (1.8, 4.35, 5.05, 0.07), (2.4, 4.72, 5.02, 0.04), (2.75, 4.86, 4.9, 0.01)]
+        secs = []
+        for u, z0_, z1_, th in prof:
+            yy = py + 0.24 + 0.1 * u
+            secs.append([m.bm.verts.new((px + sgn * u, yy + th * o, z0_ + (z1_ - z0_) * t)) for t, o in ((0, 0), (0.3, -1), (0.7, -0.7), (1, 0), (0.7, 0.7), (0.3, 1))])
+        for a_, b_ in zip(secs, secs[1:]):
+            for q in range(6):
+                v4 = (a_[q], a_[(q + 1) % 6], b_[(q + 1) % 6], b_[q])
+                f = m.bm.faces.new(v4 if sgn < 0 else v4[::-1])
+                f.material_index = sl
+                f.smooth = True
+                f.normal_update()
+    for sgn in (-1, 1):
+        shade_tree(sgn * 27.8, -26.5, "TreeA", 0.42, 60 * sgn)
+        shade_tree(sgn * 27.8, 0.0, "TreeC", 0.36, 130 * sgn)
+        shade_tree(sgn * 27.8, 16.0, "TreeA", 0.36, 200 * sgn)
+        night_lamp(sgn * (w / 2 - 1.0), -d / 2 - 8.1, 0.08, 4.6)
     # ---- inside: entrance hall, two tank galleries, the ocean tunnel and a touch pool
     Z = 0.8
     wall_x(m, "t_wall_blue", -4.0, x0, x1, Z, WH, 0.3, [(-14.0, 3.0, 3.4), (0.0, 4.0, 3.4), (14.0, 3.0, 3.4)])
@@ -2910,44 +2967,94 @@ def concert_foyer(m, x0, x1, y0, y1, z):
     m.box("g_gold", (x0 + 0.07, (y0 + y1) / 2 + 0.5, z + 3.4), (0.02, 4.2, 1.05))
 
 
+def cloth(m, mat, x, y, z, w, h):
+    """A hanging banner, x to x + w, with soft folds down its length (B1557)."""
+    sl = m.slot(mat)
+    for flip in (0, 1):
+        rows = [[m.bm.verts.new((x + w * k / 10, y + 0.05 * math.sin(k * 1.35) + 0.008 * flip, z + e * h)) for e in (0, 1)] for k in range(11)]
+        for a, b in zip(rows, rows[1:]):
+            f = m.bm.faces.new((a[0], b[0], b[1], a[1]) if not flip else (a[0], a[1], b[1], b[0]))
+            f.material_index = sl
+            f.smooth = True
+            f.normal_update()
+
+
 @landmark("LM_ConcertHall", "Concert Hall")
 def concert_hall(m):
+    quick_mesh(m)
     w, d = 50.0, 46.0
     m.box("c_pave", (0, 0, 0.3), (w + 2, d + 2, 0.6))
     # a stack of curved, leaning shells clad in steel, with a glass foyer between
     shells = [(-12, -1.0, 18, 16, 0.25), (8, 2, 22, 20, -0.2), (-2, 12, 16, 14, 0.12)]
-    for cx, cy, rw, hh, lean in shells:
-        rings = []
-        for k in range(9):
-            t = k / 8
-            rr = rw / 2 * math.sqrt(max(0.0, 1 - (t * 0.92) ** 2))
-            rings.append((Vector((cx + lean * hh * t, cy, 0.6 + hh * t)), rr))
-        m.lathe("c_concrete", rings, sides=22, tip=False)
-        m.cyl("t_trim", (cx, cy, 0.6), rw / 2 + 0.3, 0.5, sides=22)
-    for cx, cy, rw, hh, lean in shells:                                   # standing-seam ribs on each shell
-        for k in range(10):
-            a = 2 * math.pi * k / 10
-            pts = []
-            for q in range(8):
-                t = q / 8
-                rr = rw / 2 * math.sqrt(max(0.0, 1 - (t * 0.92) ** 2)) * 1.01
-                pts.append(Vector((cx + lean * hh * t + math.cos(a) * rr, cy + math.sin(a) * rr, 0.6 + hh * t)))
+    for cx, cy, rw, hh, lean in shells:                                   # B1557: smooth pale shells, closed at the crown
+        prof = lambda t: rw / 2 * math.sqrt(max(0.0, 1 - t ** 2.2))
+        N = 18
+        rings = [(Vector((cx + lean * hh * (q / N), cy, 0.6 + hh * (q / N))), max(0.02, prof(q / N))) for q in range(N + 1)]
+        smooth_lathe(m, "t_trim", rings, sides=48)
+        m.cyl("t_ashlar", (cx, cy, 0.6), rw / 2 + 0.35, 0.9, sides=48)
+        for k in range(16):                                               # standing seams, and a gutter ring part way up
+            a = 2 * math.pi * k / 16
+            pts = [Vector((cx + lean * hh * t + math.cos(a) * prof(t) * 1.004, cy + math.sin(a) * prof(t) * 1.004, 0.6 + hh * t)) for t in [q / 14 * 0.985 for q in range(15)]]
             for p_, q_ in zip(pts, pts[1:]):
-                m.beam("t_trim", p_, q_, 0.16)
+                m.beam("t_steel", p_, q_, 0.09)
+        for t in (0.33, 0.66):
+            for k in range(48):
+                a, b = 2 * math.pi * k / 48, 2 * math.pi * (k + 1) / 48
+                m.beam("t_steel", (cx + lean * hh * t + math.cos(a) * prof(t), cy + math.sin(a) * prof(t), 0.6 + hh * t), (cx + lean * hh * t + math.cos(b) * prof(t), cy + math.sin(b) * prof(t), 0.6 + hh * t), 0.1)
+        ball(m, "g_gold", cx + lean * hh, cy, 0.7 + hh, 0.3, sides=14)
     # the glass foyer you walk into (B760): foyer, bar on the left, cloakroom on the right
     fd = [(-8 + k * 4, 2.2, 3.0) for k in range(5)]
-    x0, x1, y0, y1 = hall(m, "LM_ConcertHall", 40.0, 9.0, 0.6, 8.6, fd, outer="c_fac_glass", inner="c_fac_glass",
+    x0, x1, y0, y1 = hall(m, "LM_ConcertHall", 40.0, 9.0, 0.6, 8.6, fd, outer="t_pane", inner="t_pane",
                           floor="t_floor_check", ceil="t_ceiling", T=0.3, cy=-d / 2 + 7.5, base="c_pave", top=0.25,
                           door_frame="t_iron", lamps=[(-4, -15.5, 6.0), (4, -15.5, 6.0), (-16, -15.5, 3.2)])
     tile_floor(m, x0, x1, y0, y1, 0.62, step=1.4)                         # polished stone under the rugs
     concert_foyer(m, x0, x1, y0, y1, 0.6)
-    m.box("t_white", (0, -d / 2 + 8, 9.7), (42.0, 11.0, 0.5))
-    m.box("t_white", (0, -d / 2 + 1.5, 5.6), (30.0, 3.0, 0.3))            # entrance canopy
+    fy = -d / 2 + 7.5 - 4.5                                               # B1557: clear glass in white mullions, so the lit foyer shows
+    for q in range(21):
+        x = -20 + 2 * q
+        low = 0.6 if min(abs(x - c) for c, *_ in fd) > 1.2 else 3.9
+        m.box("t_white", (x, fy - 0.06, (low + 8.6) / 2), (0.14, 0.26, 8.6 - low))
+    for z_ in (4.0, 6.3):
+        m.box("t_white", (0, fy - 0.05, z_), (40.0, 0.18, 0.12))
+    for s_ in (-1, 1):
+        for q in range(1, 5):
+            m.box("t_white", (s_ * 20.05, fy + q * 1.8, 4.6), (0.26, 0.14, 8.0))
+        for z_ in (4.0, 6.3):
+            m.box("t_white", (s_ * 20.05, fy + 4.5, z_), (0.18, 9.0, 0.12))
+        m.box("t_ashlar", (s_ * 20.0, fy, 4.6), (0.8, 0.8, 8.0))
+    m.box("t_trim", (0, -d / 2 + 8, 9.05), (41.4, 10.6, 0.8))              # the roof: a deep pale edge with a thin steel lip
+    m.box("t_steel", (0, -d / 2 + 8, 9.52), (43.0, 12.0, 0.18))
+    m.box("t_trim", (0, -d / 2 + 1.3, 5.6), (30.0, 3.4, 0.34))             # entrance canopy, its name along the edge
+    m.box("t_steel", (0, -d / 2 + 1.3, 5.8), (30.4, 3.8, 0.08))
+    for x in (-14.0, -7.0, 7.0, 14.0):
+        m.cyl("t_steel", (x, -d / 2 - 0.1, 0.6), 0.13, 4.9, sides=14)
+    m.box("t_beam_dark", (0, -d / 2 - 0.5, 6.45), (16.0, 0.16, 1.2))
+    text(m, "CONCERT HALL", 0, -d / 2 - 0.6, 6.45, 0.85, "g_gold", depth=0.06)
+    for q in range(8):                                                    # lamps under the canopy
+        m.cyl("lamp_bulb", (-12.25 + 3.5 * q, -d / 2 + 1.0, 5.4), 0.16, 0.04, sides=14)
     steps(m, 28.0, -d / 2 - 1.75, 3, rise=0.2, run=0.5)                   # in front of the forecourt (were under it)
-    for k in range(6):                                                    # banner poles with long banners
-        x = -20 + k * 8
-        m.cyl("t_iron", (x, -d / 2 - 2.0, 0.6), 0.1, 9.0, sides=8)
-        m.box(("t_red", "t_blue", "g_gold")[k % 3], (x + 0.7, -d / 2 - 2.0, 6.8), (1.2, 0.04, 4.2))
+    for k, x in enumerate((-22.0, -18.0, 18.0, 22.0)):                    # banners on poles, clear of the doors
+        m.cyl("t_ashlar", (x, -d / 2 - 0.3, 0.6), 0.35, 0.4, sides=16)
+        m.cyl("t_steel", (x, -d / 2 - 0.3, 0.9), 0.08, 8.2, sides=12)
+        ball(m, "g_gold", x, -d / 2 - 0.3, 9.2, 0.14, sides=10)
+        for z_ in (8.7, 4.7):
+            m.beam("t_steel", (x, -d / 2 - 0.3, z_), (x + 1.35, -d / 2 - 0.3, z_), 0.05)
+        cloth(m, ("t_red", "t_blue")[k % 2], x + 0.1, -d / 2 - 0.3, 4.75, 1.2, 3.9)
+        m.cyl("g_gold", (x + 0.7, -d / 2 - 0.22, 6.3), 0.24, 0.2, sides=16, rot=RX(90))                       # a note on each
+        m.box("g_gold", (x + 0.9, -d / 2 - 0.32, 7.0), (0.06, 0.18, 1.4))
+        m.box("g_gold", (x + 1.03, -d / 2 - 0.32, 7.62), (0.3, 0.18, 0.14))
+    for s_ in (-1, 1):
+        for y_, r_ in ((-9.0, 0.42), (2.0, 0.45), (13.0, 0.45)):
+            shade_tree(s_ * 23.6, y_, "TreeA" if y_ < 0 else "TreeC", r_, 77 * y_ * s_)
+            annulus(m, "t_ashlar", s_ * 23.6, y_, 0.95, 1.2, 0.6, 0.8, n=24)
+            m.cyl("g_soil", (s_ * 23.6, y_, 0.6), 0.96, 0.08, sides=24)
+        for x in (15.2, 20.0):
+            m.box("t_ashlar", (s_ * x, -d / 2 + 1.0, 0.95), (2.6, 1.1, 0.7))
+            m.box("g_soil", (s_ * x, -d / 2 + 1.0, 1.31), (2.4, 0.9, 0.04))
+            for q in (-0.75, 0.0, 0.75):
+                bush(m, s_ * x + q, -d / 2 + 1.0, 1.25, 0.42)
+        night_lamp(s_ * 7.0, -d / 2 - 0.8, 0.62, 5.0, halo=False)
+        night_lamp(s_ * 19.0, -d / 2 - 0.8, 0.62, 5.0, halo=False)
     return w, d + 4, 24.0
 
 
@@ -3431,6 +3538,7 @@ def arena_inside(m, name, ax, ay, z):
 @landmark("LM_SportsCenter", "Sports Center")
 def sports_center(m):
     """2 x 2 blocks: an indoor arena, an outdoor running track around a football pitch, and tennis courts."""
+    quick_mesh(m)
     m.box("c_pave", (0, 0, 0.15), (126.0, 126.0, 0.3))
     # arena: oval drum with a shallow domed roof, on the north half
     ax, ay = -22.0, 30.0
@@ -3447,14 +3555,28 @@ def sports_center(m):
         m.box("c_fac_concrete", (cx_, cy_, 0.3 + 7.0), (0.5, 5.3, 14.0), rot=(0, 0, a))
         m.box("t_wall_butter", (ax + math.cos(a) * 29.47, ay + math.sin(a) * 29.47, 0.3 + 6.85), (0.06, 5.25, 13.7), rot=(0, 0, a))
     m.cyl("t_ceiling", (ax, ay, 14.0), 29.6, 0.3, sides=36)
-    for k in range(18):                                                   # vertical fins round the drum
-        a = 2 * math.pi * k / 18
-        m.box("t_white", (ax + math.cos(a) * 30.3, ay + math.sin(a) * 30.3, 7.3), (0.6, 1.2, 14.0), rot=(0, 0, a))
-    for k in range(18):
-        if k == 13:                                                       # no pane over the doorway
+    for k in range(36):                                                   # B1557: a stone foot, slim fins, glass between them and a cornice
+        a = 2 * math.pi * (k + 0.5) / 36
+        ca, sa = math.cos(a), math.sin(a)
+        m.box("t_white", (ax + ca * 30.35, ay + sa * 30.35, 7.4), (0.8, 0.32, 14.2), rot=(0, 0, a))
+        m.box("t_ashlar", (ax + ca * 30.4, ay + sa * 30.4, 0.85), (1.1, 0.7, 1.1), rot=(0, 0, a))
+        a = 2 * math.pi * k / 36
+        ca, sa = math.cos(a), math.sin(a)
+        for z_, h_, r_ in ((14.3, 0.7, 30.55), (9.4, 0.3, 30.25), (5.0, 0.3, 30.25)):
+            m.box("t_white", (ax + ca * r_, ay + sa * r_, z_), (0.9 if h_ > 0.5 else 0.5, 5.42, h_), rot=(0, 0, a))
+        if k in (26, 27, 28):
             continue
-        a = 2 * math.pi * (k + 0.5) / 18
-        m.box("t_glass", (ax + math.cos(a) * 30.05, ay + math.sin(a) * 30.05, 3.0), (0.1, 6.0, 4.0), rot=(0, 0, a))
+        m.box("t_ashlar", (ax + ca * 30.1, ay + sa * 30.1, 0.75), (0.5, 5.2, 0.9), rot=(0, 0, a))
+        m.box("t_glass", (ax + ca * 30.06, ay + sa * 30.06, 3.05), (0.16, 4.7, 3.6), rot=(0, 0, a))
+        for u in (-1.2, 1.2):
+            m.box("t_white", (ax + ca * 30.12 - sa * u, ay + sa * 30.12 + ca * u, 3.05), (0.18, 0.1, 3.6), rot=(0, 0, a))
+        if k % 2 == 0:                                                    # tall sport banners on every other bay
+            m.box(("t_blue", "t_red", "t_green")[k // 2 % 3], (ax + ca * 30.22, ay + sa * 30.22, 9.5), (0.1, 3.0, 7.6), rot=(0, 0, a))
+            m.box("t_white", (ax + ca * 30.25, ay + sa * 30.25, 6.6), (0.1, 3.0, 0.3), rot=(0, 0, a))
+            m.cyl(("g_orange", "t_white", "g_gold")[k // 2 % 3], (ax + ca * 30.2, ay + sa * 30.2, 10.6), 1.05, 0.12, sides=32, rot=Matrix.Rotation(a, 4, 'Z') @ RY(90))
+            for u in (-0.42, 0.42):
+                m.box("t_iron", (ax + ca * 30.3 - sa * u, ay + sa * 30.3 + ca * u, 10.6), (0.06, 0.05, 1.9), rot=(0, 0, a))
+            m.box("t_iron", (ax + ca * 30.3, ay + sa * 30.3, 10.6), (0.06, 2.08, 0.05), rot=(0, 0, a))
     arena_inside(m, "LM_SportsCenter", ax, ay, 0.3)
     dome(m, (ax, ay, 14.3), 30.0, h=7.0, mat="t_white", sides=36, lantern=False)
     m.box("t_white", (ax, ay - 32.0, 5.0), (16.0, 6.0, 0.4))              # entrance canopy
@@ -3462,39 +3584,133 @@ def sports_center(m):
     text(m, "SPORTS CENTER", ax, ay - 35.12, 6.2, 0.9, "t_white")
     for x in (-7.5, 7.5):
         m.cyl("t_white", (ax + x, ay - 34.6, 0.3), 0.2, 4.7, sides=10)
-    # outdoor track and pitch on the south-east
+    # outdoor track and pitch on the south-east: six clay lanes with white lines round a mown pitch (B1557)
     tx, ty = 22.0, -26.0
-    def oval(mat, a, b, z, th):
-        for k in range(40):
-            t0, t1 = 2 * math.pi * k / 40, 2 * math.pi * (k + 1) / 40
-            p = [(tx + math.cos(t) * a, ty + math.sin(t) * b) for t in (t0, t1)]
-            m.poly(mat, [(tx, ty, z), (p[0][0], p[0][1], z), (p[1][0], p[1][1], z)])
-    oval("t_red", 40.0, 30.0, 0.32, 0.0)
-    m.box("t_green", (tx, ty, 0.34), (60.0, 38.0, 0.02))                   # pitch (green paint over the track)
-    for k in range(6):                                                    # pitch stripes and lines
-        m.box("g_leaf", (tx - 25 + k * 10, ty, 0.36), (5.0, 38.0, 0.01))
-    m.box("t_white", (tx, ty, 0.37), (0.15, 38.0, 0.01))
+    def oval(R_, S=10.0, n=20):                                            # two half circles joined by straights
+        return [(tx + S + R_ * math.cos(math.pi * (k / n - 0.5)), ty + R_ * math.sin(math.pi * (k / n - 0.5))) for k in range(n + 1)] + \
+               [(tx - S + R_ * math.cos(math.pi * (k / n + 0.5)), ty + R_ * math.sin(math.pi * (k / n + 0.5))) for k in range(n + 1)]
+    def ring(mat, ra, rb, z):
+        A, B = oval(ra), oval(rb)
+        sl = m.slot(mat)
+        for k in range(len(A)):
+            q = (k + 1) % len(A)
+            f = m.bm.faces.new([m.bm.verts.new((*p, z)) for p in (A[k], B[k], B[q], A[q])])
+            f.material_index = sl
+            f.normal_update()
+            if f.normal.z < 0:
+                f.normal_flip()
+    ring("g_clay", 23.4, 30.6, 0.33)
+    for k in range(7):
+        ring("t_white", 23.4 + 1.2 * k - 0.04, 23.4 + 1.2 * k + 0.04, 0.336)
+    fld = oval(23.36)
+    f = m.bm.faces.new([m.bm.verts.new((*p, 0.33)) for p in fld])
+    f.material_index = m.slot("t_lawn")
+    f.normal_update()
+    for k in range(5):                                                    # mown stripes
+        m.box("t_lawn_dark", (tx - 20 + k * 10, ty, 0.334), (5.0, 34.0, 0.006))
+    L = lambda x, y, a, b: m.box("t_white", (tx + x, ty + y, 0.341), (a, b, 0.006))
+    L(0, 0, 0.12, 34.0)
     for s in (-1, 1):
-        m.box("t_white", (tx + s * 28, ty, 1.5), (0.12, 7.0, 0.12))       # goals
-        for q in (-1, 1):
-            m.box("t_white", (tx + s * 28, ty + q * 3.5, 0.9), (0.12, 0.12, 2.4))
-    for s in (-1, 1):                                                     # stands along both sides
+        L(0, s * 17.0, 50.12, 0.12); L(s * 25.0, 0, 0.12, 34.0)
+        L(s * 17.0, 0, 0.12, 18.0); L(s * 21.0, 9.0, 8.0, 0.12); L(s * 21.0, -9.0, 8.0, 0.12)
+        for q in (-1, 1):                                                 # goals with round posts and nets
+            m.cyl("t_white", (tx + s * 25, ty + q * 3.0, 0.3), 0.06, 2.4, sides=12)
+            m.beam("t_iron", (tx + s * 25, ty + q * 3.0, 2.7), (tx + s * 26.6, ty + q * 3.0, 0.32), 0.04)
+        rod(m, "t_white", (tx + s * 25, ty - 3.0, 2.7), (tx + s * 25, ty + 3.0, 2.7), 0.06, sides=12)
+        m.beam("t_iron", (tx + s * 26.6, ty - 3.0, 0.34), (tx + s * 26.6, ty + 3.0, 0.34), 0.04)
+        for q in range(25):
+            m.beam("t_white", (tx + s * 25, ty - 3.0 + q * 0.25, 2.7), (tx + s * 26.6, ty - 3.0 + q * 0.25, 0.34), 0.014)
+        for q in range(1, 10):
+            m.beam("t_white", (tx + s * (25 + 0.16 * q), ty - 3.0, 2.7 - 0.236 * q), (tx + s * (25 + 0.16 * q), ty + 3.0, 2.7 - 0.236 * q), 0.014)
+    for k in range(40):
+        a, b = 2 * math.pi * k / 40, 2 * math.pi * (k + 1) / 40
+        m.beam("t_white", (tx + 4.5 * math.cos(a), ty + 4.5 * math.sin(a), 0.341), (tx + 4.5 * math.cos(b), ty + 4.5 * math.sin(b), 0.341), 0.12, 0.006)
+    for s in (-1, 1):                                                     # a covered stand along each side, with seats to sit on
+        Y = lambda v: ty + s * v
         for k in range(8):
-            top = 0.825 + k * 0.45                                        # solid rows down to the ground
-            m.box("c_concrete", (tx, ty + s * (32.5 + k * 0.8), top / 2), (56.0, 0.8, top))
-        m.box("t_white", (tx, ty + s * 36.5, 6.0), (56.0, 3.0, 0.3), rot=(s * math.radians(-8), 0, 0))
-    for (x, y) in ((tx - 40, ty - 32), (tx + 40, ty - 32), (tx - 40, ty + 32), (tx + 40, ty + 32)):
-        m.cyl("t_iron", (x, y, 0.3), 0.4, 26.0, sides=8, r1=0.25)         # floodlight masts
-        m.box("t_white", (x, y, 26.5), (3.6, 0.8, 2.0))
-    # tennis courts on the south-west
+            top = 0.75 + k * 0.42                                         # solid rows down to the ground
+            m.box("c_concrete", (tx, Y(32.5 + k * 0.8), top / 2), (56.0, 0.8, top))
+            for q in range(4):                                            # four blocks with stairs between them
+                xm = tx - 21.0 + q * 14.0
+                m.box(("t_blue", "t_red")[(q + k // 4) % 2], (xm, Y(32.62 + k * 0.8), top + 0.42), (12.4, 0.4, 0.06))
+                m.box(("t_blue", "t_red")[(q + k // 4) % 2], (xm, Y(32.84 + k * 0.8), top + 0.66), (12.4, 0.05, 0.4))
+                for u in range(7):
+                    m.box("t_iron", (xm - 6.0 + 2.0 * u, Y(32.7 + k * 0.8), top + 0.24), (0.06, 0.34, 0.4))
+                seats_along(xm - 6.0, Y(32.6 + k * 0.8), xm + 6.0, Y(32.6 + k * 0.8), top + 0.45, 0.0, -s, 0.42, 0.45, each=1.5)
+        for e in (-1, 1):
+            for k in range(8):                                            # stepped side walls
+                m.box("t_ashlar", (tx + e * 28.15, Y(32.5 + k * 0.8), (1.7 + k * 0.42) / 2), (0.3, 0.8, 1.7 + k * 0.42))
+        m.box("t_ashlar", (tx, Y(39.05), 2.9), (56.6, 0.3, 5.8))          # the back wall, panelled
+        m.box("t_trim", (tx, Y(39.05), 5.85), (56.9, 0.5, 0.16))
+        for q in range(8):
+            m.box("t_trim", (tx - 28 + 8 * q, Y(39.25), 2.9), (0.5, 0.2, 5.6))
+            if q < 7:
+                m.box(("t_blue", "t_red")[q % 2], (tx - 24 + 8 * q, Y(39.24), 3.2), (4.4, 0.08, 2.6))
+                m.box("t_white", (tx - 24 + 8 * q, Y(39.27), 2.3), (4.4, 0.08, 0.2))
+                m.cyl(("t_white", "g_gold")[q % 2], (tx - 24 + 8 * q, Y(39.3), 3.5), 0.62, 0.06, sides=24, rot=RX(90))
+            m.box("t_steel", (tx - 28 + 8 * q, Y(38.7), 5.0), (0.24, 0.24, 5.0 + 1.6))                       # posts and beams carry the roof
+            m.beam("t_steel", (tx - 28 + 8 * q, Y(39.0), 8.05), (tx - 28 + 8 * q, Y(31.8), 7.05), 0.18, 0.3)
+            m.beam("t_steel", (tx - 28 + 8 * q, Y(38.7), 6.2), (tx - 28 + 8 * q, Y(35.8), 7.5), 0.12)
+        m.box("t_white", (tx, Y(35.4), 7.78), (57.0, 7.6, 0.14), rot=(s * math.atan2(1.0, 7.2), 0, 0))
+        m.box("t_steel", (tx, Y(31.66), 7.24), (57.2, 0.12, 0.3))
+        for q in range(29):                                               # a rail along the front row
+            m.cyl("t_steel", (tx - 28 + 2 * q, Y(32.05), 0.3), 0.025, 1.05, sides=6)
+        for z_ in (0.8, 1.35):
+            m.beam("t_steel", (tx - 28, Y(32.05), z_), (tx + 28, Y(32.05), z_), 0.05)
+    for (x, y) in ((tx - 37, ty - 29), (tx + 37, ty - 29), (tx - 37, ty + 26), (tx + 37, ty + 29)):   # floodlights: a mast and a rack of lamps
+        m.cyl("t_ashlar", (x, y, 0.3), 0.8, 0.8, sides=16)
+        m.cyl("t_steel", (x, y, 0.9), 0.34, 25.0, sides=14, r1=0.16)
+        face = math.atan2(ty - y, tx - x) + math.pi / 2
+        c_, s_ = math.cos(face), math.sin(face)
+        for r_ in range(3):
+            z_ = 24.4 + r_ * 0.9
+            m.beam("t_iron", (x - 2.0 * c_, y - 2.0 * s_, z_), (x + 2.0 * c_, y + 2.0 * s_, z_), 0.1)
+            for q in range(5):
+                u = -1.7 + 0.85 * q
+                lx, ly = x + u * c_ + 0.18 * s_, y + u * s_ - 0.18 * c_
+                m.box("t_iron", (lx, ly, z_ + 0.32), (0.66, 0.24, 0.52), rot=(0, 0, face))
+                m.box("lamp_panel", (lx + 0.13 * s_, ly - 0.13 * c_, z_ + 0.32), (0.58, 0.04, 0.44), rot=(0, 0, face))
+        for u in (-1.2, 1.2):
+            m.beam("t_iron", (x + u * c_, y + u * s_, 24.2), (x + u * c_, y + u * s_, 27.0), 0.08)
+    # tennis courts on the south-west: full lines, a real net and wire fences you can see through
     for k in range(3):
-        cx, cy = -46.0 + k * 0.0, -14.0 - k * 20.0
-        m.box("t_blue", (cx, cy, 0.33), (24.0, 11.0, 0.02))
+        cx, cy = -46.0, -14.0 - k * 20.0
         m.box("t_green", (cx, cy, 0.32), (32.0, 18.0, 0.02))
-        m.box("t_white", (cx, cy, 1.0), (0.05, 11.0, 0.9))               # net
+        m.box("t_blue", (cx, cy, 0.33), (23.8, 11.0, 0.02))
+        T_ = lambda x, y, a, b: m.box("t_white", (cx + x, cy + y, 0.342), (a, b, 0.006))
         for s in (-1, 1):
-            m.box("t_white", (cx + s * 11.9, cy, 0.35), (0.08, 11.0, 0.01))
-            m.box("t_iron", (cx, cy + s * 9.0, 2.0), (32.0, 0.05, 3.6))    # fence
+            T_(s * 11.85, 0, 0.1, 11.0); T_(0, s * 5.45, 23.8, 0.1); T_(0, s * 4.1, 23.8, 0.08); T_(s * 6.4, 0, 0.08, 8.2)
+            m.cyl("t_green", (cx, cy + s * 6.0, 0.3), 0.06, 1.1, sides=10)
+        T_(0, 0, 12.8, 0.08)
+        m.box("t_white", (cx, cy, 1.3), (0.05, 12.0, 0.08))
+        for q in range(61):
+            m.box("t_iron", (cx, cy - 6.0 + 0.2 * q, 0.8), (0.012, 0.012, 0.92))
+        for q in range(6):
+            m.box("t_iron", (cx, cy, 0.38 + 0.16 * q), (0.012, 12.0, 0.012))
+        slab_bench(m, cx - 3.0, cy + 7.6, 0.33, 2.2, fy=-1)
+        slab_bench(m, cx + 3.0, cy + 7.6, 0.33, 2.2, fy=-1)
+    for y in (-4.6, -24.0, -44.0, -63.4 + 0.9):
+        for q in range(9):
+            m.cyl("t_green", (-62.0 + 4 * q, y, 0.3), 0.05, 3.2, sides=8)
+        for z_ in (0.4, 1.9, 3.45):
+            m.beam("t_green", (-62.0, y, z_), (-30.0, y, z_), 0.045)
+        for q in range(100):                                              # the wire, both slants
+            u = -62.0 + 0.32 * q
+            for e in (-1, 1):
+                a, b = u, u + e * 3.05
+                za, zb = 0.4, 3.45
+                if b > -30.0: zb = za + (zb - za) * (-30.0 - a) / (b - a); b = -30.0
+                if b < -62.0: zb = za + (zb - za) * (-62.0 - a) / (b - a); b = -62.0
+                m.beam("t_steel", (a, y, za), (b, y, zb), 0.012)
+    # lawns, trees and benches in the corners, along the arena's walk and by the street
+    for x, y, a, b in ((-13.4, -30.0, 6.4, 52.0), (45.0, 44.0, 32.0, 32.0), (-59.0, 30.0, 6.0, 58.0), (12.0, 57.0, 26.0, 8.0)):
+        m.box("t_ashlar", (x, y, 0.36), (a, b, 0.14))
+        m.box("t_lawn", (x, y, 0.38), (a - 0.5, b - 0.5, 0.14))
+    for k, (x, y) in enumerate(((-13.4, -10.0), (-13.4, -23.0), (-13.4, -36.0), (-13.4, -49.0), (37.0, 36.0), (52.0, 34.0), (45.0, 46.0), (36.0, 55.0), (54.0, 54.0), (-59.0, 8.0), (-59.0, 22.0), (-59.0, 37.0), (-59.0, 52.0), (6.0, 57.0), (18.0, 57.0))):
+        shade_tree(x, y, ("TreeA", "TreeC", "TreeB")[k % 3], 0.5 + 0.05 * (k % 3), 47.0 * k)
+    benches(m, 32.0, 26.6, 0.3, 4, gap=5.0)
+    for x, y in ((-29.0, -4.5), (-15.0, -4.5), (8.0, 9.0), (-26.0, -34.0), (-26.0, -58.0)):
+        college_lamp(m, x, y, 0.3)
     return 126.0, 126.0, 21.5
 
 
