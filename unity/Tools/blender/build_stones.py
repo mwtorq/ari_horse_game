@@ -43,7 +43,7 @@ def stone_materials():
     spec("stone_slate", "stone_slate_diff", "stone_rough_nor", smooth=0.28)
     spec("stone_flint", "stone_flint_diff", smooth=0.72)
     spec("stone_chalk", "stone_chalk_diff", "stone_rough_nor", smooth=0.04)
-    spec("stone_copper", "stone_copper_diff", "stone_rough_nor", smooth=0.62, metal=0.75, emit=0.06)
+    spec("stone_copper", "stone_copper_diff", "stone_rough_nor", smooth=0.55, metal=0.3, emit=0.22)              # a little glow, or it goes black under water
 
 
 def block(name, size, seed, material, chip=0.10):

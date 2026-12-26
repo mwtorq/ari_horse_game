@@ -372,6 +372,7 @@ namespace World
         public static readonly (string name, float x, float z, float yaw)[] Fronts =   // public: the editor lodging placer reads it too
         {
             ("City Horse Market", 3047f, 2943f, 90f),
+            ("Old Quarry", 1694f, 3659f, 10f),                // the yard by the lane's end, looking over the pit to the face, not in the pit (B1679)
             ("Aurora Lookout", 3306f, -2496f, 9f),       // south of the tower, so you face it and the northern lights behind it (B1689)
             ("Mirror Lake", 48f, 2756f, -90f),               // the lane's end by the pier and benches, facing the water (B1678)
             (Ranch.CrossCountryLayout.Place, 1507f, -446f, Ranch.CrossCountryLayout.ArriveHeading),      // by the start box, not out in the middle (B1690)
@@ -847,6 +848,12 @@ namespace World
                 dragged = true;                                    // a pinch is never a tap on a place
             }
             else pinchFrom = -1f;
+            // a mouse's wheel zooms too (B1701)
+            if (ev.type == EventType.ScrollWheel && box.Contains(ev.mousePosition) && cluster.Count == 0)
+            {
+                zoom = Mathf.Clamp(zoom * Mathf.Pow(1.12f, -ev.delta.y), 1f, MaxZoom);
+                ev.Use();
+            }
             float span = baseSpan / zoom;
             float cx = whole ? 0f : vp.x, cz = whole ? 0f : vp.z;
             pan.x = Mathf.Clamp(pan.x, -half - cx + span / 2f, half - cx - span / 2f);
@@ -1062,7 +1069,7 @@ namespace World
                 if (Ranch.RanchHud.Button(new Rect(hint.xMax - tw - u * 0.5f, hint.y + u * 0.3f, tw, hint.height - u * 0.6f), traveling ? "Teleporting..." : "Travel here", button))
                     TravelTo(picked);
             }
-            else Ranch.RanchHud.Label(hint, "Tap a gold place to travel there. Pinch or + to zoom in", label);
+            else Ranch.RanchHud.Label(hint, PcPlay.PcInput.On ? "Click a gold place to travel there. Turn the wheel or + to zoom in" : "Tap a gold place to travel there. Pinch or + to zoom in", label);
 
             if (cluster.Count > 1)
             {

@@ -56,6 +56,28 @@ namespace Ranch.EditorTools
             Finish(BuildPipeline.BuildPlayer(options), output);
         }
 
+        /// <summary>
+        /// The Windows PC version (B1701): the same generated scene and settings again, as a folder with the game's
+        /// .exe to unzip and play. Played with keyboard and mouse or a gamepad (Assets/Pc).
+        /// </summary>
+        public static void BuildWindows()
+        {
+            string output = Arg("-customBuildPath") ?? "../build/StandaloneWindows64/AHorseChapter.exe";
+            if (!output.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) output += ".exe";
+            string scene = PrepareScene();
+            ConfigurePlayer();
+            PcPlay.EditorTools.PcBuild.Configure(BundleId);
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { RanchBootScene.Make(), scene },   // a loading screen first (B1400)
+                locationPathName = output,
+                target = BuildTarget.StandaloneWindows64,
+                targetGroup = BuildTargetGroup.Standalone,
+                options = BuildOptions.None,
+            };
+            Finish(BuildPipeline.BuildPlayer(options), output);
+        }
+
         static void Finish(BuildReport report, string output)
         {
             Debug.Log($"[Ranch] build {report.summary.result}: {report.summary.totalSize} bytes, {report.summary.totalErrors} errors -> {output}");
@@ -65,7 +87,7 @@ namespace Ranch.EditorTools
             }
         }
 
-        /// <summary>Everything both platforms share before the player is built: the generated scene, the stills
+        /// <summary>Everything the platforms share before the player is built: the generated scene, the stills
         /// this build asks for, the memory report and the land streaming step. Returns the scene's path.</summary>
         static string PrepareScene()
         {
@@ -178,6 +200,10 @@ namespace Ranch.EditorTools
             var blur = World.EditorTools.WorldImportRules.SignTextureFailures();
             if (blur.Count > 0)
                 throw new Exception($"[World] {blur.Count} sign texture(s) would blur: " + string.Join("; ", blur));
+            // The opening's pictures and the rider's clothes keep their detail when memory runs short (B1694).
+            var soft = Opening.EditorTools.OpeningImportRules.BlurFailures();
+            if (soft.Count > 0)
+                throw new Exception($"[Opening] {soft.Count} texture(s) would blur: " + string.Join("; ", soft));
             // Never hand over a game without its world (B1676).
             if (World.EditorTools.WorldBuilder.BuildFailure != null)
                 throw new Exception("[World] the world was not built: " + World.EditorTools.WorldBuilder.BuildFailure);

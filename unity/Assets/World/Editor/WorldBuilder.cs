@@ -162,6 +162,7 @@ namespace World.EditorTools
             TryShot(() => WaterCheck());
             TryShot(() => StreamCheck());
             TryShot(() => BridgeCheck());
+            TryShot(() => QuarryCheck());
             TryShot(() => LiftCheck());
             TryShot(() => WorldAurora.Check());        // the northern lights' nights and hours (B1689)
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
@@ -1163,6 +1164,8 @@ namespace World.EditorTools
                     ("world-city-steps-botanic-garden", new Vector2(3922.0f, 3774.5f), new Vector2(3915.0f, 3790.5f), 1.8f),
                     ("world-lm-inside-post-office", new Vector2(3302.0f, 3063.0f), new Vector2(3302.0f, 3040.0f), 2.6f),
                     ("world-lm-inside-bank", new Vector2(3524.0f, 3287.5f), new Vector2(3524.0f, 3260.0f), 3.5f),
+                    ("world-lm-inside-cinema-a", new Vector2(3530.0f, 2985.6f), new Vector2(3530.3f, 2961.0f), 2.5f),   // B1715: the two screens
+                    ("world-lm-inside-cinema-b", new Vector2(3518.0f, 2985.6f), new Vector2(3517.7f, 2961.0f), 2.5f),
                     ("world-lm-inside-cinema", new Vector2(3521.0f, 2999.0f), new Vector2(3521.0f, 2970.0f), 1.7f),
                     ("world-lm-inside-station", new Vector2(3896.0f, 3135.5f), new Vector2(3896.0f, 3125.5f), 1.9f),
                     ("world-lm-inside-hospital-reception", new Vector2(3728.0f, 2986.0f), new Vector2(3728.0f, 2995.0f), 2.2f),   // B1425: the sign read mirrored
@@ -1183,6 +1186,7 @@ namespace World.EditorTools
                     ("world-lm-inside-museum", new Vector2(3820.0f, 3565.5f), new Vector2(3820.0f, 3575.5f), 3.7f),
                     ("world-lm-inside-museum-arch", new Vector2(3817.0f, 3570.0f), new Vector2(3808.0f, 3570.0f), 3.6f),   // B1452: into the gallery arch
                     ("world-lm-inside-museum-wall", new Vector2(3813.5f, 3580.5f), new Vector2(3812.2f, 3569.0f), 3.6f),   // the gallery wall, arch and fossil slab
+                    ("world-lm-inside-museum-gallery", new Vector2(3832.0f, 3564.2f), new Vector2(3835.0f, 3582.0f), 3.7f),   // B1707: busts, jars, armor and the mummy case
                     ("world-lm-inside-department-store", new Vector2(3598.0f, 3146.5f), new Vector2(3598.0f, 3136.5f), 1.9f),
                     ("world-lm-inside-science-exhibits", new Vector2(4177.5f, 3727.5f), new Vector2(4190.0f, 3732.0f), 1.8f),   // B1645
                     ("world-lm-inside-science-dome", new Vector2(4187.0f, 3703.5f), new Vector2(4190.0f, 3714.0f), 1.8f),
@@ -1239,6 +1243,7 @@ namespace World.EditorTools
                     ("world-lm-inside-library", new Vector2(3598.0f, 3638.0f), new Vector2(3598.0f, 3648.0f), 2.9f),
                     ("world-lm-inside-courtroom", new Vector2(3536.6f, 3565.4f), new Vector2(3538.0f, 3586.0f), 3.8f),   // B1488
                     ("world-lm-inside-court-clerk", new Vector2(3515.0f, 3565.5f), new Vector2(3508.0f, 3580.0f), 3.8f),   // B1490
+                    ("world-lm-inside-police-desk", new Vector2(3241.0f, 3418.0f), new Vector2(3226.0f, 3421.5f), 1.8f),   // B1710
                     ("world-lm-inside-police-cell", new Vector2(3236.0f, 3427.8f), new Vector2(3242.0f, 3437.0f), 1.7f),
                     ("world-lm-inside-police-squad", new Vector2(3222.0f, 3427.8f), new Vector2(3213.0f, 3436.0f), 1.8f),
                     ("world-lm-inside-university", new Vector2(3761.0f, 4016.0f), new Vector2(3797.0f, 4029.0f), 2.0f),   // B1491
@@ -1495,6 +1500,9 @@ namespace World.EditorTools
                         RenderSettings.ambientProbe = sh;
                     }
                     Debug.Log($"[World] {v.name}: hall light {hall:F2}");
+                    if (v.name.StartsWith("world-lm-inside-cinema"))                 // B1715: a frame of the film on each screen
+                        foreach (var screen in UnityEngine.Object.FindObjectsByType<CinemaScreen>(FindObjectsSortMode.None))
+                            screen.ShowStill(screen.film.EndsWith("a") ? 30.1f : 43.4f);
                     try { Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900); }
                     finally
                     {
@@ -1655,7 +1663,8 @@ namespace World.EditorTools
             int caves = 0;
             foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (!t.name.StartsWith("CaveMouth")) continue;
+                // the Old Quarry's gallery has a portal of its own instead of a CaveMouth (B1679)
+                if (!t.name.StartsWith("CaveMouth") && !(t.name == "CaveSystem8" && t.parent != null && t.parent.name == "Places")) continue;
                 caves++;
                 Vector3 outward = t.forward;
                 outward.y = 0f;
@@ -1806,6 +1815,53 @@ namespace World.EditorTools
                 Debug.LogWarning("[World] bridge FAIL: " + WaterFailures[WaterFailures.Count - 1]);
             }
             Debug.Log($"[World] bridge check: {ok} of {all} country bridges can be crossed on foot and on horseback");
+        }
+
+        /// <summary>The Old Quarry can be walked and ridden all through (user, Dec 26: "can go in Old Quarry - like a mine,
+        /// etc."; B1679): a horse-sized body goes down the pit's ramp to its floor, and up the three haul ramps from bench to
+        /// bench. The ways follow QUARRY_RAMPS and QUARRY_PIT in Tools/world/make_world.py; a wall, a step or anything
+        /// standing in the way fails the build. The gallery is walked by <see cref="CaveWalkCheck"/>.</summary>
+        static void QuarryCheck()
+        {
+            Physics.SyncTransforms();
+            var yard = new Vector2(1700f, 3710f);
+            var pit = new Vector2(1706f, 3712f);
+            Vector2 At(Vector2 c, float r, float deg) => c + r * new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad));
+            var ways = new (string name, Vector2 c, float inR, float inA, float r, float a0, float a1, float outR, float outA, float climb)[]
+            {
+                ("the pit's upper ramp", pit, 45f, -89f, 36f, -88f, 92f, 28f, 93f, -11f),
+                ("the pit's lower ramp", pit, 36f, 92f, 28f, 93f, 288f, 12f, 300f, -11f),
+                ("the first haul ramp", yard, 62f, 51f, 74.5f, 51f, 103f, 81f, 107f, 7f),
+                ("the second haul ramp", yard, 84f, 62f, 93.5f, 61.5f, 105f, 100f, 108f, 7f),
+                ("the third haul ramp", yard, 103f, 125f, 112.5f, 125f, 93f, 121f, 90f, 7f),
+            };
+            int ok = 0;
+            foreach (var w in ways)
+            {
+                var path = new List<Vector2> { At(w.c, w.inR, w.inA) };
+                for (int i = 0; i <= 40; i++) path.Add(At(w.c, w.r, Mathf.Lerp(w.a0, w.a1, i / 40f)));
+                path.Add(At(w.c, w.outR, w.outA));
+                string why = null;
+                float first = GroundAt(path[0].x, path[0].y), y = first;
+                for (int i = 0; i + 1 < path.Count && why == null; i++)
+                {
+                    int n = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(path[i], path[i + 1]) / 0.4f));
+                    for (int k = 1; k <= n && why == null; k++)
+                    {
+                        var p = Vector2.Lerp(path[i], path[i + 1], k / (float)n);
+                        if (!Physics.Raycast(new Vector3(p.x, y + 1.2f, p.y), Vector3.down, out RaycastHit hit, 4f, ~0, QueryTriggerInteraction.Ignore)) { why = $"no floor at ({p.x:F0}, {p.y:F0})"; break; }
+                        if (Mathf.Abs(hit.point.y - y) > 0.31f) why = $"a step of {hit.point.y - y:F2} m at ({p.x:F0}, {p.y:F0})";
+                        y = hit.point.y;
+                        foreach (var c in Physics.OverlapCapsule(hit.point + Vector3.up * 0.95f, hit.point + Vector3.up * 2.0f, 0.55f, ~0, QueryTriggerInteraction.Ignore))
+                            if (why == null && !(c is TerrainCollider)) why = $"{c.name} in the way at ({p.x:F0}, {p.y:F0})";
+                    }
+                }
+                if (why == null && Mathf.Abs(y - first - w.climb) > 1f) why = $"it climbs {y - first:F1} m, not {w.climb:F0} m";
+                if (why == null) { ok++; continue; }
+                WaterFailures.Add($"the Old Quarry: {w.name} is blocked: {why}");
+                Debug.LogWarning("[World] quarry FAIL: " + WaterFailures[WaterFailures.Count - 1]);
+            }
+            Debug.Log($"[World] quarry check: {ok} of {ways.Length} ramps can be walked and ridden");
         }
 
         /// <summary>Names of the landmarks <see cref="EnterCheck"/> found no way into, for the build to fail on (B1438).</summary>

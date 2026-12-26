@@ -42,7 +42,7 @@ EXTRA = {
     '# food counter': ([(0.0, 0.9)], 0, None),                                                            # mall food court
     'm.box("t_wood", (3.5, cy_, 0.55)': ([(1.32, 0.0)], -90, None),                                     # mall kiosk carts
     '# cloakroom counter': ([(1.0, 0.0)], -90, None),                                                   # opera cloakroom
-    'm.box("t_wood", (8.0, y1 - 1.0, 0.55)': ([(-3.45, 0.0)], 0, None),          # at the end (no room behind)                     # bus depot tickets
+    'm.box("t_wood", (8.0, y1 - 1.75, 0.55)': ([(-2.0, 0.95), (2.0, 0.95)], 0, None),                   # bus depot tickets: behind two windows
     '# coffee kiosk': ([(0.0, 1.05)], 0, None),                                                         # bus depot coffee: behind it, facing the hall
     'm.box("t_wood", (8.5, y1 - 1.0, 0.55)': ([(-3.45, 0.0)], 0, None),                                   # arena stables cafe
     'm.box("t_wood", (2.0, y1 - 1.0, 0.6 + 0.55)': ([(-3.45, 0.0)], 0, None),                            # park pavilion cafe

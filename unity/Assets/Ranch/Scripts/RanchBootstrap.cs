@@ -44,6 +44,7 @@ namespace Ranch
 
         void Awake()
         {
+            if (PcPlay.PcInput.On) { PcPlay.PcGraphics.Apply(); return; }        // a PC has its own settings (B1701)
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
             FitRendering();
@@ -77,6 +78,7 @@ namespace Ranch
         void Start()
         {
             // Terrains made by other parts of the game exist by now.
+            if (PcPlay.PcInput.On) return;
             if (TinyMemory) FitTerrains();
             if (TinyMemory) FitCamera();
         }
