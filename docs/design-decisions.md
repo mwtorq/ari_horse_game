@@ -380,6 +380,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:53 PM (B1551):** "Castle Ruins has floating objects": no stone in any town or landmark model may hang in the air; every piece reaches the ground or touches one that does, and the build fails otherwise.
 - **Dec 25, 9:24 PM:** The sea city has more merpeople than before (B1574).
 - **Dec 25, 9:50 PM:** The player can't jump off the Observation Tower deck (B1590).
+- **Dec 25, 9:19 PM (B1570):** "make the Observation Tower the tallest landmark in the game, to ensure it makes sense to be able to see the hazy world from it": it stands 240 m tall with its deck at 212 m, above every other roof, and the build fails if any building is taller.
 
 ## 6. Ranch, barn and house
 
