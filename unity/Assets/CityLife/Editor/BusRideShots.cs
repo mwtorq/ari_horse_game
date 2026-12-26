@@ -8,7 +8,7 @@ namespace CityLife.EditorTools
 {
     /// <summary>
     /// CI stills and checks for riding the city bus (B1547): city-life-ride-*.png (a shelter before and with the Take
-    /// the bus button, the list of stops, the ride from outside and from a window seat, and getting off, each with the
+    /// the bus button, the list of stops, the ride from outside and from a seat inside, and getting off, each with the
     /// on-screen buttons), and hud-bus-list-DEVICE.png and hud-bus-ride-DEVICE.png at every screen size.
     /// </summary>
     static class BusRideShots
@@ -95,9 +95,32 @@ namespace CityLife.EditorTools
                 cam.transform.position = b + Vector3.up * 3f - Quaternion.AngleAxis(16f, r) * d * 14f;
                 cam.transform.LookAt(b + Vector3.up * 1.6f);
                 Still("outside");
-                Put(5, stop, bus);
-                cam.transform.SetPositionAndRotation(BusRide.WindowSeat(bus.transform), Quaternion.Euler(0f, bus.transform.eulerAngles.y + 62f, 0f));
-                Still("window");
+                if (life.busInside != null)
+                {
+                    // Sitting inside (B1672): as you sit down, out of the window, across the aisle, and the length of the bus; then at night.
+                    float yaw = bus.transform.eulerAngles.y;
+                    void Seat(string name, float turn, float pitch)
+                    {
+                        Put(5, stop, bus);
+                        cam.transform.SetPositionAndRotation(BusRide.WindowSeat(bus.transform), Quaternion.Euler(pitch, yaw + turn, 0f));
+                        Still(name);
+                    }
+                    var done = BusInsideBuild.Pose(life.busInside, bus, 12f);
+                    try
+                    {
+                        Seat("inside", BusRide.SeatYaw, BusRide.SeatPitch);
+                        Seat("window", 62f, 0f);
+                        Seat("across", -58f, 8f);
+                        Seat("behind", 200f, 6f);
+                        cam.transform.SetPositionAndRotation(bus.transform.TransformPoint(new Vector3(0f, 2.45f, 3.9f)), Quaternion.Euler(12f, yaw + 180f, 0f));
+                        Still("aisle");
+                        cam.transform.SetPositionAndRotation(bus.transform.TransformPoint(new Vector3(0.25f, 2.4f, 2.7f)), Quaternion.Euler(12f, yaw - 24f, 0f));
+                        Still("driver");
+                        life.busInside.Light(22f);
+                        Seat("inside-late", BusRide.SeatYaw, BusRide.SeatPitch);
+                    }
+                    finally { done(); }
+                }
                 Clear();
             }
             catch (Exception e) { Debug.LogWarning("[CityLife] bus ride stills failed: " + e); }
