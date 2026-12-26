@@ -513,6 +513,20 @@ namespace World.EditorTools
         static float[] treeData;
         static WorldGrass grassGrower;
 
+        [Serializable] class PlateAt { public string m; public float x, z; }
+        [Serializable] class PlateFile { public PlateAt[] props; }
+
+        /// <summary>The centers of the city's street plates, so the parks' grass doesn't grow through the road.</summary>
+        static Vector2[] StreetPlates()
+        {
+            string json = Path.GetFullPath(Data + "/props.json");
+            if (!File.Exists(json)) return new Vector2[0];
+            var plates = JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props
+                .Where(p => p.m == "CityBlock").Select(p => new Vector2(p.x, p.z)).ToArray();
+            Debug.Log($"[World] grass kept off {plates.Length} street plates");
+            return plates;
+        }
+
         static WorldGrass AddGrass(Transform holder)
         {
             var g = holder.gameObject.AddComponent<WorldGrass>();
@@ -520,6 +534,7 @@ namespace World.EditorTools
             g.prototypes = names.Select(n => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Ranch/Generated/Prefabs/{n}.prefab"))
                 .Where(p => p != null).ToArray();
             g.sizes = new[] { new Vector4(0.85f, 1.35f, 0.7f, 1.25f), new Vector4(0.8f, 1.3f, 0.65f, 1.2f), new Vector4(0.8f, 1.2f, 0.75f, 1.15f) };
+            g.streetPlates = StreetPlates();
             if (g.prototypes.Length < names.Length) Debug.LogWarning("[World] ranch grass prefabs missing; found " + g.prototypes.Length);
             return g;
         }
