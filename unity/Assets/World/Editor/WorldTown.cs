@@ -158,13 +158,13 @@ namespace World.EditorTools
             { "m_kelp", new Spec(null, null, C(0.16f, 0.30f, 0.10f), 0.25f) },
             // the Sunken Ship (B1536, Tools/world/build_wreck.py)
             { "w_wood", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
-            { "w_dark", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.62f, 0.59f, 0.57f)) },
+            { "w_dark", new Spec(Tex + "wreck_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.74f, 0.71f, 0.68f)) },
             { "w_weed", new Spec(Tex + "wreck_weed_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
             { "w_carved", new Spec(Tex + "wreck_wood_diff.jpg", null, C(1f, 0.88f, 0.62f), 0.2f) },
             { "w_canvas", new Spec(Tex + "wreck_canvas_diff.jpg", null, Color.white, 0.03f) },
             { "w_rust", new Spec(Tex + "wreck_rust_diff.jpg", null, Color.white, 0.25f, 0.2f) },
             { "w_chart", new Spec(Tex + "wreck_chart_diff.jpg", null, Color.white, 0.05f) },
-            { "w_gilt", new Spec(null, null, C(0.62f, 0.46f, 0.17f), 0.4f, 0.35f) },
+            { "w_gilt", new Spec(null, null, C(0.36f, 0.28f, 0.12f), 0.35f, 0.45f) },
             { "m_coral", new Spec(null, null, C(0.86f, 0.33f, 0.26f), 0.2f) },
             // the beach (B342)
             { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
