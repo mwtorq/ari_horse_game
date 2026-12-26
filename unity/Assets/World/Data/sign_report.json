@@ -173,12 +173,12 @@
   {
    "model": "LM_CityHall",
    "text": "CITY HALL",
-   "ink": "t_white",
-   "back": "t_blue",
-   "hgt": 0.55,
+   "ink": "t_wood_old",
+   "back": "t_ashlar",
+   "hgt": 0.78,
    "turned": false,
    "blocked": false,
-   "contrast": 7.63
+   "contrast": 5.14
   },
   {
    "model": "LM_CityPool",
@@ -785,7 +785,7 @@
    "text": "PARK CAFE",
    "ink": "t_white",
    "back": "t_green",
-   "hgt": 0.38,
+   "hgt": 0.42,
    "turned": false,
    "blocked": false,
    "contrast": 7.23
