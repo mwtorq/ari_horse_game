@@ -2208,9 +2208,20 @@ jc = [(-20, -35), (20, -35), (20, 35), (-20, 35)]
 for i in range(4):
     a, b = jc[i], jc[(i + 1) % 4]
     fence_line((Jc[0] + a[0], Jc[1] + a[1]), (Jc[0] + b[0], Jc[1] + b[1]), gap=(30, 38) if i == 3 else None)
-for m, lx, lz, r in [("JumpVertical", -8, -20, 90), ("JumpOxer", 8, -10, 90), ("JumpVertical", 10, 14, 60),
-                     ("JumpOxer", -6, 22, 0), ("JumpVertical", -11, 4, 0), ("JumpOxer", 2, 2, 135)]:
-    put(m, Jc[0] + lx, Jc[1] + lz, r=r, col=3)             # col 3: a Ranch.RanchJump with its rail collider
+# A jumping course in the order a rider meets it (user, Dec 25: "jumping course arrangement should be more logical";
+# B1578): start flags at the south end, up the east side over 1 and 2, left round the top, down the west side over 3
+# and 4, left again and across the middle over 5, right round the top and back across over 6 to the finish, by the gate.
+# The two lines are 18 and 21.6 m, four and five canter strides; the turns are 7.5 m or wider and no fence stands in the
+# way of the line. h = the way the rider goes, degrees clockwise from north. The fences' planted front faces the rider.
+COURSE = [("JumpVertical", 12, -9, 0), ("JumpOxer", 12, 9, 0), ("JumpVertical", -12, 10.8, 180), ("JumpOxer", -12, -10.8, 180),
+          ("JumpVertical", 4, -8, -18.5), ("JumpOxer", 5, 12, 204)]
+for n_, (m, lx, lz, h) in enumerate(COURSE):
+    put(m, Jc[0] + lx, Jc[1] + lz, r=h + 180, col=3)       # col 3: a Ranch.RanchJump with its rail collider
+    a_ = math.radians(h)                                     # its number: at the rider's right, a little before the fence
+    put("JumpNumber%d" % (n_ + 1), Jc[0] + lx + 3.0 * math.cos(a_) - 0.7 * math.sin(a_),
+        Jc[1] + lz - 3.0 * math.sin(a_) - 0.7 * math.cos(a_), r=h + 180, col=0)
+put("JumpStart", Jc[0] + 12, Jc[1] - 20.5, r=180, col=0)
+put("JumpFinish", Jc[0] - 3.13, Jc[1] - 6.27, r=204 + 180, col=0)
 Bc = P["barrel"]
 bcn = [(-17.5, -25), (17.5, -25), (17.5, 25), (-17.5, 25)]
 for i in range(4):
@@ -2629,16 +2640,19 @@ for k_ in range(260):
     _nr += 1
 board("Saltmarsh", *local(ROADS[17]["pts"][2], 0, 9, 0), Mh)
 COUNTRY_PLACES.append(("Saltmarsh", Mh[0], Mh[1], 300.0))
-# Castle ruins on their knoll (B683 pick 4): a broken curtain wall round a court, two shattered towers.
+# Castle ruins on their knoll (B683 pick 4): a broken curtain wall round a court, two shattered towers (models: ruins_art.py,
+# B1551). The gateway stands on the far side of the court from the lane, with the tall and the fallen lengths between.
+RUIN_RING = {0: "RuinWallB", 1: "RuinWall", 2: "RuinWallC", 3: "RuinWallB", 5: "RuinWallC"}
 Rn = P["ruins"]
 for k_ in range(6):
     th_ = 2 * math.pi * k_ / 6 + 0.3
     if k_ == 4:
         continue                                                         # the fallen side, toward the lane
     x_, z_ = Rn[0] + 24 * math.cos(th_), Rn[1] + 24 * math.sin(th_)
-    put("RuinWall", x_, z_, r=math.degrees(-th_) + 90 + float(rng_cp.uniform(-6, 6)), col=2, dy=-0.3)
+    put(RUIN_RING[k_], x_, z_, r=math.degrees(-th_) + 90 + float(rng_cp.uniform(-6, 6)), col=2, dy=-0.3)
 for th_ in (0.3 + math.pi / 6, 0.3 + 7 * math.pi / 6):
-    put("RuinTower", Rn[0] + 27 * math.cos(th_), Rn[1] + 27 * math.sin(th_), r=float(rng_cp.uniform(0, 360)), col=2, dy=-0.3)
+    rng_cp.uniform(0, 360)                                               # (keeps the places after this one where they were)
+    put("RuinTower", Rn[0] + 27 * math.cos(th_), Rn[1] + 27 * math.sin(th_), r=yaw_to(-math.cos(th_), -math.sin(th_)), col=2, dy=-0.3)   # door to the court
 board("Castle Ruins", ROADS[23]["pts"][0][0] - 8, ROADS[23]["pts"][0][1] + 6, Rn)
 # Mirror Lake: a pier and a rowboat at the lane's end, benches to sit by the water.
 Lkc = P["lake"]

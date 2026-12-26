@@ -275,8 +275,14 @@ namespace World.EditorTools
                     float up = t * t * (3f - 2f * t);
                     float tall = 85f + 60f * Mathf.PerlinNoise(x * 0.006f + 41.9f, z * 0.006f + 233.1f);
                     float crag = (Mathf.PerlinNoise(x * 0.045f + 17.7f, z * 0.045f + 5.3f) - 0.5f) * 34f
-                               + (Mathf.PerlinNoise(x * 0.13f + 71.1f, z * 0.13f + 29.9f) - 0.5f) * 9f;
-                    float add = Mathf.Max(0f, up * (tall + crag)) * keep;
+                               + (Mathf.PerlinNoise(x * 0.13f + 71.1f, z * 0.13f + 29.9f) - 0.5f) * 16f;
+                    // ledges, more in some places than others: they break up the long smooth faces, where the rock's
+                    // texture stretched into streaks
+                    float step = 11f + 5f * Mathf.PerlinNoise(x * 0.01f + 3.7f, z * 0.01f + 88.8f);
+                    float level = up * (tall + crag) / step, whole = Mathf.Floor(level);
+                    float ledge = (whole + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 0.85f, level - whole)) - level) * step;
+                    float ledgy = 0.75f * Mathf.InverseLerp(0.3f, 0.6f, Mathf.PerlinNoise(x * 0.02f + 150.3f, z * 0.02f + 61.9f));
+                    float add = Mathf.Max(0f, up * (tall + crag) + ledge * ledgy) * keep;
                     top = Mathf.Max(top, add);
                     int i = r * N + c;
                     hq[i] = (ushort)Mathf.Clamp(hq[i] + Mathf.RoundToInt(add / meta.heightScale * 65535f), 0, 65535);
@@ -284,9 +290,21 @@ namespace World.EditorTools
                 }
             }
 
-            // bare rock on the steep part, over whatever ground is there
-            int L = meta.layers.Length, gray = Array.IndexOf(meta.layers, "rock"), red = Array.IndexOf(meta.layers, "redrock"), white = Array.IndexOf(meta.layers, "snow"), S = meta.tiles * meta.splatRes;
-            if (gray >= 0)
+            // What the mountains are made of follows the country behind them: snow over the snowfields' mountains, red rock
+            // by the desert and the canyons, gray rock with some of the ground's own green elsewhere.
+            int L = meta.layers.Length, S = meta.tiles * meta.splatRes;
+            int gray = Array.IndexOf(meta.layers, "rock"), red = Array.IndexOf(meta.layers, "redrock");
+            int white = Array.IndexOf(meta.layers, "snow"), sand = Array.IndexOf(meta.layers, "sand");
+            if (gray >= 0 && red >= 0 && white >= 0 && sand >= 0)
+            {
+                float cell = 2f * meta.half / S;
+                float[][] snowy = new float[4][], ruddy = new float[4][];            // south, north, west, east
+                for (int side = 0; side < 4; side++)
+                {
+                    snowy[side] = Behind(splat, S, L, side, cell, new[] { 150f, 220f, 300f, 400f }, white, white, false);
+                    ruddy[side] = Behind(splat, S, L, side, cell, new[] { 150f, 300f, 450f, 600f, 750f, 900f }, red, sand, true);
+                }
+                int snowCells = 0, redCells = 0;
                 for (int r = 0; r < S; r++)
                 {
                     int hr = Mathf.Min(N - 1, Mathf.RoundToInt((r + 0.5f) / S * (N - 1)));
@@ -296,18 +314,67 @@ namespace World.EditorTools
                         int hc = Mathf.Min(N - 1, Mathf.RoundToInt((c + 0.5f) / S * (N - 1)));
                         if (!rowEdge && hc >= band && hc < N - band) continue;
                         if (!rise.TryGetValue(hr * N + hc, out float t)) continue;
+                        // the country behind, from the nearer sides (both of them in a corner)
+                        float ws = 1f / (r + 4f), wn = 1f / (S - r + 3f), ww = 1f / (c + 4f), we = 1f / (S - c + 3f);
+                        float all = ws + wn + ww + we;
+                        float snow = (ws * snowy[0][c] + wn * snowy[1][c] + ww * snowy[2][r] + we * snowy[3][r]) / all;
+                        float ruddyHere = (ws * ruddy[0][c] + wn * ruddy[1][c] + ww * ruddy[2][r] + we * ruddy[3][r]) / all;
+                        snow = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.06f, 0.28f, snow));
+                        ruddyHere = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.5f, ruddyHere)) * (1f - snow);
                         float patch = Mathf.PerlinNoise(hc * 0.11f + 13.1f, hr * 0.11f + 57.7f);
-                        float w = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.4f, t)) * Mathf.Lerp(0.45f, 1f, patch);
+                        float bare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.4f, t));
+                        float wRed = ruddyHere * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.25f, t)) * Mathf.Lerp(0.8f, 1f, patch);
+                        float cover = snow * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.01f, 0.15f, t));
+                        float crags = bare * 0.65f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 0.72f, patch));
+                        float wGray = Mathf.Lerp(bare * Mathf.Lerp(0.45f, 1f, patch) * (1f - ruddyHere), cover * crags, snow);
+                        float wWhite = cover * (1f - crags);
+                        float left = Mathf.Max(0f, 1f - wRed - wGray - wWhite);
                         int g = (r * S + c) * L;
                         float sum = 0f;
                         for (int k = 0; k < L; k++) sum += splat[g + k];
-                        int rock = red >= 0 && splat[g + red] > sum * 0.3f ? red : gray;      // red cliffs in the red rock country
-                        if (white >= 0) w *= 1f - 0.5f * Mathf.Clamp01(splat[g + white] / Mathf.Max(1f, sum));     // snowy crags in the snow
                         for (int k = 0; k < L; k++)
-                            splat[g + k] = (byte)Mathf.Clamp(Mathf.RoundToInt(splat[g + k] * (1f - w) + (k == rock ? sum * w : 0f)), 0, 255);
+                        {
+                            float add = k == gray ? wGray : k == red ? wRed : k == white ? wWhite : 0f;
+                            splat[g + k] = (byte)Mathf.Clamp(Mathf.RoundToInt(splat[g + k] * left + add * sum), 0, 255);
+                        }
+                        if (wWhite > 0.5f) snowCells++;
+                        if (wRed > 0.5f) redCells++;
                     }
                 }
+                Debug.Log($"[World] rim: {snowCells} ground cells of snow and {redCells} of red rock on the mountains");
+            }
             Debug.Log($"[World] rim: mountains up to {top:F0} m over {rise.Count} height samples round the edge, {rivers.Count} river points kept open");
+        }
+
+        /// <summary>For every ground cell along one side of the world (0 south, 1 north, 2 west, 3 east), how much of one or two
+        /// ground layers lies in the country behind the rim: the mean over the given depths, or the most at any of them,
+        /// smoothed over about 200 m along the edge.</summary>
+        static float[] Behind(byte[] splat, int S, int L, int side, float cell, float[] depths, int a, int b, bool most)
+        {
+            var raw = new float[S];
+            for (int i = 0; i < S; i++)
+            {
+                float v = 0f;
+                foreach (float depth in depths)
+                {
+                    int q = Mathf.RoundToInt(depth / cell);
+                    int r = side == 0 ? q : side == 1 ? S - 1 - q : i, c = side == 2 ? q : side == 3 ? S - 1 - q : i;
+                    int g = (r * S + c) * L;
+                    float w = (splat[g + a] + (b != a ? splat[g + b] : 0)) / 255f;
+                    v = most ? Mathf.Max(v, w) : v + w / depths.Length;
+                }
+                raw[i] = v;
+            }
+            var smooth = new float[S];
+            const int reach = 40;
+            for (int i = 0; i < S; i++)
+            {
+                float v = 0f;
+                int n = 0;
+                for (int k = Mathf.Max(0, i - reach); k <= Mathf.Min(S - 1, i + reach); k++) { v += raw[k]; n++; }
+                smooth[i] = v / n;
+            }
+            return smooth;
         }
 
         [Serializable] class RimLine { public float[] flat; }
@@ -803,6 +870,13 @@ namespace World.EditorTools
                     ("world-show-grounds", new Vector2(560f, 30f), new Vector2(700f, 12f), 42f),
                     ("world-show-avenue", new Vector2(584f, 34f), new Vector2(700f, 37f), 1.9f),
                     ("world-jump-ring", new Vector2(596f, -70f), new Vector2(632f, -45f), 1.9f),
+                    ("world-jump-ring-gate", new Vector2(609f, -45.5f), new Vector2(636f, -50f), 2.6f),     // the course as the rider meets it (B1578)
+                    ("world-jump-ring-start", new Vector2(642.5f, -74f), new Vector2(641f, -52f), 2.4f),
+                    ("world-jump-ring-air", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
+                    // three of the courses a round can bring (B1581)
+                    ("world-jump-ring-course-1", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
+                    ("world-jump-ring-course-7", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
+                    ("world-jump-ring-course-12", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
                     ("world-racetrack", new Vector2(735f, 45f), new Vector2(735f, -50f), 12f),
                     ("world-dark-forest", new Vector2(1180f, 980f), new Vector2(1750f, 1500f), 1.7f),
                     ("world-shop-door", new Vector2(460.5f, 30.5f), new Vector2(465f, 42.5f), 1.7f),
@@ -977,6 +1051,9 @@ namespace World.EditorTools
                     ("world-new-gull-harbor", new Vector2(-1572.0f, 3258.0f), new Vector2(-1670.0f, 3190.0f), 6.0f),
                     ("world-new-marsh", new Vector2(-1390.0f, 3000.0f), new Vector2(-1530.0f, 2880.0f), 2.5f),
                     ("world-new-ruins", new Vector2(738.0f, 3340.0f), new Vector2(705.0f, 3390.0f), 2.5f),
+                    ("world-new-ruins-court", new Vector2(705.0f, 3380.0f), new Vector2(709.0f, 3413.0f), 1.7f),    // the gateway from the court (B1551)
+                    ("world-new-ruins-tower", new Vector2(700.0f, 3389.0f), new Vector2(722.0f, 3408.0f), 1.7f),
+                    ("world-new-ruins-gate", new Vector2(700.0f, 3438.0f), new Vector2(712.0f, 3408.0f), 1.7f),
                     ("world-new-lake", new Vector2(14.0f, 2750.0f), new Vector2(-150.0f, 2750.0f), 2.2f),
                     ("world-new-fernhill", new Vector2(615.0f, 2805.0f), new Vector2(690.0f, 2760.0f), 3.0f),
                     ("world-new-quarry", new Vector2(1660.0f, 3560.0f), new Vector2(1700.0f, 3720.0f), 3.0f),
@@ -1069,7 +1146,10 @@ namespace World.EditorTools
                     ("world-edge-snow", new Vector2(400f, 4300f), new Vector2(420f, 4500f), 2.6f),
                     ("world-edge-tundra", new Vector2(4300f, -2120f), new Vector2(4500f, -2130f), 2.6f),
                     ("world-edge-redrock", new Vector2(620f, -4325f), new Vector2(640f, -4500f), 2.6f),
-                    ("world-edge-desert", new Vector2(-4080f, -4300f), new Vector2(-4100f, -4500f), 2.6f),
+                    ("world-edge-desert", new Vector2(-4325f, -2880f), new Vector2(-4500f, -2890f), 2.6f),
+                    ("world-edge-desert-air", new Vector2(-3000f, -3950f), new Vector2(-3300f, -4500f), 60f),
+                    ("world-edge-snow-air", new Vector2(3950f, -4000f), new Vector2(4300f, -4500f), 60f),
+                    ("world-edge-snowfield", new Vector2(4240f, -4270f), new Vector2(4260f, -4500f), 2.6f),
                     ("world-edge-east", new Vector2(4270f, 1740f), new Vector2(4500f, 1750f), 2.6f),
                     ("world-edge-west", new Vector2(-4300f, -140f), new Vector2(-4500f, -120f), 2.6f),
                     ("world-edge-coast", new Vector2(-4300f, 3480f), new Vector2(-4500f, 3520f), 2.6f),
@@ -1133,6 +1213,8 @@ namespace World.EditorTools
                     bool under = v.eye >= 1000f;                 // a cave under the hill: a fixed height, not above the ground
                     var p = new Vector3(v.from.x, under ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
                     var q = new Vector3(v.to.x, under ? v.eye - 1000.3f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
+                    if (v.name.StartsWith("world-jump-ring-course-"))
+                        Debug.Log($"[World] {v.name} laid out: {global::Ranch.JumpCourse.Lay(int.Parse(v.name.Substring(23)))}");
                     cam.transform.position = p;
                     cam.transform.rotation = Quaternion.LookRotation(q - p);
                     var near = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None)

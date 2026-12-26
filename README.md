@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1186): in active development.
+Status as of December 25, 2026 (through PR 1209): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -446,7 +446,8 @@ Each sport has a venue out in the countryside, with a host:
 - Sunflower Fields west of the ranch, a Picnic Meadow by the beach lane, the Rodeo Grounds (an arena with barrels and a grandstand), and the Hunt Club with a polo field and a course of brush fences and logs
 - the Old Stone Bridge, a ruined arch where the prairie road crosses Pine Brook, and in the north-west, Bison Ranch (with a small herd of bison in its corral, each lowering and swinging its head as it grazes), Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
 - the **north**: a road from Pine Hollow along the foothills to the city's west side, with the town of Fernhill, Mirror Lake (a shallow lake to wade, with a pier and a rowboat),
-  - castle ruins on a foothill, farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
+  - castle ruins on a foothill: a ring of broken stone walls, mossy and grown with ivy and grass, round a grassy court, with an arched gateway you can ride through, a pointed window, arrow slits, and two shattered round towers with the foot of a stair inside
+  - farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
 - **street lamps that light up after dark** in the town, the small towns and the city (two on every city block): each lamp glows and throws a warm pool of light on the street, coming on through dusk
 - **lit windows at night**: after dark the windows of the houses and shops glow warm, as if lamps were on inside, so a town at night is never just black between the street lamps
 - **lit signs at night**: after dark every shop's name board and the city landmarks' big letters glow in their own paint colors, as if a lamp shone on each, coming on through dusk with the windows
@@ -539,6 +540,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - City walkers wait short of the camera instead of walking into it, and nobody stands about on a street: people step into the road only at the crossings.
 - How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
 - City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
+  - You can ride them too: take the bus from any shelter to the landmark you pick, watching the city go by from a window seat.
 - You hear the city as you ride in: a steady traffic hum by day, quieter at night, and now and then a horn down the street.
 
 ### Progression
@@ -783,6 +785,7 @@ Use those only for testing a branch.
   - 61 kinds grow in it: 29 vegetables, 6 berries and melons, 11 herbs, 13 flowers, and oats and alfalfa for the horses.
   - Every kind has its own plants in the beds, with the tomatoes, pumpkins or blooms showing when it is ready to pick.
   - Vines, bushes and flowers grow in thick with leaves down to the soil, and every bloom is bright in the sun.
+  - The beds are filled with brown, crumbly soil, and the vegetables hang clear of it.
   - Sweet corn stands on slim, jointed stalks with its ears in their husks, and sunflowers carry leaves from the soil to the bloom.
   - Each takes its own time, from two watered days for radishes to six for watermelons.
   - An empty bed's Plant button opens a page of picture cards with the seeds and starters in your bag.
@@ -835,8 +838,8 @@ Use those only for testing a branch.
   - Grays, chestnuts, blacks and palominos differ by breed too: a flea-bitten gray Arabian, an iron-gray Connemara, a dapple-gray Welsh pony, a steel-gray Icelandic, a slate grulla Mustang, a liver chestnut Hanoverian, a dark chestnut Paso Fino, a flaxen chestnut Falabella, a jet black Friesian, a smoky black Mustang, a golden Haflinger, a golden palomino Quarter Horse beside a pale palomino Welsh pony, and dapple grays from the near-white Andalusian to the dark steel Percheron.
   - Blacks run from the blue-black Percheron and raven Arabian to a brown-black Thoroughbred, and the Quarter Horse comes in red dun and the Icelandic in yellow dun.
   - Bays and buckskins vary as well: a blood bay Morgan, a light bay Quarter Horse, a dark bay Thoroughbred, a dappled bay Andalusian, a wild bay Mustang, and golden, sooty and pale buckskins.
-  - The Morgan's blood bay is a warm red-brown, and the palomino Paso Fino is a soft gold with faint, uneven dapples.
-  - The Suffolk Punch's light chestnut is a coppery red-gold, between its chestnut and a true gold.
+  - The Morgan's blood bay is a warm red-brown, and the palomino Paso Fino is a soft gold with soft, faint dapples.
+  - The Suffolk Punch's light chestnut is a clear copper, a shade lighter than its chestnut, with a flaxen mane.
   - More breeds wear their own shade: a deep golden bay and a pale cream buckskin Akhal-Teke with a sheen, a red buckskin Morgan, a dappled buckskin Missouri Fox Trotter, a bay Knabstrupper with white snowflake spots, a very dark bay Shetland pony with a mealy muzzle, and a bay dun Connemara.
   - Grays differ too: a Shire with a dark head and legs, a steel-gray Hanoverian and a pewter-gray Akhal-Teke with a silver sheen, plus a dusky dun and a sooty palomino Mustang.
   - The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner are compact and deep-bodied on sturdy legs, with thick, crested necks held high and arched at the poll.
@@ -855,6 +858,7 @@ Use those only for testing a branch.
   - it beats slowly up and down while they stand and faster as they walk or swim.
   - Their manes drift and ripple in the sea current.
   - Their horn is ivory with a deep spiral groove, and their fluke is broad, wider than the horse.
+  - The fluke grows out of the croup in the color of the skin and turns into its fin color toward the blades, which glow softly.
   - The horn and fins glow softly in the dark water, and at a fast pace, or off the sea floor, a mer-horse tucks its forelegs and trails its hind legs to glide.
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
@@ -906,7 +910,7 @@ Use those only for testing a branch.
 - **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one).
   - It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes round out of sight behind you first.
   - The horse you last rode comes with you when you travel by the map.
-- **Your horse stays with you:** get off and it stands close and walks after you.
+- **Your horse waits for you:** get off and it stands where you left it until you call it, lead it or ride it again.
   - Standing horses carry their heads straight.
   - **Stable all** on the three-dot list sends every horse you own to its stall, and in the evening, horses loose near the barn take themselves in.
   - **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
@@ -919,6 +923,7 @@ Use those only for testing a branch.
   The pearl one is near white all over, with a soft gray sheen along its back.
   - They refuse hay and land treats.
   - Three more stand for sale in the stalls of the Kelp Stables, one of each color: sea-green for 2,000 coins, silver-blue for 2,250 and pearl for 2,500.
+  - They stand on the sea floor whichever way you arrive, by the cave passage, by map travel or by swimming.
   - To tame a wild one, grow its bond first: ten mer treats (six for 30 coins at the Kelp Stables) fill it, while strokes and kelp from the kelp beds only make a start.
   - The bond is saved, so you can come back and carry on, and once it is full the mer-horse lets you ride.
   - They are very fast swimmers: a mer-horse gallops through the sea city at about 38 mph, where any other horse keeps to a trot under water.
@@ -1130,11 +1135,22 @@ Use those only for testing a branch.
 - **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line.
   - Your horse stands still on the line through the count: it can't walk off, turn, back up or jump before the clock starts.
   - The show grounds run rounds from 8 AM and close by 8 PM, a show waits while its host has gone home, and nothing starts that cannot finish before midnight.
-- **Jumping round** at the jump ring with Hilary: 90 seconds, 10 points for a clean jump and 2 for a rail down, ribbons at 30, 60 and 90 points.
+- **Jumping round** at the jump ring with Hilary: jump the six fences in the order of their numbers, then ride through the finish flags, within 90 seconds.
+  - A clean jump you time yourself scores 15 points, one the horse takes by itself 9 and a rail down 3, a quick finish adds up to 15, and ribbons come at 30, 60 and 90 points.
+  - Every round has a new course, drawn from 13 checked layouts, and its fences change height and grow as you level up.
+  - Start takes you to the ring's entrance, facing the course, and a three-second countdown holds the horse there before the clock runs.
+  - The six fences make one flowing course, numbered 1 to 6, with four or five canter strides between fences in a line and wide turns between lines.
+  - Red and white flags mark the start and the finish, red on your right.
 - **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed.
+  - Up to three **townsfolk race the lap with you** on their own horses: they start beside you, gallop the whole track in their own lanes and move over rather than run into you, and the order over the line decides the ribbons.
+    - The quickest of them laps about as fast as your own best; in a championship they are its entered riders, riding for their posted times.
+  - The lap runs either way round the track, and each barrel round has a new cloverleaf pattern of the same total length, so times stay fair.
+  - A barrel you hit falls over and adds **5 seconds** to your time, shown on screen.
+  - In every competition the horse pulls up by itself at the finish.
   - Sprint lasts a third longer during a race lap or barrel round, and you can always sprint there, even on a hungry or thirsty horse, though its sprint runs out sooner (about 60% as long).
   - In the barrel round your horse turns like a real barrel horse: at a lope or gallop a full turn wraps the barrel on a circle about 3 m from the barrel, checking its speed into the turn, and a held **Tight turn** button swings it round faster still.
-- **Dressage test** at the dressage arena with Abby: start near the letter A and ride 5 movements (trot to X, halt and salute, piaffe, collected canter, collected walk to C), one prompt at a time, each marked out of 10, with ribbons at 70, 62 and 55 percent.
+- **Dressage test** at the dressage arena with Abby: start near the letter A and ride 5 movements, one prompt at a time, each marked out of 10, with ribbons at 70, 62 and 55 percent.
+  - Every test is different: up the center line to X, a halt and salute, then movements drawn from circles, collected gaits, rein back, piaffe, passage and pirouettes, and a finish at one of the letters.
   - The arena letters are large boards, and the one to ride to is lit.
   - On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
 - **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
@@ -1212,9 +1228,17 @@ Use those only for testing a branch.
   - About one city rider in four is a mounted police officer on patrol, in a fluorescent yellow jacket, navy breeches, black helmet and tall black boots, with a navy POLICE panel across the back, on a horse with a matching yellow saddle cloth and yellow bands on the bridle (one at a time, and too busy on duty to stop and chat).
   - Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
+  - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.
   - After dark the buses' windows glow warm from inside, showing the ceiling lights, the grab rail, the seat backs and a few passengers riding home.
   - About one walker in four who passes a shelter stops there to wait for a while.
   - When a bus pulls up, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.
+- **Riding the city bus** (B1547): walk up to any bus shelter, tap Take the bus, and pick a city landmark from the list, which gives the length of each ride.
+  - A bus comes up the street to your stop and waits for you to tap Get on the bus.
+  - It drives there along the real streets, in traffic and at red lights, and the top of the screen names the next stop.
+  - Drag a finger to look around, from behind the bus or from a window seat.
+  - Tap Stop the bus to get off at the next stop on the way instead.
+  - You step off onto the sidewalk facing the landmark.
+  - Rides are free, and a horse you left at the curb stays there.
   - The city has its own sound: a traffic hum (a CC0 street recording) that fades in as you reach the blocks, a softer one at night, and a horn now and then by day.
   - On 3 GB devices the pools are smaller (10 cars, 22 walkers).
 
@@ -1363,7 +1387,8 @@ Use those only for testing a branch.
     - The build checks every place on the map and fails if any can't be traveled to.
   - You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **The edge of the world:** steep, rocky mountains close off the land on every side, so it no longer ends at bare ground against the sky.
-  - They follow the ground they rise from, such as snow in the tundra or sand in the desert, and leave the open sea and the river's mouth open.
+  - They match the country behind them: snow-covered by the snowfields and the high northern peaks, red rock by the desert and the canyons, and gray rock with green elsewhere.
+  - They leave the open sea and the river's mouth open.
   - A warning, "Edge of the world ahead.
     Turn back soon.", shows when you head for the edge on foot, on horseback, swimming or in the truck.
   - At the very end your horse slows to a trot, then a walk, and turns along the edge.

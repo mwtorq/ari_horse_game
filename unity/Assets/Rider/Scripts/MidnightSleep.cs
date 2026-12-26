@@ -47,6 +47,7 @@ namespace Rider
             // Driving at midnight: out of the car or truck first, and it goes home with you (user, Dec 25: "is car set
             // to go back to ranch at midnight?"; B1224). Parked ones are sent home by VehicleDrive itself, but not while
             // being driven, and the driver was taken to bed still sitting in the seat.
+            CityLife.BusRide.LeaveNow();                // off the city bus too (B1547)
             var car = Vehicles.VehicleDrive.Current;
             if (car != null)
             {

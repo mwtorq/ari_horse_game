@@ -85,7 +85,7 @@ No attribution is required. It is recorded here for provenance.
 | coast_sand_01 | world terrain (coast) | [polyhaven.com/a/coast_sand_01](https://polyhaven.com/a/coast_sand_01) |
 | aerial_rocks_02 | world terrain (rock) | [polyhaven.com/a/aerial_rocks_02](https://polyhaven.com/a/aerial_rocks_02) |
 | snow_02 | world terrain (tundra) | [polyhaven.com/a/snow_02](https://polyhaven.com/a/snow_02) |
-| castle_wall_slates | world town walls | [polyhaven.com/a/castle_wall_slates](https://polyhaven.com/a/castle_wall_slates) |
+| castle_wall_slates | world town walls; the Castle Ruins use mossy and rain-stained copies of it (Tools/world/ruin_tex.py) | [polyhaven.com/a/castle_wall_slates](https://polyhaven.com/a/castle_wall_slates) |
 | plastered_wall_02 | world town and farm walls | [polyhaven.com/a/plastered_wall_02](https://polyhaven.com/a/plastered_wall_02) |
 | clay_roof_tiles_02 | world town roofs | [polyhaven.com/a/clay_roof_tiles_02](https://polyhaven.com/a/clay_roof_tiles_02) |
 | wood_planks | world buildings (timber) | [polyhaven.com/a/wood_planks](https://polyhaven.com/a/wood_planks) |

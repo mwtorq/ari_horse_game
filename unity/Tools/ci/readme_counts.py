@@ -83,7 +83,7 @@ def counts(root):
     c["days per season"] = int(re.search(r"DaysPerSeason\s*=\s*(\d+)", seasons).group(1))
 
     dressage = read(root, "unity/Assets/Backlog/Scripts/DressageShow.cs")
-    c["set dressage test"] = len(re.search(r"SetTest\s*=\s*\{([^}]*)\}", dressage).group(1).split(","))
+    c["set dressage test"] = int(re.search(r"SetMoves\s*=\s*(\d+)", dressage).group(1))
     return c
 
 

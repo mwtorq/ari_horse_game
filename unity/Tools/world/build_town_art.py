@@ -24,6 +24,7 @@ MER_ONLY = "--mer-only" in argv              # only the mer-city models and thei
 COUNTRY_ONLY = "--country-only" in argv  # only the country models of the bigger world (B688)
 LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the sign sheet (B674)
 RIDGE_ONLY = "--ridge-only" in argv
+RUINS_ONLY = "--ruins-only" in argv          # only the Castle Ruins' walls and tower (ruins_art.py, B1551)
 LODGING_ONLY = "--lodging-only" in argv      # only the stall at the places you can stay (B1412)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
 argv = [a for a in argv if not a.startswith("--")]
@@ -2946,35 +2947,6 @@ def c_lighthouse():
     return m.finish()
 
 
-def c_ruinwall():
-    import random as _r
-    rng = _r.Random(683)
-    m = Mesh("RuinWall")
-    x = -7.0
-    while x < 7.0:                                                                # a broken curtain wall, stone by stone
-        w = rng.uniform(1.1, 2.2)
-        h = rng.uniform(1.2, 6.5) if abs(x) > 1.5 else 0.0
-        if h > 0:
-            m.box("t_stone", (x + w / 2, 0, h / 2), (w, 1.5, h))
-            if rng.random() < 0.5:                                                # a stepped, crumbled top
-                m.box("t_stone", (x + w / 2 + rng.uniform(-0.3, 0.3), rng.uniform(-0.2, 0.2), h + 0.35), (w * 0.55, 1.2, 0.7))
-        x += w
-    m.box("t_stone", (0, 0, 5.6), (3.4, 1.5, 0.8))                                # lintel over the old gateway
-    for k in range(9):                                                            # fallen blocks
-        m.box("t_stone", (rng.uniform(-7, 7), rng.uniform(-3.5, -1.2) * (1 if k % 2 else -1), 0.3),
-              (rng.uniform(0.6, 1.2), rng.uniform(0.5, 0.9), rng.uniform(0.4, 0.7)), rot=(0, 0, rng.uniform(0, 3)))
-    return m.finish()
-
-
-def c_ruintower():
-    m = Mesh("RuinTower")
-    _ring(m, "t_stone", (0, 0, 0), 3.0, 4.2, 0.0, 6.0, gap=(-math.pi / 2, 0.28), segs=28)
-    _ring(m, "t_stone", (0, 0, 0), 3.0, 4.2, 6.0, 10.5, gap=(math.radians(20), 1.3), segs=28)
-    _ring(m, "t_stone", (0, 0, 0), 3.0, 4.2, 10.5, 13.0, gap=(math.radians(60), 2.1), segs=28)
-    m.cyl("t_stone", (0, 0, 0), 4.6, 0.6, sides=28)                               # the plinth
-    return m.finish()
-
-
 def c_coveredbridge():
     m = Mesh("CoveredBridge")
     L, W = 26.0, 5.6
@@ -3473,7 +3445,7 @@ def c_wagonwreck():
     return m.finish()
 
 
-COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("RuinTower", c_ruintower),
+COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("Lighthouse", c_lighthouse),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
                   ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack),
@@ -5839,8 +5811,19 @@ def export_ridge():
     ridge_art.export_ridge(globals())
 
 
+def export_ruins():
+    import ruins_art                             # Castle Ruins (B1551)
+    for name, fn in ruins_art.models(globals()):
+        clear()
+        export([soften(fn(), angle=42.0)], name, smooth=True)
+
+
 def main():
     global GOODS, shop_goods
+    if RUINS_ONLY:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        export_ruins()
+        return
     if RIDGE_ONLY:
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -5867,6 +5850,7 @@ def main():
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])     # new places bring new name boards
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_country()
+        export_ruins()
         return
     if LANDMARKS_ONLY:
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
@@ -6089,6 +6073,7 @@ def main():
     export_mer()
     export_landmarks()
     export_country()
+    export_ruins()
     export_ridge()
 
 

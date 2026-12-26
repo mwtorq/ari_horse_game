@@ -377,6 +377,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:57 PM:** The player gets a warning when nearing the edge of the game world (B1553).
   The natural boundary and gentle stop there are the coordinator's reading.
 - **Dec 25, 6:52 PM (B1520):** "Need to be able to go to top of observation tower and see much of the world from up there", with "Vague looks of the whole world": the Observation Tower's lift goes to an open viewing deck, and from it the whole world shows softly through distance haze, not only the land near the tower.
+- **Dec 25, 7:53 PM (B1551):** "Castle Ruins has floating objects": no stone in any town or landmark model may hang in the air; every piece reaches the ground or touches one that does, and the build fails otherwise.
+- **Dec 25, 9:24 PM:** The sea city has more merpeople than before (B1574).
+- **Dec 25, 9:50 PM:** The player can't jump off the Observation Tower deck (B1590).
 
 ## 6. Ranch, barn and house
 
@@ -475,6 +478,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:11 PM (B1136):** "All the breeds can come in different colors, except meteors" (mer-horses, confirmed "Yes"): every land breed has at least two coat colors, and each mer-horse keeps its own fixed color; the shades chosen for each breed are the thread's picks from real breed colors.
   Replaces the parts of B770 that kept the Friesian only black and the Fjord only dun.
 - **Dec 25, 7:12 PM (B1136):** "Rocky Mountain different shades of brown": the Rocky Mountain Horse comes only in browns: chocolate, dark chocolate, light chocolate, brown and dark brown.
+- **Dec 25, 9:44 PM (B1584):** "horses should not follow you around unless you call them": a horse stands where you leave it; this replaces the B471 rule that it walks after you.
 
 ## 8. Riding, controls and screen layout
 
@@ -589,6 +593,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   This replaces the part of the B1220 line that showed the button only with an obstacle just ahead.
 - **Dec 25, 7:58 PM:** The horse's gait is always visible while you ride, and no button or stat covers it (B1554).
 - **Dec 25, 7:59 PM:** Text, buttons and stats never cover each other on any screen, including the riding screen (B1402, B1554).
+- **Dec 25, 9:24 PM:** The player can swim faster underwater than before (B1573).
 
 ## 9. Horse care and needs
 
@@ -774,6 +779,16 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1214):** "need to always be able to sprint when doing a race competition - regardless of hungry/thirsty" and "if hungry/thirsty, sprint resets faster, though": in a race lap or barrel round sprint always works;
   read as "a hungry or thirsty horse's sprint runs out sooner", it lasts 60% as long (an exception to B620 for races only).
 - **Dec 25 (B1215):** "tight turns don't work well in barrel racing": in a barrel round the horse wraps a barrel at a lope or gallop on a circle of about 3 m, rating its pace into the turn, as a real barrel horse does.
+- **Dec 25, 9:38 PM:** At the end of a barrel race, the horse stops by itself at the finish gate (B1582).
+- **Dec 25, 9:37 PM:** Every event is randomized each time, where it makes sense (B1581).
+- **Dec 25, 9:37 PM:** Hitting a barrel in barrel racing adds 5 seconds to your time (B1580).
+- **Dec 25, 9:35 PM:** The dressage test's moves change each time (B1579).
+- **Dec 25, 9:32 PM:** The jumping course is laid out in a logical order (B1578).
+- **Dec 25, 9:31 PM:** Start in jumping takes you to the ring's entrance, then a 3-second countdown runs (B1576).
+- **Dec 25, 9:39 PM (B1581, B1582):** a jumping round is the six numbered fences in order and then the finish flags, so it has a finish gate for the horse to stop at; it was as many fences as you could jump in 90 seconds.
+- **Dec 25, 9:39 PM:** The horse stops by itself at the finish gate of every competition, not only barrel racing (B1582).
+- **Dec 25, 9:38 PM:** Other townsfolk race with you in a race competition (B1583).
+- **Dec 25, 9:38 PM (B1583):** "other townsfolk should race with you when you do a race competition": in the race lap the order over the line decides 1st, 2nd and 3rd; the old time limits (33, 39 and 50 seconds) only count when no rider is free to race.
 
 ## 12. Economy, shops and goods
 
@@ -888,6 +903,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1524):** "If you buy scuba gear, you can go deep underwater and find seaweed and other items", "Collect those items" and "Different gems than the gem mine": the scuba set dives to the sea bed, where finds can be collected and sold;
   sea gems (pearl, black pearl, aquamarine, sea opal) are their own kinds and never found in the gem mine.
   The six sites, their finds and prices are the thread's choice, user may change.
+- **Dec 25, 9:10 PM:** Things can be bought at every mall shop, and each sells goods that fit it, such as special horse items at the saddlery (B1568).
+- **Dec 25, 9:09 PM:** No two mall shops share a layout, and their signs can be read from every angle (B1566, B1567).
 
 ## 13. Rider, character creator and clothes
 
@@ -1171,6 +1188,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 5:16 PM:** Every iPhone and Android download is posted in the project chat the moment it is up, with its build number, link, what it has and what it lacks, and a cancelled or replaced download build is reported right away (B1506).
 - **Dec 25, 6:14 PM:** The Builds page has a filter by IPA or APK, like the Backlog page's (B1481).
 - **Dec 25, 7:25 PM:** The In progress page uses sub-bullets, never blocks of text (B1544).
+- **Dec 25, 9:06 PM:** Every thread is named for the area it covers, not for its current task, and keeps that name (B1565).
 
 ## 24. Decisions still open
 

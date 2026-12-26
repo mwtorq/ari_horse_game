@@ -234,6 +234,17 @@ namespace Ranch
             if (!LowerWins(e.venue)) { System.Array.Reverse(marks); System.Array.Reverse(names); }
         }
 
+        /// <summary>The riders and lap times of the race championship open now, or false when none is (RanchRace: they
+        /// ride the race with you).</summary>
+        public static bool RaceField(out string[] names, out float[] marks)
+        {
+            names = null; marks = null;
+            var e = Current();
+            if (e.venue != "race" || !e.Open(Today, Hour)) return false;
+            Field(e, out names, out marks);
+            return true;
+        }
+
         static string Mark(string venue, float m) => venue == "jump" ? $"{m:0} points" : venue == "dressage" ? $"{m:0.0}%" : $"{m:0.0} s";
 
         static string PlaceText(int place) => place == 0 ? "1st" : place == 1 ? "2nd" : place == 2 ? "3rd" : "4th";

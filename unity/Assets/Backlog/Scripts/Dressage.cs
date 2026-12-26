@@ -54,6 +54,8 @@ namespace Backlog
         public bool Collected => collected;
         /// <summary>"Piaffe", "Passage", "PirouetteLeft", "PirouetteRight" or "None".</summary>
         public string MoveName => move.ToString();
+        /// <summary>Ends the piaffe, passage or pirouette being ridden (the end of a test).</summary>
+        public void EndMove() { move = Move.None; }
         /// <summary>Seconds the current piaffe or passage has been held.</summary>
         public float Held => held;
         /// <summary>A pirouette was finished ("PirouetteLeft" or "PirouetteRight").</summary>
