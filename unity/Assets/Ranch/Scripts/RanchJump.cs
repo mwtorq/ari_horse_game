@@ -18,7 +18,19 @@ namespace Ranch
         float spin, roll, floorY, resetAt;
         public bool RailDown => falling >= 0;
 
-        void Awake()
+        void Awake() { Remember(); }
+
+        /// <summary>Stands the fence somewhere else (JumpCourse), with its rail back up and its height scaled.</summary>
+        public void MoveTo(Vector3 at, Quaternion turn, float height)
+        {
+            if (falling >= 0 && poles[falling] != null) poles[falling].SetPositionAndRotation(homePos[falling], homeRot[falling]);
+            falling = -1;
+            transform.SetPositionAndRotation(at, turn);
+            transform.localScale = new Vector3(transform.localScale.x, height, transform.localScale.z);
+            Remember();
+        }
+
+        void Remember()
         {
             homePos = new Vector3[poles.Length];
             homeRot = new Quaternion[poles.Length];
@@ -32,7 +44,7 @@ namespace Ranch
 
         /// <summary>The top rail is hit by a horse travelling along dir at speed (m/s).</summary>
         /// <summary>Height of the top rail (or the fence's top, without rails).</summary>
-        public float TopY => poles.Length > 0 && poles[0] != null ? poles[0].position.y : transform.position.y + 1f;
+        public float TopY => poles.Length > 0 && poles[0] != null ? poles[0].position.y : transform.position.y + transform.lossyScale.y;
 
         public void Knock(Vector3 dir, float speed)
         {
