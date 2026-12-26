@@ -1226,7 +1226,7 @@ Use those only for testing a branch.
 
 ### World
 - The Observation Tower in the city takes you up to see the whole world (B1520).
-  - Take the lift in its ticket hall to an open deck 212 meters up, walk all the way round behind a glass-paneled rail, and take the lift down again.
+  - Take the lift in its ticket hall to an open deck 212 meters up, walk all the way round behind a wall of clear glass 3 meters tall that nobody can jump over, and take the lift down again.
   - From up there the whole world lies in front of you in soft distance haze: the woods, roads, towns, mountains, the desert, the snow country and the sea, in the colors of the season.
   - Rock bluffs in pale and dark bands, with ledges, buttresses and gullies, close the city in on the north and east, and pine woods climb the mountain to its north-west.
   - Boards on the rail name what lies that way, such as your ranch, the high peaks and the sea.

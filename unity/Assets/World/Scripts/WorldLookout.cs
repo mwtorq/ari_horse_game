@@ -77,6 +77,13 @@ namespace World
             return dx * dx + dz * dz < (deckRadius + 1f) * (deckRadius + 1f) && p.y > deck.y - 1.5f && p.y < deck.y + 5f;
         }
 
+        /// <summary>In the air beside or under the deck: the glass keeps everyone in, and this catches whatever gets by it.</summary>
+        bool OffTheEdge(Vector3 p)
+        {
+            float dx = p.x - deck.x, dz = p.z - deck.z;
+            return player.Mount == null && dx * dx + dz * dz < 60f * 60f && p.y > hallSpot.y + 10f && p.y < deck.y + 12f;
+        }
+
         void Update()
         {
             if (player == null)
@@ -88,6 +95,11 @@ namespace World
             }
             // However you got there or left (the lift, a loaded game, map travel), the far world goes with the deck.
             bool on = player.Mount == null && OnDeck(player.transform.position);
+            if (!on && Up && !riding && OffTheEdge(player.transform.position))       // nobody falls from up here (B1590)
+            {
+                Carry(true);
+                on = true;
+            }
             if (on && !Up && !loading) StartCoroutine(Load());
             else if (!on && Up && !riding) { Hide(); ResetAir(); }
             if (!Up || Time.unscaledTime < lookAt) return;

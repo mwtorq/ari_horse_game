@@ -8503,8 +8503,9 @@ OBS_DECK = 212.0                 # the deck floor over the street; WorldBuilder.
 
 def obs_deck(m, z):
     """The open viewing deck on top of the Observation Tower (B1520): you ride the lift up and walk all the way
-    round. World.WorldLookout stands the player here and draws the far world. The rail is 1.32 m, over the 1.25 m a
-    person can hop (RanchPlayer.MaxHop), and the glass under it is clear, so the city shows below it. The tower is
+    round. World.WorldLookout stands the player here and draws the far world. B1590 ("you should not be
+    able to jump off the observation tower deck!"): clear glass 3 m tall stands on the parapet all round, far over any
+    jump, with a wooden handrail inside it, so the city still shows above and below the rail. The tower is
     placed turned half round, so here x is east and y is north; a compass bearing a is (sin a, cos a)."""
     round_terrazzo(m, 0, 0, z, 10.9, sides=28)
     m.cyl("t_plaster", (0, 0, z), 2.6, 4.9, sides=20)                       # the lift core
@@ -8520,10 +8521,11 @@ def obs_deck(m, z):
         a = 2 * math.pi * (k + 0.5) / n
         x, y = math.sin(a) * R, math.cos(a) * R
         m.box("c_concrete", (x, y, z + 0.1), (side + 0.04, 0.24, 0.2), rot=(0, 0, -a))
-        m.box("t_pane", (x, y, z + 0.73), (side - 0.12, 0.02, 0.98), rot=(0, 0, -a))
+        m.box("t_viewglass", (x, y, z + 1.6), (side - 0.02, 0.05, 2.8), rot=(0, 0, -a))
+        m.box("t_steel", (x, y, z + 3.03), (side + 0.04, 0.09, 0.07), rot=(0, 0, -a))
         m.box("t_wood", (x, y, z + 1.28), (side + 0.04, 0.13, 0.08), rot=(0, 0, -a))
         b = 2 * math.pi * k / n
-        m.cyl("t_iron", (math.sin(b) * R, math.cos(b) * R, z + 0.1), 0.03, 1.15, sides=8)
+        m.cyl("t_iron", (math.sin(b) * R, math.cos(b) * R, z + 0.1), 0.035, 2.95, sides=8)
     for k in range(8):                                                     # stone piers carry the crown, clear of the boards
         a = math.radians(14.5 + 45 * k)
         m.box("t_ashlar", (math.sin(a) * 10.65, math.cos(a) * 10.65, z + 2.5), (0.8, 0.62, 5.0), rot=(0, 0, -a))

@@ -61,12 +61,42 @@ namespace World.EditorTools
                     if (look.LiftAt(go.transform.position) != -1) LiftFail($"walked off the deck toward {a} degrees, to {go.transform.position}");
                 }
 
+                // jumping at the glass all round, on the run, off the floor and off the benches (B1590; user, Dec 25, 2026:
+                // "you should not be able to jump off the observation tower deck!"), higher and faster than the player can
+                for (int a = 0; a < 360; a += 10)
+                {
+                    var toward = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
+                    for (float height = 0.4f; height <= 2.6f; height += 0.2f)
+                        if (!Physics.Raycast(look.deck + toward * 9.2f + Vector3.up * height, toward, 2.4f, ~0, QueryTriggerInteraction.Ignore))
+                        {
+                            LiftFail($"nothing solid at the deck's edge toward {a} degrees, {height:F1} m up");
+                            break;
+                        }
+                    foreach (float from in new[] { 0.05f, 0.6f })
+                        foreach (float dt in new[] { 1f / 60f, 1f / 25f })
+                        {
+                            body.enabled = false;
+                            go.transform.position = look.deck + toward * (from > 0.5f ? 7.2f : 9.4f) + Vector3.up * from;
+                            body.enabled = true;
+                            Physics.SyncTransforms();
+                            float rise = 6.5f;
+                            for (float t = 0f; t < 3f; t += dt)
+                            {
+                                body.Move((toward * 7f + Vector3.up * rise) * dt);
+                                rise -= 18f * dt;
+                                if (body.isGrounded) rise = 6.5f;                // and again at once
+                            }
+                            if (look.LiftAt(go.transform.position) != -1)
+                                LiftFail($"jumped off the deck toward {a} degrees, to {go.transform.position}");
+                        }
+                }
+
                 look.SetDown(go.transform, body, false);
                 Stands(look, body, "the ticket hall", look.hallSpot, 1);
             }
             catch (Exception e) { LiftFail("the check stopped: " + e.Message); Debug.LogException(e); }
             finally { UnityEngine.Object.DestroyImmediate(go); }
-            Debug.Log($"[World] lift check: {(LiftFailures.Count == 0 ? "up and down again, and the rail holds all round" : LiftFailures.Count + " failure(s)")}; {bearings} of 36 bearings reached on foot round the deck");
+            Debug.Log($"[World] lift check: {(LiftFailures.Count == 0 ? "up and down again, and the glass holds walkers and jumpers all round" : LiftFailures.Count + " failure(s)")}; {bearings} of 36 bearings reached on foot round the deck");
         }
 
         /// <summary>The Observation Tower is the tallest landmark in the game (B1570; user, Dec 25, 2026: "make the
