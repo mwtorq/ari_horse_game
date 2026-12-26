@@ -16,14 +16,17 @@ namespace Pets
         public const string Model = "LM_PetCenter";
         const float Appear = 46f, Vanish = 70f, Reach = 2.9f, DeskReach = 3.6f;
 
-        [Serializable] class Pen { public string kind = ""; public float x = 0f, y = 0f, z = 0f, hx = 0f, hz = 0f; }
-        [Serializable] class Plan { public float deskX = 0f, deskY = 0f, deskZ = 0f; public Pen[] pens = new Pen[0]; }
+        [Serializable] internal class Pen { public string kind = ""; public float x = 0f, y = 0f, z = 0f, hx = 0f, hz = 0f; }
+        /// <summary>The play kennel: the clear floor for the pet, where the bowls stand and where you come in (B1742).</summary>
+        [Serializable] internal class Room { public float x0 = 0f, x1 = 0f, z0 = 0f, z1 = 0f, y = 0f, foodX = 0f, foodZ = 0f, waterX = 0f, waterZ = 0f, bowlY = 0f, youX = 0f, youZ = 0f; }
+        [Serializable] internal class Plan { public float deskX = 0f, deskY = 0f, deskZ = 0f; public Room kennel = new Room(); public Pen[] pens = new Pen[0]; }
 
         /// <summary>One animal's part of a room, in the building's own space.</summary>
         struct Place { public Vector3 middle; public float hx, hz; }
 
         internal RanchPlayer player;
         internal PetPages pages;
+        internal PetKennel kennel;
         Transform building, root;
         static Plan plan;
         readonly List<PetActor> pets = new List<PetActor>();
@@ -36,7 +39,7 @@ namespace Pets
         float nextLook;
         GUIStyle button;
 
-        static Plan Rooms()
+        internal static Plan Rooms()
         {
             if (plan != null) return plan;
             var t = Resources.Load<TextAsset>("Pets/center");
@@ -120,7 +123,7 @@ namespace Pets
             if (Time.time >= nextLook) { nextLook = Time.time + 0.25f; Look(); }
             if (root == null) return;
             if (coming != null && coming.Count > 0) { Bring(coming[0]); coming.RemoveAt(0); }        // one a frame
-            for (int i = 0; i < pets.Count; i++) if (pets[i] != null) Think(pets[i], places[i]);
+            for (int i = 0; i < pets.Count; i++) if (pets[i] != null && pets[i].gameObject.activeSelf) Think(pets[i], places[i]);
         }
 
         void Look()
@@ -152,7 +155,7 @@ namespace Pets
             float best = Reach;
             foreach (var p in pets)
             {
-                if (p == null) continue;
+                if (p == null || !p.gameObject.activeSelf) continue;
                 var to = p.transform.position - you;
                 if (Mathf.Abs(to.y) > 1.5f) continue;
                 float at = Flat(to);
@@ -240,7 +243,7 @@ namespace Pets
 
         // ------------------------------------------------------------------ on screen
 
-        bool Shows => (near != null || atDesk) && !player.Riding && !World.WorldPanels.AnyOpen;
+        bool Shows => (near != null || atDesk) && !PetKennel.Busy && !player.Riding && !World.WorldPanels.AnyOpen;
 
         static Rect Button()
         {
@@ -269,6 +272,13 @@ namespace Pets
                 if (i >= 0) { pets.RemoveAt(i); places.RemoveAt(i); }
                 if (one != null) Destroy(one.gameObject);
                 near = null;
+            }, away =>
+            {
+                // While you play with it in the kennel its own room is empty.
+                near = null;
+                if (one == null) return;
+                one.gameObject.SetActive(!away);
+                if (!away) { one.Stay(); one.motion.Set("Stand", 0f); }
             });
         }
 

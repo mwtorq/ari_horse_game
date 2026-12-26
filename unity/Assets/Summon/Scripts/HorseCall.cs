@@ -265,7 +265,7 @@ namespace Summon
 
         // ------------------------------------------------------------------ whistle sound
         /// <summary>A two-note rider's whistle, made in code (no recording needed): up, then a long fall.</summary>
-        static AudioClip MakeWhistle()
+        internal static AudioClip MakeWhistle()
         {
             const int rate = 44100;
             float length = 1.15f;

@@ -206,6 +206,8 @@ namespace World.EditorTools
             TryShot(() => WinterPondShots(shots));
             Reopen();
             TryShot(() => TowerShots(shots));
+            Reopen();
+            TryShot(() => ExhibitShots(shots));
         }
 
         /// <summary>The world stills, once the scene is saved at <paramref name="scenePath"/>. Leaves that scene
@@ -1235,6 +1237,7 @@ namespace World.EditorTools
                     ("world-lm-inside-arena-cafe", new Vector2(3130.5f, 3810.5f), new Vector2(3121.0f, 3823.0f), 1.7f),
                     ("world-lm-inside-arena-stables", new Vector2(3110.0f, 3809.8f), new Vector2(3110.0f, 3819.8f), 1.9f),
                     ("world-lm-inside-park-cafe", new Vector2(3711.5f, 3566.3f), new Vector2(3711.5f, 3556.3f), 2.5f),
+                    ("world-lm-inside-tavern-fire", new Vector2(3144.0f, 3116.5f), new Vector2(3135.0f, 3121.0f), 2.2f),      // B1740
                     ("world-lm-inside-tavern", new Vector2(3133.2f, 3116.0f), new Vector2(3143.2f, 3116.0f), 2.1f),
                     ("world-lm-inside-office-tower", new Vector2(3465.0f, 3374.5f), new Vector2(3465.0f, 3364.5f), 1.9f),
                     ("world-lm-inside-city-hall-council", new Vector2(3441.0f, 3501.0f), new Vector2(3435.0f, 3519.0f), 2.8f),

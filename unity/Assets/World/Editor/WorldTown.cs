@@ -321,6 +321,23 @@ namespace World.EditorTools
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
             { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.56f, 0.43f, 0.34f), 0.04f) },   // the Bison Ranch herd (B1117)
             { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.46f, 0.33f, 0.23f), 0.02f) },  // its shaggy front fur
+            // the exhibit on how this game was made, in the Observation Tower (B1717, Tools/world/build_exhibit.py)
+            { "x_wall", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.20f, 0.33f, 0.36f), 0.05f) },
+            { "x_clay", new Spec(null, null, C(0.74f, 0.72f, 0.69f), 0.12f) },
+            { "x_wire", new Spec(null, null, C(0.13f, 0.17f, 0.22f), 0.2f) },
+            { "x_bone", new Spec(null, null, C(0.86f, 0.80f, 0.66f), 0.2f) },
+            { "x_relief", new Spec("Assets/World/Art/Textures/world_map.jpg", null, Color.white, 0.05f) },
+            { "x_coat", new Spec(RanchTex + "horse_coat_diff.jpg", RanchTex + "horse_coat_nor.jpg", Color.white, 0.18f) },
+            { "x_coatswatch", new Spec(RanchTex + "horse_coat_diff.jpg", RanchTex + "horse_coat_nor.jpg", Color.white, 0.18f) },
+            { "x_hair", new Spec(RanchTex + "horse_hair_cut.png", null, Color.white, 0.08f) },
+            { "x_tack", new Spec(RanchTex + "horse_tack_diff.jpg", RanchTex + "horse_tack_nor.jpg", Color.white, 0.25f) },
+            { "x_shoe", new Spec(RanchTex + "horse_shoe_diff.jpg", null, Color.white, 0.4f) },
+            { "x_eye", new Spec(null, null, C(0.06f, 0.045f, 0.035f), 0.85f) },
+            { "x_grass", new Spec("Assets/World/Art/Textures/world_grass_diff.png", null, Color.white, 0.04f) },
+            { "x_sand", new Spec("Assets/World/Art/Textures/world_sand_diff.png", "Assets/World/Art/Textures/world_sand_nor.jpg", Color.white, 0.04f) },
+            { "x_snow", new Spec("Assets/World/Art/Textures/world_snow_diff.png", "Assets/World/Art/Textures/world_snow_nor.jpg", Color.white, 0.1f) },
+            { "x_rock", new Spec("Assets/World/Art/Textures/world_rock_diff.png", "Assets/World/Art/Textures/world_rock_nor.jpg", Color.white, 0.06f) },
+            { "x_redrock", new Spec("Assets/World/Art/Textures/world_redrock_diff.png", null, Color.white, 0.05f) },
             { "b_zebra", new Spec(Tex + "zebra_coat_diff.jpg", null, C(1f, 1f, 1f), 0.04f) },      // the City Zoo's animals (B1545)
             { "b_slate", new Spec(null, null, C(0.09f, 0.10f, 0.13f), 0.18f) },
             { "b_feather", new Spec(null, null, C(0.90f, 0.88f, 0.83f), 0.10f) },
@@ -833,7 +850,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] goods mask missing: " + Tex + "goods_atlas_mask.png");
             }
-            if (key == "t_vineleaf" || key == "b_bisonhair" || key == "garden_plants")
+            if (key == "t_vineleaf" || key == "x_hair" || key == "b_bisonhair" || key == "garden_plants")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;

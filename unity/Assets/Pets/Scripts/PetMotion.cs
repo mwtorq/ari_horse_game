@@ -26,7 +26,7 @@ namespace Pets
         }
 
         public string[] bones;
-        public float walkSpeed, trotSpeed, height, length, width;
+        public float walkSpeed, trotSpeed, runSpeed, height, length, width;
         public readonly Dictionary<string, Clip> clips = new Dictionary<string, Clip>();
 
         static readonly Dictionary<string, PetMoves> cache = new Dictionary<string, PetMoves>();
@@ -52,11 +52,11 @@ namespace Pets
         {
             using (var r = new BinaryReader(new MemoryStream(data)))
             {
-                if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "PET1") throw new InvalidDataException("not a pet file");
+                if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "PET2") throw new InvalidDataException("not a pet file");
                 var m = new PetMoves { bones = new string[r.ReadByte()] };
                 int n = m.bones.Length;
                 for (int i = 0; i < n; i++) m.bones[i] = Text(r);
-                m.walkSpeed = r.ReadSingle(); m.trotSpeed = r.ReadSingle();
+                m.walkSpeed = r.ReadSingle(); m.trotSpeed = r.ReadSingle(); m.runSpeed = r.ReadSingle();
                 m.height = r.ReadSingle(); m.length = r.ReadSingle(); m.width = r.ReadSingle();
                 int count = r.ReadByte();
                 for (int c = 0; c < count; c++)
@@ -198,13 +198,17 @@ namespace Pets
             Play(s.clip, s.back, 0.22f);
         }
 
-        /// <summary>Walks or trots on the spot at this speed (meters a second); the caller moves the pet.</summary>
+        /// <summary>Walks, trots or gallops on the spot at this speed (meters a second); the caller moves the pet.</summary>
         public void Walk(float speed)
         {
             if (moves == null) return;
             float turnover = Mathf.Lerp(moves.walkSpeed, moves.trotSpeed, 0.45f);
             bool trot = clip != null && clip.name == "Trot" ? speed > turnover * 0.85f : speed > turnover;
             string want = trot ? "Trot" : "Walk";
+            float own = trot ? moves.trotSpeed : moves.walkSpeed, most = 1.7f;
+            // A dog keeping up with a horse gallops: the run clip has flight in it, and little ones just go faster (B1746).
+            float runs = moves.trotSpeed * 1.5f;
+            if (moves.clips.ContainsKey("Run") && speed > (clip != null && clip.name == "Run" ? runs * 0.82f : runs)) { want = "Run"; own = moves.runSpeed; most = 2.4f; }
             if (!walking || clip.name != want)
             {
                 float phase = walking && clip.loop ? at / clip.Length : 0f;
@@ -214,7 +218,7 @@ namespace Pets
                 pose = "Stand";
                 ahead.Clear();
             }
-            rate = Mathf.Clamp(speed / Mathf.Max(0.05f, trot ? moves.trotSpeed : moves.walkSpeed), 0.45f, 1.7f);
+            rate = Mathf.Clamp(speed / Mathf.Max(0.05f, own), 0.45f, most);
         }
 
         /// <summary>Stops walking and stands.</summary>
@@ -230,7 +234,7 @@ namespace Pets
         public void Set(string want, float seconds)
         {
             if (moves == null) return;
-            ahead.Clear(); walking = want == "Walk" || want == "Trot"; pose = walking ? "Stand" : want;
+            ahead.Clear(); walking = want == "Walk" || want == "Trot" || want == "Run"; pose = walking ? "Stand" : want;
             Play(want, false, 0f);
             at = seconds % clip.Length;
             Sample();

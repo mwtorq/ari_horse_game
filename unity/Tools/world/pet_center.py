@@ -5,7 +5,7 @@ not in this model: build() also writes Assets/Pets/Resources/Pets/center.json, t
 Pets.PetCenter lets them walk about, so moving a pen here moves its pets too.
 
 Plan (Blender, front = -y): a lobby with the adoption desk in the middle, the dog hall on +x with six runs along the outer
-wall and a puppy pen, the cat room on -x with cat trees and a kitten pen, a check-up room and a grooming room at the back,
+wall and a puppy pen, the cat room on -x with cat trees and a kitten pen, a check-up and bath room and the play kennel (B1742) at the back,
 and a fenced exercise yard behind the building.
 """
 import json, math, os
@@ -318,7 +318,7 @@ def wainscot(m, x, y0, y1, Z, mat, h=1.05):
 
 def back_rooms(m, y1, Z, HH):
     # check-up room (left as you face the desk is +x in Blender's mirror): a steel table, a lamp, scales, a cupboard
-    for sx, word in ((-1, "GROOMING"), (1, "CHECK UPS")):
+    for sx, word in ((-1, "PLAY KENNEL"), (1, "CHECK UPS")):
         m.box("t_wood", (sx * 3.1, 6.26, 2.78), (1.8, 0.05, 0.3))
         text(m, word, sx * 3.1, 6.22, 2.78, 0.18, "t_white", depth=0.02)
     for cx in (3.1,):
@@ -343,26 +343,77 @@ def back_rooms(m, y1, Z, HH):
     m.box("t_steel", (5.2, 8.2, 0.07), (0.7, 1.0, 0.1))                     # the walk-on scale
     m.box("g_black", (5.2, 8.2, 0.125), (0.62, 0.9, 0.012))
     chair(m, 1.0, 8.0, Z, rot=math.pi / 2, mat="t_blue")
-    # grooming: a raised tub with a hose, a table with an arm, towels, brushes on a board
-    m.box("t_white", (-4.9, 11.6, 0.42), (0.95, 1.8, 0.84))
-    for e, a, b, c, d in ((0, -4.9, 10.74, 0.95, 0.08), (0, -4.9, 12.46, 0.95, 0.08), (0, -5.34, 11.6, 0.08, 1.8), (0, -4.46, 11.6, 0.08, 1.8)):
+    # baths: a raised tub with a hose and a stack of towels, along the inner wall
+    tx, ty = 0.68, 10.6
+    m.box("t_white", (tx, ty, 0.42), (0.95, 1.8, 0.84))
+    for a, b, c, d in ((tx, ty - 0.86, 0.95, 0.08), (tx, ty + 0.86, 0.95, 0.08), (tx - 0.44, ty, 0.08, 1.8), (tx + 0.44, ty, 0.08, 1.8)):
         m.box("t_white", (a, b, 1.0), (c, d, 0.36))
-    m.box("t_steel", (-4.9, 11.6, 0.85), (0.8, 1.64, 0.02))
-    rod(m, "t_steel", (-5.6, 11.6, 1.2), (-5.35, 11.6, 1.5), 0.016, sides=8)
-    rod(m, "t_steel", (-5.35, 11.6, 1.5), (-5.1, 11.6, 1.42), 0.03, sides=10)
-    table(m, -2.6, 10.6, Z, w=1.2, d=0.65, h=0.85, top="t_iron", legs="t_steel")
-    rod(m, "t_steel", (-3.1, 10.85, 0.85), (-3.1, 10.85, 1.75), 0.014, sides=8)
-    rod(m, "t_steel", (-3.1, 10.85, 1.75), (-2.6, 10.7, 1.75), 0.012, sides=8)
-    m.box("t_wood", (-2.4, y1 - 0.12, 1.55), (2.0, 0.05, 0.9))
-    for k in range(5):
-        xx = -3.2 + k * 0.4
-        m.box(("t_red", "t_wood_old", "t_blue")[k % 3], (xx, y1 - 0.17, 1.65), (0.05, 0.03, 0.3))
-        m.box("g_black", (xx, y1 - 0.18, 1.42), (0.12, 0.04, 0.16))
+    m.box("t_steel", (tx, ty, 0.85), (0.8, 1.64, 0.02))
+    rod(m, "t_steel", (0.1, ty, 1.2), (0.3, ty, 1.5), 0.016, sides=8)
+    rod(m, "t_steel", (0.3, ty, 1.5), (0.55, ty, 1.42), 0.03, sides=10)
+    m.box("t_wood", (0.45, 12.6, 0.14), (0.6, 0.8, 0.28))
     for k in range(4):
-        m.box(("t_white", "t_wall_blue", "t_wall_rose", "t_white")[k], (-0.6, 12.6, 0.32 + k * 0.09), (0.44, 0.6, 0.08))
-    m.box("t_wood", (-0.6, 12.6, 0.14), (0.6, 0.8, 0.28))
+        m.box(("t_white", "t_wall_blue", "t_wall_rose", "t_white")[k], (0.45, 12.6, 0.32 + k * 0.09), (0.44, 0.6, 0.08))
+    play_kennel(m, y1, Z)
     for xx in (-3.1, 3.1):
         pendant(m, xx, 9.4, HH, drop=0.6, shade="t_steel")
+
+
+KENNEL = {"x0": -4.6, "x1": -1.25, "y0": 9.0, "y1": 13.2, "food": (-0.52, 10.55), "water": (-0.52, 11.45), "you": (-3.1, 8.95)}
+
+
+def play_kennel(m, y1, Z):
+    """Where you get to know a pet before it goes home with you (B1742): a kennel behind bars with a soft floor, a cot, a bed, a
+    climbing post, a chest of toys, a mat for the bowls and a shelf of food. The middle of its floor (KENNEL) stays clear: the
+    pet runs after its toys there. The bowls and the toys in play are Pets.PetKennel's."""
+    xa, xb, yb = -5.9, -0.1, 8.4
+    m.box("t_wall_sage", ((xa + xb) / 2, (yb + y1) / 2, Z + 0.008), (xb - xa - 0.02, y1 - yb - 0.04, 0.016))
+    wainscot(m, xa + 0.01, yb, y1, Z, "t_wall_blue")
+    m.box("t_wall_blue", (xb - 0.012, (yb + y1) / 2, Z + 0.525), (0.024, y1 - yb, 1.05))
+    m.box("t_white", (xb - 0.03, (yb + y1) / 2, Z + 1.05), (0.06, y1 - yb, 0.07))
+    # the barred front, with its gate standing open toward the door
+    ga, gb, h = -3.75, -2.45, 1.25
+    for a, b in ((xa, ga), (gb, xb)):
+        for zz in (0.06, h):
+            m.box("t_steel", ((a + b) / 2, yb, Z + zz), (b - a, 0.04, 0.04))
+        n = int((b - a) / 0.1)
+        for q in range(n + 1):
+            m.cyl("t_steel", (a + (b - a) * q / n, yb, Z + 0.06), 0.009, h - 0.06, sides=6)
+    for x in (ga, gb):
+        m.box("t_steel", (x, yb, Z + h / 2 + 0.02), (0.06, 0.06, h + 0.04))
+    for zz in (0.08, h - 0.02):
+        m.box("t_steel", (ga, yb - 0.65, Z + zz), (0.04, 1.24, 0.04))
+    for q in range(13):
+        m.cyl("t_steel", (ga, yb - 0.05 - q * 0.1, Z + 0.08), 0.009, h - 0.1, sides=6)
+    m.box("g_gold", (ga + 0.04, yb - 1.18, Z + 0.95), (0.05, 0.14, 0.05))
+    # a raised cot and a soft bed in the back corners, the toy chest between them
+    cx, cy = -5.2, 13.75
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.cyl("t_steel", (cx + sx * 0.52, cy + sy * 0.4, Z), 0.018, 0.17, sides=8)
+    m.box("t_weave_blue", (cx, cy, Z + 0.165), (1.12, 0.88, 0.03))
+    pet_bed(m, -0.85, 13.85, Z + 0.016, 0.46, rim="t_weave_red")
+    tx, ty = -3.0, y1 - 0.34
+    m.box("t_wood", (tx, ty, Z + 0.05), (1.0, 0.46, 0.06))
+    for a, b, c, d in ((tx, ty - 0.22, 1.0, 0.03), (tx, ty + 0.22, 1.0, 0.03), (tx - 0.485, ty, 0.03, 0.46), (tx + 0.485, ty, 0.03, 0.46)):
+        m.box("t_wood", (a, b, Z + 0.21), (c, d, 0.38))
+    m.box("g_cream", (tx, ty, Z + 0.24), (0.93, 0.4, 0.03))
+    paw(m, "t_white", tx, ty - 0.24, Z + 0.21, 0.11, d=0.012)
+    for k in range(9):                                                     # toys heaped in the chest
+        ball(m, ("t_red", "t_paint_yellow", "t_blue", "t_green")[k % 4], tx - 0.38 + (k % 5) * 0.19, ty - 0.1 + (k // 5) * 0.19, Z + 0.31 + 0.012 * (k % 3), 0.055, sides=12)
+    toy_bone(m, tx + 0.36, ty + 0.1, Z + 0.255, 0.5)
+    cat_tree(m, -5.35, 10.0, Z, 1.35, 1)
+    slab_bench(m, -5.6, 11.85, Z, 1.5, axis='y', fx=1, fy=0)
+    # a trail of paw prints walks up along the back wall
+    for k in range(8):
+        paw(m, ("t_paint_yellow", "t_blue", "t_white", "t_green")[k % 4], -5.45 + k * 0.7, y1 - 0.024, Z + 1.62 + 0.13 * (k % 2) + 0.035 * k, 0.12, d=0.012)
+    # the bowls' rubber mat and the tap over it; the food shelf outside the bars
+    m.box("t_wall_gray", (-0.5, 11.0, Z + 0.022), (0.62, 1.6, 0.012))
+    rod(m, "t_steel", (-0.12, 11.45, Z + 0.3), (-0.12, 11.45, Z + 1.0), 0.014, sides=8)
+    rod(m, "t_steel", (-0.12, 11.45, Z + 1.0), (-0.3, 11.45, Z + 0.98), 0.016, sides=10)
+    rod(m, "t_steel", (-0.3, 11.45, Z + 0.98), (-0.3, 11.45, Z + 0.9), 0.014, sides=10)
+    m.box("t_blue", (-0.16, 11.45, Z + 1.07), (0.03, 0.12, 0.02))
+    goods_shelf(m, -5.66, 7.45, Z, -1)
 
 
 def outside(m, W, D, CY, HH, yf):
@@ -476,5 +527,8 @@ def write_pens():
              "hx": round((b - a) / 2, 3), "hz": round((d - c) / 2, 3)} for k, a, b, c, d, z in PENS]
     dx, dy, dz = DESK[0]
     json.dump({"note": "Pens of the Pet Adoption Center, written by Tools/world/pet_center.py (model space, Unity axes).",
-               "deskX": -dx, "deskY": dz, "deskZ": -dy, "pens": rows}, open(path, "w"), indent=1)
+               "deskX": -dx, "deskY": dz, "deskZ": -dy, "pens": rows,
+               "kennel": {"x0": -KENNEL["x1"], "x1": -KENNEL["x0"], "z0": -KENNEL["y1"], "z1": -KENNEL["y0"], "y": 0.036,
+                          "foodX": -KENNEL["food"][0], "foodZ": -KENNEL["food"][1], "waterX": -KENNEL["water"][0], "waterZ": -KENNEL["water"][1],
+                          "bowlY": 0.048, "youX": -KENNEL["you"][0], "youZ": -KENNEL["you"][1]}}, open(path, "w"), indent=1)
     open(path, "a").write("\n")

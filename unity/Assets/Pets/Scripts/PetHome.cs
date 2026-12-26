@@ -34,6 +34,7 @@ namespace Pets
         HouseWalk walk;
         Transform root;
         readonly List<PetActor> pets = new List<PetActor>();
+        readonly List<PetInfo> who = new List<PetInfo>();
         readonly List<Transform> beds = new List<Transform>();
         readonly List<Vector3> way = new List<Vector3>();
         PetActor near;
@@ -59,23 +60,38 @@ namespace Pets
             var center = p.gameObject.AddComponent<PetCenter>();
             center.player = p;
             center.pages = home.pages;
+            var kennel = p.gameObject.AddComponent<PetKennel>();
+            kennel.player = p;
+            kennel.pages = home.pages;
+            center.kennel = kennel;
+            home.pages.kennel = kennel;
+            var pack = p.gameObject.AddComponent<PetPack>();
+            pack.player = p;
+            pack.pages = home.pages;
         }
 
         void OnEnable() { PetBook.Changed += Refill; RanchPlayer.ExtraOver += Over; }
         void OnDisable() { PetBook.Changed -= Refill; RanchPlayer.ExtraOver -= Over; Clear(); }
 
-        /// <summary>One left: the others stay where they are. One came: everyone is made again with one more bed.</summary>
+        /// <summary>Someone left, went out with you or came back: the others stay where they are. One more pet than there are
+        /// beds: everyone is made again. The lists keep the order of PetBook.Mine; a pet that is out has no body here.</summary>
         void Refill()
         {
-            if (PetBook.Mine.Count > pets.Count) { Clear(); return; }
-            for (int i = pets.Count - 1; i >= 0; i--)
+            near = null;
+            if (root == null) return;
+            if (PetBook.Mine.Count > beds.Count) { Clear(); return; }
+            for (int i = who.Count - 1; i >= 0; i--)
             {
-                if (pets[i] != null && PetBook.Mine.Contains(pets[i].info)) continue;
+                if (PetBook.Mine.Contains(who[i])) continue;
                 if (pets[i] != null) Destroy(pets[i].gameObject);
-                pets.RemoveAt(i);
+                pets.RemoveAt(i); who.RemoveAt(i);
                 if (i < beds.Count) { Destroy(beds[i].gameObject); beds.RemoveAt(i); }
             }
-            near = null;
+            for (int i = 0; i < who.Count; i++)
+            {
+                if (who[i].along && pets[i] != null) { Destroy(pets[i].gameObject); pets[i] = null; }
+                else if (!who[i].along && pets[i] == null) pets[i] = Place(i);
+            }
         }
 
         void Clear()
@@ -83,6 +99,7 @@ namespace Pets
             if (root != null) Destroy(root.gameObject);
             root = null;
             pets.Clear();
+            who.Clear();
             beds.Clear();
             near = null;
         }
@@ -120,6 +137,7 @@ namespace Pets
             if (now)
                 foreach (var p in pets)
                 {
+                    if (p == null) continue;
                     float at = Vector3.Distance(p.transform.position, player.transform.position - Vector3.up * 0.1f);
                     if (at < best) { best = at; near = p; }
                 }
@@ -141,16 +159,23 @@ namespace Pets
             Furnish();
             for (int i = 0; i < PetBook.Mine.Count; i++)
             {
-                var pet = PetMaker.Make(PetBook.Mine[i], root);
-                if (pet == null) continue;
-                pet.plan = i;
-                pets.Add(pet);
-                if (Night) { Lay(pet, i, "Sleep"); continue; }
-                pet.transform.position = walk.Anywhere(pet.Length * 0.5f);
-                pet.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
-                pet.motion.Set(Random.value < 0.5f ? "Sit" : "Stand", Random.value * 2f);
-                pet.thinkAt = Time.time + Random.Range(0.5f, 6f);
+                who.Add(PetBook.Mine[i]);
+                pets.Add(who[i].along ? null : Place(i));
             }
+        }
+
+        /// <summary>A pet's body somewhere in the house, or in its bed at night.</summary>
+        PetActor Place(int i)
+        {
+            var pet = PetMaker.Make(who[i], root);
+            if (pet == null) return null;
+            pet.plan = i;
+            if (Night) { Lay(pet, i, "Sleep"); return pet; }
+            pet.transform.position = walk.Anywhere(pet.Length * 0.5f);
+            pet.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            pet.motion.Set(Random.value < 0.5f ? "Sit" : "Stand", Random.value * 2f);
+            pet.thinkAt = Time.time + Random.Range(0.5f, 6f);
+            return pet;
         }
 
         void Furnish()
@@ -215,6 +240,7 @@ namespace Pets
             if (Night) return;
             foreach (var p in pets)
             {
+                if (p == null) continue;
                 if (p.motion.Pose == "Sleep" && Random.value < 0.6f) continue;
                 if (p.info.Cat && Random.value < 0.65f) continue;
                 p.thinkAt = Time.time + Random.Range(0.2f, 1.2f);
@@ -352,18 +378,19 @@ namespace Pets
 
         bool Shows => near != null && !World.WorldPanels.AnyOpen;
 
-        static void Rects(out Rect pat, out Rect name)
+        static void Rects(out Rect pat, out Rect name, out Rect come)
         {
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f), w = Mathf.Min(h * 3.6f, GameScreen.width * 0.42f);
             pat = new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.2f, w, h);
-            name = new Rect(pat.x, pat.yMax + h * 0.2f, w * 0.62f, h * 0.8f);
+            name = new Rect(pat.x, pat.yMax + h * 0.2f, w * 0.48f, h * 0.8f);
+            come = new Rect(name.xMax + w * 0.04f, name.y, w * 0.48f, h * 0.8f);
         }
 
         bool Over(Vector2 gui)
         {
             if (!Shows) return false;
-            Rects(out var pat, out var name);
-            return pat.Contains(gui) || name.Contains(gui);
+            Rects(out var pat, out var name, out var come);
+            return pat.Contains(gui) || name.Contains(gui) || come.Contains(gui);
         }
 
         void OnGUI()
@@ -371,9 +398,10 @@ namespace Pets
             if (!Shows || RanchHud.Covered) return;
             if (button == null) button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
             button.fontSize = Mathf.Max(13, RanchHud.FontBase / 32);
-            Rects(out var pat, out var name);
+            Rects(out var pat, out var name, out var come);
             if (RanchHud.Button(pat, "Pet " + near.info.name, button)) { Pat(near); return; }
-            if (RanchHud.Button(name, "Name", button)) pages.OpenOwn(near.info);
+            if (RanchHud.Button(name, "Name", button)) { pages.OpenOwn(near.info); return; }
+            if (RanchHud.Button(come, "Come along", button)) pages.Say(PetPack.Bring(near.info, near.transform), 4f);
         }
 
         static readonly string[] DogLikes = { "{0} leans into your hand.", "{0} wags all over.", "{0} gives you a paw.", "{0} rolls those big eyes at you." };
@@ -389,6 +417,7 @@ namespace Pets
             pages.Say(string.Format(lines[Random.Range(0, lines.Length)], pet.info.name), 3f);
             if (pet.info.Cat) GameSound.GameSounds.Play("Pets/purr", pet.transform.position, 0.7f, 8f);
             else if (Random.value < 0.5f) pet.Speak(0.4f);
+            PetBook.Closer(pet.info, 0.02f);
             Wait(pet, 5f, 9f);
         }
 

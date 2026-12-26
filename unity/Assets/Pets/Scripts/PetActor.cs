@@ -150,6 +150,20 @@ namespace Pets
 
         public void Take(string pose) { if (!Walking) motion.Take(pose); }
 
+        Transform muzzle, head;
+
+        /// <summary>The tip of its mouth, where it holds a toy.</summary>
+        public Vector3 Mouth
+        {
+            get
+            {
+                if (muzzle == null)
+                    foreach (var t in motion.GetComponentsInChildren<Transform>(true)) { if (t.name == "Muzzle") muzzle = t; else if (t.name == "Head") head = t; }
+                if (muzzle == null || head == null) return transform.position + transform.forward * Length * 0.5f + Vector3.up * Height * 0.7f;
+                return muzzle.position + (muzzle.position - head.position) * 0.72f;
+            }
+        }
+
         void Update()
         {
             if (motion == null || motion.Moves == null) return;

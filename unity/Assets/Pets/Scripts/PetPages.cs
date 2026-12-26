@@ -18,7 +18,9 @@ namespace Pets
         PetInfo pet = new PetInfo();
         PetInfo own;                    // the one of your pets whose page is open
         System.Action taken;            // told when the pet on the card is adopted
-        bool fromBook, sure;
+        System.Action<bool> away;       // told when that pet goes to the kennel (true) or back to its room
+        internal PetKennel kennel;
+        bool fromBook, sure, onlyMine;
         string typed = "", said = "";
         float saidUntil;
         int minePage;
@@ -39,10 +41,16 @@ namespace Pets
         static bool Over(Vector2 gui) => IsOpen;
 
         /// <summary>The book at the desk: any pet the center can find you.</summary>
-        public void OpenBook() { fromBook = true; taken = null; page = Page.Book; }
+        public void OpenBook() { fromBook = true; taken = null; away = null; page = Page.Book; }
 
         /// <summary>The card of a pet standing in front of you.</summary>
-        public void OpenCard(PetInfo one, System.Action whenTaken) { pet = one.Copy(); taken = whenTaken; fromBook = false; page = Page.Card; }
+        public void OpenCard(PetInfo one, System.Action whenTaken, System.Action<bool> whenAway) { pet = one.Copy(); taken = whenTaken; away = whenAway; fromBook = false; page = Page.Card; }
+
+        /// <summary>It played, ate and drank: time to name it and take it home (from PetKennel).</summary>
+        public void OpenName(PetInfo one, System.Action whenTaken) { pet = one; taken = whenTaken; typed = one.name; page = Page.Name; }
+
+        /// <summary>All your pets (the "Pets" row of the three-dot list).</summary>
+        public void OpenMine() { onlyMine = true; minePage = 0; page = Page.Mine; }
 
         /// <summary>One of your own pets: its new name, or a new home.</summary>
         public void OpenOwn(PetInfo mine) { own = mine; typed = mine.name; sure = false; page = Page.Own; }
@@ -52,14 +60,15 @@ namespace Pets
         void Close() { StopTyping(); page = Page.None; }
 
 #if UNITY_EDITOR
-        /// <summary>The editor's stills: 1 the book, 2 a card, 3 naming, 4 your pets.</summary>
+        /// <summary>The editor's stills: 1 the book, 2 a card, 3 naming, 4 your pets, 5 one of them.</summary>
         public void ForStill(int mode)
         {
             instance = this;
             pet = new PetInfo { kind = PetKinds.Find(mode == 2 ? "bordercollie" : "corgi"), coat = 0, young = mode != 2, male = true, name = "Biscuit" };
             fromBook = mode == 1;
             typed = "Biscuit";
-            page = mode == 1 ? Page.Book : mode == 2 ? Page.Card : mode == 3 ? Page.Name : mode == 4 ? Page.Mine : Page.None;
+            own = pet;
+            page = mode == 1 ? Page.Book : mode == 2 ? Page.Card : mode == 3 ? Page.Name : mode == 4 ? Page.Mine : mode == 5 ? Page.Own : Page.None;
             stillMine = mode == 4 ? new List<PetInfo> { pet, new PetInfo { kind = PetKinds.Find("tabby"), coat = 2, name = "Ginger" }, new PetInfo { kind = PetKinds.Find("bernese"), name = "Bear", male = true } } : null;
         }
         List<PetInfo> stillMine;
@@ -124,13 +133,13 @@ namespace Pets
             if (page == Page.Book && Mine.Count > 0)
             {
                 var mineR = new Rect(p.x + pad, p.y + pad, u * 3.4f, u);
-                if (RanchHud.Button(mineR, "Your pets", button)) { minePage = 0; page = Page.Mine; return; }
+                if (RanchHud.Button(mineR, "Your pets", button)) { onlyMine = false; minePage = 0; page = Page.Mine; return; }
                 headX = mineR.xMax + pad;
             }
-            else if (page == Page.Mine || page == Page.Name)
+            else if (page == Page.Mine && !onlyMine)
             {
                 var backR = new Rect(p.x + pad, p.y + pad, u * 2.8f, u);
-                if (RanchHud.Button(backR, "Back", button)) { StopTyping(); page = page == Page.Mine || fromBook ? Page.Book : Page.Card; return; }
+                if (RanchHud.Button(backR, "Back", button)) { StopTyping(); page = Page.Book; return; }
                 headX = backR.xMax + pad;
             }
             string head = page == Page.Book ? "Adoption book" : page == Page.Card ? "Meet " + pet.name : page == Page.Name ? "Name your " + pet.Word : page == Page.Mine ? "Your pets" : own.name;
@@ -141,7 +150,7 @@ namespace Pets
             // The picture, beside the choices on a wide page and above them on an upright one.
             var shown = page == Page.Own ? own : pet;
             bool wide = body.width > body.height * 1.05f;
-            float rows = (page == Page.Book ? 5 : 3) * u * 1.28f + u * 3.4f;
+            float rows = (page == Page.Book ? 5 : page == Page.Own ? 4.4f : 3) * u * 1.28f + u * 3.4f;
             Rect pic, rest;
             if (wide)
             {
@@ -210,13 +219,15 @@ namespace Pets
         {
             var go = new Rect(r.x, r.yMax - u * 1.25f, r.width, u * 1.25f);
             string no = PetBook.Full ? $"Your house is full: {PetBook.Most} pets." : RanchWallet.Coins < pet.Fee ? $"The fee is {pet.Fee} coins. You have {RanchWallet.Coins}." : null;
-            string line = about + "\n" + (no ?? $"The fee is {pet.Fee} coins and covers shots, food, a bed and a bowl.");
+            string line = about + "\n" + (no ?? $"The fee is {pet.Fee} coins and covers shots, food, a bed and a bowl. First you play together in the kennel.");
             RanchHud.Label(new Rect(r.x, y, r.width, Mathf.Max(u, go.y - y - pad * 0.5f)), line, left);
             bool was = GUI.enabled;
             GUI.enabled = was && no == null;
             if (RanchHud.Button(go, "Adopt", button))
             {
                 if (string.IsNullOrEmpty(pet.name) || fromBook) pet.name = PetKinds.NameFor(Random.Range(0, 1000), pet.male);
+                // First to the play kennel: you play, feed and water it, and then it goes home with you (B1742).
+                if (kennel != null && kennel.Begin(pet.Copy(), taken, away)) { Close(); return; }
                 typed = pet.name;
                 page = Page.Name;
             }
@@ -236,20 +247,28 @@ namespace Pets
             }
             var go = new Rect(r.x, r.yMax - u * 1.25f, r.width, u * 1.25f);
             if (!RanchHud.Button(go, $"Take {(typed.Trim().Length > 0 ? typed.Trim() : "me")} home: {pet.Fee} coins", button)) return;
-            if (!PetBook.Adopt(pet, typed)) { page = fromBook ? Page.Book : Page.Card; return; }
+            if (!PetBook.Adopt(pet, typed)) { Say($"The fee is {pet.Fee} coins. You have {RanchWallet.Coins}."); Close(); return; }
             string name = PetBook.Mine[PetBook.Mine.Count - 1].name;
             taken?.Invoke();
             Close();
             GameSound.GameSounds.PlayUi(GameSound.GameSounds.UiConfirm);
-            Say($"{name} is yours! The center drives {name} to your ranch house. Look for {(pet.male ? "him" : "her")} inside.", 7f);
+            Say($"{name} is yours! The center drives {name} to your ranch house. Look for {(pet.male ? "him" : "her")} inside, and tap Come along to go out together.", 8f);
         }
 
         void DrawOwn(Rect r, float u, float pad)
         {
             float y = r.y;
-            RanchHud.Label(new Rect(r.x, y, r.width, u * 1.2f), $"{own.Title}  ·  {own.Line}", label); y += u * 1.35f;
+            RanchHud.Label(new Rect(r.x, y, r.width, u * 1.2f), $"{own.Title}  ·  {own.Line}", label); y += u * 1.3f;
+            Bond(new Rect(r.x + r.width * 0.1f, y, r.width * 0.8f, u * 0.75f), own.bond, label); y += u * 1.05f;
             typed = Field(new Rect(r.x, y, r.width, u * 1.2f), typed); y += u * 1.4f;
             if (RanchHud.Button(new Rect(r.x, y, r.width, u * 1.1f), "Keep this name", button)) { PetBook.Rename(own, typed); Close(); return; }
+            y += u * 1.3f;
+            if (RanchHud.Button(new Rect(r.x, y, r.width, u * 1.1f), own.along ? "Send home" : "Come along", button))
+            {
+                if (own.along) { PetBook.Along(own, false); Say($"{own.name} heads home.", 3.5f); } else Say(PetPack.Bring(own), 4f);
+                Close();
+                return;
+            }
             if (RanchHud.Button(new Rect(r.x + r.width * 0.1f, r.yMax - u, r.width * 0.8f, u), sure ? $"Tap again to say goodbye to {own.name}" : "Find another home", button))
             {
                 if (!sure) { sure = true; return; }
@@ -257,6 +276,14 @@ namespace Pets
                 Say($"The center found {own.name} a kind new family.", 5f);
                 Close();
             }
+        }
+
+        /// <summary>How close you are: a bar with the word in it.</summary>
+        internal static void Bond(Rect r, float share, GUIStyle style)
+        {
+            Box(r, new Color(1f, 1f, 1f, 0.14f));
+            Box(new Rect(r.x, r.y, r.width * Mathf.Clamp01(share), r.height), new Color(0.72f, 0.36f, 0.24f, 0.95f));
+            RanchHud.Label(r, "Bond", style);
         }
 
         void DrawMine(Rect area, float u)
@@ -271,7 +298,7 @@ namespace Pets
                 int k = minePage * per + i;
                 if (k >= Mine.Count) break;
                 var m = Mine[k];
-                if (Economy.Cards.Draw(Economy.Cards.Cell(area, i, cols, rows), PetPictures.For(m), m.name, m.Title, "Name", true, Mathf.RoundToInt(u * 0.5f))) { OpenOwn(m); return; }
+                if (Economy.Cards.Draw(Economy.Cards.Cell(area, i, cols, rows), PetPictures.For(m), m.name, m.along ? "Out with you" : m.Title, "Open", true, Mathf.RoundToInt(u * 0.5f))) { OpenOwn(m); return; }
             }
         }
 

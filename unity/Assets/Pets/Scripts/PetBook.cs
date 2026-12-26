@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Pets
 {
-    /// <summary>The pets you have adopted, kept in the save (keys pets_count, pet_N and pet_N_name).</summary>
+    /// <summary>The pets you have adopted, kept in the save (keys pets_count, pet_N, pet_N_name and pet_N_bond).</summary>
     public static class PetBook
     {
         /// <summary>Six pets fill the ranch house without getting under everyone's feet, and the iPad's memory allows it.</summary>
@@ -36,6 +36,7 @@ namespace Pets
                 if (p == null) continue;
                 p.name = RanchStore.GetText($"pet_{i}_name", "");
                 if (p.name.Length == 0) p.name = PetKinds.NameFor(i * 7, p.male);
+                p.bond = Mathf.Clamp01(RanchStore.GetFloat($"pet_{i}_bond", 0.6f));
                 mine.Add(p);
             }
         }
@@ -47,6 +48,7 @@ namespace Pets
             {
                 RanchStore.SetText("pet_" + i, mine[i].Key);
                 RanchStore.SetText($"pet_{i}_name", mine[i].name);
+                RanchStore.SetFloat($"pet_{i}_bond", mine[i].bond);
             }
             RanchStore.Flush();
         }
@@ -69,6 +71,22 @@ namespace Pets
         {
             pet.name = Clean(name, pet);
             Save();
+        }
+
+        /// <summary>Time spent together: the bond grows, kept in the save.</summary>
+        public static void Closer(PetInfo pet, float by)
+        {
+            if (pet == null || pet.bond >= 1f) return;
+            pet.bond = Mathf.Clamp01(pet.bond + by);
+            Save();
+        }
+
+        /// <summary>Takes a pet out with you, or sends it home.</summary>
+        public static void Along(PetInfo pet, bool on)
+        {
+            if (pet == null || pet.along == on) return;
+            pet.along = on;
+            Changed?.Invoke();
         }
 
         /// <summary>The center finds this pet another family.</summary>

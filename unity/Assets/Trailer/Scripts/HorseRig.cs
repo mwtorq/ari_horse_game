@@ -40,6 +40,10 @@ namespace Trailer
         float length = 12f;
         readonly List<RanchHorse> loaded = new List<RanchHorse>();
         bool nearRear, nearDoor, choosing, driving;
+
+        /// <summary>The truck while it takes you somewhere from the "Drive to" list, and whether horses are in the trailer (Pets.PetPack).</summary>
+        public static Vehicles.VehicleDrive OnTrip { get; private set; }
+        public static bool HorsesIn { get; private set; }
         float nearAt, ownedAt, fade;
         string said = "";
         float saidUntil;
@@ -60,7 +64,7 @@ namespace Trailer
             p.gameObject.AddComponent<HorseRig>().player = p;
         }
 
-        void Awake() { RanchPlayer.ExtraOver += Over; }
+        void Awake() { RanchPlayer.ExtraOver += Over; OnTrip = null; HorsesIn = false; }
         void OnDestroy() { RanchPlayer.ExtraOver -= Over; }
 
         static bool Owned => RanchWallet.Count(Item) > 0;
@@ -362,6 +366,7 @@ namespace Trailer
             if (f != null && player != null && (Object)f.GetValue(player) == h) f.SetValue(player, null);
             h.gameObject.SetActive(false);
             loaded.Add(h);
+            HorsesIn = true;
             Say($"{Name(h)} walks up the ramp into the trailer. ({loaded.Count}/{Slots})");
         }
 
@@ -381,6 +386,7 @@ namespace Trailer
             }
             Say(loaded.Count == 1 ? $"{Name(loaded[0])} backs down the ramp." : "Your horses back down the ramp.");
             loaded.Clear();
+            HorsesIn = false;
             RanchHorse.Roster++;
         }
 
@@ -408,6 +414,7 @@ namespace Trailer
         IEnumerator Drive(World.WorldMap.Place to)
         {
             driving = true;
+            OnTrip = drive;
             choosing = false;
             trouble = "";
             Say("Driving to " + to.Shown + "...");
@@ -424,6 +431,7 @@ namespace Trailer
                 // Say so on the list itself, still open, so another place can be picked.
                 Debug.LogWarning("[Rig] drive to " + to.name + ": nowhere to park");
                 driving = false;
+                OnTrip = null;
                 said = "";
                 choosing = true;
                 trouble = "No room to park at " + to.Shown + ". Pick another place.";
@@ -464,6 +472,7 @@ namespace Trailer
             player.FaceArrival(look);
             Physics.SyncTransforms();
             driving = false;
+            OnTrip = null;
             player.Did("trailer");
             Say((to.name == "Your Ranch" ? "Home at the ranch." : "Parked at " + to.Shown + ".") + (loaded.Count > 0 ? " Unload at the ramp." : ""));
         }
