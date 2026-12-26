@@ -346,8 +346,8 @@ def build(people):
 
     # His coats: lapels, a collar, and the white shirt under it: its collar, front and buttons.
     coat, coat_shirt, coat_buttons = Mesh(), Mesh(), Mesh()
-    sides, low, _ = tailoring.coat(P, T, UV, 'M', cloth, uv, uv_at, coat, coat_buttons, button, 0.9, 0.003)
-    start = min(arc[j] for j in range(N) if loop[j, 0] > 0.048)
+    sides, low, _ = tailoring.coat(P, T, UV, 'M', cloth, uv, uv_at, coat, coat_buttons, button, 0.98, 0.003, -0.008)
+    start = min(arc[j] for j in range(N) if loop[j, 0] > 0.042)
     fold(coat, start, 0.048, 0.066, 0.010, 0.002)
     coat_shirt.sheet(G_band, U_band, 0.0015)
     fold(coat_shirt, 0.010, 0.018, 0.056, 0.0)
