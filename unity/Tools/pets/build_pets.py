@@ -368,10 +368,17 @@ def weigh(ob, ao, rig, S):
             return out
         for e in "FH":
             l, r = [names.index(n) for n in rig.chain(e + "L")], [names.index(n) for n in rig.chain(e + "R")]
-            k = 1 / (1 + np.exp((far(e + "L") - far(e + "R")) / .0015))[:, None]
+            soft = .0015 + .035 * np.clip((v[:, 2] - .26) / .16, 0, 1)       # above the elbows and knees it is one chest, one belly
+            k = 1 / (1 + np.exp(np.clip((far(e + "L") - far(e + "R")) / soft, -60, 60)))[:, None]
             k[v[:, 2] < .22] = np.round(k[v[:, 2] < .22])
             both = W[:, l] + W[:, r]
             W[:, l], W[:, r] = both * k, both * (1 - k)
+        if S.get("shoulders"):                                               # skin high on the shoulder rides with the chest
+            a = .85 * np.clip((v[:, 2] - S["shoulders"][0]) / (S["shoulders"][1] - S["shoulders"][0]), 0, 1)
+            for n in ("FLShoulder", "FRShoulder"):
+                i = names.index(n)
+                W[:, names.index("Chest")] += W[:, i] * a
+                W[:, i] *= 1 - a
         low = v[:, 2] < .22                                                  # a paw belongs wholly to its leg
         leg = [i for i, n in enumerate(names) if n[:2] in LEGS]
         W[np.ix_(low, [i for i in range(len(names)) if i not in leg])] *= .02
@@ -454,11 +461,12 @@ class Mover:
         self.L = abs(H["Hips"][1] - H["Chest"][1])
         # where the feet stand: under the shoulder, and a little behind the hip
         self.foot = {}
+        self.toe = {l: S.get("toes", {}).get(l[0], 0) for l in LEGS}
         for l in LEGS:
             toe = H[l + "Toe"].copy()
             if "stride" in S or S.get("sitting"):
                 other = l[0] + ("R" if l[1] == "L" else "L")
-                y = H[l + "Shoulder"][1] - .03 * self.legF if l[0] == "F" else H[l + "Thigh"][1] + .10 * self.legH
+                y = H[l + "Shoulder"][1] - S.get("ahead", .03) * self.legF if l[0] == "F" else H[l + "Thigh"][1] + .10 * self.legH
                 x = (abs(H[l + "Toe"][0]) + abs(H[other + "Toe"][0])) / 2
                 toe = np.array([math.copysign(x, H[l + "Toe"][0]), y, min(H[l + "Toe"][2], H[other + "Toe"][2])])
             self.foot[l] = toe
@@ -538,9 +546,18 @@ class Mover:
             wrist, toe = wrist - shift, toe - shift
             d = wrist - top
             D = reach
-        D = max(D, abs(l1 - l2) * 1.02 + 1e-6)
+        near = abs(l1 - l2) * 1.03 + 1e-5
+        if D < near:                                                      # a leg can't fold up shorter than this: the paw slides along the floor
+            w = np.array([.6 if l[1] == "L" else -.6, .8 if d[1] > 0 else -.8, 0])
+            b = d @ w
+            shift = w * (math.sqrt(b * b + near * near - D * D) - b)
+            wrist, toe = wrist + shift, toe + shift
+            d = wrist - top
+            D = near
         u = d / np.linalg.norm(d)
         pole = np.array([0, 1.0, 0]) if fore else np.array([0, -1.0, 0])      # elbows point back, knees forward
+        if l in self.S.get("elbow", {}):                                    # an elbow kept in under the chest
+            pole = np.array([self.S["elbow"][l], 1.0, 0])
         if "pole" in q and not fore:
             pole = np.array([(1 if l[1] == "L" else -1) * q["pole"], -1.0, q["poleup"]])
         pole = pole - u * (pole @ u)
@@ -553,7 +570,7 @@ class Mover:
         out[c[0]] = (R1, top)
         out[c[1]] = (R2, joint)
         out[c[2]] = (R3, wrist)
-        out[c[3]] = (rx((f[2] * .5 if f[2] < 0 else 0) + self.S.get("toes", {}).get(l[0], 0)), toe)
+        out[c[3]] = (rx((f[2] * .5 if f[2] < 0 else 0) + self.toe[l]), toe)
 
 
 def ease(t):
@@ -601,6 +618,19 @@ def poses(M):
     """The still poses everything else moves between, with the rump of a sitting or lying animal right on the floor."""
     sink = [0.0, 0.0]
     n = M.r.names
+    if M.stride:                                                            # paws caught in the air come down until each one touches
+        for k in range(5):
+            q = settle(M, sink)[0]
+            for l in LEGS:
+                toe = M.W[:, n.index(l + "Toe")] > .5
+                if k == 0 and l[0] not in M.S.get("toes", {}):              # and each paw lies flat, whatever part of the stride it was in
+                    best = []
+                    for a in np.linspace(-1.2, 1.2, 49):
+                        M.toe[l] = a
+                        best.append((np.std(skin(M, q, toe)[:, 2]), a))
+                    M.toe[l] = min(best)[1]
+                paw = M.W[:, [n.index(k) for k in M.r.chain(l)[2:]]].sum(1) > .7
+                M.foot[l][2] -= np.percentile(skin(M, q, paw)[:, 2], 1)
     rump = M.W[:, [n.index(k) for k in ("Hips", "HLThigh", "HRThigh")]].sum(1) > .7
     for _ in range(4):
         P = settle(M, sink)
@@ -628,7 +658,9 @@ def settle(M, sink):
         d = H["Chest"] - H["Hips"]
         up = d - rx(M.level) @ d
         st["hips"] = (up[1], up[2] + M.lift)
+    st["torso"] = (M.S.get("pitch", 0),) * 3                                # a rump modeled higher than the withers comes down level
     if M.stride:                                                            # caught in a run: straighten up until the legs are nearly straight
+        st["hips"] = (st["hips"][0], st["hips"][1] - .15 * M.legF)
         for _ in range(200):
             P = M.pose(st)
             f = 0
@@ -882,7 +914,7 @@ def bake(ao, M, C):
                 if Q[i] @ Q[i - 1] < 0:
                     Q[i] = -Q[i]
             for path, A in (("rotation_quaternion", Q), ("location", np.array(loc[n]))):
-                if path == "location" and np.abs(A).max() < 2e-5 and n != "Hips":
+                if path == "location" and n != "Hips":                       # as in the game: only turns below the hips
                     continue
                 for ch in range(A.shape[1]):
                     fc = act.fcurves.new('pose.bones["%s"].%s' % (n, path), index=ch, action_group=n)
@@ -1126,6 +1158,8 @@ def make_body(folder, name, work):
         low = v[:, 2] < .22
         def joins(q, f):
             a = [q[x.index] for x in f.verts]
+            if min(v[x.index, 2] for x in f.verts) > .27:                    # chest and belly skin stays whole
+                return False
             cut = .0 if all(low[x.index] for x in f.verts) else .05
             return max(a) > cut and min(a) < -cut
         bad = [f for f in bm.faces if any(joins(q, f) for q in side)]
