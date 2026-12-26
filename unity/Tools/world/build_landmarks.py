@@ -19,7 +19,8 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4})     # B1398, B1462: 1.15 m a cinema carpet tile
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
+                   **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
 RX = lambda deg: Matrix.Rotation(math.radians(deg), 4, 'X')
@@ -269,7 +270,7 @@ LAMPS = {}
 # kind (SWIM_FISH, SWIM_SHARK, SWIM_RAY) and their size. main() writes them into landmarks.json as "swimFlat", and
 # World.TankSwimmers moves Swimmers.fbx copies inside them while the player is near.
 SWIM = {}
-SWIM_FISH, SWIM_SHARK, SWIM_RAY = 0, 1, 2
+SWIM_FISH, SWIM_SHARK, SWIM_RAY, SWIM_JELLY = 0, 1, 2, 3
 # B1533: parked cars are not baked into a landmark either: park() lists where one stands and main() writes the list into
 # landmarks.json as "carsFlat" for WorldTown.AddCars, which puts the game's own SUV or pickup there.
 CARS = {}
@@ -3058,6 +3059,744 @@ def seal(m, x, y, z, yaw, up=0.5):
     ball(m, "g_black", *P(0.955, 0, 0.5 + 0.25 * up), 0.025, sides=8)
 
 
+# ---- the Aquarium's tanks (B1681): painted fish, a lit painted backdrop, real rockwork, corals, kelp and jellyfish
+sys.path.insert(0, HERE)
+import fish_shapes                                                          # noqa: E402
+
+TANKS = []          # (model, x, y) centers of the round tanks' backdrops, for fix_tanks
+
+
+def fish_uv(cell, t, h):
+    """Atlas place of a point t along a fish and h above its middle."""
+    c, r = cell
+    e = 0.004
+    return ((c + min(max(t, e), 1 - e)) / fish_shapes.CELL_COLS,
+            1 - (r + min(max(0.5 - h, e), 1 - e)) / fish_shapes.CELL_ROWS)
+
+
+def swim_fish(name, size=None):
+    """One fish of fish_shapes.py with its head toward Blender -y, a smooth body and thin fins on the painted skin."""
+    sp = fish_shapes.FISH[name]
+    L, cell = size or sp["size"], sp["cell"]
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    at = lambda x, t, h: bm.verts.new((x * L, (t - 0.45) * L, h * L))
+
+    def face(vs, th, smooth=True):
+        f = bm.faces.new(vs)
+        f.smooth = smooth
+        for l, (t, h) in zip(f.loops, th):
+            l[uv].uv = fish_uv(cell, t, h)
+        return f
+    end = sp["body"][-1][0]
+    ts = [end * (0.5 - 0.5 * math.cos(math.pi * k / 13)) ** 0.9 for k in range(14)]
+    N = 12
+    rings = []
+    for t in ts:
+        top, bot, wide = fish_shapes.body_at(sp, t)
+        mid, half = (top + bot) / 2, (top - bot) / 2
+        ring = []
+        for i in range(N):
+            a = 2 * math.pi * i / N
+            c, s_ = math.cos(a), math.sin(a)
+            x = wide * math.copysign(abs(c) ** 0.85, c)
+            h = mid + half * math.copysign(abs(s_) ** 0.95, s_)
+            ring.append((at(x, t, h), (t, h)))
+        rings.append(ring)
+    for a, b in zip(rings, rings[1:]):
+        for i in range(N):
+            j = (i + 1) % N
+            q = (b[i], b[j], a[j], a[i])
+            face([v for v, _ in q], [p for _, p in q])
+    face([v for v, _ in rings[0]], [p for _, p in rings[0]], False)
+    face([v for v, _ in rings[-1]][::-1], [p for _, p in rings[-1]][::-1], False)
+
+    def sheet(rows, x=lambda t, h: 0.0):
+        """A fin: rows of (t, h) points, seen from both sides."""
+        for flip, off in ((False, 0.0015), (True, -0.0015)):
+            g = [[(at(x(t, h) + off, t, h), (t, h)) for t, h in row] for row in rows]
+            for p, q in zip(g, g[1:]):
+                for i in range(len(p) - 1):
+                    v = [p[i], p[i + 1], q[i + 1], q[i]]
+                    v = v[::-1] if flip else v
+                    face([w for w, _ in v], [w for _, w in v])
+    if name != "shark":
+        t0, half, fork = sp["tail"]                                        # the tail fan
+        rows = []
+        for q in range(9):
+            s_ = -1 + q / 4
+            top, bot, _ = fish_shapes.body_at(sp, t0)
+            root = (top + bot) / 2 + (top - bot) / 2 * s_ * 0.8
+            tip = 1 - abs(fork) * (1 - abs(s_)) if fork >= 0 else 1 - abs(fork) * s_ * s_ * 1.6
+            rows.append([(t0 - 0.015, root), ((t0 + tip) / 2, root * 0.35 + half * s_ * 0.62), (tip, half * s_)])
+        sheet(rows)
+    for fins, up in ((sp["dorsal"], 0), (sp["anal"], 1)):
+        for a, b, out, lean in fins:
+            sg = -1 if up else 1
+            rows, n = [], max(4, int((b - a) * 16))
+            for q in range(n + 1):
+                f = q / n
+                t = a + (b - a) * f
+                base = fish_shapes.body_at(sp, t)[up]
+                rise = out * (0.35 + 0.65 * math.sin(math.pi * min(1.0, 0.25 + 0.72 * f))) if b - a > 0.1 else out * (1 - 0.85 * f)
+                rows.append([(t, base - sg * 0.02), (t + lean * 0.5, base + sg * rise * 0.55), (t + lean, base + sg * rise)])
+            sheet(rows)
+    if name != "shark":                                                    # side fins, held a little out
+        for sx in (-1, 1):
+            t = sp["eye"][0] + 0.18
+            w0 = fish_shapes.body_at(sp, t)[2]
+            sheet([[(t + 0.13 * f, -0.03 + 0.045 * s_ * (0.35 + f)) for f in (0, 0.5, 1)] for s_ in (-1, 0, 1)],
+                  lambda tt, h, sx=sx, t=t, w0=w0: sx * (w0 * 0.93 + 0.42 * (tt - t)))
+    else:
+        solid = lambda pts: sheet([[pts[0], pts[1]], [pts[3], pts[2]]])
+        solid([(0.4, 0.07), (0.475, 0.155), (0.505, 0.15), (0.51, 0.055)])        # two back fins, as sand tigers have
+        solid([(0.63, 0.04), (0.69, 0.098), (0.715, 0.094), (0.72, 0.025)])
+        solid([(0.7, -0.024), (0.75, -0.075), (0.77, -0.072), (0.765, -0.016)])
+        solid([(0.85, 0.012), (0.975, 0.145), (1.0, 0.142), (0.905, 0.0)])          # the tall upper tail and the short lower one
+        solid([(0.85, -0.01), (0.905, -0.062), (0.925, -0.06), (0.915, 0.004)])
+        for sx in (-1, 1):
+            for t, w, sweep_, drop, ch in ((0.24, 0.17, 0.1, 0.05, 0.085), (0.58, 0.07, 0.05, 0.02, 0.05)):
+                w0 = fish_shapes.body_at(sp, t)[2] * 0.8
+                for flip, off in ((False, 0.0015), (True, -0.0015)):
+                    g = []
+                    for q in range(4):
+                        f = q / 3
+                        g.append([(at(sx * (w0 + w * f), t + sweep_ * f + ch * (1 - 0.65 * f) * e, -0.045 - drop * f + off), (t + 0.05 * e, 0.03 if off > 0 else -0.06))
+                                  for e in (0, 1)])
+                    for p, q in zip(g, g[1:]):
+                        v = [p[0], p[1], q[1], q[0]]
+                        v = v if flip == (sx > 0) else v[::-1]
+                        face([w for w, _ in v], [w for _, w in v])
+    bm.normal_update()
+    return _swim_object(bm, "Swim_" + name, "t_fishskin")
+
+
+def _swim_object(bm, name, mat):
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(bpy.data.materials.get(mat) or bpy.data.materials.new(mat))
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def swim_ray():
+    """An eagle ray, 1 m across, its head toward -y: a smooth winged body, dark and spotted above, white below, and a whip tail."""
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    nu, nv = 16, 8
+    for side, cell in ((1, fish_shapes.RAY_TOP), (-1, fish_shapes.RAY_BELLY)):
+        g = []
+        for i in range(nu + 1):
+            u = -1 + 2 * i / nu
+            au = abs(u)
+            lead = -0.36 + 0.34 * au ** 1.4 - (0.1 * max(0.0, 1 - (au / 0.18) ** 2))       # the head juts forward
+            trail = 0.2 + 0.02 * math.cos(math.pi * au) - 0.12 * au ** 3 + (0.02 if au > 0.9 else 0)
+            row = []
+            for k in range(nv + 1):
+                f = k / nv
+                y = lead + (trail - lead) * f
+                thick = (0.075 * (1 - au) ** 1.6 + 0.012 * (1 - au)) * math.sin(math.pi * min(1, f * 0.94 + 0.03)) ** 0.7
+                z = side * thick * (1.0 if side > 0 else 0.7) + 0.09 * au * au
+                row.append((bm.verts.new((u * 0.5, y, z)), fish_uv(cell, (y + 0.46) / 0.92, u * 0.48)))
+            g.append(row)
+        for a, b in zip(g, g[1:]):
+            for k in range(nv):
+                q = [a[k], b[k], b[k + 1], a[k + 1]]
+                q = q if side > 0 else q[::-1]
+                f = bm.faces.new([v for v, _ in q])
+                f.smooth = True
+                for l, (_, c) in zip(f.loops, q):
+                    l[uv].uv = c
+    rings = []
+    for y, r in ((0.17, 0.018), (0.4, 0.011), (0.75, 0.007), (1.15, 0.002)):
+        rings.append([bm.verts.new((r * math.cos(a), y, 0.01 + 0.02 * (y - 0.17) + r * math.sin(a))) for a in (0, math.pi / 2, math.pi, 1.5 * math.pi)])
+    for a, b in zip(rings, rings[1:]):
+        for i in range(4):
+            j = (i + 1) % 4
+            f = bm.faces.new((a[i], a[j], b[j], b[i]))
+            f.smooth = True
+            for l in f.loops:
+                l[uv].uv = fish_uv(fish_shapes.RAY_TOP, 0.06, 0.2)
+    bm.normal_update()
+    return _swim_object(bm, "Swim_ray", "t_fishskin")
+
+
+def swim_jelly():
+    """A moon jelly, 0.4 m across: a clear bell with a frilled edge, four pale rings inside, arms and fine tentacles."""
+    m = Mesh("Swim_jelly")
+    bell = [(0.0, 0.125), (0.06, 0.12), (0.12, 0.1), (0.17, 0.062), (0.198, 0.015), (0.2, -0.012), (0.18, -0.02), (0.12, 0.022), (0.05, 0.045), (0.0, 0.05)]
+    n = 20
+    _rings(m, "t_litglass_jelly", [[Vector((max(r, 0.002) * (1 + (0.05 if r > 0.17 and i % 2 else 0)) * math.cos(2 * math.pi * i / n),
+                                            max(r, 0.002) * (1 + (0.05 if r > 0.17 and i % 2 else 0)) * math.sin(2 * math.pi * i / n), z)) for i in range(n)] for r, z in bell])
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        _rings(m, "t_litglass_jellyring", [[Vector((0.07 * math.cos(a) + rr_ * math.cos(2 * math.pi * i / 10), 0.07 * math.sin(a) + rr_ * math.sin(2 * math.pi * i / 10), z))
+                                            for i in range(10)] for rr_, z in ((0.036, 0.05), (0.04, 0.06), (0.025, 0.066))])
+        pts = [Vector((0.03 * math.cos(a + 0.5 * q) * (1 + 0.5 * q), 0.03 * math.sin(a + 0.5 * q) * (1 + 0.5 * q), 0.03 - 0.075 * q)) for q in range(6)]
+        for p, q in zip(pts, pts[1:]):
+            m.beam("t_litglass_jellyring", p, q, 0.026, 0.004)
+    for k in range(14):
+        a = 2 * math.pi * k / 14
+        for z0_, z1_, r0_, r1_ in ((-0.01, -0.13, 0.19, 0.17), (-0.13, -0.27 - 0.05 * (k % 3), 0.17, 0.185)):
+            m.beam("t_litglass_jelly", (r0_ * math.cos(a), r0_ * math.sin(a), z0_), (r1_ * math.cos(a + 0.08), r1_ * math.sin(a + 0.08), z1_), 0.005, 0.005)
+    return m.finish()
+
+
+def reef_rock(m, x, y, z, r, seed=0, h=None, mat="t_reefrock", n=12):
+    """A lumpy piece of reef rock sitting in the sand: rounded, pitted and never the same twice."""
+    import random as _r
+    rr = _r.Random(seed * 7 + 3)
+    h = h or r * 1.1
+    ph = [(rr.uniform(0, 6.3), rr.uniform(0, 6.3), rr.uniform(0.6, 1.0)) for _ in range(3)]
+    loops = []
+    for q, (f, w) in enumerate(((-0.12, 0.86), (0.08, 1.0), (0.3, 1.02), (0.52, 0.9), (0.74, 0.68), (0.91, 0.4), (1.0, 0.08))):
+        loop = []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            lump = 1 + sum(0.09 * g * math.sin((k + 2) * a + p + 2.1 * f * (k + 1) + s_) for k, (p, s_, g) in enumerate(ph)) + rr.uniform(-0.05, 0.05)
+            loop.append((x + r * w * lump * math.cos(a), y + r * w * lump * math.sin(a), z + h * f + (rr.uniform(-0.05, 0.05) * r if 0 < q < 6 else 0)))
+        loops.append(loop)
+    _rings(m, mat, loops)
+
+
+def reef_coral(m, x, y, z, s=1.0, kind="stag", mat="t_coral_pink", seed=0):
+    """Corals: "stag" branches, "brain" dome, "table" plate on a stalk, "tube" sponges, "fan" and "anemone"."""
+    import random as _r
+    rr = _r.Random(seed * 13 + 5)
+    if kind == "brain":
+        _rings(m, mat, [[(x + s * w * (1 + 0.04 * math.sin(5 * a + f * 9)) * math.cos(a), y + s * w * (1 + 0.04 * math.sin(4 * a + f * 7)) * math.sin(a), z + s * f)
+                         for a in (2 * math.pi * i / 14 for i in range(14))] for f, w in ((-0.05, 0.3), (0.05, 0.36), (0.17, 0.35), (0.28, 0.27), (0.34, 0.15), (0.36, 0.02))])
+    elif kind == "table":
+        tube(m, mat, (x, y, z - 0.03), (0, 0, 1), [(0, 0.1 * s), (0.18 * s, 0.05 * s), (0.3 * s, 0.09 * s)], 8)
+        n = 18
+        jag = [rr.uniform(0.85, 1.12) for _ in range(n)]
+        _rings(m, mat, [[(x + s * w * (jag[i] if w > 0.2 else 1) * math.cos(2 * math.pi * i / n), y + s * w * (jag[i] if w > 0.2 else 1) * math.sin(2 * math.pi * i / n), z + s * h)
+                         for i in range(n)] for h, w in ((0.27, 0.06), (0.31, 0.4), (0.35, 0.44), (0.36, 0.3), (0.355, 0.02))])
+    elif kind == "tube":
+        for k in range(6):
+            a, d = rr.uniform(0, 6.3), rr.uniform(0.03, 0.2) * s
+            L, r_ = rr.uniform(0.35, 0.8) * s, rr.uniform(0.045, 0.07) * s
+            way = (math.cos(a) * 0.25, math.sin(a) * 0.25, 1)
+            tube(m, mat, (x + d * math.cos(a), y + d * math.sin(a), z - 0.03), way, [(0, r_ * 0.8), (L * 0.6, r_), (L, r_ * 1.15), (L * 1.005, r_ * 0.75), (L * 0.8, r_ * 0.55)], 7)
+    elif kind == "fan":
+        yaw = rr.uniform(-0.5, 0.5)
+        P = lambda u, h: (x + s * u * math.cos(yaw), y + s * u * math.sin(yaw), z + s * h)
+        def grow(u, h, a, L, w, left):
+            u1, h1 = u + L * math.sin(a), h + L * math.cos(a)
+            m.beam(mat, P(u, h), P(u1, h1), w * s, w * 0.6 * s)
+            if left:
+                for da in (-0.42, 0.05, 0.44):
+                    grow(u1, h1, a + da + rr.uniform(-0.1, 0.1), L * rr.uniform(0.68, 0.85), w * 0.66, left - 1)
+        grow(0, -0.03, 0, 0.24, 0.05, 3)
+    elif kind == "anemone":
+        for k in range(20):
+            a, d = k * 2.4, 0.037 * math.sqrt(k)
+            tip = 1.6 + rr.uniform(-0.2, 0.3)
+            p = Vector((x + s * d * math.cos(a), y + s * d * math.sin(a), z))
+            q = p + Vector((s * d * (tip - 1) * math.cos(a), s * d * (tip - 1) * math.sin(a), s * rr.uniform(0.15, 0.2)))
+            tube(m, mat, p, q - p, [(0, 0.013 * s), ((q - p).length, 0.018 * s), ((q - p).length + 0.012 * s, 0.004 * s)], 5)
+        tube(m, mat, (x, y, z - 0.05), (0, 0, 1), [(0, 0.19 * s), (0.07, 0.18 * s), (0.075, 0.02 * s)], 12)
+    else:
+        def branch(p, a, tilt, L, r_, left):
+            way = Vector((math.cos(a) * math.sin(tilt), math.sin(a) * math.sin(tilt), math.cos(tilt)))
+            tube(m, mat, p, way, [(0, r_), (L, r_ * 0.72)] if left else [(0, r_), (L * 0.8, r_ * 0.7), (L, r_ * 0.15)], 5)
+            if left:
+                e = Vector(p) + way * L * 0.96
+                for k in range(3 if left > 1 else 2):
+                    branch(e, a + rr.uniform(-1.3, 1.3) + (k - 1) * 1.2, min(1.1, tilt * 0.6 + rr.uniform(0.15, 0.6)), L * rr.uniform(0.65, 0.85), r_ * 0.7, left - 1)
+        for k in range(3):
+            branch(Vector((x, y, z - 0.03)), k * 2.1 + rr.uniform(-0.4, 0.4), rr.uniform(0.25, 0.75), 0.22 * s, 0.04 * s, 2)
+
+
+def sea_kelp(m, x, y, z, h, seed=0):
+    """A strand of giant kelp: one swaying stem and a long wavy blade every hand's width, each with its float."""
+    import random as _r
+    rr = _r.Random(seed * 11 + 1)
+    p0, p1 = rr.uniform(0, 6.3), rr.uniform(0, 6.3)
+    at = lambda f: Vector((x + 0.12 * math.sin(p0 + 2.6 * f) * f * 1.4, y + 0.1 * math.sin(p1 + 2.1 * f) * f * 1.4, z + h * f))
+    n = max(4, int(h * 3))
+    for k in range(n):
+        m.beam("t_kelpblade", at(k / n), at((k + 1) / n), 0.018, 0.018)
+    sl = m.slot("t_kelpblade")
+    k, f = 0, 0.1
+    while f < 0.99:
+        a = p0 + k * 2.4
+        base, L, wd = at(f), rr.uniform(0.3, 0.45), rr.uniform(0.04, 0.055)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        side = Vector((-d.y, d.x, 0.3)).normalized()
+        row = []
+        for q in range(5):
+            t = q / 4
+            c = base + d * (L * t * 0.75) + Vector((0, 0, L * (0.75 * t - 0.55 * t * t) + 0.012 * math.sin(6 * t + k)))
+            w = wd * math.sin(math.pi * min(1, 0.12 + 0.86 * t)) + 0.002
+            row.append((m.bm.verts.new(c - side * w), m.bm.verts.new(c + side * w)))
+        for (a0, b0), (a1, b1) in zip(row, row[1:]):
+            fc = m.bm.faces.new((a0, b0, b1, a1))
+            fc.material_index = sl
+            fc.smooth = True
+            fc.normal_update()
+        k += 1
+        f += 0.2 / h * rr.uniform(0.85, 1.2)
+
+
+REEF_MIX = (("stag", "t_coral_pink"), ("brain", "t_coral_green"), ("table", "t_coral_tan"), ("tube", "t_coral_purple"), ("fan", "t_coral_red"),
+            ("anemone", "t_coral_green"), ("stag", "t_coral_tan"), ("tube", "t_coral_yellow"), ("brain", "t_coral_tan"), ("stag", "t_coral_purple"),
+            ("anemone", "t_coral_pink"), ("table", "t_coral_green"))
+
+
+def reef_bed(m, x0, x1, y0, y1, z, seed=0, back=None, kelps=0, h=2.6, density=1.0, size=1.0):
+    """Fills a tank floor with a reef: rocks heaped against the back (back: "x0", "x1", "y0", "y1" or None = the middle), corals on them, sand in front."""
+    import random as _r
+    rr = _r.Random(seed * 17 + 9)
+    along_x = back in ("y0", "y1", None) and (x1 - x0) >= (y1 - y0) or back in ("y0", "y1")
+    L, D = (x1 - x0, y1 - y0) if along_x else (y1 - y0, x1 - x0)
+    def P(u, v):                                                          # u along, v from the back (0) to the front (1)
+        if back in ("x1", "y1"):
+            v = 1 - v
+        return (x0 + u * L, y0 + v * D) if along_x else (x0 + v * D, y0 + u * L)
+    n = max(2, int(L / 0.62 * density))
+    for k in range(n):
+        u = (k + 0.5 + rr.uniform(-0.25, 0.25)) / n
+        r = min(rr.uniform(0.26, 0.46) * size, D * 0.36)
+        v = r * 1.12 / D + rr.uniform(0, 0.08) if back else rr.uniform(0.35, 0.65)
+        u = min(max(u, r * 1.2 / L), 1 - r * 1.2 / L)
+        px, py = P(u, v)
+        hh = r * rr.uniform(0.8, 1.7)
+        reef_rock(m, px, py, z, r, seed * 31 + k, hh)
+        kind, mat = REEF_MIX[(k + seed * 5) % len(REEF_MIX)]
+        reef_coral(m, px, py, z + hh * 0.93, rr.uniform(0.75, 1.1) * size * (0.8 if kind == "table" else 1.0), kind, mat, seed * 19 + k)
+        if rr.random() < 0.75:                                            # a smaller one in the sand before it
+            v2 = min(0.86, v + (r * 1.1 + 0.2) / D)
+            px, py = P(min(max(u + rr.uniform(-0.3, 0.3) / L, 0.25 / L), 1 - 0.25 / L), v2)
+            kind, mat = REEF_MIX[(k * 5 + seed * 3 + 2) % len(REEF_MIX)]
+            reef_coral(m, px, py, z, rr.uniform(0.4, 0.6) * size, "brain" if kind == "table" else kind, mat, seed * 23 + k)
+    for k in range(kelps):
+        px, py = P((k + rr.uniform(0.2, 0.8)) / kelps, rr.uniform(0.18, 0.6))
+        sea_kelp(m, px, py, z, h * rr.uniform(0.72, 0.97), seed * 29 + k)
+
+
+def wall_tank(m, side, at, u0, u1, Z, h=2.6, depth=1.7, sill=0.75, seed=0, name=None, line=None, fish=14, size=0.8, kelps=0, density=1.0, top=None):
+    """A lit aquarium built into a wall (B1681). side: the wall it is in ("x0" = the wall at the lowest x, "x1", "y1"), at: where that wall's
+    face is; the tank stands out depth from it, from u0 to u1 along it. Behind the glass: painted water, sand, a reef and moving fish."""
+    sg = 1 if side == "x0" else -1
+    f = at + sg * depth                                                   # the glass front
+    c = lambda v, u, z: (at + sg * v, u, z) if side != "y1" else (u, at + sg * v, z)
+    b = lambda v, u, z: (v, u, z) if side != "y1" else (u, v, z)
+    um, ul = (u0 + u1) / 2, u1 - u0
+    zb, zt = Z + sill, Z + sill + h
+    top = top or Z + 4.4
+    e = 0.25                                                              # the dark casing round the window
+    m.box("t_tankcase", c(depth / 2, um, (Z + zb) / 2 + 0.012), b(depth, ul + 2 * e, sill - 0.024))
+    m.box("t_tankcase", c(depth / 2, um, (zt + top) / 2), b(depth, ul + 2 * e, top - zt))
+    for q in (-1, 1):
+        m.box("t_tankcase", c(depth / 2, um + q * (ul / 2 + e / 2), (zb + zt) / 2), b(depth, e, h + 0.02))
+        m.box("t_litglass_tank", c(depth / 2 - 0.05, um + q * (ul / 2 - 0.02), (zb + zt) / 2), b(depth - 0.14, 0.02, h))
+    m.box("t_litglass_tank", c(0.06, um, (zb + zt) / 2), b(0.02, ul - 0.04, h))
+    m.box("t_litglass_caustic", c(depth / 2, um, zt - 0.02), b(depth - 0.1, ul - 0.05, 0.02))
+    m.box("t_reefsand", c(depth / 2, um, zb + 0.05), b(depth - 0.1, ul - 0.05, 0.1))
+    m.box("t_tankglass", c(depth - 0.05, um, (zb + zt) / 2), b(0.03, ul, h))
+    m.box("t_steel", c(depth + 0.02, um, zb - 0.03), b(0.1, ul + 0.1, 0.07))              # a steel rail under and over the glass
+    m.box("t_steel", c(depth + 0.015, um, zt + 0.03), b(0.05, ul + 0.1, 0.05))
+    lo, hi = sorted((at + sg * 0.12, f - sg * 0.16))
+    box = (lo, hi, u0 + 0.08, u1 - 0.08) if side != "y1" else (u0 + 0.08, u1 - 0.08, lo, hi)
+    reef_bed(m, *box, zb + 0.08, seed, side, kelps, h - 0.2, density)
+    a, d = (box[0] + 0.3, box[2] + 0.35, zb + 0.75), (box[1] - 0.12, box[3] - 0.35, zt - 0.3)
+    if side == "y1":
+        a, d = (box[0] + 0.35, box[2] + 0.12, zb + 0.75), (box[1] - 0.35, box[3] - 0.3, zt - 0.3)
+    if fish:
+        swim(a, d, fish, size=size)
+    if name:                                                              # its name over the glass and a lit card on the rail
+        rot_ = {"x0": math.pi / 2, "x1": -math.pi / 2, "y1": 0.0}[side]
+        px, py, _ = c(depth + 0.03, um, 0)
+        text(m, name, px, py, (zt + top) / 2 + 0.02, 0.34, "t_white", depth=0.03, yaw=rot_)
+        if line is not None:
+            m.box("t_steel", c(depth + 0.06, um, Z + sill * 0.55), b(0.05, 1.3, 0.4))
+            photo(m, c(depth + 0.09, um, Z + sill * 0.55), *b(0.02, 1.22, 0.34), line)
+
+
+def round_tank(m, x, y, Z, r, h, sill=0.55, seed=0, fish=0, size=0.7, jelly=0, reef=True, core=0.45):
+    """A round tank you walk all the way round: a tiled foot, clear glass, a lit core and a hood (B1681)."""
+    n = 32
+    zb, zt = Z + sill, Z + sill + h
+    m.cyl("t_tankcase", (x, y, Z), r + 0.12, sill, sides=n)
+    m.cyl("t_steel", (x, y, zb - 0.02), r + 0.17, 0.07, sides=n)
+    m.cyl("t_reefsand", (x, y, zb), r - 0.03, 0.1, sides=n)
+    m.cyl("t_litglass_tank", (x, y, zb + 0.05), r * core, h - 0.05, sides=20)
+    TANKS.append((CUR_LM[0], x, y, zb, zt))
+    annulus(m, "t_tankglass", x, y, r - 0.03, r, zb + 0.05, zt, n=n)
+    m.cyl("t_litglass_caustic", (x, y, zt - 0.03), r - 0.04, 0.02, sides=n)
+    m.cyl("t_steel", (x, y, zt), r + 0.08, 0.06, sides=n)
+    m.cyl("t_tankcase", (x, y, zt + 0.06), r + 0.04, 0.5, sides=n, r1=r * 0.8)
+    if reef:
+        for k in range(max(4, int(r * 5))):
+            a = 2 * math.pi * k / max(4, int(r * 5)) + 0.3 * math.sin(k * 3)
+            rr_ = r * (core + 0.92) / 2 * (1.0 if k % 2 else 0.92)
+            kind, mat = REEF_MIX[(k * 5 + seed) % len(REEF_MIX)]
+            px, py = x + rr_ * math.cos(a), y + rr_ * math.sin(a)
+            g = min(0.3, r * (0.94 - core) * 0.36)
+            reef_rock(m, px, py, zb + 0.08, g, seed + k * 3)
+            reef_coral(m, px, py, zb + 0.08 + g, 0.62, "brain" if kind == "table" else kind, mat, seed + k)
+    g = (core * r + r) / 2
+    q = max(0.1, (r - core * r) / 2 - 0.18)
+    for k in range(4):                                                    # the ring of water, as four boxes for the swimmers
+        a = math.pi / 2 * k
+        cx, cy = x + g * math.cos(a), y + g * math.sin(a)
+        ln = g * 0.62
+        hx, hy = (q, ln) if k % 2 == 0 else (ln, q)
+        if fish:
+            swim((cx - hx, cy - hy, zb + 0.8), (cx + hx, cy + hy, zt - 0.3), max(1, fish // 4), size=size)
+        if jelly:
+            swim((cx - hx, cy - hy, zb + 0.6), (cx + hx, cy + hy, zt - 0.35), max(1, jelly // 4), SWIM_JELLY, size)
+
+
+def fix_tanks(ob):
+    """UVs of the tanks' painted water: each backdrop shows the whole picture from its floor to its surface, 5 m wide a tile."""
+    me = ob.data
+    ids = [i for i, mm in enumerate(me.materials) if mm and mm.name in ("t_litglass_tank", "t_litglass_polar")]
+    if not ids:
+        return
+    uvl = me.uv_layers.active.data
+    cards, slot = [q for q in CARDS if q[0] == ob.name], [i for i, mm in enumerate(me.materials) if mm and mm.name == "t_fishcards"]
+    for p in me.polygons:                                                  # the printed name cards
+        if not slot or p.material_index != slot[0]:
+            continue
+        near = min(cards, key=lambda q: (q[1] - p.center).length)
+        n = p.normal
+        vs = [me.vertices[me.loops[li].vertex_index].co - near[1] for li in p.loop_indices]
+        for li, v in zip(p.loop_indices, vs):
+            u = min(max((-n.y * v.x + n.x * v.y) / 0.76 + 0.5, 0.0), 1.0) if p.area > 0.1 else 0.02
+            uvl[li].uv = ((near[2] % 2 + u) / 2, 1 - (near[2] // 2 + 0.5 - (v.z / 0.38 if p.area > 0.1 else 0)) / 5)
+    rounds = [q for q in TANKS if q[0] == ob.name]
+    lumpy = {i: _ns["UVS"].get(mm.name, 1.0) for i, mm in enumerate(me.materials) if mm and (mm.name == "t_reefrock" or mm.name.startswith("t_coral_"))}
+    for p in me.polygons:                                                  # rounded shapes: one projection a side, so no patchwork
+        if p.material_index in lumpy:
+            n, sc = p.normal, lumpy[p.material_index]
+            k = max(range(3), key=lambda q: abs(n[q]))
+            for li in p.loop_indices:
+                v = me.vertices[me.loops[li].vertex_index].co
+                uvl[li].uv = ((v.y if k == 0 else v.x) / sc, (v.y if k == 2 else v.z) / sc)
+    for p in me.polygons:
+        if p.material_index not in ids:
+            continue
+        vs = [me.vertices[me.loops[li].vertex_index].co for li in p.loop_indices]
+        zs = [v.z for v in vs]
+        n, wide = p.normal, max((a - b).to_2d().length for a in vs for b in vs)
+        lo, tall = min(zs), max(zs) - min(zs)
+        for nm, (bx0, bx1, by0, by1), z0, z1 in BACKDROPS:
+            if nm == ob.name and bx0 < p.center.x < bx1 and by0 < p.center.y < by1:
+                lo, tall = z0, z1 - z0
+        if abs(n.z) > 0.7:
+            for li in p.loop_indices:
+                uvl[li].uv = (0.5, 0.97)
+            continue
+        near = min(rounds, key=lambda q: math.hypot(q[1] - p.center.x, q[2] - p.center.y), default=None)
+        if near and math.hypot(near[1] - p.center.x, near[2] - p.center.y) < 1.2 and wide < 0.6:
+            mid = math.atan2(p.center.y - near[2], p.center.x - near[1])
+            us = [mid + math.remainder(math.atan2(v.y - near[2], v.x - near[1]) - mid, 2 * math.pi) for v in vs]
+            us = [u / math.pi for u in us]                                   # twice round the core
+        else:
+            us = [(-n.y * v.x + n.x * v.y) / (9.0 if me.materials[p.material_index].name.endswith("polar") else 5.0) for v in vs]
+        for li, u, z in zip(p.loop_indices, us, zs):
+            uvl[li].uv = (u, 0.004 + 0.992 * (z - lo) / tall)
+
+
+def whale_bones(m, x, y, z, L=11.0):
+    """A humpback's skeleton hung along x, its head toward -x: a long skull with a bowed jaw, a spine of drums with fins of
+    bone, curved ribs in pairs, flipper bones and cables (B1681; it was a row of drums with straight sticks)."""
+    mat = "t_bone"
+    S = lambda f: Vector((x + L * (f - 0.5), y, z + 0.055 * L * math.sin(math.pi * min(1, f * 1.05)) - 0.03 * L * f))
+    n = 26
+    for k in range(n):
+        f = 0.24 + 0.74 * k / (n - 1)
+        r_ = 0.022 * L * (1 - 0.72 * max(0, (f - 0.45) / 0.55) ** 1.2) * (0.8 if k < 3 else 1)
+        a, b = S(f), S(min(1, f + 0.02))
+        tube(m, mat, a, b - a, [(0, r_ * 0.95), (0.003 * L, r_), (0.009 * L, r_ * 0.72), (0.017 * L, r_), (0.02 * L, r_ * 0.95)], 10)
+        if f < 0.86:
+            m.beam(mat, a + Vector((0.008 * L, 0, r_ * 0.7)), a + Vector((0.022 * L, 0, r_ + 0.036 * L * (1 - 0.5 * f))), 0.02 * L * 0.35, 0.014 * L)
+            for s_ in (-1, 1):
+                m.beam(mat, a + Vector((0.01 * L, s_ * r_ * 0.7, 0)), a + Vector((0.012 * L, s_ * (r_ + 0.026 * L * (1 - 0.6 * f)), 0)), 0.012 * L, 0.004 * L)
+    for k in range(11):                                                    # ribs: bowed out, then in and back
+        f = 0.27 + 0.028 * k
+        drop = 0.17 * L * math.sin(math.pi * (0.2 + 0.72 * k / 10)) ** 0.6
+        for s_ in (-1, 1):
+            p = S(f)
+            pts = [p + Vector((0.035 * L * t * t, s_ * (0.018 * L + 0.105 * L * math.sin(math.pi * min(1, 0.08 + 0.72 * t))), 0.012 * L * math.sin(math.pi * t) - drop * t)) for t in (0, 0.12, 0.28, 0.46, 0.64, 0.82, 1.0)]
+            for q, (a, b) in enumerate(zip(pts, pts[1:])):
+                m.beam(mat, a, b, 0.0075 * L * (1 - 0.07 * q), 0.0055 * L)
+    j = S(0.24)
+    loft_ = [(0.0, 0.034, 0.03, 0), (-0.03, 0.07, 0.044, 0.004), (-0.07, 0.074, 0.036, 0.0), (-0.12, 0.04, 0.02, -0.006), (-0.19, 0.026, 0.012, -0.018), (-0.25, 0.006, 0.006, -0.034)]
+    _rings(m, mat, [[j + Vector((u * L, w * L * math.cos(2 * math.pi * i / 14), h * L * math.sin(2 * math.pi * i / 14) + dz * L)) for i in range(14)] for u, w, h, dz in loft_])
+    for s_ in (-1, 1):                                                     # the two bows of the lower jaw
+        pts = [j + Vector((-u * L, s_ * w * L, -d * L)) for u, w, d in ((0.02, 0.064, 0.02), (0.07, 0.092, 0.05), (0.14, 0.082, 0.066), (0.21, 0.046, 0.064), (0.262, 0.006, 0.056))]
+        for a, b in zip(pts, pts[1:]):
+            m.beam(mat, a, b, 0.013 * L, 0.018 * L)
+        p = S(0.29) + Vector((0, s_ * 0.075 * L, -0.045 * L))                      # shoulder blade, arm and fingers
+        for a, b, w in (((0, 0, 0), (0.035, 0.012, -0.045), 0.02), ((0.035, 0.012, -0.045), (0.085, 0.03, -0.09), 0.014), ((0.04, 0.02, -0.045), (0.09, 0.038, -0.088), 0.01)):
+            m.beam(mat, p + Vector((a[0], s_ * a[1], a[2])) * L, p + Vector((b[0], s_ * b[1], b[2])) * L, w * L, 0.008 * L)
+        for g in range(4):
+            a = p + Vector((0.087 + 0.003 * g, s_ * 0.034, -0.09)) * L
+            for q in range(4):
+                b = a + Vector((0.019 + 0.002 * g, s_ * 0.004, -0.017 + 0.004 * g)) * L
+                m.beam(mat, a, a + (b - a) * 0.88, 0.0065 * L * (1 - 0.15 * q), 0.005 * L)
+                a = b
+
+
+def starfish(m, x, y, z, r, mat, yaw=0.0):
+    """A five-armed sea star lying on the sand, domed in the middle."""
+    n = 20
+    def ring(f, h):
+        out = []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            w = r * f * (0.36 + 0.64 * abs(math.cos(2.5 * a)) ** 1.7)
+            out.append((x + w * math.cos(a + yaw), y + w * math.sin(a + yaw), z + h * r))
+        return out
+    _rings(m, mat, [ring(0.96, -0.05), ring(1.0, 0.05), ring(0.8, 0.16), ring(0.35, 0.24), ring(0.03, 0.26)])
+
+
+def urchin(m, x, y, z, r, mat="t_coral_purple"):
+    """A sea urchin: a round shell bristling with spines."""
+    ball(m, mat, x, y, z + r * 0.7, r * 0.62, 10)
+    for k in range(34):
+        h = 1 - (k + 0.5) / 34 * 1.55
+        a, w = k * 2.4, math.sqrt(max(0, 1 - h * h))
+        d = Vector((w * math.cos(a), w * math.sin(a), h))
+        m.beam(mat, Vector((x, y, z + r * 0.7)) + d * r * 0.55, Vector((x, y, z + r * 0.7)) + d * r * 1.3, 0.012, 0.005)
+
+
+def fish_cards(m, x, y, z, axis, sgn, tiles):
+    """Name cards of the fish in a tank (B1681), printed by make_aquarium.py, one under another on a wall."""
+    for k, tile in enumerate(tiles):
+        zz = z - k * 0.42
+        c = (x, y + sgn * 0.03, zz) if axis == 'x' else (x + sgn * 0.03, y, zz)
+        m.box("t_steel", (x, y + sgn * 0.012, zz) if axis == 'x' else (x + sgn * 0.012, y, zz), (0.8, 0.024, 0.41) if axis == 'x' else (0.024, 0.8, 0.41))
+        m.box("t_fishcards", c, (0.76, 0.02, 0.38) if axis == 'x' else (0.02, 0.76, 0.38))
+        CARDS.append((CUR_LM[0], Vector(c), tile))
+
+
+def aquarium_inside(m, x0, x1, y0, y1, Z, WH):
+    """B1681: the Aquarium's rooms. Entrance hall with an ocean tank, a jellyfish tank, a whale skeleton, tickets and a gift
+    shop; a reef gallery and a touch pool gallery, each with a big window into the shark tank; the glass tunnel through it."""
+    import random as _r
+    rr = _r.Random(1681)
+    case = "t_tankcase"
+    # ---- walls between the rooms: the hall's back wall, and the two gallery walls with their windows into the shark tank
+    wall_x(m, "t_wall_blue", -4.0, x0, x1, Z, WH, 0.3, [(-14.0, 3.0, 3.4), (0.0, 3.4, 2.75), (14.0, 3.0, 3.4)])
+    W0, W1, ZW0, ZW1 = 1.6, 11.6, Z + 0.7, Z + 3.7
+    ym = (W0 + W1) / 2
+    for sx in (-1, 1):
+        X = sx * 8.0
+        for a, b in ((-3.85, W0), (W1, y1)):
+            m.box("t_wall_blue", (X, (a + b) / 2, (Z + WH) / 2), (0.3, b - a, WH - Z))
+        m.box("t_wall_blue", (X, ym, (Z + ZW0) / 2), (0.3, W1 - W0, ZW0 - Z))
+        m.box("t_wall_blue", (X, ym, (ZW1 + WH) / 2), (0.3, W1 - W0, WH - ZW1))
+        m.box("t_tankglass", (X, ym, (ZW0 + ZW1) / 2), (0.05, W1 - W0, ZW1 - ZW0))
+        for z_, h_ in ((ZW0 - 0.05, 0.12), (ZW1 + 0.05, 0.12)):
+            m.box("t_steel", (X + sx * 0.03, ym, z_), (0.4, W1 - W0 + 0.24, h_))
+        for u in (W0 - 0.05, W0 + (W1 - W0) / 3, W0 + (W1 - W0) * 2 / 3, W1 + 0.05):
+            m.box("t_steel", (X + sx * 0.02, u, ym * 0 + (ZW0 + ZW1) / 2), (0.36 if u < W0 or u > W1 else 0.1, 0.1, ZW1 - ZW0))
+        m.box("t_blue", (X + sx * 0.17, ym, ZW1 + 0.6), (0.05, 3.6, 0.72))
+        text(m, "SHARK TANK", X + sx * 0.2, ym, ZW1 + 0.6, 0.42, "t_white", depth=0.03, yaw=sx * math.pi / 2)
+    # ---- the shark tank and the glass tunnel through it
+    G = 2.6                                                               # half the tunnel's width
+    TE = 14.4                                                             # where it ends, at a window into the deep end
+    S0, top = -3.84, WH - 0.12
+    arch = [(-G, 0.3), (-G, 1.95), (-2.28, 2.72), (-1.5, 3.28), (-0.5, 3.52), (0.5, 3.52), (1.5, 3.28), (2.28, 2.72), (G, 1.95), (G, 0.3)]
+    def shell(mat, ya, yb, out, thick):
+        """The arch between ya and yb, its inner face out meters outside the glass line and thick deep."""
+        def off(k, d):
+            a, b, c = arch[max(k - 1, 0)], arch[k], arch[min(k + 1, len(arch) - 1)]
+            tx, tz = c[0] - a[0], c[1] - a[1]
+            l = math.hypot(tx, tz)
+            return b[0] - tz / l * d, Z + b[1] + tx / l * d
+        for k in range(len(arch) - 1):
+            m.prism(mat, [off(k, out), off(k + 1, out), off(k + 1, out + thick), off(k, out + thick)], 'y', ya, yb)
+    n = 7
+    for k in range(n):
+        shell("t_tankglass", S0 + (TE - S0) * k / n + 0.05, S0 + (TE - S0) * (k + 1) / n - 0.05, 0.0, 0.05)
+    for k in range(n + 1):
+        yy = S0 + (TE - S0) * k / n
+        shell("t_steel", max(S0, yy - 0.06), yy + 0.06, -0.03, 0.12)
+    for sx in (-1, 1):
+        m.box(case, (sx * (G - 0.02), (S0 + TE) / 2, Z + 0.15), (0.34, TE - S0, 0.3))           # the sill, with a line of light at the floor
+        m.box("t_litglass_caustic", (sx * (G - 0.2), (S0 + TE) / 2, Z + 0.06), (0.02, TE - S0 - 0.1, 0.05))
+        m.box("t_steel", (sx * (G - 0.2), (S0 + TE) / 2, Z + 1.0), (0.05, TE - S0 - 0.1, 0.05))       # a handrail on posts
+        for k in range(n + 1):
+            m.box("t_steel", (sx * (G - 0.2), min(max(S0 + 0.12, S0 + (TE - S0) * k / n), TE - 0.12), Z + 0.5), (0.04, 0.04, 1.0))
+    m.box(case, (0, TE + 0.02, Z + 0.15), (2 * G, 0.3, 0.3))                                # the end window
+    m.prism("t_tankglass", [(px, Z + pz) for px, pz in arch], 'y', TE, TE + 0.05)
+    m.box("t_steel", (0, TE - 0.1, Z + 1.0), (2 * G - 0.4, 0.05, 0.05))
+    # the wall over the tunnel's mouth, on the tank side, and the painted water all round
+    bz, bh = (Z + top) / 2, top - Z
+    for sx in (-1, 1):
+        m.box("t_litglass_tank", (sx * 5.25, S0 + 0.02, bz), (5.2, 0.02, bh))
+        for a, b in ((S0 + 0.04, W0 - 0.12), (W1 + 0.12, y1 - 0.08)):
+            m.box("t_litglass_tank", (sx * 7.82, (a + b) / 2, bz), (0.02, b - a, bh))
+        m.box("t_reefsand", (sx * 5.26, (S0 + TE) / 2, Z + 0.06), (5.12, TE - S0 - 0.06, 0.12))
+        m.box("t_litglass_tank", (sx * 7.82, ym, (ZW1 + 0.12 + top) / 2), (0.02, W1 - W0 + 0.24, top - ZW1 - 0.12))
+        m.box("t_litglass_tank", (sx * 7.82, ym, (Z + ZW0) / 2), (0.02, W1 - W0 + 0.24, ZW0 - Z))
+    m.box("t_litglass_tank", (0, S0 + 0.02, (Z + 3.55 + top) / 2), (5.3, 0.02, top - Z - 3.55))
+    m.box("t_litglass_tank", (0, y1 - 0.08, bz), (15.6, 0.02, bh))
+    m.box("t_reefsand", (0, (TE + y1) / 2 + 0.05, Z + 0.06), (15.64, y1 - TE - 0.1, 0.12))
+    m.box("t_litglass_caustic", (0, (S0 + y1) / 2, top - 0.02), (15.64, y1 - S0 - 0.1, 0.03))
+    for sx in (-1, 1):
+        a, b = sorted((sx * 3.0, sx * 7.5))
+        reef_bed(m, a, b, S0 + 0.4, TE, Z + 0.1, 40 + sx, None, 9, 4.6, density=0.55, size=1.5)
+        reef_bed(m, *((-7.4, -0.3) if sx < 0 else (0.3, 7.4)), TE + 0.7, y1 - 0.3, Z + 0.1, 50 + sx, "y1", 5, 5.2, density=0.6, size=1.5)
+        swim((a + 0.1, S0 + 1.0, Z + 1.5), (b - 0.1, y1 - 1.0, Z + 4.6), 16, size=0.9)
+        swim((a + 0.1, S0 + 1.0, Z + 1.2), (b - 0.1, y1 - 1.0, Z + 3.4), 10, size=1.3)
+        swim((a + 0.6, S0 + 2.0, Z + 1.9), (b - 0.6, y1 - 2.0, Z + 3.8), 1, SWIM_SHARK, 2.7)
+    swim((-5.5, S0 + 2.5, Z + 4.3), (5.5, y1 - 2.0, Z + 5.4), 2, SWIM_SHARK, 2.9)
+    swim((-5.5, S0 + 2.0, Z + 4.1), (5.5, y1 - 2.0, Z + 5.2), 2, SWIM_RAY, 1.8)
+    swim((-6.0, TE + 0.9, Z + 1.4), (6.0, y1 - 0.9, Z + 3.4), 12, size=1.0)
+    BACKDROPS.append((CUR_LM[0], (-7.9, 7.9, S0, y1), Z, top))
+    # ---- the entrance hall
+    for k in range(9):                                                    # pale stone waves let into the dark floor, from the doors in
+        for q in range(26):
+            f = lambda q: -17.0 + k * 1.5 + 0.35 * math.sin(q * 0.62 + k * 0.9)
+            xa, xb = -13.0 + q, -12.0 + q
+            pts = [(xa, f(q)), (xb, f(q + 1)), (xb, f(q + 1) + 0.09), (xa, f(q) + 0.09)]
+            plate(m, "t_plaster", pts, Z + 0.002, Z + 0.012)
+    X0 = x0 + 0.8                                                         # waves of three blues over the doors
+    nq = 60
+    for mat, yo, base, amp, waves, ph in (("t_blue", -4.18, 1.35, 0.32, 3.5, 0.0), ("m_mosaic", -4.22, 1.0, 0.26, 5.0, 1.3), ("t_white", -4.26, 0.62, 0.16, 7.0, 2.4)):
+        f = lambda q: Z + 4.75 + base + amp * math.sin(2 * math.pi * waves * q / nq + ph)
+        for q in range(nq):
+            xa, xb = X0 + (2 * -X0) * q / nq, X0 + (2 * -X0) * (q + 1) / nq
+            m.prism(mat, [(xa, Z + 4.8), (xb, Z + 4.8), (xb, f(q + 1)), (xa, f(q))], 'y', yo, -4.12)
+    for sx_, word in ((-14.0, "REEF GALLERY"), (0.0, "SHARK TUNNEL"), (14.0, "TOUCH POOL")):
+        m.box("t_steel", (sx_, -4.2, Z + 4.05), (5.3, 0.1, 0.9))
+        m.box("lamp_glass", (sx_, -4.24, Z + 4.05), (5.14, 0.05, 0.76))
+        text(m, word, sx_, -4.28, Z + 4.05, 0.4, "t_blue", depth=0.02)
+    wall_tank(m, "x0", x0, -17.0, -6.2, Z, h=3.5, depth=2.5, sill=0.6, seed=3, name="OPEN OCEAN", fish=26, size=0.95, kelps=5, top=WH - 0.02)
+    swim((x0 + 0.9, -15.6, Z + 2.2), (x0 + 1.7, -7.6, Z + 3.3), 1, SWIM_SHARK, 1.9)
+    slab_bench(m, x0 + 5.0, -11.6, Z, 3.2, axis='y', fx=-1, fy=0)
+    desk(m, -10.6, -7.6, Z, w=4.6, d=0.9, h=1.1, mat="t_white", top="t_wood", screens=2)
+    m.box("t_blue", (-9.2, -4.2, Z + 2.75), (3.6, 0.06, 0.7))
+    text(m, "TICKETS", -9.2, -4.24, Z + 2.75, 0.4, "t_white", depth=0.03)
+    round_tank(m, 6.0, -8.8, Z, 1.6, 2.9, seed=4, jelly=12, size=1.0, reef=False)
+    whale_bones(m, 0.0, -13.6, Z + 5.65, 12.0)
+    for f in (0.12, 0.4, 0.62, 0.86):
+        for s_ in (-1, 1):
+            m.beam("t_iron", (-6.0 + 12 * f, -13.6, Z + 6.1), (-6.0 + 12 * f, -13.6 + s_ * 0.5, WH), 0.012, 0.012)
+    m.box("t_steel", (-3.4, -10.4, Z + 0.55), (0.06, 0.06, 1.1))                         # the skeleton's sign on a stand
+    m.box("t_steel", (-3.4, -10.4, Z + 0.02), (0.5, 0.4, 0.04))
+    m.box("t_blue", (-3.4, -10.42, Z + 1.25), (2.3, 0.04, 0.5))
+    text(m, "HUMPBACK WHALE", -3.4, -10.45, Z + 1.25, 0.2, "t_white", depth=0.012)
+    # the gift shop in the hall's right end: shelves, a table of soft toys, folded shirts
+    shelves(m, x1 - 0.3, -13.2, Z, w=7.0, h=2.2, axis='y', seed=141)
+    m.box("t_blue", (x1 - 0.06, -13.2, Z + 3.0), (0.06, 5.0, 0.8))
+    text(m, "GIFT SHOP", x1 - 0.1, -13.2, Z + 3.0, 0.45, "t_white", depth=0.03, yaw=-math.pi / 2)
+    goods_table(m, 17.6, -15.4, Z, 2.0, 1.0, seed=9, goods="knits")
+    m.box("t_wood", (17.6, -11.2, Z + 0.74), (2.2, 1.2, 0.06))                            # soft toy fish, heaped by color
+    m.box("t_wood_old", (17.6, -11.2, Z + 0.36), (1.9, 0.9, 0.7))
+    for k in range(18):
+        i, j = k % 6, k // 6
+        fish(m, 16.75 + i * 0.34, -11.56 + j * 0.36, Z + 0.77 + 0.082, 0.62, ("g_orange", "t_blue", "g_gold", "t_porch_red", "m_mosaic", "t_plaster_rose")[i], 'y', 1)
+    shelves(m, 17.6, y0 + 0.3, Z, w=5.0, h=2.2, axis='x', seed=142)
+    desk(m, 18.6, -6.6, Z, w=3.2, d=0.8, h=1.05, mat="t_wood_old", top="t_wood", screens=1)
+    annulus(m, "m_mosaic", 17.6, -12.6, 4.1, 4.4, Z + 0.004, Z + 0.016, n=48)
+    for k in range(3):                                                     # a stand of toy sharks and rays by the till
+        m.box("t_wood", (15.2, -8.1, Z + 0.45 + k * 0.5), (1.1, 0.42, 0.04))
+        for q in range(3):
+            fish(m, 14.86 + q * 0.34, -8.1, Z + 0.47 + k * 0.5 + 0.085, 0.6, ("t_wall_gray", "t_blue", "g_orange")[(q + k) % 3], 'y', 1)
+    for e in (-1, 1):
+        m.box("t_wood_old", (15.2 + e * 0.57, -8.1, Z + 0.78), (0.04, 0.42, 1.56))
+    slab_bench(m, 9.6, -16.6, Z, 2.6, fx=0, fy=1)
+    slab_bench(m, -11.4, -16.6, Z, 2.6, fx=0, fy=1)
+    # ---- the reef gallery (left): three tanks down the wall, a kelp forest at the end, a round tank to walk round
+    for u0, u1, sd, nm, cards in ((-2.9, 2.5, 11, "CORAL REEF", (0, 3)), (3.7, 9.1, 12, "BLUE LAGOON", (1, 2)), (10.3, 15.0, 13, "REEF EDGE", (4, 6))):
+        wall_tank(m, "x0", x0, u0, u1, Z, h=2.6, depth=1.8, seed=sd, name=nm, fish=13, size=0.75, top=Z + 4.3)
+        m.box(case, (x0 + 0.86, u1 + 0.6, Z + 2.156), (1.72, 0.72, 4.288))                  # a pier between tanks, with the fishes' names
+        fish_cards(m, x0 + 1.72, u1 + 0.6, Z + 1.75, 'y', 1, cards)
+    wall_tank(m, "y1", y1, -20.2, -9.4, Z, h=3.7, depth=2.6, sill=0.6, seed=15, name="KELP FOREST", fish=18, size=0.95, kelps=17, density=0.7, top=WH - 0.02)
+    m.box(case, (-21.6, y1 - 1.3, (Z + WH) / 2), (2.1, 2.58, WH - Z - 0.03))
+    round_tank(m, -14.6, 4.6, Z, 1.5, 2.3, seed=6, fish=12, size=0.62)
+    annulus(m, "m_mosaic", -14.6, 4.6, 2.3, 2.7, Z + 0.004, Z + 0.016, n=40)
+    slab_bench(m, -14.8, 11.6, Z, 3.2, fx=0, fy=1)
+    slab_bench(m, -10.4, 6.6, Z, 3.2, axis='y', fx=1, fy=0)
+    # ---- the touch pool gallery (right): jellyfish and tanks down the wall, penguins at the end
+    wall_tank(m, "x1", x1, -2.9, 2.5, Z, h=2.6, depth=1.8, seed=21, name="TROPICAL SEAS", fish=13, size=0.75, top=Z + 4.3)
+    wall_tank(m, "x1", x1, 3.7, 9.1, Z, h=2.6, depth=1.8, seed=22, name="MOON JELLIES", fish=0, density=0.0, top=Z + 4.3)
+    swim((x1 - 1.5, 4.2, Z + 1.35), (x1 - 0.5, 8.6, Z + 2.95), 9, SWIM_JELLY, 0.95)
+    for u, cards in ((3.1, (5, 7)), (9.71, (8, 9))):
+        m.box(case, (x1 - 0.86, u, Z + 2.156), (1.72, 0.72, 4.288))
+        fish_cards(m, x1 - 1.72, u, Z + 1.75, 'y', -1, cards)
+    px, py = 15.0, 3.6                                                    # the touch pool: a low rock rim, clear shallow water
+    n0 = len(m.bm.verts)
+    annulus(m, "t_ashlar", px, py, 2.0, 2.35, Z, Z + 0.72, n=40)
+    m.cyl("t_reefsand", (px, py, Z), 2.02, 0.5, sides=40)
+    m.cyl("t_poolwater", (px, py, Z + 0.63), 2.01, 0.02, sides=40)
+    annulus(m, "m_mosaic", px, py, 2.75, 3.1, Z + 0.004, Z + 0.016, n=40)
+    for v in list(m.bm.verts)[n0:]:
+        v.co.y = py + (v.co.y - py) * 0.8
+    for k in range(15):
+        a, d = k * 2.4 + 0.3, 0.42 * math.sqrt(k + 0.4)
+        qx, qy = px + d * math.cos(a), py + 0.8 * d * math.sin(a)
+        if k % 5 == 0:
+            urchin(m, qx, qy, Z + 0.49, 0.085, ("t_coral_purple", "g_black", "t_coral_red")[k // 5 % 3])
+        elif k % 5 == 3:
+            reef_rock(m, qx, qy, Z + 0.47, 0.17, k, 0.19)
+            starfish(m, qx + 0.02, qy, Z + 0.655, 0.1, "t_coral_red", k)
+        else:
+            starfish(m, qx, qy, Z + 0.5, (0.15, 0.12, 0.18)[k % 3], ("t_coral_yellow", "t_coral_red", "t_coral_purple", "t_coral_pink")[k % 4], k * 1.1)
+    m.box("t_steel", (px, py + 1.72, Z + 1.0), (0.05, 0.05, 0.64))                       # a sign on the rim, both ways
+    m.box("t_blue", (px, py + 1.72, Z + 1.5), (1.9, 0.06, 0.4))
+    for e in (-1, 1):
+        text(m, "TOUCH GENTLY", px, py + 1.72 + e * 0.045, Z + 1.5, 0.2, "t_white", depth=0.012, yaw=0.0 if e < 0 else math.pi)
+    penguin_cove(m, 9.4, 21.6, 14.0, y1, Z, WH)
+    slab_bench(m, 15.4, 11.0, Z, 3.4, fx=0, fy=1)
+    slab_bench(m, 10.4, 6.6, Z, 3.2, axis='y', fx=-1, fy=0)
+    for x, y in ((-10, -10.5), (12.5, -11.5), (-15, 9), (15, 9), (-15, 0), (15, 0)):       # round lamps on the ceiling
+        m.cyl("t_steel", (x, y, WH - 0.1), 0.5, 0.1, sides=24)
+        m.cyl("lamp_bulb", (x, y, WH - 0.13), 0.42, 0.04, sides=24)
+
+
+def penguin_cove(m, xa, xb, yf, yb, Z, WH):
+    """Penguins behind glass at the end of the touch pool gallery (B1681): an icy shore, a pool you see into, a pale polar sky."""
+    import random as _r
+    rr = _r.Random(77)
+    xm, w = (xa + xb) / 2, xb - xa
+    case = "t_tankcase"
+    zt, pool, shore = Z + 4.3, Z + 1.35, yf + 2.0
+    m.box(case, (xm, yf + 0.15, Z + 0.2), (w, 0.3, 0.37))                                   # foot, hood and cheeks of the window
+    m.box(case, (xm, yf + 0.15, (zt + WH) / 2 - 0.015), (w, 0.3, WH - zt - 0.03))
+    for x_, s_ in ((xa, 1), (xb, -1)):
+        m.box(case, (x_ + s_ * 0.15, (yf + yb) / 2, (Z + WH) / 2), (0.3, yb - yf - 0.03, WH - Z - 0.06))
+        m.box("t_litglass_polar", (x_ + s_ * 0.32, (yf + yb) / 2 + 0.15, (Z + zt) / 2 + 0.2), (0.02, yb - yf - 0.4, zt - Z))
+    m.box(case, ((8.15 + xa) / 2, (yf + yb) / 2, (Z + WH) / 2), (xa - 8.17, yb - yf - 0.06, WH - Z - 0.09))
+    m.box(case, ((xb + 22.6) / 2, (yf + yb) / 2, (Z + WH) / 2), (22.58 - xb, yb - yf - 0.06, WH - Z - 0.09))
+    m.box("t_litglass_polar", (xm, yb - 0.06, (Z + zt) / 2 + 0.2), (w - 0.6, 0.02, zt - Z))
+    m.box("t_litglass_polar", (xm, (yf + yb) / 2 + 0.2, zt + 0.42), (w - 0.66, yb - yf - 0.6, 0.04))
+    m.box("t_tankglass", (xm, yf + 0.12, (Z + 0.38 + zt) / 2), (w - 0.6, 0.05, zt - Z - 0.38))
+    for k in range(4):
+        m.box("t_steel", (xa + 0.3 + (w - 0.6) * k / 3, yf + 0.1, (Z + 0.38 + zt) / 2), (0.08, 0.12, zt - Z - 0.38))
+    m.box("t_steel", (xm, yf - 0.02, Z + 0.4), (w, 0.08, 0.07))
+    # the pool behind the glass: a painted back, a sandy floor, and the water's skin
+    m.box("t_litglass_tank", (xm, shore - 0.01, (Z + pool) / 2 + 0.1), (w - 0.66, 0.02, pool - Z - 0.2))
+    m.box("t_reefsand", (xm, (yf + shore) / 2 + 0.1, Z + 0.2), (w - 0.66, shore - yf - 0.22, 0.38))
+    m.box("t_poolwater", (xm, (yf + shore) / 2 + 0.08, pool), (w - 0.66, shore - yf - 0.2, 0.02))
+    m.box("t_snow", (xm, (shore + yb) / 2, (Z + pool) / 2 + 0.1), (w - 0.66, yb - shore - 0.12, pool - Z + 0.2))       # the snowy shore
+    top = pool + 0.2
+    n = 13
+    for k in range(n):                                                    # ice blocks along the water, drifts and crags behind
+        x_ = xa + 0.75 + (w - 1.5) * k / (n - 1)
+        reef_rock(m, x_, shore + 0.08, pool - 0.28, rr.uniform(0.36, 0.5), k, 0.47 + rr.uniform(-0.03, 0.03), "t_ice" if k % 3 == 1 else "t_snow", 9)
+        if k % 2 == 0:
+            reef_rock(m, x_ + rr.uniform(-0.3, 0.3), yb - 0.72, top - 0.15, rr.uniform(0.55, 0.66), 30 + k, rr.uniform(0.35, 0.75), "t_snow" if k % 4 else "t_ice", 11)
+    for k in range(9):
+        animal("PenguinWalk", xa + 1.3 + (w - 2.6) * (0.0, 0.07, 0.17, 0.36, 0.41, 0.49, 0.72, 0.9, 0.98)[k], shore + 0.95 + 0.4 * math.sin(k * 2.1), top, rr.uniform(-80, 80), 0.32)
+    for k in range(3):
+        animal("PenguinSwim", xa + 2.4 + (w - 4.8) * k / 2, (yf + shore) / 2 + 0.08, Z + 0.92, 0, 0.55)
+    text(m, "PENGUIN COVE", xm, yf - 0.02, (zt + WH) / 2 - 0.1, 0.55, "t_white", depth=0.04)
+
+
+BACKDROPS = []      # (model, floor box, z0, z1): backdrops in several pieces that show one picture from z0 to z1
+CARDS = []          # (model, card center, tile) for fix_tanks
+
+
 @landmark("LM_Aquarium", "City Aquarium")
 def aquarium(m):
     quick_mesh(m)
@@ -3067,8 +3806,8 @@ def aquarium(m):
     lobby_steps(m, 0, -d / 2, 14.0, 0.8, mat="t_ashlar")                                  # up the 0.8 m plinth to the doors (B1073)
     doors = [(-4.0, 2.6, 3.2), (0.0, 2.6, 3.2), (4.0, 2.6, 3.2)]
     x0, x1, y0, y1 = hall(m, "LM_Aquarium", w - 6, d - 4, 0.8, WH - 0.8, doors, outer="c_fac_glass", inner="t_wall_blue",
-                          floor="m_mosaic", ceil="g_black", T=0.4, top=0.3, door_frame="t_white",
-                          lamps=[(0, -13, 4.5), (-15, 9, 3.6), (15, 9, 3.6), (0, 12, 3.0)])
+                          floor="t_aquafloor", ceil="t_tankcase", T=0.4, top=0.3, door_frame="t_white",
+                          lamps=[(-10, -11.5, 5.0), (12.5, -11.5, 5.0), (-14.5, 5, 5.0), (14.5, 5, 5.0), (0, 2, 3.0), (0, 11.5, 3.0)])
     for k in range(13):                                                   # a long curved shell roof like a wave
         y0_, y1_ = -d / 2 + 2 + (d - 4) * k / 13, -d / 2 + 2 + (d - 4) * (k + 1) / 13
         h0 = 9 + 6 * math.sin(math.pi * k / 13)
@@ -3168,123 +3907,7 @@ def aquarium(m):
         shade_tree(sgn * 27.8, 0.0, "TreeC", 0.36, 130 * sgn)
         shade_tree(sgn * 27.8, 16.0, "TreeA", 0.36, 200 * sgn)
         night_lamp(sgn * (w / 2 - 1.0), -d / 2 - 8.1, 0.08, 4.6)
-    # ---- inside: entrance hall, two tank galleries, the ocean tunnel and a touch pool
-    Z = 0.8
-    wall_x(m, "t_wall_blue", -4.0, x0, x1, Z, WH, 0.3, [(-14.0, 3.0, 3.4), (0.0, 4.0, 3.4), (14.0, 3.0, 3.4)])
-    wall_y(m, "t_wall_blue", -8.0, -4.0, y1, Z, WH, 0.3, [(9.0, 3.0, 3.4)])
-    wall_y(m, "t_wall_blue", 8.0, -4.0, y1, Z, WH, 0.3, [(9.0, 3.0, 3.4)])
-    desk(m, -10.0, -8.0, Z, w=5.0, d=0.9, h=1.1, mat="t_white", top="t_wood", screens=3)    # tickets
-    m.box("t_blue", (-10.0, -4.2, Z + 3.0), (5.0, 0.06, 0.9))
-    text(m, "TICKETS", -10.0, -4.24, Z + 3.0, 0.45, "t_white", depth=0.03)
-    tank(m, x0 + 0.7, -12.0, Z, w=9.0, d=1.2, h=3.2, axis='y', seed=3)      # a big tank on the hall's left wall
-    # the hall's back wall: a lit name band over each doorway and a wave mural above them
-    for sx_, word in ((-14.0, "REEF GALLERY"), (0.0, "OCEAN TUNNEL"), (14.0, "TOUCH POOL")):
-        m.box("lamp_glass", (sx_, -4.19, Z + 4.2), (5.2, 0.05, 0.8))
-        text(m, word, sx_, -4.24, Z + 4.2, 0.4, "t_blue", depth=0.02)
-    for q in range(22):
-        wx = x0 + 1.5 + q * (x1 - x0 - 3.0) / 21
-        hgt = 0.7 + 0.5 * math.sin(q * 0.9)
-        m.box(("t_blue", "m_mosaic")[q % 2], (wx, -4.18, Z + 5.3 + hgt / 2), ((x1 - x0 - 3.0) / 21 + 0.02, 0.04, hgt))
-    for x in (6.0, 10.0, 14.0):                                           # shop shelf and benches in the hall
-        m.box("t_wood", (x, -15.5, Z + 0.45), (2.4, 0.5, 0.08))
-        seats_along(x - 0.9, -15.5, x + 0.9, -15.5, Z + 0.49, 0.0, 1.0, 0.5, 0.49, back=False)   # B1444
-    shelves(m, x1 - 0.3, -12.0, Z, w=6.0, h=2.2, axis='y', seed=141)
-    for k in range(3):
-        m.box("m_shell", (x1 - 0.3, -14.0 + k * 2.0, Z + 2.5), (0.3, 0.6, 0.4))
-    # left gallery: tanks down both walls; right gallery: tanks and a touch pool
-    for k in range(3):
-        tank(m, x0 + 0.7, -0.5 + k * 6.5, Z, w=5.0, d=1.2, h=2.6, axis='y', seed=10 + k)
-        tank(m, x1 - 0.7, -0.5 + k * 6.5, Z, w=5.0, d=1.2, h=2.6, axis='y', seed=20 + k)
-    m.cyl("c_concrete", (16.0, 9.0, Z), 2.6, 0.9, sides=24)
-    m.cyl("t_water", (16.0, 9.0, Z + 0.82), 2.4, 0.1, sides=24)
-    for k in range(9):
-        a = k * 0.7
-        m.box(("m_coral", "t_beachrock", "m_shell")[k % 3], (16.0 + math.cos(a) * 1.5, 9.0 + math.sin(a) * 1.3, Z + 0.88),
-              (0.35, 0.3, 0.15), rot=(0, 0, a))
-    for x in (-16.0, 16.0):                                               # benches in the galleries
-        m.box("t_wood", (x, 2.0, Z + 0.45), (0.5, 2.4, 0.08))
-        seats_along(x, 1.1, x, 2.9, Z + 0.49, -x, 0.0, 0.5, 0.49, back=False)                 # B1444
-    # the ocean tunnel in the middle: a long glass walk with water on both sides and overhead
-    TY0, TY1 = -2.0, y1
-    for sx in (-1, 1):
-        # the deep water behind, stopping short of the side galleries' doors at y 9 (B1452: it filled them), with a
-        # glass end
-        m.box("t_water", (sx * 6.7, 3.8, Z + 1.8), (2.2, 7.6, 3.6))
-        m.box("t_pane", (sx * 6.7, 7.63, Z + 1.8), (2.2, 0.06, 3.6))
-        m.box("t_pane", (sx * 3.75, (TY0 + TY1) / 2 + 1.0, Z + 1.6), (0.06, TY1 - TY0 - 2.0, 3.2))
-    m.box("t_water", (0, (TY0 + TY1) / 2 + 1.0, Z + 4.85), (7.5, TY1 - TY0 - 2.0, 1.4))
-    m.box("t_pane", (0, (TY0 + TY1) / 2 + 1.0, Z + 3.63), (7.5, TY1 - TY0 - 2.0, 0.06))
-    import random as _r
-    rr = _r.Random(5)
-    # B1427: fish swim on both sides of the tunnel, two sharks and a ray glide overhead (World.TankSwimmers)
-    for sx in (-1, 1):
-        swim((min(sx * 3.95, sx * 5.4), TY0 + 2.6, Z + 0.7), (max(sx * 3.95, sx * 5.4), TY1 - 1.6, Z + 3.2), 13, size=0.8)
-        swim((min(sx * 4.05, sx * 5.4), TY0 + 2.6, Z + 0.9), (max(sx * 4.05, sx * 5.4), TY1 - 1.6, Z + 3.0), 9, size=1.3)
-    swim((-3.0, TY0 + 3.5, Z + 3.98), (3.0, TY1 - 3.5, Z + 4.02), 2, SWIM_SHARK, 2.6)
-    swim((-2.8, TY0 + 3.0, Z + 3.88), (2.8, TY1 - 3.0, Z + 3.9), 1, SWIM_RAY, 1.0)
-    # second pass (B760 realism): blue edge lights down the mosaic walkway (a dark walkway over it read as a void in
-    # Unity runs 51630398014 and 51637484823), and the acrylic panel joints
-    # as slim frames every 2.4 m, so the tunnel reads as glass panels and not a cobbled street
-    ty_mid, ty_len = (TY0 + TY1) / 2 + 1.0, TY1 - TY0 - 2.0
-    for sx in (-1, 1):
-        m.box("lamp_glass", (sx * 3.3, ty_mid, Z + 0.042), (0.06, ty_len, 0.01))
-        m.box("t_iron", (sx * 3.55, ty_mid, Z + 0.12), (0.3, ty_len, 0.24))             # the sill the glass stands on
-    nj = int(ty_len / 2.4)
-    for k in range(nj + 1):
-        jy = ty_mid - ty_len / 2 + k * ty_len / nj
-        for sx in (-1, 1):
-            m.box("t_iron", (sx * 3.71, jy, Z + 1.75), (0.08, 0.1, 3.3))
-        m.box("t_iron", (0, jy, Z + 3.6), (7.5, 0.1, 0.08))
-    # B1280: the tunnel ends at a window into the deep tank (it ended at a bare gray wall): water, a rock reef, kelp
-    # and a school of fish behind glass in an iron frame
-    m.box("t_water", (0, TY1 - 0.35, Z + 1.8), (7.4, 0.5, 3.6))
-    m.box("t_pane", (0, TY1 - 1.25, Z + 1.75), (7.4, 0.06, 3.3))
-    m.box("t_iron", (0, TY1 - 1.25, Z + 0.12), (7.5, 0.3, 0.24))
-    for px in (-2.5, -0.4, 1.8, 3.0):
-        boulder(m, px, TY1 - 0.75, Z + 0.1, rr.uniform(0.3, 0.4))
-    for q in range(7):
-        kx = -3.2 + q * 1.05
-        kelp(m, (kx, TY1 - 0.7, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), TY1 - 0.7, Z + rr.uniform(2.0, 3.3)), 0.1, 0.03, seed=q)
-    swim((-3.1, TY1 - 1.12, Z + 0.9), (3.1, TY1 - 0.95, Z + 3.0), 12, size=0.9)          # B1427: a school at the window
-    for x, y in ((0, -13), (-15, 9), (15, 9)):
-        pendant(m, x, y, WH, drop=1.6, shade="t_white")
-    # realism pass: a sand bed, kelp, rocks and coral behind the tunnel glass, bigger fish with tails, a jellyfish
-    # column in the hall, info panels by the tanks and a whale skeleton hung over the entrance hall
-    for sx in (-1, 1):
-        m.box("t_beachrock", (sx * 4.7, (TY0 + TY1) / 2 + 1.0, Z + 0.05), (1.8, TY1 - TY0 - 2.1, 0.1))
-        for k in range(10):
-            ky = TY0 + 2.0 + k * (TY1 - TY0 - 3.0) / 9
-            kx = sx * rr.uniform(4.3, 5.4)
-            for q in range(3):
-                kelp(m, (kx, ky + q * 0.15, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), ky + q * 0.15 + rr.uniform(-0.3, 0.3), Z + rr.uniform(1.8, 3.2)), 0.1, 0.03, seed=k * 3 + q)
-            kind = rr.choice(("rock", "coral", "shell"))                    # B1280: rounded rocks and branching
-            px, py = sx * rr.uniform(4.2, 5.3), ky + 0.6                       # coral, not white cubes
-            if kind == "rock":
-                boulder(m, px, py, Z + 0.1, rr.uniform(0.3, 0.45))
-            elif kind == "coral":
-                coral(m, px, py, Z + 0.1, rr.uniform(1.2, 1.8), rr.choice(("m_coral", "g_orange", "t_plaster_rose")), k)
-            else:
-                boulder(m, px, py, Z + 0.1, rr.uniform(0.25, 0.35), "t_beachrock", 0.25)
-                m.cyl("m_shell", (px + 0.15, py, Z + 0.3), 0.12, 0.05, sides=10, r1=0.03)
-    m.cyl("t_glass", (-2.0, -14.0, Z), 0.9, 4.2, sides=16)                   # jellyfish column
-    m.cyl("t_blue", (-2.0, -14.0, Z), 1.0, 0.4, sides=16)
-    for k in range(6):
-        jz = Z + 1.0 + k * 0.5
-        a_ = k * 1.3
-        m.cyl("t_plaster_rose", (-2.0 + math.cos(a_) * 0.4, -14.0 + math.sin(a_) * 0.4, jz), 0.18, 0.12, sides=10, r1=0.05)
-    for x in (x0 + 0.1, x1 - 0.1):
-        for k in range(3):
-            m.box("t_white", (x, 2.2 + k * 6.5, Z + 2.9), (0.04, 1.0, 0.6))
-            m.box("t_blue", (x + (0.02 if x < 0 else -0.02), 2.2 + k * 6.5, Z + 3.1), (0.02, 0.8, 0.12))
-    for k in range(14):                                                   # whale skeleton over the hall
-        f = k / 13
-        m.cyl("t_white", (-6.0 + 12.0 * f, -12.0, Z + 5.6 + 0.4 * math.sin(math.pi * f)), 0.18 - 0.08 * f, 0.4, sides=8, rot=RY(90))
-        if 2 <= k <= 9:
-            for s in (-1, 1):
-                m.beam("t_white", (-6.0 + 12.0 * f, -12.0, Z + 5.6), (-6.0 + 12.0 * f, -12.0 + s * 0.9, Z + 4.9), 0.05)
-    m.box("t_white", (-6.6, -12.0, Z + 5.5), (1.2, 0.7, 0.5))
-    for x in (-4.0, 4.0):
-        m.beam("t_iron", (x, -12.0, Z + 5.8), (x, -12.0, WH), 0.01)
+    aquarium_inside(m, x0, x1, y0, y1, 0.8, WH)                          # B1681
     return w, d + 14, 16.0
 
 def tv_foot(m):
@@ -17584,25 +18207,12 @@ def build_zoo_birds():
 
 
 def build_swimmers():
-    """Swimmers.fbx (B1427): one fish per color, a shark and a ray, each at the origin with its head toward Unity +Z
-    (Blender -y), for World.TankSwimmers to copy into the tanks."""
+    """Swimmers.fbx (B1427, painted fish B1681): each kind of fish, a shark, a ray and a jellyfish, at the origin with its head
+    toward Unity +Z (Blender -y), for World.TankSwimmers to copy into the tanks."""
     clear()
-    obs = []
-    for mat in ("m_fish", "g_orange", "t_blue", "g_gold", "t_white"):
-        m = Mesh("Swim_" + mat)
-        fish(m, 0, 0, 0, 1.0, mat, 'y', 1)
-        obs.append(m.finish())
-    m = Mesh("Swim_shark")
-    shark(m, 0, 0, 0, 1.0, "t_steel", 1)
-    obs.append(m.finish())
-    m = Mesh("Swim_ray")
-    m.box("t_wall_gray", (0, 0, 0.0), (0.7, 0.7, 0.05), rot=(0, 0, math.pi / 4))       # a diamond, pale below,
-    m.box("t_white", (0, 0, -0.03), (0.48, 0.48, 0.02), rot=(0, 0, math.pi / 4))
-    m.beam("t_wall_gray", (0, 0.45, 0.0), (0, 1.1, 0.02), 0.025, 0.025)                  # and a whip tail
-    m.cyl("g_black", (-0.12, -0.36, 0.03), 0.02, 0.02, sides=6)
-    m.cyl("g_black", (0.12, -0.36, 0.03), 0.02, 0.02, sides=6)
-    obs.append(m.finish())
-    export(obs, "Swimmers")
+    obs = [swim_fish(name) for name in fish_shapes.FISH]
+    obs += [swim_ray(), swim_jelly()]
+    export(obs, "Swimmers", smooth=True)
 
 
 def main():
@@ -17633,6 +18243,7 @@ def main():
         fix_books(ob)
         fix_posters(ob)
         fix_glass(ob)
+        fix_tanks(ob)
         check_doorways(ob, name)
         BUILT.append(name)
         parts = split_rooms(ob, LAMPS.get(name))

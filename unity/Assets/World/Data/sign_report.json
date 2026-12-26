@@ -13,6 +13,26 @@
   },
   {
    "model": "LM_Aquarium",
+   "text": "BLUE LAGOON",
+   "ink": "t_white",
+   "back": "t_tankcase",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 12.89
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "CORAL REEF",
+   "ink": "t_white",
+   "back": "t_tankcase",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 12.89
+  },
+  {
+   "model": "LM_Aquarium",
    "text": "DELIVERIES",
    "ink": "g_gold",
    "back": "t_beam_dark",
@@ -23,13 +43,73 @@
   },
   {
    "model": "LM_Aquarium",
-   "text": "OCEAN TUNNEL",
-   "ink": "t_blue",
-   "back": "lamp_glass",
-   "hgt": 0.4,
+   "text": "GIFT SHOP",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.45,
    "turned": false,
    "blocked": false,
-   "contrast": 7.29
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "HUMPBACK WHALE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "KELP FOREST",
+   "ink": "t_white",
+   "back": "t_tankcase",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 12.89
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "MOON JELLIES",
+   "ink": "t_white",
+   "back": "t_tankcase",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 12.89
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "OPEN OCEAN",
+   "ink": "t_white",
+   "back": "t_tankcase",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 12.89
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "PENGUIN COVE",
+   "ink": "t_white",
+   "back": "t_tankcase",
+   "hgt": 0.55,
+   "turned": false,
+   "blocked": false,
+   "contrast": 12.89
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "REEF EDGE",
+   "ink": "t_white",
+   "back": "t_tankcase",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 12.89
   },
   {
    "model": "LM_Aquarium",
@@ -43,10 +123,60 @@
   },
   {
    "model": "LM_Aquarium",
+   "text": "SHARK TANK",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.42,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "SHARK TANK",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.42,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "SHARK TUNNEL",
+   "ink": "t_blue",
+   "back": "lamp_glass",
+   "hgt": 0.4,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.29
+  },
+  {
+   "model": "LM_Aquarium",
    "text": "TICKETS",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.45,
+   "hgt": 0.4,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "TOUCH GENTLY",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.2,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "TOUCH GENTLY",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.2,
    "turned": false,
    "blocked": false,
    "contrast": 7.63
@@ -60,6 +190,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 7.29
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "TROPICAL SEAS",
+   "ink": "t_white",
+   "back": "t_tankcase",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 12.89
   },
   {
    "model": "LM_ArenaHall",

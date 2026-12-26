@@ -1154,7 +1154,11 @@ namespace World.EditorTools
                     ("world-lm-inside-observatory", new Vector2(2787.5f, 4081.0f), new Vector2(2783.0f, 4092.0f), 3.0f),   // B1644
                     ("world-lm-inside-observatory-gallery", new Vector2(2791.0f, 4081.5f), new Vector2(2795.5f, 4092.0f), 2.8f),
                     ("world-lm-inside-observatory-planetarium", new Vector2(2776.0f, 4082.0f), new Vector2(2773.0f, 4090.0f), 2.8f),
-                    ("world-lm-inside-aquarium", new Vector2(3968.0f, 3716.5f), new Vector2(3968.0f, 3726.5f), 3.5f),
+                    ("world-lm-inside-aquarium", new Vector2(3968.0f, 3717.0f), new Vector2(3968.0f, 3732.0f), 2.6f),             // B1681: the shark tunnel
+                    ("world-lm-inside-aquarium-hall", new Vector2(3977.0f, 3702.2f), new Vector2(3960.0f, 3713.0f), 2.6f),
+                    ("world-lm-inside-aquarium-reef", new Vector2(3958.0f, 3717.2f), new Vector2(3951.0f, 3732.0f), 2.6f),
+                    ("world-lm-inside-aquarium-touch", new Vector2(3978.0f, 3717.2f), new Vector2(3985.0f, 3732.0f), 2.6f),
+                    ("world-lm-inside-aquarium-tank", new Vector2(3948.6f, 3726.2f), new Vector2(3945.4f, 3726.6f), 2.4f),
                     ("world-lm-inside-liberty-lobby", new Vector2(3374.0f, 3366.5f), new Vector2(3374.0f, 3356.5f), 1.9f),
                     ("world-lm-inside-sports-center", new Vector2(4244.0f, 3061.0f), new Vector2(4262.0f, 3061.0f), 6.2f),
                     ("world-lm-inside-city-hall", new Vector2(3450.0f, 3499.5f), new Vector2(3450.0f, 3509.5f), 3.0f),

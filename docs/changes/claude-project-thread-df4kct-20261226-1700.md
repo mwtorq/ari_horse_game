@@ -1,0 +1,2 @@
+## backlog: Open
+| B1681 | The City Aquarium is a real aquarium inside | built, awaiting your check | City landmarks thread | 2026-12-26 | Its rooms were nearly empty, two benches had no legs, the tanks' rocks were hidden inside solid water and the fish looked like toys; now lit tanks with sand, reefs, corals and kelp, eight painted kinds of fish, sand tiger sharks, eagle rays and pulsing jellyfish, an arched glass tunnel through the shark tank, a kelp forest, a touch pool, penguins, a whale skeleton, name cards and a gift shop | B1427, B1280 |
