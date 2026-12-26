@@ -1153,10 +1153,11 @@ namespace World.EditorTools
                     for (int i = 0; i < map.places.Length; i++)
                     {
                         var pl = map.places[i];
-                        if (pl == null || pl.hidden || pl == home) continue;
+                        if (pl == null || pl == home) continue;     // hidden places too: once found, they are on the map (Kelp Stables, B1534)
                         Ranch.RanchMemory.CheckStart(new Vector3(home.x, 0f, home.z));
                         string why = null;
                         if (!map.CheckTrip(i, out var spot)) why = "no ground to arrive on";
+                        else if (Vector2.Distance(new Vector2(spot.x, spot.z), new Vector2(pl.x, pl.z)) > 220f) why = $"lands far off at {spot}";
                         else if (!Physics.Raycast(spot + Vector3.up, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore)) why = $"nothing solid under {spot}";
                         if (why == null) { ok++; continue; }
                         bad++;
