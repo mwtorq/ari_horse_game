@@ -479,6 +479,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Replaces the parts of B770 that kept the Friesian only black and the Fjord only dun.
 - **Dec 25, 7:12 PM (B1136):** "Rocky Mountain different shades of brown": the Rocky Mountain Horse comes only in browns: chocolate, dark chocolate, light chocolate, brown and dark brown.
 - **Dec 25, 9:44 PM (B1584):** "horses should not follow you around unless you call them": a horse stands where you leave it; this replaces the B471 rule that it walks after you.
+- **Dec 25, 9:53 PM:** The Morgan has a slim neck, not a thick, crested one (B1312).
 
 ## 8. Riding, controls and screen layout
 
@@ -934,6 +935,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   **Dec 22 (B461):** people use **no energy at all**.
   **Dec 22 (B455):** the person walks faster, not the horse.
   _(Status: built, awaiting your check)_
+- **Dec 25, 9:52 PM:** The profile's hair colors include red (B1593).
+- **Dec 25, 9:52 PM:** The rider stands higher on the profile screen, so the pants are easy to see (B1594).
 
 ## 14. Townsfolk and people
 
