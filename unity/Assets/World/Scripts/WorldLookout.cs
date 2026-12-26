@@ -8,13 +8,17 @@ namespace World
 {
     /// <summary>
     /// The top of the Observation Tower (B1520; user, Dec 25, 2026: "Need to be able to go to top of observation tower
-    /// and see much of the world from up there", "Vague looks of the whole world"). The lift in the ticket hall carries
-    /// you to the open deck 212 m up, over every other building in the game, and back down.
+    /// and see much of the world from up there"). The lift in the ticket hall carries you to the open deck 212 m up, over
+    /// every other building in the game, and back down.
     ///
     /// Only the land and buildings near the player are in memory (RanchMemory), so from the deck the far ones are
-    /// drawn from a light copy of the whole world, made by the build (WorldVistaData): all the land in its season's
-    /// colors, the woods, and simple shapes of the buildings, softened by distance haze. It is loaded when you reach
-    /// the deck and let go when you leave. Wherever the game draws the real land, trees or buildings, the copy is hidden.
+    /// drawn from a copy of the whole world, made by the build (WorldVistaData). It shows the countryside in fine detail
+    /// (B1731; user, Dec 26, 2026: "more detail of the surrounding countryside from the Observation Tower", "finer
+    /// detail - not the limited view detail previously instructed"): every road, field and fold of the land in the
+    /// season's own ground textures, every tree, and the farms and buildings in their real shapes and colors.
+    /// It is loaded when you reach the deck and let go when you leave. Wherever the game draws the real
+    /// buildings, the copy is hidden. The real land and trees are drawn only right round the tower: they are made to be
+    /// seen from a horse, and from up here the copy shows more of them, in one look all the way out.
     /// </summary>
     public class WorldLookout : MonoBehaviour
     {
@@ -30,8 +34,8 @@ namespace World
         public float deckRadius = 11f;
 
         public const float FarClip = 22000f;
-        const float HazeFrom = 700f, HazeTo = 13000f;
-        const string Asset = "WorldVista/Vista";
+        const float HazeFrom = 2200f, HazeTo = 26000f;
+        const string Asset = "WorldVista/Vista", Paint = "WorldVista/Paint", PaintSmall = "WorldVista/PaintSmall";
         const float DoorReach = 3f, StairReach = 1.7f;
 
         /// <summary>The elevator's stops.</summary>
@@ -39,7 +43,7 @@ namespace World
         static readonly string[] StopNames = { "Elevator: ticket hall", "Elevator: exhibit floor", "Elevator: observation deck" };
 
         RanchPlayer player;
-        float findAt, lookAt, stripAt, fade;
+        float findAt, lookAt, paintAt, fade;
         float airStart, airEnd;                 // the usual haze
         bool riding, loading;
         readonly Rect[] buttons = new Rect[2];
@@ -49,11 +53,15 @@ namespace World
 
         // the far world while it is up
         WorldVistaData data;
+        WorldVistaPaint paint;
         GameObject root;
-        MeshRenderer[] ground, trees;
+        MeshRenderer[] ground, trees, copies;
+        float[] copyAway;
+        readonly HashSet<Terrain> undrawn = new HashSet<Terrain>();        // real land the copy stands in for
         Terrain[] groundLand, treeLand;
-        Material groundMat, treeNearMat, treeFarMat, buildingMat, stripMat;
-        RenderTexture strip;
+        Material groundMat, treeNearMat, treeFarMat, buildingMat, copyMat;
+        RenderTexture art;                      // the ten ground textures as the game shows them now
+        readonly Texture[] artFrom = new Texture[10];
         Camera cam;
         float camFar;
         Light[] lamps;
@@ -127,7 +135,7 @@ namespace World
             if (!Up || Time.unscaledTime < lookAt) return;
             lookAt = Time.unscaledTime + 0.3f;
             Refresh(RanchMemory.PlaceReach);
-            if (Time.unscaledTime > stripAt) { stripAt = Time.unscaledTime + 4f; PaintStrip(); }
+            if (Time.unscaledTime > paintAt) { paintAt = Time.unscaledTime + 4f; PaintNow(); }
         }
 
         // After the clock and the seasons, before the drawn style (StyleLook, order 1000), which scales the haze it finds.
@@ -237,14 +245,16 @@ namespace World
             loading = true;
             var ask = Resources.LoadAsync<WorldVistaData>(Asset);
             yield return ask;
+            var colors = Resources.LoadAsync<WorldVistaPaint>(RanchMemory.Tiny ? PaintSmall : Paint);
+            yield return colors;
             loading = false;
-            if (player != null && FarViewFrom(player.transform.position)) Show(ask.asset as WorldVistaData, Camera.main, RanchMemory.PlaceReach);
+            if (player != null && FarViewFrom(player.transform.position)) Show(ask.asset as WorldVistaData, colors.asset as WorldVistaPaint, Camera.main, RanchMemory.PlaceReach);
         }
 
         /// <summary>The build's stills: the far world at once, for this camera, with buildings drawn out to a distance.</summary>
-        public bool StillShow(Camera c, float placeReach)
+        public bool StillShow(Camera c, float placeReach, bool small = false)
         {
-            Show(Resources.Load<WorldVistaData>(Asset), c, placeReach);
+            Show(Resources.Load<WorldVistaData>(Asset), Resources.Load<WorldVistaPaint>(small ? PaintSmall : Paint), c, placeReach);
             Shader.SetGlobalFloat("_VistaNight", 0f);
             if (Up) Air();
             return Up;
@@ -254,35 +264,50 @@ namespace World
         public void StillPaint(Rider.Seasons.Season season, float night)
         {
             stillSeason = season;
-            if (Up) PaintStrip();
+            if (Up) PaintNow();
             Shader.SetGlobalFloat("_VistaNight", night);
             if (lamps != null) foreach (var l in lamps) if (l != null) { l.intensity = 2.2f * night; l.enabled = night > 0.02f; }
         }
 
         public void StillHide() { Hide(); }
 
-        void Show(WorldVistaData set, Camera c, float placeReach)
+        void Show(WorldVistaData set, WorldVistaPaint colors, Camera c, float placeReach)
         {
             if (Up) return;
-            if (set == null || c == null) { if (set == null) Debug.LogWarning("[World] the tower's far view is missing: " + Asset); return; }
+            if (set == null || colors == null || c == null) { if (c != null) Debug.LogWarning("[World] the tower's far view is missing: " + (set == null ? Asset : Paint)); return; }
             var gs = Resources.Load<Shader>("Vista/VistaGround");
             var ss = Resources.Load<Shader>("Vista/VistaSolid");
-            var ps = Resources.Load<Shader>("Vista/VistaStrip");
-            if (gs == null || ss == null || ps == null) { Debug.LogWarning("[World] the tower's far view has no shader"); return; }
+            var ts = Resources.Load<Shader>("Vista/VistaTree");
+            if (gs == null || ss == null || ts == null) { Debug.LogWarning("[World] the tower's far view has no shader"); return; }
             data = set;
+            paint = colors;
             cam = c;
-            strip = new RenderTexture(10, 1, 0, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear)
-                { name = "Vista layers", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
-            stripMat = Made(ps);
+            int size = RanchMemory.Tiny ? 256 : 512;
+            art = new RenderTexture(size, size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
+            {
+                name = "Vista ground", dimension = TextureDimension.Tex2DArray, volumeDepth = 10, useMipMap = true, autoGenerateMips = false,
+                filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Repeat, anisoLevel = 4, hideFlags = HideFlags.HideAndDontSave,
+            };
+            art.Create();
+            System.Array.Clear(artFrom, 0, artFrom.Length);
             groundMat = Made(gs);
-            groundMat.SetTexture("_LayersA", set.layersA);
-            groundMat.SetTexture("_LayersB", set.layersB);
-            groundMat.SetTexture("_Strip", strip);
-            treeNearMat = Made(ss);
-            treeFarMat = Made(ss);
+            groundMat.SetTexture("_LayersA", colors.layersA);
+            groundMat.SetTexture("_LayersB", colors.layersB);
+            groundMat.SetTexture("_Relief", colors.relief);
+            groundMat.SetTexture("_Art", art);
+            groundMat.SetFloat("_Half", set.half);
+            treeNearMat = Made(ts);
+            treeFarMat = Made(ts);
+            foreach (var m in new[] { treeNearMat, treeFarMat })
+            {
+                m.SetVectorArray("_Card", set.cards);
+                m.SetVector("_Tower", deck);
+            }
             buildingMat = Made(ss);
-            PaintStrip();
-            stripAt = Time.unscaledTime + 4f;
+            copyMat = Made(ss);
+            copyMat.SetFloat("_Cull", (float)CullMode.Back);        // a thin wall's two faces lie in one place
+            PaintNow();
+            paintAt = Time.unscaledTime + 4f;
 
             root = new GameObject("World Vista") { hideFlags = HideFlags.DontSave };
             var land = new Dictionary<string, Terrain>();
@@ -300,12 +325,21 @@ namespace World
             treeLand = new Terrain[trees.Length];
             for (int i = 0; i < trees.Length; i++)
             {
-                trees[i] = Piece("Woods", set.trees[i], treeFarMat);
+                trees[i] = Piece("Woods", set.trees[i], treeFarMat, set.treeAt[i]);
                 land.TryGetValue(set.treeTile[i], out treeLand[i]);
             }
             foreach (var m in set.beyond) Piece("Beyond", m, groundMat);
-            foreach (var m in set.beyondTrees) Piece("Beyond woods", m, treeFarMat);
+            for (int i = 0; i < set.beyondTrees.Length; i++) Piece("Beyond woods", set.beyondTrees[i], treeFarMat, set.beyondTreeAt[i]);
             foreach (var m in set.buildings) Piece("Buildings", m, buildingMat);
+            copies = new MeshRenderer[set.placedModel.Length];
+            copyAway = new float[copies.Length];
+            for (int i = 0; i < copies.Length; i++)
+            {
+                copies[i] = Piece("Building", set.copies[set.placedModel[i]], copyMat, set.placedAt[i]);
+                copies[i].transform.rotation = set.placedTurn[i];
+                copies[i].transform.localScale = set.placedSize[i];
+                copyAway[i] = new Vector2(set.placedAt[i].x - deck.x, set.placedAt[i].z - deck.z).magnitude;
+            }
             lamps = new Light[2];
             for (int i = 0; i < lamps.Length; i++)
             {
@@ -322,15 +356,16 @@ namespace World
             camFar = cam.farClipPlane;
             cam.farClipPlane = FarClip;
             Refresh(placeReach);
-            Debug.Log($"[World] tower view up: {ground.Length} land pieces, {trees.Length} woods, {set.buildings.Length} groups of buildings");
+            Debug.Log($"[World] tower view up: {ground.Length} land pieces, {trees.Length} woods, {copies.Length} buildings");
         }
 
         static Material Made(Shader s) => new Material(s) { hideFlags = HideFlags.HideAndDontSave };
 
-        MeshRenderer Piece(string what, Mesh mesh, Material mat)
+        MeshRenderer Piece(string what, Mesh mesh, Material mat, Vector3 at = default)
         {
             var g = new GameObject(what) { hideFlags = HideFlags.DontSave };
             g.transform.SetParent(root.transform, false);
+            g.transform.localPosition = at;
             g.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = g.AddComponent<MeshRenderer>();
             r.sharedMaterial = mat;
@@ -349,18 +384,34 @@ namespace World
             float treeReach = 0f;
             for (int i = 0; i < ground.Length; i++)
             {
-                bool real = Drawn(groundLand[i]);
+                var t = groundLand[i];
+                bool there = Drawn(t), real = there && Gap(t) <= 0f;
                 if (ground[i].enabled == real) ground[i].enabled = !real;
-                if (real) treeReach = Mathf.Max(treeReach, groundLand[i].treeDistance);
+                if (!there) continue;
+                if (real) treeReach = Mathf.Max(treeReach, t.treeDistance);
+                else if (t.drawHeightmap) { t.drawHeightmap = t.drawTreesAndFoliage = false; undrawn.Add(t); }
             }
             for (int i = 0; i < trees.Length; i++)
             {
-                var want = Drawn(treeLand[i]) ? treeNearMat : treeFarMat;
+                var want = Drawn(treeLand[i]) && Gap(treeLand[i]) <= 0f ? treeNearMat : treeFarMat;
                 if (trees[i].sharedMaterial != want) trees[i].sharedMaterial = want;
             }
             treeNearMat.SetFloat("_Near", treeReach);
             treeFarMat.SetFloat("_Near", 0f);
             buildingMat.SetFloat("_Near", placeReach);
+            for (int i = 0; i < copies.Length; i++)
+            {
+                bool far = copyAway[i] > placeReach;
+                if (copies[i].enabled != far) copies[i].enabled = far;
+            }
+        }
+
+        /// <summary>How far a piece of land is from the tower (0 under it).</summary>
+        float Gap(Terrain t)
+        {
+            Vector3 o = t.transform.position, size = t.terrainData.size;
+            float dx = Mathf.Max(0f, Mathf.Max(o.x - deck.x, deck.x - (o.x + size.x))), dz = Mathf.Max(0f, Mathf.Max(o.z - deck.z, deck.z - (o.z + size.z)));
+            return Mathf.Sqrt(dx * dx + dz * dz);
         }
 
         /// <summary>The haze of a clear day from high up. The drawn style shortens whatever haze it finds, so it is
@@ -383,12 +434,15 @@ namespace World
         void Hide()
         {
             if (cam != null) cam.farClipPlane = camFar;
+            foreach (var t in undrawn) if (t != null) t.drawHeightmap = t.drawTreesAndFoliage = true;
+            undrawn.Clear();
             Gone(root);
-            Gone(groundMat); Gone(treeNearMat); Gone(treeFarMat); Gone(buildingMat); Gone(stripMat);
-            if (strip != null) { strip.Release(); Gone(strip); }
-            root = null; strip = null; data = null; cam = null; lamps = null;
-            ground = trees = null; groundLand = treeLand = null;
-            groundMat = treeNearMat = treeFarMat = buildingMat = stripMat = null;
+            Gone(groundMat); Gone(treeNearMat); Gone(treeFarMat); Gone(buildingMat); Gone(copyMat);
+            if (art != null) { art.Release(); Gone(art); }
+            root = null; art = null; data = null; paint = null; cam = null; lamps = null;
+            ground = trees = copies = null; groundLand = treeLand = null; copyAway = null;
+            groundMat = treeNearMat = treeFarMat = buildingMat = copyMat = null;
+            System.Array.Clear(artFrom, 0, artFrom.Length);
             if (Application.isPlaying) Resources.UnloadUnusedAssets();        // the copy of the world goes back out of memory
         }
 
@@ -399,48 +453,59 @@ namespace World
         }
 
         // ------------------------------------------------------------------ colors
-        static readonly int[] LayerTex = System.Array.ConvertAll(new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }, i => Shader.PropertyToID("_L" + i));
+        static readonly int TreeAtlas = Shader.PropertyToID("_Atlas"), TreeTint = Shader.PropertyToID("_Tint"),
+            BaseMap = Shader.PropertyToID("_BaseMap"), BaseColor = Shader.PropertyToID("_BaseColor");
 
-        /// <summary>The plain color of each ground layer as the game shows it now, so the far land wears the same season
-        /// and style as the land round the tower; and the season's leaves for the far woods.</summary>
-        void PaintStrip()
+        /// <summary>The ground textures and the far-tree pictures as the game shows them now, so the far land wears the
+        /// same season and style as the land round the tower.</summary>
+        void PaintNow()
         {
             var season = Application.isPlaying ? Rider.Seasons.Now : stillSeason;
             var now = new Dictionary<string, Texture>();
+            Material leaves = null;
             foreach (var t in Terrain.activeTerrains)
             {
                 if (t == null || t.terrainData == null) continue;
                 foreach (var l in t.terrainData.terrainLayers)
                     if (l != null && l.diffuseTexture != null) now[l.name] = l.diffuseTexture;
+                if (leaves == null && t.name.StartsWith("World Tile", System.StringComparison.Ordinal)) leaves = FarLeaves(t.terrainData);
             }
-            var plain = new Vector4[10];
+            bool changed = false;
+            var was = RenderTexture.active;
             for (int k = 0; k < 10; k++)
             {
                 string name = k < data.layerNames.Length ? data.layerNames[k] : "";
-                Color c = k < data.layerColors.Length ? data.layerColors[k].linear : Color.gray;
                 if (!now.TryGetValue(name, out Texture tex) && season != Rider.Seasons.Season.Spring)
                     tex = Resources.Load<Texture2D>("Seasons/world_" + name + "_" + season.ToString().ToLowerInvariant());
-                stripMat.SetTexture(LayerTex[k], tex != null ? tex : Texture2D.whiteTexture);
-                plain[k] = new Vector4(c.r, c.g, c.b, tex != null ? 0f : 1f);
+                if (tex == null) tex = k < paint.art.Length && paint.art[k] != null ? paint.art[k] : Texture2D.grayTexture;
+                if (tex == artFrom[k] && art.IsCreated()) continue;
+                Graphics.Blit(tex, art, 0, k);
+                artFrom[k] = tex;
+                changed = true;
             }
-            stripMat.SetVectorArray("_Plain", plain);
-            var was = RenderTexture.active;
-            Graphics.Blit(Texture2D.whiteTexture, strip, stripMat, 0);
             RenderTexture.active = was;
+            if (changed) art.GenerateMips();
 
-            // tree kinds in world.json's order: TreeA, TreeB, TreeC, TreeFarA, TreeFarB, PineA, PineB, AutumnA
-            Color green = new Color(0.33f, 0.41f, 0.19f), pine = new Color(0.22f, 0.31f, 0.18f), gold = new Color(0.66f, 0.47f, 0.18f);
-            Color rust = new Color(0.62f, 0.36f, 0.16f), red = new Color(0.60f, 0.25f, 0.15f), late = new Color(0.42f, 0.42f, 0.2f);
-            Color blossom = new Color(0.60f, 0.58f, 0.46f), bare = new Color(0.60f, 0.56f, 0.52f), snowPine = new Color(0.36f, 0.42f, 0.37f);
-            Color[] leaf;
-            switch (season)
+            var map = leaves != null && leaves.HasProperty(BaseMap) ? leaves.GetTexture(BaseMap) : null;
+            Color tint = leaves != null && leaves.HasProperty(BaseColor) ? leaves.GetColor(BaseColor) : Color.white;
+            foreach (var m in new[] { treeNearMat, treeFarMat })
             {
-                case Rider.Seasons.Season.Fall: leaf = new[] { red, gold, late, red, gold, pine, pine, rust }; break;
-                case Rider.Seasons.Season.Winter: leaf = new[] { bare, bare, bare, bare, bare, snowPine, snowPine, bare }; break;
-                case Rider.Seasons.Season.Spring: leaf = new[] { green, blossom, green, green, blossom, pine, pine, rust }; break;
-                default: leaf = new[] { green, green, green, green, green, pine, pine, rust }; break;
+                if (map != null) m.SetTexture(TreeAtlas, map);
+                m.SetColor(TreeTint, tint);
             }
-            Shader.SetGlobalVectorArray("_VistaLeaf", System.Array.ConvertAll(leaf, c => { var v = c.linear; return new Vector4(v.r, v.g, v.b, 1f); }));
+            if (map == null) Debug.LogWarning("[World] the tower's far view found no far-tree pictures");
+        }
+
+        /// <summary>The material of the game's own far trees (one for every kind), which the seasons and the style dress.</summary>
+        static Material FarLeaves(TerrainData land)
+        {
+            foreach (var p in land.treePrototypes)
+            {
+                var far = p.prefab != null ? p.prefab.transform.Find("LOD1") : null;
+                var r = far != null ? far.GetComponentInChildren<MeshRenderer>(true) : null;
+                if (r != null && r.sharedMaterial != null) return r.sharedMaterial;
+            }
+            return null;
         }
     }
 }

@@ -1256,6 +1256,11 @@ namespace World.EditorTools
                     ("world-lm-inside-mall-upper", new Vector2(4031.5f, 3942.0f), new Vector2(4031.5f, 3929.0f), 6.9f),
                     ("world-lm-inside-gallery", new Vector2(3880.0f, 3564.5f), new Vector2(3894.0f, 3576.0f), 1.7f),          // shop interiors thread passes
                     ("world-lm-inside-bus-terminal", new Vector2(3967.0f, 3134.5f), new Vector2(3970.5f, 3127.2f), 1.9f),
+                    ("world-lm-inside-tv-studio", new Vector2(2784.6f, 3798.6f), new Vector2(2784.0f, 3803.0f), 2.7f),        // B1738
+                    ("world-lm-inside-tv-history", new Vector2(2782.0f, 3789.0f), new Vector2(2776.6f, 3786.6f), 2.7f),
+                    ("world-lm-inside-sports-lobby", new Vector2(4249.0f, 3087.6f), new Vector2(4249.0f, 3082.0f), 2.2f),      // B1739
+                    ("world-lm-inside-sports-snacks", new Vector2(4248.0f, 3087.0f), new Vector2(4237.0f, 3084.5f), 2.2f),
+                    ("world-lm-inside-sports-lockers", new Vector2(4253.0f, 3038.0f), new Vector2(4263.0f, 3034.0f), 2.1f),
                     ("world-lm-inside-tv-tower", new Vector2(2785.5f, 3784.7f), new Vector2(2784.0f, 3796.0f), 2.7f),
                     ("world-lm-inside-ice-rink-hut", new Vector2(3300.5f, 3780.0f), new Vector2(3307.5f, 3775.2f), 1.9f),
                     ("world-lm-inside-opera-foyer", new Vector2(3672.0f, 3294.5f), new Vector2(3672.0f, 3286.5f), 4.7f),

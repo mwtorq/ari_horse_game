@@ -433,12 +433,12 @@ def cat(B, coat):
     n = S["nose"]
     wht = hexc("f0ece6")
     base = {"black": "1a181a", "white": "f1eee9", "russian": "6f7986", "british": "68707c", "britishwhite": "68707c", "calico": "f0ece6",
-            "tabbybrown": "9a7a55", "tabbygray": "93918d", "tabbyorange": "d28a45", "siameseseal": "e6d6bf", "siameseblue": "e4e0da"}[coat]
+            "tabbybrown": "9a7a55", "tabbygray": "93918d", "tabbyorange": "be7a45", "siameseseal": "e6d6bf", "siameseblue": "e4e0da"}[coat]
     c = np.broadcast_to(hexc(base), B.C.shape).copy()
     nose, iris = "c98a80", "c8902a"
     if coat.startswith("tabby"):
-        ink = hexc({"tabbybrown": "2a1f18", "tabbygray": "2f2e30", "tabbyorange": "a14f1c"}[coat])
-        light = hexc({"tabbybrown": "cbb08a", "tabbygray": "c9c7c2", "tabbyorange": "f0cfa0"}[coat])
+        ink = hexc({"tabbybrown": "2a1f18", "tabbygray": "2f2e30", "tabbyorange": "8f4620"}[coat])
+        light = hexc({"tabbybrown": "cbb08a", "tabbygray": "c9c7c2", "tabbyorange": "ecd0ae"}[coat])
         muzzle = (1 - smooth(.035, .075, B.y - n[0])) * (1 - smooth(n[1] - .035, n[1] + .015, B.z + rag * 1.2 + .5 * np.abs(x))) * face
         c = paint(c, np.maximum(under * .8 * (1 - B.legs), np.maximum(muzzle, face * (1 - smooth(.62, .68, B.z)))), light)
         wob = (fbm(P, 9, 81) - .5)

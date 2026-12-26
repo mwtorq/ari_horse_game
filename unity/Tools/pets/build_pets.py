@@ -945,6 +945,15 @@ def bake(ao, M, C):
 
 def export(ob, ao, path):
     """The model and its bones; the movements go in their own small file (movements())."""
+    # The file keeps the bones as they stand when it is written, and PetMotion turns them from there: they must be at rest, not
+    # in the last frame of the last clip (which hung every cat's head; Blender puts them right on import, so it never shows).
+    if ao.animation_data:
+        for tr in ao.animation_data.nla_tracks:
+            tr.mute = True
+        ao.animation_data.action = None
+    for pb in ao.pose.bones:
+        pb.matrix_basis = Matrix.Identity(4)
+    bpy.context.view_layer.update()
     for o in bpy.data.objects:
         o.select_set(o in (ob, ao))
     bpy.context.view_layer.objects.active = ao
