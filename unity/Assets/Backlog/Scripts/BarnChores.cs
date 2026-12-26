@@ -9,7 +9,7 @@ namespace Backlog
     /// Barn chores and gear (backlog B260-B266): the wheelbarrow and mucking out stalls, the hose from the aisle reel,
     /// the tack room (saddle or bareback, martingale), and the stall auto-care machine from Mark's Equipment.
     /// One component on the player; each part lives in its own file (BarnChores.*.cs). On foot, the chore buttons
-    /// that apply where you stand sit in a row at the bottom left, beside the Mow button.
+    /// that apply where you stand sit in a row at the bottom left.
     /// Adds itself to the player when the ranch scene loads; does nothing when the scene has no BarnGearRefs.
     /// </summary>
     public partial class BarnChores : MonoBehaviour
@@ -69,7 +69,7 @@ namespace Backlog
 
         static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
 
-        /// <summary>Bottom row, left, beside the Mow button (Mowing, +3.75 h) and clear of the action column.</summary>
+        /// <summary>Bottom row, left, clear of the action column.</summary>
         static Rect Slot(int col) => new Rect(H * 3.1f + col * H * 2.6f, GameScreen.height * 0.42f + H * 3.75f, H * 2.45f, H);
 
         bool Over(Vector2 gui)
@@ -83,6 +83,7 @@ namespace Backlog
 
         void OnGUI()
         {
+            GUI.depth = TackOpen ? -12 : 0;                   // an open panel is in front of the HUD, so nothing of it draws over the panel (B1431)
             if (gear == null || player == null) return;
             if (RanchMap.IsOpen || HorseDealer.IsOpen) { shown = 0; return; }
             if (button == null)

@@ -16,10 +16,14 @@ namespace Breeds
         {
             public string name, source, texture;
             public float[] tint, hair;
+            /// <summary>The white painted on this coat: how high on each leg (meters), and on the face.</summary>
+            public Mark mark;
             public Color Tint => Col(tint);
             public Color Hair => Col(hair);
             static Color Col(float[] c) => c != null && c.Length >= 3 ? new Color(c[0], c[1], c[2]) : Color.white;
         }
+        [Serializable] public class Mark { public float[] legs; public FaceMark face; }
+        [Serializable] public class FaceMark { public string kind; public float width; }
         [Serializable] public class Breed
         {
             public string name, about, model;

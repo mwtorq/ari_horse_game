@@ -86,6 +86,12 @@ namespace Ranch
         public int StallNumber { get; private set; }
         float roamRadius;
 
+        /// <summary>Foaling and young foals (Backlog.Breeding, B1514). held: stands where it is put and does not
+        /// wander. keepIn: stays in its stall, so it can't be led, called or turned out. stepping: steps round on the
+        /// spot while it is moved a little. lying: 0 on its feet, 1 lying down (Backlog.HorseLying).</summary>
+        [System.NonSerialized] public bool held, keepIn, stepping;
+        [System.NonSerialized] public float lying;
+
         /// <summary>The horse was left in this stall: it is the horse's own from now on.</summary>
         public void TakeStall(RanchStall stall)
         {
@@ -149,8 +155,15 @@ namespace Ranch
         /// <summary>Builds trust by an amount, up to a cap.</summary>
         public void Befriend(float amount, float cap)
         {
+            cap = Mathf.Min(cap, trustCap);
             if (Trust < cap) Trust = Mathf.Min(cap, Trust + amount);
         }
+
+        /// <summary>Set by Backlog.MerHorses (B1537). trustCap: strokes and land food can't win more trust than
+        /// this (a mer-horse needs its own treats). seaOnly: it can't be sent to a stall. seaPace: above 0, it keeps every
+        /// gait under the sea and swims them this many times faster; other horses stay at a trot's pace there.</summary>
+        [System.NonSerialized] public float trustCap = 1f, seaPace;
+        [System.NonSerialized] public bool seaOnly;
 
         /// <summary>Saddle, bridle and shoes: a wild horse wears none until it is tamed.</summary>
         public void SetTack(bool on)
@@ -642,7 +655,7 @@ namespace Ranch
         }
 
         /// <summary>True while the horse turns round on the spot (it steps round at a slow walk).</summary>
-        public bool Pivoting => (Ridden || route != null) && Speed < 0.3f && !Backing && !Jumping && !Swimming && !grazing && (Mathf.Abs(steer) > 0.15f || (Ridden && Mathf.Abs(spin) > 1f));
+        public bool Pivoting => stepping || (Ridden || route != null) && Speed < 0.3f && !Backing && !Jumping && !Swimming && !grazing && (Mathf.Abs(steer) > 0.15f || (Ridden && Mathf.Abs(spin) > 1f));
 
         /// <summary>True while the ridden horse is stepping backward.</summary>
         public bool Backing { get; private set; }
@@ -710,6 +723,7 @@ namespace Ranch
             if (dt <= 0f) return;
             if (route != null) { if (Ridden) { Leader = null; called = false; } StallRoute(dt); }
             else if (Ridden) { Leader = null; called = false; }
+            else if (held) { Leader = null; called = false; wandering = false; grazing = Time.time < eatUntil; Gait = 0; steer = 0f; }
             else if (Leader != null) { if (called) ComeToCall(); else Follow(); }
             else if (staying != null) StayClose();
             else Wander();
@@ -791,7 +805,9 @@ namespace Ranch
                 if (pitchTilt > 14f && gaitSpeeds.Length > 3) want = Mathf.Min(want, gaitSpeeds[3]);
             }
             if (route != null && routePace >= 0f && !Jumping) want = Mathf.Min(want, routePace);      // the short walk through a stall turn
-            if (UnderSea && gaitSpeeds.Length > 2) want = Mathf.Min(want, gaitSpeeds[2]);                 // swimming, not galloping
+            bool seaSwimmer = seaPace > 0f && UnderSea;
+            if (seaSwimmer) { if (Gait >= 2) want *= seaPace; }                                          // a mer-horse (B1537)
+            else if (UnderSea && gaitSpeeds.Length > 2) want = Mathf.Min(want, gaitSpeeds[2]);            // swimming, not galloping
             // Wild horses amble, each at its own pace (user, Dec 23: "wild horses need to walk around a little slower",
             // "randomize that"): 45 to 80% of a walk while they wander, more when they hurry after the herd.
             if (wild && !Tamed && !Ridden && Time.time >= fleeUntil)
@@ -807,6 +823,7 @@ namespace Ranch
             float rate = want > Speed ? 2.6f : 4.2f;
             if (!Ridden && Time.time >= fleeUntil) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
             if (route != null) rate = want > Speed ? 1.6f : 2.2f;
+            if (seaSwimmer && Ridden) rate *= 2.2f;                                                       // off like a dolphin
             // Hard halt (B1000): asked to halt while still above a trot, the horse sits down on its hocks and stops
             // in about a second (half the RunStop clip), then steps up square for the rest of the clip.
             if (animator != null && animator.runtimeAnimatorController != haltCtrl) FindHaltClip();   // a breed swapped the model
@@ -1429,7 +1446,7 @@ namespace Ranch
         /// where it grazes and stays out (B1211) until bedtime (B1217). False when it can't go now.</summary>
         public bool TurnOut()
         {
-            if (RanchPasture.Home == null || Ridden || Jumping || Swimming || body == null) return false;
+            if (keepIn || RanchPasture.Home == null || Ridden || Jumping || Swimming || body == null) return false;
             if (Leader != null) Lead(null);
             staying = null;
             called = false;

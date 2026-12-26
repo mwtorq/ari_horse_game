@@ -821,6 +821,10 @@ jobs:
           RESTORED: ${{ steps.librestore.outputs.cache-matched-key }}
         run: |
           du -sh unity/Library/* 2>/dev/null | sort -h | tail -12 || true
+          # actions/cache packs a directory path whole, so the "!unity/Library/Bee" lines below never left it out: Bee was 12 GB
+          # of 18, the cache stayed 6.7 GB, and saving it pushed main's iOS Library past GitHub's 10 GB limit, so thread
+          # builds imported everything cold (Dec 25: builds 2766, 2771, 2772, 2775). The APK is already in build/.
+          sudo rm -rf unity/Library/Bee unity/Library/Il2cppBuildCache
           has=false
           [ -d unity/Library/Artifacts ] && has=true
           # Main saves only when it had no Library of its own, so it keeps one older cache instead of a new multi-GB one per build (B1125).

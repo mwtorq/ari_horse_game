@@ -62,9 +62,10 @@ Shader "Style/Leaf"
         {
             if (_ViewCutA.w < 0.5) return;
             float3 ab = _ViewCutB.xyz - _ViewCutA.xyz;
-            float t = saturate(dot(positionWS - _ViewCutA.xyz, ab) / max(dot(ab, ab), 1e-4));
+            // On past the rider too (to 1.8 x), so the way ahead shows (B1507: the camera no longer goes low for it).
+            float t = clamp(dot(positionWS - _ViewCutA.xyz, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.8);
             float d = distance(positionWS, _ViewCutA.xyz + ab * t);
-            float r = _ViewCutB.w * lerp(0.45, 1.0, t);
+            float r = _ViewCutB.w * lerp(0.6, 1.0, saturate(t));
             float inside = saturate((r - d) / (0.4 * r));
             float n = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
             clip(n - inside);

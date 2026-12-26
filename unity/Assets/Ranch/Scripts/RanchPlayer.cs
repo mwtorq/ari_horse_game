@@ -17,6 +17,11 @@ namespace Ranch
         /// <summary>True while the walker is afloat in deep water.</summary>
         public bool Swimming { get; private set; }
         const float SwimChest = 1.25f;                // height of the chest above the feet
+        // On foot you start to swim waist deep, not at a horse's chest depth: on a gently sloping beach you could walk
+        // some 75 m out before anything changed (B1531). A little shallower to stop again, so it doesn't flicker.
+        const float SwimFrom = 1.0f, SwimUntil = 0.85f;
+        const float SwimEye = 0.22f;                  // the eyes just over the water, as a swimmer's are
+        SwimStroke stroke;
         public float walkSpeed = 3.4f;          // was 2.6: "person walk needs to be faster" (B455)
         public float runSpeed = 7.0f;
         public float lookDegreesPerInch = 105f;
@@ -89,6 +94,7 @@ namespace Ranch
         Texture2D white;
         float rideYaw, ridePitch = 14f, rideDistance = 5.2f;
         bool wasTurning;
+        float camHeading;
         bool gaitLatch, afterLook;
         int jumpsSeen;
         readonly System.Collections.Generic.HashSet<int> buttonFingers = new System.Collections.Generic.HashSet<int>();
@@ -242,7 +248,7 @@ namespace Ranch
             if (Time.time < RanchWallet.BoostUntil) speed *= 1.2f;           // trail snack
             // Water: wading slows you; past swimming depth you float at the surface and swim.
             float sea = RanchWater.SurfaceDepth(transform.position);
-            bool swim = sea > RanchWater.SwimDepth;
+            bool swim = sea > (Swimming ? SwimUntil : SwimFrom);
             // The water's own surface: the sea's at 0, or a lake's, a river's or a pond's inland (B1222).
             float surface = Mathf.Max(0f, RanchWater.Surface(transform.position));
             // A steep bank must not trap a swimmer, and the bank goes on above the waterline: the easy climb lasts a
@@ -295,6 +301,13 @@ namespace Ranch
             }
             else seaLift = 0f;
             Swimming = swim || underSea;
+            // Your own arms in the water, so swimming looks like swimming and not like walking (B1531).
+            if (Swimming && riderFigure != null)
+            {
+                if (stroke == null) stroke = GetComponent<SwimStroke>() ?? gameObject.AddComponent<SwimStroke>();
+                stroke.Swim(riderFigure, view, yaw, surface, velocity.magnitude / RanchWater.SwimSpeed, dt);
+            }
+            else if (stroke != null) stroke.Release();
             body.Move((velocity + Vector3.up * fallSpeed) * dt);
             // Sliding along a fence should not leave stored speed pushing into it.
             Vector3 moved = transform.position - before;
@@ -345,8 +358,18 @@ namespace Ranch
             if (view != null && (hasMoved || look.sqrMagnitude > 0f))
             {
                 Vector3 lp = view.localPosition;
-                baseEye = Mathf.MoveTowards(baseEye < 0f ? lp.y : baseEye, eyeHeight, Time.deltaTime * 0.9f);
+                // Swimming at the surface the eyes are just over the water, lower than wading; they rise and dip, and the
+                // head rolls a little to each side, with the strokes (B1531).
+                float eye = eyeHeight;
+                if (swim) eye = Mathf.Clamp(surface + SwimEye - diveDepth - transform.position.y, 0.6f, eyeHeight);
+                baseEye = Mathf.MoveTowards(baseEye < 0f ? lp.y : baseEye, eye, Time.deltaTime * 0.9f);
                 lp.y = baseEye + Mathf.Sin(bobPhase) * 0.022f * bobAmount;
+                if (Swimming && stroke != null)
+                {
+                    float beat = stroke.Phase * Mathf.PI * 2f;
+                    lp.y += Mathf.Sin(beat * 2f) * 0.025f * stroke.Crawl;
+                    view.localRotation = Quaternion.Euler(pitch, 0f, Mathf.Sin(beat) * 1.6f * stroke.Crawl);
+                }
                 view.localPosition = lp;
             }
             // In a stall, an aisle or a small room the view widens a little, so it is easy to see where to go (B562).
@@ -360,7 +383,7 @@ namespace Ranch
                     CameraView.ViewComfort.NearWanted = 0f;
                     if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = 0.1f;
                 }
-                CameraView.ViewComfort.Apply(viewCam, Mathf.Max(RanchHouse.CameraInside ? 1f : 0f, CameraView.ViewComfort.Closeness(view.position, transform)) * 16f, dt);
+                CameraView.ViewComfort.Apply(viewCam, CameraView.ViewComfort.SteadyRoom(view.position, transform, RanchHouse.CameraInside, dt) * 16f, dt);
             }
             if (hasMoved) hintAlpha = Mathf.MoveTowards(hintAlpha, 0f, Time.deltaTime * 0.8f);
         }
@@ -526,6 +549,7 @@ namespace Ranch
             var rider = riderFigure.GetComponent<RanchRider>();
             if (rider == null) rider = riderFigure.gameObject.AddComponent<RanchRider>();
             rider.anchor = riderAnchor;
+            if (stroke != null) stroke.Release();
             if (h == null) rider.Stand(); else rider.Sit(h);
         }
 
@@ -556,7 +580,7 @@ namespace Ranch
             int sent = 0, noStall = 0;
             foreach (var h in horses)
             {
-                if (h == null || h == mount || !h.Tamed || (h.wild && !h.AtRanch) || h.InStall || h.Stabling) continue;
+                if (h == null || h == mount || !h.Tamed || (h.wild && !h.AtRanch) || h.InStall || h.Stabling || h.keepIn) continue;
                 if (h.gameObject.name.StartsWith("MerHorse")) continue;
                 RanchStall stall = StallFor(h, false);
                 if (stall == null && h.StallNumber > 0) stall = RanchStall.Numbered(h.StallNumber);
@@ -590,7 +614,7 @@ namespace Ranch
             int sent = 0;
             foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
             {
-                if (h == null || h == mount || h == leading || !h.Tamed || (h.wild && !h.AtRanch) || h.Stabling) continue;
+                if (h == null || h == mount || h == leading || !h.Tamed || (h.wild && !h.AtRanch) || h.Stabling || h.keepIn) continue;
                 if (h.gameObject.name.StartsWith("MerHorse")) continue;
                 if (RanchBarn.Home != null && (RanchBarn.Home.transform.position - h.transform.position).magnitude > 150f) continue;
                 if (RanchPasture.TurnedOut(h.transform.position)) continue;
@@ -611,7 +635,7 @@ namespace Ranch
             int put = 0;
             foreach (var h in all)
             {
-                if (h == null || !h.Tamed || (h.wild && !h.AtRanch) || h.InStall) continue;
+                if (h == null || !h.Tamed || (h.wild && !h.AtRanch) || h.InStall || h.keepIn) continue;
                 if (h.gameObject.name.StartsWith("MerHorse")) continue;
                 if (away && (h == mount || h == leading || (h.transform.position - transform.position).magnitude < 60f)) continue;
                 if (h == mount) continue;
@@ -788,6 +812,12 @@ namespace Ranch
                 ridePitch = Mathf.Clamp(ridePitch + pitchBy, -4f, 55f);
             }
             wasTurning = turning;
+            // The view goes round with the horse only while you ride it somewhere: not while your fingers are on
+            // the camera, and not when a standing horse shifts by itself (B1507).
+            float heading = mount.transform.eulerAngles.y;
+            bool follow = !turning && (Mathf.Abs(mount.Speed) > 0.3f || Mathf.Abs(move.x) > 0.15f);
+            if (!follow && !camFocusFresh) rideYaw = Mathf.Repeat(rideYaw - Mathf.DeltaAngle(camHeading, heading) + 180f, 360f) - 180f;
+            camHeading = heading;
             rideYaw += inches.x * 90f * sign;
             ridePitch = Mathf.Clamp(ridePitch + inches.y * 60f * sign * -1f, -4f, 55f);
 
@@ -800,14 +830,13 @@ namespace Ranch
             if (camFocusFresh) { camFocus = focus; camVelocity = Vector3.zero; camFocusFresh = false; viewSolver.Reset(); }
             camFocus = Vector3.SmoothDamp(camFocus, focus, ref camVelocity, 0.08f);
             float dist = rideDistance + mount.Speed * 0.12f;
-            // Walls, buildings, hills and tree crowns never come between the camera and the rider (B560-B562).
+            // The angle stays as set; only a wall or a hill that hides the rider moves the camera (B560, B1507).
             view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);
-            // Under trees it aims a little higher and cuts away the leaves right at the lens (B1407).
             view.rotation = Quaternion.LookRotation(viewSolver.LookPoint(camFocus, view.position) - view.position, Vector3.up);
             CameraView.ViewComfort.Apply(viewCam != null ? viewCam : (viewCam = view.GetComponent<Camera>()), viewSolver.FovAdd, dt);
             CameraView.ViewComfort.NearWanted = viewSolver.NearClip;
             // Leaves between the camera and the rider are not drawn, so a low branch never hides you (B1407).
-            CameraView.ViewCut.Set(view.position, camFocus + Vector3.down * 0.4f, 1.25f);
+            CameraView.ViewCut.Set(view.position, camFocus + Vector3.down * 0.4f, 2.4f);
             if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = Mathf.Max(0.1f, viewSolver.NearClip);
         }
 
@@ -995,6 +1024,9 @@ namespace Ranch
         /// <summary>One more care button for a tame horse (Backlog.HorseBoosts): called with false for the label
         /// (null hides it), with true to do it (returns the line to show).</summary>
         public static System.Func<RanchHorse, bool, string> ExtraCare;
+
+        /// <summary>True for a horse whose own care (ExtraCare) comes before hay and grain: a young foal drinks milk (B1514).</summary>
+        public static System.Func<RanchHorse, bool> CareFirst;
 
         /// <summary>More stat bars for a tame horse's care panel (Backlog.HorseStats: turn, obedience, calm).</summary>
         public static System.Action<RanchHorse, System.Collections.Generic.List<string>, System.Collections.Generic.List<float>> ExtraStats;
@@ -1331,6 +1363,18 @@ namespace Ranch
             Say("Back on dry land.");
         }
 
+        /// <summary>Stands the player on a spot, at rest (World.CanalGuard: out of the canal, back on the quay).</summary>
+        public void StandAt(Vector3 spot)
+        {
+            if (body == null) body = GetComponent<CharacterController>();
+            body.enabled = false;
+            transform.position = spot;
+            body.enabled = true;
+            fallSpeed = 0f;
+            velocity = Vector3.zero;
+            SetSafeSpot(spot);
+        }
+
         static Rect MapButtonRect()
         {
             Rect look = LookButtonRect();
@@ -1476,13 +1520,13 @@ namespace Ranch
                         if (Ranch.RanchHud.Button(ActionRect(0), "Ride", buttonStyle))
                         {
                             MountHorse(nearHorse);
-                            Say(who + " trusts you. Ride it home, or send it to a stall from wherever you are: \"Send home\" on the ... list.");
+                            Say(nearHorse.seaOnly ? who + " trusts you. It lives here in the sea, and it swims very fast." : who + " trusts you. Ride it home, or send it to a stall from wherever you are: \"Send home\" on the ... list.");
                             GUI.color = Color.white;
                             return;
                         }
                         // Bonded: it can go straight home to a free stall (user, Dec 23: "once you bond with a wild
                         // horse enough, you should be able to send to a stall"; B634).
-                        if (Ranch.RanchHud.Button(ActionRect(1), "Send to stall", buttonStyle)) { SendHome(nearHorse); GUI.color = Color.white; return; }
+                        if (!nearHorse.seaOnly && Ranch.RanchHud.Button(ActionRect(1), "Send to stall", buttonStyle)) { SendHome(nearHorse); GUI.color = Color.white; return; }
                     }
                     else
                     {
@@ -1495,6 +1539,7 @@ namespace Ranch
                             bool calmBefore = nearHorse.Trust >= 0.5f;
                             nearHorse.Befriend(0.1f, 1f);
                             Say(nearHorse.Trust >= 0.999f ? who + " rests its head against you. It will let you ride.  " + RanchWallet.Earn(40, 25)
+                                : nearHorse.trustCap < 1f ? who + " likes that, but only mer treats grow its bond."
                                 : nearHorse.Trust >= 0.5f ? (calmBefore ? who + " leans into your hand. Keep going; a treat, hay or grain from your bag would hurry it along." : who + " is calm with you now. Keep stroking it.")
                                 : who + " lets you stroke its neck.");
                             Did("pet");
@@ -1539,9 +1584,10 @@ namespace Ranch
                     if (WashRackAt(nearHorse) != null) { if (Ranch.RanchHud.Button(ActionRect(1), "Wash", buttonStyle)) WashHorse(nearHorse); }
                     else if (Ranch.RanchHud.Button(ActionRect(1), "Brush", buttonStyle)) BrushHorse(nearHorse);
                     GUI.enabled = true;
-                    if (grain > 0 && Ranch.RanchHud.Button(ActionRect(2), "Feed grain (" + grain + ")", buttonStyle)) FeedGrain(nearHorse);
-                    else if (grain == 0 && carryingHay && Ranch.RanchHud.Button(ActionRect(2), "Feed hay (" + hay + ")", buttonStyle)) FeedHorse(nearHorse);
-                    else if (grain == 0 && !carryingHay && ExtraCare != null)
+                    bool own = CareFirst != null && CareFirst(nearHorse);
+                    if (!own && grain > 0 && Ranch.RanchHud.Button(ActionRect(2), "Feed grain (" + grain + ")", buttonStyle)) FeedGrain(nearHorse);
+                    else if (!own && grain == 0 && carryingHay && Ranch.RanchHud.Button(ActionRect(2), "Feed hay (" + hay + ")", buttonStyle)) FeedHorse(nearHorse);
+                    else if ((own || (grain == 0 && !carryingHay)) && ExtraCare != null)
                     {
                         // Sweet feed or electrolytes from the treat shop (Backlog.HorseBoosts).
                         string extra = ExtraCare(nearHorse, false);
@@ -1549,7 +1595,7 @@ namespace Ranch
                     }
                 }
                 // Lead a horse of your own on foot: to a stall, to the trough, or out to grass.
-                if (leading == null && nearHorse.Tamed && nearHorse.Leader == null && Ranch.RanchHud.Button(ActionRect(4), "Lead", buttonStyle))
+                if (leading == null && nearHorse.Tamed && !nearHorse.keepIn && nearHorse.Leader == null && Ranch.RanchHud.Button(ActionRect(4), "Lead", buttonStyle))
                 {
                     leading = nearHorse;
                     nearHorse.Lead(transform);
@@ -1560,9 +1606,9 @@ namespace Ranch
                 if (nearHorse.wild && nearHorse.Tamed && !nearHorse.AtRanch && leading == null &&
                     Ranch.RanchHud.Button(RanchHud.ActionSlot(1, 1), "Send to stall", buttonStyle)) { SendHome(nearHorse); GUI.color = Color.white; return; }
                 // Near the barn, a horse of yours can be sent to its stall by itself (B411); the treat button gives way there.
-                var sendTo = nearHorse.Stabling ? null : StallFor(nearHorse, false);
+                var sendTo = nearHorse.Stabling || nearHorse.keepIn ? null : StallFor(nearHorse, false);
                 // A horse of yours standing in a stall can be brought out onto the aisle (B454).
-                bool bringOut = sendTo == null && !nearHorse.Stabling && nearHorse.Tamed && nearHorse.InStall;
+                bool bringOut = sendTo == null && !nearHorse.keepIn && !nearHorse.Stabling && nearHorse.Tamed && nearHorse.InStall;
                 // Or straight out to the pasture (B1218).
                 if (bringOut && RanchPasture.Home != null && Ranch.RanchHud.Button(RanchHud.ActionSlot(3, 1), "To pasture", buttonStyle))
                 {
