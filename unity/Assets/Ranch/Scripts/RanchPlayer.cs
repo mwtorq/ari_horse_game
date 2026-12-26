@@ -89,6 +89,7 @@ namespace Ranch
         Texture2D white;
         float rideYaw, ridePitch = 14f, rideDistance = 5.2f;
         bool wasTurning;
+        float camHeading;
         bool gaitLatch, afterLook;
         int jumpsSeen;
         readonly System.Collections.Generic.HashSet<int> buttonFingers = new System.Collections.Generic.HashSet<int>();
@@ -360,7 +361,7 @@ namespace Ranch
                     CameraView.ViewComfort.NearWanted = 0f;
                     if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = 0.1f;
                 }
-                CameraView.ViewComfort.Apply(viewCam, Mathf.Max(RanchHouse.CameraInside ? 1f : 0f, CameraView.ViewComfort.Closeness(view.position, transform)) * 16f, dt);
+                CameraView.ViewComfort.Apply(viewCam, CameraView.ViewComfort.SteadyRoom(view.position, transform, RanchHouse.CameraInside, dt) * 16f, dt);
             }
             if (hasMoved) hintAlpha = Mathf.MoveTowards(hintAlpha, 0f, Time.deltaTime * 0.8f);
         }
@@ -788,6 +789,12 @@ namespace Ranch
                 ridePitch = Mathf.Clamp(ridePitch + pitchBy, -4f, 55f);
             }
             wasTurning = turning;
+            // The view goes round with the horse only while you ride it somewhere: not while your fingers are on
+            // the camera, and not when a standing horse shifts by itself (B1507).
+            float heading = mount.transform.eulerAngles.y;
+            bool follow = !turning && (Mathf.Abs(mount.Speed) > 0.3f || Mathf.Abs(move.x) > 0.15f);
+            if (!follow && !camFocusFresh) rideYaw = Mathf.Repeat(rideYaw - Mathf.DeltaAngle(camHeading, heading) + 180f, 360f) - 180f;
+            camHeading = heading;
             rideYaw += inches.x * 90f * sign;
             ridePitch = Mathf.Clamp(ridePitch + inches.y * 60f * sign * -1f, -4f, 55f);
 
@@ -800,14 +807,13 @@ namespace Ranch
             if (camFocusFresh) { camFocus = focus; camVelocity = Vector3.zero; camFocusFresh = false; viewSolver.Reset(); }
             camFocus = Vector3.SmoothDamp(camFocus, focus, ref camVelocity, 0.08f);
             float dist = rideDistance + mount.Speed * 0.12f;
-            // Walls, buildings, hills and tree crowns never come between the camera and the rider (B560-B562).
+            // The angle stays as set; only a wall or a hill that hides the rider moves the camera (B560, B1507).
             view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);
-            // Under trees it aims a little higher and cuts away the leaves right at the lens (B1407).
             view.rotation = Quaternion.LookRotation(viewSolver.LookPoint(camFocus, view.position) - view.position, Vector3.up);
             CameraView.ViewComfort.Apply(viewCam != null ? viewCam : (viewCam = view.GetComponent<Camera>()), viewSolver.FovAdd, dt);
             CameraView.ViewComfort.NearWanted = viewSolver.NearClip;
             // Leaves between the camera and the rider are not drawn, so a low branch never hides you (B1407).
-            CameraView.ViewCut.Set(view.position, camFocus + Vector3.down * 0.4f, 1.25f);
+            CameraView.ViewCut.Set(view.position, camFocus + Vector3.down * 0.4f, 2.4f);
             if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = Mathf.Max(0.1f, viewSolver.NearClip);
         }
 
