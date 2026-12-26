@@ -493,8 +493,10 @@ namespace Opening.EditorTools
             catch (Exception e) { Debug.LogWarning("[Opening] drive shots failed: " + e); }
             var stage = OpeningStage.Create(cam, riderSrc);
             if (stage == null) { cam.transform.SetParent(keepParent, true); return; }
+            var fillProbe = RenderSettings.ambientProbe;
             try
             {
+                MatchFill();
                 stage.handheld = 0f;
                 var shots = new[] { OpeningStage.Shot.Wide, OpeningStage.Shot.OverShoulder, OpeningStage.Shot.PhoneClose,
                                     OpeningStage.Shot.Face, OpeningStage.Shot.Window };
@@ -544,6 +546,7 @@ namespace Opening.EditorTools
                             stage.Update(0f);
                             if (stage.rider != null) stage.rider.Pose(0f);
                             stage.Update(0f);
+                            if (stage.rider != null) stage.rider.Pose(0f);      // again: the phone moved with the camera
                             Canvas.ForceUpdateCanvases();
                             RenderBaked(cam, Path.Combine(dir, "opening-lowmem-" + name + ".png"), 968, 2250, stage.rider != null ? stage.rider.gameObject : null);
                         }
@@ -657,6 +660,7 @@ namespace Opening.EditorTools
             finally
             {
                 stage.Dispose();
+                RenderSettings.ambientProbe = fillProbe;
                 cam.transform.SetParent(keepParent, true);
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
                 cam.fieldOfView = keepFov;
@@ -761,6 +765,19 @@ namespace Opening.EditorTools
                 if (sun != null) { sun.color = sunColor; sun.intensity = sunInt; }
                 cam.fieldOfView = fov;
             }
+        }
+
+        /// <summary>Edit mode does not rebuild the fill light from the three ambient colors (the game does, every frame), so
+        /// these stills had shown the room under the scene's saved light. Hands the renderer a match of what the game has.</summary>
+        static void MatchFill()
+        {
+            Color up = RenderSettings.ambientSkyColor.linear, side = RenderSettings.ambientEquatorColor.linear, down = RenderSettings.ambientGroundColor.linear;
+            var sh = new SphericalHarmonicsL2();
+            sh.AddAmbientLight(side);
+            sh.AddDirectionalLight(Vector3.up, up - side, 0.5f);
+            sh.AddDirectionalLight(Vector3.down, down - side, 0.5f);
+            RenderSettings.ambientMode = AmbientMode.Custom;
+            RenderSettings.ambientProbe = sh;
         }
 
         /// <summary>Renders with the figure's skinned meshes swapped for baked copies (pose and blend shapes as set).</summary>
