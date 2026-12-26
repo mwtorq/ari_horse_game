@@ -1548,6 +1548,7 @@ namespace World.EditorTools
                         if (!map.CheckTrip(i, out var spot)) why = "no ground to arrive on";
                         else if (Vector2.Distance(new Vector2(spot.x, spot.z), new Vector2(pl.x, pl.z)) > 220f) why = $"lands far off at {spot}";
                         else if (!Physics.Raycast(spot + Vector3.up, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore)) why = $"nothing solid under {spot}";
+                        else if (WorldSea.DepthChecked(spot) > 0.1f) why = $"lands in water {WorldSea.DepthChecked(spot):F1} m deep at {spot}";     // B1678
                         if (why == null) { ok++; continue; }
                         bad++;
                         TravelFailures.Add($"{begin} to {pl.name}: {why}");

@@ -372,6 +372,7 @@ namespace World
         public static readonly (string name, float x, float z, float yaw)[] Fronts =   // public: the editor lodging placer reads it too
         {
             ("City Horse Market", 3047f, 2943f, 90f),
+            ("Mirror Lake", 48f, 2756f, -90f),               // the lane's end by the pier and benches, facing the water (B1678)
         };
 
         /// <summary>Ground you can stand on: the terrain, or a flat paved surface lying on it (the city's block plates,

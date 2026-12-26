@@ -480,7 +480,7 @@ def town_axes(key):
 def town_xz(key, u, v):
     au_, av_ = town_axes(key)
     return P[key][0] + u * au_[0] + v * av_[0], P[key][1] + u * au_[1] + v * av_[1]
-def town_lots(key):
+def street_lots(key):
     """(homes, shops) of a small town, each lot (u, v, the way its front door faces in u and v)."""
     _sd, homes_, shops_, kind_ = TOWN_PLAN[key]
     hs_ = [(float(u_), s_ * TOWN_SET, 0.0, -float(s_)) for u_, s_ in homes_]
@@ -1097,7 +1097,7 @@ for key_ in TOWN_PLAN:
         _v = (X - c_[0]) * _av[0] + (Z - c_[1]) * _av[1]
         t_ = 2.8
         w_ = np.maximum(w_, (1 - smoothstep(30, 62, np.abs(_v))) * (_u > 0) * (1 - smoothstep(130, 170, _u)))
-        t_ = np.interp(_u, [58, GULL_SHORE - 6, GULL_SHORE + 6, GULL_SHORE + 30, 175], [t_, 0.45, -0.35, -1.5, -4.0]).astype(np.float32)
+        t_ = np.interp(_u, [58, GULL_SHORE - 6, GULL_SHORE + 6, GULL_SHORE + 30, 175], [t_, 0.45, -0.35, -2.7, -4.5]).astype(np.float32)
     h = h * (1 - w_) + t_ * w_
     print("small town leveled again:", key_, "at %.1f m" % float(h[int((c_[1] + HALF) / D), int((c_[0] + HALF) / D)]))
 # The old quarry under the north rim: the hillside behind the yard is cut into stepped benches of bare rock.
@@ -1333,7 +1333,7 @@ for key_ in TOWN_PLAN:
     if centre_ in ("square", "crossroads", "winter"):                          # cobbles (14.7 m) or bare dirt
         bare_ = np.maximum(bare_, 1 - smoothstep(16.0 if paved_ else 12.0, 17.4 if paved_ else 14.0, rc_))
     bare_ = np.maximum(bare_, (1 - smoothstep(1.2, 2.0, np.abs(_u))) * (_v > 0) * (1 - smoothstep(9.0, 10.0, _v)))      # the way into the common
-    homes_, shops_ = town_lots(key_)
+    homes_, shops_ = street_lots(key_)
     for lu_, lv_, fu_, fv_ in homes_ + shops_:                                 # under each building, and its front walk
         bare_ = np.maximum(bare_, 1 - smoothstep(7.5, 9.0, np.hypot(_u - lu_, _v - lv_)) * 1.0)
         al_ = (_u - lu_) * fu_ + (_v - lv_) * fv_
@@ -1343,6 +1343,14 @@ for key_ in TOWN_PLAN:
     W[L["path"]] += bare_ * 12.0
     for k2_ in ("grass", "meadow", "forest", "snow") if key_ == "village_winter" else ("grass", "meadow", "forest"):
         W[L[k2_]] *= 1 - (0.7 if k2_ == "snow" else 0.95) * bare_
+# Blackberry Homestead's kitchen garden (B1675): bare trodden earth inside the fence, and a walk from its gate to the house.
+GARDEN_BB = (-24.4, -9.0, -9.4, 4.6, -4.5)                                    # fence: x from, x to, z from, z to, gate z; from the house
+_bx, _bz = X - P["blackberry"][0], Z - P["blackberry"][1]
+bare_ = np.where((_bx > GARDEN_BB[0]) & (_bx < GARDEN_BB[1]) & (_bz > GARDEN_BB[2]) & (_bz < GARDEN_BB[3]), 1.0, 0.0)
+bare_ = np.maximum(bare_, np.where((_bx > GARDEN_BB[1] - 1) & (_bx < -4) & (np.abs(_bz - GARDEN_BB[4]) < 1.3), 0.9, 0.0))
+W[L["path"]] += bare_ * 12.0
+for k2_ in ("grass", "meadow", "forest"):
+    W[L[k2_]] *= 1 - 0.95 * bare_
 # Show grounds: sand arenas; racetrack: a dirt oval with a grass infield.
 def rect(c, hx, hz, soft=1.5):
     return (1 - smoothstep(hx - soft, hx + soft, np.abs(X - c[0]))) * (1 - smoothstep(hz - soft, hz + soft, np.abs(Z - c[1])))
@@ -1530,7 +1538,7 @@ for key_, *_rest in TOWNS:
         trees.append((*town_xz(key_, 0.0, TOWN_COMMON), PI["TreeA"], 1.35, ytt_.uniform(0, 360)))
     elif TOWN_CENTRE[key_] == "garden":                                      # a young tree in the middle of the beds
         trees.append((*town_xz(key_, 0.0, TOWN_COMMON), PI["TreeB"], 0.6, ytt_.uniform(0, 360)))
-    homes_, shops_ = town_lots(key_)
+    homes_, shops_ = street_lots(key_)
     kind_, set_ = TOWN_PLAN[key_][3], []
     for _t in range(400):
         if len(set_) >= 15:
@@ -1637,7 +1645,11 @@ def yaw_to(dx, dz):
     return math.degrees(math.atan2(dx, dz))
 
 props, sign_texts = [], []
+_beds = [0]
 def put(m, x, z, r=0.0, s=1.0, col=1, dy=0.0, cell=-1, y=None):
+    if m == "GardenBed":                        # three plantings in turn (B1675): tomatoes and peppers, beans and roots, greens and strawberries
+        m = ("GardenBed", "GardenBedRoots", "GardenBedGreens")[_beds[0] % 3]
+        _beds[0] += 1
     sc = [s, s, s] if not isinstance(s, (list, tuple)) else list(s)
     props.append({"m": m, "x": round(x, 3), "y": round((ground(x, z) if y is None else y) + dy, 3), "z": round(z, 3),
                   "r": round(r % 360, 2), "s": [round(v, 4) for v in sc], "col": col, "c": cell})
@@ -1986,7 +1998,11 @@ def to_sd(u, want, v0=0.0):
 sea_yaw = yaw_to(-b_in[0], -b_in[1])                           # facing the water
 put("FarmSign", *to_sd(7, 70), r=sea_yaw + 180, col=1, cell=cell("Beach"))
 px_, pz_ = to_sd(48, 3)
-put("Pier", px_, pz_, r=sea_yaw, col=2, y=0.0)                 # deck 0.85 m above the water, 30 m out
+def pier(x, z, r, y):
+    """A pier with rope rails, and the ladder at its open far end (B1677): the deck is 0.85 m above the water, 30 m out."""
+    put("Pier", x, z, r=r, col=2, y=y)
+    put("PierLadder", *local((x, z), r, 0.8, 30.0), r=r, col=0, y=y + 0.85)         # not solid: a swimmer climbs it (RanchPlayer)
+pier(px_, pz_, sea_yaw, 0.0)
 bx_, bz_ = to_sd(36, 9)
 put("Rowboat", bx_, bz_, r=sea_yaw + 28, col=1, dy=-0.05)
 brng = np.random.default_rng(93)
@@ -2022,7 +2038,9 @@ print("beach props: driftwood", n_drift, "rocks", n_rock, "dune grass", n_grass,
 # --- neighbor farms: house, barn, a silo or windmill, a rail paddock and haystacks (frame faces the road in)
 FARMS = [("farm_heather", "Heather's Farm", (410, 400), "Windmill"), ("farm_arianna", "Arianna's Farm", (780, 420), "Silo"),
          ("farm_liz", "Liz's Farm", (410, -400), "Silo"), ("farm_willow", "Willow's Farm", (780, -410), "Windmill")]
-def fence_line(a, b, model="FenceRail", seglen=3.0, gap=None):
+def fence_line(a, b, model="FenceRail", seglen=None, gap=None, y=None):
+    if seglen is None:                          # a picket piece is 2.4 m: laid every 3 m it left gaps ("And a random fence", B1675)
+        seglen = 2.4 if model == "PicketFence" else 3.0
     L_ = math.hypot(b[0] - a[0], b[1] - a[1])
     n = max(1, int(round(L_ / seglen)))
     ux, uz = (b[0] - a[0]) / L_, (b[1] - a[1]) / L_
@@ -2031,7 +2049,7 @@ def fence_line(a, b, model="FenceRail", seglen=3.0, gap=None):
         t0 = (i + 0.5) * L_ / n
         if gap and gap[0] <= t0 <= gap[1]:
             continue
-        put(model, a[0] + ux * t0, a[1] + uz * t0, r=yaw, s=[L_ / n / seglen, 1, 1], col=1)
+        put(model, a[0] + ux * t0, a[1] + uz * t0, r=yaw, s=[L_ / n / seglen, 1, 1], col=1, y=y)
 for key, name, came_from, tall in FARMS:
     F = P[key]
     face = yaw_to(came_from[0] - F[0], came_from[1] - F[1])
@@ -2084,7 +2102,7 @@ def town_face(key, fu, fv):
 # with benches on its common, lamps down the street and the name board at the way in.
 key_ = "village_winter"
 vy_ = ground(*P[key_])
-homes_, shops_ = town_lots(key_)
+homes_, shops_ = street_lots(key_)
 for k_, (u_, v_, fu_, fv_) in enumerate(homes_):
     put(["WinterHouse1", "WinterHouse2"][k_ % 2], *town_xz(key_, u_, v_), r=town_face(key_, fu_, fv_) + (k_ * 37 % 5 - 2), col=1, y=vy_)
 u_, v_, fu_, fv_ = shops_[0]
@@ -2146,7 +2164,7 @@ for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
     came_ = TOWN_IN[key_]
     in_ = math.atan2(came_[1] - V[1], came_[0] - V[0])
     colors_ = list(rng_st.permutation(8) + 1)
-    homes_, lots_ = town_lots(key_)
+    homes_, lots_ = street_lots(key_)
     kind_ = TOWN_PLAN[key_][3]
     for (u_, v_, fu_, fv_), (model_, sname_) in zip(lots_, shops_):
         x_, z_ = town_xz(key_, u_, v_)
@@ -2711,7 +2729,7 @@ COUNTRY_PLACES.append(("Point Lookout Light", Lh[0], Lh[1], 0))
 _ga = town_axes("town_gull")[0]
 hp_ = list(town_xz("town_gull", GULL_SHORE, 0.0))
 hy_ = yaw_to(*_ga)
-put("Pier", hp_[0], hp_[1], r=hy_, col=2, y=0.0)
+pier(hp_[0], hp_[1], hy_, 0.0)
 for bu_, bv_, bt_ in ((-4.2, 12.0, 8), (4.3, 19.0, -6), (-4.4, 26.0, 14)):
     put("Rowboat", *local(hp_, hy_, bu_, bv_), r=hy_ + bt_, col=1, y=-0.05)
 put("Rowboat", *local(hp_, hy_, 13.0, -9.0), r=hy_ + 160, col=1, dy=0.02)
@@ -2754,7 +2772,7 @@ board("Castle Ruins", ROADS[23]["pts"][0][0] - 8, ROADS[23]["pts"][0][1] + 6, Rn
 # Mirror Lake: a pier and a rowboat at the lane's end, benches to sit by the water.
 Lkc = P["lake"]
 _le_ = ROADS[27]["pts"][-1]
-put("Pier", Lkc[0] + LAKE_A - 2, Lkc[1], r=-90, col=2, y=LAKE_Y)
+pier(Lkc[0] + LAKE_A - 2, Lkc[1], -90, LAKE_Y)
 put("Rowboat", Lkc[0] + LAKE_A - 14, Lkc[1] + 9, r=-60, col=1, y=LAKE_Y - 0.05)
 for k_ in (-1, 1):
     put("Bench", _le_[0] + 4, _le_[1] + 9 * k_, r=-90, col=1)
@@ -2915,7 +2933,7 @@ _wsl = math.hypot(*_ws)
 _ws = [_ws[0] / _wsl, _ws[1] / _wsl]
 wp_ = _shore(Wp[0], Wp[1], _ws[0], _ws[1])
 wy_ = yaw_to(_ws[0], _ws[1])
-put("Pier", wp_[0], wp_[1], r=wy_, col=2, y=0.0)
+pier(wp_[0], wp_[1], wy_, 0.0)
 for k_, (u_, v_, t_) in enumerate(((-4.2, 12.0, 8), (4.3, 19.0, -6), (-4.4, 26.0, 14))):   # boats tied along the pier
     put("Rowboat", *local(wp_, wy_, u_, v_), r=wy_ + t_, col=1, y=-0.05)
 for k_, (u_, v_) in enumerate(((-16.0, -4.0), (-21.0, -6.5), (15.0, -5.0))):              # boats drawn up on the shore
@@ -3486,12 +3504,21 @@ put("House7", Bb_[0], Bb_[1], r=180, col=2, y=bby_)
 dx_, dz_ = local(Bb_, 180, 0, 8)
 inns.append({"name": "Blackberry Homestead", "x": round(dx_, 2), "z": round(dz_, 2), "y": round(bby_, 2), "face": 180.0, "price": 6})
 put("HomesteadShed", Bb_[0] + 20, Bb_[1] + 6, r=200, col=2, y=bby_)
-for k_ in range(3):
-    put("GardenBed", Bb_[0] - 16 + 6 * k_, Bb_[1] - 18, r=0, col=1)
-for k_ in range(16):
-    put("XcBrush", Bb_[0] - 30 + float(rng_sb.uniform(-10, 10)), Bb_[1] + 10 + float(rng_sb.uniform(-14, 14)), r=float(rng_sb.uniform(0, 360)),
-        s=float(rng_sb.uniform(0.5, 0.8)), col=0)                       # the bramble patch
-fence_line((Bb_[0] - 24, Bb_[1] - 26), (Bb_[0] - 4, Bb_[1] - 26), model="PicketFence")
+rng_sb.uniform(size=64)                          # (as many dice as the old bramble patch of brush jumps took, so the places after it stay put)
+# The kitchen garden beside the house (B1675, user: "weirdly random garden boxes?", "And a random fence"): six raised beds
+# in two rows either side of a path, two rows of blackberries on trellises behind them, a rain barrel, and one unbroken
+# picket fence round it all with an open gate toward the house.
+gx0_, gx1_, gz0_, gz1_, gate_ = (GARDEN_BB[k_] + Bb_[k_ // 2 if k_ < 4 else 1] for k_ in range(5))
+for u_ in (-21.4, -17.2, -13.0):
+    put("GardenBed", Bb_[0] + u_, Bb_[1] - 2.0, r=0, col=1, y=bby_)
+    put("GardenBed", Bb_[0] + u_, Bb_[1] - 7.0, r=0, col=1, y=bby_)
+for v_ in (0.9, 3.0):
+    for k_ in range(4):
+        put("BerryRow", Bb_[0] - 21.9 + 3.0 * k_, Bb_[1] + v_, r=0, col=1, y=bby_)
+put("Barrel", gx1_ - 0.8, gz1_ - 0.8, col=1, y=bby_)
+for a_, b_ in (((gx1_, gate_ - 0.65), (gx1_, gz0_)), ((gx1_, gz0_), (gx0_, gz0_)), ((gx0_, gz0_), (gx0_, gz1_)), ((gx0_, gz1_), (gx1_, gz1_)), ((gx1_, gz1_), (gx1_, gate_ + 0.65))):
+    fence_line(a_, b_, model="PicketFence", y=bby_)
+put("PicketGate", gx1_, gate_, r=yaw_to(0, 1) - 90.0, col=0, y=bby_)
 board("Blackberry Homestead", ROADS[SR0 + 10]["pts"][0][0] + 8, ROADS[SR0 + 10]["pts"][0][1] + 6, Bb_)
 SEA_PLACES.append(("Blackberry Homestead", Bb_[0], Bb_[1], 0))
 # Picnic Meadow (B1119): benches under three big shade trees beside the beach lane, with a trash can.

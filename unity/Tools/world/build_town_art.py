@@ -5022,20 +5022,40 @@ def pier():
         m.box("t_wood_old", (0, 2.0 + t * 6.5, top - 0.03 - t * 0.95), (2 * half, 6.5 / 24 + 0.02, 0.06), rot=(-math.atan2(0.95, 6.5), 0, 0))
     for x in (-half + 0.12, half - 0.12):
         m.beam("t_timber", (x, 2.0, top - 0.17), (x, 8.5, top - 1.12), 0.14, 0.2)
-    # rope rails between the tall posts, and a ladder at the head
+    # Rope rails between the tall posts, a hand rope and a knee rope on both sides (B1677, user: "Westport Harbor, you can
+    # just fall in the water from the dock"). The far end stays open to dive from, with PierLadder to climb back up.
     for x in (-half + 0.05, half - 0.05):
         ys = [1.2 - i * (L + 0.6) / 7 for i in range(8) if i in (0, 7) or i % 2 == 0]
-        for a, b in zip(ys, ys[1:]):
-            k = 6
-            for j in range(k):
-                t0, t1 = j / k, (j + 1) / k
-                z0 = top + 1.2 - 0.9 * 4 * t0 * (1 - t0) * 0.35
-                z1 = top + 1.2 - 0.9 * 4 * t1 * (1 - t1) * 0.35
-                m.beam("t_rope", (x, a + (b - a) * t0, z0), (x, a + (b - a) * t1, z1), 0.045)
-    for x in (-0.28, 0.28):
-        m.box("t_timber", (x, -L - 0.08, top - 1.0), (0.07, 0.07, 2.6))
-    for k in range(7):
-        m.box("t_timber", (0, -L - 0.08, top - 2.1 + k * 0.32), (0.56, 0.05, 0.05))
+        for hz, sag in ((1.12, 0.14), (0.62, 0.12)):
+            for a, b in zip(ys, ys[1:]):
+                k = 6
+                for j in range(k):
+                    t0, t1 = j / k, (j + 1) / k
+                    z0 = top + hz - sag * 4 * t0 * (1 - t0)
+                    z1 = top + hz - sag * 4 * t1 * (1 - t1)
+                    m.beam("t_rope", (x, a + (b - a) * t0, z0), (x, a + (b - a) * t1, z1), 0.045)
+            for y in ys:                                                         # the rope's turn round each post
+                m.cyl("t_rope", (x, y, top + hz - 0.045), 0.145, 0.09, sides=9)
+    m.box("t_timber", (0, -L + 0.02, top - 0.1), (2 * half + 0.1, 0.1, 0.24))    # a stout beam along the diving edge
+    return m.finish()
+
+
+def pier_ladder():
+    """The ladder at the head of a pier (B1677): origin on the deck's edge at deck height, the water toward -Y (Unity +Z).
+    Rungs run from 0.3 m above the deck to 1.4 m under the surface; the rails bend over onto the deck as handholds."""
+    m = Mesh("PierLadder")
+    deck = 0.85
+    for x in (-0.26, 0.26):
+        m.beam("t_iron", (x, -0.14, -deck - 1.5), (x, -0.14, 0.86), 0.05, 0.05)
+        m.beam("t_iron", (x, -0.14, 0.86), (x, 0.0, 1.0), 0.05, 0.05)
+        m.beam("t_iron", (x, 0.0, 1.0), (x, 0.42, 1.0), 0.05, 0.05)
+        m.beam("t_iron", (x, 0.42, 1.0), (x, 0.42, 0.0), 0.05, 0.05)
+        m.box("t_iron", (x, 0.42, 0.012), (0.14, 0.14, 0.024))
+        for z in (-0.12, -deck + 0.1):
+            m.box("t_iron", (x, -0.06, z), (0.05, 0.16, 0.05))
+    n = 9
+    for k in range(n):
+        m.box("t_timber", (0, -0.14, 0.3 - k * (0.3 + deck + 1.4) / (n - 1)), (0.5, 0.1, 0.035))
     return m.finish()
 
 
@@ -5432,38 +5452,47 @@ def bench():
     return m.finish()
 
 
+_garden_sheet = None
+
+
+def garden_plants(name, seed, places, detail=0.5):
+    """Real garden plants (Tools/blender/plant_kit.py, the ones the player grows) as one mesh: places is a list of
+    (plant, (x, y, z), size). They took the place of the green cones in beds and pots (B1675)."""
+    global _garden_sheet
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "blender"))
+    import plant_kit, plant_paint
+    if _garden_sheet is None:
+        _garden_sheet = plant_paint.Sheet(os.environ.get("GARDEN_SHEET"))
+    p = plant_kit.Plants(_garden_sheet, seed, detail)
+    for pid, at, size in places:
+        p.M = Matrix.Translation(Vector(at)) @ Matrix.Rotation(p.u(0, 6.28), 4, 'Z') @ Matrix.Scale(size * p.u(0.92, 1.08), 4)
+        plant_kit.PLANTS[pid][2](p)
+    print("garden plants", name, p.tris(), "tris")
+    return p.finish(name + "_Plants", joined=True)
+
+
 def planter(seed, w=1.4):
-    """A painted wooden planter box spilling with flowers (B520)."""
+    """A painted wooden planter box spilling with flowers (B520; real flowers since B1675)."""
     m = Mesh("Planter")
-    import random as _r
-    rnd = _r.Random(seed)
     d, h = 0.55, 0.5
     m.box("t_trim", (0, 0, h / 2), (w, d, h))
-    m.box("t_wood", (0, 0, h + 0.02), (w + 0.06, d + 0.06, 0.04))
-    m.box("g_soil", (0, 0, h + 0.02), (w - 0.08, d - 0.08, 0.06))
-    for k in range(int(w * 9)):
-        x, y = rnd.uniform(-w / 2 + 0.12, w / 2 - 0.12), rnd.uniform(-d / 2 + 0.1, d / 2 - 0.1)
-        r = rnd.uniform(0.09, 0.15)
-        m.cyl("g_leaf", (x, y, h + 0.03), r, rnd.uniform(0.12, 0.22), sides=6, r1=r * 0.5)
-        if rnd.random() < 0.7:
-            m.cyl(rnd.choice(["t_red", "g_gold", "g_cream", "t_red"]), (x + rnd.uniform(-0.04, 0.04), y, h + 0.16), 0.05, 0.06, sides=6, r1=0.035)
-    return m.finish()
+    for sgn in (-1, 1):
+        m.box("t_wood", (0, sgn * (d / 2), h + 0.02), (w + 0.06, 0.07, 0.04))
+        m.box("t_wood", (sgn * (w / 2), 0, h + 0.02), (0.07, d + 0.06, 0.04))
+    m.box("g_soil", (0, 0, h), (w - 0.06, d - 0.06, 0.03))
+    kinds = ["petunia", "marigold", "zinnia", "petunia", "daisy", "marigold"]
+    places = [(kinds[(k + r * 2) % 6], (-w / 2 + 0.18 + k * (w - 0.36) / 3 + 0.1 * r, -0.11 + r * 0.22, h + 0.01), 0.85) for r in (0, 1) for k in range(4)]
+    return [m.finish()] + garden_plants("Planter", seed, places)
 
 
 def flower_pot(seed):
-    """A clay pot of red geraniums for a porch step (B520)."""
+    """A clay pot of flowers for a porch step (B520; real flowers since B1675)."""
     m = Mesh("FlowerPot")
-    import random as _r
-    rnd = _r.Random(seed)
     m.cyl("g_clay", (0, 0, 0), 0.16, 0.34, sides=12, r1=0.21)
-    m.cyl("g_soil", (0, 0, 0.3), 0.19, 0.03, sides=12)
-    for k in range(9):
-        a = k * 2.4
-        x, y = 0.11 * math.cos(a) * (k % 3) / 2, 0.11 * math.sin(a) * (k % 3) / 2
-        m.cyl("g_leaf", (x, y, 0.32), 0.09, 0.14, sides=6, r1=0.04)
-        if k % 2 == 0:
-            m.cyl("t_red", (x, y, 0.44 + rnd.uniform(0, 0.05)), 0.055, 0.06, sides=6, r1=0.03)
-    return m.finish()
+    m.cyl("g_clay", (0, 0, 0.29), 0.225, 0.05, sides=12)
+    m.cyl("g_soil", (0, 0, 0.32), 0.195, 0.03, sides=12)
+    places = [("zinnia", (0.09 * math.cos(a), 0.09 * math.sin(a), 0.34), 0.8) for a in (0.4, 2.5, 4.6)]
+    return [m.finish()] + garden_plants("FlowerPot", seed, places)
 
 
 def mailbox():
@@ -5642,23 +5671,66 @@ def picket_fence():
     return m.finish()
 
 
-def garden_bed(seed):
-    """A raised vegetable bed (B520): plank frame, dark soil, three rows of leafy plants and a few red tomatoes."""
-    m = Mesh("GardenBed")
-    import random as _r
-    rnd = _r.Random(seed)
+def garden_bed(name="GardenBed", seed=6, rows=(("tomato", 3), ("pepper", 4), ("lettuce", 5))):
+    """A raised vegetable bed (B520), 2.6 x 1.3 m: a plank frame on corner posts, dark soil and rows of real vegetables
+    (B1675, user: "weirdly random garden boxes?"; the plants were green cones). rows = (plant, how many), back to front."""
+    m = Mesh(name)
     Lx, Ly = 2.6, 1.3
-    m.box("g_soil", (0, 0, 0.17), (Lx - 0.08, Ly - 0.08, 0.3))
-    for sgn in (-1, 1):
-        m.box("t_wood", (0, sgn * (Ly / 2 - 0.02), 0.15), (Lx, 0.05, 0.3))
-        m.box("t_wood", (sgn * (Lx / 2 - 0.02), 0, 0.15), (0.05, Ly, 0.3))
-    for row in (-0.38, 0.0, 0.38):
-        for k in range(6):
-            x = -Lx / 2 + 0.3 + k * (Lx - 0.6) / 5 + rnd.uniform(-0.05, 0.05)
-            r = rnd.uniform(0.13, 0.2)
-            m.cyl("g_leaf", (x, row + rnd.uniform(-0.04, 0.04), 0.32), r, rnd.uniform(0.18, 0.32), sides=7, r1=r * 0.35)
-            if row > 0.1 and rnd.random() < 0.5:
-                m.cyl("t_red", (x + 0.06, row - 0.08, 0.4), 0.04, 0.07, sides=6, r1=0.03)
+    m.box("g_soil", (0, 0, 0.13), (Lx - 0.08, Ly - 0.08, 0.26))
+    for z in (0.075, 0.225):                                                     # two boards high
+        for sgn in (-1, 1):
+            m.box("t_wood", (0, sgn * (Ly / 2 - 0.02), z), (Lx, 0.04, 0.143))
+            m.box("t_wood", (sgn * (Lx / 2 - 0.02), 0, z), (0.04, Ly - 0.08, 0.143))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("t_timber", (sx * (Lx / 2 - 0.075), sy * (Ly / 2 - 0.075), 0.165), (0.07, 0.07, 0.33))
+    places = []
+    for r, (pid, n) in enumerate(rows):
+        y = 0.4 - r * 0.8 / max(1, len(rows) - 1)
+        for k in range(n):
+            places.append((pid, (-Lx / 2 + 0.28 + k * (Lx - 0.56) / (n - 1), y, 0.26), 1.0))
+    return [m.finish()] + garden_plants(name, seed, places)
+
+
+def berry_row(seed=33):
+    """3 m of blackberries on a trellis (B1675): two posts with a cross arm, wires at three heights, canes trained along
+    them and a mulched strip underneath. Runs along x."""
+    m = Mesh("BerryRow")
+    L = 3.0
+    m.box("g_soil", (0, 0, 0.02), (L, 0.62, 0.08))
+    for x in (-L / 2 + 0.06, L / 2 - 0.06):
+        m.box("t_timber", (x, 0, 0.65), (0.09, 0.09, 1.9))
+        m.box("t_timber", (x, 0, 1.42), (0.06, 0.5, 0.06))
+    for z, ys in ((0.55, (0.0,)), (1.0, (0.0,)), (1.45, (-0.21, 0.21))):
+        for y in ys:
+            m.beam("t_iron", (-L / 2 + 0.06, y, z), (L / 2 - 0.06, y, z), 0.012)
+    places = []
+    for k in range(7):
+        x = -L / 2 + 0.3 + k * (L - 0.6) / 6
+        places.append(("blackberry", (x, 0.07 if k % 2 else -0.07, 0.05), 1.95))
+        if k % 2 == 0 and k < 6:
+            places.append(("blackberry", (x + 0.2, -0.1 if k % 2 else 0.1, 0.05), 1.35))
+    return [m.finish()] + garden_plants("BerryRow", seed, places)
+
+
+def picket_gate():
+    """A 1.3 m garden gate in the picket fence's own style, standing open on its hinges between two posts (B1675)."""
+    m = Mesh("PicketGate")
+    W, H = 1.3, 0.95
+    for x in (-W / 2, W / 2):
+        m.box("t_trim", (x, 0, 0.58), (0.12, 0.12, 1.16))
+        m.box("t_trim", (x, 0, 1.18), (0.16, 0.16, 0.04))
+    a = math.radians(68)                                                         # swung open into the garden
+    ux, uy = math.cos(a), math.sin(a)
+    def at(t, off=0.0):
+        return -W / 2 + 0.08 + ux * t - uy * off, uy * t + ux * off
+    w = W - 0.2
+    for z in (0.27, 0.74):
+        m.box("t_trim", (*at(w / 2), z), (w, 0.035, 0.07), rot=(0, 0, a))
+        m.box("t_iron", (-W / 2 + 0.09, 0.03, z), (0.1, 0.05, 0.05))             # hinges
+    m.beam("t_trim", (*at(0.05, 0.028), 0.3), (*at(w - 0.05, 0.028), 0.71), 0.05, 0.02)
+    for k in range(7):
+        m.box("t_trim", (*at(0.06 + k * (w - 0.12) / 6, -0.03), H / 2), (0.075, 0.02, H - 0.1), rot=(0, 0, a))
     return m.finish()
 
 
@@ -6188,17 +6260,18 @@ def main():
     export_caves()
 
     # the beach (B342)
-    for name, fn, round_ in [("Pier", pier, False), ("Rowboat", rowboat, True),
+    for name, fn, round_ in [("Pier", pier, False), ("PierLadder", pier_ladder, False), ("Rowboat", rowboat, True),
                              ("BeachUmbrellaRed", lambda: beach_umbrella("BeachUmbrellaRed", "t_red"), False),
                              ("BeachUmbrellaBlue", lambda: beach_umbrella("BeachUmbrellaBlue", "t_blue"), False),
                              ("BeachChair", beach_chair, False), ("Driftwood", driftwood, True),
                              ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False),
-                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetEnd", lambda: town_street_end(3.5, 2.35), False), ("TownStreetEndB", lambda: town_street_end(3.0, 1.85), False), ("HitchRail", hitch_rail, False), ("WaterTrough", water_trough, False), ("Bench", bench, False), ("Planter", lambda: planter(3), False), ("FlowerPot", lambda: flower_pot(4), False), ("Mailbox", mailbox, False), ("TreeGrate", tree_grate, False), ("StreetSign", lambda: street_blade("StreetSign", 2.62, True), False), ("StreetBlade", lambda: street_blade("StreetBlade", 2.9), False), ("FireHydrant", fire_hydrant, False), ("TrashCan", trash_can, False), ("UtilityPole", utility_pole, False), ("PowerLine", power_line, False), ("TrafficLight", traffic_light, False), ("RoadSignHorse", lambda: road_sign("horse", "RoadSignHorse", 0.95), False), ("RoadSignStop", lambda: road_sign("stop", "RoadSignStop", 0.76), False), ("RoadSignSpeed", lambda: road_sign("speed", "RoadSignSpeed", 0.6), False), ("RoadSignParking", lambda: road_sign("parking", "RoadSignParking", 0.45), False), ("RoadSignYield", lambda: road_sign("yield", "RoadSignYield", 0.9), False), ("ManholeCover", manhole_cover, False), ("StormDrain", storm_drain, False), ("AsphaltPatch", lambda: asphalt_patch(7), False), ("Crosswalk", crosswalk, False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", lambda: garden_bed(5), False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
+                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetEnd", lambda: town_street_end(3.5, 2.35), False), ("TownStreetEndB", lambda: town_street_end(3.0, 1.85), False), ("HitchRail", hitch_rail, False), ("WaterTrough", water_trough, False), ("Bench", bench, False), ("Planter", lambda: planter(3), False), ("FlowerPot", lambda: flower_pot(4), False), ("Mailbox", mailbox, False), ("TreeGrate", tree_grate, False), ("StreetSign", lambda: street_blade("StreetSign", 2.62, True), False), ("StreetBlade", lambda: street_blade("StreetBlade", 2.9), False), ("FireHydrant", fire_hydrant, False), ("TrashCan", trash_can, False), ("UtilityPole", utility_pole, False), ("PowerLine", power_line, False), ("TrafficLight", traffic_light, False), ("RoadSignHorse", lambda: road_sign("horse", "RoadSignHorse", 0.95), False), ("RoadSignStop", lambda: road_sign("stop", "RoadSignStop", 0.76), False), ("RoadSignSpeed", lambda: road_sign("speed", "RoadSignSpeed", 0.6), False), ("RoadSignParking", lambda: road_sign("parking", "RoadSignParking", 0.45), False), ("RoadSignYield", lambda: road_sign("yield", "RoadSignYield", 0.9), False), ("ManholeCover", manhole_cover, False), ("StormDrain", storm_drain, False), ("AsphaltPatch", lambda: asphalt_patch(7), False), ("Crosswalk", crosswalk, False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", garden_bed, False), ("GardenBedRoots", lambda: garden_bed("GardenBedRoots", 7, (("beans", 5), ("carrot", 6), ("beet", 6))), False),
+                             ("GardenBedGreens", lambda: garden_bed("GardenBedGreens", 8, (("cabbage", 3), ("chard", 5), ("strawberry", 5))), False), ("BerryRow", berry_row, False), ("PicketGate", picket_gate, False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
         clear()
         ob = fn()
         if round_:
             soften(ob, angle=50.0)
-        export([ob], name, smooth=round_)
+        export(ob if isinstance(ob, list) else [ob], name, smooth=round_)
 
     export_mer()
     export_landmarks()
