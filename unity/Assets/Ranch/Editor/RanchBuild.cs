@@ -222,6 +222,10 @@ namespace Ranch.EditorTools
             var lift = World.EditorTools.WorldBuilder.LiftFailures;
             if (lift.Count > 0)
                 throw new Exception("[World] the Observation Tower's lift fails: " + string.Join("; ", lift));
+            // The timber lookout towers can be climbed, and nobody gets over the railing (B1705).
+            var climb = World.EditorTools.WorldBuilder.TowerFailures;
+            if (climb.Count > 0)
+                throw new Exception("[World] a lookout tower can't be climbed: " + string.Join("; ", climb));
             // Nobody stands about on a city street's asphalt (B1451).
             var street = CityLife.EditorTools.CityLifeBuild.StreetStanders;
             if (street.Count > 0)
