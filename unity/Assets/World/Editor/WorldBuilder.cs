@@ -92,7 +92,7 @@ namespace World.EditorTools
 
             hq = DecodeHeights(Inflate(Data + "/height.bin"));
             byte[] splat = Inflate(Data + "/splat.bin");
-            float[] trees = ToFloats(Inflate(Data + "/trees.bin"));
+            float[] trees = ToFloats(Inflate(Data + "/trees.bin")).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
             var layers = meta.layers.Select(MakeLayer).ToArray();
             var protos = meta.protos.Select(MakeTreePrefab).ToArray();
 
@@ -841,6 +841,15 @@ namespace World.EditorTools
                     ("world-lm-inside-police-cell", new Vector2(3236.0f, 3427.8f), new Vector2(3242.0f, 3437.0f), 1.7f),
                     ("world-lm-inside-police-squad", new Vector2(3222.0f, 3427.8f), new Vector2(3213.0f, 3436.0f), 1.8f),
                     ("world-lm-inside-university", new Vector2(3761.0f, 4016.0f), new Vector2(3797.0f, 4029.0f), 2.0f),   // B1491
+                    ("world-lm-quad-university", new Vector2(3790.0f, 3943.0f), new Vector2(3777.0f, 4009.0f), 1.9f),   // B1535
+                    ("world-lm-inside-garage", new Vector2(3669.0f, 3144.0f), new Vector2(3686.0f, 3134.0f), 2.0f),   // B1533
+                    ("world-city-zoo-gate", new Vector2(2673.0f, 3829.0f), new Vector2(2673.0f, 3905.0f), 16.0f),   // B1545: over the gate
+                    ("world-city-zoo-zebras", new Vector2(2645.0f, 3911.2f), new Vector2(2641.0f, 3930.0f), 2.0f),
+                    ("world-city-zoo-bison", new Vector2(2702.0f, 3911.2f), new Vector2(2707.0f, 3926.0f), 2.0f),
+                    ("world-city-zoo-penguins", new Vector2(2645.0f, 3887.5f), new Vector2(2638.0f, 3869.0f), 2.0f),
+                    ("world-city-zoo-flamingos", new Vector2(2682.5f, 3889.5f), new Vector2(2690.0f, 3880.0f), 2.0f),
+                    ("world-city-zoo-macaws", new Vector2(2709.5f, 3859.5f), new Vector2(2706.0f, 3871.0f), 2.6f),   // inside the aviary
+                    ("world-city-carousel", new Vector2(3601.0f, 3779.0f), new Vector2(3596.0f, 3794.0f), 1.9f),   // B1538
                     ("world-lm-inside-courthouse", new Vector2(3524.0f, 3565.5f), new Vector2(3524.0f, 3576.0f), 3.7f),
                     ("world-lm-inside-cathedral-west", new Vector2(3302.0f, 3591.0f), new Vector2(3302.0f, 3560.0f), 1.9f),   // the rose window and west piers (B1267)
                     ("world-water-copper-pond", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),
@@ -1034,8 +1043,29 @@ namespace World.EditorTools
                             if (anim != null && anim.isHuman && anim.gameObject.activeInHierarchy &&
                                 (anim.transform.position - p).sqrMagnitude < 45f * 45f)
                                 posed.AddRange(Jobs.EditorTools.JobsBuild.BakePeople(anim.transform));
+                    // B1539: inside a hall the game swaps the sky's fill light for the hall's own (World.HallLight). Edit
+                    // mode doesn't rebuild fill light from its colors, so hand the renderer a match, as RiderShots does.
+                    var fillMode = RenderSettings.ambientMode; var fillProbe = RenderSettings.ambientProbe;
+                    float hall = v.name.StartsWith("world-lm-inside") ? HallLight.Measure(p) : 0f;
+                    if (hall > 0f)
+                    {
+                        Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall) * global::Style.StyleLook.SkyFill;
+                        Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall) * global::Style.StyleLook.SideFill;
+                        Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall) * global::Style.StyleLook.GroundFill;
+                        var sh = new SphericalHarmonicsL2();
+                        sh.AddAmbientLight(side);
+                        sh.AddDirectionalLight(Vector3.up, up - side, 0.5f);
+                        sh.AddDirectionalLight(Vector3.down, down - side, 0.5f);
+                        RenderSettings.ambientMode = AmbientMode.Custom;
+                        RenderSettings.ambientProbe = sh;
+                    }
+                    Debug.Log($"[World] {v.name}: hall light {hall:F2}");
                     try { Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900); }
-                    finally { Jobs.EditorTools.JobsBuild.Unbake(posed); }
+                    finally
+                    {
+                        Jobs.EditorTools.JobsBuild.Unbake(posed);
+                        RenderSettings.ambientMode = fillMode; RenderSettings.ambientProbe = fillProbe;
+                    }
                     QualitySettings.globalTextureMipmapLimit = keepLimit;
                     if (seaLook != null) seaLook.Apply(cam, false);
                     foreach (var t in near) WorldGrass.Clear(t);
