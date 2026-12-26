@@ -28,6 +28,7 @@ MATERIALS = dict(
     kit_trim=((0.05, 0.30, 0.42), 0.45, 0.0),
     kit_tank=((0.78, 0.56, 0.07), 0.55, 0.0),
     kit_steel=((0.62, 0.64, 0.66), 0.62, 0.85),
+    kit_suit=((0.022, 0.026, 0.034), 0.30, 0.0),
     kit_lead=((0.20, 0.21, 0.23), 0.35, 0.3),
 )
 MATS = {}
@@ -207,6 +208,7 @@ def tank(torso, top, waist, length):
     p.lathe((c.x + 0.012, c.y, zv + 0.022), (1, 0, 0), [(0, 0.010), (0.022, 0.010), (0.023, 0.021), (0.045, 0.020), (0.047, 0.0)], "kit_rubber", 14)
     p.lathe((c.x, c.y - 0.012, zv + 0.024), (0, -1, 0), [(0, 0.015), (0.012, 0.020), (0.034, 0.020), (0.038, 0.013), (0.038, 0)], "kit_steel", 18)
     port = Vector((c.x - 0.030, c.y - 0.032, zv + 0.022))
+    p.box((c.x, yb + 0.016, top - 0.36), (0.05, 0.006, 0.05), "kit_suit")     # a pad behind the tank; it also carries the wetsuit's material to the game
     p.lathe((c.x - 0.016, c.y - 0.032, zv + 0.022), (-1, 0, 0), [(0, 0.008), (0.016, 0.008), (0.016, 0)], "kit_steel", 10)
     # shoulder straps, laid over the shirt from the plate to the belt
     for s in (-1, 1):

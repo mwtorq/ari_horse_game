@@ -196,6 +196,81 @@
    "emission": 0.18
   },
   {
+   "name": "dive_brain",
+   "base": "Economy/Art/Textures/dive_brain_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_brain_nor.jpg",
+   "color": [
+    0.78,
+    0.66,
+    0.44
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.08
+  },
+  {
+   "name": "dive_brain_green",
+   "base": "Economy/Art/Textures/dive_brain_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_brain_nor.jpg",
+   "color": [
+    0.52,
+    0.64,
+    0.4
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.08
+  },
+  {
+   "name": "dive_sponge",
+   "base": "Economy/Art/Textures/dive_sponge_diff.jpg",
+   "normal": "Economy/Art/Textures/dive_sponge_nor.jpg",
+   "color": [
+    0.86,
+    0.5,
+    0.24
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "emission": 0.16
+  },
+  {
+   "name": "dive_fan",
+   "base": "Economy/Art/Textures/dive_redcoral_diff.jpg",
+   "normal": "",
+   "color": [
+    0.8,
+    0.42,
+    0.95
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "emission": 0.2
+  },
+  {
+   "name": "dive_grass",
+   "base": "Economy/Art/Textures/dive_weed_diff.jpg",
+   "normal": "",
+   "color": [
+    0.75,
+    0.82,
+    0.55
+   ],
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "emission": 0.04
+  },
+  {
    "name": "dive_kelp",
    "base": "Economy/Art/Textures/dive_weed_diff.jpg",
    "normal": "",

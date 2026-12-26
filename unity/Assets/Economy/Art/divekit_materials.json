@@ -91,6 +91,21 @@
    "emission": 0.0
   },
   {
+   "name": "kit_suit",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.022,
+    0.026,
+    0.034
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
    "name": "kit_lead",
    "base": "",
    "normal": "",

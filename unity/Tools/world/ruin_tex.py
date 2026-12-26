@@ -38,11 +38,11 @@ def main():
 
     grow = step(0.5 * big + 0.28 * mid + 0.34 * joint + 0.2 * fine, 0.56, 0.86)     # moss starts in the joints and spreads
     moss = np.stack([0.17 + 0.15 * fine, 0.22 + 0.17 * fine, 0.07 + 0.05 * fine], 2) * (0.6 + 0.8 * lum[..., None])
-    m = (c * 0.9) * (1 - 0.9 * grow[..., None]) + moss * 0.9 * grow[..., None]
+    m = (c * 1.06) * (1 - 0.9 * grow[..., None]) + moss * 1.12 * grow[..., None]
     Image.fromarray(np.uint8(np.clip(m, 0, 1) * 255)).save(os.path.join(TEX, "town_stone_moss_diff.jpg"), quality=88)
 
     damp = step(0.7 * big[::-1] + 0.3 * mid.T, 0.35, 0.8)[..., None]                # rain stains
-    s = c * (1 - damp * np.array([0.34, 0.31, 0.30]))
+    s = c * 1.08 * (1 - damp * np.array([0.17, 0.15, 0.14]))
     spots = step(0.55 * tile_noise(n, 60, 5) + 0.3 * mid + 0.15 * fine, 0.70, 0.78)[..., None] * step(big.T, 0.45, 0.8)[..., None]
     pale = np.array([0.66, 0.65, 0.52]) * (0.75 + 0.35 * fine[..., None])           # lichen
     s = s * (1 - 0.72 * spots) + pale * 0.72 * spots
