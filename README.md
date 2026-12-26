@@ -745,6 +745,7 @@ Use those only for testing a branch.
   - Buy seeds or half-grown starter plants and a watering can at the garden center, plant, and water once a day from the pump.
   - 61 kinds grow in it: 29 vegetables, 6 berries and melons, 11 herbs, 13 flowers, and oats and alfalfa for the horses.
   - Every kind has its own plants in the beds, with the tomatoes, pumpkins or blooms showing when it is ready to pick.
+  - Vines, bushes and flowers grow in thick with leaves down to the soil, and every bloom is bright in the sun.
   - Sweet corn stands on slim, jointed stalks with its ears in their husks, and sunflowers carry leaves from the soil to the bloom.
   - Each takes its own time, from two watered days for radishes to six for watermelons.
   - An empty bed's Plant button opens a page of picture cards with the seeds and starters in your bag.
