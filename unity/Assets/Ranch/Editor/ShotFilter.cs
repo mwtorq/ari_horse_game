@@ -26,6 +26,16 @@ namespace Ranch.EditorTools
             return false;
         }
 
+        /// <summary>True when any still whose name starts with <paramref name="prefix"/> may be wanted: "view-foot-" for
+        /// a build that asks only for "view-foot-stairs".</summary>
+        public static bool Any(string prefix)
+        {
+            if (Want(prefix)) return true;
+            foreach (var w in wanted)
+                if (w.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
         /// <summary>True when the build renders no stills at all.</summary>
         public static bool None
         {
