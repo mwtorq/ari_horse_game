@@ -53,7 +53,7 @@ namespace Economy.EditorTools
                 if (!AssetDatabase.IsValidFolder(Gen + "/" + sub)) AssetDatabase.CreateFolder(Gen, sub);
             foreach (var m in JsonUtility.FromJson<MatFile>(File.ReadAllText(Path.GetFullPath(Art + "/materials.json"))).materials)
                 Mats[m.name] = MakeMaterial(m);
-            foreach (string more in new[] { "/dive_materials.json", "/divekit_materials.json", "/wreck_materials.json" })      // finds on the sea bed (B1524) and in the Sunken Ship (B1536)
+            foreach (string more in new[] { "/stone_materials.json", "/dive_materials.json", "/divekit_materials.json", "/wreck_materials.json" })      // copper and quarry stone (B1682, B1691), finds on the sea bed (B1524) and in the Sunken Ship (B1536)
                 if (File.Exists(Path.GetFullPath(Art + more)))
                     foreach (var m in JsonUtility.FromJson<MatFile>(File.ReadAllText(Path.GetFullPath(Art + more))).materials)
                         Mats[m.name] = MakeMaterial(m);
@@ -457,7 +457,51 @@ namespace Economy.EditorTools
                 placed += got;
                 if (got < a.n) Debug.LogWarning($"[Economy] only {got} of {a.n} {a.item} spots fit near ({a.x}, {a.z})");
             }
+            placed += PlaceStones(holder);
             Debug.Log($"[Economy] gather spots placed: {placed}");
+        }
+
+        /// <summary>Copper in Copper Pond (B1691) and the Old Quarry's stone (B1682). Their ids start at 8000 so they never
+        /// move the ids of the areas above, or each other's, whatever is added later.</summary>
+        static int PlaceStones(Transform holder)
+        {
+            // (item, model, center, half size, inner share kept clear, count, shown at once (0 = all), first id, ground heights)
+            var beds = new (string item, string model, Vector2 at, Vector2 half, float inner, int n, int roams, int first, float low, float high)[]
+            {
+                ("copper", "GatherCopper", new Vector2(1993f, 385f), new Vector2(62f, 44f), 0.55f, 28, 7, 8000, 20.95f, 22.9f),      // water at 21.7 m: knee deep at most
+                ("granite", "GatherGranite", new Vector2(1700f, 3710f), new Vector2(47f, 47f), 0.15f, 7, 0, 8100, -999f, 999f),
+                ("limestone", "GatherLimestone", new Vector2(1700f, 3710f), new Vector2(47f, 47f), 0.15f, 7, 0, 8120, -999f, 999f),
+                ("slate", "GatherSlate", new Vector2(1700f, 3710f), new Vector2(47f, 47f), 0.15f, 6, 0, 8140, -999f, 999f),
+                ("flint", "GatherFlint", new Vector2(1700f, 3710f), new Vector2(47f, 47f), 0.15f, 8, 0, 8160, -999f, 999f),
+            };
+            int placed = 0;
+            var taken = new List<Vector2>();
+            foreach (var b in beds)
+            {
+                var rng = new System.Random(b.first);
+                int got = 0;
+                for (int tries = 0; tries < b.n * 120 && got < b.n; tries++)
+                {
+                    double ang = rng.NextDouble() * Math.PI * 2;
+                    float share = Mathf.Sqrt(Mathf.Lerp(b.inner * b.inner, 1f, (float)rng.NextDouble()));
+                    float yaw = (float)(rng.NextDouble() * 360.0);
+                    var p = b.at + new Vector2((float)Math.Cos(ang) * b.half.x, (float)Math.Sin(ang) * b.half.y) * share;
+                    if (TerrainAt(p.x, p.y) == null || Slope(p.x, p.y) > 24f) continue;
+                    float y = Ground(p.x, p.y);
+                    if (y < b.low || y > b.high || taken.Exists(q => (q - p).sqrMagnitude < 9f) || !Clear(p.x, p.y, y)) continue;
+                    var go = Place(b.model, new Vector3(p.x, y - 0.02f, p.y), yaw, holder, $"Gather {b.item} {b.first + got}");
+                    var spot = go.AddComponent<GatherSpot>();
+                    spot.item = b.item;
+                    spot.id = b.first + got;
+                    spot.roams = b.roams;
+                    ClearDetail(go.transform, 0.5f, 0.5f);
+                    taken.Add(p);
+                    got++;
+                }
+                placed += got;
+                if (got < b.n) Debug.LogWarning($"[Economy] only {got} of {b.n} {b.item} spots fit near ({b.at.x}, {b.at.y})");
+            }
+            return placed;
         }
 
         // ------------------------------------------------------------------ practice jumps (B420)

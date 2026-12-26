@@ -383,30 +383,47 @@ namespace World.EditorTools
                 if (count < 2) continue;
                 var v = new List<Vector3>();
                 var uv = new List<Vector2>();
+                var uv2 = new List<Vector2>();
                 var tri = new List<int>();
+                // A brook or river runs downhill along its strip; a pond, the lake and the canal lie still.
+                float along = 0f;
+                bool flows = count > 60 && f[1] - f[(count - 1) * 4 + 1] > 0.5f;
                 for (int i = 0; i < count; i++)
                 {
                     var c = new Vector3(f[i * 4], f[i * 4 + 1] + 0.03f, f[i * 4 + 2]);
                     float w = f[i * 4 + 3] + 0.6f;
+                    if (i > 0) along += new Vector2(c.x - f[i * 4 - 4], c.z - f[i * 4 - 2]).magnitude;
                     pts.Add(new Vector4(c.x, f[i * 4 + 1], c.z, f[i * 4 + 3]));
                     int a = Mathf.Max(0, i - 1), b = Mathf.Min(count - 1, i + 1);
                     var d = new Vector3(f[b * 4] - f[a * 4], 0f, f[b * 4 + 2] - f[a * 4 + 2]).normalized;
                     var side = new Vector3(-d.z, 0f, d.x);
-                    // three across: bank, middle, bank; the middle carries the depth (B1202), the banks none
+                    // The strip carries its depth (B1202): deepest in the middle, none at the waterline. The waterline is
+                    // where the ground really comes up through the water, so nine points across read the ground under
+                    // them (B1686): the strip runs on into the banks, and with a plain bank-middle-bank depth its
+                    // straight cut edges showed on the grass.
                     float mid = Mathf.Clamp(0.35f + 0.08f * f[i * 4 + 3], 0.6f, 1.6f);
-                    v.Add(c - side * w); uv.Add(new Vector2(0f, 0f));
-                    v.Add(c); uv.Add(new Vector2(mid, 0f));
-                    v.Add(c + side * w); uv.Add(new Vector2(0f, 0f));
-                    if (i > 0)
+                    const int Across = 9;
+                    for (int a1 = 0; a1 < Across; a1++)
                     {
-                        int k = 3 * i, p = k - 3;
-                        tri.AddRange(new[] { p, p + 1, k, k, p + 1, k + 1, p + 1, p + 2, k + 1, k + 1, p + 2, k + 2 });
+                        float o = a1 * 2f / (Across - 1) - 1f;
+                        var q = c + side * (w * o);
+                        float deep = c.y - WorldBuilder.GroundAt(q.x, q.z);
+                        v.Add(q);
+                        uv.Add(new Vector2(mid * Mathf.Clamp(deep / 0.4f, 0f, 1f) * (1f - 0.35f * o * o), flows ? 1f + along : 0f));
+                        uv2.Add(new Vector2(w * o, 0f));
                     }
+                    if (i > 0)
+                        for (int a1 = 0; a1 < Across - 1; a1++)
+                        {
+                            int k = Across * i + a1, p = k - Across;
+                            tri.AddRange(new[] { p, p + 1, k, k, p + 1, k + 1 });
+                        }
                 }
                 var mesh = new Mesh { name = "River" + n };
                 if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.SetVertices(v);
                 mesh.SetUVs(0, uv);
+                mesh.SetUVs(1, uv2);
                 mesh.SetTriangles(tri, 0);
                 mesh.RecalculateNormals();
                 var nrm = new Vector3[v.Count];

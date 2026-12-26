@@ -73,7 +73,8 @@ def chapel(G):
     y0, y1 = -L / 2, L / 2
     # footing and floor
     m.box("t_stone", (0, 0, F / 2 - 0.05), (W + 0.3, L + 0.3, F + 0.1))
-    solid("t_wood", (0, 0, F - 0.03), (W - 2 * T, L - 2 * T, 0.06))
+    # the boards lie 3 cm over the stone: level with it they flickered (user, Dec 26: "red flickering on ground"; B1684)
+    solid("t_wood", (0, 0, F), (W - 2 * T, L - 2 * T, 0.06))
     cols.append((0, 0, F / 2, W, L, F))
     # side walls (white lap siding) with four pointed windows each
     zw = (F + EH) / 2
@@ -113,7 +114,9 @@ def chapel(G):
     ty0 = y0 - TD                                                                         # tower front face
     tcy = y0 - TD / 2
     m.box("t_stone", (0, tcy, F / 2 - 0.05), (TW + 0.3, TD + 0.3, F + 0.1))
-    solid("t_wood", (0, tcy, F - 0.03), (TW - 2 * T, TD, 0.06), col=False)
+    solid("t_wood", (0, tcy + T / 2, F), (TW - 2 * T, TD - T, 0.06))
+    for cy in (ty0 + T / 2, y0 + T / 2):                              # a sill in each doorway
+        solid("t_wood_old", (0, cy, F), (DW, T, 0.064))
     cols.append((0, tcy, F / 2, TW, TD, F))
     for sx in (-1, 1):
         solid("t_siding", (sx * (TW / 2 - T / 2), tcy, (F + TH) / 2), (T, TD, TH - F))
@@ -170,7 +173,7 @@ def chapel(G):
             for ex in (-1.22, 1.22):
                 m.box("t_wood", (px + ex, py + 0.05, F + 0.42), (0.06, 0.55, 0.84))     # pew ends
             cols.append((px, py + 0.05, F + 0.42, 2.56, 0.56, 0.84))
-    m.box("t_red", (0, -0.6, F + 0.005), (1.1, 10.4, 0.012))                              # aisle runner
+    m.box("t_red", (0, -1.05, F + 0.045), (1.1, 10.3, 0.04))                              # aisle runner, clear of the boards
     CH = 0.36
     solid("t_wood", (0, 5.45, F + CH / 2), (W - 2 * T, 2.6, CH))                           # chancel step
     m.box("t_trim", (0, 4.15, F + CH / 2), (W - 2 * T, 0.04, CH))
@@ -188,8 +191,10 @@ def chapel(G):
         m.box("t_iron", (0, ly, EH - 0.75), (0.02, 0.02, 1.5))
         m.cyl("t_iron", (0, ly, EH - 1.75), 0.3, 0.26, sides=12, r1=0.12)
         m.cyl("lamp_bulb", (0, ly, EH - 1.78), 0.26, 0.03, sides=12)
-    m.box("t_wood_old", (0, -6.2, F + 0.45), (1.0, 0.35, 0.9))                             # a hymn-book table by the door
-    cols.append((0, -6.2, F + 0.45, 1.0, 0.35, 0.9))
+    # a hymn-book table against the front wall, out of the way: it stood across the doorway (B1684)
+    solid("t_wood_old", (2.3, -6.55, F + 0.45), (1.2, 0.36, 0.9))
+    for k in range(5):
+        m.box("t_red" if k % 2 else "t_wood", (1.95 + 0.17 * k, -6.55, F + 0.915), (0.13, 0.19, 0.035 + 0.02 * (k % 3)))
     # a lamp over the door outside
     m.cyl("t_iron", (0, ty0 - 0.25, F + DH + 0.75), 0.12, 0.3, sides=8, r1=0.08)
     m.cyl("lamp_bulb", (0, ty0 - 0.25, F + DH + 0.72), 0.08, 0.04, sides=8)

@@ -28,6 +28,8 @@ namespace Economy
         public int regrow;
         [Tooltip("How far over it the sparkle shows, in meters.")]
         public float glint = 0.45f;
+        [Tooltip("How many spots of this kind show at once, at random places that change each game day; 0 shows them all (Copper Pond, B1691).")]
+        public int roams;
         [Tooltip("Shown while this is picked, such as the empty chest.")]
         public GameObject after;
 
