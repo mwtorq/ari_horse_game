@@ -15297,6 +15297,65 @@ def obs_deck(m, z):
         seats_along(bx - c * 0.85, by + s_ * 0.85, bx + c * 0.85, by - s_ * 0.85, z + 0.49, s_, c, 0.42, 0.46, back=False)
 
 
+OBS_EXHIBIT = 94.0               # the floor of the exhibit half way up; WorldBuilder.ObsExhibit in WorldExhibitBuilder.cs says the same
+
+
+def stair_door(m, r, deg, z, sign):
+    """A paneled door in a round wall of radius r, facing out at a bearing, with a sign over it."""
+    a = math.radians(deg)
+    s_, c = math.sin(a), math.cos(a)
+    def box(mat, u, out, h, size):
+        m.box(mat, (s_ * (r + out) + c * u, c * (r + out) - s_ * u, z + h), size, rot=(0, 0, -a))
+    box("t_trim", 0, 0.0, 1.16, (1.34, 0.16, 2.32))
+    box("t_wood", 0, 0.05, 1.08, (1.04, 0.1, 2.12))
+    for h, tall in ((0.62, 0.8), (1.58, 0.8)):
+        for u in (-0.24, 0.24):
+            box("t_wood_old", u, 0.105, h, (0.36, 0.02, tall))
+    box("t_steel", 0, 0.12, 1.06, (0.98, 0.04, 0.06))
+    box("g_black", 0, 0.06, 2.52, (0.16 + 0.12 * len(sign), 0.05, 0.28))
+    text(m, sign, s_ * (r + 0.095), c * (r + 0.095), z + 2.52, 0.14, "g_gold", depth=0.012, yaw=math.pi - a)
+
+
+def obs_exhibit(m, z):
+    """The exhibit floor inside the Observation Tower (B1717, "create a middle floor on the Observation Tower that explains
+    how this game was made"): the stone room itself, between z - 0.6 and z + 5, with a tall window in every other bay.
+    What stands in it is LmTowerExhibit (build_exhibit.py), which World.WorldExhibit loads when you come."""
+    n, R0, R1 = 28, 11.5, 12.2 * math.cos(math.pi / 28)
+    lo, hi, sill, head, wide = z - 0.6, z + 5.0, z + 0.7, z + 3.6, 1.8
+    side = 2 * R1 * math.tan(math.pi / n)
+    m.cyl("t_plaster", (0, 0, lo), R0 + 0.1, z - lo, sides=n)
+    m.cyl("t_hall_ceiling", (0, 0, z + 4.4), R0 + 0.1, 0.14, sides=n)
+    for k in range(n):
+        a = 2 * math.pi * (k + 0.5) / n
+        def box(mat, u, r0, r1, w, z0, z1):
+            r = (r0 + r1) / 2
+            m.box(mat, (math.sin(a) * r + math.cos(a) * u, math.cos(a) * r - math.sin(a) * u, (z0 + z1) / 2), (w, r1 - r0, z1 - z0), rot=(0, 0, -a))
+        if k % 2 == 0:
+            box("t_ashlar", 0, R0, R1, side, lo, hi)
+            continue
+        box("t_ashlar", 0, R0, R1, side, lo, sill)
+        box("t_ashlar", 0, R0, R1, side, head, hi)
+        for sx in (-1, 1):
+            box("t_ashlar", sx * (wide / 2 + (side - wide) / 4), R0, R1, (side - wide) / 2, sill, head)
+            box("t_steel", sx * (wide / 2 - 0.03), R0 + 0.22, R0 + 0.32, 0.06, sill, head)
+        box("t_viewglass", 0, R0 + 0.25, R0 + 0.29, wide, sill, head)
+        box("t_steel", 0, R0 + 0.22, R0 + 0.32, 0.05, sill, head)
+        for h in (sill + 0.03, sill + 2.1, head - 0.03):
+            box("t_steel", 0, R0 + 0.23, R0 + 0.31, wide, h - 0.03, h + 0.03)
+        box("t_trim", 0, R0 - 0.06, R0 + 0.24, wide + 0.02, sill - 0.05, sill + 0.03)        # the sill you lean on
+        box("t_trim", 0, R1 - 0.1, R1 + 0.16, wide + 0.02, sill - 0.3, sill)
+        box("t_trim", 0, R1 - 0.1, R1 + 0.16, wide + 0.02, head, head + 0.3)
+    m.cyl("t_trim", (0, 0, lo - 0.2), 12.42, 0.4, sides=n)                 # a molded band under and over the floor marks it outside
+    m.cyl("t_trim", (0, 0, hi - 0.2), 12.42, 0.4, sides=n)
+    m.cyl("t_plaster", (0, 0, z), 2.6, 4.4, sides=20)                      # the shaft
+    m.box("t_plaster", (0, -2.1, z + 1.6), (2.6, 1.6, 3.2))
+    m.box("t_trim", (0, -2.1, z + 3.26), (2.8, 1.8, 0.12))
+    lifts(m, 0, -2.9, z, n=1, face=-1, frame="g_gold", door="t_steel")
+    m.box("g_black", (0, -2.93, z + 2.98), (1.5, 0.05, 0.34))
+    text(m, "ELEVATOR", 0, -2.965, z + 2.98, 0.19, "g_gold", depth=0.02)
+    stair_door(m, 2.58, 0, z, "STAIRS")
+
+
 @landmark("LmObsTower", "Observation Tower")
 def lm_obstower_in(m):
     # B1542 ("TV tower looks the same as the observation tower", "Neither should look like Seattle Space Needle"):
@@ -15331,7 +15390,9 @@ def lm_obstower_in(m):
     top = OBS_DECK
     steps = ((10.1, 66.0, 13.4), (66.0, 122.0, 12.2), (122.0, 172.0, 11.1), (172.0, top - 5.4, 10.0))
     for i, (z0, z1, r) in enumerate(steps):
-        m.cyl("t_ashlar", (0, 0, z0), r, z1 - z0, sides=28)
+        spans = [(z0, z1)] if i != 1 else [(z0, OBS_EXHIBIT - 0.6), (OBS_EXHIBIT + 5.0, z1)]       # the exhibit's floor is hollow (B1717)
+        for a0, a1 in spans:
+            m.cyl("t_ashlar", (0, 0, a0), r, a1 - a0, sides=28)
         w = r / 10.3
         for k in range(28):                                                # ribs, with windows in every other bay
             a = 2 * math.pi * k / 28
@@ -15339,7 +15400,7 @@ def lm_obstower_in(m):
             if k % 2:
                 u = 2 * math.pi * (k + 0.5) / 28
                 mid, lo, hi = (z0 + z1) / 2, z0 + 3.2, z1 - 3.4
-                for w0, w1 in ((lo, mid - 1.4), (mid + 1.4, hi)):
+                for w0, w1 in ((lo, mid - 1.4), (mid + 1.4, hi)) if i != 1 else ((lo, OBS_EXHIBIT - 2.5), (OBS_EXHIBIT + 6.5, hi)):
                     m.box("c_fac_glass", (math.sin(u) * (r - 0.1), math.cos(u) * (r - 0.1), (w0 + w1) / 2), (0.95 * w, 0.2, w1 - w0), rot=(0, 0, -u))
                     m.box("t_trim", (math.sin(u) * (r - 0.05), math.cos(u) * (r - 0.05), w0 - 0.2), (1.3 * w, 0.4, 0.4), rot=(0, 0, -u))
                     m.box("t_trim", (math.sin(u) * (r - 0.05), math.cos(u) * (r - 0.05), w1 + 0.2), (1.3 * w, 0.4, 0.4), rot=(0, 0, -u))
@@ -15348,6 +15409,7 @@ def lm_obstower_in(m):
             m.cyl("t_ashlar", (0, 0, z1 - 0.5), r + 0.45, 1.5, sides=28, r1=r - 0.9)
     m.cyl("t_trim", (0, 0, top - 5.4), 10.75, 0.7, sides=28)
     m.cyl("t_ashlar", (0, 0, top - 4.7), 10.2, 4.7, sides=28, r1=11.0)
+    obs_exhibit(m, OBS_EXHIBIT)
     obs_deck(m, top)
     # the crown over the deck, in steps, with a stone lantern and a flag
     m.cyl("t_ashlar", (0, 0, top + 5), 11.3, 1.5, sides=28)
@@ -15395,8 +15457,9 @@ def lm_obstower_in(m):
         a = math.pi * (0.15 + 0.7 * k / 5)
         m.box("t_wood_old", (math.cos(a) * 4.24, math.sin(a) * 4.24, 3.0), (1.1, 0.02, 0.8), rot=(0, 0, a + math.pi / 2))
         photo(m, (math.cos(a) * 4.26, math.sin(a) * 4.26, 3.0), 1.0, 0.03, 0.7, (8, 9, 2, 10, 3, 11)[k], rot=(0, 0, a + math.pi / 2))
-    m.box("g_black", (0, -4.2, 4.8), (2.6, 0.05, 0.5))
-    text(m, "TO THE TOP", 0, -4.25, 4.8, 0.24, "g_gold", depth=0.02)
+    m.box("g_black", (0, -4.2, 4.8), (3.4, 0.05, 0.5))
+    text(m, "EXHIBIT AND DECK", 0, -4.25, 4.8, 0.24, "g_gold", depth=0.02)
+    stair_door(m, 4.17, 125, 1.2, "STAIRS TO THE EXHIBIT")
     for x in (-2.6, 2.6):
         plant(m, x, -6.4, 1.2, 1.1)
     LAMPS["LmObsTower"] = [(0, -5.5, 4.0), (0, 5.5, 4.0)]

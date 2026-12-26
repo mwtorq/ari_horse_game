@@ -21,6 +21,10 @@ namespace World
         /// <summary>Where the lift lets you out (feet), which way you then look, and its doors in the ticket hall.</summary>
         public Vector3 deckSpot, hallSpot, hallDoor;
         public float deckYaw, hallYaw;
+        /// <summary>The exhibit floor half way up (B1717): its middle, where the elevator lets out and which way you then
+        /// look, the elevator's doors, and the stairs between it and the ticket hall (where they let out, and which way).</summary>
+        public Vector3 exhibit, exhibitSpot, exhibitDoor, exhibitStairs, hallStairs;
+        public float exhibitYaw, exhibitStairsYaw, hallStairsYaw, exhibitRadius = 11.5f;
         /// <summary>The tower's middle at the height of the deck floor, and the deck's radius.</summary>
         public Vector3 deck;
         public float deckRadius = 11f;
@@ -28,14 +32,19 @@ namespace World
         public const float FarClip = 22000f;
         const float HazeFrom = 700f, HazeTo = 13000f;
         const string Asset = "WorldVista/Vista";
-        const float DoorReach = 3f;
+        const float DoorReach = 3f, StairReach = 1.7f;
+
+        /// <summary>The elevator's stops.</summary>
+        public const int None = -1, Hall = 0, Exhibit = 1, Deck = 2;
+        static readonly string[] StopNames = { "Elevator: ticket hall", "Elevator: exhibit floor", "Elevator: observation deck" };
 
         RanchPlayer player;
         float findAt, lookAt, stripAt, fade;
         float airStart, airEnd;                 // the usual haze
         bool riding, loading;
-        Rect button;
-        bool buttonShown;
+        readonly Rect[] buttons = new Rect[2];
+        int buttonsShown;
+        WorldExhibit show;
         GUIStyle style;
 
         // the far world while it is up
@@ -59,6 +68,8 @@ namespace World
             airEnd = RenderSettings.fogEndDistance;
         }
 
+        void Start() { show = GetComponent<WorldExhibit>(); }
+
         void OnEnable() { RanchPlayer.ExtraOver += Over; }
         void OnDisable()
         {
@@ -69,13 +80,24 @@ namespace World
             if (Up) { Hide(); ResetAir(); }
         }
 
-        bool Over(Vector2 gui) => buttonShown && button.Contains(gui);
+        bool Over(Vector2 gui) => (buttonsShown > 0 && buttons[0].Contains(gui)) || (buttonsShown > 1 && buttons[1].Contains(gui));
 
         bool OnDeck(Vector3 p)
         {
             float dx = p.x - deck.x, dz = p.z - deck.z;
             return dx * dx + dz * dz < (deckRadius + 1f) * (deckRadius + 1f) && p.y > deck.y - 1.5f && p.y < deck.y + 5f;
         }
+
+        /// <summary>On the exhibit floor (B1717), inside its walls.</summary>
+        public bool InExhibit(Vector3 p)
+        {
+            float dx = p.x - exhibit.x, dz = p.z - exhibit.z;
+            return exhibit.y > 0f && dx * dx + dz * dz < (exhibitRadius + 0.8f) * (exhibitRadius + 0.8f) && p.y > exhibit.y - 1.5f && p.y < exhibit.y + 5f;
+        }
+
+        /// <summary>Whether someone here (feet) sees the far world: it is loaded there and let go anywhere else.
+        /// The exhibit floor has it in its tall windows (B1717).</summary>
+        bool FarViewFrom(Vector3 p) => OnDeck(p) || InExhibit(p);
 
         /// <summary>In the air beside or under the deck: the glass keeps everyone in, and this catches whatever gets by it.</summary>
         bool OffTheEdge(Vector3 p)
@@ -94,10 +116,10 @@ namespace World
                 if (player == null) return;
             }
             // However you got there or left (the lift, a loaded game, map travel), the far world goes with the deck.
-            bool on = player.Mount == null && OnDeck(player.transform.position);
+            bool on = player.Mount == null && FarViewFrom(player.transform.position);
             if (!on && Up && !riding && OffTheEdge(player.transform.position))       // nobody falls from up here (B1590)
             {
-                Carry(true);
+                Carry(Deck);
                 on = true;
             }
             if (on && !Up && !loading) StartCoroutine(Load());
@@ -119,34 +141,47 @@ namespace World
         }
 
         // ------------------------------------------------------------------ the lift
-        /// <summary>What the lift's button offers someone standing here: 1 up, -1 down, 0 no button. The build's lift
-        /// check (WorldLiftCheck) asks the same, and rides with the same <see cref="SetDown"/>.</summary>
-        public int LiftAt(Vector3 feet) => (feet - hallDoor).sqrMagnitude < DoorReach * DoorReach ? 1 : OnDeck(feet) ? -1 : 0;
+        /// <summary>Which floor's elevator someone standing here can call: in front of its doors in the ticket hall and on
+        /// the exhibit floor, anywhere on the deck. Its buttons go to the other two floors (B1717; user, Dec 26, 2026: "when
+        /// taking the elevator, you choose if you want to go to the exhibit floor or the observation deck"). The build's
+        /// lift check (WorldLiftCheck) asks the same, and rides with the same <see cref="SetDown"/>.</summary>
+        public int LiftAt(Vector3 feet) => (feet - hallDoor).sqrMagnitude < DoorReach * DoorReach ? Hall
+            : InExhibit(feet) && (feet - exhibitDoor).sqrMagnitude < DoorReach * DoorReach ? Exhibit : OnDeck(feet) ? Deck : None;
 
-        /// <summary>Stands a body where the lift lets out, at the top or in the ticket hall.</summary>
-        public void SetDown(Transform who, CharacterController body, bool up)
+        /// <summary>Which floor's stair door someone stands at: the ticket hall's, the exhibit's, or none.</summary>
+        public int StairsAt(Vector3 feet) => (feet - hallStairs).sqrMagnitude < StairReach * StairReach ? Hall
+            : InExhibit(feet) && (feet - exhibitStairs).sqrMagnitude < StairReach * StairReach ? Exhibit : None;
+
+        /// <summary>Where the elevator, or the stairs, let out on a floor.</summary>
+        public Vector3 SpotOn(int floor, bool stairs = false) => floor == Deck ? deckSpot : floor == Exhibit ? (stairs ? exhibitStairs : exhibitSpot) : stairs ? hallStairs : hallSpot;
+        float YawOn(int floor, bool stairs) => floor == Deck ? deckYaw : floor == Exhibit ? (stairs ? exhibitStairsYaw : exhibitYaw) : stairs ? hallStairsYaw : hallYaw;
+
+        /// <summary>Stands a body where the elevator or the stairs let out on a floor.</summary>
+        public void SetDown(Transform who, CharacterController body, int floor, bool stairs = false)
         {
             if (body != null) body.enabled = false;             // a CharacterController ignores position changes while on
-            who.SetPositionAndRotation((up ? deckSpot : hallSpot) + Vector3.up * 0.05f, Quaternion.Euler(0f, up ? deckYaw : hallYaw, 0f));
+            who.SetPositionAndRotation(SpotOn(floor, stairs) + Vector3.up * 0.05f, Quaternion.Euler(0f, YawOn(floor, stairs), 0f));
             if (body != null) body.enabled = true;
             Physics.SyncTransforms();
         }
 
         void OnGUI()
         {
-            buttonShown = false;
+            buttonsShown = 0;
             if (player == null) return;
-            int way = player.Mount == null ? LiftAt(player.transform.position) : 0;
-            bool up = way > 0, down = way < 0;
-            if ((up || down) && !riding && !WorldPanels.AnyOpen)
+            if (player.Mount == null && !riding && !WorldPanels.AnyOpen)
             {
-                if (style == null) style = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
-                string label = up ? "Take the elevator to the top" : "Take the elevator down";
-                button = WorldPanels.EveningButton(0, label, style);
-                buttonShown = true;
-                GUI.color = new Color(1f, 1f, 1f, 0.92f);
-                if (RanchHud.Button(button, label, style)) StartCoroutine(Ride(up));
-                GUI.color = Color.white;
+                Vector3 feet = player.transform.position;
+                int at = LiftAt(feet), stairs = at == None ? StairsAt(feet) : None;
+                if (at != None)
+                {
+                    // the higher of the two floors on top, as on an elevator's own panel
+                    int low = at == Hall ? Exhibit : Hall, high = at == Deck ? Exhibit : Deck;
+                    if (Offer(StopNames[low])) StartCoroutine(Ride(low, false));
+                    else if (Offer(StopNames[high])) StartCoroutine(Ride(high, false));
+                }
+                else if (stairs != None && Offer(stairs == Hall ? "Stairs up to the exhibit" : "Stairs down to the hall"))
+                    StartCoroutine(Ride(stairs == Hall ? Exhibit : Hall, true));
             }
             if (fade > 0.001f)
             {
@@ -157,19 +192,30 @@ namespace World
             }
         }
 
-        IEnumerator Ride(bool up)
+        bool Offer(string label)
+        {
+            if (style == null) style = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            int row = buttonsShown++;
+            buttons[row] = WorldPanels.EveningButton(row, label, style);
+            GUI.color = new Color(1f, 1f, 1f, 0.92f);
+            bool hit = RanchHud.Button(buttons[row], label, style);
+            GUI.color = Color.white;
+            return hit;
+        }
+
+        IEnumerator Ride(int floor, bool stairs)
         {
             riding = true;
             for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.6f) { fade = t; yield return null; }
             fade = 1f;
-            Carry(up);
-            if (up)
+            Carry(floor, stairs);
+            if (floor != Hall)
             {
                 // the far world is in before the doors open; a slow device opens them anyway after a few seconds
                 float until = Time.unscaledTime + 6f;
                 yield return null;
                 if (!Up && !loading) StartCoroutine(Load());
-                while (!Up && Time.unscaledTime < until) yield return null;
+                while ((!Up || (floor == Exhibit && show != null && !show.Ready)) && Time.unscaledTime < until) yield return null;
             }
             else if (Up) { Hide(); ResetAir(); }
             yield return new WaitForSecondsRealtime(0.5f);
@@ -178,11 +224,11 @@ namespace World
             fade = 0f;
         }
 
-        void Carry(bool up)
+        void Carry(int floor, bool stairs = false)
         {
-            SetDown(player.transform, player.GetComponent<CharacterController>(), up);
-            player.SetSafeSpot(up ? deckSpot : hallSpot);        // the drop is more than the safety net allows (see WorldPortal)
-            player.FaceArrival(up ? deckYaw : hallYaw);
+            SetDown(player.transform, player.GetComponent<CharacterController>(), floor, stairs);
+            player.SetSafeSpot(SpotOn(floor, stairs));           // the drop is more than the safety net allows (see WorldPortal)
+            player.FaceArrival(YawOn(floor, stairs));
         }
 
         // ------------------------------------------------------------------ the far world
@@ -192,7 +238,7 @@ namespace World
             var ask = Resources.LoadAsync<WorldVistaData>(Asset);
             yield return ask;
             loading = false;
-            if (player != null && OnDeck(player.transform.position)) Show(ask.asset as WorldVistaData, Camera.main, RanchMemory.PlaceReach);
+            if (player != null && FarViewFrom(player.transform.position)) Show(ask.asset as WorldVistaData, Camera.main, RanchMemory.PlaceReach);
         }
 
         /// <summary>The build's stills: the far world at once, for this camera, with buildings drawn out to a distance.</summary>

@@ -206,6 +206,8 @@ namespace World.EditorTools
             TryShot(() => WinterPondShots(shots));
             Reopen();
             TryShot(() => TowerShots(shots));
+            Reopen();
+            TryShot(() => ExhibitShots(shots));
         }
 
         /// <summary>The world stills, once the scene is saved at <paramref name="scenePath"/>. Leaves that scene
