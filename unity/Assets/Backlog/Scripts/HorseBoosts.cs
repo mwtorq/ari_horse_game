@@ -38,6 +38,7 @@ namespace Backlog
         static string Care(RanchHorse h, bool act)
         {
             if (h == null || !h.Tamed || h.Needs == null) return null;
+            if (Breeding.IsYoung(h)) return Breeding.FoalCare(h, act);           // a young foal's own care comes first (B1514)
             int feed = RanchWallet.Count(SweetFeed), water = RanchWallet.Count(Electrolytes);
             if (feed + water == 0) return null;
             // Whichever the horse needs more; sweet feed when it needs neither.

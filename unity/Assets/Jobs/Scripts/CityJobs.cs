@@ -66,7 +66,7 @@ namespace Jobs
         static readonly Place Monument = new Place("Liberty Monument", 3820f, 3376f, 0f);
         static readonly Place Theater = new Place("Grand Theater", 3598f, 3302f, 0f);
         static readonly Place Canal = new Place("Canal Bridge", 3080f, 3302f, 0f);
-        static readonly Place Lantern = new Place("Lantern Street", 3006f, 3376f, 0f);
+        static readonly Place Lantern = new Place("Lantern District", 3006f, 3376f, 0f);
         static readonly Place Museum = new Place("City Museum", 3820f, 3546f, 180f);
         static readonly Place Carousel = new Place("Carousel Plaza", 3598f, 3774f, 180f);
         static readonly Place Station = new Place("Union Station", 3894f, 3154f, 0f);
@@ -162,7 +162,7 @@ namespace Jobs
                 blurb = "Lead tourists around the city on horseback and teach them about its buildings.",
                 steps = new[] {
                     new Step("Lead the tour to the Canal Bridge", Canal, "\"The Canal Bridge is the city's oldest crossing. Barges once brought hay under it for ten thousand working horses.\""),
-                    new Step("Lead the tour to Lantern Street", Lantern, "\"Lantern Street's gate was a gift from the city's first traders. Its lanterns are lit every evening.\""),
+                    new Step("Lead the tour to the Lantern District", Lantern, "\"The Lantern District was built by the city's first traders. Every paper lantern over the lane is made in the shop by the gate.\""),
                     new Step("Lead the tour to the Grand Theater", Theater, "\"The Grand Theater has staged horse shows since it opened. Its stage floor is built to carry them.\""),
                     new Step("Lead the tour to St. Mary's Cathedral", Cathedral, "\"St. Mary's bells rang to call the horse-drawn fire wagons. The old hitching rings are still in the wall.\""),
                     new Step("Lead the tour to the Liberty Monument", Monument, "\"The Liberty Monument marks where the old post road entered the city. Riders changed horses here.\""),
@@ -197,7 +197,7 @@ namespace Jobs
                     new Step("Walk him out and check he's sound", "Finn: \"Even on all four. He's good for another six weeks.\"") { act = "Walk him out", o = 2.3f, s = -4f } } },
             new Job { id = "police", title = "Mounted police officer", at = Police, level = 10, pay = 120, xp = 10, riding = true, open = 8f, close = 20f, hours = 3f,
                 blurb = "Ride around the city as a police officer, keeping its streets safe.",
-                steps = new[] { new Step("Patrol past Market Hall", MarketHall), new Step("Patrol past the Canal Bridge", Canal), new Step("Patrol Lantern Street", Lantern),
+                steps = new[] { new Step("Patrol past Market Hall", MarketHall), new Step("Patrol past the Canal Bridge", Canal), new Step("Patrol the Lantern District", Lantern),
                     new Step("Patrol past the Courthouse", Courthouse), new Step("Patrol past the Grand Theater", Theater), new Step("Patrol past the City Bank", Bank),
                     new Step("Report back at the station", Police) { act = "Report to Rivera" } } },
         };
@@ -218,7 +218,7 @@ namespace Jobs
                 "The picnickers offer you a sandwich. All safe.", "You drag the branch into the trees. Bridle path clear.", "Dale: \"Quiet day. Just how we like it.\"" } },
             { "instructor", new[] { "The beginners follow in a neat line.", "\"Oh, I get it now!\"", "A clean halt. The rider grins.",
                 "Over the poles, every one.", "\"Can I try that next week?\"" } },
-            { "police", new[] { "A tourist asks for a photo with your horse.", "Traffic flows again at the bridge.", "Lantern Street is calm.",
+            { "police", new[] { "A tourist asks for a photo with your horse.", "Traffic flows again at the bridge.", "The Lantern District is calm.",
                 "A lost wallet handed in.", "All clear by the theater.", "Bank doors checked. All secure.", "Rivera: \"Good patrol, officer.\"" } },
         };
 

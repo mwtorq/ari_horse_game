@@ -83,6 +83,8 @@ namespace Ranch.EditorTools
                 HorseShots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)));
                 try { BreedShots(scene, Path.GetDirectoryName(Path.GetFullPath(shot))); }      // every breed in every coat (B477)
                 catch (Exception e) { Debug.LogWarning("[Ranch] breed stills failed: " + e.Message); }
+                try { Breeds.EditorTools.LineupShots.Shots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)), Render); }   // B1515
+                catch (Exception e) { Debug.LogWarning("[Breeds] lineup stills failed: " + e); }
                 try { Creator.EditorTools.CreatorShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot))); }   // B225
                 catch (Exception e) { Debug.LogWarning("[Creator] shots failed: " + e); }
                 EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
