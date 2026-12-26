@@ -1,0 +1,4 @@
+## backlog: Open
+| B1521 | City Stadium: each goal was a blank white sheet and the pitch lines were a plain grid; now round posts with real nets, a center circle, goal areas and touchlines | built, awaiting your check | Interiors realism pass | 2026-12-26 | `unity/Tools/world/build_landmarks.py` |  |
+| B1522 | Market Hall: every stall sold the same colored drums under a flat board; now round fruit and vegetables, cheese wheels, loaves, fish on ice, honey jars, eggs, spices, meat and potted flowers under striped awnings | built, awaiting your check | Interiors realism pass | 2026-12-26 | `unity/Tools/world/build_landmarks.py` |  |
+| B1523 | Convention Center: bare tables and blank banner boards at the twelve stands; now cloth-covered tables with leaflets, chairs for the exhibitors and printed roll-up banners | built, awaiting your check | Interiors realism pass | 2026-12-26 | `unity/Tools/world/build_landmarks.py` |  |

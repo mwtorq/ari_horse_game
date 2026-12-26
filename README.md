@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1150): in active development.
+Status as of December 25, 2026 (through PR 1152): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -204,19 +204,22 @@ Each sport has a venue out in the countryside, with a host:
   - the Grand Theater (a foyer with a box office, a bar, wood wainscot with a gilt rail, white pilasters, gilt mirrors, wall sconces, velvet ropes, posters and the doors "to the house"),
   - the Opera House (a glass foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
   - the Observation Tower (a round glass ticket hall at its foot, with photos of the view and a roped way to the lift up),
-  - the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the pitch with its goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
+  - the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the marked pitch with its netted goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
   - the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall),
   - the City University (a Great Hall with stone flags, plaster walls over wood panelling, tall arched windows, hammer beams, long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
   - the Botanic Garden (walk into the two glass greenhouse wings: planting beds of leafy plants under young palms, edged with labeled flowers, trailing hanging baskets, potted ferns along the glass, a lily pond and potting tables),
   - Westgate Mall (ten shops with lit name boards and hanging name boards between plaster pilasters, shelves of goods along their side walls and a band of each shop's color across its back wall, and ten more glazed upper-level shops behind a glass-railed, stone-tiled walkway with benches and palms above them, lit by brass pendants and the glow of the upper shops, with plaster pilasters on the tall wall above and a mall map stand at each far end, reached by an escalator at each end of the entrance hall, along a concourse of big pale stone tiles with an inlaid stone compass by the doors, under a long skylight and light strips in a softly lit ceiling, with the mall's name in brass, a big clock and two tall daylight windows on the end wall over the food court, with a tiered stone fountain with a brass spout, palms, kiosk carts and a mall map, dress-form mannequins in the windows, and a food court with menus over the counters),
   - the police station (front desk under a badge and flags in a sage-green hall, offices, lockers, a coffee corner, the mounted unit's saddle racks, lost-horse posters, an interview room and a holding cell) and the fire station (three numbered engines in the bay with raked windscreens, roller lockers, ladders, light bars and chrome bumpers, turnout gear, hoses and ladders on the walls, a brass pole and bell, a duty board and a day room with the station dog's bed),
-  - the City Hospital (pale tiled floors, reception with signs, a waiting room with a TV, magazines, vending machines and wheelchairs, a pharmacy, a ward of curtained beds with drip stands and an exam room),
-  - the Market Hall (a glass-roofed hall of market stalls: fruit, vegetables, flowers, cheese, bread, fish, honey and more in crates under striped awnings with name boards and scales, and a café at one end),
+  - the City Hospital (pale tiled floors, reception with signs, a waiting room with a TV, magazines, vending machines and wheelchairs, a pharmacy, a ward of beds between heavy folded curtains with drip stands and an exam room),
+  - the Market Hall (a glass-roofed hall of market stalls: fruit, vegetables, flowers, cheese, bread, fish, honey and more, heaped in crates under striped awnings with wooden name boards and scales, and a café at one end),
   - the Liberty Monument (a memorial room inside its base with bronze plaques, an eternal flame, wreaths, flags and a book of names under a coffered ceiling),
   - the Art Gallery (white rooms of landscapes, portraits and abstracts with name cards under track lights, sculptures on plinths and a roped-off back wall),
-  - the Convention Center (a warm, pale-floored horse expo hall: twelve exhibitors' stands with name boards, screens and banners under lighting trusses, a stage with a lectern and a coffee bar) and the Science Center (a round hall under the planetarium dome with a rocket, a globe and a pendulum, and a bright white "How Things Work" wing over pale blue-grouted tiles with a DNA helix, hanging planets and push-button experiments),
+  - the Convention Center (a warm, pale-floored horse expo hall: twelve exhibitors' stands with name boards, screens, printed banners and cloth-covered tables of leaflets under lighting trusses, a stage with a lectern and a coffee bar) and the Science Center (a round hall under the planetarium dome with a rocket, a globe and a pendulum, and a bright white "How Things Work" wing over pale blue-grouted tiles with a DNA helix, hanging planets, exhibit panels on atoms, magnets, light and more, and push-button experiments),
   - the Old Water Tower (a brick pump house at its feet with pumps, pipes and a tool rack and a ladder up to the catwalk round the tank),
-  - Lantern Street, a downtown office tower (a lobby with its name in brass over the lifts, paintings, a café and a mail room),
+  - the Lantern District (a cobbled lane between two tiled timber gates, under strings of glowing paper lanterns, that opens on a square with a tall lantern tree;
+  - eight old timber shops you can walk into, each with a keeper behind the counter: a lantern maker, a tea house, a noodle bar, books and prints, herbs and spice, pottery, sweets and buns, and candles;
+  - a stone pond with floating lanterns and benches on one side of the square, market stalls on the other, and warm light everywhere after dark),
+  - a downtown office tower (a lobby with its name in brass over the lifts, paintings, a café and a mail room),
   - the Canal Bridge over a real canal of dark, rippled water (steps down to a towpath under the arch, with a narrow boat moored;
   - the canal runs on through the blocks either side, under two cross streets on stone road bridges, past rowboats tied up at quays lined with lamps and planters, and ends at each side in a stone culvert that carries it on under the city),
   - the City Arena (with a stable block of eight straw-bedded stalls with hay nets and tack trunks along a cobblestone aisle with a drain grates, saddles and bridles in the aisle, a wheelbarrow and lamps, and the wood-floored Arena Café beside it with rosettes over the counter and a chalk menu),
@@ -236,7 +239,7 @@ Each sport has a venue out in the countryside, with a host:
   - the City Zoo (with a Reptile House of terrariums with lizards on branches under heat lamps and name cards, vines from the beams, a rock-ringed turtle pool and a dark night room, and steps into the aviary),
   - the Majestic Cinema (walk into its lobby: red carpet, film posters in lit cases, fluted pilasters, a gilt cornice, a stepped ceiling ringed with bulbs, a candy counter with a popcorn machine, popcorn tubs and a drinks fridge under a "NOW SHOWING" board, a horse film standee, lit posters and the doors to two screens),
   - an ice rink (walk through the wood-floored skate hire hut, with skates hung in pairs, a wood stove, a cocoa stand and photos of past winter fairs, to the ice),
-  - the City Pool (small white tiles with blue grout, a lifeguard chair, life rings, a pool rules board, changing rooms with lockers, towels and showers, and a snack bar with its menu),
+  - the City Pool (cushioned wooden loungers you can sit on under striped umbrellas, floats on the lane lines, an open gate in iron railings, small white tiles with blue grout, a lifeguard chair, life rings, a pool rules board, changing rooms with lockers, towels and showers, and a snack bar with its menu),
   - a carousel plaza (step up among round carved horses with manes, tails, ears, bridles and gold-trimmed saddles;
   - a ticket booth) and the bronze Horse and Rider Plaza (every one of the 54 places on the World map now has a way in,
   - and the new City Hall, arena stables, park café, office tower and tavern stand in their places in the city).
@@ -573,7 +576,7 @@ This is where each point stands:
 | 5 | Care area: wash, brush, feed, clothes, tack | Built (wash rack, tack room, Ray's) |
 | 6 | Dismount when stopped | Built |
 | 7 | Barn starts with empty stalls | Built (six stalls) |
-| 8 | Tame, breed and buy horses | Built (breeding at Juan's, foals grow up) |
+| 8 | Tame, breed and buy horses | Built (breeding at Juan's, foals are born in the mare's stall and grow up) |
 | 9 | House on the ranch, wake there daily, 24 minutes = 1 day | Built |
 | 10 | Shows: jumping, dressage, barrels, racing | Built (started by each show's host; dressage set test and freestyle) |
 | 11 | Jumping with a timing bar | Built |
@@ -587,7 +590,7 @@ This is where each point stands:
 | 19 | Shows at places on the map | Built |
 | 20 | One daily favor per townsperson | Built |
 | 21 | Up to 50 levels | Built |
-| 22 | Breeding better horses costs more | Built (foals mix their parents' talents) |
+| 22 | Breeding better horses costs more | Built (foals mix their parents' talents and looks) |
 | 23 | Map unlocks as you explore | Built (fog of war) |
 | 24 | Forests, cave, mine, beaches, town, farms | Built (no apartments, by the user's rule) |
 | 25 | Farm crops that grow | Built |
@@ -807,8 +810,16 @@ Use those only for testing a branch.
   - The three-dot menu has a Training page with every horse's five bars, who trains each, today's price and its training level (Green, Started, Schooled, Finished, Champion).
   - Trained horses sell for more.
 - **Breeding and foals** at Juan's Breeding Barn (level 2 and up): pick one of your mares by her portrait, then breed her to one of **Juan's studs** (they stand in his barn's stalls) or to **your own stallions**.
-  - The foal is born after 4 game days with newborn proportions (long legs, big head) that fade as it grows over 6 days.
-  - It can be ridden from 4 days old, and its talents mix its parents'.
+  - The foal is born after 4 game days in the mare's own stall, by daylight.
+  - You are told two game hours before, so you can go to the stall and watch.
+  - The mare lies down in the straw, the newborn appears behind her, and it finds its feet on the third try and goes to nurse.
+  - If you sleep through it, the foal is standing beside its mother in the morning.
+  - Foals look like both parents: the coat follows real coat genes (two chestnuts always have a chestnut foal), often with a parent's own markings, and size, barrel, neck and legs fall between the two breeds.
+  - It stays a foal for 2 game days, with long legs and a big head, beside its mother.
+  - In those days it needs extra care on its own care button: milk about twice a day, a daily check and fresh straw.
+  - A well-kept foal grows up a little more talented.
+  - Then it is grown, can be ridden, and moves to a free stall, or lives out in the pasture until one is free.
+  - Its talents mix its parents', with a little luck either way.
 - **Wild herds** of 5 to 10 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
   - A herd of eight lives out on Wild Horse Flats and drifts across it; it is put down only once its land has loaded, so it costs no memory while you are far away.
   - Stroke one about ten times and it trusts you; feeding it gets you there sooner: hay or grain from your arms or your bag (the hay flakes and grain scoops you pack at the barn), and a treat most of all.
@@ -852,18 +863,14 @@ Use those only for testing a branch.
   - Each gait rolls into the next on the feet the horse is already standing on, and a hoof that bears weight stays where it landed instead of skating.
   - Turned at a halt, the horse steps round instead of sliding, and its head looks into each turn.
   - Slower from a halt makes the horse rein back as a real horse does: slow, short steps backward in diagonal pairs, a little over half a meter a second.
-- **Camera that never looks through things:** the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the rider.
-  - When something comes between, the camera eases round it smoothly instead of jumping, and it holds its view rather than flicking back and forth past thin branches.
-  - Riding through woods, where leaves are all round, it drops low under the branches just off behind you, steers clear of trunks, and aims along the way you are going, so you can see ahead.
-  - While you ride, leaves between the camera and you are not drawn, so a low branch never hides you.
-  - The angle you set with two fingers stays where you put it while you ride.
-  - The camera leaves it only to get round something in the way, and comes back to it once the way is clear.
-  - It also keeps the whole horse in view past porch beams and rails.
+- **Camera that stays where you put it:** the angle you set with two fingers holds while you ride and drive.
+  - It moves by itself only when a wall, a building or a hill really hides you, never for a post, a rail, an awning or leaves.
+  - Then it first comes in closer along the same line, and only right up against a wall does it make the smallest turn that shows you again, slowly, and comes back once the way is clear.
+  - Riding in at a door, it keeps your angle, and if a low doorway would hide you it dips a little beforehand instead of swinging round.
+  - While your fingers are on the camera, or the horse stands and shifts about, the view doesn't turn with the horse.
+  - While you ride, leaves, branches and trunks between the camera and you are not drawn, nor the leaves just past you, so you can see ahead in the woods.
   - Other horses and people walking past don't make it jump in onto your back.
-  - Out in the open it stays out from under roofs and never slips through an open shop door.
-  - Only when a wall comes right up against the rider does it move to a clear spot at once.
-  - The truck camera does the same, and it too stays at the angle you set with two fingers.
-  - In stalls, aisles, shops and small rooms the view widens a little so it is easy to see where to go, and on an iPad the view is never narrower than 62 degrees across.
+  - In stalls, aisles, shops and small rooms the view widens a little so it is easy to see where to go, slowly and without zooming in and out at the door, and on an iPad the view is never narrower than 62 degrees across.
   - In the ranch house you turn more gently, walk a little slower and fit through every doorway, including the mudroom's.
   - It follows you through the explorable caves too.
 - **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and a slight look into a real turn.

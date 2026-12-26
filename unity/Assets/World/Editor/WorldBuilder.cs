@@ -735,6 +735,8 @@ namespace World.EditorTools
                     ("world-cave", new Vector2(-997f, 1922f), new Vector2(-1039f, 1930f), 2f),
                     ("world-city", new Vector2(3020.0f, 2930.0f), new Vector2(3450.0f, 3350.0f), 30f),
                     ("world-city-street", new Vector2(3413.0f, 3160.0f), new Vector2(3413.0f, 3350.0f), 2f),
+                    ("world-city-lantern", new Vector2(3003.0f, 3391.0f), new Vector2(3006.0f, 3350.0f), 5.0f),   // B1512
+                    ("world-city-lantern-pond", new Vector2(3014.0f, 3352.5f), new Vector2(3026.0f, 3349.0f), 2.2f),
                     ("world-city-station", new Vector2(3894.0f, 3198.0f), new Vector2(3894.0f, 3128.0f), 3.0f),
                     ("world-city-cathedral", new Vector2(3291.0f, 3536.0f), new Vector2(3302.0f, 3572.0f), 1.7f),
                     ("world-city-stadium", new Vector2(3959.0f, 3415.0f), new Vector2(4079.0f, 3535.0f), 40.0f),
@@ -779,6 +781,11 @@ namespace World.EditorTools
                     ("world-lm-inside-cinema", new Vector2(3521.0f, 2999.0f), new Vector2(3521.0f, 2970.0f), 1.7f),
                     ("world-lm-inside-station", new Vector2(3896.0f, 3135.5f), new Vector2(3896.0f, 3125.5f), 1.9f),
                     ("world-lm-inside-hospital-reception", new Vector2(3728.0f, 2986.0f), new Vector2(3728.0f, 2995.0f), 2.2f),   // B1425: the sign read mirrored
+                    ("world-city-pool", new Vector2(3471.0f, 3774.0f), new Vector2(3444.0f, 3800.0f), 2.2f),   // B1517
+                    ("world-lm-inside-stadium", new Vector2(4088.0f, 3523.0f), new Vector2(4078.0f, 3507.0f), 1.8f),   // B1521
+                    ("world-lm-inside-market-hall", new Vector2(3242.0f, 3205.0f), new Vector2(3249.0f, 3210.0f), 1.9f),   // B1522
+                    ("world-lm-inside-convention", new Vector2(4136.0f, 3289.0f), new Vector2(4133.0f, 3281.0f), 1.9f),   // B1523
+                    ("world-lm-inside-science", new Vector2(4170.0f, 3721.0f), new Vector2(4195.0f, 3730.0f), 2.0f),   // B1518
                     ("world-lm-inside-hospital-ward", new Vector2(3727.0f, 2979.4f), new Vector2(3738.0f, 2975.2f), 1.9f),   // B1487
                     ("world-lm-inside-cathedral", new Vector2(3302.0f, 3560.0f), new Vector2(3302.0f, 3570.0f), 1.9f),
                     ("world-lm-inside-mall", new Vector2(4042.0f, 3926.0f), new Vector2(4042.0f, 3936.0f), 1.9f),
@@ -1388,6 +1395,9 @@ namespace World.EditorTools
                 var views = new (string name, Vector3 from, Vector3 to)[]
                 {
                     ("town", new Vector3(398f, 1.8f, 32.5f), new Vector3(450f, 1.5f, 30f)),
+                    ("lantern", new Vector3(3006.8f, 1.9f, 3383.5f), new Vector3(3006f, 4.2f, 3350f)),   // the Lantern District (B1512): from the gate,
+                    ("lantern-square", new Vector3(3011.5f, 1.9f, 3353.5f), new Vector3(2996f, 3.0f, 3347f)),   // its square,
+                    ("lantern-shop", new Vector3(3013.6f, 1.9f, 3371.5f), new Vector3(3021f, 1.5f, 3369f)),   // and the lantern maker
                     ("canal", new Vector3(2995f, 1.8f, 3261.5f), new Vector3(3060f, 2.6f, 3276f)),     // the canal quays (B1061)
                     ("town-air", new Vector3(380f, 30f, -30f), new Vector3(450f, 0f, 30f)),
                     ("city-park", new Vector3(3709f, 1.8f, 3574f), new Vector3(3709f, 1.5f, 3609f)),
