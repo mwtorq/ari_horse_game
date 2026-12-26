@@ -608,6 +608,14 @@ void SplatmapFragment(
     // The tundra's snow is out all year: ground that is pale and clearly bluer than it is red is snow in any season
     // (gray gravel and stone are not bluer than red, so they stay as they are).
     half tundra = smoothstep(0.42h, 0.56h, min(albedo.r, albedo.g)) * smoothstep(0.035h, 0.07h, albedo.b - albedo.r);
+#ifdef TERRAIN_SPLAT_BASEPASS
+    // Far ground is one baked color map with no layers to read, so its rock is told by color: a middling gray. Without
+    // this a far peak was one smooth patch beside the layered cliffs in front of it (B1553).
+    half top3 = max(albedo.r, max(albedo.g, albedo.b)), low3 = min(albedo.r, min(albedo.g, albedo.b));
+    steepGround = smoothstep(0.92h, 0.66h, inputData.normalWS.y);
+    snowGround = tundra;
+    rockGround = smoothstep(0.30h, 0.18h, (top3 - low3) / max(top3, 0.02h)) * smoothstep(0.08h, 0.13h, top3) * smoothstep(0.46h, 0.34h, top3);
+#endif
     tundra = lerp(tundra, snowGround, steepGround);      // steep ground: from the layers themselves, not the color
     snow = max(snow, tundra);
     // On flat open snow in full sun (Winter Village's square) that light passed the tonemap's white, so the
