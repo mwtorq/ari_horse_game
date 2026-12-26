@@ -106,6 +106,7 @@ namespace Ranch
             hipRoll = 0f;
             bounce = 0f;
             saddle = null;
+            hasSaddleSeat = false;
             stirAt = 0f;
             if (anim != null) anim.SetBool("Riding", true);
             climb = 1f;
@@ -169,6 +170,7 @@ namespace Ranch
             climb = Mathf.Min(1f, climb + dt / time * (!climbOff && horse.Speed > 0.6f ? 4f : 1f));
             float p = OnAmount;
             Transform h = horse.transform;
+            SeatOnSaddle();
             Vector3 sat = seat.TransformPoint(seatedLocal);
             Quaternion satRot = seat.rotation;
             // Standing on the ground at the left, a little behind the saddle, facing it.
@@ -293,7 +295,7 @@ namespace Ranch
                 // (check 51622190444). Braced, she keeps her place in the saddle.
                 delta.z *= 1f - brace;
                 delta.y *= 1f - 0.6f * brace;
-                seat.localPosition = seatRest + delta * follow;
+                if (!SeatOnSaddle()) seat.localPosition = seatRest + delta * follow;
                 backSpeed = (now.y - lastBackY) / dt;
                 lastBackY = now.y;
             }
@@ -523,6 +525,87 @@ namespace Ranch
         Vector3 stirL, stirR;
         bool hasStir;
         float stirAt;
+
+        // The dip of the saddle's seat, between cantle and pommel, on the spine bone under it (B1603). The seat point
+        // used to be one fixed place on every horse, and she sat up to 30 cm behind the saddle and above it on some
+        // breeds and gaits. Kept on the bone, she stays down in the saddle however the horse moves.
+        Transform saddleBone;
+        Vector3 saddleSeat;
+        bool hasSaddleSeat;
+
+        /// <summary>Puts the seat in the dip of the saddle the horse wears; false bareback, or if none was found.</summary>
+        bool SeatOnSaddle()
+        {
+            if (!hasSaddleSeat || saddleBone == null || seat == null || seat.parent == null) return false;
+            if (saddle == null || !saddle.enabled || !saddle.gameObject.activeInHierarchy) return false;
+            Vector3 at = seat.parent.InverseTransformPoint(saddleBone.TransformPoint(saddleSeat));
+            at.x = seatRest.x;
+            seat.localPosition = at;
+            return true;
+        }
+
+        /// <summary>Finds the dip from the saddle's drawn points: along the middle of the horse's back, the lowest place
+        /// of the saddle's top between its highest place behind (cantle) and its highest in front (pommel or horn).</summary>
+        void FindSaddleSeat(SkinnedMeshRenderer smr, Vector3[] world)
+        {
+            hasSaddleSeat = false;
+            const float Step = 0.025f;
+            Transform h = horse.transform;
+            Vector3 o = h.position;
+            float back0 = float.MaxValue, front0 = float.MinValue, highest = float.MinValue;
+            foreach (var w in world)
+                if (Mathf.Abs(Vector3.Dot(w - o, h.right)) < 0.06f) highest = Mathf.Max(highest, Vector3.Dot(w - o, h.up));
+            foreach (var w in world)
+            {
+                // Only the top of the saddle: the girth passes under the middle too.
+                if (Mathf.Abs(Vector3.Dot(w - o, h.right)) >= 0.06f || Vector3.Dot(w - o, h.up) < highest - 0.35f) continue;
+                float f = Vector3.Dot(w - o, h.forward);
+                back0 = Mathf.Min(back0, f);
+                front0 = Mathf.Max(front0, f);
+            }
+            int n = Mathf.CeilToInt((front0 - back0) / Step);
+            if (highest == float.MinValue || n < 8 || n > 80) return;
+            var top = new float[n];
+            for (int i = 0; i < n; i++) top[i] = float.MinValue;
+            foreach (var w in world)
+            {
+                float u = Vector3.Dot(w - o, h.up);
+                if (Mathf.Abs(Vector3.Dot(w - o, h.right)) >= 0.06f || u < highest - 0.35f) continue;
+                int i = Mathf.Clamp((int)((Vector3.Dot(w - o, h.forward) - back0) / Step), 0, n - 1);
+                top[i] = Mathf.Max(top[i], u);
+            }
+            int cantle = -1, pommel = -1, dip = -1;
+            for (int i = 0; i < n / 2; i++) if (top[i] > float.MinValue && (cantle < 0 || top[i] > top[cantle])) cantle = i;
+            for (int i = n / 2; i < n; i++) if (top[i] > float.MinValue && (pommel < 0 || top[i] > top[pommel])) pommel = i;
+            if (cantle < 0 || pommel < 0) return;
+            for (int i = cantle; i <= pommel; i++) if (top[i] > float.MinValue && (dip < 0 || top[i] < top[dip])) dip = i;
+            // The dip is flat for a hand's width: its middle.
+            int from = dip, to = dip;
+            while (from > cantle && top[from - 1] < top[dip] + 0.012f) from--;
+            while (to < pommel && top[to + 1] < top[dip] + 0.012f) to++;
+            float ahead = back0 + ((from + to) * 0.5f + 0.5f) * Step;
+            Vector3 at = o + h.forward * ahead + h.up * top[dip];
+            // A find far from the horse's own seat point is an odd saddle mesh: she sits as before.
+            Vector3 was = seat.parent != null ? seat.parent.TransformPoint(seatRest) : seat.position;
+            Vector3 moved = at - was;
+            if (!Application.isPlaying)
+                Debug.Log($"[Ranch] saddle seat on {horse.name} ({smr.name}): cantle {back0 + cantle * Step:0.00}/{top[cantle]:0.00}, dip {ahead:0.00}/{top[dip]:0.00}, pommel {back0 + pommel * Step:0.00}/{top[pommel]:0.00} m ahead/up; " +
+                          $"seat moves {Vector3.Dot(moved, h.forward):0.00} m ahead, {Vector3.Dot(moved, h.up):0.00} m up");
+            if (Mathf.Abs(Vector3.Dot(moved, h.forward)) > 0.6f || Mathf.Abs(Vector3.Dot(moved, h.up)) > 0.6f) return;
+            Transform best = null;
+            float bestD = float.MaxValue;
+            for (int pass = 0; pass < 2 && best == null; pass++)
+                foreach (var b in smr.bones)
+                {
+                    if (b == null || (pass == 0 && b.name.IndexOf("spine", System.StringComparison.OrdinalIgnoreCase) < 0)) continue;
+                    float d = (b.position - at).sqrMagnitude;
+                    if (d < bestD) { bestD = d; best = b; }
+                }
+            saddleBone = best != null ? best : back;
+            if (saddleBone == null) return;
+            saddleSeat = saddleBone.InverseTransformPoint(at);
+            hasSaddleSeat = true;
+        }
         static Mesh bakeMesh;
 
         Renderer FindSaddle()
@@ -550,6 +633,7 @@ namespace Ranch
         void FindStirrups()
         {
             hasStir = false;
+            hasSaddleSeat = false;
             saddle = FindSaddle();
             var smr = saddle as SkinnedMeshRenderer;
             if (smr == null) return;
@@ -557,6 +641,7 @@ namespace Ranch
             Transform h = horse.transform;
             Vector3[] world = DrawnPoints(smr, horse.name);
             if (world == null) return;
+            FindSaddleSeat(smr, world);
             stirSpace = back != null ? back : h;
             Vector3 right = h.right, up = h.up, o = h.position;
             float[] maxSide = new float[2];
@@ -634,6 +719,15 @@ namespace Ranch
             var weights = mesh.boneWeights;
             var verts = mesh.vertices;
             if (bind.Length != bones.Length || weights.Length != verts.Length) return null;
+            // The breed's shape moves the saddle with the coat (B1596).
+            for (int b = 0; b < mesh.blendShapeCount; b++)
+            {
+                float share = smr.GetBlendShapeWeight(b) / Mathf.Max(0.001f, mesh.GetBlendShapeFrameWeight(b, 0));
+                if (Mathf.Abs(share) < 0.001f) continue;
+                var moved = new Vector3[verts.Length];
+                mesh.GetBlendShapeFrameVertices(b, 0, moved, null, null);
+                for (int i = 0; i < verts.Length; i++) verts[i] += moved[i] * share;
+            }
             var mats = new Matrix4x4[bones.Length];
             for (int i = 0; i < bones.Length; i++)
             {
@@ -659,6 +753,7 @@ namespace Ranch
             if (horse == null || seat == null) return;
             FindBones();
             if (!hasStir) FindStirrups();
+            SeatOnSaddle();
             seat.localPosition += Vector3.up * 0.065f;
             Extend(thighL, calfL, 11f);
             Extend(thighR, calfR, 11f);
@@ -684,7 +779,7 @@ namespace Ranch
                 delta.y = Mathf.Clamp(delta.y, -0.4f, 2.5f);
                 delta.z = 0f;                                  // braced: she keeps her place in the saddle
                 delta.y *= 0.4f;
-                seat.localPosition = seatRest + delta * follow;
+                if (!SeatOnSaddle()) seat.localPosition = seatRest + delta * follow;
             }
             Spread(thighL, calfL);
             Spread(thighR, calfR);
@@ -700,6 +795,7 @@ namespace Ranch
             if (horse == null || seat == null) return;
             FindBones();
             if (!hasStir) FindStirrups();
+            SeatOnSaddle();
             float roll = 6f * Mathf.Sin(phase * 2f * Mathf.PI);
             if (pelvis != null) pelvis.rotation = Quaternion.AngleAxis(roll, transform.right) * pelvis.rotation;
             Spread(thighL, calfL);
@@ -716,7 +812,8 @@ namespace Ranch
             FindStirrups();
             if (!hasStir) return false;
             stirAt = float.MaxValue;
-            // As in play: the legs open round the barrel first (LateUpdate does not run for the stills).
+            // As in play: down in the saddle, and the legs open round the barrel first (LateUpdate does not run for the stills).
+            SeatOnSaddle();
             Spread(thighL, calfL);
             Spread(thighR, calfR);
             Vector3 l0 = footL.position, r0 = footR.position;
@@ -743,13 +840,13 @@ namespace Ranch
             // The ankle sits above and a little behind the ball of the foot, which rests on the tread.
             Vector3 lift = h.up * 0.075f - h.forward * 0.06f;
             // A little outside the tread's middle, so the leg comes down outside the fender or flap.
-            // A little more bend in the knee (travelers thread, Dec 24: the leg hung almost straight): the foot is
-            // taken up a few centimeters and drawn back toward the line under the hip, so the heel stays below it.
+            // A little bend in the knee (travelers thread, Dec 24: the leg hung almost straight). Less is needed since she
+            // sits down in the saddle (B1603), so the foot stays on the tread.
             Place(thighL, calfL, footL, UnderHip(thighL, stirSpace.TransformPoint(stirL) + lift - h.right * 0.04f));
             Place(thighR, calfR, footR, UnderHip(thighR, stirSpace.TransformPoint(stirR) + lift + h.right * 0.04f));
         }
 
-        const float KneeTakeUp = 0.045f, HeelToHip = 0.35f;
+        const float KneeTakeUp = 0.015f, HeelToHip = 0.12f;
 
         Vector3 UnderHip(Transform hip, Vector3 t)
         {
@@ -787,8 +884,27 @@ namespace Ranch
             Quaternion r2 = axis1.sqrMagnitude < 1e-8f ? Quaternion.identity : Quaternion.AngleAxis(ac_at_0 * Mathf.Rad2Deg, axis1.normalized);
             mid.rotation = r1 * mid.rotation;
             upper.rotation = r2 * r0 * upper.rotation;
+            if (guard) KneeForward(upper, mid, t);
             end.rotation = keepFoot;
         }
+
+        /// <summary>In the saddle the knee points ahead and only a little out, the thigh along the flap: a leg bent more to
+        /// reach the iron otherwise pushed its knee straight out to the side (B1603). Turns the leg about the line from
+        /// hip to iron, so the foot stays.</summary>
+        void KneeForward(Transform upper, Transform mid, Vector3 foot)
+        {
+            Transform h = horse.transform;
+            Vector3 line = foot - upper.position;
+            if (line.sqrMagnitude < 1e-4f) return;
+            line.Normalize();
+            float side = Vector3.Dot(upper.position - transform.position, h.right) >= 0f ? 1f : -1f;
+            Vector3 knee = Vector3.ProjectOnPlane(mid.position - upper.position, line);
+            Vector3 want = Vector3.ProjectOnPlane(h.forward + h.right * (side * KneeOut), line);
+            if (knee.sqrMagnitude < 1e-4f || want.sqrMagnitude < 1e-4f) return;
+            upper.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(knee, want, line), line) * upper.rotation;
+        }
+
+        const float KneeOut = 0.4f;
 
         /// <summary>Opens the hip so the knee drops (the body has risen) while the lower leg keeps its line.</summary>
         void Extend(Transform thigh, Transform calf, float degrees)

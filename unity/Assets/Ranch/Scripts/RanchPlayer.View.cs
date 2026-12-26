@@ -195,5 +195,30 @@ namespace Ranch
             clip?.Invoke();
             new WalkFigure().PoseForStill(riderFigure, doing, stroke);
         }
+
+        /// <summary>For the build's check of the walk (B1589): the figure moving as in the game, its Animator stepped by hand.
+        /// Each frame is handed over after the figure is posed; the player walks along its own line from `feet`.</summary>
+        public void FootGait(Vector3 feet, float faceYaw, float speed, float dt, int frames, System.Action<int, Vector3> each)
+        {
+            var anim = riderFigure.GetComponent<Animator>();
+            if (anim == null) return;
+            var was = anim.cullingMode;
+            anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            riderFigure.gameObject.SetActive(true);
+            anim.Rebind();
+            var walker = new WalkFigure();
+            Vector3 along = Quaternion.Euler(0f, faceYaw, 0f) * Vector3.forward;
+            const int settle = 45;                       // standing to full speed first
+            for (int i = 0; i < settle + frames; i++)
+            {
+                Vector3 at = feet + along * speed * dt * Mathf.Max(0, i - settle);
+                foreach (var h in Physics.RaycastAll(at + Vector3.up * 2f, Vector3.down, 5f, ~0, QueryTriggerInteraction.Ignore))
+                    if (h.collider is TerrainCollider) at.y = h.point.y;
+                anim.Update(dt);
+                walker.Step(riderFigure, new WalkFigure.Doing { feet = at, yaw = faceYaw, speed = speed, camera = 4f }, dt);
+                if (i >= settle) each(i - settle, at);
+            }
+            anim.cullingMode = was;
+        }
     }
 }

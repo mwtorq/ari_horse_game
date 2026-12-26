@@ -186,6 +186,16 @@ namespace Travelers.EditorTools
                 cam.transform.position = new Vector3(at.x, TravelerHorse.Ground(at, at.y), at.z) - f * 2f + s * 11f + Vector3.up * 1.7f;
                 cam.transform.LookAt(at + Vector3.up * 1.3f);
                 render(cam, Path.Combine(dir, "race-side.png"));
+                // Close on each rider's seat and legs, from the side.
+                int k = 0;
+                foreach (var h in roads.pool)
+                {
+                    if (h == null || !h.gameObject.activeSelf) continue;
+                    var ht = h.transform;
+                    cam.transform.position = ht.position + ht.right * 2.2f + ht.forward * 1.9f + Vector3.up * 1.8f;
+                    cam.transform.LookAt(ht.position + Vector3.up * 1.45f);
+                    render(cam, Path.Combine(dir, $"race-rider-{++k}.png"));
+                }
                 Debug.Log($"[Travelers] race stills: {n} riders");
             }
             finally
@@ -199,6 +209,7 @@ namespace Travelers.EditorTools
 
         static void PoseAt(TravelerHorse h, RanchRider rr, float speed)
         {
+            foreach (var smr in h.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
             var an = h.GetComponentInChildren<Animator>();
             try
             {
