@@ -109,6 +109,7 @@ namespace World.EditorTools
             { "t_ruingrass", new Spec(null, null, C(0.33f, 0.40f, 0.16f), 0.04f) },                    // grass rooted in the walls
             { "t_cobble", new Spec(Tex + "town_cobble_diff.jpg", Tex + "town_cobble_nor.jpg", Color.white, 0.1f) },
             { "t_wood", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
+            { "t_bark", new Spec(RanchTex + "tree02_bark_diff.jpg", RanchTex + "tree02_bark_nor.jpg", C(0.92f, 0.86f, 0.78f), 0.04f) },   // the cross-country fences' logs (B1690)
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
             { "t_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
             { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
@@ -492,6 +493,10 @@ namespace World.EditorTools
             // A hitching rail and a stall for your horse at every place you can stay the night (B1412, WorldTown.Lodging.cs).
             try { PlaceLodgings(parent, file); }
             catch (Exception e) { Debug.LogWarning("[World] lodging rails and stalls failed: " + e); }
+
+            // The Cross Country Course (B1690, WorldTown.CrossCountry.cs).
+            try { PlaceCourse(parent); }
+            catch (Exception e) { Debug.LogError("[World] Cross Country Course failed: " + e); }
 
             // Street lamps light up after dark (B756): only their positions and one glow material go into the scene;
             // WorldLamps pools a few lights and glow quads on the lamps near the camera.

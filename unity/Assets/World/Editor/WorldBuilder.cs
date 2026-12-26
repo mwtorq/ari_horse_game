@@ -102,6 +102,7 @@ namespace World.EditorTools
             SoftenCorner();
             byte[] splat = Inflate(Data + "/splat.bin");
             RaiseRim(splat);
+            ShapeCourse(splat);                                    // the Cross Country Course's ditches, pond and track (B1690)
             float[] trees = WorldTown.ClearTrees(ToFloats(Inflate(Data + "/trees.bin"))).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
             trees = EdgeTrees(trees, splat);                       // no leafy trees up the edge's cliffs or on the snow (B1553)
             trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
