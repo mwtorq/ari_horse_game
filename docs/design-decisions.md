@@ -384,7 +384,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 7:41 PM:** The University's pillars are an original design and don't look like the University of Missouri's columns (B1546).
 - **Dec 25, 7:57 PM:** The player gets a warning when nearing the edge of the game world (B1553).
   The natural boundary and gentle stop there are the coordinator's reading.
-- **Dec 25, 6:52 PM (B1520):** "Need to be able to go to top of observation tower and see much of the world from up there", with "Vague looks of the whole world": the Observation Tower's lift goes to an open viewing deck, and from it the whole world shows softly through distance haze, not only the land near the tower.
+- **Dec 25, 6:52 PM (B1520):** "Need to be able to go to top of observation tower and see much of the world from up there", with "Vague looks of the whole world": the Observation Tower's lift goes to an open viewing deck, and from it you see the whole world, not only the land near the tower.
+  ~~The world shows softly through distance haze.~~ Replaced on Dec 26 by fine detail (B1731).
 - **Dec 25, 7:53 PM (B1551):** "Castle Ruins has floating objects": no stone in any town or landmark model may hang in the air; every piece reaches the ground or touches one that does, and the build fails otherwise.
 - **Dec 25, 9:24 PM:** The sea city has more merpeople than before (B1574).
 - **Dec 25, 9:50 PM:** The player can't jump off the Observation Tower deck (B1590).
