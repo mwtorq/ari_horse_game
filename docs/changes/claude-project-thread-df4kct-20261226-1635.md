@@ -1,0 +1,2 @@
+## backlog: Open
+| B1674 | The City Arena is real show grounds | built, awaiting your check | City landmarks thread | 2026-12-26 | It was a rail over a bare street crossing with a plain white box in the road; now a brick gateway with an iron arch, a fenced sand ring with open gates and six jumps, covered stands you can sit in down both sides, a judges' stand, a scoreboard, lawns, trees, flags and floodlights, with the stables and cafe at the back | B1632 |
