@@ -93,6 +93,8 @@ namespace People.EditorTools
             string shirtName = Named("shirt", "sweater", "_top"), pantsName = Named("pants", "_bottom"), bodyName = Named("_Body");
             if (shirtName == null || pantsName == null || bodyName == null) return;
             Part shirt = Load(go, shirtName), pants = Load(go, pantsName), body = Load(go, bodyName);
+            // A little looser, so shoulder blades and collarbones stay under it; Ray's polo covers them already, and lost its buttons.
+            if (shirtName.IndexOf("polo", StringComparison.OrdinalIgnoreCase) < 0) Move(shirt.at, shirt.up, (p, d) => d * 0.005f);
             const int Sides = 24;
             float waist = pants.at.Max(p => p.z);
             var band = pants.at.Where(p => p.z > waist - 0.08f).ToArray();
