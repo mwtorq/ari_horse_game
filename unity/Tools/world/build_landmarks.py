@@ -619,12 +619,32 @@ def chair(m, x, y, z, rot=0.0, mat="t_wood"):
         m.box(mat if zz > 0.8 else leg, (*at(0, 0.2), z + zz), (0.4, 0.025, hh), rot=(0, 0, rot))
 
 
+def slab_bench(m, x, y, z, w, d=0.42, axis='x', mat="t_wood", fx=0, fy=-1):
+    """A plain bench you can sit on: a plank seat on steel legs with feet and a stretcher, facing (fx, fy) (B1491)."""
+    def at(u, v):
+        return (x + u, y + v) if axis == 'x' else (x + v, y + u)
+    def sz(a, b, c):
+        return (a, b, c) if axis == 'x' else (b, a, c)
+    m.box(mat, (*at(0, 0), z + 0.45), sz(w, d, 0.06))
+    n = max(2, int(round(w / 1.6)) + 1)
+    for k in range(n):
+        u = -w / 2 + 0.15 + (w - 0.3) * k / (n - 1)
+        m.box("t_iron", (*at(u, 0), z + 0.225), sz(0.05, d - 0.12, 0.39))
+        m.box("t_iron", (*at(u, 0), z + 0.015), sz(0.08, d, 0.03))
+    m.box("t_iron", (*at(0, 0), z + 0.2), sz(w - 0.3, 0.04, 0.05))
+    ax, ay = at(-w / 2, 0)
+    bx, by = at(w / 2, 0)
+    if axis == 'y':
+        fy = 0 if fx else fy
+    seats_along(ax, ay, bx, by, z + 0.48, fx, fy, d=d, h=0.48, back=False)
+
+
 def cafe_set(m, x, y, z, mat="t_wood"):
     m.cyl("t_iron", (x, y, z), 0.05, 0.72, sides=8)
     m.cyl(mat, (x, y, z + 0.72), 0.45, 0.04, sides=16)
     for k in range(3):
         a = 2 * math.pi * k / 3 + 0.4
-        chair(m, x + math.cos(a) * 0.8, y + math.sin(a) * 0.8, z, rot=a + math.pi / 2)
+        chair(m, x + math.cos(a) * 0.8, y + math.sin(a) * 0.8, z, rot=a - math.pi / 2)   # B1489: facing the table
 
 
 def desk(m, x, y, z, w=4.0, d=0.8, h=1.1, mat="t_wood", top="t_plaster", screens=1):
@@ -999,7 +1019,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
            field="t_red" if seed % 2 else "t_blue", border="t_wood_old", line=frame, axis='y', motif_mat="t_wood_old",
            inner_line=True)                                     # B1297: black lozenges read as holes in Unity
     desk(m, -RX + 3.2, ccy - cd / 2 - 3.0, 0.0, w=3.8, d=0.9, h=1.1, mat="t_wood", top="t_plaster", screens=2)
-    chair(m, -RX + 3.2, ccy - cd / 2 - 2.2, 0.0, rot=math.pi, mat="g_leather")
+    chair(m, -RX + 3.2, ccy - cd / 2 - 2.2, 0.0, rot=0.0, mat="g_leather")
     lx = RX - 2.0 if narrow else RX - 5.2
     seats = ((lx, y0 + 2.2, 0.0), (lx, y0 + 5.8, math.pi)) if narrow else \
         ((RX - 2.6, y0 + 4.0, -math.pi / 2), (lx, y0 + 2.2, 0.0), (lx, y0 + 5.8, math.pi))
@@ -1112,7 +1132,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
                 table(m, xm, y0 + 2.2 + k * 3.0, 0.0, w=1.6, d=0.9, top="t_wood", legs="t_wood")
                 m.box("t_white", (xm, y0 + 2.2 + k * 3.0, 0.76), (1.65, 0.95, 0.01))
                 for sxx in (-1, 1):
-                    chair(m, xm + sxx * 1.1, y0 + 2.2 + k * 3.0, 0.0, rot=sxx * math.pi / 2)
+                    chair(m, xm + sxx * 1.1, y0 + 2.2 + k * 3.0, 0.0, rot=-sxx * math.pi / 2)
             m.box("t_wood", (xm, y1 - 0.6, 1.1), (xb - xa - 1.0, 0.6, 2.2))
         elif kind == "bar":
             m.box("t_wood", (xb - 1.6, (y0 + y1) / 2, 0.55), (0.8, (y1 - y0) * 0.5, 1.1))
@@ -1122,7 +1142,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
                 m.cyl("t_iron", (xb - 2.4, y0 + (y1 - y0) * 0.25 + 0.6 + k * 1.2, 0.0), 0.04, 0.75, sides=6)
                 m.cyl("g_leather", (xb - 2.4, y0 + (y1 - y0) * 0.25 + 0.6 + k * 1.2, 0.75), 0.2, 0.06, sides=10)
             for k in range(3):
-                sofa(m, xa + 1.0, y0 + 3.0 + k * 4.0, 0.0, rot=-math.pi / 2, w=2.0, mat="t_red")
+                sofa(m, xa + 1.0, y0 + 3.0 + k * 4.0, 0.0, rot=math.pi / 2, w=2.0, mat="t_red")
                 table(m, xa + 2.2, y0 + 3.0 + k * 4.0, 0.0, w=0.8, d=0.8, h=0.5)
     # second pass: a plaster cornice and a dark baseboard round the main hall, and deep ceiling beams that frame the
     # lit panels, so the lobby reads as a finished room rather than a gray box
@@ -1944,7 +1964,8 @@ def wainscot(m, axis, at, a0, a1, z, h=1.25, sgn=1, panel=1.3, mat="t_wood_old",
         u = max(u, gc + gw / 2)
     if a1 > u:
         runs.append((u, a1))
-    for u0, u1 in runs:
+    # B1491: a doorway past the end (a1) used to stretch the panelling on to it, doubled over the next run
+    for u0, u1 in ((max(p, a0), min(q, a1)) for p, q in runs):
         if u1 - u0 < 0.3:
             continue
         put(mat, u0, u1, z + h / 2, h, 0.03, 0.06)                        # the backing boards
@@ -2336,7 +2357,7 @@ def dept_store(m):
         cx = x0 + 1.6 + k * 2.8
         wall_y(m, "t_wood", cx + 1.4, BY + 0.1, y1 - 2.5, 0.0, 2.4, 0.06)
         m.box("g_black", (cx, y1 - 0.08, 1.4), (1.0, 0.03, 1.8))
-        m.box("t_wood", (cx - 0.9, y1 - 0.6, 0.45), (0.5, 1.0, 0.06))
+        slab_bench(m, cx - 0.9, y1 - 0.6, 0.0, 1.0, axis="y", fx=1)
     for k in range(5):
         cx = x0 + 1.6 + k * 2.8
         m.box("t_iron", (cx, BY + 2.2, 2.45), (2.7, 0.03, 0.03))
@@ -3201,7 +3222,7 @@ def arena_inside(m, name, ax, ay, z):
     m.box("t_iron", (ax + 11.6, ay - 22.6, z + 1.4), (0.5, 0.8, 0.6))
     desk(m, ax - 8.5, ay - 25.5, z, w=3.0, d=0.8, h=1.1, mat="t_blue", top="t_white", screens=2)   # tickets
     for x in (-3.0, 3.0):
-        m.box("t_wood", (ax + x, ay - 25.0, z + 0.45), (2.4, 0.5, 0.08))
+        slab_bench(m, ax + x, ay - 25.0, z, 2.4)
     # the court: maple floor, lines, two hoops
     m.box("t_wood", (ax, ay + 1.0, z + 0.03), (30.0, 17.0, 0.06))
     for x in (-14.0, 0.0, 14.0):
@@ -3275,7 +3296,7 @@ def arena_inside(m, name, ax, ay, z):
         wall_y(m, "t_wall_gray", ax + sd * 16.0, LY, ay + 23.6, z, z + 4.0, 0.3)
         for k in range(10):
             m.box(("t_blue", "t_red")[sd > 0], (ax + sd * (2.0 + k * 1.0), ay + 26.6, z + 1.0), (0.9, 0.5, 2.0))
-        m.box("t_wood", (ax + sd * 7.0, LY + 2.6, z + 0.45), (8.0, 0.4, 0.06))
+        slab_bench(m, ax + sd * 7.0, LY + 2.6, z, 8.0)
     # realism pass: score digits, banners of past wins, rows of high lights, team benches, ball racks, a trophy
     # case in the lobby and the team's horse-head logo in the centre circle
     text(m, "HOME", ax, ay + 1.0 - 2.03, z + 10.75, 0.32, "g_orange", depth=0.01)
@@ -3289,7 +3310,7 @@ def arena_inside(m, name, ax, ay, z):
         for c in range(5):
             m.box("lamp_bulb", (ax - 12.0 + c * 6.0, ay + 1.0 - 6.0 + r * 6.0, z + 12.9), (1.4, 0.5, 0.05))
     for sd in (-1, 1):
-        m.box("t_blue" if sd < 0 else "t_red", (ax + sd * 5.0, ay + 1.0 - 8.6, z + 0.45), (5.0, 0.45, 0.08))
+        slab_bench(m, ax + sd * 5.0, ay + 1.0 - 8.6, z, 5.0, d=0.45, mat="t_blue" if sd < 0 else "t_red", fy=1)
         for q in range(5):
             m.cyl("t_white", (ax + sd * 5.0 - 2.0 + q, ay + 1.0 - 8.4, z + 0.5), 0.05, 0.22, sides=8)
         m.box("t_iron", (ax + sd * 9.5, ay + 1.0 - 8.8, z + 0.5), (1.2, 0.5, 1.0))
@@ -3751,7 +3772,7 @@ def apartment_towers(m):
             m.box("t_trim", (xw + sx_ * 0.03, (ay0 + ay1) / 2, 1.12), (0.05, ay1 - ay0 - 0.2, 0.05))
             m.box("t_trim", (xw + sx_ * 0.08, (ay0 + ay1) / 2, 4.4 - 0.12), (0.14, ay1 - ay0 - 0.1, 0.24))
         m.box("t_trim", (x, ay0 + 0.1, 4.4 - 0.12), (ax1 - ax0 - 0.1, 0.14, 0.24))
-        sofa(m, ax0 + 0.9, -1.5, 0.0, rot=-math.pi / 2, w=2.0, mat=("g_leather", "t_blue")[k])
+        sofa(m, ax0 + 0.9, -1.5, 0.0, rot=math.pi / 2, w=2.0, mat=("g_leather", "t_blue")[k])
     forecourt(m, 46.0, -12.0, benches=2, planters=6)
     return 46.0, 34.0, 84.0
 
@@ -4385,7 +4406,7 @@ def horse_plaza(m):
             for q in (-0.6, 0.6):
                 m.cyl("lamp_glass", (sx * 9.0 + q, sy * 9.0, 4.4), 0.2, 0.5, sides=8, r1=0.26)
             m.box("t_iron", (sx * 9.0, sy * 9.0, 4.35), (1.4, 0.1, 0.1))
-            m.box("t_wood", (sx * 13.0, sy * 6.0, 0.7), (0.45, 1.8, 0.06))
+            benches(m, sx * 13.0, sy * 6.0, 0.24, 1, axis='y', w=2.2)           # B1492: a floating plank before, no Sit
     for k in range(4):                                                    # clipped hedges round the plaza
         a = math.pi / 2 * k
         m.box("g_leaf", (math.cos(a) * 17.5, math.sin(a) * 17.5, 0.75), (abs(math.sin(a)) * 24 + 1.2, abs(math.cos(a)) * 24 + 1.2, 1.1))
@@ -4941,7 +4962,7 @@ def lm_library_in(m):
             m.cyl("g_gold", (x, y, Z + 0.75), 0.04, 0.35, sides=6)
             m.box("t_green", (x, y, Z + 1.12), (0.45, 0.2, 0.1))
             for s in (-1, 1):
-                chair(m, x, y + s * 1.05, Z, rot=0.0 if s < 0 else math.pi)
+                chair(m, x, y + s * 1.05, Z, rot=math.pi if s < 0 else 0.0)
     for sx in (-1, 1):                                            # rows of book stacks on both sides
         for k in range(4):
             x = sx * (7.5 + k * 2.6)
@@ -5305,19 +5326,80 @@ def lm_police_in(m):
     wall_x(m, "t_wall_gray", 3.0, x0, x1, 0.0, 4.2, 0.2, [(-10.0, 1.8, 2.4), (0.0, 2.0, 2.4), (11.0, 1.8, 2.4)])
     wall_y(m, "t_wall_gray", -5.0, 3.0, y1, 0.0, 4.2, 0.2)
     wall_y(m, "t_wall_gray", 6.0, 3.0, y1, 0.0, 4.2, 0.2)
-    for k in range(4):                                            # the squad room desks
+    # B1490: the squad room: panelled desks with a screen, lamp and papers. The officers stand at dy + 1.0, so each
+    # desk's own chair is pushed to one side (they stood inside it), and visitors get a chair in front
+    for k in range(4):
         dx, dy = -15.0 + (k % 2) * 5.0, 6.0 + (k // 2) * 3.5
-        desk(m, dx, dy, 0.0, w=2.0, d=0.9, h=0.75, mat="t_wood", top="t_wood", screens=1)
-        chair(m, dx, dy + 0.8, 0.0, rot=math.pi, mat="g_black")
+        pedestal_desk(m, dx, dy, 0.0, w=2.1, d=0.9, h=0.78, top="t_wood", body="t_wood_old", panel="t_wood")
+        m.box("g_black", (dx - 0.45, dy + 0.08, 1.12), (0.56, 0.04, 0.36))
+        m.box("t_iron", (dx - 0.45, dy + 0.14, 0.88), (0.07, 0.06, 0.2))
+        m.box("t_iron", (dx - 0.45, dy + 0.12, 0.79), (0.26, 0.2, 0.02))
+        m.box("g_black", (dx - 0.45, dy + 0.34, 0.795), (0.42, 0.14, 0.025))
+        bankers_lamp(m, dx + 0.78, dy - 0.1, 0.78)
+        m.box("t_white", (dx + 0.25, dy + 0.1, 0.79), (0.22, 0.3, 0.02))
+        m.box("g_tan", (dx + 0.28, dy - 0.24, 0.8), (0.32, 0.24, 0.04))
+        chair(m, dx + 0.78, dy + 0.85, 0.0, rot=0.0, mat="g_leather")
+        chair(m, dx, dy - 0.95, 0.0, rot=math.pi, mat="g_leather")
     for k in range(3):
         m.box("t_iron", (x0 + 0.3, 9.0 + k * 0.6, 0.7), (0.5, 0.5, 1.4))   # filing cabinets
     table(m, 0.5, 9.0, 0.0, w=3.0, d=1.4, top="t_wood", legs="t_iron")   # interview room
     for s in (-1, 1):
-        chair(m, 0.5 + s * 0.6, 9.0 - 1.0 * s, 0.0, rot=0.0 if s > 0 else math.pi, mat="g_black")
-    for k in range(14):                                           # holding cell bars
-        m.cyl("t_iron", (7.0 + k * 0.5, 7.0, 0.0), 0.03, 4.2, sides=6)
-    m.box("t_iron", (10.25, 7.0, 2.2), (6.6, 0.08, 0.08))
-    m.box("t_wood", (x1 - 0.5, 10.5, 0.45), (0.5, 3.0, 0.08))
+        chair(m, 0.5 + s * 0.6, 9.0 - 1.0 * s, 0.0, rot=math.pi if s > 0 else 0.0, mat="g_leather")
+    # the holding cell: the bars stopped 4 m short of the wall and the bench floated. Now bars wall to wall in a
+    # steel frame, a barred door standing open, a bunk on legs with a mattress, a bench, a steel basin and toilet
+    bx0, bx1 = 6.1, x1
+    dg0, dg1 = 10.4, 11.5
+    for zz, hz in ((4.12, 0.16), (2.3, 0.07), (1.1, 0.07)):
+        for a, b in (((bx0, bx1),) if zz > 4 or zz > 2.2 else ((bx0, dg0), (dg1, bx1))):
+            m.box("t_iron", ((a + b) / 2, 7.0, zz), (b - a, 0.07, hz))
+    for a, b in ((bx0, dg0), (dg1, bx1)):
+        m.box("t_iron", ((a + b) / 2, 7.0, 0.04), (b - a, 0.09, 0.08))
+    q = bx0 + 0.07
+    while q < bx1:
+        inside = dg0 - 0.03 < q < dg1 + 0.03
+        m.cyl("t_iron", (q, 7.0, 2.3 if inside else 0.0), 0.016, 1.8 if inside else 4.1, sides=8)
+        q += 0.13
+    for u in (dg0, dg1):
+        m.box("t_iron", (u, 7.0, 1.17), (0.08, 0.1, 2.34))
+    for zz in (0.1, 1.1, 2.18):                                    # the door, swung back into the cell
+        m.box("t_iron", (dg0 + 0.02, 7.6, zz), (0.05, 1.04, 0.07))
+    for k in range(9):
+        m.cyl("t_iron", (dg0 + 0.02, 7.12 + k * 0.12, 0.1), 0.016, 2.08, sides=8)
+    m.box("t_iron", (dg0 + 0.02, 8.02, 1.1), (0.08, 0.2, 0.26))
+    m.cyl("g_gold", (dg0 + 0.05, 8.02, 1.1), 0.03, 0.04, sides=10, rot=RY(90))
+    for axis_, at_, a0, a1 in (('x', y1 - 0.05, 6.1, x1), ('y', x1 - 0.05, 7.1, y1), ('y', 6.13, 7.1, y1)):
+        c_, sz_ = (((a0 + a1) / 2, at_, 2.1), (a1 - a0, 0.04, 4.2)) if axis_ == 'x' else ((at_, (a0 + a1) / 2, 2.1), (0.04, a1 - a0, 4.2))
+        m.box("t_brick", c_, sz_)
+    m.box("t_steel", (x1 - 0.55, 10.6, 0.42), (0.95, 2.1, 0.06))    # bunk
+    for u in (x1 - 0.98, x1 - 0.12):
+        for v in (9.6, 11.6):
+            m.box("t_steel", (u, v, 0.2), (0.05, 0.05, 0.4))
+    m.box("t_wall_gray", (x1 - 0.55, 10.6, 0.52), (0.88, 2.0, 0.14))
+    m.box("t_white", (x1 - 0.55, 11.35, 0.64), (0.6, 0.36, 0.1))
+    m.box("t_blue", (x1 - 0.55, 10.0, 0.605), (0.92, 0.8, 0.04))
+    seats_along(x1 - 0.75, 9.7, x1 - 0.75, 11.0, 0.6, -1, 0, d=0.5, h=0.6, back=False)
+    m.box("t_wood", (9.0, y1 - 0.35, 0.45), (3.4, 0.45, 0.06))      # bench on steel legs
+    for u in (7.5, 9.0, 10.5):
+        m.box("t_steel", (u, y1 - 0.35, 0.21), (0.05, 0.36, 0.42))
+    seats_along(7.4, y1 - 0.4, 10.6, y1 - 0.4, 0.48, 0, -1, d=0.42, h=0.48, back=False)
+    m.cyl("t_steel", (13.2, y1 - 0.42, 0.0), 0.15, 0.36, sides=16, r1=0.21)                # toilet and basin
+    m.cyl("t_steel", (13.2, y1 - 0.42, 0.36), 0.22, 0.05, sides=20)
+    m.box("t_steel", (13.2, y1 - 0.13, 0.45), (0.5, 0.2, 0.9))
+    m.box("t_steel", (14.2, y1 - 0.24, 0.45), (0.12, 0.2, 0.9))
+    m.cyl("t_steel", (14.2, y1 - 0.28, 0.82), 0.12, 0.12, sides=18, r1=0.21)
+    m.cyl("t_steel", (14.2, y1 - 0.12, 0.94), 0.015, 0.16, sides=8)
+    # squad room walls: a panelled dado, a case board with photos and string, a city map
+    for at_, ax, a0, a1, sg, gp in ((x0, 'y', 3.1, y1, 1, ()), (y1, 'x', x0, -5.1, -1, ()), (-5.1, 'y', 3.1, y1, -1, ()),
+                                    (3.1, 'x', x0, -5.1, 1, ((-10.0, 1.9),))):
+        wainscot(m, ax, at_, a0, a1, 0.0, h=1.05, sgn=sg, panel=1.2, gaps=gp)
+    m.box("t_wood_old", (-5.14, 8.4, 2.05), (0.05, 3.2, 1.5))
+    m.box("g_tan", (-5.17, 8.4, 2.05), (0.03, 3.05, 1.35))
+    pins = [(7.2, 2.4), (7.9, 1.75), (8.5, 2.35), (9.1, 1.8), (9.6, 2.4)]
+    for q, (yy, zz) in enumerate(pins):
+        m.box("t_white", (-5.19, yy, zz), (0.01, 0.34, 0.42))
+        m.box(("g_leather", "t_iron", "t_wood", "g_leather", "t_iron")[q], (-5.2, yy, zz + 0.04), (0.01, 0.26, 0.26))
+        if q:
+            m.beam("t_red", (-5.21, pins[q - 1][0], pins[q - 1][1] + 0.19), (-5.21, yy, zz + 0.19), 0.008)
     for x in (0, -10, 11):
         pendant(m, x, -2.0 if x == 0 else 8.0, 4.2, drop=0.5, shade="t_iron")
     # second pass: a suspended tile ceiling with lit panels, a dark wainscot and baseboard in the lobby, a wall
@@ -5342,9 +5424,16 @@ def lm_police_in(m):
     # realism pass: the mounted unit's tack corner, lockers, a water cooler and coffee, flags, lost-horse posters
     for k in range(3):                                            # saddle racks for the mounted patrol
         sx_ = -16.5 + k * 1.3
-        m.box("t_wood", (sx_, y1 - 0.4, 1.0), (0.1, 0.6, 0.1))
-        m.box("g_leather", (sx_, y1 - 0.55, 1.12), (0.45, 0.55, 0.22))
-        m.box("t_blue", (sx_, y1 - 0.55, 0.95), (0.55, 0.6, 0.06))
+        m.box("t_wood_old", (sx_, y1 - 0.42, 1.28), (0.12, 0.8, 0.1))
+        m.beam("t_wood_old", (sx_, y1 - 0.1, 1.08), (sx_, y1 - 0.5, 1.24), 0.05)
+        m.cyl("g_leather", (sx_, y1 - 0.8, 1.27), 0.17, 0.62, sides=18, rot=RXq(-90))          # the seat over the rail
+        m.cyl("g_leather", (sx_, y1 - 0.22, 1.32), 0.2, 0.06, sides=18, rot=RXq(-90))           # cantle
+        m.cyl("g_leather", (sx_, y1 - 0.82, 1.35), 0.12, 0.07, sides=16, rot=RXq(-90))          # pommel
+        for u in (-1, 1):
+            m.box("t_blue", (sx_ + u * 0.17, y1 - 0.5, 1.08), (0.03, 0.64, 0.5), rot=(0, -u * 0.1, 0))
+            m.box("g_leather", (sx_ + u * 0.2, y1 - 0.54, 1.08), (0.03, 0.4, 0.44), rot=(0, -u * 0.1, 0))
+            m.box("t_leather", (sx_ + u * 0.225, y1 - 0.54, 0.78), (0.02, 0.04, 0.3))
+            m.box("t_steel", (sx_ + u * 0.225, y1 - 0.54, 0.62), (0.03, 0.12, 0.03))
         m.cyl("g_black", (sx_, y1 - 0.1, 1.8), 0.15, 0.18, sides=10, r1=0.13)
     m.box("t_wood", (-14.0, y1 - 0.3, 2.6), (2.0, 0.04, 0.3))
     text(m, "MOUNTED UNIT", -14.0, y1 - 0.33, 2.6, 0.1, "g_gold", depth=0.005)
@@ -5460,7 +5549,7 @@ def lm_fire_in(m):
     table(m, 5.0, 9.5, 0.0, w=2.4, d=1.0, top="t_wood")
     for s in (-1, 1):
         for q in (-0.6, 0.6):
-            chair(m, 5.0 + q, 9.5 + s * 0.8, 0.0, rot=0.0 if s < 0 else math.pi)
+            chair(m, 5.0 + q, 9.5 + s * 0.8, 0.0, rot=math.pi if s < 0 else 0.0)
     m.box("t_white", (x1 - 0.4, 4.5, 0.45), (0.6, 3.0, 0.9))               # kitchen counter
     for x in (-6, 6):
         pendant(m, x, 1.0, 9.5, drop=1.4, shade="t_iron")
@@ -5663,7 +5752,9 @@ def lm_hospital_in(m):
         m.box("t_glass", (x0 + 0.92, -6.0 + k * 1.0, 1.2), (0.04, 0.6, 0.9))
     for k in range(2):                                            # wheelchairs by the door
         wx = 9.0 + k * 0.8
-        m.box("t_blue", (wx, -14.3, 0.5), (0.5, 0.5, 0.06)); m.box("t_blue", (wx, -14.05, 0.8), (0.5, 0.05, 0.5))
+        seat_at(wx, -14.25, 0.53, 0, 1, 0.5, 0.45, 0.53)              # B1491: backs to the wall, and you can sit
+        m.box("t_blue", (wx, -14.3, 0.5), (0.5, 0.5, 0.06))
+        m.box("t_blue", (wx, -14.55, 0.8), (0.5, 0.05, 0.5))
         for s in (-1, 1):
             m.cyl("g_black", (wx + s * 0.28, -14.3, 0.32), 0.3, 0.03, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
     # second pass: suspended tile ceilings with lit panels in every room, wall handrails and corner guards, a
@@ -5919,7 +6010,7 @@ def lm_mall_in(m):
 def lm_courthouse_in(m):
     m.box("t_stone", (0, 3, 1.0), (46, 30, 2.0))
     x0, x1, y0, y1 = hall(m, "LmCourthouse", 40, 24, 2.0, 13.6, [(0.0, 3.0, 5.0), (-7.0, 2.0, 3.6), (7.0, 2.0, 3.6)],
-                          outer="t_stone", inner="t_wall_blue", floor="t_floor_check", ceil="t_ceiling", T=0.6, cy=4.0,   # B1485: civic slate-blue plaster, not the cathedral's stone
+                          outer="t_stone", inner="t_wall_court", floor="t_floor_check", ceil="t_ceiling", T=0.6, cy=4.0,   # B1485: civic slate-blue plaster, not the cathedral's stone
                           top=0.4, base="t_stone", lamps=[(0, 4, 9.0), (-13, 4, 6.0), (13, 4, 6.0)])
     _COLS(m, "t_stone", -12, 12, -10.5, 2, 12, 6, 0.6)
     m.box("t_stone", (0, -10.5, 14.4), (28, 3.2, 0.8))
@@ -5935,7 +6026,7 @@ def lm_courthouse_in(m):
         m.box("t_stone", (0, -13 - 0.45 * k, top / 2), (22, 0.9, top))
     Z = 2.0
     for sx in (-1, 1):
-        wall_y(m, "t_wall_blue", sx * 8.0, y0, y1, Z, Z + 13.6, 0.4, [(2.0, 2.4, 3.2), (10.0, 2.4, 3.2)])   # B1485 (was B1467 ashlar)
+        wall_y(m, "t_wall_court", sx * 8.0, y0, y1, Z, Z + 13.6, 0.4, [(2.0, 2.4, 3.2), (10.0, 2.4, 3.2)])   # B1485 (was B1467 ashlar)
     # the hall: a statue of Justice on a plinth, benches
     m.box("t_plaster", (0, 6.0, Z + 0.6), (1.6, 1.6, 1.2))
     m.box("t_trim", (0, 6.0, Z + 1.22), (1.8, 1.8, 0.08))
@@ -5966,9 +6057,9 @@ def lm_courthouse_in(m):
     m.box("g_black", (0, y1 - 0.05, Z + 9.6), (9.0, 0.04, 1.0))
     text(m, "HALL OF JUSTICE", 0, y1 - 0.08, Z + 9.6, 0.62, "g_gold", depth=0.02)
     for wx in (-4.5, 4.5):
-        m.box("t_trim", (wx, y1 - 0.05, Z + 6.2), (2.0, 0.04, 4.8))
-        m.box("lamp_glass", (wx, y1 - 0.08, Z + 6.2), (1.7, 0.03, 4.5))
-        m.box("t_trim", (wx, y1 - 0.1, Z + 6.2), (0.06, 0.03, 4.5))
+        m.box("t_trim", (wx, y1 - 0.05, Z + 6.6), (2.0, 0.04, 4.8))
+        m.box("lamp_glass", (wx, y1 - 0.08, Z + 6.6), (1.7, 0.03, 4.5))
+        m.box("t_trim", (wx, y1 - 0.1, Z + 6.6), (0.06, 0.03, 4.5))
     # B1289: Justice as a robed marble figure (she was a cylinder with a drum for a head and a gold bar in Unity
     # still run 51701679494): a smooth robe that flares to the plinth, shoulders, a head with a gold blindfold, one
     # arm raised with brass scales and the other holding a sword point down
@@ -5999,43 +6090,105 @@ def lm_courthouse_in(m):
     text(m, "JUSTICE", 0, 6.0 - 0.82, Z + 0.7, 0.11, "g_black", depth=0.005)
     benches(m, -3.0, -2.0, Z, 2, gap=6.0)
     runner(m, 0, 2.0, Z, 3.0, 14.0, field="t_blue")                        # B1485: woven blue, not the cathedral's red
-    # courtroom (right): judge's bench up a step, witness stand, jury box, rail and gallery benches
-    m.box("t_wood", (14.0, y1 - 1.4, Z + 0.25), (8.0, 2.6, 0.5))
-    m.box("t_wood", (14.0, y1 - 1.8, Z + 1.0), (5.0, 0.9, 1.5))
-    chair(m, 14.0, y1 - 0.9, Z + 0.5, rot=math.pi, mat="g_leather")
-    m.box("t_wood", (11.0, y1 - 3.6, Z + 0.6), (1.4, 1.2, 1.2))
-    for r in range(2):
-        for k in range(6):
-            chair(m, x1 - 1.0 - r * 0.9, 6.0 + k * 0.7, Z + r * 0.3, rot=-math.pi / 2, mat="t_wood")
-    m.box("t_wood", (x1 - 2.4, 7.8, Z + 0.5), (0.1, 4.6, 1.0))
-    for s in (-1, 1):
-        table(m, 14.0 + s * 3.0, 6.0, Z, w=2.4, d=1.0, top="t_wood", legs="t_wood")
-    m.box("t_wood", (14.0, 2.5, Z + 0.5), (10.0, 0.1, 1.0))
-    for r in range(3):
-        m.box("t_wood", (14.0, -2.0 + r * 1.3, Z + 0.45), (9.0, 0.45, 0.08))
-        m.box("t_wood", (14.0, -1.75 + r * 1.3, Z + 0.8), (9.0, 0.06, 0.7))
-    m.box("t_blue", (14.0, y1 - 0.06, Z + 5.0), (2.0, 0.04, 1.2))
-    m.cyl("g_gold", (14.0, y1 - 0.08, Z + 5.0), 0.4, 0.03, sides=16, rot=RXq(90))
-    # courtroom detail (realism pass): wood panelling, tall windows, flags, a clock, the gavel, chandeliers
-    m.box("t_wood", (x1 - 0.03, 4.0, Z + 1.3), (0.04, y1 - y0, 2.6))
-    m.box("t_wood", (14.0, y1 - 0.03, Z + 1.3), (11.0, 0.04, 2.6))
-    m.box("t_trim", (x1 - 0.05, 4.0, Z + 2.65), (0.06, y1 - y0, 0.12))
-    for k in range(4):
-        y = -4.0 + k * 5.0
+    # B1488: the courtroom (right). It had floating bench seats, a front jury row hanging above the floor, a table
+    # inside the jury box and a judge facing the wall. Now: pews each side of an aisle, a bar with a gate, counsel
+    # tables, a jury box with a raised back row, a witness stand and a panelled bench under the seal
+    cx0, yb = 8.2, y1 - 2.27
+    for at_, ax, a0, a1, sg, gp in ((x1, 'y', y0, y1, -1, ()), (cx0, 'y', y0, y1, 1, ((2.0, 2.4), (10.0, 2.4))),
+                                    (y1, 'x', cx0, x1, -1, ()), (y0, 'x', cx0, x1, 1, ())):
+        wainscot(m, ax, at_, a0, a1, Z, h=2.65, sgn=sg, panel=1.2, gaps=gp)
+    pews(m, 9.0, 11.8, -5.2, 5, Z, step=1.25)
+    pews(m, 13.4, 18.9, -5.2, 5, Z, step=1.25)
+    runner(m, 12.6, -1.3, Z, 1.3, 9.4, field="t_green", motif=False)
+    for ra, rb in ((8.3, 11.9), (13.3, 19.2)):                       # the bar: turned balusters under a broad rail
+        m.box("t_wood_old", ((ra + rb) / 2, 3.8, Z + 0.93), (rb - ra, 0.14, 0.07))
+        m.box("t_wood_old", ((ra + rb) / 2, 3.8, Z + 0.1), (rb - ra, 0.1, 0.12))
+        n_ = int((rb - ra) / 0.16)
+        for q in range(n_ + 1):
+            u = ra + 0.04 + (rb - ra - 0.08) * q / n_
+            m.cyl("t_wood", (u, 3.8, Z + 0.16), 0.028, 0.37, sides=8, r1=0.018)
+            m.cyl("t_wood", (u, 3.8, Z + 0.53), 0.018, 0.37, sides=8, r1=0.028)
+    for u, sg in ((11.9, -1), (13.3, 1)):                            # gate posts, the two leaves swung open
+        m.box("t_wood_old", (u, 3.8, Z + 0.54), (0.14, 0.16, 1.08))
+        m.box("t_wood", (u, 4.2, Z + 0.55), (0.04, 0.62, 0.6))
+        m.box("t_wood_old", (u, 4.2, Z + 0.88), (0.06, 0.66, 0.06))
+    for tx in (10.4, 14.8):                                          # counsel tables, facing the bench
+        table(m, tx, 6.6, Z, w=2.2, d=0.95, top="t_wood", legs="t_wood")
+        for q in (-0.55, 0.55):
+            chair(m, tx + q, 5.75, Z, rot=math.pi, mat="g_leather")
+            m.box("t_white", (tx + q, 6.55, Z + 0.765), (0.22, 0.3, 0.012))
+        m.cyl("g_gold", (tx, 6.8, Z + 0.76), 0.06, 0.02, sides=12)
+        m.cyl("g_gold", (tx, 6.8, Z + 0.78), 0.012, 0.28, sides=8)
+        m.cyl("t_green", (tx, 6.8, Z + 1.04), 0.13, 0.1, sides=14, r1=0.07)
+    m.box("t_wood_old", (x1 - 0.75, 7.75, Z + 0.15), (1.5, 4.7, 0.3))                      # jury box: raised back row
+    for r, (jx, jz) in enumerate(((x1 - 0.85, Z + 0.3), (x1 - 1.95, Z))):
+        for q in range(6):
+            chair(m, jx, 6.0 + q * 0.7, jz, rot=-math.pi / 2, mat="g_leather")
+    m.box("t_wood_old", (x1 - 2.6, 7.75, Z + 0.46), (0.07, 4.7, 0.92))
+    m.box("t_wood", (x1 - 2.6, 7.75, Z + 0.95), (0.2, 4.8, 0.06))
+    for q in range(4):
+        m.box("t_wood", (x1 - 2.645, 5.4 + 0.59 + q * 1.175, Z + 0.48), (0.025, 0.95, 0.58))
+    m.box("t_wood_old", (x1 - 1.35, 5.4, Z + 0.46), (2.5, 0.07, 0.92))
+    m.box("t_wood", (x1 - 1.35, 5.4, Z + 0.95), (2.6, 0.16, 0.06))
+    m.box("t_wood_old", (10.4, 11.4, Z + 0.1), (1.5, 1.4, 0.2))                            # witness stand
+    chair(m, 10.4, 11.5, Z + 0.2, rot=0.0, mat="g_leather")
+    m.box("t_wood_old", (10.4, 10.74, Z + 0.62), (1.5, 0.07, 0.84))
+    m.box("t_wood", (10.4, 10.695, Z + 0.62), (1.2, 0.025, 0.54))
+    m.box("t_wood", (10.4, 10.74, Z + 1.07), (1.6, 0.2, 0.06))
+    for u in (9.68, 11.12):
+        m.box("t_wood_old", (u, 11.35, Z + 0.62), (0.07, 1.2, 0.84))
+        m.box("t_wood", (u, 11.35, Z + 1.07), (0.14, 1.25, 0.06))
+    m.box("t_wood_old", (14.0, y1 - 1.4, Z + 0.25), (8.0, 2.6, 0.5))                       # the dais, a step each end
+    for u in (9.8, 18.2):
+        m.box("t_wood_old", (u, y1 - 1.0, Z + 0.125), (0.4, 1.4, 0.25))
+    m.box("t_wood_old", (14.0, y1 - 1.8, Z + 1.05), (5.0, 0.9, 1.6))                       # the judge's bench
+    m.box("t_wood", (14.0, y1 - 1.83, Z + 1.88), (5.3, 1.1, 0.08))
+    m.box("t_wood", (14.0, y1 - 2.29, Z + 1.79), (5.14, 0.1, 0.1))
+    m.box("t_wood", (14.0, y1 - 2.29, Z + 0.62), (5.14, 0.1, 0.24))
+    for q in range(6):
+        m.box("t_wood", (11.56 + q * 0.976, y1 - 2.28, Z + 1.2), (0.13, 0.08, 1.1))
+    for q in range(5):
+        if q != 2:
+            m.box("t_wood", (12.05 + q * 0.976, y1 - 2.265, Z + 1.22), (0.62, 0.04, 0.72))
+    m.box("g_black", (14.0, y1 - 2.27, Z + 1.24), (0.8, 0.05, 0.3))
+    text(m, "JUDGE", 14.0, y1 - 2.3, Z + 1.24, 0.2, "g_gold", depth=0.01)
+    chair(m, 14.0, y1 - 0.75, Z + 0.5, rot=0.0, mat="g_leather")
+    m.box("g_leather", (14.0, y1 - 0.51, Z + 1.35), (0.62, 0.09, 0.95))                    # its tall padded back
+    m.box("t_wood_old", (14.0, y1 - 0.45, Z + 1.35), (0.72, 0.05, 1.08))
+    m.cyl("t_wood", (14.75, y1 - 1.95, Z + 1.92), 0.09, 0.03, sides=14)                     # gavel on its block
+    m.cyl("t_wood_old", (14.69, y1 - 1.95, Z + 1.99), 0.04, 0.13, sides=12, rot=RY(90))
+    m.beam("t_wood_old", (14.75, y1 - 1.95, Z + 1.99), (14.93, y1 - 1.8, Z + 1.96), 0.022)
+    m.box("g_leather", (13.2, y1 - 1.85, Z + 1.96), (0.3, 0.42, 0.08))
+    m.cyl("g_gold", (14.0, y1 - 0.05, Z + 5.0), 0.95, 0.05, sides=36, rot=RXq(90))          # the seal: scales on blue
+    m.cyl("t_blue", (14.0, y1 - 0.08, Z + 5.0), 0.84, 0.05, sides=36, rot=RXq(90))
+    ys = y1 - 0.15
+    m.beam("g_gold", (14.0, ys, Z + 4.5), (14.0, ys, Z + 5.5), 0.045)
+    m.beam("g_gold", (13.55, ys, Z + 5.38), (14.45, ys, Z + 5.38), 0.04)
+    m.box("g_gold", (14.0, ys, Z + 4.48), (0.46, 0.04, 0.06))
+    for u in (-0.42, 0.42):
+        for e in (-0.14, 0.14):
+            m.beam("g_gold", (14.0 + u, ys, Z + 5.37), (14.0 + u + e, ys, Z + 4.98), 0.016)
+        m.box("g_gold", (14.0 + u, ys, Z + 4.96), (0.34, 0.05, 0.05))
+    for q in range(4):                                               # tall windows of daylight with glazing bars
+        y = -4.0 + q * 5.0
         m.box("t_trim", (x1 - 0.04, y, Z + 6.0), (0.06, 1.8, 5.4))
-        m.box("c_fac_glass", (x1 - 0.07, y, Z + 6.0), (0.02, 1.5, 5.0))
+        m.box("lamp_glass", (x1 - 0.07, y, Z + 6.0), (0.02, 1.5, 5.0))
+        m.box("t_trim", (x1 - 0.09, y, Z + 6.0), (0.03, 0.06, 5.0))
+        for zz in (4.75, 6.0, 7.25):
+            m.box("t_trim", (x1 - 0.09, y, Z + zz), (0.03, 1.5, 0.05))
+        m.box("t_trim", (x1 - 0.1, y, Z + 3.27), (0.2, 2.0, 0.08))
     for s, mt in ((-1, "t_blue"), (1, "t_red")):
-        m.cyl("g_gold", (14.0 + s * 3.4, y1 - 0.6, Z + 0.5), 0.03, 2.8, sides=6)
+        m.cyl("g_gold", (14.0 + s * 3.4, y1 - 0.6, Z + 0.5), 0.03, 2.8, sides=8)
         m.box(mt, (14.0 + s * 3.4 + 0.45, y1 - 0.6, Z + 2.8), (0.9, 0.02, 0.6))
-    m.cyl("t_white", (14.0, y1 - 0.08, Z + 7.6), 0.5, 0.04, sides=20, rot=RXq(90))
-    m.box("g_black", (14.0, y1 - 0.11, Z + 7.65), (0.04, 0.02, 0.35))
-    m.box("t_wood", (14.6, y1 - 1.9, Z + 1.8), (0.3, 0.08, 0.08))
-    m.box("g_black", (14.0, y1 - 2.27, Z + 1.4), (1.6, 0.03, 0.25))
-    text(m, "JUDGE", 14.0, y1 - 2.3, Z + 1.4, 0.16, "g_gold", depth=0.01)
-    for s in (-1, 1):
-        for q in (-0.6, 0.6):
-            chair(m, 14.0 + s * 3.0 + q, 5.2, Z, rot=0.0, mat="g_leather")
-        pendant(m, 14.0 + s * 3.0, 4.0, Z + 13.6, drop=6.0, shade="g_gold")
+    m.cyl("t_wood_old", (14.0, y1 - 0.05, Z + 7.6), 0.56, 0.05, sides=28, rot=RXq(90))
+    m.cyl("t_white", (14.0, y1 - 0.08, Z + 7.6), 0.5, 0.04, sides=28, rot=RXq(90))
+    for q in range(12):
+        a = q * math.pi / 6
+        m.box("g_black", (14.0 + 0.42 * math.sin(a), y1 - 0.13, Z + 7.6 + 0.42 * math.cos(a)), (0.035, 0.012, 0.06))
+    m.beam("g_black", (14.0, y1 - 0.13, Z + 7.6), (14.0, y1 - 0.13, Z + 7.95), 0.025)
+    m.beam("g_black", (14.0, y1 - 0.13, Z + 7.6), (13.8, y1 - 0.13, Z + 7.72), 0.03)
+    for px in (11.0, 17.0):
+        pendant(m, px, 4.0, Z + 13.6, drop=6.0, shade="g_gold")
     for k in range(3):                       # portraits of past judges in the hall (were blank canvases in Unity)
         painting(m, -8.0 + 0.24, -3.0 + k * 5.0, Z + 4.2, 1.0, 1.4, axis='y', sgn=1, seed=2 + 3 * k, frame="g_gold")
         if k:
@@ -6046,12 +6199,70 @@ def lm_courthouse_in(m):
         m.cyl("g_gold", (sx * 3.2, y1 - 0.6, Z), 0.03, 3.0, sides=6)
         m.cyl("g_gold", (sx * 3.2, y1 - 0.6, Z + 3.0), 0.07, 0.12, sides=8)
         m.box(("t_blue", "t_red")[sx > 0], (sx * 3.2 + 0.48, y1 - 0.6, Z + 2.55), (0.9, 0.02, 0.6))
-    # clerk's office (left): counter, file cabinets, desks
-    m.box("t_wood", (-14.0, -1.0, Z + 0.55), (10.0, 0.8, 1.1))
-    for k in range(8):
-        m.box("t_iron", (x0 + 0.35, 2.0 + k * 0.7, Z + 0.7), (0.5, 0.6, 1.4))
-    for k in range(3):
-        desk(m, -16.0 + k * 3.5, 6.0, Z, w=2.0, d=0.9, h=0.75, mat="t_wood", top="t_wood", screens=1)
+    # B1490: the clerk's office (left) was a plank counter that nobody stood at in a bare blue room. The counter now
+    # runs the width of the room in front of the three clerks, with files behind it and a waiting side by the door
+    wx1 = -8.2
+    for at_, ax, a0, a1, sg, gp in ((x0, 'y', y0, y1, 1, ()), (wx1, 'y', y0, y1, -1, ((2.0, 2.4), (10.0, 2.4))),
+                                    (y1, 'x', x0, wx1, -1, ()), (y0, 'x', x0, wx1, 1, ())):
+        wainscot(m, ax, at_, a0, a1, Z, h=1.5, sgn=sg, panel=1.2, gaps=gp)
+    cw = wx1 - x0 - 0.3
+    ccx = (x0 + wx1) / 2
+    m.box("t_wood_old", (ccx, 6.0, Z + 0.52), (cw, 0.7, 1.04))
+    m.box("t_wood_old", (ccx, 5.68, Z + 0.07), (cw, 0.12, 0.14))
+    m.box("t_plaster", (ccx, 5.96, Z + 1.07), (cw + 0.04, 0.92, 0.06))
+    n_ = 9
+    for q in range(n_):
+        m.box("t_wood", (ccx - cw / 2 + (q + 0.5) * cw / n_, 5.635, Z + 0.58), (cw / n_ - 0.24, 0.03, 0.66))
+    for wx, word in ((-16.0, "RECORDS"), (-12.5, "PERMITS"), (-9.0 - 0.25, "DEEDS")):       # a glazed window each
+        w_ = 2.2 if wx < -10 else 1.7
+        for u in (-w_ / 2, w_ / 2):
+            m.box("t_wood_old", (wx + u, 6.0, Z + 1.75), (0.1, 0.12, 1.3))
+        m.box("t_wood_old", (wx, 6.0, Z + 2.56), (w_ + 0.2, 0.16, 0.34))
+        text(m, word, wx, 5.9, Z + 2.56, 0.17, "g_gold", depth=0.01)
+        for u in (-1, 1):
+            m.box("t_pane", (wx + u * (w_ / 4 + 0.13), 6.0, Z + 1.75), (w_ / 2 - 0.36, 0.02, 1.26))
+        m.box("t_white", (wx + 0.05, 5.8, Z + 1.107), (0.22, 0.3, 0.012))
+    for k in range(6):                                                                      # filing cabinets
+        y = 8.9 + k * 0.72
+        m.box("t_iron", (x0 + 0.42, y, Z + 0.72), (0.6, 0.66, 1.44))
+        for q in range(4):
+            m.box("t_steel", (x0 + 0.735, y, Z + 0.2 + q * 0.35), (0.03, 0.6, 0.31))
+            m.box("g_gold", (x0 + 0.76, y, Z + 0.26 + q * 0.35), (0.025, 0.14, 0.03))
+    for k in range(3):                                                                      # shelves of bound records
+        shelves(m, -16.4 + k * 2.7, y1 - 0.35, Z, w=2.6, h=2.9, seed=40 + k, goods=False, mat="t_wood_old", n=6)
+        for q in range(6):
+            for b in range(17):
+                hb = 0.3 + 0.05 * ((b * 7 + q * 3 + k) % 3)
+                m.box(("g_leather", "t_green", "t_red", "g_leather", "t_blue")[(b // 4 + q + k) % 5],
+                      (-16.4 + k * 2.7 - 1.12 + b * 0.14, y1 - 0.4, Z + 0.122 + q * 2.8 / 6 + hb / 2), (0.12, 0.26, hb))
+    table(m, -13.6, 10.6, Z, w=2.6, d=1.2, top="t_wood", legs="t_wood")
+    bankers_lamp(m, -13.6, 10.6, Z + 0.76)
+    for q, u in enumerate((-0.75, 0.7)):
+        m.box("t_white", (-13.6 + u, 10.5, Z + 0.767), (0.5, 0.36, 0.012))
+        chair(m, -13.6 + u, 11.55, Z, rot=0.0, mat="g_leather")
+    runner(m, -13.4, 3.7, Z, 9.6, 1.9, field="t_blue", motif=False)
+    benches(m, -15.6, y0 + 0.75, Z, 2, gap=3.2)                                              # the waiting side
+    table(m, -13.8, -1.2, Z, w=3.0, d=1.2, top="t_wood", legs="t_wood")
+    bankers_lamp(m, -13.8, -1.2, Z + 0.76)
+    for q in (-0.9, 0.9):
+        for t in (-1, 1):
+            chair(m, -13.8 + q, -1.2 + t * 0.95, Z, rot=0.0 if t > 0 else math.pi, mat="g_leather")
+            m.box("t_white", (-13.8 + q, -1.2 + t * 0.32, Z + 0.767), (0.24, 0.32, 0.012))
+    m.box("t_wood_old", (x0 + 0.05, 2.2, Z + 2.3), (0.06, 3.2, 1.3))                        # the notice board
+    m.box("g_tan", (x0 + 0.09, 2.2, Z + 2.3), (0.03, 3.0, 1.1))
+    for q in range(7):
+        m.box("t_white", (x0 + 0.115, 0.95 + q * 0.42, Z + 2.3 + 0.18 * (1, -1, 0.5)[q % 3]), (0.01, 0.28, 0.38))
+    for q in range(3):                                                                      # daylight windows
+        y = -3.6 + q * 7.4
+        m.box("t_trim", (x0 + 0.04, y, Z + 6.0), (0.06, 1.8, 5.0))
+        m.box("lamp_glass", (x0 + 0.07, y, Z + 6.0), (0.02, 1.5, 4.6))
+        m.box("t_trim", (x0 + 0.09, y, Z + 6.0), (0.03, 0.06, 4.6))
+        for zz in (4.85, 6.0, 7.15):
+            m.box("t_trim", (x0 + 0.09, y, Z + zz), (0.03, 1.5, 0.05))
+        m.box("t_trim", (x0 + 0.1, y, Z + 3.47), (0.2, 2.0, 0.08))
+    painting(m, -15.8, y0, Z + 3.4, 2.4, 1.6, axis='x', sgn=1, seed=3)
+    painting(m, -11.8, y0, Z + 3.4, 2.4, 1.6, axis='x', sgn=1, seed=6)
+    coffers(m, x0 + 0.5, -8.3, y0 + 0.5, y1 - 0.5, Z + 13.6, step=3.8, depth=0.5)
     for x in (0, -13, 13):
         pendant(m, x, 4.0, Z + 13.6, drop=4.0, shade="g_gold")
     # second pass: coffered ceilings with gilt bosses over the great hall and the courtroom
@@ -7110,6 +7321,7 @@ def lm_university_in(m):
         table(m, -8.0, y, 0.0, w=24.0, d=1.0, top="t_wood", legs="t_wood")
         for s in (-1, 1):
             m.box("t_wood", (-8.0, y + s * 0.8, 0.45), (24.0, 0.4, 0.08))
+            seats_along(-19.8, y + s * 0.8, 3.8, y + s * 0.8, 0.49, 0, -s, d=0.4, h=0.49, back=False)   # B1491
             for q in range(9):                                      # the benches stand on legs (they floated)
                 m.box("t_wood", (-19.6 + q * 2.9, y + s * 0.8, 0.205), (0.08, 0.32, 0.41))
             m.box("t_wood", (-8.0, y + s * 0.8, 0.12), (23.4, 0.05, 0.05))
@@ -7128,13 +7340,14 @@ def lm_university_in(m):
     # realism pass: wood panelling, banners of the colleges, candle chandeliers, a crest, a globe, arm chairs
     for yy_, rail in ((y1 - 0.06, True), (y0 + 0.06, False)):              # B1452: broken at the doorways
         for ua, ub in spans(x0 + 0.1, x1 - 0.1, wall_doors('x', yy_)):
-            m.box("t_wood", ((ua + ub) / 2, yy_, 1.3), (ub - ua, 0.08, 2.6))
+            if ub - ua > 1.0:                                            # B1491: raised panels (it was a plank wall)
+                wainscot(m, 'x', y1 if rail else y0, ua, ub, 0.0, h=2.58, sgn=-1 if rail else 1, panel=1.25)
             if rail:
                 m.box("g_gold", ((ua + ub) / 2, y1 - 0.11, 2.62), (ub - ua, 0.04, 0.06))
     # a great hall, not a wooden box: plaster above the panelling, stone flags, tall windows, hammer beams
     tile_floor(m, x0, x1, y0, y1, 0.02, step=1.2)
     for sx, xe in ((1, x0), (-1, x1)):
-        m.box("t_wood", (xe + sx * 0.06, 44, 1.3), (0.08, y1 - y0 - 0.2, 2.6))
+        wainscot(m, 'y', xe, y0 + 0.1, y1 - 0.1, 0.0, h=2.58, sgn=sx, panel=1.25)
         m.box("g_gold", (xe + sx * 0.11, 44, 2.62), (0.04, y1 - y0 - 0.2, 0.06))
         m.box("lamp_glass", (xe + sx * 0.05, 44, 8.0), (0.06, 4.0, 5.0))             # a great end window
         m.cyl("lamp_glass", (xe + sx * 0.02, 44, 10.5), 2.0, 0.06, sides=24, rot=RY(90))
@@ -7166,7 +7379,7 @@ def lm_university_in(m):
     m.cyl("g_gold", (14.0, y1 - 0.12, 7.6), 0.8, 0.04, sides=6, rot=RXq(90))
     text(m, "SCIENTIA", 14.0, y1 - 0.13, 6.3, 0.22, "g_gold", depth=0.01)
     for s in (-1, 1):
-        chair(m, 14.0 + s * 2.5, y1 - 1.4, 0.5, rot=math.pi, mat="t_red")
+        chair(m, 14.0 + s * 2.5, y1 - 1.4, 0.5, rot=0.0, mat="t_red")
     m.cyl("t_wood", (34.5, 46.0, 0.0), 0.3, 0.9, sides=8)                     # globe in the library
     art_globe(m, (34.5, 46.0, 1.32), 0.43)                                    # B1452: a mapped globe
     for k in range(2):
@@ -7179,6 +7392,9 @@ def lm_university_in(m):
         shelves(m, 30.0, y0 + 1.5 + k * 3.0, 0.0, w=2.8, h=2.2, axis='y', seed=460 + k, n=4, plain=True)
     for k in range(2):
         table(m, 33.0, 40.0 + k * 4.0, 0.0, w=1.6, d=2.4, top="t_wood")
+        for s in (-1, 1):                                           # B1491: the reading tables had no chairs
+            for q in (-0.55, 0.55):
+                chair(m, 33.0 + s * 1.15, 40.0 + k * 4.0 + q, 0.0, rot=-s * math.pi / 2, mat="g_leather")
     for x in (-20, 0, 20):
         pendant(m, x, 44, 13.6, drop=4.0, shade="g_gold")
     return 134, 134, 43.0
@@ -7598,10 +7814,10 @@ def city_hall_in(m):
     desk(m, (RX + x1) / 2, y1 - 2.6, F, w=2.6, d=1.0, h=0.78, mat="t_wood", top="g_leather", screens=0)
     shade(m, (RX + x1) / 2, y1 - 2.6, F, 2.6, 1.0)                        # B1038: shadows under the desk and sofa
     shade(m, x1 - 1.0, 4.5, F, 0.9, 2.0, layers=4)
-    chair(m, (RX + x1) / 2, y1 - 1.6, F, rot=math.pi, mat="g_leather")
+    chair(m, (RX + x1) / 2, y1 - 1.6, F, rot=0.0, mat="g_leather")
     for sx in (-1, 1):
-        chair(m, (RX + x1) / 2 + sx * 0.8, y1 - 4.0, F, mat="g_leather")
-    sofa(m, x1 - 1.0, 4.5, F, rot=math.pi / 2)
+        chair(m, (RX + x1) / 2 + sx * 0.8, y1 - 4.0, F, rot=math.pi, mat="g_leather")
+    sofa(m, x1 - 1.0, 4.5, F, rot=-math.pi / 2)
     m.box("t_wood", ((RX + x1) / 2 + 0.04, (1.1 + y1) / 2, F + 0.04), (x1 - RX - 0.17, y1 - 1.14, 0.02))   # B1038 oak boards
     rug(m, (RX + x1) / 2, y1 - 3.6, F + 0.03, 5.2, 4.2, "t_blue", "g_gold")
     table(m, x1 - 2.5, 4.5, F + 0.05, w=1.2, d=0.7, h=0.45, top="t_wood", legs="t_wood")   # a sitting corner by the sofa
@@ -8137,7 +8353,7 @@ def old_town_in(m):
         table(m, -5.0 + k * 3.0, -2.6 + (k % 2) * 3.0, F, w=1.0, d=1.0, top="t_wood_old", legs="t_wood")
         for q in range(4):
             a = q * math.pi / 2
-            chair(m, -5.0 + k * 3.0 + math.cos(a) * 0.8, -2.6 + (k % 2) * 3.0 + math.sin(a) * 0.8, F, rot=a + math.pi / 2)
+            chair(m, -5.0 + k * 3.0 + math.cos(a) * 0.8, -2.6 + (k % 2) * 3.0 + math.sin(a) * 0.8, F, rot=a - math.pi / 2)
     m.cyl("t_red", (x1 - 0.06, -2.0, F + 1.8), 0.25, 0.05, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
     for k in range(5):
         m.cyl("g_gold", (x0 + 0.03, 2.0 + k * 0.5, F + 2.6), 0.12, 0.02, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))

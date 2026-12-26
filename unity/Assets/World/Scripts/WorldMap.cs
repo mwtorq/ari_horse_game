@@ -382,17 +382,8 @@ namespace World
 
         static float TerrainY(float x, float z, out bool found)
         {
-            foreach (var t in Terrain.activeTerrains)
-            {
-                if (t == null || t.terrainData == null) continue;
-                var o = t.GetPosition();
-                var sz = t.terrainData.size;
-                if (x < o.x || z < o.z || x > o.x + sz.x || z > o.z + sz.z) continue;
-                found = true;
-                return o.y + t.SampleHeight(new Vector3(x, 0f, z));
-            }
-            found = false;
-            return 0f;
+            found = WorldSea.LandHeight(x, z, out float y);
+            return y;
         }
 
         /// <summary>A clear, dry, fairly level spot near (x, z), searched in rings out to 112 m. Public for the editor
@@ -506,10 +497,15 @@ namespace World
             traveling = false;
             if (!ok)
             {
-                Debug.LogWarning("[World] travel to " + pl.name + ": no ground at all");
-                toast = "No clear ground to arrive on there.";
-                toastUntil = Time.unscaledTime + 4f;
-                yield break;
+                // Every trip lands (user, Dec 25: "This is a message that should never happen"; B1510): with no land at
+                // the place at all, it ends at your own ranch, whose ground is always there.
+                Debug.LogWarning("[World] travel to " + pl.name + ": no ground at all, going to the ranch instead");
+                i = 0;
+                pl = places[0];
+                yaw = 0f;
+                Ranch.RanchMemory.EnsureLand(pl.x, pl.z);
+                if (!LooseArrival(pl.x, pl.z, out spot))
+                    spot = new Vector3(pl.x, TerrainY(pl.x, pl.z, out _) + 0.3f, pl.z);
             }
             try { Arrive(i, pl, spot, yaw); }
             catch (Exception e)
@@ -518,6 +514,12 @@ namespace World
                 Close();                                           // never leave the map up over a trip half made
             }
         }
+
+#if UNITY_EDITOR
+        /// <summary>The build's check of a trip (WorldBuilder.FarTripCheck): where it would land, by the same search as in play.</summary>
+        public bool CheckTrip(int i, out Vector3 spot) =>
+            TryArrival(i, places[i], out spot, out _) || LooseArrival(places[i].x, places[i].z, out spot);
+#endif
 
         bool TryArrival(int i, Place pl, out Vector3 spot, out float yaw)
         {
