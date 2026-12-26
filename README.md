@@ -57,6 +57,8 @@ Work is still in progress.
 | Juan's stud barn | The championship notice board |
 | ![Show clothes from Ray's](docs/screenshots/show-clothes.jpg) | ![A mer-horse in the hidden sea city](docs/screenshots/mer-horse.jpg) |
 | A navy show coat from Ray's Clothing | A mer-horse in the hidden city under the sea |
+| ![On foot, with the camera behind you](docs/screenshots/on-foot-ranch.jpg) | ![Walking in at a shop door](docs/screenshots/on-foot-shop.jpg) |
+| On foot at the ranch, seen from behind | Walking in at a shop door |
 
 ## The game
 
@@ -83,6 +85,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - The camera follows from behind you, on foot and in the saddle alike, so you always see your own rider in the clothes you picked.
   - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose in your hands.
   - Two fingers swing the camera round you, and it stays where you put it.
+  - When you sit down against a wall, it comes round to the open side so you can see yourself and the room.
   - In the house, the barn and the shops it follows more closely, and right up against a wall your rider is left out so you can still see.
 - On foot you swim once the water is waist deep: you lie forward and swim a crawl, with a splash at each stroke, and the camera stays just over the water behind you.
   - Holding still, you tread water with your hands sculling.
