@@ -1,0 +1,2 @@
+## backlog: Open
+| B1137 | Even round dapples on the palomino Paso Fino, and a light chestnut Suffolk Punch that read as gold | built, awaiting your check | Breeds thread → coordinator | 2026-12-25 | Both seen in the build 2839 pictures (run 51875962177). The Paso Fino now has faint, uneven dapples on a soft gold coat, and the Suffolk Punch's light chestnut is a coppery red-gold between its chestnut and the old gold. | B1135, B1136 |
