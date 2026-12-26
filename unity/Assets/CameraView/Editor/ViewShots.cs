@@ -23,9 +23,16 @@ namespace CameraView.EditorTools
 
         public static void Shots(string scene, string dir, Action<Camera, string> render)
         {
-            if (!global::Ranch.EditorTools.ShotFilter.Want("view-")) return;      // [shots: view] asks for these (B610)
+            // [shots: view] asks for these (B610); [shots: view-foot] for the person on foot alone.
+            bool all = global::Ranch.EditorTools.ShotFilter.Want("view-");
+            if (!all && !global::Ranch.EditorTools.ShotFilter.Want("view-foot-")) return;
             EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
-            try { Run(dir, render); }
+            try
+            {
+                if (all) Run(dir, render);
+                try { FootShots(dir, render); }
+                catch (Exception e) { Debug.LogWarning("[View] on-foot stills failed: " + e); }
+            }
             finally
             {
                 if (sampling && UnityEditor.AnimationMode.InAnimationMode()) UnityEditor.AnimationMode.StopAnimationMode();
@@ -766,6 +773,202 @@ namespace CameraView.EditorTools
                     p.y = hit.point.y + above;
                 return;
             }
+        }
+
+        // ------------------------------------------------------------------ on foot, from behind (B1526, B1527)
+        static AnimationClip FootClip(string name) =>
+            UnityEditor.AssetDatabase.LoadAllAssetsAtPath($"Assets/People/Art/Animations/{name}.fbx").OfType<AnimationClip>()
+                .FirstOrDefault(c => !c.name.StartsWith("__preview__"));
+
+        /// <summary>The person on foot: the old view from the eyes (view-foot-X-before) and the new one from behind
+        /// (view-foot-X-after), and each movement from the front and side (view-foot-X-look).</summary>
+        static void FootShots(string dir, Action<Camera, string> render)
+        {
+            var cam = Camera.main;
+            var player = UnityEngine.Object.FindFirstObjectByType<RanchPlayer>();
+            if (cam == null || player == null || player.riderFigure == null) { Debug.LogWarning("[View] no player for the on-foot stills"); return; }
+            cam.transform.SetParent(null, true);
+            cam.aspect = 16f / 9f;
+            float fov0 = cam.fieldOfView;
+            var capsule = player.GetComponent<CharacterController>();
+            if (capsule != null) capsule.enabled = false;
+            var fig = player.riderFigure;
+            fig.SetParent(null, true);
+            fig.localScale = Vector3.one;
+            fig.gameObject.SetActive(true);
+
+            void Clip(string name, float at)
+            {
+                var clip = FootClip(name);
+                var anim = fig.GetComponentInChildren<Animator>();
+                if (clip == null || anim == null) { Debug.LogWarning("[View] on foot: no clip " + name); return; }
+                if (!sampling) { sampling = true; UnityEditor.AnimationMode.StartAnimationMode(); }
+                UnityEditor.AnimationMode.BeginSampling();
+                UnityEditor.AnimationMode.SampleAnimationClip(anim.gameObject, clip, clip.length * at);
+                UnityEditor.AnimationMode.EndSampling();
+            }
+
+            void Still(string name, Vector3 feet, float yaw, string clip, float at, WalkFigure.Doing d, bool look, float stroke = 0f)
+            {
+                try
+                {
+                    // Everything the camera must not mind belongs to the player: the capsule goes along.
+                    player.transform.SetPositionAndRotation(feet, Quaternion.Euler(0f, yaw, 0f));
+                    Physics.SyncTransforms();
+                    Vector3 eye = feet + Vector3.up * (d.sitting ? d.seat.y - feet.y + 0.8f : 1.62f);
+                    float room = ViewComfort.Closeness(feet + Vector3.up * 1.62f, player.transform);
+                    fig.gameObject.SetActive(false);
+                    cam.nearClipPlane = 0.1f;
+                    for (int i = 0; i < 90; i++) ViewComfort.Apply(cam, room * 16f, 1f / 30f);
+                    cam.transform.SetPositionAndRotation(eye, Quaternion.Euler(4f, yaw, 0f));
+                    render(cam, Path.Combine(dir, $"view-foot-{name}-before.png"));
+                    for (int i = 0; i < 90; i++) ViewComfort.Apply(cam, room * 12f, 1f / 30f);
+                    player.FootStill(cam, feet, yaw, d.sitting ? player.SeatView(d.seat + Vector3.up * 0.68f, yaw) : 0f, 8f, room, d, () => Clip(clip, at), stroke);
+                    render(cam, Path.Combine(dir, $"view-foot-{name}-after.png"));
+                    var hips = fig.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Hips);
+                    Debug.Log($"[View] on foot {name}: at {feet}, room {room:F2}, camera {Vector3.Distance(cam.transform.position, feet + Vector3.up * 1.5f):F2} m back, " +
+                              $"hips {(hips != null ? hips.position.y - feet.y : 0f):F2} m over the feet, field of view {cam.fieldOfView:F0}");
+                    if (look)
+                    {
+                        player.FootStill(cam, feet, yaw, 125f, 8f, room, d, () => Clip(clip, at), stroke);
+                        render(cam, Path.Combine(dir, $"view-foot-{name}-look.png"));
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning($"[View] on foot {name}: {e}"); }
+                finally { ViewCut.Off(); cam.fieldOfView = fov0; ViewComfort.Apply(cam, 0f, 10f); cam.fieldOfView = fov0; }
+            }
+
+            try
+            {
+                string who = fig.name.EndsWith("M") ? "M" : "F";
+                // Out in the yard, toward the barn.
+                Vector3 yard = player.transform.position; Ground(ref yard, 0f);
+                var stalls = UnityEngine.Object.FindObjectsByType<RanchStall>(FindObjectsSortMode.None).OrderBy(s => s.name, StringComparer.Ordinal).ToArray();
+                Vector3 mid = yard + Vector3.forward * 10f;
+                if (stalls.Length > 0) { mid = Vector3.zero; foreach (var s in stalls) mid += s.transform.position; mid /= stalls.Length; }
+                float toBarn = Mathf.Atan2(mid.x - yard.x, mid.z - yard.z) * Mathf.Rad2Deg;
+                Still("stand", yard, toBarn, $"MH_{who}_Idle", 0.2f, default, true);
+                Still("walk", yard, toBarn, $"MH_{who}_Walk", 0.27f, new WalkFigure.Doing { speed = 1.4f }, true);
+                Still("run", yard, toBarn, $"MH_{who}_RunFast", 0.3f, new WalkFigure.Doing { speed = 7f }, true);
+                Still("jump", yard + Vector3.up * 0.6f, toBarn, $"MH_{who}_Run", 0.25f, new WalkFigure.Doing { speed = 3.4f, airborne = true, rise = 1.5f }, true);
+                if (stalls.Length > 0)
+                {
+                    Vector3 at = stalls[0].transform.position; Ground(ref at, 0f);
+                    Still("stall", at, Mathf.Atan2(mid.x - at.x, mid.z - at.z) * Mathf.Rad2Deg, $"MH_{who}_Idle", 0.2f, default, false);
+                    Vector3 aisle = mid; Ground(ref aisle, 0f);
+                    Still("aisle", aisle, toBarn, $"MH_{who}_Walk", 0.27f, new WalkFigure.Doing { speed = 1.4f }, false);
+                }
+                var house = UnityEngine.Object.FindFirstObjectByType<RanchHouse>();
+                if (house != null && house.roomMin.Length > 0)
+                {
+                    if (house.inside != null) house.inside.SetActive(true);
+                    for (int r = 0; r < Mathf.Min(2, house.roomMin.Length); r++)
+                    {
+                        Vector3 lc = (house.roomMin[r] + house.roomMax[r]) * 0.5f; lc.y = house.roomMin[r].y;
+                        Vector3 at = house.transform.TransformPoint(lc); Ground(ref at, 0f);
+                        float far = 0f, yaw = 0f;
+                        for (int k = 0; k < 8; k++)
+                        {
+                            float free = Physics.Raycast(at + Vector3.up * 1.6f, Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward, out RaycastHit h, 15f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? h.distance : 15f;
+                            if (free > far) { far = free; yaw = k * 45f; }
+                        }
+                        Still("house" + (r + 1), at, yaw, $"MH_{who}_Idle", 0.2f, default, false);
+                    }
+                }
+                var doors = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.StartsWith("ShopDoor ")).OrderBy(t => t.name, StringComparer.Ordinal).ToArray();
+                for (int k = 0; k < Mathf.Min(3, doors.Length); k++)
+                {
+                    Vector3 step = -doors[k].forward; step.y = 0f; step.Normalize();
+                    float yaw = Mathf.Atan2(step.x, step.z) * Mathf.Rad2Deg;
+                    if (k == 0)
+                        foreach (var (tag, along) in new[] { ("door", -1.5f), ("shop", 3.5f) })
+                        {
+                            Vector3 at = doors[k].position + step * along; Ground(ref at, 0f);
+                            Still(tag, at, yaw, $"MH_{who}_Walk", 0.27f, new WalkFigure.Doing { speed = 1.4f }, false);
+                        }
+                    FootWalk(doors[k].name + " in", player, doors[k].position - step * 6f, doors[k].position + step * 4f, 0f);
+                    FootWalk(doors[k].name + " out", player, doors[k].position + step * 4f, doors[k].position - step * 6f, 0f);
+                    FootWalk(doors[k].name + " in, view set 40", player, doors[k].position - step * 6f, doors[k].position + step * 4f, 40f);
+                }
+                // Swimming: the nearest water deep enough round the yard.
+                Vector3 swimAt = Vector3.zero; bool water = false;
+                for (float r = 20f; r < 1500f && !water; r += 15f)
+                    for (int k = 0; k < 24 && !water; k++)
+                    {
+                        Vector3 q = yard + Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward * r;
+                        Ground(ref q, 0f);
+                        if (RanchWater.SurfaceDepth(q) < 2.2f) continue;
+                        q.y = RanchWater.Surface(q) - 1.25f;
+                        swimAt = q; water = true;
+                    }
+                if (!water)
+                {
+                    // None near the ranch: 80 m off the Beach.
+                    swimAt = new Vector3(-1750f, -1.25f, 1943f); water = true;
+                    toBarn = Mathf.Atan2(90f, 22f) * Mathf.Rad2Deg;
+                    Debug.Log($"[View] on foot: swimming off the Beach over {World.WorldSea.DepthAt(swimAt):F1} m of water");
+                }
+                if (water) Still("swim", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 1.4f, swimming = true }, true, 0.12f);
+                if (water) Still("swim2", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 1.4f, swimming = true }, true, 0.42f);
+                if (water) Still("tread", swimAt, toBarn, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true }, true, 0.12f);
+                // Sitting on a bench.
+                foreach (var seat in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.IndexOf("bench", StringComparison.OrdinalIgnoreCase) >= 0 && RanchPlayer.SeatNamed(t.name)
+                                      && t.GetComponentInChildren<Collider>() != null).OrderBy(t => (t.position - yard).sqrMagnitude).Take(12))
+                {
+                    bool sat = false;
+                    foreach (var axis in new[] { seat.forward, -seat.forward, seat.right, -seat.right })
+                    {
+                        Vector3 a = new Vector3(axis.x, 0f, axis.z).normalized;
+                        Vector3 stand = seat.position + a * 1.0f; Ground(ref stand, 0f);
+                        player.transform.SetPositionAndRotation(stand, Quaternion.LookRotation(-a, Vector3.up));
+                        Physics.SyncTransforms();
+                        if (!player.SitForStill()) continue;
+                        sat = true;
+                        player.SeatNow(out Vector3 hips, out float floor, out float yaw);
+                        player.StandForStill();
+                        if (capsule != null) capsule.enabled = false;
+                        Still("sit", new Vector3(hips.x, floor, hips.z), yaw, $"MH_{who}_Sit", 0.1f, new WalkFigure.Doing { sitting = true, seat = hips, floor = floor }, true);
+                        break;
+                    }
+                    if (sat) break;
+                }
+            }
+            finally { fig.gameObject.SetActive(false); }
+        }
+
+        /// <summary>Walking a line (in at a shop's door, out again), frame by frame: how the camera behind the person copes.</summary>
+        static void FootWalk(string name, RanchPlayer player, Vector3 from, Vector3 to, float viewYaw)
+        {
+            const float dt = 1f / 30f, speed = 2.4f;
+            var solver = new ViewSolver { shortest = 1.1f, swingAt = 0.95f };
+            ViewSolver.StartTestClock();
+            float yaw = Mathf.Atan2(to.x - from.x, to.z - from.z) * Mathf.Rad2Deg, nearest = 99f, worst = 0f;
+            int n = Mathf.CeilToInt(Vector3.Distance(from, to) / speed / dt), hidden = 0, off = 0, close = 0, jolts = 0;
+            Vector3 last = Vector3.zero, lastStep = Vector3.zero, vel = Vector3.zero, focus = Vector3.zero;
+            for (int i = 0; i <= n; i++)
+            {
+                Vector3 p = Vector3.Lerp(from, to, i / (float)n); Ground(ref p, 0f);
+                player.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
+                Physics.SyncTransforms();
+                Vector3 want = p + Vector3.up * 1.5f;
+                focus = i == 0 ? want : Vector3.SmoothDamp(focus, want, ref vel, 0.08f, Mathf.Infinity, dt);
+                float room = ViewComfort.SteadyRoom(p + Vector3.up * 1.62f, player.transform, false, dt);
+                Vector3 cam = solver.Solve(focus, yaw + viewYaw, 8f, Mathf.Lerp(3.9f, 2.5f, room), player.transform, player.riderFigure, dt), d = cam - focus;
+                if (solver.WallFree(focus, d.normalized, d.magnitude, player.transform, player.riderFigure, out _) < d.magnitude - 0.35f) hidden++;
+                if (Vector3.Angle(d, Quaternion.Euler(8f, yaw + viewYaw, 0f) * Vector3.back) > 3f) off++;
+                if (d.magnitude < 0.62f) close++;
+                nearest = Mathf.Min(nearest, d.magnitude);
+                if (i > 0)
+                {
+                    Vector3 step = cam - last;
+                    if (i > 1) { float j = (step - lastStep).magnitude; worst = Mathf.Max(worst, j); if (j > 0.25f) jolts++; }
+                    lastStep = step;
+                }
+                last = cam;
+                ViewSolver.TestClock += dt;
+            }
+            ViewSolver.TestClock = -1f;
+            Debug.Log($"[View] walk {name}: {n + 1} frames, off your angle {off}, person hidden by a wall {hidden}, too close to draw {close}, nearest {nearest:F2} m, jolts {jolts} (worst {worst:F2} m), view changes {solver.Switches}");
         }
 
         static void HideHorse(RanchHorse horse, bool hide)

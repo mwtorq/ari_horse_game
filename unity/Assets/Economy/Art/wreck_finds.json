@@ -1,0 +1,932 @@
+{
+ "finds": [
+  {
+   "item": "captainchest",
+   "model": "WreckChestClosed",
+   "at": [
+    12.2,
+    2.7622,
+    -0.3386
+   ],
+   "forward": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    -0.0,
+    0.9925,
+    -0.1219
+   ],
+   "amount": 1,
+   "coins": 100,
+   "gems": 4,
+   "after": "WreckChestEmpty",
+   "needs": "shipkey"
+  },
+  {
+   "item": "chest",
+   "model": "WreckChestFull",
+   "at": [
+    10.3,
+    0.2471,
+    0.828
+   ],
+   "forward": [
+    -0.342,
+    -0.1145,
+    -0.9327
+   ],
+   "up": [
+    -0.0,
+    0.9925,
+    -0.1219
+   ],
+   "amount": 1,
+   "coins": 50,
+   "gems": 2,
+   "after": "WreckChestEmpty",
+   "needs": ""
+  },
+  {
+   "item": "coinpile",
+   "model": "DiveCoins",
+   "at": [
+    2.3,
+    -0.0,
+    -1.8519
+   ],
+   "forward": [
+    -0.6428,
+    0.0934,
+    0.7603
+   ],
+   "up": [
+    -0.0,
+    0.9925,
+    -0.1219
+   ],
+   "amount": 1,
+   "coins": 15,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "coinpile",
+   "model": "DiveCoins",
+   "at": [
+    7.0,
+    0.1608,
+    0.2325
+   ],
+   "forward": [
+    0.9397,
+    -0.0417,
+    -0.3395
+   ],
+   "up": [
+    -0.0,
+    0.9925,
+    -0.1219
+   ],
+   "amount": 1,
+   "coins": 15,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "coinpile",
+   "model": "DiveCoins",
+   "at": [
+    11.9,
+    2.6264,
+    -1.48
+   ],
+   "forward": [
+    -0.1736,
+    0.12,
+    0.9775
+   ],
+   "up": [
+    -0.0,
+    0.9925,
+    -0.1219
+   ],
+   "amount": 1,
+   "coins": 15,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "gempile",
+   "model": "WreckGems",
+   "at": [
+    5.6,
+    0.2642,
+    1.0265
+   ],
+   "forward": [
+    -0.0,
+    0.1219,
+    0.9925
+   ],
+   "up": [
+    -0.0,
+    0.9925,
+    -0.1219
+   ],
+   "amount": 1,
+   "coins": 0,
+   "gems": 1,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "gempile",
+   "model": "WreckGems",
+   "at": [
+    11.2,
+    3.6626,
+    0.2563
+   ],
+   "forward": [
+    -0.5,
+    0.1055,
+    0.8596
+   ],
+   "up": [
+    -0.0,
+    0.9925,
+    -0.1219
+   ],
+   "amount": 1,
+   "coins": 0,
+   "gems": 1,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "shiplog",
+   "model": "WreckLog",
+   "at": [
+    10.3,
+    3.7357,
+    0.8518
+   ],
+   "forward": [
+    -0.342,
+    0.1145,
+    0.9327
+   ],
+   "up": [
+    -0.0,
+    0.9925,
+    -0.1219
+   ],
+   "amount": 1,
+   "coins": 0,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "china",
+   "model": "WreckChina",
+   "at": [
+    7.1,
+    0.0148,
+    -1.0578
+   ],
+   "forward": [
+    -0.9397,
+    0.0417,
+    0.3395
+   ],
+   "up": [
+    -0.0,
+    0.9925,
+    -0.1219
+   ],
+   "amount": 2,
+   "coins": 0,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "silk",
+   "model": "WreckSilk",
+   "at": [
+    3.1,
+    -0.0,
+    -2.2489
+   ],
+   "forward": [
+    -0.1736,
+    0.12,
+    0.9775
+   ],
+   "up": [
+    -0.0,
+    0.9925,
+    -0.1219
+   ],
+   "amount": 1,
+   "coins": 0,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "brass",
+   "model": "WreckBrass",
+   "at": [
+    11.6,
+    5.1293,
+    -2.0886
+   ],
+   "forward": [
+    -0.0,
+    0.1219,
+    0.9925
+   ],
+   "up": [
+    -0.0,
+    0.9925,
+    -0.1219
+   ],
+   "amount": 2,
+   "coins": 0,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "salvage",
+   "model": "WreckPlanks",
+   "at": [
+    -0.4,
+    0.2236,
+    0.7288
+   ],
+   "forward": [
+    -0.2588,
+    0.1177,
+    0.9587
+   ],
+   "up": [
+    -0.0,
+    0.9925,
+    -0.1219
+   ],
+   "amount": 3,
+   "coins": 0,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "salvage",
+   "model": "WreckPlanks",
+   "at": [
+    4.6,
+    2.698,
+    -0.8845
+   ],
+   "forward": [
+    -0.9848,
+    -0.0212,
+    -0.1724
+   ],
+   "up": [
+    -0.0,
+    0.9925,
+    -0.1219
+   ],
+   "amount": 3,
+   "coins": 0,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "shipkey",
+   "model": "WreckKey",
+   "at": [
+    -13.2541,
+    2.3284,
+    -2.8174
+   ],
+   "forward": [
+    -0.7706,
+    -0.2031,
+    0.604
+   ],
+   "up": [
+    -0.108,
+    0.9758,
+    0.1903
+   ],
+   "amount": 1,
+   "coins": 0,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "chest",
+   "model": "WreckChestFull",
+   "at": [
+    -13.7452,
+    2.1358,
+    -2.1209
+   ],
+   "forward": [
+    -0.9765,
+    -0.0682,
+    -0.2046
+   ],
+   "up": [
+    -0.108,
+    0.9758,
+    0.1903
+   ],
+   "amount": 1,
+   "coins": 50,
+   "gems": 1,
+   "after": "WreckChestEmpty",
+   "needs": ""
+  },
+  {
+   "item": "coinpile",
+   "model": "DiveCoins",
+   "at": [
+    -8.6778,
+    0.1849,
+    -3.1723
+   ],
+   "forward": [
+    -0.1866,
+    -0.2079,
+    0.9602
+   ],
+   "up": [
+    -0.108,
+    0.9758,
+    0.1903
+   ],
+   "amount": 1,
+   "coins": 15,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "gempile",
+   "model": "WreckGems",
+   "at": [
+    -12.3528,
+    4.6348,
+    -1.7784
+   ],
+   "forward": [
+    -0.1866,
+    -0.2079,
+    0.9602
+   ],
+   "up": [
+    -0.108,
+    0.9758,
+    0.1903
+   ],
+   "amount": 1,
+   "coins": 0,
+   "gems": 1,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "brass",
+   "model": "WreckBrass",
+   "at": [
+    -10.6858,
+    2.2874,
+    -1.1301
+   ],
+   "forward": [
+    -0.939,
+    -0.163,
+    0.3029
+   ],
+   "up": [
+    -0.108,
+    0.9758,
+    0.1903
+   ],
+   "amount": 2,
+   "coins": 0,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "china",
+   "model": "WreckChina",
+   "at": [
+    -10.6551,
+    0.0,
+    -1.8878
+   ],
+   "forward": [
+    0.5094,
+    0.2187,
+    -0.8323
+   ],
+   "up": [
+    -0.108,
+    0.9758,
+    0.1903
+   ],
+   "amount": 2,
+   "coins": 0,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "salvage",
+   "model": "WreckPlanks",
+   "at": [
+    -4.2,
+    0.0,
+    5.6
+   ],
+   "forward": [
+    -0.5,
+    0.0,
+    0.866
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "amount": 3,
+   "coins": 0,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "coinpile",
+   "model": "DiveCoins",
+   "at": [
+    -2.7,
+    0.1425,
+    1.2
+   ],
+   "forward": [
+    0.866,
+    0.0,
+    0.5
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "amount": 1,
+   "coins": 15,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "coinpile",
+   "model": "DiveCoins",
+   "at": [
+    4.5,
+    0.0,
+    4.6
+   ],
+   "forward": [
+    -0.9848,
+    0.0,
+    0.1736
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "amount": 1,
+   "coins": 15,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  },
+  {
+   "item": "brass",
+   "model": "WreckBrass",
+   "at": [
+    -9.5,
+    0.0,
+    -5.0
+   ],
+   "forward": [
+    0.342,
+    0.0,
+    -0.9397
+   ],
+   "up": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "amount": 2,
+   "coins": 0,
+   "gems": 0,
+   "after": "",
+   "needs": ""
+  }
+ ],
+ "dress": [
+  {
+   "model": "DiveStaghorn",
+   "at": [
+    6.6,
+    2.6351,
+    -1.3808
+   ],
+   "scale": 0.9,
+   "yaw": 33.6
+  },
+  {
+   "model": "DiveTableCoral",
+   "at": [
+    0.2,
+    2.9693,
+    1.2991
+   ],
+   "scale": 1.1,
+   "yaw": 257.1
+  },
+  {
+   "model": "DiveTableCoral",
+   "at": [
+    12.6,
+    5.0287,
+    -2.3863
+   ],
+   "scale": 0.9,
+   "yaw": 178.6
+  },
+  {
+   "model": "DiveStaghorn",
+   "at": [
+    8.4,
+    5.5474,
+    1.3854
+   ],
+   "scale": 0.7,
+   "yaw": 320.5
+  },
+  {
+   "model": "DiveTableCoral",
+   "at": [
+    2.0,
+    0.416,
+    2.2176
+   ],
+   "scale": 0.8,
+   "yaw": 63.9
+  },
+  {
+   "model": "DiveKelp1",
+   "at": [
+    7.3,
+    3.0108,
+    1.6961
+   ],
+   "scale": 0.33,
+   "yaw": 230.7
+  },
+  {
+   "model": "DiveKelp2",
+   "at": [
+    -1.0,
+    2.589,
+    -1.7778
+   ],
+   "scale": 0.39,
+   "yaw": 277.1
+  },
+  {
+   "model": "DiveKelp1",
+   "at": [
+    12.9,
+    5.4824,
+    0.8891
+   ],
+   "scale": 0.3,
+   "yaw": 325.2
+  },
+  {
+   "model": "DiveStaghorn",
+   "at": [
+    -6.6623,
+    2.9973,
+    -2.4856
+   ],
+   "scale": 1.0,
+   "yaw": 139.3
+  },
+  {
+   "model": "DiveStaghorn",
+   "at": [
+    -13.9611,
+    4.6858,
+    -2.9148
+   ],
+   "scale": 0.8,
+   "yaw": 76.6
+  },
+  {
+   "model": "DiveTableCoral",
+   "at": [
+    -9.9636,
+    2.7523,
+    -3.2772
+   ],
+   "scale": 0.7,
+   "yaw": 20.4
+  },
+  {
+   "model": "DiveKelp2",
+   "at": [
+    -7.4591,
+    2.4119,
+    0.0455
+   ],
+   "scale": 0.36,
+   "yaw": 82.2
+  },
+  {
+   "model": "DiveTableCoral",
+   "at": [
+    12.5,
+    0.0,
+    4.9
+   ],
+   "scale": 2.0,
+   "yaw": 19.4
+  },
+  {
+   "model": "DiveStaghorn",
+   "at": [
+    8.6,
+    0.0,
+    -5.3
+   ],
+   "scale": 1.7,
+   "yaw": 22.6
+  },
+  {
+   "model": "DiveBrainCoral",
+   "at": [
+    3.0,
+    0.0,
+    -5.6
+   ],
+   "scale": 1.4,
+   "yaw": 326.7
+  },
+  {
+   "model": "DiveBrainCoral",
+   "at": [
+    -4.9,
+    0.0874,
+    -3.9
+   ],
+   "scale": 1.2,
+   "yaw": 147.1
+  },
+  {
+   "model": "DiveBrainCoral",
+   "at": [
+    -9.8,
+    0.0,
+    5.2
+   ],
+   "scale": 1.6,
+   "yaw": 197.3
+  },
+  {
+   "model": "DiveBrainCoral",
+   "at": [
+    -15.6,
+    0.0,
+    -2.4
+   ],
+   "scale": 1.8,
+   "yaw": 13.7
+  },
+  {
+   "model": "DiveBrainCoral",
+   "at": [
+    15.2,
+    0.0,
+    -1.3
+   ],
+   "scale": 1.6,
+   "yaw": 348.8
+  },
+  {
+   "model": "DiveBrainCoral",
+   "at": [
+    -0.2,
+    0.0,
+    6.4
+   ],
+   "scale": 1.3,
+   "yaw": 268.0
+  },
+  {
+   "model": "DiveKelp1",
+   "at": [
+    13.6,
+    0.0,
+    -4.4
+   ],
+   "scale": 1.125,
+   "yaw": 14.7
+  },
+  {
+   "model": "DiveKelp1",
+   "at": [
+    10.6,
+    0.0,
+    6.6
+   ],
+   "scale": 0.9,
+   "yaw": 22.9
+  },
+  {
+   "model": "DiveKelp1",
+   "at": [
+    -7.8,
+    0.0,
+    -6.6
+   ],
+   "scale": 1.05,
+   "yaw": 205.8
+  },
+  {
+   "model": "DiveKelp1",
+   "at": [
+    -14.6,
+    0.0,
+    4.4
+   ],
+   "scale": 0.825,
+   "yaw": 144.8
+  },
+  {
+   "model": "DiveKelp1",
+   "at": [
+    5.8,
+    0.0,
+    -7.2
+   ],
+   "scale": 0.825,
+   "yaw": 245.2
+  },
+  {
+   "model": "DiveKelp2",
+   "at": [
+    -6.4,
+    0.0,
+    7.0
+   ],
+   "scale": 0.75,
+   "yaw": 330.7
+  },
+  {
+   "model": "DiveKelp1",
+   "at": [
+    -16.4,
+    0.0,
+    -4.4
+   ],
+   "scale": 0.9,
+   "yaw": 204.0
+  },
+  {
+   "model": "DiveKelp2",
+   "at": [
+    16.2,
+    0.0,
+    2.3
+   ],
+   "scale": 1.05,
+   "yaw": 157.5
+  },
+  {
+   "model": "MerBoulder1",
+   "at": [
+    9.8,
+    -0.12,
+    -4.9
+   ],
+   "scale": 1.0,
+   "yaw": 84.2
+  },
+  {
+   "model": "MerBoulder2",
+   "at": [
+    12.3,
+    -0.12,
+    -3.6
+   ],
+   "scale": 0.6,
+   "yaw": 243.3
+  },
+  {
+   "model": "MerBoulder2",
+   "at": [
+    -8.8,
+    -0.12,
+    4.6
+   ],
+   "scale": 0.9,
+   "yaw": 24.5
+  },
+  {
+   "model": "MerBoulder1",
+   "at": [
+    -13.9,
+    -0.12,
+    -3.4
+   ],
+   "scale": 1.1,
+   "yaw": 125.9
+  },
+  {
+   "model": "MerBoulder2",
+   "at": [
+    1.6,
+    -0.12,
+    -5.2
+   ],
+   "scale": 0.55,
+   "yaw": 19.8
+  },
+  {
+   "model": "MerBoulder1",
+   "at": [
+    -5.8,
+    -0.12,
+    4.9
+   ],
+   "scale": 0.5,
+   "yaw": 74.6
+  }
+ ],
+ "lights": [
+  {
+   "at": [
+    10.7,
+    4.6038,
+    -0.1609
+   ],
+   "range": 5.5
+  },
+  {
+   "at": [
+    4.6,
+    1.8639,
+    -0.7313
+   ],
+   "range": 6.0
+  },
+  {
+   "at": [
+    9.2,
+    1.9431,
+    -0.0861
+   ],
+   "range": 5.0
+  },
+  {
+   "at": [
+    -13.2094,
+    3.7711,
+    -2.2888
+   ],
+   "range": 4.5
+  }
+ ]
+}

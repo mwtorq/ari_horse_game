@@ -48,7 +48,7 @@ namespace World.EditorTools
                         if (slope < 0.12f) continue;
                         // glades: whole patches stay open, and the woods thin out toward the snow
                         float grove = Mathf.PerlinNoise(px / 130f + 7f, pz / 130f + 3f);
-                        if (slope < 1.3f && grove < 0.36f + 0.3f * Mathf.InverseLerp(200f, 300f, y)) continue;
+                        if (slope < 1.3f && grove < 0.27f + 0.3f * Mathf.InverseLerp(200f, 300f, y)) continue;
                         int c = Mathf.Clamp((int)((px + meta.half) / (2f * meta.half) * cells), 0, cells - 1), r = Mathf.Clamp((int)((pz + meta.half) / (2f * meta.half) * cells), 0, cells - 1);
                         if (splat[(r * cells + c) * L + path] > 25) continue;
                         if (keep.Any(p => (p.x - px) * (p.x - px) + (p.y - pz) * (p.y - pz) < 14f * 14f)) continue;
@@ -61,7 +61,7 @@ namespace World.EditorTools
                     }
             }
             float h = meta.half;
-            Plant(1650f, 3650f, 2560f, h, 10f, 0.75f);            // the mountain north-west of the city
+            Plant(1650f, 3650f, 2560f, h, 7.5f, 0.9f);            // the mountain north-west of the city
             Debug.Log($"[World] {(made.Count - before) / 5} trees on the mountain north-west of the city");
             return made.ToArray();
         }

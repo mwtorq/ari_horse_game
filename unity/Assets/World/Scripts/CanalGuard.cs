@@ -62,7 +62,7 @@ namespace World
             if (player == null) return;
             Vector3 at = player.Mount != null ? player.Mount.transform.position : player.transform.position;
             if (at.x < x0 - 150f || at.x > x1 + 150f || at.z < z0 - 150f || at.z > z1 + 150f) return;
-            if (Vehicles.VehicleDrive.Current == null && Holds(at))
+            if (Vehicles.VehicleDrive.Current == null && !CityLife.BusRide.Riding && Holds(at))
             {
                 Vector3 spot = Quay(at);
                 if (player.Mount != null) player.Mount.PlaceAt(spot);

@@ -11,7 +11,8 @@ namespace World
         public static bool AnyOpen =>
             Creator.CharacterCreator.IsOpen || Rider.Wardrobe.IsOpen || WorldMap.IsOpen || Ranch.RanchMap.IsOpen ||
             Economy.Store.IsOpen || Economy.Backpack.IsOpen || Backlog.Garden.IsOpen || Backlog.HorseDealer.IsOpen || Backlog.Breeding.IsOpen ||
-            Market.HorseList.IsOpen || Training.HorseTraining.IsOpen || Jobs.CityJobs.IsOpen || Theater.GrandTheater.IsOpen || Ranch.RanchHud.MenuOpen;
+            Market.HorseList.IsOpen || Training.HorseTraining.IsOpen || Jobs.CityJobs.IsOpen || Theater.GrandTheater.IsOpen || Ranch.RanchHud.MenuOpen ||
+            CityLife.BusRide.ListOpen || CityLife.BusRide.Riding;
 
         /// <summary>Where the world's evening buttons go (B758; user, Dec 24: after 8 PM the "Camp here" button sat in
         /// the middle of the screen): in the right-hand action column, above every button the column can hold (see below),
