@@ -1532,7 +1532,11 @@ def forecourt(m, w, y, lamps=True, benches=2, planters=4, mat="c_pave"):
         x = -w / 2 + 2 + k * (w - 4) / max(1, planters - 1)
         if abs(x) < 4.0:
             continue
-        m.box("t_stone", (x, y - 6.5, 0.4), (1.6, 1.6, 0.8))
+        m.box("t_ashlar", (x, y - 6.5, 0.36), (1.5, 1.5, 0.72))               # B1609: cut stone with a rim (it was rubble)
+        m.box("t_trim", (x, y - 6.5, 0.07), (1.66, 1.66, 0.14))
+        for e in (-1, 1):
+            m.box("t_trim", (x + e * 0.7, y - 6.5, 0.77), (0.24, 1.64, 0.14))
+            m.box("t_trim", (x, y - 6.5 + e * 0.7, 0.765), (1.16, 0.24, 0.13))
         bush(m, x, y - 6.5, 0.75, 0.85)
     if lamps:
         for x in (-w / 2 + 1.0, w / 2 - 1.0):
@@ -1635,27 +1639,46 @@ def post_office(m):
     doors = [(-1.4, 2.2, 3.8), (1.4, 2.2, 3.8)]
     # the building: a stone podium that is also the hall floor, brick walls with the two front doors open, a ceiling
     # over the hall and the roof above
-    m.box("t_stone", (0, 0, F / 2), (w + 0.6, d + 0.6, F))
+    m.box("t_ashlar", (0, 0, F / 2), (w + 0.6, d + 0.6, F))
     hollow(m, w, d, F, h, T, wall="t_brick", gaps=doors)
     m.box("t_trim", (0, 0, h - 0.25), (w + 0.7, d + 0.7, 0.5))
     m.box("t_brick", (0, 0, h + 0.35), (w + 0.2, d + 0.2, 0.7))          # parapet
     m.box("c_roof", (0, 0, h + 0.5), (w - 0.6, d - 0.6, 0.5))
     for sx in (-1, 1):                                                    # stone ground course, outside
-        m.box("t_stone", (sx * (w / 2 + 0.03), 0, 1.6), (0.1, d + 0.1, 1.4))
-    m.box("t_stone", (0, d / 2 + 0.03, 1.6), (w + 0.1, 0.1, 1.4))
-    front_band(m, "t_stone", w + 0.1, -d / 2 - 0.03, F, 2.3, 0.1, [(x, dw + 0.6, 2.0) for x, dw, _ in doors])
-    for sgn in (-1, 1):                                                   # stone quoins
-        for k in range(8):
-            for sy in (-1, 1):
-                m.box("t_plaster", (sgn * (w / 2 + 0.02), sy * (d / 2 - 0.5), 2.6 + k * 1.3), (0.1, 1.0 if k % 2 else 0.6, 0.6))
-    windows(m, 'y', -d / 2, -w / 2 + 2, -4.5, 2.5, 11.5, 3, 2, 2.0, 3.0, arch=True)
-    windows(m, 'y', -d / 2, 4.5, w / 2 - 2, 2.5, 11.5, 3, 2, 2.0, 3.0, arch=True)
-    windows(m, 'x', w / 2, -d / 2 + 2, d / 2 - 2, 2.5, 11.5, 4, 2, 1.8, 3.0)
-    windows(m, 'x', -w / 2, -d / 2 + 2, d / 2 - 2, 2.5, 11.5, 4, 2, 1.8, 3.0)
-    windows(m, 'y', d / 2, -w / 2 + 2, w / 2 - 2, 2.5, 11.5, 7, 2, 1.8, 3.0)
+        m.box("t_ashlar", (sx * (w / 2 + 0.03), 0, 1.6), (0.1, d + 0.1, 1.4))
+    m.box("t_ashlar", (0, d / 2 + 0.03, 1.6), (w + 0.1, 0.1, 1.4))
+    front_band(m, "t_ashlar", w + 0.1, -d / 2 - 0.03, F, 2.3, 0.1, [(x, dw + 0.6, 2.0) for x, dw, _ in doors])
+    for sgn in (-1, 1):                                                   # corner stones, and a cornice on brackets (B1609)
+        for sy in (-1, 1):
+            for k in range(16):
+                a, b = (1.15, 0.75) if k % 2 else (0.75, 1.15)
+                m.box("t_ashlar", (sgn * (w / 2 + 0.06 - a / 2), sy * d / 2, 2.65 + k * 0.62), (a, 0.2, 0.57))
+                m.box("t_ashlar", (sgn * w / 2, sy * (d / 2 + 0.06 - b / 2), 2.65 + k * 0.62), (0.2, b, 0.57))
+        for k in range(20):
+            m.box("t_trim", (sgn * (w / 2 + 0.36), -10.4 + 20.8 * k / 19, h - 0.62), (0.5, 0.24, 0.34))
+        m.box("t_trim", (sgn * (w / 2 + 0.05), 0, 2.36), (0.3, d + 0.3, 0.14))
+    for k in range(32):
+        x = -16.4 + 32.8 * k / 31
+        m.box("t_trim", (x, d / 2 + 0.36, h - 0.62), (0.24, 0.5, 0.34))
+        if abs(x) > 4.6:
+            m.box("t_trim", (x, -d / 2 - 0.36, h - 0.62), (0.24, 0.5, 0.34))
+    m.box("t_trim", (0, 0, h + 0.05), (w + 1.5, d + 1.5, 0.2))
+    m.box("t_trim", (0, d / 2 + 0.05, 2.36), (w + 0.34, 0.3, 0.13))
+    for x in (6.0, 9.6, 13.2):
+        for s_ in (-1, 1):
+            m.box("t_trim", (s_ * 10.6, -d / 2 - 0.05, 2.36), (12.9, 0.3, 0.13)) if x == 6.0 else None
+            tall_window(m, 'x', -d / 2, -1, s_ * x, 2.95, 1.9, 2.5, hood="arch", bars=(4, 4))
+            tall_window(m, 'x', -d / 2, -1, s_ * x, 8.0, 1.9, 2.9, hood="gable", bars=(4, 5))
+    for y in (-8.0, -4.0, 0.0, 4.0, 8.0):
+        for s_ in (-1, 1):
+            tall_window(m, 'y', s_ * w / 2, s_, y, 2.95, 1.8, 2.5, hood="arch", bars=(3, 4))
+            tall_window(m, 'y', s_ * w / 2, s_, y, 8.0, 1.8, 2.9, hood="flat", bars=(3, 5))
+    for x in (-13.5, -9.0, -4.5, 0.0, 4.5, 9.0, 13.5):
+        tall_window(m, 'x', d / 2, 1, x, 2.95, 1.8, 2.5, hood="arch", bars=(3, 4))
+        tall_window(m, 'x', d / 2, 1, x, 8.0, 1.8, 2.9, hood="flat", bars=(3, 5))
     # the central bay (plaster, with a pediment and the clock) stands proud of the wall around the doors
-    front_band(m, "t_plaster", 8.6, -d / 2 - 0.3, 0.0, 13.0, 0.8, [(x, dw, dh + F) for x, dw, dh in doors])
-    pediment_at(m, 9.2, -d / 2 - 0.75, -d / 2 + 0.3, h + 0.7, ratio=0.22)
+    front_band(m, "t_ashlar", 8.6, -d / 2 - 0.3, 0.0, 13.0, 0.8, [(x, dw, dh + F) for x, dw, dh in doors])
+    pediment_at(m, 9.2, -d / 2 - 0.75, -d / 2 + 0.3, h + 0.7, mat="t_ashlar", ratio=0.22)
     clock(m, "LM_PostOffice", (0, -d / 2 - 0.78, 10.6), '-y', 1.3)
     for x, dw, dh in doors:                                               # door frames, and the doors standing open inward
         m.box("t_trim", (x, -d / 2 - 0.72, F + dh + 0.15), (dw + 0.6, 0.2, 0.35))
@@ -1668,7 +1691,7 @@ def post_office(m):
                 m.box("t_wood", (lx, ly, F + dz), (0.07, 1.05, 0.12))
             for dy in (-0.47, 0.47):
                 m.box("t_wood", (lx, ly + dy, F + 2.45), (0.07, 0.12, 1.8))
-    steps(m, 10.0, -d / 2 - 1.25, 5)                                      # up to the plinth's edge (was a 1.4 m gap)
+    steps(m, 10.0, -d / 2 - 1.25, 5, mat="t_ashlar")                                      # up to the plinth's edge (was a 1.4 m gap)
     m.box("t_blue", (0, -d / 2 - 0.82, 7.0), (7.6, 0.06, 1.0))           # blue fascia band with the name
     text(m, "POST OFFICE", 0, -d / 2 - 0.85, 7.0, 0.56, "t_white")
     for x in (-8, 8):                                                     # flagpoles and mailboxes out front
@@ -3402,30 +3425,20 @@ def observatory(m):
     w, d, h = 30.0, 22.0, 9.0
     # the walk-in ground floor (B760): an entrance hall with a model solar system, a planetarium room with a starry
     # dome ceiling, and a telescope gallery with old instruments
-    m.box("t_stone", (0, 0, 0.45), (w + 0.6, d + 0.6, 0.9))
-    x0, x1, y0, y1 = hall(m, "LM_Observatory", w, d, 0.9, h - 0.9, [(0.0, 2.4, 3.4)], outer="t_plaster",
-                          inner="t_wall_sage", floor="t_floor_check", ceil="t_ceiling", T=0.4, top=0.4, base="t_stone",
+    m.box("t_trim", (0, 0, 0.45), (w + 0.6, d + 0.6, 0.9))
+    x0, x1, y0, y1 = hall(m, "LM_Observatory", w, d, 0.9, h - 0.9, [(0.0, 2.4, 3.4)], outer="t_white",
+                          inner="t_wall_sage", floor="t_floor_check", ceil="t_ceiling", T=0.4, top=0.4, base="t_trim",
                           lamps=[(0, -3.5, 5.5), (-9.5, 3.0, 4.5), (9.5, 3.0, 4.5)])
-    m.box("t_trim", (0, 0, h - 0.25 + 0.1), (w + 0.7, d + 0.7, 0.5))
-    m.box("t_plaster", (0, 0, h + 0.35), (w + 0.2, d + 0.2, 0.7))          # parapet
-    m.box("c_roof", (0, 0, h + 0.5), (w - 0.6, d - 0.6, 0.5))
     observatory_rooms(m, x0, x1, y0, y1, 0.9, h)
-    windows(m, 'y', -d / 2, -w / 2 + 2, -2.5, 1.8, 8.0, 3, 1, 1.6, 2.8, arch=True)
-    windows(m, 'y', -d / 2, 2.5, w / 2 - 2, 1.8, 8.0, 3, 1, 1.6, 2.8, arch=True)
-    for s in (-1, 1):
-        windows(m, 'x', s * w / 2, -d / 2 + 2, d / 2 - 2, 1.8, 8.0, 4, 1, 1.6, 2.8, arch=True)
-    m.box("t_stone", (0, -d / 2 - 1.9, 0.45), (10.6, 3.8, 0.9))            # the porch floor under the columns (B1073)
-    portico(m, 10.0, -d / 2 - 3.0, 0.9, 6.0, 4, r=0.4, depth=3.0)
-    steps(m, 9.0, -d / 2 - 4.4, 4)
-    # the main telescope dome on a drum, with its shutter slit open
-    top = dome(m, (0, 2.0, h + 0.7), 7.2, h=6.8, mat="t_white", sides=28, drum=3.2, lantern=False)
-    m.box("g_black", (0, 2.0 - 3.0, h + 0.7 + 3.2 + 4.0), (1.8, 6.5, 6.0), rot=(math.radians(-35), 0, 0))
-    m.beam("t_iron", (0, 2.0, h + 6), (0, -3.5, h + 12.0), 0.9)          # the telescope tube peeking out
-    for s in (-1, 1):                                                     # two small side domes
-        dome(m, (s * 11.5, 4.0, h + 0.7), 2.6, h=2.4, mat="t_roof_green", sides=18, drum=1.2, lantern=False)
+    observatory_outside(m, w, d, h, 0.9)
+    top = 20.2
+    m.box("t_trim", (0, -d / 2 - 1.9, 0.45), (10.6, 3.8, 0.9))              # the porch floor before the portal (B1073)
+    steps(m, 9.0, -d / 2 - 4.4, 4, mat="t_trim")
     forecourt(m, w, -d / 2 - 4.4, benches=2, planters=4)
     m.cyl("t_iron", (-12, -d / 2 - 6, 0), 0.08, 6.0, sides=6)             # a sundial and weather mast out front
-    m.cyl("t_stone", (8, -d / 2 - 6, 0), 1.2, 1.0, sides=16)
+    m.cyl("t_ashlar", (8, -d / 2 - 6, 0), 1.2, 0.3, sides=24)
+    m.cyl("t_ashlar", (8, -d / 2 - 6, 0.3), 0.5, 0.5, sides=20, r1=0.42)
+    m.cyl("t_trim", (8, -d / 2 - 6, 0.8), 1.05, 0.2, sides=32)
     m.prism("g_gold", [(8, 1.0), (8.9, 1.0), (8, 1.8)], 'y', -d / 2 - 6.04, -d / 2 - 5.96)
     return w, d + 8, top
 
@@ -6840,6 +6853,135 @@ def tavern_outside(m, W, D, H):
     for k in range(int(W / 0.9)):
         for yy, e in ((yf, -1), (D / 2, 1)):
             m.box("t_trim", (-W / 2 + 0.55 + k * 0.9, yy + e * 0.18, H - 0.62), (0.24, 0.34, 0.46))
+
+
+def observatory_outside(m, w, d, h, F):
+    """The Observatory from the street (B1609): white walls with tall bronze-barred windows, a night-blue frieze of gold
+    stars, a stepped portal with a rayed star over the door, and a dome whose shutter stands open for a real telescope.
+    It was one more little temple, with black blocks for the shutter and the telescope."""
+    yf, W_, T_, G = -d / 2, "t_white", "t_trim", "g_gold"
+
+    def star(x, y, z, r, sg=-1):
+        """A six-pointed gold star standing 3 cm proud of a wall that faces y."""
+        for e, o in ((1, 0.0), (-1, 0.012)):
+            pts = [(x - r * 0.87, z - e * r * 0.5), (x + r * 0.87, z - e * r * 0.5), (x, z + e * r)][::e]
+            m.prism(G, pts, 'y', *sorted((y, y + sg * (0.04 + o))))
+
+    for s in (-1, 1):                                                      # foot, frieze and stepped cornice
+        m.box(T_, (s * (w / 2 + 0.05), 0, F + 0.35), (0.3, d + 0.3, 0.7))
+        m.box("t_blue", (s * (w / 2 + 0.04), 0, 7.95), (0.12, d + 0.08, 0.9))
+        m.box(T_, (s * (w / 2 + 0.06), 0, 7.42), (0.3, d + 0.28, 0.16))
+        for x in (4.4, 6.9, 9.4, 11.9, 14.5):                               # flat ribs between the windows
+            m.box(T_, (s * x, yf - 0.08, 4.5), (0.62, 0.16, 5.8))
+            m.box(T_, (s * x, d / 2 + 0.08, 4.5), (0.62, 0.16, 5.8))
+        for x in (5.65, 8.15, 10.65, 13.2):
+            for yy, sy in ((yf, -1), (d / 2, 1)):
+                tall_window(m, 'x', yy, sy, s * x, 2.0, 1.2, 4.7, hood="flat", bars=(2, 7))
+            for q in (-0.7, 0.0, 0.7):
+                star(s * x + q, yf - 0.1, 7.95 + (0.16 if q else -0.1), 0.17 if q else 0.24)
+        for y in (-8.8, -4.4, 0.0, 4.4, 8.8):
+            tall_window(m, 'y', s * w / 2, s, y, 2.0, 1.4, 4.7, hood="flat", bars=(2, 7))
+        for y in (-10.7, -6.6, -2.2, 2.2, 6.6, 10.7):
+            m.box(T_, (s * (w / 2 + 0.08), y, 4.5), (0.16, 0.62, 5.8))
+    for yy, sy in ((yf, -1), (d / 2, 1)):
+        m.box("t_blue", (0, yy + sy * 0.04, 7.95), (w + 0.12, 0.12, 0.9))
+        m.box(T_, (0, yy + sy * 0.06, 7.42), (w + 0.38, 0.3, 0.15))
+    m.box(T_, (0, d / 2 + 0.05, F + 0.35), (w + 0.36, 0.3, 0.72))
+    for s in (-1, 1):
+        m.box(T_, (s * 8.3, yf - 0.05, F + 0.35), (13.8, 0.3, 0.72))
+    for z, o, t in ((8.65, 0.7, 0.5), (9.15, 1.3, 0.5), (9.62, 0.7, 0.44)):
+        m.box(T_, (0, 0, z), (w + o, d + o, t))
+    m.box("c_roof", (0, 0, 9.86), (w, d, 0.1))
+    # the portal, stepping back to the door in three frames
+    for a, b, y, top in ((3.0, 4.4, yf - 1.3, 10.4), (2.2, 3.1, yf - 0.95, 6.3), (1.5, 2.3, yf - 0.6, 5.5)):
+        D_ = yf - y
+        for s in (-1, 1):
+            m.box(W_ if a == 3.0 else T_, (s * (a + b) / 2, yf - D_ / 2 + 0.03, (F + top) / 2), (b - a, D_ + 0.06, top - F))
+        if a < 3.0:
+            m.box(T_, (0, yf - D_ / 2 + 0.03, top - 0.3), (2 * a + 0.1, D_ + 0.05, 0.6))
+    m.box(W_, (0, yf - 0.62, 8.35), (6.1, 1.3, 4.1))
+    m.box(T_, (0, yf - 0.66, 10.55), (9.4, 1.7, 0.34))
+    m.box(T_, (0, yf - 0.6, 10.95), (7.6, 1.4, 0.5))
+    m.box(T_, (0, yf - 0.6, 11.35), (5.6, 1.2, 0.34))
+    m.box("t_glass", (0, yf - 0.08, 4.62), (3.0, 0.14, 0.7))
+    for k in range(5):
+        m.box(G, (-1.2 + 0.6 * k, yf - 0.17, 4.62), (0.05, 0.05, 0.7))
+    m.box("t_blue", (0, yf - 1.3, 7.0), (5.9, 0.08, 0.95))
+    text(m, "OBSERVATORY", 0, yf - 1.35, 7.0, 0.55, "g_gold", depth=0.04)
+    for k in range(13):                                                    # a star with long rays over the name
+        a = math.pi * k / 12
+        r = 2.5 if k % 2 == 0 else 1.7
+        m.beam(G, (0.45 * math.cos(a), yf - 1.31, 7.85 + 0.45 * math.sin(a)), (r * math.cos(a), yf - 1.31, 7.85 + r * math.sin(a) * 0.86), 0.07)
+    star(0, yf - 1.28, 8.0, 0.55)
+    for s in (-1, 1):
+        m.box("t_iron", (s * 3.7, yf - 1.4, 3.9), (0.1, 0.3, 0.1))           # lamps on the portal
+        m.cyl("lamp_bulb", (s * 3.7, yf - 1.55, 3.3), 0.15, 1.0, sides=14)
+        for z in (3.24, 4.3):
+            m.cyl(G, (s * 3.7, yf - 1.55, z), 0.2, 0.07, sides=14)
+    # the main dome: a drum with a railed walk, ribs, an open shutter and the telescope
+    cy, R, z0 = 2.0, 7.2, 13.0
+    m.cyl(W_, (0, cy, 9.6), 7.5, z0 - 9.6, sides=48)
+    m.cyl(T_, (0, cy, 9.8), 7.75, 0.4, sides=48)
+    m.cyl(T_, (0, cy, z0 - 0.5), 8.3, 0.3, sides=48)
+    m.cyl(T_, (0, cy, z0 - 0.2), 7.4, 0.3, sides=48)
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        c, q = math.cos(a), math.sin(a)
+        m.box("t_glass", (7.48 * c, cy + 7.48 * q, 11.3), (0.1, 1.0, 1.4), rot=(0, 0, a))
+        for e in (-0.56, 0.56):
+            m.box(T_, (7.5 * c - e * q, cy + 7.5 * q + e * c, 11.3), (0.16, 0.13, 1.7), rot=(0, 0, a))
+        for z in (10.52, 12.08):
+            m.box(T_, (7.5 * c, cy + 7.5 * q, z), (0.18, 1.24, 0.14), rot=(0, 0, a))
+        m.cyl("t_steel", (8.15 * c, cy + 8.15 * q, z0 - 0.2), 0.035, 1.0, sides=6)
+        b = 2 * math.pi * (k + 1) / 24
+        for z in (z0 + 0.3, z0 + 0.78):
+            m.beam("t_steel", (8.15 * c, cy + 8.15 * q, z), (8.15 * math.cos(b), cy + 8.15 * math.sin(b), z), 0.045)
+    _DOME(m, W_, (0, cy, z0), R, R, segs=48, rings=14)
+
+    def strip(mat, xa, xb, r, a0, a1, n=28):
+        """A band over the dome, front to back, between x = xa and xb at radius r."""
+        P = lambda x, a: (x, cy - math.sqrt(r * r - x * x) * math.cos(a), z0 + math.sqrt(r * r - x * x) * math.sin(a))
+        for k in range(n):
+            u, v = a0 + (a1 - a0) * k / n, a0 + (a1 - a0) * (k + 1) / n
+            m.poly(mat, [P(xa, u), P(xb, u), P(xb, v), P(xa, v)])
+        return P
+    for k in range(24):                                                    # seams, except where the shutter runs
+        a = 2 * math.pi * (k + 0.5) / 24
+        if abs(math.cos(a)) < 0.45 and math.sin(a) < 0:
+            continue
+        p = [((R + 0.02) * math.cos(a) * math.cos(t), cy + (R + 0.02) * math.sin(a) * math.cos(t), z0 + (R + 0.02) * math.sin(t)) for t in (math.pi / 2 * q / 9 for q in range(9))]
+        for u, v in zip(p, p[1:]):
+            m.beam(T_, u, v, 0.07)
+    lo, hi = math.radians(14), math.radians(112)
+    strip("g_black", -1.05, 1.05, R + 0.1, lo, hi)
+    for xa, xb in ((-3.0, -1.1), (1.1, 3.0)):                                # the two leaves of the shutter, slid apart
+        P = strip(W_, xa, xb, R + 0.32, lo - 0.06, hi)
+        for x in (xa, xb):
+            for k in range(14):
+                u, v = lo - 0.06 + (hi - lo + 0.06) * k / 14, lo - 0.06 + (hi - lo + 0.06) * (k + 1) / 14
+                m.beam(T_, P(x, u), P(x, v), 0.24)
+        m.beam(T_, P(xa, lo - 0.06), P(xb, lo - 0.06), 0.24)
+        m.beam(T_, P(xa, hi), P(xb, hi), 0.24)
+    t0, dr = Vector((0, cy, z0 + 0.6)), Vector((0, -math.cos(math.radians(48)), math.sin(math.radians(48))))
+    at = lambda q: t0 + dr * q
+    rod(m, "t_steel", at(5.0), at(9.2), 0.62, sides=24)                      # the telescope
+    rod(m, W_, at(7.2), at(8.9), 0.66, sides=24)
+    for q in (7.15, 8.9):
+        rod(m, G, at(q), at(q + 0.12), 0.7, sides=24)
+    rod(m, "t_glass", at(9.2), at(9.22), 0.52, sides=24)
+    rod(m, "t_iron", at(6.6) + Vector((0.78, 0, 0)), at(8.6) + Vector((0.78, 0, 0)), 0.12, sides=12)
+    for q in (7.0, 8.2):
+        m.beam("t_iron", at(q) + Vector((0.55, 0, 0)), at(q) + Vector((0.8, 0, 0)), 0.08)
+    for s in (-1, 1):                                                      # two small copper domes
+        c = (s * 11.6, 4.0)
+        m.cyl(W_, (c[0], c[1], 9.7), 2.4, 1.7, sides=28)
+        m.cyl(T_, (c[0], c[1], 11.3), 2.65, 0.25, sides=28)
+        _DOME(m, "t_roof_green", (c[0], c[1], 11.5), 2.45, 2.3, segs=28, rings=8)
+        m.cyl(G, (c[0], c[1], 13.75), 0.08, 1.0, sides=8, r1=0.02)
+        ball(m, G, c[0], c[1], 13.95, 0.18, sides=12)
+        for k in range(8):
+            a = 2 * math.pi * (k + 0.5) / 8
+            m.box("t_glass", (c[0] + 2.38 * math.cos(a), c[1] + 2.38 * math.sin(a), 10.55), (0.1, 0.6, 0.8), rot=(0, 0, a))
 
 
 def lancet(m, ax, at, sg, u, z0, ww, hh, trim="t_trim", louver=False, bars=2):
