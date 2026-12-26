@@ -1,0 +1,3 @@
+## backlog: Open
+| B1524 | City University quad: the three side ranges were blank brick, the lawn flat green paint and the tower clock had no hands; now leaded windows in stone frames, buttresses, oak doors, a real lawn, lamps, benches and a working-looking clock face | built, awaiting your check | Interiors realism pass | 2026-12-26 | `unity/Tools/world/build_landmarks.py`, `unity/Tools/world/make_lawn.py` |  |
+| B1525 | City Stadium: the pitch was flat green paint; now real turf mown in stripes | built, awaiting your check | Interiors realism pass | 2026-12-26 | `unity/Tools/world/build_landmarks.py` |  |

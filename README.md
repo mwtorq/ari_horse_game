@@ -328,10 +328,12 @@ Each sport has a venue out in the countryside, with a host:
   - The Courthouse's great hall has framed portraits of past judges where blank canvases hung, a moulded band halfway up its tall walls and two flags by the back wall.
   - The Public Library's circulation desk has raised wood panels in dark moulded frames on a dark kick, a top rail and a brass LOANS plate, and the reading-room clock has a dark rim and hour marks.
   - The Fire Station's engines carry their names, ENGINE ONE, ENGINE TWO and LADDER ONE, across their cab fronts, with round chrome headlamps and black corner trims.
+  - The University's quad is a real college court: brick ranges with stone-framed leaded windows, some of them lit, buttresses, oak doors, a mown lawn, lamps and benches along the stone walks, and a tower clock with hands.
   - The University's Great Hall has benches on legs, a red runner down each long table, candles in the candlesticks and plates laid at every place.
   - Its walls have raised walnut panels, you can sit at the long tables, the two chairs on the dais face the hall, and the college library's reading tables have leather chairs.
   - The Botanic Garden's lily pond shows clean water instead of black shards where the water met its stone rim.
   - The aquarium's outdoor seal pool and the zoo's penguin pool and plaza fountain show their water, which sat at or below their rims.
+  - The City Stadium's pitch is real turf, mown in light and dark stripes.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
   - The Bus Terminal's bay signs read BAY ONE to BAY TWELVE, each bay has a painted yellow line and a raised kerb at its edge, and its front wall and vending machines are clear glass.
   - Its bay canopies stand on round steel posts with bolted base plates, collars and braced cross beams, under a smooth painted soffit with strip lights and white fascias, and the bay signs have white frames.

@@ -209,6 +209,9 @@ namespace World.EditorTools
             { "t_litglass_red", new Spec(null, null, C(0.66f, 0.13f, 0.13f), 0.5f) },
             { "t_litglass_gold", new Spec(null, null, C(0.86f, 0.62f, 0.22f), 0.5f) },
             { "t_litglass_green", new Spec(null, null, C(0.20f, 0.46f, 0.26f), 0.5f) },
+            // B1524: a mown lawn and its darker mowing stripe, from Tools/world/make_lawn.py
+            { "t_lawn", new Spec(Tex + "town_lawn_diff.jpg", null, C(1f, 1f, 1f), 0.03f) },
+            { "t_lawn_dark", new Spec(Tex + "town_lawn_diff.jpg", null, C(0.80f, 0.84f, 0.80f), 0.03f) },
             { "t_beam_dark", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.34f, 0.26f, 0.21f), 0.1f) },   // B1512: oiled old timber
             // B1512: lantern paper and lit paper windows of the Lantern District, drawn unlit so they glow
             { "t_litglass_paper", new Spec(null, null, C(1f, 0.76f, 0.42f), 0.1f) },

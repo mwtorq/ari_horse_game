@@ -7393,7 +7393,9 @@ def lm_equestrian_in(m):
 @landmark("LmStadium", "City Stadium")
 def lm_stadium_in(m):
     _BBASE(m, 134, 134, "c_concrete")
-    m.cyl("t_green", (0, 0, 0.0), 34.0, 0.12, sides=48)
+    m.cyl("t_lawn", (0, 0, 0.0), 34.0, 0.12, sides=48)               # B1525: real turf, mown in stripes (it was flat paint)
+    for k in range(-6, 7, 2):
+        m.box("t_lawn_dark", (0, k * 4.0, 0.121), (39.8, 4.0, 0.004))
     m.box("t_white", (0, 0, 0.13), (40, 0.18, 0.02))               # the halfway line and the touchlines
     for sx in (-1, 1):
         m.box("t_white", (sx * 20.0, 0, 0.13), (0.18, 52.18, 0.02))
@@ -7506,32 +7508,120 @@ def lm_stadium_in(m):
     return 134, 134, 36.0
 
 
+def college_front(m, face, at, sg, a0, a1, H, skip=()):
+    """The front of a college range (B1524: the quad's ranges were blank brick): a stone plinth and string course,
+    buttresses, two rows of tall leaded windows in stone surrounds and an oak door in the middle. face is the wall's
+    normal axis, at its plane, sg the way it faces. skip lists (from, to) stretches of the ground floor that stay
+    clear of windows, plinth and door (a wall with its own way in)."""
+    def B(mat, a, z, out, sa, sz, dp):
+        m.box(mat, (at + sg * out, a, z) if face == "x" else (a, at + sg * out, z), (dp, sa, sz) if face == "x" else (sa, dp, sz))
+    L, mid = a1 - a0, (a0 + a1) / 2
+    clear = lambda a, w: all(a + w / 2 <= u or a - w / 2 >= v for u, v in skip)
+    n = max(2, int(L / 5.0))
+    n += 1 - n % 2                                                   # a middle bay for the door
+    bay = L / n
+    e = a0
+    for u, v in sorted(skip) if skip else ((mid - 1.3, mid + 1.3),):    # the plinth stops at the doors
+        B("t_ashlar", (e + u) / 2, 0.5, 0.08, u - e, 1.0, 0.16)
+        e = v
+    B("t_ashlar", (e + a1) / 2, 0.5, 0.08, a1 - e, 1.0, 0.16)
+    B("t_ashlar", mid, 7.0, 0.07, L, 0.3, 0.14)
+    for k in range(n + 1):
+        a = min(max(a0 + k * bay, a0 + 0.35), a1 - 0.35)
+        if not clear(a, 0.9):
+            continue
+        B("t_brick", a, 5.6, 0.2, 0.7, 11.2, 0.4)
+        B("t_ashlar", a, 11.3, 0.21, 0.8, 0.25, 0.44)
+        B("t_ashlar", a, 0.5, 0.25, 0.84, 1.0, 0.5)
+    for k in range(n):
+        a = a0 + (k + 0.5) * bay
+        for z0, h in ((1.9, 3.6), (8.2, 3.6)):
+            if z0 < 5 and (not clear(a, 2.6) if skip else k == n // 2):
+                continue
+            lit = "t_litglass_window" if (k * 7 + int(z0)) % 5 == 0 else "t_glass"
+            B(lit, a, z0 + h / 2, 0.02, 1.7, h, 0.04)
+            for t in (-1, 1):
+                B("t_ashlar", a + t * 0.96, z0 + h / 2, 0.07, 0.24, h + 0.3, 0.14)
+            B("t_ashlar", a, z0 + h + 0.14, 0.08, 2.3, 0.3, 0.18)
+            B("t_ashlar", a, z0 - 0.1, 0.13, 2.4, 0.2, 0.28)
+            B("t_ashlar", a, z0 + h / 2, 0.06, 0.12, h, 0.08)
+            B("t_ashlar", a, z0 + h * 0.66, 0.06, 1.7, 0.12, 0.08)
+            for q in range(1, 9):                                    # leading
+                B("t_iron", a, z0 + h * q / 9, 0.045, 1.7, 0.02, 0.012)
+            for q in (-0.64, -0.42, -0.2, 0.2, 0.42, 0.64):
+                B("t_iron", a + q, z0 + h / 2, 0.045, 0.02, h, 0.012)
+    if not skip:                                                     # the oak door under a stone arch block, with a step
+        B("t_wood_old", mid, 1.45, 0.05, 1.9, 2.9, 0.1)
+        for q in range(7):
+            B("t_beam_dark", mid - 0.84 + q * 0.28, 1.45, 0.105, 0.03, 2.8, 0.02)
+        for z in (0.6, 2.2):
+            B("t_iron", mid, z, 0.12, 1.7, 0.09, 0.03)
+        for t in (-1, 1):
+            B("t_ashlar", mid + t * 1.13, 1.6, 0.13, 0.36, 3.2, 0.26)
+            B("g_gold", mid + t * 0.14, 1.3, 0.15, 0.06, 0.2, 0.06)
+        B("t_ashlar", mid, 3.2, 0.14, 2.7, 0.5, 0.3)
+        B("t_ashlar", mid, 3.55, 0.17, 3.0, 0.18, 0.36)
+        B("t_ashlar", mid, 0.09, 0.55, 2.4, 0.14, 0.9)
+
+
+def college_lamp(m, x, y, z):
+    """A black iron walk lamp with a lit lantern head (B1524)."""
+    m.cyl("t_iron", (x, y, z), 0.16, 0.35, sides=12, r1=0.09)
+    m.cyl("t_iron", (x, y, z + 0.35), 0.05, 2.5, sides=10, r1=0.04)
+    m.cyl("t_iron", (x, y, z + 2.85), 0.05, 0.08, sides=6, r1=0.15)
+    m.cyl("lamp_bulb", (x, y, z + 2.93), 0.13, 0.38, sides=6, r1=0.19)
+    m.cyl("t_iron", (x, y, z + 3.31), 0.23, 0.2, sides=6, r1=0.03)
+
+
 @landmark("LmUniversity", "City University")
 def lm_university_in(m):
     _BBASE(m, 134, 134, "t_cobble")
     for (cx, cy, w, d, rot) in ((0, -48, 50, 14, "x"), (-46, 0, 18, 64, "y"), (46, 0, 18, 64, "y")):
         m.box("t_brick", (cx, cy, 7), (w, d, 14))
-        m.box("t_stone", (cx, cy, 14.2), (w + 0.6, d + 0.6, 0.5))
+        m.box("t_ashlar", (cx, cy, 14.2), (w + 0.6, d + 0.6, 0.5))
         _P(m, "t_roof_slate", (cx, cy, 14.4), w + 0.8, d + 0.8, 6, along=rot)
     # the north hall is the Great Hall you walk into (B760): long tables, portraits, a lectern, chandeliers, a library
     x0, x1, y0, y1 = hall(m, "LmUniversity", 76, 18, 0.0, 13.6, [(-2.0, 2.2, 3.8), (2.0, 2.2, 3.8), (-26.0, 2.0, 3.0), (26.0, 2.0, 3.0)],
                           outer="t_brick", inner="t_plaster", floor="t_plaster", ceil="t_ceiling", T=0.5, cy=44.0, top=0.4,
                           lamps=[(-20, 44, 9.0), (0, 44, 9.0), (20, 44, 9.0)])
-    m.box("t_stone", (0, 44, 14.2), (76.6, 18.6, 0.5))
+    m.box("t_ashlar", (0, 44, 14.02), (76.6, 18.6, 0.86))
     _P(m, "t_roof_slate", (0, 44, 14.4), 76.8, 18.8, 6, along="x")
     m.box("t_brick", (0, 44, 21.2), (10, 10, 13.6))                      # bell tower, rising from the roof
-    m.box("t_stone", (0, 44, 28.3), (11, 11, 0.6))
+    m.box("t_ashlar", (0, 44, 28.3), (11, 11, 0.6))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            m.box("t_stone", (sx * 4.2, 44 + sy * 4.2, 31), (1.4, 1.4, 5))
-    m.box("t_stone", (0, 44, 33.7), (11, 11, 0.6))
+            m.box("t_ashlar", (sx * 4.2, 44 + sy * 4.2, 31), (1.4, 1.4, 5))
+    m.box("t_ashlar", (0, 44, 33.7), (11, 11, 0.6))
     m.cyl("t_roof_slate", (0, 44, 34.0), 7.6, 9, sides=4, r1=0.1, rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
     m.cyl("t_white", (0, 38.9, 24), 2.0, 0.1, sides=32, rot=RXq(90))
-    _COLS(m, "t_stone", -8, 8, 33.5, 0, 9, 5, 0.5)
-    m.box("t_stone", (0, 33.5, 9.3), (19, 2.4, 0.8))
-    m.box("t_green", (0, -2, 0.02), (70, 72, 0.04))                 # the lawn of the quad, with cross paths
+    for k in range(12):                                             # the clock had a blank face: hour marks and hands (B1524)
+        a = math.pi * k / 6
+        m.box("t_iron", (math.sin(a) * 1.7, 38.78, 24 + math.cos(a) * 1.7), (0.1, 0.04, 0.4 if k % 3 == 0 else 0.24), rot=(0, a, 0))
+    for a, ln, w in ((math.radians(305), 1.0, 0.16), (math.radians(60), 1.5, 0.1)):
+        m.box("t_iron", (math.sin(a) * ln / 2, 38.75, 24 + math.cos(a) * ln / 2), (w, 0.04, ln), rot=(0, a, 0))
+    m.cyl("t_iron", (0, 38.8, 24), 0.14, 0.08, sides=12, rot=RXq(90))
+    _COLS(m, "t_ashlar", -8, 8, 33.5, 0, 9, 5, 0.5)
+    m.box("t_ashlar", (0, 33.5, 9.3), (19, 2.4, 0.8))
+    m.box("t_lawn", (0, -2, 0.02), (70, 72, 0.04))                  # the lawn of the quad, with cross paths
+    for (cx, cy, w, d, rot) in ((0, -48, 50, 14, "x"), (-46, 0, 18, 64, "y"), (46, 0, 18, 64, "y")):
+        for face, at, sg, a0, a1 in (("y", cy - d / 2, -1, cx - w / 2, cx + w / 2), ("y", cy + d / 2, 1, cx - w / 2, cx + w / 2),
+                                     ("x", cx - w / 2, -1, cy - d / 2, cy + d / 2), ("x", cx + w / 2, 1, cy - d / 2, cy + d / 2)):
+            college_front(m, face, at, sg, a0, a1, 14.0)
+    college_front(m, "y", 35.0, -1, -38.0, 38.0, 13.6, skip=((-27.4, -24.6), (-9.0, 9.0), (24.6, 27.4)))
+    for sx in (-1, 1):                                              # benches, lamps and clipped box balls along the walks
+        for y in (-26.0, -14.0, 10.0, 22.0):
+            slab_bench(m, sx * 3.0, y, 0.04, 1.8, axis='y', fx=-sx, fy=0)
+        for y in (-32.0, -20.0, -7.0, 4.0, 16.0, 28.0):
+            college_lamp(m, sx * 2.7, y, 0.04)
+        for x in (12.0, 22.0, 32.0):
+            college_lamp(m, sx * x, -4.7, 0.04)
+        for y in (-36.0, 32.0):
+            for x in (3.4, 4.8):
+                m.box("t_ashlar", (sx * x, y, 0.3), (1.0, 1.0, 0.55))
+                ball(m, "g_leaf", sx * x, y, 1.1, 0.62, sides=14)
     m.box("t_cobble", (0, -2, 0.05), (4, 72, 0.04))
-    m.box("t_cobble", (0, -2, 0.05), (70, 4, 0.04))
+    for t in (-1, 1):                                               # two arms: one slab flickered through the long walk
+        m.box("t_cobble", (t * 18.5, -2, 0.05), (33, 4, 0.04))
     for k in range(3):                                              # three long tables with benches
         y = 41.0 + k * 3.0
         table(m, -8.0, y, 0.0, w=24.0, d=1.0, top="t_wood", legs="t_wood")
