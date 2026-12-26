@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Ranch
 {
     /// <summary>
-    /// First-person walk around the ranch. One finger anywhere is a floating stick: up and down walks, left
+    /// Walking and riding round the ranch, the camera behind (on foot too since B1526). One finger anywhere is a floating stick: up and down walks, left
     /// and right turns. Two fingers drag the camera (a corner button flips the drag direction). Keyboard and mouse work in the editor (WASD, hold right mouse button to look).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
@@ -29,12 +29,12 @@ namespace Ranch
         public float boundsRadius = 240f;
 
         CharacterController body;
-        float yaw, pitch, fallSpeed;
+        float yaw, fallSpeed;
         float wetUntil, shoreStall, sipNoteAt;
         int sipsSeen = -1;
         Vector3 mountWas;
         int moveFinger = -1, lookFinger = -1;
-        Vector2 stickOrigin, stickNow, lookSmoothed;
+        Vector2 stickOrigin, stickNow;
         Vector3 velocity;
         Vector3 floorSpot;
         bool floorSeen;
@@ -45,8 +45,7 @@ namespace Ranch
             new Vector3(1f, 0f, 0f), new Vector3(0.7071f, 0f, 0.7071f), new Vector3(0f, 0f, 1f), new Vector3(-0.7071f, 0f, 0.7071f),
             new Vector3(-1f, 0f, 0f), new Vector3(-0.7071f, 0f, -0.7071f), new Vector3(0f, 0f, -1f), new Vector3(0.7071f, 0f, -0.7071f),
         };
-        float bobPhase, bobAmount, baseEye = -1f;
-        bool hasMoved;
+                bool hasMoved;
         float hintAlpha = 1f;
 
         // Riding
@@ -115,10 +114,10 @@ namespace Ranch
         public void FaceArrival(float faceYaw)
         {
             yaw = faceYaw;
-            pitch = 4f;
             rideYaw = 0f;
             ridePitch = 14f;
             camFocusFresh = true;
+            figure.Jumped();
             if (mount == null) ApplyLook();
         }
 
@@ -138,9 +137,7 @@ namespace Ranch
             if (view == null && Camera.main != null) view = Camera.main.transform;
             if (view != null)
             {
-                Vector3 e = view.rotation.eulerAngles;
-                yaw = e.y;
-                pitch = e.x > 180f ? e.x - 360f : e.x;
+                yaw = view.rotation.eulerAngles.y;
             }
             dragScene = PlayerPrefs.GetInt("ranch_look_drag_scene", 1) == 1;
             ApplyLook();
@@ -184,41 +181,25 @@ namespace Ranch
             if (mount != null) { UpdateRiding(move, look, dt); return; }
             FindNearHorse();
             UpdateSeatCheck();
-            // Over a low fence, a log or a rock on foot (B1220): Jump shows while one is just ahead.
-            if (hopping) { HopStep(dt); return; }
-            if (Time.time >= hopCheckAt)
-            {
-                hopCheckAt = Time.time + 0.15f;
-                hopReady = !sitting && !Swimming && leading == null && body.isGrounded && !RanchMap.IsOpen && FindHop(out hopLand, out hopHeight);
-            }
+            // Jumping on foot: always there, like the horse's (B1527). Facing something to get over it carries you
+            // over (B1220); anywhere else it is a plain jump, up and on the way you are going.
+            if (hopping) { Orbit(look, move); HopStep(dt); return; }
+            if (body.isGrounded) groundedAt = Time.time;
             if (Input.GetKeyDown(KeyCode.Space)) hopAsk = true;
             if (hopAsk)
             {
                 hopAsk = false;
-                if (hopReady && !sitting && FindHop(out hopLand, out hopHeight)) StartHop();
+                if (CanJump && Time.time - groundedAt < 0.15f && !jumping)
+                {
+                    if (leading == null && FindHop(out hopLand, out hopHeight)) { StartHop(); return; }
+                    fallSpeed = JumpUp;
+                    jumping = true;
+                    jumpedAt = Time.time;
+                }
             }
 
-            // Look: finger travel in inches, a little faster for quick flicks, lightly smoothed.
-            float dpi = GameScreen.dpi > 1f ? GameScreen.dpi : 326f;
-            Vector2 inches = look / dpi;
-            float flick = dt > 0f ? inches.magnitude / dt : 0f;            // inches per second
-            inches *= Mathf.Lerp(1f, 1.6f, Mathf.InverseLerp(1.5f, 7f, flick));
-            lookSmoothed = Vector2.Lerp(lookSmoothed, inches, 1f - Mathf.Exp(-45f * dt));
-            if (dragScene)
-            {
-                // What is under the finger roughly stays under it, with a boost so a full turn takes two swipes.
-                Camera cam = view != null ? view.GetComponent<Camera>() : null;
-                float fov = cam != null ? cam.fieldOfView : 50f;
-                float perInch = fov / Mathf.Max(1f, GameScreen.height / dpi) * 2.2f;
-                yaw -= lookSmoothed.x * perInch;
-                pitch = Mathf.Clamp(pitch + lookSmoothed.y * perInch * 0.8f, -65f, 70f);
-            }
-            else
-            {
-                yaw += lookSmoothed.x * lookDegreesPerInch;
-                pitch = Mathf.Clamp(pitch - lookSmoothed.y * lookDegreesPerInch * 0.8f, -65f, 70f);
-            }
-            ApplyLook();
+            // Two fingers swing the camera round you, as on the horse, and it stays where you put it.
+            Orbit(look, move);
             // Seated on a chair or bench (B1439): look round, push to stand.
             if (sitting) { SitStep(move); return; }
 
@@ -232,10 +213,11 @@ namespace Ranch
             // Close quarters (the house rooms, stalls, aisles): slower turns and walking, a slimmer body that slips
             // through doorways, and a wider view (B562, B563: "moving around in there is difficult").
             float tight = Mathf.Max(RanchHouse.CameraInside ? 1f : 0f,
-                                    view != null ? CameraView.ViewComfort.Closeness(view.position, transform) : 0f);
+                                    CameraView.ViewComfort.Closeness(transform.position + Vector3.up * eyeHeight, transform));
             float wantRadius = Mathf.Lerp(0.3f, 0.2f, tight);
             if (Mathf.Abs(body.radius - wantRadius) > 0.01f) body.radius = wantRadius;
-            yaw += turn * Mathf.Abs(turn) * Mathf.Lerp(turnDegreesPerSecond, 90f, tight) * dt;
+            turnRate = turn * Mathf.Abs(turn) * Mathf.Lerp(turnDegreesPerSecond, 90f, tight);
+            yaw += turnRate * dt;
             ApplyLook();
             float speed = push < 0.6f ? walkSpeed * (push / 0.6f) : Mathf.Lerp(walkSpeed, runSpeed, (push - 0.6f) / 0.4f);
             speed = Mathf.Lerp(speed, Mathf.Min(speed, 2.4f), tight);
@@ -296,7 +278,9 @@ namespace Ranch
             }
             else seaLift = 0f;
             Swimming = swim || underSea;
-            body.Move((velocity + Vector3.up * fallSpeed) * dt);
+            var hit = body.Move((velocity + Vector3.up * fallSpeed) * dt);
+            if ((hit & CollisionFlags.Above) != 0) fallSpeed = Mathf.Min(fallSpeed, 0f);      // a ceiling or a beam
+            if (jumping && (Swimming || (body.isGrounded && Time.time - jumpedAt > 0.1f))) jumping = false;
             // Sliding along a fence should not leave stored speed pushing into it.
             Vector3 moved = transform.position - before;
             moved.y = 0f;
@@ -312,11 +296,6 @@ namespace Ranch
                 shoreStall = 0f;
             }
             if (dt > 0f && moved.magnitude / dt < velocity.magnitude * 0.5f) velocity = moved / dt;
-
-            // Subtle step bob so walking does not feel like gliding.
-            float pace = velocity.magnitude;
-            bobAmount = Mathf.MoveTowards(bobAmount, pace > 0.3f && body.isGrounded ? 1f : 0f, dt * 4f);
-            bobPhase += dt * Mathf.Lerp(7f, 12f, Mathf.InverseLerp(walkSpeed, runSpeed, pace));
 
             // Stay on the built part of the ranch.
             Vector3 flat = transform.position - boundsCenter;
@@ -343,37 +322,20 @@ namespace Ranch
                 safeAt = Time.time + 3f;
             }
 
-            if (view != null && (hasMoved || look.sqrMagnitude > 0f))
-            {
-                Vector3 lp = view.localPosition;
-                baseEye = Mathf.MoveTowards(baseEye < 0f ? lp.y : baseEye, eyeHeight, Time.deltaTime * 0.9f);
-                lp.y = baseEye + Mathf.Sin(bobPhase) * 0.022f * bobAmount;
-                view.localPosition = lp;
-            }
-            // In a stall, an aisle or a small room the view widens a little, so it is easy to see where to go (B562).
-            if (view != null && hasMoved)
-            {
-                if (viewCam == null) viewCam = view.GetComponent<Camera>();
-                CameraView.ViewCut.Off();
-                // Off the horse, the near clip goes back to normal (riding under trees raises it, B1407).
-                if (CameraView.ViewComfort.NearWanted > 0.1f)
-                {
-                    CameraView.ViewComfort.NearWanted = 0f;
-                    if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = 0.1f;
-                }
-                CameraView.ViewComfort.Apply(viewCam, CameraView.ViewComfort.SteadyRoom(view.position, transform, RanchHouse.CameraInside, dt) * 16f, dt);
-            }
             if (hasMoved) hintAlpha = Mathf.MoveTowards(hintAlpha, 0f, Time.deltaTime * 0.8f);
         }
 
         // ------------------------------------------------------------------ jumping on foot (B1220)
-        // User, Dec 25: "person needs to be able to jump over obstacles". Facing something knee to chest high (a
-        // fence rail, a log, a rock, a hay bale) with room to land past it, the Jump button shows; it carries you
-        // over in one arc, a quick hop for something low and a slower vault for a fence. Walls, horses, people and
-        // anything taller stay in the way.
+        // User, Dec 25: "Person should always be able to jump, like horse" (B1527): the Jump button is always there.
+        // "person needs to be able to jump over obstacles" (B1220): facing something knee to chest high (a fence rail, a
+        // log, a rock, a hay bale) with room to land past it, it carries you over in one arc, a quick hop for something
+        // low and a slower vault for a fence. Walls, horses, people and anything taller stay in the way.
         const float MaxHop = 1.25f;                // the top rail of a paddock fence
-        bool hopping, hopReady, hopAsk, hopHeld;
-        float hopClock, hopTime, hopPeak, hopHeight, hopCheckAt;
+        const float JumpUp = 5.2f;                 // a plain jump: about 0.75 m, a little over half a second
+        bool hopping, hopAsk, hopHeld, jumping;
+        float hopClock, hopTime, hopPeak, hopHeight, groundedAt = -1f, jumpedAt, turnRate;
+        /// <summary>On your feet (not swimming, seated or on a horse): the Jump button shows.</summary>
+        bool CanJump => mount == null && !sitting && !Swimming && !RanchMap.IsOpen;
         Vector3 hopFrom, hopLand;
 
         bool FindHop(out Vector3 land, out float top)
@@ -424,7 +386,6 @@ namespace Ranch
             // The feet clear the top by a hand's width at the middle of the arc.
             hopPeak = Mathf.Max(0.3f, hopFrom.y + hopHeight + 0.22f - (hopFrom.y + hopLand.y) * 0.5f);
             body.enabled = false;
-            hopReady = false;
         }
 
         void HopStep(float dt)
@@ -434,14 +395,6 @@ namespace Ranch
             Vector3 p = Vector3.Lerp(hopFrom, hopLand, t);
             p.y += 4f * hopPeak * t * (1f - t);
             transform.position = p;
-            if (view != null)
-            {
-                // A small dip of the head on take-off and landing, as the knees bend.
-                Vector3 lp = view.localPosition;
-                float bend = Mathf.Max(0f, 1f - t * 6f) + Mathf.Max(0f, t * 6f - 5f);
-                lp.y = (baseEye < 0f ? eyeHeight : baseEye) - 0.08f * bend;
-                view.localPosition = lp;
-            }
             if (t < 1f) return;
             hopping = false;
             body.enabled = true;
@@ -449,7 +402,6 @@ namespace Ranch
             Vector3 fwd = transform.forward;
             fwd.y = 0f;
             velocity = fwd.normalized * Mathf.Min(velocity.magnitude, walkSpeed);
-            hopCheckAt = Time.time + 0.3f;
         }
 
         /// <summary>Where the on-foot Jump button sits: the riding Jump's place, or the column left of it when a
@@ -476,7 +428,7 @@ namespace Ranch
             // The horse you are looking at wins, not just the nearest (user, Dec 25, 2026, B1219: "when trying to tame
             // a wild horse, your horses follow you, and so when you try to pet or get on the wild horse, you get on or
             // pet your horse"): a horse straight ahead counts as up to 1.6 m nearer than one beside or behind you.
-            Vector3 look = view != null ? view.forward : transform.forward;
+            Vector3 look = transform.forward;
             look.y = 0f;
             look = look.sqrMagnitude > 0.001f ? look.normalized : transform.forward;
             float best = float.MaxValue;
@@ -511,9 +463,12 @@ namespace Ranch
             body.enabled = false;
             velocity = Vector3.zero;
             hasMoved = true;
-            rideYaw = 0f;
-            ridePitch = 14f;
-            camFocusFresh = true;
+            // From behind you to behind the horse in one easy swing while you get on, not a cut (B1526).
+            rideYaw = Mathf.DeltaAngle(h.transform.eulerAngles.y, yaw + rideYaw);
+            camHeading = h.transform.eulerAngles.y;
+            swingBehind = true;
+            jumping = hopping = false;
+            figure.Release(false);
             if (view != null) view.SetParent(null, true);
             SeatRider(h);
             var climber = riderFigure != null ? riderFigure.GetComponent<RanchRider>() : null;
@@ -719,15 +674,10 @@ namespace Ranch
             // (user: "got off horse and it took back to town (from sea city)", which lies 80 m lower).
             SetSafeSpot(spot);
             yaw = h.transform.eulerAngles.y;
-            pitch = 4f;
             body.enabled = true;
             fallSpeed = 0f;
-            if (view != null)
-            {
-                view.SetParent(transform, true);
-                view.localPosition = new Vector3(0f, eyeHeight, 0f);
-                baseEye = eyeHeight;
-            }
+            swingBehind = false;
+            if (view != null) view.SetParent(transform, true);      // the camera eases over from where it is
             ApplyLook();
         }
 
@@ -774,29 +724,8 @@ namespace Ranch
             if (mount.AtEdge && Time.time > noticeUntil) Say("This is the edge of the ranch for now. The wider world is being built.");
 
             // Camera rides behind and above; a drag swings it around the horse, and the angle the player sets
-            // stays (B1408: it used to drift back behind the horse while moving, which read as the camera
-            // shifting away from where the player put it). The camera only leaves it briefly to get round
-            // something in the way, and comes back to it.
-            float dpi = GameScreen.dpi > 1f ? GameScreen.dpi : 326f;
-            Vector2 inches = look / dpi;
-            float sign = dragScene ? -1f : 1f;
-            bool turning = look.sqrMagnitude > 0.01f || lookFinger >= 0;
-            if (turning && !wasTurning)
-            {
-                // Start from what is on screen now, including any move the camera made by itself.
-                viewSolver.TakeOffsets(out float yawBy, out float pitchBy);
-                rideYaw += yawBy;
-                ridePitch = Mathf.Clamp(ridePitch + pitchBy, -4f, 55f);
-            }
-            wasTurning = turning;
-            // The view goes round with the horse only while you ride it somewhere: not while your fingers are on
-            // the camera, and not when a standing horse shifts by itself (B1507).
-            float heading = mount.transform.eulerAngles.y;
-            bool follow = !turning && (Mathf.Abs(mount.Speed) > 0.3f || Mathf.Abs(move.x) > 0.15f);
-            if (!follow && !camFocusFresh) rideYaw = Mathf.Repeat(rideYaw - Mathf.DeltaAngle(camHeading, heading) + 180f, 360f) - 180f;
-            camHeading = heading;
-            rideYaw += inches.x * 90f * sign;
-            ridePitch = Mathf.Clamp(ridePitch + inches.y * 60f * sign * -1f, -4f, 55f);
+            // stays (B1408, B1507).
+            Orbit(look, move);
 
             transform.position = mount.transform.position;
             if (view == null) return;
@@ -808,6 +737,7 @@ namespace Ranch
             camFocus = Vector3.SmoothDamp(camFocus, focus, ref camVelocity, 0.08f);
             float dist = rideDistance + mount.Speed * 0.12f;
             // The angle stays as set; only a wall or a hill that hides the rider moves the camera (B560, B1507).
+            viewSolver.shortest = 2.6f; viewSolver.swingAt = 2.0f;
             view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);
             view.rotation = Quaternion.LookRotation(viewSolver.LookPoint(camFocus, view.position) - view.position, Vector3.up);
             CameraView.ViewComfort.Apply(viewCam != null ? viewCam : (viewCam = view.GetComponent<Camera>()), viewSolver.FovAdd, dt);
@@ -937,7 +867,7 @@ namespace Ranch
             if (quests != null && quests.Over(gui)) return true;
             if (show != null && show.Over(gui)) return true;
             if (race != null && race.Over(gui)) return true;
-            if (mount == null && hopReady && !hopping && HopRect().Contains(gui)) return true;
+            if (CanJump && HopRect().Contains(gui)) return true;
             if (OverSit(gui)) return true;
             if (mount == null && nearHorse == null && nearStation == null && leading == null) return false;
             if (mount == null && nearHorse != null && nearStation != null && StationSideRect().Contains(gui)) return true;
@@ -1221,7 +1151,6 @@ namespace Ranch
         void ApplyLook()
         {
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
-            if (view != null) view.localRotation = Quaternion.Euler(pitch, 0f, 0f);
         }
 
         /// <summary>One finger anywhere is the move stick. Two fingers together drag the camera.</summary>
@@ -1408,7 +1337,7 @@ namespace Ranch
             if (leading != null && leading.Leader != transform) leading = null;       // the rope slipped
             if (leading != null && mount == null && Ranch.RanchHud.Button(ActionRect(4), "Let go", buttonStyle)) LetGo();
             DrawSit();
-            if (mount == null && hopReady && !hopping && !Swimming && leading == null)
+            if (CanJump)
             {
                 // On the touch itself, like the riding Jump (B621).
                 bool hop = Ranch.RanchHud.RepeatButton(HopRect(), "Jump", buttonStyle);

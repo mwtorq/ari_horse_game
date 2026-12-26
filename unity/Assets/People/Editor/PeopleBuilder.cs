@@ -346,7 +346,42 @@ namespace People.EditorTools
             var off = ride.AddTransition(idle);
             off.AddCondition(AnimatorConditionMode.IfNot, 0f, "Riding");
             off.duration = 0.25f; off.hasExitTime = false;
+            OnFootStates(ctrl, sm, idle, tag);
             return ctrl;
+        }
+
+        /// <summary>The player on foot, seen from behind (B1526; driven by Ranch.WalkFigure): Move blends walk, run and
+        /// fast run by Pace (the clips' own ground speeds, measured in Blender, m/s) and plays at MoveRate; ChairSit is
+        /// sitting on a chair or bench. Only while OnFoot or Seated is set, so the creator, the opening, the jobs and
+        /// the travelers, who share this controller, are as before.</summary>
+        static void OnFootStates(AnimatorController ctrl, AnimatorStateMachine sm, AnimatorState idle, string tag)
+        {
+            ctrl.AddParameter("Pace", AnimatorControllerParameterType.Float);
+            ctrl.AddParameter(new AnimatorControllerParameter { name = "MoveRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            ctrl.AddParameter("OnFoot", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter("Seated", AnimatorControllerParameterType.Bool);
+            var tree = new BlendTree { name = "Move", blendType = BlendTreeType.Simple1D, blendParameter = "Pace", useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
+            AssetDatabase.AddObjectToAsset(tree, ctrl);
+            // The three clips step with the same foot at the same point of the cycle, so they blend cleanly.
+            bool girl = tag == "F";
+            tree.AddChild(MH(tag + "_Walk"), girl ? 0.91f : 0.86f);
+            tree.AddChild(MH(tag + "_Run"), girl ? 2.19f : 2.61f);
+            tree.AddChild(MH(tag + "_RunFast"), girl ? 4.27f : 5.79f);
+            var move = sm.AddState("Move"); move.motion = tree;
+            move.speedParameter = "MoveRate"; move.speedParameterActive = true;
+            var go = idle.AddTransition(move);
+            go.AddCondition(AnimatorConditionMode.If, 0f, "OnFoot"); go.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Pace");
+            go.duration = 0.15f; go.hasExitTime = false;
+            var stop = move.AddTransition(idle);
+            stop.AddCondition(AnimatorConditionMode.Less, 0.1f, "Pace"); stop.duration = 0.2f; stop.hasExitTime = false;
+            var leave = move.AddTransition(idle);
+            leave.AddCondition(AnimatorConditionMode.IfNot, 0f, "OnFoot"); leave.duration = 0.1f; leave.hasExitTime = false;
+            var sit = sm.AddState("ChairSit"); sit.motion = MH(tag + "_Sit");
+            var down = sm.AddAnyStateTransition(sit);
+            down.AddCondition(AnimatorConditionMode.If, 0f, "Seated");
+            down.canTransitionToSelf = false; down.duration = 0.35f; down.hasExitTime = false;
+            var up = sit.AddTransition(idle);
+            up.AddCondition(AnimatorConditionMode.IfNot, 0f, "Seated"); up.duration = 0.3f; up.hasExitTime = false;
         }
 
         static readonly Dictionary<string, AnimatorController> npcCtrls = new Dictionary<string, AnimatorController>();

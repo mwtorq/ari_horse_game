@@ -5,8 +5,8 @@ namespace Ranch
     /// <summary>Sitting down (user, Dec 25, 2026, B1439: "Person should be able to sit in chairs/on benches. Button to
     /// sit."). On foot, a Sit button shows while a chair, bench, stool, sofa, couch, settee, pew or seat is within reach
     /// in front of you, anywhere in the game: the ranch house and porch, the town, the city and its interiors, parks,
-    /// the theater and the lodgings. You turn and sit down on it, facing out from it, and the view drops to seated eye
-    /// height; you can still look around. Stand up, or push to walk, and you get up where you sat down from.
+    /// the theater and the lodgings. You turn and sit down on it, facing out from it, and the camera comes down
+    /// with you; you can still look around. Stand up, or push to walk, and you get up where you sat down from.
     /// Seats are found by name, so any new chair or bench that is named as one works without more code.
     /// Seats built into bigger models (a Grand Hotel sofa, a City Horse Market bench, a theater row; B1444) are found
     /// by the sit points the builders leave on them (World.SeatSpot); a theater seat with someone in it is taken.</summary>
@@ -15,13 +15,13 @@ namespace Ranch
         static readonly string[] SeatWords = { "chair", "bench", "stool", "sofa", "couch", "settee", "pew", "seat", "loveseat", "ottoman" };
         // Things with those words in their names that are not for sitting on, or not like this.
         static readonly string[] NotSeats = { "workbench", "seesaw", "swing", "saddle", "stirrup", "anchor", "clamp", "highchair", "wheelchair", "car", "truck" };
-        const float SeatReach = 1.5f, SeatedEye = 0.8f;
+        const float SeatReach = 1.5f;
 
         bool sitting, seatReady;
         float seatCheckAt;
         Transform seatFound;
         Vector3 seatSpot, seatFace, sitFrom;
-        float seatFloor, seatTop, sitYaw;
+        float seatFloor, seatTop;
         readonly Collider[] seatHits = new Collider[24];
 
         /// <summary>True while seated (other HUD code can hide its buttons).</summary>
@@ -179,23 +179,14 @@ namespace Ranch
             if (seatFound == null) return;
             sitting = true;
             seatReady = false;
-            hopReady = false;
+            jumping = false;
             sitFrom = transform.position;
             body.enabled = false;
             velocity = Vector3.zero;
             fallSpeed = 0f;
             transform.position = seatSpot;
-            sitYaw = Mathf.Atan2(seatFace.x, seatFace.z) * Mathf.Rad2Deg;
-            yaw = sitYaw;
-            pitch = Mathf.Clamp(pitch, -20f, 20f);
+            yaw = Mathf.Atan2(seatFace.x, seatFace.z) * Mathf.Rad2Deg;
             ApplyLook();
-            if (view != null)
-            {
-                Vector3 lp = view.localPosition;
-                lp.y = seatTop + SeatedEye;
-                view.localPosition = lp;
-                baseEye = lp.y;
-            }
         }
 
         void StandUp()
@@ -209,22 +200,14 @@ namespace Ranch
             body.enabled = true;
             fallSpeed = -1f;
             seatCheckAt = Time.time + 0.6f;
-            if (view != null)
-            {
-                Vector3 lp = view.localPosition;
-                lp.y = eyeHeight;
-                view.localPosition = lp;
-                baseEye = eyeHeight;
-            }
+            swingBehind = true;                    // seated, you may have been looking at your own face
         }
 
-        /// <summary>Seated: you can look round about as far as a person turns on a chair; a push on the stick stands you up.</summary>
+        /// <summary>Seated: two fingers swing the camera round you; a push on the stick stands you up.</summary>
         void SitStep(Vector2 move)
         {
             Vector3 gap = transform.position - seatSpot;
             if (gap.sqrMagnitude > 1f) { StandUp(); return; }
-            float off = Mathf.DeltaAngle(sitYaw, yaw);
-            if (Mathf.Abs(off) > 110f) { yaw = sitYaw + Mathf.Sign(off) * 110f; ApplyLook(); }
             if (Mathf.Abs(move.y) > 0.6f) StandUp();
         }
 
@@ -253,6 +236,14 @@ namespace Ranch
         /// <summary>For the build's report: whether a name reads as a seat.</summary>
         public static bool SeatNamed(string n) => IsSeatName(n);
 
+        /// <summary>For the build's stills: where the hips go, the floor and the way you face, while seated.</summary>
+        public void SeatNow(out Vector3 hips, out float floor, out float faceYaw)
+        {
+            hips = new Vector3(seatSpot.x, seatFloor + seatTop, seatSpot.z);
+            floor = seatFloor;
+            faceYaw = yaw;
+        }
+
         /// <summary>For the build's stills: stand up again.</summary>
         public void StandForStill() => StandUp();
 
@@ -262,6 +253,7 @@ namespace Ranch
             if (body == null) body = GetComponent<CharacterController>();
             if (!FindSeat()) return false;
             SitDown();
+            if (view != null) view.localPosition = new Vector3(0f, seatTop + 0.8f, 0f);      // the stills look out from the sitter's eyes
             return true;
         }
     }

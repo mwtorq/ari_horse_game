@@ -217,7 +217,7 @@ namespace People
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
             Vary();
             Glance();
-            if (!leaving && cam != null && Greet(cam.transform.position)) return;
+            if (!leaving && cam != null && Greet(Ranch.RanchPlayer.HeadOr(cam.transform.position))) return;
             if (Chat()) return;
             if (radius <= 0.05f || Talking())
             {

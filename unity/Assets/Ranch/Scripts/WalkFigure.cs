@@ -1,0 +1,320 @@
+using UnityEngine;
+
+namespace Ranch
+{
+    /// <summary>The player's own figure on foot, seen from behind (B1526; user, Dec 25, 2026: "Camera angle for person
+    /// should be behind, just like horse - not first person like currently"). RanchPlayer moves and turns; each frame
+    /// this stands the rider figure where the player is and picks its movement: standing, walking, running, sitting on
+    /// a seat, swimming, jumping, and hands on a wheelbarrow, a mower or the hose.
+    /// Not a component, so copies of the figure (the opening story, the map) never move by themselves.</summary>
+    public sealed class WalkFigure
+    {
+        static readonly int PaceId = Animator.StringToHash("Pace"), MoveRateId = Animator.StringToHash("MoveRate"),
+            OnFootId = Animator.StringToHash("OnFoot"), SeatedId = Animator.StringToHash("Seated"),
+            RidingId = Animator.StringToHash("Riding"), SpeedId = Animator.StringToHash("Speed");
+
+        /// <summary>What the player is doing this frame.</summary>
+        public struct Doing
+        {
+            public Vector3 feet;
+            public float yaw;
+            /// <summary>Speed along the way you face (backing up is negative) and turning, m/s and degrees a second.</summary>
+            public float speed, turn;
+            public bool airborne, swimming, sitting;
+            /// <summary>Swimming at the top of the water, where strokes splash.</summary>
+            public bool surface;
+            /// <summary>Rising (over 0) or falling, m/s; only read while airborne.</summary>
+            public float rise;
+            /// <summary>Meters from the camera's focus to the camera: right up against the figure it is not drawn.</summary>
+            public float camera;
+            public Vector3 seat;           // where the hips go, on the seat's top
+            public float floor;            // the floor under the seat
+            public bool holdL, holdR;
+            public Vector3 handL, handR;
+        }
+
+        Transform fig;
+        Animator anim;
+        bool ready, moves, hidden;
+        Transform hips, spine, neck, head;
+        Transform thighL, thighR, calfL, calfR, footL, footR, armL, armR, foreL, foreR, handL, handR;
+        Renderer[] rends;
+        float pace, footY, air, land, swim, stroke, seated, holdL, holdR;
+        bool footFresh = true, wasAir;
+
+        public bool Shown => fig != null && fig.gameObject.activeSelf;
+
+        void Find(Transform figure)
+        {
+            fig = figure;
+            anim = fig.GetComponent<Animator>();
+            ready = anim != null && anim.isHuman;
+            moves = false;
+            rends = null;
+            hidden = false;
+            if (!ready) return;
+            hips = Bone(HumanBodyBones.Hips); spine = Bone(HumanBodyBones.Spine); neck = Bone(HumanBodyBones.Neck); head = Bone(HumanBodyBones.Head);
+            thighL = Bone(HumanBodyBones.LeftUpperLeg); thighR = Bone(HumanBodyBones.RightUpperLeg);
+            calfL = Bone(HumanBodyBones.LeftLowerLeg); calfR = Bone(HumanBodyBones.RightLowerLeg);
+            footL = Bone(HumanBodyBones.LeftFoot); footR = Bone(HumanBodyBones.RightFoot);
+            armL = Bone(HumanBodyBones.LeftUpperArm); armR = Bone(HumanBodyBones.RightUpperArm);
+            foreL = Bone(HumanBodyBones.LeftLowerArm); foreR = Bone(HumanBodyBones.RightLowerArm);
+            handL = Bone(HumanBodyBones.LeftHand); handR = Bone(HumanBodyBones.RightHand);
+            ready = hips != null && thighL != null && thighR != null && calfL != null && calfR != null && footL != null && footR != null
+                    && armL != null && armR != null && foreL != null && foreR != null && handL != null && handR != null;
+        }
+
+        Transform Bone(HumanBodyBones b) => anim.GetBoneTransform(b);
+
+        /// <summary>Puts the figure away (getting on a horse, driving, a menu): the rider code or the menu has it now.</summary>
+        public void Release(bool hide)
+        {
+            if (fig == null) return;
+            Draw(true);
+            if (moves && anim != null && anim.isActiveAndEnabled)
+            {
+                anim.SetBool(OnFootId, false);
+                anim.SetBool(SeatedId, false);
+                anim.SetFloat(PaceId, 0f);
+            }
+            if (hide && fig.parent == null) fig.gameObject.SetActive(false);
+            fig = null;
+        }
+
+        /// <summary>After a jump elsewhere (travel, a passage): no easing across the gap.</summary>
+        public void Jumped() => footFresh = true;
+
+        void Draw(bool on)
+        {
+            if (on != hidden) return;
+            hidden = !on;
+            // Read afresh each time: outfits, hats and coats come and go.
+            rends = fig.GetComponentsInChildren<Renderer>(true);
+            foreach (var r in rends) if (r != null) r.forceRenderingOff = hidden;
+        }
+
+        /// <summary>One frame, after the Animator has posed the figure.</summary>
+        public void Step(Transform figure, in Doing d, float dt)
+        {
+            if (figure == null) return;
+            if (fig != figure) { if (fig != null) Release(true); Find(figure); footFresh = true; }
+            if (fig.parent != null) fig.SetParent(null, true);
+            if (!fig.gameObject.activeSelf) { fig.gameObject.SetActive(true); fig.localScale = Vector3.one; footFresh = true; moves = false; }
+            Animate(d, dt);
+            Place(d, dt);
+            if (ready) Pose(d, dt);
+            // Backed into a corner, the camera comes right up to the figure: it would fill the screen from inside.
+            Draw(d.camera > (hidden ? 0.75f : 0.62f));
+        }
+
+        void Animate(in Doing d, float dt)
+        {
+            if (anim == null || !anim.isActiveAndEnabled || anim.runtimeAnimatorController == null) return;
+            if (!moves)
+            {
+                foreach (var p in anim.parameters) if (p.nameHash == PaceId) moves = true;
+                if (!moves) return;
+                anim.SetBool(RidingId, false);
+                anim.SetFloat(SpeedId, 0f);
+            }
+            anim.SetBool(OnFootId, true);
+            anim.SetBool(SeatedId, d.sitting);
+            float go = d.swimming || d.sitting ? 0f : Mathf.Abs(d.speed);
+            // Turning on the spot: small steps instead of spinning like a top.
+            bool stepping = go < 0.3f && Mathf.Abs(d.turn) > 35f && !d.swimming && !d.sitting && !d.airborne;
+            if (stepping) go = 0.8f;
+            pace = Mathf.MoveTowards(pace, go, 12f * dt);
+            // The clips play at five quarters of their stored rate (they were recorded at 30 frames a second and are
+            // stored at 24), so Pace, in the clips' own meters a second, is that much under the real speed. Slower than
+            // the walk or faster than the fast run, the steps themselves slow down or quicken, and feet don't slide.
+            const float Quick = 1.25f;
+            bool girl = anim.GetBoneTransform(HumanBodyBones.Hips) != null && !fig.name.EndsWith("M");
+            float slow = girl ? 0.91f : 0.86f, fast = girl ? 4.27f : 5.79f;
+            float want = pace / Quick, at = Mathf.Clamp(want, slow, fast);
+            float rate = pace < 0.15f ? 1f : Mathf.Clamp(pace / at, 0.55f, 1.9f);
+            if (d.airborne) rate *= 0.35f;
+            anim.SetFloat(PaceId, pace < 0.15f ? 0f : at);
+            anim.SetFloat(MoveRateId, d.speed < -0.2f ? -rate : rate);
+        }
+
+        static readonly RaycastHit[] under = new RaycastHit[12];
+
+        void Place(in Doing d, float dt)
+        {
+            Quaternion face = Quaternion.Euler(0f, d.yaw, 0f);
+            float y = d.feet.y;
+            if (!d.airborne && !d.swimming && !d.sitting)
+            {
+                // Feet on the floor itself: the walking capsule rides a few centimeters over it, more on a slope.
+                int n = Physics.RaycastNonAlloc(d.feet + Vector3.up * 0.6f, Vector3.down, under, 1.0f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                float best = float.MinValue;
+                for (int i = 0; i < n; i++)
+                    if (!(under[i].collider is CharacterController) && under[i].collider.GetComponentInParent<CharacterController>() == null)
+                        best = Mathf.Max(best, under[i].point.y);
+                if (best > d.feet.y - 0.4f && best < d.feet.y + 0.12f) y = best;
+                // Steps and curbs are eased, not popped.
+                footY = footFresh || Mathf.Abs(footY - y) > 0.6f ? y : Mathf.Lerp(footY, y, 1f - Mathf.Exp(-16f * dt));
+            }
+            else footY = y;
+            footFresh = false;
+            fig.SetPositionAndRotation(new Vector3(d.feet.x, footY, d.feet.z), face);
+        }
+
+        void Pose(in Doing d, float dt)
+        {
+            // How far into each pose, eased.
+            if (wasAir && !d.airborne) land = 1f;
+            wasAir = d.airborne;
+            air = Mathf.MoveTowards(air, d.airborne ? 1f : 0f, dt * (d.airborne ? 7f : 6f));
+            land = Mathf.MoveTowards(land, 0f, dt * 3.6f);
+            swim = Mathf.MoveTowards(swim, d.swimming ? 1f : 0f, dt * 2.5f);
+            seated = Mathf.MoveTowards(seated, d.sitting ? 1f : 0f, dt * 3.2f);
+            Apply(d, dt);
+        }
+
+        /// <summary>For the build's stills: the figure in one pose at once, on top of whatever clip it is in.</summary>
+        public void PoseForStill(Transform figure, in Doing d, float strokeAt)
+        {
+            Find(figure);
+            footFresh = true;
+            if (fig.parent != null) fig.SetParent(null, true);
+            fig.gameObject.SetActive(true);
+            Place(d, 0f);
+            air = d.airborne ? 1f : 0f; swim = d.swimming ? 1f : 0f; seated = d.sitting ? 1f : 0f; land = 0f; stroke = strokeAt;
+            holdL = d.holdL ? 1f : 0f; holdR = d.holdR ? 1f : 0f;
+            if (ready) Apply(d, 0f);
+            Draw(d.camera > 0.62f);
+        }
+
+        void Apply(in Doing d, float dt)
+        {
+            Vector3 right = fig.right, fwd = fig.forward;
+            if (seated > 0.001f && d.sitting) Sit(d);
+            if (swim > 0.001f) { Swim(d, dt); return; }
+            if (air > 0.001f)
+            {
+                // Going up the knees come forward, one more than the other, and the arms lift; coming down the legs
+                // reach for the ground.
+                float tuck = air * Mathf.Lerp(0.35f, 1f, Mathf.InverseLerp(-4.5f, 2.5f, d.rise));
+                Bend(thighL, -58f * tuck, right); Bend(calfL, 82f * tuck, right);
+                Bend(thighR, -26f * tuck, right); Bend(calfR, 62f * tuck, right);
+                Bend(footL, 18f * tuck, right); Bend(footR, 22f * tuck, right);
+                if (spine != null) Bend(spine, 9f * tuck, right);
+                Bend(armL, -34f * tuck, right); Bend(armR, -20f * tuck, right);
+                armL.rotation = Quaternion.AngleAxis(-16f * tuck, fwd) * armL.rotation;
+                armR.rotation = Quaternion.AngleAxis(16f * tuck, fwd) * armR.rotation;
+                Bend(foreL, -38f * tuck, right); Bend(foreR, -32f * tuck, right);
+            }
+            if (land > 0.001f && !d.airborne)
+            {
+                // The knees give on landing, with the feet staying where they are.
+                float give = Mathf.Sin(land * Mathf.PI) * 0.13f;
+                Vector3 l = footL.position, r = footR.position;
+                Quaternion lr = footL.rotation, rr = footR.rotation;
+                hips.position += Vector3.down * give;
+                if (spine != null) Bend(spine, give * 80f, right);
+                Limb(thighL, calfL, footL, l, fwd); Limb(thighR, calfR, footR, r, fwd);
+                footL.rotation = lr; footR.rotation = rr;
+            }
+            holdL = Mathf.MoveTowards(holdL, d.holdL ? 1f : 0f, dt * 5f);
+            holdR = Mathf.MoveTowards(holdR, d.holdR ? 1f : 0f, dt * 5f);
+            if (holdL > 0.001f && d.holdL) Limb(armL, foreL, handL, Vector3.Lerp(handL.position, d.handL, holdL), -fwd - right * 0.4f - Vector3.up * 0.5f);
+            if (holdR > 0.001f && d.holdR) Limb(armR, foreR, handR, Vector3.Lerp(handR.position, d.handR, holdR), -fwd + right * 0.4f - Vector3.up * 0.5f);
+        }
+
+        /// <summary>Hips on the seat, feet on the floor (or hanging, on a high stool).</summary>
+        void Sit(in Doing d)
+        {
+            // The hip joints sit about 10 cm over whatever you sit on.
+            Vector3 want = d.seat + Vector3.up * 0.1f;
+            Vector3 by = (want - hips.position) * Mathf.SmoothStep(0f, 1f, seated);
+            fig.position += by;
+            Vector3 fwd = fig.forward;
+            foreach (bool left in new[] { true, false })
+            {
+                Transform thigh = left ? thighL : thighR, calf = left ? calfL : calfR, foot = left ? footL : footR;
+                float over = foot.position.y - (d.floor + 0.09f);
+                if (over > 0.28f) continue;                                  // out of reach of the floor: hanging
+                Quaternion flat = foot.rotation;
+                Limb(thigh, calf, foot, foot.position + Vector3.down * over, fwd + Vector3.up * 0.3f);
+                foot.rotation = flat;
+            }
+        }
+
+        /// <summary>A front crawl under way, treading water when still.</summary>
+        void Swim(in Doing d, float dt)
+        {
+            float go = Mathf.Clamp01(Mathf.Abs(d.speed) / 1.2f);
+            float was = stroke;
+            stroke += dt * Mathf.Lerp(0.55f, 0.75f, go);
+            // A splash as each hand goes in ahead, at the surface (not down in the sea city).
+            if (go > 0.4f && d.surface && Mathf.Floor(was * 2f) != Mathf.Floor(stroke * 2f))
+                GameSound.SoundOut.Play(GameSound.SoundBank.PickFirst("Foot/Water/walk"), fig.position + Vector3.up * 1.2f + fig.forward * 0.5f, GameSound.Bus.Footsteps, 0.55f, 0.1f, 0.2f, 1f, 20f);
+            float w = Mathf.SmoothStep(0f, 1f, swim);
+            // Lie forward in the water about the chest, which stays where the player floats.
+            Vector3 chest = fig.position + Vector3.up * 1.2f;
+            Quaternion lie = fig.rotation * Quaternion.Euler(Mathf.Lerp(12f, 76f, go) * w, 0f, 0f);
+            fig.SetPositionAndRotation(chest - lie * Vector3.up * 1.2f, lie);
+            Vector3 up = lie * Vector3.up, front = lie * Vector3.forward, right = lie * Vector3.right;   // toward the head, the chest, the right
+            // Looking ahead over the water.
+            float lift = Mathf.Lerp(0f, 48f, go) * w;
+            if (neck != null) Bend(neck, -lift * 0.5f, right);
+            if (head != null) Bend(head, -lift * 0.5f, right);
+            float kick = stroke * Mathf.PI * 2f * Mathf.Lerp(1.4f, 3f, go), size = Mathf.Lerp(22f, 13f, go);
+            for (int k = 0; k < 2; k++)
+            {
+                bool left = k == 0;
+                float s = Mathf.Sin(kick + (left ? 0f : Mathf.PI));
+                Transform thigh = left ? thighL : thighR, calf = left ? calfL : calfR, foot = left ? footL : footR;
+                Aim(thigh, calf.position, Quaternion.AngleAxis(s * size - (1f - go) * 28f, right) * -up, w);
+                Aim(calf, foot.position, Quaternion.AngleAxis(s * size * 0.6f + 8f + (1f - go) * 34f, right) * -up, w);
+                Bend(foot, 40f * go * w, right);                             // toes pointed
+                // Arms: reach ahead, pull down past the hip, and over the water again, one half a stroke behind.
+                float a = Mathf.Repeat(stroke + (left ? 0f : 0.5f), 1f) * 360f;
+                bool over = a > 185f;
+                Vector3 outward = left ? -right : right;
+                Vector3 reach = Quaternion.AngleAxis(a, right) * up;
+                Vector3 upper = (reach + outward * (over ? 0.55f : 0.18f)).normalized;
+                Vector3 fore = over ? (Quaternion.AngleAxis(a + 50f, right) * up + outward * 0.15f).normalized
+                                    : (Quaternion.AngleAxis(a + 14f, right) * up + outward * 0.05f).normalized;
+                // Still: elbows out, hands sculling in front of the chest.
+                float scull = Mathf.Sin(stroke * Mathf.PI * 4f) * 0.35f;
+                Vector3 restU = (outward * 0.8f - up * 0.55f + front * 0.35f).normalized;
+                Vector3 restF = (front * 0.8f + outward * (0.35f + scull) - up * 0.1f).normalized;
+                Transform arm = left ? armL : armR, lower = left ? foreL : foreR, hand = left ? handL : handR;
+                Aim(arm, lower.position, Vector3.Slerp(restU, upper, go), w);
+                Aim(lower, hand.position, Vector3.Slerp(restF, fore, go), w);
+            }
+        }
+
+        static void Bend(Transform bone, float degrees, Vector3 axis)
+        {
+            if (bone != null) bone.rotation = Quaternion.AngleAxis(degrees, axis) * bone.rotation;
+        }
+
+        /// <summary>Turns a bone so its child lies along dir, by weight w.</summary>
+        static void Aim(Transform bone, Vector3 child, Vector3 dir, float w)
+        {
+            Vector3 now = child - bone.position;
+            if (now.sqrMagnitude < 1e-8f || dir.sqrMagnitude < 1e-8f) return;
+            bone.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(now, dir), w) * bone.rotation;
+        }
+
+        /// <summary>Two bones to a point, the joint between them bending toward `toward`.</summary>
+        static void Limb(Transform a, Transform b, Transform c, Vector3 target, Vector3 toward)
+        {
+            float ab = (b.position - a.position).magnitude, bc = (c.position - b.position).magnitude;
+            Vector3 to = target - a.position;
+            float len = Mathf.Clamp(to.magnitude, Mathf.Abs(ab - bc) + 0.01f, ab + bc - 0.002f);
+            if (to.sqrMagnitude < 1e-8f || ab < 1e-4f || bc < 1e-4f) return;
+            Vector3 dir = to.normalized, side = Vector3.ProjectOnPlane(toward, dir);
+            if (side.sqrMagnitude < 1e-6f) return;
+            side.Normalize();
+            float cos = Mathf.Clamp((ab * ab + len * len - bc * bc) / (2f * ab * len), -1f, 1f);
+            Vector3 joint = a.position + dir * (ab * cos) + side * (ab * Mathf.Sqrt(1f - cos * cos));
+            Vector3 end = a.position + dir * len;
+            Aim(a, b.position, joint - a.position, 1f);
+            Aim(b, c.position, end - b.position, 1f);
+        }
+    }
+}

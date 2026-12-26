@@ -177,7 +177,8 @@ namespace CameraView
         }
 
         // ------------------------------------------------------------------ holding the player's angle (B1507)
-        const float SwingAt = 2.0f;       // nearer than this to the rider, coming straight in no longer helps: go round
+        /// <summary>Riding 2 m; on foot, a smaller figure, less.</summary>
+        public float swingAt = 2.0f;      // nearer than this to the rider, coming straight in no longer helps: go round
         float blockedFor, freeFor, narrowFor, nextPick;
         // Smallest moves first: a little lower (under a door's lintel) or higher, then round to the side.
         static readonly float[] HoldYaws = { 0f, -20f, 20f, -40f, 40f, -65f, 65f, -95f, 95f };
@@ -208,7 +209,7 @@ namespace CameraView
 
             bool moved = Mathf.Abs(targetYaw) > 0.5f || Mathf.Abs(targetPitch) > 0.5f;
             float plain = Free(Dir(0f, 0f));
-            if (moved && plain > SwingAt + 0.5f)
+            if (moved && plain > swingAt + 0.5f)
             {
                 if ((freeFor += dt) >= 0.4f) { targetYaw = targetPitch = 0f; blockedFor = freeFor = 0f; Switches++; }
             }
@@ -216,7 +217,7 @@ namespace CameraView
             {
                 freeFor = 0f;
                 float held = moved ? Free(Dir(targetYaw, targetPitch)) : plain;
-                blockedFor = held < SwingAt ? blockedFor + dt : 0f;
+                blockedFor = held < swingAt ? blockedFor + dt : 0f;
                 nextPick -= dt;
                 if (blockedFor > 0.1f && nextPick <= 0f)
                 {
@@ -230,7 +231,7 @@ namespace CameraView
                             float c = Free(Dir(dy, real));
                             float cost = Mathf.Abs(dy) + Mathf.Abs(real) * 0.8f                       // the smallest turn
                                          + (Mathf.Abs(dy - yawOff) + Mathf.Abs(real - pitchOff)) * 0.3f  // from where it is
-                                         + Mathf.Max(0f, SwingAt + 0.4f - c) * 120f                   // that shows the rider
+                                         + Mathf.Max(0f, swingAt + 0.4f - c) * 120f                   // that shows the rider
                                          - Mathf.Min(c, want) * 2f;
                             if (cost < best) { best = cost; by = dy; bp = real; }
                         }
@@ -267,7 +268,7 @@ namespace CameraView
             else dist = Mathf.SmoothDamp(dist, target, ref distVel, target >= dist ? 0.6f : early ? 0.22f : 0.12f, 14f, dt);
             if (dist > wall) { dist = wall; distVel = Mathf.Min(distVel, 0f); }        // never through a wall
             dist = Mathf.Max(dist, 0.3f);
-            fovAdd = Mathf.Lerp(fovAdd, Mathf.InverseLerp(shortest, 1.2f, dist) * 8f, 1f - Mathf.Exp(-3f * dt));
+            fovAdd = Mathf.Lerp(fovAdd, Mathf.InverseLerp(shortest, shortest * 0.46f, dist) * 8f, 1f - Mathf.Exp(-3f * dt));
             nearClip = 0.1f; lookLift = lookAhead = 0f;
             return focus + d * dist;
         }
