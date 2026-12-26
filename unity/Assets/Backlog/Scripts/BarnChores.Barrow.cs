@@ -101,10 +101,10 @@ namespace Backlog
             fwd.y = 0f;
             if (fwd.sqrMagnitude < 0.01f) fwd = transform.forward;
             fwd.Normalize();
-            Vector3 at = Feet + fwd * 1.3f;
+            Vector3 at = Feet + fwd * 1.05f;           // the handles beside the hips, where straight arms reach them
             at.y = Ground(at, Feet.y);
             // Handles lifted: the tray tips forward on the wheel, which stays on the ground.
-            tilt = Mathf.MoveTowards(tilt, 7f, Time.deltaTime * 40f);
+            tilt = Mathf.MoveTowards(tilt, 11f, Time.deltaTime * 40f);
             var rot = Quaternion.LookRotation(fwd, Vector3.up);
             Vector3 wheel = new Vector3(0f, 0f, 0.72f);
             Vector3 lifted = Quaternion.Euler(tilt, 0f, 0f) * wheel;

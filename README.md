@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1234): in active development.
+Status as of December 25, 2026 (through PR 1235): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -87,6 +87,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - The camera follows from behind you, on foot and in the saddle alike, so you always see your own rider in the clothes you picked.
   - On foot you stand, walk, run at a jog or flat out, jump, swim and sit with natural movement, take small steps when you turn on the spot, and hold the wheelbarrow, the mower and the hose in your hands.
   - Two fingers swing the camera round you, and it stays where you put it.
+  - Walking in at a door with the camera turned to one side, it swings round behind you just before the door, so the door frame never comes between you.
   - When you sit down against a wall, it comes round to the open side so you can see yourself and the room.
   - In the house, the barn and the shops it follows more closely, and right up against a wall your rider is left out so you can still see.
 - On foot you swim once the water is waist deep: you lie forward and swim a crawl, with a splash at each stroke, and the camera stays just over the water behind you.
@@ -284,6 +285,11 @@ Each sport has a venue out in the countryside, with a host:
   - The Market Hall has a brick gateway with its name and a clock, glazed gable ends, curved iron brackets and a vent along the ridge.
   - City Hall is ochre with white corner stones, a steep slate roof with dormers, a balcony over its porch, and a clock tower with a bell.
   - The City Bank is a gray granite block with a giant arched window in bronze over its doors, square pilasters and globe lamps on its steps.
+  - City buildings are finished on every side: the Grand Theater has pilasters, arched windows, a stage tower and a stage door, and the Fire Station and Bus Terminal have brick piers and windows at the back.
+  - Westgate Mall and Hartwell's have delivery doors, service doors and rain pipes at the back.
+  - The University's Great Hall, the Equestrian Center's arena barn, the City Pool, the Observatory and the Old Town Tavern have windows and doors at the back too.
+  - The City Museum has a deep red wall behind its columns and the Courthouse a slate blue one, with stone door frames and hanging lanterns.
+  - People, horses and barrels stand on the street itself, and the curb is a real step up to the sidewalk.
   - The Observatory is white with tall windows, a blue frieze of gold stars, a stepped portal, and a dome whose open shutter shows a telescope.
   - The Post Office is red brick over cut stone, with arched windows, corner stones, a bracketed cornice and a stone middle with its clock.
   - The Old Horseshoe tavern has a walnut pub front with small-paned windows, amber lights, lanterns, barrels and a hanging horseshoe sign.
@@ -734,6 +740,11 @@ Use those only for testing a branch.
 ### Character creator
 - Runs at the start of every new game and new profile, and later from **Menu > Change look**.
 - **You:** girl or boy, skin tone, hair style and color, shirt, pants and boots.
+  - Hair comes in brown, black, blonde and red.
+  - Pigtails are two loose tails, one behind each ear.
+  - Jean shorts are knee-length denim, and the tee hangs clean over the waistband.
+  - Jeans are boot-cut: the cuffs hang over the boots.
+- **The view:** the whole rider, hat to boots, stands clear of the option panel on every page, on phones and tablets either way up.
 - **Your starter horse** (one per new game, "Nana's horse"): six breeds, a color, mare, gelding or stallion, and Western or English tack in brown or black leather.
   - The breeds are Morgan, Quarter Horse, Paint, Thoroughbred, Standardbred and Appaloosa, each with its own build, carriage, mane and tail (B1313).
   - Each comes in its own breed's coats, such as sorrel or buckskin for a Quarter Horse and leopard or blanket spots for an Appaloosa.
@@ -1007,6 +1018,7 @@ Use those only for testing a branch.
   - After you have ridden it, **Send home** on the three-dot list does the same from anywhere in the world, whether you are riding it, leading it or standing beside it (you get off first).
 - **Calmer wild herds:** wild horses amble slowly, each at its own pace, and let you walk up on foot; only a horse ridden at speed sends them off.
 - **Swimming in the sea city:** ridden under the sea, your horse swims off the sea bed in slow paddling strokes instead of walking; on foot you swim too, and Dive and Up take you lower or higher.
+  - On foot you swim fast under water: about 11 mph without gear and about 16 mph with the scuba set, arms back and legs kicking, and Dive and Up are quick too.
 - **Jumping** from a trot or faster: the Jump button acts on the touch and the horse leaves the ground within a fifth of a second.
   - A **timing bar** shows the takeoff window: press Jump in the green for a clean jump and its bonus; outside it, the top rail falls.
   - If you don't press, the horse squares itself to the fence and takes it by itself, without the bonus.
@@ -1070,6 +1082,9 @@ Use those only for testing a branch.
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
   - The only fixed buttons on foot are Menu, the three dots, Bag and Jump.
 - **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running.
+  - Your legs step straight ahead, each foot landing under its own hip, and a walk stays a walk up to a brisk pace before it turns into a run.
+  - A press just before you land counts too, so you can jump again and again.
+  - A jump, yours or the horse's, never carries you through a wall: only something low with nothing standing over it is jumped.
   - Facing a low fence, a log, a rock or a bale with room to land past it, the same button carries you over in one arc, a quick hop for something low and a slower vault over a fence rail up to about 4 feet.
   - While you lead a horse you jump in place but don't vault fences, so the horse is never left on the other side.
   - Walls, horses, people and anything taller stay in the way.
@@ -1144,6 +1159,7 @@ Use those only for testing a branch.
   - and **mounted police officer** (120, level 10).
   - Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, golden straw bales, barrels, wheelbarrows, crates, baskets, planters, signs, practice jumps, a ranger hut in Central Park, a lamp-lit two-tent stall at the stadium under navy-and-gold and red-and-white team banners with jerseys, caps and balls on its counters, and a wash rack at the Equestrian Center.
   - The Equestrian Center's hay, rails, wash rack and lesson horses stand in its own yard between the stable and the outdoor ring, its practice jumps stand inside the fenced ring, and the riding lessons move on into the indoor arena.
+  - The Police Station's rails, hay and trough stand in its forecourt, Marcus's fan stall stands in the open corner beside the stadium's gate, and the pony rides start on the Horse and Rider Plaza itself, so the sidewalks stay clear.
   - Talk to a coworker and they introduce themselves and tell you what's next: the pay and how to take their job, the level you need, or when shifts start.
   - Shifts have small moments along the way, different for each job: a mare nickering for breakfast, a child asking the pony's name, a tourist asking the way, and now and then a tip of a few coins (one tip a shift at most).
   - Some moments follow the season: breaking the ice on a trough in winter, a new foal in spring, leaves crunching on the park loop in fall.

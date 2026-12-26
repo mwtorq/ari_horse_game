@@ -129,9 +129,11 @@ namespace Ranch
             // the walk or faster than the fast run, the steps themselves slow down or quicken, and feet don't slide.
             const float Quick = 1.25f;
             bool girl = anim.GetBoneTransform(HumanBodyBones.Hips) != null && !fig.name.EndsWith("M");
-            float slow = girl ? 0.91f : 0.86f, fast = girl ? 4.27f : 5.79f;
-            float want = pace / Quick, at = Mathf.Clamp(want, slow, fast);
-            float rate = pace < 0.15f ? 1f : Mathf.Clamp(pace / at, 0.55f, 1.9f);
+            float slow = girl ? 0.91f : 0.86f, jog = girl ? 2.19f : 2.61f, fast = girl ? 4.27f : 5.79f;
+            // A walk stays a walk up to a brisk 1.9 m/s, its steps quickening, and changes to a run over the next half meter
+            // a second: half of each at once is neither, and the legs look lost (B1589).
+            float want = pace / Quick, at = want < jog ? Mathf.Lerp(slow, jog, Mathf.InverseLerp(1.9f, 2.5f, pace)) : Mathf.Min(want, fast);
+            float rate = pace < 0.15f ? 1f : Mathf.Clamp(pace / at, 0.55f, 2.2f);
             if (d.airborne) rate *= 0.35f;
             anim.SetFloat(PaceId, pace < 0.15f ? 0f : at);
             anim.SetFloat(MoveRateId, d.speed < -0.2f ? -rate : rate);
@@ -182,6 +184,8 @@ namespace Ranch
             Place(d, 0f);
             air = d.airborne ? 1f : 0f; swim = d.swimming ? 1f : 0f; seated = d.sitting ? 1f : 0f; land = 0f; stroke = strokeAt;
             holdL = d.holdL ? 1f : 0f; holdR = d.holdR ? 1f : 0f;
+            // A clip sampled in the editor carries its own travel; in the game the figure stays over its feet.
+            if (ready && !d.sitting && !d.swimming) fig.position += Vector3.ProjectOnPlane(d.feet - hips.position, Vector3.up);
             if (ready) Apply(d, 0f);
             Draw(d.camera > 0.62f);
         }
@@ -218,8 +222,37 @@ namespace Ranch
             }
             holdL = Mathf.MoveTowards(holdL, d.holdL ? 1f : 0f, dt * 5f);
             holdR = Mathf.MoveTowards(holdR, d.holdR ? 1f : 0f, dt * 5f);
-            if (holdL > 0.001f && d.holdL) Limb(armL, foreL, handL, Vector3.Lerp(handL.position, d.handL, holdL), -fwd - right * 0.4f - Vector3.up * 0.5f);
-            if (holdR > 0.001f && d.holdR) Limb(armR, foreR, handR, Vector3.Lerp(handR.position, d.handR, holdR), -fwd + right * 0.4f - Vector3.up * 0.5f);
+            if (holdL > 0.001f && d.holdL) Hold(true, d.handL, holdL, !d.holdR);
+            if (holdR > 0.001f && d.holdR) Hold(false, d.handR, holdR, !d.holdL);
+        }
+
+        /// <summary>A hand on a handle: the wrist stops a hand's half short of it, the palm lies on it (from above on a bar
+        /// at the waist, from the side on a handle lower down or a hose), and the fingers close round it.</summary>
+        void Hold(bool left, Vector3 grip, float w, bool alone)
+        {
+            Vector3 outward = left ? -fig.right : fig.right, elbow = -fig.forward + outward * 0.4f - Vector3.up * 0.5f;
+            Transform arm = left ? armL : armR, fore = left ? foreL : foreR, hand = left ? handL : handR;
+            float above = alone ? 0f : Mathf.InverseLerp(0.8f, 0.95f, grip.y - fig.position.y);
+            Vector3 palm = Vector3.Slerp(-outward, Vector3.down, above).normalized, free = hand.position;
+            Limb(arm, fore, hand, Vector3.Lerp(free, grip, w), elbow);
+            Vector3 along = (hand.position - fore.position).normalized;
+            Limb(arm, fore, hand, Vector3.Lerp(free, grip - along * 0.085f - palm * 0.01f, w), elbow);
+            Paddle(left, palm, w);
+            Transform index = Bone(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
+            if (index == null || index.childCount == 0) return;
+            Vector3 axis = Vector3.Cross(index.GetChild(0).position - index.position, palm);
+            if (axis.sqrMagnitude < 1e-10f) return;
+            axis.Normalize();
+            foreach (var first in new[] { index, Bone(left ? HumanBodyBones.LeftMiddleProximal : HumanBodyBones.RightMiddleProximal),
+                Bone(left ? HumanBodyBones.LeftRingProximal : HumanBodyBones.RightRingProximal), Bone(left ? HumanBodyBones.LeftLittleProximal : HumanBodyBones.RightLittleProximal) })
+            {
+                var joint = first;
+                for (int k = 0; k < 3 && joint != null; k++)
+                {
+                    Bend(joint, (k == 0 ? 58f : k == 1 ? 72f : 38f) * w, axis);
+                    joint = joint.childCount > 0 ? joint.GetChild(0) : null;
+                }
+            }
         }
 
         /// <summary>Hips on the seat, feet on the floor (or hanging, on a high stool).</summary>
@@ -245,6 +278,8 @@ namespace Ranch
         void Swim(in Doing d, float dt)
         {
             float go = Mathf.Clamp01(Mathf.Abs(d.speed) / 1.2f);
+            // Under water at speed (B1573): long and narrow like a diver, the arms back along the body, driven by the legs.
+            float dash = d.surface ? 0f : Mathf.InverseLerp(2.6f, 4.6f, Mathf.Abs(d.speed));
             float was = stroke;
             stroke += dt * Mathf.Lerp(0.55f, 0.75f, go);
             // A splash as each hand goes in ahead, at the surface (not down in the sea city).
@@ -253,14 +288,14 @@ namespace Ranch
             float w = Mathf.SmoothStep(0f, 1f, swim);
             // Lie forward in the water about the chest, which stays where the player floats.
             Vector3 chest = fig.position + Vector3.up * 1.2f;
-            Quaternion lie = fig.rotation * Quaternion.Euler(Mathf.Lerp(12f, 76f, go) * w, 0f, 0f);
+            Quaternion lie = fig.rotation * Quaternion.Euler(Mathf.Lerp(Mathf.Lerp(12f, 76f, go), 84f, dash) * w, 0f, 0f);
             fig.SetPositionAndRotation(chest - lie * Vector3.up * 1.2f, lie);
             Vector3 up = lie * Vector3.up, front = lie * Vector3.forward, right = lie * Vector3.right;   // toward the head, the chest, the right
             // Looking ahead over the water.
             float lift = Mathf.Lerp(0f, 48f, go) * w;
             if (neck != null) Bend(neck, -lift * 0.5f, right);
             if (head != null) Bend(head, -lift * 0.5f, right);
-            float kick = stroke * Mathf.PI * 2f * Mathf.Lerp(1.4f, 3f, go), size = Mathf.Lerp(22f, 13f, go);
+            float kick = stroke * Mathf.PI * 2f * Mathf.Lerp(1.4f, 3f, go), size = Mathf.Lerp(Mathf.Lerp(22f, 13f, go), 21f, dash);
             for (int k = 0; k < 2; k++)
             {
                 bool left = k == 0;
@@ -282,10 +317,11 @@ namespace Ranch
                 Vector3 restU = (outward * 0.8f - up * 0.55f + front * 0.35f).normalized;
                 Vector3 restF = (front * 0.8f + outward * (0.35f + scull) - up * 0.1f).normalized;
                 Transform arm = left ? armL : armR, lower = left ? foreL : foreR, hand = left ? handL : handR;
-                Aim(arm, lower.position, Vector3.Slerp(restU, upper, go), w);
-                Aim(lower, hand.position, Vector3.Slerp(restF, fore, go), w);
+                Vector3 backU = (outward * 0.3f - up + front * 0.05f).normalized, backF = (outward * 0.02f - up + front * 0.1f).normalized;
+                Aim(arm, lower.position, Vector3.Slerp(Vector3.Slerp(restU, upper, go), backU, dash), w);
+                Aim(lower, hand.position, Vector3.Slerp(Vector3.Slerp(restF, fore, go), backF, dash), w);
                 // The palm pushes the water back and goes in flat, never turned up; still, it presses down on the water.
-                Paddle(left, Vector3.Slerp(front * 0.5f - up, front - up, go).normalized, w);
+                Paddle(left, Vector3.Slerp(Vector3.Slerp(front * 0.5f - up, front - up, go).normalized, -outward, dash).normalized, w);
             }
         }
 

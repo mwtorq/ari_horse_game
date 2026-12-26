@@ -30,6 +30,13 @@ namespace HorseChapter.UiLook.EditorTools
             ("android-tablet", 2000, 1200, 224f, new Rect(0, 0, 2000, 1200)),    // a 10-inch Android tablet
         };
 
+        /// <summary>One stand-in screen by name: its size and safe area.</summary>
+        public static (int w, int h, float dpi, Rect safe) Device(string name)
+        {
+            foreach (var d in Devices) if (d.name == name) return (d.w, d.h, d.dpi, d.safe);
+            throw new ArgumentException("no device " + name);
+        }
+
         public static void Shots(string dir)
         {
             var cam = Camera.main;

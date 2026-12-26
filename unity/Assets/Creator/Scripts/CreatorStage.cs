@@ -80,48 +80,52 @@ namespace Creator
             moved = null;
         }
 
-        /// <summary>Points the camera at the rider (or the horse) with the subject left of the option panel.</summary>
-        public void Aim(Camera cam, bool horsePage, float yaw, float pitch, float panelShare)
+        const float Fov = 40f, Margin = 0.9f;
+
+        /// <summary>Points the camera so the whole subject, hat to boots (or rider and horse), fills the free part of the
+        /// screen: free is the part no panel covers, 0 to 1 from the bottom left (B1594, user, Dec 25, 2026: "rider needs to
+        /// be higher on screen to see pants better").</summary>
+        public void Aim(Camera cam, bool horsePage, float yaw, float pitch, Rect free)
         {
             if (cam == null) return;
             Vector3 target, baseDir;
-            float dist, height;
+            Vector2 size;                               // what must show, in meters: across, up
             var horse = look.Starter;
             if (Riding)
             {
                 var m = look.Player.Mount;
-                target = m.transform.position + Vector3.up * (horsePage ? 1.15f : 1.6f);
+                target = m.transform.position + Vector3.up * (horsePage ? 1.25f : 1.5f);
                 baseDir = m.transform.right;
-                dist = horsePage ? 6.2f : 4.6f;
-                height = 0.4f;
+                size = horsePage ? new Vector2(2.9f, 2.6f) : new Vector2(1.4f, 2.2f);
             }
             else if (horsePage && horse != null)
             {
-                target = Vector3.Lerp(stage, horse.transform.position, 0.6f) + Vector3.up * 1.1f;
+                target = Vector3.Lerp(stage, horse.transform.position, 0.7f) + Vector3.up * 1f;
                 baseDir = fwd;
-                dist = 7.4f;
-                height = 0.5f;
+                size = new Vector2(4.1f, 2.1f);
             }
             else
             {
-                target = stage + Vector3.up * 0.9f;
+                target = stage + Vector3.up * 0.92f;
                 baseDir = fwd;
-                dist = 3.5f;                    // head to boots in view on a 4:3 iPad
-                height = 0.2f;
+                size = new Vector2(1.1f, 1.95f);
             }
-            Vector3 dir = Quaternion.Euler(pitch, yaw, 0f) * baseDir;
-            Vector3 eye = target + dir * dist + Vector3.up * height;
+            Vector3 flat = Quaternion.Euler(0f, yaw, 0f) * baseDir;
+            Vector3 dir = flat * Mathf.Cos(pitch * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(pitch * Mathf.Deg2Rad);
+            float tan = Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad);
+            float tall = Mathf.Max(size.y / Mathf.Max(0.1f, free.height), size.x / Mathf.Max(0.1f, free.width * cam.aspect)) / Margin;    // the full screen's height at the subject
+            float want = tall * 0.5f / tan, dist = want;
             // Keep walls from coming between the camera and the subject (the subject's own bodies don't count).
-            Vector3 to = eye - target;
-            float best = to.magnitude;
-            foreach (var h in Physics.RaycastAll(target, to.normalized, to.magnitude, ~0, QueryTriggerInteraction.Ignore))
-                if (!(h.collider is CharacterController) && h.distance < best) best = h.distance;
-            if (best < to.magnitude) eye = target + to.normalized * Mathf.Max(0.8f, best - 0.2f);
-            float halfW = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * Vector3.Distance(eye, target) * cam.aspect;
-            // Aim to the right of the subject so it sits in the open left part of the screen. (The first
-            // version aimed left of it, which put the rider and horse under the panel.)
-            Vector3 right = Vector3.Cross(Vector3.up, target - eye).normalized;
-            Vector3 aim = target + right * (halfW * panelShare);
+            foreach (var h in Physics.RaycastAll(target, dir, want, ~0, QueryTriggerInteraction.Ignore))
+                if (!(h.collider is CharacterController) && h.distance - 0.2f < dist) dist = Mathf.Max(0.8f, h.distance - 0.2f);
+            // Close to a wall a wider view shows as much.
+            cam.fieldOfView = Mathf.Min(80f, 2f * Mathf.Atan(tan * want / dist) * Mathf.Rad2Deg);
+            float half = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * dist;
+            Vector3 eye = target + dir * dist;
+            // Look past the subject, so it stands in the middle of the free part.
+            Quaternion straight = Quaternion.LookRotation(-dir);
+            Vector2 off = (free.center - new Vector2(0.5f, 0.5f)) * 2f;
+            Vector3 aim = target - straight * new Vector3(off.x * half * cam.aspect, off.y * half, 0f);
             cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(aim - eye));
         }
     }
