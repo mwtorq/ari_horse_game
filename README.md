@@ -297,6 +297,8 @@ Each sport has a venue out in the countryside, with a host:
   - The City Pool's bathhouse has a blue tiled foot, round windows and striped awnings, and a blue water slide stands beside the pool.
   - The Central Park café has sage boards, a veranda with bracketed posts, pickets and lanterns, window boxes and a little lantern tower with a weathervane.
   - Union Station has stone corners, arched windows, a clock tower with an arched stone door and a glazed iron canopy, and fan windows in its round ends.
+  - A green steam engine, the Palomino, stands at platform one with its tender and two red coaches, beside a finished back wall of arched windows.
+  - The platforms are paved, with iron brackets, hanging lamps, name boards, benches and a trolley of trunks.
   - Westgate Mall has a row of shop windows under striped awnings, and a tall glazed entrance between stone pylons with its name above.
   - The Convention Center has white steel fins along its glass, event banners and a wide canopy on slanted white legs with its name on top.
   - The Courthouse is white stone outside, with fluted columns under a true gable, tall windows on every side and a green copper dome on a ring of windows.

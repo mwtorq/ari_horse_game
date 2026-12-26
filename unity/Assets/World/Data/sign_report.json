@@ -3012,6 +3012,26 @@
   },
   {
    "model": "LmStation",
+   "text": "PALOMINO",
+   "ink": "g_gold",
+   "back": "t_green",
+   "hgt": 0.4,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.95
+  },
+  {
+   "model": "LmStation",
+   "text": "PALOMINO",
+   "ink": "g_gold",
+   "back": "t_green",
+   "hgt": 0.4,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.95
+  },
+  {
+   "model": "LmStation",
    "text": "PLATFORM ONE",
    "ink": "t_white",
    "back": "t_blue",
@@ -3052,6 +3072,26 @@
   },
   {
    "model": "LmStation",
+   "text": "TO THE CITY",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.38,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmStation",
+   "text": "TO THE CITY",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.38,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmStation",
    "text": "TWO",
    "ink": "g_black",
    "back": "t_goldleaf",
@@ -3062,6 +3102,46 @@
   },
   {
    "model": "LmStation",
+   "text": "UNION LINE",
+   "ink": "g_black",
+   "back": "t_trim",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.64
+  },
+  {
+   "model": "LmStation",
+   "text": "UNION LINE",
+   "ink": "g_black",
+   "back": "t_trim",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.64
+  },
+  {
+   "model": "LmStation",
+   "text": "UNION LINE",
+   "ink": "g_black",
+   "back": "t_trim",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.64
+  },
+  {
+   "model": "LmStation",
+   "text": "UNION LINE",
+   "ink": "g_black",
+   "back": "t_trim",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 7.64
+  },
+  {
+   "model": "LmStation",
    "text": "UNION STATION",
    "ink": "g_black",
    "back": "t_ashlar",
@@ -3069,6 +3149,86 @@
    "turned": false,
    "blocked": false,
    "contrast": 11.03
+  },
+  {
+   "model": "LmStation",
+   "text": "UNION STATION",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmStation",
+   "text": "UNION STATION",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmStation",
+   "text": "UNION STATION",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmStation",
+   "text": "UNION STATION",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmStation",
+   "text": "UNION STATION",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmStation",
+   "text": "UNION STATION",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmStation",
+   "text": "UNION STATION",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
+  },
+  {
+   "model": "LmStation",
+   "text": "UNION STATION",
+   "ink": "g_gold",
+   "back": "t_beam_dark",
+   "hgt": 0.3,
+   "turned": false,
+   "blocked": false,
+   "contrast": 9.35
   },
   {
    "model": "LmStation",

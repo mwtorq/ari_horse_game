@@ -1015,6 +1015,8 @@ namespace World.EditorTools
                     ("world-city-obstower", new Vector2(3384.0f, 3382.0f), new Vector2(3376.0f, 3408.0f), 2.5f),
                     ("world-city-dept-store", new Vector2(3620.0f, 3170.0f), new Vector2(3599.0f, 3146.0f), 2.2f),   // B1600: awnings and shop windows
                     ("world-city-station-front", new Vector2(3922.0f, 3164.0f), new Vector2(3900.0f, 3138.0f), 3.0f),   // B1604: four big buildings from the street
+                    ("world-city-station-train", new Vector2(3920.0f, 3101.6f), new Vector2(3902.0f, 3112.0f), 3.0f),   // B1618: the train at platform one
+                    ("world-city-station-platform", new Vector2(3884.0f, 3114.6f), new Vector2(3908.0f, 3109.5f), 2.8f),
                     ("world-city-mall-front", new Vector2(4010.0f, 3888.0f), new Vector2(4034.0f, 3922.0f), 3.0f),
                     ("world-city-convention", new Vector2(4146.0f, 3324.0f), new Vector2(4116.0f, 3298.0f), 3.0f),
                     ("world-city-observatory", new Vector2(2766.0f, 4050.0f), new Vector2(2784.0f, 4084.0f), 6.0f),   // B1609
