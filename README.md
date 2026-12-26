@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1209): in active development.
+Status as of December 25, 2026 (through PR 1213): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -831,7 +831,7 @@ Use those only for testing a branch.
   - The draft breeds are massive: the Clydesdale, Shire and Percheron are deep and broad with thick necks and heavy legs, and the Belgian Draft and Suffolk Punch are rounder still on shorter legs.
   - The Quarter Horse is stocky and muscular with a lower neck.
   - Among the sport and gaited breeds, the Hanoverian is tall and powerful with a long, arched neck, the Dutch Warmblood tall and leggy with an upright neck, the Standardbred plainer, with a level neck and a larger head, the Tennessee Walking Horse tall with a very high head and a lifted tail, and the Missouri Fox Trotter compact and sturdy.
-  - The Friesian carries a thick, high-arched neck, the Morgan is compact with a crested neck, the Thoroughbred is lean and long-legged with a long, level neck, the Gypsy Vanner is a broad, short-legged cob, the Haflinger and Connemara are sturdy and deep, the Paso Fino is small and proud, and the Mustang is tough and plain-headed with a level neck.
+  - The Friesian carries a thick, high-arched neck, the Morgan is compact with a slim, upright, gently arched neck, the Thoroughbred is lean and long-legged with a long, level neck, the Gypsy Vanner is a broad, short-legged cob, the Haflinger and Connemara are sturdy and deep, the Paso Fino is small and proud, and the Mustang is tough and plain-headed with a level neck.
   - The Appaloosa is stocky with a low neck, the Knabstrupper taller with an arched neck, and the Rocky Mountain Horse small and deep with a long flaxen mane.
   - Manes and tails differ by breed too: long and full on the Friesian, Gypsy Vanner, Andalusian, Lipizzaner, Icelandic and Haflinger, neat and short on the Thoroughbred, Quarter Horse and warmbloods, thin on the Appaloosa, Knabstrupper and Akhal-Teke, and short tails on the draft breeds.
   - Some breeds wear their own cut: the Fjord an upright, close-cropped brush mane, the Thoroughbred, Quarter Horse, Standardbred, Akhal-Teke and warmbloods a pulled, neat mane, the Hanoverian, Dutch Warmblood and Knabstrupper a tail cut square above the hocks, and the Appaloosa and Akhal-Teke a thin, sparse tail.
