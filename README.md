@@ -125,6 +125,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 **A day on the ranch**
 - A game day lasts 24 real minutes, from sunrise to midnight.
 - You wake up in the ranch house.
+  - After dark, iron lanterns light the porch and the kitchen door, and warm lamplight fills the rooms and the doorway.
 - You feed and water the horses, perhaps turning one out to graze, and then the day is free.
 - You might:
 - enter a show
@@ -301,6 +302,10 @@ Each sport has a venue out in the countryside, with a host:
   - Westgate Mall's shop windows, Hartwell's windows and the clothes shops show full dressed mannequins and clothes on hangers, and the police front desk and the courthouse have brass-tipped flags hanging in folds.
   - The University's Great Hall has a common room at one end, with a great stone fireplace, wing chairs, a sofa, chess tables and bookcases, and rows of chairs on either side of a red carpet leading to the dais.
   - The Hospital has a stocked pharmacy under a green cross, a second waiting area with sofas, a children's table with a bead maze, and an exam room with an eye chart, a scale, an X-ray viewer and an exam lamp.
+  - Bookcases in the Library, the University, City Hall and the mall's bookstore hold real-looking books, with leather and cloth spines, matched sets, leaning books and stacks.
+  - Printed posters and playbills hang in the Opera House, the Grand Theater, the Concert Hall, Union Station and the Ferris wheel's ticket booth.
+  - City Hall has a carved seal in the council chamber, flags hanging in folds, draped curtains in the mayor's office and named counters for permits, licenses and records.
+  - The mall's toy store has stuffed ponies, teddy bears and a toy train on its track.
   - The Observatory is white with tall windows, a blue frieze of gold stars, a stepped portal, and a dome whose open shutter shows a telescope.
   - The Post Office is red brick over cut stone, with arched windows, corner stones, a bracketed cornice and a stone middle with its clock.
   - The Old Horseshoe tavern has a walnut pub front with small-paned windows, amber lights, lanterns, barrels and a hanging horseshoe sign.
@@ -441,6 +446,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Riverside Apartments have glass balconies, canvas awnings over the doors and planters beside them.
   - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
   - The City Stadium's pitch is real turf, mown in light and dark stripes.
+  - Floodlight racks stand on the roof edge all round the City Stadium and light the pitch at night.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
   - The Bus Terminal's bay signs read BAY ONE to BAY TWELVE, each bay has a painted yellow line and a raised kerb at its edge, and its front wall and vending machines are clear glass.
   - Its bay canopies stand on round steel posts with bolted base plates, collars and braced cross beams, under a smooth painted soffit with strip lights and white fascias, and the bay signs have white frames.
@@ -486,6 +492,7 @@ Each sport has a venue out in the countryside, with a host:
   - The gallery's sculptures and the Justice statue are smooth-shaded, so their curves read round instead of in flat facets.
   - Its plinths hold real sculptures: a marble bust, a bronze ring, a marble twist, a bronze horse's head, a tall bronze spindle and a glazed blue urn with a gold band.
   - Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
+  - The mall's boots, jeans, hats and saddles are shaped goods: boots with heels, soft folded jeans, hats with curled brims, and English and Western saddles.
   - The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.
   - Union Station has a timber crossing over the rails with steps onto platform two, and the City Museum's side galleries open through their doorways again.
   - The Sports Center's football stands are solid concrete rows, and the Liberty Tower's pilasters reach the ground.
@@ -845,6 +852,7 @@ Use those only for testing a branch.
 - **Practice arena:** a fenced ring beside the home pasture where two buttons put jumps and barrels up or away (buy more at Mark's).
   - The old fence stands whole and only looks worn until you mend it.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
+  - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
   - Furnished and lived in, with room to move easily through its doors and halls.
 - **Day clock:** a game day lasts 24 real minutes, with the sun moving across the sky.
   - From 6 PM on, sleep in your bed to skip to morning.

@@ -1156,6 +1156,8 @@ namespace World.EditorTools
                     ("world-lm-inside-city-hall-council", new Vector2(3441.0f, 3501.0f), new Vector2(3435.0f, 3519.0f), 2.8f),
                     ("world-lm-inside-city-hall-mayor", new Vector2(3458.5f, 3512.0f), new Vector2(3465.0f, 3520.0f), 2.8f),
                     ("world-lm-inside-mall-saddlery", new Vector2(4032.8f, 3944.2f), new Vector2(4022.0f, 3947.4f), 1.75f),   // B1566
+                    ("world-lm-inside-mall-books", new Vector2(4032.5f, 3951.0f), new Vector2(4022.0f, 3951.0f), 1.75f),   // B1655
+                    ("world-lm-inside-station-posters", new Vector2(3907.0f, 3131.5f), new Vector2(3916.0f, 3132.5f), 2.0f),   // B1657
                     ("world-lm-inside-mall-toys", new Vector2(4032.8f, 3937.8f), new Vector2(4022.0f, 3941.0f), 1.75f),   // B1566
                     ("world-lm-inside-mall-sports", new Vector2(4051.2f, 3950.8f), new Vector2(4062.0f, 3953.8f), 1.75f),   // B1566
                     ("world-lm-inside-mall-phones", new Vector2(4051.2f, 3944.2f), new Vector2(4062.0f, 3947.4f), 1.75f),   // B1566
@@ -1817,6 +1819,7 @@ namespace World.EditorTools
                     ("lantern-square", new Vector3(3011.5f, 1.9f, 3353.5f), new Vector3(2996f, 3.0f, 3347f)),   // its square,
                     ("lantern-shop", new Vector3(3013.6f, 1.9f, 3371.5f), new Vector3(3021f, 1.5f, 3369f)),   // and the lantern maker
                     ("canal", new Vector3(2995f, 1.8f, 3261.5f), new Vector3(3060f, 2.6f, 3276f)),     // the canal quays (B1061)
+                    ("stadium", new Vector3(4088f, 2.2f, 3523f), new Vector3(4068f, 9f, 3560f)),         // the pitch under its floodlights (B1662)
                     ("town-air", new Vector3(380f, 30f, -30f), new Vector3(450f, 0f, 30f)),
                     ("city-park", new Vector3(3709f, 1.8f, 3574f), new Vector3(3709f, 1.5f, 3609f)),
                     ("city-street", new Vector3(3043f, 2.0f, 2990f), new Vector3(3043f, 1.5f, 3060f)),
@@ -1826,14 +1829,31 @@ namespace World.EditorTools
                     ("city-bank", new Vector3(3524f, 3.0f, 3340f), new Vector3(3524f, 12f, 3292f)),
                     ("city-cinema", new Vector3(3530f, 2.0f, 3050f), new Vector3(3524f, 9f, 3007f)),
                 };
+                // The ranch house after dark (B1663), in its own space: the front door from the porch steps, the hall, the porch.
+                var home = UnityEngine.Object.FindFirstObjectByType<global::Ranch.RanchHouse>(FindObjectsInactive.Include);
+                var all = new List<(string name, Vector3 p, Vector3 q)>();
                 foreach (var v in views)
+                    all.Add((v.name, new Vector3(v.from.x, GroundAt(v.from.x, v.from.z) + v.from.y, v.from.z), new Vector3(v.to.x, GroundAt(v.to.x, v.to.z) + v.to.y, v.to.z)));
+                if (home != null)
+                    foreach (var h in new (string name, Vector3 from, Vector3 to)[]
+                    {
+                        ("house-entry", new Vector3(0.35f, 2.75f, 6.1f), new Vector3(-0.1f, 2.0f, 0f)),
+                        ("house-hall", new Vector3(0.5f, 2.34f, 3.3f), new Vector3(-0.4f, 2.4f, -2f)),
+                        ("house-front", new Vector3(-7f, 2.6f, 13f), new Vector3(0f, 2.6f, 3f)),
+                        ("house-kitchen", new Vector3(-1.6f, 2.34f, 3.2f), new Vector3(-3.8f, 1.6f, -2.2f)),
+                    })
+                        all.Add((h.name, home.transform.TransformPoint(h.from), home.transform.TransformPoint(h.to)));
+                foreach (var v in all)
                 {
-                    var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.z) + v.from.y, v.from.z);
-                    var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.z) + v.to.y, v.to.z);
+                    Vector3 p = v.p, q = v.q;
+                    global::Ranch.RanchClock.Lamplit = 0f;
+                    apply.Invoke(clock, null);
                     cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
                     lamps.Clear();
                     Render(cam, $"{dir}/world-night-{v.name}-before.png", 1280, 720);
                     lamps.Show(p, cam.transform.rotation, 1f);
+                    global::Ranch.RanchClock.Lamplit = home != null ? home.Lamplight(p) : 0f;
+                    apply.Invoke(clock, null);
                     lamps.SetWindows(1f);                         // and the windows lit from inside (B759)
                     Render(cam, $"{dir}/world-night-{v.name}-after.png", 1280, 720);
                 }
@@ -1841,6 +1861,7 @@ namespace World.EditorTools
             finally
             {
                 lamps.Clear();
+                global::Ranch.RanchClock.Lamplit = 0f;
                 clock.hour = keep.hour; clock.day = keep.day;
                 clock.transform.rotation = keep.rot;
                 sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow;

@@ -291,6 +291,36 @@
    "contrast": 5.14
   },
   {
+   "model": "LM_CityHall",
+   "text": "LICENSES",
+   "ink": "g_gold",
+   "back": "t_wood_old",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.93
+  },
+  {
+   "model": "LM_CityHall",
+   "text": "PERMITS",
+   "ink": "g_gold",
+   "back": "t_wood_old",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.93
+  },
+  {
+   "model": "LM_CityHall",
+   "text": "RECORDS",
+   "ink": "g_gold",
+   "back": "t_wood_old",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.93
+  },
+  {
    "model": "LM_CityPool",
    "text": "CITY POOL",
    "ink": "t_white",
@@ -3641,12 +3671,12 @@
   {
    "model": "LmUniversity",
    "text": "SCIENTIA",
-   "ink": "g_gold",
-   "back": "g_black",
+   "ink": "t_white",
+   "back": "t_red",
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 10.58
+   "contrast": 6.39
   },
   {
    "model": "LmWaterTower",
