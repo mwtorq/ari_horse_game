@@ -102,6 +102,7 @@ namespace World.EditorTools
             SoftenCorner();
             byte[] splat = Inflate(Data + "/splat.bin");
             RaiseRim(splat);
+            ShapeCourse(splat);                                    // the Cross Country Course's ditches, pond and track (B1690)
             float[] trees = WorldTown.ClearTrees(ToFloats(Inflate(Data + "/trees.bin"))).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
             trees = EdgeTrees(trees, splat);                       // no leafy trees up the edge's cliffs or on the snow (B1553)
             trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
@@ -973,6 +974,16 @@ namespace World.EditorTools
                     ("world-show-grounds", new Vector2(560f, 30f), new Vector2(700f, 12f), 42f),
                     ("world-show-avenue", new Vector2(584f, 34f), new Vector2(700f, 37f), 1.9f),
                     ("world-jump-ring", new Vector2(596f, -70f), new Vector2(632f, -45f), 1.9f),
+                    // the Cross Country Course (B1690): as you arrive, over the start, the table, a ditch, the water, the last fence, from above
+                    ("world-crosscountry-arrive", new Vector2(1507f, -446f), new Vector2(1566f, -458f), 2.2f),
+                    ("world-crosscountry-start", new Vector2(1526f, -462f), new Vector2(1566f, -462f), 2.3f),
+                    ("world-crosscountry-table", new Vector2(1676f, -455f), new Vector2(1692f, -466f), 2.1f),
+                    ("world-crosscountry-ditch", new Vector2(1764f, -549f), new Vector2(1757f, -561f), 2.4f),
+                    ("world-crosscountry-coop", new Vector2(1747f, -608f), new Vector2(1730f, -628f), 2.2f),
+                    ("world-crosscountry-water", new Vector2(1601f, -590f), new Vector2(1589f, -570f), 2.6f),
+                    ("world-crosscountry-cabin", new Vector2(1545f, -513f), new Vector2(1526f, -505f), 2.1f),
+                    ("world-crosscountry-finish", new Vector2(1468f, -426f), new Vector2(1500f, -434f), 2.4f),
+                    ("world-crosscountry-air", new Vector2(1440f, -340f), new Vector2(1590f, -545f), 95f),
                     ("world-jump-ring-gate", new Vector2(609f, -45.5f), new Vector2(636f, -50f), 2.6f),     // the course as the rider meets it (B1578)
                     ("world-jump-ring-start", new Vector2(642.5f, -74f), new Vector2(641f, -52f), 2.4f),
                     ("world-jump-ring-air", new Vector2(590f, -78f), new Vector2(630f, -48f), 26f),
@@ -1120,6 +1131,8 @@ namespace World.EditorTools
                     ("world-lm-inside-market-hall", new Vector2(3242.0f, 3205.0f), new Vector2(3249.0f, 3210.0f), 1.9f),   // B1522
                     ("world-lm-inside-convention", new Vector2(4136.0f, 3289.0f), new Vector2(4133.0f, 3281.0f), 1.9f),   // B1523
                     ("world-lm-inside-convention-hall", new Vector2(4102.0f, 3285.5f), new Vector2(4122.0f, 3268.0f), 2.6f),   // B1626
+                    ("world-lm-inside-bus-hall", new Vector2(3980.0f, 3113.0f), new Vector2(3962.0f, 3103.0f), 1.9f),       // B1693
+                    ("world-lm-inside-bus-news", new Vector2(3966.0f, 3104.0f), new Vector2(3955.0f, 3114.0f), 1.9f),
                     ("world-lm-inside-bus-counter", new Vector2(3970.0f, 3111.0f), new Vector2(3958.0f, 3102.0f), 1.9f),   // B1629
                     ("world-lm-inside-apartments", new Vector2(2946.0f, 3415.0f), new Vector2(2941.5f, 3427.0f), 1.8f),   // B1630
                     ("world-lm-inside-fire-lockers", new Vector2(3232.4f, 3503.0f), new Vector2(3219.0f, 3510.0f), 1.8f),   // B1627
@@ -1143,7 +1156,11 @@ namespace World.EditorTools
                     ("world-lm-inside-observatory", new Vector2(2787.5f, 4081.0f), new Vector2(2783.0f, 4092.0f), 3.0f),   // B1644
                     ("world-lm-inside-observatory-gallery", new Vector2(2791.0f, 4081.5f), new Vector2(2795.5f, 4092.0f), 2.8f),
                     ("world-lm-inside-observatory-planetarium", new Vector2(2776.0f, 4082.0f), new Vector2(2773.0f, 4090.0f), 2.8f),
-                    ("world-lm-inside-aquarium", new Vector2(3968.0f, 3716.5f), new Vector2(3968.0f, 3726.5f), 3.5f),
+                    ("world-lm-inside-aquarium", new Vector2(3968.0f, 3717.0f), new Vector2(3968.0f, 3732.0f), 2.6f),             // B1681: the shark tunnel
+                    ("world-lm-inside-aquarium-hall", new Vector2(3977.0f, 3702.2f), new Vector2(3960.0f, 3713.0f), 2.6f),
+                    ("world-lm-inside-aquarium-reef", new Vector2(3958.0f, 3717.2f), new Vector2(3951.0f, 3732.0f), 2.6f),
+                    ("world-lm-inside-aquarium-touch", new Vector2(3978.0f, 3717.2f), new Vector2(3985.0f, 3732.0f), 2.6f),
+                    ("world-lm-inside-aquarium-tank", new Vector2(3948.6f, 3726.2f), new Vector2(3945.4f, 3726.6f), 2.4f),
                     ("world-lm-inside-liberty-lobby", new Vector2(3374.0f, 3366.5f), new Vector2(3374.0f, 3356.5f), 1.9f),
                     ("world-lm-inside-sports-center", new Vector2(4244.0f, 3061.0f), new Vector2(4262.0f, 3061.0f), 6.2f),
                     ("world-lm-inside-city-hall", new Vector2(3450.0f, 3499.5f), new Vector2(3450.0f, 3509.5f), 3.0f),
