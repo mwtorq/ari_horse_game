@@ -17,7 +17,8 @@ namespace People.EditorTools
     ///   Jeans: the cuffs hang over the ankle of the boots, which stuck out through them like a torn edge.
     ///   Button shirts and sweaters: stand off the skin too, which showed as two pale slits by the boy's collar.
     ///   Collar (B1620): the boy's button shirt is a plain round-neck top. Its shirts get a folded collar, a button front and
-    ///            buttons, shaped by Tools/people/make_collar.py (Data/boy_collar.json) and worn by TrimShirts.
+    ///            buttons, shaped by Tools/people/make_collar.py (Data/boy_collar.json) and worn by TrimShirts. The girl's, whose
+    ///            buttons were only painted on, get real ones (Data/girl_buttons.json).
     /// Points are worked out in the figure's rest pose, in metres: x across, y toward the back, z up.
     /// </summary>
     public static class RiderClothes
@@ -350,7 +351,7 @@ namespace People.EditorTools
         // ------------------------------------------------------------------ collar and button front
 
         const string TrimCloth = "Trim_Shirt", TrimButtons = "Trim_Buttons";
-        /// <summary>The boy's shirts that get the collar and buttons. His show coats, blazers and jackets share the same
+        /// <summary>The shirts that get the collar and buttons. The show coats, blazers and jackets share the same
         /// model with their lapels and closure painted on, so they stay as they are.</summary>
         static readonly HashSet<string> TrimShirts = new HashSet<string> { "redPlaid", "bluePlaid", "greenFlannel", "whiteShowShirt",
             "westernShowShirt", "blueOxford", "pinkOxford", "sageShirt", "chambrayShirt", "blackShirt", "turquoiseWestern",
@@ -361,16 +362,17 @@ namespace People.EditorTools
 
         static void Collar(Part shirt, GameObject go, string folder)
         {
-            if (!go.name.EndsWith("_M")) return;                        // the girl's shirt model has its own collar and buttons
-            var data = JsonUtility.FromJson<CollarData>(System.IO.File.ReadAllText(PeopleBuilder.Root + "/Data/boy_collar.json"));
-            var white = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Rider_M__M_Shirt_Buttons" };
+            bool boy = go.name.EndsWith("_M");                         // the girl's shirt model has a collar of its own
+            var data = JsonUtility.FromJson<CollarData>(System.IO.File.ReadAllText(PeopleBuilder.Root + (boy ? "/Data/boy_collar.json" : "/Data/girl_buttons.json")));
+            var white = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = go.name + "__M_Shirt_Buttons" };
             white.SetColor("_BaseColor", new Color(0.86f, 0.83f, 0.77f));
             white.SetFloat("_Metallic", 0f);
             white.SetFloat("_Smoothness", 0.35f);
             AssetDatabase.CreateAsset(white, $"{folder}/Materials/{white.name}.mat");
-            Sew(shirt, data.trim, go, TrimCloth, shirt.smr.sharedMaterial, folder);
+            bool cloth = data.trim?.t != null && data.trim.t.Length > 0;
+            if (cloth) Sew(shirt, data.trim, go, TrimCloth, shirt.smr.sharedMaterial, folder);
             Sew(shirt, data.buttons, go, TrimButtons, white, folder);
-            Debug.Log($"[People] collar on {go.name}: {data.trim.t.Length / 3} triangles of cloth, {data.buttons.t.Length / 3} of buttons");
+            Debug.Log($"[People] collar on {go.name}: {(cloth ? data.trim.t.Length / 3 : 0)} triangles of cloth, {data.buttons.t.Length / 3} of buttons");
         }
 
         /// <summary>Adds a piece that moves with the shirt: every point follows the spot of the shirt nearest to it.</summary>
@@ -467,12 +469,12 @@ namespace People.EditorTools
         /// <summary>Puts the collar and buttons on the shirts they belong to, once the outfit choices are set.</summary>
         public static void WearTrim(GameObject go, RiderAppearance app)
         {
-            if (!go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Any(r => r.name == TrimButtons)) return;
+            var have = go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(r => r.name).Where(n => n == TrimCloth || n == TrimButtons).ToArray();
             foreach (var o in app.options)
                 if (o.category == "shirt" && TrimShirts.Contains(o.id) && o.meshes.Contains("Shirt_Button"))
                 {
-                    o.meshes = o.meshes.Concat(new[] { TrimCloth, TrimButtons }).ToArray();
-                    o.materialOn = o.materialOn.Concat(new[] { TrimCloth }).ToArray();
+                    o.meshes = o.meshes.Concat(have).ToArray();
+                    o.materialOn = o.materialOn.Concat(have.Where(n => n == TrimCloth)).ToArray();
                 }
         }
 
