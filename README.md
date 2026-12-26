@@ -341,6 +341,7 @@ Each sport has a venue out in the countryside, with a host:
   - The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
   - The Convention Center's twelve stands have steel frames, name fascias and their own goods, from saddles and hay to riding jackets, with carpeted aisles and a draped stage.
   - The Fire Station's engine floor has white tiled walls under a red line, open lockers of coats, boots and helmets, a brass pole with a landing mat and a workbench.
+  - The City Hospital's lobby has folding wheelchairs with spoked wheels and stocked, lit vending machines.
   - The Bus Terminal's waiting hall has green stone lower walls, a ticket counter with brass grilles, blue luggage lockers, stocked vending machines and a coffee stand under a striped awning.
   - The Riverside Apartments' two lobbies have brass mail boxes in a walnut case, a stone lift front with floor dials, woven carpets, armchairs and glass globe lamps.
   - The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.

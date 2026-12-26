@@ -9652,6 +9652,49 @@ def lm_fire_in(m):
     return 54, 46, 22.5
 
 
+def vending_front(m, xf, y, k):
+    """The front of a vending machine standing on a side wall, its face at x = xf: rows of snacks and bottles on steel
+    shelves, a lit head, a frame and a tray (B1629)."""
+    for z in range(4):
+        for q in range(4):
+            m.box(("t_red", "g_gold", "t_green", "g_orange", "t_white", "t_blue")[(q * 2 + z * 3 + k) % 6], (xf, y - 0.26 + q * 0.175, 0.9 + z * 0.21), (0.03, 0.11, 0.14))
+        m.box("t_steel", (xf, y, 0.81 + z * 0.21), (0.05, 0.7, 0.015))
+    for e in (-0.4, 0.4):
+        m.box("t_steel", (xf, y + e, 1.2), (0.06, 0.06, 1.0))
+    m.box("t_steel", (xf, y, 1.72), (0.06, 0.86, 0.06))
+    m.box("g_black", (xf, y, 0.45), (0.05, 0.6, 0.22))
+    m.box("lamp_bulb", (xf, y, 1.82), (0.04, 0.8, 0.1))
+
+
+def wheelchair(m, x, y, z):
+    """A folding wheelchair facing +y: spoked wheels with push rims, small casters, a steel frame, footrests and arms."""
+    for s in (-1, 1):
+        wx = x + s * 0.29
+        for q in range(20):
+            a, b = 2 * math.pi * q / 20, 2 * math.pi * (q + 1) / 20
+            for r_, w, mt, o in ((0.3, 0.035, "g_black", 0.0), (0.25, 0.015, "t_steel", s * 0.035)):
+                m.beam(mt, (wx + o, y - 0.05 + r_ * math.cos(a), z + 0.315 + r_ * math.sin(a)),
+                       (wx + o, y - 0.05 + r_ * math.cos(b), z + 0.315 + r_ * math.sin(b)), w)
+        for q in range(6):
+            a = math.pi * q / 6
+            m.beam("t_steel", (wx, y - 0.05 - 0.29 * math.cos(a), z + 0.315 - 0.29 * math.sin(a)),
+                   (wx, y - 0.05 + 0.29 * math.cos(a), z + 0.315 + 0.29 * math.sin(a)), 0.007)
+        fx = x + s * 0.24
+        m.cyl("g_black", (fx - 0.02, y + 0.33, z + 0.08), 0.08, 0.04, sides=12, rot=RY(90))
+        m.beam("t_steel", (fx, y + 0.33, z + 0.12), (fx, y + 0.33, z + 0.5), 0.025)
+        m.beam("t_steel", (fx, y - 0.26, z + 0.4), (fx, y - 0.3, z + 1.0), 0.025)
+        m.beam("t_steel", (fx, y - 0.3, z + 0.98), (fx, y - 0.42, z + 0.98), 0.03)
+        for zz in (0.4, 0.5):
+            m.beam("t_steel", (fx, y - 0.26, z + zz), (fx, y + 0.34, z + zz), 0.025)
+        m.box("g_black", (fx, y + 0.0, z + 0.74), (0.06, 0.36, 0.035))
+        for yy in (-0.14, 0.14):
+            m.beam("t_steel", (fx, y + yy, z + 0.5), (fx, y + yy, z + 0.73), 0.02)
+        m.beam("t_steel", (fx, y + 0.34, z + 0.42), (fx, y + 0.5, z + 0.14), 0.022)
+        m.box("t_steel", (x + s * 0.12, y + 0.54, z + 0.13), (0.2, 0.16, 0.02))
+    m.box("t_blue", (x, y + 0.03, z + 0.51), (0.46, 0.46, 0.035))
+    m.box("t_blue", (x, y - 0.275, z + 0.76), (0.46, 0.035, 0.4), rot=(0.07, 0, 0))
+
+
 def hospital_bed(m, x, y, z, sx, cover="t_blue"):
     """A ward bed, 2.0 x 0.95 along x with its head at sx: casters, a lift frame, a mattress raised at the head, a
     pillow, a tucked blanket with a turned-down sheet, wooden end boards and steel side rails (B1487)."""
@@ -9917,14 +9960,11 @@ def lm_hospital_in(m):
         m.box(("t_red", "t_blue", "t_white")[k], (10.8 + k * 0.2, -11.7, 0.47), (0.3, 0.22, 0.02))
     for k, mt in enumerate(("t_red", "t_blue")):
         m.box(mt, (x0 + 0.5, -6.0 + k * 1.0, 0.95), (0.8, 0.9, 1.9))
-        m.box("t_glass", (x0 + 0.92, -6.0 + k * 1.0, 1.2), (0.04, 0.6, 0.9))
+        vending_front(m, x0 + 0.92, -6.0 + k * 1.0, k + 2)
     for k in range(2):                                            # wheelchairs by the door
-        wx = 9.0 + k * 0.8
+        wx = 9.0 + k * 0.95
         seat_at(wx, -14.25, 0.53, 0, 1, 0.5, 0.45, 0.53)              # B1491: backs to the wall, and you can sit
-        m.box("t_blue", (wx, -14.3, 0.5), (0.5, 0.5, 0.06))
-        m.box("t_blue", (wx, -14.55, 0.8), (0.5, 0.05, 0.5))
-        for s in (-1, 1):
-            m.cyl("g_black", (wx + s * 0.28, -14.3, 0.32), 0.3, 0.03, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        wheelchair(m, wx, -14.25, 0.03)
     # second pass: suspended tile ceilings with lit panels in every room, wall handrails and corner guards, a
     # colored floor line from reception to the ward, a wall clock and two calm landscape prints in the waiting room
     for ya, yb in ((y0, -0.6), (-0.4, 8.4), (8.6, y1)):
@@ -12361,17 +12401,7 @@ def bus_inside(m, x0, x1, y0, y1):
     text(m, "LOCKERS", 4.7 + 3.5 * 0.62, y0 + 0.14, 2.5, 0.27, "t_white", depth=0.01, yaw=math.pi)
     # the vending machines: a steel front, rows of snacks and bottles in the window, a coin panel and a tray
     for k in range(2):
-        y = 17.0 + 1.2 * k
-        xf = x1 - 0.92
-        for z in range(4):
-            for q in range(4):
-                m.box(("t_red", "g_gold", "t_green", "g_orange", "t_white", "t_blue")[(q * 2 + z * 3 + k) % 6], (xf + 0.005, y - 0.26 + q * 0.175, 0.9 + z * 0.21), (0.03, 0.11, 0.14))
-            m.box("t_steel", (xf, y, 0.81 + z * 0.21), (0.05, 0.7, 0.015))
-        for e in (-0.4, 0.4):
-            m.box("t_steel", (xf, y + e, 1.2), (0.06, 0.06, 1.0))
-        m.box("t_steel", (xf, y, 1.72), (0.06, 0.86, 0.06))
-        m.box("g_black", (xf, y, 0.45), (0.05, 0.6, 0.22))
-        m.box("lamp_bulb", (xf, y, 1.82), (0.04, 0.8, 0.1))
+        vending_front(m, x1 - 0.92, 17.0 + 1.2 * k, k)
     # the coffee stand: four posts, a striped awning and its name
     cx, cy = x1 - 1.8, 23.5
     for a in (-1.15, 1.15):
