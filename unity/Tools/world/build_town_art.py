@@ -3419,7 +3419,7 @@ def c_lookout():
     railing((-OUT, IN - 0.04), (-IN, IN - 0.04), 0.02, 1.0)
 
     # the deck, planked round the stairwell
-    X0 = 0.75                                                                     # the well reaches this far over the flight below, for headroom
+    X0 = 0.30                                                                     # the well reaches this far over the flight below, for headroom
     n = 33
     for i in range(n):
         y = -D + (i + 0.5) * 2 * D / n
@@ -3437,7 +3437,7 @@ def c_lookout():
         m.box("t_timber", (0, sy * (D - 0.03), T - 0.12), (2 * D, 0.06, 0.24))    # and the fascia
         m.box("t_timber", (sy * (D - 0.03), 0, T - 0.12), (0.06, 2 * D, 0.24))
     e = D - 0.08
-    for p, q in (((-e, -e), (e, -e)), ((e, -e), (e, e)), ((e, e), (0.5, e)), ((-e, -e), (-e, 1.9))):
+    for p, q in (((-e, -e), (e, -e)), ((e, -e), (e, e)), ((e, e), (0.2, e)), ((-e, -e), (-e, 1.9))):
         railing(p, q, T, RAIL)
     railing((IN - 0.06, -IN), (IN - 0.06, IN - 0.1), T, 1.1)                      # round the stairwell, open where you step off
     railing((X0 - 0.04, IN - 0.1), (IN - 0.06, IN - 0.1), T, 1.1)
@@ -3446,7 +3446,7 @@ def c_lookout():
     railing((OUT + 0.1, OUT + 0.1), (OUT + 0.1, -IN), T, 1.1)
 
     # the shelter: board walls at the back and ends, a bench, windows that glow at night
-    xa, xb, ya, yb, H = -e, 0.4, 1.9, e, 2.35
+    xa, xb, ya, yb, H = -e, 0.1, 1.9, e, 2.35
     for x in (xa, xb):
         for y in (ya, yb):
             m.box("t_timber", (x, y, T + H / 2), (0.14, 0.14, H))
@@ -3456,14 +3456,14 @@ def c_lookout():
     m.box("t_wood_old", ((xa + xb) / 2, yb, T + 0.6), (xb - xa, 0.06, 1.2))
     m.box("t_wood_old", ((xa + xb) / 2, yb, T + 2.17), (xb - xa, 0.06, 0.36))
     m.box("t_glass", ((xa + xb) / 2, yb, T + 1.6), (xb - xa - 0.14, 0.04, 0.8))
-    for x in (-2.0, -0.8):
+    for x in (-2.15, -1.0):
         m.box("t_timber", (x, yb, T + 1.6), (0.08, 0.09, 0.8))
     m.box("t_timber", ((xa + xb) / 2, ya, T + H - 0.06), (xb - xa + 0.14, 0.14, 0.14))
     _prism(m, "t_roof_brown", ((xa + xb) / 2, (ya + yb) / 2, T + H - 0.02), xb - xa + 0.6, yb - ya + 0.7, 0.75)
-    m.box("t_wood", (-1.4, 2.86, T + 0.42), (2.8, 0.46, 0.06))                    # bench
-    for x in (-2.6, -1.4, -0.2):
+    m.box("t_wood", (-1.55, 2.86, T + 0.42), (2.7, 0.46, 0.06))                    # bench
+    for x in (-2.7, -1.55, -0.4):
         m.box("t_timber", (x, 2.86, T + 0.2), (0.08, 0.4, 0.4))
-    seats_along(-2.7, 2.76, -0.1, 2.76, T + 0.45, 0, -1)
+    seats_along(-2.8, 2.76, -0.3, 2.76, T + 0.45, 0, -1)
     return m.finish()
 
 
