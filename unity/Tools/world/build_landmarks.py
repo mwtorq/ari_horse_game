@@ -4792,7 +4792,7 @@ def observatory_rooms(m, x0, x1, y0, y1, z, h):
     """Inside the Observatory: the entrance hall with an orrery and display cases, a planetarium (left) and a
     telescope gallery (right), with star charts on the walls."""
     for sx in (-1, 1):
-        wall_y(m, "t_wall_sage", sx * 6.0, y0, y1, z, h, 0.25, [(y0 + 4.0, 2.2, 2.8)])
+        wall_y(m, "t_wall_night", sx * 6.0, y0, y1, z, h, 0.25, [(y0 + 4.0, 2.2, 2.8)])
     # orrery (B1644): a glowing sun over a moulded walnut drum with a brass orbit dial, and round planets on bent arms
     for r0, zz, hh in ((1.32, 0.0, 0.1), (1.2, 0.1, 0.62), (1.27, 0.72, 0.07)):
         m.cyl("t_wood_old" if hh != 0.62 else "t_wood", (0, 1.0, z + zz), r0, hh, sides=40)
@@ -4810,11 +4810,11 @@ def observatory_rooms(m, x0, x1, y0, y1, z, h):
         m.beam("g_gold", (0, 1.0, zz), (bx_, by_, zz), 0.024)
         m.cyl("g_gold", (bx_, by_, zz - 0.015), 0.014, 2.5 - 1.72 - 0.06 * k - R + 0.03, sides=8)
         if mt == "earth":
-            art_globe(m, (bx_, by_, z + 2.5), R)
+            planet(m, bx_, by_, z + 2.5, R, 3)
             ball(m, "t_white", bx_ + 0.24, by_, z + 2.55, 0.035, sides=12)
             m.beam("g_gold", (bx_, by_, z + 2.36), (bx_ + 0.24, by_, z + 2.52), 0.01)
         else:
-            ball(m, mt, bx_, by_, z + 2.5, R, sides=24)
+            planet(m, bx_, by_, z + 2.5, R, {"t_stone": 1, "t_plaster_ochre": 2, "t_red": 5, "g_tan": 6, "g_cream": 7}[mt], k)
         if k == 5:                                                        # Saturn's ring
             tilt = Vector((0.25, 0.12, 1.0))
             tube(m, "g_gold", Vector((bx_, by_, z + 2.5)) - tilt.normalized() * 0.006, tilt, [(0, 0.42), (0.012, 0.42)], 36)
@@ -4830,16 +4830,22 @@ def observatory_rooms(m, x0, x1, y0, y1, z, h):
             loft(m, ("t_beachrock", "t_iron", "g_leather")[(q + (x > 0)) % 3], u, -4.0, z + 0.83, q * 1.1 + x,
                  [(0, 0, 0, R * 0.7, R * 0.5), (0.01, 0, R * 0.35, R * 1.1, R * 0.8), (-0.015, 0.01, R * 0.85, R, R * 0.7), (0.01, 0, R * 1.25, R * 0.6, R * 0.5), (0.02, 0, R * 1.45, R * 0.2, R * 0.15)], 9)
             m.box("t_white", (u, -4.21, z + 0.84), (0.2, 0.05, 0.012), rot=(math.radians(35), 0, 0))
-    for k in range(3):
-        picture(m, -3.0 + k * 3.0, y1, z + 3.0, 2.0, 1.4, axis='x', mat="t_blue", sgn=-1)
+    SK = lambda l, t_, r_, b_: (l / 2048, t_ / 2048, r_ / 2048, b_ / 2048)          # B1709: pictures from make_observatory.py
+    for k in range(3):                                                    # a comet, a ringed planet and a nebula
+        sheet(m, "t_sky", -3.3 + k * 3.3, y1 - 0.05, z + 2.75, 2.5, 2.5 * 300 / 336, SK(1024 + 344 * k, 712, 1360 + 344 * k, 1012), sgn=-1, frame="g_gold", rim=0.07)
+    for sx in (-1, 1):                                                    # a galaxy, and the moon through the month, on the side walls
+        sheet(m, "t_sky", sx * 5.85, -1.6, z + 3.1, 3.4, 3.4 * 460 / 540, SK(1500, 0, 2040, 460), axis='y', sgn=-sx, frame="g_gold", rim=0.08)
+        sheet(m, "t_sky", sx * 5.85, 5.75, z + 3.1, 6.2, 6.2 * 220 / 1024, SK(1024, 480, 2048, 700), axis='y', sgn=-sx, frame="g_gold", rim=0.08)
     # the entrance hall dressed: pale flags, a night-blue dado with a brass rail, plaster pilasters, a cornice,
     # a ring of constellations on the ceiling over the orrery, and the daylight of the arched front windows
-    tile_floor(m, -5.85, 5.85, y0, y1, z + 0.02, step=1.5, grout="t_blue")
+    m.box("t_parquet", (0, (y0 + y1) / 2, z + 0.012), (11.7, y1 - y0, 0.024))
+    m.cyl("g_gold", (0, 1.0, z + 0.02), 5.08, 0.014, sides=64)                          # the round star map laid into the oak
+    m.cyl("t_sky", (0, 1.0, z + 0.022), 5.0, 0.018, sides=64)
+    SHEETS.append((CUR_LM[0], Vector((0, 1.0, z + 0.04)), "t_sky", SK(0, 0, 1024, 1024), 10.0, 10.0))
     for sx in (-1, 1):
         xw = sx * 5.86
         for ya, yb in ((y0 + 0.1, y0 + 2.8), (y0 + 5.2, y1 - 0.1)):
-            m.box("t_blue", (xw, (ya + yb) / 2, z + 0.6), (0.05, yb - ya, 1.2))
-            m.box("g_gold", (xw - sx * 0.02, (ya + yb) / 2, z + 1.23), (0.05, yb - ya, 0.06))
+            wainscot(m, 'y', sx * 5.875, ya, yb, z, h=1.2, sgn=-sx)
         for py in (y0 + 6.0, y0 + 12.0, y1 - 0.5):
             m.box("t_plaster", (xw - sx * 0.04, py, z + (h - z) / 2 - 0.4), (0.2, 0.5, h - z - 0.8))
         m.box("t_plaster", (xw - sx * 0.05, (y0 + y1) / 2, h - 0.95), (0.22, y1 - y0 - 0.1, 0.3))
@@ -4847,8 +4853,7 @@ def observatory_rooms(m, x0, x1, y0, y1, z, h):
         m.cyl("lamp_glass", (sx * 3.9, y0 + 0.08, z + 4.3), 0.75, 0.06, sides=20, rot=RXq(90))
         m.box("t_plaster", (sx * 3.9, y0 + 0.1, z + 3.2), (0.08, 0.08, 3.4))
         m.box("t_plaster", (sx * 3.9, y0 + 0.14, z + 1.62), (1.9, 0.26, 0.14))
-    m.box("t_blue", (0, y1 - 0.05, z + 0.6), (11.6, 0.05, 1.2))
-    m.box("g_gold", (0, y1 - 0.07, z + 1.23), (11.6, 0.05, 0.06))
+    wainscot(m, 'x', y1, -5.8, 5.8, z, h=1.2, sgn=-1)
     m.box("t_plaster", (0, y1 - 0.11, h - 0.95), (11.6, 0.22, 0.3))
     m.box("t_plaster", (0, y0 + 0.11, h - 0.95), (11.6, 0.22, 0.3))
     m.cyl("g_black", (0, 1.0, h - 0.72), 4.2, 0.1, sides=40)                           # the sky over the orrery
@@ -4866,13 +4871,23 @@ def observatory_rooms(m, x0, x1, y0, y1, z, h):
     # planetarium (left): rows of reclining seats under a dark ceiling with stars, a projector in the middle
     m.box("t_weave_blue", ((x0 - 6.0) / 2, (y0 + y1) / 2, z + 0.012), (abs(x0 + 6.0) - 0.3, y1 - y0 - 0.1, 0.024))     # night-blue carpet and walls
     xl, xr = x0 + 0.045, -6.0 - 0.125 - 0.045
+    def night(axis, at, a, b, z_):
+        """A stretch of the painted night round the room, lit like a planetarium's dome (B1709)."""
+        zt, L = h - 0.8, y1 - y0
+        c, H_ = (at, (a + b) / 2, (z_ + zt) / 2) if axis == 'y' else ((a + b) / 2, at, (z_ + zt) / 2), zt - z_
+        m.box("t_litglass_sky", c, (0.04, b - a, H_) if axis == 'y' else (b - a, 0.04, H_))
+        lo = y0 if axis == 'y' else xl
+        u0, u1 = (a - lo) / L, (b - lo) / L
+        if (axis == 'y' and at > -7) or (axis == 'x' and at < 0):                  # left to right as you face each wall
+            u0, u1 = 1 - u1, 1 - u0
+        SHEETS.append((CUR_LM[0], Vector(c), "t_litglass_sky", (u0, 1024 / 2048, u1, (1024 + 560 * H_ / (zt - z - 1.2)) / 2048), b - a, H_))
     for at, sg, spans_ in ((xl, 1, ((y0 + 0.1, y1 - 0.1),)), (xr, -1, ((y0 + 0.1, y0 + 2.8), (y0 + 5.2, y1 - 0.1)))):
         for ya, yb in spans_:
-            m.box("t_wall_blue", (at, (ya + yb) / 2, (z + 1.2 + h - 0.8) / 2), (0.04, yb - ya, h - 0.8 - z - 1.2))
+            night('y', at, ya, yb, z + 1.2)
             wainscot(m, 'y', at, ya, yb, z, h=1.2, sgn=sg)
-    m.box("t_wall_blue", (xr, y0 + 4.0, (z + 2.95 + h - 0.8) / 2), (0.04, 2.4, h - 0.8 - z - 2.95))
+    night('y', xr, y0 + 2.8, y0 + 5.2, z + 2.95)
     for yy, sg in ((y0 + 0.045, 1), (y1 - 0.045, -1)):
-        m.box("t_wall_blue", ((xl + xr) / 2, yy, (z + 1.2 + h - 0.8) / 2), (xr - xl, 0.04, h - 0.8 - z - 1.2))
+        night('x', yy, xl, xr, z + 1.2)
         wainscot(m, 'x', yy, xl, xr, z, h=1.2, sgn=sg)
     m.box("g_black", ((x0 - 6.0) / 2, (y0 + y1) / 2, h - 0.6), (abs(x0 + 6.0) - 0.3, y1 - y0 - 0.1, 0.2))
     import random as _r
@@ -4928,42 +4943,29 @@ def observatory_rooms(m, x0, x1, y0, y1, z, h):
         m.box("t_plaster", (*ax_, h - 0.95), (*L_, 0.3))
     for r, mt, hh in ((1.25, "g_gold", 0.02), (1.17, "t_blue", 0.03)):         # a framed map of the full moon on the end wall
         tube(m, mt, ((6.0 + x1) / 2, y1 - 0.04, z + 3.7), (0, -1, 0), [(0, r), (hh + 0.02, r)], 48)
-    tube(m, "t_plaster", ((6.0 + x1) / 2, y1 - 0.06, z + 3.7), (0, -1, 0), [(0, 0.92), (0.05, 0.92)], 48)
-    for q, (u, v, r) in enumerate(((-0.35, 0.3, 0.25), (0.1, 0.42, 0.18), (0.38, 0.1, 0.2), (-0.1, -0.05, 0.13), (0.2, -0.45, 0.09), (-0.45, -0.25, 0.16), (0.5, -0.3, 0.07))):
-        tube(m, "t_stone", ((6.0 + x1) / 2 + u, y1 - 0.08, z + 3.7 + v), (0, -1, 0), [(0, r), (0.035 + 0.001 * q, r)], 24)
+    tube(m, "t_sky", ((6.0 + x1) / 2, y1 - 0.06, z + 3.7), (0, -1, 0), [(0, 1.02), (0.05, 1.02)], 48)
+    SHEETS.append((CUR_LM[0], Vector(((6.0 + x1) / 2, y1 - 0.11, z + 3.7)), "t_sky", SK(1024, 0, 1484, 460), 2.18, 2.18))
     m.cyl("t_wood", (x1 - 1.5, y0 + 3.0, z), 0.25, 0.9, sides=8)
     art_globe(m, (x1 - 1.5, y0 + 3.0, z + 1.22), 0.33)                         # B1452: a mapped globe
     for k in range(3):
-        picture(m, x1, y0 + 6.5 + k * 3.0, z + 2.6, 2.2, 1.5, axis='y', mat="g_black", sgn=-1)   # star charts
-        yc, last = y0 + 6.5 + k * 3.0, None
-        for r in (0.3, 0.6):                                                  # chart circles, then constellations joined by lines
-            ring = [(x1 - 0.075, yc + math.cos(2 * math.pi * q / 28) * r, z + 2.6 + math.sin(2 * math.pi * q / 28) * r) for q in range(29)]
-            for pa, pb in zip(ring, ring[1:]):
-                m.beam("t_blue", pa, pb, 0.008)
-        for q in range(14):
-            pt = (x1 - 0.08, yc + rr.uniform(-0.95, 0.95), z + 2.6 + rr.uniform(-0.6, 0.6))
-            ball(m, "g_gold", *pt, 0.028 if q % 4 else 0.04, sides=8)
-            if last and q % 5 and (Vector(pt) - Vector(last)).length < 1.2:
-                m.beam("g_gold", last, pt, 0.007)
-            last = pt
+        sheet(m, "t_sky", x1 - 0.02, y0 + 5.6 + k * 4.2, z + 3.0, 3.6, 3.6 * 452 / 680, SK(684 * k, 1592, 684 * k + 680, 2044), axis='y', sgn=-1, frame="g_gold", rim=0.07)   # star charts
+    sheet(m, "t_sky", 6.14, y0 + 13.0, z + 3.0, 6.4, 6.4 * 220 / 1024, SK(1024, 480, 2048, 700), axis='y', sgn=1, frame="g_gold", rim=0.07)
+    m.box("t_parquet", ((6.15 + x1) / 2, (y0 + y1) / 2, z + 0.006), (x1 - 6.2, y1 - y0 - 0.1, 0.012))
     for x in (0.0, -9.5, 9.5):
         pendant(m, x, -3.5 if x == 0 else 3.0, h, drop=2.0, shade="g_gold")
     # realism pass: stars on the hall's charts, a hanging solar system mobile, a moon globe, a planetarium screen
     # glow, a timeline band, and a reading of the night sky at the desk
-    for k in range(3):
-        for q in range(12):
-            m.box("lamp_bulb", (-3.0 + k * 3.0 + rr.uniform(-0.9, 0.9), y1 - 0.07, z + 3.0 + rr.uniform(-0.6, 0.6)), (0.04, 0.005, 0.04))
     ball(m, "lamp_glass", 0, 1.0, h - 1.35, 0.42, sides=28)                      # the sun of the mobile
     m.cyl("t_iron", (0, 1.0, h - 0.98), 0.012, 0.3, sides=8)
-    for k, (r, mt) in enumerate(((1.4, "t_plaster"), (2.1, "g_orange"), (2.8, "t_blue"), (3.5, "t_red"), (4.0, "g_gold"))):
+    for k, (r, mt) in enumerate(((1.4, 1), (2.1, 2), (2.8, 3), (3.5, 5), (4.0, 6))):
         a = k * 1.3
         px, py, R = math.cos(a) * r, 1.0 + math.sin(a) * r, 0.12 + 0.05 * k
         m.beam("t_iron", (px, py, h - 0.68), (px, py, h - 1.0), 0.008)
-        ball(m, mt, px, py, h - 1.0 - R, R, sides=20)
+        planet(m, px, py, h - 1.0 - R, R, mt, k)
     tube(m, "t_wood_old", (-6.7, -4.0, z), (0, 0, 1), [(0, 0.3), (0.05, 0.3), (0.12, 0.09), (0.7, 0.07), (0.82, 0.16), (0.86, 0.16)], 20)   # the moon globe, clear of the door
-    ball(m, "t_plaster", -6.7, -4.0, z + 1.26, 0.41, sides=28)
-    m.box("t_blue", (0, y1 - 0.08, z + 4.3), (8.0, 0.04, 0.5))
-    text(m, "THE NIGHT SKY", 0, y1 - 0.11, z + 4.3, 0.24, "t_white", depth=0.01)
+    planet(m, -6.7, -4.0, z + 1.26, 0.41, 4)
+    m.box("t_blue", (0, y1 - 0.08, z + 4.55), (8.0, 0.04, 0.5))
+    text(m, "THE NIGHT SKY", 0, y1 - 0.11, z + 4.55, 0.24, "t_white", depth=0.01)
 
 
 @landmark("LM_Observatory", "Observatory")
@@ -4973,7 +4975,7 @@ def observatory(m):
     # dome ceiling, and a telescope gallery with old instruments
     m.box("t_trim", (0, 0, 0.45), (w + 0.6, d + 0.6, 0.9))
     x0, x1, y0, y1 = hall(m, "LM_Observatory", w, d, 0.9, h - 0.9, [(0.0, 2.4, 3.4)], outer="t_white",
-                          inner="t_wall_sage", floor="t_floor_check", ceil="t_ceiling", T=0.4, top=0.4, base="t_trim",
+                          inner="t_wall_night", floor="t_wood_old", ceil="t_ceiling", T=0.4, top=0.4, base="t_trim",
                           lamps=[(0, -3.5, 5.5), (-9.5, 3.0, 4.5), (9.5, 3.0, 4.5)])
     observatory_rooms(m, x0, x1, y0, y1, 0.9, h)
     observatory_outside(m, w, d, h, 0.9)
@@ -14543,6 +14545,8 @@ def fix_sheets(ob):
             v = me.vertices[me.loops[li].vertex_index].co - c
             a = min(max((-n.y * v.x + n.x * v.y) / w + 0.5, 0.0), 1.0)
             b = min(max(0.5 - v.z / h, 0.0), 1.0)
+            if names[p.material_index] == "t_sky" and abs(n.z) > 0.7:           # the star map laid flat in a floor
+                a, b = min(max(v.x / w + 0.5, 0.0), 1.0), min(max(0.5 - v.y / h, 0.0), 1.0)
             uvl[li].uv = (u0 + (u1 - u0) * a, 1 - (v0 + (v1 - v0) * b))
 
 
