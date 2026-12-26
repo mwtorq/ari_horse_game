@@ -27,6 +27,7 @@ namespace People
         // player's face height and the tail clear of the sea floor (B573: they swam too high to talk to).
         float top = 1.7f, bottom = 0f;
         bool meeting;
+        const int MeetAtOnce = 3;
         static Transform player; static float playerLookAt = -10f;
         // Every merperson in the scene, so they keep apart and share out the places around the player.
         static readonly System.Collections.Generic.List<MerWander> All = new System.Collections.Generic.List<MerWander>();
@@ -78,7 +79,6 @@ namespace People
                 if (meeting) { meeting = false; swimming = false; wait = Random.Range(2f, 5f); }
                 return false;
             }
-            meeting = true;
             // The nearest merperson takes the place 2 m in front of the player as the camera sees it, so they are
             // never between the camera and the player; the others take places 55 degrees either side of it
             // (B573 follow-up: two merfolk met the player at the same spot and swam through each other).
@@ -89,6 +89,13 @@ namespace People
                 var od = p.position - o.transform.position; od.y = 0f;
                 if (od.sqrMagnitude < across * across || (Mathf.Approximately(od.sqrMagnitude, across * across) && o.GetInstanceID() < GetInstanceID())) slot++;
             }
+            // Three at most come over to talk; the rest go on with their day (B1574, now that many live there).
+            if (slot >= MeetAtOnce)
+            {
+                if (meeting) { meeting = false; swimming = false; wait = Random.Range(0.5f, 2f); }
+                return false;
+            }
+            meeting = true;
             var cam = Camera.main;
             var front = cam != null ? p.position - cam.transform.position : -p.forward;
             front.y = 0f;

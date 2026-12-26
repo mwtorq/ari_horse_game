@@ -12,6 +12,11 @@ namespace Economy
     {
         public string title = "Dive site";
         public Transform buoy;
+        /// <summary>The kelp, coral and sea grass. Several hundred pieces, so they are only drawn near the site.</summary>
+        public GameObject life;
+        /// <summary>A merperson visiting the reef (B1574), there once the sea city has been found, so nobody gives it away.</summary>
+        public GameObject visitor;
+        const float LifeDistance = 150f;       // farther than anyone sees under water
 
         public static readonly List<DiveSite> All = new List<DiveSite>();
 
@@ -20,6 +25,17 @@ namespace Economy
 
         void Update()
         {
+            var cam = Camera.main;
+            if (life != null && cam != null)
+            {
+                Vector3 off = cam.transform.position - transform.position;
+                off.y = 0f;
+                float far = life.activeSelf ? LifeDistance + 10f : LifeDistance;       // no flicker at the edge
+                bool near = off.sqrMagnitude < far * far;
+                if (life.activeSelf != near) life.SetActive(near);
+                bool visit = near && World.WorldMap.SeaCityFound;
+                if (visitor != null && visitor.activeSelf != visit) visitor.SetActive(visit);
+            }
             if (buoy == null) return;
             float t = Time.time, k = transform.position.x * 0.37f;
             Vector3 p = buoy.position;
