@@ -190,11 +190,13 @@ namespace Ranch
             if (hopping) { Orbit(look, move); HopStep(dt); return; }
             if (body.isGrounded) groundedAt = Time.time;
             if (Input.GetKeyDown(KeyCode.Space)) hopAsk = true;
-            if (hopAsk)
+            // A press just before the feet are down again counts, so jumps can follow one another.
+            if (hopAsk) { hopAsk = false; hopAskedAt = Time.time; }
+            if (Time.time - hopAskedAt < 0.2f)
             {
-                hopAsk = false;
                 if (CanJump && Time.time - groundedAt < 0.15f && !jumping)
                 {
+                    hopAskedAt = -1f;
                     if (leading == null && FindHop(out hopLand, out hopHeight)) { StartHop(); return; }
                     fallSpeed = JumpUp;
                     jumping = true;
@@ -338,7 +340,7 @@ namespace Ranch
         const float MaxHop = 1.25f;                // the top rail of a paddock fence
         const float JumpUp = 5.2f;                 // a plain jump: about 0.75 m, a little over half a second
         bool hopping, hopAsk, hopHeld, jumping;
-        float hopClock, hopTime, hopPeak, hopHeight, groundedAt = -1f, jumpedAt, turnRate;
+        float hopClock, hopTime, hopPeak, hopHeight, groundedAt = -1f, hopAskedAt = -1f, jumpedAt, turnRate;
         /// <summary>On your feet (not swimming, seated or on a horse): the Jump button shows.</summary>
         bool CanJump => mount == null && !sitting && !Swimming && !RanchMap.IsOpen;
         Vector3 hopFrom, hopLand;
