@@ -1,0 +1,5 @@
+## backlog: Open
+| B1586 | Equestrian Center in the city: jumps and hay sit on the sidewalk | built, awaiting your check | User → coordinator | 2026-12-25 | User, 9:40 PM CST: "at Equestrian Center in city, jumps and hay sitting on sidewalk, not enclosed in the Equestrian Center". Fixed in PR 1228: the hay, rails and horses stand in the stable yard, the jumps in the fenced ring. Then every city landmark was swept for the same fault (coordinator, 10:57 PM CST), and these moved back onto their own grounds: the Police Station's rails, hay and trough (they stood in the street), the stadium's fan stall, the Horse and Rider Plaza's rails and pony, the Aquarium's seal pool and whale tail, the Majestic Cinema's planters and lamps, and Union Station's rear track. The build fails if a landmark or its props leave the grounds (`GroundsCheck.cs`, `JobsBuild.CheckGrounds`). | B1549 |
+
+## decisions: World map and places
+- Dec 25: What belongs to a city landmark stands on its own grounds, never on the sidewalk or in the street; shops on a shop row keep their hitching rail and goods in front (B1586).

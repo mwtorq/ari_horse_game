@@ -49,7 +49,8 @@ namespace Jobs
             }
         }
 
-        // Doors from World/Data/props.json (world PR 427 positions, Dec 23, 2026). Keep in step if the city moves.
+        // Doors from World/Data/props.json (world PR 427 positions, Dec 23, 2026). Keep in step if the city moves. The landmarks'
+        // workplaces are set back from the door point, which lies on the sidewalk, onto their own grounds (B1586).
         static readonly Place Equestrian = new Place("Equestrian Center", 2865f, 3582f, 90f);     // the stable yard, out from the stable wall (B1586)
         static readonly Place HorseMarket = new Place("City Horse Market", 3067f, 2950.5f, 180f);   // the market office door inside the grounds' gate (B1080)
         static readonly Place Zoo = new Place("City Zoo", 2673f, 3842f, 180f);
@@ -57,10 +58,10 @@ namespace Jobs
         static readonly Place Farrier = new Place("Finn's Farrier", 3322.4f, 3248.5f, 180f);        // next door to Ida's (props.json shops)
         static readonly Place VetClinic = new Place("Vera's Vet Clinic", 3282.5f, 3229.5f, 0f);
         static readonly Place Diner = new Place("Leo's Diner", 3369.5f, 3229.5f, 0f);
-        static readonly Place HorsePlaza = new Place("Horse and Rider Plaza", 3154f, 3076f, 0f);
+        static readonly Place HorsePlaza = new Place("Horse and Rider Plaza", 3154f, 3073f, 0f);
         static readonly Place Park = new Place("Central Park", 3709f, 3609f, 0f);      // the park's middle (mapPlaces)
-        static readonly Place Stadium = new Place("City Stadium", 4079f, 3483f, 180f);
-        static readonly Place Police = new Place("Police Station", 3228f, 3398f, 180f);
+        static readonly Place Stadium = new Place("City Stadium", 4046f, 3489f, 180f);      // the fan stall's corner, left of the gate
+        static readonly Place Police = new Place("Police Station", 3228f, 3408f, 180f);
 
         // Ride-to stops (landmark doors).
         static readonly Place Monument = new Place("Liberty Monument", 3820f, 3376f, 0f);
