@@ -48,11 +48,13 @@ namespace World.EditorTools
             ["forest"] = (Art + "/Textures/world_forest_diff.png", Art + "/Textures/world_forest_nor.jpg", 4.0f),
             ["sand"] = (Art + "/Textures/world_sand_diff.png", Art + "/Textures/world_sand_nor.jpg", 6.0f),
             ["beach"] = (Art + "/Textures/world_beach_diff.png", Art + "/Textures/world_beach_nor.jpg", 5.0f),
+            [SeaBed] = (Art + "/Textures/world_seabed_diff.png", Art + "/Textures/world_seabed_nor.jpg", 5.0f),     // rippled sand under the sea (B1524)
             ["rock"] = (Art + "/Textures/world_rock_diff.png", Art + "/Textures/world_rock_nor.jpg", 16.0f),
             ["snow"] = (Art + "/Textures/world_snow_diff.png", Art + "/Textures/world_snow_nor.jpg", 6.0f),
             ["redrock"] = (Art + "/Textures/world_redrock_diff.png", Art + "/Textures/world_rock_nor.jpg", 16.0f),   // Red Rock Canyon (B679)
         };
 
+        const string SeaBed = "seabed";
         const float TreeDistance = 2600f;
         static Meta meta;
         static int N;                 // global height samples per side
@@ -97,7 +99,7 @@ namespace World.EditorTools
             float[] trees = WorldTown.ClearTrees(ToFloats(Inflate(Data + "/trees.bin"))).Concat(WorldTown.LandmarkTrees()).ToArray();   // and the zoo's own (B1545)
             trees = EdgeTrees(trees, splat);                       // no leafy trees up the edge's cliffs or on the snow (B1553)
             trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
-            var layers = meta.layers.Select(MakeLayer).ToArray();
+            var layers = meta.layers.Append(SeaBed).Select(MakeLayer).ToArray();     // the sea bed is not in the world data: BuildTile lays it by depth
             var protos = meta.protos.Select(MakeTreePrefab).ToArray();
 
             var terrainMat = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "WorldTerrain" };
@@ -512,7 +514,7 @@ namespace World.EditorTools
         static Terrain BuildTile(int tx, int tz, byte[] splat, TerrainLayer[] layers, GameObject[] protos, List<int> trees,
             Material terrainMat, Transform holder)
         {
-            int res = meta.heightRes - 1, sres = meta.splatRes, S = meta.tiles * sres, L = layers.Length;
+            int res = meta.heightRes - 1, sres = meta.splatRes, S = meta.tiles * sres, L = layers.Length - 1;     // the last layer is the sea bed
             float x0 = -meta.half + tx * meta.tile, z0 = -meta.half + tz * meta.tile;
             var td = new TerrainData();
             td.heightmapResolution = meta.heightRes;
@@ -543,6 +545,19 @@ namespace World.EditorTools
             // The TerrainData must be an asset before its layers and splat weights are set (see RanchSceneBuilder).
             AssetDatabase.CreateAsset(td, $"{Gen}/Tiles/T{tx:D2}_{tz:D2}.asset");
 
+            // Beach sand turns to the rippled sea bed from 2 to 5 m under the sea.
+            int beach = Array.IndexOf(meta.layers, "beach");
+            var wet = new float[sres, sres];
+            bool sea = false;
+            if (beach >= 0)
+                for (int r = 0; r < sres; r++)
+                    for (int c = 0; c < sres; c++)
+                    {
+                        float y = meta.floor + meta.heightScale * h[Mathf.RoundToInt((r + 0.5f) / sres * res), Mathf.RoundToInt((c + 0.5f) / sres * res)];
+                        wet[r, c] = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-2f, -5f, y));
+                        sea |= wet[r, c] > 0.05f;
+                    }
+
             // Only the ground layers this tile uses, so most tiles draw in one 4-layer pass.
             var sum = new float[L];
             var peak = new int[L];
@@ -559,6 +574,8 @@ namespace World.EditorTools
                 }
             var used = Enumerable.Range(0, L).Where(k => peak[k] > 12).OrderByDescending(k => sum[k]).Take(8).OrderBy(k => k).ToArray();
             if (used.Length == 0) used = new[] { 0 };
+            int bedAt = -1, beachAt = Array.IndexOf(used, beach);
+            if (sea && beachAt >= 0 && used.Length < 8) { bedAt = used.Length; used = used.Append(L).ToArray(); }
             td.alphamapResolution = sres;
             td.terrainLayers = used.Select(k => layers[k]).ToArray();
             var a = new float[sres, sres, used.Length];
@@ -567,9 +584,12 @@ namespace World.EditorTools
                 {
                     int g = ((tz * sres + r) * S + tx * sres + c) * L;
                     float tot = 0f;
-                    for (int u = 0; u < used.Length; u++) tot += splat[g + used[u]];
+                    for (int u = 0; u < used.Length; u++) if (u != bedAt) tot += splat[g + used[u]];
                     if (tot <= 0f) { a[r, c, 0] = 1f; continue; }
-                    for (int u = 0; u < used.Length; u++) a[r, c, u] = splat[g + used[u]] / tot;
+                    for (int u = 0; u < used.Length; u++) if (u != bedAt) a[r, c, u] = splat[g + used[u]] / tot;
+                    if (bedAt < 0) continue;
+                    a[r, c, bedAt] = a[r, c, beachAt] * wet[r, c];
+                    a[r, c, beachAt] *= 1f - wet[r, c];
                 }
             td.SetAlphamaps(0, 0, a);
 
@@ -627,7 +647,7 @@ namespace World.EditorTools
                 diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.diff),
                 normalMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.nor),
                 tileSize = new Vector2(art.tile, art.tile),
-                normalScale = key == "sand" ? 0.25f : key == "beach" ? 0.4f : key == "snow" ? 0.5f : 1f,   // soft sand and snow, not cracked mud
+                normalScale = key == "sand" ? 0.25f : key == "beach" ? 0.4f : key == SeaBed ? 0.35f : key == "snow" ? 0.5f : 1f,   // soft sand and snow, not cracked mud
                 // Matte ground. In URP a diffuse texture with an alpha channel locks this to 1 and takes the smoothness
                 // from that alpha (prep_world_textures.py writes 0.03 to 0.12 there), so this value only matters without alpha.
                 smoothness = 0f,
@@ -992,6 +1012,23 @@ namespace World.EditorTools
                     ("world-city-aquarium", new Vector2(3951.0f, 3675.0f), new Vector2(3966.0f, 3700.0f), 2.2f),   // B1557: the seal pool and the wave front
                     ("world-city-concert-hall", new Vector2(3716.0f, 3387.0f), new Vector2(3744.0f, 3414.0f), 2.2f),
                     ("world-city-dept-store", new Vector2(3620.0f, 3170.0f), new Vector2(3599.0f, 3146.0f), 2.2f),   // B1600: awnings and shop windows
+                    ("world-city-station-front", new Vector2(3922.0f, 3182.0f), new Vector2(3902.0f, 3138.0f), 3.0f),   // B1604: four big buildings from the street
+                    ("world-city-mall-front", new Vector2(4010.0f, 3888.0f), new Vector2(4034.0f, 3922.0f), 3.0f),
+                    ("world-city-convention", new Vector2(4150.0f, 3338.0f), new Vector2(4124.0f, 3298.0f), 3.0f),
+                    ("world-city-observatory", new Vector2(2766.0f, 4050.0f), new Vector2(2784.0f, 4084.0f), 6.0f),   // B1609
+                    ("world-city-postoffice", new Vector2(3318.0f, 3086.0f), new Vector2(3302.0f, 3060.0f), 4.0f),
+                    ("world-city-bank-front", new Vector2(3546.0f, 3318.0f), new Vector2(3524.0f, 3288.0f), 5.0f),   // B1608
+                    ("world-city-tavern-front", new Vector2(3115.0f, 3123.0f), new Vector2(3132.0f, 3113.0f), 4.0f),
+                    ("world-city-cityhall-front", new Vector2(3424.0f, 3464.0f), new Vector2(3450.0f, 3500.0f), 8.0f),   // B1607
+                    ("world-city-parkcafe-front", new Vector2(3723.0f, 3589.0f), new Vector2(3709.0f, 3566.0f), 2.4f),
+                    ("world-city-opera", new Vector2(3702.0f, 3328.0f), new Vector2(3672.0f, 3284.0f), 4.0f),   // B1606: the last three
+                    ("world-city-stadium-gate", new Vector2(4051.0f, 3445.0f), new Vector2(4079.0f, 3495.0f), 7.0f),
+                    ("world-city-market-gate", new Vector2(3246.0f, 3238.0f), new Vector2(3228.0f, 3212.0f), 5.0f),
+                    ("world-city-cathedral-front", new Vector2(3270.0f, 3512.0f), new Vector2(3298.0f, 3560.0f), 6.0f),
+                    ("world-city-courthouse", new Vector2(3498.0f, 3526.0f), new Vector2(3518.0f, 3566.0f), 3.0f),   // B1602: four civic buildings from the street
+                    ("world-city-museum-front", new Vector2(3794.0f, 3522.0f), new Vector2(3814.0f, 3564.0f), 3.0f),
+                    ("world-city-library", new Vector2(3574.0f, 3604.0f), new Vector2(3594.0f, 3638.0f), 3.0f),
+                    ("world-city-police", new Vector2(3208.0f, 3388.0f), new Vector2(3224.0f, 3416.0f), 3.0f),
                     ("world-city-cinema", new Vector2(3544.0f, 3022.0f), new Vector2(3524.0f, 2994.0f), 3.0f),   // B1601: the marquee and ticket booth
                     ("world-city-arena-stables", new Vector2(3101.0f, 3791.0f), new Vector2(3115.0f, 3809.0f), 3.0f),   // B1601: braced doors and cupolas
                     ("world-city-sports-center", new Vector2(4207.0f, 3141.0f), new Vector2(4223.0f, 3080.0f), 3.0f),

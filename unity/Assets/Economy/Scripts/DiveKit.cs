@@ -33,6 +33,9 @@ namespace Economy
         readonly Transform[] parts = new Transform[4];
         LineRenderer hose;
         Renderer hat;
+        People.RiderAppearance clothes;
+        string shirt, pants;
+        readonly System.Collections.Generic.List<(Renderer r, Material m)> dry = new System.Collections.Generic.List<(Renderer, Material)>();
         Transform armL, armR, foreL, foreR, handL, handR, calfL, calfR, footL, footR;
         bool missing;
 
@@ -98,6 +101,7 @@ namespace Economy
             var worn = parts[0].parent.Find("Headwear");
             hat = worn != null ? worn.GetComponent<Renderer>() : null;
             if (hat != null) hat.enabled = false;
+            Suit(figure);
             armL = Bone(skin, "upperarm_l"); armR = Bone(skin, "upperarm_r"); foreL = Bone(skin, "lowerarm_l"); foreR = Bone(skin, "lowerarm_r");
             handL = Bone(skin, "hand_l"); handR = Bone(skin, "hand_r"); calfL = Bone(skin, "calf_l"); calfR = Bone(skin, "calf_r");
             footL = Bone(skin, "foot_l"); footR = Bone(skin, "foot_r");
@@ -112,9 +116,42 @@ namespace Economy
                 parts[i] = null;
             }
             if (hat != null) hat.enabled = true;
+            foreach (var d in dry) if (d.r != null) d.r.sharedMaterial = d.m;
+            dry.Clear();
+            if (clothes != null)
+            {
+                clothes.shirt = shirt;
+                clothes.pants = pants;
+                clothes.Apply();
+            }
+            clothes = null;
             hat = null;
             hose = null;
             fig = null;
+        }
+
+        /// <summary>A wetsuit in place of the clothes: the two closest-fitting ones, in neoprene. The picks in the closet
+        /// are not touched, and Off puts the clothes back.</summary>
+        void Suit(Transform figure)
+        {
+            clothes = figure.GetComponentInChildren<People.RiderAppearance>(true);
+            Material neoprene = null;
+            foreach (var r in parts[1].GetComponentsInChildren<Renderer>(true))
+                foreach (var m in r.sharedMaterials)
+                    if (m != null && m.name.StartsWith("kit_suit")) neoprene = m;
+            if (clothes == null || neoprene == null || !clothes.Choices("shirt").Contains("horseSweater") || !clothes.Choices("pants").Contains("englishJods")) { clothes = null; return; }
+            shirt = clothes.shirt;
+            pants = clothes.pants;
+            clothes.shirt = "horseSweater";
+            clothes.pants = "englishJods";
+            clothes.Apply();
+            foreach (var r in figure.GetComponentsInChildren<Renderer>(true))
+            {
+                string n = r.gameObject.name;
+                if (n != "Shirt_Sweater" && n != "Pants_Jods" && n != "Print_Sweater") continue;
+                dry.Add((r, r.sharedMaterial));
+                r.sharedMaterial = neoprene;
+            }
         }
 
         static void Remove(GameObject go)

@@ -1,2 +1,0 @@
-## backlog: Open
-| B1601 | Outsides of the plainest city buildings: the Majestic Cinema (stone front, windows, lit marquee, ticket booth), the City Arena Stables (braced doors, windows, cupolas), and the Crown Hotel and One Downtown towers (stone piers and framed windows, were flat gray) | built, awaiting your check | Interiors realism pass | 2026-12-26 | build_landmarks.py cinema_outside, stables_outside, tower_shaft | B1599, B1600 |

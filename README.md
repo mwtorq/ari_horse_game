@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1222): in active development.
+Status as of December 25, 2026 (through PR 1232): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -193,7 +193,7 @@ Each sport has a venue out in the countryside, with a host:
 **The secret**
 - Somewhere in the northwest a cave runs from the forest toward the sea.
 - At the back of it lies a hidden city on the sea floor that no map or overview gives away.
-- Merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
+- Twelve merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
 - You can buy one there for 2,000 to 2,500 coins, or win one over with mer treats and tame it.
 - They are by far the fastest swimmers in the game.
 - The Kelp Stables sell mer treats, and once you own a mer-horse, Mary sells them too.
@@ -213,8 +213,8 @@ Each sport has a venue out in the countryside, with a host:
   - the Courthouse (a wood-panelled, marble-floored Hall of Justice with a statue of Justice, tall windows and portraits of past judges, a wood-panelled courtroom with tall windows, flags, a clock, the judge's bench and gavel, jury box and gallery, and the clerk's office),
   - St. Mary's Cathedral (walk in under the rose window: worn stone flag floors, dressed stone walls with string courses and shafts between stained glass in every window, saints in niches, a stone font, pews down a red aisle under candle chandeliers, the altar up three steps, a pulpit, organ pipes and candles),
   - the Grand Theater (a foyer with a box office, a bar, wood wainscot with a gilt rail, white pilasters, gilt mirrors, wall sconces, velvet ropes, posters and the doors "to the house"),
-  - the Opera House (a glass foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
-  - the Observation Tower (a broad fluted tower of pale dressed stone under a stepped, battlemented crown with a lantern and a flag, with a round glass ticket hall behind a stone arcade at its foot, with photos of the view and a roped way to the lift, which carries you up to an open viewing deck 110 meters high),
+  - the Opera House (a foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
+  - the Observation Tower (the tallest landmark in the game at 240 meters, a round fluted tower of pale dressed stone that steps in three times on its way up to a stepped, battlemented crown with a lantern and a flag, with a round glass ticket hall behind a stone arcade at its foot, with photos of the view and a roped way to the lift, which carries you up to an open viewing deck 212 meters high, above every other roof),
   - the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the marked pitch with its netted goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
   - the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall;
   - outside, white-trimmed red barns with cupolas and horse weathervanes, a porch over the arena door, Dutch doors under a shed roof, a gravel yard, tree-lined lawns and a jumping course in the outdoor ring),
@@ -278,6 +278,24 @@ Each sport has a venue out in the countryside, with a host:
   - The bank, department store, Union Station, Westgate Mall and City Hall are lit like real rooms: on 4 GB and larger devices their main lamp casts soft shadows, and their floors darken softly toward the walls and corners and under counters, desks, benches, pews and fountains.
   - In all five, warm light fades smoothly, with no rings, onto the walls around the sconces, onto the floors and ceilings around the chandeliers, pendants and globe lamps, onto the desks under the banker's lamps, and onto the floor and the softly lit ceiling around the department store's ceiling panels (the bank, City Hall, Union Station and the mall have softly lit ceilings too) and the mall's light strips, and onto the mall's concourse in front of each lit shop window.
   - Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only three lamps.
+  - St. Mary's Cathedral is honey sandstone with a deep pointed doorway, a tracery rose window, stepped buttresses, wooden belfry louvers and two ribbed spires with gold crosses.
+  - The Opera House is rose and cream with arched windows, fanlights over its three doors, a balustrade and a green copper dome with gilt ribs.
+  - The City Stadium has open concourses behind brick parapets and tall piers, club banners, a brick gate under the stadium's name, and a white roof hung from masts.
+  - The Market Hall has a brick gateway with its name and a clock, glazed gable ends, curved iron brackets and a vent along the ridge.
+  - City Hall is ochre with white corner stones, a steep slate roof with dormers, a balcony over its porch, and a clock tower with a bell.
+  - The City Bank is a gray granite block with a giant arched window in bronze over its doors, square pilasters and globe lamps on its steps.
+  - The Observatory is white with tall windows, a blue frieze of gold stars, a stepped portal, and a dome whose open shutter shows a telescope.
+  - The Post Office is red brick over cut stone, with arched windows, corner stones, a bracketed cornice and a stone middle with its clock.
+  - The Old Horseshoe tavern has a walnut pub front with small-paned windows, amber lights, lanterns, barrels and a hanging horseshoe sign.
+  - The City Pool's bathhouse has a blue tiled foot, round windows and striped awnings, and a blue water slide stands beside the pool.
+  - The Central Park café has sage boards, a veranda with bracketed posts, pickets and lanterns, window boxes and a little lantern tower with a weathervane.
+  - Union Station has stone corners, arched windows, a clock tower with an arched stone door and a glazed iron canopy, and fan windows in its round ends.
+  - Westgate Mall has a row of shop windows under striped awnings, and a tall glazed entrance between stone pylons with its name above.
+  - The Convention Center has white steel fins along its glass, event banners and a wide canopy on slanted white legs with its name on top.
+  - The Courthouse is white stone outside, with fluted columns under a true gable, tall windows on every side and a green copper dome on a ring of windows.
+  - The City Museum is warm dressed stone with eight columns, show banners, arched windows down its sides and a railed terrace.
+  - The Public Library is red brick with white stone corners, arched windows, a columned porch carrying its name and a low green dome.
+  - The Police Station is red brick over a grooved stone street floor, with sash windows and a stone porch with blue lamps.
   - From the street the arena stables have big braced doors slid open on a rail, windows with green shutters and flower boxes, a stone foot, straw bales, a trough and two cupolas with weathervanes.
   - The arena stables have heavy timber posts and ceiling joists, braced stall fronts with kick boards and a ladder up to the hay loft.
   - Their saddle pads drape down both sides of each saddle with a white edge, under leather flaps.
@@ -399,7 +417,7 @@ Each sport has a venue out in the countryside, with a host:
   - You can sit in every seat in the courtroom, from the public pews to the judge's chair.
   - The clerk's office next door has a panelled counter with a marble top and windows lettered RECORDS, PERMITS and DEEDS, each with a clerk behind it, filing cabinets, shelves of bound records, a writing table and a notice board.
   - Its statue of Justice is a robed marble figure, blindfolded in gold, holding up brass scales and a sword point down, on a plinth with a JUSTICE plate.
-  - The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
+  - In the Public Library a green runner leads from the doors to the loans desk.
   - The Opera House foyer has a marble floor with small walnut diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
   - The runner stops short of the walnut diamonds, so each one shows whole beside its edge.
   - Its marble has pale joints, and the runner has a walnut border, a second gilt line and walnut lozenges outlined in gilt.
@@ -513,7 +531,8 @@ Each sport has a venue out in the countryside, with a host:
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
 | June | Training farm, north-east of town | Trainer: paid jumping and dressage lessons |
 | Walt, Nell | Training tracks, east of the ranch | Track hands: paid speed sessions |
-| Marina, Nereus, Coralyn | Underwater city | Merfolk: they swim over and hover face to face in front of you when you come near, each in their own place, arms relaxed at their sides |
+| Marina, Nereus, Coralyn, Thalassa, Delphine, Ondine, Triton, Caspian, Nerissa, Proteus, Naia, Galene | Underwater city | Merfolk: up to three at a time swim over and hover face to face in front of you when you come near, each in their own place, arms relaxed at their sides |
+| Melia, Glaucus, Lorelei, Finn, Isla, Morgan | The six dive reefs | Merfolk visiting the reefs, one at each, once you have found the sea city |
 
 - Each named person has a favor for you every day.
 - Townsfolk, children and city crowds come and go with the time of day.
@@ -969,6 +988,7 @@ Use those only for testing a branch.
 - **Horses on hills:** on a steep grade a horse slows down, uphill and down, and never goes faster than a canter downhill.
   - Its soles stand right on the ground at a halt, grazing and in every gait, neither sunk into it nor hanging over it.
   - Its hooves stay on the ground over crests and down tundra slopes, and each leg bends so its hoof stands on the ground under it, across a slope as well as up and down one.
+  - Front and hind feet both touch the ground, standing, grazing and at every gait.
 - **Getting on and off**: the rider stands at the horse's left side with a hand on its neck and one on the saddle, puts her left foot in the iron, stands up in it and swings over into the saddle, instead of appearing in it.
   - Getting off, she swings down the same way.
 - **Half seat at the gallop**: at a flat gallop and over a jump the rider rises just clear of the saddle and folds forward from the hips, weight in the stirrups; at a canter she sits.
@@ -1007,9 +1027,12 @@ Use those only for testing a branch.
   - A thirsty horse standing in shallow water lowers its head and drinks.
 - **Deep sea diving** with the scuba set (400 coins at Mark's Equipment): Dive and Up buttons take a swimmer all the way down to the sea bed, more than 35 m deep in places.
   - Your rider wears the set in the water: mask, regulator and hose, a yellow air tank on a harness with a weight belt, and fins.
+  - Under the set is a black wetsuit, and your own clothes are back on when you leave the water.
   - The fins swim you faster.
   - Under the sea your rider folds the arms and swims with the fins, bubbles rise from the regulator, and you hear the breathing.
   - Six dive sites wait off the shore, each under a striped buoy you can see from the water: Beach Reef, Harbor Bank, Driftwood Shelf, Gull Bank, Lighthouse Reef and The Deep.
+  - The sea bed is pale sand in ripples, with sea grass meadows, broken shell and coral, and reefs of rock, brain coral, staghorn and table coral, tube sponges, sea fans and kelp.
+  - Once you have found the sea city, one of the merfolk visits each reef.
   - With the scuba set in your bag, the world map marks the dive sites with flags.
   - Collect seaweed, sand dollars, sea glass, red coral and old gold coins from the sea bed.
   - Sea gems are their own kinds, not the gem mine's: pearls, aquamarine, sea opals and, only in the deepest places, black pearls.
@@ -1118,6 +1141,7 @@ Use those only for testing a branch.
   - **vet assistant** with Vera at the vet clinic, paid per treatment (80),
   - and **mounted police officer** (120, level 10).
   - Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, golden straw bales, barrels, wheelbarrows, crates, baskets, planters, signs, practice jumps, a ranger hut in Central Park, a lamp-lit two-tent stall at the stadium under navy-and-gold and red-and-white team banners with jerseys, caps and balls on its counters, and a wash rack at the Equestrian Center.
+  - The Equestrian Center's hay, rails, wash rack and lesson horses stand in its own yard between the stable and the outdoor ring, its practice jumps stand inside the fenced ring, and the riding lessons move on into the indoor arena.
   - Talk to a coworker and they introduce themselves and tell you what's next: the pay and how to take their job, the level you need, or when shifts start.
   - Shifts have small moments along the way, different for each job: a mare nickering for breakfast, a child asking the pony's name, a tourist asking the way, and now and then a tip of a few coins (one tip a shift at most).
   - Some moments follow the season: breaking the ice on a trough in winter, a new foal in spring, leaves crunching on the park loop in fall.
@@ -1196,7 +1220,7 @@ Use those only for testing a branch.
 - Realistic people built from MakeHuman (CC0) and Microsoft Rocketbox (MIT) models: your rider (slim, tapered fingers with knuckles and nails;
   - soft brown brows, light lashes and a natural inner lip when she smiles or speaks),
   - seven town shopkeepers, the city's shopkeepers, the twenty in the small towns (Hank, Hazel, Walt, Dot, Ruth, Amos, Earl, Lou, Pearl, Marge, Nell, Otis, Clem, Rhea, Ada, Wes, Tess, Milo, Hal and Opal) and Greta and Diego in the villages, all behind their counters during shop hours, neighbor-farm owners Heather, Arianna and Liz, show hosts (Bob, Abby, Hilary, Olivia),
-  - four stablehands, townsfolk, children, city pedestrians and three merfolk (Marina, Nereus and Coralyn) in the sea city.
+  - four stablehands, townsfolk, children, city pedestrians and 18 merfolk: twelve in the sea city and six at the dive reefs, eight bodies in different hair, tops and tails.
 - People walk, idle and talk with natural hands and feet on the ground.
   - Each person has a walk of their own (usual, stroll or brisk), and standing still they stand easy, shifting their weight and turning a little now and then.
   - Nobody tilts or bobs their head or waves their hands about: in conversation they stand calmly and face each other, and the same holds for clerks, city walkers, travelers, the theater company and the people at work in the city.
@@ -1260,7 +1284,7 @@ Use those only for testing a branch.
 
 ### World
 - The Observation Tower in the city takes you up to see the whole world (B1520).
-  - Take the lift in its ticket hall to an open deck 110 meters up, walk all the way round behind a glass-paneled rail, and take the lift down again.
+  - Take the lift in its ticket hall to an open deck 212 meters up, walk all the way round behind a wall of clear glass 3 meters tall that nobody can jump over, and take the lift down again.
   - From up there the whole world lies in front of you in soft distance haze: the woods, roads, towns, mountains, the desert, the snow country and the sea, in the colors of the season.
   - Rock bluffs in pale and dark bands, with ledges, buttresses and gullies, close the city in on the north and east, and pine woods climb the mountain to its north-west.
   - Boards on the rail name what lies that way, such as your ranch, the high peaks and the sea.
@@ -1391,6 +1415,7 @@ Use those only for testing a branch.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
   - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.
+    - She has lain there a long time: weed hangs from her sides, coral, sponges and sea fans grow on her, and her gold trim has tarnished.
     - Swim in through the break or the hole in her side and explore the cargo hold, the decks, the captain's cabin and the bow store.
     - Collect coins and gems that go straight into your purse from treasure chests and loose piles.
     - Salvage boards (for repairs), ship's brass, old china and silk to sell in town.
@@ -1413,6 +1438,7 @@ Use those only for testing a branch.
 - **The edge of the world:** steep, rocky mountains close off the land on every side, so it no longer ends at bare ground against the sky.
   - They match the country behind them: snow-covered by the snowfields and the high northern peaks, red rock by the desert and the canyons, and gray rock with green elsewhere.
   - Leafy trees keep off the cliffs, and pines grow in the snow, here and across the snow country.
+  - Their rock shows broad painted planes and level bands, and pines far away keep their pointed shape.
   - They leave the open sea and the river's mouth open.
   - A warning, "Edge of the world ahead.
     Turn back soon.", shows when you head for the edge on foot, on horseback, swimming or in the truck.
@@ -1457,6 +1483,7 @@ Use those only for testing a branch.
   - Every button counts a press and a release on the same spot as a tap, and the HUD check taps Close on the Memory page, the Tasks list and the Bag on every screen size (B1473).
   - A panel with a scrolling list keeps its own buttons working all through a tap, even when the page has just changed size (B1473).
   - Every leather button takes the slice size that fits its own height, so short buttons keep their rounded ends.
+  - That holds for the shortest buttons on a small phone too, such as the prices, tabs and Close in the shops, whose ends used to break into square stubs (B1605).
 - **World map names stay clear (B1443):** a place's name never sits on another place's square or on another name, and a name with no room is in the list you get by tapping there.
   - The map screen has a solid page behind it, and the "Which place?" chooser has a solid box with its title on top (B1446).
   - The title sits on the page above the map (B1456), Close stays inside the screen, and no name hides under the red arrow that marks you.

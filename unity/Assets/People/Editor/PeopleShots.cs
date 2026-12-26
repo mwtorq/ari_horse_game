@@ -814,18 +814,21 @@ namespace People.EditorTools
         ///   using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, path);
         /// Pose once around several renders of the same scene: it costs a bake per person.
         /// </summary>
-        public static IDisposable PoseForStills()
+        /// The merfolk hover, and every third one swims. merfolkOnly leaves the people on land alone (faster).
+        public static IDisposable PoseForStills(bool merfolkOnly = false)
         {
             var undo = new StillPose();
             int i = 0;
-            foreach (var w in UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            var who = new List<Component>(UnityEngine.Object.FindObjectsByType<MerWander>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID));
+            if (!merfolkOnly) who.AddRange(UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Exclude, FindObjectsSortMode.None));
+            foreach (var w in who)
             {
                 var anim = w.GetComponent<Animator>();
                 if (anim == null || !anim.enabled || anim.runtimeAnimatorController == null) continue;
                 undo.anims.Add((anim, anim.applyRootMotion, anim.cullingMode, anim.transform.position, anim.transform.rotation));
                 anim.applyRootMotion = false;
                 anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                Pose(anim, "Idle", (0.13f + 0.37f * i++) % 1f, 0f);
+                Pose(anim, w is MerWander && i % 3 == 2 ? "Swim" : "Idle", (0.13f + 0.37f * i++) % 1f, 0f);
                 undo.copies.AddRange(Bake(anim, 0f));
                 undo.hidden.AddRange(Hidden);
                 Hidden.Clear();
@@ -890,7 +893,7 @@ namespace People.EditorTools
             bool walk = state.StartsWith("Walk"), talk = state == "Talk" || state == "Listen";
             foreach (var p in anim.parameters)
             {
-                if (p.name == "Speed") anim.SetFloat("Speed", walk ? 1f : 0f);
+                if (p.name == "Speed") anim.SetFloat("Speed", walk || state == "Swim" ? 1f : 0f);
                 else if (p.name == "Talking") anim.SetBool("Talking", talk);
                 else if (p.name == "WalkVar") anim.SetInteger("WalkVar", walk ? n : 0);
                 else if (p.name == "IdleVar") anim.SetInteger("IdleVar", state.StartsWith("Idle") ? n : 0);

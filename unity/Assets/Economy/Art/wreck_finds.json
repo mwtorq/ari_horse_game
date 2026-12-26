@@ -555,6 +555,26 @@
  ],
  "dress": [
   {
+   "model": "DiveRubble",
+   "at": [
+    7.1327,
+    2.6086,
+    -1.5939
+   ],
+   "scale": 0.375,
+   "yaw": 199.1
+  },
+  {
+   "model": "DiveRubble",
+   "at": [
+    6.1214,
+    2.5574,
+    -1.8108
+   ],
+   "scale": 0.5,
+   "yaw": 64.3
+  },
+  {
    "model": "DiveStaghorn",
    "at": [
     6.6,
@@ -563,6 +583,26 @@
    ],
    "scale": 0.9,
    "yaw": 33.6
+  },
+  {
+   "model": "DiveRubble",
+   "at": [
+    0.1261,
+    3.0715,
+    2.1145
+   ],
+   "scale": 0.643,
+   "yaw": 234.0
+  },
+  {
+   "model": "DiveSponge",
+   "at": [
+    -0.1244,
+    2.8955,
+    0.6905
+   ],
+   "scale": 0.388,
+   "yaw": 2.5
   },
   {
    "model": "DiveTableCoral",
@@ -575,6 +615,26 @@
    "yaw": 257.1
   },
   {
+   "model": "DiveRubble",
+   "at": [
+    12.9376,
+    5.0321,
+    -2.7696
+   ],
+   "scale": 0.447,
+   "yaw": 227.5
+  },
+  {
+   "model": "DiveRubble",
+   "at": [
+    12.813,
+    5.1354,
+    -2.039
+   ],
+   "scale": 0.529,
+   "yaw": 100.1
+  },
+  {
    "model": "DiveTableCoral",
    "at": [
     12.6,
@@ -585,6 +645,26 @@
    "yaw": 178.6
   },
   {
+   "model": "DiveRubble",
+   "at": [
+    8.7107,
+    5.5044,
+    1.0373
+   ],
+   "scale": 0.312,
+   "yaw": 253.0
+  },
+  {
+   "model": "DiveRubble",
+   "at": [
+    8.2558,
+    5.6055,
+    1.8364
+   ],
+   "scale": 0.299,
+   "yaw": 135.6
+  },
+  {
    "model": "DiveStaghorn",
    "at": [
     8.4,
@@ -593,6 +673,26 @@
    ],
    "scale": 0.7,
    "yaw": 320.5
+  },
+  {
+   "model": "DiveSponge",
+   "at": [
+    2.4424,
+    0.4278,
+    2.3626
+   ],
+   "scale": 0.342,
+   "yaw": 189.0
+  },
+  {
+   "model": "DiveSponge",
+   "at": [
+    1.6564,
+    0.4285,
+    2.3906
+   ],
+   "scale": 0.305,
+   "yaw": 64.4
   },
   {
    "model": "DiveTableCoral",
@@ -635,6 +735,26 @@
    "yaw": 325.2
   },
   {
+   "model": "DiveSponge",
+   "at": [
+    -6.8512,
+    2.8462,
+    -1.8287
+   ],
+   "scale": 0.48,
+   "yaw": 52.6
+  },
+  {
+   "model": "DiveSponge",
+   "at": [
+    -7.031,
+    3.0349,
+    -2.9008
+   ],
+   "scale": 0.37,
+   "yaw": 313.7
+  },
+  {
    "model": "DiveStaghorn",
    "at": [
     -6.6623,
@@ -645,6 +765,26 @@
    "yaw": 139.3
   },
   {
+   "model": "DiveSponge",
+   "at": [
+    -14.5363,
+    4.6132,
+    -2.8665
+   ],
+   "scale": 0.472,
+   "yaw": 150.9
+  },
+  {
+   "model": "DiveRubble",
+   "at": [
+    -13.5382,
+    4.7655,
+    -3.1243
+   ],
+   "scale": 0.305,
+   "yaw": 128.8
+  },
+  {
    "model": "DiveStaghorn",
    "at": [
     -13.9611,
@@ -653,6 +793,26 @@
    ],
    "scale": 0.8,
    "yaw": 76.6
+  },
+  {
+   "model": "DiveRubble",
+   "at": [
+    -9.6379,
+    2.7893,
+    -3.1336
+   ],
+   "scale": 0.263,
+   "yaw": 337.2
+  },
+  {
+   "model": "DiveSponge",
+   "at": [
+    -9.7389,
+    2.7457,
+    -2.9468
+   ],
+   "scale": 0.314,
+   "yaw": 150.9
   },
   {
    "model": "DiveTableCoral",
@@ -675,6 +835,26 @@
    "yaw": 82.2
   },
   {
+   "model": "DiveRubble",
+   "at": [
+    12.0616,
+    0.0,
+    3.5876
+   ],
+   "scale": 0.948,
+   "yaw": 82.2
+  },
+  {
+   "model": "DiveRubble",
+   "at": [
+    11.7419,
+    0.0,
+    5.3879
+   ],
+   "scale": 0.922,
+   "yaw": 61.4
+  },
+  {
    "model": "DiveTableCoral",
    "at": [
     12.5,
@@ -683,6 +863,26 @@
    ],
    "scale": 2.0,
    "yaw": 19.4
+  },
+  {
+   "model": "DiveRubble",
+   "at": [
+    8.1984,
+    0.0,
+    -4.3694
+   ],
+   "scale": 0.96,
+   "yaw": 233.3
+  },
+  {
+   "model": "DiveRubble",
+   "at": [
+    8.4916,
+    0.0,
+    -4.5339
+   ],
+   "scale": 0.602,
+   "yaw": 334.0
   },
   {
    "model": "DiveStaghorn",
@@ -695,6 +895,26 @@
    "yaw": 22.6
   },
   {
+   "model": "DiveRubble",
+   "at": [
+    3.0617,
+    0.0,
+    -4.9461
+   ],
+   "scale": 0.494,
+   "yaw": 42.0
+  },
+  {
+   "model": "DiveSeaFan",
+   "at": [
+    2.2083,
+    0.0,
+    -6.2531
+   ],
+   "scale": 0.497,
+   "yaw": 281.2
+  },
+  {
    "model": "DiveBrainCoral",
    "at": [
     3.0,
@@ -703,6 +923,26 @@
    ],
    "scale": 1.4,
    "yaw": 326.7
+  },
+  {
+   "model": "DiveSponge",
+   "at": [
+    -5.1287,
+    0.0,
+    -3.1198
+   ],
+   "scale": 0.43,
+   "yaw": 150.5
+  },
+  {
+   "model": "DiveRubble",
+   "at": [
+    -4.6303,
+    0.0896,
+    -4.479
+   ],
+   "scale": 0.547,
+   "yaw": 359.9
   },
   {
    "model": "DiveBrainCoral",
@@ -715,6 +955,26 @@
    "yaw": 147.1
   },
   {
+   "model": "DiveSponge",
+   "at": [
+    -8.9579,
+    0.0,
+    5.4368
+   ],
+   "scale": 0.642,
+   "yaw": 174.4
+  },
+  {
+   "model": "DiveSeaFan",
+   "at": [
+    -9.0514,
+    0.0,
+    5.6575
+   ],
+   "scale": 0.716,
+   "yaw": 86.8
+  },
+  {
    "model": "DiveBrainCoral",
    "at": [
     -9.8,
@@ -723,6 +983,26 @@
    ],
    "scale": 1.6,
    "yaw": 197.3
+  },
+  {
+   "model": "DiveSeaFan",
+   "at": [
+    -15.2905,
+    0.1867,
+    -3.2861
+   ],
+   "scale": 0.881,
+   "yaw": 133.2
+  },
+  {
+   "model": "DiveRubble",
+   "at": [
+    -16.4286,
+    0.0,
+    -2.4139
+   ],
+   "scale": 0.703,
+   "yaw": 126.6
   },
   {
    "model": "DiveBrainCoral",
@@ -735,6 +1015,26 @@
    "yaw": 13.7
   },
   {
+   "model": "DiveSeaFan",
+   "at": [
+    14.685,
+    0.0,
+    -2.2858
+   ],
+   "scale": 0.774,
+   "yaw": 43.6
+  },
+  {
+   "model": "DiveRubble",
+   "at": [
+    15.0644,
+    0.0,
+    -0.4988
+   ],
+   "scale": 0.909,
+   "yaw": 299.6
+  },
+  {
    "model": "DiveBrainCoral",
    "at": [
     15.2,
@@ -743,6 +1043,26 @@
    ],
    "scale": 1.6,
    "yaw": 348.8
+  },
+  {
+   "model": "DiveRubble",
+   "at": [
+    0.3632,
+    0.0,
+    5.9782
+   ],
+   "scale": 0.622,
+   "yaw": 61.0
+  },
+  {
+   "model": "DiveSponge",
+   "at": [
+    -0.3243,
+    0.0,
+    7.3615
+   ],
+   "scale": 0.755,
+   "yaw": 0.8
   },
   {
    "model": "DiveBrainCoral",

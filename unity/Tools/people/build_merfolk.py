@@ -2,6 +2,8 @@
 
   python3 -I build_merfolk.py -- <mpfb_src_dir> <makehuman_data_dir> <unity/Assets/People> [Name ...]
 
+Name "looks" rebuilds no body: it only writes the LOOKS (the same bodies with other hair, tops and tails).
+
 A MakeHuman/MPFB2 (CC0) upper body on the game_engine rig; below the hips the legs are replaced by a scaled fish
 tail with a horizontal fluke, built here procedurally and skinned to a new chain of tail bones (the leg bones are
 removed, so these import as Generic, not Humanoid). Clips: Idle (upright, treading water with slow tail beats) and
@@ -30,12 +32,48 @@ CAST = {
     'Coralyn': dict(sex='f', age=0.38, weight=0.4, muscle=0.5, height=0.55, race=(0.5, 0.5, 0), skin='young_asian_female',
                     hair=('culturalibre_hair_01', [0.08, 0.06, 0.05]), top=('skalldyrssuppe_tube_top_funky_colors', [0.75, 0.36, 0.3]),
                     tail=([0.78, 0.38, 0.3], [0.55, 0.16, 0.24], [0.92, 0.74, 0.6]), fin=[0.9, 0.5, 0.45]),
+    # More merpeople (B1574). Their skins and hair are ones the townsfolk already use, so they add no such textures.
+    'Thalassa': dict(sex='f', age=0.42, weight=0.45, muscle=0.55, height=0.6, race=(0, 0, 1), skin='young_african_female',
+                     hair=('long01', [0.05, 0.04, 0.035]), top=('skalldyrssuppe_tube_top_funky_colors', [0.62, 0.48, 0.2]),
+                     tail=([0.36, 0.22, 0.5], [0.16, 0.1, 0.34], [0.66, 0.56, 0.74]), fin=[0.5, 0.34, 0.66]),
+    'Delphine': dict(sex='f', age=0.72, weight=0.52, muscle=0.45, height=0.5, race=(0, 1, 0), skin='middleage_caucasian_female',
+                     hair=('elvs_unkempt_french_braid', [0.66, 0.64, 0.6]), top=('skalldyrssuppe_tube_top_funky_colors', [0.34, 0.38, 0.46]),
+                     tail=([0.5, 0.56, 0.6], [0.26, 0.34, 0.44], [0.82, 0.84, 0.82]), fin=[0.6, 0.68, 0.74]),
+    'Ondine': dict(sex='f', age=0.36, weight=0.38, muscle=0.45, height=0.52, race=(0, 1, 0), skin='toigo_light_skin_female_ginger',
+                   hair=('toigo_inverted_bob', [0.5, 0.2, 0.09]), top=('skalldyrssuppe_tube_top_funky_colors', [0.2, 0.36, 0.22]),
+                   tail=([0.26, 0.46, 0.2], [0.1, 0.27, 0.16], [0.7, 0.74, 0.48]), fin=[0.4, 0.58, 0.3]),
+    'Triton': dict(sex='m', age=0.5, weight=0.5, muscle=0.75, height=0.64, race=(0, 1, 0), skin='young_caucasian_male',
+                   hair=('short04', [0.4, 0.27, 0.16]), top=None,
+                   tail=([0.1, 0.24, 0.48], [0.05, 0.1, 0.28], [0.5, 0.6, 0.72]), fin=[0.18, 0.34, 0.6]),
+    'Caspian': dict(sex='m', age=0.4, weight=0.42, muscle=0.62, height=0.56, race=(0, 0, 1), skin='young_african_male',
+                    hair=('short01', [0.05, 0.045, 0.04]), top=None,
+                    tail=([0.52, 0.36, 0.14], [0.3, 0.16, 0.08], [0.78, 0.66, 0.42]), fin=[0.66, 0.46, 0.2]),
+}
+# Second looks on the same bodies (B1574): name: (body, hair colour, tail and fin of, top of). Only the three PALETTES add
+# textures; everything else is shared, so ten more people cost next to no memory.
+PALETTES = {
+    'Rose': dict(tail=([0.62, 0.3, 0.38], [0.36, 0.13, 0.26], [0.88, 0.7, 0.68]), fin=[0.74, 0.42, 0.5]),
+    'Sky': dict(tail=([0.36, 0.56, 0.68], [0.16, 0.32, 0.5], [0.78, 0.84, 0.82]), fin=[0.5, 0.7, 0.8]),
+    'Copper': dict(tail=([0.5, 0.24, 0.12], [0.26, 0.1, 0.09], [0.76, 0.56, 0.42]), fin=[0.62, 0.32, 0.18]),
+}
+LOOKS = {
+    'Nerissa': ('Marina', [0.2, 0.12, 0.07], 'Rose', 'Coralyn'),
+    'Isla': ('Marina', [0.06, 0.05, 0.045], 'Caspian', 'Ondine'),
+    'Naia': ('Coralyn', [0.26, 0.13, 0.07], 'Triton', 'Delphine'),
+    'Galene': ('Thalassa', [0.16, 0.09, 0.05], 'Marina', 'Marina'),
+    'Lorelei': ('Delphine', [0.42, 0.17, 0.08], 'Thalassa', 'Thalassa'),
+    'Melia': ('Ondine', [0.7, 0.52, 0.28], 'Sky', 'Delphine'),
+    'Proteus': ('Nereus', [0.5, 0.49, 0.47], 'Ondine', None),
+    'Finn': ('Nereus', [0.18, 0.1, 0.06], 'Copper', None),
+    'Glaucus': ('Triton', [0.08, 0.065, 0.055], 'Nereus', None),
+    'Morgan': ('Caspian', [0.3, 0.28, 0.26], 'Delphine', None),
 }
 TEX = os.path.join(PEOPLE, 'Art', 'Textures'); MODELS = os.path.join(PEOPLE, 'Art', 'Models')
 os.makedirs(TEX, exist_ok=True); os.makedirs(MODELS, exist_ok=True)
 pc.install_mpfb(MPFB_SRC, MHDATA)
 LEG_BONES = ('thigh_l', 'calf_l', 'foot_l', 'ball_l', 'thigh_r', 'calf_r', 'foot_r', 'ball_r')
 N_TAIL = 6
+FIRST = ('Marina', 'Nereus', 'Coralyn')
 done = {}
 
 
@@ -416,11 +454,12 @@ for name, c in CAST.items():
             setm(o, f'M_{name}_{asset}', {'base': fn, 'smoothness': 0.45})
             o.name = f'{name}_{asset}'
     top_c, bot_c, belly_c = c['tail']
-    sc, sn = f'Mer_{name}_Scales_col.jpg', f'Mer_{name}_Scales_nor.png'
+    # every tail has the same scale relief: one normal map for all but the first three
+    sc, sn = f'Mer_{name}_Scales_col.jpg', f'Mer_{name if name in FIRST else "Marina"}_Scales_nor.png'
     mt.scales(os.path.join(TEX, sc), os.path.join(TEX, sn), top_c, bot_c, belly_c, seed=len(name))
     setm(tail, f'M_{name}_Tail', {'base': sc, 'normal': sn, 'smoothness': 0.62})
     fc = f'Mer_{name}_Fin_col.png'
-    mt.fin(os.path.join(TEX, fc), c['fin'])
+    mt.fin(os.path.join(TEX, fc), c['fin'], *((1024, 1024) if name in FIRST else (512, 512)))
     setm(fluke, f'M_{name}_Fin', {'base': fc, 'alphaClip': 0.0, 'transparent': False, 'doubleSided': True, 'smoothness': 0.55})
     pc.limit_tris(body, 14000)
     for o in objs.values(): pc.limit_tris(o, 8000)
@@ -437,6 +476,22 @@ man = json.load(open(mp)) if os.path.exists(mp) else {}
 man.setdefault('merfolk', {}); man.setdefault('materials', {})
 for n, d in done.items():
     man['materials'][d['model']] = d.pop('materials'); man['merfolk'][n] = d
+for n, p in PALETTES.items():
+    mt.scales(os.path.join(TEX, f'Mer_{n}_Scales_col.jpg'), os.path.join(TEX, 'Mer_Marina_Scales_nor.png'), *p['tail'], seed=len(n))
+    mt.fin(os.path.join(TEX, f'Mer_{n}_Fin_col.png'), p['fin'], 512, 512)
+for n, (body_of, hair, tail_of, top_of) in LOOKS.items():
+    src = man['materials'].get(f'Mer_{body_of}')
+    if src is None: continue
+    look = {}
+    for k, v in src.items():                               # only what differs; the rest comes from the body's own list
+        if k.endswith('_Hair'): look[k] = dict(v, color=hair + [1])
+        elif k.endswith('_Tail'): look[k] = dict(v, base=f'Mer_{tail_of}_Scales_col.jpg')
+        elif k.endswith('_Fin'): look[k] = dict(v, base=f'Mer_{tail_of}_Fin_col.png')
+        elif 'tube_top' in k and top_of:
+            top = [s for m, s in man['materials'].get(f'Mer_{top_of}', {}).items() if 'tube_top' in m]
+            if top: look[k] = top[0]
+    man['materials'][f'Mer_{n}'] = look
+    man['merfolk'][n] = dict(man['merfolk'][body_of], look=f'Mer_{n}')
 json.dump(man, open(mp, 'w'), indent=1)
 
 # Natural iris and softer brows (B302); the raw MakeHuman eye texture has red irises.

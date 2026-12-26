@@ -418,7 +418,7 @@ for i, (name, src) in enumerate(KINDS):
                  [(nrm + Vector((-math.sin(a_), math.cos(a_), 0)) * 0.0).normalized()] * 4,
                  [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
     tv1, tv0 = 1 - (ROWS + r) / (ROWS * 2) - 0.002, 1 - (ROWS + r + 1) / (ROWS * 2) + 0.002
-    zt = hgt * (0.78 if name.startswith("Pine") else 0.62)
+    zt = hgt * (0.24 if name.startswith("Pine") else 0.62)   # a pine is widest near the ground: at 0.78 the card stuck out of the thin top like a hat
     h2 = w / 2
     raw.quad("impostor", [(-h2, -h2, zt), (h2, -h2, zt), (h2, h2, zt), (-h2, h2, zt)], [(0, 0, 1)] * 4,
              [(u0, tv0), (u1, tv0), (u1, tv1), (u0, tv1)])
