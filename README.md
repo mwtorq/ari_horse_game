@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1280): in active development.
+Status as of December 26, 2026 (through PR 1286): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -243,6 +243,7 @@ Each sport has a venue out in the countryside, with a host:
   - the Canal Bridge over a real canal of dark, rippled water (steps down to a towpath under the arch, closed off by iron railings, with a narrow boat moored;
   - railings run along both quays, so nobody walks, rides or jumps into the canal;
   - the canal runs on through the blocks either side, under two cross streets on stone road bridges, past rowboats tied up at quays lined with lamps and planters, and ends at each side in a stone culvert that carries it on under the city),
+  - the City Arena's show grounds: a brick gateway, a fenced sand ring with open gates and six jumps, covered stands you can sit in, a judges' stand, a scoreboard and lawns
   - the City Arena (with a stable block of eight straw-bedded stalls with hay nets and tack trunks along a cobblestone aisle with a drain grates, saddles and bridles in the aisle, a wheelbarrow and lamps, and the wood-floored Arena Café beside it with rosettes over the counter and a chalk menu),
   - Old Town (low old streets by the horse market, on the country side, with The Old Horseshoe tavern: a long bar under its sign with mugs and barrels, small-paned windows, plates and pewter tankards on the plate rail, horse prints, ceiling beams and lanterns, dark wood wainscot with a plate rail, a fireplace with a horseshoe and logs, candlelit tables and stairs up),
   - the Liberty Tower skyscraper, the Harbor Point glass tower and the Crown Hotel (each with a lobby you walk into: wood panelling, polished stone floors, lit ceiling panels, the tower's name in brass over lifts with brass doors, security gates, paintings, a reception desk, sofas, and a café, mail room, restaurant or bar down the sides),
@@ -446,7 +447,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Riverside Apartments have glass balconies, canvas awnings over the doors and planters beside them.
   - The City Parking Garage has the game's real SUVs and pickups in its bays, bright painted ceilings with light strips, concrete beams and a different color band on the columns of each level.
   - The City Stadium's pitch is real turf, mown in light and dark stripes.
-  - Floodlight racks stand on the roof edge all round the City Stadium and light the pitch at night.
+  - Floodlight racks stand on the roof edge all round the City Stadium and light the pitch at night, and floodlight masts light the City Arena's ring.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
   - The Bus Terminal's bay signs read BAY ONE to BAY TWELVE, each bay has a painted yellow line and a raised kerb at its edge, and its front wall and vending machines are clear glass.
   - Its bay canopies stand on round steel posts with bolted base plates, collars and braced cross beams, under a smooth painted soffit with strip lights and white fascias, and the bay signs have white frames.

@@ -2353,6 +2353,8 @@ for ci_ in range(-14, 15):
         for sg_ in (-1.0, 1.0):
             if ((ci_, cj_) if sg_ > 0 else (ci_ - 1, cj_ - 1)) in DOUBLE_GROUNDS:   # B1662: not in the middle of one place's grounds
                 continue
+            if (ci_, cj_) == (-5, 6) and sg_ > 0:              # the arena's stables stand on this corner
+                continue
             put("StreetLamp", bx_ + sg_ * 29.1, bz_ + sg_ * 29.1, r=45.0 if sg_ > 0 else 225.0, col=1, y=c_y + 0.25)
         if (ci_, cj_) in CITY_MARKET_BLOCKS + CITY_ARENA + (CITY_HALL, CITY_HORSE_BLOCK) or (ci_, cj_) in LANDMARK_BLOCKS:   # market, horse market (B409), more places (B510), landmarks
             continue
@@ -2419,14 +2421,7 @@ for ox_ in (-14.0, 14.0):
     put("Bench", Ch[0] + ox_, Ch[1] - 20, r=180, col=1, y=c_y + 0.16)
     rng_c.integers(0, 3)                                                 # keeps the city's other random picks as they were
 Ca = (P["city"][0] - 4.5 * CITY_CELL, P["city"][1] + 5.5 * CITY_CELL)          # City Arena: a show ring with stands
-for k_ in range(4):
-    a0_, a1_ = [(-40, -26), (40, -26), (40, 26), (-40, 26)][k_], [(-40, -26), (40, -26), (40, 26), (-40, 26)][(k_ + 1) % 4]
-    x0, z0, x1, z1 = Ca[0] + a0_[0], Ca[1] + a0_[1], Ca[0] + a1_[0], Ca[1] + a1_[1]
-    Ls = math.hypot(x1 - x0, z1 - z0)
-    put("TrackRail", (x0 + x1) / 2, (z0 + z1) / 2, r=yaw_to(x1 - x0, z1 - z0) - 90, s=[Ls / 3.0, 1, 1], col=1, y=c_y + 0.05)
-put("Grandstand", Ca[0], Ca[1] - 40, r=0, col=2, y=c_y + 0.05)
-put("Grandstand", Ca[0], Ca[1] + 40, r=180, col=2, y=c_y + 0.05)
-put("JudgeBox", Ca[0] + 46, Ca[1], r=-90, col=2, y=c_y + 0.05)
+put("LM_CityArena", Ca[0], Ca[1], r=180, col=2, y=c_y + 0.26)             # ring, stands, gateway and lawns in one model (B1674)
 put("LM_ArenaHall", Ca[0], Ca[1] + 60, r=180, col=2, y=c_y + 0.26)        # the arena's stables and cafe face the ring
 put("LM_ParkPavilion", Cp[0], Cp[1] - 48, r=0, col=2, y=c_y + 0.05)       # the park cafe looks up the lawn at the fountain
 LM_DOOR = {r_["m"]: r_["door"][1] for r_ in json.load(open(os.path.join(OUT, "landmarks.json")))["landmarks"] if "door" in r_} \
