@@ -395,11 +395,15 @@ LANDMARKS = [("LmStation", "Union Station", (6, -3), 1), ("LmBusDepot", "Bus Ter
              ("LM_TVTower", "TV Tower", (-9, 6), 1), ("LM_SportsCenter", "Sports Center", (10, -4), 2),
              ("LM_Zoo", "City Zoo", (-11, 7), 2), ("LM_Cinema", "Majestic Cinema", (1, -5), 1),
              ("LM_IceRink", "Ice Rink", (-2, 6), 1), ("LM_CityPool", "City Pool", (0, 6), 1),
-             ("LM_Carousel", "Carousel Plaza", (2, 6), 1), ("LM_HorsePlaza", "Horse and Rider Plaza", (-4, -4), 1)]
+             ("LM_Carousel", "Carousel Plaza", (2, 6), 1), ("LM_HorsePlaza", "Horse and Rider Plaza", (-4, -4), 1),
+             ("LM_PetCenter", "Pet Adoption Center", (-3, -1), 1)]          # B1718
+# Landmarks that came after the city was drawn: their block's old buildings are drawn and left out, so the rest of the
+# city keeps its buildings, and they come last on the map so saved found-bits keep their order.
+LATE_LANDMARKS = {"LM_PetCenter": (-3, -1)}
 # The south-west block of every place that fills a 2 x 2 group: no street runs through it, so no street lamps in its middle
 # (user, Dec 26: "why are there lights ON the pitch at futbol stadium?", B1662).
 DOUBLE_GROUNDS = {l_[2] for l_ in LANDMARKS if l_[3] == 2} | {min(CITY_ARENA), min(CITY_HORSE_BLOCKS)}
-LANDMARK_BLOCKS = {(l_[2][0] + a_, l_[2][1] + b_) for l_ in LANDMARKS for a_ in range(l_[3]) for b_ in range(l_[3])}
+LANDMARK_BLOCKS = {(l_[2][0] + a_, l_[2][1] + b_) for l_ in LANDMARKS if l_[0] not in LATE_LANDMARKS for a_ in range(l_[3]) for b_ in range(l_[3])}
 for l_ in LANDMARKS:
     for a_ in range(l_[3]):
         for b_ in range(l_[3]):
@@ -2595,7 +2599,7 @@ for ci_ in range(-14, 15):
             m_, r_ = kind[int(rng_c.integers(0, 3))], 90.0 * int(rng_c.integers(0, 4))
             if (ci_, cj_) in CANAL_BLOCKS:                # the canal runs through here (the draws stay, so the rest of the city keeps its buildings)
                 continue
-            if (ci_, cj_) in CITY_HORSE_BLOCKS:          # the horse market grounds (B1080): drawn, not built, likewise
+            if (ci_, cj_) in CITY_HORSE_BLOCKS or (ci_, cj_) in LATE_LANDMARKS.values():          # the horse market grounds (B1080): drawn, not built, likewise
                 continue
             put(m_, bx_ + ox, bz_ + oz, r=r_, col=1, y=c_y + 0.2)
             n_city += 1
@@ -2676,7 +2680,7 @@ for model_, name_, (lx_, lz_), face_ in (("LM_CityHall", "City Hall", (Ch[0], Ch
                            "doorX": round(float(dx_), 2), "doorZ": round(float(dz_), 2), "face": face_, "blocks": 1})
 CITY_LANDMARKS = [("Central Park", Cp), ("City Hall", Ch), ("City Arena", Ca), ("Downtown", (P["city"][0] + 37.0, P["city"][1] + 37.0)),
                   ("Old Town", city_block_xz(*OLD_TOWN))]
-_lm_at = [(name_, city_block_xz(li_ + (n_ - 1) / 2, lj_ + (n_ - 1) / 2)) for _m, name_, (li_, lj_), n_ in LANDMARKS]
+_lm_at = [(name_, city_block_xz(li_ + (n_ - 1) / 2, lj_ + (n_ - 1) / 2)) for _m, name_, (li_, lj_), n_ in LANDMARKS if _m not in LATE_LANDMARKS]
 CITY_LANDMARKS += _lm_at[:25] + [("Bandshell", (Cp[0], Cp[1] + 52.0))] + _lm_at[25:]   # saved found-bits keep their order
 # Main Street (B519; was a market square with stores facing four ways, B409/B510): the city's stores stand side by
 # side along one street a block south-west of the center, facing each other across it like a real shopping street,
@@ -3734,6 +3738,10 @@ if len(FORDS) > 2:
 SEA_PLACES.insert(0, ("Gannet Rock", -4065.0, 2480.0, 0))
 for n_, x_, z_, r_ in SEA_PLACES:                       # the old sea bed (B1110-B1119), after every older place
     map_places.append({"name": n_, "x": float(x_), "z": float(z_), "hidden": False, **({"r": float(r_)} if r_ else {})})
+for m_, name_, (li_, lj_), n_ in LANDMARKS:               # landmarks added since (B1718), after every older place
+    if m_ in LATE_LANDMARKS:
+        c_ = city_block_xz(li_ + (n_ - 1) / 2, lj_ + (n_ - 1) / 2)
+        map_places.append({"name": name_, "x": float(c_[0]), "z": float(c_[1]), "hidden": False})
 if len(map_places) > 210:
     raise SystemExit("too many map places for WorldMap.MaxPlaces (210): %d" % len(map_places))
 print("map places with the old sea bed", len(map_places))

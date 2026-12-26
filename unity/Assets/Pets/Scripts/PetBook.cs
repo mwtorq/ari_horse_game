@@ -1,0 +1,84 @@
+using System;
+using System.Collections.Generic;
+using Ranch;
+using UnityEngine;
+
+namespace Pets
+{
+    /// <summary>The pets you have adopted, kept in the save (keys pets_count, pet_N and pet_N_name).</summary>
+    public static class PetBook
+    {
+        /// <summary>Six pets fill the ranch house without getting under everyone's feet, and the iPad's memory allows it.</summary>
+        public const int Most = 6;
+
+        /// <summary>Called when a pet comes home or leaves.</summary>
+        public static event Action Changed;
+
+        static List<PetInfo> mine;
+
+        public static List<PetInfo> Mine
+        {
+            get
+            {
+                if (mine == null) Load();
+                return mine;
+            }
+        }
+
+        /// <summary>Reads the save again (a new scene may be another save).</summary>
+        public static void Load()
+        {
+            mine = new List<PetInfo>();
+            int n = Mathf.Clamp(RanchStore.GetInt("pets_count", 0), 0, Most);
+            for (int i = 0; i < n; i++)
+            {
+                var p = PetInfo.Read(RanchStore.GetText("pet_" + i, ""));
+                if (p == null) continue;
+                p.name = RanchStore.GetText($"pet_{i}_name", "");
+                if (p.name.Length == 0) p.name = PetKinds.NameFor(i * 7, p.male);
+                mine.Add(p);
+            }
+        }
+
+        static void Save()
+        {
+            RanchStore.SetInt("pets_count", mine.Count);
+            for (int i = 0; i < mine.Count; i++)
+            {
+                RanchStore.SetText("pet_" + i, mine[i].Key);
+                RanchStore.SetText($"pet_{i}_name", mine[i].name);
+            }
+            RanchStore.Flush();
+        }
+
+        public static bool Full => Mine.Count >= Most;
+
+        /// <summary>Pays the fee and brings the pet home. False when there is no room or not enough coins.</summary>
+        public static bool Adopt(PetInfo pet, string name)
+        {
+            if (Full || !RanchWallet.Spend(pet.Fee)) return false;
+            var p = pet.Copy();
+            p.name = Clean(name, p);
+            Mine.Add(p);
+            Save();
+            Changed?.Invoke();
+            return true;
+        }
+
+        public static void Rename(PetInfo pet, string name)
+        {
+            pet.name = Clean(name, pet);
+            Save();
+        }
+
+        /// <summary>The center finds this pet another family.</summary>
+        public static void Leave(PetInfo pet) { if (!Mine.Remove(pet)) return; Save(); Changed?.Invoke(); }
+
+        static string Clean(string name, PetInfo pet)
+        {
+            name = (name ?? "").Trim();
+            if (name.Length > 20) name = name.Substring(0, 20);
+            return name.Length > 0 ? name : PetKinds.NameFor(Mine.Count * 5 + pet.kind, pet.male);
+        }
+    }
+}
