@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1182): in active development.
+Status as of December 25, 2026 (through PR 1186): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -59,6 +59,8 @@ Work is still in progress.
 | A navy show coat from Ray's Clothing | A mer-horse in the hidden city under the sea |
 | ![On foot, with the camera behind you](docs/screenshots/on-foot-ranch.jpg) | ![Walking in at a shop door](docs/screenshots/on-foot-shop.jpg) |
 | On foot at the ranch, seen from behind | Walking in at a shop door |
+| ![A diver in the scuba set over a reef](docs/screenshots/scuba-diver.jpg) | ![The Sunken Ship on the sea bed](docs/screenshots/sunken-ship.jpg) |
+| Diving with the scuba set | The Sunken Ship |
 
 ## The game
 
@@ -533,7 +535,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 ### Progression
 - **Coins** are the everyday currency.
   - **XP** only counts your progress and raises your level, up to 50; it is never spent, and selling things pays coins only.
-  - **Gems** are rare: won at championships, mined in the gem mine, found now and then in caves and shells, and one a day for finishing every task.
+  - **Gems** are rare: won at championships, mined in the gem mine, found with the sea gems on the sea bed, found now and then in caves and shells, and one a day for finishing every task.
   - They buy the better items in each shop.
 - Some things open with level: the farm stand and the auto-care machine at level 3, and dearer horse breeds at levels 3, 6 and 10.
 - Long-term goals: restore the whole ranch, fill the barn with trained horses of every breed, win championships in every sport, discover every place on the map, and find the city under the sea.
@@ -973,7 +975,18 @@ Use those only for testing a branch.
   - Lakes, rivers, creeks and ponds are water too: you and your horse wade into them, slow down, and swim at the surface where they are deep, instead of walking across the top.
   - You walk or ride straight out over the sand; a bank that holds you sets you on top of it.
   - A thirsty horse standing in shallow water lowers its head and drinks.
-- **Scuba set** (sold at Mark's Equipment): Dive and Up buttons take a swimmer down to the sea bed.
+- **Deep sea diving** with the scuba set (400 coins at Mark's Equipment): Dive and Up buttons take a swimmer all the way down to the sea bed, more than 35 m deep in places.
+  - Your rider wears the set in the water: mask, regulator and hose, a yellow air tank on a harness with a weight belt, and fins.
+  - The fins swim you faster.
+  - Under the sea your rider folds the arms and swims with the fins, bubbles rise from the regulator, and you hear the breathing.
+  - Six dive sites wait off the shore, each under a striped buoy you can see from the water: Beach Reef, Harbor Bank, Driftwood Shelf, Gull Bank, Lighthouse Reef and The Deep.
+  - With the scuba set in your bag, the world map marks the dive sites with flags.
+  - Collect seaweed, sand dollars, sea glass, red coral and old gold coins from the sea bed.
+  - Sea gems are their own kinds, not the gem mine's: pearls, aquamarine, sea opals and, only in the deepest places, black pearls.
+  - Aquamarine, sea opals and black pearls also pay 1 or 2 gems each.
+  - Sell your finds to townsfolk like anything else you gather; the sites grow back after two game days.
+  - The sea city is not there for divers until you have found it through the Mossy Cave; before that, the sea over it is only dark, murky water.
+  - Once you have found it, you can dive straight down to it from the sea.
 - The rider sits down in the saddle, astride, and follows the horse's back, leaning with the pace.
 
 ### Care and chores
@@ -1099,6 +1112,7 @@ Use those only for testing a branch.
   - Beside a horse or riding, give it food or an elixir from the bag; eat or drink your own snacks; pick the show set to ride in.
 - **Gathering:** spots all around the world, each with a soft sparkle when you are near: firewood, wild herbs and mushrooms in the forests, wildflowers and field stones in the meadows around the ranch, around town and along the road between them, seashells on the beach, crystals at the caves and the gem mine (with a pickaxe, sometimes a gem),
   - and gem veins in the explorable caves.
+  - With the scuba set, the sea bed's dive sites have seaweed, shells, coral and sea gems (see Deep sea diving).
   - A hatchet doubles the firewood.
   - Spots grow back after two game days.
 
@@ -1310,6 +1324,12 @@ Use those only for testing a branch.
     - Your ranch and Wild Oaks always show their names, even among the squares round them, and a crowded name can sit a line further out.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
+  - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.
+    - Swim in through the break or the hole in her side and explore the cargo hold, the decks, the captain's cabin and the bow store.
+    - Collect coins and gems that go straight into your purse from treasure chests and loose piles.
+    - Salvage boards (for repairs), ship's brass, old china and silk to sell in town.
+    - The captain's chest holds the most, but it is locked: the ship's log in the cabin tells you where the key is.
+    - Everything but the key and the log comes back after two game days.
   - Once found, you can travel to each of them from the map, and you arrive on the sea bed beside it, facing it.
   - They show on the map once you have found the sea city.
   - Schools of small silvery fish circle over the city.
