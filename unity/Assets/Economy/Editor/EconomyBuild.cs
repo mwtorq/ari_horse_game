@@ -351,6 +351,14 @@ namespace Economy.EditorTools
                 foreach (var t in all)
                     if (t != null && t.name == "ShopSignBig" && t.gameObject.activeSelf && (t.position - at).sqrMagnitude < 8f * 8f + 30f) t.SetParent(old.transform, true);
                 shop.SetParent(old.transform, true);
+                // The barn is wider than the shop it replaces and has no door to shut: after hours its whole walk is closed (B1736).
+                foreach (var room in UnityEngine.Object.FindObjectsByType<World.ShopRoom>(FindObjectsSortMode.None))
+                {
+                    if (!room.name.StartsWith("ShopDoor " + shopName.Substring(5))) continue;
+                    room.width = spec.width;
+                    room.depth = spec.depth;
+                    if (room.shut != null) UnityEngine.Object.DestroyImmediate(room.shut);
+                }
 
                 var barn = Place(model, center, yaw, root, rootName);
                 foreach (var b in spec.boxes)

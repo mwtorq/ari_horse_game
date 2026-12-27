@@ -589,36 +589,39 @@ namespace Pets
 
         // ------------------------------------------------------------------ in the car, the truck and the trailer (B1744)
 
-        /// <summary>One line of places along a vehicle: they sit in it nose to tail, looking ahead.</summary>
+        /// <summary>A stretch of floor or seat in a vehicle, from its front to its back in the vehicle's own space. The seat backs lie
+        /// between the stretches, so nobody sits in one; a big dog's head may lean over the seat in front.</summary>
         class Lane
         {
-            public Transform on;
-            public float x, from, to, floor, roof, widest = 9f;
-            public Lane(Transform on, float x, float from, float to, float floor, float roof, float widest = 9f) { this.on = on; this.x = x; this.from = from; this.to = to; this.floor = floor; this.roof = roof; this.widest = widest; }
+            public readonly Transform on;
+            public readonly float x, from, floor, roof;
+            public readonly bool lean;
+            public float to;
+            public Lane(Transform on, float x, float from, float to, float floor, float roof, bool lean) { this.on = on; this.x = x; this.from = from; this.to = to; this.floor = floor; this.roof = roof; this.lean = lean; }
+            /// <summary>The room a pet takes up here, from its rump forward.</summary>
+            public float Need(Vector4 s) => s.x + (lean && s.w > 0.55f ? s.y * 0.58f : s.y) + 0.03f;
         }
 
         void Load(Vehicles.VehicleDrive v)
         {
             DropPouch();
             var lanes = new List<Lane>();
+            var on = v.transform;
             // Beside you, behind you and in the back. In the cabs the seats are at the window sills, 1.16 m up; a big dog
             // sits lower so its head stays under the roof.
             if (v.trailer != null || v.displayName == "truck")
             {
-                lanes.Add(new Lane(v.transform, 0.40f, 0.62f, -0.66f, 1.16f, 1.58f));
-                lanes.Add(new Lane(v.transform, -0.40f, -0.12f, -0.66f, 1.16f, 1.58f));
-                lanes.Add(new Lane(v.transform, 0.28f, -1.12f, -2.36f, 0.655f, 9f));
-                lanes.Add(new Lane(v.transform, -0.28f, -1.12f, -2.36f, 0.655f, 9f));
+                lanes.Add(new Lane(on, 0.40f, 0.75f, 0.16f, 1.16f, 1.57f, false));
+                for (int e = 1; e >= -1; e -= 2) lanes.Add(new Lane(on, 0.40f * e, -0.04f, -0.56f, 1.165f, 1.57f, true));
+                for (int e = 1; e >= -1; e -= 2) lanes.Add(new Lane(on, 0.28f * e, -1.12f, -2.36f, 0.655f, 9f, false));
                 if (v.trailer != null && !Trailer.HorseRig.HorsesIn)
-                {
-                    lanes.Add(new Lane(v.trailer.transform, 0.45f, -2.1f, -5.2f, 0.845f, 9f));
-                    lanes.Add(new Lane(v.trailer.transform, -0.45f, -2.1f, -5.2f, 0.845f, 9f));
-                }
+                    for (int e = 1; e >= -1; e -= 2) lanes.Add(new Lane(v.trailer.transform, 0.45f * e, -2.1f, -5.2f, 0.845f, 9f, false));
             }
             else
             {
-                lanes.Add(new Lane(v.transform, 0.42f, 0.62f, -2.08f, 1.165f, 1.56f));
-                lanes.Add(new Lane(v.transform, -0.42f, -0.12f, -2.08f, 1.165f, 1.56f));
+                lanes.Add(new Lane(on, 0.42f, 0.62f, -0.17f, 1.155f, 1.56f, false));
+                for (int e = 1; e >= -1; e -= 2) lanes.Add(new Lane(on, 0.42f * e, -0.34f, -1.03f, 1.17f, 1.56f, true));
+                for (int e = 1; e >= -1; e -= 2) lanes.Add(new Lane(on, 0.34f * e, -1.20f, -2.03f, 1.19f, 1.56f, true));
             }
             var order = new List<Mate>();
             foreach (var m in mates) if (m.pet != null && !m.leaving) order.Add(m);
@@ -626,13 +629,11 @@ namespace Pets
             foreach (var m in order)
             {
                 var s = Sit(m.info);
-                float need = s.x + s.y + 0.05f;
                 Lane l = null;
-                foreach (var q in lanes) if (q.from - q.to >= need) { l = q; break; }
+                foreach (var q in lanes) if (q.from - q.to >= q.Need(s)) { l = q; break; }
                 if (l == null) { m.at = At.Vehicle; m.pet.gameObject.SetActive(false); continue; }
-                float nose = l.from;
-                l.from -= need;
-                Hold(m, At.Vehicle, l.on, new Vector3(l.x, Mathf.Min(l.floor, l.roof - s.w), nose - s.y), "Sit", false);
+                Hold(m, At.Vehicle, l.on, new Vector3(l.x, Mathf.Min(l.floor, l.roof - s.w), l.to + s.x + 0.02f), "Sit", false);
+                l.to += l.Need(s);
             }
             ClearGlass(order.Count > 0 ? v.transform : null);
         }

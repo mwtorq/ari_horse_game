@@ -387,15 +387,25 @@ namespace Saves
         void DrawCrashLine(Rect safe)
         {
             if (crashSeen || Breadcrumb.LastCrash == null) return;
-            var r = new Rect(safe.x + safe.width * 0.04f, safe.yMax - safe.height * 0.13f, safe.width * 0.92f, safe.height * 0.11f);
+            string text = "Last time the game closed during: " + Breadcrumb.LastCrash + "   (tap to hide)";
+            float w = safe.width * 0.92f, pad = 10f;
+            float h = Mathf.Min(safe.height * 0.16f, small.CalcHeight(new GUIContent(text), w - pad * 2f) + pad);
+            var r = new Rect(safe.x + safe.width * 0.04f, safe.yMax - safe.height * 0.02f - h, w, h);
+            // The box and its words move together off the game's buttons (HudSpace), and the tap is read where they
+            // ended up. A see-through button here counted as something the words must keep off, so they moved up and
+            // left an empty dark box behind (B1750).
             var was = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.75f);
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
             GUI.color = new Color(1f, 0.85f, 0.4f);
-            Ranch.RanchHud.Label(new Rect(r.x + 10f, r.y, r.width - 20f, r.height),
-                "Last time the game closed during: " + Breadcrumb.LastCrash + "   (tap to hide)", small);
+            Ranch.RanchHud.Label(new Rect(r.x + pad, r.y, r.width - pad * 2f, r.height), text, small);
             GUI.color = was;
-            if (Ranch.RanchHud.Button(r, GUIContent.none, GUIStyle.none)) crashSeen = true;
+            var e = Event.current;
+            if (e.type != EventType.MouseDown || Ranch.RanchHud.Covered) return;
+            var at = HorseChapter.UiLook.HudSpace.Box(r);
+            if (!at.Contains(e.mousePosition) || HorseChapter.UiLook.HudSpace.Hidden(at)) return;
+            crashSeen = true;
+            e.Use();
         }
 
         void DrawNotice(Rect safe)

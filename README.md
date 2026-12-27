@@ -424,6 +424,7 @@ Each sport has a venue out in the countryside, with a host:
   - Iron lanterns with glass sides and pointed caps hang from the beams.
   - The Sports Center arena, home of the City Gallopers, has folding seats on three sides, a lit scoreboard, a ribbon board, championship banners and the team's crest in the center circle.
   - Its lobby has a wall of champions with trophies and framed shirts, a snack bar with stools and a popcorn machine, and a ticket desk, and its locker rooms have steel lockers, some standing open.
+  - Past seasons' banners hang by the lobby's front doors, and each locker room has the team crest, a coach's board with a play drawn on it and towels on hooks.
   - Its basketball court has painted keys, free-throw circles and three-point arcs, and its hoops have clear backboards in white frames, open orange rings with nets and padded stanchion bases.
   - Above the ribbon board its drum wall has cream pilasters between the bays, a white rail under the high windows, and championship banners in team colors with a gold star and fringe.
   - The Police Station front desk has a paneled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
@@ -1266,6 +1267,7 @@ Use those only for testing a branch.
   - The Pets row of the three-dot list opens the page of all your pets, where any of them can come along or go home.
 - **In the car and the truck (B1744):** pets that are out with you get in when you drive.
   - They sit beside you and behind you and look out of the windows, which turn clearer while they are in.
+  - The little ones take the seats and the big dogs sit behind them, never through a seat back.
   - In the truck, big dogs ride in the bed, and the empty horse trailer takes the ones that don't fit.
 - **In the saddle pouch (B1745):** a cat, or else your smallest dog, rides in a fleece-lined leather pouch strapped behind the saddle.
   - One cat comes out with you at a time.
@@ -1323,12 +1325,14 @@ Use those only for testing a branch.
   - Every shop screen shows **picture cards**: a picture of each thing with its name and price (tap it to read what it does), with Buy, Gems and Sell tabs.
   - Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   - A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
+  - After hours a shop's doors are shut, the OPEN sign by the door says CLOSED, and there is no Shop button.
+  - The City Horse Market keeps 8 AM to 8 PM: its shop by the gate, sale hall, barns and farrier's shed shut at night, while its bunkhouse still takes guests, and Rosa's and Juan's barns close at 8 PM too.
   - The same goes for the city's landmarks with opening hours, among them the museum, cinema, mall, bank, Pet Adoption Center, Market Hall (7 AM to 8 PM), Lantern District shops (10 AM to 10 PM) and Carousel (10 AM to 8 PM), and for Ridge Vineyard's farm shop, winery and cellar.
   - Walled and fenced grounds shut as a whole: after hours you can't walk in at the gate of the City Zoo, City Pool, City Stadium or City Wheel either.
-  - Open day and night: Union Station, the Bus Terminal, the hospital, police and fire stations, the hotels, the apartments, the parking garage, the barns where you board horses, and open-air places such as the lantern lane.
+  - Open day and night: Union Station, the Bus Terminal, the hospital, police and fire stations, the hotels, the apartments, the parking garage, the horse market's bunkhouse, and open-air places such as the lantern lane.
   - The city's walk-in landmarks keep hours too (the museum 9 AM to 5 PM, the bank 9 to 5, the cinema and concert halls until 11:30 PM, the Equestrian Center from 6 AM), and their every door is shut while they are closed.
   - Someone works every counter in the city's landmarks while they are open: the Ferris wheel's ticket booth, box offices, ticket windows at the station and the bus depot, the post office and bank windows, reception desks, cafe and snack bars, the market hall stalls and the mall's registers, the Old Town Tavern's bar, the hotel and office tower cafes and bars, the horse market's sale office, coffee counter and auctioneer, and the zoo's ticket booths, 125 clerks in 39 places, each on open floor behind or beside the counter and never inside it, and the station, hospital and police desks are staffed day and night.
-  - The station, bus terminal, hospital, police and fire stations, hotel, apartments, parking garage, plazas and the horse barns never close.
+  - The station, bus terminal, hospital, police and fire stations, hotel, apartments, parking garage and plazas never close.
   - Clerks dress for their job: uniforms at the police station, office clothes at the bank, hotel and halls, and a neat shirt or jacket at every shop and ticket window.
   - Shopkeepers arrive a quarter hour before their shop opens and leave a quarter hour after it closes, and anyone inside at closing time can still walk out.
   - Nobody is ever called away while you can see them: a show host who is still standing or walking off after their hours still counts as there, and only once they have gone out of sight does the show say they have gone home.
@@ -1761,6 +1765,7 @@ Use those only for testing a branch.
   - A panel with a scrolling list keeps its own buttons working all through a tap, even when the page has just changed size (B1473).
   - Every leather button takes the slice size that fits its own height, so short buttons keep their rounded ends.
   - That holds for the shortest buttons on a small phone too, such as the prices, tabs and Close in the shops, whose ends used to break into square stubs (B1605).
+  - After a crash, the note about it keeps its dark box right behind its words, sized to them, and both keep off the game's buttons (B1750).
 - **World map names stay clear (B1443):** a place's name never sits on another place's square or on another name, and a name with no room is in the list you get by tapping there.
   - The map screen has a solid page behind it, and the "Which place?" chooser has a solid box with its title on top (B1446).
   - The title sits on the page above the map (B1456), Close stays inside the screen, and no name hides under the red arrow that marks you.

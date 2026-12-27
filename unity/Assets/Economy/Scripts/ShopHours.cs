@@ -39,6 +39,7 @@ namespace Economy
             { "Sports Center Snacks", (6f, 22f) }, { "TV Tower Souvenirs", (9f, 22f) }, { "Station Newsstand", (6f, 22f) },
             { "Bus Terminal Coffee", (6f, 22f) }, { "Museum Gift Shop", (9f, 17f) }, { "Lobby Cafe", (7f, 20f) }, { "Lobby Bar", (11f, 23.5f) },
             { "Ridge Vineyard Farm Shop", (8f, 19f) },
+            { "City Horse Market", (8f, 20f) },         // its office by the gate: it stayed open all night (B1736; user, Dec 26)
         };
 
         // Everyone who keeps a shop (World/Data/props.json "shops", Dec 24, 2026): their PersonInfo.displayName.
@@ -49,11 +50,6 @@ namespace Economy
 
         /// <summary>True for a shopkeeper's name (PersonInfo.displayName, such as "Gary"): they keep For()'s hours.</summary>
         public static bool IsShopOwner(string name) => !string.IsNullOrEmpty(name) && Owners.Contains(name);
-
-        /// <summary>Shops that never lock their door: the horse barns (Rosa's, Juan's, the City Horse Market) board
-        /// horses and put riders up for the night, so their doors stay open even when their counters are shut.</summary>
-        public static bool DoorAlwaysOpen(string shop) =>
-            shop == "Rosa's Horse Sales" || shop == "Juan's Breeding Barn" || shop == "City Horse Market";
 
         /// <summary>
         /// Opening hours of the city's walk-in landmarks (B1070; user, Dec 24, 2026: "shops that are closed cannot be
@@ -104,18 +100,18 @@ namespace Economy
             { "LM_IceRink", ("City Ice Rink", 9f, 21f) },
             { "LM_CityPool", ("City Pool", 6f, 21f) },
             { "LM_CityHall", ("City Hall", 8f, 17f) },
+            { "LM_HorseMarket", ("City Horse Market", 8f, 20f) },              // its halls and barns, not the bunkhouse: ClosedDoors.Halls
             { "LM_ArenaHall", ("City Arena Stables", 6f, 22f) },
             { "LM_ParkPavilion", ("Central Park Pavilion", 7f, 21f) },
             { "LM_OldTownHall", ("Old Town Tavern", 11f, 23.5f) },
         };
 
-        /// <summary>Landmarks that stay open day and night on purpose: travel, lodging, emergency services, the horse market's
-        /// boarding barns, and open-air places with no business to shut. Every other landmark must be in Places
+        /// <summary>Landmarks that stay open day and night on purpose: travel, lodging, emergency services, and open-air places with no business to shut. Every other landmark must be in Places
         /// (Tools/world/closed_hours_check.py fails the build on one that is in neither list, B1736).</summary>
         public static readonly string[] NeverCloses =
         {
             "LmStation", "LmBusDepot", "LmPolice", "LmFire", "LmHospital", "LM_HotelTower", "LM_ApartmentTowers", "LM_ParkingGarage",
-            "LM_HorseMarket", "LM_CityArena", "LM_HorsePlaza", "LmMonument", "LmCanal", "LmBandshell",
+            "LM_CityArena", "LM_HorsePlaza", "LmMonument", "LmCanal", "LmBandshell",
         };
 
         /// <summary>True (with the title and hours) when the landmark with this model name keeps opening hours.</summary>

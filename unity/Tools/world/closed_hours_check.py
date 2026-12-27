@@ -21,12 +21,12 @@ def main():
     places = set(re.findall(r'\{ "(\w+)", \("', src))
     never = set(re.findall(r'"(\w+)"', src.split("NeverCloses =", 1)[1].split("};", 1)[0]))
     owners = set(re.findall(r'"(\w+)"', src.split("Owners =", 1)[1].split("};", 1)[0]))
-    open_doors = set(re.findall(r'shop == "([^"]+)"', src))
+    counters = set(re.findall(r'"([^"]+)", \(', src.split("Counters =", 1)[1].split("};", 1)[0]))
     landmarks = {p["m"] for p in props["props"] if p["m"].startswith(("Lm", "LM_"))}
     bad = [f"{m} has no opening hours (add it to Places or NeverCloses in ShopHours.cs)" for m in sorted(landmarks - places - never)]
     bad += [f"{m} is both in Places and in NeverCloses" for m in sorted(places & never)]
     bad += [f"{s['name']}'s keeper isn't in Owners, so the shop and the keeper keep different hours" for s in props["shops"]
-            if s["name"].split("'")[0] not in owners and s["name"] not in open_doors]
+            if s["name"].split("'")[0] not in owners and s["name"] not in counters]
     print(f"closed hours check: {len(landmarks)} landmarks and {len(props['shops'])} shops, {len(bad)} without hours")
     for b in bad:
         print("  FAIL", b)

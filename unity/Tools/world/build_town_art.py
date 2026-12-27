@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 SHOPS_ONLY = "--shops-only" in argv
+SIGNS_ONLY = "--signs-only" in argv          # only the sign sheet: after any change to "signs" in props.json (B1748)
 CAVES_ONLY = "--caves-only" in argv          # only the explorable caves (B524)
 MER_ONLY = "--mer-only" in argv              # only the mer-city models and their room boxes (B528)
 COUNTRY_ONLY = "--country-only" in argv  # only the country models of the bigger world (B688)
@@ -188,6 +189,8 @@ def sign_atlas(texts):
         atlas.paste(cell, (x0, y0))
     atlas = atlas.resize((cw * cols, 5120), Image.LANCZOS)   # the same squeeze as 40 rows in 4096
     atlas.save(os.path.join(TEX, "town_sign_diff.png"))
+    # what is painted in each cell, so sign_sheet_check.py can tell when the world's list has moved on (B1748)
+    json.dump(texts, open(os.path.join(DATA, "sign_sheet.json"), "w", encoding="utf-8"), indent=0, ensure_ascii=False)
 
 
 # Town road signs (B522): user, Dec 23: 'Signs indicating things like "horse crossing" in town'. Drawn here in the
@@ -6514,6 +6517,9 @@ def main():
         for name, fn in SEABED_MODELS:
             clear()
             export([fn()], name, smooth=False)
+        return
+    if SIGNS_ONLY:
+        sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
         return
     if COUNTRY_ONLY:
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])     # new places bring new name boards
