@@ -933,6 +933,8 @@ Use those only for testing a branch.
   - Finishing all of them pays a bonus, and the ranch then matches the "farm fifteen years ago" photo.
 - **Walk-in barn** with a center aisle and six stalls with plank partitions and hinged gates on posts.
   - Ride a horse into a free stall and get off to make it that horse's stall; it starts there in later games.
+  - Each stall's front has a brass name plate on a walnut board with the name of the horse that lives there (B1759).
+  - The plate changes by itself when a horse moves, is sold or gets a new name, shows a young foal under its mother, and reads the stall's number while nobody lives there.
   - Bedding, water buckets, lamps, hay bales, the hand pump and trough are inside.
 - **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind.
   - The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
@@ -944,6 +946,7 @@ Use those only for testing a branch.
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
   - Furnished and lived in, with room to move easily through its doors and halls.
 - **Day clock:** a game day lasts 48 real minutes, with the sun moving across the sky.
+  - The clock stands still while you look at the map or in your Bag, and your horses get no hungrier or thirstier meanwhile (B1761, B1762).
   - From 6 PM on, sleep in your bed to skip to morning.
   - From 9 PM on, a **Sleep** button shows anywhere on your ranch, on foot, riding or driving, so there is no walk back to the bedroom.
     - You wake beside your bed, and the horse, car or truck you had with you is put away for the night.
@@ -1287,6 +1290,7 @@ Use those only for testing a branch.
 - **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running.
   - A running jump pushes off the back leg and reaches down for the ground with the front one, and from standing you go up off both feet with your arms.
   - Your legs step straight ahead, each foot landing under its own hip, and a walk stays a walk up to a brisk pace before it turns into a run.
+  - You stand on top of the cobbles in every town square, boots in full view.
   - You jog and run like a real person, from recordings of real runners: leaning forward, arms driving back and forth, legs reaching out behind and a moment in the air at every step.
   - A press just before you land counts too, so you can jump again and again.
   - A jump, yours or the horse's, never carries you through a wall: only something low with nothing standing over it is jumped.
@@ -1750,6 +1754,7 @@ Use those only for testing a branch.
   - On an open page the arrow keys go from button to button and Enter presses, and the mouse wheel scrolls lists and zooms the map.
   - Xbox and PlayStation gamepads work for everything: the sticks move and look around, the buttons follow the caps on screen, and on a page the left stick moves the pointer.
   - Settings, on the title screen and the three-dot list, has full screen or a window, the picture size, four steps of detail, the frame limit, look speed and direction, and the whole list of keys.
+  - People and horses have soft, matte light on a PC, without the hard glints that a large screen shows (B1757).
   - Medium detail is the iPhone's picture; High and Ultra draw every pixel of the screen, with sharper and farther shadows and more detail at a distance.
   - *(New: it has been started in a Windows emulator, and still awaits its first check on a real PC.)*
 - **Game font (B700):** every label, menu, button and phone screen, and the lettering on shop, road and street signs, barn signs, the farm stand, notice posters and the town clock, uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters.
@@ -1761,6 +1766,7 @@ Use those only for testing a branch.
 - **Buttons stay out of the way (B709):** while riding, the buttons are a short cluster in the lower right (Get off, the slower and faster arrows side by side, Jump), the three-dot list is a compact panel, and the middle of the screen is always clear.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
+  - The horse stats and their Name and Hide buttons stay in one place and hide together while the three-dot list or any page is open (B1760).
 - **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.
   - The coins, gems and level at the top of the screen hide behind an open panel too, and the build fails if any screen draws over another screen's panel (B1519).
   - That holds for the Horses list, Training and the world map too, and the Menu button hides with the rest (B1441).

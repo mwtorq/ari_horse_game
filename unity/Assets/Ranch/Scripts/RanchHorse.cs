@@ -55,6 +55,8 @@ namespace Ranch
         public bool OnIce => grip < 1f;
 
         public HorseNeeds Needs { get; private set; }
+        /// <summary>For the HUD stills: the needs without a running game.</summary>
+        public void NeedsForStill() { if (Needs == null) Needs = GetComponent<HorseNeeds>(); }
 
         [Header("Wild horses")]
         [Tooltip("Born wild: lives in a herd until it trusts the player enough to be ridden.")]
@@ -841,7 +843,7 @@ namespace Ranch
             if (wild && Tamed && !AtRanch && Time.unscaledTime > looseSaveAt) SaveLooseSpot();
             if (Needs != null && Tamed)
             {
-                Needs.Tick(dt, Mathf.InverseLerp(0f, gaitSpeeds[gaitSpeeds.Length - 1], Speed));
+                if (!RanchClock.Held) Needs.Tick(dt, Mathf.InverseLerp(0f, gaitSpeeds[gaitSpeeds.Length - 1], Speed));
                 if (Gait > MaxGait) Gait = MaxGait;
             }
 

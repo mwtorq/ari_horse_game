@@ -1,0 +1,2 @@
+## backlog: Open
+| B1757 | On the PC, people and horses look plastic and shimmery | built, awaiting your check | User → coordinator | 2026-12-26 | User, 10:38 PM CST: "on PC, the person/horses look very plastic", "shimmery". The drawn highlight and rim light had hard edges and white color, which a PC's large sharp picture showed as flat gray patches that jumped as a body moved. On a PC people and horses now take a broad, faint highlight and a rim in their own color, and manes, tails and lashes have soft edges. | B1701, B1450 |

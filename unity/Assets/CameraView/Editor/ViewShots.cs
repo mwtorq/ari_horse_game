@@ -990,6 +990,20 @@ namespace CameraView.EditorTools
                 Still("walk", yard, toBarn, $"MH_{who}_Walk", 0.27f, new WalkFigure.Doing { speed = 1.4f }, true);
                 Still("run", yard, toBarn, $"MH_{who}_RunFast", 0.3f, new WalkFigure.Doing { speed = 7f }, true);
                 Still("jump", yard + Vector3.up * 0.6f, toBarn, $"MH_{who}_Run", 0.25f, new WalkFigure.Doing { speed = 3.4f, airborne = true, rise = 1.5f }, true);
+                // On the town square's cobbles (B1758), and as it was, standing on the ground under them.
+                var square = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).FirstOrDefault(t => t.name == "PlazaCobble" && (t.position - new Vector3(440f, t.position.y, 30f)).magnitude < 5f);
+                if (square == null) Debug.LogWarning("[View] on foot: no town square");
+                else
+                    foreach (bool solid in new[] { false, true })
+                    {
+                        var floors = square.GetComponentsInChildren<Collider>(true);
+                        foreach (var c in floors) c.enabled = solid;
+                        Physics.SyncTransforms();
+                        Vector3 at = square.position + new Vector3(-7f, 0.5f, -9f); Ground(ref at, 0f);
+                        Still(solid ? "square" : "square-sunk", at, -60f, $"MH_{who}_Idle", 0.2f, default, true);
+                        foreach (var c in floors) c.enabled = true;
+                        Physics.SyncTransforms();
+                    }
                 if (stalls.Length > 0)
                 {
                     Vector3 at = stalls[0].transform.position; Ground(ref at, 0f);

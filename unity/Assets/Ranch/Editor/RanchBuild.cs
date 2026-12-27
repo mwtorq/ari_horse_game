@@ -1119,6 +1119,31 @@ namespace Ranch.EditorTools
                 cam.transform.position = b.TransformPoint(new Vector3(0f, 1.9f, 7f));
                 cam.transform.LookAt(b.TransformPoint(new Vector3(0f, 1.4f, -6f)));
                 Render(cam, Path.Combine(dir, "ranch-barn-aisle.png"), 1280, 720);
+                // The name plates (B1759), with names made up for the picture: the aisle without and with them, then close.
+                if (ShotFilter.Any("ranch-stall-"))
+                {
+                    var plates = barnGo.GetComponentsInChildren<Ranch.RanchStallPlate>(true);
+                    foreach (var plate in plates) plate.gameObject.SetActive(false);
+                    cam.fieldOfView = 55f;
+                    cam.transform.position = b.TransformPoint(new Vector3(0.9f, 1.75f, 5.4f));
+                    cam.transform.LookAt(b.TransformPoint(new Vector3(-2.1f, 1.25f, 0.6f)));
+                    Render(cam, Path.Combine(dir, "ranch-stall-names-before.png"), 1280, 720);
+                    string[] names = { "Juniper", "Biscuit", null, "Midnight Thunder", "Clover", "Willow" };
+                    foreach (var plate in plates)
+                    {
+                        plate.gameObject.SetActive(true);
+                        string name = plate.number <= names.Length ? names[plate.number - 1] : null;
+                        plate.Show(name ?? "Stall " + plate.number, name == "Willow" ? "Pip" : null);
+                    }
+                    Render(cam, Path.Combine(dir, "ranch-stall-names.png"), 1280, 720);
+                    foreach (var plate in plates)
+                    {
+                        cam.fieldOfView = 40f;
+                        cam.transform.position = plate.transform.position + plate.transform.forward * 1.5f + plate.transform.right * 0.35f + Vector3.up * 0.3f;
+                        cam.transform.LookAt(plate.transform.position);
+                        Render(cam, Path.Combine(dir, $"ranch-stall-plate-{plate.number}.png"), 1280, 720);
+                    }
+                }
             }
             // The barn cats, each in its own coat (set here because screenshots never run Start).
             var catShots = UnityEngine.Object.FindObjectsByType<Ranch.RanchCat>(FindObjectsSortMode.None);

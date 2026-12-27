@@ -1848,7 +1848,7 @@ if TOWN_WALLS:
 # the round cobbled square with the fountain and the clock tower. The shops face Main Street from both sides with
 # sidewalks in front; homes face the cross street and two back lanes, and side streets close the grid. TOWN_STREETS
 # is read again by the ground paint below.
-put("PlazaCobble", C[0], C[1], col=0, y=base_y + 0.16)      # proud of the terrain, which wobbles a few cm
+put("PlazaCobble", C[0], C[1], col=2, y=base_y + 0.16)      # proud of the terrain, which wobbles a few cm; col=2, so feet stand on the cobbles (B1758)
 put("Fountain", C[0], C[1], col=2, y=base_y + 0.16)
 for k in range(8):                                   # street lamps around the square
     th = 2 * math.pi * (k + 0.5) / 8
@@ -2341,7 +2341,7 @@ for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
     up_ = 0.16 if centre_ == "square" else 0.0
     if centre_ == "square":
         # a cobbled square with a small fountain
-        put("PlazaCobble", V[0], V[1], s=[0.8, 1.0, 0.8], col=0, y=vy_ + 0.16)
+        put("PlazaCobble", V[0], V[1], s=[0.8, 1.0, 0.8], col=2, y=vy_ + 0.16)
         put("Fountain", V[0], V[1], s=0.6, col=2, y=vy_ + 0.16)
     elif centre_ == "green":
         # a village green: benches round a big shade tree, inside a low split-rail fence open toward the road
@@ -2526,7 +2526,7 @@ for along, back, turn in ((-21, 20, 0), (20, 26, 90)):
     put("MineShed", Mn[0] + m_pp[0] * back + m_al[0] * along, Mn[1] + m_pp[1] * back + m_al[1] * along,
         r=yaw_to(-m_pp[0], -m_pp[1]) + turn, col=1, y=m_y)
 for dist in (6.0, 12.0):
-    put("MineTrack", hf[0] - m_pp[0] * dist, hf[1] - m_pp[1] * dist, r=yaw_to(*m_pp) - 90.0, col=0, y=m_y + 0.02)
+    put("MineTrack", hf[0] - m_pp[0] * dist, hf[1] - m_pp[1] * dist, r=yaw_to(*m_pp) - 90.0, col=2, y=m_y + 0.02)
 for dist in (5.2, 9.4, 13.0):
     put("OreCart", hf[0] - m_pp[0] * dist, hf[1] - m_pp[1] * dist, r=yaw_to(*m_pp), col=1, y=m_y + 0.2)
 put("FarmSign", Mn[0] + m_pp[0] * 7 - m_al[0] * 8, Mn[1] + m_pp[1] * 7 - m_al[1] * 8, r=yaw_to(-m_pp[0], -m_pp[1]), col=1,
@@ -2642,7 +2642,7 @@ for k_ in range(8):
 for k_ in range(4):
     put("FlowerPot", Cp[0] + 8 * math.cos(math.pi / 2 * k_), Cp[1] + 8 * math.sin(math.pi / 2 * k_), col=1, y=c_y + 0.07)
 Ch = city_block_xz(*CITY_HALL)                                                # City Hall: clock tower on a cobbled plaza
-put("PlazaCobble", Ch[0], Ch[1], col=0, y=c_y + 0.16)
+put("PlazaCobble", Ch[0], Ch[1], col=2, y=c_y + 0.16)
 put("LM_CityHall", Ch[0], Ch[1] + 12, r=180, col=2, y=c_y + 0.26)  # the walk-in City Hall (PR 485) fronts the plaza
 put("ClockTower", Ch[0] + 24, Ch[1] - 22, r=180, col=1, y=c_y + 0.16)
 for ox_ in (-14.0, 14.0):
