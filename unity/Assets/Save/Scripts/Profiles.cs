@@ -33,6 +33,8 @@ namespace Saves
     [Serializable] public class FloatEntry { public string k; public float v; }
     [Serializable] public class IntEntry { public string k; public int v; }
 
+    [Serializable] public class TextEntry { public string k; public string v; }
+
     [Serializable]
     public class ProfileData
     {
@@ -42,6 +44,7 @@ namespace Saves
         public float playSeconds;
         public List<FloatEntry> floats = new List<FloatEntry>();
         public List<IntEntry> ints = new List<IntEntry>();
+        public List<TextEntry> texts = new List<TextEntry>();
     }
 
     /// <summary>
@@ -57,6 +60,7 @@ namespace Saves
         static ProfileIndex index;
         static readonly Dictionary<string, float> floats = new Dictionary<string, float>();
         static readonly Dictionary<string, int> ints = new Dictionary<string, int>();
+        static readonly Dictionary<string, string> texts = new Dictionary<string, string>();
         static bool dataDirty, indexDirty;
 
         public static ProfileInfo Active { get; private set; }
@@ -150,11 +154,13 @@ namespace Saves
             Active = p;
             floats.Clear();
             ints.Clear();
+            texts.Clear();
             var data = ReadJson<ProfileData>(DataPath(p.id));
             if (data != null)
             {
                 if (data.floats != null) foreach (var e in data.floats) if (e != null && e.k != null) floats[e.k] = e.v;
                 if (data.ints != null) foreach (var e in data.ints) if (e != null && e.k != null) ints[e.k] = e.v;
+                if (data.texts != null) foreach (var e in data.texts) if (e != null && e.k != null) texts[e.k] = e.v ?? "";
             }
             p.lastPlayedUtc = Now();
             if (index.lastId != p.id) index.lastId = p.id;
@@ -167,6 +173,7 @@ namespace Saves
         {
             floats.Clear();
             ints.Clear();
+            texts.Clear();
             Active.legacy = false;
             Active.playSeconds = 0f;
             Active.coins = Active.xp = 0;
@@ -216,7 +223,7 @@ namespace Saves
 
         // ------------------------------------------------------------------ values
 
-        public static bool Has(string key) => floats.ContainsKey(key) || ints.ContainsKey(key);
+        public static bool Has(string key) => floats.ContainsKey(key) || ints.ContainsKey(key) || texts.ContainsKey(key);
 
         public static float GetFloat(string key, float fallback)
         {
@@ -260,6 +267,18 @@ namespace Saves
             dataDirty = true;
         }
 
+        /// <summary>Text of any length (RanchStore.GetText).</summary>
+        public static string GetText(string key, string fallback) => texts.TryGetValue(key, out string v) ? v : fallback;
+
+        public static void SetText(string key, string value)
+        {
+            if (Frozen) return;
+            value = value ?? "";
+            if (texts.TryGetValue(key, out string old) && old == value) return;
+            texts[key] = value;
+            dataDirty = true;
+        }
+
         /// <summary>Writes whatever changed to disk.</summary>
         public static void Flush()
         {
@@ -269,6 +288,7 @@ namespace Saves
                 var data = new ProfileData { playerName = Active.playerName, farmName = Active.farmName, playSeconds = Active.playSeconds };
                 foreach (var kv in floats) data.floats.Add(new FloatEntry { k = kv.Key, v = kv.Value });
                 foreach (var kv in ints) data.ints.Add(new IntEntry { k = kv.Key, v = kv.Value });
+                foreach (var kv in texts) data.texts.Add(new TextEntry { k = kv.Key, v = kv.Value });
                 if (WriteJson(DataPath(Active.id), data)) dataDirty = false;
             }
             if (indexDirty && WriteJson(IndexPath, index)) indexDirty = false;

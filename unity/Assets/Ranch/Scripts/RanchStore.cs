@@ -19,10 +19,17 @@ namespace Ranch
         /// <summary>Write what is pending to disk now (on pause, after a milestone).</summary>
         public static Action Flush = () => PlayerPrefs.Save();
 
-        /// <summary>Short text (a horse's name), kept as whole numbers so it follows the active profile like
-        /// everything else here: the length, then one number per character.</summary>
+        /// <summary>Text of any length, kept whole under its own key (Profiles, or PlayerPrefs without it).</summary>
+        public static Func<string, string, string> GetString = (k, d) => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k, "") : d;
+        public static Action<string, string> SetString = (k, v) => PlayerPrefs.SetString(k, v);
+
+        /// <summary>Saved text, or fallback when there is none. Saves from before Dec 27, 2026 kept it as numbers, the length and
+        /// then one for each letter, and never more than 32 letters: whatever was longer came back cut off, so ribbons,
+        /// bought clothes and family records were lost (B1765, B1766). Those are still read until the text is written again.</summary>
         public static string GetText(string key, string fallback)
         {
+            string whole = GetString(key + "_text", null);
+            if (whole != null) return whole;
             int n = GetInt(key + "_len", -1);
             if (n < 0) return fallback;
             var chars = new char[Mathf.Min(n, 32)];
@@ -30,12 +37,7 @@ namespace Ranch
             return new string(chars);
         }
 
-        public static void SetText(string key, string value)
-        {
-            value = value ?? "";
-            if (value.Length > 32) value = value.Substring(0, 32);
-            SetInt(key + "_len", value.Length);
-            for (int i = 0; i < value.Length; i++) SetInt(key + "_c" + i, value[i]);
-        }
+        /// <summary>Keeps text of any length with the save.</summary>
+        public static void SetText(string key, string value) => SetString(key + "_text", value ?? "");
     }
 }

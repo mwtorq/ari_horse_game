@@ -50,6 +50,8 @@ namespace Saves
                 RanchStore.SetFloat = (k, v) => Profiles.SetFloat(k, v);
                 RanchStore.GetInt = (k, d) => Profiles.GetInt(k, d);
                 RanchStore.SetInt = (k, v) => Profiles.SetInt(k, v);
+                RanchStore.GetString = (k, d) => Profiles.GetText(k, d);
+                RanchStore.SetString = (k, v) => Profiles.SetText(k, v);
                 RanchStore.Flush = () => Profiles.Flush();
             }
             catch (System.Exception e)
