@@ -117,10 +117,8 @@ namespace Economy
             if (Time.time < saidUntil && !open)
             {
                 var r = new Rect(GameScreen.width * 0.1f, GameScreen.height * 0.24f, GameScreen.width * 0.8f, u * 2.4f);
-                GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                Ranch.RanchHud.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), said, note);
                 GUI.color = Color.white;
-                Ranch.RanchHud.Label(r, said, note);
+                Ranch.RanchHud.Notice(r, said, note);
             }
             if (!near) return;
             if (!open)

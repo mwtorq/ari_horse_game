@@ -1135,8 +1135,7 @@ namespace Theater
             if (Time.time < saidUntil && said.Length > 0 && !pageOpen && !signUp)
             {
                 var r = new Rect(GameScreen.width * 0.12f, GameScreen.height * 0.62f, GameScreen.width * 0.76f, f * 3.2f);
-                Box(r, new Color(0f, 0f, 0f, 0.6f));
-                RanchHud.Label(r, said, label);
+                RanchHud.Notice(r, said, label);
             }
         }
 

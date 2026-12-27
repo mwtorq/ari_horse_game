@@ -868,7 +868,7 @@ namespace Backlog
             float topEdge = GameScreen.height - safe.yMax;
             var left = new Rect(Slot(0).x, Slot(0).y, Slot(1).xMax - Slot(0).x, Slot(0).height);
             if (Time.time < saidUntil && said.Length > 0)          // the message banner keeps its place
-                cards.Add(new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.22f, GameScreen.width * 0.6f, Mathf.Max(12, Ranch.RanchHud.FontBase / 34) * 2.6f));
+                cards.Add(Ranch.RanchHud.NoticeRect(new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.22f, GameScreen.width * 0.6f, Mathf.Max(12, Ranch.RanchHud.FontBase / 34) * 2.6f), said, note ?? card));
             foreach (var h in byDistance)
             {
                 // By share of the view, not camera pixels: the camera's own size can differ from the game screen's.
@@ -953,10 +953,8 @@ namespace Backlog
             if (Time.time < saidUntil && said.Length > 0)
             {
                 var r = new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.22f, GameScreen.width * 0.6f, u * 2.6f);
-                GUI.color = new Color(0f, 0f, 0f, 0.55f);
-                Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                Ranch.RanchHud.Label(r, said, note);
+                Ranch.RanchHud.Notice(r, said, note);
             }
         }
 

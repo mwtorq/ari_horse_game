@@ -1788,6 +1788,8 @@ Use those only for testing a branch.
 - **Buttons stay out of the way (B709):** while riding, the buttons are a short cluster in the lower right (Get off, the slower and faster arrows side by side, Jump), the three-dot list is a compact panel, and the middle of the screen is always clear.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
+  - Two notices at the same moment, such as "Good morning!" and a dirty stall, sit one under the other and never on top of each other (B1784).
+  - Notices have no box, so they never look like buttons: their words are light with a dark edge over a dark view and dark with a light edge over a bright one, and change as the view behind them changes (B1785).
   - The horse stats and their Name and Hide buttons stay in one place and hide together while the three-dot list or any page is open (B1760).
   - Hide sits inside the stats panel, in its bottom right corner (B1764).
 - **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.

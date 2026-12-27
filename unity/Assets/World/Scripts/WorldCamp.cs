@@ -175,10 +175,8 @@ namespace World
                 // no tents in the city: the same place in the column says where a bed is instead (B1060); in a town, to ride on
                 string where = inTown && !StillCityHint && !InCity(Here()) ? "No camping in town: ride out a way" : "No camping in the city: find a hotel";
                 var r = WorldPanels.EveningButton(1, where, textStyle);
-                GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                Ranch.RanchHud.Label(r, where, textStyle);
+                Ranch.RanchHud.Notice(r, where, textStyle);
             }
             if (asking && !sleeping && !WorldPanels.AnyOpen)
             {
@@ -208,10 +206,8 @@ namespace World
             if (Time.time < noteUntil && note.Length > 0)
             {
                 var r = new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.18f, GameScreen.width * 0.7f, GameScreen.height * 0.12f);
-                GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                Ranch.RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), note, textStyle);
                 GUI.color = Color.white;
-                Ranch.RanchHud.Label(r, note, textStyle);
+                Ranch.RanchHud.Notice(r, note, textStyle);
             }
             GUI.color = Color.white;
         }

@@ -179,10 +179,8 @@ namespace Rider
             if (Time.time < noteUntil && note.Length > 0)
             {
                 var r = new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.3f, GameScreen.width * 0.7f, GameScreen.height * 0.16f);
-                GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                Ranch.RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), note, textStyle);
                 GUI.color = Color.white;
-                Ranch.RanchHud.Label(r, note, textStyle);
+                Ranch.RanchHud.Notice(r, note, textStyle);
             }
             GUI.color = Color.white;
         }

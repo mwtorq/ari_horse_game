@@ -383,10 +383,8 @@ namespace Summon
             if (Time.time >= noteUntil || note.Length == 0) return;
             label.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 28);
             var r = new Rect(GameScreen.width * 0.1f, GameScreen.height * 0.64f, GameScreen.width * 0.8f, GameScreen.height * 0.09f);
-            GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            Ranch.RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), note, label);
             GUI.color = Color.white;
-            Ranch.RanchHud.Label(r, note, label);
+            Ranch.RanchHud.Notice(r, note, label);
         }
     }
 }

@@ -16,7 +16,7 @@ namespace HorseChapter.UiLook
     public static class HudSpace
     {
         struct Placed { public Rect from, to; }
-        struct Words_ { public Rect at; public string text; }
+        struct Words_ { public Rect at; public string text; public bool notice; public Rect words; }
 
         static readonly List<Rect> buttons = new List<Rect>();
         // Open panels (B1424): a box behind words that takes 15% to 90% of the screen, such as Memory or the Bag.
@@ -26,10 +26,24 @@ namespace HorseChapter.UiLook
         // main HUD, depth 0, behind the Horses list at -12) is behind the panel whatever order IMGUI calls them in.
         static readonly List<int> depthsBuilding = new List<int>();
         static readonly List<Rect> building = new List<Rect>();
-        static readonly List<Placed> moved = new List<Placed>();
-        // Words already written this frame: later words keep off them too (text on text, B1233).
-        static readonly List<Words_> written = new List<Words_>();
-        static readonly List<(string text, Rect from, Rect to)> shifted = new List<(string, Rect, Rect)>();
+        // What one pass over the screens has placed so far. The layout pass keeps its own: on a phone Unity runs a screen
+        // that needs one (HudCost) right before that screen draws, in the middle of the drawing pass. That used to wipe
+        // the words the other screens had just drawn, so the stall notice landed on "Good morning!" (B1784).
+        class Placing
+        {
+            public readonly List<Placed> moved = new List<Placed>();
+            // Words already written this frame: later words keep off them too (text on text, B1233).
+            public readonly List<Words_> written = new List<Words_>();
+            public readonly List<(string text, Rect from, Rect to)> shifted = new List<(string, Rect, Rect)>();
+            public void Clear() { moved.Clear(); written.Clear(); shifted.Clear(); }
+        }
+        static readonly Placing drawing = new Placing(), laying = new Placing();
+        static Placing now = drawing;
+        static EventType drawingType = EventType.Ignore;
+        static int drawingFrame = -1;
+        static List<Placed> moved => now.moved;
+        static List<Words_> written => now.written;
+        static List<(string text, Rect from, Rect to)> shifted => now.shifted;
         static int frame = -1;
         static EventType lastType = EventType.Repaint;
 
@@ -75,13 +89,18 @@ namespace HorseChapter.UiLook
                 else if (panelsBuilding.Count > 0 || lastType == EventType.Repaint) { panels.Clear(); panels.AddRange(panelsBuilding); }
                 panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear();
                 if (type == EventType.Repaint) drawnHidden.Clear();
-                lastType = type; moved.Clear(); KeepWritten(); shifted.Clear();
+                lastType = type;
+                if (type == EventType.Layout) { now = laying; laying.Clear(); }
+                else
+                {
+                    now = drawing;
+                    if (type != drawingType || drawingFrame != Time.frameCount) { drawingType = type; drawingFrame = Time.frameCount; KeepWritten(); drawing.Clear(); }
+                }
             }
             if (!newFrame) return;
             frame = Time.frameCount;
             if (building.Count > 0) { buttons.Clear(); buttons.AddRange(building); }
             building.Clear();
-            moved.Clear(); KeepWritten(); shifted.Clear();
         }
 
         /// <summary>CI panel stills: the screen drawing now (0 in the game), and the screens that drew a panel. In the
@@ -92,10 +111,10 @@ namespace HorseChapter.UiLook
         static readonly List<int> drawersBuilding = new List<int>();
 
         /// <summary>Editor HUD stills: forget everything and start a frame drawn by hand.</summary>
-        public static void BeginStill() { PanelDrawers.Clear(); InList = 0; drawnHidden.Clear(); panels.Clear(); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); building.Clear(); moved.Clear(); KeepWritten(); shifted.Clear(); frame = Time.frameCount; }
+        public static void BeginStill() { PanelDrawers.Clear(); InList = 0; drawnHidden.Clear(); panels.Clear(); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); building.Clear(); ForgetPlaced(); frame = Time.frameCount; }
 
         /// <summary>Editor HUD stills: the buttons found by the first pass count for the second.</summary>
-        public static void NextPass() { panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); buttons.AddRange(building); building.Clear(); moved.Clear(); KeepWritten(); shifted.Clear(); }
+        public static void NextPass() { panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); buttons.AddRange(building); building.Clear(); ForgetPlaced(); }
 
         /// <summary>Lists open now (RanchHud.BeginScroll / EndScroll). Their rows are drawn in the list's own
         /// coordinates, so they are neither moved nor hidden by screen place (the theater horse list drew empty).</summary>
@@ -157,7 +176,8 @@ namespace HorseChapter.UiLook
 
         // The words of the last pass, for things drawn before this pass has written its own.
         static readonly List<Words_> lastWritten = new List<Words_>();
-        static void KeepWritten() { if (written.Count > 0) { lastWritten.Clear(); lastWritten.AddRange(written); } written.Clear(); }
+        static void KeepWritten() { if (written.Count > 0) { lastWritten.Clear(); lastWritten.AddRange(written); } }
+        static void ForgetPlaced() { KeepWritten(); drawing.Clear(); laying.Clear(); }
 
         /// <summary>True when a mark here (a pointer dot) would lie on a button or on words.</summary>
         public static bool Busy(Rect r)
@@ -235,6 +255,7 @@ namespace HorseChapter.UiLook
             {
                 if (w.text == text || !w.at.Overlaps(box)) continue;
                 Rect o = Rect.MinMaxRect(Mathf.Max(w.at.xMin, box.xMin), Mathf.Max(w.at.yMin, box.yMin), Mathf.Min(w.at.xMax, box.xMax), Mathf.Min(w.at.yMax, box.yMax));
+                if (w.notice && o.width > 2f && o.height > 2f) return true;          // a notice: nothing touches it
                 float least = Mathf.Min(w.at.width * w.at.height, box.width * box.height);
                 if (o.width * o.height > least * 0.2f && o.height > 3f) return true;
             }
@@ -459,6 +480,54 @@ namespace HorseChapter.UiLook
             if (to != r) shifted.Add((text, r, to));
             Write(now, text);
             return to;
+        }
+
+        /// <summary>The place for a notice (RanchHud.Notice): off every button, every word and every other
+        /// notice, so notices stack instead of covering each other (B1784). It keeps out of the middle of the screen
+        /// unless there is no other free place, since two notices on top of each other can't be read at all.</summary>
+        public static Rect Notice(Rect r, string text)
+        {
+            Roll();
+            if (!Plain) return r;
+            var at = r;
+            if (Movable(r) && (OnButton(r, out _) || OnWords(r, text)))
+            {
+                at = Search(r, r, null, null, false);
+                if (at == r) at = Search(r, r, null, null, true);
+                if (at != r) Moves++; else Note(text, r);
+            }
+            float gap = Mathf.Max(3f, r.height * 0.06f);
+            if (written.Count < 200) written.Add(new Words_ { at = new Rect(at.x - gap, at.y - gap, at.width + gap * 2f, at.height + gap * 2f), text = text, notice = true, words = at });
+            return at;
+        }
+
+        /// <summary>Where the notice whose words begin like this was placed in the pass just drawn, or null (the CI's check).</summary>
+        public static Rect? NoticeAt(string begins)
+        {
+            foreach (var w in drawing.written) if (w.notice && w.text.StartsWith(begins, System.StringComparison.Ordinal)) return w.words;
+            return null;
+        }
+
+        /// <summary>CI self-test: two notices for the same spot stack, also when the second one's screen runs its layout in
+        /// the middle of the drawing pass, as on a phone (B1784). Null when all is well.</summary>
+        public static string StackTest()
+        {
+            var keep = Event.current;
+            float w = GameScreen.width, h = GameScreen.height;
+            var one = new Rect(w * 0.2f, h * 0.2f, w * 0.6f, h * 0.07f);
+            var two = new Rect(w * 0.22f, h * 0.22f, w * 0.56f, h * 0.06f);
+            try
+            {
+                BeginStill();
+                Event.current = new Event { type = EventType.Repaint };
+                Rect a = Notice(one, "First notice");
+                Event.current = new Event { type = EventType.Layout };
+                Notice(two, "Second notice");
+                Event.current = new Event { type = EventType.Repaint };
+                Rect b = Notice(two, "Second notice");
+                return a.Overlaps(b) ? "the second notice was drawn on the first" : null;
+            }
+            finally { Event.current = keep; BeginStill(); }
         }
 
         static void Write(Rect at, string text) { if (written.Count < 200) written.Add(new Words_ { at = at, text = text }); }
