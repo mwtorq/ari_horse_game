@@ -160,7 +160,26 @@ namespace Backlog
             Show(t.englishBands, engBridle);
             Show(t.halter, bridle == "halter");
             Show(t.martingale, martingale && saddle != "none" && bridle != "halter");
+            MatchMartingale(t, engBridle);
             return english;
+        }
+
+        static Material brownMartingale;
+
+        /// <summary>The martingale's leather is the bridle's: black with the English one, brown with the Western one (B1788).</summary>
+        static void MatchMartingale(Tack t, bool black)
+        {
+            var r = t.martingale != null ? t.martingale.GetComponent<Renderer>() : null;
+            var bands = t.englishBands != null ? t.englishBands.GetComponent<Renderer>() : null;
+            if (r == null || bands == null) return;
+            var mats = r.sharedMaterials;
+            if (mats.Length == 0 || mats[0] == null) return;
+            if (mats[0].name.StartsWith("martingale_tack")) brownMartingale = mats[0];
+            var want = black ? bands.sharedMaterial : brownMartingale;
+            if (want == null || mats[0] == want) return;
+            mats[0] = want;
+            r.sharedMaterials = mats;
+            if (black) r.SetPropertyBlock(null, 0); else Creator.PlayerLook.TintLeather(t.horse, r, 0);
         }
 
         /// <summary>Puts the whole Western or English set on a horse at once. The character creator shows the pick this

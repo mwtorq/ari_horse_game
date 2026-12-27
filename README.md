@@ -872,7 +872,9 @@ Use those only for testing a branch.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
   - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.
   - A building more than about 700 yards away (500 on Cooler; tall ones farther) is drawn as the simple shape the Observation Tower already uses, and its rooms and furniture stay out of memory until you come nearer.
-  - Phones and tablets with 3 GB of memory leave out far small things too, and end their buildings at 650 m as before.
+  - Phones and tablets with 3 GB of memory leave out far small things too, and end their buildings at 650 m.
+  - On those, real buildings stand within about 220 yards (big landmarks up to 350), with simple shapes beyond, because the middle of the city held more buildings than a 9th-gen iPad has room for and closed the game at the Pet Adoption Center.
+  - When memory still runs short, real buildings give way to simple shapes closer in, down to 120 yards, and come back once there is room.
   - The Windows PC version keeps its own frame limit on its Settings page.
 - **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad).
   - On 3 GB devices only the land within about two thirds of a mile is drawn, and the game reads how much memory iOS still allows it and cuts texture size, shadows and render size in steps before iOS would close it.
@@ -1137,7 +1139,9 @@ Use those only for testing a branch.
   - The horse you last rode comes with you when you travel by the map.
 - **Your horse waits for you:** get off and it stands where you left it until you call it, lead it or ride it again.
   - Standing horses carry their heads straight.
-  - **Stable all** on the three-dot list sends every horse you own to its stall, and in the evening, horses loose near the barn take themselves in.
+  - **Stable all** on the three-dot list sends every horse you own to its stall.
+  - A horse you let out stays out: it never walks back into the barn on its own, for water or for the night, until you bring it in or go to bed.
+  - A horse you bring out of its stall waits a moment on the aisle for you, then walks out to the pasture.
   - **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
 - **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   - "Drive to..." lists every place you have found, nearest first, as full-size buttons you scroll with a finger (B1550).
@@ -1225,6 +1229,7 @@ Use those only for testing a branch.
   - At home, "Pack feed and water" on the three-dot list fills your bag with up to 4 scoops of grain, 8 hay flakes and 6 water jugs (twice what it takes to fill a horse from empty), and "Feed and water" feeds and waters your horse from the bag in the middle of a long ride.
 - **Tack per horse,** set in the tack room: saddle or bareback, and a running martingale that comes free with every saddle (on or off).
   - The martingale lies snug along the chest and belly, and its neck strap sits at the base of the neck.
+  - Its leather matches the bridle, black with English and brown with Western, and the reins run through its two rings.
   - **Western:** a saddle with a horn and wide fenders on a striped woven blanket, with a plain brown bridle.
   - **English:** a small, close-contact saddle with a shallow seat, knee rolls and metal irons on a quilted, piped saddle pad, with a black bridle, a flash noseband and front boots.
   - The English girth lies snug around the belly behind the elbows and stays under the saddle flaps at every gait.
@@ -1314,7 +1319,7 @@ Use those only for testing a branch.
 ### Rider
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
   - The only fixed buttons on foot are Menu, the three dots, Bag and Jump.
-- **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running.
+- **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running, with one finger running you and another on the button.
   - A running jump pushes off the back leg and reaches down for the ground with the front one, and from standing you go up off both feet with your arms.
   - Your legs step straight ahead, each foot landing under its own hip, and a walk stays a walk up to a brisk pace before it turns into a run.
   - You stand on top of the cobbles in every town square, boots in full view.

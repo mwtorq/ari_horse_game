@@ -101,6 +101,7 @@ namespace Ranch
             if (foot >= 0 && firstFoot > 0 && Time.realtimeSinceStartup - firstAt > 30f)
                 s += ", grew " + (foot - firstFoot) + " in " + Mathf.RoundToInt((Time.realtimeSinceStartup - firstAt) / 60f) + " min";
             if (RanchPlaceStream.LoadedCount > 0) s += ", places " + RanchPlaceStream.LoadedCount;
+            if (room < float.MaxValue) s += ", real within " + Mathf.RoundToInt(room);
             if (cleanups > 0) s += ", cleaned " + cleanups + "x";
             if (Shed > 0) s += ", shed " + Shed;
             if (routine > 0) s += ", warnings passed over " + routine;
@@ -225,9 +226,11 @@ namespace Ranch
             if (instance.things == null) instance.CollectThings();
             foreach (var th in instance.things)
             {
-                if (th.go == null || Flat(at, th.at) > PlaceNear) continue;
+                float d = th.go != null ? Flat(at, th.at) : float.MaxValue;
+                if (d > PlaceNear) continue;
                 if (!th.keep && !th.go.activeSelf) th.go.SetActive(true);
-                if (th.stream != null) th.stream.LoadNow();
+                // On 3 GB only what could stand at the arrival point itself: the area being left is still in memory (B1143).
+                if (th.stream != null && (!Tiny || d < NowReachSmall)) th.stream.LoadNow();
             }
             Physics.SyncTransforms();
         }
@@ -467,7 +470,7 @@ namespace Ranch
         // loaded but its shared model; a person far away is neither animated nor skinned.
         const float ThingSlack = 120f, PersonReach = 260f, PersonSlack = 60f;
         // Buildings stay out to what the camera sees on bigger devices; 650 m on a 3 GB one.
-        static float ThingReach => Tiny || Shed >= 2 ? 650f : 1450f;
+        static float ThingReach => Small || Shed >= 2 ? 650f : 1450f;
 
         // Heat (B1728: "iPhone still getting hot on 'cooler' mode"). At the City Horse Market a phone had 3,128 places
         // drawn in full, out to 1450 m: 963 street lamps, benches and barrels a few pixels high, and every shop and landmark
@@ -476,12 +479,48 @@ namespace Ranch
         const float FarFrom = 650f, FarFromLight = 450f;            // real buildings out to here (tall ones farther)
         const float SmallBy = 160f, SmallByLight = 110f;            // times a small thing's size
         const float ShapeBy = 250f;                                 // a simple shape is dropped past this times its size
+        // A 3 GB device (B1143: "teleport on ipad is crashing", at the Pet Adoption Center). Within 650 m of that door stand
+        // 327 MB of buildings, many held twice for their walls, and the iPad had 358 MB left when it arrived. So there the
+        // real ones end much nearer, and the simple shapes (11 MB for the whole world) stand in for the rest.
+        const float FarFromSmall = 200f, FarFromSmallLight = 170f;
+        const float NowReachSmall = 160f;                           // after a jump, loaded at once on a 3 GB device
+        const int LoadsSmall = 12;                                  // and no more than this many on their way at a time
+        static bool Small => checkSmall || Tiny;
+        static bool checkSmall;                                     // the build's stills of what a 3 GB device draws
+
+        // Whatever fills the memory, buildings give way before iOS closes the game (B1143): when little is left, real ones
+        // are kept only this near, and the distance grows back once there is room again.
+        const int RoomShort = 260, RoomPlenty = 450;
+        const float RoomLeast = 110f;
+        static float room = float.MaxValue;
+        float roomAt;
+
+        void KeepRoom(int free)
+        {
+            if (free < 0 || !(Tiny || Shed >= 2) || Time.unscaledTime < roomAt) return;
+            if (free < RoomShort && room > RoomLeast)
+            {
+                room = Mathf.Max(RoomLeast, Mathf.Min(room, 320f) * 0.7f);
+                roomAt = Time.unscaledTime + 3f;                    // time for what was let go to be freed
+                thingsAt = 0f;
+                freeSoon = true;
+                Debug.Log($"[Ranch] memory short (free {free} MB): real buildings within {room:0} m");
+            }
+            else if (free > RoomPlenty && room < float.MaxValue)
+            {
+                room = room > 500f ? float.MaxValue : room * 1.25f;
+                roomAt = Time.unscaledTime + 15f;
+            }
+        }
+
         static bool Light => checkLight ?? DeviceFit.HeatGuard.Lighter;
         static bool? checkLight;                                    // the build's stills pick it themselves
 
         static float ReachOf(Thing th)
         {
             float most = ThingReach;
+            if (th.stream != null) most = Mathf.Min(most, room);
+            if (th.model >= 0 && Small) return Mathf.Min(most, (Light ? FarFromSmallLight : FarFromSmall) * Mathf.Clamp(th.wide / 70f, 1f, 1.6f));
             if (th.model >= 0) return Mathf.Min(most, (Light ? FarFromLight : FarFrom) * Mathf.Clamp(th.wide / 70f, 1f, 2.2f));
             if (th.small) return Mathf.Clamp(th.seen * (Light ? SmallByLight : SmallBy), 60f, most);
             return most;
@@ -509,7 +548,6 @@ namespace Ranch
         {
             if (PcPlay.PcInput.On && checkLight == null) return null;
             var known = new System.Collections.Generic.Dictionary<Vector3Int, int>();
-            if (Tiny) return known;                                 // 3 GB: buildings already end at 650 m, and no memory for more
             shapes = Resources.Load<World.WorldFarPlaces>(World.WorldFarPlaces.Asset);
             var paint = Resources.Load<Shader>(World.WorldFarPlaces.Paint);
             if (shapes == null || paint == null) { Debug.LogWarning("[Ranch] no simple shapes for far buildings: the real ones are drawn"); return known; }
@@ -547,10 +585,11 @@ namespace Ranch
 
 #if UNITY_EDITOR
         /// <summary>The build's stills: small things and far buildings as a phone draws them from here, on Cooler or not.
-        /// Call after CheckBegin(true) and CheckStart.</summary>
-        public static void CheckFar(Vector3 start, bool light)
+        /// Call after CheckBegin(true) and CheckStart. small: as a 3 GB iPad draws them (B1143).</summary>
+        public static void CheckFar(Vector3 start, bool light, bool small = false)
         {
             checkLight = light;
+            checkSmall = small;
             int real = 0, simple = 0;
             for (int i = 0; i < checker.things.Length; i++)
             {
@@ -558,17 +597,18 @@ namespace Ranch
                 float d = Flat(start, th.at);
                 bool on = th.go.activeSelf && d < ReachOf(th);
                 if (!th.keep && th.go.activeSelf != on) th.go.SetActive(on);
-                bool shape = th.model >= 0 && !on && d < Mathf.Min(1450f, th.seen * ShapeBy);
+                bool shape = th.model >= 0 && !on && d < Mathf.Min(ThingReach, th.seen * ShapeBy);
                 checker.ShowShape(th, shape);
                 if (on) real++;
                 if (shape) simple++;
             }
-            Debug.Log($"[Ranch] far places check at {start.x:0},{start.z:0}{(light ? " (cooler)" : "")}: {real} real, {simple} as simple shapes");
+            Debug.Log($"[Ranch] far places check at {start.x:0},{start.z:0}{(light ? " (cooler)" : "")}{(small ? " (3 GB)" : "")}: {real} real, {simple} as simple shapes");
         }
 
         static void CheckFarEnd()
         {
             checkLight = null;
+            checkSmall = false;
             if (checker == null) return;
             if (checker.shapeRoot != null) DestroyImmediate(checker.shapeRoot.gameObject);
             if (checker.shapeMat != null) DestroyImmediate(checker.shapeMat);
@@ -647,6 +687,8 @@ namespace Ranch
             thingsNow = false;
             int off = 0;
             bool pending = false;
+            float at = Tiny ? NowReachSmall : NowReach;
+            int loadsLeft = Tiny ? LoadsSmall : int.MaxValue;
             if (shapes != null) Shader.SetGlobalFloat("_VistaNight", RanchClock.Instance != null ? 1f - RanchClock.Instance.Daylight : 0f);
             foreach (var th in things)
             {
@@ -662,8 +704,9 @@ namespace Ranch
                 // Its meshes come in with it and go out with it (B801): a place out of reach holds no mesh memory.
                 if (on && !ps.Loaded)
                 {
-                    if (d < 200f || (now && d < NowReach)) ps.LoadNow();
+                    if (d < (Tiny ? 120f : 200f) || (now && d < at)) ps.LoadNow();
                     else if (Freeing || freeSoon) pending = true;          // the area left behind goes first
+                    else if (loadsLeft-- <= 0) pending = true;             // a few at a time, so their loading never piles up
                     else { ps.Begin(); if (!ps.Poll()) pending = true; }
                 }
                 else if (!on && (ps.Loaded || ps.Loading)) { ps.Release(); letGo++; }
@@ -743,7 +786,9 @@ namespace Ranch
             checkAt = Time.unscaledTime + 1f;
             int free = AvailableMb();
             if (free >= 0 && free < lowestFree) lowestFree = free;
+            if (free >= 0 && free < 400) Saves.Breadcrumb.Again();         // running short: the crash line stays a second old at most
             Tidy();
+            KeepRoom(free);
             int want = Shed;
             if (free >= 0)
             {
