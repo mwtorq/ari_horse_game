@@ -40,6 +40,9 @@ jobs:
           HOST="$(find . -name AhcHeat.mm | head -1)"
           [ -n "$HOST" ]
           cat "$GITHUB_WORKSPACE/AhcWindow.mm" >> "$HOST"
+          # iPadOS 27 ignores the old full-screen-only setting and treats the game as a normal window.
+          [ "$(/usr/libexec/PlistBuddy -c 'Print :UIRequiresFullScreen' Info.plist)" = "true" ]
+          /usr/libexec/PlistBuddy -c 'Add :UIRequiresFullScreenIgnoredStartingWithVersion string 27' Info.plist
           xcodebuild -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
             -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/ranch.xcarchive" \
             -derivedDataPath "$RUNNER_TEMP/dd" -quiet \
@@ -50,7 +53,7 @@ jobs:
           APP="$(find "$RUNNER_TEMP/ranch.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)"
           if [ -z "$APP" ]; then echo "No .app in archive" >&2; exit 1; fi
           P="$APP/Info.plist"; B=/usr/libexec/PlistBuddy
-          for k in CFBundleIdentifier CFBundleVersion DTXcode DTSDKName MinimumOSVersion UIRequiresFullScreen; do
+          for k in CFBundleIdentifier CFBundleVersion DTXcode DTSDKName MinimumOSVersion UIRequiresFullScreen UIRequiresFullScreenIgnoredStartingWithVersion; do
             echo "CHECK $k: $($B -c "Print :$k" "$P" 2>/dev/null || echo missing)"
           done
           $B -c 'Print :UIApplicationSceneManifest' "$P"
