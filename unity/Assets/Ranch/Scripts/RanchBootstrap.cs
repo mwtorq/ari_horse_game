@@ -47,6 +47,7 @@ namespace Ranch
             if (PcPlay.PcInput.On) { PcPlay.PcGraphics.Apply(); return; }        // a PC has its own settings (B1701)
             Application.targetFrameRate = DeviceFit.HeatGuard.Mode == 1 ? 30 : 60;      // DeviceFit.HeatGuard takes it from here (B1728)
             QualitySettings.vSyncCount = 0;
+            DeviceFit.HeatGuard.Restore();           // full sizes first, so the fit below starts from them
             FitRendering();
             if (TinyMemory) { FitTiny(); FitWorldGrass(); }
         }

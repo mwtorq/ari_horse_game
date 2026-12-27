@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -33,7 +34,7 @@ namespace DeviceFit
         const string ModeKey = "frames_mode_v1";
         static int mode = -1;
 
-        /// <summary>0 Auto, 1 Cooler (always 30 pictures a second), 2 Smooth (60 until the device is truly hot).</summary>
+        /// <summary>0 Auto, 1 Cooler (always 30 pictures a second and a lighter picture), 2 Smooth (60 until the device is truly hot).</summary>
         public static int Mode
         {
             get { if (mode < 0) mode = Mathf.Clamp(PlayerPrefs.GetInt(ModeKey, 0), 0, Modes.Length - 1); return mode; }
@@ -60,6 +61,13 @@ namespace DeviceFit
 
         /// <summary>The share of the usual shadow distance at a heat.</summary>
         public static float ShadowFor(int heat) => heat >= 3 ? 0.4f : heat == 2 ? 0.65f : 1f;
+
+        /// <summary>The picture is drawn lighter: the player chose Cooler, or the device is hot. Far buildings turn into
+        /// simple shapes sooner (Ranch.RanchMemory), edges are smoothed the cheap way, and the size and shadows below apply.</summary>
+        public static bool Lighter => Mode == 1 || Heat >= 2;
+
+        /// <summary>The step for the picture: Cooler is never above the hot one's.</summary>
+        static int Step => Mode == 1 ? Mathf.Max(2, Heat) : Heat;
 
         // ------------------------------------------------------------------ running
 
@@ -153,7 +161,8 @@ namespace DeviceFit
         {
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (urp == null) return;
-            float size = SizeFor(Heat);
+            FitEdges(urp);
+            float size = SizeFor(Step);
             if (Mathf.Abs(size - sizeNow) > 0.001f)
             {
                 urp.renderScale = Mathf.Clamp(urp.renderScale * size / sizeNow, 0.4f, 1f);
@@ -161,8 +170,59 @@ namespace DeviceFit
             }
             if (Ranch.RanchMemory.Shed >= 2) return;
             if (shadowFull < 0f) shadowFull = urp.shadowDistance;
-            float shadow = shadowFull * ShadowFor(Heat);
+            float shadow = shadowFull * ShadowFor(Step);
             if (Mathf.Abs(urp.shadowDistance - shadow) > 0.1f) urp.shadowDistance = shadow;
+        }
+
+        /// <summary>Puts the full picture back before the start-up fit of a freshly loaded world (Ranch.RanchBootstrap), which
+        /// sets the size and samples itself. The next look applies the heat's share to what it chose.</summary>
+        public static void Restore()
+        {
+            var g = instance;
+            var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (g == null || urp == null) return;
+            if (g.sizeNow < 1f) urp.renderScale = Mathf.Clamp(urp.renderScale / g.sizeNow, 0.4f, 1f);
+            if (g.shadowFull >= 0f && Ranch.RanchMemory.Shed < 2) urp.shadowDistance = g.shadowFull;
+            if (g.samplesFull > 0 && Ranch.RanchMemory.Shed < 2) urp.msaaSampleCount = g.samplesFull;
+            g.sizeNow = 1f; g.shadowFull = -1f; g.samplesFull = 0; g.edgeCam = null; g.nextLook = 0f;
+        }
+
+        // Edges were smoothed twice at full quality, four samples a pixel and then SMAA. Lighter: two samples and FXAA.
+        int samplesFull;
+        Camera edgeCam;
+        AntialiasingMode edgesFull;
+
+        void FitEdges(UniversalRenderPipelineAsset urp)
+        {
+            bool light = Lighter;
+            if (Ranch.RanchMemory.Shed < 2)
+            {
+                if (samplesFull == 0) samplesFull = Mathf.Max(1, urp.msaaSampleCount);
+                int samples = light ? Mathf.Min(2, samplesFull) : samplesFull;
+                if (urp.msaaSampleCount != samples) urp.msaaSampleCount = samples;
+            }
+            var cam = Camera.main;
+            if (cam == null) return;
+            var data = cam.GetUniversalAdditionalCameraData();
+            if (data == null) return;
+            if (cam != edgeCam) { edgeCam = cam; edgesFull = data.antialiasing; }
+            var edges = light && edgesFull != AntialiasingMode.None ? AntialiasingMode.FastApproximateAntialiasing : edgesFull;
+            if (data.antialiasing != edges) data.antialiasing = edges;
+        }
+
+        // What a picture is made of, for the Memory page: Unity's own counters.
+        static ProfilerRecorder draws, triangles;
+
+        static string Work()
+        {
+            try
+            {
+                if (!draws.Valid) draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
+                if (!triangles.Valid) triangles = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+                long d = draws.LastValue, t = triangles.LastValue;
+                return d > 0 && t > 0 ? $", {d} draws and {t / 1000} thousand triangles a picture" : "";
+            }
+            catch (Exception) { return ""; }
         }
 
         static bool failed;
@@ -196,7 +256,7 @@ namespace DeviceFit
             string feels = Reading < 0 ? "not readable on this device" : Words[Reading];
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             return $"{feels}{(lowPower ? ", Low Power Mode" : "")}; {shownFps:0} of {Application.targetFrameRate} frames a second, " +
-                   $"picture size {(urp != null ? urp.renderScale * 100f : 100f):0}%";
+                   $"picture size {(urp != null ? urp.renderScale * 100f : 100f):0}%" + Work();
         }
     }
 }
