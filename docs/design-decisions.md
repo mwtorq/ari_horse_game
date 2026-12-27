@@ -661,6 +661,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 2:24 PM:** "All indoor locations in city": the "No camping in the city: find a hotel" message never shows while you are inside a city building (B1722).
 - **Dec 26, 10:54 PM (B1760):** "When horse stats are shown, Name and Hide buttons also need hidden when something overlays horse stats";
   "Stats are also moved in this screen shot when overlay": the stats, Name and Hide are one piece that hides while the three-dot list or a page is open and never moves.
+- **Dec 27, 9:55 AM:** leather cards are only for buttons; notices are not buttons, so they have no box, and their words change to stay readable over whatever is behind them: "Make them visible depending on what it is over" (B1785).
+- ~~**Dec 27, 9:53 AM:** every notice sits on the same soft leather card as the buttons: "Leather is good", "Leather card".~~ Replaced on Dec 27, 9:55 AM (B1785).
+- **Dec 27, 9:51 AM:** two notices never draw on top of each other; they line up one after another (B1784).
 
 ## 9. Horse care and needs
 
