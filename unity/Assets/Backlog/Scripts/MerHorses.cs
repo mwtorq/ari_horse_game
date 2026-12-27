@@ -262,6 +262,8 @@ namespace Backlog
             return h;
         }
 
+        const float HornLean = 44f;          // degrees from the forehead's outward direction toward the poll
+
         /// <summary>Swaps the tail hair for a fluke and adds the horn. Works in the editor too (CI stills).</summary>
         public static void Dress(RanchHorse h, Color fin)
         {
@@ -290,7 +292,7 @@ namespace Backlog
             }
             var bones = coat.bones;
             var binds = coat.sharedMesh.bindposes;
-            int head = -1, neck = -1, dock = -1, dock2 = -1, hair = -1;
+            int head = -1, nose = -1, neck = -1, dock = -1, dock2 = -1, hair = -1;
             for (int i = 0; i < bones.Length && i < binds.Length; i++)
             {
                 if (bones[i] == null) continue;
@@ -298,6 +300,7 @@ namespace Backlog
                 // Akhal-Teke rig, or the Paint rig the Arabian is built on since Dec 22, 2026 (B481). The Paint rig
                 // has no neck bone at the Akhal one's spot, so its size comes from the horse's scale.
                 if (n.StartsWith("DEF-head") || n.StartsWith("BN_Head_00")) head = i;
+                else if (n.StartsWith("BN_Head_01")) nose = i;
                 else if (n.StartsWith("DEF-neck_05")) neck = i;
                 else if (n.StartsWith("DEF-tail_06") || n.StartsWith("BN_Tail_00")) dock = i;   // the tail root, at the croup (Dec 23)
                 else if (n.StartsWith("BN_Tail_02")) dock2 = i;
@@ -324,6 +327,21 @@ namespace Backlog
             // Horn: a pearly spiral, rising from the forehead and leaning forward. Ivory with a soft glow and a deep
             // groove (Dec 25): the brighter white one read as a flat cone in the stills.
             Vector3 axis = (up * Mathf.Cos(35f * Mathf.Deg2Rad) + fwd * Mathf.Sin(35f * Mathf.Deg2Rad)).normalized;
+            // The model's bind pose has the head tucked down to graze, so a horn set upright there leaned far back
+            // once the horse lifted its head (user, Dec 26: "Merhorse horns lean back instead of up"; B1753). It is
+            // set from the face instead: between the forehead's outward direction and the line from nose to poll,
+            // which stands near upright, a little forward, at the head carriage of standing, trotting and galloping.
+            if (nose >= 0)
+            {
+                Vector3 face = (Vector3)BindWorld(nose).GetColumn(3) - headP;      // from the poll down the face
+                face -= h.transform.right * Vector3.Dot(face, h.transform.right);
+                if (face.sqrMagnitude > 1e-6f)
+                {
+                    face.Normalize();
+                    Vector3 brow = Vector3.Cross(face, h.transform.right);         // out of the forehead
+                    axis = (brow * Mathf.Cos(HornLean * Mathf.Deg2Rad) - face * Mathf.Sin(HornLean * Mathf.Deg2Rad)).normalized;
+                }
+            }
             Vector3 hornAt = headP + fwd * (0.07f * k) + up * (0.075f * k) - axis * (0.025f * k);
             var horn = Part("MerHorn", HornMesh(0.40f * k, 0.040f * k), Mat(baseMat, null, new Color(0.93f, 0.88f, 0.78f), 0.62f, 0.28f));
             Fix(horn, bones[head], headW, Matrix4x4.TRS(hornAt, Quaternion.FromToRotation(Vector3.up, axis), Vector3.one));

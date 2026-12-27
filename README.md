@@ -1054,6 +1054,7 @@ Use those only for testing a branch.
   - it beats slowly up and down while they stand and faster as they walk or swim.
   - Their manes drift and ripple in the sea current.
   - Their horn is ivory with a deep spiral groove, and their fluke is broad, wider than the horse.
+  - The horn stands up from the forehead, tipped a little forward, however the mer-horse carries its head.
   - The fluke grows out of the croup in the color of the skin and turns into its fin color toward the blades, which glow softly.
   - Its fan arches down behind the horse, so its rays and two lobes show from behind and from the side.
   - Its blades are a pleated fan of fin rays with thin, see-through skin between them, in two lobes with a scalloped edge, and they arch over so the whole fan shows from behind.
