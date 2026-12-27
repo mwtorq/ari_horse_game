@@ -816,7 +816,8 @@ They take the place of TestFlight, which Apple doesn't allow for testers under 1
   - Firebase then emails the project's owner the device ID, with no computer needed.
   - The owner adds the ID under Devices in the Apple developer account.
   - The device can install from the next build on.
-- **Firebase:** a project with an Apple app for `com.timberwilde.ahorsechapter`, App Distribution started, and a tester group with the alias `testers`.
+- **Firebase:** a project with an Apple app for `com.timberwilde.ahorsechapter`, App Distribution started, and at least one tester group; every group gets each build.
+  - An invite link from Firebase, as a QR code, lets a tester join from the iPhone or iPad itself.
   - A service account with the Firebase App Distribution Admin role, and its JSON key.
 - **Apple:** a team API key with the Admin role from App Store Connect.
 - **Repository secrets:** `APP_STORE_CONNECT_API_KEY` (the text of the `.p8` file), `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APPLE_TEAM_ID`, `FIREBASE_IOS_APP_ID` and `FIREBASE_SERVICE_ACCOUNT_JSON`.
