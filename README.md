@@ -1431,6 +1431,8 @@ Use those only for testing a branch.
   - Red and white flags mark the start and the finish, red on your right.
 - **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed.
   - Up to three **townsfolk race the lap with you** on their own horses: they start beside you, gallop the whole track in their own lanes and move over rather than run into you, and the order over the line decides the ribbons.
+  - Each rival horse wears a small name tag with its own name and its rider's.
+  - Very rarely (about 3 times in 100 for a rival whose horse has its breed and coat), a rival rides a horse you sold at least 9 game days ago, and the tag shows the name you gave it.
     - The quickest of them laps about as fast as your own best; in a championship they are its entered riders, riding for their posted times.
   - The lap runs either way around the track, and each barrel round has a new cloverleaf pattern of the same total length, so times stay fair.
   - A barrel you hit falls over and adds **5 seconds** to your time, shown on screen.

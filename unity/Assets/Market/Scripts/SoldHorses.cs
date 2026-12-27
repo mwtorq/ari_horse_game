@@ -13,7 +13,8 @@ namespace Market
     /// kind and stats. Backlog.HorseDealer asks <see cref="Returning"/> when it makes a seller's stock, and now and
     /// then one of them stands for sale there under its old name. Bought back, it is the same horse again.
     /// Travelers.TravelerRoads asks <see cref="OnTheRoad"/> when a traveler rides out: now and then they ride it,
-    /// and say its name when you talk.
+    /// and say its name when you talk. Travelers.RaceRivals asks <see cref="InTheShow"/> for each rival in a race:
+    /// now and then one rides it, and its name is on the horse's name tag.
     /// </summary>
     public static class SoldHorses
     {
@@ -109,11 +110,22 @@ namespace Market
         /// <see cref="AwayDays"/> days ago, of the breed and with a coat the traveler's horse has. coat is its
         /// place in coatNames.
         /// </summary>
-        public static Record OnTheRoad(int today, string breed, string[] coatNames, out int coat)
+        public static Record OnTheRoad(int today, string breed, string[] coatNames, out int coat) =>
+            Met(today, breed, coatNames, RoadChance, out coat);
+
+        /// <summary>The chance that a rival in a race rides one of your old horses, when their horse is of its breed.</summary>
+        public const float ShowChance = 0.03f;
+
+        /// <summary>The old horse of yours that a rival rides in this race, or null (nearly always). Its name is on
+        /// the rival horse's name tag (Travelers.RaceRivals).</summary>
+        public static Record InTheShow(int today, string breed, string[] coatNames, out int coat) =>
+            Met(today, breed, coatNames, ShowChance, out coat);
+
+        static Record Met(int today, string breed, string[] coatNames, float chance, out int coat)
         {
             coat = 0;
             int n = Count;
-            if (n <= 0 || string.IsNullOrEmpty(breed) || coatNames == null || Random.value >= RoadChance) return null;
+            if (n <= 0 || string.IsNullOrEmpty(breed) || coatNames == null || Random.value >= chance) return null;
             var can = new List<Record>();
             var coats = new List<int>();
             for (int id = 1; id <= n; id++)
