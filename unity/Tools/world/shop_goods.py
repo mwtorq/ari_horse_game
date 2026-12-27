@@ -18,6 +18,7 @@ A, G = 2048, 12                       # atlas size and cells per side
 CELL = A // G                         # px per cell
 MAT = "pg_goods"
 STATS = {}
+BRIDLE_BUST = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bridle_bust.json")))
 # Triangle budget (iPad 9th gen, 3 GB, B233): Poly Haven goods get this share of their listed budget, turned shapes
 # drawn here this share of their sides, so a shop's goods stay near 20-30k triangles.
 TRI_SCALE, SIDE_SCALE = 0.2, 0.42
@@ -983,22 +984,17 @@ class Goods:
         self.saddle(x, y, z + 0.9, rz)
 
     def bridle(self, x, y, z, face, leather="leather"):
-        """A bridle hung on a peg: crown, cheeks, browband, noseband, bit and looped reins, flat toward `face`."""
-        d = Vector((math.cos(face), math.sin(face), 0))
-        side = Vector((-d.y, d.x, 0))
-        o = Vector((x, y, z))
-        self.lathe(o + d * 0.0, [(0.02, 0), (0.02, 0.09)], "rack_wood", sides=6)       # peg is short; drawn as a stub
-        P = lambda a, dz, out=0.06: o + side * a + d * out + Vector((0, 0, dz))
-        self.tube([P(-0.07, -0.03), P(0, 0.05), P(0.07, -0.03)], 0.01, leather)
-        for s in (-1, 1):
-            self.tube([P(s * 0.072, -0.03), P(s * 0.07, -0.2, 0.07), P(s * 0.06, -0.36, 0.08)], 0.009, leather)
-        self.tube([P(-0.07, -0.07, 0.075), P(0, -0.085, 0.09), P(0.07, -0.07, 0.075)], 0.008, "paint_white")
-        self.tube([P(-0.065, -0.3, 0.08), P(0, -0.33, 0.13), P(0.065, -0.3, 0.08)], 0.009, leather)
-        self.tube([P(-0.07, -0.39, 0.085), P(0.07, -0.39, 0.085)], 0.006, "steel")
-        for s in (-1, 1):
-            self.tube([P(s * 0.07, -0.36, 0.085), P(s * 0.09, -0.39, 0.085), P(s * 0.07, -0.42, 0.085), P(s * 0.05, -0.39, 0.085),
-                       P(s * 0.07, -0.36, 0.085)], 0.004, "steel", sides=4)
-        self.tube([P(-0.07, -0.4, 0.09), P(-0.06, -0.72, 0.1), P(0, -0.86, 0.1), P(0.06, -0.72, 0.1), P(0.07, -0.4, 0.09)], 0.008, leather)
+        """A horse's head on a wall board wearing a bridle, its reins laid up over the neck (build_bridle_bust.py). The
+        bare bridles that hung here before, a narrow headstall over a long loop of reins, read as rude (B1727)."""
+        out = Vector((math.cos(face), math.sin(face), 0)); across = Vector((out.y, -out.x, 0))
+        o = Vector((x, y, z - 0.2))
+        self.box(o + out * 0.015, (0.03, 0.36, 0.6), face, "rack_wood")
+        for part, cell in (("head", "felt_white"), ("eye", "felt_black"), ("bridle", leather), ("bit", "steel")):
+            v = BRIDLE_BUST[part]["v"]; pts = [Vector(v[i:i + 3]) for i in range(0, len(v), 3)]
+            vs = [self.bm.verts.new(o + across * p.x + out * (p.y + 0.03) + Vector((0, 0, p.z))) for p in pts]
+            t = BRIDLE_BUST[part]["t"]
+            for i in range(0, len(t), 3):
+                self._face([vs[k] for k in t[i:i + 3]], cell, [(0.5 + pts[k].y * 0.9, 0.5 + pts[k].z * 0.9) for k in t[i:i + 3]], True)
 
     def blanket(self, x, y, z, along, cell, w=0.75, hang=0.5):
         """A folded blanket or saddle pad draped over a bar running along `along` (an angle)."""
