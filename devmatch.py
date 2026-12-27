@@ -20,3 +20,7 @@ if st == 200:
         if b.get((rel.get("bundleId", {}).get("data") or {}).get("id")) == g["WANT"]:
             print("profile:", p["attributes"]["profileType"], p["attributes"]["profileState"], "devices", len(rel.get("devices", {}).get("data") or []))
 else: print("profiles", st)
+app = os.environ["FIREBASE_APP"].strip(); B = "https://firebaseappdistribution.googleapis.com/v1/"
+ts = s.get(B + f"projects/{n}/testers?pageSize=1000").json().get("testers", [])
+for i, t in enumerate(ts): print("tester", i + 1, "| in Testers (builds):", any(x.endswith("/groups/testers") for x in t.get("groups", [])), "| groups", len(t.get("groups", [])), "| last active", t.get("lastActivityTime", "never")[:16])
+for x in s.get(B + f"projects/{n}/groups").json().get("groups", []): print("group", "testers" if x["name"].endswith("/testers") else "other", "| testers", x.get("testerCount", 0), "| releases", x.get("releaseCount", 0), "| invite links", x.get("inviteLinkCount", 0))
