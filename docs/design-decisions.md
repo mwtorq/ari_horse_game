@@ -971,6 +971,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   The six sites, their finds and prices are the thread's choice, user may change.
 - **Dec 25, 9:10 PM:** Things can be bought at every mall shop, and each sells goods that fit it, such as special horse items at the saddlery (B1568).
 - **Dec 25, 9:09 PM:** No two mall shops share a layout, and their signs can be read from every angle (B1566, B1567).
+- **Dec 26, 6:25 PM:** "Make sure this sign changes for any business when open or closed": every business's OPEN or CLOSED sign follows its hours (B1749).
+- **Dec 26, 6:23 PM:** "Can still enter closed businesses (like the city horse market shop)": the City Horse Market, Rosa's and Juan's close at night like every other business (B1736).
 
 ## 13. Rider, character creator and clothes
 
