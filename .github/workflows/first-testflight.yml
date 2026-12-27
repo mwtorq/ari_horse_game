@@ -1,4 +1,4 @@
-name: First Firebase send
+name: Compare registered devices
 on:
   push:
     branches: [claude/testflight-first-upload]
@@ -6,18 +6,17 @@ permissions:
   contents: read
 jobs:
   check:
-    name: Tester page address for the QR code
+    name: Compare registered devices
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-        with:
-          sparse-checkout: |
-            qrlink.py
-            qr-public.pem
-          sparse-checkout-cone-mode: false
-      - run: pip install -q google-auth requests
-      - run: python3 qrlink.py
+      - run: pip install -q google-auth requests pyjwt==2.10.1 cryptography
+      - run: python3 devmatch.py
         env:
           FIREBASE_APP: ${{ secrets.FIREBASE_IOS_APP_ID }}
           FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
