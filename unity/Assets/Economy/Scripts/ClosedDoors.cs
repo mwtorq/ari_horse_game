@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Ranch;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Economy
 {
@@ -56,13 +57,39 @@ namespace Economy
         static Rect Box(float x, float z, float halfX, float halfZ) => new Rect(x - halfX, z - halfZ, halfX * 2f, halfZ * 2f);
         readonly List<Transform> halls = new List<Transform>();
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        // Made anew with every scene that has the player in it. The game starts in a small loading scene (RanchBootLoader): made
+        // once at the start, this went away with that scene, and no shop ever shut on a device (B1736; user, Dec 26, 2026:
+        // "still shows "open" and can be entered").
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
         {
-            if (FindFirstObjectByType<ClosedDoors>() != null) return;
-            var go = new GameObject("Closed Doors");
-            go.AddComponent<ClosedDoors>();
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
+
+        static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (FindFirstObjectByType<RanchPlayer>() == null || FindFirstObjectByType<ClosedDoors>() != null) return;
+            new GameObject("Closed Doors").AddComponent<ClosedDoors>();
+        }
+
+        /// <summary>For the build's night check (Economy/Editor/ClosedCheck.cs): the same start as a loaded scene gets.</summary>
+        public static ClosedDoors BeginCheck()
+        {
+            OnSceneLoaded(default, LoadSceneMode.Single);
+            var c = FindFirstObjectByType<ClosedDoors>();
+            if (c != null) c.Find();
+            return c;
+        }
+
+        /// <summary>For the check: forgets where the walker was.</summary>
+        public void Forget() { haveLast = haveOutside = wasInside = false; lastLine = null; }
+
+        /// <summary>What the player was last told at a shut door.</summary>
+        public string LastLine => lastLine;
+
+        /// <summary>The buildings that shut in a place with a street through it (for the check).</summary>
+        public static Rect[] HallsOf(string model) => Halls.TryGetValue(model, out var h) ? h : null;
 
         void Find()
         {
@@ -104,10 +131,19 @@ namespace Economy
             vel.y = 0f;
 
             if (Time.time >= doorsAt) { doorsAt = Time.time + 0.5f; ShowDoors(pos); }
+            Step(mover, body, vel);
+        }
 
+        /// <summary>Keeps this walker out of whatever is shut where it stands now; true when it was set back outside. The build's
+        /// night check walks into every shop and landmark with this same step.</summary>
+        public bool Step(Transform mover, CharacterController body, Vector3 vel)
+        {
+            Vector3 pos = mover.position;
             string line = ClosedAt(pos, body, out bool inside);
             // Set down in a place that is shut, by the map or a loaded game: out onto the nearest open ground.
-            bool jumped = !haveLast || (pos - lastPos).sqrMagnitude > 25f;
+            // Someone already inside at closing time may still take its elevator or finish a show there.
+            float moved = haveLast ? (pos - lastPos).magnitude : float.MaxValue;
+            bool jumped = moved > (wasInside ? 200f : 5f);
             haveLast = true;
             lastPos = pos;
             if (line != null && inside && jumped && OpenGround(pos, out Vector3 street))
@@ -117,7 +153,7 @@ namespace Economy
                 haveOutside = true;
                 wasInside = false;
                 Say(line);
-                return;
+                return true;
             }
             // Coming toward a shut door: the hours show before the step (a point 2.5 m ahead along the way you move).
             string ahead = null;
@@ -130,12 +166,13 @@ namespace Economy
                 MoveTo(mover, body, lastOutside);
                 lastPos = lastOutside;
                 Say(line);
-                return;
+                return true;
             }
             if (!inside) { lastOutside = pos; haveOutside = true; }
             wasInside = inside;
             if (ahead != null) Say(ahead);
             else if (line != null && !inside) Say(line);
+            return false;
         }
 
         static void MoveTo(Transform mover, CharacterController body, Vector3 at)
@@ -149,7 +186,7 @@ namespace Economy
 
         /// <summary>Shuts the door and turns the OPEN sign to CLOSED at every shop near the player that is shut now (B1749; user,
         /// Dec 26, 2026: "Make sure this sign changes for any business when open or closed"). From inside, the way out stays open.</summary>
-        void ShowDoors(Vector3 p)
+        public void ShowDoors(Vector3 p)
         {
             foreach (var d in doors)
             {

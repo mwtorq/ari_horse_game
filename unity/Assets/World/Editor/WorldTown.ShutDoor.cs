@@ -14,9 +14,9 @@ namespace World.EditorTools
     {
         static Mesh shutMesh;
 
-        /// <summary>Adds the after-hours door and card to a "ShopDoor" marker, switched off. The marker stands 1.5 m out from the
+        /// <summary>Adds the after-hours door and card for a "ShopDoor" marker under "under", switched off. The marker stands 1.5 m out from the
         /// front wall and faces the street (+z).</summary>
-        static GameObject ShutDoor(Transform marker)
+        static GameObject ShutDoor(Transform marker, Transform under)
         {
             const float wide = 1.5f, high = 2.45f, floor = 0.18f, z = -1.62f;      // 12 cm back from the front of the wall
             if (shutMesh == null)
@@ -50,8 +50,9 @@ namespace World.EditorTools
                 shutMesh.RecalculateBounds();
                 foreach (var s in sub) Object.DestroyImmediate(s.mesh);
             }
-            var go = new GameObject("ShopShut");
-            go.transform.SetParent(marker, false);
+            var go = new GameObject("Shut " + marker.name.Substring(9));
+            go.transform.SetParent(under, false);
+            go.transform.SetPositionAndRotation(marker.position, marker.rotation);
             go.AddComponent<MeshFilter>().sharedMesh = shutMesh;
             go.AddComponent<MeshRenderer>().sharedMaterials = new[] { Mat("t_wood"), Mat("t_wood_old"), Mat("t_iron"), Mat("t_closed") };
             go.SetActive(false);

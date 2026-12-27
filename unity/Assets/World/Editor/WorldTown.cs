@@ -638,6 +638,8 @@ namespace World.EditorTools
             // Door markers for the shopkeepers (people thread): empty objects in front of each shop, facing out.
             if (file.shops != null)
             {
+                var shutDoors = new GameObject("Shut Doors").transform;
+                shutDoors.SetParent(holder, false);       // not under Places: the memory stream switches places with anything to draw off by distance
                 foreach (var s in file.shops)
                 {
                     var d = new GameObject("ShopDoor " + s.name).transform;
@@ -648,7 +650,7 @@ namespace World.EditorTools
                     string model = s.name == "City Horse Market" ? "Shop_Horse" : "Shop_" + s.name.Split('\'')[0];
                     if (ShopWidth.TryGetValue(model, out float wide)) size.width = wide;
                     if (ShopDepth.TryGetValue(model, out float deep)) size.depth = deep;
-                    size.shut = ShutDoor(d);
+                    size.shut = ShutDoor(d, shutDoors);
                 }
             }
 

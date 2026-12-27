@@ -11,6 +11,12 @@ namespace Economy
     /// </summary>
     public static class ShopHours
     {
+        /// <summary>The hour the build's night check pretends it is (Economy/Editor/ClosedCheck.cs); below 0 in the game.</summary>
+        public static float CheckHour = -1f;
+
+        /// <summary>The hour now, or -1 without a clock.</summary>
+        static float Now => CheckHour >= 0f ? CheckHour : RanchClock.Instance != null ? RanchClock.Instance.hour : -1f;
+
         /// <summary>Opening and closing hour for a shop owner (the first name before the apostrophe).</summary>
         public static void For(string owner, out float open, out float close)
         {
@@ -127,8 +133,8 @@ namespace Economy
         public static string PlaceClosedLine(string model)
         {
             if (!PlaceHours(model, out string title, out float open, out float close)) return null;
-            var c = RanchClock.Instance;
-            if (c == null || (c.hour >= open && c.hour < close)) return null;
+            float now = Now;
+            if (now < 0f || (now >= open && now < close)) return null;
             return $"{title} is closed now. Open {Hour(open)} to {Hour(close)}.";
         }
 
@@ -143,10 +149,10 @@ namespace Economy
         /// <summary>True while the shop is open now (always true with no clock, as in editor tests).</summary>
         public static bool IsOpen(string shop)
         {
-            var c = RanchClock.Instance;
-            if (c == null) return true;
+            float now = Now;
+            if (now < 0f) return true;
             For(Owner(shop), out float open, out float close);
-            return c.hour >= open && c.hour < close;
+            return now >= open && now < close;
         }
 
         /// <summary>"Gary's Tack Shop is closed now. Open 8 AM to 8 PM." or null while open.</summary>
