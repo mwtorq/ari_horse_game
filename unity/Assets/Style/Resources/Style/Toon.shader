@@ -25,7 +25,7 @@ Shader "Style/Toon"
         _Sway ("Sway in the current", Range(0, 2)) = 0
         _MoonGray ("Moonlight color taken out", Range(0, 1)) = 0
         _ViewCutOn ("Not drawn between the riding camera and the rider", Float) = 0
-        _Natural ("Soft, matte highlights (people and horses on a PC)", Range(0, 1)) = 0
+        _Natural ("Real light and matte highlights (people and horses on a PC)", Range(0, 1)) = 0
         _EdgeToMask ("Soft cut edges (alpha to coverage)", Float) = 0
     }
     SubShader
@@ -160,7 +160,11 @@ Shader "Style/Toon"
             half Band(half ndl)
             {
                 half band = smoothstep(_BandEdge - _BandSoft, _BandEdge + _BandSoft, ndl);
-                return lerp(band, saturate(ndl), _Form);
+                // _Natural (B1757): on a PC most of the real falloff stays, so a body turns from light to shade all the
+                // way round. The even band left it one flat tone, like molded plastic, on a large screen. The small
+                // gain keeps the sunlit side bright.
+                half form = lerp(_Form, 0.6h, _Natural);
+                return lerp(band, saturate(ndl), form) * lerp(1.0h, 1.12h, _Natural);
             }
 
             half4 frag(Varyings i, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_Target
@@ -194,7 +198,8 @@ Shader "Style/Toon"
                 half3 bitangent = i.tangentWS.w * cross(i.normalWS, i.tangentWS.xyz);
                 half3 mapped = normalize(mul(nt, half3x3(i.tangentWS.xyz, bitangent, i.normalWS))) * side;
                 // Half of the fine relief: enough to keep surfaces crisp, not enough to break up the light band.
-                N = normalize(lerp(meshN, mapped, 0.5h));
+                // With _Natural nearly all of it: folds in cloth, the weave of denim, muscle under a coat.
+                N = normalize(lerp(meshN, mapped, lerp(0.5h, 0.9h, _Natural)));
             #endif
                 float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
 
@@ -216,10 +221,10 @@ Shader "Style/Toon"
                 half lit = Band(ndl) * cast;
 
                 // Ambient light, flattened toward the sky so shaded sides stay one clean tone.
-                half3 ambient = SampleSH(normalize(lerp(N, half3(0.0h, 1.0h, 0.0h), 0.3h)));
+                half3 ambient = SampleSH(normalize(lerp(N, half3(0.0h, 1.0h, 0.0h), lerp(0.3h, 0.0h, _Natural))));
                 // Mostly its brightness, little of its blue: a full-strength sky tint turned white coats and
                 // white walls blue in shade (first build of this shader).
-                ambient = lerp(ambient, dot(ambient, half3(0.2126h, 0.7152h, 0.0722h)).xxx, 0.6h);
+                ambient = lerp(ambient, dot(ambient, half3(0.2126h, 0.7152h, 0.0722h)).xxx, lerp(0.6h, 0.45h, _Natural));
                 // The night's fill light is blue too, and it lights the coat as much as the moon does: graying the moon
                 // alone barely changed a white coat (B1493, blue to red 1.77 before and 1.62 after in the stills).
                 ambient = lerp(ambient, dot(ambient, half3(0.2126h, 0.7152h, 0.0722h)).xxx, _MoonGray);
