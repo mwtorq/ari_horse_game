@@ -933,6 +933,8 @@ Use those only for testing a branch.
   - Finishing all of them pays a bonus, and the ranch then matches the "farm fifteen years ago" photo.
 - **Walk-in barn** with a center aisle and six stalls with plank partitions and hinged gates on posts.
   - Ride a horse into a free stall and get off to make it that horse's stall; it starts there in later games.
+  - Each stall's front has a brass name plate on a walnut board with the name of the horse that lives there (B1759).
+  - The plate changes by itself when a horse moves, is sold or gets a new name, shows a young foal under its mother, and reads the stall's number while nobody lives there.
   - Bedding, water buckets, lamps, hay bales, the hand pump and trough are inside.
 - **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind.
   - The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
@@ -1762,6 +1764,7 @@ Use those only for testing a branch.
 - **Buttons stay out of the way (B709):** while riding, the buttons are a short cluster in the lower right (Get off, the slower and faster arrows side by side, Jump), the three-dot list is a compact panel, and the middle of the screen is always clear.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
+  - The horse stats and their Name and Hide buttons stay in one place and hide together while the three-dot list or any page is open (B1760).
 - **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.
   - The coins, gems and level at the top of the screen hide behind an open panel too, and the build fails if any screen draws over another screen's panel (B1519).
   - That holds for the Horses list, Training and the world map too, and the Menu button hides with the rest (B1441).

@@ -81,7 +81,7 @@ namespace Ranch
         {
             line.text = text;
             line.transform.localPosition = new Vector3(0f, up, 0.0275f);
-            if (text.Length == 0 || line.font == null) return;
+            if (text.Length == 0 || !line.font) return;
             line.font.RequestCharactersInTexture(text, FontSize);
             float wide = 0f;
             foreach (char c in text)
