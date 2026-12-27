@@ -809,14 +809,17 @@ The latest build of the `ongoing` branch is published to the prerelease **[`unit
 Install it with SideStore.
 The release notes name the GitHub Actions run that built it and list the pull requests and commits it added.
 
-**TestFlight** (iPhone and iPad, B1787) is a second way to get the same `ongoing` build, beside SideStore.
-It stays off until the setup below is done.
-- **App record:** the bundle ID `com.timberwilde.ahorsechapter` registered in the Apple developer account, and a new app made for it in App Store Connect.
-- **Testers:** an internal testing group on the app's TestFlight tab, with automatic distribution on.
-  - Internal testers are people with access to the App Store Connect account, up to 100.
-  - Each build can be tested for 90 days.
-- **Key:** a team API key with the Admin role from App Store Connect.
-- **Repository secrets:** `APP_STORE_CONNECT_API_KEY` (the text of the `.p8` file), `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APPLE_TEAM_ID`.
+**Firebase installs** (iPhone and iPad, B1787) are a second way to get the same `ongoing` build, beside SideStore.
+They stay off until the setup below is done; the app itself has no Firebase code in it.
+They take the place of TestFlight, which Apple doesn't allow for testers under 13.
+- **Testers:** each one opens the Firebase invitation in Safari on the iPhone or iPad, signs in with a Google account (a parent's works) and taps Register device.
+  - Firebase then emails the project's owner the device ID, with no computer needed.
+  - The owner adds the ID under Devices in the Apple developer account.
+  - The device can install from the next build on.
+- **Firebase:** a project with an Apple app for `com.timberwilde.ahorsechapter`, App Distribution started, and a tester group with the alias `testers`.
+  - A service account with the Firebase App Distribution Admin role, and its JSON key.
+- **Apple:** a team API key with the Admin role from App Store Connect.
+- **Repository secrets:** `APP_STORE_CONNECT_API_KEY` (the text of the `.p8` file), `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APPLE_TEAM_ID`, `FIREBASE_IOS_APP_ID` and `FIREBASE_SERVICE_ACCOUNT_JSON`.
 
 The **Android** build of the same commit is on the same page as `AHorseChapter-dev.apk`.
 Download it on the phone or tablet, open it and allow the install ("install unknown apps" for the browser or files app).
@@ -1871,7 +1874,7 @@ Its jobs run side by side, and each shows as its own check:
    - Script: `unity/Tools/ci/readme_counts.py`; if a README sentence is reworded, update its pattern there.
    - The same job checks that README.md and the design decisions keep one sentence per line, and that each PR's change files in `docs/changes/` fold cleanly (B812).
 4. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
-   - On `ongoing`, once the TestFlight secrets exist, it then signs the same archive and uploads it to TestFlight (B1787); a problem there never fails the build or touches the SideStore IPA.
+   - On `ongoing`, once the Firebase secrets exist, it then signs the same archive for the registered devices and sends it to the Firebase testers (B1787); a problem there never fails the build or touches the SideStore IPA.
 5. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
 6. **Windows PC** (Linux only, B1701): generates the same scene and zips a 64-bit Windows game.
    - It starts from the iOS build's import cache and saves none of its own, because the caches already fill GitHub's limit.
