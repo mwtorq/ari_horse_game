@@ -149,6 +149,9 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 - Protection: `main` requires a PR for every change, with no force-push or deletion.
   `ongoing` blocks force-push and deletion, so update it only with fast-forwards or merges.
 - Keep exclusive files per work track; don't fight another stream's files.
+- **One PR for a series of requests** (user rule, Dec 26, 2026, B1754: "from now on, when I give you a series of additions/updates/fixes/bug requests/etc., consolidate them all together into a single PR if at all possible").
+  Requests that arrive close together go into one branch, one PR and one check build, even when several threads do the work: the first thread's PR takes in the others' branches before anyone calls it ready.
+  Open a separate PR only when the work can't be combined, and say why in it.
 - **Names say what is inside** (user rule, Dec 22, 2026): give every PR a title that lists what changes in the game, in plain words, and never put `[skip ci]` in a PR title (if the repository's merge commits take the PR title, a skip marker there skips the build).
   The download's release title lists the PRs in the build.
 - **No merge conflicts on shared docs** (user: "Mitigate that", Dec 23, 2026, B812):
