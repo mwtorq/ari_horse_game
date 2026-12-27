@@ -460,7 +460,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Art Gallery is a white finned hall set askew on a stone base, with a sculpture garden, a pool with a bronze ring and posters of the season's shows.
   - All four have their names in letters that glow after dark.
   - Each ground-floor shop at Westgate Mall has its own floor, walls and fittings.
-    - Boots lines its walls with pairs of boots and has try-on benches, and the Saddlery has eight saddles on stands, bridles on brass hooks and folded blankets.
+    - Boots lines its walls with pairs of boots and has try-on benches, and the Saddlery has eight saddles on stands, bridles worn by horse's heads and folded blankets.
     - Toys has a train table, a rocking horse, block towers and kites on the ceiling, and Books has bookcases across the room and a reading corner.
     - Shirts has rails, a round stage of dress forms and fitting rooms, and Jeans has a brick wall, a workbench of folded jeans and pipe shelving.
     - The food court has tiled kitchens with menu boards and big pictures of pizza, tacos and noodles, and a printed map by the doors and at each end of the upper level shows every shop.
@@ -528,7 +528,9 @@ Each sport has a venue out in the countryside, with a host:
   - Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
   - The mall's boots, jeans, hats and saddles are shaped goods: boots with heels, soft folded jeans, hats with curled brims, and English and Western saddles.
   - All 20 mall shops and the three food counters have one name board each, just as long as the name, with raised letters in the shop's own style and colors, so no board has a blank end and nothing hangs in front of a name.
-  - The mall saddlery's walls show full bridles on carved horse heads, each with a crownpiece, browband, noseband, cheekpieces, throatlatch, ring bit and reins, with big horseshoes between them.
+  - The mall saddlery and the town and city tack shops show their bridles on true-to-life horse heads on wall boards, each with a browband, noseband, cheekpieces, throatlatch, ring bit and reins laid over the neck.
+  - Every picture of horse gear in the shops and the bag shows the game's own gear worn by the game's own horse.
+  - Shop pictures stay sharp and keep their true colors, also on a phone short of memory.
   - The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.
   - Union Station has a timber crossing over the rails with steps onto platform two, and the City Museum's side galleries open through their doorways again.
   - The Sports Center's soccer stands are solid concrete rows, and the Liberty Tower's pilasters reach the ground.
@@ -824,7 +826,8 @@ Use those only for testing a branch.
 
 ### Start, profiles and saves
 - **Title screen** with Continue, New game and Profiles.
-  - Several profiles per device, each with its own rider name and farm name (default Emerald Pasture).
+  - Several profiles per device, each with its own rider name and ranch name (default Emerald Pasture).
+  - Change names in the menu, or Rename beside a profile, gives you or your ranch a new name at any time.
   - New game asks to confirm; profiles can be deleted.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
 - **Silent mode:** on iPhone and iPad the game goes quiet when the device is set to silent, like other games.
@@ -1106,6 +1109,9 @@ Use those only for testing a branch.
   - A new horse goes to the lowest free stall.
   - Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
 - **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
+  - Rename beside a horse gives it a new name, wherever it is.
+  - When a wild horse comes to trust you, a box asks what you will name it.
+  - The horse stats panel has a Name button beside Hide.
   - Each horse has a Sell button; better stats and more training mean a better price.
   - A horse you tamed from the wild sells for more when it is of a rare breed: a rare wild horse always fetches more than a common one.
   - Your first horse can be sold too, but you always keep at least one horse (B494).

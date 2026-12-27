@@ -1128,16 +1128,9 @@ namespace Ranch
             Ranch.RanchHud.Label(new Rect(bar.x, bar.yMax + 2f, bar.width, h * 1.6f), "Press Jump in the green", hintStyle);
         }
 
-        TouchScreenKeyboard naming;
-        RanchHorse namingHorse;
-
-        /// <summary>The small Name button at the right end of the horse panel's title line.</summary>
-        Rect NameButtonRect()
-        {
-            float u = NeedsUnit;
-            float x = NeedsX(u), y = NeedsY(u), w = NeedsWidth(u, true);     // only tamed horses on foot: two columns
-            return new Rect(x + w - u * 2.6f, y, u * 2.9f, u * 1.15f);
-        }
+        /// <summary>The Name button, beside Hide and as big: at the end of the title line it was 16 points high on a
+        /// phone, too small to hit (B1774).</summary>
+        Rect NameButtonRect() => new Rect(statsHideRect.x - statsHideRect.width - NeedsUnit * 0.4f, statsHideRect.y, statsHideRect.width, statsHideRect.height);
 
         // The horse panel's place (B430): under the Menu and Bag buttons in the top left, not over them. A tamed
         // horse's bars go in two columns so the panel ends above the Shop and Show buttons on the left.
@@ -1148,7 +1141,7 @@ namespace Ranch
         static float NeedsY(float u) => Mathf.Max(RanchHud.TopLeftY, RanchHud.ClockRect.yMax + u * 0.3f) + u * 0.4f;
         static float NeedsWidth(float u, bool two) => two ? u * 16f : u * 9f;
 
-        GUIStyle needsLabel, needsButton;
+        GUIStyle needsLabel;
 
         static bool NeedsLow(RanchHorse h)
         {
@@ -1179,37 +1172,6 @@ namespace Ranch
             GUI.color = Color.white;
             string note = NameNote != null ? NameNote(h) : null;                       // "Mare", "Gelding" (Backlog.HorseSex)
             Ranch.RanchHud.Label(new Rect(x, y, w, u * 1.2f), string.IsNullOrEmpty(note) ? h.Needs.displayName : h.Needs.displayName + "  (" + note + ")", label);
-            // Any horse of yours can be given a name: the button opens the keyboard, Done keeps what was typed.
-            if (h.Tamed && !brief)
-            {
-                if (naming != null && namingHorse == h)
-                {
-                    if (naming.status == TouchScreenKeyboard.Status.Done) { h.Needs.Rename(naming.text); Say("Named " + h.Needs.displayName + "."); }
-                    if (naming.status != TouchScreenKeyboard.Status.Visible) { naming = null; namingHorse = null; }
-                }
-                if (needsButton == null) needsButton = new GUIStyle(GUI.skin.button);
-                var small = needsButton;
-                small.fontSize = Mathf.RoundToInt(u * 0.62f);
-                if (Ranch.RanchHud.Button(NameButtonRect(), "Name", small))
-                {
-                    if (TouchScreenKeyboard.isSupported)
-                    {
-                        naming = TouchScreenKeyboard.Open(h.Needs.Named ? h.Needs.displayName : "", TouchScreenKeyboardType.Default, false, false, false, false, "Horse's name", 18);
-                        namingHorse = naming != null ? h : null;
-                    }
-                    else if (PcPlay.PcInput.On)
-                    {
-                        var named = h;
-                        PcPlay.PcTextBox.Ask("Horse's name", h.Needs.Named ? h.Needs.displayName : "", 18, words =>
-                        {
-                            if (words.Length == 0 || named == null || named.Needs == null) return;
-                            named.Needs.Rename(words);
-                            Say("Named " + named.Needs.displayName + ".");
-                        });
-                    }
-                    else Say("Naming needs the on-screen keyboard.");
-                }
-            }
             string[] names = { "Fed", "Water", "Coat" };
             float[] values = { h.Needs.hunger, h.Needs.thirst, h.Needs.coat };
             if (h.Tamed && !brief)
@@ -1268,6 +1230,9 @@ namespace Ranch
                 DrawNeeds(shownHorse, false, bh + bu * 0.1f);
                 statsHideRect = new Rect(NeedsX(bu) + bw + bu * 0.3f - bh * 2.6f, RanchHud.HorsePanelBottom - bh - bu * 0.2f, bh * 2.6f, bh);
                 if (Ranch.RanchHud.Button(statsHideRect, "Hide", buttonStyle)) statsOpen = false;
+                // Any horse of yours can be given a name, also a wild one you have won over.
+                if (shownHorse.Tamed && Ranch.RanchHud.Button(NameButtonRect(), "Name", buttonStyle))
+                    NameBox.AskHorse(shownHorse, "What is this horse's name?", true, () => Say("Named " + shownHorse.Needs.displayName + "."));
             }
             finally { HorseChapter.UiLook.HudSpace.Hold = held; }
         }

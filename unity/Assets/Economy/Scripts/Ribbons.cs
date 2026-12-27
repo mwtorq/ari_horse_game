@@ -135,7 +135,7 @@ namespace Economy
         {
             if (string.IsNullOrEmpty(id)) return null;
             if (!icons.TryGetValue(id, out var t)) { t = Resources.Load<Texture2D>("Icons/" + id); icons[id] = t; }
-            return t;
+            return TruePicture.Of(t);
         }
     }
 }
