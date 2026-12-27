@@ -1753,6 +1753,7 @@ Use those only for testing a branch.
   - On an open page the arrow keys go from button to button and Enter presses, and the mouse wheel scrolls lists and zooms the map.
   - Xbox and PlayStation gamepads work for everything: the sticks move and look around, the buttons follow the caps on screen, and on a page the left stick moves the pointer.
   - Settings, on the title screen and the three-dot list, has full screen or a window, the picture size, four steps of detail, the frame limit, look speed and direction, and the whole list of keys.
+  - People and horses have soft, matte light on a PC, without the hard glints that a large screen shows (B1757).
   - Medium detail is the iPhone's picture; High and Ultra draw every pixel of the screen, with sharper and farther shadows and more detail at a distance.
   - *(New: it has been started in a Windows emulator, and still awaits its first check on a real PC.)*
 - **Game font (B700):** every label, menu, button and phone screen, and the lettering on shop, road and street signs, barn signs, the farm stand, notice posters and the town clock, uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters.

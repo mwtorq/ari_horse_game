@@ -99,6 +99,7 @@ namespace Style
         static bool toonLooked;
         static readonly int ToonRim = Shader.PropertyToID("_Rim"), ToonSheen = Shader.PropertyToID("_Sheen");
         static readonly int ToonBandSoft = Shader.PropertyToID("_BandSoft");
+        static readonly int ToonNatural = Shader.PropertyToID("_Natural"), ToonEdgeToMask = Shader.PropertyToID("_EdgeToMask");
         static readonly int ToonMoonGray = Shader.PropertyToID("_MoonGray");
         const float SceneryRim = 0.12f, ScenerySheen = 0.35f, BodyRim = 0.5f, BodySheen = 0.9f;
 
@@ -124,6 +125,10 @@ namespace Style
             // scenery keeps the crisper drawn edge.
             m.SetFloat(ToonBandSoft, body ? 0.34f : 0.11f);
             m.SetFloat(ToonSheen, body ? BodySheen : ScenerySheen);
+            // People and horses on a PC (B1757): soft, matte highlights, and soft edges on manes and lashes.
+            bool pc = body && PcPlay.PcInput.On;
+            m.SetFloat(ToonNatural, pc ? 1f : 0f);
+            m.SetFloat(ToonEdgeToMask, pc && m.IsKeywordEnabled("_ALPHATEST_ON") ? 1f : 0f);
             return true;
         }
         static bool leafLooked;
