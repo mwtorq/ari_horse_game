@@ -29,13 +29,19 @@ namespace Pets
         public static Material Coat(string picture)
         {
             if (coats.TryGetValue(picture, out var m) && m != null) return m;
+            coats[picture] = m = Paint(picture);
+            return m;
+        }
+
+        /// <summary>A new material with this picture, for the one who asks to keep.</summary>
+        internal static Material Paint(string picture)
+        {
             var t = Resources.Load<Texture2D>(picture);
             if (t == null) Debug.LogWarning("[Pets] no picture " + picture);
             // By name, not through mainTexture (B1769): the graphics style puts its own shader on PetLook, and that one has
             // no main texture, so every coat made after the first look round had no picture and the pet was one flat color.
-            m = new Material(Look()) { name = picture };
+            var m = new Material(Look()) { name = picture };
             m.SetTexture(BaseMap, t);
-            coats[picture] = m;
             return m;
         }
 
@@ -113,8 +119,11 @@ namespace Pets
         public float thinkAt;
         /// <summary>Which bed, pen or plan its place has it on.</summary>
         public int plan;
+        /// <summary>Playing with you, eating or doing a trick (PetPlay): its place leaves it alone.</summary>
+        public bool busy;
 
         public bool Walking => next < path.Count;
+        public bool Turning => face.HasValue;
         public float Length => motion != null && motion.Moves != null ? motion.Moves.length : 0.5f;
         public float Height => motion != null && motion.Moves != null ? motion.Moves.height : 0.4f;
 
@@ -140,6 +149,7 @@ namespace Pets
             next = 0;
             there = null;
             speed = 0f;
+            face = null;
             motion.Halt();
         }
 
@@ -218,9 +228,9 @@ namespace Pets
         }
 
         /// <summary>A bark or a meow, no more than one every few seconds.</summary>
-        public void Speak(float volume = 0.6f)
+        public void Speak(float volume = 0.6f, bool again = false)
         {
-            if (Time.time < voiceAt) return;
+            if (Time.time < voiceAt && !again) return;
             voiceAt = Time.time + 4f;
             string key = info.Cat ? (info.young ? "kitten" : "cat") : info.young || Height < 0.4f ? "dog_small" : "dog_big";
             GameSound.GameSounds.Play("Pets/" + key, transform.position + Vector3.up * Height, volume, 18f);

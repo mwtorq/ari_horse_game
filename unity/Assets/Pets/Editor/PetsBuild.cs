@@ -41,6 +41,7 @@ namespace Pets.EditorTools
             ti.mipmapEnabled = true;
             ti.anisoLevel = 2;
             ti.maxTextureSize = 1024;
+            if (assetPath.StartsWith(Home + "Shop/")) { ti.alphaIsTransparency = true; ti.mipmapEnabled = false; ti.wrapMode = TextureWrapMode.Clamp; }      // cut-out pictures on the shop cards
             ti.textureCompression = TextureImporterCompression.Compressed;
             foreach (var platform in new[] { "iPhone", "Android" })
                 ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = platform, overridden = true, maxTextureSize = 1024, format = TextureImporterFormat.ASTC_6x6 });
@@ -63,6 +64,7 @@ namespace Pets.EditorTools
             panels.Add(("pets-name", on => Show(on, 3)));
             panels.Add(("pets-mine", on => Show(on, 4)));
             panels.Add(("pets-own", on => Show(on, 5)));
+            panels.Add(("pets-shop", on => Show(on, 6)));
             panels.Add(("pets-kennel-play", on => Kennel(on, 1)));
             panels.Add(("pets-kennel-food", on => Kennel(on, 2)));
             panels.Add(("pets-kennel-pour", on => Kennel(on, 3)));
@@ -131,8 +133,18 @@ namespace Pets.EditorTools
                     }
             foreach (var guid in AssetDatabase.FindAssets("t:GameObject", new[] { "Assets/Pets/Resources/Pets/Models" }))
                 if (!AtRest(AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid)))) { bad++; bent++; }
-            foreach (var thing in new[] { "PetBall", "PetBone", "PetBell", "PetMouse", "PetBowl", "PetKibble", "PetSip", "PetPouch" })
+            foreach (var thing in new[] { "PetBall", "PetBone", "PetBell", "PetMouse", "PetBowl", "PetKibble", "PetSip", "PetPouch", "PetRope", "PetDisc", "PetWand", "PetFish", "PetBowlStone", "PetBowlSteel", "PetFeeder" })
                 if (Resources.Load<GameObject>("Pets/Things/" + thing) == null) { bad++; Debug.LogWarning("[Pets] FAIL: no model " + thing); }
+            foreach (var bag in new[] { "PetPackF", "PetPackM" })
+                if (Resources.Load<GameObject>("Pets/Bags/" + bag) == null) { bad++; Debug.LogWarning("[Pets] FAIL: no model " + bag); }
+            foreach (var g in PetGoods.All)
+            {
+                if (PetGoods.Picture(g.id) == null) { bad++; Debug.LogWarning("[Pets] FAIL: no shop picture of " + g.name); }
+                if (g.shelf == PetGoods.Shelf.Backpack && Resources.Load<Texture2D>("Pets/Bags/bag_" + g.id.Substring(9)) == null) { bad++; Debug.LogWarning("[Pets] FAIL: no cloth for " + g.name); }
+            }
+            foreach (var kind in PetKinds.All)
+                foreach (var trick in PetTricks.Of(new PetInfo { kind = Array.IndexOf(PetKinds.All, kind) }))
+                    if (trick != "circle" && trick != "weave" && PetTricks.Find(trick) == null) { bad++; Debug.LogWarning($"[Pets] FAIL: {kind.name} has no movement for {trick}"); }
             Debug.Log($"[Pets] {bodies} kinds of pet, {bad} with something missing");
             if (bent > 0 && Application.isBatchMode) EditorApplication.Exit(1);       // B1737: they would stand wrong in every pose
         }
@@ -159,7 +171,7 @@ namespace Pets.EditorTools
         /// <summary>Out with you (B1744 to B1746): dogs beside the horse, a cat in the saddle pouch, and in the car and the truck.</summary>
         static void Out(Camera cam, string dir, Action<Camera, string> render, Func<string, int, bool, string, PetInfo> P, Action<Transform, Vector3, Vector3, float, string> look)
         {
-            if (!Want(dir, "pets-ride-dogs") && !Want(dir, "pets-ride-pouch") && !Want(dir, "pets-ride-behind") && !Want(dir, "pets-car") && !Want(dir, "pets-truck")) return;
+            if (!Want(dir, "pets-ride-dogs") && !Want(dir, "pets-ride-pouch") && !Want(dir, "pets-ride-behind") && !Want(dir, "pets-ride-backpack") && !Want(dir, "pets-car") && !Want(dir, "pets-truck")) return;
             var player = UnityEngine.Object.FindFirstObjectByType<RanchPlayer>();
             if (player == null) return;
             Vector3 open = player.transform.position + player.transform.forward * 12f;
@@ -180,7 +192,7 @@ namespace Pets.EditorTools
                     var anim = horse.GetComponentInChildren<Animator>();
                     if (anim != null) { anim.Rebind(); anim.SetFloat("Speed", horse.gaitSpeeds[Mathf.Min(3, horse.gaitSpeeds.Length - 1)]); anim.Update(0f); anim.Update(0.37f); }
                     foreach (var smr in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
-                    pack = PetPack.ForStill(player, null, horse, P("tabby", 2, false, "Ginger"), P("bordercollie", 0, false, "Scout"), P("shepherd", 0, false, "Max"), P("dalmatian", 0, false, "Dot"), P("corgi", 0, false, "Biscuit"));
+                    pack = PetPack.ForStill(player, null, horse, "backpack_navy", P("tabby", 2, false, "Ginger"), P("yorkie", 0, false, "Teddy"), P("bordercollie", 0, false, "Scout"), P("shepherd", 0, false, "Max"), P("dalmatian", 0, false, "Dot"), P("corgi", 0, false, "Biscuit"));
                     player.SeatRider(horse);
                     if (player.riderFigure != null)
                     {
@@ -192,6 +204,7 @@ namespace Pets.EditorTools
                     look(t, new Vector3(4.6f, 1.9f, 5.6f), new Vector3(0f, 0.8f, -0.4f), 46f, "pets-ride-dogs");
                     look(t, new Vector3(2.1f, 2.15f, -2.3f), new Vector3(0f, 1.55f, -0.35f), 44f, "pets-ride-pouch");
                     look(t, new Vector3(0.7f, 2.9f, -6.2f), new Vector3(0f, 1.0f, 1f), 55f, "pets-ride-behind");
+                    look(t, new Vector3(-1.6f, 2.5f, -1.9f), new Vector3(0f, 2.05f, -0.15f), 40f, "pets-ride-backpack");
                     pack.EndStill(); pack = null;
                     horse.transform.SetPositionAndRotation(was, turned);
                 }
@@ -205,8 +218,8 @@ namespace Pets.EditorTools
                     car.transform.SetPositionAndRotation(open, along);
                     var v = car.AddComponent<Vehicles.VehicleDrive>();
                     v.displayName = tow ? "truck" : "car";
-                    pack = tow ? PetPack.ForStill(player, v, null, P("corgi", 1, true, "Pip"), P("jackrussell", 0, false, "Ziggy"), P("shepherd", 0, false, "Max"), P("dalmatian", 0, false, "Dot"), P("siamese", 0, false, "Luna"))
-                               : PetPack.ForStill(player, v, null, P("tabby", 2, false, "Ginger"), P("corgi", 0, false, "Biscuit"), P("bordercollie", 0, false, "Scout"), P("shepherd", 0, false, "Max"));
+                    pack = tow ? PetPack.ForStill(player, v, null, null, P("corgi", 1, true, "Pip"), P("jackrussell", 0, false, "Ziggy"), P("shepherd", 0, false, "Max"), P("dalmatian", 0, false, "Dot"), P("siamese", 0, false, "Luna"))
+                               : PetPack.ForStill(player, v, null, null, P("tabby", 2, false, "Ginger"), P("corgi", 0, false, "Biscuit"), P("bordercollie", 0, false, "Scout"), P("shepherd", 0, false, "Max"));
                     look(car.transform, tow ? new Vector3(4.6f, 2.5f, -3.6f) : new Vector3(4.4f, 1.9f, 1.6f), new Vector3(0f, 1.05f, tow ? -0.6f : -0.3f), 44f, still);
                     pack.EndStill(); pack = null;
                     UnityEngine.Object.DestroyImmediate(car); car = null;
@@ -290,6 +303,24 @@ namespace Pets.EditorTools
                         new[] { 150f, 60f, 20f, -90f, 60f });
                     var t = house.transform;
                     // The same way HouseShots looks at the rooms (Blender x, y, z is -x, z, -y here).
+                    // A few of the tricks, held at their height (B1797).
+                    if (Want(dir, "pets-tricks"))
+                    {
+                        var row = new GameObject("PetTricksStill");
+                        row.transform.SetParent(house.transform, false);
+                        int n = 0;
+                        foreach (var (who, trick, s) in new[] { (P("jackrussell", 0, false, "Ziggy"), "beg", 1.6f), (P("corgi", 0, false, "Biscuit"), "paw", 1.3f), (P("greatdane", 0, false, "Duke"), "bow", 1.5f), (P("siamese", 0, false, "Luna"), "dance", 1.6f) })
+                        {
+                            var pet = PetMaker.Make(who, row.transform);
+                            if (pet == null) continue;
+                            var at = house.transform.TransformPoint(new Vector3(-3.6f + n * 1.7f, 0f, 9f));
+                            if (Physics.Raycast(at + Vector3.up * 4f, Vector3.down, out var g, 12f, ~0, QueryTriggerInteraction.Ignore)) at.y = g.point.y;
+                            pet.transform.SetPositionAndRotation(at, house.transform.rotation * Quaternion.Euler(0f, 25f, 0f));
+                            pet.motion.SetAct(trick, who.Body, s);
+                            n++;
+                        }
+                        try { Look(t, new Vector3(-0.6f, 1.4f, 14f), new Vector3(-1f, 0.3f, 9f), 52f, "pets-tricks"); } finally { UnityEngine.Object.DestroyImmediate(row); }
+                    }
                     Look(t, new Vector3(1.4f, 2.1f, 3.1f), new Vector3(3f, 0.9f, -1.4f), 72f, "pets-home-living");
                     Look(t, new Vector3(3.5f, 2.3f, -1.35f), new Vector3(3f, 0.72f, -2.115f), 62f, "pets-home-fire");
                     Look(t, new Vector3(-2.2f, 1.9f, -2.6f), new Vector3(-4.6f, 0.9f, -1f), 62f, "pets-home-kitchen");

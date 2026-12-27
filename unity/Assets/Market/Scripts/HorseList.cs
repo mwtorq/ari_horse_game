@@ -17,7 +17,7 @@ namespace Market
 
         static readonly string[] StatNames = { "Speed", "Jump", "Turn", "Obedience", "Calm", "Dressage" };
 
-        class Row { public RanchHorse horse; public string head, stats, tail, noSale; public int worth; public float headH, statsH, tailH, h; }
+        class Row { public RanchHorse horse; public string head, stats, tail, foal, noSale; public int worth; public float headH, statsH, tailH, foalH, h; }
 
         readonly List<Row> rows = new List<Row>();
         readonly List<int> starts = new List<int>();  // the first row of each page: rows are as tall as their words (B1791)
@@ -98,6 +98,7 @@ namespace Market
                     horse = h, worth = worth, noSale = HorseLedger.NoSale(h, player, owned.Count),
                     head = Cap(h.Needs.displayName) + "   (" + breed + kind + (HorseMarket.IsCommon(breed) || breed == "Horse" ? "" : ", rare breed") + ")",
                     stats = stats,
+                    foal = Backlog.Breeding.FoalWords(h),
                     tail = since + ".   Could sell for " + worth + " coins.",
                 });
             }
@@ -173,7 +174,8 @@ namespace Market
                 r.headH = label.CalcHeight(new GUIContent(r.head), inner);
                 r.statsH = small.CalcHeight(new GUIContent(r.stats), inner);
                 r.tailH = small.CalcHeight(new GUIContent(r.tail), inner);
-                r.h = Mathf.Max(rowH0, r.headH + r.statsH + r.tailH + u * 0.5f);
+                r.foalH = r.foal != null ? label.CalcHeight(new GUIContent(r.foal), inner) : 0f;
+                r.h = Mathf.Max(rowH0, r.headH + r.foalH + r.statsH + r.tailH + u * 0.5f);
                 if (used > 0f && used + r.h > room) { starts.Add(i); used = 0f; }
                 used += r.h;
             }
@@ -188,8 +190,17 @@ namespace Market
                 float tx = p.x + pad * 2f + pic;
                 var row = new Rect(p.x, y, p.width, r.h);
                 Words(new Rect(tx, y, inner, r.headH), r.head, label, row);
-                Words(new Rect(tx, y + r.headH, inner, r.statsH), r.stats, small, row);
-                Words(new Rect(tx, y + r.headH + r.statsH, inner, r.tailH), r.tail, small, row);
+                float ty = y + r.headH;
+                // A mare in foal says so right under her name, and how far along she is (B1796).
+                if (r.foal != null)
+                {
+                    GUI.color = new Color(1f, 0.85f, 0.5f);
+                    Words(new Rect(tx, ty, inner, r.foalH), r.foal, label, row);
+                    GUI.color = Color.white;
+                    ty += r.foalH;
+                }
+                Words(new Rect(tx, ty, inner, r.statsH), r.stats, small, row);
+                Words(new Rect(tx, ty + r.statsH, inner, r.tailH), r.tail, small, row);
                 // Sell (B492): one press asks, the second sells. A horse that can't be sold says why.
                 float bx = p.xMax - pad - sellW, sh = Mathf.Min(u * 2.2f, rowH0 * 0.42f);
                 float low = y + sh + u * 0.25f;

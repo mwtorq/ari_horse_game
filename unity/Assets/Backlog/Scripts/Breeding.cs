@@ -179,6 +179,16 @@ namespace Backlog
             return $"{Name(h)} is too young to carry a rider. Wait {left} more day{(left == 1 ? "" : "s")}.";
         }
 
+        /// <summary>"In foal, 50% along, 2 days to go" for a mare who is, or null: the Horses list and her family page say it.</summary>
+        public static string FoalWords(RanchHorse h)
+        {
+            if (!InFoal(h)) return null;
+            int left = Mathf.Clamp(RanchStore.GetInt(DueKey + h.gameObject.name, 0) - Day, 0, FoalDays);
+            if (left == 0) return "In foal, " + Note(h);
+            int along = Mathf.RoundToInt(100f * (FoalDays - left) / FoalDays);
+            return $"In foal, {(along == 0 ? "just begun" : along + "% along")}, {left} day{(left == 1 ? "" : "s")} to go";
+        }
+
         /// <summary>"in foal, 2 days to go" or "3 days old" for the care panel (shown by HorseSex).</summary>
         public static string Note(RanchHorse h)
         {

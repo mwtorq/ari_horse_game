@@ -5,6 +5,8 @@ toy mouse for cats, an empty bowl with the food and the water that fill it, and 
 
 One 512 px picture (pet_toys.jpg), drawn here, holds every surface. Sizes are meters; the pouch is stretched to its pet by
 Pets.PetPack.
+
+The pet saddlebags and backpacks sold at the clothing shops (B1795) are built by build_pet_bags.py, which uses this file's Part.
 """
 import math
 import os
@@ -248,4 +250,5 @@ def main():
     os._exit(0)
 
 
-main()
+if __name__ == "__main__":
+    main()

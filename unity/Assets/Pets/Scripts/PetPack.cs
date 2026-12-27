@@ -8,17 +8,17 @@ namespace Pets
     /// Pets out with you (B1744, B1745, B1746; user, Dec 26, 2026: "they can ride in the car/trailer with you", "cat can sit
     /// in a pouch on the horse's saddle (or small dogs)", "dogs can run beside your horse while you're riding - hit a button
     /// to summon them"). On foot they walk with you. In the saddle a cat, or else your smallest dog, sits in the leather pouch
-    /// behind the saddle and the other dogs run beside the horse. When you drive they sit in the car, the truck, its bed
+    /// behind the saddle, a second small one in the backpack you wear (PetPack.Bag.cs), and the other dogs run beside the horse. When you drive they sit in the car, the truck, its bed
     /// or the trailer. "Call dogs" beside the riding buttons whistles for them wherever you are; the "Pets" row of the
     /// three-dot list opens your pets' page, where any one can come along or go home.
     /// Added to the player by PetHome.
     /// </summary>
-    public class PetPack : MonoBehaviour
+    public partial class PetPack : MonoBehaviour, IPetGround
     {
         public const int MenuRow = 16;
         const float Lost = 32f;
 
-        enum At { Ground, Pouch, Vehicle, Away }
+        enum At { Ground, Pouch, Pack, Vehicle, Away }
 
         class Mate
         {
@@ -67,6 +67,7 @@ namespace Pets
             foreach (var m in mates) if (m.pet != null) Destroy(m.pet.gameObject);
             mates.Clear();
             DropPouch();
+            DropPack();
             ClearGlass(null);
         }
 
@@ -100,6 +101,7 @@ namespace Pets
                 if (m.pet == null || !up.Contains(m.info)) continue;
                 any = true;
                 if (m == rider) { rider = null; DropPouch(); }
+                if (m == packer) packer = null;
                 if (m.at == At.Ground) m.start = m.pet.transform.position;
                 Destroy(m.pet.gameObject);
                 m.pet = null; m.at = At.Away; m.arrive = true; m.waitTo = 0f;
@@ -118,13 +120,19 @@ namespace Pets
             return line;
         }
 
-        /// <summary>One pet comes along. Only one cat goes out at a time: there is one pouch.</summary>
+        /// <summary>One pet comes along. One cat goes out at a time, for the saddlebag, or two when you wear a pet backpack.</summary>
         public static string Bring(PetInfo pet)
         {
             string line = $"{pet.name} comes along.";
             if (pet.Cat)
-                foreach (var p in PetBook.Mine)
-                    if (p != pet && p.Cat && p.along) { p.along = false; line = $"{pet.name} comes along, and {p.name} goes home: one cat fits the pouch."; }
+            {
+                var out1 = PetBook.Mine.FindAll(p => p != pet && p.Cat && p.along);
+                if (out1.Count >= CatsOut)
+                {
+                    out1[0].along = false;
+                    line = $"{pet.name} comes along, and {out1[0].name} goes home. " + (CatsOut > 1 ? "Two cats can come: one in the saddlebag, one in your backpack." : "One cat fits the saddlebag. A pet backpack from a clothing shop takes a second one.");
+                }
+            }
             PetBook.Along(pet, true);
             return line;
         }
@@ -170,16 +178,17 @@ namespace Pets
             sureTo = 0f;
             if (whistle == null) whistle = Summon.HorseCall.MakeWhistle();
             GameSound.SoundOut.Play2D(whistle, 0.6f);
+            int cats = PetBook.Mine.FindAll(p => p.Cat && p.along).Count;
             foreach (var p in new List<PetInfo>(PetBook.Mine))
             {
                 if (any && p.Cat) continue;
                 if (send) { if (p.along) PetBook.Along(p, false); continue; }
-                if (!p.along) { names.Add(p.name); Bring(p); if (p.Cat) break; }
+                if (!p.along) { if (p.Cat && cats++ >= CatsOut) break; names.Add(p.name); Bring(p); }
                 else if (!With(p)) { names.Add(p.name); Hurry(p); }
             }
             if (names.Count == 0) return;
             string who = Names(names);
-            pages.Say(send ? $"{who} {(names.Count == 1 ? "heads" : "head")} home." : any ? $"Here {(names.Count == 1 ? "comes" : "come")} {who}!" : $"{who} hops into the pouch.", 3.5f);
+            pages.Say(send ? $"{who} {(names.Count == 1 ? "heads" : "head")} home." : any ? $"Here {(names.Count == 1 ? "comes" : "come")} {who}!" : $"{who} {(names.Count == 1 ? "hops into the saddlebag" : "hop into your bags")}.", 3.5f);
         }
 
         /// <summary>One that fell behind comes now, from behind you or else right beside you.</summary>
@@ -225,24 +234,43 @@ namespace Pets
         void Seats()
         {
             foreach (var m in mates) if (m.pet == null && !m.leaving) Make(m);
-            rider = null;
+            rider = packer = null;
             if (inside == null && player != null && player.Riding)
-                foreach (var m in mates)
-                {
-                    if (m.leaving || m.pet == null || !FitsPouch(m.info)) continue;
-                    if (rider == null || m.info.Cat && !rider.info.Cat || m.info.Cat == rider.info.Cat && Sit(m.info).w < Sit(rider.info).w) rider = m;
-                }
+            {
+                var small = Small();
+                if (small.Count > 0) rider = small[0];
+                if (small.Count > 1 && pack != null) packer = small[1];
+            }
             if (inside != null) { Load(inside); return; }
             ClearGlass(null);
             foreach (var m in mates)
             {
                 if (m.pet == null) continue;
                 if (m == rider && Pouch(player.Mount, m.info)) { Hold(m, At.Pouch, pouch, PouchSeat(m.info), "Sit", true); continue; }
-                if (m.at == At.Pouch || m.at == At.Vehicle) Down(m);
+                if (m == packer) { InPack(m); continue; }
+                if (m.at == At.Pouch || m.at == At.Pack || m.at == At.Vehicle) Down(m);
             }
             if (rider == null) DropPouch();
             int n = 0;
-            foreach (var m in mates) if (m != rider) m.side = n++;
+            foreach (var m in mates) if (m != rider && m != packer) m.side = n++;
+        }
+
+        /// <summary>The ones that ride in a bag, first the one for the saddlebag: cats, then the smallest dogs.</summary>
+        List<Mate> Small()
+        {
+            var l = mates.FindAll(m => !m.leaving && m.pet != null && FitsPouch(m.info));
+            l.Sort((a, b) => a.info.Cat != b.info.Cat ? (a.info.Cat ? -1 : 1) : Sit(a.info).w.CompareTo(Sit(b.info).w));
+            return l;
+        }
+
+        /// <summary>Someone belongs in a bag and is not, or the other way round.</summary>
+        bool Misplaced()
+        {
+            if (!player.Riding) return rider != null || packer != null;
+            if (rider != null && pouchOn != player.Mount) return true;
+            int bagged = 0;
+            foreach (var m in mates) if (m.pet != null && !m.leaving && (m.at == At.Pouch || m.at == At.Pack)) bagged++;
+            return bagged != Mathf.Min(Small().Count, pack != null ? 2 : 1);
         }
 
         void Make(Mate m)
@@ -268,7 +296,7 @@ namespace Pets
             Tuck(m, tuck);
         }
 
-        /// <summary>In the pouch the tail is inside with the rest of it.</summary>
+        /// <summary>In a bag the tail is inside with the rest of it.</summary>
         static void Tuck(Mate m, bool on)
         {
             foreach (var t in m.pet.motion.GetComponentsInChildren<Transform>(true))
@@ -382,8 +410,8 @@ namespace Pets
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             if (dt <= 0f) return;
             var ride = Trailer.HorseRig.OnTrip != null ? Trailer.HorseRig.OnTrip : Vehicles.VehicleDrive.Current;
-            bool pouchWrong = inside == null && ride == null && (player.Riding ? rider != null && pouchOn != player.Mount || rider == null && mates.Exists(m => !m.leaving && m.pet != null && FitsPouch(m.info)) : rider != null);
-            if (ride != inside || pouchWrong && Time.time >= nextSeats) { nextSeats = Time.time + 1f; inside = ride; Seats(); }
+            Wear();
+            if (ride != inside || Time.time >= nextSeats && inside == null && ride == null && Misplaced()) { nextSeats = Time.time + 1f; inside = ride; Seats(); }
             bool hide = CityLife.BusRide.Riding || !player.enabled && inside == null;
             var body = Leader;
             var here = body.position;
@@ -418,9 +446,10 @@ namespace Pets
                     Destroy(m.pet.gameObject);
                     mates.RemoveAt(i);
                     if (rider == m) { rider = null; DropPouch(); }
+                    if (packer == m) packer = null;
                     continue;
                 }
-                if (m.at == At.Pouch || m.at == At.Vehicle) continue;
+                if (m.at == At.Pouch || m.at == At.Pack || m.at == At.Vehicle) continue;
                 if (hide) { if (m.at == At.Ground) { m.at = At.Away; m.pet.gameObject.SetActive(false); } continue; }
                 if (m.at == At.Away)
                 {
@@ -431,7 +460,7 @@ namespace Pets
                     if (stands) { m.start = null; m.arrive = false; m.tries = 0; }
                     continue;
                 }
-                Move(m, body, dt);
+                if (!m.pet.busy) Move(m, body, dt);
             }
         }
 
@@ -619,7 +648,7 @@ namespace Pets
             var model = Instantiate(prefab, pouch);
             model.name = "Leather";
             model.transform.localPosition = Vector3.zero;
-            foreach (var r in model.GetComponentsInChildren<Renderer>()) r.sharedMaterial = PetMaker.Coat("Pets/Things/pet_toys");
+            foreach (var r in model.GetComponentsInChildren<Renderer>()) r.sharedMaterial = PetGoods.Stuff(PetGoods.Saddlebag);
             pouchOn = horse;
             // It moves with the horse's back.
             Transform bone = horse.backBone;
@@ -661,6 +690,7 @@ namespace Pets
         void Load(Vehicles.VehicleDrive v)
         {
             DropPouch();
+            packer = null;
             var lanes = new List<Lane>();
             var on = v.transform;
             // Beside you, behind you and in the back. In the cabs the seats are at the window sills, 1.16 m up; a big dog
@@ -743,7 +773,7 @@ namespace Pets
 
 #if UNITY_EDITOR
         /// <summary>The editor's stills: these pets with a rider's horse or in a vehicle. Destroy the object to put all back.</summary>
-        public static PetPack ForStill(RanchPlayer p, Vehicles.VehicleDrive v, RanchHorse horse, params PetInfo[] who)
+        public static PetPack ForStill(RanchPlayer p, Vehicles.VehicleDrive v, RanchHorse horse, string bag, params PetInfo[] who)
         {
             var go = new GameObject("PetPackStill");
             go.SetActive(false);
@@ -751,6 +781,7 @@ namespace Pets
             pack.player = p;
             pack.root = new GameObject("PetsAlong").transform;
             foreach (var w in who) { var m = new Mate { info = w, side = pack.mates.Count }; pack.mates.Add(m); pack.Make(m); }
+            if (bag != null && p.riderFigure != null) pack.Strap(p.riderFigure, false, bag);
             if (v != null) pack.Load(v);
             if (horse == null) return pack;
             var h = horse.transform;
@@ -758,11 +789,12 @@ namespace Pets
             {
                 if (m.pet == null) continue;
                 if (pack.rider == null && FitsPouch(m.info) && pack.Pouch(horse, m.info)) { pack.rider = m; Hold(m, At.Pouch, pack.pouch, PouchSeat(m.info), "Sit", true); m.side = -1; continue; }
+                if (pack.packer == null && pack.pack != null && FitsPouch(m.info)) { pack.packer = m; pack.InPack(m); }
             }
             int n = 0;
             foreach (var m in pack.mates)
             {
-                if (m.pet == null || m == pack.rider) continue;
+                if (m.pet == null || m == pack.rider || m == pack.packer) continue;
                 int row = n / 2;
                 var at = h.TransformPoint(new Vector3((n % 2 == 0 ? 1f : -1f) * (1.55f + row * 0.25f), 0f, 0.5f - row * 1.7f));
                 if (Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out var hit, 9f, ~0, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
@@ -778,7 +810,9 @@ namespace Pets
         {
             foreach (var m in mates) if (m.pet != null) DestroyImmediate(m.pet.gameObject);
             if (root != null) DestroyImmediate(root.gameObject);
+            packer = null;
             DropPouch();
+            DropPack();
             ClearGlass(null);
             DestroyImmediate(gameObject);
         }

@@ -237,6 +237,100 @@ namespace Pets
             Play("Stand", false, 0.25f);
         }
 
+        // ------------------------------------------------------------------ tricks (B1797)
+
+        PetTricks.Trick act;
+        float actAt;
+        string body = "";
+        Action acted;
+        int[][] actParts;
+
+        public bool Acting => act != null;
+        /// <summary>Seconds into the trick, or less than 0 while it takes the pose the trick starts from.</summary>
+        public float ActTime => act != null ? actAt : -1f;
+
+        /// <summary>Does a trick on the spot: first the pose it starts from, then the trick over it. Calls back when it is over.</summary>
+        public bool Act(string trick, string ofBody, Action done = null)
+        {
+            var t = PetTricks.Find(trick);
+            if (moves == null || t == null) return false;
+            act = t; body = ofBody; acted = done;
+            actAt = -1f;
+            actParts = new int[t.tracks.Length][];
+            for (int k = 0; k < t.tracks.Length; k++)
+            {
+                int top = Array.IndexOf(moves.bones, t.tracks[k].part);
+                var under = new List<int>();
+                for (int i = 0; i < bones.Length && top >= 0; i++)
+                    for (int b = i; b >= 0; b = parent[b]) if (b == top) { under.Add(i); break; }
+                actParts[k] = under.ToArray();
+            }
+            if (t.pose != "Walk") Take(t.pose);
+            return true;
+        }
+
+        /// <summary>Leaves the trick where it is.</summary>
+        public void EndAct() { act = null; acted = null; }
+
+        /// <summary>The editor's stills: straight to a moment of a trick.</summary>
+        public void SetAct(string trick, string ofBody, float seconds)
+        {
+            if (!Act(trick, ofBody)) return;
+            Set(act.pose, 0f);
+            actAt = seconds;
+            Sample(); Overlay(); Apply();
+            act = null;
+        }
+
+        /// <summary>Keeps the trick's time. True when it has just ended.</summary>
+        bool ActOn(float dt)
+        {
+            if (act.pose == "Walk") Walk(moves.WalkPace * 1.1f);
+            if (actAt < 0f)
+            {
+                if (act.pose != "Walk" && !(Settled && pose == act.pose && fade >= 1f)) return false;
+                actAt = 0f;
+            }
+            else actAt += dt;
+            return actAt >= act.seconds;
+        }
+
+        void ActEnd()
+        {
+            foreach (var t in act.tracks)
+                if (t.part.Length == 0 && t.axis == "go") transform.parent.position += transform.parent.forward * t.At(act.seconds) * moves.length;
+            if (act.pose == "Walk") Halt();
+            act = null;
+            var call = acted; acted = null;
+            call?.Invoke();
+        }
+
+        /// <summary>Turns the parts the trick turns, on top of the pose. Every turn in now is in the pet's own space, so a part is
+        /// turned by turning each bone of it.</summary>
+        void Overlay()
+        {
+            if (act == null || actAt < 0f) return;
+            for (int k = 0; k < act.tracks.Length; k++)
+            {
+                var t = act.tracks[k];
+                if (t.part.Length == 0) continue;
+                var q = Quaternion.AngleAxis(t.At(actAt), t.axis == "x" ? Vector3.right : t.axis == "y" ? Vector3.up : Vector3.forward);
+                foreach (int i in actParts[k]) now[i] = q * now[i];
+            }
+            foreach (var t in act.tracks)
+            {
+                if (t.part.Length > 0) continue;
+                float a = t.At(actAt);
+                if (t.axis == "lift") { hipsNow.y += a * moves.height; continue; }
+                if (t.axis == "go") { hipsNow.z += a * moves.length; continue; }
+                var q = Quaternion.AngleAxis(a, t.axis == "x" ? Vector3.right : t.axis == "z" ? Vector3.forward : Vector3.up);
+                var about = t.axis == "turn" ? Vector3.zero : new Vector3(0f, hipsNow.y, 0f);
+                hipsNow = q * (hipsNow - about) + about;
+                for (int i = 0; i < now.Length; i++) now[i] = q * now[i];
+            }
+            hipsNow.y += PetTricks.Rise(act.id, body, actAt);
+        }
+
         /// <summary>Puts it straight into a pose, for pictures and for pets first seen.</summary>
         public void Set(string want, float seconds)
         {
@@ -260,8 +354,10 @@ namespace Pets
                 Sample();
                 Next();
             }
+            if (act != null && ActOn(Time.deltaTime)) ActEnd();
             if (skin != null && !skin.isVisible) return;            // out of sight: keep time, leave the bones
             Sample();
+            Overlay();
             Apply();
         }
 
