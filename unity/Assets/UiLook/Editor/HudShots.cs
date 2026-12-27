@@ -73,7 +73,13 @@ namespace HorseChapter.UiLook.EditorTools
                 {
                     string path = Path.Combine(dir, $"hud-{panel.name}-{d.name}.png");
                     if (panel.name.StartsWith("pc-") && d.name != "pc") continue;       // a page only a PC has
-                    if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
+                    if (!global::Ranch.EditorTools.ShotFilter.Want(path))
+                    {
+                        // A panel with a tap test is tested in every build, on one phone each way up, also when nobody asked
+                        // for its stills: the exhibit's page went out with no way to close it (B1752).
+                        if (!(d.name == "iphone" || d.name == "android-portrait") || !Taps.Exists(t => t.panel == panel.name)) continue;
+                        path = Path.Combine(Path.GetTempPath(), Path.GetFileName(path));
+                    }
                     GameScreen.Simulate(d.w, d.h, d.dpi, d.safe);
                     PcPlay.PcInput.ForStill(d.name == "pc");
                     tapWhere = $"{panel.name} on {d.name}";

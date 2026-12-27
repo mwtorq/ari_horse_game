@@ -177,10 +177,10 @@ namespace World
             GUI.depth = -16;
             float wide = GameScreen.width, tall = GameScreen.height;
             GUI.color = new Color(0.08f, 0.07f, 0.06f, 1f);
-            RanchHud.Shape(new Rect(0f, 0f, wide, tall), Texture2D.whiteTexture);
             // The page itself, as the open panel. HudSpace takes a box over the whole screen for a fade, so the picture alone
             // counted as the panel, and Close, which stands outside the picture, was hidden with the rest of the screen (B1752).
             RanchHud.Shape(new Rect(wide * 0.01f, tall * 0.01f, wide * 0.98f, tall * 0.98f), Texture2D.whiteTexture);
+            RanchHud.Shape(new Rect(0f, 0f, wide, tall), Texture2D.whiteTexture);     // after it, or the screen's rim stays bare
             GUI.color = Color.white;
             Layout(open.width / (float)open.height, out Rect picture, out Rect close);
             RanchHud.Shape(picture, open, ScaleMode.StretchToFill, false);
