@@ -503,6 +503,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 3:30 PM:** "yes, grow up": puppies and kittens you adopt grow into adults; this replaces staying the age they were adopted at (B1720).
   It takes 5 game days, in one step when the day begins (B1793; the number of days is the thread's pick).
 - **Dec 27, 3:32 PM:** "make kittens/cats walk faster" (B1794).
+- **Dec 27, 3:44 PM:** "when you use those and play with pets, you bond more - make bond levels.  up to level 5 they learn a new trick - level appropriate and animal (dog/cat)/breed appropriate.": pets have bond levels 1 to 5, raised by playing and by using toys, food and treats, and each level teaches a trick that suits the level, a dog or a cat, and the breed (B1797).
+- **Dec 27, 3:45 PM:** "if you don't feed as necessary, bond amount (but not level) goes down": a pet that isn't fed when it needs it loses bond within its level, never a level (B1797).
+- **Dec 27, 3:48 PM:** "no, don't reuse - make good movements": pet tricks get new, well-made movements, not the pet movements the game already has, even when that takes longer (B1797).
 
 ## 7. Horses: models, breeds and looks
 
@@ -781,6 +784,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 1:06 AM:** a horse you sold can turn up again, keeping the name you gave it;
   possible, but unlikely: a 3 in 100 chance each time a horse seller's stock changes, for a horse sold at least 9 game days before, and you can buy it back with its name, coat and stats;
   a traveler may also ride it, about 2 times in 100 when their horse matches, and says its name (B1776).
+- **Dec 27, 3:40 PM:** "need to be able to see in horse inventory that a mare is pregnant and how far along": the Horses list says when a mare is in foal and how far along she is (B1796).
 
 ## 11. Shows, championships and prizes
 
@@ -994,6 +998,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 6:25 PM:** "Make sure this sign changes for any business when open or closed": every business's OPEN or CLOSED sign follows its hours (B1749).
 - **Dec 26, 6:23 PM:** "Can still enter closed businesses (like the city horse market shop)": the City Horse Market, Rosa's and Juan's close at night like every other business (B1736).
 - **Dec 27, 12:41 AM (B1727):** "Bridles still offensive looking": a bridle is always shown worn by a horse or a true-to-life horse's head, never as bare straps with a hanging loop of reins, in pictures and on walls.
+- **Dec 27, 3:39 PM:** "you need to be able to buy different saddlebags for your pets (only one active) at rays clothing shop ( and other clothing shops) you should be able to buy backpacks  for your 2nd pet to be in": every clothing shop sells pet saddlebags, one in use at a time, and backpacks that carry a second pet.
+  "yes on the backpack for small dogs" (3:43 PM): small pets ride in a backpack, and big dogs run alongside.
+  Six saddlebags to buy beside the free brown one, and seven backpacks, are the thread's pick (B1795).
+- **Dec 27, 3:44 PM:** "you should be able to buy toys for pets", "at adoption center, you can buy toys/food/bowls/treats": the Pet Adoption Center sells pet toys, food, bowls and treats (B1797).
 
 ## 13. Rider, character creator and clothes
 
