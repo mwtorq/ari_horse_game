@@ -473,10 +473,25 @@ namespace Ranch
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r, text);
-            bool hit = GUI.RepeatButton(r, text, style);
+            bool hit = GUI.RepeatButton(r, text, style) | FingerOn(r);
             style.fontSize = was;
             PcPlay.PcInput.Seen(r, text, true);
             return hit || PcPlay.PcInput.Held(text);
+        }
+
+        // Unity's own buttons hear only the first finger on the screen. The finger that walks or runs you is that one, so
+        // Jump under a second finger did nothing (user, Dec 27, 2026: "person can't jump while running", B1789).
+        static bool FingerOn(Rect r)
+        {
+            if (Input.touchCount < 2) return false;
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                Touch t = Input.GetTouch(i);
+                if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) continue;
+                Vector2 at = GUIUtility.ScreenToGUIPoint(new Vector2(t.position.x, GameScreen.height - t.position.y));
+                if (r.Contains(at)) return true;
+            }
+            return false;
         }
 
         public static bool Button(Rect r, string text) => Button(r, text, GUI.skin.button);
