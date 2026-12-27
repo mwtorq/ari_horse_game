@@ -864,6 +864,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   ribbons at 30, 60 and 90 and prizes as in jumping.
   It joins the championships and the Grand Final rotation after the one already announced.
 - **Dec 26, 11:20 AM (B1690, thread's pick under "enough time to run it"):** a cross-country round starts only when about 4 game hours are left before the 8 PM close, enough for the whole course.
+- **Dec 27, 9:13 AM:** rival horses in a race wear name tags (the horse's name and its rider's), so a horse you sold can be spotted there: "Yes"; a rival rides one about 3 times in 100 when their horse has its breed and coat (B1777, B1776).
 
 ## 12. Economy, shops and goods
 
