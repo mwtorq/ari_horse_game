@@ -100,7 +100,34 @@ namespace Ranch.EditorTools
 
         /// <summary>Furnishes the placed house and hangs its doors. Called right after the house is placed (its
         /// mesh colliders are on already).</summary>
-        static void BuildHouseInside(Transform house)
+        static void BuildHouseInside(Transform house) => BuildHouseInside(house, true);
+
+        /// <summary>For the world's farmhouses, which are the ranch's house model (B1763): the same finished rooms, furniture,
+        /// lamps and doors, with the wall colors dealt out differently at each farm. No bed to sleep in: that is yours.</summary>
+        public static void BuildFarmHouseInside(Transform house) => BuildHouseInside(house, false);
+
+        static int farmHouses;
+
+        /// <summary>Gives a farmhouse its own wall colors out of the ones there are.</summary>
+        static void DealWallColors(Transform house, int turn)
+        {
+            string[] walls = { "ip_wall_cream", "ip_wall_sage", "ip_wall_blue", "ip_wallpaper" };
+            foreach (var r in house.GetComponentsInChildren<Renderer>(true))
+            {
+                var shared = r.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < shared.Length; i++)
+                {
+                    int at = shared[i] ? Array.IndexOf(walls, shared[i].name) : -1;
+                    if (at < 0 || !Materials.TryGetValue(walls[(at + turn) % walls.Length], out var mat)) continue;
+                    shared[i] = mat;
+                    changed = true;
+                }
+                if (changed) r.sharedMaterials = shared;
+            }
+        }
+
+        static void BuildHouseInside(Transform house, bool home)
         {
             string path = Path.GetFullPath(Data + "/house.json");
             if (!File.Exists(path)) return;
@@ -117,6 +144,8 @@ namespace Ranch.EditorTools
                 }
                 if (changed) r.sharedMaterials = shared;
             }
+            if (home) farmHouses = 0;
+            else DealWallColors(house, 1 + farmHouses++ % 3);
             var data = JsonUtility.FromJson<HouseData>(File.ReadAllText(path));
             var sizes = new Dictionary<string, Vector3>();
             string sizePath = Path.GetFullPath(Data + "/house_props.json");
@@ -222,7 +251,7 @@ namespace Ranch.EditorTools
                 box.size = new Vector3(rp.width, 0.1f, along.magnitude);
             }
 
-            if (data.bed != null && data.bed.pos != null)
+            if (home && data.bed != null && data.bed.pos != null)
             {
                 var bed = new GameObject("Bed");
                 bed.transform.SetParent(house, false);
@@ -234,6 +263,15 @@ namespace Ranch.EditorTools
                 // The front porch, just outside the front door (house frame -0.53, -3.66), facing out (B536).
                 rb.porchSpot = house.TransformPoint(L(new[] { -0.5f, -5.0f, 0.72f }));
                 rb.porchYaw = house.eulerAngles.y;
+            }
+
+            if (!home)
+            {
+                var farm = house.gameObject.AddComponent<Ranch.FarmHouse>();
+                farm.inside = inside.gameObject;
+                farm.lamps = lights.GetComponentsInChildren<Light>(true).Where(x => x.name == "HouseLamp").ToArray();
+                Debug.Log($"[Ranch] farmhouse at ({house.position.x:F0}, {house.position.z:F0}): {props} pieces of furniture, {data.lamps?.Length ?? 0} lamps, {doors} doors");
+                return;
             }
 
             var rh = house.gameObject.AddComponent<Ranch.RanchHouse>();

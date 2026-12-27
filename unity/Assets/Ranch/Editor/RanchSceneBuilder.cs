@@ -77,6 +77,10 @@ namespace Ranch.EditorTools
             var layout = JsonUtility.FromJson<Layout>(ReadText(Data + "/layout.json"));
             var mats = JsonUtility.FromJson<MaterialFile>(ReadText(Art + "/materials.json"));
             foreach (var spec in mats.materials) Materials[spec.name] = CreateMaterial(spec);
+            // The rooms' materials too, before any house prefab is made: the neighbors' farmhouses are placed from that
+            // prefab, and stood there with bare, flat brown rooms because it was made without them (B1763).
+            Unpainted.Clear();
+            LoadHouseMaterials();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             BuildTerrain(layout.terrain, mats.terrain, layout.details ?? new DetailSpec[0]);
@@ -397,6 +401,10 @@ namespace Ranch.EditorTools
             return m;
         }
 
+        /// <summary>Parts of ranch models left without their material, which the game draws flat and plain; the build fails
+        /// on them (B1763).</summary>
+        public static readonly List<string> Unpainted = new List<string>();
+
         static GameObject Prefab(string model)
         {
             if (Prefabs.TryGetValue(model, out var cached)) return cached;
@@ -410,7 +418,11 @@ namespace Ranch.EditorTools
                 {
                     string key = shared[i] ? shared[i].name : "";
                     if (Materials.TryGetValue(key, out var mat)) shared[i] = mat;
-                    else Debug.LogWarning($"[Ranch] no material spec for '{key}' on {model}");
+                    else
+                    {
+                        Debug.LogWarning($"[Ranch] no material spec for '{key}' on {model}");
+                        if (!Unpainted.Contains($"'{key}' on {model}")) Unpainted.Add($"'{key}' on {model}");
+                    }
                 }
                 r.sharedMaterials = shared;
             }

@@ -571,6 +571,12 @@ namespace World.EditorTools
                 AddColliders(inst, p.col, p.m);
                 if (p.m == "LookoutTower") GuardDeck(h);
                 if (p.m == "ranch:Barn") FitFarmBarn(inst.transform);
+                if (p.m == "ranch:House")
+                {
+                    // Finished, furnished rooms in the neighbors' farmhouses (B1763).
+                    try { global::Ranch.EditorTools.RanchSceneBuilder.BuildFarmHouseInside(h); }
+                    catch (Exception e) { Debug.LogError("[World] farmhouse rooms failed: " + e); }
+                }
                 if (p.m.StartsWith("CaveSystem")) LightCave(inst.transform);
                 if (p.m == "Bison")
                 {

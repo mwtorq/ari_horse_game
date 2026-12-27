@@ -19,7 +19,8 @@ namespace Ranch.EditorTools
             HudShots.Panels.Add(("horse-stats", on => Show(on, false, false)));
             HudShots.Panels.Add(("horse-stats-list", on => Show(on, true, false)));
             HudShots.Panels.Add(("horse-stats-page", on => Show(on, false, true)));
-            HudShots.Checks.Add(("horse-stats", () => RanchPlayer.StillStats == null || Drawn("Name") && Drawn("Hide") ? null : "the horse stats' Name and Hide buttons were not drawn"));
+            HudShots.Checks.Add(("horse-stats", () => RanchPlayer.StillStats == null || Drawn("Name") && Drawn("Hide")
+                ? HudSpace.Labeled["Hide"].yMax <= RanchHud.HorsePanelBottom ? null : "the Hide button hangs out of the horse stats' panel" : "the horse stats' Name and Hide buttons were not drawn"));
             HudShots.Checks.Add(("horse-stats-list", () => Gone("the three-dot list")));
             HudShots.Checks.Add(("horse-stats-page", () => Gone("an open page")));
         }

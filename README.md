@@ -1571,6 +1571,8 @@ Use those only for testing a branch.
   - the streets have manhole covers, storm drains and patched asphalt;
   - road signs show Horse Crossing and Speed Limit 15 on the roads in, Yield at the square, Stop at the lanes and Horse Parking by the hitching rails.
 - **Four neighbor farms** with their owners, one **show grounds** east of town with the **dressage arena**, **jump ring**, **racetrack** and **barrel pen** side by side on an avenue, a **beach**, a **gem mine**, forests and a dark forest.
+  - Each neighbor's farmhouse can be walked through, upstairs and down, with wood floors, painted walls, furniture you can sit on, a lit fireplace, lamps and doors that open (B1763).
+  - The wall colors differ from your own house.
 - A **city** in the northeast, a **desert** in the southwest and a **tundra** in the southeast.
 - A **hidden underwater city** in the northwest, about 115 ft down.
   - Nothing shows from the surface; you find it only by exploring the caves: there are seven around the world, and just one of them goes through.
@@ -1767,6 +1769,7 @@ Use those only for testing a branch.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
   - The horse stats and their Name and Hide buttons stay in one place and hide together while the three-dot list or any page is open (B1760).
+  - Hide sits inside the stats panel, in its bottom right corner (B1764).
 - **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.
   - The coins, gems and level at the top of the screen hide behind an open panel too, and the build fails if any screen draws over another screen's panel (B1519).
   - That holds for the Horses list, Training and the world map too, and the Menu button hides with the rest (B1441).
