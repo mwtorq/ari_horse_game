@@ -161,7 +161,7 @@ namespace Jobs
                     new Step("Give a ride at Market Hall", MarketHall) { act = "Lift him up", actor = "boy2" },
                     new Step("Give a ride at the Canal Bridge", Canal) { act = "Lift her up", actor = "girl" },
                     new Step("Give a last ride at the plaza", HorsePlaza) { act = "Lift him up", actor = "boy" } } },
-            new Job { id = "delivery", title = "Delivery rider", at = FeedStore, level = 2, pay = 50, xp = 5, riding = true, open = 7f, close = 19f, hours = 2f,
+            new Job { id = "delivery", title = "Delivery rider", at = FeedStore, level = 2, pay = 50, xp = 5, riding = true, open = 8f, close = 19f, hours = 2f,
                 blurb = "Deliver hay and grain to the city's barns and hot food to people, from your saddlebags.",
                 steps = new Step[0] },         // built fresh each day (StartShift)
             new Job { id = "steward", title = "Stadium shop steward", at = Stadium, level = 3, pay = 55, xp = 5, open = 12f, close = 22f, hours = 2f,
