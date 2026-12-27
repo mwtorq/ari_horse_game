@@ -1,4 +1,0 @@
-## backlog: Open
-| B1790 | A flag that says whether a build notifies the testers, off by default | built, PR | User → coordinator | 2026-12-27 | User (2:53 PM CST): "add flag allowing me to indicate if a build should notify testers. default to no." The flag is the `notify testers` label on any pull request in the build, read when the iPhone file is uploaded. Without it the build is uploaded to Firebase but not shared, because Firebase always emails the people it shares a build with. A build can also be shared later from the Firebase console. | B1787 |
-## decisions: Builds, CI and repository
-- **Dec 27, 2:53 PM (B1790):** "add flag allowing me to indicate if a build should notify testers. default to no.": testers see a Firebase build and get its email only when a pull request in it has the `notify testers` label.
