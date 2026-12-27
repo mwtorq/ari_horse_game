@@ -818,6 +818,7 @@ They take the place of TestFlight, which Apple doesn't allow for testers under 1
   - The device can install from the next build on.
 - **Telling testers:** each `ongoing` build is uploaded to Firebase, but testers don't see it or get an email unless you ask (B1790).
   - To ask, add the `notify testers` label to any pull request in the build, before it merges or while the build runs; every tester group then gets it.
+  - Each run's summary on GitHub says "Email testers: yes" or "no" under "What this build makes", and the iPhone job adds the final answer when it uploads.
   - To share a build later, open it in the Firebase console under App Distribution, add the tester groups and choose Distribute.
 - **Firebase:** a project with an Apple app for `com.timberwilde.ahorsechapter`, App Distribution started, and at least one tester group.
   - An invite link from Firebase, as a QR code, lets a tester join from the iPhone or iPad itself.
