@@ -10,6 +10,8 @@ namespace Ranch
     /// comes up into contact at speed or when the horse stretches its head.
     /// The bit rings are found on the bridle shown (the model's western bridle, the English one or the halter) as
     /// the lowest points of the front of the headpiece on each side, and kept in the head bone's space.
+    /// With a running martingale on, each rein passes through the martingale's ring on that side of the neck, as it does
+    /// on a real one (B1788), and an English rein is ridden in a light, even contact instead of a droop.
     /// </summary>
     public partial class RanchRider
     {
@@ -19,6 +21,9 @@ namespace Ranch
         float reinLength, bridleAt;
         LineRenderer reinL, reinR, bight;
         Material reinMat;
+        SkinnedMeshRenderer martingale;
+        Transform ringBoneL, ringBoneR;
+        Vector3 ringLocalL, ringLocalR;
         static readonly Vector3[] reinPts = new Vector3[16];
         const int ReinPts = 16;
 
@@ -92,6 +97,35 @@ namespace Ranch
             Debug.Log($"[Ranch] reins on {horse.name}: bridle {bridle.name}, bit rings {local[li]} and {local[ri]} (horse space)");
         }
 
+        /// <summary>The martingale the horse wears, and its two rings, each kept on the bone it is skinned to.</summary>
+        void FindRings()
+        {
+            ringBoneL = ringBoneR = null;
+            martingale = null;
+            foreach (var r in horse.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+                if (r.enabled && r.gameObject.name == "Martingale") { martingale = r; break; }
+            var mesh = martingale != null ? martingale.sharedMesh : null;
+            if (mesh == null || !mesh.isReadable || mesh.subMeshCount < 2) return;
+            Vector3[] world = DrawnPoints(martingale, horse.name);
+            if (world == null) return;
+            Transform h = horse.transform;
+            Vector3 sumL = Vector3.zero, sumR = Vector3.zero;
+            int nL = 0, nR = 0, atL = 0, atR = 0;
+            foreach (int i in mesh.GetIndices(1))
+            {
+                if (h.InverseTransformPoint(world[i]).x < 0f) { sumL += world[i]; nL++; atL = i; }
+                else { sumR += world[i]; nR++; atR = i; }
+            }
+            if (nL == 0 || nR == 0) return;
+            var weights = mesh.boneWeights;
+            var bones = martingale.bones;
+            ringBoneL = bones[weights[atL].boneIndex0];
+            ringBoneR = bones[weights[atR].boneIndex0];
+            if (ringBoneL == null || ringBoneR == null) { ringBoneL = ringBoneR = null; return; }
+            ringLocalL = ringBoneL.InverseTransformPoint(sumL / nL);
+            ringLocalR = ringBoneR.InverseTransformPoint(sumR / nR);
+        }
+
         static Transform HeadBone(Transform[] bones, Vector3 at, Transform owner)
         {
             Transform best = null, any = null;
@@ -160,6 +194,8 @@ namespace Ranch
         {
             bridle = null;
             bitBoneL = bitBoneR = null;
+            martingale = null;
+            ringBoneL = ringBoneR = null;
             reinLength = 0f;
             if (reinMat != null) Destroy(reinMat);
             reinMat = null;
@@ -178,6 +214,8 @@ namespace Ranch
                 var was = bridle;
                 if (bridleGone || bitBoneL == null || !Application.isPlaying) FindBit();
                 bridleAt = Time.time + 2f;
+                bool ringsGone = martingale == null || !martingale.gameObject.activeInHierarchy || !martingale.transform.IsChildOf(horse.transform);
+                if (ringsGone || !Application.isPlaying) FindRings();
                 if (bridle != was) reinMat = null;
             }
             if (bitBoneL == null) { ShowReins(false); return; }
@@ -196,8 +234,9 @@ namespace Ranch
             if (reinLength <= 0f) reinLength = Mathf.Max(dL, dR) * 1.012f;
             float pace = Mathf.InverseLerp(horse.gaitSpeeds[1], horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
             float length = reinLength * Mathf.Lerp(1f, 0.975f, pace);
-            Side(reinL, bitL, fistL, -h.right, length);
-            Side(reinR, bitR, fistR, h.right, length);
+            float droop = bridle != null && bridle.gameObject.name == "Tack_BridleEnglish" ? 0.03f : 0.12f;
+            Side(reinL, bitL, fistL, -h.right, length, droop, ringBoneL, ringLocalL);
+            Side(reinR, bitR, fistR, h.right, length, droop, ringBoneR, ringLocalR);
 
             // The bight: the joined ends, from one fist to the other, hanging over the withers on the right side.
             Vector3 mid = (fistL + fistR) * 0.5f + h.right * 0.2f - h.up * 0.12f + h.forward * 0.08f;
@@ -212,8 +251,9 @@ namespace Ranch
         }
 
         /// <summary>One rein: bit to fist, bowed out round the neck (widest two thirds of the way back, where the
-        /// neck is thickest), with whatever slack the length leaves hanging below the line.</summary>
-        void Side(LineRenderer lr, Vector3 bit, Vector3 fist, Vector3 outward, float length)
+        /// neck is thickest), with whatever slack the length leaves hanging below the line, droop
+        /// meters at most, and through the martingale's ring if there is one (ring: its bone, or null).</summary>
+        void Side(LineRenderer lr, Vector3 bit, Vector3 fist, Vector3 outward, float length, float droop, Transform ring, Vector3 ringLocal)
         {
             Vector3 dir = fist - bit;
             float d = dir.magnitude;
@@ -226,13 +266,27 @@ namespace Ranch
             down = down.sqrMagnitude > 1e-6f ? down.normalized : Vector3.down;
             // Arc length of a shallow sag s over span d is about d + 8 s^2 / (3 d).
             float slack = Mathf.Max(0f, length - d);
-            float sag = Mathf.Min(0.12f, Mathf.Sqrt(3f * d * slack / 8f));
+            float sag = Mathf.Min(droop, Mathf.Sqrt(3f * d * slack / 8f));
             float bow = 0.125f * Mathf.Clamp(d / 1.3f, 0.3f, 1.4f);      // a bigger horse has a wider neck
+            Vector3 Free(float t) => bit + dir * (d * t) + o * (bow * Mathf.Sin(Mathf.PI * Mathf.Pow(t, 1.6f))) + down * (sag * Mathf.Sin(Mathf.PI * t));
+            // Through the ring: the whole rein is drawn over to it, most at the ring and not at all at the bit and the hand.
+            float at = -1f;
+            Vector3 pull = Vector3.zero;
+            if (ring != null)
+            {
+                Vector3 through = ring.TransformPoint(ringLocal);
+                at = Vector3.Dot(through - bit, dir) / d;
+                if (at > 0.15f && at < 0.85f)
+                {
+                    at = Mathf.Round(at * (ReinPts - 1f)) / (ReinPts - 1f);          // a point of the line lies in the ring
+                    pull = through - Free(at);
+                }
+                pull *= Mathf.InverseLerp(0.45f, 0.25f, pull.magnitude);            // let go of when the horse reaches down past it
+            }
             for (int i = 0; i < ReinPts; i++)
             {
                 float t = i / (ReinPts - 1f);
-                float wide = Mathf.Sin(Mathf.PI * Mathf.Pow(t, 1.6f));
-                reinPts[i] = bit + dir * (d * t) + o * (bow * wide) + down * (sag * Mathf.Sin(Mathf.PI * t));
+                reinPts[i] = Free(t) + (pull == Vector3.zero ? Vector3.zero : pull * (t < at ? t / at : (1f - t) / (1f - at)));
             }
             lr.positionCount = ReinPts;
             lr.SetPositions(reinPts);

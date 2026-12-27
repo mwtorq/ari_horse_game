@@ -358,7 +358,7 @@ namespace Ranch.EditorTools
             float sTop = s.Max(p => p.y);
             var flap = s.Where(p => p.y > sTop - 0.35f).ToArray();
             float fmin = flap.Min(p => p.z), fmax = flap.Max(p => p.z), len = fmax - fmin;
-            float fg = fmax - 0.35f * len;
+            float fg = fmax - 0.09f * len;       // under the Western front cinch and the English girth alike: no loose end behind them (B1788)
             var belly = middle.Where(p => Mathf.Abs(p.z - fg) < 0.05f).ToArray();
             if (belly.Length == 0) return null;
             var G = new Vector3(0f, belly.Min(p => p.y) - 0.008f, fg);
