@@ -7,7 +7,7 @@ namespace Backlog
     /// <summary>
     /// Boosted horse food and water from Mary's Treats (design point 12; backlog B314). On foot beside a tame horse
     /// with empty hands, the third care button gives:
-    ///   Sweet feed: fills the horse up, and for a game day (24 real minutes) it gets hungry a third slower and its
+    ///   Sweet feed: fills the horse up, and for a game day it gets hungry a third slower and its
     ///               sprints last a quarter longer (RanchHorse.staminaFactor, through HorseStats).
     ///   Electrolyte water mix: quenches the horse fully, and for a game day it gets thirsty a third slower.
     /// The lift is not saved: it ends when the game is closed, like the trail snack.
@@ -15,7 +15,7 @@ namespace Backlog
     public static class HorseBoosts
     {
         public const string SweetFeed = "sweetfeed", Electrolytes = "electrolytes";
-        const float Lasts = 24f * 60f;                  // seconds: one game day
+        const float Lasts = RanchClock.RealMinutesPerDay * 60f;     // seconds: one game day
 
         class Lift { public float fedUntil, wetUntil, baseHunger, baseThirst; }
         static readonly Dictionary<RanchHorse, Lift> lifts = new Dictionary<RanchHorse, Lift>();

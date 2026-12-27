@@ -24,7 +24,7 @@ namespace Backlog
     {
         public const string Role = "stablehand";
         const string HiredKey = "hand_hired_", PaidKey = "hand_paid_day";
-        const float Reach = 3.6f, WorkEvery = 20f;     // seconds between rounds (a game day is 24 real minutes)
+        const float Reach = 3.6f, WorkEvery = 20f;     // seconds between rounds
         const float TrainPerDay = 0.03f, TrainCap = 0.75f;
 
         enum Job { Feed, Groom, Speed, Jump }

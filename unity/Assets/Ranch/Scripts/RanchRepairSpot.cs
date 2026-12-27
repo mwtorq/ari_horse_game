@@ -104,7 +104,7 @@ namespace Ranch
                 if (st.kind != RanchStation.Kind.Trough) continue;
                 // A rusty, stiff pump brings up half a bucket per stroke; a leaking trough slowly drains.
                 if (effect == Effect.Pump) st.fillScale = isFixed ? 1f : 0.5f;
-                else st.leakPerMinute = isFixed ? 0f : 0.03f;
+                else st.leakPerMinute = isFixed ? 0f : 0.72f / RanchClock.RealMinutesPerDay;
             }
         }
 

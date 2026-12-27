@@ -240,7 +240,7 @@ namespace Training
             // The lesson takes an hour of the day, and the horse works for it.
             var clock = RanchClock.Instance;
             if (clock != null) clock.hour = Mathf.Min(23.99f, clock.hour + LessonHours);
-            if (h.Needs != null) h.Needs.Tick(LessonHours * RanchClock.RealMinutesPerDay * 60f / 24f, 0.6f);
+            if (h.Needs != null) h.Needs.Tick(LessonHours * RanchClock.SecondsPerHour, 0.6f);
             string name = h.Needs != null ? h.Needs.displayName : "Your horse";
             return $"{trainer} worked with {name}. {StatNames[stat]} {Points(before)} to {Points(Get(h, stat))}{extra}.  -{cost} coins";
         }

@@ -14,7 +14,7 @@ Recovered from the message Steve shared with [Playable 3D horse game](bc-9354287
 6. When stopped: (D) dismount
 7. Barn starts with 5 empty stalls
 8. Tame wild horses, breed, buy horses
-9. House on same property as stable; spawn in house each day; 24 live minutes = 24 game hours
+9. House on same property as stable; spawn in house each day; 48 live minutes = 24 game hours (B1755; was 24 live minutes)
 10. Shows: jumping, dressage, barrel racing, racing
 11. Jumping shows: guide the horse on a path; timing bar for when/how much to jump
 12. Path to town with shops: treat (horse treats, human elixirs/snacks with buffs, boosted horse food/water); tack; clothes; equipment (jumps, barrels, trailer); plant (seeds, watering can, rake, nutrients, fast-grow / bigger-plant elixirs); sell grown plants to the gardener

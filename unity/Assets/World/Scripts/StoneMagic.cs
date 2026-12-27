@@ -24,7 +24,7 @@ namespace World
         /// <summary>The carvings' own material (Town_t_rune), dull until they glow.</summary>
         public Material carving;
 
-        const float Lasts = 1.75f, Rises = 0.12f, Fades = 0.45f;        // game hours; a game hour is a real minute
+        const float Lasts = 1.75f, Rises = 0.12f, Fades = 0.45f;        // game hours
         const float Near = 260f, Reach = 4.2f;
         const int Horses = 6;
         const float Ring = 15.2f, Pace = 3.4f;

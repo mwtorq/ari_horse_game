@@ -120,7 +120,7 @@ namespace Rider
 
             float hours = clock.SleepUntilMorning();
             foreach (var needs in FindObjectsByType<HorseNeeds>(FindObjectsSortMode.None))
-                if (needs != null) needs.Tick(hours * 60f, 0f);
+                if (needs != null) needs.Tick(hours * RanchClock.SecondsPerHour, 0f);
             ToBed();
             if (bed != null) bed.OfferPorchNear(bed.wakeSpot);
             lastDay = clock.day;
