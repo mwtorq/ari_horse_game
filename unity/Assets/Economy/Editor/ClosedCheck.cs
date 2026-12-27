@@ -61,12 +61,29 @@ namespace Economy.EditorTools
                                 if (!Turned(doors, walker, place, new Vector3(hall.center.x, 0.2f, hall.yMax + 1.5f), new Vector3(hall.center.x, 0.2f, hall.center.y), title)
                                     && !Turned(doors, walker, place, new Vector3(hall.xMax + 1.5f, 0.2f, hall.center.y), new Vector3(hall.center.x, 0.2f, hall.center.y), title))
                                     Fail($"{title}: its building at {hall.center} can be entered at night");
+                                else if (!LetsOut(doors, walker, place, new Vector3(hall.center.x, 0.2f, hall.center.y), new Vector3(hall.center.x, 0.2f, hall.yMax + 1.5f)))
+                                    Fail($"{title}: someone inside its building at {hall.center} at closing time can't get out");
+                            ShopHours.CheckHour = NightHour;
                         }
                         else if (!Shuts(doors, walker, place, title)) Fail($"{title} ({place.name}) can be entered at night");
                         ShopHours.CheckHour = DayHour;
                         if (Turned(doors, walker, place, new Vector3(0f, 0.2f, Reach(place)), new Vector3(0f, 0.2f, 0f), title)) Fail($"{title} ({place.name}) can't be entered at 1 PM");
                     }
                 if (places < 40) Fail($"only {places} landmarks with opening hours found");
+
+                // No job is offered at a closed place, and no shift runs outside its hours (B1782).
+                foreach (var job in Jobs.CityJobs.All)
+                {
+                    string at = job.at.name;
+                    if (!Jobs.CityJobs.KeepsHours.TryGetValue(at, out string key)) { Fail($"{at} has jobs but no hours in CityJobs.KeepsHours"); continue; }
+                    ShopHours.CheckHour = NightHour;
+                    if (key.Length > 0 && Jobs.CityJobs.JobsOpenAt(at) < 0f) Fail($"{at} offers jobs at night");
+                    foreach (float hour in new[] { job.open, job.close - 0.1f })
+                    {
+                        ShopHours.CheckHour = hour;
+                        if (Jobs.CityJobs.JobsOpenAt(at) >= 0f) Fail($"{at} is closed at {hour:F1}, in the {job.title}'s hours");
+                    }
+                }
 
                 if (market != null && render != null) Stills(doors, market.transform, dir, render);
             }
@@ -116,6 +133,7 @@ namespace Economy.EditorTools
                 }
             }
 
+            if (!LetsOut(doors, walker, door, to, from)) Fail($"{name}: someone inside at closing time can't get out");
             ShopHours.CheckHour = DayHour;
             if (Turned(doors, walker, door, from, to, name)) Fail($"{name} can't be entered at 1 PM");
             doors.ShowDoors(door.position);
@@ -181,6 +199,24 @@ namespace Economy.EditorTools
                 doors.Forget();                 // another building on the way: go on
             }
             return false;
+        }
+
+        /// <summary>Inside at 1 PM, then it is 3 AM: walks straight out, 5 cm at a time as the game does; false when anything sets the
+        /// walker back (B1779: the farm shop's lintel did).</summary>
+        static bool LetsOut(ClosedDoors doors, Transform walker, Transform place, Vector3 from, Vector3 to)
+        {
+            doors.Forget();
+            ShopHours.CheckHour = DayHour;
+            walker.position = place.TransformPoint(from);
+            doors.Step(walker, null, Vector3.zero);
+            ShopHours.CheckHour = NightHour;
+            int steps = Mathf.CeilToInt((to - from).magnitude / 0.05f);
+            for (int i = 0; i <= steps; i++)
+            {
+                walker.position = place.TransformPoint(Vector3.Lerp(from, to, i / (float)steps));
+                if (doors.Step(walker, null, Vector3.zero)) return false;
+            }
+            return true;
         }
 
         /// <summary>True when a walker crossing the place from the front is set back outside on some line across it: the middle

@@ -138,6 +138,15 @@ namespace Economy
             return $"{title} is closed now. Open {Hour(open)} to {Hour(close)}.";
         }
 
+        /// <summary>The hour this place opens when it is shut now, or -1 while it is open. key is a landmark's model name or a shop's sign.</summary>
+        public static float OpensAt(string key)
+        {
+            float now = Now;
+            if (now < 0f) return -1f;
+            if (!PlaceHours(key, out _, out float open, out float close)) For(Owner(key), out open, out close);
+            return now >= open && now < close ? -1f : open;
+        }
+
         /// <summary>The shop owner's first name, the key of For() (the shopkeeper's PersonInfo.displayName).</summary>
         public static string Owner(string shop)
         {

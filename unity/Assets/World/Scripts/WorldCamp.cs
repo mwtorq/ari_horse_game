@@ -12,6 +12,7 @@ namespace World
     /// There is no camping in the city (user, Dec 24: "cannot camp in the city - need to stay at hotels/horse
     /// markets/etc.", B1060): there the evening button's place shows where to stay instead, and the lodgings
     /// (the Grand Hotel, the Crown Hotel and the City Horse Market's bunk room) put you up through WorldInn.
+    /// Nor inside any building (B1780; user, Dec 27, 2026: the button showed in the Ridge Vineyard farm shop).
     /// Nor in the streets of a town (B1771): the button came up on a shop's doorstep. Ride out a little way, past the houses.
     /// </summary>
     public class WorldCamp : MonoBehaviour
@@ -67,7 +68,7 @@ namespace World
         {
             if (new Vector2(p.x, p.z).magnitude < awayFromRanch) return false;
             if (WorldSea.InMerCity(p) || WorldSea.DepthAt(p) > 0.5f) return false;
-            if (InCity(p) || InTown(p) || NearInn(p)) return false;
+            if (InCity(p) || InTown(p) || NearInn(p) || Indoors(p) || WalledIn(p)) return false;
             return true;
         }
 
@@ -99,6 +100,30 @@ namespace World
                 if (Physics.Raycast(p, Quaternion.Euler(0f, k * 90f, 0f) * Vector3.forward, 60f, ~0, QueryTriggerInteraction.Ignore)
                     || Physics.Raycast(p, Quaternion.Euler(0f, k * 90f + 30f, 0f) * Vector3.forward, 60f, ~0, QueryTriggerInteraction.Ignore)) sides++;
             return sides >= 3;
+        }
+
+        static readonly Transform[] around = new Transform[8];
+
+        /// <summary>Between the walls of one building: at chest height it stops at least six of eight lines out. Country buildings
+        /// are solid by their walls and furniture only, so a look up for a roof misses them (B1780).</summary>
+        public static bool WalledIn(Vector3 feet)
+        {
+            for (int k = 0; k < 8; k++)
+            {
+                around[k] = null;
+                if (!Physics.Raycast(feet + Vector3.up, Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward, out var hit, 20f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                var t = hit.collider.transform;
+                while (t.parent != null && t.parent.name != "Places") t = t.parent;
+                if (t.parent != null) around[k] = t;           // not the ground, a person or an animal
+            }
+            for (int k = 0; k < 3; k++)                        // six of the eight include one of the first three
+            {
+                if (around[k] == null) continue;
+                int same = 0;
+                foreach (var t in around) if (t == around[k]) same++;
+                if (same >= 6) return true;
+            }
+            return false;
         }
 
         bool NearInn(Vector3 p)

@@ -26,7 +26,7 @@ namespace Economy
         RanchPlayer player;
         float findAt, noteAt;
         string lastLine;
-        bool wasInside;
+        bool wasInside, letIn;
         Vector3 lastOutside;
         bool haveOutside, haveLast;
         Vector3 lastPos;
@@ -50,9 +50,13 @@ namespace Economy
         // Places with a street through them and a bed for the night (B1736; user, Dec 26, 2026: "Can still enter closed businesses
         // (like the city horse market shop)"): only these buildings shut. Middle x and z, half width and half depth in the model's
         // own directions (build_horse_market.py): the sale hall, the two barns, the hay barn and the farrier's shed.
+        // Ridge Vineyard's farm shop and winery are here too (B1779; user, Dec 27, 2026: "Was able to get in and now I can't get
+        // out"): their collider boxes have no ceiling, so a ray up found a roof only under the door's lintel. A quick step
+        // passed it, the room counted as outdoors, and the same lintel then held the player in.
         static readonly Dictionary<string, Rect[]> Halls = new Dictionary<string, Rect[]>
         {
             { "LM_HorseMarket", new[] { Box(38f, 12f, 18f, 24f), Box(-14f, 12f, 6.3f, 24f), Box(-35f, 12f, 6.3f, 24f), Box(-54.5f, 22f, 7.5f, 12f), Box(6f, -26f, 4.5f, 3f) } },
+            { "RidgeTasting", new[] { Box(0f, 0f, 5.5f, 4f) } }, { "RidgeWinery", new[] { Box(0f, 0f, 5.5f, 8.5f) } },
         };
         static Rect Box(float x, float z, float halfX, float halfZ) => new Rect(x - halfX, z - halfZ, halfX * 2f, halfZ * 2f);
         readonly List<Transform> halls = new List<Transform>();
@@ -83,7 +87,7 @@ namespace Economy
         }
 
         /// <summary>For the check: forgets where the walker was.</summary>
-        public void Forget() { haveLast = haveOutside = wasInside = false; lastLine = null; }
+        public void Forget() { haveLast = haveOutside = wasInside = letIn = false; lastLine = null; }
 
         /// <summary>What the player was last told at a shut door.</summary>
         public string LastLine => lastLine;
@@ -155,12 +159,15 @@ namespace Economy
                 Say(line);
                 return true;
             }
+            // Someone who is in is never held in (B1779): from the moment they are inside until they stand in the open again, no
+            // step is set back, even where a gap in the roof looks like outdoors.
+            if (letIn ? !inside && !World.WorldCamp.WalledIn(pos) : jumped && !inside && World.WorldCamp.WalledIn(pos)) letIn = !letIn;
             // Coming toward a shut door: the hours show before the step (a point 2.5 m ahead along the way you move).
             string ahead = null;
             if (line == null && vel.sqrMagnitude > 0.25f)
                 ahead = ClosedAt(pos + vel.normalized * 2.5f, body, out _);
 
-            if (line != null && inside && !wasInside && haveOutside && (pos - lastOutside).sqrMagnitude < 25f)
+            if (line != null && inside && !wasInside && !letIn && haveOutside && (pos - lastOutside).sqrMagnitude < 25f)
             {
                 // Stepped in from outside while it is shut: back onto the step.
                 MoveTo(mover, body, lastOutside);
@@ -170,6 +177,7 @@ namespace Economy
             }
             if (!inside) { lastOutside = pos; haveOutside = true; }
             wasInside = inside;
+            if (inside) letIn = true;
             if (ahead != null) Say(ahead);
             else if (line != null && !inside) Say(line);
             return false;

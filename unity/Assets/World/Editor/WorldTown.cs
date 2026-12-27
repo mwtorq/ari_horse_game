@@ -1679,6 +1679,15 @@ namespace World.EditorTools
                     lamp.shadows = LightShadows.None;
                 }
             }
+            if (model.StartsWith("VineRow"))
+            {
+                // B1778 (user, Dec 27, 2026: "Able to run through vine rows at ridge vineyard"): one box along each 20 m of trellis,
+                // from below the lowest ground to above the leaves, too high to jump. The lanes between rows stay 2.4 m wide.
+                var row = inst.AddComponent<BoxCollider>();
+                row.center = new Vector3(0f, 0.6f, 0f);
+                row.size = new Vector3(0.6f, 3.6f, 20f);
+                return;
+            }
             if (kind <= 0) return;
             // A city block is a street with a raised paved middle. One box round both was as high as the paving out over the
             // street, so people, horses and things on the street stood 15 cm above it (B1612): use its own shape.
