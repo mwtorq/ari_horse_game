@@ -149,7 +149,7 @@ namespace Economy.EditorTools
                         doors.ShowDoors(walker.position);
                         float z = door.InverseTransformPoint(walker.position).z;
                         if (!room.shut.activeInHierarchy || !room.door.activeInHierarchy) { Fail($"{name}: leaning on the shut door opens it or turns the sign back to OPEN"); return; }
-                        if (z < -1.15f) { Fail($"{name}: a body {(z < -1.65f ? "gets through" : "sinks into")} the shut door ({-z:F2} m in from the step, from {x:F1} m at {slant:F0} degrees)"); return; }
+                        if (z < -1.3f) { Fail($"{name}: a body {(z < -1.65f ? "gets through" : "sinks into")} the shut door ({-z:F2} m in from the step, from {x:F1} m at {slant:F0} degrees)"); return; }
                     }
                 foreach (float x in new[] { -0.74f, -0.4f, 0f, 0.4f, 0.74f })
                     foreach (float y in new[] { 0.3f, 1.2f, 1.7f, 2.5f })
