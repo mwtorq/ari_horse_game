@@ -1223,6 +1223,7 @@ Use those only for testing a branch.
 - **Trail care:** ride past wildflowers and "Let horse graze" lets your horse eat them.
   - At home, "Pack feed and water" on the three-dot list fills your bag with up to 4 scoops of grain, 8 hay flakes and 6 water jugs (twice what it takes to fill a horse from empty), and "Feed and water" feeds and waters your horse from the bag in the middle of a long ride.
 - **Tack per horse,** set in the tack room: saddle or bareback, and a running martingale that comes free with every saddle (on or off).
+  - The martingale lies snug along the chest and belly, and its neck strap sits at the base of the neck.
   - **Western:** a saddle with a horn and wide fenders on a striped woven blanket, with a plain brown bridle.
   - **English:** a small, close-contact saddle with a shallow seat, knee rolls and metal irons on a quilted, piped saddle pad, with a black bridle, a flash noseband and front boots.
   - The English girth lies snug around the belly behind the elbows and stays under the saddle flaps at every gait.
