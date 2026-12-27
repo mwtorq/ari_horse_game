@@ -946,6 +946,7 @@ Use those only for testing a branch.
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
   - Furnished and lived in, with room to move easily through its doors and halls.
 - **Day clock:** a game day lasts 48 real minutes, with the sun moving across the sky.
+  - The clock stands still while you look at the map, and your horses get no hungrier or thirstier meanwhile (B1761).
   - From 6 PM on, sleep in your bed to skip to morning.
   - From 9 PM on, a **Sleep** button shows anywhere on your ranch, on foot, riding or driving, so there is no walk back to the bedroom.
     - You wake beside your bed, and the horse, car or truck you had with you is put away for the night.

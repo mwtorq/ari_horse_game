@@ -33,6 +33,9 @@ namespace Ranch
         public const float RealMinutesPerDay = 48f;
         /// <summary>Real seconds in one game hour.</summary>
         public const float SecondsPerHour = RealMinutesPerDay * 60f / 24f;
+        /// <summary>The clock stands still while the map covers the screen (user, Dec 26, 2026, B1761: "Clock should not
+        /// run while looking at map"). Horses get no hungrier or thirstier meanwhile either (RanchHorse).</summary>
+        public static bool Held => World.WorldMap.IsOpen;
         public const float NewGameHour = 8f;
         public const float WakeHour = 6.5f;
         const float Latitude = 35f;              // noon sun 55 degrees up, a little south of overhead
@@ -125,7 +128,7 @@ namespace Ranch
 
         void Update()
         {
-            hour += Time.deltaTime / SecondsPerHour;
+            if (!Held) hour += Time.deltaTime / SecondsPerHour;
             if (hour >= 24f) { hour -= 24f; day++; }
             Apply();
             if (Time.unscaledTime > saveAt)
