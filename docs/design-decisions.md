@@ -94,6 +94,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   "lift" instead of elevator" (B1733).
   Every word the player sees, every sign and every doc uses the American term, such as elevator and never lift.
   This is a standing rule for all new text.
+- **Dec 27, 1:04 AM:** players can name and rename their profile, their horses, tamed wild horses and their ranch: "Fix all", "Also to rename your ranch" (B1774).
 
 ## 3. Platform, engine and distribution
 
@@ -767,6 +768,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   the mer-horses for sale cost 2,000, 2,250 and 2,500 coins by color;
   a full bond takes ten mer treats;
   and a mer-horse gallops at about 38 mph under the sea.
+- **Dec 27, 1:06 AM:** a horse you sold can turn up again, keeping the name you gave it;
+  possible, but unlikely: a 3 in 100 chance each time a horse seller's stock changes, for a horse sold at least 9 game days before, and you can buy it back with its name, coat and stats;
+  a traveler may also ride it, about 2 times in 100 when their horse matches, and says its name (B1776).
 
 ## 11. Shows, championships and prizes
 
@@ -978,6 +982,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:09 PM:** No two mall shops share a layout, and their signs can be read from every angle (B1566, B1567).
 - **Dec 26, 6:25 PM:** "Make sure this sign changes for any business when open or closed": every business's OPEN or CLOSED sign follows its hours (B1749).
 - **Dec 26, 6:23 PM:** "Can still enter closed businesses (like the city horse market shop)": the City Horse Market, Rosa's and Juan's close at night like every other business (B1736).
+- **Dec 27, 12:41 AM (B1727):** "Bridles still offensive looking": a bridle is always shown worn by a horse or a true-to-life horse's head, never as bare straps with a hanging loop of reins, in pictures and on walls.
 
 ## 13. Rider, character creator and clothes
 
@@ -1126,6 +1131,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 11:04 PM (B1761):** "Clock should not run while looking at map": the game clock stands still while the map is open.
   Thread's pick: horses get no hungrier or thirstier meanwhile either.
 - **Dec 26, 11:05 PM (B1762):** "Also when looking in bag": the clock, hunger and thirst also stand still while the Bag is open.
+- **Dec 27 (B1771, the thread's pick):** no camping within 60 m of a shop's door in any town; ride out a little way to pitch the tent.
 
 ## 17. Sound
 
@@ -1188,6 +1194,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 19, 2:38 AM:** "No cloud profiles yet": cloud sign-in is parked until asked.
 - **Dec 26, 11:53 AM:** cloud profiles are back on the list as a todo: "what will it take to have cloud profiles? profiles that can be ported from device to device."
   Not started; this reopens "No cloud profiles yet" from Dec 19 (B1703).
+- **Dec 27, 12:32 AM (B1765, B1766):** "Are ribbons properly being tracked in your bag??": saved text is kept whole, at any length, and every build checks that a ribbon won comes back from the save.
 
 ## 21. Builds, CI and repository
 
