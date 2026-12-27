@@ -50,6 +50,15 @@ namespace Pets
         readonly List<(Renderer r, Material[] was)> cleared = new List<(Renderer, Material[])>();
 
         void OnEnable() { PetBook.Changed += Match; RanchPlayer.ExtraOver += Over; }
+
+        /// <summary>The ones that were out with you when the game was saved are beside you again (B1786).</summary>
+        void Start()
+        {
+            if (player == null || !PetBook.Mine.Exists(p => p.along)) return;
+            was = Leader.position;
+            Match();
+            foreach (var m in mates) m.arrive = true;
+        }
         void OnDisable()
         {
             PetBook.Changed -= Match;
@@ -109,34 +118,64 @@ namespace Pets
             return false;
         }
 
-        /// <summary>The button beside the riding buttons.</summary>
+        float sureFrom, sureTo;
+
+        /// <summary>Beside you, in the pouch or in the car: not still on its way or left behind.</summary>
+        bool With(PetInfo p)
+        {
+            var m = mates.Find(q => q.info == p);
+            if (m == null || m.leaving || m.pet == null || m.at == At.Away) return false;
+            return m.at != At.Ground || Vector3.Distance(m.pet.transform.position, Leader.position) < Lost;
+        }
+
+        /// <summary>The button sends home only when everyone it is about is with you. One that has not caught up is called.</summary>
+        bool Sends => Dogs(p => true) ? !Dogs(p => !p.along || !With(p)) : PetBook.Mine.Exists(p => p.along);
+
+        static string Names(List<string> names) => names.Count == 1 ? names[0] : string.Join(", ", names.GetRange(0, names.Count - 1)) + " and " + names[names.Count - 1];
+
+        /// <summary>The button beside the riding buttons. Sending home takes a second tap (B1786; user, Dec 27, 2026: "they
+        /// headed home and I had to call them with me again"): the button is where Jump is on foot, so one stray tap did it.</summary>
         void Call()
         {
+            bool any = Dogs(p => true), send = Sends;
+            var names = new List<string>();
+            if (send)
+            {
+                foreach (var p in PetBook.Mine) if (p.along && !(any && p.Cat)) names.Add(p.name);
+                if (Time.time > sureTo)
+                {
+                    sureFrom = Time.time + 0.5f; sureTo = Time.time + 4f;
+                    pages.Say($"Tap again to send {Names(names)} home.", 4f);
+                    return;
+                }
+                if (Time.time < sureFrom) return;               // the same tap twice, not a yes
+            }
+            sureTo = 0f;
             if (whistle == null) whistle = Summon.HorseCall.MakeWhistle();
             GameSound.SoundOut.Play2D(whistle, 0.6f);
-            bool any = Dogs(p => true);
-            bool send = any ? !Dogs(p => !p.along) : PetBook.Mine.TrueForAll(p => !p.Cat) || PetBook.Mine.Exists(p => p.along);
-            var names = new List<string>();
             foreach (var p in new List<PetInfo>(PetBook.Mine))
             {
                 if (any && p.Cat) continue;
-                if (send) { if (p.along) { names.Add(p.name); PetBook.Along(p, false); } }
-                else if (!p.along) { names.Add(p.name); Bring(p); if (p.Cat) break; }
+                if (send) { if (p.along) PetBook.Along(p, false); continue; }
+                if (!p.along) { names.Add(p.name); Bring(p); if (p.Cat) break; }
+                else if (!With(p)) { names.Add(p.name); Hurry(p); }
             }
             if (names.Count == 0) return;
-            string who = names.Count == 1 ? names[0] : string.Join(", ", names.GetRange(0, names.Count - 1)) + " and " + names[names.Count - 1];
+            string who = Names(names);
             pages.Say(send ? $"{who} {(names.Count == 1 ? "heads" : "head")} home." : any ? $"Here {(names.Count == 1 ? "comes" : "come")} {who}!" : $"{who} hops into the pouch.", 3.5f);
         }
 
-        string CallWords
+        /// <summary>One that fell behind comes now, from behind you or else right beside you.</summary>
+        void Hurry(PetInfo p)
         {
-            get
-            {
-                if (Dogs(p => !p.along)) return "Call dogs";
-                if (Dogs(p => true)) return "Send home";
-                return PetBook.Mine.Exists(p => p.along) ? "Send home" : "Call cat";
-            }
+            var m = mates.Find(q => q.info == p);
+            if (m == null) { Match(); return; }
+            if (m.pet != null && m.at == At.Ground) { m.at = At.Away; m.pet.gameObject.SetActive(false); }
+            m.waitTo = 0f;
+            m.tries = 5;
         }
+
+        string CallWords => Sends ? (Time.time < sureTo ? "Tap again" : "Send home") : Dogs(p => true) ? "Call dogs" : "Call cat";
 
         // ------------------------------------------------------------------ how each one sits
 

@@ -102,7 +102,7 @@ namespace Pets
         public string name = "";
         /// <summary>How well it knows you, 0 to 1 (B1742): built in the play kennel, and a little more with every pat at home.</summary>
         public float bond = 0.6f;
-        /// <summary>Out with you, not at home (B1744 to B1746). Not kept in the save: after a break everyone is at home.</summary>
+        /// <summary>Out with you, not at home (B1744 to B1746), until you send it home: kept in the save (B1786).</summary>
         public bool along;
 
         public PetKinds.Kind Kind => PetKinds.All[kind];

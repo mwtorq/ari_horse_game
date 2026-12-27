@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Pets
 {
-    /// <summary>The pets you have adopted, kept in the save (keys pets_count, pet_N, pet_N_name and pet_N_bond).</summary>
+    /// <summary>The pets you have adopted, kept in the save (keys pets_count, pet_N, pet_N_name, pet_N_bond and pet_N_along).</summary>
     public static class PetBook
     {
         /// <summary>Six pets fill the ranch house without getting under everyone's feet, and the iPad's memory allows it.</summary>
@@ -37,6 +37,7 @@ namespace Pets
                 p.name = RanchStore.GetText($"pet_{i}_name", "");
                 if (p.name.Length == 0) p.name = PetKinds.NameFor(i * 7, p.male);
                 p.bond = Mathf.Clamp01(RanchStore.GetFloat($"pet_{i}_bond", 0.6f));
+                p.along = RanchStore.GetInt($"pet_{i}_along", 0) == 1;
                 mine.Add(p);
             }
         }
@@ -49,6 +50,7 @@ namespace Pets
                 RanchStore.SetText("pet_" + i, mine[i].Key);
                 RanchStore.SetText($"pet_{i}_name", mine[i].name);
                 RanchStore.SetFloat($"pet_{i}_bond", mine[i].bond);
+                RanchStore.SetInt($"pet_{i}_along", mine[i].along ? 1 : 0);
             }
             RanchStore.Flush();
         }
@@ -86,6 +88,7 @@ namespace Pets
         {
             if (pet == null || pet.along == on) return;
             pet.along = on;
+            Save();
             Changed?.Invoke();
         }
 

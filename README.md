@@ -1294,6 +1294,8 @@ Use those only for testing a branch.
   - They run left and right of the horse, from a walk to a full gallop, go around trees and jump low fences.
   - At deep water they wait on the bank and catch up with you on the other side.
   - On foot they walk with you and sit down when you stop, and Send home sends them back to the house.
+  - They stay with you, on every trip and after a break from the game, until you send them home yourself.
+  - Send home on the riding button asks for a second tap, so a stray tap can't send them away.
 
 ### Rider
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
