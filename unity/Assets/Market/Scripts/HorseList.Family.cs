@@ -41,6 +41,8 @@ namespace Market
             familyNote = Cap(k.What) + (white.Length > 0 ? ", with " + white : "") + ". "
                 + (Lineage.IsStud(key) ? "One of Juan's studs." : HorseLedger.Sold(key) ? "Sold." + (born ? " Born here on day " + k.day + "." : "")
                 : born ? "Born here on day " + k.day + "." : familyHorse != null ? HorseLedger.How(familyHorse) + ", so its line begins here." : "Its line begins here.");
+            string foal = Breeding.FoalWords(familyHorse);
+            if (foal != null) familyNote += " " + foal + ".";
         }
 
         /// <summary>Opens a horse's family page for an editor still.</summary>

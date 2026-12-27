@@ -1129,6 +1129,7 @@ Use those only for testing a branch.
   - A new horse goes to the lowest free stall.
   - Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
 - **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
+  - A mare in foal says so under her name, with how far along she is and the days to go, and her family page says it too (B1796).
   - Rename beside a horse gives it a new name, wherever it is.
   - When a wild horse comes to trust you, a box asks what you will name it.
   - The horse stats panel has a Name button beside Hide.
