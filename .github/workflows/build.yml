@@ -712,7 +712,7 @@ jobs:
 
       # Firebase App Distribution (B1787): the same archive, signed for the registered iPhones and iPads (ad hoc)
       # and uploaded to Firebase. Testers are told, and can see the build, only when a pull request in it has the
-      # "notify testers" label (B1799): Firebase always emails the people it shares a build with, so a quiet build
+      # "notify testers" label (B1790): Firebase always emails the people it shares a build with, so a quiet build
       # is uploaded but not shared. Runs after the SideStore IPA is published, only for builds of
       # `ongoing`, and never fails the build. Does nothing until all six secrets exist. Setup steps: README,
       # "Firebase installs". The app itself carries no Firebase code. Used in place of TestFlight, which Apple
