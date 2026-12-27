@@ -847,11 +847,15 @@ Use those only for testing a branch.
   - Each building's model is held in memory only once, with no extra copies, which saves about 220 MB.
 - **A cooler phone (B1728):** the game draws 60 pictures a second only while the phone or tablet is cool and keeps up with it, and an even 30 once it warms up.
   - It asks iPhone, iPad and Android how warm the device is every two seconds, and also drops to 30 when the device can't hold 60, in the iPhone's Low Power Mode, and while the menu or the map covers the world.
-  - A cool or warm device keeps the full picture; only a hot one draws a slightly smaller picture and nearer shadows, and gets everything back once it has cooled for a while.
-  - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30) or Smooth (60 until the device is hot).
-  - The same page has a Heat line with how warm the device is and how many pictures a second it draws.
+  - A cool or warm device keeps the full picture; only a hot one, or the Cooler setting, draws a slightly smaller picture and nearer shadows, and a hot one gets everything back once it has cooled for a while.
+  - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30, with a lighter picture) or Smooth (60 until the device is hot).
+  - Cooler, or a hot device on any setting, draws 85% of the picture size, nearer shadows and simpler edge smoothing.
+  - The same page has a Heat line with how warm the device is, how many pictures a second it draws, and how much each picture holds.
   - Horses behind your back are no longer posed and drawn, except the one you ride or lead.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
+  - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.
+  - A building more than about 700 yards away (500 on Cooler; tall ones farther) is drawn as the simple shape the Observation Tower already uses, and its rooms and furniture stay out of memory until you come nearer.
+  - Phones and tablets with 3 GB of memory leave out far small things too, and end their buildings at 650 m as before.
   - The Windows PC version keeps its own frame limit on its Settings page.
 - **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad).
   - On 3 GB devices only the land within about two thirds of a mile is drawn, and the game reads how much memory iOS still allows it and cuts texture size, shadows and render size in steps before iOS would close it.

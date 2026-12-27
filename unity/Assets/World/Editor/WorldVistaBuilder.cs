@@ -627,7 +627,9 @@ namespace World.EditorTools
             int sheets = 0, lines = 0;
             // near ones first, so each group is one ring of the world
             var all = places.Cast<Transform>().Where(p => !VistaSkip.IsMatch(p.name))
-                .Select(p => (p, away: new Vector2(p.position.x - eye.x, p.position.z - eye.z).magnitude)).Where(p => p.away > 400f).OrderBy(p => p.away).ToList();
+                .Select(p => (p, away: new Vector2(p.position.x - eye.x, p.position.z - eye.z).magnitude)).OrderBy(p => p.away).ToList();
+            var farModel = new List<int>();              // every building, also those round the tower, for the player on the ground (B1728)
+            var farAt = new List<Vector3>();
             foreach (var (place, away) in all)
             {
                 if (!shapes.TryGetValue(place.name, out var shape))
@@ -638,6 +640,12 @@ namespace World.EditorTools
                     if (shape != null && shape.mesh != null) { shape.index = models.Count; models.Add(shape.mesh); }
                 }
                 if (shape == null) continue;
+                if (shape.mesh != null)
+                {
+                    farModel.Add(shape.index);
+                    farAt.Add(place.position);
+                }
+                if (away <= 400f) continue;              // the tower's view has the real ones there
                 if (shape.mesh != null)
                 {
                     which.Add(shape.index);
@@ -657,6 +665,12 @@ namespace World.EditorTools
             vista.placedAt = at.ToArray();
             vista.placedTurn = turn.ToArray();
             vista.placedSize = size.ToArray();
+            var far = ScriptableObject.CreateInstance<WorldFarPlaces>();
+            far.models = vista.copies;
+            far.placed = farModel.ToArray();
+            far.at = farAt.ToArray();
+            AssetDatabase.CreateAsset(far, VistaFolder + "/FarPlaces.asset");
+            Debug.Log($"[World] far places: {far.placed.Length} buildings have a simple shape for far off, {far.models.Sum(m => m.vertexCount * 16L + m.GetIndexCount(0) * 2L) / 1048576f:F1} MB");
             Debug.Log($"[World] vista buildings: {which.Count} copies of {models.Count} models ({models.Sum(m => (long)m.vertexCount)} corners), {sheets} streets and paved blocks, {lines} fences and rows");
         }
 
@@ -895,6 +909,40 @@ namespace World.EditorTools
             Quad(Rim(from, bottom, half), Rim(from, hi.y, half), Rim(till, hi.y, half), Rim(till, bottom, half), across);
             Quad(Rim(from, bottom, -half), Rim(from, hi.y, -half), Rim(till, hi.y, -half), Rim(till, bottom, -half), -across);
             Quad(Rim(from, hi.y, -half), Rim(from, hi.y, half), Rim(till, hi.y, half), Rim(till, hi.y, -half), Vector3.up);
+        }
+
+        /// <summary>Far buildings as the player on the ground sees them (B1728): every real one drawn, then as a phone
+        /// draws them, then as on Cooler, from the same spot each time.</summary>
+        static void FarPlaceShots(string dir)
+        {
+            if (!global::Ranch.EditorTools.ShotFilter.Any("world-far-")) return;
+            var cam = ShotCamera(60f, 3000f);
+            cam.nearClipPlane = 0.2f;
+            Vector3 On(float x, float z, float up) => new Vector3(x, GroundAt(x, z) + up, z);
+            void Views(string kind, Action<Vector3> set)
+            {
+                void Shot(string name, Vector3 from, Vector3 at)
+                {
+                    set(from);
+                    cam.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at - from));
+                    Render(cam, $"{dir}/world-far-{name}-{kind}.png", 1280, 720);
+                }
+                Shot("market", On(3050f, 2951f, 1.8f), On(3500f, 3100f, 14f));             // the City Horse Market's gate, over the city
+                Shot("road", On(2500f, 2943f, 2.4f), On(3117f, 2943f, 12f));                // riding in from the country
+                Shot("skyline", On(2300f, 3000f, 60f), On(3300f, 3300f, 20f));              // the whole city from the air
+            }
+            try
+            {
+                Ranch.RanchMemory.CheckBegin(true);
+                Views("all", from => Ranch.RanchMemory.CheckStart(from, 1650f, 1450f));
+                Views("phone", from => { Ranch.RanchMemory.CheckStart(from, 1650f, 1450f); Ranch.RanchMemory.CheckFar(from, false); });
+                Views("cooler", from => { Ranch.RanchMemory.CheckStart(from, 1650f, 1450f); Ranch.RanchMemory.CheckFar(from, true); });
+            }
+            finally
+            {
+                Ranch.RanchMemory.CheckEnd();
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
         }
 
         // ------------------------------------------------------------------ the stills
