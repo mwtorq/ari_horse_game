@@ -1,4 +1,0 @@
-## backlog: Open
-| B1787 | TestFlight installs for iPhone and iPad | built, waiting for the App Store Connect setup; not run yet | User → coordinator | 2026-12-27 | User (11:27 AM CST): "add Firebase for iOS distribution", with https://firebase.google.com/docs/ios/setup, and "I have an Apple dev account". Offered TestFlight as the simpler way (no device list, no Firebase project); user (11:34 AM CST): "yes, testflight". The iPhone job signs the same archive and uploads it to TestFlight after the SideStore IPA is published. It is skipped until four repository secrets exist. | B610 |
-## decisions: Builds, CI and repository
-- **Dec 27, 11:34 AM (B1787):** "yes, testflight": builds of `ongoing` also go to TestFlight as a signed copy, beside the SideStore IPA, which stays; TestFlight was chosen over Firebase App Distribution, asked for at 11:27 AM.
