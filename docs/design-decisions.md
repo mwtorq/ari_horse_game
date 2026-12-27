@@ -492,6 +492,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   a theater seat with someone in it is taken;
   a bench or stool with no back can be sat on facing either way.
   Rule in CLAUDE.md, backed by a build check.
+- **Dec 26, 10:49 PM:** "Put horse names on stable stalls": each stall shows the name of the horse that lives in it (B1759).
+  Thread's picks: a brass plate on the fixed boards beside the gate, so it can be read with the gate open; a young foal's name goes under its mother's; an empty stall shows its number.
 
 ## 7. Horses: models, breeds and looks
 
@@ -655,6 +657,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 3:10 PM (B1724, thread's pick):** no new button: the same sideways drag pivots at a halt, and at a walk when held all the way over; a smaller drag at a walk still rides a curve.
   On Windows, Shift with A or D pivots at a walk.
 - **Dec 26, 2:24 PM:** "All indoor locations in city": the "No camping in the city: find a hotel" message never shows while you are inside a city building (B1722).
+- **Dec 26, 10:54 PM (B1760):** "When horse stats are shown, Name and Hide buttons also need hidden when something overlays horse stats";
+  "Stats are also moved in this screen shot when overlay": the stats, Name and Hide are one piece that hides while the three-dot list or a page is open and never moves.
 
 ## 9. Horse care and needs
 
@@ -1118,6 +1122,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 9:15 PM (B1755, thread's pick):** what is counted in game days stays the same per game day: a full horse still lasts a day and a half on its feed and two and a half days on its water, so in real minutes it gets hungry and thirsty half as fast.
   Show rounds, sprints and elixirs keep their real length.
   A cross-country round now needs about 2 game hours before the 8 PM close, not 4 (replaces the 4 hours of B1690).
+- **Dec 26, 11:04 PM (B1761):** "Clock should not run while looking at map": the game clock stands still while the map is open.
+  Thread's pick: horses get no hungrier or thirstier meanwhile either.
+- **Dec 26, 11:05 PM (B1762):** "Also when looking in bag": the clock, hunger and thirst also stand still while the Bag is open.
 
 ## 17. Sound
 
