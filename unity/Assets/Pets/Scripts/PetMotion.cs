@@ -27,6 +27,12 @@ namespace Pets
 
         public string[] bones;
         public float walkSpeed, trotSpeed, runSpeed, height, length, width;
+        /// <summary>Cats step quicker than their movements were made for (B1794; user, Dec 27, 2026: "make kittens/cats walk
+        /// faster"): 1 for dogs.</summary>
+        public float quick = 1f;
+        /// <summary>How fast it goes about by itself, in meters a second.</summary>
+        public float WalkPace => walkSpeed * quick;
+        public float TrotPace => quick > 1f ? trotSpeed * 1.4f : trotSpeed;
         public readonly Dictionary<string, Clip> clips = new Dictionary<string, Clip>();
 
         static readonly Dictionary<string, PetMoves> cache = new Dictionary<string, PetMoves>();
@@ -39,6 +45,7 @@ namespace Pets
             try { m = Read(file.bytes); }
             catch (Exception e) { Debug.LogWarning("[Pets] movements of " + body + " not read: " + e.Message); m = null; }
             Resources.UnloadAsset(file);
+            if (m != null && (body.Contains("cat") || body.StartsWith("siamese") || body.StartsWith("british"))) m.quick = body.EndsWith("_young") ? 3f : 2.5f;
             cache[body] = m;
             return m;
         }
@@ -202,10 +209,10 @@ namespace Pets
         public void Walk(float speed)
         {
             if (moves == null) return;
-            float turnover = Mathf.Lerp(moves.walkSpeed, moves.trotSpeed, 0.45f);
+            float turnover = moves.quick > 1f ? moves.WalkPace * 1.12f : Mathf.Lerp(moves.walkSpeed, moves.trotSpeed, 0.45f);
             bool trot = clip != null && clip.name == "Trot" ? speed > turnover * 0.85f : speed > turnover;
             string want = trot ? "Trot" : "Walk";
-            float own = trot ? moves.trotSpeed : moves.walkSpeed, most = 1.7f;
+            float own = trot ? moves.trotSpeed : moves.walkSpeed, most = trot ? 1.7f : Mathf.Max(1.7f, moves.quick * 1.15f);
             // A dog keeping up with a horse gallops: the run clip has flight in it, and little ones just go faster (B1746).
             float runs = moves.trotSpeed * 1.5f;
             if (moves.clips.ContainsKey("Run") && speed > (clip != null && clip.name == "Run" ? runs * 0.82f : runs)) { want = "Run"; own = moves.runSpeed; most = 2.4f; }

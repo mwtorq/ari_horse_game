@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Pets
 {
-    /// <summary>The pets you have adopted, kept in the save (keys pets_count, pet_N, pet_N_name, pet_N_bond and pet_N_along).</summary>
+    /// <summary>The pets you have adopted, kept in the save (keys pets_count, pet_N, pet_N_name, pet_N_bond, pet_N_along and pet_N_home).</summary>
     public static class PetBook
     {
         /// <summary>Six pets fill the ranch house without getting under everyone's feet, and the iPad's memory allows it.</summary>
@@ -37,6 +37,7 @@ namespace Pets
                 p.name = RanchStore.GetText($"pet_{i}_name", "");
                 if (p.name.Length == 0) p.name = PetKinds.NameFor(i * 7, p.male);
                 p.bond = Mathf.Clamp01(RanchStore.GetFloat($"pet_{i}_bond", 0.6f));
+                p.home = RanchStore.GetInt($"pet_{i}_home", 0);
                 p.along = RanchStore.GetInt($"pet_{i}_along", 0) == 1;
                 mine.Add(p);
             }
@@ -50,6 +51,7 @@ namespace Pets
                 RanchStore.SetText("pet_" + i, mine[i].Key);
                 RanchStore.SetText($"pet_{i}_name", mine[i].name);
                 RanchStore.SetFloat($"pet_{i}_bond", mine[i].bond);
+                RanchStore.SetInt($"pet_{i}_home", mine[i].home);
                 RanchStore.SetInt($"pet_{i}_along", mine[i].along ? 1 : 0);
             }
             RanchStore.Flush();
@@ -63,10 +65,37 @@ namespace Pets
             if (Full || !RanchWallet.Spend(pet.Fee)) return false;
             var p = pet.Copy();
             p.name = Clean(name, p);
+            p.home = Today;
             Mine.Add(p);
             Save();
             Changed?.Invoke();
             return true;
+        }
+
+        public static int Today => RanchClock.Instance != null ? RanchClock.Instance.day : 0;
+
+        /// <summary>Called with the pets that have just grown up; their bodies are made again.</summary>
+        public static event Action<List<PetInfo>> Grown;
+
+        /// <summary>Puppies and kittens grow up (B1793; user, Dec 27, 2026: "yes, grow up"). Called when a day begins. One from a save
+        /// made before this starts counting now. Returns the ones that are grown up from today.</summary>
+        public static List<PetInfo> GrowUp()
+        {
+            var up = new List<PetInfo>();
+            int today = Today;
+            if (today <= 0) return up;
+            bool changed = false;
+            foreach (var p in Mine)
+            {
+                if (!p.young) continue;
+                if (p.home <= 0) { p.home = today; changed = true; continue; }
+                if (today - p.home < PetInfo.GrowDays) continue;
+                p.young = false;
+                up.Add(p);
+            }
+            if (changed || up.Count > 0) Save();
+            if (up.Count > 0) Grown?.Invoke(up);
+            return up;
         }
 
         public static void Rename(PetInfo pet, string name)

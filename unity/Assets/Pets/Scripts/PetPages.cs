@@ -258,6 +258,11 @@ namespace Pets
         {
             float y = r.y;
             RanchHud.Label(new Rect(r.x, y, r.width, u * 1.2f), $"{own.Title}  ·  {own.Line}", label); y += u * 1.3f;
+            if (own.young)
+            {
+                int left = own.DaysLeft(PetBook.Today);
+                RanchHud.Label(new Rect(r.x, y - u * 0.25f, r.width, u * 0.9f), left == 1 ? "Grows up tomorrow" : $"Grows up in {left} days", label); y += u * 0.75f;
+            }
             Bond(new Rect(r.x + r.width * 0.1f, y, r.width * 0.8f, u * 0.75f), own.bond, label); y += u * 1.05f;
             typed = Field(new Rect(r.x, y, r.width, u * 1.2f), typed); y += u * 1.4f;
             if (RanchHud.Button(new Rect(r.x, y, r.width, u * 1.1f), "Keep this name", button)) { PetBook.Rename(own, typed); Close(); return; }

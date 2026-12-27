@@ -10,6 +10,7 @@ namespace Pets
     public class PetPictures : MonoBehaviour
     {
         const int Size = 384, Keep = 12, Layer = 31;
+        const float Lens = 14f;
         static readonly Vector3 Studio = new Vector3(6000f, 2400f, 6040f);
 
         static PetPictures instance;
@@ -54,22 +55,25 @@ namespace Pets
             var actor = PetMaker.Make(pet, stand.transform);
             if (actor == null) return stand;
             actor.enabled = false;
-            actor.motion.Set(pet.Cat ? "Sit" : "Happy", 0.4f);
+            // Standing square: caught in the middle of a wag, a puppy looked twisted (B1792).
+            actor.motion.Set(pet.Cat ? "Sit" : "Stand", pet.Cat ? 0.4f : 0f);
             foreach (var t in stand.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layer;
-            foreach (var r in stand.GetComponentsInChildren<SkinnedMeshRenderer>()) r.updateWhenOffscreen = true;
+            foreach (var r in stand.GetComponentsInChildren<SkinnedMeshRenderer>()) { r.updateWhenOffscreen = true; r.quality = SkinQuality.Bone4; }
             var camGo = new GameObject("PetPictureCamera");
             camGo.transform.SetParent(stand.transform, false);
             cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.42f, 0.44f, 0.40f);
             cam.cullingMask = 1 << Layer;
-            cam.fieldOfView = 24f;
+            cam.fieldOfView = Lens;
             cam.nearClipPlane = 0.05f;
             cam.farClipPlane = 20f;
             cam.allowHDR = false;
             cam.depth = -50f;
             // Framed on the pet as it stands: the middle of its bones as the camera sees them, with room for ears and coat.
-            var view = new Vector3(0.62f, 0.2f, 0.85f).normalized;
+            // Almost level and from well back (B1792; user, Dec 27, 2026: "puppy images are skewed"): from above and close by, the
+            // near paws hung lower than the far ones and the whole puppy seemed to tip over.
+            var view = new Vector3(0.74f, 0.09f, 0.67f).normalized;
             camGo.transform.rotation = Quaternion.LookRotation(-view);
             Vector3 low = Vector3.positiveInfinity, high = Vector3.negativeInfinity;
             var bone = new Dictionary<string, Vector3>();
@@ -90,7 +94,7 @@ namespace Pets
             }
             if (low.x > high.x) { low = new Vector3(-0.3f, 0f, 0f); high = new Vector3(0.3f, actor.Height, 0f); }
             var mid = (low + high) * 0.5f;
-            float room = actor.Length * 0.11f, slope = Mathf.Tan(12f * Mathf.Deg2Rad);
+            float room = actor.Length * 0.11f, slope = Mathf.Tan(Lens * 0.5f * Mathf.Deg2Rad);
             float away = (Mathf.Max(high.x - low.x, high.y - low.y) * 0.5f + room) / slope;
             // What is nearer the camera looks bigger: step back until a nose pointing at it fits too.
             foreach (var at in held)

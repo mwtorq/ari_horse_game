@@ -105,6 +105,14 @@ namespace Pets
         /// <summary>Out with you, not at home (B1744 to B1746), until you send it home: kept in the save (B1786).</summary>
         public bool along;
 
+        /// <summary>The game day it came home, or 0 when not known yet: a puppy or kitten grows up from there (B1793).</summary>
+        public int home;
+
+        /// <summary>Game days from coming home to grown up.</summary>
+        public const int GrowDays = 5;
+        /// <summary>Days until a puppy or kitten is grown up, at least 1.</summary>
+        public int DaysLeft(int today) => UnityEngine.Mathf.Clamp(home > 0 ? home + GrowDays - today : GrowDays, 1, GrowDays);
+
         public PetKinds.Kind Kind => PetKinds.All[kind];
         public PetKinds.Coat Coat => Kind.coats[coat];
         public bool Cat => Kind.cat;
