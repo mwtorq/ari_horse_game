@@ -263,6 +263,7 @@ jobs:
           IN_APK: ${{ inputs.apk }}
           IN_PC: ${{ inputs.pc }}
           IN_SHOTS: ${{ inputs.shots }}
+          NOTIFY_LABEL: notify testers
         run: |
           set -uo pipefail
           # Unity builds only when the push changes unity/** or this workflow (the old path filter).
@@ -316,15 +317,32 @@ jobs:
             if [ "${!k}" = "yes" ]; then echo "$k=true" >> "$GITHUB_OUTPUT"; else echo "$k=false" >> "$GITHUB_OUTPUT"; fi
           done
           echo "shots=$shots" >> "$GITHUB_OUTPUT"
+          # Will this build email the Firebase testers (B1790)? Yes when a pull request merged since the last
+          # published build has the "notify testers" label. The iPhone job reads the labels again when it uploads,
+          # so a label added while the build runs still counts, and writes the final answer in the summary.
+          email=no; why="only builds of ongoing that make the IPA can"
+          if [ "$REF" = "ongoing" ] && [ "$ipa" = "yes" ]; then
+            why="add the \`$NOTIFY_LABEL\` label to a pull request in this build before the IPA is done to change it"
+            prev="$(gh api "repos/$REPO/releases/tags/unity-dev-latest" --jq .body 2>/dev/null | grep -oE 'commit `?[0-9a-f]{40}' | grep -oE '[0-9a-f]{40}' | head -1 || true)"
+            prs=""
+            if [ -n "$prev" ]; then
+              prs="$(gh api "repos/$REPO/compare/$prev...$SHA" --jq '.commits[].commit.message | split("\n")[0]' 2>/dev/null | grep -oE '^Merge pull request #[0-9]+|\(#[0-9]+\)$' | grep -oE '[0-9]+' | sort -n -u || true)"
+            fi
+            for n in $prs; do
+              labels="$(gh api "repos/$REPO/pulls/$n" --jq '.labels[].name' 2>/dev/null || true)"
+              case $'\n'"$labels"$'\n' in *$'\n'"$NOTIFY_LABEL"$'\n'*) if [ "$email" = "yes" ]; then why="$why, #$n"; else email=yes; why="label on #$n"; fi ;; esac
+            done
+          fi
           {
             echo "### What this build makes"
             echo "- Unity builds: $unity"
             echo "- IPA: $ipa"
             echo "- APK: $apk"
             echo "- Windows: $pc"
+            echo "- Email testers: $email ($why)"
             echo "- Stills: \`$shots\`"
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "Unity: $unity, IPA: $ipa, APK: $apk, Windows: $pc, stills: $shots"
+          echo "Unity: $unity, IPA: $ipa, APK: $apk, Windows: $pc, stills: $shots, email testers: $email"
 
   export:
     name: iOS export (Linux)
@@ -828,9 +846,9 @@ jobs:
           sed -E 's#https?://[^[:space:]]+#(link hidden)#g' "$OUT"
           if [ "$CODE" != 0 ]; then exit "$CODE"; fi
           if [ -n "$NOTIFY" ]; then
-            echo "Sent build $GITHUB_RUN_NUMBER to the Firebase testers (label on$NOTIFY)." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "Email testers: yes. Sent build $GITHUB_RUN_NUMBER to the Firebase testers (label on$NOTIFY)." | tee -a "$GITHUB_STEP_SUMMARY"
           else
-            echo "Uploaded build $GITHUB_RUN_NUMBER to Firebase without telling testers: no pull request in it has the '$NOTIFY_LABEL' label." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "Email testers: no. Uploaded build $GITHUB_RUN_NUMBER to Firebase without telling testers: no pull request in it has the '$NOTIFY_LABEL' label." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Firebase - report a problem
