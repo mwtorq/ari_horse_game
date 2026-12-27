@@ -311,13 +311,7 @@ namespace World
             if (line)
             {
                 GUI.depth = -40;
-                float pad = textStyle.fontSize * 0.5f, w = GameScreen.width * 0.7f;
-                float h = textStyle.CalcHeight(new GUIContent(note), w - 2f * pad) + pad;
-                var r = new Rect((GameScreen.width - w) / 2f, GameScreen.height * 0.26f, w, h);
-                GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                RanchHud.Shape(r, Texture2D.whiteTexture);
-                GUI.color = Color.white;
-                RanchHud.Label(new Rect(r.x + pad, r.y, r.width - 2f * pad, r.height), note, textStyle);
+                RanchHud.Notice(new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.26f, GameScreen.width * 0.7f, textStyle.fontSize * 2.6f), note, textStyle);
             }
             GUI.color = Color.white;
         }

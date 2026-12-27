@@ -419,10 +419,8 @@ namespace Backlog
                 if (Time.time < saidUntil && said.Length > 0)
                 {
                     var r = new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.16f, GameScreen.width * 0.6f, u * 2.6f);
-                    GUI.color = new Color(0f, 0f, 0f, 0.55f);
-                    Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
                     GUI.color = Color.white;
-                    Ranch.RanchHud.Label(r, said, title);
+                    Ranch.RanchHud.Notice(r, said, title);
                 }
                 return;
             }

@@ -17,6 +17,8 @@ namespace Saves
         Screen screen = Screen.Hidden;
         bool naming;                // Name screen: true = first run (rename the active profile), false = new profile
         string nameField = "", farmField = "";
+        ProfileInfo renaming;       // Name screen: the profile whose names are being changed, or null
+        Screen renameFrom;
         ProfileInfo toDelete;
         Vector2 listScroll;
         string notice = "";
@@ -135,9 +137,23 @@ namespace Saves
         void BeginName(bool firstRun)
         {
             naming = firstRun;
+            renaming = null;
             var p = Profiles.Active;
             nameField = firstRun && p != null && p.named ? p.playerName : "";
             farmField = Profiles.DefaultFarm;
+            Show(Screen.Name);
+        }
+
+        /// <summary>Change names (user, Dec 27, 2026: "Can't change profile name", "Also to rename your ranch"): the
+        /// player's name and the ranch's name of any profile, from the menu or from Profiles.</summary>
+        void BeginRename(ProfileInfo p)
+        {
+            if (p == null) return;
+            naming = false;
+            renaming = p;
+            renameFrom = screen;
+            nameField = p.playerName;
+            farmField = p.farmName;
             Show(Screen.Name);
         }
 
@@ -243,10 +259,13 @@ namespace Saves
             b.y += row * 1.25f;
             if (Ranch.RanchHud.Button(b, "Profiles", button)) Show(Screen.Profiles);
             b.y += row * 1.25f;
+            Rect third = new Rect(r.x + r.width * 0.08f, b.y, r.width * 0.27f, b.height);
+            if (Ranch.RanchHud.Button(third, "Change look", button)) OpenCreator(false);
+            third.x += r.width * 0.285f;
+            if (Ranch.RanchHud.Button(third, "Change names", button)) BeginRename(p);
+            third.x += r.width * 0.285f;
+            if (Ranch.RanchHud.Button(third, "Watch story", button)) StartStory(null);
             Rect half = new Rect(b.x, b.y, b.width * 0.48f, b.height);
-            if (Ranch.RanchHud.Button(half, "Change look", button)) OpenCreator(false);
-            half.x = b.x + b.width * 0.52f;
-            if (Ranch.RanchHud.Button(half, "Watch story", button)) StartStory(null);
             if (PcPlay.PcInput.On)
             {
                 b.y += row * 1.25f;
@@ -281,15 +300,17 @@ namespace Saves
                 float ry = i * row * 1.2f;
                 bool active = p == Profiles.Active;
                 string label = p.playerName + "  ·  " + p.farmName + "\n" + (active ? "Playing now  ·  " : "") + PlayTime(p.playSeconds) + Wallet(p);
-                Ranch.RanchHud.Label(new Rect(8f, ry, content.width * 0.56f, row * 1.1f), label, small);
-                Rect pb = new Rect(content.width * 0.58f, ry + row * 0.05f, content.width * 0.22f, row);
+                Ranch.RanchHud.Label(new Rect(8f, ry, content.width * 0.42f, row * 1.1f), label, small);
+                Rect pb = new Rect(content.width * 0.44f, ry + row * 0.05f, content.width * 0.18f, row);
                 if (Ranch.RanchHud.Button(pb, active ? "Resume" : "Play", button))
                 {
                     if (active) Hide();
                     else d.Play(p, "Welcome back to " + p.farmName + ".");
                 }
-                pb.x += content.width * 0.23f;
-                pb.width = content.width * 0.19f;
+                pb.x += content.width * 0.19f;
+                if (Ranch.RanchHud.Button(pb, "Rename", button)) BeginRename(p);
+                pb.x += content.width * 0.19f;
+                pb.width = content.width * 0.17f;
                 if (Ranch.RanchHud.Button(pb, "Delete", button)) { toDelete = p; Show(Screen.ConfirmDelete); }
             }
             Ranch.RanchHud.EndScroll();
@@ -304,25 +325,33 @@ namespace Saves
         {
             float row = RowHeight();
             float y = r.y + r.height * 0.04f;
-            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.3f), naming ? "Welcome to the ranch" : "New profile", title);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.3f), naming ? "Welcome to the ranch" : renaming != null ? "Change names" : "New profile", title);
             y += row * 1.5f;
             Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.8f), "Your name", body);
             y += row * 0.85f;
             Rect f = new Rect(r.x + r.width * 0.15f, y, r.width * 0.7f, row);
             nameField = Field(f, nameField, 1, "Your name");
             y += row * 1.3f;
-            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.8f), "Farm name", body);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.8f), "Ranch name", body);
             y += row * 0.85f;
             f.y = y;
-            farmField = Field(f, farmField, 2, "Farm name");
+            farmField = Field(f, farmField, 2, "Ranch name");
             y += row * 1.5f;
 
             Rect b = new Rect(r.x + r.width * 0.2f, y, r.width * 0.6f, row);
             if (!naming) b = new Rect(r.x + r.width * 0.05f, y, r.width * 0.43f, row);
-            if (Ranch.RanchHud.Button(b, naming ? "Start playing" : "Create and play", button))
+            if (Ranch.RanchHud.Button(b, naming ? "Start playing" : renaming != null ? "Save names" : "Create and play", button))
             {
-                string who = Profiles.Clean(nameField, "Rider"), farm = Profiles.Clean(farmField, Profiles.DefaultFarm);
-                if (naming)
+                string who = Profiles.Clean(nameField, renaming != null ? renaming.playerName : "Rider");
+                string farm = Profiles.Clean(farmField, renaming != null ? renaming.farmName : Profiles.DefaultFarm);
+                if (renaming != null)
+                {
+                    Profiles.Rename(renaming, who, farm);
+                    renaming = null;
+                    Say("Saved: " + who + " of " + farm + ".");
+                    Show(renameFrom);
+                }
+                else if (naming)
                 {
                     Profiles.Rename(Profiles.Active, who, farm);
                     StartStory("Welcome to " + farm + ".");
@@ -336,7 +365,7 @@ namespace Saves
             if (!naming)
             {
                 b.x = r.x + r.width * 0.52f;
-                if (Ranch.RanchHud.Button(b, "Back", button)) Show(Screen.Profiles);
+                if (Ranch.RanchHud.Button(b, "Back", button)) { Show(renaming != null ? renameFrom : Screen.Profiles); renaming = null; }
             }
         }
 
@@ -380,6 +409,7 @@ namespace Saves
         }
 
         bool crashSeen;
+        Rect crashAt;               // where the crash note was last drawn; empty while a panel hides it
 
         /// <summary>B233: after a session that ended without a pause or quit, the step it was in, shown at the
         /// bottom of every screen (the creator too, since a crash before the names were saved reopens it,
@@ -388,22 +418,11 @@ namespace Saves
         {
             if (crashSeen || Breadcrumb.LastCrash == null) return;
             string text = "Last time the game closed during: " + Breadcrumb.LastCrash + "   (tap to hide)";
-            float w = safe.width * 0.92f, pad = 10f;
-            float h = Mathf.Min(safe.height * 0.16f, small.CalcHeight(new GUIContent(text), w - pad * 2f) + pad);
-            var r = new Rect(safe.x + safe.width * 0.04f, safe.yMax - safe.height * 0.02f - h, w, h);
-            // The box and its words move together off the game's buttons (HudSpace), and the tap is read where they
-            // ended up. A see-through button here counted as something the words must keep off, so they moved up and
-            // left an empty dark box behind (B1750).
-            var was = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.75f);
-            Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
-            GUI.color = new Color(1f, 0.85f, 0.4f);
-            Ranch.RanchHud.Label(new Rect(r.x + pad, r.y, r.width - pad * 2f, r.height), text, small);
-            GUI.color = was;
+            // The note keeps off the game's buttons and the tap is read where it was drawn (B1750).
+            var at = Ranch.RanchHud.Notice(new Rect(safe.x + safe.width * 0.04f, safe.yMax - safe.height * 0.13f, safe.width * 0.92f, safe.height * 0.11f), text, small);
             var e = Event.current;
-            if (e.type != EventType.MouseDown || Ranch.RanchHud.Covered) return;
-            var at = HorseChapter.UiLook.HudSpace.Box(r);
-            if (!at.Contains(e.mousePosition) || HorseChapter.UiLook.HudSpace.Hidden(at)) return;
+            if (e.type == EventType.Repaint) crashAt = at;
+            if (e.type != EventType.MouseDown || Ranch.RanchHud.Covered || !crashAt.Contains(e.mousePosition)) return;
             crashSeen = true;
             e.Use();
         }
@@ -412,10 +431,8 @@ namespace Saves
         {
             if (Time.unscaledTime >= noticeUntil || notice.Length == 0) return;
             var nr = new Rect(safe.x, safe.y + safe.height * 0.16f, safe.width, safe.height * 0.1f);
-            GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            Ranch.RanchHud.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), notice, body);
             GUI.color = Color.white;
-            Ranch.RanchHud.Label(nr, notice, body);
+            Ranch.RanchHud.Notice(nr, notice, body);
         }
 
         // ------------------------------------------------------------------ typing

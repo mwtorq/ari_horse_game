@@ -133,7 +133,7 @@ namespace Market
                 if (RanchHud.Button(RanchHud.MenuSlot(Slot), "Horses", button)) { RanchHud.MenuOpen = false; IsOpen = true; page = 0; confirm = null; family = null; Refresh(); }
                 GUI.color = Color.white;
             }
-            if (!IsOpen) return;
+            if (!IsOpen || NameBox.IsOpen) return;
 
             GUI.depth = -12;
             int u = Mathf.Max(12, RanchHud.FontBase / 36);
@@ -149,7 +149,7 @@ namespace Market
             y += u * 2.2f;
 
             // Each row is three lines on a wide screen; the words wrap on a narrow one, so rows are taller there.
-            float sellW = Mathf.Max(u * 7f, p.width * 0.17f);
+            float sellW = RanchHud.Narrow ? Mathf.Max(u * 7f, p.width * 0.17f) : Mathf.Max(u * 11f, p.width * 0.24f);
             float rowH0 = u * (RanchHud.Narrow ? 7.6f : 4.7f);
             // A small picture of each horse at the start of its row (user, Dec 25, 2026, B1210: "on your horse
             // inventory, show a small picture"), made once and kept by Economy.Portraits.
@@ -173,8 +173,19 @@ namespace Market
                 // Sell (B492): one press asks, the second sells. A horse that can't be sold says why.
                 float bx = p.xMax - pad - sellW, sh = Mathf.Min(u * 2.2f, rowH * 0.42f);
                 float low = y + sh + u * 0.25f;
+                // Rename (B1774): beside Family, or under it on an upright phone, with Sell below.
+                float half = (sellW - u * 0.3f) / 2f;
+                if (RanchHud.Narrow && confirm != r.horse) low += sh + u * 0.2f;
+                var renameR = RanchHud.Narrow ? new Rect(bx, y + sh + u * 0.2f, sellW, sh) : new Rect(bx + half + u * 0.3f, y, half, sh);
+                if (r.horse != null && confirm != r.horse && RanchHud.Button(renameR, "Rename", button))
+                {
+                    var named = r.horse;
+                    confirm = null;
+                    NameBox.AskHorse(named, "What is this horse's name?", true, () => { said = "Named " + named.Needs.displayName + "."; saidUntil = Time.time + 4f; Refresh(); });
+                    break;
+                }
                 // Its family (B1532), above Sell; the two answers of a sale take both places.
-                if (r.horse != null && confirm != r.horse && RanchHud.Button(new Rect(bx, y, sellW, sh), "Family", button)) { OpenFamily(r.horse.gameObject.name); break; }
+                if (r.horse != null && confirm != r.horse && RanchHud.Button(new Rect(bx, y, RanchHud.Narrow ? sellW : half, sh), "Family", button)) { OpenFamily(r.horse.gameObject.name); break; }
                 if (r.horse == null) { }
                 else if (r.noSale != null)
                 {

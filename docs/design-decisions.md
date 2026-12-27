@@ -94,6 +94,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   "lift" instead of elevator" (B1733).
   Every word the player sees, every sign and every doc uses the American term, such as elevator and never lift.
   This is a standing rule for all new text.
+- **Dec 27, 1:04 AM:** players can name and rename their profile, their horses, tamed wild horses and their ranch: "Fix all", "Also to rename your ranch" (B1774).
 
 ## 3. Platform, engine and distribution
 
@@ -433,6 +434,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 3:51 PM:** "good" to the exhibit floor plan (B1717).
   It is a round museum room about 300 ft up, with wall panels on the engine, the models, the motion, the world map, sound and builds, and a timeline from Nov 10 to today that wraps around the elevator.
   Its exhibits are a relief model of the world, a horse shown from wire frame to finished coat, a frozen gallop, a developer's desk you can sit at, and devices running the game.
+- **Dec 27 (B1763, the thread's pick):** the four neighbors' farmhouses have the same rooms and furniture as your house, with the wall colors dealt out differently; you can't sleep in their beds.
+- **Dec 27, 10:12 AM:** "Dogs were out with me.
+  When I went back to ranch , they “headed home” and I had to call them with me again": pets that are out stay with you, on trips and after reopening the game, until you send them home; Send home on the riding button takes a second tap (B1786; the second tap is the thread's reading).
 
 ## 6. Ranch, barn and house
 
@@ -659,6 +663,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 2:24 PM:** "All indoor locations in city": the "No camping in the city: find a hotel" message never shows while you are inside a city building (B1722).
 - **Dec 26, 10:54 PM (B1760):** "When horse stats are shown, Name and Hide buttons also need hidden when something overlays horse stats";
   "Stats are also moved in this screen shot when overlay": the stats, Name and Hide are one piece that hides while the three-dot list or a page is open and never moves.
+- **Dec 27, 9:55 AM:** leather cards are only for buttons; notices are not buttons, so they have no box, and their words change to stay readable over whatever is behind them: "Make them visible depending on what it is over" (B1785).
+- ~~**Dec 27, 9:53 AM:** every notice sits on the same soft leather card as the buttons: "Leather is good", "Leather card".~~ Replaced on Dec 27, 9:55 AM (B1785).
+- **Dec 27, 9:51 AM:** two notices never draw on top of each other; they line up one after another (B1784).
 
 ## 9. Horse care and needs
 
@@ -766,6 +773,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   the mer-horses for sale cost 2,000, 2,250 and 2,500 coins by color;
   a full bond takes ten mer treats;
   and a mer-horse gallops at about 38 mph under the sea.
+- **Dec 27, 1:06 AM:** a horse you sold can turn up again, keeping the name you gave it;
+  possible, but unlikely: a 3 in 100 chance each time a horse seller's stock changes, for a horse sold at least 9 game days before, and you can buy it back with its name, coat and stats;
+  a traveler may also ride it, about 2 times in 100 when their horse matches, and says its name (B1776).
 
 ## 11. Shows, championships and prizes
 
@@ -859,6 +869,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   ribbons at 30, 60 and 90 and prizes as in jumping.
   It joins the championships and the Grand Final rotation after the one already announced.
 - **Dec 26, 11:20 AM (B1690, thread's pick under "enough time to run it"):** a cross-country round starts only when about 4 game hours are left before the 8 PM close, enough for the whole course.
+- **Dec 27, 9:13 AM:** rival horses in a race wear name tags (the horse's name and its rider's), so a horse you sold can be spotted there: "Yes"; a rival rides one about 3 times in 100 when their horse has its breed and coat (B1777, B1776).
 
 ## 12. Economy, shops and goods
 
@@ -977,6 +988,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:09 PM:** No two mall shops share a layout, and their signs can be read from every angle (B1566, B1567).
 - **Dec 26, 6:25 PM:** "Make sure this sign changes for any business when open or closed": every business's OPEN or CLOSED sign follows its hours (B1749).
 - **Dec 26, 6:23 PM:** "Can still enter closed businesses (like the city horse market shop)": the City Horse Market, Rosa's and Juan's close at night like every other business (B1736).
+- **Dec 27, 12:41 AM (B1727):** "Bridles still offensive looking": a bridle is always shown worn by a horse or a true-to-life horse's head, never as bare straps with a hanging loop of reins, in pictures and on walls.
 
 ## 13. Rider, character creator and clothes
 
@@ -1125,6 +1137,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 11:04 PM (B1761):** "Clock should not run while looking at map": the game clock stands still while the map is open.
   Thread's pick: horses get no hungrier or thirstier meanwhile either.
 - **Dec 26, 11:05 PM (B1762):** "Also when looking in bag": the clock, hunger and thirst also stand still while the Bag is open.
+- **Dec 27 (B1771, the thread's pick):** no camping within 60 m of a shop's door in any town; ride out a little way to pitch the tent.
+- **Dec 27, 9:45 AM (B1782):** "Should you be able to take a job at a landmark when it's closed?", then "Yes" to no: no job is offered at a workplace while it is closed; it says when its jobs open instead, and places that never close keep theirs.
 
 ## 17. Sound
 
@@ -1187,6 +1201,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 19, 2:38 AM:** "No cloud profiles yet": cloud sign-in is parked until asked.
 - **Dec 26, 11:53 AM:** cloud profiles are back on the list as a todo: "what will it take to have cloud profiles? profiles that can be ported from device to device."
   Not started; this reopens "No cloud profiles yet" from Dec 19 (B1703).
+- **Dec 27, 12:32 AM (B1765, B1766):** "Are ribbons properly being tracked in your bag??": saved text is kept whole, at any length, and every build checks that a ribbon won comes back from the save.
 
 ## 21. Builds, CI and repository
 

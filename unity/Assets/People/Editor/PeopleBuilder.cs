@@ -314,13 +314,20 @@ namespace People.EditorTools
         /// <summary>
         /// Townsfolk and cityfolk read wet and plastic in daylight on a phone (user photo, Dec 25, 2026, B1450): the sky
         /// shone off skin, hair cards and shirts. Matte skin, hair and cloth; eyes and corneas (0.8 and up) keep their shine.
-        /// The player's rider and the merfolk keep their own values.
+        /// The player's rider is matte too (B1757: a shirt in the classic style looked wet on a PC), with leather boots
+        /// keeping a little polish. The merfolk keep their own values.
         /// </summary>
         static float Matte(MatSpec s)
         {
             bool rb = s.model.StartsWith("RB_"), town = s.model.StartsWith("Townsfolk_");
-            if ((!rb && !town) || s.smoothness >= 0.8f) return s.smoothness;
             string n = s.name;
+            if (s.model.StartsWith("Rider_") && s.smoothness < 0.8f)
+            {
+                if (n == "M_Skin") return Mathf.Min(s.smoothness, 0.22f);
+                if (n.Contains("Shoes") || n.Contains("Boots")) return Mathf.Min(s.smoothness, 0.32f);
+                return Mathf.Min(s.smoothness, n.Contains("Hair") ? 0.12f : 0.08f);
+            }
+            if ((!rb && !town) || s.smoothness >= 0.8f) return s.smoothness;
             if (n.EndsWith("_head") || n.EndsWith("_Skin")) return Mathf.Min(s.smoothness, 0.18f);
             if (n.EndsWith("_opacity") || n.EndsWith("_Hair")) return Mathf.Min(s.smoothness, 0.12f);
             return Mathf.Min(s.smoothness, 0.08f);

@@ -125,7 +125,8 @@ namespace Style
             // scenery keeps the crisper drawn edge.
             m.SetFloat(ToonBandSoft, body ? 0.34f : 0.11f);
             m.SetFloat(ToonSheen, body ? BodySheen : ScenerySheen);
-            // People and horses on a PC (B1757): soft, matte highlights, and soft edges on manes and lashes.
+            // People and horses on a PC (B1757): real falloff from light to shade, full surface relief, matte highlights, and
+            // soft edges on manes and lashes.
             bool pc = body && PcPlay.PcInput.On;
             m.SetFloat(ToonNatural, pc ? 1f : 0f);
             m.SetFloat(ToonEdgeToMask, pc && m.IsKeywordEnabled("_ALPHATEST_ON") ? 1f : 0f);
@@ -263,11 +264,7 @@ namespace Style
                 var safe = GameScreen.safeArea;
                 float w = Mathf.Min(safe.width * 0.8f, noteStyle.fontSize * 14f), h = noteStyle.fontSize * 2.2f;
                 var box = new Rect(safe.x + (safe.width - w) / 2f, GameScreen.height - safe.yMax + safe.height * 0.45f, w, h);
-                var was = GUI.color;
-                GUI.color = new Color(0.16f, 0.11f, 0.07f, 0.82f);         // a dark saddle-leather band behind the words
-                if (Event.current.type == EventType.Repaint) Ranch.RanchHud.Shape(box, Texture2D.whiteTexture, ScaleMode.StretchToFill, true);
-                GUI.color = was;
-                Ranch.RanchHud.Label(box, "Changing style...", noteStyle);
+                Ranch.RanchHud.Notice(box, "Changing style...", noteStyle);
             }
             if (!Ranch.RanchHud.MenuOpen || Ranch.RanchMap.IsOpen) return;
             if (buttonStyle == null) buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
@@ -630,7 +627,7 @@ namespace Style
                         continue;
                     }
                     var body = new MatKeep { hasBump = m.HasProperty(BumpScale), hasSmooth = m.HasProperty(Smoothness) };
-                    if (body.hasBump) { body.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, body.bump * BodyBumpGain); }
+                    if (body.hasBump) { body.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, body.bump * (PcPlay.PcInput.On ? 1f : BodyBumpGain)); }
                     if (body.hasSmooth) { body.smooth = m.GetFloat(Smoothness); m.SetFloat(Smoothness, body.smooth * BodySmoothGain); }
                     if (Toon(m, body, true)) HorseHairAndCoat(m);
                     mats[m] = body;

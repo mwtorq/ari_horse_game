@@ -17,6 +17,10 @@ namespace Travelers
         public class Rider
         {
             public string name;
+            /// <summary>The horse's name, on its name tag (user, Dec 27, 2026: "Yes" to name tags on rival show
+            /// horses, B1776). Yours is true when it is a horse you once sold, under the name you gave it.</summary>
+            public string horseName = "";
+            public bool yours;
             public float target;            // the lap time it rides for, in seconds
             public float finished = -1f;    // its time over the line, or -1
             internal TravelerHorse horse;
@@ -31,6 +35,15 @@ namespace Travelers
         {
             ("Heather", true), ("Arianna", true), ("Liz", true), ("Willow", true), ("Addie", true), ("Caroline", true), ("Danny", false), ("Joe", false),
         };
+        // Each rider's own horse, the same in every race, picked from the rider's name.
+        static readonly string[] HorseNames =
+        {
+            "Clover", "Dusty", "Maple", "Scout", "Pepper", "Banjo", "Juniper", "Rusty", "Daisy", "Comet", "Hickory", "Biscuit",
+            "Sage", "Ranger", "Honey", "Tucker", "Meadow", "Copper", "Stormy", "Cricket", "Blue", "Sunny", "Dakota", "Ginger",
+        };
+        const float TagsFrom = 45f;
+        GUIStyle tagStyle;
+
         static readonly float[] Lanes = { 2.5f, -2.5f, 4.9f };       // m from the middle of the track; you start in the middle
         const float LaneMost = 5.1f, HorseLong = 3.6f, HorseWide = 1.7f;
         const int Samples = 360;
@@ -110,6 +123,17 @@ namespace Travelers
                 t.coat = seed % 64;
                 t.english = seed % 2 == 0;
                 t.kind = "trail rider";
+                rider.horseName = HorseNames[seed % HorseNames.Length];
+                // Very rarely a rival rides a horse you once sold: its tag then shows the name you gave it (B1776).
+                int oldCoat = t.coat;
+                var old = you != null ? Market.SoldHorses.InTheShow(Market.HorseLedger.Today, free[i].breed, free[i].coatNames, out oldCoat) : null;
+                if (old != null && !Field.Exists(f => f.yours && f.horseName == old.name))
+                {
+                    t.coat = oldCoat;
+                    rider.horseName = old.name;
+                    rider.yours = true;
+                    Debug.Log($"[Travelers] race: {who.name} rides {old.name}, a horse you sold");
+                }
                 rider.horse.gameObject.SetActive(true);
                 rider.horse.Begin(new List<Vector3> { r.At(0f, Lanes[i]), r.At(3f, Lanes[i]) }, t.coat, t.english);
                 rider.horse.Seat(t.girl);
@@ -133,6 +157,33 @@ namespace Travelers
             r.enabled = true;
             Debug.Log($"[Travelers] race: {Field.Count} rivals, " + string.Join(", ", Field.ConvertAll(f => $"{f.name} {f.target:0.0} s")));
             return Field.Count;
+        }
+
+        /// <summary>A small name tag over each rival horse near you: the horse's name and its rider's.</summary>
+        void OnGUI()
+        {
+            if (Field.Count == 0 || RanchMap.IsOpen) return;
+            var cam = Camera.main;
+            if (cam == null) return;
+            if (tagStyle == null) tagStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = false };
+            int u = Mathf.Max(11, RanchHud.FontBase / 44);
+            tagStyle.fontSize = u;
+            foreach (var f in Field)
+            {
+                if (f.horse == null || !f.horse.gameObject.activeInHierarchy || f.horseName.Length == 0) continue;
+                Vector3 top = f.horse.transform.position + Vector3.up * 2.9f;
+                if ((top - cam.transform.position).sqrMagnitude > TagsFrom * TagsFrom) continue;
+                // By share of the view, not camera pixels: the camera's own size can differ from the game screen's.
+                Vector3 sp = cam.WorldToViewportPoint(top);
+                if (sp.z <= 0f || sp.x < 0f || sp.x > 1f || sp.y < 0f || sp.y > 1f) continue;
+                string text = f.horseName + "\n" + f.name;
+                float w = Mathf.Max(tagStyle.CalcSize(new GUIContent(f.horseName)).x, tagStyle.CalcSize(new GUIContent(f.name)).x) + u * 1.2f, tall = u * 2.9f;
+                var box = new Rect(sp.x * GameScreen.width - w / 2f, (1f - sp.y) * GameScreen.height - tall, w, tall);
+                GUI.color = new Color(0f, 0f, 0f, 0.45f);
+                RanchHud.Shape(box, Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                RanchHud.Label(box, text, tagStyle);
+            }
         }
 
         /// <summary>How many riders are ahead of you now: over the line before you, or farther round.</summary>

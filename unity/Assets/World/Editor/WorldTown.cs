@@ -571,6 +571,12 @@ namespace World.EditorTools
                 AddColliders(inst, p.col, p.m);
                 if (p.m == "LookoutTower") GuardDeck(h);
                 if (p.m == "ranch:Barn") FitFarmBarn(inst.transform);
+                if (p.m == "ranch:House")
+                {
+                    // Finished, furnished rooms in the neighbors' farmhouses (B1763).
+                    try { global::Ranch.EditorTools.RanchSceneBuilder.BuildFarmHouseInside(h); }
+                    catch (Exception e) { Debug.LogError("[World] farmhouse rooms failed: " + e); }
+                }
                 if (p.m.StartsWith("CaveSystem")) LightCave(inst.transform);
                 if (p.m == "Bison")
                 {
@@ -650,7 +656,7 @@ namespace World.EditorTools
                     string model = s.name == "City Horse Market" ? "Shop_Horse" : "Shop_" + s.name.Split('\'')[0];
                     if (ShopWidth.TryGetValue(model, out float wide)) size.width = wide;
                     if (ShopDepth.TryGetValue(model, out float deep)) size.depth = deep;
-                    size.shut = ShutDoor(d, shutDoors);
+                    size.shut = ShutDoor(d, shutDoors, out size.door);
                 }
             }
 
@@ -1672,6 +1678,15 @@ namespace World.EditorTools
                     lamp.range = reach;
                     lamp.shadows = LightShadows.None;
                 }
+            }
+            if (model.StartsWith("VineRow"))
+            {
+                // B1778 (user, Dec 27, 2026: "Able to run through vine rows at ridge vineyard"): one box along each 20 m of trellis,
+                // from below the lowest ground to above the leaves, too high to jump. The lanes between rows stay 2.4 m wide.
+                var row = inst.AddComponent<BoxCollider>();
+                row.center = new Vector3(0f, 0.6f, 0f);
+                row.size = new Vector3(0.6f, 3.6f, 20f);
+                return;
             }
             if (kind <= 0) return;
             // A city block is a street with a raised paved middle. One box round both was as high as the paving out over the

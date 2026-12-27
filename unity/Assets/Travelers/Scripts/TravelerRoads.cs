@@ -282,6 +282,14 @@ namespace Travelers
                 KeepRight(path);
                 // Now and then someone you met on an earlier day rides this way again (TravelerMemory).
                 var t = Traveler.Make(rng, free, TravelerMemory.PickReturning(rng, Day, OutNames()));
+                // Very rarely they ride a horse you once sold, and say its name when you talk (Market.SoldHorses, B1776).
+                var old = Market.SoldHorses.OnTheRoad(Day, free.breed, free.coatNames, out int oldCoat);
+                if (old != null)
+                {
+                    t.coat = oldCoat;
+                    t.about = ((t.about ?? "") + $" This horse is {old.name}. I'm told it was yours once.").Trim();
+                    Debug.Log($"[Travelers] {t.name} rides {old.name}, a horse you sold");
+                }
                 free.gameObject.SetActive(true);
                 free.Begin(path, t.coat, t.english);
                 free.pace = t.pace;

@@ -54,7 +54,7 @@ No attribution is required. It is recorded here for provenance.
 |---|---|---|
 | island_tree_01 (leaf texture sheet only) | leaf cut-outs for the foliage atlases | [polyhaven.com/a/island_tree_01](https://polyhaven.com/a/island_tree_01) |
 | island_tree_02 (bark texture only) | `bark` material on the generated trees | [polyhaven.com/a/island_tree_02](https://polyhaven.com/a/island_tree_02) |
-| kloofendal_48d_partly_cloudy_puresky (2K HDRI) | sky and reflections, as `sky_farm_2k.hdr` (clear-sky blue lightened by `Tools/blender/prep_sky.py`) | [polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) |
+| kloofendal_48d_partly_cloudy_puresky (2K HDRI) | sky and reflections, as `sky_farm_2k.hdr` (clear-sky blue lightened by `Tools/blender/prep_sky.py`; `sky_farm_reflect.hdr` is a smaller copy without the sun, by `Tools/blender/prep_reflection.py`) | [polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) |
 | white_planks_clean | white paint (`paint_white_diff.jpg`), barn boards (`barn_planks_diff.jpg`), shutters | [polyhaven.com/a/white_planks_clean](https://polyhaven.com/a/white_planks_clean) |
 | weathered_plank_siding | porch boards | [polyhaven.com/a/weathered_plank_siding](https://polyhaven.com/a/weathered_plank_siding) |
 | corrugated_iron | barn roof | [polyhaven.com/a/corrugated_iron](https://polyhaven.com/a/corrugated_iron) |

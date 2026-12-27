@@ -35,7 +35,21 @@ namespace World
             style.fontSize = was;
             float most = GameScreen.safeArea.width * 0.6f;
             float w = UnityEngine.Mathf.Clamp(need, slot.width, most);
-            return new UnityEngine.Rect(slot.xMax - w, slot.y, w, slot.height);
+            var at = new UnityEngine.Rect(slot.xMax - w, slot.y, w, slot.height);
+            if (UnityEngine.Application.isPlaying && row >= 0 && row < evening.Length) evening[row] = (at, UnityEngine.Time.frameCount);
+            return at;
+        }
+
+        static readonly (UnityEngine.Rect at, int frame)[] evening = new (UnityEngine.Rect, int)[4];
+
+        /// <summary>This place for a button on the left, moved down until it is clear of the evening buttons on the screen now:
+        /// on an upright phone "Camp here" reaches over to "Jobs at Ridge Vineyard" (B1779, B1402).</summary>
+        public static UnityEngine.Rect BelowEvening(UnityEngine.Rect r)
+        {
+            for (int pass = 0; pass < evening.Length; pass++)
+                foreach (var (at, frame) in evening)
+                    if (UnityEngine.Time.frameCount - frame <= 1 && at.width > 0f && at.Overlaps(r)) r.y = at.yMax + r.height * 0.15f;
+            return r;
         }
 
         static Ranch.RanchPlayer player;

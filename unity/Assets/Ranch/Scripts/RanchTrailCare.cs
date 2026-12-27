@@ -139,10 +139,8 @@ namespace Ranch
             if (Time.time < saidUntil && !string.IsNullOrEmpty(said))
             {
                 var r = new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.62f, GameScreen.width * 0.7f, GameScreen.height * 0.1f);
-                GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), said, text);
                 GUI.color = Color.white;
-                RanchHud.Label(r, said, text);
+                Ranch.RanchHud.Notice(r, said, text);
             }
             GUI.color = Color.white;
         }

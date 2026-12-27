@@ -317,7 +317,7 @@
     1,
     1
    ],
-   "smoothness": 0.32,
+   "smoothness": 0.18,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -334,7 +334,7 @@
     1,
     1
    ],
-   "smoothness": 0.25,
+   "smoothness": 0.12,
    "metallic": 0.0,
    "cull": "off",
    "alphaClip": 0.4,
@@ -351,7 +351,7 @@
     1.0,
     0.8
    ],
-   "smoothness": 0.3,
+   "smoothness": 0.24,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -402,7 +402,7 @@
     1,
     1
    ],
-   "smoothness": 0.26,
+   "smoothness": 0.18,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -437,7 +437,7 @@
     1,
     1
    ],
-   "smoothness": 0.3,
+   "smoothness": 0.12,
    "metallic": 0.0,
    "cull": "off",
    "alphaClip": 0.4,
@@ -1270,7 +1270,7 @@
     0.42,
     0.28
    ],
-   "smoothness": 0.35,
+   "smoothness": 0.28,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -1559,7 +1559,7 @@
     0.27,
     0.17
    ],
-   "smoothness": 0.35,
+   "smoothness": 0.28,
    "metallic": 0.0,
    "cull": "off",
    "alphaClip": 0.0,
@@ -1593,7 +1593,7 @@
     0.52,
     0.34
    ],
-   "smoothness": 0.42,
+   "smoothness": 0.3,
    "metallic": 0.0,
    "cull": "off",
    "alphaClip": 0.0,
@@ -1610,7 +1610,7 @@
     0.21,
     0.2
    ],
-   "smoothness": 0.4,
+   "smoothness": 0.3,
    "metallic": 0.0,
    "cull": "off",
    "alphaClip": 0.0,

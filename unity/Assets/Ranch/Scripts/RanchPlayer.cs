@@ -1128,16 +1128,9 @@ namespace Ranch
             Ranch.RanchHud.Label(new Rect(bar.x, bar.yMax + 2f, bar.width, h * 1.6f), "Press Jump in the green", hintStyle);
         }
 
-        TouchScreenKeyboard naming;
-        RanchHorse namingHorse;
-
-        /// <summary>The small Name button at the right end of the horse panel's title line.</summary>
-        Rect NameButtonRect()
-        {
-            float u = NeedsUnit;
-            float x = NeedsX(u), y = NeedsY(u), w = NeedsWidth(u, true);     // only tamed horses on foot: two columns
-            return new Rect(x + w - u * 2.6f, y, u * 2.9f, u * 1.15f);
-        }
+        /// <summary>The Name button, beside Hide and as big: at the end of the title line it was 16 points high on a
+        /// phone, too small to hit (B1774).</summary>
+        Rect NameButtonRect() => new Rect(statsHideRect.x - statsHideRect.width - NeedsUnit * 0.4f, statsHideRect.y, statsHideRect.width, statsHideRect.height);
 
         // The horse panel's place (B430): under the Menu and Bag buttons in the top left, not over them. A tamed
         // horse's bars go in two columns so the panel ends above the Shop and Show buttons on the left.
@@ -1148,14 +1141,14 @@ namespace Ranch
         static float NeedsY(float u) => Mathf.Max(RanchHud.TopLeftY, RanchHud.ClockRect.yMax + u * 0.3f) + u * 0.4f;
         static float NeedsWidth(float u, bool two) => two ? u * 16f : u * 9f;
 
-        GUIStyle needsLabel, needsButton;
+        GUIStyle needsLabel;
 
         static bool NeedsLow(RanchHorse h)
         {
             return h != null && h.Needs != null && (h.Needs.hunger < 0.4f || h.Needs.thirst < 0.4f || h.Needs.coat < 0.25f);
         }
 
-        void DrawNeeds(RanchHorse h, bool brief = false)
+        void DrawNeeds(RanchHorse h, bool brief = false, float footer = 0f)
         {
             if (white == null) white = Texture2D.whiteTexture;
             if (h == null || h.Needs == null) return;
@@ -1167,7 +1160,7 @@ namespace Ranch
             float x = NeedsX(u), y = NeedsY(u), w = NeedsWidth(u, two);
             int rowsShown = brief ? 3 : !h.Tamed ? 1 : (5 + extraNames.Count + 1) / 2;
             GUI.color = new Color(0f, 0f, 0f, 0.38f);
-            float panelHeight = u * (brief ? 5.4f : h.Tamed ? 2.05f + 1.25f * rowsShown : 5.6f);
+            float panelHeight = u * (brief ? 5.4f : h.Tamed ? 2.05f + 1.25f * rowsShown : 5.6f) + footer;
             RanchHud.HorsePanelBottom = y - u * 0.4f + panelHeight;
             Ranch.RanchHud.Shape(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, panelHeight), white);
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
@@ -1179,37 +1172,6 @@ namespace Ranch
             GUI.color = Color.white;
             string note = NameNote != null ? NameNote(h) : null;                       // "Mare", "Gelding" (Backlog.HorseSex)
             Ranch.RanchHud.Label(new Rect(x, y, w, u * 1.2f), string.IsNullOrEmpty(note) ? h.Needs.displayName : h.Needs.displayName + "  (" + note + ")", label);
-            // Any horse of yours can be given a name: the button opens the keyboard, Done keeps what was typed.
-            if (h.Tamed && !brief)
-            {
-                if (naming != null && namingHorse == h)
-                {
-                    if (naming.status == TouchScreenKeyboard.Status.Done) { h.Needs.Rename(naming.text); Say("Named " + h.Needs.displayName + "."); }
-                    if (naming.status != TouchScreenKeyboard.Status.Visible) { naming = null; namingHorse = null; }
-                }
-                if (needsButton == null) needsButton = new GUIStyle(GUI.skin.button);
-                var small = needsButton;
-                small.fontSize = Mathf.RoundToInt(u * 0.62f);
-                if (Ranch.RanchHud.Button(NameButtonRect(), "Name", small))
-                {
-                    if (TouchScreenKeyboard.isSupported)
-                    {
-                        naming = TouchScreenKeyboard.Open(h.Needs.Named ? h.Needs.displayName : "", TouchScreenKeyboardType.Default, false, false, false, false, "Horse's name", 18);
-                        namingHorse = naming != null ? h : null;
-                    }
-                    else if (PcPlay.PcInput.On)
-                    {
-                        var named = h;
-                        PcPlay.PcTextBox.Ask("Horse's name", h.Needs.Named ? h.Needs.displayName : "", 18, words =>
-                        {
-                            if (words.Length == 0 || named == null || named.Needs == null) return;
-                            named.Needs.Rename(words);
-                            Say("Named " + named.Needs.displayName + ".");
-                        });
-                    }
-                    else Say("Naming needs the on-screen keyboard.");
-                }
-            }
             string[] names = { "Fed", "Water", "Coat" };
             float[] values = { h.Needs.hunger, h.Needs.thirst, h.Needs.coat };
             if (h.Tamed && !brief)
@@ -1261,14 +1223,16 @@ namespace Ranch
             HorseChapter.UiLook.HudSpace.Hold = true;
             try
             {
-                DrawNeeds(shownHorse, false);
                 // A Hide button on the panel itself ("When showing horse stats, button to hide stats should be
-                // visible", user, Dec 22, 2026; B535), under its bottom right corner.
+                // visible", user, Dec 22, 2026; B535), in the panel's own bottom right corner (B1764).
                 float bu = NeedsUnit, bw = NeedsWidth(bu, shownHorse.Tamed);
                 float bh = Mathf.Max(36f, bu * 1.6f);
-                statsHideRect = new Rect(NeedsX(bu) + bw - bh * 2.6f + bu * 0.5f, RanchHud.HorsePanelBottom + bu * 0.25f, bh * 2.6f, bh);
-                RanchHud.HorsePanelBottom = statsHideRect.yMax;         // status lines start below the button
+                DrawNeeds(shownHorse, false, bh + bu * 0.1f);
+                statsHideRect = new Rect(NeedsX(bu) + bw + bu * 0.3f - bh * 2.6f, RanchHud.HorsePanelBottom - bh - bu * 0.2f, bh * 2.6f, bh);
                 if (Ranch.RanchHud.Button(statsHideRect, "Hide", buttonStyle)) statsOpen = false;
+                // Any horse of yours can be given a name, also a wild one you have won over.
+                if (shownHorse.Tamed && Ranch.RanchHud.Button(NameButtonRect(), "Name", buttonStyle))
+                    NameBox.AskHorse(shownHorse, "What is this horse's name?", true, () => Say("Named " + shownHorse.Needs.displayName + "."));
             }
             finally { HorseChapter.UiLook.HudSpace.Hold = held; }
         }
@@ -1695,10 +1659,8 @@ namespace Ranch
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 hintStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 28);
                 var nr = new Rect(0f, GameScreen.height * 0.74f, GameScreen.width, GameScreen.height * 0.1f);
-                GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                Ranch.RanchHud.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), notice, hintStyle);
                 GUI.color = Color.white;
-                Ranch.RanchHud.Label(nr, notice, hintStyle);
+                Ranch.RanchHud.Notice(nr, notice, hintStyle);
             }
 
             if (hintAlpha > 0.01f)
@@ -1712,10 +1674,8 @@ namespace Ranch
                 string hint = !PcPlay.PcInput.On ? "One finger: move and turn     Two fingers: look around"
                     : PcPlay.PcInput.PadLast ? "Left stick: move and turn     Right stick: look around"
                     : "Arrow keys or W A S D: move     Right mouse button: look around";
-                GUI.color = new Color(0f, 0f, 0f, 0.55f * hintAlpha);
-                Ranch.RanchHud.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), hint, hintStyle);
                 GUI.color = new Color(1f, 1f, 1f, hintAlpha);
-                Ranch.RanchHud.Label(rect, hint, hintStyle);
+                Ranch.RanchHud.Notice(rect, hint, hintStyle);
             }
             GUI.color = Color.white;
         }

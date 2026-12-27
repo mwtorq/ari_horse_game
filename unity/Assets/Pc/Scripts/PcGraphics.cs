@@ -7,7 +7,7 @@ namespace PcPlay
 {
     /// <summary>
     /// The PC's picture (B1701): window or full screen, its size, and four steps of detail above and below what the
-    /// iPhone draws. Medium is the iPhone's picture; High and Ultra draw every pixel of the screen, sharper and
+    /// iPhone draws. Medium is the iPhone's picture with smoother edges; High and Ultra draw every pixel of the screen, sharper and
     /// farther shadows and finer detail at a distance, which a PC's graphics card has the memory for.
     /// </summary>
     public static class PcGraphics
@@ -57,7 +57,9 @@ namespace PcPlay
             if (urp == null) return;
             float px = Mathf.Max(1f, (float)GameScreen.width * GameScreen.height);
             urp.renderScale = q == 0 ? Mathf.Clamp(Mathf.Sqrt(1.3e6f / px), 0.5f, 1f) : q == 1 ? Mathf.Clamp(Mathf.Sqrt(3.1e6f / px), 0.5f, 1f) : 1f;
-            urp.msaaSampleCount = new[] { 1, 2, 4, 8 }[q];
+            // Medium takes four samples, not the iPhone's two: a PC's larger pixels showed stair steps that crawled along
+            // people and horses as they moved (B1757).
+            urp.msaaSampleCount = new[] { 1, 4, 4, 8 }[q];
             urp.shadowDistance = new[] { 60f, 90f, 130f, 190f }[q];
             urp.shadowCascadeCount = q >= 2 ? 4 : 2;
             urp.mainLightShadowmapResolution = q == 0 ? 1024 : q == 1 ? 2048 : 4096;

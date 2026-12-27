@@ -68,6 +68,20 @@ namespace Jobs
 
         static readonly Place Vineyard = new Place("Ridge Vineyard", 3415.5f, 330f, 270f);       // the winery door on the east ridge (make_world.py "winery", B1685)
 
+        /// <summary>What keeps each workplace's hours: a landmark's model name or a shop's sign, or "" for one that never closes
+        /// (Economy.ShopHours). The build's closing check fails on a workplace that is missing here (B1782).</summary>
+        public static readonly Dictionary<string, string> KeepsHours = new Dictionary<string, string>
+        {
+            { "Equestrian Center", "LmEquestrian" }, { "City Stadium", "LmStadium" }, { "Ridge Vineyard", "RidgeWinery" },
+            { "Ida's Horse Feed", "Ida's Horse Feed" }, { "Finn's Farrier", "Finn's Farrier" }, { "Vera's Vet Clinic", "Vera's Vet Clinic" },
+            { "Horse and Rider Plaza", "" }, { "Central Park", "" }, { "Police Station", "" },
+        };
+
+        /// <summary>The hour a workplace opens while it is shut, or -1 while it is open: a closed place offers no job (B1782; user,
+        /// Dec 27, 2026: "Should you be able to take a job at a landmark when it's closed?").</summary>
+        public static float JobsOpenAt(string place) =>
+            KeepsHours.TryGetValue(place, out string key) && key.Length > 0 ? Economy.ShopHours.OpensAt(key) : -1f;
+
         // Ride-to stops (landmark doors).
         static readonly Place Monument = new Place("Liberty Monument", 3820f, 3376f, 0f);
         static readonly Place Theater = new Place("Grand Theater", 3598f, 3302f, 0f);
@@ -147,7 +161,7 @@ namespace Jobs
                     new Step("Give a ride at Market Hall", MarketHall) { act = "Lift him up", actor = "boy2" },
                     new Step("Give a ride at the Canal Bridge", Canal) { act = "Lift her up", actor = "girl" },
                     new Step("Give a last ride at the plaza", HorsePlaza) { act = "Lift him up", actor = "boy" } } },
-            new Job { id = "delivery", title = "Delivery rider", at = FeedStore, level = 2, pay = 50, xp = 5, riding = true, open = 7f, close = 19f, hours = 2f,
+            new Job { id = "delivery", title = "Delivery rider", at = FeedStore, level = 2, pay = 50, xp = 5, riding = true, open = 8f, close = 19f, hours = 2f,
                 blurb = "Deliver hay and grain to the city's barns and hot food to people, from your saddlebags.",
                 steps = new Step[0] },         // built fresh each day (StartShift)
             new Job { id = "steward", title = "Stadium shop steward", at = Stadium, level = 3, pay = 55, xp = 5, open = 12f, close = 22f, hours = 2f,
@@ -644,7 +658,7 @@ namespace Jobs
             if (RanchHud.MenuOpen && RanchHud.MenuSlot(MenuRow).Contains(gui)) return true;
             if (shift != null && EndRect().Contains(gui)) return true;
             if (shift != null && ready != null && OfferRect().Contains(gui)) return true;
-            return shift == null && nearJob != null && OfferRect().Contains(gui);
+            return shift == null && nearJob != null && JobsOpenAt(nearJob.at.name) < 0f && OfferRect().Contains(gui);
         }
 
         void Say(string s, float seconds = 5f) { said = s; saidUntil = Time.time + seconds; }
@@ -784,7 +798,7 @@ namespace Jobs
             // Left edge, below the homestead and horse-market buttons (World.WorldInn, Market.MarketSpots).
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f);
             float w = Mathf.Min(h * 5.2f, GameScreen.width * 0.6f);
-            return new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 2.5f, w, h);
+            return World.WorldPanels.BelowEvening(new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 2.5f, w, h));
         }
 
         static Rect ShiftRect()
@@ -858,14 +872,21 @@ namespace Jobs
                 // Tall enough for the stop line, a shift moment and "Next: ...", however they wrap.
                 float h = Mathf.Max(f * 3.2f, label.CalcHeight(new GUIContent(said), w - f) + f * 0.8f);
                 var r = new Rect(GameScreen.width * 0.12f, sy, w, h);
-                Box(r, new Color(0f, 0f, 0f, 0.6f));
-                RanchHud.Label(r, said, label);
+                RanchHud.Notice(r, said, label);
             }
         }
 
         void DrawOffer()
         {
             var j = nearJob;
+            float opens = JobsOpenAt(j.at.name);
+            if (opens >= 0f)
+            {
+                var closed = OfferRect();
+                Box(closed, new Color(0f, 0f, 0f, 0.6f));
+                RanchHud.Label(closed, "Jobs open at " + Economy.ShopHours.Hour(opens), label);
+                return;
+            }
             bool mine = Has(j);
             string no = mine ? Refusal(j) : null;
             GUI.color = new Color(1f, 1f, 1f, mine && no != null ? 0.6f : 0.92f);
@@ -1035,6 +1056,12 @@ namespace Jobs
                 {
                     GUI.color = new Color(1f, 1f, 1f, 0.5f);
                     if (RanchHud.Button(b, "Level " + j.level, button)) Say($"Reach level {j.level} for this job.", 3f);
+                    GUI.color = Color.white;
+                }
+                else if (JobsOpenAt(j.at.name) is float opens && opens >= 0f)
+                {
+                    GUI.color = new Color(1f, 1f, 1f, 0.5f);
+                    if (RanchHud.Button(b, "Opens " + Economy.ShopHours.Hour(opens), button)) Say($"{j.at.name} is closed now. Jobs open at {Economy.ShopHours.Hour(opens)}.", 3.5f);
                     GUI.color = Color.white;
                 }
                 else if (held >= MaxJobs)

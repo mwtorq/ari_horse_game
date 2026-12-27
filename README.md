@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1359): in active development.
+Status as of December 27, 2026 (through PR 1372): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -460,7 +460,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Art Gallery is a white finned hall set askew on a stone base, with a sculpture garden, a pool with a bronze ring and posters of the season's shows.
   - All four have their names in letters that glow after dark.
   - Each ground-floor shop at Westgate Mall has its own floor, walls and fittings.
-    - Boots lines its walls with pairs of boots and has try-on benches, and the Saddlery has eight saddles on stands, bridles on brass hooks and folded blankets.
+    - Boots lines its walls with pairs of boots and has try-on benches, and the Saddlery has eight saddles on stands, bridles worn by horse's heads and folded blankets.
     - Toys has a train table, a rocking horse, block towers and kites on the ceiling, and Books has bookcases across the room and a reading corner.
     - Shirts has rails, a round stage of dress forms and fitting rooms, and Jeans has a brick wall, a workbench of folded jeans and pipe shelving.
     - The food court has tiled kitchens with menu boards and big pictures of pizza, tacos and noodles, and a printed map by the doors and at each end of the upper level shows every shop.
@@ -528,7 +528,9 @@ Each sport has a venue out in the countryside, with a host:
   - Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
   - The mall's boots, jeans, hats and saddles are shaped goods: boots with heels, soft folded jeans, hats with curled brims, and English and Western saddles.
   - All 20 mall shops and the three food counters have one name board each, just as long as the name, with raised letters in the shop's own style and colors, so no board has a blank end and nothing hangs in front of a name.
-  - The mall saddlery's walls show full bridles on carved horse heads, each with a crownpiece, browband, noseband, cheekpieces, throatlatch, ring bit and reins, with big horseshoes between them.
+  - The mall saddlery, the town and city tack shops, the barn's tack room and the Grand Theater's stable show their bridles on true-to-life horse heads on wall boards, each with a browband, noseband, cheekpieces, throatlatch, ring bit and reins laid over the neck.
+  - Every picture of horse gear in the shops and the bag shows the game's own gear worn by the game's own horse.
+  - Shop pictures stay sharp and keep their true colors, also on a phone short of memory.
   - The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.
   - Union Station has a timber crossing over the rails with steps onto platform two, and the City Museum's side galleries open through their doorways again.
   - The Sports Center's soccer stands are solid concrete rows, and the Liberty Tower's pilasters reach the ground.
@@ -568,6 +570,7 @@ Each sport has a venue out in the countryside, with a host:
 - **the east ridge** between Timber Pond and the Hilltop Lookout, on a lane over the ridge from the end of the east road to the logging camp: **Hillside Chapel**, a white clapboard country chapel with a bell tower and slate spire that you can walk into, with leaded-glass windows, wood paneling, pews, an altar and hanging lamps, and a churchyard of old headstones inside a white picket fence;
   - **Ridge Vineyard**, fourteen rows of trellised grapevines hung with dark grapes on the east slope, and a fieldstone winery barn you can ride into, with oak barrels racked along its walls, an old basket wine press, crates of picked grapes and a tasting counter with stools;
   - The vineyard is a working farm around a gravel yard: a tasting room and farm shop with a grape arbor in front, a stone barrel cellar dug into the hillside, an equipment barn with the tractor, a bunkhouse for the pickers and the vintner's house, and you can walk into every one.
+  - The vine rows are solid, so you walk and ride down the lanes between them, not through them.
   - The vines follow the year: small bright leaves in spring, full green rows with dark bunches in summer, gold and rust leaves in fall, and bare trunks and wires in winter.
   - Pick grapes along the rows in summer and fall; a picked vine bears again a game week later, and the farm shop, the Market Hall's fruit stand, Frank, Mary and Gus buy them.
   - The farm shop sells grape juice, cheese and grapes, bread with grape jelly, a grapevine wreath and a little oak barrel.
@@ -806,6 +809,15 @@ The latest build of the `ongoing` branch is published to the prerelease **[`unit
 Install it with SideStore.
 The release notes name the GitHub Actions run that built it and list the pull requests and commits it added.
 
+**TestFlight** (iPhone and iPad, B1787) is a second way to get the same `ongoing` build, beside SideStore.
+It stays off until the setup below is done.
+- **App record:** the bundle ID `com.timberwilde.ahorsechapter` registered in the Apple developer account, and a new app made for it in App Store Connect.
+- **Testers:** an internal testing group on the app's TestFlight tab, with automatic distribution on.
+  - Internal testers are people with access to the App Store Connect account, up to 100.
+  - Each build can be tested for 90 days.
+- **Key:** a team API key with the Admin role from App Store Connect.
+- **Repository secrets:** `APP_STORE_CONNECT_API_KEY` (the text of the `.p8` file), `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APPLE_TEAM_ID`.
+
 The **Android** build of the same commit is on the same page as `AHorseChapter-dev.apk`.
 Download it on the phone or tablet, open it and allow the install ("install unknown apps" for the browser or files app).
 It needs a 64-bit ARM device.
@@ -824,7 +836,8 @@ Use those only for testing a branch.
 
 ### Start, profiles and saves
 - **Title screen** with Continue, New game and Profiles.
-  - Several profiles per device, each with its own rider name and farm name (default Emerald Pasture).
+  - Several profiles per device, each with its own rider name and ranch name (default Emerald Pasture).
+  - Change names in the menu, or Rename beside a profile, gives you or your ranch a new name at any time.
   - New game asks to confirm; profiles can be deleted.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
 - **Silent mode:** on iPhone and iPad the game goes quiet when the device is set to silent, like other games.
@@ -1106,9 +1119,15 @@ Use those only for testing a branch.
   - A new horse goes to the lowest free stall.
   - Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
 - **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
+  - Rename beside a horse gives it a new name, wherever it is.
+  - When a wild horse comes to trust you, a box asks what you will name it.
+  - The horse stats panel has a Name button beside Hide.
   - Each horse has a Sell button; better stats and more training mean a better price.
   - A horse you tamed from the wild sells for more when it is of a rare breed: a rare wild horse always fetches more than a common one.
   - Your first horse can be sold too, but you always keep at least one horse (B494).
+  - A horse you sold can turn up again, though it is rare: about 3 times in 100, a seller's new stock (Rosa, the City Horse Market or a homestead) includes one you sold at least 9 game days ago.
+  - It stands there under the name you gave it, with the same breed, coat and stats, and you can buy it back.
+  - Rarer still, a traveler on the road may be riding it, about 2 times in 100 when their horse is of its breed and coat, and tells you its name when you talk.
 - **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one).
   - It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes around out of sight behind you first.
   - The horse you last rode comes with you when you travel by the map.
@@ -1271,6 +1290,7 @@ Use those only for testing a branch.
 - **At home (B1718):** your pets live in the ranch house with you.
   - Each has its own bed, and they share the bowls in the kitchen.
   - They walk about both floors, nap, eat, sleep through the night and come to greet you.
+  - A pet keeps the coat you chose wherever it goes with you.
   - Pet them, rename them or tap Come along to take one out, and the bond grows with every pat.
   - The Pets row of the three-dot list opens the page of all your pets, where any of them can come along or go home.
 - **In the car and the truck (B1744):** pets that are out with you get in when you drive.
@@ -1283,6 +1303,8 @@ Use those only for testing a branch.
   - They run left and right of the horse, from a walk to a full gallop, go around trees and jump low fences.
   - At deep water they wait on the bank and catch up with you on the other side.
   - On foot they walk with you and sit down when you stop, and Send home sends them back to the house.
+  - They stay with you, on every trip and after a break from the game, until you send them home yourself.
+  - Send home on the riding button asks for a second tap, so a stray tap can't send them away.
 
 ### Rider
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
@@ -1324,6 +1346,7 @@ Use those only for testing a branch.
   - What people say shows as a short speech bubble over their head, with their name on a tag and at most two lines at a time; tap the bubble for the rest (B701).
 - **Ribbons and XP in the bag:** the bag shows your level, your XP toward the next level and a progress bar.
   - Its Ribbons page keeps every ribbon and championship cup you win, with the game day and time, the event, your place, the horse and the score or time.
+  - In a game saved before Dec 27, 2026, it brings back your championship cups and ribbons, your keepsakes from the Grand Theater, and a ribbon for your best round of show jumping, cross-country, dressage and barrel racing (B1765).
 - **Shops you can walk into,** in buildings of different widths (about 8 to 10 m;
   - the wide ones carry a third display table) and depths (9 to 12 m),
   - each laid out differently (counter, tables, shelves, wall colors, floors, some with corner stockrooms or stoves;
@@ -1335,6 +1358,8 @@ Use those only for testing a branch.
   - Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   - A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
   - After hours a shop's doors are shut, the OPEN sign by the door says CLOSED, and there is no Shop button.
+  - Someone who is inside at closing time can always walk out.
+  - A shut door is solid, so you can't lean into it or see past it, and the sign follows the hours wherever you stand.
   - Every build visits each shop and landmark at 3 AM and at 1 PM and fails if one lets you in while it is closed, still says OPEN, or keeps you out by day.
   - The City Horse Market keeps 8 AM to 8 PM: its shop by the gate, sale hall, barns and farrier's shed shut at night, while its bunkhouse still takes guests, and Rosa's and Juan's barns close at 8 PM too.
   - The same goes for the city's landmarks with opening hours, among them the museum, cinema, mall, bank, Pet Adoption Center, Market Hall (7 AM to 8 PM), Lantern District shops (10 AM to 10 PM) and Carousel (10 AM to 8 PM), and for Ridge Vineyard's farm shop, winery and cellar.
@@ -1382,6 +1407,7 @@ Use those only for testing a branch.
   - The more shifts you work at a job, the higher your rank: Trusted after 5 shifts, Senior after 15 and Head after 30 (Head groom, Head vet nurse, Riding instructor, Sergeant and so on), shown on the Jobs page and noticed by your coworkers.
   - The first time you reach the city a note points you to the Jobs page, and the World map marks every workplace with a small gold coin, brighter for the jobs you hold.
   - Horses work there too: a Shetland pony waits at the Horse and Rider Plaza's hitch rail for pony rides, a patient stands tied outside Vera's Vet Clinic, a big Percheron police horse waits at the Police Station's rail, a Morgan waits for the next delivery at Ida's Horse Feed, and a Thoroughbred and a Hanoverian stand tied ready for lessons at the Equestrian Center.
+  - A workplace that is closed offers no job: its button gives way to "Jobs open at 8 AM" (that place's own opening time), and the Jobs page shows the same hour in place of Take job.
   - Hold up to three jobs and quit any time, and work as many shifts a day as fit in their hours.
   - Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction.
   - Every task happens where you can see it, with a button to do it when you get there.
@@ -1419,6 +1445,8 @@ Use those only for testing a branch.
   - Red and white flags mark the start and the finish, red on your right.
 - **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed.
   - Up to three **townsfolk race the lap with you** on their own horses: they start beside you, gallop the whole track in their own lanes and move over rather than run into you, and the order over the line decides the ribbons.
+  - Each rival horse wears a small name tag with its own name and its rider's.
+  - Very rarely (about 3 times in 100 for a rival whose horse has its breed and coat), a rival rides a horse you sold at least 9 game days ago, and the tag shows the name you gave it.
     - The quickest of them laps about as fast as your own best; in a championship they are its entered riders, riding for their posted times.
   - The lap runs either way around the track, and each barrel round has a new cloverleaf pattern of the same total length, so times stay fair.
   - A barrel you hit falls over and adds **5 seconds** to your time, shown on screen.
@@ -1571,6 +1599,8 @@ Use those only for testing a branch.
   - the streets have manhole covers, storm drains and patched asphalt;
   - road signs show Horse Crossing and Speed Limit 15 on the roads in, Yield at the square, Stop at the lanes and Horse Parking by the hitching rails.
 - **Four neighbor farms** with their owners, one **show grounds** east of town with the **dressage arena**, **jump ring**, **racetrack** and **barrel pen** side by side on an avenue, a **beach**, a **gem mine**, forests and a dark forest.
+  - Each neighbor's farmhouse can be walked through, upstairs and down, with wood floors, painted walls, furniture you can sit on, a lit fireplace, lamps and doors that open (B1763).
+  - The wall colors differ from your own house.
 - A **city** in the northeast, a **desert** in the southwest and a **tundra** in the southeast.
 - A **hidden underwater city** in the northwest, about 115 ft down.
   - Nothing shows from the surface; you find it only by exploring the caves: there are seven around the world, and just one of them goes through.
@@ -1685,6 +1715,8 @@ Use those only for testing a branch.
   - in the city the same place says "No camping in the city: find a hotel").
   - Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of smooth, rounded fieldstones with unbroken rock grain around charred round logs whose burned ends glow like charcoal, on a bed of dark coals that glow orange only in their cracks and a few hot lumps, and a few soft-edged glowing flames, red-orange and see-through at the edges around a yellow core, the middle one nearly half a meter tall over the logs, each orange tongue around a yellow core and a white-hot heart, each one stretching and leaning on its own like a real fire, with bright sparks flying up and a thin, see-through trail of blue-gray smoke that leans with the air, curls, swells and fades as it rises, and the fire you pitch throws a warm, flickering light.
   - There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
+  - There is no camping in a town's streets either: ride out a little way, past the last shop.
+  - Nor is there inside any building, in town or out in the country.
   - That line shows only outdoors, never while you are inside one of the city's buildings.
   - At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.
@@ -1755,6 +1787,8 @@ Use those only for testing a branch.
   - Xbox and PlayStation gamepads work for everything: the sticks move and look around, the buttons follow the caps on screen, and on a page the left stick moves the pointer.
   - Settings, on the title screen and the three-dot list, has full screen or a window, the picture size, four steps of detail, the frame limit, look speed and direction, and the whole list of keys.
   - People and horses have soft, matte light on a PC, without the hard glints that a large screen shows (B1757).
+  - Their shading follows the real light there, with cloth folds, denim weave and muscle in full relief, and Medium detail smooths edges as finely as High (B1757).
+  - In the classic style, the horse, its mane and tack, and your rider's skin, hair and clothes are matte, with no white, wet-looking glints from the sun (B1757).
   - Medium detail is the iPhone's picture; High and Ultra draw every pixel of the screen, with sharper and farther shadows and more detail at a distance.
   - *(New: it has been started in a Windows emulator, and still awaits its first check on a real PC.)*
 - **Game font (B700):** every label, menu, button and phone screen, and the lettering on shop, road and street signs, barn signs, the farm stand, notice posters and the town clock, uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters.
@@ -1766,7 +1800,10 @@ Use those only for testing a branch.
 - **Buttons stay out of the way (B709):** while riding, the buttons are a short cluster in the lower right (Get off, the slower and faster arrows side by side, Jump), the three-dot list is a compact panel, and the middle of the screen is always clear.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
+  - Two notices at the same moment, such as "Good morning!" and a dirty stall, sit one under the other and never on top of each other (B1784).
+  - Notices have no box, so they never look like buttons: their words are light with a dark edge over a dark view and dark with a light edge over a bright one, and change as the view behind them changes (B1785).
   - The horse stats and their Name and Hide buttons stay in one place and hide together while the three-dot list or any page is open (B1760).
+  - Hide sits inside the stats panel, in its bottom right corner (B1764).
 - **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.
   - The coins, gems and level at the top of the screen hide behind an open panel too, and the build fails if any screen draws over another screen's panel (B1519).
   - That holds for the Horses list, Training and the world map too, and the Menu button hides with the rest (B1441).
@@ -1834,6 +1871,7 @@ Its jobs run side by side, and each shows as its own check:
    - Script: `unity/Tools/ci/readme_counts.py`; if a README sentence is reworded, update its pattern there.
    - The same job checks that README.md and the design decisions keep one sentence per line, and that each PR's change files in `docs/changes/` fold cleanly (B812).
 4. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
+   - On `ongoing`, once the TestFlight secrets exist, it then signs the same archive and uploads it to TestFlight (B1787); a problem there never fails the build or touches the SideStore IPA.
 5. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
 6. **Windows PC** (Linux only, B1701): generates the same scene and zips a 64-bit Windows game.
    - It starts from the iOS build's import cache and saves none of its own, because the caches already fill GitHub's limit.

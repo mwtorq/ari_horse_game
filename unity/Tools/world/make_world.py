@@ -2031,7 +2031,8 @@ for ex_, ez_, r_ in ((70.0, 7.6, 90.0), (-70.0, -7.6, -90.0), (-6.9, 70.0, 0.0),
     put("RoadSignSpeed", C[0] + ex_, C[1] + ez_, r=r_, col=1, y=ground(C[0] + ex_, C[1] + ez_))
     hx_, hz_ = (ex_ * 1.25, ez_) if abs(ex_) > 50 else (ex_, ez_ * 1.25)
     put("RoadSignHorse", C[0] + hx_, C[1] + hz_, r=r_, col=1, y=ground(C[0] + hx_, C[1] + hz_))
-for yx_, yz_, r_ in ((23.5, 6.9, 90.0), (-23.5, -6.9, -90.0), (-5.9, 23.5, 0.0), (5.9, -23.5, 180.0)):
+# The yield signs stand on the sidewalk by the curb: at 6.9 m two of them stood in the middle of a shop's boardwalk (B1773).
+for yx_, yz_, r_ in ((23.5, 4.25, 90.0), (-23.5, -4.25, -90.0), (-3.75, 23.5, 0.0), (3.75, -23.5, 180.0)):
     put("RoadSignYield", C[0] + yx_, C[1] + yz_, r=r_, col=1, y=walk_y)
 for sx_, sz_, r_ in ((8.0, 50.6, 90.0), (-8.0, 43.4, -90.0), (8.0, -43.4, 90.0), (-8.0, -50.6, -90.0)):
     put("RoadSignStop", C[0] + sx_, C[1] + sz_, r=r_, col=1, y=ground(C[0] + sx_, C[1] + sz_))
