@@ -36,3 +36,18 @@ try:
             break
 except Exception as e:
     print("could not sign with the key:", type(e).__name__)
+print("--- which ID the app record has")
+want = "com.timberwilde.ahorsechapter"
+s, d = call("/v1/apps?limit=200")
+for a in d["data"] if s == 200 else []:
+    b = a["attributes"]["bundleId"]
+    if b.startswith(want):
+        tail = b[len(want):].lstrip(".")
+        s2, d2 = call(f"/v1/builds?filter[app]={a['id']}&limit=5")
+        print("app record: starts with our ID | extra part:", "none" if not tail else "the team ID" if tail == team.strip() else "something else", "| builds uploaded:", len(d2["data"]) if s2 == 200 else (s2, d2))
+s, d = call(f"/v1/bundleIds?filter[identifier]={want}&limit=200")
+for b in d["data"] if s == 200 else []:
+    t = b["attributes"]
+    tail = t["identifier"][len(want):].lstrip(".")
+    print("App ID:", "exact" if not tail else "with the team ID added" if tail == team.strip() else "with another ending", "| platform", t["platform"], "| team matches", t.get("seedId") == team.strip(), "| made by SideStore or AltStore style name:", bool(re.search(r"sidestore|altstore|A Horse Chapter", t["name"], re.I)))
+print("App IDs starting with ours:", len(d["data"]) if s == 200 else (s, d))
