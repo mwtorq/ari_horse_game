@@ -1821,6 +1821,7 @@ Use those only for testing a branch.
 - **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.
   - The coins, gems and level at the top of the screen hide behind an open panel too, and the build fails if any screen draws over another screen's panel (B1519).
   - That holds for the Horses list, Training and the world map too, and the Menu button hides with the rest (B1441).
+  - Each horse in the Horses list and on its family page gets as much room as its words need, so a long name never pushes words onto the next horse (B1791).
   - The Tasks list scrolls above its Close button, so Close never covers its last lines (B1442).
   - The Memory page has a solid backdrop, readable words and full-size leather buttons on every phone, and names the system it runs on (B1448).
   - Every centered panel stays inside the area clear of the notch and of Android's system bar, so its Close never sits under the Back, Home and Recents buttons (B1459).

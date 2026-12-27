@@ -19,6 +19,10 @@ namespace Ranch.EditorTools
             var panels = HorseChapter.UiLook.EditorTools.HudShots.Panels;
             panels.RemoveAll(p => p.name == "horses");
             panels.Add(("horses", on => Show(on)));
+            // Every check build draws the list with long names and measures its rows (B1791).
+            var checks = HorseChapter.UiLook.EditorTools.HudShots.Checks;
+            checks.RemoveAll(c => c.panel == "horses");
+            checks.Add(("horses", Bad));
             panels.RemoveAll(p => p.name == "family");
             panels.Add(("family", on => Family(on)));
         }
@@ -66,11 +70,34 @@ namespace Ranch.EditorTools
                 foreach (var h in Market.HorseList.Owned()) if (Picture(h)) made++;
                 Debug.Log($"[HUD] horses list: {Market.HorseList.Owned().Count} horses, {made} pictures made");
             }
+            // The first horse gets a name that wraps while the picture is taken.
+            if (renamed != null) { renamed.displayName = oldName; renamed = null; }
+            if (on)
+            {
+                var owned = Market.HorseList.Owned();
+                if (owned.Count > 0) { renamed = owned[0].Needs; oldName = renamed.displayName; renamed.displayName = LongName; }
+            }
             list.ForStill(on);
             if (!on && added != null) { UnityEngine.Object.DestroyImmediate(added); added = null; }
         }
 
         static Market.HorseList added;
+        const string LongName = "Shetland pony chestnut stallion from the far side of the mountain";
+        static HorseNeeds renamed;
+        static string oldName;
+
+        /// <summary>What is wrong with the rows as drawn: words past their own row or over the row's other words.</summary>
+        static string Bad()
+        {
+            var d = Market.HorseList.Drawn;
+            if (d.Count == 0) return Market.HorseList.Owned().Count == 0 ? null : "no horse was listed";
+            for (int i = 0; i < d.Count; i++)
+            {
+                if (d[i].words.yMax > d[i].row.yMax + 0.5f || d[i].words.xMax > d[i].row.xMax + 0.5f) return "a horse's words run out of its row";
+                if (i > 0 && d[i].words.y < d[i - 1].words.yMax - 0.5f) return "a horse's words sit on the words above them";
+            }
+            return null;
+        }
 
         /// <summary>Makes the horse's picture now, the way Portraits.Shoot does over three frames.</summary>
         static bool Picture(RanchHorse h)
