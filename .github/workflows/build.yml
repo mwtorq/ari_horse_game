@@ -335,11 +335,11 @@ jobs:
           fi
           {
             echo "### What this build makes"
+            echo "- Email testers: $email ($why)"
             echo "- Unity builds: $unity"
             echo "- IPA: $ipa"
             echo "- APK: $apk"
             echo "- Windows: $pc"
-            echo "- Email testers: $email ($why)"
             echo "- Stills: \`$shots\`"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "Unity: $unity, IPA: $ipa, APK: $apk, Windows: $pc, stills: $shots, email testers: $email"
