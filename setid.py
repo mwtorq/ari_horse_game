@@ -38,5 +38,8 @@ if WANT not in a:
         print("change app record:", s, d if s != 200 else "")
         if s == 200: break
         time.sleep(20)
+for i in range(12):
+    if WANT in apps(): break
+    time.sleep(10)
 if WANT not in apps(): sys.exit("the app record still has the other ID")
 print("app record has the plain ID")
