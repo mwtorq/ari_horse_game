@@ -310,6 +310,9 @@ namespace HorseChapter.UiLook.EditorTools
                     layoutPass = p < 2;
                     Event.current = new Event { type = layoutPass ? EventType.Layout : EventType.Repaint, mousePosition = new Vector2(-100, -100) };
                     if (p > 0) { HudSpace.NextPass(); calls = 0; fails = 0; firstFail = ""; }
+                    // Only buttons of the drawn pass count as drawn: the first layout pass does not know an open page yet, so it
+                    // still lists the buttons that page hides (build 3565: the horse stats' Name and Hide, B1760).
+                    if (!layoutPass) HudSpace.Labeled.Clear();
                     if (!layoutPass) HudSpace.Overlaps.RemoveRange(known, HudSpace.Overlaps.Count - known);     // only the drawn pass is judged
                     foreach (var (mb, m) in Screens(!layoutPass))
                     {
