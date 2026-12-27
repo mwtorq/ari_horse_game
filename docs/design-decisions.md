@@ -435,6 +435,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   It is a round museum room about 300 ft up, with wall panels on the engine, the models, the motion, the world map, sound and builds, and a timeline from Nov 10 to today that wraps around the elevator.
   Its exhibits are a relief model of the world, a horse shown from wire frame to finished coat, a frozen gallop, a developer's desk you can sit at, and devices running the game.
 - **Dec 27 (B1763, the thread's pick):** the four neighbors' farmhouses have the same rooms and furniture as your house, with the wall colors dealt out differently; you can't sleep in their beds.
+- **Dec 27, 10:12 AM:** "Dogs were out with me.
+  When I went back to ranch , they “headed home” and I had to call them with me again": pets that are out stay with you, on trips and after reopening the game, until you send them home; Send home on the riding button takes a second tap (B1786; the second tap is the thread's reading).
 
 ## 6. Ranch, barn and house
 
