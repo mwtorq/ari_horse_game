@@ -1115,6 +1115,8 @@ Use those only for testing a branch.
   - Each horse has a Sell button; better stats and more training mean a better price.
   - A horse you tamed from the wild sells for more when it is of a rare breed: a rare wild horse always fetches more than a common one.
   - Your first horse can be sold too, but you always keep at least one horse (B494).
+  - A horse you sold can turn up again, though it is rare: about 3 times in 100, a seller's new stock (Rosa, the City Horse Market or a homestead) includes one you sold at least 9 game days ago.
+  - It stands there under the name you gave it, with the same breed, coat and stats, and you can buy it back.
 - **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one).
   - It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes around out of sight behind you first.
   - The horse you last rode comes with you when you travel by the map.

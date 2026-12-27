@@ -68,6 +68,7 @@ namespace Market
             int price = HorseMarket.Worth(h);
             string n = h.gameObject.name, who = h.Needs != null ? h.Needs.displayName : "The horse";
             RanchStore.SetInt(SoldKey(n), 1);
+            SoldHorses.Note(h, price);      // it may turn up for sale again one day, under its name (B1776)
             // The farm's Paint goes back to Rosa: she can sell it to you again.
             if (n == "PaintHorse") RanchStore.SetInt(Creator.PlayerLook.OwnedKey, 0);
             RanchStore.SetInt("ranch_stall_" + n, 0);

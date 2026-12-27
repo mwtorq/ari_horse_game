@@ -1,0 +1,5 @@
+## backlog: Open
+| B1776 | A horse you sold can rarely turn up again, with the name you gave it | built, awaiting your check | User → coordinator | 2026-12-27 | User (1:06 AM CST): "Make it theoretically possible (but still statistically unlikely) for you to come across a horse you sold at some point.  It would have the same name you'd given it." Every sale is recorded (name, breed, coat, kind, stats). Each time a seller's stock changes (every 3 game days; Rosa, the City Horse Market, homesteads) there is a 3 in 100 chance that it includes one horse sold at least 9 game days earlier, under its name; bought back it keeps its name and stats. Not yet: met with a traveler or in a show field | B1774, B492 |
+
+## decisions: Taming, buying, selling, breeding and training
+- **Dec 27, 1:06 AM:** a horse you sold can turn up again, keeping the name you gave it; possible, but unlikely: a 3 in 100 chance each time a horse seller's stock changes, for a horse sold at least 9 game days before, and you can buy it back with its name, coat and stats (B1776).
