@@ -141,6 +141,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   (B1701).
 - **Dec 26, 1:53 PM:** "on Windows, arrow keys for movement!": on a Windows PC, the arrow keys move you (B1719).
 - **Dec 26, 3:18 PM:** "show latest Windows download at top of builds page, too" (B1734).
+- **Dec 27, 4:24 PM:** "yes" to a separate test build with Xcode 27 and the iOS 27 and iPadOS 27 SDK ("reqd apr 2027"); the normal downloads stay on Xcode 26.3 until the test is judged (B1798).
+- **Dec 27, 5:42 PM:** "yes, move to 27 now": the normal iPhone and iPad builds use Xcode 27 and the iOS 27 and iPadOS 27 SDK; this replaces staying on Xcode 26.3 (B1798).
 
 ## 4. Art direction and look
 
