@@ -12745,64 +12745,26 @@ def strap(m, mat, pts, outs, w, th=0.006):
     _rings(m, mat, loops, smooth=False)
 
 
-# a horse's head from poll to lips: distance down the head, half width, half depth
-HEAD_SECS = ((-0.05, 0.045, 0.05), (0.0, 0.085, 0.09), (0.08, 0.108, 0.118), (0.17, 0.114, 0.13), (0.28, 0.092, 0.122),
-             (0.4, 0.068, 0.092), (0.5, 0.062, 0.076), (0.565, 0.071, 0.076), (0.62, 0.06, 0.062), (0.65, 0.032, 0.036))
+BUST = {}
 
 
-def bridle_head(S, u, side, z, leather, accent, wood="g_cream"):
-    """A carved wooden horse's head on a wall board, wearing a full bridle (B1727: the bridles were loose straps on a
-    hook): crownpiece behind the ears, browband, cheekpieces with buckles, noseband, throatlatch, a ring bit and
-    reins hanging in a loop. side is the wall (-1 or 1), z the height of the poll."""
-    m, o = S.m, Vector(S.at(u, side * (S.H - 0.2), z))
-    s = Vector((1, 0, 0))                                                     # across the face
-    d = Vector((0, -side * 0.24, -1)).normalized()                            # down the face, the nose a little out
-    f = Vector((0, -side, -0.24)).normalized()                                # out of the face
-    P = lambda a, b, t: o + s * a + f * b + d * t
-
-    def size(t):
-        for (t0, a0, b0), (t1, a1, b1) in zip(HEAD_SECS, HEAD_SECS[1:]):
-            if t <= t1:
-                q = max(0.0, (t - t0) / (t1 - t0))
-                return a0 + (a1 - a0) * q, b0 + (b1 - b0) * q
-        return HEAD_SECS[-1][1:]
-
-    def on(t, deg, gap=0.002):                                                # a point on the head and its outward way
-        (a, b), r = size(t), math.radians(deg)                                # 90 is the front of the face, 0 and 180 its sides
-        return P(math.cos(r) * (a + gap), math.sin(r) * (b + gap), t), s * (math.cos(r) / a) + f * (math.sin(r) / b)
-
-    def lay(mat, way, w, gap=0.002):
-        strap(m, mat, *zip(*[on(t, deg, gap) for t, deg in way]), w)
-
-    S.box("t_wood_old", u, side * (S.H - 0.045), z - 0.2, 0.34, 0.035, 0.62)  # the board, and the neck block to it
-    m.beam(wood, P(0, -0.02, 0.14), S.at(u, side * (S.H - 0.05), z - 0.14), 0.13)
-    _rings(m, wood, [[P(math.cos(math.radians(k * 30)) * a, math.sin(math.radians(k * 30)) * b, t) for k in range(12)] for t, a, b in HEAD_SECS])
-    for e in (-1, 1):
-        base, tip = P(e * 0.058, 0.02, -0.005), P(e * 0.078, 0.035, -0.15)    # pricked ears
-        _rings(m, wood, [[base + (tip - base) * q + s * (r * math.cos(k * math.pi / 3)) + f * (r * 0.6 * math.sin(k * math.pi / 3)) for k in range(6)]
-                         for q, r in ((0.0, 0.03), (0.4, 0.036), (0.75, 0.022), (1.0, 0.004))])
-        ball(m, "g_black", *on(0.185, 90 - e * 62, -0.008)[0], 0.02, sides=8)
-        ball(m, "g_leather", *on(0.565, 90 - e * 48, -0.006)[0], 0.013, sides=6)
-    crown = [(math.cos(math.radians(k * 22.5)), math.sin(math.radians(k * 22.5))) for k in range(9)]
-    strap(m, leather, [P(a * 0.112, -0.035, 0.06 - b * 0.125) for a, b in crown], [s * a - d * b for a, b in crown], 0.03)     # crownpiece
-    lay(leather, [(0.095, k * 22.5) for k in range(9)], 0.026, 0.006)         # browband with a bright strip
-    lay(accent, [(0.095, 22.5 + k * 22.5) for k in range(7)], 0.012, 0.013)
-    lay(leather, [(0.36, k * 30) for k in range(13)], 0.034, 0.007)           # noseband
-    for e in (0, 1):
-        g = lambda x: 180 - x if e else x
-        lay(leather, [(t, g(deg)) for t, deg in ((0.05, -18), (0.1, 2), (0.2, 20), (0.33, 26), (0.46, 10))], 0.022, 0.004)      # cheekpiece
-        lay("g_gold", [(0.25, g(22)), (0.285, g(23))], 0.032, 0.011)             # its buckle
-        c = on(0.485, g(4), 0.012)[0]
-        ring = [c + d * (0.036 * math.cos(math.radians(k * 45))) + f * (0.036 * math.sin(math.radians(k * 45))) for k in range(9)]
-        for a, b in zip(ring, ring[1:]):
-            m.beam("t_steel", a, b, 0.009)                                    # bit ring
-        m.beam("t_steel", c, c - s * (0.03 * (1 - 2 * e)), 0.016)             # the end of its mouthpiece
-    lay(leather, [(0.13 + 0.11 * math.sin(math.radians(k * 22.5)), -k * 22.5) for k in range(9)], 0.014, 0.012)               # throatlatch
-    a, b = [on(0.52, q, 0.012)[0] for q in (4, 176)]                          # reins: one loop from ring to ring
-    hang = Vector((0, 0, -0.42))
-    way = [a + (b - a) * (0.5 - 0.5 * math.cos(math.radians(k * 18))) + hang * math.sin(math.radians(k * 18)) ** 0.7 for k in range(11)]
-    strap(m, leather, way, [f] * 11, 0.016)
-    m.beam("g_gold", way[5] - s * 0.016, way[5] + s * 0.016, 0.02)            # the buckle joining them
+def bridle_head(S, u, side, z, leather, coat="g_cream"):
+    """A horse's head on a wall board wearing a bridle, its reins laid up over the neck (B1727). The shape comes from
+    build_bridle_bust.py. side is the wall (-1 or 1), z the height of the poll."""
+    if not BUST:
+        BUST.update(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bridle_bust.json"))))
+    m, o = S.m, Vector(S.at(u, side * (S.H - 0.06), z - 0.2))
+    out = (Vector(S.at(u, 0, z - 0.2)) - o).normalized()                      # into the shop
+    across = out.cross(Vector((0, 0, 1)))
+    S.box("t_wood_old", u, side * (S.H - 0.045), z - 0.2, 0.36, 0.035, 0.6)   # the board
+    for part, mat in (("head", coat), ("eye", "g_black"), ("bridle", leather), ("bit", "t_steel")):
+        v, t = BUST[part]["v"], BUST[part]["t"]
+        vs = [m.bm.verts.new(o + across * v[i] + out * v[i + 1] + Vector((0, 0, v[i + 2]))) for i in range(0, len(v), 3)]
+        slot = m.slot(mat)
+        for i in range(0, len(t), 3):
+            face = m.bm.faces.new([vs[k] for k in t[i:i + 3]])
+            face.material_index, face.smooth = slot, True
+            face.normal_update()
 
 
 def wall_horseshoe(S, u, side, z, mat):
@@ -12827,9 +12789,9 @@ def mall_saddlery(S):
                         ("t_white", "t_blue", "t_red", "t_green")[(k + 2 * (side > 0)) % 4], horn=(k + (side > 0)) % 2 == 0)
     for side in (-1, 1):                                                       # the tack rail
         S.box("t_wood", 6.6, side * (S.H - 0.05), 2.35, 9.6, 0.05, 0.16)
-        for k in range(6):                                                     # B1727: real bridles on carved heads, horseshoes between
+        for k in range(6):                                                     # B1727: bridles worn by horse's heads, horseshoes between
             bridle_head(S, 2.3 + k * 1.66, side, 2.42, ("g_leather", "g_black")[(k + (side > 0)) % 2],
-                        ("t_white", "t_red", "g_gold", "t_blue")[(k + 2 * (side > 0)) % 4])
+                        ("g_cream", "g_tan", "t_wood_old")[(k + (side > 0)) % 3])
             if k < 5:
                 wall_horseshoe(S, 3.13 + k * 1.66, side, 2.35, ("t_steel", "g_gold")[(k + (side > 0)) % 2])
     for side in (-1, 1):                                                       # folded rugs on oak rails

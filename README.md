@@ -460,7 +460,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Art Gallery is a white finned hall set askew on a stone base, with a sculpture garden, a pool with a bronze ring and posters of the season's shows.
   - All four have their names in letters that glow after dark.
   - Each ground-floor shop at Westgate Mall has its own floor, walls and fittings.
-    - Boots lines its walls with pairs of boots and has try-on benches, and the Saddlery has eight saddles on stands, bridles on brass hooks and folded blankets.
+    - Boots lines its walls with pairs of boots and has try-on benches, and the Saddlery has eight saddles on stands, bridles worn by horse's heads and folded blankets.
     - Toys has a train table, a rocking horse, block towers and kites on the ceiling, and Books has bookcases across the room and a reading corner.
     - Shirts has rails, a round stage of dress forms and fitting rooms, and Jeans has a brick wall, a workbench of folded jeans and pipe shelving.
     - The food court has tiled kitchens with menu boards and big pictures of pizza, tacos and noodles, and a printed map by the doors and at each end of the upper level shows every shop.
@@ -528,7 +528,9 @@ Each sport has a venue out in the countryside, with a host:
   - Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
   - The mall's boots, jeans, hats and saddles are shaped goods: boots with heels, soft folded jeans, hats with curled brims, and English and Western saddles.
   - All 20 mall shops and the three food counters have one name board each, just as long as the name, with raised letters in the shop's own style and colors, so no board has a blank end and nothing hangs in front of a name.
-  - The mall saddlery's walls show full bridles on carved horse heads, each with a crownpiece, browband, noseband, cheekpieces, throatlatch, ring bit and reins, with big horseshoes between them.
+  - The mall saddlery, the town and city tack shops, the barn's tack room and the Grand Theater's stable show their bridles on true-to-life horse heads on wall boards, each with a browband, noseband, cheekpieces, throatlatch, ring bit and reins laid over the neck.
+  - Every picture of horse gear in the shops and the bag shows the game's own gear worn by the game's own horse.
+  - Shop pictures stay sharp and keep their true colors, also on a phone short of memory.
   - The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.
   - Union Station has a timber crossing over the rails with steps onto platform two, and the City Museum's side galleries open through their doorways again.
   - The Sports Center's soccer stands are solid concrete rows, and the Liberty Tower's pilasters reach the ground.
@@ -824,7 +826,8 @@ Use those only for testing a branch.
 
 ### Start, profiles and saves
 - **Title screen** with Continue, New game and Profiles.
-  - Several profiles per device, each with its own rider name and farm name (default Emerald Pasture).
+  - Several profiles per device, each with its own rider name and ranch name (default Emerald Pasture).
+  - Change names in the menu, or Rename beside a profile, gives you or your ranch a new name at any time.
   - New game asks to confirm; profiles can be deleted.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
 - **Silent mode:** on iPhone and iPad the game goes quiet when the device is set to silent, like other games.
@@ -1106,9 +1109,15 @@ Use those only for testing a branch.
   - A new horse goes to the lowest free stall.
   - Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
 - **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
+  - Rename beside a horse gives it a new name, wherever it is.
+  - When a wild horse comes to trust you, a box asks what you will name it.
+  - The horse stats panel has a Name button beside Hide.
   - Each horse has a Sell button; better stats and more training mean a better price.
   - A horse you tamed from the wild sells for more when it is of a rare breed: a rare wild horse always fetches more than a common one.
   - Your first horse can be sold too, but you always keep at least one horse (B494).
+  - A horse you sold can turn up again, though it is rare: about 3 times in 100, a seller's new stock (Rosa, the City Horse Market or a homestead) includes one you sold at least 9 game days ago.
+  - It stands there under the name you gave it, with the same breed, coat and stats, and you can buy it back.
+  - Rarer still, a traveler on the road may be riding it, about 2 times in 100 when their horse is of its breed and coat, and tells you its name when you talk.
 - **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one).
   - It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes around out of sight behind you first.
   - The horse you last rode comes with you when you travel by the map.
@@ -1271,6 +1280,7 @@ Use those only for testing a branch.
 - **At home (B1718):** your pets live in the ranch house with you.
   - Each has its own bed, and they share the bowls in the kitchen.
   - They walk about both floors, nap, eat, sleep through the night and come to greet you.
+  - A pet keeps the coat you chose wherever it goes with you.
   - Pet them, rename them or tap Come along to take one out, and the bond grows with every pat.
   - The Pets row of the three-dot list opens the page of all your pets, where any of them can come along or go home.
 - **In the car and the truck (B1744):** pets that are out with you get in when you drive.
@@ -1324,6 +1334,7 @@ Use those only for testing a branch.
   - What people say shows as a short speech bubble over their head, with their name on a tag and at most two lines at a time; tap the bubble for the rest (B701).
 - **Ribbons and XP in the bag:** the bag shows your level, your XP toward the next level and a progress bar.
   - Its Ribbons page keeps every ribbon and championship cup you win, with the game day and time, the event, your place, the horse and the score or time.
+  - In a game saved before Dec 27, 2026, it brings back your championship cups and ribbons, your keepsakes from the Grand Theater, and a ribbon for your best round of show jumping, cross-country, dressage and barrel racing (B1765).
 - **Shops you can walk into,** in buildings of different widths (about 8 to 10 m;
   - the wide ones carry a third display table) and depths (9 to 12 m),
   - each laid out differently (counter, tables, shelves, wall colors, floors, some with corner stockrooms or stoves;
@@ -1335,6 +1346,7 @@ Use those only for testing a branch.
   - Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   - A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
   - After hours a shop's doors are shut, the OPEN sign by the door says CLOSED, and there is no Shop button.
+  - A shut door is solid, so you can't lean into it or see past it, and the sign follows the hours wherever you stand.
   - Every build visits each shop and landmark at 3 AM and at 1 PM and fails if one lets you in while it is closed, still says OPEN, or keeps you out by day.
   - The City Horse Market keeps 8 AM to 8 PM: its shop by the gate, sale hall, barns and farrier's shed shut at night, while its bunkhouse still takes guests, and Rosa's and Juan's barns close at 8 PM too.
   - The same goes for the city's landmarks with opening hours, among them the museum, cinema, mall, bank, Pet Adoption Center, Market Hall (7 AM to 8 PM), Lantern District shops (10 AM to 10 PM) and Carousel (10 AM to 8 PM), and for Ridge Vineyard's farm shop, winery and cellar.
@@ -1687,6 +1699,7 @@ Use those only for testing a branch.
   - in the city the same place says "No camping in the city: find a hotel").
   - Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of smooth, rounded fieldstones with unbroken rock grain around charred round logs whose burned ends glow like charcoal, on a bed of dark coals that glow orange only in their cracks and a few hot lumps, and a few soft-edged glowing flames, red-orange and see-through at the edges around a yellow core, the middle one nearly half a meter tall over the logs, each orange tongue around a yellow core and a white-hot heart, each one stretching and leaning on its own like a real fire, with bright sparks flying up and a thin, see-through trail of blue-gray smoke that leans with the air, curls, swells and fades as it rises, and the fire you pitch throws a warm, flickering light.
   - There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
+  - There is no camping in a town's streets either: ride out a little way, past the last shop.
   - That line shows only outdoors, never while you are inside one of the city's buildings.
   - At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.
@@ -1757,6 +1770,7 @@ Use those only for testing a branch.
   - Xbox and PlayStation gamepads work for everything: the sticks move and look around, the buttons follow the caps on screen, and on a page the left stick moves the pointer.
   - Settings, on the title screen and the three-dot list, has full screen or a window, the picture size, four steps of detail, the frame limit, look speed and direction, and the whole list of keys.
   - People and horses have soft, matte light on a PC, without the hard glints that a large screen shows (B1757).
+  - Their shading follows the real light there, with cloth folds, denim weave and muscle in full relief, and Medium detail smooths edges as finely as High (B1757).
   - Medium detail is the iPhone's picture; High and Ultra draw every pixel of the screen, with sharper and farther shadows and more detail at a distance.
   - *(New: it has been started in a Windows emulator, and still awaits its first check on a real PC.)*
 - **Game font (B700):** every label, menu, button and phone screen, and the lettering on shop, road and street signs, barn signs, the farm stand, notice posters and the town clock, uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters.

@@ -125,7 +125,8 @@ namespace Style
             // scenery keeps the crisper drawn edge.
             m.SetFloat(ToonBandSoft, body ? 0.34f : 0.11f);
             m.SetFloat(ToonSheen, body ? BodySheen : ScenerySheen);
-            // People and horses on a PC (B1757): soft, matte highlights, and soft edges on manes and lashes.
+            // People and horses on a PC (B1757): real falloff from light to shade, full surface relief, matte highlights, and
+            // soft edges on manes and lashes.
             bool pc = body && PcPlay.PcInput.On;
             m.SetFloat(ToonNatural, pc ? 1f : 0f);
             m.SetFloat(ToonEdgeToMask, pc && m.IsKeywordEnabled("_ALPHATEST_ON") ? 1f : 0f);
@@ -630,7 +631,7 @@ namespace Style
                         continue;
                     }
                     var body = new MatKeep { hasBump = m.HasProperty(BumpScale), hasSmooth = m.HasProperty(Smoothness) };
-                    if (body.hasBump) { body.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, body.bump * BodyBumpGain); }
+                    if (body.hasBump) { body.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, body.bump * (PcPlay.PcInput.On ? 1f : BodyBumpGain)); }
                     if (body.hasSmooth) { body.smooth = m.GetFloat(Smoothness); m.SetFloat(Smoothness, body.smooth * BodySmoothGain); }
                     if (Toon(m, body, true)) HorseHairAndCoat(m);
                     mats[m] = body;

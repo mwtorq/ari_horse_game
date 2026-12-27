@@ -19,7 +19,7 @@ namespace Economy
     /// </summary>
     public class ClosedDoors : MonoBehaviour
     {
-        class ShopDoor { public string name; public Vector3 at, inward, side; public float half, end; public GameObject shut; }
+        class ShopDoor { public string name; public Vector3 at, inward, side; public float half, end; public GameObject shut, door; }
 
         readonly List<ShopDoor> doors = new List<ShopDoor>();
         readonly Dictionary<int, string> modelOf = new Dictionary<int, string>();   // collider id -> landmark model (or "")
@@ -108,7 +108,7 @@ namespace Economy
                 var room = t.GetComponent<World.ShopRoom>();
                 doors.Add(new ShopDoor { name = n, at = t.position, inward = -outDir, side = new Vector3(outDir.z, 0f, -outDir.x),
                     half = (room != null ? room.width : 7.4f) * 0.5f, end = 1.5f + (room != null ? room.depth : 11.5f),
-                    shut = room != null ? room.shut : null });
+                    shut = room != null ? room.shut : null, door = room != null ? room.door : null });
             }
         }
 
@@ -185,20 +185,22 @@ namespace Economy
         }
 
         /// <summary>Shuts the door and turns the OPEN sign to CLOSED at every shop near the player that is shut now (B1749; user,
-        /// Dec 26, 2026: "Make sure this sign changes for any business when open or closed"). From inside, the way out stays open.</summary>
+        /// Dec 26, 2026: "Make sure this sign changes for any business when open or closed"). From inside, the door still lets you out.</summary>
         public void ShowDoors(Vector3 p)
         {
             foreach (var d in doors)
             {
                 if (d.shut == null) continue;
                 Vector3 r = p - d.at;
-                bool show = r.sqrMagnitude < 150f * 150f && ShopHours.ClosedLine(d.name) != null;
-                if (show)
-                {
-                    float into = Vector3.Dot(r, d.inward);
-                    if (into > 1.65f && into < d.end && Mathf.Abs(Vector3.Dot(r, d.side)) < d.half) show = false;
-                }
-                if (d.shut.activeSelf != show) d.shut.SetActive(show);
+                bool shut = r.sqrMagnitude < 150f * 150f && ShopHours.ClosedLine(d.name) != null;
+                // The sign goes by the hours alone. The door never shuts on someone in the doorway or still inside, and one that is
+                // shut opens only for a person well past it (B1770; user, Dec 27, 2026: "It flipped the open sign too": both used to
+                // go when someone leaned in).
+                if (d.shut.activeSelf != shut) d.shut.SetActive(shut);
+                if (d.door == null) continue;
+                float into = Vector3.Dot(r, d.inward), across = Mathf.Abs(Vector3.Dot(r, d.side));
+                bool stand = into < d.end && (into > 2.2f ? across < d.half : into > 1.05f && !d.door.activeSelf && across < 1.4f);
+                if (d.door.activeSelf == stand) d.door.SetActive(!stand);
             }
         }
 

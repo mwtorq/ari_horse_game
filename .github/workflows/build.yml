@@ -100,6 +100,8 @@ jobs:
       - name: Check the painted sign sheet matches the world's signs (B1748)
         # a sign added in the middle of the list without repainting the sheet gives every later board its neighbor's name
         run: python3 -I unity/Tools/world/sign_sheet_check.py unity
+      - name: Check no road sign stands on a boardwalk, porch or wall (B1773)
+        run: python3 -I unity/Tools/world/sign_spot_check.py unity
       - name: Check nothing made at the start is lost with the loading scene (B1736)
         # the game starts in a small loading scene; an object made there once is gone when the world comes in
         run: python3 -I unity/Tools/ci/scene_life_check.py unity

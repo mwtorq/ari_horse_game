@@ -328,25 +328,24 @@ def saddle_rack(at_y, z, objs_solid):
 
 
 def bridle(x, y, z, face_y, objs):
-    """A bridle hung on a half-moon holder on the partition: crown over the holder, cheek pieces, browband,
-    noseband, the bit, and the reins looped below."""
-    s = -1 if face_y < 0 else 1                    # the room is on the -y side of the partition
-    wall = y + s * 0.0
-    objs.append(cyl("Holder", "porch_wood", (x, wall + s * 0.06, z), 0.07, 0.07, 0.12, sides=12, rx=math.pi / 2))
-    fy = wall + s * 0.1
-    L = "br_leather"
-    objs.append(strap("Crown", L, [(x - 0.07, fy, z - 0.02), (x, fy + s * 0.01, z + 0.075), (x + 0.07, fy, z - 0.02)], 0.022))
-    for dx in (-1, 1):
-        objs.append(strap("Cheek", L, [(x + dx * 0.072, fy, z - 0.02), (x + dx * 0.07, fy + s * 0.01, z - 0.2),
-                                       (x + dx * 0.06, fy + s * 0.015, z - 0.36)], 0.018))
-    objs.append(strap("Brow", L, [(x - 0.07, fy + s * 0.012, z - 0.06), (x, fy + s * 0.03, z - 0.075), (x + 0.07, fy + s * 0.012, z - 0.06)], 0.016))
-    objs.append(tube("Nose", L, [(x - 0.06, fy + s * 0.02, z - 0.3), (x, fy + s * 0.07, z - 0.33), (x + 0.06, fy + s * 0.02, z - 0.3),
-                                 (x, fy - s * 0.0, z - 0.29)], 0.006, closed=True))
-    for dx in (-1, 1):
-        objs.append(torus("BitRing", "trough_rim", (x + dx * 0.065, fy + s * 0.02, z - 0.39), 0.028, 0.004, rot=(0, math.pi / 2, 0)))
-    objs.append(cyl("Bit", "trough_rim", (x, fy + s * 0.02, z - 0.39), 0.006, 0.006, 0.13, sides=8, ry=math.pi / 2))
-    objs.append(strap("Reins", L, [(x - 0.07, fy + s * 0.03, z - 0.4), (x - 0.06, fy + s * 0.06, z - 0.75), (x, fy + s * 0.07, z - 0.9),
-                                   (x + 0.06, fy + s * 0.06, z - 0.75), (x + 0.07, fy + s * 0.03, z - 0.4)], 0.016))
+    """A bridle worn by a horse's head on a wall board (Tools/world/build_bridle_bust.py): bare bridles with a loop of
+    reins hanging below read as rude (B1727). z is the poll; the room is on the face_y side of the partition."""
+    s = -1 if face_y < 0 else 1
+    bust = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "world", "bridle_bust.json")))
+    objs.append(box("BridleBoard", "porch_wood", (x, y + s * 0.015, z - 0.3), (0.36, 0.03, 0.6), bevel=0.006, uv=1.5))
+    for part, material in (("head", "br_hessian"), ("eye", "metal_dark"), ("bridle", "br_leather"), ("bit", "trough_rim")):
+        v, t = bust[part]["v"], bust[part]["t"]
+        me = bpy.data.meshes.new("Bridle")
+        me.from_pydata([(x + s * v[k], y + s * (0.03 + v[k + 1]), z - 0.3 + v[k + 2]) for k in range(0, len(v), 3)], [], [t[k:k + 3] for k in range(0, len(t), 3)])
+        uv = me.uv_layers.new(name="UVMap")
+        for l in me.loops:
+            c = me.vertices[l.vertex_index].co
+            uv.data[l.index].uv = ((c.x + c.y) * 1.5, c.z * 1.5)
+        me.materials.append(mat(material))
+        me.shade_smooth()
+        o = bpy.data.objects.new("Bridle", me)
+        bpy.context.scene.collection.objects.link(o)
+        objs.append(o)
 
 
 def blanket(name, material, x, y0, y1, z, thick=0.012, hang=0.55):

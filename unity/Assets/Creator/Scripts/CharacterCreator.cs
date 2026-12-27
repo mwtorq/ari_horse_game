@@ -390,7 +390,7 @@ namespace Creator
             y += row * 0.72f;
             horseName = Field(new Rect(r.x, y, r.width, row * 0.9f), horseName, 2, "Horse's name");
             y += row * 1.05f;
-            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.7f), "Farm name", label);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.7f), "Ranch name", label);
             y += row * 0.72f;
             farmName = Field(new Rect(r.x, y, r.width, row * 0.9f), farmName, 3, "Emerald Pasture");
             return y + row;

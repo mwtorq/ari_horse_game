@@ -158,8 +158,15 @@ namespace Ranch
         public void Befriend(float amount, float cap)
         {
             cap = Mathf.Min(cap, trustCap);
+            bool was = Trust >= 0.999f;
             if (Trust < cap) Trust = Mathf.Min(cap, Trust + amount);
+            // Won over: you can name it on the spot (user, Dec 27, 2026: "Can't name tamed wild horses").
+            if (was || Trust < 0.999f || !wild || askedName || Needs == null || Needs.Named || !Application.isPlaying) return;
+            askedName = true;
+            NameBox.AskHorse(this, Needs.displayName + " trusts you now. What will you name this horse?", false, null, "Not now");
         }
+
+        bool askedName;
 
         /// <summary>Set by Backlog.MerHorses (B1537). trustCap: strokes and land food can't win more trust than
         /// this (a mer-horse needs its own treats). seaOnly: it can't be sent to a stall. seaPace: above 0, it keeps every

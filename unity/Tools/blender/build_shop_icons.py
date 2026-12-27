@@ -1,5 +1,5 @@
 """Pictures of everything the shops sell, for the picture cards on the shop screens (backlog B426), and the
-ribbons and cups shown in the bag (B427).
+ribbons and cups shown in the bag (B427). Horse gear has its own pictures: build_tack_icons.py.
 
 Each thing is a small model put together here from simple shapes and photographed on a clear background at
 256 pixels (Cycles). The pictures go to Economy/Resources/Icons/<id>.png, where the game loads them by item id.
@@ -320,70 +320,6 @@ def prism(pts, y0, y1, mat, bevel=0.02, rot=(0, 0, 0)):
         for q in o.data.polygons: q.use_smooth = True
     return o
 
-def saddle(leather, pad, western=False, light=False):
-    L = M(leather, 0.42); D = M(tuple(v * 0.7 for v in leather), 0.5); P = M(pad, 0.95)
-    k = 0.8 if light else 1.0
-    # the pad under the saddle, down both sides
-    padpts = [(-0.36, 0.1), (0.32, 0.1), (0.36, -0.12), (0.3, -0.34 * k), (-0.3, -0.34 * k), (-0.38, -0.1)]
-    if western: padpts = [(-0.4, 0.1), (0.36, 0.1), (0.38, -0.3), (-0.42, -0.3)]
-    prism(padpts, -0.2, -0.17, P, 0.02, (-12, 0, 0)); prism(padpts, 0.17, 0.2, P, 0.02, (12, 0, 0))
-    prism([(-0.36, 0.06), (0.32, 0.06), (0.32, 0.11), (-0.36, 0.11)], -0.17, 0.17, P, 0.02)
-    # the seat: low in the middle, up to the pommel in front and the cantle behind
-    cant = 0.3 if western else 0.26
-    prism([(-0.27, 0.09), (-0.31, cant), (-0.24, cant - 0.01), (-0.1, 0.15), (0.08, 0.15), (0.2, 0.24), (0.27, 0.2), (0.28, 0.09)], -0.14, 0.14, L, 0.045)
-    # the flaps (fenders on a western saddle), one each side
-    flap = [(-0.14, 0.1), (0.2, 0.1), (0.27, -0.08), (0.2, -0.3 * k), (-0.02, -0.33 * k), (-0.16, -0.16)]
-    if western: flap = [(-0.1, 0.1), (0.14, 0.1), (0.17, -0.2), (0.12, -0.42), (-0.06, -0.42), (-0.12, -0.2)]
-    prism(flap, -0.24, -0.21, L, 0.015, (-12, 0, 0)); prism(flap, 0.21, 0.24, L, 0.015, (12, 0, 0))
-    if western:
-        prism([(-0.34, 0.1), (0.3, 0.1), (0.32, -0.14), (-0.36, -0.14)], -0.215, -0.2, D, 0.012, (-12, 0, 0))
-        cyl(0.028, 0.1, (0.22, 0, 0.29), L); sph(0.05, (0.22, 0, 0.35), L, (1, 1, 0.45))
-        box((0.1, 0.06, 0.14), (0.03, -0.33, -0.5), L, bevel=0.015)        # wooden stirrup
-    else:
-        rod((0.05, -0.27, -0.2 * k), (0.05, -0.3, -0.42), 0.012, D)
-        tor(0.06, 0.012, (0.05, -0.3, -0.48), steel(), (90, 0, 0))
-        box((0.12, 0.05, 0.012), (0.05, -0.3, -0.54), steel())
-    rod((0.02, -0.26, -0.3 * k), (0.02, -0.2, -0.56), 0.016, M(CREAM, 0.9)) if not western else None   # girth
-
-def bridle(leather, bit=True, rope=False):
-    """Laid out flat as seen from the front: crown, browband, cheek pieces, noseband, bit and reins."""
-    L = M(leather, 0.5 if not rope else 0.95); t = 0.02 if not rope else 0.024
-    top, brow, nose, mouth = 0.86, 0.7, 0.36, 0.2
-    for x in (-1, 1):
-        rod((x * 0.13, 0, brow), (x * 0.1, 0, mouth), t, L)                       # cheek piece
-        rod((x * 0.13, 0, brow), (x * 0.07, 0, top), t, L)                        # up to the crown
-        rod((x * 0.13, 0, brow), (x * 0.17, 0.02, 0.5), t * 0.7, L)               # throatlatch
-        if bit:
-            tor(0.045, 0.011, (x * 0.12, -0.01, mouth - 0.03), steel(), (90, 0, 0))
-            pts = [(x * 0.14, mouth - 0.05), (x * 0.3, 0.1), (x * 0.32, -0.12), (x * 0.2, -0.3), (0, -0.36)]
-            for (ax, az), (bx, bz) in zip(pts, pts[1:]): rod((ax, 0, az), (bx, 0, bz), t * 0.75, L)   # rein
-    rod((-0.07, 0, top), (0.07, 0, top), t, L)                                     # crown
-    rod((-0.13, -0.02, brow), (0.13, -0.02, brow), t * 1.1, L)                     # browband
-    tor(0.115, t, (0, 0, nose), L, (0, 0, 0), (1, 0.5, 1)); rod((-0.115, -0.03, nose), (0.115, -0.03, nose), t * 1.1, L)   # noseband
-    rod((-0.17, 0.02, 0.5), (0.17, 0.02, 0.5), t * 0.7, L)
-    if bit: rod((-0.12, -0.01, mouth - 0.03), (0.12, -0.01, mouth - 0.03), 0.012, steel())
-    else:
-        rod((-0.1, 0, mouth), (0, 0, mouth - 0.1), t, L); rod((0.1, 0, mouth), (0, 0, mouth - 0.1), t, L)
-        tor(0.03, 0.009, (0, -0.01, mouth - 0.13), steel(), (90, 0, 0))
-        pts = [(0, mouth - 0.16), (0.05, -0.05), (0.25, -0.2)]
-        for (ax, az), (bx, bz) in zip(pts, pts[1:]): rod((ax, 0, az), (bx, 0, bz), t, L)
-        for i in range(3): tor(0.1, t, (0.32, 0.0, -0.26 - i * 0.012), L, (80, 0, 0))
-
-def martingale():
-    L = M(LEATHER, 0.5)
-    tor(0.2, 0.02, (0, 0, 0.5), L, (75, 0, 0), (0.8, 1, 1))
-    rod((0, -0.04, 0.02), (0, -0.05, 0.32), 0.02, L)
-    for x in (-1, 1):
-        rod((0, -0.05, 0.32), (x * 0.14, -0.1, 0.62), 0.018, L)
-        tor(0.03, 0.008, (x * 0.15, -0.1, 0.66), steel(), (90, 0, 0))
-    tor(0.05, 0.012, (0, -0.04, 0.0), L, (90, 0, 0))
-
-def pads():
-    for i, (c, dx, a) in enumerate([((0.07, 0.1, 0.3), 0, 0), ((0.4, 0.05, 0.1), 0.06, 8)]):
-        box((0.6, 0.5, 0.045), (dx, 0, 0.03 + i * 0.05), M(c, 0.95), (0, 0, a), 0.02)
-        box((0.6, 0.5, 0.01), (dx, 0, 0.055 + i * 0.05), M(tuple(min(1, v * 1.25) for v in c), 0.95), (0, 0, a))
-    box((0.62, 0.02, 0.05), (0.06, -0.25, 0.08), M(WHITE, 0.8), (0, 0, 8))
-
 def ribbon(color):
     c = M(color, 0.4); g = gold()
     for i in range(16):
@@ -595,30 +531,6 @@ def book(cover, band=GOLD, stack=1):
     box((0.3, 0.01, 0.02), (0, -0.166, 0.04 + (stack - 1) * 0.085), M(band, 0.3, 0.8))
 
 # Westgate Mall's shops (B1568)
-def rug():
-    c = M((0.12, 0.2, 0.42), 0.95)
-    box((0.62, 0.42, 0.1), (0, 0, 0.05), c, bevel=0.03); box((0.6, 0.4, 0.09), (0.01, 0, 0.145), c, bevel=0.03)
-    box((0.58, 0.4, 0.09), (0, 0, 0.235), M(CREAM, 1.0), bevel=0.03)
-    for y in (-0.12, 0.12): box((0.64, 0.05, 0.3), (0, y, 0.14), M(RED, 0.8), bevel=0.01)
-    box((0.05, 0.03, 0.06), (0.2, -0.22, 0.14), M(GOLD, 0.25, 1.0))
-
-def bonnet():
-    c = M((0.1, 0.25, 0.5), 0.9)
-    for x in (-0.15, 0.15):                                              # two ear covers over a crocheted brow
-        cyl(0.09, 0.34, (x, 0, 0.52), c, (0, 12 if x > 0 else -12, 0), r2=0.015)
-    prism([(-0.28, 0.36), (0.28, 0.36), (0.0, -0.08)], -0.03, 0.03, c)
-    rod((-0.29, -0.03, 0.37), (0.29, -0.03, 0.37), 0.02, M(WHITE, 0.6))
-    for x in (-0.18, -0.09, 0, 0.09, 0.18): sph(0.018, (x, -0.045, 0.3), M(GOLD, 0.3, 1.0))
-    for i in range(7):
-        t = i / 6; x = -0.28 + 0.28 * t; z = 0.36 - 0.44 * t
-        rod((x, -0.02, z), (x, -0.02, z - 0.08), 0.008, M(WHITE, 0.7)); rod((-x, -0.02, z), (-x, -0.02, z - 0.08), 0.008, M(WHITE, 0.7))
-
-def hoof_boots():
-    for x, y in ((-0.2, 0.1), (0.2, 0.0)):
-        cyl(0.17, 0.05, (x, y, 0.025), M(BLACK, 0.8)); cyl(0.165, 0.2, (x, y, 0.15), M((0.13, 0.14, 0.16), 0.6), r2=0.13)
-        cyl(0.135, 0.07, (x, y, 0.28), M((0.1, 0.45, 0.45), 0.9)); cyl(0.1, 0.01, (x, y, 0.318), M(BLACK, 0.9))
-        box((0.2, 0.03, 0.05), (x, y - 0.15, 0.2), M(STEEL, 0.3, 0.9))
-
 def pony_shape(body, mane, z0=0.0, k=1.0, saddle_c=None):
     b, mn = M(body, 0.95), M(mane, 0.95)
     for x in (-0.15, 0.15):
@@ -1072,12 +984,8 @@ THINGS = {
     "snack": bar, "apple": apple, "lemonade": lambda: glass((0.98, 0.6, 0.7)),
     "goldenoats": lambda: sack(GOLD, (0.95, 0.75, 0.2)), "tonic": lambda: elixir((0.95, 0.75, 0.15), (0.5, 0.1, 0.1)),
     # Gary
-    "tack_saddle_english": lambda: saddle(LEATHER, WHITE), "tack_saddle_western": lambda: saddle(TAN, (0.6, 0.2, 0.15), True),
-    "tack_bridle_english": lambda: bridle(LEATHERD), "tack_bridle_western": lambda: bridle(LEATHER),
-    "tack_martingale": martingale, "tack_pads": pads, "tack_halter": lambda: bridle((0.75, 0.6, 0.35), False, True),
-    "set_jump": lambda: saddle(LEATHER, (0.45, 0.05, 0.12)), "set_barrel": lambda: saddle(TAN, (0.1, 0.65, 0.65), True),
-    "set_dressage": lambda: saddle(LEATHERD, WHITE), "set_race": lambda: saddle(LEATHER, (0.85, 0.15, 0.15), False, True),
-    "set_champion": lambda: saddle(LEATHERD, GOLD), "brush": brush,
+    # its tack is photographed on the game's own horse by build_tack_icons.py (B1727)
+    "brush": brush,
     # Mark
     "boards": planks, "nails": nails, "paint": lambda: paint_can(RED), "mower": mower, "pickaxe": lambda: pick(STEEL),
     "gempick": lambda: pick((0.3, 0.85, 0.95)), "hatchet": hatchet, "scuba": scuba, "practicejumps": jumps, "lights": lamp,
@@ -1100,8 +1008,6 @@ THINGS = {
     "book_atlas": lambda: book((0.1, 0.2, 0.45)), "book_city": lambda: book((0.7, 0.55, 0.2), WHITE),
     "cup": cup, "cup_grand": lambda: cup(True),
     # Westgate Mall (B1568)
-    "set_trail": lambda: saddle(TAN, (0.15, 0.4, 0.2), True), "set_allround": lambda: saddle(LEATHER, (0.12, 0.2, 0.5)),
-    "rug_stable": rug, "flybonnet": bonnet, "trailboots": hoof_boots,
     "toy_pony": lambda: pony_shape((0.75, 0.5, 0.3), CREAM), "toy_rocker": rocker, "toy_train": train, "toy_kite": kite,
     "phone_case": phone_case, "headphones": headset, "trail_radio": radio, "ball_soccer": soccer, "ball_basket": basketball,
     "candle_rose": rose_candle, "candle_lantern": candle_lantern, "teapot": teapot, "tea_iced": iced_tea,
@@ -1129,8 +1035,7 @@ def clear():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete()
 
-FRONT = {"keep_stone_leaf", "keep_stone_sun", "keep_stone_horse", "keep_stone_star", "grapes", "keep_wreath", "keep_fossil", "print_ink", "lantern_red", "flybonnet", "toy_kite", "phone_case", "headphones", "art_city", "guitar", "record", "sweet_lolly", "card_birthday", "keep_print", "keep_chime", "tack_bridle_english", "tack_bridle_western", "tack_halter", "tack_martingale", "ribbon_1", "ribbon_2", "ribbon_3", "ribbon_4", "ribbon_5", "ribbon_6"}
-SIDE = {"set_trail", "set_allround", "tack_saddle_english", "tack_saddle_western", "set_jump", "set_barrel", "set_dressage", "set_race", "set_champion"}
+FRONT = {"keep_stone_leaf", "keep_stone_sun", "keep_stone_horse", "keep_stone_star", "grapes", "keep_wreath", "keep_fossil", "print_ink", "lantern_red", "toy_kite", "phone_case", "headphones", "art_city", "guitar", "record", "sweet_lolly", "card_birthday", "keep_print", "keep_chime", "ribbon_1", "ribbon_2", "ribbon_3", "ribbon_4", "ribbon_5", "ribbon_6"}
 
 def shoot(name):
     objs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
@@ -1138,7 +1043,7 @@ def shoot(name):
     pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
     lo = Vector((min(p[i] for p in pts) for i in range(3))); hi = Vector((max(p[i] for p in pts) for i in range(3)))
     mid = (lo + hi) / 2
-    d = Vector((0.12, -1.0, 0.1) if name in FRONT else (0.4, -1.0, 0.3) if name in SIDE else (0.55, -1.0, 0.5)).normalized()
+    d = Vector((0.12, -1.0, 0.1) if name in FRONT else (0.55, -1.0, 0.5)).normalized()
     cam_data = bpy.data.cameras.new("c"); cam_data.type = "ORTHO"
     cam = bpy.data.objects.new("c", cam_data); bpy.context.scene.collection.objects.link(cam)
     cam.location = mid + d * 6

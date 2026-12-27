@@ -78,7 +78,18 @@ namespace Rider
         {
             var found = Find(id);
             if (found == null || found.price == 0) return true;
+            Mend();
             return ("," + RanchStore.GetText(OwnedKey, "") + ",").Contains("," + id + ",");
+        }
+
+        /// <summary>Once for each save: the list of bought clothes was cut off after 32 letters, so later ones were for sale
+        /// again (B1766). What the rider wears or has picked for shows was bought, so it goes back on the list.</summary>
+        static void Mend()
+        {
+            if (RanchStore.GetInt(OwnedKey + "_mended", 0) != 0) return;
+            RanchStore.SetInt(OwnedKey + "_mended", 1);
+            foreach (var it in All)
+                if (it.price > 0 && (CreatorLook.Get(it.cat, "") == it.id || ShowPick(it.cat) == it.id)) Own(it.id);
         }
 
         static void Own(string id)

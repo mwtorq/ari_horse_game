@@ -278,6 +278,21 @@ namespace Ranch
         /// <summary>Best place reached in this championship (0 = 1st), or -1 when not entered.</summary>
         public static int BestPlace(Event e) => RanchStore.GetInt(Key(e), 0) - 1;
 
+        /// <summary>Every championship and grand final you placed 1st to 3rd in, oldest first, for the bag's Ribbons page (B1765).</summary>
+        public static System.Collections.Generic.List<(int day, float hour, string what, int place, bool final)> Placed()
+        {
+            var list = new System.Collections.Generic.List<(int, float, string, int, bool)>();
+            for (int i = 0, now = Current().index; i <= now; i++)
+            {
+                var e = Get(i);
+                int place = BestPlace(e);
+                if (place >= 0 && place < 3) list.Add((e.day, e.hour, RibbonName(e), place, e.final));
+            }
+            return list;
+        }
+
+        static string RibbonName(Event e) => Title(e) + ", " + (e.venue == "jump" ? "show jumping" : e.venue == "dressage" ? "dressage" : e.venue == "cross" ? "cross-country" : e.venue == "race" ? "racing" : "barrel racing");
+
         /// <summary>The first prize, for the poster.</summary>
         public static string FirstPrize(Event e) => PrizeText(e, 0);
 
@@ -307,8 +322,7 @@ namespace Ranch
             int coins = PrizeCoins(e, Mathf.Min(place, 3)) - (before >= 0 ? PrizeCoins(e, Mathf.Min(before, 3)) : 0);
             int gems = PrizeGems(e, Mathf.Min(place, 3)) - (before >= 0 ? PrizeGems(e, Mathf.Min(before, 3)) : 0);
             if (place < 3)   // B427: the cup or ribbon goes in the bag
-                Economy.Ribbons.Record(Title(e) + ", " + (venue == "jump" ? "show jumping" : venue == "dressage" ? "dressage" : venue == "cross" ? "cross-country" : venue == "race" ? "racing" : "barrel racing"),
-                    place, Mark(venue, mark), e.final ? 2 : 1);
+                Economy.Ribbons.Record(RibbonName(e), place, Mark(venue, mark), e.final ? 2 : 1);
             RanchStore.SetInt(Key(e), place + 1);
             string pay = coins > 0 ? RanchWallet.Earn(coins, 0) : "";
             if (gems > 0) pay += (pay.Length > 0 ? ", " : "") + RanchWallet.EarnGems(gems);

@@ -30,7 +30,9 @@ namespace Backlog
         public static HorseDealer Instance { get; private set; }
         public static bool IsOpen => Instance != null && Instance.open;
 
-        public class Offer { public string breed, kind, about; public int coat, price, level; public bool beginner, paint, rare; public string coatName, key; }
+        public class Offer { public string breed, kind, about; public int coat, price, level; public bool beginner, paint, rare; public string coatName, key;
+            /// <summary>A horse you sold, back for sale under the name you gave it (Market.SoldHorses, B1776).</summary>
+            public SoldHorses.Record back; }
 
         public const int PaintPrice = 340;     // the Paint's catalog price (B1131: horses cost less, Dec 24)
 
@@ -172,6 +174,18 @@ namespace Backlog
                         about = "Nana's own Paint horse, raised on this farm. Rosa kept it for you.",
                         key = SoldKey + period + "_Paint_horse_" + PaintPrice });
             }
+            // Rarely, a horse you once sold stands among them, with the name you gave it (B1776).
+            var old = SoldHorses.Returning(Seed, period, s.id, Day);
+            var tpl = old != null ? Template(old.breed) : null;
+            if (tpl != null && tpl.coatNames != null && tpl.coatNames.Length > 0)
+            {
+                int coat = Mathf.Clamp(old.coat, 0, tpl.coatNames.Length - 1);
+                for (int i = 0; i < tpl.coatNames.Length; i++)
+                    if (string.Equals(tpl.coatNames[i], old.coatName, System.StringComparison.OrdinalIgnoreCase)) { coat = i; break; }
+                stock.Add(new Offer { breed = old.breed, kind = old.kind, coat = coat, coatName = (old.coatName ?? "").ToLowerInvariant(),
+                    price = SoldHorses.PriceOf(old), level = 1, rare = !HorseMarket.IsCommon(old.breed), back = old,
+                    about = "You sold this horse. It knows you.", key = SoldKey + "back_" + old.id });
+            }
             return stock;
         }
 
@@ -230,6 +244,7 @@ namespace Backlog
         /// say their stats").</summary>
         public static float[] OfferStats(Offer o)
         {
+            if (o.back != null) return (float[])o.back.stats.Clone();     // your old horse comes back as it left
             string seed = (o.key ?? "") + o.breed + o.coat + o.kind + o.price;
             var v = new float[6];                                   // speed, jumping, turn, obedience, calm, dressage (B1311)
             for (int i = 0; i < 6; i++)
@@ -273,6 +288,11 @@ namespace Backlog
             RanchStore.SetFloat(nk + "speed", st[0]);
             RanchStore.SetFloat(nk + "jumping", st[1]);
             HorseStats.SetFor("Bought" + n, st[2], st[3], st[4], st[5]);
+            if (o.back != null)
+            {
+                RanchStore.SetText("ranch_name_Bought" + n, o.back.name);     // read by HorseNeeds when the horse is made
+                SoldHorses.MarkBack(o.back.id);
+            }
             var h = Spawn(n, src, o.coat, o.kind, stall);
             if (h == null) { RanchWallet.Earn(o.price, 0); RanchStore.SetInt(CountKey, n - 1); RanchStore.SetInt(o.key, 0); return $"{who}: something went wrong; your coins are back."; }
             h.TakeStall(stall);
@@ -281,6 +301,7 @@ namespace Backlog
             RanchHorse.Roster++;
             if (player != null) player.Did("buyhorse");
             string name = h.Needs != null ? h.Needs.displayName : "Your new horse";
+            if (o.back != null) return $"{Cap(name)} is yours again. {who} is {(seller.town ? "taking" : "sending")} it to stall {stall.number} in your barn.";
             return $"{Cap(name)} is yours. {who} is {(seller.town ? "taking" : "sending")} it to stall {stall.number} in your barn.";
         }
 
@@ -414,8 +435,8 @@ namespace Backlog
             {
                 var o = list[i];
                 bool sold = IsSold(o);
-                string head = $"{Cap(o.breed)} {o.kind}".Replace("  ", " ");
-                string about = o.coatName + (o.beginner ? ", for beginners" : o.rare ? ", rare breed" : "") + "\n" + StatsLine(o) + "\n" + (o.about.Length > 50 ? o.about.Substring(0, 47) + "..." : o.about);
+                string head = o.back != null ? o.back.name : $"{Cap(o.breed)} {o.kind}".Replace("  ", " ");
+                string about = o.back != null ? $"{Cap(o.breed)} {o.kind}, {o.coatName}\n{StatsLine(o)}\n{o.about}" : o.coatName + (o.beginner ? ", for beginners" : o.rare ? ", rare breed" : "") + "\n" + StatsLine(o) + "\n" + (o.about.Length > 50 ? o.about.Substring(0, 47) + "..." : o.about);
                 bool canLevel = !seller.town || RanchWallet.Level >= o.level;
                 string btn = sold ? "Sold" : !canLevel ? $"Level {o.level}" : $"Buy  {o.price} coins";
                 var src = o.paint ? UnownedPaint() : Template(o.breed);
