@@ -799,8 +799,13 @@ jobs:
             echo "Build $GITHUB_RUN_NUMBER (run $GITHUB_RUN_ID)"
             sed -n '/^## Pull requests/,/^## Commits/p' release-notes.md 2>/dev/null | grep '^- ' | head -40 || true
           } > "$NOTES"
+          # The tool prints a link that downloads the signed file for an hour, and anyone can read this log.
+          OUT="$RUNNER_TEMP/firebase-out.txt"
+          CODE=0
           npx --yes firebase-tools@16.0.1 appdistribution:distribute "$SIGNED_IPA" \
-            --app "$FIREBASE_APP" --groups testers --release-notes-file "$NOTES"
+            --app "$FIREBASE_APP" --groups testers --release-notes-file "$NOTES" > "$OUT" 2>&1 || CODE=$?
+          sed -E 's#https?://[^[:space:]]+#(link hidden)#g' "$OUT"
+          if [ "$CODE" != 0 ]; then exit "$CODE"; fi
           echo "Sent build $GITHUB_RUN_NUMBER to the Firebase testers." | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Firebase - report a problem
