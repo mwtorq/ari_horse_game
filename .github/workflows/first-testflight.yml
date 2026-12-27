@@ -7,22 +7,25 @@ permissions:
   contents: read
 jobs:
   key:
-    name: Check the App Store Connect key
+    name: Set the plain bundle ID
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
         with:
-          sparse-checkout: keycheck.py
+          sparse-checkout: |
+            setid.py
+            waitbuild.py
           sparse-checkout-cone-mode: false
       - run: pip install -q pyjwt==2.10.1 cryptography
-      - run: python3 keycheck.py
+      - run: python3 setid.py
         env:
           ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
   upload:
+    needs: key
     if: contains(github.event.head_commit.message, '[upload]')
     name: Upload build 3571 to TestFlight
     runs-on: macos-15
@@ -133,3 +136,23 @@ jobs:
       - name: Export logs
         if: failure()
         run: find "${TMPDIR:-/tmp}" -name '*.log' -path '*xcdistributionlogs*' -exec sh -c 'echo "== $1"; tail -c 6000 "$1"' _ {} \; 2>/dev/null || true
+
+  wait:
+    name: Wait for Apple to process the build
+    needs: upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            setid.py
+            waitbuild.py
+          sparse-checkout-cone-mode: false
+      - run: pip install -q pyjwt==2.10.1 cryptography
+      - run: python3 waitbuild.py
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
