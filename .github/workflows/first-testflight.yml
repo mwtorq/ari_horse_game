@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   key:
-    name: Set the plain bundle ID
+    name: Count registered devices
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -15,142 +15,10 @@ jobs:
         with:
           sparse-checkout: |
             setid.py
-            waitbuild.py
+            devices.py
           sparse-checkout-cone-mode: false
       - run: pip install -q pyjwt==2.10.1 cryptography
-      - run: python3 setid.py
-        env:
-          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
-          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-  upload:
-    needs: key
-    if: contains(github.event.head_commit.message, '[upload]')
-    name: Upload build 3571 to TestFlight
-    runs-on: macos-15
-    timeout-minutes: 45
-    steps:
-      - name: Use Xcode 26
-        run: |
-          XCODE_APP=""
-          for c in /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app /Applications/Xcode_26.1.1.app /Applications/Xcode_26.0.1.app; do
-            if [ -d "$c" ]; then XCODE_APP="$c"; break; fi
-          done
-          if [ -z "$XCODE_APP" ]; then
-            echo "Xcode 26 is not installed on this runner." >&2
-            ls /Applications | grep -i xcode || true
-            exit 1
-          fi
-          sudo xcode-select -s "$XCODE_APP"
-          xcodebuild -version
-
-      - name: Rebuild the archive from the finished IPA
-        run: |
-          curl -fsSL -o app.ipa https://github.com/mwtorq/ari_horse_game/releases/download/unity-dev-latest/AHorseChapter-dev-unsigned.ipa
-          A="$RUNNER_TEMP/ranch.xcarchive"
-          mkdir -p "$A/Products/Applications" "$A/dSYMs"
-          ditto -x -k app.ipa x
-          mv x/Payload/AHorseChapter.app "$A/Products/Applications/"
-          I="$A/Products/Applications/AHorseChapter.app/Info.plist"
-          V="$(plutil -extract CFBundleVersion raw "$I")"
-          S="$(plutil -extract CFBundleShortVersionString raw "$I")"
-          echo "Build $V ($S)"
-          P="$A/Info.plist"
-          plutil -create xml1 "$P"
-          plutil -insert ArchiveVersion -integer 2 "$P"
-          plutil -insert CreationDate -date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$P"
-          plutil -insert Name -string Unity-iPhone "$P"
-          plutil -insert SchemeName -string Unity-iPhone "$P"
-          plutil -insert ApplicationProperties -dictionary "$P"
-          plutil -insert ApplicationProperties.ApplicationPath -string Applications/AHorseChapter.app "$P"
-          plutil -insert ApplicationProperties.Architectures -json '["arm64"]' "$P"
-          plutil -insert ApplicationProperties.CFBundleIdentifier -string com.timberwilde.ahorsechapter "$P"
-          plutil -insert ApplicationProperties.CFBundleShortVersionString -string "$S" "$P"
-          plutil -insert ApplicationProperties.CFBundleVersion -string "$V" "$P"
-          plutil -insert ApplicationProperties.SigningIdentity -string "" "$P"
-
-      # TestFlight (B1787): the same archive, signed by Apple and uploaded to App Store Connect, where the
-      # internal tester group gets it. Runs after the SideStore IPA is published, only for builds of `ongoing`,
-      # and never fails the build. Does nothing until all four secrets exist. Setup steps: README, "TestFlight".
-      - name: TestFlight - check setup
-        id: testflight
-        env:
-          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
-          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          missing=""
-          [ -n "$ASC_KEY" ] || missing="$missing APP_STORE_CONNECT_API_KEY"
-          [ -n "$ASC_KEY_ID" ] || missing="$missing APP_STORE_CONNECT_API_KEY_ID"
-          [ -n "$ASC_ISSUER_ID" ] || missing="$missing APP_STORE_CONNECT_ISSUER_ID"
-          [ -n "$TEAM_ID" ] || missing="$missing APPLE_TEAM_ID"
-          if [ -n "$missing" ]; then
-            echo "TestFlight is not set up yet, so this build is SideStore only. Missing secrets:$missing" | tee -a "$GITHUB_STEP_SUMMARY"
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: TestFlight - sign and upload
-        id: testflight_upload
-        if: steps.testflight.outputs.ready == 'true'
-        timeout-minutes: 25
-        env:
-          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
-          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          KEY="$RUNNER_TEMP/asc-key.p8"
-          trap 'rm -f "$KEY"' EXIT
-          (umask 077 && printf '%s\n' "$ASC_KEY" > "$KEY")
-          # The game has no encryption of its own. Saying so here saves answering Apple's export question by hand
-          # for every build. The SideStore IPA is already packaged, so this changes only the TestFlight copy.
-          APP="$(find "$RUNNER_TEMP/ranch.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)"
-          plutil -replace ITSAppUsesNonExemptEncryption -bool NO "$APP/Info.plist"
-          OPTIONS="$RUNNER_TEMP/export-options.plist"
-          plutil -create xml1 "$OPTIONS"
-          plutil -insert method -string app-store-connect "$OPTIONS"
-          plutil -insert destination -string upload "$OPTIONS"
-          plutil -insert signingStyle -string automatic "$OPTIONS"
-          plutil -insert teamID -string "$TEAM_ID" "$OPTIONS"
-          # Keep our own build number, the one the game shows.
-          plutil -insert manageAppVersionAndBuildNumber -bool NO "$OPTIONS"
-          xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/ranch.xcarchive" \
-            -exportPath "$RUNNER_TEMP/testflight" \
-            -exportOptionsPlist "$OPTIONS" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-          echo "Uploaded build 3571 to App Store Connect; Apple processes it before TestFlight shows it." | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: TestFlight - report a problem
-        if: always() && steps.testflight.outputs.ready == 'true' && steps.testflight_upload.outcome != 'success'
-        run: |
-          echo "::warning title=TestFlight::Build 3571 did not reach TestFlight; the SideStore IPA is not affected. See the TestFlight steps of this job."
-
-      - name: Export logs
-        if: failure()
-        run: find "${TMPDIR:-/tmp}" -name '*.log' -path '*xcdistributionlogs*' -exec sh -c 'echo "== $1"; tail -c 6000 "$1"' _ {} \; 2>/dev/null || true
-
-  wait:
-    name: Wait for Apple to process the build
-    needs: upload
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          sparse-checkout: |
-            setid.py
-            waitbuild.py
-          sparse-checkout-cone-mode: false
-      - run: pip install -q pyjwt==2.10.1 cryptography
-      - run: python3 waitbuild.py
+      - run: python3 devices.py
         env:
           ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
