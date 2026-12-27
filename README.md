@@ -1271,6 +1271,7 @@ Use those only for testing a branch.
 - **At home (B1718):** your pets live in the ranch house with you.
   - Each has its own bed, and they share the bowls in the kitchen.
   - They walk about both floors, nap, eat, sleep through the night and come to greet you.
+  - A pet keeps the coat you chose wherever it goes with you.
   - Pet them, rename them or tap Come along to take one out, and the bond grows with every pat.
   - The Pets row of the three-dot list opens the page of all your pets, where any of them can come along or go home.
 - **In the car and the truck (B1744):** pets that are out with you get in when you drive.
