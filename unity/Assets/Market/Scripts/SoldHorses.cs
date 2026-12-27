@@ -12,6 +12,8 @@ namespace Market
     /// have the same name you'd given it."; B1776). HorseLedger.Sell notes the horse here: its name, breed, coat,
     /// kind and stats. Backlog.HorseDealer asks <see cref="Returning"/> when it makes a seller's stock, and now and
     /// then one of them stands for sale there under its old name. Bought back, it is the same horse again.
+    /// Travelers.TravelerRoads asks <see cref="OnTheRoad"/> when a traveler rides out: now and then they ride it,
+    /// and say its name when you talk.
     /// </summary>
     public static class SoldHorses
     {
@@ -97,6 +99,38 @@ namespace Market
                 can.Add(r);
             }
             return can.Count > 0 ? can[rng.Next(can.Count)] : null;
+        }
+
+        /// <summary>The chance that a traveler riding out is on one of your old horses, when their horse is of its breed.</summary>
+        public const float RoadChance = 0.02f;
+
+        /// <summary>
+        /// The old horse of yours that a traveler rides today, or null (nearly always): one you sold at least
+        /// <see cref="AwayDays"/> days ago, of the breed and with a coat the traveler's horse has. coat is its
+        /// place in coatNames.
+        /// </summary>
+        public static Record OnTheRoad(int today, string breed, string[] coatNames, out int coat)
+        {
+            coat = 0;
+            int n = Count;
+            if (n <= 0 || string.IsNullOrEmpty(breed) || coatNames == null || Random.value >= RoadChance) return null;
+            var can = new List<Record>();
+            var coats = new List<int>();
+            for (int id = 1; id <= n; id++)
+            {
+                if (Back(id)) continue;
+                var r = Read(id);
+                if (r == null || today - r.day < AwayDays || r.name.Length == 0) continue;
+                if (!string.Equals(r.breed, breed, System.StringComparison.OrdinalIgnoreCase)) continue;
+                int at = System.Array.FindIndex(coatNames, c => string.Equals(c, r.coatName, System.StringComparison.OrdinalIgnoreCase));
+                if (at < 0) continue;
+                can.Add(r);
+                coats.Add(at);
+            }
+            if (can.Count == 0) return null;
+            int pick = Random.Range(0, can.Count);
+            coat = coats[pick];
+            return can[pick];
         }
     }
 }
