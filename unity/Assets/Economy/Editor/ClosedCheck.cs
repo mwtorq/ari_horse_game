@@ -112,6 +112,7 @@ namespace Economy.EditorTools
                     bool card = false;
                     foreach (var m in look.sharedMaterials) if (m != null && m.name.Contains("t_closed") && m.mainTexture != null) card = true;
                     if (!card) Fail($"{name}'s CLOSED sign has no picture");
+                    Solid(doors, walker, room, name);
                 }
             }
 
@@ -119,6 +120,51 @@ namespace Economy.EditorTools
             if (Turned(doors, walker, door, from, to, name)) Fail($"{name} can't be entered at 1 PM");
             doors.ShowDoors(door.position);
             if (room.shut != null && room.shut.activeSelf) Fail($"{name} still says CLOSED at 1 PM");
+        }
+
+        /// <summary>Leans on the shut door with a body of the player's size, straight on, at both jambs and at a slant (B1770): it
+        /// stays outside, the door stays shut, and nothing in the doorway can be seen past.</summary>
+        static void Solid(ClosedDoors doors, Transform walker, World.ShopRoom room, string name)
+        {
+            var door = room.transform;
+            if (room.door == null || room.door.GetComponent<Collider>() == null) { Fail($"{name} has no solid door"); return; }
+            Physics.SyncTransforms();
+            var body = walker.gameObject.AddComponent<CharacterController>();
+            try
+            {
+                body.radius = 0.34f;
+                body.height = 1.83f;
+                body.center = new Vector3(0f, 0.915f, 0f);
+                body.stepOffset = 0.35f;
+                body.skinWidth = 0.04f;
+                foreach (float x in new[] { 0f, -0.4f, 0.4f, -0.7f, 0.7f })
+                    foreach (float slant in new[] { 0f, -35f, 35f })
+                    {
+                        body.enabled = false;
+                        walker.position = door.TransformPoint(new Vector3(x, 0.3f, -0.6f));
+                        body.enabled = true;
+                        Physics.SyncTransforms();
+                        Vector3 toward = door.rotation * Quaternion.Euler(0f, 180f + slant, 0f) * Vector3.forward;
+                        for (int i = 0; i < 50; i++) body.Move(toward * 0.06f + Vector3.down * 0.05f);
+                        doors.ShowDoors(walker.position);
+                        float z = door.InverseTransformPoint(walker.position).z;
+                        if (!room.shut.activeInHierarchy || !room.door.activeInHierarchy) { Fail($"{name}: leaning on the shut door opens it or turns the sign back to OPEN"); return; }
+                        if (z < -1.15f) { Fail($"{name}: a body {(z < -1.65f ? "gets through" : "sinks into")} the shut door ({-z:F2} m in from the step, from {x:F1} m at {slant:F0} degrees)"); return; }
+                    }
+                foreach (float x in new[] { -0.74f, -0.4f, 0f, 0.4f, 0.74f })
+                    foreach (float y in new[] { 0.3f, 1.2f, 1.7f, 2.5f })
+                        if (!Physics.Raycast(door.TransformPoint(new Vector3(x, y, -1f)), -door.forward, 0.85f, ~0, QueryTriggerInteraction.Ignore))
+                        { Fail($"{name}: a gap in the shut doorway at {x:F1}, {y:F1}"); return; }
+                // still inside at closing time: the door lets them out and the sign says CLOSED all the same; outside, it shuts again
+                doors.ShowDoors(door.TransformPoint(new Vector3(0f, 0.2f, -4f)));
+                if (room.door.activeSelf) Fail($"{name}: someone still inside at closing time is shut in");
+                if (!room.shut.activeInHierarchy) Fail($"{name} says OPEN while someone is still inside after hours");
+                doors.ShowDoors(door.TransformPoint(new Vector3(0f, 0.2f, -1.5f)));
+                if (room.door.activeSelf) Fail($"{name}: the door shuts on someone in the doorway");
+                doors.ShowDoors(door.position);
+                if (!room.door.activeInHierarchy) Fail($"{name}: the door stays open behind the last one out");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(body); }
         }
 
         /// <summary>Walks in a straight line, in the place's own directions, half a meter at a time; true when set back outside by

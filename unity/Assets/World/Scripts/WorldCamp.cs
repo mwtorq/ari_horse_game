@@ -12,6 +12,7 @@ namespace World
     /// There is no camping in the city (user, Dec 24: "cannot camp in the city - need to stay at hotels/horse
     /// markets/etc.", B1060): there the evening button's place shows where to stay instead, and the lodgings
     /// (the Grand Hotel, the Crown Hotel and the City Horse Market's bunk room) put you up through WorldInn.
+    /// Nor in the streets of a town (B1771): the button came up on a shop's doorstep. Ride out a little way, past the houses.
     /// </summary>
     public class WorldCamp : MonoBehaviour
     {
@@ -23,7 +24,8 @@ namespace World
 
         Ranch.RanchPlayer player;
         WorldInn innList;
-        bool away, asking, sleeping, inCityHint;
+        bool away, asking, sleeping, inCityHint, inTown;
+        Vector3[] shops;
         int askedDay = -1;
         float nextScan, fade, noteUntil;
         string note = "";
@@ -41,7 +43,8 @@ namespace World
                 if (player == null) player = FindFirstObjectByType<Ranch.RanchPlayer>();
                 if (innList == null) innList = GetComponent<WorldInn>();
                 away = player != null && Away(Here());
-                inCityHint = player != null && InCity(Here()) && !NearInn(Here()) && !Indoors(Here());
+                inTown = player != null && InTown(Here());
+                inCityHint = player != null && (InCity(Here()) || inTown) && !NearInn(Here()) && !Indoors(Here());
                 // the tent comes down once you ride on
                 if (camp != null && player != null && (Here() - campAt).sqrMagnitude > 150f * 150f) { Destroy(camp); camp = null; }
             }
@@ -64,8 +67,25 @@ namespace World
         {
             if (new Vector2(p.x, p.z).magnitude < awayFromRanch) return false;
             if (WorldSea.InMerCity(p) || WorldSea.DepthAt(p) > 0.5f) return false;
-            if (InCity(p) || NearInn(p)) return false;
+            if (InCity(p) || InTown(p) || NearInn(p)) return false;
             return true;
+        }
+
+        /// <summary>In a town's streets: within 60 m of a shop's door.</summary>
+        bool InTown(Vector3 p)
+        {
+            if (shops == null)
+            {
+                var rooms = FindObjectsByType<ShopRoom>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                shops = new Vector3[rooms.Length];
+                for (int i = 0; i < rooms.Length; i++) shops[i] = rooms[i].transform.position;
+            }
+            foreach (var s in shops)
+            {
+                float dx = s.x - p.x, dz = s.z - p.z;
+                if (dx * dx + dz * dz < 60f * 60f) return true;
+            }
+            return false;
         }
 
         /// <summary>In a room: a roof overhead and something solid on at least three sides. The city's "find a hotel" line
@@ -127,8 +147,8 @@ namespace World
             }
             if (hint)
             {
-                // no tents in the city: the same place in the column says where a bed is instead (B1060)
-                const string where = "No camping in the city: find a hotel";
+                // no tents in the city: the same place in the column says where a bed is instead (B1060); in a town, to ride on
+                string where = inTown && !StillCityHint && !InCity(Here()) ? "No camping in town: ride out a way" : "No camping in the city: find a hotel";
                 var r = WorldPanels.EveningButton(1, where, textStyle);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
                 Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
