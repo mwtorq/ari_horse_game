@@ -816,7 +816,8 @@ They take the place of TestFlight, which Apple doesn't allow for testers under 1
   - Firebase then emails the project's owner the device ID, with no computer needed.
   - The owner adds the ID under Devices in the Apple developer account.
   - The device can install from the next build on.
-- **Firebase:** a project with an Apple app for `com.timberwilde.ahorsechapter`, App Distribution started, and a tester group with the alias `testers`.
+- **Firebase:** a project with an Apple app for `com.timberwilde.ahorsechapter`, App Distribution started, and at least one tester group; every group gets each build.
+  - An invite link from Firebase, as a QR code, lets a tester join from the iPhone or iPad itself.
   - A service account with the Firebase App Distribution Admin role, and its JSON key.
 - **Apple:** a team API key with the Admin role from App Store Connect.
 - **Repository secrets:** `APP_STORE_CONNECT_API_KEY` (the text of the `.p8` file), `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APPLE_TEAM_ID`, `FIREBASE_IOS_APP_ID` and `FIREBASE_SERVICE_ACCOUNT_JSON`.
@@ -1223,6 +1224,7 @@ Use those only for testing a branch.
 - **Trail care:** ride past wildflowers and "Let horse graze" lets your horse eat them.
   - At home, "Pack feed and water" on the three-dot list fills your bag with up to 4 scoops of grain, 8 hay flakes and 6 water jugs (twice what it takes to fill a horse from empty), and "Feed and water" feeds and waters your horse from the bag in the middle of a long ride.
 - **Tack per horse,** set in the tack room: saddle or bareback, and a running martingale that comes free with every saddle (on or off).
+  - The martingale lies snug along the chest and belly, and its neck strap sits at the base of the neck.
   - **Western:** a saddle with a horn and wide fenders on a striped woven blanket, with a plain brown bridle.
   - **English:** a small, close-contact saddle with a shallow seat, knee rolls and metal irons on a quilted, piped saddle pad, with a black bridle, a flash noseband and front boots.
   - The English girth lies snug around the belly behind the elbows and stays under the saddle flaps at every gait.
