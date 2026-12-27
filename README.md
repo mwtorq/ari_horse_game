@@ -1266,6 +1266,7 @@ Use those only for testing a branch.
   - The Pets row of the three-dot list opens the page of all your pets, where any of them can come along or go home.
 - **In the car and the truck (B1744):** pets that are out with you get in when you drive.
   - They sit beside you and behind you and look out of the windows, which turn clearer while they are in.
+  - The little ones take the seats and the big dogs sit behind them, never through a seat back.
   - In the truck, big dogs ride in the bed, and the empty horse trailer takes the ones that don't fit.
 - **In the saddle pouch (B1745):** a cat, or else your smallest dog, rides in a fleece-lined leather pouch strapped behind the saddle.
   - One cat comes out with you at a time.
