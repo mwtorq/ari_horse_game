@@ -6,7 +6,24 @@ on:
 permissions:
   contents: read
 jobs:
+  key:
+    name: Check the App Store Connect key
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: keycheck.py
+          sparse-checkout-cone-mode: false
+      - run: pip install -q pyjwt==2.10.1 cryptography
+      - run: python3 keycheck.py
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
   upload:
+    if: contains(github.event.head_commit.message, '[upload]')
     name: Upload build 3571 to TestFlight
     runs-on: macos-15
     timeout-minutes: 45
