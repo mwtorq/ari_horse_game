@@ -6,16 +6,18 @@ permissions:
   contents: read
 jobs:
   check:
-    name: Hand build 3578 to the testers
+    name: Tester page address for the QR code
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
         with:
-          sparse-checkout: handout.py
+          sparse-checkout: |
+            qrlink.py
+            qr-public.pem
           sparse-checkout-cone-mode: false
       - run: pip install -q google-auth requests
-      - run: python3 handout.py
+      - run: python3 qrlink.py
         env:
           FIREBASE_APP: ${{ secrets.FIREBASE_IOS_APP_ID }}
           FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
