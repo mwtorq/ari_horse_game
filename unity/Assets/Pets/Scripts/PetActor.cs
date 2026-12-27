@@ -196,8 +196,8 @@ namespace Pets
                 transform.rotation = Quaternion.Euler(0f, turn, 0f);
                 float left = flat;
                 for (int i = next; i + 1 < path.Count && left < 2f; i++) left += Vector3.Distance(path[i], path[i + 1]);
-                float cruise = trot && left > 1f ? motion.Moves.trotSpeed : motion.Moves.walkSpeed;
-                float goal = off > 70f ? 0.05f : off > 25f ? Mathf.Min(cruise, motion.Moves.walkSpeed * 0.7f) : cruise;
+                float cruise = trot && left > 1f ? motion.Moves.TrotPace : motion.Moves.WalkPace;
+                float goal = off > 70f ? 0.05f : off > 25f ? Mathf.Min(cruise, motion.Moves.WalkPace * 0.7f) : cruise;
                 speed = Mathf.MoveTowards(speed, goal, (goal < speed ? 5f : 2.2f) * dt);
                 // Straight for the point, so a sharp corner is turned on the spot and never cut through a table.
                 float step = Mathf.Min(flat, speed * dt);

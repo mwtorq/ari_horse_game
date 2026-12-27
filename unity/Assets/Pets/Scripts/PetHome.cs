@@ -70,8 +70,8 @@ namespace Pets
             pack.pages = home.pages;
         }
 
-        void OnEnable() { PetBook.Changed += Refill; RanchPlayer.ExtraOver += Over; }
-        void OnDisable() { PetBook.Changed -= Refill; RanchPlayer.ExtraOver -= Over; Clear(); }
+        void OnEnable() { PetBook.Changed += Refill; PetBook.Grown += Regrow; RanchPlayer.ExtraOver += Over; }
+        void OnDisable() { PetBook.Changed -= Refill; PetBook.Grown -= Regrow; RanchPlayer.ExtraOver -= Over; Clear(); }
 
         /// <summary>Someone left, went out with you or came back: the others stay where they are. One more pet than there are
         /// beds: everyone is made again. The lists keep the order of PetBook.Mine; a pet that is out has no body here.</summary>
@@ -94,6 +94,25 @@ namespace Pets
             }
         }
 
+        /// <summary>A grown pet needs its new body and a bigger bed: the house is furnished again at the next look.</summary>
+        void Regrow(List<PetInfo> up) { Clear(); }
+
+        int day;
+        float dayAt;
+
+        /// <summary>Once each game day, and a moment after the ranch is loaded (the clock reads its save first).</summary>
+        void NewDay()
+        {
+            if (dayAt == 0f) { dayAt = Time.time + 3f; return; }
+            if (Time.time < dayAt || PetBook.Today == day || !player.enabled || PetKennel.Busy) return;
+            dayAt = Time.time + 1f;
+            day = PetBook.Today;
+            var up = PetBook.GrowUp();
+            if (up.Count == 0) return;
+            var names = up.ConvertAll(p => p.name);
+            pages.Say($"{PetPack.Names(names)} {(up.Count == 1 ? "is" : "are")} all grown up!", 7f);
+        }
+
         void Clear()
         {
             if (root != null) Destroy(root.gameObject);
@@ -107,6 +126,7 @@ namespace Pets
         void Update()
         {
             if (player == null) return;
+            NewDay();
             if (Time.time >= nextLook)
             {
                 nextLook = Time.time + 0.3f;

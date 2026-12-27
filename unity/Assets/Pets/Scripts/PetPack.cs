@@ -49,7 +49,7 @@ namespace Pets
         AudioClip whistle;
         readonly List<(Renderer r, Material[] was)> cleared = new List<(Renderer, Material[])>();
 
-        void OnEnable() { PetBook.Changed += Match; RanchPlayer.ExtraOver += Over; }
+        void OnEnable() { PetBook.Changed += Match; PetBook.Grown += Regrow; RanchPlayer.ExtraOver += Over; }
 
         /// <summary>The ones that were out with you when the game was saved are beside you again (B1786).</summary>
         void Start()
@@ -62,6 +62,7 @@ namespace Pets
         void OnDisable()
         {
             PetBook.Changed -= Match;
+            PetBook.Grown -= Regrow;
             RanchPlayer.ExtraOver -= Over;
             foreach (var m in mates) if (m.pet != null) Destroy(m.pet.gameObject);
             mates.Clear();
@@ -88,6 +89,22 @@ namespace Pets
                 }
             foreach (var m in mates) if (!m.info.along || !PetBook.Mine.Contains(m.info)) m.leaving = true;
             Seats();
+        }
+
+        /// <summary>One that grew up while out with you gets its new body where it is (B1793). A dog that has outgrown the pouch runs.</summary>
+        void Regrow(List<PetInfo> up)
+        {
+            bool any = false;
+            foreach (var m in mates)
+            {
+                if (m.pet == null || !up.Contains(m.info)) continue;
+                any = true;
+                if (m == rider) { rider = null; DropPouch(); }
+                if (m.at == At.Ground) m.start = m.pet.transform.position;
+                Destroy(m.pet.gameObject);
+                m.pet = null; m.at = At.Away; m.arrive = true; m.waitTo = 0f;
+            }
+            if (any) Seats();
         }
 
         static (PetInfo info, Vector3 at, float yaw) from;
@@ -131,7 +148,7 @@ namespace Pets
         /// <summary>The button sends home only when everyone it is about is with you. One that has not caught up is called.</summary>
         bool Sends => Dogs(p => true) ? !Dogs(p => !p.along || !With(p)) : PetBook.Mine.Exists(p => p.along);
 
-        static string Names(List<string> names) => names.Count == 1 ? names[0] : string.Join(", ", names.GetRange(0, names.Count - 1)) + " and " + names[names.Count - 1];
+        internal static string Names(List<string> names) => names.Count == 1 ? names[0] : string.Join(", ", names.GetRange(0, names.Count - 1)) + " and " + names[names.Count - 1];
 
         /// <summary>The button beside the riding buttons. Sending home takes a second tap (B1786; user, Dec 27, 2026: "they
         /// headed home and I had to call them with me again"): the button is where Jump is on foot, so one stray tap did it.</summary>

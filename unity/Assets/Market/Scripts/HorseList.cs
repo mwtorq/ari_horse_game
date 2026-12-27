@@ -17,9 +17,12 @@ namespace Market
 
         static readonly string[] StatNames = { "Speed", "Jump", "Turn", "Obedience", "Calm", "Dressage" };
 
-        class Row { public RanchHorse horse; public string head, stats, tail, noSale; public int worth; }
+        class Row { public RanchHorse horse; public string head, stats, tail, noSale; public int worth; public float headH, statsH, tailH, h; }
 
         readonly List<Row> rows = new List<Row>();
+        readonly List<int> starts = new List<int>();  // the first row of each page: rows are as tall as their words (B1791)
+        /// <summary>The words drawn last, row by row, with the row they belong to: the CI's check of this page reads them.</summary>
+        public static readonly List<(Rect words, Rect row)> Drawn = new List<(Rect words, Rect row)>();
         int page;
         float listedAt = -10f, saidUntil;
         string said = "";
@@ -116,6 +119,12 @@ namespace Market
             if (IsOpen && Time.unscaledTime - listedAt > 2f) Refresh();
         }
 
+        static void Words(Rect at, string text, GUIStyle style, Rect row)
+        {
+            RanchHud.Label(at, text, style);
+            Drawn.Add((new Rect(at.x, at.y, at.width, style.CalcHeight(new GUIContent(text), at.width)), row));
+        }
+
         void OnGUI()
         {
             if (RanchMap.IsOpen) { IsOpen = false; return; }
@@ -148,30 +157,41 @@ namespace Market
             RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), "Your horses (" + rows.Count + ")", title);
             y += u * 2.2f;
 
-            // Each row is three lines on a wide screen; the words wrap on a narrow one, so rows are taller there.
+            // A row is at least this tall, for its picture and buttons, and grows when its words wrap (B1791).
             float sellW = RanchHud.Narrow ? Mathf.Max(u * 7f, p.width * 0.17f) : Mathf.Max(u * 11f, p.width * 0.24f);
             float rowH0 = u * (RanchHud.Narrow ? 7.6f : 4.7f);
             // A small picture of each horse at the start of its row (user, Dec 25, 2026, B1210: "on your horse
             // inventory, show a small picture"), made once and kept by Economy.Portraits.
             float pic = rowH0 - u * 0.5f;
             float inner = p.width - pad * 4f - sellW - pic, foot = u * (Time.time < saidUntil ? 5.6f : 3.4f);
-            float rowH = rowH0;
-            int perPage = Mathf.Max(1, Mathf.FloorToInt((p.yMax - foot - y) / rowH));
-            int pages = Mathf.Max(1, (rows.Count + perPage - 1) / perPage);
+            float room = p.yMax - foot - y, used = 0f;
+            starts.Clear();
+            starts.Add(0);
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var r = rows[i];
+                r.headH = label.CalcHeight(new GUIContent(r.head), inner);
+                r.statsH = small.CalcHeight(new GUIContent(r.stats), inner);
+                r.tailH = small.CalcHeight(new GUIContent(r.tail), inner);
+                r.h = Mathf.Max(rowH0, r.headH + r.statsH + r.tailH + u * 0.5f);
+                if (used > 0f && used + r.h > room) { starts.Add(i); used = 0f; }
+                used += r.h;
+            }
+            Drawn.Clear();
+            int pages = starts.Count;
             page = Mathf.Clamp(page, 0, pages - 1);
-            if (rows.Count == 0) RanchHud.Label(new Rect(p.x + pad, y, inner, rowH), "You have no horses yet.", label);
-            for (int i = page * perPage; i < rows.Count && i < (page + 1) * perPage; i++)
+            if (rows.Count == 0) RanchHud.Label(new Rect(p.x + pad, y, inner, rowH0), "You have no horses yet.", label);
+            for (int i = starts[page]; i < (page + 1 < pages ? starts[page + 1] : rows.Count); i++)
             {
                 var r = rows[i];
                 Economy.Portraits.Draw(new Rect(p.x + pad, y, pic, pic), r.horse != null ? Economy.Portraits.For(r.horse) : null);
                 float tx = p.x + pad * 2f + pic;
-                float headH = label.CalcHeight(new GUIContent(r.head), inner);
-                RanchHud.Label(new Rect(tx, y, inner, headH), r.head, label);
-                float statsH = small.CalcHeight(new GUIContent(r.stats), inner);
-                RanchHud.Label(new Rect(tx, y + headH, inner, statsH), r.stats, small);
-                RanchHud.Label(new Rect(tx, y + headH + statsH, inner, Mathf.Max(u * 1.3f, rowH - headH - statsH - u * 0.3f)), r.tail, small);
+                var row = new Rect(p.x, y, p.width, r.h);
+                Words(new Rect(tx, y, inner, r.headH), r.head, label, row);
+                Words(new Rect(tx, y + r.headH, inner, r.statsH), r.stats, small, row);
+                Words(new Rect(tx, y + r.headH + r.statsH, inner, r.tailH), r.tail, small, row);
                 // Sell (B492): one press asks, the second sells. A horse that can't be sold says why.
-                float bx = p.xMax - pad - sellW, sh = Mathf.Min(u * 2.2f, rowH * 0.42f);
+                float bx = p.xMax - pad - sellW, sh = Mathf.Min(u * 2.2f, rowH0 * 0.42f);
                 float low = y + sh + u * 0.25f;
                 // Rename (B1774): beside Family, or under it on an upright phone, with Sell below.
                 float half = (sellW - u * 0.3f) / 2f;
@@ -206,7 +226,7 @@ namespace Market
                     if (RanchHud.Button(new Rect(bx, low, sellW, sh), "Keep", button)) confirm = null;
                 }
                 else if (RanchHud.Button(new Rect(bx, low, sellW, sh), "Sell", button)) confirm = r.horse;
-                y += rowH;
+                y += r.h;
                 GUI.color = new Color(1f, 1f, 1f, 0.18f);
                 Ranch.RanchHud.Shape(new Rect(p.x + pad, y - u * 0.25f, p.width - pad * 2f, 1f), Texture2D.whiteTexture);
                 GUI.color = Color.white;

@@ -1291,6 +1291,7 @@ Use those only for testing a branch.
   - Cats are black, tabby, calico, Siamese, British Shorthair, Russian Blue and white.
   - Every one comes as a puppy or kitten, or grown up.
   - Walk up to a pet in its room to meet it, or pick any breed, color and age in the adoption book at the front desk.
+  - The book's pictures show each animal level and standing straight.
   - The center has new animals every game day.
 - **Get to know your pet first (B1742):** the Adopt button takes you to the play kennel, where the animal is waiting.
   - A dog chases the ball you throw, carries it back and drops it at your feet, and shakes and chews a squeaky bone.
@@ -1304,6 +1305,8 @@ Use those only for testing a branch.
 - **At home (B1718):** your pets live in the ranch house with you.
   - Each has its own bed, and they share the bowls in the kitchen.
   - They walk about both floors, nap, eat, sleep through the night and come to greet you.
+  - Cats and kittens step along briskly.
+  - A puppy or kitten grows up 5 game days after it comes home, keeps its coat, name and bond, and its page counts the days.
   - A pet keeps the coat you chose wherever it goes with you.
   - Pet them, rename them or tap Come along to take one out, and the bond grows with every pat.
   - The Pets row of the three-dot list opens the page of all your pets, where any of them can come along or go home.
@@ -1821,6 +1824,7 @@ Use those only for testing a branch.
 - **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.
   - The coins, gems and level at the top of the screen hide behind an open panel too, and the build fails if any screen draws over another screen's panel (B1519).
   - That holds for the Horses list, Training and the world map too, and the Menu button hides with the rest (B1441).
+  - Each horse in the Horses list and on its family page gets as much room as its words need, so a long name never pushes words onto the next horse (B1791).
   - The Tasks list scrolls above its Close button, so Close never covers its last lines (B1442).
   - The Memory page has a solid backdrop, readable words and full-size leather buttons on every phone, and names the system it runs on (B1448).
   - Every centered panel stays inside the area clear of the notch and of Android's system bar, so its Close never sits under the Back, Home and Recents buttons (B1459).
