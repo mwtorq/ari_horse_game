@@ -20,9 +20,12 @@ namespace Ranch.EditorTools
                 ti.ReadTextureSettings(s);
                 s.textureShape = TextureImporterShape.TextureCube;
                 s.generateCubemap = TextureImporterGenerateCubemap.AutoCubemap;
-                s.cubemapConvolution = TextureImporterCubemapConvolution.None;
+                // The sky that surfaces mirror is blurred to suit how rough each one is. Unblurred, shirts and coats
+                // showed sharp white spots of sky, as if wet (B1757).
+                bool mirrored = file.EndsWith("_reflect");
+                s.cubemapConvolution = mirrored ? TextureImporterCubemapConvolution.Specular : TextureImporterCubemapConvolution.None;
                 ti.SetTextureSettings(s);
-                ti.maxTextureSize = 2048;
+                ti.maxTextureSize = mirrored ? 512 : 2048;
                 ti.mipmapEnabled = true;
                 return;
             }

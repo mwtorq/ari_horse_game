@@ -131,9 +131,9 @@ def mat(name, **kw):
     M[name] = spec
 
 
-mat("horse_coat", base="Textures/horse_coat_diff.jpg", normal="Textures/horse_coat_nor.jpg", smoothness=0.32)
-mat("horse_hair", base="Textures/horse_hair_diff.jpg", normal="Textures/horse_hair_nor.jpg", smoothness=0.25, cull="off")
-mat("horse_tack", base="Textures/horse_tack_diff.jpg", normal="Textures/horse_tack_nor.jpg", smoothness=0.3)
+mat("horse_coat", base="Textures/horse_coat_diff.jpg", normal="Textures/horse_coat_nor.jpg", smoothness=0.18)
+mat("horse_hair", base="Textures/horse_hair_diff.jpg", normal="Textures/horse_hair_nor.jpg", smoothness=0.12, cull="off")
+mat("horse_tack", base="Textures/horse_tack_diff.jpg", normal="Textures/horse_tack_nor.jpg", smoothness=0.24)
 mat("horse_shoe", base="Textures/horse_shoe_diff.jpg", smoothness=0.45, metallic=0.6)
 mat("horse_eye", color=[0.022, 0.013, 0.008], smoothness=0.75)
 mj["materials"] = list(M.values())

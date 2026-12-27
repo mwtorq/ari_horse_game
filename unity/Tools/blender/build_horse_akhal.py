@@ -227,9 +227,9 @@ def mat(name, **kw):
 
 # The download's normal map carves every rib and muscle; at full strength with a glossy coat the horse
 # read as starved. Half strength and a duller coat keep the shape without the gaunt look.
-mat("akhal_coat", base="Textures/akhal_coat_diff.jpg", normal="Textures/akhal_coat_nor.jpg", smoothness=0.26, normalScale=0.5)
+mat("akhal_coat", base="Textures/akhal_coat_diff.jpg", normal="Textures/akhal_coat_nor.jpg", smoothness=0.18, normalScale=0.5)
 mat("akhal_eye", base="Textures/akhal_eye_diff.jpg", smoothness=0.9)
-mat("akhal_hair", base="Textures/akhal_hair_atlas.png", smoothness=0.3, cull="off", alphaClip=0.4)
+mat("akhal_hair", base="Textures/akhal_hair_atlas.png", smoothness=0.12, cull="off", alphaClip=0.4)
 mat("akhal_mouth", base="Textures/akhal_mouth_diff.jpg", smoothness=0.5)
 mj["materials"] = list(M.values())
 json.dump(mj, open(mj_path, "w"), indent=1)

@@ -749,7 +749,10 @@ namespace Ranch.EditorTools
             if (cube)
             {
                 RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
-                RenderSettings.customReflectionTexture = cube;
+                // What surfaces mirror: the same sky without its sun, which the Sun light already gives them (B1757).
+                var mirrored = AssetDatabase.LoadAssetAtPath<Cubemap>(Art + "/Sky/sky_farm_reflect.hdr");
+                if (!mirrored) Debug.LogWarning("[Ranch] mirrored sky failed to import");
+                RenderSettings.customReflectionTexture = mirrored ? mirrored : cube;
                 RenderSettings.reflectionIntensity = 0.55f;
             }
             RenderSettings.fog = true;

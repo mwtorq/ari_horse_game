@@ -42,6 +42,7 @@ python3 Tools/blender/preview.py -- Assets/Ranch/Art Assets/Ranch/Data /tmp/prev
 ```
 
 `prep_sky.py` made `Sky/sky_farm_2k.hdr` from the Poly Haven HDRI and only needs re-running if the sky changes.
+`prep_reflection.py` then makes `Sky/sky_farm_reflect.hdr`, the same sky without its bright sun, which surfaces mirror.
 
 The preview is a composition and color check, not a Unity screenshot. Label it that way wherever it is shown.
 
