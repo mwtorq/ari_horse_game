@@ -1155,7 +1155,7 @@ namespace Ranch
             return h != null && h.Needs != null && (h.Needs.hunger < 0.4f || h.Needs.thirst < 0.4f || h.Needs.coat < 0.25f);
         }
 
-        void DrawNeeds(RanchHorse h, bool brief = false)
+        void DrawNeeds(RanchHorse h, bool brief = false, float footer = 0f)
         {
             if (white == null) white = Texture2D.whiteTexture;
             if (h == null || h.Needs == null) return;
@@ -1167,7 +1167,7 @@ namespace Ranch
             float x = NeedsX(u), y = NeedsY(u), w = NeedsWidth(u, two);
             int rowsShown = brief ? 3 : !h.Tamed ? 1 : (5 + extraNames.Count + 1) / 2;
             GUI.color = new Color(0f, 0f, 0f, 0.38f);
-            float panelHeight = u * (brief ? 5.4f : h.Tamed ? 2.05f + 1.25f * rowsShown : 5.6f);
+            float panelHeight = u * (brief ? 5.4f : h.Tamed ? 2.05f + 1.25f * rowsShown : 5.6f) + footer;
             RanchHud.HorsePanelBottom = y - u * 0.4f + panelHeight;
             Ranch.RanchHud.Shape(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, panelHeight), white);
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
@@ -1261,13 +1261,12 @@ namespace Ranch
             HorseChapter.UiLook.HudSpace.Hold = true;
             try
             {
-                DrawNeeds(shownHorse, false);
                 // A Hide button on the panel itself ("When showing horse stats, button to hide stats should be
-                // visible", user, Dec 22, 2026; B535), under its bottom right corner.
+                // visible", user, Dec 22, 2026; B535), in the panel's own bottom right corner (B1764).
                 float bu = NeedsUnit, bw = NeedsWidth(bu, shownHorse.Tamed);
                 float bh = Mathf.Max(36f, bu * 1.6f);
-                statsHideRect = new Rect(NeedsX(bu) + bw - bh * 2.6f + bu * 0.5f, RanchHud.HorsePanelBottom + bu * 0.25f, bh * 2.6f, bh);
-                RanchHud.HorsePanelBottom = statsHideRect.yMax;         // status lines start below the button
+                DrawNeeds(shownHorse, false, bh + bu * 0.1f);
+                statsHideRect = new Rect(NeedsX(bu) + bw + bu * 0.3f - bh * 2.6f, RanchHud.HorsePanelBottom - bh - bu * 0.2f, bh * 2.6f, bh);
                 if (Ranch.RanchHud.Button(statsHideRect, "Hide", buttonStyle)) statsOpen = false;
             }
             finally { HorseChapter.UiLook.HudSpace.Hold = held; }

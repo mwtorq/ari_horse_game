@@ -232,6 +232,9 @@ namespace Ranch.EditorTools
             var soft = Opening.EditorTools.OpeningImportRules.BlurFailures();
             if (soft.Count > 0)
                 throw new Exception($"[Opening] {soft.Count} texture(s) would blur: " + string.Join("; ", soft));
+            // Nothing of the ranch's is left without its material (B1763: the neighbors' farmhouses had flat brown rooms).
+            if (RanchSceneBuilder.Unpainted.Count > 0)
+                throw new Exception($"[Ranch] {RanchSceneBuilder.Unpainted.Count} part(s) without a material: " + string.Join("; ", RanchSceneBuilder.Unpainted));
             // Never hand over a game without its world (B1676).
             if (World.EditorTools.WorldBuilder.BuildFailure != null)
                 throw new Exception("[World] the world was not built: " + World.EditorTools.WorldBuilder.BuildFailure);
