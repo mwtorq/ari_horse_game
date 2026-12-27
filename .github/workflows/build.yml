@@ -19,6 +19,8 @@ name: A Horse Chapter build
 # per-branch queue: the run in flight always finishes and only the newest waiting push builds.
 # Secrets: UNITY_LICENSE (.ulf contents), UNITY_EMAIL, UNITY_PASSWORD; optional ANDROID_KEYSTORE_BASE64,
 # ANDROID_KEYSTORE_PASS, ANDROID_KEYALIAS_NAME, ANDROID_KEYALIAS_PASS (see the Android "Signing key" step).
+# Optional, for TestFlight (B1787): APP_STORE_CONNECT_API_KEY, APP_STORE_CONNECT_API_KEY_ID,
+# APP_STORE_CONNECT_ISSUER_ID, APPLE_TEAM_ID.
 on:
   push:
   pull_request:
@@ -706,6 +708,71 @@ jobs:
             gh release create "$tag" --prerelease --title "$title" --notes "$notes"
           fi
           gh release upload "$tag" AHorseChapter-dev-unsigned.ipa --clobber
+
+      # TestFlight (B1787): the same archive, signed by Apple and uploaded to App Store Connect, where the
+      # internal tester group gets it. Runs after the SideStore IPA is published, only for builds of `ongoing`,
+      # and never fails the build. Does nothing until all four secrets exist. Setup steps: README, "TestFlight".
+      - name: TestFlight - check setup
+        id: testflight
+        if: github.ref == 'refs/heads/ongoing'
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          missing=""
+          [ -n "$ASC_KEY" ] || missing="$missing APP_STORE_CONNECT_API_KEY"
+          [ -n "$ASC_KEY_ID" ] || missing="$missing APP_STORE_CONNECT_API_KEY_ID"
+          [ -n "$ASC_ISSUER_ID" ] || missing="$missing APP_STORE_CONNECT_ISSUER_ID"
+          [ -n "$TEAM_ID" ] || missing="$missing APPLE_TEAM_ID"
+          if [ -n "$missing" ]; then
+            echo "TestFlight is not set up yet, so this build is SideStore only. Missing secrets:$missing" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: TestFlight - sign and upload
+        id: testflight_upload
+        if: steps.testflight.outputs.ready == 'true'
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          KEY="$RUNNER_TEMP/asc-key.p8"
+          trap 'rm -f "$KEY"' EXIT
+          (umask 077 && printf '%s\n' "$ASC_KEY" > "$KEY")
+          # The game has no encryption of its own. Saying so here saves answering Apple's export question by hand
+          # for every build. The SideStore IPA is already packaged, so this changes only the TestFlight copy.
+          APP="$(find "$RUNNER_TEMP/ranch.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)"
+          plutil -replace ITSAppUsesNonExemptEncryption -bool NO "$APP/Info.plist"
+          OPTIONS="$RUNNER_TEMP/export-options.plist"
+          plutil -create xml1 "$OPTIONS"
+          plutil -insert method -string app-store-connect "$OPTIONS"
+          plutil -insert destination -string upload "$OPTIONS"
+          plutil -insert signingStyle -string automatic "$OPTIONS"
+          plutil -insert teamID -string "$TEAM_ID" "$OPTIONS"
+          # Keep our own build number, the one the game shows.
+          plutil -insert manageAppVersionAndBuildNumber -bool NO "$OPTIONS"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/ranch.xcarchive" \
+            -exportPath "$RUNNER_TEMP/testflight" \
+            -exportOptionsPlist "$OPTIONS" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Uploaded build $GITHUB_RUN_NUMBER to App Store Connect; Apple processes it before TestFlight shows it." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: TestFlight - report a problem
+        if: steps.testflight.outputs.ready == 'true' && steps.testflight_upload.outcome != 'success'
+        run: |
+          echo "::warning title=TestFlight::Build $GITHUB_RUN_NUMBER did not reach TestFlight; the SideStore IPA is not affected. See the TestFlight steps of this job."
 
   apk:
     name: Android APK (Linux)
