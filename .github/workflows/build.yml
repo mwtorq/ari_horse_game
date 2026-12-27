@@ -546,7 +546,7 @@ jobs:
     name: iOS IPA (macOS)
     needs: [plan, export]
     if: needs.plan.outputs.ipa == 'true' && needs.export.result == 'success'
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 60
     # One IPA run at a time per branch (CLAUDE.md).
     concurrency:
@@ -556,14 +556,14 @@ jobs:
       contents: write   # only for the unity-dev-latest prerelease below
       pull-requests: read   # the "notify testers" label
     steps:
-      - name: Use Xcode 26
+      - name: Use Xcode 27
         run: |
           XCODE_APP=""
-          for c in /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app /Applications/Xcode_26.1.1.app /Applications/Xcode_26.0.1.app; do
+          for c in /Applications/Xcode_27.1.app /Applications/Xcode_27.2.app; do
             if [ -d "$c" ]; then XCODE_APP="$c"; break; fi
           done
           if [ -z "$XCODE_APP" ]; then
-            echo "Xcode 26 is not installed on this runner." >&2
+            echo "Xcode 27 is not installed on this runner." >&2
             ls /Applications | grep -i xcode || true
             exit 1
           fi
