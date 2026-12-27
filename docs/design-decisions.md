@@ -1257,6 +1257,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 12:25 PM (B1787):** iPhone and iPad testers get the game through Google Firebase, not TestFlight, because some testers are under 13 ("testflight will not work due to beta testers under age of 13") and "connecting to a computer won't be an option for collecting device ID";
   picked on a decision card over our own private page;
   SideStore stays, and TestFlight is turned off.
+- **Dec 27, 12:57 PM (B1787):** "I need you to generate that QR code": testers join on the iPhone or iPad by scanning a QR code of a Firebase invite link; it is shared privately, never on GitHub, and every tester group gets each `ongoing` build.
 
 ## 22. Assets, licenses and secrets
 
