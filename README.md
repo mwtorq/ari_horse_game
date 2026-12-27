@@ -1553,6 +1553,7 @@ Use those only for testing a branch.
   - You can sit at a desk with the code and the ranch on its screens and the first pencil map beside the keyboard.
   - A PC, a tablet and two phones show the game, and a rack of samples shows the coats and grounds up close.
   - Near a panel, the Read button opens it over the whole screen, so its words are easy to read on a phone.
+  - Close, under or beside the picture, takes you back to the room.
 - A **large world** (about 5.6 miles across, about 31 square miles) around the ranch, laid out from the user's map, built from terrain tiles about 2,000 ft across.
   - See [`docs/world-map-guide.md`](docs/world-map-guide.md).
 - **Wild Oaks**, an American country town close to the ranch, without walls, laid out on streets: Main Street and a cross street run straight on from the four roads and meet at a round cobbled town square with the fountain and a brick clock tower.

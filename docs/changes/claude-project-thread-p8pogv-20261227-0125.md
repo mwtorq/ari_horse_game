@@ -1,0 +1,2 @@
+## backlog: Open
+| B1752 | Observation Tower exhibit: the Read panel can't be closed | built, awaiting your check (City towers and far view thread) | User → coordinator | 2026-12-26 | User, 7:22 PM CST: "When reading an exhibit on the observation tower exhibit floor, you can't close the read dialog". Seen in the Android download of build 3541. Close stood outside the picture, which counted as the open panel, so it was hidden with the rest of the screen. The whole page is the panel now. | B1717 |
