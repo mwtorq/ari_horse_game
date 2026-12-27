@@ -8,6 +8,7 @@ namespace Pets
     /// like it is near, and let go again by Tidy.</summary>
     public static class PetMaker
     {
+        static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
         static Material look;
         static readonly Dictionary<string, Material> coats = new Dictionary<string, Material>();
         static int alive;
@@ -30,7 +31,10 @@ namespace Pets
             if (coats.TryGetValue(picture, out var m) && m != null) return m;
             var t = Resources.Load<Texture2D>(picture);
             if (t == null) Debug.LogWarning("[Pets] no picture " + picture);
-            m = new Material(Look()) { name = picture, mainTexture = t };
+            // By name, not through mainTexture (B1769): the graphics style puts its own shader on PetLook, and that one has
+            // no main texture, so every coat made after the first look round had no picture and the pet was one flat color.
+            m = new Material(Look()) { name = picture };
+            m.SetTexture(BaseMap, t);
             coats[picture] = m;
             return m;
         }
@@ -81,7 +85,7 @@ namespace Pets
             foreach (var m in coats.Values)
             {
                 if (m == null) continue;
-                var t = m.mainTexture;
+                var t = m.GetTexture(BaseMap);
                 if (Application.isPlaying) UnityEngine.Object.Destroy(m); else UnityEngine.Object.DestroyImmediate(m);
                 if (t != null && Application.isPlaying) Resources.UnloadAsset(t);
             }

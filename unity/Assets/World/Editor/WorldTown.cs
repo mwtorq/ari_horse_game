@@ -656,7 +656,7 @@ namespace World.EditorTools
                     string model = s.name == "City Horse Market" ? "Shop_Horse" : "Shop_" + s.name.Split('\'')[0];
                     if (ShopWidth.TryGetValue(model, out float wide)) size.width = wide;
                     if (ShopDepth.TryGetValue(model, out float deep)) size.depth = deep;
-                    size.shut = ShutDoor(d, shutDoors);
+                    size.shut = ShutDoor(d, shutDoors, out size.door);
                 }
             }
 

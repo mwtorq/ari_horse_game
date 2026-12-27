@@ -9,7 +9,10 @@ namespace World
     {
         public float width = 7.4f, depth = 11.5f;
 
-        /// <summary>The shut door and the CLOSED sign over the OPEN one (B1749): on while the shop is closed.</summary>
+        /// <summary>The CLOSED sign over the OPEN one (B1749), with the shut door under it: on while the shop is closed.</summary>
         public GameObject shut;
+
+        /// <summary>The shut door itself, solid (B1770): it steps aside only for someone still inside, and the sign never does.</summary>
+        public GameObject door;
     }
 }

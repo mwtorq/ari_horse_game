@@ -1277,6 +1277,7 @@ Use those only for testing a branch.
 - **At home (B1718):** your pets live in the ranch house with you.
   - Each has its own bed, and they share the bowls in the kitchen.
   - They walk about both floors, nap, eat, sleep through the night and come to greet you.
+  - A pet keeps the coat you chose wherever it goes with you.
   - Pet them, rename them or tap Come along to take one out, and the bond grows with every pat.
   - The Pets row of the three-dot list opens the page of all your pets, where any of them can come along or go home.
 - **In the car and the truck (B1744):** pets that are out with you get in when you drive.
@@ -1342,6 +1343,7 @@ Use those only for testing a branch.
   - Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   - A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
   - After hours a shop's doors are shut, the OPEN sign by the door says CLOSED, and there is no Shop button.
+  - A shut door is solid, so you can't lean into it or see past it, and the sign follows the hours wherever you stand.
   - Every build visits each shop and landmark at 3 AM and at 1 PM and fails if one lets you in while it is closed, still says OPEN, or keeps you out by day.
   - The City Horse Market keeps 8 AM to 8 PM: its shop by the gate, sale hall, barns and farrier's shed shut at night, while its bunkhouse still takes guests, and Rosa's and Juan's barns close at 8 PM too.
   - The same goes for the city's landmarks with opening hours, among them the museum, cinema, mall, bank, Pet Adoption Center, Market Hall (7 AM to 8 PM), Lantern District shops (10 AM to 10 PM) and Carousel (10 AM to 8 PM), and for Ridge Vineyard's farm shop, winery and cellar.
@@ -1694,6 +1696,7 @@ Use those only for testing a branch.
   - in the city the same place says "No camping in the city: find a hotel").
   - Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of smooth, rounded fieldstones with unbroken rock grain around charred round logs whose burned ends glow like charcoal, on a bed of dark coals that glow orange only in their cracks and a few hot lumps, and a few soft-edged glowing flames, red-orange and see-through at the edges around a yellow core, the middle one nearly half a meter tall over the logs, each orange tongue around a yellow core and a white-hot heart, each one stretching and leaning on its own like a real fire, with bright sparks flying up and a thin, see-through trail of blue-gray smoke that leans with the air, curls, swells and fades as it rises, and the fire you pitch throws a warm, flickering light.
   - There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
+  - There is no camping in a town's streets either: ride out a little way, past the last shop.
   - That line shows only outdoors, never while you are inside one of the city's buildings.
   - At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.
@@ -1764,6 +1767,7 @@ Use those only for testing a branch.
   - Xbox and PlayStation gamepads work for everything: the sticks move and look around, the buttons follow the caps on screen, and on a page the left stick moves the pointer.
   - Settings, on the title screen and the three-dot list, has full screen or a window, the picture size, four steps of detail, the frame limit, look speed and direction, and the whole list of keys.
   - People and horses have soft, matte light on a PC, without the hard glints that a large screen shows (B1757).
+  - Their shading follows the real light there, with cloth folds, denim weave and muscle in full relief, and Medium detail smooths edges as finely as High (B1757).
   - Medium detail is the iPhone's picture; High and Ultra draw every pixel of the screen, with sharper and farther shadows and more detail at a distance.
   - *(New: it has been started in a Windows emulator, and still awaits its first check on a real PC.)*
 - **Game font (B700):** every label, menu, button and phone screen, and the lettering on shop, road and street signs, barn signs, the farm stand, notice posters and the town clock, uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters.
