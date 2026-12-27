@@ -498,6 +498,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Rule in CLAUDE.md, backed by a build check.
 - **Dec 26, 10:49 PM:** "Put horse names on stable stalls": each stall shows the name of the horse that lives in it (B1759).
   Thread's picks: a brass plate on the fixed boards beside the gate, so it can be read with the gate open; a young foal's name goes under its mother's; an empty stall shows its number.
+- **Dec 27, 1:32 PM:** "when you let out horses, they should not be able to come back into barn on their own": every horse you let out stays out of the barn until it is brought back in (B1211); this replaces the evening walk to the stall (B411) for horses outside the barn.
+  Bedtime still stables every horse (B1217).
 
 ## 7. Horses: models, breeds and looks
 
