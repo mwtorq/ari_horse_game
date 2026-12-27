@@ -207,6 +207,8 @@ namespace World.EditorTools
             Reopen();
             TryShot(() => TowerShots(shots));
             Reopen();
+            TryShot(() => FarPlaceShots(shots));
+            Reopen();
             TryShot(() => ExhibitShots(shots));
         }
 
