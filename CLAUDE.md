@@ -53,7 +53,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   The Swift app on `main` still uses the old `com.timberwilde.horse_game`.
 - **SideStore unsigned IPA only** for packaging runs.
   Don't run the App Store job unless asked.
-  The one addition (user, Dec 27, 2026, B1787: "add Firebase for iOS distribution"): builds of `ongoing` also send a signed copy to Firebase App Distribution once its secrets exist; SideStore stays, and a Firebase problem never fails the build.
+  The one addition (user, Dec 27, 2026, B1787: "yes, testflight", chosen over Firebase): builds of `ongoing` also upload a signed copy to TestFlight once its secrets exist; SideStore stays, and a TestFlight problem never fails the build.
 - **iOS and Android stay identical** (user rule, Dec 23, 2026, B660, B661: "an exact representation of the iOS version - 100% parity going forward").
   Every feature, fix, look and save ships on both from the same Unity project in `unity/`, in the same PR:
   - Never add a feature to one platform only, and never keep a second copy of the game code.

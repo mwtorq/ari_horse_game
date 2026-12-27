@@ -19,8 +19,8 @@ name: A Horse Chapter build
 # per-branch queue: the run in flight always finishes and only the newest waiting push builds.
 # Secrets: UNITY_LICENSE (.ulf contents), UNITY_EMAIL, UNITY_PASSWORD; optional ANDROID_KEYSTORE_BASE64,
 # ANDROID_KEYSTORE_PASS, ANDROID_KEYALIAS_NAME, ANDROID_KEYALIAS_PASS (see the Android "Signing key" step).
-# Optional, for Firebase installs on iPhone and iPad (B1787): APP_STORE_CONNECT_API_KEY, APP_STORE_CONNECT_API_KEY_ID,
-# APP_STORE_CONNECT_ISSUER_ID, APPLE_TEAM_ID, FIREBASE_IOS_APP_ID, FIREBASE_SERVICE_ACCOUNT_JSON.
+# Optional, for TestFlight (B1787): APP_STORE_CONNECT_API_KEY, APP_STORE_CONNECT_API_KEY_ID,
+# APP_STORE_CONNECT_ISSUER_ID, APPLE_TEAM_ID.
 on:
   push:
   pull_request:
@@ -709,40 +709,35 @@ jobs:
           fi
           gh release upload "$tag" AHorseChapter-dev-unsigned.ipa --clobber
 
-      # Firebase App Distribution (B1787): the same archive, signed for the registered iPhones and iPads (ad hoc)
-      # and sent to the Firebase group "testers". Runs after the SideStore IPA is published, only for builds of
-      # `ongoing`, and never fails the build. Does nothing until all six secrets exist. Setup steps: README,
-      # "Firebase installs". The app itself carries no Firebase code.
-      - name: Firebase - check setup
-        id: firebase
+      # TestFlight (B1787): the same archive, signed by Apple and uploaded to App Store Connect, where the
+      # internal tester group gets it. Runs after the SideStore IPA is published, only for builds of `ongoing`,
+      # and never fails the build. Does nothing until all four secrets exist. Setup steps: README, "TestFlight".
+      - name: TestFlight - check setup
+        id: testflight
         if: github.ref == 'refs/heads/ongoing'
         env:
           ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          FIREBASE_APP: ${{ secrets.FIREBASE_IOS_APP_ID }}
-          FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: |
           missing=""
           [ -n "$ASC_KEY" ] || missing="$missing APP_STORE_CONNECT_API_KEY"
           [ -n "$ASC_KEY_ID" ] || missing="$missing APP_STORE_CONNECT_API_KEY_ID"
           [ -n "$ASC_ISSUER_ID" ] || missing="$missing APP_STORE_CONNECT_ISSUER_ID"
           [ -n "$TEAM_ID" ] || missing="$missing APPLE_TEAM_ID"
-          [ -n "$FIREBASE_APP" ] || missing="$missing FIREBASE_IOS_APP_ID"
-          [ -n "$FIREBASE_KEY" ] || missing="$missing FIREBASE_SERVICE_ACCOUNT_JSON"
           if [ -n "$missing" ]; then
-            echo "Firebase is not set up yet, so this build is SideStore only. Missing secrets:$missing" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "TestFlight is not set up yet, so this build is SideStore only. Missing secrets:$missing" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Firebase - sign the IPA for registered devices
-        id: firebase_sign
-        if: steps.firebase.outputs.ready == 'true'
+      - name: TestFlight - sign and upload
+        id: testflight_upload
+        if: steps.testflight.outputs.ready == 'true'
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 25
         env:
           ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
@@ -752,56 +747,32 @@ jobs:
           KEY="$RUNNER_TEMP/asc-key.p8"
           trap 'rm -f "$KEY"' EXIT
           (umask 077 && printf '%s\n' "$ASC_KEY" > "$KEY")
+          # The game has no encryption of its own. Saying so here saves answering Apple's export question by hand
+          # for every build. The SideStore IPA is already packaged, so this changes only the TestFlight copy.
+          APP="$(find "$RUNNER_TEMP/ranch.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)"
+          plutil -replace ITSAppUsesNonExemptEncryption -bool NO "$APP/Info.plist"
           OPTIONS="$RUNNER_TEMP/export-options.plist"
           plutil -create xml1 "$OPTIONS"
-          plutil -insert method -string release-testing "$OPTIONS"
-          plutil -insert destination -string export "$OPTIONS"
+          plutil -insert method -string app-store-connect "$OPTIONS"
+          plutil -insert destination -string upload "$OPTIONS"
           plutil -insert signingStyle -string automatic "$OPTIONS"
           plutil -insert teamID -string "$TEAM_ID" "$OPTIONS"
-          # Apple makes the certificate and the ad hoc profile with every device registered at that moment.
+          # Keep our own build number, the one the game shows.
+          plutil -insert manageAppVersionAndBuildNumber -bool NO "$OPTIONS"
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/ranch.xcarchive" \
-            -exportPath "$RUNNER_TEMP/firebase" \
+            -exportPath "$RUNNER_TEMP/testflight" \
             -exportOptionsPlist "$OPTIONS" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$KEY" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-          SIGNED="$(find "$RUNNER_TEMP/firebase" -maxdepth 1 -name '*.ipa' | head -1)"
-          if [ -z "$SIGNED" ]; then echo "The export made no IPA" >&2; exit 1; fi
-          echo "SIGNED_IPA=$SIGNED" >> "$GITHUB_ENV"
+          echo "Uploaded build $GITHUB_RUN_NUMBER to App Store Connect; Apple processes it before TestFlight shows it." | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/setup-node@v6
-        if: steps.firebase_sign.outcome == 'success'
-        continue-on-error: true
-        with:
-          node-version: 24
-
-      - name: Firebase - send to testers
-        id: firebase_send
-        if: steps.firebase_sign.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 15
-        env:
-          FIREBASE_APP: ${{ secrets.FIREBASE_IOS_APP_ID }}
-          FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+      - name: TestFlight - report a problem
+        if: steps.testflight.outputs.ready == 'true' && steps.testflight_upload.outcome != 'success'
         run: |
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-key.json"
-          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
-          (umask 077 && printf '%s' "$FIREBASE_KEY" > "$GOOGLE_APPLICATION_CREDENTIALS")
-          NOTES="$RUNNER_TEMP/firebase-notes.txt"
-          {
-            echo "Build $GITHUB_RUN_NUMBER (run $GITHUB_RUN_ID)"
-            sed -n '/^## Pull requests/,/^## Commits/p' release-notes.md 2>/dev/null | grep '^- ' | head -40 || true
-          } > "$NOTES"
-          npx --yes firebase-tools@16.0.1 appdistribution:distribute "$SIGNED_IPA" \
-            --app "$FIREBASE_APP" --groups testers --release-notes-file "$NOTES"
-          echo "Sent build $GITHUB_RUN_NUMBER to the Firebase testers." | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Firebase - report a problem
-        if: steps.firebase.outputs.ready == 'true' && steps.firebase_send.outcome != 'success'
-        run: |
-          echo "::warning title=Firebase::Build $GITHUB_RUN_NUMBER did not reach Firebase; the SideStore IPA is not affected. See the Firebase steps of this job."
+          echo "::warning title=TestFlight::Build $GITHUB_RUN_NUMBER did not reach TestFlight; the SideStore IPA is not affected. See the TestFlight steps of this job."
 
   apk:
     name: Android APK (Linux)
