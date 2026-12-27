@@ -11,6 +11,7 @@
 - **Dec 26, 6:30 PM:** "Put all this work in one pr": PRs 1348 (pets in the car seats), 1349 (the dark box after a crash) and 1350 (closed shops, signs and Sports Center walls) are combined into PR 1350.
 - **Dec 26, 6:38 PM:** "Cancel 3546": build 3546 is not needed, because the newer build 3548 carries everything in it.
 - **Dec 26, 6:59 PM:** "You didn't let me know about 3541", "Now actually DO for 3548": the user is told within minutes when each download of a build is ready (iPhone and iPad, Android, Windows), each with its link.
+- **Dec 26, 7:51 PM:** "I am going to cancel 3554 so the build from this fix supercedes it", and at 7:57 PM "cancel 3548": builds 3554 and 3548 give way to build 3556, which carries the closed-shop fix, the mer-horse horns and everything in the older two.
 - **Dec 26, 7:59 PM:** "rule: from now on, when I give you a series of additions/updates/fixes/bug requests/etc., consolidate them all together into a single PR if at all possible": requests that arrive close together go into one PR, even when several threads do the work (B1754).
 
 ## backlog: Standing rules and bans
