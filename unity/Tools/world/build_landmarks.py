@@ -5557,6 +5557,38 @@ def arena_locker(m, x, y, z, door, k):
         m.box("t_white", (dx, y - 0.264, z + 1.5), (0.12, 0.005, 0.06))
 
 
+def locker_wall(m, ax, y, z, sd):
+    """The wall across from the lockers (B1739), facing +y: a team-colored dado, the crest, a coach's board with a play drawn on it
+    and towels on hooks."""
+    col = "t_blue" if sd < 0 else "t_red"
+    for u, v in ((0.2, 6.95), (9.05, 15.8)):
+        m.box(col, (ax + sd * (u + v) / 2, y + 0.02, z + 0.65), (v - u, 0.04, 1.3))
+        m.box("t_white", (ax + sd * (u + v) / 2, y + 0.035, z + 1.34), (v - u, 0.07, 0.08))
+        m.box("t_wood_old", (ax + sd * (u + v) / 2, y + 0.035, z + 0.08), (v - u, 0.07, 0.16))
+    x = ax + sd * 3.4
+    m.cyl("t_white", (x, y + 0.04, z + 2.55), 0.93, 0.05, sides=48, rot=RXq(90))
+    rod(m, "t_gallopers", (x, y + 0.05, z + 2.55), (x, y + 0.075, z + 2.55), 0.88, sides=48)
+    SHEETS.append((CUR_LM[0], Vector((x, y + 0.075, z + 2.55)), "t_gallopers", (640 / 1024, 0, 1, 384 / 1024), 1.76, 1.76))
+    x = ax + sd * 11.0
+    m.box("t_steel", (x, y + 0.02, z + 2.2), (2.3, 0.04, 1.4))
+    m.box("t_white", (x, y + 0.045, z + 2.2), (2.2, 0.02, 1.3))
+    m.box("t_steel", (x, y + 0.08, z + 1.5), (2.2, 0.1, 0.03))
+    q = y + 0.06
+    key = [(-0.32, 0.65), (-0.32, 0.05), (0.32, 0.05), (0.32, 0.65)]
+    arc = [(0.8 * math.cos(math.pi * k / 16), 0.5 - 0.85 * math.sin(math.pi * k / 16)) for k in range(17)]
+    runs = [(-0.75, -0.42), (-0.5, -0.2), (-0.42, 0.12), (-0.1, 0.32)]
+    for mt, pts in (("t_blue", key), ("t_blue", arc), ("t_red", runs)):
+        for (a, b), (c, d) in zip(pts, pts[1:]):
+            m.beam(mt, (x + a, q, z + 2.2 + b), (x + c, q, z + 2.2 + d), 0.02)
+    for a, b in ((-0.8, -0.5), (0.1, -0.45), (0.75, -0.25), (0.45, 0.3), (-0.55, 0.42)):
+        m.cyl("t_red", (x + a, y + 0.07, z + 2.2 + b), 0.055, 0.015, sides=16, rot=RXq(90))
+    for k in range(4):
+        hx = ax + sd * (13.0 + k * 0.7)
+        rod(m, "t_steel", (hx, y, z + 1.95), (hx, y + 0.12, z + 1.97), 0.012, sides=8)
+        m.box("t_white" if k % 2 else col, (hx, y + 0.07, z + 1.64), (0.34, 0.05, 0.62))
+        m.box("g_gold", (hx, y + 0.07, z + 1.42), (0.345, 0.055, 0.04))
+
+
 def arena_lobby(m, ax, ay, z, FY):
     """The Sports Center's lobby (B1739): a full floor, the wall of champions between the two ways in to the court, a snack bar
     you can be served at, and the ticket desk under its board."""
@@ -5578,6 +5610,11 @@ def arena_lobby(m, ax, ay, z, FY):
         m.box("t_white", (ax + sd * 6.0, FY, z + 3.26), (3.26, 0.4, 0.14))
         m.box("t_blue", (ax + sd * 6.0, yw - 0.03, z + 3.72), (2.5, 0.05, 0.5))
         text(m, "TO THE COURT", ax + sd * 6.0, yw - 0.07, z + 3.72, 0.26, "t_white", depth=0.01)
+    for off, b in ((-8.6, 2), (-6.6, 1), (6.6, 4), (8.6, 3)):               # past seasons' banners along the round front wall, by the doors
+        an = math.atan2(-math.sqrt(29.2 ** 2 - off ** 2), off)
+        bx_, by_ = ax + 29.24 * math.cos(an), ay + 29.24 * math.sin(an)
+        m.box("t_white", (bx_, by_, z + 2.95), (1.26, 0.03, 2.5), rot=(0, 0, an + math.pi / 2))
+        arena_pic(m, "t_gallopers", (bx_ - 0.03 * math.cos(an), by_ - 0.03 * math.sin(an), z + 2.95), 1.14, 2.39, an + math.pi, (2 + b * 205, 598, 202 + b * 205, 1018))
     # the wall of champions: the crest, two banners, framed shirts, and a lit trophy case below
     m.cyl("t_white", (ax, yw - 0.005, z + 3.2), 0.93, 0.05, sides=48, rot=RXq(90))
     rod(m, "t_gallopers", (ax, yw - 0.05, z + 3.2), (ax, yw - 0.075, z + 3.2), 0.88, sides=48)
@@ -5761,6 +5798,7 @@ def arena_inside(m, name, ax, ay, z):
         for k in range(10):
             arena_locker(m, ax + sd * (2.0 + k * 1.0), ay + 26.6, z, ("t_blue", "t_red")[sd > 0], k)
         slab_bench(m, ax + sd * 7.0, LY + 2.6, z, 8.0)
+        locker_wall(m, ax, LY + 0.15, z, sd)
     # realism pass: score digits, banners of past wins, rows of high lights, team benches, ball racks, a trophy
     # case in the lobby and the team's horse-head logo in the centre circle
     for r in range(3):
@@ -18190,7 +18228,7 @@ def park_pavilion_in(m):
     # B1296: the easel board stands upright in an oak frame with chalked words (it showed four white bars)
     m.box("t_wood", (-2.6, ey_ - 0.02, F_ + 1.15), (0.78, 0.035, 0.93))
     m.box("g_black", (-2.6, ey_ - 0.045, F_ + 1.15), (0.68, 0.02, 0.83))
-    text(m, "OPEN", -2.6, ey_ - 0.06, F_ + 1.4, 0.2, "t_white", depth=0.004)   # letters are never under 0.2 (B1426)
+    text(m, "TODAY", -2.6, ey_ - 0.06, F_ + 1.4, 0.2, "t_white", depth=0.004)   # letters are never under 0.2 (B1426)
     for q in range(3):                                                    # chalked lines of the day's specials
         m.box("t_white", (-2.6 + (0.03 if q % 2 else -0.02), ey_ - 0.058, F_ + 1.12 - q * 0.13), (0.5 - q * 0.08, 0.006, 0.025))
     m.box("t_wood", (-2.6, ey_ - 0.06, F_ + 0.69), (0.74, 0.08, 0.03))   # the chalk ledge

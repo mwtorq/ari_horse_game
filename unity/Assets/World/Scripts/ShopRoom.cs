@@ -8,5 +8,8 @@ namespace World
     public class ShopRoom : MonoBehaviour
     {
         public float width = 7.4f, depth = 11.5f;
+
+        /// <summary>The shut door and the CLOSED sign over the OPEN one (B1749): on while the shop is closed.</summary>
+        public GameObject shut;
     }
 }

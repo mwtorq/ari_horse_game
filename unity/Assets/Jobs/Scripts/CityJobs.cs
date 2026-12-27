@@ -388,7 +388,7 @@ namespace Jobs
         float bonus;            // the pony bonus, fixed when the shift starts
         int tips;               // coins tipped on this shift (ShiftMoments, at most one tip a shift), paid unscaled at the end
 
-        static float Now => RanchClock.Instance != null ? RanchClock.Instance.day * 24f + RanchClock.Instance.hour : Time.time / 60f;
+        static float Now => RanchClock.Instance != null ? RanchClock.Instance.day * 24f + RanchClock.Instance.hour : Time.time / RanchClock.SecondsPerHour;
 
         public static bool OnShift => Instance != null && Instance.shift != null;
 
@@ -490,13 +490,13 @@ namespace Jobs
             Stage(0);
             if (j.id == "tour") JobTourists.Start(player != null ? player.transform : transform, Day * 31 + Shifts(j));    // tourists ride along (B1413)
             bonus = PonyBonus(j);
-            // Time for the round: the job's hours, or more when its stops are far apart. A game hour is one real minute,
-            // so a 2 km pony-ride loop can't be ridden in two (B748 review): allow the route at an easy canter
+            // Time for the round: the job's hours, or more when its stops are far apart. A long
+            // pony-ride loop can take more than the job's two (B748 review): allow the route at an easy canter
             // (8 m/s riding, 3.2 m/s on foot) plus 15 s a stop, with a third to spare, and never past 11:45 PM.
             float route = 0f;
             Vector3 from = j.at.At(0f, 0f);
             foreach (var st in stops) { route += Vector2.Distance(new Vector2(from.x, from.z), new Vector2(st.pos.x, st.pos.z)); from = st.pos; }
-            float needH = (route / (j.riding ? 8f : 3.2f) + 15f * stops.Count) * 1.3f / 60f;
+            float needH = (route / (j.riding ? 8f : 3.2f) + 15f * stops.Count) * 1.3f / RanchClock.SecondsPerHour;
             float hours = Mathf.Max(j.hours, needH);
             if (RanchClock.Instance != null) hours = Mathf.Min(hours, Mathf.Max(j.hours, 23.75f - RanchClock.Instance.hour));
             endsAt = Now + hours;

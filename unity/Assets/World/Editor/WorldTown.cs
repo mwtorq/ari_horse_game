@@ -122,6 +122,7 @@ namespace World.EditorTools
             { "t_glass", new Spec(null, null, C(0.07f, 0.09f, 0.11f), 0.86f) },
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
             { "t_water", new Spec(null, null, C(0.16f, 0.36f, 0.42f), 0.92f) },
+            { "t_closed", new Spec(Tex + "town_closed_diff.png", null, Color.white, 0.1f) },     // the shops' CLOSED card (B1749, Tools/world/make_closed_sign.py)
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
             // landmark letters that light up at night (B1420): the same paint as t_white, g_gold, t_red and g_orange
             { "sl_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
@@ -637,6 +638,8 @@ namespace World.EditorTools
             // Door markers for the shopkeepers (people thread): empty objects in front of each shop, facing out.
             if (file.shops != null)
             {
+                var shutDoors = new GameObject("Shut Doors").transform;
+                shutDoors.SetParent(holder, false);       // not under Places: the memory stream switches places with anything to draw off by distance
                 foreach (var s in file.shops)
                 {
                     var d = new GameObject("ShopDoor " + s.name).transform;
@@ -644,9 +647,10 @@ namespace World.EditorTools
                     d.position = new Vector3(s.x, s.y, s.z);
                     d.rotation = Quaternion.Euler(0f, s.face, 0f);
                     var size = d.gameObject.AddComponent<ShopRoom>();        // B1736: closed over its whole floor
-                    string model = "Shop_" + s.name.Split('\'')[0];
+                    string model = s.name == "City Horse Market" ? "Shop_Horse" : "Shop_" + s.name.Split('\'')[0];
                     if (ShopWidth.TryGetValue(model, out float wide)) size.width = wide;
                     if (ShopDepth.TryGetValue(model, out float deep)) size.depth = deep;
+                    size.shut = ShutDoor(d, shutDoors);
                 }
             }
 

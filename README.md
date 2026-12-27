@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 26, 2026 (through PR 1343): in active development.
+Status as of December 26, 2026 (through PR 1359): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -131,7 +131,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
    - Level up as far as you like: there is no top level.
 
 **A day on the ranch**
-- A game day lasts 24 real minutes, from sunrise to midnight.
+- A game day lasts 48 real minutes, so one game hour is two minutes of play.
 - You wake up in the ranch house.
   - After dark, iron lanterns light the porch and the kitchen door, and warm lamplight fills the rooms and the doorway.
 - You feed and water the horses, perhaps turning one out to graze, and then the day is free.
@@ -424,6 +424,7 @@ Each sport has a venue out in the countryside, with a host:
   - Iron lanterns with glass sides and pointed caps hang from the beams.
   - The Sports Center arena, home of the City Gallopers, has folding seats on three sides, a lit scoreboard, a ribbon board, championship banners and the team's crest in the center circle.
   - Its lobby has a wall of champions with trophies and framed shirts, a snack bar with stools and a popcorn machine, and a ticket desk, and its locker rooms have steel lockers, some standing open.
+  - Past seasons' banners hang by the lobby's front doors, and each locker room has the team crest, a coach's board with a play drawn on it and towels on hooks.
   - Its basketball court has painted keys, free-throw circles and three-point arcs, and its hoops have clear backboards in white frames, open orange rings with nets and padded stanchion bases.
   - Above the ribbon board its drum wall has cream pilasters between the bays, a white rail under the high windows, and championship banners in team colors with a gold star and fringe.
   - The Police Station front desk has a paneled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
@@ -774,7 +775,7 @@ This is where each point stands:
 | 6 | Dismount when stopped | Built |
 | 7 | Barn starts with empty stalls | Built (six stalls) |
 | 8 | Tame, breed and buy horses | Built (breeding at Juan's, foals are born in the mare's stall and grow up) |
-| 9 | House on the ranch, wake there daily, 24 minutes = 1 day | Built |
+| 9 | House on the ranch, wake there daily, 48 minutes = 1 day | Built |
 | 10 | Shows: jumping, dressage, barrels, racing, cross-country | Built (started by each show's host; dressage set test and freestyle; a 12-fence cross-country course) |
 | 11 | Jumping with a timing bar | Built |
 | 12 | Town shops (treats, tack, clothes, equipment, garden) and selling crops | Built (picture-card shops in town, city, villages and small towns; practice jumps and barrels at Mark's; 61 kinds of plants to grow and sell from Frank's) |
@@ -846,11 +847,15 @@ Use those only for testing a branch.
   - Each building's model is held in memory only once, with no extra copies, which saves about 220 MB.
 - **A cooler phone (B1728):** the game draws 60 pictures a second only while the phone or tablet is cool and keeps up with it, and an even 30 once it warms up.
   - It asks iPhone, iPad and Android how warm the device is every two seconds, and also drops to 30 when the device can't hold 60, in the iPhone's Low Power Mode, and while the menu or the map covers the world.
-  - A cool or warm device keeps the full picture; only a hot one draws a slightly smaller picture and nearer shadows, and gets everything back once it has cooled for a while.
-  - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30) or Smooth (60 until the device is hot).
-  - The same page has a Heat line with how warm the device is and how many pictures a second it draws.
+  - A cool or warm device keeps the full picture; only a hot one, or the Cooler setting, draws a slightly smaller picture and nearer shadows, and a hot one gets everything back once it has cooled for a while.
+  - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30, with a lighter picture) or Smooth (60 until the device is hot).
+  - Cooler, or a hot device on any setting, draws 85% of the picture size, nearer shadows and simpler edge smoothing.
+  - The same page has a Heat line with how warm the device is, how many pictures a second it draws, and how much each picture holds.
   - Horses behind your back are no longer posed and drawn, except the one you ride or lead.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
+  - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.
+  - A building more than about 700 yards away (500 on Cooler; tall ones farther) is drawn as the simple shape the Observation Tower already uses, and its rooms and furniture stay out of memory until you come nearer.
+  - Phones and tablets with 3 GB of memory leave out far small things too, and end their buildings at 650 m as before.
   - The Windows PC version keeps its own frame limit on its Settings page.
 - **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad).
   - On 3 GB devices only the land within about two thirds of a mile is drawn, and the game reads how much memory iOS still allows it and cuts texture size, shadows and render size in steps before iOS would close it.
@@ -928,6 +933,8 @@ Use those only for testing a branch.
   - Finishing all of them pays a bonus, and the ranch then matches the "farm fifteen years ago" photo.
 - **Walk-in barn** with a center aisle and six stalls with plank partitions and hinged gates on posts.
   - Ride a horse into a free stall and get off to make it that horse's stall; it starts there in later games.
+  - Each stall's front has a brass name plate on a walnut board with the name of the horse that lives there (B1759).
+  - The plate changes by itself when a horse moves, is sold or gets a new name, shows a young foal under its mother, and reads the stall's number while nobody lives there.
   - Bedding, water buckets, lamps, hay bales, the hand pump and trough are inside.
 - **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind.
   - The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
@@ -938,7 +945,8 @@ Use those only for testing a branch.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
   - Furnished and lived in, with room to move easily through its doors and halls.
-- **Day clock:** a game day lasts 24 real minutes, with the sun moving across the sky.
+- **Day clock:** a game day lasts 48 real minutes, with the sun moving across the sky.
+  - The clock stands still while you look at the map or in your Bag, and your horses get no hungrier or thirstier meanwhile (B1761, B1762).
   - From 6 PM on, sleep in your bed to skip to morning.
   - From 9 PM on, a **Sleep** button shows anywhere on your ranch, on foot, riding or driving, so there is no walk back to the bedroom.
     - You wake beside your bed, and the horse, car or truck you had with you is put away for the night.
@@ -1049,6 +1057,7 @@ Use those only for testing a branch.
   - it beats slowly up and down while they stand and faster as they walk or swim.
   - Their manes drift and ripple in the sea current.
   - Their horn is ivory with a deep spiral groove, and their fluke is broad, wider than the horse.
+  - The horn stands up from the forehead, tipped a little forward, however the mer-horse carries its head.
   - The fluke grows out of the croup in the color of the skin and turns into its fin color toward the blades, which glow softly.
   - Its fan arches down behind the horse, so its rays and two lobes show from behind and from the side.
   - Its blades are a pleated fan of fin rays with thin, see-through skin between them, in two lobes with a scalloped edge, and they arch over so the whole fan shows from behind.
@@ -1221,7 +1230,7 @@ Use those only for testing a branch.
 - The rider sits down in the saddle, astride, and follows the horse's back, leaning with the pace.
 
 ### Care and chores
-- **Fed, Water and Coat** levels for each horse that run down over time (hunger empties in about 36 real minutes at rest, thirst in 60, coat in 96) and faster with work.
+- **Fed, Water and Coat** levels for each horse that run down over time (at rest hunger empties in about a day and a half of game time, thirst in two and a half days, coat in four) and faster with work.
 - **Hay and grain:** take hay from the bales or grain from the feed barrels (carry up to five in all), then Feed hay or Feed grain.
   - Grain fills more.
   - The food room holds 32 weathered bales in sun-faded tan straw shades, and the stack shrinks bale by bale as you take hay or pack flakes for the trail.
@@ -1266,6 +1275,7 @@ Use those only for testing a branch.
   - The Pets row of the three-dot list opens the page of all your pets, where any of them can come along or go home.
 - **In the car and the truck (B1744):** pets that are out with you get in when you drive.
   - They sit beside you and behind you and look out of the windows, which turn clearer while they are in.
+  - The little ones take the seats and the big dogs sit behind them, never through a seat back.
   - In the truck, big dogs ride in the bed, and the empty horse trailer takes the ones that don't fit.
 - **In the saddle pouch (B1745):** a cat, or else your smallest dog, rides in a fleece-lined leather pouch strapped behind the saddle.
   - One cat comes out with you at a time.
@@ -1280,6 +1290,7 @@ Use those only for testing a branch.
 - **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running.
   - A running jump pushes off the back leg and reaches down for the ground with the front one, and from standing you go up off both feet with your arms.
   - Your legs step straight ahead, each foot landing under its own hip, and a walk stays a walk up to a brisk pace before it turns into a run.
+  - You stand on top of the cobbles in every town square, boots in full view.
   - You jog and run like a real person, from recordings of real runners: leaning forward, arms driving back and forth, legs reaching out behind and a moment in the air at every step.
   - A press just before you land counts too, so you can jump again and again.
   - A jump, yours or the horse's, never carries you through a wall: only something low with nothing standing over it is jumped.
@@ -1323,12 +1334,15 @@ Use those only for testing a branch.
   - Every shop screen shows **picture cards**: a picture of each thing with its name and price (tap it to read what it does), with Buy, Gems and Sell tabs.
   - Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   - A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
+  - After hours a shop's doors are shut, the OPEN sign by the door says CLOSED, and there is no Shop button.
+  - Every build visits each shop and landmark at 3 AM and at 1 PM and fails if one lets you in while it is closed, still says OPEN, or keeps you out by day.
+  - The City Horse Market keeps 8 AM to 8 PM: its shop by the gate, sale hall, barns and farrier's shed shut at night, while its bunkhouse still takes guests, and Rosa's and Juan's barns close at 8 PM too.
   - The same goes for the city's landmarks with opening hours, among them the museum, cinema, mall, bank, Pet Adoption Center, Market Hall (7 AM to 8 PM), Lantern District shops (10 AM to 10 PM) and Carousel (10 AM to 8 PM), and for Ridge Vineyard's farm shop, winery and cellar.
   - Walled and fenced grounds shut as a whole: after hours you can't walk in at the gate of the City Zoo, City Pool, City Stadium or City Wheel either.
-  - Open day and night: Union Station, the Bus Terminal, the hospital, police and fire stations, the hotels, the apartments, the parking garage, the barns where you board horses, and open-air places such as the lantern lane.
+  - Open day and night: Union Station, the Bus Terminal, the hospital, police and fire stations, the hotels, the apartments, the parking garage, the horse market's bunkhouse, and open-air places such as the lantern lane.
   - The city's walk-in landmarks keep hours too (the museum 9 AM to 5 PM, the bank 9 to 5, the cinema and concert halls until 11:30 PM, the Equestrian Center from 6 AM), and their every door is shut while they are closed.
   - Someone works every counter in the city's landmarks while they are open: the Ferris wheel's ticket booth, box offices, ticket windows at the station and the bus depot, the post office and bank windows, reception desks, cafe and snack bars, the market hall stalls and the mall's registers, the Old Town Tavern's bar, the hotel and office tower cafes and bars, the horse market's sale office, coffee counter and auctioneer, and the zoo's ticket booths, 125 clerks in 39 places, each on open floor behind or beside the counter and never inside it, and the station, hospital and police desks are staffed day and night.
-  - The station, bus terminal, hospital, police and fire stations, hotel, apartments, parking garage, plazas and the horse barns never close.
+  - The station, bus terminal, hospital, police and fire stations, hotel, apartments, parking garage and plazas never close.
   - Clerks dress for their job: uniforms at the police station, office clothes at the bank, hotel and halls, and a neat shirt or jacket at every shop and ticket window.
   - Shopkeepers arrive a quarter hour before their shop opens and leave a quarter hour after it closes, and anyone inside at closing time can still walk out.
   - Nobody is ever called away while you can see them: a show host who is still standing or walking off after their hours still counts as there, and only once they have gone out of sight does the show say they have gone home.
@@ -1545,6 +1559,7 @@ Use those only for testing a branch.
   - You can sit at a desk with the code and the ranch on its screens and the first pencil map beside the keyboard.
   - A PC, a tablet and two phones show the game, and a rack of samples shows the coats and grounds up close.
   - Near a panel, the Read button opens it over the whole screen, so its words are easy to read on a phone.
+  - Close, under or beside the picture, takes you back to the room.
 - A **large world** (about 5.6 miles across, about 31 square miles) around the ranch, laid out from the user's map, built from terrain tiles about 2,000 ft across.
   - See [`docs/world-map-guide.md`](docs/world-map-guide.md).
 - **Wild Oaks**, an American country town close to the ranch, without walls, laid out on streets: Main Street and a cross street run straight on from the four roads and meet at a round cobbled town square with the fountain and a brick clock tower.
@@ -1739,6 +1754,7 @@ Use those only for testing a branch.
   - On an open page the arrow keys go from button to button and Enter presses, and the mouse wheel scrolls lists and zooms the map.
   - Xbox and PlayStation gamepads work for everything: the sticks move and look around, the buttons follow the caps on screen, and on a page the left stick moves the pointer.
   - Settings, on the title screen and the three-dot list, has full screen or a window, the picture size, four steps of detail, the frame limit, look speed and direction, and the whole list of keys.
+  - People and horses have soft, matte light on a PC, without the hard glints that a large screen shows (B1757).
   - Medium detail is the iPhone's picture; High and Ultra draw every pixel of the screen, with sharper and farther shadows and more detail at a distance.
   - *(New: it has been started in a Windows emulator, and still awaits its first check on a real PC.)*
 - **Game font (B700):** every label, menu, button and phone screen, and the lettering on shop, road and street signs, barn signs, the farm stand, notice posters and the town clock, uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters.
@@ -1750,6 +1766,7 @@ Use those only for testing a branch.
 - **Buttons stay out of the way (B709):** while riding, the buttons are a short cluster in the lower right (Get off, the slower and faster arrows side by side, Jump), the three-dot list is a compact panel, and the middle of the screen is always clear.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
+  - The horse stats and their Name and Hide buttons stay in one place and hide together while the three-dot list or any page is open (B1760).
 - **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.
   - The coins, gems and level at the top of the screen hide behind an open panel too, and the build fails if any screen draws over another screen's panel (B1519).
   - That holds for the Horses list, Training and the world map too, and the Menu button hides with the rest (B1441).
@@ -1761,6 +1778,7 @@ Use those only for testing a branch.
   - A panel with a scrolling list keeps its own buttons working all through a tap, even when the page has just changed size (B1473).
   - Every leather button takes the slice size that fits its own height, so short buttons keep their rounded ends.
   - That holds for the shortest buttons on a small phone too, such as the prices, tabs and Close in the shops, whose ends used to break into square stubs (B1605).
+  - After a crash, the note about it keeps its dark box right behind its words, sized to them, and both keep off the game's buttons (B1750).
 - **World map names stay clear (B1443):** a place's name never sits on another place's square or on another name, and a name with no room is in the list you get by tapping there.
   - The map screen has a solid page behind it, and the "Which place?" chooser has a solid box with its title on top (B1446).
   - The title sits on the page above the map (B1456), Close stays inside the screen, and no name hides under the red arrow that marks you.

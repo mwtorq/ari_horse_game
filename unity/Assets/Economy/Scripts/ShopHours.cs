@@ -11,6 +11,12 @@ namespace Economy
     /// </summary>
     public static class ShopHours
     {
+        /// <summary>The hour the build's night check pretends it is (Economy/Editor/ClosedCheck.cs); below 0 in the game.</summary>
+        public static float CheckHour = -1f;
+
+        /// <summary>The hour now, or -1 without a clock.</summary>
+        static float Now => CheckHour >= 0f ? CheckHour : RanchClock.Instance != null ? RanchClock.Instance.hour : -1f;
+
         /// <summary>Opening and closing hour for a shop owner (the first name before the apostrophe).</summary>
         public static void For(string owner, out float open, out float close)
         {
@@ -39,6 +45,7 @@ namespace Economy
             { "Sports Center Snacks", (6f, 22f) }, { "TV Tower Souvenirs", (9f, 22f) }, { "Station Newsstand", (6f, 22f) },
             { "Bus Terminal Coffee", (6f, 22f) }, { "Museum Gift Shop", (9f, 17f) }, { "Lobby Cafe", (7f, 20f) }, { "Lobby Bar", (11f, 23.5f) },
             { "Ridge Vineyard Farm Shop", (8f, 19f) },
+            { "City Horse Market", (8f, 20f) },         // its office by the gate: it stayed open all night (B1736; user, Dec 26)
         };
 
         // Everyone who keeps a shop (World/Data/props.json "shops", Dec 24, 2026): their PersonInfo.displayName.
@@ -49,11 +56,6 @@ namespace Economy
 
         /// <summary>True for a shopkeeper's name (PersonInfo.displayName, such as "Gary"): they keep For()'s hours.</summary>
         public static bool IsShopOwner(string name) => !string.IsNullOrEmpty(name) && Owners.Contains(name);
-
-        /// <summary>Shops that never lock their door: the horse barns (Rosa's, Juan's, the City Horse Market) board
-        /// horses and put riders up for the night, so their doors stay open even when their counters are shut.</summary>
-        public static bool DoorAlwaysOpen(string shop) =>
-            shop == "Rosa's Horse Sales" || shop == "Juan's Breeding Barn" || shop == "City Horse Market";
 
         /// <summary>
         /// Opening hours of the city's walk-in landmarks (B1070; user, Dec 24, 2026: "shops that are closed cannot be
@@ -104,18 +106,18 @@ namespace Economy
             { "LM_IceRink", ("City Ice Rink", 9f, 21f) },
             { "LM_CityPool", ("City Pool", 6f, 21f) },
             { "LM_CityHall", ("City Hall", 8f, 17f) },
+            { "LM_HorseMarket", ("City Horse Market", 8f, 20f) },              // its halls and barns, not the bunkhouse: ClosedDoors.Halls
             { "LM_ArenaHall", ("City Arena Stables", 6f, 22f) },
             { "LM_ParkPavilion", ("Central Park Pavilion", 7f, 21f) },
             { "LM_OldTownHall", ("Old Town Tavern", 11f, 23.5f) },
         };
 
-        /// <summary>Landmarks that stay open day and night on purpose: travel, lodging, emergency services, the horse market's
-        /// boarding barns, and open-air places with no business to shut. Every other landmark must be in Places
+        /// <summary>Landmarks that stay open day and night on purpose: travel, lodging, emergency services, and open-air places with no business to shut. Every other landmark must be in Places
         /// (Tools/world/closed_hours_check.py fails the build on one that is in neither list, B1736).</summary>
         public static readonly string[] NeverCloses =
         {
             "LmStation", "LmBusDepot", "LmPolice", "LmFire", "LmHospital", "LM_HotelTower", "LM_ApartmentTowers", "LM_ParkingGarage",
-            "LM_HorseMarket", "LM_CityArena", "LM_HorsePlaza", "LmMonument", "LmCanal", "LmBandshell",
+            "LM_CityArena", "LM_HorsePlaza", "LmMonument", "LmCanal", "LmBandshell",
         };
 
         /// <summary>True (with the title and hours) when the landmark with this model name keeps opening hours.</summary>
@@ -131,8 +133,8 @@ namespace Economy
         public static string PlaceClosedLine(string model)
         {
             if (!PlaceHours(model, out string title, out float open, out float close)) return null;
-            var c = RanchClock.Instance;
-            if (c == null || (c.hour >= open && c.hour < close)) return null;
+            float now = Now;
+            if (now < 0f || (now >= open && now < close)) return null;
             return $"{title} is closed now. Open {Hour(open)} to {Hour(close)}.";
         }
 
@@ -147,10 +149,10 @@ namespace Economy
         /// <summary>True while the shop is open now (always true with no clock, as in editor tests).</summary>
         public static bool IsOpen(string shop)
         {
-            var c = RanchClock.Instance;
-            if (c == null) return true;
+            float now = Now;
+            if (now < 0f) return true;
             For(Owner(shop), out float open, out float close);
-            return c.hour >= open && c.hour < close;
+            return now >= open && now < close;
         }
 
         /// <summary>"Gary's Tack Shop is closed now. Open 8 AM to 8 PM." or null while open.</summary>

@@ -73,12 +73,23 @@ namespace HorseChapter.UiLook.EditorTools
                 {
                     string path = Path.Combine(dir, $"hud-{panel.name}-{d.name}.png");
                     if (panel.name.StartsWith("pc-") && d.name != "pc") continue;       // a page only a PC has
-                    if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
+                    if (!global::Ranch.EditorTools.ShotFilter.Want(path))
+                    {
+                        // A panel with a tap test is tested in every build, on one phone each way up, also when nobody asked
+                        // for its stills: the exhibit's page went out with no way to close it (B1752).
+                        if (!(d.name == "iphone" || d.name == "android-portrait") || (!Taps.Exists(t => t.panel == panel.name) && !Checks.Exists(c => c.panel == panel.name))) continue;
+                        path = Path.Combine(Path.GetTempPath(), Path.GetFileName(path));
+                    }
                     GameScreen.Simulate(d.w, d.h, d.dpi, d.safe);
                     PcPlay.PcInput.ForStill(d.name == "pc");
                     tapWhere = $"{panel.name} on {d.name}";
                     // the tap is looked up once the screen is open: a list's row may only get its words then
-                    try { panel.show(true); tapNow = Taps.Find(t => t.panel == panel.name); One(cam, d.w, d.h, false, path, false); }
+                    try
+                    {
+                        panel.show(true); tapNow = Taps.Find(t => t.panel == panel.name); HudSpace.Labeled.Clear(); One(cam, d.w, d.h, false, path, false);
+                        foreach (var check in Checks)
+                            if (check.panel == panel.name && check.bad() is string bad) CheckFails.Add(tapWhere + ": " + bad);
+                    }
                     catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
                     finally { tapNow = default; try { panel.show(false); } catch { } PcPlay.PcInput.ForStill(false); GameScreen.StopSimulating(); }
                 }
@@ -91,6 +102,12 @@ namespace HorseChapter.UiLook.EditorTools
             Debug.Log($"[HUD] open-panel rule: {(panelBad ?? "a panel hides the other buttons and boxes, and keeps its own")}; hidden in the stills: {HudSpace.HiddenCount}");
             if (panelBad != null) throw new HudOverflowException("open-panel rule: " + panelBad);
             Debug.Log($"[HUD] tap test: {TapsPassed} tap(s) closed their panel, {TapFails.Count} did not");
+            Debug.Log($"[HUD] screen checks: {CheckFails.Count} failed");
+            if (CheckFails.Count > 0)
+            {
+                foreach (var o in CheckFails) Debug.LogError("[HUD] screen FAIL: " + o);
+                throw new HudOverflowException(CheckFails.Count + " screen check(s) failed, first: " + CheckFails[0]);
+            }
             if (TapFails.Count > 0)
             {
                 foreach (var o in TapFails) Debug.LogError("[HUD] tap FAIL: " + o);
@@ -121,6 +138,10 @@ namespace HorseChapter.UiLook.EditorTools
         /// the still is drawn, a finger press, a small wobble and a release on the named button, through every
         /// screen's OnGUI as the game runs them; stillOpen() true afterwards fails the build.</summary>
         public static readonly List<(string panel, string button, Func<bool> stillOpen)> Taps = new List<(string panel, string button, Func<bool> stillOpen)>();
+        /// <summary>Checks the CI makes on a panel still once it is drawn, in every build (B1760): what is wrong with it, or
+        /// null. HudSpace.Labeled holds the buttons that were drawn.</summary>
+        public static readonly List<(string panel, Func<string> bad)> Checks = new List<(string panel, Func<string> bad)>();
+        public static readonly List<string> CheckFails = new List<string>();
         static (string panel, string button, Func<bool> stillOpen) tapNow;
         static string tapWhere = "";
         static int TapsPassed;
@@ -289,6 +310,9 @@ namespace HorseChapter.UiLook.EditorTools
                     layoutPass = p < 2;
                     Event.current = new Event { type = layoutPass ? EventType.Layout : EventType.Repaint, mousePosition = new Vector2(-100, -100) };
                     if (p > 0) { HudSpace.NextPass(); calls = 0; fails = 0; firstFail = ""; }
+                    // Only buttons of the drawn pass count as drawn: the first layout pass does not know an open page yet, so it
+                    // still lists the buttons that page hides (build 3565: the horse stats' Name and Hide, B1760).
+                    if (!layoutPass) HudSpace.Labeled.Clear();
                     if (!layoutPass) HudSpace.Overlaps.RemoveRange(known, HudSpace.Overlaps.Count - known);     // only the drawn pass is judged
                     foreach (var (mb, m) in Screens(!layoutPass))
                     {

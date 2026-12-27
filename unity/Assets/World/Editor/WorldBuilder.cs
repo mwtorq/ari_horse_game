@@ -207,6 +207,8 @@ namespace World.EditorTools
             Reopen();
             TryShot(() => TowerShots(shots));
             Reopen();
+            TryShot(() => FarPlaceShots(shots));
+            Reopen();
             TryShot(() => ExhibitShots(shots));
         }
 
@@ -2352,6 +2354,18 @@ namespace World.EditorTools
             var cam = ShotCamera(68f, 200f);
             try
             {
+                foreach (var who in new[] { "City Horse Market", "Owen", "Gary" })            // B1748, B1749: name board, shut doors and CLOSED card
+                {
+                    var room = UnityEngine.Object.FindObjectsByType<ShopRoom>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                        .FirstOrDefault(t => t.name.StartsWith("ShopDoor " + who));
+                    if (room == null || room.shut == null) { Debug.LogWarning("[World] no shut door for " + who); continue; }
+                    var look = room.transform;
+                    cam.transform.position = look.position + look.forward * 3.6f - look.right * 1.6f + Vector3.up * 1.75f;
+                    cam.transform.rotation = Quaternion.LookRotation(look.position - look.forward * 1.5f - look.right * 0.4f + Vector3.up * 2.3f - cam.transform.position);
+                    room.shut.SetActive(true);
+                    Render(cam, Path.Combine(dir, "world-shop-closed-" + who.Split(' ')[0].ToLowerInvariant() + ".png"), 1600, 900);
+                    room.shut.SetActive(false);
+                }
                 foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta", "Diego", "Leo", "Owen", "Nora",
                                            "Hank", "Hazel", "Dot", "Amos", "Pearl",
                                            "Ben", "Gwen", "Cal", "Finn", "Vera" })   // B1099: the other city stores

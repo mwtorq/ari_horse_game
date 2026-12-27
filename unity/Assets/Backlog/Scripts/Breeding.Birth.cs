@@ -37,6 +37,9 @@ namespace Backlog
 
         public static bool IsYoung(RanchHorse h) => IsFoal(h) && Age(h) < RideDays;
 
+        /// <summary>The stall a young foal shares with its mother, or 0: for the name plates (RanchStallPlate, B1759).</summary>
+        public static int MothersStall(RanchHorse h) => IsYoung(h) ? RanchStore.GetInt(FoalKey(h) + "stall", 0) : 0;
+
         /// <summary>How grown a foal is, 0 at birth to 1: slowly for a day and a half, then it shoots up.</summary>
         static float Grown(float age)
         {
@@ -404,8 +407,8 @@ namespace Backlog
                 h.held = h.keepIn = true;
                 if (h.Needs != null)
                 {
-                    h.Needs.hungerMinutes = 16f;        // milk about twice a day; a grown horse lasts a day and a half
-                    h.Needs.coatMinutes = 48f;
+                    h.Needs.hungerMinutes = RanchClock.RealMinutesPerDay * 2f / 3f;        // milk about twice a day; a grown horse lasts a day and a half
+                    h.Needs.coatMinutes = RanchClock.RealMinutesPerDay * 2f;
                 }
                 kept.Add(e);
             }
@@ -462,7 +465,7 @@ namespace Backlog
                     if (e.still > 20f)
                     {
                         e.nursing = false;
-                        e.nurseAt = Time.time + Random.Range(80f, 150f);
+                        e.nurseAt = Time.time + Random.Range(1.7f, 2.9f) * RanchClock.SecondsPerHour;    // not enough alone: it still wants your milk
                         lie.head = 0f;
                         e.foal.Needs.Feed(0.1f);
                     }
@@ -531,8 +534,8 @@ namespace Backlog
                     h.held = h.keepIn = h.stepping = false;
                     var lie = h.GetComponent<HorseLying>();
                     if (lie != null) { lie.Set(0f, 0.5f); lie.head = 0f; }
-                    h.Needs.hungerMinutes = 36f;
-                    h.Needs.coatMinutes = 96f;
+                    h.Needs.hungerMinutes = HorseNeeds.HungerDays * RanchClock.RealMinutesPerDay;
+                    h.Needs.coatMinutes = HorseNeeds.CoatDays * RanchClock.RealMinutesPerDay;
                     // Good care shows: up to six points on what it will be good at.
                     float care = RanchStore.GetFloat(f + "care", 0f) / CareMost, lift = 0.06f * care;
                     if (lift > 0f)

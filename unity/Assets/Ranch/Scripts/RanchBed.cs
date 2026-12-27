@@ -122,9 +122,9 @@ namespace Ranch
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.2f) { fade = t; yield return null; }
             fade = 1f;
             float hours = clock.SleepUntilMorning();
-            // The night passes for the horses too: one game hour is one real minute of their needs.
+            // The night passes for the horses too: each game hour costs them what it does awake.
             foreach (var needs in FindObjectsByType<HorseNeeds>(FindObjectsSortMode.None))
-                if (needs != null) needs.Tick(hours * 60f, 0f);
+                if (needs != null) needs.Tick(hours * RanchClock.SecondsPerHour, 0f);
             WakeUp();
             porchUntil = Time.time + 60f;
             Say("Good morning! " + clock.Label + ".\nThe horses will be hungry and thirsty.", 5f);

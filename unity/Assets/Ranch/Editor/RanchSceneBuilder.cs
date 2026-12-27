@@ -465,6 +465,19 @@ namespace Ranch.EditorTools
                 // A stalled horse stands facing the aisle.
                 go.transform.localRotation = Quaternion.LookRotation(new Vector3(st.x > 0f ? 1f : -1f, 0f, 0f));
                 go.AddComponent<Ranch.RanchStall>().number = n;
+                // The horse's name on a brass plate (B1759), on the fixed boards beside the gate, facing the aisle. The
+                // boards' aisle side is 2.16 m from the middle of the barn (build_env.py: DW less half their thickness).
+                if (File.Exists(Path.GetFullPath($"{Art}/Models/StallPlate.fbx")))
+                {
+                    float side = st.x > 0f ? 1f : -1f;
+                    var plate = new GameObject("StallPlate " + n);
+                    plate.transform.SetParent(barn, false);
+                    plate.transform.localPosition = new Vector3(-side * 2.16f, st.z + 1.13f, -(st.y + 0.2f));
+                    plate.transform.localRotation = Quaternion.LookRotation(new Vector3(side, 0f, 0f));
+                    var board = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("StallPlate"), plate.transform);
+                    board.transform.localPosition = Vector3.zero;
+                    plate.AddComponent<Ranch.RanchStallPlate>().number = n;
+                }
             }
             // A hinged gate on each stall's post: shut until you (or a horse) come up to it, then it swings into the stall.
             int gates = 0;

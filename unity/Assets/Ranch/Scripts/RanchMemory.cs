@@ -238,8 +238,10 @@ namespace Ranch
         static RanchMemory checker;
         static bool[] landOn, landDrawnThen, thingOn;
 
-        public static void CheckBegin()
+        /// <summary>phone: also find the simple shapes for far buildings (CheckFar), which a PC goes without.</summary>
+        public static void CheckBegin(bool phone = false)
         {
+            checkLight = phone ? false : (bool?)null;
             checker = new GameObject("Far trip check") { hideFlags = HideFlags.HideAndDontSave }.AddComponent<RanchMemory>();
             instance = checker;
             checker.land = FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -276,6 +278,7 @@ namespace Ranch
 
         public static void CheckEnd()
         {
+            CheckFarEnd();
             if (checker == null) return;
             if (landOn != null)
                 for (int i = 0; i < landOn.Length; i++)
@@ -465,9 +468,115 @@ namespace Ranch
         const float ThingSlack = 120f, PersonReach = 260f, PersonSlack = 60f;
         // Buildings stay out to what the camera sees on bigger devices; 650 m on a 3 GB one.
         static float ThingReach => Tiny || Shed >= 2 ? 650f : 1450f;
-        /// <summary>How far out buildings are drawn on this device now (World.WorldLookout draws its stand-ins past this).</summary>
+
+        // Heat (B1728: "iPhone still getting hot on 'cooler' mode"). At the City Horse Market a phone had 3,128 places
+        // drawn in full, out to 1450 m: 963 street lamps, benches and barrels a few pixels high, and every shop and landmark
+        // with its rooms and furniture. Now a small thing is drawn only as far as it can be made out, and a building far
+        // off is drawn as its simple shape (World.WorldFarPlaces), with the real one out of memory. A PC draws them all.
+        const float FarFrom = 650f, FarFromLight = 450f;            // real buildings out to here (tall ones farther)
+        const float SmallBy = 160f, SmallByLight = 110f;            // times a small thing's size
+        const float ShapeBy = 250f;                                 // a simple shape is dropped past this times its size
+        static bool Light => checkLight ?? DeviceFit.HeatGuard.Lighter;
+        static bool? checkLight;                                    // the build's stills pick it themselves
+
+        static float ReachOf(Thing th)
+        {
+            float most = ThingReach;
+            if (th.model >= 0) return Mathf.Min(most, (Light ? FarFromLight : FarFrom) * Mathf.Clamp(th.wide / 70f, 1f, 2.2f));
+            if (th.small) return Mathf.Clamp(th.seen * (Light ? SmallByLight : SmallBy), 60f, most);
+            return most;
+        }
+
+        World.WorldFarPlaces shapes;
+        Material shapeMat;
+        Transform shapeRoot;
+
+        /// <summary>Notes a place's size and its simple shape, if it has one.</summary>
+        static void Measure(Thing th, Vector3 size, System.Collections.Generic.Dictionary<Vector3Int, int> known)
+        {
+            float a = Mathf.Max(size.x, Mathf.Max(size.y, size.z)), c = Mathf.Min(size.x, Mathf.Min(size.y, size.z)), b = size.x + size.y + size.z - a - c;
+            th.wide = size.magnitude;
+            th.seen = Mathf.Sqrt(a * b);                            // the side it shows: a lamp post is tall but thin
+            if (known != null && known.TryGetValue(World.WorldFarPlaces.Key(th.go.transform.position), out int m)) { th.model = m; return; }
+            if (a > 12f || known == null) return;
+            foreach (var mb in th.go.GetComponentsInChildren<MonoBehaviour>(true))
+                if (mb != null && !(mb is RanchPlaceStream)) return;        // something the game uses: only the usual distance
+            th.small = true;
+        }
+
+        /// <summary>Which spots have a simple shape; null where everything is drawn in full (a PC).</summary>
+        System.Collections.Generic.Dictionary<Vector3Int, int> Shapes()
+        {
+            if (PcPlay.PcInput.On && checkLight == null) return null;
+            var known = new System.Collections.Generic.Dictionary<Vector3Int, int>();
+            if (Tiny) return known;                                 // 3 GB: buildings already end at 650 m, and no memory for more
+            shapes = Resources.Load<World.WorldFarPlaces>(World.WorldFarPlaces.Asset);
+            var paint = Resources.Load<Shader>(World.WorldFarPlaces.Paint);
+            if (shapes == null || paint == null) { Debug.LogWarning("[Ranch] no simple shapes for far buildings: the real ones are drawn"); return known; }
+            if (shapeMat == null)
+            {
+                shapeMat = new Material(paint) { name = "Far buildings", hideFlags = HideFlags.HideAndDontSave };
+                shapeMat.SetFloat("_Near", -1f);
+                shapeMat.SetFloat("_Cull", (float)CullMode.Back);
+            }
+            for (int i = 0; i < shapes.placed.Length; i++) known[World.WorldFarPlaces.Key(shapes.at[i])] = shapes.placed[i];
+            return known;
+        }
+
+        /// <summary>Puts a building's simple shape up or takes it down. Made the first time it is needed.</summary>
+        void ShowShape(Thing th, bool on)
+        {
+            if (th.shape == null)
+            {
+                if (!on) return;
+                if (shapeRoot == null) shapeRoot = new GameObject("Far buildings") { hideFlags = HideFlags.DontSave }.transform;
+                var go = new GameObject(th.go.name) { hideFlags = HideFlags.DontSave };
+                var t = th.go.transform;
+                go.transform.SetParent(shapeRoot, false);
+                go.transform.SetPositionAndRotation(t.position, t.rotation);
+                go.transform.localScale = t.lossyScale;
+                go.AddComponent<MeshFilter>().sharedMesh = shapes.models[th.model];
+                th.shape = go.AddComponent<MeshRenderer>();
+                th.shape.sharedMaterial = shapeMat;
+                th.shape.shadowCastingMode = ShadowCastingMode.Off;
+                th.shape.receiveShadows = false;
+                th.shape.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            }
+            if (th.shape.enabled != on) th.shape.enabled = on;
+        }
+
+#if UNITY_EDITOR
+        /// <summary>The build's stills: small things and far buildings as a phone draws them from here, on Cooler or not.
+        /// Call after CheckBegin(true) and CheckStart.</summary>
+        public static void CheckFar(Vector3 start, bool light)
+        {
+            checkLight = light;
+            int real = 0, simple = 0;
+            for (int i = 0; i < checker.things.Length; i++)
+            {
+                var th = checker.things[i];
+                float d = Flat(start, th.at);
+                bool on = th.go.activeSelf && d < ReachOf(th);
+                if (!th.keep && th.go.activeSelf != on) th.go.SetActive(on);
+                bool shape = th.model >= 0 && !on && d < Mathf.Min(1450f, th.seen * ShapeBy);
+                checker.ShowShape(th, shape);
+                if (on) real++;
+                if (shape) simple++;
+            }
+            Debug.Log($"[Ranch] far places check at {start.x:0},{start.z:0}{(light ? " (cooler)" : "")}: {real} real, {simple} as simple shapes");
+        }
+
+        static void CheckFarEnd()
+        {
+            checkLight = null;
+            if (checker == null) return;
+            if (checker.shapeRoot != null) DestroyImmediate(checker.shapeRoot.gameObject);
+            if (checker.shapeMat != null) DestroyImmediate(checker.shapeMat);
+        }
+#endif
+        /// <summary>How far out buildings are drawn on this device now, real or as simple shapes (World.WorldLookout draws its stand-ins past this).</summary>
         public static float PlaceReach => ThingReach;
-        class Thing { public GameObject go; public Vector3 at; public RanchPlaceStream stream; public bool keep; }
+        class Thing { public GameObject go; public Vector3 at; public RanchPlaceStream stream; public bool keep, small; public int model = -1; public float seen, wide; public MeshRenderer shape; }
         class Body { public Transform root; public Animator[] animators; public SkinnedMeshRenderer[] skins; public bool[] wasOn; public bool far; public RanchPlaceStream stream; }
         Thing[] things;
         Body[] bodies;
@@ -481,6 +590,7 @@ namespace Ranch
         void CollectThings()
         {
             var list = new System.Collections.Generic.List<Thing>();
+            var known = Shapes();
             var world = GameObject.Find("World");
             var places = world != null ? world.transform.Find("Places") : null;
             if (places != null)
@@ -489,14 +599,22 @@ namespace Ranch
                     // A place whose meshes the build moved to Resources (B801): its size was noted then, because
                     // its parts have no mesh to measure until it is loaded.
                     var ps = child.GetComponent<RanchPlaceStream>();
-                    if (ps != null) { list.Add(new Thing { go = child.gameObject, at = ps.center, stream = ps }); continue; }
+                    if (ps != null)
+                    {
+                        var far = new Thing { go = child.gameObject, at = ps.center, stream = ps };
+                        Measure(far, ps.size, known);
+                        list.Add(far);
+                        continue;
+                    }
                     if (child.GetComponentInChildren<Animator>(true) != null) continue;        // people and animals look after themselves
                     var rs = child.GetComponentsInChildren<Renderer>(true);
                     if (rs.Length == 0) continue;                                             // markers and doors are found by name: they stay
                     Bounds box = rs[0].bounds;
                     for (int i = 1; i < rs.Length; i++) box.Encapsulate(rs[i].bounds);
                     if (box.size.x > 500f || box.size.z > 500f) continue;                     // spread-out groups stay whole
-                    list.Add(new Thing { go = child.gameObject, at = box.center });
+                    var th = new Thing { go = child.gameObject, at = box.center };
+                    Measure(th, box.size, known);
+                    list.Add(th);
                 }
             // Far buildings elsewhere in the scene whose meshes stream but which stay switched on (B808).
             foreach (var ps in FindObjectsByType<RanchPlaceStream>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -515,7 +633,9 @@ namespace Ranch
                 });
             }
             bodies = folk.ToArray();
-            Debug.Log($"[Ranch] by distance: {things.Length} places, {bodies.Length} people");
+            int simple = 0, small = 0;
+            foreach (var th in things) { if (th.model >= 0) simple++; if (th.small) small++; }
+            Debug.Log($"[Ranch] by distance: {things.Length} places ({simple} with a simple shape for far off, {small} small), {bodies.Length} people");
         }
 
         void StreamThings(Vector3 a, Vector3 b)
@@ -527,16 +647,18 @@ namespace Ranch
             thingsNow = false;
             int off = 0;
             bool pending = false;
+            if (shapes != null) Shader.SetGlobalFloat("_VistaNight", RanchClock.Instance != null ? 1f - RanchClock.Instance.Daylight : 0f);
             foreach (var th in things)
             {
                 if (th.go == null) continue;
                 float d = Mathf.Min(Flat(a, th.at), Flat(b, th.at));
                 bool was = th.keep ? th.stream.Loaded || th.stream.Loading : th.go.activeSelf;
-                bool on = was ? d < ThingReach + ThingSlack : d < ThingReach;
+                float reach = ReachOf(th);
+                bool on = was ? d < reach + Mathf.Min(ThingSlack, reach * 0.15f) : d < reach;
                 if (!th.keep && th.go.activeSelf != on) th.go.SetActive(on);
                 if (!on) off++;
                 var ps = th.stream;
-                if (ps == null) continue;
+                if (ps == null) { if (th.model >= 0) ShowShape(th, !on && d < Mathf.Min(ThingReach, th.seen * ShapeBy)); continue; }
                 // Its meshes come in with it and go out with it (B801): a place out of reach holds no mesh memory.
                 if (on && !ps.Loaded)
                 {
@@ -545,6 +667,8 @@ namespace Ranch
                     else { ps.Begin(); if (!ps.Poll()) pending = true; }
                 }
                 else if (!on && (ps.Loaded || ps.Loading)) { ps.Release(); letGo++; }
+                // The simple shape stays up until the real one is in, so no building blinks out.
+                if (th.model >= 0) ShowShape(th, !(on && ps.Loaded) && d < Mathf.Min(ThingReach, th.seen * ShapeBy));
             }
             if (pending) thingsAt = Time.unscaledTime + 0.25f;      // look again soon, to put the meshes on as they arrive
             if (RanchPlaceStream.LoadedCount != placesLoaded) { placesLoaded = RanchPlaceStream.LoadedCount; Debug.Log($"[Ranch] place meshes loaded: {placesLoaded}"); }

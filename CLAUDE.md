@@ -24,6 +24,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   Place people and animals on open floor beside or behind what they use, never in its footprint.
   The build checks it: `unity/Assets/People/Editor/PlacementCheck.cs` tests every placed person and horse when the scene is saved (feet within 8 cm of the floor under them, body touching no collider) and fails the check build on any failure; read its `[People] placement FAIL` lines.
   `unity/Assets/World/Editor/FloatCheck.cs` does the same for the models themselves (B1551): every piece of stone, brick, concrete or plaster in a town or landmark model must reach the ground or touch a piece that does; read its `[World] float FAIL` lines and fix the model's builder in `unity/Tools/world`.
+  `unity/Assets/World/Editor/SinkCheck.cs` checks the other half (B1758): paving, a street or a square laid on the ground must hold up whoever stands on it, or their feet are hidden under it; read its `[World] sink FAIL` lines and give the model a collider (`col` in `unity/Tools/world/make_world.py`).
 - **Landmark props stay on their own grounds** (B1586, Dec 25, 2026, after the Equestrian Center's jumps and hay stood on the sidewalk).
   Nothing that belongs to a city landmark stands on the sidewalk or in the street.
   The build checks it: `unity/Assets/World/Editor/GroundsCheck.cs` for the landmark models (read its `[World] grounds FAIL` lines) and `JobsBuild.CheckGrounds` for the props, coworkers and horses of the city jobs (`[Jobs] grounds FAIL`).
@@ -149,6 +150,9 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 - Protection: `main` requires a PR for every change, with no force-push or deletion.
   `ongoing` blocks force-push and deletion, so update it only with fast-forwards or merges.
 - Keep exclusive files per work track; don't fight another stream's files.
+- **One PR for a series of requests** (user rule, Dec 26, 2026, B1754: "from now on, when I give you a series of additions/updates/fixes/bug requests/etc., consolidate them all together into a single PR if at all possible").
+  Requests that arrive close together go into one branch, one PR and one check build, even when several threads do the work: the first thread's PR takes in the others' branches before anyone calls it ready.
+  Open a separate PR only when the work can't be combined, and say why in it.
 - **Names say what is inside** (user rule, Dec 22, 2026): give every PR a title that lists what changes in the game, in plain words, and never put `[skip ci]` in a PR title (if the repository's merge commits take the PR title, a skip marker there skips the build).
   The download's release title lists the PRs in the build.
 - **No merge conflicts on shared docs** (user: "Mitigate that", Dec 23, 2026, B812):

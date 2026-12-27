@@ -64,6 +64,7 @@ namespace Ranch
         RanchHorse lastMount;
         bool statsOpen;
         Rect statsHideRect;
+        bool statsShown;           // drawn now, not hidden under a list or a panel
         /// <summary>The horse last ridden: it comes along when the player travels by the map on foot (B456).</summary>
         public RanchHorse Companion => lastMount != null && lastMount.Tamed ? lastMount : null;
         /// <summary>The horse left the ranch (sold, Market.HorseLedger; B492): it is no longer the one that follows you.</summary>
@@ -945,9 +946,7 @@ namespace Ranch
             if (RanchHud.OverMenu(gui, 7)) return true;
             if (RanchHud.MenuOpen && (RanchHud.MenuSlot(TurnOutRow).Contains(gui) || RanchHud.MenuSlot(SendHomeRow).Contains(gui))) return true;
             if (SwimButtons && (ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui))) return true;
-            if (statsOpen && statsHideRect.Contains(gui)) return true;
-            var shown = mount != null ? mount : nearHorse;
-            if (shown != null && shown.Tamed && mount == null && NameButtonRect().Contains(gui)) return true;
+            if (statsOpen && statsShown && (statsHideRect.Contains(gui) || NameButtonRect().Contains(gui))) return true;
             if (shop != null && shop.Over(gui)) return true;
             if (ExtraOver != null)
                 foreach (System.Func<Vector2, bool> f in ExtraOver.GetInvocationList()) if (f(gui)) return true;
@@ -1158,7 +1157,8 @@ namespace Ranch
 
         void DrawNeeds(RanchHorse h, bool brief = false)
         {
-            if (h == null || h.Needs == null || white == null) return;
+            if (white == null) white = Texture2D.whiteTexture;
+            if (h == null || h.Needs == null) return;
             float u = NeedsUnit;
             extraNames.Clear(); extraValues.Clear();
             if (h.Tamed && !brief && ExtraStats != null) ExtraStats(h, extraNames, extraValues);              // turn, obedience, calm (Backlog.HorseStats)
@@ -1245,6 +1245,36 @@ namespace Ranch
             }
             GUI.color = Color.white;
         }
+
+        /// <summary>The horse's stats with their Name and Hide buttons, as one piece (user, Dec 26, 2026, B1760: "Name and
+        /// Hide buttons also need hidden when something overlays horse stats", "Stats are also moved in this screen shot
+        /// when overlay"). While the three-dot list or a panel is open none of it is drawn, and it is back in the same
+        /// place afterwards: its box never moves off a button, as a notice's box does, which left its buttons behind.</summary>
+        void DrawStats(RanchHorse shownHorse)
+        {
+            statsShown = false;
+            if (shownHorse == null) { statsOpen = false; Say("No horse of yours is near."); return; }
+            RanchHud.HorsePanelUntil = Time.unscaledTime + 0.25f;       // its place is kept while it is hidden
+            if (RanchHud.MenuOpen || HorseChapter.UiLook.HudSpace.PanelOpen) return;
+            statsShown = true;
+            bool held = HorseChapter.UiLook.HudSpace.Hold;
+            HorseChapter.UiLook.HudSpace.Hold = true;
+            try
+            {
+                DrawNeeds(shownHorse, false);
+                // A Hide button on the panel itself ("When showing horse stats, button to hide stats should be
+                // visible", user, Dec 22, 2026; B535), under its bottom right corner.
+                float bu = NeedsUnit, bw = NeedsWidth(bu, shownHorse.Tamed);
+                float bh = Mathf.Max(36f, bu * 1.6f);
+                statsHideRect = new Rect(NeedsX(bu) + bw - bh * 2.6f + bu * 0.5f, RanchHud.HorsePanelBottom + bu * 0.25f, bh * 2.6f, bh);
+                RanchHud.HorsePanelBottom = statsHideRect.yMax;         // status lines start below the button
+                if (Ranch.RanchHud.Button(statsHideRect, "Hide", buttonStyle)) statsOpen = false;
+            }
+            finally { HorseChapter.UiLook.HudSpace.Hold = held; }
+        }
+
+        /// <summary>For the HUD stills (B1760): shows this horse's stats without a running game.</summary>
+        public static RanchHorse StillStats;
 
         void ApplyLook()
         {
@@ -1440,6 +1470,7 @@ namespace Ranch
                     Say(dragScene ? "Two fingers now drag the scene." : "Two fingers now turn the view.");
                 }
             }
+            if (StillStats != null) { DrawStats(StillStats); GUI.color = Color.white; return; }
             if (Time.time >= waterCheckAt)
             {
                 waterCheckAt = Time.time + 0.3f;
@@ -1657,21 +1688,7 @@ namespace Ranch
             else if (nearStation != null) DrawStation(ActionRect(0));
             // Riding: the horse panel shows only when a need runs low; beside a horse on foot it shows in full (B324).
             // The horse's panel (needs, talents, name) opens only from the three-dot list (B460).
-            if (statsOpen)
-            {
-                var shownHorse = mount != null ? mount : nearHorse != null ? nearHorse : Companion;
-                if (shownHorse == null) { statsOpen = false; Say("No horse of yours is near."); }
-                else
-                {
-                    DrawNeeds(shownHorse, false);
-                    // A Hide button on the panel itself ("When showing horse stats, button to hide stats should be
-                    // visible", user, Dec 22, 2026; B535), under its bottom right corner.
-                    float bu = NeedsUnit, bw = NeedsWidth(bu, shownHorse.Tamed);
-                    float bh = Mathf.Max(36f, bu * 1.6f);
-                    statsHideRect = new Rect(NeedsX(bu) + bw - bh * 2.6f + bu * 0.5f, RanchHud.HorsePanelBottom + bu * 0.25f, bh * 2.6f, bh);
-                    if (Ranch.RanchHud.Button(statsHideRect, "Hide", buttonStyle)) statsOpen = false;
-                }
-            }
+            if (statsOpen) DrawStats(mount != null ? mount : nearHorse != null ? nearHorse : Companion);
 
             if (Time.time < noticeUntil && notice.Length > 0)
             {

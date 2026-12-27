@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 namespace Ranch
 {
     /// <summary>
-    /// The game day (design point 9): 24 real minutes make 24 game hours. Moves the sun from east to west, then
+    /// The game day (design point 9): 48 real minutes make 24 game hours (B1755; 24 before). Moves the sun from east to west, then
     /// a dim moon at night, and darkens the sky, ambient light, fog and reflections with it. The time and the
     /// day number are kept per profile through RanchStore. Indoors (RanchHouse sets Indoor) the ambient light is
     /// lowered and warmed, so the rooms are lit mostly by the windows and lamps.
@@ -28,7 +28,14 @@ namespace Ranch
         public static readonly Color HallSky = new Color(0.69f, 0.61f, 0.47f), HallSide = new Color(0.58f, 0.51f, 0.41f),
             HallGround = new Color(0.42f, 0.37f, 0.32f);
 
-        public const float RealMinutesPerDay = 24f;
+        /// <summary>User, Dec 26, 2026, B1755: "make days last 48 real minutes, not 24". Anything that turns real time
+        /// into game time uses this or SecondsPerHour, never a number of its own.</summary>
+        public const float RealMinutesPerDay = 48f;
+        /// <summary>Real seconds in one game hour.</summary>
+        public const float SecondsPerHour = RealMinutesPerDay * 60f / 24f;
+        /// <summary>The clock stands still while the map or the Bag is open (user, Dec 26, 2026, B1761: "Clock should not
+        /// run while looking at map"; B1762: "Also when looking in bag"). Horses get no hungrier or thirstier meanwhile either (RanchHorse).</summary>
+        public static bool Held => World.WorldMap.IsOpen || Economy.Backpack.IsOpen;
         public const float NewGameHour = 8f;
         public const float WakeHour = 6.5f;
         const float Latitude = 35f;              // noon sun 55 degrees up, a little south of overhead
@@ -45,7 +52,7 @@ namespace Ranch
         /// <summary>Bedtime: the day ends at midnight.</summary>
         public const float Bedtime = 24f;
 
-        /// <summary>Whether something that takes this many game hours (one game hour is one real minute) can
+        /// <summary>Whether something that takes this many game hours (SecondsPerHour real seconds each) can
         /// finish before midnight. The game-wide rule: nothing starts that cannot finish before bedtime ("You
         /// can't start anything that you won't have enough time before midnight (bedtime) to finish - rule across
         /// the whole game", user, Dec 22, 2026; B533). Other scripts call this, or TooLate(), before starting.</summary>
@@ -121,7 +128,7 @@ namespace Ranch
 
         void Update()
         {
-            hour += Time.deltaTime * 24f / (RealMinutesPerDay * 60f);
+            if (!Held) hour += Time.deltaTime / SecondsPerHour;
             if (hour >= 24f) { hour -= 24f; day++; }
             Apply();
             if (Time.unscaledTime > saveAt)

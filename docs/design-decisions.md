@@ -425,6 +425,14 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Open day and night: Union Station, the Bus Terminal, hospital, police, fire, hotels, apartments, the parking garage, the horse boarding barns and open-air places (our choice, for travel, lodging and emergencies; say if any should close).
 - **Dec 26, 3:06 PM:** "more detail of the surrounding countryside from the Observation Tower", "finer detail - not the limited view detail previously instructed": from the Observation Tower the surrounding countryside shows in fine detail, not the vague, limited view asked for on Dec 25 (B1731).
   This replaces the "Vague looks of the whole world" part of B1520.
+- **Dec 26, 5:18 PM:** "pet adoption - this is the order of adoption": the Adopt button takes you to the animal's kennel, which has toys (balls and cat toys); you play with it to build a bond, then feed and water it "to make sure you know how to", and then it goes to your house (B1742, B1743).
+- **Dec 26, 5:18 PM:** "they can ride in the car/trailer with you": pets ride along in the car and the trailer (B1744).
+- **Dec 26, 5:18 PM:** "cat can sit in a pouch on the horse's saddle (or small dogs)" (B1745).
+- **Dec 26, 5:18 PM:** "dogs can run beside your horse while you're riding - hit a button to summon them" (B1746).
+- **Dec 26, 3:49 PM:** "when taking the elevator, you choose if you want to go to the exhibit floor or the observation deck": the Observation Tower's elevator asks which floor you want (B1717).
+- **Dec 26, 3:51 PM:** "good" to the exhibit floor plan (B1717).
+  It is a round museum room about 300 ft up, with wall panels on the engine, the models, the motion, the world map, sound and builds, and a timeline from Nov 10 to today that wraps around the elevator.
+  Its exhibits are a relief model of the world, a horse shown from wire frame to finished coat, a frozen gallop, a developer's desk you can sit at, and devices running the game.
 
 ## 6. Ranch, barn and house
 
@@ -484,6 +492,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   a theater seat with someone in it is taken;
   a bench or stool with no back can be sat on facing either way.
   Rule in CLAUDE.md, backed by a build check.
+- **Dec 26, 10:49 PM:** "Put horse names on stable stalls": each stall shows the name of the horse that lives in it (B1759).
+  Thread's picks: a brass plate on the fixed boards beside the gate, so it can be read with the gate open; a young foal's name goes under its mother's; an empty stall shows its number.
 
 ## 7. Horses: models, breeds and looks
 
@@ -647,6 +657,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 3:10 PM (B1724, thread's pick):** no new button: the same sideways drag pivots at a halt, and at a walk when held all the way over; a smaller drag at a walk still rides a curve.
   On Windows, Shift with A or D pivots at a walk.
 - **Dec 26, 2:24 PM:** "All indoor locations in city": the "No camping in the city: find a hotel" message never shows while you are inside a city building (B1722).
+- **Dec 26, 10:54 PM (B1760):** "When horse stats are shown, Name and Hide buttons also need hidden when something overlays horse stats";
+  "Stats are also moved in this screen shot when overlay": the stats, Name and Hide are one piece that hides while the three-dot list or a page is open and never moves.
 
 ## 9. Horse care and needs
 
@@ -963,6 +975,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   The six sites, their finds and prices are the thread's choice, user may change.
 - **Dec 25, 9:10 PM:** Things can be bought at every mall shop, and each sells goods that fit it, such as special horse items at the saddlery (B1568).
 - **Dec 25, 9:09 PM:** No two mall shops share a layout, and their signs can be read from every angle (B1566, B1567).
+- **Dec 26, 6:25 PM:** "Make sure this sign changes for any business when open or closed": every business's OPEN or CLOSED sign follows its hours (B1749).
+- **Dec 26, 6:23 PM:** "Can still enter closed businesses (like the city horse market shop)": the City Horse Market, Rosa's and Juan's close at night like every other business (B1736).
 
 ## 13. Rider, character creator and clothes
 
@@ -1103,6 +1117,14 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26 (B1689, the thread's picks):** three nights a week in winter, two in spring and fall, one in summer; between about 9 PM and midnight (from 10:30 PM in summer), for about 1.5 to 2.5 game hours, always over before midnight bedtime.
   They are seen from about a mile around the lookout, snow and rain stop first, and reaching the lookout after 6 PM tells you whether and when to expect them.
 - **Dec 26 (B1689, the thread's pick):** the trees within 50 m of the Aurora Lookout tower, and to the north of it out to about 125 m, are cleared (one grew up through the tower), and map travel sets you down south of the tower, facing it with the northern sky behind.
+- **Dec 26, 9:03 PM (B1755):** "make days last 48 real minutes, not 24": one game day lasts 48 real minutes, so a game hour is two.
+  Replaces the 24-minute day of design point 9.
+- **Dec 26, 9:15 PM (B1755, thread's pick):** what is counted in game days stays the same per game day: a full horse still lasts a day and a half on its feed and two and a half days on its water, so in real minutes it gets hungry and thirsty half as fast.
+  Show rounds, sprints and elixirs keep their real length.
+  A cross-country round now needs about 2 game hours before the 8 PM close, not 4 (replaces the 4 hours of B1690).
+- **Dec 26, 11:04 PM (B1761):** "Clock should not run while looking at map": the game clock stands still while the map is open.
+  Thread's pick: horses get no hungrier or thirstier meanwhile either.
+- **Dec 26, 11:05 PM (B1762):** "Also when looking in bag": the clock, hunger and thirst also stand still while the Bag is open.
 
 ## 17. Sound
 
@@ -1275,6 +1297,19 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 2:51 PM:** "Skip this build so we get cinema fix": the rest of build 3473 was canceled so that the next download carries the Cinema fix.
   At 2:55 PM the user also picked "Cancel 3484" on a card, in favor of build 3486, which has the same fix and everything merged after it.
 - **Dec 26, 3:10 PM:** "in progress header is a wall of text again": the header of the In progress page is one short line, and every update goes into the page's sections (B1735).
+- **Dec 26, 4:54 PM:** "that build is not needed", "3524 also not needed": check build 3520 and the Android part of build 3524 were dropped, because newer builds cover the same changes.
+  Build 3520 had already passed when the cancel reached it.
+- **Dec 26, 5:14 PM:** "cancel 3532", "cancel other check builds running", "3513 and 3535 should be only builds running right now": check builds 3532, 3536 and 3537 were canceled so that the two download builds run alone.
+- **Dec 26, 5:21 PM:** "I won't merge 1344 so you can get pet adoption process in it", "make 1344 and 1345 one pr", "put 1346 in 1344 too": work that is ready at about the same time goes into one PR with one check build.
+  PR 1344 carried the streets below the Observation Tower, the Old Horseshoe Tavern, the exhibit floor and the new pet adoption steps (merged 5:43 PM).
+- **Dec 26, 5:43 PM:** "main now": a MAIN PR can open before its 10th PR when the user asks.
+  MAIN PR 1347 held the 9 PRs from 1327 through 1344, and the count started again at 0.
+- **Dec 26, 5:53 PM:** "yes" to canceling the pets' picture check, build 3545, and at 5:57 PM "I canceled 3535 after ipa download": the pets are checked in download build 3541 instead.
+- **Dec 26, 6:30 PM:** "Put all this work in one pr": PRs 1348 (pets in the car seats), 1349 (the dark box after a crash) and 1350 (closed shops, signs and Sports Center walls) are combined into PR 1350.
+- **Dec 26, 6:38 PM:** "Cancel 3546": build 3546 is not needed, because the newer build 3548 carries everything in it.
+- **Dec 26, 6:59 PM:** "You didn't let me know about 3541", "Now actually DO for 3548": the user is told within minutes when each download of a build is ready (iPhone and iPad, Android, Windows), each with its link.
+- **Dec 26, 7:51 PM:** "I am going to cancel 3554 so the build from this fix supercedes it", and at 7:57 PM "cancel 3548": builds 3554 and 3548 give way to build 3556, which carries the closed-shop fix, the mer-horse horns and everything in the older two.
+- **Dec 26, 7:59 PM:** "rule: from now on, when I give you a series of additions/updates/fixes/bug requests/etc., consolidate them all together into a single PR if at all possible": requests that arrive close together go into one PR, even when several threads do the work (B1754).
 
 ## 24. Decisions still open
 
