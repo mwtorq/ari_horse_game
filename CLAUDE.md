@@ -54,6 +54,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 - **SideStore unsigned IPA only** for packaging runs.
   Don't run the App Store job unless asked.
   The one addition (user, Dec 27, 2026, B1787: "testflight will not work due to beta testers under age of 13"; Firebase picked instead): builds of `ongoing` also send a signed copy to Firebase App Distribution once its secrets exist; SideStore stays, and a Firebase problem never fails the build.
+  Testers see a build and get an email only when a PR in it has the `notify testers` label (user, Dec 27, 2026, B1799: "default to no"); the user decides that, so never add the label unless asked.
   Never put the signed copy or a device ID on GitHub: the repository is public.
 - **iOS and Android stay identical** (user rule, Dec 23, 2026, B660, B661: "an exact representation of the iOS version - 100% parity going forward").
   Every feature, fix, look and save ships on both from the same Unity project in `unity/`, in the same PR:
