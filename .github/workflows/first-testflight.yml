@@ -1,26 +1,84 @@
-name: First TestFlight upload
-# Throwaway branch, never merged: sends the finished ongoing build 3571 to TestFlight with the steps of PR 1373.
+name: Signing test for registered devices
 on:
   push:
     branches: [claude/testflight-first-upload]
 permissions:
   contents: read
 jobs:
-  key:
-    name: Count registered devices
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  sign:
+    name: Sign the finished build for registered devices
+    runs-on: macos-15
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v6
-        with:
-          sparse-checkout: |
-            setid.py
-            devices.py
-          sparse-checkout-cone-mode: false
-      - run: pip install -q pyjwt==2.10.1 cryptography
-      - run: python3 devices.py
+      - name: Use Xcode 26
+        run: |
+          XCODE_APP=""
+          for c in /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app /Applications/Xcode_26.1.1.app /Applications/Xcode_26.0.1.app; do
+            if [ -d "$c" ]; then XCODE_APP="$c"; break; fi
+          done
+          if [ -z "$XCODE_APP" ]; then
+            echo "Xcode 26 is not installed on this runner." >&2
+            ls /Applications | grep -i xcode || true
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+
+      - name: Rebuild the archive from the finished IPA
+        run: |
+          curl -fsSL -o app.ipa https://github.com/mwtorq/ari_horse_game/releases/download/unity-dev-latest/AHorseChapter-dev-unsigned.ipa
+          A="$RUNNER_TEMP/ranch.xcarchive"
+          mkdir -p "$A/Products/Applications" "$A/dSYMs"
+          ditto -x -k app.ipa x
+          mv x/Payload/AHorseChapter.app "$A/Products/Applications/"
+          I="$A/Products/Applications/AHorseChapter.app/Info.plist"
+          V="$(plutil -extract CFBundleVersion raw "$I")"
+          S="$(plutil -extract CFBundleShortVersionString raw "$I")"
+          echo "Build $V ($S)"
+          P="$A/Info.plist"
+          plutil -create xml1 "$P"
+          plutil -insert ArchiveVersion -integer 2 "$P"
+          plutil -insert CreationDate -date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$P"
+          plutil -insert Name -string Unity-iPhone "$P"
+          plutil -insert SchemeName -string Unity-iPhone "$P"
+          plutil -insert ApplicationProperties -dictionary "$P"
+          plutil -insert ApplicationProperties.ApplicationPath -string Applications/AHorseChapter.app "$P"
+          plutil -insert ApplicationProperties.Architectures -json '["arm64"]' "$P"
+          plutil -insert ApplicationProperties.CFBundleIdentifier -string com.timberwilde.ahorsechapter "$P"
+          plutil -insert ApplicationProperties.CFBundleShortVersionString -string "$S" "$P"
+          plutil -insert ApplicationProperties.CFBundleVersion -string "$V" "$P"
+          plutil -insert ApplicationProperties.SigningIdentity -string "" "$P"
+
+      - name: Install link - sign for the registered devices
+        id: link_sign
+        timeout-minutes: 15
         env:
           ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          KEY="$RUNNER_TEMP/asc-key.p8"
+          trap 'rm -f "$KEY"' EXIT
+          (umask 077 && printf '%s\n' "$ASC_KEY" > "$KEY")
+          OPTIONS="$RUNNER_TEMP/export-options.plist"
+          plutil -create xml1 "$OPTIONS"
+          plutil -insert method -string release-testing "$OPTIONS"
+          plutil -insert destination -string export "$OPTIONS"
+          plutil -insert signingStyle -string automatic "$OPTIONS"
+          plutil -insert teamID -string "$TEAM_ID" "$OPTIONS"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/ranch.xcarchive" \
+            -exportPath "$RUNNER_TEMP/link" \
+            -exportOptionsPlist "$OPTIONS" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          SIGNED="$(find "$RUNNER_TEMP/link" -maxdepth 1 -name '*.ipa' | head -1)"
+          if [ -z "$SIGNED" ]; then echo "The export made no IPA" >&2; exit 1; fi
+          unzip -p "$SIGNED" 'Payload/*.app/embedded.mobileprovision' | security cms -D > "$RUNNER_TEMP/profile.plist"
+          # A count only: the IDs themselves stay out of the log, which anyone can read.
+          echo "Signed for $(plutil -extract ProvisionedDevices raw "$RUNNER_TEMP/profile.plist") registered device(s)." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "SIGNED_IPA=$SIGNED" >> "$GITHUB_ENV"
+
