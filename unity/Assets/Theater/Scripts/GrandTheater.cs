@@ -528,6 +528,16 @@ namespace Theater
             busy = false;
         }
 
+        /// <summary>The keepsakes you have been given, for the bag's Ribbons page (B1765).</summary>
+        public static System.Collections.Generic.List<(string what, string result, int cup)> KeepsakesGiven()
+        {
+            var list = new System.Collections.Generic.List<(string, string, int)>();
+            for (int b = 1; b < Keepsakes.Length; b++)
+                if (RanchStore.GetInt("theater_keepsake_" + (b + 1), 0) != 0)
+                    list.Add((Keepsakes[b], $"from Marlowe, for your billing as {Billings[b]}", b == 3 ? 2 : b == 2 ? 1 : 0));
+            return list;
+        }
+
         /// <summary>Marlowe's keepsake for each billing reached from <paramref name="from"/> up to <paramref name="to"/>,
         /// each given once (theater_keepsake_2 to _4), put in the bag with the ribbons; the note for the results, or "".</summary>
         static string GiveKeepsakes(int from, int to)

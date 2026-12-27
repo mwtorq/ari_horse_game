@@ -651,14 +651,17 @@ def boot(x, y, z, mat, tall, yaw):
 
 SHELF = FL + 0.21                                                                               # the bench's lower shelf (its underside of the seat is at 0.54)
 for bx, mat, tall, yaw in ((-7.72, "ip_boot_brown", 0.25, 0.05), (-7.18, "ip_boot_black", 0.27, -0.06)):       # two pairs on the shelf
-    for e in (-1, 1):
-        boot(bx + e * 0.06, wy_in1 - 0.27, SHELF, mat, tall, yaw + e * 0.05)
-for e in (-1, 1):                                                                               # tall rubber boots beside the bench
-    boot(-8.27 + e * 0.065, wy_in1 - 0.2, FL, "ip_boot_green", 0.38, -e * 0.08)
+    for s in (-1, 1):
+        boot(bx + s * 0.06, wy_in1 - 0.27, SHELF, mat, tall, yaw + s * 0.05)
+for s in (-1, 1):                                                                               # tall rubber boots beside the bench
+    boot(-8.27 + s * 0.065, wy_in1 - 0.2, FL, "ip_boot_green", 0.38, -s * 0.08)
 house.span("ip_runner", (-0.5, -iy + 0.15, FL), (0.5, -iy + 1.1, FL + 0.012))                    # door mat
-for k in range(4):                                                                              # hall coat pegs
-    house.cyl("metal_dark", (-HX + e + 0.07, -3.2 + k * 0.25, FL + 1.68), 0.015, 0.015, 0.12, sides=6, axis='X')
-house.span("ip_counter", (-HX + e + 0.005, -3.35, FL + 1.6), (-HX + e + 0.03, -2.35, FL + 1.76))
+# Hall coat pegs, on the wall between the open front door and the living room. The boots' loops above once reused the name
+# e (the lining offset), which put this board, and every piece of furniture set by e below, a meter off its wall (B1767).
+assert abs(e - (PT / 2 - 0.01)) < 1e-6, "e is the lining offset; don't reuse the name"
+for k in range(4):
+    house.cyl("metal_dark", (-HX + e + 0.07, -2.695 + k * 0.25, FL + 1.68), 0.015, 0.015, 0.12, sides=6, axis='X')
+house.span("ip_counter", (-HX + e, -2.75, FL + 1.6), (-HX + e + 0.03, -1.89, FL + 1.76))
 
 # ------------------------------------------------------------------ ceiling lights
 # Old flush-mount ceiling lights: a thin rim against the ceiling and a shallow frosted glass dome, 11 cm in all.

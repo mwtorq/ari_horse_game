@@ -1324,6 +1324,7 @@ Use those only for testing a branch.
   - What people say shows as a short speech bubble over their head, with their name on a tag and at most two lines at a time; tap the bubble for the rest (B701).
 - **Ribbons and XP in the bag:** the bag shows your level, your XP toward the next level and a progress bar.
   - Its Ribbons page keeps every ribbon and championship cup you win, with the game day and time, the event, your place, the horse and the score or time.
+  - In a game saved before Dec 27, 2026, it brings back your championship cups and ribbons, your keepsakes from the Grand Theater, and a ribbon for your best round of show jumping, cross-country, dressage and barrel racing (B1765).
 - **Shops you can walk into,** in buildings of different widths (about 8 to 10 m;
   - the wide ones carry a third display table) and depths (9 to 12 m),
   - each laid out differently (counter, tables, shelves, wall colors, floors, some with corner stockrooms or stoves;
