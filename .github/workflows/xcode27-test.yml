@@ -1,0 +1,63 @@
+name: Xcode 27 test build
+
+# One-time test (user, Dec 27, 2026: "are we upgraded to iOS 27 & iPadOS 27 SDK?", "yes" to a separate test build).
+# Takes the Xcode project a finished ongoing build already exported and packs it with Xcode 27.1. It never touches
+# the normal downloads or Firebase. Lives only on this branch.
+on:
+  push:
+    branches: [claude/xcode27-test]
+permissions:
+  contents: write   # only for the unity-xcode27-test prerelease
+  actions: read     # the exported project of another run
+env:
+  SRC_RUN: "52178116207"
+  SRC_BUILD: "3592"
+jobs:
+  ipa:
+    name: iPhone and iPad file with Xcode 27
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Use Xcode 27.1
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.1.app
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+      - uses: actions/download-artifact@v7
+        with:
+          name: xcode-project
+          run-id: ${{ env.SRC_RUN }}
+          github-token: ${{ github.token }}
+      - name: Archive unsigned
+        run: |
+          tar -xzf xcode-project.tgz
+          cd AHorseChapter
+          xcodebuild -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
+            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/ranch.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/dd" -quiet \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            COMPILER_INDEX_STORE_ENABLE=NO archive
+      - name: Package and check
+        run: |
+          APP="$(find "$RUNNER_TEMP/ranch.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)"
+          if [ -z "$APP" ]; then echo "No .app in archive" >&2; exit 1; fi
+          P="$APP/Info.plist"; B=/usr/libexec/PlistBuddy
+          for k in CFBundleIdentifier CFBundleVersion DTXcode DTSDKName MinimumOSVersion UIRequiresFullScreen; do
+            echo "CHECK $k: $($B -c "Print :$k" "$P" 2>/dev/null || echo missing)"
+          done
+          $B -c 'Print :UIApplicationSceneManifest' "$P"
+          [ "$($B -c 'Print :CFBundleIdentifier' "$P")" = "com.timberwilde.ahorsechapter" ]
+          case "$($B -c 'Print :DTSDKName' "$P")" in iphoneos27*) ;; *) echo "Not the iOS 27 SDK" >&2; exit 1 ;; esac
+          mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          (cd dist && zip -qry AHorseChapter-xcode27-test-unsigned.ipa Payload)
+          ls -l dist/*.ipa
+      - name: Put the file on its own test download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          NOTES="Build $SRC_BUILD (run $SRC_RUN) packed with Xcode 27.1 and the iOS 27 SDK, to test on iPhone and iPad. Unsigned, for SideStore. Not the normal download, which is unity-dev-latest."
+          gh release view unity-xcode27-test >/dev/null 2>&1 || \
+            gh release create unity-xcode27-test --prerelease --target "$GITHUB_SHA" --title "Xcode 27 test of build $SRC_BUILD" --notes "$NOTES"
+          gh release upload unity-xcode27-test dist/AHorseChapter-xcode27-test-unsigned.ipa --clobber
