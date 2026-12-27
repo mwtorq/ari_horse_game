@@ -32,11 +32,15 @@ namespace CityLife
         Vector3 a, b;
         // Getting on or off a bus (B1059): a short straight walk between the sidewalk and the bus door.
         bool detour, boarding;
+        // On the bus: switched off in the next Update, never inside OnAnimatorMove. Unity goes on using the animator when
+        // that callback returns, and one whose object was switched off in it closes the game (iPhone crash report,
+        // Dec 26, 2026).
+        bool aboard;
         int afterFrom, afterTo;
         float afterT;
 
         /// <summary>Busy on the way to or from a bus: nobody else should send them anywhere.</summary>
-        public bool OnBusTrip => detour;
+        public bool OnBusTrip => detour || aboard;
 
         // Waiting at a bus shelter (B1165): about one walker in four who passes a shelter stops there a while, and gets
         // on if a bus comes.
@@ -187,6 +191,7 @@ namespace CityLife
 
         void OnDisable()
         {
+            aboard = false;
             if (chatWith != null) EndChat();
             if (hiddenNear) { hiddenNear = false; foreach (var r in looks) if (r != null) r.forceRenderingOff = false; }
         }
@@ -237,6 +242,7 @@ namespace CityLife
         void Update()
         {
             if (life == null) return;
+            if (aboard) { gameObject.SetActive(false); return; }
             NearCamera();
             if (leader != null && !detour)
             {
@@ -297,7 +303,7 @@ namespace CityLife
 
         void OnAnimatorMove()
         {
-            if (life == null || anim == null) return;
+            if (life == null || anim == null || aboard) return;
             if (leader != null && !detour) { if (leader.gameObject.activeSelf) Mirror(); return; }
             float step = Mathf.Max(0f, Vector3.Dot(anim.deltaPosition, transform.forward));
             Vector3 want = CityLife.Flat(b - a).normalized;
@@ -307,7 +313,7 @@ namespace CityLife
             if (detour && s >= len)
             {
                 detour = false;
-                if (boarding) { gameObject.SetActive(false); return; }
+                if (boarding) { aboard = true; return; }
                 from = afterFrom; to = afterTo; cross = false;
                 Leg();
                 s = len * afterT;
