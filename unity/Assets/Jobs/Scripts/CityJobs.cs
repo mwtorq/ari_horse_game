@@ -872,8 +872,7 @@ namespace Jobs
                 // Tall enough for the stop line, a shift moment and "Next: ...", however they wrap.
                 float h = Mathf.Max(f * 3.2f, label.CalcHeight(new GUIContent(said), w - f) + f * 0.8f);
                 var r = new Rect(GameScreen.width * 0.12f, sy, w, h);
-                Box(r, new Color(0f, 0f, 0f, 0.6f));
-                RanchHud.Label(r, said, label);
+                RanchHud.Notice(r, said, label);
             }
         }
 

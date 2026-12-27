@@ -101,7 +101,7 @@ namespace Ranch
             }
             GUI.color = Color.white;
             if (Time.time < noteUntil)
-                RanchHud.Label(new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.27f, GameScreen.width * 0.6f, u * 4f), note, label);
+                RanchHud.Notice(new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.27f, GameScreen.width * 0.6f, u * 4f), note, label);
         }
 
         void Say(string text) { note = text; noteUntil = Time.time + 4f; }

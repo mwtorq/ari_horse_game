@@ -409,6 +409,7 @@ namespace Saves
         }
 
         bool crashSeen;
+        Rect crashAt;               // where the crash note was last drawn; empty while a panel hides it
 
         /// <summary>B233: after a session that ended without a pause or quit, the step it was in, shown at the
         /// bottom of every screen (the creator too, since a crash before the names were saved reopens it,
@@ -417,22 +418,11 @@ namespace Saves
         {
             if (crashSeen || Breadcrumb.LastCrash == null) return;
             string text = "Last time the game closed during: " + Breadcrumb.LastCrash + "   (tap to hide)";
-            float w = safe.width * 0.92f, pad = 10f;
-            float h = Mathf.Min(safe.height * 0.16f, small.CalcHeight(new GUIContent(text), w - pad * 2f) + pad);
-            var r = new Rect(safe.x + safe.width * 0.04f, safe.yMax - safe.height * 0.02f - h, w, h);
-            // The box and its words move together off the game's buttons (HudSpace), and the tap is read where they
-            // ended up. A see-through button here counted as something the words must keep off, so they moved up and
-            // left an empty dark box behind (B1750).
-            var was = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.75f);
-            Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
-            GUI.color = new Color(1f, 0.85f, 0.4f);
-            Ranch.RanchHud.Label(new Rect(r.x + pad, r.y, r.width - pad * 2f, r.height), text, small);
-            GUI.color = was;
+            // The note keeps off the game's buttons and the tap is read where it was drawn (B1750).
+            var at = Ranch.RanchHud.Notice(new Rect(safe.x + safe.width * 0.04f, safe.yMax - safe.height * 0.13f, safe.width * 0.92f, safe.height * 0.11f), text, small);
             var e = Event.current;
-            if (e.type != EventType.MouseDown || Ranch.RanchHud.Covered) return;
-            var at = HorseChapter.UiLook.HudSpace.Box(r);
-            if (!at.Contains(e.mousePosition) || HorseChapter.UiLook.HudSpace.Hidden(at)) return;
+            if (e.type == EventType.Repaint) crashAt = at;
+            if (e.type != EventType.MouseDown || Ranch.RanchHud.Covered || !crashAt.Contains(e.mousePosition)) return;
             crashSeen = true;
             e.Use();
         }
@@ -441,10 +431,8 @@ namespace Saves
         {
             if (Time.unscaledTime >= noticeUntil || notice.Length == 0) return;
             var nr = new Rect(safe.x, safe.y + safe.height * 0.16f, safe.width, safe.height * 0.1f);
-            GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            Ranch.RanchHud.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), notice, body);
             GUI.color = Color.white;
-            Ranch.RanchHud.Label(nr, notice, body);
+            Ranch.RanchHud.Notice(nr, notice, body);
         }
 
         // ------------------------------------------------------------------ typing

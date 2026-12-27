@@ -253,6 +253,65 @@ namespace Ranch
         /// <summary>Resets the held-back count (HUD stills, before a frame is drawn by hand).</summary>
         public static void CountFromNow() { heldFrame = Time.frameCount; HeldBack = 0; }
 
+        /// <summary>Where a notice wants to be: as big as its words need, in the middle of the given zone, inside the safe
+        /// area. On an upright phone it may be wider than the zone, so the words take fewer lines.</summary>
+        public static Rect NoticeRect(Rect zone, string text, GUIStyle style)
+        {
+            var safe = GameScreen.safeArea;
+            float f = Mathf.Max(12, style.fontSize), padX = f * 0.6f, padY = f * 0.4f, top = GameScreen.height - safe.yMax;
+            float most = Mathf.Min(Narrow ? Mathf.Max(zone.width, safe.width * 0.8f) : zone.width, safe.width * 0.96f);
+            bool wrap = style.wordWrap;
+            fitText.text = text;
+            style.wordWrap = false;
+            float w = Mathf.Min(most, style.CalcSize(fitText).x + padX * 2f + 2f);
+            style.wordWrap = true;
+            float h = style.CalcHeight(fitText, w - padX * 2f) + padY * 2f;
+            style.wordWrap = wrap;
+            float x = Mathf.Clamp(zone.center.x - w * 0.5f, safe.x, Mathf.Max(safe.x, safe.xMax - w));
+            float y = Mathf.Clamp(zone.center.y - h * 0.5f, top, Mathf.Max(top, top + safe.height - h));
+            return new Rect(x, y, w, h);
+        }
+
+        /// <summary>A notice: a passing message on the game's screens. It has no box, since a box or leather reads as a button
+        /// (user, Dec 27, 2026: "The leather cards are buttons. The notices are not. Make them visible depending on what
+        /// it is over", B1785). Its words are light with a dark edge, or dark with a light edge, by how bright the picture
+        /// behind them is (NoticeInk), and notices stack instead of covering each other (B1784). Give the zone it belongs
+        /// in. Returns where it was drawn, or an empty rect when something hides it.</summary>
+        public static Rect Notice(Rect zone, string text, GUIStyle style)
+        {
+            if (Covered || string.IsNullOrEmpty(text)) return default;
+            text = PcPlay.PcInput.Words(text);
+            var r = NoticeRect(zone, text, style);
+            if (HorseChapter.UiLook.HudSpace.Hidden(r)) return default;
+            var at = HorseChapter.UiLook.HudSpace.Notice(r, text);
+            if (Event.current.type != EventType.Repaint) return at;
+            bool dark = HorseChapter.UiLook.NoticeInk.Dark(at, text);
+            var tint = GUI.color;
+            var words = style.normal.textColor;
+            bool wrap = style.wordWrap;
+            float f = Mathf.Max(12, style.fontSize), padX = f * 0.6f, edge = Mathf.Max(1.5f, f * 0.06f);
+            var inner = new Rect(at.x + padX, at.y, at.width - padX * 2f, at.height);
+            style.normal.textColor = Color.white;           // the color comes from GUI.color below
+            style.wordWrap = true;
+            Color rim = HorseChapter.UiLook.NoticeInk.Edge(dark), ink = HorseChapter.UiLook.NoticeInk.Words(dark);
+            // A soft wide ring, then a firm thin one, then the words.
+            for (int ring = 2; ring >= 1; ring--)
+            {
+                GUI.color = new Color(rim.r, rim.g, rim.b, (ring == 2 ? 0.22f : 0.85f) * tint.a);
+                for (int k = 0; k < 8; k++)
+                {
+                    float a = k * Mathf.PI / 4f;
+                    GUI.Label(new Rect(inner.x + Mathf.Cos(a) * edge * ring, inner.y + Mathf.Sin(a) * edge * ring, inner.width, inner.height), text, style);
+                }
+            }
+            GUI.color = new Color(ink.r, ink.g, ink.b, tint.a);
+            GUI.Label(inner, text, style);
+            style.wordWrap = wrap;
+            style.normal.textColor = words;
+            GUI.color = tint;
+            return at;
+        }
+
         public static void Label(Rect r, string text, GUIStyle style)
         {
             text = PcPlay.PcInput.Words(text);                 // "Tap" reads "Click" on a PC (B1701)

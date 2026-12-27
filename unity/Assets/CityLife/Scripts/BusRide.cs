@@ -563,7 +563,7 @@ namespace CityLife
             if (Time.time < noteUntil && note.Length > 0) Banner(note);
         }
 
-        /// <summary>Words under the clock at the top of the screen, on a dark strip.</summary>
+        /// <summary>Words under the clock at the top of the screen.</summary>
         void Banner(string text)
         {
             words.fontSize = Mathf.Max(14, RanchHud.FontBase / 30);
@@ -571,10 +571,8 @@ namespace CityLife
             var c = new GUIContent(text);
             float w = Mathf.Min(most, words.CalcSize(c).x + words.fontSize * 1.6f), h = words.CalcHeight(c, w - words.fontSize) + words.fontSize * 0.5f;
             var r = new Rect(GameScreen.safeArea.x + (GameScreen.safeArea.width - w) / 2f, RanchHud.ClockRect.yMax + words.fontSize * 0.4f, w, h);
-            GUI.color = new Color(0f, 0f, 0f, 0.55f);
-            RanchHud.Shape(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
-            RanchHud.Label(r, text, words);
+            RanchHud.Notice(r, text, words);
         }
 
         void DrawList()

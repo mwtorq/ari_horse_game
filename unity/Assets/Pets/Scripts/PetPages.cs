@@ -120,8 +120,7 @@ namespace Pets
                 {
                     float w = GameScreen.width * 0.76f;
                     var r = new Rect(GameScreen.width * 0.12f, GameScreen.height * 0.26f, w, Mathf.Max(f * 2.4f, label.CalcHeight(new GUIContent(said), w - f) + f * 0.8f));
-                    Box(r, new Color(0f, 0f, 0f, 0.6f));
-                    RanchHud.Label(r, said, label);
+                    RanchHud.Notice(r, said, label);
                 }
                 return;
             }

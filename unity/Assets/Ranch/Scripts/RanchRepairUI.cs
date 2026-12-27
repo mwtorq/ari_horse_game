@@ -117,7 +117,7 @@ namespace Ranch
             if (Time.time < saidUntil && said != "")
             {
                 var r = new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.64f, GameScreen.width * 0.7f, u * 2.6f);
-                Shadowed(r, said, label);
+                RanchHud.Notice(r, said, label);
             }
         }
 

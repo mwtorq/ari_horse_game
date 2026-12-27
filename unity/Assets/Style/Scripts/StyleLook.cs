@@ -264,11 +264,7 @@ namespace Style
                 var safe = GameScreen.safeArea;
                 float w = Mathf.Min(safe.width * 0.8f, noteStyle.fontSize * 14f), h = noteStyle.fontSize * 2.2f;
                 var box = new Rect(safe.x + (safe.width - w) / 2f, GameScreen.height - safe.yMax + safe.height * 0.45f, w, h);
-                var was = GUI.color;
-                GUI.color = new Color(0.16f, 0.11f, 0.07f, 0.82f);         // a dark saddle-leather band behind the words
-                if (Event.current.type == EventType.Repaint) Ranch.RanchHud.Shape(box, Texture2D.whiteTexture, ScaleMode.StretchToFill, true);
-                GUI.color = was;
-                Ranch.RanchHud.Label(box, "Changing style...", noteStyle);
+                Ranch.RanchHud.Notice(box, "Changing style...", noteStyle);
             }
             if (!Ranch.RanchHud.MenuOpen || Ranch.RanchMap.IsOpen) return;
             if (buttonStyle == null) buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };

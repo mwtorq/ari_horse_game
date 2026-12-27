@@ -1659,10 +1659,8 @@ namespace Ranch
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 hintStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 28);
                 var nr = new Rect(0f, GameScreen.height * 0.74f, GameScreen.width, GameScreen.height * 0.1f);
-                GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                Ranch.RanchHud.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), notice, hintStyle);
                 GUI.color = Color.white;
-                Ranch.RanchHud.Label(nr, notice, hintStyle);
+                Ranch.RanchHud.Notice(nr, notice, hintStyle);
             }
 
             if (hintAlpha > 0.01f)
@@ -1676,10 +1674,8 @@ namespace Ranch
                 string hint = !PcPlay.PcInput.On ? "One finger: move and turn     Two fingers: look around"
                     : PcPlay.PcInput.PadLast ? "Left stick: move and turn     Right stick: look around"
                     : "Arrow keys or W A S D: move     Right mouse button: look around";
-                GUI.color = new Color(0f, 0f, 0f, 0.55f * hintAlpha);
-                Ranch.RanchHud.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), hint, hintStyle);
                 GUI.color = new Color(1f, 1f, 1f, hintAlpha);
-                Ranch.RanchHud.Label(rect, hint, hintStyle);
+                Ranch.RanchHud.Notice(rect, hint, hintStyle);
             }
             GUI.color = Color.white;
         }

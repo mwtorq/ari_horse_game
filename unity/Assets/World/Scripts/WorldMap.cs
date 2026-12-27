@@ -790,10 +790,8 @@ namespace World
                 float tu = Mathf.Max(14f, Ranch.RanchHud.FontBase / 26f);
                 var ts = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true, fontSize = Mathf.RoundToInt(tu * 0.85f) };
                 var tr = new Rect(GameScreen.width * 0.14f, GameScreen.height * 0.2f, GameScreen.width * 0.72f, tu * 2.6f);
-                GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.72f);
-                Ranch.RanchHud.Shape(tr, pixel);
                 GUI.color = Color.white;
-                Ranch.RanchHud.Label(tr, toast, ts);
+                Ranch.RanchHud.Notice(tr, toast, ts);
             }
             if (!IsOpen || map == null) { picked = -1; cluster.Clear(); return; }
             if (fogDirty)
@@ -1051,10 +1049,8 @@ namespace World
             if (traveling || (toast != null && Time.unscaledTime < toastUntil))
             {
                 var tr = new Rect(box.x + u * 0.5f, box.y + u * 0.4f, box.width - u, u * 1.8f);
-                GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.88f);
-                Ranch.RanchHud.Shape(tr, pixel);
                 GUI.color = Color.white;
-                Ranch.RanchHud.Label(tr, traveling ? "Teleporting to " + Article(travelName) + "..." : toast, label);
+                Ranch.RanchHud.Notice(tr, traveling ? "Teleporting to " + Article(travelName) + "..." : toast, label);
             }
 
             // travel bar under the map: what to do, or the chosen place and its button

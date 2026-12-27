@@ -262,7 +262,7 @@ namespace World
 
         void Say(string text) { note = text; noteUntil = Time.time + 7f; }
 
-        /// <summary>Words under the clock at the top of the screen, on a dark strip (as on the city bus).</summary>
+        /// <summary>Words under the clock at the top of the screen (as on the city bus).</summary>
         void OnGUI()
         {
             if (Time.time >= noteUntil || note.Length == 0) return;
@@ -272,10 +272,8 @@ namespace World
             float w = Mathf.Min(GameScreen.safeArea.width * 0.7f, words.CalcSize(text).x + words.fontSize * 1.6f);
             float h = words.CalcHeight(text, w - words.fontSize) + words.fontSize * 0.5f;
             var r = new Rect(GameScreen.safeArea.x + (GameScreen.safeArea.width - w) / 2f, RanchHud.ClockRect.yMax + words.fontSize * 0.4f, w, h);
-            GUI.color = new Color(0f, 0f, 0f, 0.55f);
-            RanchHud.Shape(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
-            RanchHud.Label(r, note, words);
+            RanchHud.Notice(r, note, words);
         }
 
         /// <summary>Build check: over two game years, every week has its share of nights, and the lights come out only in

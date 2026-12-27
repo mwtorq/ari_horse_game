@@ -98,6 +98,9 @@ namespace HorseChapter.UiLook.EditorTools
             string insideBad = HudSpace.InsideTest();
             Debug.Log($"[HUD] words-inside-a-button rule: {insideBad ?? "other words move off, the button's own stay"}");
             if (insideBad != null) throw new HudOverflowException("words-inside-a-button rule: " + insideBad);
+            string stackBad = HudSpace.StackTest();
+            Debug.Log($"[HUD] notices rule: {stackBad ?? "two notices for one spot stack"}");
+            if (stackBad != null) throw new HudOverflowException("notices rule: " + stackBad);
             string panelBad = HudSpace.PanelTest();
             Debug.Log($"[HUD] open-panel rule: {(panelBad ?? "a panel hides the other buttons and boxes, and keeps its own")}; hidden in the stills: {HudSpace.HiddenCount}");
             if (panelBad != null) throw new HudOverflowException("open-panel rule: " + panelBad);
