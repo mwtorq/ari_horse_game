@@ -1,0 +1,4 @@
+## backlog: Open
+| B1787 | Firebase App Distribution for iPhone and iPad installs | built, waiting for the Apple and Firebase setup; not run yet | User → coordinator | 2026-12-27 | User (11:27 AM CST): "add Firebase for iOS distribution", with https://firebase.google.com/docs/ios/setup, and "I have an Apple dev account". The iPhone job signs the same archive for the registered devices and sends it to the Firebase group `testers` after the SideStore IPA is published. It is skipped until six repository secrets exist. No Firebase code goes in the app. | B610 |
+## decisions: Builds, CI and repository
+- **Dec 27, 11:27 AM (B1787):** "add Firebase for iOS distribution": builds of `ongoing` also go to Firebase App Distribution as a signed copy for registered iPhones and iPads, beside the SideStore IPA, which stays.
