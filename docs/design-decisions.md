@@ -1133,6 +1133,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Thread's pick: horses get no hungrier or thirstier meanwhile either.
 - **Dec 26, 11:05 PM (B1762):** "Also when looking in bag": the clock, hunger and thirst also stand still while the Bag is open.
 - **Dec 27 (B1771, the thread's pick):** no camping within 60 m of a shop's door in any town; ride out a little way to pitch the tent.
+- **Dec 27, 9:45 AM (B1782):** "Should you be able to take a job at a landmark when it's closed?", then "Yes" to no: no job is offered at a workplace while it is closed; it says when its jobs open instead, and places that never close keep theirs.
 
 ## 17. Sound
 
