@@ -12,11 +12,14 @@ namespace Ranch
         [Range(0f, 1f)] public float hunger = 0.8f;
         [Range(0f, 1f)] public float thirst = 0.8f;
         [Range(0f, 1f)] public float coat = 0.75f;
-        /// <summary>Minutes of play for a full level to run out at rest. A game day is 24 minutes: feed is a
+        /// <summary>Minutes of play for a full level to run out at rest. Tied to the game day's length: feed is a
         /// daily routine with slack (a full horse lasts a day and a half), water lasts two and a half days
         /// (it ran out in 30 minutes, 19 at a gallop, and the user found that too fast: B415), and the coat
         /// is the slowest, about four days.</summary>
-        public float hungerMinutes = 36f, thirstMinutes = 60f, coatMinutes = 96f;
+        public float hungerMinutes = HungerDays * RanchClock.RealMinutesPerDay, thirstMinutes = 2.5f * RanchClock.RealMinutesPerDay,
+            coatMinutes = CoatDays * RanchClock.RealMinutesPerDay;
+        /// <summary>Game days a grown horse's feed and clean coat last at rest.</summary>
+        public const float HungerDays = 1.5f, CoatDays = 4f;
 
         /// <summary>What the horse is good at (design point 16), each 0 to 1 and shown as a bar. Every horse
         /// starts somewhere different (set from its name) and gets better with work: galloping builds speed,

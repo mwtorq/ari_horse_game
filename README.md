@@ -131,7 +131,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
    - Level up as far as you like: there is no top level.
 
 **A day on the ranch**
-- A game day lasts 24 real minutes, from sunrise to midnight.
+- A game day lasts 48 real minutes, so one game hour is two minutes of play.
 - You wake up in the ranch house.
   - After dark, iron lanterns light the porch and the kitchen door, and warm lamplight fills the rooms and the doorway.
 - You feed and water the horses, perhaps turning one out to graze, and then the day is free.
@@ -775,7 +775,7 @@ This is where each point stands:
 | 6 | Dismount when stopped | Built |
 | 7 | Barn starts with empty stalls | Built (six stalls) |
 | 8 | Tame, breed and buy horses | Built (breeding at Juan's, foals are born in the mare's stall and grow up) |
-| 9 | House on the ranch, wake there daily, 24 minutes = 1 day | Built |
+| 9 | House on the ranch, wake there daily, 48 minutes = 1 day | Built |
 | 10 | Shows: jumping, dressage, barrels, racing, cross-country | Built (started by each show's host; dressage set test and freestyle; a 12-fence cross-country course) |
 | 11 | Jumping with a timing bar | Built |
 | 12 | Town shops (treats, tack, clothes, equipment, garden) and selling crops | Built (picture-card shops in town, city, villages and small towns; practice jumps and barrels at Mark's; 61 kinds of plants to grow and sell from Frank's) |
@@ -943,7 +943,7 @@ Use those only for testing a branch.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
   - Furnished and lived in, with room to move easily through its doors and halls.
-- **Day clock:** a game day lasts 24 real minutes, with the sun moving across the sky.
+- **Day clock:** a game day lasts 48 real minutes, with the sun moving across the sky.
   - From 6 PM on, sleep in your bed to skip to morning.
   - From 9 PM on, a **Sleep** button shows anywhere on your ranch, on foot, riding or driving, so there is no walk back to the bedroom.
     - You wake beside your bed, and the horse, car or truck you had with you is put away for the night.
@@ -1227,7 +1227,7 @@ Use those only for testing a branch.
 - The rider sits down in the saddle, astride, and follows the horse's back, leaning with the pace.
 
 ### Care and chores
-- **Fed, Water and Coat** levels for each horse that run down over time (hunger empties in about 36 real minutes at rest, thirst in 60, coat in 96) and faster with work.
+- **Fed, Water and Coat** levels for each horse that run down over time (at rest hunger empties in about a day and a half of game time, thirst in two and a half days, coat in four) and faster with work.
 - **Hay and grain:** take hay from the bales or grain from the feed barrels (carry up to five in all), then Feed hay or Feed grain.
   - Grain fills more.
   - The food room holds 32 weathered bales in sun-faded tan straw shades, and the stack shrinks bale by bale as you take hay or pack flakes for the trail.

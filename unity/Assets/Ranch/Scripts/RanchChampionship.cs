@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Ranch
 {
     /// <summary>
-    /// Town championships (B235). Every 2 to 5 game days (RanchClock: 24 real minutes a day) one of the show
+    /// Town championships (B235). Every 2 to 5 game days one of the show
     /// events holds a championship: the jumping round, the race lap, the barrel round, the dressage test or cross-country. It opens at a set hour
     /// between 9 AM and 1 PM and stays open for six game hours. The notice board on the town plaza
     /// (RanchNoticeBoard) announces the next one. While it is open, any normal round at that venue is a

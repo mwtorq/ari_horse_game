@@ -196,7 +196,7 @@ namespace World
             PitchTent();
             float hours = clock.SleepUntilMorning();
             foreach (var needs in FindObjectsByType<Ranch.HorseNeeds>(FindObjectsSortMode.None))
-                if (needs != null) needs.Tick(hours * 60f, 0f);
+                if (needs != null) needs.Tick(hours * Ranch.RanchClock.SecondsPerHour, 0f);
             Say("Good morning! " + clock.Label + ".\nYour horse will want food and water.", 5f);
             yield return new WaitForSeconds(1.2f);
             for (float t = 1f; t > 0f; t -= Time.deltaTime / 1.5f) { fade = t; yield return null; }

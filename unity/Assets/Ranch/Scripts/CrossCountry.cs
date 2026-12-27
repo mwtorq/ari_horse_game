@@ -16,7 +16,7 @@ namespace Ranch
         public const string Role = "cross-country host";
         public const float RoundSeconds = 240f;
         /// <summary>Game hours a whole round can take, for the before-midnight and closing-time rules.</summary>
-        public const float RideHours = (RoundSeconds + 6f) / 60f;
+        public const float RideHours = (RoundSeconds + 6f) / RanchClock.SecondsPerHour;
         const float StartReach = 45f, LeaveReach = 330f;
         // 12 fences with a timed takeoff are 84 points and a quick round 16 more, so the ribbons fall at the jumping
         // show's own scores.

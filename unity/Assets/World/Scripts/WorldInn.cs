@@ -279,7 +279,7 @@ namespace World
             LastNight = place ? (stall ? "stall" : "tie") : "";
             float hours = clock.SleepUntilMorning();
             foreach (var needs in FindObjectsByType<Ranch.HorseNeeds>(FindObjectsSortMode.None))
-                if (needs != null) needs.Tick(hours * 60f, 0f);
+                if (needs != null) needs.Tick(hours * Ranch.RanchClock.SecondsPerHour, 0f);
             var own = horse != null ? horse.GetComponent<Ranch.HorseNeeds>() : null;
             if (own != null && (stall || !inn.lodging)) { own.Feed(1f); own.Drink(1f); }
             if (own != null && stall) own.Brush(1f);

@@ -22,7 +22,7 @@ namespace World
         public static readonly Vector2 Lookout = new Vector2(3310f, -2472f);
         const float FullWithin = 900f, GoneBeyond = 1700f;      // meters from the lookout
         const float TellWithin = 130f;
-        const float FadeHours = 0.25f;                          // 15 seconds to come out or fade away
+        const float FadeHours = 0.25f;                          // half a minute to come out or fade away
 
         /// <summary>The open snow round the lookout: no trees within 50 m of the tower, nor to the north of it out to about
         /// 125 m, where they hid the sky (and one grew up through the tower). WorldBuilder plants none there.</summary>
@@ -180,8 +180,8 @@ namespace World
         {
             if (!Build()) return;
             Hours(day, out float from, out _);
-            // One game hour is one real minute. Starting from each night's own offset, no two nights fold alike.
-            mat.SetFloat(ClockId, (hour - from) * 60f * (24f / RanchClock.RealMinutesPerDay) + 20f + 400f * Roll(day, 303));
+            // Moves in real seconds, whatever the day's length. Starting from each night's own offset, no two nights fold alike.
+            mat.SetFloat(ClockId, (hour - from) * RanchClock.SecondsPerHour + 20f + 400f * Roll(day, 303));
             mat.SetFloat(StrengthId, strength);
             Shader.SetGlobalFloat(OutId, strength);
             RanchClock.SkyGlow = Glow * strength;
