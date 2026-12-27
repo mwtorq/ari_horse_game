@@ -74,7 +74,7 @@ namespace Ranch.EditorTools
             return (bool)f.GetValue(c);
         }
 
-        static void Open<T>(bool on, ref T added) where T : MonoBehaviour
+        internal static void Open<T>(bool on, ref T added) where T : MonoBehaviour
         {
             if (!on) { if (added != null) Object.DestroyImmediate(added.gameObject); added = null; }
             var c = Object.FindFirstObjectByType<T>();

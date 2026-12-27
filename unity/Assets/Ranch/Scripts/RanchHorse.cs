@@ -55,6 +55,8 @@ namespace Ranch
         public bool OnIce => grip < 1f;
 
         public HorseNeeds Needs { get; private set; }
+        /// <summary>For the HUD stills: the needs without a running game.</summary>
+        public void NeedsForStill() { if (Needs == null) Needs = GetComponent<HorseNeeds>(); }
 
         [Header("Wild horses")]
         [Tooltip("Born wild: lives in a herd until it trusts the player enough to be ridden.")]

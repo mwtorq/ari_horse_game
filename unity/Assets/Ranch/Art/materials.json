@@ -1753,6 +1753,40 @@
    "instancing": false
   },
   {
+   "name": "name_board",
+   "base": "Textures/planks_weathered_diff.jpg",
+   "normal": "Textures/planks_weathered_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.42,
+    0.27,
+    0.18
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "name_brass",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.8,
+    0.62,
+    0.32
+   ],
+   "smoothness": 0.45,
+   "metallic": 0.35,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
    "name": "cat_walk_coat",
    "base": "Textures/cat_walk_ginger.jpg",
    "normal": "",

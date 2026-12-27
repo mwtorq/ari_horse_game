@@ -37,6 +37,9 @@ namespace Backlog
 
         public static bool IsYoung(RanchHorse h) => IsFoal(h) && Age(h) < RideDays;
 
+        /// <summary>The stall a young foal shares with its mother, or 0: for the name plates (RanchStallPlate, B1759).</summary>
+        public static int MothersStall(RanchHorse h) => IsYoung(h) ? RanchStore.GetInt(FoalKey(h) + "stall", 0) : 0;
+
         /// <summary>How grown a foal is, 0 at birth to 1: slowly for a day and a half, then it shoots up.</summary>
         static float Grown(float age)
         {
