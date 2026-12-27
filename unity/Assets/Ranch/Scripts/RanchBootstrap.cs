@@ -169,6 +169,7 @@ namespace Ranch
                 float budget = TinyMemory ? TinyPixelBudget : LowMemory ? LowPixelBudget : PixelBudget;
                 float scale = Mathf.Clamp(Mathf.Sqrt(budget / pixels), 0.55f, 1f);
                 urp.renderScale = scale;
+                DeviceFit.ScreenBudget.Fitted(budget, 0.55f);
                 if (LowMemory || pixels > PixelBudget * 1.2f) urp.msaaSampleCount = 2;
                 Debug.Log($"[Ranch] screen {GameScreen.width}x{GameScreen.height}, render scale {scale:0.00}, MSAA {urp.msaaSampleCount}");
             }

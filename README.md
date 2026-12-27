@@ -880,6 +880,8 @@ Use those only for testing a branch.
   - On those, real buildings stand within about 220 yards (big landmarks up to 350), with simple shapes beyond, because the middle of the city held more buildings than a 9th-gen iPad has room for and closed the game at the Pet Adoption Center.
   - When memory still runs short, real buildings give way to simple shapes closer in, down to 120 yards, and come back once there is room.
   - The Windows PC version keeps its own frame limit on its Settings page.
+- **iPad windows:** the game asks to open over the whole iPad screen, and every screen fits itself again when the player changes the window's size.
+  - The picture quality is fitted again too, so a small window made full screen stays inside an older iPad's memory.
 - **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad).
   - On 3 GB devices only the land within about two thirds of a mile is drawn, and the game reads how much memory iOS still allows it and cuts texture size, shadows and render size in steps before iOS would close it.
   - The crash line carries those iOS figures.
