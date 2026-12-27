@@ -25,6 +25,8 @@ Shader "Style/Toon"
         _Sway ("Sway in the current", Range(0, 2)) = 0
         _MoonGray ("Moonlight color taken out", Range(0, 1)) = 0
         _ViewCutOn ("Not drawn between the riding camera and the rider", Float) = 0
+        _Natural ("Soft, matte highlights (people and horses on a PC)", Range(0, 1)) = 0
+        _EdgeToMask ("Soft cut edges (alpha to coverage)", Float) = 0
     }
     SubShader
     {
@@ -54,6 +56,8 @@ Shader "Style/Toon"
             half _Sway;
             half _MoonGray;
             half _ViewCutOn;
+            half _Natural;
+            half _EdgeToMask;
         CBUFFER_END
 
         // Tree trunks and branches between the riding camera and the rider are not drawn (B1507), as the leaves in
@@ -101,6 +105,7 @@ Shader "Style/Toon"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
             Cull [_Cull]
+            AlphaToMask [_EdgeToMask]
             ZWrite On
 
             HLSLPROGRAM
@@ -162,7 +167,16 @@ Shader "Style/Toon"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 ViewCut(i.positionWS, i.positionCS);
+                half alpha = 1.0h;
+            #if defined(_ALPHATEST_ON)
+                half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor;
+                // Manes, tails and lashes: a soft edge with MSAA on a PC, where a hard cut glittered as they moved.
+                if (_EdgeToMask > 0.5h) alpha = AlphaClip(tex.a, _Cutoff);
+                else clip(tex.a - _Cutoff);
+                half3 albedo = tex.rgb;
+            #else
                 half3 albedo = ToonSample(i.uv).rgb;
+            #endif
                 if (_Sway > 0.0h)
                 {
                     // Drawn kelp: deep olive at the root, warming to golden at the tips, with soft bands along
@@ -229,16 +243,23 @@ Shader "Style/Toon"
 
                 // One drawn highlight on smooth surfaces (a horse's coat, tack, paint).
                 half3 H = normalize(sun.direction + V);
-                half spec = smoothstep(0.55h, 0.75h, pow(saturate(dot(N, H)), 28.0h));
+                half ndh = saturate(dot(N, H));
+                half spec = smoothstep(0.55h, 0.75h, pow(ndh, 28.0h));
+                // _Natural (B1757): on a PC's large sharp picture the drawn highlight and rim, with their hard edges and
+                // white color, showed as flat gray plastic patches that jumped about as a body moved. There the
+                // highlight is broad, faint and without an edge, and the rim keeps the surface's own color.
+                spec = lerp(spec, pow(ndh, 9.0h) * 0.25h, _Natural);
                 col += sun.color * (spec * _Smoothness * _Sheen * lit * 0.6h);
 
                 // A rim of light on the sunlit side of the silhouette.
                 half ndv = saturate(dot(N, V));
                 half rim = smoothstep(0.58h, 0.86h, 1.0h - ndv) * smoothstep(-0.15h, 0.35h, ndl) * cast;
-                col += lerp(albedo, half3(1.0h, 1.0h, 1.0h), 0.55h) * sun.color * (rim * _Rim);
+                half edge = 1.0h - ndv;
+                rim = lerp(rim, edge * edge * edge * saturate(ndl) * cast * 0.5h, _Natural);
+                col += lerp(albedo, half3(1.0h, 1.0h, 1.0h), lerp(0.55h, 0.06h, _Natural)) * sun.color * (rim * _Rim);
 
                 col = MixFog(StyleKnee(col), i.fogAndVertexLight.x);
-                return half4(col, 1.0h);
+                return half4(col, alpha);
             }
             ENDHLSL
         }
