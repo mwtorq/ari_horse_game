@@ -263,7 +263,8 @@ namespace Ranch
             if (open == null)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (Ranch.RanchHud.Button(ShopButtonRect(), "Shop", button) && !Special(near.name)) { open = near; said = ""; tasksOpen = false; if (player != null) player.Did("town"); }
+                // A shut shop has no Shop button; its door says when it opens (B1736).
+                if (Economy.ShopHours.IsOpen(near.name) && Ranch.RanchHud.Button(ShopButtonRect(), "Shop", button) && !Special(near.name)) { open = near; said = ""; tasksOpen = false; if (player != null) player.Did("town"); }
                 GUI.color = Color.white;
                 return;
             }
