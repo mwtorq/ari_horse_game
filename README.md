@@ -528,7 +528,7 @@ Each sport has a venue out in the countryside, with a host:
   - Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
   - The mall's boots, jeans, hats and saddles are shaped goods: boots with heels, soft folded jeans, hats with curled brims, and English and Western saddles.
   - All 20 mall shops and the three food counters have one name board each, just as long as the name, with raised letters in the shop's own style and colors, so no board has a blank end and nothing hangs in front of a name.
-  - The mall saddlery and the town and city tack shops show their bridles on true-to-life horse heads on wall boards, each with a browband, noseband, cheekpieces, throatlatch, ring bit and reins laid over the neck.
+  - The mall saddlery, the town and city tack shops, the barn's tack room and the Grand Theater's stable show their bridles on true-to-life horse heads on wall boards, each with a browband, noseband, cheekpieces, throatlatch, ring bit and reins laid over the neck.
   - Every picture of horse gear in the shops and the bag shows the game's own gear worn by the game's own horse.
   - Shop pictures stay sharp and keep their true colors, also on a phone short of memory.
   - The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.

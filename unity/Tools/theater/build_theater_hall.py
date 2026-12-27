@@ -851,20 +851,17 @@ def saddle(m, y, z0):
 
 
 def bridle(m, y, zh):
-    """A bridle hung on a hook in the west wall: crown, cheek pieces, browband, noseband, bit and reins."""
-    x = -15.8
-    w = 0.022
-    m.beam("th_iron", (-15.95, y, zh), (x + 0.04, y, zh + 0.03), 0.025)                       # hook
-    m.beam("th_leather", (x, y - 0.07, zh - 0.04), (x, y + 0.07, zh - 0.04), w)
-    for sg in (-1, 1):
-        m.beam("th_leather", (x, y + sg * 0.07, zh - 0.04), (x + 0.01, y + sg * 0.075, zh - 0.55), w)
-    m.beam("th_white", (x + 0.02, y - 0.08, zh - 0.12), (x + 0.02, y + 0.08, zh - 0.12), 0.026)  # browband
-    m.beam("th_leather", (x + 0.02, y - 0.08, zh - 0.46), (x + 0.02, y + 0.08, zh - 0.46), 0.03)  # noseband
-    m.beam("th_iron", (x + 0.02, y - 0.1, zh - 0.56), (x + 0.02, y + 0.1, zh - 0.56), 0.012)     # bit
-    for sg in (-1, 1):
-        ring(m, "th_iron", (x + 0.02, y + sg * 0.1, zh - 0.56), 0.035, 0.01, plane="yz", n=6)
-        m.beam("th_leather", (x + 0.03, y + sg * 0.1, zh - 0.58), (x + 0.04, y + sg * 0.02, zh - 1.02), w)
-    m.beam("th_leather", (x + 0.04, y - 0.02, zh - 1.02), (x + 0.04, y + 0.02, zh - 1.02), w)
+    """A bridle worn by a horse's head on a board on the west wall (Tools/world/build_bridle_bust.py; B1727)."""
+    bust = json.load(open(os.path.join(HERE, "..", "world", "bridle_bust.json")))
+    m.box("th_wood", (-15.935, y, zh - 0.2), (0.03, 0.36, 0.6))
+    for part, mat in (("head", "th_white"), ("eye", "th_black"), ("bridle", "th_leather"), ("bit", "th_iron")):
+        v, t = bust[part]["v"], bust[part]["t"]
+        vs = [m.bm.verts.new((-15.92 + v[k + 1], y - v[k], zh - 0.2 + v[k + 2])) for k in range(0, len(v), 3)]
+        slot = m.slot(mat)
+        for k in range(0, len(t), 3):
+            f = m.bm.faces.new([vs[q] for q in t[k:k + 3]])
+            f.material_index, f.smooth = slot, True
+            f.normal_update()
 
 
 def bucket(m, c):
