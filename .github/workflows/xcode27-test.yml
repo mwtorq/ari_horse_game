@@ -23,6 +23,10 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_27.1.app
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: AhcWindow.mm
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v7
         with:
           name: xcode-project
@@ -32,6 +36,10 @@ jobs:
         run: |
           tar -xzf xcode-project.tgz
           cd AHorseChapter
+          # The full-screen request, added to a native file the project already compiles.
+          HOST="$(find . -name AhcHeat.mm | head -1)"
+          [ -n "$HOST" ]
+          cat "$GITHUB_WORKSPACE/AhcWindow.mm" >> "$HOST"
           xcodebuild -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
             -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/ranch.xcarchive" \
             -derivedDataPath "$RUNNER_TEMP/dd" -quiet \
