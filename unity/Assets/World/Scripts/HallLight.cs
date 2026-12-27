@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace World
 {
@@ -20,10 +21,18 @@ namespace World
 
         float nextLook, want;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        // With every scene that has the player in it: made once at the start, it went away with the loading scene
+        // (RanchBootLoader), so halls never got their light on a device.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
         {
-            if (FindFirstObjectByType<HallLight>() != null) return;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (FindFirstObjectByType<Ranch.RanchPlayer>() == null || FindFirstObjectByType<HallLight>() != null) return;
             new GameObject("Hall Light").AddComponent<HallLight>();
         }
 

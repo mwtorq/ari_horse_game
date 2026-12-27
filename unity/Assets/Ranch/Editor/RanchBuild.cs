@@ -204,6 +204,9 @@ namespace Ranch.EditorTools
             }
             catch (Exception e) { Debug.LogWarning("[Style] skipped: " + e); }
 
+            // Every shop and landmark at 3 AM and at 1 PM: shut and signed CLOSED, then open (B1736, B1749).
+            Economy.EditorTools.ClosedCheck.Run(scene, Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1600, 900));
+
             MemoryReport();
             FreeEditorMemory("after the stills");
             // Static batching off and far places' meshes moved to Resources (B800-B802), before the land is streamed,
@@ -251,6 +254,10 @@ namespace Ranch.EditorTools
             var climb = World.EditorTools.WorldBuilder.TowerFailures;
             if (climb.Count > 0)
                 throw new Exception("[World] a lookout tower can't be climbed: " + string.Join("; ", climb));
+            // Closed shops and landmarks keep the player out and say CLOSED (B1736, B1749).
+            var ajar = Economy.EditorTools.ClosedCheck.Failures;
+            if (ajar.Count > 0)
+                throw new Exception($"[Economy] {ajar.Count} fault(s) at closed or open doors: " + string.Join("; ", ajar));
             // Nobody stands about on a city street's asphalt (B1451).
             var street = CityLife.EditorTools.CityLifeBuild.StreetStanders;
             if (street.Count > 0)
