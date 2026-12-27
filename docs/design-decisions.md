@@ -500,6 +500,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Thread's picks: a brass plate on the fixed boards beside the gate, so it can be read with the gate open; a young foal's name goes under its mother's; an empty stall shows its number.
 - **Dec 27, 1:32 PM:** "when you let out horses, they should not be able to come back into barn on their own": every horse you let out stays out of the barn until it is brought back in (B1211); this replaces the evening walk to the stall (B411) for horses outside the barn.
   Bedtime still stables every horse (B1217).
+- **Dec 27, 3:30 PM:** "yes, grow up": puppies and kittens you adopt grow into adults; this replaces staying the age they were adopted at (B1720).
+  It takes 5 game days, in one step when the day begins (B1793; the number of days is the thread's pick).
+- **Dec 27, 3:32 PM:** "make kittens/cats walk faster" (B1794).
 
 ## 7. Horses: models, breeds and looks
 
