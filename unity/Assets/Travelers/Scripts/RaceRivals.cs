@@ -125,7 +125,8 @@ namespace Travelers
                 t.kind = "trail rider";
                 rider.horseName = HorseNames[seed % HorseNames.Length];
                 // Very rarely a rival rides a horse you once sold: its tag then shows the name you gave it (B1776).
-                var old = you != null ? Market.SoldHorses.InTheShow(Market.HorseLedger.Today, free[i].breed, free[i].coatNames, out int oldCoat) : null;
+                int oldCoat = t.coat;
+                var old = you != null ? Market.SoldHorses.InTheShow(Market.HorseLedger.Today, free[i].breed, free[i].coatNames, out oldCoat) : null;
                 if (old != null && !Field.Exists(f => f.yours && f.horseName == old.name))
                 {
                     t.coat = oldCoat;
