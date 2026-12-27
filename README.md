@@ -1308,14 +1308,35 @@ Use those only for testing a branch.
   - Cats and kittens step along briskly.
   - A puppy or kitten grows up 5 game days after it comes home, keeps its coat, name and bond, and its page counts the days.
   - A pet keeps the coat you chose wherever it goes with you.
-  - Pet them, rename them or tap Come along to take one out, and the bond grows with every pat.
+  - Pet them, open their page with Care, or tap Come along to take one out.
   - The Pets row of the three-dot list opens the page of all your pets, where any of them can come along or go home.
+- **Pet supplies (B1797):** the adoption center's front desk sells toys, food, treats and bowls.
+  - Dogs get a tennis ball, a squeaky bone, a tug rope and a flying disc.
+  - Cats get a bell ball, a catnip fish, a feather wand and a wind-up mouse.
+  - Food comes in bags of 10 meals for dogs, puppies, cats and kittens, and treats in bags of 6.
+  - The plain bowl from the center holds one day's food, stoneware bowls hold 2 days, raised steel bowls 3 and the self-feeder 5.
+  - Your best bowl stands in the ranch house kitchen.
+- **Feed, treat, play and trick (B1797):** each pet's page has a button for all four, at home and when the pet is out with you on foot.
+  - You throw the ball or the disc, pull on the rope, or hold the feather wand while the cat leaps at it.
+  - Out on a trip you set a bowl down for your pet.
+- **Bond levels (B1797):** pets have bond levels 1 to 5, and a bar shows how close the next one is.
+  - Playing, meals, treats and pats fill the bar, and the first game of the day counts the most.
+  - A day without food takes some of the bar away, but never a level.
+  - A message each morning names the pets that need food.
+  - A new pet comes with 5 meals, and so do the pets you already have.
+- **Tricks (B1797):** each level teaches a new trick, five for every breed, each with its own movement.
+  - Every pet starts with Sit, and the harder tricks come last.
+  - A Corgi ends with a circle around you, a Jack Russell with a back flip, a Border Collie with a figure eight and a Great Dane by standing up tall.
+  - Cats learn to shake paws, high five, sit pretty, jump, roll over or dance, and a Siamese meows when you ask.
 - **In the car and the truck (B1744):** pets that are out with you get in when you drive.
   - They sit beside you and behind you and look out of the windows, which turn clearer while they are in.
   - The little ones take the seats and the big dogs sit behind them, never through a seat back.
   - In the truck, big dogs ride in the bed, and the empty horse trailer takes the ones that don't fit.
-- **In the saddle pouch (B1745):** a cat, or else your smallest dog, rides in a fleece-lined leather pouch strapped behind the saddle.
-  - One cat comes out with you at a time.
+- **In the saddlebag (B1745):** a cat, or else your smallest dog, rides in a fleece-lined saddlebag strapped behind the saddle.
+  - The clothing shops sell it in seven styles, one in use at a time.
+- **In your backpack (B1795):** wear a pet backpack and a second small pet looks out over your shoulder while you ride.
+  - Cats, puppies, Yorkies and Jack Russells fit, and the big dogs run beside you.
+  - With a backpack two cats can come out with you, and without one it is one cat at a time.
 - **Beside your horse (B1746):** tap Call dogs beside the riding buttons and your dogs come running to your whistle, wherever you are.
   - They run left and right of the horse, from a walk to a full gallop, go around trees and jump low fences.
   - At deep water they wait on the bank and catch up with you on the other side.
@@ -1344,6 +1365,7 @@ Use those only for testing a branch.
   - **Nora's Clothing** in the city market sells Ray's range plus about 50 city-only pieces: tees, cable sweaters, oxford and chambray shirts, blazers and jackets, show coats, Western show shirts, breeches, jeans and boots in many colors.
   - A **Hats** page has riding helmets (with harness) and Western hats: a black helmet and a tan hat at Ray's, and twelve colors at Nora's.
   - Hats can be part of your show outfit.
+  - A **Pet bags** page in every clothing shop, the mall and department store ones too, has saddlebags and backpacks for your pets in brown, black and tooled leather, navy canvas, red plaid, Western blanket and quilted rose (B1795).
   - Hats sit down on the head, with the hair pressed flat under them.
   - The hair at the temples and over the ears stays in place below the brim, and a bun is let down into a ponytail under a hat.
   - Western hats are wool felt with a creased cattleman crown and a rolled brim.
