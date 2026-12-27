@@ -710,7 +710,7 @@ jobs:
           gh release upload "$tag" AHorseChapter-dev-unsigned.ipa --clobber
 
       # Firebase App Distribution (B1787): the same archive, signed for the registered iPhones and iPads (ad hoc)
-      # and sent to the Firebase group "testers". Runs after the SideStore IPA is published, only for builds of
+      # and sent to every Firebase tester group. Runs after the SideStore IPA is published, only for builds of
       # `ongoing`, and never fails the build. Does nothing until all six secrets exist. Setup steps: README,
       # "Firebase installs". The app itself carries no Firebase code. Used in place of TestFlight, which Apple
       # closes to testers under 13. The signed file lists the registered device IDs, so it never goes on GitHub
@@ -799,11 +799,16 @@ jobs:
             echo "Build $GITHUB_RUN_NUMBER (run $GITHUB_RUN_ID)"
             sed -n '/^## Pull requests/,/^## Commits/p' release-notes.md 2>/dev/null | grep '^- ' | head -40 || true
           } > "$NOTES"
+          FB="npx --yes firebase-tools@16.0.1"
+          # Every tester group gets the build: an invite link joins whichever group it was made for.
+          $FB appdistribution:groups:list --project "$(printf '%s' "$FIREBASE_KEY" | jq -r .project_id)" --json > "$RUNNER_TEMP/groups.json"
+          GROUPS_CSV="$(jq -r '[.result.groups[].name | split("/") | last] | join(",")' "$RUNNER_TEMP/groups.json")"
+          if [ -z "$GROUPS_CSV" ]; then echo "Firebase has no tester group yet" >&2; exit 1; fi
           # The tool prints a link that downloads the signed file for an hour, and anyone can read this log.
           OUT="$RUNNER_TEMP/firebase-out.txt"
           CODE=0
-          npx --yes firebase-tools@16.0.1 appdistribution:distribute "$SIGNED_IPA" \
-            --app "$FIREBASE_APP" --groups testers --release-notes-file "$NOTES" > "$OUT" 2>&1 || CODE=$?
+          $FB appdistribution:distribute "$SIGNED_IPA" \
+            --app "$FIREBASE_APP" --groups "$GROUPS_CSV" --release-notes-file "$NOTES" > "$OUT" 2>&1 || CODE=$?
           sed -E 's#https?://[^[:space:]]+#(link hidden)#g' "$OUT"
           if [ "$CODE" != 0 ]; then exit "$CODE"; fi
           echo "Sent build $GITHUB_RUN_NUMBER to the Firebase testers." | tee -a "$GITHUB_STEP_SUMMARY"
