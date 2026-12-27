@@ -1113,6 +1113,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26 (B1689, the thread's picks):** three nights a week in winter, two in spring and fall, one in summer; between about 9 PM and midnight (from 10:30 PM in summer), for about 1.5 to 2.5 game hours, always over before midnight bedtime.
   They are seen from about a mile around the lookout, snow and rain stop first, and reaching the lookout after 6 PM tells you whether and when to expect them.
 - **Dec 26 (B1689, the thread's pick):** the trees within 50 m of the Aurora Lookout tower, and to the north of it out to about 125 m, are cleared (one grew up through the tower), and map travel sets you down south of the tower, facing it with the northern sky behind.
+- **Dec 26, 9:03 PM (B1755):** "make days last 48 real minutes, not 24": one game day lasts 48 real minutes, so a game hour is two.
+  Replaces the 24-minute day of design point 9.
+- **Dec 26, 9:15 PM (B1755, thread's pick):** what is counted in game days stays the same per game day: a full horse still lasts a day and a half on its feed and two and a half days on its water, so in real minutes it gets hungry and thirsty half as fast.
+  Show rounds, sprints and elixirs keep their real length.
+  A cross-country round now needs about 2 game hours before the 8 PM close, not 4 (replaces the 4 hours of B1690).
 
 ## 17. Sound
 
