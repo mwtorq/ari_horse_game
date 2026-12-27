@@ -24,6 +24,8 @@ try:
         print("as", "individual key" if ind else "team key", "-> apps:", s, d if s != 200 else "")
         if s == 200:
             print("  app record for our bundle ID:", any(a["attributes"]["bundleId"] == "com.timberwilde.ahorsechapter" for a in d["data"]))
+            ids = [a["attributes"]["bundleId"] for a in d["data"]]
+            print("  apps in the account:", len(ids), "| old bundle ID:", "com.timberwilde.horse_game" in ids, "| ours, any letter case:", "com.timberwilde.ahorsechapter" in [i.lower() for i in ids])
             s, d = call("/v1/bundleIds?limit=200", ind)
             print("  bundle IDs:", s, d if s != 200 else "")
             if s == 200:
