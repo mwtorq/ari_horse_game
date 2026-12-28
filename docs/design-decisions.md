@@ -143,6 +143,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 3:18 PM:** "show latest Windows download at top of builds page, too" (B1734).
 - **Dec 27, 4:24 PM:** "yes" to a separate test build with Xcode 27 and the iOS 27 and iPadOS 27 SDK ("reqd apr 2027"); ~~the normal downloads stay on Xcode 26.3 until the test is judged~~ (replaced Dec 27, 5:42 PM: the normal builds move to Xcode 27, B1798).
 - **Dec 27, 5:42 PM:** "yes, move to 27 now": the normal iPhone and iPad builds use Xcode 27 and the iOS 27 and iPadOS 27 SDK; this replaces staying on Xcode 26.3 (B1798).
+- **Dec 27, 5:42 PM:** on an iPad set to Windowed Apps, iPadOS 27 opens the game in a window, and three test builds found no setting in the game that changes that; with Full Screen Apps, "now the ipad app opens full".
+  The game refits its picture when its window changes size (B1798).
+- **Dec 27, 5:51 PM:** "add brief instructions to the ipad for parents artifact on how to adjust from windowed mode to full screen": the parents' iPad setup page says to choose Full Screen Apps under Settings > Multitasking & Gestures, then close and reopen the game (B1787, B1798).
+- **Dec 27, 6:26 PM:** the game gets its own privacy policy, modeled on another policy of the user's and published on its own Google Site, https://sites.google.com/view/a-horse-chapter-privacy-policy (B1803).
 
 ## 4. Art direction and look
 
@@ -423,7 +427,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 1:18 PM:** "add a Pet Adoption Center in the city": the city has a Pet Adoption Center where you can adopt dogs and cats, as puppies, kittens or adults, and they live in your ranch house with you (B1718).
   The dogs are Corgi, German Shepherd, Jack Russell, Yorkie, Great Dane, Dalmatian, Bernese Mountain dog and Border Collie, each in different colors that suit its breed.
   The cats are black, tabby, calico, Siamese, British shorthair, Russian blue and white.
-- **Dec 26, 2:30 PM (thread's reading, B1720):** adopting costs 25 coins for a grown pet and 40 for a puppy or kitten, up to six pets live in the ranch house, new animals come to the center every game day; ~~a pet stays the age it was adopted at~~ (replaced Dec 27, 3:30 PM: puppies and kittens grow up, B1793).
+- **Dec 26, 2:30 PM (thread's reading, B1720):** adopting costs 25 coins for a grown pet and 40 for a puppy or kitten, up to six pets live in the ranch house, new animals come to the center every game day;
+  ~~a pet stays the age it was adopted at~~ (replaced Dec 27, 3:30 PM: puppies and kittens grow up, B1793).
 - **Dec 26, 3:57 PM (B1736):** Closed shops and businesses can't be entered anywhere in town or the city (repeats B1070).
   Open day and night: Union Station, the Bus Terminal, hospital, police, fire, hotels, apartments, the parking garage, the horse boarding barns and open-air places (our choice, for travel, lodging and emergencies; say if any should close).
 - **Dec 26, 3:06 PM:** "more detail of the surrounding countryside from the Observation Tower", "finer detail - not the limited view detail previously instructed": from the Observation Tower the surrounding countryside shows in fine detail, not the vague, limited view asked for on Dec 25 (B1731).
@@ -1012,6 +1017,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   "yes on the backpack for small dogs" (3:43 PM): small pets ride in a backpack, and big dogs run alongside.
   Six saddlebags to buy beside the free brown one, and seven backpacks, are the thread's pick (B1795).
 - **Dec 27, 3:44 PM:** "you should be able to buy toys for pets", "at adoption center, you can buy toys/food/bowls/treats": the Pet Adoption Center sells pet toys, food, bowls and treats (B1797).
+- **Dec 27, 11:20 AM:** Delivery rider shifts start at 8 AM, when Ida's Horse Feed opens, not 7 AM, because closed places offer no jobs (B1782; the thread's fix, merged by the user in PR 1372).
 
 ## 13. Rider, character creator and clothes
 
@@ -1232,6 +1238,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   This replaces "No cloud profiles yet" from Dec 19 (B1703).
 - **Dec 27, 6:17 PM:** players can import the profiles already on a device into the cloud (B1799), move profiles from device to device through the cloud (B1800), and create new profiles once theirs are in the cloud (B1801).
 - **Dec 27, 6:22 PM:** "so use unity player accounts using google?": sign-in is Unity Player Accounts, with Google on its page, and a new device can also join by a short code (B1703).
+- **Dec 27, 6:20 PM:** why Google is the cloud sign-in: "people will need Google for Firebase, so Google makes more sense".
+  A username and password, raised at 6:21 PM, is not used (B1703).
 
 ## 21. Builds, CI and repository
 
@@ -1281,7 +1289,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 4:17 PM:** whenever a run is mentioned, its build number is given with it ("rule: when you mention a run, also mention the build number").
 - **Dec 25, 4:24 PM (B1494):** the game shows its build number ("Build N", the CI build number) on the title screen and the Memory page, on both platforms ("build in app?").
 - **Dec 25, 6:26 PM CST (B1513):** The Android build cache leaves out Bee for real (deleted before saving), and every ongoing build that exported for iPhone renews the shared Unity cache, even when its Android half was replaced.
-- ~~**Dec 27, 11:34 AM (B1787):** "yes, testflight": builds of `ongoing` also go to TestFlight as a signed copy, beside the SideStore IPA, which stays; TestFlight was chosen over Firebase App Distribution, asked for at 11:27 AM.~~ (replaced Dec 27, 12:25 PM, by Firebase App Distribution, because some testers are under 13)
+- ~~**Dec 27, 11:34 AM (B1787):** "yes, testflight": builds of `ongoing` also go to TestFlight as a signed copy, beside the SideStore IPA, which stays;
+  TestFlight was chosen over Firebase App Distribution, asked for at 11:27 AM.~~ (replaced Dec 27, 12:25 PM, by Firebase App Distribution, because some testers are under 13)
 - ~~**Dec 27, 11:55 AM:** the TestFlight copy uses the plain bundle ID `com.timberwilde.ahorsechapter`, the same as every other build, picked on a decision card (B1787).~~ (TestFlight replaced Dec 27, 12:25 PM, by Firebase)
 - ~~**Dec 27, 12:21 PM:** iPhone and iPad testers get your own install link, not TestFlight or Firebase, because some testers are under 13 (B1787).~~ (replaced Dec 27, 12:25 PM, by Firebase)
 - **Dec 27, 12:25 PM (B1787):** iPhone and iPad testers get the game through Google Firebase, not TestFlight, because some testers are under 13 ("testflight will not work due to beta testers under age of 13") and "connecting to a computer won't be an option for collecting device ID";
@@ -1289,6 +1298,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   SideStore stays, and TestFlight is turned off.
 - **Dec 27, 12:57 PM (B1787):** "I need you to generate that QR code": testers join on the iPhone or iPad by scanning a QR code of a Firebase invite link; it is shared privately, never on GitHub, and every tester group gets each `ongoing` build.
 - **Dec 27, 2:53 PM (B1790):** "add flag allowing me to indicate if a build should notify testers. default to no.": testers see a Firebase build and get its email only when a pull request in it has the `notify testers` label.
+- **Dec 27, 12:58 PM:** "one that never changes": testers join by one QR code for a reusable Firebase invite link, the same for every build; it is shared privately with families and kept off GitHub, because the repo is public (B1787).
+- **Dec 27, 1:12 PM:** "yes, second QR code": the first code is scanned once to join, and the second opens the Firebase tester page, where parents register the iPad and install each new build (B1787).
+- **Dec 27, 1:17 PM:** "a brief page with the two QR codes with instructions for parents to set this app up on an ipad": the page "A Horse Chapter: iPad setup for parents" is private until the user shares it, with dark text on white after "text is illegible" (B1787).
 
 ## 22. Assets, licenses and secrets
 
@@ -1363,6 +1375,23 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 6:59 PM:** "You didn't let me know about 3541", "Now actually DO for 3548": the user is told within minutes when each download of a build is ready (iPhone and iPad, Android, Windows), each with its link.
 - **Dec 26, 7:51 PM:** "I am going to cancel 3554 so the build from this fix supercedes it", and at 7:57 PM "cancel 3548": builds 3554 and 3548 give way to build 3556, which carries the closed-shop fix, the mer-horse horns and everything in the older two.
 - **Dec 26, 7:59 PM:** "rule: from now on, when I give you a series of additions/updates/fixes/bug requests/etc., consolidate them all together into a single PR if at all possible": requests that arrive close together go into one PR, even when several threads do the work (B1754).
+- **Dec 26, 8:32 PM:** "cancel call but 3556, 3560": only the two download builds keep running, so check build 3558 was canceled.
+- **Dec 26, 9:10 PM:** "I canceled 3560": build 3561 replaces it and carries both the full-screen exhibit panels and the 48-minute day.
+- **Dec 26, 11:11 PM:** "I canceled them": check builds 3562, 3563 and 3564 were dropped, so that only the download build with the evening's combined PR 1359 runs.
+- **Dec 26, 11:34 PM:** "3565 canceled": download build 3565 was failing on a faulty screen check, and build 3568 replaces it with the fix (PR 1361).
+- **Dec 27, 1:02 AM:** "One pr": the night's fixes (shop doors, Yield signs, ribbons, coat hooks, Jack Russell coat, bridle pictures) all go into PR 1364 (B1754).
+- **Dec 27, 9:17 AM and 9:51 AM:** "No check build", "No chk build": the race name tags (PR 1366) and the notice fix (PR 1369) went straight to their PRs, and the download build tests them (B1777, B1784).
+- **Dec 27, 9:23 AM:** "Cancel 3572": it had already failed on a one-line error in the race name tags, fixed by PR 1367.
+- **Dec 27, 10:26 AM:** "3575 canceled": build 3576 replaced it, with the same changes plus the dogs fix (PR 1370).
+- **Dec 27, 11:18 AM:** "one PR - 1371 & 1372": the delivery rider shift fix and the classic-style shine fix go in one PR, so PR 1372 carries both and PR 1371 was closed (B1754).
+- **Dec 27, 12:50 PM:** build 3582 was canceled by the user, as asked, because the build from PR 1376 has the same game and hides the Firebase download link from the public logs (B1787).
+- **Dec 27, 1:18 PM:** "make 1377/1378 one PR": the martingale strap fix and sending builds to all Firebase tester groups went in together as PR 1377 (B1754).
+- **Dec 27, 1:46 PM and 1:48 PM:** "make it one pr", "single check": the iPad crash fix, English tack, horses that stay out and jumping while running all go in PR 1379 (PR 1380 closed), with one check build, 3587, instead of two (B1754).
+- **Dec 27, 2:17 PM:** "In Progress wall of text issue again", "that cannot happen again.": each item on the In progress page is one or two short lines, replaced when it changes and never added to.
+- **Dec 27, 3:37 PM:** "next build will go to testers": the next download build emails the testers, by the `notify testers` label (B1790).
+- **Dec 27, 3:41 PM:** "cancel 3591 so next PR will make the whole build", "cancel 3590": the next PR (pet saddlebags, backpacks and the mare in foal line) makes one full build that also carries PR 1383 (B1754).
+- **Dec 27, 6:45 PM:** "one PR for all this": cloud profiles, the ranch and show fixes, the cinema audience, skating and the City Pool all went into PR 1386, and PR 1387 was closed into it; at 7:05 PM the user chose "only 3594" for its check build, so the download build tests the rest.
+- **Dec 27, 7:25 PM:** "canceled 3596": the user stopped download build 3596 (run 52199731109) after its Windows part failed on the City Pool's floor; PR 1389 fixes it, and build 3599 (run 52202286102) carries the whole batch.
 
 ## 24. Decisions still open
 
@@ -1371,3 +1400,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - Asset purchases (none approved).
 - Fate of the old SceneKit PRs 42-49.
 - ~~Pink hay in the tack room (B633): which Style it shows in.~~ Settled: it was a bug, fixed for both styles and confirmed by you on Dec 23 (see section 6).
+- **Dec 27, 6:31 PM:** cloud saving for children before a public release: Unity asks for verified parental consent where the law requires it.
+  The game doesn't check for it, and the privacy policy doesn't claim it does.
+  The policy also has no mailing address or phone number yet, which US children's privacy law expects.
+  Both need settling before cloud saving opens to children under 13 (B1703, B1803).
