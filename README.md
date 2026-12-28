@@ -201,6 +201,7 @@ Each sport has a venue out in the countryside, with a host:
 
 - Rounds pay ribbons, coins and XP.
 - Every two to five game days, the bulletin board in town announces a championship at one of the venues, where you ride against three rival riders from the neighbor farms.
+  - The poster's words, and the Grand Theater playbill's, stay behind whoever stands in front of them (B1828).
 - Prizes are coins and gems.
 
 **Performing at the Grand Theater**

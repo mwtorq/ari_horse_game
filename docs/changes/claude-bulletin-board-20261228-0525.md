@@ -1,0 +1,2 @@
+## backlog: Open
+| B1828 | The bulletin board's poster words show through the rider | built, awaiting your check | User → coordinator (screenshot) | 2026-12-27 | User sent an iPhone screenshot (11:18 PM CST) with no words. The championship poster's words drew on top of the rider's shirt; the dark horse behind the board stays, as the user said (11:19 PM CST): "The horse is part of the fountain statue". The words now stay behind whoever stands in front of them (Ranch/Scripts/SignLetters.cs), and so do the Grand Theater playbill's, which had the same fault. | B235 |

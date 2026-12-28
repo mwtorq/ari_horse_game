@@ -22,7 +22,7 @@ namespace Ranch
             {
                 textRenderer = lines.GetComponent<MeshRenderer>();
                 lines.font = HorseChapter.Fonts.GameFont.Regular;
-                if (lines.font != null && textRenderer != null) textRenderer.sharedMaterial = lines.font.material;
+                SignLetters.Dress(lines);
             }
         }
 
@@ -49,6 +49,7 @@ namespace Ranch
             if (!close) return;
             string text = Compose();
             if (lines.text != text) lines.text = text;
+            SignLetters.Dress(lines);
         }
     }
 }

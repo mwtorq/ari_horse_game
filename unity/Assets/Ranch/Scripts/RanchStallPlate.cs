@@ -20,7 +20,6 @@ namespace Ranch
         const int FontSize = 72;
         static readonly Color Ink = new Color(0.075f, 0.05f, 0.03f);
 
-        static Material letters;
         static RanchHorse[] horses;
         static int roster = -1;
 
@@ -65,8 +64,8 @@ namespace Ranch
         {
             if (name1 == null) name1 = Line("Name");
             if (name2 == null) name2 = Line("Foal");
-            // The font keeps its letters in one texture that it may replace as it grows.
-            if (letters != null && name1.font != null) letters.mainTexture = name1.font.material.mainTexture;
+            SignLetters.Dress(name1);
+            SignLetters.Dress(name2);
             second = string.IsNullOrEmpty(second) ? "" : second;
             if (first == shown1 && second == shown2) return;
             shown1 = first;
@@ -102,14 +101,8 @@ namespace Ranch
             tm.anchor = TextAnchor.MiddleCenter;
             tm.alignment = TextAlignment.Center;
             tm.color = Ink;
-            if (letters == null)
-            {
-                var shader = Resources.Load<Shader>("Ranch/PlateLetters");
-                if (shader != null) letters = new Material(shader) { name = "Plate letters" };
-                else if (tm.font != null) letters = tm.font.material;
-            }
+            SignLetters.Dress(tm);
             var r = go.GetComponent<MeshRenderer>();
-            r.sharedMaterial = letters;
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;
             return tm;
