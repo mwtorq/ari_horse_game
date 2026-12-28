@@ -289,6 +289,27 @@ def autocare():
     rod((0.21, 0, 0.2), (0.4, 0, 0.2), 0.03, steel()); rod((0.4, 0, 0.2), (0.4, 0, 0.1), 0.03, steel())
     cyl(0.1, 0.1, (0.4, 0, 0.05), M((0.2, 0.3, 0.5), 0.5), r2=0.13)
 
+def barn_wing(second):
+    """The barn wings of B1852: a row of four box stalls under a metal roof. The first leans on the barn's wall, the second stands
+    alone with a ridge."""
+    r = M(RED, 0.75); w = M(WHITE, 0.6); dark = M((0.03, 0.022, 0.018), 0.95); tin = M((0.42, 0.44, 0.46), 0.35, 0.7); wood = M(WOODL, 0.75)
+    box((1.16, 0.4, 0.06), (0, -0.03, 0.03), M((0.42, 0.4, 0.37), 0.9), bevel=0.01)
+    box((1.12, 0.03, 0.44), (0, 0.15, 0.28), r)
+    for s in (-1, 1): box((0.03, 0.3, 0.44), (s * 0.56, 0.0, 0.28), r)
+    for i in range(4):
+        x = -0.42 + i * 0.28
+        box((0.24, 0.01, 0.4), (x, -0.02, 0.28), dark)
+        box((0.115, 0.022, 0.2), (x + 0.065, -0.14, 0.17), r)
+        for z in (0.09, 0.17, 0.25): box((0.11, 0.022, 0.03), (x - 0.06, -0.145, z), wood, bevel=0.003)
+        rod((x - 0.11, -0.15, 0.075), (x - 0.01, -0.15, 0.262), 0.01, wood)
+    for i in range(5): box((0.028, 0.03, 0.44), (-0.56 + i * 0.28, -0.14, 0.28), w, bevel=0.003)
+    if second:
+        for s in (-1, 1): box((1.26, 0.33, 0.022), (0, 0.005 + s * 0.14, 0.565), tin, (s * -27, 0, 0), 0.004)
+        rod((-0.625, 0.005, 0.636), (0.625, 0.005, 0.636), 0.014, tin)
+    else:
+        box((1.26, 0.52, 0.022), (0, -0.05, 0.575), tin, (15, 0, 0), 0.004)
+        for i in range(9): rod((-0.6 + i * 0.15, -0.3, 0.522), (-0.6 + i * 0.15, 0.2, 0.655), 0.007, tin)
+
 def rig():
     r = M((0.55, 0.08, 0.06), 0.3, 0.3); k = M(BLACK, 0.7); w = M(WHITE, 0.4); gl = M((0.5, 0.7, 0.85), 0.05)
     box((0.62, 0.3, 0.14), (0.6, 0, 0.2), r, bevel=0.02)
@@ -990,6 +1011,7 @@ THINGS = {
     "boards": planks, "nails": nails, "paint": lambda: paint_can(RED), "mower": mower, "pickaxe": lambda: pick(STEEL),
     "gempick": lambda: pick((0.3, 0.85, 0.95)), "hatchet": hatchet, "scuba": scuba, "practicejumps": jumps, "lights": lamp,
     "mats": mats, "waterers": waterer, "autocare": autocare, "rig": rig,
+    "barn_wing1": lambda: barn_wing(False), "barn_wing2": lambda: barn_wing(True),
     # Frank
     "seed_carrot": lambda: packet(ORANGE, "carrot"), "seed_lettuce": lambda: packet(LEAF, "lettuce"), "can": watering_can, "rake": rake,
     "nutrients": lambda: sack((0.2, 0.55, 0.2), None, True), "fastgrow": lambda: elixir((0.5, 0.9, 0.2)), "biggrow": lambda: elixir((0.6, 0.3, 0.85)),

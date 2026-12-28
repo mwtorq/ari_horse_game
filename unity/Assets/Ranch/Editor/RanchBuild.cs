@@ -1133,10 +1133,26 @@ namespace Ranch.EditorTools
                 cam.transform.position = b.TransformPoint(new Vector3(0f, 1.9f, 7f));
                 cam.transform.LookAt(b.TransformPoint(new Vector3(0f, 1.4f, -6f)));
                 Render(cam, Path.Combine(dir, "ranch-barn-aisle.png"), 1280, 720);
+                // The two wings Mark sells (B1852), put up for the pictures only.
+                if (ShotFilter.Any("ranch-wing-"))
+                    foreach (var wing in barnGo.GetComponentsInChildren<Ranch.RanchWing>(true))
+                    {
+                        wing.built.SetActive(true);
+                        Transform w = wing.transform;
+                        cam.fieldOfView = 60f;
+                        cam.transform.position = w.TransformPoint(new Vector3(-9f, 2.4f, 13f));
+                        cam.transform.LookAt(w.TransformPoint(new Vector3(0f, 1.4f, 4f)));
+                        Render(cam, Path.Combine(dir, $"ranch-wing-{wing.number}-front.png"), 1280, 720);
+                        cam.fieldOfView = 70f;
+                        cam.transform.position = w.TransformPoint(new Vector3(7.4f, 1.8f, 4.9f));
+                        cam.transform.LookAt(w.TransformPoint(new Vector3(-2f, 1.2f, 3f)));
+                        Render(cam, Path.Combine(dir, $"ranch-wing-{wing.number}-walk.png"), 1280, 720);
+                        wing.built.SetActive(false);
+                    }
                 // The name plates (B1759), with names made up for the picture: the aisle without and with them, then close.
                 if (ShotFilter.Any("ranch-stall-"))
                 {
-                    var plates = barnGo.GetComponentsInChildren<Ranch.RanchStallPlate>(true);
+                    var plates = barnGo.GetComponentsInChildren<Ranch.RanchStallPlate>();
                     foreach (var plate in plates) plate.gameObject.SetActive(false);
                     cam.fieldOfView = 55f;
                     cam.transform.position = b.TransformPoint(new Vector3(0.9f, 1.75f, 5.4f));

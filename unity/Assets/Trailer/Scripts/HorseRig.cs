@@ -341,6 +341,9 @@ namespace Trailer
             if (driving || Time.time < nearAt) return;
             nearAt = Time.time + 0.2f;
             nearRear = nearDoor = false;
+            // Parked where a new wing of the barn went up: it is moved to open ground (B1852).
+            if (Vehicles.VehicleDrive.Current == null && (RanchWing.At(rig.position, 3f) != null || RanchWing.At(rig.TransformPoint(rearLocal), 2f) != null)
+                && Spot(RanchCenter(), 22f, out Vector3 clear, out float turned)) Park(clear, turned);
             if (player == null || player.Riding || Vehicles.VehicleDrive.Current != null) { choosing = false; SetRamp(false); return; }
             Vector3 me = transform.position;
             nearRear = Flat(me - rig.TransformPoint(rearLocal)) < Reach;
