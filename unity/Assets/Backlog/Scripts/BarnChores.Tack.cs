@@ -144,7 +144,7 @@ namespace Backlog
         }
 
         /// <summary>Shows one saddle ("western", "english", "none") with what goes under it, and one bridle
-        /// ("western", "english", "halter"). True when the English saddle is on.</summary>
+        /// ("western", "english", "halter", or "none"). True when the English saddle is on.</summary>
         static bool Wear(Tack t, string saddle, string bridle, string pad, bool martingale)
         {
             bool english = saddle == "english" && t.englishSaddle != null;
@@ -187,6 +187,14 @@ namespace Backlog
         public static void Dress(RanchHorse h, string style)
         {
             if (h != null) Wear(Find(h), style, style, "white", false);
+        }
+
+        /// <summary>All its own tack back on this moment, before the rider sits down on the saddle (user, Dec 28, 2026: "tack goes
+        /// back on immediately if you ride from pasture", B1850).</summary>
+        public static void TackUp(RanchHorse h)
+        {
+            if (h == null || !h.Tamed || h.gameObject.name.StartsWith("MerHorse") || Breeding.IsYoung(h)) return;
+            Wear(Find(h), Saddle(h), Bridle(h), Pad(h), Martingale(h));
         }
 
         /// <summary>The creator's tack pick replaces what the tack room last put on that horse.</summary>
@@ -267,7 +275,10 @@ namespace Backlog
                 // A foal is yours from birth, so it counts as tame, but it wears nothing until it is grown (B1826).
                 if (Breeding.IsYoung(t.horse)) { t.horse.SetTack(false); continue; }
                 string saddle = Saddle(t.horse), bridle = Bridle(t.horse), pad = Pad(t.horse);
-                bool english = Wear(t, saddle, bridle, pad, Martingale(t.horse));
+                // Out in the pasture it wears nothing (user, Dec 28, 2026: "yes, tack off in pasture", B1850).
+                bool english = saddle == "english" && t.englishSaddle != null;
+                if (t.horse.LooseAtGrass) Wear(t, "none", "none", pad, false);
+                else Wear(t, saddle, bridle, pad, Martingale(t.horse));
                 var seat = t.horse.seat;
                 if (seat != null && !t.horse.Ridden)
                 {

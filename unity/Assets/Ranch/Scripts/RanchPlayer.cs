@@ -557,6 +557,7 @@ namespace Ranch
             sipsSeen = -1;
             jumpsSeen = h.JumpsTaken;
             h.Mount();
+            Backlog.BarnChores.TackUp(h);              // from the pasture it was bare (B1850)
             body.enabled = false;
             velocity = Vector3.zero;
             hasMoved = true;

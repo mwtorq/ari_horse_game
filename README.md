@@ -1197,6 +1197,7 @@ Use those only for testing a branch.
   - A horse you bring out of its stall waits a moment on the aisle for you, then walks out to the pasture.
   - **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
   - They leave the barn one after another, those nearest the door first, and trot off onto the grass (B1847).
+  - Horses turned out in the pasture wear no tack, and it is back on the moment you ride or lead one (B1850).
 - **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   - "Drive to..." lists every place you have found, nearest first, as full-size buttons you scroll with a finger (B1550).
   - It parks at far places and on the city's paving too, and you step out facing the place.

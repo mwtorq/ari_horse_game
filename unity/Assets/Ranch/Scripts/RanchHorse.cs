@@ -1716,6 +1716,16 @@ namespace Ranch
             return true;
         }
 
+        /// <summary>Turned out and nobody with it: on its way out of the barn or in the pasture. It wears no tack then (B1850).</summary>
+        public bool LooseAtGrass
+        {
+            get
+            {
+                if (Ridden || Leader != null || staying != null || !RanchPasture.TurnedOut(home)) return false;
+                return routeField || RanchPasture.Home.Contains(transform.position) || (RanchBarn.Home != null && WaitingOut(RanchBarn.Home));
+            }
+        }
+
         /// <summary>Walk from here, in a stall or on the aisle, out of the door and some way into the pasture.</summary>
         void WalkOut(RanchBarn barn)
         {
