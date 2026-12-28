@@ -1141,7 +1141,20 @@ namespace Ranch.EditorTools
                             col.center = new Vector3(-bx, 0.225f, -by);
                             col.size = new Vector3(1.26f, 0.45f, 0.48f);
                         }
-                    int cleared = ClearGroundCover(holder, 2.6f, 1.35f, 0.35f);
+                    // Water at the garden itself (B1802): a hand pump beside the can, its spout toward it. It is no
+                    // RanchStation: the barn's pump is the one that fills the trough and can be repaired.
+                    var pump = new GameObject("GardenPump").transform;
+                    pump.SetParent(holder, false);
+                    pump.localPosition = new Vector3(-3.01f, 0f, -0.2f);
+                    pump.localRotation = Quaternion.Euler(0f, -137f, 0f);
+                    pump.position = new Vector3(pump.position.x, GroundY(pump.position) - 0.03f, pump.position.z);
+                    var pumpLook = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("WaterPump"), pump);
+                    pumpLook.transform.localPosition = Vector3.zero;
+                    var pumpBody = pump.gameObject.AddComponent<CapsuleCollider>();
+                    pumpBody.center = new Vector3(0f, 0.65f, 0f);
+                    pumpBody.radius = 0.16f;
+                    pumpBody.height = 1.3f;
+                    int cleared = ClearGroundCover(holder, 3.45f, 1.35f, 0.35f);
                     Debug.Log($"[Ranch] garden: {n} beds, ground cover cleared in {cleared} cells");
                     break;
                 }

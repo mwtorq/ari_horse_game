@@ -119,15 +119,32 @@ namespace Ranch
             pastFence = 0f;
             var horse = player.Mount;
             jumpsSeen = horse.JumpsTaken;
-            Vector3 spot = new Vector3(CrossCountryLayout.StartBox.x, horse.transform.position.y, CrossCountryLayout.StartBox.y);
-            if (World.WorldSea.LandHeight(spot.x, spot.z, out float ground)) spot.y = ground;
-            horse.PlaceAt(spot + Vector3.up * 0.1f, CrossCountryLayout.StartHeading);
-            player.FaceArrival(CrossCountryLayout.StartHeading);
+            PlaceOnStart(horse);
+            ShowQuit.Reset();
             goAt = Time.time + 3f;
             horse.holdUntil = goAt;
             endAt = goAt + RoundSeconds;
             banner = $"Jump fences 1 to {CrossCountryLayout.PerRound} in order, red flag on your right, then gallop through the finish. Clean jumps score most.";
             bannerUntil = Time.time + 6f;
+        }
+
+        void PlaceOnStart(RanchHorse horse)
+        {
+            Vector3 spot = new Vector3(CrossCountryLayout.StartBox.x, horse.transform.position.y, CrossCountryLayout.StartBox.y);
+            if (World.WorldSea.LandHeight(spot.x, spot.z, out float ground)) spot.y = ground;
+            horse.PlaceAt(spot + Vector3.up * 0.1f, CrossCountryLayout.StartHeading);
+            player.FaceArrival(CrossCountryLayout.StartHeading);
+        }
+
+        /// <summary>Quit round (B1805): nothing is scored or counted, and the horse is back in the start box.</summary>
+        void Quit()
+        {
+            running = Running = false;
+            RanchHorse horse = player != null ? player.Mount : null;
+            if (horse != null) { horse.holdUntil = 0f; horse.PullUp(); PlaceOnStart(horse); }
+            RanchQuests.HostAgain(Role);
+            banner = ShowQuit.Line;
+            bannerUntil = Time.time + 5f;
         }
 
         void Finish(string why)
@@ -174,7 +191,7 @@ namespace Ranch
         bool Offering => near && !running && course != null;
 
         /// <summary>True when a touch at this GUI point belongs to the start button, so it does not steer the horse.</summary>
-        bool Over(Vector2 gui) => Offering && StartRect().Contains(gui);
+        bool Over(Vector2 gui) => running ? ShowQuit.At().Contains(gui) : Offering && StartRect().Contains(gui);
 
         /// <summary>"fence 5, 60 yd ahead", so the next fence is found on a course this wide.</summary>
         string NextText()
@@ -200,6 +217,7 @@ namespace Ranch
             int u = Mathf.Max(13, RanchHud.FontBase / 30);
             title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.1f);
 
+            if (running && ShowQuit.Pressed(button)) Quit();
             if (running && Time.time < goAt)
             {
                 title.fontSize = Mathf.RoundToInt(u * 4f);

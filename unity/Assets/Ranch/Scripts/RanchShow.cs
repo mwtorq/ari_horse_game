@@ -6,8 +6,8 @@ namespace Ranch
     /// <summary>
     /// The jumping show at the jump ring (design points 10, 11, 19). Ride up to the ring's host and a button
     /// starts a round over a fresh course (JumpCourse): the six fences in the order of their numbers, then through the
-    /// finish flags, within 90 seconds. Clean jumps score most, a rail down little, and a quick round adds a few
-    /// points. The round pays coins and XP by score and remembers your best. Later rounds of a day pay fewer coins,
+    /// finish flags, within 90 seconds. Clean jumps score most, a rail down little, and every two
+    /// seconds left on the clock at the finish add a point. The round pays coins and XP by score and remembers your best. Later rounds of a day pay fewer coins,
     /// so the ring is a show and not a coin machine.
     /// </summary>
     public class RanchShow : MonoBehaviour
@@ -25,7 +25,9 @@ namespace Ranch
         float pastFinish;
         // Points: six fences ridden with a timed takeoff make a blue ribbon; the time bonus helps a round without them.
         const int Timed = 15, Clean = 9, Rail = 3;
-        const float QuickSeconds = 75f, QuickMost = 15f;
+        // Every second left on the clock counts, with no cap (user, Dec 27, 2026: "the more time left at the end, the more
+        // points you should be awarded").
+        const float PointsPerSecondLeft = 0.5f;
         const string BestKey = "ranch_show_jump_course_best";     // rounds were scored another way before B1581
         string banner = "";
         GUIStyle title, button;
@@ -73,8 +75,10 @@ namespace Ranch
                 if (next >= JumpCourse.Fences && pastFinish > -50f && pastFinish < 0f && past >= 0f)
                 {
                     float took = Time.time - goAt;
-                    score += Mathf.RoundToInt(Mathf.Clamp((QuickSeconds - took) * 0.4f, 0f, QuickMost));
-                    Finish($"Finished in {took:0.0} seconds.");
+                    float left = Mathf.Max(0f, endAt - Time.time);
+                    int forTime = Mathf.RoundToInt(left * PointsPerSecondLeft);
+                    score += forTime;
+                    Finish($"Finished in {took:0.0} seconds: +{forTime} points for {left:0} seconds left.");
                     return;
                 }
                 pastFinish = past;
@@ -87,6 +91,7 @@ namespace Ranch
         void Begin()
         {
             running = true;
+            ShowQuit.Reset();
             next = 0;
             pastFinish = -100f;
             course = JumpCourse.Lay();      // a new course each round (B1581)
@@ -94,25 +99,29 @@ namespace Ranch
             jumpsSeen = player.Mount.JumpsTaken;
             PlaceOnStart(player.Mount);
             goAt = Time.time + 3f;          // the round begins three seconds after Start
-            player.Mount.holdUntil = goAt;  // and the horse stands in the gate until then (B1213)
+            player.Mount.holdUntil = goAt;  // and the horse stands on the line until then (B1213)
             endAt = goAt + RoundSeconds;
             banner = course ? "A new course: jump fences 1 to 6 in order, then ride through the finish flags. Clean jumps score most."
                 : "Jump as many fences as you can. Clean jumps score most.";
             bannerUntil = Time.time + 5f;
         }
 
-        // The jump ring's gate (Tools/world/make_world.py, P["jump"]): the opening in its west fence, at the end of the
-        // path, and the middle of the ring. The show used to measure from the rider instead of the ring, so Start left
-        // you about where you were (user, Dec 25: "did not take me to entrance. started where I was"; B1576).
+        // The jump ring's gate (Tools/world/make_world.py, P["jump"]) and the middle of the ring: only for a ring with no
+        // starting line.
         static readonly Vector2 Gate = new Vector2(611f, -45.5f), Middle = new Vector2(630f, -47f);
 
-        /// <summary>Start takes you to the ring's entrance: standing in the gate, horse and view facing the course.</summary>
+        /// <summary>Start puts you on the course's starting line, horse and view facing fence 1 (user, Dec 27, 2026:
+        /// "jumping: needs to start at starting line, not fence"; B1576). It used to be the gate, which could face any fence.</summary>
         void PlaceOnStart(RanchHorse h)
         {
             if (h == null) return;
-            Vector3 spot = new Vector3(Gate.x, h.transform.position.y, Gate.y);
+            if (!course || !JumpCourse.StartSpot(out Vector2 at, out float yaw))
+            {
+                at = Gate;
+                yaw = Mathf.Atan2(Middle.x - Gate.x, Middle.y - Gate.y) * Mathf.Rad2Deg;
+            }
+            Vector3 spot = new Vector3(at.x, h.transform.position.y, at.y);
             if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
-            float yaw = Mathf.Atan2(Middle.x - Gate.x, Middle.y - Gate.y) * Mathf.Rad2Deg;
             h.PlaceAt(spot + Vector3.up * 0.1f, yaw);
             player.FaceArrival(yaw);
         }
@@ -142,6 +151,18 @@ namespace Ranch
             bannerUntil = Time.time + 11f;
         }
 
+        /// <summary>Quit round (B1805): nothing is scored or counted, and the horse is back on the starting line.</summary>
+        void Quit()
+        {
+            running = false;
+            RanchHorse h = player != null ? player.Mount : null;
+            if (h != null) { h.holdUntil = 0f; h.PullUp(); }
+            PlaceOnStart(h);
+            RanchQuests.HostAgain("jumping host");
+            banner = ShowQuit.Line;
+            bannerUntil = Time.time + 5f;
+        }
+
         static Rect StartRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
@@ -149,7 +170,7 @@ namespace Ranch
         }
 
         /// <summary>True when a touch at this GUI point belongs to the show button, so it does not steer the horse.</summary>
-        public bool Over(Vector2 gui) => nearHost && !running && StartRect().Contains(gui);
+        public bool Over(Vector2 gui) => running ? ShowQuit.At().Contains(gui) : nearHost && StartRect().Contains(gui);
 
         void OnGUI()
         {
@@ -163,6 +184,7 @@ namespace Ranch
             int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
             title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.1f);
 
+            if (running && ShowQuit.Pressed(button)) Quit();
             if (running && Time.time < goAt)
             {
                 // Three, two, one.

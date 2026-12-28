@@ -15,7 +15,7 @@ namespace Pets
     /// </summary>
     public partial class PetPack : MonoBehaviour, IPetGround
     {
-        public const int MenuRow = 16;
+        public const int MenuRow = 8;
         const float Lost = 32f;
 
         enum At { Ground, Pouch, Pack, Vehicle, Away }

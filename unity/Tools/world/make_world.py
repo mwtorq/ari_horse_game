@@ -2439,20 +2439,19 @@ jc = [(-20, -35), (20, -35), (20, 35), (-20, 35)]
 for i in range(4):
     a, b = jc[i], jc[(i + 1) % 4]
     fence_line((Jc[0] + a[0], Jc[1] + a[1]), (Jc[0] + b[0], Jc[1] + b[1]), gap=(30, 38) if i == 3 else None)
-# A jumping course in the order a rider meets it (user, Dec 25: "jumping course arrangement should be more logical";
-# B1578): start flags at the south end, up the east side over 1 and 2, left round the top, down the west side over 3
-# and 4, left again and across the middle over 5, right round the top and back across over 6 to the finish, by the gate.
-# The two lines are 18 and 21.6 m, four and five canter strides; the turns are 7.5 m or wider and no fence stands in the
-# way of the line. go_ = the way the rider goes, degrees clockwise from north. The fences' planted front faces the rider.
-COURSE = [("JumpVertical", 12, -9, 0), ("JumpOxer", 12, 9, 0), ("JumpVertical", -12, 10.8, 180), ("JumpOxer", -12, -10.8, 180),
-          ("JumpVertical", 4, -8, -18.5), ("JumpOxer", 5, 12, 204)]
+# A jumping course built like a real one (user, Dec 25 and 27: "jumping fences are not logically positioned"; B1578):
+# three straight lines of two fences, four or five canter strides apart, with a wide turn round the end of the ring
+# between them. This is course 0 of Ranch.JumpCourse, which lays out a new one for each round; jump_courses.py draws and
+# checks them all. go_ = the way the rider goes, degrees clockwise from north. The fences' planted front faces the rider.
+COURSE = [("JumpVertical", 13.5, -9, 0), ("JumpOxer", 13.5, 9, 0), ("JumpVertical", -13.5, 10.8, 180),
+          ("JumpOxer", -13.5, -10.8, 180), ("JumpVertical", 5.14, -8.21, 329), ("JumpOxer", -4.14, 7.21, 329)]
 for n_, (m, lx, lz, go_) in enumerate(COURSE):
     put(m, Jc[0] + lx, Jc[1] + lz, r=go_ + 180, col=3)       # col 3: a Ranch.RanchJump with its rail collider
     a_ = math.radians(go_)                                     # its number: at the rider's right, a little before the fence
     put("JumpNumber%d" % (n_ + 1), Jc[0] + lx + 3.0 * math.cos(a_) - 0.7 * math.sin(a_),
         Jc[1] + lz - 3.0 * math.sin(a_) - 0.7 * math.cos(a_), r=go_ + 180, col=0)
-put("JumpStart", Jc[0] + 12, Jc[1] - 20.5, r=180, col=0)
-put("JumpFinish", Jc[0] - 3.13, Jc[1] - 6.27, r=204 + 180, col=0)
+put("JumpStart", Jc[0] + 13.5, Jc[1] + -22, r=180, col=0)
+put("JumpFinish", Jc[0] + -9.03, Jc[1] + 15.36, r=329 + 180, col=0)
 Bc = P["barrel"]
 bcn = [(-17.5, -25), (17.5, -25), (17.5, 25), (-17.5, 25)]
 for i in range(4):
