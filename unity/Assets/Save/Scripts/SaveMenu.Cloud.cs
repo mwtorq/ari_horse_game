@@ -150,6 +150,7 @@ namespace Saves
                     + (Net.Problem.Length > 0 ? "\n\n" + Net.Problem : ""));
                 if (Wide(r, ref sy, "Sign in with Google")) NoticeFirst(() => Net.SignIn(null));
                 if (Wide(r, ref sy, "Use a code from my other device")) NoticeFirst(() => { Net.Join(() => Show(Screen.Cloud)); Show(Screen.CloudCode); });
+                if (Wide(r, ref sy, "Privacy policy")) Application.OpenURL(UnityCloudBox.PolicyPage);
                 if (Wide(r, ref sy, "Back")) Show(cloudFrom);
                 return;
             }
@@ -229,7 +230,7 @@ namespace Saves
             float y = Say(r, "For a grown-up", "Cloud saving is for players 13 and older, or for a parent or guardian who signs in with their own account. A child must not make the sign-in. "
                 + "Unity keeps the account, the names typed in the game, the saved games and the kind of device.");
             var half = new Rect(r.x + r.width * 0.05f, y, r.width * 0.43f, row);
-            if (UnityCloudBox.PolicyPage.Length > 0 && Ranch.RanchHud.Button(half, "Privacy policy", button)) Application.OpenURL(UnityCloudBox.PolicyPage);
+            if (Ranch.RanchHud.Button(half, "Privacy policy", button)) Application.OpenURL(UnityCloudBox.PolicyPage);
             half.x = r.x + r.width * 0.52f;
             if (Ranch.RanchHud.Button(half, "Unity's policy", button)) Application.OpenURL(UnityCloudBox.UnityPolicyPage);
             y += row * 1.4f;
@@ -290,6 +291,7 @@ namespace Saves
             if (Wide(r, ref y, "Sign out")) Net.SignOut(() => { Say("Signed out. Your profiles are still on this device."); Show(Screen.Cloud); });
             if (Wide(r, ref y, "Delete my cloud account")) Show(Screen.CloudErase);
             if (Wide(r, ref y, "Delete my Unity sign-in")) Application.OpenURL(UnityCloudBox.DeleteSignInPage);
+            if (Wide(r, ref y, "Privacy policy")) Application.OpenURL(UnityCloudBox.PolicyPage);
             if (Wide(r, ref y, "Back")) Show(Screen.Cloud);
         }
 

@@ -849,6 +849,7 @@ Use those only for testing a branch.
   - New game asks to confirm; profiles can be deleted.
 - **Cloud profiles** keep a profile the same on an iPhone, an iPad, an Android device and a Windows PC, for players who want that; the game plays the same without it.
   - **Menu > Profiles > Cloud** signs in on Unity's sign-in page, where Google is one of the choices, after a page for a grown-up.
+  - The game's [privacy policy](https://sites.google.com/view/a-horse-chapter-privacy-policy) opens from the grown-up page, the Cloud page and the Cloud account page.
   - A new device can also join by a short code that is typed on a device already signed in.
   - **Import** puts one profile of the device, or all of them, in the cloud.
   - **Play here** brings a cloud profile to the device, and a first launch offers it before the story starts.

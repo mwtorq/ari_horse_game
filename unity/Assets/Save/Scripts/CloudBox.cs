@@ -42,8 +42,8 @@ namespace Saves
         /// copy of the game carries, not secrets. CloudBuild puts them into the player at build time.</summary>
         public const string ProjectId = "1d239354-3c63-4e44-92e6-dd73e2befbf9";
         public const string ClientId = "f5157102-197d-4620-8f77-e3c4352ecd3a";
-        /// <summary>The game's privacy policy; its button shows once there is an address.</summary>
-        public static readonly string PolicyPage = "";
+        /// <summary>The game's privacy policy. It says what the cloud keeps, so change it when that changes.</summary>
+        public const string PolicyPage = "https://sites.google.com/view/a-horse-chapter-privacy-policy";
         public const string UnityPolicyPage = "https://unity.com/legal/privacy-policy";
         /// <summary>Unity's own page for deleting the sign-in account, which games that use it must offer.</summary>
         public const string DeleteSignInPage = "https://player-account.unity.com/delete-account";
