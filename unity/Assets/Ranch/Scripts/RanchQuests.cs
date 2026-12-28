@@ -51,10 +51,14 @@ namespace Ranch
 
         void Start() { player = GetComponent<RanchPlayer>(); }
 
+        /// <summary>No list yet, or one of people who went with the last scene: loading another game kept it, and then nobody in
+        /// the new one had a Talk button (B1830).</summary>
+        static bool Stale => people.Count == 0 || people[0].at == null;
+
         static void FindPeople()
         {
             people.Clear();
-            foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (mb == null) continue;
                 var type = mb.GetType();
@@ -70,7 +74,7 @@ namespace Ranch
         /// list of people on first use.</summary>
         public static Transform PersonWithRole(string role)
         {
-            if (people.Count == 0) FindPeople();
+            if (Stale) FindPeople();
             foreach (var p in people) if (p.role == role && p.at != null) return p.at;
             return null;
         }
@@ -83,7 +87,7 @@ namespace Ranch
         /// <summary>True once the host has been talked to (or there is no such host), until a round is started.</summary>
         public static bool HostReady(string role)
         {
-            if (people.Count == 0) FindPeople();
+            if (Stale) FindPeople();
             bool any = false;
             foreach (var p in people) if (p.role == role && p.at != null) any = true;
             return !any || (hostTalked.TryGetValue(role, out float when) && Time.time - when < HostMemory);
@@ -98,7 +102,7 @@ namespace Ranch
         /// <summary>True when the person with this role is within talking reach of that spot.</summary>
         public static bool HostInReach(string role, Vector3 from)
         {
-            if (people.Count == 0) FindPeople();
+            if (Stale) FindPeople();
             foreach (var p in people)
             {
                 if (p.role != role || p.at == null) continue;
@@ -129,7 +133,7 @@ namespace Ranch
                     said = late + (morning ? "" : " Rounds must finish by " + RanchClock.HourText(ShowClose) + ".");
                 return false;
             }
-            if (people.Count == 0) FindPeople();
+            if (Stale) FindPeople();
             Person host = null;
             foreach (var p in people) if (p.role == role && p.at != null) { host = p; break; }
             // The host keeps their own hours (B306): no show starts while they are home for the day.
@@ -207,7 +211,7 @@ namespace Ranch
 
         void Update()
         {
-            if (Time.time > lookAt) { lookAt = Time.time + (people.Count > 0 ? 60f : 6f); if (people.Count == 0) FindPeople(); }
+            if (Time.time > lookAt) { lookAt = Time.time + 6f; if (Stale) FindPeople(); }
             if (Time.time < nearAt) return;
             nearAt = Time.time + 0.25f;
             near = null;
@@ -215,7 +219,7 @@ namespace Ranch
             float best = Reach * Reach;
             foreach (var p in people)
             {
-                if (p.at == null) continue;
+                if (p.at == null || !p.at.gameObject.activeInHierarchy) continue;
                 float d = (p.at.position - transform.position).sqrMagnitude;
                 if (d < best) { best = d; near = p; }
             }

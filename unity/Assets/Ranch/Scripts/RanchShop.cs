@@ -5,14 +5,14 @@ namespace Ranch
 {
     /// <summary>
     /// Coins and level at the top of the screen, and buying at the town shops. The world map leaves a
-    /// "ShopDoor &lt;shop name&gt;" marker at each shop door, and a "LandmarkShop &lt;name&gt;" marker over each shop
+    /// "ShopDoor &lt;shop name&gt;" marker at each shop door (the button is there from the door to the counter), and a "LandmarkShop &lt;name&gt;" marker over each shop
     /// inside a landmark (Westgate Mall, B1568); on foot near one, a Shop button opens that shop's
     /// list. Shops with nothing built yet say so instead of selling placeholders.
     /// </summary>
     public class RanchShop : MonoBehaviour
     {
         class Item { public string id, name, what; public int price, pack, level; }
-        class Shop { public string name; public Vector3 at; public Item[] items; public Transform room; }    // room: a shop inside a landmark (B1568)
+        class Shop { public string name; public Vector3 at; public Item[] items; public Transform room, door; public World.ShopRoom inside; }    // room: a shop inside a landmark (B1568)
 
         static readonly Item Carrots = new Item { id = "treat", name = "Bunch of carrots", what = "3 treats for a horse", price = 12, pack = 3 };
         static readonly Item Treats = new Item { id = "treat", name = "Horse treats", what = "8 treats for a horse", price = 28, pack = 8 };
@@ -91,7 +91,7 @@ namespace Ranch
                 }
                 if (!t.name.StartsWith("ShopDoor ")) continue;
                 string n = t.name.Substring(9);
-                shops.Add(new Shop { name = n, at = t.position, items = ItemsFor(n) });
+                shops.Add(new Shop { name = n, at = t.position, items = ItemsFor(n), door = t, inside = t.GetComponent<World.ShopRoom>() });
             }
         }
 
@@ -102,7 +102,7 @@ namespace Ranch
             nearAt = Time.time + 0.3f;
             near = null;
             if (player != null && player.Riding) { open = null; return; }
-            float best = 8.5f * 8.5f;
+            float best = World.ShopRoom.AtDoor * World.ShopRoom.AtDoor;
             foreach (var s in shops)
             {
                 float d = (s.at - transform.position).sqrMagnitude;
@@ -115,6 +115,7 @@ namespace Ranch
                     near = s;
                     break;
                 }
+                if (s.door != null) d = World.ShopRoom.Away(s.door, s.inside, transform.position);
                 if (d < best) { best = d; near = s; }
             }
             if (open != null && open != near) open = null;

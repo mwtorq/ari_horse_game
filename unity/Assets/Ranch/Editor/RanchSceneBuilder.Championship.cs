@@ -140,6 +140,7 @@ namespace Ranch.EditorTools
             var cam = Camera.main;
             var board = UnityEngine.Object.FindFirstObjectByType<RanchNoticeBoard>();
             if (cam == null || board == null) return;
+            SignLetters.Dress(board.lines);
             var keepPos = cam.transform.position;
             var keepRot = cam.transform.rotation;
             var t = board.transform;
