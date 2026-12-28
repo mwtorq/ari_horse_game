@@ -24,8 +24,9 @@ def main():
         serial = serial_of(os.environ.get("UNITY_LICENSE", ""))
     except ValueError:
         serial = ""
-    if not re.fullmatch(r"[A-Z0-9]{2}(-[A-Z0-9]{4}){6}", serial):
-        print("::error::No Unity serial found in the UNITY_LICENSE secret (see unity/README.md)")
+    if not re.fullmatch(r"[A-Z0-9]{2}(-[A-Z0-9]{4}){5}", serial):
+        # Only its length, never its text: this log is public.
+        print(f"::error::No Unity serial found in the UNITY_LICENSE secret (found {len(serial)} characters, expected 27; see unity/README.md)")
         return 1
     print("::add-mask::" + serial)
     print("::add-mask::" + serial[:-4] + "XXXX")
