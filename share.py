@@ -2,7 +2,7 @@
 import json, os, sys
 from google.oauth2 import service_account
 from google.auth.transport.requests import AuthorizedSession
-BUILD = "3599"
+BUILD = "3606"
 app = os.environ["FIREBASE_APP"]
 n = app.split(":")[1]
 cred = service_account.Credentials.from_service_account_info(json.loads(os.environ["FIREBASE_KEY"]), scopes=["https://www.googleapis.com/auth/cloud-platform"])
