@@ -720,7 +720,7 @@ namespace Ranch
             if (h == null || barn == null || !h.Tamed || horses == null) return null;
             Vector3 gapToBarn = barn.transform.position - h.transform.position;
             gapToBarn.y = 0f;
-            if (insideOnly ? !barn.Contains(h.transform.position) : gapToBarn.magnitude > 80f) return null;
+            if (insideOnly ? !barn.Contains(h.transform.position) && RanchWing.At(h.transform.position) == null : gapToBarn.magnitude > 80f) return null;
             RanchStall pick = h.StallNumber > 0 ? RanchStall.Numbered(h.StallNumber) : null;
             if (pick == null)
             {

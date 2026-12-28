@@ -171,7 +171,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - You buy boards, nails and paint and fix the ranch spot by spot, until it looks like the photo from fifteen years ago.
 - Along the way the ranch grows with you.
 - You get a walk-in barn with six stalls, then a tack room, a food room, a wash rack, a kitchen garden and a farm stand.
-- Later you can add an auto-care machine and hire stablehands.
+- Later you can add two barn wings for 14 stalls in all, add an auto-care machine and hire stablehands.
 
 **Horses**
 - Every horse has its own name, breed, coat, sex and talents.
@@ -650,7 +650,7 @@ Each sport has a venue out in the countryside, with a host:
 | Mary | Treats | Horse treats, trail snacks, sweet feed, electrolytes, mer treats |
 | Gary | Tack shop | Grooming and tack |
 | Ray | Clothing | Everyday and show clothes |
-| Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine, horse cart, truck and trailer |
+| Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine, barn wings, horse cart, truck and trailer |
 | Heather, Arianna, Liz | Neighbor farms | Neighbors and championship rivals |
 | Bob, Abby, Hilary, Olivia, Robin | Racetrack, dressage, jumping, barrels, cross-country | Show hosts |
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
@@ -798,7 +798,7 @@ This is where each point stands:
 | 4 | Coins buy tack, outfits, food, ranch upgrades | Built (saddles, bridles, pads, halter and show sets at Gary's) |
 | 5 | Care area: wash, brush, feed, clothes, tack | Built (wash rack, tack room, Ray's) |
 | 6 | Dismount when stopped | Built |
-| 7 | Barn starts with empty stalls | Built (six stalls) |
+| 7 | Barn starts with empty stalls | Built (six stalls, and up to 14 with Mark's two barn wings) |
 | 8 | Tame, breed and buy horses | Built (breeding at Juan's, foals are born in the mare's stall and grow up) |
 | 9 | House on the ranch, wake there daily, 48 minutes = 1 day | Built |
 | 10 | Shows: jumping, dressage, barrels, racing, cross-country | Built (started by each show's host; dressage set test and freestyle; a 12-fence cross-country course) |
@@ -998,6 +998,12 @@ Use those only for testing a branch.
   - Each stall's front has a brass name plate on a walnut board with the name of the horse that lives there (B1759).
   - The plate changes by itself when a horse moves, is sold or gets a new name, shows a young foal under its mother, and reads the stall's number while nobody lives there.
   - Bedding, water buckets, lamps, hay bales, the hand pump and trough are inside.
+- **Barn wings:** Mark's Equipment sells two, each with four more stalls (B1852).
+  - The first costs 1,500 coins from level 5, leans on the side of the barn and has stalls 7 to 10.
+  - The second costs 2,000 coins from level 10, stands in a row behind the barn, has stalls 11 to 14 and needs the first one.
+  - Each has a covered walk in front of its stalls, open at both ends, with ramps, lamps, hinged gates and name plates.
+  - Its stalls work like the barn's: horses walk there by themselves, and mucking, water buckets, foals, the auto-care machine, Stable all, Turn out all and bedtime all cover them.
+- **In and out through the gate:** a horse walking to or from its stall swings through the open gate on a curve, and steps round to face it before it walks out (B1853).
 - **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind.
   - The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
   - The two trash cans stand in the far corner by the barn wall, clear of the doorway between the rooms.
@@ -1480,7 +1486,7 @@ Use those only for testing a branch.
     sweet feed, electrolytes, power grain, energy mash, spring water, calm tea, gallop and spring-step elixirs, a trail snack, apples and pink lemonade for you, hay bales delivered to your barn, mer treats once you own a mer-horse;
     for gems, golden oats and champion's tonic.
   - **Gary's Tack Shop:** saddles, bridles, pads, halter, a soft brush, and four show sets you ride in from the bag (jumping: wider clean-jump window; barrel: quicker turns; dressage: +3 test points; racing: 5% faster gallop); for gems, the champion show set with all four.
-  - **Mark's Equipment:** repair supplies, mower, pickaxe, hatchet, scuba set, practice jumps and practice barrels for the practice arena, barn yard lights, comfort stall mats, automatic waterers, auto-care machine, horse cart, truck and trailer; for gems, a diamond pickaxe.
+  - **Mark's Equipment:** repair supplies, mower, pickaxe, hatchet, scuba set, practice jumps and practice barrels for the practice arena, barn yard lights, comfort stall mats, automatic waterers, auto-care machine, two barn wings, horse cart, truck and trailer; for gems, a diamond pickaxe.
   - **Frank's Garden Center:** well over a hundred things in sections: seeds for 61 kinds of vegetables, fruit, herbs, flowers and horse feed, half-grown starter plants, fresh vegetables and fruit, carrots for horses, a watering can, a rake, growing aids and hay bales; for gems, an everbloom pack.
     - His shelves, tables, windows and porch are stocked with the same plants: potted herbs and flowers (lavender, roses, lilies and more), vegetable starters, crates of vegetables, racks of seed packets, and pumpkins and watermelons on a pallet.
   - **Ray's Clothing**, **Rosa's Horse Sales** and **Juan's Breeding Barn** (see Rider and Horses).

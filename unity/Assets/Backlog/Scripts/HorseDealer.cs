@@ -269,7 +269,7 @@ namespace Backlog
             string who = seller.who;
             if (seller.town && RanchWallet.Level < o.level) return $"{who}: that one is for riders of level {o.level} and up.";
             var stall = FreeStall();
-            if (stall == null) return $"{who}: your barn is full. Every stall has a horse.";
+            if (stall == null) return $"{who}: your barn is full. Every stall has a horse." + (RanchWing.Next != null ? " Mark sells more stalls." : "");
             if (o.paint) return BuyPaint(slot, o, stall);
             var src = Template(o.breed);
             if (src == null) return $"{who}: that horse isn't ready to go yet.";

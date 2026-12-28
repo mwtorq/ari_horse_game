@@ -7,6 +7,12 @@ namespace Ranch
     public class RanchStall : MonoBehaviour
     {
         public int number = 1;
+        [Tooltip("The wing this stall is in, or none for the barn itself (B1852).")]
+        public RanchWing wing;
+        [Tooltip("Which way the stall runs on from its gate, seen from inside facing the aisle: 1 to the right, -1 to the left.")]
+        public float runs = 1f;
+        [Tooltip("From the partition on the gate's side to this marker, meters.")]
+        public float middle = 2.2f;
 
         static RanchStall[] all;
 
@@ -15,6 +21,18 @@ namespace Ranch
             if (all == null || all.Length == 0 || all[0] == null) all = FindObjectsByType<RanchStall>(FindObjectsSortMode.None);
             return all;
         }
+
+        /// <summary>The stalls changed (a wing was built): look for them again.</summary>
+        public static void Forget() { all = null; }
+
+        // A stall's own measures, the same in the barn and in the wings: "out" counts from the middle of the barn's aisle toward the
+        // stall's back wall (the stall fronts are at 2.2, this marker at 3.77), "along" from the partition beside the gate.
+        public const float Front = 2.2f, GateAlong = 0.755f;
+        const float Marker = 3.77f;
+        public Vector3 Place(float outward, float along) => transform.position + transform.forward * (Marker - outward) + transform.right * (runs * (along - middle));
+        public float Out(Vector3 p) => Marker - Vector3.Dot(p - transform.position, transform.forward);
+        public float Along(Vector3 p) => middle + runs * Vector3.Dot(p - transform.position, transform.right);
+        public bool Holds(Vector3 p) { float o = Out(p), a = Along(p); return o > 1.7f && o < 5.4f && a > 0f && a < 4f && Mathf.Abs(p.y - transform.position.y) < 2.5f; }
 
         public static RanchStall Numbered(int number)
         {

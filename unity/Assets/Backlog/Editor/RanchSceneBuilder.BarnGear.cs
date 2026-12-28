@@ -120,17 +120,21 @@ namespace Ranch.EditorTools
             refs.stallMuck = new GameObject[stalls.Length];
             for (int i = 0; i < stalls.Length; i++)
             {
-                var lp = barn.InverseTransformPoint(stalls[i].transform.position);
-                float side = lp.x < 0f ? 1f : -1f;                       // Blender +x is Unity -x
+                // Against the wall behind the horse. What is in a wing's stall is part of the wing, and hidden with it (B1852).
+                var st = stalls[i].transform;
+                var holder = stalls[i].wing != null ? stalls[i].wing.built.transform : root;
+                Vector3 floor = st.position;
+                floor.y = barn.TransformPoint(new Vector3(0f, 0.2f, 0f)).y;
                 if (HasModel("AutoCareStall"))
                 {
-                    refs.stallUnits[i] = AddModel("AutoCareStall", root, new Vector3(-side * 5.34f, 0.2f, lp.z),
-                                                  side > 0f ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f), Vector3.one);
+                    refs.stallUnits[i] = AddModel("AutoCareStall", holder, holder.InverseTransformPoint(floor - st.forward * 1.57f),
+                                                  Quaternion.Inverse(holder.rotation) * st.rotation * Quaternion.Euler(0f, -90f, 0f), Vector3.one);
                     refs.stallUnits[i].SetActive(false);
                 }
                 if (HasModel("StallMuck"))
                 {
-                    refs.stallMuck[i] = AddModel("StallMuck", root, new Vector3(lp.x, 0.262f, lp.z), Quaternion.identity, Vector3.one);
+                    refs.stallMuck[i] = AddModel("StallMuck", holder, holder.InverseTransformPoint(floor + Vector3.up * 0.062f),
+                                                 Quaternion.Inverse(holder.rotation) * barn.rotation, Vector3.one);
                     refs.stallMuck[i].SetActive(false);
                 }
             }
