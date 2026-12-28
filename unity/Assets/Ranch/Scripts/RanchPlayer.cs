@@ -324,13 +324,15 @@ namespace Ranch
                 // the sea bed (B1524), without it as deep as one breath goes (B1666). Over the hidden sea city
                 // the water stays too murky to go deep until the city has been found through its cave (B151).
                 if (wasUnderSea) diveDepth = Mathf.Max(0f, surface - SwimChest - transform.position.y);      // up out of the sea city
-                float deepest = surface > 0.3f ? 0f : Mathf.Max(0f, sea - SwimChest - FloorGap);
-                if (!hasScuba && deepest > FreeDive)
+                float bed = surface > 0.3f ? 0f : Mathf.Max(0f, sea - SwimChest - FloorGap), deepest = bed;
+                // Over the sea city you need no gear, as in it: once you had swum up past its top, one breath was all you
+                // had, and only Up was left (user, Dec 27, on a PC: "can't swim down when higher up in the sea").
+                if (!hasScuba && deepest > FreeDive && !global::World.WorldSea.InMerCity(transform.position))
                 {
                     deepest = Mathf.Min(deepest, Mathf.Max(FreeDive, diveDepth));          // no deeper, and no pull up
                     if (diveDir > 0 && diveDepth >= FreeDive - 0.1f && Time.time > gearNoteAt)
                     {
-                        gearNoteAt = Time.time + 30f;
+                        gearNoteAt = Time.time + 8f;
                         Say("That is as deep as one breath goes. The scuba set from Mark's Equipment takes you deeper.");
                     }
                 }
@@ -338,13 +340,14 @@ namespace Ranch
                 if (murky < deepest)
                 {
                     deepest = murky;
-                    if (diveDir > 0 && diveDepth >= murky - 0.1f && Time.time > murkNoteAt) { murkNoteAt = Time.time + 20f; Say("The water is too murky to go deeper here."); }
+                    if (diveDir > 0 && diveDepth >= murky - 0.1f && Time.time > murkNoteAt) { murkNoteAt = Time.time + 8f; Say("The water is too murky to go deeper here."); }
                 }
                 diveDepth = Mathf.MoveTowards(diveDepth, Mathf.Clamp(diveDepth + diveDir * RanchWater.DiveSpeed * dt, 0f, deepest), (RanchWater.DiveSpeed + 0.1f) * dt);
                 // Over a wreck, a rock or a reef you ride up and are never pressed into it.
                 float floor = diveDepth > 0.3f ? FloorUnder() + FloorGap : -1000f;
                 atSurface = diveDepth < 0.25f;
-                canDown = deepest > 0.4f && diveDepth < deepest - 0.2f && surface - SwimChest - diveDepth > floor + 0.25f;
+                // Down stays while there is water under you; where you may go no deeper, pressing it says why.
+                canDown = bed > 0.4f && diveDepth < bed - 0.2f && surface - SwimChest - diveDepth > floor + 0.25f;
                 canUp = diveDepth > 0.05f;
                 float level = Mathf.Max(surface - SwimChest - diveDepth, floor) + Mathf.Sin(Time.time * 2.2f) * 0.04f;
                 float most = diveDepth > 0.1f ? RanchWater.DiveSpeed + 0.5f : 2.5f;
