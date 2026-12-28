@@ -1145,6 +1145,7 @@ Use those only for testing a branch.
 - **Wild herds** of 5 to 10 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
   - A herd of eight lives out on Wild Horse Flats and drifts across it; it is put down only once its land has loaded, so it costs no memory while you are far away.
   - Stroke one about ten times and it trusts you; feeding it gets you there sooner: hay or grain from your arms or your bag (the hay flakes and grain scoops you pack at the barn), and a treat most of all.
+  - When you are within about 50 feet of a wild horse, a bar at the top of the screen shows how far its bond with you has grown (B1820).
   - Then ride it home and it stays.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
   - Her stock changes every three game days: a quiet beginner horse for 200 coins, one horse of each common breed and only now and then a rare one, and she shows only the horses your level may buy.
@@ -1158,6 +1159,7 @@ Use those only for testing a branch.
   - Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
 - **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, where it is now, the day it became yours, what you paid and what it could be sold for.
   - A mare in foal says so under her name, with how far along she is and the days to go, and her family page says it too (B1796).
+  - A pregnant mare can't be sold: the list says so where her Sell button would be (B1817).
   - Rename beside a horse gives it a new name, wherever it is.
   - When a wild horse comes to trust you, a box asks what you will name it.
   - The horse stats panel has a Name button beside Hide.
@@ -1489,7 +1491,8 @@ Use those only for testing a branch.
     - Lily rides close behind you on the walk to the indoor arena and over the striped ground poles.
     - You show her the trot circle, the halt and the canter around the arena first, following the gold coin at the asked gait, and then she rides it herself while you watch.
     - The screen shows whose turn it is and how far along the ride is, and a wrong gait doesn't count until you pick up the right one.
-  - On a tour, two tourists on horseback ride in your tracks from stop to stop and keep up with you at any pace, from a walk to a gallop.
+  - On a tour, five tourists on horseback ride two by two in your tracks from stop to stop and keep up with you at any pace, from a walk to a gallop.
+    - When fewer horses are free, the tour starts with a smaller group and the rest join behind you as you ride.
   - A shift's time grows with its route, so even the long pony-ride and tour loops can be finished at an easy canter, and a shift cut short by closing the game pays for the stops already done.
   - Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done.
   - Pay rises 5% every 3 shifts at the same job, up to 50%.

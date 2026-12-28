@@ -1191,7 +1191,7 @@ namespace Ranch
             }
             if (!h.Tamed)
             {
-                names = new[] { "Trust" };
+                names = new[] { "Bond" };
                 values = new[] { h.Trust };
             }
             label.fontStyle = FontStyle.Normal;
@@ -1241,6 +1241,61 @@ namespace Ranch
                     NameBox.AskHorse(shownHorse, "What is this horse's name?", true, () => Say("Named " + shownHorse.Needs.displayName + "."));
             }
             finally { HorseChapter.UiLook.HudSpace.Hold = held; }
+        }
+
+        RanchHorse bondHorse;
+        float bondCheckAt;
+
+        /// <summary>The wild horse whose bond is shown: the one at your hand, else the nearest within 15 m, on foot or riding.</summary>
+        RanchHorse BondHorse()
+        {
+            if (Time.time < bondCheckAt) return bondHorse;
+            bondCheckAt = Time.time + 0.3f;
+            bondHorse = null;
+            if (mount == null && nearHorse != null)
+            {
+                if (nearHorse.wild && !nearHorse.Tamed) bondHorse = nearHorse;
+                return bondHorse;
+            }
+            if (roster != RanchHorse.Roster) { roster = RanchHorse.Roster; horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None); }
+            if (horses == null) return null;
+            float best = 15f;
+            foreach (var h in horses)
+            {
+                if (h == null || h == mount || !h.wild || h.Tamed || !h.isActiveAndEnabled) continue;
+                float d = Vector3.Distance(h.transform.position, transform.position);
+                if (d < best) { best = d; bondHorse = h; }
+            }
+            return bondHorse;
+        }
+
+        /// <summary>How far a wild horse near you has bonded, as a bar under the clock that needs no button (user, Dec 27,
+        /// 2026: "need to be able to see bond of wild horse"; before, it was only a bar inside the stats panel).</summary>
+        void DrawBond()
+        {
+            if (mount != null && mount.wild && !mount.Tamed) return;
+            if (statsOpen || RanchHud.MenuOpen || HorseChapter.UiLook.HudSpace.PanelOpen || Jobs.CityJobs.OnShift) return;
+            var h = BondHorse();
+            if (h == null) return;
+            if (white == null) white = Texture2D.whiteTexture;
+            if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            float f = hintStyle.fontSize = Mathf.Max(13, RanchHud.FontBase / 34);
+            string who = h.Needs != null ? h.Needs.displayName : "Wild horse";
+            string words = h.Trust >= 0.999f ? who + ": bond full, ready to ride" : $"{who}: bond {Mathf.FloorToInt(h.Trust * 100f + 0.01f)}%";
+            float w = Mathf.Min(GameScreen.safeArea.width * 0.6f, f * 20f);
+            float tall = hintStyle.CalcHeight(new GUIContent(words), w - f);
+            var r = new Rect((GameScreen.width - w) * 0.5f, RanchHud.ClockRect.yMax + f * 0.4f + (RanchHud.Narrow ? f * 3f : 0f), w, tall + f * 1.5f);
+            GUI.color = new Color(0f, 0f, 0f, 0.5f);
+            RanchHud.Shape(r, white);
+            GUI.color = Color.white;
+            RanchHud.Label(new Rect(r.x + f * 0.5f, r.y + f * 0.25f, w - f, tall), words, hintStyle);
+            var bar = new Rect(r.x + f * 0.8f, r.y + tall + f * 0.5f, w - f * 1.6f, f * 0.6f);
+            GUI.color = new Color(1f, 1f, 1f, 0.25f);
+            RanchHud.Shape(bar, white);
+            float v = Mathf.Clamp01(h.Trust);
+            GUI.color = v < 0.25f ? new Color(0.86f, 0.33f, 0.24f) : v < 0.5f ? new Color(0.93f, 0.74f, 0.3f) : new Color(0.55f, 0.8f, 0.42f);
+            RanchHud.Shape(new Rect(bar.x, bar.y, bar.width * v, bar.height), white);
+            GUI.color = Color.white;
         }
 
         /// <summary>For the HUD stills (B1760): shows this horse's stats without a running game.</summary>
@@ -1661,6 +1716,7 @@ namespace Ranch
             // Riding: the horse panel shows only when a need runs low; beside a horse on foot it shows in full (B324).
             // The horse's panel (needs, talents, name) opens only from the three-dot list (B460).
             if (statsOpen) DrawStats(mount != null ? mount : nearHorse != null ? nearHorse : Companion);
+            DrawBond();
 
             if (Time.time < noticeUntil && notice.Length > 0)
             {

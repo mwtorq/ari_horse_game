@@ -16,12 +16,13 @@ namespace Jobs
         const int Most = 240;                                  // meters of tracks remembered
 
         public readonly Travelers.TravelerHorse horse;
-        readonly float gap;
+        readonly float gap, lane;
         readonly List<Vector2> tracks = new List<Vector2>();
         Vector2 lastYou;
         float yourSpeed;
 
-        public TrackRider(Travelers.TravelerHorse horse, float gap) { this.horse = horse; this.gap = gap; }
+        /// <summary>gap: meters behind the player; lane: meters to the right of the player's tracks (two riders side by side).</summary>
+        public TrackRider(Travelers.TravelerHorse horse, float gap, float lane = 0f) { this.horse = horse; this.gap = gap; this.lane = lane; }
 
         static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
 
@@ -57,6 +58,12 @@ namespace Jobs
             if (Vector2.Distance(at, you) < gap && yourSpeed < 1f || behind < gap - 1f || want < 0.5f) want = 0f;
             int look = Mathf.Clamp(Mathf.RoundToInt(horse.Speed * 0.6f), 2, 8);
             Vector2 aim = tracks[Mathf.Min(look, tracks.Count - 1)];
+            if (lane != 0f && tracks.Count > 2)
+            {
+                int k = Mathf.Min(look, tracks.Count - 1);
+                Vector2 way = (tracks[k] - tracks[Mathf.Max(0, k - 2)]).normalized;
+                aim += new Vector2(way.y, -way.x) * lane;
+            }
             horse.racing = true;
             horse.raceAim = new Vector3(aim.x, 0f, aim.y);
             horse.racePace = Mathf.MoveTowards(horse.racePace, want, (want > horse.racePace ? 3f : 5f) * Time.deltaTime);
