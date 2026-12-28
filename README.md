@@ -838,7 +838,9 @@ They take the place of TestFlight, which Apple doesn't allow for testers under 1
   - Firebase then emails the project's owner the device ID, with no computer needed.
   - The owner adds the ID under Devices in the Apple developer account.
   - The device can install from the next build on.
-- **Telling testers:** each `ongoing` build is uploaded to Firebase, but testers don't see it or get an email unless you ask (B1790).
+- **Every build, for the owner:** each `ongoing` build goes to the Firebase group "Every build (owner only)", which holds only the project's owner (B1845).
+  - Firebase emails whoever a build is shared with, so only the owner gets that email.
+- **Telling testers:** the other testers don't see a build or get an email unless you ask (B1790).
   - To ask, add the `notify testers` label to any pull request in the build, before it merges or while the build runs; every tester group then gets it.
   - Each run's summary on GitHub says "Email testers: yes" or "no" under "What this build makes", and the iPhone job adds the final answer when it uploads.
   - To share a build later, open it in the Firebase console under App Distribution, add the tester groups and choose Distribute.
@@ -1996,7 +1998,7 @@ Its jobs run side by side, and each shows as its own check:
    - Script: `unity/Tools/ci/readme_counts.py`; if a README sentence is reworded, update its pattern there.
    - The same job checks that README.md and the design decisions keep one sentence per line, and that each PR's change files in `docs/changes/` fold cleanly (B812).
 4. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
-   - On `ongoing`, once the Firebase secrets exist, it then signs the same archive for the registered devices and uploads it to Firebase, telling testers only when a pull request in the build has the `notify testers` label (B1787, B1790);
+   - On `ongoing`, once the Firebase secrets exist, it then signs the same archive for the registered devices and uploads it to Firebase for the owner's own group, telling testers only when a pull request in the build has the `notify testers` label (B1787, B1790, B1845);
      a problem there never fails the build or touches the SideStore IPA.
 5. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
 6. **Windows PC** (Linux only, B1701): generates the same scene and zips a 64-bit Windows game.
