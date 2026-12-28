@@ -1353,6 +1353,9 @@ Use those only for testing a branch.
   - Push the wheelbarrow, muck out up to three stalls, then empty it on the manure heap.
 - **Horses are solid on foot (B1864):** you stop at a horse's side, chest, neck and head and slide along it.
   - Walking into a horse never pushes it, tips it back or lifts its hooves.
+- **Gates are solid (B1868):** the stall gates and the paddock gate stop you and your horses while they are shut, swinging and open.
+  - A gate swings away from whoever comes up to it, and waits while a person, horse or pet is in its way.
+  - A stall gate opens early for a horse walking to or from its stall and folds back flat against the boards, and the horse waits for it.
 - **Lead a horse on foot:** it walks behind you and trots to keep up.
   - Let go in a stall to stall it, or turn it out to graze.
 - **Stall auto-care machine** (Mark's, level 3, 225 coins): a hopper and water tank in the food room, with a feeder and drinker in each stall, keep stalled horses fed and watered.

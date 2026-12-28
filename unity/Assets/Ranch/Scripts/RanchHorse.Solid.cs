@@ -78,7 +78,7 @@ namespace Ranch
         }
 
         /// <summary>Whether this collider is a person's, a horse's or another animal's.</summary>
-        static bool Alive(Collider c) =>
+        internal static bool Alive(Collider c) =>
             c == null || !(c is TerrainCollider) && (c is CharacterController || c.GetComponentInParent<CharacterController>() != null ||
                 c.GetComponentInParent<RanchHorse>() != null || c.GetComponentInParent<Animator>() != null);
 

@@ -1651,6 +1651,7 @@ namespace Ranch
                 if (left > 16f && wide < 30f && (routeStall == null || routeStall.wing == null || grass)) Gait = 2;
                 if (routeField) Gait = wide < 30f && grass ? 2 : 1;      // a walk indoors and around the barn
                 routePace = wide > 75f ? 0.4f : wide > 40f ? 0.9f : left < 1.2f && !routeField ? 0.6f + left * 0.5f : -1f;
+                if (RanchGate.Holds(this)) routePace = 0f;      // it waits for its gate to swing open (B1868)
                 if (routeTurnFirst)
                 {
                     // In its stall it steps round to face the gate before it walks on: the stall is not much longer than it is.
