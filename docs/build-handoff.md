@@ -405,7 +405,7 @@ gh workflow run "Build iOS (App Store IPA)" --repo mwtorq/ari_horse_game --ref <
 - **`export` job** (ubuntu-latest, Linux minutes):
   - Checks the secrets and frees disk space.
   - Caches `unity/Library`.
-  - Runs `game-ci/unity-builder@v5` with image `unityci/editor:ubuntu-6000.3.29f1-ios-4` and build method `Ranch.EditorTools.RanchBuild.BuildIOS`. The scene is generated at build time into the git-ignored `Assets/Ranch/Generated/`.
+  - Runs `game-ci/unity-builder@v6` with image `unityci/editor:ubuntu-6000.3.29f1-ios-4` and build method `Ranch.EditorTools.RanchBuild.BuildIOS`. The scene is generated at build time into the git-ignored `Assets/Ranch/Generated/`.
   - Uploads the `ranch-screenshot` artifact (14 days) and `xcode-project.tgz` (**2-day retention**).
 - **`ipa` job** (`macos-15`, Xcode 26):
   - Archives unsigned (`CODE_SIGNING_ALLOWED=NO`).

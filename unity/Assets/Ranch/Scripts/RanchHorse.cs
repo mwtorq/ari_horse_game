@@ -8,7 +8,7 @@ namespace Ranch
     /// animator blends idle, walk, trot, canter and gallop from the real ground speed.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public class RanchHorse : MonoBehaviour, IRiderMount
+    public partial class RanchHorse : MonoBehaviour, IRiderMount
     {
         // The rider figure reads these through IRiderMount (shared with the travelers' horses, B790).
         Transform IRiderMount.seat => seat;
@@ -743,7 +743,7 @@ namespace Ranch
         }
 
         /// <summary>True while the horse turns round on the spot (it steps round at a slow walk).</summary>
-        public bool Pivoting => stepping || (routeField && Speed < 0.3f && Mathf.Abs(routeTurn) > 12f) || Mathf.Abs(pivot) > 0.15f || (Ridden || route != null || Time.time < turnAwayUntil) && Speed < 0.3f && !Backing && !Jumping && !Swimming && !grazing && (Mathf.Abs(steer) > 0.15f || (Ridden && Mathf.Abs(spin) > 1f));
+        public bool Pivoting => stepping || (route != null && Speed < 0.3f && Mathf.Abs(routeTurn) > 12f) || Mathf.Abs(pivot) > 0.15f || (Ridden || route != null || Time.time < turnAwayUntil) && Speed < 0.3f && !Backing && !Jumping && !Swimming && !grazing && (Mathf.Abs(steer) > 0.15f || (Ridden && Mathf.Abs(spin) > 1f));
 
         // Turn on the haunches (user, Dec 26, 2026, B1724: "Horse needs to be able to pivot while walking or halt").
         // At a halt any rein turns the horse in place. At a walk the rein held over all the way for a moment does: the
@@ -801,13 +801,14 @@ namespace Ranch
         /// <summary>True while the ridden horse is stepping backward.</summary>
         public bool Backing { get; private set; }
 
-        /// <summary>True when the horse stands in a stall of the home barn.</summary>
+        /// <summary>True when the horse stands in a stall of the home barn or of its wings (B1852).</summary>
         public bool InStall
         {
             get
             {
                 var barn = RanchBarn.Home;
-                return barn != null && barn.Contains(transform.position) && Mathf.Abs(barn.transform.InverseTransformPoint(transform.position).x) > 1.6f;
+                return barn != null && ((barn.Contains(transform.position) && Mathf.Abs(barn.transform.InverseTransformPoint(transform.position).x) > 1.6f)
+                    || (RanchWing.At(transform.position) is RanchWing w && w.InRow(transform.position)));
             }
         }
 
@@ -1468,143 +1469,7 @@ namespace Ranch
         /// <summary>Counts arrivals in a stall by GoToStall, so the player can be told.</summary>
         public int StallArrivals { get; private set; }
 
-        public void CancelStall() { route = null; routeStall = null; routePhase = 0; routeTurn = 0f; routePace = -1f; routeOut = false; routeField = false; }
-
-        /// <summary>Walk to this stall of the home barn and stand in it. False when it can't start now.</summary>
-        public bool GoToStall(RanchStall stall)
-        {
-            var barn = RanchBarn.Home;
-            if (stall == null || barn == null || Jumping || Swimming || body == null) return false;
-            if (Leader != null) Lead(null);
-            called = false;
-            staying = null;
-            Transform b = barn.transform;
-            Vector3 me = b.InverseTransformPoint(transform.position), st = b.InverseTransformPoint(stall.transform.position);
-            var points = new System.Collections.Generic.List<Vector3>();
-            bool inside = barn.Contains(transform.position);
-            bool inIt = inside && Mathf.Abs(me.x) > 1.6f && me.x * st.x > 0f && Mathf.Abs(me.z - st.z) < 1.2f;
-            float y = st.y;
-            float side = Mathf.Sign(st.x);                       // which side of the aisle the stall is on
-            if (!inIt)
-            {
-                Vector3 start = me;
-                if (!inside)
-                {
-                    // In through the doorway, down the middle.
-                    Vector3 door = b.InverseTransformPoint(barn.DoorOutside);
-                    points.Add(new Vector3(door.x, y, door.z));
-                    start = new Vector3(0f, y, door.z - 1.8f);
-                    points.Add(start);
-                }
-                else if (Mathf.Abs(me.x) > 1.6f)
-                {
-                    // Out of the stall it stands in, onto the aisle.
-                    start = new Vector3(Mathf.Sign(me.x) * 0.4f, y, me.z);
-                    points.Add(start);
-                }
-                // A horse does not turn a square corner. It walks up the far side of the aisle and swings into
-                // the gate on a wide curve, as wide as the aisle and the distance left allow.
-                float along = Mathf.Abs(start.z - st.z);
-                float dir = start.z >= st.z ? 1f : -1f;
-                float radius = Mathf.Clamp(along - 0.3f, 0f, 2.0f);
-                if (radius >= 0.9f)
-                {
-                    float far = -side * Mathf.Min(1.1f, Mathf.Max(0f, radius - 0.8f));     // start of the curve, across the aisle
-                    for (int k = 0; k <= 6; k++)
-                    {
-                        float a = k * 15f * Mathf.Deg2Rad;
-                        points.Add(new Vector3(far + side * radius * (1f - Mathf.Cos(a)), y, st.z + dir * radius * (1f - Mathf.Sin(a))));
-                    }
-                }
-                points.Add(new Vector3(side * 2.2f, y, st.z));                              // the gate
-            }
-            // The middle of the stall, a little to the left as the horse comes in: it turns round to its right in
-            // a small circle and ends in the middle.
-            points.Add(new Vector3(side * (Mathf.Abs(st.x) + 0.1f), y, st.z + side * 0.28f));
-            points = Dense(b, me, points, y);
-            route = points.ToArray();
-            routeAt = 0;
-            routeStall = stall;
-            routeOut = false;
-            routeStuck = 0f;
-            routePhase = 0;
-            routeTurn = 0f;
-            routePace = -1f;
-            routeWas = transform.position;
-            wandering = false;
-            grazing = false;
-            toTrough = false;
-            fleeUntil = 0f;
-            Sprinting = false;
-            return true;
-        }
-
-        // Points close together along the way, so the horse always has one a stride ahead to walk at.
-        static System.Collections.Generic.List<Vector3> Dense(Transform b, Vector3 me, System.Collections.Generic.List<Vector3> points, float y)
-        {
-            var dense = new System.Collections.Generic.List<Vector3>();
-            Vector3 last = me;
-            last.y = y;
-            foreach (var pt in points)
-            {
-                int steps = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(last, pt) / 0.3f));
-                for (int k = 1; k <= steps; k++) dense.Add(b.TransformPoint(Vector3.Lerp(last, pt, k / (float)steps)));
-                last = pt;
-            }
-            return dense;
-        }
-
-        /// <summary>Walk out of the stall the horse stands in, through the gate and onto the aisle toward the barn
-        /// door, and stand there (B454). Ridden or loose. False when it is not in a stall.</summary>
-        public bool LeaveStall()
-        {
-            var barn = RanchBarn.Home;
-            if (barn == null || body == null || Jumping || Swimming || !InStall) return false;
-            if (Leader != null) Lead(null);
-            called = false;
-            Transform b = barn.transform;
-            Vector3 me = b.InverseTransformPoint(transform.position);
-            RanchStall here = null;
-            float nearest = float.MaxValue;
-            foreach (var stall in RanchStall.All())
-            {
-                if (stall == null) continue;
-                float d = (stall.transform.position - transform.position).sqrMagnitude;
-                if (d < nearest) { nearest = d; here = stall; }
-            }
-            if (here == null) return false;
-            Vector3 st = b.InverseTransformPoint(here.transform.position);
-            float y = st.y, side = Mathf.Sign(st.x);
-            float toDoor = b.InverseTransformPoint(barn.DoorOutside).z >= st.z ? 1f : -1f;
-            var points = new System.Collections.Generic.List<Vector3>
-            {
-                new Vector3(side * (Mathf.Abs(st.x) - 0.3f), y, st.z),          // the middle of the stall, lined up on the gate
-                new Vector3(side * 2.2f, y, st.z),                              // the gate
-            };
-            // A curve onto the aisle, toward the barn door.
-            for (int k = 0; k <= 6; k++)
-            {
-                float a = k * 15f * Mathf.Deg2Rad;
-                points.Add(new Vector3(side * (0.2f + 1.3f * (1f - Mathf.Sin(a))), y, st.z + toDoor * 1.3f * (1f - Mathf.Cos(a))));
-            }
-            points.Add(new Vector3(side * 0.1f, y, st.z + toDoor * 2.6f));
-            route = Dense(b, me, points, y).ToArray();
-            routeAt = 0;
-            routeStall = here;
-            routeOut = true;
-            routeStuck = 0f;
-            routePhase = 0;
-            routeTurn = 0f;
-            routePace = -1f;
-            routeWas = transform.position;
-            wandering = false;
-            grazing = false;
-            toTrough = false;
-            fleeUntil = 0f;
-            Sprinting = false;
-            Backing = false;
-            return true;
-        }
+        public void CancelStall() { route = null; routeStall = null; routePhase = 0; routeTurn = 0f; routePace = -1f; routeOut = false; routeField = false; routeTurnFirst = false; }
 
         // Let out of the barn, a horse kicks up its heels and canters off across the pasture before it settles to
         // graze, as a stabled horse does when turned out (B1332). Two legs at a canter, a buck at the first.
@@ -1686,35 +1551,10 @@ namespace Ranch
         bool routeField;                 // walking out of the barn into the pasture
         bool balked;                     // stopped by something in front of it: turn away next
         float turnAwayUntil, outTurnSince = -1f;
-        const float OutWaitMost = 75f;
+        const float OutWaitMost = 120f;
 
         bool WaitingOut(RanchBarn barn) => enabled && Tamed && !Ridden && !held && !keepIn && Leader == null && staying == null && route == null
-            && restUntil <= Time.time + 1f && homeRadius > 1f && RanchPasture.TurnedOut(home) && barn.Contains(transform.position);
-
-        // How soon a horse goes: the aisle before the stalls, and nearer the door before farther from it.
-        static float OutRank(Vector3 local, float door) => local.z * door + (Mathf.Abs(local.x) < 1.6f ? 100f : 0f);
-
-        bool MyTurnOut(RanchBarn barn)
-        {
-            if (outTurnSince < 0f) outTurnSince = Time.time;
-            if (Time.time - outTurnSince > OutWaitMost) return true;
-            Transform b = barn.transform;
-            float door = Mathf.Sign(barn.doorOutside.z);
-            Vector3 me = b.InverseTransformPoint(transform.position);
-            float mine = OutRank(me, door);
-            foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
-            {
-                if (h == null || h == this) continue;
-                Vector3 at = b.InverseTransformPoint(h.transform.position);
-                if (Mathf.Abs(at.x) > barn.half.x || Mathf.Abs(at.z) > barn.half.y + 4f) continue;
-                float ahead = (at.z - me.z) * door;
-                if (h.routeField) { if (ahead > -5f && ahead < 3.8f) return false; continue; }      // passing by, or not yet clear of the way
-                if (!h.WaitingOut(barn)) continue;
-                float its = OutRank(at, door);
-                if (its > mine + 0.3f || (Mathf.Abs(its - mine) <= 0.3f && h.GetInstanceID() < GetInstanceID())) return false;
-            }
-            return true;
-        }
+            && restUntil <= Time.time + 1f && homeRadius > 1f && RanchPasture.TurnedOut(home) && (barn.Contains(transform.position) || RanchWing.At(transform.position) != null);
 
         /// <summary>Turned out and nobody with it: on its way out of the barn or in the pasture. It wears no tack then (B1850).</summary>
         public bool LooseAtGrass
@@ -1724,67 +1564,6 @@ namespace Ranch
                 if (Ridden || Leader != null || staying != null || !RanchPasture.TurnedOut(home)) return false;
                 return routeField || RanchPasture.Home.Contains(transform.position) || (RanchBarn.Home != null && WaitingOut(RanchBarn.Home));
             }
-        }
-
-        /// <summary>Walk from here, in a stall or on the aisle, out of the door and some way into the pasture.</summary>
-        void WalkOut(RanchBarn barn)
-        {
-            Transform b = barn.transform;
-            float door = Mathf.Sign(barn.doorOutside.z);
-            Vector3 me = b.InverseTransformPoint(transform.position);
-            float y = me.y, front = barn.half.y * door;
-            var points = new System.Collections.Generic.List<Vector3>();
-            float x = 0f, z = me.z;
-            if (Mathf.Abs(me.x) > 1.6f)
-            {
-                RanchStall here = null;
-                float nearest = float.MaxValue;
-                foreach (var stall in RanchStall.All())
-                {
-                    if (stall == null) continue;
-                    float d = (stall.transform.position - transform.position).sqrMagnitude;
-                    if (d < nearest) { nearest = d; here = stall; }
-                }
-                Vector3 st = here != null ? b.InverseTransformPoint(here.transform.position) : me;
-                float side = Mathf.Sign(st.x);
-                points.Add(new Vector3(side * (Mathf.Abs(st.x) - 0.3f), y, st.z));
-                points.Add(new Vector3(side * 2.2f, y, st.z));
-                for (int k = 0; k <= 6; k++)
-                {
-                    float a = k * 15f * Mathf.Deg2Rad;
-                    points.Add(new Vector3(side * (0.2f + 1.3f * (1f - Mathf.Sin(a))), y, st.z + door * 1.3f * (1f - Mathf.Cos(a))));
-                }
-                z = st.z + door * 1.3f;
-            }
-            // Down the middle of the aisle, straight through the doorway, and round onto the grass on a wide curve.
-            if ((front - z) * door > 2.4f) points.Add(new Vector3(x, y, z + door * 1.8f));
-            Vector3 start = new Vector3(0f, y, front + door * 2f);
-            points.Add(start);
-            Vector3 mid = b.InverseTransformPoint(RanchPasture.Home.transform.position) - start;
-            mid.y = 0f;
-            Vector3 way = mid.normalized, across = new Vector3(way.z, 0f, -way.x);
-            Vector3 end = start + way * Random.Range(8f, 12f) + across * Random.Range(-2f, 2f);
-            Vector3 bend = start + new Vector3(0f, 0f, door * 3.5f);
-            for (int k = 1; k <= 8; k++)
-            {
-                float t = k / 8f;
-                points.Add(Vector3.Lerp(Vector3.Lerp(start, bend, t), Vector3.Lerp(bend, end, t), t));
-            }
-            route = Dense(b, me, points, y).ToArray();
-            routeAt = 0;
-            routeStall = null;
-            routeOut = true;
-            routeField = true;
-            routeStuck = 0f;
-            routePhase = 0;
-            routeTurn = 0f;
-            routePace = -1f;
-            routeWas = transform.position;
-            wandering = false;
-            grazing = false;
-            toTrough = false;
-            balked = false;
-            fleeUntil = 0f;
         }
 
         // Nothing moved for a while (you stand in the aisle, a horse you left there): it is set down on the grass.
@@ -1869,9 +1648,16 @@ namespace Ranch
                 turnTo = wide > 75f ? Mathf.Sign(off) * 48f : Mathf.Clamp(arc, -55f, 55f);
                 // A trot on the way to the barn from far off; a walk from there; shorter steps the more it has to turn.
                 float left = (route.Length - 1 - routeAt) * 0.3f + gap;
-                if (left > 16f && wide < 30f) Gait = 2;
-                if (routeField) Gait = wide < 30f && RanchBarn.Home != null && !RanchBarn.Home.Contains(transform.position) ? 2 : 1;      // a walk indoors
+                bool grass = RanchPasture.Home != null && RanchPasture.Home.Contains(transform.position);
+                if (left > 16f && wide < 30f && (routeStall == null || routeStall.wing == null || grass)) Gait = 2;
+                if (routeField) Gait = wide < 30f && grass ? 2 : 1;      // a walk indoors and around the barn
                 routePace = wide > 75f ? 0.4f : wide > 40f ? 0.9f : left < 1.2f && !routeField ? 0.6f + left * 0.5f : -1f;
+                if (routeTurnFirst)
+                {
+                    // In its stall it steps round to face the gate before it walks on: the stall is not much longer than it is.
+                    if (wide < 30f) routeTurnFirst = false;
+                    else { routePace = 0f; turnTo = Mathf.Sign(off) * 60f; }
+                }
             }
             else
             {
@@ -1892,7 +1678,7 @@ namespace Ranch
             routeTurn = Mathf.MoveTowards(routeTurn, turnTo, 150f * dt);
             // On its way out and faced the wrong way, it steps round where it stands, even nose to nose with the next one.
             float going = Mathf.Clamp01(Speed / 0.3f);
-            if (routeField && Mathf.Abs(turnTo) > 47f) going = Mathf.Max(going, 0.8f);
+            if (routeTurnFirst || (routeField && Mathf.Abs(turnTo) > 47f)) going = Mathf.Max(going, routeTurnFirst ? 1f : 0.8f);
             float step = routeTurn * going * dt;
             if (Mathf.Abs(step) > 0.0001f)
             {
@@ -2081,7 +1867,7 @@ namespace Ranch
                     }
                 }
                 // Let out and still in the barn: it walks out when the way is clear (B1847).
-                if (outInPasture && barnNow != null && !outside && Leader == null)
+                if (outInPasture && barnNow != null && (!outside || RanchWing.At(transform.position) != null) && Leader == null)
                 {
                     if (!MyTurnOut(barnNow)) { restUntil = Time.time + 0.4f; return; }
                     WalkOut(barnNow);

@@ -16,8 +16,10 @@ namespace Ranch
         [DllImport("__Internal")] static extern int AHC_AudioPlayback();
         [DllImport("__Internal")] static extern string AHC_AudioRoute();
 #endif
+#if UNITY_IOS && !UNITY_EDITOR
         static bool sessionOk;
         static int asks;
+#endif
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
@@ -35,8 +37,8 @@ namespace Ranch
 
         static void Ask()
         {
-            if (!PlayOnSilent) { sessionOk = true; return; }
 #if UNITY_IOS && !UNITY_EDITOR
+            if (!PlayOnSilent) { sessionOk = true; return; }
             try { sessionOk = AHC_AudioPlayback() == 1; asks++; }
             catch (Exception e) { Debug.LogWarning("[Sound] audio session not set: " + e.Message); }
             Debug.Log($"[Sound] playback session {(sessionOk ? "on" : "refused")}");

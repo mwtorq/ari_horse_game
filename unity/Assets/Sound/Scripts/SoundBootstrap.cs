@@ -110,6 +110,7 @@ namespace GameSound
             bool any = false;
             foreach (var r in t.GetComponentsInChildren<Renderer>())
             {
+                if (r.GetComponentInParent<Ranch.RanchWing>() != null) continue;          // the barn's wings stand open to the air (B1852)
                 if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
             }
             return any;

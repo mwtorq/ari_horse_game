@@ -305,14 +305,15 @@ namespace Training
             return null;
         }
 
+        /// <summary>The same horses as on the Horses page, in the same order (user, Dec 28, 2026: "Training includes a horse I sold
+        /// and not all of my horses"; B1855). It used to count sold horses, which are only switched off, and to leave out the
+        /// ones you caught in the wild.</summary>
         List<RanchHorse> Mine(bool now = false)
         {
             if (!now && Time.unscaledTime < mineAt) return mine;
             mineAt = Time.unscaledTime + 2f;
             mine.Clear();
-            foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (h != null && !h.wild && h.Tamed && h.Needs != null) mine.Add(h);
-            mine.Sort((a, b) => string.CompareOrdinal(a.Needs.displayName, b.Needs.displayName));
+            mine.AddRange(Market.HorseList.Owned());
             return mine;
         }
 
@@ -521,6 +522,8 @@ namespace Training
         /// <summary>Who trains this stat and what it costs today, for the Training page.</summary>
         static string Where(RanchHorse h, int stat)
         {
+            if (h.seaOnly) return "Lives in the sea, so it can't go to a trainer on land.";
+            if (Breeding.IsFoal(h) && Breeding.AgeDays(h) < Breeding.RideDays) return "Too young for lessons.";
             bool done = TrainedToday(h, stat);
             string paid = Get(h, stat) >= 0.999f ? "fully trained" : done ? "lesson done today"
                 : $"{Cost(h, stat)} coins, +{Mathf.Max(1, Points(Get(h, stat) + Gain(h, stat)) - Points(Get(h, stat)))}";
