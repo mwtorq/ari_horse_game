@@ -424,12 +424,13 @@ jobs:
       # and print the memory log (B1120). [shots: all] renders about 1,100 stills, so it gets 110 (B1123).
       - name: Generate scene and export Xcode project
         timeout-minutes: ${{ needs.plan.outputs.shots == 'all' && 110 || 70 }}
-        uses: game-ci/unity-builder@v5
+        uses: game-ci/unity-builder@v6
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          cliVersion: v0.1.86   # the tool v6 runs; pinned, so a new release can't change our builds (B1851)
           projectPath: unity
           targetPlatform: iOS
           unityVersion: ${{ env.UNITY_VERSION }}
@@ -1015,12 +1016,13 @@ jobs:
       # The bigger world's cold import passed 90 min (run 51675209877), so allow 120 (B1126).
       - name: Generate scene and build the APK
         timeout-minutes: 120
-        uses: game-ci/unity-builder@v5
+        uses: game-ci/unity-builder@v6
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          cliVersion: v0.1.86   # the tool v6 runs; pinned, so a new release can't change our builds (B1851)
           projectPath: unity
           targetPlatform: Android
           unityVersion: ${{ env.UNITY_VERSION }}
@@ -1236,12 +1238,13 @@ jobs:
       # Mono image: a Linux machine can't make an IL2CPP game for Windows.
       - name: Generate scene and build the PC game
         timeout-minutes: 150
-        uses: game-ci/unity-builder@v5
+        uses: game-ci/unity-builder@v6
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          cliVersion: v0.1.86   # the tool v6 runs; pinned, so a new release can't change our builds (B1851)
           projectPath: unity
           targetPlatform: StandaloneWindows64
           unityVersion: ${{ env.UNITY_VERSION }}
