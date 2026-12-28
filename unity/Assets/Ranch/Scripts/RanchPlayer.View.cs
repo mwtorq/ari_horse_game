@@ -39,6 +39,18 @@ namespace Ranch
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
+        /// <summary>Walking goes where the camera looks (user, Dec 28, 2026, B1842: "Now I can't run straight at gem mine"):
+        /// with the view swung to one side, by two fingers or by mining a rock, pushing up walked you off sideways, the way
+        /// you happened to face. Now you turn to face what is ahead on the screen as you set off, and the view stays still.</summary>
+        void FaceTheView(float dt)
+        {
+            if (swingBehind || Mathf.Abs(rideYaw) < 0.01f) return;
+            float by = Mathf.MoveTowards(0f, rideYaw, 600f * dt);
+            yaw += by;
+            rideYaw -= by;
+            camHeading = yaw;
+        }
+
         /// <summary>Where the player's head is on foot, for people who look at or greet the player; in the saddle or in
         /// a vehicle, the camera, as before.</summary>
         public static Vector3 HeadOr(Vector3 camera)

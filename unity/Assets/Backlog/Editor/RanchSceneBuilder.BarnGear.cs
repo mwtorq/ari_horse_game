@@ -32,7 +32,6 @@ namespace Ranch.EditorTools
             var refs = root.gameObject.AddComponent<Backlog.BarnGearRefs>();
 
             var rooms = AddModel("BarnRooms", root, Vector3.zero, Quaternion.identity, Vector3.one);
-            WeatheredHay.Clear();
             WeatherBales(rooms, true);
             WeatherBales(barn.gameObject, false);     // the bales in the barn aisle too, so all the hay matches
             foreach (var mf in rooms.GetComponentsInChildren<MeshFilter>(true))
@@ -44,51 +43,12 @@ namespace Ranch.EditorTools
             refs.tackHalf = new Vector2((x1 - x0) / 2f - 0.05f, (L.partition - y0) / 2f - 0.05f);
             refs.foodRoom = Marker(root, "FoodRoom", BL((x0 + x1) / 2f, (L.partition + y1) / 2f, L.floor));
             refs.foodHalf = new Vector2((x1 - x0) / 2f - 0.05f, (y1 - L.partition) / 2f - 0.05f);
-            foreach (var room in new[] { refs.tackRoom, refs.foodRoom })
-            {
-                var lamp = new GameObject("RoomLamp");
-                lamp.transform.SetParent(room, false);
-                lamp.transform.localPosition = new Vector3(0f, 2.55f, 0f);
-                var light = lamp.AddComponent<Light>();
-                light.type = LightType.Point;
-                light.color = new Color(1f, 0.86f, 0.66f);
-                light.intensity = 4.5f;
-                light.range = 6.5f;
-                light.shadows = LightShadows.None;
-            }
+            LightRooms(refs.tackRoom, refs.foodRoom);
+            StoolSeat(barn, root, L);
 
-            // The door: hinged on the left jamb, swings into the tack room as you walk up on foot.
-            if (HasModel("LeanToDoor"))
-            {
-                var hinge = new GameObject("LeanToDoor").transform;
-                hinge.SetParent(root, false);
-                hinge.localPosition = BL(L.door[0] - L.doorHalf, L.y[0] + L.wall / 2f, L.floor);
-                AddModel("LeanToDoor", hinge, Vector3.zero, Quaternion.identity, Vector3.one);
-                var box = hinge.gameObject.AddComponent<BoxCollider>();
-                box.center = new Vector3(-L.doorHalf, L.doorHeight / 2f, 0f);
-                box.size = new Vector3(L.doorHalf * 2f, L.doorHeight, 0.08f);
-                var door = hinge.gameObject.AddComponent<RanchDoor>();
-                door.openAngle = -90f;
-                door.openDistance = 1.9f;
-                door.closeDistance = 2.8f;
-                door.midpoint = hinge.TransformPoint(new Vector3(-L.doorHalf, 0f, 0f));
-            }
+            HangLeanToDoor(root, L);
 
-            // The galvanized cans and the feed drums are low enough to be walked up onto by accident, and standing on
-            // a can by the doorway blocked the way through (user, Dec 23 and again Dec 24; B654). The cans now stand
-            // in the far corner by the barn wall (CAN_SPOTS in Tools/blender/build_barnrooms.py, no mesh collider), and
-            // each can and drum gets an unseen post as tall as the room, so you walk round it, never onto it.
-            foreach (var (bx, by, r) in new[] { (x0 + 0.32f, L.partition + 0.35f, 0.3f), (x0 + 0.92f, L.partition + 0.35f, 0.3f),
-                                                (x1 - 0.34f, 0.15f, 0.33f), (x1 - 0.34f, 0.85f, 0.33f), (x1 - 0.34f, 1.55f, 0.33f) })
-            {
-                var post = new GameObject("PropBlock");
-                post.transform.SetParent(root, false);
-                post.transform.localPosition = BL(bx, by, L.floor);
-                var cap = post.AddComponent<CapsuleCollider>();
-                cap.radius = r;
-                cap.height = 2.2f;
-                cap.center = new Vector3(0f, 1.1f, 0f);
-            }
+            BlockCans(root, L);
 
             // Food room stations: grain from the blue drums, hay from the stacked bales (RanchPlayer handles them).
             Station(root, RanchStation.Kind.Grain, BL(x1 - 0.34f, 0.85f, L.floor), 1.7f);
@@ -179,6 +139,152 @@ namespace Ranch.EditorTools
             try { BuildTackSets(); }
             catch (Exception e) { Debug.LogWarning("[Backlog] tack sets skipped: " + e); }
             Debug.Log($"[Backlog] barn gear: {stalls.Length} stalls, barrow {(refs.barrow != null)}, machine {(refs.machine != null)}");
+        }
+
+        /// <summary>The tack room and food room of a neighbor's barn (user, Dec 28, 2026, B1841: "Arianna's tack room is
+        /// completely empty"; every farm barn's was). The same saddles, bridles, blankets, shelves, feed and hay as at the
+        /// ranch, with lamps and the door, but no stations and no tack to change: this gear is the neighbor's. Your hose
+        /// reel and manure heap stay out of it, and each farm has its own number of bales.</summary>
+        static void FitFarmTackRoom(Transform barn)
+        {
+            string path = Path.GetFullPath(Data + "/barn_leanto.json");
+            if (barn == null || !HasModel("BarnRooms") || !File.Exists(path)) { Debug.LogWarning("[Backlog] farm tack room: models or lean-to data missing"); return; }
+            var L = JsonUtility.FromJson<LeanToData>(File.ReadAllText(path));
+            var root = new GameObject("FarmBarnGear").transform;
+            root.SetParent(barn, false);
+            var rooms = AddModel("BarnRooms", root, Vector3.zero, Quaternion.identity, Vector3.one);
+            PrefabUtility.UnpackPrefabInstance(rooms, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);   // so bales can be taken out
+            int keep = 14 + farmTackRooms * 5 % 17;
+            foreach (var mf in rooms.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                var go = mf.gameObject;
+                if (go.name.StartsWith("HayBale_"))
+                {
+                    if (!int.TryParse(go.name.Substring(8), out int bale) || bale >= keep) { UnityEngine.Object.DestroyImmediate(go); continue; }
+                    go.name = "HayBaleFarm" + bale;          // not one of the ranch's own bales, which show how much hay you have
+                    go.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                    continue;
+                }
+                mf.sharedMesh = RoomsOnly(mf, barn, L);
+                if (go.name.Contains("Solid")) go.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+            }
+            WeatherBales(rooms, true);
+            WeatherBales(barn.gameObject, false);
+            float mx = (L.x[0] + L.x[1] - L.wall) / 2f;
+            LightRooms(Marker(root, "FarmTackRoom", BL(mx, (L.y[0] + L.partition) / 2f, L.floor)),
+                       Marker(root, "FarmFoodRoom", BL(mx, (L.partition + L.y[1]) / 2f, L.floor)));
+            HangLeanToDoor(root, L);
+            BlockCans(root, L);
+            StoolSeat(barn, root, L);
+            farmTackRooms++;
+            Debug.Log($"[Backlog] farm tack room {farmTackRooms} fitted at {barn.position}, {keep} bales");
+        }
+
+        static int farmTackRooms;
+        static readonly Dictionary<string, Mesh> roomsOnly = new Dictionary<string, Mesh>();
+
+        /// <summary>A copy of a BarnRooms mesh with only what stands inside the lean-to: the manure heap behind it and the
+        /// hose reel in the barn aisle are left out. One copy serves every farm.</summary>
+        static Mesh RoomsOnly(MeshFilter mf, Transform barn, LeanToData L)
+        {
+            string key = mf.gameObject.name;
+            if (roomsOnly.TryGetValue(key, out var made) && made != null) return made;
+            var mesh = UnityEngine.Object.Instantiate(mf.sharedMesh);
+            mesh.name = "Farm" + key;
+            var verts = mesh.vertices;
+            var toBarn = barn.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+            var used = new bool[verts.Length];
+            int first = -1, dropped = 0;
+            for (int sub = 0; sub < mesh.subMeshCount; sub++)
+            {
+                var tris = mesh.GetTriangles(sub);
+                var kept = new List<int>(tris.Length);
+                for (int i = 0; i + 2 < tris.Length; i += 3)
+                {
+                    Vector3 c = toBarn.MultiplyPoint3x4((verts[tris[i]] + verts[tris[i + 1]] + verts[tris[i + 2]]) / 3f);
+                    if (-c.x < L.x[0] - 0.05f || -c.z > L.y[1]) { dropped++; continue; }      // BL: the model's x is -x here, its y is -z
+                    for (int k = 0; k < 3; k++) { kept.Add(tris[i + k]); used[tris[i + k]] = true; }
+                    if (first < 0) first = tris[i];
+                }
+                mesh.SetTriangles(kept, sub);
+            }
+            if (first >= 0)
+                for (int i = 0; i < verts.Length; i++) if (!used[i]) verts[i] = verts[first];      // so the bounds end at the room
+            mesh.vertices = verts;
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, $"{Gen}/Farm{key}.asset");
+            roomsOnly[key] = mesh;
+            Debug.Log($"[Backlog] farm tack rooms: {key} without {dropped} triangles that stand outside the rooms");
+            return mesh;
+        }
+
+        static void LightRooms(params Transform[] rooms)
+        {
+            foreach (var room in rooms)
+            {
+                var lamp = new GameObject("RoomLamp");
+                lamp.transform.SetParent(room, false);
+                lamp.transform.localPosition = new Vector3(0f, 2.55f, 0f);
+                var light = lamp.AddComponent<Light>();
+                light.type = LightType.Point;
+                light.color = new Color(1f, 0.86f, 0.66f);
+                light.intensity = 4.5f;
+                light.range = 6.5f;
+                light.shadows = LightShadows.None;
+            }
+        }
+
+        /// <summary>The Sit button for the tack room's stool, which is part of the room's one mesh (B1444). Its place and
+        /// height are in Tools/blender/build_barnrooms.py (wooden_stool_01).</summary>
+        static void StoolSeat(Transform barn, Transform root, LeanToData L)
+        {
+            var spot = Marker(root, "SeatSpot", BL(L.x[0] + 0.027f + 1.1f, -1.5f, L.floor + 0.62f)).gameObject.AddComponent<global::World.SeatSpot>();
+            spot.width = 0.36f;
+            spot.depth = 0.36f;
+            spot.height = 0.62f;
+            spot.back = false;
+            spot.model = barn;
+        }
+
+        /// <summary>The door: hinged on the left jamb, swings into the tack room as you walk up on foot.</summary>
+        static void HangLeanToDoor(Transform root, LeanToData L)
+        {
+            if (HasModel("LeanToDoor"))
+            {
+                var hinge = new GameObject("LeanToDoor").transform;
+                hinge.SetParent(root, false);
+                hinge.localPosition = BL(L.door[0] - L.doorHalf, L.y[0] + L.wall / 2f, L.floor);
+                AddModel("LeanToDoor", hinge, Vector3.zero, Quaternion.identity, Vector3.one);
+                var box = hinge.gameObject.AddComponent<BoxCollider>();
+                box.center = new Vector3(-L.doorHalf, L.doorHeight / 2f, 0f);
+                box.size = new Vector3(L.doorHalf * 2f, L.doorHeight, 0.08f);
+                var door = hinge.gameObject.AddComponent<RanchDoor>();
+                door.openAngle = -90f;
+                door.openDistance = 1.9f;
+                door.closeDistance = 2.8f;
+                door.midpoint = hinge.TransformPoint(new Vector3(-L.doorHalf, 0f, 0f));
+            }
+        }
+
+        static void BlockCans(Transform root, LeanToData L)
+        {
+            float x0 = L.x[0] + 0.027f, x1 = L.x[1] - L.wall - 0.025f;
+            // The galvanized cans and the feed drums are low enough to be walked up onto by accident, and standing on
+            // a can by the doorway blocked the way through (user, Dec 23 and again Dec 24; B654). The cans now stand
+            // in the far corner by the barn wall (CAN_SPOTS in Tools/blender/build_barnrooms.py, no mesh collider), and
+            // each can and drum gets an unseen post as tall as the room, so you walk round it, never onto it.
+            foreach (var (bx, by, r) in new[] { (x0 + 0.32f, L.partition + 0.35f, 0.3f), (x0 + 0.92f, L.partition + 0.35f, 0.3f),
+                                                (x1 - 0.34f, 0.15f, 0.33f), (x1 - 0.34f, 0.85f, 0.33f), (x1 - 0.34f, 1.55f, 0.33f) })
+            {
+                var post = new GameObject("PropBlock");
+                post.transform.SetParent(root, false);
+                post.transform.localPosition = BL(bx, by, L.floor);
+                var cap = post.AddComponent<CapsuleCollider>();
+                cap.radius = r;
+                cap.height = 2.2f;
+                cap.center = new Vector3(0f, 1.1f, 0f);
+            }
         }
 
         static Transform Marker(Transform parent, string name, Vector3 local)

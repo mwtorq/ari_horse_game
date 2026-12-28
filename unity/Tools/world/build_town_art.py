@@ -1675,6 +1675,25 @@ def fort_pieces(path):
 
 
 # ------------------------------------------------------------------ pass 3 landmarks: mine, cave mouth, city
+def sheave_wheel(m, x, z, r=1.25, spokes=8):
+    """A mine's winding wheel: an open iron rim with a groove for the rope, a hub on its axle, and spokes, so the sky
+    shows through it. A solid disc read as a black blob on top of the tower (B1843)."""
+    n = 28
+    prof = [(r, -0.09), (r, -0.05), (r - 0.06, 0.0), (r, 0.05), (r, 0.09), (r - 0.16, 0.07), (r - 0.16, -0.07)]
+    q = len(prof)
+    at = lambda i, k: (x + prof[k % q][1], math.cos(i / n * math.tau) * prof[k % q][0], z + math.sin(i / n * math.tau) * prof[k % q][0])
+    for i in range(n):
+        for k in range(q):
+            m.poly("t_iron", [at(i, k), at(i, k + 1), at(i + 1, k + 1), at(i + 1, k)])
+    across = Matrix.Rotation(math.radians(90), 4, 'Y')
+    m.cyl("t_iron", (x - 0.15, 0, z), 0.2, 0.3, sides=12, rot=across)                # hub
+    m.cyl("t_iron", (x - 0.26, 0, z), 0.06, 0.52, sides=8, rot=across)               # axle, into its bearings
+    for i in range(spokes):
+        a = (i + 0.5) / spokes * math.tau
+        d = (math.cos(a), math.sin(a))
+        m.beam("t_iron", (x, d[0] * 0.17, z + d[1] * 0.17), (x, d[0] * (r - 0.13), z + d[1] * (r - 0.13)), 0.07)
+
+
 def mine_headframe():
     """Timber headframe over the shaft: four raked legs, braces, sheave deck with two wheels, back stays."""
     m = Mesh("MineHeadframe")
@@ -1694,9 +1713,10 @@ def mine_headframe():
             m.beam("t_wood_old", at(ax, ay, z0), at(bx, by, z1), 0.2)
     m.box("t_wood", (0, 0, H + 0.12), (3.6, 3.6, 0.24))                             # sheave deck
     for x in (-0.45, 0.45):                                                          # two sheave wheels
-        m.cyl("t_iron", (x - 0.09, 0, H + 1.75), 1.25, 0.18, sides=20, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        sheave_wheel(m, x, H + 1.75)
         for sy in (-1, 1):
-            m.beam("t_wood_old", (x, sy * 1.5, H + 0.2), (x, 0, H + 1.75), 0.2)
+            for sx in (-1, 1):                                                       # its bearers, one pair on each side
+                m.beam("t_wood_old", (x + sx * 0.24, sy * 1.5, H + 0.2), (x + sx * 0.24, 0, H + 1.75), 0.13)
     for sx in (-1, 1):                                                               # back stays to the winding house
         m.beam("t_wood_old", (sx * 1.0, 9.5, -0.4), (sx * t, t, H - 0.4), 0.38)
     m.beam("t_wood_old", (-1.0, 6.3, 4.8), (1.0, 6.3, 4.8), 0.26)
