@@ -1119,7 +1119,9 @@ Use those only for testing a branch.
   - The fluke grows out of the croup in the color of the skin and turns into its fin color toward the blades, which glow softly.
   - Its fan arches down behind the horse, so its rays and two lobes show from behind and from the side.
   - Its blades are a pleated fan of fin rays with thin, see-through skin between them, in two lobes with a scalloped edge, and they arch over so the whole fan shows from behind.
-  - The horn and fins glow softly in the dark water, and at a fast pace, or off the sea floor, a mer-horse tucks its forelegs and trails its hind legs to glide.
+  - The horn and fins glow softly in the dark water.
+  - A mer-horse never stands or walks: it swims a little above the sea floor, rising and sinking gently with its strokes.
+  - At rest its legs hang half folded and paddle slowly, and at a fast pace it tucks its forelegs, trails its hind legs and glides on its fluke.
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
 - Every horse is a **mare, stallion or gelding**, shown beside its name.
@@ -1195,9 +1197,11 @@ Use those only for testing a branch.
   - They refuse hay and land treats.
   - Three more stand for sale in the stalls of the Kelp Stables, one of each color: sea-green for 2,000 coins, silver-blue for 2,250 and pearl for 2,500.
   - A card over each of the three shows its price and its stats: speed, jump, turn, obedience, calm and dressage, the same ones it keeps once you buy it.
-  - They stand on the sea floor whichever way you arrive, by the cave passage, by map travel or by swimming.
+  - They wait just above the sea floor whichever way you arrive, by the cave passage, by map travel or by swimming.
   - To tame a wild one, grow its bond first: ten mer treats (six for 30 coins at the Kelp Stables) fill it, while strokes and kelp from the kelp beds only make a start.
   - The bond is saved, so you can come back and carry on, and once it is full the mer-horse lets you ride.
+  - A mer-horse you tamed or bought is yours for good and is in your Horses list with its stats, where you can rename it.
+  - It lives in the sea city, so it is never sold or sent to a stall, and it does not count as the one horse you must keep.
   - They are very fast swimmers: a mer-horse gallops through the sea city at about 38 mph, where any other horse keeps to a trot under water.
 
 ### Riding

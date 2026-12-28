@@ -66,7 +66,7 @@ namespace Market
         {
             var list = new List<RanchHorse>();
             foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
-                if (h != null && h.Needs != null && (!h.wild || (h.Tamed && h.AtRanch))) list.Add(h);
+                if (h != null && h.Needs != null && h.Yours) list.Add(h);
             list.Sort((a, b) =>
             {
                 int d = HorseLedger.Day(a).CompareTo(HorseLedger.Day(b));
@@ -82,14 +82,17 @@ namespace Market
             listedAt = Time.unscaledTime;
             rows.Clear();
             var owned = Owned();
-            ownedCount = owned.Count;
+            // A mer-horse you tamed or bought is yours and is listed (user, Dec 27, 2026: "can't fully tame a
+            // merhorse?"), but it lives in the sea: it is not sold, and it does not count as the one horse you keep.
+            ownedCount = 0;
+            foreach (var h in owned) if (!h.seaOnly) ownedCount++;
             // A wild horse you have just won over is not at the ranch yet, but it comes when you call.
             var callable = Summon.HorseCall.Callable();
             var all = new List<RanchHorse>(owned);
             foreach (var h in callable) if (h.Needs != null && !all.Contains(h)) all.Add(h);
             foreach (var h in all)
             {
-                string where = Summon.HorseCall.Where(h);
+                string where = h.seaOnly && !h.Ridden ? "In the sea city" : Summon.HorseCall.Where(h);
                 string breed = HorseMarket.BreedName(h);
                 string kind = string.IsNullOrEmpty(h.kind) ? "" : " " + h.kind;
                 var st = HorseMarket.Stats(h);
@@ -103,11 +106,11 @@ namespace Market
                 rows.Add(new Row
                 {
                     horse = h, worth = worth, call = callable.Contains(h) || !Application.isPlaying,
-                    noSale = owned.Contains(h) ? HorseLedger.NoSale(h, player, owned.Count) : "Not home yet",
+                    noSale = owned.Contains(h) ? HorseLedger.NoSale(h, player, ownedCount) : "Not home yet",
                     head = Cap(h.Needs.displayName) + "   (" + breed + kind + (HorseMarket.IsCommon(breed) || breed == "Horse" ? "" : ", rare breed") + ")",
                     stats = stats,
                     foal = Backlog.Breeding.FoalWords(h),
-                    tail = (where.Length > 0 ? where + ".   " : "") + since + ".   Could sell for " + worth + " coins.",
+                    tail = (where.Length > 0 ? where + ".   " : "") + since + (h.seaOnly ? "." : ".   Could sell for " + worth + " coins."),
                 });
             }
         }
