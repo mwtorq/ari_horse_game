@@ -48,7 +48,7 @@ UVS = {"t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, 
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
-       "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "m_kelp": 1.0, "m_coral": 1.0}
+       "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0}
 
 
 # ------------------------------------------------------------------ textures
@@ -2542,11 +2542,18 @@ def city_building(name, tiers, facade, crown=None):
     return m.finish()
 
 
-def city_block():
-    """One street cell, 74 m square: asphalt with a raised 60 m paved block in the middle and lane lines."""
-    m = Mesh("CityBlock")
-    m.box("c_asphalt", (0, 0, -0.2), (74.0, 74.0, 0.5))
-    m.box("c_pave", (0, 0, 0.0), (60.0, 60.0, 0.4))
+def city_block(pool=None):
+    """One street cell, 74 m square: asphalt with a raised 60 m paved block in the middle and lane lines. pool (x0, x1, y0, y1)
+    is left open through all of it: the block under the City Pool, whose basins go down there (B1809)."""
+    m = Mesh("CityBlock" if pool is None else "CityBlockPool")
+    if pool is None:
+        m.box("c_asphalt", (0, 0, -0.2), (74.0, 74.0, 0.5))
+        m.box("c_pave", (0, 0, 0.0), (60.0, 60.0, 0.4))
+    else:
+        for mat, half, z0, z1 in (("c_asphalt", 37.0, -0.45, 0.05), ("c_pave", 30.0, -0.2, 0.2)):
+            x0, x1, y0, y1 = pool
+            for a, b, c, d in ((-half, half, -half, y0), (-half, half, y1, half), (-half, x0, y0, y1), (x1, half, y0, y1)):
+                m.box(mat, ((a + b) / 2, (c + d) / 2, (z0 + z1) / 2), (b - a, d - c, z1 - z0))
     for k in range(-4, 5):                                             # dashed center lines on the two street halves
         for sgn in (-1, 1):
             m.box("t_white", (k * 7.4, sgn * 36.95, 0.055), (3.0, 0.1, 0.01))

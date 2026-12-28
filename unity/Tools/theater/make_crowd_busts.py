@@ -14,7 +14,7 @@ import bpy, bmesh
 from mathutils import Vector, Matrix
 from PIL import Image
 
-OUT = sys.argv[sys.argv.index("--") + 1]
+OUT = sys.argv[sys.argv.index("--") + 1] if __name__ == "__main__" else None
 PEOPLE = ["RB_Business_Female_01", "RB_Business_Female_02", "RB_Business_Male_01", "RB_Business_Male_02",
           "RB_Business_Male_03", "RB_Female_Adult_01", "RB_Female_Adult_03", "RB_Female_Adult_05",
           "RB_Female_Adult_09", "RB_Female_Adult_13", "RB_Male_Adult_03", "RB_Male_Adult_05", "RB_Male_Adult_08",
@@ -34,11 +34,16 @@ def rect(x, y, size):
     return [x / ATLAS_W, 1 - (y + size) / ATLAS_H, (x + size) / ATLAS_W, 1 - y / ATLAS_H]
 
 
-def seated(name):
+def seated(name, arms=None, head_tris=HEAD_TRIS, body_tris=BODY_TRIS):
+    """Imports, poses, bakes and thins one person. arms: where the left and the right arm go, each (upper arm, forearm)
+    as directions with x outward; the hands lie in the lap without it. Returns the head and body pieces, the material
+    names and the bottom of the neck (the head turns about it), relative to the pelvis."""
+    lap = ((0.1, -0.25, -1), (-0.12, -1, -0.35))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.fbx(filepath=os.path.join(MODELS, name + ".fbx"))
     arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]
     ob = [o for o in bpy.data.objects if o.type == 'MESH'][0]
+    rig = arm.data.bones[0].name.split(" ")[0]               # Bip01, or Bip02 for the children
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode='POSE')
     W = arm.matrix_world.to_3x3()
@@ -53,17 +58,19 @@ def seated(name):
         bpy.context.view_layer.update()
 
     for side, sx in (("L", 1), ("R", -1)):                 # the model faces -y
-        aim("Bip01 %s UpperArm" % side, "Bip01 %s Forearm" % side, Vector((0.1 * sx, -0.25, -1)))
-        aim("Bip01 %s Forearm" % side, "Bip01 %s Hand" % side, Vector((-0.12 * sx, -1, -0.35)))
-        aim("Bip01 %s Thigh" % side, "Bip01 %s Calf" % side, Vector((0.08 * sx, -1, 0.03)))
-        aim("Bip01 %s Calf" % side, "Bip01 %s Foot" % side, Vector((0, -0.1, -1)))
+        upper, fore = (arms or (lap, lap))[0 if side == "L" else 1]
+        aim(rig + " %s UpperArm" % side, rig + " %s Forearm" % side, Vector((upper[0] * sx, upper[1], upper[2])))
+        aim(rig + " %s Forearm" % side, rig + " %s Hand" % side, Vector((fore[0] * sx, fore[1], fore[2])))
+        aim(rig + " %s Thigh" % side, rig + " %s Calf" % side, Vector((0.08 * sx, -1, 0.03)))
+        aim(rig + " %s Calf" % side, rig + " %s Foot" % side, Vector((0, -0.1, -1)))
     # Fingers drawn in to a loose fist: at a few hundred triangles, spread fingers decimate into spikes.
     for pb in arm.pose.bones:
         if pb.name.endswith(("Finger0", "Finger1", "Finger2", "Finger3", "Finger4")):
             pb.scale = (0.45, 0.45, 0.45)
     bpy.context.view_layer.update()
     bpy.ops.object.mode_set(mode='OBJECT')
-    pel = arm.matrix_world @ arm.data.bones["Bip01 Pelvis"].head_local
+    pel = arm.matrix_world @ arm.data.bones[rig + " Pelvis"].head_local
+    neck = arm.matrix_world @ arm.pose.bones[rig + " Neck"].head - pel
     dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), depsgraph=dg)
     me.transform(ob.matrix_world)
@@ -83,13 +90,13 @@ def seated(name):
         cut = bpy.data.objects.new(part.name, part)
         bpy.context.scene.collection.objects.link(cut)
         dm = cut.modifiers.new("decimate", 'DECIMATE')
-        dm.ratio = min(1.0, (HEAD_TRIS if head else BODY_TRIS) / max(1, sum(len(q.vertices) - 2 for q in part.polygons)))
+        dm.ratio = min(1.0, (head_tris if head else body_tris) / max(1, sum(len(q.vertices) - 2 for q in part.polygons)))
         dm.use_collapse_triangulate = True
         dg = bpy.context.evaluated_depsgraph_get()
         low = bpy.data.meshes.new_from_object(cut.evaluated_get(dg), depsgraph=dg)
         low.calc_loop_triangles()
         pieces.append((low, head))
-    return pieces, mats
+    return pieces, mats, neck
 
 
 def main():
@@ -97,7 +104,7 @@ def main():
     atlas = Image.new("RGB", (ATLAS_W, ATLAS_H), (40, 36, 34))
     people = []
     for i, name in enumerate(PEOPLE):
-        pieces, mats = seated(name)
+        pieces, mats, _ = seated(name)
         rb = mats[0].split("_")[0]                         # the Rocketbox id, e.g. f001
         spots = [((i % 8) * CELL, (i // 8) * CELL, CELL)]
         spots += [(((16 + 3 * i + k) % 8) * CELL, ((16 + 3 * i + k) // 8) * CELL, CELL) for k in range(3)]
@@ -125,4 +132,5 @@ def main():
               separators=(",", ":"))
 
 
-main()
+if __name__ == "__main__":
+    main()

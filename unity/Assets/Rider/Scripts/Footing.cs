@@ -20,6 +20,9 @@ namespace Rider
         /// <summary>True when the first surface under the feet (not part of <paramref name="self"/>) is ice.</summary>
         public static bool OnIce(Vector3 feet, Transform self)
         {
+            // The City Ice Rink is one model, so its paving and its hut counted as ice too: ask the rink itself (B1808).
+            var rink = global::World.WorldRink.Near(feet);
+            if (rink != null) return rink.OnIce(feet);
             int n = Physics.RaycastNonAlloc(feet + Vector3.up * 0.5f, Vector3.down, hits, 1.3f, ~0, QueryTriggerInteraction.Ignore);
             Collider best = null;
             float near = float.MaxValue;

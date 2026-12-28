@@ -155,6 +155,8 @@ namespace World.EditorTools
             { "t_marble_rose", new Spec(Tex + "town_marble_rose_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Crown Hotel's floor
             { "t_marble_slate", new Spec(Tex + "town_marble_slate_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Downtown Office Tower's floor
             { "t_filmposter", new Spec(Tex + "town_filmposter_diff.jpg", null, Color.white, 0.1f) },    // B1715: the posters of the two cinema films
+            // B1806: the cinema's audience; "skin" in the name makes the style light it like the townsfolk
+            { "t_crowd_skin", new Spec(Tex + "town_moviegoers_diff.jpg", null, Color.white, 0.08f) },
             { "t_velvet_red", new Spec(null, null, C(0.40f, 0.05f, 0.06f), 0.05f) },    // B1715: cinema curtains and wall panels
             { "t_velvet_blue", new Spec(null, null, C(0.07f, 0.11f, 0.30f), 0.05f) },
             { "t_modern", new Spec(Tex + "town_modern_diff.jpg", null, Color.white, 0.1f) },    // B1712: modern paintings in the office towers
@@ -283,6 +285,7 @@ namespace World.EditorTools
             { "t_litglass_polar", new Spec(Tex + "town_polar_diff.jpg", null, Color.white, 0.1f) },  // the ice shore behind the penguins
             { "t_kelpblade", new Spec(null, null, C(0.4f, 0.42f, 0.13f), 0.35f) },
             { "t_tankglass", new Spec(null, null, new Color(0.72f, 0.88f, 0.94f, 0.07f), 0.35f) },  // tank glass: nearly clear, with no hard lamp spots on it
+            { "t_pooltile", new Spec(Tex + "town_pooltile_diff.jpg", null, Color.white, 0.55f) },  // B1809: the City Pool's small blue tiles
             { "t_poolwater", new Spec(null, null, new Color(0.42f, 0.72f, 0.78f, 0.2f), 0.8f) },  // shallow clear water
             { "t_tankcase", new Spec(null, null, C(0.075f, 0.13f, 0.2f), 0.22f) },  // the dark blue casing round the tanks
             { "t_aquafloor", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.4f, 0.52f, 0.62f), 0.45f) },  // polished blue-gray floor
@@ -396,7 +399,7 @@ namespace World.EditorTools
         // B1715: cinema screens (landmarks.json "filmsFlat" = x, y, z of the picture's middle, its width, the hall's min x, min z, max x, max z)
         static readonly Dictionary<string, float[]> ModelFilms = new Dictionary<string, float[]>();
         static readonly Dictionary<string, LmSet> ModelShops = new Dictionary<string, LmSet>();    // B1568: counters that sell inside a landmark
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] filmsFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; }
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] filmsFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; public float[] poolsFlat, laddersFlat, slideFlat, rinkFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -540,6 +543,7 @@ namespace World.EditorTools
             ModelFilms.Clear();
             ModelCars.Clear();
             ModelAnimals.Clear();
+            ModelWater.Clear();
             string lmJson = Path.GetFullPath(Data + "/landmarks.json");
             if (File.Exists(lmJson))
                 foreach (var lm in JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
@@ -551,14 +555,16 @@ namespace World.EditorTools
                     if (lm.shopNames != null && lm.shopNames.Length > 0 && lm.shopsFlat != null) ModelShops[lm.m] = lm;
                     if (lm.carsFlat != null && lm.carsFlat.Length >= 5) ModelCars[lm.m] = lm.carsFlat;
                     if (lm.animalsFlat != null && lm.animalsFlat.Length >= 6) ModelAnimals[lm.m] = lm.animalsFlat;
+                    if (lm.poolsFlat != null && lm.poolsFlat.Length > 0 || lm.rinkFlat != null && lm.rinkFlat.Length > 0) ModelWater[lm.m] = lm;
                 }
 
             var parent = new GameObject("Places").transform;
             parent.SetParent(holder, false);
             int placed = 0, missing = 0;
+            var poolsAt = file.props.Where(q => ModelWater.TryGetValue(q.m, out var w) && w.poolsFlat != null && w.poolsFlat.Length > 0).Select(q => new Vector2(q.x, q.z)).ToList();
             foreach (var p in file.props)
             {
-                var prefab = PrefabFor(p.m);
+                var prefab = PrefabFor(BlockFor(p.m, p.x, p.z, poolsAt));
                 if (prefab == null) { missing++; continue; }
                 var h = new GameObject(p.m.Replace("ranch:", "")).transform;
                 h.SetParent(parent, false);
@@ -586,7 +592,7 @@ namespace World.EditorTools
                 }
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
                     if (r.GetComponentInParent<WorldSpin>() == null && r.GetComponentInParent<CampfireFlames>() == null && r.GetComponentInParent<WorldGraze>() == null
-                        && r.GetComponentInParent<TankSwimmers>() == null && r.GetComponentInParent<ZooAnimals>() == null)
+                        && r.GetComponentInParent<TankSwimmers>() == null && r.GetComponentInParent<ZooAnimals>() == null && r.GetComponentInParent<CinemaCrowd>(true) == null && !NotSolid(r.transform))
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
                 placed++;
             }
@@ -1634,6 +1640,7 @@ namespace World.EditorTools
                 screen.film = "film_" + (char)('a' + i);
                 screen.hallMin = new Vector2(f[k + 4], f[k + 5]);
                 screen.hallMax = new Vector2(f[k + 6], f[k + 7]);
+                AddMoviegoers(inst, model, screen, (char)('a' + i));
             }
         }
 
@@ -1641,10 +1648,12 @@ namespace World.EditorTools
         {
             AddSwimmers(inst, model);
             AddFilms(inst, model);
+            AddWater(inst, model);                                   // B1808, B1809: pools, slides and the skating rink
             AddCars(inst, model);
             AddShops(inst, model);
             AddAnimals(inst, model);
             AddSeats(inst, model);                                   // B1444: places to sit on its built-in seats
+            TakeSeats(inst);                                         // B1806: the cinema's audience has some of them
             if (ModelLamps.TryGetValue(model, out var hallLamps))
                 for (int i = 0; i + 4 < hallLamps.Length; i += 5)
                 {
@@ -1808,9 +1817,9 @@ namespace World.EditorTools
             var cars = inst.transform.Find("ParkedCars");
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
             {
-                if (mf.sharedMesh == null || mf.GetComponentInParent<WorldSpin>() != null) continue;
-                // parked cars have a box of their own, and nothing collides with fish or the zoo's birds
-                if (mf.GetComponentInParent<TankSwimmers>() != null || mf.GetComponentInParent<ZooAnimals>() != null || (cars != null && mf.transform.IsChildOf(cars))) continue;
+                if (mf.sharedMesh == null || mf.GetComponentInParent<WorldSpin>() != null || NotSolid(mf.transform)) continue;
+                // parked cars and the cinema's audience have boxes of their own, and nothing collides with fish or the zoo's birds
+                if (mf.GetComponentInParent<TankSwimmers>() != null || mf.GetComponentInParent<ZooAnimals>() != null || mf.GetComponentInParent<CinemaCrowd>(true) != null || (cars != null && mf.transform.IsChildOf(cars))) continue;
                 if (kind == 2)
                 {
                     var mc = mf.gameObject.AddComponent<MeshCollider>();

@@ -38,6 +38,8 @@ namespace GameSound
             // walking or trotting very fast", user, Dec 23, 2026; B623).
             if (Vehicles.VehicleDrive.Current != null || CityLife.BusRide.Riding) { travelled = 0f; return; }
 
+            if (Ranch.RanchPlayer.Gliding) { travelled = 0f; airTime = 0f; return; }       // on skates: the blades have their own sound (B1808)
+
             bool grounded = body == null || body.isGrounded;
             if (!grounded) airTime += dt;
             if (grounded && !wasGrounded && airTime > 0.35f) Step(1.2f, "land");     // dropped off something

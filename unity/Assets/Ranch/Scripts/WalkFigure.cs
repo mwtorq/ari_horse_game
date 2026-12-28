@@ -36,6 +36,13 @@ namespace Ranch
             public Vector3 seat;           // where the hips go, on the seat's top
             public float floor;            // the floor under the seat
             public bool holdL, holdR;
+            /// <summary>Rented ice skates to wear, or null; on the ice in them, and how hard the skater pushes, 0 to 1 (B1808).</summary>
+            public GameObject skates;
+            public bool skating;
+            public float skateEffort;
+            /// <summary>Down a water slide, sitting, and the way it goes (B1809).</summary>
+            public bool sliding;
+            public Vector3 slideWay;
             public Vector3 handL, handR;
         }
 
@@ -322,6 +329,7 @@ namespace Ranch
         {
             if (fig == null) return;
             Draw(true);
+            Unlace();
             shadow.Stop();
             if (moves && anim != null && anim.isActiveAndEnabled)
             {
@@ -350,6 +358,7 @@ namespace Ranch
         {
             if (figure == null) return;
             if (fig != figure) { if (fig != null) Release(true); Find(figure); footFresh = true; }
+            Lace(d.skates);
             if (fig.parent != null) fig.SetParent(null, true);
             if (!fig.gameObject.activeSelf) { fig.gameObject.SetActive(true); fig.localScale = Vector3.one; footFresh = true; moves = false; }
             Animate(d, dt);
@@ -371,9 +380,9 @@ namespace Ranch
             }
             anim.SetBool(OnFootId, true);
             anim.SetBool(SeatedId, d.sitting);
-            float go = d.swimming || d.sitting ? 0f : Mathf.Abs(d.speed);
+            float go = d.swimming || d.sitting || d.skating || d.sliding ? 0f : Mathf.Abs(d.speed);
             // Turning on the spot: small steps instead of spinning like a top.
-            bool stepping = go < 0.3f && (Mathf.Abs(d.turn) > 35f || shift > 0.1f) && !d.swimming && !d.sitting && !d.airborne;
+            bool stepping = go < 0.3f && (Mathf.Abs(d.turn) > 35f || shift > 0.1f) && !d.swimming && !d.sitting && !d.airborne && !d.skating && !d.sliding;
             if (stepping) go = 0.8f;
             pace = Mathf.MoveTowards(pace, go, 12f * dt);
             // The clips play at five quarters of their stored rate (they were recorded at 30 frames a second and are
@@ -396,7 +405,7 @@ namespace Ranch
         {
             Quaternion face = Quaternion.Euler(0f, d.yaw, 0f);
             float y = d.feet.y;
-            if (!d.airborne && !d.swimming && !d.sitting && !d.diving && !d.climbing)
+            if (!d.airborne && !d.swimming && !d.sitting && !d.diving && !d.climbing && !d.sliding)
             {
                 // Feet on the floor itself: the walking capsule rides a few centimeters over it, more on a slope.
                 int n = Physics.RaycastNonAlloc(d.feet + Vector3.up * 0.6f, Vector3.down, below, 1.0f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
@@ -405,6 +414,7 @@ namespace Ranch
                     if (!(below[i].collider is CharacterController) && below[i].collider.GetComponentInParent<CharacterController>() == null)
                         best = Mathf.Max(best, below[i].point.y);
                 if (best > d.feet.y - 0.4f && best < d.feet.y + 0.12f) y = best;
+                y += SkateLift;                      // up on the blades
                 // Steps and curbs are eased, not popped.
                 footY = footFresh || Mathf.Abs(footY - y) > 0.6f ? y : Mathf.Lerp(footY, y, 1f - Mathf.Exp(-16f * dt));
             }
@@ -442,6 +452,8 @@ namespace Ranch
             seated = Mathf.MoveTowards(seated, d.sitting ? 1f : 0f, dt * 3.2f);
             plunge = Mathf.MoveTowards(plunge, d.diving ? 1f : 0f, dt * (d.diving ? 4f : 2.5f));
             climb = Mathf.MoveTowards(climb, d.climbing ? 1f : 0f, dt * 3f);
+            skate = Mathf.MoveTowards(skate, d.skating && !d.airborne ? 1f : 0f, dt * 4f);
+            slideBy = Mathf.MoveTowards(slideBy, d.sliding ? 1f : 0f, dt * 3.5f);
             Apply(d, dt);
         }
 
@@ -450,14 +462,16 @@ namespace Ranch
         {
             Find(figure);
             footFresh = true;
+            Lace(d.skates);
             if (fig.parent != null) fig.SetParent(null, true);
             fig.gameObject.SetActive(true);
             Place(d, 0f);
             air = d.airborne ? 1f : 0f; swim = d.swimming ? 1f : 0f; under = d.surface ? 0f : 1f; seated = d.sitting ? 1f : 0f; land = 0f; stroke = strokeAt;
             plunge = d.diving ? 1f : 0f; climb = d.climbing ? 1f : 0f;
+            skate = d.skating ? 1f : 0f; effort = d.skateEffort; skatePhase = strokeAt; slideBy = d.sliding ? 1f : 0f;
             holdL = d.holdL ? 1f : 0f; holdR = d.holdR ? 1f : 0f;
             // A clip sampled in the editor carries its own travel; in the game the figure stays over its feet.
-            if (ready && !d.sitting && !d.swimming && !d.diving && !d.climbing) fig.position += Vector3.ProjectOnPlane(d.feet - hips.position, Vector3.up);
+            if (ready && !d.sitting && !d.swimming && !d.diving && !d.climbing && !d.sliding) fig.position += Vector3.ProjectOnPlane(d.feet - hips.position, Vector3.up);
             if (ready) Apply(d, 0f);
             Draw(d.camera > 0.62f);
         }
@@ -466,12 +480,13 @@ namespace Ranch
         {
             Vector3 right = fig.right, fwd = fig.forward;
             if (seated > 0.001f && !d.swimming) Sit(d);
-            if (swim > 0.001f || plunge > 0.001f || climb > 0.001f)
+            if (swim > 0.001f || plunge > 0.001f || climb > 0.001f || slideBy > 0.001f)
             {
                 if (swim > 0.001f) Swim(d, dt);
                 else { Straighten(thighL, calfL, footL, acrossL, 1f); Straighten(thighR, calfR, footR, acrossR, 1f); }
                 if (plunge > 0.001f) Plunge(d);
                 if (climb > 0.001f) Climb(d);
+                if (slideBy > 0.001f) SlideDown(d);
                 if (swim > 0.001f) Shade(); else shadow.Stop();
                 return;
             }
@@ -481,7 +496,8 @@ namespace Ranch
                 Straighten(thighL, calfL, footL, acrossL, 1f - seated); Straighten(thighR, calfR, footR, acrossR, 1f - seated);
                 Tip(1f - seated);
                 Carry();
-                if (!d.airborne && seated < 0.01f) OutOfTheGround(footY, dt);
+                if (skate > 0.001f) Skate(d, dt);
+                else if (!d.airborne && seated < 0.01f) OutOfTheGround(footY, dt);
                 Plant(d, dt);
             }
             if (air > 0.001f) Leap(d, right);
@@ -558,7 +574,7 @@ namespace Ranch
             foreach (bool left in new[] { true, false })
             {
                 Transform thigh = left ? thighL : thighR, calf = left ? calfL : calfR, foot = left ? footL : footR;
-                float over = foot.position.y - ((d.sitting ? d.floor : seatFloor) + 0.09f);
+                float over = foot.position.y - ((d.sitting ? d.floor : seatFloor) + 0.09f + SkateLift);
                 if (over > 0.28f) continue;                                  // out of reach of the floor: hanging
                 Quaternion flat = foot.rotation;
                 Limb(thigh, calf, foot, foot.position + Vector3.down * (over * w), fwd + Vector3.up * 0.3f);

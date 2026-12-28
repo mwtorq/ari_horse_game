@@ -7,23 +7,24 @@ namespace Market
 {
     /// <summary>
     /// "Horses" on the three-dot list (user, Dec 22, 2026; backlog B490): every horse you own with its name, breed,
-    /// stats, the day it became yours, what it cost and what it could be sold for. Adds itself to the player when
+    /// stats, where it is, the day it became yours, what it cost and what it could be sold for, and Call to whistle for it
+    /// (B1804; Summon.HorseCall). Adds itself to the player when
     /// the ranch scene loads; needs no scene-build step.
     /// </summary>
     public partial class HorseList : MonoBehaviour
     {
-        public const int Slot = 8;                    // row of the three-dot list, under "Training" (row 7, training thread)
+        public const int Slot = 2;                    // row of the three-dot list, where Call horse was (B1804)
         public static bool IsOpen { get; private set; }
 
         static readonly string[] StatNames = { "Speed", "Jump", "Turn", "Obedience", "Calm", "Dressage" };
 
-        class Row { public RanchHorse horse; public string head, stats, tail, foal, noSale; public int worth; public float headH, statsH, tailH, foalH, h; }
+        class Row { public RanchHorse horse; public bool call; public string head, stats, tail, foal, noSale; public int worth; public float headH, statsH, tailH, foalH, h; }
 
         readonly List<Row> rows = new List<Row>();
         readonly List<int> starts = new List<int>();  // the first row of each page: rows are as tall as their words (B1791)
         /// <summary>The words drawn last, row by row, with the row they belong to: the CI's check of this page reads them.</summary>
         public static readonly List<(Rect words, Rect row)> Drawn = new List<(Rect words, Rect row)>();
-        int page;
+        int page, ownedCount;
         float listedAt = -10f, saidUntil;
         string said = "";
         RanchHorse confirm;            // the horse whose Sell button was pressed once
@@ -81,8 +82,14 @@ namespace Market
             listedAt = Time.unscaledTime;
             rows.Clear();
             var owned = Owned();
-            foreach (var h in owned)
+            ownedCount = owned.Count;
+            // A wild horse you have just won over is not at the ranch yet, but it comes when you call.
+            var callable = Summon.HorseCall.Callable();
+            var all = new List<RanchHorse>(owned);
+            foreach (var h in callable) if (h.Needs != null && !all.Contains(h)) all.Add(h);
+            foreach (var h in all)
             {
+                string where = Summon.HorseCall.Where(h);
                 string breed = HorseMarket.BreedName(h);
                 string kind = string.IsNullOrEmpty(h.kind) ? "" : " " + h.kind;
                 var st = HorseMarket.Stats(h);
@@ -95,11 +102,12 @@ namespace Market
                 int worth = HorseMarket.Worth(h);
                 rows.Add(new Row
                 {
-                    horse = h, worth = worth, noSale = HorseLedger.NoSale(h, player, owned.Count),
+                    horse = h, worth = worth, call = callable.Contains(h) || !Application.isPlaying,
+                    noSale = owned.Contains(h) ? HorseLedger.NoSale(h, player, owned.Count) : "Not home yet",
                     head = Cap(h.Needs.displayName) + "   (" + breed + kind + (HorseMarket.IsCommon(breed) || breed == "Horse" ? "" : ", rare breed") + ")",
                     stats = stats,
                     foal = Backlog.Breeding.FoalWords(h),
-                    tail = since + ".   Could sell for " + worth + " coins.",
+                    tail = (where.Length > 0 ? where + ".   " : "") + since + ".   Could sell for " + worth + " coins.",
                 });
             }
         }
@@ -159,11 +167,11 @@ namespace Market
             y += u * 2.2f;
 
             // A row is at least this tall, for its picture and buttons, and grows when its words wrap (B1791).
-            float sellW = RanchHud.Narrow ? Mathf.Max(u * 7f, p.width * 0.17f) : Mathf.Max(u * 11f, p.width * 0.24f);
-            float rowH0 = u * (RanchHud.Narrow ? 7.6f : 4.7f);
+            float sellW = RanchHud.Narrow ? Mathf.Max(u * 7f, p.width * 0.17f) : Mathf.Max(u * 14f, p.width * 0.28f);
+            float rowH0 = u * (RanchHud.Narrow ? 10.2f : 4.7f);
             // A small picture of each horse at the start of its row (user, Dec 25, 2026, B1210: "on your horse
             // inventory, show a small picture"), made once and kept by Economy.Portraits.
-            float pic = rowH0 - u * 0.5f;
+            float pic = Mathf.Min(rowH0 - u * 0.5f, u * 7.1f);
             float inner = p.width - pad * 4f - sellW - pic, foot = u * (Time.time < saidUntil ? 5.6f : 3.4f);
             float room = p.yMax - foot - y, used = 0f;
             starts.Clear();
@@ -202,12 +210,21 @@ namespace Market
                 Words(new Rect(tx, ty, inner, r.statsH), r.stats, small, row);
                 Words(new Rect(tx, ty + r.statsH, inner, r.tailH), r.tail, small, row);
                 // Sell (B492): one press asks, the second sells. A horse that can't be sold says why.
-                float bx = p.xMax - pad - sellW, sh = Mathf.Min(u * 2.2f, rowH0 * 0.42f);
+                float bx = p.xMax - pad - sellW, sh = Mathf.Min(u * 2.2f, rowH0 * 0.42f), gapB = u * 0.2f;
                 float low = y + sh + u * 0.25f;
-                // Rename (B1774): beside Family, or under it on an upright phone, with Sell below.
-                float half = (sellW - u * 0.3f) / 2f;
-                if (RanchHud.Narrow && confirm != r.horse) low += sh + u * 0.2f;
-                var renameR = RanchHud.Narrow ? new Rect(bx, y + sh + u * 0.2f, sellW, sh) : new Rect(bx + half + u * 0.3f, y, half, sh);
+                // Call (B1804), Family (B1532) and Rename (B1774) side by side with Sell under them; one under the other on
+                // an upright phone. The two answers of a sale take their places.
+                float third = (sellW - gapB * 2f) / 3f;
+                Rect Spot(int n) => RanchHud.Narrow ? new Rect(bx, y + n * (sh + gapB), sellW, sh) : new Rect(bx + n * (third + gapB), y, third, sh);
+                if (RanchHud.Narrow && confirm != r.horse) low = y + 3f * (sh + gapB);
+                if (r.horse != null && r.call && confirm != r.horse && RanchHud.Button(Spot(0), "Call", button))
+                {
+                    IsOpen = false;
+                    confirm = null;
+                    Summon.HorseCall.CallNow(r.horse);
+                    return;
+                }
+                var renameR = Spot(2);
                 if (r.horse != null && confirm != r.horse && RanchHud.Button(renameR, "Rename", button))
                 {
                     var named = r.horse;
@@ -215,8 +232,7 @@ namespace Market
                     NameBox.AskHorse(named, "What is this horse's name?", true, () => { said = "Named " + named.Needs.displayName + "."; saidUntil = Time.time + 4f; Refresh(); });
                     break;
                 }
-                // Its family (B1532), above Sell; the two answers of a sale take both places.
-                if (r.horse != null && confirm != r.horse && RanchHud.Button(new Rect(bx, y, RanchHud.Narrow ? sellW : half, sh), "Family", button)) { OpenFamily(r.horse.gameObject.name); break; }
+                if (r.horse != null && confirm != r.horse && RanchHud.Button(Spot(1), "Family", button)) { OpenFamily(r.horse.gameObject.name); break; }
                 if (r.horse == null) { }
                 else if (r.noSale != null)
                 {
@@ -228,7 +244,7 @@ namespace Market
                 {
                     if (RanchHud.Button(new Rect(bx, y, sellW, sh), "Sell for " + r.worth, button))
                     {
-                        said = HorseLedger.Sell(r.horse, player, rows.Count);
+                        said = HorseLedger.Sell(r.horse, player, ownedCount);
                         saidUntil = Time.time + 6f;
                         confirm = null;
                         Refresh();

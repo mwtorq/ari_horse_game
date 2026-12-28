@@ -24,6 +24,48 @@ namespace Saves.EditorTools
             panels.Add(("cover-none", on => Wallet(on)));
             panels.Add(("cover-menu", on => Menu(on)));
             panels.Add(("cover-map", on => Map(on)));
+            // The cloud pages (B1703): [shots: hud-cloud].
+            panels.RemoveAll(p => p.name.StartsWith("cloud-"));
+            panels.Add(("cloud-first", on => CloudPage(on, "Welcome", "", null, -1)));
+            panels.Add(("cloud-off", on => CloudPage(on, "Cloud", "", null, -1)));
+            panels.Add(("cloud-notice", on => CloudPage(on, "CloudNotice", "", null, -1)));
+            panels.Add(("cloud-code", on => CloudPage(on, "CloudCode", "", "f4j98K", -1)));
+            panels.Add(("cloud-list", on => CloudPage(on, "Cloud", "still", null, -1)));
+            panels.Add(("cloud-choice", on => CloudPage(on, "CloudChoice", "still", null, 3)));
+        }
+
+        static void CloudPage(bool on, string page, string account, string code, int choice)
+        {
+            Menu(on);
+            if (!on)
+            {
+                if (cloud != null) { cloud.ForStill(false, null, null, null); Object.DestroyImmediate(cloud.gameObject); cloud = null; }
+                return;
+            }
+            var list = new System.Collections.Generic.List<CloudEntry>
+            {
+                Entry("Ari", "Emerald Pasture", CloudState.Same, 11400f, 1240, 860, "iPad"),
+                Entry("Sam", "Willow Creek", CloudState.DeviceOnly, 5400f, 310, 220, null),
+                Entry("Robin", "Cedar Hollow", CloudState.DeviceOnly, 900f, 60, 25, null),
+                Entry("Casey", "Maple Ridge", CloudState.BothChanged, 7200f, 540, 400, "iPhone"),
+                Entry("Jo", "Clover Hill", CloudState.CloudOnly, 3000f, 150, 90, "PC"),
+            };
+            if (cloud == null) cloud = new GameObject("CloudStill").AddComponent<Cloud>();
+            cloud.ForStill(true, account, account.Length > 0 ? list : null, code);
+            holder.GetComponent<SaveMenu>().ForCloudStill(page, choice >= 0 ? list[choice] : null);
+        }
+
+        static Cloud cloud;
+
+        static CloudEntry Entry(string who, string farm, CloudState state, float played, int coins, int xp, string device)
+        {
+            const long at = 1798300000;
+            var e = new CloudEntry { id = farm, mark = "1", state = state };
+            if (state != CloudState.CloudOnly)
+                e.local = new ProfileInfo { id = farm, playerName = who, farmName = farm, playSeconds = played, coins = coins, xp = xp, lastPlayedUtc = at, named = true };
+            if (device != null)
+                e.card = new CloudCard { id = farm, playerName = who, farmName = farm, playSeconds = played + 1500f, coins = coins + 75, xp = xp + 30, lastPlayedUtc = at + 5000, device = device };
+            return e;
         }
 
         static GameObject wallet;

@@ -1328,6 +1328,7 @@ namespace Ranch.EditorTools
             PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SplashScreen.showUnityLogo = false;
             SetAppIcon();
+            Saves.EditorTools.CloudBuild.Configure();          // the cloud profiles' project (B1703)
             EditorUserBuildSettings.iOSXcodeBuildConfig = XcodeBuildConfig.Release;
         }
 

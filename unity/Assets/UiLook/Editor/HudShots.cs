@@ -455,7 +455,7 @@ namespace HorseChapter.UiLook.EditorTools
                 Ranch.RanchHud.Shape(nr, Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(nr, where, textStyle);
-                var list = new[] { (0, "Map"), (2, "Call horse"), (3, "Look: turn"), (4, "Style: new"), (5, "Horse"), (6, "Stable all") };
+                var list = new[] { (0, "Map"), (2, "Horses"), (3, "Look: turn"), (4, "Style: new"), (5, "Horse"), (6, "Stable all") };
                 foreach (var (slot, name) in list) Ranch.RanchHud.Button(Put(Ranch.RanchHud.MenuSlot(slot)), name, style);
                 Cap(drawn, "riding HUD with the three-dot list open", 0.15f);
             }

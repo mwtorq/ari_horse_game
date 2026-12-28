@@ -5,9 +5,11 @@ namespace Ranch
     /// <summary>
     /// The jump ring's course, laid out anew for every round (user, Dec 25, 2026, B1581: "all events should randomize
     /// each time"). The six fences, their number boards and the start and finish flags stand in the scene
-    /// (Tools/world/make_world.py, COURSE); this moves them to one of a set of courses. Each was checked as real show
-    /// jumping tracks are: fences on straight lines of 18 or 21.6 m (four or five canter strides) or after turns of
-    /// 7.5 m or wider, at least 2 m from the rails, and no fence, board or flag in the way of the line you ride.
+    /// (Tools/world/make_world.py, COURSE); this moves them to one of a set of courses, all built the way a real course is
+    /// (user, Dec 27, 2026: "jumping fences are not logically positioned", B1578): the six fences stand in three straight
+    /// lines of two, each line 18 or 21.6 m long (four or five canter strides), down the long sides of the ring and across
+    /// its diagonals, with one wide turn round each end of the ring between them. Tools/world/jump_courses.py draws them
+    /// and checks them: turns of 11 m or wider, 2 m or more from the rails, and no fence, board or flag in the way.
     /// </summary>
     public static class JumpCourse
     {
@@ -19,25 +21,32 @@ namespace Ranch
         // in degrees clockwise from north.
         static readonly float[][] Courses =
         {
-            new[] { 4.77f, -13.35f, 0f, 13.56f, -23.07f, 180f, 4.77f, -2.35f, 0f, 4.77f, 15.65f, 0f, -5.4f, 11.04f, 154.4f, -5.03f, 19.65f, 45.2f, 13.56f, 9.93f, 180f, 13.56f, -8.07f, 180f },
-            new[] { 12.8f, -9.62f, 340f, 9.78f, -26.15f, 165.5f, 9.04f, 0.72f, 340f, 2.89f, 17.63f, 340f, -10.13f, 8.54f, 160.1f, -3.9f, 2.04f, 60.1f, 0.62f, 9.28f, 165.5f, 6.03f, -11.63f, 165.5f },
-            new[] { 13.14f, -19.06f, 0f, 4.76f, -21.24f, 180f, 13.14f, -8.06f, 0f, 13.14f, 9.94f, 0f, -7.14f, 14.98f, 220.8f, -7.14f, 6.2f, 332.5f, 4.76f, 11.76f, 180f, 4.76f, -6.24f, 180f },
-            new[] { 14.06f, 20.87f, 180f, 4.19f, 19.56f, 0f, 14.06f, 9.87f, 180f, 14.06f, -8.13f, 180f, -6.16f, -14.63f, 315f, -5.64f, -5.94f, 208.6f, 4.19f, -13.44f, 0f, 4.19f, 4.56f, 0f },
-            new[] { -12.28f, 22.95f, 180f, -3.79f, 23.1f, 0f, -12.28f, 11.95f, 180f, -12.28f, -6.05f, 180f, 6.6f, -17.3f, 40.9f, 4.79f, -1.05f, 163.5f, -3.79f, -9.9f, 0f, -3.79f, 8.1f, 0f },
-            new[] { -10.96f, -22.87f, 0f, 9.16f, -19.02f, 180f, -10.96f, -11.87f, 0f, -10.96f, 9.73f, 0f, -2.01f, -5.56f, 197f, -0.24f, 11.8f, 283.2f, 9.16f, 13.98f, 180f, 9.16f, -4.02f, 180f },
-            new[] { -12.73f, 22.69f, 180f, 7.69f, 18.64f, 0f, -12.73f, 11.69f, 180f, -12.73f, -9.91f, 180f, -1.64f, 4.29f, 332.7f, -0.3f, -10.27f, 250.3f, 7.69f, -14.36f, 0f, 7.69f, 3.64f, 0f },
-            new[] { 11.34f, -15f, 0f, -5.74f, -4.89f, 212.3f, 11.34f, -4f, 0f, 11.34f, 14f, 0f, -13.92f, 13.12f, 180f, -13.92f, -8.48f, 180f, -0.02f, -4.06f, 351.3f, 2.28f, 7.79f, 212.3f },
-            new[] { 11.24f, 13.53f, 180f, -7.15f, 5.51f, 328.2f, 11.24f, 2.53f, 180f, 11.24f, -15.47f, 180f, -13.65f, -9.24f, 0f, -13.65f, 12.36f, 0f, -0.83f, 3.93f, 193.9f, 0.77f, -7.24f, 328.2f },
-            new[] { -12.23f, 22.03f, 180f, 4.65f, 6.6f, 31.6f, -12.23f, 11.03f, 180f, -12.23f, -6.97f, 180f, 11.67f, -10.04f, 0f, 11.67f, 11.56f, 0f, -1.1f, 5.4f, 169.9f, -3.21f, -6.17f, 31.6f },
-            new[] { -0.51f, 2.94f, 21.8f, 10.69f, -25.16f, 180f, 3.57f, 13.16f, 21.8f, 1.74f, -5.26f, 164.6f, -9.32f, -9.44f, 0f, -9.32f, 12.16f, 0f, 10.69f, 7.84f, 180f, 10.69f, -10.16f, 180f },
-            new[] { -4.27f, 2.56f, 2.4f, -10.14f, -25.2f, 180f, -3.81f, 13.55f, 2.4f, -0.09f, -9.21f, 192.5f, 13.29f, -9.64f, 0f, 13.29f, 11.96f, 0f, -10.14f, 7.8f, 180f, -10.14f, -10.2f, 180f },
-            new[] { -0.25f, -1.28f, 159.7f, 10.04f, 26.92f, 0f, 3.57f, -11.59f, 159.7f, 2.41f, 7.97f, 15.7f, -10.26f, 9.41f, 180f, -10.26f, -12.19f, 180f, 10.04f, -6.08f, 0f, 10.04f, 11.92f, 0f },
+            new[] { 13.5f, -22f, 0f, -9.03f, 15.36f, 329f, 13.5f, -9f, 0f, 13.5f, 9f, 0f, -13.5f, 10.8f, 180f, -13.5f, -10.8f, 180f, 5.14f, -8.21f, 329f, -4.14f, 7.21f, 329f },
+            new[] { -13.5f, -22f, 0f, 9.03f, 15.36f, 31f, -13.5f, -9f, 0f, -13.5f, 9f, 0f, 13.5f, 10.8f, 180f, 13.5f, -10.8f, 180f, -5.14f, -8.21f, 31f, 4.14f, 7.21f, 31f },
+            new[] { 13.5f, 22f, 180f, -9.03f, -15.36f, 211f, 13.5f, 9f, 180f, 13.5f, -9f, 180f, -13.5f, -10.8f, 0f, -13.5f, 10.8f, 0f, 5.14f, 8.21f, 211f, -4.14f, -7.21f, 211f },
+            new[] { -13.5f, 22f, 180f, 9.03f, -15.36f, 149f, -13.5f, 9f, 180f, -13.5f, -9f, 180f, 13.5f, -10.8f, 0f, 13.5f, 10.8f, 0f, -5.14f, 8.21f, 149f, 4.14f, -7.21f, 149f },
+            new[] { 13.5f, -23.8f, 0f, -9.03f, 15.36f, 329f, 13.5f, -10.8f, 0f, 13.5f, 10.8f, 0f, -13.5f, 9f, 180f, -13.5f, -9f, 180f, 5.14f, -8.21f, 329f, -4.14f, 7.21f, 329f },
+            new[] { -13.5f, -23.8f, 0f, 9.03f, 15.36f, 31f, -13.5f, -10.8f, 0f, -13.5f, 10.8f, 0f, 13.5f, 9f, 180f, 13.5f, -9f, 180f, -5.14f, -8.21f, 31f, 4.14f, 7.21f, 31f },
+            new[] { 13.5f, 23.8f, 180f, -9.03f, -15.36f, 211f, 13.5f, 10.8f, 180f, 13.5f, -10.8f, 180f, -13.5f, -9f, 0f, -13.5f, 9f, 0f, 5.14f, 8.21f, 211f, -4.14f, -7.21f, 211f },
+            new[] { -13.5f, 23.8f, 180f, 9.03f, -15.36f, 149f, -13.5f, 10.8f, 180f, -13.5f, -10.8f, 180f, 13.5f, -9f, 0f, 13.5f, 9f, 0f, -5.14f, 8.21f, 149f, 4.14f, -7.21f, 149f },
+            new[] { 14f, -22f, 0f, -14f, 21.8f, 0f, 14f, -9f, 0f, 14f, 9f, 0f, -4.77f, 7.63f, 148f, 4.77f, -7.63f, 148f, -14f, -10.8f, 0f, -14f, 10.8f, 0f },
+            new[] { -14f, -22f, 0f, 14f, 21.8f, 0f, -14f, -9f, 0f, -14f, 9f, 0f, 4.77f, 7.63f, 212f, -4.77f, -7.63f, 212f, 14f, -10.8f, 0f, 14f, 10.8f, 0f },
+            new[] { 14f, 22f, 180f, -14f, -21.8f, 180f, 14f, 9f, 180f, 14f, -9f, 180f, -4.77f, -7.63f, 32f, 4.77f, 7.63f, 32f, -14f, 10.8f, 180f, -14f, -10.8f, 180f },
+            new[] { -14f, 22f, 180f, 14f, -21.8f, 180f, -14f, 9f, 180f, -14f, -9f, 180f, 4.77f, -7.63f, 328f, -4.77f, 7.63f, 328f, 14f, 10.8f, 180f, 14f, -10.8f, 180f },
+            new[] { 14f, -23.8f, 0f, -14f, 20f, 0f, 14f, -10.8f, 0f, 14f, 10.8f, 0f, -4.77f, 7.63f, 148f, 4.77f, -7.63f, 148f, -14f, -9f, 0f, -14f, 9f, 0f },
+            new[] { -14f, -23.8f, 0f, 14f, 20f, 0f, -14f, -10.8f, 0f, -14f, 10.8f, 0f, 4.77f, 7.63f, 212f, -4.77f, -7.63f, 212f, 14f, -9f, 0f, 14f, 9f, 0f },
+            new[] { 14f, 23.8f, 180f, -14f, -20f, 180f, 14f, 10.8f, 180f, 14f, -10.8f, 180f, -4.77f, -7.63f, 32f, 4.77f, 7.63f, 32f, -14f, 9f, 180f, -14f, -9f, 180f },
+            new[] { -14f, 23.8f, 180f, 14f, -20f, 180f, -14f, 10.8f, 180f, -14f, -10.8f, 180f, 4.77f, -7.63f, 328f, -4.77f, 7.63f, 328f, 14f, 9f, 180f, 14f, -9f, 180f },
+            new[] { -9f, -17.32f, 30f, -8.5f, 16.45f, 330f, -3.5f, -7.79f, 30f, 5.5f, 7.79f, 30f, -15f, 10.8f, 180f, -15f, -10.8f, 180f, 5.5f, -7.79f, 330f, -3.5f, 7.79f, 330f },
+            new[] { 9f, -17.32f, 330f, 8.5f, 16.45f, 30f, 3.5f, -7.79f, 330f, -5.5f, 7.79f, 330f, 15f, 10.8f, 180f, 15f, -10.8f, 180f, -5.5f, -7.79f, 30f, 3.5f, 7.79f, 30f },
+            new[] { -9f, 17.32f, 150f, -8.5f, -16.45f, 210f, -3.5f, 7.79f, 150f, 5.5f, -7.79f, 150f, -15f, -10.8f, 0f, -15f, 10.8f, 0f, 5.5f, 7.79f, 210f, -3.5f, -7.79f, 210f },
+            new[] { 9f, 17.32f, 210f, 8.5f, -16.45f, 150f, 3.5f, 7.79f, 210f, -5.5f, -7.79f, 210f, 15f, -10.8f, 0f, 15f, 10.8f, 0f, -5.5f, 7.79f, 150f, 3.5f, -7.79f, 150f },
         };
 
         static readonly RanchJump[] fences = new RanchJump[Fences];
         static readonly Transform[] numbers = new Transform[Fences];
         static Transform start, finish;
-        static int last = -1;
+        static int last;           // course 0 stands in the scene
 
         static bool Find()
         {
@@ -74,8 +83,8 @@ namespace Ranch
         /// Returns false when the ring's fences are not in the scene.</summary>
         public static bool Lay()
         {
-            int pick = Random.Range(0, last < 0 ? Courses.Length : Courses.Length - 1);
-            if (last >= 0 && pick >= last) pick++;
+            int pick = Random.Range(0, Courses.Length - 1);
+            if (pick >= last) pick++;
             if (!Lay(pick)) return false;
             last = pick;
             return true;
@@ -98,6 +107,18 @@ namespace Ranch
                 Stand(numbers[i], x, z, h, 3f, -0.7f);         // at the rider's right, a little before the fence
             }
             Physics.SyncTransforms();
+            return true;
+        }
+
+        /// <summary>Where a round starts: on the starting line, the horse's nose at the flags, facing fence 1.</summary>
+        public static bool StartSpot(out Vector2 spot, out float yaw)
+        {
+            spot = Middle;
+            yaw = 0f;
+            if (start == null) return false;
+            Vector3 way = -start.forward, at = start.position - way * 1.6f;
+            spot = new Vector2(at.x, at.z);
+            yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
             return true;
         }
 

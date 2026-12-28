@@ -1123,6 +1123,36 @@ namespace CameraView.EditorTools
                         UnityEngine.Object.DestroyImmediate(boy);
                     }
                 }
+                // On rented skates at the City Ice Rink: pushing off, gliding round a turn and standing (B1808).
+                var rink = UnityEngine.Object.FindFirstObjectByType<World.WorldRink>();
+                if (rink != null)
+                {
+                    Vector3 ice = rink.transform.TransformPoint(rink.middle + new Vector3(4f, 0f, 1f));
+                    float along = rink.transform.eulerAngles.y + 90f;
+                    for (int k = 0; k < 8; k += 2)
+                        Still("skate" + k, ice, along, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 5f, skates = rink.skate, skating = true, skateEffort = 1f }, true, k / 8f);
+                    Still("skate-turn", ice, along, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 7f, turn = 35f, skates = rink.skate, skating = true }, true);
+                    Still("skate-stand", rink.transform.TransformPoint(rink.counter), rink.transform.eulerAngles.y + 180f, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { skates = rink.skate }, true);
+                }
+                else Debug.LogWarning("[View] on foot: no rink");
+                // Down the City Pool's slide, and swimming in the pool (B1809).
+                var chute = UnityEngine.Object.FindFirstObjectByType<World.WorldSlide>();
+                if (chute != null)
+                {
+                    foreach (int k in new[] { 0, 45, 85 })
+                    {
+                        Vector3 on = chute.At(chute.Length * k / 100f, out Vector3 way);
+                        Still("slide" + k, on + Vector3.up * 0.03f, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 4f, sliding = true, slideWay = way }, true);
+                    }
+                    Vector3 bath = chute.At(chute.Length, out Vector3 last);
+                    last.y = 0f;
+                    bath += last.normalized * 4f;
+                    bath.y = RanchWater.Surface(bath) - 1.25f;
+                    Debug.Log($"[View] on foot: in the pool, {RanchWater.SurfaceDepth(bath):F2} m deep");
+                    float across = Mathf.Atan2(last.x, last.z) * Mathf.Rad2Deg;
+                    Still("pool", bath, across, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { speed = 2.4f, swimming = true, surface = true }, true, 0.2f);
+                    Still("pool-tread", bath, across, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { swimming = true, surface = true }, true, 0.12f);
+                }
                 // Swimming: the nearest water deep enough round the yard.
                 Vector3 swimAt = Vector3.zero; bool water = false;
                 for (float r = 20f; r < 1500f && !water; r += 15f)
