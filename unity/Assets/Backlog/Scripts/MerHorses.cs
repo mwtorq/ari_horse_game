@@ -34,6 +34,9 @@ namespace Backlog
         const int TreatPack = 6, TreatPrice = 30;
         // "They are very fast swimmers" (B1537): a gallop of about 17 m/s under the sea, where a land horse keeps to a trot.
         const float SwimPace = 1.5f, EdgePace = 0.33f;
+        /// <summary>How far off the sea floor a mer-horse swims (user, Dec 27, 2026: "merhorses need to swim - not very
+        /// high, but off the sea floor"; B1819).</summary>
+        public const float SwimLift = 0.6f;
         const string Template = "Arabian";
         static readonly string[] Kinds = { "mare", "stallion", "mare" };
         static readonly string[] CoatNames = { "Sea-green mer-horse", "Silver-blue mer-horse", "Pearl mer-horse" };
@@ -244,6 +247,7 @@ namespace Backlog
             h.LoadTamed();
             h.seaOnly = true;
             h.seaPace = SwimPace;
+            h.seaLift = SwimLift;
             if (!h.Tamed)
             {
                 float bond = Bond(h);
@@ -872,7 +876,7 @@ namespace Backlog
             foreach (var h in byDistance)
             {
                 // By share of the view, not camera pixels: the camera's own size can differ from the game screen's.
-                Vector3 sp = cam.WorldToViewportPoint(h.transform.position + Vector3.up * 2.6f);
+                Vector3 sp = cam.WorldToViewportPoint(h.transform.position + Vector3.up * (2.6f + h.seaLift));
                 if (sp.z <= 0f || sp.x < 0f || sp.x > 1f) continue;
                 sp.x *= GameScreen.width;
                 sp.y *= GameScreen.height;

@@ -78,6 +78,9 @@ namespace Ranch
         /// <summary>0 (bolts from you) to 1 (lets you ride). Petting alone gets it there; treats and hay speed it up (B412).</summary>
         public float Trust { get; private set; }
         public bool Tamed { get; private set; } = true;
+        /// <summary>One of your own horses: not wild, or a wild one that has a home (the ranch, or the sea for a
+        /// mer-horse, which can never be ridden home; user, Dec 27, 2026: "can't fully tame a merhorse?").</summary>
+        public bool Yours => !wild || (Tamed && (AtRanch || seaOnly));
         public bool AtRanch { get; private set; } = true;
         float fleeUntil;
         Renderer[] skins;
@@ -172,6 +175,8 @@ namespace Ranch
         /// this (a mer-horse needs its own treats). seaOnly: it can't be sent to a stall. seaPace: above 0, it keeps every
         /// gait under the sea and swims them this many times faster; other horses stay at a trot's pace there.</summary>
         [System.NonSerialized] public float trustCap = 1f, seaPace;
+        /// <summary>Above 0 (a mer-horse; B1819): it always swims this far off the floor, wherever it is.</summary>
+        [System.NonSerialized] public float seaLift;
         [System.NonSerialized] public bool seaOnly;
 
         /// <summary>Saddle, bridle and shoes: a wild horse wears none until it is tamed.</summary>
@@ -1101,7 +1106,8 @@ namespace Ranch
                     // Under the sea the legs paddle in slow, long strokes, and no faster than a trot.
                     if (UnderSea)
                     {
-                        animator.SetFloat(SpeedId, Speed > 0.3f ? gaitSpeeds[2] : 0f, 0.3f, dt);
+                        // A mer-horse's legs do not run under it: they stay folded and paddle (Backlog.MerSwimPose).
+                        animator.SetFloat(SpeedId, seaLift > 0f ? 0f : Speed > 0.3f ? gaitSpeeds[2] : 0f, 0.3f, dt);
                         animator.speed = 0.6f;
                     }
                 }
@@ -1230,12 +1236,13 @@ namespace Ranch
         /// <summary>After the animation has posed the horse: a slight look into a real turn. Kept small (7 degrees
         /// at a walk, 4 at a gallop) and only past a clear steer: the first version bent up to 26 degrees for any
         /// small sideways push of the finger, which held the head turned sideways while riding (B322).</summary>
-        float jumpLift, liftShown;
+        float jumpLift, liftShown, strokeClock;
         /// <summary>Under the sea (the sea city): more than 3 m below the surface and not swimming at it.</summary>
         public bool UnderSea
         {
             get
             {
+                if (seaLift > 0f) return true;                      // a mer-horse never leaves the sea (B1819)
                 if (transform.position.y > -3f || Swimming) return false;
                 if (Time.time >= underSeaAt) { underSeaAt = Time.time + 0.5f; underSea = RanchWater.SeaBed(transform.position); }
                 return underSea;
@@ -1251,7 +1258,13 @@ namespace Ranch
             // In the sea city (under the sea, where the world has no water so people can walk): the horse swims a
             // little off the sea bed, rising and sinking with its strokes (user, Dec 23: "needs to look like horse
             // is swimming in sea city"; B632).
-            if (UnderSea) lift = 0.45f + Mathf.Sin(Time.time * (1.6f + Speed * 0.3f)) * 0.09f;
+            // The stroke keeps its own clock: as a multiple of the game time, every small change of speed threw the
+            // rise and fall to another point of the stroke, which shook the horse up and down (user, Dec 27, 2026:
+            // "merhorse gaits are jittery").
+            bool sea = seaLift > 0f || UnderSea;
+            if (sea) strokeClock += Time.deltaTime * (1.6f + Mathf.Min(Speed, 8f) * 0.2f);
+            if (seaLift > 0f) lift = seaLift + Mathf.Sin(strokeClock) * 0.06f;
+            else if (sea) lift = 0.45f + Mathf.Sin(strokeClock) * 0.09f;
             if (Jumping && jumpLift > 0f)
             {
                 float a = jumpTakeoff - 0.08f, b = jumpTakeoff + jumpAir + 0.12f;

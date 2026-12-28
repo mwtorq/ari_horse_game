@@ -211,6 +211,21 @@ namespace Backlog.EditorTools
                 var swim = m.GetComponent<Backlog.MerSwimPose>();
                 if (swim != null)
                 {
+                    // At rest it hangs in the water, off the sea floor, legs half folded (B1819). The game lifts the
+                    // model each frame (RanchHorse.seaLift); no frame runs here, so the still lifts it by the same amount.
+                    var rh = m.GetComponent<Ranch.RanchHorse>();
+                    if (rh != null && rh.model != null && rh.model != rh.transform)
+                    {
+                        swim.force = Backlog.MerSwimPose.RestTuck;
+                        swim.Pose(0f);
+                        rh.model.localPosition += Vector3.up * Backlog.MerHorses.SwimLift;
+                        cam.transform.position = views[0].Item2 - Vector3.up * 0.5f;
+                        cam.transform.LookAt(views[0].Item3 - Vector3.up * 0.3f);
+                        sea.Apply(cam, true);
+                        render(cam, Path.Combine(dir, "mer-horse-afloat.png"));
+                        sea.Apply(cam, false);
+                        rh.model.localPosition -= Vector3.up * Backlog.MerHorses.SwimLift;
+                    }
                     swim.force = 1f;
                     swim.Pose(0f);
                     cam.transform.position = views[0].Item2;
