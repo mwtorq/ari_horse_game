@@ -213,6 +213,19 @@ namespace Ranch
             RanchStore.Flush();
         }
 
+        /// <summary>A sea horse's home is the sea: takes away a ranch stall it was once sent to by mistake (user, Dec 27,
+        /// 2026: "it said merhorses couldn't go to city - but they're in the ranch stable"; B1824). It stays tame.</summary>
+        public void SeaHome()
+        {
+            if (!wild) return;
+            AtRanch = false;
+            StallNumber = 0;
+            RanchStore.SetInt(WildKey, 0);
+            RanchStore.SetInt(StallKey, 0);
+            if (Tamed) RanchStore.SetInt(TameKey, 1);
+            herd = null;
+        }
+
         /// <summary>Ridden to the ranch: it has a home now, also in later games.</summary>
         public bool TryAdopt()
         {

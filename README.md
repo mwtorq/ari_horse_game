@@ -1202,7 +1202,9 @@ Use those only for testing a branch.
   - To tame a wild one, grow its bond first: ten mer treats (six for 30 coins at the Kelp Stables) fill it, while strokes and kelp from the kelp beds only make a start.
   - The bond is saved, so you can come back and carry on, and once it is full the mer-horse lets you ride.
   - A mer-horse you tamed or bought is yours for good and is in your Horses list with its stats, where you can rename it.
-  - It lives in the sea city, so it is never sold or sent to a stall, and it does not count as the one horse you must keep.
+  - It lives in the sea city, so it does not count as the one horse you must keep.
+  - Send to stall puts a mer-horse of yours in a free stall of the Kelp Stables, never in your ranch barn.
+  - You can sell it from the Horses list: one you bought sells for eight tenths of its price (1,600 to 2,000 coins), and one you tamed yourself for 1,500.
   - They are very fast swimmers: a mer-horse gallops through the sea city at about 38 mph, where any other horse keeps to a trot under water.
 
 ### Riding

@@ -84,8 +84,37 @@ namespace Backlog
             catch (System.Exception e) { Debug.LogError("[MerHorses] could not place the mer-horses: " + e); }
         }
 
-        void Awake() { RanchPlayer.ExtraOver += Over; RanchPlayer.RefuseFood += Refuse; }
-        void OnDestroy() { RanchPlayer.ExtraOver -= Over; RanchPlayer.RefuseFood -= Refuse; }
+        void Awake() { RanchPlayer.ExtraOver += Over; RanchPlayer.RefuseFood += Refuse; RanchPlayer.SeaStall = ToStables; }
+        void OnDestroy() { RanchPlayer.ExtraOver -= Over; RanchPlayer.RefuseFood -= Refuse; if (RanchPlayer.SeaStall == ToStables) RanchPlayer.SeaStall = null; }
+
+        /// <summary>"Send to stall" for a mer-horse of yours (user, Dec 27, 2026: "needs to go to stable in the sea";
+        /// B1824): it goes to a free stall of the Kelp Stables and stays there. Returns the line to show.</summary>
+        string ToStables(RanchHorse h)
+        {
+            string who = h.Needs != null ? h.Needs.displayName : "The mer-horse";
+            if (!StableSpots(out var three, out float yaw)) return who + " stays here in the sea.";
+            // The fourth stall is never used for sale; then any stall whose sale horse has been bought.
+            var free = new List<Vector3> { three[2] + (three[2] - three[1]) };
+            free.AddRange(three);
+            foreach (var s in free)
+            {
+                Vector3 spot = s;
+                spot.y = three[0].y;
+                bool taken = false;
+                foreach (var o in horses)
+                    if (o != null && o != h && o.gameObject.activeInHierarchy
+                        && (new Vector2(o.transform.position.x - spot.x, o.transform.position.z - spot.z).sqrMagnitude < 1.5f * 1.5f
+                            || new Vector2(o.home.x - spot.x, o.home.z - spot.z).sqrMagnitude < 1f && o.homeRadius < 2f)) taken = true;
+                if (taken) continue;
+                h.PlaceAt(spot + Vector3.up * 0.1f, yaw);
+                h.home = spot;
+                h.homeRadius = 0.8f;
+                h.SetSafeSpot(spot);
+                Physics.SyncTransforms();
+                return who + " is in a stall at the Kelp Stables now.";
+            }
+            return "Every stall at the Kelp Stables is taken.";
+        }
 
         /// <summary>One of the three at the Kelp Stables that has not been bought yet.</summary>
         public static bool ForSale(RanchHorse h) => IsMerHorse(h) && !h.Tamed && Number(h) > Count;
@@ -182,6 +211,7 @@ namespace Backlog
                     found = Street(c + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r, out spot);
                 }
                 if (!found) Street(c, out spot);
+                if (Market.HorseLedger.Sold("MerHorse" + (i + 1))) continue;     // sold: gone for good (B1823)
                 var h = Make(src, i, spot, Random.Range(0f, 360f));
                 if (h != null) horses.Add(h);
             }
@@ -191,6 +221,7 @@ namespace Backlog
                 stables = (stalls[0] + stalls[stalls.Length - 1]) * 0.5f;
                 for (int i = 0; i < stalls.Length; i++)
                 {
+                    if (Market.HorseLedger.Sold("MerHorse" + (Count + i + 1))) continue;
                     var h = Make(src, Count + i, stalls[i], stallYaw);
                     if (h == null) continue;
                     if (ForSale(h)) h.held = true;            // stands in its stall until it is bought
@@ -245,6 +276,7 @@ namespace Backlog
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
             h.enabled = true;
             h.LoadTamed();
+            if (h.AtRanch) h.SeaHome();        // one sent to a ranch stall before B1824 comes back to the sea
             h.seaOnly = true;
             h.seaPace = SwimPace;
             h.seaLift = SwimLift;
