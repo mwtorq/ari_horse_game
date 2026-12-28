@@ -1,3 +1,0 @@
-## backlog: Open
-
-| B1860 | Something flickers in the empty pet backpack before the dog goes in | built, awaiting your check (PR 1402) | User → coordinator | 2026-12-28 | User (2:30 PM CST), with a picture from a phone, on foot with the navy canvas backpack: "Something flickering around in pet backpack before dog goes in". Pets thread: the fleece lining and the leather lay in exactly the same place along the wearer's back, so they flickered through each other, and the strap ends showed through. The lining now stands off the leather all round, with a cushion a hand below the rim. Looked at in Blender, not in Unity yet. | B1795 |

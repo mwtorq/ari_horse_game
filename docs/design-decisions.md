@@ -148,6 +148,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 5:51 PM:** "add brief instructions to the ipad for parents artifact on how to adjust from windowed mode to full screen": the parents' iPad setup page says to choose Full Screen Apps under Settings > Multitasking & Gestures, then close and reopen the game (B1787, B1798).
 - **Dec 27, 6:26 PM:** the game gets its own privacy policy, modeled on another policy of the user's and published on its own Google Site, https://sites.google.com/view/a-horse-chapter-privacy-policy (B1803).
 - **Dec 28, 10:51 AM (B1845):** "I want every build to go to Firebase, but do not want to email testers every time necessarily": every build is shared with a Firebase group that has only the user in it; testers get a build, and its email, only with the `notify testers` label (B1790).
+- **Dec 28, 1:39 PM:** the game keeps supporting iOS 16; the minimum is not raised to iOS 17, and the harmless Xcode warning about it stays (B1851).
 
 ## 4. Art direction and look
 
@@ -704,6 +705,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 9:46 AM:** the three-dot menu's buttons are grouped by purpose (B1838).
 - **Dec 28, 10:32 AM (B1842):** "Now I can't run straight at gem mine": on foot you run where the camera looks; if you face another way, you turn to it as you set off and the view stays still.
 - **Dec 28, 12:37 PM:** Letting a stablehand go is only in the three-dot menu, and only while you stand near that stablehand, so it can't be pressed by accident (B1856).
+- **Dec 28, 2:32 PM:** tapping the town notice board's notice closes it, so Ride and the horse's other buttons can be reached beside the board (B1861).
 
 ## 9. Horse care and needs
 
