@@ -329,8 +329,10 @@ namespace World
             // Takes me to my ranch"; B1534). The search for dry ground can never find anything down there.
             bool inSeaCity = WorldSea.InMerCity(new Vector3(pl.x, 0f, pl.z));
             if (inSeaCity && SeaBedSpot(pl.x, pl.z, out spot)) return true;
-            // a place reached through a passage (cave, sea city): arrive where the passage lets you out
-            foreach (var portal in FindObjectsByType<WorldPortal>(FindObjectsSortMode.None))
+            // a place reached through a passage (cave, sea city): arrive where the passage lets you out. Never for a city landmark
+            // with a door of its own: the Grand Theater's stage door lets people out on the street 80 m from the City Bank and the
+            // Opera House, and trips to those two ended there (user, Dec 27: "teleport to bank takes you to Grand Theater"; B1814).
+            if (!pl.door) foreach (var portal in FindObjectsByType<WorldPortal>(FindObjectsSortMode.None))
             {
                 float dx = portal.target.x - pl.x, dz = portal.target.z - pl.z;
                 if (dx * dx + dz * dz > 100f * 100f && !(inSeaCity && WorldSea.InMerCity(portal.target))) continue;

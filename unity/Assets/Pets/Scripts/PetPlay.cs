@@ -265,8 +265,8 @@ namespace Pets
             }
             pet.Face(You);
             pet.Take(Info.Cat ? "Sit" : "Happy");
-            Say(Info.Cat ? $"{Info.name} would like to do that again. Later." : $"{Info.name} had a great time!", 3.5f);
-            PetBook.Closer(Info, PetBook.Fun.Game);
+            string bond = PetBook.Closer(Info, PetBook.Fun.Game);
+            Say((Info.Cat ? $"{Info.name} would like to do that again." : $"{Info.name} had a great time!") + bond, 4f);
             yield return new WaitForSeconds(1.6f);
         }
 
@@ -479,9 +479,10 @@ namespace Pets
         IEnumerator Meal()
         {
             var own = PetGoods.Bowls;
+            bool hungry = PetBook.Hungry(Info);
             int days = PetBook.Feed(Info, own != null ? own.holds : 1);
             if (days <= 0) yield break;
-            Say(days == 1 ? $"You fill the bowl. {Info.name} has food for today." : $"You fill the bowl: that's food for {days} days.", 4f);
+            Say((days == 1 ? $"You fill the bowl. {Info.name} has food for today." : $"You fill the bowl: that's food for {days} days.") + (hungry ? $" Bond up to {PetBook.Percent(Info)}%." : ""), 4f);
             if (!ground.Bowl(pet, out var bowl, out var stand))
             {
                 // Out and about you set the center's little bowl down in front of it.
@@ -514,7 +515,7 @@ namespace Pets
             yield return Pose("Sit", 1.3f);
             Say(best ? $"{Info.name}'s favorite! It is gone in one bite." : $"Crunch, crunch. {Info.name} looks for more.", 3.5f);
             yield return Pose("Eat", 1.6f);
-            PetBook.Closer(Info, best ? PetBook.Fun.Favorite : PetBook.Fun.Treat);
+            Say((best ? "One very happy pet." : "All gone.") + PetBook.Closer(Info, best ? PetBook.Fun.Favorite : PetBook.Fun.Treat), 3.5f);
             yield return Pose(Info.Cat ? "Sit" : "Happy", 1.4f);
             if (Info.Cat) GameSound.GameSounds.Play("Pets/purr", pet.transform.position, 0.7f, 8f);
         }
@@ -534,7 +535,7 @@ namespace Pets
                 yield return Trick(trick);
                 yield return new WaitForSeconds(0.3f);
             }
-            PetBook.Closer(Info, PetBook.Fun.Pat);
+            Say($"Good {(Info.Cat ? "cat" : Info.male ? "boy" : "girl")}, {Info.name}!" + PetBook.Closer(Info, PetBook.Fun.Pat), 3.5f);
             pet.Face(You);
             yield return Pose(Info.Cat ? "Sit" : "Happy", 1.2f);
         }

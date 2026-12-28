@@ -83,6 +83,7 @@ namespace Economy
                 C("Ranch upgrades", "mats", "Comfort stall mats", "horses in their stalls wake each day with full energy and a little calmer", 180, 1, 3, true),
                 C("Ranch upgrades", "waterers", "Automatic waterers", "horses in their stalls get thirsty a third as fast", 220, 1, 4, true),
                 C("Ranch upgrades", "autocare", "Stall auto-care machine", "feeds and waters every horse in its stall; set up in the barn's food room", 225, 1, 3, true),
+                C("Ranch upgrades", "cart", "Horse cart", "your horse pulls it: unlocks the horse cart driver job at Union Station in the city", 300, 1, 1, true),
                 C("Ranch upgrades", "rig", "Pickup and two-horse trailer", "parks by your barn; load two horses and drive to any place you have found", 950, 1, 4, true),
                 G("Gem tools", "gempick", "Diamond pickaxe", "finds a gem at every gem-mine rock (works as a pickaxe too)", 4, keeps: true),
             },
@@ -655,6 +656,7 @@ namespace Economy
             if (e.id == "snack") { RanchWallet.BoostUntil = Time.time + 180f; Say("You feel quick on your feet."); return; }
             RanchWallet.Add(e.id, e.pack);
             string tip = e.id == "practicejumps" || e.id == "practicebarrels" ? "  Put them up with the buttons at your practice arena."
+                : e.id == "cart" ? "  You can now be a horse cart driver: take the job on the Jobs page in the three-dot menu."
                 : e.id == "lights" ? "  The lamps come on at dusk."
                 : Plants.IsSowable(e.id) ? "  Plant it in a garden bed in front of your ranch house."
                 : Kit.IsSet(e.id) ? "  Open your bag and pick Ride in it." : "";

@@ -189,10 +189,15 @@ namespace Market
         /// horse's stats, so a horse you have brought on is worth more than it cost. A horse that cost nothing
         /// (caught, born or given) is priced from half its breed's catalog price, or more for a rare breed (B1310). A foal is worth half until grown.
         /// </summary>
+        public const int MerWorth = 1500;
+
         public static int Worth(RanchHorse h)
         {
             if (h == null) return 0;
             int paid = HorseLedger.Paid(h);
+            // Mer-horses (user, Dec 27, 2026: "merhorses need to sell for much more"; B1823): eight tenths of what
+            // you paid at the Kelp Stables (1,600 to 2,000), and 1,500 for one you tamed yourself.
+            if (Backlog.MerHorses.IsMerHorse(h)) return paid > 0 ? Mathf.RoundToInt(paid * 0.8f / 5f) * 5 : MerWorth;
             var cat = BreedCatalog.Find(BreedName(h));
             float list = cat != null ? cat.price : 300;
             // Capped at the dearest the breed now sells for, so a horse bought before the Dec 24 price cut (B1131)

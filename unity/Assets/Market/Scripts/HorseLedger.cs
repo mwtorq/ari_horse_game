@@ -54,7 +54,7 @@ namespace Market
             if (MerHorsesGuard(h)) return "Lives in the sea";
             if (owned <= 1) return "Keep one horse";
             if (player != null && player.Mount == h) return "Get off first";
-            if (Breeding.InFoal(h)) return "In foal";
+            if (Breeding.InFoal(h)) return "Pregnant, can't be sold";      // user, Dec 27, 2026: "can't sell a horse that is pregnant"
             if (Breeding.IsFoal(h) && Breeding.AgeDays(h) < Breeding.RideDays) return "Too young";
             return null;
         }
@@ -80,7 +80,7 @@ namespace Market
             h.gameObject.SetActive(false);
             RanchHorse.Roster++;
             Debug.Log($"[Market] sold {n} for {price}");
-            return char.ToUpperInvariant(who[0]) + who.Substring(1) + " is sold for " + price + " coins. Rosa found it a good home.";
+            return char.ToUpperInvariant(who[0]) + who.Substring(1) + " is sold for " + price + " coins. " + (h.seaOnly ? "The Kelp Stables found it a good home in the sea." : "Rosa found it a good home.");
         }
 
         static bool MerHorsesGuard(RanchHorse h) => Backlog.MerHorses.IsMerHorse(h) && !h.Tamed;

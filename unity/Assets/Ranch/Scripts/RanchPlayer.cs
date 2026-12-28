@@ -226,6 +226,8 @@ namespace Ranch
             if (plunging) { Orbit(look, move); PlungeStep(dt); return; }        // a dive (B1677)
             if (climbing) { Orbit(look, move); ClimbStep(dt); return; }
             if (sliding) { Orbit(look, move); SlideStep(dt); return; }            // a water slide (B1809)
+            if (OnRide) { nearHorse = null; Orbit(look, move); RideStep(dt); return; }               // the City Wheel, the Carousel (B1816)
+            UpdateRide();
             FindSlide(move);
             UpdateSkates();
             if (sliding) return;
@@ -322,13 +324,15 @@ namespace Ranch
                 // the sea bed (B1524), without it as deep as one breath goes (B1666). Over the hidden sea city
                 // the water stays too murky to go deep until the city has been found through its cave (B151).
                 if (wasUnderSea) diveDepth = Mathf.Max(0f, surface - SwimChest - transform.position.y);      // up out of the sea city
-                float deepest = surface > 0.3f ? 0f : Mathf.Max(0f, sea - SwimChest - FloorGap);
-                if (!hasScuba && deepest > FreeDive)
+                float bed = surface > 0.3f ? 0f : Mathf.Max(0f, sea - SwimChest - FloorGap), deepest = bed;
+                // Over the sea city you need no gear, as in it: once you had swum up past its top, one breath was all you
+                // had, and only Up was left (user, Dec 27, on a PC: "can't swim down when higher up in the sea").
+                if (!hasScuba && deepest > FreeDive && !global::World.WorldSea.InMerCity(transform.position))
                 {
                     deepest = Mathf.Min(deepest, Mathf.Max(FreeDive, diveDepth));          // no deeper, and no pull up
                     if (diveDir > 0 && diveDepth >= FreeDive - 0.1f && Time.time > gearNoteAt)
                     {
-                        gearNoteAt = Time.time + 30f;
+                        gearNoteAt = Time.time + 8f;
                         Say("That is as deep as one breath goes. The scuba set from Mark's Equipment takes you deeper.");
                     }
                 }
@@ -336,13 +340,14 @@ namespace Ranch
                 if (murky < deepest)
                 {
                     deepest = murky;
-                    if (diveDir > 0 && diveDepth >= murky - 0.1f && Time.time > murkNoteAt) { murkNoteAt = Time.time + 20f; Say("The water is too murky to go deeper here."); }
+                    if (diveDir > 0 && diveDepth >= murky - 0.1f && Time.time > murkNoteAt) { murkNoteAt = Time.time + 8f; Say("The water is too murky to go deeper here."); }
                 }
                 diveDepth = Mathf.MoveTowards(diveDepth, Mathf.Clamp(diveDepth + diveDir * RanchWater.DiveSpeed * dt, 0f, deepest), (RanchWater.DiveSpeed + 0.1f) * dt);
                 // Over a wreck, a rock or a reef you ride up and are never pressed into it.
                 float floor = diveDepth > 0.3f ? FloorUnder() + FloorGap : -1000f;
                 atSurface = diveDepth < 0.25f;
-                canDown = deepest > 0.4f && diveDepth < deepest - 0.2f && surface - SwimChest - diveDepth > floor + 0.25f;
+                // Down stays while there is water under you; where you may go no deeper, pressing it says why.
+                canDown = bed > 0.4f && diveDepth < bed - 0.2f && surface - SwimChest - diveDepth > floor + 0.25f;
                 canUp = diveDepth > 0.05f;
                 float level = Mathf.Max(surface - SwimChest - diveDepth, floor) + Mathf.Sin(Time.time * 2.2f) * 0.04f;
                 float most = diveDepth > 0.1f ? RanchWater.DiveSpeed + 0.5f : 2.5f;
@@ -418,7 +423,7 @@ namespace Ranch
         bool hopping, hopAsk, hopHeld, jumping;
         float hopClock, hopTime, hopPeak, hopHeight, groundedAt = -1f, hopAskedAt = -1f, jumpedAt, turnRate;
         /// <summary>On your feet (not swimming, seated or on a horse): the Jump button shows.</summary>
-        bool CanJump => mount == null && !sitting && !plunging && !climbing && !sliding && !Swimming && !RanchMap.IsOpen;
+        bool CanJump => mount == null && !sitting && !plunging && !climbing && !sliding && !OnRide && !Swimming && !RanchMap.IsOpen;
         Vector3 hopFrom, hopLand;
 
         bool FindHop(out Vector3 land, out float top)
@@ -679,6 +684,8 @@ namespace Ranch
         void SendHome(RanchHorse h)
         {
             string who = h.Needs != null ? h.Needs.displayName : "The horse";
+            // A mer-horse goes to a stall of the stables in the sea, never to the ranch (B1824).
+            if (h.seaOnly) { Say(SeaStall != null ? SeaStall(h) : who + " lives in the sea."); return; }
             RanchStall free = null;
             float nearest = float.MaxValue;
             foreach (var st in RanchStall.All())
@@ -821,13 +828,13 @@ namespace Ranch
 
             transform.position = mount.transform.position;
             if (view == null) return;
-            Vector3 focus = (mount.seat != null ? mount.seat.position : mount.transform.position + Vector3.up * 1.6f) + Vector3.up * 0.45f;
+            Vector3 focus = mount.cart != null ? mount.cart.View + Vector3.up * 0.3f : (mount.seat != null ? mount.seat.position : mount.transform.position + Vector3.up * 1.6f) + Vector3.up * 0.45f;
             // The gait's bob is smoothed out of the point the camera follows (it used to smooth the camera itself,
             // which let it drift through walls while turning).
             if ((focus - camFocus).sqrMagnitude > 64f) camFocusFresh = true;     // carried somewhere (map, show start)
             if (camFocusFresh) { camFocus = focus; camVelocity = Vector3.zero; camFocusFresh = false; viewSolver.Reset(); }
             camFocus = Vector3.SmoothDamp(camFocus, focus, ref camVelocity, 0.08f);
-            float dist = rideDistance + mount.Speed * 0.12f;
+            float dist = rideDistance + mount.Speed * 0.12f + (mount.cart != null ? 1.8f : 0f);
             // The angle stays as set; only a wall or a hill that hides the rider moves the camera (B560, B1507).
             viewSolver.shortest = 2.6f; viewSolver.swingAt = 2.0f; viewSolver.over = false;
             view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);
@@ -960,7 +967,7 @@ namespace Ranch
             if (race != null && race.Over(gui)) return true;
             if (CanJump && HopRect().Contains(gui)) return true;
             if (OverClimb(gui)) return true;
-            if (OverSlide(gui) || OverSkates(gui)) return true;
+            if (OverSlide(gui) || OverSkates(gui) || OverRide(gui)) return true;
             if (OverSit(gui)) return true;
             if (mount == null && nearHorse == null && nearStation == null && leading == null) return false;
             if (mount == null && nearHorse != null && nearStation != null && StationSideRect().Contains(gui)) return true;
@@ -1042,6 +1049,8 @@ namespace Ranch
         /// <summary>A horse that won't take hay or treats (Backlog.MerHorses: mer-horses eat only kelp) returns
         /// the line to show; null lets the food through.</summary>
         public static System.Func<RanchHorse, string> RefuseFood;
+        /// <summary>Sends a sea horse to a stall in the sea and returns the line to show (set by Backlog.MerHorses).</summary>
+        public static System.Func<RanchHorse, string> SeaStall;
 
         static string Refused(RanchHorse h)
         {
@@ -1191,7 +1200,7 @@ namespace Ranch
             }
             if (!h.Tamed)
             {
-                names = new[] { "Trust" };
+                names = new[] { "Bond" };
                 values = new[] { h.Trust };
             }
             label.fontStyle = FontStyle.Normal;
@@ -1241,6 +1250,61 @@ namespace Ranch
                     NameBox.AskHorse(shownHorse, "What is this horse's name?", true, () => Say("Named " + shownHorse.Needs.displayName + "."));
             }
             finally { HorseChapter.UiLook.HudSpace.Hold = held; }
+        }
+
+        RanchHorse bondHorse;
+        float bondCheckAt;
+
+        /// <summary>The wild horse whose bond is shown: the one at your hand, else the nearest within 15 m, on foot or riding.</summary>
+        RanchHorse BondHorse()
+        {
+            if (Time.time < bondCheckAt) return bondHorse;
+            bondCheckAt = Time.time + 0.3f;
+            bondHorse = null;
+            if (mount == null && nearHorse != null)
+            {
+                if (nearHorse.wild && !nearHorse.Tamed) bondHorse = nearHorse;
+                return bondHorse;
+            }
+            if (roster != RanchHorse.Roster) { roster = RanchHorse.Roster; horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None); }
+            if (horses == null) return null;
+            float best = 15f;
+            foreach (var h in horses)
+            {
+                if (h == null || h == mount || !h.wild || h.Tamed || !h.isActiveAndEnabled) continue;
+                float d = Vector3.Distance(h.transform.position, transform.position);
+                if (d < best) { best = d; bondHorse = h; }
+            }
+            return bondHorse;
+        }
+
+        /// <summary>How far a wild horse near you has bonded, as a bar under the clock that needs no button (user, Dec 27,
+        /// 2026: "need to be able to see bond of wild horse"; before, it was only a bar inside the stats panel).</summary>
+        void DrawBond()
+        {
+            if (mount != null && mount.wild && !mount.Tamed) return;
+            if (statsOpen || RanchHud.MenuOpen || HorseChapter.UiLook.HudSpace.PanelOpen || Jobs.CityJobs.OnShift) return;
+            var h = BondHorse();
+            if (h == null) return;
+            if (white == null) white = Texture2D.whiteTexture;
+            if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            float f = hintStyle.fontSize = Mathf.Max(13, RanchHud.FontBase / 34);
+            string who = h.Needs != null ? h.Needs.displayName : "Wild horse";
+            string words = h.Trust >= 0.999f ? who + ": bond full, ready to ride" : $"{who}: bond {Mathf.FloorToInt(h.Trust * 100f + 0.01f)}%";
+            float w = Mathf.Min(GameScreen.safeArea.width * 0.6f, f * 20f);
+            float tall = hintStyle.CalcHeight(new GUIContent(words), w - f);
+            var r = new Rect((GameScreen.width - w) * 0.5f, RanchHud.ClockRect.yMax + f * 0.4f + (RanchHud.Narrow ? f * 3f : 0f), w, tall + f * 1.5f);
+            GUI.color = new Color(0f, 0f, 0f, 0.5f);
+            RanchHud.Shape(r, white);
+            GUI.color = Color.white;
+            RanchHud.Label(new Rect(r.x + f * 0.5f, r.y + f * 0.25f, w - f, tall), words, hintStyle);
+            var bar = new Rect(r.x + f * 0.8f, r.y + tall + f * 0.5f, w - f * 1.6f, f * 0.6f);
+            GUI.color = new Color(1f, 1f, 1f, 0.25f);
+            RanchHud.Shape(bar, white);
+            float v = Mathf.Clamp01(h.Trust);
+            GUI.color = v < 0.25f ? new Color(0.86f, 0.33f, 0.24f) : v < 0.5f ? new Color(0.93f, 0.74f, 0.3f) : new Color(0.55f, 0.8f, 0.42f);
+            RanchHud.Shape(new Rect(bar.x, bar.y, bar.width * v, bar.height), white);
+            GUI.color = Color.white;
         }
 
         /// <summary>For the HUD stills (B1760): shows this horse's stats without a running game.</summary>
@@ -1459,6 +1523,7 @@ namespace Ranch
             DrawClimb();
             DrawSlide();
             DrawSkates();
+            DrawRide();
             if (CanJump)
             {
                 // On the touch itself, like the riding Jump (B621).
@@ -1661,6 +1726,7 @@ namespace Ranch
             // Riding: the horse panel shows only when a need runs low; beside a horse on foot it shows in full (B324).
             // The horse's panel (needs, talents, name) opens only from the three-dot list (B460).
             if (statsOpen) DrawStats(mount != null ? mount : nearHorse != null ? nearHorse : Companion);
+            DrawBond();
 
             if (Time.time < noticeUntil && notice.Length > 0)
             {

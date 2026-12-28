@@ -1659,6 +1659,7 @@ namespace World.EditorTools
                         string why = null;
                         if (!map.CheckTrip(i, out var spot)) why = "no ground to arrive on";
                         else if (Vector2.Distance(new Vector2(spot.x, spot.z), goal) > 220f) why = $"lands far off at {spot}";
+                        else if (WrongDoor(map.places, pl, spot) is string other) why = $"lands at the door of {other}, {spot}";        // B1814
                         else if (!Physics.Raycast(spot + Vector3.up, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore)) why = $"nothing solid under {spot}";
                         else if (WorldSea.DepthChecked(spot) > 0.1f) why = $"lands in water {WorldSea.DepthChecked(spot):F1} m deep at {spot}";     // B1678
                         if (why == null) { ok++; continue; }
@@ -1671,6 +1672,18 @@ namespace World.EditorTools
             catch (Exception e) { TravelFailures.Add("the far trip check stopped: " + e.Message); Debug.LogException(e); }
             finally { Ranch.RanchMemory.CheckEnd(); }
             Debug.Log($"[World] far trip check: {ok} of {ok + bad} trips land with the far land off ({(DateTime.Now - began).TotalSeconds:F0} s)");
+        }
+
+        /// <summary>The city landmark whose door a trip really ended at, when it is far from its own door (over 50 m) and nearer to that
+        /// one; else null (user, Dec 27, 2026, B1814: "teleport to bank takes you to Grand Theater, instead of bank").</summary>
+        static string WrongDoor(WorldMap.Place[] places, WorldMap.Place pl, Vector3 spot)
+        {
+            if (!pl.door) return null;
+            float Off(WorldMap.Place p) => new Vector2(p.doorX - spot.x, p.doorZ - spot.z).magnitude;
+            float own = Off(pl);
+            if (own < 50f) return null;
+            foreach (var p in places) if (p != null && p.door && p != pl && Off(p) < own) return p.name;
+            return null;
         }
 
         /// <summary>Walks a horse-sized body from the apron straight into every cave mouth and logs the first thing in

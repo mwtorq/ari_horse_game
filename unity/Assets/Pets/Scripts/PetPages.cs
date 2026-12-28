@@ -292,7 +292,7 @@ namespace Pets
             float y = r.y, h = u * 1.08f, gap = u * 0.14f;
             int grows = own.young ? own.DaysLeft(PetBook.Today) : 0;
             RanchHud.Label(new Rect(r.x, y, r.width, h), $"{own.Title}  ·  {own.Line}" + (!own.young ? "" : grows == 1 ? "  ·  grows up tomorrow" : $"  ·  grows up in {grows} days"), label); y += h;
-            Bond(new Rect(r.x, y, r.width, u * 0.8f), own.level >= PetTricks.Levels && own.bond >= 0.999f ? 1f : own.bond, label, $"Bond level {own.level} of {PetTricks.Levels}"); y += u * 0.8f + gap;
+            Bond(new Rect(r.x, y, r.width, u * 0.8f), own.level >= PetTricks.Levels && own.bond >= 0.999f ? 1f : own.bond, label, $"Bond level {own.level} of {PetTricks.Levels}: {PetBook.Percent(own)}%"); y += u * 0.8f + gap;
             bool near = play != null && play.Reaches(own);
             int fed = own.fed - PetBook.Today + 1;
             string state = PetBook.Hungry(own) ? $"{own.name} has no food for today." : fed <= 1 ? "Fed for today." : $"Has food for {fed} days.";

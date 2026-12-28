@@ -43,6 +43,8 @@ namespace Ranch
             /// <summary>Down a water slide, sitting, and the way it goes (B1809).</summary>
             public bool sliding;
             public Vector3 slideWay;
+            /// <summary>Astride a carousel horse, the saddle at `seat` (B1816).</summary>
+            public bool astride;
             public Vector3 handL, handR;
         }
 
@@ -380,9 +382,9 @@ namespace Ranch
             }
             anim.SetBool(OnFootId, true);
             anim.SetBool(SeatedId, d.sitting);
-            float go = d.swimming || d.sitting || d.skating || d.sliding ? 0f : Mathf.Abs(d.speed);
+            float go = d.swimming || d.sitting || d.skating || d.sliding || d.astride ? 0f : Mathf.Abs(d.speed);
             // Turning on the spot: small steps instead of spinning like a top.
-            bool stepping = go < 0.3f && (Mathf.Abs(d.turn) > 35f || shift > 0.1f) && !d.swimming && !d.sitting && !d.airborne && !d.skating && !d.sliding;
+            bool stepping = go < 0.3f && (Mathf.Abs(d.turn) > 35f || shift > 0.1f) && !d.swimming && !d.sitting && !d.airborne && !d.skating && !d.sliding && !d.astride;
             if (stepping) go = 0.8f;
             pace = Mathf.MoveTowards(pace, go, 12f * dt);
             // The clips play at five quarters of their stored rate (they were recorded at 30 frames a second and are
@@ -405,7 +407,7 @@ namespace Ranch
         {
             Quaternion face = Quaternion.Euler(0f, d.yaw, 0f);
             float y = d.feet.y;
-            if (!d.airborne && !d.swimming && !d.sitting && !d.diving && !d.climbing && !d.sliding)
+            if (!d.airborne && !d.swimming && !d.sitting && !d.diving && !d.climbing && !d.sliding && !d.astride)
             {
                 // Feet on the floor itself: the walking capsule rides a few centimeters over it, more on a slope.
                 int n = Physics.RaycastNonAlloc(d.feet + Vector3.up * 0.6f, Vector3.down, below, 1.0f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
@@ -454,6 +456,7 @@ namespace Ranch
             climb = Mathf.MoveTowards(climb, d.climbing ? 1f : 0f, dt * 3f);
             skate = Mathf.MoveTowards(skate, d.skating && !d.airborne ? 1f : 0f, dt * 4f);
             slideBy = Mathf.MoveTowards(slideBy, d.sliding ? 1f : 0f, dt * 3.5f);
+            astride = Mathf.MoveTowards(astride, d.astride ? 1f : 0f, dt * 2f);
             Apply(d, dt);
         }
 
@@ -468,10 +471,10 @@ namespace Ranch
             Place(d, 0f);
             air = d.airborne ? 1f : 0f; swim = d.swimming ? 1f : 0f; under = d.surface ? 0f : 1f; seated = d.sitting ? 1f : 0f; land = 0f; stroke = strokeAt;
             plunge = d.diving ? 1f : 0f; climb = d.climbing ? 1f : 0f;
-            skate = d.skating ? 1f : 0f; effort = d.skateEffort; skatePhase = strokeAt; slideBy = d.sliding ? 1f : 0f;
+            skate = d.skating ? 1f : 0f; effort = d.skateEffort; skatePhase = strokeAt; slideBy = d.sliding ? 1f : 0f; astride = d.astride ? 1f : 0f;
             holdL = d.holdL ? 1f : 0f; holdR = d.holdR ? 1f : 0f;
             // A clip sampled in the editor carries its own travel; in the game the figure stays over its feet.
-            if (ready && !d.sitting && !d.swimming && !d.diving && !d.climbing && !d.sliding) fig.position += Vector3.ProjectOnPlane(d.feet - hips.position, Vector3.up);
+            if (ready && !d.sitting && !d.swimming && !d.diving && !d.climbing && !d.sliding && !d.astride) fig.position += Vector3.ProjectOnPlane(d.feet - hips.position, Vector3.up);
             if (ready) Apply(d, 0f);
             Draw(d.camera > 0.62f);
         }
@@ -480,13 +483,14 @@ namespace Ranch
         {
             Vector3 right = fig.right, fwd = fig.forward;
             if (seated > 0.001f && !d.swimming) Sit(d);
-            if (swim > 0.001f || plunge > 0.001f || climb > 0.001f || slideBy > 0.001f)
+            if (swim > 0.001f || plunge > 0.001f || climb > 0.001f || slideBy > 0.001f || astride > 0.001f)
             {
                 if (swim > 0.001f) Swim(d, dt);
                 else { Straighten(thighL, calfL, footL, acrossL, 1f); Straighten(thighR, calfR, footR, acrossR, 1f); }
                 if (plunge > 0.001f) Plunge(d);
                 if (climb > 0.001f) Climb(d);
                 if (slideBy > 0.001f) SlideDown(d);
+                if (astride > 0.001f) Astride(d, dt);
                 if (swim > 0.001f) Shade(); else shadow.Stop();
                 return;
             }

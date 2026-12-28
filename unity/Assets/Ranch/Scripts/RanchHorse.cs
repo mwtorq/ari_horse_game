@@ -78,6 +78,9 @@ namespace Ranch
         /// <summary>0 (bolts from you) to 1 (lets you ride). Petting alone gets it there; treats and hay speed it up (B412).</summary>
         public float Trust { get; private set; }
         public bool Tamed { get; private set; } = true;
+        /// <summary>One of your own horses: not wild, or a wild one that has a home (the ranch, or the sea for a
+        /// mer-horse, which can never be ridden home; user, Dec 27, 2026: "can't fully tame a merhorse?").</summary>
+        public bool Yours => !wild || (Tamed && (AtRanch || seaOnly));
         public bool AtRanch { get; private set; } = true;
         float fleeUntil;
         Renderer[] skins;
@@ -172,6 +175,8 @@ namespace Ranch
         /// this (a mer-horse needs its own treats). seaOnly: it can't be sent to a stall. seaPace: above 0, it keeps every
         /// gait under the sea and swims them this many times faster; other horses stay at a trot's pace there.</summary>
         [System.NonSerialized] public float trustCap = 1f, seaPace;
+        /// <summary>Above 0 (a mer-horse; B1819): it always swims this far off the floor, wherever it is.</summary>
+        [System.NonSerialized] public float seaLift;
         [System.NonSerialized] public bool seaOnly;
 
         /// <summary>Saddle, bridle and shoes: a wild horse wears none until it is tamed.</summary>
@@ -206,6 +211,19 @@ namespace Ranch
             RanchStore.SetInt(TameKey, 1);
             SaveLooseSpot();
             RanchStore.Flush();
+        }
+
+        /// <summary>A sea horse's home is the sea: takes away a ranch stall it was once sent to by mistake (user, Dec 27,
+        /// 2026: "it said merhorses couldn't go to city - but they're in the ranch stable"; B1824). It stays tame.</summary>
+        public void SeaHome()
+        {
+            if (!wild) return;
+            AtRanch = false;
+            StallNumber = 0;
+            RanchStore.SetInt(WildKey, 0);
+            RanchStore.SetInt(StallKey, 0);
+            if (Tamed) RanchStore.SetInt(TameKey, 1);
+            herd = null;
         }
 
         /// <summary>Ridden to the ranch: it has a home now, also in later games.</summary>
@@ -361,6 +379,7 @@ namespace Ranch
         {
             JumpNote = null;
             if (HeldAtStart) return false;
+            if (cart != null) { JumpNote = "No jumping with the cart behind you."; return false; }
             if (Jumping || animator == null || (!body.isGrounded && Time.time - groundedAt > 0.3f)) return false;
             // The Jump button jumps at once (user, Dec 22, 2026; B469): from any pace, the horse springs forward
             // into the jump and carries on at a canter. Only the horse's own jumps still need a trot or more.
@@ -675,7 +694,9 @@ namespace Ranch
         /// <summary>Top gait right now: a hungry or thirsty horse will canter but not gallop.</summary>
         // "If hungry or thirsty, just can't sprint" (user, Dec 23, 2026; B620): every gait up to the gallop works
         // whatever the horse's needs; only the sprint needs a fed and watered horse.
-        public int MaxGait => gaitSpeeds.Length - 1;
+        public int MaxGait => cart != null ? Mathf.Min(Jobs.HorseCart.MostGait, gaitSpeeds.Length - 1) : gaitSpeeds.Length - 1;
+        /// <summary>The cart it is hitched to (the cart driver job, B1812), or null. In the shafts it does not gallop, jump or step back.</summary>
+        [System.NonSerialized] public Jobs.HorseCart cart;
         /// <summary>False while the horse is too hungry or thirsty to sprint.</summary>
         public bool CanSprint => Needs == null || Needs.Fit || RaceSprint;
         /// <summary>True during a race lap or barrel round (set by RanchRace): the horse can always sprint there, hungry
@@ -715,7 +736,7 @@ namespace Ranch
             CancelStall();
             // Slower from a halt is a rein back: the horse steps backward until asked to stop (B454).
             if (HeldAtStart) { Gait = 0; Backing = false; Sprinting = false; return; }
-            if (delta < 0 && Gait == 0 && Ridden && !Swimming && !Jumping) { Backing = true; return; }
+            if (delta < 0 && Gait == 0 && Ridden && !Swimming && !Jumping) { Backing = cart == null; return; }
             if (Backing) { Backing = false; if (delta > 0) return; }          // faster from a rein back is a halt
             Gait = Mathf.Clamp(Gait + delta, 0, MaxGait);
             if (delta < 0) Sprinting = false;
@@ -767,13 +788,14 @@ namespace Ranch
         {
             Vector3 old = Quaternion.Euler(0f, heading, 0f) * Vector3.forward, now = Quaternion.Euler(0f, heading + degrees, 0f) * Vector3.forward;
             float size = Mathf.Max(0.3f, transform.lossyScale.y);
-            Vector3 haunch = transform.position - old * (PivotBack * size), up = Vector3.up * size;
-            float reach = (chestAhead - bodyRadius + PivotBack) * size;
+            float pivotBack = cart != null ? cart.AxleBehind / size : PivotBack;      // in the shafts it steps around the cart's wheels (B1812)
+            Vector3 haunch = transform.position - old * (pivotBack * size), up = Vector3.up * size;
+            float reach = (chestAhead - bodyRadius + pivotBack) * size;
             // looked for a hand's breadth further round, so it stops before the fence and not in it
             Vector3 ahead = Quaternion.Euler(0f, heading + degrees + Mathf.Sign(degrees) * 6f, 0f) * Vector3.forward;
             if (ShoulderBlocked(haunch + old * reach + up, haunch + ahead * reach + up)) return;
             heading += degrees;
-            if (body != null && body.enabled) body.Move((now - old) * (PivotBack * size));
+            if (body != null && body.enabled) body.Move((now - old) * (pivotBack * size));
         }
 
         /// <summary>True while the ridden horse is stepping backward.</summary>
@@ -947,7 +969,7 @@ namespace Ranch
             // Hard halt (B1000): asked to halt while still above a trot, the horse sits down on its hocks and stops
             // in about a second (half the RunStop clip), then steps up square for the rest of the clip.
             if (animator != null && animator.runtimeAnimatorController != haltCtrl) FindHaltClip();   // a breed swapped the model
-            bool canHalt = haltClip > 0f && Ridden && Gait == 0 && want < 0.05f && !Jumping && !Swimming && !UnderSea && !Backing
+            bool canHalt = haltClip > 0f && cart == null && Ridden && Gait == 0 && want < 0.05f && !Jumping && !Swimming && !UnderSea && !Backing
                 && route == null && paceOverride < 0f && animPace < 0f && gaitSpeeds.Length > 3;
             if (!halting && canHalt && Speed > gaitSpeeds[2] * 1.15f)
             {
@@ -980,8 +1002,9 @@ namespace Ranch
             else
             {
                 // The curve gives way to the turn on the haunches as that comes in.
+                if (cart != null) turnRate = Mathf.Min(turnRate, Jobs.HorseCart.TurnRate(Speed));
                 heading += steer * turnRate * (1f - Mathf.Abs(pivot)) * turnFactor * turnBoost * dt;
-                if (pivot != 0f) SwingForehand(pivot * PivotRate * turnFactor * turnBoost * dt);
+                if (pivot != 0f) SwingForehand(pivot * PivotRate * (cart != null ? 0.3f : 1f) * turnFactor * turnBoost * dt);
                 if (Ridden && !Swimming) heading += spin * dt;
             }
             transform.rotation = Quaternion.Euler(0f, heading, 0f);
@@ -1101,7 +1124,8 @@ namespace Ranch
                     // Under the sea the legs paddle in slow, long strokes, and no faster than a trot.
                     if (UnderSea)
                     {
-                        animator.SetFloat(SpeedId, Speed > 0.3f ? gaitSpeeds[2] : 0f, 0.3f, dt);
+                        // A mer-horse's legs do not run under it: they stay folded and paddle (Backlog.MerSwimPose).
+                        animator.SetFloat(SpeedId, seaLift > 0f ? 0f : Speed > 0.3f ? gaitSpeeds[2] : 0f, 0.3f, dt);
                         animator.speed = 0.6f;
                     }
                 }
@@ -1230,12 +1254,13 @@ namespace Ranch
         /// <summary>After the animation has posed the horse: a slight look into a real turn. Kept small (7 degrees
         /// at a walk, 4 at a gallop) and only past a clear steer: the first version bent up to 26 degrees for any
         /// small sideways push of the finger, which held the head turned sideways while riding (B322).</summary>
-        float jumpLift, liftShown;
+        float jumpLift, liftShown, strokeClock;
         /// <summary>Under the sea (the sea city): more than 3 m below the surface and not swimming at it.</summary>
         public bool UnderSea
         {
             get
             {
+                if (seaLift > 0f) return true;                      // a mer-horse never leaves the sea (B1819)
                 if (transform.position.y > -3f || Swimming) return false;
                 if (Time.time >= underSeaAt) { underSeaAt = Time.time + 0.5f; underSea = RanchWater.SeaBed(transform.position); }
                 return underSea;
@@ -1251,7 +1276,13 @@ namespace Ranch
             // In the sea city (under the sea, where the world has no water so people can walk): the horse swims a
             // little off the sea bed, rising and sinking with its strokes (user, Dec 23: "needs to look like horse
             // is swimming in sea city"; B632).
-            if (UnderSea) lift = 0.45f + Mathf.Sin(Time.time * (1.6f + Speed * 0.3f)) * 0.09f;
+            // The stroke keeps its own clock: as a multiple of the game time, every small change of speed threw the
+            // rise and fall to another point of the stroke, which shook the horse up and down (user, Dec 27, 2026:
+            // "merhorse gaits are jittery").
+            bool sea = seaLift > 0f || UnderSea;
+            if (sea) strokeClock += Time.deltaTime * (1.6f + Mathf.Min(Speed, 8f) * 0.2f);
+            if (seaLift > 0f) lift = seaLift + Mathf.Sin(strokeClock) * 0.06f;
+            else if (sea) lift = 0.45f + Mathf.Sin(strokeClock) * 0.09f;
             if (Jumping && jumpLift > 0f)
             {
                 float a = jumpTakeoff - 0.08f, b = jumpTakeoff + jumpAir + 0.12f;

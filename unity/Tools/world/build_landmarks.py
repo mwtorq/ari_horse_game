@@ -5438,32 +5438,83 @@ def wheel_dress(m):
     text(m, "CITY WHEEL", 0, -12.24, 4.75, 0.62, "t_white", depth=0.05, font="limelight")
 
 
+RIDES = {}                                                                  # B1816: what World.WorldRide needs to turn a ride and seat you on it
+WHEEL_R, WHEEL_HUB = 22.0, 26.4
+WHEEL_SEAT = (0.5, -3.06, -3.52)                                            # in a car, from the bar it hangs on: how far back, the seat's top, the floor
+
+
+def wheel_turn():
+    """The City Wheel's turning part, its middle at the origin (B1816: the wheel was one solid piece with the ground, and its
+    lowest car stood in the deck): two rims far enough apart for the cars to swing between them, spokes, ties and bulbs."""
+    m = Mesh("RideTurn")
+    R, S = WHEEL_R, 1.6
+    m.cyl("t_white", (0, -1.95, 0), 1.3, 3.9, sides=24, rot=RX(-90))
+    for s in (-S, S):
+        for r, w in ((R, 0.32), (R - 2.2, 0.2)):
+            pts = [Vector((math.cos(2 * math.pi * k / 48) * r, s, math.sin(2 * math.pi * k / 48) * r)) for k in range(49)]
+            for p, q in zip(pts, pts[1:]):
+                m.beam("t_white", p, q, w)
+        m.cyl("t_red", (0, s - 0.1, 0), 1.9, 0.2, sides=24, rot=RX(-90))
+        for k in range(24):
+            a, b = 2 * math.pi * k / 24, 2 * math.pi * (k + 0.5) / 24
+            m.beam("t_white", (0, s, 0), (math.cos(a) * R, s, math.sin(a) * R), 0.13)
+            for e in (-1, 1):                                               # the lattice between the two rims
+                m.beam("t_white", (math.cos(b) * (R - 2.2), s, math.sin(b) * (R - 2.2)), (math.cos(b + e * math.pi / 24) * R, s, math.sin(b + e * math.pi / 24) * R), 0.08)
+        for k in range(72):
+            a = 2 * math.pi * (k + 0.5) / 72
+            m.box("lamp_bulb", (math.cos(a) * R, s + math.copysign(0.19, s), math.sin(a) * R), (0.12, 0.08, 0.12), rot=(0, -a, 0))
+    for k in range(12):                                                     # the bars the cars hang on, and ties between them
+        a, b = 2 * math.pi * k / 12, 2 * math.pi * (k + 0.5) / 12
+        m.beam("t_steel", (math.cos(a) * R, -S, math.sin(a) * R), (math.cos(a) * R, S, math.sin(a) * R), 0.12)
+        m.beam("t_white", (math.cos(b) * R, -S, math.sin(b) * R), (math.cos(b) * R, S, math.sin(b) * R), 0.12)
+    return m.finish()
+
+
+def wheel_car(k):
+    """One car of the City Wheel in one of its four colors, hung from the origin: a round tub you can see out of all round, a
+    bench at the back, a gate at the front (toward the deck) and a roof."""
+    col = ("t_red", "t_blue", "g_gold", "t_green")[k]
+    m = Mesh("RidePart%d" % k)
+    r, n = 1.16, 20
+    m.cyl(col, (0, 0, -3.62), 1.0, 0.06, sides=n, r1=1.2)
+    m.cyl("t_wood", (0, 0, -3.56), 1.2, 0.04, sides=n)
+    for q in range(n):
+        a = 2 * math.pi * (q + 0.5) / n
+        gate = abs(math.degrees(a) - 270) < 30
+        c = (math.cos(a) * r, math.sin(a) * r)
+        w = 2 * r * math.sin(math.pi / n) + 0.02
+        if not gate:
+            m.box(col, (*c, -3.08), (0.05, w, 0.92), rot=(0, 0, a))
+        else:
+            for z_ in (-3.3, -3.0):
+                m.box("t_steel", (*c, z_), (0.04, w, 0.04), rot=(0, 0, a))
+        m.box("t_white", (*c, -2.6), (0.09, w + 0.02, 0.05), rot=(0, 0, a))
+    for q in range(6):
+        a = 2 * math.pi * q / 6
+        m.beam("t_white", (math.cos(a) * r, math.sin(a) * r, -3.5), (math.cos(a) * r, math.sin(a) * r, -1.42), 0.06)
+    m.box("t_wood", (0, 0.62, -3.09), (1.5, 0.5, 0.06))                     # the bench and its back
+    m.box(col, (0, 0.66, -3.32), (1.4, 0.36, 0.4))
+    m.box("t_wood", (0, 0.9, -2.8), (1.3, 0.05, 0.4))
+    m.cyl(col, (0, 0, -1.44), 1.3, 0.08, sides=n)
+    m.cyl(col, (0, 0, -1.36), 1.3, 0.42, sides=n, r1=0.16)
+    m.cyl("t_steel", (0, 0, -1.0), 0.06, 0.95, sides=8)
+    m.cyl("t_steel", (0, -0.16, 0), 0.13, 0.32, sides=10, rot=RX(-90))
+    return m.finish()
+
+
 @landmark("LM_FerrisWheel", "City Wheel")
 def ferris_wheel(m):
-    R, hub = 22.0, 25.0
+    R, hub = WHEEL_R, WHEEL_HUB
     m.box("c_pave", (0, 0, 0.2), (40.0, 30.0, 0.4))
     lobby_steps(m, 0, -15.0, 4.0, 0.4, mat="t_ashlar")                    # up onto the platform (B1073)
     wheel_dress(m)                                                         # B1622
-    for s in (-1, 1):                                                     # A-frame legs
+    for s in (-1, 1):                                                     # A-frame legs, up to a bearing on each side
         for t in (-1, 1):
-            m.beam("t_white", (t * 11, s * 4.0, 0.4), (0, s * 1.6, hub), 0.9)
-    m.cyl("t_white", (0, -2.2, hub), 1.4, 4.4, sides=16, rot=RX(90) @ Matrix.Translation((0, 0, -2.2)) @ Matrix.Translation((0, 0, 0)))
-    n = 24
-    for s in (-1.1, 1.1):
-        pts = [Vector((math.cos(2 * math.pi * k / 48) * R, s, hub + math.sin(2 * math.pi * k / 48) * R)) for k in range(49)]
-        for p, q in zip(pts, pts[1:]):
-            m.beam("t_white", p, q, 0.35)
-        for k in range(n):
-            a = 2 * math.pi * k / n
-            m.beam("t_white", (0, s, hub), (math.cos(a) * R, s, hub + math.sin(a) * R), 0.14)
-    for k in range(n // 2):                                               # gondolas hang under the rim
-        a = 2 * math.pi * k / (n // 2)
-        x, z = math.cos(a) * R, hub + math.sin(a) * R
-        m.beam("t_iron", (x, 0, z), (x, 0, z - 1.6), 0.08)
-        col = ("t_red", "t_blue", "g_gold", "t_green")[k % 4]
-        m.cyl(col, (x, 0, z - 3.6), 1.15, 2.2, sides=10, rot=Matrix())
-        m.cyl("t_glass", (x, 0, z - 3.1), 1.18, 1.0, sides=10)
-        m.cyl(col, (x, 0, z - 1.4), 1.25, 0.5, sides=10, r1=0.3)
+            m.beam("t_white", (t * 11, s * 4.0, 0.4), (0, s * 2.75, hub), 0.8)
+        m.cyl("t_steel", (0, s * 2.35 - 0.45, hub), 0.85, 0.9, sides=20, rot=RX(-90))
+    # B1816: the wheel itself is two models of its own that World.WorldRide turns (wheel_turn, wheel_car)
+    RIDES["LM_FerrisWheel"] = dict(kind=0, middle=(0, 0, hub), radius=R, counter=(-3.0, -10.4, 0.42), board=(0, -2.2, 0.7),
+                                   sit=(0, WHEEL_SEAT[0], WHEEL_SEAT[1]), floor=WHEEL_SEAT[2], seats=[(k * 30.0, 0, 0, 0, k % 4) for k in range(12)])
     # ticket hall you walk into (B760), with a door out to the boarding deck under the wheel
     fx0, fx1, fy0, fy1 = hall(m, "LM_FerrisWheel", 10.0, 4.0, 0.4, 3.0, [(0.0, 1.8, 2.4)], outer="t_white", inner="t_wall_butter",
          floor="t_floor_check", ceil="t_ceiling", T=0.15, cy=-10.0, top=0.2, base="c_pave", back=[(2.5, 1.6, 2.4)],
@@ -5473,12 +5524,25 @@ def ferris_wheel(m):
     desk(m, -3.0, -9.5, 0.4, w=2.6, d=0.6, h=1.0, mat="t_red", top="t_white", screens=1)
     for k in range(3):
         poster(m, -4.6, -11.2 + k * 1.1, 2.0, "fair", k, 1.25, axis='y', sgn=1)
-    m.box("t_wood", (0, -4.0, 0.55), (8.0, 4.0, 0.3))                     # boarding deck under the lowest gondola
+    m.box("t_wood", (0, -3.7, 0.55), (8.0, 4.6, 0.3))                     # the boarding deck, up to the car at the bottom
     for x in (-3.8, 3.8):                                                 # the deck's railings
         for z_ in (0.95, 1.3, 1.7):
-            m.beam("t_white", (x, -5.9, z_), (x, -2.1, z_), 0.05)
+            m.beam("t_white", (x, -5.9, z_), (x, -1.5, z_), 0.05)
+            m.beam("t_white", (x, -1.5, z_), (math.copysign(0.8, x), -1.5, z_), 0.05)     # and its front, open at the car's door
         for q in range(5):
-            m.box("t_white", (x, -5.9 + q * 0.95, 1.2), (0.08, 0.08, 1.04))
+            m.box("t_white", (x, -5.9 + q * 1.1, 1.2), (0.08, 0.08, 1.04))
+        for q in (0.8, 2.3):
+            m.box("t_white", (math.copysign(q, x), -1.5, 1.2), (0.08, 0.08, 1.04))
+    for s, runs in ((-1, ((-9.5, -4.0), (4.0, 9.5))), (1, ((-9.5, 9.5),))):    # a fence keeps people out from under the cars
+        for x0, x1 in runs:
+            for z_ in (0.85, 1.35):
+                m.beam("t_white", (x0, s * 1.9, z_), (x1, s * 1.9, z_), 0.05)
+            n_ = round((x1 - x0) / 1.9)
+            for q in range(n_ + 1):
+                m.box("t_white", (x0 + (x1 - x0) * q / n_, s * 1.9, 0.89), (0.08, 0.08, 0.98))
+    for x in (-9.5, 9.5):
+        for z_ in (0.85, 1.35):
+            m.beam("t_white", (x, -1.9, z_), (x, 1.9, z_), 0.05)
     for k in (0, 1, 3, 4):                                                # queue rails on posts; the middle lane is the
         x = -4 + k * 2                                                     # way to the door (B1452: a rail split it)
         for z_ in (0.9, 1.3):
@@ -5500,7 +5564,7 @@ def ferris_wheel(m):
         m.box("t_white", (3.3 + q * 0.25, -11.3, 1.53), (0.2, 0.02, 0.26), rot=(math.radians(-15), 0, 0))
     m.box("t_wood", (-1.5, -11.6, 0.85), (1.6, 0.4, 0.06))
     plant(m, 4.4, -8.7, 0.4, 0.9)
-    return 40.0, 30.0, hub + R + 1.5
+    return 40.0, 30.0, hub + R + 1.5, lambda: [wheel_turn()] + [wheel_car(k) for k in range(4)]
 
 
 def arena_pic(m, mat, c, w, h, face, px):
@@ -8215,14 +8279,61 @@ def carousel_dress(m):
     text(m, "TICKETS", cx, cy - 1.78, zr + 0.42, 0.36, "t_white", depth=0.03, font="limelight")
 
 
+HORSE_LONG, HORSE_MID = 1.75, 1.72                                          # a carousel horse's length, and its middle's height halfway up the pole
+
+
+def carousel_horse_spots():
+    """Every horse of the carousel: its pole's x and y, the way it faces, which of the three gangs that rise together, its number."""
+    out = []
+    for ring_r, n, off in ((6.6, 12, 0.0), (4.6, 9, 0.3)):
+        for k in range(n):
+            a = 2 * math.pi * k / n + off
+            out.append((math.cos(a) * ring_r, math.sin(a) * ring_r, a + math.pi / 2, k % 3, k))
+    return out
+
+
+def carousel_seats():
+    """Where a rider's hips go: in the saddle, a forearm behind the pole."""
+    return [(x - math.cos(yaw) * 0.35, y - math.sin(yaw) * 0.35, HORSE_MID + 0.24, yaw, g, k) for x, y, yaw, g, k in carousel_horse_spots()]
+
+
+def carousel_turn():
+    """The carousel's floor and its brass poles, turning about the middle (B1816: it was one solid piece with the plaza)."""
+    m = Mesh("RideTurn")
+    annulus(m, "t_wood", 0, 0, 1.75, 8.02, 0.7, 0.8, n=48)
+    annulus(m, "g_gold", 0, 0, 7.95, 8.1, 0.21, 0.33, n=48)
+    annulus(m, "g_gold", 0, 0, 7.7, 8.1, 0.74, 0.812, n=48)
+    for k in range(48):                                                     # the skirt: red and cream panels, so you see it turn
+        a = 2 * math.pi * (k + 0.5) / 48
+        m.box("t_red" if k % 4 < 2 else "t_white", (math.cos(a) * 8.0, math.sin(a) * 8.0, 0.53), (0.1, 1.06, 0.42), rot=(0, 0, a))
+        if k % 4 == 0:
+            m.box("t_trim", (math.cos(a) * 4.75, math.sin(a) * 4.75, 0.801), (5.8, 0.09, 0.01), rot=(0, 0, a))
+    for x, y, yaw, g, k in carousel_horse_spots():
+        m.cyl("g_gold", (x, y, 0.8), 0.04, 3.95, sides=8)
+        for q in range(9):                                                  # the brass pole is twisted
+            m.beam("g_gold", (x + 0.045 * math.cos(q * 1.4), y + 0.045 * math.sin(q * 1.4), 0.85 + q * 0.43),
+                   (x + 0.045 * math.cos(q * 1.4 + 1.4), y + 0.045 * math.sin(q * 1.4 + 1.4), 1.28 + q * 0.43), 0.022)
+    return m.finish()
+
+
+def carousel_horses(gang):
+    """A third of the horses, at the middle of their poles: the three gangs go up and down in turn."""
+    m = Mesh("RidePart%d" % gang)
+    for x, y, yaw, g, k in carousel_horse_spots():
+        if g != gang:
+            continue
+        col = ("t_white", "g_tan", "t_white", "g_black")[k % 4]
+        saddle, mane = ("t_red", "t_blue", "g_orange", "t_green", "g_leather")[k % 5], ("t_wood_old", "t_white", "g_black", "t_white")[k % 4]
+        carved_horse(m, x - math.cos(yaw) * 0.23, y - math.sin(yaw) * 0.23, HORSE_MID, yaw, k % 2, HORSE_LONG, col, mane, saddle)
+    return [m.finish(recalc=False)][0]
+
+
 @landmark("LM_Carousel", "Carousel Plaza")
 def carousel(m):
     w = 40.0
     m.cyl("c_pave", (0, 0, 0), 19.0, 0.2, sides=72)
     carousel_dress(m)                                                      # B1625
-    m.cyl("t_wood", (0, 0, 0.2), 8.0, 0.6, sides=48)                       # the turntable
-    m.cyl("g_gold", (0, 0, 0.2), 8.1, 0.12, sides=48)
-    m.cyl("t_red", (0, 0, 0.42), 8.06, 0.26, sides=48)
+    m.cyl("t_wood", (0, 0, 0.2), 7.9, 0.59, sides=48)                      # what holds you up under the turning floor (carousel_turn, B1816)
     m.cyl("t_white", (0, 0, 0.8), 1.6, 4.2, sides=16)                      # centre pole housing with framed mirrors
     m.cyl("t_red", (0, 0, 0.8), 1.7, 0.5, sides=16)
     for z in (1.3, 3.6):
@@ -8258,18 +8369,8 @@ def carousel(m):
             continue                                                      # not across the CAROUSEL letters (B1445)
         a = 2 * math.pi * k / 24
         m.box("lamp_bulb", (math.cos(a) * 8.65, math.sin(a) * 8.65, 5.5), (0.15, 0.15, 0.15))
-    for ring_r, n, off in ((6.6, 12, 0.0), (4.6, 9, 0.3)):                 # carousel horses on brass poles
-        for k in range(n):
-            a = 2 * math.pi * k / n + off
-            x, y = math.cos(a) * ring_r, math.sin(a) * ring_r
-            m.cyl("g_gold", (x, y, 0.8), 0.04, 4.2, sides=6)
-            z = 1.6 + 0.35 * math.sin(k * 1.7)
-            col = ("t_white", "g_tan", "t_white", "g_black")[k % 4]
-            saddle, mane = ("t_red", "t_blue", "g_orange", "t_green", "g_leather")[k % 5], ("t_wood_old", "t_white", "g_black", "t_white")[k % 4]
-            carved_horse(m, x, y, z + 0.12, a + math.pi / 2, k % 2, 1.75, col, mane, saddle)       # nose round the ring
-            for q in range(9):                                        # the brass pole is twisted
-                m.beam("g_gold", (x + 0.045 * math.cos(q * 1.4), y + 0.045 * math.sin(q * 1.4), 0.85 + q * 0.45),
-                       (x + 0.045 * math.cos(q * 1.4 + 1.4), y + 0.045 * math.sin(q * 1.4 + 1.4), 1.3 + q * 0.45), 0.022)
+    RIDES["LM_Carousel"] = dict(kind=1, middle=(0, 0, 0), radius=8.1, counter=(12.0, -15.9, 0.0), board=(0, -8.6, 0.5), sit=(0, 0, 0), floor=0.8,
+                                seats=[(x, y, z, yaw, g) for x, y, z, yaw, g, k in carousel_seats()])
     for k in range(10):                                                   # benches, lamps and planters round the plaza
         a = 2 * math.pi * k / 10
         x, y = math.cos(a) * 15.5, math.sin(a) * 15.5
@@ -8291,12 +8392,12 @@ def carousel(m):
     text(m, "CAROUSEL", 0, -8.72, 5.5, 0.5, "g_gold", depth=0.1)
     for k in range(4):                                                    # steps up onto the turntable, all round
         a = 2 * math.pi * k / 4 - math.pi / 2
-        m.box("t_ashlar", (math.cos(a) * 8.45, math.sin(a) * 8.45, 0.2 + 0.15), (1.0, 2.4, 0.3), rot=(0, 0, a))
+        m.box("t_ashlar", (math.cos(a) * 8.56, math.sin(a) * 8.56, 0.2 + 0.15), (0.74, 2.4, 0.3), rot=(0, 0, a))
     hall(m, "LM_Carousel", 3.0, 2.4, 0.2, 2.6, [(0.0, 0.9, 2.1)], outer="t_white", inner="t_wood", floor="t_wood",
          ceil="t_white", T=0.12, cx=12.0, cy=-14.0, top=0.12, base="c_pave", lamps=[(12.0, -14.0, 2.2), (0, 0, 4.2)])
     m.box("t_wood", (12.0, -13.2, 0.95), (2.4, 0.5, 0.06))                 # the ticket shelf and a till
     m.box("g_gold", (12.6, -13.2, 1.1), (0.4, 0.3, 0.25))
-    return w, w, 10.0
+    return w, w, 10.0, lambda: [carousel_turn()] + [carousel_horses(g) for g in range(3)]
 
 
 def plaza_dress(m, w):
@@ -19731,6 +19832,14 @@ def main():
             out[name]["slideFlat"] = [round(v, 3) for x, y, z in SLIDES[name] for v in (-x, z, -y)]
         if RINKS.get(name):                                    # B1808: the ice's middle, height, half its straight, its end radius, and the skate counter
             out[name]["rinkFlat"] = [round(v, 3) for v in RINKS[name]]
+        out[name].pop("rideFlat", None)
+        if RIDES.get(name):                                    # B1816: kind, middle, radius, counter, boarding place, seat in a car, floor, then x, y, z, yaw, part of each seat
+            q = RIDES[name]
+            flat = [q["kind"]] + [v for key in ("middle", "radius", "counter", "board", "sit", "floor") for v in
+                                  ([q[key]] if not isinstance(q[key], tuple) else [-q[key][0], q[key][2], -q[key][1]])]
+            for x, y, z, yaw, part in q["seats"]:              # a car: its angle round the wheel; a horse: its saddle and the way it faces
+                flat += [x, 0, 0, 0, part] if q["kind"] == 0 else [-x, z, -y, math.degrees(math.atan2(-math.cos(yaw), -math.sin(yaw))), part]
+            out[name]["rideFlat"] = [round(v, 3) + 0.0 for v in flat]
         out[name].pop("swimFlat", None)
         if SWIM.get(name):
             # B1427: Blender (x, y, z) -> Unity local (-x, z, -y): min x and z come from the max corner's x and y

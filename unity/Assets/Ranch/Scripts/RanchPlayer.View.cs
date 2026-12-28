@@ -133,7 +133,7 @@ namespace Ranch
             float camDist = WalkBack;
             if (view != null)
             {
-                Vector3 focus = feet + Vector3.up * (sitting ? seatTop + 0.68f : sliding ? 0.8f : Swimming ? SwimChest + 0.1f : 1.5f);
+                Vector3 focus = feet + Vector3.up * (sitting ? seatTop + 0.68f : OnRide ? rideHips.y - feet.y + 0.68f : sliding ? 0.8f : Swimming ? SwimChest + 0.1f : 1.5f);
                 if ((focus - camFocus).sqrMagnitude > 64f) camFocusFresh = true;         // carried somewhere
                 if (camFocusFresh)
                 {
@@ -174,9 +174,9 @@ namespace Ranch
                 diving = plunging, divePitch = plungePitch,
                 climbing = climbing && climbPart < 2, ladder = climbing ? ladder.position : feet,
                 surface = Swimming && diveDepth < 0.2f && feet.y > -3f,
-                sitting = sitting,
-                seat = sitting ? new Vector3(seatSpot.x, seatFloor + seatTop, seatSpot.z) : feet,
-                floor = seatFloor,
+                sitting = sitting || RideWheel && rideState != RideState.GettingOff, astride = RideHorse && rideState != RideState.GettingOff,
+                seat = OnRide ? rideHips : sitting ? new Vector3(seatSpot.x, seatFloor + seatTop, seatSpot.z) : feet,
+                floor = OnRide ? rideFloor : seatFloor,
                 camera = camDist,
                 holdL = holdsL, holdR = holdsR, handL = holdL, handR = holdR,
                 skates = OnSkates ? skatesFrom.skate : null, skating = skating, skateEffort = skateEffort,
@@ -190,7 +190,7 @@ namespace Ranch
         public void FootStill(Camera cam, Vector3 feet, float faceYaw, float viewYaw, float viewPitch, float room, WalkFigure.Doing doing, System.Action clip, float stroke = 0f, bool overhead = true)
         {
             var solver = new CameraView.ViewSolver { shortest = 1.1f, swingAt = 0.95f, over = overhead && room > 0.6f };
-            Vector3 focus = feet + Vector3.up * (doing.swimming ? SwimChest + 0.1f : doing.sitting ? doing.seat.y - feet.y + 0.68f : 1.5f);
+            Vector3 focus = feet + Vector3.up * (doing.swimming ? SwimChest + 0.1f : doing.sitting || doing.astride ? doing.seat.y - feet.y + 0.68f : 1.5f);
             for (int i = 0; i < 90; i++) cam.transform.position = solver.Solve(focus, faceYaw + viewYaw, viewPitch, Mathf.Lerp(WalkBack, RoomBack, room), transform, riderFigure, 1f / 30f);
             cam.transform.rotation = Quaternion.LookRotation(solver.LookPoint(focus, cam.transform.position) - cam.transform.position, Vector3.up);
             CameraView.ViewCut.Set(cam.transform.position, focus + Vector3.down * 0.5f, 1.4f);
