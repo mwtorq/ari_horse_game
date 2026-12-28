@@ -5,13 +5,16 @@ namespace Ranch
     /// <summary>
     /// The reins (B647): the bridle models end at the bit, so the rider's closed hands held nothing. Each rein now
     /// runs from its bit ring, along the outside of the neck, into the rider's fist, and the two join in one loop
-    /// (the bight) that hangs over the withers on the right, as a rider carries them. They are drawn as thin
-    /// leather strips that follow the head and hands every frame, with a little slack that droops at a halt and
+    /// (the bight) that hangs over the withers on the right, as a rider carries them. They are drawn as one thin
+    /// leather mesh in the rider's own space that follows the head and hands every frame, with a little slack that droops at a halt and
     /// comes up into contact at speed or when the horse stretches its head.
     /// The bit rings are found on the bridle shown (the model's western bridle, the English one or the halter) as
     /// the lowest points of the front of the headpiece on each side, and kept in the head bone's space.
     /// With a running martingale on, each rein passes through the martingale's ring on that side of the neck, as it does
     /// on a real one (B1788), and an English rein is ridden in a light, even contact instead of a droop.
+    /// They were three LineRenderers with points in the world, and a loop of them hung in the air behind the saddle in turns
+    /// and stayed, bright pink, after getting off (B1859). Now they move with the rider whatever happens, the mesh is emptied
+    /// when they come off, and their leather is never deleted while the rider is there.
     /// </summary>
     public partial class RanchRider
     {
@@ -19,13 +22,18 @@ namespace Ranch
         Transform bitBoneL, bitBoneR;
         Vector3 bitLocalL, bitLocalR;
         float reinLength, bridleAt;
-        LineRenderer reinL, reinR, bight;
+        MeshRenderer reinSkin;
+        Mesh reinMesh;
         Material reinMat;
+        bool reinDressed;
         SkinnedMeshRenderer martingale;
         Transform ringBoneL, ringBoneR;
         Vector3 ringLocalL, ringLocalR;
         static readonly Vector3[] reinPts = new Vector3[16];
-        const int ReinPts = 16;
+        const int ReinPts = 16, ReinSides = 6, ReinRing = ReinPts * ReinSides;
+        const float ReinHalfWide = 0.0085f, ReinHalfThick = 0.005f;
+        static int[] reinTris;
+        readonly Vector3[] reinVerts = new Vector3[ReinRing * 3], reinNormals = new Vector3[ReinRing * 3];
 
         Renderer FindBridle()
         {
@@ -179,21 +187,52 @@ namespace Ranch
             return best != null ? best : any;
         }
 
-        LineRenderer MakeRein(string n)
+        void MakeReins()
         {
-            var go = new GameObject(n);
-            go.hideFlags = HideFlags.DontSave;
+            var go = new GameObject("Reins") { hideFlags = HideFlags.DontSave, layer = gameObject.layer };
             go.transform.SetParent(transform, false);
-            var lr = go.AddComponent<LineRenderer>();
-            lr.useWorldSpace = true;
-            lr.alignment = LineAlignment.View;
-            lr.numCapVertices = 2;
-            lr.numCornerVertices = 1;
-            lr.generateLightingData = true;
-            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            lr.receiveShadows = true;
-            lr.widthMultiplier = 0.017f;
-            return lr;
+            reinMesh = new Mesh { name = "Reins", hideFlags = HideFlags.DontSave };
+            reinMesh.MarkDynamic();
+            go.AddComponent<MeshFilter>().sharedMesh = reinMesh;
+            reinSkin = go.AddComponent<MeshRenderer>();
+            reinSkin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            reinSkin.receiveShadows = true;
+            reinDressed = false;
+            if (reinTris != null) return;
+            var tris = new int[3 * (ReinPts - 1) * ReinSides * 6];
+            int n = 0;
+            for (int strap = 0; strap < 3; strap++)
+                for (int i = 0; i < ReinPts - 1; i++)
+                    for (int k = 0; k < ReinSides; k++)
+                    {
+                        int a = strap * ReinRing + i * ReinSides, c = a + ReinSides, k1 = (k + 1) % ReinSides;
+                        tris[n++] = a + k; tris[n++] = c + k; tris[n++] = a + k1;
+                        tris[n++] = a + k1; tris[n++] = c + k; tris[n++] = c + k1;
+                    }
+            reinTris = tris;
+        }
+
+        /// <summary>Puts one strap (0 left, 1 right, 2 the loop) into the mesh along reinPts, in the rider's own space.</summary>
+        void Strap(int strap)
+        {
+            Transform to = reinSkin.transform;
+            // The broad side starts upright and is carried along the strap, so it never twists or flips.
+            Vector3 up = horse.transform.up;
+            for (int i = 0; i < ReinPts; i++)
+            {
+                Vector3 along = (reinPts[Mathf.Min(i + 1, ReinPts - 1)] - reinPts[Mathf.Max(i - 1, 0)]).normalized;
+                Vector3 u = up - along * Vector3.Dot(up, along);
+                if (u.sqrMagnitude < 1e-6f) u = Vector3.Cross(along, Mathf.Abs(along.y) < 0.9f ? Vector3.up : Vector3.right);
+                up = u.normalized;
+                Vector3 side = Vector3.Cross(up, along);
+                for (int k = 0; k < ReinSides; k++)
+                {
+                    float a = k * 2f * Mathf.PI / ReinSides, c = Mathf.Cos(a), n = Mathf.Sin(a);
+                    int v = strap * ReinRing + i * ReinSides + k;
+                    reinVerts[v] = to.InverseTransformPoint(reinPts[i] + up * (c * ReinHalfWide) + side * (n * ReinHalfThick));
+                    reinNormals[v] = to.InverseTransformDirection((up * (c * ReinHalfThick) + side * (n * ReinHalfWide)).normalized);
+                }
+            }
         }
 
         void ReinLook()
@@ -201,28 +240,27 @@ namespace Ranch
             if (bridle == null) return;
             var src = bridle.sharedMaterial;
             if (src == null) return;
-            if (reinMat == null)
-            {
-                reinMat = new Material(src) { name = "Reins", hideFlags = HideFlags.DontSave };
-                if (reinMat.HasProperty("_BaseMap")) reinMat.SetTexture("_BaseMap", null);
-                if (reinMat.HasProperty("_BumpMap")) reinMat.SetTexture("_BumpMap", null);
-                reinMat.DisableKeyword("_NORMALMAP");
-                reinMat.mainTexture = null;
-                if (reinMat.HasProperty("_Smoothness")) reinMat.SetFloat("_Smoothness", 0.35f);
-            }
+            if (reinMat == null) reinMat = new Material(src) { name = "Reins", hideFlags = HideFlags.DontSave };
+            else { reinMat.shader = src.shader; reinMat.CopyPropertiesFromMaterial(src); }
+            if (reinMat.HasProperty("_BaseMap")) reinMat.SetTexture("_BaseMap", null);
+            if (reinMat.HasProperty("_BumpMap")) reinMat.SetTexture("_BumpMap", null);
+            reinMat.DisableKeyword("_NORMALMAP");
+            reinMat.mainTexture = null;
+            if (reinMat.HasProperty("_Smoothness")) reinMat.SetFloat("_Smoothness", 0.35f);
             // Black for the English bridle, oiled brown for the western one and the halter's lead.
             Color c = bridle.gameObject.name == "Tack_BridleEnglish" ? new Color(0.07f, 0.06f, 0.055f) : new Color(0.25f, 0.15f, 0.085f);
             if (reinMat.HasProperty("_BaseColor")) reinMat.SetColor("_BaseColor", c);
             reinMat.color = c;
-            foreach (var lr in new[] { reinL, reinR, bight })
-                if (lr != null) lr.sharedMaterial = reinMat;
+            reinSkin.sharedMaterial = reinMat;
+            reinDressed = true;
         }
 
         void ShowReins(bool on)
         {
-            if (reinL != null) reinL.enabled = on;
-            if (reinR != null) reinR.enabled = on;
-            if (bight != null) bight.enabled = on;
+            if (reinSkin == null) return;
+            if (reinSkin.enabled != on) reinSkin.enabled = on;
+            // Emptied too: whatever switches a horse's or a rider's parts back on finds nothing to draw.
+            if (!on && reinMesh != null && reinMesh.vertexCount > 0) reinMesh.Clear();
         }
 
         /// <summary>
@@ -236,10 +274,17 @@ namespace Ranch
             martingale = null;
             ringBoneL = ringBoneR = null;
             reinLength = 0f;
-            if (reinMat != null) Destroy(reinMat);
-            reinMat = null;
+            reinDressed = false;
             bridleAt = 0f;
             ShowReins(false);
+        }
+
+        void OnDestroy()
+        {
+            if (!Application.isPlaying) return;
+            if (reinSkin != null) Destroy(reinSkin.gameObject);
+            if (reinMesh != null) Destroy(reinMesh);
+            if (reinMat != null) Destroy(reinMat);
         }
 
         /// <summary>Called after the hands are placed (Hands), so the reins end in the fists drawn this frame.</summary>
@@ -255,27 +300,29 @@ namespace Ranch
                 bridleAt = Time.time + 2f;
                 bool ringsGone = martingale == null || !martingale.gameObject.activeInHierarchy || !martingale.transform.IsChildOf(horse.transform);
                 if (ringsGone || !Application.isPlaying) FindRings();
-                if (bridle != was) reinMat = null;
+                if (bridle != was) reinDressed = false;
             }
             if (bitBoneL == null) { ShowReins(false); return; }
-            if (reinL == null) { reinL = MakeRein("Rein_L"); reinR = MakeRein("Rein_R"); bight = MakeRein("Rein_Bight"); reinMat = null; }
-            if (reinMat == null) ReinLook();
-            ShowReins(true);
-
             Transform h = horse.transform;
             // The rein lies in the fist between the knuckles and the heel of the hand.
             Vector3 fistL = Vector3.Lerp(handL.position, middleL.position, 0.6f);
             Vector3 fistR = Vector3.Lerp(handR.position, middleR.position, 0.6f);
             Vector3 bitL = bitBoneL.TransformPoint(bitLocalL), bitR = bitBoneR.TransformPoint(bitLocalR);
             float dL = Vector3.Distance(bitL, fistL), dR = Vector3.Distance(bitR, fistR);
+            // Reins only run from a mouth in front of the rider to hands in front of the rider's hips. Anything else is a pose
+            // caught half way (getting on or off, a horse just put somewhere else): no reins for that frame.
+            if (!InHand(h, fistL, bitL, dL) || !InHand(h, fistR, bitR, dR)) { ShowReins(false); return; }
+            if (reinSkin == null) MakeReins();
+            if (!reinDressed) ReinLook();
+            if (!reinDressed) { ShowReins(false); return; }
             // The rein's length is set on the first frame: a little slack at a halt (a few centimeters of droop). Faster, the rider shortens up
             // into a light contact; between the two the slack shows as a shallow droop.
             if (reinLength <= 0f) reinLength = Mathf.Max(dL, dR) * 1.012f;
             float pace = Mathf.InverseLerp(horse.gaitSpeeds[1], horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
             float length = reinLength * Mathf.Lerp(1f, 0.975f, pace);
             float droop = cart != null || bridle != null && bridle.gameObject.name == "Tack_BridleEnglish" ? 0.03f : 0.12f;       // driving reins run level over the horse's back
-            Side(reinL, bitL, fistL, -h.right, length, droop, ringBoneL, ringLocalL);
-            Side(reinR, bitR, fistR, h.right, length, droop, ringBoneR, ringLocalR);
+            Side(0, bitL, fistL, -h.right, length, droop, ringBoneL, ringLocalL);
+            Side(1, bitR, fistR, h.right, length, droop, ringBoneR, ringLocalR);
 
             // The bight: the joined ends, from one fist to the other, hanging over the withers on the right side.
             Vector3 mid = (fistL + fistR) * 0.5f + h.right * 0.2f - h.up * 0.12f + h.forward * 0.08f;
@@ -285,18 +332,26 @@ namespace Ranch
                 float t = i / (ReinPts - 1f), u = 1f - t;
                 reinPts[i] = u * u * fistL + 2f * u * t * ctrl + t * t * fistR;
             }
-            bight.positionCount = ReinPts;
-            bight.SetPositions(reinPts);
+            Strap(2);
+            bool empty = reinMesh.vertexCount == 0;
+            reinMesh.SetVertices(reinVerts);
+            reinMesh.SetNormals(reinNormals);
+            if (empty) reinMesh.SetTriangles(reinTris, 0);
+            reinMesh.RecalculateBounds();
+            ShowReins(true);
         }
+
+        bool InHand(Transform h, Vector3 fist, Vector3 bit, float d) =>
+            d > 0.05f && d < (cart != null ? 8f : 4f) && Vector3.Dot(bit - fist, h.forward) > 0f
+            && (fist - pelvis.position).sqrMagnitude < 1.1f * 1.1f && Vector3.Dot(fist - pelvis.position, h.forward) > -0.1f;
 
         /// <summary>One rein: bit to fist, bowed out round the neck (widest two thirds of the way back, where the
         /// neck is thickest), with whatever slack the length leaves hanging below the line, droop
         /// meters at most, and through the martingale's ring if there is one (ring: its bone, or null).</summary>
-        void Side(LineRenderer lr, Vector3 bit, Vector3 fist, Vector3 outward, float length, float droop, Transform ring, Vector3 ringLocal)
+        void Side(int strap, Vector3 bit, Vector3 fist, Vector3 outward, float length, float droop, Transform ring, Vector3 ringLocal)
         {
             Vector3 dir = fist - bit;
             float d = dir.magnitude;
-            if (d < 0.05f) return;
             dir /= d;
             Vector3 o = outward - dir * Vector3.Dot(outward, dir);
             if (o.sqrMagnitude < 1e-6f) o = outward;
@@ -327,8 +382,7 @@ namespace Ranch
                 float t = i / (ReinPts - 1f);
                 reinPts[i] = Free(t) + (pull == Vector3.zero ? Vector3.zero : pull * (t < at ? t / at : (1f - t) / (1f - at)));
             }
-            lr.positionCount = ReinPts;
-            lr.SetPositions(reinPts);
+            Strap(strap);
         }
     }
 }

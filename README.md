@@ -1079,6 +1079,7 @@ Use those only for testing a branch.
   - At night a white coat takes both the moonlight and the night's fill light as a cool pale gray, not a glowing lavender.
   - Standing loose, a horse now and then lifts its head to look at something and paws the ground.
   - A horse left standing for a while rests a hind leg, tipping that hoof onto its toe with the hip dropped, and every half minute or so shifts its weight to rest the other one.
+  - Each horseshoe stays on its hoof, at rest and while ridden (B1862).
 - **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled around, and wash when you are not looking.
   - (Checked in stills: "cats are good".)
 
@@ -1273,6 +1274,7 @@ Use those only for testing a branch.
   - she turns her head and shoulders to look into each turn),
   - and the horse carries its head straight (at a halt it stands quietly, head ahead, instead of swinging it far around to each side) at every gait, turning it only a little into turns.
   - Land you ride back to keeps its ground textures (no white ground).
+  - The reins move with the rider at every gait and in every turn, and they are gone once you are off (B1859).
 - **Clearer jumping:** the Jump button takes off almost at once; a clean jump clearly carries the horse over the top rail, and a knocked rail is thrown off and falls.
   - Starting any show puts you on its start spot.
 - **Stall gates:** every stall gate in the old barn hangs and swings; the worn ones only look old until you mend and paint them.
@@ -1407,6 +1409,7 @@ Use those only for testing a branch.
   - The clothing shops sell it in seven styles, one in use at a time.
 - **In your backpack (B1795):** wear a pet backpack and a second small pet looks out over your shoulder while you ride.
   - Cats, puppies, Yorkies and Jack Russells fit, and the big dogs run beside you.
+  - Inside is a fleece lining and a cushion the pet sits on.
   - With a backpack two cats can come out with you, and without one it is one cat at a time.
 - **Beside your horse (B1746):** tap Call dogs beside the riding buttons and your dogs come running to your whistle, wherever you are.
   - They run left and right of the horse, from a walk to a full gallop, go around trees and jump low fences.
@@ -1618,6 +1621,7 @@ Use those only for testing a branch.
   - The three-dot list has a **Theater** page with today's show times, your billing, fame and best show.
 - **Town bulletin board:** every 2 to 5 game days a championship opens at one of the five shows for six game hours.
   - A normal round there is your entry against three rival riders from the neighbor farms.
+  - Its notice opens when you stand by the board, and a tap on it or Close puts it away until you come back, so Ride and the other horse buttons are free (B1861).
   - Championships pay double.
   - Every three game weeks an advertised **Grand Final**, rotating through the five shows, pays triple; its dressage freestyle class pays 150 coins + 8 gems, 110 + 5 and 75 + 2, and its set test 120 + 5, 90 + 3 and 30 + 1.
 
