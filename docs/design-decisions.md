@@ -520,6 +520,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 9:00 PM:** "pets are not growing their bond?": everything you do with a pet raises its bond, with no daily limit, and the game says how full the bar is each time; a day without food takes 6% instead of 12%, the thread's pick (B1797).
 - **Dec 28, 11:25 AM:** horses you turn out leave the barn one after another, nearest the door first (B1847).
 - **Dec 28, 11:39 AM:** horses in the pasture wear no tack; it goes back on immediately when you ride one from the pasture (B1850).
+- **Dec 28, 12:04 PM (B1852):** "how do you expand your barn (# of stalls)?", "yes", "1500/2000": Mark's sells two barn wings of four stalls each, the first for 1,500 coins at level 5 (10 stalls) and the second for 2,000 coins at level 10 (14 stalls in all).
+- **Dec 28, 12:16 PM (B1852):** "good", "I like it": the look of the two barn wings is approved from the Blender preview, the first wing on the side of the barn and the second a row behind it; "same PR for barn addition code" (12:15 PM): they go into PR 1399.
+- **Dec 28, 12:17 PM (B1854):** "back door out of barn to access the second wing?": the barn gets a back door that leads to the second wing behind it.
+- **Dec 28, 1:05 PM (B1857):** "fence in front of stalls?": nothing stands in front of a wing's stalls; the old field fence there comes down when the wing is bought (our reading of the question).
 
 ## 7. Horses: models, breeds and looks
 
@@ -699,6 +703,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 9:49 AM:** Mow shows only when you are on grass at your ranch (B1837).
 - **Dec 28, 9:46 AM:** the three-dot menu's buttons are grouped by purpose (B1838).
 - **Dec 28, 10:32 AM (B1842):** "Now I can't run straight at gem mine": on foot you run where the camera looks; if you face another way, you turn to it as you set off and the view stays still.
+- **Dec 28, 12:37 PM:** Letting a stablehand go is only in the three-dot menu, and only while you stand near that stablehand, so it can't be pressed by accident (B1856).
 
 ## 9. Horse care and needs
 
@@ -1335,6 +1340,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 1:17 PM:** "a brief page with the two QR codes with instructions for parents to set this app up on an ipad": the page "A Horse Chapter: iPad setup for parents" is private until the user shares it, with dark text on white after "text is illegible" (B1787).
 - ~~**Dec 27, 11:11 PM:** making the iPhone builds faster is a todo, not started until the user says go: "Mark this as a todo" (B1827).~~ Replaced Dec 28, 10:07 AM.
 - **Dec 28, 10:07 AM:** "Start these optimizations": the three iPhone build speedups start now, and the world and screen checks stay as they are (B1827).
+- **Dec 28, 11:54 AM (B1851):** "include in 1399": the move to version 6 of the Unity build step goes into PR 1399 with the other workflow fixes, after one test build.
 
 ## 22. Assets, licenses and secrets
 
