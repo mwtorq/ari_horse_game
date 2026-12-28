@@ -1,6 +1,6 @@
 # Start here: pick up A Horse Chapter where it left off
 
-Updated Dec 28, 2026, 3:34 PM Central. A new copy is made every Monday.
+Updated Dec 28, 2026, 3:40 PM Central. A new copy is made every Monday.
 
 This page is enough to resume the work in a new session, with any assistant. It gives the state of the game, what is
 unfinished, and where every prompt, instruction and decision is kept.
@@ -36,7 +36,6 @@ Written Dec 28, 2026, about 3:25 PM Central.
 - Every build goes to a Firebase group with only the user in it. Other testers get a build, with an email, only when a pull request in it has the `notify testers` label. Add that label only when the user asks.
 - Gem building (B1528, B1529) is noted but not started: the user said more notes are coming.
 - Cloud profiles work on all four platforms. The optional cloud name still needs the user's check in Unity's player list.
-- The user is exporting the older Cursor chat and documents, to be added under `cursor/original/`.
 - The prompts hold every message the user wrote in the project chat, except private ones (devices, tester invites, plan usage). Of the messages written inside single threads, and the choices picked on cards there, only some are included; the decisions made that way are in the design decisions record.
 
 ### Open pull requests
@@ -844,7 +843,7 @@ None.
 
 ## The full record
 
-- **Prompts**: 1858 messages, word for word, one file per day.
+- **Prompts**: 2259 messages, word for word, one file per day.
   - [Mon, Dec 28](prompts/2026-12-28.md): 102 messages
   - [Sun, Dec 27](prompts/2026-12-27.md): 227 messages
   - [Sat, Dec 26](prompts/2026-12-26.md): 221 messages
@@ -855,12 +854,19 @@ None.
   - [Mon, Dec 21](prompts/2026-12-21.md): 29 messages
   - [Sun, Dec 20](prompts/2026-12-20.md): 45 messages
   - [Sat, Dec 19](prompts/2026-12-19.md): 167 messages
-  - [Fri, Dec 18](prompts/2026-12-18.md): 92 messages
+  - [Fri, Dec 18](prompts/2026-12-18.md): 98 messages
+  - [Sun, Nov 29](prompts/2026-11-29.md): 76 messages
+  - [Sat, Nov 28](prompts/2026-11-28.md): 34 messages
+  - [Fri, Nov 27](prompts/2026-11-27.md): 84 messages
+  - [Thu, Nov 26](prompts/2026-11-26.md): 86 messages
+  - [Wed, Nov 25](prompts/2026-11-25.md): 21 messages
+  - [Thu, Nov 12](prompts/2026-11-12.md): 15 messages
+  - [Tue, Nov 10](prompts/2026-11-10.md): 79 messages
 - **Instructions**: [repo rules](instructions/repo-rules.md), [project instructions](instructions/project-instructions.md), [preferences](instructions/preferences.md).
 - **Decisions**: [design decisions](decisions/design-decisions.md) and [request backlog](decisions/request-backlog.md).
-- **From Cursor (Nov 10 to Dec 18, 2026)**: [build handoff](cursor/build-handoff.md), with the key prompts of that time, [42-point design](cursor/game-design-42.md), [world map guide](cursor/world-map-guide.md), [game-design-42-dec-18.md](cursor/original/game-design-42-dec-18.md), [preferences-dec-18.md](cursor/original/preferences-dec-18.md), [request-backlog-dec-18.md](cursor/original/request-backlog-dec-18.md), [world-map-guide-dec-18.md](cursor/original/world-map-guide-dec-18.md).
+- **From Cursor (Nov 10 to Dec 18, 2026)**: [build handoff](cursor/build-handoff.md), with the key prompts of that time, [42-point design](cursor/game-design-42.md), [world map guide](cursor/world-map-guide.md), [the chat with Cursor](cursor/original/cursor-chat.md) and [152 original documents](cursor/original/README.md).
 - **What was built**: [every merged pull request](pull-requests.md).
 
 ## What is left out
 
-The repository is public. Names, email addresses, device IDs, private links, secret values and readings of the user's plan meter are taken out. Attached pictures and files are listed by name only. The assistant's own replies are not included; what they led to is in the decisions, the backlog and the pull requests.
+The repository is public. Names, email addresses, device IDs, private links, secret values and readings of the user's plan meter are taken out. Attached pictures and files are listed by name only. The assistant's own replies are not included, except short parts of the chat with Cursor; what they led to is in the decisions, the backlog and the pull requests.

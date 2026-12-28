@@ -1,9 +1,10 @@
 # Everything merged, newest day first
 
-Updated Dec 28, 2026, 3:34 PM Central. Each link has the full description of the change.
+Updated Dec 28, 2026, 3:40 PM Central. Each link has the full description of the change.
 
 ## Dec 28, 2026
 
+- [#1405](https://github.com/mwtorq/ari_horse_game/pull/1405) Weekly archive: every project chat message from Dec 18 to 28 (into `main`)
 - [#1404](https://github.com/mwtorq/ari_horse_game/pull/1404) Weekly archive: every prompt, instruction and decision, with a page to resume the work from (into `main`)
 - [#1403](https://github.com/mwtorq/ari_horse_game/pull/1403) Horses are solid on foot and are not pushed when you walk into them, the martingale lies on the neck instead of sinking in, and dogs settle at the nearest free spot instead of spinning in place (into `ongoing`)
 - [#1402](https://github.com/mwtorq/ari_horse_game/pull/1402) Reins stay with the rider in turns and are gone once you get off, horseshoes stay on the hooves, the town notice board closes with a tap, and nothing flickers in the empty pet backpack (into `ongoing`)

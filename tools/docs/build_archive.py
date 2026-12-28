@@ -8,6 +8,7 @@ never committed, because the repository is public. It holds:
   raw/*.json, raw/*.txt    saved pages of the project chat and its threads
   raw/typed-chat.tsv       "UTC time<TAB>text", project-chat messages saved by hand
   raw/typed-threads.tsv    "UTC time<TAB>thread id<TAB>text"
+  raw/typed-cursor.tsv     "UTC time<TAB>text", the user's messages in the Cursor chat
   threads.tsv              "thread id<TAB>title"
   project-instructions.md  the project's standing instructions
   now.md                   what is being worked on, written fresh for each run
@@ -27,6 +28,7 @@ from zoneinfo import ZoneInfo
 CENTRAL = ZoneInfo('America/Chicago')
 SLUG = 'mwtorq/ari_horse_game'
 CHAT = 'Project chat'
+CURSOR_CHAT = 'Cursor chat'
 
 # Every pattern below is removed from every file this script writes.
 REDACTIONS = [
@@ -131,13 +133,13 @@ def read_prompts(folder):
         for message in page['messages']:
             if message['author'] == 'user':
                 add(message['created_at'], place, message_text(message))
-    for name in ('typed-chat.tsv', 'typed-threads.tsv'):
+    for name in ('typed-chat.tsv', 'typed-cursor.tsv', 'typed-threads.tsv'):
         path = os.path.join(folder, 'raw', name)
         for line in open(path, encoding='utf-8') if os.path.exists(path) else []:
             parts = line.rstrip('\n').split('\t')
             if len(parts) < 2:
                 continue
-            place = CHAT if name == 'typed-chat.tsv' else titles.get(parts[1], 'A thread')
+            place = {'typed-chat.tsv': CHAT, 'typed-cursor.tsv': CURSOR_CHAT}.get(name) or titles.get(parts[1], 'A thread')
             add(parts[0], place, parts[-1].replace('\\n', '\n'))
     # The message that starts a thread shows in the chat and in the thread: keep the chat's copy.
     seen, out = set(), []
@@ -150,7 +152,7 @@ def read_prompts(folder):
 
 def prompt_block(when, place, text):
     quoted = '\n'.join('> ' + line if line.strip() else '>' for line in text.split('\n'))
-    where = '' if place == CHAT else f' (in the thread "{place}")'
+    where = {CHAT: '', CURSOR_CHAT: ' (in Cursor)'}.get(place, f' (in the thread "{place}")')
     return f'**{clock(when)}**{where}\n\n{quoted}\n'
 
 
@@ -247,6 +249,11 @@ def main():
         write('cursor/original/' + name, open(path, encoding='utf-8').read())
         handed_over.append(name)
 
+    if handed_over:
+        write('cursor/original/README.md', '# Documents handed over from Cursor\n\nAs they stood when the work moved, '
+              'Dec 18, 2026. They are history: newer rules and decisions win.\n\n'
+              + ''.join(f'- [{n}]({n})\n' for n in sorted(handed_over, key=lambda n: (n.count('/'), n))))
+
     # Pull requests.
     pulls = pull_requests()
     by_day = {}
@@ -340,12 +347,12 @@ To give this to a new assistant, paste: "Read docs/archive/START-HERE.md in the 
 - **Prompts**: {len(prompts)} messages, word for word, one file per day.
 {''.join('  ' + line + chr(10) for line in day_list.splitlines())}- **Instructions**: [repo rules](instructions/repo-rules.md), [project instructions](instructions/project-instructions.md), [preferences](instructions/preferences.md).
 - **Decisions**: [design decisions](decisions/design-decisions.md) and [request backlog](decisions/request-backlog.md).
-- **From Cursor (Nov 10 to Dec 18, 2026)**: [build handoff](cursor/build-handoff.md), with the key prompts of that time, [42-point design](cursor/game-design-42.md), [world map guide](cursor/world-map-guide.md){''.join(f', [{n}](cursor/original/{n})' for n in handed_over)}.
+- **From Cursor (Nov 10 to Dec 18, 2026)**: [build handoff](cursor/build-handoff.md), with the key prompts of that time, [42-point design](cursor/game-design-42.md), [world map guide](cursor/world-map-guide.md){f', [the chat with Cursor]({'cursor/original/cursor-chat.md'})' if 'cursor-chat.md' in handed_over else ''}{f' and [{len(handed_over)} original documents](cursor/original/README.md)' if handed_over else ''}.
 - **What was built**: [every merged pull request](pull-requests.md).
 
 ## What is left out
 
-The repository is public. Names, email addresses, device IDs, private links, secret values and readings of the user's plan meter are taken out. Attached pictures and files are listed by name only. The assistant's own replies are not included; what they led to is in the decisions, the backlog and the pull requests.
+The repository is public. Names, email addresses, device IDs, private links, secret values and readings of the user's plan meter are taken out. Attached pictures and files are listed by name only. The assistant's own replies are not included, except short parts of the chat with Cursor; what they led to is in the decisions, the backlog and the pull requests.
 ''')
     print(f'{len(prompts)} prompts over {len(days)} days, {len(pulls)} pull requests, '
           f'{len(groups["open"])} open and {len(groups["check"])} built backlog rows, last main merge {last_main}')
