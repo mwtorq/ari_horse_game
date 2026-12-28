@@ -541,13 +541,13 @@ namespace World.EditorTools
         [Serializable] class PlateAt { public string m; public float x, z, r; }
         [Serializable] class PlateFile { public PlateAt[] props; }
 
-        /// <summary>The centers of the city's street plates, so the parks' grass doesn't grow through the road.</summary>
+        /// <summary>The centers of the city's street plates and canal blocks, so the parks' grass doesn't grow through the road or the quays.</summary>
         static Vector2[] StreetPlates()
         {
             string json = Path.GetFullPath(Data + "/props.json");
             if (!File.Exists(json)) return new Vector2[0];
             var plates = JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props
-                .Where(p => p.m == "CityBlock").Select(p => new Vector2(p.x, p.z)).ToArray();
+                .Where(p => p.m == "CityBlock" || p.m.StartsWith("CityCanal", StringComparison.Ordinal)).Select(p => new Vector2(p.x, p.z)).ToArray();
             Debug.Log($"[World] grass kept off {plates.Length} street plates");
             return plates;
         }
