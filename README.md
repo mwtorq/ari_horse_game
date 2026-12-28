@@ -1917,6 +1917,7 @@ Use those only for testing a branch.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
   - Two notices at the same moment, such as "Good morning!" and a dirty stall, sit one under the other and never on top of each other (B1784).
+  - A notice also keeps off the rows and buttons of a list, and on the menu's own pages it stands above the title, so "Saved" never lies on Rename (B1844).
   - A word on a button never breaks over two lines: the words get smaller, or the button gets more room (B705).
   - The Profiles page on an upright phone has Resume or Play, Rename and Delete in one row of equal buttons under each profile.
   - The three-dot list is grouped by purpose, each group under its own heading: Go and do, Your horses, Pets and ranch, and Settings (B1838).
