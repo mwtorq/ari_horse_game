@@ -372,6 +372,7 @@ namespace Ranch
             if ((hit & CollisionFlags.Above) != 0) fallSpeed = Mathf.Min(fallSpeed, 0f);      // a ceiling or a beam
             SwimFree(wish, before, hit, dt);
             KeepOutOfHorses(before, dt);
+            ArmRoom(before, dt);
             if (jumping && (Swimming || (body.isGrounded && Time.time - jumpedAt > 0.1f))) jumping = false;
             // Sliding along a fence should not leave stored speed pushing into it.
             Vector3 moved = transform.position - before;
