@@ -30,6 +30,10 @@ namespace Pets
             public int tries;
             public Vector3? start;
             public Vector3 goal;
+            public Vector3? spot;                            // where it settles while you stand still
+            public Vector3 spotFor;                          // where you stood when it picked that
+            public bool spotHere;                            // nowhere better: it sits where it is
+            public float seek, best;                         // how long it has come no nearer to that spot
             public int side;
         }
 
@@ -38,6 +42,7 @@ namespace Pets
         readonly List<Mate> mates = new List<Mate>();
         readonly List<Vector3> trail = new List<Vector3>();
         static readonly RaycastHit[] hits = new RaycastHit[16];
+        static readonly Collider[] near = new Collider[24];
         Transform root;
         Vector3 was, flow;
         float calmSince, nextSeats;
@@ -334,7 +339,7 @@ namespace Pets
             p.y = g;
             if (RanchWater.SurfaceDepth(p) > m.pet.Height * 0.4f) return false;
             m.at = At.Ground;
-            m.y = g; m.up = 0f; m.air = false; m.speed = 0f; m.stuck = 0f; m.still = 0f; m.goal = p;
+            m.y = g; m.up = 0f; m.air = false; m.speed = 0f; m.stuck = 0f; m.still = 0f; m.goal = p; m.spot = null; m.seek = 0f;
             m.yaw = yaw ?? Leader.eulerAngles.y;
             m.pet.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, m.yaw, 0f));
             m.pet.gameObject.SetActive(true);
@@ -367,6 +372,83 @@ namespace Pets
             if (far < 0.05f) return true;
             int n = Physics.RaycastNonAlloc(a, d / far, hits, far, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++) if (!Mine(hits[i].collider) && hits[i].normal.y < 0.6f) return false;
+            return true;
+        }
+
+        /// <summary>The newest point of the way you went that it can see and isn't at yet.</summary>
+        bool Trail(Vector3 p, Vector3 eye, float knee, out Vector3 way)
+        {
+            for (int i = trail.Count - 1; i >= 0 && i > trail.Count - 26; i--)
+            {
+                way = trail[i];
+                if ((way - p).sqrMagnitude > 0.2f && Clear(eye, way + Vector3.up * knee)) return true;
+            }
+            way = p;
+            return false;
+        }
+
+        /// <summary>You stand still: it picks one free spot by you and keeps it. With its own place taken (your horse, a wall, another pet)
+        /// it takes the nearest free one, and with none it sits where it is, so it never turns around and around (B1863).</summary>
+        void Settle(Mate m, Transform body, Vector3 place, Vector3 eye, float knee)
+        {
+            var p = m.pet.transform.position;
+            if (m.spot.HasValue && Flat(body.position - m.spotFor) < 0.6f && (m.spotHere || Free(m, body, m.spot.Value))) { m.goal = m.spot.Value; return; }
+            bool resting = m.still > 0f;
+            m.spot = null; m.spotHere = false; m.seek = 0f;
+            if (resting && Flat(body.position - p) < 2.4f && Free(m, body, p)) { Take(m, body, p); return; }
+            m.still = 0f;
+            if (Open(m, body, place, eye, knee)) { Take(m, body, place); return; }
+            float best = float.MaxValue;
+            var pick = p;
+            float half = m.pet.Length * 0.5f;
+            for (int k = 0; k < 16; k++)
+            {
+                float hand = k % 2 == 0 ? 1f : -1f;
+                int row = k / 2 % 4, ring = k / 8;
+                Vector3 local;
+                if (player.Riding) local = new Vector3(hand * (1.55f + ring * 0.7f), 0f, 0.5f - row * 1.1f);
+                else local = Quaternion.Euler(0f, hand * (65f + row * 32f), 0f) * Vector3.forward * (0.95f + half * 0.5f + ring * 0.7f);
+                var at = body.TransformPoint(local);
+                float d = Flat(at - p);
+                if (d < best && Open(m, body, at, eye, knee)) { best = d; pick = at; }
+            }
+            if (best < float.MaxValue) { Take(m, body, pick); return; }
+            // None it can see from here: along the way you went, as long as that brings it nearer.
+            if (Trail(p, eye, knee, out var way) && Flat(body.position - way) < Flat(body.position - p) - 0.3f) { m.goal = way; return; }
+            StayHere(m, body);
+        }
+
+        static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
+
+        void Take(Mate m, Transform body, Vector3 at) { m.spot = m.goal = at; m.spotFor = body.position; m.best = float.MaxValue; }
+
+        void StayHere(Mate m, Transform body)
+        {
+            Take(m, body, m.pet.transform.position);
+            m.spotHere = true; m.seek = 0f;
+        }
+
+        bool Open(Mate m, Transform body, Vector3 at, Vector3 eye, float knee) =>
+            Clear(body.position + Vector3.up * 0.9f, at + Vector3.up * 0.9f) && Clear(eye, at + Vector3.up * knee) && Free(m, body, at);
+
+        /// <summary>Room for it to stand there: level enough, dry, and not in you, your horse, another pet or anything solid.</summary>
+        bool Free(Mate m, Transform body, Vector3 at)
+        {
+            float half = m.pet.Length * 0.5f;
+            var side = body.InverseTransformPoint(at);
+            if (Mathf.Abs(side.x) < (player.Riding ? 0.95f : 0.45f) && Mathf.Abs(side.z) < (player.Riding ? 1.7f + half : 0.45f)) return false;
+            foreach (var o in mates)
+            {
+                if (o == m || o.at != At.Ground || o.pet == null || o.leaving) continue;
+                if (Flat(at - (o.spot ?? o.pet.transform.position)) < 0.35f + (half + o.pet.Length * 0.5f) * 0.55f) return false;
+            }
+            at.y = body.position.y;
+            if (!Ground(at, 1f, 1.8f, out float g, out _) || g - body.position.y > 0.6f) return false;
+            at.y = g;
+            if (RanchWater.SurfaceDepth(at) > m.pet.Height * 0.4f) return false;
+            float r = Mathf.Max(0.18f, half * 0.7f);
+            int n = Physics.OverlapCapsuleNonAlloc(at + Vector3.up * (r + 0.15f), at + Vector3.up * Mathf.Max(r + 0.15f, 0.95f), r, near, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (!(near[i] is TerrainCollider) && !Mine(near[i])) return false;
             return true;
         }
 
@@ -483,15 +565,17 @@ namespace Pets
             else if (Time.time >= m.lookAt)
             {
                 m.lookAt = Time.time + 0.15f + m.side * 0.013f;
-                m.goal = body.TransformPoint(new Vector3(across, 0f, ahead));
                 float knee = Mathf.Max(0.25f, m.pet.Height * 0.55f);
                 var eye = new Vector3(p.x, m.y + knee, p.z);
-                bool open = Clear(body.position + Vector3.up * 0.9f, m.goal + Vector3.up * 0.9f) && Clear(eye, m.goal + Vector3.up * knee);
-                if (!open)
+                var place = body.TransformPoint(new Vector3(across, 0f, ahead));
+                if (flow.magnitude < 0.3f) Settle(m, body, place, eye, knee);
+                else
                 {
+                    m.spot = null; m.seek = 0f;
+                    m.goal = place;
+                    bool open = Clear(body.position + Vector3.up * 0.9f, place + Vector3.up * 0.9f) && Clear(eye, place + Vector3.up * knee);
                     // Something is between: it takes the way you went, from the newest point it can see.
-                    for (int i = trail.Count - 1; i >= 0 && i > trail.Count - 26; i--)
-                        if ((trail[i] - p).sqrMagnitude > 0.2f && Clear(eye, trail[i] + Vector3.up * knee)) { m.goal = trail[i]; break; }
+                    if (!open && Trail(p, eye, knee, out var way)) m.goal = way;
                 }
             }
             var to = m.goal - p; to.y = 0f;
@@ -500,13 +584,18 @@ namespace Pets
             if (rest)
             {
                 m.speed = Mathf.MoveTowards(m.speed, 0f, 8f * dt);
-                m.still += dt; m.stuck = 0f;
+                m.still += dt; m.stuck = 0f; m.seek = 0f;
                 if (motion.OnFeet) motion.Halt();
                 float calm = Time.time - calmSince;
                 if (calm > 2.5f + m.side * 0.7f && motion.Settled) motion.Take(calm > 25f ? "Lie" : "Sit");
                 return;
             }
             m.still = 0f;
+            if (m.spot.HasValue && !m.leaving && !m.air)
+            {
+                if (dist < m.best - 0.1f) { m.best = dist; m.seek = 0f; }
+                else if ((m.seek += dt) > 2.5f) { StayHere(m, body); return; }       // it can't get there: no circling
+            }
             if (!motion.OnFeet && !m.air) { if (motion.Pose != "Stand") motion.Take("Stand"); return; }       // getting up first
             var want = (m.leaving ? Vector3.zero : flow) + to * (dist < 3f ? 1.5f : 1.1f);
             // Not into the horse, you or each other.
@@ -527,6 +616,7 @@ namespace Pets
                 float aim = Mathf.Atan2(want.x, want.z) * Mathf.Rad2Deg;
                 // A wall or a tree ahead: the first way round that is open. A low fence is jumped.
                 float look = 0.45f + half + m.speed * 0.3f;
+                if (m.spot.HasValue && !m.leaving) look = Mathf.Min(look, dist + 0.1f);        // what stands behind its spot is not in its way
                 var low = new Vector3(p.x, m.y + Mathf.Max(0.22f, m.pet.Height * 0.4f), p.z);
                 if (Time.time >= m.sideUntil && !Clear(low, low + Quaternion.Euler(0f, aim, 0f) * Vector3.forward * look))
                 {
