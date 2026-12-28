@@ -136,6 +136,7 @@ namespace Ranch
             dir.y = 0f;
             if (dir.sqrMagnitude < 1e-4f) return false;
             dir.Normalize();
+            if (global::World.WorldPool.At(from, out _, out _) != null) return global::World.WorldPool.Edge(from, dir, 1.2f, out shore);     // up on the deck (B1809)
             float s0 = Mathf.Max(0f, Surface(from));             // inland water stands above the sea (B1222)
             for (float d = 1f; d <= reach; d += 1f)
             {

@@ -93,6 +93,15 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Walking in at a door with the camera turned to one side, it swings around behind you just before the door, so the door frame never comes between you.
   - When you sit down against a wall, it comes around to the open side so you can see yourself and the room.
   - In the house, the barn and the shops it follows more closely, and right up against a wall your rider is left out so you can still see.
+- You can ice skate at the City Ice Rink.
+  - Rent skates for 5 coins at the counter in the skate hut, and they go on your feet.
+  - Push up to stroke across the ice, let go to glide, pull back to stop, and turn to carve round with a lean.
+  - Hand the skates back at the counter, or just walk off and they stay at the rink.
+  - In shoes the ice is slippery.
+- The City Pool is a real pool to swim in, 1.4 m deep at one end and 3.2 m at the other, with a knee-deep pool for children beside it.
+  - Swim to a ladder and climb out, or push at the edge to step up onto the deck.
+  - Climb the stairs to the blue water slide, sit down and ride it through the bend, off the end and into the water with a splash.
+  - Stairs also go up to the diving board, where you can dive in.
 - On foot you swim once the water is waist deep: you swim a front crawl taken from a real swimmer, the body rolling and the arms coming back over the water, with a splash at each stroke, and the camera stays just over the water behind you.
   - Under the water you swim a breaststroke, also from a real swimmer.
   - Walk, run or jump off the edge of a dock over deep water and you dive in: up off the edge, over, hands first with a splash, a curve under the water and up into your stroke.

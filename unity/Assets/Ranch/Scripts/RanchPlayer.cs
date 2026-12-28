@@ -225,6 +225,10 @@ namespace Ranch
             if (hopping) { Orbit(look, move); HopStep(dt); return; }
             if (plunging) { Orbit(look, move); PlungeStep(dt); return; }        // a dive (B1677)
             if (climbing) { Orbit(look, move); ClimbStep(dt); return; }
+            if (sliding) { Orbit(look, move); SlideStep(dt); return; }            // a water slide (B1809)
+            FindSlide(move);
+            UpdateSkates();
+            if (sliding) return;
             FindLadder();
             if (body.isGrounded) groundedAt = Time.time;
             if (!PcPlay.PcInput.On && Input.GetKeyDown(KeyCode.Space)) hopAsk = true;      // on a PC, Space holds the Jump button itself
@@ -293,15 +297,16 @@ namespace Ranch
             else speed = swim ? Mathf.Min(speed, RanchWater.SwimSpeed) : speed * RanchWater.Slow(sea);
             Vector3 wish = push > 0.001f ? transform.forward * Mathf.Sign(move.y) * speed : Vector3.zero;
             float rate = wish.sqrMagnitude > velocity.sqrMagnitude ? acceleration : braking;
+            if (OnSkates && !skating) { speed = Mathf.Min(speed, SkateWalk); wish = Vector3.ClampMagnitude(wish, SkateWalk); }      // on the blades, over the mats (B1808)
             // Ice (the frozen lake, the ponds in winter): little grip, so you get going slowly, take a long time to
             // stop, and slide on the way you were going when you turn (B1221).
-            float grip = !swim && !underSea && body.isGrounded ? Rider.Footing.Grip(transform.position, transform) : 1f;
+            float grip = !swim && !underSea && !skating && body.isGrounded ? Rider.Footing.Grip(transform.position, transform) : 1f;
             if (grip < 1f)
             {
                 rate *= grip;
-                if (Time.time > iceNoteAt) { iceNoteAt = Time.time + 90f; Say("Ice! It is slippery: go easy, and start slowing down early."); }
+                if (Time.time > iceNoteAt) { iceNoteAt = Time.time + 90f; Say(rinkNear != null ? "Ice! It is slippery in shoes. Rent skates at the counter in the hut." : "Ice! It is slippery: go easy, and start slowing down early."); }
             }
-            velocity = Vector3.MoveTowards(velocity, wish, rate * dt);
+            velocity = skating ? SkateMove(move.y, push, dt) : Vector3.MoveTowards(velocity, wish, rate * dt);
             // On off a dock's edge over deep water, or past it in a jump: a dive (B1677).
             if (!Swimming && (jumping || Time.time - groundedAt < 0.25f) && move.y > 0f && push > 0.05f && leading == null && FindDive(0.45f, velocity.magnitude, out float outward2, out float top2)) { StartPlunge(outward2, top2); return; }
 
@@ -413,7 +418,7 @@ namespace Ranch
         bool hopping, hopAsk, hopHeld, jumping;
         float hopClock, hopTime, hopPeak, hopHeight, groundedAt = -1f, hopAskedAt = -1f, jumpedAt, turnRate;
         /// <summary>On your feet (not swimming, seated or on a horse): the Jump button shows.</summary>
-        bool CanJump => mount == null && !sitting && !plunging && !climbing && !Swimming && !RanchMap.IsOpen;
+        bool CanJump => mount == null && !sitting && !plunging && !climbing && !sliding && !Swimming && !RanchMap.IsOpen;
         Vector3 hopFrom, hopLand;
 
         bool FindHop(out Vector3 land, out float top)
@@ -955,6 +960,7 @@ namespace Ranch
             if (race != null && race.Over(gui)) return true;
             if (CanJump && HopRect().Contains(gui)) return true;
             if (OverClimb(gui)) return true;
+            if (OverSlide(gui) || OverSkates(gui)) return true;
             if (OverSit(gui)) return true;
             if (mount == null && nearHorse == null && nearStation == null && leading == null) return false;
             if (mount == null && nearHorse != null && nearStation != null && StationSideRect().Contains(gui)) return true;
@@ -1451,6 +1457,8 @@ namespace Ranch
             if (leading != null && mount == null && Ranch.RanchHud.Button(ActionRect(4), "Let go", buttonStyle)) LetGo();
             DrawSit();
             DrawClimb();
+            DrawSlide();
+            DrawSkates();
             if (CanJump)
             {
                 // On the touch itself, like the riding Jump (B621).
