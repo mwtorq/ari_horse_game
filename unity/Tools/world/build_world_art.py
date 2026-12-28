@@ -276,6 +276,7 @@ make_pine("PineB", 202, 15.0, 2.9, 0.28, 0.55, slender=1.15)
 
 # ------------------------------------------------------------------ impostors
 TILE_PX = 512
+LEAFY_LIGHT = (8.0, 2.0)                 # sky, sun: see lights()
 COLS, ROWS = 4, 2                        # 8 kinds; side views in the top half of the atlas, top views below
 
 
@@ -305,7 +306,9 @@ def setup_materials():
         "leaf_autumn": img_mat("leaf_autumn", os.path.join(TEX, "world_leaf_autumn_atlas.png")),
         "needle_cards": img_mat("needle_cards", os.path.join(TEX, "world_needle_atlas.png")),
         "bark": img_mat("bark", os.path.join(rt, "tree02_bark_diff.jpg"), alpha=False),
-        "canopy_core": img_mat("canopy_core", None, tint=(0.06, 0.11, 0.035)),
+        # Only a little darker than the leaves: near-black showed through every gap as dark blotches (B1843).
+        "canopy_core": img_mat("canopy_core", None, tint=(0.075, 0.15, 0.04)),
+        "canopy_core_autumn": img_mat("canopy_core_autumn", None, tint=(0.30, 0.13, 0.03)),
         "pine_core": img_mat("pine_core", None, tint=(0.045, 0.075, 0.04)),
     }
 
@@ -319,6 +322,8 @@ def load_kind(name, src, mats):
             key = slot.material.name.split(".")[0] if slot.material else ""
             if src == "autumn" and key == "leaf_cards":
                 key = "leaf_autumn"
+            if src == "autumn" and key == "canopy_core":
+                key = "canopy_core_autumn"
             if key in mats:
                 o.material_slots[i].material = mats[key]
     return obs
@@ -363,13 +368,17 @@ def render_view(path, lo, hi, top):
     return w, hgt, max(w, hgt)
 
 
-def lights():
-    world = bpy.data.worlds.new("w")
+def lights(sky, sun_power):
+    """Leafy trees take mostly sky light: the game lights the picture again, so strong shade here came out twice."""
+    world = bpy.data.worlds.get("w") or bpy.data.worlds.new("w")
     bpy.context.scene.world = world
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs[1].default_value = 0.9
+    world.node_tree.nodes["Background"].inputs[1].default_value = sky
+    if "sun" in bpy.data.objects:
+        bpy.data.objects["sun"].data.energy = sun_power
+        return
     sun_d = bpy.data.lights.new("sun", 'SUN')
-    sun_d.energy = 2.2
+    sun_d.energy = sun_power
     sun = bpy.data.objects.new("sun", sun_d)
     sun.rotation_euler = (math.radians(35), 0, math.radians(30))
     bpy.context.scene.collection.objects.link(sun)
@@ -377,13 +386,13 @@ def lights():
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 mats = setup_materials()
-lights()
 tmp = "/tmp/world_imp"
 os.makedirs(tmp, exist_ok=True)
 atlas = Image.new("RGBA", (COLS * TILE_PX, ROWS * 2 * TILE_PX), (0, 0, 0, 0))
 dims = {}
 for i, (name, src) in enumerate(KINDS):
     obs = load_kind(name, src, mats)
+    lights(*((0.9, 2.2) if src == "world" else LEAFY_LIGHT))
     lo, hi = bounds(obs)
     w, hgt, side_scale = render_view(f"{tmp}/{name}_side.png", lo, hi, top=False)
     _, _, _ = render_view(f"{tmp}/{name}_top.png", lo, hi, top=True)
@@ -402,7 +411,8 @@ wa = np.array(Image.fromarray(np.uint8(al[..., 0] * 255)).filter(ImageFilter.Gau
 out = np.where(al > 0.02, rgb, blur / np.maximum(wa, 1e-3))
 Image.fromarray(np.uint8(np.clip(np.concatenate([out, a[..., 3:]], -1), 0, 255)), "RGBA").save(os.path.join(TEX, "world_impostor_atlas.png"))
 
-# Impostor meshes: two crossed side cards plus one top card at mid crown, one shared material.
+# Impostor meshes: two crossed side cards, one shared material, and for pines a top card at mid height. The leafy trees
+# have no top card (B1843): from the ground it was seen edge-on, a flat ragged shelf sticking out of the crown.
 for i, (name, src) in enumerate(KINDS):
     w, hgt, s = dims[name]
     raw = Raw("Imp_" + name)
@@ -417,8 +427,12 @@ for i, (name, src) in enumerate(KINDS):
                               d + Vector((0, 0, hgt / 2 + s / 2)), -d + Vector((0, 0, hgt / 2 + s / 2))],
                  [(nrm + Vector((-math.sin(a_), math.cos(a_), 0)) * 0.0).normalized()] * 4,
                  [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+    if not name.startswith("Pine"):
+        export(raw.finish(), "Imp_" + name)
+        clear()
+        continue
     tv1, tv0 = 1 - (ROWS + r) / (ROWS * 2) - 0.002, 1 - (ROWS + r + 1) / (ROWS * 2) + 0.002
-    zt = hgt * (0.24 if name.startswith("Pine") else 0.62)   # a pine is widest near the ground: at 0.78 the card stuck out of the thin top like a hat
+    zt = hgt * 0.24   # a pine is widest near the ground: at 0.78 the card stuck out of the thin top like a hat
     h2 = w / 2
     raw.quad("impostor", [(-h2, -h2, zt), (h2, -h2, zt), (h2, h2, zt), (-h2, h2, zt)], [(0, 0, 1)] * 4,
              [(u0, tv0), (u1, tv0), (u1, tv1), (u0, tv1)])

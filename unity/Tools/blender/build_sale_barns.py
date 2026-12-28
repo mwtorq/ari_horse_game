@@ -206,7 +206,9 @@ def barn(name, bays, D, walk, eave_f, eave_b, ridge_z, wall, trim, roof, base, b
         lines.append(lines[-1] + w)
     for i, lx in enumerate(lines):
         px = min(max(lx, -W / 2 + 0.09), W / 2 - 0.09)
-        parts.append(block((0.18, 0.18, roof_z(yf)), (px, yf, roof_z(yf) / 2), trim, uv=0.5, grain='z'))                 # stall-front post
+        # The stall-front post; an end one stands 1 cm out from the end wall, or the two flicker through each other (B1840).
+        out = 0.01 if i == len(lines) - 1 else -0.01 if i == 0 else 0.0
+        parts.append(block((0.18, 0.18, roof_z(yf)), (px + out, yf, roof_z(yf) / 2), trim, uv=0.5, grain='z'))
         parts.append(block((0.16, 0.16, roof_z(-D / 2 + 0.1)), (px, -D / 2 + 0.1, roof_z(-D / 2 + 0.1) / 2), trim, uv=0.5, grain='z'))  # walk post
         cols.append((px, -D / 2 + 0.1, 1.2, 0.16, 0.16, 2.4))
         if 0 < i < len(lines) - 1:

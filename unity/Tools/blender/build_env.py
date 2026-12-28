@@ -161,11 +161,14 @@ for s in (-1, 1):
     m.box("barn_red", (s * (hw + DW) / 2, -hl + T / 2, DH / 2), (hw - DW, T, DH))   # front, beside the door
     side_wall("barn_red", s * (hw - T / 2), T, -hl, hl, 0.0, WALL, s > 0)                       # side walls
     side_wall("porch_wood", s * (hw - T - 0.015), 0.03, -hl + T, hl - T, 0.0, WALL, s > 0)      # raw board lining inside
-# the food room door: jambs and a header through the wall, and a sill between the two floors
-for dy in (-(FDW + 0.04), FDW + 0.04):
-    m.box("porch_wood", (hw - T / 2, FDY + dy, FL + FDH / 2), (T + 0.1, 0.08, FDH))
-m.box("porch_wood", (hw - T / 2, FDY, FL + FDH + 0.04), (T + 0.1, 2 * FDW + 0.16, 0.08))
-m.box("porch_wood", (hw - T / 2, FDY, FL - 0.03), (T + 0.2, 2 * FDW, 0.06))
+# the food room door: jambs and a header through the wall, and a sill between the two floors. They stand 2 cm into the
+# opening, and the sill 1 cm above the floor: flush with the wall's cut ends, the red wall flickered through the frame
+# (B1840).
+IN = 0.02
+for dy in (-(FDW + 0.04 - IN / 2), FDW + 0.04 - IN / 2):
+    m.box("porch_wood", (hw - T / 2, FDY + dy, FL + (FDH - IN) / 2), (T + 0.1, 0.08 + IN, FDH - IN))       # up to the header
+m.box("porch_wood", (hw - T / 2, FDY, FL + FDH + 0.04 - IN / 2), (T + 0.1, 2 * FDW + 0.16, 0.08 + IN))
+m.box("porch_wood", (hw - T / 2, FDY, FL - 0.025), (T + 0.26, 2 * FDW, 0.07))
 m.box("porch_wood", (0, hl - T - 0.015, WALL / 2), (W - 2 * T, 0.03, WALL))
 m.box("foundation", (0, 0, -0.15), (W + 0.12, L + 0.12, 0.7))
 m.beam("foundation", (0, -hl - 1.9, -0.06), (0, -hl + 0.05, FL - 0.045), 2 * DW, 0.09)   # ramp up to the floor
@@ -394,9 +397,11 @@ for dx in (-0.58, 0.58):
     m.box("porch_wood", (LDX + dx, LPY, 1.22), (0.08, 0.1, 2.44))                                      # door jambs
 # floor: concrete footing, plank deck on top
 m.box("foundation", ((lx0 + lx1) / 2, (ly0 + ly1) / 2, -0.2), (lx1 - lx0 + 0.06, ly1 - ly0 + 0.06, 0.6))
-for i, x in enumerate(range(int((lx1 - lx0 - 2 * LT) / 0.15))):
-    px = lx0 + 0.02 + 0.075 + i * 0.15
-    m.box("porch_wood", (px, (ly0 + ly1) / 2, LFL - 0.02), (0.142, ly1 - ly0 - 2 * LT, 0.04))
+px = lx0 + 0.02
+while px < lx1 - LT - 0.01:                     # all the way to the outer wall: a strip of gravel showed there (B1840)
+    pw = min(0.142, lx1 - LT - px)
+    m.box("porch_wood", (px + pw / 2, (ly0 + ly1) / 2, LFL - 0.02), (pw, ly1 - ly0 - 2 * LT, 0.04))
+    px += 0.15
 # board lining inside: outer wall, front and back, and the barn's own side wall
 LIN = 0.025
 for i in range(0, len(ys), 2):

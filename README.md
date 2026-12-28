@@ -1399,6 +1399,7 @@ Use those only for testing a branch.
 
 ### Rider
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
+  - You run where the camera looks: after you mine a rock or swing the view around, pushing up turns you to face what is ahead and you run straight at it (B1842).
   - The only fixed buttons on foot are Menu, the three dots, Bag and Jump.
 - **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running, with one finger running you and another on the button.
   - A running jump pushes off the back leg and reaches down for the ground with the front one, and from standing you go up off both feet with your arms.
@@ -1712,6 +1713,7 @@ Use those only for testing a branch.
 - **Four neighbor farms** with their owners, one **show grounds** east of town with the **dressage arena**, **jump ring**, **racetrack** and **barrel pen** side by side on an avenue, a **beach**, a **gem mine**, forests and a dark forest.
   - Each neighbor's farmhouse can be walked through, upstairs and down, with wood floors, painted walls, furniture you can sit on, a lit fireplace, lamps and doors that open (B1763).
   - The wall colors differ from your own house.
+  - Their barns have a tack room and a food room fitted out like yours, with saddles, bridles, feed, hay and lamps (B1841).
 - A **city** in the northeast, a **desert** in the southwest and a **tundra** in the southeast.
 - A **hidden underwater city** in the northwest, about 115 ft down.
   - Nothing shows from the surface; you find it only by exploring the caves: there are seven around the world, and just one of them goes through.
@@ -1732,6 +1734,7 @@ Use those only for testing a branch.
   - Some have side branches that end in small grottos, and some have gem veins to chip with a pickaxe (a good chance of a gem; they grow back).
   - Mossy Cave keeps its passage to the sea city.
 - **The Gem Mine** is a big mine you walk or ride into, in a rocky hill behind the headframe on the city road.
+  - Two open iron wheels with spokes carry the ropes at the top of the headframe (B1843).
   - Its portal is a heavy timber frame with a double header beam and knee braces, a GEM MINE board hung over it, and dressed rock walls either side where the face was cut back, with heaps of waste rock (tailings) tipped beside the yard.
   - A timbered adit runs about 240 ft into the hill and gently down, with a post on each side and a cap across every 8 ft, lagging boards overhead, rails on sleepers and ore carts.
   - It opens into two big stopes (worked-out chambers) with spare timbers, powder crates, a water barrel and a tool rack, and three cross-cuts lead off them to smaller stopes.
@@ -1814,6 +1817,7 @@ Use those only for testing a branch.
   - Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   - Traveling there from the map brings you to the front gate, facing in.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
+  - Between the full trees near you and those cards stands a light tree model, so a tree on the next hill keeps its round crown (B1843).
 - **Homesteads to stay the night:** twenty small farms along the far roads, each with the people who live there, a house, a shed and a paddock.
   - From 5 PM you can pay 5 to 15 coins at the door to stay the night instead of riding home; you wake there in the morning and your horse has been fed and watered.
   - On the map each is an unnamed marker until you visit it.

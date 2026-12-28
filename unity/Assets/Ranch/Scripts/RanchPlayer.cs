@@ -270,6 +270,7 @@ namespace Ranch
             if (Mathf.Abs(body.radius - wantRadius) > 0.01f) body.radius = wantRadius;
             turnRate = turn * Mathf.Abs(turn) * Mathf.Lerp(turnDegreesPerSecond, 90f, tight);
             yaw += turnRate * dt;
+            if (push > 0.05f) FaceTheView(dt);
             ApplyLook();
             float speed = push < 0.6f ? walkSpeed * (push / 0.6f) : Mathf.Lerp(walkSpeed, runSpeed, (push - 0.6f) / 0.4f);
             speed = Mathf.Lerp(speed, Mathf.Min(speed, 2.4f), tight);

@@ -460,8 +460,14 @@ namespace Ranch.EditorTools
         static void BuildBarnInside(Transform barn) { BuildBarnInside(barn, true); }
 
         /// <summary>For the world's farm barns, which reuse the ranch barn model: the same swinging stall
-        /// gates and one lamp, but no stall markers (only the ranch's own barn keeps your horses).</summary>
-        public static void BuildFarmBarnInside(Transform barn) { BuildBarnInside(barn, false); }
+        /// gates and one lamp, but no stall markers (only the ranch's own barn keeps your horses), and the tack room and
+        /// food room fitted out like the ranch's (B1841).</summary>
+        public static void BuildFarmBarnInside(Transform barn)
+        {
+            BuildBarnInside(barn, false);
+            try { FitFarmTackRoom(barn); }
+            catch (Exception e) { Debug.LogError("[Backlog] farm tack room failed: " + e); }
+        }
 
         static void BuildBarnInside(Transform barn, bool home)
         {
