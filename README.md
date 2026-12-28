@@ -838,7 +838,9 @@ They take the place of TestFlight, which Apple doesn't allow for testers under 1
   - Firebase then emails the project's owner the device ID, with no computer needed.
   - The owner adds the ID under Devices in the Apple developer account.
   - The device can install from the next build on.
-- **Telling testers:** each `ongoing` build is uploaded to Firebase, but testers don't see it or get an email unless you ask (B1790).
+- **Every build, for the owner:** each `ongoing` build goes to the Firebase group "Every build (owner only)", which holds only the project's owner (B1845).
+  - Firebase emails whoever a build is shared with, so only the owner gets that email.
+- **Telling testers:** the other testers don't see a build or get an email unless you ask (B1790).
   - To ask, add the `notify testers` label to any pull request in the build, before it merges or while the build runs; every tester group then gets it.
   - Each run's summary on GitHub says "Email testers: yes" or "no" under "What this build makes", and the iPhone job adds the final answer when it uploads.
   - To share a build later, open it in the Firebase console under App Distribution, add the tester groups and choose Distribute.
@@ -1159,6 +1161,7 @@ Use those only for testing a branch.
 - **Wild herds** of 5 to 10 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
   - A herd of eight lives out on Wild Horse Flats and drifts across it; it is put down only once its land has loaded, so it costs no memory while you are far away.
   - Stroke one about ten times and it trusts you; feeding it gets you there sooner: hay or grain from your arms or your bag (the hay flakes and grain scoops you pack at the barn), and a treat most of all.
+  - Wild horses amble with slow, even steps, trot when they hurry after the herd, and step around what is in their way (B1848).
   - When you are within about 50 feet of a wild horse, a bar at the top of the screen shows how far its bond with you has grown (B1820).
   - Then ride it home and it stays.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
@@ -1193,6 +1196,8 @@ Use those only for testing a branch.
   - A horse you let out stays out: it never walks back into the barn on its own, for water or for the night, until you bring it in or go to bed.
   - A horse you bring out of its stall waits a moment on the aisle for you, then walks out to the pasture.
   - **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
+  - They leave the barn one after another, those nearest the door first, and trot off onto the grass (B1847).
+  - Horses turned out in the pasture wear no tack, and it is back on the moment you ride or lead one (B1850).
 - **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   - "Drive to..." lists every place you have found, nearest first, as full-size buttons you scroll with a finger (B1550).
   - It parks at far places and on the city's paving too, and you step out facing the place.
@@ -1371,6 +1376,8 @@ Use those only for testing a branch.
 - **Feed, treat, play and trick (B1797):** each pet's page has a button for all four, at home and when the pet is out with you on foot.
   - You throw the ball or the disc, pull on the rope, or hold the feather wand while the cat leaps at it.
   - Out on a trip you set a bowl down for your pet.
+  - After a meal or a treat, Feed and Treat buttons stay on the screen beside your pet, and you can give more while it is still eating (B1849).
+  - A meal on top of a full bowl is a second helping, for a little more bond.
 - **Bond levels (B1797):** pets have bond levels 1 to 5, and a bar shows how close the next one is.
   - Playing, meals, treats and pats fill the bar, and the first ones of the day count the most.
   - Each one tells you how full the bar is now, and there is no daily limit.
@@ -1917,6 +1924,8 @@ Use those only for testing a branch.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
   - Two notices at the same moment, such as "Good morning!" and a dirty stall, sit one under the other and never on top of each other (B1784).
+  - A notice also keeps off the rows and buttons of a list, and on the menu's own pages it stands above the title, so "Saved" never lies on Rename (B1844).
+  - A page's title, such as the horse's name on the Training page, moves to a line of its own when it has no room between the buttons beside it (B1846).
   - A word on a button never breaks over two lines: the words get smaller, or the button gets more room (B705).
   - The Profiles page on an upright phone has Resume or Play, Rename and Delete in one row of equal buttons under each profile.
   - The three-dot list is grouped by purpose, each group under its own heading: Go and do, Your horses, Pets and ranch, and Settings (B1838).
@@ -1994,7 +2003,7 @@ Its jobs run side by side, and each shows as its own check:
    - Script: `unity/Tools/ci/readme_counts.py`; if a README sentence is reworded, update its pattern there.
    - The same job checks that README.md and the design decisions keep one sentence per line, and that each PR's change files in `docs/changes/` fold cleanly (B812).
 4. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
-   - On `ongoing`, once the Firebase secrets exist, it then signs the same archive for the registered devices and uploads it to Firebase, telling testers only when a pull request in the build has the `notify testers` label (B1787, B1790);
+   - On `ongoing`, once the Firebase secrets exist, it then signs the same archive for the registered devices and uploads it to Firebase for the owner's own group, telling testers only when a pull request in the build has the `notify testers` label (B1787, B1790, B1845);
      a problem there never fails the build or touches the SideStore IPA.
 5. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
 6. **Windows PC** (Linux only, B1701): generates the same scene and zips a 64-bit Windows game.

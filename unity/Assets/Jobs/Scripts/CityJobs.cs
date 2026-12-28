@@ -1162,7 +1162,7 @@ namespace Jobs
             string head = filter != null ? "Jobs at " + filter.Value.name : "Jobs";
             // With a place picked, the title starts right of the All jobs button, not under it (B1402).
             float headX = filter != null ? p.x + pad * 2f + u * 3.2f : p.x + pad;
-            RanchHud.Label(new Rect(headX, p.y + pad, closeR.x - headX - pad, u), head, title);
+            RanchHud.Label(RanchHud.TitlePlace(new Rect(headX, p.y + pad, closeR.x - headX - pad, u), p, pad, head, title, out float lower), head, title);
             if (filter != null && RanchHud.Button(new Rect(p.x + pad, p.y + pad, u * 3.2f, u), "All jobs", button)) { filterFrom = filter; filter = null; page = 0; }
 
             // Your jobs.
@@ -1174,7 +1174,7 @@ namespace Jobs
             // As tall as its words need on a narrow screen, so they never run over the list (B1402).
             float infoW = p.width - pad * 2f;
             float infoH = Mathf.Clamp(left.CalcHeight(new GUIContent(mineLine), infoW - pad) + pad * 0.3f, u * 1.3f, u * 2.6f);
-            var info = new Rect(p.x + pad, p.y + pad + u * 1.15f, infoW, infoH);
+            var info = new Rect(p.x + pad, p.y + pad + lower + u * 1.15f, infoW, infoH);
             Box(info, new Color(1f, 1f, 1f, 0.07f));
             RanchHud.Label(new Rect(info.x + pad * 0.5f, info.y, info.width - pad, info.height), mineLine, left);
 

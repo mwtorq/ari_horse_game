@@ -174,8 +174,8 @@ namespace Pets
                 headX = mineR.xMax + pad;
             }
             string head = page == Page.Book ? "Adoption book" : page == Page.Card ? "Meet " + pet.name : page == Page.Name ? "Name your " + pet.Word : page == Page.Mine ? "Your pets" : page == Page.Shop ? $"Pet supplies   (coins {RanchWallet.Coins})" : own.name;
-            RanchHud.Label(new Rect(headX, p.y + pad, close.x - headX - pad, u), head, title);
-            var body = new Rect(p.x + pad, p.y + pad * 2f + u, p.width - pad * 2f, p.height - u - pad * 3f);
+            RanchHud.Label(RanchHud.TitlePlace(new Rect(headX, p.y + pad, close.x - headX - pad, u), p, pad, head, title, out float lower), head, title);
+            var body = new Rect(p.x + pad, p.y + pad * 2f + u + lower, p.width - pad * 2f, p.height - u - lower - pad * 3f);
             if (page == Page.Mine) { DrawMine(body, u); return; }
             if (page == Page.Shop) { DrawShop(body, u, pad); return; }
 
@@ -304,7 +304,7 @@ namespace Pets
 
             string food = PetGoods.FoodFor(own);
             int meals = PetGoods.Have(food);
-            if (Row(new Rect(r.x, y, r.width, h), $"{PetGoods.Find(food).name}: {(meals == 0 ? "none left" : meals + (meals == 1 ? " meal" : " meals"))}", 1, "Feed", near && meals > 0 && CanFill(), out _)) { if (play.Feed(own)) Close(); return; }
+            if (Row(new Rect(r.x, y, r.width, h), $"{PetGoods.Find(food).name}: {(meals == 0 ? "none left" : meals + (meals == 1 ? " meal" : " meals"))}", 1, "Feed", near && meals > 0, out _)) { if (play.Feed(own)) Close(); return; }
             y += h + gap;
             var treats = PetGoods.Yours(PetGoods.Shelf.Treat, own.Cat);
             treatAt = treats.Count == 0 ? 0 : Mathf.Clamp(treatAt, 0, treats.Count - 1);
@@ -332,9 +332,6 @@ namespace Pets
             }
             if (RanchHud.Button(new Rect(r.x + half + pad, y, half, h), "Name and home", button)) { typed = own.name; sure = false; page = Page.Keep; }
         }
-
-        /// <summary>The bowl has room for more.</summary>
-        bool CanFill() { var b = PetGoods.Bowls; return own.fed < PetBook.Today + (b != null ? b.holds : 1) - 1; }
 
         /// <summary>"&lt; what &gt;" and the button that does it.</summary>
         bool Row(Rect r, string words, int count, string act, bool can, out int turn)

@@ -166,6 +166,23 @@ namespace Ranch
             return r;
         }
 
+        /// <summary>The place for a page's title: between its header buttons where the words fit, else on a line of its own
+        /// under them, as wide as the page (user, Dec 28, 2026: "Horse name doesn't fit on Training page header", B1846).
+        /// The page starts what follows lower by the extra height. Pass the longest title the page can show, so the page does
+        /// not jump from one to the next.</summary>
+        public static Rect TitlePlace(Rect beside, Rect page, float pad, string longest, GUIStyle style, out float extra)
+        {
+            extra = 0f;
+            fitText.text = longest;
+            bool wrap = style.wordWrap;
+            style.wordWrap = false;
+            float need = style.CalcSize(fitText).x;
+            style.wordWrap = wrap;
+            if (need <= beside.width) return beside;
+            extra = beside.height;
+            return new Rect(page.x + pad, beside.yMax + pad * 0.5f, page.width - pad * 2f, beside.height);
+        }
+
         /// <summary>A box of the text's own height that ends just above another box (a note over its button).</summary>
         public static Rect Above(Rect below, string text, GUIStyle style, float gap)
         {

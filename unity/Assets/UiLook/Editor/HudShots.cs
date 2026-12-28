@@ -101,6 +101,9 @@ namespace HorseChapter.UiLook.EditorTools
             string stackBad = HudSpace.StackTest();
             Debug.Log($"[HUD] notices rule: {stackBad ?? "two notices for one spot stack"}");
             if (stackBad != null) throw new HudOverflowException("notices rule: " + stackBad);
+            string listBad = HudSpace.ListTest();
+            Debug.Log($"[HUD] notices and lists rule: {listBad ?? "a notice keeps off a list's rows"}");
+            if (listBad != null) throw new HudOverflowException("notices and lists rule: " + listBad);
             string panelBad = HudSpace.PanelTest();
             Debug.Log($"[HUD] open-panel rule: {(panelBad ?? "a panel hides the other buttons and boxes, and keeps its own")}; hidden in the stills: {HudSpace.HiddenCount}");
             if (panelBad != null) throw new HudOverflowException("open-panel rule: " + panelBad);

@@ -455,7 +455,10 @@ namespace Saves
         void DrawNotice(Rect safe)
         {
             if (Time.unscaledTime >= noticeUntil || notice.Length == 0) return;
-            var nr = new Rect(safe.x, safe.y + safe.height * 0.16f, safe.width, safe.height * 0.1f);
+            // On the menu's own pages it stands above the title, clear of the rows and buttons (B1844: "Saved: ..." lay on
+            // Rename); over the game it stays below the top row.
+            bool page = screen != Screen.Hidden;
+            var nr = new Rect(safe.x, safe.y + safe.height * (page ? 0f : 0.16f), safe.width, safe.height * (page ? 0.07f : 0.1f));
             GUI.color = Color.white;
             Ranch.RanchHud.Notice(nr, notice, body);
         }
