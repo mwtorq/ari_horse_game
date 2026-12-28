@@ -1409,7 +1409,7 @@ namespace Ranch
             float best = float.MaxValue;
             for (int i = 0; i < n; i++)
             {
-                if (snapHits[i].collider == null || snapHits[i].collider.transform.IsChildOf(transform)) continue;
+                if (Alive(snapHits[i].collider)) continue;
                 if (snapHits[i].distance < best) best = snapHits[i].distance;
             }
             if (best == float.MaxValue) return false;
@@ -1426,10 +1426,9 @@ namespace Ranch
             // Pitch with the slope under the fore and hind feet, and lean a little into turns at speed.
             Vector3 p = transform.position + Vector3.up * 1.5f;
             float want = 0f;
-            if (!afloat && Physics.Raycast(p + transform.forward * 0.9f, Vector3.down, out RaycastHit a, 4f, layerMask, QueryTriggerInteraction.Ignore) &&
-                Physics.Raycast(p - transform.forward * 0.9f, Vector3.down, out RaycastHit b, 4f, layerMask, QueryTriggerInteraction.Ignore))
+            if (!afloat && GroundBelow(p + transform.forward * 0.9f, 4f, out float a) && GroundBelow(p - transform.forward * 0.9f, 4f, out float b))
             {
-                want = -Mathf.Atan2(a.point.y - b.point.y, 1.8f) * Mathf.Rad2Deg;
+                want = -Mathf.Atan2(a - b, 1.8f) * Mathf.Rad2Deg;
             }
             // Sitting back to slow down (B787): a horse pulled up from speed drops its quarters and lifts its forehand, and
             // one sent on from a halt drops a little in front as it pushes off. Up to 6 degrees up and 2.5 down.

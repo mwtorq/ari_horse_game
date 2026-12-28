@@ -1347,7 +1347,7 @@ Use those only for testing a branch.
 - **Mucking out:** stalls get dirtier each day (droppings and a wet patch show, and a filthy stall dulls the coat).
   - Push the wheelbarrow, muck out up to three stalls, then empty it on the manure heap.
 - **Horses are solid on foot (B1864):** you stop at a horse's side, chest, neck and head and slide along it.
-  - Walking into a horse never pushes it.
+  - Walking into a horse never pushes it, tips it back or lifts its hooves.
 - **Lead a horse on foot:** it walks behind you and trots to keep up.
   - Let go in a stall to stall it, or turn it out to graze.
 - **Stall auto-care machine** (Mark's, level 3, 225 coins): a hopper and water tank in the food room, with a feeder and drinker in each stall, keep stalled horses fed and watered.

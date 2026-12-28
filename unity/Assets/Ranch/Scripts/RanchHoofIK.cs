@@ -30,7 +30,6 @@ namespace Ranch
         RanchHorse horse;
         Leg[] legs;
         float weight;
-        static readonly RaycastHit[] hits = new RaycastHit[8];
         const float MaxUp = 0.32f, MaxDown = 0.3f;
 
         /// <summary>For the build's stills, which do not run the game loop: poses the legs once at full weight.</summary>
@@ -206,18 +205,8 @@ namespace Ranch
             l.slide = l.held * l.plantW;
         }
 
-        bool Ground(Vector3 at, out float y)
-        {
-            y = 0f;
-            int k = Physics.RaycastNonAlloc(at + Vector3.up * 0.6f, Vector3.down, hits, 1.4f, ~0, QueryTriggerInteraction.Ignore);
-            float best = float.MaxValue;
-            for (int i = 0; i < k; i++)
-            {
-                if (hits[i].collider == null || hits[i].collider.transform.IsChildOf(transform)) continue;
-                if (hits[i].distance < best) { best = hits[i].distance; y = hits[i].point.y; }
-            }
-            return best < float.MaxValue;
-        }
+        // Never onto someone's foot or a pet (B1864).
+        static bool Ground(Vector3 at, out float y) => RanchHorse.GroundBelow(at + Vector3.up * 0.6f, 1.4f, out y);
 
         /// <summary>Two-joint IK in world space: turns upper and mid so the hoof reaches target, keeping the bend
         /// in the leg's own plane (front knees bend with the cannon going back, hind hocks with it going forward).</summary>
