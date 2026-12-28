@@ -1,7 +1,0 @@
-## backlog: Open
-
-| B1666 | Stopping in deep water off the beach treads water, with Dive, Up and Down buttons | built, awaiting your check (reopened Dec 27) | User → coordinator | 2026-12-26 | User (Dec 27, 9:03 PM CST): "can't swim down when higher up in the sea", "can only swim up". What was wrong: without the scuba set, swimming up to within about 60 feet of the surface over the sea city counted as leaving it, one breath became the limit, and only the Up button was left. You can now swim down again from any height over the sea city, with or without gear. Off a beach without gear one breath still ends about 20 feet down, but Down stays there and pressing it says why, where before it just vanished. On a PC, holding Ctrl for Dive now goes on as Down instead of stopping just under the surface. Earlier work: stopped in deep water you tread water with your knees up and hands sculling, or hover lying forward under water; off any beach Dive takes you under and then Down and Up show as they apply, the same as in the sea city. Earlier ask: User, 10:09 AM CST: "when swimming from beach, if you stop, you stand - in the middle of the water" and "should have same buttons as when you're in the sea city - "dive" and "down"/"up" (latter as appropriate)". | B1531, B1524 |
-
-## decisions: Riding, controls and screen layout
-
-- **Dec 27, 9:03 PM:** "can't swim down when higher up in the sea", "can only swim up": a swimmer can go down as well as up from any height over the sea city, with or without gear, and Down never vanishes while there is water below (B1666).

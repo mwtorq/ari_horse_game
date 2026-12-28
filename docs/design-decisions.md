@@ -446,6 +446,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   When I went back to ranch , they “headed home” and I had to call them with me again": pets that are out stay with you, on trips and after reopening the game, until you send them home; Send home on the riding button takes a second tap (B1786; the second tap is the thread's reading).
 - **Dec 27, 6:49 PM:** "at ice rink, you can't rent skates": the City Ice Rink's hut rents skates (B1808).
 - **Dec 27, 6:50 PM:** "city pool - can't go down slide properly, walking on water": pools count as water too, so you swim in the City Pool, and its slide carries you down into the water (B1809).
+- **Dec 27, 8:53 PM and 8:54 PM:** the City Wheel turns and sells tickets to ride it, and "Carousel should also sell tickets and spin and be able to get on" (B1816).
 
 ## 6. Ranch, barn and house
 
@@ -515,6 +516,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 3:44 PM:** "when you use those and play with pets, you bond more - make bond levels.  up to level 5 they learn a new trick - level appropriate and animal (dog/cat)/breed appropriate.": pets have bond levels 1 to 5, raised by playing and by using toys, food and treats, and each level teaches a trick that suits the level, a dog or a cat, and the breed (B1797).
 - **Dec 27, 3:45 PM:** "if you don't feed as necessary, bond amount (but not level) goes down": a pet that isn't fed when it needs it loses bond within its level, never a level (B1797).
 - **Dec 27, 3:48 PM:** "no, don't reuse - make good movements": pet tricks get new, well-made movements, not the pet movements the game already has, even when that takes longer (B1797).
+- **Dec 27, 9:00 PM:** "pets are not growing their bond?": everything you do with a pet raises its bond, with no daily limit, and the game says how full the bar is each time; a day without food takes 6% instead of 12%, the thread's pick (B1797).
 
 ## 7. Horses: models, breeds and looks
 
@@ -557,6 +559,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:44 PM (B1584):** "horses should not follow you around unless you call them": a horse stands where you leave it; this replaces the B471 rule that it walks after you.
 - **Dec 25, 9:53 PM:** The Morgan has a slim neck, not a thick, crested one (B1312).
 - **Dec 25, 10:18 PM (B1596):** The Western saddle always lies on a striped woven blanket, and the English saddle always comes with a quilted pad and front boots, on every breed (the thread's choice, open to change).
+- **Dec 27, 8:57 PM:** "merhorses need to swim - not very high, but off the sea floor": a mer-horse never stands or walks, it swims about 2 ft above the sea floor (B1819).
+- **Dec 27, 9:01 PM:** "merhorse gaits are jittery and they don't look correct": a mer-horse's legs paddle slowly and fold away at speed instead of running, and its rise and fall is smooth (B1821).
 
 ## 8. Riding, controls and screen layout
 
@@ -684,6 +688,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - ~~**Dec 27, 9:53 AM:** every notice sits on the same soft leather card as the buttons: "Leather is good", "Leather card".~~ Replaced on Dec 27, 9:55 AM (B1785).
 - **Dec 27, 9:51 AM:** two notices never draw on top of each other; they line up one after another (B1784).
 - **Dec 27, 6:29 PM:** "combine Call Horse button into the Horses button and functionality there": there is no separate Call horse button; you call a horse from the Horses list (B1804).
+- **Dec 27, 8:57 PM:** "Button text wraps": a word on a button never splits across two lines (B705).
+- **Dec 27, 8:57 PM:** "Buttons need better aligned": the three-dot menu buttons line up in an even grid with no gaps (B1818).
+- **Dec 27, 9:03 PM:** "can't swim down when higher up in the sea", "can only swim up": a swimmer can go down as well as up from any height over the sea city, with or without gear, and Down never vanishes while there is water below (B1666).
 
 ## 9. Horse care and needs
 
@@ -795,6 +802,13 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   possible, but unlikely: a 3 in 100 chance each time a horse seller's stock changes, for a horse sold at least 9 game days before, and you can buy it back with its name, coat and stats;
   a traveler may also ride it, about 2 times in 100 when their horse matches, and says its name (B1776).
 - **Dec 27, 3:40 PM:** "need to be able to see in horse inventory that a mare is pregnant and how far along": the Horses list says when a mare is in foal and how far along she is (B1796).
+- **Dec 27, 8:58 PM:** "can't fully tame a merhorse?": a mer-horse you tamed or bought is yours and is in the Horses list; it lives in the sea, so it does not count as the one horse you keep (B1537).
+- **Dec 27, 9:04 PM:** "merhorses need to sell for much more": a mer-horse you bought sells for eight tenths of its price (1,600 to 2,000 coins), and one you tamed for 1,500 (B1823).
+- **Dec 27, 9:04 PM and 9:05 PM:** a mer-horse sent to a stall "needs to go to stable in the sea": Send to stall puts it in a free stall of the Kelp Stables, never in the ranch barn (B1824).
+- **Dec 27, 8:54 PM:** a pregnant mare can't be sold: "game should not allow".
+  The Horses list says why where the Sell button would be (B1817).
+- **Dec 27, 9:00 PM:** "need to be able to see bond of wild horse": a bar at the top of the screen shows how far a wild horse's bond has grown whenever you are near it (B1820).
+- **Dec 27, 9:08 PM:** "foals emerge from the ground when born", "they already have tack on them when born": a newborn foal is on the stall floor beside its mother, with no tack on (B1825, B1826).
 
 ## 11. Shows, championships and prizes
 
@@ -1018,6 +1032,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Six saddlebags to buy beside the free brown one, and seven backpacks, are the thread's pick (B1795).
 - **Dec 27, 3:44 PM:** "you should be able to buy toys for pets", "at adoption center, you can buy toys/food/bowls/treats": the Pet Adoption Center sells pet toys, food, bowls and treats (B1797).
 - **Dec 27, 11:20 AM:** Delivery rider shifts start at 8 AM, when Ida's Horse Feed opens, not 7 AM, because closed places offer no jobs (B1782; the thread's fix, merged by the user in PR 1372).
+- **Dec 27, 8:43 PM:** in the riding instructor's assistant job a button press no longer finishes a task: "you need to do and they need to do the action", so you and the student both do it, and it counts when both have (B1810).
+- **Dec 27, 8:47 PM:** "tour guide - tourists need to ride their horses faster": the tourists in the tour guide job keep a faster pace on horseback (B1811).
+- **Dec 27, 8:51 PM:** "need more than just 2 people when giving a tour": a tour has five tourists, riding two by two behind the guide (B1813).
+- **Dec 27, 8:49 PM:** a new job, horse cart driver: buying a horse cart at Mark's Equipment unlocks it; you take people to different places, and "you get paid based on how far the ride is and for doing the job", so pay is a fee plus an amount for the distance (B1812).
+  The cart costs 300 coins; a shift pays 40 coins and a ride 2 coins for every 100 yards, at least 5 (our pick).
 
 ## 13. Rider, character creator and clothes
 
@@ -1240,6 +1259,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 6:22 PM:** "so use unity player accounts using google?": sign-in is Unity Player Accounts, with Google on its page, and a new device can also join by a short code (B1703).
 - **Dec 27, 6:20 PM:** why Google is the cloud sign-in: "people will need Google for Firebase, so Google makes more sense".
   A username and password, raised at 6:21 PM, is not used (B1703).
+- **Dec 27, 9:12 PM:** cloud sign-in does not collect or store players' email addresses; asked whether the game should start asking for them, "no, leave it be" (B1703).
 
 ## 21. Builds, CI and repository
 
