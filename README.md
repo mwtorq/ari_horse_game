@@ -1619,6 +1619,7 @@ Use those only for testing a branch.
   - The three-dot list has a **Theater** page with today's show times, your billing, fame and best show.
 - **Town bulletin board:** every 2 to 5 game days a championship opens at one of the five shows for six game hours.
   - A normal round there is your entry against three rival riders from the neighbor farms.
+  - Its notice opens when you stand by the board, and a tap on it or Close puts it away until you come back, so Ride and the other horse buttons are free (B1861).
   - Championships pay double.
   - Every three game weeks an advertised **Grand Final**, rotating through the five shows, pays triple; its dressage freestyle class pays 150 coins + 8 gems, 110 + 5 and 75 + 2, and its set test 120 + 5, 90 + 3 and 30 + 1.
 

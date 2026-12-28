@@ -122,10 +122,12 @@ namespace Ranch
         }
 
         RanchPlayer player;
-        GUIStyle title, body;
+        GUIStyle title, body, button;
         Transform board;
         float lookAt = 2f;
-        bool nearBoard;
+        bool nearBoard;                  // the notice is open
+        bool noticeRead, pressed;         // closed until you walk away and come back; a tap that began on it
+        Rect noticeAt;
 
         // ---------------------------------------------------------------- schedule
 
@@ -333,7 +335,15 @@ namespace Ranch
 
         // ---------------------------------------------------------------- notice board and HUD
 
-        void Start() { player = GetComponent<RanchPlayer>(); }
+        void Start() { player = GetComponent<RanchPlayer>(); RanchPlayer.ExtraOver += OverNotice; }
+        void OnDestroy() { RanchPlayer.ExtraOver -= OverNotice; }
+
+        bool OverNotice(Vector2 gui) => nearBoard && noticeAt.Contains(gui);
+
+        /// <summary>Puts the notice away (user, Dec 28, 2026: "Can't ride horse or see any other options when horse is by town
+        /// announcement board", "Should be able to click announcement board to get rid of it"; B1861). It opens again once you
+        /// have walked away and come back.</summary>
+        void CloseNotice() { noticeRead = true; nearBoard = false; pressed = false; }
 
         void Update()
         {
@@ -345,7 +355,10 @@ namespace Ranch
             }
             if (board == null) { nearBoard = false; return; }
             Vector3 d = board.position - transform.position; d.y = 0f;
-            nearBoard = d.sqrMagnitude < BoardReach * BoardReach;
+            if (d.sqrMagnitude > (BoardReach + 3f) * (BoardReach + 3f)) noticeRead = false;
+            // Riding past, it stays out of the way of the gait buttons; it opens once the horse stands.
+            bool passing = player != null && player.Riding && player.Mount != null && player.Mount.Speed > 0.5f;
+            nearBoard = !noticeRead && !passing && d.sqrMagnitude < BoardReach * BoardReach;
         }
 
         /// <summary>The notice text: the championship open now or next, the field and the prizes, and the last result.</summary>
@@ -397,13 +410,28 @@ namespace Ranch
 
             if (nearBoard)
             {
-                float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.62f), GameScreen.height * 1.15f), h = u * 15.5f;
-                var r = new Rect((GameScreen.width - w) / 2f, GameScreen.height * 0.2f, w, h);
+                if (button == null) button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
+                button.fontSize = u;
+                float bh = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f), text = u * 15.5f;
+                float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.62f), GameScreen.height * 1.15f), h = text + bh + u * 0.6f;
+                var safe = GameScreen.safeArea;
+                var r = new Rect((GameScreen.width - w) / 2f, Mathf.Max(GameScreen.height - safe.yMax, Mathf.Min(GameScreen.height * 0.2f, GameScreen.height - safe.y - h)), w, h);
+                noticeAt = r;
                 GUI.color = new Color(0f, 0f, 0f, 0.62f);
                 Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(new Rect(r.x, r.y + u * 0.4f, r.width, u * 1.8f), "Town bulletin board", title);
-                Ranch.RanchHud.Label(new Rect(r.x + u, r.y + u * 2.4f, r.width - u * 2f, r.height - u * 2.6f), Notice(), body);
+                Ranch.RanchHud.Label(new Rect(r.x + u, r.y + u * 2.4f, r.width - u * 2f, text - u * 2.6f), Notice(), body);
+                float cw = Mathf.Min(r.width - u * 2f, bh * 3f);
+                if (Ranch.RanchHud.Button(new Rect(r.center.x - cw / 2f, r.yMax - bh - u * 0.6f, cw, bh), "Close", button)) { CloseNotice(); return; }
+                // A tap anywhere else on it closes it too.
+                var ev = UnityEngine.Event.current;
+                if (ev.type == EventType.MouseDown) pressed = r.Contains(ev.mousePosition);
+                else if (ev.type == EventType.MouseUp)
+                {
+                    if (pressed && r.Contains(ev.mousePosition)) { ev.Use(); CloseNotice(); }
+                    pressed = false;
+                }
                 return;
             }
 
