@@ -85,14 +85,15 @@ namespace Ranch
             var pastern = Bone(root, $"BN_{s}_Foot");
             if (thigh == null || gaskin == null || cannon == null || pastern == null) return null;
             if (gaskin.parent != thigh || cannon.parent != gaskin || pastern.parent != cannon) return null;
-            // Below the pastern: the hoof (BN_L_Toe_2_055_0, under a zero-length BN_L_Toe_2_055) and its end bone,
-            // whose place is the toe.
+            // Below the pastern: the hoof (BN_L_Toe_2_055, which carries the shoe, with BN_L_Toe_2_055_0 in the same place
+            // under it, which carries the hoof) and the end bone, whose place is the toe. The outer one is turned, so the
+            // shoe goes with the hoof (B1862).
             Transform hoof = null, toe = null, at = pastern;
             while (at.childCount > 0)
             {
                 var c = at.GetChild(0);
                 if (c.name.IndexOf("end", System.StringComparison.OrdinalIgnoreCase) >= 0) { toe = c; break; }
-                hoof = c;
+                if (hoof == null) hoof = c;
                 at = c;
             }
             if (hoof == null || toe == null || hoof.name.IndexOf("Toe", System.StringComparison.Ordinal) < 0) return null;

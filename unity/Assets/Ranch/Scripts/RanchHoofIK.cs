@@ -16,6 +16,7 @@ namespace Ranch
         class Leg
         {
             public Transform upper, mid, hoof;
+            public Transform inner;   // the Paint's second hoof bone, in the same place under the first (B1862)
             public bool front;
             public float delta;
             // How far the hoof bone is over the sole, and what the clip's own footing is off by (B1434).
@@ -39,6 +40,7 @@ namespace Ranch
             if (ik == null) ik = horseObject.AddComponent<RanchHoofIK>();
             if (ik.legs == null) ik.Find();
             if (ik.legs == null) return false;
+            ik.SeatHooves();
             ik.Solve(1f, 1f, true);
             return true;
         }
@@ -90,14 +92,28 @@ namespace Ranch
                 if (p == null || p.parent == null || p.parent.parent == null) continue;
                 if (!IsHoof(t, out bool front, out float sole)) continue;
                 var mid = p.parent;
-                found.Add(new Leg { hoof = t, mid = mid, upper = mid.parent, front = front, sole = sole });
+                Transform inner = null;
+                foreach (Transform c in t)
+                    if (c.name.IndexOf("Toe", System.StringComparison.Ordinal) >= 0 && c.name.IndexOf("end", System.StringComparison.OrdinalIgnoreCase) < 0) inner = c;
+                found.Add(new Leg { hoof = t, inner = inner, mid = mid, upper = mid.parent, front = front, sole = sole });
             }
             legs = found.Count == 4 ? found.ToArray() : null;
             if (legs == null && found.Count > 0) Debug.LogWarning($"[Ranch] hoof IK: {name} has {found.Count} legs, off");
         }
 
+        /// <summary>Keeps every hoof in its shoe (B1862: "Horseshoe visible?"). The Paint has two hoof bones in one place:
+        /// the shoe is fixed to the outer one and the hoof itself to the inner one, which no clip ever turns. A turn left
+        /// on the inner bone swings the hoof away and leaves the shoe lying behind it, so it is always set straight.</summary>
+        void SeatHooves()
+        {
+            if (legs == null) return;
+            foreach (var l in legs)
+                if (l.inner != null) l.inner.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+        }
+
         void LateUpdate()
         {
+            SeatHooves();
             Step();
             // Last of all the horse's bone edits this frame: the neck pass and the breed's shape edits note the
             // pose as it ends, so a frame where the Animator wrote nothing (culled, far away, or a bone no clip
