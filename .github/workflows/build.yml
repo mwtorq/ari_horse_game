@@ -396,6 +396,12 @@ jobs:
         continue-on-error: true
         run: sudo python3 -I unity/Tools/ci/keep_metas.py restore
 
+      - name: Read the Unity serial from the license
+        id: serial
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: python3 -I unity/Tools/ci/unity_serial.py
+
       # With no saved Library the builder warns on every run's page; an empty folder is the same cold start without it (B1851).
       - name: Make sure there is a Unity Library folder
         run: "[ -d unity/Library ] || mkdir unity/Library"
@@ -426,7 +432,7 @@ jobs:
         timeout-minutes: ${{ needs.plan.outputs.shots == 'all' && 110 || 70 }}
         uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ steps.serial.outputs.serial }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
@@ -991,6 +997,12 @@ jobs:
         continue-on-error: true
         run: sudo python3 -I unity/Tools/ci/keep_metas.py restore
 
+      - name: Read the Unity serial from the license
+        id: serial
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: python3 -I unity/Tools/ci/unity_serial.py
+
       # With no saved Library the builder warns on every run's page; an empty folder is the same cold start without it (B1851).
       - name: Make sure there is a Unity Library folder
         run: "[ -d unity/Library ] || mkdir unity/Library"
@@ -1018,7 +1030,7 @@ jobs:
         timeout-minutes: 120
         uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ steps.serial.outputs.serial }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
@@ -1217,6 +1229,12 @@ jobs:
         continue-on-error: true
         run: sudo python3 -I unity/Tools/ci/keep_metas.py restore
 
+      - name: Read the Unity serial from the license
+        id: serial
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: python3 -I unity/Tools/ci/unity_serial.py
+
       # With no saved Library the builder warns on every run's page; an empty folder is the same cold start without it (B1851).
       - name: Make sure there is a Unity Library folder
         run: "[ -d unity/Library ] || mkdir unity/Library"
@@ -1240,7 +1258,7 @@ jobs:
         timeout-minutes: 150
         uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ steps.serial.outputs.serial }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
