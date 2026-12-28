@@ -68,7 +68,7 @@ namespace Ranch
         float saidUntil;
         GUIStyle label, button, title;
 
-        void Start() { player = GetComponent<RanchPlayer>(); RanchWallet.Begin(); }
+        void Start() { player = GetComponent<RanchPlayer>(); RanchWallet.Begin(); OpenMenus.Track(this, () => tasksOpen || open != null); }
 
         static Item[] ItemsFor(string shop)
         {
@@ -202,7 +202,7 @@ namespace Ranch
                 if (listStyle == null) listStyle = new GUIStyle(button);
                 var menuButton = listStyle;
                 menuButton.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
-                if (RanchHud.MenuOpen && Ranch.RanchHud.Button(TasksButtonRect(), $"Tasks {done}/{today.Length}", menuButton)) { tasksOpen = true; RanchHud.MenuOpen = false; }
+                if (RanchHud.MenuOpen && Ranch.RanchHud.Button(TasksButtonRect(), $"Tasks {done}/{today.Length}", menuButton)) { tasksOpen = true; OpenMenus.FromList(); }
                 GUI.color = Color.white;
                 if (tasksOpen)
                 {
@@ -256,7 +256,7 @@ namespace Ranch
                         line.y += u * 2.3f;
                     }
                     Ranch.RanchHud.EndScroll();
-                    if (Ranch.RanchHud.Button(new Rect(q.x + q.width * 0.35f, q.yMax - u * 2.6f, q.width * 0.3f, u * 2.2f), "Close", button)) tasksOpen = false;
+                    if (Ranch.RanchHud.Button(new Rect(q.x + q.width * 0.35f, q.yMax - u * 2.6f, q.width * 0.3f, u * 2.2f), "Close", button)) { tasksOpen = false; OpenMenus.BackToList(); }
                     return;
                 }
             }

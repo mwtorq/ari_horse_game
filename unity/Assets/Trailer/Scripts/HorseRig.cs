@@ -64,7 +64,7 @@ namespace Trailer
             p.gameObject.AddComponent<HorseRig>().player = p;
         }
 
-        void Awake() { RanchPlayer.ExtraOver += Over; OnTrip = null; HorsesIn = false; }
+        void Awake() { RanchPlayer.ExtraOver += Over; OpenMenus.Track(this, () => choosing); OnTrip = null; HorsesIn = false; }
         void OnDestroy() { RanchPlayer.ExtraOver -= Over; }
 
         static bool Owned => RanchWallet.Count(Item) > 0;

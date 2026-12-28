@@ -23,7 +23,8 @@ namespace Pets
         internal PetPlay play;
         int treatAt, toyAt, trickAt, shopPage;
         PetGoods.Shelf shelf;
-        bool fromBook, sure, onlyMine;
+        bool fromBook, sure, onlyMine, ownFromMine;
+        Page nameFrom;                  // the page a name was asked from, None for the kennel
         string typed = "", said = "";
         float saidUntil;
         int minePage;
@@ -60,7 +61,7 @@ namespace Pets
         public void OpenCard(PetInfo one, System.Action whenTaken, System.Action<bool> whenAway) { pet = one.Copy(); taken = whenTaken; away = whenAway; fromBook = false; page = Page.Card; }
 
         /// <summary>It played, ate and drank: time to name it and take it home (from PetKennel).</summary>
-        public void OpenName(PetInfo one, System.Action whenTaken) { pet = one; taken = whenTaken; typed = one.name; page = Page.Name; }
+        public void OpenName(PetInfo one, System.Action whenTaken) { pet = one; taken = whenTaken; typed = one.name; nameFrom = Page.None; page = Page.Name; }
 
         /// <summary>All your pets (the "Pets" row of the three-dot list).</summary>
         public void OpenMine() { onlyMine = true; minePage = 0; page = Page.Mine; }
@@ -69,6 +70,7 @@ namespace Pets
         public void OpenOwn(PetInfo mine)
         {
             if (own != mine) { treatAt = toyAt = 0; trickAt = mine.level - 1; }
+            ownFromMine = page == Page.Mine;
             own = mine; typed = mine.name; sure = false; page = Page.Own;
         }
 
@@ -81,6 +83,18 @@ namespace Pets
             said = s; saidUntil = Time.time + seconds; }
 
         void Close() { StopTyping(); page = Page.None; }
+
+        /// <summary>The Close button: back to the page this one was opened from (user, Dec 28, 2026, B1834: "closing a
+        /// particular pet should take you back to the Pets menu"), and out of the last one.</summary>
+        void StepBack()
+        {
+            StopTyping();
+            if (page == Page.Keep) page = Page.Own;
+            else if (page == Page.Own && ownFromMine) page = Page.Mine;
+            else if (page == Page.Mine && !onlyMine) page = Page.Book;
+            else if (page == Page.Name && nameFrom != Page.None) page = nameFrom;
+            else { page = Page.None; OpenMenus.BackToList(); }
+        }
 
 #if UNITY_EDITOR
         /// <summary>The editor's stills: 1 the book, 2 a card, 3 naming, 4 your pets, 5 one of them, 6 the desk's shop.</summary>
@@ -151,25 +165,13 @@ namespace Pets
             GUI.depth = -16;
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.95f));
             var close = new Rect(p.xMax - u * 2.8f - pad, p.y + pad, u * 2.8f, u);
-            if (RanchHud.Button(close, "Close", button)) { Close(); return; }
+            if (RanchHud.Button(close, "Close", button)) { StepBack(); return; }
             float headX = p.x + pad;
             if (page == Page.Book && Mine.Count > 0)
             {
                 var mineR = new Rect(p.x + pad, p.y + pad, u * 3.4f, u);
                 if (RanchHud.Button(mineR, "Your pets", button)) { onlyMine = false; minePage = 0; page = Page.Mine; return; }
                 headX = mineR.xMax + pad;
-            }
-            else if (page == Page.Mine && !onlyMine)
-            {
-                var backR = new Rect(p.x + pad, p.y + pad, u * 2.8f, u);
-                if (RanchHud.Button(backR, "Back", button)) { StopTyping(); page = Page.Book; return; }
-                headX = backR.xMax + pad;
-            }
-            else if (page == Page.Keep)
-            {
-                var backR = new Rect(p.x + pad, p.y + pad, u * 2.8f, u);
-                if (RanchHud.Button(backR, "Back", button)) { StopTyping(); page = Page.Own; return; }
-                headX = backR.xMax + pad;
             }
             string head = page == Page.Book ? "Adoption book" : page == Page.Card ? "Meet " + pet.name : page == Page.Name ? "Name your " + pet.Word : page == Page.Mine ? "Your pets" : page == Page.Shop ? $"Pet supplies   (coins {RanchWallet.Coins})" : own.name;
             RanchHud.Label(new Rect(headX, p.y + pad, close.x - headX - pad, u), head, title);
@@ -260,6 +262,7 @@ namespace Pets
                 // First to the play kennel: you play, feed and water it, and then it goes home with you (B1742).
                 if (kennel != null && kennel.Begin(pet.Copy(), taken, away)) { Close(); return; }
                 typed = pet.name;
+                nameFrom = page;
                 page = Page.Name;
             }
             GUI.enabled = was;

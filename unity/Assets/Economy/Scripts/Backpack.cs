@@ -199,7 +199,7 @@ namespace Economy
                     Cards.Draw(Cards.Cell(rarea, i - ribbonPage * rper, rcols, rrows), Ribbons.Icon(win.Icon), $"{win.Place}  {win.what}",
                         $"{win.When}\n{(win.horse.Length > 0 ? win.horse + ", " : "")}{win.result}", null, false, u);
                 }
-                if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) { open = false; ribbons = false; }
+                if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) ribbons = false;       // back to the bag (B1834)
                 return;
             }
             if (buyer != null)

@@ -692,7 +692,7 @@ namespace Jobs
         string said = "";
         bool pageOpen;
         int page;
-        Place? filter;
+        Place? filter, filterFrom;       // filterFrom: the place's page that All jobs was opened from
         GUIStyle button, label, small, left, title;
         static Texture2D white;
 
@@ -1008,7 +1008,7 @@ namespace Jobs
                 {
                     button.fontSize = Mathf.Max(12, RanchHud.FontBase / 38);
                     GUI.color = new Color(1f, 1f, 1f, 0.85f);
-                    if (RanchHud.Button(RanchHud.MenuSlot(MenuRow), shift != null ? "Jobs: on shift" : "Jobs", button)) { RanchHud.MenuOpen = false; filter = null; page = 0; pageOpen = true; }
+                    if (RanchHud.Button(RanchHud.MenuSlot(MenuRow), shift != null ? "Jobs: on shift" : "Jobs", button)) { OpenMenus.FromList(); filter = filterFrom = null; page = 0; pageOpen = true; }
                     GUI.color = Color.white;
                     button.fontSize = f;
                 }
@@ -1046,7 +1046,7 @@ namespace Jobs
             string text = mine ? "Start shift: " + j.title : "Jobs at " + j.at.name;
             if (RanchHud.Button(OfferRect(), text, button))
             {
-                if (!mine) { filter = j.at; page = 0; pageOpen = true; }
+                if (!mine) { filter = j.at; filterFrom = null; page = 0; pageOpen = true; }
                 else if (no != null) Say(no, 4.5f);
                 else StartShift(j);
             }
@@ -1149,7 +1149,13 @@ namespace Jobs
             float u = Mathf.Min(Unit, p.height / 13f), pad = u * 0.4f;
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.93f));
             var closeR = new Rect(p.xMax - u * 3.2f - pad, p.y + pad, u * 3.2f, u);
-            if (RanchHud.Button(closeR, "Close", button)) { pageOpen = false; return; }
+            if (RanchHud.Button(closeR, "Close", button))
+            {
+                if (filterFrom != null) { filter = filterFrom; filterFrom = null; page = 0; return; }      // back to the place's own jobs
+                pageOpen = false;
+                OpenMenus.BackToList();
+                return;
+            }
 
             var list = new List<Job>();
             foreach (var j in All) if (filter == null || j.at.name == filter.Value.name) list.Add(j);
@@ -1157,7 +1163,7 @@ namespace Jobs
             // With a place picked, the title starts right of the All jobs button, not under it (B1402).
             float headX = filter != null ? p.x + pad * 2f + u * 3.2f : p.x + pad;
             RanchHud.Label(new Rect(headX, p.y + pad, closeR.x - headX - pad, u), head, title);
-            if (filter != null && RanchHud.Button(new Rect(p.x + pad, p.y + pad, u * 3.2f, u), "All jobs", button)) { filter = null; page = 0; }
+            if (filter != null && RanchHud.Button(new Rect(p.x + pad, p.y + pad, u * 3.2f, u), "All jobs", button)) { filterFrom = filter; filter = null; page = 0; }
 
             // Your jobs.
             int held = HeldCount;

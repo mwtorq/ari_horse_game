@@ -768,7 +768,7 @@ namespace Pets
             if (button == null) button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
             button.fontSize = RanchHud.ButtonFont;
             if (calls && RanchHud.Button(CallRect(), CallWords, button)) Call();
-            if (rows && RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Pets", button)) { RanchHud.MenuOpen = false; pages.OpenMine(); }
+            if (rows && RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Pets", button)) { OpenMenus.FromList(); pages.OpenMine(); }
         }
 
 #if UNITY_EDITOR

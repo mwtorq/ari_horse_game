@@ -145,6 +145,7 @@ namespace Backlog
         {
             Instance = this;
             RanchPlayer.ExtraOver += Over;
+            OpenMenus.Track(this, () => picking);
             Dressage.PirouetteDone += OnPirouette;
         }
 

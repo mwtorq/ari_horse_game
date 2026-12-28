@@ -20,6 +20,8 @@ namespace Market
         int childPage;
         GUIStyle nameButton;
 
+        readonly Stack<string> familyFrom = new Stack<string>();       // the horses whose family pages lead to this one
+
         void OpenFamily(string key)
         {
             var k = Lineage.Find(key);
@@ -143,10 +145,16 @@ namespace Market
             }
 
             float by = p.yMax - u * 3f, bh = u * 2.4f, bw = p.width * 0.22f;
-            if (RanchHud.Button(new Rect(x, by, bw, bh), "Back", button)) { family = null; Refresh(); return; }
             if (pages > 1 && RanchHud.Button(new Rect(p.xMax - pad - bw, by, bw, bh), "More foals", button)) childPage = (childPage + 1) % pages;
-            if (RanchHud.Button(new Rect(p.x + (p.width - bw) / 2f, by, bw, bh), "Close", button)) { IsOpen = false; family = null; }
-            if (open != null) OpenFamily(open);
+            if (RanchHud.Button(new Rect(p.x + (p.width - bw) / 2f, by, bw, bh), "Close", button))
+            {
+                // Back to the horse whose family this one was opened from, or to the Horses list (B1834).
+                family = null;
+                if (familyFrom.Count > 0) { string back = familyFrom.Pop(); OpenFamily(back); }
+                else Refresh();
+                return;
+            }
+            if (open != null && open != family.key) { familyFrom.Push(family.key); OpenFamily(open); }
         }
     }
 }

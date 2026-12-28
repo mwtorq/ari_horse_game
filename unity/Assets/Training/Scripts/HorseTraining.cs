@@ -447,7 +447,7 @@ namespace Training
                 {
                     button.fontSize = Mathf.Max(12, RanchHud.FontBase / 38);
                     GUI.color = new Color(1f, 1f, 1f, 0.85f);
-                    if (RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Training", button)) OpenPage(Pupil());
+                    if (RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Training", button)) { OpenPage(Pupil()); OpenMenus.FromList(); }
                     GUI.color = Color.white;
                     button.fontSize = f;
                 }
@@ -542,7 +542,7 @@ namespace Training
             float u = Mathf.Min(Unit, p.height / 12.5f), pad = u * 0.4f;
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.93f));
             var closeR = new Rect(p.xMax - u * 3.2f - pad, p.y + pad, u * 3.2f, u);
-            if (RanchHud.Button(closeR, "Close", button)) { pageOpen = false; return; }
+            if (RanchHud.Button(closeR, "Close", button)) { pageOpen = false; OpenMenus.BackToList(); return; }
             if (list.Count == 0)
             {
                 RanchHud.Label(new Rect(p.x + pad, p.y + u * 2f, p.width - pad * 2f, u * 3f), "You have no horses to train yet.", label);

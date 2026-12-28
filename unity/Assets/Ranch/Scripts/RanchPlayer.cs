@@ -202,6 +202,7 @@ namespace Ranch
 
         void Update()
         {
+            OpenMenus.Tick();
             Vector2 move = Vector2.zero;
             Vector2 look = Vector2.zero;
             ReadTouches(ref move, ref look);
@@ -623,6 +624,13 @@ namespace Ranch
             Say(sent == 0 && noStall == 0 ? "Every horse is already in its stall."
                 : sent + (sent == 1 ? " horse is" : " horses are") + " going to the stalls." + (noStall > 0 ? "  " + noStall + " had no free stall." : ""));
         }
+
+        /// <summary>Your own land reaches this far from the farmhouse yard, meters: as far as the camp and the Sleep button count
+        /// as home (WorldCamp, MidnightSleep).</summary>
+        public const float OwnRanchReach = 350f;
+
+        /// <summary>On your own ranch. Mow, Turn out all and Stable all are only offered there (user, Dec 28, 2026, B1837).</summary>
+        public bool AtOwnRanch => new Vector2(transform.position.x, transform.position.z).sqrMagnitude < OwnRanchReach * OwnRanchReach;
 
         /// <summary>Row of the three-dot list for "Turn out all" (rows 7-12 belong to other features).</summary>
         public const int TurnOutRow = 13, SendHomeRow = 14;
@@ -1479,10 +1487,12 @@ namespace Ranch
             if (RanchHud.MenuOpen)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);
-                if (RanchMap.Available && Ranch.RanchHud.Button(RanchHud.MenuSlot(0), "Map", buttonStyle)) { RanchHud.MenuOpen = false; RanchMap.Toggle(); GUI.color = Color.white; return; }
+                RanchHud.MenuHeadings();
+                if (RanchMap.Available && Ranch.RanchHud.Button(RanchHud.MenuSlot(0), "Map", buttonStyle)) { OpenMenus.FromList(); RanchMap.Toggle(); GUI.color = Color.white; return; }
                 if (Ranch.RanchHud.Button(RanchHud.MenuSlot(5), statsOpen ? "Hide horse" : "Horse", buttonStyle)) { statsOpen = !statsOpen; RanchHud.MenuOpen = false; }
-                if (Ranch.RanchHud.Button(RanchHud.MenuSlot(6), "Stable all", buttonStyle)) { RanchHud.MenuOpen = false; StableAll(); }
-                if (RanchPasture.Home != null && Ranch.RanchHud.Button(RanchHud.MenuSlot(TurnOutRow), "Turn out all", buttonStyle)) { RanchHud.MenuOpen = false; TurnOutAll(); }
+                bool home = AtOwnRanch;          // only there (user, Dec 28, 2026, B1837)
+                if (home && Ranch.RanchHud.Button(RanchHud.MenuSlot(6), "Stable all", buttonStyle)) { RanchHud.MenuOpen = false; StableAll(); }
+                if (home && RanchPasture.Home != null && Ranch.RanchHud.Button(RanchHud.MenuSlot(TurnOutRow), "Turn out all", buttonStyle)) { RanchHud.MenuOpen = false; TurnOutAll(); }
                 // A newly tamed wild horse goes home to a stall from wherever you are, ridden or not (user, Dec 25, 2026,
                 // B1330: "you shouldn't have to ride home to put a newly-acquired wild horse in a stable - you could be very far away").
                 var newHorse = NewWildHorse();
@@ -1495,7 +1505,7 @@ namespace Ranch
                     GUI.color = Color.white;
                     return;
                 }
-                if (PcPlay.PcInput.On) { if (Ranch.RanchHud.Button(RanchHud.MenuSlot(3), "Settings", buttonStyle)) PcPlay.PcSettings.Open(); }
+                if (PcPlay.PcInput.On) { if (Ranch.RanchHud.Button(RanchHud.MenuSlot(3), "Settings", buttonStyle)) { PcPlay.PcSettings.Open(); OpenMenus.FromList(); } }
                 else if (Ranch.RanchHud.Button(RanchHud.MenuSlot(3), dragScene ? "Look: drag" : "Look: turn", buttonStyle))
                 {
                     dragScene = !dragScene;

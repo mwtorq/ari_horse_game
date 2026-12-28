@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -56,7 +57,6 @@ namespace People.EditorTools
             var group = new GameObject("Cast").transform;
             group.SetParent(parent, false);
             int placed = 0, total = 0, recoloured = 0, blocked = 0;
-            var seen = new Dictionary<string, int>();
             var listed = Spots();
             var extra = CitySpots(listed);
             extra.AddRange(CountrySpots(listed));
@@ -65,7 +65,11 @@ namespace People.EditorTools
             extra.AddRange(ClerkSpots());
             var all = new Spot[listed.Length + extra.Count];
             listed.CopyTo(all, 0); extra.CopyTo(all, listed.Length);
-            int spread = Spread(all);
+            var standing = StandingNow();
+            int spread = Spread(all, standing);
+            // Where each body already stands in each of its outfit colorings: "body|0" (its own clothes), "body|1", "body|2".
+            var worn = new Dictionary<string, List<Vector2>>();
+            foreach (var kv in standing) worn[kv.Key + "|0"] = new List<Vector2>(kv.Value);
             foreach (var s in all)
                 if (s.prefab != null && s.prefab.Contains("Construction_") && s.kind != "logger" && (s.place == null || !s.place.StartsWith("city")))
                     Debug.LogError($"[People] cast FAIL: a hard hat at {s.x:0}, {s.z:0} ({s.place}), outside the city and the logging camp");
@@ -92,12 +96,18 @@ namespace People.EditorTools
                 cap.radius = 0.26f;
                 var w = go.GetComponent<PersonWander>();
                 if (w != null) { w.radius = s.wander; w.lane = s.lane; if (s.kind != null) w.hours = s.kind == "clerk" ? s.hours : HoursFor(s.kind, pos); }
-                // Clothing variety (B643): the same background body turns up 4 to 10 times, so every second and third
-                // copy wears one of its other outfit colorings (Tools/people/make_outfit_variants.py).
+                // Clothing variety (B643): the same background body turns up 4 to 10 times, so each copy wears the one of
+                // its three outfit colorings (Tools/people/make_outfit_variants.py) whose nearest wearer is farthest away.
                 if (s.prefab.StartsWith("Background_"))
                 {
-                    seen.TryGetValue(s.prefab, out int k); seen[s.prefab] = k + 1;
-                    if (k % 3 != 0 && Outfit(go, "v" + (k % 3))) recoloured++;
+                    int k = 0; float far = -1f;
+                    for (int v = 0; v < 3; v++)
+                    {
+                        float near = Nearest(worn, s.prefab + "|" + v, new Vector2(s.x, s.z));
+                        if (near > far) { far = near; k = v; }
+                    }
+                    if (k != 0 && Outfit(go, "v" + k)) recoloured++; else k = 0;      // (a few bodies have only their own clothes)
+                    Note(worn, s.prefab + "|" + k, new Vector2(s.x, s.z));
                     // And each copy is a little taller or shorter, with lighter or darker hair
                     // (PersonTint), so two copies of one body don't read as twins (user: "duplicate people").
                     var rnd = new System.Random(Mathf.RoundToInt(s.x * 31f + s.z * 17f) ^ s.prefab.GetHashCode());
@@ -124,6 +134,7 @@ namespace People.EditorTools
                 }
                 placed++;
             }
+            ReportLookAlikes(40f);
             Debug.Log($"[People] world cast placed: {placed} of {total}, {recoloured} in another outfit coloring, {spread} background bodies swapped to spread look-alikes apart, {blocked} made-up spots left out (no open ground)");
             return placed;
         }
@@ -538,11 +549,59 @@ namespace People.EditorTools
             return list;
         }
 
+        /// <summary>The background people already in the scene, by body. The world builder stands six on the town square
+        /// before this cast comes, and handing bodies out without them put the same woman twice beside the fountain (B992).</summary>
+        static Dictionary<string, List<Vector2>> StandingNow()
+        {
+            var at = new Dictionary<string, List<Vector2>>();
+            foreach (var w in UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (w.name.StartsWith("Background_"))
+                    Note(at, w.name.Split(' ')[0], new Vector2(w.transform.position.x, w.transform.position.z));
+            Debug.Log($"[People] background people already standing: {at.Values.Sum(l => l.Count)}");
+            return at;
+        }
+
+        static void Note(Dictionary<string, List<Vector2>> at, string key, Vector2 p)
+        {
+            if (!at.TryGetValue(key, out var l)) at[key] = l = new List<Vector2>();
+            l.Add(p);
+        }
+
+        static float Nearest(Dictionary<string, List<Vector2>> at, string key, Vector2 p)
+        {
+            float d = float.MaxValue;
+            if (at.TryGetValue(key, out var l)) foreach (var q in l) d = Mathf.Min(d, (q - p).magnitude);
+            return d;
+        }
+
+        /// <summary>Logs every two people who wear the same body within sight of each other (B992), for the finished cast.</summary>
+        static void ReportLookAlikes(float sight)
+        {
+            var by = new Dictionary<string, List<Vector3>>();
+            foreach (var w in UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                string body = w.name.Split(' ')[0].Replace("Staff_", "Background_");
+                if (!body.StartsWith("Background_")) continue;
+                if (!by.TryGetValue(body, out var l)) by[body] = l = new List<Vector3>();
+                l.Add(w.transform.position);
+            }
+            int pairs = 0;
+            foreach (var kv in by)
+                for (int i = 0; i < kv.Value.Count; i++)
+                    for (int j = i + 1; j < kv.Value.Count; j++)
+                    {
+                        float d = Vector3.Distance(kv.Value[i], kv.Value[j]);
+                        if (d >= sight) continue;
+                        if (++pairs <= 20) Debug.LogWarning($"[People] look-alikes: two of {kv.Key} {d:0} m apart at {kv.Value[i]}");
+                    }
+            Debug.Log($"[People] look-alikes within {sight:0} m: {pairs} pairs");
+        }
+
         /// <summary>Background bodies are handed out again, within the same kind (women, men, children), so that
         /// copies of one body stand as far apart as the spots allow: each spot in turn takes the body whose nearest
         /// copy so far is farthest away (fewest uses on a tie). Named stand-ins keep their spot's name and role.
         /// Bodies tied to a job (Wood_Male_01) keep their spots. Returns how many spots changed body.</summary>
-        static int Spread(Spot[] spots)
+        static int Spread(Spot[] spots, Dictionary<string, List<Vector2>> standing)
         {
             string Kind(string p) => p.Contains("Wood_Male") ? null : p.Contains("_Child_") ? "child"
                 : p.Contains("Female") ? "woman" : p.Contains("Male") ? "man" : null;
@@ -557,7 +616,7 @@ namespace People.EditorTools
                 l.Add(p);
             }
             foreach (var l in bodies.Values) l.Sort(StringComparer.Ordinal);
-            var at = new Dictionary<string, List<Vector2>>();
+            var at = standing.ToDictionary(kv => kv.Key, kv => new List<Vector2>(kv.Value));
             int changed = 0;
             // Two passes: the first hands bodies out in spot order; the second re-hands each spot with every other
             // spot already known, which splits the pairs the first pass left (2 same-body pairs within 60 m, B652).

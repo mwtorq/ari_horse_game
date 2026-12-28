@@ -1033,7 +1033,7 @@ namespace World
             var secretR = new Rect(box.x, area.y, Mathf.Max(0f, wholeR.x - box.x - u * 0.4f), bar);
             // an invisible tap area, not a drawn button
             if (ev.type == EventType.MouseDown && secretR.Contains(ev.mousePosition)) { SecretTap(); ev.Use(); }
-            if (Ranch.RanchHud.Button(closeR, "Close", button)) Close();
+            if (Ranch.RanchHud.Button(closeR, "Close", button)) { Close(); Ranch.OpenMenus.BackToList(); }
             if (Ranch.RanchHud.Button(wholeR, whole ? "Nearby" : "Whole world", button))
             {
                 whole = !whole;
