@@ -695,6 +695,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 9:46 AM:** Mow, Turn out all and Stable all show in the three-dot menu only at your own ranch (B1837).
 - **Dec 28, 9:49 AM:** Mow shows only when you are on grass at your ranch (B1837).
 - **Dec 28, 9:46 AM:** the three-dot menu's buttons are grouped by purpose (B1838).
+- **Dec 28, 10:32 AM (B1842):** "Now I can't run straight at gem mine": on foot you run where the camera looks; if you face another way, you turn to it as you set off and the view stays still.
 
 ## 9. Horse care and needs
 
