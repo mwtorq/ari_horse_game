@@ -117,6 +117,8 @@ namespace Jobs
             public string then;
             /// <summary>A spot of its own in front of the workplace (out, side, in meters, as Place.At), in place of the ring of spots.</summary>
             public float? o, s;
+            /// <summary>The lesson ridden at the stop (JobLesson.Rides), or -1: its button only starts it (B1810).</summary>
+            public int ride = -1;
             /// <summary>Which way the actor faces, from the workplace's facing (degrees); NaN to face you.</summary>
             public float turn = float.NaN;
             public Step(string what, string tip = null) { this.what = what; this.tip = tip; }
@@ -192,12 +194,15 @@ namespace Jobs
                     new Step("Lead the tour to the Liberty Monument", Monument, "\"The Liberty Monument marks where the old post road entered the city. Riders changed horses here.\""),
                     new Step("Lead the tour to the City Museum", Museum, "\"The City Museum keeps the last horse-drawn streetcar that ran these streets, harness and all.\""),
                     new Step("Bring the tour back to the plaza", HorsePlaza, "\"And the Horse and Rider statue honors every horse that built this city. Thank you for riding along!\"") } },
-            new Job { id = "instructor", title = "Riding instructor's assistant", at = Equestrian, level = 5, pay = 70, xp = 7, riding = true, open = 9f, close = 18f, hours = 2f,
-                blurb = "Help riders train at the city barns: ride lead, set poles and show them how.",
-                // The beginners set off in the yard; the lesson is in the indoor arena, clear of its jumps (B1586).
-                steps = new[] { new Step("Lead the beginners at a walk") { act = "Lead them off", actor = "girl2", o = 10f, s = -3f }, new Step("Show a rider a trot circle") { act = "Ride the circle", o = 23f, s = -65f, indoors = true },
-                    new Step("Coach a nervous rider through a halt") { act = "Talk him through it", actor = "boy2", o = 38f, s = -48f, indoors = true },
-                    new Step("Lead the class over ground poles") { act = "Lead them over", o = 52f, s = -53f, indoors = true }, new Step("Show a balanced canter") { act = "Canter it", o = 8f, s = -63.5f, indoors = true } } },
+            new Job { id = "instructor", title = "Riding instructor's assistant", at = Equestrian, level = 5, pay = 70, xp = 7, riding = true, open = 9f, close = 18f, hours = 3f,
+                blurb = "Help a rider train at the city barns: ride each exercise with her, then see her do it.",
+                // Each task is a ride that you and your student Lily both do (JobLesson, B1810): from the yard to the indoor
+                // arena, then in its ring, clear of the jumps (B1586). The spots are where the rides begin.
+                steps = new[] { new Step("Lead Lily to the arena at a walk") { act = "Lead Lily", ride = 0, o = 12.5f, s = -3f },
+                    new Step("Show Lily a trot circle") { act = "Start the circle", ride = 1, o = 15f, s = -48f, indoors = true },
+                    new Step("Teach Lily to halt") { act = "Start the halt", ride = 2, o = 34f, s = -47f, indoors = true },
+                    new Step("Lead Lily over the ground poles") { act = "Lead Lily over", ride = 3, o = 53f, s = -56f, indoors = true },
+                    new Step("Show Lily a balanced canter") { act = "Start the canter", ride = 4, o = 15f, s = -67.6f, indoors = true } } },
             new Job { id = "vetassist", title = "Vet assistant", at = VetClinic, level = 6, pay = 80, xp = 8, open = 9f, close = 17f, hours = 2f,
                 blurb = "Vera, the city vet, teaches you to care for sick horses and pets. You are paid for every treatment.",
                 // The patients you see outside the clinic: the mare at the rail and the pony past the planters (JobHorses
@@ -254,8 +259,8 @@ namespace Jobs
             { "ranger", new[] { "All quiet by the pond.", "\"I can't find my mommy.\"  She takes hold of your stirrup and walks along with you.",
                 "\"Mommy!\"  Reunited. Her mother thanks you twice.", "\"Sorry, ranger!\"  The cyclist slows right down and waves.",
                 "The picnickers offer you a sandwich. All safe.", "You drag the branch into the trees. Bridle path clear.", "Dale: \"Quiet day. Just how we like it.\"" } },
-            { "instructor", new[] { "The beginners follow in a neat line.", "\"Oh, I get it now!\"", "A clean halt. The rider grins.",
-                "Over the poles, every one.", "\"Can I try that next week?\"" } },
+            { "instructor", new[] { "Lily: \"We made it, and I kept him right behind you!\"", "Lily: \"Oh, I get it now! Look where you want to go.\"", "A clean halt, and he stands. Lily grins.",
+                "Lily: \"Over every pole, and he never touched one!\"", "Lily: \"I cantered the whole way around! Can we do it again next week?\"" } },
             { "police", new[] { "A tourist asks for a photo with your horse.", "Traffic flows again at the bridge.", "The Lantern District is calm.",
                 "A lost wallet turned in.", "All clear by the theater.", "Bank doors checked. All secure.", "Rivera: \"Good patrol, officer.\"" } },
         };
@@ -391,12 +396,13 @@ namespace Jobs
 
         // ------------------------------------------------------------------ a shift
 
-        class Stop { public string what, tip, act, actor, then; public float turn = float.NaN; public Vector3 pos; public bool ground, indoors; public JobActor who; }
+        class Stop { public string what, tip, act, actor, then; public float turn = float.NaN; public Vector3 pos; public bool ground, indoors; public JobActor who; public int ride = -1; }
 
         Job shift;
         readonly List<Stop> stops = new List<Stop>();
         int next;
         float endsAt;           // in game hours from day 0 (day * 24 + hour)
+        JobLesson lesson;       // the riding instructor's assistant: the ride you and your student do (B1810)
         Stop ready;             // the stop whose button is showing (you are at it), or null
         JobActor follower;      // the lost child walking with you to her mother
         float bonus;            // the pony bonus, fixed when the shift starts
@@ -494,7 +500,7 @@ namespace Jobs
                 if (st.place != null) pos = st.place.Value.name == Park.name ? st.place.Value.At(0f, 0f) : st.place.Value.At(8f, 0f);
                 else if (st.o != null) pos = j.at.At(st.o.Value, st.s ?? 0f);
                 else { var s = ring[spot++ % ring.Length]; pos = j.at.At(s.o * j.spread, s.s * j.spread); }
-                stops.Add(new Stop { what = st.what, tip = st.tip, pos = pos, act = st.act, actor = st.actor, then = st.then, turn = st.turn, indoors = st.indoors });
+                stops.Add(new Stop { what = st.what, tip = st.tip, pos = pos, act = st.act, actor = st.actor, then = st.then, turn = st.turn, indoors = st.indoors, ride = st.ride });
             }
             shift = j;
             ready = null;
@@ -503,6 +509,14 @@ namespace Jobs
             if (cast != null) cast.HideAll();
             Stage(0);
             if (j.id == "tour") JobTourists.Start(player != null ? player.transform : transform, Day * 31 + Shifts(j));    // tourists ride along (B1413)
+            if (lesson != null) lesson.Stop();
+            lesson = null;
+            if (j.id == "instructor")
+            {
+                lesson = new JobLesson(player != null ? player.transform : transform);
+                var poles = cast != null ? cast.Get("poles") : null;
+                if (poles != null) poles.Show(new Vector3(JobLesson.Poles.x, 0f, JobLesson.Poles.y), JobLesson.PolesYaw);
+            }
             bonus = PonyBonus(j);
             // Time for the round: the job's hours, or more when its stops are far apart. A long
             // pony-ride loop can take more than the job's two (B748 review): allow the route at an easy canter
@@ -556,6 +570,8 @@ namespace Jobs
             var cast = JobActors.Find();
             if (cast != null) cast.HideAll();
             JobTourists.Stop();
+            if (lesson != null) lesson.Stop();
+            lesson = null;
             string unit = j.id == "vetassist" ? "treatments done" : j.id == "ponyrides" ? "rides given" : j.id == "delivery" ? "stops made" : "stops done";
             Say($"{why} {done} of {total} {unit}.  {note}{promoted}", promoted.Length > 0 ? 7.5f : 6f);
         }
@@ -739,7 +755,14 @@ namespace Jobs
 
             if (shift != null)
             {
-                if (next < stops.Count)
+                if (lesson != null)
+                {
+                    bool both = lesson.Tick(player.Riding ? player.Mount : null, out string say);
+                    if (say != null) Say(say, 4f);
+                    if (both) { if (Complete()) return; }
+                    else if (lesson.On && !player.Riding && Time.time > saidUntil) Say("Get back on your horse to go on with the lesson.", 2f);
+                }
+                if (next < stops.Count && (lesson == null || !lesson.On))
                 {
                     var s = stops[next];
                     // A moving stop (the cyclist): the marker and the reach go with him.
@@ -757,7 +780,8 @@ namespace Jobs
                     // The lost child can't keep up with a canter: wait for her.
                     if (follower != null && follower.Behind > 30f && Time.time > saidUntil) Say("Slow down, she can't keep up!", 2.5f);
                 }
-                if (shift != null && Now >= endsAt) { EndShift("The shift is over."); return; }
+                // A lesson under way is ridden to its end.
+                if (shift != null && Now >= endsAt && (lesson == null || !lesson.On)) { EndShift("The shift is over."); return; }
                 // Riding far off ends the shift (more than about a mile from the workplace).
                 if (shift != null)
                 {
@@ -915,7 +939,12 @@ namespace Jobs
                 var s = stops[next];
                 Vector3 d = s.pos - (player != null ? player.transform.position : transform.position); d.y = 0f;
                 line2 = $"{s.what}: {Distance(d.magnitude)} {Compass(d)}";
-                DrawMarker(s);
+                if (lesson != null && lesson.On)
+                {
+                    line2 = lesson.Line2;
+                    DrawMarker(new Stop { pos = lesson.Coin, indoors = true });
+                }
+                else DrawMarker(s);
             }
             RanchHud.Label(new Rect(r.x + 6f, r.y, r.width - 12f, r.height * 0.5f), line1, label);
             RanchHud.Label(new Rect(r.x + 6f, r.y + r.height * 0.45f, r.width - 12f, r.height * 0.55f), line2, label);
@@ -926,7 +955,11 @@ namespace Jobs
             if (ready != null && next < stops.Count && stops[next] == ready)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.95f);
-                if (RanchHud.Button(OfferRect(), ready.act, button)) Complete();
+                if (RanchHud.Button(OfferRect(), ready.act, button))
+                {
+                    if (ready.ride < 0 || lesson == null) Complete();
+                    else { if (lesson.Begin(ready.ride, out string say)) ready = null; Say(say, 5f); }
+                }
                 GUI.color = Color.white;
             }
         }

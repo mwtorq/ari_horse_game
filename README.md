@@ -1461,7 +1461,7 @@ Use those only for testing a branch.
   - **stadium shop steward** selling sports gear (55),
   - **park ranger** riding Central Park (60),
   - **tour guide** on horseback with a guide line about each building (75),
-  - **riding instructor's assistant** (70),
+  - **riding instructor's assistant**, training a rider named Lily at the Equestrian Center (70),
   - **farrier** at Finn's Farrier, shoeing a Clydesdale at the rail: pick up the hoof, pull the old shoe, trim and rasp, shape the new shoe at the anvil, nail it on and walk him out (65),
   - **vet assistant** with Vera at the vet clinic, paid per treatment (80),
   - and **mounted police officer** (120, level 10).
@@ -1484,8 +1484,12 @@ Use those only for testing a branch.
   - At the stadium you open the stall, sell to the fans at its counters and restock the shelves.
   - The stable hand mucks out at the wheelbarrow, forks hay at the bales, fills the trough and brushes and warms up the two tied horses.
   - Vera's patients are a mare at the rail, a pony with a cut leg past the planters and a barn kitten by the basket.
-  - A child waits at every pony ride stop, a customer waits at every lunch door, and riding pupils wait for the instructor.
-  - On a tour, two tourists on horseback ride behind you from stop to stop, trotting to catch up while you talk.
+  - A child waits at every pony ride stop, and a customer waits at every lunch door.
+  - As the riding instructor's assistant you and your student Lily both ride every exercise, and it is done only when both of you have.
+    - Lily rides close behind you on the walk to the indoor arena and over the striped ground poles.
+    - You show her the trot circle, the halt and the canter around the arena first, following the gold coin at the asked gait, and then she rides it herself while you watch.
+    - The screen shows whose turn it is and how far along the ride is, and a wrong gait doesn't count until you pick up the right one.
+  - On a tour, two tourists on horseback ride in your tracks from stop to stop and keep up with you at any pace, from a walk to a gallop.
   - A shift's time grows with its route, so even the long pony-ride and tour loops can be finished at an easy canter, and a shift cut short by closing the game pays for the stops already done.
   - Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done.
   - Pay rises 5% every 3 shifts at the same job, up to 50%.

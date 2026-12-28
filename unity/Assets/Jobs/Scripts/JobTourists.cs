@@ -7,15 +7,14 @@ namespace Jobs
     /// The tour guide's tourists (B1413: every job shows the people it names): two riders who follow you round the
     /// city on a tour shift. They borrow free horses from the travelers' small pool (Travelers.TravelerRoads.pool,
     /// as the city riders do, CityLife), so they cost no memory of their own, and give them back when the shift ends.
-    /// The first rides to a spot behind you, the second rides behind the first (TravelerHorse.follow). They trot to
-    /// catch up and walk when close; left far behind out of sight, they catch up unseen. When no pool horse is free
+    /// They ride in your tracks one behind the other (TrackRider), as fast as you do: a walk, a trot, a canter or a flat-out
+    /// gallop (B1811). Left far behind out of sight, they catch up unseen. When no pool horse is free
     /// the tour still runs, with fewer tourists.
     /// </summary>
     public static class JobTourists
     {
         public const int Want = 2;
-        static readonly List<Travelers.TravelerHorse> riding = new List<Travelers.TravelerHorse>();
-        static float tendAt;
+        static readonly List<TrackRider> riding = new List<TrackRider>();
 
         public static int Count => riding.Count;
 
@@ -40,56 +39,48 @@ namespace Jobs
                     var t = Travelers.Traveler.Make(rng, h);
                     h.gameObject.SetActive(true);
                     h.Begin(path, rng.Next(64), rng.Next(2) == 0);
-                    h.pace = 1;
+                    h.racing = true;                       // ridden by TrackRider, at any gait
+                    h.racePace = 0f;
                     h.Seat(t.girl);
                     t.Dress();
                     try { h.Pack(false, false, Color.black, Color.black); } catch (System.Exception) { }     // tourists carry no packs
                     if (t.horse == null) t.horse = h;
-                    if (riding.Count > 0) { h.follow = riding[0]; h.followBack = 4f; h.followSide = -1.2f; }
-                    riding.Add(h);
+                    riding.Add(new TrackRider(h, 6f + 4.5f * riding.Count));
                 }
                 catch (System.Exception e) { Debug.LogWarning("[Jobs] tourist skipped: " + e.Message); if (h != null) h.gameObject.SetActive(false); }
             }
             Debug.Log($"[Jobs] tour: {riding.Count} tourists ride along");
         }
 
-        /// <summary>Keeps the lead tourist behind the player (called every frame on a tour shift).</summary>
+        /// <summary>Keeps the tourists behind the player, at the player's own pace up to a gallop (called every frame on a tour shift).</summary>
         public static void Tend(Transform player)
         {
-            if (riding.Count == 0 || player == null || Time.time < tendAt) return;
-            tendAt = Time.time + 0.4f;
-            for (int i = riding.Count - 1; i >= 0; i--) if (riding[i] == null || !riding[i].gameObject.activeSelf) riding.RemoveAt(i);
-            if (riding.Count == 0) return;
-            var lead = riding[0];
+            if (riding.Count == 0 || player == null) return;
+            for (int i = riding.Count - 1; i >= 0; i--) if (riding[i].horse == null || !riding[i].horse.gameObject.activeSelf) riding.RemoveAt(i);
             var back = Flat(-player.forward).normalized;
             if (back.sqrMagnitude < 0.5f) back = Vector3.back;
-            Vector3 spot = player.position + back * 6f;
-            float d = Flat(lead.transform.position - player.position).magnitude;
-            // Far behind and out of sight (you cantered off): catch up unseen, on the road behind you.
-            if (d > 90f && !Seen(lead.transform.position) && !Seen(spot))
+            for (int i = 0; i < riding.Count; i++)
             {
-                for (int i = 0; i < riding.Count; i++)
+                var r = riding[i];
+                Vector3 spot = player.position + back * (7f + 5f * i);
+                // Left far behind and out of sight (a jump across the city by the map): it catches up unseen, on the road behind you.
+                if (Flat(r.horse.transform.position - player.position).magnitude > 70f && !Seen(r.horse.transform.position) && !Seen(spot))
                 {
-                    var p = spot + back * (4f + 5f * i);
-                    p.y = Travelers.TravelerHorse.Ground(p, player.position.y);
-                    riding[i].transform.position = p;
+                    r.horse.Stand(new Vector3(spot.x, player.position.y, spot.z), -back);
+                    r.Clear();
                 }
-                return;
+                r.Tick(player.position);
             }
-            lead.hold = d < 7f;
-            lead.pace = d > 18f ? 2 : 1;
-            lead.RideTo(spot);
-            lead.hold = d < 7f;
         }
 
         /// <summary>Gives the horses back to the pool.</summary>
         public static void Stop()
         {
-            foreach (var h in riding)
+            foreach (var r in riding)
             {
+                var h = r.horse;
                 if (h == null) continue;
-                h.hold = false;
-                h.follow = null;
+                h.racing = false;
                 h.Unseat();
                 h.gameObject.SetActive(false);
             }
