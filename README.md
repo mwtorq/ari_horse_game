@@ -669,7 +669,7 @@ Each sport has a venue out in the countryside, with a host:
   - City walkers hold their coffee in front of them with their fingers around the cup, and carry bags and briefcases by the handles.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
-- the small towns, villages and homesteads have people out front, every shop has its keeper behind the counter (Gull Harbor, Eastfield, Juniper Junction, Fernhill and the city shops too),
+- the small towns, villages and homesteads have people out front, every shop has its keeper right behind the counter, facing the door (Gull Harbor, Eastfield, Juniper Junction, Fernhill and the city shops too),
 - the fairground has visitors at its tents and in front of the grandstand, facing the ring, and the logging camp has loggers, men in work and everyday clothes, all standing on open ground rather than on a roof or a woodpile, the big city has workers at every landmark and walkers on its sidewalks, busiest at the rush hours with a few still out late in the evening, nearly fifty different bodies are shared out so copies of one almost never stand within sight of each other and differ in height and hair shade,
 - and every named person has their own face, hair, build, hat and shirt (Gary, Juan and Mary no longer share one striped shirt),
 - and nobody stands or sways in step with the person next to them.

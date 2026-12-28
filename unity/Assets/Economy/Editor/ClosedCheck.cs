@@ -112,10 +112,15 @@ namespace Economy.EditorTools
 
             // Its keeper stands behind the counter: the Shop button must reach that far (B1830).
             string owner = name.Split('\'')[0];
+            // The nearest person of that name counts, however far: a 30 m limit let eight keepers standing 33 to 45 m off slip by.
+            People.PersonInfo keeper = null; float off = float.MaxValue;
             foreach (var who in UnityEngine.Object.FindObjectsByType<People.PersonInfo>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (who.displayName == owner && (who.transform.position - door.position).sqrMagnitude < 30f * 30f
-                    && World.ShopRoom.Away(door, room, who.transform.position) >= World.ShopRoom.AtDoor * World.ShopRoom.AtDoor)
-                    Fail($"{name} has no Shop button at its counter, {(who.transform.position - door.position).magnitude:F1} m from the door");
+            {
+                float d = (who.transform.position - door.position).sqrMagnitude;
+                if (who.displayName == owner && d < off) { keeper = who; off = d; }
+            }
+            if (keeper != null && World.ShopRoom.Away(door, room, keeper.transform.position) >= World.ShopRoom.AtDoor * World.ShopRoom.AtDoor)
+                Fail($"{name} has no Shop button at its counter, {Mathf.Sqrt(off):F1} m from the door");
 
             ShopHours.CheckHour = NightHour;
             if (!Turned(doors, walker, door, from, to, name)) Fail($"{name} can be entered at night");
