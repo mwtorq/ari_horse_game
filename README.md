@@ -1358,7 +1358,8 @@ Use those only for testing a branch.
 - **Horses are solid on foot (B1864):** you stop at a horse's side, chest, neck and head and slide along it.
   - Walking into a horse never pushes it, tips it back or lifts its hooves.
 - **Gates are solid (B1868):** the stall gates and the paddock gate stop you and your horses while they are shut, swinging and open.
-  - A gate swings away from whoever comes up to it, and waits while a person, horse or pet is in its way.
+  - A gate swings away from whoever comes up to it, and waits while a person or horse is in its way.
+  - It also stops for a pet in its way, for up to a second and a half.
   - A stall gate opens early for a horse walking to or from its stall and folds back flat against the boards, and the horse waits for it.
 - **Lead a horse on foot:** it walks behind you and trots to keep up.
   - Let go in a stall to stall it, or turn it out to graze.

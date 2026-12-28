@@ -595,6 +595,7 @@ namespace Ranch.EditorTools
                 var gateBox = AddRailCollider(gate, 3.6f, 1.4f);
                 var swing = gate.gameObject.AddComponent<Ranch.RanchGate>();
                 swing.midpoint = gate.TransformPoint(gateBox.center);
+                gateBox.center += new Vector3(0f, 0f, 0.1f);      // the rails hang 12 cm to one side of the post (build_env.py)
                 return;
             }
             string model = f.kind == "picket" ? "FencePicket" : "FenceBoard";

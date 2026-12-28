@@ -31,6 +31,8 @@ namespace Ranch
         bool open, seen;
         float amount, way = 1f, reach;                    // way: 1 swings to the openAngle side, -1 to the other
         Vector3 playerWas;
+        float petWait;
+        const float PetPatience = 1.5f;                   // a pet that stays in the way is passed over in the end, or you would be shut in
 
         void OnEnable() { all.Add(this); }
         void OnDisable() { all.Remove(this); }
@@ -98,7 +100,10 @@ namespace Ranch
             if (next == amount) return;
             // Someone is in the way of the leaf: it waits for them.
             float ahead = Mathf.Clamp01(next + Mathf.Sign(next - amount) * 0.03f);
-            if (InTheWay(Eased(ahead) * Swing())) return;
+            float to = Eased(ahead) * Swing();
+            if (InTheWay(to)) return;
+            if (!PetInTheWay(to)) petWait = 0f;
+            else if ((petWait += Time.deltaTime) < PetPatience) return;
             amount = next;
             Pose(Eased(amount) * Swing(), out Vector3 p, out Quaternion r);
             transform.localPosition = p;
@@ -180,6 +185,21 @@ namespace Ranch
                     if (h == null || !h.isActiveAndEnabled || Level(h.transform.position - bottom).sqrMagnitude > 25f) continue;
                     for (int k = 1; k <= 5; k++) if (h.WayOut(bottom + run * (k / 5f), 0.03f) != Vector3.zero) return true;
                 }
+            return false;
+        }
+
+        /// <summary>The same for a pet, which has no collider.</summary>
+        bool PetInTheWay(float angle)
+        {
+            if (Pets.PetActor.Out.Count == 0 || leaf == null) return false;
+            Around(angle, 0f, out Vector3 bottom, out Vector3 run);
+            float length = run.magnitude;
+            int parts = Mathf.Max(1, Mathf.CeilToInt(length / 0.15f));
+            foreach (var pet in Pets.PetActor.Out)
+            {
+                if (pet == null || Level(pet.transform.position - bottom).magnitude > length + 1f) continue;
+                for (int k = 1; k <= parts; k++) if (pet.Covers(bottom + run * (k / (float)parts), 0.05f)) return true;
+            }
             return false;
         }
 

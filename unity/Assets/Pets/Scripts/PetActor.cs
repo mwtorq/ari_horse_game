@@ -128,6 +128,22 @@ namespace Pets
         public float Height => motion != null && motion.Moves != null ? motion.Moves.height : 0.4f;
 
         void Awake() { PetMaker.Born(); }
+
+        /// <summary>Every pet that is out: they have no colliders, so what moves near them looks here (a gate, B1868).</summary>
+        public static readonly List<PetActor> Out = new List<PetActor>();
+        void OnEnable() { Out.Add(this); }
+        void OnDisable() { Out.Remove(this); }
+
+        /// <summary>Whether this spot, seen from above, is in its body.</summary>
+        public bool Covers(Vector3 spot, float spare)
+        {
+            Vector3 d = spot - transform.position, ahead = transform.forward;
+            if (Mathf.Abs(d.y) > 1.5f) return false;
+            d.y = ahead.y = 0f;
+            float half = Length * 0.5f, thick = half * 0.35f + spare;
+            float along = Mathf.Clamp(Vector3.Dot(d, ahead.normalized), -half, half);
+            return (d - ahead.normalized * along).sqrMagnitude < thick * thick;
+        }
         void OnDestroy() { PetMaker.Gone(); }
 
         /// <summary>Walks these points in order, then calls back. A pet that is lying down gets up first.</summary>
