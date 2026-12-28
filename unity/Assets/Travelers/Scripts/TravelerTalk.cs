@@ -128,7 +128,6 @@ namespace Travelers
         // Delivery hand-in.
         Transform recipient;
         string recipientName = "";
-        string thanks = "";
         Transform thanksAt;
         float thanksUntil;
 

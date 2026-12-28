@@ -62,8 +62,8 @@ def material_colors(unity_root):
             try:
                 from PIL import Image
                 im = Image.open(path).convert("RGB").resize((16, 16))
-                px = list(im.getdata())
-                mean = [sum(p[k] for p in px) / len(px) / 255.0 for k in range(3)]
+                px = im.tobytes()
+                mean = [sum(px[k::3]) / (len(px) // 3) / 255.0 for k in range(3)]
                 tint = [t * m for t, m in zip(tint, mean)]
             except Exception:
                 pass

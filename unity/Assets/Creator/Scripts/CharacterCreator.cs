@@ -25,7 +25,8 @@ namespace Creator
         string playerName = "", horseName = "", farmName = "";
 
         PlayerLook look;
-        Camera camera, mainCam;      // the creator's own camera; the game camera is off while it shows
+        new Camera camera;           // the creator's own camera; the game camera is off while it shows
+        Camera mainCam;
         bool mainWas;
         CreatorStage stageSet;
         float orbitYaw, orbitPitch = 8f;

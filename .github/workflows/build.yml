@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             unity/Assets
@@ -115,7 +115,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             unity/Assets
@@ -160,7 +160,7 @@ jobs:
     permissions:
       contents: write   # one commit to ongoing with the folded docs
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ongoing
           fetch-depth: 1
@@ -359,7 +359,7 @@ jobs:
       contents: write   # only for the ci-screenshots branch below
       actions: write    # only to drop older Library caches
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check Unity secrets
         env:
@@ -395,6 +395,10 @@ jobs:
       - name: Put back Unity's import settings
         continue-on-error: true
         run: sudo python3 -I unity/Tools/ci/keep_metas.py restore
+
+      # With no saved Library the builder warns on every run's page; an empty folder is the same cold start without it (B1851).
+      - name: Make sure there is a Unity Library folder
+        run: "[ -d unity/Library ] || mkdir unity/Library"
 
       # The editor holds every still it renders; a full set of 440 plus the HUD checks at eight device sizes
       # passed the runner's 16 GB and the kernel killed Unity (exit 137). A bigger swap file lets it finish.
@@ -444,11 +448,11 @@ jobs:
 
       - name: Upload ranch screenshot
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ranch-screenshot
           path: build/screenshots/
-          if-no-files-found: warn
+          if-no-files-found: ignore   # a build that stopped early, or was asked for no stills, has none
           retention-days: 14
 
       # Artifact downloads need a signed-in browser and a storage host that changes per run. Keeping the latest
@@ -495,7 +499,7 @@ jobs:
           tar -C build/iOS -cf - "$BUILD_NAME" | { if command -v pigz >/dev/null; then pigz -6; else gzip; fi; } > xcode-project.tgz
           ls -la xcode-project.tgz
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: needs.plan.outputs.ipa == 'true'
         with:
           name: xcode-project
@@ -544,7 +548,7 @@ jobs:
       - name: Upload Unity Library
         if: github.ref == 'refs/heads/ongoing'
         continue-on-error: true
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: unity-library
           path: unity-library.tar.zst
@@ -613,7 +617,7 @@ jobs:
           sudo xcode-select -s "$XCODE_APP"
           xcodebuild -version
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: xcode-project
 
@@ -665,7 +669,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           echo "IPA=dist/$IPA" >> "$GITHUB_ENV"
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: unity-sidestore-ipa
           path: ${{ env.IPA }}
@@ -731,7 +735,7 @@ jobs:
           } > release-notes.md
           cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: release-notes
           path: release-notes.md
@@ -840,7 +844,7 @@ jobs:
           echo "Signed for $(plutil -extract ProvisionedDevices raw "$RUNNER_TEMP/profile.plist") registered device(s)." | tee -a "$GITHUB_STEP_SUMMARY"
           echo "SIGNED_IPA=$SIGNED" >> "$GITHUB_ENV"
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         if: steps.firebase_sign.outcome == 'success'
         continue-on-error: true
         with:
@@ -918,7 +922,7 @@ jobs:
       contents: write   # only for the download prerelease below
       actions: write    # only to drop older Library caches
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check Unity secrets
         env:
@@ -985,6 +989,10 @@ jobs:
       - name: Put back Unity's import settings
         continue-on-error: true
         run: sudo python3 -I unity/Tools/ci/keep_metas.py restore
+
+      # With no saved Library the builder warns on every run's page; an empty folder is the same cold start without it (B1851).
+      - name: Make sure there is a Unity Library folder
+        run: "[ -d unity/Library ] || mkdir unity/Library"
 
       # The Gradle step at the end of the APK build ran out of memory with only the runner's 3 GB swap (exit 137 in main
       # run 51698597931, warm cache, container at its 13 GB cap). The same 16 GB swap file as the iOS export lets it finish (B1128).
@@ -1127,7 +1135,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           echo "APK=$APK" >> "$GITHUB_ENV"
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: unity-android-apk
           path: ${{ env.APK }}
@@ -1172,7 +1180,7 @@ jobs:
     permissions:
       contents: write   # only for the download prerelease below
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check Unity secrets
         env:
@@ -1206,6 +1214,10 @@ jobs:
       - name: Put back Unity's import settings
         continue-on-error: true
         run: sudo python3 -I unity/Tools/ci/keep_metas.py restore
+
+      # With no saved Library the builder warns on every run's page; an empty folder is the same cold start without it (B1851).
+      - name: Make sure there is a Unity Library folder
+        run: "[ -d unity/Library ] || mkdir unity/Library"
 
       - name: Add swap space for the Unity editor
         run: |
@@ -1273,7 +1285,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           echo "ZIP=$ZIP" >> "$GITHUB_ENV"
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: unity-windows
           path: ${{ env.ZIP }}

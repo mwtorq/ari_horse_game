@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 20
     steps:
       # Only the two files that the cache key is made from, at the commit the ongoing build used.
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           sparse-checkout: |
@@ -38,7 +38,7 @@ jobs:
       - name: Download the Library from the ongoing build
         id: get
         continue-on-error: true
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: unity-library
           run-id: ${{ github.event.workflow_run.id }}
