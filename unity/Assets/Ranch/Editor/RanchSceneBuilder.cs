@@ -519,6 +519,7 @@ namespace Ranch.EditorTools
                     swing.swingsPerSecond = 1.2f;
                     swing.anyHorse = true;
                     swing.midpoint = hinge.transform.TransformPoint(new Vector3(0f, 0f, 0.72f));
+                    AddGateLeaf(hinge);
                 }
             }
             foreach (float along in home ? new[] { -5.2f, 0f, 5.2f } : new[] { 0f })
@@ -564,6 +565,14 @@ namespace Ranch.EditorTools
             cap.radius = radius;
             cap.height = 5f;
             cap.center = new Vector3(0f, 2.5f, 0f);
+        }
+
+        /// <summary>A stall gate's leaf is solid (B1868): StallGate.fbx, 0.08 to 1.36 m from its hinge (build_env.py).</summary>
+        static void AddGateLeaf(GameObject hinge)
+        {
+            var box = hinge.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, 0.85f, 0.72f);
+            box.size = new Vector3(0.1f, 1.18f, 1.28f);
         }
 
         /// <summary>Fence models run along Blender +X from their origin, which is Unity local -X.</summary>

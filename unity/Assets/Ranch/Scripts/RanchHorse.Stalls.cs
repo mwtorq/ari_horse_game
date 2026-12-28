@@ -54,6 +54,23 @@ namespace Ranch
             Backing = false;
         }
 
+        /// <summary>Whether the walk it is on goes past this spot within the next so many meters.</summary>
+        public bool WayGoesBy(Vector3 spot, float within)
+        {
+            if (route == null || routePhase != 0) return false;
+            Vector3 last = transform.position;
+            float gone = 0f;
+            for (int i = routeAt; i < route.Length && gone <= within; i++)
+            {
+                Vector3 step = route[i] - last, off = route[i] - spot;
+                step.y = off.y = 0f;
+                gone += step.magnitude;
+                last = route[i];
+                if (off.sqrMagnitude < 0.2f) return true;
+            }
+            return false;
+        }
+
         // The middle of the way in front of a stall, in the stall's measures: the barn's aisle, or a wing's narrower walk.
         static float Lane(RanchStall st) => st.wing != null ? 0.95f : 0f;
 
