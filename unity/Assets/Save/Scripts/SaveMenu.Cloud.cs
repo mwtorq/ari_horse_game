@@ -255,7 +255,7 @@ namespace Saves
         {
             if (!Net.Busy) { Show(Screen.Cloud); return; }          // it ran out, or was accepted
             float y = Say(r, "Use a code", Net.Code == null ? "Asking for a code…"
-                : "On a device that is already signed in, open Menu, Profiles, Cloud, Add a device, and type this code. Capital letters count.");
+                : "On a device that is already signed in, open Menu, Profiles, Cloud, Add a device, and type this code. Capital letters count. A new code comes every two minutes.");
             if (Net.Code != null)
             {
                 Ranch.RanchHud.Label(new Rect(r.x, y, r.width, RowHeight() * 1.6f), Net.Code, title);

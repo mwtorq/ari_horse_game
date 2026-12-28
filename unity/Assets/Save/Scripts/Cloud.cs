@@ -223,9 +223,15 @@ namespace Saves
             var stop = waiting.Token;
             Run("Waiting for the other device", async () =>
             {
-                Code = await box.AskCode(Device);
-                try { await box.WaitForCode(stop); }
-                catch (Exception) when (stop.IsCancellationRequested) { throw new OperationCanceledException(); }
+                // Unity's codes last two minutes, which is short for finding the page on the other device, so a new
+                // one takes its place, up to ten minutes in all.
+                for (int left = 4; ; left--)
+                {
+                    Code = await box.AskCode(Device);
+                    try { await box.WaitForCode(stop); break; }
+                    catch (Exception) when (stop.IsCancellationRequested) { throw new OperationCanceledException(); }
+                    catch (Exception e) when (left > 0 && !UnityCloudBox.Offline(e)) { }
+                }
                 Remember();
                 await Match();
             }, after);
