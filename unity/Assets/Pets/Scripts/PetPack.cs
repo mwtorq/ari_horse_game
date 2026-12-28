@@ -447,6 +447,7 @@ namespace Pets
             at.y = g;
             if (RanchWater.SurfaceDepth(at) > m.pet.Height * 0.4f) return false;
             float r = Mathf.Max(0.18f, half * 0.7f);
+            if (player.InHorse(at, r)) return false;        // its physics body is only a post at its middle
             int n = Physics.OverlapCapsuleNonAlloc(at + Vector3.up * (r + 0.15f), at + Vector3.up * Mathf.Max(r + 0.15f, 0.95f), r, near, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++) if (!(near[i] is TerrainCollider) && !Mine(near[i])) return false;
             return true;

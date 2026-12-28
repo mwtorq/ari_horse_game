@@ -7,6 +7,15 @@ namespace Ranch
     {
         const float GiveWay = 1.2f;       // m/s: how fast a horse that turns or steps into you moves you aside
 
+        /// <summary>Would a body of this radius at this spot stand in a horse's trunk, neck or head?</summary>
+        public bool InHorse(Vector3 at, float radius)
+        {
+            if (horses == null) return false;
+            foreach (var h in horses)
+                if (h != null && h != mount && h.isActiveAndEnabled && (h.transform.position - at).sqrMagnitude < 16f && h.WayOut(at, radius) != Vector3.zero) return true;
+            return false;
+        }
+
         /// <summary>Takes back the part of this frame's step that went into a horse. before is where the step began.</summary>
         void KeepOutOfHorses(Vector3 before, float dt)
         {
