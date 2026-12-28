@@ -127,6 +127,7 @@ namespace World
         public static float DepthAt(Vector3 worldPos)
         {
             if (InMerCity(worldPos)) return 0f;
+            if (WorldPool.At(worldPos, out _, out float pool) != null) return pool;          // a swimming pool (B1809)
             float g = GroundAt(worldPos);
             return Mathf.Max(0f, Mathf.Max(SeaLevel, RiverSurface(worldPos, g)) - g);
         }
@@ -134,6 +135,7 @@ namespace World
         /// <summary>Height of the water surface at a point: the river's where it runs, the sea level elsewhere.</summary>
         public static float SurfaceAt(Vector3 worldPos)
         {
+            if (WorldPool.At(worldPos, out float top, out _) != null) return top;
             return Mathf.Max(SeaLevel, RiverSurface(worldPos, float.MaxValue));
         }
 

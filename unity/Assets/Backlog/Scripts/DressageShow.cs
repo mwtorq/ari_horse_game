@@ -250,14 +250,9 @@ namespace Backlog
         void Begin()
         {
             RanchHorse ridden = player != null ? player.Mount : null;
-            if (ridden != null && (Flat - A).magnitude > 4f)
-            {
-                Vector3 spot = new Vector3(A.x, ridden.transform.position.y, A.y + 1.5f);
-                if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
-                ridden.PlaceAt(spot + Vector3.up * 0.1f, 0f);      // at A, facing up the center line to C
-                player.FaceArrival(0f);
-            }
+            if (ridden != null && (Flat - A).magnitude > 4f) PlaceAtA(ridden);
             running = true;
+            ShowQuit.Reset();
             goAt = Time.time + 3f;          // the test begins three seconds after Start
             if (ridden != null) ridden.holdUntil = goAt;   // standing at A until then (B1213)
             step = 0;
@@ -266,6 +261,26 @@ namespace Backlog
             bool on = Dressage.Instance != null && Dressage.Instance.On;
             banner = "Dressage test: " + Test[0].ask + (on ? "" : "\nPress Dressage, then Collected.");
             bannerUntil = Time.time + 6f;
+        }
+
+        void PlaceAtA(RanchHorse h)
+        {
+            Vector3 spot = new Vector3(A.x, h.transform.position.y, A.y + 1.5f);
+            if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
+            h.PlaceAt(spot + Vector3.up * 0.1f, 0f);      // at A, facing up the center line to C
+            player.FaceArrival(0f);
+        }
+
+        /// <summary>Quit round (B1805): nothing is marked or counted, and the horse is back at A.</summary>
+        void Quit()
+        {
+            running = false;
+            if (Dressage.Instance != null) Dressage.Instance.EndMove();
+            RanchHorse h = player != null ? player.Mount : null;
+            if (h != null) { h.holdUntil = 0f; h.PullUp(); PlaceAtA(h); }
+            RanchQuests.HostAgain("dressage host");
+            banner = ShowQuit.Line;
+            bannerUntil = Time.time + 5f;
         }
 
         /// <summary>The test score as a percentage of the marks, with the horse's obedience and dressage stats counting
@@ -324,7 +339,7 @@ namespace Backlog
             return new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 3.4f, h);
         }
 
-        bool Over(Vector2 gui) => picking || (nearA && (StartRect().Contains(gui) || FreeRect().Contains(gui)));
+        bool Over(Vector2 gui) => picking || (running && ShowQuit.At().Contains(gui)) || (nearA && (StartRect().Contains(gui) || FreeRect().Contains(gui)));
 
         static Rect FreeRect() { Rect r = StartRect(); r.y += r.height * 1.15f; return r; }
 
@@ -343,6 +358,7 @@ namespace Backlog
             int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
             title.fontSize = Mathf.RoundToInt(u * 1.2f); button.fontSize = Mathf.RoundToInt(u * 1.05f);
 
+            if (running && ShowQuit.Pressed(button)) Quit();
             if (running && Time.time < goAt)
             {
                 // Three, two, one.

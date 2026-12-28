@@ -320,6 +320,16 @@ def film(x, y, z, w, lo, hi):
     FILMS.setdefault(CUR_LM[0], []).append((x, y, z, w, lo, hi))
 
 
+# B1809: water to swim in, ladders out of it and slides into it: WorldTown.AddWater makes World.WorldPool, PierLadder and
+# World.WorldSlide of them. B1808: a rink to skate on, with the counter that rents the skates (World.WorldRink).
+POOLS, POOL_LADDERS, SLIDES, RINKS = {}, {}, {}, {}
+
+
+def pool_water(lo, hi, top, xa, da, xb, db):
+    """Water over the floor plan lo to hi with its surface at height top, da deep at x = xa and db at x = xb, evenly between."""
+    POOLS.setdefault(CUR_LM[0], []).append((lo, hi, top, xa, da, xb, db))
+
+
 def swim(lo, hi, n, kind=SWIM_FISH, size=0.65):
     """Lists one tank's water (lo, hi corners in Blender model coords) for n swimmers of a kind and size (B1427)."""
     SWIM.setdefault(CUR_LM[0], []).append((tuple(lo), tuple(hi), int(n), kind, size))
@@ -7605,6 +7615,7 @@ def ice_outside(m):
                     [(-math.pi / 2 if sx > 0 else math.pi / 2) + math.pi * k / n for k in range(n + 1)]]
         return out
     m.poly("t_ice", [(x, y, 0.262) for x, y in loop(10.1)])
+    RINKS["LM_IceRink"] = (0.0, 0.262, -CY, L, 10.1, 4.5, 0.2, 16.6)       # skates are rented at the counter in the hut (B1808)
     def line(mat, x, w):                                                 # across the ice, as far as the boards
         m.box(mat, (x, CY, 0.262), (w, 20.1, 0.012))
     line("t_red", 0.0, 0.3)
@@ -7728,6 +7739,44 @@ def ice_outside(m):
         night_lamp(sx * 10.2, -20.6, 0.2, 3.1)
     for x in (-18.0, 0.0, 18.0):
         night_lamp(x, 2.0, 0.27, 9.0, halo=False)
+
+
+def skate_boot():
+    """One rented ice skate, the size of Rider_M's foot: its origin is under the ankle at the sole of the boot, the toe toward -y.
+    World.WorldRink puts a copy on each foot (B1808); it is not drawn at the rink itself."""
+    m = Mesh("SkateBoot")
+    n = 14
+    # rings from the toe back to the heel and up the ankle: middle (y, z), how far the ring is tipped back, half width, half height
+    R = [(-0.242, 0.028, 0, 0.02, 0.014), (-0.232, 0.034, 0, 0.044, 0.028), (-0.2, 0.04, 0, 0.058, 0.038), (-0.15, 0.046, 0, 0.063, 0.045), (-0.095, 0.058, 8, 0.061, 0.057),
+         (-0.045, 0.078, 28, 0.058, 0.074), (-0.008, 0.108, 58, 0.061, 0.089), (0.004, 0.15, 84, 0.064, 0.084), (0.006, 0.2, 90, 0.068, 0.084), (0.006, 0.262, 91, 0.075, 0.09)]
+    loops = []
+    for y, z, tip, hw, hh in R:
+        t = math.radians(tip)
+        up = Vector((0, -math.sin(t), math.cos(t)))
+        c = Vector((0, y, z))
+        loop = []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            v = c + Vector((1, 0, 0)) * hw * math.cos(a) + up * hh * math.sin(a)
+            loop.append(m.bm.verts.new((v.x, v.y, max(v.z, 0.002))))
+        loops.append(loop)
+    faces = [m.bm.faces.new([a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]]) for a, b in zip(loops, loops[1:]) for i in range(n)]
+    faces += [m.bm.faces.new(loops[0][::-1]), m.bm.faces.new(loops[-1])]
+    for f in faces:
+        f.smooth = True
+    m._tag(faces, "t_white")
+    ball(m, "t_white", 0, 0.03, 0.052, 0.054, sides=12)                        # the heel's round back
+    m.box("g_leather", (0, -0.155, 0.004), (0.098, 0.15, 0.016))             # sole and heel
+    m.box("g_leather", (0, 0.03, -0.004), (0.084, 0.09, 0.032))
+    for q in range(6):                                                       # laces up the front
+        y, z = -0.118 + q * 0.0105, 0.121 + q * 0.021
+        m.box("t_blue", (0, y - 0.0, z), (0.05, 0.01, 0.006))
+    m.box("t_steel", (0, -0.075, -0.055), (0.006, 0.33, 0.034))               # the blade, turned up at the toe, on two posts
+    m.box("t_steel", (0, -0.25, -0.05), (0.006, 0.04, 0.022), rot=(math.radians(-35), 0, 0))
+    for y in (-0.165, 0.03):
+        m.box("t_steel", (0, y, -0.026), (0.03, 0.05, 0.034))
+        m.box("t_steel", (0, y, -0.006), (0.06, 0.08, 0.006))
+    return [m.finish()]
 
 
 @landmark("LM_IceRink", "City Ice Rink")
@@ -7889,36 +7938,104 @@ def ice_rink(m):
         painting(m, hx0 + 0.13, -17.6 + k * 1.2, 2.2, 0.8, 0.6, axis='y', sgn=1, seed=630 + k * 3, frame="t_wood")
     for x in (-4.0, 4.0):
         pendant(m, x, -16.5, 0.2 + 3.8, drop=0.6, shade="t_red")
-    return w, d, 13.0
+    return w, d, 13.0, skate_boot
+
+
+POOL_PLAN = (-12.5, 12.5, -2.25, 10.25, -19.6, -14.4, 0.4, 7.6)          # the main pool's x and y, then the children's pool's
+POOL_GROUND = (-21.0, 14.0, -4.0, 12.0)                                  # what of the block under the pool is open for its basins
+POOL_TOP = 0.12                                                          # the water, a hand below the edge
+
+
+def open_slab(m, mat, rect, z0, z1, gaps):
+    """A flat slab over rect (x0, x1, y0, y1) with rectangular gaps left open."""
+    xs = sorted({rect[0], rect[1]} | {v for g in gaps for v in g[:2]})
+    for a, b in zip(xs, xs[1:]):
+        y = rect[2]
+        for g in sorted((g for g in gaps if g[0] <= a and g[1] >= b), key=lambda g: g[2]) + [(0, 0, rect[3], 0)]:
+            if g[2] > y:
+                m.box(mat, ((a + b) / 2, (y + g[2]) / 2, (z0 + z1) / 2), (b - a, g[2] - y, z1 - z0))
+            y = g[3]
+
+
+def steps_up(m, x, y, h, run, wide=1.0):
+    """Steel stairs with blue sides and hand rails going down from (x, y, h) toward +x, a step every 24 cm of height."""
+    n = max(2, int(round((h - 0.2) / 0.24)))
+    end = x + run * n
+    for q in range(n):
+        m.box("t_steel", (end - run * (q + 0.5), y, 0.2 + (h - 0.2) * (q + 1) / n - 0.03), (run + 0.02, wide, 0.06))
+    for e in (-wide / 2 - 0.02, wide / 2 + 0.02):
+        m.beam("t_blue", (end, y + e, 0.22), (x, y + e, h - 0.03), 0.06, 0.22)
+        m.beam("t_steel", (end, y + e, 1.15), (x, y + e, h + 0.95), 0.05)
+        for q in range(5):
+            u = q / 4
+            m.beam("t_steel", (end - run * n * u, y + e, 0.2 + (h - 0.2) * u), (end - run * n * u, y + e, 1.15 + (h - 0.2) * u), 0.04)
+
+
+def pool_surface():
+    """The water of both pools and the lane ropes, as an object of their own: nothing on it is solid (WorldTown.AddColliders)."""
+    X0, X1, Y0, Y1, KX0, KX1, KY0, KY1 = POOL_PLAN
+    m = Mesh("PoolWater")
+    for x0, x1, y0, y1 in ((X0, X1, Y0, Y1), (KX0, KX1, KY0, KY1)):
+        m.poly("t_poolwater", [(x0, y0, POOL_TOP), (x1, y0, POOL_TOP), (x1, y1, POOL_TOP), (x0, y1, POOL_TOP)])
+    n = int((X1 - X0) / 0.25)
+    for k in range(1, 6):                                                 # red, white and blue floats
+        y = Y0 + (Y1 - Y0) * k / 6
+        for q in range(n):
+            m.cyl(("t_red", "t_white", "t_blue", "t_white")[(q // 4) % 4], (X0 + (q + 0.06) * 0.25, y, POOL_TOP + 0.01), 0.05, 0.22, sides=6, rot=Matrix.Rotation(math.pi / 2, 4, 'Y'))
+    return [m.finish(recalc=False)]
 
 
 @landmark("LM_CityPool", "City Pool")
 def city_pool(m):
     w, d = 56.0, 50.0
-    m.box("c_pave", (0, 0, 0.1), (w, d, 0.2))
-    m.box("t_white", (0, 4.0, 0.25), (27.0, 14.0, 0.1))                   # coping round the main pool
-    m.box("t_water", (0, 4.0, 0.31), (25.0, 12.5, 0.02))
-    for k in range(1, 6):                                                 # lane ropes
-        for q in range(50):                                               # red, white and blue floats on each line
-            m.box(("t_red", "t_white", "t_blue", "t_white")[(q // 2) % 4], (-12.25 + q * 0.5, 4.0 - 6.25 + k * 2.08, 0.335), (0.44, 0.1, 0.05))
-    for sy in (-1, 1):                                                    # blue tile line, starting blocks, steel ladders
-        m.box("t_blue", (0, 4.0 + sy * 6.32, 0.303), (25.4, 0.14, 0.012))
+    # B1809 (user, Dec 27: "walking on water"): the pools were a blue sheet lying on the paving. They are real basins now,
+    # cut through the paving, the block under it (CityBlockPool) and the ground (WorldTown.PoolHoles). The water and the lane
+    # ropes are a model of their own with nothing solid about them (pool_surface).
+    X0, X1, Y0, Y1, KX0, KX1, KY0, KY1 = POOL_PLAN
+    top = POOL_TOP
+    open_slab(m, "c_pave", (-w / 2, w / 2, -d / 2, d / 2), 0.0, 0.2, [(x0 - 0.15, x1 + 0.15, y0 - 0.15, y1 + 0.15) for x0, x1, y0, y1 in ((X0, X1, Y0, Y1), (KX0, KX1, KY0, KY1))])
+    for x0, x1, y0, y1, low in ((X0, X1, Y0, Y1, -3.6), (KX0, KX1, KY0, KY1, -0.5)):
+        open_slab(m, "t_white", (x0 - 0.45, x1 + 0.45, y0 - 0.45, y1 + 0.45), 0.19, 0.24, [(x0, x1, y0, y1)])      # coping
+        open_slab(m, "t_pooltile", (x0 - 0.3, x1 + 0.3, y0 - 0.3, y1 + 0.3), low, 0.19, [(x0, x1, y0, y1)])         # tiled walls
+        open_slab(m, "t_blue", (x0 - 0.02, x1 + 0.02, y0 - 0.02, y1 + 0.02), -0.02, 0.17, [(x0 + 0.012, x1 - 0.012, y0 + 0.012, y1 - 0.012)])   # the blue line at the water
+    # the floor: 1.4 m deep at the shallow end, sloping to 3.2 m under the diving board
+    bed = [(X0 - 0.1, top - 1.4), (-6.0, top - 1.4), (3.0, top - 3.2), (X1 + 0.1, top - 3.2)]
+    m.prism("t_pooltile", bed + [(X1 + 0.1, -3.6), (X0 - 0.1, -3.6)], 'y', Y0 - 0.1, Y1 + 0.1)
+    pool_water((X0, Y0), (X1, Y1), top, -6.0, 1.4, 3.0, 3.2)
+    lane = (Y1 - Y0) / 6
+    for k in range(6):                                                    # a dark line down the middle of each lane, with a T at its ends
+        yy = Y0 + lane * (k + 0.5)
+        line = [(X0 + 1.5, top - 1.4 + 0.012), (-6.0, top - 1.4 + 0.012), (3.0, top - 3.2 + 0.012), (X1 - 1.5, top - 3.2 + 0.012)]
+        m.prism("t_blue", line + [(x, z - 0.03) for x, z in line[::-1]], 'y', yy - 0.13, yy + 0.13)
+        for x, z in (line[0], line[-1]):
+            m.box("t_blue", (x, yy, z - 0.008), (0.26, 0.9, 0.02))
+        m.box("t_white", (X0 - 0.75, yy, 0.42), (0.5, 0.6, 0.44))         # starting blocks
+        m.box("t_blue", (X0 - 0.73, yy, 0.66), (0.6, 0.6, 0.04), rot=(0, math.radians(6), 0))
+    # the children's pool: knee deep, with a step all round inside
+    m.box("t_pooltile", ((KX0 + KX1) / 2, (KY0 + KY1) / 2, -0.36), (KX1 - KX0 + 0.2, KY1 - KY0 + 0.2, 0.24))
+    open_slab(m, "t_pooltile", (KX0 - 0.05, KX1 + 0.05, KY0 - 0.05, KY1 + 0.05), -0.3, 0.0, [(KX0 + 0.4, KX1 - 0.4, KY0 + 0.4, KY1 - 0.4)])
+    pool_water((KX0, KY0), (KX1, KY1), top, 0.0, 0.38, 1.0, 0.38)
+    for sy, ye in ((-1, Y0), (1, Y1)):                                    # steel ladders down into the water
         for sx in (-1, 1):
             for e in (-0.25, 0.25):
-                xx, y0_, y1_ = sx * 9.0 + e, 4.0 + sy * 6.75, 4.0 + sy * 6.1
-                m.beam("t_steel", (xx, y0_, 0.3), (xx, y0_, 1.1), 0.045)
+                xx, y0_, y1_ = sx * 9.0 + e, ye + sy * 0.55, ye - sy * 0.05
+                m.beam("t_steel", (xx, y0_, 0.2), (xx, y0_, 1.1), 0.045)
                 m.beam("t_steel", (xx, y0_, 1.1), (xx, y1_, 1.1), 0.045)
-                m.beam("t_steel", (xx, y1_, 1.1), (xx, y1_, 0.31), 0.045)
-    for k in range(6):
-        yy = 4.0 - 6.25 + 1.04 + k * 2.08
-        m.box("t_white", (-13.0, yy, 0.5), (0.5, 0.6, 0.4))
-        m.box("t_blue", (-12.98, yy, 0.72), (0.6, 0.6, 0.04), rot=(0, math.radians(6), 0))
-    m.box("t_white", (-17, 4.0, 0.25), (6.0, 8.0, 0.1))                    # kiddie pool
-    m.box("t_water", (-17, 4.0, 0.31), (5.2, 7.2, 0.02))
-    m.box("t_iron", (13.0, 9.0, 2.8), (0.2, 2.4, 0.08))                    # diving board tower
-    for y in (8.0, 10.0):
-        m.cyl("t_iron", (14.0, y, 0.2), 0.1, 3.0, sides=6)
-    m.box("t_blue", (12.2, 9.0, 3.0), (3.0, 0.6, 0.1))
+                m.beam("t_steel", (xx, y1_, 1.1), (xx, y1_, -1.0), 0.045)
+            for q in range(4):
+                m.box("t_steel", (sx * 9.0, ye - sy * 0.05, -0.06 - 0.3 * q), (0.5, 0.05, 0.03))
+            POOL_LADDERS.setdefault("LM_CityPool", []).append((sx * 9.0, ye, 0.24, 0.0, -sy))
+    # the diving board, with stairs up to it
+    by = 9.0
+    m.box("t_white", (14.0, by, 2.95), (1.4, 1.4, 0.1))
+    for ex in (-0.6, 0.6):
+        for ey in (-0.6, 0.6):
+            m.cyl("t_steel", (14.0 + ex, by + ey, 0.2), 0.06, 3.8, sides=8)
+    for ey in (-0.6, 0.6):
+        for z in (3.5, 4.0):
+            m.beam("t_steel", (13.4, by + ey, z), (14.6, by + ey, z), 0.045)
+    m.box("t_blue", (12.2, by, 3.04), (3.4, 0.6, 0.08))
+    steps_up(m, 14.7, by, 3.0, 0.3)
     for k in range(0, 12, 2):                                             # loungers and umbrellas
         x, y = -22 + (k % 6) * 8.6, -10.0 - (k // 6) * 4.0
         cloth = ("t_red", "t_blue", "t_green")[(k // 2) % 3]
@@ -8008,7 +8125,7 @@ def city_pool(m):
             m.box(("t_white", "t_red", "t_blue", "g_gold", "t_green")[k], (xb - sx * 0.1, hy, 0.2 + 1.45), (0.05, 0.4, 0.7))
         ceiling_grid(m, min(xa, xb), max(xa, xb), py0, py1, 0.2 + 4.6, step=1.15, lights=4)
         m.box("t_iron", (sx * 12.5, (py0 + py1) / 2 + 0.3, 0.235), (0.35, 0.35, 0.01))
-    return w, d, 6.0
+    return w, d, 6.0, pool_surface
 
 
 CARVED = []
@@ -9187,16 +9304,7 @@ def poolhouse_outside(m, d):
     for ey in (-0.8, 0.8):
         for z in (0.5, 1.0):
             m.beam("t_steel", (tx - 0.8, ty + ey, h + 0.1 + z), (tx + 0.8, ty + ey, h + 0.1 + z), 0.05)
-    n = 16
-    for q in range(n):                                                     # stairs up from the far side
-        u = (q + 0.5) / n
-        m.box("t_steel", (tx + 0.9 + (1 - u) * 3.6, ty, 0.2 + h * (q + 1) / n - 0.03), (0.24, 1.0, 0.06))
-    for ey in (-0.52, 0.52):
-        m.beam("t_blue", (tx + 4.5, ty + ey, 0.25), (tx + 0.85, ty + ey, h + 0.1), 0.12)
-        m.beam("t_steel", (tx + 4.5, ty + ey, 1.2), (tx + 0.85, ty + ey, h + 1.1), 0.05)
-        for q in range(5):
-            u = q / 4
-            m.beam("t_steel", (tx + 4.5 - 3.65 * u, ty + ey, 0.25 + (h - 0.15) * u), (tx + 4.5 - 3.65 * u, ty + ey, 1.2 + (h - 0.1) * u), 0.04)
+    steps_up(m, tx + 0.9, ty, h + 0.16, 0.3)
     path = []
     N = 26
     for q in range(N + 1):
@@ -9205,6 +9313,7 @@ def poolhouse_outside(m, d):
         y = ty + 3.4 * math.sin(math.pi * t) + 2.0 * t
         z = h + 0.2 - (h - 0.55) * (t ** 0.85)
         path.append(Vector((x, y, z)))
+    SLIDES["LM_CityPool"] = [tuple(p) for p in path]                      # B1809: the way down it (World.WorldSlide)
     rows = []
     for q, p in enumerate(path):
         f = (path[min(q + 1, N)] - path[max(q - 1, 0)]).normalized()
@@ -19612,6 +19721,16 @@ def main():
         out[name].pop("filmsFlat", None)
         if FILMS.get(name):                                    # B1715: x, y, z, width, then the hall's min x, min z, max x, max z
             out[name]["filmsFlat"] = [round(v, 3) for x, y, z, w_, lo, hi in FILMS[name] for v in (-x, z, -y, w_, -hi[0], -hi[1], -lo[0], -lo[1])]
+        for key in ("poolsFlat", "laddersFlat", "slideFlat", "rinkFlat"):
+            out[name].pop(key, None)
+        if POOLS.get(name):                                    # B1809: min x, min z, max x, max z, surface, then x and depth at two places
+            out[name]["poolsFlat"] = [round(v, 3) for lo, hi, top, xa, da, xb, db in POOLS[name] for v in (-hi[0], -hi[1], -lo[0], -lo[1], top, -xa, da, -xb, db)]
+        if POOL_LADDERS.get(name):                             # the deck's edge, and the way out over the water
+            out[name]["laddersFlat"] = [round(v, 3) for x, y, z, ox, oy in POOL_LADDERS[name] for v in (-x, z, -y, -ox, -oy)]
+        if SLIDES.get(name):                                   # the bottom of the flume from the top to the water
+            out[name]["slideFlat"] = [round(v, 3) for x, y, z in SLIDES[name] for v in (-x, z, -y)]
+        if RINKS.get(name):                                    # B1808: the ice's middle, height, half its straight, its end radius, and the skate counter
+            out[name]["rinkFlat"] = [round(v, 3) for v in RINKS[name]]
         out[name].pop("swimFlat", None)
         if SWIM.get(name):
             # B1427: Blender (x, y, z) -> Unity local (-x, z, -y): min x and z come from the max corner's x and y
@@ -19622,6 +19741,9 @@ def main():
         build_swimmers()
     if not WANT or "ZooBirds" in WANT:
         build_zoo_birds()
+    if not WANT or "CityBlockPool" in WANT:
+        clear()
+        export([_ns["city_block"](POOL_GROUND)], "CityBlockPool")
     write_sign_report()
     write_door_report()
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"

@@ -10,10 +10,10 @@ namespace Pets
     /// Your pets' life in the ranch house (B1718; user, Dec 26, 2026: "dogs or cats that stay in your ranch house with
     /// you"). Each has a bed and shares the bowls in the kitchen. They walk about both floors, climb the stairs, nap,
     /// eat, and sleep through the night. Dogs trot to meet you when you come in and follow you about; cats please
-    /// themselves. Walk up to one to pet it or to change its name.
+    /// themselves. Walk up to one to pet it, or open its page to feed it and play.
     /// Adds itself to the player when the ranch scene loads. Pets are made only while you are near the house.
     /// </summary>
-    public class PetHome : MonoBehaviour
+    public class PetHome : MonoBehaviour, IPetGround
     {
         const float Appear = 48f, Vanish = 66f, Reach = 1.9f;
 
@@ -68,10 +68,16 @@ namespace Pets
             var pack = p.gameObject.AddComponent<PetPack>();
             pack.player = p;
             pack.pages = home.pages;
+            var play = p.gameObject.AddComponent<PetPlay>();
+            play.player = p;
+            play.pages = home.pages;
+            play.home = home;
+            play.pack = pack;
+            home.pages.play = play;
         }
 
-        void OnEnable() { PetBook.Changed += Refill; RanchPlayer.ExtraOver += Over; }
-        void OnDisable() { PetBook.Changed -= Refill; RanchPlayer.ExtraOver -= Over; Clear(); }
+        void OnEnable() { PetBook.Changed += Refill; PetBook.Grown += Regrow; RanchPlayer.ExtraOver += Over; }
+        void OnDisable() { PetBook.Changed -= Refill; PetBook.Grown -= Regrow; RanchPlayer.ExtraOver -= Over; Clear(); }
 
         /// <summary>Someone left, went out with you or came back: the others stay where they are. One more pet than there are
         /// beds: everyone is made again. The lists keep the order of PetBook.Mine; a pet that is out has no body here.</summary>
@@ -94,6 +100,27 @@ namespace Pets
             }
         }
 
+        /// <summary>A grown pet needs its new body and a bigger bed: the house is furnished again at the next look.</summary>
+        void Regrow(List<PetInfo> up) { Clear(); }
+
+        int day;
+        float dayAt;
+
+        /// <summary>Once each game day, and a moment after the ranch is loaded (the clock reads its save first).</summary>
+        void NewDay()
+        {
+            if (dayAt == 0f) { dayAt = Time.time + 3f; return; }
+            if (Time.time < dayAt || PetBook.Today == day || !player.enabled || PetKennel.Busy) return;
+            dayAt = Time.time + 1f;
+            day = PetBook.Today;
+            var up = PetBook.GrowUp();
+            var hungry = PetBook.Meals();
+            string line = "";
+            if (up.Count > 0) line = $"{PetPack.Names(up.ConvertAll(p => p.name))} {(up.Count == 1 ? "is" : "are")} all grown up!";
+            if (hungry.Count > 0) line += (line.Length > 0 ? "\n" : "") + $"{PetPack.Names(hungry.ConvertAll(p => p.name))} {(hungry.Count == 1 ? "needs" : "need")} food today.";
+            if (line.Length > 0) pages.Say(line, 7f);
+        }
+
         void Clear()
         {
             if (root != null) Destroy(root.gameObject);
@@ -107,6 +134,7 @@ namespace Pets
         void Update()
         {
             if (player == null) return;
+            NewDay();
             if (Time.time >= nextLook)
             {
                 nextLook = Time.time + 0.3f;
@@ -188,8 +216,23 @@ namespace Pets
                 var m = PetMoves.Load(PetBook.Mine[i].Body);
                 beds.Add(Bed(BedSize(m != null ? m.length : 0.6f), taken));
             }
-            Thing("PetFood", FoodSpot, 1f);
+            FoodBowl();
             Thing("PetWater", WaterSpot, 1f);
+        }
+
+        float bowlOut;                  // how far the bowl's food is out from the food spot: the bigger bowls stand off the wall
+
+        /// <summary>The best bowl you own (B1797), or the center's plain one.</summary>
+        void FoodBowl()
+        {
+            var own = PetGoods.Bowls;
+            string model = own == null ? "PetFood" : own.id == "bowl_stone" ? "PetBowlStone" : own.id == "bowl_steel" ? "PetBowlSteel" : "PetFeeder";
+            float off = own == null ? 0f : model == "PetFeeder" ? 0.07f : 0.04f;
+            var t = Thing(model, FoodSpot + Vector3.right * off, 1f);
+            bowlOut = model == "PetFeeder" ? off + 0.055f : off;
+            if (own == null) return;
+            if (model == "PetFeeder") t.localRotation = Quaternion.Euler(0f, 90f, 0f);        // its back to the wall
+            foreach (var r in t.GetComponentsInChildren<Renderer>()) r.sharedMaterial = PetMaker.Coat("Pets/Things/pet_goods");
         }
 
         /// <summary>A bed in the first free place wide enough for it, or cut down to fit the last one left.</summary>
@@ -271,6 +314,7 @@ namespace Pets
 
         void Think(PetActor pet, int i)
         {
+            if (pet.busy) return;
             var you = player.transform.position;
             float gap = new Vector2(you.x - pet.transform.position.x, you.z - pet.transform.position.z).magnitude;
             bool level = Mathf.Abs(you.y - pet.transform.position.y) < 1.2f;
@@ -354,7 +398,7 @@ namespace Pets
         void ToBowl(PetActor pet)
         {
             bool water = Random.value < 0.4f;
-            var bowl = house.transform.TransformPoint(water ? WaterSpot : FoodSpot);
+            var bowl = house.transform.TransformPoint(water ? WaterSpot : FoodSpot + Vector3.right * bowlOut);
             var back = house.transform.TransformDirection(Vector3.right);              // out into the kitchen from its east wall
             var stand = bowl + back * (pet.Length * 0.5f + 0.02f);
             foreach (var o in pets) if (o != pet && o != null && (o.transform.position - stand).sqrMagnitude < 0.5f) { Wait(pet, 3f, 8f); return; }
@@ -367,16 +411,40 @@ namespace Pets
         IEnumerator Eat(PetActor pet)
         {
             yield return new WaitForSeconds(0.7f);
-            if (pet == null || pet.Walking) yield break;
+            if (pet == null || pet.Walking || pet.busy) yield break;
             pet.Take("Eat");
             Wait(pet, 7f, 14f);
-            while (pet != null && Time.time < pet.thinkAt - 0.2f && !pet.Walking) yield return null;
-            if (pet != null && !pet.Walking) pet.Take("Stand");
+            while (pet != null && Time.time < pet.thinkAt - 0.2f && !pet.Walking && !pet.busy) yield return null;
+            if (pet != null && !pet.Walking && !pet.busy) pet.Take("Stand");
+        }
+
+        // ------------------------------------------------------------------ playing with you (PetPlay)
+
+        /// <summary>This pet's body in the house, while you are in there too.</summary>
+        internal PetActor Body(PetInfo info) { int i = who.IndexOf(info); return inHouse && i >= 0 && i < pets.Count ? pets[i] : null; }
+
+        bool IPetGround.Way(PetActor pet, Vector3 to, List<Vector3> points) => walk.Way(pet.transform.position, to, Mathf.Max(0.16f, pet.Length * 0.24f), points);
+        Vector3 IPetGround.Spot(PetActor pet, Vector3 want) => walk.Near(want, pet.Length * 0.3f);
+
+        bool IPetGround.Bowl(PetActor pet, out Vector3 bowl, out Vector3 stand)
+        {
+            bowl = house.transform.TransformPoint(FoodSpot + Vector3.right * bowlOut);
+            stand = bowl + house.transform.TransformDirection(Vector3.right) * (pet.Length * 0.5f + 0.02f);
+            // It eats in the kitchen when it can get there; from the bedroom you set a bowl down.
+            return Mathf.Abs(pet.transform.position.y - bowl.y) < 1f;
+        }
+
+        void IPetGround.Hold(PetActor pet, bool on)
+        {
+            pet.busy = on;
+            int i = pets.IndexOf(pet);
+            if (i >= 0) pet.plan = i;
+            pet.thinkAt = Time.time + (on ? 0f : 3f);
         }
 
         // ------------------------------------------------------------------ you and them
 
-        bool Shows => near != null && !World.WorldPanels.AnyOpen;
+        bool Shows => near != null && !near.busy && !World.WorldPanels.AnyOpen;
 
         static void Rects(out Rect pat, out Rect name, out Rect come)
         {
@@ -400,7 +468,7 @@ namespace Pets
             button.fontSize = Mathf.Max(13, RanchHud.FontBase / 32);
             Rects(out var pat, out var name, out var come);
             if (RanchHud.Button(pat, "Pet " + near.info.name, button)) { Pat(near); return; }
-            if (RanchHud.Button(name, "Name", button)) { pages.OpenOwn(near.info); return; }
+            if (RanchHud.Button(name, "Care", button)) { pages.OpenOwn(near.info); return; }
             if (RanchHud.Button(come, "Come along", button)) pages.Say(PetPack.Bring(near.info, near.transform), 4f);
         }
 
@@ -417,7 +485,7 @@ namespace Pets
             pages.Say(string.Format(lines[Random.Range(0, lines.Length)], pet.info.name), 3f);
             if (pet.info.Cat) GameSound.GameSounds.Play("Pets/purr", pet.transform.position, 0.7f, 8f);
             else if (Random.value < 0.5f) pet.Speak(0.4f);
-            PetBook.Closer(pet.info, 0.02f);
+            PetBook.Closer(pet.info, PetBook.Fun.Pat);
             Wait(pet, 5f, 9f);
         }
 

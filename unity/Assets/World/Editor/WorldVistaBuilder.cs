@@ -928,6 +928,7 @@ namespace World.EditorTools
                     Render(cam, $"{dir}/world-far-{name}-{kind}.png", 1280, 720);
                 }
                 Shot("market", On(3050f, 2951f, 1.8f), On(3500f, 3100f, 14f));             // the City Horse Market's gate, over the city
+                Shot("pets", On(3228f, 3312f, 1.8f), On(3500f, 3312f, 14f));                // the street at the Pet Adoption Center's door (B1143)
                 Shot("road", On(2500f, 2943f, 2.4f), On(3117f, 2943f, 12f));                // riding in from the country
                 Shot("skyline", On(2300f, 3000f, 60f), On(3300f, 3300f, 20f));              // the whole city from the air
             }
@@ -937,6 +938,7 @@ namespace World.EditorTools
                 Views("all", from => Ranch.RanchMemory.CheckStart(from, 1650f, 1450f));
                 Views("phone", from => { Ranch.RanchMemory.CheckStart(from, 1650f, 1450f); Ranch.RanchMemory.CheckFar(from, false); });
                 Views("cooler", from => { Ranch.RanchMemory.CheckStart(from, 1650f, 1450f); Ranch.RanchMemory.CheckFar(from, true); });
+                Views("ipad3gb", from => { Ranch.RanchMemory.CheckStart(from, 900f, 1450f); Ranch.RanchMemory.CheckFar(from, false, true); });
             }
             finally
             {

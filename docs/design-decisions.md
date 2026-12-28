@@ -141,6 +141,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   (B1701).
 - **Dec 26, 1:53 PM:** "on Windows, arrow keys for movement!": on a Windows PC, the arrow keys move you (B1719).
 - **Dec 26, 3:18 PM:** "show latest Windows download at top of builds page, too" (B1734).
+- **Dec 27, 4:24 PM:** "yes" to a separate test build with Xcode 27 and the iOS 27 and iPadOS 27 SDK ("reqd apr 2027"); the normal downloads stay on Xcode 26.3 until the test is judged (B1798).
+- **Dec 27, 5:42 PM:** "yes, move to 27 now": the normal iPhone and iPad builds use Xcode 27 and the iOS 27 and iPadOS 27 SDK; this replaces staying on Xcode 26.3 (B1798).
 
 ## 4. Art direction and look
 
@@ -498,6 +500,14 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Rule in CLAUDE.md, backed by a build check.
 - **Dec 26, 10:49 PM:** "Put horse names on stable stalls": each stall shows the name of the horse that lives in it (B1759).
   Thread's picks: a brass plate on the fixed boards beside the gate, so it can be read with the gate open; a young foal's name goes under its mother's; an empty stall shows its number.
+- **Dec 27, 1:32 PM:** "when you let out horses, they should not be able to come back into barn on their own": every horse you let out stays out of the barn until it is brought back in (B1211); this replaces the evening walk to the stall (B411) for horses outside the barn.
+  Bedtime still stables every horse (B1217).
+- **Dec 27, 3:30 PM:** "yes, grow up": puppies and kittens you adopt grow into adults; this replaces staying the age they were adopted at (B1720).
+  It takes 5 game days, in one step when the day begins (B1793; the number of days is the thread's pick).
+- **Dec 27, 3:32 PM:** "make kittens/cats walk faster" (B1794).
+- **Dec 27, 3:44 PM:** "when you use those and play with pets, you bond more - make bond levels.  up to level 5 they learn a new trick - level appropriate and animal (dog/cat)/breed appropriate.": pets have bond levels 1 to 5, raised by playing and by using toys, food and treats, and each level teaches a trick that suits the level, a dog or a cat, and the breed (B1797).
+- **Dec 27, 3:45 PM:** "if you don't feed as necessary, bond amount (but not level) goes down": a pet that isn't fed when it needs it loses bond within its level, never a level (B1797).
+- **Dec 27, 3:48 PM:** "no, don't reuse - make good movements": pet tricks get new, well-made movements, not the pet movements the game already has, even when that takes longer (B1797).
 
 ## 7. Horses: models, breeds and looks
 
@@ -776,6 +786,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 1:06 AM:** a horse you sold can turn up again, keeping the name you gave it;
   possible, but unlikely: a 3 in 100 chance each time a horse seller's stock changes, for a horse sold at least 9 game days before, and you can buy it back with its name, coat and stats;
   a traveler may also ride it, about 2 times in 100 when their horse matches, and says its name (B1776).
+- **Dec 27, 3:40 PM:** "need to be able to see in horse inventory that a mare is pregnant and how far along": the Horses list says when a mare is in foal and how far along she is (B1796).
 
 ## 11. Shows, championships and prizes
 
@@ -989,6 +1000,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 6:25 PM:** "Make sure this sign changes for any business when open or closed": every business's OPEN or CLOSED sign follows its hours (B1749).
 - **Dec 26, 6:23 PM:** "Can still enter closed businesses (like the city horse market shop)": the City Horse Market, Rosa's and Juan's close at night like every other business (B1736).
 - **Dec 27, 12:41 AM (B1727):** "Bridles still offensive looking": a bridle is always shown worn by a horse or a true-to-life horse's head, never as bare straps with a hanging loop of reins, in pictures and on walls.
+- **Dec 27, 3:39 PM:** "you need to be able to buy different saddlebags for your pets (only one active) at rays clothing shop ( and other clothing shops) you should be able to buy backpacks  for your 2nd pet to be in": every clothing shop sells pet saddlebags, one in use at a time, and backpacks that carry a second pet.
+  "yes on the backpack for small dogs" (3:43 PM): small pets ride in a backpack, and big dogs run alongside.
+  Six saddlebags to buy beside the free brown one, and seven backpacks, are the thread's pick (B1795).
+- **Dec 27, 3:44 PM:** "you should be able to buy toys for pets", "at adoption center, you can buy toys/food/bowls/treats": the Pet Adoption Center sells pet toys, food, bowls and treats (B1797).
 
 ## 13. Rider, character creator and clothes
 
@@ -1251,6 +1266,14 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 4:17 PM:** whenever a run is mentioned, its build number is given with it ("rule: when you mention a run, also mention the build number").
 - **Dec 25, 4:24 PM (B1494):** the game shows its build number ("Build N", the CI build number) on the title screen and the Memory page, on both platforms ("build in app?").
 - **Dec 25, 6:26 PM CST (B1513):** The Android build cache leaves out Bee for real (deleted before saving), and every ongoing build that exported for iPhone renews the shared Unity cache, even when its Android half was replaced.
+- **Dec 27, 11:34 AM (B1787):** "yes, testflight": builds of `ongoing` also go to TestFlight as a signed copy, beside the SideStore IPA, which stays; TestFlight was chosen over Firebase App Distribution, asked for at 11:27 AM.
+- ~~**Dec 27, 11:55 AM:** the TestFlight copy uses the plain bundle ID `com.timberwilde.ahorsechapter`, the same as every other build, picked on a decision card (B1787).~~ (TestFlight replaced Dec 27, 12:25 PM, by Firebase)
+- ~~**Dec 27, 12:21 PM:** iPhone and iPad testers get your own install link, not TestFlight or Firebase, because some testers are under 13 (B1787).~~ (replaced Dec 27, 12:25 PM, by Firebase)
+- **Dec 27, 12:25 PM (B1787):** iPhone and iPad testers get the game through Google Firebase, not TestFlight, because some testers are under 13 ("testflight will not work due to beta testers under age of 13") and "connecting to a computer won't be an option for collecting device ID";
+  picked on a decision card over our own private page;
+  SideStore stays, and TestFlight is turned off.
+- **Dec 27, 12:57 PM (B1787):** "I need you to generate that QR code": testers join on the iPhone or iPad by scanning a QR code of a Firebase invite link; it is shared privately, never on GitHub, and every tester group gets each `ongoing` build.
+- **Dec 27, 2:53 PM (B1790):** "add flag allowing me to indicate if a build should notify testers. default to no.": testers see a Firebase build and get its email only when a pull request in it has the `notify testers` label.
 
 ## 22. Assets, licenses and secrets
 

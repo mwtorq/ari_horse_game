@@ -98,6 +98,7 @@ namespace World.EditorTools
             AssetDatabase.CreateFolder(Gen, "Materials");
             AssetDatabase.CreateFolder(Gen, "Prefabs");
 
+            poolCells = null;
             hq = DecodeHeights(Inflate(Data + "/height.bin"));
             SoftenCorner();
             byte[] splat = Inflate(Data + "/splat.bin");
@@ -533,6 +534,7 @@ namespace World.EditorTools
             return b;
         }
 
+        static int[] poolCells;
         static float[] treeData;
         static WorldGrass grassGrower;
 
@@ -576,13 +578,15 @@ namespace World.EditorTools
                 for (int c = 0; c <= res; c++)
                     h[r, c] = hq[(tz * res + r) * N + tx * res + c] / 65535f;
             td.SetHeights(0, 0, h);
-            // Cave passages (B524) run under the ground: open it where they pass through.
-            if (meta.holes != null && meta.holes.Length > 1)
+            // Cave passages (B524) run under the ground: open it where they pass through, and under the pools (B1809).
+            if (poolCells == null) poolCells = WorldTown.PoolHoles(meta.half, meta.tile / res);
+            var open = (meta.holes ?? new int[0]).Concat(poolCells).ToArray();
+            if (open.Length > 1)
             {
                 bool[,] solid = null;
-                for (int i = 0; i + 1 < meta.holes.Length; i += 2)
+                for (int i = 0; i + 1 < open.Length; i += 2)
                 {
-                    int r = meta.holes[i] - tz * res, c = meta.holes[i + 1] - tx * res;
+                    int r = open[i] - tz * res, c = open[i + 1] - tx * res;
                     if (r < 0 || r >= res || c < 0 || c >= res) continue;
                     if (solid == null)
                     {
@@ -591,7 +595,7 @@ namespace World.EditorTools
                     }
                     solid[r, c] = false;
                 }
-                if (solid != null) { td.SetHoles(0, 0, solid); Debug.Log($"[World] tile {tx},{tz}: cave openings in the ground"); }
+                if (solid != null) { td.SetHoles(0, 0, solid); Debug.Log($"[World] tile {tx},{tz}: openings in the ground"); }
             }
             td.baseMapResolution = 128;
             // The TerrainData must be an asset before its layers and splat weights are set (see RanchSceneBuilder).
@@ -1750,6 +1754,7 @@ namespace World.EditorTools
                     {
                         var p = b.TransformPoint(plan.center + new Vector3(plan.extents.x * 0.45f * i, 0f, plan.extents.z * 0.45f * j));
                         if (!WorldSea.LandHeight(p.x, p.z, out _)) continue;
+                        if (WorldPool.At(p, out _, out _) != null) continue;       // its own swimming pool (B1809)
                         float deep = WorldSea.DepthAt(p);
                         if (deep <= 0.02f) continue;
                         wet++;

@@ -206,20 +206,26 @@ namespace Creator
             // Tack: the picked set goes on (B1596), then its color. The leather is brown; black darkens it, and leaves the
             // cloth, the metal and what is black already.
             Backlog.BarnChores.Dress(h, CreatorLook.Get("tackStyle", "western"));
-            bool black = CreatorLook.Get("tackColor", "brown") == "black";
-            var block = new MaterialPropertyBlock();
             foreach (var r in h.GetComponentsInChildren<Renderer>(true))
             {
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {
-                    if (mats[i] == null || !Leather(mats[i].name.ToLowerInvariant())) continue;
-                    r.GetPropertyBlock(block, i);
-                    Color c = mats[i].HasProperty("_BaseColor") ? mats[i].GetColor("_BaseColor") : Color.white;
-                    block.SetColor("_BaseColor", black ? c * new Color(0.24f, 0.22f, 0.21f, 1f) : c);
-                    r.SetPropertyBlock(block, i);
+                    if (mats[i] != null && Leather(mats[i].name.ToLowerInvariant())) TintLeather(h, r, i);
                 }
             }
+        }
+
+        /// <summary>Gives one leather part of a horse's tack its color: the picked one on the starter, its own on the rest.</summary>
+        public static void TintLeather(RanchHorse h, Renderer r, int i)
+        {
+            bool black = Instance != null && Instance.Starter == h && CreatorLook.Get("tackColor", "brown") == "black";
+            var block = new MaterialPropertyBlock();
+            r.GetPropertyBlock(block, i);
+            var m = r.sharedMaterials[i];
+            Color c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white;
+            block.SetColor("_BaseColor", black ? c * new Color(0.24f, 0.22f, 0.21f, 1f) : c);
+            r.SetPropertyBlock(block, i);
         }
     }
 }

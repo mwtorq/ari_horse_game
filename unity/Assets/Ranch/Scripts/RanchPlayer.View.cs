@@ -133,7 +133,7 @@ namespace Ranch
             float camDist = WalkBack;
             if (view != null)
             {
-                Vector3 focus = feet + Vector3.up * (sitting ? seatTop + 0.68f : Swimming ? SwimChest + 0.1f : 1.5f);
+                Vector3 focus = feet + Vector3.up * (sitting ? seatTop + 0.68f : sliding ? 0.8f : Swimming ? SwimChest + 0.1f : 1.5f);
                 if ((focus - camFocus).sqrMagnitude > 64f) camFocusFresh = true;         // carried somewhere
                 if (camFocusFresh)
                 {
@@ -179,6 +179,8 @@ namespace Ranch
                 floor = seatFloor,
                 camera = camDist,
                 holdL = holdsL, holdR = holdsR, handL = holdL, handR = holdR,
+                skates = OnSkates ? skatesFrom.skate : null, skating = skating, skateEffort = skateEffort,
+                sliding = sliding, slideWay = slideWay,
             }, dt);
             turnRate = 0f;
         }

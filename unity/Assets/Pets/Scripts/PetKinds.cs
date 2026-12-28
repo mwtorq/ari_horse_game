@@ -100,10 +100,27 @@ namespace Pets
         public int kind, coat;
         public bool young, male;
         public string name = "";
-        /// <summary>How well it knows you, 0 to 1 (B1742): built in the play kennel, and a little more with every pat at home.</summary>
-        public float bond = 0.6f;
+        /// <summary>How far it is from one bond level to the next, 0 to 1. Food, treats, play and pats fill it, and a day without food
+        /// takes some away, but never a level (B1797; user, Dec 27, 2026: "if you don't feed as necessary, bond amount (but not
+        /// level) goes down").</summary>
+        public float bond = 0.3f;
+        /// <summary>The bond level, 1 to 5: each brings a new trick.</summary>
+        public int level = 1;
+        /// <summary>The last game day it has food for.</summary>
+        public int fed;
+        /// <summary>The game day its pats, games and treats below were counted on.</summary>
+        public int funDay;
+        public int pats, games, treats;
         /// <summary>Out with you, not at home (B1744 to B1746), until you send it home: kept in the save (B1786).</summary>
         public bool along;
+
+        /// <summary>The game day it came home, or 0 when not known yet: a puppy or kitten grows up from there (B1793).</summary>
+        public int home;
+
+        /// <summary>Game days from coming home to grown up.</summary>
+        public const int GrowDays = 5;
+        /// <summary>Days until a puppy or kitten is grown up, at least 1.</summary>
+        public int DaysLeft(int today) => UnityEngine.Mathf.Clamp(home > 0 ? home + GrowDays - today : GrowDays, 1, GrowDays);
 
         public PetKinds.Kind Kind => PetKinds.All[kind];
         public PetKinds.Coat Coat => Kind.coats[coat];

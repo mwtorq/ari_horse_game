@@ -30,7 +30,7 @@ namespace Ranch
         // Kitchen garden (Backlog.Garden, design point 12 "plant", backlog B247): seeds and a watering can.
         static readonly Item CarrotSeeds = new Item { id = "seed_carrot", name = "Carrot seeds", what = "plants one garden bed; 3 watered days to 4 carrots (horse treats)", price = 6, pack = 1 };
         static readonly Item LettuceSeeds = new Item { id = "seed_lettuce", name = "Lettuce seeds", what = "plants one garden bed; 2 watered days to 6 heads Frank buys", price = 8, pack = 1 };
-        static readonly Item WateringCan = new Item { id = "can", name = "Watering can", what = "waters 6 garden beds; fill it at the pump (keeps)", price = 15, pack = 1 };
+        static readonly Item WateringCan = new Item { id = "can", name = "Watering can", what = "waters 6 garden beds; fill it at a pump or a trough (keeps)", price = 15, pack = 1 };
         // Stall auto-care machine (Backlog.BarnChores, backlog B265; older ask D4: level 3, 225 coins).
         static readonly Item AutoCare = new Item { id = "autocare", name = "Stall auto-care machine", what = "feeds and waters every horse in its stall; set up in the barn's food room (keeps)", price = 225, pack = 1, level = 3 };
         // Tack (Backlog.BarnChores tack room): bought once, then any of your horses can wear it. The Western

@@ -251,13 +251,17 @@ namespace Pets
             return new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.2f, Mathf.Min(h * 4.4f, GameScreen.width * 0.5f), h);
         }
 
-        bool Over(Vector2 gui) => Shows && Button().Contains(gui);
+        /// <summary>At the desk the shop's button is under the book's (B1797).</summary>
+        static Rect Supplies() { var r = Button(); r.y += r.height * 1.2f; return r; }
+
+        bool Over(Vector2 gui) => Shows && (Button().Contains(gui) || near == null && Supplies().Contains(gui));
 
         void OnGUI()
         {
             if (!Shows || RanchHud.Covered) return;
             if (button == null) button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
             button.fontSize = Mathf.Max(13, RanchHud.FontBase / 32);
+            if (near == null && RanchHud.Button(Supplies(), "Pet supplies", button)) { pages.OpenShop(); return; }
             if (!RanchHud.Button(Button(), near != null ? "Meet " + near.info.name : "Adoption book", button)) return;
             if (near == null) { pages.OpenBook(); return; }
             var one = near;

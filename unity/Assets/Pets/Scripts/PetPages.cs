@@ -6,12 +6,12 @@ namespace Pets
 {
     /// <summary>
     /// The screens for pets (B1718): the adoption book at the center's desk (pick a dog or cat, its breed, color, age and
-    /// whether it is a boy or a girl), the card of a pet you meet in its room, the page where you name it, and your own
-    /// pets. Laid out from the screen's size and safe area, the same on iOS, Android and the PC.
+    /// whether it is a boy or a girl), the card of a pet you meet in its room, the page where you name it, the desk's shop, and
+    /// your own pets with their food, treats, toys and tricks (B1797). Laid out from the screen's size and safe area, the same on iOS, Android and the PC.
     /// </summary>
     public class PetPages : MonoBehaviour
     {
-        enum Page { None, Book, Card, Name, Mine, Own }
+        enum Page { None, Book, Card, Name, Mine, Own, Keep, Shop }
 
         static PetPages instance;
         Page page;
@@ -20,6 +20,9 @@ namespace Pets
         System.Action taken;            // told when the pet on the card is adopted
         System.Action<bool> away;       // told when that pet goes to the kennel (true) or back to its room
         internal PetKennel kennel;
+        internal PetPlay play;
+        int treatAt, toyAt, trickAt, shopPage;
+        PetGoods.Shelf shelf;
         bool fromBook, sure, onlyMine;
         string typed = "", said = "";
         float saidUntil;
@@ -36,8 +39,18 @@ namespace Pets
         }
 
         void Awake() { instance = this; }
-        void OnEnable() { RanchPlayer.ExtraOver += Over; }
-        void OnDisable() { RanchPlayer.ExtraOver -= Over; }
+        void OnEnable() { RanchPlayer.ExtraOver += Over; PetBook.Leveled += Learned; }
+        void OnDisable() { RanchPlayer.ExtraOver -= Over; PetBook.Leveled -= Learned; }
+
+        /// <summary>A new bond level: what it can do now, kept up a while over the lines of the game you were playing.</summary>
+        void Learned(PetInfo p)
+        {
+            Say($"{p.name} is at bond level {p.level} and learned a trick: {PetTricks.Name(PetTricks.Of(p)[p.level - 1], p.Cat)}!", 7f);
+            newsUntil = Time.time + 5f;
+            GameSound.GameSounds.PlayUi(GameSound.GameSounds.UiConfirm);
+        }
+
+        float newsUntil;
         static bool Over(Vector2 gui) => IsOpen;
 
         /// <summary>The book at the desk: any pet the center can find you.</summary>
@@ -52,15 +65,25 @@ namespace Pets
         /// <summary>All your pets (the "Pets" row of the three-dot list).</summary>
         public void OpenMine() { onlyMine = true; minePage = 0; page = Page.Mine; }
 
-        /// <summary>One of your own pets: its new name, or a new home.</summary>
-        public void OpenOwn(PetInfo mine) { own = mine; typed = mine.name; sure = false; page = Page.Own; }
+        /// <summary>One of your own pets: food, treats, toys and tricks, its name, or a new home.</summary>
+        public void OpenOwn(PetInfo mine)
+        {
+            if (own != mine) { treatAt = toyAt = 0; trickAt = mine.level - 1; }
+            own = mine; typed = mine.name; sure = false; page = Page.Own;
+        }
 
-        public void Say(string s, float seconds = 4f) { said = s; saidUntil = Time.time + seconds; }
+        /// <summary>The shop at the adoption center's desk (B1797).</summary>
+        public void OpenShop() { shopPage = 0; page = Page.Shop; }
+
+        public void Say(string s, float seconds = 4f)
+        {
+            if (Time.time < newsUntil) return;
+            said = s; saidUntil = Time.time + seconds; }
 
         void Close() { StopTyping(); page = Page.None; }
 
 #if UNITY_EDITOR
-        /// <summary>The editor's stills: 1 the book, 2 a card, 3 naming, 4 your pets, 5 one of them.</summary>
+        /// <summary>The editor's stills: 1 the book, 2 a card, 3 naming, 4 your pets, 5 one of them, 6 the desk's shop.</summary>
         public void ForStill(int mode)
         {
             instance = this;
@@ -68,7 +91,8 @@ namespace Pets
             fromBook = mode == 1;
             typed = "Biscuit";
             own = pet;
-            page = mode == 1 ? Page.Book : mode == 2 ? Page.Card : mode == 3 ? Page.Name : mode == 4 ? Page.Mine : mode == 5 ? Page.Own : Page.None;
+            page = mode == 1 ? Page.Book : mode == 2 ? Page.Card : mode == 3 ? Page.Name : mode == 4 ? Page.Mine : mode == 5 ? Page.Own : mode == 6 ? Page.Shop : Page.None;
+            if (mode == 5) { own.level = 3; own.bond = 0.4f; }
             stillMine = mode == 4 ? new List<PetInfo> { pet, new PetInfo { kind = PetKinds.Find("tabby"), coat = 2, name = "Ginger" }, new PetInfo { kind = PetKinds.Find("bernese"), name = "Bear", male = true } } : null;
         }
         List<PetInfo> stillMine;
@@ -141,15 +165,22 @@ namespace Pets
                 if (RanchHud.Button(backR, "Back", button)) { StopTyping(); page = Page.Book; return; }
                 headX = backR.xMax + pad;
             }
-            string head = page == Page.Book ? "Adoption book" : page == Page.Card ? "Meet " + pet.name : page == Page.Name ? "Name your " + pet.Word : page == Page.Mine ? "Your pets" : own.name;
+            else if (page == Page.Keep)
+            {
+                var backR = new Rect(p.x + pad, p.y + pad, u * 2.8f, u);
+                if (RanchHud.Button(backR, "Back", button)) { StopTyping(); page = Page.Own; return; }
+                headX = backR.xMax + pad;
+            }
+            string head = page == Page.Book ? "Adoption book" : page == Page.Card ? "Meet " + pet.name : page == Page.Name ? "Name your " + pet.Word : page == Page.Mine ? "Your pets" : page == Page.Shop ? $"Pet supplies   (coins {RanchWallet.Coins})" : own.name;
             RanchHud.Label(new Rect(headX, p.y + pad, close.x - headX - pad, u), head, title);
             var body = new Rect(p.x + pad, p.y + pad * 2f + u, p.width - pad * 2f, p.height - u - pad * 3f);
             if (page == Page.Mine) { DrawMine(body, u); return; }
+            if (page == Page.Shop) { DrawShop(body, u, pad); return; }
 
             // The picture, beside the choices on a wide page and above them on an upright one.
-            var shown = page == Page.Own ? own : pet;
+            var shown = page == Page.Own || page == Page.Keep ? own : pet;
             bool wide = body.width > body.height * 1.05f;
-            float rows = (page == Page.Book ? 5 : page == Page.Own ? 4.4f : 3) * u * 1.28f + u * 3.4f;
+            float rows = page == Page.Own ? u * 9.1f : (page == Page.Book ? 5 : 3) * u * 1.28f + u * 3.4f;
             Rect pic, rest;
             if (wide)
             {
@@ -167,6 +198,7 @@ namespace Pets
             if (page == Page.Book) DrawBook(rest, u, pad);
             else if (page == Page.Card) DrawCard(rest, u, pad);
             else if (page == Page.Name) DrawName(rest, u, pad);
+            else if (page == Page.Keep) DrawKeep(rest, u);
             else DrawOwn(rest, u, pad);
         }
 
@@ -218,7 +250,7 @@ namespace Pets
         {
             var go = new Rect(r.x, r.yMax - u * 1.25f, r.width, u * 1.25f);
             string no = PetBook.Full ? $"Your house is full: {PetBook.Most} pets." : RanchWallet.Coins < pet.Fee ? $"The fee is {pet.Fee} coins. You have {RanchWallet.Coins}." : null;
-            string line = about + "\n" + (no ?? $"The fee is {pet.Fee} coins and covers shots, food, a bed and a bowl. First you play together in the kennel.");
+            string line = about + "\n" + (no ?? $"The fee is {pet.Fee} coins and covers shots, 5 meals, a bed and a bowl. First you play together in the kennel.");
             RanchHud.Label(new Rect(r.x, y, r.width, Mathf.Max(u, go.y - y - pad * 0.5f)), line, left);
             bool was = GUI.enabled;
             GUI.enabled = was && no == null;
@@ -254,21 +286,72 @@ namespace Pets
             Say($"{name} is yours! The center drives {name} to your ranch house. Look for {(pet.male ? "him" : "her")} inside, and tap Come along to go out together.", 8f);
         }
 
+        /// <summary>One of your pets: how close you are, its food, and a line each for food, treats, toys and tricks.</summary>
         void DrawOwn(Rect r, float u, float pad)
         {
-            float y = r.y;
-            RanchHud.Label(new Rect(r.x, y, r.width, u * 1.2f), $"{own.Title}  ·  {own.Line}", label); y += u * 1.3f;
-            Bond(new Rect(r.x + r.width * 0.1f, y, r.width * 0.8f, u * 0.75f), own.bond, label); y += u * 1.05f;
-            typed = Field(new Rect(r.x, y, r.width, u * 1.2f), typed); y += u * 1.4f;
-            if (RanchHud.Button(new Rect(r.x, y, r.width, u * 1.1f), "Keep this name", button)) { PetBook.Rename(own, typed); Close(); return; }
-            y += u * 1.3f;
-            if (RanchHud.Button(new Rect(r.x, y, r.width, u * 1.1f), own.along ? "Send home" : "Come along", button))
+            float y = r.y, h = u * 1.08f, gap = u * 0.14f;
+            int grows = own.young ? own.DaysLeft(PetBook.Today) : 0;
+            RanchHud.Label(new Rect(r.x, y, r.width, h), $"{own.Title}  ·  {own.Line}" + (!own.young ? "" : grows == 1 ? "  ·  grows up tomorrow" : $"  ·  grows up in {grows} days"), label); y += h;
+            Bond(new Rect(r.x, y, r.width, u * 0.8f), own.level >= PetTricks.Levels && own.bond >= 0.999f ? 1f : own.bond, label, $"Bond level {own.level} of {PetTricks.Levels}"); y += u * 0.8f + gap;
+            bool near = play != null && play.Reaches(own);
+            int fed = own.fed - PetBook.Today + 1;
+            string state = PetBook.Hungry(own) ? $"{own.name} has no food for today." : fed <= 1 ? "Fed for today." : $"Has food for {fed} days.";
+            if (!near) state += play != null && play.Busy ? " Busy with a pet just now." : own.along ? " Get down and stand by your pet to play." : " Go to your ranch house to play, or tap Come along.";
+            RanchHud.Label(new Rect(r.x, y, r.width, h), state, left); y += h + gap;
+
+            string food = PetGoods.FoodFor(own);
+            int meals = PetGoods.Have(food);
+            if (Row(new Rect(r.x, y, r.width, h), $"{PetGoods.Find(food).name}: {(meals == 0 ? "none left" : meals + (meals == 1 ? " meal" : " meals"))}", 1, "Feed", near && meals > 0 && CanFill(), out _)) { if (play.Feed(own)) Close(); return; }
+            y += h + gap;
+            var treats = PetGoods.Yours(PetGoods.Shelf.Treat, own.Cat);
+            treatAt = treats.Count == 0 ? 0 : Mathf.Clamp(treatAt, 0, treats.Count - 1);
+            if (Row(new Rect(r.x, y, r.width, h), treats.Count == 0 ? "No treats yet" : $"{treats[treatAt].name}: {PetGoods.Have(treats[treatAt].id)}", treats.Count, "Treat", near && treats.Count > 0, out int turn)) { if (play.Treat(own, treats[treatAt].id)) Close(); return; }
+            if (turn != 0) treatAt = Turn(treatAt, turn, treats.Count);
+            y += h + gap;
+            var toys = PetGoods.Yours(PetGoods.Shelf.Toy, own.Cat);
+            toyAt = toys.Count == 0 ? 0 : Mathf.Clamp(toyAt, 0, toys.Count - 1);
+            if (Row(new Rect(r.x, y, r.width, h), toys.Count == 0 ? "No toys yet" : toys[toyAt].name, toys.Count, "Play", near && toys.Count > 0, out turn)) { if (play.Play(own, toys[toyAt].id)) Close(); return; }
+            if (turn != 0) toyAt = Turn(toyAt, turn, toys.Count);
+            y += h + gap;
+            // All five are listed; the ones to come say at which level.
+            var tricks = PetTricks.Of(own);
+            trickAt = Mathf.Clamp(trickAt, 0, tricks.Length - 1);
+            bool knows = trickAt < own.level;
+            if (Row(new Rect(r.x, y, r.width, h), PetTricks.Name(tricks[trickAt], own.Cat) + (knows ? "" : $" (level {trickAt + 1})"), tricks.Length, "Trick", near && knows, out turn)) { if (play.Show(own, tricks[trickAt])) Close(); return; }
+            if (turn != 0) trickAt = Turn(trickAt, turn, tricks.Length);
+            y += h + gap;
+            float half = (r.width - pad) * 0.5f;
+            if (RanchHud.Button(new Rect(r.x, y, half, h), own.along ? "Send home" : "Come along", button))
             {
                 if (own.along) { PetBook.Along(own, false); Say($"{own.name} heads home.", 3.5f); } else Say(PetPack.Bring(own), 4f);
                 Close();
                 return;
             }
-            if (RanchHud.Button(new Rect(r.x + r.width * 0.1f, r.yMax - u, r.width * 0.8f, u), sure ? $"Tap again to say goodbye to {own.name}" : "Find another home", button))
+            if (RanchHud.Button(new Rect(r.x + half + pad, y, half, h), "Name and home", button)) { typed = own.name; sure = false; page = Page.Keep; }
+        }
+
+        /// <summary>The bowl has room for more.</summary>
+        bool CanFill() { var b = PetGoods.Bowls; return own.fed < PetBook.Today + (b != null ? b.holds : 1) - 1; }
+
+        /// <summary>"&lt; what &gt;" and the button that does it.</summary>
+        bool Row(Rect r, string words, int count, string act, bool can, out int turn)
+        {
+            float w = r.width * 0.27f;
+            turn = Choice(new Rect(r.x, r.y, r.width - w - r.height * 0.15f, r.height), words, count);
+            bool was = GUI.enabled;
+            GUI.enabled = was && can;
+            bool hit = RanchHud.Button(new Rect(r.xMax - w, r.y, w, r.height), act, button);
+            GUI.enabled = was;
+            return hit;
+        }
+
+        void DrawKeep(Rect r, float u)
+        {
+            float y = r.y;
+            RanchHud.Label(new Rect(r.x, y, r.width, u * 1.2f), own.Title, label); y += u * 1.35f;
+            typed = Field(new Rect(r.x, y, r.width, u * 1.2f), typed); y += u * 1.4f;
+            if (RanchHud.Button(new Rect(r.x, y, r.width, u * 1.1f), "Keep this name", button)) { StopTyping(); PetBook.Rename(own, typed); page = Page.Own; return; }
+            if (RanchHud.Button(new Rect(r.x + r.width * 0.1f, r.yMax - u * 1.1f, r.width * 0.8f, u * 1.1f), sure ? $"Tap again to say goodbye to {own.name}" : "Find another home", button))
             {
                 if (!sure) { sure = true; return; }
                 PetBook.Leave(own);
@@ -277,12 +360,46 @@ namespace Pets
             }
         }
 
+        // ------------------------------------------------------------------ the desk's shop
+
+        static readonly (PetGoods.Shelf shelf, string name)[] Shelves = { (PetGoods.Shelf.Toy, "Toys"), (PetGoods.Shelf.Food, "Food"), (PetGoods.Shelf.Treat, "Treats"), (PetGoods.Shelf.Bowl, "Bowls") };
+
+        void DrawShop(Rect r, float u, float pad)
+        {
+            float w = (r.width - pad * 3f) / 4f;
+            for (int i = 0; i < Shelves.Length; i++)
+            {
+                GUI.color = shelf == Shelves[i].shelf ? Color.white : new Color(1f, 1f, 1f, 0.6f);
+                if (RanchHud.Button(new Rect(r.x + i * (w + pad), r.y, w, u), Shelves[i].name, button)) { shelf = Shelves[i].shelf; shopPage = 0; }
+            }
+            GUI.color = Color.white;
+            var list = PetGoods.On(shelf);
+            int cu = Mathf.RoundToInt(u * 0.5f);
+            var area = new Rect(r.x, r.y + u + pad, r.width, r.height - u - pad);
+            var strip = new Rect(area.x, area.yMax - u, area.width, u);
+            Economy.Cards.Layout(area, list.Count, cu, out int cols, out int rows);
+            if (!RanchHud.Narrow) cols = 4;
+            if (list.Count > cols * rows) area.height -= u * 1.2f;
+            Economy.Cards.Pager(strip, ref shopPage, list.Count, cols * rows, cu);
+            for (int i = 0; i < cols * rows; i++)
+            {
+                int k = shopPage * cols * rows + i;
+                if (k >= list.Count) break;
+                var g = list[k];
+                int have = PetGoods.Have(g.id);
+                bool yours = !g.UsedUp && have > 0;
+                string line = g.note + (g.UsedUp && have > 0 ? $"\nYou have {have}" : "");
+                if (Economy.Cards.Draw(Economy.Cards.Cell(area, i, cols, rows), PetGoods.Picture(g.id), g.name, line, yours ? "Yours" : $"{g.price} coins", !yours && RanchWallet.Coins >= g.price, cu) && PetGoods.Buy(g))
+                    GameSound.GameSounds.PlayUi(GameSound.GameSounds.UiConfirm);
+            }
+        }
+
         /// <summary>How close you are: a bar with the word in it.</summary>
-        internal static void Bond(Rect r, float share, GUIStyle style)
+        internal static void Bond(Rect r, float share, GUIStyle style, string words = "Bond")
         {
             Box(r, new Color(1f, 1f, 1f, 0.14f));
             Box(new Rect(r.x, r.y, r.width * Mathf.Clamp01(share), r.height), new Color(0.72f, 0.36f, 0.24f, 0.95f));
-            RanchHud.Label(r, "Bond", style);
+            RanchHud.Label(r, words, style);
         }
 
         void DrawMine(Rect area, float u)
@@ -297,7 +414,7 @@ namespace Pets
                 int k = minePage * per + i;
                 if (k >= Mine.Count) break;
                 var m = Mine[k];
-                if (Economy.Cards.Draw(Economy.Cards.Cell(area, i, cols, rows), PetPictures.For(m), m.name, m.along ? "Out with you" : m.Title, "Open", true, Mathf.RoundToInt(u * 0.5f))) { OpenOwn(m); return; }
+                if (Economy.Cards.Draw(Economy.Cards.Cell(area, i, cols, rows), PetPictures.For(m), m.name, (m.along ? "Out with you" : m.Title) + $"\nBond level {m.level}" + (PetBook.Mine.Contains(m) && PetBook.Hungry(m) ? ", hungry" : ""), "Open", true, Mathf.RoundToInt(u * 0.5f))) { OpenOwn(m); return; }
             }
         }
 

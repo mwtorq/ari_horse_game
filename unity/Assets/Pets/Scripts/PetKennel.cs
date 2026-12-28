@@ -275,7 +275,7 @@ namespace Pets
         }
 
         /// <summary>Flies from your hand, bounces and rolls out. A ball turns as it goes.</summary>
-        IEnumerator Fly(Transform ball, Vector3 from, Vector3 to, float r, float seconds, float high)
+        internal static IEnumerator Fly(Transform ball, Vector3 from, Vector3 to, float r, float seconds, float high)
         {
             float floor = to.y + r;
             to.y = floor;
@@ -445,7 +445,7 @@ namespace Pets
 
         static void Hear(AudioClip c, Vector3 at, float volume) => GameSound.SoundOut.Play(c, at, GameSound.Bus.Actions, volume);
 
-        static void Squeak(Vector3 at)
+        internal static void Squeak(Vector3 at)
         {
             if (squeak == null)
                 squeak = Sound("squeaky_bone", 0.34f, t =>
@@ -457,7 +457,7 @@ namespace Pets
             Hear(squeak, at, 0.5f);
         }
 
-        static void Bell(Vector3 at)
+        internal static void Bell(Vector3 at)
         {
             if (bell == null)
                 bell = Sound("cat_bell", 1.1f, t =>
@@ -474,7 +474,7 @@ namespace Pets
             Hear(bell, at, 0.5f);
         }
 
-        static void Tick(Vector3 at)
+        internal static void Tick(Vector3 at)
         {
             if (tick == null) tick = Sound("wind_up", 0.9f, t => { float q = t % 0.055f; return Mathf.Sin(2f * Mathf.PI * 2300f * q) * Mathf.Exp(-190f * q) * 0.3f * Mathf.Clamp01((0.9f - t) / 0.3f); });
             Hear(tick, at, 0.4f);
@@ -589,7 +589,6 @@ namespace Pets
 
         void Home()
         {
-            info.bond = Mathf.Max(0.7f, bond);
             pages.OpenName(info, () =>
             {
                 var done = taken;

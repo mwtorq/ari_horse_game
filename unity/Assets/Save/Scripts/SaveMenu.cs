@@ -10,9 +10,10 @@ namespace Saves
     /// the first run; pick, add or delete profiles; and a small Menu button while playing. The game holds
     /// still (time stopped, controls off) while any of these screens is up.
     /// </summary>
-    public class SaveMenu : MonoBehaviour
+    public partial class SaveMenu : MonoBehaviour
     {
-        enum Screen { Hidden, Title, Profiles, Name, ConfirmNew, ConfirmDelete, Story, Creator }
+        enum Screen { Hidden, Title, Profiles, Name, ConfirmNew, ConfirmDelete, Story, Creator,
+            Welcome, Cloud, CloudNotice, CloudCode, CloudLetIn, CloudAccount, CloudErase, CloudChoice, CloudWait }
 
         Screen screen = Screen.Hidden;
         bool naming;                // Name screen: true = first run (rename the active profile), false = new profile
@@ -58,6 +59,8 @@ namespace Saves
         {
             var p = Profiles.Active;
             // The character creator (B225) runs on the first run and at the start of every new game or profile.
+            // A first launch can bring profiles from the cloud instead of starting a new one (B1800).
+            if (p != null && !p.named && !welcomed) { Show(Screen.Welcome); return; }
             if (p != null && (!p.named || (opening && !Creator.CreatorLook.Done))) { OpenCreator(true); return; }
             if (opening) { StartStory(greeting); return; }
             else if (showTitle) { Breadcrumb.Mark("title screen"); Show(Screen.Title); }
@@ -233,6 +236,7 @@ namespace Saves
                 case Screen.Name: DrawName(panel, d); break;
                 case Screen.ConfirmNew: DrawConfirmNew(panel, d); break;
                 case Screen.ConfirmDelete: DrawConfirmDelete(panel, d); break;
+                default: DrawCloudPages(panel, d); break;
             }
             DrawNotice(safe);
         }
@@ -248,12 +252,12 @@ namespace Saves
             {
                 Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row), p.playerName + "  ·  " + p.farmName, body);
                 y += row * 0.9f;
-                Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.8f), "Played " + PlayTime(p.playSeconds) + Wallet(p), body);
+                Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.8f), "Played " + PlayTime(p.playSeconds) + Wallet(p) + CloudNote(p), body);
             }
             else y += row * 0.9f;
             y += row * (PcPlay.PcInput.On ? 0.3f : 1.3f);      // a PC has one more row of buttons
             Rect b = new Rect(r.x + r.width * 0.2f, y, r.width * 0.6f, row);
-            if (Ranch.RanchHud.Button(b, "Continue", button)) Hide();
+            if (Ranch.RanchHud.Button(b, "Continue", button)) Continue();
             b.y += row * 1.25f;
             if (Ranch.RanchHud.Button(b, "New game", button)) Show(Screen.ConfirmNew);
             b.y += row * 1.25f;
@@ -299,7 +303,7 @@ namespace Saves
                 var p = all[i];
                 float ry = i * row * 1.2f;
                 bool active = p == Profiles.Active;
-                string label = p.playerName + "  ·  " + p.farmName + "\n" + (active ? "Playing now  ·  " : "") + PlayTime(p.playSeconds) + Wallet(p);
+                string label = p.playerName + "  ·  " + p.farmName + "\n" + (active ? "Playing now  ·  " : "") + PlayTime(p.playSeconds) + Wallet(p) + CloudNote(p);
                 Ranch.RanchHud.Label(new Rect(8f, ry, content.width * 0.42f, row * 1.1f), label, small);
                 Rect pb = new Rect(content.width * 0.44f, ry + row * 0.05f, content.width * 0.18f, row);
                 if (Ranch.RanchHud.Button(pb, active ? "Resume" : "Play", button))
@@ -315,9 +319,11 @@ namespace Saves
             }
             Ranch.RanchHud.EndScroll();
 
-            Rect b = new Rect(r.x + r.width * 0.05f, r.yMax - row * 1.2f, r.width * 0.43f, row);
+            Rect b = new Rect(r.x + r.width * 0.05f, r.yMax - row * 1.2f, r.width * 0.28f, row);
             if (Ranch.RanchHud.Button(b, "New profile", button)) d.Play(Profiles.Create("Rider", Profiles.DefaultFarm), null, true);   // the creator asks the names
-            b.x = r.x + r.width * 0.52f;
+            b.x = r.x + r.width * 0.36f;
+            if (Ranch.RanchHud.Button(b, "Cloud", button)) OpenCloud(Screen.Profiles);
+            b.x = r.x + r.width * 0.67f;
             if (Ranch.RanchHud.Button(b, "Back", button)) Show(Screen.Title);
         }
 
@@ -377,7 +383,8 @@ namespace Saves
             Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.3f), "Start over?", title);
             y += row * 1.5f;
             Ranch.RanchHud.Label(new Rect(r.x + r.width * 0.05f, y, r.width * 0.9f, row * 2.6f),
-                "A new game on " + p.farmName + " starts from the beginning. Your horses' care, the troughs, the wild horses you brought home and where you are will all go back to the start. Your name and farm stay.", body);
+                "A new game on " + p.farmName + " starts from the beginning. Your horses' care, the troughs, the wild horses you brought home and where you are will all go back to the start. Your name and farm stay."
+                + (InMyCloud(p) ? " The copy in the cloud starts over too." : ""), body);
             y += row * 3f;
             Rect b = new Rect(r.x + r.width * 0.05f, y, r.width * 0.43f, row);
             if (Ranch.RanchHud.Button(b, "Start over", button)) d.StartOver();
@@ -390,6 +397,7 @@ namespace Saves
             float row = RowHeight();
             float y = r.y + r.height * 0.1f;
             if (toDelete == null) { Show(Screen.Profiles); return; }
+            if (InMyCloud(toDelete)) { DrawDeleteFromCloud(r, d); return; }
             Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.3f), "Delete profile?", title);
             y += row * 1.5f;
             Ranch.RanchHud.Label(new Rect(r.x + r.width * 0.05f, y, r.width * 0.9f, row * 2f),
@@ -447,7 +455,7 @@ namespace Saves
         // B233: on iPad the game closed while names were typed. The keyboard is never closed and reopened in
         // the same frame: tapping another box while it is up retargets the open keyboard instead, and a new
         // one opens only once the old one is gone. Each step leaves a crash marker.
-        string Field(Rect r, string value, int id, string hint)
+        string Field(Rect r, string value, int id, string hint, TouchScreenKeyboardType kind = TouchScreenKeyboardType.Default)
         {
             if (!TouchScreenKeyboard.isSupported) return GUI.TextField(r, value, 24, field);
             if (keyboard != null && typing == id)
@@ -474,7 +482,7 @@ namespace Saves
                 else
                 {
                     Breadcrumb.Mark("name keyboard open box " + id);
-                    keyboard = TouchScreenKeyboard.Open(value, TouchScreenKeyboardType.Default, false, false, false, false, hint, 24);
+                    keyboard = TouchScreenKeyboard.Open(value, kind, false, false, false, false, hint, 24);
                     typing = keyboard != null ? id : 0;
                     keyStatus = TouchScreenKeyboard.Status.Visible;
                 }

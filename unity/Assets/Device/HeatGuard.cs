@@ -102,6 +102,7 @@ namespace DeviceFit
         void Update()
         {
             CountFrames(Time.unscaledDeltaTime);
+            DeviceFit.ScreenBudget.Refit();      // a window made bigger or smaller (B1798)
             bool covered = Ranch.RanchHud.PageCovers || Ranch.RanchMap.IsOpen;
             if (Time.unscaledTime >= nextLook)
             {

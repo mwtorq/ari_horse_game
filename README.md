@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 27, 2026 (through PR 1372): in active development.
+Status as of December 27, 2026 (through PR 1385): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -93,6 +93,15 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Walking in at a door with the camera turned to one side, it swings around behind you just before the door, so the door frame never comes between you.
   - When you sit down against a wall, it comes around to the open side so you can see yourself and the room.
   - In the house, the barn and the shops it follows more closely, and right up against a wall your rider is left out so you can still see.
+- You can ice skate at the City Ice Rink.
+  - Rent skates for 5 coins at the counter in the skate hut, and they go on your feet.
+  - Push up to stroke across the ice, let go to glide, pull back to stop, and turn to carve round with a lean.
+  - Hand the skates back at the counter, or just walk off and they stay at the rink.
+  - In shoes the ice is slippery.
+- The City Pool is a real pool to swim in, 1.4 m deep at one end and 3.2 m at the other, with a knee-deep pool for children beside it.
+  - Swim to a ladder and climb out, or push at the edge to step up onto the deck.
+  - Climb the stairs to the blue water slide, sit down and ride it through the bend, off the end and into the water with a splash.
+  - Stairs also go up to the diving board, where you can dive in.
 - On foot you swim once the water is waist deep: you swim a front crawl taken from a real swimmer, the body rolling and the arms coming back over the water, with a splash at each stroke, and the camera stays just over the water behind you.
   - Under the water you swim a breaststroke, also from a real swimmer.
   - Walk, run or jump off the edge of a dock over deep water and you dive in: up off the edge, over, hands first with a splash, a curve under the water and up into your stroke.
@@ -386,6 +395,9 @@ Each sport has a venue out in the countryside, with a host:
     - Screen A shows "Biscuit and the Runaway Carrot": a pony's breakfast grows legs and runs, and he goes after it at a gallop, on roller skates and in a clever disguise.
     - Screen B shows "Pickle Goes to the Moon": a pony who heard that the moon is made of sugar builds a rocket out of a barrel and takes one little lick.
     - Each film starts from its title when you walk into the hall, runs a little over a minute with its own music and sound effects, and then plays around again.
+    - Nearly 50 people sit in each hall while its film plays: couples, friends and families with children, some with a striped tub of popcorn (B1806).
+    - They watch the picture, glance at a neighbor now and then and laugh together, and the free chairs between them are yours to sit in.
+    - The oldest iPads draw about half as many people.
     - Screen A is red and gold under a gilt coffered ceiling, and Screen B is midnight blue under a ceiling of stars.
     - Both halls have padded walls, gilt pilasters with lamps, a stage with curtains, lit aisles and 280 tip-up seats in all, and you can sit in every one.
     - The padded doors from the lobby stand open, with the film's name over each and its poster beside it.
@@ -809,14 +821,22 @@ The latest build of the `ongoing` branch is published to the prerelease **[`unit
 Install it with SideStore.
 The release notes name the GitHub Actions run that built it and list the pull requests and commits it added.
 
-**TestFlight** (iPhone and iPad, B1787) is a second way to get the same `ongoing` build, beside SideStore.
-It stays off until the setup below is done.
-- **App record:** the bundle ID `com.timberwilde.ahorsechapter` registered in the Apple developer account, and a new app made for it in App Store Connect.
-- **Testers:** an internal testing group on the app's TestFlight tab, with automatic distribution on.
-  - Internal testers are people with access to the App Store Connect account, up to 100.
-  - Each build can be tested for 90 days.
-- **Key:** a team API key with the Admin role from App Store Connect.
-- **Repository secrets:** `APP_STORE_CONNECT_API_KEY` (the text of the `.p8` file), `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APPLE_TEAM_ID`.
+**Firebase installs** (iPhone and iPad, B1787) are a second way to get the same `ongoing` build, beside SideStore.
+They stay off until the setup below is done; the app itself has no Firebase code in it.
+They take the place of TestFlight, which Apple doesn't allow for testers under 13.
+- **Testers:** each one opens the Firebase invitation in Safari on the iPhone or iPad, signs in with a Google account (a parent's works) and taps Register device.
+  - Firebase then emails the project's owner the device ID, with no computer needed.
+  - The owner adds the ID under Devices in the Apple developer account.
+  - The device can install from the next build on.
+- **Telling testers:** each `ongoing` build is uploaded to Firebase, but testers don't see it or get an email unless you ask (B1790).
+  - To ask, add the `notify testers` label to any pull request in the build, before it merges or while the build runs; every tester group then gets it.
+  - Each run's summary on GitHub says "Email testers: yes" or "no" under "What this build makes", and the iPhone job adds the final answer when it uploads.
+  - To share a build later, open it in the Firebase console under App Distribution, add the tester groups and choose Distribute.
+- **Firebase:** a project with an Apple app for `com.timberwilde.ahorsechapter`, App Distribution started, and at least one tester group.
+  - An invite link from Firebase, as a QR code, lets a tester join from the iPhone or iPad itself.
+  - A service account with the Firebase App Distribution Admin role, and its JSON key.
+- **Apple:** a team API key with the Admin role from App Store Connect.
+- **Repository secrets:** `APP_STORE_CONNECT_API_KEY` (the text of the `.p8` file), `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APPLE_TEAM_ID`, `FIREBASE_IOS_APP_ID` and `FIREBASE_SERVICE_ACCOUNT_JSON`.
 
 The **Android** build of the same commit is on the same page as `AHorseChapter-dev.apk`.
 Download it on the phone or tablet, open it and allow the install ("install unknown apps" for the browser or files app).
@@ -839,6 +859,17 @@ Use those only for testing a branch.
   - Several profiles per device, each with its own rider name and ranch name (default Emerald Pasture).
   - Change names in the menu, or Rename beside a profile, gives you or your ranch a new name at any time.
   - New game asks to confirm; profiles can be deleted.
+- **Cloud profiles** keep a profile the same on an iPhone, an iPad, an Android device and a Windows PC, for players who want that; the game plays the same without it.
+  - **Menu > Profiles > Cloud** signs in on Unity's sign-in page, where Google is one of the choices, after a page for a grown-up.
+  - The game's [privacy policy](https://sites.google.com/view/a-horse-chapter-privacy-policy) opens from the grown-up page, the Cloud page and the Cloud account page.
+  - A new device can also join by a short code that is typed on a device already signed in.
+  - **Import** puts one profile of the device, or all of them, in the cloud.
+  - **Play here** brings a cloud profile to the device, and a first launch offers it before the story starts.
+  - New profiles made while signed in start in the cloud.
+  - The game saves to the cloud every few minutes of play and when the app is put away, and it loads the newest save when it opens.
+  - A profile played on two devices at once asks which save to go on with, or keeps both.
+  - Without internet the game goes on from the device's own save and catches up later.
+  - A profile can be taken off one device or deleted everywhere, and the cloud account can be deleted in the game.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
 - **Silent mode:** on iPhone and iPad the game goes quiet when the device is set to silent, like other games.
 - **Loading screen at launch:** the game opens on a small loading screen and loads the ranch and world behind it, so a first launch after an install no longer runs into iOS's start-up time limit on a 3 GB iPad.
@@ -868,14 +899,19 @@ Use those only for testing a branch.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
   - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.
   - A building more than about 700 yards away (500 on Cooler; tall ones farther) is drawn as the simple shape the Observation Tower already uses, and its rooms and furniture stay out of memory until you come nearer.
-  - Phones and tablets with 3 GB of memory leave out far small things too, and end their buildings at 650 m as before.
+  - Phones and tablets with 3 GB of memory leave out far small things too, and end their buildings at 650 m.
+  - On those, real buildings stand within about 220 yards (big landmarks up to 350), with simple shapes beyond, because the middle of the city held more buildings than a 9th-gen iPad has room for and closed the game at the Pet Adoption Center.
+  - When memory still runs short, real buildings give way to simple shapes closer in, down to 120 yards, and come back once there is room.
   - The Windows PC version keeps its own frame limit on its Settings page.
+- **iPad windows:** when the iPad is set to Windowed Apps, the game can run in a window, and every screen fits itself again when the player changes the window's size.
+  - The picture quality is fitted again too, so a small window made full screen stays inside an older iPad's memory.
+  - With the iPad set to Full Screen Apps, the game always opens full screen.
 - **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad).
   - On 3 GB devices only the land within about two thirds of a mile is drawn, and the game reads how much memory iOS still allows it and cuts texture size, shadows and render size in steps before iOS would close it.
   - The crash line carries those iOS figures.
   - Textures stream on every device: what is close to the camera loads at full detail, and what is far away loads at less, inside a fixed memory budget.
   - On those iPads, nearby textures are now twice as sharp as before, and far ones are never blurrier than before.
-- **Fewer words on screen:** a three-dot button (top right) holds Map, Tasks, Call horse and the look setting (on an upright phone the list opens as a compact grid of two columns at the top, so it covers little of the view); coins and gems are icons with numbers.
+- **Fewer words on screen:** a three-dot button (top right) holds Map, Tasks, Horses and the look setting (on an upright phone the list opens as a compact grid of two columns at the top, so it covers little of the view); coins and gems are icons with numbers.
   - The words size and place themselves from the screen's size, shape and safe area: on a narrow screen (an iPad window, split view or portrait) text shrinks, and the status lines (ranch repairs, an open championship, the clock, coins) stack one under another instead of sharing a row, so nothing overlaps or is cut off.
   - Every note and button measures its own words: text too long for its place is drawn smaller, and a note that still does not fit gets a taller box (the repair note sits fully above its button).
   - Buttons and panels also size themselves from the screen's shape, so they fit side by side in a narrow window.
@@ -988,7 +1024,9 @@ Use those only for testing a branch.
   - In winter, footprints and hoof prints show in the snow, in both looks.
   - The tundra keeps its snow all year.
 - **Kitchen garden:** six raised beds in the picket-fenced yard.
-  - Buy seeds or half-grown starter plants and a watering can at the garden center, plant, and water once a day from the pump.
+  - Buy seeds or half-grown starter plants at the garden center, plant, and water once a day.
+  - Take the watering can that stands by the beds, and fill it at the hand pump beside them, at the barn's pump or at any of the ranch's water troughs.
+  - At a bed with an empty can, the button fills it right there.
   - 61 kinds grow in it: 29 vegetables, 6 berries and melons, 11 herbs, 13 flowers, and oats and alfalfa for the horses.
   - Every kind has its own plants in the beds, with the tomatoes, pumpkins or blooms showing when it is ready to pick.
   - Vines, bushes and flowers grow in thick with leaves down to the soil, and every bloom is bright in the sun.
@@ -1118,7 +1156,8 @@ Use those only for testing a branch.
   - Horses for sale always stand level and square, wherever the horse they were copied from happened to be grazing.
   - A new horse goes to the lowest free stall.
   - Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
-- **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
+- **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, where it is now, the day it became yours, what you paid and what it could be sold for.
+  - A mare in foal says so under her name, with how far along she is and the days to go, and her family page says it too (B1796).
   - Rename beside a horse gives it a new name, wherever it is.
   - When a wild horse comes to trust you, a box asks what you will name it.
   - The horse stats panel has a Name button beside Hide.
@@ -1128,12 +1167,14 @@ Use those only for testing a branch.
   - A horse you sold can turn up again, though it is rare: about 3 times in 100, a seller's new stock (Rosa, the City Horse Market or a homestead) includes one you sold at least 9 game days ago.
   - It stands there under the name you gave it, with the same breed, coat and stats, and you can buy it back.
   - Rarer still, a traveler on the road may be riding it, about 2 times in 100 when their horse is of its breed and coat, and tells you its name when you talk.
-- **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one).
+- **Call your horse** from anywhere outdoors with a whistle: tap Call beside it in the Horses list, which also says how far away each horse is.
   - It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes around out of sight behind you first.
   - The horse you last rode comes with you when you travel by the map.
 - **Your horse waits for you:** get off and it stands where you left it until you call it, lead it or ride it again.
   - Standing horses carry their heads straight.
-  - **Stable all** on the three-dot list sends every horse you own to its stall, and in the evening, horses loose near the barn take themselves in.
+  - **Stable all** on the three-dot list sends every horse you own to its stall.
+  - A horse you let out stays out: it never walks back into the barn on its own, for water or for the night, until you bring it in or go to bed.
+  - A horse you bring out of its stall waits a moment on the aisle for you, then walks out to the pasture.
   - **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
 - **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   - "Drive to..." lists every place you have found, nearest first, as full-size buttons you scroll with a finger (B1550).
@@ -1220,6 +1261,8 @@ Use those only for testing a branch.
 - **Trail care:** ride past wildflowers and "Let horse graze" lets your horse eat them.
   - At home, "Pack feed and water" on the three-dot list fills your bag with up to 4 scoops of grain, 8 hay flakes and 6 water jugs (twice what it takes to fill a horse from empty), and "Feed and water" feeds and waters your horse from the bag in the middle of a long ride.
 - **Tack per horse,** set in the tack room: saddle or bareback, and a running martingale that comes free with every saddle (on or off).
+  - The martingale lies snug along the chest and belly, and its neck strap sits at the base of the neck.
+  - Its leather matches the bridle, black with English and brown with Western, and the reins run through its two rings.
   - **Western:** a saddle with a horn and wide fenders on a striped woven blanket, with a plain brown bridle.
   - **English:** a small, close-contact saddle with a shallow seat, knee rolls and metal irons on a quilted, piped saddle pad, with a black bridle, a flash noseband and front boots.
   - The English girth lies snug around the belly behind the elbows and stays under the saddle flaps at every gait.
@@ -1277,6 +1320,7 @@ Use those only for testing a branch.
   - Cats are black, tabby, calico, Siamese, British Shorthair, Russian Blue and white.
   - Every one comes as a puppy or kitten, or grown up.
   - Walk up to a pet in its room to meet it, or pick any breed, color and age in the adoption book at the front desk.
+  - The book's pictures show each animal level and standing straight.
   - The center has new animals every game day.
 - **Get to know your pet first (B1742):** the Adopt button takes you to the play kennel, where the animal is waiting.
   - A dog chases the ball you throw, carries it back and drops it at your feet, and shakes and chews a squeaky bone.
@@ -1290,15 +1334,38 @@ Use those only for testing a branch.
 - **At home (B1718):** your pets live in the ranch house with you.
   - Each has its own bed, and they share the bowls in the kitchen.
   - They walk about both floors, nap, eat, sleep through the night and come to greet you.
+  - Cats and kittens step along briskly.
+  - A puppy or kitten grows up 5 game days after it comes home, keeps its coat, name and bond, and its page counts the days.
   - A pet keeps the coat you chose wherever it goes with you.
-  - Pet them, rename them or tap Come along to take one out, and the bond grows with every pat.
+  - Pet them, open their page with Care, or tap Come along to take one out.
   - The Pets row of the three-dot list opens the page of all your pets, where any of them can come along or go home.
+- **Pet supplies (B1797):** the adoption center's front desk sells toys, food, treats and bowls.
+  - Dogs get a tennis ball, a squeaky bone, a tug rope and a flying disc.
+  - Cats get a bell ball, a catnip fish, a feather wand and a wind-up mouse.
+  - Food comes in bags of 10 meals for dogs, puppies, cats and kittens, and treats in bags of 6.
+  - The plain bowl from the center holds one day's food, stoneware bowls hold 2 days, raised steel bowls 3 and the self-feeder 5.
+  - Your best bowl stands in the ranch house kitchen.
+- **Feed, treat, play and trick (B1797):** each pet's page has a button for all four, at home and when the pet is out with you on foot.
+  - You throw the ball or the disc, pull on the rope, or hold the feather wand while the cat leaps at it.
+  - Out on a trip you set a bowl down for your pet.
+- **Bond levels (B1797):** pets have bond levels 1 to 5, and a bar shows how close the next one is.
+  - Playing, meals, treats and pats fill the bar, and the first game of the day counts the most.
+  - A day without food takes some of the bar away, but never a level.
+  - A message each morning names the pets that need food.
+  - A new pet comes with 5 meals, and so do the pets you already have.
+- **Tricks (B1797):** each level teaches a new trick, five for every breed, each with its own movement.
+  - Every pet starts with Sit, and the harder tricks come last.
+  - A Corgi ends with a circle around you, a Jack Russell with a back flip, a Border Collie with a figure eight and a Great Dane by standing up tall.
+  - Cats learn to shake paws, high five, sit pretty, jump, roll over or dance, and a Siamese meows when you ask.
 - **In the car and the truck (B1744):** pets that are out with you get in when you drive.
   - They sit beside you and behind you and look out of the windows, which turn clearer while they are in.
   - The little ones take the seats and the big dogs sit behind them, never through a seat back.
   - In the truck, big dogs ride in the bed, and the empty horse trailer takes the ones that don't fit.
-- **In the saddle pouch (B1745):** a cat, or else your smallest dog, rides in a fleece-lined leather pouch strapped behind the saddle.
-  - One cat comes out with you at a time.
+- **In the saddlebag (B1745):** a cat, or else your smallest dog, rides in a fleece-lined saddlebag strapped behind the saddle.
+  - The clothing shops sell it in seven styles, one in use at a time.
+- **In your backpack (B1795):** wear a pet backpack and a second small pet looks out over your shoulder while you ride.
+  - Cats, puppies, Yorkies and Jack Russells fit, and the big dogs run beside you.
+  - With a backpack two cats can come out with you, and without one it is one cat at a time.
 - **Beside your horse (B1746):** tap Call dogs beside the riding buttons and your dogs come running to your whistle, wherever you are.
   - They run left and right of the horse, from a walk to a full gallop, go around trees and jump low fences.
   - At deep water they wait on the bank and catch up with you on the other side.
@@ -1309,7 +1376,7 @@ Use those only for testing a branch.
 ### Rider
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
   - The only fixed buttons on foot are Menu, the three dots, Bag and Jump.
-- **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running.
+- **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running, with one finger running you and another on the button.
   - A running jump pushes off the back leg and reaches down for the ground with the front one, and from standing you go up off both feet with your arms.
   - Your legs step straight ahead, each foot landing under its own hip, and a walk stays a walk up to a brisk pace before it turns into a run.
   - You stand on top of the cobbles in every town square, boots in full view.
@@ -1327,6 +1394,7 @@ Use those only for testing a branch.
   - **Nora's Clothing** in the city market sells Ray's range plus about 50 city-only pieces: tees, cable sweaters, oxford and chambray shirts, blazers and jackets, show coats, Western show shirts, breeches, jeans and boots in many colors.
   - A **Hats** page has riding helmets (with harness) and Western hats: a black helmet and a tan hat at Ray's, and twelve colors at Nora's.
   - Hats can be part of your show outfit.
+  - A **Pet bags** page in every clothing shop, the mall and department store ones too, has saddlebags and backpacks for your pets in brown, black and tooled leather, navy canvas, red plaid, Western blanket and quilted rose (B1795).
   - Hats sit down on the head, with the hair pressed flat under them.
   - The hair at the temples and over the ears stays in place below the brim, and a bun is let down into a ponytail under a hat.
   - Western hats are wool felt with a creased cattleman crown and a rolled brim.
@@ -1436,12 +1504,15 @@ Use those only for testing a branch.
 ### Shows and championships
 - **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line.
   - Your horse stands still on the line through the count: it can't walk off, turn, back up or jump before the clock starts.
+  - Messed up?
+    **Quit round** (tap once more to confirm) ends any round before the finish: jumping, barrels, the race lap, dressage or cross-country.
+  - A round you quit has no score or prize and does not count, even in a championship, and your horse goes back to the start, ready to try again.
   - The show grounds run rounds from 8 AM and close by 8 PM, a show waits while its host has gone home, and nothing starts that cannot finish before midnight.
 - **Jumping round** at the jump ring with Hilary: jump the six fences in the order of their numbers, then ride through the finish flags, within 90 seconds.
-  - A clean jump you time yourself scores 15 points, one the horse takes by itself 9 and a rail down 3, a quick finish adds up to 15, and ribbons come at 30, 60 and 90 points.
-  - Every round has a new course, drawn from 13 checked layouts, and its fences change height and grow as you level up.
-  - Start takes you to the ring's entrance, facing the course, and a three-second countdown holds the horse there before the clock runs.
-  - The six fences make one flowing course, numbered 1 to 6, with four or five canter strides between fences in a line and wide turns between lines.
+  - A clean jump you time yourself scores 15 points, one the horse takes by itself 9 and a rail down 3, every 2 seconds left on the clock at the finish add 1 more point, and ribbons come at 30, 60 and 90 points.
+  - Every round has a new course, drawn from 20 checked layouts, and its fences change height and grow as you level up.
+  - Start puts you on the course's starting line, facing fence 1, and a three-second countdown holds the horse there before the clock runs.
+  - Each of the 20 courses is built like a real one: three straight lines of two fences, four or five canter strides apart, down the long sides and across the diagonals, with one wide turn between lines.
   - Red and white flags mark the start and the finish, red on your right.
 - **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed.
   - Up to three **townsfolk race the lap with you** on their own horses: they start beside you, gallop the whole track in their own lanes and move over rather than run into you, and the order over the line decides the ribbons.
@@ -1807,6 +1878,7 @@ Use those only for testing a branch.
 - **One panel at a time (B1424):** while a panel such as Memory or the Bag is open, every other button and box is hidden until it closes.
   - The coins, gems and level at the top of the screen hide behind an open panel too, and the build fails if any screen draws over another screen's panel (B1519).
   - That holds for the Horses list, Training and the world map too, and the Menu button hides with the rest (B1441).
+  - Each horse in the Horses list and on its family page gets as much room as its words need, so a long name never pushes words onto the next horse (B1791).
   - The Tasks list scrolls above its Close button, so Close never covers its last lines (B1442).
   - The Memory page has a solid backdrop, readable words and full-size leather buttons on every phone, and names the system it runs on (B1448).
   - Every centered panel stays inside the area clear of the notch and of Android's system bar, so its Close never sits under the Back, Home and Recents buttons (B1459).
@@ -1819,7 +1891,7 @@ Use those only for testing a branch.
 - **World map names stay clear (B1443):** a place's name never sits on another place's square or on another name, and a name with no room is in the list you get by tapping there.
   - The map screen has a solid page behind it, and the "Which place?" chooser has a solid box with its title on top (B1446).
   - The title sits on the page above the map (B1456), Close stays inside the screen, and no name hides under the red arrow that marks you.
-- **Lists scroll with a finger (B1429):** lists such as Call horse and the Bag show no scroll bar squeezing their rows, and they show as many rows as fit before they scroll.
+- **Lists scroll with a finger (B1429):** lists such as the Bag show no scroll bar squeezing their rows, and they show as many rows as fit before they scroll.
 - **Android keeps its system buttons (B1449):** the Back, Home and Recents bar stays on screen, and the game's buttons sit above it.
 - App icon: the paint horse on a blue background.
 - The app is named A Horse Chapter under the icon and on the title screen.
@@ -1871,7 +1943,8 @@ Its jobs run side by side, and each shows as its own check:
    - Script: `unity/Tools/ci/readme_counts.py`; if a README sentence is reworded, update its pattern there.
    - The same job checks that README.md and the design decisions keep one sentence per line, and that each PR's change files in `docs/changes/` fold cleanly (B812).
 4. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
-   - On `ongoing`, once the TestFlight secrets exist, it then signs the same archive and uploads it to TestFlight (B1787); a problem there never fails the build or touches the SideStore IPA.
+   - On `ongoing`, once the Firebase secrets exist, it then signs the same archive for the registered devices and uploads it to Firebase, telling testers only when a pull request in the build has the `notify testers` label (B1787, B1790);
+     a problem there never fails the build or touches the SideStore IPA.
 5. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
 6. **Windows PC** (Linux only, B1701): generates the same scene and zips a 64-bit Windows game.
    - It starts from the iOS build's import cache and saves none of its own, because the caches already fill GitHub's limit.

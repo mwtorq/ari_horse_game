@@ -295,10 +295,37 @@ namespace Ranch.EditorTools
             return skin;
         }
 
+        static readonly string[] HeadBones = { "head", "jaw", "_lip", "nose", "eye", "_ear_", "hair", "neck_02", "neck_03" };
+        static readonly string[] LegBones = { "clavicle", "upperarm", "forearm", "hand", "toe", "thing", "calf", "link", "foot" };
+
+        /// <summary>How much of each point of a skinned mesh hangs on bones with one of these words in their names, 0 to 1.</summary>
+        static float[] WeightOn(SkinnedMeshRenderer r, string[] words)
+        {
+            var on = r.bones.Select(b => b != null && words.Any(w => b.name.ToLowerInvariant().Contains(w))).ToArray();
+            return r.sharedMesh.boneWeights.Select(w =>
+                (on[w.boneIndex0] ? w.weight0 : 0f) + (on[w.boneIndex1] ? w.weight1 : 0f)
+                + (on[w.boneIndex2] ? w.weight2 : 0f) + (on[w.boneIndex3] ? w.weight3 : 0f)).ToArray();
+        }
+
+        /// <summary>Where the mesh's triangles cross the middle line (x = 0): the body's true outline from the side.</summary>
+        static List<Vector3> MiddleLine(Vector3[] c, int[] tris, bool[] use)
+        {
+            var mid = new List<Vector3>();
+            for (int i = 0; i < tris.Length; i++)
+            {
+                int ia = tris[i], ib = tris[i % 3 == 2 ? i - 2 : i + 1];
+                if (!use[ia] || !use[ib] || c[ia].x * c[ib].x >= 0f) continue;
+                mid.Add(Vector3.Lerp(c[ia], c[ib], c[ia].x / (c[ia].x - c[ib].x)));
+            }
+            return mid;
+        }
+
         /// <summary>
         /// A running martingale fitted to this horse's body: a neck strap around the base of the neck, a strap from it
         /// down the chest and between the forelegs to the girth, and two forks up to rings that ride on the reins.
         /// Built in a frame from the saddle (side, up, forward), skinned with the weights of the nearest coat vertex.
+        /// It is fitted to the body alone: head and leg points near the middle once pulled the neck strap to the chin and
+        /// the chest strap down behind a foreleg, differently from build to build (B1775).
         /// </summary>
         static Mesh MakeMartingale(RanchHorse h, SkinnedMeshRenderer coat, SkinnedMeshRenderer saddle, SkinnedMeshRenderer bridle)
         {
@@ -323,18 +350,23 @@ namespace Ranch.EditorTools
             Func<Vector3, Vector3> W = p => sc + side * p.x + up * p.y + fwd * p.z;
             var c = cw.Select(F).ToArray();
             var s = sw.Select(F).ToArray();
+            var head = WeightOn(coat, HeadBones);
+            var legs = WeightOn(coat, LegBones);
+            var isBody = head.Select(w => w < 0.3f).ToArray();
+            var body = c.Where((p, i) => isBody[i]).ToArray();
+            var middle = MiddleLine(c, coat.sharedMesh.triangles, isBody);
             float sTop = s.Max(p => p.y);
             var flap = s.Where(p => p.y > sTop - 0.35f).ToArray();
             float fmin = flap.Min(p => p.z), fmax = flap.Max(p => p.z), len = fmax - fmin;
-            float fg = fmax - 0.35f * len;
-            var belly = c.Where(p => Mathf.Abs(p.x) < 0.08f && Mathf.Abs(p.z - fg) < 0.05f).ToArray();
+            float fg = fmax - 0.09f * len;       // under the Western front cinch and the English girth alike: no loose end behind them (B1788)
+            var belly = middle.Where(p => Mathf.Abs(p.z - fg) < 0.05f).ToArray();
             if (belly.Length == 0) return null;
             var G = new Vector3(0f, belly.Min(p => p.y) - 0.008f, fg);
-            var wither = c.Where(p => Mathf.Abs(p.x) < 0.08f && p.z > fmax - 0.05f && p.z < fmax + 0.35f).ToArray();
+            var wither = body.Where(p => Mathf.Abs(p.x) < 0.08f && p.z > fmax - 0.05f && p.z < fmax + 0.35f).ToArray();
             if (wither.Length == 0) return null;
             var Wt = wither.OrderByDescending(p => p.y).First();
             float hh = Wt.y - G.y;
-            var chest = c.Where(p => Mathf.Abs(p.x) < 0.08f && p.y > G.y + 0.3f * hh && p.y < G.y + 0.6f * hh).ToArray();
+            var chest = middle.Where(p => p.y > G.y + 0.3f * hh && p.y < G.y + 0.6f * hh).ToArray();
             if (chest.Length == 0) return null;
             var C = chest.OrderByDescending(p => p.z).First();
 
@@ -343,8 +375,8 @@ namespace Ranch.EditorTools
             var B = new Vector3(0f, C.y + 0.1f * hh, C.z - 0.02f);
             Vector3 axis = (B - A).normalized;
             var n = new Vector3(0f, -axis.z, axis.y);
-            var slice = c.Where(p => Mathf.Abs(Vector3.Dot(p - A, n)) < 0.03f).ToArray();
-            if (slice.Length < 20) return null;
+            var slice = body.Where(p => Mathf.Abs(Vector3.Dot(p - A, n)) < 0.03f).ToArray();
+            if (slice.Length < 12) return null;
             float ca = slice.Average(p => p.x), cb = slice.Average(p => Vector3.Dot(p - A, axis));
             const int Bins = 28;
             var rad = new float[Bins];
@@ -367,7 +399,7 @@ namespace Ranch.EditorTools
             {
                 float th = (k + 0.5f) / Bins * 2f * Mathf.PI - Mathf.PI;
                 var dir = new Vector3(Mathf.Cos(th), 0f, 0f) + axis * Mathf.Sin(th);
-                float r = sm[k] + 0.012f;
+                float r = Mathf.Max(rad[k], sm[k]) + 0.012f;
                 var p = A + new Vector3(ca, 0f, 0f) + axis * cb + dir * r;
                 ringPts.Add(p);
                 ringNrm.Add(dir.normalized);
@@ -378,6 +410,7 @@ namespace Ranch.EditorTools
 
             // Chest strap: from the bottom of the neck strap to the girth, lying on the body's outline.
             var Rb = ringPts[bottom];
+            Rb.x = 0f;
             var d = G - Rb;
             var dn = d.normalized;
             var o = new Vector3(0f, d.z, -d.y).normalized;
@@ -386,8 +419,12 @@ namespace Ranch.EditorTools
             for (int i = 0; i <= 10; i++)
             {
                 var P = Vector3.Lerp(Rb, G, i / 10f);
-                var near = c.Where(q => Mathf.Abs(q.x) < 0.05f && Mathf.Abs(Vector3.Dot(q - P, dn)) < 0.04f).ToArray();
-                if (near.Length > 0 && i > 0 && i < 10) P += o * (near.Max(q => Vector3.Dot(q - P, o)) + 0.01f);
+                if (i > 0 && i < 10)
+                {
+                    var near = middle.Where(q => Mathf.Abs(Vector3.Dot(q - P, dn)) < 0.04f).ToArray();
+                    if (near.Length == 0) continue;
+                    P += o * (near.Max(q => Vector3.Dot(q - P, o)) + 0.01f);
+                }
                 strapPts.Add(P);
                 strapNrm.Add(o);
             }
@@ -401,14 +438,22 @@ namespace Ranch.EditorTools
             foreach (float sgn in new[] { -1f, 1f })
             {
                 var E = Rb - axis * 0.3f + new Vector3(0f, 0f, 0.08f) + new Vector3(sgn * neckHalf * 0.92f, 0f, 0f);
-                var mid = Vector3.Lerp(Rb, E, 0.5f) + new Vector3(sgn * 0.03f, 0f, 0.02f);
-                var forkPts = new List<Vector3> { Rb + new Vector3(sgn * 0.01f, 0f, 0f), mid, E };
+                var from = Rb + new Vector3(sgn * 0.01f, 0f, 0f);
                 var nn = new Vector3(sgn, 0f, 0f);
-                Ribbon(verts, uvs, straps, forkPts, new List<Vector3> { nn, nn, nn }, 0.018f, 0.005f, false);
+                var forkPts = new List<Vector3>();
+                for (int i = 0; i <= 5; i++)
+                {
+                    var P = Vector3.Lerp(from, E, i / 5f);      // out over the side of the neck, never through it
+                    var by = body.Where(q => q.x * sgn > 0f && new Vector2(q.y - P.y, q.z - P.z).magnitude < 0.06f).ToArray();
+                    if (i > 0 && by.Length > 0) P.x = sgn * Mathf.Max(Mathf.Abs(P.x), by.Max(q => Mathf.Abs(q.x)) + 0.014f);
+                    forkPts.Add(P);
+                }
+                E = forkPts[5];
+                Ribbon(verts, uvs, straps, forkPts, forkPts.Select(_ => nn).ToList(), 0.018f, 0.005f, false);
                 Torus(verts, uvs, rings, E + new Vector3(0f, -0.025f, 0f), nn, axis, 0.024f, 0.004f);
             }
 
-            // Back to the coat's mesh space, with the nearest coat vertex's bone weights.
+            // Back to the coat's mesh space, with the bone weights of the nearest coat vertex on the body (never a leg's: the strap would swing with it).
             var skin = SkinMatrices(coat);
             var weights = coat.sharedMesh.boneWeights;
             var outV = new Vector3[verts.Count];
@@ -420,6 +465,7 @@ namespace Ranch.EditorTools
                 float bestD = float.MaxValue;
                 for (int k = 0; k < c.Length; k++)
                 {
+                    if (!isBody[k] || legs[k] >= 0.35f) continue;
                     float dd = (c[k] - p).sqrMagnitude;
                     if (dd < bestD) { bestD = dd; bestK = k; }
                 }

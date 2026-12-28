@@ -91,7 +91,7 @@ namespace Economy
             new Item { id = "pickaxe", name = "pickaxe", plural = "pickaxes", section = Section.Tools, about = "Chip crystals and mine gems." },
             new Item { id = "gempick", name = "diamond pickaxe", plural = "diamond pickaxes", section = Section.Tools, about = "Finds a gem at every gem-mine rock." },
             new Item { id = "hatchet", name = "hatchet", plural = "hatchets", section = Section.Tools, about = "Twice the firewood." },
-            new Item { id = "can", name = "watering can", plural = "watering cans", section = Section.Tools, about = "Fill it at the pump." },
+            new Item { id = "can", name = "watering can", plural = "watering cans", section = Section.Tools, about = "Fill it at a pump or a trough." },
             new Item { id = "brush", name = "soft body brush", plural = "soft body brushes", section = Section.Tools, about = "Brushing cleans twice as much." },
             new Item { id = "mower", name = "push reel mower", plural = "push reel mowers", section = Section.Tools, about = "Mow the tall grass at home." },
             new Item { id = "scuba", name = "scuba set", plural = "scuba sets", section = Section.Tools, about = "Dive below the sea." },

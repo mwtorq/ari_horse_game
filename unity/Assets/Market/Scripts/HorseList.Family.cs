@@ -41,28 +41,50 @@ namespace Market
             familyNote = Cap(k.What) + (white.Length > 0 ? ", with " + white : "") + ". "
                 + (Lineage.IsStud(key) ? "One of Juan's studs." : HorseLedger.Sold(key) ? "Sold." + (born ? " Born here on day " + k.day + "." : "")
                 : born ? "Born here on day " + k.day + "." : familyHorse != null ? HorseLedger.How(familyHorse) + ", so its line begins here." : "Its line begins here.");
+            string foal = Breeding.FoalWords(familyHorse);
+            if (foal != null) familyNote += " " + foal + ".";
         }
 
         /// <summary>Opens a horse's family page for an editor still.</summary>
         public void FamilyForStill(string key) { ForStill(true); OpenFamily(key); }
 
+        static float Tall(GUIStyle s, string text, float w, float least) => Mathf.Max(least, s.CalcHeight(new GUIContent(text ?? ""), w));
+
+        static string NameOf(Lineage.Kin k) => Cap(string.IsNullOrEmpty(k.name) ? "a horse" : k.name);
+
+        /// <summary>How tall a relative is with its words wrapped to this width, so nothing lands on the next one (B1791).</summary>
+        float RelativeTall(float w, int u, string who, Lineage.Kin k, bool opens)
+        {
+            float h = Tall(small, who, w, u * 1.3f);
+            if (k == null) return h + u * 1.5f;
+            return h + (opens ? u * 2.1f : Tall(label, NameOf(k), w, u * 1.4f)) + Tall(small, Cap(k.What ?? ""), w, u * 1.2f) + u * 0.3f;
+        }
+
         /// <summary>One relative: who it is to this horse, its name (a button to its own page) and its breed and coat.</summary>
         bool Relative(Rect r, int u, string who, Lineage.Kin k, bool opens)
         {
             float y = r.y;
-            RanchHud.Label(new Rect(r.x, y, r.width, u * 1.3f), who, small);
-            y += u * 1.3f;
+            float whoH = Tall(small, who, r.width, u * 1.3f);
+            RanchHud.Label(new Rect(r.x, y, r.width, whoH), who, small);
+            y += whoH;
             if (k == null)
             {
                 RanchHud.Label(new Rect(r.x, y, r.width, u * 1.5f), "not known", small);
                 return false;
             }
             bool hit = false;
-            string name = Cap(string.IsNullOrEmpty(k.name) ? "a horse" : k.name);
+            string name = NameOf(k);
             if (opens) { hit = RanchHud.Button(new Rect(r.x, y, r.width, u * 2f), name, nameButton); y += u * 2.1f; }
-            else { RanchHud.Label(new Rect(r.x, y, r.width, u * 1.4f), name, label); y += u * 1.4f; }
+            else { float nameH = Tall(label, name, r.width, u * 1.4f); RanchHud.Label(new Rect(r.x, y, r.width, nameH), name, label); y += nameH; }
             RanchHud.Label(new Rect(r.x, y, r.width, Mathf.Max(u * 1.2f, r.yMax - y)), Cap(k.What ?? ""), small);
             return hit;
+        }
+
+        string FoalWho(Lineage.Kin k)
+        {
+            bool ours = family.key == k.sire;
+            var other = Lineage.Find(ours ? k.dam : k.sire);
+            return Cap(k.sex) + (other != null ? (ours ? " from " : " by ") + other.name : "");
         }
 
         void Family(Rect p, int u, float pad)
@@ -77,18 +99,25 @@ namespace Market
             float pic = familyHorse != null ? u * 4f : 0f;
             if (pic > 0f) Economy.Portraits.Draw(new Rect(x, y, pic, pic), Economy.Portraits.For(familyHorse));
             float tx = x + (pic > 0f ? pic + pad : 0f), tw = p.xMax - pad - tx;
-            RanchHud.Label(new Rect(tx, y, tw, u * 4f), familyNote, small);
-            y += pic > 0f ? u * 4.4f : Mathf.Max(u * 1.6f, small.CalcHeight(new GUIContent(familyNote), tw) + u * 0.4f);
+            float noteH = Tall(small, familyNote, tw, 0f);
+            RanchHud.Label(new Rect(tx, y, tw, noteH), familyNote, small);
+            y += Mathf.Max(pic > 0f ? u * 4.4f : u * 1.6f, noteH + u * 0.4f);
 
             // Mother on the left, father on the right, each with its own parents beneath.
             float half = (w - pad) / 2f, cell = u * (RanchHud.Narrow ? 6.4f : 4.9f), small4 = u * (RanchHud.Narrow ? 5.6f : 4.1f);
+            float q = (half - pad * 0.5f) / 2f;
+            for (int i = 0; i < 2; i++)
+            {
+                var parent = i == 0 ? dam : sire;
+                cell = Mathf.Max(cell, RelativeTall(half, u, i == 0 ? "Mother" : "Father", parent, parent != null));
+                if (parent != null) for (int j = 0; j < 2; j++) small4 = Mathf.Max(small4, RelativeTall(q, u, "Grandmother", grand[i * 2 + j], false));
+            }
             for (int i = 0; i < 2; i++)
             {
                 float cx = x + i * (half + pad);
                 var parent = i == 0 ? dam : sire;
                 if (Relative(new Rect(cx, y, half, cell), u, i == 0 ? "Mother" : "Father", parent, parent != null)) open = parent.key;
                 if (parent == null) continue;
-                float q = (half - pad * 0.5f) / 2f;
                 for (int j = 0; j < 2; j++)
                     Relative(new Rect(cx + j * (q + pad * 0.5f), y + cell, q, small4), u, j == 0 ? "Grandmother" : "Grandfather", grand[i * 2 + j], false);
             }
@@ -101,6 +130,7 @@ namespace Market
             y += u * 1.6f;
             int cols = RanchHud.Narrow ? 2 : 4;
             float cw = (w - pad * (cols - 1)) / cols, ch = u * (RanchHud.Narrow ? 6.6f : 5.6f);
+            foreach (var k in children) ch = Mathf.Max(ch, RelativeTall(cw, u, FoalWho(k), k, true));
             int rowsFit = Mathf.Max(1, Mathf.FloorToInt((p.yMax - foot - y) / ch)), per = rowsFit * cols;
             int pages = Mathf.Max(1, (children.Count + per - 1) / per);
             childPage = Mathf.Clamp(childPage, 0, pages - 1);
@@ -108,9 +138,7 @@ namespace Market
             {
                 int at = i - childPage * per;
                 var k = children[i];
-                bool ours = family.key == k.sire;
-                var other = ours ? Lineage.Find(k.dam) : Lineage.Find(k.sire);
-                string who = Cap(k.sex) + (other != null ? (ours ? " from " : " by ") + other.name : "");
+                string who = FoalWho(k);
                 if (Relative(new Rect(x + at % cols * (cw + pad), y + at / cols * ch, cw, ch - u * 0.3f), u, who, k, true)) open = k.key;
             }
 

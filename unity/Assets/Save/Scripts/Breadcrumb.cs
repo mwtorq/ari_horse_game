@@ -73,6 +73,9 @@ namespace Saves
             Write(Line());
         }
 
+        /// <summary>Rewrites the marker with fresh memory figures, for the same step and place (B1143).</summary>
+        public static void Again() { Write(Line()); }
+
         // iOS warns before it closes a game for memory: note it (it shows in the crash line) and free
         // whatever Unity can let go of.
         static void OnLowMemory()

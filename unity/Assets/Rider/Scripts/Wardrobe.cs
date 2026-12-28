@@ -16,6 +16,7 @@ namespace Rider
     /// garments (Tools/people/make_wardrobe.py), so they need no new meshes. Puts itself on the player.
     /// Nora's Clothing in the city market (B432) opens the same pages with everything Ray sells, plus a few
     /// pieces sold only in the city.
+    /// Every clothing shop also has a Pet bags page: saddlebags and backpacks for your pets (B1795, WardrobePets.cs).
     /// </summary>
     public partial class Wardrobe : MonoBehaviour
     {
@@ -158,7 +159,7 @@ namespace Rider
         RanchPlayer player;
         RanchShow show;
         RanchRace race;
-        bool open, showPage, hatPage, inShowClothes, inCity;
+        bool open, showPage, hatPage, petPage, inShowClothes, inCity;
         int page;
         readonly Dictionary<string, Texture2D> icons = new Dictionary<string, Texture2D>();
         Vector3 openedAt;
@@ -206,6 +207,7 @@ namespace Rider
             inCity = nora || one != null || clothes;
             showPage = one != null ? false : showPage;
             hatPage = one != null ? one == "hat" : hatPage;
+            petPage = false;
             page = 0;
             open = true;
             openedAt = transform.position;
@@ -299,19 +301,21 @@ namespace Rider
             float pad = u * 0.8f, y = p.y + pad;
             Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), shopTitle + $"   (coins {RanchWallet.Coins})", title);
             y += u * 2.1f;
-            // Two ranges: everyday and show.
-            float tw = p.width * 0.25f;
-            Color dim = new Color(1f, 1f, 1f, 0.6f);
-            GUI.color = !showPage && !hatPage ? Color.white : dim;
-            float tx = only == null ? p.center.x - tw * 0.5f : p.center.x + pad * 0.2f;        // two tabs, not three, at a mall shop
-            if (only != "hat" && Ranch.RanchHud.Button(new Rect(tx - tw - pad * 0.4f, y, tw, bh0), "Everyday", button)) { showPage = false; hatPage = false; page = 0; }
-            GUI.color = showPage ? Color.white : dim;
-            if (only != "hat" && Ranch.RanchHud.Button(new Rect(tx, y, tw, bh0), "Show", button)) { showPage = true; hatPage = false; page = 0; }
-            GUI.color = hatPage ? Color.white : dim;
-            if (only == null && Ranch.RanchHud.Button(new Rect(tx + tw + pad * 0.4f, y, tw, bh0), "Hats", button)) { showPage = false; hatPage = true; page = 0; }
+            // The ranges: everyday, show, hats and pet bags. A mall shop leaves out the clothes it doesn't sell.
+            string now = petPage ? "Pet bags" : hatPage ? "Hats" : showPage ? "Show" : "Everyday";
+            string[] tabs = only == null ? new[] { "Everyday", "Show", "Hats", "Pet bags" } : only == "hat" ? new[] { "Hats", "Pet bags" } : new[] { "Everyday", "Show", "Pet bags" };
+            float tg = pad * 0.4f, tw = Mathf.Min(p.width * 0.25f, (p.width - pad * 2f - tg * (tabs.Length - 1)) / tabs.Length);
+            float tx = p.center.x - (tw * tabs.Length + tg * (tabs.Length - 1)) * 0.5f;
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                GUI.color = tabs[i] == now ? Color.white : new Color(1f, 1f, 1f, 0.6f);
+                if (!Ranch.RanchHud.Button(new Rect(tx + i * (tw + tg), y, tw, bh0), tabs[i], button)) continue;
+                petPage = tabs[i] == "Pet bags"; hatPage = tabs[i] == "Hats"; showPage = tabs[i] == "Show";
+                page = 0;
+            }
             GUI.color = Color.white;
-            if (only != "hat") y += bh0 + u * 0.4f;
-            if (showPage)
+            y += bh0 + u * 0.4f;
+            if (showPage && !petPage)
             {
                 string outfit = "";
                 foreach (var cat in new[] { "hat", "shirt", "pants", "shoes" })
@@ -326,8 +330,10 @@ namespace Rider
             // Ray sells the town range. Nora sells all of it and the city-only pieces; a city piece you already own
             // still shows at Ray's, so you can wear it or pick it for shows there.
             var rows = new List<Item>();
+            var bags = petPage ? PetBags() : null;
             foreach (var it in All)
             {
+                if (petPage) break;
                 bool hat = it.cat == "hat";
                 if (only != null && it.cat != only) continue;
                 if (hatPage ? !hat : (hat || it.show != showPage)) continue;
@@ -344,8 +350,12 @@ namespace Rider
             if (grid.height / rowsPer < bh0 * 4.2f) rowsPer = Mathf.Max(1, Mathf.FloorToInt(grid.height / (bh0 * 4.2f)));
             int perPage = cols * rowsPer;
             var app = PlayerLook.Instance != null ? PlayerLook.Instance.Appearance : null;
-            Economy.Cards.Pager(pager, ref page, rows.Count, perPage, u);
-            for (int i = page * perPage; i < Mathf.Min(rows.Count, (page + 1) * perPage); i++)
+            int count = petPage ? bags.Count : rows.Count;
+            Economy.Cards.Pager(pager, ref page, count, perPage, u);
+            if (petPage)
+                for (int i = page * perPage; i < Mathf.Min(count, (page + 1) * perPage); i++)
+                    DrawBag(Economy.Cards.Cell(grid, i - page * perPage, cols, rowsPer), bags[i], u, bh0);
+            else for (int i = page * perPage; i < Mathf.Min(rows.Count, (page + 1) * perPage); i++)
                 DrawCard(Economy.Cards.Cell(grid, i - page * perPage, cols, rowsPer), rows[i], app, u, bh0);
 
             if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, pager.y - u * 1.8f, p.width - pad * 2f, u * 1.6f), said, title);
