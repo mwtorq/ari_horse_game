@@ -273,12 +273,12 @@ namespace Ranch
             // The lead mare keeps to the herd's ground; everyone else keeps a place near her.
             lead.home = ground;
             lead.homeRadius = 28f;
-            Quaternion facing = Quaternion.Euler(0f, lead.transform.eulerAngles.y, 0f);
+            // Their places do not swing round with her: each time she turned, the whole herd set off sideways (B1848).
             for (int i = 0; i < members.Length; i++)
             {
                 var h = members[i];
                 if (h == null || h == lead || h.herd != this || h.Ridden) continue;
-                h.home = lead.transform.position + facing * slots[i];
+                h.home = lead.transform.position + slots[i];
                 h.homeRadius = 3f;
             }
 

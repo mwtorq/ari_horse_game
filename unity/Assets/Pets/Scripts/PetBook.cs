@@ -122,7 +122,7 @@ namespace Pets
 
         // ------------------------------------------------------------------ bond levels (B1797)
 
-        public enum Fun { Pat, Game, Treat, Favorite, Meal }
+        public enum Fun { Pat, Game, Treat, Favorite, Meal, Extra }
 
         /// <summary>Called with a pet that has just reached a new bond level.</summary>
         public static event Action<PetInfo> Leveled;
@@ -140,6 +140,7 @@ namespace Pets
             if (fun == Fun.Pat) by = pet.pats++ < 8 ? 0.03f : 0.01f;
             else if (fun == Fun.Game) by = Mathf.Max(0.05f, 0.18f - 0.035f * pet.games++);
             else if (fun == Fun.Meal) by = 0.1f;
+            else if (fun == Fun.Extra) by = 0.02f;
             else by = pet.treats++ < 3 ? (fun == Fun.Favorite ? 0.1f : 0.06f) : 0.02f;
             pet.bond = Mathf.Min(1f, pet.bond + by / (1f + 0.3f * (pet.level - 1)));
             bool up = pet.bond >= 0.999f && pet.level < PetTricks.Levels;

@@ -1161,6 +1161,7 @@ Use those only for testing a branch.
 - **Wild herds** of 5 to 10 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
   - A herd of eight lives out on Wild Horse Flats and drifts across it; it is put down only once its land has loaded, so it costs no memory while you are far away.
   - Stroke one about ten times and it trusts you; feeding it gets you there sooner: hay or grain from your arms or your bag (the hay flakes and grain scoops you pack at the barn), and a treat most of all.
+  - Wild horses amble with slow, even steps, trot when they hurry after the herd, and step around what is in their way (B1848).
   - When you are within about 50 feet of a wild horse, a bar at the top of the screen shows how far its bond with you has grown (B1820).
   - Then ride it home and it stays.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
@@ -1195,6 +1196,7 @@ Use those only for testing a branch.
   - A horse you let out stays out: it never walks back into the barn on its own, for water or for the night, until you bring it in or go to bed.
   - A horse you bring out of its stall waits a moment on the aisle for you, then walks out to the pasture.
   - **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
+  - They leave the barn one after another, those nearest the door first, and trot off onto the grass (B1847).
 - **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   - "Drive to..." lists every place you have found, nearest first, as full-size buttons you scroll with a finger (B1550).
   - It parks at far places and on the city's paving too, and you step out facing the place.
@@ -1373,6 +1375,8 @@ Use those only for testing a branch.
 - **Feed, treat, play and trick (B1797):** each pet's page has a button for all four, at home and when the pet is out with you on foot.
   - You throw the ball or the disc, pull on the rope, or hold the feather wand while the cat leaps at it.
   - Out on a trip you set a bowl down for your pet.
+  - After a meal or a treat, Feed and Treat buttons stay on the screen beside your pet, and you can give more while it is still eating (B1849).
+  - A meal on top of a full bowl is a second helping, for a little more bond.
 - **Bond levels (B1797):** pets have bond levels 1 to 5, and a bar shows how close the next one is.
   - Playing, meals, treats and pats fill the bar, and the first ones of the day count the most.
   - Each one tells you how full the bar is now, and there is no daily limit.
