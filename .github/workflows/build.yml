@@ -772,9 +772,9 @@ jobs:
           gh release upload "$tag" AHorseChapter-dev-unsigned.ipa --clobber
 
       # Firebase App Distribution (B1787): the same archive, signed for the registered iPhones and iPads (ad hoc)
-      # and uploaded to Firebase. Testers are told, and can see the build, only when a pull request in it has the
-      # "notify testers" label (B1790): Firebase always emails the people it shares a build with, so a quiet build
-      # is uploaded but not shared. Runs after the SideStore IPA is published, only for builds of
+      # and uploaded to Firebase. Firebase always emails the people it shares a build with, so every build goes to a
+      # group with only the owner in it, "Every build (owner only)" (B1845), and the testers are told, and can see
+      # the build, only when a pull request in it has the "notify testers" label (B1790). Runs after the SideStore IPA is published, only for builds of
       # `ongoing`, and never fails the build. Does nothing until all six secrets exist. Setup steps: README,
       # "Firebase installs". The app itself carries no Firebase code. Used in place of TestFlight, which Apple
       # closes to testers under 13. The signed file lists the registered device IDs, so it never goes on GitHub
@@ -856,6 +856,7 @@ jobs:
           FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
           GH_TOKEN: ${{ github.token }}
           NOTIFY_LABEL: notify testers
+          OWNER_GROUP: every-build
         run: |
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-key.json"
           trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
@@ -873,14 +874,18 @@ jobs:
             labels="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$n" --jq '.labels[].name' || echo "(could not read the labels of #$n)" >&2)"
             case $'\n'"$labels"$'\n' in *$'\n'"$NOTIFY_LABEL"$'\n'*) NOTIFY="$NOTIFY #$n" ;; esac
           done
+          # Firebase can't share a build without an email. So every build goes to the owner's own group, "Every build (owner only)",
+          # and the other testers get it only with the label (B1845).
           SHARE=()
+          $FB appdistribution:groups:list --project "$(printf '%s' "$FIREBASE_KEY" | jq -r .project_id)" --json > "$RUNNER_TEMP/groups.json"
           if [ -n "$NOTIFY" ]; then
             # Every tester group gets the build: an invite link joins whichever group it was made for.
-            $FB appdistribution:groups:list --project "$(printf '%s' "$FIREBASE_KEY" | jq -r .project_id)" --json > "$RUNNER_TEMP/groups.json"
             GROUPS_CSV="$(jq -r '[.result.groups[].name | split("/") | last] | join(",")' "$RUNNER_TEMP/groups.json")"
             if [ -z "$GROUPS_CSV" ]; then echo "Firebase has no tester group yet" >&2; exit 1; fi
-            SHARE=(--groups "$GROUPS_CSV")
+          else
+            GROUPS_CSV="$(jq -r --arg own "$OWNER_GROUP" '[.result.groups[].name | split("/") | last | select(. == $own)] | join(",")' "$RUNNER_TEMP/groups.json")"
           fi
+          if [ -n "$GROUPS_CSV" ]; then SHARE=(--groups "$GROUPS_CSV"); fi
           # The tool prints a link that downloads the signed file for an hour, and anyone can read this log.
           OUT="$RUNNER_TEMP/firebase-out.txt"
           CODE=0
@@ -891,7 +896,8 @@ jobs:
           if [ -n "$NOTIFY" ]; then
             echo "Email testers: yes. Sent build $GITHUB_RUN_NUMBER to the Firebase testers (label on$NOTIFY)." | tee -a "$GITHUB_STEP_SUMMARY"
           else
-            echo "Email testers: no. Uploaded build $GITHUB_RUN_NUMBER to Firebase without telling testers: no pull request in it has the '$NOTIFY_LABEL' label." | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ -n "$GROUPS_CSV" ]; then who="sent it to the owner's group only"; else who="told nobody (the owner's group is missing)"; fi
+            echo "Email testers: no. Uploaded build $GITHUB_RUN_NUMBER to Firebase and $who: no pull request in it has the '$NOTIFY_LABEL' label." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Firebase - report a problem
