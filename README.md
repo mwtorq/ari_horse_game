@@ -1408,6 +1408,7 @@ Use those only for testing a branch.
   - The clothing shops sell it in seven styles, one in use at a time.
 - **In your backpack (B1795):** wear a pet backpack and a second small pet looks out over your shoulder while you ride.
   - Cats, puppies, Yorkies and Jack Russells fit, and the big dogs run beside you.
+  - Inside is a fleece lining and a cushion the pet sits on.
   - With a backpack two cats can come out with you, and without one it is one cat at a time.
 - **Beside your horse (B1746):** tap Call dogs beside the riding buttons and your dogs come running to your whistle, wherever you are.
   - They run left and right of the horse, from a walk to a full gallop, go around trees and jump low fences.
