@@ -280,8 +280,8 @@ namespace Theater
         List<RanchHorse> Mine()
         {
             mine.Clear();
-            foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (h != null && !h.wild && h.Tamed && h.Needs != null) mine.Add(h);
+            foreach (var h in Market.HorseList.Owned())           // not the ones you sold, and also the ones you caught (B1855)
+                if (!h.seaOnly) mine.Add(h);
             mine.Sort((a, b) => string.CompareOrdinal(a.Needs.displayName, b.Needs.displayName));
             return mine;
         }

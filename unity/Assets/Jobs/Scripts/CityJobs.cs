@@ -407,8 +407,8 @@ namespace Jobs
             if (Time.unscaledTime < ponyAt) return ownPony;
             ponyAt = Time.unscaledTime + 5f;
             ownPony = false;
-            foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (h != null && !h.wild && h.Tamed && IsPony(h)) { ownPony = true; break; }
+            foreach (var h in Market.HorseList.Owned())           // a pony you sold no longer counts (B1855)
+                if (!h.seaOnly && IsPony(h)) { ownPony = true; break; }
             return ownPony;
         }
 

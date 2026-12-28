@@ -1148,6 +1148,7 @@ Use those only for testing a branch.
   - A lesson costs 60 coins x rarity x (1.5 - the stat), so common horses and weak stats cost more (about 95 coins for a common horse at 30) and rare horses and strong stats cost less (about 40 for a rare horse at 60).
   - Each lesson adds a little less than the one before, up to 100.
   - The three-dot menu has a Training page with every horse's five bars, who trains each, today's price and its training level (Green, Started, Schooled, Finished, Champion).
+  - It lists exactly the horses on the Horses page, wild-caught ones too, and none you have sold; so do the Grand Theater's liberty act and the pony ride job (B1855).
   - Trained horses sell for more.
 - **Breeding and foals** at Juan's Breeding Barn (level 2 and up): pick one of your mares by her portrait, then breed her to one of **Juan's studs** (they stand in his barn's stalls) or to **your own stallions**.
   - The foal is born after 4 game days in the mare's own stall, by daylight.
