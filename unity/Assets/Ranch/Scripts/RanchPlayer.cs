@@ -226,6 +226,8 @@ namespace Ranch
             if (plunging) { Orbit(look, move); PlungeStep(dt); return; }        // a dive (B1677)
             if (climbing) { Orbit(look, move); ClimbStep(dt); return; }
             if (sliding) { Orbit(look, move); SlideStep(dt); return; }            // a water slide (B1809)
+            if (OnRide) { nearHorse = null; Orbit(look, move); RideStep(dt); return; }               // the City Wheel, the Carousel (B1816)
+            UpdateRide();
             FindSlide(move);
             UpdateSkates();
             if (sliding) return;
@@ -418,7 +420,7 @@ namespace Ranch
         bool hopping, hopAsk, hopHeld, jumping;
         float hopClock, hopTime, hopPeak, hopHeight, groundedAt = -1f, hopAskedAt = -1f, jumpedAt, turnRate;
         /// <summary>On your feet (not swimming, seated or on a horse): the Jump button shows.</summary>
-        bool CanJump => mount == null && !sitting && !plunging && !climbing && !sliding && !Swimming && !RanchMap.IsOpen;
+        bool CanJump => mount == null && !sitting && !plunging && !climbing && !sliding && !OnRide && !Swimming && !RanchMap.IsOpen;
         Vector3 hopFrom, hopLand;
 
         bool FindHop(out Vector3 land, out float top)
@@ -960,7 +962,7 @@ namespace Ranch
             if (race != null && race.Over(gui)) return true;
             if (CanJump && HopRect().Contains(gui)) return true;
             if (OverClimb(gui)) return true;
-            if (OverSlide(gui) || OverSkates(gui)) return true;
+            if (OverSlide(gui) || OverSkates(gui) || OverRide(gui)) return true;
             if (OverSit(gui)) return true;
             if (mount == null && nearHorse == null && nearStation == null && leading == null) return false;
             if (mount == null && nearHorse != null && nearStation != null && StationSideRect().Contains(gui)) return true;
@@ -1514,6 +1516,7 @@ namespace Ranch
             DrawClimb();
             DrawSlide();
             DrawSkates();
+            DrawRide();
             if (CanJump)
             {
                 // On the touch itself, like the riding Jump (B621).
