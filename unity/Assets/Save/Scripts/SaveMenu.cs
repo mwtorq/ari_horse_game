@@ -13,7 +13,7 @@ namespace Saves
     public partial class SaveMenu : MonoBehaviour
     {
         enum Screen { Hidden, Title, Profiles, Name, ConfirmNew, ConfirmDelete, Story, Creator,
-            Welcome, Cloud, CloudNotice, CloudCode, CloudLetIn, CloudAccount, CloudErase, CloudChoice, CloudWait }
+            Welcome, Cloud, CloudNotice, CloudCode, CloudLetIn, CloudAccount, CloudName, CloudErase, CloudChoice, CloudWait }
 
         Screen screen = Screen.Hidden;
         bool naming;                // Name screen: true = first run (rename the active profile), false = new profile

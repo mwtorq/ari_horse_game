@@ -118,6 +118,13 @@ namespace Saves
 
         public Task AcceptCode(string code) => AuthenticationService.Instance.ConfirmCodeAsync(code);
 
+        /// <summary>The name the player chose for the account, with Unity's number after it; "" when none was chosen.
+        /// It shows in the Unity dashboard's Player Management and nowhere in the game but the account page.</summary>
+        public async Task<string> Name() => await AuthenticationService.Instance.GetPlayerNameAsync(false) ?? "";
+
+        /// <summary>Sets that name and returns it with the number that Unity adds. No spaces, 50 characters at most.</summary>
+        public Task<string> Rename(string name) => AuthenticationService.Instance.UpdatePlayerNameAsync(name);
+
         public void SignOut() { if (Ready) AuthenticationService.Instance.SignOut(true); }
 
         /// <summary>Deletes everything the account keeps in the cloud, then the account.</summary>
