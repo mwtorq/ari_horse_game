@@ -1348,6 +1348,7 @@ Use those only for testing a branch.
 - **Hire stablehands** in town: Danny feeds and waters (20 coins a day), Joe grooms (15), Addie trains racing speed (30) and Caroline trains barrel turning and obedience (30).
   - A hired hand moves to the ranch, tends your horses through the day and is paid each morning.
   - Each hand's work ethic and calmness show beside Hire.
+  - Letting a hired hand go is on the three-dot list, only while you stand beside them, and it asks once more, so nobody is fired by accident (B1856).
   - Farmhand training is slow and stops at 75; paid trainers go on to 100.
 
 ### Pets

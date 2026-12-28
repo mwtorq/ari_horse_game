@@ -14,7 +14,9 @@ namespace Backlog
     ///   Danny feeds and waters (and keeps the troughs full), Joe grooms, Addie trains racing (speed), Caroline trains
     ///   barrels (turning) and obedience (user, Dec 22, 2026: "Caroline only trains barrel/obedience"; B503).
     /// Wages are paid each morning (the first day on hiring). A hand you can't pay goes back to town.
-    /// Beside a hired hand at the ranch the same button lets them go. Hires are kept per profile.
+    /// Beside a hired hand, letting them go is on the three-dot list and asks once more (user, Dec 28, 2026: "too easy to
+    /// accidentally click it and fire your stablehand!", "ellipses menu when near a stablehand"; B1856).
+    /// Hires are kept per profile.
     /// Traits (design point 39, backlog B312): each hand has a work ethic (how fully they top up needs and how
     /// much a trainer's day adds) and a calmness (a calm hand's care makes the horses calmer). The trainers
     /// train inside their wage, slowly and only up to 75; paid trainers (Training.HorseTraining) go on to 100.
@@ -24,6 +26,8 @@ namespace Backlog
     {
         public const string Role = "stablehand";
         const string HiredKey = "hand_hired_", PaidKey = "hand_paid_day";
+        /// <summary>Row on the three-dot list, shown beside a hired hand.</summary>
+        public const int MenuRow = 16;
         const float Reach = 3.6f, WorkEvery = 20f;     // seconds between rounds
         const float TrainPerDay = 0.03f, TrainCap = 0.75f;
 
@@ -68,7 +72,7 @@ namespace Backlog
 
         RanchPlayer player;
         readonly List<Hand> hands = new List<Hand>();
-        Hand near;
+        Hand near, asked;                // beside you, and the one you may let go
         float nearAt, workAt;
         string said = "";
         float saidUntil;
@@ -92,7 +96,7 @@ namespace Backlog
             p.gameObject.AddComponent<Stablehands>().player = p;
         }
 
-        void Awake() { RanchPlayer.ExtraOver += Over; }
+        void Awake() { RanchPlayer.ExtraOver += Over; OpenMenus.Track(this, () => asked != null); }
         void OnDestroy() { RanchPlayer.ExtraOver -= Over; }
 
         IEnumerator Start()
@@ -223,7 +227,7 @@ namespace Backlog
             if (Time.time < nearAt) return;
             nearAt = Time.time + 0.25f;
             near = null;
-            if (player == null || player.Riding) return;
+            if (player == null || player.Riding) { asked = null; return; }
             float best = Reach * Reach;
             foreach (var h in hands)
             {
@@ -231,6 +235,7 @@ namespace Backlog
                 float d = (h.info.transform.position - transform.position).sqrMagnitude;
                 if (d < best) { best = d; near = h; }
             }
+            if (asked != null && (!asked.hired || asked.info == null || (asked.info.transform.position - transform.position).sqrMagnitude > 64f)) asked = null;
         }
 
         /// <summary>One round of chores by every hired hand, for the tame horses at the ranch.</summary>
@@ -288,13 +293,37 @@ namespace Backlog
             note.fontSize = u;
         }
 
+        /// <summary>The question before a hand is let go. The way out is the last button; yes is on the other side.</summary>
+        void DrawPage(int u)
+        {
+            var h = asked;
+            var safe = GameScreen.safeArea;
+            float bh = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f), pad = u * 0.9f;
+            float wide = Mathf.Min(safe.width * 0.9f, u * 26f), tall = Mathf.Min(safe.height * 0.94f, bh + u * 9f + pad * 3f);
+            var p = new Rect(safe.center.x - wide / 2f, GameScreen.height - safe.center.y - tall / 2f, wide, tall);
+            GUI.depth = -16;
+            GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.93f);
+            Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            float half = (wide - pad * 3f) / 2f, foot = p.yMax - pad - bh;
+            Ranch.RanchHud.Label(new Rect(p.x + pad, p.y + pad, wide - pad * 2f, foot - p.y - pad * 2f),
+                $"Let {h.Name} go?\n{h.Name} {JobText(h.job)} for {h.wage} coins a day, and would stop now and go back to town.", note);
+            if (Ranch.RanchHud.Button(new Rect(p.x + pad, foot, half, bh), "Yes, let go", button))
+            {
+                asked = null;
+                SendToTown(h);
+                Say($"{h.Name} heads back to Wild Oaks. You can hire them again there.");
+            }
+            else if (Ranch.RanchHud.Button(new Rect(p.x + pad * 2f + half, foot, half, bh), $"Keep {h.Name}", button)) { asked = null; OpenMenus.BackToList(); }
+        }
+
         static Rect ButtonRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             return new Rect(h * 0.5f, GameScreen.height * 0.42f + h * 2.5f, h * 3.6f, h);
         }
 
-        bool Over(Vector2 gui) => near != null && ButtonRect().Contains(gui);
+        bool Over(Vector2 gui) => asked != null || near != null && (near.hired ? Ranch.RanchHud.MenuOpen && Ranch.RanchHud.MenuSlot(MenuRow).Contains(gui) : ButtonRect().Contains(gui));
 
         void OnGUI()
         {
@@ -307,15 +336,15 @@ namespace Backlog
             int u = Mathf.Max(12, Ranch.RanchHud.FontBase / 34);
             button.fontSize = Mathf.RoundToInt(u * 0.95f);
             note.fontSize = u;
-            if (near != null && player != null && !player.Riding)
+            if (asked != null) DrawPage(u);
+            else if (near != null && near.hired && player != null && !player.Riding)
             {
-                string text = near.hired ? $"Let {near.Name} go" : $"Hire {near.Name}: {JobShort(near.job)}\n{near.wage} coins a day";
-                if (!near.hired) ShowTraits(near, u);
-                if (Ranch.RanchHud.Button(ButtonRect(), text, button))
-                {
-                    if (near.hired) { SendToTown(near); Say($"{near.Name} heads back to Wild Oaks. You can hire them again there."); }
-                    else Hire(near);
-                }
+                if (Ranch.RanchHud.MenuOpen && Ranch.RanchHud.Button(Ranch.RanchHud.MenuSlot(MenuRow), $"Let {near.Name} go", button)) { asked = near; OpenMenus.FromList(); }
+            }
+            else if (near != null && player != null && !player.Riding)
+            {
+                ShowTraits(near, u);
+                if (Ranch.RanchHud.Button(ButtonRect(), $"Hire {near.Name}: {JobShort(near.job)}\n{near.wage} coins a day", button)) Hire(near);
             }
             if (Time.time < saidUntil && said.Length > 0)
             {

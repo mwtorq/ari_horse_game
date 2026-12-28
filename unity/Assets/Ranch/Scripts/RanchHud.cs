@@ -739,7 +739,7 @@ namespace Ranch
         {
             ("Go and do", new[] { 0, 1, 11, 10 }),                   // Map, Tasks, Jobs, Theater
             ("Your horses", new[] { 2, 5, 9, 7, 6, 13, 14 }),        // Horses, Horse, Pack supplies or Feed and water, Training, Stable all, Turn out all, Send home
-            ("Pets and ranch", new[] { 8, 15 }),                     // Pets, Mow
+            ("Pets and ranch", new[] { 8, 15, 16 }),                 // Pets, Mow, Let (a stablehand) go
             ("Settings", new[] { 3, 4, 12 }),                        // Look or Settings, Style, Memory
         };
         static readonly int[] groupCount = new int[MenuGroups.Length];
@@ -890,7 +890,7 @@ namespace Ranch
             var lists = new[]
             {
                 new[] { 1, 0, 0, 0 }, new[] { 2, 2, 0, 2 }, new[] { 4, 4, 0, 3 }, new[] { 4, 4, 1, 3 }, new[] { 4, 6, 1, 3 },
-                new[] { 4, 6, 2, 3 }, new[] { 4, 7, 2, 3 }, new[] { 3, 5, 2, 2 }, new[] { 0, 3, 0, 1 },
+                new[] { 4, 6, 2, 3 }, new[] { 4, 7, 2, 3 }, new[] { 4, 7, 3, 3 }, new[] { 3, 5, 2, 2 }, new[] { 0, 3, 0, 1 },
             };
             foreach (var counts in lists)
             {
