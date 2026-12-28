@@ -1018,6 +1018,8 @@ Use those only for testing a branch.
 - **In and out through the gate:** a horse walking to or from its stall swings through the open gate on a curve, and steps round to face it before it walks out (B1853).
 - **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind.
   - The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
+  - The grain sacks are solid, and both rooms have clear glass windows with bars (B1871).
+  - The lamps light each room from the moment you step up to its door (B1872).
   - The two trash cans stand in the far corner by the barn wall, clear of the doorway between the rooms.
 - **No climbing onto small props**: step onto a can, drum, stool, crate or table by accident and you are set back on the floor where you stood.
 - **Practice arena:** a fenced ring beside the home pasture where two buttons put jumps and barrels up or away (buy more at Mark's).
@@ -1361,6 +1363,7 @@ Use those only for testing a branch.
   - A gate swings away from whoever comes up to it, and waits while a person or horse is in its way.
   - It also stops for a pet in its way, for up to a second and a half.
   - A stall gate opens early for a horse walking to or from its stall and folds back flat against the boards, and the horse waits for it.
+- **Walls are solid to your arms too (B1874):** along a wall indoors you are kept far enough off that your arm stays out of it.
 - **Lead a horse on foot:** it walks behind you and trots to keep up.
   - Let go in a stall to stall it, or turn it out to graze.
 - **Stall auto-care machine** (Mark's, level 3, 225 coins): a hopper and water tank in the food room, with a feeder and drinker in each stall, keep stalled horses fed and watered.

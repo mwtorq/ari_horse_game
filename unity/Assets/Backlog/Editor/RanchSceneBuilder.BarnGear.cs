@@ -223,6 +223,75 @@ namespace Ranch.EditorTools
             return mesh;
         }
 
+        static readonly HashSet<string> WalkInBarns = new HashSet<string> { "Barn", "BarnRundown", "BarnOpen", "BarnRundownOpen" };
+
+        /// <summary>Makes the barn's lean-to (the tack room and the food room) an object of its own, beside the barn. A phone
+        /// lights each object with only the three or four nearest lamps in view, and the barn was one object: from the doorway
+        /// the aisle's lamps took every place, so the tack room stayed dark until you were far enough in for them to drop out
+        /// of view (user, Dec 28, 2026: the lights "should come on when you start to enter", B1872). Its windows get
+        /// see-through glass; the solid pane hid the bars and looked blank from inside (B1871).</summary>
+        static void PartLeanTo(GameObject inst, string model)
+        {
+            const float Wall = 5.46f;                 // the lean-to starts at the barn's side wall, 5.5 m out (build_env.py)
+            var mf = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null && f.sharedMesh.name == model);
+            if (mf == null) { Debug.LogError("[Backlog] lean-to: no mesh named " + model); return; }
+            var whole = mf.sharedMesh;
+            var verts = whole.vertices;
+            var toModel = inst.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+            var beyond = new bool[verts.Length];
+            for (int i = 0; i < verts.Length; i++) beyond[i] = -toModel.MultiplyPoint3x4(verts[i]).x >= Wall;      // BL: the model's x is -x here
+            var barn = new List<int>[whole.subMeshCount];
+            var rooms = new List<int>[whole.subMeshCount];
+            int cut = 0;
+            for (int sub = 0; sub < whole.subMeshCount; sub++)
+            {
+                barn[sub] = new List<int>();
+                rooms[sub] = new List<int>();
+                var tris = whole.GetTriangles(sub);
+                for (int i = 0; i + 2 < tris.Length; i += 3)
+                {
+                    bool own = beyond[tris[i]] && beyond[tris[i + 1]] && beyond[tris[i + 2]];
+                    if (own) cut++;
+                    for (int k = 0; k < 3; k++) (own ? rooms : barn)[sub].Add(tris[i + k]);
+                }
+            }
+            if (cut == 0) { Debug.LogError("[Backlog] lean-to: nothing to part from " + model); return; }
+            var look = mf.GetComponent<MeshRenderer>().sharedMaterials;
+            var go = new GameObject(model + "LeanTo");
+            go.transform.SetParent(mf.transform, false);
+            var part = go.AddComponent<MeshFilter>();
+            var paint = go.AddComponent<MeshRenderer>();
+            var keep = Enumerable.Range(0, whole.subMeshCount).Where(s => rooms[s].Count > 0).ToArray();
+            part.sharedMesh = PartOf(whole, keep.Select(s => rooms[s]).ToArray(), model + "LeanTo");
+            paint.sharedMaterials = keep.Select(s => look[s] != null && look[s].name.StartsWith("glass") && Materials.TryGetValue("window_glass", out var clear) ? clear : look[s]).ToArray();
+            mf.sharedMesh = PartOf(whole, barn, model);      // the same parts in the same order: the back door swaps this mesh for another (B1854)
+            Debug.Log($"[Backlog] lean-to: {cut} triangles of {model} are an object of their own");
+        }
+
+        /// <summary>A mesh with only these triangles of another one, and only the corners they use.</summary>
+        static Mesh PartOf(Mesh whole, List<int>[] parts, string name)
+        {
+            var at = new Dictionary<int, int>();
+            var from = new List<int>();
+            foreach (var part in parts)
+                for (int i = 0; i < part.Count; i++)
+                {
+                    if (!at.TryGetValue(part[i], out int n)) { at[part[i]] = n = from.Count; from.Add(part[i]); }
+                    part[i] = n;
+                }
+            T[] Pick<T>(T[] all) => all == null || all.Length == 0 ? null : from.Select(i => all[i]).ToArray();
+            var mesh = new Mesh { name = name, indexFormat = whole.indexFormat };
+            mesh.vertices = Pick(whole.vertices);
+            mesh.normals = Pick(whole.normals);
+            mesh.tangents = Pick(whole.tangents);
+            mesh.uv = Pick(whole.uv);
+            mesh.subMeshCount = parts.Length;
+            for (int s = 0; s < parts.Length; s++) mesh.SetTriangles(parts[s], s);
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, $"{Gen}/{name}.asset");
+            return mesh;
+        }
+
         static void LightRooms(params Transform[] rooms)
         {
             foreach (var room in rooms)
@@ -279,7 +348,8 @@ namespace Ranch.EditorTools
             // in the far corner by the barn wall (CAN_SPOTS in Tools/blender/build_barnrooms.py, no mesh collider), and
             // each can and drum gets an unseen post as tall as the room, so you walk round it, never onto it.
             foreach (var (bx, by, r) in new[] { (x0 + 0.32f, L.partition + 0.35f, 0.3f), (x0 + 0.92f, L.partition + 0.35f, 0.3f),
-                                                (x1 - 0.34f, 0.15f, 0.33f), (x1 - 0.34f, 0.85f, 0.33f), (x1 - 0.34f, 1.55f, 0.33f) })
+                                                (x1 - 0.34f, 0.15f, 0.33f), (x1 - 0.34f, 0.85f, 0.33f), (x1 - 0.34f, 1.55f, 0.33f),
+                                                (x1 - 0.85f, 1.45f, 0.19f) })      // the last is the wooden bucket (B1871)
             {
                 var post = new GameObject("PropBlock");
                 post.transform.SetParent(root, false);
@@ -289,6 +359,14 @@ namespace Ranch.EditorTools
                 cap.height = 2.2f;
                 cap.center = new Vector3(0f, 1.1f, 0f);
             }
+            // The grain sacks on their pallet, two layers, which you walked into up to the knee (B1871). Same places as in
+            // build_barnrooms.py; you can jump up onto them.
+            var sacks = new GameObject("SackBlock");
+            sacks.transform.SetParent(root, false);
+            sacks.transform.localPosition = BL(x1 - 0.65f, 2.7f, L.floor);
+            void Layer(Vector3 center, Vector3 size) { var b = sacks.AddComponent<BoxCollider>(); b.center = center; b.size = size; }
+            Layer(BL(0f, 0f, 0.21f), new Vector3(1.14f, 0.42f, 1.2f));
+            Layer(BL(0.025f, 0.11f, 0.5f), new Vector3(0.5f, 0.23f, 1.04f));
         }
 
         static Transform Marker(Transform parent, string name, Vector3 local)

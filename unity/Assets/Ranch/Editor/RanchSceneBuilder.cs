@@ -428,6 +428,7 @@ namespace Ranch.EditorTools
                 }
                 r.sharedMaterials = shared;
             }
+            if (WalkInBarns.Contains(model)) PartLeanTo(inst, model);
             var prefab = PrefabUtility.SaveAsPrefabAsset(inst, $"{Gen}/Prefabs/{model}.prefab");
             UnityEngine.Object.DestroyImmediate(inst);
             Prefabs[model] = prefab;

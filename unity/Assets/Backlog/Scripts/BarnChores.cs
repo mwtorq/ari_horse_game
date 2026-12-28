@@ -69,8 +69,17 @@ namespace Backlog
 
         static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
 
-        /// <summary>Bottom row, left, clear of the action column.</summary>
-        static Rect Slot(int col) => new Rect(H * 3.1f + col * H * 2.6f, GameScreen.height * 0.42f + H * 3.75f, H * 2.45f, H);
+        /// <summary>By the left edge, one under the other below the garden's row; side by side where the screen is too low for
+        /// that. They were in a row to the right and lay on Lead, To pasture and Bring out (user, Dec 28, 2026: "Take the hose
+        /// button overlay", B1873).</summary>
+        static Rect Slot(int i)
+        {
+            float top = GameScreen.height * 0.42f + H * 3.75f, step = H * 1.1f;
+            int rows = Mathf.Max(1, Mathf.FloorToInt((GameScreen.height - Ranch.RanchHud.BottomInset - top + H * 0.1f) / step));
+            float left = GameScreen.safeArea.x + H * 0.4f;
+            float pitch = rows == 1 ? Mathf.Min(H * 2.75f, (Ranch.RanchHud.ActionSlot(0, 1).x - left) / 3f) : H * 2.75f;
+            return new Rect(left + i / rows * pitch, top + i % rows * step, pitch - H * 0.15f, H);
+        }
 
         bool Over(Vector2 gui)
         {

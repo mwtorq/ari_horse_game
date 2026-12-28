@@ -16,6 +16,41 @@ namespace Ranch
             return false;
         }
 
+        const float ArmReach = 0.32f;     // from the middle of the body to the outside of a hanging arm, and a little
+        static readonly RaycastHit[] beside = new RaycastHit[8];
+
+        /// <summary>Indoors your body is only 0.2 m to a side, to slip through doorways, so along a wall the arm went into it
+        /// (user, Dec 28, 2026: "Arm in stall wall", B1874). This moves you sideways until the arm is clear; in a gap too narrow
+        /// for both arms, to its middle.</summary>
+        void ArmRoom(Vector3 before, float dt)
+        {
+            if (Swimming || jumping || !body.enabled || !body.isGrounded || body.radius > ArmReach - 0.03f) return;
+            Vector3 right = transform.right;
+            right.y = 0f;
+            right.Normalize();
+            float r = Beside(right), l = Beside(-right);
+            float shift = r < ArmReach && l < ArmReach ? (r - l) * 0.5f : r < ArmReach ? -Mathf.Min(ArmReach - r, l - ArmReach) : l < ArmReach ? Mathf.Min(ArmReach - l, r - ArmReach) : 0f;
+            if (Mathf.Abs(shift) < 0.004f) return;
+            Vector3 step = transform.position - before;
+            step.y = 0f;
+            shift = Mathf.Sign(shift) * Mathf.Min(Mathf.Abs(shift), step.magnitude + GiveWay * dt);
+            // Never off a ledge.
+            if (!RanchHorse.GroundBelow(transform.position + right * (shift + Mathf.Sign(shift) * 0.1f) + Vector3.up * 0.5f, 1.1f, out _)) return;
+            body.Move(right * shift);
+        }
+
+        /// <summary>How far it is to something solid on this side, between the hand and the shoulder.</summary>
+        float Beside(Vector3 way)
+        {
+            const float Thick = 0.08f, Look = 0.7f;
+            Vector3 feet = transform.position;
+            int n = Physics.CapsuleCastNonAlloc(feet + Vector3.up * 0.9f, feet + Vector3.up * 1.4f, Thick, way, beside, Look, ~0, QueryTriggerInteraction.Ignore);
+            float best = Look + Thick;
+            for (int i = 0; i < n; i++)
+                if (beside[i].distance > 0f && !RanchHorse.Alive(beside[i].collider)) best = Mathf.Min(best, beside[i].distance + Thick);
+            return best;
+        }
+
         /// <summary>Takes back the part of this frame's step that went into a horse. before is where the step began.</summary>
         void KeepOutOfHorses(Vector3 before, float dt)
         {
