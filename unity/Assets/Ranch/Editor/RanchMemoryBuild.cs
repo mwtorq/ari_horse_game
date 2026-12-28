@@ -119,6 +119,9 @@ namespace Ranch.EditorTools
 
             var copies = new Dictionary<Mesh, Mesh>();
             var counted = new HashSet<Mesh>();
+            // Places made of the same meshes (street trees, lamp posts, fence runs) share one mesh list, as people do:
+            // 10,315 places wrote 10,315 files, which took over 6 minutes of every build (B1827).
+            var sets = new Dictionary<string, string>();
             long moved = 0;
             int count = 0, parts = 0, kept = 0, wallCount = 0;
             // The check place is the one with the most geometry; it is shot as built before anything moves.
@@ -157,17 +160,31 @@ namespace Ranch.EditorTools
                     if (mc.sharedMesh != null && !colliderMeshes.Contains(mc.sharedMesh)) walls.Add(mc);
                 if (filters.Count == 0 && walls.Count == 0) continue;
 
-                string name = "P" + count.ToString("000");
-                var set = ScriptableObject.CreateInstance<RanchPlaceMeshes>();
-                AssetDatabase.CreateAsset(set, Folder + "/" + name + ".asset");
-                var meshes = new List<Mesh>();
+                // Which meshes the place uses, in the order its parts first use them, and which one each part takes.
+                var used = new List<Mesh>();
                 var index = new Dictionary<Mesh, int>();
                 var slots = new int[filters.Count + walls.Count];
-                long bytes = 0;
+                var key = new System.Text.StringBuilder();
                 for (int i = 0; i < slots.Length; i++)
                 {
                     Mesh m = i < filters.Count ? filters[i].sharedMesh : walls[i - filters.Count].sharedMesh;
                     if (!index.TryGetValue(m, out int slot))
+                    {
+                        slot = used.Count;
+                        used.Add(m);
+                        index[m] = slot;
+                        key.Append(m.GetInstanceID()).Append(',');
+                        if (counted.Add(m)) moved += Geometry(m);
+                    }
+                    slots[i] = slot;
+                }
+                if (!sets.TryGetValue(key.ToString(), out string res))
+                {
+                    string name = "P" + sets.Count.ToString("000");
+                    var set = ScriptableObject.CreateInstance<RanchPlaceMeshes>();
+                    AssetDatabase.CreateAsset(set, Folder + "/" + name + ".asset");
+                    var meshes = new List<Mesh>();
+                    foreach (var m in used)
                     {
                         Mesh keep = m;
                         if (string.IsNullOrEmpty(AssetDatabase.GetAssetPath(m)))
@@ -178,25 +195,21 @@ namespace Ranch.EditorTools
                             {
                                 keep = UnityEngine.Object.Instantiate(m);
                                 keep.name = m.name;
-                                if (i < filters.Count && !UsedByWall(m, walls)) NotReadable(keep);
+                                if (!UsedByWall(m, walls)) NotReadable(keep);
                                 AssetDatabase.AddObjectToAsset(keep, set);
                                 copies[m] = keep;
                             }
                         }
-                        slot = meshes.Count;
                         meshes.Add(keep);
-                        index[m] = slot;
-                        long g = Geometry(m);
-                        bytes += g;
-                        if (counted.Add(m)) moved += g;
                     }
-                    slots[i] = slot;
+                    set.meshes = meshes.ToArray();
+                    EditorUtility.SetDirty(set);
+                    res = "WorldPlaces/" + name;
+                    sets[key.ToString()] = res;
                 }
-                set.meshes = meshes.ToArray();
-                EditorUtility.SetDirty(set);
 
                 var ps = child.gameObject.AddComponent<RanchPlaceStream>();
-                ps.resource = "WorldPlaces/" + name;
+                ps.resource = res;
                 ps.filters = filters.ToArray();
                 ps.walls = walls.ToArray();
                 ps.slots = slots;
@@ -210,7 +223,7 @@ namespace Ranch.EditorTools
             }
             EndBatch();
             AssetDatabase.SaveAssets();
-            Debug.Log($"[Memory] places streamed: {count} places, {parts} parts and {wallCount} mesh colliders, {counted.Count} meshes, {moved / 1048576f:0.0} MB of geometry " +
+            Debug.Log($"[Memory] places streamed: {count} places sharing {sets.Count} mesh lists, {parts} parts and {wallCount} mesh colliders, {counted.Count} meshes, {moved / 1048576f:0.0} MB of geometry " +
                       $"load only near the player; {kept} parts share a mesh with a collider elsewhere and stay");
 
             var checkPs = check != null ? check.GetComponent<RanchPlaceStream>() : null;
