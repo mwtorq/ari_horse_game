@@ -147,6 +147,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   The game refits its picture when its window changes size (B1798).
 - **Dec 27, 5:51 PM:** "add brief instructions to the ipad for parents artifact on how to adjust from windowed mode to full screen": the parents' iPad setup page says to choose Full Screen Apps under Settings > Multitasking & Gestures, then close and reopen the game (B1787, B1798).
 - **Dec 27, 6:26 PM:** the game gets its own privacy policy, modeled on another policy of the user's and published on its own Google Site, https://sites.google.com/view/a-horse-chapter-privacy-policy (B1803).
+- **Dec 28, 10:51 AM (B1845):** "I want every build to go to Firebase, but do not want to email testers every time necessarily": every build is shared with a Firebase group that has only the user in it; testers get a build, and its email, only with the `notify testers` label (B1790).
 
 ## 4. Art direction and look
 
@@ -517,6 +518,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 3:45 PM:** "if you don't feed as necessary, bond amount (but not level) goes down": a pet that isn't fed when it needs it loses bond within its level, never a level (B1797).
 - **Dec 27, 3:48 PM:** "no, don't reuse - make good movements": pet tricks get new, well-made movements, not the pet movements the game already has, even when that takes longer (B1797).
 - **Dec 27, 9:00 PM:** "pets are not growing their bond?": everything you do with a pet raises its bond, with no daily limit, and the game says how full the bar is each time; a day without food takes 6% instead of 12%, the thread's pick (B1797).
+- **Dec 28, 11:25 AM:** horses you turn out leave the barn one after another, nearest the door first (B1847).
+- **Dec 28, 11:39 AM:** horses in the pasture wear no tack; it goes back on immediately when you ride one from the pasture (B1850).
 
 ## 7. Horses: models, breeds and looks
 
