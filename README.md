@@ -1888,6 +1888,10 @@ Use those only for testing a branch.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
   - Two notices at the same moment, such as "Good morning!" and a dirty stall, sit one under the other and never on top of each other (B1784).
+  - A word on a button never breaks over two lines: the words get smaller, or the button gets more room (B705).
+  - The Profiles page on an upright phone has Resume or Play, Rename and Delete in one row of equal buttons under each profile.
+  - The buttons of the three-dot list always form an even grid with no empty places, on every screen size (B1818).
+  - When the last row is not full, its buttons are wider, so both edges of the list stay straight.
   - Notices have no box, so they never look like buttons: their words are light with a dark edge over a dark view and dark with a light edge over a bright one, and change as the view behind them changes (B1785).
   - The horse stats and their Name and Hide buttons stay in one place and hide together while the three-dot list or any page is open (B1760).
   - Hide sits inside the stats panel, in its bottom right corner (B1764).
