@@ -831,24 +831,29 @@ The latest build of the `ongoing` branch is published to the prerelease **[`unit
 Install it with SideStore.
 The release notes name the GitHub Actions run that built it and list the pull requests and commits it added.
 
-**Firebase installs** (iPhone and iPad, B1787) are a second way to get the same `ongoing` build, beside SideStore.
+**Firebase installs** (iPhone and iPad, B1787; Android, B1866) are a second way to get the same `ongoing` build, beside SideStore and the APK download.
 They stay off until the setup below is done; the app itself has no Firebase code in it.
-They take the place of TestFlight, which Apple doesn't allow for testers under 13.
-- **Testers:** each one opens the Firebase invitation in Safari on the iPhone or iPad, signs in with a Google account (a parent's works) and taps Register device.
+On iPhone and iPad they take the place of TestFlight, which Apple doesn't allow for testers under 13.
+- **iPhone and iPad testers:** each one opens the Firebase invitation in Safari on the iPhone or iPad, signs in with a Google account (a parent's works) and taps Register device.
   - Firebase then emails the project's owner the device ID, with no computer needed.
   - The owner adds the ID under Devices in the Apple developer account.
   - The device can install from the next build on.
+- **Android testers:** each one opens the Firebase invitation on the phone or tablet, signs in with a Google account and downloads the build.
+  - No device has to be registered.
+  - It is the same APK as the GitHub download, so either one installs over the other and keeps its saves.
 - **Every build, for the owner:** each `ongoing` build goes to the Firebase group "Every build (owner only)", which holds only the project's owner (B1845).
   - Firebase emails whoever a build is shared with, so only the owner gets that email.
 - **Telling testers:** the other testers don't see a build or get an email unless you ask (B1790).
   - To ask, add the `notify testers` label to any pull request in the build, before it merges or while the build runs; every tester group then gets it.
   - Each run's summary on GitHub says "Email testers: yes" or "no" under "What this build makes", and the iPhone job adds the final answer when it uploads.
+  - One label covers both versions, so testers get one email for the iPhone version and one for the Android version.
   - To share a build later, open it in the Firebase console under App Distribution, add the tester groups and choose Distribute.
-- **Firebase:** a project with an Apple app for `com.timberwilde.ahorsechapter`, App Distribution started, and at least one tester group.
+- **Firebase:** a project with an Apple app and an Android app, both for `com.timberwilde.ahorsechapter`, App Distribution started for each, and at least one tester group.
   - An invite link from Firebase, as a QR code, lets a tester join from the iPhone or iPad itself.
   - A service account with the Firebase App Distribution Admin role, and its JSON key.
 - **Apple:** a team API key with the Admin role from App Store Connect.
 - **Repository secrets:** `APP_STORE_CONNECT_API_KEY` (the text of the `.p8` file), `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APPLE_TEAM_ID`, `FIREBASE_IOS_APP_ID` and `FIREBASE_SERVICE_ACCOUNT_JSON`.
+  - Android needs `FIREBASE_ANDROID_APP_ID` and the same `FIREBASE_SERVICE_ACCOUNT_JSON`.
 
 The **Android** build of the same commit is on the same page as `AHorseChapter-dev.apk`.
 Download it on the phone or tablet, open it and allow the install ("install unknown apps" for the browser or files app).
@@ -2025,6 +2030,8 @@ Its jobs run side by side, and each shows as its own check:
    - On `ongoing`, once the Firebase secrets exist, it then signs the same archive for the registered devices and uploads it to Firebase for the owner's own group, telling testers only when a pull request in the build has the `notify testers` label (B1787, B1790, B1845);
      a problem there never fails the build or touches the SideStore IPA.
 5. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
+   - On `ongoing`, once `FIREBASE_ANDROID_APP_ID` exists, it also uploads the APK to Firebase under the same rules as the iPhone version (B1866);
+     a problem there never fails the build or touches the APK on GitHub.
 6. **Windows PC** (Linux only, B1701): generates the same scene and zips a 64-bit Windows game.
    - It starts from the iOS build's import cache and saves none of its own, because the caches already fill GitHub's limit.
 7. **Fold doc changes** (seconds, Linux, after each merge into `ongoing`, B812): moves the backlog rows and design decisions from the merged PRs' change files in [`docs/changes/`](docs/changes/README.md) into `docs/request-backlog.md` and `docs/design-decisions.md`, deletes the change files and pushes one `[skip ci]` commit, so feature PRs never edit the same lines of those files.
