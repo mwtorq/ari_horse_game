@@ -114,10 +114,11 @@ namespace Pets
             dayAt = Time.time + 1f;
             day = PetBook.Today;
             var up = PetBook.GrowUp();
-            var hungry = PetBook.Meals();
+            var hungry = PetBook.Meals(out var lost);
             string line = "";
             if (up.Count > 0) line = $"{PetPack.Names(up.ConvertAll(p => p.name))} {(up.Count == 1 ? "is" : "are")} all grown up!";
             if (hungry.Count > 0) line += (line.Length > 0 ? "\n" : "") + $"{PetPack.Names(hungry.ConvertAll(p => p.name))} {(hungry.Count == 1 ? "needs" : "need")} food today.";
+            if (lost.Count > 0) line += (line.Length > 0 ? "\n" : "") + $"{PetPack.Names(lost.ConvertAll(p => p.name))} went without food and lost some bond.";
             if (line.Length > 0) pages.Say(line, 7f);
         }
 
@@ -482,10 +483,10 @@ namespace Pets
             if (pet.motion.Pose != "Sleep" && pet.motion.Pose != "Lie") { pet.Face(player.transform.position); pet.Take(pet.info.Cat ? "Sit" : "Happy"); }
             else if (pet.motion.Pose == "Sleep") pet.Take("Lie");
             var lines = pet.info.Cat ? CatLikes : DogLikes;
-            pages.Say(string.Format(lines[Random.Range(0, lines.Length)], pet.info.name), 3f);
             if (pet.info.Cat) GameSound.GameSounds.Play("Pets/purr", pet.transform.position, 0.7f, 8f);
             else if (Random.value < 0.5f) pet.Speak(0.4f);
-            PetBook.Closer(pet.info, PetBook.Fun.Pat);
+            string bond = PetBook.Closer(pet.info, PetBook.Fun.Pat);
+            pages.Say(string.Format(lines[Random.Range(0, lines.Length)], pet.info.name) + bond, 3f);
             Wait(pet, 5f, 9f);
         }
 

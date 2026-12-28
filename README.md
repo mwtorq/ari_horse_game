@@ -1349,8 +1349,9 @@ Use those only for testing a branch.
   - You throw the ball or the disc, pull on the rope, or hold the feather wand while the cat leaps at it.
   - Out on a trip you set a bowl down for your pet.
 - **Bond levels (B1797):** pets have bond levels 1 to 5, and a bar shows how close the next one is.
-  - Playing, meals, treats and pats fill the bar, and the first game of the day counts the most.
-  - A day without food takes some of the bar away, but never a level.
+  - Playing, meals, treats and pats fill the bar, and the first ones of the day count the most.
+  - Each one tells you how full the bar is now, and there is no daily limit.
+  - A day without food takes a little of the bar away, but never a level, and a message tells you.
   - A message each morning names the pets that need food.
   - A new pet comes with 5 meals, and so do the pets you already have.
 - **Tricks (B1797):** each level teaches a new trick, five for every breed, each with its own movement.
