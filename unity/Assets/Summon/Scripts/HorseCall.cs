@@ -7,8 +7,9 @@ using UnityEngine.SceneManagement;
 namespace Summon
 {
     /// <summary>
-    /// Call your horse (backlog B280, "Need to be able to summon horses"). On foot, a "Call horse" button under
-    /// the Map button whistles for one of your own horses (a picker opens when you own more than one). A horse
+    /// Call your horse (backlog B280, "Need to be able to summon horses"). On foot, Call beside a
+    /// horse in the Horses list (Market.HorseList) whistles for it; there is no button of its own any more (user,
+    /// Dec 27, 2026: "combine Call Horse button into the Horses button and functionality there", B1804). A horse
     /// within earshot answers with a whinny and comes to you at whatever pace the distance needs. A horse that is
     /// far off, in its stall or in another part of the world is brought round out of sight behind you, so it
     /// still gallops in rather than popping up in view. It then stands beside you, ready to ride.
@@ -30,12 +31,10 @@ namespace Summon
         RanchHorse coming;
         float comingSince, bestGap, bestAt, answerAt;
         int fetches;
-        bool picking;
-        Vector2 pickScroll;
         string note = "";
         float noteUntil;
-        GUIStyle button, row, label, title;
-        Texture2D white;
+        GUIStyle label;
+        static HorseCall instance;
         RanchShow show;
         RanchRace race;
         static AudioClip whistle;
@@ -54,15 +53,14 @@ namespace Summon
             p.gameObject.AddComponent<HorseCall>().player = p;
         }
 
-        void Awake() { RanchPlayer.ExtraOver += Over; }
-        void OnDestroy() { RanchPlayer.ExtraOver -= Over; }
+        void Awake() { instance = this; }
+        void OnDestroy() { if (instance == this) instance = null; }
 
         void Start()
         {
             if (player == null) player = GetComponent<RanchPlayer>();
             show = FindFirstObjectByType<RanchShow>();
             race = FindFirstObjectByType<RanchRace>();
-            white = Texture2D.whiteTexture;
         }
 
         // ------------------------------------------------------------------ which horses
@@ -128,7 +126,6 @@ namespace Summon
         // ------------------------------------------------------------------ calling
         void Whistle(RanchHorse h)
         {
-            picking = false;
             string no = Blocked();
             if (no != null) { Say(no); return; }
             if (coming != null && coming != h) coming.Call(null);
@@ -302,80 +299,28 @@ namespace Summon
         // ------------------------------------------------------------------ screen
         void Say(string text) { note = text; noteUntil = Time.time + 3.5f; }
 
-        static Rect CallRect()
-        {
-            return RanchHud.MenuSlot(2);          // on the three-dot list, top right (ranch thread, B324)
-        }
+        /// <summary>The horses you can call from here; none on horseback or during a show or race.</summary>
+        public static List<RanchHorse> Callable() => instance == null || instance.Hidden ? new List<RanchHorse>() : instance.Yours();
 
-        Rect PickRect(int count)
-        {
-            float u = Mathf.Max(36f, Ranch.RanchHud.ButtonBase * 0.075f);
-            float w = Mathf.Min(GameScreen.width * 0.86f, u * 8f);
-            // As many rows as fit on the screen (B1426), so the list scrolls only when it must.
-            float fit = Mathf.Max(3f, Mathf.Floor((GameScreen.height * 0.86f - u * 2.6f) / (u * 1.15f)));
-            float rows = Mathf.Min(count, fit);
-            float hh = u * (1.4f + rows * 1.15f + 1.2f);
-            return new Rect((GameScreen.width - w) / 2f, (GameScreen.height - hh) / 2f, w, hh);
-        }
+        /// <summary>Whistles for this horse: Call in the Horses list.</summary>
+        public static void CallNow(RanchHorse h) { if (instance != null && h != null && !instance.Hidden) instance.Whistle(h); }
 
-        bool Over(Vector2 gui)
+        /// <summary>Where a horse is now, in a few words, for the Horses list: "In stall 3", "240 yd away".</summary>
+        public static string Where(RanchHorse h)
         {
-            if (Hidden) return false;
-            if (picking) return true;                      // the picker takes every touch while it is open
-            return (RanchHud.MenuOpen || coming != null) && CallRect().Contains(gui);
+            if (instance == null || h == null) return "";
+            if (h.Ridden) return "You are riding it";
+            if (h == instance.coming) return "On its way to you";
+            if (h.StallNumber > 0 && RanchStall.Near(h.transform.position, 1.9f) != null) return "In stall " + h.StallNumber;
+            float gap = instance.Gap(h);
+            return gap < 6f ? "Beside you" : gap < 160f ? Mathf.RoundToInt(gap * 1.0936f / 5f) * 5 + " yd away" : (gap / 1609.34f).ToString("0.0") + " mi away";   // miles (user, Dec 23)
         }
 
         void OnGUI()
         {
-            if (Hidden) { picking = false; return; }
-            if (button == null)
-            {
-                button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
-                row = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleLeft, padding = new RectOffset(14, 10, 4, 4) };
-                label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
-                title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-            }
-            var yours = Yours();
-            if (yours.Count == 0) { picking = false; DrawNote(); return; }
-            button.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
-            GUI.color = new Color(1f, 1f, 1f, 0.85f);
-            string text = coming != null ? "Calling..." : "Call horse";
-            if ((RanchHud.MenuOpen || coming != null) && Ranch.RanchHud.Button(CallRect(), text, button))
-            {
-                RanchHud.MenuOpen = false;
-                if (yours.Count == 1) Whistle(yours[0]);
-                else picking = !picking;
-            }
-            GUI.color = Color.white;
-            if (picking) DrawPicker(yours);
+            if (Hidden) return;
+            if (label == null) label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
             DrawNote();
-        }
-
-        void DrawPicker(List<RanchHorse> yours)
-        {
-            GUI.depth = -15;
-            Rect p = PickRect(yours.Count);
-            float u = Mathf.Max(36f, Ranch.RanchHud.ButtonBase * 0.075f);
-            GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.88f);
-            Ranch.RanchHud.Shape(p, white);
-            GUI.color = Color.white;
-            title.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 30);
-            Ranch.RanchHud.Label(new Rect(p.x, p.y + u * 0.2f, p.width, u), "Which horse?", title);
-            row.fontSize = Mathf.Max(13, Ranch.RanchHud.FontBase / 34);
-            var view = new Rect(p.x + u * 0.3f, p.y + u * 1.4f, p.width - u * 0.6f, p.height - u * 2.8f);
-            var inner = new Rect(0f, 0f, view.width, yours.Count * u * 1.15f);
-            pickScroll = Ranch.RanchHud.BeginScroll(view, pickScroll, inner);
-            for (int i = 0; i < yours.Count; i++)
-            {
-                var h = yours[i];
-                float gap = Gap(h);
-                string where = h.StallNumber > 0 && RanchStall.Near(h.transform.position, 1.9f) != null ? "in stall " + h.StallNumber
-                    : gap < 160f ? Mathf.RoundToInt(gap * 1.0936f / 5f) * 5 + " yd away" : (gap / 1609.34f).ToString("0.0") + " mi away";   // miles (user, Dec 23)
-                if (Ranch.RanchHud.Button(new Rect(0f, i * u * 1.15f, inner.width, u), Name(h) + "   (" + where + ")", row)) { Whistle(h); break; }
-            }
-            Ranch.RanchHud.EndScroll();
-            button.fontSize = Mathf.Max(13, Ranch.RanchHud.FontBase / 34);
-            if (Ranch.RanchHud.Button(new Rect(p.x + p.width / 2f - u * 1.6f, p.yMax - u * 1.2f, u * 3.2f, u * 0.95f), "Cancel", button)) picking = false;
         }
 
         void DrawNote()

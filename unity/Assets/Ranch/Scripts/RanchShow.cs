@@ -94,25 +94,29 @@ namespace Ranch
             jumpsSeen = player.Mount.JumpsTaken;
             PlaceOnStart(player.Mount);
             goAt = Time.time + 3f;          // the round begins three seconds after Start
-            player.Mount.holdUntil = goAt;  // and the horse stands in the gate until then (B1213)
+            player.Mount.holdUntil = goAt;  // and the horse stands on the line until then (B1213)
             endAt = goAt + RoundSeconds;
             banner = course ? "A new course: jump fences 1 to 6 in order, then ride through the finish flags. Clean jumps score most."
                 : "Jump as many fences as you can. Clean jumps score most.";
             bannerUntil = Time.time + 5f;
         }
 
-        // The jump ring's gate (Tools/world/make_world.py, P["jump"]): the opening in its west fence, at the end of the
-        // path, and the middle of the ring. The show used to measure from the rider instead of the ring, so Start left
-        // you about where you were (user, Dec 25: "did not take me to entrance. started where I was"; B1576).
+        // The jump ring's gate (Tools/world/make_world.py, P["jump"]) and the middle of the ring: only for a ring with no
+        // starting line.
         static readonly Vector2 Gate = new Vector2(611f, -45.5f), Middle = new Vector2(630f, -47f);
 
-        /// <summary>Start takes you to the ring's entrance: standing in the gate, horse and view facing the course.</summary>
+        /// <summary>Start puts you on the course's starting line, horse and view facing fence 1 (user, Dec 27, 2026:
+        /// "jumping: needs to start at starting line, not fence"; B1576). It used to be the gate, which could face any fence.</summary>
         void PlaceOnStart(RanchHorse h)
         {
             if (h == null) return;
-            Vector3 spot = new Vector3(Gate.x, h.transform.position.y, Gate.y);
+            if (!course || !JumpCourse.StartSpot(out Vector2 at, out float yaw))
+            {
+                at = Gate;
+                yaw = Mathf.Atan2(Middle.x - Gate.x, Middle.y - Gate.y) * Mathf.Rad2Deg;
+            }
+            Vector3 spot = new Vector3(at.x, h.transform.position.y, at.y);
             if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
-            float yaw = Mathf.Atan2(Middle.x - Gate.x, Middle.y - Gate.y) * Mathf.Rad2Deg;
             h.PlaceAt(spot + Vector3.up * 0.1f, yaw);
             player.FaceArrival(yaw);
         }
