@@ -15,8 +15,9 @@ namespace Ranch.EditorTools
     /// </summary>
     public static partial class RanchSceneBuilder
     {
-        /// <summary>How many traveler horses are built. At most TravelerRoads.MaxOut are out at once.</summary>
-        const int TravelerPool = 3;
+        /// <summary>How many traveler horses are built: five for the tour guide's group (Jobs.JobTourists, B1813) and one to spare.
+        /// At most TravelerRoads.MaxOut travelers are out at once. They share their meshes, so a spare one costs little.</summary>
+        const int TravelerPool = 6;
         static readonly string[] TravelerBreeds = { "Quarter Horse", "Morgan", "Mustang", "Arabian", "Paint", "Tennessee Walking Horse", "Haflinger", "Thoroughbred", "Appaloosa", "Fjord" };
         static readonly List<RanchHorse> travelerHorses = new List<RanchHorse>();
         static Transform travelerRoot;

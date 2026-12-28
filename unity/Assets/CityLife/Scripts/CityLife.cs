@@ -102,6 +102,7 @@ namespace CityLife
             Map();
             // Devices with 3 GB or less (the 9th gen iPad) get smaller pools.
             bool low = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
+            lowMemory = low;
             carCap = Mathf.Min(cars.Length, low ? 10 : 17);   // 14 cars and 3 buses (2 buses in the first 10)
             walkerCap = Mathf.Min(walkers.Length, low ? 22 : 32);   // a quarter of them children (B1416)
             if (GetComponent<BusRide>() == null) gameObject.AddComponent<BusRide>();       // riding the bus (B1547)
@@ -331,9 +332,15 @@ namespace CityLife
             var cam = Camera.main;
             float hour = Hour;
             Tend<CityCar>(cars, carCap, Busy(hour, true), CarGone, cam, me, SpawnCar);
-            Tend<CityWalker>(walkers, walkerCap, Busy(hour, false), WalkGone, cam, me, SpawnWalker);
+            Tend<CityWalker>(walkers, walkerCap, Busy(hour, false) * WalkerShare, WalkGone, cam, me, SpawnWalker);
             TendRiders(cam, me, hour);
         }
+
+        bool lowMemory;
+
+        /// <summary>On a small device fewer people are on the sidewalks while a tour group rides with you (B1813), so the
+        /// street is no heavier to draw: two walkers fewer for each tourist.</summary>
+        float WalkerShare => lowMemory && walkerCap > 0 ? Mathf.Max(0.5f, 1f - 2f * Jobs.JobTourists.Count / walkerCap) : 1f;
 
         bool NearCity(Vector3 p, float m) => p.x >= min.x - m && p.z >= min.y - m && p.x + p.z >= diagonal - m;
 
