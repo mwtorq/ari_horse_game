@@ -1345,6 +1345,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 10:07 AM:** "Start these optimizations": the three iPhone build speedups start now, and the world and screen checks stay as they are (B1827).
 - **Dec 28, 11:54 AM (B1851):** "include in 1399": the move to version 6 of the Unity build step goes into PR 1399 with the other workflow fixes, after one test build.
 - **Dec 28, 3:54 PM (B1866):** "can Android APK be added to Firebase?": yes, every `ongoing` APK goes to Firebase under the same rules as the iPhone version, beside the GitHub download.
+- **Dec 28, 5:12 PM (B1870):** a build that goes to testers describes "EVERYTHING since the LAST release where notify testers was flagged" in Firebase, on iPhone and Android; builds only the owner gets keep the short list.
 
 ## 22. Assets, licenses and secrets
 

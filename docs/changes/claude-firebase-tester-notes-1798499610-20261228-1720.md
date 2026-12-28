@@ -1,4 +1,0 @@
-## backlog: Open
-| B1870 | Firebase description for testers lists everything since the last build they got | built, awaiting your check: the first build with the `notify testers` label after this merges shows it | User → coordinator | 2026-12-28 | User (5:12 PM CST): "when "notify testers" is flagged, is there any way to adjust the Firebase release description to include EVERYTHING since the LAST release where notify testers was flagged?" `unity/Tools/ci/firebase_notes.py`, for iPhone and Android; builds without the label keep their short list | B1790, B1845, B1866 |
-## decisions: Builds, CI and repository
-- **Dec 28, 5:12 PM (B1870):** a build that goes to testers describes "EVERYTHING since the LAST release where notify testers was flagged" in Firebase, on iPhone and Android; builds only the owner gets keep the short list.
