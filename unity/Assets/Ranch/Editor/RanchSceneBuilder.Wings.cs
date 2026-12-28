@@ -162,6 +162,7 @@ namespace Ranch.EditorTools
                 swing.swingsPerSecond = 1.2f;
                 swing.anyHorse = true;
                 swing.midpoint = hinge.TransformPoint(new Vector3(0f, 0f, 0.72f));
+                AddGateLeaf(hinge.gameObject);
             }
             foreach (float along in new[] { -3.9f, 3.9f })
             {
