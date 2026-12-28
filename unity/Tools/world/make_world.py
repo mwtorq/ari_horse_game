@@ -2564,8 +2564,14 @@ for ci_ in range(-14, 15):
         if float(city_sd_at(bx_, bz_)) > -45:          # whole blocks only, inside the city's edge
             continue
         n_blocks += 1
-        if (ci_, cj_) in CENTRAL_PARK:
+        # Lawns and the canal have no paved block, but the streets round them do run by (B1867): their half of the street.
+        if (ci_, cj_) in CENTRAL_PARK:                # a corner each, its two streets at local +x and +z
+            put("CityLawnCorner", bx_, bz_, r={(4, 4): 0.0, (4, 3): 90.0, (3, 3): 180.0, (3, 4): 270.0}[(ci_, cj_)], col=2, y=c_y + 0.05)
             continue
+        if (ci_, cj_) in CANAL_BLOCKS:
+            put("CityCanalBlock" if ci_ == -5 else "CityCanalEnd", bx_, bz_, r=180.0 if ci_ == -4 else 0.0, col=2, y=c_y + 0.05)
+        elif (ci_, cj_) in CITY_PARKS:
+            put("CityLawnBlock", bx_, bz_, col=2, y=c_y + 0.05)
         if (ci_, cj_) in CITY_PARKS:                  # a small park now and then, away from downtown
             for ox_ in (-12.0, 12.0):
                 if (ci_, cj_) in CANAL_BLOCKS:            # by the canal: on the quay, looking at the water (B1061)
@@ -2606,7 +2612,7 @@ for ci_ in range(-14, 15):
 print("city blocks", n_blocks, "parks", n_parks, "buildings", n_city)
 # The canal pieces (B1061): a quay block each side of the Canal Bridge, ending in culverts, and the two cross streets
 # on stone road bridges. Rowboats tied up at the quays; the water is a ribbon like the rivers (horses drink there).
-for ci_, model_, yaw_ in ((-6, "CanalEnd", 0.0), (-4, "CanalEnd", 180.0)):
+for ci_, model_, yaw_ in ((-6, "CanalEnd", 180.0), (-4, "CanalEnd", 0.0)):          # the culverts at the far ends (B1867: they stood against the bridge)
     bx_, _bz = city_block_xz(ci_, CANAL_ROW)
     put(model_, bx_, CANAL_Z, r=yaw_, col=2, y=c_y + 0.26)
 for sx_ in (city_block_xz(-6, 0)[0] + 37.0, city_block_xz(-5, 0)[0] + 37.0):

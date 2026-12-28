@@ -46,7 +46,7 @@ namespace World.EditorTools
             var pads = new List<Box2>();          // the city's 74 m street cells: only their 60 m paved middle is free
             foreach (var p in file.props)
             {
-                if (p.m == "CityBlock")
+                if (GroundsCheck.IsStreetCell(p.m))
                 {
                     pads.Add(new Box2 { c = new Vector2(p.x, p.z), h = new Vector2(37f, 37f), yaw = p.r });
                     continue;
