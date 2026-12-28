@@ -214,7 +214,7 @@ def backpack(models, rider):
     def at(x, y, t, puff=1.0):
         """t 0 is the foot, 1 the rim. Flat against the back, full toward the rear, narrower at the rim."""
         fat = (1 + .09 * math.sin(math.pi * min(1, t * 1.05)) - .03 * t) * puff
-        yy = y * D * (fat * 1.08 if y > 0 else 1.0)
+        yy = y * D * (fat * 1.08 if y > 0 else puff)
         return (x * W * fat, mid + yy, top - H + H * t)
 
     foot = [[at(x, y, 0, q)[:2] + (top - H + .03 * (q / .96) ** 6 - .03,) for x, y in loop] for q in (.01, .5, .8, .9, .96)]
@@ -222,8 +222,10 @@ def backpack(models, rider):
     p.grid("leather2", [[(at(x, y, t, .96 + .04 * min(1, t / .06))) for x, y in loop] for t in (0, .03, .08, .15, .22)], True, rep=8)
     p.grid("leather", [[at(x, y, t) for x, y in loop] for t in (.22, .3, .4, .52, .64, .76, .88, 1)], True, rep=8)
     p.tube("strap", [at(x, y, .22, 1.004) for x, y in loop + loop[:1]], .0045, 6)
-    p.grid("fleece", [[at(x, y, t, q) for x, y in loop] for q, t in ((.99, 1), (.93, .97), (.92, .6), (.92, .22))], True, rep=8)
-    p.grid("fleece", [[at(x, y, .22, q) for x, y in loop] for q in (.92, .5, .01)], True)
+    # The lining keeps a finger's width off the leather all the way round: along the rider's back the two once lay in the same place and
+    # flickered through each other (B1860). Its floor is a cushion a hand below the rim, and a pet sinks into it.
+    p.grid("fleece", [[at(x, y, t, q) for x, y in loop] for q, t in ((.99, 1), (.91, .97), (.88, .9), (.88, .70))], True, rep=8)
+    p.grid("fleece", [[np.array(at(x, y, .70, q)) + (0, 0, .02 * (1 - (q / .88) ** 2)) for x, y in loop] for q in (.88, .66, .44, .22, .01)], True, rep=8)
     roll = []
     for i in range(9):
         a = 2 * math.pi * i / 8
