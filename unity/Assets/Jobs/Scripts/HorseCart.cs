@@ -96,6 +96,9 @@ namespace Jobs
             Debug.Log($"[Jobs] cart hitched to {h.name}: tugs at {tug}, cart size {transform.localScale.x:0.00}");
         }
 
+        /// <summary>For the build's stills, which run no frames: the cart where it hangs from the horse as it stands now.</summary>
+        public void PoseForStill() { fresh = true; LateUpdate(); }
+
         /// <summary>The horse is taken out, in its own saddle again. stay: the cart stands where it is until you leave it.</summary>
         public void Unhitch(bool stay)
         {

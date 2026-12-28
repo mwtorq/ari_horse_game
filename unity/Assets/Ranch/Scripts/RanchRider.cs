@@ -389,6 +389,9 @@ namespace Ranch
         // ------------------------------------------------------------------ driving the cart (B1812)
         Jobs.HorseCart cart;
 
+        /// <summary>For the build's stills, which run no frames: seated on the cart's bench with the reins.</summary>
+        public void PoseCartForStill() { if (cart != null) { FindBones(); DriveCart(10f); } }
+
         /// <summary>On the cart's front bench: hips on the cushion, knees together and bent, feet on the foot rest, the back
         /// upright and giving a little with the road, and the reins in both hands.</summary>
         void DriveCart(float dt)

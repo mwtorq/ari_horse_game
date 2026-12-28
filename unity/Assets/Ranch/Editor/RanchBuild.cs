@@ -1092,6 +1092,8 @@ namespace Ranch.EditorTools
                         rr.PoseClimbForStill(1f);
                     }
                 }
+                try { global::Jobs.EditorTools.CartShots.Take(cam, playerRig, dir, (c, p) => Render(c, p, 1280, 720)); }
+                catch (Exception e) { Debug.LogWarning("[Ranch] cart stills failed: " + e); }
                 playerRig.SeatRider(null);
             }
             HeadShots(cam, dir);

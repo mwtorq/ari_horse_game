@@ -217,6 +217,9 @@ namespace Jobs
             Leaving = true;
         }
 
+        /// <summary>For the build's stills, which run no frames: seated on the cart, over the pose the person's clip was just sampled to.</summary>
+        public void PoseOnCart() { if (cart == null) return; if (anims.Length == 0) Grab(); climbing = true; up = 1f; RideCart(); }
+
         Transform Bone(Animator an, HumanBodyBones b) => an.GetBoneTransform(b);
 
         void RideCart()
