@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -23,14 +24,44 @@ namespace Ranch.EditorTools
             var data = JsonUtility.FromJson<WingData>(File.ReadAllText(path));
             // The first leans on the barn's side wall away from the tack room; the second stands across the yard behind it.
             // The ways keep clear of the yard's fences, the wash rack and the manure heap.
-            BuildWing(barn, data, 1, "BarnWingA", new Vector3(5.6f, 0f, 0f), 90f,
+            var one = BuildWing(barn, data, 1, "BarnWingA", new Vector3(5.6f, 0f, 0f), 90f,
                       new[] { new Vector3(0f, 0f, 11.3f), new Vector3(5.5f, 0f, 12.5f), new Vector3(9f, 0f, 11.9f), new Vector3(10.15f, 0f, 10.2f), new Vector3(10.15f, 0f, 8f) },
                       new[] { new Vector3(10.15f, 0f, -11.5f), new Vector3(10.15f, 0f, -8f) });
+            FenceInFront(barn.parent, one);
             var two = BuildWing(barn, data, 2, "BarnWingB", new Vector3(1f, 0f, -19f), 0f,
                       new[] { new Vector3(-13f, 0f, 12.5f), new Vector3(-14f, 0f, 3f), new Vector3(-14f, 0f, -6f), new Vector3(-12.5f, 0f, -12.5f), new Vector3(-9.5f, 0f, -14.4f), new Vector3(-7f, 0f, -14.4f) },
                       new[] { new Vector3(11.5f, 0f, -14.4f), new Vector3(8.9f, 0f, -14.4f) });
             BackDoor(barn, two);
             Debug.Log("[Ranch] barn wings: 2 of 4 stalls, hidden until bought");
+        }
+
+        /// <summary>Finds the run of field fence that crosses in front of a wing's stalls, for RanchWing.OpenFront (B1857).</summary>
+        static void FenceInFront(Transform world, Ranch.RanchWing wing)
+        {
+            const float Far = 9.1f;                              // the corner where the fence turns off toward the field is just past it
+            bool Front(Vector3 at) { var p = wing.transform.InverseTransformPoint(at); return Mathf.Abs(p.x) < wing.half && p.z > 0f && p.z < Far; }
+            var down = new List<GameObject>();
+            Transform first = null;                              // the section at that corner
+            foreach (Transform t in world)
+            {
+                if (t.name == "FencePost" && Front(t.position)) wing.fenceEnd = t;
+                if (t.name != "FenceBoard" || !Front(t.TransformPoint(new Vector3(-1.2f, 0f, 0f)))) continue;
+                if (first == null) first = t;                    // sections are built in order, from the corner to the end post
+                down.Add(t.gameObject);
+            }
+            if (first == null || wing.fenceEnd == null) { Debug.LogError("[Ranch] barn wing: the field fence in front of it was not found"); wing.fenceEnd = null; return; }
+            wing.fence = down.ToArray();
+            wing.endWhole = wing.fenceEnd.localPosition;
+            wing.endCut = first.localPosition;
+            foreach (var s in world.GetComponentsInChildren<Ranch.RanchRepairSpot>(true))
+            {
+                if (!s.id.StartsWith("fence_") || !s.points.Any(Front)) continue;
+                wing.fenceRepair = s;
+                wing.repairWhole = s.points;
+                wing.repairCut = s.points.Where(p => !Front(p)).ToArray();
+                break;
+            }
+            Debug.Log($"[Ranch] barn wing: {down.Count} sections of field fence come down with it, repair {(wing.fenceRepair != null ? wing.fenceRepair.id + ", " + wing.repairCut.Length + " of " + wing.repairWhole.Length + " places left" : "none")}");
         }
 
         /// <summary>The barn's back door and the walk from it to the second wing (B1854): Tools/blender/build_barn_back.py. The barn's

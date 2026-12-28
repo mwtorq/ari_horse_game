@@ -32,6 +32,15 @@ namespace Ranch
         public Mesh[] shut = new Mesh[0], open = new Mesh[0];
         public Collider[] shutBody = new Collider[0], openBody = new Collider[0];
 
+        [Tooltip("The sections of the old field fence in front of these stalls: they come down when the wing goes up (B1857).")]
+        public GameObject[] fence = new GameObject[0];
+        [Tooltip("That fence's end post, and where it stands with and without those sections. In its parent's space.")]
+        public Transform fenceEnd;
+        public Vector3 endWhole, endCut;
+        [Tooltip("The repair of that fence, and where you can work on it with and without those sections.")]
+        public RanchRepairSpot fenceRepair;
+        public Vector3[] repairWhole = new Vector3[0], repairCut = new Vector3[0];
+
         static readonly List<RanchWing> wings = new List<RanchWing>();
         float lookAt, grassAt;
 
@@ -59,6 +68,7 @@ namespace Ranch
             if (built == null || built.activeSelf == Owned) return;
             built.SetActive(Owned);
             BackDoor();
+            OpenFront(Up);
             RanchStall.Forget();
             if (Up) MakeRoom();
         }
@@ -100,6 +110,15 @@ namespace Ranch
                 if (shutBody[i].enabled == on) shutBody[i].enabled = !on;
                 if (openBody[i].enabled != on) openBody[i].enabled = on;
             }
+        }
+
+        /// <summary>Takes down the stretch of field fence in front of the stalls, or puts it back (B1857; user, Dec 28, 2026: "fence
+        /// in front of stalls?"). The end post moves to where the fence stops now.</summary>
+        public void OpenFront(bool open)
+        {
+            foreach (var g in fence) if (g != null) g.SetActive(!open);
+            if (fenceEnd != null) fenceEnd.localPosition = open ? endCut : endWhole;
+            if (fenceRepair != null) fenceRepair.points = open ? repairCut : repairWhole;
         }
 
         /// <summary>A loose horse standing where the wing goes up steps out in front of it.</summary>
