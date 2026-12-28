@@ -126,6 +126,7 @@ namespace Saves
             PlayerPrefs.DeleteKey(OnKey);
             PlayerPrefs.DeleteKey(AccountKey);
             PlayerPrefs.Save();
+            AccountName = "";
             Entries.Clear();
         }
 
@@ -204,8 +205,10 @@ namespace Saves
 
         public void Refresh(Action after = null) => Run("Checking the cloud", async () => { await Reach(); await Match(); }, after);
 
-        public void SignIn(Action after)
+        /// <summary>Signs in, then looks up the account's name; nameless says that it has none yet.</summary>
+        public void SignIn(Action<bool> after)
         {
+            bool nameless = false;
             waiting = new CancellationTokenSource();
             var stop = waiting.Token;
             Run("Waiting for you to sign in", async () =>
@@ -213,7 +216,10 @@ namespace Saves
                 await box.SignIn(stop);
                 Remember();
                 await Match();
-            }, after);
+                AccountName = "";
+                try { AccountName = await box.Name(); nameless = AccountName.Length == 0; }
+                catch (Exception e) { Debug.LogWarning("Cloud: no account name: " + e.Message); }
+            }, () => after?.Invoke(nameless));
         }
 
         /// <summary>Joins an account by a code that a signed-in device accepts.</summary>
@@ -312,6 +318,24 @@ namespace Saves
             await Reach();
             await sync.Remove(id);
             await LookAgain();
+        }, after);
+
+        /// <summary>The account's own name ("MapleRider#12345"), once the account page looked it up; "" for none.</summary>
+        public string AccountName { get; private set; } = "";
+
+        /// <summary>For the account page. Without an answer the page still opens, just without the name.</summary>
+        public void LookUpName() => Run("Opening your account", async () =>
+        {
+            AccountName = "";
+            try { await Reach(); AccountName = await box.Name(); }
+            catch (Exception e) when (!(e is OperationCanceledException) && !UnityCloudBox.SessionLost(e))
+            { Debug.LogWarning("Cloud: no account name: " + e.Message); }
+        });
+
+        public void SetName(string name, Action after) => Run("Saving your name", async () =>
+        {
+            await Reach();
+            AccountName = await box.Rename(name);
         }, after);
 
         /// <summary>Sends what is newer here first, when it can; the profiles stay on this device either way.</summary>

@@ -37,6 +37,8 @@ namespace Saves.EditorTools
             panels.Add(("cloud-notice", on => CloudPage(on, "CloudNotice", "", null, -1)));
             panels.Add(("cloud-code", on => CloudPage(on, "CloudCode", "", "f4j98K", -1)));
             panels.Add(("cloud-list", on => CloudPage(on, "Cloud", "still", null, -1)));
+            panels.Add(("cloud-account", on => CloudPage(on, "CloudAccount", "still", null, -1)));
+            panels.Add(("cloud-name", on => CloudPage(on, "CloudName", "still", null, -1)));
             panels.Add(("cloud-choice", on => CloudPage(on, "CloudChoice", "still", null, 3)));
         }
 
