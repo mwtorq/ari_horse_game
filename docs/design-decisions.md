@@ -1329,6 +1329,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 12:58 PM:** "one that never changes": testers join by one QR code for a reusable Firebase invite link, the same for every build; it is shared privately with families and kept off GitHub, because the repo is public (B1787).
 - **Dec 27, 1:12 PM:** "yes, second QR code": the first code is scanned once to join, and the second opens the Firebase tester page, where parents register the iPad and install each new build (B1787).
 - **Dec 27, 1:17 PM:** "a brief page with the two QR codes with instructions for parents to set this app up on an ipad": the page "A Horse Chapter: iPad setup for parents" is private until the user shares it, with dark text on white after "text is illegible" (B1787).
+- ~~**Dec 27, 11:11 PM:** making the iPhone builds faster is a todo, not started until the user says go: "Mark this as a todo" (B1827).~~ Replaced Dec 28, 10:07 AM.
+- **Dec 28, 10:07 AM:** "Start these optimizations": the three iPhone build speedups start now, and the world and screen checks stay as they are (B1827).
 
 ## 22. Assets, licenses and secrets
 
@@ -1420,6 +1422,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 3:41 PM:** "cancel 3591 so next PR will make the whole build", "cancel 3590": the next PR (pet saddlebags, backpacks and the mare in foal line) makes one full build that also carries PR 1383 (B1754).
 - **Dec 27, 6:45 PM:** "one PR for all this": cloud profiles, the ranch and show fixes, the cinema audience, skating and the City Pool all went into PR 1386, and PR 1387 was closed into it; at 7:05 PM the user chose "only 3594" for its check build, so the download build tests the rest.
 - **Dec 27, 7:25 PM:** "canceled 3596": the user stopped download build 3596 (run 52199731109) after its Windows part failed on the City Pool's floor; PR 1389 fixes it, and build 3599 (run 52202286102) carries the whole batch.
+- **Dec 27, 9:23 PM to 9:25 PM:** "in progress outdated again!", "How do we ensure it happens?": the In progress page is no longer kept by hand from the project chat;
+  it is rebuilt from the live pull requests, builds and threads on the same 10-minute sweep as Backlog and Design decisions, and an hourly task restarts the sweep if it stops ("yes").
 
 ## 24. Decisions still open
 
