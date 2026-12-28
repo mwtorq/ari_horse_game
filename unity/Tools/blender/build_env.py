@@ -670,7 +670,7 @@ def bough(a, b, lift, n=5):
     return [a.lerp(mid, t).lerp(mid.lerp(b, t), t) for t in [k / (n - 1) for k in range(n)]]
 
 
-def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, card, sides=8, lean=(0, 0), limbs=True):
+def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, card, sides=8, lean=(0, 0), limbs=True, core=0.6):
     """Broadleaf tree built the way one grows: a trunk and leader, limbs leaving the trunk at different heights
     and compass directions, and a flattened leaf mass (plus smaller side masses) at the end of each limb.
     The crown is wider low down and uneven in outline, with gaps between the boughs."""
@@ -730,7 +730,7 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
     # Rounder, fuller leaf masses (B447): each mass is nearly a ball, a little larger, and leafed almost all the
     # way under, so the crown reads as soft round clumps and the dark core no longer shows from below.
     puffs = [(c, r * 1.12) for c, r in puffs]
-    canopy(raw, r_, "leaf_cards", puffs, cards, card * 1.1, crown_c, flat_bottom=base - 0.4, core=0.6, squash=0.93,
+    canopy(raw, r_, "leaf_cards", puffs, cards, card * 1.1, crown_c, flat_bottom=base - 0.4, core=core, squash=0.93,
            open_under=0.86)
     export_raw(raw)
 
@@ -769,9 +769,13 @@ def make_tuft(name, seed, width, height, tiles, quads=3, bend=0.25):
 
 #          name        seed  height crownR crownH trunkR puffs cards card
 make_tree("TreeHero",   3,   12.0,  6.0,   9.0,   0.37,  16,  2800, 1.2, sides=10, lean=(0.8, -0.6))
-make_tree("TreeA",      11,  11.0,  5.4,   8.2,   0.48,  12,  1300, 1.5)
-make_tree("TreeB",      27,  12.5,  6.0,   9.6,   0.56,  13,  1400, 1.55, lean=(-0.6, 0.3))
-make_tree("TreeC",      42,  9.0,   4.8,   7.0,   0.40,  10,  1050, 1.45, lean=(0.4, -0.5))
+# The cores of these three are small (B1836): at 0.6 they showed through the leaves as solid dark blocks.
+make_tree("TreeA",      11,  11.0,  5.4,   8.2,   0.48,  12,  1300, 1.5, core=0.4)
+make_tree("TreeB",      27,  12.5,  6.0,   9.6,   0.56,  13,  1400, 1.55, lean=(-0.6, 0.3), core=0.4)
+make_tree("TreeC",      42,  9.0,   4.8,   7.0,   0.40,  10,  1050, 1.45, lean=(0.4, -0.5), core=0.4)
+# The tree in the iron grates of the town's and the city's sidewalks (B1836): a young street tree, pruned up to a clear
+# trunk and narrow enough to stay over the sidewalk. The bigger trees, shrunk, hung over the road from head height.
+make_tree("TreeStreet", 19,  6.4,   1.55,  3.7,   0.095, 8,   640,  0.62, lean=(0.05, -0.05), core=0.35)
 make_tree("TreeFarA",   51,  11.0,  5.6,   7.8,   0.36,  8,   260,  3.0, sides=5, limbs=False)
 make_tree("TreeFarB",   63,  9.5,   6.2,   6.4,   0.32,  8,   240,  3.1, sides=5, limbs=False)
 make_shrub("ShrubGreen", 5, 1.05, 1.25, "leaf_cards", 190)

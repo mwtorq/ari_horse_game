@@ -600,6 +600,9 @@ namespace World.EditorTools
                 placed++;
             }
 
+            try { PlaceStreetTrees(holder); }
+            catch (Exception e) { Debug.LogError("[World] street trees failed: " + e); }
+
             // Railings that keep people and horses out of the city canal (B1530, WorldTown.Canal.cs).
             try { BuildCanalGuard(file.props, holder, parent); }
             catch (Exception e) { Debug.LogWarning("[World] canal guard failed: " + e); }
@@ -1501,9 +1504,10 @@ namespace World.EditorTools
             sets["LookoutTower"] = new[] { 8f, 8f };              // none inside a lookout tower or its stairs (B1705)
             var lots = JsonUtility.FromJson<PropFile>(File.ReadAllText(json)).props.Where(p => sets.ContainsKey(p.m)).ToArray();
             var o = new List<float>(trees.Length);
+            var grates = Grates();
             for (int i = 0; i + 4 < trees.Length; i += 5)
             {
-                bool on = false;
+                bool on = InGrate(grates, trees[i], trees[i + 1]);       // a street tree stands there instead (B1836)
                 foreach (var p in lots)
                 {
                     if (Mathf.Abs(trees[i] - p.x) > 90f || Mathf.Abs(trees[i + 1] - p.z) > 90f) continue;

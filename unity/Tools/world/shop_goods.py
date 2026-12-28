@@ -617,6 +617,13 @@ class Library:
         for key, (pid, tris, metal, smooth) in ASSETS.items():
             self._load(key, pid, tris, metal, smooth)
         self._saddle(os.path.join(ranch_art, "Models", "PaintHorse.fbx"))
+        # The scanned rubber boots and fisherman's hat fell apart when cut down to a shop's triangles: flat torn sheets, and a hat
+        # like a heap of gray paper on Ray's porch (B1832). They are drawn here instead; their atlas cells stay, so the atlas is the same.
+        for key, draw in (("boots_rubber", lambda g: g.riding_boots(0.0, 0.0, 0.0, 0.0, "leather")),
+                          ("bucket_hat", lambda g: g.bucket_hat(0.0, 0.0, 0.0, 0.0, "canvas_tan"))):
+            g = Goods(self, 0)
+            draw(g)
+            self._keep(key, g.finish("PG_" + key + "_drawn"))
 
     def _keep(self, key, ob):
         me = ob.data
@@ -1076,13 +1083,65 @@ class Goods:
         f = Vector((math.cos(rz - math.pi / 2), math.sin(rz - math.pi / 2), 0))
         self.box(Vector((x, y, z + 0.04)) + f * 0.14, (0.16, 0.06, 0.012), rz, cell)
 
+    def rings(self, loops, cell, cap=(True, True)):
+        """A skin over closed loops of points, bottom to top; v runs up it."""
+        n = len(loops[0])
+        V = [[self.bm.verts.new(q) for q in lp] for lp in loops]
+        m = len(loops) - 1
+        for i in range(m):
+            for k in range(n):
+                k2 = (k + 1) % n
+                self._face([V[i][k], V[i][k2], V[i + 1][k2], V[i + 1][k]], cell,
+                           [(k / n, i / m), ((k + 1) / n, i / m), ((k + 1) / n, (i + 1) / m), (k / n, (i + 1) / m)], smooth=True)
+        if cap[0]:
+            self._face(V[0][::-1], cell, [(0.5, 0.0)] * n)
+        if cap[1]:
+            self._face(V[-1], cell, [(0.5, 1.0)] * n)
+
     def riding_boots(self, x, y, z, rz, cell):
-        f = Vector((math.cos(rz - math.pi / 2), math.sin(rz - math.pi / 2), 0))
-        side = Vector((-f.y, f.x, 0))
-        for s in (-0.06, 0.06):
-            p = Vector((x, y, z)) + side * s
-            self.lathe(p, [(0.045, 0.0), (0.05, 0.12), (0.048, 0.28), (0.055, 0.42), (0.0, 0.42)], cell, sides=8, sx=1.0, sy=1.15)
-            self.box(p + f * 0.07 + Vector((0, 0, 0.04)), (0.085, 0.16, 0.08), rz, cell)
+        """A pair of tall leather boots with a rounded toe, a stacked heel and an open top (B1832)."""
+        R = Matrix.Rotation(rz, 3, 'Z')
+        sole = "leather_black" if cell != "leather_black" else "iron"
+        # height, toe, back of the heel, half width (the toe points to -y)
+        body = [(0.022, -0.200, 0.052, 0.040), (0.045, -0.212, 0.060, 0.046), (0.070, -0.192, 0.062, 0.046), (0.095, -0.135, 0.060, 0.044),
+                (0.125, -0.076, 0.056, 0.042), (0.165, -0.056, 0.054, 0.042), (0.260, -0.062, 0.064, 0.053), (0.360, -0.064, 0.066, 0.057),
+                (0.400, -0.066, 0.068, 0.058)]
+        N = 10
+        for side, turn in ((-0.068, 0.07), (0.066, -0.05)):
+            T = Matrix.Rotation(turn, 3, 'Z')
+            at = lambda q: Vector((x, y, z)) + R @ (Vector((side, 0.0, 0.0)) + T @ q)
+
+            def loop(h, toe, heel, w, grow=0.0, dip=0.0):
+                out = []
+                for k in range(N):
+                    a = 2 * math.pi * k / N
+                    t = (1 - math.cos(a)) / 2                                  # 0 at the heel, 1 at the toe
+                    yy = (heel + grow) + (toe - grow - heel - grow) * t
+                    ww = (w + grow) * (abs(math.sin(a)) ** 0.8) * (1.0 if math.sin(a) >= 0 else -1.0)
+                    out.append(at(Vector((ww, yy, h - dip * math.sin(a) ** 2))))
+                return out
+            loops = [loop(*b, dip=0.03 if i == len(body) - 1 else 0.0) for i, b in enumerate(body)]
+            loops.append(loop(0.395, -0.058, 0.060, 0.050, dip=0.03))          # over the rim and down inside
+            self.rings(loops, cell, cap=(True, False))
+            self.rings([loop(0.395, -0.058, 0.060, 0.050, dip=0.03), loop(0.300, -0.052, 0.054, 0.045)], sole, cap=(False, False))
+            self._face([self.bm.verts.new(q) for q in loop(0.300, -0.052, 0.054, 0.045)], sole, [(0.5, 0.5)] * N)
+            # the sole, a welt wider than the foot, and the heel under the back of it
+            self.rings([loop(0.012, -0.204, 0.052, 0.042, grow=0.004), loop(0.024, -0.204, 0.052, 0.042, grow=0.004)], sole)
+            self.rings([loop(0.0, -0.022, 0.050, 0.033), loop(0.014, -0.028, 0.054, 0.038)], sole)
+            self.rings([loop(0.0, -0.198, -0.070, 0.036), loop(0.014, -0.202, -0.050, 0.042)], sole)
+
+    def bucket_hat(self, x, y, z, rz, cell):
+        """A soft cloth hat set down on its brim (B1832)."""
+        N = 14
+        loops = []
+        for r, h in ((0.165, 0.004), (0.168, 0.010), (0.135, 0.030), (0.102, 0.046), (0.100, 0.062), (0.094, 0.105), (0.080, 0.122), (0.045, 0.128)):
+            wave = 0.35 if r > 0.13 else 0.0
+            loops.append([Vector((x, y, z)) + Matrix.Rotation(rz, 3, 'Z') @ Vector((math.cos(a) * r * 0.94, math.sin(a) * r * 1.08, h + wave * 0.012 * (1 + math.sin(2 * a))))
+                          for a in (2 * math.pi * k / N for k in range(N))])
+        self.rings(loops, cell)
+        band = [[Vector((x, y, z)) + Matrix.Rotation(rz, 3, 'Z') @ Vector((math.cos(a) * r * 0.94, math.sin(a) * r * 1.08, h)) for a in (2 * math.pi * k / N for k in range(N))]
+                for r, h in ((0.1035, 0.047), (0.1015, 0.066))]
+        self.rings(band, "leather", cap=(False, False))
 
     def jar(self, x, y, z, cell, col, h=0.2, r=0.06):
         sub = (col / 4, 0, (col + 1) / 4, 1)
@@ -1931,7 +1990,7 @@ def extras(g, theme, hw, hd, fl, WT):
         g.box((bx, by + 0.23, fl + 0.07), (0.3, 0.07, 0.14), 0.0, "hay")
     if door == 1:                                                              # a potted plant instead
         g.put("plant", bx + 0.05, by + 0.2, fl, r.uniform(0, 3.0), s=0.9)
-    elif door == 2:                                                            # and a pair of rubber boots left by it
+    elif door == 2:                                                            # and a pair of boots left by it
         g.put("boots_rubber", bx + 0.32, by + 0.12, fl, 0.3, s=0.9)
     ret = LAYOUT.get("ret", 0)
     cy_ = 2.3 + bk()

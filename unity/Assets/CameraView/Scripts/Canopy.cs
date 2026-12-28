@@ -31,6 +31,7 @@ namespace CameraView
                 case "TreeA": low = 1.6f; high = 13.3f; r = 6.2f; return;
                 case "TreeB": low = 1.6f; high = 14.5f; r = 7.4f; return;
                 case "TreeC": low = 1.3f; high = 11.2f; r = 6.0f; return;
+                case "TreeStreet": low = 2.3f; high = 7.0f; r = 2.0f; return;
                 case "TreeHero": low = 1.6f; high = 14.0f; r = 7.1f; return;
                 case "TreeFarA": case "AutumnA": low = 1.6f; high = 15.0f; r = 7.6f; return;
                 case "TreeFarB": low = 1.3f; high = 12.3f; r = 8.0f; return;
@@ -41,7 +42,7 @@ namespace CameraView
             low = pine ? 1.0f : 1.6f; high = pine ? 16f : 13f; r = pine ? 3.4f : 6.8f; cone = pine;
         }
 
-        static readonly HashSet<string> Kinds = new HashSet<string> { "TreeA", "TreeB", "TreeC", "TreeHero", "TreeFarA", "TreeFarB", "AutumnA", "PineA", "PineB" };
+        static readonly HashSet<string> Kinds = new HashSet<string> { "TreeA", "TreeB", "TreeC", "TreeStreet", "TreeHero", "TreeFarA", "TreeFarB", "AutumnA", "PineA", "PineB" };
         /// <summary>Trees placed as objects that were found (for the CI log).</summary>
         public static int Count { get; private set; }
 

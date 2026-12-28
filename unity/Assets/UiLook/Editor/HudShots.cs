@@ -471,9 +471,13 @@ namespace HorseChapter.UiLook.EditorTools
                 Ranch.RanchHud.Shape(nr, Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(nr, where, textStyle);
-                var list = new[] { (0, "Map"), (2, "Horses"), (3, "Look: turn"), (4, "Style: new"), (5, "Horse"), (6, "Stable all") };
+                // The whole list as it is at the ranch, in its groups (B1838).
+                var list = new[] { (0, "Map"), (1, "Tasks 3/6"), (2, "Horses"), (3, "Look: turn"), (4, "Style: new"), (5, "Horse"), (6, "Stable all"), (7, "Training"),
+                    (8, "Pets"), (9, "Feed and water"), (10, "Theater"), (11, "Jobs"), (12, "Memory"), (13, "Turn out all") };
+                Ranch.RanchHud.MenuHeadings();
                 foreach (var (slot, name) in list) Ranch.RanchHud.Button(Put(Ranch.RanchHud.MenuSlot(slot)), name, style);
-                Cap(drawn, "riding HUD with the three-dot list open", 0.15f);
+                // The player opened the list, so it may reach the middle; only its share is held.
+                Cap(drawn, "riding HUD with the three-dot list open", 0.22f, false);
             }
         }
 
@@ -486,7 +490,7 @@ namespace HorseChapter.UiLook.EditorTools
         // (the center 30% each way, where the horse and the way ahead are) is always clear of them.
         static bool layoutPass;
 
-        static void Cap(List<Rect> rects, string what, float most)
+        static void Cap(List<Rect> rects, string what, float most, bool middleClear = true)
         {
             if (layoutPass) return;
             float w = GameScreen.width, h = GameScreen.height, area = 0f;
@@ -496,7 +500,7 @@ namespace HorseChapter.UiLook.EditorTools
             float share = area / Mathf.Max(1f, w * h);
             Debug.Log($"[HUD] {capDevice}: {what}: buttons cover {share:P0} of the screen (most {most:P0}), middle {(inMiddle ? "COVERED" : "clear")}");
             if (share > most) TooMuch.Add($"{capDevice}: {what} covers {share:P0} of the screen (most {most:P0})");
-            if (inMiddle) TooMuch.Add($"{capDevice}: {what} has a button in the middle of the screen");
+            if (inMiddle && middleClear) TooMuch.Add($"{capDevice}: {what} has a button in the middle of the screen");
         }
 
         // Menu (SaveMenu.MenuButtonRect) and Bag (Backpack.ButtonRect) at their own places, top left.

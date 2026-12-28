@@ -176,6 +176,13 @@ namespace Style
         static readonly int SwayId = Shader.PropertyToID("_Sway");
         static readonly int ViewCutOn = Shader.PropertyToID("_ViewCutOn");
         static readonly Color CoreGain = new Color(7.0f, 7.4f, 6.2f, 1f);
+        /// <summary>The broadleaf core's own color was near black and is about twice as light now (B1836), so its gain is
+        /// about half: this style looks as before. Pines keep their dark core and the full gain.</summary>
+        static Color CoreGainFor(string material, bool leafShaded)
+        {
+            Color gain = leafShaded ? CoreGain : new Color(1.5f, 1.9f, 1.4f, 1f);
+            return material.StartsWith("canopy_core") ? gain * new Color(0.46f, 0.55f, 0.5f, 1f) : gain;
+        }
         // The sea: clear turquoise shallows over a brighter blue (World/Water's own colors are darker and grayer).
         static readonly Color SeaShallow = new Color(0.26f, 0.80f, 0.90f, 1f), SeaDeep = new Color(0.06f, 0.40f, 0.84f, 1f);
         static readonly int Shallow = Shader.PropertyToID("_Shallow"), Deep = Shader.PropertyToID("_Deep");
@@ -713,7 +720,7 @@ namespace Style
                     keep.color = m.GetColor(BaseColor);
                     keep.tinted = true;
                     // the strong gain only suits the evenly shaded core; under URP Lit it stays a deep green
-                    m.SetColor(BaseColor, keep.color * (keep.shader != null ? CoreGain : new Color(1.5f, 1.9f, 1.4f, 1f)));
+                    m.SetColor(BaseColor, keep.color * CoreGainFor(m.name, keep.shader != null));
                 }
                 if (keep.shader == null) Toon(m, keep, false);          // everything that did not get the leaf shader
                 if (m.name.StartsWith("bark") && m.HasProperty(ViewCutOn)) m.SetFloat(ViewCutOn, 1f);     // trees never hide the rider (B1507)
@@ -800,7 +807,7 @@ namespace Style
             foreach (var kv in mats)
             {
                 if (kv.Key == null || !kv.Value.tinted || !kv.Key.name.StartsWith("canopy_core")) continue;
-                Color gain = kv.Value.shader != null ? CoreGain : new Color(1.5f, 1.9f, 1.4f, 1f);
+                Color gain = CoreGainFor(kv.Key.name, kv.Value.shader != null);
                 kv.Key.SetColor(BaseColor, kv.Value.color * gain * (turned == 2 ? WinterCore : turned == 1 ? FallCore : Color.white));
             }
         }

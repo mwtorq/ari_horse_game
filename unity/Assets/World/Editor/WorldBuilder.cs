@@ -789,6 +789,10 @@ namespace World.EditorTools
             return inst;
         }
 
+        /// <summary>A tree of the ranch's art with its leaves and bark on, for a tree placed as an object.</summary>
+        internal static GameObject TreeModel(string path) => Model(path, false);
+        internal static string RanchTree(string kind) => $"{RanchArt}/Models/{kind}.fbx";
+
         /// <summary>Tree prefab with a full mesh near and a billboard far, then culled.</summary>
         static GameObject MakeTreePrefab(string kind)
         {

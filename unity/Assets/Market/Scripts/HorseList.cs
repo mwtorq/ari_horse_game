@@ -151,7 +151,7 @@ namespace Market
             {
                 button.fontSize = Mathf.Max(12, RanchHud.FontBase / 38);
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);
-                if (RanchHud.Button(RanchHud.MenuSlot(Slot), "Horses", button)) { RanchHud.MenuOpen = false; IsOpen = true; page = 0; confirm = null; family = null; Refresh(); }
+                if (RanchHud.Button(RanchHud.MenuSlot(Slot), "Horses", button)) { OpenMenus.FromList(); IsOpen = true; page = 0; confirm = null; family = null; Refresh(); }
                 GUI.color = Color.white;
             }
             if (!IsOpen || NameBox.IsOpen) return;
@@ -278,7 +278,7 @@ namespace Market
                 title.fontSize = u;
                 RanchHud.Label(new Rect(p.x + pad + bw, by, p.width * 0.5f - pad - bw * 1.5f, bh), (page + 1) + " of " + pages, title);
             }
-            if (RanchHud.Button(new Rect(p.x + (p.width - bw) / 2f, by, bw, bh), "Close", button)) IsOpen = false;
+            if (RanchHud.Button(new Rect(p.x + (p.width - bw) / 2f, by, bw, bh), "Close", button)) { IsOpen = false; OpenMenus.BackToList(); }
         }
     }
 }

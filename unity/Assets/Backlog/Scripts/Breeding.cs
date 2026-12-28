@@ -508,8 +508,11 @@ namespace Backlog
             }
             label.alignment = TextAnchor.MiddleLeft;
             if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 5.8f, p.width - pad * 2f, u * 2.6f), said, title);
-            if (mare != null && Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.18f, p.yMax - u * 3f, p.width * 0.28f, u * 2.4f), "Back", button)) mare = null;
-            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * (mare != null ? 0.54f : 0.35f), p.yMax - u * 3f, p.width * 0.28f, u * 2.4f), "Close", button)) open = false;
+            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button))
+            {
+                if (mare != null) mare = null;            // back to your mares (B1834)
+                else open = false;
+            }
         }
     }
 }

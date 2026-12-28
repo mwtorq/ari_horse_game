@@ -31,6 +31,7 @@ namespace Economy
         {
             player = GetComponent<RanchPlayer>();
             RanchPlayer.ExtraOver += Over;
+            OpenMenus.Track(this, () => open);
             customerAt = Time.time + CustomerSeconds;
         }
 

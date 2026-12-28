@@ -669,6 +669,7 @@ Each sport has a venue out in the countryside, with a host:
   - City walkers hold their coffee in front of them with their fingers around the cup, and carry bags and briefcases by the handles.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
+- the people on the town square are counted too when look-alikes are spread apart, so no two of the same body stand near each other (B992);
 - the small towns, villages and homesteads have people out front, every shop has its keeper right behind the counter, facing the door (Gull Harbor, Eastfield, Juniper Junction, Fernhill and the city shops too),
 - the fairground has visitors at its tents and in front of the grandstand, facing the ring, and the logging camp has loggers, men in work and everyday clothes, all standing on open ground rather than on a roof or a woodpile, the big city has workers at every landmark and walkers on its sidewalks, busiest at the rush hours with a few still out late in the evening, nearly fifty different bodies are shared out so copies of one almost never stand within sight of each other and differ in height and hair shade,
 - and every named person has their own face, hair, build, hat and shirt (Gary, Juan and Mary no longer share one striped shirt),
@@ -1004,7 +1005,7 @@ Use those only for testing a branch.
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
   - Furnished and lived in, with room to move easily through its doors and halls.
 - **Day clock:** a game day lasts 48 real minutes, with the sun moving across the sky.
-  - The clock stands still while you look at the map or in your Bag, and your horses get no hungrier or thirstier meanwhile (B1761, B1762).
+  - The clock stands still while any menu is open, from the three-dot list and the map to a shop or the Pets page, and your horses get no hungrier or thirstier meanwhile (B1761, B1762, B1835).
   - From 6 PM on, sleep in your bed to skip to morning.
   - From 9 PM on, a **Sleep** button shows anywhere on your ranch, on foot, riding or driving, so there is no walk back to the bedroom.
     - You wake beside your bed, and the horse, car or truck you had with you is put away for the night.
@@ -1047,7 +1048,7 @@ Use those only for testing a branch.
   - Beside Frank, one Sell harvest button sells every garden crop you carry.
   - Extras: a rake, nutrients, and fast-grow and big-grow elixirs for faster or bigger crops.
 - **Push reel mower** (10 coins at Mark's): mow tall grass and wildflowers to lawn for a little XP and bundles of cut grass.
-  - With a mower in your bag, **Mow** and **Stop mowing** are on the three-dot list while you are on foot, so the main screen stays clear.
+  - With a mower in your bag, **Mow** and **Stop mowing** are on the three-dot list while you are on foot at your own ranch, and Mow shows only while you stand on grass (B1837).
   - Mowed ground grows back after three game days.
 - **Wash rack** behind the barn for washing a horse.
 - **Farm stand** by the ranch gate (from level 3): put things from your bag on it and open it.
@@ -1187,6 +1188,7 @@ Use those only for testing a branch.
 - **Your horse waits for you:** get off and it stands where you left it until you call it, lead it or ride it again.
   - Standing horses carry their heads straight.
   - **Stable all** on the three-dot list sends every horse you own to its stall.
+  - Stable all and Turn out all are on the list only while you are at your own ranch (B1837).
   - A horse you let out stays out: it never walks back into the barn on its own, for water or for the night, until you bring it in or go to bed.
   - A horse you bring out of its stall waits a moment on the aisle for you, then walks out to the pasture.
   - **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
@@ -1447,7 +1449,8 @@ Use those only for testing a branch.
   - Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   - A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
   - After hours a shop's doors are shut, the OPEN sign by the door says CLOSED, and there is no Shop button.
-  - While a shop is open, its Shop button stays from the door all the way to the counter (B1830).
+  - While a shop is open, its Shop button shows on the step at its door and everywhere inside, all the way to the counter, and never out in the street (B1830, B1833).
+  - The riding boots set out by the shop doors have shafts, heels and soles, and the fishing hats are whole straw-colored hats (B1832).
   - The hay bales, sale table, bench and posts on the walks of Rosa's and Juan's barns are solid, and you can sit on Juan's bench (B1831).
   - Someone who is inside at closing time can always walk out.
   - A shut door is solid, so you can't lean into it or see past it, and the sign follows the hours wherever you stand.
@@ -1701,6 +1704,7 @@ Use those only for testing a branch.
   - The shops (storefronts with false fronts, big name boards each in its own lettering and paint, striped awnings and goods out front) face Main Street from both sides, with sidewalks and street lamps; homes you can walk into, in eight paint colors, face the cross street and two back lanes.
   - Main Street and the cross street are paved, with curbs and concrete sidewalks; the homes have white picket fences around their back yards, vegetable beds and shade trees.
   - The sidewalks have hitching rails in front of every shop, water troughs by the horse shops, flower planters, benches, mailboxes, street trees in iron grates and geraniums by every front door; the paving narrows into the dirt roads at the edge of town.
+  - The street trees are small ones with a clear trunk and a narrow crown, so they stay over the sidewalk and leave the road and the houses in view (B1836).
   - Pickups and a few cars are parked along the curbs, green street name signs stand at the corners, with fire hydrants, trash cans and a line of wooden utility poles and wires behind the lanes;
   - the streets have manhole covers, storm drains and patched asphalt;
   - road signs show Horse Crossing and Speed Limit 15 on the roads in, Yield at the square, Stop at the lanes and Horse Parking by the hitching rails.
@@ -1910,8 +1914,10 @@ Use those only for testing a branch.
   - Two notices at the same moment, such as "Good morning!" and a dirty stall, sit one under the other and never on top of each other (B1784).
   - A word on a button never breaks over two lines: the words get smaller, or the button gets more room (B705).
   - The Profiles page on an upright phone has Resume or Play, Rename and Delete in one row of equal buttons under each profile.
-  - The buttons of the three-dot list always form an even grid with no empty places, on every screen size (B1818).
+  - The three-dot list is grouped by purpose, each group under its own heading: Go and do, Your horses, Pets and ranch, and Settings (B1838).
+  - The buttons of each group form an even grid with no empty places, on every screen size (B1818).
   - When the last row is not full, its buttons are wider, so both edges of the list stay straight.
+  - **Close** on any page goes back to the page it was opened from: one pet to the Pets page, the Pets page to the three-dot list, a horse's family to the Horses list (B1834).
   - Notices have no box, so they never look like buttons: their words are light with a dark edge over a dark view and dark with a light edge over a bright one, and change as the view behind them changes (B1785).
   - The horse stats and their Name and Hide buttons stay in one place and hide together while the three-dot list or any page is open (B1760).
   - Hide sits inside the stats panel, in its bottom right corner (B1764).

@@ -39,6 +39,7 @@ namespace Ranch
         void Awake()
         {
             RanchPlayer.ExtraOver += Over;
+            OpenMenus.Track(this, () => open);
             string s = PlayerPrefs.GetString(Key, "");
             foreach (var part in s.Split('|'))
             {
@@ -109,7 +110,7 @@ namespace Ranch
             {
                 button.fontSize = Mathf.Max(12, RanchHud.FontBase / 38);
                 GUI.color = new Color(1f, 1f, 1f, 0.85f);
-                if (RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Memory", button)) { open = true; RanchHud.MenuOpen = false; }
+                if (RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Memory", button)) { open = true; OpenMenus.FromList(); }
                 GUI.color = Color.white;
             }
             if (open) DrawPage();
@@ -170,7 +171,7 @@ namespace Ranch
             float bw = (w - pad * (cols + 1)) / cols, by = p.yMax - bh - pad;
             if (RanchHud.Button(new Rect(p.x + pad, by, bw, bh), "Reset highs", button)) { highs.Clear(); PlayerPrefs.DeleteKey(Key); }
             if (cols == 3 && RanchHud.Button(new Rect(p.x + pad * 2f + bw, by, bw, bh), "Frames: " + DeviceFit.HeatGuard.Modes[DeviceFit.HeatGuard.Mode], button)) DeviceFit.HeatGuard.Mode++;
-            if (RanchHud.Button(new Rect(p.x + pad * cols + bw * (cols - 1), by, bw, bh), "Close", button)) open = false;
+            if (RanchHud.Button(new Rect(p.x + pad * cols + bw * (cols - 1), by, bw, bh), "Close", button)) { open = false; OpenMenus.BackToList(); }
         }
 
         // The save code's kept crash line (B1400), by reflection like the other links to it.
