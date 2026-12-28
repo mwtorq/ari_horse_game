@@ -174,8 +174,8 @@ namespace Pets
                 headX = mineR.xMax + pad;
             }
             string head = page == Page.Book ? "Adoption book" : page == Page.Card ? "Meet " + pet.name : page == Page.Name ? "Name your " + pet.Word : page == Page.Mine ? "Your pets" : page == Page.Shop ? $"Pet supplies   (coins {RanchWallet.Coins})" : own.name;
-            RanchHud.Label(new Rect(headX, p.y + pad, close.x - headX - pad, u), head, title);
-            var body = new Rect(p.x + pad, p.y + pad * 2f + u, p.width - pad * 2f, p.height - u - pad * 3f);
+            RanchHud.Label(RanchHud.TitlePlace(new Rect(headX, p.y + pad, close.x - headX - pad, u), p, pad, head, title, out float lower), head, title);
+            var body = new Rect(p.x + pad, p.y + pad * 2f + u + lower, p.width - pad * 2f, p.height - u - lower - pad * 3f);
             if (page == Page.Mine) { DrawMine(body, u); return; }
             if (page == Page.Shop) { DrawShop(body, u, pad); return; }
 
