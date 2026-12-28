@@ -1446,6 +1446,7 @@ Use those only for testing a branch.
   - Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   - A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
   - After hours a shop's doors are shut, the OPEN sign by the door says CLOSED, and there is no Shop button.
+  - While a shop is open, its Shop button stays from the door all the way to the counter (B1830).
   - Someone who is inside at closing time can always walk out.
   - A shut door is solid, so you can't lean into it or see past it, and the sign follows the hours wherever you stand.
   - Every build visits each shop and landmark at 3 AM and at 1 PM and fails if one lets you in while it is closed, still says OPEN, or keeps you out by day.
