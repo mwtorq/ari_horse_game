@@ -1486,7 +1486,7 @@ Use those only for testing a branch.
   - A round you quit has no score or prize and does not count, even in a championship, and your horse goes back to the start, ready to try again.
   - The show grounds run rounds from 8 AM and close by 8 PM, a show waits while its host has gone home, and nothing starts that cannot finish before midnight.
 - **Jumping round** at the jump ring with Hilary: jump the six fences in the order of their numbers, then ride through the finish flags, within 90 seconds.
-  - A clean jump you time yourself scores 15 points, one the horse takes by itself 9 and a rail down 3, a quick finish adds up to 15, and ribbons come at 30, 60 and 90 points.
+  - A clean jump you time yourself scores 15 points, one the horse takes by itself 9 and a rail down 3, every 2 seconds left on the clock at the finish add 1 more point, and ribbons come at 30, 60 and 90 points.
   - Every round has a new course, drawn from 20 checked layouts, and its fences change height and grow as you level up.
   - Start puts you on the course's starting line, facing fence 1, and a three-second countdown holds the horse there before the clock runs.
   - Each of the 20 courses is built like a real one: three straight lines of two fences, four or five canter strides apart, down the long sides and across the diagonals, with one wide turn between lines.

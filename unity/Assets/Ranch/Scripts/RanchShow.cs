@@ -6,8 +6,8 @@ namespace Ranch
     /// <summary>
     /// The jumping show at the jump ring (design points 10, 11, 19). Ride up to the ring's host and a button
     /// starts a round over a fresh course (JumpCourse): the six fences in the order of their numbers, then through the
-    /// finish flags, within 90 seconds. Clean jumps score most, a rail down little, and a quick round adds a few
-    /// points. The round pays coins and XP by score and remembers your best. Later rounds of a day pay fewer coins,
+    /// finish flags, within 90 seconds. Clean jumps score most, a rail down little, and every two
+    /// seconds left on the clock at the finish add a point. The round pays coins and XP by score and remembers your best. Later rounds of a day pay fewer coins,
     /// so the ring is a show and not a coin machine.
     /// </summary>
     public class RanchShow : MonoBehaviour
@@ -25,7 +25,9 @@ namespace Ranch
         float pastFinish;
         // Points: six fences ridden with a timed takeoff make a blue ribbon; the time bonus helps a round without them.
         const int Timed = 15, Clean = 9, Rail = 3;
-        const float QuickSeconds = 75f, QuickMost = 15f;
+        // Every second left on the clock counts, with no cap (user, Dec 27, 2026: "the more time left at the end, the more
+        // points you should be awarded").
+        const float PointsPerSecondLeft = 0.5f;
         const string BestKey = "ranch_show_jump_course_best";     // rounds were scored another way before B1581
         string banner = "";
         GUIStyle title, button;
@@ -73,8 +75,10 @@ namespace Ranch
                 if (next >= JumpCourse.Fences && pastFinish > -50f && pastFinish < 0f && past >= 0f)
                 {
                     float took = Time.time - goAt;
-                    score += Mathf.RoundToInt(Mathf.Clamp((QuickSeconds - took) * 0.4f, 0f, QuickMost));
-                    Finish($"Finished in {took:0.0} seconds.");
+                    float left = Mathf.Max(0f, endAt - Time.time);
+                    int forTime = Mathf.RoundToInt(left * PointsPerSecondLeft);
+                    score += forTime;
+                    Finish($"Finished in {took:0.0} seconds: +{forTime} points for {left:0} seconds left.");
                     return;
                 }
                 pastFinish = past;
