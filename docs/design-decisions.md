@@ -525,6 +525,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 12:16 PM (B1852):** "good", "I like it": the look of the two barn wings is approved from the Blender preview, the first wing on the side of the barn and the second a row behind it; "same PR for barn addition code" (12:15 PM): they go into PR 1399.
 - **Dec 28, 12:17 PM (B1854):** "back door out of barn to access the second wing?": the barn gets a back door that leads to the second wing behind it.
 - **Dec 28, 1:05 PM (B1857):** "fence in front of stalls?": nothing stands in front of a wing's stalls; the old field fence there comes down when the wing is bought (our reading of the question).
+- **Dec 28, 5:31 PM:** the tack room lights "should come on when you start to enter", not after you are further in (B1872).
 
 ## 7. Horses: models, breeds and looks
 
@@ -1258,6 +1259,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 2:54 PM (B1728):** "Iphone getting hot - address."
   The game draws 60 frames a second only while the device is cool and keeps up, and an even 30 when it is warm.
   Picture size and shadows are cut only on a device that is already hot (thread's choice, open to change).
+- **Dec 28, 5:36 PM (B1875):** "Go to cooler as soon as categorized as warm - and of course if hot."
+  This replaces the Dec 26 choice to cut picture size and shadows only on a device that is already hot (B1728).
+  Smooth follows the same rule, so it is 60 frames a second until the device is warm, no longer until it is hot (thread's reading, open to change).
 
 ## 20. Profiles, saves and accounts
 
