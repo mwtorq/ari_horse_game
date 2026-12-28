@@ -26,13 +26,55 @@ namespace World.EditorTools
                 int bad = Run();
                 if (bad > 0 && Application.isBatchMode)
                 {
-                    Debug.LogError($"[World] water check failed: {bad} places (B1808, B1809)");
+                    Debug.LogError($"[World] water check failed: {bad} places (B1808, B1809, B1816)");
                     EditorApplication.Exit(1);
                 }
             };
         }
 
         static bool Down(Vector3 from, float far, out RaycastHit hit) => Physics.Raycast(from, Vector3.down, out hit, far, ~0, QueryTriggerInteraction.Ignore);
+
+        /// <summary>A ride (B1816) is turned all the way round: there must be a floor at its counter and where you get on, every
+        /// car must come down to the deck and clear the ground and the deck on its way, and every horse's hooves its floor.</summary>
+        static int Ride(WorldRide ride)
+        {
+            int bad = 0;
+            void Fail(string say) { bad++; Debug.LogWarning($"[World] ride FAIL {ride.title}: {say}"); }
+            if (ride.turn == null || ride.parts.Length == 0 || ride.parts.Any(p => p == null || p.GetComponentInChildren<MeshRenderer>(true) == null)) { Fail("parts are missing"); return bad; }
+            float was = ride.angle;
+            Vector3 stand = ride.transform.TransformPoint(ride.counter), deck = ride.transform.TransformPoint(ride.board);
+            foreach (var (what, spot) in new[] { ("counter", stand), ("place to get on", deck) })
+            {
+                if (!Down(spot + Vector3.up * 0.5f, 0.8f, out RaycastHit under) || Mathf.Abs(under.point.y - spot.y) > 0.15f) Fail($"no floor at the {what} ({spot})");
+                if (Physics.CheckCapsule(spot + Vector3.up * 0.6f, spot + Vector3.up * 1.4f, 0.28f, ~0, QueryTriggerInteraction.Ignore)) Fail($"no room at the {what} ({spot})");
+            }
+            if (!ride.AtCounter(stand) || !ride.AtBoarding(deck)) Fail("its counter or its deck is not where it looks for you");
+            for (int i = 0; i < ride.seats.Length; i++)
+            {
+                ride.angle = ride.wheel ? Mathf.Repeat(270f - ride.seats[i].x, 360f) : 0f;
+                ride.Pose();
+                Vector3 seat = ride.Seat(i, out float floor, out _);
+                var look = ride.wheel ? ride.parts[i].GetComponentInChildren<MeshRenderer>(true).bounds : ride.parts[ride.gang[i]].GetComponentInChildren<MeshRenderer>(true).bounds;
+                if (!look.Contains(seat)) { Fail($"seat {i + 1} at {seat} is not on what is drawn there ({look.min} to {look.max})"); break; }
+                if (ride.wheel && (Mathf.Abs(floor - deck.y) > 0.3f || Vector2.Distance(new Vector2(seat.x, seat.z), new Vector2(deck.x, deck.z)) > 3.5f)) { Fail($"car {i + 1} does not come down to the deck (floor {floor}, deck {deck.y})"); break; }
+            }
+            for (int a = 0; a < 360; a += 3)
+            {
+                ride.angle = a;
+                ride.Pose();
+                foreach (var part in ride.parts)
+                {
+                    var b = part.GetComponentInChildren<MeshRenderer>(true).bounds;
+                    float low = ride.wheel ? b.min.y : b.min.y - 0.02f;
+                    if (ride.wheel ? b.center.y < deck.y + 6f && Physics.CheckBox(b.center, b.extents * 0.85f, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore) : low < ride.transform.TransformPoint(Vector3.up * ride.floor).y - 0.03f)
+                    { Fail($"{part.name} runs into something at {a} degrees ({b.min} to {b.max})"); a = 360; break; }
+                }
+            }
+            ride.angle = was;
+            ride.Pose();
+            Physics.SyncTransforms();
+            return bad;
+        }
 
         public static int Run()
         {
@@ -92,6 +134,10 @@ namespace World.EditorTools
                 if (Physics.CheckCapsule(stand + Vector3.up * 0.5f, stand + Vector3.up * 1.4f, 0.28f, ~0, QueryTriggerInteraction.Ignore)) Fail($"rink of {rink.transform.parent.name}: no room before the counter ({stand})");
                 if (rink.skate == null) Fail($"rink of {rink.transform.parent.name}: no skates");
             }
+            var rides = Object.FindObjectsByType<WorldRide>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (var ride in rides) bad += Ride(ride);
+            if (rides.Length < 2) Fail($"{rides.Length} rides in the city, not the City Wheel and the Carousel");
+            Debug.Log($"[World] ride check: {rides.Length} rides turned all the way round");
             Debug.Log($"[World] water check: {pools.Length} pools felt at {spots} spots, {bad} wrong");
             return bad;
         }

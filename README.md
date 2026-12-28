@@ -93,6 +93,13 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Walking in at a door with the camera turned to one side, it swings around behind you just before the door, so the door frame never comes between you.
   - When you sit down against a wall, it comes around to the open side so you can see yourself and the room.
   - In the house, the barn and the shops it follows more closely, and right up against a wall your rider is left out so you can still see.
+- Ride the City Wheel and the Carousel.
+  - Both turn all through their opening hours, and the carousel's horses go up and down their brass poles.
+  - Buy a ticket for 5 coins at the counter in the wheel's ticket hall, or at the carousel's striped booth.
+  - On the wheel's deck, press Get on: the wheel stops with an open car right in front of you, you sit down on its bench, and up you go for two turns over the city.
+  - At the carousel, press Get on and it stops for you: you sit astride the horse nearest you, hold on to its pole, and go around six times.
+  - Get off ends the ride sooner: the carousel slows to a stop, and the wheel lets you off the next time your car is down at the deck.
+  - Stand on the carousel's floor and it carries you around with it.
 - You can ice skate at the City Ice Rink.
   - Rent skates for 5 coins at the counter in the skate hut, and they go on your feet.
   - Push up to stroke across the ice, let go to glide, pull back to stop, and turn to carve round with a lean.
@@ -1820,6 +1827,7 @@ Use those only for testing a branch.
   - The buildings, fountains and pens at the far place are loaded before the arrival spot is picked, so even the first trip to a place never lands you in a fountain or a wall.
   - Every found place can be reached from anywhere on the map, your own ranch included.
     - While the far land settles, the search for open ground tries again for about a second, and if it still finds none you land on the plain ground nearest the place.
+    - A trip to a city landmark always ends at that landmark's own front door, never at a neighbor's.
     - While a far place loads, the map says "Teleporting to" and the place's name until you arrive.
     - Every trip lands: the "No clear ground to arrive on there" message is gone, and if a place's land could not load at all you arrive at your own ranch instead.
     - The build checks every place on the map and fails if any can't be traveled to.

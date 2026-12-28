@@ -1135,6 +1135,21 @@ namespace CameraView.EditorTools
                     Still("skate-stand", rink.transform.TransformPoint(rink.counter), rink.transform.eulerAngles.y + 180f, $"MH_{who}_Idle", 0.2f, new WalkFigure.Doing { skates = rink.skate }, true);
                 }
                 else Debug.LogWarning("[View] on foot: no rink");
+                // In a car of the City Wheel at the deck and at the top, and astride a carousel horse (B1816).
+                foreach (var ride in UnityEngine.Object.FindObjectsByType<World.WorldRide>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                {
+                    float was = ride.angle;
+                    foreach (int turned in ride.wheel ? new[] { 0, 60, 180 } : new[] { 0, 40 })
+                    {
+                        ride.angle = ride.wheel ? 270f - ride.seats[9].x + turned : turned;
+                        ride.Pose();
+                        Vector3 hips = ride.Seat(ride.wheel ? 9 : 2, out float under, out float face);
+                        Still((ride.wheel ? "wheel" : "carousel") + turned, new Vector3(hips.x, under, hips.z), face, $"MH_{who}_Idle", 0.2f,
+                            new WalkFigure.Doing { sitting = ride.wheel, astride = !ride.wheel, seat = hips, floor = under }, true);
+                    }
+                    ride.angle = was;
+                    ride.Pose();
+                }
                 // Down the City Pool's slide, and swimming in the pool (B1809).
                 var chute = UnityEngine.Object.FindFirstObjectByType<World.WorldSlide>();
                 if (chute != null)
