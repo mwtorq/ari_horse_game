@@ -20,7 +20,8 @@ name: A Horse Chapter build
 # Secrets: UNITY_LICENSE (.ulf contents), UNITY_EMAIL, UNITY_PASSWORD; optional ANDROID_KEYSTORE_BASE64,
 # ANDROID_KEYSTORE_PASS, ANDROID_KEYALIAS_NAME, ANDROID_KEYALIAS_PASS (see the Android "Signing key" step).
 # Optional, for Firebase installs on iPhone and iPad (B1787): APP_STORE_CONNECT_API_KEY, APP_STORE_CONNECT_API_KEY_ID,
-# APP_STORE_CONNECT_ISSUER_ID, APPLE_TEAM_ID, FIREBASE_IOS_APP_ID, FIREBASE_SERVICE_ACCOUNT_JSON.
+# APP_STORE_CONNECT_ISSUER_ID, APPLE_TEAM_ID, FIREBASE_IOS_APP_ID, FIREBASE_SERVICE_ACCOUNT_JSON. For Android (B1866):
+# FIREBASE_ANDROID_APP_ID and the same FIREBASE_SERVICE_ACCOUNT_JSON.
 on:
   push:
   pull_request:
@@ -869,47 +870,11 @@ jobs:
           NOTIFY_LABEL: notify testers
           OWNER_GROUP: every-build
         run: |
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-key.json"
-          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
-          (umask 077 && printf '%s' "$FIREBASE_KEY" > "$GOOGLE_APPLICATION_CREDENTIALS")
-          NOTES="$RUNNER_TEMP/firebase-notes.txt"
-          {
-            echo "Build $GITHUB_RUN_NUMBER (run $GITHUB_RUN_ID)"
-            sed -n '/^## Pull requests/,/^## Commits/p' release-notes.md 2>/dev/null | grep '^- ' | head -40 || true
-          } > "$NOTES"
-          FB="npx --yes firebase-tools@16.0.1"
-          # Labels are read now, so one added while the build runs still counts. The list covers every pull request
-          # since the last published build, so a label also counts when a newer build replaced its own.
-          NOTIFY=""
-          for n in $(sed -n '/^## Pull requests/,/^## Commits/p' release-notes.md 2>/dev/null | grep -oE '^- #[0-9]+' | grep -oE '[0-9]+' || true); do
-            labels="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$n" --jq '.labels[].name' || echo "(could not read the labels of #$n)" >&2)"
-            case $'\n'"$labels"$'\n' in *$'\n'"$NOTIFY_LABEL"$'\n'*) NOTIFY="$NOTIFY #$n" ;; esac
-          done
-          # Firebase can't share a build without an email. So every build goes to the owner's own group, "Every build (owner only)",
-          # and the other testers get it only with the label (B1845).
-          SHARE=()
-          $FB appdistribution:groups:list --project "$(printf '%s' "$FIREBASE_KEY" | jq -r .project_id)" --json > "$RUNNER_TEMP/groups.json"
-          if [ -n "$NOTIFY" ]; then
-            # Every tester group gets the build: an invite link joins whichever group it was made for.
-            GROUPS_CSV="$(jq -r '[.result.groups[].name | split("/") | last] | join(",")' "$RUNNER_TEMP/groups.json")"
-            if [ -z "$GROUPS_CSV" ]; then echo "Firebase has no tester group yet" >&2; exit 1; fi
-          else
-            GROUPS_CSV="$(jq -r --arg own "$OWNER_GROUP" '[.result.groups[].name | split("/") | last | select(. == $own)] | join(",")' "$RUNNER_TEMP/groups.json")"
-          fi
-          if [ -n "$GROUPS_CSV" ]; then SHARE=(--groups "$GROUPS_CSV"); fi
-          # The tool prints a link that downloads the signed file for an hour, and anyone can read this log.
-          OUT="$RUNNER_TEMP/firebase-out.txt"
-          CODE=0
-          $FB appdistribution:distribute "$SIGNED_IPA" \
-            --app "$FIREBASE_APP" ${SHARE[@]+"${SHARE[@]}"} --release-notes-file "$NOTES" > "$OUT" 2>&1 || CODE=$?
-          sed -E 's#https?://[^[:space:]]+#(link hidden)#g' "$OUT"
-          if [ "$CODE" != 0 ]; then exit "$CODE"; fi
-          if [ -n "$NOTIFY" ]; then
-            echo "Email testers: yes. Sent build $GITHUB_RUN_NUMBER to the Firebase testers (label on$NOTIFY)." | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            if [ -n "$GROUPS_CSV" ]; then who="sent it to the owner's group only"; else who="told nobody (the owner's group is missing)"; fi
-            echo "Email testers: no. Uploaded build $GITHUB_RUN_NUMBER to Firebase and $who: no pull request in it has the '$NOTIFY_LABEL' label." | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
+          sed -n '/^## Pull requests/,/^## Commits/p' release-notes.md 2>/dev/null | grep '^- ' > "$RUNNER_TEMP/firebase-prs.txt" || true
+          # This job has no checkout, so it gets the one script it needs (shared with the Android job).
+          gh api -H "Accept: application/vnd.github.raw" \
+            "repos/$GITHUB_REPOSITORY/contents/unity/Tools/ci/firebase_send.sh?ref=$GITHUB_SHA" > "$RUNNER_TEMP/firebase_send.sh"
+          bash "$RUNNER_TEMP/firebase_send.sh" "$SIGNED_IPA" "$RUNNER_TEMP/firebase-prs.txt"
 
       - name: Firebase - report a problem
         if: steps.firebase.outputs.ready == 'true' && steps.firebase_send.outcome != 'success'
@@ -928,6 +893,7 @@ jobs:
     permissions:
       contents: write   # only for the download prerelease below
       actions: write    # only to drop older Library caches
+      pull-requests: read   # the "notify testers" label
     steps:
       - uses: actions/checkout@v7
 
@@ -1157,6 +1123,39 @@ jobs:
           retention-days: 14
           compression-level: 0
 
+      # Firebase App Distribution (B1866), as for the iPhone (B1787): every build of ongoing goes to the owner's own
+      # group, and to the other testers only with the "notify testers" label. The setup is in README.md. A problem
+      # here never fails the build. This step runs before the publish step, which replaces the line it reads.
+      - name: Firebase - check setup and list the pull requests
+        id: firebase
+        if: github.ref == 'refs/heads/ongoing'
+        continue-on-error: true
+        env:
+          FIREBASE_APP: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
+          FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          missing=""
+          [ -n "$FIREBASE_APP" ] || missing="$missing FIREBASE_ANDROID_APP_ID"
+          [ -n "$FIREBASE_KEY" ] || missing="$missing FIREBASE_SERVICE_ACCOUNT_JSON"
+          if [ -n "$missing" ]; then
+            echo "Firebase is not set up for Android yet, so this APK is on GitHub only. Missing secrets:$missing" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          # The pull requests merged since the last published APK.
+          PRS="$RUNNER_TEMP/firebase-prs.txt"
+          : > "$PRS"
+          prev="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/unity-dev-latest" --jq .body | grep '^Android APK: ' | grep -oE 'commit [0-9a-f]{40}' | head -1 | cut -d' ' -f2 || true)"
+          if [ -n "$prev" ] && [ "$prev" != "$GITHUB_SHA" ]; then
+            for n in $(gh api "repos/$GITHUB_REPOSITORY/compare/$prev...$GITHUB_SHA" --jq '.commits[].commit.message | split("\n")[0]' | grep -oE '^Merge pull request #[0-9]+|\(#[0-9]+\)$' | grep -oE '[0-9]+' | sort -n -u || true); do
+              t="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$n" --jq .title || true)"
+              printf -- '- #%s %s\n' "$n" "$t" >> "$PRS"
+            done
+          fi
+          cat "$PRS"
+
       # The same fixed download pages as the IPA: builds of `ongoing` go to unity-dev-latest, builds of any
       # other branch to unity-dev-preview. A prerelease on GitHub, not a store. The iOS IPA job writes the
       # page's title and notes; this adds the APK and one line saying which run built it.
@@ -1181,6 +1180,30 @@ jobs:
           gh release view "$tag" --json body --jq .body | grep -v '^Android APK: ' > notes.md || true
           printf '\n%s\n' "$line" >> notes.md
           gh release edit "$tag" --notes-file notes.md
+
+      - uses: actions/setup-node@v7
+        if: steps.firebase.outputs.ready == 'true'
+        continue-on-error: true
+        with:
+          node-version: 24
+
+      - name: Firebase - upload, and tell testers if asked
+        id: firebase_send
+        if: steps.firebase.outputs.ready == 'true'
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          FIREBASE_APP: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
+          FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          GH_TOKEN: ${{ github.token }}
+          NOTIFY_LABEL: notify testers
+          OWNER_GROUP: every-build
+        run: bash unity/Tools/ci/firebase_send.sh "$APK" "$RUNNER_TEMP/firebase-prs.txt"
+
+      - name: Firebase - report a problem
+        if: steps.firebase.outputs.ready == 'true' && steps.firebase_send.outcome != 'success'
+        run: |
+          echo "::warning title=Firebase::Android build $GITHUB_RUN_NUMBER did not reach Firebase; the APK on GitHub is not affected. See the Firebase steps of this job."
 
   windows:
     name: Windows PC (Linux)
