@@ -87,6 +87,7 @@ namespace Ranch
         void Begin()
         {
             running = true;
+            ShowQuit.Reset();
             next = 0;
             pastFinish = -100f;
             course = JumpCourse.Lay();      // a new course each round (B1581)
@@ -146,6 +147,18 @@ namespace Ranch
             bannerUntil = Time.time + 11f;
         }
 
+        /// <summary>Quit round (B1805): nothing is scored or counted, and the horse is back on the starting line.</summary>
+        void Quit()
+        {
+            running = false;
+            RanchHorse h = player != null ? player.Mount : null;
+            if (h != null) { h.holdUntil = 0f; h.PullUp(); }
+            PlaceOnStart(h);
+            RanchQuests.HostAgain("jumping host");
+            banner = ShowQuit.Line;
+            bannerUntil = Time.time + 5f;
+        }
+
         static Rect StartRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
@@ -153,7 +166,7 @@ namespace Ranch
         }
 
         /// <summary>True when a touch at this GUI point belongs to the show button, so it does not steer the horse.</summary>
-        public bool Over(Vector2 gui) => nearHost && !running && StartRect().Contains(gui);
+        public bool Over(Vector2 gui) => running ? ShowQuit.At().Contains(gui) : nearHost && StartRect().Contains(gui);
 
         void OnGUI()
         {
@@ -167,6 +180,7 @@ namespace Ranch
             int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
             title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.1f);
 
+            if (running && ShowQuit.Pressed(button)) Quit();
             if (running && Time.time < goAt)
             {
                 // Three, two, one.

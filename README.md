@@ -1481,13 +1481,15 @@ Use those only for testing a branch.
 ### Shows and championships
 - **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line.
   - Your horse stands still on the line through the count: it can't walk off, turn, back up or jump before the clock starts.
+  - Messed up?
+    **Quit round** (tap once more to confirm) ends any round before the finish: jumping, barrels, the race lap, dressage or cross-country.
+  - A round you quit has no score or prize and does not count, even in a championship, and your horse goes back to the start, ready to try again.
   - The show grounds run rounds from 8 AM and close by 8 PM, a show waits while its host has gone home, and nothing starts that cannot finish before midnight.
 - **Jumping round** at the jump ring with Hilary: jump the six fences in the order of their numbers, then ride through the finish flags, within 90 seconds.
   - A clean jump you time yourself scores 15 points, one the horse takes by itself 9 and a rail down 3, a quick finish adds up to 15, and ribbons come at 30, 60 and 90 points.
-  - Every round has a new course, drawn from 13 checked layouts, and its fences change height and grow as you level up.
+  - Every round has a new course, drawn from 20 checked layouts, and its fences change height and grow as you level up.
   - Start puts you on the course's starting line, facing fence 1, and a three-second countdown holds the horse there before the clock runs.
   - Each of the 20 courses is built like a real one: three straight lines of two fences, four or five canter strides apart, down the long sides and across the diagonals, with one wide turn between lines.
-  - The six fences make one flowing course, numbered 1 to 6, with four or five canter strides between fences in a line and wide turns between lines.
   - Red and white flags mark the start and the finish, red on your right.
 - **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed.
   - Up to three **townsfolk race the lap with you** on their own horses: they start beside you, gallop the whole track in their own lanes and move over rather than run into you, and the order over the line decides the ribbons.
