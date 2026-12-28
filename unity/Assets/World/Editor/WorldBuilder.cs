@@ -538,7 +538,7 @@ namespace World.EditorTools
         static float[] treeData;
         static WorldGrass grassGrower;
 
-        [Serializable] class PlateAt { public string m; public float x, z; }
+        [Serializable] class PlateAt { public string m; public float x, z, r; }
         [Serializable] class PlateFile { public PlateAt[] props; }
 
         /// <summary>The centers of the city's street plates, so the parks' grass doesn't grow through the road.</summary>
@@ -552,6 +552,28 @@ namespace World.EditorTools
             return plates;
         }
 
+        /// <summary>The street and sidewalk round each city lawn, as x0, z0, x1, z1: grass grows on the lawn, not through them (B1867).
+        /// A lawn's own cell is 74 m, its street 7 m and its sidewalk 3.4 m wide; CityLawnCorner has streets at its own +x and +z only.</summary>
+        static Vector4[] StreetEdges()
+        {
+            const float Half = 37.4f, Lawn = 26.4f;
+            string json = Path.GetFullPath(Data + "/props.json");
+            var strips = new List<Vector4>();
+            if (!File.Exists(json)) return strips.ToArray();
+            foreach (var p in JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props)
+            {
+                if (!p.m.StartsWith("CityLawn", StringComparison.Ordinal)) continue;
+                foreach (var side in p.m == "CityLawnCorner" ? new[] { Vector3.right, Vector3.forward } : new[] { Vector3.right, Vector3.forward, Vector3.left, Vector3.back })
+                {
+                    Vector3 to = Quaternion.Euler(0f, p.r, 0f) * side;
+                    Vector2 mid = new Vector2(p.x + to.x * (Half + Lawn) / 2f, p.z + to.z * (Half + Lawn) / 2f);
+                    Vector2 h = Mathf.Abs(to.x) > 0.5f ? new Vector2((Half - Lawn) / 2f, Half) : new Vector2(Half, (Half - Lawn) / 2f);
+                    strips.Add(new Vector4(mid.x - h.x, mid.y - h.y, mid.x + h.x, mid.y + h.y));
+                }
+            }
+            return strips.ToArray();
+        }
+
         static WorldGrass AddGrass(Transform holder)
         {
             var g = holder.gameObject.AddComponent<WorldGrass>();
@@ -560,6 +582,7 @@ namespace World.EditorTools
                 .Where(p => p != null).ToArray();
             g.sizes = new[] { new Vector4(0.85f, 1.35f, 0.7f, 1.25f), new Vector4(0.8f, 1.3f, 0.65f, 1.2f), new Vector4(0.8f, 1.2f, 0.75f, 1.15f) };
             g.streetPlates = StreetPlates();
+            g.streetEdges = StreetEdges();
             if (g.prototypes.Length < names.Length) Debug.LogWarning("[World] ranch grass prefabs missing; found " + g.prototypes.Length);
             return g;
         }
@@ -1428,6 +1451,10 @@ namespace World.EditorTools
                     ("world-new-northwest-air", new Vector2(-800.0f, 2400.0f), new Vector2(-2000.0f, 3500.0f), 300.0f),
                     ("world-city-air", new Vector2(2750.0f, 2650.0f), new Vector2(3600.0f, 3600.0f), 260f),
                     ("world-city-road-in", new Vector2(3043.0f, 2790.0f), new Vector2(3043.0f, 3020.0f), 2.2f),
+                    ("world-city-park-street", new Vector2(3487.0f, 3808.0f), new Vector2(3489.0f, 3870.0f), 2.4f),       // B1867: the street by a small
+                    ("world-city-park-corner", new Vector2(3546.0f, 3822.0f), new Vector2(3520.0f, 3872.0f), 6f),         // park near Carousel Plaza,
+                    ("world-city-park-edge", new Vector2(3635.0f, 3516.0f), new Vector2(3640.0f, 3600.0f), 2.4f),         // Central Park's west street
+                    ("world-city-canal-side", new Vector2(2962.0f, 3313.0f), new Vector2(3040.0f, 3310.0f), 3f),          // and the street along the canal
                     ("world-city-park", new Vector2(3709.0f, 3572.0f), new Vector2(3709.0f, 3640.0f), 2f),
                     ("world-city-bandshell", new Vector2(3699.0f, 3631.0f), new Vector2(3709.0f, 3655.0f), 1.7f),
                     ("world-city-hall", new Vector2(3450.0f, 3460.0f), new Vector2(3450.0f, 3512.0f), 2f),

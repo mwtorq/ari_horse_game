@@ -21,6 +21,7 @@ namespace World
         public float countScale = 1f;            // scales the instances per cell
         public int maxGrown = 4;                 // tiles grown at one time (four meet at a corner)
         public Vector2[] streetPlates;           // centers (x, z) of the city's street plates: nothing grows through them
+        public Vector4[] streetEdges;            // the street and sidewalk round each city lawn, as x0, z0, x1, z1 (B1867)
         public float streetPlateHalf = 37.4f;    // a plate is 74 m square
         public float releaseMargin = 120f;       // a tile is released when the camera is reach + this far from it
 
@@ -173,6 +174,11 @@ namespace World
                 foreach (var q in streetPlates)
                     if (q.x + streetPlateHalf > corner.x && q.x - streetPlateHalf < corner.x + size.x &&
                         q.y + streetPlateHalf > corner.z && q.y - streetPlateHalf < corner.z + size.z) plates.Add(q);
+            var edges = new List<Vector4>();                  // the lawns' street edges that reach into this tile
+            var rowEdges = new List<Vector4>();
+            if (streetEdges != null)
+                foreach (var e in streetEdges)
+                    if (e.z > corner.x && e.x < corner.x + size.x && e.w > corner.z && e.y < corner.z + size.z) edges.Add(e);
             // The ground weights are read a few rows at a time: the whole map at once is tens of megabytes of floats.
             const int Strip = 16;
             float[,,] a = null;
@@ -190,14 +196,18 @@ namespace World
                 float cz = corner.z + (r + 0.5f) * size.z / n;
                 rowPlates.Clear();
                 foreach (var q in plates) if (Mathf.Abs(cz - q.y) < streetPlateHalf) rowPlates.Add(q.x);
+                rowEdges.Clear();
+                foreach (var e in edges) if (cz > e.y && cz < e.w) rowEdges.Add(e);
                 for (int c = 0; c < n; c++)
                 {
-                    if (rowPlates.Count > 0)
+                    if (rowPlates.Count > 0 || rowEdges.Count > 0)
                     {
                         float cx = corner.x + (c + 0.5f) * size.x / n;
                         bool street = false;
                         for (int i = 0; i < rowPlates.Count && !street; i++)
                             street = Mathf.Abs(cx - rowPlates[i]) < streetPlateHalf;
+                        for (int i = 0; i < rowEdges.Count && !street; i++)
+                            street = cx > rowEdges[i].x && cx < rowEdges[i].z;
                         if (street) { lawn[r, c] = tall[r, c] = bloom[r, c] = 0; continue; }
                     }
                     int ci = Mathf.Min(ar - 1, c * ar / n);

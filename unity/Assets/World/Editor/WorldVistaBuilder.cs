@@ -804,10 +804,13 @@ namespace World.EditorTools
             if (tall < 1.5f && wx * wz > 100f && thinnest > 6f)
             {
                 // a street, a paved block: one flat sheet, if it really covers its square
-                if (covered < 0.6f * (hi.x - lo.x) * (hi.z - lo.z)) return null;
-                shape.flat = true;
-                shape.paint = up / covered;
-                return shape;
+                if (covered >= 0.6f * (hi.x - lo.x) * (hi.z - lo.z))
+                {
+                    shape.flat = true;
+                    shape.paint = up / covered;
+                    return shape;
+                }
+                if (!GroundsCheck.IsStreetEdge(place.name)) return null;             // the street round a park keeps its shape (B1867)
             }
             if (tall < 0.5f) return null;
             if (tall < 2.6f && thinnest < 1.2f && longest > 2.4f)
