@@ -6,7 +6,7 @@
   Models/StudBarnJuan.fbx   Juan's Breeding Barn: a shorter dark-timber barn on a stone base with a clay-tile
                             roof, a hayloft gable over the office in the middle and a cupola; a stud stall on
                             each side of the office.
-  barns.json                per barn: stall slots (where a horse stands) and collider boxes, in Unity local
+  barns.json                per barn: stall slots (where a horse stands) and collider boxes (n: the object's name, for a seat), in Unity local
                             coordinates (x right, y up, z toward the plaza), and the material specs
                             (the contract with Economy/Editor/EconomyBuild.cs).
 
@@ -177,6 +177,7 @@ def barn(name, bays, D, walk, eave_f, eave_b, ridge_z, wall, trim, roof, base, b
     T = 0.14
     # Floor: a concrete walk in front, bedding in the stalls.
     parts.append(block((W + 0.3, walk + 0.3, 0.1), (0, -D / 2 + walk / 2 - 0.15, 0.03), "barn_walk", uv=0.4, bevel=0))
+    cols.append((0, -D / 2 + walk / 2 - 0.15, 0.03, W + 0.3, walk + 0.3, 0.1))     # its top holds you up
     # Back wall and the two end walls (gable ends), on a base course.
     parts.append(block((W, T + 0.06, base_h), (0, yb - T / 2, base_h / 2), base, uv=0.5))
     parts.append(block((W, T, roof_z(yb - T) - base_h + 0.1), (0, yb - T / 2, base_h + (roof_z(yb - T) - base_h) / 2), wall, uv=0.5, grain='z'))
@@ -205,8 +206,11 @@ def barn(name, bays, D, walk, eave_f, eave_b, ridge_z, wall, trim, roof, base, b
         lines.append(lines[-1] + w)
     for i, lx in enumerate(lines):
         px = min(max(lx, -W / 2 + 0.09), W / 2 - 0.09)
-        parts.append(block((0.18, 0.18, roof_z(yf)), (px, yf, roof_z(yf) / 2), trim, uv=0.5, grain='z'))                 # stall-front post
+        # The stall-front post; an end one stands 1 cm out from the end wall, or the two flicker through each other (B1840).
+        out = 0.01 if i == len(lines) - 1 else -0.01 if i == 0 else 0.0
+        parts.append(block((0.18, 0.18, roof_z(yf)), (px + out, yf, roof_z(yf) / 2), trim, uv=0.5, grain='z'))
         parts.append(block((0.16, 0.16, roof_z(-D / 2 + 0.1)), (px, -D / 2 + 0.1, roof_z(-D / 2 + 0.1) / 2), trim, uv=0.5, grain='z'))  # walk post
+        cols.append((px, -D / 2 + 0.1, 1.2, 0.16, 0.16, 2.4))
         if 0 < i < len(lines) - 1:
             office_side = bays[i - 1][0] == 'office' or bays[i][0] == 'office'
             h = roof_z((yf + yb) / 2) if office_side else 1.55
@@ -285,7 +289,9 @@ def barn(name, bays, D, walk, eave_f, eave_b, ridge_z, wall, trim, roof, base, b
         parts.append(block((0.07, math.hypot(y1 - y0, z1 - z0), 0.14), (rx, (y0 + y1) / 2, (z0 + z1) / 2 - 0.06), trim,
                            rot=(math.atan2(z1 - z0, y1 - y0), 0, 0), uv=0.5, grain=None))
 
-    parts += extras(W, D, yf, yb, ridge_y, ridge_z, roof_z)
+    more, solid = extras(W, D, yf, yb, ridge_y, ridge_z, roof_z)      # what stands on the walk is solid (B1831)
+    parts += more
+    cols += solid
     # Sign over the middle of the walk, hung from the walk beam.
     parts += sign(0, -D / 2 - 0.02, roof_z(-D / 2 + 0.1) + 0.05 + (min(W * 0.36, 4.6) / 8.0), min(W * 0.36, 4.6), sign_mat)
 
@@ -296,7 +302,7 @@ def barn(name, bays, D, walk, eave_f, eave_b, ridge_z, wall, trim, roof, base, b
     # Unity local: x = -bx, y = bz, z = -by.
     info = {"model": name, "width": round(W, 2), "depth": round(D, 2),
             "slots": [{"x": round(-sx, 3), "z": round(-sy, 3)} for sx, sy in slots],
-            "boxes": [{"c": [round(-c[0], 3), round(c[2], 3), round(-c[1], 3)], "s": [round(c[3], 3), round(c[5], 3), round(c[4], 3)]} for c in cols]}
+            "boxes": [{"c": [round(-c[0], 3), round(c[2], 3), round(-c[1], 3)], "s": [round(c[3], 3), round(c[5], 3), round(c[4], 3)], "n": c[6] if len(c) > 6 else ""} for c in cols]}
     return ob, info
 
 
@@ -326,10 +332,12 @@ def rosa_extras(W, D, yf, yb, ridge_y, ridge_z, roof_z):
         for sy in (-1, 1):
             out.append(block((0.07, 0.07, 0.8), (tx + sx * 0.58, ty + sy * 0.26, 0.42), "barn_timber", uv=0.6, grain='z'))
     out.append(block((0.34, 0.25, 0.12), (tx - 0.2, ty, 0.91), "barn_trim", uv=0.6))
+    solid = [(tx, ty, 0.525, 1.3, 0.65, 0.89)]          # with the ledger box on it
     # Hay bales stacked at the left end of the walk.
     for i, (bx, bz) in enumerate(((0, 0.23), (0.95, 0.23), (0.45, 0.69))):
         out.append(block((0.9, 0.45, 0.44), (-W / 2 + 0.9 + bx, -D / 2 + 0.75, bz), "barn_hay", rot=(0, 0, rnd.uniform(-0.05, 0.05)), uv=0.8, bevel=0.03))
-    return out
+        solid.append((-W / 2 + 0.9 + bx, -D / 2 + 0.75, bz, 0.92, 0.48, 0.44))
+    return out, solid
 
 
 def juan_extras(W, D, yf, yb, ridge_y, ridge_z, roof_z):
@@ -390,14 +398,17 @@ def juan_extras(W, D, yf, yb, ridge_y, ridge_z, roof_z):
     bm.to_mesh(me)
     bm.free()
     out.append(link(me, "cap", "barn_roof_clay"))
-    # Hay bales by the office door, a bench.
+    # Hay bales at one end of the walk, a bench at the other.
+    solid = []
     for i, (bx, bz) in enumerate(((0, 0.23), (0.3, 0.69))):
         out.append(block((0.9, 0.45, 0.44), (-W / 2 + 0.85 + bx, -D / 2 + 0.7, bz), "barn_hay", rot=(0, 0, rnd.uniform(-0.06, 0.06)), uv=0.8, bevel=0.03))
+        solid.append((-W / 2 + 0.85 + bx, -D / 2 + 0.7, bz, 0.92, 0.5, 0.44))
     bx = W / 2 - 1.2
     out.append(block((1.4, 0.36, 0.05), (bx, -D / 2 + 0.6, 0.45), "barn_timber_dark", uv=0.6))
     for sx in (-1, 1):
         out.append(block((0.06, 0.32, 0.44), (bx + sx * 0.6, -D / 2 + 0.6, 0.22), "barn_timber_dark", uv=0.6, grain='z'))
-    return out
+    solid.append((bx, -D / 2 + 0.6, 0.2775, 1.4, 0.36, 0.395, "Bench"))       # named, so it has the Sit button (B1444)
+    return out, solid
 
 
 # ------------------------------------------------------------------ textures, specs, main

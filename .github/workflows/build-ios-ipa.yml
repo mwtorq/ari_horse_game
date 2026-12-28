@@ -38,7 +38,7 @@ jobs:
     outputs:
       native: ${{ steps.filter.outputs.native }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: filter
@@ -68,7 +68,7 @@ jobs:
     if: ${{ needs.changes.outputs.native == 'true' }}
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Assert pbxproj is merge-sane
         run: |
@@ -127,7 +127,7 @@ jobs:
 
       - name: Upload SideStore IPA artifact
         if: steps.sidestore_pkg.outputs.skip != '1'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ios-sidestore
           path: |
@@ -137,7 +137,7 @@ jobs:
 
       - name: Upload SideStore compile note (IPA skipped)
         if: steps.sidestore_pkg.outputs.skip == '1'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ios-sidestore
           path: releases/ios-build-note.txt
@@ -149,7 +149,7 @@ jobs:
     if: ${{ needs.changes.outputs.native == 'true' }}
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Assert pbxproj is merge-sane
         run: |
@@ -235,7 +235,7 @@ jobs:
 
       - name: Upload App Store IPA
         if: steps.signing.outputs.skip != 'true'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ios-appstore
           path: |
@@ -245,7 +245,7 @@ jobs:
 
       - name: Upload App Store skip note
         if: steps.signing.outputs.skip == 'true'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ios-appstore-skipped
           path: releases/ios-appstore-note.txt

@@ -305,14 +305,15 @@ namespace Training
             return null;
         }
 
+        /// <summary>The same horses as on the Horses page, in the same order (user, Dec 28, 2026: "Training includes a horse I sold
+        /// and not all of my horses"; B1855). It used to count sold horses, which are only switched off, and to leave out the
+        /// ones you caught in the wild.</summary>
         List<RanchHorse> Mine(bool now = false)
         {
             if (!now && Time.unscaledTime < mineAt) return mine;
             mineAt = Time.unscaledTime + 2f;
             mine.Clear();
-            foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (h != null && !h.wild && h.Tamed && h.Needs != null) mine.Add(h);
-            mine.Sort((a, b) => string.CompareOrdinal(a.Needs.displayName, b.Needs.displayName));
+            mine.AddRange(Market.HorseList.Owned());
             return mine;
         }
 
@@ -447,7 +448,7 @@ namespace Training
                 {
                     button.fontSize = Mathf.Max(12, RanchHud.FontBase / 38);
                     GUI.color = new Color(1f, 1f, 1f, 0.85f);
-                    if (RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Training", button)) OpenPage(Pupil());
+                    if (RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Training", button)) { OpenPage(Pupil()); OpenMenus.FromList(); }
                     GUI.color = Color.white;
                     button.fontSize = f;
                 }
@@ -521,6 +522,8 @@ namespace Training
         /// <summary>Who trains this stat and what it costs today, for the Training page.</summary>
         static string Where(RanchHorse h, int stat)
         {
+            if (h.seaOnly) return "Lives in the sea, so it can't go to a trainer on land.";
+            if (Breeding.IsFoal(h) && Breeding.AgeDays(h) < Breeding.RideDays) return "Too young for lessons.";
             bool done = TrainedToday(h, stat);
             string paid = Get(h, stat) >= 0.999f ? "fully trained" : done ? "lesson done today"
                 : $"{Cost(h, stat)} coins, +{Mathf.Max(1, Points(Get(h, stat) + Gain(h, stat)) - Points(Get(h, stat)))}";
@@ -542,7 +545,7 @@ namespace Training
             float u = Mathf.Min(Unit, p.height / 12.5f), pad = u * 0.4f;
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.93f));
             var closeR = new Rect(p.xMax - u * 3.2f - pad, p.y + pad, u * 3.2f, u);
-            if (RanchHud.Button(closeR, "Close", button)) { pageOpen = false; return; }
+            if (RanchHud.Button(closeR, "Close", button)) { pageOpen = false; OpenMenus.BackToList(); return; }
             if (list.Count == 0)
             {
                 RanchHud.Label(new Rect(p.x + pad, p.y + u * 2f, p.width - pad * 2f, u * 3f), "You have no horses to train yet.", label);
@@ -557,16 +560,19 @@ namespace Training
             if (list.Count > 1 && RanchHud.Button(new Rect(p.x + pad + bw + pad * 0.5f, p.y + pad, bw, u), ">", button)) pageHorse++;
             float tx = p.x + pad * 2f + bw * 2f;
             string breed = BreedName(h);
-            RanchHud.Label(new Rect(tx, p.y + pad, closeR.x - tx - pad, u),
-                $"{h.Needs.displayName}  ({pageHorse + 1} of {list.Count})", title);
+            string longest = "";
+            foreach (var one in list) if (one.Needs.displayName.Length > longest.Length) longest = one.Needs.displayName;
+            // On its own line under the buttons when the longest name has no room between them (B1846).
+            var nameR = RanchHud.TitlePlace(new Rect(tx, p.y + pad, closeR.x - tx - pad, u), p, pad, $"{longest}  ({list.Count} of {list.Count})", title, out float lower);
+            RanchHud.Label(nameR, $"{h.Needs.displayName}  ({pageHorse + 1} of {list.Count})", title);
             int sells = SalePrice(h);
             string line = (string.IsNullOrEmpty(breed) ? "" : breed + ", ") + RarityName(h) + "   ·   Training level: " + LevelName(h)
                 + (sells >= 0 ? $"   ·   Sells for {sells} coins" : "")
                 + (Lessons(h) > 0 ? $"   ·   {Lessons(h)} lessons, {Spent(h)} coins" : "");
-            RanchHud.Label(new Rect(p.x + pad, p.y + pad + u * 1.1f, p.width - pad * 2f, u * 1.2f), line, label);
+            RanchHud.Label(new Rect(p.x + pad, p.y + pad + lower + u * 1.1f, p.width - pad * 2f, u * 1.2f), line, label);
 
             // Five rows: name, bar with number, who trains it and the price.
-            float y = p.y + pad + u * 2.5f, rowH = (p.yMax - u * 1.5f - y) / StatCount;
+            float y = p.y + pad + lower + u * 2.5f, rowH = (p.yMax - u * 1.5f - y) / StatCount;
             float nameW = Mathf.Min(u * 3.6f, p.width * 0.2f), barW = Mathf.Min(u * 5f, p.width * 0.24f);
             for (int i = 0; i < StatCount; i++)
             {

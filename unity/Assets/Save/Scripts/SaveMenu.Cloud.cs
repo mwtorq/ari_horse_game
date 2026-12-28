@@ -100,6 +100,7 @@ namespace Saves
                 case Screen.CloudCode: DrawCode(r); break;
                 case Screen.CloudLetIn: DrawLetIn(r); break;
                 case Screen.CloudAccount: DrawAccount(r); break;
+                case Screen.CloudName: DrawAccountName(r); break;
                 case Screen.CloudErase: DrawErase(r); break;
                 case Screen.CloudChoice: DrawChoice(r, d); break;
                 case Screen.CloudWait: Say(r, "One moment", (Net.Doing ?? "Checking the cloud") + "…"); break;
@@ -128,6 +129,17 @@ namespace Saves
             return Ranch.RanchHud.Button(b, words, button);
         }
 
+        /// <summary>The n-th of a page's many buttons: two to a row on a screen held sideways, where one below the
+        /// other would run off it, and wide ones upright.</summary>
+        bool Paired(Rect r, ref float y, ref int n, string words)
+        {
+            if (r.width < r.height) return Wide(r, ref y, words);
+            float row = RowHeight();
+            var b = new Rect(r.x + r.width * (n % 2 == 0 ? 0.05f : 0.52f), y, r.width * 0.43f, row);
+            if (n++ % 2 == 1) y += row * 1.25f;
+            return Ranch.RanchHud.Button(b, words, button);
+        }
+
         void DrawWelcome(Rect r)
         {
             float y = Say(r, "A Horse Chapter", "Start a new story, or bring a profile you already have on another device.");
@@ -148,7 +160,7 @@ namespace Saves
             {
                 float sy = Say(r, "Cloud", "Keep your profiles in the cloud and play them on your other devices. This is up to you: the game plays the same without it. Ask a grown-up to sign in."
                     + (Net.Problem.Length > 0 ? "\n\n" + Net.Problem : ""));
-                if (Wide(r, ref sy, "Sign in with Google")) NoticeFirst(() => Net.SignIn(null));
+                if (Wide(r, ref sy, "Sign in with Google")) NoticeFirst(() => Net.SignIn(nameless => { if (nameless && screen == Screen.Cloud) { accountName = ""; nameThen = Screen.Cloud; Show(Screen.CloudName); } }));
                 if (Wide(r, ref sy, "Use a code from my other device")) NoticeFirst(() => { Net.Join(() => Show(Screen.Cloud)); Show(Screen.CloudCode); });
                 if (Wide(r, ref sy, "Privacy policy")) Application.OpenURL(UnityCloudBox.PolicyPage);
                 if (Wide(r, ref sy, "Back")) Show(cloudFrom);
@@ -181,7 +193,7 @@ namespace Saves
             if (here.Count > 1 && Ranch.RanchHud.Button(left, "Import all " + here.Count, button)) Net.Import(here, () => Say("All your profiles are in the cloud."));
             if (Ranch.RanchHud.Button(right, "Add a device", button)) { code = ""; codeFrom = null; Show(Screen.CloudLetIn); }
             left.y = right.y = r.yMax - row * 1.2f;
-            if (Ranch.RanchHud.Button(left, "Account", button)) Show(Screen.CloudAccount);
+            if (Ranch.RanchHud.Button(left, "Account", button)) { Show(Screen.CloudAccount); Net.LookUpName(); }
             if (Ranch.RanchHud.Button(right, "Back", button)) { choosing = null; Show(cloudFrom); }
         }
 
@@ -287,12 +299,36 @@ namespace Saves
         void DrawAccount(Rect r)
         {
             if (Net.Busy) { Say(r, "Cloud account", Net.Doing + "…"); return; }
-            float y = Say(r, "Cloud account", "Signing out leaves your profiles both on this device and in the cloud." + (Net.Problem.Length > 0 ? "\n\n" + Net.Problem : ""));
-            if (Wide(r, ref y, "Sign out")) Net.SignOut(() => { Say("Signed out. Your profiles are still on this device."); Show(Screen.Cloud); });
-            if (Wide(r, ref y, "Delete my cloud account")) Show(Screen.CloudErase);
-            if (Wide(r, ref y, "Delete my Unity sign-in")) Application.OpenURL(UnityCloudBox.DeleteSignInPage);
-            if (Wide(r, ref y, "Privacy policy")) Application.OpenURL(UnityCloudBox.PolicyPage);
-            if (Wide(r, ref y, "Back")) Show(Screen.Cloud);
+            if (!Saves.Cloud.On) { Show(Screen.Cloud); return; }
+            float y = Say(r, "Cloud account", (Net.AccountName.Length > 0 ? "Your name: " + Net.AccountName + "\n\n" : "") + "Signing out leaves your profiles both on this device and in the cloud." + (Net.Problem.Length > 0 ? "\n\n" + Net.Problem : ""));
+            int n = 0;
+            if (Paired(r, ref y, ref n, Net.AccountName.Length > 0 ? "Change my name" : "Set my name")) { accountName = Net.AccountName.Split('#')[0]; nameThen = Screen.CloudAccount; Show(Screen.CloudName); }
+            if (Paired(r, ref y, ref n, "Sign out")) Net.SignOut(() => { Say("Signed out. Your profiles are still on this device."); Show(Screen.Cloud); });
+            if (Paired(r, ref y, ref n, "Delete my cloud account")) Show(Screen.CloudErase);
+            if (Paired(r, ref y, ref n, "Delete my Unity sign-in")) Application.OpenURL(UnityCloudBox.DeleteSignInPage);
+            if (Paired(r, ref y, ref n, "Privacy policy")) Application.OpenURL(UnityCloudBox.PolicyPage);
+            if (Paired(r, ref y, ref n, "Back")) Show(Screen.Cloud);
+        }
+
+        string accountName = "";            // what is being typed on the name page
+        Screen nameThen = Screen.CloudAccount;  // where the name page goes on to: the Cloud page after a first sign-in
+
+        /// <summary>An optional name for the whole account (B1839), asked once after signing in and changed on the
+        /// account page. Unity shows it to the game's makers in its player list, so the page asks for a made-up one.</summary>
+        void DrawAccountName(Rect r)
+        {
+            float row = RowHeight();
+            if (Net.Busy) { Say(r, "Set my name", Net.Doing + "…"); return; }
+            float y = Say(r, "Set my name", "This is up to you. Make up a name without spaces, and do not use your real name. Unity keeps it with your cloud account, where the makers of the game can see it, and puts a number after it."
+                + (Net.Problem.Length > 0 ? "\n\n" + Net.Problem : ""));
+            accountName = Field(new Rect(r.x + r.width * 0.15f, y, r.width * 0.7f, row), accountName, 4, "MapleRider").Replace(" ", "").Replace("#", "");
+            y += row * 1.4f;
+            if (Wide(r, ref y, "Save name") && accountName.Trim().Length > 0)
+            {
+                CloseKeyboard();
+                Net.SetName(accountName.Trim(), () => { Say("Your name is " + Net.AccountName + "."); Show(nameThen); });
+            }
+            if (Wide(r, ref y, nameThen == Screen.Cloud ? "Not now" : "Back")) { CloseKeyboard(); Show(nameThen); }
         }
 
         void DrawErase(Rect r)

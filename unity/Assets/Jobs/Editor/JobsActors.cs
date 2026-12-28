@@ -62,6 +62,8 @@ namespace Jobs.EditorTools
             try { Add("picnic", Picnic(), false); } catch (Exception e) { Debug.LogWarning("[Jobs] picnic: " + e); }
             try { Add("branch", Branch(), false); } catch (Exception e) { Debug.LogWarning("[Jobs] branch: " + e); }
             try { Add("kitten", Kitten(), false); } catch (Exception e) { Debug.LogWarning("[Jobs] kitten: " + e); }
+            try { Add("poles", GroundPoles(), false); } catch (Exception e) { Debug.LogWarning("[Jobs] poles: " + e); }
+            try { CartBuild.AddToScene(world); } catch (Exception e) { Debug.LogWarning("[Jobs] horse cart: " + e); }      // B1812
             var reg = root.gameObject.AddComponent<JobActors>();
             reg.keys = keys.ToArray();
             reg.actors = actors.ToArray();
@@ -392,6 +394,24 @@ namespace Jobs.EditorTools
             if (mum != null) { mum.transform.SetParent(h.transform, false); mum.transform.localPosition = new Vector3(-1.7f, 0f, 0.25f); mum.transform.localRotation = Quaternion.Euler(0f, 100f, 0f); }
             var son = Person("Male_Child_02");
             if (son != null) { son.transform.SetParent(h.transform, false); son.transform.localPosition = new Vector3(1.5f, 0f, -0.55f); son.transform.localRotation = Quaternion.Euler(0f, -110f, 0f); }
+            return h;
+        }
+
+        /// <summary>Four striped ground poles, a walking horse's step apart, for the riding lesson (JobLesson, B1810). They lie along x.</summary>
+        static GameObject GroundPoles()
+        {
+            var h = new GameObject("actor");
+            var white = Mat("JobsPoleWhite", new Color(0.86f, 0.85f, 0.81f), 0.18f);
+            var blue = Mat("JobsPoleBlue", new Color(0.13f, 0.24f, 0.42f), 0.18f);
+            var p = new Parts();
+            const float Long = 3.2f, Step = 0.85f, Thick = 0.05f;
+            for (int i = 0; i < 4; i++)
+                for (int k = 0; k < 5; k++)
+                {
+                    float z = (i - 1.5f) * Step, x = -Long / 2f + k * Long / 5f;
+                    p.Tube(new Vector3(x, Thick, z), new Vector3(x + Long / 5f, Thick, z), Thick, k % 2 == 0 ? white : blue);
+                }
+            p.Make("JobsGroundPoles", h.transform);
             return h;
         }
 

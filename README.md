@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 27, 2026 (through PR 1385): in active development.
+Status as of December 28, 2026 (through PR 1397): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -93,6 +93,13 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Walking in at a door with the camera turned to one side, it swings around behind you just before the door, so the door frame never comes between you.
   - When you sit down against a wall, it comes around to the open side so you can see yourself and the room.
   - In the house, the barn and the shops it follows more closely, and right up against a wall your rider is left out so you can still see.
+- Ride the City Wheel and the Carousel.
+  - Both turn all through their opening hours, and the carousel's horses go up and down their brass poles.
+  - Buy a ticket for 5 coins at the counter in the wheel's ticket hall, or at the carousel's striped booth.
+  - On the wheel's deck, press Get on: the wheel stops with an open car right in front of you, you sit down on its bench, and up you go for two turns over the city.
+  - At the carousel, press Get on and it stops for you: you sit astride the horse nearest you, hold on to its pole, and go around six times.
+  - Get off ends the ride sooner: the carousel slows to a stop, and the wheel lets you off the next time your car is down at the deck.
+  - Stand on the carousel's floor and it carries you around with it.
 - You can ice skate at the City Ice Rink.
   - Rent skates for 5 coins at the counter in the skate hut, and they go on your feet.
   - Push up to stroke across the ice, let go to glide, pull back to stop, and turn to carve round with a lean.
@@ -164,7 +171,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - You buy boards, nails and paint and fix the ranch spot by spot, until it looks like the photo from fifteen years ago.
 - Along the way the ranch grows with you.
 - You get a walk-in barn with six stalls, then a tack room, a food room, a wash rack, a kitchen garden and a farm stand.
-- Later you can add an auto-care machine and hire stablehands.
+- Later you can add two barn wings for 14 stalls in all, add an auto-care machine and hire stablehands.
 
 **Horses**
 - Every horse has its own name, breed, coat, sex and talents.
@@ -194,6 +201,7 @@ Each sport has a venue out in the countryside, with a host:
 
 - Rounds pay ribbons, coins and XP.
 - Every two to five game days, the bulletin board in town announces a championship at one of the venues, where you ride against three rival riders from the neighbor farms.
+  - The poster's words, and the Grand Theater playbill's, stay behind whoever stands in front of them (B1828).
 - Prizes are coins and gems.
 
 **Performing at the Grand Theater**
@@ -642,7 +650,7 @@ Each sport has a venue out in the countryside, with a host:
 | Mary | Treats | Horse treats, trail snacks, sweet feed, electrolytes, mer treats |
 | Gary | Tack shop | Grooming and tack |
 | Ray | Clothing | Everyday and show clothes |
-| Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine, truck and trailer |
+| Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine, barn wings, horse cart, truck and trailer |
 | Heather, Arianna, Liz | Neighbor farms | Neighbors and championship rivals |
 | Bob, Abby, Hilary, Olivia, Robin | Racetrack, dressage, jumping, barrels, cross-country | Show hosts |
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
@@ -661,7 +669,8 @@ Each sport has a venue out in the countryside, with a host:
   - City walkers hold their coffee in front of them with their fingers around the cup, and carry bags and briefcases by the handles.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
-- the small towns, villages and homesteads have people out front, every shop has its keeper behind the counter (Gull Harbor, Eastfield, Juniper Junction, Fernhill and the city shops too),
+- the people on the town square are counted too when look-alikes are spread apart, so no two of the same body stand near each other (B992);
+- the small towns, villages and homesteads have people out front, every shop has its keeper right behind the counter, facing the door (Gull Harbor, Eastfield, Juniper Junction, Fernhill and the city shops too),
 - the fairground has visitors at its tents and in front of the grandstand, facing the ring, and the logging camp has loggers, men in work and everyday clothes, all standing on open ground rather than on a roof or a woodpile, the big city has workers at every landmark and walkers on its sidewalks, busiest at the rush hours with a few still out late in the evening, nearly fifty different bodies are shared out so copies of one almost never stand within sight of each other and differ in height and hair shade,
 - and every named person has their own face, hair, build, hat and shirt (Gary, Juan and Mary no longer share one striped shirt),
 - and nobody stands or sways in step with the person next to them.
@@ -717,6 +726,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - Every shop and business sign has its own lettering and paint that suit the trade, outside and inside: gold leaf on black for the jeweler and the bookshop, western slab letters on weathered boards for the tack and feed stores, scripts on pastel paint for the bakeries and cafés, red-and-white enamel for the diners, clean enamel for the vet and block-shadow slab letters for the general stores, so no two shops in a town look alike.
 - Every sign face is a distinctive display font (28 of them, such as Rye, Sancreek, Peralta, Limelight, Chango, Lobster and Great Vibes), never a plain or typewriter-like face.
 - The painted trade boards over the shelves, the OPEN, SALE and thank-you cards and the chalkboard menus inside are lettered the same way.
+  - In every shop the "Thank You, Come Again" sign over the door hangs clear between two ceiling beams, and only low things stand on the shelf under the trade board, so both read in full.
 - The city landmarks' signs, from CITY BANK and UNION STATION to the Majestic's tall blade sign and the zoo gate, are cut-out letters in real type that suits each building: Cinzel Decorative capitals for the bank and the station, Marcellus for the post office, art deco Limelight for the cinema and the Crown Hotel, a wood-type western face for the carousel and the horse expo, and a bold poster face for the aquarium and the parking signs.
 - Every sign's letters stand out clearly from their board, inside and out, even the small window plates are big enough to read across a hall, and a build check fails any sign whose colors are too close or whose letters are too small.
 No roof, beam, post or lamp cuts through a sign's letters any more (the horse market bunkhouse's porch roof used to hide the top of BUNKHOUSE, and no porch post stands in front of it now), and the same build check fails any sign that something crosses.
@@ -788,7 +798,7 @@ This is where each point stands:
 | 4 | Coins buy tack, outfits, food, ranch upgrades | Built (saddles, bridles, pads, halter and show sets at Gary's) |
 | 5 | Care area: wash, brush, feed, clothes, tack | Built (wash rack, tack room, Ray's) |
 | 6 | Dismount when stopped | Built |
-| 7 | Barn starts with empty stalls | Built (six stalls) |
+| 7 | Barn starts with empty stalls | Built (six stalls, and up to 14 with Mark's two barn wings) |
 | 8 | Tame, breed and buy horses | Built (breeding at Juan's, foals are born in the mare's stall and grow up) |
 | 9 | House on the ranch, wake there daily, 48 minutes = 1 day | Built |
 | 10 | Shows: jumping, dressage, barrels, racing, cross-country | Built (started by each show's host; dressage set test and freestyle; a 12-fence cross-country course) |
@@ -828,7 +838,9 @@ They take the place of TestFlight, which Apple doesn't allow for testers under 1
   - Firebase then emails the project's owner the device ID, with no computer needed.
   - The owner adds the ID under Devices in the Apple developer account.
   - The device can install from the next build on.
-- **Telling testers:** each `ongoing` build is uploaded to Firebase, but testers don't see it or get an email unless you ask (B1790).
+- **Every build, for the owner:** each `ongoing` build goes to the Firebase group "Every build (owner only)", which holds only the project's owner (B1845).
+  - Firebase emails whoever a build is shared with, so only the owner gets that email.
+- **Telling testers:** the other testers don't see a build or get an email unless you ask (B1790).
   - To ask, add the `notify testers` label to any pull request in the build, before it merges or while the build runs; every tester group then gets it.
   - Each run's summary on GitHub says "Email testers: yes" or "no" under "What this build makes", and the iPhone job adds the final answer when it uploads.
   - To share a build later, open it in the Firebase console under App Distribution, add the tester groups and choose Distribute.
@@ -862,6 +874,7 @@ Use those only for testing a branch.
 - **Cloud profiles** keep a profile the same on an iPhone, an iPad, an Android device and a Windows PC, for players who want that; the game plays the same without it.
   - **Menu > Profiles > Cloud** signs in on Unity's sign-in page, where Google is one of the choices, after a page for a grown-up.
   - The game's [privacy policy](https://sites.google.com/view/a-horse-chapter-privacy-policy) opens from the grown-up page, the Cloud page and the Cloud account page.
+  - After signing in, the game asks for an optional made-up name for the cloud account, and **Set my name** on the Cloud account page adds or changes it later.
   - A new device can also join by a short code that is typed on a device already signed in.
   - **Import** puts one profile of the device, or all of them, in the cloud.
   - **Play here** brings a cloud profile to the device, and a first launch offers it before the story starts.
@@ -985,6 +998,15 @@ Use those only for testing a branch.
   - Each stall's front has a brass name plate on a walnut board with the name of the horse that lives there (B1759).
   - The plate changes by itself when a horse moves, is sold or gets a new name, shows a young foal under its mother, and reads the stall's number while nobody lives there.
   - Bedding, water buckets, lamps, hay bales, the hand pump and trough are inside.
+- **Barn wings:** Mark's Equipment sells two, each with four more stalls (B1852).
+  - The first costs 1,500 coins from level 5, leans on the side of the barn and has stalls 7 to 10.
+  - The second costs 2,000 coins from level 10, stands in a row behind the barn, has stalls 11 to 14 and needs the first one.
+  - The second wing also gives the barn a back door (B1854): a sliding door at the end of the aisle, open onto a concrete walk to the new stalls, wide and high enough to ride through.
+  - The wash rack stands beside that walk, behind the barn.
+  - The stretch of old field fence in front of the first wing's stalls comes down when you buy that wing, so its open side is clear (B1857).
+  - Each has a covered walk in front of its stalls, open at both ends, with ramps, lamps, hinged gates and name plates.
+  - Its stalls work like the barn's: horses walk there by themselves, and mucking, water buckets, foals, the auto-care machine, Stable all, Turn out all and bedtime all cover them.
+- **In and out through the gate:** a horse walking to or from its stall swings through the open gate on a curve, and steps round to face it before it walks out (B1853).
 - **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind.
   - The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
   - The two trash cans stand in the far corner by the barn wall, clear of the doorway between the rooms.
@@ -995,7 +1017,7 @@ Use those only for testing a branch.
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
   - Furnished and lived in, with room to move easily through its doors and halls.
 - **Day clock:** a game day lasts 48 real minutes, with the sun moving across the sky.
-  - The clock stands still while you look at the map or in your Bag, and your horses get no hungrier or thirstier meanwhile (B1761, B1762).
+  - The clock stands still while any menu is open, from the three-dot list and the map to a shop or the Pets page, and your horses get no hungrier or thirstier meanwhile (B1761, B1762, B1835).
   - From 6 PM on, sleep in your bed to skip to morning.
   - From 9 PM on, a **Sleep** button shows anywhere on your ranch, on foot, riding or driving, so there is no walk back to the bedroom.
     - You wake beside your bed, and the horse, car or truck you had with you is put away for the night.
@@ -1038,7 +1060,7 @@ Use those only for testing a branch.
   - Beside Frank, one Sell harvest button sells every garden crop you carry.
   - Extras: a rake, nutrients, and fast-grow and big-grow elixirs for faster or bigger crops.
 - **Push reel mower** (10 coins at Mark's): mow tall grass and wildflowers to lawn for a little XP and bundles of cut grass.
-  - With a mower in your bag, **Mow** and **Stop mowing** are on the three-dot list while you are on foot, so the main screen stays clear.
+  - With a mower in your bag, **Mow** and **Stop mowing** are on the three-dot list while you are on foot at your own ranch, and Mow shows only while you stand on grass (B1837).
   - Mowed ground grows back after three game days.
 - **Wash rack** behind the barn for washing a horse.
 - **Farm stand** by the ranch gate (from level 3): put things from your bag on it and open it.
@@ -1112,7 +1134,9 @@ Use those only for testing a branch.
   - The fluke grows out of the croup in the color of the skin and turns into its fin color toward the blades, which glow softly.
   - Its fan arches down behind the horse, so its rays and two lobes show from behind and from the side.
   - Its blades are a pleated fan of fin rays with thin, see-through skin between them, in two lobes with a scalloped edge, and they arch over so the whole fan shows from behind.
-  - The horn and fins glow softly in the dark water, and at a fast pace, or off the sea floor, a mer-horse tucks its forelegs and trails its hind legs to glide.
+  - The horn and fins glow softly in the dark water.
+  - A mer-horse never stands or walks: it swims a little above the sea floor, rising and sinking gently with its strokes.
+  - At rest its legs hang half folded and paddle slowly, and at a fast pace it tucks its forelegs, trails its hind legs and glides on its fluke.
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
 - Every horse is a **mare, stallion or gelding**, shown beside its name.
@@ -1125,16 +1149,18 @@ Use those only for testing a branch.
   - A lesson costs 60 coins x rarity x (1.5 - the stat), so common horses and weak stats cost more (about 95 coins for a common horse at 30) and rare horses and strong stats cost less (about 40 for a rare horse at 60).
   - Each lesson adds a little less than the one before, up to 100.
   - The three-dot menu has a Training page with every horse's five bars, who trains each, today's price and its training level (Green, Started, Schooled, Finished, Champion).
+  - It lists exactly the horses on the Horses page, wild-caught ones too, and none you have sold; so do the Grand Theater's liberty act and the pony ride job (B1855).
   - Trained horses sell for more.
 - **Breeding and foals** at Juan's Breeding Barn (level 2 and up): pick one of your mares by her portrait, then breed her to one of **Juan's studs** (they stand in his barn's stalls) or to **your own stallions**.
   - The foal is born after 4 game days in the mare's own stall, by daylight.
   - You are told two game hours before, so you can go to the stall and watch.
-  - The mare lies down in the straw, the newborn appears behind her, and it finds its feet on the third try and goes to nurse.
+  - The mare lies down in the straw, the newborn is there behind her on the straw, and it finds its feet on the third try and goes to nurse.
   - If you sleep through it, the foal is standing beside its mother in the morning.
   - Foals look like both parents: the coat follows real coat genes (two chestnuts always have a chestnut foal), and size, barrel, neck and legs fall between the two breeds.
   - No two foals look the same, even from the same two parents: each has its own white on the face and on each leg, its own shade of coat and mane, its own pinto patches or Appaloosa spots, and its own build.
   - How much white a foal has follows its parents.
   - It stays a foal for 2 game days, with long legs and a big head, beside its mother.
+  - It wears no tack until it is grown.
   - In those days it needs extra care on its own care button: milk about twice a day, a daily check and fresh straw.
   - A well-kept foal grows up a little more talented.
   - Then it is grown, can be ridden, and moves to a free stall, or lives out in the pasture until one is free.
@@ -1145,6 +1171,8 @@ Use those only for testing a branch.
 - **Wild herds** of 5 to 10 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
   - A herd of eight lives out on Wild Horse Flats and drifts across it; it is put down only once its land has loaded, so it costs no memory while you are far away.
   - Stroke one about ten times and it trusts you; feeding it gets you there sooner: hay or grain from your arms or your bag (the hay flakes and grain scoops you pack at the barn), and a treat most of all.
+  - Wild horses amble with slow, even steps, trot when they hurry after the herd, and step around what is in their way (B1848).
+  - When you are within about 50 feet of a wild horse, a bar at the top of the screen shows how far its bond with you has grown (B1820).
   - Then ride it home and it stays.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
   - Her stock changes every three game days: a quiet beginner horse for 200 coins, one horse of each common breed and only now and then a rare one, and she shows only the horses your level may buy.
@@ -1158,6 +1186,7 @@ Use those only for testing a branch.
   - Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
 - **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, where it is now, the day it became yours, what you paid and what it could be sold for.
   - A mare in foal says so under her name, with how far along she is and the days to go, and her family page says it too (B1796).
+  - A pregnant mare can't be sold: the list says so where her Sell button would be (B1817).
   - Rename beside a horse gives it a new name, wherever it is.
   - When a wild horse comes to trust you, a box asks what you will name it.
   - The horse stats panel has a Name button beside Hide.
@@ -1173,9 +1202,12 @@ Use those only for testing a branch.
 - **Your horse waits for you:** get off and it stands where you left it until you call it, lead it or ride it again.
   - Standing horses carry their heads straight.
   - **Stable all** on the three-dot list sends every horse you own to its stall.
+  - Stable all and Turn out all are on the list only while you are at your own ranch (B1837).
   - A horse you let out stays out: it never walks back into the barn on its own, for water or for the night, until you bring it in or go to bed.
   - A horse you bring out of its stall waits a moment on the aisle for you, then walks out to the pasture.
   - **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
+  - They leave the barn one after another, those nearest the door first, and trot off onto the grass (B1847).
+  - Horses turned out in the pasture wear no tack, and it is back on the moment you ride or lead one (B1850).
 - **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   - "Drive to..." lists every place you have found, nearest first, as full-size buttons you scroll with a finger (B1550).
   - It parks at far places and on the city's paving too, and you step out facing the place.
@@ -1186,9 +1218,13 @@ Use those only for testing a branch.
   - They refuse hay and land treats.
   - Three more stand for sale in the stalls of the Kelp Stables, one of each color: sea-green for 2,000 coins, silver-blue for 2,250 and pearl for 2,500.
   - A card over each of the three shows its price and its stats: speed, jump, turn, obedience, calm and dressage, the same ones it keeps once you buy it.
-  - They stand on the sea floor whichever way you arrive, by the cave passage, by map travel or by swimming.
+  - They wait just above the sea floor whichever way you arrive, by the cave passage, by map travel or by swimming.
   - To tame a wild one, grow its bond first: ten mer treats (six for 30 coins at the Kelp Stables) fill it, while strokes and kelp from the kelp beds only make a start.
   - The bond is saved, so you can come back and carry on, and once it is full the mer-horse lets you ride.
+  - A mer-horse you tamed or bought is yours for good and is in your Horses list with its stats, where you can rename it.
+  - It lives in the sea city, so it does not count as the one horse you must keep.
+  - Send to stall puts a mer-horse of yours in a free stall of the Kelp Stables, never in your ranch barn.
+  - You can sell it from the Horses list: one you bought sells for eight tenths of its price (1,600 to 2,000 coins), and one you tamed yourself for 1,500.
   - They are very fast swimmers: a mer-horse gallops through the sea city at about 38 mph, where any other horse keeps to a trot under water.
 
 ### Riding
@@ -1272,6 +1308,8 @@ Use those only for testing a branch.
   - You walk or ride straight out over the sand; a bank that holds you sets you on top of it.
   - Stop in deep water and you float there: treading water at the top, hovering under it.
   - Off any beach the Dive button takes you under, and then Down and Up, the same buttons as in the sea city.
+  - Over the sea city you can swim back down from any height, with or without scuba gear.
+  - Where one breath takes you no deeper, the Down button stays and tells you why.
   - Without scuba gear one breath takes you about 20 feet down.
   - A thirsty horse standing in shallow water lowers its head and drinks.
 - **Deep sea diving** with the scuba set (400 coins at Mark's Equipment): the Dive, Down and Up buttons take a swimmer all the way down to the sea bed, more than 35 m deep in places.
@@ -1311,6 +1349,7 @@ Use those only for testing a branch.
 - **Hire stablehands** in town: Danny feeds and waters (20 coins a day), Joe grooms (15), Addie trains racing speed (30) and Caroline trains barrel turning and obedience (30).
   - A hired hand moves to the ranch, tends your horses through the day and is paid each morning.
   - Each hand's work ethic and calmness show beside Hire.
+  - Letting a hired hand go is on the three-dot list, only while you stand beside them, and it asks once more, so nobody is fired by accident (B1856).
   - Farmhand training is slow and stops at 75; paid trainers go on to 100.
 
 ### Pets
@@ -1348,9 +1387,12 @@ Use those only for testing a branch.
 - **Feed, treat, play and trick (B1797):** each pet's page has a button for all four, at home and when the pet is out with you on foot.
   - You throw the ball or the disc, pull on the rope, or hold the feather wand while the cat leaps at it.
   - Out on a trip you set a bowl down for your pet.
+  - After a meal or a treat, Feed and Treat buttons stay on the screen beside your pet, and you can give more while it is still eating (B1849).
+  - A meal on top of a full bowl is a second helping, for a little more bond.
 - **Bond levels (B1797):** pets have bond levels 1 to 5, and a bar shows how close the next one is.
-  - Playing, meals, treats and pats fill the bar, and the first game of the day counts the most.
-  - A day without food takes some of the bar away, but never a level.
+  - Playing, meals, treats and pats fill the bar, and the first ones of the day count the most.
+  - Each one tells you how full the bar is now, and there is no daily limit.
+  - A day without food takes a little of the bar away, but never a level, and a message tells you.
   - A message each morning names the pets that need food.
   - A new pet comes with 5 meals, and so do the pets you already have.
 - **Tricks (B1797):** each level teaches a new trick, five for every breed, each with its own movement.
@@ -1375,6 +1417,7 @@ Use those only for testing a branch.
 
 ### Rider
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
+  - You run where the camera looks: after you mine a rock or swing the view around, pushing up turns you to face what is ahead and you run straight at it (B1842).
   - The only fixed buttons on foot are Menu, the three dots, Bag and Jump.
 - **Jumping on foot:** the Jump button is always there, and you jump on the touch, standing or running, with one finger running you and another on the button.
   - A running jump pushes off the back leg and reaches down for the ground with the front one, and from standing you go up off both feet with your arms.
@@ -1426,6 +1469,9 @@ Use those only for testing a branch.
   - Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   - A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
   - After hours a shop's doors are shut, the OPEN sign by the door says CLOSED, and there is no Shop button.
+  - While a shop is open, its Shop button shows on the step at its door and everywhere inside, all the way to the counter, and never out in the street (B1830, B1833).
+  - The riding boots set out by the shop doors have shafts, heels and soles, and the fishing hats are whole straw-colored hats (B1832).
+  - The hay bales, sale table, bench and posts on the walks of Rosa's and Juan's barns are solid, and you can sit on Juan's bench (B1831).
   - Someone who is inside at closing time can always walk out.
   - A shut door is solid, so you can't lean into it or see past it, and the sign follows the hours wherever you stand.
   - Every build visits each shop and landmark at 3 AM and at 1 PM and fails if one lets you in while it is closed, still says OPEN, or keeps you out by day.
@@ -1445,14 +1491,14 @@ Use those only for testing a branch.
     sweet feed, electrolytes, power grain, energy mash, spring water, calm tea, gallop and spring-step elixirs, a trail snack, apples and pink lemonade for you, hay bales delivered to your barn, mer treats once you own a mer-horse;
     for gems, golden oats and champion's tonic.
   - **Gary's Tack Shop:** saddles, bridles, pads, halter, a soft brush, and four show sets you ride in from the bag (jumping: wider clean-jump window; barrel: quicker turns; dressage: +3 test points; racing: 5% faster gallop); for gems, the champion show set with all four.
-  - **Mark's Equipment:** repair supplies, mower, pickaxe, hatchet, scuba set, practice jumps and practice barrels for the practice arena, barn yard lights, comfort stall mats, automatic waterers, auto-care machine, truck and trailer; for gems, a diamond pickaxe.
+  - **Mark's Equipment:** repair supplies, mower, pickaxe, hatchet, scuba set, practice jumps and practice barrels for the practice arena, barn yard lights, comfort stall mats, automatic waterers, auto-care machine, two barn wings, horse cart, truck and trailer; for gems, a diamond pickaxe.
   - **Frank's Garden Center:** well over a hundred things in sections: seeds for 61 kinds of vegetables, fruit, herbs, flowers and horse feed, half-grown starter plants, fresh vegetables and fruit, carrots for horses, a watering can, a rake, growing aids and hay bales; for gems, an everbloom pack.
     - His shelves, tables, windows and porch are stocked with the same plants: potted herbs and flowers (lavender, roses, lilies and more), vegetable starters, crates of vegetables, racks of seed packets, and pumpkins and watermelons on a pallet.
   - **Ray's Clothing**, **Rosa's Horse Sales** and **Juan's Breeding Barn** (see Rider and Horses).
   - In the city and the villages: Nora's Clothing, Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, the City Horse Market, Greta's General Store and Diego's Trading Post;
     the eleven small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, Tess's General Store and Milo's Cafe in Sagebrush, and Hal's Fish Market and Opal's General Store in Westport).
     Each of those nine has a building and layout of its own; the fish market sells whole fish (mackerel, trout, snapper, cod and more, each with fins and a forked tail) laid out on beds of ice, with nets and buoys on the walls and a lobster pot by the door.
-- **Horse jobs in the city:** three-dot menu > Jobs lists eleven jobs, ten of them at real places in the city, with its pay, hours, shift length, level and how far away it is.
+- **Horse jobs in the city:** three-dot menu > Jobs lists twelve jobs, eleven of them at real places in the city, with its pay, hours, shift length, level and how far away it is.
   - **Stable hand** at the Equestrian Center (muck out, hay, feed, water, brush, warm up horses;
   - 30 coins a shift),
   - **pony rides** for people around the city on your horse (40, more if you own a pony and more again if you bring it),
@@ -1461,9 +1507,10 @@ Use those only for testing a branch.
   - **stadium shop steward** selling sports gear (55),
   - **park ranger** riding Central Park (60),
   - **tour guide** on horseback with a guide line about each building (75),
-  - **riding instructor's assistant** (70),
+  - **riding instructor's assistant**, training a rider named Lily at the Equestrian Center (70),
   - **farrier** at Finn's Farrier, shoeing a Clydesdale at the rail: pick up the hoof, pull the old shoe, trim and rasp, shape the new shoe at the anvil, nail it on and walk him out (65),
   - **vet assistant** with Vera at the vet clinic, paid per treatment (80),
+  - **horse cart driver** from Union Station, once you own a horse cart from Mark's Equipment (40 a shift, plus every passenger's fare),
   - and **mounted police officer** (120, level 10).
   - **Grape harvester** is the one job out in the country, at Ridge Vineyard and only in fall: take a crate from Elena the vintner, cut grapes beside the pickers, load the cart, sort the bunches and tip them into the press (45).
   - Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, golden straw bales, barrels, wheelbarrows, crates, baskets, planters, signs, practice jumps, a ranger hut in Central Park, a lamp-lit two-tent stall at the stadium under navy-and-gold and red-and-white team banners with jerseys, caps and balls on its counters, and a wash rack at the Equestrian Center.
@@ -1484,8 +1531,19 @@ Use those only for testing a branch.
   - At the stadium you open the stall, sell to the fans at its counters and restock the shelves.
   - The stable hand mucks out at the wheelbarrow, forks hay at the bales, fills the trough and brushes and warms up the two tied horses.
   - Vera's patients are a mare at the rail, a pony with a cut leg past the planters and a barn kitten by the basket.
-  - A child waits at every pony ride stop, a customer waits at every lunch door, and riding pupils wait for the instructor.
-  - On a tour, two tourists on horseback ride behind you from stop to stop, trotting to catch up while you talk.
+  - A child waits at every pony ride stop, and a customer waits at every lunch door.
+  - As the riding instructor's assistant you and your student Lily both ride every exercise, and it is done only when both of you have.
+    - Lily rides close behind you on the walk to the indoor arena and over the striped ground poles.
+    - You show her the trot circle, the halt and the canter around the arena first, following the gold coin at the asked gait, and then she rides it herself while you watch.
+    - The screen shows whose turn it is and how far along the ride is, and a wrong gait doesn't count until you pick up the right one.
+  - On a tour, five tourists on horseback ride two by two in your tracks from stop to stop and keep up with you at any pace, from a walk to a gallop.
+    - When fewer horses are free, the tour starts with a smaller group and the rest join behind you as you ride.
+  - As a **horse cart driver** you sit on the front bench of your own two-wheeled cart with the reins in your hands, and your horse pulls it in harness.
+    - Buy the cart at Mark's Equipment for 300 coins, and the job is unlocked.
+    - Each shift has four rides: help your passenger up onto the back bench, drive to where they are going, and help them down; the next one waits by that door.
+    - A ride pays 2 coins for every 100 yards along the streets, and at least 5, on top of the shift's pay.
+    - One of the rides is a mother with her little girl.
+    - With the cart behind it your horse walks, trots and canters, and turns in a wider circle; it does not gallop, jump or step back.
   - A shift's time grows with its route, so even the long pony-ride and tour loops can be finished at an easy canter, and a shift cut short by closing the game pays for the stops already done.
   - Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done.
   - Pay rises 5% every 3 shifts at the same job, up to 50%.
@@ -1666,12 +1724,14 @@ Use those only for testing a branch.
   - The shops (storefronts with false fronts, big name boards each in its own lettering and paint, striped awnings and goods out front) face Main Street from both sides, with sidewalks and street lamps; homes you can walk into, in eight paint colors, face the cross street and two back lanes.
   - Main Street and the cross street are paved, with curbs and concrete sidewalks; the homes have white picket fences around their back yards, vegetable beds and shade trees.
   - The sidewalks have hitching rails in front of every shop, water troughs by the horse shops, flower planters, benches, mailboxes, street trees in iron grates and geraniums by every front door; the paving narrows into the dirt roads at the edge of town.
+  - The street trees are small ones with a clear trunk and a narrow crown, so they stay over the sidewalk and leave the road and the houses in view (B1836).
   - Pickups and a few cars are parked along the curbs, green street name signs stand at the corners, with fire hydrants, trash cans and a line of wooden utility poles and wires behind the lanes;
   - the streets have manhole covers, storm drains and patched asphalt;
   - road signs show Horse Crossing and Speed Limit 15 on the roads in, Yield at the square, Stop at the lanes and Horse Parking by the hitching rails.
 - **Four neighbor farms** with their owners, one **show grounds** east of town with the **dressage arena**, **jump ring**, **racetrack** and **barrel pen** side by side on an avenue, a **beach**, a **gem mine**, forests and a dark forest.
   - Each neighbor's farmhouse can be walked through, upstairs and down, with wood floors, painted walls, furniture you can sit on, a lit fireplace, lamps and doors that open (B1763).
   - The wall colors differ from your own house.
+  - Their barns have a tack room and a food room fitted out like yours, with saddles, bridles, feed, hay and lamps (B1841).
 - A **city** in the northeast, a **desert** in the southwest and a **tundra** in the southeast.
 - A **hidden underwater city** in the northwest, about 115 ft down.
   - Nothing shows from the surface; you find it only by exploring the caves: there are seven around the world, and just one of them goes through.
@@ -1692,6 +1752,7 @@ Use those only for testing a branch.
   - Some have side branches that end in small grottos, and some have gem veins to chip with a pickaxe (a good chance of a gem; they grow back).
   - Mossy Cave keeps its passage to the sea city.
 - **The Gem Mine** is a big mine you walk or ride into, in a rocky hill behind the headframe on the city road.
+  - Two open iron wheels with spokes carry the ropes at the top of the headframe (B1843).
   - Its portal is a heavy timber frame with a double header beam and knee braces, a GEM MINE board hung over it, and dressed rock walls either side where the face was cut back, with heaps of waste rock (tailings) tipped beside the yard.
   - A timbered adit runs about 240 ft into the hill and gently down, with a post on each side and a cap across every 8 ft, lagging boards overhead, rails on sleepers and ore carts.
   - It opens into two big stopes (worked-out chambers) with spare timbers, powder crates, a water barrel and a tool rack, and three cross-cuts lead off them to smaller stopes.
@@ -1774,6 +1835,7 @@ Use those only for testing a branch.
   - Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   - Traveling there from the map brings you to the front gate, facing in.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
+  - Between the full trees near you and those cards stands a light tree model, so a tree on the next hill keeps its round crown (B1843).
 - **Homesteads to stay the night:** twenty small farms along the far roads, each with the people who live there, a house, a shed and a paddock.
   - From 5 PM you can pay 5 to 15 coins at the door to stay the night instead of riding home; you wake there in the morning and your horse has been fed and watered.
   - On the map each is an unnamed marker until you visit it.
@@ -1816,6 +1878,7 @@ Use those only for testing a branch.
   - The buildings, fountains and pens at the far place are loaded before the arrival spot is picked, so even the first trip to a place never lands you in a fountain or a wall.
   - Every found place can be reached from anywhere on the map, your own ranch included.
     - While the far land settles, the search for open ground tries again for about a second, and if it still finds none you land on the plain ground nearest the place.
+    - A trip to a city landmark always ends at that landmark's own front door, never at a neighbor's.
     - While a far place loads, the map says "Teleporting to" and the place's name until you arrive.
     - Every trip lands: the "No clear ground to arrive on there" message is gone, and if a place's land could not load at all you arrive at your own ranch instead.
     - The build checks every place on the map and fails if any can't be traveled to.
@@ -1872,6 +1935,14 @@ Use those only for testing a branch.
 - **Words never cover buttons (B1402):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up.
   - The build fails if any words still sit on a button.
   - Two notices at the same moment, such as "Good morning!" and a dirty stall, sit one under the other and never on top of each other (B1784).
+  - A notice also keeps off the rows and buttons of a list, and on the menu's own pages it stands above the title, so "Saved" never lies on Rename (B1844).
+  - A page's title, such as the horse's name on the Training page, moves to a line of its own when it has no room between the buttons beside it (B1846).
+  - A word on a button never breaks over two lines: the words get smaller, or the button gets more room (B705).
+  - The Profiles page on an upright phone has Resume or Play, Rename and Delete in one row of equal buttons under each profile.
+  - The three-dot list is grouped by purpose, each group under its own heading: Go and do, Your horses, Pets and ranch, and Settings (B1838).
+  - The buttons of each group form an even grid with no empty places, on every screen size (B1818).
+  - When the last row is not full, its buttons are wider, so both edges of the list stay straight.
+  - **Close** on any page goes back to the page it was opened from: one pet to the Pets page, the Pets page to the three-dot list, a horse's family to the Horses list (B1834).
   - Notices have no box, so they never look like buttons: their words are light with a dark edge over a dark view and dark with a light edge over a bright one, and change as the view behind them changes (B1785).
   - The horse stats and their Name and Hide buttons stay in one place and hide together while the three-dot list or any page is open (B1760).
   - Hide sits inside the stats panel, in its bottom right corner (B1764).
@@ -1943,7 +2014,7 @@ Its jobs run side by side, and each shows as its own check:
    - Script: `unity/Tools/ci/readme_counts.py`; if a README sentence is reworded, update its pattern there.
    - The same job checks that README.md and the design decisions keep one sentence per line, and that each PR's change files in `docs/changes/` fold cleanly (B812).
 4. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
-   - On `ongoing`, once the Firebase secrets exist, it then signs the same archive for the registered devices and uploads it to Firebase, telling testers only when a pull request in the build has the `notify testers` label (B1787, B1790);
+   - On `ongoing`, once the Firebase secrets exist, it then signs the same archive for the registered devices and uploads it to Firebase for the owner's own group, telling testers only when a pull request in the build has the `notify testers` label (B1787, B1790, B1845);
      a problem there never fails the build or touches the SideStore IPA.
 5. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
 6. **Windows PC** (Linux only, B1701): generates the same scene and zips a 64-bit Windows game.

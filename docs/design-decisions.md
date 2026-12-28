@@ -141,8 +141,13 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   (B1701).
 - **Dec 26, 1:53 PM:** "on Windows, arrow keys for movement!": on a Windows PC, the arrow keys move you (B1719).
 - **Dec 26, 3:18 PM:** "show latest Windows download at top of builds page, too" (B1734).
-- **Dec 27, 4:24 PM:** "yes" to a separate test build with Xcode 27 and the iOS 27 and iPadOS 27 SDK ("reqd apr 2027"); the normal downloads stay on Xcode 26.3 until the test is judged (B1798).
+- **Dec 27, 4:24 PM:** "yes" to a separate test build with Xcode 27 and the iOS 27 and iPadOS 27 SDK ("reqd apr 2027"); ~~the normal downloads stay on Xcode 26.3 until the test is judged~~ (replaced Dec 27, 5:42 PM: the normal builds move to Xcode 27, B1798).
 - **Dec 27, 5:42 PM:** "yes, move to 27 now": the normal iPhone and iPad builds use Xcode 27 and the iOS 27 and iPadOS 27 SDK; this replaces staying on Xcode 26.3 (B1798).
+- **Dec 27, 5:42 PM:** on an iPad set to Windowed Apps, iPadOS 27 opens the game in a window, and three test builds found no setting in the game that changes that; with Full Screen Apps, "now the ipad app opens full".
+  The game refits its picture when its window changes size (B1798).
+- **Dec 27, 5:51 PM:** "add brief instructions to the ipad for parents artifact on how to adjust from windowed mode to full screen": the parents' iPad setup page says to choose Full Screen Apps under Settings > Multitasking & Gestures, then close and reopen the game (B1787, B1798).
+- **Dec 27, 6:26 PM:** the game gets its own privacy policy, modeled on another policy of the user's and published on its own Google Site, https://sites.google.com/view/a-horse-chapter-privacy-policy (B1803).
+- **Dec 28, 10:51 AM (B1845):** "I want every build to go to Firebase, but do not want to email testers every time necessarily": every build is shared with a Firebase group that has only the user in it; testers get a build, and its email, only with the `notify testers` label (B1790).
 
 ## 4. Art direction and look
 
@@ -423,7 +428,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 1:18 PM:** "add a Pet Adoption Center in the city": the city has a Pet Adoption Center where you can adopt dogs and cats, as puppies, kittens or adults, and they live in your ranch house with you (B1718).
   The dogs are Corgi, German Shepherd, Jack Russell, Yorkie, Great Dane, Dalmatian, Bernese Mountain dog and Border Collie, each in different colors that suit its breed.
   The cats are black, tabby, calico, Siamese, British shorthair, Russian blue and white.
-- **Dec 26, 2:30 PM (thread's reading, B1720):** adopting costs 25 coins for a grown pet and 40 for a puppy or kitten, up to six pets live in the ranch house, new animals come to the center every game day, and a pet stays the age it was adopted at.
+- **Dec 26, 2:30 PM (thread's reading, B1720):** adopting costs 25 coins for a grown pet and 40 for a puppy or kitten, up to six pets live in the ranch house, new animals come to the center every game day;
+  ~~a pet stays the age it was adopted at~~ (replaced Dec 27, 3:30 PM: puppies and kittens grow up, B1793).
 - **Dec 26, 3:57 PM (B1736):** Closed shops and businesses can't be entered anywhere in town or the city (repeats B1070).
   Open day and night: Union Station, the Bus Terminal, hospital, police, fire, hotels, apartments, the parking garage, the horse boarding barns and open-air places (our choice, for travel, lodging and emergencies; say if any should close).
 - **Dec 26, 3:06 PM:** "more detail of the surrounding countryside from the Observation Tower", "finer detail - not the limited view detail previously instructed": from the Observation Tower the surrounding countryside shows in fine detail, not the vague, limited view asked for on Dec 25 (B1731).
@@ -439,6 +445,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27 (B1763, the thread's pick):** the four neighbors' farmhouses have the same rooms and furniture as your house, with the wall colors dealt out differently; you can't sleep in their beds.
 - **Dec 27, 10:12 AM:** "Dogs were out with me.
   When I went back to ranch , they “headed home” and I had to call them with me again": pets that are out stay with you, on trips and after reopening the game, until you send them home; Send home on the riding button takes a second tap (B1786; the second tap is the thread's reading).
+- **Dec 27, 6:49 PM:** "at ice rink, you can't rent skates": the City Ice Rink's hut rents skates (B1808).
+- **Dec 27, 6:50 PM:** "city pool - can't go down slide properly, walking on water": pools count as water too, so you swim in the City Pool, and its slide carries you down into the water (B1809).
+- **Dec 27, 8:53 PM and 8:54 PM:** the City Wheel turns and sells tickets to ride it, and "Carousel should also sell tickets and spin and be able to get on" (B1816).
 
 ## 6. Ranch, barn and house
 
@@ -508,6 +517,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 3:44 PM:** "when you use those and play with pets, you bond more - make bond levels.  up to level 5 they learn a new trick - level appropriate and animal (dog/cat)/breed appropriate.": pets have bond levels 1 to 5, raised by playing and by using toys, food and treats, and each level teaches a trick that suits the level, a dog or a cat, and the breed (B1797).
 - **Dec 27, 3:45 PM:** "if you don't feed as necessary, bond amount (but not level) goes down": a pet that isn't fed when it needs it loses bond within its level, never a level (B1797).
 - **Dec 27, 3:48 PM:** "no, don't reuse - make good movements": pet tricks get new, well-made movements, not the pet movements the game already has, even when that takes longer (B1797).
+- **Dec 27, 9:00 PM:** "pets are not growing their bond?": everything you do with a pet raises its bond, with no daily limit, and the game says how full the bar is each time; a day without food takes 6% instead of 12%, the thread's pick (B1797).
+- **Dec 28, 11:25 AM:** horses you turn out leave the barn one after another, nearest the door first (B1847).
+- **Dec 28, 11:39 AM:** horses in the pasture wear no tack; it goes back on immediately when you ride one from the pasture (B1850).
 
 ## 7. Horses: models, breeds and looks
 
@@ -550,6 +562,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:44 PM (B1584):** "horses should not follow you around unless you call them": a horse stands where you leave it; this replaces the B471 rule that it walks after you.
 - **Dec 25, 9:53 PM:** The Morgan has a slim neck, not a thick, crested one (B1312).
 - **Dec 25, 10:18 PM (B1596):** The Western saddle always lies on a striped woven blanket, and the English saddle always comes with a quilted pad and front boots, on every breed (the thread's choice, open to change).
+- **Dec 27, 8:57 PM:** "merhorses need to swim - not very high, but off the sea floor": a mer-horse never stands or walks, it swims about 2 ft above the sea floor (B1819).
+- **Dec 27, 9:01 PM:** "merhorse gaits are jittery and they don't look correct": a mer-horse's legs paddle slowly and fold away at speed instead of running, and its rise and fall is smooth (B1821).
 
 ## 8. Riding, controls and screen layout
 
@@ -676,6 +690,15 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 9:55 AM:** leather cards are only for buttons; notices are not buttons, so they have no box, and their words change to stay readable over whatever is behind them: "Make them visible depending on what it is over" (B1785).
 - ~~**Dec 27, 9:53 AM:** every notice sits on the same soft leather card as the buttons: "Leather is good", "Leather card".~~ Replaced on Dec 27, 9:55 AM (B1785).
 - **Dec 27, 9:51 AM:** two notices never draw on top of each other; they line up one after another (B1784).
+- **Dec 27, 6:29 PM:** "combine Call Horse button into the Horses button and functionality there": there is no separate Call horse button; you call a horse from the Horses list (B1804).
+- **Dec 27, 8:57 PM:** "Button text wraps": a word on a button never splits across two lines (B705).
+- **Dec 27, 8:57 PM:** "Buttons need better aligned": the three-dot menu buttons line up in an even grid with no gaps (B1818).
+- **Dec 27, 9:03 PM:** "can't swim down when higher up in the sea", "can only swim up": a swimmer can go down as well as up from any height over the sea city, with or without gear, and Down never vanishes while there is water below (B1666).
+- **Dec 28, 9:42 AM:** Close on a menu goes back to the menu it came from, in every submenu; closing one pet, for example, goes back to the Pets menu (B1834).
+- **Dec 28, 9:46 AM:** Mow, Turn out all and Stable all show in the three-dot menu only at your own ranch (B1837).
+- **Dec 28, 9:49 AM:** Mow shows only when you are on grass at your ranch (B1837).
+- **Dec 28, 9:46 AM:** the three-dot menu's buttons are grouped by purpose (B1838).
+- **Dec 28, 10:32 AM (B1842):** "Now I can't run straight at gem mine": on foot you run where the camera looks; if you face another way, you turn to it as you set off and the view stays still.
 
 ## 9. Horse care and needs
 
@@ -787,6 +810,13 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   possible, but unlikely: a 3 in 100 chance each time a horse seller's stock changes, for a horse sold at least 9 game days before, and you can buy it back with its name, coat and stats;
   a traveler may also ride it, about 2 times in 100 when their horse matches, and says its name (B1776).
 - **Dec 27, 3:40 PM:** "need to be able to see in horse inventory that a mare is pregnant and how far along": the Horses list says when a mare is in foal and how far along she is (B1796).
+- **Dec 27, 8:58 PM:** "can't fully tame a merhorse?": a mer-horse you tamed or bought is yours and is in the Horses list; it lives in the sea, so it does not count as the one horse you keep (B1537).
+- **Dec 27, 9:04 PM:** "merhorses need to sell for much more": a mer-horse you bought sells for eight tenths of its price (1,600 to 2,000 coins), and one you tamed for 1,500 (B1823).
+- **Dec 27, 9:04 PM and 9:05 PM:** a mer-horse sent to a stall "needs to go to stable in the sea": Send to stall puts it in a free stall of the Kelp Stables, never in the ranch barn (B1824).
+- **Dec 27, 8:54 PM:** a pregnant mare can't be sold: "game should not allow".
+  The Horses list says why where the Sell button would be (B1817).
+- **Dec 27, 9:00 PM:** "need to be able to see bond of wild horse": a bar at the top of the screen shows how far a wild horse's bond has grown whenever you are near it (B1820).
+- **Dec 27, 9:08 PM:** "foals emerge from the ground when born", "they already have tack on them when born": a newborn foal is on the stall floor beside its mother, with no tack on (B1825, B1826).
 
 ## 11. Shows, championships and prizes
 
@@ -881,6 +911,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   It joins the championships and the Grand Final rotation after the one already announced.
 - **Dec 26, 11:20 AM (B1690, thread's pick under "enough time to run it"):** a cross-country round starts only when about 4 game hours are left before the 8 PM close, enough for the whole course.
 - **Dec 27, 9:13 AM:** rival horses in a race wear name tags (the horse's name and its rider's), so a horse you sold can be spotted there: "Yes"; a rival rides one about 3 times in 100 when their horse has its breed and coat (B1777, B1776).
+- **Dec 27, 6:30 PM:** "jumping: needs to start at starting line, not fence": a jumping round starts with the horse on the starting line, not in front of a fence (B1576).
+- **Dec 27, 6:30 PM:** "jumping fences are not logically positioned": the jumping course must follow a sensible order and line, like a real show-jumping course (B1578).
+- **Dec 27, 6:35 PM:** "need to be able to quit a competition before finishing - in case you messed up": every competition has a way to quit partway through (B1805).
+  A round that is quit has no score or prize and does not count, not even as a championship entry; the button asks once more first (our pick).
+- **Dec 27, 6:41 PM:** "in jumping competitions, the more time left at the end, the more points you should be awarded" (B1807).: every 2 seconds left on the clock add 1 point, with no cap.
 
 ## 12. Economy, shops and goods
 
@@ -958,7 +993,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
     hay and grain to two city barns (Equestrian Center, City Horse Market, City Zoo, police stables),
     then lunch orders from Leo's Diner to three people (Courthouse, Library, Union Station, Riverside Apartments, Hospital, Bank),
     new each day.
-    50 coins + 5 XP, 7 AM to 7 PM, 2 h, level 2.
+    50 coins + 5 XP, 8 AM to 7 PM, 2 h, level 2.
   - **Stadium shop steward** (on foot), City Stadium: work the fan shop selling sports gear.
     55 coins + 5 XP, 12 to 10 PM, 2 h, level 3.
   - **Park ranger** (horseback), Central Park: ride the park making sure everyone is safe (a loop of six checks).
@@ -1004,6 +1039,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   "yes on the backpack for small dogs" (3:43 PM): small pets ride in a backpack, and big dogs run alongside.
   Six saddlebags to buy beside the free brown one, and seven backpacks, are the thread's pick (B1795).
 - **Dec 27, 3:44 PM:** "you should be able to buy toys for pets", "at adoption center, you can buy toys/food/bowls/treats": the Pet Adoption Center sells pet toys, food, bowls and treats (B1797).
+- **Dec 27, 11:20 AM:** Delivery rider shifts start at 8 AM, when Ida's Horse Feed opens, not 7 AM, because closed places offer no jobs (B1782; the thread's fix, merged by the user in PR 1372).
+- **Dec 27, 8:43 PM:** in the riding instructor's assistant job a button press no longer finishes a task: "you need to do and they need to do the action", so you and the student both do it, and it counts when both have (B1810).
+- **Dec 27, 8:47 PM:** "tour guide - tourists need to ride their horses faster": the tourists in the tour guide job keep a faster pace on horseback (B1811).
+- **Dec 27, 8:51 PM:** "need more than just 2 people when giving a tour": a tour has five tourists, riding two by two behind the guide (B1813).
+- **Dec 27, 8:49 PM:** a new job, horse cart driver: buying a horse cart at Mark's Equipment unlocks it; you take people to different places, and "you get paid based on how far the ride is and for doing the job", so pay is a fee plus an amount for the distance (B1812).
+  The cart costs 300 coins; a shift pays 40 coins and a ride 2 coins for every 100 yards, at least 5 (our pick).
 
 ## 13. Rider, character creator and clothes
 
@@ -1068,6 +1109,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   3 people standing in the street?": nobody stands or idles on a city street's asphalt; people step into a street only at crossings, and the build fails if a standing person's spot is on a street.
 - **Dec 25, 12:33 PM (B1450):** "Hair does not look natural now": no strand cards that poke out past the hair's outline; the townsfolk keep the strand-textured hair until a closer-fitting pass is shown and accepted.
 - **Dec 25, 12:33 PM (B1475):** townsfolk strand hair stays off until a before/after board shows it looking natural (user: "Hair does not look natural now").
+- **Dec 27, 6:37 PM:** "there need to be people sitting in the theatre when watching movies at Majestic Cinema": both halls have a seated audience while a movie plays (B1806).
+- **Dec 28, 9:45 AM:** no two people in view look the same ("Two identical people") (B992).
 
 ## 15. Opening story
 
@@ -1110,7 +1153,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 
 ## 16. Time, seasons, sleep and staying out
 
-- **Design point 9:** 24 live minutes = 24 game hours.
+- ~~**Design point 9:** 24 live minutes = 24 game hours.~~ (replaced Dec 26: a game day lasts 48 live minutes, B1755)
 - **Nov 26 (B78, B270):** seasons start in spring; you go to bed at midnight.
   _(Status: built, awaiting your check)_
 - **Dec 23, 7:16 PM (B438):** "1 month for each season - 4 month year": each season is one game month of 28 game days (four 7-day weeks; the day count was the thread's pick), so a year is 112 game days.
@@ -1154,6 +1197,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 11:05 PM (B1762):** "Also when looking in bag": the clock, hunger and thirst also stand still while the Bag is open.
 - **Dec 27 (B1771, the thread's pick):** no camping within 60 m of a shop's door in any town; ride out a little way to pitch the tent.
 - **Dec 27, 9:45 AM (B1782):** "Should you be able to take a job at a landmark when it's closed?", then "Yes" to no: no job is offered at a workplace while it is closed; it says when its jobs open instead, and places that never close keep theirs.
+- **Dec 28, 9:42 AM:** opening any menu pauses the game clock, as the map already does (B1835, B1761).
 
 ## 17. Sound
 
@@ -1213,10 +1257,21 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: confirmed by you)_
 - **Dec 19 (B164):** profiles, new games from the start, and saved progress on the device.
   _(Status: built, awaiting your check)_
-- **Dec 19, 2:38 AM:** "No cloud profiles yet": cloud sign-in is parked until asked.
+- ~~**Dec 19, 2:38 AM:** "No cloud profiles yet": cloud sign-in is parked until asked.~~ (replaced Dec 27, 6:17 PM: cloud profiles with Unity Cloud Save, B1703)
 - **Dec 26, 11:53 AM:** cloud profiles are back on the list as a todo: "what will it take to have cloud profiles? profiles that can be ported from device to device."
   Not started; this reopens "No cloud profiles yet" from Dec 19 (B1703).
 - **Dec 27, 12:32 AM (B1765, B1766):** "Are ribbons properly being tracked in your bag??": saved text is kept whole, at any length, and every build checks that a ribbon won comes back from the save.
+- **Dec 27, 6:13 PM:** cloud profiles must work for a public release, not only a family: "I need this to be able to be distributed".
+  The service was picked at 6:17 PM (B1703).
+- **Dec 27, 6:17 PM:** "okay, let's proceed with unity cloud save setup": cloud profiles use Unity Gaming Services, with Authentication for sign-in and Cloud Save for the saves, on iPhone, iPad, Android and Windows.
+  This replaces "No cloud profiles yet" from Dec 19 (B1703).
+- **Dec 27, 6:17 PM:** players can import the profiles already on a device into the cloud (B1799), move profiles from device to device through the cloud (B1800), and create new profiles once theirs are in the cloud (B1801).
+- **Dec 27, 6:22 PM:** "so use unity player accounts using google?": sign-in is Unity Player Accounts, with Google on its page, and a new device can also join by a short code (B1703).
+- **Dec 27, 6:20 PM:** why Google is the cloud sign-in: "people will need Google for Firebase, so Google makes more sense".
+  A username and password, raised at 6:21 PM, is not used (B1703).
+- **Dec 27, 9:12 PM:** cloud sign-in does not collect or store players' email addresses; asked whether the game should start asking for them, "no, leave it be" (B1703).
+- **Dec 28, 9:49 AM:** players can choose to set a made-up name for their cloud account, with "Set my name" on the Account page; it is optional and shows in Unity's Player Management ("Do it") (B1839).
+- **Dec 28, 9:50 AM:** the game also asks for that name when a player sets up their cloud profile, and they can skip it (B1839).
 
 ## 21. Builds, CI and repository
 
@@ -1266,7 +1321,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 4:17 PM:** whenever a run is mentioned, its build number is given with it ("rule: when you mention a run, also mention the build number").
 - **Dec 25, 4:24 PM (B1494):** the game shows its build number ("Build N", the CI build number) on the title screen and the Memory page, on both platforms ("build in app?").
 - **Dec 25, 6:26 PM CST (B1513):** The Android build cache leaves out Bee for real (deleted before saving), and every ongoing build that exported for iPhone renews the shared Unity cache, even when its Android half was replaced.
-- **Dec 27, 11:34 AM (B1787):** "yes, testflight": builds of `ongoing` also go to TestFlight as a signed copy, beside the SideStore IPA, which stays; TestFlight was chosen over Firebase App Distribution, asked for at 11:27 AM.
+- ~~**Dec 27, 11:34 AM (B1787):** "yes, testflight": builds of `ongoing` also go to TestFlight as a signed copy, beside the SideStore IPA, which stays;
+  TestFlight was chosen over Firebase App Distribution, asked for at 11:27 AM.~~ (replaced Dec 27, 12:25 PM, by Firebase App Distribution, because some testers are under 13)
 - ~~**Dec 27, 11:55 AM:** the TestFlight copy uses the plain bundle ID `com.timberwilde.ahorsechapter`, the same as every other build, picked on a decision card (B1787).~~ (TestFlight replaced Dec 27, 12:25 PM, by Firebase)
 - ~~**Dec 27, 12:21 PM:** iPhone and iPad testers get your own install link, not TestFlight or Firebase, because some testers are under 13 (B1787).~~ (replaced Dec 27, 12:25 PM, by Firebase)
 - **Dec 27, 12:25 PM (B1787):** iPhone and iPad testers get the game through Google Firebase, not TestFlight, because some testers are under 13 ("testflight will not work due to beta testers under age of 13") and "connecting to a computer won't be an option for collecting device ID";
@@ -1274,6 +1330,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   SideStore stays, and TestFlight is turned off.
 - **Dec 27, 12:57 PM (B1787):** "I need you to generate that QR code": testers join on the iPhone or iPad by scanning a QR code of a Firebase invite link; it is shared privately, never on GitHub, and every tester group gets each `ongoing` build.
 - **Dec 27, 2:53 PM (B1790):** "add flag allowing me to indicate if a build should notify testers. default to no.": testers see a Firebase build and get its email only when a pull request in it has the `notify testers` label.
+- **Dec 27, 12:58 PM:** "one that never changes": testers join by one QR code for a reusable Firebase invite link, the same for every build; it is shared privately with families and kept off GitHub, because the repo is public (B1787).
+- **Dec 27, 1:12 PM:** "yes, second QR code": the first code is scanned once to join, and the second opens the Firebase tester page, where parents register the iPad and install each new build (B1787).
+- **Dec 27, 1:17 PM:** "a brief page with the two QR codes with instructions for parents to set this app up on an ipad": the page "A Horse Chapter: iPad setup for parents" is private until the user shares it, with dark text on white after "text is illegible" (B1787).
+- ~~**Dec 27, 11:11 PM:** making the iPhone builds faster is a todo, not started until the user says go: "Mark this as a todo" (B1827).~~ Replaced Dec 28, 10:07 AM.
+- **Dec 28, 10:07 AM:** "Start these optimizations": the three iPhone build speedups start now, and the world and screen checks stay as they are (B1827).
 
 ## 22. Assets, licenses and secrets
 
@@ -1348,6 +1409,25 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 6:59 PM:** "You didn't let me know about 3541", "Now actually DO for 3548": the user is told within minutes when each download of a build is ready (iPhone and iPad, Android, Windows), each with its link.
 - **Dec 26, 7:51 PM:** "I am going to cancel 3554 so the build from this fix supercedes it", and at 7:57 PM "cancel 3548": builds 3554 and 3548 give way to build 3556, which carries the closed-shop fix, the mer-horse horns and everything in the older two.
 - **Dec 26, 7:59 PM:** "rule: from now on, when I give you a series of additions/updates/fixes/bug requests/etc., consolidate them all together into a single PR if at all possible": requests that arrive close together go into one PR, even when several threads do the work (B1754).
+- **Dec 26, 8:32 PM:** "cancel call but 3556, 3560": only the two download builds keep running, so check build 3558 was canceled.
+- **Dec 26, 9:10 PM:** "I canceled 3560": build 3561 replaces it and carries both the full-screen exhibit panels and the 48-minute day.
+- **Dec 26, 11:11 PM:** "I canceled them": check builds 3562, 3563 and 3564 were dropped, so that only the download build with the evening's combined PR 1359 runs.
+- **Dec 26, 11:34 PM:** "3565 canceled": download build 3565 was failing on a faulty screen check, and build 3568 replaces it with the fix (PR 1361).
+- **Dec 27, 1:02 AM:** "One pr": the night's fixes (shop doors, Yield signs, ribbons, coat hooks, Jack Russell coat, bridle pictures) all go into PR 1364 (B1754).
+- **Dec 27, 9:17 AM and 9:51 AM:** "No check build", "No chk build": the race name tags (PR 1366) and the notice fix (PR 1369) went straight to their PRs, and the download build tests them (B1777, B1784).
+- **Dec 27, 9:23 AM:** "Cancel 3572": it had already failed on a one-line error in the race name tags, fixed by PR 1367.
+- **Dec 27, 10:26 AM:** "3575 canceled": build 3576 replaced it, with the same changes plus the dogs fix (PR 1370).
+- **Dec 27, 11:18 AM:** "one PR - 1371 & 1372": the delivery rider shift fix and the classic-style shine fix go in one PR, so PR 1372 carries both and PR 1371 was closed (B1754).
+- **Dec 27, 12:50 PM:** build 3582 was canceled by the user, as asked, because the build from PR 1376 has the same game and hides the Firebase download link from the public logs (B1787).
+- **Dec 27, 1:18 PM:** "make 1377/1378 one PR": the martingale strap fix and sending builds to all Firebase tester groups went in together as PR 1377 (B1754).
+- **Dec 27, 1:46 PM and 1:48 PM:** "make it one pr", "single check": the iPad crash fix, English tack, horses that stay out and jumping while running all go in PR 1379 (PR 1380 closed), with one check build, 3587, instead of two (B1754).
+- **Dec 27, 2:17 PM:** "In Progress wall of text issue again", "that cannot happen again.": each item on the In progress page is one or two short lines, replaced when it changes and never added to.
+- **Dec 27, 3:37 PM:** "next build will go to testers": the next download build emails the testers, by the `notify testers` label (B1790).
+- **Dec 27, 3:41 PM:** "cancel 3591 so next PR will make the whole build", "cancel 3590": the next PR (pet saddlebags, backpacks and the mare in foal line) makes one full build that also carries PR 1383 (B1754).
+- **Dec 27, 6:45 PM:** "one PR for all this": cloud profiles, the ranch and show fixes, the cinema audience, skating and the City Pool all went into PR 1386, and PR 1387 was closed into it; at 7:05 PM the user chose "only 3594" for its check build, so the download build tests the rest.
+- **Dec 27, 7:25 PM:** "canceled 3596": the user stopped download build 3596 (run 52199731109) after its Windows part failed on the City Pool's floor; PR 1389 fixes it, and build 3599 (run 52202286102) carries the whole batch.
+- **Dec 27, 9:23 PM to 9:25 PM:** "in progress outdated again!", "How do we ensure it happens?": the In progress page is no longer kept by hand from the project chat;
+  it is rebuilt from the live pull requests, builds and threads on the same 10-minute sweep as Backlog and Design decisions, and an hourly task restarts the sweep if it stops ("yes").
 
 ## 24. Decisions still open
 
@@ -1356,3 +1436,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - Asset purchases (none approved).
 - Fate of the old SceneKit PRs 42-49.
 - ~~Pink hay in the tack room (B633): which Style it shows in.~~ Settled: it was a bug, fixed for both styles and confirmed by you on Dec 23 (see section 6).
+- **Dec 27, 6:31 PM:** cloud saving for children before a public release: Unity asks for verified parental consent where the law requires it.
+  The game doesn't check for it, and the privacy policy doesn't claim it does.
+  The policy also has no mailing address or phone number yet, which US children's privacy law expects.
+  Both need settling before cloud saving opens to children under 13 (B1703, B1803).

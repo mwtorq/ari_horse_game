@@ -96,7 +96,7 @@ namespace Theater
             r.shadowCastingMode = ShadowCastingMode.Off;
         }
 
-        // As RanchNoticeBoard and the championship poster make theirs: the game font at size 64, its own material.
+        // As RanchNoticeBoard and the championship poster make theirs: the game font at size 64, behind whoever stands in front.
         TextMesh Text(string name, Vector3 at, float size, Color color)
         {
             var go = new GameObject(name);
@@ -112,7 +112,7 @@ namespace Theater
             tm.alignment = TextAlignment.Center;
             tm.color = color;
             var tr = go.GetComponent<MeshRenderer>();
-            if (tm.font != null) tr.sharedMaterial = tm.font.material;
+            Ranch.SignLetters.Dress(tm);
             tr.shadowCastingMode = ShadowCastingMode.Off;
             tr.receiveShadows = false;
             return tm;
@@ -144,6 +144,8 @@ namespace Theater
             shownMinute = minute;
             string text = Compose(hour);   // the gala lines follow the day, which the minute already holds
             if (lines.text != text) lines.text = text;
+            Ranch.SignLetters.Dress(header);
+            Ranch.SignLetters.Dress(lines);
         }
 
         /// <summary>The bill's lines for the next show at this hour.</summary>

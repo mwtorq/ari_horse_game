@@ -83,6 +83,9 @@ namespace Economy
                 C("Ranch upgrades", "mats", "Comfort stall mats", "horses in their stalls wake each day with full energy and a little calmer", 180, 1, 3, true),
                 C("Ranch upgrades", "waterers", "Automatic waterers", "horses in their stalls get thirsty a third as fast", 220, 1, 4, true),
                 C("Ranch upgrades", "autocare", "Stall auto-care machine", "feeds and waters every horse in its stall; set up in the barn's food room", 225, 1, 3, true),
+                C("Ranch upgrades", "cart", "Horse cart", "your horse pulls it: unlocks the horse cart driver job at Union Station in the city", 300, 1, 1, true),
+                C("Ranch upgrades", Ranch.RanchWing.First, "Barn wing", "four more box stalls with a covered walk, built onto the side of your barn: 10 stalls in all", 1500, 1, 5, true),
+                C("Ranch upgrades", Ranch.RanchWing.Second, "Second barn wing", "another four box stalls, in a stable row behind your barn: 14 stalls in all", 2000, 1, 10, true),
                 C("Ranch upgrades", "rig", "Pickup and two-horse trailer", "parks by your barn; load two horses and drive to any place you have found", 950, 1, 4, true),
                 G("Gem tools", "gempick", "Diamond pickaxe", "finds a gem at every gem-mine rock (works as a pickaxe too)", 4, keeps: true),
             },
@@ -650,11 +653,15 @@ namespace Economy
                 Say($"A bale of hay is on its way to your barn. Room for {HayDelivery.Room} more.");
                 return;
             }
+            if (e.id == Ranch.RanchWing.Second && RanchWallet.Count(Ranch.RanchWing.First) == 0) { Say("Build the first barn wing before the second."); return; }
             if (e.gems > 0 ? !RanchWallet.SpendGems(e.gems) : !RanchWallet.Spend(e.price)) { Say(e.gems > 0 ? "Not enough gems." : "Not enough coins."); return; }
             if (e.boost > 0) { RanchWallet.BoostUntil = Mathf.Max(RanchWallet.BoostUntil, Time.time + e.boost); Say("That hit the spot."); return; }
             if (e.id == "snack") { RanchWallet.BoostUntil = Time.time + 180f; Say("You feel quick on your feet."); return; }
             RanchWallet.Add(e.id, e.pack);
             string tip = e.id == "practicejumps" || e.id == "practicebarrels" ? "  Put them up with the buttons at your practice arena."
+                : e.id == "cart" ? "  You can now be a horse cart driver: take the job on the Jobs page in the three-dot menu."
+                : e.id == Ranch.RanchWing.First ? "  It is built. Stalls 7 to 10 are on the side of your barn."
+                : e.id == Ranch.RanchWing.Second ? "  It is built. Stalls 11 to 14 are behind your barn."
                 : e.id == "lights" ? "  The lamps come on at dusk."
                 : Plants.IsSowable(e.id) ? "  Plant it in a garden bed in front of your ranch house."
                 : Kit.IsSet(e.id) ? "  Open your bag and pick Ride in it." : "";

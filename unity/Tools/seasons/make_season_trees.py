@@ -55,11 +55,11 @@ def bleed(a, solid):
     return a
 
 
-def blossom(rgb, solid, share, seed, scale_petal=220):
+def blossom(rgb, solid, share, seed, scale_petal=220, scale_bough=5):
     """White and pale pink flower clusters over about `share` of the leaves (some boughs only)."""
     H, W = rgb.shape[:2]
     n = max(H, W)
-    bough = tiling_noise(n, 5, seed)[:H, :W]
+    bough = tiling_noise(n, scale_bough, seed)[:H, :W]
     petal = tiling_noise(n, scale_petal, seed + 1)[:H, :W]
     pink = tiling_noise(n, 20, seed + 2)[:H, :W, None]
     cut = np.quantile(bough[solid], 1 - min(0.98, share * 1.6))
@@ -125,7 +125,8 @@ for season in ('spring', 'fall', 'winter'):
             elif season == 'spring' and i != 7:
                 new = np.clip(rgb * np.array([1.04, 1.1, 0.9]), 0, 1)
                 if i in SPRING_BLOSSOM:
-                    new, _ = blossom(new, lf, 0.38, 70 + i, scale_petal=140)
+                    # many small clusters: a few big ones read as holes and bare rock from afar (B1843)
+                    new, _ = blossom(new, lf, 0.38, 70 + i, scale_petal=140, scale_bough=34)
             elif season == 'winter':
                 lum = (rgb * LW).sum(-1, keepdims=True)
                 brown = np.clip(lum * np.array([0.7, 0.53, 0.4]) * 2.6, 0, 1)

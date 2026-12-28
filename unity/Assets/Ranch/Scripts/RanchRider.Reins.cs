@@ -32,7 +32,8 @@ namespace Ranch
             Renderer best = null;
             float bestAhead = float.MinValue;
             Transform h = horse.transform;
-            Renderer seatTack = saddle != null ? saddle : FindSaddle();
+            // In harness the saddle is off, and the biggest tack left is the bridle itself (B1812).
+            Renderer seatTack = cart != null ? null : saddle != null ? saddle : FindSaddle();
             foreach (var r in horse.GetComponentsInChildren<SkinnedMeshRenderer>(false))
             {
                 if (!r.enabled || r.sharedMesh == null || r == seatTack) continue;
@@ -74,12 +75,17 @@ namespace Ranch
                 front = Mathf.Max(front, local[i].z);
             }
             // The bit sits at the corners of the mouth: the lowest part of the front of the bridle, on each side.
+            // Left and right are told from the middle of the muzzle, not of the horse: the head hangs a few centimeters to
+            // one side in some poses, and then one ring was missed and there were no reins at all (B1812's stills).
+            float lo = float.MaxValue, hi = float.MinValue;
+            foreach (var p in local) if (p.z >= front - 0.14f) { lo = Mathf.Min(lo, p.x); hi = Mathf.Max(hi, p.x); }
+            float mid = (lo + hi) * 0.5f;
             int li = -1, ri = -1;
             for (int i = 0; i < local.Length; i++)
             {
                 Vector3 p = local[i];
-                if (p.z < front - 0.14f || Mathf.Abs(p.x) < 0.035f) continue;
-                if (p.x < 0f) { if (li < 0 || p.y < local[li].y) li = i; }
+                if (p.z < front - 0.14f || Mathf.Abs(p.x - mid) < 0.035f) continue;
+                if (p.x < mid) { if (li < 0 || p.y < local[li].y) li = i; }
                 else if (ri < 0 || p.y < local[ri].y) ri = i;
             }
             if (li < 0 || ri < 0) { Debug.Log($"[Ranch] reins on {horse.name}: no bit rings on {bridle.name}"); return; }
@@ -102,6 +108,7 @@ namespace Ranch
         {
             ringBoneL = ringBoneR = null;
             martingale = null;
+            if (cart != null) { FindTerrets(); return; }
             foreach (var r in horse.GetComponentsInChildren<SkinnedMeshRenderer>(false))
                 if (r.enabled && r.gameObject.name == "Martingale") { martingale = r; break; }
             var mesh = martingale != null ? martingale.sharedMesh : null;
@@ -124,6 +131,38 @@ namespace Ranch
             if (ringBoneL == null || ringBoneR == null) { ringBoneL = ringBoneR = null; return; }
             ringLocalL = ringBoneL.InverseTransformPoint(sumL / nL);
             ringLocalR = ringBoneR.InverseTransformPoint(sumR / nR);
+        }
+
+        /// <summary>In harness the reins run through the two rings on top of the back pad (B1812): its highest points, a hand to
+        /// each side of the middle.</summary>
+        void FindTerrets()
+        {
+            foreach (var r in horse.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+                if (r.enabled && r.gameObject.name == "Tack_Harness") { martingale = r; break; }
+            var world = martingale != null ? DrawnPoints(martingale, horse.name) : null;
+            if (world == null || world.Length == 0 || back == null) return;
+            Transform h = horse.transform;
+            float top = float.MinValue, lo = float.MaxValue, hi = float.MinValue;
+            var at = new Vector3[world.Length];
+            for (int i = 0; i < world.Length; i++)
+            {
+                at[i] = h.InverseTransformPoint(world[i]);
+                top = Mathf.Max(top, at[i].y);
+                lo = Mathf.Min(lo, at[i].x);
+                hi = Mathf.Max(hi, at[i].x);
+            }
+            float mid = (lo + hi) * 0.5f;
+            Vector3 sumL = Vector3.zero, sumR = Vector3.zero;
+            int nL = 0, nR = 0;
+            for (int i = 0; i < at.Length; i++)
+            {
+                if (at[i].y < top - 0.05f || Mathf.Abs(at[i].x - mid) < 0.03f) continue;
+                if (at[i].x < mid) { sumL += world[i]; nL++; } else { sumR += world[i]; nR++; }
+            }
+            if (nL == 0 || nR == 0) return;
+            ringBoneL = ringBoneR = back;
+            ringLocalL = back.InverseTransformPoint(sumL / nL);
+            ringLocalR = back.InverseTransformPoint(sumR / nR);
         }
 
         static Transform HeadBone(Transform[] bones, Vector3 at, Transform owner)
@@ -234,7 +273,7 @@ namespace Ranch
             if (reinLength <= 0f) reinLength = Mathf.Max(dL, dR) * 1.012f;
             float pace = Mathf.InverseLerp(horse.gaitSpeeds[1], horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
             float length = reinLength * Mathf.Lerp(1f, 0.975f, pace);
-            float droop = bridle != null && bridle.gameObject.name == "Tack_BridleEnglish" ? 0.03f : 0.12f;
+            float droop = cart != null || bridle != null && bridle.gameObject.name == "Tack_BridleEnglish" ? 0.03f : 0.12f;       // driving reins run level over the horse's back
             Side(reinL, bitL, fistL, -h.right, length, droop, ringBoneL, ringLocalL);
             Side(reinR, bitR, fistR, h.right, length, droop, ringBoneR, ringLocalR);
 

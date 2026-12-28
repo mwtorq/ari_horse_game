@@ -232,6 +232,8 @@ namespace Ranch.EditorTools
                 RenderSettings.fogEndDistance = 2600f;
             }
 
+            try { BuildBarnWings(ranchBarn); }                             // before the gear, which fits out every stall (B1852)
+            catch (Exception e) { Debug.LogError("[Ranch] barn wings failed: " + e); }
             // Tack room, food room, wheelbarrow, hose, auto-care and martingales (Backlog/Editor/RanchSceneBuilder.BarnGear.cs, B260-B266).
             try { BuildBarnGear(ranchBarn); }
             catch (Exception e) { Debug.LogWarning("[Ranch] barn gear skipped: " + e); }
@@ -460,8 +462,14 @@ namespace Ranch.EditorTools
         static void BuildBarnInside(Transform barn) { BuildBarnInside(barn, true); }
 
         /// <summary>For the world's farm barns, which reuse the ranch barn model: the same swinging stall
-        /// gates and one lamp, but no stall markers (only the ranch's own barn keeps your horses).</summary>
-        public static void BuildFarmBarnInside(Transform barn) { BuildBarnInside(barn, false); }
+        /// gates and one lamp, but no stall markers (only the ranch's own barn keeps your horses), and the tack room and
+        /// food room fitted out like the ranch's (B1841).</summary>
+        public static void BuildFarmBarnInside(Transform barn)
+        {
+            BuildBarnInside(barn, false);
+            try { FitFarmTackRoom(barn); }
+            catch (Exception e) { Debug.LogError("[Backlog] farm tack room failed: " + e); }
+        }
 
         static void BuildBarnInside(Transform barn, bool home)
         {
@@ -476,7 +484,9 @@ namespace Ranch.EditorTools
                 go.transform.localPosition = new Vector3(-st.x, st.z, -st.y);
                 // A stalled horse stands facing the aisle.
                 go.transform.localRotation = Quaternion.LookRotation(new Vector3(st.x > 0f ? 1f : -1f, 0f, 0f));
-                go.AddComponent<Ranch.RanchStall>().number = n;
+                var stall = go.AddComponent<Ranch.RanchStall>();
+                stall.number = n;
+                stall.runs = st.x > 0f ? 1f : -1f;                  // the gate is at the end of the stall nearer the barn door
                 // The horse's name on a brass plate (B1759), on the fixed boards beside the gate, facing the aisle. The
                 // boards' aisle side is 2.16 m from the middle of the barn (build_env.py: DW less half their thickness).
                 if (File.Exists(Path.GetFullPath($"{Art}/Models/StallPlate.fbx")))

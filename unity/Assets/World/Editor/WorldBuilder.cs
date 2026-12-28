@@ -789,7 +789,19 @@ namespace World.EditorTools
             return inst;
         }
 
-        /// <summary>Tree prefab with a full mesh near and a billboard far, then culled.</summary>
+        /// <summary>A tree of the ranch's art with its leaves and bark on, for a tree placed as an object.</summary>
+        internal static GameObject TreeModel(string path) => Model(path, false);
+        internal static string RanchTree(string kind) => $"{RanchArt}/Models/{kind}.fbx";
+
+        /// <summary>The light tree (under 1,000 triangles) that stands in for each full one at middle distance, sized to match.</summary>
+        static readonly Dictionary<string, (string model, Vector3 size)> MidTree = new Dictionary<string, (string, Vector3)>
+        {
+            ["TreeA"] = ("TreeFarA", new Vector3(0.96f, 1f, 0.96f)),
+            ["TreeB"] = ("TreeFarB", new Vector3(0.97f, 1.3f, 0.97f)),     // both blossom in spring
+            ["TreeC"] = ("TreeFarA", new Vector3(0.86f, 0.82f, 0.86f)),
+        };
+
+        /// <summary>Tree prefab with a full mesh near, a light one at middle distance and a billboard far, then culled.</summary>
         static GameObject MakeTreePrefab(string kind)
         {
             bool autumn = kind == "AutumnA";
@@ -799,17 +811,27 @@ namespace World.EditorTools
             var near = Model(meshPath, autumn);
             near.name = "LOD0";
             near.transform.SetParent(root.transform, false);
+            // The light tree mesh stands in from there to where the flat picture takes over (B1843). A phone halves the
+            // distances below, so the pictures stood 50 m away, where you can see that they are flat.
+            GameObject mid = null;
+            if (MidTree.TryGetValue(kind, out var light))
+            {
+                mid = new GameObject("LODMid");
+                mid.transform.SetParent(root.transform, false);
+                mid.transform.localScale = light.size;
+                Model($"{RanchArt}/Models/{light.model}.fbx", false).transform.SetParent(mid.transform, false);
+                foreach (var r in mid.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            }
             var far = Model($"{Art}/Models/Imp_{kind}.fbx", false);
             far.name = "LOD1";
             far.transform.SetParent(root.transform, false);
             foreach (var r in far.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
             var lod = root.AddComponent<LODGroup>();
             lod.fadeMode = LODFadeMode.None;
-            lod.SetLODs(new[]
-            {
-                new LOD(0.10f, near.GetComponentsInChildren<Renderer>()),
-                new LOD(0.0006f, far.GetComponentsInChildren<Renderer>()),
-            });
+            var flat = new LOD(0.0006f, far.GetComponentsInChildren<Renderer>());
+            lod.SetLODs(mid != null
+                ? new[] { new LOD(0.10f, near.GetComponentsInChildren<Renderer>()), new LOD(0.045f, mid.GetComponentsInChildren<Renderer>()), flat }
+                : new[] { new LOD(pine ? 0.10f : 0.045f, near.GetComponentsInChildren<Renderer>()), flat });   // TreeFarA, TreeFarB and AutumnA are light already
             lod.RecalculateBounds();
             var cap = root.AddComponent<CapsuleCollider>();
             cap.direction = 1;
@@ -1659,6 +1681,7 @@ namespace World.EditorTools
                         string why = null;
                         if (!map.CheckTrip(i, out var spot)) why = "no ground to arrive on";
                         else if (Vector2.Distance(new Vector2(spot.x, spot.z), goal) > 220f) why = $"lands far off at {spot}";
+                        else if (WrongDoor(map.places, pl, spot) is string other) why = $"lands at the door of {other}, {spot}";        // B1814
                         else if (!Physics.Raycast(spot + Vector3.up, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore)) why = $"nothing solid under {spot}";
                         else if (WorldSea.DepthChecked(spot) > 0.1f) why = $"lands in water {WorldSea.DepthChecked(spot):F1} m deep at {spot}";     // B1678
                         if (why == null) { ok++; continue; }
@@ -1671,6 +1694,18 @@ namespace World.EditorTools
             catch (Exception e) { TravelFailures.Add("the far trip check stopped: " + e.Message); Debug.LogException(e); }
             finally { Ranch.RanchMemory.CheckEnd(); }
             Debug.Log($"[World] far trip check: {ok} of {ok + bad} trips land with the far land off ({(DateTime.Now - began).TotalSeconds:F0} s)");
+        }
+
+        /// <summary>The city landmark whose door a trip really ended at, when it is far from its own door (over 50 m) and nearer to that
+        /// one; else null (user, Dec 27, 2026, B1814: "teleport to bank takes you to Grand Theater, instead of bank").</summary>
+        static string WrongDoor(WorldMap.Place[] places, WorldMap.Place pl, Vector3 spot)
+        {
+            if (!pl.door) return null;
+            float Off(WorldMap.Place p) => new Vector2(p.doorX - spot.x, p.doorZ - spot.z).magnitude;
+            float own = Off(pl);
+            if (own < 50f) return null;
+            foreach (var p in places) if (p != null && p.door && p != pl && Off(p) < own) return p.name;
+            return null;
         }
 
         /// <summary>Walks a horse-sized body from the apron straight into every cave mouth and logs the first thing in

@@ -38,7 +38,7 @@ namespace Backlog
             p.gameObject.AddComponent<BarnChores>().player = p;
         }
 
-        void Awake() { RanchPlayer.ExtraOver += Over; }
+        void Awake() { RanchPlayer.ExtraOver += Over; OpenMenus.Track(this, () => tackOpen); }
         void OnDestroy() { RanchPlayer.ExtraOver -= Over; RanchPlayer.RefuseRide -= RefuseRide; }
 
         void Start()

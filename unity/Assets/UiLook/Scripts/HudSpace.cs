@@ -101,6 +101,7 @@ namespace HorseChapter.UiLook
             frame = Time.frameCount;
             if (building.Count > 0) { buttons.Clear(); buttons.AddRange(building); }
             building.Clear();
+            NextLists();
         }
 
         /// <summary>CI panel stills: the screen drawing now (0 in the game), and the screens that drew a panel. In the
@@ -111,10 +112,10 @@ namespace HorseChapter.UiLook
         static readonly List<int> drawersBuilding = new List<int>();
 
         /// <summary>Editor HUD stills: forget everything and start a frame drawn by hand.</summary>
-        public static void BeginStill() { PanelDrawers.Clear(); InList = 0; drawnHidden.Clear(); panels.Clear(); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); building.Clear(); ForgetPlaced(); frame = Time.frameCount; }
+        public static void BeginStill() { PanelDrawers.Clear(); InList = 0; drawnHidden.Clear(); panels.Clear(); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); building.Clear(); lists.Clear(); listsBuilding.Clear(); ForgetPlaced(); frame = Time.frameCount; }
 
         /// <summary>Editor HUD stills: the buttons found by the first pass count for the second.</summary>
-        public static void NextPass() { panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); buttons.AddRange(building); building.Clear(); ForgetPlaced(); }
+        public static void NextPass() { panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear(); buttons.Clear(); buttons.AddRange(building); building.Clear(); NextLists(); ForgetPlaced(); }
 
         /// <summary>Lists open now (RanchHud.BeginScroll / EndScroll). Their rows are drawn in the list's own
         /// coordinates, so they are neither moved nor hidden by screen place (the theater horse list drew empty).</summary>
@@ -133,6 +134,36 @@ namespace HorseChapter.UiLook
 
         /// <summary>A scrolling list ends (RanchHud.EndScroll).</summary>
         public static void ListEnd() { InList = Mathf.Max(0, InList - 1); }
+
+        // The part of the screen that the rows of each scrolling list fill, for notices only (B1844: "Saved: ..." lay on
+        // the Profiles list's Rename button, because the buttons of a list were not known here at all). The whole filled
+        // part counts, not each row, so a notice does not hop from gap to gap while the list scrolls.
+        static readonly List<(Rect view, Rect rows)> lists = new List<(Rect, Rect)>(), listsBuilding = new List<(Rect, Rect)>();
+
+        static void ListRow(Rect r)
+        {
+            if (InList == 0 || listFrame != Time.frameCount || !(Ranch.RanchHud.ListView is Rect view)) return;
+            r.position += Ranch.RanchHud.ListShift;
+            r = Rect.MinMaxRect(Mathf.Max(r.xMin, view.xMin), Mathf.Max(r.yMin, view.yMin), Mathf.Min(r.xMax, view.xMax), Mathf.Min(r.yMax, view.yMax));
+            if (r.width < 2f || r.height < 2f) return;           // scrolled out of sight
+            for (int i = 0; i < listsBuilding.Count; i++)
+            {
+                if (listsBuilding[i].view != view) continue;
+                var a = listsBuilding[i].rows;
+                listsBuilding[i] = (view, Rect.MinMaxRect(Mathf.Min(a.xMin, r.xMin), Mathf.Min(a.yMin, r.yMin), Mathf.Max(a.xMax, r.xMax), Mathf.Max(a.yMax, r.yMax)));
+                return;
+            }
+            listsBuilding.Add((view, r));
+        }
+
+        static bool OnList(Rect box)
+        {
+            foreach (var l in lists) if (l.rows.Overlaps(box)) return true;
+            foreach (var l in listsBuilding) if (l.rows.Overlaps(box)) return true;
+            return false;
+        }
+
+        static void NextLists() { lists.Clear(); lists.AddRange(listsBuilding); listsBuilding.Clear(); }
 
         static bool Plain
         {
@@ -154,6 +185,7 @@ namespace HorseChapter.UiLook
         {
             Roll();
             if (!string.IsNullOrEmpty(label)) Labeled[label] = new Rect(r.position + Ranch.RanchHud.ListShift, r.size);
+            ListRow(r);
             if (!Plain || r.width <= 0f || r.height <= 0f) return;
             if (r.xMax < 0f || r.yMax < 0f || r.x > GameScreen.width || r.y > GameScreen.height) return;    // off the screen
             var type = PassType;
@@ -471,6 +503,7 @@ namespace HorseChapter.UiLook
                 if (sh.text == text && Mathf.Abs(sh.from.x - r.x) < 6f && Mathf.Abs(sh.from.y - r.y) < 6f)
                     return new Rect(r.position + (sh.to.position - sh.from.position), sh.to.size);
             var words = Words(r, text, style);
+            ListRow(words);
             if (!Plain) return r;
             if (!Taken(words, text)) { Write(words, text); return r; }
             if (!Movable(r)) { Note(text, words); Write(words, text); return r; }
@@ -490,11 +523,17 @@ namespace HorseChapter.UiLook
             Roll();
             if (!Plain) return r;
             var at = r;
-            if (Movable(r) && (OnButton(r, out _) || OnWords(r, text)))
+            // Over an open panel too: a notice is not part of the panel's own layout (B1844).
+            if (!Hold && (OnButton(r, out _) || OnWords(r, text) || OnList(r)))
             {
-                at = Search(r, r, null, null, false);
-                if (at == r) at = Search(r, r, null, null, true);
-                if (at != r) Moves++; else Note(text, r);
+                at = Search(r, r, null, null, false, true);
+                if (at == r) at = Search(r, r, null, null, true, true);
+                if (at == r && (OnButton(r, out _) || OnWords(r, text)))       // no room beside the list: at least off the buttons outside it
+                {
+                    at = Search(r, r, null, null, false);
+                    if (at == r) at = Search(r, r, null, null, true);
+                }
+                if (at != r) Moves++; else if (Movable(r)) Note(text, r);
             }
             float gap = Mathf.Max(3f, r.height * 0.06f);
             if (written.Count < 200) written.Add(new Words_ { at = new Rect(at.x - gap, at.y - gap, at.width + gap * 2f, at.height + gap * 2f), text = text, notice = true, words = at });
@@ -530,6 +569,23 @@ namespace HorseChapter.UiLook
             finally { Event.current = keep; BeginStill(); }
         }
 
+        /// <summary>CI self-test: a notice keeps off the buttons and words in a scrolling list (B1844). Null when all is well.</summary>
+        public static string ListTest()
+        {
+            var keep = Event.current;
+            float w = GameScreen.width, h = GameScreen.height;
+            var rows = new Rect(w * 0.05f, h * 0.2f, w * 0.9f, h * 0.15f);
+            try
+            {
+                BeginStill();
+                Event.current = new Event { type = EventType.Repaint };
+                listsBuilding.Add((new Rect(w * 0.05f, h * 0.2f, w * 0.9f, h * 0.6f), rows));
+                NextPass();
+                return Notice(new Rect(w * 0.3f, h * 0.24f, w * 0.4f, h * 0.05f), "Saved").Overlaps(rows) ? "a notice was drawn on a list's rows" : null;
+            }
+            finally { Event.current = keep; BeginStill(); }
+        }
+
         static void Write(Rect at, string text) { if (written.Count < 200) written.Add(new Words_ { at = at, text = text }); }
 
         /// <summary>Counts a layout problem for the HUD stills (a list that loses width, B1430).</summary>
@@ -556,11 +612,11 @@ namespace HorseChapter.UiLook
             return Search(r, words, text, style, true);
         }
 
-        static Rect Search(Rect r, Rect words, string text, GUIStyle style, bool wasMiddle)
+        static Rect Search(Rect r, Rect words, string text, GUIStyle style, bool wasMiddle, bool offLists = false)
         {
             Rect Test(Rect c) => text == null ? c : Words(c, text, style);
             // The words, not the rect they sit in, must stay on the safe area and out of the middle.
-            bool Clear(Rect c) { var t = Test(c); return Allowed(t, wasMiddle) && !OnButton(t, out _) && !OnWords(t, text ?? ""); }
+            bool Clear(Rect c) { var t = Test(c); return Allowed(t, wasMiddle) && !OnButton(t, out _) && !OnWords(t, text ?? "") && !(offLists && OnList(t)); }
             if (OnButton(words, out var b) || OnWordsAt(words, text, out b))
             {
                 // Narrow: keep the side of the rect away from the button.

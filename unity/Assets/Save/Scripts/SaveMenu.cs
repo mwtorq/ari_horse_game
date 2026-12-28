@@ -13,7 +13,7 @@ namespace Saves
     public partial class SaveMenu : MonoBehaviour
     {
         enum Screen { Hidden, Title, Profiles, Name, ConfirmNew, ConfirmDelete, Story, Creator,
-            Welcome, Cloud, CloudNotice, CloudCode, CloudLetIn, CloudAccount, CloudErase, CloudChoice, CloudWait }
+            Welcome, Cloud, CloudNotice, CloudCode, CloudLetIn, CloudAccount, CloudName, CloudErase, CloudChoice, CloudWait }
 
         Screen screen = Screen.Hidden;
         bool naming;                // Name screen: true = first run (rename the active profile), false = new profile
@@ -286,6 +286,10 @@ namespace Saves
             GUI.color = was;
         }
 
+        /// <summary>Editor HUD stills: the profiles page with these made-up profiles, the first one playing.</summary>
+        public void ForProfilesStill(System.Collections.Generic.List<ProfileInfo> made) { stillProfiles = made; screen = Screen.Profiles; }
+        System.Collections.Generic.List<ProfileInfo> stillProfiles;
+
         void DrawProfiles(Rect r, SaveDirector d)
         {
             float row = RowHeight();
@@ -293,28 +297,38 @@ namespace Saves
             Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.2f), "Profiles", title);
             y += row * 1.4f;
 
-            var all = Profiles.All;
+            var all = stillProfiles ?? Profiles.All;
             float listH = r.yMax - y - row * 1.6f;
             Rect view = new Rect(r.x, y, r.width, listH);
-            Rect content = new Rect(0, 0, r.width, Mathf.Max(listH, all.Count * row * 1.2f));
+            // On an upright phone the three buttons go under the words, each a third of the width: beside them they were too
+            // narrow for "Resume" and "Rename" (user, Dec 27, 2026: "Button text wraps").
+            bool below = Ranch.RanchHud.Narrow;
+            float words = row * 1.1f;
+            if (below)
+            {
+                words = 0f;
+                for (int i = 0; i < all.Count; i++) words = Mathf.Max(words, small.CalcHeight(new GUIContent(ProfileWords(all[i])), r.width - 16f));
+                words += row * 0.1f;
+            }
+            float step = below ? words + row * 1.45f : row * 1.2f, gap = r.width * 0.01f;
+            Rect content = new Rect(0, 0, r.width, Mathf.Max(listH, all.Count * step));
             listScroll = Ranch.RanchHud.BeginScroll(view, listScroll, content);
             for (int i = 0; i < all.Count; i++)
             {
                 var p = all[i];
-                float ry = i * row * 1.2f;
-                bool active = p == Profiles.Active;
-                string label = p.playerName + "  ·  " + p.farmName + "\n" + (active ? "Playing now  ·  " : "") + PlayTime(p.playSeconds) + Wallet(p) + CloudNote(p);
-                Ranch.RanchHud.Label(new Rect(8f, ry, content.width * 0.42f, row * 1.1f), label, small);
-                Rect pb = new Rect(content.width * 0.44f, ry + row * 0.05f, content.width * 0.18f, row);
+                float ry = i * step;
+                bool active = Playing(p);
+                Ranch.RanchHud.Label(new Rect(8f, ry, below ? content.width - 16f : content.width * 0.42f, words), ProfileWords(p), small);
+                float from = below ? 0f : content.width * 0.44f, wide = (content.width - from - gap * 2f) / 3f;
+                Rect pb = new Rect(from, below ? ry + words : ry + row * 0.05f, wide, row);
                 if (Ranch.RanchHud.Button(pb, active ? "Resume" : "Play", button))
                 {
                     if (active) Hide();
                     else d.Play(p, "Welcome back to " + p.farmName + ".");
                 }
-                pb.x += content.width * 0.19f;
+                pb.x += wide + gap;
                 if (Ranch.RanchHud.Button(pb, "Rename", button)) BeginRename(p);
-                pb.x += content.width * 0.19f;
-                pb.width = content.width * 0.17f;
+                pb.x += wide + gap;
                 if (Ranch.RanchHud.Button(pb, "Delete", button)) { toDelete = p; Show(Screen.ConfirmDelete); }
             }
             Ranch.RanchHud.EndScroll();
@@ -326,6 +340,9 @@ namespace Saves
             b.x = r.x + r.width * 0.67f;
             if (Ranch.RanchHud.Button(b, "Back", button)) Show(Screen.Title);
         }
+
+        bool Playing(ProfileInfo p) => stillProfiles != null ? p == stillProfiles[0] : p == Profiles.Active;
+        string ProfileWords(ProfileInfo p) => p.playerName + "  ·  " + p.farmName + "\n" + (Playing(p) ? "Playing now  ·  " : "") + PlayTime(p.playSeconds) + Wallet(p) + CloudNote(p);
 
         void DrawName(Rect r, SaveDirector d)
         {
@@ -438,7 +455,10 @@ namespace Saves
         void DrawNotice(Rect safe)
         {
             if (Time.unscaledTime >= noticeUntil || notice.Length == 0) return;
-            var nr = new Rect(safe.x, safe.y + safe.height * 0.16f, safe.width, safe.height * 0.1f);
+            // On the menu's own pages it stands above the title, clear of the rows and buttons (B1844: "Saved: ..." lay on
+            // Rename); over the game it stays below the top row.
+            bool page = screen != Screen.Hidden;
+            var nr = new Rect(safe.x, safe.y + safe.height * (page ? 0f : 0.16f), safe.width, safe.height * (page ? 0.07f : 0.1f));
             GUI.color = Color.white;
             Ranch.RanchHud.Notice(nr, notice, body);
         }

@@ -117,8 +117,9 @@ def far_trees():
             pine[sl] = (cb > cr * 0.8) and not cr > cg * 1.05
             mean_lum[sl] = lum[sl][m].mean()
     sat = rgb.max(-1) - rgb.min(-1)
-    raw_lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
-    trunk = (row < 2) & ~pine & (ty > 0.66) & (np.abs(tx - 0.5) < 0.10) & (sat < 0.10) & (raw_lum < 0.22)
+    # bark is not green, and on the autumn tree it is grayer than any leaf
+    not_leaf = np.where(autumn, sat < 0.14, rgb[..., 1] <= rgb[..., 0] * 1.06)
+    trunk = (row < 2) & ~pine & (ty > 0.70) & (np.abs(tx - 0.5) < 0.10) & not_leaf
     # light from the upper left across each crown, broken up by the picture's own light and dark
     v = np.clip(0.78 - 0.50 * ty - 0.26 * tx + (lum - mean_lum) * 2.2, 0, 0.999)
     leaf = bands(v, [(40, 92, 48), (60, 118, 54), (86, 144, 60), (118, 168, 74)])

@@ -197,7 +197,23 @@ namespace Backlog
         // ------------------------------------------------------------------ mowing
 
         bool CanMow => player != null && !player.Riding && RanchWallet.Count(ItemId) > 0 && terrain != null
-                       && !HorseDealer.IsOpen && !RanchMap.IsOpen && RanchClock.Indoor <= 0f;
+                       && !HorseDealer.IsOpen && !RanchMap.IsOpen && RanchClock.Indoor <= 0f && player.AtOwnRanch;
+
+        // Mow is offered only while you stand on grass (user, Dec 28, 2026: "Mow should only show when you're on grass",
+        // B1837): not on a path, a floor, the barn's straw or the road. Once you mow, crossing a path does not stop you.
+        bool OnGrass
+        {
+            get
+            {
+                if (Time.unscaledTime < grassAt) return onGrass;
+                grassAt = Time.unscaledTime + 0.3f;
+                var under = GameSound.SurfaceProbe.At(player.transform.position);
+                return onGrass = under == GameSound.Surface.Grass || under == GameSound.Surface.DryGrass;
+            }
+        }
+        float grassAt;
+        bool onGrass;
+        bool Offered => mowing || (CanMow && OnGrass);
 
         void Update()
         {
@@ -273,11 +289,11 @@ namespace Backlog
 
         // ------------------------------------------------------------------ button
 
-        bool Over(Vector2 gui) => Ranch.RanchHud.MenuOpen && (mowing || CanMow) && Ranch.RanchHud.MenuSlot(MenuRow).Contains(gui);
+        bool Over(Vector2 gui) => Ranch.RanchHud.MenuOpen && Offered && Ranch.RanchHud.MenuSlot(MenuRow).Contains(gui);
 
         void OnGUI()
         {
-            if (!Ranch.RanchHud.MenuOpen || (!CanMow && !mowing)) return;
+            if (!Ranch.RanchHud.MenuOpen || !Offered) return;
             if (button == null) button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
             button.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.92f);

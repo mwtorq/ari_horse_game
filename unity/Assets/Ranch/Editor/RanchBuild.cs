@@ -1092,6 +1092,8 @@ namespace Ranch.EditorTools
                         rr.PoseClimbForStill(1f);
                     }
                 }
+                try { global::Jobs.EditorTools.CartShots.Take(cam, playerRig, dir, (c, p) => Render(c, p, 1280, 720)); }
+                catch (Exception e) { Debug.LogWarning("[Ranch] cart stills failed: " + e); }
                 playerRig.SeatRider(null);
             }
             HeadShots(cam, dir);
@@ -1131,10 +1133,40 @@ namespace Ranch.EditorTools
                 cam.transform.position = b.TransformPoint(new Vector3(0f, 1.9f, 7f));
                 cam.transform.LookAt(b.TransformPoint(new Vector3(0f, 1.4f, -6f)));
                 Render(cam, Path.Combine(dir, "ranch-barn-aisle.png"), 1280, 720);
+                // The two wings Mark sells (B1852), put up for the pictures only.
+                if (ShotFilter.Any("ranch-wing-"))
+                    foreach (var wing in barnGo.GetComponentsInChildren<Ranch.RanchWing>(true))
+                    {
+                        wing.built.SetActive(true);
+                        wing.OpenFront(true);
+                        Transform w = wing.transform;
+                        cam.fieldOfView = 60f;
+                        cam.transform.position = w.TransformPoint(wing.number == 1 ? new Vector3(-9f, 2.4f, 13f) : new Vector3(-12f, 2.4f, 10f));   // the barn stands in front of the second
+                        cam.transform.LookAt(w.TransformPoint(new Vector3(0f, 1.4f, 4f)));
+                        Render(cam, Path.Combine(dir, $"ranch-wing-{wing.number}-front.png"), 1280, 720);
+                        cam.fieldOfView = 70f;
+                        cam.transform.position = w.TransformPoint(new Vector3(7.4f, 1.8f, 4.9f));
+                        cam.transform.LookAt(w.TransformPoint(new Vector3(-2f, 1.2f, 3f)));
+                        Render(cam, Path.Combine(dir, $"ranch-wing-{wing.number}-walk.png"), 1280, 720);
+                        for (int i = 0; i < wing.barns.Length; i++) wing.barns[i].sharedMesh = wing.open[i];
+                        if (wing.barns.Length > 0)
+                        {
+                            cam.fieldOfView = 65f;
+                            cam.transform.position = b.TransformPoint(new Vector3(0.6f, 2.1f, 0.5f));
+                            cam.transform.LookAt(b.TransformPoint(new Vector3(-1f, 1.6f, -8f)));
+                            Render(cam, Path.Combine(dir, "ranch-wing-door-inside.png"), 1280, 720);
+                            cam.transform.position = b.TransformPoint(new Vector3(-6.5f, 3.2f, -12.6f));
+                            cam.transform.LookAt(b.TransformPoint(new Vector3(-0.8f, 1.4f, -9.2f)));
+                            Render(cam, Path.Combine(dir, "ranch-wing-door-outside.png"), 1280, 720);
+                        }
+                        for (int i = 0; i < wing.barns.Length; i++) wing.barns[i].sharedMesh = wing.shut[i];
+                        wing.built.SetActive(false);
+                        wing.OpenFront(false);
+                    }
                 // The name plates (B1759), with names made up for the picture: the aisle without and with them, then close.
                 if (ShotFilter.Any("ranch-stall-"))
                 {
-                    var plates = barnGo.GetComponentsInChildren<Ranch.RanchStallPlate>(true);
+                    var plates = barnGo.GetComponentsInChildren<Ranch.RanchStallPlate>();
                     foreach (var plate in plates) plate.gameObject.SetActive(false);
                     cam.fieldOfView = 55f;
                     cam.transform.position = b.TransformPoint(new Vector3(0.9f, 1.75f, 5.4f));

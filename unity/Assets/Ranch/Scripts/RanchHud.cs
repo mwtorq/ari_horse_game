@@ -166,6 +166,23 @@ namespace Ranch
             return r;
         }
 
+        /// <summary>The place for a page's title: between its header buttons where the words fit, else on a line of its own
+        /// under them, as wide as the page (user, Dec 28, 2026: "Horse name doesn't fit on Training page header", B1846).
+        /// The page starts what follows lower by the extra height. Pass the longest title the page can show, so the page does
+        /// not jump from one to the next.</summary>
+        public static Rect TitlePlace(Rect beside, Rect page, float pad, string longest, GUIStyle style, out float extra)
+        {
+            extra = 0f;
+            fitText.text = longest;
+            bool wrap = style.wordWrap;
+            style.wordWrap = false;
+            float need = style.CalcSize(fitText).x;
+            style.wordWrap = wrap;
+            if (need <= beside.width) return beside;
+            extra = beside.height;
+            return new Rect(page.x + pad, beside.yMax + pad * 0.5f, page.width - pad * 2f, beside.height);
+        }
+
         /// <summary>A box of the text's own height that ends just above another box (a note over its button).</summary>
         public static Rect Above(Rect below, string text, GUIStyle style, float gap)
         {
@@ -272,6 +289,30 @@ namespace Ranch
             return new Rect(x, y, w, h);
         }
 
+        /// <summary>Words without a box, dark with a light edge or light with a dark edge.</summary>
+        static void InkWords(Rect inner, string text, GUIStyle style, bool dark)
+        {
+            var tint = GUI.color;
+            var words = style.normal.textColor;
+            float edge = Mathf.Max(1.5f, Mathf.Max(12, style.fontSize) * 0.06f);
+            style.normal.textColor = Color.white;           // the color comes from GUI.color below
+            Color rim = HorseChapter.UiLook.NoticeInk.Edge(dark), ink = HorseChapter.UiLook.NoticeInk.Words(dark);
+            // A soft wide ring, then a firm thin one, then the words.
+            for (int ring = 2; ring >= 1; ring--)
+            {
+                GUI.color = new Color(rim.r, rim.g, rim.b, (ring == 2 ? 0.22f : 0.85f) * tint.a);
+                for (int k = 0; k < 8; k++)
+                {
+                    float a = k * Mathf.PI / 4f;
+                    GUI.Label(new Rect(inner.x + Mathf.Cos(a) * edge * ring, inner.y + Mathf.Sin(a) * edge * ring, inner.width, inner.height), text, style);
+                }
+            }
+            GUI.color = new Color(ink.r, ink.g, ink.b, tint.a);
+            GUI.Label(inner, text, style);
+            style.normal.textColor = words;
+            GUI.color = tint;
+        }
+
         /// <summary>A notice: a passing message on the game's screens. It has no box, since a box or leather reads as a button
         /// (user, Dec 27, 2026: "The leather cards are buttons. The notices are not. Make them visible depending on what
         /// it is over", B1785). Its words are light with a dark edge, or dark with a light edge, by how bright the picture
@@ -286,29 +327,11 @@ namespace Ranch
             var at = HorseChapter.UiLook.HudSpace.Notice(r, text);
             if (Event.current.type != EventType.Repaint) return at;
             bool dark = HorseChapter.UiLook.NoticeInk.Dark(at, text);
-            var tint = GUI.color;
-            var words = style.normal.textColor;
             bool wrap = style.wordWrap;
-            float f = Mathf.Max(12, style.fontSize), padX = f * 0.6f, edge = Mathf.Max(1.5f, f * 0.06f);
-            var inner = new Rect(at.x + padX, at.y, at.width - padX * 2f, at.height);
-            style.normal.textColor = Color.white;           // the color comes from GUI.color below
+            float padX = Mathf.Max(12, style.fontSize) * 0.6f;
             style.wordWrap = true;
-            Color rim = HorseChapter.UiLook.NoticeInk.Edge(dark), ink = HorseChapter.UiLook.NoticeInk.Words(dark);
-            // A soft wide ring, then a firm thin one, then the words.
-            for (int ring = 2; ring >= 1; ring--)
-            {
-                GUI.color = new Color(rim.r, rim.g, rim.b, (ring == 2 ? 0.22f : 0.85f) * tint.a);
-                for (int k = 0; k < 8; k++)
-                {
-                    float a = k * Mathf.PI / 4f;
-                    GUI.Label(new Rect(inner.x + Mathf.Cos(a) * edge * ring, inner.y + Mathf.Sin(a) * edge * ring, inner.width, inner.height), text, style);
-                }
-            }
-            GUI.color = new Color(ink.r, ink.g, ink.b, tint.a);
-            GUI.Label(inner, text, style);
+            InkWords(new Rect(at.x + padX, at.y, at.width - padX * 2f, at.height), text, style, dark);
             style.wordWrap = wrap;
-            style.normal.textColor = words;
-            GUI.color = tint;
             return at;
         }
 
@@ -370,7 +393,9 @@ namespace Ranch
             // CalcHeight wraps at the width inside the padding and counts the padding in its answer; the longest
             // single word must fit the width too, or it would be cut in the middle.
             if (style.CalcHeight(fitText, r.width) > r.height + 1f) return false;
-            float inner = r.width - style.padding.horizontal;
+            // Unity breaks a word that is even a fraction of a pixel too wide (user, Dec 27, 2026: "Button text wraps";
+            // Profiles drew "Resum/e" because this allowed one pixel too many), so words stay a little inside.
+            float inner = r.width - style.padding.horizontal - Mathf.Max(1f, style.fontSize * 0.04f);
             bool wrap = style.wordWrap;
             style.wordWrap = false;
             float widest = 0f;
@@ -380,7 +405,33 @@ namespace Ranch
                 widest = Mathf.Max(widest, style.CalcSize(wordText).x - style.padding.horizontal);
             }
             style.wordWrap = wrap;
-            return widest <= inner + 1f;
+            return widest <= inner && !SplitsWord(r, fitText.text, style);
+        }
+
+        // Asks Unity itself: a word drawn alone at this width must be no taller than on one line.
+        static bool SplitsWord(Rect r, string text, GUIStyle style)
+        {
+            bool wrap = style.wordWrap, split = false;
+            style.wordWrap = true;
+            foreach (var word in text.Split(' ', '\n'))
+            {
+                if (word.Length < 2) continue;
+                wordText.text = word;
+                if (style.CalcHeight(wordText, r.width) > style.CalcHeight(wordText, 20000f) + 1f) { split = true; break; }
+            }
+            style.wordWrap = wrap;
+            return split;
+        }
+
+        /// <summary>Buttons drawn with a word broken over two lines, "label (WxH)". Noted in the editor only: the CI stills
+        /// fail the build on any (B705).</summary>
+        public static readonly List<string> SplitWords = new List<string>();
+
+        static void NoteSplit(Rect r, string text, GUIStyle style)
+        {
+            if (Application.isPlaying || string.IsNullOrEmpty(text) || SplitWords.Count >= 200 || !SplitsWord(r, text, style)) return;
+            string note = $"\"{text}\" ({r.width:F0}x{r.height:F0})";
+            if (!SplitWords.Contains(note)) SplitWords.Add(note);
         }
 
         static readonly GUIContent wordText = new GUIContent();
@@ -438,6 +489,7 @@ namespace Ranch
 
         public static bool Button(Rect r, string text, GUIStyle style)
         {
+            SeeRow(r);
             if (PcPlay.PcInput.Fired(r, text)) return true;     // its key or gamepad button, on a PC (B1701)
             if (WatchLabel != null && text == WatchLabel)
             {
@@ -454,6 +506,7 @@ namespace Ranch
             HorseChapter.UiLook.GameSkin.Dress(style);         // every button in leather and Signika (B702)
             HorseChapter.UiLook.GameSkin.Fit(style, r.height); // its rounded ends sized to its own height (B1448)
             FitButton(r, text, style);
+            NoteSplit(r, text, style);
             HorseChapter.UiLook.HudSpace.Button(r, text);
             Finger(out EventType type, out Vector2 at);
             bool hit = GUI.Button(r, text, style);
@@ -469,12 +522,17 @@ namespace Ranch
         {
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
+            bool wrap = style.wordWrap;
             style.fontSize = ButtonFont;
+            style.wordWrap = true;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
+            FitButton(r, text, style);
+            NoteSplit(r, text, style);
             HorseChapter.UiLook.HudSpace.Button(r, text);
             bool hit = GUI.RepeatButton(r, text, style) | FingerOn(r);
             style.fontSize = was;
+            style.wordWrap = wrap;
             PcPlay.PcInput.Seen(r, text, true);
             return hit || PcPlay.PcInput.Held(text);
         }
@@ -519,9 +577,13 @@ namespace Ranch
             Finger(out EventType type, out Vector2 at);
             if (content == null || string.IsNullOrEmpty(content.text)) { bool h0 = GUI.Button(r, content, style); PcPlay.PcInput.Seen(r, null, false); return h0 | Tapped(r, type, at, h0); }
             int was = style.fontSize;
+            bool wrap = style.wordWrap;
             style.fontSize = ButtonFont;
+            style.wordWrap = true;
+            if (content.image == null) { FitButton(r, content.text, style); NoteSplit(r, content.text, style); }
             bool hit = GUI.Button(r, content, style);
             style.fontSize = was;
+            style.wordWrap = wrap;
             PcPlay.PcInput.Seen(r, content.text, false);
             return hit | Tapped(r, type, at, hit);
         }
@@ -646,31 +708,218 @@ namespace Ranch
         /// <summary>Where Jump (and the stall buttons that take its place) sits while riding: action slot 2.</summary>
         public static Rect JumpSlot => ActionSlot(2);
 
+        /// <summary>The place of row i of the open three-dot list. The rows that are showing close up into an even grid with
+        /// no holes (user, Dec 27, 2026: "Buttons need better aligned", B1818): a row that is not drawn, such as Pack supplies
+        /// away from the ranch, leaves no empty place. Which rows show is learned as they are drawn, so a row that has just
+        /// appeared gets its place one frame later; until then, and while it is not there, its place is off the screen.</summary>
         public static Rect MenuSlot(int i)
         {
-            // Upright phone (user, Dec 23: the open list covered about half the screen): a compact grid of
-            // smaller buttons, two across and read left to right, kept in the top quarter of the screen.
-            if (GameScreen.height > GameScreen.width * 1.2f)
+            if (Application.isPlaying && menuFrame != Time.frameCount)
             {
-                float ph = Mathf.Max(38f, H * 0.82f), gap = ph * 0.14f;
+                if (drawnFrame < Time.frameCount - 1) System.Array.Clear(rowDrawn, 0, MostRows);     // the list was closed
+                menuFrame = Time.frameCount;
+                NextMenuRows();
+            }
+            i = Mathf.Clamp(i, 0, MostRows - 1);
+            Rect r = rowPlace[i] >= 0 ? MenuPlace(rowGroup[i], rowPlace[i], groupCount) : new Rect(new Vector2(-9000f - 3000f * i, -9000f), MenuRowSize);
+            rowAt[i] = r;
+            rowsAsked = true;
+            return r;
+        }
+
+        const int MostRows = 32;
+        static readonly bool[] rowDrawn = new bool[MostRows];
+        static readonly int[] rowPlace = NoPlaces();          // place within its group, -1 while it is not shown
+        static readonly int[] rowGroup = new int[MostRows];
+
+        /// <summary>The list's groups (user, Dec 28, 2026: "Buttons on ellipses menu should be more logically organized by
+        /// purpose", B1838): what each is for, and its rows in the order they are shown. A row is the number its own script
+        /// gives to MenuSlot. A new row joins the group it belongs to; one that is in none goes last, under Settings.</summary>
+        static readonly (string name, int[] rows)[] MenuGroups =
+        {
+            ("Go and do", new[] { 0, 1, 11, 10 }),                   // Map, Tasks, Jobs, Theater
+            ("Your horses", new[] { 2, 5, 9, 7, 6, 13, 14 }),        // Horses, Horse, Pack supplies or Feed and water, Training, Stable all, Turn out all, Send home
+            ("Pets and ranch", new[] { 8, 15, 16 }),                 // Pets, Mow, Let (a stablehand) go
+            ("Settings", new[] { 3, 4, 12 }),                        // Look or Settings, Style, Memory
+        };
+        static readonly int[] groupCount = new int[MenuGroups.Length];
+        static readonly Rect[] rowAt = new Rect[MostRows];
+        static int rowCount, menuFrame = -1, drawnFrame = -10;
+        static bool rowsAsked;
+
+        static int[] NoPlaces() { var a = new int[MostRows]; for (int i = 0; i < MostRows; i++) a[i] = -1; return a; }
+
+        /// <summary>Gives every row drawn since the last call its place. Once a frame in the game; the CI stills, which have
+        /// no frames, call it between their passes.</summary>
+        public static void NextMenuRows()
+        {
+            rowCount = 0;
+            System.Array.Clear(groupCount, 0, groupCount.Length);
+            for (int i = 0; i < MostRows; i++) rowPlace[i] = -1;
+            for (int g = 0; g < MenuGroups.Length; g++)
+                foreach (int i in MenuGroups[g].rows) Seat(i, g);
+            for (int i = 0; i < MostRows; i++)
+            {
+                if (rowPlace[i] < 0) Seat(i, MenuGroups.Length - 1);
+                rowDrawn[i] = false;
+                rowAt[i] = default;
+            }
+            rowsAsked = false;
+        }
+
+        static void Seat(int row, int group)
+        {
+            if (!rowDrawn[row]) return;
+            rowGroup[row] = group;
+            rowPlace[row] = groupCount[group]++;
+            rowCount++;
+        }
+
+        // A button drawn at a row's place: that row is showing.
+        static void SeeRow(Rect r)
+        {
+            if (!rowsAsked) return;
+            for (int i = 0; i < MostRows; i++)
+                if (rowAt[i].width > 0f && rowAt[i] == r) { rowDrawn[i] = true; drawnFrame = Time.frameCount; return; }
+        }
+
+        /// <summary>For the CI: how many rows are placed now, and whether every row drawn has its place on the screen.</summary>
+        public static bool MenuRowsPlaced(out int count)
+        {
+            count = rowCount;
+            for (int i = 0; i < MostRows; i++) if (rowDrawn[i] != rowPlace[i] >= 0) return false;
+            return true;
+        }
+
+        /// <summary>The size of one button of the list.</summary>
+        public static Vector2 MenuRowSize { get { MenuGrid(out Rect r, out _, out _, out _, out _); return r.size; } }
+
+        // The size of a button and where the list starts, its gap (the same both ways), the height of a group's heading, and
+        // the lowest the list may reach. Upright, the groups stand under each other; sideways, side by side.
+        static void MenuGrid(out Rect first, out float gap, out float head, out float bottom, out bool upright)
+        {
+            // Upright phone (user, Dec 23: the open list covered about half the screen): a compact grid of
+            // smaller buttons, two across and read left to right, kept in the top part of the screen.
+            upright = GameScreen.height > GameScreen.width * 1.2f;
+            if (upright)
+            {
+                float ph = Mathf.Max(38f, H * 0.82f);
+                gap = ph * 0.14f;
+                head = ph * 0.46f;
                 float pw = Mathf.Min(ph * 3.0f, (GameScreen.safeArea.width - ph * 0.8f - gap) * 0.5f);
-                int c = i % 2, r = i / 2;
-                float right = GameScreen.safeArea.xMax - ph * 0.4f;
                 // The grid starts under the coins and the time, which keep their place (B451), so it never hides them.
                 float top = Mathf.Max(TopInset + H * 1.15f, ClockRect.yMax + gap);
-                return new Rect(right - (2 - c) * pw - (1 - c) * gap, top + r * (ph + gap), pw, ph);
+                first = new Rect(GameScreen.safeArea.xMax - ph * 0.4f - 2f * pw - gap, top, pw, ph);
+                bottom = GameScreen.height - BottomInset;
+                return;
             }
             // A compact list (B709): rows a little shorter and narrower than the top-row buttons.
-            float h = H * 0.82f, w = H * 2.7f, first = TopInset + H * 1.12f, step = h * 1.12f;
-            // Rows that would run off the bottom of a short screen go on in a second column to the left.
+            float h = H * 0.82f, w = H * 2.7f;
+            gap = h * 0.12f;
+            head = h * 0.46f;
             // The list stops above the riding buttons (bottom right), so an open list never covers them on a
             // short, sideways screen (B707).
             // ...and above Dressage too, which rides in the row over Jump (B1234: the open list covered it).
-            float bottom = Mathf.Min(GameScreen.height - BottomInset, ActionSlot(4).y - h * 0.2f);
-            int fit = Mathf.Max(1, Mathf.FloorToInt((bottom - first - h) / step) + 1);
-            int col = i / fit, row = i % fit;
-            return new Rect(GameScreen.safeArea.xMax - w - H * 0.5f - col * (w + h * 0.2f), first + step * row, w, h);
+            bottom = Mathf.Min(GameScreen.height - BottomInset, ActionSlot(4).y - h * 0.2f);
+            first = new Rect(GameScreen.safeArea.xMax - H * 0.5f - w, TopInset + H * 1.08f, w, h);
         }
+
+        // Where a group's block starts (its heading's corner), and how many buttons it has side by side.
+        static Rect MenuBlock(int group, int[] counts, out int cols)
+        {
+            MenuGrid(out Rect one, out float gap, out float head, out float bottom, out bool upright);
+            if (upright)
+            {
+                cols = 2;
+                float y = one.y;
+                for (int g = 0; g < group; g++)
+                    if (counts[g] > 0) y += head + (counts[g] + 1) / 2 * (one.height + gap) + gap;
+                return new Rect(one.x, y, 2f * one.width + gap, head);
+            }
+            // Sideways: each group is as many columns as it needs to stay above the riding buttons, the last group at the
+            // right edge, with a wider gap between the groups.
+            int fit = Mathf.Max(1, Mathf.FloorToInt((bottom - one.y - head - one.height) / (one.height + gap)) + 1);
+            float right = one.xMax;
+            cols = 1;
+            for (int g = counts.Length - 1; g >= group; g--)
+            {
+                if (counts[g] == 0 && g != group) continue;
+                cols = Mathf.Max(1, (counts[g] + fit - 1) / fit);
+                float wide = cols * one.width + (cols - 1) * gap;
+                if (g == group) return new Rect(right - wide, one.y, wide, head);
+                right -= wide + gap * 2.5f;
+            }
+            return new Rect(right, one.y, one.width, head);
+        }
+
+        /// <summary>Place k of a group, when each group shows counts[g] buttons: left to right, row by row. The buttons of a
+        /// last row that is not full are wider, so both edges of the group stay straight.</summary>
+        public static Rect MenuPlace(int group, int k, int[] counts)
+        {
+            MenuGrid(out Rect one, out float gap, out _, out _, out _);
+            Rect block = MenuBlock(group, counts, out int cols);
+            int row = k / cols, col = k % cols, inRow = Mathf.Min(cols, counts[group] - row * cols);
+            float w = (block.width - (inRow - 1) * gap) / inRow;
+            return new Rect(block.x + col * (w + gap), block.yMax + row * (one.height + gap), w, one.height);
+        }
+
+        static GUIStyle headStyle;
+
+        /// <summary>The groups' headings over the open list. No box, like a notice: a box would read as a button (B1785).</summary>
+        public static void MenuHeadings()
+        {
+            if (Covered || Event.current.type != EventType.Repaint) return;
+            if (headStyle == null) headStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerLeft, fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Overflow, padding = new RectOffset(0, 0, 0, 0) };
+            for (int g = 0; g < MenuGroups.Length; g++)
+            {
+                if (groupCount[g] == 0) continue;
+                Rect r = MenuBlock(g, groupCount, out _);
+                if (HorseChapter.UiLook.HudSpace.Hidden(r)) continue;
+                HorseChapter.UiLook.HudSpace.Reserve(r, "list heading");
+                headStyle.fontSize = Mathf.Max(11, Mathf.RoundToInt(r.height * 0.72f));
+                fitText.text = MenuGroups[g].name;
+                float wide = headStyle.CalcSize(fitText).x;
+                if (wide > r.width - 4f) headStyle.fontSize = Mathf.FloorToInt(headStyle.fontSize * (r.width - 4f) / wide);
+                InkWords(new Rect(r.x + 2f, r.y, r.width - 2f, r.height), MenuGroups[g].name, headStyle, HorseChapter.UiLook.NoticeInk.Dark(r, MenuGroups[g].name));
+            }
+        }
+
+        /// <summary>For the CI: lists of many sizes at this screen size; what is wrong with the first bad one, or null.</summary>
+        public static string MenuGridTest()
+        {
+            var lists = new[]
+            {
+                new[] { 1, 0, 0, 0 }, new[] { 2, 2, 0, 2 }, new[] { 4, 4, 0, 3 }, new[] { 4, 4, 1, 3 }, new[] { 4, 6, 1, 3 },
+                new[] { 4, 6, 2, 3 }, new[] { 4, 7, 2, 3 }, new[] { 4, 7, 3, 3 }, new[] { 3, 5, 2, 2 }, new[] { 0, 3, 0, 1 },
+            };
+            foreach (var counts in lists)
+            {
+                string name = string.Join("+", counts) + " buttons";
+                var all = new List<Rect>();
+                for (int g = 0; g < counts.Length; g++)
+                {
+                    if (counts[g] == 0) continue;
+                    Rect head = MenuBlock(g, counts, out int cols);
+                    all.Add(head);
+                    if (head.x < GameScreen.safeArea.x) return $"{name}: group {g + 1} runs off the left edge";
+                    for (int k = 0; k < counts[g]; k++)
+                    {
+                        Rect r = MenuPlace(g, k, counts);
+                        bool starts = k % cols == 0, ends = k % cols == cols - 1 || k == counts[g] - 1;
+                        if (starts && Mathf.Abs(r.x - head.x) > 0.5f || ends && Mathf.Abs(r.xMax - head.xMax) > 0.5f) return $"{name}: button {k + 1} of group {g + 1} leaves the group's edge ragged";
+                        all.Add(r);
+                    }
+                }
+                for (int i = 0; i < all.Count; i++)
+                {
+                    if (all[i].yMax > GameScreen.height - BottomInset || all[i].Overlaps(MenuRect())) return $"{name}: a button is off the screen or on the three-dot button";
+                    for (int j = i + 1; j < all.Count; j++) if (Overlap(all[i], all[j])) return $"{name}: two pieces of the list overlap";
+                }
+            }
+            return null;
+        }
+
+        static bool Overlap(Rect a, Rect b) => Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.x, b.x) > 0.5f && Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.y, b.y) > 0.5f;
 
         /// <summary>True when the point is on the open list (any row), so a touch there does not move the player.</summary>
         public static bool OverMenu(Vector2 gui, int rows)

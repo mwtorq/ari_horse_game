@@ -101,6 +101,9 @@ namespace HorseChapter.UiLook.EditorTools
             string stackBad = HudSpace.StackTest();
             Debug.Log($"[HUD] notices rule: {stackBad ?? "two notices for one spot stack"}");
             if (stackBad != null) throw new HudOverflowException("notices rule: " + stackBad);
+            string listBad = HudSpace.ListTest();
+            Debug.Log($"[HUD] notices and lists rule: {listBad ?? "a notice keeps off a list's rows"}");
+            if (listBad != null) throw new HudOverflowException("notices and lists rule: " + listBad);
             string panelBad = HudSpace.PanelTest();
             Debug.Log($"[HUD] open-panel rule: {(panelBad ?? "a panel hides the other buttons and boxes, and keeps its own")}; hidden in the stills: {HudSpace.HiddenCount}");
             if (panelBad != null) throw new HudOverflowException("open-panel rule: " + panelBad);
@@ -125,6 +128,11 @@ namespace HorseChapter.UiLook.EditorTools
             {
                 foreach (var o in TooMuch) Debug.LogError("[HUD] buttons take up too much of the screen: " + o);
                 throw new HudOverflowException(TooMuch.Count + " HUD layout(s) cover too much of the screen, first: " + TooMuch[0]);
+            }
+            if (Splits.Count > 0)
+            {
+                foreach (var o in Splits) Debug.LogError("[HUD] split word or ragged list: " + o);
+                throw new HudOverflowException(Splits.Count + " button(s) split a word or leave a hole in the three-dot list, first: " + Splits[0]);
             }
             if (Overflows.Count > 0)
             {
@@ -307,12 +315,13 @@ namespace HorseChapter.UiLook.EditorTools
                 HudSpace.BeginStill();
                 HudSpace.Where = Path.GetFileNameWithoutExtension(path);
                 Ranch.RanchHud.Uncover();
+                Ranch.RanchHud.NextMenuRows(); Ranch.RanchHud.NextMenuRows();      // twice: nothing is left of the last still
                 int known = HudSpace.Overlaps.Count;
                 for (int p = 0; p < 3; p++)
                 {
                     layoutPass = p < 2;
                     Event.current = new Event { type = layoutPass ? EventType.Layout : EventType.Repaint, mousePosition = new Vector2(-100, -100) };
-                    if (p > 0) { HudSpace.NextPass(); calls = 0; fails = 0; firstFail = ""; }
+                    if (p > 0) { HudSpace.NextPass(); Ranch.RanchHud.NextMenuRows(); if (!layoutPass) Ranch.RanchHud.SplitWords.Clear(); calls = 0; fails = 0; firstFail = ""; }
                     // Only buttons of the drawn pass count as drawn: the first layout pass does not know an open page yet, so it
                     // still lists the buttons that page hides (build 3565: the horse stats' Name and Hide, B1760).
                     if (!layoutPass) HudSpace.Labeled.Clear();
@@ -331,11 +340,19 @@ namespace HorseChapter.UiLook.EditorTools
                     if (demo && !noDemo) Demo(talk, cam);
                 }
                 layoutPass = false;
+                string at = Path.GetFileNameWithoutExtension(path);
+                foreach (var split in Ranch.RanchHud.SplitWords) Splits.Add(at + ": " + split);
+                // The three-dot list closes up with no holes (B1818): any number of buttons, and the ones just drawn.
+                bool placed = Ranch.RanchHud.MenuRowsPlaced(out int listed);
+                string grid = Ranch.RanchHud.MenuGridTest() ?? (placed ? null : "a button of the open list has no place");
+                if (grid != null) Splits.Add(at + ": three-dot list: " + grid);
+                else if (listed > 0) Debug.Log($"[HUD] {at}: three-dot list of {listed} buttons, no gaps");
                 if (demo && !noDemo && !talk) Sweep(Path.GetFileNameWithoutExtension(path));
                 TapTest((type, at, delta) =>
                 {
                     Event.current = new Event { type = type, mousePosition = at, delta = delta, button = 0, clickCount = 1 };
                     Ranch.RanchHud.TestPointer = at;
+                    Ranch.RanchHud.NextMenuRows();
                     if (type != EventType.Repaint && type != EventType.Layout) HudSpace.ForgetDrawn();      // the harder case: the page changed since it was drawn
                     var sent = Event.current;
                     foreach (var (mb, m) in Screens(type == EventType.Repaint))
@@ -367,6 +384,8 @@ namespace HorseChapter.UiLook.EditorTools
 
         /// <summary>Button labels that did not fit their button at some device size, "device: label".</summary>
         public static readonly List<string> Overflows = new List<string>();
+        /// <summary>Buttons drawn with a word broken over two lines (B705), and holes in the three-dot list (B1818).</summary>
+        public static readonly List<string> Splits = new List<string>();
         static List<string> menuLabels, actionLabels, otherLabels;
 
         // Button labels written in the game's code, drawn at this screen size on the button they belong to (B705:
@@ -395,7 +414,7 @@ namespace HorseChapter.UiLook.EditorTools
                 Debug.Log($"[HUD] label sweep: {menuLabels.Count} menu, {actionLabels.Count} riding and {otherLabels.Count} other button labels found in the code");
             }
             var style = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
-            Rect menu = Ranch.RanchHud.MenuSlot(0), action = Ranch.RanchHud.ActionSlot(0);
+            Rect menu = new Rect(Vector2.zero, Ranch.RanchHud.MenuRowSize), action = Ranch.RanchHud.ActionSlot(0);
             int before = Ranch.RanchHud.Overflowed.Count;
             foreach (var t in menuLabels) Ranch.RanchHud.Button(new Rect(-9000f, -9000f, menu.width, menu.height), t, style);
             foreach (var t in actionLabels) Ranch.RanchHud.Button(new Rect(-9000f, -9000f, action.width, action.height), t, style);
@@ -455,9 +474,13 @@ namespace HorseChapter.UiLook.EditorTools
                 Ranch.RanchHud.Shape(nr, Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(nr, where, textStyle);
-                var list = new[] { (0, "Map"), (2, "Horses"), (3, "Look: turn"), (4, "Style: new"), (5, "Horse"), (6, "Stable all") };
+                // The whole list as it is at the ranch, in its groups (B1838).
+                var list = new[] { (0, "Map"), (1, "Tasks 3/6"), (2, "Horses"), (3, "Look: turn"), (4, "Style: new"), (5, "Horse"), (6, "Stable all"), (7, "Training"),
+                    (8, "Pets"), (9, "Feed and water"), (10, "Theater"), (11, "Jobs"), (12, "Memory"), (13, "Turn out all") };
+                Ranch.RanchHud.MenuHeadings();
                 foreach (var (slot, name) in list) Ranch.RanchHud.Button(Put(Ranch.RanchHud.MenuSlot(slot)), name, style);
-                Cap(drawn, "riding HUD with the three-dot list open", 0.15f);
+                // The player opened the list, so it may reach the middle; only its share is held.
+                Cap(drawn, "riding HUD with the three-dot list open", 0.22f, false);
             }
         }
 
@@ -470,7 +493,7 @@ namespace HorseChapter.UiLook.EditorTools
         // (the center 30% each way, where the horse and the way ahead are) is always clear of them.
         static bool layoutPass;
 
-        static void Cap(List<Rect> rects, string what, float most)
+        static void Cap(List<Rect> rects, string what, float most, bool middleClear = true)
         {
             if (layoutPass) return;
             float w = GameScreen.width, h = GameScreen.height, area = 0f;
@@ -480,7 +503,7 @@ namespace HorseChapter.UiLook.EditorTools
             float share = area / Mathf.Max(1f, w * h);
             Debug.Log($"[HUD] {capDevice}: {what}: buttons cover {share:P0} of the screen (most {most:P0}), middle {(inMiddle ? "COVERED" : "clear")}");
             if (share > most) TooMuch.Add($"{capDevice}: {what} covers {share:P0} of the screen (most {most:P0})");
-            if (inMiddle) TooMuch.Add($"{capDevice}: {what} has a button in the middle of the screen");
+            if (inMiddle && middleClear) TooMuch.Add($"{capDevice}: {what} has a button in the middle of the screen");
         }
 
         // Menu (SaveMenu.MenuButtonRect) and Bag (Backpack.ButtonRect) at their own places, top left.

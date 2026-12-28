@@ -85,6 +85,7 @@ namespace Ranch
         {
             FindBones();
             horse = h;
+            cart = (h as RanchHorse)?.cart;
             ForgetReins();
             seat = h.seat;
             back = h.backBone;
@@ -132,7 +133,7 @@ namespace Ranch
         /// <summary>Starts the getting-on movement; call right after Sit. Skipped if the horse is already moving.</summary>
         public void ClimbOn()
         {
-            if (horse == null || horse.Speed > 0.5f) return;
+            if (horse == null || horse.Speed > 0.5f || cart != null) return;
             climbOff = false;
             climb = 0f;
             if (!hasStir) { try { FindStirrups(); } catch (System.Exception) { hasStir = false; } }
@@ -143,7 +144,7 @@ namespace Ranch
         /// <summary>Starts getting off; true if it plays (the caller then gets off once Climbing is false).</summary>
         public bool ClimbOff()
         {
-            if (horse == null || seat == null || horse.Speed > 0.5f || climb < 1f || climbOff) return false;
+            if (horse == null || seat == null || cart != null || horse.Speed > 0.5f || climb < 1f || climbOff) return false;
             climbOff = true;
             climb = 0f;
             return true;
@@ -242,6 +243,7 @@ namespace Ranch
             climb = 1f;
             climbOff = false;
             horse = null;
+            cart = null;
             ForgetReins();
             seat = null;
             transform.SetParent(null, true);
@@ -275,6 +277,7 @@ namespace Ranch
         {
             if (horse == null || seat == null) return;
             float dt = Mathf.Max(Time.deltaTime, 0.0001f);
+            if (cart != null) { DriveCart(dt); return; }
             if (Climbing) { Climb(Time.deltaTime); return; }
 
             // Seat rides the back: the same rise, fall and surge as the spine under the saddle.
@@ -383,6 +386,38 @@ namespace Ranch
             Hands();
         }
 
+        // ------------------------------------------------------------------ driving the cart (B1812)
+        Jobs.HorseCart cart;
+
+        /// <summary>For the build's stills, which run no frames: seated on the cart's bench with the reins.</summary>
+        public void PoseCartForStill() { if (cart != null) { FindBones(); DriveCart(10f); } }
+
+        /// <summary>On the cart's front bench: hips on the cushion, knees together and bent, feet on the foot rest, the back
+        /// upright and giving a little with the road, and the reins in both hands.</summary>
+        void DriveCart(float dt)
+        {
+            Transform c = cart.transform;
+            float s = c.localScale.y;
+            if (seat != null) seat.localPosition = seatRest;
+            transform.rotation = c.rotation;
+            if (pelvis == null) return;
+            transform.position += c.TransformPoint(cart.seat) + c.up * 0.075f - pelvis.position;       // the hip joints sit this far over the cushion
+            for (int k = 0; k < 2; k++)
+            {
+                Transform thigh = k == 0 ? thighL : thighR, calf = k == 0 ? calfL : calfR, foot = k == 0 ? footL : footR;
+                if (thigh == null || calf == null || foot == null) continue;
+                float side = k == 0 ? -1f : 1f;
+                Vector3 t = c.TransformPoint(cart.foot + Vector3.right * (0.13f * side / s)) + c.up * 0.075f;
+                Quaternion sole = foot.rotation;
+                CityLife.CityPlay.IK(thigh, calf, foot, t, c.up + c.forward * 0.5f + c.right * (0.08f * side));
+                foot.rotation = sole;
+            }
+            lean = Mathf.Lerp(lean, 3f + 3f * Mathf.InverseLerp(0f, 6f, horse.Speed), 1f - Mathf.Exp(-4f * dt));
+            if (spine != null) spine.rotation = Quaternion.AngleAxis(lean, c.right) * spine.rotation;
+            LookAhead(dt);
+            Hands();
+        }
+
         // ------------------------------------------------------------------ looking where she rides
         // A rider looks where she is going (B659): into a turn the head turns first and furthest, the shoulders a
         // little after it. Before, she stared straight between the horse's ears through every turn.
@@ -431,7 +466,7 @@ namespace Ranch
         {
             if (horse == null || pelvis == null) return;
             Transform h = horse.transform;
-            Vector3 mid = pelvis.position + h.forward * HandsAhead + h.up * HandsUp;
+            Vector3 mid = pelvis.position + h.forward * (cart != null ? 0.33f : HandsAhead) + h.up * (cart != null ? 0.17f : HandsUp);
             // Faster gaits: the hands come a little forward and lower with the rider's forward seat.
             float pace = Mathf.InverseLerp(horse.gaitSpeeds[1], horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
             mid += h.forward * (0.05f * pace) - h.up * (0.04f * pace);

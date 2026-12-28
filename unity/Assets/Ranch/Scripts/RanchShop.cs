@@ -5,14 +5,14 @@ namespace Ranch
 {
     /// <summary>
     /// Coins and level at the top of the screen, and buying at the town shops. The world map leaves a
-    /// "ShopDoor &lt;shop name&gt;" marker at each shop door, and a "LandmarkShop &lt;name&gt;" marker over each shop
+    /// "ShopDoor &lt;shop name&gt;" marker at each shop door (the button is there from the door to the counter), and a "LandmarkShop &lt;name&gt;" marker over each shop
     /// inside a landmark (Westgate Mall, B1568); on foot near one, a Shop button opens that shop's
     /// list. Shops with nothing built yet say so instead of selling placeholders.
     /// </summary>
     public class RanchShop : MonoBehaviour
     {
         class Item { public string id, name, what; public int price, pack, level; }
-        class Shop { public string name; public Vector3 at; public Item[] items; public Transform room; }    // room: a shop inside a landmark (B1568)
+        class Shop { public string name; public Vector3 at; public Item[] items; public Transform room, door; public World.ShopRoom inside; }    // room: a shop inside a landmark (B1568)
 
         static readonly Item Carrots = new Item { id = "treat", name = "Bunch of carrots", what = "3 treats for a horse", price = 12, pack = 3 };
         static readonly Item Treats = new Item { id = "treat", name = "Horse treats", what = "8 treats for a horse", price = 28, pack = 8 };
@@ -51,6 +51,9 @@ namespace Ranch
         static readonly Item FastGrow = new Item { id = "fastgrow", name = "Fast-grow elixir", what = "a planted bed grows a stage at once", price = 25, pack = 1 };
         static readonly Item BigGrow = new Item { id = "biggrow", name = "Bigger-plant elixir", what = "a planted bed grows big plants: twice the crop", price = 30, pack = 1, level = 3 };
         // Truck and two-horse trailer (Trailer.HorseRig, design point 15; backlog B313).
+        static readonly Item Cart = new Item { id = "cart", name = "Horse cart", what = "your horse pulls it: unlocks the horse cart driver job in the city (keeps)", price = 300, pack = 1, level = 1 };
+        static readonly Item Wing1 = new Item { id = RanchWing.First, name = "Barn wing", what = "four more box stalls with a covered walk, built onto the side of your barn: 10 stalls in all (keeps)", price = 1500, pack = 1, level = 5 };
+        static readonly Item Wing2 = new Item { id = RanchWing.Second, name = "Second barn wing", what = "another four box stalls, in a stable row behind your barn: 14 stalls in all (keeps)", price = 2000, pack = 1, level = 10 };
         static readonly Item Rig = new Item { id = "rig", name = "Pickup and two-horse trailer", what = "parks by your barn; load two horses and drive to any place you have found (keeps)", price = 950, pack = 1, level = 4 };
         static readonly Item Brush = new Item { id = "brush", name = "Soft body brush", what = "each brushing cleans twice as much (keeps)", price = 60, pack = 1 };
 
@@ -67,14 +70,14 @@ namespace Ranch
         float saidUntil;
         GUIStyle label, button, title;
 
-        void Start() { player = GetComponent<RanchPlayer>(); RanchWallet.Begin(); }
+        void Start() { player = GetComponent<RanchPlayer>(); RanchWallet.Begin(); OpenMenus.Track(this, () => tasksOpen || open != null); }
 
         static Item[] ItemsFor(string shop)
         {
             if (shop.Contains("Treat")) return new[] { Treats, Snack, SweetFeed, Electrolytes, MerTreats };
             if (shop.Contains("Garden")) return new[] { Carrots, CarrotSeeds, LettuceSeeds, WateringCan, Rake, Nutrients, FastGrow, BigGrow };
             if (shop.Contains("Tack")) return new[] { SaddleEnglish, SaddleWestern, BridleEnglish, BridleWestern, Martingale, Pads, Halter, Brush };
-            if (shop.Contains("Equipment")) return new[] { Boards, Nails, Paint, Mower, Scuba, AutoCare, Rig };
+            if (shop.Contains("Equipment")) return new[] { Boards, Nails, Paint, Mower, Scuba, AutoCare, Cart, Wing1, Wing2, Rig };
             return new Item[0];
         }
 
@@ -90,7 +93,7 @@ namespace Ranch
                 }
                 if (!t.name.StartsWith("ShopDoor ")) continue;
                 string n = t.name.Substring(9);
-                shops.Add(new Shop { name = n, at = t.position, items = ItemsFor(n) });
+                shops.Add(new Shop { name = n, at = t.position, items = ItemsFor(n), door = t, inside = t.GetComponent<World.ShopRoom>() });
             }
         }
 
@@ -101,7 +104,7 @@ namespace Ranch
             nearAt = Time.time + 0.3f;
             near = null;
             if (player != null && player.Riding) { open = null; return; }
-            float best = 8.5f * 8.5f;
+            float best = World.ShopRoom.AtDoor * World.ShopRoom.AtDoor;
             foreach (var s in shops)
             {
                 float d = (s.at - transform.position).sqrMagnitude;
@@ -114,6 +117,7 @@ namespace Ranch
                     near = s;
                     break;
                 }
+                if (s.door != null) d = World.ShopRoom.Away(s.door, s.inside, transform.position);
                 if (d < best) { best = d; near = s; }
             }
             if (open != null && open != near) open = null;
@@ -200,7 +204,7 @@ namespace Ranch
                 if (listStyle == null) listStyle = new GUIStyle(button);
                 var menuButton = listStyle;
                 menuButton.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
-                if (RanchHud.MenuOpen && Ranch.RanchHud.Button(TasksButtonRect(), $"Tasks {done}/{today.Length}", menuButton)) { tasksOpen = true; RanchHud.MenuOpen = false; }
+                if (RanchHud.MenuOpen && Ranch.RanchHud.Button(TasksButtonRect(), $"Tasks {done}/{today.Length}", menuButton)) { tasksOpen = true; OpenMenus.FromList(); }
                 GUI.color = Color.white;
                 if (tasksOpen)
                 {
@@ -254,7 +258,7 @@ namespace Ranch
                         line.y += u * 2.3f;
                     }
                     Ranch.RanchHud.EndScroll();
-                    if (Ranch.RanchHud.Button(new Rect(q.x + q.width * 0.35f, q.yMax - u * 2.6f, q.width * 0.3f, u * 2.2f), "Close", button)) tasksOpen = false;
+                    if (Ranch.RanchHud.Button(new Rect(q.x + q.width * 0.35f, q.yMax - u * 2.6f, q.width * 0.3f, u * 2.2f), "Close", button)) { tasksOpen = false; OpenMenus.BackToList(); }
                     return;
                 }
             }
@@ -286,7 +290,7 @@ namespace Ranch
             foreach (var it in open.items)
             {
                 if (it.id == "mertreat" && RanchStore.GetInt("mer_owned", 0) != 1) continue;
-                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba" || it.id == "can" || it.id == "autocare" || it.id == "rake" || it.id == "rig" || it.id.StartsWith("tack_")) && RanchWallet.Count(it.id) > 0;
+                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba" || it.id == "can" || it.id == "autocare" || it.id == "rake" || it.id == "rig" || it.id == "cart" || it.id == RanchWing.First || it.id == RanchWing.Second || it.id.StartsWith("tack_")) && RanchWallet.Count(it.id) > 0;
                 bool locked = it.level > 0 && RanchWallet.Level < it.level;
                 string have = it.id == "treat" || it.id == "mertreat" || it.id == "sweetfeed" || it.id == "electrolytes" || it.id == "nutrients" || it.id == "fastgrow" || it.id == "biggrow" ? $"   (you have {RanchWallet.Count(it.id)})" : "";
                 Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width * 0.62f, row), $"{it.name}: {it.what}{have}", label);
@@ -310,6 +314,7 @@ namespace Ranch
 
         void Buy(Item it)
         {
+            if (it.id == RanchWing.Second && RanchWallet.Count(RanchWing.First) == 0) { said = "Build the first barn wing before the second."; saidUntil = Time.time + 3f; return; }
             if (!RanchWallet.Spend(it.price)) { said = "Not enough coins."; saidUntil = Time.time + 3f; return; }
             if (it.id == "snack") RanchWallet.BoostUntil = Time.time + 180f;
             else RanchWallet.Add(it.id, it.pack);

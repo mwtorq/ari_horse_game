@@ -128,7 +128,6 @@ namespace Travelers
         // Delivery hand-in.
         Transform recipient;
         string recipientName = "";
-        string thanks = "";
         Transform thanksAt;
         float thanksUntil;
 
@@ -150,7 +149,7 @@ namespace Travelers
             if (instance == this) instance = null;
         }
 
-        void Start() { player = FindFirstObjectByType<RanchPlayer>(); }
+        void Start() { player = FindFirstObjectByType<RanchPlayer>(); OpenMenus.Track(this, () => Talking != null && panel != Panel.Main); }
 
         // ------------------------------------------------------------------ saved delivery
         class Delivery { public string to, role, what, from; public int coins, xp; }

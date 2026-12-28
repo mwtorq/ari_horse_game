@@ -174,6 +174,8 @@ namespace Theater
         float findAt, scanAt;
         bool nearManager, inside, hallShown = true, hallLit = true;
         public static GrandTheater Instance { get; private set; }
+        /// <summary>A page of the theater to read or choose from is up, not an act you are riding (for the clock, B1835).</summary>
+        public static bool MenuUp => Instance != null && (Instance.signUp || Instance.pageOpen || Instance.results);
         public static bool IsOpen => Instance != null && (Instance.signUp || Instance.pageOpen || Instance.running || Instance.results);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -278,8 +280,8 @@ namespace Theater
         List<RanchHorse> Mine()
         {
             mine.Clear();
-            foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (h != null && !h.wild && h.Tamed && h.Needs != null) mine.Add(h);
+            foreach (var h in Market.HorseList.Owned())           // not the ones you sold, and also the ones you caught (B1855)
+                if (!h.seaOnly) mine.Add(h);
             mine.Sort((a, b) => string.CompareOrdinal(a.Needs.displayName, b.Needs.displayName));
             return mine;
         }
@@ -1104,7 +1106,7 @@ namespace Theater
                 {
                     button.fontSize = Mathf.Max(12, RanchHud.FontBase / 38);
                     GUI.color = new Color(1f, 1f, 1f, 0.85f);
-                    if (RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Theater", button)) { pageOpen = true; RanchHud.MenuOpen = false; }
+                    if (RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Theater", button)) { pageOpen = true; OpenMenus.FromList(); }
                     GUI.color = Color.white;
                     button.fontSize = f;
                 }
@@ -1296,7 +1298,7 @@ namespace Theater
             Rect p = PanelRect(15.6f);
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.93f));
             var closeR = new Rect(p.xMax - u * 3.2f - pad, p.y + pad, u * 3.2f, u);
-            if (RanchHud.Button(closeR, "Close", button)) { pageOpen = false; return; }
+            if (RanchHud.Button(closeR, "Close", button)) { pageOpen = false; OpenMenus.BackToList(); return; }
             RanchHud.Label(new Rect(p.x + pad, p.y + pad, closeR.x - p.x - pad * 2f, u), "The Grand Theater", title);
             float y = p.y + pad + u * 1.4f;
             void Line(string s, float rows = 1f)

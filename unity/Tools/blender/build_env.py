@@ -161,11 +161,14 @@ for s in (-1, 1):
     m.box("barn_red", (s * (hw + DW) / 2, -hl + T / 2, DH / 2), (hw - DW, T, DH))   # front, beside the door
     side_wall("barn_red", s * (hw - T / 2), T, -hl, hl, 0.0, WALL, s > 0)                       # side walls
     side_wall("porch_wood", s * (hw - T - 0.015), 0.03, -hl + T, hl - T, 0.0, WALL, s > 0)      # raw board lining inside
-# the food room door: jambs and a header through the wall, and a sill between the two floors
-for dy in (-(FDW + 0.04), FDW + 0.04):
-    m.box("porch_wood", (hw - T / 2, FDY + dy, FL + FDH / 2), (T + 0.1, 0.08, FDH))
-m.box("porch_wood", (hw - T / 2, FDY, FL + FDH + 0.04), (T + 0.1, 2 * FDW + 0.16, 0.08))
-m.box("porch_wood", (hw - T / 2, FDY, FL - 0.03), (T + 0.2, 2 * FDW, 0.06))
+# the food room door: jambs and a header through the wall, and a sill between the two floors. They stand 2 cm into the
+# opening, and the sill 1 cm above the floor: flush with the wall's cut ends, the red wall flickered through the frame
+# (B1840).
+IN = 0.02
+for dy in (-(FDW + 0.04 - IN / 2), FDW + 0.04 - IN / 2):
+    m.box("porch_wood", (hw - T / 2, FDY + dy, FL + (FDH - IN) / 2), (T + 0.1, 0.08 + IN, FDH - IN))       # up to the header
+m.box("porch_wood", (hw - T / 2, FDY, FL + FDH + 0.04 - IN / 2), (T + 0.1, 2 * FDW + 0.16, 0.08 + IN))
+m.box("porch_wood", (hw - T / 2, FDY, FL - 0.025), (T + 0.26, 2 * FDW, 0.07))
 m.box("porch_wood", (0, hl - T - 0.015, WALL / 2), (W - 2 * T, 0.03, WALL))
 m.box("foundation", (0, 0, -0.15), (W + 0.12, L + 0.12, 0.7))
 m.beam("foundation", (0, -hl - 1.9, -0.06), (0, -hl + 0.05, FL - 0.045), 2 * DW, 0.09)   # ramp up to the floor
@@ -394,9 +397,11 @@ for dx in (-0.58, 0.58):
     m.box("porch_wood", (LDX + dx, LPY, 1.22), (0.08, 0.1, 2.44))                                      # door jambs
 # floor: concrete footing, plank deck on top
 m.box("foundation", ((lx0 + lx1) / 2, (ly0 + ly1) / 2, -0.2), (lx1 - lx0 + 0.06, ly1 - ly0 + 0.06, 0.6))
-for i, x in enumerate(range(int((lx1 - lx0 - 2 * LT) / 0.15))):
-    px = lx0 + 0.02 + 0.075 + i * 0.15
-    m.box("porch_wood", (px, (ly0 + ly1) / 2, LFL - 0.02), (0.142, ly1 - ly0 - 2 * LT, 0.04))
+px = lx0 + 0.02
+while px < lx1 - LT - 0.01:                     # all the way to the outer wall: a strip of gravel showed there (B1840)
+    pw = min(0.142, lx1 - LT - px)
+    m.box("porch_wood", (px + pw / 2, (ly0 + ly1) / 2, LFL - 0.02), (pw, ly1 - ly0 - 2 * LT, 0.04))
+    px += 0.15
 # board lining inside: outer wall, front and back, and the barn's own side wall
 LIN = 0.025
 for i in range(0, len(ys), 2):
@@ -670,7 +675,7 @@ def bough(a, b, lift, n=5):
     return [a.lerp(mid, t).lerp(mid.lerp(b, t), t) for t in [k / (n - 1) for k in range(n)]]
 
 
-def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, card, sides=8, lean=(0, 0), limbs=True):
+def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, card, sides=8, lean=(0, 0), limbs=True, core=0.6):
     """Broadleaf tree built the way one grows: a trunk and leader, limbs leaving the trunk at different heights
     and compass directions, and a flattened leaf mass (plus smaller side masses) at the end of each limb.
     The crown is wider low down and uneven in outline, with gaps between the boughs."""
@@ -730,7 +735,7 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
     # Rounder, fuller leaf masses (B447): each mass is nearly a ball, a little larger, and leafed almost all the
     # way under, so the crown reads as soft round clumps and the dark core no longer shows from below.
     puffs = [(c, r * 1.12) for c, r in puffs]
-    canopy(raw, r_, "leaf_cards", puffs, cards, card * 1.1, crown_c, flat_bottom=base - 0.4, core=0.6, squash=0.93,
+    canopy(raw, r_, "leaf_cards", puffs, cards, card * 1.1, crown_c, flat_bottom=base - 0.4, core=core, squash=0.93,
            open_under=0.86)
     export_raw(raw)
 
@@ -769,9 +774,13 @@ def make_tuft(name, seed, width, height, tiles, quads=3, bend=0.25):
 
 #          name        seed  height crownR crownH trunkR puffs cards card
 make_tree("TreeHero",   3,   12.0,  6.0,   9.0,   0.37,  16,  2800, 1.2, sides=10, lean=(0.8, -0.6))
-make_tree("TreeA",      11,  11.0,  5.4,   8.2,   0.48,  12,  1300, 1.5)
-make_tree("TreeB",      27,  12.5,  6.0,   9.6,   0.56,  13,  1400, 1.55, lean=(-0.6, 0.3))
-make_tree("TreeC",      42,  9.0,   4.8,   7.0,   0.40,  10,  1050, 1.45, lean=(0.4, -0.5))
+# The cores of these three are small (B1836): at 0.6 they showed through the leaves as solid dark blocks.
+make_tree("TreeA",      11,  11.0,  5.4,   8.2,   0.48,  12,  1300, 1.5, core=0.4)
+make_tree("TreeB",      27,  12.5,  6.0,   9.6,   0.56,  13,  1400, 1.55, lean=(-0.6, 0.3), core=0.4)
+make_tree("TreeC",      42,  9.0,   4.8,   7.0,   0.40,  10,  1050, 1.45, lean=(0.4, -0.5), core=0.4)
+# The tree in the iron grates of the town's and the city's sidewalks (B1836): a young street tree, pruned up to a clear
+# trunk and narrow enough to stay over the sidewalk. The bigger trees, shrunk, hung over the road from head height.
+make_tree("TreeStreet", 19,  6.4,   1.55,  3.7,   0.095, 8,   640,  0.62, lean=(0.05, -0.05), core=0.35)
 make_tree("TreeFarA",   51,  11.0,  5.6,   7.8,   0.36,  8,   260,  3.0, sides=5, limbs=False)
 make_tree("TreeFarB",   63,  9.5,   6.2,   6.4,   0.32,  8,   240,  3.1, sides=5, limbs=False)
 make_shrub("ShrubGreen", 5, 1.05, 1.25, "leaf_cards", 190)

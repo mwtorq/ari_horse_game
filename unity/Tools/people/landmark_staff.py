@@ -181,6 +181,7 @@ def main():
     for name in sorted(out):
         for x, y, z, face in out[name]:
             # Blender -> Unity local; Blender "faces -y" is Unity +z, so the local yaw is -face.
+            face = {"LM_Carousel": 0}.get(name, face)    # B1816: tickets are sold out of the booth's front door, not at its back wall
             staff.append({"m": name, "x": round(-x, 2), "y": round(z, 2), "z": round(-y, 2), "yaw": round(-face, 1)})
     json.dump({"note": "Clerks behind landmark counters, Unity local to the landmark model (Tools/people/landmark_staff.py).",
                "staff": staff}, open(OUT, "w"), indent=1)

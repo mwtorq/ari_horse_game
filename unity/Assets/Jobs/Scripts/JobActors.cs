@@ -37,7 +37,7 @@ namespace Jobs
 
         public void HideAll()
         {
-            foreach (var a in actors) if (a != null) { var ja = a.GetComponent<JobActor>(); if (ja != null) ja.Hide(); else a.SetActive(false); }
+            foreach (var a in actors) if (a != null) { var ja = a.GetComponent<JobActor>(); if (ja != null) { if (!ja.Leaving) ja.Hide(); } else a.SetActive(false); }
         }
     }
 }

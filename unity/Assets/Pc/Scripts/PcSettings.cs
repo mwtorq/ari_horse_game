@@ -86,9 +86,13 @@ namespace PcPlay
             if (keysPage) DrawKeys(view.width, bh * 0.85f); else DrawRows(view.width, row, bh);
             RanchHud.EndScroll();
             float bw = (w - pad * 4f) / 3f, by = p.yMax - pad - bh;
-            if (RanchHud.Button(new Rect(p.x + pad, by, bw, bh), keysPage ? "Settings" : "Keys", button)) { keysPage = !keysPage; scroll = Vector2.zero; }
+            if (!keysPage && RanchHud.Button(new Rect(p.x + pad, by, bw, bh), "Keys", button)) { keysPage = true; scroll = Vector2.zero; }
             if (RanchHud.Button(new Rect(p.x + pad * 2f + bw, by, bw, bh), "Quit game", button)) Quit();
-            if (RanchHud.Button(new Rect(p.x + pad * 3f + bw * 2f, by, bw, bh), "Close", button)) { open = false; PlayerPrefs.Save(); }
+            if (RanchHud.Button(new Rect(p.x + pad * 3f + bw * 2f, by, bw, bh), "Close", button))
+            {
+                if (keysPage) { keysPage = false; scroll = Vector2.zero; }       // back to the settings (B1834)
+                else { open = false; PlayerPrefs.Save(); OpenMenus.BackToList(); }
+            }
         }
 
         void DrawKeys(float w, float row)

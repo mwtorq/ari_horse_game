@@ -53,7 +53,46 @@ namespace Pets
         }
 
         /// <summary>Close enough to play with or feed, and free to.</summary>
-        public bool Reaches(PetInfo info) => !Busy && Body(info, out _) != null;
+        public bool Reaches(PetInfo info) => Busy ? eating && pet.info == info && more.Count < 3 : Body(info, out _) != null;
+
+        // Food and treats can be given again at once (user, Dec 28, 2026: "when giving food/treats to pets, need to scroll back and
+        // forth to get food/treats to allow re-feeding/re-treating", B1849): what you give while it eats comes next, and the two
+        // buttons stay on the screen beside your pet for a while. A treat's id, or null for a meal.
+        readonly Queue<string> more = new Queue<string>();
+        bool eating;
+        PetInfo last;
+        string lastTreat;
+        float quickUntil;
+        const float QuickSeconds = 20f;
+
+        bool Give(PetInfo info, string treat)
+        {
+            if (Busy)
+            {
+                if (!Reaches(info)) return false;
+                more.Enqueue(treat);
+            }
+            else
+            {
+                if (!Begin(info, () => Eats(treat))) return false;
+                eating = Busy;              // over already when there was nothing to eat
+            }
+            if (treat != null) { PetGoods.Add(treat, -1); lastTreat = treat; }
+            last = info;
+            quickUntil = Time.time + QuickSeconds;
+            return true;
+        }
+
+        IEnumerator Eats(string treat)
+        {
+            yield return treat == null ? Meal() : Nibble(treat);
+            while (more.Count > 0)
+            {
+                foreach (Transform old in things) Destroy(old.gameObject);        // the bowl it has emptied
+                string next = more.Dequeue();
+                yield return next == null ? Meal() : Nibble(next);
+            }
+        }
 
         bool Begin(PetInfo info, Func<IEnumerator> what)
         {
@@ -77,6 +116,9 @@ namespace Pets
         void Stop()
         {
             StopAllCoroutines();
+            while (more.Count > 0) { string back = more.Dequeue(); if (back != null) PetGoods.Add(back, 1); }        // not eaten: back in the bag
+            if (eating) quickUntil = Time.time + QuickSeconds;
+            eating = false;
             if (things != null) Destroy(things.gameObject);
             things = null;
             if (pet != null)
@@ -88,12 +130,48 @@ namespace Pets
             pet = null; ground = null;
         }
 
-        void OnDisable() { Stop(); }
+        void OnEnable() { RanchPlayer.ExtraOver += Over; }
+        void OnDisable() { RanchPlayer.ExtraOver -= Over; Stop(); }
 
         void Update()
         {
             if (things == null) return;
             if (pet == null || !pet.gameObject.activeInHierarchy || player.Riding || !player.enabled || Flat(pet.transform.position - You) > Near * 1.6f) Stop();
+        }
+
+        // ------------------------------------------------------------------ again
+
+        GUIStyle button;
+
+        bool Quick => last != null && Time.time < quickUntil && !PetPages.IsOpen && !RanchHud.MenuOpen && !World.WorldPanels.AnyOpen && PetBook.Mine.Contains(last) && (eating || Reaches(last));
+
+        /// <summary>Above the buttons a pet at home has (PetHome).</summary>
+        static Rect QuickRect(int i)
+        {
+            float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f), w = Mathf.Min(h * 3.6f, GameScreen.width * 0.42f);
+            return new Rect(GameScreen.safeArea.x + h * 0.4f + i * w * 0.52f, GameScreen.height * 0.44f + h * 0.2f, w * 0.48f, h * 0.8f);
+        }
+
+        bool Over(Vector2 gui) => Quick && (QuickRect(0).Contains(gui) || QuickRect(1).Contains(gui));
+
+        void OnGUI()
+        {
+            if (!Quick || RanchHud.Covered) return;
+            if (button == null) button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
+            button.fontSize = Mathf.Max(13, RanchHud.FontBase / 32);
+            // The same treat again, or another when that one is used up.
+            if (lastTreat == null || PetGoods.Have(lastTreat) <= 0)
+            {
+                var treats = PetGoods.Yours(PetGoods.Shelf.Treat, last.Cat);
+                lastTreat = treats.Count > 0 ? treats[0].id : null;
+            }
+            int meals = PetGoods.Have(PetGoods.FoodFor(last)), left = lastTreat != null ? PetGoods.Have(lastTreat) : 0;
+            bool was = GUI.enabled, free = was && Reaches(last);
+            GUI.enabled = free && meals > 0;
+            if (RanchHud.Button(QuickRect(0), $"Feed ({meals})", button)) Feed(last);
+            GUI.enabled = free && left > 0;
+            if (RanchHud.Button(QuickRect(1), $"Treat ({left})", button)) Treat(last, lastTreat);
+            GUI.enabled = was;
         }
 
         // ------------------------------------------------------------------ places
@@ -265,8 +343,8 @@ namespace Pets
             }
             pet.Face(You);
             pet.Take(Info.Cat ? "Sit" : "Happy");
-            Say(Info.Cat ? $"{Info.name} would like to do that again. Later." : $"{Info.name} had a great time!", 3.5f);
-            PetBook.Closer(Info, PetBook.Fun.Game);
+            string bond = PetBook.Closer(Info, PetBook.Fun.Game);
+            Say((Info.Cat ? $"{Info.name} would like to do that again." : $"{Info.name} had a great time!") + bond, 4f);
             yield return new WaitForSeconds(1.6f);
         }
 
@@ -474,14 +552,22 @@ namespace Pets
         // ------------------------------------------------------------------ food and treats
 
         /// <summary>You fill its bowl, and it comes and eats.</summary>
-        public bool Feed(PetInfo info) => Begin(info, Meal);
+        public bool Feed(PetInfo info) => PetGoods.Have(PetGoods.FoodFor(info)) > 0 && Give(info, null);
 
         IEnumerator Meal()
         {
             var own = PetGoods.Bowls;
+            bool hungry = PetBook.Hungry(Info);
             int days = PetBook.Feed(Info, own != null ? own.holds : 1);
-            if (days <= 0) yield break;
-            Say(days == 1 ? $"You fill the bowl. {Info.name} has food for today." : $"You fill the bowl: that's food for {days} days.", 4f);
+            if (days <= 0)
+            {
+                // The bowl was full: a second helping, a little closer to you.
+                string food = PetGoods.FoodFor(Info);
+                if (PetGoods.Have(food) <= 0) yield break;
+                PetGoods.Add(food, -1);
+                Say($"A second helping for {Info.name}!" + PetBook.Closer(Info, PetBook.Fun.Extra), 4f);
+            }
+            else Say((days == 1 ? $"You fill the bowl. {Info.name} has food for today." : $"You fill the bowl: that's food for {days} days.") + (hungry ? $" Bond up to {PetBook.Percent(Info)}%." : ""), 4f);
             if (!ground.Bowl(pet, out var bowl, out var stand))
             {
                 // Out and about you set the center's little bowl down in front of it.
@@ -502,9 +588,7 @@ namespace Pets
         /// <summary>A treat from your hand.</summary>
         public bool Treat(PetInfo info, string treat)
         {
-            if (PetGoods.Have(treat) <= 0 || !Begin(info, () => Nibble(treat))) return false;
-            PetGoods.Add(treat, -1);
-            return true;
+            return PetGoods.Have(treat) > 0 && Give(info, treat);
         }
 
         IEnumerator Nibble(string treat)
@@ -514,7 +598,7 @@ namespace Pets
             yield return Pose("Sit", 1.3f);
             Say(best ? $"{Info.name}'s favorite! It is gone in one bite." : $"Crunch, crunch. {Info.name} looks for more.", 3.5f);
             yield return Pose("Eat", 1.6f);
-            PetBook.Closer(Info, best ? PetBook.Fun.Favorite : PetBook.Fun.Treat);
+            Say((best ? "One very happy pet." : "All gone.") + PetBook.Closer(Info, best ? PetBook.Fun.Favorite : PetBook.Fun.Treat), 3.5f);
             yield return Pose(Info.Cat ? "Sit" : "Happy", 1.4f);
             if (Info.Cat) GameSound.GameSounds.Play("Pets/purr", pet.transform.position, 0.7f, 8f);
         }
@@ -534,7 +618,7 @@ namespace Pets
                 yield return Trick(trick);
                 yield return new WaitForSeconds(0.3f);
             }
-            PetBook.Closer(Info, PetBook.Fun.Pat);
+            Say($"Good {(Info.Cat ? "cat" : Info.male ? "boy" : "girl")}, {Info.name}!" + PetBook.Closer(Info, PetBook.Fun.Pat), 3.5f);
             pet.Face(You);
             yield return Pose(Info.Cat ? "Sit" : "Happy", 1.2f);
         }

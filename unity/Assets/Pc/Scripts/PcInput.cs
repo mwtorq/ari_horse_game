@@ -77,7 +77,8 @@ namespace PcPlay
         }
 
         /// <summary>RanchHud asks for a hold-down button: is its key held?</summary>
-        public static bool Held(string label) => holding.Count > 0 && label != null && holding.ContainsKey(label) && GUI.enabled;
+        public static bool Held(string label) => holding.Count > 0 && label != null && GUI.enabled
+            && (holding.ContainsKey(label) || label == "Down" && holding.ContainsKey("Dive"));      // Dive turns into Down as you go under
 
         /// <summary>RanchHud tells of every button it has drawn; the button's key cap is drawn on it here.</summary>
         public static void Seen(Rect r, string label, bool hold)

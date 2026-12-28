@@ -25,7 +25,8 @@ namespace Creator
         string playerName = "", horseName = "", farmName = "";
 
         PlayerLook look;
-        Camera camera, mainCam;      // the creator's own camera; the game camera is off while it shows
+        Camera ownCam;               // the creator's own camera; the game camera is off while it shows
+        Camera mainCam;
         bool mainWas;
         CreatorStage stageSet;
         float orbitYaw, orbitPitch = 8f;
@@ -62,17 +63,17 @@ namespace Creator
             mainCam = viewT != null ? viewT.GetComponent<Camera>() : null;
             var go = new GameObject("CreatorCamera");
             go.transform.SetParent(transform, false);
-            camera = go.AddComponent<Camera>();
+            ownCam = go.AddComponent<Camera>();
             if (mainCam != null)
             {
-                camera.CopyFrom(mainCam);
-                camera.depth = mainCam.depth + 5f;
+                ownCam.CopyFrom(mainCam);
+                ownCam.depth = mainCam.depth + 5f;
                 mainWas = mainCam.enabled;
                 mainCam.enabled = false;
             }
-            camera.nearClipPlane = 0.05f;
-            camera.rect = new Rect(0f, 0f, 1f, 1f);
-            camera.targetTexture = null;
+            ownCam.nearClipPlane = 0.05f;
+            ownCam.rect = new Rect(0f, 0f, 1f, 1f);
+            ownCam.targetTexture = null;
             stageSet = new CreatorStage(look);
             Saves.Breadcrumb.Mark("creator: page You");
             StageFigure();
@@ -120,8 +121,8 @@ namespace Creator
 
         void LateUpdate()
         {
-            if (camera == null || stageSet == null) return;
-            stageSet.Aim(camera, step == Step.Horse, orbitYaw, orbitPitch, FreeView());
+            if (ownCam == null || stageSet == null) return;
+            stageSet.Aim(ownCam, step == Step.Horse, orbitYaw, orbitPitch, FreeView());
         }
 
         /// <summary>The safe area, from the top left.</summary>
