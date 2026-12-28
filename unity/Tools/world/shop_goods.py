@@ -1325,6 +1325,21 @@ def row_face(a, u, L):
     return math.atan2(n.x, -n.y), n
 
 
+SIGN_WALL = None      # dress() sets it: (back wall y, floor z) of the shop being dressed
+
+
+def sign_room(p, u, z):
+    """B1829: how tall goods may stand here. In front of the trade board, the calendar and the clock on the back wall
+    only low things go on the top shelf, so the lettering reads from the counter."""
+    if SIGN_WALL is None or z < SIGN_WALL[1] + 1.8 or SIGN_WALL[0] - p.y > 0.8:
+        return 9.0
+    half = 1.6 if LAYOUT.get("back") != "split" else 2.0
+    return 9.0 if min(p.x, p.x + u.x * 0.45) > half or max(p.x, p.x + u.x * 0.45) < -half else SIGN_CLEAR
+
+
+SIGN_CLEAR = 0.17     # from the top shelf to just under the trade board
+
+
 def fill_rows(g, rows, picks, hmax_of, skip_mid=True):
     """Walk every shelf row; picks are callables f(g, p, rz, n, hmax) -> width used (0 = nothing placed)."""
     for a, u, L, z in rows:
@@ -1337,7 +1352,7 @@ def fill_rows(g, rows, picks, hmax_of, skip_mid=True):
                 continue
             p = a + u * t
             f = picks[g.rnd.randrange(len(picks))]
-            w = f(g, Vector((p.x, p.y, z)), rz, n, hmax, u)
+            w = f(g, Vector((p.x, p.y, z)), rz, n, min(hmax, sign_room(p, u, z)), u)
             t += max(0.12, w) + g.rnd.uniform(0.02, 0.07)
 
 
@@ -1501,6 +1516,8 @@ def grocery_boxes(n=4):
 
 def carrots():
     def f(g, p, rz, n_, hmax, u):
+        if hmax < 0.3:
+            return 0
         q = p + u * 0.2
         g.box((q.x, q.y, q.z + 0.04), (0.4, 0.3, 0.08), rz, "rack_wood")
         for k in range(3):
@@ -1759,15 +1776,20 @@ def pegboard(g, x, y0, y1, z0, z1, face, items):
 def dress(lib, theme_name, rows, hw, hd, seed, cols, FLOOR, WT, CEIL):
     """Build the goods object for one shop. rows: back wall shelf rows (and the side rows when the theme keeps
     side shelves). Returns (object, side-shelves-wanted)."""
+    global SIGN_WALL
     g = Goods(lib, 500 + seed)
     fl = FLOOR + 0.0
+    SIGN_WALL = (hd - WT, fl)
     zs = sorted({z for _, _, _, z in rows})
     def hmax_of(z):
         above = [q for q in zs if q > z + 0.01]
         return (above[0] - z - 0.06) if above else min(0.75, CEIL - 0.1 - z)
     THEMES[theme_name](g, rows, hw, hd, fl, cols, hmax_of, WT, CEIL)
-    # the trade board over the back shelves, facing the door (clear of the shelf tops and the ceiling beam)
-    g.trade_board(theme_name, 0.0, hd - WT, fl + 2.47, 1.9, 0.3, -math.pi / 2)
+    tall = [v.co for v in g.bm.verts if abs(v.co.x) < 0.95 and hd - WT - 0.8 < v.co.y and v.co.z > fl + 2.05 + 0.02 + SIGN_CLEAR + 0.04]
+    if tall:
+        raise SystemExit("SIGN HIDDEN: %s goods stand up to %.2f m in front of the trade board (B1829)" % (theme_name, max(c.z for c in tall) - fl))
+    # the trade board over the back shelves, facing the door (clear of the shelf tops and the ceiling beams)
+    g.trade_board(theme_name, 0.0, hd - WT, fl + 2.45, 1.9, 0.3, -math.pi / 2)
     extras(g, theme_name, hw, hd, fl, WT)
     print("GOODS shop", theme_name, "tris", g.tris(), "placed", sorted(STATS.items(), key=lambda kv: -kv[1])[:6])
     STATS.clear()
@@ -1866,7 +1888,11 @@ def extras(g, theme, hw, hd, fl, WT):
     # ---- signage and the small things a working shop collects (B511 third pass)
     # OPEN beside the door outside, "Thank You, Come Again" over the door inside
     g.panel("signs", _sign_sub("open"), 1.18, -hd - 0.03, fl + 1.55, 0.36, 0.24, -math.pi / 2, frame="paint_white", depth=0.015, border=0.015)
-    g.panel("signs", _sign_sub("thanks"), 0.0, -hd + WT + 0.02, fl + 2.64, 0.45, 0.27, math.pi / 2, frame="rack_wood", depth=0.015, border=0.02)
+    # (a city store's is smaller, to sit between the doorway and the crown molding; B1829)
+    if LAYOUT.get("isl_fixed"):
+        g.panel("signs", _sign_sub("thanks"), 0.0, -hd + WT + 0.02, fl + 2.57, 0.33, 0.198, math.pi / 2, frame="rack_wood", depth=0.015, border=0.014)
+    else:
+        g.panel("signs", _sign_sub("thanks"), 0.0, -hd + WT + 0.02, fl + 2.64, 0.45, 0.27, math.pi / 2, frame="rack_wood", depth=0.015, border=0.02)
     # a sign hung from the ceiling over the display table nearest the door
     isl = [(x, y) for x, y in ((v.x, v.y) for v in _islands(hw, fl)) if y < -1.0]
     if isl:

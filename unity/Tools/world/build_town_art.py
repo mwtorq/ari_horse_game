@@ -771,7 +771,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 m.box(wall, (sx * (hw + WX1) / 2, yf, 1.95), (hw - WX1, WT, 1.6))
                 m.box(wall, (sx * (DOOR_W / 2 + (WX0 - DOOR_W / 2) / 2), yf, 1.95), (WX0 - DOOR_W / 2, WT, 1.6))
             solid(wall, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, WT, CEIL - DOOR_H - FLOOR))
-        for x in (() if city else (-hw * 0.62, 0, hw * 0.62)):                                     # ceiling beams (city: flat ceiling, B1092)
+        # Ceiling beams (city: a flat ceiling, B1092). A shop has two pairs and none in the middle, where a beam ran into
+        # the "Thank You, Come Again" sign over the door (B1829).
+        for x in (() if city else (-hw * 0.62, -hw * 0.21, hw * 0.21, hw * 0.62) if store else (-hw * 0.62, 0, hw * 0.62)):
             m.box("t_timber", (x, 0, CEIL - 0.09), (0.2, d - 2 * WT, 0.18))
         if store and not room:
             # B511: a real shop room inside, not the outside siding: wood wainscot to 1 m with a chair rail,
@@ -1140,9 +1142,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             stock_shop(m, theme if theme in ("garden", "sales", "breeding", "treats", "tack", "clothing", "equipment") else "garden",
                        rows, hw, hd, seed, cols)
     if store and theme != "hotel" and layout is not None and layout % 2 == 0:
-        # B511: a ceiling fan under the middle beam in every other shop: iron rod and hub, four wooden blades
+        # B511: a ceiling fan in the middle of the ceiling in every other shop: iron rod and hub, four wooden blades
         fx, fy, fz = 0.0, -1.3, 2.58
-        ftop = CEIL if city else 2.82                                                               # rod up to the beam, or the flat city ceiling
+        ftop = CEIL                                                                                 # rod up to the ceiling, between the beams
         m.box("t_iron", (fx, fy, (fz + ftop) / 2), (0.03, 0.03, ftop - fz))
         m.cyl("t_iron", (fx, fy, fz - 0.07), 0.09, 0.12, sides=12)
         m.cyl("lamp_bulb", (fx, fy, fz - 0.13), 0.07, 0.06, sides=10, r1=0.05)
