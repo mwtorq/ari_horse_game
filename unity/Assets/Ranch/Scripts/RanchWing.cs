@@ -23,6 +23,15 @@ namespace Ranch
         [Tooltip("The way in from behind the barn.")]
         public Vector3[] behind = new Vector3[0];
 
+        [Tooltip("The way from the barn's aisle out of the back door to this wing (B1854), or none. In the barn's own space.")]
+        public Vector3[] backWay = new Vector3[0];
+        [Tooltip("The paved walk from the back door, in the wing's own space (x, z).")]
+        public Rect path;
+        [Tooltip("The barn with and without its back door, the same number of each: the mesh shown, and the one you bump into.")]
+        public MeshFilter[] barns = new MeshFilter[0];
+        public Mesh[] shut = new Mesh[0], open = new Mesh[0];
+        public Collider[] shutBody = new Collider[0], openBody = new Collider[0];
+
         static readonly List<RanchWing> wings = new List<RanchWing>();
         float lookAt, grassAt;
 
@@ -46,8 +55,10 @@ namespace Ranch
 
         void Look()
         {
+            BackDoor();
             if (built == null || built.activeSelf == Owned) return;
             built.SetActive(Owned);
+            BackDoor();
             RanchStall.Forget();
             if (Up) MakeRoom();
         }
@@ -77,6 +88,20 @@ namespace Ranch
             }
         }
 
+        /// <summary>The barn has its back door while this wing stands (B1854; user, Dec 28, 2026: "back door out of barn to access the
+        /// second wing?").</summary>
+        void BackDoor()
+        {
+            bool on = Up;
+            for (int i = 0; i < barns.Length; i++)
+            {
+                if (barns[i] == null) continue;
+                if (barns[i].sharedMesh == (on ? shut[i] : open[i])) barns[i].sharedMesh = on ? open[i] : shut[i];
+                if (shutBody[i].enabled == on) shutBody[i].enabled = !on;
+                if (openBody[i].enabled != on) openBody[i].enabled = on;
+            }
+        }
+
         /// <summary>A loose horse standing where the wing goes up steps out in front of it.</summary>
         void MakeRoom()
         {
@@ -85,11 +110,13 @@ namespace Ranch
                     h.PlaceAt(transform.TransformPoint(new Vector3(0f, 0.2f, depth + walk + 2.5f)));
         }
 
-        /// <summary>True for a point in the wing, its covered walk included.</summary>
+        /// <summary>True for a point in the wing, its covered walk and the walk from the barn included.</summary>
         public bool Covers(Vector3 p, float margin = 0f)
         {
             Vector3 l = transform.InverseTransformPoint(p);
-            return Mathf.Abs(l.x) < half + margin && l.z > -margin && l.z < depth + walk + margin && Mathf.Abs(l.y) < 3f;
+            if (Mathf.Abs(l.y) > 3f) return false;
+            if (path.width > 0f && l.x > path.xMin - margin && l.x < path.xMax + margin && l.z > path.yMin && l.z < path.yMax) return true;
+            return Mathf.Abs(l.x) < half + margin && l.z > -margin && l.z < depth + walk + margin;
         }
 
         /// <summary>True for a point in the row of stalls.</summary>
@@ -122,6 +149,12 @@ namespace Ranch
                 if (d < near) { near = d; first = i; }
             }
             for (int i = first; i < way.Length; i++) points.Add(World(way[i]));
+        }
+
+        /// <summary>The points through the barn's back door, from the aisle to the wing, or the other way.</summary>
+        public void WayThrough(bool toWing, List<Vector3> points)
+        {
+            for (int i = 0; i < backWay.Length; i++) points.Add(World(backWay[toWing ? i : backWay.Length - 1 - i]));
         }
 
         /// <summary>The points from the covered walk back to the pasture side.</summary>

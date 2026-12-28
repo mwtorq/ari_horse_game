@@ -1147,6 +1147,18 @@ namespace Ranch.EditorTools
                         cam.transform.position = w.TransformPoint(new Vector3(7.4f, 1.8f, 4.9f));
                         cam.transform.LookAt(w.TransformPoint(new Vector3(-2f, 1.2f, 3f)));
                         Render(cam, Path.Combine(dir, $"ranch-wing-{wing.number}-walk.png"), 1280, 720);
+                        for (int i = 0; i < wing.barns.Length; i++) wing.barns[i].sharedMesh = wing.open[i];
+                        if (wing.barns.Length > 0)
+                        {
+                            cam.fieldOfView = 65f;
+                            cam.transform.position = b.TransformPoint(new Vector3(0.6f, 2.1f, 0.5f));
+                            cam.transform.LookAt(b.TransformPoint(new Vector3(-1f, 1.6f, -8f)));
+                            Render(cam, Path.Combine(dir, "ranch-wing-door-inside.png"), 1280, 720);
+                            cam.transform.position = b.TransformPoint(new Vector3(-6.5f, 3.2f, -12.6f));
+                            cam.transform.LookAt(b.TransformPoint(new Vector3(-0.8f, 1.4f, -9.2f)));
+                            Render(cam, Path.Combine(dir, "ranch-wing-door-outside.png"), 1280, 720);
+                        }
+                        for (int i = 0; i < wing.barns.Length; i++) wing.barns[i].sharedMesh = wing.shut[i];
                         wing.built.SetActive(false);
                     }
                 // The name plates (B1759), with names made up for the picture: the aisle without and with them, then close.

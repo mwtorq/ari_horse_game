@@ -113,9 +113,13 @@ namespace Ranch
                 bool inBarn = barn.Contains(transform.position);
                 var wing = here != null ? here.wing : RanchWing.At(transform.position);
                 bool same = stall.wing == wing && (wing != null || inBarn);
-                if (here != null) AddOut(here, Toward(here, same ? stall.Place(0f, RanchStall.GateAlong) : wing != null ? wing.Mouth : barn.DoorOutside), points);
+                // Between the barn and a wing with its own way out of the barn's back door (B1854).
+                var next = same || wing != null && stall.wing != null ? null : wing != null ? wing : inBarn ? stall.wing : null;
+                bool through = next != null && next.backWay.Length > 0;
+                if (here != null) AddOut(here, through ? Toward(here, b.TransformPoint(next.backWay[wing != null ? next.backWay.Length - 1 : 0])) : Toward(here, same ? stall.Place(0f, RanchStall.GateAlong) : wing != null ? wing.Mouth : barn.DoorOutside), points);
                 float door = Mathf.Sign(barn.doorOutside.z);
-                if (!same)
+                if (through) next.WayThrough(wing == null, points);
+                else if (!same)
                 {
                     if (wing != null) wing.WayOut(points);
                     else if (inBarn) { points.Add(b.TransformPoint(new Vector3(0f, 0f, barn.half.y * door))); points.Add(barn.DoorOutside); }

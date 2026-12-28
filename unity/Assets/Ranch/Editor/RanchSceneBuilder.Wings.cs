@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -25,13 +26,57 @@ namespace Ranch.EditorTools
             BuildWing(barn, data, 1, "BarnWingA", new Vector3(5.6f, 0f, 0f), 90f,
                       new[] { new Vector3(0f, 0f, 11.3f), new Vector3(5.5f, 0f, 12.5f), new Vector3(9f, 0f, 11.9f), new Vector3(10.15f, 0f, 10.2f), new Vector3(10.15f, 0f, 8f) },
                       new[] { new Vector3(10.15f, 0f, -11.5f), new Vector3(10.15f, 0f, -8f) });
-            BuildWing(barn, data, 2, "BarnWingB", new Vector3(1f, 0f, -19f), 0f,
+            var two = BuildWing(barn, data, 2, "BarnWingB", new Vector3(1f, 0f, -19f), 0f,
                       new[] { new Vector3(-13f, 0f, 12.5f), new Vector3(-14f, 0f, 3f), new Vector3(-14f, 0f, -6f), new Vector3(-12.5f, 0f, -12.5f), new Vector3(-9.5f, 0f, -14.4f), new Vector3(-7f, 0f, -14.4f) },
                       new[] { new Vector3(11.5f, 0f, -14.4f), new Vector3(8.9f, 0f, -14.4f) });
+            BackDoor(barn, two);
             Debug.Log("[Ranch] barn wings: 2 of 4 stalls, hidden until bought");
         }
 
-        static void BuildWing(Transform barn, WingData data, int number, string model, Vector3 at, float yaw, Vector3[] way, Vector3[] behind)
+        /// <summary>The barn's back door and the walk from it to the second wing (B1854): Tools/blender/build_barn_back.py. The barn's
+        /// mesh with the opening takes the place of the closed one, for the mended and for the rundown barn.</summary>
+        static void BackDoor(Transform barn, Ranch.RanchWing wing)
+        {
+            var built = wing.built.transform;
+            AddModel("BarnBackDoor", built, built.InverseTransformPoint(barn.position), Quaternion.Inverse(built.rotation) * barn.rotation, Vector3.one);
+            foreach (var mf in built.GetComponentsInChildren<MeshFilter>(true))
+                if (mf.sharedMesh != null && mf.GetComponent<Collider>() == null && mf.gameObject.name.StartsWith("BarnBackDoor")) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+            wing.backWay = new[] { new Vector3(-0.3f, 0f, -5.2f), new Vector3(-1.3f, 0f, -6.7f), new Vector3(-1.4f, 0f, -8.2f), new Vector3(-1.4f, 0f, -12.8f) };
+            wing.path = new Rect(-3.65f, wing.depth + wing.walk, 2.5f, 5.1f);
+            var barns = new List<MeshFilter>();
+            var shut = new List<Mesh>();
+            var open = new List<Mesh>();
+            var shutBody = new List<Collider>();
+            var openBody = new List<Collider>();
+            foreach (var mf in barn.GetComponentsInChildren<MeshFilter>(true))
+            {
+                string name = mf.sharedMesh != null ? mf.sharedMesh.name : "";
+                if (name != "Barn" && name != "BarnRundown") continue;
+                var with = Prefab(name + "Open").GetComponentInChildren<MeshFilter>(true);
+                var a = mf.GetComponent<MeshRenderer>().sharedMaterials;
+                var b = with.GetComponent<MeshRenderer>().sharedMaterials;
+                bool same = a.Length == b.Length;
+                for (int i = 0; same && i < a.Length; i++) same = a[i] == b[i];
+                var body = mf.GetComponent<MeshCollider>();
+                if (!same || body == null) { Debug.LogError($"[Ranch] back door: {name}Open does not match {name}, run build_barn_back.py again"); continue; }
+                var opened = mf.gameObject.AddComponent<MeshCollider>();
+                opened.sharedMesh = with.sharedMesh;
+                opened.enabled = false;
+                barns.Add(mf);
+                shut.Add(mf.sharedMesh);
+                open.Add(with.sharedMesh);
+                shutBody.Add(body);
+                openBody.Add(opened);
+            }
+            if (barns.Count == 0) Debug.LogError("[Ranch] back door: the barn's own mesh was not found");
+            wing.barns = barns.ToArray();
+            wing.shut = shut.ToArray();
+            wing.open = open.ToArray();
+            wing.shutBody = shutBody.ToArray();
+            wing.openBody = openBody.ToArray();
+        }
+
+        static Ranch.RanchWing BuildWing(Transform barn, WingData data, int number, string model, Vector3 at, float yaw, Vector3[] way, Vector3[] behind)
         {
             var root = new GameObject("BarnWing " + number).transform;
             root.SetParent(barn, false);
@@ -100,6 +145,7 @@ namespace Ranch.EditorTools
                 light.shadows = LightShadows.None;
             }
             built.gameObject.SetActive(false);
+            return wing;
         }
     }
 }
