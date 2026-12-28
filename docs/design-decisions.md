@@ -439,6 +439,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27 (B1763, the thread's pick):** the four neighbors' farmhouses have the same rooms and furniture as your house, with the wall colors dealt out differently; you can't sleep in their beds.
 - **Dec 27, 10:12 AM:** "Dogs were out with me.
   When I went back to ranch , they “headed home” and I had to call them with me again": pets that are out stay with you, on trips and after reopening the game, until you send them home; Send home on the riding button takes a second tap (B1786; the second tap is the thread's reading).
+- **Dec 27, 6:49 PM:** "at ice rink, you can't rent skates": the City Ice Rink's hut rents skates (B1808).
+- **Dec 27, 6:50 PM:** "city pool - can't go down slide properly, walking on water": pools count as water too, so you swim in the City Pool, and its slide carries you down into the water (B1809).
 
 ## 6. Ranch, barn and house
 
@@ -676,6 +678,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 9:55 AM:** leather cards are only for buttons; notices are not buttons, so they have no box, and their words change to stay readable over whatever is behind them: "Make them visible depending on what it is over" (B1785).
 - ~~**Dec 27, 9:53 AM:** every notice sits on the same soft leather card as the buttons: "Leather is good", "Leather card".~~ Replaced on Dec 27, 9:55 AM (B1785).
 - **Dec 27, 9:51 AM:** two notices never draw on top of each other; they line up one after another (B1784).
+- **Dec 27, 6:29 PM:** "combine Call Horse button into the Horses button and functionality there": there is no separate Call horse button; you call a horse from the Horses list (B1804).
 
 ## 9. Horse care and needs
 
@@ -881,6 +884,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   It joins the championships and the Grand Final rotation after the one already announced.
 - **Dec 26, 11:20 AM (B1690, thread's pick under "enough time to run it"):** a cross-country round starts only when about 4 game hours are left before the 8 PM close, enough for the whole course.
 - **Dec 27, 9:13 AM:** rival horses in a race wear name tags (the horse's name and its rider's), so a horse you sold can be spotted there: "Yes"; a rival rides one about 3 times in 100 when their horse has its breed and coat (B1777, B1776).
+- **Dec 27, 6:30 PM:** "jumping: needs to start at starting line, not fence": a jumping round starts with the horse on the starting line, not in front of a fence (B1576).
+- **Dec 27, 6:30 PM:** "jumping fences are not logically positioned": the jumping course must follow a sensible order and line, like a real show-jumping course (B1578).
+- **Dec 27, 6:35 PM:** "need to be able to quit a competition before finishing - in case you messed up": every competition has a way to quit partway through (B1805).
+  A round that is quit has no score or prize and does not count, not even as a championship entry; the button asks once more first (our pick).
+- **Dec 27, 6:41 PM:** "in jumping competitions, the more time left at the end, the more points you should be awarded" (B1807).: every 2 seconds left on the clock add 1 point, with no cap.
 
 ## 12. Economy, shops and goods
 
@@ -1068,6 +1076,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   3 people standing in the street?": nobody stands or idles on a city street's asphalt; people step into a street only at crossings, and the build fails if a standing person's spot is on a street.
 - **Dec 25, 12:33 PM (B1450):** "Hair does not look natural now": no strand cards that poke out past the hair's outline; the townsfolk keep the strand-textured hair until a closer-fitting pass is shown and accepted.
 - **Dec 25, 12:33 PM (B1475):** townsfolk strand hair stays off until a before/after board shows it looking natural (user: "Hair does not look natural now").
+- **Dec 27, 6:37 PM:** "there need to be people sitting in the theatre when watching movies at Majestic Cinema": both halls have a seated audience while a movie plays (B1806).
 
 ## 15. Opening story
 
@@ -1217,6 +1226,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 11:53 AM:** cloud profiles are back on the list as a todo: "what will it take to have cloud profiles? profiles that can be ported from device to device."
   Not started; this reopens "No cloud profiles yet" from Dec 19 (B1703).
 - **Dec 27, 12:32 AM (B1765, B1766):** "Are ribbons properly being tracked in your bag??": saved text is kept whole, at any length, and every build checks that a ribbon won comes back from the save.
+- **Dec 27, 6:13 PM:** cloud profiles must work for a public release, not only a family: "I need this to be able to be distributed".
+  The service was picked at 6:17 PM (B1703).
+- **Dec 27, 6:17 PM:** "okay, let's proceed with unity cloud save setup": cloud profiles use Unity Gaming Services, with Authentication for sign-in and Cloud Save for the saves, on iPhone, iPad, Android and Windows.
+  This replaces "No cloud profiles yet" from Dec 19 (B1703).
+- **Dec 27, 6:17 PM:** players can import the profiles already on a device into the cloud (B1799), move profiles from device to device through the cloud (B1800), and create new profiles once theirs are in the cloud (B1801).
+- **Dec 27, 6:22 PM:** "so use unity player accounts using google?": sign-in is Unity Player Accounts, with Google on its page, and a new device can also join by a short code (B1703).
 
 ## 21. Builds, CI and repository
 
