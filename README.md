@@ -1274,6 +1274,8 @@ Use those only for testing a branch.
   - You walk or ride straight out over the sand; a bank that holds you sets you on top of it.
   - Stop in deep water and you float there: treading water at the top, hovering under it.
   - Off any beach the Dive button takes you under, and then Down and Up, the same buttons as in the sea city.
+  - Over the sea city you can swim back down from any height, with or without scuba gear.
+  - Where one breath takes you no deeper, the Down button stays and tells you why.
   - Without scuba gear one breath takes you about 20 feet down.
   - A thirsty horse standing in shallow water lowers its head and drinks.
 - **Deep sea diving** with the scuba set (400 coins at Mark's Equipment): the Dive, Down and Up buttons take a swimmer all the way down to the sea bed, more than 35 m deep in places.
