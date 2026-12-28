@@ -386,6 +386,9 @@ Each sport has a venue out in the countryside, with a host:
     - Screen A shows "Biscuit and the Runaway Carrot": a pony's breakfast grows legs and runs, and he goes after it at a gallop, on roller skates and in a clever disguise.
     - Screen B shows "Pickle Goes to the Moon": a pony who heard that the moon is made of sugar builds a rocket out of a barrel and takes one little lick.
     - Each film starts from its title when you walk into the hall, runs a little over a minute with its own music and sound effects, and then plays around again.
+    - Nearly 50 people sit in each hall while its film plays: couples, friends and families with children, some with a striped tub of popcorn (B1806).
+    - They watch the picture, glance at a neighbor now and then and laugh together, and the free chairs between them are yours to sit in.
+    - The oldest iPads draw about half as many people.
     - Screen A is red and gold under a gilt coffered ceiling, and Screen B is midnight blue under a ceiling of stars.
     - Both halls have padded walls, gilt pilasters with lamps, a stage with curtains, lit aisles and 280 tip-up seats in all, and you can sit in every one.
     - The padded doors from the lobby stand open, with the film's name over each and its poster beside it.

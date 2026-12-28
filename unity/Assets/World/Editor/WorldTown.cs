@@ -155,6 +155,8 @@ namespace World.EditorTools
             { "t_marble_rose", new Spec(Tex + "town_marble_rose_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Crown Hotel's floor
             { "t_marble_slate", new Spec(Tex + "town_marble_slate_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Downtown Office Tower's floor
             { "t_filmposter", new Spec(Tex + "town_filmposter_diff.jpg", null, Color.white, 0.1f) },    // B1715: the posters of the two cinema films
+            // B1806: the cinema's audience; "skin" in the name makes the style light it like the townsfolk
+            { "t_crowd_skin", new Spec(Tex + "town_moviegoers_diff.jpg", null, Color.white, 0.08f) },
             { "t_velvet_red", new Spec(null, null, C(0.40f, 0.05f, 0.06f), 0.05f) },    // B1715: cinema curtains and wall panels
             { "t_velvet_blue", new Spec(null, null, C(0.07f, 0.11f, 0.30f), 0.05f) },
             { "t_modern", new Spec(Tex + "town_modern_diff.jpg", null, Color.white, 0.1f) },    // B1712: modern paintings in the office towers
@@ -586,7 +588,7 @@ namespace World.EditorTools
                 }
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
                     if (r.GetComponentInParent<WorldSpin>() == null && r.GetComponentInParent<CampfireFlames>() == null && r.GetComponentInParent<WorldGraze>() == null
-                        && r.GetComponentInParent<TankSwimmers>() == null && r.GetComponentInParent<ZooAnimals>() == null)
+                        && r.GetComponentInParent<TankSwimmers>() == null && r.GetComponentInParent<ZooAnimals>() == null && r.GetComponentInParent<CinemaCrowd>(true) == null)
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
                 placed++;
             }
@@ -1634,6 +1636,7 @@ namespace World.EditorTools
                 screen.film = "film_" + (char)('a' + i);
                 screen.hallMin = new Vector2(f[k + 4], f[k + 5]);
                 screen.hallMax = new Vector2(f[k + 6], f[k + 7]);
+                AddMoviegoers(inst, model, screen, (char)('a' + i));
             }
         }
 
@@ -1645,6 +1648,7 @@ namespace World.EditorTools
             AddShops(inst, model);
             AddAnimals(inst, model);
             AddSeats(inst, model);                                   // B1444: places to sit on its built-in seats
+            TakeSeats(inst);                                         // B1806: the cinema's audience has some of them
             if (ModelLamps.TryGetValue(model, out var hallLamps))
                 for (int i = 0; i + 4 < hallLamps.Length; i += 5)
                 {
@@ -1809,8 +1813,8 @@ namespace World.EditorTools
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null || mf.GetComponentInParent<WorldSpin>() != null) continue;
-                // parked cars have a box of their own, and nothing collides with fish or the zoo's birds
-                if (mf.GetComponentInParent<TankSwimmers>() != null || mf.GetComponentInParent<ZooAnimals>() != null || (cars != null && mf.transform.IsChildOf(cars))) continue;
+                // parked cars and the cinema's audience have boxes of their own, and nothing collides with fish or the zoo's birds
+                if (mf.GetComponentInParent<TankSwimmers>() != null || mf.GetComponentInParent<ZooAnimals>() != null || mf.GetComponentInParent<CinemaCrowd>(true) != null || (cars != null && mf.transform.IsChildOf(cars))) continue;
                 if (kind == 2)
                 {
                     var mc = mf.gameObject.AddComponent<MeshCollider>();

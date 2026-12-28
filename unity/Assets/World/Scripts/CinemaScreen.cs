@@ -25,6 +25,8 @@ namespace World
         public string film = "film_a";
         /// <summary>The hall's floor plan (x, z) in the building's local space.</summary>
         public Vector2 hallMin, hallMax;
+        /// <summary>The people in the seats, there while the film plays (B1806).</summary>
+        public CinemaCrowd crowd;
 
         [Serializable] class Sprite { public string n; public float x, y, w, h, px, py; }
         [Serializable]
@@ -167,6 +169,7 @@ namespace World
                 glow.shadows = LightShadows.None;
             }
             glow.enabled = true;
+            if (crowd != null) crowd.Show(true);
             if (Application.isPlaying)
             {
                 if (tune == null) tune = Resources.Load<AudioClip>("Cinema/" + film + "_music");
@@ -186,6 +189,7 @@ namespace World
         void Unload()
         {
             near = false;
+            if (crowd != null) crowd.Show(false);
             if (speaker != null) { speaker.Stop(); speaker.clip = null; }
             if (show != null) show.enabled = false;
             if (glow != null) glow.enabled = false;
