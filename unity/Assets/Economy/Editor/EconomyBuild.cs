@@ -34,7 +34,7 @@ namespace Economy.EditorTools
         [Serializable] class MatSpec { public string name, @base, normal, cull; public float[] color; public float smoothness, metallic, alphaClip, emission; }
         [Serializable] class MatFile { public MatSpec[] materials; }
         [Serializable] class BarnSlot { public float x, z; }
-        [Serializable] class BarnBox { public float[] c, s; }
+        [Serializable] class BarnBox { public float[] c, s; public string n; }
         [Serializable] class BarnSpec { public string model; public float width, depth; public BarnSlot[] slots; public BarnBox[] boxes; }
         [Serializable] class BarnFile { public MatSpec[] materials; public BarnSpec[] barns; }
         public const string OldShops = "EconomyOldShops";
@@ -311,6 +311,38 @@ namespace Economy.EditorTools
 
         static readonly Vector2 Plaza = new Vector2(440f, 30f);
 
+        /// <summary>Nothing on a town barn's walk can be walked through (user, Dec 27, 2026, B1831: "Walking through items at Juan's"):
+        /// whatever is drawn there between shin and chest height has to lie in one of the barn's collider boxes. A failure is
+        /// logged as "[Economy] solid FAIL" and fails a batch-mode build: add the box to "solid" in build_sale_barns.py.</summary>
+        static void CheckSolid(GameObject barn, BarnSpec spec)
+        {
+            const float Low = 0.25f, High = 1.5f, Slack = 0.12f;
+            float walk = spec.depth * 0.5f - 2.3f;                // the stall fronts; the horses' side is shut to people
+            int bad = 0, seen = 0;
+            Vector3 where = Vector3.zero;
+            foreach (var mf in barn.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null || mf.sharedMesh.vertexCount == 0) continue;
+                using var data = MeshUtility.AcquireReadOnlyMeshData(mf.sharedMesh);
+                using var verts = new Unity.Collections.NativeArray<Vector3>(data[0].vertexCount, Unity.Collections.Allocator.TempJob);
+                data[0].GetVertices(verts);
+                for (int i = 0; i < verts.Length; i++)
+                {
+                    Vector3 p = barn.transform.InverseTransformPoint(mf.transform.TransformPoint(verts[i]));
+                    if (p.y < Low || p.y > High || p.z < walk) continue;
+                    seen++;
+                    bool held = false;
+                    foreach (var b in spec.boxes)
+                        if (Mathf.Abs(p.x - b.c[0]) < b.s[0] * 0.5f + Slack && Mathf.Abs(p.y - b.c[1]) < b.s[1] * 0.5f + Slack && Mathf.Abs(p.z - b.c[2]) < b.s[2] * 0.5f + Slack) { held = true; break; }
+                    if (!held) { bad++; where = p; }
+                }
+            }
+            Debug.Log($"[Economy] solid check (B1831): {barn.name}, {seen} points on its walk, {bad} in nothing solid");
+            if (bad == 0 && seen > 0) return;
+            Debug.LogError(seen == 0 ? $"[Economy] solid FAIL {barn.name}: nothing found on its walk" : $"[Economy] solid FAIL {barn.name}: people can walk through what stands at {where} (its own space)");
+            if (Application.isBatchMode) EditorApplication.Exit(1);
+        }
+
         /// <summary>
         /// Rosa's Horse Sales and Juan's Breeding Barn become barns: the world's shop house (Shop_Rosa, Shop_Juan) and
         /// its hanging sign are taken out of the build (kept inactive and tagged EditorOnly for the before stills) and a
@@ -363,10 +395,14 @@ namespace Economy.EditorTools
                 var barn = Place(model, center, yaw, root, rootName);
                 foreach (var b in spec.boxes)
                 {
-                    var col = barn.AddComponent<BoxCollider>();
+                    // A named box is an object of its own: the bench gets its Sit button by its name.
+                    var on = barn;
+                    if (!string.IsNullOrEmpty(b.n)) { on = new GameObject(b.n); on.transform.SetParent(barn.transform, false); }
+                    var col = on.AddComponent<BoxCollider>();
                     col.center = new Vector3(b.c[0], b.c[1], b.c[2]);
                     col.size = new Vector3(b.s[0], b.s[1], b.s[2]);
                 }
+                CheckSolid(barn, spec);
                 foreach (var r in barn.GetComponentsInChildren<Renderer>(true))
                     GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
                 for (int i = 0; i < spec.slots.Length; i++)

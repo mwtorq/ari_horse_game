@@ -50,7 +50,7 @@ namespace Economy
         string said = "";
         float saidUntil, lookAt, nearAt;
         string buyer;                     // the shop at whose door the player stands, if its owner buys anything
-        readonly List<(string name, Vector3 at)> doors = new List<(string, Vector3)>();
+        readonly List<(string name, Transform at, World.ShopRoom room)> doors = new List<(string, Transform, World.ShopRoom)>();
         GUIStyle label, button, title, small;
 
         void Awake()
@@ -94,16 +94,17 @@ namespace Economy
             {
                 lookAt = Time.time + 10f;
                 foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
-                    if (t.name.StartsWith("ShopDoor ")) doors.Add((t.name.Substring(9), t.position));
+                    if (t.name.StartsWith("ShopDoor ")) doors.Add((t.name.Substring(9), t, t.GetComponent<World.ShopRoom>()));
             }
             if (Time.time < nearAt) return;
             nearAt = Time.time + 0.3f;
             buyer = null;
             if (player == null || player.Riding) return;
-            float best = 8.5f * 8.5f;
+            float best = World.ShopRoom.AtDoor * World.ShopRoom.AtDoor;
             foreach (var d in doors)
             {
-                float dd = (d.at - transform.position).sqrMagnitude;
+                if (d.at == null) continue;
+                float dd = World.ShopRoom.Away(d.at, d.room, transform.position);
                 if (dd < best && BuysAnything(d.name)) { best = dd; buyer = d.name; }
             }
         }

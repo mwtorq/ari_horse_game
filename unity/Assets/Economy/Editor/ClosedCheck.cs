@@ -110,6 +110,13 @@ namespace Economy.EditorTools
             // The marker stands 1.5 m out from the front wall, facing the street.
             Vector3 from = new Vector3(0f, 0.2f, 1f), to = new Vector3(0f, 0.2f, -5f);
 
+            // Its keeper stands behind the counter: the Shop button must reach that far (B1830).
+            string owner = name.Split('\'')[0];
+            foreach (var who in UnityEngine.Object.FindObjectsByType<People.PersonInfo>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (who.displayName == owner && (who.transform.position - door.position).sqrMagnitude < 30f * 30f
+                    && World.ShopRoom.Away(door, room, who.transform.position) >= World.ShopRoom.AtDoor * World.ShopRoom.AtDoor)
+                    Fail($"{name} has no Shop button at its counter, {(who.transform.position - door.position).magnitude:F1} m from the door");
+
             ShopHours.CheckHour = NightHour;
             if (!Turned(doors, walker, door, from, to, name)) Fail($"{name} can be entered at night");
             else if (door.InverseTransformPoint(walker.position).z < -1.65f) Fail($"{name} turns a walker away but leaves them inside");

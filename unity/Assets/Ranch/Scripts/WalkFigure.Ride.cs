@@ -28,11 +28,12 @@ namespace Ranch
                 Aim(thigh, calf.position, outward * 0.52f + fwd * 0.62f - up * 0.58f, w);
                 Aim(calf, foot.position, -up - fwd * 0.22f - outward * 0.1f, w);
                 if (ankleUp > 0f) foot.rotation = Quaternion.Slerp(foot.rotation, Quaternion.AngleAxis(-8f, right) * Quaternion.AngleAxis(left ? -14f : 14f, up) * fig.rotation * (left ? levelL : levelR), w);
-                Vector3 grip = pole + up * ((left ? 0.42f : 0.54f) * size);
+                Vector3 grip = pole + up * ((left ? 0.3f : 0.4f) * size);
                 Transform arm = left ? armL : armR, fore = left ? foreL : foreR, hand = left ? handL : handR;
-                Vector3 elbow = outward * 0.8f - up * 0.7f - fwd * 0.2f, palm = -outward;
+                // Elbows down by the ribs, so the forearms run forward and the hands close on the pole and don't fold across the chest.
+                Vector3 elbow = outward * 0.15f - up - fwd * 0.25f, palm = -outward;
                 Vector3 free = hand.position;
-                Limb(arm, fore, hand, Vector3.Lerp(free, grip + outward * (0.035f * size) - fwd * (0.07f * size), w), elbow);
+                Limb(arm, fore, hand, Vector3.Lerp(free, grip + outward * (0.045f * size) - fwd * (0.085f * size), w), elbow);
                 Paddle(left, palm, w);
                 Fist(left, palm, w);
             }

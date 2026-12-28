@@ -201,6 +201,7 @@ Each sport has a venue out in the countryside, with a host:
 
 - Rounds pay ribbons, coins and XP.
 - Every two to five game days, the bulletin board in town announces a championship at one of the venues, where you ride against three rival riders from the neighbor farms.
+  - The poster's words, and the Grand Theater playbill's, stay behind whoever stands in front of them (B1828).
 - Prizes are coins and gems.
 
 **Performing at the Grand Theater**
@@ -724,6 +725,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - Every shop and business sign has its own lettering and paint that suit the trade, outside and inside: gold leaf on black for the jeweler and the bookshop, western slab letters on weathered boards for the tack and feed stores, scripts on pastel paint for the bakeries and cafés, red-and-white enamel for the diners, clean enamel for the vet and block-shadow slab letters for the general stores, so no two shops in a town look alike.
 - Every sign face is a distinctive display font (28 of them, such as Rye, Sancreek, Peralta, Limelight, Chango, Lobster and Great Vibes), never a plain or typewriter-like face.
 - The painted trade boards over the shelves, the OPEN, SALE and thank-you cards and the chalkboard menus inside are lettered the same way.
+  - In every shop the "Thank You, Come Again" sign over the door hangs clear between two ceiling beams, and only low things stand on the shelf under the trade board, so both read in full.
 - The city landmarks' signs, from CITY BANK and UNION STATION to the Majestic's tall blade sign and the zoo gate, are cut-out letters in real type that suits each building: Cinzel Decorative capitals for the bank and the station, Marcellus for the post office, art deco Limelight for the cinema and the Crown Hotel, a wood-type western face for the carousel and the horse expo, and a bold poster face for the aquarium and the parking signs.
 - Every sign's letters stand out clearly from their board, inside and out, even the small window plates are big enough to read across a hall, and a build check fails any sign whose colors are too close or whose letters are too small.
 No roof, beam, post or lamp cuts through a sign's letters any more (the horse market bunkhouse's porch roof used to hide the top of BUNKHOUSE, and no porch post stands in front of it now), and the same build check fails any sign that something crosses.
@@ -1445,6 +1447,8 @@ Use those only for testing a branch.
   - Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   - A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
   - After hours a shop's doors are shut, the OPEN sign by the door says CLOSED, and there is no Shop button.
+  - While a shop is open, its Shop button stays from the door all the way to the counter (B1830).
+  - The hay bales, sale table, bench and posts on the walks of Rosa's and Juan's barns are solid, and you can sit on Juan's bench (B1831).
   - Someone who is inside at closing time can always walk out.
   - A shut door is solid, so you can't lean into it or see past it, and the sign follows the hours wherever you stand.
   - Every build visits each shop and landmark at 3 AM and at 1 PM and fails if one lets you in while it is closed, still says OPEN, or keeps you out by day.
