@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 28, 2026 (through PR 1408): in active development.
+Status as of December 28, 2026 (through PR 1410): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -847,6 +847,9 @@ On iPhone and iPad they take the place of TestFlight, which Apple doesn't allow 
   - To ask, add the `notify testers` label to any pull request in the build, before it merges or while the build runs; every tester group then gets it.
   - Each run's summary on GitHub says "Email testers: yes" or "no" under "What this build makes", and the iPhone job adds the final answer when it uploads.
   - One label covers both versions, so testers get one email for the iPhone version and one for the Android version.
+  - The description testers read lists everything merged since the last build they got, with changes to the game first (B1870).
+  - The iPhone and Android versions each keep their own count, in the last line of that description ("Sent to testers").
+  - A build shared by hand in the Firebase console isn't counted, so the next description repeats its changes.
   - To share a build later, open it in the Firebase console under App Distribution, add the tester groups and choose Distribute.
 - **Firebase:** a project with an Apple app and an Android app, both for `com.timberwilde.ahorsechapter`, App Distribution started for each, and at least one tester group.
   - An invite link from Firebase, as a QR code, lets a tester join from the iPhone or iPad itself.

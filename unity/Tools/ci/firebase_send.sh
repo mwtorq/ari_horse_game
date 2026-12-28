@@ -31,6 +31,21 @@ for n in $(grep -oE '^- #[0-9]+' "$PRS" 2>/dev/null | grep -oE '[0-9]+' || true)
   case $'\n'"$labels"$'\n' in *$'\n'"$NOTIFY_LABEL"$'\n'*) NOTIFY="$NOTIFY #$n" ;; esac
 done
 
+# The testers' description lists everything since the last build they got, not only this build's part (B1870).
+# The Mac job has no checkout, so the script is downloaded there. A problem leaves the short list above.
+TESTER_NOTES="$(dirname "$0")/firebase_notes.py"
+if [ -n "$NOTIFY" ]; then
+  if [ ! -f "$TESTER_NOTES" ]; then
+    gh api -H "Accept: application/vnd.github.raw" \
+      "repos/$GITHUB_REPOSITORY/contents/unity/Tools/ci/firebase_notes.py?ref=$GITHUB_SHA" > "$TESTER_NOTES" || true
+  fi
+  if python3 "$TESTER_NOTES" write "$PRS" "$TMP/tester-notes.txt"; then
+    NOTES="$TMP/tester-notes.txt"
+  else
+    echo "::warning title=Firebase::The testers' description lists only this build's pull requests; see this step's log."
+  fi
+fi
+
 $FB appdistribution:groups:list --project "$(printf '%s' "$FIREBASE_KEY" | jq -r .project_id)" --json > "$TMP/groups.json"
 if [ -n "$NOTIFY" ]; then
   # Every tester group gets the build: an invite link joins whichever group it was made for.
@@ -51,6 +66,7 @@ sed -E 's#https?://[^[:space:]]+#(link hidden)#g' "$OUT"
 if [ "$CODE" != 0 ]; then exit "$CODE"; fi
 
 if [ -n "$NOTIFY" ]; then
+  python3 "$TESTER_NOTES" mark || echo "::warning title=Firebase::Could not record this build as sent, so the next testers' description may repeat its changes."
   echo "Email testers: yes. Sent build $GITHUB_RUN_NUMBER to the Firebase testers (label on$NOTIFY)." | tee -a "$SUMMARY"
 else
   if [ -n "$GROUPS_CSV" ]; then who="sent it to the owner's group only"; else who="told nobody (the owner's group is missing)"; fi
