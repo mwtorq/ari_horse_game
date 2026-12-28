@@ -370,7 +370,9 @@ namespace Ranch
             // CalcHeight wraps at the width inside the padding and counts the padding in its answer; the longest
             // single word must fit the width too, or it would be cut in the middle.
             if (style.CalcHeight(fitText, r.width) > r.height + 1f) return false;
-            float inner = r.width - style.padding.horizontal;
+            // Unity breaks a word that is even a fraction of a pixel too wide (user, Dec 27, 2026: "Button text wraps";
+            // Profiles drew "Resum/e" because this allowed one pixel too many), so words stay a little inside.
+            float inner = r.width - style.padding.horizontal - Mathf.Max(1f, style.fontSize * 0.04f);
             bool wrap = style.wordWrap;
             style.wordWrap = false;
             float widest = 0f;
@@ -380,7 +382,33 @@ namespace Ranch
                 widest = Mathf.Max(widest, style.CalcSize(wordText).x - style.padding.horizontal);
             }
             style.wordWrap = wrap;
-            return widest <= inner + 1f;
+            return widest <= inner && !SplitsWord(r, fitText.text, style);
+        }
+
+        // Asks Unity itself: a word drawn alone at this width must be no taller than on one line.
+        static bool SplitsWord(Rect r, string text, GUIStyle style)
+        {
+            bool wrap = style.wordWrap, split = false;
+            style.wordWrap = true;
+            foreach (var word in text.Split(' ', '\n'))
+            {
+                if (word.Length < 2) continue;
+                wordText.text = word;
+                if (style.CalcHeight(wordText, r.width) > style.CalcHeight(wordText, 20000f) + 1f) { split = true; break; }
+            }
+            style.wordWrap = wrap;
+            return split;
+        }
+
+        /// <summary>Buttons drawn with a word broken over two lines, "label (WxH)". Noted in the editor only: the CI stills
+        /// fail the build on any (B705).</summary>
+        public static readonly List<string> SplitWords = new List<string>();
+
+        static void NoteSplit(Rect r, string text, GUIStyle style)
+        {
+            if (Application.isPlaying || string.IsNullOrEmpty(text) || SplitWords.Count >= 200 || !SplitsWord(r, text, style)) return;
+            string note = $"\"{text}\" ({r.width:F0}x{r.height:F0})";
+            if (!SplitWords.Contains(note)) SplitWords.Add(note);
         }
 
         static readonly GUIContent wordText = new GUIContent();
@@ -438,6 +466,7 @@ namespace Ranch
 
         public static bool Button(Rect r, string text, GUIStyle style)
         {
+            SeeRow(r);
             if (PcPlay.PcInput.Fired(r, text)) return true;     // its key or gamepad button, on a PC (B1701)
             if (WatchLabel != null && text == WatchLabel)
             {
@@ -454,6 +483,7 @@ namespace Ranch
             HorseChapter.UiLook.GameSkin.Dress(style);         // every button in leather and Signika (B702)
             HorseChapter.UiLook.GameSkin.Fit(style, r.height); // its rounded ends sized to its own height (B1448)
             FitButton(r, text, style);
+            NoteSplit(r, text, style);
             HorseChapter.UiLook.HudSpace.Button(r, text);
             Finger(out EventType type, out Vector2 at);
             bool hit = GUI.Button(r, text, style);
@@ -469,12 +499,17 @@ namespace Ranch
         {
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
+            bool wrap = style.wordWrap;
             style.fontSize = ButtonFont;
+            style.wordWrap = true;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
+            FitButton(r, text, style);
+            NoteSplit(r, text, style);
             HorseChapter.UiLook.HudSpace.Button(r, text);
             bool hit = GUI.RepeatButton(r, text, style) | FingerOn(r);
             style.fontSize = was;
+            style.wordWrap = wrap;
             PcPlay.PcInput.Seen(r, text, true);
             return hit || PcPlay.PcInput.Held(text);
         }
@@ -519,9 +554,13 @@ namespace Ranch
             Finger(out EventType type, out Vector2 at);
             if (content == null || string.IsNullOrEmpty(content.text)) { bool h0 = GUI.Button(r, content, style); PcPlay.PcInput.Seen(r, null, false); return h0 | Tapped(r, type, at, h0); }
             int was = style.fontSize;
+            bool wrap = style.wordWrap;
             style.fontSize = ButtonFont;
+            style.wordWrap = true;
+            if (content.image == null) { FitButton(r, content.text, style); NoteSplit(r, content.text, style); }
             bool hit = GUI.Button(r, content, style);
             style.fontSize = was;
+            style.wordWrap = wrap;
             PcPlay.PcInput.Seen(r, content.text, false);
             return hit | Tapped(r, type, at, hit);
         }
@@ -646,30 +685,128 @@ namespace Ranch
         /// <summary>Where Jump (and the stall buttons that take its place) sits while riding: action slot 2.</summary>
         public static Rect JumpSlot => ActionSlot(2);
 
+        /// <summary>The place of row i of the open three-dot list. The rows that are showing close up into an even grid with
+        /// no holes (user, Dec 27, 2026: "Buttons need better aligned", B1818): a row that is not drawn, such as Pack supplies
+        /// away from the ranch, leaves no empty place. Which rows show is learned as they are drawn, so a row that has just
+        /// appeared gets its place one frame later; until then, and while it is not there, its place is off the screen.</summary>
         public static Rect MenuSlot(int i)
         {
+            if (Application.isPlaying && menuFrame != Time.frameCount)
+            {
+                if (drawnFrame < Time.frameCount - 1) System.Array.Clear(rowDrawn, 0, MostRows);     // the list was closed
+                menuFrame = Time.frameCount;
+                NextMenuRows();
+            }
+            i = Mathf.Clamp(i, 0, MostRows - 1);
+            Rect r = rowPlace[i] >= 0 ? MenuPlace(rowPlace[i], rowCount) : new Rect(new Vector2(-9000f - 3000f * i, -9000f), MenuRowSize);
+            rowAt[i] = r;
+            rowsAsked = true;
+            return r;
+        }
+
+        const int MostRows = 32;
+        static readonly bool[] rowDrawn = new bool[MostRows];
+        static readonly int[] rowPlace = NoPlaces();
+        static readonly Rect[] rowAt = new Rect[MostRows];
+        static int rowCount, menuFrame = -1, drawnFrame = -10;
+        static bool rowsAsked;
+
+        static int[] NoPlaces() { var a = new int[MostRows]; for (int i = 0; i < MostRows; i++) a[i] = -1; return a; }
+
+        /// <summary>Gives every row drawn since the last call its place. Once a frame in the game; the CI stills, which have
+        /// no frames, call it between their passes.</summary>
+        public static void NextMenuRows()
+        {
+            rowCount = 0;
+            for (int i = 0; i < MostRows; i++)
+            {
+                rowPlace[i] = rowDrawn[i] ? rowCount++ : -1;
+                rowDrawn[i] = false;
+                rowAt[i] = default;
+            }
+            rowsAsked = false;
+        }
+
+        // A button drawn at a row's place: that row is showing.
+        static void SeeRow(Rect r)
+        {
+            if (!rowsAsked) return;
+            for (int i = 0; i < MostRows; i++)
+                if (rowAt[i].width > 0f && rowAt[i] == r) { rowDrawn[i] = true; drawnFrame = Time.frameCount; return; }
+        }
+
+        /// <summary>For the CI: how many rows are placed now, and whether every row drawn has its place on the screen.</summary>
+        public static bool MenuRowsPlaced(out int count)
+        {
+            count = rowCount;
+            for (int i = 0; i < MostRows; i++) if (rowDrawn[i] != rowPlace[i] >= 0) return false;
+            return true;
+        }
+
+        /// <summary>The size of one button of the list.</summary>
+        public static Vector2 MenuRowSize { get { MenuGrid(1, out Rect r, out _, out _); return r.size; } }
+
+        // The list's first place, its gap (the same both ways) and how many buttons go side by side.
+        static void MenuGrid(int count, out Rect first, out float gap, out int cols)
+        {
             // Upright phone (user, Dec 23: the open list covered about half the screen): a compact grid of
-            // smaller buttons, two across and read left to right, kept in the top quarter of the screen.
+            // smaller buttons, two across and read left to right, kept in the top part of the screen.
             if (GameScreen.height > GameScreen.width * 1.2f)
             {
-                float ph = Mathf.Max(38f, H * 0.82f), gap = ph * 0.14f;
+                float ph = Mathf.Max(38f, H * 0.82f);
+                gap = ph * 0.14f;
                 float pw = Mathf.Min(ph * 3.0f, (GameScreen.safeArea.width - ph * 0.8f - gap) * 0.5f);
-                int c = i % 2, r = i / 2;
-                float right = GameScreen.safeArea.xMax - ph * 0.4f;
                 // The grid starts under the coins and the time, which keep their place (B451), so it never hides them.
                 float top = Mathf.Max(TopInset + H * 1.15f, ClockRect.yMax + gap);
-                return new Rect(right - (2 - c) * pw - (1 - c) * gap, top + r * (ph + gap), pw, ph);
+                cols = 2;
+                first = new Rect(GameScreen.safeArea.xMax - ph * 0.4f - 2f * pw - gap, top, pw, ph);
+                return;
             }
             // A compact list (B709): rows a little shorter and narrower than the top-row buttons.
-            float h = H * 0.82f, w = H * 2.7f, first = TopInset + H * 1.12f, step = h * 1.12f;
-            // Rows that would run off the bottom of a short screen go on in a second column to the left.
+            float h = H * 0.82f, w = H * 2.7f, y = TopInset + H * 1.12f;
+            gap = h * 0.12f;
+            // Rows that would run off the bottom of a short screen go side by side instead.
             // The list stops above the riding buttons (bottom right), so an open list never covers them on a
             // short, sideways screen (B707).
             // ...and above Dressage too, which rides in the row over Jump (B1234: the open list covered it).
             float bottom = Mathf.Min(GameScreen.height - BottomInset, ActionSlot(4).y - h * 0.2f);
-            int fit = Mathf.Max(1, Mathf.FloorToInt((bottom - first - h) / step) + 1);
-            int col = i / fit, row = i % fit;
-            return new Rect(GameScreen.safeArea.xMax - w - H * 0.5f - col * (w + h * 0.2f), first + step * row, w, h);
+            int fit = Mathf.Max(1, Mathf.FloorToInt((bottom - y - h) / (h + gap)) + 1);
+            cols = Mathf.Max(1, (count + fit - 1) / fit);
+            first = new Rect(GameScreen.safeArea.xMax - H * 0.5f - cols * w - (cols - 1) * gap, y, w, h);
+        }
+
+        /// <summary>Place k of a list of count buttons: left to right, row by row. The buttons of a last row that is not full
+        /// are wider, so both edges of the list stay straight.</summary>
+        public static Rect MenuPlace(int k, int count)
+        {
+            MenuGrid(count, out Rect r, out float gap, out int cols);
+            int row = k / cols, col = k % cols, inRow = Mathf.Min(cols, count - row * cols);
+            float all = cols * r.width + (cols - 1) * gap;
+            r.width = (all - (inRow - 1) * gap) / inRow;
+            r.x += col * (r.width + gap);
+            r.y += row * (r.height + gap);
+            return r;
+        }
+
+        /// <summary>For the CI: lists of 1 to 18 buttons at this screen size; what is wrong with the first bad one, or null.</summary>
+        public static string MenuGridTest()
+        {
+            for (int n = 1; n <= 18; n++)
+            {
+                MenuGrid(n, out Rect one, out float gap, out int cols);
+                float left = one.x, right = one.x + cols * one.width + (cols - 1) * gap;
+                if (left < GameScreen.safeArea.x) return $"{n} buttons run off the left edge";
+                for (int k = 0; k < n; k++)
+                {
+                    Rect r = MenuPlace(k, n);
+                    bool starts = k % cols == 0, ends = k % cols == cols - 1 || k == n - 1;
+                    if (starts && Mathf.Abs(r.x - left) > 0.5f || ends && Mathf.Abs(r.xMax - right) > 0.5f) return $"button {k + 1} of {n} leaves the list's edge ragged";
+                    if (!starts && Mathf.Abs(r.x - MenuPlace(k - 1, n).xMax - gap) > 0.5f) return $"a gap before button {k + 1} of {n}";
+                    if (k >= cols && Mathf.Abs(r.y - MenuPlace(k - cols, n).yMax - gap) > 0.5f) return $"a gap above button {k + 1} of {n}";
+                    if (r.yMax > GameScreen.height - BottomInset || r.Overlaps(MenuRect())) return $"button {k + 1} of {n} is off the screen or on the three-dot button";
+                }
+            }
+            return null;
         }
 
         /// <summary>True when the point is on the open list (any row), so a touch there does not move the player.</summary>

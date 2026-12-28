@@ -24,6 +24,12 @@ namespace Saves.EditorTools
             panels.Add(("cover-none", on => Wallet(on)));
             panels.Add(("cover-menu", on => Menu(on)));
             panels.Add(("cover-map", on => Map(on)));
+            // The profiles page with three profiles (B705): every check build draws it, and fails on a split word.
+            panels.RemoveAll(p => p.name == "profiles");
+            panels.Add(("profiles", on => ProfilesPage(on)));
+            var checks = HorseChapter.UiLook.EditorTools.HudShots.Checks;
+            checks.RemoveAll(c => c.panel == "profiles");
+            checks.Add(("profiles", () => HorseChapter.UiLook.HudSpace.Labeled.ContainsKey("Resume") && HorseChapter.UiLook.HudSpace.Labeled.ContainsKey("Rename") ? null : "the profiles' Resume or Rename button was not drawn"));
             // The cloud pages (B1703): [shots: hud-cloud].
             panels.RemoveAll(p => p.name.StartsWith("cloud-"));
             panels.Add(("cloud-first", on => CloudPage(on, "Welcome", "", null, -1)));
@@ -32,6 +38,16 @@ namespace Saves.EditorTools
             panels.Add(("cloud-code", on => CloudPage(on, "CloudCode", "", "f4j98K", -1)));
             panels.Add(("cloud-list", on => CloudPage(on, "Cloud", "still", null, -1)));
             panels.Add(("cloud-choice", on => CloudPage(on, "CloudChoice", "still", null, 3)));
+        }
+
+        static void ProfilesPage(bool on)
+        {
+            Menu(on);
+            if (!on) return;
+            var made = new System.Collections.Generic.List<ProfileInfo>();
+            foreach (var (who, farm, played, coins, xp) in new[] { ("Ari", "Willow Creek", 148500f, 1596, 1077), ("Rider", "Emerald Pasture", 20f, 350, 5), ("Robin", "Emerald Pasture", 3840f, 225, 11) })
+                made.Add(new ProfileInfo { id = who, playerName = who, farmName = farm, playSeconds = played, coins = coins, xp = xp, named = true });
+            holder.GetComponent<SaveMenu>().ForProfilesStill(made);
         }
 
         static void CloudPage(bool on, string page, string account, string code, int choice)
