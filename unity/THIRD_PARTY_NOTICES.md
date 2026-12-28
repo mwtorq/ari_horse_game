@@ -371,3 +371,8 @@ The pets' voices (`Assets/Sound/Resources/Sound/Pets/*.wav`) are from Freesound,
 | [Cat purr](https://freesound.org/s/585775/) | Richard1052 | `Pets/purr_01` |
 
 The pictures of the TV Tower and the Sports Center (`Assets/World/Art/Textures/Town/town_tv_diff.jpg`, `town_arena_diff.jpg`), the City Six news and the City Gallopers team are original, drawn for this game by `Tools/world/make_tv.py` and `Tools/world/make_arena.py`.
+
+## Unity Gaming Services packages (cloud profiles)
+
+`com.unity.services.authentication`, `com.unity.services.cloudsave` and `com.unity.services.core`, copyright Unity Technologies, are used under the Unity Terms of Service (https://unity.com/legal). They are fetched by Unity's package manager at build time and are not in this repository.
+They bring `com.unity.nuget.newtonsoft-json` (Json.NET by James Newton-King, MIT License).

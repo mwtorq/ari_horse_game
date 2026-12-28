@@ -65,6 +65,7 @@ namespace Saves
             DontDestroyOnLoad(go);
             Instance = go.AddComponent<SaveDirector>();
             Instance.menu = go.AddComponent<SaveMenu>();
+            go.AddComponent<Cloud>();
             SceneManager.sceneLoaded += Instance.OnSceneLoaded;
         }
 
@@ -132,6 +133,16 @@ namespace Saves
                 Profiles.Open(p);
             }
             Reload(greeting);
+        }
+
+        /// <summary>Loads the ranch again after the active profile's saved game was replaced by the cloud's (B1800).
+        /// What the old scene still holds is not written over it.</summary>
+        public void Reopen(string greeting, bool title)
+        {
+            if (Loading) return;
+            played = 0f;
+            Reload(greeting);
+            titleOnLoad = title;
         }
 
         /// <summary>New game: the active profile goes back to the beginning.</summary>

@@ -847,6 +847,16 @@ Use those only for testing a branch.
   - Several profiles per device, each with its own rider name and ranch name (default Emerald Pasture).
   - Change names in the menu, or Rename beside a profile, gives you or your ranch a new name at any time.
   - New game asks to confirm; profiles can be deleted.
+- **Cloud profiles** keep a profile the same on an iPhone, an iPad, an Android device and a Windows PC, for players who want that; the game plays the same without it.
+  - **Menu > Profiles > Cloud** signs in on Unity's sign-in page, where Google is one of the choices, after a page for a grown-up.
+  - A new device can also join by a short code that is typed on a device already signed in.
+  - **Import** puts one profile of the device, or all of them, in the cloud.
+  - **Play here** brings a cloud profile to the device, and a first launch offers it before the story starts.
+  - New profiles made while signed in start in the cloud.
+  - The game saves to the cloud every few minutes of play and when the app is put away, and it loads the newest save when it opens.
+  - A profile played on two devices at once asks which save to go on with, or keeps both.
+  - Without internet the game goes on from the device's own save and catches up later.
+  - A profile can be taken off one device or deleted everywhere, and the cloud account can be deleted in the game.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
 - **Silent mode:** on iPhone and iPad the game goes quiet when the device is set to silent, like other games.
 - **Loading screen at launch:** the game opens on a small loading screen and loads the ranch and world behind it, so a first launch after an install no longer runs into iOS's start-up time limit on a 3 GB iPad.
