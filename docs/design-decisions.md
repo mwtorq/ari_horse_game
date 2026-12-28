@@ -141,7 +141,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   (B1701).
 - **Dec 26, 1:53 PM:** "on Windows, arrow keys for movement!": on a Windows PC, the arrow keys move you (B1719).
 - **Dec 26, 3:18 PM:** "show latest Windows download at top of builds page, too" (B1734).
-- **Dec 27, 4:24 PM:** "yes" to a separate test build with Xcode 27 and the iOS 27 and iPadOS 27 SDK ("reqd apr 2027"); the normal downloads stay on Xcode 26.3 until the test is judged (B1798).
+- **Dec 27, 4:24 PM:** "yes" to a separate test build with Xcode 27 and the iOS 27 and iPadOS 27 SDK ("reqd apr 2027"); ~~the normal downloads stay on Xcode 26.3 until the test is judged~~ (replaced Dec 27, 5:42 PM: the normal builds move to Xcode 27, B1798).
 - **Dec 27, 5:42 PM:** "yes, move to 27 now": the normal iPhone and iPad builds use Xcode 27 and the iOS 27 and iPadOS 27 SDK; this replaces staying on Xcode 26.3 (B1798).
 
 ## 4. Art direction and look
@@ -423,7 +423,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 1:18 PM:** "add a Pet Adoption Center in the city": the city has a Pet Adoption Center where you can adopt dogs and cats, as puppies, kittens or adults, and they live in your ranch house with you (B1718).
   The dogs are Corgi, German Shepherd, Jack Russell, Yorkie, Great Dane, Dalmatian, Bernese Mountain dog and Border Collie, each in different colors that suit its breed.
   The cats are black, tabby, calico, Siamese, British shorthair, Russian blue and white.
-- **Dec 26, 2:30 PM (thread's reading, B1720):** adopting costs 25 coins for a grown pet and 40 for a puppy or kitten, up to six pets live in the ranch house, new animals come to the center every game day, and a pet stays the age it was adopted at.
+- **Dec 26, 2:30 PM (thread's reading, B1720):** adopting costs 25 coins for a grown pet and 40 for a puppy or kitten, up to six pets live in the ranch house, new animals come to the center every game day; ~~a pet stays the age it was adopted at~~ (replaced Dec 27, 3:30 PM: puppies and kittens grow up, B1793).
 - **Dec 26, 3:57 PM (B1736):** Closed shops and businesses can't be entered anywhere in town or the city (repeats B1070).
   Open day and night: Union Station, the Bus Terminal, hospital, police, fire, hotels, apartments, the parking garage, the horse boarding barns and open-air places (our choice, for travel, lodging and emergencies; say if any should close).
 - **Dec 26, 3:06 PM:** "more detail of the surrounding countryside from the Observation Tower", "finer detail - not the limited view detail previously instructed": from the Observation Tower the surrounding countryside shows in fine detail, not the vague, limited view asked for on Dec 25 (B1731).
@@ -966,7 +966,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
     hay and grain to two city barns (Equestrian Center, City Horse Market, City Zoo, police stables),
     then lunch orders from Leo's Diner to three people (Courthouse, Library, Union Station, Riverside Apartments, Hospital, Bank),
     new each day.
-    50 coins + 5 XP, 7 AM to 7 PM, 2 h, level 2.
+    50 coins + 5 XP, 8 AM to 7 PM, 2 h, level 2.
   - **Stadium shop steward** (on foot), City Stadium: work the fan shop selling sports gear.
     55 coins + 5 XP, 12 to 10 PM, 2 h, level 3.
   - **Park ranger** (horseback), Central Park: ride the park making sure everyone is safe (a loop of six checks).
@@ -1119,7 +1119,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 
 ## 16. Time, seasons, sleep and staying out
 
-- **Design point 9:** 24 live minutes = 24 game hours.
+- ~~**Design point 9:** 24 live minutes = 24 game hours.~~ (replaced Dec 26: a game day lasts 48 live minutes, B1755)
 - **Nov 26 (B78, B270):** seasons start in spring; you go to bed at midnight.
   _(Status: built, awaiting your check)_
 - **Dec 23, 7:16 PM (B438):** "1 month for each season - 4 month year": each season is one game month of 28 game days (four 7-day weeks; the day count was the thread's pick), so a year is 112 game days.
@@ -1222,7 +1222,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: confirmed by you)_
 - **Dec 19 (B164):** profiles, new games from the start, and saved progress on the device.
   _(Status: built, awaiting your check)_
-- **Dec 19, 2:38 AM:** "No cloud profiles yet": cloud sign-in is parked until asked.
+- ~~**Dec 19, 2:38 AM:** "No cloud profiles yet": cloud sign-in is parked until asked.~~ (replaced Dec 27, 6:17 PM: cloud profiles with Unity Cloud Save, B1703)
 - **Dec 26, 11:53 AM:** cloud profiles are back on the list as a todo: "what will it take to have cloud profiles? profiles that can be ported from device to device."
   Not started; this reopens "No cloud profiles yet" from Dec 19 (B1703).
 - **Dec 27, 12:32 AM (B1765, B1766):** "Are ribbons properly being tracked in your bag??": saved text is kept whole, at any length, and every build checks that a ribbon won comes back from the save.
@@ -1281,7 +1281,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 4:17 PM:** whenever a run is mentioned, its build number is given with it ("rule: when you mention a run, also mention the build number").
 - **Dec 25, 4:24 PM (B1494):** the game shows its build number ("Build N", the CI build number) on the title screen and the Memory page, on both platforms ("build in app?").
 - **Dec 25, 6:26 PM CST (B1513):** The Android build cache leaves out Bee for real (deleted before saving), and every ongoing build that exported for iPhone renews the shared Unity cache, even when its Android half was replaced.
-- **Dec 27, 11:34 AM (B1787):** "yes, testflight": builds of `ongoing` also go to TestFlight as a signed copy, beside the SideStore IPA, which stays; TestFlight was chosen over Firebase App Distribution, asked for at 11:27 AM.
+- ~~**Dec 27, 11:34 AM (B1787):** "yes, testflight": builds of `ongoing` also go to TestFlight as a signed copy, beside the SideStore IPA, which stays; TestFlight was chosen over Firebase App Distribution, asked for at 11:27 AM.~~ (replaced Dec 27, 12:25 PM, by Firebase App Distribution, because some testers are under 13)
 - ~~**Dec 27, 11:55 AM:** the TestFlight copy uses the plain bundle ID `com.timberwilde.ahorsechapter`, the same as every other build, picked on a decision card (B1787).~~ (TestFlight replaced Dec 27, 12:25 PM, by Firebase)
 - ~~**Dec 27, 12:21 PM:** iPhone and iPad testers get your own install link, not TestFlight or Firebase, because some testers are under 13 (B1787).~~ (replaced Dec 27, 12:25 PM, by Firebase)
 - **Dec 27, 12:25 PM (B1787):** iPhone and iPad testers get the game through Google Firebase, not TestFlight, because some testers are under 13 ("testflight will not work due to beta testers under age of 13") and "connecting to a computer won't be an option for collecting device ID";
