@@ -1273,6 +1273,7 @@ Use those only for testing a branch.
   - she turns her head and shoulders to look into each turn),
   - and the horse carries its head straight (at a halt it stands quietly, head ahead, instead of swinging it far around to each side) at every gait, turning it only a little into turns.
   - Land you ride back to keeps its ground textures (no white ground).
+  - The reins move with the rider at every gait and in every turn, and they are gone once you are off (B1859).
 - **Clearer jumping:** the Jump button takes off almost at once; a clean jump clearly carries the horse over the top rail, and a knocked rail is thrown off and falls.
   - Starting any show puts you on its start spot.
 - **Stall gates:** every stall gate in the old barn hangs and swings; the worn ones only look old until you mend and paint them.
