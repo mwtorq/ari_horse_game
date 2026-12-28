@@ -1,4 +1,4 @@
-<!-- Weekly copy of docs/request-backlog.md on the ongoing branch, Dec 28, 2026, 3:22 PM Central. Edit the original, not this. -->
+<!-- Weekly copy of docs/request-backlog.md on the ongoing branch, Dec 28, 2026, 3:23 PM Central. Edit the original, not this. -->
 
 > **About this file.** Copied from the old Cursor Project store (Dec 2026). "the user" in Source and Detail columns is an old nickname; read each credit as "the user," and never address the user by a name. Links to `bc-…` agents, `internal/` and `media/` paths, `preferences.md` and `world-map-guide.md` point to the old store and are not in this repo. **Cleaned up Dec 19, 2026:** reused IDs renumbered (B221 to B224, each row says which ID it had); standing rules, superseded SceneKit-era rows and user-confirmed Unity rows moved to their own sections; every older web and SceneKit ask checked against the Unity game in "Unity coverage of older asks" near the end. Statuses older than that pass may still lag; update rows rather than trusting them.
 

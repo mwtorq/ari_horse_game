@@ -1,6 +1,6 @@
 # Start here: pick up A Horse Chapter where it left off
 
-Updated Dec 28, 2026, 3:22 PM Central. A new copy is made every Monday.
+Updated Dec 28, 2026, 3:23 PM Central. A new copy is made every Monday.
 
 This page is enough to resume the work in a new session, with any assistant. It gives the state of the game, what is
 unfinished, and where every prompt, instruction and decision is kept.
@@ -411,11 +411,75 @@ None.
 - Dec 28, 10:50 AM: is there a way to publish to Firebase but NOT necessarily email testers? / I want every build to go to Firebase, but do not want to email testers every time necessarily.
 - Dec 28, 10:50 AM: "partly" isn't correct.  I can't do what I asked based on your answer.
 - Dec 28, 10:51 AM: yes
+- Dec 28, 10:51 AM: what are you calling this group?
+- Dec 28, 10:51 AM: okay
+- Dec 28, 10:53 AM: 3607 IPA/Firebase done
+- Dec 28, 10:53 AM: 3607 APK done too
+- Dec 28, 10:57 AM: Horse name doesn’t fit on Training page header [IMG_0697.png]
+- Dec 28, 10:57 AM: 1397/1398 combined
+- Dec 28, 11:25 AM: “Turn out all” and horses stay at entrance to barn [IMG_0698.png]
+- Dec 28, 11:26 AM: when trying to tame horses in a herd, they do walk a little unnaturally
+- Dec 28, 11:27 AM: otherwise the taming/herd functionality is good
+- Dec 28, 11:27 AM: when giving food/treats to pets, need to scroll back and forth to get food/treats to allow re-feeding/re-treating
+- Dec 28, 11:39 AM: yes, tack off in pasture
+- Dec 28, 11:39 AM: tack goes back on immediately if you ride from pasture, though
+- Dec 28, 11:41 AM: merged
+- Dec 28, 11:47 AM: fix warnings/deprecation in build workflows
+- Dec 28, 11:54 AM: 3609 Firebase done - notify me? / "it's own test build" ??
+- Dec 28, 11:54 AM: include in 1399
+- Dec 28, 12:02 PM: how do you expand your barn (# of stalls)?
+- Dec 28, 12:03 PM: yes.  proposed prices?
+- Dec 28, 12:04 PM: 1500/2000
+- Dec 28, 12:05 PM: 3613 is test build?
+- Dec 28, 12:15 PM: same PR for barn addition code
+- Dec 28, 12:16 PM: good / I like it
+- Dec 28, 12:17 PM: back door out of barn to access the second wing?
+- Dec 28, 12:25 PM: Training includes a horse I sold and not all of my horses [IMG_0699.png] [IMG_0700.png]
+- Dec 28, 12:32 PM: 1399 ready?
+- Dec 28, 12:33 PM: barn work done?
+- Dec 28, 12:35 PM: Unity set name works
+- Dec 28, 12:36 PM: "let <name> go" button should only come up in a submenu or something - too easy to accidentally click it and fire your stablehand!
+- Dec 28, 12:37 PM: ellipses menu when near a stablehand
+- Dec 28, 12:37 PM: 3614 iPhone failed
+- Dec 28, 12:38 PM: good
+- Dec 28, 12:43 PM: yep
+- Dec 28, 1:01 PM: 3615 success
+- Dec 28, 1:05 PM: fence in front of stalls? [image.png]
+- Dec 28, 1:07 PM: do we really need to wait for 3613 APK and Windows for PR 1399?
+- Dec 28, 1:07 PM: IPA worked
+- Dec 28, 1:07 PM: no, move 1399 now
+- Dec 28, 1:07 PM: but I will wait for the fence fix to merge
+- Dec 28, 1:08 PM: canceling 3613
+- Dec 28, 1:08 PM: merged
+- Dec 28, 1:10 PM: todo: capture entire history of the implementation, all prompts, all instructions, etc. via markdown and send to repo / schedule to run every Monday
+- Dec 28, 1:11 PM: no, make that a todo
+- Dec 28, 1:38 PM: In file included from Il2CppTempDirArtifacts/Release/artifacts/arm64/jzjk/gu8pryouw3061.lump.cpp:2: / In file included from ./Il2CppOutputProject/IL2CPP/libil2cpp/os/Win32/Console.cpp:1: / In file included from Il2CppOutputProject/IL2CPP/libil2cpp/il2cpp-config.h:3: / In file included from /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.1.sdk/u
+- Dec 28, 1:39 PM: no
+- Dec 28, 2:24 PM: Reins flying around when riding and turning? [IMG_0702.png] [IMG_0705.png]
+- Dec 28, 2:26 PM: Reins fly around and turn pink when getting off [IMG_0707.png]
+- Dec 28, 2:26 PM: Who sells the pet backpack?
+- Dec 28, 2:30 PM: Something flickering around in pet backpack before dog goes in [IMG_0708.png]
+- Dec 28, 2:32 PM: Can’t ride horse or see any other options when horse is by town announcement board  / Should be able to click announcement board to get rid of it
+- Dec 28, 2:32 PM: No check build
+- Dec 28, 2:33 PM: Horseshoe visible? [IMG_0709.png]
+- Dec 28, 2:35 PM: All done?
+- Dec 28, 2:39 PM: Merged
+- Dec 28, 2:44 PM: Dog spins around in place if it can’t stand next to you [IMG_0710.png]
+- Dec 28, 2:45 PM: Tri color one
+- Dec 28, 2:46 PM: Can partly walk through horse [IMG_0711.png]
+- Dec 28, 2:46 PM: Also can “bump” it when walking into it
+- Dec 28, 2:47 PM: Remove that I mean
+- Dec 28, 2:55 PM: Reins all fixed in 1403?
+- Dec 28, 2:56 PM: Looks better
+- Dec 28, 2:57 PM: Merged
+- Dec 28, 3:07 PM: No
+- Dec 28, 3:08 PM: Implement the weekly history archive
+- Dec 28, 3:08 PM: Any questions?
 
 ## The full record
 
-- **Prompts**: 1138 messages, word for word, one file per day.
-  - [Mon, Dec 28](prompts/2026-12-28.md): 30 messages
+- **Prompts**: 1202 messages, word for word, one file per day.
+  - [Mon, Dec 28](prompts/2026-12-28.md): 94 messages
   - [Sun, Dec 27](prompts/2026-12-27.md): 83 messages
   - [Sat, Dec 26](prompts/2026-12-26.md): 25 messages
   - [Fri, Dec 25](prompts/2026-12-25.md): 217 messages

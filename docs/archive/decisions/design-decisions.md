@@ -1,4 +1,4 @@
-<!-- Weekly copy of docs/design-decisions.md on the ongoing branch, Dec 28, 2026, 3:22 PM Central. Edit the original, not this. -->
+<!-- Weekly copy of docs/design-decisions.md on the ongoing branch, Dec 28, 2026, 3:23 PM Central. Edit the original, not this. -->
 
 # A Horse Chapter: design decisions record
 
