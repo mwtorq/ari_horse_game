@@ -850,6 +850,17 @@ Use those only for testing a branch.
   - Several profiles per device, each with its own rider name and ranch name (default Emerald Pasture).
   - Change names in the menu, or Rename beside a profile, gives you or your ranch a new name at any time.
   - New game asks to confirm; profiles can be deleted.
+- **Cloud profiles** keep a profile the same on an iPhone, an iPad, an Android device and a Windows PC, for players who want that; the game plays the same without it.
+  - **Menu > Profiles > Cloud** signs in on Unity's sign-in page, where Google is one of the choices, after a page for a grown-up.
+  - The game's [privacy policy](https://sites.google.com/view/a-horse-chapter-privacy-policy) opens from the grown-up page, the Cloud page and the Cloud account page.
+  - A new device can also join by a short code that is typed on a device already signed in.
+  - **Import** puts one profile of the device, or all of them, in the cloud.
+  - **Play here** brings a cloud profile to the device, and a first launch offers it before the story starts.
+  - New profiles made while signed in start in the cloud.
+  - The game saves to the cloud every few minutes of play and when the app is put away, and it loads the newest save when it opens.
+  - A profile played on two devices at once asks which save to go on with, or keeps both.
+  - Without internet the game goes on from the device's own save and catches up later.
+  - A profile can be taken off one device or deleted everywhere, and the cloud account can be deleted in the game.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
 - **Silent mode:** on iPhone and iPad the game goes quiet when the device is set to silent, like other games.
 - **Loading screen at launch:** the game opens on a small loading screen and loads the ranch and world behind it, so a first launch after an install no longer runs into iOS's start-up time limit on a 3 GB iPad.
@@ -891,7 +902,7 @@ Use those only for testing a branch.
   - The crash line carries those iOS figures.
   - Textures stream on every device: what is close to the camera loads at full detail, and what is far away loads at less, inside a fixed memory budget.
   - On those iPads, nearby textures are now twice as sharp as before, and far ones are never blurrier than before.
-- **Fewer words on screen:** a three-dot button (top right) holds Map, Tasks, Call horse and the look setting (on an upright phone the list opens as a compact grid of two columns at the top, so it covers little of the view); coins and gems are icons with numbers.
+- **Fewer words on screen:** a three-dot button (top right) holds Map, Tasks, Horses and the look setting (on an upright phone the list opens as a compact grid of two columns at the top, so it covers little of the view); coins and gems are icons with numbers.
   - The words size and place themselves from the screen's size, shape and safe area: on a narrow screen (an iPad window, split view or portrait) text shrinks, and the status lines (ranch repairs, an open championship, the clock, coins) stack one under another instead of sharing a row, so nothing overlaps or is cut off.
   - Every note and button measures its own words: text too long for its place is drawn smaller, and a note that still does not fit gets a taller box (the repair note sits fully above its button).
   - Buttons and panels also size themselves from the screen's shape, so they fit side by side in a narrow window.
@@ -1004,7 +1015,9 @@ Use those only for testing a branch.
   - In winter, footprints and hoof prints show in the snow, in both looks.
   - The tundra keeps its snow all year.
 - **Kitchen garden:** six raised beds in the picket-fenced yard.
-  - Buy seeds or half-grown starter plants and a watering can at the garden center, plant, and water once a day from the pump.
+  - Buy seeds or half-grown starter plants at the garden center, plant, and water once a day.
+  - Take the watering can that stands by the beds, and fill it at the hand pump beside them, at the barn's pump or at any of the ranch's water troughs.
+  - At a bed with an empty can, the button fills it right there.
   - 61 kinds grow in it: 29 vegetables, 6 berries and melons, 11 herbs, 13 flowers, and oats and alfalfa for the horses.
   - Every kind has its own plants in the beds, with the tomatoes, pumpkins or blooms showing when it is ready to pick.
   - Vines, bushes and flowers grow in thick with leaves down to the soil, and every bloom is bright in the sun.
@@ -1134,7 +1147,7 @@ Use those only for testing a branch.
   - Horses for sale always stand level and square, wherever the horse they were copied from happened to be grazing.
   - A new horse goes to the lowest free stall.
   - Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
-- **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
+- **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, where it is now, the day it became yours, what you paid and what it could be sold for.
   - A mare in foal says so under her name, with how far along she is and the days to go, and her family page says it too (B1796).
   - Rename beside a horse gives it a new name, wherever it is.
   - When a wild horse comes to trust you, a box asks what you will name it.
@@ -1145,7 +1158,7 @@ Use those only for testing a branch.
   - A horse you sold can turn up again, though it is rare: about 3 times in 100, a seller's new stock (Rosa, the City Horse Market or a homestead) includes one you sold at least 9 game days ago.
   - It stands there under the name you gave it, with the same breed, coat and stats, and you can buy it back.
   - Rarer still, a traveler on the road may be riding it, about 2 times in 100 when their horse is of its breed and coat, and tells you its name when you talk.
-- **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one).
+- **Call your horse** from anywhere outdoors with a whistle: tap Call beside it in the Horses list, which also says how far away each horse is.
   - It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes around out of sight behind you first.
   - The horse you last rode comes with you when you travel by the map.
 - **Your horse waits for you:** get off and it stands where you left it until you call it, lead it or ride it again.
@@ -1482,12 +1495,15 @@ Use those only for testing a branch.
 ### Shows and championships
 - **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line.
   - Your horse stands still on the line through the count: it can't walk off, turn, back up or jump before the clock starts.
+  - Messed up?
+    **Quit round** (tap once more to confirm) ends any round before the finish: jumping, barrels, the race lap, dressage or cross-country.
+  - A round you quit has no score or prize and does not count, even in a championship, and your horse goes back to the start, ready to try again.
   - The show grounds run rounds from 8 AM and close by 8 PM, a show waits while its host has gone home, and nothing starts that cannot finish before midnight.
 - **Jumping round** at the jump ring with Hilary: jump the six fences in the order of their numbers, then ride through the finish flags, within 90 seconds.
-  - A clean jump you time yourself scores 15 points, one the horse takes by itself 9 and a rail down 3, a quick finish adds up to 15, and ribbons come at 30, 60 and 90 points.
-  - Every round has a new course, drawn from 13 checked layouts, and its fences change height and grow as you level up.
-  - Start takes you to the ring's entrance, facing the course, and a three-second countdown holds the horse there before the clock runs.
-  - The six fences make one flowing course, numbered 1 to 6, with four or five canter strides between fences in a line and wide turns between lines.
+  - A clean jump you time yourself scores 15 points, one the horse takes by itself 9 and a rail down 3, every 2 seconds left on the clock at the finish add 1 more point, and ribbons come at 30, 60 and 90 points.
+  - Every round has a new course, drawn from 20 checked layouts, and its fences change height and grow as you level up.
+  - Start puts you on the course's starting line, facing fence 1, and a three-second countdown holds the horse there before the clock runs.
+  - Each of the 20 courses is built like a real one: three straight lines of two fences, four or five canter strides apart, down the long sides and across the diagonals, with one wide turn between lines.
   - Red and white flags mark the start and the finish, red on your right.
 - **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed.
   - Up to three **townsfolk race the lap with you** on their own horses: they start beside you, gallop the whole track in their own lanes and move over rather than run into you, and the order over the line decides the ribbons.
@@ -1866,7 +1882,7 @@ Use those only for testing a branch.
 - **World map names stay clear (B1443):** a place's name never sits on another place's square or on another name, and a name with no room is in the list you get by tapping there.
   - The map screen has a solid page behind it, and the "Which place?" chooser has a solid box with its title on top (B1446).
   - The title sits on the page above the map (B1456), Close stays inside the screen, and no name hides under the red arrow that marks you.
-- **Lists scroll with a finger (B1429):** lists such as Call horse and the Bag show no scroll bar squeezing their rows, and they show as many rows as fit before they scroll.
+- **Lists scroll with a finger (B1429):** lists such as the Bag show no scroll bar squeezing their rows, and they show as many rows as fit before they scroll.
 - **Android keeps its system buttons (B1449):** the Back, Home and Recents bar stays on screen, and the game's buttons sit above it.
 - App icon: the paint horse on a blue background.
 - The app is named A Horse Chapter under the icon and on the title screen.

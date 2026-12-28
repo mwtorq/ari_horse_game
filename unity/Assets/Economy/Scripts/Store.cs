@@ -90,7 +90,7 @@ namespace Economy
             {
                 C("Horse feed", "haybale", "Bale of hay, delivered", "a bale of hay taken straight to the hay stack in your barn", 10),
                 C("Horse feed", "treat", "Bunch of carrots", "3 treats for a horse", 12, 3),
-                C("Tools", "can", "Watering can", "waters 6 garden beds; fill it at the pump", 15, keeps: true),
+                C("Tools", "can", "Watering can", "waters 6 garden beds; fill it at a pump or a trough", 15, keeps: true),
                 C("Tools", "rake", "Garden rake", "rake an empty bed before planting: one more of every crop from it", 18, keeps: true),
                 C("Tools", "nutrients", "Plant nutrients", "3 doses: feed a planted bed for two more of its crop", 12, 3),
                 C("Tools", "fastgrow", "Fast-grow elixir", "a planted bed grows a day at once", 25),

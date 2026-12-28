@@ -10,7 +10,8 @@ namespace Backlog
     /// The kitchen garden in front of the ranch house (design point 12 "plant", backlog B247; older ask B53).
     /// Six raised beds (GardenBeds from Tools/blender/build_garden.py, placed by RanchSceneBuilder). Buy seeds or
     /// starter plants (Economy.Plants, over sixty kinds; B1508) and a watering can at Frank's Garden Center; fill the
-    /// can at the pump (6 beds a can). On foot beside an empty bed, Plant opens a page of picture cards with the seeds
+    /// can (6 beds a can) at the hand pump beside the beds, the barn's pump or any of the ranch's troughs. The can that
+    /// stands by the beds is yours to take, so nobody is stuck without one (B1802). On foot beside an empty bed, Plant opens a page of picture cards with the seeds
     /// you have; beside a planted bed, Water once a game day. Each morning after a watered day the crop grows a day;
     /// each kind takes its own number of watered days. An unwatered bed waits; nothing dies. Kept per profile.
     /// Extras from the garden center (design point 12; backlog B314): a rake (keeps) to rake an empty bed before
@@ -53,7 +54,10 @@ namespace Backlog
         Bed picking;                 // the bed the seed page is open for
         int page;
         Bed near;
-        RanchStation nearPump;
+        Transform gardenPump;        // the hand pump beside the beds (RanchSceneBuilder; B1802)
+        enum Source { None, GardenPump, Pump, Trough, PastureTrough }
+        Source nearWater;            // where the can can be filled from here
+        RanchStation nearTrough;
         Transform frank;
         int harvestWorth;           // coins Frank, standing beside you, pays for every crop in the bag
         float nearAt, tickAt, lookFrankAt;
@@ -94,6 +98,7 @@ namespace Backlog
                 if (t0.name == "GardenBed0") { root = t0.parent; break; }
             if (root == null) return;
             plants = root.GetComponentInParent<GardenPlants>();
+            gardenPump = root.Find("GardenPump");
             for (int i = 0; i < 6; i++)
             {
                 var t = root.Find("GardenBed" + i);
@@ -147,7 +152,7 @@ namespace Backlog
 
         void WaterBed(Bed b)
         {
-            if (Water < 1) { Say("The watering can is empty. Fill it at the pump."); return; }
+            if (Water < 1) { Say("The watering can is empty. Fill it at the pump beside the beds."); return; }
             RanchStore.SetInt(WaterKey, Water - 1);
             b.wet = Day;
             RanchStore.Flush();
@@ -206,8 +211,19 @@ namespace Backlog
             }
         }
 
-        void FillCan()
+        void TakeCan()
         {
+            RanchWallet.Add(Can, 1);
+            RanchStore.Flush();
+            Say("The watering can is yours. Fill it at the pump beside the beds.");
+        }
+
+        void FillCan(Source from)
+        {
+            if (from == Source.Trough && nearTrough != null) nearTrough.Take(0.05f);
+            Vector3 at = transform.position + transform.forward * 0.5f + Vector3.up * 0.5f;
+            GameSound.GameSounds.Play(GameSound.GameSounds.WaterPour, at, 0.8f);
+            if (from == Source.Pump || from == Source.GardenPump) GameSound.GameSounds.Play(GameSound.GameSounds.PumpStroke, at, 0.85f);
             RanchStore.SetInt(WaterKey, CanHolds);
             RanchStore.Flush();
             Say($"The watering can is full: enough for {CanHolds} beds.");
@@ -220,7 +236,7 @@ namespace Backlog
             if (Time.time > tickAt) { tickAt = Time.time + 2f; if (beds.Count > 0) Grow(); }
             if (Time.time < nearAt) return;
             nearAt = Time.time + 0.2f;
-            near = null; nearPump = null; harvestWorth = 0;
+            near = null; nearWater = Source.None; nearTrough = null; harvestWorth = 0;
             if (player == null || player.Riding) { picking = null; return; }
             Vector3 me = transform.position;
             float best = float.MaxValue;
@@ -234,12 +250,49 @@ namespace Backlog
             }
             if (picking != null && (picking != near || picking.crop != 0)) picking = null;      // walked away, or planted
             if (near != null) return;
-            if (RanchWallet.Count(Can) > 0 && Water < CanHolds)
-                foreach (var st in FindObjectsByType<RanchStation>(FindObjectsSortMode.None))
-                    if (st != null && st.kind == RanchStation.Kind.Pump && (st.transform.position - me).sqrMagnitude < st.reach * st.reach * 1.4f) { nearPump = st; break; }
+            FindWater(me);
             if (frank == null && Time.time > lookFrankAt) { lookFrankAt = Time.time + 10f; frank = RanchQuests.PersonWithRole("gardener"); }
             if (frank != null && (frank.position - me).sqrMagnitude < 3.6f * 3.6f)
                 foreach (var it in Harvested()) harvestWorth += RanchWallet.Count(it.id) * it.sell;
+        }
+
+        /// <summary>The pump or trough in reach, if any. It counts without a can or with a full one too, so that the button
+        /// there can say what is missing (user, Dec 27, 2026: "I cannot fill watering can in barn"; B1802).</summary>
+        void FindWater(Vector3 me)
+        {
+            if (gardenPump != null && Flat(gardenPump.position - me) < 2.2f) { nearWater = Source.GardenPump; return; }
+            if (stations == null) stations = FindObjectsByType<RanchStation>(FindObjectsSortMode.None);
+            foreach (var st in stations)
+            {
+                if (st == null || Flat(st.transform.position - me) > st.reach * 1.18f) continue;
+                if (st.kind == RanchStation.Kind.Pump) { nearWater = Source.Pump; return; }
+                if (st.kind == RanchStation.Kind.Trough && st.level > 0.08f) { nearWater = Source.Trough; nearTrough = st; }
+            }
+            if (nearWater != Source.None) return;
+            var pasture = RanchPasture.Home;
+            if (pasture != null && pasture.water != null && Flat(pasture.water.position - me) < 2.4f) nearWater = Source.PastureTrough;
+        }
+
+        RanchStation[] stations;
+
+        static float Flat(Vector3 d) { return Mathf.Abs(d.y) > 3f ? float.MaxValue : new Vector2(d.x, d.z).magnitude; }
+
+        void WaterButton()
+        {
+            if (RanchWallet.Count(Can) < 1)
+            {
+                if (nearWater == Source.GardenPump) { if (Ranch.RanchHud.Button(Slot(0), "Take the\nwatering can", button)) TakeCan(); return; }
+                GUI.enabled = false;
+                Ranch.RanchHud.Button(Slot(0), "Your watering can is\nby the garden beds", button);
+                GUI.enabled = true;
+            }
+            else if (Water >= CanHolds)
+            {
+                GUI.enabled = false;
+                Ranch.RanchHud.Button(Slot(0), $"Watering can full\n({Water}/{CanHolds})", button);
+                GUI.enabled = true;
+            }
+            else if (Ranch.RanchHud.Button(Slot(0), $"Fill watering can\n({Water}/{CanHolds})", button)) FillCan(nearWater);
         }
 
         /// <summary>Every garden crop Frank buys.</summary>
@@ -270,7 +323,7 @@ namespace Backlog
         bool Over(Vector2 gui)
         {
             if (picking != null) return true;
-            if (near == null && nearPump == null && harvestWorth <= 0) return false;
+            if (near == null && nearWater == Source.None && harvestWorth <= 0) return false;
             return Slot(0).Contains(gui) || (near != null && (Slot(1).Contains(gui) || Slot(2).Contains(gui)));
         }
 
@@ -290,7 +343,7 @@ namespace Backlog
             if (player != null && !player.Riding)
             {
                 if (near != null) BedButtons(near);
-                else if (nearPump != null) { if (Ranch.RanchHud.Button(Slot(0), $"Fill watering can\n({Water}/{CanHolds})", button)) FillCan(); }
+                else if (nearWater != Source.None) WaterButton();
                 else if (harvestWorth > 0 && !Store.IsOpen && Ranch.RanchHud.Button(Slot(0), $"Sell harvest\n+{harvestWorth} coins", button)) SellHarvest();
             }
             if (Time.time < saidUntil && said.Length > 0)
@@ -336,9 +389,12 @@ namespace Backlog
             }
             else if (RanchWallet.Count(Can) < 1)
             {
-                GUI.enabled = false;
-                Ranch.RanchHud.Button(Slot(0), grow + "\nneeds a watering can", button);
-                GUI.enabled = true;
+                if (Ranch.RanchHud.Button(Slot(0), "Take the\nwatering can", button)) TakeCan();
+            }
+            else if (Water < 1)
+            {
+                // The pump stands beside the beds: an empty can is filled right from here.
+                if (Ranch.RanchHud.Button(Slot(0), $"Fill watering can\n(0/{CanHolds})", button)) FillCan(Source.GardenPump);
             }
             else if (Ranch.RanchHud.Button(Slot(0), $"Water {name}\n(can {Water}/{CanHolds})", button)) WaterBed(b);
         }

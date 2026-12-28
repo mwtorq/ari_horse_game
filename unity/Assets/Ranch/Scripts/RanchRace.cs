@@ -217,21 +217,12 @@ namespace Ranch
             running = kind;
             // The horse is set on the line, facing the way of travel (the first barrel, in the pen).
             RanchHorse onLine = player != null ? player.Mount : null;
-            Transform line = kind == Kind.Race ? raceStart : barrelStart;
             penalty = 0f;
             hitUntil = 0f;
             if (kind == Kind.Barrels) SetBarrels();
             else raceWay = raceStart.forward * (UnityEngine.Random.value < 0.5f ? -1f : 1f);   // either way round (B1581)
-            if (onLine != null && line != null)
-            {
-                Vector3 spot = line.position, face = kind == Kind.Race ? raceWay : line.forward;
-                if (kind == Kind.Barrels) face = (barrels[0].position + barrels[1].position + barrels[2].position) / 3f - spot;
-                face.y = 0f;
-                if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
-                float yaw = face.sqrMagnitude > 0.01f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : onLine.transform.eulerAngles.y;
-                onLine.PlaceAt(spot + Vector3.up * 0.1f, yaw);
-                player.FaceArrival(yaw);
-            }
+            PlaceOnLine(kind, onLine);
+            ShowQuit.Reset();
             startedAt = Time.time;
             countdownEnd = Time.time + CountdownSeconds;
             if (onLine != null) onLine.holdUntil = countdownEnd;
@@ -254,6 +245,33 @@ namespace Ranch
             }
             else banner = "Turn once around each of the three barrels, then back to the gate. A barrel knocked over adds 5 seconds.\nHold Tight turn to swing around a barrel.";
             bannerUntil = Time.time + CountdownSeconds + 2f;
+        }
+
+        void PlaceOnLine(Kind kind, RanchHorse horse)
+        {
+            Transform line = kind == Kind.Race ? raceStart : barrelStart;
+            if (horse == null || line == null) return;
+            Vector3 spot = line.position, face = kind == Kind.Race ? raceWay : line.forward;
+            if (kind == Kind.Barrels) face = (barrels[0].position + barrels[1].position + barrels[2].position) / 3f - spot;
+            face.y = 0f;
+            if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
+            float yaw = face.sqrMagnitude > 0.01f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : horse.transform.eulerAngles.y;
+            horse.PlaceAt(spot + Vector3.up * 0.1f, yaw);
+            player.FaceArrival(yaw);
+        }
+
+        /// <summary>Quit round (B1805): nothing is timed or counted, the other riders go home, and the horse is back on the line.</summary>
+        void Quit()
+        {
+            Kind kind = running;
+            countdownEnd = -1f;
+            tightHeld = false;
+            Stop(ShowQuit.Line);
+            if (kind == Kind.Race) Travelers.RaceRivals.Clear();
+            RanchHorse horse = player != null ? player.Mount : null;
+            if (horse != null) { horse.holdUntil = 0f; horse.PullUp(); }
+            PlaceOnLine(kind, horse);
+            RanchQuests.HostAgain(kind == Kind.Race ? "racetrack host" : "barrel racing host");
         }
 
         void Stop(string why)
@@ -317,7 +335,7 @@ namespace Ranch
         }
 
         /// <summary>True when a touch at this GUI point belongs to the start or tight turn button, so it does not steer the horse.</summary>
-        public bool Over(Vector2 gui) => (offer != Kind.None && running == Kind.None && StartRect().Contains(gui)) ||
+        public bool Over(Vector2 gui) => (running != Kind.None && ShowQuit.At().Contains(gui)) || (offer != Kind.None && running == Kind.None && StartRect().Contains(gui)) ||
                                          (running == Kind.Barrels && !Counting && TightRect().Contains(gui));
 
         void OnGUI()
@@ -333,6 +351,7 @@ namespace Ranch
             title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.1f);
 
             if (Event.current.type == EventType.Repaint) tightHeld = false;
+            if (running != Kind.None && ShowQuit.Pressed(button)) Quit();
             if (running != Kind.None && Counting)
             {
                 int n = Mathf.Clamp(Mathf.CeilToInt(countdownEnd - Time.time), 1, 3);

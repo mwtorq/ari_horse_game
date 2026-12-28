@@ -253,7 +253,8 @@ namespace Ranch
                 if (e.venue == "race") marks[k] = 31.5f + r * 2.5f + k * 2.2f;
                 else if (e.venue == "barrel") marks[k] = 42f + r * 3.5f + k * 3f;
                 else if (e.venue == "dressage") marks[k] = Mathf.Round((76f - r * 6f - k * 4.5f) * 10f) / 10f;   // percent
-                else marks[k] = Mathf.Round(96f - r * 12f - k * 12f);
+                // Jumping pays a point for every two seconds left (RanchShow), for the entered riders too.
+                else marks[k] = Mathf.Round((e.venue == "jump" ? 104f : 96f) - r * 12f - k * 12f);
             }
             System.Array.Sort(marks, names);
             if (!LowerWins(e.venue)) { System.Array.Reverse(marks); System.Array.Reverse(names); }

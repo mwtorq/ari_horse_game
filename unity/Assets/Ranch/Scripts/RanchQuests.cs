@@ -92,6 +92,9 @@ namespace Ranch
         /// <summary>A round was started some other way than HostButton's Start: the talk is used up.</summary>
         public static void HostUsed(string role) { hostTalked.Remove(role); }
 
+        /// <summary>A round was quit partway (ShowQuit): its host lets you start again without another talk.</summary>
+        public static void HostAgain(string role) { hostTalked[role] = Time.time; }
+
         /// <summary>True when the person with this role is within talking reach of that spot.</summary>
         public static bool HostInReach(string role, Vector3 from)
         {

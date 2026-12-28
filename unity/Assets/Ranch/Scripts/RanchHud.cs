@@ -6,7 +6,7 @@ namespace Ranch
     /// <summary>
     /// Shared pieces of the on-screen controls (B323, B324: "too many words on the screen"). One small button in
     /// the top right corner (three dots) opens a short list for the things that are not needed every minute: Map,
-    /// Tasks, Call horse and the look setting. Other scripts ask <see cref="MenuOpen"/> and place their button with
+    /// Tasks, Horses and the look setting. Other scripts ask <see cref="MenuOpen"/> and place their button with
     /// <see cref="MenuSlot"/>. Icons are drawn into small textures here, so no font has to carry arrow glyphs.
     /// </summary>
     public static class RanchHud
