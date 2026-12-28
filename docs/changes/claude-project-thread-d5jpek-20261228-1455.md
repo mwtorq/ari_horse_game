@@ -1,3 +1,0 @@
-## backlog: Open
-
-| B1863 | A following dog spins around in place when it can't stand next to you | built, awaiting your check | User → coordinator | 2026-12-28 | User (2:44 PM CST), with a picture from a phone, on foot beside the horse: "Dog spins around in place if it can't stand next to you", then (2:45 PM CST): "Tri color one" (the Jack Russell). When its place beside you is taken, the dog goes to the nearest free spot near you, or sits where it is if there is none. From reading the code: with its place blocked it kept picking a new point on the path you had walked, or turned away from the horse behind its spot, so it never arrived. Not seen in Unity yet. | B1795 |
