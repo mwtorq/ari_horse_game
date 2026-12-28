@@ -1754,6 +1754,7 @@ namespace World.EditorTools
                     {
                         var p = b.TransformPoint(plan.center + new Vector3(plan.extents.x * 0.45f * i, 0f, plan.extents.z * 0.45f * j));
                         if (!WorldSea.LandHeight(p.x, p.z, out _)) continue;
+                        if (WorldPool.At(p, out _, out _) != null) continue;       // its own swimming pool (B1809)
                         float deep = WorldSea.DepthAt(p);
                         if (deep <= 0.02f) continue;
                         wet++;

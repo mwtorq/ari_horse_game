@@ -561,15 +561,16 @@ namespace World.EditorTools
             var parent = new GameObject("Places").transform;
             parent.SetParent(holder, false);
             int placed = 0, missing = 0;
-            var poolsAt = file.props.Where(q => ModelWater.TryGetValue(q.m, out var w) && w.poolsFlat != null && w.poolsFlat.Length > 0).Select(q => new Vector2(q.x, q.z)).ToList();
+            var poolsAt = file.props.Where(q => ModelWater.TryGetValue(q.m, out var w) && w.poolsFlat != null && w.poolsFlat.Length > 0).Select(q => new Vector3(q.x, q.r, q.z)).ToList();
             foreach (var p in file.props)
             {
-                var prefab = PrefabFor(BlockFor(p.m, p.x, p.z, poolsAt));
+                float turn = p.r;
+                var prefab = PrefabFor(BlockFor(p.m, p.x, p.z, poolsAt, ref turn));
                 if (prefab == null) { missing++; continue; }
                 var h = new GameObject(p.m.Replace("ranch:", "")).transform;
                 h.SetParent(parent, false);
                 h.position = new Vector3(p.x, p.y, p.z);
-                h.rotation = Quaternion.Euler(0f, p.r, 0f);
+                h.rotation = Quaternion.Euler(0f, turn, 0f);
                 if (p.s != null && p.s.Length == 3) h.localScale = new Vector3(p.s[0], p.s[1], p.s[2]);
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, h);
                 inst.transform.localPosition = Vector3.zero;

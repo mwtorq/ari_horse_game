@@ -95,11 +95,14 @@ namespace World.EditorTools
             return cells.ToArray();
         }
 
-        /// <summary>The street block a prop stands for: under a landmark with a pool, the one that is open for its basins.</summary>
-        static string BlockFor(string model, float x, float z, List<Vector2> poolsAt)
+        /// <summary>The street block a prop stands for: under a landmark with a pool, the one that is open for its basins,
+        /// turned the way the landmark is (build 3596: the landmark faces the other way, and its pools lay over solid street).
+        /// poolsAt: x, turn and z of each landmark with a pool.</summary>
+        static string BlockFor(string model, float x, float z, List<Vector3> poolsAt, ref float turn)
         {
             if (model != "CityBlock") return model;
-            foreach (var p in poolsAt) if (Mathf.Abs(p.x - x) < 1f && Mathf.Abs(p.y - z) < 1f) return "CityBlockPool";
+            foreach (var p in poolsAt)
+                if (Mathf.Abs(p.x - x) < 1f && Mathf.Abs(p.z - z) < 1f) { turn = p.y; return "CityBlockPool"; }
             return model;
         }
     }
