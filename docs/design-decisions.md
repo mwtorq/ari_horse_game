@@ -691,6 +691,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 8:57 PM:** "Button text wraps": a word on a button never splits across two lines (B705).
 - **Dec 27, 8:57 PM:** "Buttons need better aligned": the three-dot menu buttons line up in an even grid with no gaps (B1818).
 - **Dec 27, 9:03 PM:** "can't swim down when higher up in the sea", "can only swim up": a swimmer can go down as well as up from any height over the sea city, with or without gear, and Down never vanishes while there is water below (B1666).
+- **Dec 28, 9:42 AM:** Close on a menu goes back to the menu it came from, in every submenu; closing one pet, for example, goes back to the Pets menu (B1834).
+- **Dec 28, 9:46 AM:** Mow, Turn out all and Stable all show in the three-dot menu only at your own ranch (B1837).
+- **Dec 28, 9:49 AM:** Mow shows only when you are on grass at your ranch (B1837).
+- **Dec 28, 9:46 AM:** the three-dot menu's buttons are grouped by purpose (B1838).
 
 ## 9. Horse care and needs
 
@@ -1102,6 +1106,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 12:33 PM (B1450):** "Hair does not look natural now": no strand cards that poke out past the hair's outline; the townsfolk keep the strand-textured hair until a closer-fitting pass is shown and accepted.
 - **Dec 25, 12:33 PM (B1475):** townsfolk strand hair stays off until a before/after board shows it looking natural (user: "Hair does not look natural now").
 - **Dec 27, 6:37 PM:** "there need to be people sitting in the theatre when watching movies at Majestic Cinema": both halls have a seated audience while a movie plays (B1806).
+- **Dec 28, 9:45 AM:** no two people in view look the same ("Two identical people") (B992).
 
 ## 15. Opening story
 
@@ -1188,6 +1193,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 11:05 PM (B1762):** "Also when looking in bag": the clock, hunger and thirst also stand still while the Bag is open.
 - **Dec 27 (B1771, the thread's pick):** no camping within 60 m of a shop's door in any town; ride out a little way to pitch the tent.
 - **Dec 27, 9:45 AM (B1782):** "Should you be able to take a job at a landmark when it's closed?", then "Yes" to no: no job is offered at a workplace while it is closed; it says when its jobs open instead, and places that never close keep theirs.
+- **Dec 28, 9:42 AM:** opening any menu pauses the game clock, as the map already does (B1835, B1761).
 
 ## 17. Sound
 
@@ -1260,6 +1266,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 6:20 PM:** why Google is the cloud sign-in: "people will need Google for Firebase, so Google makes more sense".
   A username and password, raised at 6:21 PM, is not used (B1703).
 - **Dec 27, 9:12 PM:** cloud sign-in does not collect or store players' email addresses; asked whether the game should start asking for them, "no, leave it be" (B1703).
+- **Dec 28, 9:49 AM:** players can choose to set a made-up name for their cloud account, with "Set my name" on the Account page; it is optional and shows in Unity's Player Management ("Do it") (B1839).
+- **Dec 28, 9:50 AM:** the game also asks for that name when a player sets up their cloud profile, and they can skip it (B1839).
 
 ## 21. Builds, CI and repository
 
