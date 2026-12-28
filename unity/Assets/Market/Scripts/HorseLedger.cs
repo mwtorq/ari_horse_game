@@ -80,10 +80,10 @@ namespace Market
             h.gameObject.SetActive(false);
             RanchHorse.Roster++;
             Debug.Log($"[Market] sold {n} for {price}");
-            return char.ToUpperInvariant(who[0]) + who.Substring(1) + " is sold for " + price + " coins. Rosa found it a good home.";
+            return char.ToUpperInvariant(who[0]) + who.Substring(1) + " is sold for " + price + " coins. " + (h.seaOnly ? "The Kelp Stables found it a good home in the sea." : "Rosa found it a good home.");
         }
 
-        static bool MerHorsesGuard(RanchHorse h) => Backlog.MerHorses.IsMerHorse(h);
+        static bool MerHorsesGuard(RanchHorse h) => Backlog.MerHorses.IsMerHorse(h) && !h.Tamed;
 
         /// <summary>Takes a sold mark off a horse that comes back to you (the Paint bought again from Rosa).</summary>
         public static void Unsell(string objectName) => RanchStore.SetInt(SoldKey(objectName), 0);

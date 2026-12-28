@@ -681,6 +681,8 @@ namespace Ranch
         void SendHome(RanchHorse h)
         {
             string who = h.Needs != null ? h.Needs.displayName : "The horse";
+            // A mer-horse goes to a stall of the stables in the sea, never to the ranch (B1824).
+            if (h.seaOnly) { Say(SeaStall != null ? SeaStall(h) : who + " lives in the sea."); return; }
             RanchStall free = null;
             float nearest = float.MaxValue;
             foreach (var st in RanchStall.All())
@@ -1044,6 +1046,8 @@ namespace Ranch
         /// <summary>A horse that won't take hay or treats (Backlog.MerHorses: mer-horses eat only kelp) returns
         /// the line to show; null lets the food through.</summary>
         public static System.Func<RanchHorse, string> RefuseFood;
+        /// <summary>Sends a sea horse to a stall in the sea and returns the line to show (set by Backlog.MerHorses).</summary>
+        public static System.Func<RanchHorse, string> SeaStall;
 
         static string Refused(RanchHorse h)
         {

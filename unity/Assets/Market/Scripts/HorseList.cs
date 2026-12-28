@@ -83,7 +83,7 @@ namespace Market
             rows.Clear();
             var owned = Owned();
             // A mer-horse you tamed or bought is yours and is listed (user, Dec 27, 2026: "can't fully tame a
-            // merhorse?"), but it lives in the sea: it is not sold, and it does not count as the one horse you keep.
+            // merhorse?"), but it lives in the sea: it does not count as the one horse you keep.
             ownedCount = 0;
             foreach (var h in owned) if (!h.seaOnly) ownedCount++;
             // A wild horse you have just won over is not at the ranch yet, but it comes when you call.
@@ -110,7 +110,7 @@ namespace Market
                     head = Cap(h.Needs.displayName) + "   (" + breed + kind + (HorseMarket.IsCommon(breed) || breed == "Horse" ? "" : ", rare breed") + ")",
                     stats = stats,
                     foal = Backlog.Breeding.FoalWords(h),
-                    tail = (where.Length > 0 ? where + ".   " : "") + since + (h.seaOnly ? "." : ".   Could sell for " + worth + " coins."),
+                    tail = (where.Length > 0 ? where + ".   " : "") + since + ".   Could sell for " + worth + " coins.",
                 });
             }
         }
