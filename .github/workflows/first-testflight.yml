@@ -1,4 +1,4 @@
-name: Share build 3599 with the Firebase testers
+name: Firebase group for the owner
 on:
   push:
     branches: [claude/testflight-first-upload]
@@ -6,13 +6,13 @@ permissions:
   contents: read
 jobs:
   share:
-    name: Share build 3599 with the Firebase testers
+    name: Firebase group for the owner
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
       - run: pip install -q google-auth requests
-      - run: python3 share.py
+      - run: python3 group.py
         env:
           FIREBASE_APP: ${{ secrets.FIREBASE_IOS_APP_ID }}
           FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
