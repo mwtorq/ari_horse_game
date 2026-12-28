@@ -1,33 +1,18 @@
-name: Compare registered devices
+name: Share build 3599 with the Firebase testers
 on:
   push:
     branches: [claude/testflight-first-upload]
 permissions:
   contents: read
 jobs:
-  check:
-    name: Compare registered devices
+  share:
+    name: Share build 3599 with the Firebase testers
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - run: pip install -q google-auth requests pyjwt==2.10.1 cryptography
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-      - env:
-          FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/k.json"
-          (umask 077 && printf '%s' "$FIREBASE_KEY" > "$GOOGLE_APPLICATION_CREDENTIALS")
-          npx --yes firebase-tools@16.0.1 appdistribution:groups:list --project "$(printf '%s' "$FIREBASE_KEY" | jq -r .project_id)" --json > "$RUNNER_TEMP/groups.json" || { jq -r '.error' "$RUNNER_TEMP/groups.json" | cut -c1-80; rm -f "$GOOGLE_APPLICATION_CREDENTIALS"; exit 1; }
-          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
-          echo "group test: $(jq -r '[.result.groups[].name | split("/") | last] | join(",")' "$RUNNER_TEMP/groups.json" | tr ',' '\n' | grep -c .) groups"
-      - run: python3 devmatch.py
+      - run: pip install -q google-auth requests
+      - run: python3 share.py
         env:
           FIREBASE_APP: ${{ secrets.FIREBASE_IOS_APP_ID }}
           FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
-          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
