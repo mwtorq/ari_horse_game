@@ -1,18 +1,19 @@
-name: Share build 3609 with the owner group
+name: Check the Android app in Firebase (reads only)
 on:
   push:
     branches: [claude/testflight-first-upload]
 permissions:
   contents: read
 jobs:
-  share:
-    name: Share build 3609 with the owner group
+  check:
+    name: Check the Android app in Firebase
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: pip install -q google-auth requests
-      - run: python3 share.py
+      - run: python3 check_android.py
         env:
-          FIREBASE_APP: ${{ secrets.FIREBASE_IOS_APP_ID }}
+          ANDROID_APP: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
+          IOS_APP: ${{ secrets.FIREBASE_IOS_APP_ID }}
           FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
