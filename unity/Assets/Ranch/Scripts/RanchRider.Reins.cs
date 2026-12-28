@@ -102,6 +102,7 @@ namespace Ranch
         {
             ringBoneL = ringBoneR = null;
             martingale = null;
+            if (cart != null) { FindTerrets(); return; }
             foreach (var r in horse.GetComponentsInChildren<SkinnedMeshRenderer>(false))
                 if (r.enabled && r.gameObject.name == "Martingale") { martingale = r; break; }
             var mesh = martingale != null ? martingale.sharedMesh : null;
@@ -124,6 +125,38 @@ namespace Ranch
             if (ringBoneL == null || ringBoneR == null) { ringBoneL = ringBoneR = null; return; }
             ringLocalL = ringBoneL.InverseTransformPoint(sumL / nL);
             ringLocalR = ringBoneR.InverseTransformPoint(sumR / nR);
+        }
+
+        /// <summary>In harness the reins run through the two rings on top of the back pad (B1812): its highest points, a hand to
+        /// each side of the middle.</summary>
+        void FindTerrets()
+        {
+            foreach (var r in horse.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+                if (r.enabled && r.gameObject.name == "Tack_Harness") { martingale = r; break; }
+            var world = martingale != null ? DrawnPoints(martingale, horse.name) : null;
+            if (world == null || world.Length == 0 || back == null) return;
+            Transform h = horse.transform;
+            float top = float.MinValue, lo = float.MaxValue, hi = float.MinValue;
+            var at = new Vector3[world.Length];
+            for (int i = 0; i < world.Length; i++)
+            {
+                at[i] = h.InverseTransformPoint(world[i]);
+                top = Mathf.Max(top, at[i].y);
+                lo = Mathf.Min(lo, at[i].x);
+                hi = Mathf.Max(hi, at[i].x);
+            }
+            float mid = (lo + hi) * 0.5f;
+            Vector3 sumL = Vector3.zero, sumR = Vector3.zero;
+            int nL = 0, nR = 0;
+            for (int i = 0; i < at.Length; i++)
+            {
+                if (at[i].y < top - 0.05f || Mathf.Abs(at[i].x - mid) < 0.03f) continue;
+                if (at[i].x < mid) { sumL += world[i]; nL++; } else { sumR += world[i]; nR++; }
+            }
+            if (nL == 0 || nR == 0) return;
+            ringBoneL = ringBoneR = back;
+            ringLocalL = back.InverseTransformPoint(sumL / nL);
+            ringLocalR = back.InverseTransformPoint(sumR / nR);
         }
 
         static Transform HeadBone(Transform[] bones, Vector3 at, Transform owner)

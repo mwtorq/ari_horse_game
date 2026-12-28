@@ -63,6 +63,7 @@ namespace Jobs.EditorTools
             try { Add("branch", Branch(), false); } catch (Exception e) { Debug.LogWarning("[Jobs] branch: " + e); }
             try { Add("kitten", Kitten(), false); } catch (Exception e) { Debug.LogWarning("[Jobs] kitten: " + e); }
             try { Add("poles", GroundPoles(), false); } catch (Exception e) { Debug.LogWarning("[Jobs] poles: " + e); }
+            try { CartBuild.AddToScene(world); } catch (Exception e) { Debug.LogWarning("[Jobs] horse cart: " + e); }      // B1812
             var reg = root.gameObject.AddComponent<JobActors>();
             reg.keys = keys.ToArray();
             reg.actors = actors.ToArray();

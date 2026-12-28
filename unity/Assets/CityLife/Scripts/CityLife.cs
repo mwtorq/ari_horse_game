@@ -297,6 +297,8 @@ namespace CityLife
             Obstacles.Clear();
             if (!inCity && Time.time < tickAt) return;
             Vector3 me = PlayerPos;
+            var cart = Jobs.HorseCart.Find();
+            if (cart != null && cart.gameObject.activeSelf) Obstacles.Add(new Obstacle { pos = cart.transform.position, r = 1f, who = cart });      // cars wait for your cart too (B1812)
             if (player != null && !BusRide.Riding) Obstacles.Add(new Obstacle { pos = me, r = player.Riding ? 0.6f : 0.4f, who = player });
             foreach (var v in Vehicles.VehicleDrive.All)
                 if (v != null && v.isActiveAndEnabled && Flat(v.transform.position - me).sqrMagnitude < 90000f)

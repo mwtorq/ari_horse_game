@@ -649,7 +649,7 @@ Each sport has a venue out in the countryside, with a host:
 | Mary | Treats | Horse treats, trail snacks, sweet feed, electrolytes, mer treats |
 | Gary | Tack shop | Grooming and tack |
 | Ray | Clothing | Everyday and show clothes |
-| Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine, truck and trailer |
+| Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine, horse cart, truck and trailer |
 | Heather, Arianna, Liz | Neighbor farms | Neighbors and championship rivals |
 | Bob, Abby, Hilary, Olivia, Robin | Racetrack, dressage, jumping, barrels, cross-country | Show hosts |
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
@@ -1138,12 +1138,13 @@ Use those only for testing a branch.
 - **Breeding and foals** at Juan's Breeding Barn (level 2 and up): pick one of your mares by her portrait, then breed her to one of **Juan's studs** (they stand in his barn's stalls) or to **your own stallions**.
   - The foal is born after 4 game days in the mare's own stall, by daylight.
   - You are told two game hours before, so you can go to the stall and watch.
-  - The mare lies down in the straw, the newborn appears behind her, and it finds its feet on the third try and goes to nurse.
+  - The mare lies down in the straw, the newborn is there behind her on the straw, and it finds its feet on the third try and goes to nurse.
   - If you sleep through it, the foal is standing beside its mother in the morning.
   - Foals look like both parents: the coat follows real coat genes (two chestnuts always have a chestnut foal), and size, barrel, neck and legs fall between the two breeds.
   - No two foals look the same, even from the same two parents: each has its own white on the face and on each leg, its own shade of coat and mane, its own pinto patches or Appaloosa spots, and its own build.
   - How much white a foal has follows its parents.
   - It stays a foal for 2 game days, with long legs and a big head, beside its mother.
+  - It wears no tack until it is grown.
   - In those days it needs extra care on its own care button: milk about twice a day, a daily check and fresh straw.
   - A well-kept foal grows up a little more talented.
   - Then it is grown, can be ridden, and moves to a free stall, or lives out in the pasture until one is free.
@@ -1461,14 +1462,14 @@ Use those only for testing a branch.
     sweet feed, electrolytes, power grain, energy mash, spring water, calm tea, gallop and spring-step elixirs, a trail snack, apples and pink lemonade for you, hay bales delivered to your barn, mer treats once you own a mer-horse;
     for gems, golden oats and champion's tonic.
   - **Gary's Tack Shop:** saddles, bridles, pads, halter, a soft brush, and four show sets you ride in from the bag (jumping: wider clean-jump window; barrel: quicker turns; dressage: +3 test points; racing: 5% faster gallop); for gems, the champion show set with all four.
-  - **Mark's Equipment:** repair supplies, mower, pickaxe, hatchet, scuba set, practice jumps and practice barrels for the practice arena, barn yard lights, comfort stall mats, automatic waterers, auto-care machine, truck and trailer; for gems, a diamond pickaxe.
+  - **Mark's Equipment:** repair supplies, mower, pickaxe, hatchet, scuba set, practice jumps and practice barrels for the practice arena, barn yard lights, comfort stall mats, automatic waterers, auto-care machine, horse cart, truck and trailer; for gems, a diamond pickaxe.
   - **Frank's Garden Center:** well over a hundred things in sections: seeds for 61 kinds of vegetables, fruit, herbs, flowers and horse feed, half-grown starter plants, fresh vegetables and fruit, carrots for horses, a watering can, a rake, growing aids and hay bales; for gems, an everbloom pack.
     - His shelves, tables, windows and porch are stocked with the same plants: potted herbs and flowers (lavender, roses, lilies and more), vegetable starters, crates of vegetables, racks of seed packets, and pumpkins and watermelons on a pallet.
   - **Ray's Clothing**, **Rosa's Horse Sales** and **Juan's Breeding Barn** (see Rider and Horses).
   - In the city and the villages: Nora's Clothing, Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, the City Horse Market, Greta's General Store and Diego's Trading Post;
     the eleven small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, Tess's General Store and Milo's Cafe in Sagebrush, and Hal's Fish Market and Opal's General Store in Westport).
     Each of those nine has a building and layout of its own; the fish market sells whole fish (mackerel, trout, snapper, cod and more, each with fins and a forked tail) laid out on beds of ice, with nets and buoys on the walls and a lobster pot by the door.
-- **Horse jobs in the city:** three-dot menu > Jobs lists eleven jobs, ten of them at real places in the city, with its pay, hours, shift length, level and how far away it is.
+- **Horse jobs in the city:** three-dot menu > Jobs lists twelve jobs, eleven of them at real places in the city, with its pay, hours, shift length, level and how far away it is.
   - **Stable hand** at the Equestrian Center (muck out, hay, feed, water, brush, warm up horses;
   - 30 coins a shift),
   - **pony rides** for people around the city on your horse (40, more if you own a pony and more again if you bring it),
@@ -1480,6 +1481,7 @@ Use those only for testing a branch.
   - **riding instructor's assistant**, training a rider named Lily at the Equestrian Center (70),
   - **farrier** at Finn's Farrier, shoeing a Clydesdale at the rail: pick up the hoof, pull the old shoe, trim and rasp, shape the new shoe at the anvil, nail it on and walk him out (65),
   - **vet assistant** with Vera at the vet clinic, paid per treatment (80),
+  - **horse cart driver** from Union Station, once you own a horse cart from Mark's Equipment (40 a shift, plus every passenger's fare),
   - and **mounted police officer** (120, level 10).
   - **Grape harvester** is the one job out in the country, at Ridge Vineyard and only in fall: take a crate from Elena the vintner, cut grapes beside the pickers, load the cart, sort the bunches and tip them into the press (45).
   - Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, golden straw bales, barrels, wheelbarrows, crates, baskets, planters, signs, practice jumps, a ranger hut in Central Park, a lamp-lit two-tent stall at the stadium under navy-and-gold and red-and-white team banners with jerseys, caps and balls on its counters, and a wash rack at the Equestrian Center.
@@ -1507,6 +1509,12 @@ Use those only for testing a branch.
     - The screen shows whose turn it is and how far along the ride is, and a wrong gait doesn't count until you pick up the right one.
   - On a tour, five tourists on horseback ride two by two in your tracks from stop to stop and keep up with you at any pace, from a walk to a gallop.
     - When fewer horses are free, the tour starts with a smaller group and the rest join behind you as you ride.
+  - As a **horse cart driver** you sit on the front bench of your own two-wheeled cart with the reins in your hands, and your horse pulls it in harness.
+    - Buy the cart at Mark's Equipment for 300 coins, and the job is unlocked.
+    - Each shift has four rides: help your passenger up onto the back bench, drive to where they are going, and help them down; the next one waits by that door.
+    - A ride pays 2 coins for every 100 yards along the streets, and at least 5, on top of the shift's pay.
+    - One of the rides is a mother with her little girl.
+    - With the cart behind it your horse walks, trots and canters, and turns in a wider circle; it does not gallop, jump or step back.
   - A shift's time grows with its route, so even the long pony-ride and tour loops can be finished at an easy canter, and a shift cut short by closing the game pays for the stops already done.
   - Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done.
   - Pay rises 5% every 3 shifts at the same job, up to 50%.

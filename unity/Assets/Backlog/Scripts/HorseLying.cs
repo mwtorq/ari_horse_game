@@ -39,8 +39,6 @@ namespace Backlog
         public float Now { get; private set; }
         /// <summary>Degrees the neck reaches down (nursing).</summary>
         public float head;
-        /// <summary>Meters the lying body is still down in the straw (a foal being born comes up out of it).</summary>
-        public float sink;
         float rate = 1f, headNow;
 
         readonly List<Part> parts = new List<Part>();
@@ -168,7 +166,7 @@ namespace Backlog
             var young = GetComponent<FoalBuild>();
             if (young != null) gap /= young.Legs;
             float down = -elbow * (1f - gap) * w * w * (3f - 2f * w);
-            root.t.position += Vector3.up * (Mathf.Max(down, ground - Lowest()) - sink);
+            root.t.position += Vector3.up * Mathf.Max(down, ground - Lowest());
             // The tail, laid along the ground where it would hang into it.
             float size = elbow / 1.04f, floor = ground + 0.05f * size;
             foreach (var (bone, next) in tail)

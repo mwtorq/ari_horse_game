@@ -5,6 +5,7 @@ namespace Jobs
     /// <summary>One job actor: stands (turning to face you when you come near), follows you, walks to a spot, or rides
     /// a bicycle up and down a path. Moves its own transform on the ground (JobHorses.Ground); the people's Animator
     /// plays Idle or Walk from its Speed, and the cyclist sits in the riders' RideSit pose (Riding).</summary>
+    [DefaultExecutionOrder(50)]          // after RelaxedPose, and after the cart has moved
     public class JobActor : MonoBehaviour
     {
         [Tooltip("Turns to face the player who comes within 10 m while standing (people, not things).")]
@@ -19,7 +20,7 @@ namespace Jobs
         [Tooltip("Walk clip ground speed at Animator speed 1, m/s.")]
         public float stride = 1.15f;
 
-        enum Mode { Stand, Follow, Walk, Ride }
+        enum Mode { Stand, Follow, Walk, Ride, Cart }
         Mode mode;
         Transform target;
         Vector3 goal, a, b;
@@ -58,11 +59,13 @@ namespace Jobs
             heading = yaw;
             mode = Mode.Stand;
             target = null;
+            cart = null;
+            Leaving = false;
             gameObject.SetActive(true);
             Move(0f);
         }
 
-        public void Hide() { target = null; mode = Mode.Stand; gameObject.SetActive(false); }
+        public void Hide() { target = null; cart = null; Leaving = false;  mode = Mode.Stand; gameObject.SetActive(false); }
 
         /// <summary>Keeps about gap meters behind t, walking or running to catch up.</summary>
         public void Follow(Transform t, float gapMeters = 2.4f) { target = t; gap = gapMeters; mode = Mode.Follow; }
@@ -160,7 +163,7 @@ namespace Jobs
                 case Mode.Walk:
                 {
                     float dist = Flat(goal - transform.position).magnitude;
-                    if (dist < 0.3f) { mode = Mode.Stand; Move(0f); break; }
+                    if (dist < 0.3f) { if (Leaving) { Hide(); break; } mode = Mode.Stand; Move(0f); break; }
                     Step(goal, Mathf.Min(speed, dist * 2f + 0.3f), 300f);
                     break;
                 }
@@ -174,7 +177,114 @@ namespace Jobs
             }
         }
 
-        void LateUpdate() { if (riding) ApplyPose(); }
+        void LateUpdate()
+        {
+            if (riding) ApplyPose();
+            if (cart != null) RideCart();
+        }
+
+        // ------------------------------------------------------------------ a passenger on the horse cart (B1812)
+
+        /// <summary>Walking off to a door after a ride; goes in by itself, so the end of a shift leaves it be.</summary>
+        public bool Leaving { get; private set; }
+
+        Transform cart;
+        Vector3 seatAt, restAt, stepAt, walkAt;     // in the cart's own space, so the cart can move meanwhile
+        Vector3 downAt, door;
+        float up;                                   // 0 on the ground beside the cart, 1 on the bench
+        bool climbing, downward;
+        const float ClimbTime = 1.3f, WalkSpeed = 1.7f;
+
+        /// <summary>Walks to the side of the cart and gets up on its back bench, facing the road behind. Seconds until seated.</summary>
+        public float Board(Transform on, Vector3 seat, Vector3 rest, Vector3 step)
+        {
+            cart = on; seatAt = seat; restAt = rest; stepAt = step;
+            walkAt = on.InverseTransformPoint(transform.position);
+            up = 0f;
+            climbing = downward = false;
+            mode = Mode.Cart;
+            target = null;
+            return Flat(on.TransformVector(step - walkAt)).magnitude / WalkSpeed + ClimbTime;
+        }
+
+        /// <summary>Gets down to a spot beside the cart, then walks to a door and goes in.</summary>
+        public void GetDown(Vector3 beside, Vector3 toDoor)
+        {
+            if (cart == null) { Hide(); return; }
+            downAt = OnGround(beside);
+            door = toDoor;
+            climbing = downward = true;
+            Leaving = true;
+        }
+
+        Transform Bone(Animator an, HumanBodyBones b) => an.GetBoneTransform(b);
+
+        void RideCart()
+        {
+            float dt = Time.deltaTime;
+            Quaternion seated = cart.rotation * Quaternion.Euler(0f, 180f, 0f);
+            if (!climbing)
+            {
+                Vector3 left = Flat(cart.TransformVector(stepAt - walkAt));
+                float d = left.magnitude, v = Mathf.Min(WalkSpeed, d / Mathf.Max(dt, 1e-4f));
+                if (d < 0.05f) { climbing = true; heading = seated.eulerAngles.y; }
+                else
+                {
+                    walkAt = cart.InverseTransformPoint(cart.TransformPoint(walkAt) + left / d * (v * dt));
+                    heading = Mathf.MoveTowardsAngle(heading, Mathf.Atan2(left.x, left.z) * Mathf.Rad2Deg, 400f * dt);
+                    transform.SetPositionAndRotation(OnGround(cart.TransformPoint(walkAt)), Quaternion.Euler(0f, heading, 0f));
+                    Move(v);
+                    return;
+                }
+            }
+            Move(0f);
+            up = Mathf.MoveTowards(up, downward ? 0f : 1f, dt / ClimbTime);
+            Vector3 foot = downward ? downAt : OnGround(cart.TransformPoint(stepAt));
+            if (downward && up <= 0f)
+            {
+                cart = null;
+                downward = false;
+                transform.SetPositionAndRotation(foot, Quaternion.Euler(0f, heading, 0f));
+                WalkTo(door, 1.4f);
+                return;
+            }
+            float k = Mathf.SmoothStep(0f, 1f, up);
+            transform.rotation = Quaternion.Slerp(Quaternion.Euler(0f, seated.eulerAngles.y, 0f), seated, k);
+            heading = seated.eulerAngles.y;
+            foreach (var an in anims)
+            {
+                if (an == null || !an.isHuman) continue;
+                Transform hips = Bone(an, HumanBodyBones.Hips), tl = Bone(an, HumanBodyBones.LeftUpperLeg), tr = Bone(an, HumanBodyBones.RightUpperLeg);
+                if (hips == null || tl == null || tr == null) continue;
+                // The hip joints sit a hand over the cushion, whatever the person's size.
+                transform.position = foot;
+                Vector3 joints = (tl.position + tr.position) * 0.5f;
+                Vector3 onSeat = cart.TransformPoint(seatAt) + cart.up * 0.085f;
+                // Up over the edge of the bench, not through it.
+                Vector3 over = cart.up * (Mathf.Sin(k * Mathf.PI) * 0.22f);
+                transform.position += (onSeat - joints) * k + over;
+                if (k < 0.02f) continue;
+                Vector3 fwd = transform.forward, upw = transform.up, right = transform.right;
+                for (int i = 0; i < 2; i++)
+                {
+                    float side = i == 0 ? -1f : 1f;
+                    Transform thigh = i == 0 ? tl : tr, calf = Bone(an, i == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg), sole = Bone(an, i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+                    if (calf == null || sole == null) continue;
+                    // One foot goes up after the other.
+                    float kk = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(up * 1.5f - (i == 0 ? 0f : 0.5f)));
+                    Quaternion flat = sole.rotation;
+                    Vector3 rest = cart.TransformPoint(restAt) + right * (0.09f * side) + upw * 0.085f;
+                    CityLife.CityPlay.IK(thigh, calf, sole, Vector3.Lerp(sole.position, rest, kk), fwd + upw * 0.6f);
+                    sole.rotation = flat;
+                    // Hands together in the lap.
+                    Transform arm = Bone(an, i == 0 ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm), fore = Bone(an, i == 0 ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm), hand = Bone(an, i == 0 ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+                    if (arm == null || fore == null || hand == null) continue;
+                    float reach = Vector3.Distance(thigh.position, calf.position);
+                    Vector3 lap = Vector3.Lerp(thigh.position, calf.position, 0.62f) + upw * 0.1f - right * (side * 0.035f);
+                    if (reach > 0.05f) CityLife.CityPlay.IK(arm, fore, hand, Vector3.Lerp(hand.position, lap, k), -fwd * 0.5f - upw * 0.6f + right * (side * 0.35f));
+                }
+            }
+        }
 
         /// <summary>The cyclist's feet on the pedals and hands on the grips, over the riders' seated pose (two-bone IK
         /// on the Humanoid bones, as CityLife.CityPlay seats the playground's children). Also used by the editor stills.</summary>

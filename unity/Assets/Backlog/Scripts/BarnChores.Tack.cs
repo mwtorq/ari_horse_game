@@ -264,6 +264,8 @@ namespace Backlog
             {
                 if (t.horse == null || !t.horse.Tamed) continue;      // wild horses wear no tack (RanchHorse.SetTack)
                 if (t.horse.gameObject.name.StartsWith("MerHorse")) continue;
+                // A foal is yours from birth, so it counts as tame, but it wears nothing until it is grown (B1826).
+                if (Breeding.IsYoung(t.horse)) { t.horse.SetTack(false); continue; }
                 string saddle = Saddle(t.horse), bridle = Bridle(t.horse), pad = Pad(t.horse);
                 bool english = Wear(t, saddle, bridle, pad, Martingale(t.horse));
                 var seat = t.horse.seat;
@@ -316,7 +318,7 @@ namespace Backlog
             Ranch.RanchHud.Label(new Rect(p.x, p.y + pad * 0.5f, p.width, u * 2f), "Tack room", title);
             var mine = new List<Tack>();
             foreach (var t in tack)
-                if (t.horse != null && t.horse.Tamed && t.horse.Needs != null && !t.horse.gameObject.name.StartsWith("MerHorse")) mine.Add(t);
+                if (t.horse != null && t.horse.Tamed && t.horse.Needs != null && !t.horse.gameObject.name.StartsWith("MerHorse") && !Breeding.IsYoung(t.horse)) mine.Add(t);
             mine.Sort((a, b) => string.Compare(NameOf(a.horse), NameOf(b.horse), System.StringComparison.Ordinal));
             var view = new Rect(p.x + pad, p.y + u * 2.8f, p.width - pad * 2f, p.height - u * 2.8f - row * 1.4f);
             float block = row * 2.15f;

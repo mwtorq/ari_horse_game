@@ -826,13 +826,13 @@ namespace Ranch
 
             transform.position = mount.transform.position;
             if (view == null) return;
-            Vector3 focus = (mount.seat != null ? mount.seat.position : mount.transform.position + Vector3.up * 1.6f) + Vector3.up * 0.45f;
+            Vector3 focus = mount.cart != null ? mount.cart.View + Vector3.up * 0.3f : (mount.seat != null ? mount.seat.position : mount.transform.position + Vector3.up * 1.6f) + Vector3.up * 0.45f;
             // The gait's bob is smoothed out of the point the camera follows (it used to smooth the camera itself,
             // which let it drift through walls while turning).
             if ((focus - camFocus).sqrMagnitude > 64f) camFocusFresh = true;     // carried somewhere (map, show start)
             if (camFocusFresh) { camFocus = focus; camVelocity = Vector3.zero; camFocusFresh = false; viewSolver.Reset(); }
             camFocus = Vector3.SmoothDamp(camFocus, focus, ref camVelocity, 0.08f);
-            float dist = rideDistance + mount.Speed * 0.12f;
+            float dist = rideDistance + mount.Speed * 0.12f + (mount.cart != null ? 1.8f : 0f);
             // The angle stays as set; only a wall or a hill that hides the rider moves the camera (B560, B1507).
             viewSolver.shortest = 2.6f; viewSolver.swingAt = 2.0f; viewSolver.over = false;
             view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);

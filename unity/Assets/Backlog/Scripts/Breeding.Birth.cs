@@ -229,12 +229,11 @@ namespace Backlog
                     l.stage = 2;
                     l.t = 0f;
                     return;
-                case 2:         // up out of the straw; the mare gets up; the foal finds its feet on the third try
+                case 2:         // lying in the straw; the mare gets up; the foal finds its feet on the third try
                 {
                     if (l.foal == null) { EndLabor(); return; }
                     l.t += dt;
                     var lie = HorseLying.On(l.foal);
-                    lie.sink = 0.5f * (1f - Mathf.SmoothStep(0f, 1f, l.t / 5f));
                     if (l.step == 0 && l.t > 14f) { HorseLying.On(l.mare).Set(0f, 5f); l.step++; }
                     else if (l.step == 1 && l.t > 24f) { lie.Set(0.55f, 2.4f); l.step++; }          // halfway up
                     else if (l.step == 2 && l.t > 26.6f) { lie.Set(1f, 1.1f); l.step++; }           // and down again
@@ -268,7 +267,7 @@ namespace Backlog
             {
                 if (h == null) continue;
                 var lie = h.GetComponent<HorseLying>();
-                if (lie != null) { lie.Set(0f, 3f); lie.head = 0f; lie.sink = 0f; }
+                if (lie != null) { lie.Set(0f, 3f); lie.head = 0f; }
                 h.stepping = false;
             }
             if (labor.mare != null) { labor.mare.held = false; labor.mare.keepIn = false; }
@@ -357,12 +356,8 @@ namespace Backlog
             h.home = spot.Item1;
             h.homeRadius = 0.8f;
             h.held = h.keepIn = true;
-            if (watch)
-            {
-                var lie = HorseLying.On(h);
-                lie.Set(1f, 0f);
-                lie.sink = 0.5f;
-            }
+            // On top of the straw behind her from the first moment, never up through the floor (B1825).
+            if (watch) HorseLying.On(h).Set(1f, 0f);
             Together(dam, h);
             RanchStore.Flush();
             RanchHorse.Roster++;

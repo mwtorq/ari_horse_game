@@ -37,6 +37,12 @@ namespace Jobs
                     new Moment("A shop owner waves from the doorway as you ride past."),
                     new Moment("The customer says keep the change: 4 coins.", 4, "The customer says thanks and waves you off."),
                     new Moment("A nurse at the door tips you 7 coins for the fast ride.", 7, "A nurse at the door thanks you for the fast ride.") };
+                case "cartdriver": return new[] {
+                    new Moment("A boy on the sidewalk runs along beside your wheels for half a block."),
+                    new Moment("The harness bells of another cart answer from around the corner."),
+                    new Moment("A policeman holds the traffic to let your cart through."),
+                    new Moment("Your passenger tucks 4 coins under the bench cushion for you.", 4, "Your passenger pats the bench. \"Lovely cart.\""),
+                    new Moment("\"For the horse,\" says your passenger, and hands you 5 coins.", 5, "\"Good horse,\" says your passenger.") };
                 case "steward": return new[] {
                     new Moment("A boy in a team cap asks if you saw the last game."),
                     new Moment("The crowd cheers somewhere inside the stadium."),
@@ -144,6 +150,11 @@ namespace Jobs
                     new[] { "The forge makes a hot day hotter.", "Dry summer hooves crack: Finn shows you how to dress them." },
                     new[] { "Finn's dog curls up by the warm forge.", "You fit studs for the slippery fall roads." },
                     new[] { "You warm the shoe a little longer in the cold.", "Finn fits snow pads so the ice can't ball in the hoof." } };
+                case "cartdriver": return new[] {
+                    new[] { "Blossom drifts down onto the bench cushions.", "Spring puddles splash up from both wheels." },
+                    new[] { "Your passenger opens a parasol against the sun.", "A kid with an ice cream waves at your horse." },
+                    new[] { "Dry leaves crunch under the wheels.", "Your passenger turns up a collar against the wind." },
+                    new[] { "Your horse's breath steams in the cold.", "Your passenger tucks a blanket over cold knees." } };
                 case "harvest": return new[] {                      // only fall is ever worked
                     new[] { "New leaves open along the wires.", "Rosario ties the young vines to the wire." },
                     new[] { "The bunches are still green and hard.", "Ben clips leaves so the sun can reach the grapes." },

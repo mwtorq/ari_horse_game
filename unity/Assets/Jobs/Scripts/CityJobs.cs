@@ -74,7 +74,7 @@ namespace Jobs
         {
             { "Equestrian Center", "LmEquestrian" }, { "City Stadium", "LmStadium" }, { "Ridge Vineyard", "RidgeWinery" },
             { "Ida's Horse Feed", "Ida's Horse Feed" }, { "Finn's Farrier", "Finn's Farrier" }, { "Vera's Vet Clinic", "Vera's Vet Clinic" },
-            { "Horse and Rider Plaza", "" }, { "Central Park", "" }, { "Police Station", "" },
+            { "Horse and Rider Plaza", "" }, { "Central Park", "" }, { "Police Station", "" }, { "Union Station", "" },
         };
 
         /// <summary>The hour a workplace opens while it is shut, or -1 while it is open: a closed place offers no job (B1782; user,
@@ -119,6 +119,9 @@ namespace Jobs
             public float? o, s;
             /// <summary>The lesson ridden at the stop (JobLesson.Rides), or -1: its button only starts it (B1810).</summary>
             public int ride = -1;
+            /// <summary>A second passenger who rides along (the cart driver's trips, B1812), and what the trip pays when it is done.</summary>
+            public string with;
+            public int fare;
             /// <summary>Which way the actor faces, from the workplace's facing (degrees); NaN to face you.</summary>
             public float turn = float.NaN;
             public Step(string what, string tip = null) { this.what = what; this.tip = tip; }
@@ -238,6 +241,11 @@ namespace Jobs
                     new Step("Sort the grapes in the winery", "You pick out the leaves and stems until only grapes are left.") { act = "Sort the grapes", o = -3.1f, s = -1.9f, indoors = true },
                     new Step("Tip the grapes into the press", "Sweet dark juice runs into the tub.") { act = "Tip them in", o = -3.9f, s = 1.6f, indoors = true },
                     new Step("Report to Elena", "Elena: \"A good day's picking. Have a glass of juice in the farm shop, you've earned it.\"") { act = "Report in", o = 4.5f, s = 3f } } },
+            // B1812 (user, Dec 27, 2026: "another job: horse cart driver, you buy a cart to do it at Mark's ... you can then take
+            // people to different places, you get paid based on how far the ride is and for doing the job").
+            new Job { id = CartJob, title = "Horse cart driver", at = Station, level = 1, pay = 40, xp = 6, riding = true, open = 7f, close = 22f, hours = 4f,
+                blurb = "Your horse pulls your own cart: pick people up and drive them across the city. Each ride pays by its length.",
+                steps = new Step[0] },         // new passengers every shift (CartRound)
             new Job { id = "police", title = "Mounted police officer", at = Police, level = 10, pay = 120, xp = 10, riding = true, open = 8f, close = 20f, hours = 3f,
                 blurb = "Ride around the city as a police officer, keeping its streets safe.",
                 steps = new[] { new Step("Patrol past Market Hall", MarketHall), new Step("Patrol past the Canal Bridge", Canal), new Step("Patrol the Lantern District", Lantern),
@@ -264,6 +272,58 @@ namespace Jobs
             { "police", new[] { "A tourist asks for a photo with your horse.", "Traffic flows again at the bridge.", "The Lantern District is calm.",
                 "A lost wallet turned in.", "All clear by the theater.", "Bank doors checked. All secure.", "Rivera: \"Good patrol, officer.\"" } },
         };
+
+        // ------------------------------------------------------------------ the horse cart (B1812)
+
+        const string CartJob = "cartdriver";
+        /// <summary>The cart driver job is locked until you own a cart from Mark's.</summary>
+        public static bool NeedsCart(Job j) => j.id == CartJob && !HorseCart.Owned;
+
+        /// <summary>A ride pays 2 coins for every 100 yards along the streets, and never less than 5.</summary>
+        public static int Fare(float meters) => Mathf.Max(5, Mathf.RoundToInt(meters / 91.44f * 2f));
+        /// <summary>The city's streets run along x and z, so a ride is as long as both added up.</summary>
+        static float Streets(Place a, Place b) => Mathf.Abs(a.x - b.x) + Mathf.Abs(a.z - b.z);
+
+        const int Trips = 4;
+
+        /// <summary>Four trips, new each shift: each passenger waits by the door where the last one got off.</summary>
+        static Step[] CartRound(int seed)
+        {
+            var rnd = new System.Random(seed * 7919 + 41);
+            var to = new List<Place> { Hospital, Monument, Museum, Theater, Courthouse, Library, MarketHall, Cathedral, Bank, Canal, Lantern, Carousel, Apartments };
+            var people = new List<(string who, string with, string them, string[] says)> {
+                ("cust1", null, "her", new[] { "\"{0}, please. And no hurry, I like the view from up here.\"", "\"What a smooth ride! Thank you.\"" }),
+                ("cust2", null, "him", new[] { "\"{0}, driver. I haven't ridden in a cart since I was a boy.\"", "\"Better than any taxi. Thanks!\"" }),
+                ("cust3", null, "him", new[] { "\"To {0}, if your horse doesn't mind.\"", "\"Right to the door. Give that horse a carrot.\"" }),
+                ("mom", "girl", "them", new[] { "\"{0}, please. She has waited all day for a ride like this!\"", "\"Bye, horsey!\"  The girl waves the whole way to the door." }) };
+            var round = new List<Step>();
+            Place at = Station;
+            for (int i = 0; i < Trips; i++)
+            {
+                int k = rnd.Next(people.Count);
+                var p = people[k];
+                people.RemoveAt(k);
+                // Somewhere new, a few blocks off: 270 to 760 yards by street, else whichever is nearest to that.
+                Place? go = null;
+                var near = new List<Place>();
+                foreach (var t in to) { float d = Streets(at, t); if (d >= 250f && d <= 700f) near.Add(t); }
+                if (near.Count > 0) go = near[rnd.Next(near.Count)];
+                else { float best = float.MaxValue; foreach (var t in to) { float d = Mathf.Abs(Streets(at, t) - 475f); if (d < best) { best = d; go = t; } } }
+                Place end = go.Value;
+                to.RemoveAll(t => t.name == end.name);
+                float far = Streets(at, end);
+                int fare = Fare(far);
+                string named = The(end.name);
+                round.Add(new Step($"Pick up {(p.with != null ? "two passengers" : "a passenger")} at {The(at.name)}", at, string.Format(p.says[0], p.says[0].StartsWith("\"{0}") ? char.ToUpper(named[0]) + named.Substring(1) : named))
+                    { act = "Help " + p.them + " up", actor = p.who, with = p.with, then = "board" });
+                round.Add(new Step($"Drive {p.them} to {named}", end, $"Fare: {fare} coins for {Mathf.RoundToInt(far / 91.44f * 10f) * 10} yards.  {p.says[1]}")
+                    { act = "Help " + p.them + " down", then = "alight", fare = fare });
+                at = end;
+            }
+            return round.ToArray();
+        }
+
+        static string The(string place) => place.StartsWith("St.") || place == Station.name ? place : "the " + place;
 
         static string DoneLine(Job j, int i)
         {
@@ -318,6 +378,7 @@ namespace Jobs
                     case "vetassist": return "Head vet technician";
                     case "farrier": return "Master farrier";
                     case "harvest": return "Harvest boss";
+                    case CartJob: return "Head driver";
                     case "police": return "Sergeant";
                 }
             return $"{rank} {role}";
@@ -374,6 +435,7 @@ namespace Jobs
         public string Refusal(Job j)
         {
             if (RanchWallet.Level < j.level) return $"{j.title} needs level {j.level}. You are level {RanchWallet.Level}.";
+            if (NeedsCart(j)) return "You need a horse cart for this job. Mark sells one at his Equipment shop.";
             if (!InSeason(j)) return $"The grape harvest is in {Rider.Seasons.Name(j.season.Value).ToLowerInvariant()}. It starts in {DaysToSeason(j)} day{(DaysToSeason(j) == 1 ? "" : "s")}.";
             if (RanchClock.Instance == null) return "Shifts follow the city clock, which isn't running here.";
             if (!RanchClock.OpenFor(j.open, j.close, j.hours))
@@ -396,7 +458,7 @@ namespace Jobs
 
         // ------------------------------------------------------------------ a shift
 
-        class Stop { public string what, tip, act, actor, then; public float turn = float.NaN; public Vector3 pos; public bool ground, indoors; public JobActor who; public int ride = -1; }
+        class Stop { public string what, tip, act, actor, then; public float turn = float.NaN; public Vector3 pos; public bool ground, indoors; public JobActor who, who2; public int ride = -1, fare; public string with; }
 
         Job shift;
         readonly List<Stop> stops = new List<Stop>();
@@ -406,6 +468,7 @@ namespace Jobs
         Stop ready;             // the stop whose button is showing (you are at it), or null
         JobActor follower;      // the lost child walking with you to her mother
         float bonus;            // the pony bonus, fixed when the shift starts
+        int fares;              // coins the cart's passengers paid on this shift, already in your purse (B1812)
         int tips;               // coins tipped on this shift (ShiftMoments, at most one tip a shift), paid unscaled at the end
 
         static float Now => RanchClock.Instance != null ? RanchClock.Instance.day * 24f + RanchClock.Instance.hour : Time.time / RanchClock.SecondsPerHour;
@@ -491,16 +554,19 @@ namespace Jobs
             stops.Clear();
             next = 0;
             tips = 0;
-            var steps = j.id == "delivery" ? DeliveryRound(Day * 13 + Shifts(j)) : j.steps;      // a new round for every shift, not only every day
+            fares = 0;
+            var steps = j.id == "delivery" ? DeliveryRound(Day * 13 + Shifts(j)) : j.id == CartJob ? CartRound(Day * 17 + Shifts(j)) : j.steps;      // a new round for every shift, not only every day
             var ring = j.id == "ranger" ? ParkLoop : Spots;
             int spot = 0;
             foreach (var st in steps)
             {
                 Vector3 pos;
-                if (st.place != null) pos = st.place.Value.name == Park.name ? st.place.Value.At(0f, 0f) : st.place.Value.At(8f, 0f);
+                if (st.then == "board") pos = st.place.Value.At(2.5f, 3f);           // waiting on the sidewalk by the door
+                else if (st.then == "alight") pos = st.place.Value.At(7f, 0f);
+                else if (st.place != null) pos = st.place.Value.name == Park.name ? st.place.Value.At(0f, 0f) : st.place.Value.At(8f, 0f);
                 else if (st.o != null) pos = j.at.At(st.o.Value, st.s ?? 0f);
                 else { var s = ring[spot++ % ring.Length]; pos = j.at.At(s.o * j.spread, s.s * j.spread); }
-                stops.Add(new Stop { what = st.what, tip = st.tip, pos = pos, act = st.act, actor = st.actor, then = st.then, turn = st.turn, indoors = st.indoors, ride = st.ride });
+                stops.Add(new Stop { what = st.what, tip = st.tip, pos = pos, act = st.act, actor = st.actor, then = st.then, turn = st.turn, indoors = st.indoors, ride = st.ride, with = st.with, fare = st.fare });
             }
             shift = j;
             ready = null;
@@ -508,6 +574,7 @@ namespace Jobs
             var cast = JobActors.Find();
             if (cast != null) cast.HideAll();
             Stage(0);
+            if (j.id == CartJob) TakeCart();
             if (j.id == "tour") JobTourists.Start(player != null ? player.transform : transform, Day * 31 + Shifts(j));    // tourists ride along (B1413)
             if (lesson != null) lesson.Stop();
             lesson = null;
@@ -524,7 +591,7 @@ namespace Jobs
             float route = 0f;
             Vector3 from = j.at.At(0f, 0f);
             foreach (var st in stops) { route += Vector2.Distance(new Vector2(from.x, from.z), new Vector2(st.pos.x, st.pos.z)); from = st.pos; }
-            float needH = (route / (j.riding ? 8f : 3.2f) + 15f * stops.Count) * 1.3f / RanchClock.SecondsPerHour;
+            float needH = (route / (j.id == CartJob ? 5f : j.riding ? 8f : 3.2f) + 15f * stops.Count) * 1.3f / RanchClock.SecondsPerHour;
             float hours = Mathf.Max(j.hours, needH);
             if (RanchClock.Instance != null) hours = Mathf.Min(hours, Mathf.Max(j.hours, 23.75f - RanchClock.Instance.hour));
             endsAt = Now + hours;
@@ -550,6 +617,7 @@ namespace Jobs
                 RanchWallet.Earn(tipped, 0);
                 note = (pay > 0 || xp > 0 ? note + ", " : "") + $"plus {tipped} coins in tips";
             }
+            if (fares > 0) note += $", after {fares} coins in fares";
             string promoted = "";
             if (done > 0)
             {
@@ -561,7 +629,7 @@ namespace Jobs
                     string now = Rank(j);
                     if (now != was) { string t = RankTitle(j, now).ToLowerInvariant(); promoted = $"\nYou're now {("aeiou".IndexOf(t[0]) >= 0 ? "an" : "a")} {t}!"; }
                 }
-                RanchStore.SetInt("job_earned_" + j.id, Earned(j) + pay + tipped);
+                RanchStore.SetInt("job_earned_" + j.id, Earned(j) + pay + tipped + fares);
                 RanchStore.Flush();
             }
             stops.Clear();
@@ -570,10 +638,50 @@ namespace Jobs
             var cast = JobActors.Find();
             if (cast != null) cast.HideAll();
             JobTourists.Stop();
+            if (j.id == CartJob) LeaveCart();
             if (lesson != null) lesson.Stop();
             lesson = null;
             string unit = j.id == "vetassist" ? "treatments done" : j.id == "ponyrides" ? "rides given" : j.id == "delivery" ? "stops made" : "stops done";
+            if (j.id == CartJob) { done /= 2; total /= 2; unit = "rides given"; }
             Say($"{why} {done} of {total} {unit}.  {note}{promoted}", promoted.Length > 0 ? 7.5f : 6f);
+        }
+
+        /// <summary>The door nearest a spot in front of it, a step inside its doorway.</summary>
+        static Vector3 DoorOf(Vector3 at)
+        {
+            Vector3 best = at;
+            float d = float.MaxValue;
+            foreach (var p in new[] { Station, Hospital, Monument, Museum, Theater, Courthouse, Library, MarketHall, Cathedral, Bank, Canal, Lantern, Carousel, Apartments })
+            {
+                var q = p.At(0.6f, 0f);
+                float e = new Vector2(q.x - at.x, q.z - at.z).sqrMagnitude;
+                if (e < d) { d = e; best = q; }
+            }
+            return best;
+        }
+
+        /// <summary>Your horse goes between the shafts at the station's curb, and you onto the front bench (B1812).</summary>
+        void TakeCart()
+        {
+            var cart = HorseCart.Find();
+            if (cart == null || player == null || player.Mount == null) { Debug.LogWarning("[Jobs] no horse cart in the scene"); return; }
+            var h = player.Mount;
+            Vector3 stand = Station.At(7f, -1f);
+            stand.y = JobHorses.Ground(stand);
+            h.PlaceAt(stand, 90f);             // headed east, with the curb on its right like the city's traffic
+            cart.Hitch(h);
+            player.SeatRider(h);
+            player.FaceArrival(90f);
+        }
+
+        /// <summary>Out of the shafts and back into the saddle; the cart stands there until you are off.</summary>
+        void LeaveCart()
+        {
+            var cart = HorseCart.Find();
+            if (cart == null || !cart.Hitched) return;
+            var h = cart.Horse;
+            cart.Unhitch(true);
+            if (player != null && player.Riding && player.Mount == h) player.SeatRider(h);
         }
 
         // ------------------------------------------------------------------ on the player
@@ -684,7 +792,9 @@ namespace Jobs
         {
             if (shift == null || i < 0 || i >= stops.Count) return;
             var s = stops[i];
-            if (s.actor == null) return;
+            // The next passenger is already waiting at the door before this one gets there, not suddenly beside you (B1812).
+            if (s.then == "alight" && i + 1 < stops.Count) Stage(i + 1);
+            if (s.actor == null || s.who != null) return;
             var cast = JobActors.Find();
             var a = cast != null ? cast.Get(s.actor) : null;
             if (a == null) { Debug.Log($"[Jobs] no actor {s.actor} for \"{s.what}\""); return; }
@@ -694,6 +804,11 @@ namespace Jobs
             a.Show(s.pos, yaw);
             s.pos = a.transform.position;
             s.ground = true;
+            if (s.with != null)
+            {
+                s.who2 = cast.Get(s.with);
+                if (s.who2 != null) s.who2.Show(s.pos + a.transform.right * 0.7f, yaw);
+            }
             if (s.then == "ride")
             {
                 // Up and down the park's east lawn, fast, until you ask him to slow down: clear of the playground and
@@ -711,6 +826,19 @@ namespace Jobs
         {
             var s = stops[next];
             ready = null;
+            if (s.fare > 0) { RanchWallet.Earn(s.fare, 0); fares += s.fare; }
+            if (s.then == "board" || s.then == "alight")
+            {
+                var cart = HorseCart.Find();
+                float wait = 1.5f;
+                if (cart != null && cart.Hitched)
+                {
+                    if (s.then == "alight") cart.LetDown(DoorOf(s.pos));
+                    else { wait = cart.Board(s.who, 0, s.who2 != null ? 2 : 1); if (s.who2 != null) wait = Mathf.Max(wait, cart.Board(s.who2, 1, 2)); }
+                }
+                // The horse stands while they climb.
+                if (player != null && player.Mount != null) player.Mount.holdUntil = Time.time + wait;
+            }
             if (s.who != null)
             {
                 s.who.Talk(3f);
@@ -773,6 +901,7 @@ namespace Jobs
                     {
                         if (shift.riding && !player.Riding) Say("Get back on your horse for this one.", 2f);
                         else if (!shift.riding && player.Riding) Say("Get off your horse to do this.", 2f);
+                        else if (shift.id == CartJob && player.Mount.Speed > 0.3f) { if (Time.time > saidUntil) Say("Whoa. Stop here for your passenger.", 1.5f); }
                         else if (s.act != null) ready = s;          // the button does it (DrawAct)
                         else if (Complete()) return;
                     }
@@ -1061,7 +1190,7 @@ namespace Jobs
                 Vector3 d = new Vector3(j.at.x, 0f, j.at.z) - me; d.y = 0f;
                 string where = $"{j.at.name}, {Distance(d.magnitude)} {Compass(d)}";
                 string pony = j.id == "ponyrides" ? (PonyBonus(j) > 0f ? $" (+{Mathf.RoundToInt(PonyBonus(j) * 100f)}% pony bonus)" : " (more with a pony)") : "";
-                string facts = $"{PayNow(j)} coins{pony} + {j.xp} XP a shift  ·  {Hours(j.hours)}  ·  {RanchClock.HourText(j.open)} to {RanchClock.HourText(j.close)}  ·  {(j.riding ? "On horseback" : "On foot")}  ·  {(j.season != null ? Rider.Seasons.Name(j.season.Value) + " only  ·  " : "")}"
+                string facts = $"{PayNow(j)} coins{pony}{(j.id == CartJob ? " + fares" : "")} + {j.xp} XP a shift  ·  {Hours(j.hours)}  ·  {RanchClock.HourText(j.open)} to {RanchClock.HourText(j.close)}  ·  {(j.riding ? "On horseback" : "On foot")}  ·  {(j.season != null ? Rider.Seasons.Name(j.season.Value) + " only  ·  " : "")}"
                     + (Has(j) ? $"{Rank(j)} · {Shifts(j)} shift{(Shifts(j) == 1 ? "" : "s")}" : $"Level {j.level}");      // a held job shows its rank in place of the level it needed
                 // The place moves down to the facts line when name and place do not fit on one line (B1402).
                 var nameR = new Rect(r.x + pad * 0.5f, r.y + 2f, r.width - bw - pad * 1.5f, u * 0.9f);
@@ -1084,6 +1213,12 @@ namespace Jobs
                         GUI.color = Color.white;
                     }
                     else if (RanchHud.Button(b, "Quit job", button)) { Set(j, false); Say($"You quit: {j.title}. You can take it again any time.", 3.5f); }
+                }
+                else if (NeedsCart(j))
+                {
+                    GUI.color = new Color(1f, 1f, 1f, 0.5f);
+                    if (RanchHud.Button(b, "Needs a cart", button)) Say("Buy a horse cart at Mark's Equipment to unlock this job.", 4f);
+                    GUI.color = Color.white;
                 }
                 else if (RanchWallet.Level < j.level)
                 {
