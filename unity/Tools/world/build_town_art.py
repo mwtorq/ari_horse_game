@@ -1382,6 +1382,30 @@ def clock_tower():
     for s in (-1, 1):
         m.box("t_trim", (s * 0.84, -B / 2 - 0.05, FL + 1.23), (0.18, 0.1, 2.46))
     m.box("t_trim", (0, -B / 2 - 0.1, FL + 2.61), (2.1, 0.2, 0.3))
+    # dressed stone on the brick, as such towers have: quoins up the corners, a sill and a lintel at every window,
+    # and a hood on two brackets over the door
+    i, z = 0, 0.82
+    while z + 0.28 < H:
+        if all(abs(z + 0.14 - zb_) > 0.34 for zb_ in (7.0, 16.8)):
+            la, lb = (0.62, 0.34) if i % 2 == 0 else (0.34, 0.62)
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    m.box("t_trim", (sx * (B / 2 + 0.03 - la / 2), sy * (B / 2 - 0.01), z + 0.14), (la, 0.08, 0.28))
+                    m.box("t_trim", (sx * (B / 2 - 0.01), sy * (B / 2 + 0.03 - lb / 2), z + 0.14), (0.08, lb, 0.28))
+        i, z = i + 1, z + 0.3
+    for ax in 'xy':
+        for sg in (-1, 1):
+            for zc in (4.9, 9.5, 13.0):
+                if ax == 'y' and sg < 0 and zc < 5:
+                    continue
+                q = sg * (B / 2 + 0.03)
+                for dz, wl, t, hh in ((-0.91, 1.34, 0.2, 0.12), (0.97, 1.44, 0.14, 0.24)):
+                    m.box("t_trim", (0, q, zc + dz) if ax == 'y' else (q, 0, zc + dz), (wl, t, hh) if ax == 'y' else (t, wl, hh))
+    for s in (-1, 1):
+        m.box("t_trim", (s * 0.98, -B / 2 - 0.14, FL + 2.62), (0.16, 0.28, 0.34))
+        m.box("t_trim", (s * 0.98, -B / 2 - 0.08, FL + 2.36), (0.14, 0.16, 0.2))
+    m.box("t_trim", (0, -B / 2 - 0.2, FL + 2.85), (2.5, 0.48, 0.12))
+    m.box("t_trim", (0, -B / 2 - 0.17, FL + 2.94), (2.3, 0.4, 0.07))
     # clock faces
     for f in (-1, 1):
         m.cyl("t_clock", (0, f * (B / 2 + 0.06), 18.6), 1.25, 0.1, sides=32,

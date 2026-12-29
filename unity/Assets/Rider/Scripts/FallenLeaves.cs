@@ -185,7 +185,7 @@ namespace Rider
                 for (int k = 0; k < 6 && !found; k++)
                     found = Physics.Raycast(g + Vector3.up * 0.07f, Quaternion.Euler(0f, a + k * 60f, 0f) * Vector3.forward, out wall, 2.2f, ~0, QueryTriggerInteraction.Ignore)
                             && Mathf.Abs(wall.normal.y) < 0.35f && !RanchHorse.Alive(wall.collider) && wall.collider.attachedRigidbody == null;
-                if (!found) { yield return 7; continue; }
+                if (!found || World.WorldCamp.WalledIn(g)) { yield return 9; continue; }
                 Vector3 off = wall.normal; off.y = 0f; off.Normalize();
                 Vector3 along = Vector3.Cross(Vector3.up, off);
                 var more = new System.Random(pick);
@@ -209,7 +209,8 @@ namespace Rider
         int Litter(float x, float z, float size, float turn, int which, Vector3? against)
         {
             if (!Ground(x, z, out var mid, out var up)) return 1;
-            // Not under a roof, a porch or a bridge.
+            // Not under a roof, a porch or a bridge, and not in a house whose roof is only looks (B1780).
+            if (World.WorldCamp.WalledIn(mid)) return 9;
             if (Physics.Raycast(mid + Vector3.up * 0.3f, Vector3.up, 25f, ~0, QueryTriggerInteraction.Ignore)) return 2;
             if (RanchWater.Surface(mid) > mid.y - 0.03f) return 2;
             Quaternion q = Quaternion.Euler(0f, turn, 0f);

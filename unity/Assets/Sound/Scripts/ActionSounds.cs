@@ -26,6 +26,8 @@ namespace GameSound
     /// <summary>Creak as a gate starts to swing, and the latch clank as it shuts. Works on anything that rotates.</summary>
     public class GateSounds : MonoBehaviour
     {
+        /// <summary>A house door, not a gate: the door's creak and thud, and no latch.</summary>
+        public bool door;
         Quaternion closed;
         Quaternion last;
         bool moving, opening;
@@ -48,13 +50,14 @@ namespace GameSound
                 {
                     moving = true;
                     opening = nowOpening;
-                    GameSounds.Play(opening ? GameSounds.GateOpen : GameSounds.GateClose, transform.position, 0.8f);
+                    if (door) { if (opening) GameSounds.Play(GameSounds.DoorOpen, transform.position, 0.6f, 14f); }
+                    else GameSounds.Play(opening ? GameSounds.GateOpen : GameSounds.GateClose, transform.position, 0.8f);
                 }
             }
             else if (moving && (still += Time.deltaTime) > 0.1f)
             {
                 moving = false;
-                if (fromClosed < 1f) GameSounds.Play(GameSounds.GateLatch, transform.position, 0.9f);
+                if (fromClosed < 1f) GameSounds.Play(door ? GameSounds.DoorClose : GameSounds.GateLatch, transform.position, door ? 0.6f : 0.9f, door ? 14f : 30f);
             }
         }
     }
@@ -110,7 +113,7 @@ namespace GameSound
             if (strokes > 0 && Time.time >= nextStroke)
             {
                 strokes--;
-                nextStroke = Time.time + 0.32f;
+                nextStroke = Time.time + 0.6f;             // a full swing of the handle, then the water
                 GameSounds.Play(GameSounds.PumpStroke, pumpAt, 0.85f);
             }
 

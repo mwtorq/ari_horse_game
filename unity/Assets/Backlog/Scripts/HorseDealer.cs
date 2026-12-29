@@ -28,11 +28,13 @@ namespace Backlog
         static readonly string[] Kinds = { "mare", "gelding", "gelding", "mare", "stallion" };
 
         public static HorseDealer Instance { get; private set; }
-        public static bool IsOpen => Instance != null && Instance.open;
+        public static bool IsOpen => Instance != null && Instance.open || FarmDeal.IsOpen;      // a deal at a farm's barn is the same kind of page (B1918)
 
         public class Offer { public string breed, kind, about; public int coat, price, level; public bool beginner, paint, rare; public string coatName, key;
             /// <summary>A horse you sold, back for sale under the name you gave it (Market.SoldHorses, B1776).</summary>
-            public SoldHorses.Record back; }
+            public SoldHorses.Record back;
+            /// <summary>A farm's horse (B1918): the name it already has, and its own talents.</summary>
+            public string named; public float[] stats; }
 
         public const int PaintPrice = 340;     // the Paint's catalog price (B1131: horses cost less, Dec 24)
 
@@ -245,6 +247,7 @@ namespace Backlog
         public static float[] OfferStats(Offer o)
         {
             if (o.back != null) return (float[])o.back.stats.Clone();     // your old horse comes back as it left
+            if (o.stats != null) return (float[])o.stats.Clone();
             string seed = (o.key ?? "") + o.breed + o.coat + o.kind + o.price;
             var v = new float[6];                                   // speed, jumping, turn, obedience, calm, dressage (B1311)
             for (int i = 0; i < 6; i++)
@@ -271,6 +274,15 @@ namespace Backlog
             var stall = FreeStall();
             if (stall == null) return $"{who}: your barn is full. Every stall has a horse." + (RanchWing.Next != null ? " Mark sells more stalls." : "");
             if (o.paint) return BuyPaint(slot, o, stall);
+            string line = Take(o, who, seller.town, stall, out bool done);
+            if (done && player != null) player.Did("buyhorse");
+            return line;
+        }
+
+        /// <summary>Pays for a horse and brings it to this stall for good. who sells it; taking: they bring it over themselves.</summary>
+        public static string Take(Offer o, string who, bool taking, RanchStall stall, out bool done)
+        {
+            done = false;
             var src = Template(o.breed);
             if (src == null) return $"{who}: that horse isn't ready to go yet.";
             if (!RanchWallet.Spend(o.price)) return "Not enough coins.";
@@ -293,16 +305,17 @@ namespace Backlog
                 RanchStore.SetText("ranch_name_Bought" + n, o.back.name);     // read by HorseNeeds when the horse is made
                 SoldHorses.MarkBack(o.back.id);
             }
+            else if (!string.IsNullOrEmpty(o.named)) RanchStore.SetText("ranch_name_Bought" + n, o.named);
             var h = Spawn(n, src, o.coat, o.kind, stall);
             if (h == null) { RanchWallet.Earn(o.price, 0); RanchStore.SetInt(CountKey, n - 1); RanchStore.SetInt(o.key, 0); return $"{who}: something went wrong; your coins are back."; }
             h.TakeStall(stall);
             HorseLedger.Record("Bought" + n, Day, o.price);      // day bought and price, for the horse list (B490)
             RanchStore.Flush();
             RanchHorse.Roster++;
-            if (player != null) player.Did("buyhorse");
+            done = true;
             string name = h.Needs != null ? h.Needs.displayName : "Your new horse";
-            if (o.back != null) return $"{Cap(name)} is yours again. {who} is {(seller.town ? "taking" : "sending")} it to stall {stall.number} in your barn.";
-            return $"{Cap(name)} is yours. {who} is {(seller.town ? "taking" : "sending")} it to stall {stall.number} in your barn.";
+            if (o.back != null) return $"{Cap(name)} is yours again. {who} is {(taking ? "taking" : "sending")} it to stall {stall.number} in your barn.";
+            return $"{Cap(name)} is yours. {who} is {(taking ? "taking" : "sending")} it to stall {stall.number} in your barn.";
         }
 
         string BuyPaint(int slot, Offer o, RanchStall stall)

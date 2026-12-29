@@ -310,6 +310,7 @@ BACK_U = [0.0, 3.0]                               # the chimney runs up outside 
 FRONT_DOOR = (0.0, 1.1, FL, 2.95)
 SIDE_DOOR = (-1.6, 1.0, FL, 2.95)                 # kitchen door on the +x end, toward the barn
 WING_OPEN = (WY, 1.6, FL, 2.9)                    # living room into the wing
+MUD_DOOR = (-1.4, 1.0, FL, 2.95)                  # the mudroom's own door, on the -x end toward the west paddock (B1929)
 
 front_holes = [FRONT_DOOR] + [(x, W, *WIN_G) for x in FRONT_G] + [(x, W, *WIN_U) for x in FRONT_U]
 back_holes = [(x, W, *WIN_G) for x in BACK_G] + [(x, W, *WIN_U) for x in BACK_U]
@@ -393,7 +394,7 @@ for dx in (-0.67, 0.67):
 wy0, wy1 = WY - WD, WY + WD
 wall(house, "house_siding", 'X', wy0 + T / 2, WX0, WX1, 0.7, WWALL, T, [((WX0 + WX1) / 2, 0.9, 1.65, 2.95)])
 wall(house, "house_siding", 'X', wy1 - T / 2, WX0, WX1, 0.7, WWALL, T)
-wall(house, "house_siding", 'Y', WX0 + T / 2, wy0 + T, wy1 - T, 0.7, WWALL, T, [(WY, 0.9, 1.65, 2.95)])
+wall(house, "house_siding", 'Y', WX0 + T / 2, wy0 + T, wy1 - T, 0.7, WWALL, T, [MUD_DOOR, (WY, 0.9, 1.65, 2.95)])
 window_unit(((WX0 + WX1) / 2, wy0), 0.9, 1.65, 2.95, 'X', -1, True)
 window_unit((WX0, WY), 0.9, 1.65, 2.95, 'Y', -1, True)
 house.box("foundation", ((WX0 + WX1) / 2, WY, 0.1), (WX1 - WX0 + 0.1, WD * 2 + 0.1, 1.2))
@@ -402,6 +403,17 @@ for s in (-1, 1):
                WX1 - WX0 + 0.3, 0.14)
 house.poly_prism("house_siding", [(WX0, wy0 + 0.02, WWALL), (WX0, wy1 - 0.02, WWALL), (WX0, WY, WRIDGE - 0.1)],
                  [(WX0 + 0.12, wy0 + 0.02, WWALL), (WX0 + 0.12, wy1 - 0.02, WWALL), (WX0 + 0.12, WY, WRIDGE - 0.1)])
+# mudroom stoop on the -x end: landing and three steps, like the kitchen's (B1929)
+_dy = MUD_DOOR[0]
+house.span("porch_wood", (WX0 - 1.2, _dy - 0.75, 0.62), (WX0, _dy + 0.75, 0.7))
+house.span("foundation", (WX0 - 1.15, _dy - 0.7, -0.2), (WX0, _dy + 0.7, 0.62))
+for i in range(3):
+    zt = 0.52 - i * 0.18
+    house.span("porch_wood", (WX0 - 1.5 - i * 0.3, _dy - 0.65, zt - 0.06), (WX0 - 1.2 - i * 0.3, _dy + 0.65, zt))
+    house.span("foundation", (WX0 - 1.5 - i * 0.3, _dy - 0.6, -0.2), (WX0 - 1.2 - i * 0.3, _dy + 0.6, zt - 0.06))
+house.span("trim_white", (WX0 - 0.08, _dy - 0.6, 2.95), (WX0 - 0.02, _dy + 0.6, 3.07))
+for y in (_dy - 0.6, _dy + 0.6):
+    house.span("trim_white", (WX0 - 0.08, y - 0.06, 0.7), (WX0 - 0.02, y + 0.06, 3.07))
 for sy in (-1, 1):
     house.box("trim_white", (WX0 + 0.05, WY + sy * (WD - 0.05), (WWALL + 0.7) / 2), (0.16, 0.16, WWALL - 0.7))
 
@@ -441,9 +453,10 @@ house.span("ip_floor_old", (-ix, -iy, FL - 0.06), (-HX, iy, FL))
 house.span("ip_floor_old", (-HX, -iy, FL - 0.06), (HX, iy, FL))
 house.span("ip_tile", (HX, -iy, FL - 0.06), (ix, iy, FL))
 house.span("ip_floor_planks", (WX0 + T, wy0 + T, FL - 0.06), (WX1, wy1 - T, FL))
-house.span("ip_floor_old", (-hw - 0.01, WY - 0.8, FL - 0.06), (-hw + T + 0.01, WY + 0.8, FL))   # threshold to the wing
+house.span("ip_floor_old", (-hw - 0.01, WY - 0.8, FL - 0.06), (-hw + T + 0.01, WY + 0.8, FL + 0.01))   # threshold to the wing, proud of the floors on both sides, or they flicker (B1927)
 house.span("ip_floor_old", (-0.55, -hd - 0.01, FL - 0.06), (0.55, -hd + T + 0.01, FL + 0.01))        # front door threshold
 house.span("ip_tile", (hw - T - 0.01, -2.1, FL - 0.06), (hw + 0.01, -1.1, FL + 0.01))                 # side door threshold
+house.span("ip_floor_planks", (WX0 - 0.01, MUD_DOOR[0] - 0.5, FL - 0.06), (WX0 + T + 0.01, MUD_DOOR[0] + 0.5, FL + 0.01))   # mudroom door threshold
 
 
 def slab(mat_top, x0, x1, y0, y1):
@@ -461,7 +474,13 @@ slab("ip_floor_oak", HX, ix, -iy, iy)
 house.span("ip_bath_floor", (-ix, 1.0, UF), (-HX, iy, UF + 0.012))                             # bathroom tile
 for (cx0, cx1, cy0_, cy1_) in ((-ix, -HX, -iy, 1.0), (-ix, -HX, 1.0, iy), (-HX, HX, -iy, iy), (HX, ix, -iy, iy)):
     house.span("ip_ceiling", (cx0, cy0_, UC), (cx1, cy1_, UC + 0.04))
-house.span("ip_ceiling", (WX0 + T, wy0 + T, 3.08), (WX1, wy1 - T, 3.12))
+# The mudroom's ceiling is white boards on three beams, not a flat plate (B1928).
+house.span("ip_beadboard", (WX0 + T, wy0 + T, 3.08), (WX1, wy1 - T, 3.12))
+for k in (0.2, 0.5, 0.8):
+    yb = wy0 + T + (2 * WD - 2 * T) * k
+    if abs(yb - WY) < 0.3:
+        yb += 0.42                               # clear of the ceiling light
+    house.span("ip_trim", (WX0 + T, yb - 0.05, 2.98), (WX1, yb + 0.05, 3.08))
 
 # ------------------------------------------------------------------ inside walls
 G0, G1, U0, U1 = FL, GC, UF, UC
@@ -497,8 +516,13 @@ lining("ip_wall_sage", 'Y', ix, -1, -iy, iy, G0, G1, [SIDE_DOOR, (1.6, W, *WIN_G
 wx_in0, wy_in0, wy_in1 = WX0 + T, wy0 + T, wy1 - T
 lining("ip_planks", 'X', wy_in0, 1, wx_in0, WX1, G0, 3.08, [((WX0 + WX1) / 2, 0.9, 1.65, 2.95)])
 lining("ip_planks", 'X', wy_in1, -1, wx_in0, WX1, G0, 3.08)
-lining("ip_planks", 'Y', wx_in0, 1, wy_in0, wy_in1, G0, 3.08, [(WY, 0.9, 1.65, 2.95)])
-house.span("house_siding", (-hw - 0.01, WY - 0.8, FL), (-hw + T + 0.01, WY - 0.79, 2.9))       # opening reveal
+lining("ip_planks", 'Y', wx_in0, 1, wy_in0, wy_in1, G0, 3.08, [MUD_DOOR, (WY, 0.9, 1.65, 2.95)])
+# The opening from the living room is lined with trim boards on both sides and on top, and the mudroom's side of the house
+# wall is boarded like its other walls: before, the outside siding showed in the opening (B1927).
+lining("ip_planks", 'Y', -hw, -1, wy_in0, wy_in1, G0, 3.08, [WING_OPEN])
+for y0, y1 in ((WY - 0.8, WY - 0.78), (WY + 0.78, WY + 0.8)):
+    house.span("ip_trim", (-hw - 0.021, y0, FL), (-hw + T + 0.021, y1, 2.9))
+house.span("ip_trim", (-hw - 0.021, WY - 0.8, 2.88), (-hw + T + 0.021, WY + 0.8, 2.9))
 # upstairs rooms
 lining("ip_wall_cream", 'Y', -HX + e, 1, -iy, iy, U0, U1, [NINA_DOOR, BATH_DOOR])           # hall
 lining("ip_wall_cream", 'Y', HX - e, -1, -iy, iy, U0, U1, [BED_DOOR])
@@ -694,6 +718,7 @@ def lantern(m, x, y, z, nx, ny):
 for s in (-1, 1):                                                                 # beside the front door
     lantern(house, s * 0.875, -hd, FL + 1.72, 0, -1)
 lantern(house, hw, -0.78, FL + 1.72, 1, 0)                                        # and the kitchen door
+lantern(house, WX0, MUD_DOOR[0] - 0.71, FL + 1.72, -1, 0)                         # and the mudroom door
 
 # ------------------------------------------------------------------ rugs
 house.span("ip_rug", (-4.25, -0.15, FL), (-1.75, 2.35, FL + 0.012))                              # living room
@@ -830,14 +855,15 @@ IP = [
     ("ip_towel", tex("fabric_pattern_05_diff.jpg"), "", [0.95, 0.97, 1.0], 0.02),
     ("ip_porcelain", "", "", [0.9, 0.89, 0.85], 0.75),
     ("ip_seat", "", "", [0.93, 0.92, 0.88], 0.55),
-    ("ip_boot_brown", "", "", [0.27, 0.15, 0.08], 0.38),
-    ("ip_boot_black", "", "", [0.07, 0.06, 0.055], 0.45),
-    ("ip_boot_green", "", "", [0.12, 0.18, 0.1], 0.5),
-    ("ip_boot_sole", "", "", [0.045, 0.04, 0.035], 0.15),
+    ("ip_boot_brown", "", "", [0.27, 0.15, 0.08], 0.14),
+    ("ip_boot_black", "", "", [0.07, 0.06, 0.055], 0.18),
+    ("ip_boot_green", "", "", [0.12, 0.18, 0.1], 0.22),
+    ("ip_boot_sole", "", "", [0.045, 0.04, 0.035], 0.04),
     ("ip_chrome", "", "", [0.8, 0.8, 0.82], 0.85),
     ("ip_firebox", "", "", [0.05, 0.045, 0.04], 0.05),
     ("ip_ember", "", "", [1.0, 0.42, 0.1], 0.1),
     ("ip_lampglass", "", "", [0.97, 0.94, 0.86], 0.6),
+    ("ip_milkglass", "", "", [0.93, 0.9, 0.82], 0.55),            # the oil lamps' glass chimneys
 ]
 specs = []
 for (name, base, nrm, color, smooth) in IP:
@@ -900,7 +926,7 @@ props = [
     P("pot_enamel_01", 4.62, iy - 0.42, FL + 0.859, 15, False),
     # mudroom
     P("painted_wooden_bench", -7.4, wy_in1 - 0.27, FL, 0),
-    P("painted_wooden_shelves", wx_in0 + 0.2, -1.3, FL, -90 + 180),
+    P("painted_wooden_shelves", -hw - 0.22, -1.3, FL, -90),
     # your bedroom
     P("GothicBed_01", BED[0], BED[1], UF, -90),
     P("painted_wooden_nightstand", ix - 0.3, -1.05, UF, -90),
@@ -921,9 +947,9 @@ props = [
     # lived-in bits: a broom, a basket, a crate by the boots, your suitcase
     P("wooden_crate_01", 4.45, -iy + 0.3, FL, 4),
     P("wooden_broom", 4.95, -iy + 0.22, FL, 0, False, tilt=(13.0, 0.0)),
-    P("wicker_basket_02", -6.1, wy_in0 + 0.3, FL, 20),
+    P("wicker_basket_02", -5.85, wy_in0 + 0.25, FL, 20),
     P("vintage_suitcase", 3.3, -iy + 0.16, UF, 0),
-    P("wooden_crate_01", -7.6, wy_in0 + 0.3, FL, -3),
+    P("wooden_crate_01", -6.75, wy_in0 + 0.28, FL, -3),
 ]
 
 def L(x, y, z, intensity, rng, warm=True, down=True):
@@ -936,7 +962,7 @@ lamps = [
     L(-3.0, 0.4, GC - 0.2, 2.6, 6.0),                     # living room
     L(3.15, -1.2, GC - 0.6, 3.0, 6.0, down=False),        # kitchen, in the chandelier
     L(3.0, 2.7, GC - 0.2, 1.8, 4.0, False),               # over the sink
-    L(-7.0, WY, 3.08 - 0.2, 1.6, 4.0),                    # mudroom
+    L(-7.0, WY, 3.08 - 0.2, 2.6, 5.5),                    # mudroom
     L(-0.5, 0.5, UC - 0.2, 2.0, 5.0),                     # upstairs hall
     L(3.1, 0.0, UC - 0.2, 2.6, 6.0),                      # your bedroom
     L(-3.1, -1.3, UC - 0.2, 2.2, 5.0),                    # Nina's room
@@ -949,7 +975,8 @@ data = {
     "fires": [{"pos": [CHX, iy - 0.3, FL + 0.3]}],
     # Door hinges: position, yaw of the leaf (it runs along +x when yaw is 0), and the swing in Unity degrees.
     "doors": [{"pos": [-0.53, -hd + T / 2, FL], "yaw": 0.0, "open": -95.0},
-              {"pos": [hw - T / 2, -1.6 - 0.52, FL], "yaw": 90.0, "open": -95.0}],
+              {"pos": [hw - T / 2, -1.6 - 0.52, FL], "yaw": 90.0, "open": -95.0},
+              {"pos": [WX0 + T / 2, MUD_DOOR[0] - 0.52, FL], "yaw": 90.0, "open": 95.0}],
     # Sleep at the bed; wake standing beside it, facing into the room (yaw as for props: 0 faces -y).
     "bed": {"pos": [BED[0], BED[1], UF], "wake": [BED[0] - 1.45, BED[1] - 0.2, UF], "wakeYaw": -90.0},
     # Smooth slope over the steps for walking (the steps stay visible); a box from a to b, width w.

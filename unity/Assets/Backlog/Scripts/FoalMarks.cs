@@ -240,7 +240,9 @@ namespace Backlog
             if (coat == null || !Ready()) return coat;
             var mark = Mark(coatBreed, coatName);
             bool marked = mark != null && ((mark.face != null && !string.IsNullOrEmpty(mark.face.kind)) || (mark.legs != null && mark.legs.Length > 0));
-            int size = Mathf.Clamp(coat.width, 256, 1024);
+            // B804: 3 GB devices draw every other coat at half size already, so a painted coat is half size there too
+            // (1.3 MB each, not 5.3).
+            int size = Mathf.Clamp(coat.width, 256, Ranch.RanchMemory.Tiny ? 512 : 1024);
             var rt = RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             var was = RenderTexture.active;
             bool dark = g != null && g.n[FoalGenes.E] > 0;

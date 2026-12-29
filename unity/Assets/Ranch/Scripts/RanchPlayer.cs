@@ -275,6 +275,7 @@ namespace Ranch
             float speed = push < 0.6f ? walkSpeed * (push / 0.6f) : Mathf.Lerp(walkSpeed, runSpeed, (push - 0.6f) / 0.4f);
             speed = Mathf.Lerp(speed, Mathf.Min(speed, 2.4f), tight);
             if (move.y < 0f) speed *= 0.6f;                                  // backing up is slower
+            speed *= RanchBush.Drag(transform.position);                     // pushing through a bush (B1926)
             if (Time.time < RanchWallet.BoostUntil) speed *= 1.2f;           // trail snack
             // Water: wading slows you; past swimming depth you float at the surface and swim.
             float sea = RanchWater.SurfaceDepth(transform.position);
