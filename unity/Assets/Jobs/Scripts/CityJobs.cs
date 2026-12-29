@@ -255,7 +255,7 @@ namespace Jobs
                         L.At(4.8f, -13f).Say("Turn and walk her back"),
                         L.At(2.4f, -2f).Say("Bring her back to the rail").Then("tie") } },
                     new Step("Bandage the pony's cut leg", "Vera: \"Clean it, pad it, wrap it firm but never tight. He'll be sound in a week.\"") { act = "Kneel by the pony", o = 1.5f, s = 7.2f, legs = new[] {
-                        L.At(2.7f, 7.4f).Do("low", 6f, "Wrapping the bandage", 0.4f).Look(1.5f, 7.6f) } },
+                        L.At(2.7f, 7.4f).Do("low", 6f, "Wrapping the bandage", 0.4f).Look(1.5f, 7.6f).With("bandage") } },
                     new Step("Feed the barn kitten by hand", "Vera: \"Little and often, and keep her warm. Listen to that purr.\"  Healed.") { act = "Feed her", actor = "kitten", o = 1.7f, s = -8.6f, turn = 200f, legs = new[] {
                         L.Here().Do("low", 5f, "Feeding her by hand", 0.3f) } },
                     new Step("Soak the mare's sore hoof", "Vera: \"Warm salt water draws an abscess out. Feel how the heat in the hoof has gone?\"") { act = "Fetch warm water", o = 2.3f, s = -4.6f, legs = new[] {
@@ -275,7 +275,7 @@ namespace Jobs
                     new Step("Pull the old shoe", "Finn: \"Open the clinches first, then lever it off heel to toe.\"") { act = "Pull the shoe", o = 2.3f, s = -4f, legs = new[] {
                         L.At(1.3f, -4.2f).Do("low", 4.5f, "Levering off the old shoe", 0.45f).Look(2.3f, -4.2f) } },
                     new Step("Trim and rasp the hoof", "Finn: \"Take off just the new growth and keep it level. Never into the white line.\"") { act = "Trim the hoof", o = 2.3f, s = -4f, legs = new[] {
-                        L.At(1.3f, -4.2f).Do("low", 5f, "Rasping the hoof level", 0.45f).Look(2.3f, -4.2f) } },
+                        L.At(1.3f, -4.2f).Do("low", 5f, "Rasping the hoof level", 0.45f).Look(2.3f, -4.2f).With("rasp") } },
                     new Step("Shape the new shoe at the anvil", "Finn: \"Hot shoe, a few blows on the horn, and check it against the hoof.\"") { act = "Take the hammer", o = 1.4f, s = -0.8f, legs = new[] {
                         L.At(2.4f, -0.8f).Do("hammer", 6f, "Hammering the shoe", 0.8f).Look(1.4f, -0.8f) } },
                     new Step("Fit and nail on the shoe", "Finn: \"Nails angle out through the wall, then clinch them over. Neat job.\"") { act = "Fit the shoe", o = 2.3f, s = -4f, legs = new[] {

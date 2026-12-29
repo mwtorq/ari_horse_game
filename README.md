@@ -1605,6 +1605,7 @@ Use those only for testing a branch.
   - Every task happens where you can see it, and its button only starts it: you do the work yourself, and so does whoever it is about.
     - On foot you walk to the spot and work with your own hands for a few seconds, with the progress shown on the shift box, and stepping away pauses it.
     - You carry what the task needs from where it is kept: a flake of hay, a bucket from the trough, a box of caps, a crate of grapes.
+    - The tools in your hands are real ones: a four-tine pitchfork, a wooden-backed body brush with a leather strap, a farrier's hammer and rasp, a roll of cotton bandage, a galvanized bucket with water in it, a flake of hay tied with twine, a paper lunch bag and a slatted crate.
     - A tied horse that needs walking comes out on a lead rope, follows in your footsteps and goes back to its rail.
     - In the saddle your horse has to stand while you unload, talk or hand something over.
   - As park ranger you find a lost girl on the park loop, and she walks beside your horse until you reunite her with her mother.

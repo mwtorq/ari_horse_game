@@ -37,6 +37,8 @@ namespace Jobs
             /// <summary>When the leg is done: take (the tied horse comes on a lead), tie, come (the person walks up), leave,
             /// up (the child gets on behind you), down, drag (the branch comes along), drop.</summary>
             public string then;
+            /// <summary>The tool in your hand for this work, when it is not the usual one for the move (a rasp, a bandage roll).</summary>
+            public string tool;
             /// <summary>Seconds of work or of standing with them; the fastest you may ride on the way (m/s, 0 for any); how
             /// high your hands work over the ground.</summary>
             public float secs, pace, height = 1.1f;
@@ -50,6 +52,7 @@ namespace Jobs
             public Leg Wait(float seconds, string text) { secs = seconds; doing = text; return this; }
             public Leg Beside(float seconds, string text) { beside = true; secs = seconds; doing = text; return this; }
             public Leg Hold(string p) { hold = p; return this; }
+            public Leg With(string t) { tool = t; return this; }
             public Leg Then(string t) { then = t; return this; }
             public Leg Pace(float v) { pace = v; return this; }
             public Leg Look(float o_, float s_) { lo = o_; ls = s_; return this; }
@@ -387,8 +390,55 @@ namespace Jobs
             return holder;
         }
 
+        static readonly Dictionary<string, string> Files = new Dictionary<string, string>
+        {
+            { "fork", "Pitchfork" }, { "brush", "BodyBrush" }, { "hammer", "Hammer" }, { "rasp", "Rasp" }, { "bandage", "Bandage" },
+            { "bucket", "Bucket" }, { "hay", "HayFlake" }, { "bag", "LunchBag" }, { "crate", "Crate" },
+        };
+
+        /// <summary>What each part of a tool is made of, by its material's name in the model (jt_wood, jt_steel...).</summary>
+        static Material Stuff(string n)
+        {
+            n = n.ToLowerInvariant();
+            if (n.Contains("wood_dark")) return Plain("wood_dark", new Color(0.3f, 0.2f, 0.12f), 0f, 0.2f);
+            if (n.Contains("wood")) return Plain("wood", new Color(0.45f, 0.31f, 0.17f), 0f, 0.28f);
+            if (n.Contains("steel")) return Plain("steel", new Color(0.32f, 0.32f, 0.34f), 0.85f, 0.5f);
+            if (n.Contains("bristle")) return Plain("bristle", new Color(0.12f, 0.09f, 0.06f), 0f, 0.05f);
+            if (n.Contains("leather")) return Plain("leather", new Color(0.24f, 0.13f, 0.07f), 0f, 0.35f);
+            if (n.Contains("cloth")) return Plain("cloth", new Color(0.86f, 0.84f, 0.78f), 0f, 0.05f);
+            if (n.Contains("galv")) return Plain("galv", new Color(0.6f, 0.62f, 0.64f), 0.75f, 0.5f);
+            if (n.Contains("water")) return Plain("water", new Color(0.16f, 0.25f, 0.3f), 0f, 0.9f);
+            if (n.Contains("hay_dark")) return Plain("hay_dark", new Color(0.5f, 0.43f, 0.2f), 0f, 0.03f);
+            if (n.Contains("hay")) return Plain("hay", new Color(0.66f, 0.55f, 0.27f), 0f, 0.03f);
+            if (n.Contains("twine")) return Plain("twine", new Color(0.8f, 0.42f, 0.14f), 0f, 0.05f);
+            return Plain("paper", new Color(0.62f, 0.47f, 0.31f), 0f, 0.08f);
+        }
+
+        /// <summary>The model of a tool or load (Resources/JobTools, built by Tools/world/build_job_tools.py) under a holder at
+        /// its grip, or null when it is not there. Also used by the build's still of the tools.</summary>
+        public static GameObject Model(string name)
+        {
+            if (!Files.TryGetValue(name, out string file)) return null;
+            var prefab = Resources.Load<GameObject>("JobTools/" + file);
+            if (prefab == null) return null;
+            var holder = new GameObject("JobHeld_" + name);
+            var go = Instantiate(prefab, holder.transform);
+            go.transform.localPosition = Vector3.zero;
+            foreach (var c in go.GetComponentsInChildren<Collider>(true)) { if (Application.isPlaying) Destroy(c); else DestroyImmediate(c); }
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var ms = r.sharedMaterials;
+                for (int i = 0; i < ms.Length; i++) ms[i] = Stuff(ms[i] != null ? ms[i].name : "");
+                r.sharedMaterials = ms;
+            }
+            return holder;
+        }
+
         Transform MakeProp(string name)
         {
+            var model = Model(name);
+            if (model != null) return model.transform;
+            // No model in this build: plain stand-ins, so the task still shows something in the hands.
             var root = new GameObject("JobHeld_" + name).transform;
             switch (name)
             {
@@ -483,7 +533,7 @@ namespace Jobs
             blend = Mathf.MoveTowards(blend, work ? 1f : 0f, Time.deltaTime * 4f);
 
             // The tool of the work in hand; otherwise what you carry.
-            string tool = work ? ToolOf(g.move) : null;
+            string tool = work ? g.tool ?? ToolOf(g.move) : null;
             if ((tool ?? "") != toolName)
             {
                 if (toolT != null) Destroy(toolT.gameObject);
@@ -607,6 +657,13 @@ namespace Jobs
                     toolT.SetPositionAndRotation(handR.position - along * 0.12f, Quaternion.LookRotation(Vector3.Cross(R, along), along));
                 }
                 else if (toolName == "brush") toolT.SetPositionAndRotation(handR.position + F * 0.05f, Quaternion.LookRotation(R, -F));
+                else if (toolName == "rasp")
+                {
+                    // Across the hoof, pushed to and fro by the hand that works.
+                    Vector3 blade = (F * 0.5f - R * 0.85f).normalized;
+                    toolT.SetPositionAndRotation(handR.position, Quaternion.LookRotation(U, blade));
+                }
+                else if (toolName == "bandage") toolT.SetPositionAndRotation(handR.position + F * 0.03f - U * 0.02f, Quaternion.LookRotation(F, U));
                 else
                 {
                     // The hammer's handle rides the forearm's line, head toward the work.
