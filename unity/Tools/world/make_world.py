@@ -1333,6 +1333,10 @@ _bk = _bz * smoothstep(3, 12, slope)                                            
 for k_ in ("grass", "meadow", "sand", "field", "forest"):                         # not pale sand or turf
     W[L[k_]] *= 1 - 0.9 * _bk
 W[L["redrock"]] += _bk * 2.0
+_bf = (1 - smoothstep(30, 50, _bluff_d)) * smoothstep(-0.45, -0.05, fbm(90, 3, seed=1016))   # the foot of the banks: fallen red
+for k_ in ("grass", "meadow", "sand", "field", "forest"):                         # scree and bare red earth, not pale sand,
+    W[L[k_]] *= 1 - 0.85 * _bf                                                    # breaking up into the grass
+W[L["redrock"]] += _bf * 1.8
 W[L["meadow"]] += ((oasis_e > 1.0) & (oasis_e < 5.0)) * 4.0
 W[L["snow"]] += (ice_e < 1.5) * 5.0
 W[L["meadow"]] += _mw * 3.0
@@ -1356,7 +1360,7 @@ W[L["path"]] += _cbd * 1.8
 W[L["path"]] += (1 - smoothstep(0.0, 1.5, _cdist - _cw)) * _cwt * 1.5 + ((_wet_e > 0.85) & (_wet_e < 1.08)) * 2.0     # a muddy edge
 _csm = np.clip((_cwe - 0.85) / 0.2, 0, 1) * np.clip((1.6 - _cwe) / 0.45, 0, 1) * np.clip((X - _cwx - 2) / 10.0, 0, 1)
 W[L["path"]] += (_csm * _csm * (3 - 2 * _csm)) * 1.6                              # Cottonwood Spring: trampled where the herds drink, fading softly into the grass
-for (_wx, _wz), _wr0, _wr1, _ww, _wsd in ((P["mission"], 8.0, 21.0, 1.5, 1014), (P["linecamp"], 9.0, 23.0, 1.3, 1018),
+for (_wx, _wz), _wr0, _wr1, _ww, _wsd in ((P["mission"], 10.0, 24.0, 3.0, 1014), (P["linecamp"], 11.0, 25.0, 3.0, 1018),
                                          ((P["cottonwood"][0] + 40.0, P["cottonwood"][1] - 42.0), 2.5, 9.0, 2.2, 0),
                                          ((-3373.4, -1409.3), 2.5, 9.0, 2.2, 0)):
     _wd = np.hypot(X - _wx, Z - _wz)                                              # worn bare ground (B1014, B1017, B1018): the
@@ -3255,7 +3259,7 @@ put("ChuckWagon", *local(Lc, lf_, 6, 14), r=lf_ + 70, col=2)                # th
 put("SaddleShed", *local(Lc, lf_, -17, -10), r=lf_ + 90, col=2)              # tack lean-to by the woodpile
 for bx_, bz_ in ((1.0, 2.0), (1.9, 2.6)):                                    # water barrels by the door
     put("Barrel", *local(Lc, lf_, bx_, bz_), r=lf_ + 15 + 40 * bx_, col=1)
-put("CampKit", *local(Lc, lf_, -2, 13), r=lf_ + 30, col=0)                   # bedrolls, coffee pot and dutch oven round the fire
+put("CampKit", *local(Lc, lf_, -2, 13), r=lf_ + 30, s=1.15, col=0)                   # bedrolls, coffee pot and dutch oven round the fire
 board("Line Camp", _lt[-2][0] + 6, _lt[-2][1] + 6, Lc)
 WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # Cottonwood Spring (B1017): big old shade trees round the pond (with the other trees), a trough and a windmill

@@ -4839,8 +4839,8 @@ def c_missionfacade():
     for k in range(8):                                                            # fallen chunks at its foot
         m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
-    for k, (w_, d_) in enumerate(((4.6, 1.5), (3.8, 0.9))):                        # two worn stone steps at the door
-        m.box("t_stone", (0, -T / 2 - d_ / 2, 0.11 + 0.2 * k), (w_, d_, 0.22))
+    for w_, d_, h_ in ((6.4, 2.8, 0.36), (4.8, 1.6, 0.54)):                        # two broad worn stone steps at the door,
+        m.box("t_stone", (0, -T / 2 - d_ / 2, h_ / 2), (w_, d_, h_))              # standing clear of the grass
     for xc_, zc_ in ((-3.9, 1.3), (3.2, 2.6), (-2.6, 4.9), (4.3, 5.2)):           # bare adobe brick where the lime wash fell
         for r_ in range(5):
             for c_ in range(5 - abs(r_ - 2)):
