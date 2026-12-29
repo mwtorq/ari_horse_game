@@ -273,6 +273,7 @@ namespace World.EditorTools
             // B1267: the cathedral's stained glass, drawn unlit (lit from outside) in deep medieval colours
             // B1681: the Aquarium's tanks (textures from Tools/world/make_aquarium.py)
             { "t_fishskin", new Spec(Tex + "town_fish_diff.jpg", null, Color.white, 0.45f) },  // painted skins of the reef fish, sharks and rays
+            { "t_seacritter", new Spec(Tex + "town_seacritters_diff.jpg", null, Color.white, 0.35f) },  // painted skins of the sea city's turtles, crabs, sea stars and seahorses (B1569)
             { "t_fishcards", new Spec(Tex + "town_fishcards_diff.jpg", null, Color.white, 0.15f) },  // the printed name cards beside the tanks
             { "t_litglass_tank", new Spec(Tex + "town_tank_diff.jpg", null, Color.white, 0.1f) },  // the lit water at the back of a tank
             { "t_litglass_caustic", new Spec(Tex + "town_caustic_diff.jpg", null, Color.white, 0.1f) },  // the rippling surface seen from under water
@@ -783,6 +784,7 @@ namespace World.EditorTools
                     low.Add(new Vector3(file.sea.x + rad * Mathf.Cos(deg * Mathf.Deg2Rad), file.sea.y, file.sea.z + rad * Mathf.Sin(deg * Mathf.Deg2Rad)));
                 fish.lowSpots = low.ToArray();
                 AddSeaCityLife(parent, fish.center);
+                AddSeaCityCritters(parent, fish.center);
             }
             // The Dark Forest has its own sounds (B676): ravens, a woodpecker and creaking trunks by day, an owl at night.
             if (file.gloom != null)
@@ -1578,6 +1580,74 @@ namespace World.EditorTools
             ts.wakeDistance = 150f;
             ts.spread = 2.2f;
             ts.hideAsleep = true;
+        }
+
+        /// <summary>The sea city's turtles, crabs, sea stars and seahorses (B1569): copies of SeaCritters.fbx
+        /// (Tools/world/build_sea_critters.py). Three green turtles circle the city between the domes and the spires;
+        /// eight crabs walk the plaza's tiles; sea stars lie on the plaza's rim and on the sea floor in the Coral Garden
+        /// and the coral fields, each set on the ground under it; seahorses hover in the Coral Garden. World.SeaCritters
+        /// moves them. No shadows, no colliders.</summary>
+        static void AddSeaCityCritters(Transform parent, Vector3 center)
+        {
+            var proto = PrefabFor("SeaCritters");
+            if (proto == null) { Debug.LogWarning("[World] SeaCritters model missing: the sea city has no turtles, crabs or sea stars"); return; }
+            var parts = new Dictionary<string, GameObject>();
+            foreach (var r in proto.GetComponentsInChildren<MeshRenderer>(true))
+                if (!parts.ContainsKey(r.name)) parts[r.name] = r.gameObject;
+            var holder = new GameObject("MerCity Critters");
+            holder.transform.SetParent(parent, false);
+            holder.transform.position = center;
+            var sc = holder.AddComponent<SeaCritters>();
+            var rnd = new System.Random(1569);
+            float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+            Transform Copy(string part, Vector3 local, float yaw, float size)
+            {
+                if (!parts.TryGetValue(part, out var src)) return null;
+                var f = UnityEngine.Object.Instantiate(src, holder.transform);
+                f.name = part;
+                foreach (var mr in f.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    mr.receiveShadows = false;
+                }
+                foreach (var c in f.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                f.transform.localPosition = local;
+                f.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                f.transform.localScale = Vector3.one * size;
+                return f.transform;
+            }
+            Vector3 Polar(float deg, float rad, float y) => new Vector3(rad * Mathf.Cos(deg * Mathf.Deg2Rad), y, rad * Mathf.Sin(deg * Mathf.Deg2Rad));
+            // on the sea floor outside the plaza: the ground's own height there, measured from the city's floor
+            Vector3 OnFloor(Vector3 local) { local.y = WorldBuilder.GroundAt(center.x + local.x, center.z + local.z) - center.y; return local; }
+
+            var turtles = new List<Transform>(); var tr = new List<float>(); var th = new List<float>();
+            foreach (var (rad, y, deg) in new[] { (42f, 7.2f, 20f), (44.5f, 9.4f, 150f), (40.5f, 6.4f, 265f) })     // domes reach 36 m out, spires start at 48
+            {
+                var t = Copy("Sea_turtle", Polar(deg, rad, y), 0f, R(1.0f, 1.25f));
+                if (t != null) { turtles.Add(t); tr.Add(rad); th.Add(y); }
+            }
+            var crabs = new List<Transform>();
+            for (int k = 0; k < 8; k++)
+            {
+                var c = Copy("Sea_crab", Polar(R(0f, 360f), R(5f, 13f), sc.crabY), R(0f, 360f), R(0.9f, 1.4f));
+                if (c != null) crabs.Add(c);
+            }
+            int stars = 0;
+            for (int k = 0; k < 7; k++)                                                          // on the plaza's tiles, near the rim
+                if (Copy("Sea_star", Polar(R(0f, 360f), R(9f, 14f), sc.crabY), R(0f, 360f), R(0.8f, 1.3f)) != null) stars++;
+            foreach (var (deg, rad, n) in new[] { (135f, 80f, 7), (20f, 62f, 3), (160f, 75f, 3), (250f, 60f, 3), (290f, 62f, 3) })
+                for (int k = 0; k < n; k++)
+                    if (Copy("Sea_star", OnFloor(Polar(deg, rad, 0f) + new Vector3(R(-7f, 7f), 0f, R(-7f, 7f))), R(0f, 360f), R(0.8f, 1.4f)) != null) stars++;
+            var horses = new List<Transform>();
+            for (int k = 0; k < 7; k++)                                                          // the Coral Garden, between its lamps and its ring of coral
+            {
+                var at = OnFloor(Polar(135f, 80f, 0f) + Polar(R(0f, 360f), R(6.3f, 8f), 0f));
+                var h = Copy("Sea_horse", at + Vector3.up * R(0.9f, 2.2f), R(0f, 360f), R(1.0f, 1.5f));
+                if (h != null) horses.Add(h);
+            }
+            sc.turtles = turtles.ToArray(); sc.turtleRadius = tr.ToArray(); sc.turtleHeight = th.ToArray();
+            sc.crabs = crabs.ToArray(); sc.seahorses = horses.ToArray();
+            Debug.Log($"[World] sea city critters: {turtles.Count} turtles, {crabs.Count} crabs, {stars} sea stars, {horses.Count} seahorses");
         }
 
         /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in
