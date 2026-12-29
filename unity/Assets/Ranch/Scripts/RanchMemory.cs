@@ -96,6 +96,10 @@ namespace Ranch
             long unity = Read(totalUsed), audio = Read(audioUsed);
             if (unity > 0) s += ", unity " + unity;
             if (audio > 0) s += ", audio " + audio;
+            // B804: memory Unity has taken from the device but is not using right now (freed places leave it behind).
+            // It is part of "outside unity" below, so this says how much of that is Unity's own spare room.
+            long held = Read(totalHeld);
+            if (held > unity && unity > 0) s += ", unity spare " + (held - unity);
             if (foot > 0 && unity > 0) s += ", outside unity " + Mathf.Max(0, foot - (int)unity);
             try { if (QualitySettings.streamingMipmapsActive) s += ", tex " + (Texture.currentTextureMemory / (1024 * 1024)) + "/" + (Texture.desiredTextureMemory / (1024 * 1024)); } catch (Exception) { }
             if (foot >= 0 && firstFoot > 0 && Time.realtimeSinceStartup - firstAt > 30f)
@@ -150,7 +154,7 @@ namespace Ranch
         }
 
         // Unity's own counters for graphics memory and the script heap; both work in release builds.
-        static ProfilerRecorder gfxUsed, gcReserved, totalUsed, audioUsed;
+        static ProfilerRecorder gfxUsed, gcReserved, totalUsed, audioUsed, totalHeld;
         static int firstFoot = -1, cleanups;
         static float firstAt;
 
@@ -167,6 +171,7 @@ namespace Ranch
                 if (!gfxUsed.Valid) gfxUsed = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Gfx Used Memory");
                 if (!gcReserved.Valid) gcReserved = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Reserved Memory");
                 if (!totalUsed.Valid) totalUsed = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Total Used Memory");
+                if (!totalHeld.Valid) totalHeld = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Total Reserved Memory");
                 if (!audioUsed.Valid) audioUsed = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Audio Used Memory");
             }
             catch (Exception) { }
@@ -332,6 +337,10 @@ namespace Ranch
 
         static readonly System.Collections.Generic.HashSet<TerrainLayer> KeptLayers = new System.Collections.Generic.HashSet<TerrainLayer>();
         static int letGo;
+
+        /// <summary>For a script that has just released meshes of its own (the inside of the bus, B804): they are
+        /// freed at the next cleanup, with whatever else was let go.</summary>
+        public static void LetGo() { letGo += 3; }
         float freeAt;
 
         static void Detach(RanchTileData tile)
