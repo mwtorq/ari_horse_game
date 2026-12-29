@@ -1000,6 +1000,9 @@ Use those only for testing a branch.
 
 ### The ranch
 - Walk the ranch on foot: farmhouse, gambrel barn, board fences, gates that swing open, a home pasture, trees and wildflower meadows on matte, dry turf.
+- **Paddocks and pastures (B1902):** every board fence on the ranch closes in a piece of ground, and each has a gate.
+  - The home pasture runs right up to the barn, with its big gate by the lane and a gate on each side of the barn.
+  - There is a back pasture behind the barn, a west paddock beside the house and an east paddock behind the practice arena.
 - **Rundown at the start, repaired by you:** broken fence runs and gate, broken stall gates and roof holes in the barn, a seized pump and leaky trough, tired paint, a sagging gutter, loose porch boards, weeds and junk piles.
   - Each spot is fixed with boards, nails and paint (bought at Mark's Equipment) and a short hold-to-fix action.
   - Finishing all of them pays a bonus, and the ranch then matches the "farm fifteen years ago" photo.
@@ -1014,7 +1017,7 @@ Use those only for testing a branch.
   - The second costs 2,000 coins from level 10, stands in a row behind the barn, has stalls 11 to 14 and needs the first one.
   - The second wing also gives the barn a back door (B1854): a sliding door at the end of the aisle, open onto a concrete walk to the new stalls, wide and high enough to ride through.
   - The wash rack stands beside that walk, behind the barn.
-  - The stretch of old field fence in front of the first wing's stalls comes down when you buy that wing, so its open side is clear (B1857).
+  - No fence stands in front of the wings, and the pasture gates beside the barn open for horses walking to them (B1857, B1902).
   - Each has a covered walk in front of its stalls, open at both ends, with ramps, lamps, hinged gates and name plates.
   - Its stalls work like the barn's: horses walk there by themselves, and mucking, water buckets, foals, the auto-care machine, Stable all, Turn out all and bedtime all cover them.
 - **In and out through the gate:** a horse walking to or from its stall swings through the open gate on a curve, and steps round to face it before it walks out (B1853).
@@ -1440,6 +1443,7 @@ Use those only for testing a branch.
   - They run left and right of the horse, from a walk to a full gallop, go around trees and jump low fences.
   - At deep water they wait on the bank and catch up with you on the other side.
   - On foot they walk with you and sit down when you stop, and Send home sends them back to the house.
+  - You never step on them: you go around your dogs and cats, and they get up and move out of your way (B1903).
   - When your horse, a wall or another pet is in their spot, they settle at the nearest free one, or sit where they are (B1863).
   - They stay with you, on every trip and after a break from the game, until you send them home yourself.
   - Send home on the riding button asks for a second tap, so a stray tap can't send them away.
@@ -1506,6 +1510,7 @@ Use those only for testing a branch.
   - Every build visits each shop and landmark at 3 AM and at 1 PM and fails if one lets you in while it is closed, still says OPEN, or keeps you out by day.
   - The City Horse Market keeps 8 AM to 8 PM: its shop by the gate, sale hall, barns and farrier's shed shut at night, while its bunkhouse still takes guests, and Rosa's and Juan's barns close at 8 PM too.
   - The same goes for the city's landmarks with opening hours, among them the museum, cinema, mall, bank, Pet Adoption Center, Market Hall (7 AM to 8 PM), Lantern District shops (10 AM to 10 PM) and Carousel (10 AM to 8 PM), and for Ridge Vineyard's farm shop, winery and cellar.
+  - Nobody stands behind a counter while the place is shut: shopkeepers and clerks come when it opens and go when it closes (B1900).
   - Walled and fenced grounds shut as a whole: after hours you can't walk in at the gate of the City Zoo, City Pool, City Stadium or City Wheel either.
   - Open day and night: Union Station, the Bus Terminal, the hospital, police and fire stations, the hotels, the apartments, the parking garage, the horse market's bunkhouse, and open-air places such as the lantern lane.
   - The city's walk-in landmarks keep hours too (the museum 9 AM to 5 PM, the bank 9 to 5, the cinema and concert halls until 11:30 PM, the Equestrian Center from 6 AM), and their every door is shut while they are closed.

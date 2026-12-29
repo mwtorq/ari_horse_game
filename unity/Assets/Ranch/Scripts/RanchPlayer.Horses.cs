@@ -51,6 +51,33 @@ namespace Ranch
             return best;
         }
 
+        const float PetPatience = 1.2f;   // s: a pet with nowhere to go is stepped past in the end, or it could shut you in
+        Pets.PetActor petInWay;
+        float petPushed;
+
+        /// <summary>Takes back the part of this frame's step that went onto a dog or a cat, so you slide round it (user, Dec 29,
+        /// 2026: "Should not step on dogs/cats while they are out with you", B1903). A pet that walks up to you never pushes you.</summary>
+        void KeepOffPets(Vector3 before, float dt)
+        {
+            if (!body.enabled || Swimming || Riding) return;
+            const float Feet = 0.2f;
+            bool any = false;
+            foreach (var pet in Pets.PetActor.Out)
+            {
+                if (pet == null) continue;
+                Vector3 gap = pet.transform.position - transform.position;
+                if (gap.x * gap.x + gap.z * gap.z > 4f) continue;
+                Vector3 way = pet.WayOut(transform.position, Feet);
+                float deep = way.magnitude, own = deep - pet.WayOut(before, Feet).magnitude;
+                if (own < 0.0005f) { if (deep > 0f && pet == petInWay) any = true; continue; }
+                any = true;
+                if (pet != petInWay) { petInWay = pet; petPushed = 0f; }
+                if ((petPushed += dt) > PetPatience) continue;
+                body.Move(way / deep * own);
+            }
+            if (!any && (petPushed -= dt) <= 0f) { petInWay = null; petPushed = 0f; }
+        }
+
         /// <summary>Takes back the part of this frame's step that went into a horse. before is where the step began.</summary>
         void KeepOutOfHorses(Vector3 before, float dt)
         {

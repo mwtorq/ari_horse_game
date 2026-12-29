@@ -15,6 +15,8 @@ namespace Ranch
         public float swingsPerSecond = 0.9f;
         public Vector3 midpoint;
         public bool anyHorse;
+        [Tooltip("Also opens for a horse walking itself to or from its stall, but not for one grazing beside it (B1902).")]
+        public bool stabling;
 
         const float FoldBack = 180f, Offset = 0.09f;      // the strap hinges carry a folded leaf clear of the post
         const float HorseSees = 5f;                       // how far along its way a horse's gate opens for it
@@ -57,9 +59,9 @@ namespace Ranch
         {
             foreach (var g in all)
             {
-                if (!g.anyHorse || g.amount > 0.8f) continue;
+                if ((!g.anyHorse && !g.stabling) || g.amount > 0.8f) continue;
                 float d = Level(g.midpoint - horse.transform.position).magnitude;
-                if (d < 2.3f && d > 0.7f && horse.WayGoesBy(g.midpoint, 2.6f)) return true;
+                if (d < (g.stabling ? 4.2f : 2.3f) && d > 0.7f && horse.WayGoesBy(g.midpoint, g.stabling ? 4.6f : 2.6f)) return true;
             }
             return false;
         }
@@ -80,16 +82,17 @@ namespace Ranch
             if (horses == null || roster != RanchHorse.Roster) { roster = RanchHorse.Roster; horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None); }
             foreach (var h in horses)
             {
-                if (h == null || !h.isActiveAndEnabled || (!h.Ridden && !anyHorse)) continue;
+                if (h == null || !h.isActiveAndEnabled || (!h.Ridden && !anyHorse && !(stabling && h.Stabling))) continue;
                 Vector3 at = h.transform.position;
                 float dh = Level(at + (h.Ridden ? h.transform.forward * 1.2f : Vector3.zero) - midpoint).magnitude;
                 if (dh > 40f) continue;
-                if (anyHorse && h.Stabling)
+                if ((anyHorse || stabling) && h.Stabling)
                 {
-                    if (h.WayGoesBy(midpoint, HorseSees)) { routed = coming = true; opener = at; }
+                    if (h.WayGoesBy(midpoint, anyHorse ? HorseSees : HorseSees + 3f)) { routed = coming = true; opener = at; }
                 }
                 else if (h.Ridden) { if (Coming(at, h.transform.forward * h.Speed)) { coming = true; opener = at; } }
                 else if (h.InStall && h.Leader == null && h.Speed < 0.1f) continue;      // one at rest in its stall
+                if (h.Stabling && !anyHorse) continue;            // on its way somewhere else, or already through
                 if (dh < d) { d = dh; if (!routed) opener = at; }
             }
             if (d < openDistance || coming) open = true;

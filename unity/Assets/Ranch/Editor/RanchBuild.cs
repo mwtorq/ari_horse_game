@@ -1138,7 +1138,6 @@ namespace Ranch.EditorTools
                     foreach (var wing in barnGo.GetComponentsInChildren<Ranch.RanchWing>(true))
                     {
                         wing.built.SetActive(true);
-                        wing.OpenFront(true);
                         Transform w = wing.transform;
                         cam.fieldOfView = 60f;
                         cam.transform.position = w.TransformPoint(wing.number == 1 ? new Vector3(-9f, 2.4f, 13f) : new Vector3(-12f, 2.4f, 10f));   // the barn stands in front of the second
@@ -1161,7 +1160,6 @@ namespace Ranch.EditorTools
                         }
                         for (int i = 0; i < wing.barns.Length; i++) wing.barns[i].sharedMesh = wing.shut[i];
                         wing.built.SetActive(false);
-                        wing.OpenFront(false);
                     }
                 // The name plates (B1759), with names made up for the picture: the aisle without and with them, then close.
                 if (ShotFilter.Any("ranch-stall-"))

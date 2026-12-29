@@ -121,12 +121,13 @@ namespace People
             if (info != null && !string.IsNullOrEmpty(info.displayName)) byName[info.displayName] = this;
             seed = (name + Mathf.RoundToInt(home.x) + "," + Mathf.RoundToInt(home.z)).GetHashCode();
             PickHours(info != null ? info.role : "", name.Contains("Child"));
-            // Shopkeepers keep their shop's hours (B1070): in a quarter hour before the door opens, out a quarter hour
-            // after it shuts, so a closed door (Economy.ClosedDoors) never has its keeper inside, and the other way round.
+            // Shopkeepers keep their shop's hours to the minute (B1070, B1900; user, Dec 29, 2026: "People still standing at
+            // counter of shops when closed"), so a closed door (Economy.ClosedDoors) never has its keeper inside, and the
+            // other way round.
             if (info != null && Economy.ShopHours.IsShopOwner(info.displayName) && hours.x < 0f)
             {
                 Economy.ShopHours.For(info.displayName, out float open, out float close);
-                baseFrom = open - 0.25f; baseTo = close + 0.25f;
+                baseFrom = open; baseTo = close;
                 exactHours = true;
             }
             // Clerks behind the city landmarks' counters (B1418) keep the landmark's hours to the minute, set by CastPlacer.
@@ -374,6 +375,9 @@ namespace People
             return d < 4f || Vector3.Dot(cam.transform.forward, to / d) > 0.1f;
         }
 
+        /// <summary>This close to the counter (m) you are in the shop with its keeper; the porch and the windows are farther off.</summary>
+        const float InShop = 4.2f;
+
         /// <summary>True when this frame needs nothing more (hidden, or waiting at a counter to slip away).</summary>
         bool Schedule(Camera cam)
         {
@@ -386,7 +390,7 @@ namespace People
                     float h = Mathf.Repeat(clockHour(), 24f);
                     int d = clockDay();
                     // a little different each day: up to 20 minutes either way (none for shopkeepers, whose door
-                    // opens and shuts on the hour: in before it opens, out after it shuts)
+                    // opens and shuts on the hour)
                     float jit = exactHours ? 0f : 0.7f;
                     float from = baseFrom + (Rand01(seed, d * 7 + 4) - 0.5f) * jit, to = baseTo + (Rand01(seed, d * 7 + 5) - 0.5f) * jit;
                     if (showHost && ChampionshipDay(d, out float cFrom, out float cTo))
@@ -397,14 +401,17 @@ namespace People
                     outNow = h >= from && h < to;
                 }
             }
+            // Behind a counter, with the shop shut, being looked at from the street must not keep anyone standing there (B1900):
+            // only a customer still in the shop does, until they look away. The same way round at opening time.
+            bool counter = exactHours && (cam == null || (Ranch.RanchPlayer.HeadOr(cam.transform.position) - home).sqrMagnitude > InShop * InShop);
             if (outNow)
             {
-                if (hidden) { if (Seen(cam)) return true; Show(); }
+                if (hidden) { if (!counter && Seen(cam)) return true; Show(); }
                 leaving = false;
                 return false;
             }
             if (hidden) return true;
-            if (!Seen(cam)) { Hide(); return true; }
+            if (counter || !Seen(cam)) { Hide(); return true; }
             // Off duty in view: finish the sentence and head off, away from the player.
             if (!leaving)
             {

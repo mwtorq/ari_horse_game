@@ -248,8 +248,9 @@ namespace Economy
                 string what = $"{n} {Goods.Name(it, n)}";
                 string info = it.about;
                 if (it.Sellable) info += $"  {Owners(it)} {(it.buyers.Length > 1 ? "buy" : "buys")} at {it.sell} each.";
-                Ranch.RanchHud.Label(new Rect(0, ly, w * 0.58f, row * 0.5f), what, label);
-                Ranch.RanchHud.Label(new Rect(0, ly + row * 0.42f, w * 0.58f, row * 0.55f), info, small);
+                float words = buyer != null && Goods.Buys(buyer, it) ? w * 0.52f : w * 0.62f;
+                Ranch.RanchHud.Label(new Rect(0, ly, words, row * 0.5f), what, label);
+                Ranch.RanchHud.Label(new Rect(0, ly + row * 0.42f, words, row * 0.55f), info, small);
                 string use = Kit.UseLabel(it.id, horse);
                 if (use != null && !(buyer != null && Goods.Buys(buyer, it)))
                 {
@@ -261,8 +262,8 @@ namespace Economy
                 }
                 else if (buyer != null && Goods.Buys(buyer, it))
                 {
-                    if (Ranch.RanchHud.Button(new Rect(w * 0.6f, ly + row * 0.12f, w * 0.18f, row * 0.72f), $"Sell 1\n+{it.sell}", button)) Sold(it, 1);
-                    if (n > 1 && Ranch.RanchHud.Button(new Rect(w * 0.8f, ly + row * 0.12f, w * 0.2f, row * 0.72f), $"Sell all\n+{it.sell * n}", button)) Sold(it, n);
+                    if (Ranch.RanchHud.Button(new Rect(w * 0.54f, ly + row * 0.08f, w * 0.2f, row * 0.8f), $"Sell 1: +{it.sell}", button)) Sold(it, 1);
+                    if (n > 1 && Ranch.RanchHud.Button(new Rect(w * 0.75f, ly + row * 0.08f, w * 0.25f, row * 0.8f), $"Sell all: +{it.sell * n}", button)) Sold(it, n);
                 }
                 ly += row;
             }

@@ -584,7 +584,11 @@ namespace Pets
             }
             var to = m.goal - p; to.y = 0f;
             float dist = to.magnitude;
-            bool rest = !m.leaving && flow.magnitude < 0.3f && dist < (m.still > 0f ? 1.1f : 0.3f);
+            // Under your feet, or about to be, it gets up and steps aside, also out of a rest (B1903).
+            float spare = player.Riding ? 0.55f : 0.38f;
+            bool underfoot = !m.leaving && !m.air && (m.pet.Covers(body.position, spare) || flow.magnitude > 0.3f && (m.pet.Covers(body.position + flow * 0.3f, spare) || m.pet.Covers(body.position + flow * 0.6f, spare)));
+            if (underfoot) { m.spot = null; m.seek = 0f; }
+            bool rest = !m.leaving && !underfoot && flow.magnitude < 0.3f && dist < (m.still > 0f ? 1.1f : 0.3f);
             if (rest)
             {
                 m.speed = Mathf.MoveTowards(m.speed, 0f, 8f * dt);
@@ -606,6 +610,14 @@ namespace Pets
             var side = body.InverseTransformPoint(p);
             float wide = player.Riding ? 0.95f : 0.5f, longish = player.Riding ? 1.7f : 0.5f;
             if (Mathf.Abs(side.x) < wide && Mathf.Abs(side.z) < longish + half) want += body.right * ((side.x >= 0f ? 1f : -1f) * (wide - Mathf.Abs(side.x)) * 6f);
+            if (underfoot)
+            {
+                // Straight aside from the way you walk, to the side it is on; from someone standing still, straight away.
+                Vector3 from = p - body.position; from.y = 0f;
+                if (flow.magnitude > 0.3f) from -= flow.normalized * Vector3.Dot(from, flow.normalized);
+                if (from.sqrMagnitude < 0.0004f) from = body.right * (m.side % 2 == 0 ? 1f : -1f);
+                want = (flow.magnitude > 0.3f ? flow * 0.5f : Vector3.zero) + from.normalized * 2.6f;
+            }
             foreach (var o in mates)
             {
                 if (o == m || o.at != At.Ground || o.pet == null) continue;

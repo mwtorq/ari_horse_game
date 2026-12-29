@@ -60,11 +60,22 @@ fences = [
     {"kind": "picket", "points": [place((-9.5, -9.4), HOUSE["pos"], HOUSE["rot"]), place((-1.3, -9.4), HOUSE["pos"], HOUSE["rot"])]},
     {"kind": "picket", "points": [place((1.3, -9.4), HOUSE["pos"], HOUSE["rot"]), place((7.5, -9.4), HOUSE["pos"], HOUSE["rot"]),
                                   place((7.5, -3.0), HOUSE["pos"], HOUSE["rot"])]},
-    # pasture lines behind the yard and out over the hills
-    {"kind": "board", "points": [[-4.0, 46.0], [6.0, 47.5], [14.0, 52.0]]},
-    {"kind": "board", "points": [[-34.0, 58.0], [-10.0, 62.0], [10.0, 66.0], [34.0, 62.0], [58.0, 66.0]]},
-    {"kind": "board", "points": [[-70.0, 92.0], [-36.0, 86.0], [-6.0, 92.0], [26.0, 88.0]]},
-    {"kind": "board", "points": [[36.0, 31.0], [48.0, 36.0], [70.0, 40.0], [92.0, 60.0]]},
+    # Closed paddocks and pastures with gates (B1902; user, Dec 29, 2026: fences "should be laid out in paddocks and pasture areas
+    # with gates"): each run starts at one post of its gate and goes round to the other. "part" is the run whose repair covers
+    # this piece too, and "horses" marks a gate that opens for horses walking themselves to a barn wing.
+    # 7 the back pasture, 8 the west paddock beside the house, 9 the yard fence from the home pasture to the barn, 10 the east paddock
+    {"kind": "board", "points": [[-4.4, 66.0], [22.0, 66.0], [22.0, 90.0], [-32.0, 90.0], [-32.0, 66.0], [-8.0, 66.0]]},
+    {"kind": "board", "points": [[-34.0, 29.6], [-34.0, 44.0], [-62.0, 44.0], [-62.0, 12.0], [-34.0, 12.0], [-34.0, 26.0]]},
+    {"kind": "board", "points": [[36.0, 31.0], [33.95, 32.88]]},
+    {"kind": "board", "points": [[44.0, 43.6], [44.0, 62.0], [74.0, 62.0], [74.0, 36.0], [44.0, 36.0], [44.0, 40.0]]},
+    # the home pasture's two gates to the barn's corners, with the short rails that meet its walls, then the gates of 7, 8 and 10
+    {"kind": "gate", "points": [[8.5, 33.0], [9.52, 36.45]], "part": 2, "horses": True},
+    {"kind": "board", "points": [[9.52, 36.45], [10.05, 38.24]], "part": 2},
+    {"kind": "gate", "points": [[33.95, 32.88], [31.27, 35.29]], "part": 9, "horses": True},
+    {"kind": "board", "points": [[31.27, 35.29], [29.83, 36.59]], "part": 9},
+    {"kind": "gate", "points": [[-8.0, 66.0], [-4.4, 66.0]], "part": 7},
+    {"kind": "gate", "points": [[-34.0, 26.0], [-34.0, 29.6]], "part": 8},
+    {"kind": "gate", "points": [[44.0, 40.0], [44.0, 43.6]], "part": 10},
 ]
 
 rng = random.Random(11)
@@ -111,7 +122,7 @@ for i, (px, py, model, sc) in enumerate([(-4.9, -6.9, "ShrubBloom", 1.25), (-3.0
                                          (-6.6, -4.2, "ShrubGreen", 1.5), (6.9, -3.6, "ShrubGreen", 1.35), (-8.6, -6.0, "ShrubBloom", 1.1),
                                          (-10.0, -2.4, "ShrubGreen", 1.3)]):
     shrubs.append({"model": model, "pos": place((px, py), HOUSE["pos"], HOUSE["rot"]), "rot": rng.uniform(0, 360), "scale": sc})
-for (x, y, model, sc) in [(-4.6, 3.4, "ShrubBloom", 0.8), (-12.5, 6.9, "ShrubGreen", 1.0), (9.5, 34.5, "ShrubGreen", 1.2), (-0.2, 8.6, "ShrubGreen", 0.7)]:
+for (x, y, model, sc) in [(-4.6, 3.4, "ShrubBloom", 0.8), (-12.5, 6.9, "ShrubGreen", 1.0), (-0.2, 8.6, "ShrubGreen", 0.7)]:
     shrubs.append({"model": model, "pos": [x, y], "rot": rng.uniform(0, 360), "scale": sc})
 
 DETAILS = [
@@ -236,7 +247,7 @@ def path_dist(X, Y):
 
 
 def fence_dist(X, Y):
-    return np.min([seg_dist(X, Y, f_["points"]) for f_ in fences], axis=0)
+    return np.min([seg_dist(X, Y, f_["points"]) for i, f_ in enumerate(fences) if f_["kind"] != "gate" or i == 1], axis=0)     # no long grass in a gateway
 
 
 X, Y = grid(SPLAT_RES)

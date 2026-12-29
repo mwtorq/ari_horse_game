@@ -362,30 +362,65 @@ namespace Ranch
         /// The CI stills read it and fail the build (B705).</summary>
         public static readonly List<string> Overflowed = new List<string>();
 
-        static readonly Dictionary<(string, float, float, int, int, int, FontStyle), int> Fits = new Dictionary<(string, float, float, int, int, int, FontStyle), int>();
+        static readonly Dictionary<(string, float, float, int, int, int, FontStyle), (int size, string words)> Fits =
+            new Dictionary<(string, float, float, int, int, int, FontStyle), (int, string)>();
 
         // A button's words always fit inside it (user, Dec 23, 2026: "make sure text on all buttons fits on those
         // buttons", B705): on one line if they can, else wrapped, and drawn smaller, down to half size, until both
         // the width and the height fit inside the button's padding.
-        static void FitButton(Rect r, string text, GUIStyle style)
+        // Two lines in a button one line tall came out tiny or cut off (user, Dec 29, 2026: "Text on buttons wrapped and not
+        // legible", B1901: "Sell all" over "+192"), so words written for two lines go on one when that lets them be bigger.
+        // Gives back the words to draw.
+        static string FitButton(Rect r, string text, GUIStyle style)
         {
-            if (style.fontSize <= 0 || string.IsNullOrEmpty(text) || r.width < 8f) return;
+            if (style.fontSize <= 0 || string.IsNullOrEmpty(text) || r.width < 8f) return text;
             // Measuring is the costly part of a button and its answer never changes, so each button is measured once,
             // not on every pass of every frame (B1728).
             var key = (text, r.width, r.height, style.fontSize, style.padding.horizontal, style.padding.vertical, style.fontStyle);
-            if (Fits.TryGetValue(key, out int known)) { style.fontSize = known; return; }
-            fitText.text = text;
-            int least = Mathf.Max(8, Mathf.RoundToInt(style.fontSize * 0.5f));
-            while (style.fontSize > least && !ButtonFits(r, style)) style.fontSize -= 1;
-            if (!ButtonFits(r, style))
+            if (Fits.TryGetValue(key, out var known)) { style.fontSize = known.size; return known.words; }
+            int full = style.fontSize, least = Mathf.Max(8, Mathf.RoundToInt(full * 0.5f));
+            string words = text;
+            int size = LargestFit(r, text, style, full, least, false);
+            if (size < full)
             {
-                if (Overflowed.Count >= 200) return;
+                string flat = text.IndexOf('\n') >= 0 ? text.Replace("\n", "  ") : text;
+                int one = LargestFit(r, flat, style, full, least, true);
+                if (one > size || (one == size && one > 0)) { size = one; words = flat; }
+            }
+            if (size == 0)
+            {
+                style.fontSize = least;
+                if (Overflowed.Count >= 200) return text;
                 string note = $"\"{text}\" ({r.width:F0}x{r.height:F0})";
                 if (!Overflowed.Contains(note)) Overflowed.Add(note);
-                return;                                     // not kept: the CI stills note it every time
+                return text;                                // not kept: the CI stills note it every time
             }
+            style.fontSize = size;
             if (Fits.Count > 600) Fits.Clear();             // labels with running numbers
-            Fits[key] = style.fontSize;
+            Fits[key] = (size, words);
+            return words;
+        }
+
+        /// <summary>The largest size, from full down to least, at which these words fit the button; 0 when none does.</summary>
+        static int LargestFit(Rect r, string words, GUIStyle style, int full, int least, bool oneLine)
+        {
+            fitText.text = words;
+            for (int size = full; size >= least; size--)
+            {
+                style.fontSize = size;
+                if (ButtonFits(r, style) && (!oneLine || OneLine(r, style))) return size;
+            }
+            return 0;
+        }
+
+        /// <summary>Whether all the words fit side by side inside the button's padding.</summary>
+        static bool OneLine(Rect r, GUIStyle style)
+        {
+            bool wrap = style.wordWrap;
+            style.wordWrap = false;
+            float wide = style.CalcSize(fitText).x;
+            style.wordWrap = wrap;
+            return wide <= r.width - Mathf.Max(1f, style.fontSize * 0.04f);
         }
 
         static bool ButtonFits(Rect r, GUIStyle style)
@@ -434,7 +469,7 @@ namespace Ranch
             if (!SplitWords.Contains(note)) SplitWords.Add(note);
         }
 
-        static readonly GUIContent wordText = new GUIContent();
+        static readonly GUIContent wordText = new GUIContent(), shownText = new GUIContent();
 
         // A tap is a press and a release on the same button (B1473: Memory's Close did nothing on iPhone and Android).
         // Unity's own button only counts a release on the control number it was pressed on, and anything that renumbers
@@ -505,11 +540,11 @@ namespace Ranch
             // A button's words keep off its rounded edge.
             HorseChapter.UiLook.GameSkin.Dress(style);         // every button in leather and Signika (B702)
             HorseChapter.UiLook.GameSkin.Fit(style, r.height); // its rounded ends sized to its own height (B1448)
-            FitButton(r, text, style);
-            NoteSplit(r, text, style);
+            string shown = FitButton(r, text, style);
+            NoteSplit(r, shown, style);
             HorseChapter.UiLook.HudSpace.Button(r, text);
             Finger(out EventType type, out Vector2 at);
-            bool hit = GUI.Button(r, text, style);
+            bool hit = GUI.Button(r, shown, style);
             hit |= Tapped(r, type, at, hit);
             style.fontSize = was;
             style.wordWrap = wrap;
@@ -527,10 +562,10 @@ namespace Ranch
             style.wordWrap = true;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
-            FitButton(r, text, style);
-            NoteSplit(r, text, style);
+            string shown = FitButton(r, text, style);
+            NoteSplit(r, shown, style);
             HorseChapter.UiLook.HudSpace.Button(r, text);
-            bool hit = GUI.RepeatButton(r, text, style) | FingerOn(r);
+            bool hit = GUI.RepeatButton(r, shown, style) | FingerOn(r);
             style.fontSize = was;
             style.wordWrap = wrap;
             PcPlay.PcInput.Seen(r, text, true);
@@ -580,8 +615,9 @@ namespace Ranch
             bool wrap = style.wordWrap;
             style.fontSize = ButtonFont;
             style.wordWrap = true;
-            if (content.image == null) { FitButton(r, content.text, style); NoteSplit(r, content.text, style); }
-            bool hit = GUI.Button(r, content, style);
+            var drawn = content;
+            if (content.image == null) { shownText.text = FitButton(r, content.text, style); shownText.tooltip = content.tooltip; drawn = shownText; NoteSplit(r, shownText.text, style); }
+            bool hit = GUI.Button(r, drawn, style);
             style.fontSize = was;
             style.wordWrap = wrap;
             PcPlay.PcInput.Seen(r, content.text, false);
