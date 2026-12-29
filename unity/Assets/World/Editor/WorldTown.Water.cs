@@ -60,7 +60,8 @@ namespace World.EditorTools
         }
 
         /// <summary>Nothing collides with a pool's water or with the skate that is waiting to be rented.</summary>
-        static bool NotSolid(Transform t) => t.name.StartsWith("PoolWater", StringComparison.Ordinal) || t.name.StartsWith("SkateBoot", StringComparison.Ordinal);
+        static bool NotSolid(Transform t) => t.name.StartsWith("PoolWater", StringComparison.Ordinal) || t.name.StartsWith("SkateBoot", StringComparison.Ordinal)
+            || t.name.StartsWith("CavePool", StringComparison.Ordinal);      // cave pools: you wade through the water and its wet brim (B1924)
 
         [Serializable] class SpotAt { public string m; public float x, z, r; }
         [Serializable] class SpotFile { public SpotAt[] props; }

@@ -1798,6 +1798,11 @@ Use those only for testing a branch.
   - Inside you hear water dripping close by and your steps echo off the stone, while the world outside goes quiet.
   - Some have side branches that end in small grottos, and some have gem veins to chip with a pickaxe (a good chance of a gem; they grow back).
   - Mossy Cave keeps its passage to the sea city.
+  - Water stands in hollows in the floor of every cave, the Gem Mine and the Old Quarry's gallery (B1924).
+    - Each pool is sunk into the rock, darker toward its middle, with a wet, darkened brim that fades out to dry stone.
+    - Slow ripples cross it, a drip sets rings spreading now and then, and the lanterns show in it as broken glints; it mirrors the dim roof, never the sky.
+    - You wade through; the pools keep off the rails, the lanterns and the works' furniture.
+  - The quartz grows in clusters: a few big points leaning apart, smaller ones around them and a crust of little ones on a bed of rock, cloudy at the root and clear toward the tip (B1923).
 - **The Gem Mine** is a big mine you walk or ride into, in a rocky hill behind the headframe on the city road.
   - Two open iron wheels with spokes carry the ropes at the top of the headframe (B1843).
   - Its portal is a heavy timber frame with a double header beam and knee braces, a GEM MINE board hung over it, and dressed rock walls either side where the face was cut back, with heaps of waste rock (tailings) tipped beside the yard.
@@ -1814,6 +1819,8 @@ Use those only for testing a branch.
   - Three haul ramps climb the stepped rock face from bench to bench, 70 ft up.
   - A portal of cut stone leads into a lantern-lit gallery under the hill, with rails, two high sawing rooms and side headings.
   - Granite, limestone, slate and flint lie about the yard, the pit and the gallery, and crystals grow at the far end (you need a pickaxe for those).
+  - The gallery's walls are the quarry's own pale bedded stone (B1923).
+    - A flat car stands on the rails in each sawing room, with flanged wheels on the rail heads, a plank deck and a quarried block roped down on two bearers, drill marks along its split faces.
 - **Mining needs a pickaxe**: buy one for 60 coins at Mark's Equipment in town (Greta's and Diego's general stores sell it too), or a diamond pickaxe for 4 gems that finds a gem at every mine rock.
   - Without one, the button at a vein says **Need a pickaxe** and tells you where to buy one.
   - With one, the rider holds the pickaxe in the right hand at a vein, and mining swings it with both hands, up over the shoulder and down onto the rock twice.
