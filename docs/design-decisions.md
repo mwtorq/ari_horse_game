@@ -1460,6 +1460,14 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 7:25 PM:** "canceled 3596": the user stopped download build 3596 (run 52199731109) after its Windows part failed on the City Pool's floor; PR 1389 fixes it, and build 3599 (run 52202286102) carries the whole batch.
 - **Dec 27, 9:23 PM to 9:25 PM:** "in progress outdated again!", "How do we ensure it happens?": the In progress page is no longer kept by hand from the project chat;
   it is rebuilt from the live pull requests, builds and threads on the same 10-minute sweep as Backlog and Design decisions, and an hourly task restarts the sweep if it stops ("yes").
+- **Dec 29, 4:01 PM (B1935):** "Estimate changes are good": usage is estimated as working minutes per thread times a rate measured from the user's meter readings, never from token guesses;
+  minutes come from logged actuals of similar work;
+  one middle figure with a range of half to double;
+  combined estimates add middles, never high ends;
+  unapproved builds and fix rounds are listed separately;
+  every finished piece of work logs estimate and actual;
+  rates are measured again when the plan or model mix changes.
+- **Dec 29, 3:59 PM (B1935):** "Note I am now on an Ultra license, not Max": meter rates measured before this (on Max) overstate usage and are not used for percentages until measured again.
 
 ## 24. Decisions still open
 
