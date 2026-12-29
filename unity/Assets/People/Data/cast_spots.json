@@ -1125,6 +1125,28 @@
    "yaw": 260,
    "wander": 4,
    "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_07",
+   "place": "farm_maxenne",
+   "dx": 4.18,
+   "dz": 12.8,
+   "yaw": 3,
+   "wander": 5,
+   "dy": 0,
+   "name": "Maxenne",
+   "role": "farm owner"
+  },
+  {
+   "prefab": "Background_Female_Adult_14",
+   "place": "farm_alexis",
+   "dx": -11.17,
+   "dz": -7.52,
+   "yaw": -139,
+   "wander": 5,
+   "dy": 0,
+   "name": "Alexis",
+   "role": "farm owner"
   }
  ]
 }

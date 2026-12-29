@@ -1853,7 +1853,7 @@ put("Fountain", C[0], C[1], col=2, y=base_y + 0.16)
 for k in range(8):                                   # street lamps around the square
     th = 2 * math.pi * (k + 0.5) / 8
     put("StreetLamp", C[0] + 15.5 * math.cos(th), C[1] + 15.5 * math.sin(th), r=math.degrees(-th) + 90, col=1, y=base_y + 0.04)
-put("ClockTower", C[0] + 11.0, C[1] + 11.0, r=yaw_to(-1, -1), col=1, y=base_y + 0.16)
+put("ClockTower", C[0] + 11.0, C[1] + 11.0, r=yaw_to(-1, -1), col=2, y=base_y + 0.16)
 town_lots = []                                        # (x, z, half width, half depth, yaw) for the bare earth paint
 shop_doors = []
 for name, (lx, side) in SHOP_LOTS.items():
@@ -2651,7 +2651,7 @@ for k_ in range(4):
 Ch = city_block_xz(*CITY_HALL)                                                # City Hall: clock tower on a cobbled plaza
 put("PlazaCobble", Ch[0], Ch[1], col=2, y=c_y + 0.16)
 put("LM_CityHall", Ch[0], Ch[1] + 12, r=180, col=2, y=c_y + 0.26)  # the walk-in City Hall (PR 485) fronts the plaza
-put("ClockTower", Ch[0] + 24, Ch[1] - 22, r=180, col=1, y=c_y + 0.16)
+put("ClockTower", Ch[0] + 24, Ch[1] - 22, r=180, col=2, y=c_y + 0.16)
 for ox_ in (-14.0, 14.0):
     put("Bench", Ch[0] + ox_, Ch[1] - 20, r=180, col=1, y=c_y + 0.16)
     rng_c.integers(0, 3)                                                 # keeps the city's other random picks as they were
@@ -3960,3 +3960,7 @@ im.save(os.path.join(OUT, "..", "Art", "Textures", "world_map.jpg"), quality=86)
 if PREVIEW:
     im.resize((1300, 1300), Image.LANCZOS).save(PREVIEW)
     print("preview", PREVIEW)
+
+# Places added since, on the finished data, so nothing above moves (B1919-B1921): two more farms, two more shops in Wild Oaks.
+import subprocess
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "late_places.py"), OUT], check=True)

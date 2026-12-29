@@ -19,7 +19,7 @@ namespace Economy
     /// </summary>
     public class ClosedDoors : MonoBehaviour
     {
-        class ShopDoor { public string name; public Vector3 at, inward, side; public float half, end; public GameObject shut, door; }
+        class ShopDoor { public string name; public Vector3 at, inward, side; public float half, end; public GameObject shut, door, swing; }
 
         readonly List<ShopDoor> doors = new List<ShopDoor>();
         readonly Dictionary<int, string> modelOf = new Dictionary<int, string>();   // collider id -> landmark model (or "")
@@ -112,7 +112,7 @@ namespace Economy
                 var room = t.GetComponent<World.ShopRoom>();
                 doors.Add(new ShopDoor { name = n, at = t.position, inward = -outDir, side = new Vector3(outDir.z, 0f, -outDir.x),
                     half = (room != null ? room.width : 7.4f) * 0.5f, end = 1.5f + (room != null ? room.depth : 11.5f),
-                    shut = room != null ? room.shut : null, door = room != null ? room.door : null });
+                    shut = room != null ? room.shut : null, door = room != null ? room.door : null, swing = room != null ? room.swing : null });
             }
         }
 
@@ -209,6 +209,9 @@ namespace Economy
                 float into = Vector3.Dot(r, d.inward), across = Mathf.Abs(Vector3.Dot(r, d.side));
                 bool stand = into < d.end && (into > 2.2f ? across < d.half : into > 1.05f && !d.door.activeSelf && across < 1.4f);
                 if (d.door.activeSelf == stand) d.door.SetActive(!stand);
+                // While it is open, and for the last one out, the doors swing for you (B1910).
+                bool swings = r.sqrMagnitude < 90f * 90f && !(shut && d.door.activeSelf);
+                if (d.swing != null && d.swing.activeSelf != swings) d.swing.SetActive(swings);
             }
         }
 

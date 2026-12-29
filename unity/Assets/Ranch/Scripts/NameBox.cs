@@ -14,6 +14,7 @@ namespace Ranch
         static Action<string> done;
         static string ask = "", text = "", no = "Cancel";
         static int most;
+        static bool digits;
         TouchScreenKeyboard keyboard;
         GUIStyle label, field, button;
 
@@ -35,8 +36,23 @@ namespace Ranch
                 DontDestroyOnLoad(go);
                 box = go.AddComponent<NameBox>();
             }
-            ask = question; text = Short(start, longest); most = longest; no = cancel; done = then;
+            digits = false; ask = question; text = Short(start, longest); most = longest; no = cancel; done = then;
             if (typeNow) box.Type();
+        }
+
+        /// <summary>Asks for a number of coins (B1918), with the phone's number keys.</summary>
+        public static void AskNumber(string question, Action<int> then)
+        {
+            if (then == null || IsOpen) return;
+            Ask(question, "", 6, false, words =>
+            {
+                string n = "";
+                foreach (char c in words) if (c >= '0' && c <= '9') n += c;
+                if (n.Length > 0 && int.TryParse(n, out int v)) then(v);
+            });
+            if (PcPlay.PcInput.On || box == null) return;
+            digits = true;
+            box.Type();
         }
 
         /// <summary>A new name for this horse. It is kept with the profile at once.</summary>
@@ -54,6 +70,7 @@ namespace Ranch
         static string Short(string s, int longest)
         {
             s = (s ?? "").Replace("\n", " ").Replace("\r", " ");
+            if (digits) { string n = ""; foreach (char c in s) if (c >= '0' && c <= '9') n += c; s = n; }
             return s.Length > longest ? s.Substring(0, longest) : s;
         }
 
@@ -65,7 +82,7 @@ namespace Ranch
         {
             if (!TouchScreenKeyboard.isSupported || keyboard != null) return;
             Saves.Breadcrumb.Mark("name box: keyboard open");
-            keyboard = TouchScreenKeyboard.Open(text, TouchScreenKeyboardType.Default, false, false, false, false, "Name", most);
+            keyboard = TouchScreenKeyboard.Open(text, digits ? TouchScreenKeyboardType.NumberPad : TouchScreenKeyboardType.Default, false, false, false, false, digits ? "Coins" : "Name", most);
         }
 
         void Update()
@@ -113,7 +130,7 @@ namespace Ranch
             var box = new Rect(x, p.y + pad * 2f + asks, iw, bh);
             if (TouchScreenKeyboard.isSupported || GameScreen.Simulated)
             {
-                if (RanchHud.Button(box, (text.Length > 0 ? text : "Tap to type a name") + (keyboard != null ? "|" : ""), field)) Type();
+                if (RanchHud.Button(box, (text.Length > 0 ? text : digits ? "Tap to type a price" : "Tap to type a name") + (keyboard != null ? "|" : ""), field)) Type();
             }
             else text = Short(GUI.TextField(box, text, most, field), most);
             float bw = (iw - pad) * 0.5f, by = p.yMax - pad - bh;

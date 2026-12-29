@@ -281,7 +281,7 @@ namespace World
         public static int Check()
         {
             int bad = 0, nights = 0;
-            for (int day = 1; day <= 224; day += 7)
+            for (int day = 1; day <= 8 * RanchClock.DaysPerSeason; day += 7)
             {
                 int n = 0;
                 for (int d = day; d < day + 7; d++)
@@ -293,7 +293,9 @@ namespace World
                     bad++;
                     Debug.LogError($"[World] aurora FAIL: day {d} from {from:0.00} to {to:0.00}");
                 }
-                if (n == NightsAWeek[SeasonOf(day)]) continue;
+                // A season is 12 days (B1895), so a week can lie in two of them; its nights then lie between the two seasons' numbers.
+                int first = NightsAWeek[SeasonOf(day)], last = NightsAWeek[SeasonOf(day + 6)];
+                if (n >= Mathf.Min(first, last) && n <= Mathf.Max(first, last)) continue;
                 bad++;
                 Debug.LogError($"[World] aurora FAIL: {n} nights in the week of day {day}");
             }

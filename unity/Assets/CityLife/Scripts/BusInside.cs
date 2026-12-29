@@ -56,6 +56,9 @@ namespace CityLife
             bool low = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
             for (int i = 0; i < people.Length; i++)
                 if (people[i].body != null) people[i].body.gameObject.SetActive(!low || i < 7);
+            // B804: the room and its riders hold no meshes until the bus is boarded (Ranch.RanchMemoryBuild.StreamShown).
+            var held = GetComponent<Ranch.RanchPlaceStream>();
+            if (held != null) held.LoadNow();
             gameObject.SetActive(true);
             litAt = 0f;
         }
@@ -66,6 +69,8 @@ namespace CityLife
             bus = null;
             if (home != null && transform.parent != home) transform.SetParent(home, false);
             gameObject.SetActive(false);
+            var held = GetComponent<Ranch.RanchPlaceStream>();
+            if (held != null && held.Loaded) { held.Release(); Ranch.RanchMemory.LetGo(); }
         }
 
         void LateUpdate()

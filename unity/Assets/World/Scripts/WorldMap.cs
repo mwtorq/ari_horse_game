@@ -522,7 +522,8 @@ namespace World
         }
 
         /// <summary>The wild herds, where they are now, in the parts of the map you have explored (user, Dec 28, 2026,
-        /// B1892). Only a mark: it can't be tapped, and there is no travel to it.</summary>
+        /// B1892). Only a horseshoe: it can't be tapped, there is no travel to
+        /// it, and it has no words, because there is no room to name them all (user, Dec 29, 2026: "probably just the horseshoes", B1922).</summary>
         void DrawHerds(Func<float, float, Vector2> toScreen, Rect box, float u)
         {
             foreach (var h in Ranch.RanchHerd.All)
@@ -533,17 +534,6 @@ namespace World
                 if (s.x < box.x + d || s.x > box.xMax - d || s.y < box.y + d || s.y > box.yMax - d) continue;
                 GUI.color = Color.white;
                 Ranch.RanchHud.Shape(new Rect(s.x - d, s.y - d, 2f * d, 2f * d), Shoe);
-                float w = label.CalcSize(new GUIContent("Wild herd")).x + u * 0.5f, t = u * 0.9f;
-                var r = new Rect(Mathf.Clamp(s.x - w / 2f, box.x, box.xMax - w), s.y + d, w, t);
-                bool clash = r.yMax > box.yMax;
-                foreach (var q in labelRects) clash |= q.Overlaps(r);
-                foreach (var q in markerRects) clash |= q.Overlaps(r);
-                if (clash) continue;
-                labelRects.Add(r);
-                GUI.color = new Color(0f, 0f, 0f, 0.45f);
-                Ranch.RanchHud.Shape(r, pixel);
-                GUI.color = Color.white;
-                Ranch.RanchHud.Label(r, "Wild herd", label);
             }
             GUI.color = Color.white;
         }

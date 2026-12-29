@@ -23,12 +23,16 @@ namespace World
         /// <summary>Per school: the tank it swims in.</summary>
         public int[] schoolTank;
         public float wakeDistance = 40f;
+        /// <summary>Open water (the sea city, B1569): how far a school spreads, as a multiple of a tank school's.</summary>
+        public float spread = 1f;
+        /// <summary>Open water: swimmers are not drawn at all while the camera is far, as well as not moved.</summary>
+        public bool hideAsleep;
 
         Vector3[] dir, offset, goal, full;
         float[] phase, goalAt;
         Vector3[] centers;
         float checkAt;
-        bool awake;
+        bool awake, shown = true;
 
         void Start()
         {
@@ -46,7 +50,7 @@ namespace World
                 phase[i] = Random.value * 10f;
                 full[i] = swimmers[i].localScale;
                 var size = hi[tankOf[i]] - lo[tankOf[i]];
-                offset[i] = Vector3.Scale(Random.insideUnitSphere, Vector3.Min(size * 0.25f, new Vector3(0.6f, 0.35f, 0.6f)));
+                offset[i] = Vector3.Scale(Random.insideUnitSphere, Vector3.Min(size * 0.25f, new Vector3(0.6f, 0.35f, 0.6f) * spread));
             }
             for (int s = 0; s < ns; s++) { goal[s] = Pick(schoolTank[s]); goalAt[s] = Time.time + Random.Range(0f, 4f); }
             centers = new Vector3[lo != null ? lo.Length : 0];
@@ -71,6 +75,11 @@ namespace World
                     var p = cam.transform.position;
                     for (int t = 0; t < centers.Length && !awake; t++) awake = (centers[t] - p).sqrMagnitude < d2;
                 }
+            }
+            if (hideAsleep && awake != shown && swimmers != null)
+            {
+                shown = awake;
+                foreach (var sw in swimmers) if (sw != null) sw.gameObject.SetActive(awake);
             }
             if (!awake || swimmers == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f), now = Time.time;

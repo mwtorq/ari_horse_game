@@ -89,7 +89,7 @@ def weather(w=820, h=540):
     d.polygon([(x * S, y * S) for x, y in ((770, 300), (610, 330), (560, 470), (716, 420))], fill=(226, 236, 242))                     # tundra, southeast
     d.line([(x * S, y * S) for x, y in land + land[:1]], fill=(236, 244, 236), width=4 * S)
     d.rectangle((0, 0, w * S, 62 * S), fill=(172, 36, 34))
-    d.text((24 * S, 32 * S), "TODAY'S WEATHER", font=T.font(40 * S), fill=(255, 250, 238), anchor="lm")
+    d.text((24 * S, 32 * S), "TODAY\u2019S WEATHER", font=T.font(40 * S), fill=(255, 250, 238), anchor="lm")
     sun(d, 190, 372, 25)
     cloud(d, 660, 360, 24, "sss", (176, 190, 208))
     cloud(d, 236, 180, 25, "rrr")

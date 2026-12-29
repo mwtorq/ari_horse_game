@@ -12,12 +12,25 @@ namespace GameSound.EditorTools
     public class SoundImportRules : AssetPostprocessor
     {
         // Bump when the rules change so cached imports (the CI Library cache) are redone.
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         void OnPreprocessAudio()
         {
-            if (!assetPath.Replace('\\', '/').Contains("/Sound/Resources/Sound/")) return;
             var importer = (AudioImporter)assetImporter;
+            if (!assetPath.Replace('\\', '/').Contains("/Sound/Resources/Sound/"))
+            {
+                // B804: music and long sounds kept in other folders (the theater's music and applause, the cinema's
+                // film music) were unpacked whole when loaded, about 10 MB for each minute. They stay packed and
+                // are unpacked as they play. Short sounds there are left as they were.
+                long size = 0;
+                try { size = new System.IO.FileInfo(assetPath).Length; } catch (System.Exception) { }
+                if (!assetPath.StartsWith("Assets/") || size < 100 * 1024) return;
+                var held = importer.defaultSampleSettings;
+                held.compressionFormat = AudioCompressionFormat.Vorbis;
+                held.loadType = AudioClipLoadType.CompressedInMemory;
+                importer.defaultSampleSettings = held;
+                return;
+            }
             bool ambient = assetPath.Contains("/Resources/Sound/Ambient/");
             bool oneShot = assetPath.EndsWith(".wav", System.StringComparison.OrdinalIgnoreCase);
             // Ambient spot calls (birds, crows) are short mono one-shots; only beds and loops stay stereo and streamed.

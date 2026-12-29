@@ -196,6 +196,9 @@ namespace Economy
             Lists["Opal"] = Lists["Greta"];
             Lists["Faye"] = Lists["Greta"];    // Willowmere, on the old sea bed (B1114)
             Lists["Lottie"] = Lists["Cal"];
+            // Wild Oaks (B1920, B1921): Ethan's farrier shop and Elise's bakery on Main Street.
+            Lists["Ethan"] = Lists["Finn"];
+            Lists["Elise"] = Lists["Bea"];
             Westgate();
             LanternDistrict();
             Counters();

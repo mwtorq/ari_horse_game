@@ -16,6 +16,21 @@ namespace Ranch
             return false;
         }
 
+        /// <summary>The way out of the horse a body of this radius stands in, the longest one, or zero (for your pets, B1911).</summary>
+        public Vector3 OutOfHorses(Vector3 at, float radius)
+        {
+            Vector3 way = Vector3.zero;
+            if (horses == null) return way;
+            foreach (var h in horses)
+            {
+                if (h == null || h == mount || !h.isActiveAndEnabled || (h.transform.position - at).sqrMagnitude > 16f) continue;
+                Vector3 one = h.WayOut(at, radius);
+                if (one.sqrMagnitude > way.sqrMagnitude) way = one;
+            }
+            way.y = 0f;
+            return way;
+        }
+
         const float ArmReach = 0.32f;     // from the middle of the body to the outside of a hanging arm, and a little
         static readonly RaycastHit[] beside = new RaycastHit[8];
 

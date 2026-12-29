@@ -126,6 +126,8 @@ namespace Travelers
             "Equestrian Center|The Equestrian Center in the city puts on grand shows.",
             "Beach|The Beach is up northwest of your ranch, on the sea. Shells wash up after a storm.",
             "Heather's Farm|Heather's Farm is north of town, and Liz's Farm south of it.",
+            "Maxenne's Farm|Maxenne's Farm is out west, off the road to Westport. Six good horses in the barn.",
+            "Alexis's Farm|Alexis's Farm is up north, on the way to the Ranger Station.",
             "Dressage Arena|The Dressage Arena and the Jump Ring are just east of town.",
             "Racetrack|The Racetrack is past the Jump Ring. Fast horses race there.",
         };

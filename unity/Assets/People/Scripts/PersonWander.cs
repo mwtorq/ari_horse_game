@@ -66,6 +66,12 @@ namespace People
         /// game never calls a person away while they are visibly there (B1260). True for anyone unknown.</summary>
         public static bool IsAround(string displayName) =>
             string.IsNullOrEmpty(displayName) || !byName.TryGetValue(displayName, out var p) || p == null || !p.hidden;
+        /// <summary>For someone who stays at their place, such as a clerk behind a counter: the way they were placed to face.</summary>
+        public bool Facing(out Vector3 front)
+        {
+            front = Quaternion.Euler(0f, yawHome, 0f) * Vector3.forward;
+            return radius <= 0.05f;
+        }
         /// <summary>This person's hours today (from, to), in game hours.</summary>
         public Vector2 Hours => new Vector2(baseFrom, baseTo);
         static readonly int IdleVarId = Animator.StringToHash("IdleVar"), WalkVarId = Animator.StringToHash("WalkVar"),

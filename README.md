@@ -233,6 +233,9 @@ Each sport has a venue out in the countryside, with a host:
 - The world is a large, continuous mainland about 5.6 miles across (about 31 square miles), laid out from the user's own map, with no labels on the land.
 - Your ranch sits near the middle.
 - Close by are a small American country town, Wild Oaks, and four neighbor farms (Heather's, Arianna's, Liz's and Willow), with the show grounds (all four venues side by side).
+  - Two more farms lie far out: Maxenne’s Farm in the west, off the road between Westport and Wild Oaks, and Alexis’ Farm in the north by the Ranger Station, on the way to Fernhill (B1919).
+    - Each has a farmhouse, a barn with six named horses, a paddock, hay, a name sign at the gate and a lane to the road with signposts.
+    - Both show on the world map, and you can travel to them like any other place.
 - Forests and a darker pine forest lie between them.
 - Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 55 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike rental desk with helmets),
@@ -654,6 +657,7 @@ Each sport has a venue out in the countryside, with a host:
 | Ray | Clothing | Everyday and show clothes |
 | Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine, barn wings, horse cart, truck and trailer |
 | Heather, Arianna, Liz | Neighbor farms | Neighbors and championship rivals |
+| Maxenne, Alexis | Maxenne’s Farm and Alexis’ Farm | The owners of the two outlying farms, out in their yards |
 | Bob, Abby, Hilary, Olivia, Robin | Racetrack, dressage, jumping, barrels, cross-country | Show hosts |
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
 | June | Training farm, north-east of town | Trainer: paid jumping and dressage lessons |
@@ -727,6 +731,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame.
 - Every shop and business sign has its own lettering and paint that suit the trade, outside and inside: gold leaf on black for the jeweler and the bookshop, western slab letters on weathered boards for the tack and feed stores, scripts on pastel paint for the bakeries and cafés, red-and-white enamel for the diners, clean enamel for the vet and block-shadow slab letters for the general stores, so no two shops in a town look alike.
 - Every sign face is a distinctive display font (28 of them, such as Rye, Sancreek, Peralta, Limelight, Chango, Lobster and Great Vibes), never a plain or typewriter-like face.
+- Painted signs use proper curly apostrophes, and a name that ends in s takes only the apostrophe: Alexis’ Farm, Otis’ Feed and Seed, Wes’ Tack (B1925).
 - The painted trade boards over the shelves, the OPEN, SALE and thank-you cards and the chalkboard menus inside are lettered the same way.
   - In every shop the "Thank You, Come Again" sign over the door hangs clear between two ceiling beams, and only low things stand on the shelf under the trade board, so both read in full.
 - The city landmarks' signs, from CITY BANK and UNION STATION to the Majestic's tall blade sign and the zoo gate, are cut-out letters in real type that suits each building: Cinzel Decorative capitals for the bank and the station, Marcellus for the post office, art deco Limelight for the cinema and the Crown Hotel, a wood-type western face for the carousel and the horse expo, and a bold poster face for the aquarium and the parking signs.
@@ -782,6 +787,15 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - The sea city's coral grows as real reef coral: rose and ochre branching colonies with round tips, and boulder corals with winding ridges, on a natural rock.
   - Its kelp is giant kelp, with a ruffled blade at every joint of the stem.
   - Its domes are roofed with overlapping scale tiles in sea greens and blues, with a little moss.
+- The sea city is full of sea life: schools of painted reef fish, each school one kind, swim over the Coral Garden, around the plaza's giant clam, between the domes and over the coral and kelp fields.
+  - They are clownfish, blue and yellow tangs, butterflyfish, Moorish idols, jacks, parrotfish and royal grammas, the same fish as in the city Aquarium's tanks.
+  - Eagle rays glide over the roofs, and moon jellies drift and pulse high above the city.
+  - Green sea turtles circle the city between the domes and the towers, beating their front flippers.
+  - Red crabs scuttle sideways over the plaza's tiles in short runs, stepping with all eight legs, and stop for a while between them.
+  - Orange sea stars lie on the plaza's rim and on the sea floor in the Coral Garden and the coral fields.
+  - Seahorses hover and sway in the Coral Garden.
+  - The silvery schools that were there before still circle over the city.
+  - The sea life is drawn and moved only while you are in or near the sea city, so it costs nothing anywhere else.
   - Its round windows are glowing pearl panes in shell frames with scallop ribs.
   - The street lamps and the lanterns under the arches are pearls held in shell lanterns.
   - The stones of its round walls run around the building, with no strip that repeats.
@@ -898,6 +912,13 @@ Use those only for testing a branch.
 - **Loading screen at launch:** the game opens on a small loading screen and loads the ranch and world behind it, so a first launch after an install no longer runs into iOS's start-up time limit on a 3 GB iPad.
 - **Crash marker:** if the app closed unexpectedly, the next launch shows the last step it reached, with memory figures, to help find iPad crashes.
   - On 3 GB devices the game also clears out unused memory whenever its footprint climbs.
+  - The inside of the city bus and its riders are in memory only while you ride a bus, not all the time (B804).
+  - The theater's music and applause and the cinema's film music stay packed in memory and are unpacked as they play, which saves about 10 MB for each minute of music.
+  - City landmarks and shops you can walk into were held in memory twice, once to draw and once for their walls.
+  - Now the walls have a small shape of their own, so each building is held once and its walls are as solid as before.
+  - The build compares every wall shape with the full building and keeps the full one for any that differs.
+  - On 3 GB devices a foal's painted coat is kept at half size, as every other coat already is there.
+  - The Memory page and the crash line also show "unity spare": memory Unity has taken from the device but is not using.
   - There, land, buildings and people far from you are switched off and come back as you approach.
   - On every device, world pieces load as you ride toward them and are let go behind you, so land you cannot see is not kept in memory.
   - Shops, city landmarks, caves and farms work the same way: their models load as you come near and leave memory once you are far away.
@@ -1031,13 +1052,16 @@ Use those only for testing a branch.
   - The old fence stands whole and only looks worn until you mend it.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
+  - The mudroom has its own door to the outside on the west end of the house, with a stoop, steps and a lantern (B1929).
+  - Its ceiling is painted boards with three beams, and the doorway into it is trimmed in wood on both sides and no longer flickers (B1927, B1928).
+  - The oil lamp on the table has a milk-glass chimney (B1927).
   - Furnished and lived in, with room to move easily through its doors and halls.
 - **Day clock:** a game day lasts 48 real minutes, with the sun moving across the sky.
   - The clock stands still while any menu is open, from the three-dot list and the map to a shop or the Pets page, and your horses get no hungrier or thirstier meanwhile (B1761, B1762, B1835).
   - From 6 PM on, sleep in your bed to skip to morning.
   - From 9 PM on, a **Sleep** button shows anywhere on your ranch, on foot, riding or driving, so there is no walk back to the bedroom.
     - You wake beside your bed, and the horse, car or truck you had with you is put away for the night.
-  - At midnight, if you are still up, the screen fades and you wake beside your bed at 6:30 AM (a horse you were riding goes home).
+  - At midnight, if you are still up, the screen fades and you wake beside your bed at 6 AM (a horse you were riding goes home).
   - The car and the truck go home overnight too, even if you were driving one at midnight (the truck stays out while a horse is in its trailer).
   - After waking, "Out to porch" takes you straight to the front porch.
   - Daylight follows the season: summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM, and winter days are shorter.
@@ -1080,6 +1104,8 @@ Use those only for testing a branch.
   - Mowed ground grows back after three game days.
 - **Wash rack** behind the barn for washing a horse.
 - **Farm stand** by the ranch gate (from level 3): put things from your bag on it and open it.
+  - The stand shows what you put out: up to five kinds lie on its table, the ones you have most of first, whether crops, stones, crystals or finds (B1930).
+  - A kind you have plenty of lies in a small heap, and the last one of a kind lies alone.
   - It is self-serve, pay as you go, so it keeps no hours: day and night customers buy at 1.5 times the shop price and the coins wait in the cash box.
   - An OPEN / CLOSED chalkboard shows its state.
 - **Horses with live faces:** they blink, turn an ear back to the rider or out to a sound, prick both ears when you walk up, and lay them back at a flat gallop.
@@ -1098,6 +1124,12 @@ Use those only for testing a branch.
   - Each horseshoe stays on its hoof, at rest and while ridden (B1862).
 - **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled around, and wash when you are not looking.
   - (Checked in stills: "cats are good".)
+
+- **Bushes you can walk through:** the leaves part around you and spring back with a rustle (B1926).
+  - Bushes are chest high, uneven clumps with a few shoots standing out, made of small sprays of leaves on twigs.
+  - Walking through one slows you a little, and a horse pushes a wider gap.
+  - Leaves between you and the camera move aside, so you are never buried in them.
+- You wake at 6 AM after a night's sleep (B1932).
 
 ### Horses
 - **33 breeds**, all rideable with their own gaits and tack.
@@ -1247,6 +1279,12 @@ Use those only for testing a branch.
   - You can sell it from the Horses list: one you bought sells for eight tenths of its price (1,600 to 2,000 coins), and one you tamed yourself for 1,500.
   - They are very fast swimmers: a mer-horse gallops through the sea city at about 38 mph, where any other horse keeps to a trot under water.
 
+- **Named horses at every farm:** the stalls of the farms around the world hold horses with names, of random breeds, coats, sexes and ages (B1917).
+  - Each stall has a name plate.
+- **Negotiate at farms:** a Negotiate button by a farm's stalls lets you try to buy one of their horses or sell them one of yours (B1918).
+  - You type your price, and the farmer accepts it, counters with their own, or turns it down, going by what the horse is worth.
+  - You can go back and forth a few times before the farmer has had enough for the day.
+
 ### Riding
 - **Controls:** one finger moves you (and steers while riding); two fingers move the camera.
   - No on-screen stick.
@@ -1352,6 +1390,9 @@ Use those only for testing a branch.
   - Once you have found it, you can dive straight down to it from the sea.
 - The rider sits down in the saddle, astride, and follows the horse's back, leaning with the pace.
 
+- A ridden horse settles into a straight line as soon as you stop turning (B1916).
+- Horses stay outside the clock tower: you get off before you go in (B1913).
+
 ### Care and chores
 - **Fed, Water and Coat** levels for each horse that run down over time (at rest hunger empties in about a day and a half of game time, thirst in two and a half days, coat in four) and faster with work.
 - **Hay and grain:** take hay from the bales or grain from the feed barrels (carry up to five in all), then Feed hay or Feed grain.
@@ -1447,6 +1488,8 @@ Use those only for testing a branch.
   - When your horse, a wall or another pet is in their spot, they settle at the nearest free one, or sit where they are (B1863).
   - They stay with you, on every trip and after a break from the game, until you send them home yourself.
   - Send home on the riding button asks for a second tap, so a stray tap can't send them away.
+
+- Pets walk around shop furniture and around a horse's legs, never through them (B1909, B1911).
 
 ### Rider
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
@@ -1595,6 +1638,11 @@ Use those only for testing a branch.
   - Rocks, gems and crystals in the Gem Mine and the Old Quarry lie in new random places every time they come back (B1890).
   - You hear what you found when the last swing of the pick lands, not before (B1889).
 
+- **Shops are solid and keep their walls:** Talk, Shop and Sit only show when nothing solid is between you and them (B1906, B1907).
+  - Stools, chests and other shop furniture stop you and your pets (B1908, B1909).
+  - Shop doors swing away from you and wait while anyone stands in their way (B1910).
+  - The wheelbarrow on Mark's porch has a pressed steel tray, a wheel in its fork and both legs on the boards (B1905).
+
 ### Shows and championships
 - **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line.
   - Your horse stands still on the line through the count: it can't walk off, turn, back up or jump before the clock starts.
@@ -1728,6 +1776,10 @@ Use those only for testing a branch.
   - The city has its own sound: a traffic hum (a CC0 street recording) that fades in as you reach the blocks, a softer one at night, and a horn now and then by day.
   - On 3 GB devices the pools are smaller (10 cars, 22 walkers).
 
+- **Dressed for the season:** in fall the townsfolk wear work jackets, and long pants over shorts; in winter they wear puffer and wool coats outdoors and jackets indoors (B1914).
+  - The clothes are fitted to each person's body and move with them.
+  - Every jacket and coat has a stand collar, open and low at the front.
+
 ### World
 - The Observation Tower in the city takes you up to see the whole world (B1520).
   - Take the elevator in its ticket hall to an open deck 212 meters up, walk all the way around behind a wall of clear glass 3 meters tall that nobody can jump over, and take the elevator down again.
@@ -1761,6 +1813,10 @@ Use those only for testing a branch.
   - Its name shows on the map, on the road signs that point to it, and in what shopkeepers, travelers and tasks say.
   - The shops (storefronts with false fronts, big name boards each in its own lettering and paint, striped awnings and goods out front) face Main Street from both sides, with sidewalks and street lamps; homes you can walk into, in eight paint colors, face the cross street and two back lanes.
   - Main Street and the cross street are paved, with curbs and concrete sidewalks; the homes have white picket fences around their back yards, vegetable beds and shade trees.
+  - Two more shops stand on Main Street, past Mark’s and Ray’s on the way to the show grounds (B1920, B1921).
+    - Ethan’s Farrier Shop, in barn red, sells what Finn’s Farrier in the city sells: horseshoes, nails and hoof care, with tools on the wall boards and anvils on the floor.
+    - Elise’s Bakery, in pale blue with a striped awning, sells what Bea’s Bakery sells: loaves, buns and pastries on racks and tables, on a checkered floor, and opens at 6 AM.
+    - Each has its keeper behind the counter, its own painted name board, an OPEN or CLOSED sign that follows its hours, a hitching rail and a planter out front.
   - The sidewalks have hitching rails in front of every shop, water troughs by the horse shops, flower planters, benches, mailboxes, street trees in iron grates and geraniums by every front door; the paving narrows into the dirt roads at the edge of town.
   - The street trees are small ones with a clear trunk and a narrow crown, so they stay over the sidewalk and leave the road and the houses in view (B1836).
   - Pickups and a few cars are parked along the curbs, green street name signs stand at the corners, with fire hydrants, trash cans and a line of wooden utility poles and wires behind the lanes;
@@ -1789,6 +1845,14 @@ Use those only for testing a branch.
   - Inside you hear water dripping close by and your steps echo off the stone, while the world outside goes quiet.
   - Some have side branches that end in small grottos, and some have gem veins to chip with a pickaxe (a good chance of a gem; they grow back).
   - Mossy Cave keeps its passage to the sea city.
+  - The chambers hold formations off the riding line (B672, B524).
+    - Columns stand floor to roof where a stalactite met its stalagmite, thick at foot and head and narrow at the waist.
+    - Fallen blocks lie in heaps at the foot of the walls, groups of stalagmites stand beside them, and clusters of thin stalactites hang over the sides of the chambers, always above a rider's head.
+  - Water stands in hollows in the floor of every cave, the Gem Mine and the Old Quarry's gallery (B1924).
+    - Each pool is sunk into the rock, darker toward its middle, with a wet, darkened brim that fades out to dry stone.
+    - Slow ripples cross it, a drip sets rings spreading now and then, and the lanterns show in it as broken glints; it mirrors the dim roof, never the sky.
+    - You wade through; the pools keep off the rails, the lanterns and the works' furniture.
+  - The quartz grows in clusters: a few big points leaning apart, smaller ones around them and a crust of little ones on a bed of rock, cloudy at the root and clear toward the tip (B1923).
 - **The Gem Mine** is a big mine you walk or ride into, in a rocky hill behind the headframe on the city road.
   - Two open iron wheels with spokes carry the ropes at the top of the headframe (B1843).
   - Its portal is a heavy timber frame with a double header beam and knee braces, a GEM MINE board hung over it, and dressed rock walls either side where the face was cut back, with heaps of waste rock (tailings) tipped beside the yard.
@@ -1805,6 +1869,8 @@ Use those only for testing a branch.
   - Three haul ramps climb the stepped rock face from bench to bench, 70 ft up.
   - A portal of cut stone leads into a lantern-lit gallery under the hill, with rails, two high sawing rooms and side headings.
   - Granite, limestone, slate and flint lie about the yard, the pit and the gallery, and crystals grow at the far end (you need a pickaxe for those).
+  - The gallery's walls are the quarry's own pale bedded stone (B1923).
+    - A flat car stands on the rails in each sawing room, with flanged wheels on the rail heads, a plank deck and a quarried block roped down on two bearers, drill marks along its split faces.
 - **Mining needs a pickaxe**: buy one for 60 coins at Mark's Equipment in town (Greta's and Diego's general stores sell it too), or a diamond pickaxe for 4 gems that finds a gem at every mine rock.
   - Without one, the button at a vein says **Need a pickaxe** and tells you where to buy one.
   - With one, the rider holds the pickaxe in the right hand at a vein, and mining swings it with both hands, up over the shoulder and down onto the rock twice.
@@ -1941,6 +2007,12 @@ Use those only for testing a branch.
   - **(Checked on device: "fast travel worked".)**
 - World bounds and respawn, so you can't ride off a cliff into nothing.
 
+- **The town clock tower can be climbed:** walk in through its doorway and take the stairs to the top (B1912).
+  - The tower has dressed stone up its corners, a sill and a lintel at every window, and a stone hood over the door.
+- **Fallen leaves in fall:** leaves gather in random patches under trees and along curbs, and build up as the season goes on (B1915).
+- On the map, wild herds in places you have explored show as horseshoes with no label (B1922).
+- Names ending in s take only an apostrophe (Alexis’ Farm), and all game text and signs use the curly apostrophe (B1925).
+
 ### Sound
 - Hoof beats and footsteps that match the ground, horse breathing (rising with the gait) and voice (whinny, nicker, snort), tack, gate, pump and hay sounds, and background sound per region.
   - All CC0.
@@ -1948,6 +2020,12 @@ Use those only for testing a branch.
 - A horse blows hard after work: a short breath with most strides at a canter or gallop, then hard breaths in time with its belly and nostrils that soften and stop within about half a minute, and fluttering blows through the nose, heard from the horse you ride and any horse within about 15 m.
   - The breaths are real recordings of a horse, dark and soft rather than whistly, each one a little different in pitch, level and timing, and a breath rings out instead of being cut off by the next.
   - See [`unity/Assets/Sound/README.md`](unity/Assets/Sound/README.md).
+
+- **Tack and chores have their sounds (B140, B141):** the saddle creaks and the bit jingles now and then as you ride, with a creak when you get on and off.
+  - Gates creak open, close and latch, and the ranch house doors creak open and thud shut.
+  - The pump handle creaks before the water comes, and water pours into the trough.
+  - A horse can be heard drinking.
+  - All of them are CC0 recordings.
 
 ### App
 - **iPhone, iPad and Android (B660):** the same game on all three, from one Unity project: the same world, features, look, controls and save format.

@@ -148,7 +148,7 @@ namespace Economy
         public static bool IsSowable(string id) { Index(); return id != null && bySeed.ContainsKey(id); }
 
         static string[] Buyers(Plant p) => p.kind == Kind.Vegetable ? new[] { "Frank", "Gus", "Leo" }
-            : p.kind == Kind.Fruit ? new[] { "Frank", "Gus", "Bea" }
+            : p.kind == Kind.Fruit ? new[] { "Frank", "Gus", "Bea", "Elise" }
             : p.kind == Kind.Herb ? new[] { "Frank", "Gus", "Cal" }
             : p.kind == Kind.Flower ? new[] { "Frank", "Gwen" } : new[] { "Frank", "Ida" };
 

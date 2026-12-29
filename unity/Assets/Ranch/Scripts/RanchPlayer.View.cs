@@ -59,9 +59,17 @@ namespace Ranch
             return p != null && p.isActiveAndEnabled && p.mount == null ? p.transform.position + Vector3.up * p.eyeHeight : camera;
         }
         static RanchPlayer onFoot;
+        /// <summary>The player, while there is one in the scene.</summary>
+        public static RanchPlayer Now => onFoot;
 
         /// <summary>Two fingers swing the camera round the horse or the person, and it stays there. It goes round with
         /// them only while they are being moved or steered.</summary>
+        /// <summary>How far the horse has turned by itself out from under the view: finishing a turn after the rein is let go, or shifting
+        /// at a halt. It stood askew on the screen from then on, however you steered (user, Dec 29, 2026, B1916: "Horse can't be easily
+        /// straightened"), so this much, and only this much, comes back as you ride. The angle you set yourself stays (B1408).</summary>
+        float skew, turnedAt = -10f;
+        const float SkewBack = 45f, NearlyStraight = 12f;
+
         void Orbit(Vector2 look, Vector2 move)
         {
             float dpi = GameScreen.dpi > 1f ? GameScreen.dpi : 326f;
@@ -76,13 +84,29 @@ namespace Ranch
                 rideYaw += yawBy;
                 ridePitch = Mathf.Clamp(ridePitch + pitchBy, low, 55f);
             }
+            if (turning) skew = 0f;
+            else if (wasTurning && mount != null && Mathf.Abs(rideYaw) < NearlyStraight) { swingBehind = true; swingTo = 0f; }   // as good as behind it: put it right behind
             wasTurning = turning;
             // The view goes round with the horse only while you ride it somewhere: not while your fingers are on
             // the camera, and not when a standing horse shifts by itself (B1507). On foot only you turn yourself;
             // sitting down turns you to face out from the seat, and the camera stays put.
             float heading = mount != null ? mount.transform.eulerAngles.y : yaw;
-            bool follow = !turning && (mount != null ? Mathf.Abs(mount.Speed) > 0.3f || Mathf.Abs(move.x) > 0.15f : !sitting);
-            if (!follow && !camFocusFresh) rideYaw = Mathf.Repeat(rideYaw - Mathf.DeltaAngle(camHeading, heading) + 180f, 360f) - 180f;
+            if (mount != null && (Mathf.Abs(move.x) > 0.15f || Mathf.Abs(mount.Pivot) > 0.001f)) turnedAt = Time.time;
+            bool riding = mount != null && (Mathf.Abs(mount.Speed) > 0.3f || Time.time < turnedAt + 0.35f);
+            bool follow = !turning && (mount != null ? riding : !sitting);
+            if (!follow && !camFocusFresh)
+            {
+                float by = Mathf.DeltaAngle(camHeading, heading);
+                rideYaw = Mathf.Repeat(rideYaw - by + 180f, 360f) - 180f;
+                if (mount != null && !turning) skew -= by;
+            }
+            if (mount == null || swingBehind || camFocusFresh) skew = 0f;
+            else if (riding && skew != 0f && !turning)
+            {
+                float back = Mathf.MoveTowards(0f, skew, SkewBack * Time.deltaTime);
+                skew -= back;
+                rideYaw = Mathf.Repeat(rideYaw - back + 180f, 360f) - 180f;
+            }
             camHeading = heading;
             rideYaw += inches.x * 90f * sign;
             ridePitch = Mathf.Clamp(ridePitch + inches.y * 60f * sign * -1f, low, 55f);

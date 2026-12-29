@@ -6,7 +6,7 @@ namespace Rider
 {
     /// <summary>
     /// Midnight bedtime (backlog B78): when the clock reaches 12 AM and you are still up, the screen fades,
-    /// you head home to bed and wake beside it at 6:30 the next morning, like sleeping in the bed yourself.
+    /// you head home to bed and wake beside it at 6:00 the next morning, like sleeping in the bed yourself.
     /// A horse you were riding goes back to the ranch with you. The horses' night passes the same way as
     /// with RanchBed: they wake hungry and thirsty. Seasons adds this to the player.
     /// It also draws the Sleep button that shows anywhere on your ranch from 9 PM on (B1661), because it is on the
@@ -71,7 +71,7 @@ namespace Rider
             var clock = RanchClock.Instance;
             if (clock == null || sleeping) return;
             // The day number only goes up past midnight on its own (the bed also moves it, but wakes you at
-            // 6:30, so the hour tells the two apart).
+            // 6:00, so the hour tells the two apart).
             if (lastDay >= 0 && clock.day > lastDay && clock.hour < 1f) StartCoroutine(Sleep(clock, true));
             lastDay = clock.day;
             if (Time.unscaledTime >= nextScan)

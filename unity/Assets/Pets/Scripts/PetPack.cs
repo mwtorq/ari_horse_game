@@ -368,6 +368,25 @@ namespace Pets
             return y > float.MinValue;
         }
 
+        /// <summary>A step from here with this much body in front, kept out of what is solid: along its side when it can go on.</summary>
+        Vector3 Along(Vector3 from, Vector3 step, float body)
+        {
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float far = step.magnitude;
+                if (far < 1e-4f) return Vector3.zero;
+                int n = Physics.RaycastNonAlloc(from, step / far, hits, far + body, ~0, QueryTriggerInteraction.Ignore), first = -1;
+                for (int i = 0; i < n; i++)
+                    if (!Mine(hits[i].collider) && hits[i].normal.y < 0.6f && (first < 0 || hits[i].distance < hits[first].distance)) first = i;
+                if (first < 0) return step;
+                var away = hits[first].normal; away.y = 0f;
+                if (away.sqrMagnitude < 0.04f) return step;            // a slope or a step, not a side
+                away.Normalize();
+                step -= away * Mathf.Min(0f, Vector3.Dot(step, away));
+            }
+            return Clear(from, from + step.normalized * (step.magnitude + body)) ? step : Vector3.zero;
+        }
+
         bool Clear(Vector3 a, Vector3 b)
         {
             var d = b - a;
@@ -588,7 +607,7 @@ namespace Pets
             float spare = player.Riding ? 0.55f : 0.38f;
             bool underfoot = !m.leaving && !m.air && (m.pet.Covers(body.position, spare) || flow.magnitude > 0.3f && (m.pet.Covers(body.position + flow * 0.3f, spare) || m.pet.Covers(body.position + flow * 0.6f, spare)));
             if (underfoot) { m.spot = null; m.seek = 0f; }
-            bool rest = !m.leaving && !underfoot && flow.magnitude < 0.3f && dist < (m.still > 0f ? 1.1f : 0.3f);
+            bool rest = !m.leaving && !underfoot && !player.InHorse(p, 0.05f) && flow.magnitude < 0.3f && dist < (m.still > 0f ? 1.1f : 0.3f);
             if (rest)
             {
                 m.speed = Mathf.MoveTowards(m.speed, 0f, 8f * dt);
@@ -658,8 +677,30 @@ namespace Pets
             }
             m.speed = Mathf.MoveTowards(m.speed, fast, (fast > m.speed ? 7f : 10f) * dt);
             var step = Quaternion.Euler(0f, m.yaw, 0f) * Vector3.forward * (m.speed * dt);
+            // Never into furniture, a wall or a fence, also when no way round it is open: along it, or not at all (B1909).
+            bool held = false;
+            if (!m.air && step.sqrMagnitude > 1e-8f)
+            {
+                var chest = new Vector3(p.x, m.y + Mathf.Max(0.22f, m.pet.Height * 0.4f), p.z);
+                var free = Along(chest, step, 0.08f + half * 0.7f);
+                held = free.magnitude < step.magnitude * 0.3f;
+                step = free;
+            }
             var next = p + step;
             next.y = m.y;
+            // Nor through a horse, whose physics body is only a post at its middle (B1911): out from its trunk, legs and neck, head
+            // and tail end alike, at a trot at most so that it steps aside instead of jumping there.
+            if (!m.air)
+            {
+                var along = Quaternion.Euler(0f, m.yaw, 0f) * Vector3.forward * (half * 0.75f);
+                Vector3 fore = player.OutOfHorses(next + along, 0.1f), aft = player.OutOfHorses(next - along, 0.1f);
+                var outOf = fore.sqrMagnitude > aft.sqrMagnitude ? fore : aft;
+                if (outOf.sqrMagnitude > 1e-6f)
+                {
+                    next += Vector3.ClampMagnitude(outOf, Mathf.Max(m.speed, 2.2f) * dt * 1.2f);
+                    if (Flat(next - p) < m.speed * dt * 0.3f) held = true;
+                }
+            }
             bool ok = Ground(next, m.air ? 0.1f : 0.75f, 2.5f, out float g, out var normal);
             if (ok && !m.air && g - m.y > 0.45f) ok = false;                                   // too high to step up on
             if (ok && RanchWater.SurfaceDepth(new Vector3(next.x, g, next.z)) > m.pet.Height * 0.55f) ok = false;        // it waits on the bank
@@ -670,7 +711,7 @@ namespace Pets
                 t.rotation = Quaternion.Euler(m.pitch, m.yaw, 0f);
                 return;
             }
-            m.stuck = m.speed < 0.2f ? m.stuck + dt : 0f;
+            m.stuck = m.speed < 0.2f || held ? m.stuck + dt : 0f;
             if (m.air || m.y - g > 0.5f)
             {
                 m.air = true;

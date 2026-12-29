@@ -27,6 +27,16 @@ namespace Ranch
         string shown1, shown2;
         float lookAt;
 
+        string kept, keptUnder;
+
+        /// <summary>For a neighbor's barn (B1917): this name, and a smaller line under it, for good.</summary>
+        public void Keep(string first, string second)
+        {
+            kept = first;
+            keptUnder = second;
+            Show(first, second);
+        }
+
         void Start() { Refresh(); }
 
         void Update()
@@ -42,6 +52,7 @@ namespace Ranch
 
         void Refresh()
         {
+            if (kept != null) { Show(kept, keptUnder); return; }
             if (horses == null || horses.Length == 0 || horses[0] == null || roster != RanchHorse.Roster)
             {
                 roster = RanchHorse.Roster;
@@ -78,6 +89,7 @@ namespace Ranch
         /// <summary>One line, at most this tall (the font's full height, meters) and never wider than the brass.</summary>
         static void Write(TextMesh line, string text, float tall, float up)
         {
+            text = Apostrophe.Curl(text);
             line.text = text;
             line.transform.localPosition = new Vector3(0f, up, 0.0275f);
             if (text.Length == 0 || !line.font) return;

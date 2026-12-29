@@ -287,7 +287,7 @@ namespace People.EditorTools
         /// <summary>First names of the shopkeepers that are women; every other owner is a man.</summary>
         static readonly HashSet<string> Women = new HashSet<string> { "Marge", "Nell", "Rhea", "Ada", "Tess", "Greta",
             "Hazel", "Dot", "Ruth", "Pearl", "Nora", "Ida", "Bea", "Vera", "Jade", "Gwen", "Rosa", "Mary", "Abby", "Liz",
-            "Heather", "Arianna", "Hilary", "Olivia", "Addie", "Caroline", "June", "Mae", "Iris", "Opal", "Faye", "Lottie" };
+            "Heather", "Arianna", "Hilary", "Olivia", "Addie", "Caroline", "June", "Mae", "Iris", "Opal", "Faye", "Lottie", "Elise", "Maxenne", "Alexis" };
 
         /// <summary>A shopkeeper behind the counter of every shop in props.json that has none in cast_spots.json
         /// (B652: the towns added since PR 434, and any the world adds later). The owner is the first word of the

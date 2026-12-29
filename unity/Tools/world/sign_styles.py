@@ -11,6 +11,7 @@ Pure PIL (no Blender), so it is used both by build_town_art.sign_atlas (the outs
 (the painted trade boards, cards and chalkboards inside). Fonts are free: SIL OFL 1.1 (Ultra: Apache 2.0), files
 and licenses in Tools/world/art/fonts (they are only used to paint textures, so they are not in Assets).
 """
+import re
 import hashlib
 import os
 import random
@@ -115,9 +116,18 @@ def planks(w, h, tone, rng, n=None):
 
 
 # ---------------------------------------------------------------------- letters
+def spell(text):
+    """The words as they are painted (B1925, user: "Proper apostrophes", "Alexis\u2019 Farm, for example"): a curly
+    apostrophe always, and a name that ends in s takes only the apostrophe. Data names (cell keys, places, shops) keep
+    the straight one, so nothing that looks a name up changes."""
+    text = re.sub(r"(?<=[sS])['\u2019][sS]\b", "\u2019", text)
+    return text.replace("'", "\u2019")
+
+
 def text_mask(text, key, maxw, maxh, size=None, squeeze=0.74):
     """The text as an L mask that fits maxw x maxh: long names are narrowed (to `squeeze` at most) before they
     are made smaller, the way sign painters condense letters."""
+    text = spell(text)
     size = size or int(maxh * 1.25)
     while True:
         f = font(key, size)
@@ -402,12 +412,16 @@ def _looks(trade):
     return L
 
 
+# Shops added later pick last, so no board already in the world is repainted in another look.
+LATE = ("Elise's Bakery", "Ethan's Farrier Shop")
+
+
 def assign(names):
     """name -> look for every shop name. Greedy, in a fixed order: each shop takes the look of its trade whose font,
     style and paint have been used least so far (ties broken by the name), and never a font + paint pair that is
     already taken, so boards side by side always differ."""
     used_f, used_s, used_p, used_sf, taken, out = {}, {}, {}, {}, set(), {}
-    for n in sorted(set(names), key=lambda s: (trade_of(s), s)):
+    for n in sorted(set(names), key=lambda s: (s in LATE, trade_of(s), s)):
         looks = _looks(trade_of(n))
         r = _rng(n)
         best = min(looks, key=lambda lk: ((lk["font"], str(lk["paint"])) in taken,

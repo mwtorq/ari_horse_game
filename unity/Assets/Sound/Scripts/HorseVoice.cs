@@ -164,10 +164,10 @@ namespace GameSound
             bool ridden = link.Ridden.Bool();
             if (!ridden) return;
             // Bit and buckles jingle on the diagonal beats; the saddle creaks once a stride.
-            if (gait >= 2 && (hoof == HoofSounds.LeftFore || hoof == HoofSounds.RightFore) && Random.value < 0.55f)
-                SoundOut.Play(SoundBank.PickFirst("Tack/Bit/jingle"), Head, Bus.Horse, volume * 0.5f * HoofSounds.GaitVolume[gait], 0.08f, 0.25f, 1f, 18f);
-            if (hoof == HoofSounds.LeftHind && Random.value < (gait <= 1 ? 0.35f : 0.6f))
-                SoundOut.Play(SoundBank.PickFirst("Tack/Saddle/creak"), transform.position + Vector3.up * 1.3f, Bus.Horse, volume * 0.45f, 0.06f, 0.25f, 1f, 14f);
+            if (gait >= 2 && (hoof == HoofSounds.LeftFore || hoof == HoofSounds.RightFore) && Random.value < 0.25f)
+                SoundOut.Play(SoundBank.PickFirst("Tack/Bit/jingle"), Head, Bus.Horse, volume * 0.35f * HoofSounds.GaitVolume[gait], 0.08f, 0.25f, 1f, 18f);
+            if (hoof == HoofSounds.LeftHind && Random.value < (gait <= 1 ? 0.2f : 0.35f))     // now and then, never a beat of its own (B140)
+                SoundOut.Play(SoundBank.PickFirst("Tack/Saddle/creak"), transform.position + Vector3.up * 1.3f, Bus.Horse, volume * 0.3f, 0.06f, 0.25f, 1f, 14f);
         }
     }
 }

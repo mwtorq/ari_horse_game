@@ -117,12 +117,13 @@ treeline((-90, 40), (-150, 110), 8, 6)
 treeline((75, 20), (140, 70), 8, 6)
 
 shrubs = []
-for i, (px, py, model, sc) in enumerate([(-4.9, -6.9, "ShrubBloom", 1.25), (-3.0, -7.1, "ShrubGreen", 1.0), (-1.7, -7.3, "ShrubBloom", 0.95),
-                                         (1.8, -7.3, "ShrubBloom", 1.0), (3.2, -7.1, "ShrubGreen", 1.2), (5.0, -6.9, "ShrubBloom", 1.15),
-                                         (-6.6, -4.2, "ShrubGreen", 1.5), (6.9, -3.6, "ShrubGreen", 1.35), (-8.6, -6.0, "ShrubBloom", 1.1),
-                                         (-10.0, -2.4, "ShrubGreen", 1.3)]):
+# Garden bushes, chest high at most (B1926): at up to 1.5 times the old, bigger model they stood over a rider's head.
+for i, (px, py, model, sc) in enumerate([(-4.9, -6.9, "ShrubBloom", 1.0), (-3.0, -7.1, "ShrubGreen", 0.85), (-1.7, -7.3, "ShrubBloom", 0.8),
+                                         (1.8, -7.3, "ShrubBloom", 0.85), (3.2, -7.1, "ShrubGreen", 1.0), (5.0, -6.9, "ShrubBloom", 0.95),
+                                         (-6.6, -4.2, "ShrubGreen", 1.15), (6.9, -3.6, "ShrubGreen", 1.1), (-8.6, -6.0, "ShrubBloom", 0.9),
+                                         (-9.9, -3.7, "ShrubGreen", 1.05)]):       # the last one stands clear of the mudroom's steps (B1929)
     shrubs.append({"model": model, "pos": place((px, py), HOUSE["pos"], HOUSE["rot"]), "rot": rng.uniform(0, 360), "scale": sc})
-for (x, y, model, sc) in [(-4.6, 3.4, "ShrubBloom", 0.8), (-12.5, 6.9, "ShrubGreen", 1.0), (-0.2, 8.6, "ShrubGreen", 0.7)]:
+for (x, y, model, sc) in [(-4.6, 3.4, "ShrubBloom", 0.7), (-12.5, 6.9, "ShrubGreen", 0.85), (-0.2, 8.6, "ShrubGreen", 0.65)]:
     shrubs.append({"model": model, "pos": [x, y], "rot": rng.uniform(0, 360), "scale": sc})
 
 DETAILS = [

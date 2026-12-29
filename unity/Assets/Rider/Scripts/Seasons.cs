@@ -53,6 +53,7 @@ namespace Rider
             if (p.GetComponent<MidnightSleep>() == null) p.gameObject.AddComponent<MidnightSleep>();
             if (p.GetComponent<RiderStamina>() == null) p.gameObject.AddComponent<RiderStamina>();
             if (p.GetComponent<SeasonFall>() == null) p.gameObject.AddComponent<SeasonFall>();   // falling snow and leaves (B437), spring showers (B439)
+            if (p.GetComponent<FallenLeaves>() == null) p.gameObject.AddComponent<FallenLeaves>();   // leaves on the ground in fall (B1915)
             if (p.GetComponent<SeasonBreath>() == null) p.gameObject.AddComponent<SeasonBreath>();   // breath in the cold (B439)
             if (p.GetComponent<SeasonFireflies>() == null) p.gameObject.AddComponent<SeasonFireflies>();   // fireflies on summer evenings (B437)
             // The classic look has winter snow now (B436): let the Style thread's snow prints run there too. By
