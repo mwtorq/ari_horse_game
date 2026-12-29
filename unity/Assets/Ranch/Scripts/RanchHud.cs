@@ -373,6 +373,7 @@ namespace Ranch
         // Gives back the words to draw.
         static string FitButton(Rect r, string text, GUIStyle style)
         {
+            text = Apostrophe.Curl(text);
             if (style.fontSize <= 0 || string.IsNullOrEmpty(text) || r.width < 8f) return text;
             // Measuring is the costly part of a button and its answer never changes, so each button is measured once,
             // not on every pass of every frame (B1728).

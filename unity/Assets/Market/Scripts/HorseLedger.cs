@@ -61,14 +61,18 @@ namespace Market
 
         /// <summary>Sells the horse for its worth: the coins are paid, its stall is free and it leaves the ranch for
         /// good. Returns the line to show.</summary>
-        public static string Sell(RanchHorse h, RanchPlayer player, int owned)
+        public static string Sell(RanchHorse h, RanchPlayer player, int owned) => Sell(h, player, owned, -1, null);
+
+        /// <summary>The same at an agreed price to a farm (B1918). keeps: it gets a stall there, so it is not noted for the other
+        /// sellers and the roads.</summary>
+        public static string Sell(RanchHorse h, RanchPlayer player, int owned, int agreed, string farm, bool keeps = false)
         {
             string no = NoSale(h, player, owned);
             if (no != null) return no + ".";
-            int price = HorseMarket.Worth(h);
+            int price = agreed >= 0 ? agreed : HorseMarket.Worth(h);
             string n = h.gameObject.name, who = h.Needs != null ? h.Needs.displayName : "The horse";
             RanchStore.SetInt(SoldKey(n), 1);
-            SoldHorses.Note(h, price);      // it may turn up for sale again one day, under its name (B1776)
+            if (!keeps) SoldHorses.Note(h, price);      // it may turn up for sale again one day, under its name (B1776)
             // The farm's Paint goes back to Rosa: she can sell it to you again.
             if (n == "PaintHorse") RanchStore.SetInt(Creator.PlayerLook.OwnedKey, 0);
             RanchStore.SetInt("ranch_stall_" + n, 0);
@@ -80,7 +84,7 @@ namespace Market
             h.gameObject.SetActive(false);
             RanchHorse.Roster++;
             Debug.Log($"[Market] sold {n} for {price}");
-            return char.ToUpperInvariant(who[0]) + who.Substring(1) + " is sold for " + price + " coins. " + (h.seaOnly ? "The Kelp Stables found it a good home in the sea." : "Rosa found it a good home.");
+            return char.ToUpperInvariant(who[0]) + who.Substring(1) + " is sold for " + price + " coins. " + (farm != null ? "It lives at " + farm + " now." : h.seaOnly ? "The Kelp Stables found it a good home in the sea." : "Rosa found it a good home.");
         }
 
         static bool MerHorsesGuard(RanchHorse h) => Backlog.MerHorses.IsMerHorse(h) && !h.Tamed;

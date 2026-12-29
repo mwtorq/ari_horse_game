@@ -48,6 +48,7 @@ namespace Ranch
             if (textRenderer != null) textRenderer.enabled = close;
             if (!close) return;
             string text = Compose();
+            text = Ranch.Apostrophe.Curl(text);
             if (lines.text != text) lines.text = text;
             SignLetters.Dress(lines);
         }

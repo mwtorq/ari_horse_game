@@ -66,7 +66,8 @@ namespace Ranch.EditorTools
             mi.importCameras = false;
             mi.importLights = false;
             mi.importBlendShapes = false;
-            mi.isReadable = false;
+            // The bushes bend their own leaves around whoever pushes through (RanchBush), so their meshes stay readable.
+            mi.isReadable = System.IO.Path.GetFileName(assetPath).StartsWith("Shrub");
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             if (IsAnimated(assetPath))

@@ -143,6 +143,7 @@ namespace Theater
             if (minute == shownMinute) return;
             shownMinute = minute;
             string text = Compose(hour);   // the gala lines follow the day, which the minute already holds
+            text = Ranch.Apostrophe.Curl(text);
             if (lines.text != text) lines.text = text;
             Ranch.SignLetters.Dress(header);
             Ranch.SignLetters.Dress(lines);

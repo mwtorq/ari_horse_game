@@ -320,9 +320,10 @@ namespace PcPlay
 
         static readonly Dictionary<string, string> said = new Dictionary<string, string>();
 
-        /// <summary>"Tap" reads "Click" on a PC.</summary>
+        /// <summary>"Tap" reads "Click" on a PC, and every apostrophe is a proper one (B1925).</summary>
         public static string Words(string text)
         {
+            text = Ranch.Apostrophe.Curl(text);
             if (!On || string.IsNullOrEmpty(text) || text.IndexOf("tap", System.StringComparison.OrdinalIgnoreCase) < 0) return text;
             if (said.TryGetValue(text, out string s)) return s;
             s = System.Text.RegularExpressions.Regex.Replace(text, @"\btap\b", "click");

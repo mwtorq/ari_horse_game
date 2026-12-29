@@ -89,6 +89,7 @@ namespace Ranch
         /// <summary>One line, at most this tall (the font's full height, meters) and never wider than the brass.</summary>
         static void Write(TextMesh line, string text, float tall, float up)
         {
+            text = Apostrophe.Curl(text);
             line.text = text;
             line.transform.localPosition = new Vector3(0f, up, 0.0275f);
             if (text.Length == 0 || !line.font) return;

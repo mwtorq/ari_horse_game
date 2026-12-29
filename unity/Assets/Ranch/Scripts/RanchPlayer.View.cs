@@ -59,6 +59,8 @@ namespace Ranch
             return p != null && p.isActiveAndEnabled && p.mount == null ? p.transform.position + Vector3.up * p.eyeHeight : camera;
         }
         static RanchPlayer onFoot;
+        /// <summary>The player, while there is one in the scene.</summary>
+        public static RanchPlayer Now => onFoot;
 
         /// <summary>Two fingers swing the camera round the horse or the person, and it stays there. It goes round with
         /// them only while they are being moved or steered.</summary>

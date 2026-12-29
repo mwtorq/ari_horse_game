@@ -101,7 +101,7 @@ namespace Ranch.EditorTools
             try { BuildCats(barn); }
             catch (Exception e) { Debug.LogWarning("[Ranch] barn cats skipped: " + e); }
             foreach (var t in layout.trees) AddTrunkCollider(Place(t.model, t, world), t.model);
-            foreach (var s in layout.shrubs) Place(s.model, s, world);
+            foreach (var s in layout.shrubs) Place(s.model, s, world).gameObject.AddComponent<Ranch.RanchBush>();   // parts around you (B1926)
             var fencePieces = new SortedDictionary<int, List<Transform>>();
             for (int fi = 0; fi < layout.fences.Length; fi++)
             {

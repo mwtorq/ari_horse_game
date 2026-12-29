@@ -135,6 +135,7 @@ namespace People.EditorTools
                 bool bg = p.role == "background";
                 var go = Instantiate(p.model, mats);
                 if (!bg) RiderClothes.FixTown(go, Gen);          // no skin through the cloth, shirts hang over the pants (B1641)
+                RiderClothes.Seasonal(go, p.model, Gen, Art);    // a jacket for fall, a coat for winter, long pants over shorts (B1914)
                 var info = go.AddComponent<PersonInfo>();
                 info.displayName = bg ? "" : p.name;
                 info.role = p.role;
