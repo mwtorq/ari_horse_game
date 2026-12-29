@@ -233,6 +233,9 @@ Each sport has a venue out in the countryside, with a host:
 - The world is a large, continuous mainland about 5.6 miles across (about 31 square miles), laid out from the user's own map, with no labels on the land.
 - Your ranch sits near the middle.
 - Close by are a small American country town, Wild Oaks, and four neighbor farms (Heather's, Arianna's, Liz's and Willow), with the show grounds (all four venues side by side).
+  - Two more farms lie far out: Maxenne’s Farm in the west, off the road between Westport and Wild Oaks, and Alexis’ Farm in the north by the Ranger Station, on the way to Fernhill (B1919).
+    - Each has a farmhouse, a barn with six named horses, a paddock, hay, a name sign at the gate and a lane to the road with signposts.
+    - Both show on the world map, and you can travel to them like any other place.
 - Forests and a darker pine forest lie between them.
 - Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 55 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike rental desk with helmets),
@@ -654,6 +657,7 @@ Each sport has a venue out in the countryside, with a host:
 | Ray | Clothing | Everyday and show clothes |
 | Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine, barn wings, horse cart, truck and trailer |
 | Heather, Arianna, Liz | Neighbor farms | Neighbors and championship rivals |
+| Maxenne, Alexis | Maxenne’s Farm and Alexis’ Farm | The owners of the two outlying farms, out in their yards |
 | Bob, Abby, Hilary, Olivia, Robin | Racetrack, dressage, jumping, barrels, cross-country | Show hosts |
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
 | June | Training farm, north-east of town | Trainer: paid jumping and dressage lessons |
@@ -727,6 +731,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame.
 - Every shop and business sign has its own lettering and paint that suit the trade, outside and inside: gold leaf on black for the jeweler and the bookshop, western slab letters on weathered boards for the tack and feed stores, scripts on pastel paint for the bakeries and cafés, red-and-white enamel for the diners, clean enamel for the vet and block-shadow slab letters for the general stores, so no two shops in a town look alike.
 - Every sign face is a distinctive display font (28 of them, such as Rye, Sancreek, Peralta, Limelight, Chango, Lobster and Great Vibes), never a plain or typewriter-like face.
+- Painted signs use proper curly apostrophes, and a name that ends in s takes only the apostrophe: Alexis’ Farm, Otis’ Feed and Seed, Wes’ Tack (B1925).
 - The painted trade boards over the shelves, the OPEN, SALE and thank-you cards and the chalkboard menus inside are lettered the same way.
   - In every shop the "Thank You, Come Again" sign over the door hangs clear between two ceiling beams, and only low things stand on the shelf under the trade board, so both read in full.
 - The city landmarks' signs, from CITY BANK and UNION STATION to the Majestic's tall blade sign and the zoo gate, are cut-out letters in real type that suits each building: Cinzel Decorative capitals for the bank and the station, Marcellus for the post office, art deco Limelight for the cinema and the Crown Hotel, a wood-type western face for the carousel and the horse expo, and a bold poster face for the aquarium and the parking signs.
@@ -1761,6 +1766,10 @@ Use those only for testing a branch.
   - Its name shows on the map, on the road signs that point to it, and in what shopkeepers, travelers and tasks say.
   - The shops (storefronts with false fronts, big name boards each in its own lettering and paint, striped awnings and goods out front) face Main Street from both sides, with sidewalks and street lamps; homes you can walk into, in eight paint colors, face the cross street and two back lanes.
   - Main Street and the cross street are paved, with curbs and concrete sidewalks; the homes have white picket fences around their back yards, vegetable beds and shade trees.
+  - Two more shops stand on Main Street, past Mark’s and Ray’s on the way to the show grounds (B1920, B1921).
+    - Ethan’s Farrier Shop, in barn red, sells what Finn’s Farrier in the city sells: horseshoes, nails and hoof care, with tools on the wall boards and anvils on the floor.
+    - Elise’s Bakery, in pale blue with a striped awning, sells what Bea’s Bakery sells: loaves, buns and pastries on racks and tables, on a checkered floor, and opens at 6 AM.
+    - Each has its keeper behind the counter, its own painted name board, an OPEN or CLOSED sign that follows its hours, a hitching rail and a planter out front.
   - The sidewalks have hitching rails in front of every shop, water troughs by the horse shops, flower planters, benches, mailboxes, street trees in iron grates and geraniums by every front door; the paving narrows into the dirt roads at the edge of town.
   - The street trees are small ones with a clear trunk and a narrow crown, so they stay over the sidewalk and leave the road and the houses in view (B1836).
   - Pickups and a few cars are parked along the curbs, green street name signs stand at the corners, with fire hydrants, trash cans and a line of wooden utility poles and wires behind the lanes;

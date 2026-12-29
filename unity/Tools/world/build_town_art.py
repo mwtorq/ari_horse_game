@@ -163,6 +163,7 @@ def sign_atlas(texts):
         def name_block(text, x, maxw, size, middle=False):
             """The name at one tall letter size on every sign; long names are narrowed (to 70% at most) before
             they are made smaller, the way sign painters condense letters."""
+            text = sign_styles.spell(text)             # curly apostrophes, "Alexis\u2019 Farm" (B1925)
             while True:
                 f = ImageFont.truetype(SIGN_FONT, size)
                 l, tp, r, b = d.textbbox((0, 0), text, font=f)
@@ -6907,6 +6908,13 @@ def main():
                                                            ("Lottie", "cafe", 6.0, "t_siding_blue", "t_roof_brown", "t_white")]):
         clear()
         ob, cols = house("Shop_" + first, shop_goods.shop_width(43 + k, theme), shop_goods.shop_depth(43 + k, theme, first), e, wall, roof, True, sh, seed=90 + k, theme=theme, layout=43 + k)
+        export(shop_parts(ob), "Shop_" + first)
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    # Wild Oaks, two more on Main Street (B1920, B1921): Ethan's farrier shop beside Mark's, Elise's bakery beside Ray's.
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Ethan", "farrier", 6.0, "t_siding_red", "t_roof_brown", "t_white"),
+                                                           ("Elise", "bakery", 6.1, "t_siding_blue", "t_roof_slate", "t_red")]):
+        clear()
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(47 + k, theme), shop_goods.shop_depth(47 + k, theme, first), e, wall, roof, True, sh, seed=100 + k, theme=theme, layout=47 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # keep the entries of models this run did not build (the sea city's, from --mer-only), so a shop rebuild never
