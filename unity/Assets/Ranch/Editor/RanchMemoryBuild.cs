@@ -120,6 +120,58 @@ namespace Ranch.EditorTools
             if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
             AssetDatabase.CreateFolder("Assets/Resources", "WorldPlaces");
 
+            // B804: a mesh a streamed collider uses was kept readable, which holds it in memory twice on the device
+            // (once to draw, once for the walls). Now the picture is a copy that is not readable, and the walls get
+            // their own small mesh of points and triangles only (WallMesh), so the walls are as solid as before.
+            var wallUse = new HashSet<Mesh>();
+            foreach (var mc in UnityEngine.Object.FindObjectsByType<MeshCollider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (mc.sharedMesh != null && !colliderMeshes.Contains(mc.sharedMesh)) wallUse.Add(mc.sharedMesh);
+            var holder = ScriptableObject.CreateInstance<RanchPlaceMeshes>();
+            holder.meshes = new Mesh[0];
+            AssetDatabase.CreateAsset(holder, Folder + "/Walls.asset");
+            var looks = new Dictionary<Mesh, Mesh>();
+            var wallMeshes = new Dictionary<Mesh, Mesh>();
+            long wallWas = 0, wallNow = 0;
+            int wallTests = 0, wallFails = 0;
+            Mesh LookOf(Mesh m)
+            {
+                if (!wallUse.Contains(m)) return m;
+                if (looks.TryGetValue(m, out var look)) return look;
+                look = UnityEngine.Object.Instantiate(m);
+                look.name = m.name;
+                NotReadable(look);
+                AssetDatabase.AddObjectToAsset(look, holder);
+                looks[m] = look;
+                return look;
+            }
+            Mesh WallOf(Mesh m)
+            {
+                if (wallMeshes.TryGetValue(m, out var wall)) return wall;
+                wall = m;
+                try
+                {
+                    var slim = WallMesh(m);
+                    string why = slim == null ? "could not be made" : WallDiffers(m, slim, m.vertexCount >= 20000 && wallTests < 60, ref wallTests);
+                    if (why == null)
+                    {
+                        AssetDatabase.AddObjectToAsset(slim, holder);
+                        wall = slim;
+                        wallWas += Geometry(m);
+                        wallNow += Geometry(slim);
+                    }
+                    else
+                    {
+                        // The walls keep the mesh they had, so they stay solid; only the saving is lost.
+                        wallFails++;
+                        Debug.LogError($"[Memory] wall FAIL: {m.name}: its wall mesh {why}; it keeps its full mesh");
+                        if (slim != null) UnityEngine.Object.DestroyImmediate(slim);
+                    }
+                }
+                catch (Exception e) { wallFails++; Debug.LogError($"[Memory] wall FAIL: {m.name}: {e.Message}; it keeps its full mesh"); wall = m; }
+                wallMeshes[m] = wall;
+                return wall;
+            }
+
             var copies = new Dictionary<Mesh, Mesh>();
             var counted = new HashSet<Mesh>();
             // Places made of the same meshes (street trees, lamp posts, fence runs) share one mesh list, as people do:
@@ -170,7 +222,7 @@ namespace Ranch.EditorTools
                 var key = new System.Text.StringBuilder();
                 for (int i = 0; i < slots.Length; i++)
                 {
-                    Mesh m = i < filters.Count ? filters[i].sharedMesh : walls[i - filters.Count].sharedMesh;
+                    Mesh m = i < filters.Count ? LookOf(filters[i].sharedMesh) : WallOf(walls[i - filters.Count].sharedMesh);
                     if (!index.TryGetValue(m, out int slot))
                     {
                         slot = used.Count;
@@ -228,6 +280,8 @@ namespace Ranch.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log($"[Memory] places streamed: {count} places sharing {sets.Count} mesh lists, {parts} parts and {wallCount} mesh colliders, {counted.Count} meshes, {moved / 1048576f:0.0} MB of geometry " +
                       $"load only near the player; {kept} parts share a mesh with a collider elsewhere and stay");
+            Debug.Log($"[Memory] walls: {wallMeshes.Count} wall meshes of their own, {wallNow / 1048576f:0.0} MB (their full meshes were {wallWas / 1048576f:0.0} MB, held twice); " +
+                      $"{looks.Count} pictures no longer held twice; {wallTests} checked with rays, {wallFails} FAIL");
 
             var checkPs = check != null ? check.GetComponent<RanchPlaceStream>() : null;
             if (checkPs != null) CheckStills(checkPs, shotDir, render);
@@ -534,6 +588,97 @@ namespace Ranch.EditorTools
             box = rs[0].bounds;
             for (int i = 1; i < rs.Length; i++) box.Encapsulate(rs[i].bounds);
             return box.size.x <= 500f && box.size.z <= 500f;
+        }
+
+        /// <summary>B804: a mesh for walls only: the same triangles, with points at the same spot joined and nothing
+        /// else kept (no normals, picture coordinates or colors). Null when the mesh has no triangles.</summary>
+        static Mesh WallMesh(Mesh m)
+        {
+            var points = m.vertices;
+            var at = new Dictionary<Vector3, int>(points.Length);
+            var kept = new List<Vector3>(points.Length / 2);
+            var map = new int[points.Length];
+            for (int i = 0; i < points.Length; i++)
+            {
+                if (!at.TryGetValue(points[i], out int k)) { k = kept.Count; kept.Add(points[i]); at[points[i]] = k; }
+                map[i] = k;
+            }
+            // The parts stay apart and in order: footstep sounds find the floor's material by the part a triangle is
+            // in (GameSound.SurfaceProbe).
+            var parts = new List<int>[m.subMeshCount];
+            int total = 0;
+            for (int sub = 0; sub < m.subMeshCount; sub++)
+            {
+                var tris = parts[sub] = new List<int>();
+                if (m.GetTopology(sub) != MeshTopology.Triangles) continue;
+                var t = m.GetTriangles(sub);
+                for (int i = 0; i + 2 < t.Length; i += 3)
+                {
+                    int a = map[t[i]], b = map[t[i + 1]], c = map[t[i + 2]];
+                    if (a == b || b == c || a == c) continue;          // a sliver with no area blocks nothing
+                    tris.Add(a); tris.Add(b); tris.Add(c);
+                }
+                total += tris.Count;
+            }
+            if (total == 0) return null;
+            var wall = new Mesh { name = m.name + " walls" };
+            wall.indexFormat = kept.Count > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+            wall.SetVertices(kept);
+            wall.subMeshCount = parts.Length;
+            for (int sub = 0; sub < parts.Length; sub++) wall.SetTriangles(parts[sub], sub, false);
+            wall.RecalculateBounds();
+            return wall;
+        }
+
+        static double Area(Mesh m)
+        {
+            var v = m.vertices;
+            double sum = 0;
+            for (int sub = 0; sub < m.subMeshCount; sub++)
+            {
+                if (m.GetTopology(sub) != MeshTopology.Triangles) continue;
+                var t = m.GetTriangles(sub);
+                for (int i = 0; i + 2 < t.Length; i += 3) sum += Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]).magnitude * 0.5f;
+            }
+            return sum;
+        }
+
+        /// <summary>Null when the wall mesh blocks what the full mesh blocks: the same surface area and box, and for
+        /// big meshes (rays) the same hit, at the same distance, for 32 rays shot through it from all around.</summary>
+        static string WallDiffers(Mesh full, Mesh wall, bool rays, ref int tests)
+        {
+            double a = Area(full), b = Area(wall);
+            if (Math.Abs(a - b) > Math.Max(1e-4, a * 1e-3)) return $"has {b:0.00} sq m of surface against {a:0.00}";
+            Bounds fb = full.bounds, wb = wall.bounds;
+            if ((fb.center - wb.center).magnitude > 0.002f || (fb.size - wb.size).magnitude > 0.004f) return "has another size";
+            if (!rays) return null;
+            tests++;
+            var one = new GameObject("wall check full") { hideFlags = HideFlags.HideAndDontSave };
+            var two = new GameObject("wall check own") { hideFlags = HideFlags.HideAndDontSave };
+            try
+            {
+                var c1 = one.AddComponent<MeshCollider>(); c1.sharedMesh = full;
+                var c2 = two.AddComponent<MeshCollider>(); c2.sharedMesh = wall;
+                Physics.SyncTransforms();
+                float far = fb.extents.magnitude * 1.5f + 1f;
+                var rng = new System.Random(full.vertexCount);
+                float R() => (float)rng.NextDouble() * 2f - 1f;
+                int hits = 0;
+                for (int i = 0; i < 32; i++)
+                {
+                    var dir = new Vector3(R(), R(), R());
+                    if (dir.sqrMagnitude < 0.01f) dir = Vector3.up;
+                    var to = fb.center + Vector3.Scale(fb.extents, new Vector3(R(), R(), R()) * 0.9f);
+                    var ray = new Ray(to + dir.normalized * far, -dir.normalized);
+                    bool h1 = c1.Raycast(ray, out var hit1, far * 2f), h2 = c2.Raycast(ray, out var hit2, far * 2f);
+                    if (h1 != h2) return $"ray {i} hits one and not the other";
+                    if (h1 && Mathf.Abs(hit1.distance - hit2.distance) > 0.005f) return $"ray {i} stops {Mathf.Abs(hit1.distance - hit2.distance):0.000} m apart";
+                    if (h1) hits++;
+                }
+                if (hits == 0) Debug.LogWarning($"[Memory] wall check: no ray hit {full.name}, so only its area and size were compared");
+                return null;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(one); UnityEngine.Object.DestroyImmediate(two); }
         }
 
         static bool UsedByWall(Mesh m, List<MeshCollider> walls)
