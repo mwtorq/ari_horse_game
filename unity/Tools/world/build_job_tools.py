@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TEX_DIR = os.path.join(HERE, "..", "..", "Assets", "Jobs", "Resources", "JobTools", "Tex")
 # Which texture each kind of stuff wears (job_tool_textures.py makes them), and how many meters one repeat covers.
 TEX = {"wood": ("wood_handle", 0.3), "crate": ("wood_crate", 0.45), "wood_dark": ("wood_dark", 0.45), "steel": ("steel", 0.22), "bristle": ("bristle", 0.05),
-       "leather": ("leather", 0.12), "cloth": ("cloth", 0.07), "galv": ("galv", 0.4), "hay": ("hay", 0.28), "hay_dark": ("hay", 0.28),
+       "leather": ("leather", 0.12), "cloth": ("cloth", 0.09), "galv": ("galv", 0.4), "hay": ("hay", 0.28), "hay_dark": ("hay", 0.28),
        "twine": ("twine", 0.03), "paper": ("paper", 0.3)}
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 OUT = ARGS[0]
