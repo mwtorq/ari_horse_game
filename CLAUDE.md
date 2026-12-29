@@ -121,8 +121,18 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   The user's own quoted words stay as written.
   The build checks it: `unity/Tools/ci/american_english_check.py` fails on a British term in game text, signs or the README; add new ones you meet to its list.
 - Give an estimate before starting new work, as percentages with ranges of the 5-hour limit, the weekly all-models limit and the weekly per-model limit (user rule, Dec 19, 2026; no dollar figures).
-  Token counts may be added as the basis.
   Never call it "Copilot credits."
+- **Estimate from measured time, never from token guesses** (user, Dec 29, 2026, B1935: "the estimates are proving worthless", after estimates ran 3 to 6 times above the real effort; method approved the same day: "Estimate changes are good").
+  The rates and the log are in `/mnt/project-files/estimates/log.md`; read it before every estimate.
+  - Usage = expected working minutes per thread times the measured rate for the model in that file.
+    Until the file holds a rate for the current plan, give working minutes only and say the percentage is not yet measured.
+  - Take the working minutes from logged actuals of similar work, not from a guess in hours: a small fix has taken 3 to 8 minutes, a new model or art pass 10 to 45 minutes.
+    The same goes for a time or ETA given to the user.
+  - Give one middle figure with a range of half to double.
+    A combined estimate adds the threads' middle figures, never their high ends, and counts work shared by two threads once.
+  - List builds and fix rounds that are not yet approved on a separate line, outside the main figure.
+  - When the work ends, add a line to the log with the estimate and the actual (working minutes, and the meter change when the user gave readings).
+  - The rates are measured again from two of the user's meter readings whenever the plan or the mix of models changes.
 - End answers with an honest confidence note, such as "(confidence: 70% ± 10%)".
 - Show every new graphic for acceptance, with full-frame before/after images and honest percentage judgments against the concept.
   Label previews honestly (for example, "Blender preview, not a Unity screenshot").
