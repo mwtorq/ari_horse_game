@@ -42,13 +42,15 @@ def make(name, weave, wrinkle, parts):
     h, dark = parts()
     big = noise(26, 9) * 0.6 + noise(9, 22) * 0.4                        # soft folds
     elbow = np.exp(-((Y - (CUT + 205)) / 60) ** 2) * ~torso
-    h = h + big * wrinkle * (0.5 + 1.6 * elbow) + weave
+    folds = big * wrinkle * (0.5 + 1.6 * elbow)
+    h = h + folds + weave
     h2 = nd.gaussian_filter(h, 0.7, mode='wrap')
     gx = (np.roll(h2, -1, 1) - np.roll(h2, 1, 1)) / 2; gy = (np.roll(h2, -1, 0) - np.roll(h2, 1, 0)) / 2
     n = np.stack([-gx, gy, np.ones_like(h)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
     Image.fromarray(((n * 0.5 + 0.5) * 255).round().astype(np.uint8)).save(os.path.join(OUT, f'Wear_{name}_nor.png'), optimize=True)
-    low = nd.gaussian_filter(h, 14, mode='wrap')
-    shade = np.clip(0.86 + (h - low) * (0.012 if name == 'Puffer' else 0.03), 0.55, 1.0) * (1 - dark) * (1 + 0.035 * noise(60, 60)) * (1 + 0.03 * noise(0.8, 0.8))
+    hc = h - folds * 0.8                                 # folds are for the light to find: painted in, they look like stains
+    low = nd.gaussian_filter(hc, 14, mode='wrap')
+    shade = np.clip(0.86 + (hc - low) * (0.012 if name == 'Puffer' else 0.03), 0.55, 1.0) * (1 - dark) * (1 + 0.035 * noise(60, 60)) * (1 + 0.03 * noise(0.8, 0.8))
     Image.fromarray((np.clip(shade, 0, 1) * 255).round().astype(np.uint8)).convert('RGB').save(os.path.join(OUT, f'Wear_{name}_col.jpg'), quality=88)
     print('RESULT', name)
 

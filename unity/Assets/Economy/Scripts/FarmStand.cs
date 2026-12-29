@@ -19,7 +19,7 @@ namespace Economy
         // Two baskets, the open crate and two places on the boards behind them (the stand's own frame: x left, z toward the road).
         static readonly Vector3[] Slots =
         {
-            new Vector3(0.78f, 0.95f, 0.12f), new Vector3(-0.05f, 0.95f, 0.18f), new Vector3(-0.82f, 1.02f, -0.02f),
+            new Vector3(0.78f, 0.95f, 0.12f), new Vector3(-0.05f, 0.95f, 0.18f), new Vector3(-0.82f, 1.08f, -0.02f),
             new Vector3(0.36f, 0.9f, -0.25f), new Vector3(-0.42f, 0.9f, -0.27f),
         };
         static readonly float[] Room = { 0.36f, 0.36f, 0.4f, 0.36f, 0.36f };
@@ -53,7 +53,10 @@ namespace Economy
 
         void Lay(List<string> ids)
         {
-            string key = string.Join(",", ids);
+            // How many of each lie there: a heap for a good stock, one piece for the last one (B1930).
+            var many = new List<int>();
+            foreach (var id in ids) many.Add(Mathf.Clamp(Application.isPlaying && FarmStandUI.Stock(id) > 0 ? FarmStandUI.Stock(id) : 4, 1, 4));
+            string key = string.Join(",", ids) + "|" + string.Join(",", many);
             if (key == showing) return;
             showing = key;
             foreach (var g in shown) if (g != null) Destroy(g);
@@ -62,11 +65,21 @@ namespace Economy
             foreach (var id in ids)
             {
                 if (slot >= Slots.Length) break;
-                var g = Make(id);
-                if (g == null) continue;
-                Fit(g, Slots[slot], Room[slot], slot * 67f);
-                shown.Add(g);
-                slot++;
+                int n = many[ids.IndexOf(id)];
+                bool made = false;
+                for (int k = 0; k < n; k++)
+                {
+                    var g = Make(id);
+                    if (g == null) break;
+                    made = true;
+                    // one in the middle, or two to four close together, each turned its own way
+                    float room = Room[slot] * (n == 1 ? 1f : n == 2 ? 0.8f : 0.72f);
+                    float a = (k * 360f / n + slot * 40f) * Mathf.Deg2Rad;
+                    Vector3 off = n == 1 ? Vector3.zero : new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (Room[slot] * (n == 2 ? 0.2f : 0.17f));
+                    Fit(g, Slots[slot] + off, room, slot * 67f + k * 131f);
+                    shown.Add(g);
+                }
+                if (made) slot++;
             }
         }
 

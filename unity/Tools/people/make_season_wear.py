@@ -186,10 +186,19 @@ def garment(model, kind, body):
         N = normals(S, T)
         dd, nn = tree.query(S); off = ((S - P[nn]) * N).sum(1)
         S = S + N * np.clip(thick * 0.75 - off, 0, 0.012)[:, None] * (dd < 0.03)[:, None]
-    if kind != 'pants': S, T = rim(S, T, 0.011 if kind == 'coat' else 0.007)
+    n0 = len(S); base = None
+    if kind != 'pants':
+        S, T, base = collar(S, T, tall, 0.05 if kind == 'coat' else 0.042, B[neck][2] + 0.085 * tall); n1 = len(S)
+        S, T = rim(S, T, 0.011 if kind == 'coat' else 0.007)
     dist, near = tree.query(S, k=8)
     w = 1 / (dist + 0.004) ** 2
     X = (Q[near] * w[..., None]).sum(1); X /= X.sum(1, keepdims=True)
+    if base is not None:
+        # The collar goes with the shoulders it is sewn to, not with the head that turns inside it.
+        new = np.arange(n0, len(S)); d1, _ = cKDTree(S[n0:n1]).query(S[new]); new = new[d1 < 0.02]
+        src = base[cKDTree(S[base]).query(S[new])[1]]
+        def stick(X): X[new] = X[src]; return X
+        X = stick(X)
     # Skirts of a coat go with both legs, more with the nearer one; hands and feet move nothing.
     for a, b in ((L['hand'], L['fore']), (R['hand'], R['fore']), (L['foot'], L['calf']), (R['foot'], R['calf'])):
         X[:, ix[b]] += X[:, ix[a]]; X[:, ix[a]] = 0
@@ -202,6 +211,7 @@ def garment(model, kind, body):
         X[:, l], X[:, r] = legs * side * (1 - hang), legs * (1 - side) * (1 - hang)
         X[:, ix[pelvis]] += legs * hang
     X = smooth(S, T, X, 6)
+    if base is not None: X = stick(X)
     return S, T, X, uvs(S, T, X, kind, B, ix, (L, R, pelvis, spine, neck), hem, tall), normals(S, T)
 
 
@@ -281,6 +291,32 @@ def rim(S, T, deep):
         i, j = at[a], at[b]
         q += [[b, a, n0 + i], [b, n0 + i, n0 + j], [n0 + j, n0 + i, n0 + m + i], [n0 + j, n0 + m + i, n0 + m + j]]
     return S2, np.concatenate([T, np.array(q)])
+
+
+def collar(S, T, tall, high, top):
+    """A stand collar on the neck opening, open and low at the front where the zip or the buttons end. Returns the new points too."""
+    oe = edges_open(T); nxt = {a: b for a, b in oe}; seen, loops = set(), []
+    for a in list(nxt):
+        if a in seen: continue
+        loop = [a]; seen.add(a)
+        while nxt.get(loop[-1]) not in seen and nxt.get(loop[-1]) is not None: loop.append(nxt[loop[-1]]); seen.add(loop[-1])
+        loops.append(loop)
+    ring = max(loops, key=lambda l: S[l, 2].mean()); r = np.array(ring); c = S[r].mean(0)
+    out = S[r] - c; out[:, 2] = 0; out /= np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
+    ang = np.abs(np.arctan2(out[:, 0], -out[:, 1]))                         # 0 at the front
+    t = np.clip((ang - 0.12) / 0.55, 0, 1); t = 0.3 + 0.7 * t * t * (3 - 2 * t)
+    up = np.array([0, 0, 1.0]); n0 = len(S); m = len(r)
+    a1 = S[r] + up * (high * 0.5 * tall * t)[:, None] + out * 0.002
+    a2 = S[r] + up * (high * tall * t)[:, None] + out * (0.007 * tall * t)[:, None]
+    for _ in range(8): a2 = 0.5 * a2 + 0.25 * (np.roll(a2, 1, 0) + np.roll(a2, -1, 0))      # an even top edge, whatever the cut below
+    a2[:, 2] = np.minimum(a2[:, 2], np.maximum(top, S[r, 2] + 0.012))               # never a hood behind a ponytail
+    a1 = 0.5 * (S[r] + a2) + out * 0.002
+    at = {v: k for k, v in enumerate(ring)}; q = []
+    for a, b in oe:
+        if a not in at or b not in at: continue
+        i, j = at[a], at[b]
+        q += [[b, a, n0 + i], [b, n0 + i, n0 + j], [n0 + j, n0 + i, n0 + m + i], [n0 + j, n0 + m + i, n0 + m + j]]
+    return np.concatenate([S, a1, a2]), np.concatenate([T, np.array(q)]), r
 
 
 def smooth(S, T, X, times):

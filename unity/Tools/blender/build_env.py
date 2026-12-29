@@ -744,14 +744,20 @@ def make_shrub(name, seed, radius, height, mat, cards):
     r_ = random.Random(seed)
     raw = Raw(name)
     c0 = Vector((0, 0, height * 0.5))
-    puffs = [(Vector((0, 0, height * 0.55)), radius * 0.62)]
-    for i in range(5):
-        a = i / 5 * math.tau + r_.uniform(-0.3, 0.3)
-        puffs.append((Vector((math.cos(a) * radius * 0.5, math.sin(a) * radius * 0.5, height * r_.uniform(0.32, 0.5))),
-                      radius * r_.uniform(0.42, 0.56)))
+    # An uneven clump, wider than tall, with a few shoots standing out of it: six even masses round a middle one made a ball.
+    puffs = [(Vector((r_.uniform(-0.1, 0.1) * radius, r_.uniform(-0.1, 0.1) * radius, height * 0.5)), radius * 0.55)]
+    for i in range(6):
+        a = i / 6 * math.tau + r_.uniform(-0.45, 0.45)
+        d = radius * r_.uniform(0.38, 0.78)
+        big = radius * r_.uniform(0.3, 0.52) * (1.15 - 0.45 * d / (radius * 0.78))
+        puffs.append((Vector((math.cos(a) * d, math.sin(a) * d, max(big * 0.8, height * r_.uniform(0.24, 0.52)))), big))
+    for i in range(4):                                    # this year's shoots
+        a = r_.uniform(0, math.tau); d = radius * r_.uniform(0.15, 0.6)
+        puffs.append((Vector((math.cos(a) * d, math.sin(a) * d, height * r_.uniform(0.78, 0.98))), radius * r_.uniform(0.14, 0.2)))
     # Small sprays of leaves, many of them (B1926): at radius * 0.62 each card was a tree's bough, 65 cm across, and a bush
     # looked like a pile of flat leaf pictures that filled the screen when you stood in it.
-    canopy(raw, r_, mat, puffs, cards, radius * 0.3, c0, flat_bottom=0.06, core=0.8)
+    canopy(raw, r_, mat, puffs[:7], cards - 70, radius * 0.3, c0, flat_bottom=0.06, core=0.8)
+    canopy(raw, r_, mat, puffs[7:], 70, radius * 0.26, c0, core=None)      # shoots are all leaf: no dark heart to show
     # twiggy stems from the ground into the leaf masses, seen when the leaves part
     for c, r in puffs:
         foot = Vector((c.x * 0.25 + r_.uniform(-0.06, 0.06), c.y * 0.25 + r_.uniform(-0.06, 0.06), -0.05))

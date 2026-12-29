@@ -1105,6 +1105,7 @@ Use those only for testing a branch.
 - **Wash rack** behind the barn for washing a horse.
 - **Farm stand** by the ranch gate (from level 3): put things from your bag on it and open it.
   - The stand shows what you put out: up to five kinds lie on its table, the ones you have most of first, whether crops, stones, crystals or finds (B1930).
+  - A kind you have plenty of lies in a small heap, and the last one of a kind lies alone.
   - It is self-serve, pay as you go, so it keeps no hours: day and night customers buy at 1.5 times the shop price and the coins wait in the cash box.
   - An OPEN / CLOSED chalkboard shows its state.
 - **Horses with live faces:** they blink, turn an ear back to the rider or out to a sound, prick both ears when you walk up, and lay them back at a flat gallop.
@@ -1125,7 +1126,7 @@ Use those only for testing a branch.
   - (Checked in stills: "cats are good".)
 
 - **Bushes you can walk through:** the leaves part around you and spring back with a rustle (B1926).
-  - Bushes are chest high and made of small sprays of leaves on twigs.
+  - Bushes are chest high, uneven clumps with a few shoots standing out, made of small sprays of leaves on twigs.
   - Walking through one slows you a little, and a horse pushes a wider gap.
   - Leaves between you and the camera move aside, so you are never buried in them.
 - You wake at 6 AM after a night's sleep (B1932).
@@ -1777,6 +1778,7 @@ Use those only for testing a branch.
 
 - **Dressed for the season:** in fall the townsfolk wear work jackets, and long pants over shorts; in winter they wear puffer and wool coats outdoors and jackets indoors (B1914).
   - The clothes are fitted to each person's body and move with them.
+  - Every jacket and coat has a stand collar, open and low at the front.
 
 ### World
 - The Observation Tower in the city takes you up to see the whole world (B1520).
@@ -1996,6 +1998,7 @@ Use those only for testing a branch.
 - World bounds and respawn, so you can't ride off a cliff into nothing.
 
 - **The town clock tower can be climbed:** walk in through its doorway and take the stairs to the top (B1912).
+  - The tower has dressed stone up its corners, a sill and a lintel at every window, and a stone hood over the door.
 - **Fallen leaves in fall:** leaves gather in random patches under trees and along curbs, and build up as the season goes on (B1915).
 - On the map, wild herds in places you have explored show as horseshoes with no label (B1922).
 - Names ending in s take only an apostrophe (Alexis’ Farm), and all game text and signs use the curly apostrophe (B1925).
