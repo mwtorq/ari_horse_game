@@ -4839,6 +4839,21 @@ def c_missionfacade():
     for k in range(8):                                                            # fallen chunks at its foot
         m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
+    for k, (w_, d_) in enumerate(((4.6, 1.5), (3.8, 0.9))):                        # two worn stone steps at the door
+        m.box("t_stone", (0, -T / 2 - d_ / 2, 0.11 + 0.2 * k), (w_, d_, 0.22))
+    for xc_, zc_ in ((-3.9, 1.3), (3.2, 2.6), (-2.6, 4.9), (4.3, 5.2)):           # bare adobe brick where the lime wash fell
+        for r_ in range(5):
+            for c_ in range(5 - abs(r_ - 2)):
+                m.box("t_adobe", (xc_ + (c_ - (4 - abs(r_ - 2)) / 2) * 0.44 + 0.11 * (r_ % 2), -T / 2 - 0.006, zc_ + r_ * 0.2),
+                      (0.4, 0.03, 0.16))
+    for s_ in (-1, 1):                                                            # the nave's side walls run back from it,
+        for k in range(5):                                                        # melting lower as they go
+            h_ = 5.6 - 0.95 * k + 0.3 * math.sin(k * 2.1 + s_)
+            m.box("t_plaster_ochre", (s_ * (W / 2 - 0.5), T / 2 + 0.8 + 1.6 * k, h_ / 2), (0.95, 1.62, h_))
+    m.box("t_timber", (-7.6, -5.0, 2.1), (0.2, 0.2, 4.2))                         # the mission cross on its stone base
+    m.box("t_timber", (-7.6, -5.0, 3.2), (1.7, 0.18, 0.18))
+    for k in range(3):
+        m.box("t_stone", (-7.6, -5.0, 0.12 + 0.22 * k), (1.8 - 0.45 * k, 1.8 - 0.45 * k, 0.24))
     return m.finish()
 
 
@@ -4851,7 +4866,7 @@ def c_bluffledge():
     from mathutils import noise
     rng = _r.Random(1016)
     m = Mesh("BluffLedge")
-    L, nx, nz, LAY = 13.0, 97, 44, 1.6
+    L, nx, nz, LAY = 13.0, 65, 31, 1.6   # (lighter since the band of ledges became unbroken: about 7,700 triangles)
     joints = [rng.uniform(-12.0, 12.0) for _ in range(9)]
     def ztop(x):
         return 9.0 + 0.9 * noise.noise(Vector((x * 0.21, 3.1, 0.7))) - 1.2 * (x / L) ** 2
@@ -4865,9 +4880,9 @@ def c_bluffledge():
         i = max(0, min(len(bed) - 2, sum(1 for b_ in bed if b_ <= zz) - 1))
         f = (zz - bed[i]) / (bed[i + 1] - bed[i])
         d = 3.3 - sum(back[:i + 1])                                               # each layer set back a little
-        d -= cut[i] * math.exp(-(f * (bed[i + 1] - bed[i]) / 0.16) ** 2) + 0.12 * math.exp(-((1 - f) * (bed[i + 1] - bed[i]) / 0.1) ** 2)
+        d -= cut[i] * math.exp(-(f * (bed[i + 1] - bed[i]) / 0.24) ** 2) + 0.12 * math.exp(-((1 - f) * (bed[i + 1] - bed[i]) / 0.1) ** 2)
         for jx in joints:                                                         # vertical joints
-            d -= 0.3 * math.exp(-((x - jx) / 0.18) ** 2) * max(0.0, math.sin(z * 0.45 + jx * 2.1))
+            d -= 0.3 * math.exp(-((x - jx) / 0.3) ** 2) * max(0.0, math.sin(z * 0.45 + jx * 2.1))
         d += 0.16 * noise.noise(Vector((x * 0.9, z * 0.6, side * 5.0))) + 0.05 * noise.noise(Vector((x * 3.1, z * 3.3, side * 2.0)))
         u = min(1.0, abs(x) / L)
         v = min(1.0, z / ztop(x))
@@ -5035,6 +5050,73 @@ def c_chuckwagon():
     return m.finish()
 
 
+def c_cattails():
+    """A clump of cattails for a pond's edge: tall flat leaves and stems with brown seed heads."""
+    import random as _r
+    rng = _r.Random(1117)
+    m = Mesh("Cattails")
+    for k in range(14):                                                           # leaves: thin crossed blades
+        a_, r_ = rng.uniform(0, 6.283), rng.uniform(0.0, 0.5)
+        x, y, h_ = r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.0, 1.9)
+        lean = rng.uniform(-0.22, 0.22)
+        m.box("t_dunegrass", (x + lean * h_ / 2, y, h_ / 2), (0.075, 0.008, h_), rot=(0, lean, a_))
+    for k in range(7):                                                            # stems with seed heads
+        a_, r_ = rng.uniform(0, 6.283), rng.uniform(0.0, 0.4)
+        x, y, h_ = r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.5, 2.2)
+        m.cyl("t_dunegrass", (x, y, 0), 0.012, h_, sides=4)
+        m.cyl("t_leather", (x, y, h_ - 0.45), 0.045, 0.3, sides=6)
+    return m.finish()
+
+
+def c_campkit():
+    """A cow camp's gear round the fire (the fire itself is its own prop, at the middle): three bedrolls, a saddle
+    for a pillow, a log to sit on, an iron tripod with a coffee pot over the fire, a dutch oven and tin plates."""
+    m = Mesh("CampKit")
+    ry_ = Matrix.Rotation(math.radians(90), 4, 'Y')
+    for k, (a_, col_) in enumerate(((0.4, "t_canvas"), (2.3, "t_red"), (4.4, "t_canvas"))):   # bedrolls laid out round the fire
+        x, y = 2.6 * math.cos(a_), 2.6 * math.sin(a_)
+        m.box("t_wood_old" if col_ == "t_red" else "t_leather", (x, y, 0.03), (1.9, 0.75, 0.05), rot=(0, 0, a_ + 1.57))   # ground sheet
+        m.box(col_, (x, y, 0.09), (1.5, 0.66, 0.08), rot=(0, 0, a_ + 1.57))       # blanket
+        ex, ey = x - 0.85 * math.sin(a_), y + 0.85 * math.cos(a_)
+        m.cyl(col_, (ex - 0.33 * math.cos(a_), ey - 0.33 * math.sin(a_), 0.16), 0.14, 0.66, sides=10,
+              rot=Matrix.Rotation(a_, 4, 'Z') @ ry_)                              # the rolled end, as a pillow
+    for s_ in range(3):                                                           # an iron tripod over the fire
+        a_ = 2.094 * s_ + 0.5
+        m.beam("t_iron", (0.75 * math.cos(a_), 0.75 * math.sin(a_), 0), (0, 0, 1.55), 0.03)
+    m.beam("t_iron", (0, 0, 1.5), (0, 0, 0.85), 0.012)                            # the pot chain
+    m.cyl("t_iron", (0, 0, 0.6), 0.13, 0.26, sides=10, r1=0.1)                    # the coffee pot
+    m.beam("t_iron", (0.1, 0, 0.78), (0.24, 0, 0.86), 0.025)                      # its spout
+    m.cyl("t_iron", (1.05, -0.6, 0.0), 0.2, 0.2, sides=12)                        # a dutch oven by the coals
+    m.cyl("t_iron", (1.05, -0.6, 0.2), 0.22, 0.03, sides=12)
+    m.cyl("t_wood_old", (-2.9, -1.5, 0.2), 0.2, 2.0, sides=10, rot=Matrix.Rotation(1.35, 4, 'Z') @ ry_)   # a log to sit on
+    for k in range(3):                                                            # tin plates and cups on a crate
+        m.cyl("t_corr", (1.55 + 0.26 * k, -2.0, 0.42), 0.11, 0.012, sides=10)
+    m.box("t_wood_old", (1.8, -2.0, 0.21), (0.9, 0.5, 0.42))
+    m.cyl("t_corr", (2.17, -1.85, 0.42), 0.04, 0.09, sides=8)
+    return m.finish()
+
+
+def c_saltlick():
+    """A salt block for the herds on a low post, licked hollow on top, with a second on the ground."""
+    m = Mesh("SaltLick")
+    m.box("t_timber", (0, 0, 0.3), (0.16, 0.16, 0.6))
+    m.box("t_wood_old", (0, 0, 0.62), (0.36, 0.36, 0.04))
+    m.box("t_plaster", (0, 0, 0.75), (0.26, 0.26, 0.22), rot=(0, 0, 0.3))
+    m.box("t_plaster", (0.5, 0.25, 0.08), (0.26, 0.22, 0.16), rot=(0.1, 0, 1.0))
+    return m.finish()
+
+
+def c_gravecross():
+    """A weathered wooden grave cross for the old mission churchyard, leaning, with a few stones heaped at its foot."""
+    m = Mesh("WoodCross")
+    m.box("t_wood_old", (0.04, 0, 0.6), (0.1, 0.07, 1.25), rot=(0, 0.07, 0))
+    m.box("t_wood_old", (0.07, 0, 0.9), (0.62, 0.06, 0.09), rot=(0, 0.07, 0))
+    for k, (x, y, s_) in enumerate(((0.16, 0.1, 0.2), (-0.15, 0.05, 0.17), (0.0, -0.16, 0.19), (0.2, -0.12, 0.13))):
+        m.box("t_stone", (x, y, s_ * 0.3), (s_ * 1.3, s_, s_ * 0.7), rot=(0.2 * k, 0.1, 0.9 * k))
+    _prism(m, "t_plaster_ochre", (0.0, -1.2, 0.0), 0.8, 1.8, 0.2, along="y")              # the low mound
+    return m.finish()
+
+
 def c_saddleshed():
     """A cow camp's open lean-to for tack, 4 m wide, open toward -y: four posts, a plank roof sloping to the back,
     a board back wall, and a pole rack with two western saddles, a saddle blanket and a coiled rope, a bucket below."""
@@ -5125,7 +5207,8 @@ def c_adobewall():
 
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
                    ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge), ("WindPump", c_windpump),
-                   ("ChuckWagon", c_chuckwagon), ("SaddleShed", c_saddleshed)]   # the west (B1010-B1019)
+                   ("ChuckWagon", c_chuckwagon), ("SaddleShed", c_saddleshed),
+                   ("Cattails", c_cattails), ("CampKit", c_campkit), ("SaltLick", c_saltlick), ("WoodCross", c_gravecross)]   # the west (B1010-B1019)
 
 
 

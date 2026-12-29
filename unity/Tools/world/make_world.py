@@ -1356,6 +1356,14 @@ W[L["path"]] += _cbd * 1.8
 W[L["path"]] += (1 - smoothstep(0.0, 1.5, _cdist - _cw)) * _cwt * 1.5 + ((_wet_e > 0.85) & (_wet_e < 1.08)) * 2.0     # a muddy edge
 _csm = np.clip((_cwe - 0.85) / 0.2, 0, 1) * np.clip((1.6 - _cwe) / 0.45, 0, 1) * np.clip((X - _cwx - 2) / 10.0, 0, 1)
 W[L["path"]] += (_csm * _csm * (3 - 2 * _csm)) * 1.6                              # Cottonwood Spring: trampled where the herds drink, fading softly into the grass
+for (_wx, _wz), _wr0, _wr1, _ww, _wsd in ((P["mission"], 8.0, 21.0, 1.5, 1014), (P["linecamp"], 9.0, 23.0, 1.3, 1018),
+                                         ((P["cottonwood"][0] + 40.0, P["cottonwood"][1] - 42.0), 2.5, 9.0, 2.2, 0),
+                                         ((-3373.4, -1409.3), 2.5, 9.0, 2.2, 0)):
+    _wd = np.hypot(X - _wx, Z - _wz)                                              # worn bare ground (B1014, B1017, B1018): the
+    _wm = 1 - smoothstep(_wr0, _wr1, _wd)                                         # mission's yard and nave, the line camp's
+    if _wsd:                                                                      # yard, and a trodden ring round each
+        _wm = _wm * (0.35 + 0.65 * smoothstep(-0.25, 0.3, fbm(11, 3, seed=_wsd)))                  # windpump's stock tank
+    W[L["path"]] += _wm * _ww
 d_city = np.hypot(X - P["city"][0], Z - P["city"][1])
 city_ground = 1 - smoothstep(-8, 22, city_sd)                  # bare ground under the city's street plates
 for ci_, cj_ in CITY_LAWNS:                                     # parks are lawn (B674)
@@ -3143,6 +3151,7 @@ dx_, dz_ = local(_wh, wf_, 0, 8)
 inns.append({"name": "West Range Ranch", "x": round(dx_, 2), "z": round(dz_, 2), "y": round(wry_, 2), "face": round(wf_, 1), "price": 12})
 put("ranch:Barn", *local(Wr, wf_, 22, -6), r=wf_ - 90, col=2)
 put("WindPump", *local(Wr, wf_, 46, 22), r=wf_ + 25, col=1)   # an American steel windpump
+put("SaltLick", *local(Wr, wf_, 51, 27), r=wf_, col=1)
 put("WaterTrough", *local(Wr, wf_, 43, 16), r=wf_ + 90, col=1)
 for k_, (lx_, lz_) in enumerate(((8, -30), (11, -32.5), (9.5, -35), (5, -33))):
     put("HayStack", *local(Wr, wf_, lx_, lz_), r=wf_ + 35 * k_, col=1)
@@ -3216,6 +3225,10 @@ for k_ in range(18):
     th_, rr_ = rng_w.uniform(0, 2 * math.pi), rng_w.uniform(10, 45)
     put("DuneGrass", Ms[0] + math.cos(th_) * rr_, Ms[1] + math.sin(th_) * rr_, r=float(rng_w.uniform(0, 360)),
         s=float(rng_w.uniform(0.8, 1.3)), col=0)
+_rmc = np.random.default_rng(3014)
+for lx_, lz_ in ((-13, 8), (-15.5, 4.5), (-12.5, 1), (-16, -2), (-13.5, -6)):    # the old churchyard: leaning wooden crosses
+    put("WoodCross", *local(Ms, mf_, lx_ + float(_rmc.uniform(-0.6, 0.6)), lz_), r=mf_ + float(_rmc.uniform(-14, 14)),
+        s=float(_rmc.uniform(0.85, 1.1)), col=0, dy=-0.05)
 board("Old Mission", _mt[0][0] - 8, _mt[0][1] + 8, Ms)
 WEST_PLACES.append(("Old Mission", Ms[0], Ms[1], 0))
 WEST_PLACES += [(name_, c_[0], c_[1], 0) for _k, name_, c_, _y, _p in HOMES[18:20]]
@@ -3242,6 +3255,7 @@ put("ChuckWagon", *local(Lc, lf_, 6, 14), r=lf_ + 70, col=2)                # th
 put("SaddleShed", *local(Lc, lf_, -17, -10), r=lf_ + 90, col=2)              # tack lean-to by the woodpile
 for bx_, bz_ in ((1.0, 2.0), (1.9, 2.6)):                                    # water barrels by the door
     put("Barrel", *local(Lc, lf_, bx_, bz_), r=lf_ + 15 + 40 * bx_, col=1)
+put("CampKit", *local(Lc, lf_, -2, 13), r=lf_ + 30, col=0)                   # bedrolls, coffee pot and dutch oven round the fire
 board("Line Camp", _lt[-2][0] + 6, _lt[-2][1] + 6, Lc)
 WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # Cottonwood Spring (B1017): big old shade trees round the pond (with the other trees), a trough and a windmill
@@ -3259,6 +3273,13 @@ for k_ in range(7):
     th_ = float(_rcs.uniform(0, 2 * math.pi))
     put("BeachRock", Cw[0] + math.cos(th_) * 24 * 1.04, Cw[1] + math.sin(th_) * 16 * 1.04, r=float(_rcs.uniform(0, 360)),
         s=float(_rcs.uniform(0.35, 0.7)), col=0, dy=-0.2)
+for k_ in range(16):                                                          # cattails standing in the shallows
+    th_ = float(_rcs.uniform(0.3, 1.95)) * math.pi
+    rr_ = float(_rcs.uniform(0.86, 0.99))
+    put("Cattails", Cw[0] + math.cos(th_) * 24 * rr_, Cw[1] + math.sin(th_) * 16 * rr_, r=float(_rcs.uniform(0, 360)),
+        s=float(_rcs.uniform(0.85, 1.25)), col=0, dy=-0.35)
+put("Driftwood", Cw[0] - 20, Cw[1] + 13.5, r=35, s=1.6, col=1, dy=-0.1)      # a fallen cottonwood limb at the edge
+put("SaltLick", *local(Cw, 0, 45, -37), r=20, col=1)                          # salt for the herds by the tank
 board("Cottonwood Spring", _lt[2][0] + 6, _lt[2][1] - 6, Cw)
 WEST_PLACES.append(("Cottonwood Spring", Cw[0], Cw[1], 0))
 # Red Bluffs (B1016): fallen blocks and spires of red sandstone at the foot of the escarpment, and a cairn, bench and
@@ -3312,6 +3333,22 @@ for x_ in np.arange(BLUFF_LINE[0][0] + 28, BLUFF_LINE[-1][0] - 28, 23.0):       
             if bluff[int((rz_ + HALF) / D), int((rx_ + HALF) / D)] < 0.1:
                 continue
             put("BeachRock", rx_, rz_, r=float(_rbl.uniform(0, 360)), s=float(_rbl.uniform(0.9, 1.8)), col=2, dy=-0.3)
+_rbf = np.random.default_rng(2016)                                                # between those: more ledges, so the rock
+for x_ in np.arange(BLUFF_LINE[0][0] + 28.5, BLUFF_LINE[-1][0] - 20, 17.0):      # runs as an unbroken band along the
+    for sd_ in (1, -1):                                                           # bank and hides the smeared slope
+        xx_ = float(x_ + _rbf.uniform(-3, 3))
+        zl_ = float(np.interp(xx_, _bxs, _bzs))
+        if bluff[int((zl_ + HALF) / D), int((xx_ + HALF) / D)] < 0.5:
+            continue
+        yaw_ = math.degrees(math.atan2(np.interp(xx_ + 5, _bxs, _bzs) - np.interp(xx_ - 5, _bxs, _bzs), 10.0))
+        for d_, s_ in ((25.0, 1.2), (19.5, 1.05), (13.5, 0.9)):
+            sc_, dd_ = s_ * float(_rbf.uniform(0.85, 1.15)), d_ + float(_rbf.uniform(-1.2, 1.2))
+            y_ = ground(xx_, zl_ + sd_ * (dd_ + 3.4 * sc_)) - 0.6
+            sy_ = min(0.8 * sc_, (ground(xx_, zl_) - 2.0 - y_) / 9.0)
+            if sy_ < 0.22:
+                continue
+            put("BluffLedge", xx_, zl_ + sd_ * dd_, r=-yaw_ + float(_rbf.uniform(-6, 6)), s=[sc_, sy_, sc_], col=2, y=y_)
+            _bln += 1
 print("bluff ledges", _bln)
 _bt = ROADS[WR0 + 4]["pts"][-1]
 put("Cairn", _bt[0] - 6, _bt[1] - 6, s=1.3, col=1)
