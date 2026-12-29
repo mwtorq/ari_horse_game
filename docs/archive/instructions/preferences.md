@@ -1,4 +1,4 @@
-<!-- Weekly copy of docs/preferences.md on the ongoing branch, Dec 28, 2026, 3:40 PM Central. Edit the original, not this. -->
+<!-- Weekly copy of docs/preferences.md on the ongoing branch, Dec 29, 2026, 2:56 PM Central. Edit the original, not this. -->
 
 > **About this file.** Copied from the old Cursor Project store (Dec 2026) and left as written apart from two private app URLs. It is a dated log, so **later entries override earlier ones**, and several entries are superseded: SpriteKit (now Unity 6.3 URP, after SceneKit), `ongoing` → `main` PRs (PRs now go to `main`), the `com.timberwilde.horse_game` bundle ID and signing profile (now `com.timberwilde.ahorsechapter`), "SideStore IPA on every push" (now one IPA run at a time, SideStore only), and the densify and no-idle rules (paused since the Nov 29 "Stop"). "the user" is an old nickname: read it as "the user." Paths under `/cursor/stores/…`, `internal/` and `media/` point to the old store. See [`/CLAUDE.md`](../CLAUDE.md) for the current rules.
 

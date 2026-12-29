@@ -1,9 +1,22 @@
 # Everything merged, newest day first
 
-Updated Dec 28, 2026, 3:40 PM Central. Each link has the full description of the change.
+Updated Dec 29, 2026, 2:56 PM Central. Each link has the full description of the change.
+
+## Dec 29, 2026
+
+- [#1415](https://github.com/mwtorq/ari_horse_game/pull/1415) MAIN: Solid horses and gates, fenced paddocks and pastures, steady hind legs, foals grow up in 4 days, 12-day seasons, whole goods at every shop, empty counters after hours, one-line buttons, paved city streets, herds on the map, Android in Firebase (into `main`)
+- [#1414](https://github.com/mwtorq/ari_horse_game/pull/1414) Fenced paddocks and pastures, whole goods at every shop, no shopkeepers after hours, one-line buttons, pets not stepped on, steady hind legs, colts and fillies grow up in 4 days, 12-day seasons, random gems, herds and a ranch button on the map, roof and wall fixes (into `ongoing`)
 
 ## Dec 28, 2026
 
+- [#1413](https://github.com/mwtorq/ari_horse_game/pull/1413) Cooler picture as soon as the phone or tablet is warm, not only when it is hot (B1875) (into `ongoing`)
+- [#1412](https://github.com/mwtorq/ari_horse_game/pull/1412) Barn: solid grain sacks, clear windows, room lights on at the door, hose button off other buttons, arms out of walls; gates stop for pets (into `ongoing`)
+- [#1411](https://github.com/mwtorq/ari_horse_game/pull/1411) City streets by the parks and the canal are paved across their full width, with no grass in the road (into `ongoing`)
+- [#1410](https://github.com/mwtorq/ari_horse_game/pull/1410) Firebase description for testers lists everything since the last build they got (into `ongoing`)
+- [#1409](https://github.com/mwtorq/ari_horse_game/pull/1409) Stall and paddock gates are solid shut, swinging and open, and stall gates open in time for horses (into `ongoing`)
+- [#1408](https://github.com/mwtorq/ari_horse_game/pull/1408) Android builds go to Firebase too, with the same tester rules as iPhone (into `ongoing`)
+- [#1407](https://github.com/mwtorq/ari_horse_game/pull/1407) Horses' necks, throats and heads are fully solid, and walking up to a horse no longer bumps, tips or lifts it (into `ongoing`)
+- [#1406](https://github.com/mwtorq/ari_horse_game/pull/1406) Weekly archive: the Cursor chat and documents, Nov 10 to Dec 18 (into `main`)
 - [#1405](https://github.com/mwtorq/ari_horse_game/pull/1405) Weekly archive: every project chat message from Dec 18 to 28 (into `main`)
 - [#1404](https://github.com/mwtorq/ari_horse_game/pull/1404) Weekly archive: every prompt, instruction and decision, with a page to resume the work from (into `main`)
 - [#1403](https://github.com/mwtorq/ari_horse_game/pull/1403) Horses are solid on foot and are not pushed when you walk into them, the martingale lies on the neck instead of sinking in, and dogs settle at the nearest free spot instead of spinning in place (into `ongoing`)

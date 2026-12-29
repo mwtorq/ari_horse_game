@@ -1,4 +1,4 @@
-<!-- Weekly copy of docs/design-decisions.md on the ongoing branch, Dec 28, 2026, 3:40 PM Central. Edit the original, not this. -->
+<!-- Weekly copy of docs/design-decisions.md on the ongoing branch, Dec 29, 2026, 2:56 PM Central. Edit the original, not this. -->
 
 # A Horse Chapter: design decisions record
 
@@ -451,6 +451,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 6:49 PM:** "at ice rink, you can't rent skates": the City Ice Rink's hut rents skates (B1808).
 - **Dec 27, 6:50 PM:** "city pool - can't go down slide properly, walking on water": pools count as water too, so you swim in the City Pool, and its slide carries you down into the water (B1809).
 - **Dec 27, 8:53 PM and 8:54 PM:** the City Wheel turns and sells tickets to ride it, and "Carousel should also sell tickets and spin and be able to get on" (B1816).
+- **Dec 28, 10:16 PM:** Wild Oaks is on the map from the start of a game (B1887), a button at the bottom of the map takes you straight to your ranch (B1891), and herds show on the map in the areas you have explored, with no travel to them (B1892).
+- **Dec 28, 10:16 PM:** minerals and crystals in the Gem Mine and the Old Quarry "should be randomly placed each time they are generated" (B1890).
+- **Dec 28, 10:16 PM:** the Observation Tower exhibit says the game "was created by a 10 year old and her dad, from inspiration and ideas she came up with!"
+  (B1888).
 
 ## 6. Ranch, barn and house
 
@@ -527,6 +531,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 12:16 PM (B1852):** "good", "I like it": the look of the two barn wings is approved from the Blender preview, the first wing on the side of the barn and the second a row behind it; "same PR for barn addition code" (12:15 PM): they go into PR 1399.
 - **Dec 28, 12:17 PM (B1854):** "back door out of barn to access the second wing?": the barn gets a back door that leads to the second wing behind it.
 - **Dec 28, 1:05 PM (B1857):** "fence in front of stalls?": nothing stands in front of a wing's stalls; the old field fence there comes down when the wing is bought (our reading of the question).
+- **Dec 28, 5:31 PM:** the tack room lights "should come on when you start to enter", not after you are further in (B1872).
+- **Dec 29, 12:10 PM:** the farm's fences "should be laid out in paddocks and pasture areas with gates" (B1902).
 
 ## 7. Horses: models, breeds and looks
 
@@ -827,6 +833,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   The Horses list says why where the Sell button would be (B1817).
 - **Dec 27, 9:00 PM:** "need to be able to see bond of wild horse": a bar at the top of the screen shows how far a wild horse's bond has grown whenever you are near it (B1820).
 - **Dec 27, 9:08 PM:** "foals emerge from the ground when born", "they already have tack on them when born": a newborn foal is on the stall floor beside its mother, with no tack on (B1825, B1826).
+- **Dec 28, 10:16 PM:** a colt becomes a stallion and a filly becomes a mare 4 game days after you get it ("4 days should be the duration after acquired"); this also applies to the colts and fillies already in players' barns, counted from the day they were acquired (B1894).
 
 ## 11. Shows, championships and prizes
 
@@ -1121,6 +1128,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 12:33 PM (B1475):** townsfolk strand hair stays off until a before/after board shows it looking natural (user: "Hair does not look natural now").
 - **Dec 27, 6:37 PM:** "there need to be people sitting in the theatre when watching movies at Majestic Cinema": both halls have a seated audience while a movie plays (B1806).
 - **Dec 28, 9:45 AM:** no two people in view look the same ("Two identical people") (B992).
+- **Dec 29, 12:10 PM:** nobody stands at a shop's counter while the shop is closed (B1900).
 
 ## 15. Opening story
 
@@ -1208,6 +1216,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27 (B1771, the thread's pick):** no camping within 60 m of a shop's door in any town; ride out a little way to pitch the tent.
 - **Dec 27, 9:45 AM (B1782):** "Should you be able to take a job at a landmark when it's closed?", then "Yes" to no: no job is offered at a workplace while it is closed; it says when its jobs open instead, and places that never close keep theirs.
 - **Dec 28, 9:42 AM:** opening any menu pauses the game clock, as the map already does (B1835, B1761).
+- **Dec 28, 10:17 PM:** "Seasons should last 12 game days each": a year is 48 game days.
+  This replaces 28 days a season (B1895, B438).
 
 ## 17. Sound
 
@@ -1260,6 +1270,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 2:54 PM (B1728):** "Iphone getting hot - address."
   The game draws 60 frames a second only while the device is cool and keeps up, and an even 30 when it is warm.
   Picture size and shadows are cut only on a device that is already hot (thread's choice, open to change).
+- **Dec 28, 5:36 PM (B1875):** "Go to cooler as soon as categorized as warm - and of course if hot."
+  This replaces the Dec 26 choice to cut picture size and shadows only on a device that is already hot (B1728).
+  Smooth follows the same rule, so it is 60 frames a second until the device is warm, no longer until it is hot (thread's reading, open to change).
 
 ## 20. Profiles, saves and accounts
 
@@ -1346,6 +1359,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - ~~**Dec 27, 11:11 PM:** making the iPhone builds faster is a todo, not started until the user says go: "Mark this as a todo" (B1827).~~ Replaced Dec 28, 10:07 AM.
 - **Dec 28, 10:07 AM:** "Start these optimizations": the three iPhone build speedups start now, and the world and screen checks stay as they are (B1827).
 - **Dec 28, 11:54 AM (B1851):** "include in 1399": the move to version 6 of the Unity build step goes into PR 1399 with the other workflow fixes, after one test build.
+- **Dec 28, 3:54 PM (B1866):** "can Android APK be added to Firebase?": yes, every `ongoing` APK goes to Firebase under the same rules as the iPhone version, beside the GitHub download.
+- **Dec 28, 5:12 PM (B1870):** a build that goes to testers describes "EVERYTHING since the LAST release where notify testers was flagged" in Firebase, on iPhone and Android; builds only the owner gets keep the short list.
 
 ## 22. Assets, licenses and secrets
 
