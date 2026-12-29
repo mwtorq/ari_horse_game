@@ -791,7 +791,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - They are clownfish, blue and yellow tangs, butterflyfish, Moorish idols, jacks, parrotfish and royal grammas, the same fish as in the city Aquarium's tanks.
   - Eagle rays glide over the roofs, and moon jellies drift and pulse high above the city.
   - Green sea turtles circle the city between the domes and the towers, beating their front flippers.
-  - Red crabs scuttle sideways over the plaza's tiles in short runs, and stop for a while between them.
+  - Red crabs scuttle sideways over the plaza's tiles in short runs, stepping with all eight legs, and stop for a while between them.
   - Orange sea stars lie on the plaza's rim and on the sea floor in the Coral Garden and the coral fields.
   - Seahorses hover and sway in the Coral Garden.
   - The silvery schools that were there before still circle over the city.

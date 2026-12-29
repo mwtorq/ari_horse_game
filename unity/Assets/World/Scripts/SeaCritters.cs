@@ -19,6 +19,8 @@ namespace World
         public float wakeDistance = 150f;
 
         Transform[] flipL, flipR;
+        Transform[][] legs;                 // each crab's eight legs, hinged at the shell
+        float[] stride;                     // how far along its step cycle each crab is
         Vector3[] crabGoal, horseHome;
         float[] crabWait, phase;
         float checkAt;
@@ -38,11 +40,38 @@ namespace World
                 }
             }
             crabGoal = new Vector3[nc]; crabWait = new float[nc];
+            legs = new Transform[nc][]; stride = new float[nc];
+            for (int i = 0; i < nc; i++)
+            {
+                var found = new System.Collections.Generic.List<Transform>();
+                if (crabs[i] != null) foreach (Transform c in crabs[i]) if (c.name.Contains("Leg")) found.Add(c);
+                legs[i] = found.ToArray();
+            }
             for (int i = 0; i < nc; i++) if (crabs[i] != null) { crabGoal[i] = crabs[i].localPosition; crabWait[i] = Random.Range(0f, 5f); }
             horseHome = new Vector3[nh];
             for (int i = 0; i < nh; i++) if (seahorses[i] != null) horseHome[i] = seahorses[i].localPosition;
             phase = new float[Mathf.Max(nt, Mathf.Max(nc, nh))];
             for (int i = 0; i < phase.Length; i++) phase[i] = Random.value * 20f;
+        }
+
+        /// <summary>A crab's legs step in two sets, every other leg together: a leg lifts and reaches out to the side,
+        /// sets down, and pulls in while the other set lifts. Standing still, the legs settle back to rest.</summary>
+        void Step(int i, float moving, float dt)
+        {
+            var set = legs[i];
+            if (set == null || set.Length == 0) return;
+            stride[i] += dt * 17f * moving;
+            for (int k = 0; k < set.Length; k++)
+            {
+                var leg = set[k];
+                if (leg == null) continue;
+                float side = leg.localPosition.x >= 0f ? 1f : -1f;          // which side of the shell the leg is on
+                float ph = stride[i] + (k % 2 == 0 ? 0f : Mathf.PI);
+                float lift = Mathf.Max(0f, Mathf.Sin(ph)) * 13f * moving;    // up only: a foot never goes under the floor
+                float reach = Mathf.Cos(ph) * 9f * moving;
+                var want = Quaternion.Euler(0f, reach, side * lift);
+                leg.localRotation = Quaternion.RotateTowards(leg.localRotation, want, 400f * dt);
+            }
         }
 
         void Update()
@@ -93,6 +122,7 @@ namespace World
                         g.y = crabY;
                         crabGoal[i] = g;
                     }
+                    Step(i, 0f, dt);
                     continue;
                 }
                 Vector3 to = crabGoal[i] - tr.localPosition;
@@ -100,8 +130,9 @@ namespace World
                 if (to.sqrMagnitude < 0.0025f) { crabWait[i] = Random.Range(1.5f, 7f); continue; }
                 var step = to.normalized;
                 var pos = tr.localPosition + step * 0.55f * dt;
-                pos.y = crabY + Mathf.Abs(Mathf.Sin(t * 14f + phase[i])) * 0.006f;
+                pos.y = crabY;
                 tr.localPosition = pos;
+                Step(i, 1f, dt);
                 // a crab walks sideways: its front is a quarter turn from the way it goes
                 var face = Quaternion.LookRotation(new Vector3(step.z, 0f, -step.x), Vector3.up);
                 tr.localRotation = Quaternion.RotateTowards(tr.localRotation, face, 240f * dt);

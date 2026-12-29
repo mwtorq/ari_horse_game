@@ -20,6 +20,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 PREVIEW = argv.pop(argv.index("--preview") + 1) if "--preview" in argv else None
 MODELS = os.path.join(argv[0], "Models", "Town")
 TEXFILE = os.path.join(argv[0], "Textures", "Town", "town_seacritters_diff.jpg")
+NORFILE = TEXFILE.replace("_diff", "_nor")          # relief: seams between plates, knobs, rings
 MAT = "t_seacritter"
 # cells of the 1024 x 1024 sheet, as (u0, v0, u1, v1) with v up
 SHELL, SKIN = (0.0, 0.5, 0.5, 1.0), (0.5, 0.5, 1.0, 1.0)
@@ -69,6 +70,7 @@ def _rgb(a, b, t):
 def paint():
     S = 1024
     sheet = np.zeros((S, S, 3))
+    high = np.full((S, S), 0.5)                                        # height, for the normal map
     # shell: a green turtle's scutes laid out as they grow: five down the middle, four down each side, a ring of small
     # ones round the rim; each has fine rays from its middle and growth rings, over olive-brown with amber seams
     n = 512
@@ -97,6 +99,7 @@ def paint():
     col = col * (0.8 + 0.4 * _noise(n, 7, 5))[..., None]
     col = col * seam[..., None] + np.asarray((0.66, 0.56, 0.32))[None, None, :] * (1 - seam[..., None])
     sheet[0:n, 0:n] = col
+    high[0:n, 0:n] = 0.5 * seam + 0.06 * rings * seam + 0.05 * rays * seam + 0.25 * np.clip(1 - d1 / 0.07, 0, 1) * seam
     # skin: dark brown plates with cream seams (a green turtle's head and flippers); plates get finer toward one side
     d1, d2, idx, rng = _cells(260, n, 11)
     seam = np.clip((d2 - d1) / 0.012, 0, 1)
@@ -104,12 +107,14 @@ def paint():
     col = _rgb((0.30, 0.23, 0.13), (0.17, 0.14, 0.09), tone) * (0.85 + 0.3 * _noise(n, 13, 5))[..., None]
     col = col * seam[..., None] + np.asarray((0.80, 0.74, 0.55))[None, None, :] * (1 - seam[..., None])
     sheet[0:n, n:S] = col
+    high[0:n, n:S] = 0.75 * seam + 0.15 * np.clip(1 - d1 / 0.04, 0, 1)
     q = 256
     # belly: cream plastron with faint plates
     d1, d2, idx, rng = _cells(0, q, 17, 0.4, grid=(2, 4))
     seam = np.clip((d2 - d1) / 0.03, 0, 1)
     col = np.asarray((0.84, 0.78, 0.58))[None, None, :] * (0.9 + 0.2 * _noise(q, 19, 8))[..., None] * (0.82 + 0.18 * seam[..., None])
     sheet[S - q:S, 0:q] = col
+    high[S - q:S, 0:q] = 0.5 * seam
     # crab: brick red, mottled, with small pale bumps; lighter toward the edge of the cell (legs take that part)
     d1, d2, idx, rng = _cells(170, q, 23)
     bump = np.clip(1 - d1 / 0.02, 0, 1)
@@ -123,12 +128,14 @@ def paint():
     pale = np.clip((0.1 - yy) / 0.06, 0, 1)                                                       # bottom band: pale leg tips
     col = col * (1 - pale[..., None]) + np.asarray((0.93, 0.74, 0.52))[None, None, :] * pale[..., None]
     sheet[S - q:S, q:2 * q] = col
+    high[S - q:S, q:2 * q] = 0.5 * bump + 0.35 * _noise(q, 31, 3) + 0.25 * _noise(q, 29, 10)
     # starfish: orange with rows of pale knobs
     d1, d2, idx, rng = _cells(0, q, 37, 0.9, grid=(14, 14))
     bump = np.clip(1 - d1 / 0.022, 0, 1) ** 2
     col = _rgb((0.86, 0.36, 0.12), (0.93, 0.52, 0.18), _noise(q, 41, 12)) * (0.9 + 0.2 * _noise(q, 43, 3))[..., None]
     col = col * (1 - bump[..., None]) + np.asarray((0.98, 0.84, 0.62))[None, None, :] * bump[..., None]
     sheet[S - q:S, 2 * q:3 * q] = col
+    high[S - q:S, 2 * q:3 * q] = 0.8 * bump + 0.2 * _noise(q, 43, 3)
     # seahorse: ocher with darker rings (v runs along the body) and fine speckles
     y, x = np.mgrid[0:q, 0:q] / q
     ring = 0.5 + 0.5 * np.sin(y * math.pi * 2 * 31)
@@ -136,6 +143,7 @@ def paint():
     spk = (_noise(q, 53, 1) > 0.93).astype(float)
     col = col * (1 - 0.35 * spk[..., None])
     sheet[S - q:S, 3 * q:S] = col
+    high[S - q:S, 3 * q:S] = 0.6 * (1 - ring) + 0.25 * _noise(q, 53, 2)
     img = Image.fromarray((np.clip(sheet, 0, 1) * 255).astype(np.uint8))
     d = ImageDraw.Draw(img)
     d.rectangle([int(DARK[0] * S) - 6, int((1 - DARK[3]) * S) - 6, int(DARK[2] * S) + 6, int((1 - DARK[1]) * S) + 6], fill=(10, 9, 8))
@@ -143,6 +151,13 @@ def paint():
     os.makedirs(os.path.dirname(TEXFILE), exist_ok=True)
     img.save(TEXFILE, quality=90)
     print("RESULT texture", TEXFILE, os.path.getsize(TEXFILE))
+    hi_ = np.asarray(Image.fromarray((np.clip(high, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1)), float) / 255
+    dx = (np.roll(hi_, -1, 1) - np.roll(hi_, 1, 1)) * 2.6
+    dy = (np.roll(hi_, 1, 0) - np.roll(hi_, -1, 0)) * 2.6              # v runs up the sheet
+    nz = 1 / np.sqrt(dx * dx + dy * dy + 1)
+    nor = np.stack([0.5 - 0.5 * dx * nz, 0.5 - 0.5 * dy * nz, 0.5 + 0.5 * nz], -1)
+    Image.fromarray((np.clip(nor, 0, 1) * 255).astype(np.uint8)).save(NORFILE, quality=92)
+    print("RESULT texture", NORFILE, os.path.getsize(NORFILE))
 
 
 # ------------------------------------------------------------------------------------------------------- mesh help
@@ -275,6 +290,7 @@ def turtle():
 def crab():
     """A red reef crab, shell 15 cm wide, standing on its eight legs with both claws held in front."""
     p = Part("Sea_crab")
+    legs = []
     n, m = 12, 6
     for face in (1, -1):
         rows = []
@@ -295,7 +311,10 @@ def crab():
             knee = root + Vector((dx * reach * 0.55, dy * reach * 0.55, 0.03))
             shin = root + Vector((dx * reach * 0.95, dy * reach * 0.95, 0.012))
             tip = Vector((root.x + dx * reach * 1.12, root.y + dy * reach * 1.12, 0.0))
-            p.tube([(root, 0.009), (root.lerp(knee, 0.5) + Vector((0, 0, 0.004)), 0.0085), (knee, 0.008), (knee.lerp(shin, 0.5), 0.0065), (shin, 0.0052), (shin.lerp(tip, 0.5), 0.0034), (tip, 0.0012)], CRAB, n=6, v0=0.62, v1=0.03, u_rep=0.3, squash=0.7)
+            leg = Part("Sea_crab_Leg%d" % (k + (4 if sx > 0 else 0)))  # an object of its own, hinged at the shell, so that it can step
+            leg.tube([(root, 0.009), (root.lerp(knee, 0.5) + Vector((0, 0, 0.004)), 0.0085), (knee, 0.008), (knee.lerp(shin, 0.5), 0.0065), (shin, 0.0052),
+                      (shin.lerp(tip, 0.5), 0.0034), (tip, 0.0012)], CRAB, n=6, v0=0.62, v1=0.03, u_rep=0.3, squash=0.7)
+            legs.append((leg, tuple(root)))
         arm = [(Vector((sx * 0.05, -0.036, 0.042)), 0.01), (Vector((sx * 0.085, -0.066, 0.04)), 0.011), (Vector((sx * 0.075, -0.094, 0.036)), 0.012)]
         p.tube(arm, CRAB, n=6, v0=0.3, v1=0.6, u_rep=0.3)
         p.ball((sx * 0.058, -0.112, 0.036), 0.021, CRAB, n=6, scale=(0.85, 1.25, 0.7))                 # the claw's palm
@@ -303,7 +322,13 @@ def crab():
         p.tube([(Vector((sx * 0.056, -0.13, 0.03)), 0.006), (Vector((sx * 0.042, -0.15, 0.03)), 0.004), (Vector((sx * 0.03, -0.161, 0.032)), 0.001)], CRAB, n=6, v0=0.7, v1=0.99, u_rep=0.2)
         p.tube([(Vector((sx * 0.022, -0.05, 0.056)), 0.003), (Vector((sx * 0.024, -0.056, 0.07)), 0.003)], CRAB, n=4, v0=0.3, v1=0.4, u_rep=0.1)
         p.ball((sx * 0.024, -0.057, 0.073), 0.0048, DARK, n=4)
-    return [p.finish()]
+    shell = p.finish()
+    out = [shell]
+    for leg, root in legs:
+        ob = leg.finish(origin=root)
+        ob.parent = shell
+        out.append(ob)
+    return out
 
 
 def star():
@@ -350,23 +375,33 @@ def seahorse():
     fine = []
     for i in range(len(pts) - 1):                                      # Catmull-Rom through the points, three steps a span
         p0, p1, p2, p3 = (pts[max(0, min(len(pts) - 1, i + d))] for d in (-1, 0, 1, 2))
-        for q in range(3):
-            f = q / 3
+        for q in range(2):
+            f = q / 2
             c = [0.5 * (2 * p1[0][k] + (p2[0][k] - p0[0][k]) * f + (2 * p0[0][k] - 5 * p1[0][k] + 4 * p2[0][k] - p3[0][k]) * f * f
                         + (3 * p1[0][k] - p0[0][k] - 3 * p2[0][k] + p3[0][k]) * f ** 3) for k in range(3)]
             fine.append((tuple(c), p1[1] + (p2[1] - p1[1]) * f))
     fine.append(pts[-1])
     head_from = int(len(fine) * 0.8)
-    fine = [(c, r * (1.09 if k % 2 == 0 and 2 < k < head_from else 0.97)) for k, (c, r) in enumerate(fine)]      # the bony rings of trunk and tail
-    p.tube(fine, HORSE, n=10, v0=0.03, v1=0.97, u_rep=0.9, squash=0.74, fixed=(1, 0, 0))
+    fine = [(c, r * (1.13 if k % 2 == 0 and 2 < k < head_from else 0.95)) for k, (c, r) in enumerate(fine)]      # the bony rings of trunk and tail
+    p.tube(fine, HORSE, n=8, v0=0.03, v1=0.97, u_rep=0.9, squash=0.76, fixed=(1, 0, 0))
     for sx in (-1, 1):
         p.ball((sx * 0.0085, x0 - 0.024, z0 + 0.1435), 0.0028, DARK, n=4)
     p.tube([((0, x0 - 0.008, z0 + 0.145), 0.005), ((0, x0 - 0.004, z0 + 0.156), 0.003), ((0, x0 - 0.003, z0 + 0.161), 0.0008)], HORSE, n=5, v0=0.1, v1=0.2, u_rep=0.3, fixed=(1, 0, 0))   # coronet
-    for face in (False, True):                                         # the back fin, both faces
-        fy, fz = x0 + 0.008, z0 + 0.07
-        pts = [Vector((0, fy, fz)), Vector((0, fy + 0.022, fz - 0.004)), Vector((0, fy + 0.026, fz + 0.022)), Vector((0, fy + 0.004, fz + 0.03))]
-        p.quad(pts, [cell(HORSE, 0.3, 0.42), cell(HORSE, 0.6, 0.42), cell(HORSE, 0.6, 0.46), cell(HORSE, 0.3, 0.46)], flip=face)
-    return [p.finish(level=0)]                    # its spine is already drawn fine
+    fy, fz = x0 + 0.006, z0 + 0.072                                    # the back fin: a ribbed fan, both faces
+    for face in (False, True):
+        rows = []
+        for i in range(7):
+            f = i / 6
+            base = Vector((0, fy + 0.004 * math.sin(math.pi * f), fz - 0.016 + 0.04 * f))
+            edge = base + Vector((0.0012 * (-1) ** i, 0.02 + 0.008 * math.sin(math.pi * f), -0.004 + 0.008 * f))
+            rows.append([(base, cell(HORSE, 0.2 + 0.1 * f, 0.44)), (edge, cell(HORSE, 0.2 + 0.1 * f, 0.455))])
+        p.grid(rows, flip=face)
+    for sx in (-1, 1):                                                 # a small fin behind each cheek
+        for face in (False, True):
+            c0 = Vector((sx * 0.0095, x0 - 0.006, z0 + 0.128))
+            pts = [c0, c0 + Vector((sx * 0.004, 0.012, 0.006)), c0 + Vector((sx * 0.006, 0.014, -0.004)), c0 + Vector((sx * 0.003, 0.006, -0.008))]
+            p.quad(pts, [cell(HORSE, 0.3, 0.44), cell(HORSE, 0.4, 0.44), cell(HORSE, 0.4, 0.455), cell(HORSE, 0.3, 0.455)], flip=face == (sx > 0))
+    return [p.finish()]
 
 
 def export(obs):
@@ -391,6 +426,11 @@ def preview(groups):
     i.image = bpy.data.images.load(os.path.abspath(TEXFILE))
     t.links.new(i.outputs[0], b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = 0.6
+    ni, nm = t.nodes.new("ShaderNodeTexImage"), t.nodes.new("ShaderNodeNormalMap")
+    ni.image = bpy.data.images.load(os.path.abspath(NORFILE))
+    ni.image.colorspace_settings.name = 'Non-Color'
+    t.links.new(ni.outputs[0], nm.inputs["Color"])
+    t.links.new(nm.outputs[0], b.inputs["Normal"])
     sc = bpy.context.scene
     bpy.ops.mesh.primitive_plane_add(size=40)
     sand = bpy.data.materials.new("sand")
