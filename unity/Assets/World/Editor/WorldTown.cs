@@ -579,6 +579,7 @@ namespace World.EditorTools
                 if (p.c >= 0) ApplySign(inst, p.c);
                 AddColliders(inst, p.col, p.m);
                 if (p.m == "LookoutTower") GuardDeck(h);
+                if (p.m == "ClockTower") { GuardDeck(h, 20.25f, 3.6f, 2.8f); TowerDoors(h, holder); }     // B1912
                 if (p.m == "ranch:Barn") FitFarmBarn(inst.transform);
                 if (p.m == "ranch:House")
                 {
@@ -669,6 +670,7 @@ namespace World.EditorTools
                     if (ShopWidth.TryGetValue(model, out float wide)) size.width = wide;
                     if (ShopDepth.TryGetValue(model, out float deep)) size.depth = deep;
                     size.shut = ShutDoor(d, shutDoors, out size.door);
+                    size.swing = SwingDoor(d, shutDoors);
                 }
             }
 
@@ -1480,9 +1482,8 @@ namespace World.EditorTools
         /// <summary>An unseen wall 4.8 m tall along the railing of a lookout tower's deck (B1705), as the Observation Tower's
         /// glass is: the rails are footholds, so a player could hop up them, and from the stair railing onto the shelter's roof (its
         /// ridge is 3.1 m over the deck), and over the edge.</summary>
-        static void GuardDeck(Transform tower)
+        static void GuardDeck(Transform tower, float deck = 12f, float tall = 4.8f, float edge = 3.22f)
         {
-            const float deck = 12f, tall = 4.8f, edge = 3.22f;
             for (int k = 0; k < 4; k++)
             {
                 float s = k < 2 ? 1f : -1f;
@@ -1609,6 +1610,10 @@ namespace World.EditorTools
                                           (new Vector3(-3.0f, 1.7f, -1.4f), new Color(1f, 0.55f, 0.25f), 1.4f, 4.5f) },
                 ["Lighthouse"] = new[] { (new Vector3(0f, 3.8f, 0f), new Color(1f, 0.85f, 0.62f), 2.2f, 7.5f),
                                          (new Vector3(-8.1f, 2.9f, -1.0f), new Color(1f, 0.82f, 0.58f), 2.1f, 8f) },
+                // The clock tower's stairs (B1912): one at each lantern (TOWER_LAMPS in Tools/world/build_town_art.py), low, middle, high.
+                ["ClockTower"] = new[] { (new Vector3(-2.2f, 2.7f, 1.9f), new Color(1f, 0.84f, 0.6f), 2.4f, 9f),
+                                         (new Vector3(2.2f, 8.7f, 0f), new Color(1f, 0.84f, 0.6f), 2.4f, 9f),
+                                         (new Vector3(-2.2f, 14.7f, 0f), new Color(1f, 0.84f, 0.6f), 2.4f, 9f) },
                 ["RailStation"] = new[] { (new Vector3(0f, 3.3f, -6f), new Color(1f, 0.86f, 0.62f), 2.2f, 11f),
                                           (new Vector3(4.7f, 2.7f, -6.9f), new Color(1f, 0.8f, 0.52f), 1.2f, 6f),
                                           (new Vector3(-4.7f, 2.7f, -6.9f), new Color(1f, 0.8f, 0.52f), 1.2f, 6f) },

@@ -221,7 +221,7 @@ namespace Ranch
             {
                 if (p.at == null || !p.at.gameObject.activeInHierarchy) continue;
                 float d = (p.at.position - transform.position).sqrMagnitude;
-                if (d < best) { best = d; near = p; }
+                if (d < best && RanchSight.Person(transform.position, p.at)) { best = d; near = p; }
             }
             if (open != null && (open.at == null || (open.at.position - transform.position).sqrMagnitude > 36f)) open = null;
         }

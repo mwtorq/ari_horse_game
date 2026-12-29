@@ -93,7 +93,7 @@ namespace Backlog
                 if (day != RanchStore.GetInt(DirtDayKey, day)) NewDay(day);
                 dirtyNear = null;
                 var st = RanchStall.Near(Feet, 2.4f);
-                if (st != null && Dirt(st) >= ShowFrom) dirtyNear = st;
+                if (st != null && Dirt(st) >= ShowFrom && InReach(st, Feet)) dirtyNear = st;
             }
             if (pushing && (player.Riding || RanchMap.IsOpen)) Park();
             if (!pushing) return;

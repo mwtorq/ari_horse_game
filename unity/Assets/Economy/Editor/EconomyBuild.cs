@@ -390,6 +390,7 @@ namespace Economy.EditorTools
                     room.width = spec.width;
                     room.depth = spec.depth;
                     if (room.shut != null) UnityEngine.Object.DestroyImmediate(room.shut);
+                    if (room.swing != null) UnityEngine.Object.DestroyImmediate(room.swing);
                 }
 
                 var barn = Place(model, center, yaw, root, rootName);

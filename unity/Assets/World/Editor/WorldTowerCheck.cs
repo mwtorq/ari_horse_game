@@ -6,7 +6,8 @@ namespace World.EditorTools
     /// <summary>
     /// Climbs every timber lookout tower in the finished scene (B1705) with a body of the player's size: from the ground up
     /// the six flights (c_lookout in Tools/world/build_town_art.py) to the deck, across to the bench, and back down; and
-    /// runs and jumps at the deck's railing all round without getting over it. Any failure stops the build.
+    /// runs and jumps at the deck's railing all round without getting over it. The two clock towers the same way (B1912): in at
+    /// the door, up the ten flights to the bell, round the railing and back out. Any failure stops the build.
     /// </summary>
     public static partial class WorldBuilder
     {
@@ -16,20 +17,33 @@ namespace World.EditorTools
         {
             TowerFailures.Clear();
             Physics.SyncTransforms();
-            const float mid = 1.85f, deck = 12f;
+            const float mid = 1.85f, c = 2.1f;
             // the way up, in the model's own space as Unity has it (Blender's x and y turned round)
-            var way = new[]
+            var timber = new[]
             {
                 new Vector2(5.2f, -mid), new Vector2(mid, -mid), new Vector2(-mid, -mid), new Vector2(-mid, mid), new Vector2(mid, mid),
                 new Vector2(mid, -mid), new Vector2(-mid, -mid), new Vector2(-mid, mid), new Vector2(-mid, 2.5f), new Vector2(1.4f, 2.3f), new Vector2(1.4f, -2.0f),
             };
-            int towers = 0;
+            // the clock tower (tower_way in the same file): the square, the doorway, the corner where the stairs start, ten flights
+            var brick = new[]
+            {
+                new Vector2(0f, 5.2f), new Vector2(0f, 1.9f), new Vector2(-1.2f, c),
+                new Vector2(-c, c), new Vector2(-c, -c), new Vector2(c, -c), new Vector2(c, c), new Vector2(-c, c), new Vector2(-c, -c),
+                new Vector2(c, -c), new Vector2(c, c), new Vector2(-c, c), new Vector2(-c, -c), new Vector2(c, -c), new Vector2(c, 0f), new Vector2(1.1f, 1.2f),
+            };
+            int towers = 0, clocks = 0;
+            var hung = GameObject.Find("Tower Doors");                                          // its doors open for people only while the game runs
+            if (hung != null) hung.SetActive(false);
+            Physics.SyncTransforms();
             foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (t.name != "LookoutTower" || t.GetComponentInChildren<MeshCollider>(true) == null) continue;
-                if (t.parent != null && t.parent.name == "LookoutTower") continue;          // the model inside its holder
-                towers++;
-                string where = $"the tower at ({t.position.x:F0}, {t.position.z:F0})";
+                bool clock = t.name == "ClockTower";
+                if (!clock && t.name != "LookoutTower" || t.GetComponentInChildren<MeshCollider>(true) == null) continue;
+                if (t.parent != null && t.parent.name == t.name) continue;          // the model inside its holder
+                if (clock) clocks++; else towers++;
+                var way = clock ? brick : timber;
+                float deck = clock ? 20.25f : 12f, edge = clock ? 3.1f : 3.4f;
+                string where = $"the {(clock ? "clock " : "")}tower at ({t.position.x:F0}, {t.position.z:F0})";
                 var go = new GameObject("Tower Check") { hideFlags = HideFlags.HideAndDontSave };
                 try
                 {
@@ -56,7 +70,7 @@ namespace World.EditorTools
                     string Now() => (go.transform.position - t.position).ToString("F2");
 
                     Vector3 foot = At(way[0], 0f);
-                    Put(new Vector3(foot.x, GroundAt(foot.x, foot.z) + 0.1f, foot.z));
+                    Put(new Vector3(foot.x, Mathf.Max(GroundAt(foot.x, foot.z), clock ? t.position.y : -1000f) + 0.1f, foot.z));
                     bool ok = true;
                     for (int i = 1; i < way.Length && ok; i++)
                         if (!WalkTo(way[i])) { TowerFail($"{where}: stuck on the way up to point {i}, at {Now()}"); ok = false; }
@@ -67,7 +81,7 @@ namespace World.EditorTools
                     for (int a = 0; a < 360 && ok; a += 15)
                     {
                         Vector3 toward = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
-                        Put(At(new Vector2(0f, 1.2f), deck + 0.05f));                       // clear floor in front of the bench
+                        Put(At(new Vector2(clock ? 1.1f : 0f, 1.2f), deck + 0.05f));                       // clear floor in front of the bench
                         float rise = 5.2f;                                                  // RanchPlayer.JumpUp
                         for (float s = 0f; s < 4f; s += 1f / 30f)
                         {
@@ -76,14 +90,16 @@ namespace World.EditorTools
                             if (body.isGrounded) rise = 5.2f;
                         }
                         Vector3 off = Quaternion.Inverse(Quaternion.Euler(0f, t.eulerAngles.y, 0f)) * (go.transform.position - t.position);
-                        if (Mathf.Abs(off.x) > 3.4f || Mathf.Abs(off.z) > 3.4f) { TowerFail($"{where}: jumped off the deck toward {a} degrees, to {off:F2}"); ok = false; }
+                        if (Mathf.Abs(off.x) > edge || Mathf.Abs(off.z) > edge) { TowerFail($"{where}: jumped off the deck toward {a} degrees, to {off:F2}"); ok = false; }
                     }
                 }
                 catch (Exception e) { TowerFail(where + ": " + e.Message); }
                 finally { UnityEngine.Object.DestroyImmediate(go); }
             }
+            if (hung != null) hung.SetActive(true);
             if (towers == 0) TowerFail("no lookout towers in the scene");
-            Debug.Log($"[World] tower check: {towers} lookout towers climbed, {TowerFailures.Count} wrong");
+            if (clocks == 0) TowerFail("no clock tower in the scene");
+            Debug.Log($"[World] tower check: {towers} lookout towers and {clocks} clock towers climbed, {TowerFailures.Count} wrong");
         }
 
         static void TowerFail(string why)

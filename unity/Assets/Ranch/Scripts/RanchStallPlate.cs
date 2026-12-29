@@ -27,6 +27,16 @@ namespace Ranch
         string shown1, shown2;
         float lookAt;
 
+        string kept, keptUnder;
+
+        /// <summary>For a neighbor's barn (B1917): this name, and a smaller line under it, for good.</summary>
+        public void Keep(string first, string second)
+        {
+            kept = first;
+            keptUnder = second;
+            Show(first, second);
+        }
+
         void Start() { Refresh(); }
 
         void Update()
@@ -42,6 +52,7 @@ namespace Ranch
 
         void Refresh()
         {
+            if (kept != null) { Show(kept, keptUnder); return; }
             if (horses == null || horses.Length == 0 || horses[0] == null || roster != RanchHorse.Roster)
             {
                 roster = RanchHorse.Roster;

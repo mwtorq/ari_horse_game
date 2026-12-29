@@ -1146,7 +1146,8 @@ def _city_diner(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         m.cyl("t_iron", (x, y, fl), 0.2, 0.025, sides=12)
         m.cyl("t_iron", (x, y, fl), 0.035, 0.68, sides=8)
         m.cyl("t_red", (x, y, fl + 0.68), 0.19, 0.08, sides=14)
-    cols.append((0.0, y, fl + 0.4, 5.0, 0.4, 0.8))
+        seat_at(x, y, fl + 0.76, 0.0, 1.0, 0.38, 0.38, 0.76, False)              # facing the counter (B1908)
+        cols.append((x, y, fl + 0.38, 0.38, 0.38, 0.76))
 
 
 shop_goods.THEMES["diner"] = _city_diner
@@ -1206,6 +1207,7 @@ def _city_vet(g, rows, hw, hd, fl, cols, H, WT, CEIL):
             g.put("medbox", c.x - 0.4, c.y, fl + 0.84, 0.3)
             m.cyl("t_iron", (c.x + 0.95, c.y - 0.2, fl), 0.03, 0.55, sides=8)          # stool
             m.cyl("g_leather", (c.x + 0.95, c.y - 0.2, fl + 0.55), 0.18, 0.06, sides=14)
+            seat_at(c.x + 0.95, c.y - 0.2, fl + 0.61, -1.0, 0.0, 0.36, 0.36, 0.61, False)                # B1908
             cols.append((c.x, c.y, fl + 0.45, 1.45, 0.75, 0.9))
 
 

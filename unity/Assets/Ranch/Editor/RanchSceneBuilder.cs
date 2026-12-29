@@ -469,7 +469,7 @@ namespace Ranch.EditorTools
         static void BuildBarnInside(Transform barn) { BuildBarnInside(barn, true); }
 
         /// <summary>For the world's farm barns, which reuse the ranch barn model: the same swinging stall
-        /// gates and one lamp, but no stall markers (only the ranch's own barn keeps your horses), and the tack room and
+        /// gates and one lamp, stalls for the farm's own horses (Backlog.FarmHorses, B1917; only the ranch's own barn keeps yours), and the tack room and
         /// food room fitted out like the ranch's (B1841).</summary>
         public static void BuildFarmBarnInside(Transform barn)
         {
@@ -484,16 +484,25 @@ namespace Ranch.EditorTools
             if (!File.Exists(path)) return;
             var data = JsonUtility.FromJson<BarnData>(File.ReadAllText(path));
             int n = 0;
-            foreach (var st in home ? data.stalls ?? new BarnStall[0] : new BarnStall[0])
+            foreach (var st in data.stalls ?? new BarnStall[0])
             {
                 var go = new GameObject("Stall " + (++n));
                 go.transform.SetParent(barn, false);
                 go.transform.localPosition = new Vector3(-st.x, st.z, -st.y);
                 // A stalled horse stands facing the aisle.
                 go.transform.localRotation = Quaternion.LookRotation(new Vector3(st.x > 0f ? 1f : -1f, 0f, 0f));
-                var stall = go.AddComponent<Ranch.RanchStall>();
-                stall.number = n;
-                stall.runs = st.x > 0f ? 1f : -1f;                  // the gate is at the end of the stall nearer the barn door
+                Backlog.FarmStall farm = null;
+                if (home)
+                {
+                    var stall = go.AddComponent<Ranch.RanchStall>();
+                    stall.number = n;
+                    stall.runs = st.x > 0f ? 1f : -1f;              // the gate is at the end of the stall nearer the barn door
+                }
+                else
+                {
+                    go.name = "Farm Stall " + n;                    // a neighbor's horse lives here, not one of yours (B1917)
+                    farm = go.AddComponent<Backlog.FarmStall>();
+                }
                 // The horse's name on a brass plate (B1759), on the fixed boards beside the gate, facing the aisle. The
                 // boards' aisle side is 2.16 m from the middle of the barn (build_env.py: DW less half their thickness).
                 if (File.Exists(Path.GetFullPath($"{Art}/Models/StallPlate.fbx")))
@@ -505,7 +514,9 @@ namespace Ranch.EditorTools
                     plate.transform.localRotation = Quaternion.LookRotation(new Vector3(side, 0f, 0f));
                     var board = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("StallPlate"), plate.transform);
                     board.transform.localPosition = Vector3.zero;
-                    plate.AddComponent<Ranch.RanchStallPlate>().number = n;
+                    var brass = plate.AddComponent<Ranch.RanchStallPlate>();
+                    brass.number = n;
+                    if (farm != null) farm.plate = brass;
                 }
             }
             // A hinged gate on each stall's post: shut until you (or a horse) come up to it, then it swings into the stall.

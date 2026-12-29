@@ -112,6 +112,7 @@ namespace Backlog
                 hoseLookAt = Time.time + 0.3f;
                 atTrough = trough != null && (trough.transform.position - foot).sqrMagnitude < 2.6f * 2.6f;
                 hoseStall = atTrough ? null : RanchStall.Near(foot, 2.4f);
+                if (hoseStall != null && !InReach(hoseStall, foot)) hoseStall = null;
             }
         }
 

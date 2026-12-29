@@ -27,12 +27,14 @@ LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the s
 RIDGE_ONLY = "--ridge-only" in argv
 RUINS_ONLY = "--ruins-only" in argv          # only the Castle Ruins' walls and tower (ruins_art.py, B1551)
 LODGING_ONLY = "--lodging-only" in argv      # only the stall at the places you can stay (B1412)
+TOWER_ONLY = "--clock-only" in argv          # only the clock tower with its stairs (B1912)
 LOOKOUT_ONLY = "--lookout-only" in argv      # only the lookout tower with its stairs (B1689)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))    # shop_goods.py sits next to this script
+import solid_furniture  # noqa: E402
 MODELS = os.path.join(ART, "Models", "Town")
 TEX = os.path.join(ART, "Textures", "Town")
 os.makedirs(MODELS, exist_ok=True)
@@ -922,7 +924,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     m.box(post, (0, -hd - 0.08, FLOOR + DOOR_H + 0.08), (DOOR_W + 0.3, 0.14, 0.16))
     for s_ in (-1, 1):
         m.box(post, (s_ * (DOOR_W / 2 + 0.07), -hd - 0.08, FLOOR + DOOR_H / 2), (0.14, 0.14, DOOR_H))
-    m.box("t_wood", (-DOOR_W / 2 - 0.02, -hd + WT + 0.66, FLOOR + 1.15), (0.07, 1.3, 2.3))
+    if not store or theme == "hotel":
+        solid("t_wood", (-DOOR_W / 2 - 0.02, -hd + WT + 0.66, FLOOR + 1.15), (0.07, 1.3, 2.3))
+    # a shop's doors are objects of their own that swing (WorldTown.ShutDoor.cs, B1910); one drawn here stood open, and you walked through it
     if not city:
         # boardwalk porch: plank deck (top at 0.09), four white posts and a shed roof under the sign
         pw, pd = w * 0.94, 1.6
@@ -1135,6 +1139,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             rows += city["aisles"](m, w, d, BK, cols, theme)    # B1090: shelf aisles in a city supermarket
         if dressed:
             # B511: what the shop really sells, from the shared goods library (one material, one atlas)
+            shop_goods.SEAT = seat_at
             LAST_GOODS = shop_goods.dress(GOODS, theme, rows, hw, hd, seed, cols, FLOOR, WT, CEIL).finish(name + "_Goods")
             if shop_goods.STOCK is not None:                    # B1508: the garden center's plants, with their own materials
                 LAST_STOCK, shop_goods.STOCK = shop_goods.STOCK.finish(name + "_Plants_Goods"), None
@@ -1188,6 +1193,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                     # counter scuffs from the middle (foot of the counter) to the edge (knee height)
                     me_.uv_layers.active.data[li].uv = (0.5 + 0.5 * (c_.z - FLOOR) / 0.5, 0.05 + 0.15 * (c_.x - kx0) / (kx1 - kx0)) \
                         if upright else ((c_.x + 1.05) / 2.1, (c_.y - y0) / (y1 - y0))
+    if shop:                                    # every stool, chest and table in here is solid (B1908)
+        solid_furniture.add(name, shop_parts(ob), cols, w, d, FLOOR, (0.0, hd - 1.55))
     if BK:
         # built centered on the room; slide it back so the front wall, door and porch stay where every shop has them
         for o in shop_parts(ob):
@@ -1291,38 +1298,189 @@ def stock_shop(m, theme, rows, hw, hd, seed, cols):
         T[k % len(T)](ctr + Vector((k * 0.5, 0, 0)))
 
 
+TOWER_LAMPS = ((2.7, -2.0, 2.6), (-2.7, 0.0, 8.6), (2.7, 0.0, 14.6))            # lanterns inside it, by the stairs
+TOWER_FL, TOWER_TOP, TOWER_FLIGHTS = 0.18, 20.25, 10          # the clock tower's ground floor, belfry floor and flights of stairs
+
+
+def tower_way():
+    """The way up the clock tower, for the build's climbing check: (x, y) of the foot and the head of every flight."""
+    c = ((2.1, -2.1), (2.1, 2.1), (-2.1, 2.1), (-2.1, -2.1))
+    return [c[k % 4] for k in range(TOWER_FLIGHTS + 1)]
+
+
 def clock_tower():
-    m = Mesh("ClockTower")
-    B, H = 6.0, 20.0
-    m.box("t_brick", (0, 0, H / 2 - 0.2), (B, B, H + 0.4))
-    m.box("c_concrete", (0, 0, 0.35), (B + 0.5, B + 0.5, 0.9))
+    """The brick clock tower. You walk in on foot (B1912; user, Dec 29, 2026: "Can't enter clocktower", "Go up stairs to top"):
+    a doorway with real doors (WorldTown.ShutDoor.cs hangs them), ten flights of timber stairs round the walls with an open
+    well in the middle, and an open belfry under the bell with a railing round it. Before, it was one solid block."""
+    m, n = Mesh("ClockTower"), Mesh("ClockTower_In")
+    B, H, TH = 6.0, 20.0, 0.3
+    FL, TOP = TOWER_FL, TOWER_TOP
+    R = B / 2 - TH                                             # inside half width
+    def wall(ax, sg, a0, a1, z0, z1):
+        """A piece of one wall between a0 and a1 along it, brick outside and in."""
+        if a1 - a0 < 0.005 or z1 - z0 < 0.005:
+            return
+        c, l = (a0 + a1) / 2, a1 - a0
+        for mesh, off in ((m, TH / 4), (n, 3 * TH / 4)):       # the outer half of the wall, and the inner half
+            q = sg * (B / 2 - off)
+            mesh.box("t_brick", (c, q, (z0 + z1) / 2) if ax == 'y' else (q, c, (z0 + z1) / 2), (l, TH / 2, z1 - z0) if ax == 'y' else (TH / 2, l, z1 - z0))
+    for ax in 'xy':
+        for sg in (-1, 1):
+            e = B / 2 if ax == 'y' else R                      # the front and back walls run through the corners
+            front = ax == 'y' and sg < 0
+            wall(ax, sg, -e, -0.75, -0.4, H)
+            wall(ax, sg, 0.75, e, -0.4, H)
+            holes = [(FL, FL + 2.46)] if front else []
+            for z in (4.9, 9.5, 13.0):
+                if front and z < 5:
+                    continue
+                holes.append((z - 0.85, z + 0.85))
+            z0 = -0.4
+            for a, b in holes:
+                wall(ax, sg, -0.75, 0.75, z0, a)
+                z0 = b
+                if b - a > 2:
+                    continue
+                for s in (-1, 1):                              # a slit window 1 m wide: brick beside it, a frame, clear panes
+                    wall(ax, sg, *sorted((s * 0.5, s * 0.75)), a, b)
+                q, zc = sg * (B / 2 - 0.1), (a + b) / 2
+                def bit(mat, along, z, wl, t, hh, mesh=m):
+                    mesh.box(mat, (along, q, z) if ax == 'y' else (q, along, z), (wl, t, hh) if ax == 'y' else (t, wl, hh))
+                bit("t_glass", 0, zc, 1.0, 0.03, b - a)
+                for s in (-1, 1):
+                    bit("t_trim", s * 0.465, zc, 0.07, 0.1, b - a)
+                    bit("t_trim", 0, zc + s * ((b - a) / 2 - 0.035), 0.86, 0.1, 0.07)
+                bit("t_trim", 0, zc, 0.04, 0.07, b - a - 0.14)
+                bit("t_trim", 0, zc + 0.02, 0.86, 0.06, 0.04)
+            wall(ax, sg, -0.75, 0.75, z0, H)
+    # the stone foot, with the doorway through it, and the threshold a step up from the square
+    P = B / 2 + 0.25
+    for sg in (-1, 1):
+        m.box("c_concrete", (sg * (B / 2 + 0.125), 0, 0.35), (0.25, 2 * P, 0.9))
+    m.box("c_concrete", (0, B / 2 + 0.125, 0.35), (B, 0.25, 0.9))
+    for sg in (-1, 1):
+        m.box("c_concrete", (sg * (B / 2 + 0.78) / 2, -B / 2 - 0.125, 0.35), (B / 2 - 0.78, 0.25, 0.9))
+    m.box("c_concrete", (0, -B / 2 - 0.05, FL / 2 - 0.12), (1.5, 0.9, FL + 0.24))
+    n.box("t_wood", (0, 0, FL - 0.1), (2 * R, 2 * R, 0.2))
     for z in (7.0, 16.8):
-        m.box("t_trim", (0, 0, z), (B + 0.35, B + 0.35, 0.35))
-    # door and slit windows on the front
-    m.box("t_wood", (0, -B / 2 - 0.04, 1.7), (1.6, 0.08, 2.8))
-    m.box("t_trim", (0, -B / 2 - 0.1, 3.2), (2.1, 0.2, 0.3))
-    for z in (9.5, 13.0):
-        for f in (-1, 1):
-            m.box("t_glass", (0, f * (B / 2 + 0.03), z), (1.0, 0.05, 1.7))
-            m.box("t_glass", (f * (B / 2 + 0.03), 0, z), (0.05, 1.0, 1.7))
+        for sg in (-1, 1):
+            m.box("t_trim", (0, sg * (B / 2 + 0.0875), z), (B + 0.35, 0.175, 0.35))
+            m.box("t_trim", (sg * (B / 2 + 0.0875), 0, z), (0.175, B, 0.35))
+    # the doorway's jambs, lintel and a lamp over it
+    for s in (-1, 1):
+        m.box("t_trim", (s * 0.84, -B / 2 - 0.05, FL + 1.23), (0.18, 0.1, 2.46))
+    m.box("t_trim", (0, -B / 2 - 0.1, FL + 2.61), (2.1, 0.2, 0.3))
     # clock faces
     for f in (-1, 1):
         m.cyl("t_clock", (0, f * (B / 2 + 0.06), 18.6), 1.25, 0.1, sides=32,
               rot=Matrix.Rotation(math.radians(90), 4, 'X'))
         m.cyl("t_clock", (f * (B / 2 + 0.06), 0, 18.6), 1.25, 0.1, sides=32,
               rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
-    # open belfry: corner piers, arches and a bell
+
+    # ---- the stairs: flight k runs along one wall from corner to corner, turning round the open well
+    IN, OUT, MID = 1.55, R, (1.55 + R) / 2
+    RISE = (TOP - FL) / TOWER_FLIGHTS
+    NT = 10                                                    # treads to a flight; the landing is the last step
+    dirs = (((1, 0), (0, 1)), ((0, 1), (-1, 0)), ((-1, 0), (0, -1)), ((0, -1), (1, 0)))      # (out to the wall, along)
+    def at(k, along, out, z):
+        (ox, oy), (ax, ay) = dirs[k % 4]
+        return (ox * out + ax * along, oy * out + ay * along, z)
+    def flat(k, mat, a0, a1, o0, o1, z0, z1):
+        p, q = at(k, a0, o0, z0), at(k, a1, o1, z1)
+        n.box(mat, tuple((u + v) / 2 for u, v in zip(p, q)), tuple(abs(u - v) for u, v in zip(p, q)))
+    run = 2 * IN / NT
+    for k in range(TOWER_FLIGHTS):
+        z0 = FL + k * RISE
+        for i in range(NT):
+            z = z0 + RISE * (i + 1) / (NT + 1)
+            a = -IN + run * i
+            flat(k, "t_wood", a - 0.03, a + run, IN + 0.04, OUT, z - 0.05, z)
+            flat(k, "t_wood_old", a, a + 0.025, IN + 0.06, OUT, z - RISE / (NT + 1), z - 0.05)
+        zs, ze = z0 + 0.02, z0 + RISE - 0.16
+        n.beam("t_timber", at(k, -IN - 0.02, IN + 0.02, zs), at(k, IN + 0.05, IN + 0.02, ze + 0.02), *((0.06, 0.26) if k % 2 == 0 else (0.26, 0.06)))
+        if k < TOWER_FLIGHTS - 1:                              # the corner landing, on two joists let into the walls
+            z = z0 + RISE
+            flat(k, "t_wood", IN - 0.02, OUT, IN, OUT, z - 0.06, z)
+            flat(k, "t_timber", IN + 0.02, IN + 0.14, IN, OUT, z - 0.24, z - 0.06)
+            flat(k, "t_timber", IN + 0.14, OUT, IN + 0.02, IN + 0.14, z - 0.24, z - 0.06)
+        # the rail on the well side: newel posts at both ends, balusters, a handrail and a middle rail
+        def rail_z(t):
+            return z0 + 0.1 + (t + IN) / (2 * IN) * RISE
+        for i in range(NT):
+            t = -IN + run * (i + 0.5)
+            c = at(k, t, IN + 0.02, rail_z(t) + 0.45)
+            n.box("t_timber", c, (0.045, 0.045, 0.9))
+        for h, w in ((0.95, 0.07), (0.48, 0.045)):
+            n.beam("t_wood", at(k, -IN, IN + 0.02, rail_z(-IN) + h), at(k, IN, IN + 0.02, rail_z(IN) + h), w)
+        c = at(k, IN + 0.02, IN + 0.02, z0 + RISE + 0.45)
+        n.box("t_timber", c, (0.1, 0.1, 1.5))
+    n.box("t_timber", at(0, -IN - 0.02, IN + 0.02, FL + 0.6), (0.1, 0.1, 1.2))
+
+    # ---- the belfry floor, open over the last flight and over the turn before it, for headroom
+    K = TOWER_FLIGHTS - 1                                      # the last flight runs along the back wall, from +x to -x
+    OPEN = 0.55                                                # and the flight before it is clear of the floor up from here (its y)
+    zt, zb = TOP, TOP - 0.2
+    def floor(x0, x1, y0, y1):
+        n.box("t_wood", ((x0 + x1) / 2, (y0 + y1) / 2, TOP - 0.03), (x1 - x0, y1 - y0, 0.06))
+        n.box("t_timber", ((x0 + x1) / 2, (y0 + y1) / 2, TOP - 0.13), (x1 - x0, y1 - y0, 0.14))
+    floor(-R, IN - 0.02, -R, IN - 0.02)                        # the middle and the front and left sides
+    floor(IN - 0.02, R, -R, OPEN)                              # the right side, up to the opening
+    floor(-R, -IN, IN - 0.02, R)                               # where the last flight lets you out
+    for sg in (-1, 1):                                         # the walls' stone cap
+        m.box("t_trim", (0, sg * (B / 2 - TH / 2), H + 0.1), (B, TH, 0.3))
+        m.box("t_trim", (sg * (B / 2 - TH / 2), 0, H + 0.1), (TH, 2 * R, 0.3))
+    # corner piers (hollow to the inside, so nobody's head meets one on the stairs), the ceiling, the spire
     for x in (-1, 1):
         for y in (-1, 1):
-            m.box("t_trim", (x * (B / 2 - 0.5), y * (B / 2 - 0.5), H + 1.9), (1.0, 1.0, 3.8))
-    m.box("t_trim", (0, 0, H + 0.1), (B, B, 0.3))
+            m.box("t_trim", (x * (B / 2 - 0.5), y * (B / 2 - TH / 2), H + 2.025), (1.0, TH, 3.55))
+            m.box("t_trim", (x * (B / 2 - TH / 2), y * (B / 2 - TH - 0.35), H + 2.025), (TH, 0.7, 3.55))
     m.box("t_trim", (0, 0, H + 4.05), (B + 0.3, B + 0.3, 0.5))
-    m.cyl("t_iron", (0, 0, H + 1.2), 0.6, 1.4, sides=16, r1=0.35)
-    m.box("t_wood", (0, 0, H + 2.8), (B - 1.0, 0.25, 0.25))
+    # railings: between the piers, and round the stairs' opening
+    def railing(p, q, z, h, mat="t_iron", gap=0.14):
+        L = math.hypot(q[0] - p[0], q[1] - p[1])
+        for i in range(max(1, round(L / gap)) + 1):
+            u = i / max(1, round(L / gap))
+            n.box(mat, (p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, z + h / 2), (0.022, 0.022, h))
+        for t, w in ((h, 0.06), (0.1, 0.035)):
+            n.box(mat, ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, z + t), (abs(p[0] - q[0]) + w, abs(p[1] - q[1]) + w, w * 0.7))
+    e = B / 2 - TH / 2
+    for sg in (-1, 1):
+        railing((-2.0, sg * e), (2.0, sg * e), TOP, 1.1)
+        railing((sg * e, -2.0), (sg * e, 2.0), TOP, 1.1)
+    i0 = IN - 0.07
+    railing((-IN, i0), (i0, i0), TOP, 1.0)
+    railing((i0, OPEN - 0.05), (i0, i0), TOP, 1.0)
+    railing((i0, OPEN - 0.05), (R, OPEN - 0.05), TOP, 1.0)
+    # the bell on its beam, over head height
+    m.box("t_wood", (0, 0, H + 3.62), (B - 0.62, 0.22, 0.24))
+    z = H + 2.38
+    for r0, r1, dz, h in ((0.62, 0.55, 0.0, 0.1), (0.55, 0.42, 0.1, 0.25), (0.42, 0.36, 0.35, 0.4), (0.36, 0.2, 0.75, 0.2)):
+        m.cyl("t_iron", (0, 0, z + dz), r0, h, sides=24, r1=r1)
+    m.cyl("t_iron", (0, 0, z + 0.95), 0.07, 0.22, sides=8)
+    m.cyl("t_iron", (0, 0, z - 0.09), 0.08, 0.12, sides=10)
+    # the clock's works in the well, under the belfry floor, and its two weights on their cables
+    n.box("t_wood_old", (0, 0, 19.3), (1.1, 0.8, 1.2))
+    for dy in (-1, 1):
+        for x, z, r in ((-0.2, 19.45, 0.26), (0.2, 19.2, 0.18), (0.08, 19.62, 0.1)):
+            rot = Matrix.Rotation(math.radians(90), 4, 'X')
+            n.cyl("w_gilt", (x, dy * 0.44 + 0.02, z), r, 0.04, sides=24, rot=rot)
+            n.cyl("t_iron", (x, dy * 0.47 + 0.03, z), 0.03, 0.06, sides=8, rot=rot)
+    for x, z in ((-0.35, 11.5), (0.35, 14.2)):
+        n.cyl("t_iron", (x, 0, z + 0.9), 0.012, 18.7 - z - 0.9, sides=6)
+        n.cyl("t_iron", (x, 0, z), 0.13, 0.9, sides=16)
+    # lanterns on the walls, at the corners where the lamps shine (WorldTown.RoomLamps)
+    for x, y, z in TOWER_LAMPS:
+        sx = 1 if x > 0 else -1
+        n.box("t_iron", (sx * (R - 0.06), y, z + 0.2), (0.12, 0.05, 0.05))
+        n.box("t_iron", (sx * (R - 0.14), y, z + 0.17), (0.2, 0.2, 0.03))
+        n.box("t_iron", (sx * (R - 0.14), y, z - 0.13), (0.18, 0.18, 0.03))
+        n.box("t_litglass_amber", (sx * (R - 0.14), y, z + 0.02), (0.13, 0.13, 0.27))
     # slate spire and finial
     m.cyl("t_roof_slate", (0, 0, H + 4.3), (B + 0.6) / math.sqrt(2), 4.6, sides=4, r1=0.05,
           rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
     m.cyl("t_iron", (0, 0, H + 8.7), 0.06, 1.6, sides=6)
+    # the inside of the walls is a mesh of its own, so the lamps in here light it and the street lamps don't
+    inside = n.finish()
     ob = m.finish()
     for p in ob.data.polygons:                  # clock dials: map the front disc faces to the whole texture
         pass
@@ -1345,7 +1503,7 @@ def clock_tower():
             if n.y > 0.9 or n.x < -0.9:
                 a = -a
             uvl[li].uv = (0.5 + a / 2.5, 0.5 + d.z / 2.5)
-    return ob
+    return [ob, inside]
 
 
 def fountain(statue_path):
@@ -6578,6 +6736,10 @@ def main():
             clear()
             export([fn()], name, smooth=False)
         return
+    if TOWER_ONLY:
+        clear()
+        export(clock_tower(), "ClockTower")
+        return
     if LOOKOUT_ONLY:                        # no textures or props needed
         bpy.ops.wm.read_factory_settings(use_empty=True)
         clear()
@@ -6777,7 +6939,8 @@ def main():
                 ("FarmSign", lambda: flat_sign("FarmSign", 2.3, 0.56, True))]
     for name, fn in builders:
         clear()
-        export([fn()], name)
+        ob = fn()
+        export(ob if isinstance(ob, list) else [ob], name)
     clear()
     export(windmill(), "Windmill")
     clear()

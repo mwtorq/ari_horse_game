@@ -65,6 +65,10 @@ namespace Backlog
 
         Vector3 Feet => player.transform.position;
 
+        /// <summary>Not through the barn's outer wall (B1907); the line runs over the stall fronts.</summary>
+        static bool InReach(RanchStall st, Vector3 feet) =>
+            RanchSight.Clear(feet, new Vector3(st.transform.position.x, feet.y, st.transform.position.z), 0f, 1.95f);
+
         // ------------------------------------------------------------------ screen
 
         static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);

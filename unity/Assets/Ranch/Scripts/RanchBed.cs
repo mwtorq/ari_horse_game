@@ -35,7 +35,8 @@ namespace Ranch
         void OnDestroy() { if (hooked) RanchPlayer.ExtraOver -= Over; }
 
         bool Near => player != null && !player.Riding && !sleeping &&
-                     (player.transform.position - transform.position).sqrMagnitude < reach * reach;
+                     (player.transform.position - transform.position).sqrMagnitude < reach * reach &&
+                     RanchSight.Clear(player.transform.position, new Vector3(transform.position.x, player.transform.position.y, transform.position.z), 0.6f);
 
         static Rect ButtonRect()
         {
