@@ -372,6 +372,7 @@ namespace Ranch
             if ((hit & CollisionFlags.Above) != 0) fallSpeed = Mathf.Min(fallSpeed, 0f);      // a ceiling or a beam
             SwimFree(wish, before, hit, dt);
             KeepOutOfHorses(before, dt);
+            KeepOffPets(before, dt);
             ArmRoom(before, dt);
             if (jumping && (Swimming || (body.isGrounded && Time.time - jumpedAt > 0.1f))) jumping = false;
             // Sliding along a fence should not leave stored speed pushing into it.
@@ -874,6 +875,16 @@ namespace Ranch
             floorSeen = true;
         }
 
+        /// <summary>True when what is at this point falls away by drop on both sides of it, reach out, in any direction.</summary>
+        internal static bool Narrow(Vector3 at, float reach, float drop, Transform own)
+        {
+            bool Lower(Vector3 way) =>
+                !Physics.Raycast(at + way * reach + Vector3.up * 0.3f, Vector3.down, out RaycastHit side, 0.3f + drop, ~0, QueryTriggerInteraction.Ignore)
+                || own != null && side.collider.transform.IsChildOf(own);
+            for (int i = 0; i < 4; i++) if (Lower(PerchRing[i]) && Lower(PerchRing[i + 4])) return true;
+            return false;
+        }
+
         void KeepOffPerches()
         {
             if (Time.time < perchAt || body == null || !body.enabled || !body.isGrounded) return;
@@ -886,6 +897,27 @@ namespace Ranch
                 return;
             }
             float top = under.point.y;
+            // A fence board, a rail or the rim of a pot: too narrow to stand on, however long it is. You step down off it on
+            // the side you face (user, Dec 28, 2026: "Person floating on dressage fence", "Able to float on flowerpot"; B1880, B1897).
+            if (Narrow(under.point, 0.35f, 0.2f, null))
+            {
+                Vector3 ahead = transform.forward;
+                ahead.y = 0f;
+                ahead.Normalize();
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector3 way = i == 0 ? ahead : i == 1 ? -ahead : i == 2 ? transform.right : -transform.right;
+                    Vector3 at = under.point + way * (body.radius + 0.25f);
+                    if (!Physics.Raycast(at + Vector3.up * 0.6f, Vector3.down, out RaycastHit g, 3f, ~0, QueryTriggerInteraction.Ignore) || g.point.y > top - 0.15f) continue;
+                    Vector3 stand = g.point + Vector3.up * 0.05f;
+                    if (Physics.CheckCapsule(stand + Vector3.up * (body.radius + 0.05f), stand + Vector3.up * (body.height - body.radius), body.radius * 0.9f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    body.enabled = false;
+                    transform.position = stand;
+                    body.enabled = true;
+                    fallSpeed = -2f;
+                    return;
+                }
+            }
             bool perch = true;
             for (int i = 0; i < PerchRing.Length && perch; i++)
             {

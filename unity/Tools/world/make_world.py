@@ -2052,7 +2052,7 @@ for dx_, side in ((-41.0, 1), (-19.5 - 3.0, -1), (39.0, -1), (62.0, 1), (-63.0, 
 for px_, pz_, pr_ in ((-49.0, -1.2, 20.0), (34.0, 1.0, -70.0), (58.0, -0.6, 140.0), (0.8, -45.0, 80.0), (-0.5, 51.0, 10.0)):
     put("AsphaltPatch", C[0] + px_, C[1] + pz_, r=pr_, col=0, y=road_y + 0.003)
 for lx, side in ((-30.9, 1), (19.1, 1), (-19.1, -1), (30.9, -1)):  # clear of the wider shop porches (B603)
-    put("Barrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
+    put("OakBarrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
 # Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
 KEEPERS = {"Frank": "Townsfolk_Frank", "Rosa": "Townsfolk_Rosa", "Juan": "Townsfolk_Juan", "Mary": "Townsfolk_Mary",
            "Gary": "Townsfolk_Gary", "Ray": "Townsfolk_Ray", "Mark": "Townsfolk_Mark"}
@@ -2431,8 +2431,9 @@ Dc = P["dressage"]
 for (a, b) in [((-10, -30), (-10, 30)), ((-10, 30), (10, 30)), ((10, 30), (10, -30)), ((10, -30), (-10, -30))]:
     pa, pb = (Dc[0] + a[0], Dc[1] + a[1]), (Dc[0] + b[0], Dc[1] + b[1])
     fence_line(pa, pb, model="ArenaBoard", seglen=2.0, gap=(8.6, 11.4) if a == (10, -30) else None)
+# each letter stands square to its rail, facing into the arena (B1879)
 for L_, (lx, lz) in zip("AKEHCMBF", [(0, -31.5), (-11.5, -24), (-11.5, 0), (-11.5, 24), (0, 31.5), (11.5, 24), (11.5, 0), (11.5, -24)]):
-    put("ArenaLetter", Dc[0] + lx, Dc[1] + lz, r=yaw_to(-lx, -lz), col=1, cell=cell("#" + L_))
+    put("ArenaLetter", Dc[0] + lx, Dc[1] + lz, r=yaw_to(-lx, -lz if lx == 0 else 0), col=1, cell=cell("#" + L_))
 put("JudgeBox", Dc[0], Dc[1] + 36, r=180, col=1)
 Jc = P["jump"]
 jc = [(-20, -35), (20, -35), (20, 35), (-20, 35)]

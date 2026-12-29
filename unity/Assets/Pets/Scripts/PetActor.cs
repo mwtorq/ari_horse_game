@@ -144,6 +144,22 @@ namespace Pets
             float along = Mathf.Clamp(Vector3.Dot(d, ahead.normalized), -half, half);
             return (d - ahead.normalized * along).sqrMagnitude < thick * thick;
         }
+
+        /// <summary>The way out of its body for something this thick standing at this spot, seen from above; zero when clear.
+        /// You go round your dogs and cats, never over them (B1903).</summary>
+        public Vector3 WayOut(Vector3 spot, float thick)
+        {
+            Vector3 d = spot - transform.position, ahead = transform.forward;
+            if (Mathf.Abs(d.y) > 0.6f) return Vector3.zero;                 // up on a bed, or in the saddle pouch
+            d.y = ahead.y = 0f;
+            ahead.Normalize();
+            float half = Length * 0.5f, room = half * 0.35f + thick;
+            Vector3 off = d - ahead * Mathf.Clamp(Vector3.Dot(d, ahead), -half, half);
+            float far = off.magnitude;
+            if (far >= room) return Vector3.zero;
+            return (far > 0.01f ? off / far : new Vector3(ahead.z, 0f, -ahead.x)) * (room - far);
+        }
+
         void OnDestroy() { PetMaker.Gone(); }
 
         /// <summary>Walks these points in order, then calls back. A pet that is lying down gets up first.</summary>

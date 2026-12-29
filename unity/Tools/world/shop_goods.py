@@ -19,33 +19,34 @@ CELL = A // G                         # px per cell
 MAT = "pg_goods"
 STATS = {}
 BRIDLE_BUST = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bridle_bust.json")))
-# Triangle budget (iPad 9th gen, 3 GB, B233): Poly Haven goods get this share of their listed budget, turned shapes
-# drawn here this share of their sides, so a shop's goods stay near 20-30k triangles.
-TRI_SCALE, SIDE_SCALE = 0.2, 0.42
+# Triangle budget (iPad 9th gen, 3 GB, B233): turned shapes drawn here get this share of their sides. The scanned goods get
+# the budget listed here in full: at a fifth of their old one they came out as torn scraps nobody could name (B1899: a bucket was a ring of
+# splinters, a fuel can a heap of black shreds), and only the shops near you are loaded.
+SIDE_SCALE = 0.42
 
 # key: (Poly Haven id, triangle budget, metal, smoothness)
 ASSETS = {
-    "apple": ("food_apple_01", 90, 0, 0.5), "lemon": ("lemon", 70, 0, 0.5), "lime": ("food_lime_01", 60, 0, 0.5),
-    "pear": ("food_pears_asian_01", 110, 0, 0.45), "bananas": ("bananas", 320, 0, 0.35), "yam": ("sweet_potato", 60, 0, 0.2),
-    "croissant": ("croissant", 120, 0, 0.35), "buns": ("hamburger_buns", 320, 0, 0.3), "cake": ("carrot_cake", 420, 0, 0.3),
-    "cheese": ("CheeseBox_01", 100, 0, 0.2), "cans": ("russian_food_cans_01", 120, 0.6, 0.5), "cartons": ("long_life_food", 300, 0, 0.3),
-    "gallon": ("plastic_bottle_gallon", 240, 0, 0.55), "jug": ("jug_01", 260, 0, 0.6), "plate": ("carved_wooden_plate", 90, 0, 0.3),
-    "bowl": ("wooden_bowl_02", 120, 0, 0.3), "bowl_big": ("wooden_bowl_01", 200, 0, 0.3), "enamel": ("pot_enamel_01", 300, 0, 0.55),
-    "crock": ("ceramic_pot", 300, 0, 0.45), "basket": ("wicker_basket_02", 380, 0, 0.15), "bucket": ("wooden_bucket_02", 300, 0, 0.2),
-    "crate": ("wooden_crate_02", 200, 0, 0.15), "tray": ("seeding_tray_01", 250, 0, 0.3), "clay_pot": ("planter_pot_clay", 150, 0, 0.2),
-    "plant": ("potted_plant_04", 520, 0, 0.3), "compost": ("compost_bag_02", 300, 0, 0.35), "can_water": ("watering_can_metal_01", 400, 0.8, 0.45),
-    "gloves": ("garden_gloves_01", 240, 0, 0.15), "spade": ("rusted_spade_01", 300, 0.5, 0.35), "sprinkler": ("garden_sprinkler_01", 300, 0.3, 0.5),
-    "planter": ("planter_box_01", 400, 0, 0.2), "jerry": ("plastic_jerrycan", 300, 0, 0.45), "jerry_metal": ("metal_jerrycan_green", 300, 0.6, 0.45),
-    "cleaner": ("leather_cleaner_can", 120, 0.7, 0.5), "toolbox": ("metal_toolbox", 400, 0.7, 0.45), "hatchet": ("hatchet", 150, 0.5, 0.4),
-    "saw": ("handsaw_wood", 150, 0.6, 0.45), "hammer": ("cross_pein_hammer", 120, 0.5, 0.4), "sledge": ("sledgehammer_01", 150, 0.5, 0.35),
-    "crowbar": ("crowbar_01", 100, 0.8, 0.4), "oil_tin": ("oil_tin", 150, 0.7, 0.45), "oil_can": ("small_oil_can_01", 260, 0.8, 0.5),
-    "tape": ("measuring_tape_01", 120, 0.2, 0.5), "mallet": ("wooden_hammer_01", 120, 0, 0.25), "lamp": ("vintage_oil_lamp", 420, 0.7, 0.6),
-    "bucket_hat": ("fishermans_hat", 300, 0, 0.1), "boots_rubber": ("rubber_boots", 640, 0, 0.45), "horse_bust": ("horse_head", 800, 0, 0.45),
-    "statue": ("horse_statue_01", 800, 0.9, 0.6), "frame": ("fancy_picture_frame_01", 60, 0.4, 0.5), "photo": ("standing_picture_frame_01", 80, 0.2, 0.5),
-    "clock": ("wall_clock", 200, 0.2, 0.5), "binder": ("binder_notebook", 200, 0, 0.3), "medbox": ("medical_box", 200, 0, 0.45),
-    "medtape": ("medical_tape", 60, 0, 0.3), "bleach": ("bleach_bottle", 200, 0, 0.5), "spray": ("multi_cleaner_bottle", 250, 0, 0.55),
-    "watch": ("pocket_watch", 120, 0.9, 0.75), "brass_a": ("brass_vase_03", 200, 0.9, 0.65), "brass_b": ("brass_vase_04", 200, 0.9, 0.65),
-    "vase": ("ceramic_vase_01", 300, 0, 0.7), "vase_old": ("antique_ceramic_vase_01", 300, 0, 0.65),
+    "apple": ("food_apple_01", 56, 0, 0.5), "lemon": ("lemon", 44, 0, 0.5), "lime": ("food_lime_01", 40, 0, 0.5),
+    "pear": ("food_pears_asian_01", 120, 0, 0.45), "bananas": ("bananas", 240, 0, 0.35), "yam": ("sweet_potato", 40, 0, 0.2),
+    "croissant": ("croissant", 56, 0, 0.35), "buns": ("hamburger_buns", 150, 0, 0.3), "cake": ("carrot_cake", 200, 0, 0.3),
+    "cheese": ("CheeseBox_01", 100, 0, 0.2), "cans": ("russian_food_cans_01", 110, 0.6, 0.5), "cartons": ("long_life_food", 170, 0, 0.3),
+    "gallon": ("plastic_bottle_gallon", 120, 0, 0.55), "jug": ("jug_01", 170, 0, 0.6), "plate": ("carved_wooden_plate", 60, 0, 0.3),
+    "bowl": ("wooden_bowl_02", 110, 0, 0.3), "bowl_big": ("wooden_bowl_01", 110, 0, 0.3), "enamel": ("pot_enamel_01", 230, 0, 0.55),
+    "crock": ("ceramic_pot", 160, 0, 0.45), "basket": ("wicker_basket_02", 220, 0, 0.15), "bucket": ("wooden_bucket_02", 560, 0, 0.2),
+    "crate": ("wooden_crate_02", 130, 0, 0.15), "tray": ("seeding_tray_01", 250, 0, 0.3), "clay_pot": ("planter_pot_clay", 100, 0, 0.2),
+    "plant": ("potted_plant_04", 300, 0, 0.3), "compost": ("compost_bag_02", 150, 0, 0.35), "can_water": ("watering_can_metal_01", 230, 0.8, 0.45),
+    "gloves": ("garden_gloves_01", 170, 0, 0.15), "spade": ("rusted_spade_01", 130, 0.5, 0.35), "sprinkler": ("garden_sprinkler_01", 260, 0.3, 0.5),
+    "planter": ("planter_box_01", 400, 0, 0.2), "jerry": ("plastic_jerrycan", 180, 0, 0.45), "jerry_metal": ("metal_jerrycan_green", 300, 0.6, 0.45),
+    "cleaner": ("leather_cleaner_can", 60, 0.7, 0.5), "toolbox": ("metal_toolbox", 400, 0.7, 0.45), "hatchet": ("hatchet", 110, 0.5, 0.4),
+    "saw": ("handsaw_wood", 80, 0.6, 0.45), "hammer": ("cross_pein_hammer", 64, 0.5, 0.4), "sledge": ("sledgehammer_01", 80, 0.5, 0.35),
+    "crowbar": ("crowbar_01", 60, 0.8, 0.4), "oil_tin": ("oil_tin", 70, 0.7, 0.45), "oil_can": ("small_oil_can_01", 170, 0.8, 0.5),
+    "tape": ("measuring_tape_01", 110, 0.2, 0.5), "mallet": ("wooden_hammer_01", 64, 0, 0.25), "lamp": ("vintage_oil_lamp", 300, 0.7, 0.6),
+    "bucket_hat": ("fishermans_hat", 300, 0, 0.1), "boots_rubber": ("rubber_boots", 640, 0, 0.45), "horse_bust": ("horse_head", 380, 0, 0.45),
+    "statue": ("horse_statue_01", 420, 0.9, 0.6), "frame": ("fancy_picture_frame_01", 60, 0.4, 0.5), "photo": ("standing_picture_frame_01", 44, 0.2, 0.5),
+    "clock": ("wall_clock", 100, 0.2, 0.5), "binder": ("binder_notebook", 420, 0, 0.3), "medbox": ("medical_box", 200, 0, 0.45),
+    "medtape": ("medical_tape", 48, 0, 0.3), "bleach": ("bleach_bottle", 100, 0, 0.5), "spray": ("multi_cleaner_bottle", 110, 0, 0.55),
+    "watch": ("pocket_watch", 120, 0.9, 0.75), "brass_a": ("brass_vase_03", 110, 0.9, 0.65), "brass_b": ("brass_vase_04", 110, 0.9, 0.65),
+    "vase": ("ceramic_vase_01", 150, 0, 0.7), "vase_old": ("antique_ceramic_vase_01", 150, 0, 0.65),
 }
 
 
@@ -620,7 +621,8 @@ class Library:
         # The scanned rubber boots and fisherman's hat fell apart when cut down to a shop's triangles: flat torn sheets, and a hat
         # like a heap of gray paper on Ray's porch (B1832). They are drawn here instead; their atlas cells stay, so the atlas is the same.
         for key, draw in (("boots_rubber", lambda g: g.riding_boots(0.0, 0.0, 0.0, 0.0, "leather")),
-                          ("bucket_hat", lambda g: g.bucket_hat(0.0, 0.0, 0.0, 0.0, "canvas_tan"))):
+                          ("bucket_hat", lambda g: g.bucket_hat(0.0, 0.0, 0.0, 0.0, "canvas_tan")),
+                          ("binder", lambda g: g.ledgers(0.0, 0.0, 0.0))):       # B1899: loose sheets, no telling what they were
             g = Goods(self, 0)
             draw(g)
             self._keep(key, g.finish("PG_" + key + "_drawn"))
@@ -680,10 +682,15 @@ class Library:
         n = sum(len(p.vertices) - 2 for p in me.polygons)
         if me.shape_keys:
             ob.shape_key_clear()                  # some scans ship a basis shape key, which blocks the decimate
-        tris = max(24, int(tris * TRI_SCALE))
         def tri_count(m_):
             return sum(len(p.vertices) - 2 for p in m_.polygons)
         if n > tris:
+            # glTF splits vertices at UV seams: weld them first, or the decimate pulls the pieces apart into shreds (B1899)
+            bm = bmesh.new()
+            bm.from_mesh(me)
+            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+            bm.to_mesh(me)
+            bm.free()
             keep = me.copy()
             d = ob.modifiers.new("dec", 'DECIMATE')
             d.ratio = tris / n
@@ -990,6 +997,68 @@ class Goods:
         self.box(Vector((x, y, z + 0.25)), (0.75, 0.05, 0.05), rz, "rack_wood")
         self.saddle(x, y, z + 0.9, rz)
 
+    def barrow(self, x, y, z, rz):
+        """A new red wheelbarrow, side on to the street: wheel toward +x, wood handles back, two iron legs (B1899)."""
+        c, R = Vector((x, y, z)), Matrix.Rotation(rz, 3, 'Z')
+        P = lambda a, b, h: c + R @ Vector((a, b, h))
+        def tray(grow, lift):                      # floor, then rim: longer and wider at the top, the front sloping out over the wheel
+            return ([P(a, b, 0.34 + lift) for a, b in ((-0.24, -0.17), (0.20, -0.17), (0.20, 0.17), (-0.24, 0.17))],
+                    [P(a, b, 0.62) for a, b in ((-0.36 - grow, -0.29 - grow), (0.44 + grow, -0.27 - grow), (0.44 + grow, 0.27 + grow), (-0.36 - grow, 0.29 + grow))])
+        for (lo, hi), out in ((tray(0.0, 0.0), True), (tray(-0.018, 0.014), False)):
+            F, T = [self.bm.verts.new(p) for p in lo], [self.bm.verts.new(p) for p in hi]
+            quads = [F[::-1]] + [[F[i], F[(i + 1) % 4], T[(i + 1) % 4], T[i]] for i in range(4)]
+            for q in quads:
+                self._face(q if out else q[::-1], "paint_red", [(0.1, 0.1), (0.9, 0.1), (0.9, 0.9), (0.1, 0.9)])
+        rim = tray(0.0, 0.0)[1]
+        self.tube(rim + rim[:1], 0.014, "paint_red", sides=5)
+        for s_ in (-1, 1):
+            self.tube([P(0.62, s_ * 0.06, 0.2), P(0.2, s_ * 0.16, 0.315), P(-0.86, s_ * 0.27, 0.56)], 0.019, "rack_wood", sides=6)
+            self.tube([P(-0.70, s_ * 0.256, 0.523), P(-0.87, s_ * 0.271, 0.563)], 0.025, "felt_black", sides=6)
+            self.tube([P(-0.10, s_ * 0.2, 0.36), P(-0.20, s_ * 0.23, 0.014), P(-0.32, s_ * 0.23, 0.014), P(-0.36, s_ * 0.22, 0.42)], 0.012, "iron", sides=5)
+        n = 14                                     # the tire, its steel rim and four spokes
+        ring = [P(0.62 + 0.165 * math.cos(2 * math.pi * k / n), 0.0, 0.205 + 0.165 * math.sin(2 * math.pi * k / n)) for k in range(n + 1)]
+        self.tube(ring, 0.04, "felt_black", sides=7)
+        hub = P(0.62, 0.0, 0.205)
+        for k in range(4):
+            a = math.pi * k / 4
+            d = R @ Vector((math.cos(a), 0, 0)) * 0.13 + Vector((0, 0, math.sin(a) * 0.13))
+            self.tube([hub - d, hub + d], 0.009, "steel", sides=4)
+        self.tube([P(0.62, -0.07, 0.205), P(0.62, 0.07, 0.205)], 0.016, "steel", sides=6)
+
+    def tool_bin(self, x, y, z):
+        """A slatted wood bin of long-handled tools standing against the wall: a pitchfork, a rake, a shovel, a broom, heads up
+        where the street can see them (B1899)."""
+        W, D = 0.86, 0.32
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                self.box((x + sx * (W / 2 - 0.02), y + sy * (D / 2 - 0.02), z + 0.29), (0.045, 0.045, 0.58), 0.0, "rack_wood")
+        for h in (0.12, 0.30, 0.50):
+            for sy in (-1, 1):
+                self.box((x, y + sy * D / 2, z + h), (W + 0.02, 0.018, 0.1), 0.0, "rack_wood")
+            for sx in (-1, 1):
+                self.box((x + sx * W / 2, y, z + h), (0.018, D, 0.1), 0.0, "rack_wood")
+        self.box((x, y, z + 0.05), (W, D, 0.02), 0.0, "rack_wood")
+        def handle(k, top):
+            q0, q1 = Vector((x + k, y - 0.03, z + 0.06)), Vector((x + k * 1.12, y + 0.07, z + top))
+            self.tube([q0, q1], 0.016, "brush_wood", sides=6)
+            return q1
+        q = handle(-0.31, 1.18)                                                    # pitchfork: four curved tines
+        self.tube([q + Vector((-0.09, 0, 0.05)), q, q + Vector((0.09, 0, 0.05))], 0.009, "iron", sides=5)
+        for t in (-0.09, -0.03, 0.03, 0.09):
+            self.tube([q + Vector((t, 0, 0.045)), q + Vector((t, -0.03, 0.17)), q + Vector((t * 0.95, 0.0, 0.33))], 0.006, "steel", sides=4)
+        q = handle(-0.10, 1.38)                                                    # garden rake: a bar of short teeth
+        self.box(q + Vector((0, 0, 0.0)), (0.36, 0.022, 0.03), 0.0, "paint_red")
+        for k in range(9):
+            t = -0.16 + 0.04 * k
+            self.tube([q + Vector((t, 0, 0)), q + Vector((t, -0.075, -0.01))], 0.005, "steel", sides=4)
+        q = handle(0.12, 1.14)                                                     # shovel: a rounded steel blade
+        blade = [(-0.1, 0.0), (0.1, 0.0), (0.108, 0.16), (0.075, 0.25), (0.0, 0.3), (-0.075, 0.25), (-0.108, 0.16)]
+        self.slab(blade, 0.012, q, 0.0, "steel", lean=-0.06)
+        self.tube([q + Vector((0, -0.004, -0.12)), q + Vector((0, -0.01, 0.1))], 0.021, "steel", sides=6)
+        q = handle(0.31, 1.2)                                                      # push broom: a wood head, stiff bristles
+        self.box(q + Vector((0, 0, 0.02)), (0.3, 0.07, 0.05), 0.0, "paint_red")
+        self.box(q + Vector((0, 0, 0.09)), (0.29, 0.06, 0.1), 0.0, "bristle")
+
     def bridle(self, x, y, z, face, leather="leather"):
         """A horse's head on a wall board wearing a bridle, its reins laid up over the neck (build_bridle_bust.py). The
         bare bridles that hung here before, a narrow headstall over a long loop of reins, read as rude (B1727)."""
@@ -1129,6 +1198,16 @@ class Goods:
             self.rings([loop(0.012, -0.204, 0.052, 0.042, grow=0.004), loop(0.024, -0.204, 0.052, 0.042, grow=0.004)], sole)
             self.rings([loop(0.0, -0.022, 0.050, 0.033), loop(0.014, -0.028, 0.054, 0.038)], sole)
             self.rings([loop(0.0, -0.198, -0.070, 0.036), loop(0.014, -0.202, -0.050, 0.042)], sole)
+
+    def ledgers(self, x, y, z):
+        """Two shop ledgers lying one on the other: cloth covers, a leather spine, cream pages between (B1899)."""
+        for k, (w, d, rz, cover) in enumerate(((0.34, 0.25, 0.06, "wool_navy"), (0.31, 0.23, -0.16, "wool_red"))):
+            R, b = Matrix.Rotation(rz, 3, 'Z'), Vector((x, y, z + k * 0.05))
+            for h in (0.003, 0.045):
+                self.box(b + Vector((0, 0, h)), (w, d, 0.006), rz, cover)
+            self.box(b + Vector((0, 0, 0.024)), (w - 0.02, d - 0.02, 0.036), rz, "felt_white")
+            self.box(b + R @ Vector((0, d / 2 - 0.002, 0.024)), (w + 0.004, 0.014, 0.049), rz, "leather")
+            self.box(b + R @ Vector((0, 0, 0.049)), (w * 0.4, d * 0.3, 0.002), rz, "felt_white")
 
     def bucket_hat(self, x, y, z, rz, cell):
         """A soft cloth hat set down on its brim (B1832)."""
@@ -1415,6 +1494,9 @@ def fill_rows(g, rows, picks, hmax_of, skip_mid=True):
             t += max(0.12, w) + g.rnd.uniform(0.02, 0.07)
 
 
+STAND_TOOLS = ("hammer", "hatchet", "crowbar", "mallet")
+
+
 def ph(key, count=1, gap=0.01, s=1.0, maxh=None):
     """A Poly Haven good, `count` of them in a row along the shelf."""
     def f(g, p, rz, n, hmax, u):
@@ -1426,9 +1508,15 @@ def ph(key, count=1, gap=0.01, s=1.0, maxh=None):
         if h > hmax:
             return 0
         tot = 0
+        held = key in STAND_TOOLS                 # a hammer does not stand on its handle by itself: a slotted wood block holds it
+        if held:
+            w = max(w, 0.09)
+            L_ = count * (w + gap) - gap
+            q = p + u * (L_ / 2)
+            g.box((q.x, q.y, q.z + 0.03), (L_ + 0.03, 0.12, 0.06), math.atan2(u.y, u.x), "rack_wood")
         for k in range(count):
             q = p + u * (tot + w / 2)
-            g.put(key, q.x, q.y, q.z, rz + rot + g.rnd.uniform(-0.15, 0.15), s)
+            g.put(key, q.x, q.y, q.z + (0.012 if held else 0.0), rz + rot + g.rnd.uniform(-0.15, 0.15), s)
             tot += w + gap
         return tot
     return f
@@ -1849,7 +1937,7 @@ def dress(lib, theme_name, rows, hw, hd, seed, cols, FLOOR, WT, CEIL):
         raise SystemExit("SIGN HIDDEN: %s goods stand up to %.2f m in front of the trade board (B1829)" % (theme_name, max(c.z for c in tall) - fl))
     # the trade board over the back shelves, facing the door (clear of the shelf tops and the ceiling beams)
     g.trade_board(theme_name, 0.0, hd - WT, fl + 2.45, 1.9, 0.3, -math.pi / 2)
-    extras(g, theme_name, hw, hd, fl, WT)
+    extras(g, theme_name, hw, hd, fl, WT, cols)
     print("GOODS shop", theme_name, "tris", g.tris(), "placed", sorted(STATS.items(), key=lambda kv: -kv[1])[:6])
     STATS.clear()
     return g
@@ -1858,7 +1946,7 @@ def dress(lib, theme_name, rows, hw, hd, seed, cols, FLOOR, WT, CEIL):
 PORCH = {   # goods out on the boardwalk in front of the shop, clear of the doorway (left end, right end)
     "feed": (["sacks"], ["bale", "bucket"]),
     "treats": (["apples"], ["sacks", "bucket"]), "tack": (["saddle"], ["bucket", "crate"]),
-    "clothing": (["boots_rubber", "bucket_hat"], ["crate"]), "equipment": (["jerry_metal", "jerry"], ["crate", "bucket"]),
+    "clothing": (["boots_rubber", "bucket_hat"], ["crate"]), "equipment": (["barrow", "jerry"], ["tools", "bucket"]),
     "farrier": (["bucket", "crate"], ["bale"]), "general": (["sacks"], ["crate", "apples"]),
     "sales": (["bale"], ["bucket", "crate"]), "breeding": (["bale"], ["bucket"]), "vet": (["bucket"], ["crate"]),
     "bakery": (["crate"], ["plant"]), "cafe": (["plant"], ["plant"]), "diner": (["crate"], ["plant"]),
@@ -1902,7 +1990,7 @@ def window_displays(g, theme, hw, hd, fl, WT):
             x += wd + 0.12
 
 
-def extras(g, theme, hw, hd, fl, WT):
+def extras(g, theme, hw, hd, fl, WT, cols=None):
     """What every real shop has besides its stock (B511 second pass): a door mat, framed pictures on
     the side walls above the shelves, a chalkboard price list on the counter front, a bell (and a scale where goods
     are weighed) on the counter, and goods out on the front porch."""
@@ -2036,10 +2124,20 @@ def extras(g, theme, hw, hd, fl, WT):
             elif key == "saddle":
                 g.saddle_stand(x, py, pz, 0.0)
                 w = 0.9
+            elif key == "barrow":
+                g.barrow(x - 0.1 * side, py, pz, 0.0 if side > 0 else math.pi)
+                w = 1.25
+            elif key == "tools":
+                g.tool_bin(x, py + 0.2, pz)
+                w = 0.95
             else:
                 dm = g.dim(key)
                 g.put(key, x, py, pz, g.rnd.uniform(-0.4, 0.4))
                 w = max(dm.x, dm.y) + 0.15
+            if cols is not None:                       # solid: nobody, and no dog, stands in them (B1899)
+                solid_w, solid_d, solid_h = {"sacks": (0.95, 0.5, 0.4), "bale": (0.95, 0.5, 0.45), "apples": (0.6, 0.6, 0.4), "saddle": (0.85, 0.5, 1.2),
+                                             "barrow": (1.45, 0.62, 0.64), "tools": (0.9, 0.36, 1.3)}.get(key) or (w - 0.15, w - 0.15, g.dim(key).z)
+                cols.append((x - (0.1 * side if key == "barrow" else 0.0), py + (0.2 if key == "tools" else 0.0), pz + solid_h / 2, solid_w, solid_d, solid_h))
             x -= side * w
 
 

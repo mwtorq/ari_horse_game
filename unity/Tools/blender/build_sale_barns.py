@@ -210,7 +210,7 @@ def barn(name, bays, D, walk, eave_f, eave_b, ridge_z, wall, trim, roof, base, b
         out = 0.01 if i == len(lines) - 1 else -0.01 if i == 0 else 0.0
         parts.append(block((0.18, 0.18, roof_z(yf)), (px + out, yf, roof_z(yf) / 2), trim, uv=0.5, grain='z'))
         parts.append(block((0.16, 0.16, roof_z(-D / 2 + 0.1)), (px, -D / 2 + 0.1, roof_z(-D / 2 + 0.1) / 2), trim, uv=0.5, grain='z'))  # walk post
-        cols.append((px, -D / 2 + 0.1, 1.2, 0.16, 0.16, 2.4))
+        cols.append((px, -D / 2 + 0.1, 1.5, 0.16, 0.16, 3.0))
         if 0 < i < len(lines) - 1:
             office_side = bays[i - 1][0] == 'office' or bays[i][0] == 'office'
             h = roof_z((yf + yb) / 2) if office_side else 1.55
@@ -433,9 +433,10 @@ spec("barn_roof_clay", tt + "town_roof_clay_diff.jpg", tt + "town_roof_clay_nor.
 spec("barn_sign_rosa", "Economy/Art/Textures/barn_sign_rosa_diff.jpg", "", (1, 1, 1), 0.1)
 spec("barn_sign_juan", "Economy/Art/Textures/barn_sign_juan_diff.jpg", "", (1, 1, 1), 0.1)
 
-rosa, rosa_info = barn("SaleBarnRosa", [("stall", 3.2)] * 5, 7.6, 2.3, 2.55, 2.75, 4.5,
+# The roof over the walk clears a rider: at 2.55 m the head and shoulders came out of the top (user, Dec 28, 2026, B1883).
+rosa, rosa_info = barn("SaleBarnRosa", [("stall", 3.2)] * 5, 7.6, 2.3, 3.2, 3.4, 5.15,
                        "barn_white", "barn_trim", "barn_roof_green", "barn_base_concrete", 0.3, "barn_sign_rosa", rosa_extras)
-juan, juan_info = barn("StudBarnJuan", [("stall", 3.9), ("office", 4.2), ("stall", 3.9)], 7.6, 2.3, 2.6, 2.6, 4.9,
+juan, juan_info = barn("StudBarnJuan", [("stall", 3.9), ("office", 4.2), ("stall", 3.9)], 7.6, 2.3, 3.2, 3.2, 5.5,
                        "barn_timber", "barn_trim", "barn_roof_clay", "barn_stone", 0.95, "barn_sign_juan", juan_extras)
 
 

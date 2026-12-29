@@ -162,7 +162,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 
 - You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
 - If you are still up at midnight, the day ends and you wake at home.
-- The calendar runs through spring, summer, fall and winter, one game month (28 game days) each, and the land changes color with them.
+- The calendar runs through spring, summer, fall and winter, 12 game days each, and the land changes color with them.
 
 **The ranch, from rundown to restored**
 - The farm starts in the state of the "now" photo.
@@ -621,6 +621,7 @@ Each sport has a venue out in the countryside, with a host:
 - Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with a depot whose waiting room you can walk into, with a plank ceiling, board wainscot, benches, a paneled ticket counter with a rack of tickets and a shelf of ledgers and packages behind it, wall lamps, a departures board, a stove and a clock) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
 - Blackberry Homestead has a real kitchen garden beside the house: six raised beds of tomatoes, peppers, beans, carrots, beets, cabbages, chard and strawberries, two rows of blackberries on trellises, and one picket fence around it all with an open gate.
   - The beds, planters and flower pots in every town, village and homestead hold the same real plants.
+  - They are solid: nobody walks through the flowers or stands on a pot (B1896, B1897).
 - Every pier (Westport, Gull Harbor, the Beach and Mirror Lake) has rope rails at two heights along both sides, an open end over the water and a ladder there.
 - Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
 - Signposts mark the road forks and road signs line the town streets.
@@ -999,12 +1000,16 @@ Use those only for testing a branch.
 
 ### The ranch
 - Walk the ranch on foot: farmhouse, gambrel barn, board fences, gates that swing open, a home pasture, trees and wildflower meadows on matte, dry turf.
+- **Paddocks and pastures (B1902):** every board fence on the ranch closes in a piece of ground, and each has a gate.
+  - The home pasture runs right up to the barn, with its big gate by the lane and a gate on each side of the barn.
+  - There is a back pasture behind the barn, a west paddock beside the house and an east paddock behind the practice arena.
 - **Rundown at the start, repaired by you:** broken fence runs and gate, broken stall gates and roof holes in the barn, a seized pump and leaky trough, tired paint, a sagging gutter, loose porch boards, weeds and junk piles.
   - Each spot is fixed with boards, nails and paint (bought at Mark's Equipment) and a short hold-to-fix action.
   - Finishing all of them pays a bonus, and the ranch then matches the "farm fifteen years ago" photo.
 - **Walk-in barn** with a center aisle and six stalls with plank partitions and hinged gates on posts.
   - Ride a horse into a free stall and get off to make it that horse's stall; it starts there in later games.
   - Each stall's front has a brass name plate on a walnut board with the name of the horse that lives there (B1759).
+  - A horse stands well back in its stall, and one too long for it turns its head aside, so its nose stays behind the boards (B1877).
   - The plate changes by itself when a horse moves, is sold or gets a new name, shows a young foal under its mother, and reads the stall's number while nobody lives there.
   - Bedding, water buckets, lamps, hay bales, the hand pump and trough are inside.
 - **Barn wings:** Mark's Equipment sells two, each with four more stalls (B1852).
@@ -1012,7 +1017,7 @@ Use those only for testing a branch.
   - The second costs 2,000 coins from level 10, stands in a row behind the barn, has stalls 11 to 14 and needs the first one.
   - The second wing also gives the barn a back door (B1854): a sliding door at the end of the aisle, open onto a concrete walk to the new stalls, wide and high enough to ride through.
   - The wash rack stands beside that walk, behind the barn.
-  - The stretch of old field fence in front of the first wing's stalls comes down when you buy that wing, so its open side is clear (B1857).
+  - No fence stands in front of the wings, and the pasture gates beside the barn open for horses walking to them (B1857, B1902).
   - Each has a covered walk in front of its stalls, open at both ends, with ramps, lamps, hinged gates and name plates.
   - Its stalls work like the barn's: horses walk there by themselves, and mucking, water buckets, foals, the auto-care machine, Stable all, Turn out all and bedtime all cover them.
 - **In and out through the gate:** a horse walking to or from its stall swings through the open gate on a curve, and steps round to face it before it walks out (B1853).
@@ -1037,7 +1042,7 @@ Use those only for testing a branch.
   - After waking, "Out to porch" takes you straight to the front porch.
   - Daylight follows the season: summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM, and winter days are shorter.
   - Morning birds, a dawn rooster, and owls and crickets at night follow the clock.
-- **Seasons:** four seasons of one game month (28 game days, four weeks) each, so a game year is four months, starting on spring, day 1.
+- **Seasons:** four seasons of 12 game days each, so a game year is 48 days, starting on spring, day 1.
   - The clock shows the season and its day, and the year from the second year on.
   - Championship Grand Finals still come every three game weeks.
   - The grass, wildflowers and broadleaf trees change color (fresh lime-green spring, sun-dried golden-green summer, gold and rust fall with fallen leaves lying in the grass, snow-covered winter: snow on the ground with dry straw showing through, out across the farm fields too, grass clumps sunk low in the drifts, in the same white as the snow around them with only dry tips showing, snow on the roofs, dirt paths with soft-edged patches of old, crusty snow and grass that thins out raggedly toward them, and a few dark brown leaves left on the trees, with only a light dusting of snow, so far trees never look like white blossom),
@@ -1172,6 +1177,7 @@ Use those only for testing a branch.
   - No two foals look the same, even from the same two parents: each has its own white on the face and on each leg, its own shade of coat and mane, its own pinto patches or Appaloosa spots, and its own build.
   - How much white a foal has follows its parents.
   - It stays a foal for 2 game days, with long legs and a big head, beside its mother.
+  - At 4 game days old a colt is a stallion and a filly is a mare (B1894).
   - It wears no tack until it is grown.
   - In those days it needs extra care on its own care button: milk about twice a day, a daily check and fresh straw.
   - A well-kept foal grows up a little more talented.
@@ -1187,6 +1193,8 @@ Use those only for testing a branch.
   - When you are within about 50 feet of a wild horse, a bar at the top of the screen shows how far its bond with you has grown (B1820).
   - Then ride it home and it stays.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
+  - A colt you buy or catch grows into a stallion, and a filly into a mare, 4 game days after it becomes yours; the Horses list counts the days, and colts and fillies you already had count from the day you got them (B1894).
+  - The porch roof over the stalls is high enough to ride under, at Rosa's and at Juan's (B1883).
   - Her stock changes every three game days: a quiet beginner horse for 200 coins, one horse of each common breed and only now and then a rare one, and she shows only the horses your level may buy.
   - Horses are affordable: almost every breed costs under 1,000 coins, from about 220 for a Mustang and 400 for a Quarter Horse to about 660 for a Thoroughbred, and only the Hanoverian, Dutch Warmblood and Lipizzaner cost a little more (about 1,000 to 1,150).
   - Horses on show in the sale pens keep their breed's true build, and each horse's picture card frames the whole horse, from a Falabella to a Shire.
@@ -1274,6 +1282,7 @@ Use those only for testing a branch.
 - **Horses on hills:** on a steep grade a horse slows down, uphill and down, and never goes faster than a canter downhill.
   - Its soles stand right on the ground at a halt, grazing and in every gait, neither sunk into it nor hanging over it.
   - Its hooves stay on the ground over crests and down tundra slopes, and each leg bends so its hoof stands on the ground under it, across a slope as well as up and down one.
+  - The hind legs move as evenly at a walk and a trot as in the other gaits, under a rider and on the way to a stall (B1884, B1893).
   - Front and hind feet both touch the ground, standing, grazing and at every gait.
 - **Getting on and off**: the rider stands at the horse's left side with a hand on its neck and one on the saddle, puts her left foot in the iron, stands up in it and swings over into the saddle, instead of appearing in it.
   - Getting off, she swings down the same way.
@@ -1434,6 +1443,7 @@ Use those only for testing a branch.
   - They run left and right of the horse, from a walk to a full gallop, go around trees and jump low fences.
   - At deep water they wait on the bank and catch up with you on the other side.
   - On foot they walk with you and sit down when you stop, and Send home sends them back to the house.
+  - You never step on them: you go around your dogs and cats, and they get up and move out of your way (B1903).
   - When your horse, a wall or another pet is in their spot, they settle at the nearest free one, or sit where they are (B1863).
   - They stay with you, on every trip and after a break from the game, until you send them home yourself.
   - Send home on the riding button asks for a second tap, so a stray tap can't send them away.
@@ -1500,6 +1510,7 @@ Use those only for testing a branch.
   - Every build visits each shop and landmark at 3 AM and at 1 PM and fails if one lets you in while it is closed, still says OPEN, or keeps you out by day.
   - The City Horse Market keeps 8 AM to 8 PM: its shop by the gate, sale hall, barns and farrier's shed shut at night, while its bunkhouse still takes guests, and Rosa's and Juan's barns close at 8 PM too.
   - The same goes for the city's landmarks with opening hours, among them the museum, cinema, mall, bank, Pet Adoption Center, Market Hall (7 AM to 8 PM), Lantern District shops (10 AM to 10 PM) and Carousel (10 AM to 8 PM), and for Ridge Vineyard's farm shop, winery and cellar.
+  - Nobody stands behind a counter while the place is shut: shopkeepers and clerks come when it opens and go when it closes (B1900).
   - Walled and fenced grounds shut as a whole: after hours you can't walk in at the gate of the City Zoo, City Pool, City Stadium or City Wheel either.
   - Open day and night: Union Station, the Bus Terminal, the hospital, police and fire stations, the hotels, the apartments, the parking garage, the horse market's bunkhouse, and open-air places such as the lantern lane.
   - The city's walk-in landmarks keep hours too (the museum 9 AM to 5 PM, the bank 9 to 5, the cinema and concert halls until 11:30 PM, the Equestrian Center from 6 AM), and their every door is shut while they are closed.
@@ -1581,6 +1592,8 @@ Use those only for testing a branch.
   - Spots grow back after two game days.
   - Copper nuggets turn up in the shallows and along the banks of Copper Pond, about seven at a time, in different places each game day.
   - The Old Quarry's yard has granite, limestone, slate and flint to take home; Mark buys them all, Jade and Ben buy copper too, and Ben also buys flint.
+  - Rocks, gems and crystals in the Gem Mine and the Old Quarry lie in new random places every time they come back (B1890).
+  - You hear what you found when the last swing of the pick lands, not before (B1889).
 
 ### Shows and championships
 - **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line.
@@ -1732,6 +1745,7 @@ Use those only for testing a branch.
   - The round room has an oak and stone floor, tall windows over the city and the countryside, picture lamps, and leather benches to sit on.
   - Eight panels around the elevator tell the story by date, from the four words of November 10 to today.
   - Fourteen panels on the walls explain the idea, the game engine, the models, the breeds, the gaits, the people, the map, the land, the drawn look, the city, the sound, the tests, how a build reaches your phone, and whose work to thank.
+  - The welcome board, the first wall panel and the timeline tell who made it: A Horse Chapter was created by a 10-year-old and her dad, from the inspiration and ideas she came up with (B1888).
   - Two big boards welcome you and show the game in numbers.
   - A life-size paint horse stands in four steps: bones inside a wire net, clay, coat and finished.
   - Eight small horses show one gallop stride, moment by moment.
@@ -1877,6 +1891,9 @@ Use those only for testing a branch.
   - That line shows only outdoors, never while you are inside one of the city's buildings.
   - At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.
+  - Wild Oaks is on the map by name from the start of a new game (B1887).
+  - **Go to my ranch**, under the map, takes you and your horse straight home (B1891).
+  - Where you have explored, small horseshoes show where the wild herds are at that moment; you can't travel to them (B1892).
   - Go there and it gets its name, turns gold and becomes a place you can travel to: every farm, homestead, village and cave, and in the city the market, the horse market and the hotel (every place counts as found within about 165 ft, in view; a region when you ride into it).
   - The seven caves have their own marker, all alike.
   - Names of places that sit close together no longer stack: a name that has no room under its marker moves above it or to one side, and only when every side is taken does it wait in the short list a tap on the crowded spot opens.

@@ -80,7 +80,7 @@ def counts(root):
     jobs = read(root, "unity/Assets/Jobs/Scripts/CityJobs.cs")
     c["city jobs"] = len(re.findall(r"new Job\s*\{", jobs))
 
-    seasons = read(root, "unity/Assets/Rider/Scripts/Seasons.cs")
+    seasons = read(root, "unity/Assets/Ranch/Scripts/RanchClock.cs")
     c["days per season"] = int(re.search(r"DaysPerSeason\s*=\s*(\d+)", seasons).group(1))
 
     dressage = read(root, "unity/Assets/Backlog/Scripts/DressageShow.cs")
@@ -97,7 +97,7 @@ CLAIMS = {
     "side caves": [r"%s caves under the hills", r"the %s side caves"],
     "caves": [r"there are %s around the world", r"The %s caves have their own marker"],
     "city jobs": [r"lists %s jobs"],
-    "days per season": [r"\(%s game days\b"],
+    "days per season": [r"\b%s game days each\b"],
     "set dressage test": [r"ride %s movements"],
 }
 

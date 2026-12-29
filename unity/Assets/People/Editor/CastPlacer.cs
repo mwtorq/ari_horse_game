@@ -248,8 +248,7 @@ namespace People.EditorTools
         /// wheel"): ticket desks and booths, box offices, tellers, cafe and snack bars, market stalls, kiosks.
         /// Points come from Data/landmark_staff.json (Tools/people/landmark_staff.py, in each model's Unity local
         /// coordinates) and stand on the hall floor of every placed copy of that model in props.json. They keep the
-        /// landmark's opening hours (Economy.ShopHours.PlaceHours), in a quarter hour before it opens and out a
-        /// quarter hour after it shuts; places that never close keep someone at the counter all day and night.</summary>
+        /// landmark's opening hours (Economy.ShopHours.PlaceHours), to the minute (B1900); places that never close keep someone at the counter all day and night.</summary>
         internal static List<Spot> ClerkSpots()
         {
             var list = new List<Spot>();
@@ -270,7 +269,7 @@ namespace People.EditorTools
                 places++;
                 var rot = Quaternion.Euler(0f, p.r, 0f);
                 var hours = Economy.ShopHours.PlaceHours(p.m, out _, out float open, out float close)
-                    ? new Vector2(open - 0.25f, close + 0.25f) : new Vector2(0f, 24.5f);
+                    ? new Vector2(open, close) : new Vector2(0f, 24.5f);
                 foreach (var c in clerks)
                 {
                     var at = new Vector3(p.x, p.y, p.z) + rot * new Vector3(c.x, c.y, c.z);

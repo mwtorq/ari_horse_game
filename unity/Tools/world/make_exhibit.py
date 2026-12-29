@@ -199,11 +199,11 @@ def steps(names, size=(560, 560)):
 # ---------------------------------------------------------------- panels
 
 def walls():
-    side("idea", "It started with four words", [
-        "On November 10 the whole plan was “ride, care, show, race.”",
+    side("idea", "It started with her ideas", [
+        "A Horse Chapter was created by a 10-year-old and her dad, from the inspiration and ideas she came up with.",
+        "On November 10 the whole plan was four words: “ride, care, show, race.”",
         "The story came next: a phone rings in a city apartment, and the farm you knew fifteen years ago needs you.",
-        "Every picture, horse and building since then has been measured against that farm.",
-        "The plan grew to 42 points, and all of them had to be in the full game."],
+        "The plan grew to 42 points, and new ideas still go in every week."],
         [("concept_couch", "Concept art: the phone call")], 0.54)
     side("engine", "The engine: Unity", [
         "A game engine draws the picture, moves the bodies and plays the sounds, up to 60 times a second.",
@@ -284,13 +284,13 @@ def walls():
         "Motion: the Carnegie Mellon University motion capture database.",
         "Cars: Comrade1280 (CC BY 4.0). Surfaces: Poly Haven.",
         "Sounds: the people of Freesound. Lettering: the Signika typeface.",
-        "One person directs the game and plays every version. Claude, an AI made by Anthropic, writes the code and builds the models."],
+        "A 10-year-old and her dad dream up the game and play every version. Claude, an AI made by Anthropic, writes the code and builds the models."],
         [("concept_horses", "Concept art: coats and tack")], 0.46, size=32)
 
 
 def timeline():
     for i, (when, title, src, points) in enumerate((
-        ("Nov 10", "The idea", "concept_couch", ["The first plan is four words: ride, care, show, race.", "It is meant for a phone from the start."]),
+        ("Nov 10", "The idea", "concept_couch", ["A 10-year-old and her dad start a horse game from her ideas.", "The first plan is four words: ride, care, show, race."]),
         ("Nov 11–13", "Concept art", "concept_farm", ["Pictures set the goal before any code.", "The white farmhouse and the red barn are still the heart of the game."]),
         ("Nov 26–28", "First playable game", "browser", ["A 3D version runs in a web browser.", "The first iPhone app follows two days later."]),
         ("Nov 27", "The world map", "sketch", ["A pencil sketch puts a town in the middle and a wild land in each corner."]),
@@ -326,9 +326,9 @@ def stands():
 
 def signs():
     p = Page(WALL, "How this game was made")
-    p.picture("yard_drawn", (p.m, p.top, p.w - p.m, 560), center=(0.5, 0.6))
-    p.words(["Welcome! Everything you see in A Horse Chapter was made in less than seven weeks.",
-             "Walk the timeline around the elevator, then follow the walls. Choose Read near any panel to see it up close."], (p.m, 590, p.w - p.m, p.h - 24), 34, False)
+    p.picture("yard_drawn", (p.m, p.top, p.w - p.m, 510), center=(0.5, 0.6))
+    p.words(["Welcome! A Horse Chapter was created by a 10-year-old and her dad, from the inspiration and ideas she came up with.",
+             "Walk the timeline around the elevator, then follow the walls. Choose Read near any panel to see it up close."], (p.m, 540, p.w - p.m, p.h - 24), 38, False)
     p.save("title")
     p = Page(WALL, "The game in numbers", "December 26, 2026")
     tiles = [("33", "horse breeds"), ("194", "places on the map"), ("5.6 mi", "across the world"), ("315,000", "trees"), ("690", "model files"), ("200", "sound files"),

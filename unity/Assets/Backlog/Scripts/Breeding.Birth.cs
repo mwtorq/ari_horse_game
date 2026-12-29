@@ -509,8 +509,8 @@ namespace Backlog
 
         // ------------------------------------------------------------------ growing up
 
-        /// <summary>Foals grow from BornSize to full size over GrowDays; at RideDays a filly is a mare, a colt a
-        /// stallion, with a stall of its own.</summary>
+        /// <summary>Foals grow from BornSize to full size over GrowDays; at RideDays one is old enough to ride and
+        /// has a stall of its own. A filly is a mare and a colt a stallion at GrowUp.Days (B1894).</summary>
         void Grow()
         {
             if (foalRoot == null) return;
@@ -520,11 +520,9 @@ namespace Backlog
                 if (h == null || h.Needs == null) continue;
                 ApplySize(h);
                 if (IsYoung(h) || h.Ridden) continue;
-                if (h.kind == "filly" || h.kind == "colt")
+                if (reared.Add(h))
                 {
-                    string grown = h.kind == "filly" ? "mare" : "stallion", f = FoalKey(h);
-                    if (!h.Needs.Named) h.Needs.displayName = h.Needs.displayName.Replace(h.kind, grown);
-                    h.kind = grown;
+                    string f = FoalKey(h);
                     h.SetTack(true);
                     h.held = h.keepIn = h.stepping = false;
                     var lie = h.GetComponent<HorseLying>();

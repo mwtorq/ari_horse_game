@@ -39,7 +39,7 @@ namespace Ranch.EditorTools
         [Serializable] class HorseSpec { public string model, name, data, objectName; public float[] pos; public float rot, seatY, legSpread; }
         [Serializable] class PropSpec { public string model, kind; public float[] pos; public float rot; public bool inBarn; }
         [Serializable] class DetailSpec { public string model; public float minW, maxW, minH, maxH; }
-        [Serializable] class FenceSpec { public string kind; public float[] flat; }
+        [Serializable] class FenceSpec { public string kind; public float[] flat; public int part; public bool horses; }      // part: the run (its place in the list) whose repair covers this piece; horses: opens for horses walking themselves
         [Serializable] class Layout
         {
             public TerrainSpec terrain;
@@ -102,11 +102,17 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Ranch] barn cats skipped: " + e); }
             foreach (var t in layout.trees) AddTrunkCollider(Place(t.model, t, world), t.model);
             foreach (var s in layout.shrubs) Place(s.model, s, world);
+            var fencePieces = new SortedDictionary<int, List<Transform>>();
             for (int fi = 0; fi < layout.fences.Length; fi++)
             {
-                int first = world.childCount;
+                int first = world.childCount, run = layout.fences[fi].part > 0 ? layout.fences[fi].part : fi;
                 BuildFence(layout.fences[fi], world);
-                try { RundownFence(fi, layout.fences[fi], world, first); }
+                if (!fencePieces.TryGetValue(run, out var list)) fencePieces[run] = list = new List<Transform>();
+                for (int i = first; i < world.childCount; i++) list.Add(world.GetChild(i));
+            }
+            foreach (var run in fencePieces)
+            {
+                try { RundownFence(run.Key, layout.fences[run.Key], world, run.Value); }
                 catch (Exception e) { Debug.LogWarning("[Ranch] rundown fence skipped: " + e); }
             }
             foreach (var prop in layout.props ?? new PropSpec[0]) BuildProp(prop, world);
@@ -596,6 +602,7 @@ namespace Ranch.EditorTools
                 var gateBox = AddRailCollider(gate, 3.6f, 1.4f);
                 var swing = gate.gameObject.AddComponent<Ranch.RanchGate>();
                 swing.midpoint = gate.TransformPoint(gateBox.center);
+                swing.stabling = f.horses;
                 gateBox.center += new Vector3(0f, 0f, 0.1f);      // the rails hang 12 cm to one side of the post (build_env.py)
                 return;
             }

@@ -73,11 +73,10 @@ namespace Ranch.EditorTools
         static GameObject Child0(Transform holder) => holder.childCount > 0 ? holder.GetChild(0).gameObject : null;
 
         // ------------------------------------------------------------------ fences
-        /// <summary>Called right after one layout fence is built; its pieces are the world's children from firstChild on.</summary>
-        static void RundownFence(int index, FenceSpec f, Transform world, int firstChild)
+        /// <summary>Called once the layout's fences are built, for each run with its own pieces and those of the short rails and
+        /// the gate that belong to it (FenceSpec.part).</summary>
+        static void RundownFence(int index, FenceSpec f, Transform world, List<Transform> pieces)
         {
-            var pieces = new List<Transform>();
-            for (int i = firstChild; i < world.childCount; i++) pieces.Add(world.GetChild(i));
             if (pieces.Count == 0) return;
             var rng = new System.Random(1900 + index * 31);
 
@@ -97,7 +96,7 @@ namespace Ranch.EditorTools
             }
 
             bool picket = f.kind == "picket";
-            string title = picket ? "Fix the garden fence" : index <= 3 ? "Fix the paddock fence" : "Fix the field fence";
+            string title = picket ? "Fix the garden fence" : index == 7 ? "Fix the back pasture fence" : index == 8 ? "Fix the west paddock fence" : index == 10 ? "Fix the east paddock fence" : "Fix the paddock fence";
             var spot = NewSpot(world, "fence_" + index, title, pieces[0].position);
             var showBroken = new List<GameObject>();
             var showFixed = new List<GameObject>();
@@ -129,9 +128,9 @@ namespace Ranch.EditorTools
             spot.points = points.ToArray();
             spot.reach = 3.4f;
             spot.boards = Mathf.Max(2, Mathf.CeilToInt(broke * 1.5f));
-            spot.nails = 1 + segments / 10;
-            spot.paint = Mathf.Max(1, Mathf.CeilToInt(segments / 10f));
-            spot.xp = 10 + segments;
+            spot.nails = 1 + Mathf.Min(segments, 40) / 10;
+            spot.paint = Mathf.Clamp(Mathf.CeilToInt(segments / 10f), 1, 4);      // the closed runs are longer (B1902), the job is no dearer
+            spot.xp = 10 + Mathf.Min(segments, 40);
             spot.seconds = Mathf.Clamp(2.5f + segments * 0.15f, 3f, 7f);
         }
 
