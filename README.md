@@ -1602,18 +1602,27 @@ Use those only for testing a branch.
   - A workplace that is closed offers no job: its button gives way to "Jobs open at 8 AM" (that place's own opening time), and the Jobs page shows the same hour in place of Take job.
   - Hold up to three jobs and quit any time, and work as many shifts a day as fit in their hours.
   - Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction.
-  - Every task happens where you can see it, with a button to do it when you get there.
+  - Every task happens where you can see it, and its button only starts it: you do the work yourself, and so does whoever it is about.
+    - On foot you walk to the spot and work with your own hands for a few seconds, with the progress shown on the shift box, and stepping away pauses it.
+    - You carry what the task needs from where it is kept: a flake of hay, a bucket from the trough, a box of caps, a crate of grapes.
+    - A tied horse that needs walking comes out on a lead rope, follows in your footsteps and goes back to its rail.
+    - In the saddle your horse has to stand while you unload, talk or hand something over.
   - As park ranger you find a lost girl on the park loop, and she walks beside your horse until you reunite her with her mother.
-  - You also ask a cyclist pedaling a green city bike to slow down, which he does, check on a family's picnic, and drag a fallen branch off the bridle path.
-  - At the stadium you open the stall, sell to the fans at its counters and restock the shelves.
-  - The stable hand mucks out at the wheelbarrow, forks hay at the bales, fills the trough and brushes and warms up the two tied horses.
+  - You also ride beside a cyclist pedaling a green city bike until he slows down, check on a family's picnic, and get off to drag a fallen branch off the bridle path yourself.
+  - At the stadium you roll up the shutters, fold a jersey or pack a signed ball while the fan steps up to the counter and walks off with it, carry a box over to restock, and count the cash register.
+  - The stable hand forks out a stall into the wheelbarrow, carries hay, grain and water to the two tied horses, brushes one and leads the other around the yard.
   - Vera's patients are a mare at the rail, a pony with a cut leg past the planters and a barn kitten by the basket.
+    - You walk the mare along the curb on a lead, kneel to bandage the pony, feed the kitten by hand, carry warm water to soak a hoof and listen to the mare's heart.
+  - The farrier works bent at the hoof, hammers the shoe at the anvil, nails it on and walks the Clydesdale out on a lead.
   - A child waits at every pony ride stop, and a customer waits at every lunch door.
+    - The child gets up behind your saddle, you walk down the street and back at no more than a trot, and the child gets down again.
+    - The lunch customer walks up to your stirrup for the order and goes back in with it.
   - As the riding instructor's assistant you and your student Lily both ride every exercise, and it is done only when both of you have.
     - Lily rides close behind you on the walk to the indoor arena and over the striped ground poles.
     - You show her the trot circle, the halt and the canter around the arena first, following the gold coin at the asked gait, and then she rides it herself while you watch.
     - The screen shows whose turn it is and how far along the ride is, and a wrong gait doesn't count until you pick up the right one.
   - On a tour, five tourists on horseback ride two by two in your tracks from stop to stop and keep up with you at any pace, from a walk to a gallop.
+    - A tour stop counts only when your tourists have reached it too.
     - When fewer horses are free, the tour starts with a smaller group and the rest join behind you as you ride.
   - As a **horse cart driver** you sit on the front bench of your own two-wheeled cart with the reins in your hands, and your horse pulls it in harness.
     - Buy the cart at Mark's Equipment for 300 coins, and the job is unlocked.
