@@ -273,7 +273,7 @@ namespace World.EditorTools
             // B1267: the cathedral's stained glass, drawn unlit (lit from outside) in deep medieval colours
             // B1681: the Aquarium's tanks (textures from Tools/world/make_aquarium.py)
             { "t_fishskin", new Spec(Tex + "town_fish_diff.jpg", null, Color.white, 0.45f) },  // painted skins of the reef fish, sharks and rays
-            { "t_seacritter", new Spec(Tex + "town_seacritters_diff.jpg", null, Color.white, 0.35f) },  // painted skins of the sea city's turtles, crabs, sea stars and seahorses (B1569)
+            { "t_seacritter", new Spec(Tex + "town_seacritters_diff.jpg", Tex + "town_seacritters_nor.jpg", Color.white, 0.35f) },  // painted skins of the sea city's turtles, crabs, sea stars and seahorses (B1569)
             { "t_fishcards", new Spec(Tex + "town_fishcards_diff.jpg", null, Color.white, 0.15f) },  // the printed name cards beside the tanks
             { "t_litglass_tank", new Spec(Tex + "town_tank_diff.jpg", null, Color.white, 0.1f) },  // the lit water at the back of a tank
             { "t_litglass_caustic", new Spec(Tex + "town_caustic_diff.jpg", null, Color.white, 0.1f) },  // the rippling surface seen from under water
