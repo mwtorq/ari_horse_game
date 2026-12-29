@@ -110,7 +110,7 @@ namespace GameSound
             if (strokes > 0 && Time.time >= nextStroke)
             {
                 strokes--;
-                nextStroke = Time.time + 0.32f;
+                nextStroke = Time.time + 0.6f;             // a full swing of the handle, then the water
                 GameSounds.Play(GameSounds.PumpStroke, pumpAt, 0.85f);
             }
 

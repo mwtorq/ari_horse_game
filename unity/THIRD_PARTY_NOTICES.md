@@ -210,6 +210,9 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [young trees creaking in the wind](https://freesound.org/s/624737/) | Garuda1982 | `Ambient/DarkForest/spot_night_02`-`03`, `spot_day_08` (two 4 s creaks) |
 | [Shine Chime](https://freesound.org/s/879797/) | Qvantor | `Opening/Magic/shimmer` |
 | [Horse_Whinny.wav](https://freesound.org/s/149024/) | foxen10 | `Horse/Voice/whinny` |
+| [pouring water into the bucket.wav](https://freesound.org/s/275370/) | rsn267 | `Action/Water/pour_01` (2.6 s) |
+| [Water Pouring Out of Bucket](https://freesound.org/s/508178/) | Breviceps | `Action/Water/pour_02` (2.4 s); the gush of water in `Action/Pump/stroke` |
+| [Water_Drink.wav](https://freesound.org/s/56270/) | Q.K. | `Horse/Eat/drink` (slowed to 0.8x and looped) |
 | [Horse Clip Clopping Downhill (stereo)](https://freesound.org/s/182504/) | swiftoid | `Hoof/Stone/walk` |
 | [clatter of hooves.wav](https://freesound.org/s/204961/) | skitchscharff | `Hoof/Stone/gallop` |
 | [Footsteps Dirt 01](https://freesound.org/s/264469/) | aglinder | `Foot/Dirt/walk` |
@@ -376,3 +379,9 @@ The pictures of the TV Tower and the Sports Center (`Assets/World/Art/Textures/T
 
 `com.unity.services.authentication`, `com.unity.services.cloudsave` and `com.unity.services.core`, copyright Unity Technologies, are used under the Unity Terms of Service (https://unity.com/legal). They are fetched by Unity's package manager at build time and are not in this repository.
 They bring `com.unity.nuget.newtonsoft-json` (Json.NET by James Newton-King, MIT License).
+
+## Kenney "RPG Audio" — CC0 1.0 (public domain)
+
+By Kenney Vleugels ([kenney.nl](https://www.kenney.nl/assets/rpg-audio); copy at [OpenGameArt](https://opengameart.org/content/50-rpg-sound-effects)).
+No attribution is required; recorded here for provenance.
+Cut by `unity/Tools/sound/make_action_sounds.py` into `Action/Gate/open`, `close` and `latch`, `Action/Door/open` and `close`, `Action/Bucket/set`, `Tack/Saddle/creak`, `mount` and `dismount`, `Tack/Bit/jingle`, and the handle creak in `Action/Pump/stroke`.
