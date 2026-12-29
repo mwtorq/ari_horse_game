@@ -782,6 +782,7 @@ namespace World.EditorTools
                 foreach (var (deg, rad) in new[] { (45f, 80f), (135f, 80f), (225f, 80f), (315f, 88f) })   // make_world.MER_SPOTS
                     low.Add(new Vector3(file.sea.x + rad * Mathf.Cos(deg * Mathf.Deg2Rad), file.sea.y, file.sea.z + rad * Mathf.Sin(deg * Mathf.Deg2Rad)));
                 fish.lowSpots = low.ToArray();
+                AddSeaCityLife(parent, fish.center);
             }
             // The Dark Forest has its own sounds (B676): ravens, a woodpecker and creaking trunks by day, an owl at night.
             if (file.gloom != null)
@@ -1542,6 +1543,41 @@ namespace World.EditorTools
                 }
             }
             return o;
+        }
+
+        /// <summary>More life in the sea city (B1569, user Dec 29, 2026: "More life in sea city"): the painted reef fish of
+        /// Swimmers.fbx in schools of one kind over the Coral Garden, round the plaza's clam, between the domes and over
+        /// the coral fields, eagle rays gliding over the roofs, and moon jellies drifting high above. Each kind keeps to a
+        /// box of open water chosen clear of the domes, spires and arches (make_world.py's sea-city layout), in the order
+        /// min x, y, z, max x, y, z, count, kind, size, measured from the city's middle on its floor. World.TankSwimmers
+        /// moves them, and neither draws nor moves them while the camera is away from the city.</summary>
+        static void AddSeaCityLife(Transform parent, Vector3 center)
+        {
+            var sw = new List<float>();
+            void Box(float deg, float rad, float half, float y0, float y1, int count, int kind, float size)
+            {
+                float x = rad * Mathf.Cos(deg * Mathf.Deg2Rad), z = rad * Mathf.Sin(deg * Mathf.Deg2Rad);
+                sw.AddRange(new[] { x - half, y0, z - half, x + half, y1, z + half, count, kind, size });
+            }
+            Box(135f, 80f, 11f, 0.8f, 4.6f, 20, TankSwimmers.Fish, 0.8f);                        // Coral Garden
+            Box(0f, 0f, 12f, 3.8f, 6.6f, 14, TankSwimmers.Fish, 0.85f);                          // over the plaza's clam, above heads
+            foreach (float deg in new[] { 60f, 120f, 240f, 300f })                               // the gaps between the domes
+                Box(deg, 30f, 5f, 0.8f, 4f, 6, TankSwimmers.Fish, 0.7f);
+            foreach (var (deg, rad) in new[] { (20f, 62f), (160f, 75f), (250f, 60f), (290f, 62f) })   // the coral and kelp fields
+                Box(deg, rad, 8f, 0.8f, 5f, 10, TankSwimmers.Fish, 0.8f);
+            Box(0f, 0f, 44f, 10.5f, 13f, 3, TankSwimmers.Ray, 2.2f);                             // rays over the roofs, inside the spires
+            Box(60f, 40f, 30f, 14f, 21f, 5, TankSwimmers.Jelly, 1.3f);                           // jellies above everything built
+            Box(240f, 40f, 30f, 14f, 21f, 5, TankSwimmers.Jelly, 1.3f);
+            var holder = new GameObject("MerCity Life");
+            holder.transform.SetParent(parent, false);
+            holder.transform.position = center;
+            ModelSwim["MerCity Life"] = sw.ToArray();
+            AddSwimmers(holder, "MerCity Life");
+            var ts = holder.GetComponentInChildren<TankSwimmers>();
+            if (ts == null) return;
+            ts.wakeDistance = 150f;
+            ts.spread = 2.2f;
+            ts.hideAsleep = true;
         }
 
         /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in
