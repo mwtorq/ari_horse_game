@@ -1,4 +1,4 @@
-name: Check the Android app in Firebase (reads only)
+name: Send Android build 3630 to the testers
 on:
   push:
     branches: [claude/testflight-first-upload]
@@ -6,14 +6,13 @@ permissions:
   contents: read
 jobs:
   check:
-    name: Check the Android app in Firebase
+    name: Send Android build 3630 to the testers
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - run: pip install -q google-auth requests
-      - run: python3 check_android.py
+      - run: python3 share.py
         env:
-          ANDROID_APP: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
-          IOS_APP: ${{ secrets.FIREBASE_IOS_APP_ID }}
+          FIREBASE_APP: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
           FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
