@@ -69,17 +69,33 @@ def _rgb(a, b, t):
 def paint():
     S = 1024
     sheet = np.zeros((S, S, 3))
-    # shell: big olive-brown scutes with paler seams and streaks that fan out from each scute's middle
+    # shell: a green turtle's scutes laid out as they grow: five down the middle, four down each side, a ring of small
+    # ones round the rim; each has fine rays from its middle and growth rings, over olive-brown with amber seams
     n = 512
-    d1, d2, idx, rng = _cells(0, n, 5, 0.7, grid=(4, 5))
-    seam = np.clip((d2 - d1) / 0.022, 0, 1)
+    seeds = [(0.5, v) for v in (0.1, 0.3, 0.5, 0.7, 0.9)] + [(0.5 + sx * 0.22, v) for sx in (-1, 1) for v in (0.2, 0.4, 0.6, 0.8)]
+    seeds += [(0.5 + 0.44 * math.cos(2 * math.pi * (k + 0.5) / 24), 0.5 + 0.5 * math.sin(2 * math.pi * (k + 0.5) / 24)) for k in range(24)]
     y, x = np.mgrid[0:n, 0:n] / n
-    ang = np.arctan2(y - (idx // 4 + 0.5) / 5, x - (idx % 4 + 0.5) / 4)
-    streak = 0.5 + 0.5 * np.sin(ang * 14 + idx * 1.7)
+    y = 1 - y                                                          # v runs up the sheet
+    d1 = np.full((n, n), 9.0)
+    d2 = np.full((n, n), 9.0)
+    idx = np.zeros((n, n), int)
+    for k, (px, py) in enumerate(seeds):
+        d = np.hypot((x - px) * 0.8, (y - py) * 0.9)
+        closer = d < d1
+        d2 = np.where(closer, d1, np.minimum(d2, d))
+        idx = np.where(closer, k, idx)
+        d1 = np.where(closer, d, d1)
+    sx_, sy_ = np.array([p_[0] for p_ in seeds])[idx], np.array([p_[1] for p_ in seeds])[idx]
+    seam = np.clip((d2 - d1) / 0.014, 0, 1)
+    ang = np.arctan2(y - sy_, x - sx_)
+    rays = 0.5 + 0.5 * np.sin(ang * 22 + idx * 1.7 + 3 * _noise(n, 3, 24))
+    rings = 0.5 + 0.5 * np.sin(d1 * 260 + 4 * _noise(n, 4, 30))
+    rng = np.random.default_rng(5)
     tone = rng.uniform(0.0, 1.0, 64)[idx % 64]
-    col = _rgb((0.40, 0.31, 0.16), (0.20, 0.17, 0.09), np.clip(0.25 + 0.5 * streak * np.clip(d1 / 0.09, 0, 1) + 0.3 * tone, 0, 1))
-    col = col * (0.82 + 0.36 * _noise(n, 7, 6))[..., None]
-    col = col * seam[..., None] + np.asarray((0.62, 0.55, 0.36))[None, None, :] * (1 - seam[..., None])
+    dark = np.clip(0.2 + 0.45 * rays * np.clip(d1 / 0.05, 0, 1) + 0.15 * rings + 0.25 * tone, 0, 1)
+    col = _rgb((0.46, 0.34, 0.15), (0.16, 0.13, 0.07), dark)
+    col = col * (0.8 + 0.4 * _noise(n, 7, 5))[..., None]
+    col = col * seam[..., None] + np.asarray((0.66, 0.56, 0.32))[None, None, :] * (1 - seam[..., None])
     sheet[0:n, 0:n] = col
     # skin: dark brown plates with cream seams (a green turtle's head and flippers); plates get finer toward one side
     d1, d2, idx, rng = _cells(260, n, 11)
@@ -99,6 +115,13 @@ def paint():
     bump = np.clip(1 - d1 / 0.02, 0, 1)
     col = _rgb((0.62, 0.20, 0.10), (0.80, 0.42, 0.20), _noise(q, 29, 10)) * (0.85 + 0.3 * _noise(q, 31, 3))[..., None]
     col = col + bump[..., None] * 0.16
+    blot = np.clip((_noise(q, 33, 22) - 0.55) * 5, 0, 1)                                          # darker blotches
+    col = col * (1 - 0.45 * blot[..., None])
+    yy = (1 - np.mgrid[0:q, 0:q][0] / q)                                                          # v, up the cell
+    tipb = np.clip((yy - 0.84) / 0.06, 0, 1)                                                      # top band: the dark claw fingers
+    col = col * (1 - tipb[..., None]) + np.asarray((0.16, 0.08, 0.06))[None, None, :] * tipb[..., None]
+    pale = np.clip((0.1 - yy) / 0.06, 0, 1)                                                       # bottom band: pale leg tips
+    col = col * (1 - pale[..., None]) + np.asarray((0.93, 0.74, 0.52))[None, None, :] * pale[..., None]
     sheet[S - q:S, q:2 * q] = col
     # starfish: orange with rows of pale knobs
     d1, d2, idx, rng = _cells(0, q, 37, 0.9, grid=(14, 14))
@@ -108,7 +131,7 @@ def paint():
     sheet[S - q:S, 2 * q:3 * q] = col
     # seahorse: ocher with darker rings (v runs along the body) and fine speckles
     y, x = np.mgrid[0:q, 0:q] / q
-    ring = 0.5 + 0.5 * np.sin(y * math.pi * 2 * 22)
+    ring = 0.5 + 0.5 * np.sin(y * math.pi * 2 * 31)
     col = _rgb((0.78, 0.60, 0.20), (0.52, 0.36, 0.12), np.clip(ring ** 3 * 0.8 + 0.25 * _noise(q, 47, 4), 0, 1))
     spk = (_noise(q, 53, 1) > 0.93).astype(float)
     col = col * (1 - 0.35 * spk[..., None])
@@ -172,7 +195,7 @@ class Part:
                                                r * scale[2] * math.cos(th))), cell(c, j / n, i / n)) for j in range(n + 1)])
         self.grid(rows, flip=True)
 
-    def finish(self, origin=(0, 0, 0)):
+    def finish(self, origin=(0, 0, 0), level=1):
         bm = self.bm
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0004)
         bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=0.0003)
@@ -185,6 +208,8 @@ class Part:
         me.materials.append(bpy.data.materials.get(MAT) or bpy.data.materials.new(MAT))
         ob = bpy.data.objects.new(self.name, me)
         ob.location = origin
+        if level:
+            ob.modifiers.new("round", 'SUBSURF').levels = level         # rounds every form once; the export applies it
         bpy.context.scene.collection.objects.link(ob)
         return ob
 
@@ -270,13 +295,13 @@ def crab():
             knee = root + Vector((dx * reach * 0.55, dy * reach * 0.55, 0.03))
             shin = root + Vector((dx * reach * 0.95, dy * reach * 0.95, 0.012))
             tip = Vector((root.x + dx * reach * 1.12, root.y + dy * reach * 1.12, 0.0))
-            p.tube([(root, 0.008), (knee, 0.0075), (shin, 0.005), (tip, 0.0012)], CRAB, n=5, v0=0.02, v1=0.14, u_rep=0.12, squash=0.7)
+            p.tube([(root, 0.009), (root.lerp(knee, 0.5) + Vector((0, 0, 0.004)), 0.0085), (knee, 0.008), (knee.lerp(shin, 0.5), 0.0065), (shin, 0.0052), (shin.lerp(tip, 0.5), 0.0034), (tip, 0.0012)], CRAB, n=6, v0=0.62, v1=0.03, u_rep=0.3, squash=0.7)
         arm = [(Vector((sx * 0.05, -0.036, 0.042)), 0.01), (Vector((sx * 0.085, -0.066, 0.04)), 0.011), (Vector((sx * 0.075, -0.094, 0.036)), 0.012)]
-        p.tube(arm, CRAB, n=6, v0=0.86, v1=0.98, u_rep=0.2)
+        p.tube(arm, CRAB, n=6, v0=0.3, v1=0.6, u_rep=0.3)
         p.ball((sx * 0.058, -0.112, 0.036), 0.021, CRAB, n=6, scale=(0.85, 1.25, 0.7))                 # the claw's palm
-        p.tube([(Vector((sx * 0.05, -0.128, 0.04)), 0.008), (Vector((sx * 0.036, -0.15, 0.04)), 0.005), (Vector((sx * 0.026, -0.162, 0.039)), 0.001)], CRAB, n=5, v0=0.02, v1=0.1, u_rep=0.1)
-        p.tube([(Vector((sx * 0.056, -0.13, 0.03)), 0.006), (Vector((sx * 0.042, -0.15, 0.03)), 0.004), (Vector((sx * 0.03, -0.161, 0.032)), 0.001)], CRAB, n=5, v0=0.02, v1=0.1, u_rep=0.1)
-        p.tube([(Vector((sx * 0.022, -0.05, 0.056)), 0.003), (Vector((sx * 0.024, -0.056, 0.07)), 0.003)], CRAB, n=4, v0=0.02, v1=0.06, u_rep=0.1)
+        p.tube([(Vector((sx * 0.05, -0.128, 0.04)), 0.008), (Vector((sx * 0.036, -0.15, 0.04)), 0.005), (Vector((sx * 0.026, -0.162, 0.039)), 0.001)], CRAB, n=6, v0=0.7, v1=0.99, u_rep=0.2)
+        p.tube([(Vector((sx * 0.056, -0.13, 0.03)), 0.006), (Vector((sx * 0.042, -0.15, 0.03)), 0.004), (Vector((sx * 0.03, -0.161, 0.032)), 0.001)], CRAB, n=6, v0=0.7, v1=0.99, u_rep=0.2)
+        p.tube([(Vector((sx * 0.022, -0.05, 0.056)), 0.003), (Vector((sx * 0.024, -0.056, 0.07)), 0.003)], CRAB, n=4, v0=0.3, v1=0.4, u_rep=0.1)
         p.ball((sx * 0.024, -0.057, 0.073), 0.0048, DARK, n=4)
     return [p.finish()]
 
@@ -303,6 +328,7 @@ def star():
                 pt = c + side * (w * math.cos(th)) + Vector((0, 0, h * math.sin(th) ** 0.8))
                 row.append((pt, cell(STAR, 0.5 + pt.x / 0.3, 0.5 + pt.y / 0.3)))
             rows.append(row)
+        rows.append([(c + Vector((0, 0, 0.001)), rows[-1][3][1])] * 7)      # closed tip
         p.grid(rows, flip=True)
     return [p.finish()]
 
@@ -320,7 +346,19 @@ def seahorse():
             ((0, x0 - 0.01, z0 + 0.104), 0.016), ((0, x0 - 0.002, z0 + 0.12), 0.012), ((0, x0 - 0.004, z0 + 0.134), 0.0115),
             ((0, x0 - 0.016, z0 + 0.143), 0.0135), ((0, x0 - 0.03, z0 + 0.139), 0.0115), ((0, x0 - 0.042, z0 + 0.131), 0.0062),
             ((0, x0 - 0.06, z0 + 0.121), 0.0046), ((0, x0 - 0.071, z0 + 0.115), 0.0052), ((0, x0 - 0.074, z0 + 0.1135), 0.001)]
-    p.tube(path + body, HORSE, n=8, v0=0.03, v1=0.97, u_rep=0.9, squash=0.72, fixed=(1, 0, 0))
+    pts = path + body
+    fine = []
+    for i in range(len(pts) - 1):                                      # Catmull-Rom through the points, three steps a span
+        p0, p1, p2, p3 = (pts[max(0, min(len(pts) - 1, i + d))] for d in (-1, 0, 1, 2))
+        for q in range(3):
+            f = q / 3
+            c = [0.5 * (2 * p1[0][k] + (p2[0][k] - p0[0][k]) * f + (2 * p0[0][k] - 5 * p1[0][k] + 4 * p2[0][k] - p3[0][k]) * f * f
+                        + (3 * p1[0][k] - p0[0][k] - 3 * p2[0][k] + p3[0][k]) * f ** 3) for k in range(3)]
+            fine.append((tuple(c), p1[1] + (p2[1] - p1[1]) * f))
+    fine.append(pts[-1])
+    head_from = int(len(fine) * 0.8)
+    fine = [(c, r * (1.09 if k % 2 == 0 and 2 < k < head_from else 0.97)) for k, (c, r) in enumerate(fine)]      # the bony rings of trunk and tail
+    p.tube(fine, HORSE, n=10, v0=0.03, v1=0.97, u_rep=0.9, squash=0.74, fixed=(1, 0, 0))
     for sx in (-1, 1):
         p.ball((sx * 0.0085, x0 - 0.024, z0 + 0.1435), 0.0028, DARK, n=4)
     p.tube([((0, x0 - 0.008, z0 + 0.145), 0.005), ((0, x0 - 0.004, z0 + 0.156), 0.003), ((0, x0 - 0.003, z0 + 0.161), 0.0008)], HORSE, n=5, v0=0.1, v1=0.2, u_rep=0.3, fixed=(1, 0, 0))   # coronet
@@ -328,7 +366,7 @@ def seahorse():
         fy, fz = x0 + 0.008, z0 + 0.07
         pts = [Vector((0, fy, fz)), Vector((0, fy + 0.022, fz - 0.004)), Vector((0, fy + 0.026, fz + 0.022)), Vector((0, fy + 0.004, fz + 0.03))]
         p.quad(pts, [cell(HORSE, 0.3, 0.42), cell(HORSE, 0.6, 0.42), cell(HORSE, 0.6, 0.46), cell(HORSE, 0.3, 0.46)], flip=face)
-    return [p.finish()]
+    return [p.finish(level=0)]                    # its spine is already drawn fine
 
 
 def export(obs):
@@ -342,7 +380,7 @@ def export(obs):
                              embed_textures=False, add_leaf_bones=False)
     for o in obs:
         lo, hi = ([f(v.co[k] for v in o.data.vertices) for k in range(3)] for f in (min, max))
-        print("RESULT model", o.name, "tris", sum(len(q.vertices) - 2 for q in o.data.polygons), [round(v, 3) for v in lo], [round(v, 3) for v in hi])
+        print("RESULT model", o.name, "tris", 4 * sum(len(q.vertices) - 2 for q in o.data.polygons), [round(v, 3) for v in lo], [round(v, 3) for v in hi])
 
 
 def preview(groups):
