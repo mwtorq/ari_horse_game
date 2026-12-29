@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Ranch;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using L = Jobs.JobTask.Leg;
 
 namespace Jobs
 {
@@ -124,6 +125,11 @@ namespace Jobs
             public int fare;
             /// <summary>Which way the actor faces, from the workplace's facing (degrees); NaN to face you.</summary>
             public float turn = float.NaN;
+            /// <summary>The task the button starts (JobTask): the stop is done when you, and whoever it is about, have really
+            /// done it, leg by leg (user, Dec 27, 2026: "you need to do and they need to do the action"). Null: the button does it.</summary>
+            public L[] legs;
+            /// <summary>Done on foot though the job is a riding one (dragging the branch off the path).</summary>
+            public bool foot;
             public Step(string what, string tip = null) { this.what = what; this.tip = tip; }
             public Step(string what, Place place, string tip = null) { this.what = what; this.place = place; this.tip = tip; }
         }
@@ -151,42 +157,74 @@ namespace Jobs
             new Job { id = "stablehand", title = "Stable hand", at = Equestrian, level = 1, pay = 30, xp = 4, open = 6f, close = 14f, hours = 2f,
                 blurb = "Help the big barns in the city: muck out, hay, feed, water, brush and warm up horses for rides.",
                 // At the Equestrian Center's own kit and its two tied horses (JobsBuild, JobHorses spots 4 and 5).
-                steps = new[] { new Step("Muck out the stalls") { act = "Muck out", o = 4.2f, s = -7.6f },
-                    new Step("Fork hay into the racks") { act = "Fork the hay", o = 6.5f, s = -10f },
-                    new Step("Feed the morning grain") { act = "Scoop the grain", o = 4.4f, s = -6f },
-                    new Step("Fill the water buckets") { act = "Fill the buckets", o = 5f, s = 11.5f },
-                    new Step("Brush the lesson horse") { act = "Brush him", o = 5.8f, s = 2f },
-                    new Step("Warm up the warmblood for its rider") { act = "Lead him around", o = 5.8f, s = 8f } } },
+                // Each task is done by hand (JobTask): the spots are beside the kit, clear of it.
+                steps = new[] {
+                    new Step("Muck out the stalls") { act = "Take the fork", o = 4.2f, s = -7.6f, legs = new[] {
+                        L.At(2.6f, -9.8f).Say("Fork out the stall by the door").Do("fork", 6f, "Forking out the stall", 0.6f).Look(0.4f, -9.8f),
+                        L.At(3.2f, -8.2f).Say("Tip it into the wheelbarrow").Do("fork", 3.6f, "Filling the wheelbarrow", 0.6f).Look(4.2f, -7.6f) } },
+                    new Step("Fork hay into the racks") { act = "Lift a flake of hay", o = 6.5f, s = -10f, legs = new[] {
+                        L.At(6.6f, -8.2f).Do("low", 1.6f, "Lifting a flake of hay", 0.6f).Look(6.5f, -10f).Hold("hay"),
+                        L.At(7f, 3f).Say("Carry it to the lesson horse").Do("pour", 2.4f, "Putting down his hay", 0.75f).Look(5.9f, 3.6f).Hold(""),
+                        L.At(6.6f, -8.2f).Say("Fetch a flake for the warmblood").Do("low", 1.6f, "Lifting a flake of hay", 0.6f).Look(6.5f, -10f).Hold("hay"),
+                        L.At(7f, 9f).Say("Carry it to the warmblood").Do("pour", 2.4f, "Putting down his hay", 0.75f).Look(5.9f, 9.6f).Hold("") } },
+                    new Step("Feed the morning grain") { act = "Scoop the grain", o = 4.4f, s = -6f, legs = new[] {
+                        L.At(3.6f, -5.7f).Do("scoop", 2.5f, "Scooping grain into a bucket", 0.8f).Look(4.4f, -6f).Hold("bucket"),
+                        L.At(7f, 3f).Say("Pour the lesson horse his grain").Do("pour", 2.4f, "Pouring the grain", 0.75f).Look(5.9f, 3.6f),
+                        L.At(7f, 9f).Say("And the warmblood his").Do("pour", 2.4f, "Pouring the grain", 0.75f).Look(5.9f, 9.6f).Hold("") } },
+                    new Step("Fill the water buckets") { act = "Dip a bucket", o = 5f, s = 11.5f, legs = new[] {
+                        L.At(6.3f, 11.5f).Do("scoop", 2.5f, "Filling the bucket at the trough", 0.6f).Look(5f, 11.5f).Hold("bucket"),
+                        L.At(7f, 9f).Say("Water the warmblood").Do("pour", 2.8f, "Filling his water bucket", 0.75f).Look(5.9f, 9.6f),
+                        L.At(6.3f, 11.5f).Say("Fill the bucket again").Do("scoop", 2.5f, "Filling the bucket at the trough", 0.6f).Look(5f, 11.5f),
+                        L.At(7f, 3f).Say("Water the lesson horse").Do("pour", 2.8f, "Filling his water bucket", 0.75f).Look(5.9f, 3.6f).Hold("") } },
+                    new Step("Brush the lesson horse") { act = "Take the brush", o = 5.8f, s = 2f, legs = new[] {
+                        L.At(7f, 2.7f).Say("Brush his neck and shoulder").Do("brush", 4f, "Brushing his neck", 1.25f).Look(5.8f, 2.7f),
+                        L.At(7f, 1.2f).Say("Now his back and quarters").Do("brush", 4f, "Brushing his back", 1.3f).Look(5.8f, 1.2f) } },
+                    new Step("Warm up the warmblood for its rider") { act = "Untie him", o = 5.8f, s = 8f, legs = new[] {
+                        L.Here().Then("take"),
+                        L.At(16f, 8f).Say("Lead him out into the yard"),
+                        L.At(16f, -1f).Say("Walk him along the yard"),
+                        L.At(7.4f, 8f).Say("Bring him back to his rail").Then("tie") } } } },
             new Job { id = "ponyrides", title = "Pony rides", at = HorsePlaza, level = 1, pay = 40, xp = 4, riding = true, open = 10f, close = 18f, hours = 2f,
                 blurb = "People all over the city pay to ride your horse. Owning a pony pays extra; bringing it pays more.",
                 // A child waits for a ride at every stop (B1413).
-                steps = new[] { new Step("Give a child a ride at Carousel Plaza", Carousel) { act = "Lift her up", actor = "girl" },
-                    new Step("Give a ride in Central Park", Park) { act = "Lift him up", actor = "boy" },
-                    new Step("Give a ride outside the Public Library", Library) { act = "Lift her up", actor = "girl2" },
-                    new Step("Give a ride at Market Hall", MarketHall) { act = "Lift him up", actor = "boy2" },
-                    new Step("Give a ride at the Canal Bridge", Canal) { act = "Lift her up", actor = "girl" },
-                    new Step("Give a last ride at the plaza", HorsePlaza) { act = "Lift him up", actor = "boy" } } },
+                steps = new[] { new Step("Give a child a ride at Carousel Plaza", Carousel) { act = "Lift her up", actor = "girl", legs = PonyRide("her") },
+                    new Step("Give a ride in Central Park", Park) { act = "Lift him up", actor = "boy", legs = PonyRide("him") },
+                    new Step("Give a ride outside the Public Library", Library) { act = "Lift her up", actor = "girl2", legs = PonyRide("her") },
+                    new Step("Give a ride at Market Hall", MarketHall) { act = "Lift him up", actor = "boy2", legs = PonyRide("him") },
+                    new Step("Give a ride at the Canal Bridge", Canal) { act = "Lift her up", actor = "girl", legs = PonyRide("her") },
+                    new Step("Give a last ride at the plaza", HorsePlaza) { act = "Lift him up", actor = "boy", legs = PonyRide("him") } } },
             new Job { id = "delivery", title = "Delivery rider", at = FeedStore, level = 2, pay = 50, xp = 5, riding = true, open = 8f, close = 19f, hours = 2f,
                 blurb = "Deliver hay and grain to the city's barns and hot food to people, from your saddlebags.",
                 steps = new Step[0] },         // built fresh each day (StartShift)
             new Job { id = "steward", title = "Stadium shop steward", at = Stadium, level = 3, pay = 55, xp = 5, open = 12f, close = 22f, hours = 2f,
                 blurb = "Work the fan shop at the City Stadium, selling sports gear.",
                 // At Marcus's two-tent fan stall (JobsBuild "stadium": tents at 12 out, 14 and 19.5 to the side), fans at its counters.
-                steps = new[] { new Step("Open the shop shutters") { act = "Open the shutters", o = 12.6f, s = 14f },
-                    new Step("Sell a team jersey") { act = "Sell the jersey", actor = "fan1", o = 14.6f, s = 14f, turn = 180f },
-                    new Step("Restock the caps and scarves") { act = "Restock the shelves", o = 12.6f, s = 19.5f },
-                    new Step("Sell a signed ball") { act = "Sell the ball", actor = "fan2", o = 14.6f, s = 19.5f, turn = 180f },
-                    new Step("Count the register with Marcus") { act = "Count the register", o = 12.6f, s = 12f } } },
+                // You work behind the counters (toward the stadium wall); the fans come up to them from the street side.
+                steps = new[] { new Step("Open the shop shutters") { act = "Open the shutters", o = 12.6f, s = 14f, legs = new[] {
+                        L.At(11.7f, 14f).Do("high", 4f, "Rolling up the shutters", 1.7f).Look(12.9f, 14f) } },
+                    new Step("Sell a team jersey") { act = "Serve the fan", actor = "fan1", o = 14.6f, s = 14f, turn = 180f, legs = new[] {
+                        L.At(11.7f, 14f).Say("Fold a jersey for the fan").Do("counter", 3f, "Folding the jersey", 1f).Look(12.9f, 14f).Hold("bag").Then("come"),
+                        L.At(11.7f, 14f).Do("give", 2.6f, "Handing over the jersey", 1.05f).Look(12.9f, 14f).Hold("").Then("leave") } },
+                    new Step("Restock the caps and scarves") { act = "Fetch the box", o = 12.6f, s = 19.5f, legs = new[] {
+                        L.At(12.2f, 16.5f).Do("low", 2f, "Lifting the box", 0.5f).Look(12.6f, 15.4f).Hold("crate"),
+                        L.At(11.7f, 19.5f).Say("Carry it to the second counter").Do("counter", 4f, "Stacking caps and scarves", 1f).Look(12.9f, 19.5f).Hold("") } },
+                    new Step("Sell a signed ball") { act = "Serve the fan", actor = "fan2", o = 14.6f, s = 19.5f, turn = 180f, legs = new[] {
+                        L.At(11.7f, 19.5f).Say("Take the signed ball from its box").Do("counter", 3f, "Packing the ball", 1f).Look(12.9f, 19.5f).Hold("bag").Then("come"),
+                        L.At(11.7f, 19.5f).Do("give", 2.6f, "Handing over the ball", 1.05f).Look(12.9f, 19.5f).Hold("").Then("leave") } },
+                    new Step("Count the cash register with Marcus") { act = "Open the register", o = 12.6f, s = 12f, legs = new[] {
+                        L.At(11.6f, 12.8f).Do("counter", 5f, "Counting the cash register", 1f).Look(12.9f, 13.4f) } } } },
             new Job { id = "ranger", title = "Park ranger", at = Park, level = 4, pay = 60, xp = 6, riding = true, open = 7f, close = 19f, hours = 2f, spread = 1f,
                 blurb = "Ride around Central Park making sure everyone is safe.",
                 // Real people and things on the park loop (B1413; user: "--but there was no one to tell these things").
                 steps = new[] { new Step("Check the pond path") { o = 26f, s = 0f },
-                    new Step("Find the lost child") { act = "Talk to her", actor = "girl", then = "follow", o = 14f, s = 24f },
-                    new Step("Take her to her mother") { act = "Reunite them", actor = "mom", then = "reunite", o = -14f, s = 26f },
-                    new Step("Ask the cyclist to slow down") { act = "Ask him to slow down", actor = "cyclist", then = "ride", o = 4f, s = 30f },
-                    new Step("Check on the picnic lawn") { act = "Say hello", actor = "picnic", o = -14f, s = -25f, turn = 0f },
-                    new Step("Move the fallen branch off the bridle path") { act = "Move the branch", actor = "branch", then = "branch", o = 15f, s = -24f, turn = 0f },
-                    new Step("Report back to Dale") { act = "Report in", o = 27f, s = 2f } } },
+                    new Step("Find the lost child") { act = "Talk to her", actor = "girl", then = "follow", o = 14f, s = 24f, legs = new[] { L.Here().Wait(2.5f, "Talking to her") } },
+                    new Step("Take her to her mother") { act = "Reunite them", actor = "mom", then = "reunite", o = -14f, s = 26f, legs = new[] { L.Here().Wait(2f, "Bringing her to her mother") } },
+                    new Step("Ask the cyclist to slow down") { act = "Call out to him", actor = "cyclist", then = "ride", o = 4f, s = 30f, legs = new[] { L.Here().Beside(3f, "Riding beside him") } },
+                    new Step("Check on the picnic lawn") { act = "Say hello", actor = "picnic", o = -14f, s = -25f, turn = 0f, legs = new[] { L.Here().Wait(2.5f, "Checking on the picnic") } },
+                    // On foot: you get off, take hold of the branch and drag it into the grass yourself.
+                    new Step("Move the fallen branch off the bridle path") { act = "Grab the branch", actor = "branch", foot = true, o = 15f, s = -24f, turn = 0f, legs = new[] {
+                        L.Here().Then("drag"), L.Here(0f, 5f).Say("Drag it off the path into the grass").Then("drop") } },
+                    new Step("Report back to Dale") { act = "Report in", o = 27f, s = 2f, legs = new[] { L.Here().Wait(2f, "Reporting to Dale") } } } },
             new Job { id = "tour", title = "Tour guide", at = HorsePlaza, level = 4, pay = 75, xp = 6, riding = true, open = 10f, close = 20f, hours = 3f,
                 blurb = "Lead tourists around the city on horseback and teach them about its buildings.",
                 steps = new[] {
@@ -211,36 +249,62 @@ namespace Jobs
                 // The patients you see outside the clinic: the mare at the rail and the pony past the planters (JobHorses
                 // spots 1 and 6), and a barn kitten by the basket (B1413).
                 steps = new[] {
-                    new Step("Walk the mare with colic", "Vera: \"Keep a colicky horse walking and never let it roll. She's easing already.\"") { act = "Walk her", o = 2.3f, s = -4.6f },
-                    new Step("Bandage the pony's cut leg", "Vera: \"Clean it, pad it, wrap it firm but never tight. He'll be sound in a week.\"") { act = "Bandage it", o = 1.5f, s = 7.2f },
-                    new Step("Feed the barn kitten by hand", "Vera: \"Little and often, and keep her warm. Listen to that purr.\"  Healed.") { act = "Feed her", actor = "kitten", o = 1.7f, s = -8.6f, turn = 200f },
-                    new Step("Soak the mare's sore hoof", "Vera: \"Warm salt water draws an abscess out. Feel how the heat in the hoof has gone?\"") { act = "Soak the hoof", o = 2.3f, s = -4.6f },
-                    new Step("Give the pony his medicine", "Vera: \"Hide the pill in a carrot and praise him after. That leg will stay clean.\"  Healed.") { act = "Give the medicine", o = 1.5f, s = 7.2f },
-                    new Step("Listen to the mare's heart", "Vera: \"Slow and steady. She can go home tonight.\"  Healed.") { act = "Listen", o = 2.3f, s = -4.6f } } },
+                    new Step("Walk the mare with colic", "Vera: \"Keep a colicky horse walking and never let it roll. She's easing already.\"") { act = "Untie her", o = 2.3f, s = -4.6f, legs = new[] {
+                        L.Here().Then("take"),
+                        L.At(4.8f, 4f).Say("Walk her along the curb"),
+                        L.At(4.8f, -13f).Say("Turn and walk her back"),
+                        L.At(2.4f, -2f).Say("Bring her back to the rail").Then("tie") } },
+                    new Step("Bandage the pony's cut leg", "Vera: \"Clean it, pad it, wrap it firm but never tight. He'll be sound in a week.\"") { act = "Kneel by the pony", o = 1.5f, s = 7.2f, legs = new[] {
+                        L.At(2.7f, 7.4f).Do("low", 6f, "Wrapping the bandage", 0.4f).Look(1.5f, 7.6f) } },
+                    new Step("Feed the barn kitten by hand", "Vera: \"Little and often, and keep her warm. Listen to that purr.\"  Healed.") { act = "Feed her", actor = "kitten", o = 1.7f, s = -8.6f, turn = 200f, legs = new[] {
+                        L.Here().Do("low", 5f, "Feeding her by hand", 0.3f) } },
+                    new Step("Soak the mare's sore hoof", "Vera: \"Warm salt water draws an abscess out. Feel how the heat in the hoof has gone?\"") { act = "Fetch warm water", o = 2.3f, s = -4.6f, legs = new[] {
+                        L.At(3.6f, -7.6f).Say("Fill a bucket at the trough").Do("scoop", 2.5f, "Filling the bucket", 0.6f).Look(2.3f, -7.6f).Hold("bucket"),
+                        L.At(1.3f, -4.8f).Say("Carry it to the mare").Do("low", 5f, "Soaking the hoof", 0.4f).Look(2.3f, -4.6f).Hold("") } },
+                    new Step("Give the pony his medicine", "Vera: \"Hide the pill in a carrot and praise him after. That leg will stay clean.\"  Healed.") { act = "Take the carrot", o = 1.5f, s = 7.2f, legs = new[] {
+                        L.At(2.7f, 8f).Do("give", 4f, "Offering the carrot", 0.85f).Look(1.5f, 8.2f) } },
+                    new Step("Listen to the mare's heart", "Vera: \"Slow and steady. She can go home tonight.\"  Healed.") { act = "Take the stethoscope", o = 2.3f, s = -4.6f, legs = new[] {
+                        L.At(1.3f, -4.8f).Do("listen", 5f, "Listening to her heart", 1.15f).Look(2.3f, -4.4f) } } } },
             // B1422 (user, Dec 25, 2026: "add city job as a farrier"): shoe the horse tied at Finn's rail (JobHorses spot 7),
             // shaping the shoe at the anvil on the sidewalk (JobsBuild "farrier").
             new Job { id = "farrier", title = "Farrier", at = Farrier, level = 3, pay = 65, xp = 6, open = 8f, close = 18f, hours = 2f,
                 blurb = "Shoe city horses at Finn's Farrier: trim the hooves, shape the shoes at the anvil and nail them on.",
                 steps = new[] {
-                    new Step("Pick up the horse's front hoof", "Finn: \"Run your hand down the leg and lean on his shoulder. He'll give it to you.\"") { act = "Pick up the hoof", o = 2.3f, s = -4f },
-                    new Step("Pull the old shoe", "Finn: \"Open the clinches first, then lever it off heel to toe.\"") { act = "Pull the shoe", o = 2.3f, s = -4f },
-                    new Step("Trim and rasp the hoof", "Finn: \"Take off just the new growth and keep it level. Never into the white line.\"") { act = "Trim the hoof", o = 2.3f, s = -4f },
-                    new Step("Shape the new shoe at the anvil", "Finn: \"Hot shoe, a few blows on the horn, and check it against the hoof.\"") { act = "Shape the shoe", o = 1.4f, s = -0.8f },
-                    new Step("Fit and nail on the shoe", "Finn: \"Nails angle out through the wall, then clinch them over. Neat job.\"") { act = "Fit the shoe", o = 2.3f, s = -4f },
-                    new Step("Walk him out and check he's sound", "Finn: \"Even on all four. He's good for another six weeks.\"") { act = "Walk him out", o = 2.3f, s = -4f } } },
+                    new Step("Pick up the horse's front hoof", "Finn: \"Run your hand down the leg and lean on his shoulder. He'll give it to you.\"") { act = "Pick up the hoof", o = 2.3f, s = -4f, legs = new[] {
+                        L.At(1.3f, -4.2f).Do("low", 3.5f, "Lifting the hoof", 0.45f).Look(2.3f, -4.2f) } },
+                    new Step("Pull the old shoe", "Finn: \"Open the clinches first, then lever it off heel to toe.\"") { act = "Pull the shoe", o = 2.3f, s = -4f, legs = new[] {
+                        L.At(1.3f, -4.2f).Do("low", 4.5f, "Levering off the old shoe", 0.45f).Look(2.3f, -4.2f) } },
+                    new Step("Trim and rasp the hoof", "Finn: \"Take off just the new growth and keep it level. Never into the white line.\"") { act = "Trim the hoof", o = 2.3f, s = -4f, legs = new[] {
+                        L.At(1.3f, -4.2f).Do("low", 5f, "Rasping the hoof level", 0.45f).Look(2.3f, -4.2f) } },
+                    new Step("Shape the new shoe at the anvil", "Finn: \"Hot shoe, a few blows on the horn, and check it against the hoof.\"") { act = "Take the hammer", o = 1.4f, s = -0.8f, legs = new[] {
+                        L.At(2.4f, -0.8f).Do("hammer", 6f, "Hammering the shoe", 0.8f).Look(1.4f, -0.8f) } },
+                    new Step("Fit and nail on the shoe", "Finn: \"Nails angle out through the wall, then clinch them over. Neat job.\"") { act = "Fit the shoe", o = 2.3f, s = -4f, legs = new[] {
+                        L.At(1.3f, -4.2f).Do("nail", 5.5f, "Nailing on the shoe", 0.45f).Look(2.3f, -4.2f) } },
+                    new Step("Walk him out and check he's sound", "Finn: \"Even on all four. He's good for another six weeks.\"") { act = "Untie him", o = 2.3f, s = -4f, legs = new[] {
+                        L.Here().Then("take"),
+                        L.At(4.8f, -13f).Say("Walk him along the curb"),
+                        L.At(4.8f, 2f).Say("Turn and walk him back"),
+                        L.At(2.4f, -1.6f).Say("Bring him back to the rail").Then("tie") } } } },
             // B1685 (user, Dec 26, 2026: "Yes, both, plus some associated buildings there"): the grape harvest at Ridge
             // Vineyard, fall only. The pickers stand at the first row of vines; the press is in the winery.
             new Job { id = "harvest", title = "Grape harvester", at = Vineyard, level = 1, pay = 45, xp = 5, open = 7f, close = 17f, hours = 2f,
                 season = Rider.Seasons.Season.Fall,
                 blurb = "Bring in the fall harvest at Ridge Vineyard: cut grapes, carry the crates and work the press.",
                 steps = new[] {
-                    new Step("Take a crate from Elena", "Elena: \"Only the dark bunches. Leave the green ones for the birds.\"") { act = "Take a crate", o = 4.5f, s = 3f },
-                    new Step("Cut grapes beside Rosario", "Rosario: \"Hold the bunch in your palm and snip the stem. Never pull.\"") { act = "Cut the grapes", actor = "picker1", o = -40.9f, s = -12f, turn = 180f },
-                    new Step("Fill your crate down the row with Ben", "Ben: \"That's a full one. Bend your knees when you lift it.\"") { act = "Fill the crate", actor = "picker2", o = -40.9f, s = -28f, turn = 180f },
-                    new Step("Load the crate on the grape cart", "One more crate on the cart. The bees come along for the ride.") { act = "Load the crate", o = 6.2f, s = -6.5f },
-                    new Step("Sort the grapes in the winery", "You pick out the leaves and stems until only grapes are left.") { act = "Sort the grapes", o = -3.1f, s = -1.9f, indoors = true },
-                    new Step("Tip the grapes into the press", "Sweet dark juice runs into the tub.") { act = "Tip them in", o = -3.9f, s = 1.6f, indoors = true },
-                    new Step("Report to Elena", "Elena: \"A good day's picking. Have a glass of juice in the farm shop, you've earned it.\"") { act = "Report in", o = 4.5f, s = 3f } } },
+                    new Step("Take a crate from Elena", "Elena: \"Only the dark bunches. Leave the green ones for the birds.\"") { act = "Take a crate", o = 4.5f, s = 3f, legs = new[] {
+                        L.Here().Do("give", 2f, "Taking a crate", 1f).Hold("crate") } },
+                    new Step("Cut grapes beside Rosario", "Rosario: \"Hold the bunch in your palm and snip the stem. Never pull.\"") { act = "Cut the grapes", actor = "picker1", o = -40.9f, s = -12f, turn = 180f, legs = new[] {
+                        L.Here(0f, 1.3f).Do("high", 5f, "Cutting grapes", 1.25f).Look(-43f, -10.7f) } },
+                    new Step("Fill your crate down the row with Ben", "Ben: \"That's a full one. Bend your knees when you lift it.\"") { act = "Fill the crate", actor = "picker2", o = -40.9f, s = -28f, turn = 180f, legs = new[] {
+                        L.Here(0f, 1.3f).Do("high", 5f, "Filling the crate", 1.2f).Look(-43f, -26.7f) } },
+                    new Step("Load the crate on the grape cart", "One more crate on the cart. The bees come along for the ride.") { act = "Load the crate", o = 6.2f, s = -6.5f, legs = new[] {
+                        L.Here().Do("give", 2.5f, "Lifting the crate onto the cart", 1f).Hold("") } },
+                    new Step("Sort the grapes in the winery", "You pick out the leaves and stems until only grapes are left.") { act = "Sort the grapes", o = -3.1f, s = -1.9f, indoors = true, legs = new[] {
+                        L.Here().Do("counter", 5f, "Picking out leaves and stems", 0.95f) } },
+                    new Step("Tip the grapes into the press", "Sweet dark juice runs into the tub.") { act = "Tip them in", o = -3.9f, s = 1.6f, indoors = true, legs = new[] {
+                        L.Here().Do("pour", 3.5f, "Tipping the grapes into the press", 1f) } },
+                    new Step("Report to Elena", "Elena: \"A good day's picking. Have a glass of juice in the farm shop, you've earned it.\"") { act = "Report in", o = 4.5f, s = 3f, legs = new[] {
+                        L.Here().Wait(2f, "Talking with Elena") } } } },
             // B1812 (user, Dec 27, 2026: "another job: horse cart driver, you buy a cart to do it at Mark's ... you can then take
             // people to different places, you get paid based on how far the ride is and for doing the job").
             new Job { id = CartJob, title = "Horse cart driver", at = Station, level = 1, pay = 40, xp = 6, riding = true, open = 7f, close = 22f, hours = 4f,
@@ -250,8 +314,16 @@ namespace Jobs
                 blurb = "Ride around the city as a police officer, keeping its streets safe.",
                 steps = new[] { new Step("Patrol past Market Hall", MarketHall), new Step("Patrol past the Canal Bridge", Canal), new Step("Patrol the Lantern District", Lantern),
                     new Step("Patrol past the Courthouse", Courthouse), new Step("Patrol past the Grand Theater", Theater), new Step("Patrol past the City Bank", Bank),
-                    new Step("Report back at the station", Police) { act = "Report to Rivera" } } },
+                    new Step("Report back at the station", Police) { act = "Report to Rivera", legs = new[] { L.Here().Wait(2f, "Reporting to Rivera") } } } },
         };
+
+        /// <summary>A pony ride: the child gets up behind your saddle, you walk the horse down the street and back at no more
+        /// than a trot, and the child gets down again.</summary>
+        static L[] PonyRide(string them) => new[] {
+            L.Here().Then("come"),
+            L.Here().Wait(2.5f, "Lifting " + them + " up").Then("up"),
+            L.Here(0f, 14f).Say("Walk " + them + " down the street").Pace(4.6f),
+            L.Here(0f, 0.01f).Say("Bring " + them + " back").Pace(4.6f).Wait(1.4f, "Helping " + them + " down").Then("down") };
 
         // What is said as each stop is done, for jobs whose steps have no line of their own: every job sounds like itself.
         static readonly Dictionary<string, string[]> DoneLines = new Dictionary<string, string[]>
@@ -266,7 +338,7 @@ namespace Jobs
                 "Sold: a ball signed by the whole team.", "Register balanced to the coin." } },
             { "ranger", new[] { "All quiet by the pond.", "\"I can't find my mommy.\"  She takes hold of your stirrup and walks along with you.",
                 "\"Mommy!\"  Reunited. Her mother thanks you twice.", "\"Sorry, ranger!\"  The cyclist slows right down and waves.",
-                "The picnickers offer you a sandwich. All safe.", "You drag the branch into the trees. Bridle path clear.", "Dale: \"Quiet day. Just how we like it.\"" } },
+                "The picnickers offer you a sandwich. All safe.", "You drag the branch into the grass. Bridle path clear. Back in the saddle!", "Dale: \"Quiet day. Just how we like it.\"" } },
             { "instructor", new[] { "Lily: \"We made it, and I kept him right behind you!\"", "Lily: \"Oh, I get it now! Look where you want to go.\"", "A clean halt, and he stands. Lily grins.",
                 "Lily: \"Over every pole, and he never touched one!\"", "Lily: \"I cantered the whole way around! Can we do it again next week?\"" } },
             { "police", new[] { "A tourist asks for a photo with your horse.", "Traffic flows again at the bridge.", "The Lantern District is calm.",
@@ -458,12 +530,13 @@ namespace Jobs
 
         // ------------------------------------------------------------------ a shift
 
-        class Stop { public string what, tip, act, actor, then; public float turn = float.NaN; public Vector3 pos; public bool ground, indoors; public JobActor who, who2; public int ride = -1, fare; public string with; }
+        class Stop { public string what, tip, act, actor, then; public float turn = float.NaN; public Vector3 pos; public bool ground, indoors; public JobActor who, who2; public int ride = -1, fare; public string with; public L[] legs; public bool foot; public float so, ss; public Place at; }
 
         Job shift;
         readonly List<Stop> stops = new List<Stop>();
         int next;
         float endsAt;           // in game hours from day 0 (day * 24 + hour)
+        JobTask task;           // a stop being done by hand, leg by leg (JobTask)
         JobLesson lesson;       // the riding instructor's assistant: the ride you and your student do (B1810)
         Stop ready;             // the stop whose button is showing (you are at it), or null
         JobActor follower;      // the lost child walking with you to her mother
@@ -530,22 +603,26 @@ namespace Jobs
             return $"{greet} Ready when you are. Press Start shift by the door{(held.riding ? ", and bring your horse" : "")}.";
         }
 
+        /// <summary>Unloading at a barn: your horse stands while you empty the saddlebags.</summary>
+        static L[] Unload(string what) => new[] { L.Here().Wait(4f, "Unloading " + what) };
+
         // The delivery round: feed to two barns, then lunch orders from the diner to three customers, new each day.
         static Step[] DeliveryRound(int day)
         {
             var rnd = new System.Random(day * 7919 + 17);
             var barns = new List<Step> {
-                new Step("Deliver hay bales to the Equestrian Center", Equestrian) { act = "Unload the hay" }, new Step("Deliver grain to the City Horse Market", HorseMarket) { act = "Unload the grain" },
-                new Step("Deliver pony feed to the City Zoo", Zoo) { act = "Unload the feed" }, new Step("Deliver oats to the police stables", Police) { act = "Unload the oats" } };
+                new Step("Deliver hay bales to the Equestrian Center", Equestrian) { act = "Unload the hay", legs = Unload("the hay") }, new Step("Deliver grain to the City Horse Market", HorseMarket) { act = "Unload the grain", legs = Unload("the grain") },
+                new Step("Deliver pony feed to the City Zoo", Zoo) { act = "Unload the feed", legs = Unload("the feed") }, new Step("Deliver oats to the police stables", Police) { act = "Unload the oats", legs = Unload("the oats") } };
             var people = new List<Step> {
                 new Step("Deliver lunch to the Courthouse", Courthouse), new Step("Deliver lunch to the Public Library", Library),
                 new Step("Deliver lunch to Union Station", Station), new Step("Deliver lunch to the Riverside Apartments", Apartments),
                 new Step("Deliver lunch to the City Hospital", Hospital), new Step("Deliver lunch to the City Bank", Bank) };
             var round = new List<Step>();
             for (int i = 0; i < 2; i++) { int k = rnd.Next(barns.Count); round.Add(barns[k]); barns.RemoveAt(k); }
-            round.Add(new Step("Pick up the lunch orders at Leo's Diner", Diner) { act = "Pick up the orders" });
+            round.Add(new Step("Pick up the lunch orders at Leo's Diner", Diner) { act = "Pick up the orders", legs = new[] { L.Here().Wait(3f, "Packing the lunches in your saddlebags") } });
             // A customer waits at each door for the order (B1413).
-            for (int i = 0; i < 3; i++) { int k = rnd.Next(people.Count); var st = people[k]; st.act = "Hand over the lunch"; st.actor = "cust" + (i + 1); round.Add(st); people.RemoveAt(k); }
+            for (int i = 0; i < 3; i++) { int k = rnd.Next(people.Count); var st = people[k]; st.act = "Call the customer"; st.actor = "cust" + (i + 1);
+                st.legs = new[] { L.Here().Then("come"), L.Here().Wait(4.5f, "Handing over the lunch").Then("leave") }; round.Add(st); people.RemoveAt(k); }
             return round.ToArray();
         }
 
@@ -561,12 +638,16 @@ namespace Jobs
             foreach (var st in steps)
             {
                 Vector3 pos;
-                if (st.then == "board") pos = st.place.Value.At(2.5f, 3f);           // waiting on the sidewalk by the door
-                else if (st.then == "alight") pos = st.place.Value.At(7f, 0f);
-                else if (st.place != null) pos = st.place.Value.name == Park.name ? st.place.Value.At(0f, 0f) : st.place.Value.At(8f, 0f);
-                else if (st.o != null) pos = j.at.At(st.o.Value, st.s ?? 0f);
-                else { var s = ring[spot++ % ring.Length]; pos = j.at.At(s.o * j.spread, s.s * j.spread); }
-                stops.Add(new Stop { what = st.what, tip = st.tip, pos = pos, act = st.act, actor = st.actor, then = st.then, turn = st.turn, indoors = st.indoors, ride = st.ride, with = st.with, fare = st.fare });
+                Place door = st.place ?? j.at;
+                float so, ss = 0f;
+                if (st.then == "board") { so = 2.5f; ss = 3f; }           // waiting on the sidewalk by the door
+                else if (st.then == "alight") so = 7f;
+                else if (st.place != null) so = st.place.Value.name == Park.name ? 0f : 8f;
+                else if (st.o != null) { so = st.o.Value; ss = st.s ?? 0f; }
+                else { var s = ring[spot++ % ring.Length]; so = s.o * j.spread; ss = s.s * j.spread; }
+                pos = door.At(so, ss);
+                stops.Add(new Stop { what = st.what, tip = st.tip, pos = pos, act = st.act, actor = st.actor, then = st.then, turn = st.turn, indoors = st.indoors, ride = st.ride, with = st.with, fare = st.fare,
+                    legs = st.legs, foot = st.foot, so = so, ss = ss, at = door });
             }
             shift = j;
             ready = null;
@@ -574,6 +655,8 @@ namespace Jobs
             var cast = JobActors.Find();
             if (cast != null) cast.HideAll();
             Stage(0);
+            if (task == null) task = GetComponent<JobTask>() ?? gameObject.AddComponent<JobTask>();
+            task.Stop();
             if (j.id == CartJob) TakeCart();
             if (j.id == "tour") JobTourists.Start(player != null ? player.transform : transform, Day * 31 + Shifts(j));    // tourists ride along (B1413)
             if (lesson != null) lesson.Stop();
@@ -590,8 +673,9 @@ namespace Jobs
             // (8 m/s riding, 3.2 m/s on foot) plus 15 s a stop, with a third to spare, and never past 11:45 PM.
             float route = 0f;
             Vector3 from = j.at.At(0f, 0f);
-            foreach (var st in stops) { route += Vector2.Distance(new Vector2(from.x, from.z), new Vector2(st.pos.x, st.pos.z)); from = st.pos; }
-            float needH = (route / (j.id == CartJob ? 5f : j.riding ? 8f : 3.2f) + 15f * stops.Count) * 1.3f / RanchClock.SecondsPerHour;
+            float work = 0f;        // the seconds the stops' own tasks take (JobTask)
+            foreach (var st in stops) { route += Vector2.Distance(new Vector2(from.x, from.z), new Vector2(st.pos.x, st.pos.z)); from = st.pos; work += JobTask.Seconds(st.legs); }
+            float needH = (route / (j.id == CartJob ? 5f : j.riding ? 8f : 3.2f) + 15f * stops.Count + work) * 1.3f / RanchClock.SecondsPerHour;
             float hours = Mathf.Max(j.hours, needH);
             if (RanchClock.Instance != null) hours = Mathf.Min(hours, Mathf.Max(j.hours, 23.75f - RanchClock.Instance.hour));
             endsAt = Now + hours;
@@ -638,6 +722,7 @@ namespace Jobs
             var cast = JobActors.Find();
             if (cast != null) cast.HideAll();
             JobTourists.Stop();
+            if (task != null) task.Stop();
             if (j.id == CartJob) LeaveCart();
             if (lesson != null) lesson.Stop();
             lesson = null;
@@ -817,7 +902,7 @@ namespace Jobs
                 var side = new Vector3(o.z, 0f, -o.x);
                 Vector3 from = s.pos - o * 20f - side * 2f, to = s.pos + o * 20f + side * 2f;
                 a.Show(from, Mathf.Atan2(to.x - from.x, to.z - from.z) * Mathf.Rad2Deg);
-                a.RideBetween(from, to, 6.5f);
+                a.RideBetween(from, to, 5.5f);
             }
         }
 
@@ -890,7 +975,14 @@ namespace Jobs
                     if (both) { if (Complete()) return; }
                     else if (lesson.On && !player.Riding && Time.time > saidUntil) Say("Get back on your horse to go on with the lesson.", 2f);
                 }
-                if (next < stops.Count && (lesson == null || !lesson.On))
+                if (task != null && task.On)
+                {
+                    // A stop being done by hand: it is done when its last leg is (JobTask).
+                    bool all = task.Tick(player, out string say);
+                    if (say != null) Say(say, 3.5f);
+                    if (all && Complete()) return;
+                }
+                else if (next < stops.Count && (lesson == null || !lesson.On))
                 {
                     var s = stops[next];
                     // A moving stop (the cyclist): the marker and the reach go with him.
@@ -899,10 +991,13 @@ namespace Jobs
                     ready = null;
                     if (dx * dx + dz * dz < r * r)
                     {
-                        if (shift.riding && !player.Riding) Say("Get back on your horse for this one.", 2f);
-                        else if (!shift.riding && player.Riding) Say("Get off your horse to do this.", 2f);
+                        bool saddle = shift.riding && !s.foot;
+                        if (saddle && !player.Riding) Say("Get back on your horse for this one.", 2f);
+                        else if (!saddle && player.Riding) Say("Get off your horse to do this.", 2f);
                         else if (shift.id == CartJob && player.Mount.Speed > 0.3f) { if (Time.time > saidUntil) Say("Whoa. Stop here for your passenger.", 1.5f); }
-                        else if (s.act != null) ready = s;          // the button does it (DrawAct)
+                        else if (s.act != null) ready = s;          // the button starts it (DrawShift)
+                        // A tour stop counts when your tourists are there too, not only you (they do the action as well).
+                        else if (shift.id == "tour" && JobTourists.Nearest(p) > 28f) { if (Time.time > saidUntil) Say("Wait here for your tourists to catch up.", 2f); }
                         else if (Complete()) return;
                     }
                     if (shift.id == "tour") JobTourists.Tend(player.transform);
@@ -910,7 +1005,7 @@ namespace Jobs
                     if (follower != null && follower.Behind > 30f && Time.time > saidUntil) Say("Slow down, she can't keep up!", 2.5f);
                 }
                 // A lesson under way is ridden to its end.
-                if (shift != null && Now >= endsAt && (lesson == null || !lesson.On)) { EndShift("The shift is over."); return; }
+                if (shift != null && Now >= endsAt && (lesson == null || !lesson.On) && (task == null || !task.On || Now >= endsAt + 0.5f)) { EndShift("The shift is over."); return; }
                 // Riding far off ends the shift (more than about a mile from the workplace).
                 if (shift != null)
                 {
@@ -1073,6 +1168,11 @@ namespace Jobs
                     line2 = lesson.Line2;
                     DrawMarker(new Stop { pos = lesson.Coin, indoors = true });
                 }
+                else if (task != null && task.On)
+                {
+                    line2 = task.Line2(player != null ? player.transform.position : transform.position);
+                    DrawMarker(new Stop { pos = task.Coin, indoors = s.indoors });
+                }
                 else DrawMarker(s);
             }
             RanchHud.Label(new Rect(r.x + 6f, r.y, r.width - 12f, r.height * 0.5f), line1, label);
@@ -1086,7 +1186,18 @@ namespace Jobs
                 GUI.color = new Color(1f, 1f, 1f, 0.95f);
                 if (RanchHud.Button(OfferRect(), ready.act, button))
                 {
-                    if (ready.ride < 0 || lesson == null) Complete();
+                    if (ready.legs != null && task != null)
+                    {
+                        // The lost child has to be with you before she can be handed to her mother.
+                        if (ready.then == "reunite" && follower != null && follower.Behind > 12f) Say("Wait for her to catch up first.", 2.5f);
+                        else
+                        {
+                            var st = ready;
+                            task.Begin(st.legs, st.at.At, st.so, st.ss, st.pos, shift.riding && !st.foot ? 9f : 6f, st.who, shift.riding && !st.foot);
+                            ready = null;
+                        }
+                    }
+                    else if (ready.ride < 0 || lesson == null) Complete();
                     else { if (lesson.Begin(ready.ride, out string say)) ready = null; Say(say, 5f); }
                 }
                 GUI.color = Color.white;
@@ -1127,7 +1238,7 @@ namespace Jobs
             GUI.color = Color.white;
         }
 
-        static string Distance(float meters)
+        internal static string Distance(float meters)
         {
             float feet = meters * 3.28084f;
             if (feet < 1000f) return $"{Mathf.RoundToInt(feet / 10f) * 10} ft";

@@ -21,6 +21,19 @@ namespace Jobs
 
         public static int Count { get { int n = 0; foreach (var r in riding) if (r != null) n++; return n; } }
 
+        /// <summary>How far from a spot the nearest tourist is, m; 0 when nobody rides along.</summary>
+        public static float Nearest(Vector3 p)
+        {
+            float best = float.MaxValue;
+            foreach (var r in riding)
+            {
+                if (r == null || r.horse == null) continue;
+                Vector3 d = r.horse.transform.position - p; d.y = 0f;
+                best = Mathf.Min(best, d.magnitude);
+            }
+            return best == float.MaxValue ? 0f : best;
+        }
+
         /// <summary>How far behind you the k-th tourist rides, m: in pairs a horse's length and a half apart, each pair a little staggered.</summary>
         static float Gap(int k) => 6f + 4.5f * (k / 2) + 0.9f * (k % 2);
 
