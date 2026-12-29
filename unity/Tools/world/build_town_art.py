@@ -1489,7 +1489,8 @@ def track_rail():
 
 def arena_letter():
     m = Mesh("ArenaLetter")
-    m.box("t_white", (0, 0.03, 0.3), (0.08, 0.08, 0.7))
+    # the board stands on top of its post: the letter is on both sides, and the post used to run up over it at the back (B1879)
+    m.box("t_white", (0, 0, 0.18), (0.08, 0.08, 0.5))
     m.box("t_sign", (0, 0, 0.62), (0.42, 0.05, 0.42))
     ob = m.finish()
     set_uv_rect(ob, "t_sign", 0, 0, 0.25, 1, 0, 2)
@@ -1505,7 +1506,7 @@ def judge_box():
     m.box("t_white", (0, 1.25, 1.5), (2.6, 0.1, 1.4))
     m.box("t_wood", (0, 0, 1.28), (2.3, 2.3, 0.05))
     m.prism("t_roof_slate", [(-1.6, 2.2), (1.6, 2.2), (0, 3.2)], 'x', -1.55, 1.55)
-    return m.finish()
+    return m.finish("out")
 
 
 def jump(name, oxer):
@@ -2581,6 +2582,48 @@ def city_block(pool=None):
             m.box("t_white", (k * 7.4, sgn * 36.95, 0.055), (3.0, 0.1, 0.01))
             m.box("t_white", (sgn * 36.95, k * 7.4, 0.055), (0.1, 3.0, 0.01))
     return m.finish()
+
+
+def city_edge(name, open_sides=(), canal=False, canal_ends=()):
+    """The street half, curb and sidewalk round a street cell that has no paved block: the parks' lawns and the canal's quays
+    (B1867, user: "Grass in the road"; the cell's lawn ran out to the middle of every street round it). Sides are "-x", "x", "-y",
+    "y". open_sides have no street: Central Park's cells join there. canal: the quays bring their own paving, and the canal
+    goes on under the cross streets' own bridges, except at canal_ends, where it stops short of the street."""
+    m = Mesh(name)
+    has = {s: s not in open_sides for s in ("-x", "x", "-y", "y")}
+
+    def ring(mat, out, inn, z0, z1):
+        """Strips between the squares of half size inn and out, on the sides that have a street."""
+        x0, x1 = -out if has["-x"] else -37.0, out if has["x"] else 37.0
+        y0, y1 = -inn if has["-y"] else -37.0, inn if has["y"] else 37.0
+        for s, sg in (("-y", -1), ("y", 1)):
+            if has[s]:
+                m.box(mat, ((x0 + x1) / 2, sg * (out + inn) / 2, (z0 + z1) / 2), (x1 - x0, out - inn, z1 - z0))
+        for s, sg in (("-x", -1), ("x", 1)):
+            if not has[s]:
+                continue
+            spans = [(y0, y1)] if not canal or s in canal_ends else [(y0, -13.8), (13.8, y1)]       # the bridges' ends
+            for a, b in spans:
+                m.box(mat, (sg * (out + inn) / 2, (a + b) / 2, (z0 + z1) / 2), (out - inn, b - a, z1 - z0))
+
+    ring("c_asphalt", 37.0, 30.0, -0.45, 0.05)
+    if not canal:
+        ring("c_pave", 30.0, 27.0, -0.2, 0.2)
+        ring("c_concrete", 27.0, 26.6, -0.2, 0.1)                       # a low edge down to the lawn
+    for k in range(-4, 5):                                             # the same dashed center lines as city_block
+        for sgn, a, b in ((-1, "-x", "-y"), (1, "x", "y")):
+            if has[b]:
+                m.box("t_white", (k * 7.4, sgn * 36.95, 0.055), (3.0, 0.1, 0.01))
+            if has[a] and (not canal or a in canal_ends or abs(k) > 2):
+                m.box("t_white", (sgn * 36.95, k * 7.4, 0.055), (0.1, 3.0, 0.01))
+    return m.finish()
+
+
+# Unity local x is Blender -x and z is -y, so a corner's streets are at +x and +z there; make_world.py turns it for each corner.
+CITY_EDGES = {"CityLawnBlock": lambda: city_edge("CityLawnBlock"),
+              "CityLawnCorner": lambda: city_edge("CityLawnCorner", open_sides=("x", "y")),
+              "CityCanalBlock": lambda: city_edge("CityCanalBlock", canal=True),
+              "CityCanalEnd": lambda: city_edge("CityCanalEnd", canal=True, canal_ends=("x",))}      # the full street is at Unity -x
 
 
 
@@ -6745,7 +6788,7 @@ def main():
     # pass 3 landmarks
     facade_textures()
     for name, fn in [("MineHeadframe", mine_headframe), ("MineShed", mine_shed), ("OreCart", ore_cart),
-                     ("MineTrack", mine_track), ("CityBlock", city_block)]:
+                     ("MineTrack", mine_track), ("CityBlock", city_block)] + list(CITY_EDGES.items()):
         clear()
         export([fn()], name)
     city = [("CityLow1", [(6, 4, 4)], "c_fac_brick", "tank"), ("CityLow2", [(8, 4, 3)], "c_fac_concrete", None),

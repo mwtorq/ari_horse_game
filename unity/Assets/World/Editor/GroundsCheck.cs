@@ -32,10 +32,10 @@ namespace World.EditorTools
             {
                 if (done || !path.EndsWith("/Ranch.unity")) return;
                 done = true;
-                int bad = Run() + Lamps();
+                int bad = Run() + Lamps() + Streets();
                 if (bad > 0 && Application.isBatchMode)
                 {
-                    Debug.LogError($"[World] grounds check failed: {bad} landmarks reach into the street (B1586) or have lights on their grounds (B1662)");
+                    Debug.LogError($"[World] grounds check failed: {bad} landmarks reach into the street (B1586) or have lights on their grounds (B1662), or streets are half missing (B1867)");
                     EditorApplication.Exit(1);
                 }
             };
@@ -53,6 +53,38 @@ namespace World.EditorTools
                 return Rect.MinMaxRect(l.x - h, l.z - h, l.x + h, l.z + h);
             }
             return null;
+        }
+
+        /// <summary>The city's 74 m street cells: each carries its half of the streets round it. A paved block, or the street edge
+        /// of a lawn or of the canal (build_town_art.py city_block and city_edge).</summary>
+        public static bool IsStreetCell(string model) => model == "CityBlock" || IsStreetEdge(model);
+        public static bool IsStreetEdge(string model) => model.StartsWith("CityLawn", StringComparison.Ordinal) || model.StartsWith("CityCanal", StringComparison.Ordinal);
+
+        /// <summary>B1867 (user, Dec 28, 2026: "Grass in the road", near Carousel Plaza): a park's cell had no street piece, so its lawn
+        /// ran out to the middle of the streets round it. No cell with streets on three sides may be without one.</summary>
+        static int Streets()
+        {
+            const float Cell = 74f;
+            var cells = new System.Collections.Generic.HashSet<Vector2Int>();
+            Vector2? first = null;
+            foreach (var p in JsonUtility.FromJson<PropFile>(File.ReadAllText(PropsFile)).props ?? new Prop[0])
+            {
+                if (!IsStreetCell(p.m)) continue;
+                first ??= new Vector2(p.x, p.z);
+                cells.Add(new Vector2Int(Mathf.RoundToInt((p.x - first.Value.x) / Cell), Mathf.RoundToInt((p.z - first.Value.y) / Cell)));
+            }
+            var sides = new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+            var bare = new System.Collections.Generic.HashSet<Vector2Int>();
+            foreach (var c in cells)
+                foreach (var s in sides)
+                {
+                    int near = 0;
+                    foreach (var t in sides) if (cells.Contains(c + s + t)) near++;
+                    if (near < 3 || cells.Contains(c + s) || !bare.Add(c + s)) continue;
+                    Debug.LogWarning($"[World] grounds FAIL street: no street round the city cell at {first.Value.x + (c + s).x * Cell:0}, {first.Value.y + (c + s).y * Cell:0}");
+                }
+            Debug.Log($"[World] street check: {cells.Count} city cells, {bare.Count} without their half of the street");
+            return bare.Count;
         }
 
         /// <summary>B1662 (user, Dec 26: "why are there lights ON the pitch at futbol stadium?"): no street lamp stands inside a

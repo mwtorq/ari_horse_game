@@ -32,7 +32,7 @@ namespace Theater
     /// Each new billing earns a keepsake from Marlowe once (featured act a rosette, headliner a framed playbill, star
     /// of the Grand a gilt trophy), kept with the ribbons in the bag (Economy.Ribbons, "theater_keepsake_2" to "_4");
     /// after a 4- or 5-star show a fan letter about your horse comes now and then (3 in 10), with nothing saved.
-    /// On the last day of each season (the 28th day of its game month, Rider.Seasons) the evening show is a gala night,
+    /// On the last day of each season (its 12th day, Rider.Seasons) the evening show is a gala night,
     /// "the Winter Gala" and so on: only a featured act or higher may sign up for it, the house is always full, the pay
     /// is doubled (on top of the evening's +25%) and the fame gained is half again as much, and a 4- or 5-star act
     /// earns a gala rosette once per gala (Economy.Ribbons, "theater_gala_&lt;year&gt;_&lt;season&gt;"). Rehearsals and the

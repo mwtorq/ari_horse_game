@@ -148,6 +148,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 5:51 PM:** "add brief instructions to the ipad for parents artifact on how to adjust from windowed mode to full screen": the parents' iPad setup page says to choose Full Screen Apps under Settings > Multitasking & Gestures, then close and reopen the game (B1787, B1798).
 - **Dec 27, 6:26 PM:** the game gets its own privacy policy, modeled on another policy of the user's and published on its own Google Site, https://sites.google.com/view/a-horse-chapter-privacy-policy (B1803).
 - **Dec 28, 10:51 AM (B1845):** "I want every build to go to Firebase, but do not want to email testers every time necessarily": every build is shared with a Firebase group that has only the user in it; testers get a build, and its email, only with the `notify testers` label (B1790).
+- **Dec 28, 1:39 PM:** the game keeps supporting iOS 16; the minimum is not raised to iOS 17, and the harmless Xcode warning about it stays (B1851).
 
 ## 4. Art direction and look
 
@@ -520,6 +521,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 9:00 PM:** "pets are not growing their bond?": everything you do with a pet raises its bond, with no daily limit, and the game says how full the bar is each time; a day without food takes 6% instead of 12%, the thread's pick (B1797).
 - **Dec 28, 11:25 AM:** horses you turn out leave the barn one after another, nearest the door first (B1847).
 - **Dec 28, 11:39 AM:** horses in the pasture wear no tack; it goes back on immediately when you ride one from the pasture (B1850).
+- **Dec 28, 12:04 PM (B1852):** "how do you expand your barn (# of stalls)?", "yes", "1500/2000": Mark's sells two barn wings of four stalls each, the first for 1,500 coins at level 5 (10 stalls) and the second for 2,000 coins at level 10 (14 stalls in all).
+- **Dec 28, 12:16 PM (B1852):** "good", "I like it": the look of the two barn wings is approved from the Blender preview, the first wing on the side of the barn and the second a row behind it; "same PR for barn addition code" (12:15 PM): they go into PR 1399.
+- **Dec 28, 12:17 PM (B1854):** "back door out of barn to access the second wing?": the barn gets a back door that leads to the second wing behind it.
+- **Dec 28, 1:05 PM (B1857):** "fence in front of stalls?": nothing stands in front of a wing's stalls; the old field fence there comes down when the wing is bought (our reading of the question).
+- **Dec 28, 5:31 PM:** the tack room lights "should come on when you start to enter", not after you are further in (B1872).
 
 ## 7. Horses: models, breeds and looks
 
@@ -699,6 +705,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 9:49 AM:** Mow shows only when you are on grass at your ranch (B1837).
 - **Dec 28, 9:46 AM:** the three-dot menu's buttons are grouped by purpose (B1838).
 - **Dec 28, 10:32 AM (B1842):** "Now I can't run straight at gem mine": on foot you run where the camera looks; if you face another way, you turn to it as you set off and the view stays still.
+- **Dec 28, 12:37 PM:** Letting a stablehand go is only in the three-dot menu, and only while you stand near that stablehand, so it can't be pressed by accident (B1856).
+- **Dec 28, 2:32 PM:** tapping the town notice board's notice closes it, so Ride and the horse's other buttons can be reached beside the board (B1861).
+- **Dec 28, 2:47 PM:** on foot, a standing horse is solid: you stop at its side, and walking into it never pushes it (B1864).
 
 ## 9. Horse care and needs
 
@@ -1250,6 +1259,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 26, 2:54 PM (B1728):** "Iphone getting hot - address."
   The game draws 60 frames a second only while the device is cool and keeps up, and an even 30 when it is warm.
   Picture size and shadows are cut only on a device that is already hot (thread's choice, open to change).
+- **Dec 28, 5:36 PM (B1875):** "Go to cooler as soon as categorized as warm - and of course if hot."
+  This replaces the Dec 26 choice to cut picture size and shadows only on a device that is already hot (B1728).
+  Smooth follows the same rule, so it is 60 frames a second until the device is warm, no longer until it is hot (thread's reading, open to change).
 
 ## 20. Profiles, saves and accounts
 
@@ -1335,6 +1347,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 1:17 PM:** "a brief page with the two QR codes with instructions for parents to set this app up on an ipad": the page "A Horse Chapter: iPad setup for parents" is private until the user shares it, with dark text on white after "text is illegible" (B1787).
 - ~~**Dec 27, 11:11 PM:** making the iPhone builds faster is a todo, not started until the user says go: "Mark this as a todo" (B1827).~~ Replaced Dec 28, 10:07 AM.
 - **Dec 28, 10:07 AM:** "Start these optimizations": the three iPhone build speedups start now, and the world and screen checks stay as they are (B1827).
+- **Dec 28, 11:54 AM (B1851):** "include in 1399": the move to version 6 of the Unity build step goes into PR 1399 with the other workflow fixes, after one test build.
+- **Dec 28, 3:54 PM (B1866):** "can Android APK be added to Firebase?": yes, every `ongoing` APK goes to Firebase under the same rules as the iPhone version, beside the GitHub download.
+- **Dec 28, 5:12 PM (B1870):** a build that goes to testers describes "EVERYTHING since the LAST release where notify testers was flagged" in Firebase, on iPhone and Android; builds only the owner gets keep the short list.
 
 ## 22. Assets, licenses and secrets
 

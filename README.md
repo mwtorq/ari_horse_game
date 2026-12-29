@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 28, 2026 (through PR 1397): in active development.
+Status as of December 28, 2026 (through PR 1413): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -162,7 +162,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 
 - You can sleep in your bed from 6 PM on, and from anywhere on your ranch from 9 PM on.
 - If you are still up at midnight, the day ends and you wake at home.
-- The calendar runs through spring, summer, fall and winter, one game month (28 game days) each, and the land changes color with them.
+- The calendar runs through spring, summer, fall and winter, 12 game days each, and the land changes color with them.
 
 **The ranch, from rundown to restored**
 - The farm starts in the state of the "now" photo.
@@ -349,6 +349,7 @@ Each sport has a venue out in the countryside, with a host:
   - Carousel Plaza has a cobbled ring with rays of pale stone, trees around its edge and a striped ticket booth with a peaked tent roof.
   - The Bandshell's back has a stage door, windows and a concert poster, and the Science Center's shows the planets in order along a blue band.
   - The grass of the city parks stops at the curb, clear of the road.
+  - Every street around a small park, Central Park and the canal is paved across its full width, with a curb and a sidewalk along the lawn.
   - The Majestic Cinema's back has exits, a scenery dock, high windows and a painted wall sign, and the City Aquarium's has a tiled foot, white fins, wave bands and a keepers' dock.
   - The hospital, the gallery, the apartments and the two tallest office towers have doors, windows and loading bays at the back.
   - The platforms are paved, with iron brackets, hanging lamps, name boards, benches and a cart of trunks.
@@ -620,6 +621,7 @@ Each sport has a venue out in the countryside, with a host:
 - Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with a depot whose waiting room you can walk into, with a plank ceiling, board wainscot, benches, a paneled ticket counter with a rack of tickets and a shelf of ledgers and packages behind it, wall lamps, a departures board, a stove and a clock) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
 - Blackberry Homestead has a real kitchen garden beside the house: six raised beds of tomatoes, peppers, beans, carrots, beets, cabbages, chard and strawberries, two rows of blackberries on trellises, and one picket fence around it all with an open gate.
   - The beds, planters and flower pots in every town, village and homestead hold the same real plants.
+  - They are solid: nobody walks through the flowers or stands on a pot (B1896, B1897).
 - Every pier (Westport, Gull Harbor, the Beach and Mirror Lake) has rope rails at two heights along both sides, an open end over the water and a ladder there.
 - Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
 - Signposts mark the road forks and road signs line the town streets.
@@ -831,24 +833,32 @@ The latest build of the `ongoing` branch is published to the prerelease **[`unit
 Install it with SideStore.
 The release notes name the GitHub Actions run that built it and list the pull requests and commits it added.
 
-**Firebase installs** (iPhone and iPad, B1787) are a second way to get the same `ongoing` build, beside SideStore.
+**Firebase installs** (iPhone and iPad, B1787; Android, B1866) are a second way to get the same `ongoing` build, beside SideStore and the APK download.
 They stay off until the setup below is done; the app itself has no Firebase code in it.
-They take the place of TestFlight, which Apple doesn't allow for testers under 13.
-- **Testers:** each one opens the Firebase invitation in Safari on the iPhone or iPad, signs in with a Google account (a parent's works) and taps Register device.
+On iPhone and iPad they take the place of TestFlight, which Apple doesn't allow for testers under 13.
+- **iPhone and iPad testers:** each one opens the Firebase invitation in Safari on the iPhone or iPad, signs in with a Google account (a parent's works) and taps Register device.
   - Firebase then emails the project's owner the device ID, with no computer needed.
   - The owner adds the ID under Devices in the Apple developer account.
   - The device can install from the next build on.
+- **Android testers:** each one opens the Firebase invitation on the phone or tablet, signs in with a Google account and downloads the build.
+  - No device has to be registered.
+  - It is the same APK as the GitHub download, so either one installs over the other and keeps its saves.
 - **Every build, for the owner:** each `ongoing` build goes to the Firebase group "Every build (owner only)", which holds only the project's owner (B1845).
   - Firebase emails whoever a build is shared with, so only the owner gets that email.
 - **Telling testers:** the other testers don't see a build or get an email unless you ask (B1790).
   - To ask, add the `notify testers` label to any pull request in the build, before it merges or while the build runs; every tester group then gets it.
   - Each run's summary on GitHub says "Email testers: yes" or "no" under "What this build makes", and the iPhone job adds the final answer when it uploads.
+  - One label covers both versions, so testers get one email for the iPhone version and one for the Android version.
+  - The description testers read lists everything merged since the last build they got, with changes to the game first (B1870).
+  - The iPhone and Android versions each keep their own count, in the last line of that description ("Sent to testers").
+  - A build shared by hand in the Firebase console isn't counted, so the next description repeats its changes.
   - To share a build later, open it in the Firebase console under App Distribution, add the tester groups and choose Distribute.
-- **Firebase:** a project with an Apple app for `com.timberwilde.ahorsechapter`, App Distribution started, and at least one tester group.
+- **Firebase:** a project with an Apple app and an Android app, both for `com.timberwilde.ahorsechapter`, App Distribution started for each, and at least one tester group.
   - An invite link from Firebase, as a QR code, lets a tester join from the iPhone or iPad itself.
   - A service account with the Firebase App Distribution Admin role, and its JSON key.
 - **Apple:** a team API key with the Admin role from App Store Connect.
 - **Repository secrets:** `APP_STORE_CONNECT_API_KEY` (the text of the `.p8` file), `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APPLE_TEAM_ID`, `FIREBASE_IOS_APP_ID` and `FIREBASE_SERVICE_ACCOUNT_JSON`.
+  - Android needs `FIREBASE_ANDROID_APP_ID` and the same `FIREBASE_SERVICE_ACCOUNT_JSON`.
 
 The **Android** build of the same commit is on the same page as `AHorseChapter-dev.apk`.
 Download it on the phone or tablet, open it and allow the install ("install unknown apps" for the browser or files app).
@@ -904,14 +914,14 @@ Use those only for testing a branch.
   - Each building's model is held in memory only once, with no extra copies, which saves about 220 MB.
 - **A cooler phone (B1728):** the game draws 60 pictures a second only while the phone or tablet is cool and keeps up with it, and an even 30 once it warms up.
   - It asks iPhone, iPad and Android how warm the device is every two seconds, and also drops to 30 when the device can't hold 60, in the iPhone's Low Power Mode, and while the menu or the map covers the world.
-  - A cool or warm device keeps the full picture; only a hot one, or the Cooler setting, draws a slightly smaller picture and nearer shadows, and a hot one gets everything back once it has cooled for a while.
-  - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30, with a lighter picture) or Smooth (60 until the device is hot).
-  - Cooler, or a hot device on any setting, draws 85% of the picture size, nearer shadows and simpler edge smoothing.
-  - The same page has a Heat line with how warm the device is, how many pictures a second it draws, and how much each picture holds.
+  - As soon as the device is warm the game goes to the full Cooler setting by itself (B1875), stays on it while the device is hot, and gives everything back once it has cooled for a while.
+  - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30, with a lighter picture) or Smooth (60 until the device is warm, even when it can't quite hold 60).
+  - Cooler, or a warm or hot device on any setting, draws 85% of the picture size, nearer shadows and simpler edge smoothing.
+  - The same page has a Heat line with how warm the device is, whether the game went to Cooler by itself, how many pictures a second it draws, and how much each picture holds.
   - Horses behind your back are no longer posed and drawn, except the one you ride or lead.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
   - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.
-  - A building more than about 700 yards away (500 on Cooler; tall ones farther) is drawn as the simple shape the Observation Tower already uses, and its rooms and furniture stay out of memory until you come nearer.
+  - A building more than about 700 yards away (500 on Cooler or a warm device; tall ones farther) is drawn as the simple shape the Observation Tower already uses, and its rooms and furniture stay out of memory until you come nearer.
   - Phones and tablets with 3 GB of memory leave out far small things too, and end their buildings at 650 m.
   - On those, real buildings stand within about 220 yards (big landmarks up to 350), with simple shapes beyond, because the middle of the city held more buildings than a 9th-gen iPad has room for and closed the game at the Pet Adoption Center.
   - When memory still runs short, real buildings give way to simple shapes closer in, down to 120 yards, and come back once there is room.
@@ -990,12 +1000,16 @@ Use those only for testing a branch.
 
 ### The ranch
 - Walk the ranch on foot: farmhouse, gambrel barn, board fences, gates that swing open, a home pasture, trees and wildflower meadows on matte, dry turf.
+- **Paddocks and pastures (B1902):** every board fence on the ranch closes in a piece of ground, and each has a gate.
+  - The home pasture runs right up to the barn, with its big gate by the lane and a gate on each side of the barn.
+  - There is a back pasture behind the barn, a west paddock beside the house and an east paddock behind the practice arena.
 - **Rundown at the start, repaired by you:** broken fence runs and gate, broken stall gates and roof holes in the barn, a seized pump and leaky trough, tired paint, a sagging gutter, loose porch boards, weeds and junk piles.
   - Each spot is fixed with boards, nails and paint (bought at Mark's Equipment) and a short hold-to-fix action.
   - Finishing all of them pays a bonus, and the ranch then matches the "farm fifteen years ago" photo.
 - **Walk-in barn** with a center aisle and six stalls with plank partitions and hinged gates on posts.
   - Ride a horse into a free stall and get off to make it that horse's stall; it starts there in later games.
   - Each stall's front has a brass name plate on a walnut board with the name of the horse that lives there (B1759).
+  - A horse stands well back in its stall, and one too long for it turns its head aside, so its nose stays behind the boards (B1877).
   - The plate changes by itself when a horse moves, is sold or gets a new name, shows a young foal under its mother, and reads the stall's number while nobody lives there.
   - Bedding, water buckets, lamps, hay bales, the hand pump and trough are inside.
 - **Barn wings:** Mark's Equipment sells two, each with four more stalls (B1852).
@@ -1003,12 +1017,14 @@ Use those only for testing a branch.
   - The second costs 2,000 coins from level 10, stands in a row behind the barn, has stalls 11 to 14 and needs the first one.
   - The second wing also gives the barn a back door (B1854): a sliding door at the end of the aisle, open onto a concrete walk to the new stalls, wide and high enough to ride through.
   - The wash rack stands beside that walk, behind the barn.
-  - The stretch of old field fence in front of the first wing's stalls comes down when you buy that wing, so its open side is clear (B1857).
+  - No fence stands in front of the wings, and the pasture gates beside the barn open for horses walking to them (B1857, B1902).
   - Each has a covered walk in front of its stalls, open at both ends, with ramps, lamps, hinged gates and name plates.
   - Its stalls work like the barn's: horses walk there by themselves, and mucking, water buckets, foals, the auto-care machine, Stable all, Turn out all and bedtime all cover them.
 - **In and out through the gate:** a horse walking to or from its stall swings through the open gate on a curve, and steps round to face it before it walks out (B1853).
 - **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind.
   - The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
+  - The grain sacks are solid, and both rooms have clear glass windows with bars (B1871).
+  - The lamps light each room from the moment you step up to its door (B1872).
   - The two trash cans stand in the far corner by the barn wall, clear of the doorway between the rooms.
 - **No climbing onto small props**: step onto a can, drum, stool, crate or table by accident and you are set back on the floor where you stood.
 - **Practice arena:** a fenced ring beside the home pasture where two buttons put jumps and barrels up or away (buy more at Mark's).
@@ -1026,7 +1042,7 @@ Use those only for testing a branch.
   - After waking, "Out to porch" takes you straight to the front porch.
   - Daylight follows the season: summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM, and winter days are shorter.
   - Morning birds, a dawn rooster, and owls and crickets at night follow the clock.
-- **Seasons:** four seasons of one game month (28 game days, four weeks) each, so a game year is four months, starting on spring, day 1.
+- **Seasons:** four seasons of 12 game days each, so a game year is 48 days, starting on spring, day 1.
   - The clock shows the season and its day, and the year from the second year on.
   - Championship Grand Finals still come every three game weeks.
   - The grass, wildflowers and broadleaf trees change color (fresh lime-green spring, sun-dried golden-green summer, gold and rust fall with fallen leaves lying in the grass, snow-covered winter: snow on the ground with dry straw showing through, out across the farm fields too, grass clumps sunk low in the drifts, in the same white as the snow around them with only dry tips showing, snow on the roofs, dirt paths with soft-edged patches of old, crusty snow and grass that thins out raggedly toward them, and a few dark brown leaves left on the trees, with only a light dusting of snow, so far trees never look like white blossom),
@@ -1079,6 +1095,7 @@ Use those only for testing a branch.
   - At night a white coat takes both the moonlight and the night's fill light as a cool pale gray, not a glowing lavender.
   - Standing loose, a horse now and then lifts its head to look at something and paws the ground.
   - A horse left standing for a while rests a hind leg, tipping that hoof onto its toe with the hip dropped, and every half minute or so shifts its weight to rest the other one.
+  - Each horseshoe stays on its hoof, at rest and while ridden (B1862).
 - **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled around, and wash when you are not looking.
   - (Checked in stills: "cats are good".)
 
@@ -1160,6 +1177,7 @@ Use those only for testing a branch.
   - No two foals look the same, even from the same two parents: each has its own white on the face and on each leg, its own shade of coat and mane, its own pinto patches or Appaloosa spots, and its own build.
   - How much white a foal has follows its parents.
   - It stays a foal for 2 game days, with long legs and a big head, beside its mother.
+  - At 4 game days old a colt is a stallion and a filly is a mare (B1894).
   - It wears no tack until it is grown.
   - In those days it needs extra care on its own care button: milk about twice a day, a daily check and fresh straw.
   - A well-kept foal grows up a little more talented.
@@ -1175,6 +1193,8 @@ Use those only for testing a branch.
   - When you are within about 50 feet of a wild horse, a bar at the top of the screen shows how far its bond with you has grown (B1820).
   - Then ride it home and it stays.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
+  - A colt you buy or catch grows into a stallion, and a filly into a mare, 4 game days after it becomes yours; the Horses list counts the days, and colts and fillies you already had count from the day you got them (B1894).
+  - The porch roof over the stalls is high enough to ride under, at Rosa's and at Juan's (B1883).
   - Her stock changes every three game days: a quiet beginner horse for 200 coins, one horse of each common breed and only now and then a rare one, and she shows only the horses your level may buy.
   - Horses are affordable: almost every breed costs under 1,000 coins, from about 220 for a Mustang and 400 for a Quarter Horse to about 660 for a Thoroughbred, and only the Hanoverian, Dutch Warmblood and Lipizzaner cost a little more (about 1,000 to 1,150).
   - Horses on show in the sale pens keep their breed's true build, and each horse's picture card frames the whole horse, from a Falabella to a Shire.
@@ -1262,6 +1282,7 @@ Use those only for testing a branch.
 - **Horses on hills:** on a steep grade a horse slows down, uphill and down, and never goes faster than a canter downhill.
   - Its soles stand right on the ground at a halt, grazing and in every gait, neither sunk into it nor hanging over it.
   - Its hooves stay on the ground over crests and down tundra slopes, and each leg bends so its hoof stands on the ground under it, across a slope as well as up and down one.
+  - The hind legs move as evenly at a walk and a trot as in the other gaits, under a rider and on the way to a stall (B1884, B1893).
   - Front and hind feet both touch the ground, standing, grazing and at every gait.
 - **Getting on and off**: the rider stands at the horse's left side with a hand on its neck and one on the saddle, puts her left foot in the iron, stands up in it and swings over into the saddle, instead of appearing in it.
   - Getting off, she swings down the same way.
@@ -1273,6 +1294,7 @@ Use those only for testing a branch.
   - she turns her head and shoulders to look into each turn),
   - and the horse carries its head straight (at a halt it stands quietly, head ahead, instead of swinging it far around to each side) at every gait, turning it only a little into turns.
   - Land you ride back to keeps its ground textures (no white ground).
+  - The reins move with the rider at every gait and in every turn, and they are gone once you are off (B1859).
 - **Clearer jumping:** the Jump button takes off almost at once; a clean jump clearly carries the horse over the top rail, and a knocked rail is thrown off and falls.
   - Starting any show puts you on its start spot.
 - **Stall gates:** every stall gate in the old barn hangs and swings; the worn ones only look old until you mend and paint them.
@@ -1298,6 +1320,7 @@ Use those only for testing a branch.
   - At home, "Pack feed and water" on the three-dot list fills your bag with up to 4 scoops of grain, 8 hay flakes and 6 water jugs (twice what it takes to fill a horse from empty), and "Feed and water" feeds and waters your horse from the bag in the middle of a long ride.
 - **Tack per horse,** set in the tack room: saddle or bareback, and a running martingale that comes free with every saddle (on or off).
   - The martingale lies snug along the chest and belly, and its neck strap sits at the base of the neck.
+  - Its neck strap, its two forks and their rings lie on the outside of the neck on every breed, and bend with it at every gait (B1865).
   - Its leather matches the bridle, black with English and brown with Western, and the reins run through its two rings.
   - **Western:** a saddle with a horn and wide fenders on a striped woven blanket, with a plain brown bridle.
   - **English:** a small, close-contact saddle with a shallow seat, knee rolls and metal irons on a quilted, piped saddle pad, with a black bridle, a flash noseband and front boots.
@@ -1343,6 +1366,13 @@ Use those only for testing a branch.
 - **Brushing** to clean a coat.
 - **Mucking out:** stalls get dirtier each day (droppings and a wet patch show, and a filthy stall dulls the coat).
   - Push the wheelbarrow, muck out up to three stalls, then empty it on the manure heap.
+- **Horses are solid on foot (B1864):** you stop at a horse's side, chest, neck and head and slide along it.
+  - Walking into a horse never pushes it, tips it back or lifts its hooves.
+- **Gates are solid (B1868):** the stall gates and the paddock gate stop you and your horses while they are shut, swinging and open.
+  - A gate swings away from whoever comes up to it, and waits while a person or horse is in its way.
+  - It also stops for a pet in its way, for up to a second and a half.
+  - A stall gate opens early for a horse walking to or from its stall and folds back flat against the boards, and the horse waits for it.
+- **Walls are solid to your arms too (B1874):** along a wall indoors you are kept far enough off that your arm stays out of it.
 - **Lead a horse on foot:** it walks behind you and trots to keep up.
   - Let go in a stall to stall it, or turn it out to graze.
 - **Stall auto-care machine** (Mark's, level 3, 225 coins): a hopper and water tank in the food room, with a feeder and drinker in each stall, keep stalled horses fed and watered.
@@ -1407,11 +1437,14 @@ Use those only for testing a branch.
   - The clothing shops sell it in seven styles, one in use at a time.
 - **In your backpack (B1795):** wear a pet backpack and a second small pet looks out over your shoulder while you ride.
   - Cats, puppies, Yorkies and Jack Russells fit, and the big dogs run beside you.
+  - Inside is a fleece lining and a cushion the pet sits on.
   - With a backpack two cats can come out with you, and without one it is one cat at a time.
 - **Beside your horse (B1746):** tap Call dogs beside the riding buttons and your dogs come running to your whistle, wherever you are.
   - They run left and right of the horse, from a walk to a full gallop, go around trees and jump low fences.
   - At deep water they wait on the bank and catch up with you on the other side.
   - On foot they walk with you and sit down when you stop, and Send home sends them back to the house.
+  - You never step on them: you go around your dogs and cats, and they get up and move out of your way (B1903).
+  - When your horse, a wall or another pet is in their spot, they settle at the nearest free one, or sit where they are (B1863).
   - They stay with you, on every trip and after a break from the game, until you send them home yourself.
   - Send home on the riding button asks for a second tap, so a stray tap can't send them away.
 
@@ -1477,6 +1510,7 @@ Use those only for testing a branch.
   - Every build visits each shop and landmark at 3 AM and at 1 PM and fails if one lets you in while it is closed, still says OPEN, or keeps you out by day.
   - The City Horse Market keeps 8 AM to 8 PM: its shop by the gate, sale hall, barns and farrier's shed shut at night, while its bunkhouse still takes guests, and Rosa's and Juan's barns close at 8 PM too.
   - The same goes for the city's landmarks with opening hours, among them the museum, cinema, mall, bank, Pet Adoption Center, Market Hall (7 AM to 8 PM), Lantern District shops (10 AM to 10 PM) and Carousel (10 AM to 8 PM), and for Ridge Vineyard's farm shop, winery and cellar.
+  - Nobody stands behind a counter while the place is shut: shopkeepers and clerks come when it opens and go when it closes (B1900).
   - Walled and fenced grounds shut as a whole: after hours you can't walk in at the gate of the City Zoo, City Pool, City Stadium or City Wheel either.
   - Open day and night: Union Station, the Bus Terminal, the hospital, police and fire stations, the hotels, the apartments, the parking garage, the horse market's bunkhouse, and open-air places such as the lantern lane.
   - The city's walk-in landmarks keep hours too (the museum 9 AM to 5 PM, the bank 9 to 5, the cinema and concert halls until 11:30 PM, the Equestrian Center from 6 AM), and their every door is shut while they are closed.
@@ -1558,6 +1592,8 @@ Use those only for testing a branch.
   - Spots grow back after two game days.
   - Copper nuggets turn up in the shallows and along the banks of Copper Pond, about seven at a time, in different places each game day.
   - The Old Quarry's yard has granite, limestone, slate and flint to take home; Mark buys them all, Jade and Ben buy copper too, and Ben also buys flint.
+  - Rocks, gems and crystals in the Gem Mine and the Old Quarry lie in new random places every time they come back (B1890).
+  - You hear what you found when the last swing of the pick lands, not before (B1889).
 
 ### Shows and championships
 - **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line.
@@ -1618,6 +1654,7 @@ Use those only for testing a branch.
   - The three-dot list has a **Theater** page with today's show times, your billing, fame and best show.
 - **Town bulletin board:** every 2 to 5 game days a championship opens at one of the five shows for six game hours.
   - A normal round there is your entry against three rival riders from the neighbor farms.
+  - Its notice opens when you stand by the board, and a tap on it or Close puts it away until you come back, so Ride and the other horse buttons are free (B1861).
   - Championships pay double.
   - Every three game weeks an advertised **Grand Final**, rotating through the five shows, pays triple; its dressage freestyle class pays 150 coins + 8 gems, 110 + 5 and 75 + 2, and its set test 120 + 5, 90 + 3 and 30 + 1.
 
@@ -1708,6 +1745,7 @@ Use those only for testing a branch.
   - The round room has an oak and stone floor, tall windows over the city and the countryside, picture lamps, and leather benches to sit on.
   - Eight panels around the elevator tell the story by date, from the four words of November 10 to today.
   - Fourteen panels on the walls explain the idea, the game engine, the models, the breeds, the gaits, the people, the map, the land, the drawn look, the city, the sound, the tests, how a build reaches your phone, and whose work to thank.
+  - The welcome board, the first wall panel and the timeline tell who made it: A Horse Chapter was created by a 10-year-old and her dad, from the inspiration and ideas she came up with (B1888).
   - Two big boards welcome you and show the game in numbers.
   - A life-size paint horse stands in four steps: bones inside a wire net, clay, coat and finished.
   - Eight small horses show one gallop stride, moment by moment.
@@ -1853,6 +1891,9 @@ Use those only for testing a branch.
   - That line shows only outdoors, never while you are inside one of the city's buildings.
   - At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.
+  - Wild Oaks is on the map by name from the start of a new game (B1887).
+  - **Go to my ranch**, under the map, takes you and your horse straight home (B1891).
+  - Where you have explored, small horseshoes show where the wild herds are at that moment; you can't travel to them (B1892).
   - Go there and it gets its name, turns gold and becomes a place you can travel to: every farm, homestead, village and cave, and in the city the market, the horse market and the hotel (every place counts as found within about 165 ft, in view; a region when you ride into it).
   - The seven caves have their own marker, all alike.
   - Names of places that sit close together no longer stack: a name that has no room under its marker moves above it or to one side, and only when every side is taken does it wait in the short list a tap on the crowded spot opens.
@@ -2017,6 +2058,8 @@ Its jobs run side by side, and each shows as its own check:
    - On `ongoing`, once the Firebase secrets exist, it then signs the same archive for the registered devices and uploads it to Firebase for the owner's own group, telling testers only when a pull request in the build has the `notify testers` label (B1787, B1790, B1845);
      a problem there never fails the build or touches the SideStore IPA.
 5. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
+   - On `ongoing`, once `FIREBASE_ANDROID_APP_ID` exists, it also uploads the APK to Firebase under the same rules as the iPhone version (B1866);
+     a problem there never fails the build or touches the APK on GitHub.
 6. **Windows PC** (Linux only, B1701): generates the same scene and zips a 64-bit Windows game.
    - It starts from the iOS build's import cache and saves none of its own, because the caches already fill GitHub's limit.
 7. **Fold doc changes** (seconds, Linux, after each merge into `ongoing`, B812): moves the backlog rows and design decisions from the merged PRs' change files in [`docs/changes/`](docs/changes/README.md) into `docs/request-backlog.md` and `docs/design-decisions.md`, deletes the change files and pushes one `[skip ci]` commit, so feature PRs never edit the same lines of those files.

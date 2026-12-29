@@ -21,6 +21,37 @@ namespace Ranch
             return null;
         }
 
+        RanchStall roomStall;
+        float roomLook, roomTurn;
+
+        /// <summary>A horse too long for its stall turns its head to the side when it faces the front, as a real one does, so its
+        /// nose stays behind the boards (B1877). Returns the turn of the neck, degrees to the right.</summary>
+        float StallRoom(float dt)
+        {
+            if (Time.time > roomLook) { roomLook = Time.time + 0.5f; roomStall = route == null ? StallHere() : null; }
+            float want = 0f;
+            if (roomStall != null && route == null && Vector3.Dot(transform.forward, roomStall.transform.forward) > 0.6f && neck.Length > 1 && neck[0].childCount > 0)
+            {
+                Vector3 nose = neck[0].position;
+                float far = 0f;
+                foreach (Transform c in neck[0])
+                {
+                    float d = (c.position - neck[0].position).sqrMagnitude;
+                    if (d > far) { far = d; nose = c.position; }
+                }
+                float over = RanchStall.Front + 0.22f - roomStall.Out(nose), reach = Vector3.Dot(nose - neck[neck.Length - 1].position, transform.forward);
+                if (over > 0f && reach > 0.2f)
+                {
+                    // Each joint takes its share of the turn, so the nose gets about two thirds of it.
+                    float turn = Mathf.Acos(Mathf.Clamp(1f - over / reach, 0.5f, 1f)) * Mathf.Rad2Deg * 1.5f;
+                    Vector3 open = roomStall.transform.right * (roomStall.runs * (roomStall.Along(transform.position) > 2f ? -1f : 1f));
+                    want = Mathf.Min(turn, 70f) * (Vector3.Dot(open, transform.right) < 0f ? -1f : 1f);
+                }
+            }
+            roomTurn = Mathf.MoveTowards(roomTurn, want, 45f * dt);
+            return roomTurn;
+        }
+
         void SetRoute(List<Vector3> points, RanchStall stall, bool outward, bool field)
         {
             // Points close together along the way, so the horse always has one a stride ahead to walk at.
@@ -54,6 +85,23 @@ namespace Ranch
             Backing = false;
         }
 
+        /// <summary>Whether the walk it is on goes past this spot within the next so many meters.</summary>
+        public bool WayGoesBy(Vector3 spot, float within)
+        {
+            if (route == null || routePhase != 0) return false;
+            Vector3 last = transform.position;
+            float gone = 0f;
+            for (int i = routeAt; i < route.Length && gone <= within; i++)
+            {
+                Vector3 step = route[i] - last, off = route[i] - spot;
+                step.y = off.y = 0f;
+                gone += step.magnitude;
+                last = route[i];
+                if (off.sqrMagnitude < 0.2f) return true;
+            }
+            return false;
+        }
+
         // The middle of the way in front of a stall, in the stall's measures: the barn's aisle, or a wing's narrower walk.
         static float Lane(RanchStall st) => st.wing != null ? 0.95f : 0f;
 
@@ -61,7 +109,7 @@ namespace Ranch
         void AddOut(RanchStall st, float toward, List<Vector3> points)
         {
             float along = st.Along(transform.position);
-            foreach (var p in new[] { new Vector2(3.75f, 1.75f), new Vector2(3.6f, 1.3f), new Vector2(3.2f, 0.92f), new Vector2(2.6f, 0.77f), new Vector2(RanchStall.Front, RanchStall.GateAlong) })
+            foreach (var p in new[] { new Vector2(3.95f, 1.75f), new Vector2(3.6f, 1.3f), new Vector2(3.2f, 0.92f), new Vector2(2.6f, 0.77f), new Vector2(RanchStall.Front, RanchStall.GateAlong) })
                 if (p.x <= 2.7f || p.y < along - 0.15f) points.Add(st.Place(p.x, p.y));
             float lane = st.wing != null ? 0.95f : 0.2f, round = st.wing != null ? 1.25f : 1.3f;
             for (int k = 0; k <= 6; k++)
@@ -91,8 +139,8 @@ namespace Ranch
             }
             points.Add(st.Place(RanchStall.Front, RanchStall.GateAlong));
             points.Add(st.Place(2.9f, 0.8f));
-            points.Add(st.Place(3.5f, 1.15f));
-            points.Add(st.Place(3.85f, 1.75f));
+            points.Add(st.Place(3.6f, 1.05f));
+            points.Add(st.Place(4.25f, 1.6f));
         }
 
         static float Toward(RanchStall st, Vector3 to) => st.Along(to) >= RanchStall.GateAlong ? 1f : -1f;
@@ -133,7 +181,7 @@ namespace Ranch
                 }
                 AddIn(stall, points.Count > 0 ? points[points.Count - 1] : transform.position, points);
             }
-            points.Add(stall.Place(3.87f, 2.4f));
+            points.Add(stall.Place(4.45f, 2.1f));         // it comes forward a little as it turns round to face the aisle
             SetRoute(points, stall, false, false);
             return true;
         }

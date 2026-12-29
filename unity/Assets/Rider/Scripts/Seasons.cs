@@ -9,7 +9,8 @@ namespace Rider
 {
     /// <summary>
     /// The year (backlog B78): four seasons of one game month each (user, Dec 23, 2026, B438: "1 month for each
-    /// season - 4 month year"), a month being 28 game days (four 7-day weeks), so a year is 112 days. Every new game
+    /// season - 4 month year"), each 12 game days long, so a year is 48 days (user, Dec 28, 2026, B1895:
+    /// "Seasons should last 12 game days each"; 28 before). A saved game's day counts on: day 26 is fall, day 2. Every new game
     /// starts on the first day of spring. The clock reads "Spring, day 3  7:40 AM", and from the second year on
     /// "Spring, day 3, year 2  7:40 AM". Each season changes the land the way a real
     /// ranch year does: fresh green in spring, a warmer, sun-dried green in summer, gold and rust leaves with
@@ -20,7 +21,7 @@ namespace Rider
     public class Seasons : MonoBehaviour
     {
         public enum Season { Spring, Summer, Fall, Winter }
-        public const int DaysPerSeason = 28;          // one game month (B438); RanchClock's sun times use the same number
+        public const int DaysPerSeason = RanchClock.DaysPerSeason;
 
         public static Seasons Instance { get; private set; }
 

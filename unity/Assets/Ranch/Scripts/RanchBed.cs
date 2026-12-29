@@ -39,10 +39,11 @@ namespace Ranch
 
         static Rect ButtonRect()
         {
-            // Same place as the player's first action button (bottom right).
-            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            float w = h * 2.3f;
-            return new Rect(GameScreen.width - w - h * 0.5f, GameScreen.height - h * 1.25f - h * 0.3f, w, h);
+            // The lowest action place, under Jump (two up) and Sit (one up, in the next column): "Out to porch" was a big
+            // button of its own size there, and Jump lay on top of it (user, Dec 28, 2026: "Button overlay", B1876).
+            Rect r = RanchHud.ActionSlot(0);
+            float more = r.width * 0.5f;
+            return new Rect(r.x - more, r.y, r.width + more, r.height);
         }
 
         void OnGUI()
@@ -81,12 +82,7 @@ namespace Ranch
             GUI.color = Color.white;
         }
 
-        static Rect PorchRect()
-        {
-            Rect r = ButtonRect();
-            r.y -= r.height * 1.25f;
-            return r;
-        }
+        static Rect PorchRect() => ButtonRect();                    // it shows in place of Sleep, never beside it
 
         /// <summary>True over the porch button, so a tap there does not also turn the view.</summary>
         public bool Over(Vector2 gui) => !sleeping && Time.time < porchUntil && PorchRect().Contains(gui);

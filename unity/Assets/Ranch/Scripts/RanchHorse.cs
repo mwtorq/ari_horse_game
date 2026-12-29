@@ -642,7 +642,7 @@ namespace Ranch
             if (ownStall != null)
             {
                 body.enabled = false;
-                transform.SetPositionAndRotation(ownStall.transform.position + Vector3.up * 0.1f, ownStall.transform.rotation);
+                transform.SetPositionAndRotation(ownStall.Stand + Vector3.up * 0.1f, ownStall.transform.rotation);
                 body.enabled = true;
                 home = ownStall.transform.position;
                 homeRadius = 0.8f;
@@ -1082,6 +1082,7 @@ namespace Ranch
             // Over a crest or down a steep grade the controller can lose the ground for a few frames and drift down
             // through the air (the floating look on tundra hills). Within 0.6 m, set the hooves straight back down.
             if (!body.isGrounded && !Jumping && !Swimming && fallSpeed <= 0f && SnapToGround(0.6f)) fallSpeed = -2f;
+            OffNarrow(dt);
             Vector3 moved = transform.position - before;
             moved.y = 0f;
             float real = moved.magnitude / dt;
@@ -1392,9 +1393,10 @@ namespace Ranch
             // On the walk to its stall the head leads each turn: the neck bends well into it (B453).
             if (route != null && !Jumping) want = Mathf.Clamp(routeTurn / 50f, -1f, 1f) * 16f;
             neckBend = Mathf.Lerp(neckBend, want, 1f - Mathf.Exp(-3f * dt));
-            if (Mathf.Abs(neckBend) < 0.3f) return;
+            float room = StallRoom(dt);
+            if (Mathf.Abs(neckBend) < 0.3f && Mathf.Abs(room) < 0.3f) return;
             Vector3 up = transform.up;
-            float each = neckBend / neck.Length;
+            float each = (neckBend + room) / neck.Length;
             // From the withers outward, so each joint adds its share on top of the one before.
             for (int i = neck.Length - 1; i >= 0; i--) neck[i].Rotate(up, each, Space.World);
         }
@@ -1409,7 +1411,7 @@ namespace Ranch
             float best = float.MaxValue;
             for (int i = 0; i < n; i++)
             {
-                if (snapHits[i].collider == null || snapHits[i].collider.transform.IsChildOf(transform)) continue;
+                if (Alive(snapHits[i].collider)) continue;
                 if (snapHits[i].distance < best) best = snapHits[i].distance;
             }
             if (best == float.MaxValue) return false;
@@ -1419,6 +1421,30 @@ namespace Ranch
             return true;
         }
 
+        float narrowAt;
+        Vector3 narrowWay;
+
+        /// <summary>A horse can't stand on a fence board or a rail (user, Dec 28, 2026: "Horse floating on dressage fence",
+        /// B1882). Its body could come to rest on the low white boards round the dressage arena; it steps on down past them.</summary>
+        void OffNarrow(float dt)
+        {
+            if (Jumping || Swimming || !body.isGrounded) { narrowWay = Vector3.zero; return; }
+            if (Time.time > narrowAt)
+            {
+                narrowAt = Time.time + 0.15f;
+                narrowWay = Vector3.zero;
+                float r = body.radius * 0.8f;
+                if (Physics.SphereCast(transform.position + Vector3.up * (r + 0.7f), r, Vector3.down, out RaycastHit under, 1f, layerMask, QueryTriggerInteraction.Ignore)
+                    && !(under.collider is TerrainCollider) && !Alive(under.collider) && RanchPlayer.Narrow(under.point, 0.7f, 0.2f, transform))
+                {
+                    Vector3 off = transform.position - under.point;
+                    off.y = 0f;
+                    narrowWay = off.magnitude > 0.06f ? off.normalized : transform.forward;
+                }
+            }
+            if (narrowWay != Vector3.zero) body.Move((narrowWay * 2.2f + Vector3.down * 2f) * dt);
+        }
+
         void TiltToGround(float dt)
         {
             if (model == null) return;
@@ -1426,10 +1452,9 @@ namespace Ranch
             // Pitch with the slope under the fore and hind feet, and lean a little into turns at speed.
             Vector3 p = transform.position + Vector3.up * 1.5f;
             float want = 0f;
-            if (!afloat && Physics.Raycast(p + transform.forward * 0.9f, Vector3.down, out RaycastHit a, 4f, layerMask, QueryTriggerInteraction.Ignore) &&
-                Physics.Raycast(p - transform.forward * 0.9f, Vector3.down, out RaycastHit b, 4f, layerMask, QueryTriggerInteraction.Ignore))
+            if (!afloat && GroundBelow(p + transform.forward * 0.9f, 4f, out float a) && GroundBelow(p - transform.forward * 0.9f, 4f, out float b))
             {
-                want = -Mathf.Atan2(a.point.y - b.point.y, 1.8f) * Mathf.Rad2Deg;
+                want = -Mathf.Atan2(a - b, 1.8f) * Mathf.Rad2Deg;
             }
             // Sitting back to slow down (B787): a horse pulled up from speed drops its quarters and lifts its forehand, and
             // one sent on from a halt drops a little in front as it pushes off. Up to 6 degrees up and 2.5 down.
@@ -1602,7 +1627,7 @@ namespace Ranch
                 if (routeField) { SetOutside(); return; }
                 if (routeOut) { Vector3 aisle = route[route.Length - 1]; CancelStall(); PlaceAt(aisle + Vector3.up * 0.1f); Gait = 0; AfterStall(); return; }
                 var stall = routeStall;
-                PlaceAt(stall.transform.position + Vector3.up * 0.1f, stall.transform.eulerAngles.y);
+                PlaceAt(stall.Stand + Vector3.up * 0.1f, stall.transform.eulerAngles.y);
                 routeStall = stall;
                 ArriveInStall();
                 return;
@@ -1652,6 +1677,7 @@ namespace Ranch
                 if (left > 16f && wide < 30f && (routeStall == null || routeStall.wing == null || grass)) Gait = 2;
                 if (routeField) Gait = wide < 30f && grass ? 2 : 1;      // a walk indoors and around the barn
                 routePace = wide > 75f ? 0.4f : wide > 40f ? 0.9f : left < 1.2f && !routeField ? 0.6f + left * 0.5f : -1f;
+                if (RanchGate.Holds(this)) routePace = 0f;      // it waits for its gate to swing open (B1868)
                 if (routeTurnFirst)
                 {
                     // In its stall it steps round to face the gate before it walks on: the stall is not much longer than it is.
@@ -1697,7 +1723,7 @@ namespace Ranch
             if (Leader != null) Lead(null);
             CancelStall();
             staying = null;
-            PlaceAt(stall.transform.position + Vector3.up * 0.1f, heading);
+            PlaceAt(stall.Stand + Vector3.up * 0.1f, stall.transform.eulerAngles.y);
             routeStall = stall;
             ArriveInStall();
         }

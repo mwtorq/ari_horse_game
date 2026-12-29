@@ -39,7 +39,7 @@ namespace Ranch.EditorTools
         [Serializable] class HorseSpec { public string model, name, data, objectName; public float[] pos; public float rot, seatY, legSpread; }
         [Serializable] class PropSpec { public string model, kind; public float[] pos; public float rot; public bool inBarn; }
         [Serializable] class DetailSpec { public string model; public float minW, maxW, minH, maxH; }
-        [Serializable] class FenceSpec { public string kind; public float[] flat; }
+        [Serializable] class FenceSpec { public string kind; public float[] flat; public int part; public bool horses; }      // part: the run (its place in the list) whose repair covers this piece; horses: opens for horses walking themselves
         [Serializable] class Layout
         {
             public TerrainSpec terrain;
@@ -102,11 +102,17 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Ranch] barn cats skipped: " + e); }
             foreach (var t in layout.trees) AddTrunkCollider(Place(t.model, t, world), t.model);
             foreach (var s in layout.shrubs) Place(s.model, s, world);
+            var fencePieces = new SortedDictionary<int, List<Transform>>();
             for (int fi = 0; fi < layout.fences.Length; fi++)
             {
-                int first = world.childCount;
+                int first = world.childCount, run = layout.fences[fi].part > 0 ? layout.fences[fi].part : fi;
                 BuildFence(layout.fences[fi], world);
-                try { RundownFence(fi, layout.fences[fi], world, first); }
+                if (!fencePieces.TryGetValue(run, out var list)) fencePieces[run] = list = new List<Transform>();
+                for (int i = first; i < world.childCount; i++) list.Add(world.GetChild(i));
+            }
+            foreach (var run in fencePieces)
+            {
+                try { RundownFence(run.Key, layout.fences[run.Key], world, run.Value); }
                 catch (Exception e) { Debug.LogWarning("[Ranch] rundown fence skipped: " + e); }
             }
             foreach (var prop in layout.props ?? new PropSpec[0]) BuildProp(prop, world);
@@ -428,6 +434,7 @@ namespace Ranch.EditorTools
                 }
                 r.sharedMaterials = shared;
             }
+            if (WalkInBarns.Contains(model)) PartLeanTo(inst, model);
             var prefab = PrefabUtility.SaveAsPrefabAsset(inst, $"{Gen}/Prefabs/{model}.prefab");
             UnityEngine.Object.DestroyImmediate(inst);
             Prefabs[model] = prefab;
@@ -519,6 +526,7 @@ namespace Ranch.EditorTools
                     swing.swingsPerSecond = 1.2f;
                     swing.anyHorse = true;
                     swing.midpoint = hinge.transform.TransformPoint(new Vector3(0f, 0f, 0.72f));
+                    AddGateLeaf(hinge);
                 }
             }
             foreach (float along in home ? new[] { -5.2f, 0f, 5.2f } : new[] { 0f })
@@ -566,6 +574,14 @@ namespace Ranch.EditorTools
             cap.center = new Vector3(0f, 2.5f, 0f);
         }
 
+        /// <summary>A stall gate's leaf is solid (B1868): StallGate.fbx, 0.08 to 1.36 m from its hinge (build_env.py).</summary>
+        static void AddGateLeaf(GameObject hinge)
+        {
+            var box = hinge.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, 0.85f, 0.72f);
+            box.size = new Vector3(0.1f, 1.18f, 1.28f);
+        }
+
         /// <summary>Fence models run along Blender +X from their origin, which is Unity local -X.</summary>
         static BoxCollider AddRailCollider(Transform holder, float length, float height)
         {
@@ -586,6 +602,8 @@ namespace Ranch.EditorTools
                 var gateBox = AddRailCollider(gate, 3.6f, 1.4f);
                 var swing = gate.gameObject.AddComponent<Ranch.RanchGate>();
                 swing.midpoint = gate.TransformPoint(gateBox.center);
+                swing.stabling = f.horses;
+                gateBox.center += new Vector3(0f, 0f, 0.1f);      // the rails hang 12 cm to one side of the post (build_env.py)
                 return;
             }
             string model = f.kind == "picket" ? "FencePicket" : "FenceBoard";

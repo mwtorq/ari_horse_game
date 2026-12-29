@@ -223,6 +223,75 @@ namespace Ranch.EditorTools
             return mesh;
         }
 
+        static readonly HashSet<string> WalkInBarns = new HashSet<string> { "Barn", "BarnRundown", "BarnOpen", "BarnRundownOpen" };
+
+        /// <summary>Makes the barn's lean-to (the tack room and the food room) an object of its own, beside the barn. A phone
+        /// lights each object with only the three or four nearest lamps in view, and the barn was one object: from the doorway
+        /// the aisle's lamps took every place, so the tack room stayed dark until you were far enough in for them to drop out
+        /// of view (user, Dec 28, 2026: the lights "should come on when you start to enter", B1872). Its windows get
+        /// see-through glass; the solid pane hid the bars and looked blank from inside (B1871).</summary>
+        static void PartLeanTo(GameObject inst, string model)
+        {
+            const float Wall = 5.46f;                 // the lean-to starts at the barn's side wall, 5.5 m out (build_env.py)
+            var mf = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null && f.sharedMesh.name == model);
+            if (mf == null) { Debug.LogError("[Backlog] lean-to: no mesh named " + model); return; }
+            var whole = mf.sharedMesh;
+            var verts = whole.vertices;
+            var toModel = inst.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+            var beyond = new bool[verts.Length];
+            for (int i = 0; i < verts.Length; i++) beyond[i] = -toModel.MultiplyPoint3x4(verts[i]).x >= Wall;      // BL: the model's x is -x here
+            var barn = new List<int>[whole.subMeshCount];
+            var rooms = new List<int>[whole.subMeshCount];
+            int cut = 0;
+            for (int sub = 0; sub < whole.subMeshCount; sub++)
+            {
+                barn[sub] = new List<int>();
+                rooms[sub] = new List<int>();
+                var tris = whole.GetTriangles(sub);
+                for (int i = 0; i + 2 < tris.Length; i += 3)
+                {
+                    bool own = beyond[tris[i]] && beyond[tris[i + 1]] && beyond[tris[i + 2]];
+                    if (own) cut++;
+                    for (int k = 0; k < 3; k++) (own ? rooms : barn)[sub].Add(tris[i + k]);
+                }
+            }
+            if (cut == 0) { Debug.LogError("[Backlog] lean-to: nothing to part from " + model); return; }
+            var look = mf.GetComponent<MeshRenderer>().sharedMaterials;
+            var go = new GameObject(model + "LeanTo");
+            go.transform.SetParent(mf.transform, false);
+            var part = go.AddComponent<MeshFilter>();
+            var paint = go.AddComponent<MeshRenderer>();
+            var keep = Enumerable.Range(0, whole.subMeshCount).Where(s => rooms[s].Count > 0).ToArray();
+            part.sharedMesh = PartOf(whole, keep.Select(s => rooms[s]).ToArray(), model + "LeanTo");
+            paint.sharedMaterials = keep.Select(s => look[s] != null && look[s].name.StartsWith("glass") && Materials.TryGetValue("window_glass", out var clear) ? clear : look[s]).ToArray();
+            mf.sharedMesh = PartOf(whole, barn, model);      // the same parts in the same order: the back door swaps this mesh for another (B1854)
+            Debug.Log($"[Backlog] lean-to: {cut} triangles of {model} are an object of their own");
+        }
+
+        /// <summary>A mesh with only these triangles of another one, and only the corners they use.</summary>
+        static Mesh PartOf(Mesh whole, List<int>[] parts, string name)
+        {
+            var at = new Dictionary<int, int>();
+            var from = new List<int>();
+            foreach (var part in parts)
+                for (int i = 0; i < part.Count; i++)
+                {
+                    if (!at.TryGetValue(part[i], out int n)) { at[part[i]] = n = from.Count; from.Add(part[i]); }
+                    part[i] = n;
+                }
+            T[] Pick<T>(T[] all) => all == null || all.Length == 0 ? null : from.Select(i => all[i]).ToArray();
+            var mesh = new Mesh { name = name, indexFormat = whole.indexFormat };
+            mesh.vertices = Pick(whole.vertices);
+            mesh.normals = Pick(whole.normals);
+            mesh.tangents = Pick(whole.tangents);
+            mesh.uv = Pick(whole.uv);
+            mesh.subMeshCount = parts.Length;
+            for (int s = 0; s < parts.Length; s++) mesh.SetTriangles(parts[s], s);
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, $"{Gen}/{name}.asset");
+            return mesh;
+        }
+
         static void LightRooms(params Transform[] rooms)
         {
             foreach (var room in rooms)
@@ -279,7 +348,8 @@ namespace Ranch.EditorTools
             // in the far corner by the barn wall (CAN_SPOTS in Tools/blender/build_barnrooms.py, no mesh collider), and
             // each can and drum gets an unseen post as tall as the room, so you walk round it, never onto it.
             foreach (var (bx, by, r) in new[] { (x0 + 0.32f, L.partition + 0.35f, 0.3f), (x0 + 0.92f, L.partition + 0.35f, 0.3f),
-                                                (x1 - 0.34f, 0.15f, 0.33f), (x1 - 0.34f, 0.85f, 0.33f), (x1 - 0.34f, 1.55f, 0.33f) })
+                                                (x1 - 0.34f, 0.15f, 0.33f), (x1 - 0.34f, 0.85f, 0.33f), (x1 - 0.34f, 1.55f, 0.33f),
+                                                (x1 - 0.85f, 1.45f, 0.19f) })      // the last is the wooden bucket (B1871)
             {
                 var post = new GameObject("PropBlock");
                 post.transform.SetParent(root, false);
@@ -289,6 +359,14 @@ namespace Ranch.EditorTools
                 cap.height = 2.2f;
                 cap.center = new Vector3(0f, 1.1f, 0f);
             }
+            // The grain sacks on their pallet, two layers, which you walked into up to the knee (B1871). Same places as in
+            // build_barnrooms.py; you can jump up onto them.
+            var sacks = new GameObject("SackBlock");
+            sacks.transform.SetParent(root, false);
+            sacks.transform.localPosition = BL(x1 - 0.65f, 2.7f, L.floor);
+            void Layer(Vector3 center, Vector3 size) { var b = sacks.AddComponent<BoxCollider>(); b.center = center; b.size = size; }
+            Layer(BL(0f, 0f, 0.21f), new Vector3(1.14f, 0.42f, 1.2f));
+            Layer(BL(0.025f, 0.11f, 0.5f), new Vector3(0.5f, 0.23f, 1.04f));
         }
 
         static Transform Marker(Transform parent, string name, Vector3 local)
@@ -406,7 +484,10 @@ namespace Ranch.EditorTools
         }
 
         static readonly string[] HeadBones = { "head", "jaw", "_lip", "nose", "eye", "_ear_", "hair", "neck_02", "neck_03" };
-        static readonly string[] LegBones = { "clavicle", "upperarm", "forearm", "hand", "toe", "thing", "calf", "link", "foot" };
+
+        // What a martingale's straps never lie on: the face, and the legs from the elbow and the stifle down.
+        static readonly string[] FaceBones = { "head", "jaw", "_lip", "nose", "eye", "_ear_" };
+        static readonly string[] LimbBones = { "forearm", "hand", "toe", "thing", "calf", "link", "foot" };
 
         /// <summary>How much of each point of a skinned mesh hangs on bones with one of these words in their names, 0 to 1.</summary>
         static float[] WeightOn(SkinnedMeshRenderer r, string[] words)
@@ -434,7 +515,7 @@ namespace Ranch.EditorTools
         /// A running martingale fitted to this horse's body: a neck strap around the base of the neck, a strap from it
         /// down the chest and between the forelegs to the girth, and two forks up to rings that ride on the reins.
         /// Built in a frame from the saddle (side, up, forward), skinned with the weights of the nearest coat vertex.
-        /// It is fitted to the body alone: head and leg points near the middle once pulled the neck strap to the chin and
+        /// It lies on the body's skin all the way round and bends with it (B1865, HorseHide). It is fitted to the body alone: head and leg points near the middle once pulled the neck strap to the chin and
         /// the chest strap down behind a foreleg, differently from build to build (B1775).
         /// </summary>
         static Mesh MakeMartingale(RanchHorse h, SkinnedMeshRenderer coat, SkinnedMeshRenderer saddle, SkinnedMeshRenderer bridle)
@@ -461,7 +542,6 @@ namespace Ranch.EditorTools
             var c = cw.Select(F).ToArray();
             var s = sw.Select(F).ToArray();
             var head = WeightOn(coat, HeadBones);
-            var legs = WeightOn(coat, LegBones);
             var isBody = head.Select(w => w < 0.3f).ToArray();
             var body = c.Where((p, i) => isBody[i]).ToArray();
             var middle = MiddleLine(c, coat.sharedMesh.triangles, isBody);
@@ -480,107 +560,127 @@ namespace Ranch.EditorTools
             if (chest.Length == 0) return null;
             var C = chest.OrderByDescending(p => p.z).First();
 
-            // Neck strap: the body's outline in a plane across the base of the neck.
-            var A = new Vector3(0f, Wt.y - 0.03f, Wt.z + 0.1f);
-            var B = new Vector3(0f, C.y + 0.1f * hh, C.z - 0.02f);
-            Vector3 axis = (B - A).normalized;
-            var n = new Vector3(0f, -axis.z, axis.y);
-            var slice = body.Where(p => Mathf.Abs(Vector3.Dot(p - A, n)) < 0.03f).ToArray();
-            if (slice.Length < 12) return null;
-            float ca = slice.Average(p => p.x), cb = slice.Average(p => Vector3.Dot(p - A, axis));
-            const int Bins = 28;
-            var rad = new float[Bins];
-            foreach (var p in slice)
-            {
-                float a = p.x - ca, b = Vector3.Dot(p - A, axis) - cb;
-                int k = ((int)Mathf.Floor((Mathf.Atan2(b, a) + Mathf.PI) / (2f * Mathf.PI) * Bins)) % Bins;
-                rad[k] = Mathf.Max(rad[k], Mathf.Sqrt(a * a + b * b));
-            }
-            for (int pass = 0; pass < 3; pass++)
-                for (int k = 0; k < Bins; k++)
-                    if (rad[k] <= 0f) rad[k] = Mathf.Max(rad[(k + 1) % Bins], rad[(k + Bins - 1) % Bins]);
-            var sm = new float[Bins];
-            for (int k = 0; k < Bins; k++) sm[k] = (rad[(k + Bins - 1) % Bins] + 2f * rad[k] + rad[(k + 1) % Bins]) / 4f;
-            var ringPts = new List<Vector3>();
-            var ringNrm = new List<Vector3>();
-            int bottom = 0;
-            float best = float.NegativeInfinity;
-            for (int k = 0; k < Bins; k++)
-            {
-                float th = (k + 0.5f) / Bins * 2f * Mathf.PI - Mathf.PI;
-                var dir = new Vector3(Mathf.Cos(th), 0f, 0f) + axis * Mathf.Sin(th);
-                float r = Mathf.Max(rad[k], sm[k]) + 0.012f;
-                var p = A + new Vector3(ca, 0f, 0f) + axis * cb + dir * r;
-                ringPts.Add(p);
-                ringNrm.Add(dir.normalized);
-                float along = Vector3.Dot(p - A, axis);
-                if (along > best) { best = along; bottom = k; }
-            }
-            float neckHalf = ringPts.Max(p => Mathf.Abs(p.x));
+            // The body's skin as triangles. The straps lie on it: fitted to its corner points alone, whole lengths of them were
+            // up to 85 mm inside the neck, with a ring left showing on its own (B1865).
+            var face = WeightOn(coat, FaceBones);
+            var limb = WeightOn(coat, LimbBones);
+            var hide = new HorseHide(c, coat.sharedMesh.triangles, face.Select((w, i) => w < 0.5f && limb[i] < 0.35f).ToArray());
+            const float Lie = 0.010f;                // how far over the skin the middle of a strap lies
 
-            // Chest strap: from the bottom of the neck strap to the girth, lying on the body's outline.
-            var Rb = ringPts[bottom];
-            Rb.x = 0f;
-            var d = G - Rb;
-            var dn = d.normalized;
-            var o = new Vector3(0f, d.z, -d.y).normalized;
-            var strapPts = new List<Vector3>();
-            var strapNrm = new List<Vector3>();
-            for (int i = 0; i <= 10; i++)
+            // Neck strap: the skin's outline in a plane across the base of the neck, felt out from the middle of the neck.
+            var A = new Vector3(0f, Wt.y - 0.03f, Wt.z + 0.05f);
+            var B = new Vector3(0f, C.y + 0.04f * hh, C.z - 0.02f);
+            Vector3 axis = (B - A).normalized;
+            if (!hide.Reach(A + axis * 0.05f, axis, out float through)) return null;
+            var center = A + axis * ((0.05f + through) * 0.5f);
+            const int Around = 48;
+            var dirs = new Vector3[Around];
+            var rad = new float[Around];
+            int missed = 0;
+            for (int k = 0; k < Around; k++)
             {
-                var P = Vector3.Lerp(Rb, G, i / 10f);
-                if (i > 0 && i < 10)
+                float th = (k + 0.5f) / Around * 2f * Mathf.PI - Mathf.PI;
+                dirs[k] = new Vector3(Mathf.Cos(th), 0f, 0f) + axis * Mathf.Sin(th);
+                if (!hide.Reach(center, dirs[k], out rad[k])) { rad[k] = 0f; missed++; }
+            }
+            if (missed > Around / 4) return null;
+            // Pulled smooth over the hollows, never under the skin.
+            var sm = (float[])rad.Clone();
+            for (int pass = 0; pass < 3; pass++)
+            {
+                var was = (float[])sm.Clone();
+                for (int k = 0; k < Around; k++) sm[k] = Mathf.Max(rad[k], (was[(k + Around - 1) % Around] + 2f * was[k] + was[(k + 1) % Around]) / 4f);
+            }
+            var ringPts = Enumerable.Range(0, Around).Select(k => center + dirs[k] * (sm[k] + Lie)).ToList();
+            if (!hide.Reach(center, axis, out float front)) return null;
+            var Rb = center + axis * (front + Lie);
+
+            // Chest strap: from the bottom of the neck strap to the girth, over the breast and the brisket.
+            var d = G - Rb;
+            var o = new Vector3(0f, d.z, -d.y).normalized;
+            const int Down = 20;
+            const float Inside = 0.25f;
+            var strapPts = new List<Vector3>();
+            for (int i = 0; i <= Down; i++)
+            {
+                var P = Vector3.Lerp(Rb, G, i / (float)Down);
+                if (i > 0 && i < Down)
                 {
-                    var near = middle.Where(q => Mathf.Abs(Vector3.Dot(q - P, dn)) < 0.04f).ToArray();
-                    if (near.Length == 0) continue;
-                    P += o * (near.Max(q => Vector3.Dot(q - P, o)) + 0.01f);
+                    if (!hide.Reach(P - o * Inside, o, out float skinAt)) continue;
+                    P += o * (skinAt - Inside + Lie);
                 }
                 strapPts.Add(P);
-                strapNrm.Add(o);
             }
 
             var verts = new List<Vector3>();
             var uvs = new List<Vector2>();
             var straps = new List<int>();
             var rings = new List<int>();
-            Ribbon(verts, uvs, straps, ringPts, ringNrm, 0.022f, 0.005f, true);
-            Ribbon(verts, uvs, straps, strapPts, strapNrm, 0.026f, 0.005f, false);
+            var seats = new List<HorseHide.Spot>();       // the place on the skin that each point moves with
+            const float Thick = 0.005f;
+            // Seats the ribbon just added: each edge of it on the skin under that edge, so it bends as the skin bends.
+            void SeatRibbon()
+            {
+                for (int i = seats.Count; i < verts.Count; i += 4)
+                {
+                    var both = new HorseHide.Spot[2];
+                    for (int e = 0; e < 2; e++)
+                    {
+                        int outer = i + e, inner = i + 3 - e;
+                        var m = (verts[outer] + verts[inner]) * 0.5f;
+                        var at = both[e] = hide.Nearest(m);
+                        float over = Vector3.Dot(m - at.point, at.normal);
+                        if (over < Lie) m = at.point + at.normal * Lie;
+                        verts[outer] = m + at.normal * (Thick * 0.5f);
+                        verts[inner] = m - at.normal * (Thick * 0.5f);
+                    }
+                    seats.Add(both[0]); seats.Add(both[1]); seats.Add(both[1]); seats.Add(both[0]);
+                }
+            }
+            Ribbon(verts, uvs, straps, ringPts, dirs.ToList(), 0.022f, Thick, true);
+            SeatRibbon();
+            Ribbon(verts, uvs, straps, strapPts, strapPts.Select(_ => o).ToList(), 0.026f, Thick, false);
+            SeatRibbon();
+            // The two forks: from the bottom of the neck strap up the sides of the neck, ahead of the neck strap, to the rings.
+            var ahead = (new Vector3(0f, axis.z, -axis.y) * Mathf.Sin(0.42f) - axis * Mathf.Cos(0.42f)).normalized;
             foreach (float sgn in new[] { -1f, 1f })
             {
-                var E = Rb - axis * 0.3f + new Vector3(0f, 0f, 0.08f) + new Vector3(sgn * neckHalf * 0.92f, 0f, 0f);
-                var from = Rb + new Vector3(sgn * 0.01f, 0f, 0f);
                 var nn = new Vector3(sgn, 0f, 0f);
                 var forkPts = new List<Vector3>();
-                for (int i = 0; i <= 5; i++)
+                for (int i = 0; i <= 12; i++)
                 {
-                    var P = Vector3.Lerp(from, E, i / 5f);      // out over the side of the neck, never through it
-                    var by = body.Where(q => q.x * sgn > 0f && new Vector2(q.y - P.y, q.z - P.z).magnitude < 0.06f).ToArray();
-                    if (i > 0 && by.Length > 0) P.x = sgn * Mathf.Max(Mathf.Abs(P.x), by.Max(q => Mathf.Abs(q.x)) + 0.014f);
+                    var P = Rb + ahead * (0.27f * i / 12f);
+                    P.x = 0f;
+                    bool on = hide.Reach(P, nn, out float wide);
+                    if (i > 6 && (!on || wide < 0.06f)) break;        // it would leave the neck at the throat
+                    P.x = sgn * Mathf.Max(0.008f, on ? wide + Lie : 0f);
                     forkPts.Add(P);
                 }
-                E = forkPts[5];
-                Ribbon(verts, uvs, straps, forkPts, forkPts.Select(_ => nn).ToList(), 0.018f, 0.005f, false);
-                Torus(verts, uvs, rings, E + new Vector3(0f, -0.025f, 0f), nn, axis, 0.024f, 0.004f);
+                Ribbon(verts, uvs, straps, forkPts, forkPts.Select(p => hide.Nearest(p).normal).ToList(), 0.018f, Thick, false);
+                SeatRibbon();
+                // The ring lies flat on the neck at the end of the fork and moves as one piece.
+                var end = forkPts[forkPts.Count - 1];
+                var lies = hide.Nearest(end);
+                var on2 = Vector3.ProjectOnPlane(end - forkPts[forkPts.Count - 2], lies.normal).normalized;
+                lies = hide.Nearest(lies.point + on2 * 0.022f);
+                Torus(verts, uvs, rings, lies.point + lies.normal * Lie, lies.normal, axis, 0.024f, 0.004f);
+                while (seats.Count < verts.Count) seats.Add(lies);
             }
 
-            // Back to the coat's mesh space, with the bone weights of the nearest coat vertex on the body (never a leg's: the strap would swing with it).
-            var skin = SkinMatrices(coat);
+            // Back to the coat's mesh space. Each point is skinned as the spot of skin under it, between the three corners of
+            // its triangle, so the straps stay on the neck when it bends.
             var weights = coat.sharedMesh.boneWeights;
+            var bind = coat.sharedMesh.bindposes;
+            var boneNow = coat.bones.Select((t, i) => t != null ? t.localToWorldMatrix * bind[i] : coat.transform.localToWorldMatrix).ToArray();
             var outV = new Vector3[verts.Count];
             var outW = new BoneWeight[verts.Count];
             for (int i = 0; i < verts.Count; i++)
             {
-                var p = verts[i];
-                int bestK = 0;
-                float bestD = float.MaxValue;
-                for (int k = 0; k < c.Length; k++)
-                {
-                    if (!isBody[k] || legs[k] >= 0.35f) continue;
-                    float dd = (c[k] - p).sqrMagnitude;
-                    if (dd < bestD) { bestD = dd; bestK = k; }
-                }
-                outV[i] = skin[bestK].inverse.MultiplyPoint3x4(W(p));
-                outW[i] = weights.Length > bestK ? weights[bestK] : new BoneWeight { boneIndex0 = 0, weight0 = 1f };
+                var w = outW[i] = seats[i].Mix(weights);
+                var sum = Matrix4x4.zero;
+                for (int k = 0; k < 16; k++)
+                    sum[k] = boneNow[w.boneIndex0][k] * w.weight0 + boneNow[w.boneIndex1][k] * w.weight1 + boneNow[w.boneIndex2][k] * w.weight2 + boneNow[w.boneIndex3][k] * w.weight3;
+                outV[i] = sum.inverse.MultiplyPoint3x4(W(verts[i]));
             }
             var mesh = new Mesh { name = "Martingale" };
             mesh.vertices = outV;
@@ -592,7 +692,14 @@ namespace Ranch.EditorTools
             mesh.bindposes = coat.sharedMesh.bindposes;
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
-            ShapeLikeCoat(mesh, outV, coat, null);
+            // The breeds' shapes, taken from the same spots of skin.
+            var src = coat.sharedMesh;
+            var move = new Vector3[src.vertexCount];
+            for (int k = 0; k < src.blendShapeCount; k++)
+            {
+                src.GetBlendShapeFrameVertices(k, 0, move, null, null);
+                mesh.AddBlendShapeFrame(src.GetBlendShapeName(k), src.GetBlendShapeFrameWeight(k, 0), seats.Select(p => p.Mix(move)).ToArray(), null, null);
+            }
             return mesh;
         }
 

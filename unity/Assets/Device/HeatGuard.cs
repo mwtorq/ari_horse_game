@@ -12,8 +12,10 @@ namespace DeviceFit
     /// Until now the game drew 60 pictures a second for as long as it ran, whatever the phone felt like. Now it draws 60
     /// only while the device is cool and keeps up with it, and 30 when it warms up, when it can't hold 60 (a phone
     /// running flat out is the one that gets hot, and an even 30 looks steadier than an uneven 45), in Low Power
-    /// Mode, and while the menu or the map covers the world. Only a device that is already hot also draws fewer
-    /// pixels and nearer shadows. It gives the full picture back once the device has cooled.
+    /// Mode, and while the menu or the map covers the world. As soon as the device is warm it also goes to the whole
+    /// Cooler setting by itself (user, Dec 28, 2026: "Go to cooler as soon as categorized as warm - and of course if
+    /// hot"): fewer pixels, nearer shadows, simpler edges and far buildings. It gives the full picture back once the
+    /// device has cooled.
     /// A PC has its own frame limit (PcPlay.PcGraphics).
     /// </summary>
     public class HeatGuard : MonoBehaviour
@@ -34,7 +36,8 @@ namespace DeviceFit
         const string ModeKey = "frames_mode_v1";
         static int mode = -1;
 
-        /// <summary>0 Auto, 1 Cooler (always 30 pictures a second and a lighter picture), 2 Smooth (60 until the device is truly hot).</summary>
+        /// <summary>0 Auto, 1 Cooler (always 30 pictures a second and a lighter picture), 2 Smooth (60 until the device is warm, even
+        /// when it can't hold 60). A warm device is on Cooler whatever is chosen.</summary>
         public static int Mode
         {
             get { if (mode < 0) mode = Mathf.Clamp(PlayerPrefs.GetInt(ModeKey, 0), 0, Modes.Length - 1); return mode; }
@@ -51,23 +54,22 @@ namespace DeviceFit
         /// <summary>Frames a second for a heat (0 cool to 3 critical) and a choice.</summary>
         public static int FramesFor(int heat, int choice, bool lowPower, bool covered, bool strained)
         {
-            if (choice == 1 || lowPower || covered) return 30;
-            if (choice == 2) return heat >= 2 ? 30 : 60;
-            return heat >= 1 || strained ? 30 : 60;
+            if (choice == 1 || lowPower || covered || heat >= 1) return 30;
+            return choice != 2 && strained ? 30 : 60;
         }
 
-        /// <summary>The share of the usual picture size (each way) that is drawn at a heat. Cool and warm keep all of it.</summary>
+        /// <summary>The share of the usual picture size (each way) that is drawn at a step (see Step).</summary>
         public static float SizeFor(int heat) => heat >= 3 ? 0.7f : heat == 2 ? 0.85f : 1f;
 
-        /// <summary>The share of the usual shadow distance at a heat.</summary>
+        /// <summary>The share of the usual shadow distance at a step.</summary>
         public static float ShadowFor(int heat) => heat >= 3 ? 0.4f : heat == 2 ? 0.65f : 1f;
 
-        /// <summary>The picture is drawn lighter: the player chose Cooler, or the device is hot. Far buildings turn into
+        /// <summary>The picture is drawn lighter: the player chose Cooler, or the device is warm or hotter. Far buildings turn into
         /// simple shapes sooner (Ranch.RanchMemory), edges are smoothed the cheap way, and the size and shadows below apply.</summary>
-        public static bool Lighter => Mode == 1 || Heat >= 2;
+        public static bool Lighter => Mode == 1 || Heat >= 1;
 
-        /// <summary>The step for the picture: Cooler is never above the hot one's.</summary>
-        static int Step => Mode == 1 ? Mathf.Max(2, Heat) : Heat;
+        /// <summary>The step for the picture: 0 full, 2 Cooler (chosen, or a warm or hot device), 3 a very hot device.</summary>
+        static int Step => Lighter ? Mathf.Max(2, Heat) : 0;
 
         // ------------------------------------------------------------------ running
 
@@ -256,7 +258,7 @@ namespace DeviceFit
         {
             string feels = Reading < 0 ? "not readable on this device" : Words[Reading];
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
-            return $"{feels}{(lowPower ? ", Low Power Mode" : "")}; {shownFps:0} of {Application.targetFrameRate} frames a second, " +
+            return $"{feels}{(Mode != 1 && Lighter ? ", on Cooler by itself" : "")}{(lowPower ? ", Low Power Mode" : "")}; {shownFps:0} of {Application.targetFrameRate} frames a second, " +
                    $"picture size {(urp != null ? urp.renderScale * 100f : 100f):0}%" + Work();
         }
     }

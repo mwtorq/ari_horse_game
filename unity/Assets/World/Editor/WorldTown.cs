@@ -1705,10 +1705,23 @@ namespace World.EditorTools
                 row.size = new Vector3(0.6f, 3.6f, 20f);
                 return;
             }
+            // Beds, planter boxes and pots: solid to above their plants, so no one steps up and walks through the flowers or
+            // stands on the soil (user, Dec 28, 2026: "Able to walk through flowerbox at Fernhill", "Able to float on flowerpot";
+            // B1896, B1897). Their boxes were only as high as the boards, 0.33 m, which is one step up.
+            if (model.StartsWith("GardenBed") || model == "Planter" || model == "FlowerPot")
+            {
+                var bed = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null && !f.name.EndsWith("_Plants"));
+                if (bed == null) { Debug.LogWarning("[World] " + model + " has no box to make solid"); return; }
+                var b = bed.sharedMesh.bounds;
+                var solid = bed.gameObject.AddComponent<BoxCollider>();
+                solid.center = new Vector3(b.center.x, b.min.y + 0.65f, b.center.z);
+                solid.size = new Vector3(b.size.x, 1.3f, b.size.z);
+                return;
+            }
             if (kind <= 0) return;
             // A city block is a street with a raised paved middle. One box round both was as high as the paving out over the
             // street, so people, horses and things on the street stood 15 cm above it (B1612): use its own shape.
-            if (model == "CityBlock") kind = 2;
+            if (GroundsCheck.IsStreetCell(model)) kind = 2;
             if (ModelBoxes.ContainsKey(model)) kind = 5;      // every model with its own collider boxes is enterable (homes, B212)
             if (kind == 5)
             {
