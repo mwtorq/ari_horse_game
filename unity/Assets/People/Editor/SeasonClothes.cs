@@ -87,25 +87,34 @@ namespace People.EditorTools
             catch (Exception e) { Debug.LogError($"[People] season wear FAIL on {go.name}: {e}"); }
         }
 
+        static bool flipSaid;
+
         static bool Cut(Garment w, Part body, string model, string kind, string file)
         {
             var bones = body.smr.bones;
             var poses = body.mesh.bindposes;
             var index = new int[w.bones.Length];
-            float off = 0f;
+            // Unity's importer mirrors a model against the frame the garment was cut in (left and right swap; build 3635
+            // failed every garment by about a meter, the width between the hands). Find the mirroring by the bones themselves.
+            var signs = new[] { new Vector3(1, 1, 1), new Vector3(-1, 1, 1), new Vector3(1, -1, 1), new Vector3(-1, -1, 1) };
+            var offs = new float[signs.Length];
             for (int i = 0; i < w.bones.Length; i++)
             {
                 index[i] = Array.FindIndex(bones, b => b != null && b.name.Equals(w.bones[i], StringComparison.OrdinalIgnoreCase));
                 if (index[i] < 0) { Debug.LogError($"[People] season wear FAIL: {model} {kind} hangs from {w.bones[i]}, which the body has not"); return false; }
                 // Where the body's own mesh holds this bone at rest, against where the garment was cut around it.
                 Vector3 q = body.toRest.MultiplyPoint3x4(poses[index[i]].inverse.MultiplyPoint3x4(Vector3.zero));
-                off = Mathf.Max(off, Vector3.Distance(new Vector3(q.x, -q.z, q.y), w.rest[i]));
+                for (int s = 0; s < signs.Length; s++) offs[s] = Mathf.Max(offs[s], Vector3.Distance(new Vector3(q.x, -q.z, q.y), Vector3.Scale(signs[s], w.rest[i])));
             }
+            int best = Array.IndexOf(offs, offs.Min());
+            float off = offs[best];
+            Vector3 flip = signs[best];
+            if (!flipSaid) { flipSaid = true; Debug.Log($"[People] season wear: cut frame to model frame is ({flip.x:F0}, {flip.y:F0}, {flip.z:F0}), bones within {off * 100f:F1} cm on {model}"); }
             if (off > 0.03f) { Debug.LogError($"[People] season wear FAIL: {model} {kind} was cut {off * 100f:F0} cm away from the body's bones"); return false; }
 
             var m = new Mesh { name = $"{model}_{kind}" };
-            var at = w.at.Select(body.Back).ToArray();
-            var up = w.up.Select(body.BackDir).ToArray();
+            var at = w.at.Select(v => body.Back(Vector3.Scale(flip, v))).ToArray();
+            var up = w.up.Select(v => body.BackDir(Vector3.Scale(flip, v))).ToArray();
             m.vertices = at;
             m.normals = up;
             m.uv = w.uv;
