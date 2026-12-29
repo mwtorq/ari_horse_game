@@ -6393,6 +6393,39 @@ def lodging_stall():
         corrugated(m, "t_roof_rust", x0, x1, L, 0.0035 * k,
                    Matrix.Translation(Vector((0, -0.04, (HF + HB) / 2 + 0.15))) @ Matrix.Rotation(-pitch, 4, 'X'), lift)
     m.box("t_stallframe", (0, -hd - 0.43, h_at(-hd - 0.43) + 0.05), (W + 0.7, 0.04, 0.16))       # fascia board
+    # where it meets the ground: a fieldstone under each post and a low bank of trodden dirt against the walls,
+    # ragged in plan and falling away outward, so the walls do not end in a ruled line on the grass. Both go
+    # 0.35 m into the ground, so on a slope (up to 0.5 m across the stall) no gap opens under them.
+    for x, y in ((-hw, -hd), (hw, -hd), (-hw, hd), (hw, hd), (-0.68, -hd), (0.68, -hd)):
+        m.box("t_stone", (x + rnd.uniform(-0.02, 0.02), y + rnd.uniform(-0.02, 0.02), -0.13), (rnd.uniform(0.34, 0.42), rnd.uniform(0.34, 0.42), 0.44), rot=(0, 0, rnd.uniform(-0.3, 0.3)))
+    def bank(p0, p1, nrm, wide=(0.3, 0.55), high=(0.05, 0.11), step=0.45):
+        (ax, ay), (bx, by) = p0, p1
+        n = max(1, int(round(math.hypot(bx - ax, by - ay) / step)))
+        pts = []
+        for i in range(n + 1):
+            t = i / n
+            pts.append((ax + (bx - ax) * t, ay + (by - ay) * t, rnd.uniform(*wide), rnd.uniform(*high)))
+        bm, faces = m.bm, []
+        ring = []
+        for x, y, w, h in pts:                                                                # wall foot, crest, toe
+            ring.append((bm.verts.new((x - nrm[0] * 0.06, y - nrm[1] * 0.06, h)),
+                         bm.verts.new((x + nrm[0] * w * 0.35, y + nrm[1] * w * 0.35, h * 0.8)),
+                         bm.verts.new((x + nrm[0] * w, y + nrm[1] * w, -0.35))))
+        for i in range(n):
+            a, b = ring[i], ring[i + 1]
+            for j in range(2):
+                faces.append(bm.faces.new((a[j], a[j + 1], b[j + 1], b[j])))
+        for a, flip in ((ring[0], False), (ring[-1], True)):                                   # close the two ends
+            low = bm.verts.new((a[0].co.x, a[0].co.y, -0.35))
+            q = (a[0], low, a[2], a[1])
+            faces.append(bm.faces.new(q[::-1] if flip else q))
+        m._tag(faces, "t_yard")
+    bank((-hw - 0.1, hd), (hw + 0.1, hd), (0, 1))
+    bank((-hw, -hd - 0.1), (-hw, hd + 0.1), (-1, 0))
+    bank((hw, -hd - 0.1), (hw, hd + 0.1), (1, 0))
+    bank((-hw - 0.1, -hd), (-0.7, -hd), (0, -1))
+    bank((0.7, -hd), (hw + 0.1, -hd), (0, -1))
+    bank((-0.7, -hd), (0.7, -hd), (0, -1), wide=(0.9, 1.3), high=(0.03, 0.05), step=0.35)      # trodden bare in front of the gate
     # straw bedding: a low, uneven layer, a little thicker by the walls
     m.box("t_hay", (0, 0, 0.03), (W - 0.2, D - 0.2, 0.06))
     for k in range(10):
