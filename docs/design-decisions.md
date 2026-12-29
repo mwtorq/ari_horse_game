@@ -95,6 +95,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Every word the player sees, every sign and every doc uses the American term, such as elevator and never lift.
   This is a standing rule for all new text.
 - **Dec 27, 1:04 AM:** players can name and rename their profile, their horses, tamed wild horses and their ranch: "Fix all", "Also to rename your ranch" (B1774).
+- **Dec 29, 2:37 PM:** "Proper apostrophes": a name ending in s takes only an apostrophe ("Alexis’ Farm"), and game text and signs use the curly ’ (B1925).
 
 ## 3. Platform, engine and distribution
 
@@ -453,6 +454,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 10:16 PM:** minerals and crystals in the Gem Mine and the Old Quarry "should be randomly placed each time they are generated" (B1890).
 - **Dec 28, 10:16 PM:** the Observation Tower exhibit says the game "was created by a 10 year old and her dad, from inspiration and ideas she came up with!"
   (B1888).
+- **Dec 29, 2:13 PM:** the town clock tower can be entered and climbed by stairs to the top, but not on horseback: you get off first (B1912, B1913).
+- **Dec 29, 2:14 PM:** in fall, leaves "gather randomly on the ground" (B1915).
+- **Dec 29, 2:28 PM:** wild herds on the map are marked by "just the horseshoes", with no label (B1922).
 
 ## 6. Ranch, barn and house
 
@@ -832,6 +836,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 9:00 PM:** "need to be able to see bond of wild horse": a bar at the top of the screen shows how far a wild horse's bond has grown whenever you are near it (B1820).
 - **Dec 27, 9:08 PM:** "foals emerge from the ground when born", "they already have tack on them when born": a newborn foal is on the stall floor beside its mother, with no tack on (B1825, B1826).
 - **Dec 28, 10:16 PM:** a colt becomes a stallion and a filly becomes a mare 4 game days after you get it ("4 days should be the duration after acquired"); this also applies to the colts and fillies already in players' barns, counted from the day they were acquired (B1894).
+- **Dec 29, 2:20 PM:** farms around the world have named horses of random breeds in their barn stalls (B1917).
+- **Dec 29, 2:21 PM:** a Negotiate button at farms buys their horses or sells yours: you type a price, and the farmer accepts, counters or rejects it "based on game economics" (B1918).
 
 ## 11. Shows, championships and prizes
 
@@ -1127,6 +1133,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 6:37 PM:** "there need to be people sitting in the theatre when watching movies at Majestic Cinema": both halls have a seated audience while a movie plays (B1806).
 - **Dec 28, 9:45 AM:** no two people in view look the same ("Two identical people") (B992).
 - **Dec 29, 12:10 PM:** nobody stands at a shop's counter while the shop is closed (B1900).
+- **Dec 29, 2:13 PM:** townsfolk's clothing should be "seasonally accurate" (B1914).
 
 ## 15. Opening story
 
@@ -1216,6 +1223,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 9:42 AM:** opening any menu pauses the game clock, as the map already does (B1835, B1761).
 - **Dec 28, 10:17 PM:** "Seasons should last 12 game days each": a year is 48 game days.
   This replaces 28 days a season (B1895, B438).
+- **Dec 29, 3:02 PM:** "Wake up time becomes 6am instead of 6:30am" (B1932).
 
 ## 17. Sound
 
