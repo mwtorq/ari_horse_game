@@ -903,6 +903,10 @@ Use those only for testing a branch.
 - **Loading screen at launch:** the game opens on a small loading screen and loads the ranch and world behind it, so a first launch after an install no longer runs into iOS's start-up time limit on a 3 GB iPad.
 - **Crash marker:** if the app closed unexpectedly, the next launch shows the last step it reached, with memory figures, to help find iPad crashes.
   - On 3 GB devices the game also clears out unused memory whenever its footprint climbs.
+  - The inside of the city bus and its riders are in memory only while you ride a bus, not all the time (B804).
+  - The theater's music and applause and the cinema's film music stay packed in memory and are unpacked as they play, which saves about 10 MB for each minute of music.
+  - On 3 GB devices a foal's painted coat is kept at half size, as every other coat already is there.
+  - The Memory page and the crash line also show "unity spare": memory Unity has taken from the device but is not using.
   - There, land, buildings and people far from you are switched off and come back as you approach.
   - On every device, world pieces load as you ride toward them and are let go behind you, so land you cannot see is not kept in memory.
   - Shops, city landmarks, caves and farms work the same way: their models load as you come near and leave memory once you are far away.

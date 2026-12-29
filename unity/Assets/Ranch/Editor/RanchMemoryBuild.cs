@@ -37,6 +37,9 @@ namespace Ranch.EditorTools
             try { StreamPeople(); }
             catch (Exception e) { Debug.LogWarning("[Memory] people streaming skipped: " + e); }
             finally { EndBatch(); }
+            try { StreamShown(); }
+            catch (Exception e) { Debug.LogWarning("[Memory] shown-only streaming skipped: " + e); }
+            finally { EndBatch(); }
             var scene = EditorSceneManager.GetActiveScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -393,6 +396,62 @@ namespace Ranch.EditorTools
             EndBatch();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Memory] people streamed: {people} people, {made} body sets, {counted.Count} meshes, {moved / 1048576f:0.0} MB load only within 260 m");
+        }
+
+        /// <summary>B804: things that are hidden until the game shows them (the inside of the bus, with its riders)
+        /// keep no meshes in the scene. Their own script loads them when it shows them and lets them go when it
+        /// hides them: see CityLife.BusInside.Show. Named by type, as StreamPeople does, so this folder needs no
+        /// link to theirs.</summary>
+        static readonly string[] ShownOnly = { "CityLife.BusInside" };
+
+        static void StreamShown()
+        {
+            string folder = Folder + "/Shown";
+            if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder(Folder, "Shown");
+            int made = 0;
+            long moved = 0;
+            var names = new System.Text.StringBuilder();
+            BeginBatch();
+            foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (mb == null || Array.IndexOf(ShownOnly, mb.GetType().FullName) < 0) continue;
+                if (mb.GetComponent<RanchPlaceStream>() != null) continue;
+                var filters = new List<MeshFilter>();
+                foreach (var f in mb.GetComponentsInChildren<MeshFilter>(true))
+                    if (f.sharedMesh != null && f.GetComponent<MeshRenderer>() != null && f.GetComponent<MeshCollider>() == null
+                        && !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(f.sharedMesh))) filters.Add(f);
+                var skins = new List<SkinnedMeshRenderer>();
+                foreach (var k in mb.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    if (k.sharedMesh != null && !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(k.sharedMesh))) skins.Add(k);
+                if (filters.Count + skins.Count == 0) continue;
+                var meshes = new List<Mesh>();
+                var slots = new int[filters.Count + skins.Count];
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    Mesh m = i < filters.Count ? filters[i].sharedMesh : skins[i - filters.Count].sharedMesh;
+                    int at = meshes.IndexOf(m);
+                    if (at < 0) { at = meshes.Count; meshes.Add(m); moved += Geometry(m); }
+                    slots[i] = at;
+                }
+                string name = "S" + made.ToString("000");
+                var set = ScriptableObject.CreateInstance<RanchPlaceMeshes>();
+                set.meshes = meshes.ToArray();
+                AssetDatabase.CreateAsset(set, folder + "/" + name + ".asset");
+                var ps = mb.gameObject.AddComponent<RanchPlaceStream>();
+                ps.resource = "WorldPlaces/Shown/" + name;
+                ps.filters = filters.ToArray();
+                ps.walls = new MeshCollider[0];
+                ps.skins = skins.ToArray();
+                ps.slots = slots;
+                ps.center = mb.transform.position;
+                foreach (var f in filters) f.sharedMesh = null;
+                foreach (var k in skins) k.sharedMesh = null;
+                made++;
+                names.Append(' ').Append(mb.GetType().Name);
+            }
+            EndBatch();
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Memory] shown-only things streamed: {made}, {moved / 1048576f:0.0} MB of geometry load only while shown:{names}");
         }
 
         /// <summary>memory-place-*.png: the place with the most geometry as built, with its meshes put back from
