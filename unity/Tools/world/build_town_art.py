@@ -2242,9 +2242,8 @@ def cave_system(k):
         q = Vector((x, y, fl + hgt))
         return fl + hgt * (1 + 0.2 * noise.noise(q * 0.2) + 0.09 * noise.noise(q * 0.75))
 
-    def spire(m_, base, r, h_, down=False, lump=0.16):
+    def spire(m_, base, r, h_, down=False, lump=0.16, n=5, sides=9):
         """A knobbly rock spire: tapering rings with wobble, rising from base (or hanging from it)."""
-        n = 5
         sgn = -1 if down else 1
         cx, cy = 0.0, 0.0
         rings = []
@@ -2254,7 +2253,7 @@ def cave_system(k):
             cy += rnd.uniform(-0.07, 0.07) * r
             rr = r * (1 - f) ** 1.15 * (1 + rnd.uniform(-lump, lump)) + 0.015
             rings.append((Vector((base[0] + cx, base[1] + cy, base[2] + sgn * h_ * f)), rr))
-        t.lathe(m_, rings, sides=9, jitter=0.12, flip=down, tip=True)
+        t.lathe(m_, rings, sides=sides, jitter=0.12, flip=down, tip=True)
 
     t = Mesh("CaveDressing")
     for (x, y, z, side) in L["lanterns"]:
@@ -2334,6 +2333,97 @@ def cave_system(k):
         quarry_works(t, L, st, rnd)
     elif MINE_:
         mine_works(t, L, st, rnd)
+    else:
+        # Cave formations (B672, B524: the chambers were bare between the lanterns): columns where a stalactite has met
+        # its stalagmite, fallen blocks at the foot of the walls, stalagmite groups and clusters of thin stalactites
+        # over the sides of the chambers. All stand off the riding line down the middle and clear of the pools,
+        # lanterns, crystals, gems and side passages; hanging ones keep 3.2 m of headroom.
+        taken = [(x, y, 1.7) for (x, y, _z, _s) in L["lanterns"]] + [(c[0], c[1], 1.5) for c in L["crystals"]] + \
+                [(g_[0], g_[1], 1.6) for g_ in L["gems"]] + [(r_[0], r_[1], r_[2] + 1.0) for r_ in L["rocks"]] + \
+                [(p_[0], p_[1], max(p_[2], p_[3]) + 0.9) for p_ in POOLS] + \
+                [(br[0][0], br[0][1], br[0][3] * 0.75 + 1.0) for br in L["branches"]]
+
+        def free(px, py, r):
+            return all((px - qx) ** 2 + (py - qy) ** 2 > (qr + r) ** 2 for (qx, qy, qr) in taken)
+
+        def block(cx, cy, fz, r):
+            """A fallen block: angular, wider than high, its top broken to one side."""
+            h = r * rnd.uniform(0.5, 0.9)
+            ox, oy = rnd.uniform(-0.25, 0.25) * r, rnd.uniform(-0.25, 0.25) * r
+            t.lathe("cave_wall", [(Vector((cx, cy, fz - 0.25)), r * 1.05), (Vector((cx, cy, fz + h * 0.5)), r),
+                                  (Vector((cx + ox, cy + oy, fz + h)), r * rnd.uniform(0.45, 0.7))],
+                    sides=rnd.choice((5, 6, 6, 7)), jitter=0.3, tip=True)
+
+        n_col = n_blk = n_grp = n_hang = 0
+        for i in range(9, len(ALL) - 3):
+            (x0, y0), (x1, y1) = ALL[i - 1][:2], ALL[i + 1][:2]
+            dl = math.hypot(x1 - x0, y1 - y0)
+            if dl < 0.5 or dl > 9.0:
+                continue
+            tx, ty = (x1 - x0) / dl, (y1 - y0) / dl
+            nx, ny = -ty, tx
+            x, y, fl, w, hgt = ALL[i]
+            wide = w > 9.0
+
+            def spot(u, along=0.7):
+                """A point at fraction u of the half width off the middle line, its floor and the rock over it."""
+                a_ = rnd.uniform(-along, along)
+                px, py = x + nx * u * w / 2 + tx * a_, y + ny * u * w / 2 + ty * a_
+                fz = fl + 0.3 * max(0.0, abs(u) / 0.94 - 0.7) / 0.3
+                top = fl + hgt * max(0.05, 1 - u * u) ** 0.35
+                return px, py, fz, top
+
+            for sd in (-1, 1):
+                if wide and rnd.random() < 0.3:                       # a column, floor to roof
+                    px, py, fz, top = spot(sd * rnd.uniform(0.5, 0.66))
+                    r = rnd.uniform(0.24, 0.42)
+                    if free(px, py, r + 0.5) and top - fz > 2.2:
+                        hh = top * 1.22 + 0.4 - (fz - 0.3)
+                        waist = rnd.uniform(0.42, 0.6)
+                        rings, cx, cy = [], 0.0, 0.0
+                        for q in range(9):
+                            f = q / 8
+                            cx += rnd.uniform(-0.05, 0.05) * r
+                            cy += rnd.uniform(-0.05, 0.05) * r
+                            rr = r * (0.5 + 1.6 * abs(f - waist) ** 1.4 + (0.9 * (1 - f / 0.12) if f < 0.12 else 0.0))
+                            rings.append((Vector((px + cx, py + cy, fz - 0.3 + hh * f)), rr * (1 + rnd.uniform(-0.12, 0.12))))
+                        t.lathe("cave_wall", rings, sides=10, jitter=0.1, tip=False)
+                        taken.append((px, py, r + 0.6))
+                        n_col += 1
+                if rnd.random() < (0.42 if wide else 0.14):               # fallen blocks at the foot of the wall
+                    px, py, fz, top = spot(sd * rnd.uniform(0.74, 0.84))
+                    r = rnd.uniform(0.35, 0.75)
+                    if free(px, py, r + 0.2):
+                        block(px, py, fz, r)
+                        for _ in range(rnd.randint(1, 3)):
+                            a = rnd.uniform(0, 6.283)
+                            d = r * rnd.uniform(1.1, 1.7)
+                            if free(px + d * math.cos(a), py + d * math.sin(a), 0.3):
+                                block(px + d * math.cos(a), py + d * math.sin(a), fz, r * rnd.uniform(0.35, 0.6))
+                        taken.append((px, py, r * 1.9))
+                        n_blk += 1
+                if rnd.random() < (0.36 if wide else 0.08):             # a group of stalagmites off the riding line
+                    px, py, fz, top = spot(sd * rnd.uniform(0.58, 0.76))
+                    if free(px, py, 0.9):
+                        for q in range(rnd.randint(3, 5)):
+                            a = rnd.uniform(0, 6.283)
+                            d = 0.0 if q == 0 else rnd.uniform(0.3, 0.8)
+                            hq = rnd.uniform(0.7, 1.5) if q == 0 else rnd.uniform(0.25, 0.8)
+                            spire("cave_wall", (px + d * math.cos(a), py + d * math.sin(a), fz - 0.2), 0.1 + 0.11 * hq, hq + 0.2, n=4, sides=7)
+                        taken.append((px, py, 1.0))
+                        n_grp += 1
+                if rnd.random() < (0.3 if wide else 0.12):              # thin stalactites in a cluster overhead
+                    px, py, fz, top = spot(sd * rnd.uniform(0.2, 0.62))
+                    room = top - (fl + 3.2)
+                    if room > 0.3:
+                        for q in range(rnd.randint(4, 8)):
+                            a = rnd.uniform(0, 6.283)
+                            d = rnd.uniform(0.0, 0.9)
+                            ln = min(room, rnd.uniform(0.4, 1.8))
+                            qx, qy = px + d * math.cos(a), py + d * math.sin(a)
+                            spire("cave_wall", (qx, qy, top + 0.55), 0.08 + 0.09 * ln, ln + 0.55, down=True, lump=0.08, n=3, sides=6)
+                        n_hang += 1
+        print("RESULT cave", k, "formations: columns", n_col, "block heaps", n_blk, "stalagmite groups", n_grp, "stalactite clusters", n_hang)
     dress = t.finish()
     soften(dress, angle=50.0)
     obs.append(dress)

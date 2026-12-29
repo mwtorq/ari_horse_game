@@ -1845,6 +1845,9 @@ Use those only for testing a branch.
   - Inside you hear water dripping close by and your steps echo off the stone, while the world outside goes quiet.
   - Some have side branches that end in small grottos, and some have gem veins to chip with a pickaxe (a good chance of a gem; they grow back).
   - Mossy Cave keeps its passage to the sea city.
+  - The chambers hold formations off the riding line (B672, B524).
+    - Columns stand floor to roof where a stalactite met its stalagmite, thick at foot and head and narrow at the waist.
+    - Fallen blocks lie in heaps at the foot of the walls, groups of stalagmites stand beside them, and clusters of thin stalactites hang over the sides of the chambers, always above a rider's head.
   - Water stands in hollows in the floor of every cave, the Gem Mine and the Old Quarry's gallery (B1924).
     - Each pool is sunk into the rock, darker toward its middle, with a wet, darkened brim that fades out to dry stone.
     - Slow ripples cross it, a drip sets rings spreading now and then, and the lanterns show in it as broken glints; it mirrors the dim roof, never the sky.
