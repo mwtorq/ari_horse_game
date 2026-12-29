@@ -749,7 +749,13 @@ def make_shrub(name, seed, radius, height, mat, cards):
         a = i / 5 * math.tau + r_.uniform(-0.3, 0.3)
         puffs.append((Vector((math.cos(a) * radius * 0.5, math.sin(a) * radius * 0.5, height * r_.uniform(0.32, 0.5))),
                       radius * r_.uniform(0.42, 0.56)))
-    canopy(raw, r_, mat, puffs, cards, radius * 0.62, c0, flat_bottom=0.08)
+    # Small sprays of leaves, many of them (B1926): at radius * 0.62 each card was a tree's bough, 65 cm across, and a bush
+    # looked like a pile of flat leaf pictures that filled the screen when you stood in it.
+    canopy(raw, r_, mat, puffs, cards, radius * 0.3, c0, flat_bottom=0.06, core=0.8)
+    # twiggy stems from the ground into the leaf masses, seen when the leaves part
+    for c, r in puffs:
+        foot = Vector((c.x * 0.25 + r_.uniform(-0.06, 0.06), c.y * 0.25 + r_.uniform(-0.06, 0.06), -0.05))
+        raw.tube("bark", [foot, foot.lerp(c, 0.5) + Vector((r_.uniform(-0.05, 0.05), r_.uniform(-0.05, 0.05), 0)), c], [0.022, 0.016, 0.008], 5)
     export_raw(raw)
 
 
@@ -783,8 +789,8 @@ make_tree("TreeC",      42,  9.0,   4.8,   7.0,   0.40,  10,  1050, 1.45, lean=(
 make_tree("TreeStreet", 19,  6.4,   1.55,  3.7,   0.095, 8,   640,  0.62, lean=(0.05, -0.05), core=0.35)
 make_tree("TreeFarA",   51,  11.0,  5.6,   7.8,   0.36,  8,   260,  3.0, sides=5, limbs=False)
 make_tree("TreeFarB",   63,  9.5,   6.2,   6.4,   0.32,  8,   240,  3.1, sides=5, limbs=False)
-make_shrub("ShrubGreen", 5, 1.05, 1.25, "leaf_cards", 190)
-make_shrub("ShrubBloom", 8, 1.0, 1.15, "bloom_cards", 190)
+make_shrub("ShrubGreen", 5, 0.85, 1.1, "leaf_cards", 560)
+make_shrub("ShrubBloom", 8, 0.8, 1.0, "bloom_cards", 520)
 make_tuft("GrassLawn", 1, 0.62, 0.17, (0, 1))
 make_tuft("GrassTall", 2, 0.72, 0.36, (2, 3, 0))
 make_tuft("Wildflowers", 3, 0.66, 0.44, (4, 5, 6, 7))
