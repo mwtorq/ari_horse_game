@@ -1,6 +1,6 @@
 # Start here: pick up A Horse Chapter where it left off
 
-Updated Dec 28, 2026, 3:40 PM Central. A new copy is made every Monday.
+Updated Dec 29, 2026, 2:56 PM Central. A new copy is made every day at 5 AM Central, and each one covers everything since the copy before it.
 
 This page is enough to resume the work in a new session, with any assistant. It gives the state of the game, what is
 unfinished, and where every prompt, instruction and decision is kept.
@@ -23,19 +23,27 @@ To give this to a new assistant, paste: "Read docs/archive/START-HERE.md in the 
 
 ## Where the code stands
 
-- `ongoing` is the working branch, at `c1b2218c`. `main` gets a pull request titled "MAIN: ..." after every 10 merges.
-- Latest download: [unity-dev-latest](https://github.com/mwtorq/ari_horse_game/releases/tag/unity-dev-latest), build 3621 ([run 52383886477](https://github.com/mwtorq/ari_horse_game/actions/runs/52383886477)).
+- `ongoing` is the working branch, at `6db1f6d7`. `main` gets a pull request titled "MAIN: ..." after every 10 merges.
+- Latest download: [unity-dev-latest](https://github.com/mwtorq/ari_horse_game/releases/tag/unity-dev-latest), build 3630 ([run 52586603237](https://github.com/mwtorq/ari_horse_game/actions/runs/52586603237)).
 - Builds run on GitHub Actions only, from `.github/workflows/build.yml`. There is no Mac.
 
 ## What was happening
 
-Written Dec 28, 2026, about 3:25 PM Central.
+Written Dec 29, 2026, about 3:00 PM Central.
 
-- The latest finished work is PR 1402 (reins, horseshoes, notice board) and PR 1403 (horses solid on foot, martingale strap, dogs settling). Both are merged into `ongoing`. Build 3620 (run 52381005883) and build 3621 (run 52383886477) were making their downloads.
+- The latest merged work is PR 1414 (fenced paddocks and pastures with gates, whole goods at every shop, empty counters after hours, one-line buttons, pets you can't step on, and the rest of the Dec 28 night list). Build 3630 (run 52586603237) made its downloads for iPhone and iPad, Android and Windows on Dec 29.
+- PR 1415 (MAIN) is merged, so `main` holds everything through PR 1414. The count toward the next MAIN pull request is 0 of 10.
+- One combined pull request is being built and is not open yet. Its branch is `claude/horses-map-mines-1798517954`, owned by the thread "Horses, riding and ranch". Other threads cut their own branch from it and hand it over to be merged in.
+  - It holds the user's notes on build 3630 (B1905 to B1929): solid stools, chests and shop doors, pets going around furniture, walking into the clock tower, fallen leaves, named horses in farm barns with a Negotiate button, herds on the map as horseshoes only, two new farms, two new Wild Oaks stores, clothes that fit the season, bushes that part around the player, ranch house fixes, the inside of the Old Quarry and better cave water.
+  - It also holds five older backlog items the user restarted on Dec 29: memory savings (B804), five city buildings to place (B760), more life in the sea city (B1569), cave interiors (B672, B524) and sounds for tack, drinking, gates and the pump (B140, B141).
+  - No check build starts without the user's go-ahead.
+- New rules from Dec 28 and 29: seasons last 12 game days each; colts and fillies grow up 4 days after the player gets them; a name ending in s takes only an apostrophe, and every apostrophe is the curly one; the game switches to the Cooler settings as soon as the device reads warm.
+- Until Thursday, Dec 31, 11 AM Central, threads use Fable where the work benefits from it.
 - The user tests each download on iPhone, iPad, Android and PC, and reports problems in short messages, often with a screenshot. Each batch of reports becomes one pull request.
 - Every build goes to a Firebase group with only the user in it. Other testers get a build, with an email, only when a pull request in it has the `notify testers` label. Add that label only when the user asks.
 - Gem building (B1528, B1529) is noted but not started: the user said more notes are coming.
-- Cloud profiles work on all four platforms. The optional cloud name still needs the user's check in Unity's player list.
+- Waiting on the user: the privacy policy details (B1803), a check of the back door at level 10 (B1854), and their checks of the recent builds.
+- This archive is rebuilt every day at 5 AM Central until the user says otherwise, and each run covers everything since the run before it, whenever that was.
 - The prompts hold every message the user wrote in the project chat, except private ones (devices, tester invites, plan usage). Of the messages written inside single threads, and the choices picked on cards there, only some are included; the decisions made that way are in the design decisions record.
 
 ### Open pull requests
@@ -44,8 +52,7 @@ None.
 
 ### In `ongoing`, not yet in `main`
 
-- [#1402](https://github.com/mwtorq/ari_horse_game/pull/1402) Reins stay with the rider in turns and are gone once you get off, horseshoes stay on the hooves, the town notice board closes with a tap, and nothing flickers in the empty pet backpack
-- [#1403](https://github.com/mwtorq/ari_horse_game/pull/1403) Horses are solid on foot and are not pushed when you walk into them, the martingale lies on the neck instead of sinking in, and dogs settle at the nearest free spot instead of spinning in place
+None.
 
 ## Not finished
 
@@ -94,327 +101,51 @@ None.
 - **B577** Pale see-through "lens" bands around the riders' eyes and temples in sunlight (clothes thread, from stills of run 51361363564) (diagnosed (people thread); fix is the ranch pipeline's sun shadow depth bias)
 - **B760** "all landmarks in the city can be entered and explored to some extent" (all 54 on the World map page) (in progress (shop interiors thread, Dec 24))
 
-1088 more are built and wait for the user to check them in the game. The newest 40:
+1121 more are built and wait for the user to check them in the game. The newest 40:
 
-- **B1865** The martingale strap is sunk into the horse's neck, with its ring floating outside
+- **B1903** You don't step on the dogs and cats that are out with you
+- **B1902** Ranch fences laid out as paddocks and pastures with gates
+- **B1901** Text on the bag's Sell buttons wraps and is cut off
+- **B1900** Shopkeepers still stand at the counter when the shop is closed
+- **B1899** The items outside Mark's Equipment can't be made out
+- **B1897** You float on the flowerpot at Fernhill
+- **B1896** You can walk through the flower box at Fernhill
+- **B1895** Seasons last 12 game days each
+- **B1894** Colts become stallions and fillies become mares 4 days after you get them
+- **B1893** Horses' back legs wobble when they are sent to a stall
+- **B1892** The map shows herds in the areas you have explored
+- **B1891** A button at the bottom of the map that takes you straight to your ranch
+- **B1890** Gem Mine and Old Quarry: minerals and crystals in random places every time
+- **B1889** Mining tells you what you found before the digging is done
+- **B1888** Observation Tower exhibit: who made the game, and first content
+- **B1887** Wild Oaks shows on the map from the start of a game
+- **B1886** A house chimney comes out through the outside wall
+- **B1885** The town square stone seems to hover over the ground
+- **B1884** The horse's hind legs jitter at walk and trot under a rider
+- **B1883** The rider's head goes through Rosa's roof
+- **B1882** A horse floats on the dressage fence
+- **B1881** The judge's stand roof turns invisible
+- **B1880** You float when standing on the dressage fence
+- **B1879** The dressage letter sign is wrong
+- **B1878** "Send dogs home" plays the call whistle again
+- **B1877** A horse's head goes through its stall wall
+- **B1876** "Jump" lies on top of "Out to porch"
+- **B1875** Go to Cooler as soon as the device reads warm, not only when it is hot
+- **B1874** The rider's arm goes into the stall wall
+- **B1873** "Take the hose" lies on top of Lead, To pasture and Bring out
+- **B1872** Tack room lights come on only after you are a little way in
+- **B1871** Food room: you can walk into the grain sacks, and the window is a flat blank pane
+- **B1870** Firebase description for testers lists everything since the last build they got
+- **B1868** Stall gates are solid, shut, swinging and open
+- **B1867** Grass over half of a city street by the parks
+- **B1866** Android builds go to Firebase too
 - **B1864** You can partly walk through a standing horse, and walking into it shoves it
-- **B1863** A following dog spins around in place when it can't stand next to you
 - **B1862** A loose horseshoe shows on the ground behind the horse's hind hoof
 - **B1861** The town notice board hides Ride and the horse's other buttons, and can't be tapped away
 - **B1860** Something flickers in the empty pet backpack before the dog goes in
-- **B1859** Reins fly around when riding and turning
-- **B1857** The field fence in front of the first barn wing's stalls comes down when the wing is bought
-- **B1856** "Let (name) go" for a stablehand moves into the three-dot menu
-- **B1855** Training page lists a sold horse and leaves out some of yours
-- **B1854** A back door out of the barn to reach the second wing
-- **B1853** Horses walk at the boards beside the stall gate instead of through the gate
-- **B1852** Barn expansion: buy more stalls at Mark's, two wings of four (14 stalls in all)
-- **B1851** Fix the warnings and deprecation notices in the build workflows
-- **B1850** Tack comes off horses in the pasture
-- **B1849** Feed or treat a pet again right away, without scrolling back and forth
-- **B1848** Horses in a wild herd walk a little unnaturally while you tame them
-- **B1847** "Turn out all" leaves the horses standing at the barn entrance
-- **B1846** The horse's name does not fit in the Training page header
-- **B1845** Every build goes to a Firebase group with only you in it; testers only with the label
-- **B1844** The "Saved" note covers the buttons on the Profiles page
-- **B1843** Gem Mine: a dark shape on top of the mine tower and broken-looking trees on the hill
-- **B1842** On foot, you can't run straight ahead at the Gem Mine
-- **B1841** the player's tack room is completely empty
-- **B1840** The barn's red paint flickers through the tack room doorway
-- **B1838** The three-dot menu's buttons are grouped by purpose
-- **B1837** Mow, Turn out all and Stable all show only at your own ranch
-- **B1836** The street trees in town overwhelm the street
-- **B1835** Every menu pauses the game clock
-- **B1834** Close on a menu goes back to the menu it came from
-- **B1833** The Shop button first appears out in the street at every shop
-- **B1832** The boots outside Ray's Clothing look like flat cutouts, and a gray pile lies beside them
-- **B1831** You can walk through the hay bales and other items at Juan's
-- **B1830** The Shop button disappears at the counter in Ray's Clothing
-- **B1829** A ceiling beam hides the "Thank You, Come Again" sign over shop doors
-- **B1828** The bulletin board's poster words show through the rider
-- **B1827** Faster iPhone builds: about 38 to 45 minutes instead of about 52
-- **B1826** Foals are born already wearing tack
-- **B1825** Foals rise out of the ground when they are born
-- **B1824** Send to stall sends a mer-horse to a stable in the sea
 
 ## The user's last three days of messages
 
-- Dec 25, 3:48 PM: Memory button fixed?
-- Dec 25, 4:13 PM: Landmark names missing [IMG_0653.png]
-- Dec 25, 4:17 PM: rule: when you mention a run, also mention the build number
-- Dec 25, 4:17 PM: 4:50pm to 5:55pm??
-- Dec 25, 4:18 PM: how do you make such a mistake?
-- Dec 25, 4:20 PM: rule: all main pr titles should be prefixed with "MAIN: "
-- Dec 25, 4:21 PM: do we show the build anywhere in the app?
-- Dec 25, 4:22 PM: still having an issue reliably teleporting home.  I was at Desert Wells and clicking "travel here" to my ranch didn't respond.  I had to go to another closer spot first.  iPhone.
-- Dec 25, 4:23 PM: must be able to teleport to all places on the map from all places on the map.
-- Dec 25, 4:24 PM: build in app?
-- Dec 25, 4:25 PM: fix for close on Bag page still coming?
-- Dec 25, 4:28 PM: all pr merged
-- Dec 25, 4:29 PM: do you show a message like "loading landmark" when traveling to a place that has to be loaded?
-- Dec 25, 4:29 PM: teleporting
-- Dec 25, 4:30 PM: gem mine looks good - I tested it on iPhone, and harvested gems
-- Dec 25, 4:32 PM: "loading landmark" message?
-- Dec 25, 4:34 PM: "needs you" on In Progress not staying up to date
-- Dec 25, 4:35 PM: all merged
-- Dec 25, 4:37 PM: farm stand, too?
-- Dec 25, 4:39 PM: ?
-- Dec 25, 4:39 PM: merged
-- Dec 25, 4:42 PM: courthouse and cathedral are too similar
-- Dec 25, 4:52 PM: all pr merged
-- Dec 25, 5:05 PM: why is 2738 apk only?
-- Dec 25, 5:07 PM: not yet on Fable, as that will pick up weekly usage
-- Dec 25, 5:12 PM: how much would Opus 5.6 change/help?
-- Dec 25, 5:12 PM: switch to Opus 5.6, except coordinator
-- Dec 25, 5:14 PM: build 2733 ipa done and has close button and map fixes?
-- Dec 25, 5:16 PM: pay better attention to builds.  I had to deduce this.
-- Dec 25, 5:29 PM: camera still moving where I don't want it to move
-- Dec 25, 5:31 PM: while entering a building / needs to adjust perspective when something is in the way / Frank's doesn't have enough plants/plant seeds to buy
-- Dec 25, 5:31 PM: should have a very wide range of things
-- Dec 25, 5:31 PM: plants/plant seeds/vegetables/etc.
-- Dec 25, 5:31 PM: vegetable seeds
-- Dec 25, 5:34 PM: mow button should be under ellipses
-- Dec 25, 5:51 PM: from city teleporting to ranch, "no clear ground to arrive on there" / This is a message that should never happen
-- Dec 25, 5:51 PM: get that fix in ASAP
-- Dec 25, 5:55 PM: on the non-in-game world map, make the list of city landmarks two columns, with the expanded city map larger
-- Dec 25, 5:57 PM: make non-in-game world map city landmarks 3 columns
-- Dec 25, 6:09 PM: does 2781 include everything from 2749?
-- Dec 25, 6:09 PM: 2781 is making an ipa
-- Dec 25, 6:10 PM: okay, 2781
-- Dec 25, 6:10 PM: 2789
-- Dec 25, 6:11 PM: blamin' GitHub
-- Dec 25, 6:13 PM: builds says "not in this run" for IPA
-- Dec 25, 6:14 PM: add filter on Builds like on Backlog to filter by IPA/APK
-- Dec 25, 6:14 PM: 5-hour limit · 2x2x usage until Jan 3 / Resets at 9:40 PM / 19% / 2x usage until Jan 3 / Weekly · all models · 2x2x usage until Jan 3 / Resets Thu 11:00 AM / 45% / 2x usage until Jan 3 / Weekly · Fable / Resets Thu 11:00 AM / 4%
-- Dec 25, 6:16 PM: Lantern District in the city is currently kinda silly.  Make it something more befitting of its name.
-- Dec 25, 6:16 PM: GitHub doesn't list the IPA step until the iPhone export finishes, and the page read that as "not in this run" / did you fix this?
-- Dec 25, 6:20 PM: builds filter?
-- Dec 25, 6:20 PM: "the moment"
-- Dec 25, 6:21 PM: where does a pregnant horse whelp?
-- Dec 25, 6:23 PM: you should be able to see the foal in the stall after its born. Then two days as a foal ( needing extra care) and then it grows up
-- Dec 25, 6:24 PM: give two hour warning before foal is born
-- Dec 25, 6:24 PM: so you can go to the stall to watch
-- Dec 25, 6:26 PM: generate image of all horse breeds in game, including merhorses
-- Dec 25, 6:27 PM: foals should look like a combination of both parents
-- Dec 25, 6:35 PM: I took 1147 from draft status
-- Dec 25, 6:35 PM: did not merge
-- Dec 25, 6:50 PM: Memory page still has circle and diamond from stats
-- Dec 25, 6:52 PM: Need to be able to go to top of observation tower and see much of the world from up there
-- Dec 25, 6:54 PM: Vague looks of the whole world
-- Dec 25, 6:55 PM: If you buy scuba gear, you can go deep underwater and find seaweed and other items
-- Dec 25, 6:55 PM: Collect those items
-- Dec 25, 6:55 PM: Gems
-- Dec 25, 6:55 PM: Different gems than the gem mine
-- Dec 25, 6:57 PM: Todo: different kinds of gems, with different values, used to build different things / Some gems found in gem mine / Some found scuba diving underwater / Don’t start work on this yet - just prepare with these notes / More notes will be shared later
-- Dec 25, 6:59 PM: More gem notes: Workshop in Wild Oaks, and in the marketplace in the city (smaller shop) / You can take gems to him and he can construct things for you for cheaper than it would cost to buy them outright / Fewer selection of things at city marketplace
-- Dec 25, 6:59 PM: Gems and other materials can be taken to the user
-- Dec 25, 7:00 PM: 1147 ready?
-- Dec 25, 7:03 PM: Shouldn’t be able to walk in canal / Also this tree
-- Dec 25, 7:05 PM: On foot, you can go out into the sea without “swimming”
-- Dec 25, 7:05 PM: Camera angle for person should be behind, just like horse - not first person like currently / Person should always be able to jump, like horse
-- Dec 25, 7:08 PM: Foals should look different each breeding - even repeat breedings / Keep track of lineage
-- Dec 25, 7:11 PM: All the breeds can come in different colors, except meteors
-- Dec 25, 7:11 PM: Yes
-- Dec 25, 7:12 PM: Rocky Mountain different shades of brown l
-- Dec 25, 7:15 PM: Add to the sunken ship / Make it much more interesting / Once flushed out, you can collect currency gems and coins from it, and other materials
-- Dec 25, 7:18 PM: Can’t teleport to kelp stables / Takes me to my ranch / Can buy merhorses underwater, cost much more - 2000 to 2500 coins, can be tamed also, require special treats to grow bond before taming them / They are very fast swimmers
-- Dec 25, 7:21 PM: If you find sea city from mossy cave, diving from the sea takes you to sea city / But if diving before finding sea city from mossy cave, then sea city isn’t there yet
-- Dec 25, 7:21 PM: 1147?
-- Dec 25, 7:25 PM: Text block should be sub bullets
-- Dec 25, 7:26 PM: Close buttons are working as expected / Teleporting working as expected / Build 2789
-- Dec 25, 7:30 PM: TV tower looks the same as the observation tower
-- Dec 25, 7:30 PM: Neither should look like Seattle Space Needle
-- Dec 25, 7:40 PM: Great!
-- Dec 25, 7:41 PM: 1159?
-- Dec 25, 7:41 PM: University pillars shouldn’t look like University of Missouri
-- Dec 25, 7:44 PM: You should be able to get on the bus in the city to go from place to place
-- Dec 25, 7:46 PM: When you buy truck/trailer and put horses in it, Drive To doesn’t work / Looks like a piece of paper but nothing comes up
-- Dec 25, 7:47 PM: “When… that’s being fixed now” ???
-- Dec 25, 7:53 PM: Castle Ruins has floating objects
-- Dec 25, 7:57 PM: Edge of game world.  Some sort of warning needed.
-- Dec 25, 7:58 PM: Yeah, gait should be visible again and not blocked by buttons
-- Dec 25, 7:58 PM: Also stats don’t cover it
-- Dec 25, 7:59 PM: Nothing should block anything text/button/stats wise
-- Dec 25, 8:00 PM: 1159?
-- Dec 25, 8:00 PM: 9pm??
-- Dec 25, 8:01 PM: 1172 conflicts / Others merged
-- Dec 25, 8:47 PM: 1176 conflicts
-- Dec 25, 9:04 PM: tv tower
-- Dec 25, 9:06 PM: rename all threads, and keep them named, according to what they DO, not what they are DOING
-- Dec 25, 9:09 PM: all the mall shops are laid out the same, and at some angles the signs are blank
-- Dec 25, 9:09 PM: and nothing can be bought at them!
-- Dec 25, 9:10 PM: ex. the saddlery at the mall has special items for horses
-- Dec 25, 9:15 PM: keep track of: / * person camera angle / * Observation Tower changes / * TV Tower changes / * Frank's plants updates / * City Bus riding / * mall updates
-- Dec 25, 9:16 PM: "status" page?
-- Dec 25, 9:16 PM: all pr merged
-- Dec 25, 9:17 PM: merged
-- Dec 25, 9:19 PM: make the Observation Tower the tallest landmark in the game, to ensure it makes sense to be able to see the hazy world from it
-- Dec 25, 9:19 PM: 1196 merged
-- Dec 25, 9:20 PM: approx how many horses are for sale at any given time?
-- Dec 25, 9:21 PM: in city and Wild Oaks
-- Dec 25, 9:23 PM: guy at ticket counter at zoo and carousel was wearing a hard hat
-- Dec 25, 9:24 PM: person jumped through wall at zoo?
-- Dec 25, 9:24 PM: need to be able to swim faster underwater
-- Dec 25, 9:24 PM: need more merpeople
-- Dec 25, 9:25 PM: not seeing merhorses at Kelp Stable?
-- Dec 25, 9:29 PM: 1198?
-- Dec 25, 9:31 PM: iphone: for jumping, hit start, should take you to entrance to ring.  then 3 second countdown.  did not take me to entrance.  started where I was.
-- Dec 25, 9:32 PM: jumping course arrangement should be more logical
-- Dec 25, 9:34 PM: won dressage championship - 100 coins, 10 gems
-- Dec 25, 9:35 PM: dressage test, switch up to moves each time - should not always be the same
-- Dec 25, 9:37 PM: if you hit a barrel in barrel racing, add 5 secs to time
-- Dec 25, 9:37 PM: all events should randomize each time (where it makes sense)
-- Dec 25, 9:38 PM: when you get to the end of the barrel racing gate at finish, horse should automatically stop
-- Dec 25, 9:38 PM: other townsfolk should race with you when you do a race competition
-- Dec 25, 9:39 PM: horses should automatically stop at finish gate of all competitions
-- Dec 25, 9:40 PM: at Equestrian Center in city, jumps and hay sitting on sidewalk, not enclosed in the Equestrian Center
-- Dec 25, 9:41 PM: Glitching at eq center wall
-- Dec 25, 9:44 PM: horses should not follow you around unless you call them
-- Dec 25, 9:48 PM: person walking with camera behind it is not good - legs going everywhere
-- Dec 25, 9:50 PM: you should not be able to jump off the observation tower deck!
-- Dec 25, 9:51 PM: profile: pigtails are in a braid
-- Dec 25, 9:52 PM: profile: need red hair color
-- Dec 25, 9:52 PM: profile: rider needs to be higher on screen to see pants better
-- Dec 25, 9:53 PM: morgan neck is too thick
-- Dec 25, 9:58 PM: when you are designing your first horse the english and western tack is the same . here is an example of two real english and western tack sets. (they should not look exactly like these since these are real)
-- Dec 25, 9:58 PM: show all the horse breeds again
-- Dec 25, 10:03 PM: the horse breeds you can choose from when setting up profile are: morgan , quarter horse, paint, throughbred, standard bred, appaloosa. (all still for sale at shops)
-- Dec 25, 10:03 PM: This is not a good look
-- Dec 25, 10:04 PM: 1198?
-- Dec 25, 10:21 PM: 1198?
-- Dec 25, 10:33 PM: looks like 4 to me
-- Dec 25, 10:56 PM: 1225?
-- Dec 25, 11:24 PM: those items I had you tracking
-- Dec 25, 11:24 PM: so latest download with it all - ipa.  link.
-- Dec 25, 11:24 PM: "checked"?
-- Dec 25, 11:52 PM: Walking fixed ?
-- Dec 25, 11:54 PM: All merged
-- Dec 25, 11:55 PM: Previously we said game levels up to 50.  Make this unlimited.
-- Dec 26, 12:26 AM: Running still looks ridiculous
-- Dec 26, 12:45 AM: Better
-- Dec 26, 7:56 AM: 1248?
-- Dec 26, 7:59 AM: All pr merged
-- Dec 26, 8:00 AM: Keep running for now
-- Dec 26, 8:04 AM: Merged
-- Dec 26, 9:29 AM: 1266 conflicts
-- Dec 26, 9:48 AM: all merged
-- Dec 26, 10:02 AM: why are there lights ON the pitch at futbol stadium?
-- Dec 26, 10:05 AM: Entrance to ranch house at night [IMG_0662.png]
-- Dec 26, 10:06 AM: difficult to navigate top of steps in house due to camera angles / also, should be a "sleep" button anywhere on your ranch when it's time
-- Dec 26, 10:08 AM: person running is better but still head tilts funny and legs move a little unnatural - much better than before but still not quite right
-- Dec 26, 10:09 AM: when swimming from beach, if you stop, you stand - in the middle of the water / should have same buttons as when you're in the sea city - "dive" and "down"/"up" (latter as appropriate)
-- Dec 26, 10:09 AM: when swimming, arms jut out a little weird
-- Dec 26, 10:10 AM: like a real swim motion
-- Dec 26, 10:11 AM: sleep from 9pm on ranch
-- Dec 26, 10:12 AM: getting stuck in certain low spots when swimming at sunken ship
-- Dec 26, 10:13 AM: 1274?
-- Dec 26, 10:13 AM: can I merge it?
-- Dec 26, 10:13 AM: ugh
-- Dec 26, 10:13 AM: merged
-- Dec 26, 10:14 AM: at Kelp Stables, Proteus keeps getting in my way / show stats of merhorses at stables
-- Dec 26, 10:15 AM: Swimming shadow doesn’t look right [IMG_0663.png]
-- Dec 26, 10:17 AM: Gull Harbor house in water / Gull Harbor should be arranged like a tiny town not a circle like we originally did for towns / Fix all towns not yet fixed in this way [IMG_0664.png]
-- Dec 26, 10:17 AM: 1275 merged
-- Dec 26, 10:18 AM: in progress not being kept up to date again!
-- Dec 26, 10:18 AM: when riding city bus, if you look around in the bus, it looks flat - no seats, no people, not like a bus
-- Dec 26, 10:19 AM: merged 1279 anyway
-- Dec 26, 10:20 AM: merged
-- Dec 26, 10:22 AM: Blackberry Homestead - weirdly random garden boxes? [IMG_0665.png]
-- Dec 26, 10:23 AM: And a random fence [IMG_0666.png]
-- Dec 26, 10:24 AM: merged 1281
-- Dec 26, 10:25 AM: Westport Harbor, you can just fall in the water from the dock
-- Dec 26, 10:25 AM: or let you dive into the water properly from the dock if you move to the water
-- Dec 26, 10:25 AM: merged
-- Dec 26, 10:25 AM: empty-world bug?
-- Dec 26, 10:27 AM: [Decision card] Stop the four broken download builds now? -> Stop all four
-- Dec 26, 10:27 AM: teleport to Mirror Lake dropped me in the middle of the lake
-- Dec 26, 10:28 AM: Castle Ruins look a lot better
-- Dec 26, 10:28 AM: can go in Old Quarry - like a mine, etc.
-- Dec 26, 10:33 AM: Add materials you can gather in Old Quarry
-- Dec 26, 10:38 AM: Old Stone Bridge cannot be accessed [1000052400.jpg]
-- Dec 26, 10:40 AM: Can't enter Hillside Chapel and red flickering on ground [1000052402.jpg]
-- Dec 26, 10:42 AM: What is Ridge Vineyard connected to or is it just a random vineyard ?
-- Dec 26, 10:42 AM: Yes, both, plus some associated buildings there
-- Dec 26, 10:46 AM: Orchard Brook is broken up [1000052404.jpg]
-- Dec 26, 10:47 AM: Mountain Hut has a guy with a hardhat [1000052406.jpg]
-- Dec 26, 10:48 AM: Aurora Lookout shows Aurora Borealis on some nights - certain times
-- Dec 26, 10:49 AM: Cross Country Course is just a field?
-- Dec 26, 10:50 AM: What was your previous statement?
-- Dec 26, 10:50 AM: Before that
-- Dec 26, 10:50 AM: Ccc should have same rules as other events
-- Dec 26, 10:51 AM: And start/time rules
-- Dec 26, 10:51 AM: Person running it has to be there, enough time to run it, etc
-- Dec 26, 10:52 AM: Can collect copper at random spots in Copper Pond
-- Dec 26, 10:53 AM: Some sort of "magic" at Standing Stones, like Stonehenge
-- Dec 26, 10:57 AM: [Decision card] Pick the kind of magic for the Standing Stones -> sunrise with horses of mist
-- Dec 26, 11:00 AM: Android - opening scene / Blurry [1000052408.jpg, 1000052410.jpg]
-- Dec 26, 11:00 AM: Pictures on wall too
-- Dec 26, 11:12 AM: ipad opening scene is different?
-- Dec 26, 11:13 AM: no, it isn't a 3d moving scene like iphone/android at all
-- Dec 26, 11:13 AM: if memory allows it
-- Dec 26, 11:14 AM: standing stones stuff not in In Progress page
-- Dec 26, 11:14 AM: all pr merged
-- Dec 26, 11:14 AM: STOP letting In Progress, Builds, Backlog, Design Decisions fall behind!
-- Dec 26, 11:15 AM: realtime as I said!
-- Dec 26, 11:17 AM: This must the last time I have to ask
-- Dec 26, 11:17 AM: Must be
-- Dec 26, 11:19 AM: it WAS a rule
-- Dec 26, 11:20 AM: stretch it a bit
-- Dec 26, 11:20 AM: doesn't Fable count towards "all models" ??
-- Dec 26, 11:21 AM: good on the leaner/test builds/batching
-- Dec 26, 11:25 AM: Design Decisions needs to be easier to peruse
-- Dec 26, 11:25 AM: Do not.lose content
-- Dec 26, 11:27 AM: Is 700+mb a typical size for a rich ios/android game?
-- Dec 26, 11:29 AM: Design Decisions highlight highlighted filter like othet artifact docs
-- Dec 26, 11:29 AM: Mountain Hut what?
-- Dec 26, 11:32 AM: 1294?
-- Dec 26, 11:38 AM: 1294?
-- Dec 26, 11:41 AM: Mergd
-- Dec 26, 11:44 AM: merged
-- Dec 26, 11:46 AM: question: could we add a port to pc?
-- Dec 26, 11:47 AM: start it!
-- Dec 26, 11:48 AM: add tracking Windows builds to the Builds page
-- Dec 26, 11:48 AM: when ready
-- Dec 26, 11:49 AM: that's good
-- Dec 26, 11:50 AM: what was the todo item we pinned last night?
-- Dec 26, 11:53 AM: bus is good / todo: what will it take to have cloud profiles?  profiles that can be ported from device to device.
-- Dec 26, 11:53 AM: merged
-- Dec 26, 11:55 AM: add the cloud profiles to the todo list
-- Dec 26, 12:00 PM: all pr merged
-- Dec 26, 12:18 PM: 26ft?
-- Dec 26, 12:18 PM: deeper
-- Dec 26, 12:21 PM: Windows build failewd
-- Dec 26, 12:23 PM: good
-- Dec 26, 12:26 PM: quarry?
-- Dec 26, 12:27 PM: ipad opening scene not fixed yet?
-- Dec 26, 12:36 PM: 1315 merged
-- Dec 26, 12:37 PM: 3453 canceled
-- Dec 26, 12:41 PM: can you cancel 3437 and 3445 so 3458 can proceed?
-- Dec 26, 12:50 PM: 1313 ready?
-- Dec 26, 1:05 PM: make a silly short film you can watch at the city Cinema
-- Dec 26, 1:05 PM: horse related
-- Dec 26, 1:06 PM: actually two different ones - one for each screen in the cinema
-- Dec 26, 1:09 PM: how long is pc build going to take?
-- Dec 26, 1:13 PM: todo: create a middle floor on the Observation Tower that explains how this game was made
-- Dec 26, 1:18 PM: add a Pet Adoption Center in the city / you can adopt dogs or cats that stay in your ranch house with you / puppies, kittens, adults / dogs: Corgi, German Shepherd, Jack Russell, Yorkie, Great Dane, Dalmatian, Bernese Mountain dog, Border Collie / cats: black, tabby, calico, Siamese, British shorthair, Russian blue, white / all dogs should come in different colors appropriate for that breed
-- Dec 26, 1:22 PM: link?
-- Dec 26, 1:28 PM: merged now
-- Dec 26, 1:53 PM: on Windows, arrow keys for movement!
-- Dec 26, 2:02 PM: 3471 windows canceled?
-- Dec 26, 2:04 PM: cancel 3470 and 3471
-- Dec 26, 2:15 PM: what is the point of build 3464 if 3466 is done?
-- Dec 26, 2:15 PM: yes
-- Dec 26, 2:19 PM: pet adoption center status?
-- Dec 26, 2:23 PM: Films not playing correctly / Does play audio / [attached: IMG_0667.png]
-- Dec 26, 2:24 PM: All indoor locations in city
-- Dec 26, 2:40 PM: Horse needs to be able to pivot while walking or halt
-- Dec 26, 2:40 PM: When moving, horse back legs move weird (appaloosa)
-- Dec 26, 2:43 PM: Signs at mall still messed up
-- Dec 26, 2:44 PM: Bridles at mall saddlery look offensive
-- Dec 26, 2:51 PM: Skip this build so we get cinema fix
-- Dec 26, 2:52 PM: 1326,8,9 merged
-- Dec 26, 2:54 PM: Iphone getting hot - address
-- Dec 26, 2:56 PM: In sports store at mall, could see through back wall cars on street
 - Dec 26, 3:01 PM: merged
 - Dec 26, 3:05 PM: more detail of the surrounding countryside from the Observation Tower
 - Dec 26, 3:06 PM: finer detail - not the limited view detail previously instructed
@@ -840,11 +571,107 @@ None.
 - Dec 28, 3:19 PM: Tell me what I need from cursor
 - Dec 28, 3:21 PM: Getting
 - Dec 28, 3:26 PM: [picked on a card] Choose how to collect the rest of your older messages: I read them all myself
+- Dec 28, 3:39 PM: from Cursor [attached: project-export.md]
+- Dec 28, 3:42 PM: where's the first archive branch PR?
+- Dec 28, 3:45 PM: excellent
+- Dec 28, 3:46 PM: reins/martingale fixes look good / dog placement looks good
+- Dec 28, 3:46 PM: Can still partly walk through horse neck/bump it [IMG_0712.png]
+- Dec 28, 3:52 PM: merged
+- Dec 28, 3:54 PM: can Android APK be added to Firebase?
+- Dec 28, 3:58 PM: two steps done
+- Dec 28, 3:58 PM: merged
+- Dec 28, 4:44 PM: Grass in the road [IMG_0713.png]
+- Dec 28, 4:44 PM: Near carousel plaza
+- Dec 28, 5:03 PM: Android Firebase worked / horse neck fix worked
+- Dec 28, 5:04 PM: barn wing worked / backpack worked / closing notice board worked / horseshoes are fixed
+- Dec 28, 5:05 PM: they still walk through the stall gate / person can also walk through stall gate / haven't tested back door yet as I'm not level 10 / training lists only owned horses / let go fixed
+- Dec 28, 5:05 PM: person can also walk through open swinging gate
+- Dec 28, 5:11 PM: merged
+- Dec 28, 5:12 PM: when "notify testers" is flagged, is there any way to adjust the Firebase release description to include EVERYTHING since the LAST release where notify testers was flagged?
+- Dec 28, 5:13 PM: this is what will appear in the Firebase email and on the Firebase download site, right?
+- Dec 28, 5:14 PM: canceled 3625 so this PR can replace it
+- Dec 28, 5:21 PM: Merged
+- Dec 28, 5:21 PM: Grass not fixed yet?
+- Dec 28, 5:22 PM: When was last notify testers?
+- Dec 28, 5:23 PM: Ice skating works
+- Dec 28, 5:23 PM: Merged / Cancel 1410 build so all is in next ongoing build
+- Dec 28, 5:24 PM: 3623 pc finished
+- Dec 28, 5:26 PM: [IMG_0714.png]
+- Dec 28, 5:27 PM: Good
+- Dec 28, 5:27 PM: Stall gates too?
+- Dec 28, 5:27 PM: But they open when you approach?
+- Dec 28, 5:30 PM: [IMG_0715.png]
+- Dec 28, 5:31 PM: Lights in tack room don’t come on as soon as you enter (only after you’re a little further in) - should come on when you start to enter / [IMG_0716.png]
+- Dec 28, 5:32 PM: That’s what I meant
+- Dec 28, 5:33 PM: Take the hose button overlay / [IMG_0717.png]
+- Dec 28, 5:34 PM: Arm in stall wall / [IMG_0718.png]
+- Dec 28, 5:36 PM: Device getting warmer - called “warm” in memory tab.  Go to cooler as soon as categorized as warm - and of course if hot.
+- Dec 28, 5:37 PM: All except heat changes?
+- Dec 28, 5:37 PM: Cancel 3627 as soon as ipa is built and all firebase details delivered
+- Dec 28, 10:16 PM: Button overlay / Horse head goes through stall wall / Send dogs home plays another “call” whistle / Dressage sign issue / Person floating on dressage fence / Roof becomes invisible / Horse floating on dressage fence / Person head through Rosa’s roof / When riding, walk and trot horse back legs are jittery - other gaits are good / Town square stone seems to hover over ground / House chimney coming 
+- Dec 28, 10:17 PM: Seasons should last 12 game days each
+- Dec 28, 10:35 PM: Add content to parents iPad guide suggesting use of App Distribution bookmark that Firebase profile install creates - this can be instead of using 2nd QR code each time to install
+- Dec 29, 12:10 PM: Resume previous and add: / Illegible items outside Mark’s / People still standing at counter of shops when closed / Text on buttons wrapped and not legible / Fences on the farm are somewhat randomly positioned.  They should be laid out in paddocks and pasture areas with gates. / Should not step on dogs/cats while they are out with you / [IMG_0731.png] [IMG_0732.png] [IMG_0733.png] [IMG_0734.png] [
+- Dec 29, 12:11 PM: Previous and new in one pr
+- Dec 29, 12:14 PM: In iPad instructions: / Note as “iPad/iPhone” instead of just iPad / Say I instead of we
+- Dec 29, 12:15 PM: Good
+- Dec 29, 12:20 PM: What are you doing?
+- Dec 29, 12:20 PM: So why are you spinning?
+- Dec 29, 12:21 PM: Why is the pets thread shown working?
+- Dec 29, 12:21 PM: Still shows working
+- Dec 29, 12:32 PM: Merged
+- Dec 29, 12:44 PM: Merged
+- Dec 29, 12:44 PM: Cancel check build
+- Dec 29, 12:50 PM: Add instruction page, like iPad/iPhone one, for Firebase Android
+- Dec 29, 12:53 PM: If android won’t install unknown apps - also add instructions on turning off Auto Blocker for 30 mins (default) if necessary
+- Dec 29, 12:54 PM: Also include links to what the two qr represents - in both docs
+- Dec 29, 12:56 PM: Qr1 and link go to iOS install
+- Dec 29, 12:56 PM: For android
+- Dec 29, 12:56 PM: Get it
+- Dec 29, 12:59 PM: [Firebase invite link] / Same url
+- Dec 29, 12:59 PM: It opens to ios install
+- Dec 29, 1:00 PM: [Card pick] "Send 3630 to testers" (question: Send Android build 3630 to all testers when it finishes?)
+- Dec 29, 1:31 PM: [Screenshot_20261229_133100_Brave.jpg]
+- Dec 29, 2:02 PM: Mark’s wheelbarrow still wrong [IMG_0736.png]
+- Dec 29, 2:03 PM: Can talk to shopfolk in back of their store [IMG_0737.png]
+- Dec 29, 2:05 PM: Sit shows up from outside store, takes you inside, then standup takes you back outside [IMG_0738.png]
+- Dec 29, 2:06 PM: Can walk through stool [IMG_0739.png]
+- Dec 29, 2:08 PM: chest too / Pets also pass through it [IMG_0740.png]
+- Dec 29, 2:08 PM: Shop doors [IMG_0741.png]
+- Dec 29, 2:10 PM: Pets pass through horse legs [IMG_0742.png]
+- Dec 29, 2:12 PM: Can’t enter clocktower [IMG_0743.png]
+- Dec 29, 2:12 PM: Go up stairs to top
+- Dec 29, 2:13 PM: Cannot ride horse into clock tower
+- Dec 29, 2:13 PM: Correct
+- Dec 29, 2:13 PM: Try to make clothing seasonally accurate / It is fall [IMG_0744.png]
+- Dec 29, 2:14 PM: Leaves gather randomly on the ground in fall
+- Dec 29, 2:19 PM: Horse can’t be easily straightened [IMG_0745.png]
+- Dec 29, 2:20 PM: Farms around the game world should have named horses in their barn stalls
+- Dec 29, 2:20 PM: Random breeds, etc
+- Dec 29, 2:21 PM: Add a negotiate button to try to buy a horse from them or sell one of yours to them / Go back and forth on price, manually entering prices and based on game economics, offer accepted, countered, or rejected
+- Dec 29, 2:24 PM: Add two more farms at various places on the map - one owned by Maxenne and one owned by Alexis
+- Dec 29, 2:25 PM: Add a store in Wild Oaks owned by Ethan
+- Dec 29, 2:25 PM: And a store in Wild Oaks owned by Elise
+- Dec 29, 2:27 PM: “Wild herd” for just one herd? [IMG_0746.png]
+- Dec 29, 2:28 PM: Probably can’t fit it for all - probably just the horseshoes
+- Dec 29, 2:34 PM: Inside quarry / Also water should be better drawn in caves/quarry/mine [IMG_0747.png]
+- Dec 29, 2:37 PM: Proper apostrophes / Alexis’ Farm, for example
+- Dec 29, 2:40 PM: Should be able to go through a bush but more realistically than this [IMG_0748.png]
+- Dec 29, 2:41 PM: That’s me in another bush [IMG_0749.png]
+- Dec 29, 2:43 PM: Doorway flickering [IMG_0750.png]
+- Dec 29, 2:44 PM: Rack with boots in a side room / Should there be a door outside here? [IMG_0751.png]
+- Dec 29, 2:48 PM: Kick things up to use Fable where appropriate til Thurs
+- Dec 29, 2:49 PM: What else sits unworked or incomplete in backlog?
+- Dec 29, 2:50 PM: Adjust weekly history archive to be daily at 5am until further notice
+- Dec 29, 2:52 PM: Complete backlog items: / Next round of iPad and iPhone memory savings / Five city buildings / More life in sea city / Cave interiors / Sounds
+- Dec 29, 2:53 PM: Run daily archive now
+- Dec 29, 2:54 PM: No matter its timing, archive should always be since last archive run
 
 ## The full record
 
-- **Prompts**: 2259 messages, word for word, one file per day.
-  - [Mon, Dec 28](prompts/2026-12-28.md): 102 messages
+- **Prompts**: 2354 messages, word for word, one file per day.
+  - [Tue, Dec 29](prompts/2026-12-29.md): 55 messages
+  - [Mon, Dec 28](prompts/2026-12-28.md): 142 messages
   - [Sun, Dec 27](prompts/2026-12-27.md): 227 messages
   - [Sat, Dec 26](prompts/2026-12-26.md): 221 messages
   - [Fri, Dec 25](prompts/2026-12-25.md): 247 messages

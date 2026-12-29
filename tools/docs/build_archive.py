@@ -294,7 +294,7 @@ def main():
     day_list = ''.join(f'- [{d:%a, %b} {d.day}](prompts/{d}.md): {len(days[d])} messages\n' for d in sorted(days, reverse=True))
     write('START-HERE.md', f'''# Start here: pick up A Horse Chapter where it left off
 
-Updated {updated}. A new copy is made every Monday.
+Updated {updated}. A new copy is made every day at 5 AM Central, and each one covers everything since the copy before it.
 
 This page is enough to resume the work in a new session, with any assistant. It gives the state of the game, what is
 unfinished, and where every prompt, instruction and decision is kept.

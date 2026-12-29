@@ -1,4 +1,4 @@
-<!-- Weekly copy of CLAUDE.md on the ongoing branch, Dec 28, 2026, 3:40 PM Central. Edit the original, not this. -->
+<!-- Weekly copy of CLAUDE.md on the ongoing branch, Dec 29, 2026, 2:56 PM Central. Edit the original, not this. -->
 
 # CLAUDE.md: standing rules for A Horse Chapter
 
@@ -72,6 +72,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
     These draw nothing while the menu or the world map covers the screen, so no coin, gem or other leftover shows through.
     Only the covering screens themselves (the menu, the opening, full-screen fades) draw directly.
   - The Android build is the `apk` job of [`.github/workflows/build.yml`](.github/workflows/build.yml): an APK to install by hand, package name `com.timberwilde.ahorsechapter`, **never published to a store**.
+    Builds of `ongoing` also send the same APK to Firebase App Distribution once `FIREBASE_ANDROID_APP_ID` exists (Dec 28, 2026, B1866), under the same group and label rules as the iPhone version.
     Builds of `ongoing` always make the APK and put it beside the IPA on `unity-dev-latest` (`AHorseChapter-dev.apk`); on a thread branch add `[apk]` to the head commit only when a preview APK is really needed.
     It runs on Linux beside the iOS build and does not count against the one-IPA rule.
   - Don't change the APK's signing key (derived in CI from the `UNITY_LICENSE` secret by `unity/Tools/ci/android_signing_key.py`): with a different key a new APK will not install over the old one, and removing the old one removes its saves.
