@@ -7,7 +7,7 @@ namespace People
     {
         public string displayName;
         public string role;
-        /// <summary>Where this person belongs: town, ranch, farm_heather, farm_arianna, farm_liz, dressage, jump, racetrack, barrel, underwater.</summary>
+        /// <summary>Where this person belongs: town, ranch, farm_heather, farm_arianna, farm_liz, farm_maxenne, farm_alexis, dressage, jump, racetrack, barrel, underwater.</summary>
         public string place;
     }
 }

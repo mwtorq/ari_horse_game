@@ -375,7 +375,7 @@ def _signs():
     center(3, "NEW", 34, 120, (36, 70, 130), "fascinate")
     center(3, "ARRIVALS", 186, 80, (36, 70, 130), "fascinate")
     field(4, (34, 72, 50), (232, 222, 190))
-    center(4, "Today's", 30, 96, (232, 222, 190), "pacifico")
+    center(4, "Today\u2019s", 30, 96, (232, 222, 190), "pacifico")
     center(4, "SPECIAL", 182, 92, (244, 204, 60), "chango")
     # an advertising calendar: a red band and a month of days
     x0, y0 = W, 2 * H
@@ -1776,7 +1776,7 @@ SHOP_DEPTHS = [10.0, 11.2, 9.0, 10.0, 12.0, 9.4, 10.6]      # B603: and in diffe
 
 
 # back yards with fences close behind (measured by the world thread): these stay at 11 m or less
-SHALLOW_LOTS = {"Gary": 11.0, "Ray": 11.0, "Mary": 11.0, "Mark": 11.0, "Owen": 11.0}
+SHALLOW_LOTS = {"Gary": 11.0, "Ray": 11.0, "Mary": 11.0, "Mark": 11.0, "Owen": 11.0, "Ethan": 10.6, "Elise": 10.6}
 
 
 def shop_depth(index, theme, first=""):

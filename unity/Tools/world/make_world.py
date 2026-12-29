@@ -3960,3 +3960,7 @@ im.save(os.path.join(OUT, "..", "Art", "Textures", "world_map.jpg"), quality=86)
 if PREVIEW:
     im.resize((1300, 1300), Image.LANCZOS).save(PREVIEW)
     print("preview", PREVIEW)
+
+# Places added since, on the finished data, so nothing above moves (B1919-B1921): two more farms, two more shops in Wild Oaks.
+import subprocess
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "late_places.py"), OUT], check=True)
