@@ -40,7 +40,7 @@ namespace World
         static readonly float[] DarkFrom = { 21.75f, 22.5f, 21.75f, 20.75f };
         const float LastEnd = 23.9f;
 
-        static int SeasonOf(int day) => ((Mathf.Max(1, day) - 1) / 28) % 4;     // as RanchClock and Rider.Seasons count
+        static int SeasonOf(int day) => ((Mathf.Max(1, day) - 1) / RanchClock.DaysPerSeason) % 4;
 
         static float Roll(int a, int b)
         {

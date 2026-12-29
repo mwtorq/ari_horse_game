@@ -23,8 +23,9 @@ namespace Ranch
             public float sole;
             // Planting (B649): where the hoof came down, how firmly it is held there, the lowest it gets.
             public Vector3 plantAt, slide, held;
-            public float plantW, floor;
-            public bool planted, seen;
+            public float floor;
+            public bool planted, spent, seen;
+            public float bend;          // how far the hock or knee is turned from the clip's own pose (radians)
         }
 
         RanchHorse horse;
@@ -139,7 +140,7 @@ namespace Ranch
             weight = Mathf.MoveTowards(weight, want, dt * 3f);
             if (weight < 0.01f)
             {
-                foreach (var l in legs) { l.planted = false; l.plantW = 0f; }
+                foreach (var l in legs) { l.planted = false; l.slide = l.held = Vector3.zero; l.bend = 0f; }
                 return;
             }
             Solve(weight, 1f - Mathf.Exp(-12f * dt), false);
@@ -163,9 +164,8 @@ namespace Ranch
             {
                 float d = Mathf.Clamp(l.delta, -MaxDown, MaxUp) * w;
                 Vector3 slide = l.slide * w;
-                if (Mathf.Abs(d) < 0.004f && slide.sqrMagnitude < 0.004f * 0.004f) continue;
                 Quaternion keep = l.hoof.rotation;
-                Reach(l, l.hoof.position + Vector3.up * d + slide);
+                Reach(l, l.hoof.position + Vector3.up * d + slide, still ? 1f : 1f - Mathf.Exp(-30f * Time.deltaTime));
                 l.hoof.rotation = keep;
             }
         }
@@ -178,8 +178,7 @@ namespace Ranch
 
         void Plant(Leg l, Vector3 c, float height, bool still)
         {
-            l.slide = Vector3.zero;
-            if (still) return;
+            if (still) { l.slide = Vector3.zero; return; }
             float dt = Time.deltaTime;
             // The lowest the hoof gets (the rig's hoof bone sits a little above the sole), eased up slowly so it
             // follows a change of gait or rig.
@@ -187,59 +186,78 @@ namespace Ranch
             bool cocked = !l.front && rest != null && rest.Weight > 0f;
             l.floor = l.seen ? Mathf.Min(l.floor + (cocked ? 0f : 0.04f * dt), height) : height;
             l.seen = true;
-            bool down = height < l.floor + PlantBand && horse.Speed > 0.2f && !horse.Pivoting && !horse.Backing;
-            if (down && !l.planted) { l.planted = true; l.plantAt = c; RanchHoofDust.Strike(c, horse.transform.forward, horse.Speed); RanchHoofPrints.Strike(c, horse.transform.forward, horse.Speed); }
-            else if (!down) l.planted = false;
-            l.plantW = Mathf.MoveTowards(l.plantW, l.planted ? 1f : 0f, dt * (l.planted ? 25f : 12f));
-            if (l.plantW <= 0f) return;
+            // It lifts a little higher to let go than it came down to be held, so it does not go back and forth between
+            // the two, and it is held once a step: after a slip too long to hold, not again until it has been lifted.
+            bool low = height < l.floor + (l.planted ? PlantBand * 1.5f : PlantBand);
+            bool may = horse.Speed > 0.2f && !horse.Pivoting && !horse.Backing;
+            if (!low) l.spent = false;
+            if (!low || !may) l.planted = false;
+            else if (!l.planted && !l.spent)
+            {
+                l.planted = true;
+                l.plantAt = c;
+                RanchHoofDust.Strike(c, horse.transform.forward, horse.Speed);
+                RanchHoofPrints.Strike(c, horse.transform.forward, horse.Speed);
+            }
             if (l.planted)
             {
                 Vector3 off = l.plantAt - c;
                 off.y = 0f;
                 float m = off.magnitude;
-                if (m > PlantMax * 1.6f) { l.planted = false; l.plantW = 0f; l.held = Vector3.zero; return; }   // a jump, a teleport, a hard slide
-                if (m > PlantMax) off *= PlantMax / m;
-                l.held = off;
+                if (m > PlantMax * 1.6f) { l.planted = false; l.spent = true; }   // a jump, a teleport, a hard slide
+                else l.held = m > 1e-4f ? off * (PlantMax * (float)System.Math.Tanh(m / PlantMax) / m) : off;
             }
-            // Lifting, the hold eases off from where it last was, so the leg doesn't jerk back as the hoof leaves.
-            l.slide = l.held * l.plantW;
+            // The hold comes and goes smoothly, so the leg never jerks: letting go used to drop it in one frame.
+            l.slide = Vector3.Lerp(l.slide, l.planted ? l.held : Vector3.zero, 1f - Mathf.Exp(-(l.planted ? 20f : 6f) * dt));
         }
 
         // Never onto someone's foot or a pet (B1864).
         static bool Ground(Vector3 at, out float y) => RanchHorse.GroundBelow(at + Vector3.up * 0.6f, 1.4f, out y);
 
-        /// <summary>Two-joint IK in world space: turns upper and mid so the hoof reaches target, keeping the bend
-        /// in the leg's own plane (front knees bend with the cannon going back, hind hocks with it going forward).</summary>
-        void Reach(Leg l, Vector3 t)
+        /// <summary>Two-joint IK in world space: turns upper and mid so the hoof reaches target.
+        /// The clips take the hock and the knee through straight at every step, a few degrees past it and back. The
+        /// solver used to take the bend without its sign, so each time that happened the joint jumped to the other side,
+        /// which was the shaking of the hind legs at a walk and a trot (B1884, B1893: "back legs are jittery", "back
+        /// legs wobble unnaturally"). Now the bend is signed about the horse's own side to side line, moves on from the
+        /// clip's own bend by damped steps (a nearly straight leg gives a little of the reach instead of snapping), and
+        /// is eased. Checked with the walk and trot clips of both rigs: the joints now move as evenly as in the clips.</summary>
+        void Reach(Leg l, Vector3 t, float ease)
         {
             Vector3 a = l.upper.position, b = l.mid.position, c = l.hoof.position;
             // Measured in the pose as it is now (B1725: "horse back legs move weird (appaloosa)"). They used to be noted
             // once at the start, but the leg below the hock shortens each time the fetlock bends, and a starter given
             // its breed in the profile creator has other leg lengths from then on: the solver then folded the hocks and
             // knees by up to 40 degrees to make up a difference that was not there.
-            float lab = (b - a).magnitude, lcb = (c - b).magnitude;
+            Vector3 v1 = b - a, v2 = c - b;
+            float lab = v1.magnitude, lcb = v2.magnitude;
             if (lab < 1e-4f || lcb < 1e-4f) return;
-            float lat = Mathf.Clamp((t - a).magnitude, 0.05f, lab + lcb - 0.002f);
-            Vector3 ca = (c - a).normalized, ba = (b - a).normalized, ab = (a - b).normalized, cb = (c - b).normalized, ta = (t - a).normalized;
-            float ac_ab_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot(ca, ba), -1f, 1f));
-            float ba_bc_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot(ab, cb), -1f, 1f));
-            float ac_at_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot(ca, ta), -1f, 1f));
-            float ac_ab_1 = Mathf.Acos(Mathf.Clamp((lcb * lcb - lab * lab - lat * lat) / (-2f * lab * lat), -1f, 1f));
-            float ba_bc_1 = Mathf.Acos(Mathf.Clamp((lat * lat - lab * lab - lcb * lcb) / (-2f * lab * lcb), -1f, 1f));
-            Vector3 axis0 = Vector3.Cross(c - a, b - a);
-            if (axis0.sqrMagnitude < 1e-6f)
+            Vector3 side = transform.right, n = Vector3.Cross(v1, v2);
+            float bent = n.magnitude / (lab * lcb);
+            Vector3 hinge = bent > 1e-3f ? n.normalized : side;
+            if (Vector3.Dot(hinge, side) < 0f) hinge = -hinge;
+            hinge = Vector3.Slerp(side, hinge, Mathf.Clamp01(bent / 0.25f)).normalized;
+            float was = Mathf.Atan2(Vector3.Dot(Vector3.Cross(v1, v2), hinge), Vector3.Dot(v1, v2));
+            float Len(float bend) => Mathf.Sqrt(Mathf.Max(1e-6f, lab * lab + lcb * lcb + 2f * lab * lcb * Mathf.Cos(bend)));
+            float fix = Len(was) - (c - a).magnitude;
+            float want = Mathf.Clamp((t - a).magnitude, 0.05f, lab + lcb - 0.002f) + fix;
+            float bendTo = was, damp = 0.1f * transform.lossyScale.y;
+            damp *= damp;
+            for (int i = 0; i < 3; i++)
             {
-                // A straight leg: bend the way a horse's does (the joint goes forward in front, back behind).
-                Vector3 hint = l.front ? transform.forward : -transform.forward;
-                axis0 = Vector3.Cross(c - a, hint);
+                float len = Len(bendTo), rate = -lab * lcb * Mathf.Sin(bendTo) / len;
+                bendTo += rate * (want - len) / (rate * rate + damp);
             }
-            axis0.Normalize();
-            Vector3 axis1 = Vector3.Cross(c - a, t - a);
-            Quaternion r0 = Quaternion.AngleAxis((ac_ab_1 - ac_ab_0) * Mathf.Rad2Deg, axis0);
-            Quaternion r1 = Quaternion.AngleAxis((ba_bc_1 - ba_bc_0) * Mathf.Rad2Deg, axis0);
-            Quaternion r2 = axis1.sqrMagnitude < 1e-8f ? Quaternion.identity : Quaternion.AngleAxis(ac_at_0 * Mathf.Rad2Deg, axis1.normalized);
-            l.mid.rotation = r1 * l.mid.rotation;
-            l.upper.rotation = r2 * r0 * l.upper.rotation;
+            if (!l.front)
+            {
+                // Shortened by much (uphill), the hock bends the way a hock does, whichever side of straight the clip has it.
+                float w = Mathf.SmoothStep(0f, 1f, (Len(was) - want) / 0.06f);
+                float hock = -Mathf.Acos(Mathf.Clamp((want * want - lab * lab - lcb * lcb) / (2f * lab * lcb), -1f, 1f));
+                bendTo = Mathf.Lerp(bendTo, hock, w);
+            }
+            l.bend = Mathf.Lerp(l.bend, bendTo - was, ease);
+            l.mid.rotation = Quaternion.AngleAxis(l.bend * Mathf.Rad2Deg, hinge) * l.mid.rotation;
+            // Then the whole leg swings so the hoof is in line with where it goes.
+            l.upper.rotation = Quaternion.FromToRotation(l.hoof.position - a, t - a) * l.upper.rotation;
         }
     }
 }

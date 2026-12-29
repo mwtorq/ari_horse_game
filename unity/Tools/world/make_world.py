@@ -2431,8 +2431,9 @@ Dc = P["dressage"]
 for (a, b) in [((-10, -30), (-10, 30)), ((-10, 30), (10, 30)), ((10, 30), (10, -30)), ((10, -30), (-10, -30))]:
     pa, pb = (Dc[0] + a[0], Dc[1] + a[1]), (Dc[0] + b[0], Dc[1] + b[1])
     fence_line(pa, pb, model="ArenaBoard", seglen=2.0, gap=(8.6, 11.4) if a == (10, -30) else None)
+# each letter stands square to its rail, facing into the arena (B1879)
 for L_, (lx, lz) in zip("AKEHCMBF", [(0, -31.5), (-11.5, -24), (-11.5, 0), (-11.5, 24), (0, 31.5), (11.5, 24), (11.5, 0), (11.5, -24)]):
-    put("ArenaLetter", Dc[0] + lx, Dc[1] + lz, r=yaw_to(-lx, -lz), col=1, cell=cell("#" + L_))
+    put("ArenaLetter", Dc[0] + lx, Dc[1] + lz, r=yaw_to(-lx, -lz if lx == 0 else 0), col=1, cell=cell("#" + L_))
 put("JudgeBox", Dc[0], Dc[1] + 36, r=180, col=1)
 Jc = P["jump"]
 jc = [(-20, -35), (20, -35), (20, 35), (-20, 35)]

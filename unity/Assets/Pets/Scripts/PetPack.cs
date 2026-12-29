@@ -181,8 +181,11 @@ namespace Pets
                 if (Time.time < sureFrom) return;               // the same tap twice, not a yes
             }
             sureTo = 0f;
-            if (whistle == null) whistle = Summon.HorseCall.MakeWhistle();
-            GameSound.SoundOut.Play2D(whistle, 0.6f);
+            if (!send)                                          // the whistle calls them; going home needs none (B1878)
+            {
+                if (whistle == null) whistle = Summon.HorseCall.MakeWhistle();
+                GameSound.SoundOut.Play2D(whistle, 0.6f);
+            }
             int cats = PetBook.Mine.FindAll(p => p.Cat && p.along).Count;
             foreach (var p in new List<PetInfo>(PetBook.Mine))
             {

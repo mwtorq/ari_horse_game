@@ -158,6 +158,9 @@ namespace World
                 var pl = places[i];
                 if (pl.hidden && foundSeaCity) Mark(i);
                 if (pl.x * pl.x + pl.z * pl.z < 1f) Mark(i);          // home
+                // Wild Oaks is on the map, by name, from the first day (user, Dec 28, 2026, B1887: "Make Wild Oaks town
+                // visible on map when game begins"); a saved game gets it the same way
+                if (pl.name == "Town") { Mark(i); Reveal(new Vector3(pl.x, 0f, pl.z), startRadius); }
             }
 
             fog = new Texture2D(Cells, Cells, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
@@ -492,6 +495,57 @@ namespace World
             if (n == 0) return false;
             c /= n;
             return FindArrival(c.x, c.z, out spot);
+        }
+
+        static Texture2D shoe;
+
+        /// <summary>A horseshoe, points down: the mark of a wild herd.</summary>
+        static Texture2D Shoe
+        {
+            get
+            {
+                if (shoe != null) return shoe;
+                const int n = 48;
+                shoe = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float a = (x + 0.5f) / n * 2f - 1f, b = (y + 0.5f) / n * 2f - 1f;
+                        float d = b > 0f ? Mathf.Sqrt(a * a + b * b) : Mathf.Sqrt(a * a / Mathf.Pow(1f + b * 0.22f, 2f));   // round at the toe, drawn in at the heels
+                        float iron = 0.19f - Mathf.Abs(d - 0.66f);
+                        if (b < -0.86f) iron = Mathf.Min(iron, b + 0.98f);
+                        shoe.SetPixel(x, y, iron > 0.07f ? new Color(0.36f, 0.19f, 0.09f, 1f) : iron > 0f ? new Color(1f, 0.96f, 0.86f, 1f) : new Color(1f, 1f, 1f, 0f));
+                    }
+                shoe.Apply();
+                return shoe;
+            }
+        }
+
+        /// <summary>The wild herds, where they are now, in the parts of the map you have explored (user, Dec 28, 2026,
+        /// B1892). Only a mark: it can't be tapped, and there is no travel to it.</summary>
+        void DrawHerds(Func<float, float, Vector2> toScreen, Rect box, float u)
+        {
+            foreach (var h in Ranch.RanchHerd.All)
+            {
+                if (h == null || !h.Whereabouts(out Vector3 at) || !(unlockAll || StillAll || Seen(at.x, at.z))) continue;
+                Vector2 s = toScreen(at.x, at.z);
+                float d = u * 0.62f;
+                if (s.x < box.x + d || s.x > box.xMax - d || s.y < box.y + d || s.y > box.yMax - d) continue;
+                GUI.color = Color.white;
+                Ranch.RanchHud.Shape(new Rect(s.x - d, s.y - d, 2f * d, 2f * d), Shoe);
+                float w = label.CalcSize(new GUIContent("Wild herd")).x + u * 0.5f, t = u * 0.9f;
+                var r = new Rect(Mathf.Clamp(s.x - w / 2f, box.x, box.xMax - w), s.y + d, w, t);
+                bool clash = r.yMax > box.yMax;
+                foreach (var q in labelRects) clash |= q.Overlaps(r);
+                foreach (var q in markerRects) clash |= q.Overlaps(r);
+                if (clash) continue;
+                labelRects.Add(r);
+                GUI.color = new Color(0f, 0f, 0f, 0.45f);
+                Ranch.RanchHud.Shape(r, pixel);
+                GUI.color = Color.white;
+                Ranch.RanchHud.Label(r, "Wild herd", label);
+            }
+            GUI.color = Color.white;
         }
 
         void TravelTo(int i)
@@ -830,7 +884,14 @@ namespace World
 
             float bar = u * 2.6f;
             float side = Mathf.Min(area.width, area.height - bar - u * 2.8f);
+            // The button home (B1891) goes under the travel bar, or at the bottom beside the map where a wide screen leaves
+            // room there; where there is neither, the map gives up a row for it.
+            float homeW = u * 9f, homeH = u * 1.9f;
+            bool homeBeside = area.height - bar - side < u * 2.8f + homeH + u * 0.4f && (area.width - side) / 2f >= homeW + u * 0.8f;
+            if (!homeBeside) side = Mathf.Min(side, area.height - bar - u * 2.8f - homeH - u * 0.4f);
             var box = new Rect(area.x + (area.width - side) / 2f, area.y + bar, side, side);
+            var homeR = homeBeside ? new Rect(area.x + ((area.width - side) / 2f - homeW) / 2f, area.yMax - homeH - u * 0.4f, homeW, homeH)
+                                   : new Rect(area.x + (area.width - homeW) / 2f, box.yMax + u * 2.4f + u * 0.4f, homeW, homeH);
 
             // the part of the world on screen: everything, or a square around the viewer
             var v = Viewer();
@@ -1016,6 +1077,8 @@ namespace World
                 GUI.matrix = m;
             }
 
+            DrawHerds(ToScreen, box, u);
+
             GUI.color = Color.white;
             // header: the two buttons on the right, the title in what is left of the row, or no title when it has no
             // room (it used to be drawn under the buttons on an upright phone, B512)
@@ -1068,6 +1131,10 @@ namespace World
                     TravelTo(picked);
             }
             else Ranch.RanchHud.Label(hint, PcPlay.PcInput.On ? "Click a gold place to travel there. Turn the wheel or + to zoom in" : "Tap a gold place to travel there. Pinch or + to zoom in", label);
+
+            // straight home, from anywhere (user, Dec 28, 2026, B1891: "Add a button at bottom of map to immediately take you
+            // to your ranch"); your ranch is the first place of the list
+            if (cluster.Count <= 1 && places.Length > 0 && Ranch.RanchHud.Button(homeR, "Go to my ranch", button)) TravelTo(0);
 
             if (cluster.Count > 1)
             {

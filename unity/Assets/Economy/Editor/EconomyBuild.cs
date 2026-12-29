@@ -503,6 +503,91 @@ namespace Economy.EditorTools
             }
             placed += PlaceStones(holder);
             Debug.Log($"[Economy] gather spots placed: {placed}");
+            // the Gem Mine's yard: its rocks come up in a new place each time (B1890)
+            Physics.SyncTransforms();
+            var yard = new List<GatherSpot>();
+            foreach (var s in holder.GetComponentsInChildren<GatherSpot>(true)) if (s.item == "crystal" && s.mine) yard.Add(s);
+            MakeBed(holder, "GemYard", yard, OpenGround(yard, new Vector2(2750f, 2650f), new Vector2(32f, 32f), 9f, 45));
+            foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!t.name.StartsWith("CaveSystem", StringComparison.Ordinal) || (t.parent != null && t.parent.name.StartsWith("CaveSystem", StringComparison.Ordinal))) continue;
+                var veins = new List<GatherSpot>(t.GetComponentsInChildren<GatherSpot>(true));
+                if (t.name.StartsWith("CaveSystem8", StringComparison.Ordinal))
+                    foreach (var s in holder.GetComponentsInChildren<GatherSpot>(true)) if (s.id >= 8200 && s.id < 8300) veins.Add(s);
+                if (veins.Count > 0) MakeBed(holder, t.name + "Bed", veins, BesideWalls(veins, t));
+            }
+        }
+
+        // ------------------------------------------------------------------ random places (B1890)
+
+        static void MakeBed(Transform holder, string name, List<GatherSpot> spots, List<Vector3> places)
+        {
+            var bed = new GameObject(name).AddComponent<GatherBed>();
+            bed.transform.SetParent(holder, false);
+            foreach (var s in spots) { places.Add(s.transform.position); s.bed = bed; }
+            bed.places = places.ToArray();
+            string line = $"[Economy] {name}: {places.Count} places for {spots.Count} finds (B1890)";
+            if (places.Count < spots.Count * 2) Debug.LogWarning(line + ", too few to look random"); else Debug.Log(line);
+        }
+
+        static bool Apart(List<GatherSpot> spots, List<Vector3> places, Vector3 p, float gap) =>
+            !places.Exists(q => (q - p).sqrMagnitude < gap * gap) && !spots.Exists(s => (s.transform.position - p).sqrMagnitude < gap * gap);
+
+        /// <summary>Open ground in a yard: gentle, nothing on it or over it, 3 m from every other place.</summary>
+        static List<Vector3> OpenGround(List<GatherSpot> spots, Vector2 at, Vector2 half, float inner, int want)
+        {
+            var found = new List<Vector3>();
+            var rng = new System.Random(1890);
+            for (int tries = 0; tries < want * 200 && found.Count < want; tries++)
+            {
+                double ang = rng.NextDouble() * Math.PI * 2;
+                float share = Mathf.Sqrt((float)rng.NextDouble());
+                var p = new Vector2((float)Math.Cos(ang) * half.x, (float)Math.Sin(ang) * half.y) * share;
+                if (p.magnitude < inner) continue;
+                p += at;
+                if (TerrainAt(p.x, p.y) == null || Slope(p.x, p.y) > 24f) continue;
+                var spot = new Vector3(p.x, Ground(p.x, p.y) - 0.02f, p.y);
+                if (!Apart(spots, found, spot, 3f) || !Clear(p.x, p.y, spot.y)) continue;
+                found.Add(spot);
+            }
+            return found;
+        }
+
+        /// <summary>A cave's floor along its walls: level rock with the wall close on one side and 2.2 m or more to walk and
+        /// ride past on the other, nothing standing there. Looked for around every lantern (CaveLight) of the model.</summary>
+        static List<Vector3> BesideWalls(List<GatherSpot> spots, Transform cave)
+        {
+            var found = new List<Vector3>();
+            var rng = new System.Random(8901);
+            var lights = new List<Transform>();
+            foreach (var t in cave.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("CaveLight", StringComparison.Ordinal)) lights.Add(t);
+            bool OfCave(Collider c) => c != null && c.transform.IsChildOf(cave);
+            foreach (var lamp in lights)
+                for (int tries = 0, got = 0; tries < 160 && got < 6; tries++)
+                {
+                    double ang = rng.NextDouble() * Math.PI * 2;
+                    float far = Mathf.Lerp(0.8f, 9f, (float)rng.NextDouble());
+                    var dir = new Vector3((float)Math.Cos(ang), 0f, (float)Math.Sin(ang));
+                    // never through a wall: the place must be in sight of the lantern
+                    if (Physics.Raycast(lamp.position, dir, far, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (!Physics.Raycast(lamp.position + dir * far, Vector3.down, out RaycastHit floor, 8f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (!OfCave(floor.collider) || floor.normal.y < 0.92f) continue;
+                    if (!Apart(spots, found, floor.point, 2f)) continue;
+                    Vector3 mid = floor.point + Vector3.up * 0.9f;
+                    float near = 99f;
+                    Vector3 toWall = Vector3.zero;
+                    for (int k = 0; k < 16; k++)
+                    {
+                        var d = Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward;
+                        if (Physics.Raycast(mid, d, out RaycastHit w, 2.5f, ~0, QueryTriggerInteraction.Ignore) && w.distance < near) { near = w.distance; toWall = d; }
+                    }
+                    if (near < 0.75f || near > 1.5f) continue;
+                    if (Physics.Raycast(mid, -toWall, 2.8f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Physics.CheckSphere(floor.point + Vector3.up * 0.8f, 0.55f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    found.Add(floor.point - Vector3.up * 0.02f);
+                    got++;
+                }
+            return found;
         }
 
         /// <summary>Copper in Copper Pond (B1691) and the Old Quarry's stone (B1682). Their ids start at 8000 so they never
@@ -545,6 +630,10 @@ namespace Economy.EditorTools
                 placed += got;
                 if (got < b.n) Debug.LogWarning($"[Economy] only {got} of {b.n} {b.item} spots fit near ({b.at.x}, {b.at.y})");
             }
+            Physics.SyncTransforms();
+            var cut = new List<GatherSpot>();
+            foreach (var s in holder.GetComponentsInChildren<GatherSpot>(true)) if (s.id >= 8100 && s.id < 8200) cut.Add(s);
+            MakeBed(holder, "QuarryYard", cut, OpenGround(cut, new Vector2(1700f, 3710f), new Vector2(47f, 47f), 7f, 90));
             // the cut stone lying in the quarry's gallery (B1679): marks in the CaveSystem8 model, ids from 8200
             string[] kinds = { "granite", "limestone", "slate", "flint" }, shapes = { "GatherGranite", "GatherLimestone", "GatherSlate", "GatherFlint" };
             int inside = 0;

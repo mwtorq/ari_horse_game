@@ -109,7 +109,7 @@ namespace Market
                     noSale = owned.Contains(h) ? HorseLedger.NoSale(h, player, ownedCount) : "Not home yet",
                     head = Cap(h.Needs.displayName) + "   (" + breed + kind + (HorseMarket.IsCommon(breed) || breed == "Horse" ? "" : ", rare breed") + ")",
                     stats = stats,
-                    foal = Backlog.Breeding.FoalWords(h),
+                    foal = Backlog.Breeding.FoalWords(h) ?? Backlog.GrowUp.Words(h),
                     tail = (where.Length > 0 ? where + ".   " : "") + since + ".   Could sell for " + worth + " coins.",
                 });
             }

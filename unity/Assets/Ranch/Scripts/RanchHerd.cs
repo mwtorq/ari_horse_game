@@ -33,6 +33,26 @@ namespace Ranch
         static MethodInfo worldCheck;
         static bool worldLooked;
 
+        /// <summary>Every herd in the world, for the map (B1892).</summary>
+        public static readonly List<RanchHerd> All = new List<RanchHerd>();
+
+        /// <summary>Where the herd is now: the middle of its horses, or of its range while its land is not loaded. False
+        /// once every horse of it has been tamed.</summary>
+        public bool Whereabouts(out Vector3 at)
+        {
+            at = roamCenter;
+            Vector3 sum = Vector3.zero;
+            int n = 0;
+            foreach (var h in members)
+            {
+                if (h == null || h.herd != this || h.Ridden) continue;
+                sum += h.transform.position;
+                n++;
+            }
+            if (n > 0 && placed) at = sum / n;
+            return n > 0;
+        }
+
         Vector3 ground;
         Vector3[] slots;
         Transform watcher;
@@ -48,6 +68,7 @@ namespace Ranch
 
         void Awake()
         {
+            All.Add(this);
             slots = new Vector3[members.Length];
             for (int i = 0; i < members.Length; i++)
             {
@@ -118,7 +139,7 @@ namespace Ranch
             return d.magnitude <= keep ? p : new Vector3(roamCenter.x, p.y, roamCenter.z) + d.normalized * keep;
         }
 
-        void OnDestroy() { taken.Clear(); }
+        void OnDestroy() { taken.Clear(); All.Remove(this); }
 
         static void Put(RanchHorse h, Vector3 flat, float yaw)
         {

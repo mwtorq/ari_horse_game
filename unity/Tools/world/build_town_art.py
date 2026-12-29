@@ -1489,7 +1489,8 @@ def track_rail():
 
 def arena_letter():
     m = Mesh("ArenaLetter")
-    m.box("t_white", (0, 0.03, 0.3), (0.08, 0.08, 0.7))
+    # the board stands on top of its post: the letter is on both sides, and the post used to run up over it at the back (B1879)
+    m.box("t_white", (0, 0, 0.18), (0.08, 0.08, 0.5))
     m.box("t_sign", (0, 0, 0.62), (0.42, 0.05, 0.42))
     ob = m.finish()
     set_uv_rect(ob, "t_sign", 0, 0, 0.25, 1, 0, 2)
@@ -1505,7 +1506,7 @@ def judge_box():
     m.box("t_white", (0, 1.25, 1.5), (2.6, 0.1, 1.4))
     m.box("t_wood", (0, 0, 1.28), (2.3, 2.3, 0.05))
     m.prism("t_roof_slate", [(-1.6, 2.2), (1.6, 2.2), (0, 3.2)], 'x', -1.55, 1.55)
-    return m.finish()
+    return m.finish("out")
 
 
 def jump(name, oxer):

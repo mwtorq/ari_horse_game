@@ -30,6 +30,9 @@ namespace Ranch
         public const float Front = 2.2f, GateAlong = 0.755f;
         const float Marker = 3.77f;
         public Vector3 Place(float outward, float along) => transform.position + transform.forward * (Marker - outward) + transform.right * (runs * (along - middle));
+        /// <summary>Where a horse stands in the stall: back from the front, its rump just clear of the back wall, so its head is
+        /// behind the boards and the bars and not through them (B1877: "Horse head goes through stall wall").</summary>
+        public Vector3 Stand => Place(4.2f, middle);
         public float Out(Vector3 p) => Marker - Vector3.Dot(p - transform.position, transform.forward);
         public float Along(Vector3 p) => middle + runs * Vector3.Dot(p - transform.position, transform.right);
         public bool Holds(Vector3 p) { float o = Out(p), a = Along(p); return o > 1.7f && o < 5.4f && a > 0f && a < 4f && Mathf.Abs(p.y - transform.position.y) < 2.5f; }

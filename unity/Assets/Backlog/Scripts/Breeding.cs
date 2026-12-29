@@ -43,6 +43,7 @@ namespace Backlog
         float ownedAt;
         GUIStyle label, button, title;
         static Transform foalRoot;
+        static readonly HashSet<RanchHorse> reared = new HashSet<RanchHorse>();     // done being a foal: old enough to ride
         readonly List<Sire> studs = new List<Sire>();
         int studPeriod = -1;
         int marePage, sirePage;
@@ -331,9 +332,10 @@ namespace Backlog
                 var stall = stallNo > 0 ? RanchStall.Numbered(stallNo) : null;
                 string sex = RanchStore.GetText(f + "sex", "filly");
                 float age = AgeOf(i);
-                string kind = age >= RideDays ? (sex == "filly" ? "mare" : "stallion") : sex;
+                string kind = age >= GrowUp.Days ? GrowUp.Grown(sex) : sex;
                 var foal = Spawn(i, src, RanchStore.GetInt(f + "coat", 0), kind, age, stall);
                 if (foal == null) continue;
+                if (age >= RideDays) reared.Add(foal);
                 made++;
                 // Born before the family record: its parents' names were kept, so it gets its page now.
                 if (Lineage.Missing("Foal" + i))

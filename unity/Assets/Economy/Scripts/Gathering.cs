@@ -31,7 +31,7 @@ namespace Economy
         float nearAt, findAt;
         int seenDay = -1;
         string said = "";
-        float saidUntil;
+        float saidUntil, saidFrom;
         GUIStyle button, note;
 
         static int Day => RanchClock.Instance != null ? RanchClock.Instance.day : Mathf.Max(1, RanchStore.GetInt("ranch_clock_day", 1));
@@ -59,13 +59,57 @@ namespace Economy
         void Refresh()
         {
             seenDay = Day;
+            taken.Clear();
+            foreach (var s in spots)
+                if (s != null && s.bed != null && Settled(s, RanchStore.GetInt(s.Key, 0), out int at)) taken.Add((s.bed, at));
             foreach (var s in spots)
             {
                 if (s == null) continue;
                 int picked = RanchStore.GetInt(s.Key, 0);
                 if (s.roams > 0 && !OutToday(s)) { s.Show(false); continue; }
-                s.Show(s.once ? RanchWallet.Count(s.item) == 0 : s.RipeIn(Rider.Seasons.Of(Day)) && (picked == 0 || Day >= picked + (s.regrow > 0 ? s.regrow : RegrowDays)));
+                bool grown = s.once ? RanchWallet.Count(s.item) == 0 : s.RipeIn(Rider.Seasons.Of(Day)) && (picked == 0 || Day >= picked + (s.regrow > 0 ? s.regrow : RegrowDays));
+                if (grown && s.bed != null) Settle(s, picked);
+                s.Show(grown);
             }
+        }
+
+        readonly HashSet<(GatherBed, int)> taken = new HashSet<(GatherBed, int)>();
+
+        /// <summary>True when this spot already has its place for this growth, so coming back does not move it.</summary>
+        static bool Settled(GatherSpot s, int picked, out int at)
+        {
+            at = RanchStore.GetInt(s.PlaceKey, -1);
+            return at >= 0 && at < s.bed.places.Length && RanchStore.GetInt(s.PlacedForKey, -1) == picked;
+        }
+
+        /// <summary>Puts a crystal, vein or stone at a random free place of its bed each time it grows (B1890). The place is
+        /// kept in the save until it is picked; a new game deals new ones.</summary>
+        void Settle(GatherSpot s, int picked)
+        {
+            if (s.bed.places.Length == 0) return;
+            if (!Settled(s, picked, out int at))
+            {
+                at = -1;
+                int seen = 0;
+                for (int i = 0; i < s.bed.places.Length; i++)
+                {
+                    if (taken.Contains((s.bed, i)) || (s.bed.places[i] - transform.position).sqrMagnitude < 9f) continue;
+                    if (Random.Range(0, ++seen) == 0) at = i;
+                }
+                if (at < 0) return;
+                taken.Add((s.bed, at));
+                RanchStore.SetInt(s.PlaceKey, at);
+                RanchStore.SetInt(s.PlacedForKey, picked);
+            }
+            s.transform.SetPositionAndRotation(s.bed.places[at], Quaternion.Euler(0f, (s.id * 73 + at * 137) % 360, 0f) * Upright(s));
+        }
+
+        // A vein is a piece of the cave's model and carries the model's own turn; keep it and only spin about the vertical.
+        readonly Dictionary<GatherSpot, Quaternion> built = new Dictionary<GatherSpot, Quaternion>();
+        Quaternion Upright(GatherSpot s)
+        {
+            if (!built.TryGetValue(s, out var q)) built[s] = q = s.transform.rotation;
+            return q;
         }
 
         /// <summary>True when a spot that moves about (GatherSpot.roams) is one of today's: every spot of its kind draws a
@@ -115,6 +159,7 @@ namespace Economy
         {
             if (instance == null) return;
             instance.said = line;
+            instance.saidFrom = 0f;
             instance.saidUntil = Time.time + 4f;
         }
 
@@ -214,8 +259,10 @@ namespace Economy
             if (s.seaGems > 0) xp = RanchWallet.EarnGems(s.seaGems) + "  " + xp;          // sea gems (B1524)
             RanchStore.SetInt(s.Key, Day);
             RanchStore.Flush();
+            float tell = 0f;                                                 // the news waits for the last stroke (B1889)
             if (s.item == "crystal")
             {
+                tell = PickSwing.SwingTime;
                 // two strokes of the pickaxe, then the vein is worked out until it grows back (B1455)
                 if (swing == null) swing = Swinger();
                 swing.Swing(s.transform.position);
@@ -224,7 +271,8 @@ namespace Economy
             else s.Show(false);
             near = null;
             said = s.item == "shiplog" ? it.about : it != null ? $"+{n} {Goods.Name(it, n)}  {xp}" : xp;
-            saidUntil = Time.time + (s.item == "shiplog" ? 9f : 3f);
+            saidFrom = Time.time + tell;
+            saidUntil = saidFrom + (s.item == "shiplog" ? 9f : 3f);
             if (player != null) player.Did("gather");
         }
 
@@ -272,7 +320,7 @@ namespace Economy
                 if (Ranch.RanchHud.Button(ButtonRect(), Label(near), button)) Pick(near);
                 GUI.color = Color.white;
             }
-            if (Time.time < saidUntil)
+            if (Time.time < saidUntil && Time.time >= saidFrom)
             {
                 var r = new Rect(0, GameScreen.height * 0.3f, GameScreen.width, u * 2f);
                 GUI.color = Color.white;

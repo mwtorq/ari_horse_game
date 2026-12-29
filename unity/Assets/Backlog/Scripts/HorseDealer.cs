@@ -318,7 +318,7 @@ namespace Backlog
             else paint.gameObject.SetActive(true);
             var cc = paint.GetComponent<CharacterController>();     // its Start may not have run yet
             if (cc != null) cc.enabled = false;
-            paint.transform.SetPositionAndRotation(stall.transform.position + Vector3.up * 0.1f, stall.transform.rotation);
+            paint.transform.SetPositionAndRotation(stall.Stand + Vector3.up * 0.1f, stall.transform.rotation);
             if (cc != null) cc.enabled = true;
             paint.TakeStall(stall);
             RanchStore.Flush();
@@ -356,7 +356,7 @@ namespace Backlog
             // the copy has its own name.
             var hold = new GameObject("DealerHold");
             hold.SetActive(false);
-            Vector3 at = stall != null ? stall.transform.position + Vector3.up * 0.1f : src.ranchHome + new Vector3(2f * n, 0.5f, 0f);
+            Vector3 at = stall != null ? stall.Stand + Vector3.up * 0.1f : src.ranchHome + new Vector3(2f * n, 0.5f, 0f);
             Quaternion rot = stall != null ? stall.transform.rotation : Quaternion.identity;
             var go = Instantiate(src.gameObject, at, rot, hold.transform);
             go.name = "Bought" + n;

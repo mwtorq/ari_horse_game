@@ -30,6 +30,8 @@ namespace Economy
         public float glint = 0.45f;
         [Tooltip("How many spots of this kind show at once, at random places that change each game day; 0 shows them all (Copper Pond, B1691).")]
         public int roams;
+        [Tooltip("Where it can come up (B1890): it takes a random free one each time it grows back. Null for one that stays put.")]
+        public GatherBed bed;
         [Tooltip("Shown while this is picked, such as the empty chest.")]
         public GameObject after;
 
@@ -44,5 +46,8 @@ namespace Economy
         public bool RipeIn(Rider.Seasons.Season s) => ripe == 0 || (ripe & (1 << (int)s)) != 0;
 
         public string Key => "gather_" + id;
+        /// <summary>Which of its bed's places it took, and for which picking.</summary>
+        public string PlaceKey => "gather_at_" + id;
+        public string PlacedForKey => "gather_for_" + id;
     }
 }
