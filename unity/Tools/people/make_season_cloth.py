@@ -38,8 +38,48 @@ def box(x0, y0, x1, y1): return np.maximum(np.maximum(x0 - X, X - x1), np.maximu
 
 
 torso = Y < CUT
+def sleeve(name, wrinkle):
+    """What makes a sleeve a sleeve and not a tube (second pass on B1914): the seam where it is set into the shoulder, folds
+    that gather inside the elbow and stack above the cuff, a drape or two down the upper arm, and a cuff of the garment's kind.
+    The sleeve runs from the shoulder (row CUT + 11) to the wrist (the last row); its front is the middle column."""
+    r = np.random.default_rng(2914 + len(name))
+    h, dark = np.zeros((S, S)), np.zeros((S, S)); arm = ~torso
+    wob = noise(40, 40) * 5
+    def fold(y, slope, w, amp, cx, reach):
+        """One fold across the sleeve at row y, tilted, strongest at column cx and fading within reach columns (wrapping round)."""
+        dx = (X - cx + S / 2) % S - S / 2
+        d = Y - y - slope * dx + wob
+        return amp * np.exp(-(d / w) ** 2) * np.exp(-(dx / reach) ** 2) - amp * 0.5 * np.exp(-((d - w * 1.6) / (w * 1.2)) ** 2) * np.exp(-(dx / reach) ** 2)
+    soft = 0.45 if name == 'Puffer' else 1.0
+    for k in range(7):                                    # inside the elbow, fanning out from the crook
+        h += fold(CUT + 205 + (k - 3) * 17 + r.uniform(-4, 4), (k - 3) * 0.07 + r.uniform(-0.03, 0.03), r.uniform(5, 8), wrinkle * r.uniform(1.0, 1.7) * soft, S / 2, 230)
+    for k in range(3):                                    # the point of the elbow pulls two or three long ones round the back
+        h += fold(CUT + 190 + k * 26, r.uniform(-0.05, 0.05), 9, wrinkle * 0.7 * soft, 0, 170)
+    for k in range(4):                                    # the cloth stacks up above the cuff
+        h += fold(S - 78 - k * 24 + r.uniform(-4, 4), r.uniform(-0.06, 0.06), r.uniform(5, 7), wrinkle * r.uniform(0.7, 1.2) * soft, r.uniform(0, S), 300)
+    for k in range(3):                                    # and hangs from the shoulder in long slanted drapes
+        h += fold(CUT + 60 + k * 38, r.choice([-1, 1]) * r.uniform(0.25, 0.4), 11, wrinkle * 0.6 * soft, r.uniform(0, S), 260)
+    h += groove(Y - (CUT + 12), 3) * 2.2 + stitch(Y - (CUT + 21), X)                                       # set-in shoulder seam
+    for x in (0, S): h += groove(X - x, 2.5) * 1.6 + stitch(np.abs(X - x) - 8, Y) * 0.8                     # the seam down the back of the arm
+    if name == 'Puffer':                                  # a knit cuff, ribbed, tighter than the sleeve
+        cuff = np.clip((Y - (S - 46)) / 3, 0, 1)
+        return h * arm, dark * arm, cuff * arm, np.sin(X * 2 * np.pi / 9) * 1.6 - 3, 0.22
+    top = S - (62 if name == 'Wool' else 50)              # a band cuff with a tab and a button or a snap on it
+    h += groove(Y - top, 3) * 2.4 + np.clip((Y - top) / 3, 0, 1) * 1.0
+    bx, by = S * 0.68, (top + S) / 2 - 2
+    tab = box(bx - 46, by - 9, bx + 8, by + 9); h += (tab < 0) * 1.3 + groove(tab, 2.5) * 1.5 + stitch(tab + 5, X + Y) * 0.6
+    rr = np.hypot(X - bx + 6, Y - by); h += np.where(rr < 6.5, 3.5 - (rr / 6.5) ** 2 * 1.5, 0) + groove(rr - 7.5, 2) * 1.5
+    dark = np.where(rr < 6.5, 0.45, dark) + np.exp(-(tab / 2.5) ** 2) * 0.22 + np.exp(-((Y - top) / 3) ** 2) * 0.25
+    for dx in (-30, 34):                                  # two pleats let the sleeve into the cuff
+        d, _ = seg(bx + dx + 70, top - 44, bx + dx + 70, top); h += groove(d, 3) * 2.2
+    return h * arm, dark * arm, None, None, 0
+
+
 def make(name, weave, wrinkle, parts):
     h, dark = parts()
+    sh, sd, cuff, rib, cuffdark = sleeve(name, wrinkle) if name != 'Jeans' else (0, 0, None, None, 0)
+    h = h + sh; dark = np.clip(dark + sd, 0, 0.8)
+    if cuff is not None: h = h * (1 - cuff) + rib * cuff; dark = np.clip(dark * (1 - cuff) + cuffdark * cuff, 0, 0.8)
     big = noise(26, 9) * 0.6 + noise(9, 22) * 0.4                        # soft folds
     elbow = np.exp(-((Y - (CUT + 205)) / 60) ** 2) * ~torso
     folds = big * wrinkle * (0.5 + 1.6 * elbow)
@@ -48,7 +88,7 @@ def make(name, weave, wrinkle, parts):
     gx = (np.roll(h2, -1, 1) - np.roll(h2, 1, 1)) / 2; gy = (np.roll(h2, -1, 0) - np.roll(h2, 1, 0)) / 2
     n = np.stack([-gx, gy, np.ones_like(h)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
     Image.fromarray(((n * 0.5 + 0.5) * 255).round().astype(np.uint8)).save(os.path.join(OUT, f'Wear_{name}_nor.png'), optimize=True)
-    hc = h - folds * 0.8                                 # folds are for the light to find: painted in, they look like stains
+    hc = h - folds * 0.8 - (sh * 0.55 if name != 'Jeans' else 0)                                 # folds are for the light to find: painted in, they look like stains
     low = nd.gaussian_filter(hc, 14, mode='wrap')
     shade = np.clip(0.86 + (hc - low) * (0.012 if name == 'Puffer' else 0.03), 0.55, 1.0) * (1 - dark) * (1 + 0.035 * noise(60, 60)) * (1 + 0.03 * noise(0.8, 0.8))
     Image.fromarray((np.clip(shade, 0, 1) * 255).round().astype(np.uint8)).convert('RGB').save(os.path.join(OUT, f'Wear_{name}_col.jpg'), quality=88)
