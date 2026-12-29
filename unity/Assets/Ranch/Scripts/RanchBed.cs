@@ -5,7 +5,7 @@ namespace Ranch
 {
     /// <summary>
     /// Your bed in the ranch house. On foot beside it a Sleep button shows; from 6 PM on (or before 5 AM) it
-    /// fades to black, sleeps through to 6:30 the next morning, and you wake standing beside the bed. The
+    /// fades to black, sleeps through to 6:00 the next morning, and you wake standing beside the bed. The
     /// horses get hungrier and thirstier overnight, so morning starts with feeding.
     /// </summary>
     public class RanchBed : MonoBehaviour

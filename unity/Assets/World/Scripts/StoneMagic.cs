@@ -12,7 +12,7 @@ namespace World
     /// altar stone while the carvings glow and it leaves you a small carved stone, a different one each season. It pays
     /// off what Mom says in the opening: "like stepping into another world" (B206).
     ///
-    /// Mornings begin at 6:30, when you wake, so in summer, when the sun is up before that, it begins at 6:30 too.
+    /// Mornings begin at 6:00, when you wake, so in summer, when the sun is up before that, it begins at 6:30 too.
     /// The evening before, and again as you wake that morning, a line on the screen says so. The horses are still copies
     /// of herd horses in the mist shader (Resources/Magic), made only while it lasts and you are near. The altar stone, the
     /// carvings' material and this script are put in the scene by World/Editor/WorldTown. The same on iOS and Android.

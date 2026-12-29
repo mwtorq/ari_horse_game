@@ -194,7 +194,7 @@ namespace World
         {
             var clock = Ranch.RanchClock.Instance;
             if (clock == null) return;
-            if (clock.hour >= 6.5f && clock.hour < 17f) { Say("Come back in the evening. Beds are for the night.", 3.5f); return; }
+            if (clock.hour >= Ranch.RanchClock.WakeHour && clock.hour < 17f) { Say("Come back in the evening. Beds are for the night.", 3.5f); return; }
             var horse = HorseHere();
             if (horse != null && inn.lodging)
             {

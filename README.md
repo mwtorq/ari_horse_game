@@ -1047,7 +1047,7 @@ Use those only for testing a branch.
   - From 6 PM on, sleep in your bed to skip to morning.
   - From 9 PM on, a **Sleep** button shows anywhere on your ranch, on foot, riding or driving, so there is no walk back to the bedroom.
     - You wake beside your bed, and the horse, car or truck you had with you is put away for the night.
-  - At midnight, if you are still up, the screen fades and you wake beside your bed at 6:30 AM (a horse you were riding goes home).
+  - At midnight, if you are still up, the screen fades and you wake beside your bed at 6 AM (a horse you were riding goes home).
   - The car and the truck go home overnight too, even if you were driving one at midnight (the truck stays out while a horse is in its trailer).
   - After waking, "Out to porch" takes you straight to the front porch.
   - Daylight follows the season: summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM, and winter days are shorter.
