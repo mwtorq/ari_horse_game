@@ -68,7 +68,10 @@ save("leather", load("brown_leather") * np.array((0.82, 0.78, 0.75))[None, None]
 
 # Cotton bandage: the linen's weave without its dye.
 lin = lum(load("rough_linen"))
-save("cloth", tint(lin, (0.62, 0.6, 0.55), (0.97, 0.96, 0.92), 2.6))
+# Its threads are drawn over it too (a crepe bandage's ribs run along the strip), or it reads as plain white.
+ribs = (np.sin(np.arange(N) / N * 2 * np.pi * 42)[None, :] * 0.5 + 0.5) * (np.sin(np.arange(N) / N * 2 * np.pi * 64)[:, None] * 0.25 + 0.75)
+cloth = tint(lin, (0.6, 0.58, 0.52), (0.97, 0.96, 0.92), 3.4) * (0.89 + 0.11 * ribs[..., None]) * (0.93 + 0.07 * blur_noise(140)[..., None])
+save("cloth", cloth)
 
 # Hay: the straw's strands, gold with greener and browner stalks among them.
 th = lum(load("thatch_roof_angled"))
