@@ -269,6 +269,20 @@ Changes: scaled to life size, turned and re-exported by `Tools/blender/build_cat
 
 `Assets/Ranch/Art/Textures/notice_poster_diff.png`, `notice_hay_diff.png` and `notice_lost_diff.png` are made by `Tools/notices/make_poster.py` and `make_old_notices.py` (original art, procedural paper). The lettering, and the live lines on the poster, use the game font Signika (SIL OFL, see "Game font" below).
 
+## City jobs: hand tools (B1810)
+
+The nine tools and loads of the city jobs in `Assets/Jobs/Resources/JobTools/` (pitchfork, body brush, farrier's hammer, rasp, bandage roll, bucket, hay flake, lunch bag, crate) are original work built by `Tools/world/build_job_tools.py`.
+Their 512 px textures in `Assets/Jobs/Resources/JobTools/Tex/` are made by `Tools/world/job_tool_textures.py`: `bristle.jpg`, `paper.jpg` and `twine.jpg` are drawn by the script, and the rest are recolored from these Poly Haven textures (CC0, no attribution required; downloads not in this repository):
+
+| Asset | Used for | Source |
+|-------|----------|--------|
+| ash_veneer (texture) | `wood_handle.jpg`, the handles of the pitchfork, hammer, rasp, brush and bucket | [polyhaven.com/a/ash_veneer](https://polyhaven.com/a/ash_veneer) |
+| rough_wood (texture) | `wood_crate.jpg` and `wood_dark.jpg`, the crate's boards and posts | [polyhaven.com/a/rough_wood](https://polyhaven.com/a/rough_wood) |
+| brown_leather (texture) | `leather.jpg`, the brush's hand strap | [polyhaven.com/a/brown_leather](https://polyhaven.com/a/brown_leather) |
+| rough_linen (texture) | `cloth.jpg`, the bandage (its dye taken out) | [polyhaven.com/a/rough_linen](https://polyhaven.com/a/rough_linen) |
+| thatch_roof_angled (texture) | `hay.jpg`, the hay flake's strands (turned hay gold) | [polyhaven.com/a/thatch_roof_angled](https://polyhaven.com/a/thatch_roof_angled) |
+| rusty_metal_02 (texture) | the wear and rust pattern in `steel.jpg` and `galv.jpg` | [polyhaven.com/a/rusty_metal_02](https://polyhaven.com/a/rusty_metal_02) |
+
 ## Economy: farm stand and things to gather (B80, B82)
 
 Models in `Assets/Economy/Art/Models/` are built by `Tools/blender/build_economy.py`. They use these Poly Haven assets (CC0, no attribution required; downloads not in this repository), textures at 512 px or less in `Assets/Economy/Art/Textures/econ_*`:

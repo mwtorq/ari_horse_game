@@ -396,22 +396,41 @@ namespace Jobs
             { "bucket", "Bucket" }, { "hay", "HayFlake" }, { "bag", "LunchBag" }, { "crate", "Crate" },
         };
 
-        /// <summary>What each part of a tool is made of, by its material's name in the model (jt_wood, jt_steel...).</summary>
+        /// <summary>What each part of a tool is made of, by its material's name in the model (jt_wood, jt_steel...): a matte
+        /// material wearing that stuff's texture (Resources/JobTools/Tex, made by Tools/world/job_tool_textures.py), or its
+        /// plain color when the picture is missing.</summary>
         static Material Stuff(string n)
         {
             n = n.ToLowerInvariant();
-            if (n.Contains("wood_dark")) return Plain("wood_dark", new Color(0.3f, 0.2f, 0.12f), 0f, 0.2f);
-            if (n.Contains("wood")) return Plain("wood", new Color(0.45f, 0.31f, 0.17f), 0f, 0.28f);
-            if (n.Contains("steel")) return Plain("steel", new Color(0.32f, 0.32f, 0.34f), 0.85f, 0.5f);
-            if (n.Contains("bristle")) return Plain("bristle", new Color(0.12f, 0.09f, 0.06f), 0f, 0.05f);
-            if (n.Contains("leather")) return Plain("leather", new Color(0.24f, 0.13f, 0.07f), 0f, 0.35f);
-            if (n.Contains("cloth")) return Plain("cloth", new Color(0.86f, 0.84f, 0.78f), 0f, 0.05f);
-            if (n.Contains("galv")) return Plain("galv", new Color(0.6f, 0.62f, 0.64f), 0.75f, 0.5f);
+            if (n.Contains("wood_dark")) return Worn("wood_dark", "wood_dark", new Color(0.3f, 0.2f, 0.12f), 0f, 0.2f);
+            if (n.Contains("crate")) return Worn("crate", "wood_crate", new Color(0.43f, 0.31f, 0.19f), 0f, 0.12f);
+            if (n.Contains("wood")) return Worn("handle", "wood_handle", new Color(0.45f, 0.31f, 0.17f), 0f, 0.3f);
+            if (n.Contains("steel")) return Worn("steel", "steel", new Color(0.32f, 0.32f, 0.34f), 0.8f, 0.45f);
+            if (n.Contains("bristle")) return Worn("bristle", "bristle", new Color(0.12f, 0.09f, 0.06f), 0f, 0.05f);
+            if (n.Contains("leather")) return Worn("leather", "leather", new Color(0.24f, 0.13f, 0.07f), 0f, 0.3f);
+            if (n.Contains("cloth")) return Worn("cloth", "cloth", new Color(0.86f, 0.84f, 0.78f), 0f, 0.05f);
+            if (n.Contains("galv")) return Worn("galv", "galv", new Color(0.6f, 0.62f, 0.64f), 0.7f, 0.45f);
             if (n.Contains("water")) return Plain("water", new Color(0.16f, 0.25f, 0.3f), 0f, 0.9f);
-            if (n.Contains("hay_dark")) return Plain("hay_dark", new Color(0.5f, 0.43f, 0.2f), 0f, 0.03f);
-            if (n.Contains("hay")) return Plain("hay", new Color(0.66f, 0.55f, 0.27f), 0f, 0.03f);
-            if (n.Contains("twine")) return Plain("twine", new Color(0.8f, 0.42f, 0.14f), 0f, 0.05f);
-            return Plain("paper", new Color(0.62f, 0.47f, 0.31f), 0f, 0.08f);
+            if (n.Contains("hay_dark")) return Worn("hay_dark", "hay", new Color(0.5f, 0.43f, 0.2f), 0f, 0.03f, new Color(0.72f, 0.74f, 0.62f));
+            if (n.Contains("hay")) return Worn("hay", "hay", new Color(0.66f, 0.55f, 0.27f), 0f, 0.03f);
+            if (n.Contains("twine")) return Worn("twine", "twine", new Color(0.8f, 0.42f, 0.14f), 0f, 0.05f);
+            return Worn("paper", "paper", new Color(0.62f, 0.47f, 0.31f), 0f, 0.08f);
+        }
+
+        /// <summary>A material with a texture of the tools' set on it. The picture carries the color, so the material is white
+        /// (or a light shade over it); without the picture the plain color stands in.</summary>
+        static Material Worn(string key, string picture, Color plain, float metal, float smooth, Color? shade = null)
+        {
+            key = "tool_" + key;
+            if (mats.TryGetValue(key, out var have) && have != null) return have;
+            var tex = Resources.Load<Texture2D>("JobTools/Tex/" + picture);
+            var m = Plain(key, tex != null ? (shade ?? Color.white) : plain, metal, smooth);
+            if (tex != null)
+            {
+                if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+                m.mainTexture = tex;
+            }
+            return m;
         }
 
         /// <summary>The model of a tool or load (Resources/JobTools, built by Tools/world/build_job_tools.py) under a holder at

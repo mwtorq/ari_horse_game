@@ -27,6 +27,12 @@ import bpy  # noqa: E402  (bpy first: it provides bmesh)
 import bmesh
 from mathutils import Matrix, Vector, noise
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+TEX_DIR = os.path.join(HERE, "..", "..", "Assets", "Jobs", "Resources", "JobTools", "Tex")
+# Which texture each kind of stuff wears (job_tool_textures.py makes them), and how many meters one repeat covers.
+TEX = {"wood": ("wood_handle", 0.3), "crate": ("wood_crate", 0.45), "wood_dark": ("wood_dark", 0.45), "steel": ("steel", 0.22), "bristle": ("bristle", 0.05),
+       "leather": ("leather", 0.12), "cloth": ("cloth", 0.07), "galv": ("galv", 0.4), "hay": ("hay", 0.28), "hay_dark": ("hay", 0.28),
+       "twine": ("twine", 0.03), "paper": ("paper", 0.3)}
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 OUT = ARGS[0]
 PREVIEW = ARGS[1] if len(ARGS) > 1 else None
@@ -34,7 +40,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 random.seed(7)
 
 COLORS = {
-    "wood": (0.45, 0.31, 0.17, 1), "wood_dark": (0.3, 0.2, 0.12, 1), "steel": (0.32, 0.32, 0.34, 1), "bristle": (0.12, 0.09, 0.06, 1),
+    "wood": (0.45, 0.31, 0.17, 1), "crate": (0.43, 0.31, 0.19, 1), "wood_dark": (0.3, 0.2, 0.12, 1), "steel": (0.32, 0.32, 0.34, 1), "bristle": (0.12, 0.09, 0.06, 1),
     "leather": (0.24, 0.13, 0.07, 1), "cloth": (0.9, 0.88, 0.82, 1), "galv": (0.62, 0.64, 0.66, 1), "water": (0.16, 0.25, 0.3, 1),
     "hay": (0.66, 0.55, 0.27, 1), "hay_dark": (0.5, 0.43, 0.2, 1), "twine": (0.8, 0.42, 0.14, 1), "paper": (0.62, 0.47, 0.31, 1),
 }
@@ -49,6 +55,19 @@ def mat(kind):
         b = m.node_tree.nodes.get("Principled BSDF")
         if b:
             b.inputs["Base Color"].default_value = COLORS[kind]
+            tex = TEX.get(kind)
+            path = os.path.join(TEX_DIR, tex[0] + ".jpg") if tex else None
+            if path and os.path.exists(path):
+                node = m.node_tree.nodes.new("ShaderNodeTexImage")
+                node.image = bpy.data.images.load(path)
+                if kind == "hay_dark":
+                    mix = m.node_tree.nodes.new("ShaderNodeMix")
+                    mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'; mix.inputs[0].default_value = 1.0
+                    mix.inputs[7].default_value = (0.72, 0.74, 0.62, 1)
+                    m.node_tree.links.new(node.outputs["Color"], mix.inputs[6])
+                    m.node_tree.links.new(mix.outputs[2], b.inputs["Base Color"])
+                else:
+                    m.node_tree.links.new(node.outputs["Color"], b.inputs["Base Color"])
             b.inputs["Metallic"].default_value = 0.9 if kind in ("steel", "galv") else 0.0
             b.inputs["Roughness"].default_value = {"steel": 0.4, "galv": 0.45, "water": 0.08, "leather": 0.55}.get(kind, 0.85)
         MATS[kind] = m
@@ -65,6 +84,7 @@ class Model:
         self.name = name
         self.bm = bmesh.new()
         self.kinds = []
+        self.parts = []        # (faces, kind, grain axis or None for the part's longest side)
 
     def _mat(self, kind):
         if kind not in self.kinds:
@@ -85,6 +105,7 @@ class Model:
             faces.append(bm.faces.new(V[-1]))
         for f in faces:
             f.material_index = mi
+        self.parts.append((faces, kind, None))
         return faces
 
     def tube(self, path, radii, kind, n=8, flat=None, caps=True):
@@ -123,10 +144,36 @@ class Model:
         for f in faces:
             if f.is_valid:
                 f.material_index = mi
+        self.parts.append((list(faces), kind, None))
+
+    def unwrap(self):
+        """Texture coordinates in real meters: v runs along each part's grain (its longest side unless told), u across it, by
+        the side each face looks to. So wood grain runs along a handle or a slat, and bristles and stalks run their own way."""
+        bm = self.bm
+        uv = bm.loops.layers.uv.new("UVMap")
+        for faces, kind, grain in self.parts:
+            faces = [f for f in faces if f.is_valid]
+            if not faces:
+                continue
+            tile = TEX.get(kind, ("", 0.3))[1]
+            if grain is None:
+                cs = [v.co for f in faces for v in f.verts]
+                ext = [max(c[i] for c in cs) - min(c[i] for c in cs) for i in range(3)]
+                grain = ext.index(max(ext))
+            a, b = [i for i in range(3) if i != grain]
+            for f in faces:
+                n = f.normal
+                if abs(n[grain]) > max(abs(n[a]), abs(n[b])):
+                    ua, va = a, b               # an end: straight on
+                else:
+                    ua, va = (a if abs(n[a]) < abs(n[b]) else b), grain
+                for lp in f.loops:
+                    lp[uv].uv = (lp.vert.co[ua] / tile, lp.vert.co[va] / tile)
 
     def done(self):
         bm = self.bm
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        self.unwrap()
         for f in bm.faces:
             f.smooth = True
         for e in bm.edges:
@@ -194,6 +241,7 @@ def body_brush():
         ring += [Vector((wb * flare, y * (1 + (flare - 1) * 0.5), depth + (0.0015 * math.cos(k * 1.7) if depth < -0.02 else 0))) for k, (wb, y) in reversed(list(enumerate(low)))]
         br.append(ring)
     m.loft(br, "bristle")
+    m.parts[-1] = (m.parts[-1][0], "bristle", 2)        # the hairs run down, not along the brush
     # The leather strap over the back of the hand.
     strap = arc(Vector((-W * 1.02, 0, 0.012)), Vector((W * 1.02, 0, 0.012)), Z * 0.034, 12)
     m.tube(strap, 1.0, "leather", 8, flat=(0.0018, 0.017, Y))
@@ -329,8 +377,13 @@ def hay_flake():
                     p.y += fray * (1 if abs(v) > abs(u) else 0.3) * (1 if v > 0 else -1)
                     p.z += 0.004 * n.z + 0.006 * noise.noise(Vector((p.x * 5, p.y * 5, 1.7)))
                     grid[k * (nx + 1) + i][j] = bm.verts.new(p)
+        sheet = []
+        m.parts.append((sheet, "hay", 0))          # the stalks of a flake lie along it
+
         def quad(a, b, c, d):
-            bm.faces.new((a, b, c, d)).material_index = mi
+            f = bm.faces.new((a, b, c, d))
+            f.material_index = mi
+            sheet.append(f)
         for i in range(nx):
             for j in range(ny):
                 quad(grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j])
@@ -360,8 +413,11 @@ def hay_flake():
         w = d.cross(Z).normalized() * random.uniform(0.0009, 0.0019)
         a, mid, b = p - d * 0.015, p + d * ln * 0.55, p + d * ln + Vector((0, 0, -0.02 * random.random()))
         v = [bm.verts.new(q) for q in (a - w, a + w, mid + w * 0.8, mid - w * 0.8, b + w * 0.25, b - w * 0.25)]
-        bm.faces.new((v[0], v[1], v[2], v[3])).material_index = mi
-        bm.faces.new((v[3], v[2], v[4], v[5])).material_index = mi
+        blade = [bm.faces.new((v[0], v[1], v[2], v[3])), bm.faces.new((v[3], v[2], v[4], v[5]))]
+        for f in blade:
+            f.material_index = mi
+        ax = [abs(d.x), abs(d.y), abs(d.z)]
+        m.parts.append((blade, "hay", ax.index(max(ax))))
     # Two twines around it, biting into the hay.
     for x in (-0.13, 0.12):
         loop = []
@@ -412,18 +468,18 @@ def crate():
             m.box(Vector((sx * (L - 0.016), sy * (D - 0.016), 0)), (0.028, 0.028, Hh * 2), "wood_dark", 0.003)
     for k, z in enumerate((-0.088, 0.0, 0.088)):
         for sy in (-1, 1):
-            m.box(Vector((0, sy * (D + t / 2 - 0.002), z + 0.002 * (k - 1))), (L * 2 + 0.006, t, 0.072), "wood", 0.0025)
+            m.box(Vector((0, sy * (D + t / 2 - 0.002), z + 0.002 * (k - 1))), (L * 2 + 0.006, t, 0.072), "crate", 0.0025)
         for sx in (-1, 1):
             if z > 0.05:
                 # The top end slat leaves a hand slot.
-                m.box(Vector((sx * (L + t / 2 - 0.002), 0, z + 0.022)), (t, D * 2 + 0.006, 0.028), "wood", 0.0025)
+                m.box(Vector((sx * (L + t / 2 - 0.002), 0, z + 0.022)), (t, D * 2 + 0.006, 0.028), "crate", 0.0025)
                 for sy in (-1, 1):
-                    m.box(Vector((sx * (L + t / 2 - 0.002), sy * (D - 0.045), z - 0.014)), (t, 0.096, 0.044), "wood", 0.0025)
+                    m.box(Vector((sx * (L + t / 2 - 0.002), sy * (D - 0.045), z - 0.014)), (t, 0.096, 0.044), "crate", 0.0025)
             else:
-                m.box(Vector((sx * (L + t / 2 - 0.002), 0, z)), (t, D * 2 + 0.006, 0.072), "wood", 0.0025)
+                m.box(Vector((sx * (L + t / 2 - 0.002), 0, z)), (t, D * 2 + 0.006, 0.072), "crate", 0.0025)
     for i in range(5):
         y = -D + 0.03 + i * (2 * D - 0.06) / 4
-        m.box(Vector((0, y, -Hh + t / 2)), (L * 2 - 0.004, 0.056, t), "wood", 0.0025)
+        m.box(Vector((0, y, -Hh + t / 2)), (L * 2 - 0.004, 0.056, t), "crate", 0.0025)
     return m.done()
 
 
