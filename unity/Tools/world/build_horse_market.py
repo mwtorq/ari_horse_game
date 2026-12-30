@@ -159,18 +159,36 @@ def trailer(m, x, y, yaw, paint="t_white"):
         B("t_pane", 1.2, v, 2.15, 0.9, 0.04, 0.4)
         B("t_iron", -1.0, v, 1.15, 3.0, 0.03, 0.08)                     # trim stripe
         B("t_red", -1.0, v, 1.3, 3.0, 0.03, 0.06)
+        # B1383: round tires with steel rims and hubs (they were eight-sided gray drums), an arched tandem fender
+        # over each pair, and bright trim down the body corners
+        AX = Matrix.Rotation(yaw, 4, 'Z') @ RXq(90)
+        sg = 1 if v > 0 else -1
         for u in (-0.55, 0.55):
-            px, py = P(u, v * 1.02)
-            m.cyl("g_black", (px, py, 0.36), 0.36, 0.24, sides=14,
-                  rot=Matrix.Rotation(yaw, 4, 'Z') @ RXq(90) @ Matrix.Translation((0, 0, -0.12)))
-        B("t_iron", 0.0, v * 1.08, 0.85, 1.9, 0.2, 0.06)                 # fender
+            px, py = P(u, v * 0.96)
+            m.cyl("g_black", (px, py, 0.37), 0.37, 0.24, sides=24, rot=AX @ Matrix.Translation((0, 0, -0.12)))
+            px, py = P(u, v * 0.96 + sg * 0.125)
+            m.cyl("t_galv", (px, py, 0.37), 0.22, 0.02, sides=18, rot=AX @ Matrix.Translation((0, 0, -0.01)))
+            px, py = P(u, v * 0.96 + sg * 0.145)
+            m.cyl("t_iron", (px, py, 0.37), 0.08, 0.04, sides=10, rot=AX @ Matrix.Translation((0, 0, -0.02)))
+        arch = [(-1.12, 0.52), (-0.98, 0.76), (-0.7, 0.86), (0.7, 0.86), (0.98, 0.76), (1.12, 0.52)]
+        for (u0, z0), (u1, z1) in zip(arch, arch[1:]):
+            ax_, ay_ = P(u0, v * 1.0 + sg * 0.1)
+            bx_, by_ = P(u1, v * 1.0 + sg * 0.1)
+            m.beam(paint, (ax_, ay_, z0), (bx_, by_, z1), 0.3, 0.05)
+        for u in (-2.28, 2.1):                                           # corner trim
+            B("t_galv", u, v * 1.012, 1.4, 0.07, 0.03, 1.8)
+        B("t_galv", 0.0, v * 1.012, 0.56, 4.6, 0.03, 0.06)               # bottom rail
     B("t_iron", 3.4, 0.0, 0.55, 1.4, 0.12, 0.1)                          # hitch tongue
     for v in (-0.4, 0.4):
         px, py = P(3.0, v)
         p2x, p2y = P(3.9, 0.0)
         m.beam("t_iron", (px, py, 0.55), (p2x, p2y, 0.55), 0.09)
     px, py = P(3.6, 0.3)
-    m.cyl("t_iron", (px, py, 0.0), 0.05, 0.6, sides=6)                   # jack stand
+    m.cyl("t_iron", (px, py, 0.02), 0.05, 0.75, sides=10)                # jack stand with a foot and a crank
+    m.cyl("t_iron", (px, py, 0.0), 0.12, 0.03, sides=12)
+    B("t_iron", 3.6, 0.38, 0.74, 0.03, 0.16, 0.03)
+    px, py = P(4.05, 0.0)
+    m.cyl("t_galv", (px, py, 0.5), 0.07, 0.12, sides=12)                 # coupler
     B("t_wood_old", -2.32, 0.0, 1.1, 0.06, 1.8, 1.3)                    # ramp, up
     B("g_black", -2.36, 0.0, 2.45, 0.05, 1.7, 0.5)                       # top doors
 
