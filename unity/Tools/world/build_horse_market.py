@@ -193,6 +193,66 @@ def trailer(m, x, y, yaw, paint="t_white"):
     B("g_black", -2.36, 0.0, 2.45, 0.05, 1.7, 0.5)                       # top doors
 
 
+def pickup(m, x, y, yaw, paint="t_red"):
+    """A parked ranch pickup (B1385): open bed with a tailgate, cab with glass all around, hood, grille, bumpers, round tires."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    def P(u, v):
+        return (x + u * c - v * s, y + u * s + v * c)
+    def B(mat, u, v, z, su, sv, sz):
+        px, py = P(u, v)
+        m.box(mat, (px, py, z), (su, sv, sz), rot=(0, 0, yaw))
+    AX = Matrix.Rotation(yaw, 4, 'Z') @ RXq(90)
+    ACROSS = AX @ Matrix.Translation((0, 0, -0.9))
+    B("t_iron", 0.0, 0.0, 0.5, 5.0, 1.5, 0.16)                           # frame
+    B(paint, -1.65, 0.0, 0.7, 2.1, 1.84, 0.1)                            # bed floor
+    for v in (-0.9, 0.9):
+        B(paint, -1.65, v, 0.98, 2.1, 0.08, 0.56)                        # bed sides
+        B("t_galv", -1.65, v, 1.275, 2.1, 0.1, 0.03)                     # bed rail caps
+    B(paint, -0.64, 0.0, 0.98, 0.08, 1.84, 0.56)                         # bed front
+    B(paint, -2.68, 0.0, 0.98, 0.06, 1.84, 0.56)                         # tailgate
+    B("t_iron", -2.715, 0.0, 1.08, 0.02, 0.3, 0.05)                      # tailgate handle
+    B("t_hay", -1.3, 0.2, 0.96, 1.1, 0.55, 0.42)                         # a bale and a feed sack in the bed
+    B("t_canvas", -2.1, -0.4, 0.86, 0.7, 0.42, 0.2)
+    B(paint, 0.2, 0.0, 0.92, 1.6, 1.88, 0.72)                            # cab, lower
+    B("t_pane", 0.15, 0.0, 1.5, 1.34, 1.72, 0.46)                        # glass
+    B(paint, 0.15, 0.0, 1.77, 1.5, 1.78, 0.08)                           # roof
+    for v in (-0.86, 0.86):
+        for u in (-0.55, 0.12, 0.85):                                    # pillars
+            B(paint, u, v, 1.5, 0.09, 0.07, 0.48)
+        B("t_iron", -0.2, v * 1.1, 1.05, 0.02, 0.01, 0.6)                # door seams and handle
+        B("t_iron", 0.9, v * 1.1, 1.05, 0.02, 0.01, 0.6)
+        B("t_galv", -0.05, v * 1.105, 1.14, 0.14, 0.02, 0.03)
+        B("g_black", 0.95, v * 1.2, 1.36, 0.06, 0.2, 0.14)               # mirror
+    for v in (-0.86, 0.86):
+        for u in (-0.55, 0.85):
+            B(paint, u, 0.0, 1.5, 0.07, 1.72, 0.48) if v > 0 else None   # front and back frames
+    B(paint, 1.75, 0.0, 0.88, 1.5, 1.84, 0.56)                           # hood
+    px, py = P(2.5, 0.0)
+    m.cyl(paint, (px, py, 1.06), 0.1, 1.8, sides=10, rot=ACROSS)         # rounded hood nose
+    B("t_iron", 2.51, 0.0, 0.84, 0.03, 1.2, 0.36)                        # grille
+    for k in range(5):
+        B("t_galv", 2.53, 0.0, 0.7 + k * 0.07, 0.02, 1.16, 0.02)
+    for v in (-0.74, 0.74):
+        B("lamp_bulb", 2.52, v, 0.92, 0.03, 0.26, 0.16)                  # headlights
+        B("t_red", -2.72, v * 1.08, 0.95, 0.03, 0.14, 0.3)               # tail lights
+    for u in (2.62, -2.8):
+        B("t_galv", u, 0.0, 0.56, 0.12, 1.9, 0.14)                       # bumpers
+    for v in (-0.84, 0.84):
+        sg = 1 if v > 0 else -1
+        for u in (-1.7, 1.7):
+            px, py = P(u, v)
+            m.cyl("g_black", (px, py, 0.39), 0.39, 0.26, sides=24, rot=AX @ Matrix.Translation((0, 0, -0.13)))
+            px, py = P(u, v + sg * 0.135)
+            m.cyl("t_galv", (px, py, 0.39), 0.23, 0.02, sides=18, rot=AX @ Matrix.Translation((0, 0, -0.01)))
+            px, py = P(u, v + sg * 0.155)
+            m.cyl("t_iron", (px, py, 0.39), 0.08, 0.04, sides=10, rot=AX @ Matrix.Translation((0, 0, -0.02)))
+            arch = [(-0.56, 0.5), (-0.44, 0.8), (-0.2, 0.9), (0.2, 0.9), (0.44, 0.8), (0.56, 0.5)]
+            for (u0, z0), (u1, z1) in zip(arch, arch[1:]):
+                ax_, ay_ = P(u + u0, v + sg * 0.12)
+                bx_, by_ = P(u + u1, v + sg * 0.12)
+                m.beam(paint, (ax_, ay_, z0), (bx_, by_, z1), 0.14, 0.05)
+
+
 def bales(m, x0, y0, nx, ny, nz, z0=0.0, bw=1.1, bd=0.55, bh=0.42, turn=False):
     """A stack of small square bales, alternate layers turned."""
     # bales you cannot see (inside the stack) are one filler block, to keep the triangle count down
@@ -1298,10 +1358,12 @@ def horse_market(m):
     farrier_shed(m)
     details(m)
     drive_traders(m)
-    for (tx, ty, yaw, paint) in ((-52.0, -56.0, 0.0, "t_white"), (-52.0, -48.0, 0.0, "t_siding_gray"),
-                                 (-40.0, -58.0, 0.0, "t_white"), (44.0, -58.0, math.pi, "t_siding_cream"),
+    for (tx, ty, yaw, paint) in ((-52.0, -56.0, 0.0, "t_white"), (-52.0, -48.0, 0.0, "t_galv"),
+                                 (-40.0, -58.0, 0.0, "t_white"), (44.0, -58.0, math.pi, "t_green"),
                                  (44.0, -50.0, math.pi, "t_white"), (52.0, 18.0, math.pi / 2, "t_white")):
         trailer(m, tx, ty, yaw, paint)
+    for (tx, ty, yaw, paint) in ((-41.0, -50.5, 0.0, "t_red"), (44.5, -42.0, math.pi, "t_blue")):
+        pickup(m, tx, ty, yaw, paint)                                    # B1385: the trucks that pull them
     LAMPS["LM_HorseMarket:floor"] = 0.0
 
     def empties():
