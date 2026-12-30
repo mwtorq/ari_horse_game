@@ -1505,6 +1505,8 @@ Use those only for testing a branch.
   - When your horse, a wall or another pet is in their spot, they settle at the nearest free one, or sit where they are (B1863).
   - They stay with you, on every trip and after a break from the game, until you send them home yourself.
   - Send home on the riding button asks for a second tap, so a stray tap can't send them away.
+  - That button sits under Get off, and the other riding buttons stand one row higher while it shows, so the bottom right stays one column (B1965).
+  - Every other button that stood in a second column beside it stands on top of the one column now: Graze while riding, the dressage practice movements, and Jump, Send to stall, To pasture and Sit on foot; only on a screen too short for the column do they keep their place beside it (B1965).
 
 - Pets walk around shop furniture and around a horse's legs, never through them (B1909, B1911).
 
