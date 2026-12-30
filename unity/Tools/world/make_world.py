@@ -2755,7 +2755,8 @@ print("city parked cars", n_cars)
 for k_, ix_ in enumerate((Ct[0] - 2.5 * CELL, Ct[0] - 1.5 * CELL, Ct[0] - 0.5 * CELL)):
     corners_ = [(7.6, -7.6, 0.0), (-7.6, 7.6, 180.0)] + ([(7.6, 7.6, -90.0), (-7.6, -7.6, 90.0)] if k_ == 1 else [])
     for ox_, oz_, r_ in corners_:
-        put("TrafficLight", ix_ + ox_, zs_ + oz_, r=r_, col=1, y=my_)
+        # col 2: the pole and arm as they are. As one box (col 1) the mast arm's 4.6 m reach became an unseen wall across the lane (B1962).
+        put("TrafficLight", ix_ + ox_, zs_ + oz_, r=r_, col=2, y=my_)
     sx_, sz_ = ix_ + 8.0, zs_ + 9.4
     put("StreetSign", sx_, sz_, r=0.0, col=1, y=my_, cell=cell("@Main St"))
     put("StreetBlade", sx_, sz_, r=90.0, col=0, y=my_, cell=cell(("@2nd Ave", "@3rd Ave", "@4th Ave")[k_]))
@@ -4005,3 +4006,5 @@ if PREVIEW:
 # Places added since, on the finished data, so nothing above moves (B1919-B1921): two more farms, two more shops in Wild Oaks.
 import subprocess
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "late_places.py"), OUT], check=True)
+# The outer half of the streets on the city's edge (B1957): added to the finished data the same way.
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "city_rim.py"), OUT], check=True)

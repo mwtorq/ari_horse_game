@@ -778,6 +778,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - In the new style, steep banks such as the Red Bluffs show their rock and sand at its true size instead of stretched into smooth streaks down the slope.
 - The tundra's snow is drawn in white drifts with blue hollows all year.
 - Streets in town and the city are a drawn mid gray.
+  - Every street on the city's edge is full width: the outer lane runs on around each step of the edge and through every crossing, with a flush concrete band along its outside, so no lane stops in bare ground (B1957).
+  - You can walk and ride straight under the traffic lights' mast arms; only the pole itself is solid (B1962).
 - Painted house walls are one even color, even the deep red ones.
 - After dark, windows and lamps glow a warm yellow in the new style.
 - On devices that draw without HDR, such as 3 GB iPads, the new style rolls its brightest colors off softly instead of cutting them to white.

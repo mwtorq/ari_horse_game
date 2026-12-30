@@ -3111,8 +3111,25 @@ def city_edge(name, open_sides=(), canal=False, canal_ends=()):
     return m.finish()
 
 
+def city_road_rim(name, corner=False):
+    """The outer half of a street on the city's edge (B1957, user: "Road lane ends in dirt"): each cell brings only its own
+    half of the streets round it, so past the last block a lane ran out into bare ground. CityRoadSide is the 7 m lane along
+    one side of an empty cell (Blender -y, Unity +z), between the crossings; CityRoadCorner is its quarter of a crossing
+    (Blender -x, -y), plain asphalt. The lane's outer edge is a flush concrete band, not a raised curb: country roads drive in across it."""
+    m = Mesh(name)
+    if corner:
+        m.box("c_asphalt", (-33.5, -33.5, -0.2), (7.0, 7.0, 0.5))
+    else:
+        m.box("c_asphalt", (0, -33.5, -0.2), (60.0, 7.0, 0.5))
+        m.box("c_concrete", (0, -29.8, -0.2), (60.0, 0.4, 0.5))
+        for k in range(-4, 5):                                             # the dashed center line, as city_block lays it
+            m.box("t_white", (k * 7.4, -36.95, 0.055), (3.0, 0.1, 0.01))
+    return m.finish()
+
+
 # Unity local x is Blender -x and z is -y, so a corner's streets are at +x and +z there; make_world.py turns it for each corner.
-CITY_EDGES = {"CityLawnBlock": lambda: city_edge("CityLawnBlock"),
+CITY_EDGES = {"CityRoadSide": lambda: city_road_rim("CityRoadSide"), "CityRoadCorner": lambda: city_road_rim("CityRoadCorner", corner=True),
+              "CityLawnBlock": lambda: city_edge("CityLawnBlock"),
               "CityLawnCorner": lambda: city_edge("CityLawnCorner", open_sides=("x", "y")),
               "CityCanalBlock": lambda: city_edge("CityCanalBlock", canal=True),
               "CityCanalEnd": lambda: city_edge("CityCanalEnd", canal=True, canal_ends=("x",))}      # the full street is at Unity -x
