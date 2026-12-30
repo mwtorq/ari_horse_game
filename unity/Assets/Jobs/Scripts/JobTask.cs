@@ -308,7 +308,7 @@ namespace Jobs
                 var go = new GameObject("JobLeadRope");
                 rope = go.AddComponent<LineRenderer>();
                 rope.positionCount = 7;
-                rope.startWidth = rope.endWidth = 0.014f;
+                rope.startWidth = rope.endWidth = 0.024f;      // a lead rope is finger thick; 0.014 hardly showed
                 rope.sharedMaterial = Plain("rope", new Color(0.62f, 0.52f, 0.36f), 0f);
                 rope.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 rope.numCapVertices = 2;
