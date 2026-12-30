@@ -1,2 +1,0 @@
-## backlog: Open
-| B1938 | Juan answers when you talk to him although he is not there and his shop is closed | built, awaiting your check | User → coordinator | 2026-12-29 | User (8:52 PM CST, with a picture): "Talk to Juan and get a response when he isn’t there and shop is closed l". A shopkeeper who is away must not offer Talk or answer. Built: Talk shows only for a person who is there (not away by their hours, and drawn); an open conversation closes when they leave; a show's host who is away can't be talked to either. | B1877 |

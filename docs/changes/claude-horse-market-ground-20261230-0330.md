@@ -1,3 +1,0 @@
-## backlog: Open
-| B1388 | The stands of the City Horse Market's sale hall are empty; nobody watches the sale (part of B1080) | built, awaiting your check | Thread "Make the City Horse Market much bigger" | 2026-12-30 | 47 seated townsfolk in the stands, the same kind as the cinema audience, shown while the market is open (8 AM to 8 PM) and you are near, half as many on 3 GB devices; their seats can't be taken | B1387 |
-| B1389 | The open ground by the City Horse Market's farrier's shed and arena corner is bare dirt (part of B1080) | built, awaiting your check | Thread "Make the City Horse Market much bigger" | 2026-12-30 | Two hay wagons on spoked wheels loaded with bales, a muck heap with a fork, and loose bales | B1388 |
