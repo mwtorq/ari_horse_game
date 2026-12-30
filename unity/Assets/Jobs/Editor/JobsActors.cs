@@ -669,6 +669,7 @@ namespace Jobs.EditorTools
                     eye.y = JobHorses.Ground(smallMid) + 0.65f;
                     cam.transform.position = eye;
                     cam.transform.LookAt(smallMid);
+                    Debug.Log($"[Jobs] tools still, small tools: {smalls} models, eye {eye}, at {smallMid}");
                     render(cam, Path.Combine(dir, "jobs-actors-tools-small.png"));
                 }
             }
