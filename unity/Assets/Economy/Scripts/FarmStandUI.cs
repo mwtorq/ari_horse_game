@@ -88,7 +88,7 @@ namespace Economy
         }
 
         static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-        static Rect ButtonRect() => new Rect(H * 0.5f, GameScreen.height * 0.42f, H * 3.0f, H);
+        static Rect ButtonRect() => Ranch.RanchHud.Side(new Rect(H * 0.5f, GameScreen.height * 0.42f, H * 3.0f, H));
 
         static Rect PanelRect()
         {

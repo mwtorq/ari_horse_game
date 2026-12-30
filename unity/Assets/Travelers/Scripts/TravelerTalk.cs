@@ -380,7 +380,7 @@ namespace Travelers
             float top = GameScreen.height * 0.42f + h * 1.25f;
             float bottom = GameScreen.height - RanchHud.BottomInset - GameScreen.height * 0.22f;
             top = Mathf.Max(RanchHud.TopInset + h * 1.4f, Mathf.Min(top, bottom - rowsLast * h * 1.15f));
-            return new Rect(GameScreen.safeArea.x + h * 0.5f, top + row * h * 1.15f, h * widthInH, h);
+            return RanchHud.SideSlot(1 + row);          // on top of the right-hand column, under the Talk button's own place (B1967)
         }
 
         bool Press(Rect r, string text)

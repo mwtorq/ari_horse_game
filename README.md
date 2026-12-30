@@ -1507,6 +1507,7 @@ Use those only for testing a branch.
   - Send home on the riding button asks for a second tap, so a stray tap can't send them away.
   - That button sits under Get off, and the other riding buttons stand one row higher while it shows, so the bottom right stays one column (B1965).
   - Every other button that stood in a second column beside it stands on top of the one column now: Graze while riding, the dressage practice movements, and Jump, Send to stall, To pasture and Sit on foot; only on a screen too short for the column do they keep their place beside it (B1965).
+  - The button for the spot you stand at (Farm stand, Shop, Talk, Start show, Repair, the garden's, the trailer's, the pets' and every other like them) no longer sits large at the left edge: it stands on top of that same column at the bottom right, smaller than it was and still a little bigger than the riding buttons, and several of them stack in their old order (B1967).
 
 - Pets walk around shop furniture and around a horse's legs, never through them (B1909, B1911).
 

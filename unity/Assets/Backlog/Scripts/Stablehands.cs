@@ -320,7 +320,7 @@ namespace Backlog
         static Rect ButtonRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, GameScreen.height * 0.42f + h * 2.5f, h * 3.6f, h);
+            return Ranch.RanchHud.Side(new Rect(h * 0.5f, GameScreen.height * 0.42f + h * 2.5f, h * 3.6f, h));
         }
 
         bool Over(Vector2 gui) => asked != null || near != null && (near.hired ? Ranch.RanchHud.MenuOpen && Ranch.RanchHud.MenuSlot(MenuRow).Contains(gui) : ButtonRect().Contains(gui));

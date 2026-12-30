@@ -92,7 +92,7 @@ namespace Market
             // Left edge, under the homestead's "Stay the night" button (World.WorldInn).
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f);
             float w = Mathf.Min(h * 5.2f, GameScreen.width * 0.6f);
-            return new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.2f, w, h);
+            return Ranch.RanchHud.Side(new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.2f, w, h));
         }
 
         void OnGUI()

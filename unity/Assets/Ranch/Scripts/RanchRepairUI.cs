@@ -68,7 +68,7 @@ namespace Ranch
         static Rect ButtonRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 4.2f, h);
+            return Ranch.RanchHud.Side(new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 4.2f, h));
         }
 
         /// <summary>True when a touch at this GUI point is on the repair button, so it does not move the player.</summary>

@@ -604,7 +604,7 @@ namespace Pets
         static Rect Slot(int i)
         {
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f), gap = h * 0.16f;
-            return new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.40f + i * (h + gap), Mathf.Min(h * 3.7f, GameScreen.width * 0.44f), h);
+            return RanchHud.SideSlot(i);           // on top of the right-hand column (B1967)
         }
 
         int Count => playing ? 1 : step == Step.Play || step == Step.Choose ? 4 : 2;

@@ -185,7 +185,7 @@ namespace Ranch
         static Rect StartRect()
         {
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 3.8f, h);
+            return Ranch.RanchHud.Side(new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 3.8f, h));
         }
 
         bool Offering => near && !running && course != null;

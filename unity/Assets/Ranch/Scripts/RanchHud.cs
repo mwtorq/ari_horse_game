@@ -716,9 +716,51 @@ namespace Ranch
         // column itself took in the last frame, and which of the buttons from beside it were drawn. Those stack above it
         // in their old order with no holes. On a screen too short for that (a phone held sideways with many buttons)
         // they keep their old place beside the column.
-        const int Beside = 8;
-        static readonly bool[] besideSeen = new bool[Beside], besideWas = new bool[Beside];
-        static readonly Rect[] besideAt = new Rect[Beside];
+        const int Beside = 8, Places = 48;          // 0-7: the buttons from beside the column; 8-47: the place buttons (Side)
+        static readonly bool[] besideSeen = new bool[Places], besideWas = new bool[Places];
+        static readonly Rect[] besideAt = new Rect[Places];
+        static int besideCount, sideCount;
+
+        /// <summary>The place of a button for the spot you stand at (Farm stand, Shop, Start show, Repair, the garden's and
+        /// the trailer's buttons and every other like them). They were large buttons at the left edge, about half way down
+        /// (user, Dec 30, 2026: "All of the bigger buttons that show up on the left side - figure out a layout to display
+        /// them a bit smaller and on the right hand side of screen", "Smaller but still bigger than other right hand side
+        /// buttons", B1967). Now they stack on top of the one column at the bottom right, their right edges in line with it,
+        /// a little taller and wider than the riding buttons. `left` is the place the button had at the left edge: its row
+        /// and its place in a row there give its order here, top to bottom as before, with no holes.</summary>
+        public static Rect Side(Rect left)
+        {
+            float h = Mathf.Max(1f, left.height);
+            int row = Mathf.RoundToInt((left.y - GameScreen.height * 0.43f) / (h * 1.25f));
+            int col = Mathf.RoundToInt((left.x - GameScreen.safeArea.x - h * 0.45f) / Mathf.Max(1f, left.width * 1.07f));
+            return SideSlot(row, col);
+        }
+
+        /// <summary>The same by row (0 the top one, counting down) and place in the row (0 the first).</summary>
+        public static Rect SideSlot(int row, int col = 0)
+        {
+            int key = Beside + (7 - Mathf.Clamp(row, -2, 7)) * 4 + (3 - Mathf.Clamp(col, 0, 3));
+            ActionFrame();
+            int k = 0;
+            for (int i = Beside; i < key; i++) if (besideWas[i]) k++;
+            Rect one = ActionPlace(0, 0);
+            float h = SideHeight, w = h * 2.9f, gap = one.height * 0.25f;
+            Rect r;
+            if (besideFits)
+            {
+                // Above the column's own buttons and the ones from beside it.
+                int under = besideBase + besideCount;
+                float bottom = under > 0 ? ActionPlace(under - 1, 0).y - gap : one.yMax;
+                r = new Rect(one.xMax - w + 0.03125f, bottom - (k + 1) * h - k * gap, w, h);
+            }
+            else          // a screen too short for all of it: a column of their own, left of the others
+                r = new Rect(one.x - (one.width + gap) - gap - w, one.yMax - (k + 1) * h - k * gap, w, h);
+            besideAt[key] = r;
+            return r;
+        }
+
+        /// <summary>The height of a place button: between the riding buttons (0.075) and what it was (0.1 to 0.12).</summary>
+        public static float SideHeight => Mathf.Max(46f, ButtonBase * 0.092f);
         static int columnSeen = -1, besideBase, actionFrame = -1;
         static bool besideFits = true;
 
@@ -733,12 +775,19 @@ namespace Ranch
         /// game; the CI stills, which have no frames, call it between their passes (NextMenuRows).</summary>
         public static void ActionNext()
         {
-            int count = 0;
-            for (int i = 0; i < Beside; i++) { besideWas[i] = besideSeen[i]; besideSeen[i] = false; besideAt[i] = default; if (besideWas[i]) count++; }
+            besideCount = sideCount = 0;
+            for (int i = 0; i < Places; i++)
+            {
+                besideWas[i] = besideSeen[i]; besideSeen[i] = false; besideAt[i] = default;
+                if (besideWas[i]) { if (i < Beside) besideCount++; else sideCount++; }
+            }
             besideBase = columnSeen + 1;
             columnSeen = -1;
-            float top = ColumnTop;
-            besideFits = count == 0 || ActionPlace(besideBase + count - 1, 0).y >= top;
+            int under = besideBase + besideCount;
+            float gap = ActionPlace(0, 0).height * 0.25f;
+            float highest = under > 0 ? ActionPlace(under - 1, 0).y : ActionPlace(0, 0).yMax + gap;
+            highest -= sideCount * (SideHeight + gap);
+            besideFits = besideCount + sideCount == 0 || highest >= ColumnTop;
         }
 
         // The highest the column may reach: under the coins and the clock on an upright screen, under the top row sideways.
@@ -750,11 +799,12 @@ namespace Ranch
         // A button drawn in the column, or one from beside it at the place it was given.
         static void SeeAction(Rect r)
         {
-            for (int i = 0; i < Beside; i++)
+            for (int i = 0; i < Places; i++)
                 if (besideAt[i].width > 0f && besideAt[i] == r) { besideSeen[i] = true; return; }
             Rect one = ActionPlace(0, 0);
-            float mid = r.x + r.width * 0.5f;
-            if (r.width > one.width * 1.05f || mid < one.x || mid > one.xMax || r.y < ColumnTop) return;      // not the top row's buttons
+            // A button of the column ends at its right edge, however wide it is (the evening buttons, Stay the night and Camp
+            // here, grow to the left). The top row's buttons are not of it.
+            if (Mathf.Abs(r.xMax - one.xMax) > 2f || r.y < ColumnTop) return;
             float pitch = one.height * 1.25f;
             int row = Mathf.RoundToInt((one.y - r.y) / pitch);
             if (row < 0 || row > 24 || Mathf.Abs(one.y - row * pitch - r.y) > one.height * 0.3f) return;
