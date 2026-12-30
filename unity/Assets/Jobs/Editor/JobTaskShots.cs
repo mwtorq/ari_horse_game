@@ -201,6 +201,7 @@ namespace Jobs.EditorTools
                                 Vector3 other = mid - right * 3.1f - fwd * 0.6f + Vector3.up * 0.6f;
                                 bool blockedA = Physics.Linecast(eye, mid), blockedB = Physics.Linecast(other, mid);
                                 if (blockedA && !blockedB) eye = other;
+                                else if (blockedA && blockedB) eye = mid - fwd * 2.3f + right * 0.8f + Vector3.up * 1.1f;     // boxed in on both sides: from behind you
                                 lampGo.transform.position = mid + (eye - mid).normalized * 1.6f + Vector3.up * 2.2f;
                                 cam.fieldOfView = 50f;
                                 cam.transform.position = eye;
