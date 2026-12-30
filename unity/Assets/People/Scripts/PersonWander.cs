@@ -37,6 +37,7 @@ namespace People
         Vector3 home, target;
         float wait, yawHome, faceYaw, nextShift; bool turning;
         bool walking, hasTalking;
+        bool turnFirst;   // turn on the spot to face the target before the next step
         float moveSpeed;
         bool engaged, greetTalking;
         float greetUntil, nextGreet, lookWeight, lift;
@@ -266,7 +267,8 @@ namespace People
             // People walk in gentle curves: with the target ahead (within about 75 degrees) they keep walking and
             // bend the path; only a target behind them, or one close by, makes them stop and turn first (B574).
             bool far = dist > 1.6f;
-            bool go = facing > (far ? 0.25f : 0.7f);
+            bool go = facing > (turnFirst ? 0.95f : far ? 0.25f : 0.7f);
+            if (go) turnFirst = false;
             float turnRate = moveSpeed > 0.2f ? 80f : 95f;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnRate * Time.deltaTime);
             float speed = go ? walkSpeed : 0f;
@@ -279,6 +281,16 @@ namespace People
             var next = transform.position + transform.forward * step;
             if (step > 0f && Blocked(transform.position, transform.forward, 0.5f))
             {
+                // In a tight place (the barn aisle) the curve toward the target can point at a wall or a horse while
+                // the straight way is clear. Then turn on the spot and walk straight, instead of stopping, picking
+                // again and starting over and over, which left the legs half way between standing and walking (B1971).
+                if (!turnFirst && facing < 0.95f && !Blocked(transform.position, dir, Mathf.Min(dist, 0.5f)))
+                {
+                    turnFirst = true; moveSpeed = 0f;
+                    SetSpeed(0f);
+                    return;
+                }
+                turnFirst = false;
                 walking = false; moveSpeed = 0f;
                 wait = Random.Range(1f, 3f);
                 SetSpeed(0f);
