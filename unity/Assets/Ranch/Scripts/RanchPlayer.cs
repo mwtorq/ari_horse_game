@@ -267,7 +267,9 @@ namespace Ranch
             float tight = Mathf.Max(RanchHouse.CameraInside ? 1f : 0f,
                                     CameraView.ViewComfort.Closeness(transform.position + Vector3.up * eyeHeight, transform));
             float wantRadius = Mathf.Lerp(0.3f, 0.2f, tight);
-            if (Mathf.Abs(body.radius - wantRadius) > 0.01f) body.radius = wantRadius;
+            // The body widens again only where there is room for it: widened while it leaned on a wall, a window or a chest, it
+            // stood partly inside them, and a body that starts inside something is not stopped by it (B1937).
+            if (Mathf.Abs(body.radius - wantRadius) > 0.01f && (wantRadius < body.radius || RoomFor(wantRadius))) body.radius = wantRadius;
             turnRate = turn * Mathf.Abs(turn) * Mathf.Lerp(turnDegreesPerSecond, 90f, tight);
             yaw += turnRate * dt;
             if (push > 0.05f) FaceTheView(dt);
@@ -898,6 +900,16 @@ namespace Ranch
             return false;
         }
 
+        /// <summary>True when a body this thick fits where you stand, from the knees up: nothing but the ground and yourself in it.</summary>
+        bool RoomFor(float radius)
+        {
+            Vector3 feet = transform.position;
+            int n = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * (radius + 0.4f), feet + Vector3.up * (StandHeight - radius), radius + 0.02f, perchNear, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (!perchNear[i].transform.IsChildOf(transform) && !(perchNear[i] is TerrainCollider)) return false;
+            return true;
+        }
+
         void KeepOffPerches()
         {
             if (Time.time < perchAt || body == null || !body.enabled || !body.isGrounded) return;
@@ -924,6 +936,8 @@ namespace Ranch
                     if (!Physics.Raycast(at + Vector3.up * 0.6f, Vector3.down, out RaycastHit g, 3f, ~0, QueryTriggerInteraction.Ignore) || g.point.y > top - 0.15f) continue;
                     Vector3 stand = g.point + Vector3.up * 0.05f;
                     if (Physics.CheckCapsule(stand + Vector3.up * (body.radius + 0.05f), stand + Vector3.up * (body.height - body.radius), body.radius * 0.9f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    // Never down on the far side of a wall or a window (B1937).
+                    if (Physics.Linecast(transform.position + Vector3.up * 1.1f, stand + Vector3.up * 1.1f, ~0, QueryTriggerInteraction.Ignore)) continue;
                     body.enabled = false;
                     transform.position = stand;
                     body.enabled = true;

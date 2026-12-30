@@ -1544,6 +1544,7 @@ Use those only for testing a branch.
   - Every shop screen shows **picture cards**: a picture of each thing with its name and price (tap it to read what it does), with Buy, Gems and Sell tabs.
   - Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   - A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
+  - A shop's walls and windows hold at any hour: the doorway is the only way in or out, a step through a wall is taken back, and each build leans a body of your size on every shop wall, window and porch chest and fails if it gets in.
   - After hours a shop's doors are shut, the OPEN sign by the door says CLOSED, and there is no Shop button.
   - While a shop is open, its Shop button shows on the step at its door and everywhere inside, all the way to the counter, and never out in the street (B1830, B1833).
   - The riding boots set out by the shop doors have shafts, heels and soles, and the fishing hats are whole straw-colored hats (B1832).
