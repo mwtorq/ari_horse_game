@@ -248,7 +248,7 @@ namespace Economy.EditorTools
             var rot = Quaternion.Euler(0f, StandYaw, 0f);
             // Sit it on the lowest of its four corners and the sign, so no leg floats.
             float y = float.MaxValue;
-            foreach (var c in new[] { new Vector3(-1.2f, 0, -0.5f), new Vector3(1.2f, 0, -0.5f), new Vector3(-1.2f, 0, 0.5f), new Vector3(1.2f, 0, 0.5f), new Vector3(-1.75f, 0, 1.25f) })
+            foreach (var c in new[] { new Vector3(-1.2f, 0, -0.5f), new Vector3(1.2f, 0, -0.5f), new Vector3(-1.2f, 0, 0.5f), new Vector3(1.2f, 0, 0.5f), new Vector3(1.75f, 0, 1.25f) })
             {
                 Vector3 w = StandAt + rot * c;
                 y = Mathf.Min(y, Ground(w.x, w.z));
@@ -293,7 +293,7 @@ namespace Economy.EditorTools
             box.center = new Vector3(0f, 0.45f, 0f);
             box.size = new Vector3(2.45f, 0.9f, 1.0f);
             var sign = go.AddComponent<BoxCollider>();
-            sign.center = new Vector3(-1.75f, 0.7f, 1.25f);
+            sign.center = new Vector3(1.75f, 0.7f, 1.25f);   // the model is mirrored left to right on import (B1969)
             sign.size = new Vector3(0.9f, 1.4f, 0.5f);
             ClearDetail(go.transform, 1.9f, 1.8f);
             Debug.Log($"[Economy] farm stand at {go.transform.position}");

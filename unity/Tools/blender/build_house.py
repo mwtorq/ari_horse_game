@@ -725,7 +725,7 @@ house.span("ip_rug", (-4.25, -0.15, FL), (-1.75, 2.35, FL + 0.012))             
 house.span("ip_rug", (2.3, -1.7, UF), (3.4, 1.7, UF + 0.012))                                   # bedroom, beside the bed
 house.span("ip_rug", (-4.3, -2.9, UF), (-2.0, -0.6, UF + 0.012))                                 # Nina's room
 house.span("ip_runner", (-0.95, -3.2, UF), (-0.1, 2.9, UF + 0.012))                              # upstairs hall
-house.span("ip_rug", (2.0, -2.2, FL), (4.3, -0.2, FL + 0.012))                                   # under the table
+house.span("ip_rug", (1.7, -2.2, FL), (4.0, -0.2, FL + 0.012))                                   # under the table
 
 
 # ------------------------------------------------------------------ wear: lived in, just old
@@ -915,12 +915,12 @@ props = [
     # hall
     P("vintage_grandfather_clock_01", -0.62, iy - 0.24, FL, 0),
     # kitchen
-    P("dining_table", 3.15, -1.2, FL, 0),
-    P("painted_wooden_chair_01", 2.6, -2.05, FL, 180),
-    P("painted_wooden_chair_01", 3.7, -2.05, FL, 180),
-    P("painted_wooden_chair_01", 2.6, -0.35, FL, 0),
-    P("painted_wooden_chair_01", 3.7, -0.35, FL, 0),
-    P("lantern_chandelier_01", 3.15, -1.2, GC - 0.88, 0, False),
+    P("dining_table", 2.85, -1.2, FL, 0),   # 1.09 m clear of the kitchen door wall (B1970)
+    P("painted_wooden_chair_01", 2.3, -2.05, FL, 180),
+    P("painted_wooden_chair_01", 3.4, -2.05, FL, 180),
+    P("painted_wooden_chair_01", 2.3, -0.35, FL, 0),
+    P("painted_wooden_chair_01", 3.4, -0.35, FL, 0),
+    P("lantern_chandelier_01", 2.85, -1.2, GC - 0.88, 0, False),
     P("painted_wooden_cabinet", HX + e + 0.32, 1.55, FL, 90),
     P("electric_stove", 4.68, iy - 0.34, FL, 0),
     P("pot_enamel_01", 4.62, iy - 0.42, FL + 0.859, 15, False),
@@ -960,7 +960,7 @@ def L(x, y, z, intensity, rng, warm=True, down=True):
 lamps = [
     L(-0.45, -1.75, GC - 0.12, 3.0, 6.0),                 # hall
     L(-3.0, 0.4, GC - 0.2, 2.6, 6.0),                     # living room
-    L(3.15, -1.2, GC - 0.6, 3.0, 6.0, down=False),        # kitchen, in the chandelier
+    L(2.85, -1.2, GC - 0.6, 3.0, 6.0, down=False),        # kitchen, in the chandelier
     L(3.0, 2.7, GC - 0.2, 1.8, 4.0, False),               # over the sink
     L(-7.0, WY, 3.08 - 0.2, 2.6, 5.5),                    # mudroom
     L(-0.5, 0.5, UC - 0.2, 2.0, 5.0),                     # upstairs hall
