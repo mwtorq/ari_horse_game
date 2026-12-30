@@ -216,7 +216,7 @@ def hay_wagon(m, x, y, yaw):
         for v in (-0.97, 0.97):
             px, py = P(u, v)
             R = 0.5
-            for k in range(24):                                          # the rim (B1390: 24 pieces, it read as a 12-sided wheel)
+            for k in range(24):                                          # the rim (B1942: 24 pieces, it read as a 12-sided wheel)
                 a0, a1 = 2 * math.pi * k / 24, 2 * math.pi * (k + 1) / 24
                 p0 = P(u + R * math.cos(a0), v)
                 p1 = P(u + R * math.cos(a1), v)
@@ -442,7 +442,7 @@ def sale_hall(m):
     # B1387: the backs of the two front stands were blank dark blocks facing the doors; now framed boarding with
     # posts, rails and a cap, a painted board on each, and a guard rail along the top row
     yb_ = rcy - 13.0
-    for sx, word in ((-1, "SEATING"), (1, "SALE RING")):
+    for sx in (-1, 1):
         xa_, xb_ = (rcx - 6.5, rcx - 1.5) if sx < 0 else (rcx + 1.5, rcx + 6.5)
         xm_ = (xa_ + xb_) / 2
         for i in range(5):
@@ -450,13 +450,20 @@ def sale_hall(m):
         for z_ in (0.12, 1.35, 2.64):
             m.box("t_wood", (xm_, yb_ - 0.04, z_), (5.0, 0.08, 0.2 if z_ < 1 else 0.12))    # kick board, rail, head
         m.box("t_wood", (xm_, yb_ - 0.02, 2.76), (5.2, 0.24, 0.06))                         # cap
-        m.box("g_gold", (xm_, yb_ - 0.12, 2.0), (3.32, 0.04, 0.74))                         # painted board, proud of the posts
-        m.box("t_green", (xm_, yb_ - 0.135, 2.0), (3.2, 0.04, 0.62))
-        text(m, word, xm_, yb_ - 0.2, 1.84, 0.34, "g_gold", depth=0.02)                     # text() centers on x
         for i in range(6):                                                                   # guard rail behind the top row
             m.cyl("t_iron", (xa_ + 0.05 + i * 0.98, yb_ + 0.06, 2.7), 0.025, 0.95, sides=8)
         for z_ in (3.2, 3.65):
             m.box("t_iron", (xm_, yb_ + 0.06, z_), (5.0, 0.05, 0.05))
+    # B1941 (user, Dec 29, 2026: "Signs mispositioned"): the boards on the stand backs pointed at nothing. One sign
+    # hangs over the aisle between the stands instead, where you walk through to the ring: a beam on two posts,
+    # iron hangers, a green board with a gold edge, lettered on the door side
+    for sx in (-1, 1):
+        m.box("t_wood", (rcx + sx * 1.42, yb_ - 0.05, 2.76 + 0.55), (0.14, 0.14, 1.1))      # posts up from the stand corners
+        m.box("t_iron", (rcx + sx * 0.95, yb_ - 0.05, 3.62), (0.03, 0.03, 0.18))            # hangers
+    m.box("t_wood", (rcx, yb_ - 0.05, 3.78), (3.2, 0.16, 0.16))                             # beam
+    m.box("g_gold", (rcx, yb_ - 0.05, 3.22), (2.5, 0.05, 0.66))
+    m.box("t_green", (rcx, yb_ - 0.065, 3.22), (2.4, 0.05, 0.56))
+    text(m, "SALE RING", rcx, yb_ - 0.13, 3.22, 0.32, "g_gold", depth=0.02)                # text() centers on x and z
     for sx in (-1, 1):
         m.box("t_iron", (rcx + sx * 1.45, rcy - 13.0 + 3 * 0.85, 1.0 + 1.35), (0.05, 6 * 0.85, 0.05))   # aisle hand rails
     for sx in (-1, 1):                                                 # hand rails at the stand ends

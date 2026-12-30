@@ -17,7 +17,7 @@ namespace World
         public GameObject[] groups = new GameObject[0];
         /// <summary>Every head; it turns about its own origin, the bottom of the neck.</summary>
         public Transform[] heads = new Transform[0];
-        /// <summary>For people who do not face the hall's -z (the sale hall's side stands, B1390): each head's turn about
+        /// <summary>For people who do not face the hall's -z (the sale hall's side stands, B1942): each head's turn about
         /// the up axis from that way, in degrees, so a nod stays a nod. Empty in the cinema, where everyone faces the screen.</summary>
         public float[] facing = new float[0];
 
