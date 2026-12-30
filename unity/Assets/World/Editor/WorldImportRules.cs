@@ -141,7 +141,7 @@ namespace World.EditorTools
             // Sign meshes are copied with new UVs per sign, so town models stay readable; shops are not (their goods,
             // B511, would keep a second, CPU copy of every mesh in memory on the device).
             mi.isReadable = assetPath.Contains("/Models/Town/") && !System.IO.Path.GetFileName(assetPath).StartsWith("Shop_")
-                && !assetPath.EndsWith("/CinemaCrowd.fbx");                      // nor the cinema's audience (B1806)
+                && !assetPath.EndsWith("/CinemaCrowd.fbx") && !assetPath.EndsWith("/SaleCrowd.fbx");                      // nor the cinema's audience (B1806)
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             mi.animationType = ModelImporterAnimationType.None;

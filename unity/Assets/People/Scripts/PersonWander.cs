@@ -66,6 +66,8 @@ namespace People
         /// game never calls a person away while they are visibly there (B1260). True for anyone unknown.</summary>
         public static bool IsAround(string displayName) =>
             string.IsNullOrEmpty(displayName) || !byName.TryGetValue(displayName, out var p) || p == null || !p.hidden;
+        /// <summary>True while this person is not there to talk to: hidden away off duty (B1938).</summary>
+        public bool Away => hidden;
         /// <summary>For someone who stays at their place, such as a clerk behind a counter: the way they were placed to face.</summary>
         public bool Facing(out Vector3 front)
         {

@@ -49,6 +49,7 @@ namespace Ranch.EditorTools
             HangLeanToDoor(root, L);
 
             BlockCans(root, L);
+            CheckGoodsInWalls(rooms, barn, L, "the ranch barn's rooms");
 
             // Food room stations: grain from the blue drums, hay from the stacked bales (RanchPlayer handles them).
             Station(root, RanchStation.Kind.Grain, BL(x1 - 0.34f, 0.85f, L.floor), 1.7f);
@@ -180,6 +181,7 @@ namespace Ranch.EditorTools
                        Marker(root, "FarmFoodRoom", BL(mx, (L.partition + L.y[1]) / 2f, L.floor)));
             HangLeanToDoor(root, L);
             BlockCans(root, L);
+            CheckGoodsInWalls(rooms, barn, L, $"farm tack room {farmTackRooms + 1}");
             StoolSeat(barn, root, L);
             farmTackRooms++;
             Debug.Log($"[Backlog] farm tack room {farmTackRooms} fitted at {barn.position}, {keep} bales");
@@ -340,14 +342,76 @@ namespace Ranch.EditorTools
             }
         }
 
+        /// <summary>Goods of the barn rooms that stand in a wall; the build fails on any (B1939).</summary>
+        public static readonly List<string> GoodsInWalls = new List<string>();
+
+        /// <summary>
+        /// Nothing in the tack room or the food room may pass through a wall, whether it stands on the floor or hangs on
+        /// a wall (B1939, the rule that nothing floats, sinks or clips, B1434). Every triangle of the room models is
+        /// tested against the middle of the four walls and of the partition between the rooms (its doorway left out):
+        /// one with corners on both sides stands in the wall. The saddles on the wall racks failed this at first.
+        /// </summary>
+        static void CheckGoodsInWalls(GameObject rooms, Transform barn, LeanToData L, string where)
+        {
+            if (rooms == null || barn == null) return;
+            var planes = new (string wall, bool alongX, float at)[]
+            {
+                ("the barn wall", true, L.x[0]), ("the outer wall", true, L.x[1] - L.wall / 2f),
+                ("the door wall", false, L.y[0] + L.wall / 2f), ("the far wall", false, L.y[1] - L.wall / 2f),
+                ("the wall between the rooms", false, L.partition),
+            };
+            int tested = 0, before = GoodsInWalls.Count;
+            foreach (var mf in rooms.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = mf.sharedMesh;
+                if (mesh == null) continue;
+                var verts = mesh.vertices;
+                var at = new Vector3[verts.Length];
+                for (int i = 0; i < verts.Length; i++)
+                {
+                    Vector3 p = barn.InverseTransformPoint(mf.transform.TransformPoint(verts[i]));
+                    at[i] = new Vector3(-p.x, -p.z, p.y);        // back to the barn frame of the data file: x across, y along, z up
+                }
+                var hits = new int[planes.Length];
+                var first = new Vector3[planes.Length];
+                var tris = mesh.triangles;
+                for (int t = 0; t + 2 < tris.Length; t += 3)
+                {
+                    Vector3 a = at[tris[t]], b = at[tris[t + 1]], c = at[tris[t + 2]];
+                    float xl = Mathf.Min(a.x, Mathf.Min(b.x, c.x)), xh = Mathf.Max(a.x, Mathf.Max(b.x, c.x));
+                    float yl = Mathf.Min(a.y, Mathf.Min(b.y, c.y)), yh = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
+                    if (xh < L.x[0] - 0.3f || xl > L.x[1] || yh < L.y[0] || yl > L.y[1]) continue;
+                    tested++;
+                    for (int k = 0; k < planes.Length; k++)
+                    {
+                        float lo = planes[k].alongX ? xl : yl, hi = planes[k].alongX ? xh : yh;
+                        if (lo > planes[k].at - 0.01f || hi < planes[k].at + 0.01f) continue;
+                        // the doorway between the rooms and the outside door are open
+                        if (k == 4 && xl > L.door[0] - L.doorHalf - 0.05f && xh < L.door[0] + L.doorHalf + 0.05f) continue;
+                        if (k == 2 && xl > L.door[0] - L.doorHalf - 0.05f && xh < L.door[0] + L.doorHalf + 0.05f) continue;
+                        if (hits[k]++ == 0) first[k] = (a + b + c) / 3f;
+                    }
+                }
+                for (int k = 0; k < planes.Length; k++)
+                    if (hits[k] >= 4)
+                        GoodsInWalls.Add($"{where}: part of {mf.gameObject.name} stands in {planes[k].wall}, {hits[k]} faces, the first at " +
+                                         $"{first[k].x:0.00}, {first[k].y:0.00}, {first[k].z - L.floor:0.00} m up");
+            }
+            foreach (string f in GoodsInWalls.Skip(before)) Debug.LogError("[Backlog] goods FAIL: " + f);
+            if (tested == 0) Debug.LogWarning($"[Backlog] goods in walls: nothing to test at {where}");
+            Debug.Log($"[Backlog] goods in walls (B1939): {where}, {tested} faces tested, {GoodsInWalls.Count - before} in a wall");
+        }
+
         static void BlockCans(Transform root, LeanToData L)
         {
             float x0 = L.x[0] + 0.027f, x1 = L.x[1] - L.wall - 0.025f;
             // The galvanized cans and the feed drums are low enough to be walked up onto by accident, and standing on
             // a can by the doorway blocked the way through (user, Dec 23 and again Dec 24; B654). The cans now stand
             // in the far corner by the barn wall (CAN_SPOTS in Tools/blender/build_barnrooms.py, no mesh collider), and
-            // each can and drum gets an unseen post as tall as the room, so you walk round it, never onto it.
-            foreach (var (bx, by, r) in new[] { (x0 + 0.32f, L.partition + 0.35f, 0.3f), (x0 + 0.92f, L.partition + 0.35f, 0.3f),
+            // each can and drum gets an unseen post as tall as the room, so you walk around it, never onto it.
+            // The can model holds two cans side by side, so one copy is the pair; with two copies placed by their middles
+            // one can stood half inside the barn wall (user, Dec 29, 2026: "Trash can in wall"; B1939).
+            foreach (var (bx, by, r) in new[] { (x0 + 0.40f, L.partition + 0.35f, 0.27f), (x0 + 1.00f, L.partition + 0.35f, 0.27f),
                                                 (x1 - 0.34f, 0.15f, 0.33f), (x1 - 0.34f, 0.85f, 0.33f), (x1 - 0.34f, 1.55f, 0.33f),
                                                 (x1 - 0.85f, 1.45f, 0.19f) })      // the last is the wooden bucket (B1871)
             {

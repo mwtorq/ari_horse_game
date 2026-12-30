@@ -1772,6 +1772,7 @@ namespace World.EditorTools
             AddCars(inst, model);
             AddShops(inst, model);
             AddAnimals(inst, model);
+            AddSaleCrowd(inst, model);                               // B1388: people watching the sale from the stands
             AddSeats(inst, model);                                   // B1444: places to sit on its built-in seats
             TakeSeats(inst);                                         // B1806: the cinema's audience has some of them
             if (ModelLamps.TryGetValue(model, out var hallLamps))
