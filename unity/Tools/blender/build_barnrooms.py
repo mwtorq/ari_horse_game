@@ -499,9 +499,16 @@ bin_ = gltf("metal_trash_can", "br_can", 3000, height=0.72)
 # ("climb up on the trashcan in the tack room, which obstructs going through door", user, Dec 24, 2026; B654). They
 # now stand in the far corner by the barn wall, clear of the doorway and of the water tank, and have no mesh collider:
 # the game gives each a tall unseen post at CAN_SPOTS instead (RanchSceneBuilder.BarnGear.cs keeps the same spots).
-CAN_SPOTS = ((IN_X0 + 0.32, LPY + 0.35), (IN_X0 + 0.92, LPY + 0.35))
-for k, (x, y) in enumerate(CAN_SPOTS):
-    detail.append(copy(bin_, (x, y, LFL), k * 2.1))
+# The Poly Haven model holds TWO cans side by side, so one copy is the pair. Two copies, each placed by the model's
+# middle, put one can half inside the barn wall ("Trash can in wall", user, Dec 29, 2026; B1939). One copy now, moved
+# so its nearest part is 4 cm off the wall lining; CAN_SPOTS are the middles of its two cans, for the unseen posts.
+CAN_SPOTS = ((IN_X0 + 0.40, LPY + 0.35), (IN_X0 + 1.00, LPY + 0.35))
+pair = copy(bin_, (IN_X0 + 0.75, LPY + 0.35, LFL), 0.0)
+bpy.context.view_layer.update()
+pair.location.x += IN_X0 + 0.04 - bounds(pair)[0].x
+bpy.context.view_layer.update()
+assert bounds(pair)[1].x < 7.0, "the cans reach the doorway between the rooms"
+detail.append(pair)
 bpy.data.objects.remove(bin_, do_unlink=True)
 # grain sacks on a pallet
 px, py = IN_X1 - 0.65, 2.7

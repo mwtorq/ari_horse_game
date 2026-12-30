@@ -80,6 +80,7 @@ namespace Ranch.EditorTools
             // The rooms' materials too, before any house prefab is made: the neighbors' farmhouses are placed from that
             // prefab, and stood there with bare, flat brown rooms because it was made without them (B1763).
             Unpainted.Clear();
+            GoodsInWalls.Clear();
             LoadHouseMaterials();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
