@@ -216,12 +216,12 @@ def hay_wagon(m, x, y, yaw):
         for v in (-0.97, 0.97):
             px, py = P(u, v)
             R = 0.5
-            for k in range(12):                                          # the rim, in twelve fellies with an iron tire
-                a0, a1 = 2 * math.pi * k / 12, 2 * math.pi * (k + 1) / 12
+            for k in range(24):                                          # the rim (B1390: 24 pieces, it read as a 12-sided wheel)
+                a0, a1 = 2 * math.pi * k / 24, 2 * math.pi * (k + 1) / 24
                 p0 = P(u + R * math.cos(a0), v)
                 p1 = P(u + R * math.cos(a1), v)
                 m.beam("t_wood", (p0[0], p0[1], 0.5 + R * math.sin(a0)), (p1[0], p1[1], 0.5 + R * math.sin(a1)), 0.07, 0.07)
-                if k % 2 == 0:                                           # spokes
+                if k % 2 == 0:                                           # twelve spokes
                     m.beam("t_wood", (px, py, 0.5), (p0[0], p0[1], 0.5 + R * math.sin(a0)), 0.04, 0.04)
             m.cyl("t_iron", (px, py, 0.5), 0.09, 0.16, sides=10, rot=AX @ Matrix.Translation((0, 0, -0.08)))   # hub
     a, b = P(1.8, 0.0), P(3.9, 0.0)

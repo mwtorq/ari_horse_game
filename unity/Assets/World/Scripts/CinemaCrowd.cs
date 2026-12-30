@@ -17,6 +17,9 @@ namespace World
         public GameObject[] groups = new GameObject[0];
         /// <summary>Every head; it turns about its own origin, the bottom of the neck.</summary>
         public Transform[] heads = new Transform[0];
+        /// <summary>For people who do not face the hall's -z (the sale hall's side stands, B1390): each head's turn about
+        /// the up axis from that way, in degrees, so a nod stays a nod. Empty in the cinema, where everyone faces the screen.</summary>
+        public float[] facing = new float[0];
 
         const float LaughEvery = 13f, LaughFor = 1.8f;
 
@@ -72,7 +75,13 @@ namespace World
                 float tilt = 1.5f * Mathf.Sin(t * 0.19f + me * 1.3f);
                 if (i % 5 < 2) nod += laugh * 3.5f * (0.5f - 0.5f * Mathf.Cos(t * 21f + me)) - laugh * 3f;      // two in five laugh, heads back
                 // The turn is made in the hall's own space, whatever axes the model came in with: people face its -z.
-                h.localRotation = Quaternion.Euler(-nod, yaw, tilt) * rest[i];
+                var move = Quaternion.Euler(-nod, yaw, tilt);
+                if (i < facing.Length && facing[i] != 0f)
+                {
+                    var turn = Quaternion.Euler(0f, facing[i], 0f);
+                    move = turn * move * Quaternion.Inverse(turn);
+                }
+                h.localRotation = move * rest[i];
             }
         }
     }
