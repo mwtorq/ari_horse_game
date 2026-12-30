@@ -86,6 +86,7 @@ namespace Economy
                 if ((top - transform.position).sqrMagnitude > CardsFrom * CardsFrom) continue;
                 Vector3 sp = cam.WorldToScreenPoint(top);
                 if (sp.z <= 0f) continue;
+                if (!Ranch.RanchSight.Seen(cam, s.go.transform.position)) continue;      // not through a wall (B1945)
                 string text = $"{s.sire.name}\n{s.sire.breed} stud" + (s.sire.level > RanchWallet.Level ? $" (level {s.sire.level})" : "");
                 float w = u * 12f, hgt = u * 3f;
                 var r = new Rect(sp.x - w / 2f, GameScreen.height - sp.y - hgt, w, hgt);
