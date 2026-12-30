@@ -20,6 +20,7 @@ namespace Economy.EditorTools
         public static void Run(string scene, string dir, Action<Camera, string> render)
         {
             Failures.Clear();
+            WallCheck.Reset();
             GameObject who = null;
             ClosedDoors doors = null;
             int shops = 0, places = 0;
@@ -94,6 +95,7 @@ namespace Economy.EditorTools
                 if (who != null) UnityEngine.Object.DestroyImmediate(who);
                 if (doors != null) UnityEngine.Object.DestroyImmediate(doors.gameObject);
                 Debug.Log($"[Economy] closing check: {shops} shops and {places} landmarks visited at 3 AM and 1 PM, {Failures.Count} wrong");
+                Debug.Log($"[Economy] wall check (B1937): a body leaned on the walls of {WallCheck.Shops} shops in {WallCheck.Leans} places; {WallCheck.PorchSpots} spots of porch goods felt at {WallCheck.PorchShops} shops");
             }
         }
 
@@ -142,6 +144,7 @@ namespace Economy.EditorTools
                     foreach (var m in look.sharedMaterials) if (m != null && m.name.Contains("t_closed") && m.mainTexture != null) card = true;
                     if (!card) Fail($"{name}'s CLOSED sign has no picture");
                     Solid(doors, walker, room, name);
+                    WallCheck.Run(doors, walker, room, name, Fail);          // B1937: walls, windows and porch goods
                 }
             }
 
