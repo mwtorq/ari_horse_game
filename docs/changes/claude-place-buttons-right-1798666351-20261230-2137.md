@@ -3,3 +3,4 @@
 ## decisions: Riding, controls and screen layout
 - **Dec 30, 3:31 PM:** every bigger button that shows up on the left side of the screen, such as Farm stand, is drawn a bit smaller and on the right side of the screen; this holds for all such buttons (B1967).
 - **Dec 30, 3:33 PM:** the moved buttons are smaller than they are now but still bigger than the other buttons on the right side (B1967).
+- **Dec 30, 4:52 PM:** Stay the night, Camp here, Sleep and the elevator buttons sit right above the buttons the right-hand column shows, with no empty rows under them, and still never on Dressage or Let go (B1967; replaces the fixed rows of B1109).

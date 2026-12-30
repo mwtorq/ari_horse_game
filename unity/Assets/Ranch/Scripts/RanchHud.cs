@@ -700,7 +700,7 @@ namespace Ranch
         /// 2 faster, 3 Jump, 4 Dressage, 5 Collected). col 1 is the column just left of it.</summary>
         public static Rect ActionSlot(int slot, int col = 0)
         {
-            if (col <= 0 || slot < 0 || slot >= Beside) return ActionPlace(slot + ActionLift, col);
+            if (col <= 0 || slot < 0 || slot >= 8) return ActionPlace(slot + ActionLift, col);
             // A button that used to stand in a second column, beside the first: it now stands on top of the one column
             // (user, Dec 30, 2026: "Try to keep bottom right to one column", "Yes, other buttons one column", B1965).
             ActionFrame();
@@ -712,11 +712,27 @@ namespace Ranch
             return r;
         }
 
+        /// <summary>The place of an evening or elevator button (Stay the night, Camp here, Sleep, the elevator's floors): right
+        /// above whatever the column shows now, with no empty rows under it (user, Dec 30, 2026: "Try to keep bottom right to
+        /// one column", B1967), and so never on Dressage or Let go, which are drawn in the column. `rank` 0 is the lowest of
+        /// them; `old` is the fixed place it had (B1109), kept on a screen too short for the stack.</summary>
+        public static Rect ActionAbove(int rank, int old)
+        {
+            int slot = 8 + Mathf.Clamp(rank, 0, 3);
+            ActionFrame();
+            int k = 0;
+            for (int i = 0; i < slot; i++) if (besideWas[i]) k++;
+            Rect r = besideFits ? ActionPlace(besideBase + k, 0) : ActionPlace(old + ActionLift, 0);
+            r.x += 0.03125f;
+            besideAt[slot] = r;
+            return r;
+        }
+
         // The one column is learned as it is drawn, like the three-dot list (B1818): the highest place a button of the
         // column itself took in the last frame, and which of the buttons from beside it were drawn. Those stack above it
         // in their old order with no holes. On a screen too short for that (a phone held sideways with many buttons)
         // they keep their old place beside the column.
-        const int Beside = 8, Places = 48;          // 0-7: the buttons from beside the column; 8-47: the place buttons (Side)
+        const int Beside = 12, Places = 52;         // 0-7: the buttons from beside the column; 8-11: the evening buttons (ActionAbove); 12-51: the place buttons (Side)
         static readonly bool[] besideSeen = new bool[Places], besideWas = new bool[Places];
         static readonly Rect[] besideAt = new Rect[Places];
         static int besideCount, sideCount;
@@ -800,7 +816,11 @@ namespace Ranch
         static void SeeAction(Rect r)
         {
             for (int i = 0; i < Places; i++)
-                if (besideAt[i].width > 0f && besideAt[i] == r) { besideSeen[i] = true; return; }
+                {
+                    // The same row and right edge: a site may widen its button to the left for its words (the evening buttons).
+                    Rect at = besideAt[i];
+                    if (at.width > 0f && Mathf.Abs(at.y - r.y) < 0.01f && Mathf.Abs(at.height - r.height) < 0.01f && Mathf.Abs(at.xMax - r.xMax) < 0.01f) { besideSeen[i] = true; return; }
+                }
             Rect one = ActionPlace(0, 0);
             // A button of the column ends at its right edge, however wide it is (the evening buttons, Stay the night and Camp
             // here, grow to the left). The top row's buttons are not of it.

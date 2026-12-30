@@ -28,7 +28,7 @@ namespace World
             // either way up.
             if (player == null) player = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchPlayer>();
             bool riding = player != null && player.Mount != null;
-            var slot = Ranch.RanchHud.ActionSlot((riding ? 6 : 5) + row);
+            var slot = Ranch.RanchHud.ActionAbove(row, (riding ? 6 : 5) + row);          // right above what shows (B1967)
             int was = style.fontSize;
             style.fontSize = Ranch.RanchHud.ButtonFont;
             float need = style.CalcSize(new UnityEngine.GUIContent(text)).x + slot.height * 0.8f;
