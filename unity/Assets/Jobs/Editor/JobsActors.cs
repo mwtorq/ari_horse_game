@@ -622,7 +622,7 @@ namespace Jobs.EditorTools
             var j = CityJobs.Find("farrier");
             if (j == null) return;
             // (tool, lying down, how high its grip is over the ground)
-            var lay = new (string name, bool lying, float up)[] { ("fork", true, 0.02f), ("brush", false, 0.031f), ("hammer", true, 0.02f), ("rasp", true, 0.016f),
+            var lay = new (string name, bool lying, float up)[] { ("fork", true, 0.02f), ("brush", false, 0.031f), ("hammer", true, 0.058f), ("rasp", true, 0.016f),
                 ("bandage", false, 0.029f), ("bucket", false, 0.405f), ("hay", false, 0.085f), ("bag", false, 0.25f), ("crate", false, 0.13f) };
             var made = new List<GameObject>();
             try
@@ -652,10 +652,10 @@ namespace Jobs.EditorTools
                 var lamp = lampGo.AddComponent<Light>();
                 lamp.type = LightType.Point;
                 lamp.color = new Color(1f, 0.96f, 0.88f);
-                lamp.intensity = 14f;
-                lamp.range = 8f;
+                lamp.intensity = 4.5f;
+                lamp.range = 10f;
                 lamp.shadows = LightShadows.None;
-                lampGo.transform.position = mid + j.at.Out * 1.2f + Vector3.up * 2.2f;
+                lampGo.transform.position = mid + j.at.Out * 1.6f + Vector3.up * 3.2f;      // high and soft: the first lamp bleached the wood and hay
                 Vector3 eye = mid + j.at.Out * 1.9f;
                 eye.y = JobHorses.Ground(mid) + 1.25f;
                 cam.transform.position = eye;
