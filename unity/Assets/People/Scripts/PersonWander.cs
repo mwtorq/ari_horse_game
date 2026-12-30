@@ -700,16 +700,25 @@ namespace People
             return false;
         }
 
+        /// <summary>The floor under a spot. Only what a person can step onto counts (B1971): nothing more than a step
+        /// (0.45 m) above where they are, and never a horse, a person or a pet. Before, the highest thing under the
+        /// spot won, so beside a horse, a trough or under a low beam the body jumped up and down as it walked.</summary>
         bool Ground(Vector3 at, out float y)
         {
             y = at.y;
             int n = Physics.RaycastNonAlloc(at + Vector3.up * 3f, Vector3.down, Hits, 8f, ~0, QueryTriggerInteraction.Ignore);
-            float best = float.NegativeInfinity;
+            float best = float.NegativeInfinity, any = float.NegativeInfinity;
             for (int i = 0; i < n; i++)
             {
-                if (Mine(Hits[i].collider)) continue;
-                if (Hits[i].point.y > best) best = Hits[i].point.y;
+                var c = Hits[i].collider;
+                if (Mine(c)) continue;
+                float h = Hits[i].point.y;
+                if (h > any) any = h;
+                if (h > at.y + 0.45f) continue;
+                if (!(c is TerrainCollider) && c.GetComponentInParent<Animator>() != null) continue;
+                if (h > best) best = h;
             }
+            if (float.IsNegativeInfinity(best)) best = any;
             if (float.IsNegativeInfinity(best)) return false;
             y = best;
             return true;
