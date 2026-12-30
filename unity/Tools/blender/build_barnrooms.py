@@ -322,9 +322,9 @@ def saddle_rack(at_y, z, objs_solid):
     x0 = IN_X0
     objs_solid.append(box("RackBoard", "porch_wood", (x0 + 0.015, at_y, z - 0.05), (0.03, 0.42, 0.34), bevel=0.006, uv=1.5))
     for dy in (-0.15, 0.15):
-        objs_solid.append(beam("RackArm", "porch_wood", (x0 + 0.03, at_y + dy, z - 0.2), (x0 + 0.56, at_y + dy * 0.6, z - 0.03), 0.04, 0.05, uv=1.5))
-    objs_solid.append(cyl("RackBar", "porch_wood", (x0 + 0.33, at_y, z - 0.01), 0.05, 0.05, 0.56, sides=10, ry=math.pi / 2))
-    objs_solid.append(box("RackRidge", "porch_wood", (x0 + 0.33, at_y, z - 0.035), (0.56, 0.2, 0.05), bevel=0.012, uv=1.5))
+        objs_solid.append(beam("RackArm", "porch_wood", (x0 + 0.03, at_y + dy, z - 0.2), (x0 + 0.87, at_y + dy * 0.6, z - 0.03), 0.04, 0.05, uv=1.5))
+    objs_solid.append(cyl("RackBar", "porch_wood", (x0 + 0.51, at_y, z - 0.01), 0.05, 0.05, 0.87, sides=10, ry=math.pi / 2))
+    objs_solid.append(box("RackRidge", "porch_wood", (x0 + 0.51, at_y, z - 0.035), (0.87, 0.2, 0.05), bevel=0.012, uv=1.5))
 
 
 def bridle(x, y, z, face_y, objs):
@@ -401,7 +401,8 @@ sad = saddle_mesh()
 for i, ry in enumerate((-5.1, -3.65, -2.2)):
     z = LFL + 1.12
     saddle_rack(ry, z, solid)
-    s = copy(sad, (IN_X0 + 0.33, ry, z + 0.02), 0.0)
+    # The saddle is 0.96 m long: on the old 0.56 m rack its back end reached 27 cm into the barn wall (B1939).
+    s = copy(sad, (IN_X0 + 0.63, ry, z + 0.02), 0.0)
     detail.append(s)
 bpy.data.objects.remove(sad, do_unlink=True)
 # bridle holders on the partition, facing the tack room, either side of its doorway

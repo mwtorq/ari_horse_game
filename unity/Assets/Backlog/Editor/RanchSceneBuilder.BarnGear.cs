@@ -346,16 +346,14 @@ namespace Ranch.EditorTools
         public static readonly List<string> GoodsInWalls = new List<string>();
 
         /// <summary>
-        /// Nothing that stands on the floor of the tack room or the food room may pass through a wall (B1939, the rule
-        /// that nothing floats, sinks or clips, B1434). Every triangle of the room models that is lower than 0.95 m
-        /// above the floor is tested against the middle of the four walls and of the partition between the rooms
-        /// (its doorway left out): one with corners on both sides stands in the wall. Saddles and bridles hang on wall
-        /// racks higher up and are not part of this.
+        /// Nothing in the tack room or the food room may pass through a wall, whether it stands on the floor or hangs on
+        /// a wall (B1939, the rule that nothing floats, sinks or clips, B1434). Every triangle of the room models is
+        /// tested against the middle of the four walls and of the partition between the rooms (its doorway left out):
+        /// one with corners on both sides stands in the wall. The saddles on the wall racks failed this at first.
         /// </summary>
         static void CheckGoodsInWalls(GameObject rooms, Transform barn, LeanToData L, string where)
         {
             if (rooms == null || barn == null) return;
-            float top = L.floor + 0.95f;
             var planes = new (string wall, bool alongX, float at)[]
             {
                 ("the barn wall", true, L.x[0]), ("the outer wall", true, L.x[1] - L.wall / 2f),
@@ -380,7 +378,6 @@ namespace Ranch.EditorTools
                 for (int t = 0; t + 2 < tris.Length; t += 3)
                 {
                     Vector3 a = at[tris[t]], b = at[tris[t + 1]], c = at[tris[t + 2]];
-                    if (Mathf.Max(a.z, Mathf.Max(b.z, c.z)) > top) continue;
                     float xl = Mathf.Min(a.x, Mathf.Min(b.x, c.x)), xh = Mathf.Max(a.x, Mathf.Max(b.x, c.x));
                     float yl = Mathf.Min(a.y, Mathf.Min(b.y, c.y)), yh = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
                     if (xh < L.x[0] - 0.3f || xl > L.x[1] || yh < L.y[0] || yl > L.y[1]) continue;
@@ -402,7 +399,7 @@ namespace Ranch.EditorTools
             }
             foreach (string f in GoodsInWalls.Skip(before)) Debug.LogError("[Backlog] goods FAIL: " + f);
             if (tested == 0) Debug.LogWarning($"[Backlog] goods in walls: nothing to test at {where}");
-            Debug.Log($"[Backlog] goods in walls (B1939): {where}, {tested} low faces tested, {GoodsInWalls.Count - before} in a wall");
+            Debug.Log($"[Backlog] goods in walls (B1939): {where}, {tested} faces tested, {GoodsInWalls.Count - before} in a wall");
         }
 
         static void BlockCans(Transform root, LeanToData L)
