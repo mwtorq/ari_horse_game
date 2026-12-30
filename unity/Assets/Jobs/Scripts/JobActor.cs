@@ -92,6 +92,9 @@ namespace Jobs
         /// <summary>Gets down and stands at a spot.</summary>
         public void GetOff(Vector3 to) { if (horse == null) return; gettingOff = true; offTo = OnGround(to); }
 
+        /// <summary>For the build's stills: seated behind the saddle at once, with no game running.</summary>
+        public void PoseBehindForStill() { if (horse == null) return; if (anims.Length == 0) Grab(); sat = 1f; RideBehind(); }
+
         void RideBehind()
         {
             float dt = Time.deltaTime;
