@@ -128,13 +128,18 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
     Until the file holds a rate for the current plan, give working minutes only and say the percentage is not yet measured.
   - Take the working minutes from logged actuals of similar work, not from a guess in hours: a small fix has taken 3 to 8 minutes, a new model or art pass 10 to 45 minutes.
     The log's table gives one figure for each kind of work: quote it as it stands, with no buffer added, and use the nearest smaller row when nothing fits.
+  - **Pick the row by the size of the change, and quote only the fix row while the cause is unknown** (user, Dec 29, 2026, B1935: "But you've been overestimating", after jobs quoted at 20 and 35 minutes as art passes and code features turned out to be two-edit fixes of 6 and 5 minutes).
+    Two edits in one file are a fix, whatever the subject.
+    Quote the job again once the cause is found, and say in one line what would add to it.
+  - **Every finished job tunes the table** (user, Dec 29, 2026, B1935: "Are you using this data to further tweak future estimates?").
+    Add one line to `/mnt/project-files/estimates/entries.csv` and run `python3 -I /mnt/project-files/estimates/make.py`: it sets each row to the median of its jobs and rebuilds the log and the Estimates page (B1944; update steps in `PAGE.txt` beside it).
+    Never edit `log.md` by hand.
   - **A clock time or ETA comes from the same table** (user, Dec 29, 2026, B1935: "You said 9:20", "Bad estimate", after a 3-minute fix was promised in 10).
     It is the time now plus the table's minutes, said to the minute and never rounded up to a tidy time.
     Add build time only when a build is really part of the job, taken from the last run of that kind.
   - Give one middle figure with a range of half to double.
     A combined estimate adds the threads' middle figures, never their high ends, and counts work shared by two threads once.
   - List builds and fix rounds that are not yet approved on a separate line, outside the main figure.
-  - When the work ends, add a line to the log with the estimate and the actual (working minutes, and the meter change when the user gave readings).
   - The rates are measured again from two of the user's meter readings whenever the plan or the mix of models changes.
 - End answers with an honest confidence note, such as "(confidence: 70% ± 10%)".
 - Show every new graphic for acceptance, with full-frame before/after images and honest percentage judgments against the concept.
