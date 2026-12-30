@@ -51,6 +51,11 @@ def blur_noise(scale, octaves=3):
         small = rng.random((N // s + 2, N // s + 2)).astype(np.float32)
         im = Image.fromarray((small * 255).astype(np.uint8)).resize((N, N), Image.BICUBIC)
         out += np.asarray(im).astype(np.float32) / 255.0 / 2 ** o
+    # Made to repeat without a seam (it is laid along handles several times over): faded into a half-shifted copy of
+    # itself toward the edges.
+    t = 1 - np.abs(np.linspace(-1, 1, N, dtype=np.float32))
+    w = np.clip(np.minimum(t[:, None], t[None, :]) * 2.5, 0, 1)
+    out = out * w + np.roll(out, (N // 2, N // 2), (0, 1)) * (1 - w)
     return (out - out.min()) / (out.max() - out.min())
 
 
@@ -61,8 +66,8 @@ save("wood_handle", tint(lum(ash), (0.42, 0.29, 0.16), (0.74, 0.58, 0.38), 3.2) 
 
 # Rough sawn boards for the crate, warmed from weathered gray; the posts a shade darker.
 rough = lum(load("rough_wood"))
-save("wood_crate", tint(rough, (0.27, 0.18, 0.1), (0.8, 0.63, 0.42), 1.7))
-save("wood_dark", tint(rough, (0.17, 0.11, 0.06), (0.56, 0.42, 0.26), 1.7))
+save("wood_crate", tint(rough, (0.34, 0.23, 0.13), (0.9, 0.72, 0.5), 1.7))      # lighter: it read near black in Unity shade
+save("wood_dark", tint(rough, (0.24, 0.16, 0.09), (0.7, 0.54, 0.35), 1.7))
 
 save("leather", load("brown_leather") * np.array((0.82, 0.78, 0.75))[None, None] * (0.8 + 0.2 * blur_noise(90)[..., None]))
 
@@ -70,7 +75,7 @@ save("leather", load("brown_leather") * np.array((0.82, 0.78, 0.75))[None, None]
 lin = lum(load("rough_linen"))
 # Its threads are drawn over it too (a crepe bandage's ribs run along the strip), or it reads as plain white.
 ribs = (np.sin(np.arange(N) / N * 2 * np.pi * 42)[None, :] * 0.5 + 0.5) * (np.sin(np.arange(N) / N * 2 * np.pi * 64)[:, None] * 0.25 + 0.75)
-cloth = tint(lin, (0.6, 0.58, 0.52), (0.97, 0.96, 0.92), 3.4) * (0.89 + 0.11 * ribs[..., None]) * (0.93 + 0.07 * blur_noise(140)[..., None])
+cloth = tint(lin, (0.6, 0.58, 0.52), (0.97, 0.96, 0.92), 3.4) * (0.83 + 0.17 * ribs[..., None]) * (0.93 + 0.07 * blur_noise(140)[..., None])
 save("cloth", cloth)
 
 # Hay: the straw's strands, gold with greener and browner stalks among them.
