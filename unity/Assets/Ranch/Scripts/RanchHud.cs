@@ -533,7 +533,7 @@ namespace Ranch
                 WatchLog.Add($"{(we != null ? we.type.ToString() : "none")} at {(we != null ? we.mousePosition.ToString() : "")} rect {r} covered {Covered} hidden {HorseChapter.UiLook.HudSpace.Hidden(r)} hot {GUIUtility.hotControl} why {HorseChapter.UiLook.HudSpace.Why}");
                 HorseChapter.UiLook.HudSpace.Why = "";
             }
-            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
+            if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
             bool wrap = style.wordWrap;
             style.fontSize = ButtonFont;
@@ -556,7 +556,7 @@ namespace Ranch
         /// <summary>A hold-down button with the shared text size.</summary>
         public static bool RepeatButton(Rect r, string text, GUIStyle style)
         {
-            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
+            if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
             bool wrap = style.wordWrap;
             style.fontSize = ButtonFont;
@@ -589,11 +589,11 @@ namespace Ranch
         }
 
         public static bool Button(Rect r, string text) => Button(r, text, GUI.skin.button);
-        public static bool Button(Rect r, Texture image) { if (PcPlay.PcInput.Fired(r, null)) return true; if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); Finger(out EventType type, out Vector2 at); bool hit = GUI.Button(r, image); PcPlay.PcInput.Seen(r, null, false); return hit | Tapped(r, type, at, hit); }
+        public static bool Button(Rect r, Texture image) { if (PcPlay.PcInput.Fired(r, null)) return true; if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); Finger(out EventType type, out Vector2 at); bool hit = GUI.Button(r, image); PcPlay.PcInput.Seen(r, null, false); return hit | Tapped(r, type, at, hit); }
         public static bool Button(Rect r, Texture image, GUIStyle style)
         {
             if (PcPlay.PcInput.Fired(r, null)) return true;
-            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
+            if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r);
@@ -606,7 +606,7 @@ namespace Ranch
         public static bool Button(Rect r, GUIContent content, GUIStyle style)
         {
             if (PcPlay.PcInput.Fired(r, content?.text)) return true;
-            if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
+            if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r, content?.text);
@@ -898,6 +898,43 @@ namespace Ranch
             int row = k / cols, col = k % cols, inRow = Mathf.Min(cols, counts[group] - row * cols);
             float w = (block.width - (inRow - 1) * gap) / inRow;
             return new Rect(block.x + col * (w + gap), block.yMax + row * (one.height + gap), w, one.height);
+        }
+
+        /// <summary>True for a button that would lie on the open three-dot list or on one of its headings (user, Dec 29,
+        /// 2026: "Button overlay", B1940: the farm stand's button lay on "Pets and ranch" and on Pets). Every button drawn
+        /// through RanchHud asks this and stays away until the list closes, so no script has to remember to. The list's own
+        /// buttons and the three-dot button never count. An open panel has its own rule (B1424).</summary>
+        public static bool UnderMenu(Rect r)
+        {
+            if (!MenuOpen || rowCount == 0 || r.width <= 0f || HorseChapter.UiLook.HudSpace.PanelOpen) return false;
+            if (r == MenuRect()) return false;
+            for (int i = 0; i < MostRows; i++) if (rowAt[i].width > 0f && rowAt[i] == r) return false;
+            for (int g = 0; g < MenuGroups.Length; g++)
+            {
+                if (groupCount[g] == 0) continue;
+                Rect head = MenuBlock(g, groupCount, out _);
+                Rect last = MenuPlace(g, groupCount[g] - 1, groupCount);
+                if (Overlap(r, Rect.MinMaxRect(head.x, head.y, head.xMax, last.yMax))) return true;
+            }
+            return false;
+        }
+
+        /// <summary>For the CI: with the list open, a button laid over its middle must hide and the list's own must not;
+        /// what is wrong, or null.</summary>
+        public static string UnderMenuTest()
+        {
+            if (!MenuOpen || rowCount == 0 || HorseChapter.UiLook.HudSpace.PanelOpen) return null;
+            for (int i = 0; i < MostRows; i++)
+            {
+                if (rowPlace[i] < 0) continue;
+                Rect row = MenuPlace(rowGroup[i], rowPlace[i], groupCount);
+                Rect head = MenuBlock(rowGroup[i], groupCount, out _);
+                var over = new Rect(row.x - row.width * 0.5f, row.y - row.height * 0.5f, row.width, row.height);
+                if (!UnderMenu(over)) return $"a button over row {i} of the open list would still show";
+                if (!UnderMenu(new Rect(head.x - head.width * 0.5f, head.y, head.width, head.height))) return $"a button over the heading of row {i} would still show";
+                if (rowAt[i].width > 0f && UnderMenu(rowAt[i])) return $"row {i} of the open list hides itself";
+            }
+            return UnderMenu(MenuRect()) ? "the three-dot button hides itself" : null;
         }
 
         static GUIStyle headStyle;

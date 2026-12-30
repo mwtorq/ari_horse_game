@@ -1,0 +1,2 @@
+## backlog: Open
+| B1940 | The farm stand's action button shows on top of the open menu | built in PR 1433, not yet compiled or seen in a build, awaiting your check | User → coordinator | 2026-12-29 | User (9:06 PM CST, with a picture): "Button overlay". Breaks the rule that an open panel hides every other button (B1424, B1431). Fix: every button drawn through `RanchHud` asks `RanchHud.UnderMenu` and stays away while it would lie on the open three-dot list or its headings; the build's screen check fails if one would still show (`UnderMenuTest`). | B1424, B1431 |
