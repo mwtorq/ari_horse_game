@@ -1298,8 +1298,8 @@ def horse_market(m):
     farrier_shed(m)
     details(m)
     drive_traders(m)
-    for (tx, ty, yaw, paint) in ((-52.0, -56.0, 0.0, "t_white"), (-52.0, -48.0, 0.0, "t_siding_gray"),
-                                 (-40.0, -58.0, 0.0, "t_white"), (44.0, -58.0, math.pi, "t_siding_cream"),
+    for (tx, ty, yaw, paint) in ((-52.0, -56.0, 0.0, "t_white"), (-52.0, -48.0, 0.0, "t_galv"),
+                                 (-40.0, -58.0, 0.0, "t_white"), (44.0, -58.0, math.pi, "t_green"),
                                  (44.0, -50.0, math.pi, "t_white"), (52.0, 18.0, math.pi / 2, "t_white")):
         trailer(m, tx, ty, yaw, paint)
     LAMPS["LM_HorseMarket:floor"] = 0.0
