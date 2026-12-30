@@ -564,6 +564,9 @@ Each sport has a venue out in the countryside, with a host:
   - A nurses' station stands in the middle of the ward, and the exam room has a padded couch, a cabinet with doors and a sink with a faucet.
   - The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards.
   - The City Horse Market is a whole market grounds of four city blocks on the southwest edge, where the road from the country ends at its gate: a brick sale hall with an auction ring and stands, two red stable barns of 24 stalls each, paddocks, a try-out arena, a round pen, a farrier's shed, a hay barn, wash racks, a bunkhouse and parked round-nosed horse trailers with roof vents and tail lights, with its horses for sale standing in the stalls, paddocks and ring.
+  - Beside any horse for sale there, "Buy a horse" opens the dealer's list, so you buy where you are looking (B1953).
+  - Every door of its sale hall can be walked through, with timber frames, stone steps and open barn doors (B1952, B1953).
+  - Its wheelbarrows, wash rack shelves, trailers, sale board and bunkhouse sign and door were rebuilt to look real (B1950, B1951, B1954, B1955, B1956).
   - It also has a Main Street of shops, a market square and the Grand Hotel, and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast

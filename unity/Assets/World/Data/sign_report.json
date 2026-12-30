@@ -872,6 +872,16 @@
   },
   {
    "model": "LM_HorseMarket",
+   "text": "ANY HORSE",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": true,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
    "text": "BLANKETS",
    "ink": "t_white",
    "back": "t_blue",
@@ -895,10 +905,20 @@
    "text": "BUNKHOUSE",
    "ink": "t_white",
    "back": "t_wood_old",
-   "hgt": 0.4,
+   "hgt": 0.24,
    "turned": false,
    "blocked": false,
    "contrast": 7.2
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "BUY BESIDE",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": true,
+   "blocked": false,
+   "contrast": 15.46
   },
   {
    "model": "LM_HorseMarket",
@@ -952,11 +972,21 @@
   },
   {
    "model": "LM_HorseMarket",
-   "text": "OFFICE",
-   "ink": "g_black",
-   "back": "t_white",
-   "hgt": 0.26,
-   "turned": false,
+   "text": "ON SHOW NOW",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": true,
+   "blocked": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "RING OPEN",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": true,
    "blocked": false,
    "contrast": 15.46
   },
@@ -1012,6 +1042,16 @@
   },
   {
    "model": "LM_HorseMarket",
+   "text": "SALE RING",
+   "ink": "g_gold",
+   "back": "t_green",
+   "hgt": 0.32,
+   "turned": false,
+   "blocked": false,
+   "contrast": 4.95
+  },
+  {
+   "model": "LM_HorseMarket",
    "text": "SALE TODAY",
    "ink": "t_white",
    "back": "t_wood_old",
@@ -1059,6 +1099,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 7.2
+  },
+  {
+   "model": "LM_HorseMarket",
+   "text": "STANDS",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.26,
+   "turned": false,
+   "blocked": false,
+   "contrast": 15.46
   },
   {
    "model": "LM_HorseMarket",

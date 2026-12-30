@@ -14,7 +14,7 @@ namespace CityMarket
     /// horse faces, degrees, in the model's own space). The horses are the City Horse Market's stock
     /// (HorseDealer.StockOf(Market.HorseMarket.City)), made as still copies of herd horses with Economy.RosaPen.MakeDisplay
     /// only while you are near, so the 3 GB iPad pays for them only there. A card over each horse close by gives its
-    /// breed, coat, price and stats; you buy at the market office (the dealer's store inside the gate). Bought horses
+    /// breed, coat, price and stats; you buy beside a horse with "Buy a horse" (B1953), or at the dealer's store inside the gate. Bought horses
     /// leave their place; the stock changes every three game days like the other sellers'.
     /// Adds itself to the player when the ranch scene loads; needs no scene-build step.
     /// </summary>
@@ -223,7 +223,7 @@ namespace CityMarket
             signature = "";
         }
 
-        void OnDestroy() => Clear();
+        void OnDestroy() { RanchPlayer.ExtraOver -= OverBuy; Clear(); }
 
         void OnGUI()
         {
@@ -233,6 +233,11 @@ namespace CityMarket
             if (card == null) card = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
             int u = Mathf.Max(11, RanchHud.FontBase / 40);
             card.fontSize = u;
+            // B1953 (user, Dec 30, 2026: "Says all horses are supposed to be bought at market office. This is the office.
+            // How?"): you buy right beside the horse you are looking at. The cards no longer send you to an office.
+            var rider = player != null ? player : (player = GetComponent<RanchPlayer>());
+            bool onFoot = rider == null || !rider.Riding;
+            bool atHorse = false;
             foreach (var s in shown)
             {
                 if (s.go == null) continue;
@@ -243,7 +248,8 @@ namespace CityMarket
                 if (!Ranch.RanchSight.Seen(cam, s.go.transform.position)) continue;      // not through a wall (B1945)
                 var o = s.offer;
                 string text = $"{Cap(o.breed)} {o.coatName} {o.kind}".Replace("  ", " ") + $"\n{o.price} coins" + (o.rare ? " (rare)" : "")
-                              + "\n" + HorseDealer.StatsLine(o) + "\nBuy at the market office";
+                              + "\n" + HorseDealer.StatsLine(o) + (onFoot ? "" : "\nGet off to buy");
+                if (onFoot && (s.go.transform.position - transform.position).sqrMagnitude < BuyFrom * BuyFrom) atHorse = true;
                 float w = u * 15f, hgt = u * 5.2f;
                 var r = new Rect(sp.x - w / 2f, GameScreen.height - sp.y - hgt, w, hgt);
                 GUI.color = new Color(0f, 0f, 0f, 0.5f);
@@ -251,7 +257,30 @@ namespace CityMarket
                 GUI.color = Color.white;
                 RanchHud.Label(r, text, card);
             }
+            buyShown = atHorse;
+            if (!atHorse) return;
+            if (buy == null) buy = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            buy.fontSize = Mathf.Max(14, RanchHud.FontBase / 28);
+            if (RanchHud.Button(BuyRect(), "Buy a horse", buy) && HorseDealer.Instance != null
+                && !Economy.ShopHours.Shut(Market.HorseMarket.CityShop))
+                HorseDealer.Instance.OpenSeller(Market.HorseMarket.City);
         }
+
+        const float BuyFrom = 7f;
+        RanchPlayer player;
+        GUIStyle buy;
+        bool buyShown;
+
+        /// <summary>Left edge, where a homestead's "Horses for sale" button sits (Market.MarketSpots).</summary>
+        static Rect BuyRect()
+        {
+            float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f);
+            float w = Mathf.Min(h * 5.2f, GameScreen.width * 0.6f);
+            return new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.2f, w, h);
+        }
+
+        bool OverBuy(Vector2 gui) => buyShown && BuyRect().Contains(gui);
+        void Awake() { RanchPlayer.ExtraOver += OverBuy; }
 
         static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
     }
