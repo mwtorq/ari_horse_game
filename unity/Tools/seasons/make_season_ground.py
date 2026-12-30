@@ -169,3 +169,22 @@ a[~solid, :3] = green                                            # clear pixels 
 Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_spring_atlas.png'))
 print('bloom share', float(bloom[solid].mean()))
 print('RESULT', len(os.listdir(OUT)))
+
+# Bare rock in winter (B687: the tundra's far hills read flat gray, because their steep slopes kept the summer
+# rock while everything round them turned white). Snow lies in the rock's hollows and on its ledges and the
+# stone shows through on the knobs, a little darker and bluer for the wet. Winter only; other seasons keep the rock.
+a = np.asarray(Image.open(os.path.join(A, 'World/Art/Textures/world_rock_diff.png')).convert('RGB').resize((1024, 1024), Image.LANCZOS), np.float32) / 255
+lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
+relief = lum / max(1e-3, float(lum.mean()))
+big = tiling_noise(1024, 5, 687)[..., None]
+fine = tiling_noise(1024, 34, 688)[..., None]
+# more snow where the rock's own picture is dark (cracks and hollows hold it), less on its bright knobs
+hold = big * 0.6 + fine * 0.2 + 0.2 * np.clip(1.25 - relief, 0, 1)
+m = np.clip((hold - 0.36) / 0.1, 0, 1)
+stone = (a * 0.5 + lum * np.array([0.9, 0.96, 1.06]) * 0.5) * 0.9
+snow = SNOW * (0.92 + 0.08 * np.clip(relief, 0, 1.6) / 1.6) - np.array([0.03, 0.015, -0.01]) * (1 - np.clip(relief, 0, 1)) * 0.6
+out = stone * (1 - m) + snow * m
+im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
+im.putalpha(13)
+im.save(os.path.join(OUT, 'world_rock_winter.png'))
+print('rock in winter: snow covers %.0f%%, mean %s' % (100 * float(m.mean()), np.round(out.mean((0, 1)) * 255).astype(int)))

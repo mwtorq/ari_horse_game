@@ -514,7 +514,7 @@ namespace Jobs
 
         // ------------------------------------------------------------------ the pose
 
-        Transform fig, armL, foreL, handL, armR, foreR, handR, spine, chest;
+        Transform fig, armL, foreL, handL, armR, foreR, handR, spine, chest, hips, thighL, shinL, footL, thighR, shinR, footR;
         Animator anim;
         Transform toolT;
         string toolName = "";
@@ -523,6 +523,12 @@ namespace Jobs
         void FindBones()
         {
             fig = player != null ? player.riderFigure : null;
+            BonesOf(fig);
+        }
+
+        void BonesOf(Transform f)
+        {
+            fig = f;
             if (fig == null) return;
             anim = fig.GetComponentInChildren<Animator>(true);
             if (anim == null || !anim.isHuman) { handR = null; return; }
@@ -530,6 +536,25 @@ namespace Jobs
             armR = anim.GetBoneTransform(HumanBodyBones.RightUpperArm); foreR = anim.GetBoneTransform(HumanBodyBones.RightLowerArm); handR = anim.GetBoneTransform(HumanBodyBones.RightHand);
             spine = anim.GetBoneTransform(HumanBodyBones.Spine);
             chest = anim.GetBoneTransform(HumanBodyBones.Chest) ?? spine;
+            hips = anim.GetBoneTransform(HumanBodyBones.Hips);
+            thighL = anim.GetBoneTransform(HumanBodyBones.LeftUpperLeg); shinL = anim.GetBoneTransform(HumanBodyBones.LeftLowerLeg); footL = anim.GetBoneTransform(HumanBodyBones.LeftFoot);
+            thighR = anim.GetBoneTransform(HumanBodyBones.RightUpperLeg); shinR = anim.GetBoneTransform(HumanBodyBones.RightLowerLeg); footR = anim.GetBoneTransform(HumanBodyBones.RightFoot);
+        }
+
+        /// <summary>Bends the knees for low work: the hips sink (and sit back a little) while the feet stay where they stand.
+        /// Without it a deep bend was all back and straight legs (seen in the build's task stills).</summary>
+        void Crouch(float down, Vector3 F, Vector3 U)
+        {
+            if (down <= 0.001f || hips == null || thighL == null || shinL == null || footL == null || thighR == null || shinR == null || footR == null) return;
+            Vector3 fl = footL.position, fr = footR.position;
+            Quaternion ql = footL.rotation, qr = footR.rotation;
+            hips.position += -U * down - F * (down * 0.22f);       // 0.45 back read as sitting on a chair that is not there
+            for (int k = 0; k < 2; k++)
+            {
+                CityLife.CityPlay.IK(thighL, shinL, footL, fl, F);
+                CityLife.CityPlay.IK(thighR, shinR, footR, fr, F);
+            }
+            footL.rotation = ql; footR.rotation = qr;
         }
 
         void Reach(bool left, Vector3 target, float w)
@@ -572,7 +597,12 @@ namespace Jobs
                 if (Flat(look - P).magnitude > 0.5f) player.TurnTo(look, Mathf.Clamp01(Time.deltaTime * 6f));
                 Pose(g.move, workT, g.height, P, F, R, U);
             }
-            else if (propName.Length > 0 && prop != null)
+            else if (propName.Length > 0 && prop != null) HoldLoad(P, F, R, U);
+        }
+
+        /// <summary>What you carry between spots: a crate or a flake in both arms, anything else hanging from the right hand.</summary>
+        void HoldLoad(Vector3 P, Vector3 F, Vector3 R, Vector3 U)
+        {
             {
                 if (TwoHands(propName))
                 {
@@ -660,6 +690,9 @@ namespace Jobs
                     useL = false;
                     break;
             }
+            // Low work is done with the knees as well as the back.
+            float sink = move == "low" || move == "nail" ? 0.18f : move == "scoop" ? 0.12f : move == "pour" ? 0.08f : move == "fork" ? bend / 32f * 0.06f : 0f;
+            Crouch(sink * w, F, U);
             if (spine != null && bend > 0f) spine.rotation = Quaternion.AngleAxis(bend * w, R) * spine.rotation;
             if (useL) Reach(true, l, w);
             if (useR) Reach(false, r, w);
@@ -703,6 +736,28 @@ namespace Jobs
                     prop.SetPositionAndRotation(down, propName == "fork" ? Quaternion.LookRotation(U, F) : Quaternion.LookRotation(F, U));
                 }
             }
+        }
+
+        /// <summary>For the build's stills, where no game runs: stands a figure at a kind of work t seconds in (or, with no
+        /// move, carrying a load) with the tool in its hands. Returns what it made, for the caller to remove.</summary>
+        public static List<GameObject> StillPose(Transform figure, string move, float t, float height, string tool, string carry)
+        {
+            var made = new List<GameObject>();
+            var go = new GameObject("JobTaskStill");
+            made.Add(go);
+            var jt = go.AddComponent<JobTask>();
+            jt.BonesOf(figure);
+            if (jt.fig == null || jt.handR == null || jt.handL == null) return made;
+            jt.blend = 1f;
+            jt.toolName = tool ?? (move != null ? ToolOf(move) : null) ?? "";
+            if (jt.toolName.Length > 0) { jt.toolT = jt.MakeProp(jt.toolName); if (jt.toolT != null) made.Add(jt.toolT.gameObject); }
+            jt.propName = carry ?? "";
+            if (jt.propName.Length > 0) { jt.prop = jt.MakeProp(jt.propName); if (jt.prop != null) made.Add(jt.prop.gameObject); }
+            Vector3 P = figure.position, F = figure.forward, R = figure.right, U = Vector3.up;
+            if (move != null) jt.Pose(move, t, height, P, F, R, U);
+            else if (jt.prop != null) jt.HoldLoad(P, F, R, U);
+            jt.toolT = null; jt.prop = null;        // the caller's to remove
+            return made;
         }
 
         void OnDestroy()

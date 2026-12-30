@@ -463,6 +463,7 @@ namespace Jobs.EditorTools
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
             }
             try { JobsActors.Shots(dir, render); } catch (Exception e) { Debug.LogWarning("[Jobs] actor stills skipped: " + e.Message); }
+            try { JobTaskShots.Take(dir, render); } catch (Exception e) { Debug.LogWarning("[Jobs] task stills skipped: " + e.Message); }
         }
     }
 }
