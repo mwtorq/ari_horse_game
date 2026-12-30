@@ -1066,6 +1066,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 8:51 PM:** "need more than just 2 people when giving a tour": a tour has five tourists, riding two by two behind the guide (B1813).
 - **Dec 27, 8:49 PM:** a new job, horse cart driver: buying a horse cart at Mark's Equipment unlocks it; you take people to different places, and "you get paid based on how far the ride is and for doing the job", so pay is a fee plus an amount for the distance (B1812).
   The cart costs 300 coins; a shift pays 40 coins and a ride 2 coins for every 100 yards, at least 5 (our pick).
+- **Dec 29 (B1810):** the Dec 27 rule "you need to do and they need to do the action" holds for every job, not only the riding lessons: a job stop's button only starts the task, and it is done when you have done the work by hand or in the saddle and the person or horse it is about has done their part.
 
 ## 13. Rider, character creator and clothes
 

@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 29, 2026 (through PR 1419): in active development.
+Status as of December 29, 2026 (through PR 1423): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -1544,6 +1544,7 @@ Use those only for testing a branch.
   - Every shop screen shows **picture cards**: a picture of each thing with its name and price (tap it to read what it does), with Buy, Gems and Sell tabs.
   - Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   - A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
+  - A shop's walls and windows hold at any hour: the doorway is the only way in or out, a step through a wall is taken back, and each build leans a body of your size on every shop wall, window and porch chest and fails if it gets in.
   - After hours a shop's doors are shut, the OPEN sign by the door says CLOSED, and there is no Shop button.
   - While a shop is open, its Shop button shows on the step at its door and everywhere inside, all the way to the counter, and never out in the street (B1830, B1833).
   - The riding boots set out by the shop doors have shafts, heels and soles, and the fishing hats are whole straw-colored hats (B1832).
@@ -1945,7 +1946,7 @@ Use those only for testing a branch.
 - **City Horse Market grounds**: four city blocks behind a board fence on a stone footing between brick piers with lamp globes, and a timber gate with the market's name, iron horseshoes, carriage lanterns and open wrought-iron gates, where the country road ends.
   - Inside: the market office (where you buy),
   - a brick sale hall with brick piers, a round gable window and tall sash windows across its front, timber porches with lamps over its side doors onto the drive, marked SALE RING and OFFICE, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two red board stable barns on stone footings, with barred stall windows, board hayloft ceilings and 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders, ribbed galvanized stock tanks with float valves and green hoses, and a three-sided run-in shelter each, a fenced try-out arena with a course of show jumps (verticals, an oxer, a painted wall and a cross-rail) and a covered viewing stand, a round pen with a hoof-worn track inside its steel panels, a raised viewing bench and a mounting block, the board-and-batten farrier and vet shed with its forge chimney, anvil and tool rack, an open pole hay barn whose bale stack steps down toward the front, covered wash racks with rubber-matted bays, hose booms and a deep sink, where a horse is often being washed (the three open sheds have board-lined roofs),
-  - a bunkhouse with a railed porch, rocking chairs and window boxes, and bunk beds inside, where a night costs 10 coins, steel wheelbarrows of hay, latched feed bins with name plates, and parked trucks and horse trailers.
+  - a bunkhouse with a railed porch, rocking chairs and window boxes, and bunk beds inside, where a night costs 10 coins, steel wheelbarrows of hay, latched feed bins with name plates, and parked ranch pickups with a hay bale in the bed and horse trailers in white, bare aluminum and dark green, with round tires on steel rims and arched fenders.
   - Down the drive between the sale hall and the barns, traders sell tack, feed, blankets, boots and ropes from striped canopies, with barrels, benches and hitching rails with water troughs, where some of the horses for sale stand tied.
   - Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   - Traveling there from the map brings you to the front gate, facing in.
