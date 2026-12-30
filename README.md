@@ -1564,6 +1564,7 @@ Use those only for testing a branch.
   - A shop's walls and windows hold at any hour: the doorway is the only way in or out, a step through a wall is taken back, and each build leans a body of your size on every shop wall, window and porch chest and fails if it gets in.
   - Homes, hotels and every other walk-in building in the towns hold the same way: a step through one of their walls is taken back, and each build leans a body on every wall of each of them from both sides.
   - After hours a shop's doors are shut, the OPEN sign by the door says CLOSED, and there is no Shop button.
+  - On a city store the sign lies flat on the brick between the door and the window, and the CLOSED face covers the OPEN one exactly.
   - While a shop is open, its Shop button shows on the step at its door and everywhere inside, all the way to the counter, and never out in the street (B1830, B1833).
   - The riding boots set out by the shop doors have shafts, heels and soles, and the fishing hats are whole straw-colored hats (B1832).
   - The hay bales, sale table, bench and posts on the walks of Rosa's and Juan's barns are solid, and you can sit on Juan's bench (B1831).
