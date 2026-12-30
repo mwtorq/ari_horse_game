@@ -1,6 +1,6 @@
 # Start here: pick up A Horse Chapter where it left off
 
-Updated Dec 29, 2026, 2:56 PM Central. A new copy is made every day at 5 AM Central, and each one covers everything since the copy before it.
+Updated Dec 30, 2026, 5:08 AM Central. A new copy is made every day at 5 AM Central, and each one covers everything since the copy before it.
 
 This page is enough to resume the work in a new session, with any assistant. It gives the state of the game, what is
 unfinished, and where every prompt, instruction and decision is kept.
@@ -23,26 +23,30 @@ To give this to a new assistant, paste: "Read docs/archive/START-HERE.md in the 
 
 ## Where the code stands
 
-- `ongoing` is the working branch, at `6db1f6d7`. `main` gets a pull request titled "MAIN: ..." after every 10 merges.
-- Latest download: [unity-dev-latest](https://github.com/mwtorq/ari_horse_game/releases/tag/unity-dev-latest), build 3630 ([run 52586603237](https://github.com/mwtorq/ari_horse_game/actions/runs/52586603237)).
+- `ongoing` is the working branch, at `22737030`. `main` gets a pull request titled "MAIN: ..." after every 10 merges.
+- Latest download: [unity-dev-latest](https://github.com/mwtorq/ari_horse_game/releases/tag/unity-dev-latest), build 3689 ([run 52719906432](https://github.com/mwtorq/ari_horse_game/actions/runs/52719906432)).
 - Builds run on GitHub Actions only, from `.github/workflows/build.yml`. There is no Mac.
 
 ## What was happening
 
-Written Dec 29, 2026, about 3:00 PM Central.
+Written Dec 30, 2026, about 5:15 AM Central.
 
-- The latest merged work is PR 1414 (fenced paddocks and pastures with gates, whole goods at every shop, empty counters after hours, one-line buttons, pets you can't step on, and the rest of the Dec 28 night list). Build 3630 (run 52586603237) made its downloads for iPhone and iPad, Android and Windows on Dec 29.
-- PR 1415 (MAIN) is merged, so `main` holds everything through PR 1414. The count toward the next MAIN pull request is 0 of 10.
-- One combined pull request is being built and is not open yet. Its branch is `claude/horses-map-mines-1798517954`, owned by the thread "Horses, riding and ranch". Other threads cut their own branch from it and hand it over to be merged in.
-  - It holds the user's notes on build 3630 (B1905 to B1929): solid stools, chests and shop doors, pets going around furniture, walking into the clock tower, fallen leaves, named horses in farm barns with a Negotiate button, herds on the map as horseshoes only, two new farms, two new Wild Oaks stores, clothes that fit the season, bushes that part around the player, ranch house fixes, the inside of the Old Quarry and better cave water.
-  - It also holds five older backlog items the user restarted on Dec 29: memory savings (B804), five city buildings to place (B760), more life in the sea city (B1569), cave interiors (B672, B524) and sounds for tack, drinking, gates and the pump (B140, B141).
-  - No check build starts without the user's go-ahead.
-- New rules from Dec 28 and 29: seasons last 12 game days each; colts and fillies grow up 4 days after the player gets them; a name ending in s takes only an apostrophe, and every apostrophe is the curly one; the game switches to the Cooler settings as soon as the device reads warm.
+- The latest merged work is PR 1445, merged Dec 30 at 3:19 AM Central. It fixes the City Horse Market (no stutter, solid sale horses, walk-in hall doors, buying beside the horses, real wheelbarrows, trailers and signs), the city job poses, full-width streets on the city's edge, traffic lights you can walk under, the grocery store's signs, aisle boards and goods, and leaves falling indoors.
+- Build 3689 (run 52719906432) made the downloads for iPhone and iPad, Android and Windows from it, all up by 4:23 AM Central on Dec 30. Check build 3688 (run 52713501265) passed first.
+- No pull request is open, and nothing is building.
+- PR 1427 (MAIN) is merged, so `main` holds the work through PR 1426. The count toward the next MAIN pull request is 8 of 10.
+- Merged since the last archive, in order: PR 1417 (build 3630 notes: solid shops, clock tower stairs, named farm horses with Negotiate, two farms, two Wild Oaks stores, sea animals, quarry and cave water, cave interiors, memory savings), PR 1419, PR 1420 (city jobs done by hand, a fuller western land), PRs 1421 to 1426 (market trailers and trucks, solid shop walls with a build check, job tools), PR 1428 and 1429 (sale hall, walls of homes and hotels), PR 1433 (people watching the sale, hay wagons, trash cans and saddles out of the barn walls, buttons off the open menu), PR 1440 (job poses, SALE RING sign, winter tundra hills, city people's faces and hair in the bright style), PR 1442 (name labels no longer show through walls) and PR 1445.
+- New rules from Dec 29 and 30:
+  - Estimates come from measured working minutes in the estimates log, not guesses. A clock time is the time now plus the table's minutes, said to the minute, with no padding and no rounding up. While a cause is unknown, quote only a fix. Every finished job logs its estimate against the actual time (PRs 1418, 1434 and 1441).
+  - No check build starts without the user's go-ahead, except to fix a failed build.
+  - A series of reports goes into one pull request, and open pull requests of one series are combined into one.
+  - A name ending in s takes only an apostrophe, and every apostrophe is the curly one.
+  - The paused threads (jobs, market, western land, lodging stalls) were resumed on Dec 29: the weekly-limit pause no longer applies.
 - Until Thursday, Dec 31, 11 AM Central, threads use Fable where the work benefits from it.
 - The user tests each download on iPhone, iPad, Android and PC, and reports problems in short messages, often with a screenshot. Each batch of reports becomes one pull request.
 - Every build goes to a Firebase group with only the user in it. Other testers get a build, with an email, only when a pull request in it has the `notify testers` label. Add that label only when the user asks.
 - Gem building (B1528, B1529) is noted but not started: the user said more notes are coming.
-- Waiting on the user: the privacy policy details (B1803), a check of the back door at level 10 (B1854), and their checks of the recent builds.
+- Waiting on the user: the privacy policy details (B1803), a check of the back door at level 10 (B1854), and their checks of the recent builds, including the sea animals and the walls at Ray's Clothing.
 - This archive is rebuilt every day at 5 AM Central until the user says otherwise, and each run covers everything since the run before it, whenever that was.
 - The prompts hold every message the user wrote in the project chat, except private ones (devices, tester invites, plan usage). Of the messages written inside single threads, and the choices picked on cards there, only some are included; the decisions made that way are in the design decisions record.
 
@@ -52,219 +56,79 @@ None.
 
 ### In `ongoing`, not yet in `main`
 
-None.
+- [#1428](https://github.com/mwtorq/ari_horse_game/pull/1428) City Horse Market sale hall: boarded stand backs with painted SEATING and SALE RING boards and a guard rail
+- [#1429](https://github.com/mwtorq/ari_horse_game/pull/1429) Walls of homes and hotels hold by rule too, and the porch check stops failing on plants over a solid table (fixes build 3662)
+- [#1433](https://github.com/mwtorq/ari_horse_game/pull/1433) Talk only shows for people who are really there, people watching the City Horse Market sale with hay wagons by the farrier, and barn food room cans and saddles clear of the walls
+- [#1434](https://github.com/mwtorq/ari_horse_game/pull/1434) Estimating rule: clock ETAs come from the table of real working minutes, with no padding or rounding up
+- [#1440](https://github.com/mwtorq/ari_horse_game/pull/1440) City job work bends the knees, City Horse Market gets one SALE RING sign and rounder wagon wheels, winter tundra hills read white, city people's faces take the soft light, and a backlog cleanup
+- [#1441](https://github.com/mwtorq/ari_horse_game/pull/1441) Estimating rules: quote only a fix while the cause is unknown, and every finished job tunes the minutes table; Estimates page
+- [#1442](https://github.com/mwtorq/ari_horse_game/pull/1442) Name labels, price cards and sparkles no longer show through walls
+- [#1445](https://github.com/mwtorq/ari_horse_game/pull/1445) City Horse Market: no stutter, solid sale horses, walk-in hall doors, buy beside the horses, real wheelbarrows, shelves and trailers; city job poses; full-width edge streets; walk under traffic lights; readable store signs; grocery aisle boards and goods; no leaves indoors
 
 ## Not finished
 
-42 backlog items are open, planned or in progress. Details are in [the backlog](decisions/request-backlog.md) under each ID.
+14 backlog items are open, planned or in progress. Details are in [the backlog](decisions/request-backlog.md) under each ID.
 
-- **B1858** A weekly archive of the project's whole history in the repo, every Monday (planned: to-do, not started; waits for the user's go)
 - **B1528** Different kinds of gems, with different values, used to build different things (noted, not started: the user said to wait for more notes)
 - **B1529** Workshop in Wild Oaks, and a smaller one in the city marketplace, builds things from your gems and materials (noted, not started: the user said to wait for more notes)
-- **B1470** Voices still heard at night at the ranch (Android build 2559, 10:19 PM; "still hear people talking in background (stablehands?) at 10pm") (open: source not found yet. No character has recorded speech, the theater murmur plays only inside the hall, and the ranch's night clips (owls, crickets,...)
-- **B1450** City and town people look odd: wet plastic skin and clothes, shell-like hair, washed-out eyes, walkers bump into the camera (in progress)
 - **B1129** The sign legibility check (B1425) in the build finds pillow: it runs with `python3 -P` instead of `-I`, which skipped the user site-packages where pip had just put pillow (failed in ongoing build 2064, run 51717598773) (Builds)
 - **B1134** Mer-horse horn and fluke: the horn read as a flat, glaring white cone and the fluke as small and thin in the Dec 25 stills (run 51710563640). Horn now ivory with a softer glow and a deeper spiral; fluke about 10% longer and 20% wider. (Breeds thread)
 - **B1128** Android APK job gets the same 16 GB swap file as the iOS export, so its Gradle step no longer runs out of memory (exit 137 in main run 51698597931) (Builds)
 - **B1127** Ongoing compiles again: the campfire embers' glow texture gets its own name in WorldTown.cs (PR 830 reused `glow`, error CS0136) (Builds)
 - **B1126** APK build step may run 120 min (job 145) so a cold Android import after the cache change can finish and save a full Library (ongoing run 51675209877 timed out at 90) (Builds)
 - **B1125** Android Library cache smaller (without Library/Bee and Library/Il2cppBuildCache; key v2) and main saves it only when it has none, so the ongoing Android cache stops being evicted by GitHub's 10 GB limit (ongoing run 51675209877 found none 20 min after a 6.7 GB save) (Builds)
-- **B804** Same ask: next memory steps (open)
-- **B140** Prep realistic sound driven by ground, actions and environment (first set live (PRs 54, 56, 61; run 50453268861); user: "sounds is good for now" (Dec 19). Still to add: tack, drinking, gate and pump sounds, breathing loops,...)
-- **B141** Horse sounds too (first set live (PRs 54, 56, 61; run 50453268861); user: "sounds is good for now" (Dec 19). Still to add: tack, drinking, gate and pump sounds, breathing loops,...)
 - **B12** Horse + rider match storyboards / realism (in progress in Unity: MakeHuman riders seated astride (B134, B142), paint horse and Akhal-Teke (B131, B132); open parts are gaits (B144), jumping (B145), faces...)
 - **B124** Unity M1 look pass toward concept 04a: lane, leafy trees, soft grass, wildflowers, barn battens, white paint, lighter sky (in progress as the realism work: trees (B167), matte ground (B189), walk-in barn (B161), country-town restyle (B198); judged against concept 04a and the 70% bar)
-- **B144** Horse gait of both horses is not realistic enough (in progress)
-- **B145** Jumping is unrealistic (in progress)
-- **B147** Akhal-Teke facial features are frightening (in progress)
 - **B149** Cache the Mac side of the build (measured: no saving found)
-- **B150** Vast world map in Unity, from the detailed render with the drawn sketch as the anchor (in progress (world map thread))
-- **B206** "Include in the opening story something about the town being...magical or like another world" (in progress (opening thread))
-- **B233** "ipad crashes after profile info" / "after Nana's horse naming also" (9th-gen iPad, 3 GB) (fix in progress)
-- **B641** Keep the README current automatically (coordinator follow-up to B640) (README check workflow + PR template, in the B640 PR)
-- **B522** "Signs indicating things like \"horse crossing\" in town" (in progress (world map thread, Dec 23))
-- **B523** "Expand the world to have additional small towns scattered around" (in progress (world map thread, Dec 23))
-- **B524** "Need to be able to fully explore caves" (in progress (world map thread, Dec 23))
-- **B525** "Distance should be miles not km" (in progress (world map thread, Dec 23))
-- **B526** "Hilltop Cave - can't enter?" and "Mossy Cave keeps preventing me from entering - resets me to outside cave" (in progress (world map thread, Dec 23))
 - **B527** "Drove through a tree" (in progress (world map thread, Dec 23))
-- **B528** "Can't enter buildings in sea city" / "All buildings in sea city should be enterable" (in progress (world map thread, Dec 23))
-- **B529** "More places in sea city" (in progress (world map thread, Dec 23))
 - **B671** Small towns at 60%: lanes are plain dirt (in progress (world map thread, Dec 23))
-- **B672** Cave dressing still simple (coordinator, Dec 23) (in progress (world map thread, Dec 23))
-- **B674** "city should be 6x bigger than it is, taking up NE corner"; "as city is expanded, notate the landmarks in the city on the world map. Don't show them in game until explored." (user, Dec 23) (in progress (world map thread))
-- **B675** "make it all 165ft and in view. regions found when you step inside them" (user, Dec 23) (in progress (world map thread))
-- **B687** Winter far tundra hills read flat gray (seasons thread, Dec 23) (open (world map thread))
-- **B688** "expand world to 6mi on each side, 36 sqmi / adjust/fill in with the new elements we've discussed accordingly", then "5.6ish miles each side instead" (user, Dec 23) (in progress (world map thread): 15 tiles, 9 km a side; far regions moved out; the 20 shop-thread landmark models placed)
 - **B171** Keep expanding the world, adding features and improving it (after the gate and townsfolk fixes) (in progress (world map thread): pass 3 first landmarks built (gem mine with timber headframe on the city road, cave mouth in the NW with a walk-in tunnel, NE...)
-- **B173** Going into the water gives an underwater "land" experience (walking on the sea bed); make water realistic (in progress: sea side built by the world map thread (World.WorldSea: depth at any point, wade from 0.35 m, swim from 1.25 m; underwater haze, no sky and blue...)
-- **B577** Pale see-through "lens" bands around the riders' eyes and temples in sunlight (clothes thread, from stills of run 51361363564) (diagnosed (people thread); fix is the ranch pipeline's sun shadow depth bias)
-- **B760** "all landmarks in the city can be entered and explored to some extent" (all 54 on the World map page) (in progress (shop interiors thread, Dec 24))
 
-1121 more are built and wait for the user to check them in the game. The newest 40:
+1199 more are built and wait for the user to check them in the game. The newest 40:
 
-- **B1903** You don't step on the dogs and cats that are out with you
-- **B1902** Ranch fences laid out as paddocks and pastures with gates
-- **B1901** Text on the bag's Sell buttons wraps and is cut off
-- **B1900** Shopkeepers still stand at the counter when the shop is closed
-- **B1899** The items outside Mark's Equipment can't be made out
-- **B1897** You float on the flowerpot at Fernhill
-- **B1896** You can walk through the flower box at Fernhill
-- **B1895** Seasons last 12 game days each
-- **B1894** Colts become stallions and fillies become mares 4 days after you get them
-- **B1893** Horses' back legs wobble when they are sent to a stall
-- **B1892** The map shows herds in the areas you have explored
-- **B1891** A button at the bottom of the map that takes you straight to your ranch
-- **B1890** Gem Mine and Old Quarry: minerals and crystals in random places every time
-- **B1889** Mining tells you what you found before the digging is done
-- **B1888** Observation Tower exhibit: who made the game, and first content
-- **B1887** Wild Oaks shows on the map from the start of a game
-- **B1886** A house chimney comes out through the outside wall
-- **B1885** The town square stone seems to hover over the ground
-- **B1884** The horse's hind legs jitter at walk and trot under a rider
-- **B1883** The rider's head goes through Rosa's roof
-- **B1882** A horse floats on the dressage fence
-- **B1881** The judge's stand roof turns invisible
-- **B1880** You float when standing on the dressage fence
-- **B1879** The dressage letter sign is wrong
-- **B1878** "Send dogs home" plays the call whistle again
-- **B1877** A horse's head goes through its stall wall
-- **B1876** "Jump" lies on top of "Out to porch"
-- **B1875** Go to Cooler as soon as the device reads warm, not only when it is hot
-- **B1874** The rider's arm goes into the stall wall
-- **B1873** "Take the hose" lies on top of Lead, To pasture and Bring out
-- **B1872** Tack room lights come on only after you are a little way in
-- **B1871** Food room: you can walk into the grain sacks, and the window is a flat blank pane
-- **B1870** Firebase description for testers lists everything since the last build they got
-- **B1868** Stall gates are solid, shut, swinging and open
-- **B1867** Grass over half of a city street by the parks
-- **B1866** Android builds go to Firebase too
-- **B1864** You can partly walk through a standing horse, and walking into it shoves it
-- **B1862** A loose horseshoe shows on the ground behind the horse's hind hoof
-- **B1861** The town notice board hides Ride and the horse's other buttons, and can't be tapped away
-- **B1860** Something flickers in the empty pet backpack before the dog goes in
+- **B1962** Something unseen blocks walking in the street near the City Horse Market
+- **B1961** The grocery store's aisle signs are blank and its bottom shelves hold plain blocks
+- **B1960** The grocery store's sign has letters that misread and is cut off
+- **B1959** The grocery store's OPEN sign sticks out of the wall
+- **B1958** The grocery store door shows the feed store's Jobs button
+- **B1957** A road lane ends in dirt by the City Horse Market gate
+- **B1956** The BUNKHOUSE sign at the market has its letters cut off at the top
+- **B1955** The SALE TODAY board at the market cannot be read
+- **B1954** The market horse trailers' stripes and panels stick out past the body
+- **B1953** No way to buy a horse at the City Horse Market office
+- **B1952** An odd opening in the sale hall's brick wall
+- **B1951** Shelves float under the arena shed
+- **B1950** The green box with a wheel by a barn stall is not clear
+- **B1949** Leaves fall inside the house
+- **B1947** You can walk through the sale horses at the City Horse Market
+- **B1946** City Horse Market is slow to arrive at and choppy to walk in
+- **B1945** Horse name labels show through walls
+- **B1944** The estimates log is a page you can open
+- **B1942** At the City Horse Market the hay wagon wheels look 12-sided up close, and people in the sale hall's side stands nod sideways (part of B1080)
+- **B1941** The sale hall's painted signs are in the wrong place
+- **B1940** The farm stand's action button shows on top of the open menu
+- **B1939** A trash can stands inside a wall
+- **B1938** Juan answers when you talk to him although he is not there and his shop is closed
+- **B1937** The walls of Ray's Clothing are not solid: you can walk through them
+- **B1936** A live page that shows the progress of each build being watched, step by step
+- **B1935** Estimates run far above the real effort: review past work and find a better way to estimate
+- **B1934** The notes sent to testers cover everything since the last build that notified them
+- **B1932** Wake-up time is 6 AM instead of 6:30 AM
+- **B1930** The farm stand shows the items you put out for sale
+- **B1929** A door to the outside in the ranch house mudroom
+- **B1928** Mudroom of the ranch house: boots poke through the bench rack, and the ceiling is a flat dark plane
+- **B1927** A doorway in the ranch house flickers, and a table lamp's rod runs up toward the ceiling
+- **B1926** Bushes part around you and spring back when you walk through them
+- **B1925** Proper apostrophes in all game text and signs, such as Alexis’ Farm
+- **B1924** Better drawn water in the caves, the quarry and the mine
+- **B1923** Inside the quarry: flat crystals, a white panel, smeared walls and a cart off its rails
+- **B1922** Map: wild herds show as horseshoes only, with no label
+- **B1921** A store in Wild Oaks owned by Elise
+- **B1920** A store in Wild Oaks owned by Ethan
+- **B1919** Two more farms on the map, one owned by Maxenne and one by Alexis
 
 ## The user's last three days of messages
 
-- Dec 26, 3:01 PM: merged
-- Dec 26, 3:05 PM: more detail of the surrounding countryside from the Observation Tower
-- Dec 26, 3:06 PM: finer detail - not the limited view detail previously instructed
-- Dec 26, 3:09 PM: 1327?
-- Dec 26, 3:10 PM: in progress header is a wall of text again
-- Dec 26, 3:11 PM: ios build for heat fix?
-- Dec 26, 3:13 PM: I canceled 3486
-- Dec 26, 3:14 PM: stop using British terms - use American terms.  ex. "lift" instead of elevator
-- Dec 26, 3:14 PM: tell me what you fix
-- Dec 26, 3:18 PM: show latest Windows download at top of builds page, too
-- Dec 26, 3:25 PM: merged
-- Dec 26, 3:26 PM: merged
-- Dec 26, 3:33 PM: expedite 1327?
-- Dec 26, 3:42 PM: 3513 replaced 3504?
-- Dec 26, 3:46 PM: not working on anything?
-- Dec 26, 3:49 PM: the pet adoption center is the 55th city landmark?
-- Dec 26, 3:49 PM: start work on the observation tower exhibit on how the game was made
-- Dec 26, 3:49 PM: when taking the elevator, you choose if you want to go to the exhibit floor or the observation deck
-- Dec 26, 3:51 PM: good
-- Dec 26, 3:57 PM: when ALL stores/shops/businesses/etc. are CLOSED for the day, can they be entered still?  Previously instruction was given to prevent that.
-- Dec 26, 3:57 PM: town & city
-- Dec 26, 4:44 PM: did a build supercede 3526 yet?
-- Dec 26, 4:54 PM: that build is not needed
-- Dec 26, 4:54 PM: 3524 also not needed
-- Dec 26, 5:01 PM: merged
-- Dec 26, 5:01 PM: fixes all dog images in adoption book?
-- Dec 26, 5:10 PM: nothing else working?
-- Dec 26, 5:11 PM: so why doesn't In Progress reflect this?
-- Dec 26, 5:14 PM: cancel 3532
-- Dec 26, 5:18 PM: pet adoption - this is the order of adoption: / * first you hit "adopt" button / * takes you to a kennel where the animal is / * toys (balls, cat toys) to play with in there / * play with the animal, to build a bond / * feed/water them to make sure you know how to / * then the animal goes to your house / * they can ride in the car/trailer with you / * cat can sit in a pouch on the horse's saddle (
-- Dec 26, 5:19 PM: cancel other check builds running
-- Dec 26, 5:19 PM: 3513 and 3535 should be only builds running right now
-- Dec 26, 5:21 PM: I won't merge 1344 so you can get pet adoption process in it
-- Dec 26, 5:22 PM: make 1344 and 1345 one pr
-- Dec 26, 5:22 PM: put 1346 in 1344 too
-- Dec 26, 5:42 PM: pet adoption process?
-- Dec 26, 5:43 PM: 1344 merged
-- Dec 26, 5:43 PM: main now
-- Dec 26, 5:45 PM: merged
-- Dec 26, 5:53 PM: yes
-- Dec 26, 5:53 PM: so where will the 3 downloads be available?
-- Dec 26, 5:57 PM: I canceled 3535 after ipa download
-- Dec 26, 6:07 PM: should 3535 have the middle level exhibit in observation tower?
-- Dec 26, 6:07 PM: okay
-- Dec 26, 6:08 PM: let me know when each of the ipa/apk/windows builds for 3541 are done
-- Dec 26, 6:23 PM: City horse market shop says Grand Hotel / Can still enter closed businesses (like the city horse market shop) / iPhone still getting hot on “cooler” mode
-- Dec 26, 6:23 PM: [attached: IMG_0668.png]
-- Dec 26, 6:25 PM: Also city horse market shop sign says “open” when it is closed / Make sure this sign changes for any business when open or closed
-- Dec 26, 6:25 PM: Just crashed on iPhone [IMG_0669.png]
-- Dec 26, 6:25 PM: First time
-- Dec 26, 6:26 PM: What is the black rectangle at bottom?
-- Dec 26, 6:27 PM: [crash report file]
-- Dec 26, 6:29 PM: So adjusting to what?
-- Dec 26, 6:30 PM: Put all this work in one pr
-- Dec 26, 6:32 PM: I still see 4 pr
-- Dec 26, 6:34 PM: Merged 1350
-- Dec 26, 6:37 PM: Should I merge that one?
-- Dec 26, 6:38 PM: Cancel 3546
-- Dec 26, 6:38 PM: Everything?
-- Dec 26, 6:59 PM: You didn’t let me know about 3541 / Now actually DO for 3548
-- Dec 26, 7:22 PM: When reading an exhibit on the observation tower exhibit floor, you can't close the read dialog
-- Dec 26, 7:30 PM: Merhorse horns lean back instead of up
-- Dec 26, 7:43 PM: fixed yet?
-- Dec 26, 7:43 PM: merged
-- Dec 26, 7:44 PM: new build?
-- Dec 26, 7:47 PM: 3548 city horse market still shows "open" and can be entered, but no longer shows Shop button
-- Dec 26, 7:47 PM: after hours
-- Dec 26, 7:48 PM: same for any other business/shop, too
-- Dec 26, 7:49 PM: you said this was already fixed, though?
-- Dec 26, 7:49 PM: well, I canceled the 1350 check build
-- Dec 26, 7:51 PM: I am going to cancel 3554 so the build from this fix supercedes it
-- Dec 26, 7:53 PM: pr?
-- Dec 26, 7:57 PM: cancel 3548
-- Dec 26, 7:59 PM: rule: from now on, when I give you a series of additions/updates/fixes/bug requests/etc., consolidate them all together into a single PR if at all possible
-- Dec 26, 8:00 PM: 3548 isn't canceled yet?
-- Dec 26, 8:01 PM: "right now"
-- Dec 26, 8:03 PM: 1356 merged
-- Dec 26, 8:32 PM: cancel call but 3556, 3560
-- Dec 26, 8:37 PM: why is 3556 taking so long?
-- Dec 26, 9:03 PM: make days last 48 real minutes, not 24
-- Dec 26, 9:08 PM: merged
-- Dec 26, 9:10 PM: I canceled 3560
-- Dec 26, 10:20 PM: nothing is active, though?
-- Dec 26, 10:38 PM: on PC, the person/horses look very plastic
-- Dec 26, 10:38 PM: shimmery
-- Dec 26, 10:47 PM: iPhone feet are in the ground again / [attached: IMG_0670.png]
-- Dec 26, 10:49 PM: Put horse names on stable stalls
-- Dec 26, 10:54 PM: When horse stats are shown, Name and Hide buttons also need hidden when something overlays horse stats
-- Dec 26, 10:54 PM: [attached: IMG_0671.png]
-- Dec 26, 10:55 PM: Stats are also moved in this screen shot when overlay
-- Dec 26, 11:04 PM: Clock should not run while looking at map
-- Dec 26, 11:05 PM: Also when looking in bag
-- Dec 26, 11:06 PM: Restart check build
-- Dec 26, 11:11 PM: I canceled them
-- Dec 26, 11:15 PM: Merged
-- Dec 26, 11:34 PM: 3565 canceled
-- Dec 27, 12:10 AM: the player’s farm.  What is going on here? / [attached: IMG_0672.png]
-- Dec 27, 12:20 AM: all white/windows invisible, though?
-- Dec 27, 12:21 AM: merged
-- Dec 27, 12:29 AM: Are ribbons properly being tracked in your bag??
-- Dec 27, 12:33 AM: Floating coat hook in ranch doorway / [attached: IMG_0673.png]
-- Dec 27, 12:41 AM: Bridles still offensive looking / [attached: IMG_0674.png]
-- Dec 27, 12:41 AM: At mall saddlery
-- Dec 27, 12:43 AM: Why did my tricolor Jack Russell become brown? / [attached: IMG_0675.png]
-- Dec 27, 12:48 AM: Still brown after teleporting home
-- Dec 27, 12:49 AM: In Progress still outdated !
-- Dec 27, 12:50 AM: That did work for now
-- Dec 27, 12:52 AM: Able to try to sneak around a closed door.  Still cannot get in. / [attached: IMG_0676.png, IMG_0677.png]
-- Dec 27, 12:54 AM: It flipped the open sign too / [attached: IMG_0678.png]
-- Dec 27, 12:54 AM: Went back to closed when I backed away
-- Dec 27, 12:55 AM: Yield sign in sidewalk / [attached: IMG_0679.png]
-- Dec 27, 1:00 AM: Remind me tomorrow
-- Dec 27, 1:01 AM: So all is in pr?
-- Dec 27, 1:02 AM: One pr
-- Dec 27, 1:03 AM: Can’t change profile name / Can’t change horse names / Can’t name tamed wild horses / Fix all
-- Dec 27, 1:04 AM: They don’t “fail” - you just can’t
-- Dec 27, 1:04 AM: Also to rename your ranch
-- Dec 27, 1:06 AM: Make it theoretically possible (but still statistically unlikely) for you to come across a horse you sold at some point.  It would have the same name you’d given it.
-- Dec 27, 1:22 AM: Two pr combined?
 - Dec 27, 9:13 AM: Yes
 - Dec 27, 9:14 AM: Build 3568 fixes/changes are tested good
 - Dec 27, 9:15 AM: You didn't update In Progress!l
@@ -663,14 +527,149 @@ None.
 - Dec 29, 2:48 PM: Kick things up to use Fable where appropriate til Thurs
 - Dec 29, 2:49 PM: What else sits unworked or incomplete in backlog?
 - Dec 29, 2:50 PM: Adjust weekly history archive to be daily at 5am until further notice
+- Dec 29, 2:50 PM: Adjust weekly history archive to be daily at 5am until further notice
 - Dec 29, 2:52 PM: Complete backlog items: / Next round of iPad and iPhone memory savings / Five city buildings / More life in sea city / Cave interiors / Sounds
+- Dec 29, 2:52 PM: But separate threads? / All things being worked right now should land in one pr
+- Dec 29, 2:53 PM: Run daily archive now
+- Dec 29, 2:53 PM: Spread it across appropriate threads
 - Dec 29, 2:53 PM: Run daily archive now
 - Dec 29, 2:54 PM: No matter its timing, archive should always be since last archive run
+- Dec 29, 2:57 PM: Farmstand should reflect the items for sale [IMG_0752.png] [IMG_0753.png]
+- Dec 29, 2:59 PM: Negotiation work?
+- Dec 29, 3:01 PM: No pr yet?
+- Dec 29, 3:02 PM: Wake up time becomes 6am instead of 6:30am
+- Dec 29, 3:34 PM: Almost done?
+- Dec 29, 3:41 PM: Waiting for the work to complete
+- Dec 29, 3:48 PM: Merged
+- Dec 29, 3:49 PM: Notify testers
+- Dec 29, 3:49 PM: Notes since when?
+- Dec 29, 3:50 PM: This should be sending notes since the last time notify testers was flagged yes!
+- Dec 29, 3:50 PM: So 3635 goes back to which build?
+- Dec 29, 3:51 PM: Good
+- Dec 29, 3:52 PM: How long til iOS ipa done for 3635?
+- Dec 29, 3:53 PM: Why is it doing that?
+- Dec 29, 3:57 PM: Your estimating has been way off.  This was estimated significantly higher than the actual effort.  It is good things are taking less effort, but the estimates are proving worthless.  Reexamine your past efforts to come up with a better way of estimating.
+- Dec 29, 3:59 PM: Note I am now on an Ultra license, not Max
+- Dec 29, 4:01 PM: Build 3630 - fences/gates by barn are good / Estimate changes are good
+- Dec 29, 4:01 PM: [IMG_0754.jpeg]
+- Dec 29, 4:02 PM: But you aren’t doing anything now, so 4:16 shouldn’t be much different
+- Dec 29, 4:04 PM: Merged
+- Dec 29, 4:06 PM: Status?
+- Dec 29, 4:10 PM: Resume
+- Dec 29, 4:11 PM: Is this done?
+- Dec 29, 4:11 PM: Resume
+- Dec 29, 4:11 PM: Status?
+- Dec 29, 4:12 PM: Status?
+- Dec 29, 4:13 PM: Resume
+- Dec 29, 4:14 PM: Resume
+- Dec 29, 4:18 PM: Estimate stuff in that thread
+- Dec 29, 4:18 PM: Not what I meant
+- Dec 29, 4:18 PM: I meant: there is estimate stuff in the estimate thread
+- Dec 29, 4:20 PM: 3635 pc failed
+- Dec 29, 4:21 PM: Cancel 3635
+- Dec 29, 4:22 PM: Merge 1419?
+- Dec 29, 4:22 PM: Conflicts
+- Dec 29, 4:26 PM: Other work in flight going into a separate pr?
+- Dec 29, 4:35 PM: Check build
+- Dec 29, 5:12 PM: 3640 3641 failures
+- Dec 29, 5:12 PM: So merge 1419?
+- Dec 29, 5:13 PM: Merged
+- Dec 29, 5:13 PM: 1420 status?
+- Dec 29, 5:20 PM: Estimate thread thinks it has a basis for better estimates now
+- Dec 29, 5:21 PM: So what’s running?
+- Dec 29, 5:22 PM: 3643 3644
+- Dec 29, 5:24 PM: 1420 merge after 3644?
+- Dec 29, 5:30 PM: I’ll look
+- Dec 29, 6:01 PM: Cinema audience, cloud import good
+- Dec 29, 6:08 PM: For when you are monitoring builds, create a new artifact that realtime documents the progress of each of those builds.  Limited need to historic record - this is mostly for realtime visibility to progress. / Document time and detail of steps completed or in progress.
+- Dec 29, 6:08 PM: Limited need for historic record I mean
+- Dec 29, 6:09 PM: Put as much step detail in as you can derive
+- Dec 29, 6:09 PM: 1420 merged
+- Dec 29, 6:11 PM: How did you derive this detail - this is regarding your comment you cannot read GitHub?
+- Dec 29, 6:11 PM: Okay
+- Dec 29, 6:14 PM: You said it would take 25 minutes
+- Dec 29, 6:14 PM: Merged
+- Dec 29, 6:38 PM: Walls not solid [IMG_0758.png] [IMG_0759.png]
+- Dec 29, 6:38 PM: Also was able to walk through that chest
+- Dec 29, 6:40 PM: Leaves accumulate in build 3643
+- Dec 29, 6:40 PM: ?
+- Dec 29, 6:40 PM: Asking if that was in 3643
+- Dec 29, 6:42 PM: Yes, I see accumulation [IMG_0760.png]
+- Dec 29, 6:52 PM: 1422 merged
+- Dec 29, 6:58 PM: Approving or, no check build
+- Dec 29, 6:58 PM: Or
+- Dec 29, 6:58 PM: Pr
+- Dec 29, 6:59 PM: Merged
+- Dec 29, 7:01 PM: Do not show canceled builds on build progress / When waiting, show blocker build
+- Dec 29, 8:09 PM: All 3 merged
+- Dec 29, 8:42 PM: Pr merged
+- Dec 29, 8:46 PM: Merged
+- Dec 29, 8:52 PM: Talk to Juan and get a response when he isn’t there and shop is closed l [IMG_0761.png]
+- Dec 29, 8:55 PM: Trash can in wall [IMG_0762.png]
+- Dec 29, 9:04 PM: Trash can fix?
+- Dec 29, 9:05 PM: Combine 1430 1431 1432
+- Dec 29, 9:06 PM: Button overlay [IMG_0763.png]
+- Dec 29, 9:07 PM: I will merge as is
+- Dec 29, 9:08 PM: Waiting
+- Dec 29, 9:12 PM: You said 9:20
+- Dec 29, 9:12 PM: Bad estimate
+- Dec 29, 9:13 PM: Merged
+- Dec 29, 9:19 PM: 1434 merged
+- Dec 29, 9:51 PM: 3680 fail
+- Dec 29, 9:52 PM: Crowd?
+- Dec 29, 9:53 PM: Signs mispositioned [1798602781978.jpeg]
+- Dec 29, 9:58 PM: What else is incomplete in backlog?
+- Dec 29, 10:00 PM: Night voices is fine / City people yes
+- Dec 29, 10:02 PM: 35 mins?
+- Dec 29, 10:03 PM: I didn't say it was too high.  I just asked.  Now you're flip-flopping.
+- Dec 29, 10:04 PM: But you've been overestimating.
+- Dec 29, 10:05 PM: Single open pr
+- Dec 29, 10:06 PM: Tundra looks better
+- Dec 29, 10:06 PM: Make estimates log an artifact
+- Dec 29, 10:08 PM: Are you using this data to further tweak future estimates?
+- Dec 29, 10:10 PM: 1440 merged
+- Dec 29, 10:11 PM: Merged
+- Dec 29, 10:13 PM: B171 and b124 seem done
+- Dec 29, 10:15 PM: B12 and b344 also done
+- Dec 29, 10:18 PM: Yes
+- Dec 29, 10:29 PM: Text bleeding through wall at Ethan's [1000052505.jpg]
+- Dec 29, 10:31 PM: Text behind Juan's [1000052507.jpg]
+- Dec 29, 10:33 PM: Merged
+- Dec 29, 10:37 PM: Works
+- Dec 29, 10:41 PM: City Horse Market took a few seconds to teleport to / Slow/choppy walking once there / Plus attached / Android 3675 [1000052509.jpg]
+- Dec 29, 10:41 PM: Game froze up for the choppyness
+- Dec 29, 10:41 PM: Attached was me walking through a horse
+- Dec 30, 2:02 AM: Leaves falling inside house [IMG_0764.png]
+- Dec 30, 2:08 AM: What is this wheelbarrow looking thing? [IMG_0765.png]
+- Dec 30, 2:08 AM: One pr for this stuff
+- Dec 30, 2:09 AM: What about 1445?
+- Dec 30, 2:09 AM: Another wheelbarrow looking thing [IMG_0766.png]
+- Dec 30, 2:11 AM: Floating shelves? [IMG_0767.png]
+- Dec 30, 2:11 AM: So no 1446?
+- Dec 30, 2:14 AM: What is this opening? [IMG_0768.png]
+- Dec 30, 2:15 AM: Says all horses are supposed to be bought at market office.  This is the office.  How? [IMG_0769.png]
+- Dec 30, 2:15 AM: Sale ring inaccessible [IMG_0770.png]
+- Dec 30, 2:16 AM: What about that opening?
+- Dec 30, 2:17 AM: Another blocked entrance [IMG_0771.png]
+- Dec 30, 2:17 AM: [IMG_0772.png]
+- Dec 30, 2:18 AM: Trailer decals extend beyond [IMG_0773.png]
+- Dec 30, 2:19 AM: Sign illegible [IMG_0774.png]
+- Dec 30, 2:20 AM: Bunkhouse sign [IMG_0775.png]
+- Dec 30, 2:21 AM: Road lane ends in dirt [IMG_0776.png]
+- Dec 30, 2:22 AM: Jobs sign at grocery store / Open sign [IMG_0777.png]
+- Dec 30, 2:23 AM: Sign [IMG_0778.png]
+- Dec 30, 2:23 AM: Grocery aisle signs [IMG_0779.png]
+- Dec 30, 2:25 AM: Something blocking me from walking in street near city market [IMG_0780.png]
+- Dec 30, 2:37 AM: Check build
+- Dec 30, 2:50 AM: Waiting on what?
+- Dec 30, 3:19 AM: Done
+- Dec 30, 3:19 AM: 1445 merged
 
 ## The full record
 
-- **Prompts**: 2354 messages, word for word, one file per day.
-  - [Tue, Dec 29](prompts/2026-12-29.md): 55 messages
+- **Prompts**: 2488 messages, word for word, one file per day.
+  - [Wed, Dec 30](prompts/2026-12-30.md): 25 messages
+  - [Tue, Dec 29](prompts/2026-12-29.md): 164 messages
   - [Mon, Dec 28](prompts/2026-12-28.md): 142 messages
   - [Sun, Dec 27](prompts/2026-12-27.md): 227 messages
   - [Sat, Dec 26](prompts/2026-12-26.md): 221 messages

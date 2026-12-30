@@ -1,4 +1,4 @@
-<!-- Weekly copy of docs/world-map-guide.md on the ongoing branch, Dec 29, 2026, 2:56 PM Central. Edit the original, not this. -->
+<!-- Weekly copy of docs/world-map-guide.md on the ongoing branch, Dec 30, 2026, 5:08 AM Central. Edit the original, not this. -->
 
 > **About this file.** Copied from the old Cursor Project store (Dec 2026). "the user" is an old nickname: read it as "the user." The sketch and the accepted render are in this repo at [`media/concept-art/world-map-guide.jpg`](../media/concept-art/world-map-guide.jpg) (photographed rotated; use the compass below, not the photo's edges) and [`media/concept-art/world-map-render.jpg`](../media/concept-art/world-map-render.jpg) (north is up; only the JPG exists here). Other image paths under `/cursor/stores/…` point to the old store.
 
