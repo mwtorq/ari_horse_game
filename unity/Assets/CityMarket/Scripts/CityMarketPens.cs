@@ -26,6 +26,8 @@ namespace CityMarket
         Transform root;
         readonly List<Transform> spots = new List<Transform>();
         readonly List<(GameObject go, HorseDealer.Offer offer, Animator anim, float grazeAt)> shown = new List<(GameObject, HorseDealer.Offer, Animator, float)>();
+        // B1946: the horses still to be made, one a frame (making all sixteen in one frame held the game for seconds)
+        readonly Queue<(HorseDealer.Offer offer, int place)> toMake = new Queue<(HorseDealer.Offer, int)>();
         string signature = "";
         float checkAt, findAt;
         GUIStyle card;
@@ -142,30 +144,51 @@ namespace CityMarket
                 spots.AddRange(Spots(root));
             }
             Graze();
+            MakeOne();
             if (Time.time < checkAt) return;
             checkAt = Time.time + 1.5f;
             float d = Vector3.Distance(transform.position, root.position);
             if (d > HideFrom) { Clear(); return; }
-            if (d > ShowFrom && shown.Count == 0) return;
+            if (d > ShowFrom && shown.Count == 0 && toMake.Count == 0) return;
             var dealer = HorseDealer.Instance;
             if (dealer == null || spots.Count == 0) return;
             var want = OnShow(dealer);
             string sig = "";
             foreach (var o in want) sig += o.key + ";";
-            if (sig == signature && shown.Count == Mathf.Min(want.Count, spots.Count)) return;
-            signature = sig;
+            // B1946 (user, Dec 29, 2026: "Slow/choppy walking once there", "Game froze up"): this used to compare the
+            // number of horses standing with the number wanted too. A breed with no wild horse left to copy (you tamed
+            // it) made one fewer, so every 1.5 s all the horses were thrown away and made again, for as long as you
+            // stayed. The stock's signature alone says whether anything changed.
+            if (sig == signature) return;
             Clear();
             signature = sig;
-            for (int i = 0; i < want.Count && i < spots.Count; i++)
-            {
-                var src = HorseDealer.Template(want[i].breed);
-                if (src == null) continue;
-                var go = Economy.RosaPen.MakeDisplay(src, want[i].coat, spots[Place(i, spots.Count)], "ForSale" + i);
-                if (go == null) continue;
-                var anim = go.GetComponentInChildren<Animator>();
-                if (anim != null) anim.speed = Random.Range(0.85f, 1.1f);
-                shown.Add((go, want[i], anim, Time.time + Random.Range(2f, 12f)));
-            }
+            for (int i = 0; i < want.Count && i < spots.Count; i++) toMake.Enqueue((want[i], Place(i, spots.Count)));
+        }
+
+        void MakeOne()
+        {
+            if (toMake.Count == 0) return;
+            var next = toMake.Dequeue();
+            if (next.place < 0 || next.place >= spots.Count || spots[next.place] == null) return;
+            var src = HorseDealer.Template(next.offer.breed);
+            if (src == null) return;
+            var go = Economy.RosaPen.MakeDisplay(src, next.offer.coat, spots[next.place], "ForSale" + next.place);
+            if (go == null) return;
+            Solid(go);
+            var anim = go.GetComponentInChildren<Animator>();
+            if (anim != null) anim.speed = Random.Range(0.85f, 1.1f);
+            shown.Add((go, next.offer, anim, Time.time + Random.Range(2f, 12f)));
+        }
+
+        /// <summary>B1947 (user, Dec 29, 2026: "Attached was me walking through a horse"): a horse on show is solid.
+        /// MakeDisplay takes every collider off its still copy, so it gets one body-long capsule back.</summary>
+        static void Solid(GameObject go)
+        {
+            var cap = go.AddComponent<CapsuleCollider>();
+            cap.direction = 2;                                               // along the back
+            cap.radius = 0.42f;
+            cap.height = 2.2f;
+            cap.center = new Vector3(0f, 1.05f, 0.05f);
         }
 
         /// <summary>Spreads the stock over the grounds: the ring, the arena and a paddock first, then the stalls.</summary>
@@ -196,6 +219,7 @@ namespace CityMarket
         {
             foreach (var s in shown) if (s.go != null) Destroy(s.go);
             shown.Clear();
+            toMake.Clear();
             signature = "";
         }
 

@@ -1239,6 +1239,8 @@ Use those only for testing a branch.
   - Horses on show in the sale pens keep their breed's true build, and each horse's picture card frames the whole horse, from a Falabella to a Shire.
   - The farther a seller is from town, the more of its horses are rare: the City Horse Market sells sixteen horses at a time, almost all rare breeds, and they stand in its barns' stalls, its paddocks, its sale ring, its arena and its round pen, each with a card (breed, coat, price, stats) when you walk up;
   - you buy them at the market office inside the gate.
+  - The horses on show are solid, so you walk around them and not through them.
+  - They come out one at a time as you arrive, and the watchers in the sale hall stands appear only once you are near the hall, so the market no longer stutters or holds the game up on a phone.
   - Now and then a homestead where you can stay the night has one or two horses for sale.
   - Horses for sale always stand level and square, wherever the horse they were copied from happened to be grazing.
   - A new horse goes to the lowest free stall.
