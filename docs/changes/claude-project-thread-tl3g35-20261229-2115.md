@@ -1,0 +1,2 @@
+## decisions: How the user wants the work run
+- **Dec 29, 9:12 PM (B1935):** "You said 9:20", "Bad estimate": a clock time or ETA comes from the same table of working minutes as a usage estimate. It is the time now plus the table's minutes, said to the minute and never rounded up to a tidy time, with no buffer added; build time is added only when a build is part of the job, taken from the last run of that kind.
