@@ -317,6 +317,43 @@ namespace People.EditorTools
             finally { Style.StyleLook.Restore(); }
         }
 
+        // The city and background people's faces and hair in the bright style (B1450), as scenery (before) and as
+        // people (after): people-city_<name>-bright-before.png and -bright.png.
+        static readonly string[] CityHeadNames = { "Female_Adult_04", "Female_Adult_08", "Male_Adult_05", "Male_Adult_02", "Business_Female_01", "Business_Male_01" };
+
+        static void CityHeads(string dir, Camera cam, Action<Camera, string> render)
+        {
+            try
+            {
+                foreach (bool before in new[] { true, false })
+                {
+                    Style.StyleLook.CityHeadsAsScenery = before;
+                    Style.StyleLook.Apply();
+                    foreach (var name in CityHeadNames)
+                    {
+                        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/Background_{name}.prefab");
+                        if (prefab == null) continue;
+                        var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                        try
+                        {
+                            go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                            foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>()) mb.enabled = false;
+                            var anim = go.GetComponent<Animator>();
+                            if (anim == null) continue;
+                            anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                            Pose(anim, "Idle", 0.25f, 0f);
+                            Face(cam, anim);
+                            Shoot(anim, cam, render, Path.Combine(dir, $"people-city_{name.ToLowerInvariant()}-bright{(before ? "-before" : "")}.png"), anim.isHuman);
+                        }
+                        finally { UnityEngine.Object.DestroyImmediate(go); }
+                    }
+                    Style.StyleLook.Restore();
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[People] city head stills: " + e); }
+            finally { Style.StyleLook.CityHeadsAsScenery = false; Style.StyleLook.Restore(); }
+        }
+
         static void TownsfolkSunlit(string dir, Camera cam, Action<Camera, string> render)
         {
             var sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
@@ -385,6 +422,7 @@ namespace People.EditorTools
                     finally { UnityEngine.Object.DestroyImmediate(go); }
                 }
                 HairBothLooks(dir, cam, render);
+                CityHeads(dir, cam, render);
             }
             finally
             {
