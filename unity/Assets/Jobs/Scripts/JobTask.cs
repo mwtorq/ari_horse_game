@@ -548,7 +548,7 @@ namespace Jobs
             if (down <= 0.001f || hips == null || thighL == null || shinL == null || footL == null || thighR == null || shinR == null || footR == null) return;
             Vector3 fl = footL.position, fr = footR.position;
             Quaternion ql = footL.rotation, qr = footR.rotation;
-            hips.position += -U * down - F * (down * 0.45f);
+            hips.position += -U * down - F * (down * 0.22f);       // 0.45 back read as sitting on a chair that is not there
             for (int k = 0; k < 2; k++)
             {
                 CityLife.CityPlay.IK(thighL, shinL, footL, fl, F);
@@ -691,7 +691,7 @@ namespace Jobs
                     break;
             }
             // Low work is done with the knees as well as the back.
-            float sink = move == "low" || move == "nail" ? 0.24f : move == "scoop" ? 0.14f : move == "pour" ? 0.1f : move == "fork" ? bend / 32f * 0.09f : 0f;
+            float sink = move == "low" || move == "nail" ? 0.18f : move == "scoop" ? 0.12f : move == "pour" ? 0.08f : move == "fork" ? bend / 32f * 0.06f : 0f;
             Crouch(sink * w, F, U);
             if (spine != null && bend > 0f) spine.rotation = Quaternion.AngleAxis(bend * w, R) * spine.rotation;
             if (useL) Reach(true, l, w);
