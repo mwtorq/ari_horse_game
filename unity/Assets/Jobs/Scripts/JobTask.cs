@@ -523,6 +523,12 @@ namespace Jobs
         void FindBones()
         {
             fig = player != null ? player.riderFigure : null;
+            BonesOf(fig);
+        }
+
+        void BonesOf(Transform f)
+        {
+            fig = f;
             if (fig == null) return;
             anim = fig.GetComponentInChildren<Animator>(true);
             if (anim == null || !anim.isHuman) { handR = null; return; }
@@ -572,7 +578,12 @@ namespace Jobs
                 if (Flat(look - P).magnitude > 0.5f) player.TurnTo(look, Mathf.Clamp01(Time.deltaTime * 6f));
                 Pose(g.move, workT, g.height, P, F, R, U);
             }
-            else if (propName.Length > 0 && prop != null)
+            else if (propName.Length > 0 && prop != null) HoldLoad(P, F, R, U);
+        }
+
+        /// <summary>What you carry between spots: a crate or a flake in both arms, anything else hanging from the right hand.</summary>
+        void HoldLoad(Vector3 P, Vector3 F, Vector3 R, Vector3 U)
+        {
             {
                 if (TwoHands(propName))
                 {
@@ -703,6 +714,28 @@ namespace Jobs
                     prop.SetPositionAndRotation(down, propName == "fork" ? Quaternion.LookRotation(U, F) : Quaternion.LookRotation(F, U));
                 }
             }
+        }
+
+        /// <summary>For the build's stills, where no game runs: stands a figure at a kind of work t seconds in (or, with no
+        /// move, carrying a load) with the tool in its hands. Returns what it made, for the caller to remove.</summary>
+        public static List<GameObject> StillPose(Transform figure, string move, float t, float height, string tool, string carry)
+        {
+            var made = new List<GameObject>();
+            var go = new GameObject("JobTaskStill");
+            made.Add(go);
+            var jt = go.AddComponent<JobTask>();
+            jt.BonesOf(figure);
+            if (jt.fig == null || jt.handR == null || jt.handL == null) return made;
+            jt.blend = 1f;
+            jt.toolName = tool ?? (move != null ? ToolOf(move) : null) ?? "";
+            if (jt.toolName.Length > 0) { jt.toolT = jt.MakeProp(jt.toolName); if (jt.toolT != null) made.Add(jt.toolT.gameObject); }
+            jt.propName = carry ?? "";
+            if (jt.propName.Length > 0) { jt.prop = jt.MakeProp(jt.propName); if (jt.prop != null) made.Add(jt.prop.gameObject); }
+            Vector3 P = figure.position, F = figure.forward, R = figure.right, U = Vector3.up;
+            if (move != null) jt.Pose(move, t, height, P, F, R, U);
+            else if (jt.prop != null) jt.HoldLoad(P, F, R, U);
+            jt.toolT = null; jt.prop = null;        // the caller's to remove
+            return made;
         }
 
         void OnDestroy()
