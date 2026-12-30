@@ -1044,6 +1044,7 @@ Use those only for testing a branch.
 - **In and out through the gate:** a horse walking to or from its stall swings through the open gate on a curve, and steps round to face it before it walks out (B1853).
 - **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind.
   - The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
+  - The two galvanized cans in the food room stand clear of the barn wall, and the build fails if anything on the floor of either room stands in a wall.
   - The grain sacks are solid, and both rooms have clear glass windows with bars (B1871).
   - The lamps light each room from the moment you step up to its door (B1872).
   - The two trash cans stand in the far corner by the barn wall, clear of the doorway between the rooms.
