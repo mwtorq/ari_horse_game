@@ -119,12 +119,21 @@ namespace Rider
             if (Time.time >= roofCheckAt)
             {
                 roofCheckAt = Time.time + 0.5f;
-                underRoof = Physics.Raycast(cam.transform.position, Vector3.up, 40f, ~0, QueryTriggerInteraction.Ignore)
+                underRoof = Covered(cam.transform.position) || Ranch.RanchHouse.CameraInside
                             || cam.transform.position.y < -0.5f;    // under a roof, a porch or a tree, or under the sea
             }
             if (underRoof) { go.SetActive(false); return; }
             Fill(cam.transform, Time.time, snow, leaves, rain);
             go.SetActive(true);
+        }
+
+        /// <summary>True with anything solid overhead (B1949; user, Dec 30, 2026: "Leaves falling inside house"). A ray going up
+        /// from inside a room passes through a roof whose faces point outward, so the roof is also looked for from above,
+        /// the way the leaves, snow and rain come down: nothing falls indoors, in any building.</summary>
+        static bool Covered(Vector3 eye)
+        {
+            if (Physics.Raycast(eye, Vector3.up, 40f, ~0, QueryTriggerInteraction.Ignore)) return true;
+            return Physics.Raycast(eye + Vector3.up * 40f, Vector3.down, 39.7f, ~0, QueryTriggerInteraction.Ignore);
         }
 
         /// <summary>Builds this frame's quads around the eye. Public so the CI stills can show it without play mode.</summary>
