@@ -1,4 +1,4 @@
-<!-- Weekly copy of docs/design-decisions.md on the ongoing branch, Dec 29, 2026, 2:56 PM Central. Edit the original, not this. -->
+<!-- Weekly copy of docs/design-decisions.md on the ongoing branch, Dec 30, 2026, 5:08 AM Central. Edit the original, not this. -->
 
 # A Horse Chapter: design decisions record
 
@@ -97,6 +97,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Every word the player sees, every sign and every doc uses the American term, such as elevator and never lift.
   This is a standing rule for all new text.
 - **Dec 27, 1:04 AM:** players can name and rename their profile, their horses, tamed wild horses and their ranch: "Fix all", "Also to rename your ranch" (B1774).
+- **Dec 29, 2:37 PM:** "Proper apostrophes": a name ending in s takes only an apostrophe ("Alexis’ Farm"), and game text and signs use the curly ’ (B1925).
 
 ## 3. Platform, engine and distribution
 
@@ -151,6 +152,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 6:26 PM:** the game gets its own privacy policy, modeled on another policy of the user's and published on its own Google Site, https://sites.google.com/view/a-horse-chapter-privacy-policy (B1803).
 - **Dec 28, 10:51 AM (B1845):** "I want every build to go to Firebase, but do not want to email testers every time necessarily": every build is shared with a Firebase group that has only the user in it; testers get a build, and its email, only with the `notify testers` label (B1790).
 - **Dec 28, 1:39 PM:** the game keeps supporting iOS 16; the minimum is not raised to iOS 17, and the harmless Xcode warning about it stays (B1851).
+- **Dec 29, 12:14 PM:** the parents' setup guide says "iPad/iPhone" and speaks as "I", not "we", and points to the App Distribution bookmark for updates (B1898).
 
 ## 4. Art direction and look
 
@@ -455,6 +457,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 10:16 PM:** minerals and crystals in the Gem Mine and the Old Quarry "should be randomly placed each time they are generated" (B1890).
 - **Dec 28, 10:16 PM:** the Observation Tower exhibit says the game "was created by a 10 year old and her dad, from inspiration and ideas she came up with!"
   (B1888).
+- **Dec 29, 2:13 PM:** the town clock tower can be entered and climbed by stairs to the top, but not on horseback: you get off first (B1912, B1913).
+- **Dec 29, 2:14 PM:** in fall, leaves "gather randomly on the ground" (B1915).
+- **Dec 29, 2:28 PM:** wild herds on the map are marked by "just the horseshoes", with no label (B1922).
 
 ## 6. Ranch, barn and house
 
@@ -715,6 +720,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 12:37 PM:** Letting a stablehand go is only in the three-dot menu, and only while you stand near that stablehand, so it can't be pressed by accident (B1856).
 - **Dec 28, 2:32 PM:** tapping the town notice board's notice closes it, so Ride and the horse's other buttons can be reached beside the board (B1861).
 - **Dec 28, 2:47 PM:** on foot, a standing horse is solid: you stop at its side, and walking into it never pushes it (B1864).
+- **Dec 29, 10:29 PM (B1945):** "Text bleeding through wall at Ethan's": a name label, price card or sparkle that floats over something in the world shows only while the camera can see it; none shows through a wall.
 
 ## 9. Horse care and needs
 
@@ -834,6 +840,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 9:00 PM:** "need to be able to see bond of wild horse": a bar at the top of the screen shows how far a wild horse's bond has grown whenever you are near it (B1820).
 - **Dec 27, 9:08 PM:** "foals emerge from the ground when born", "they already have tack on them when born": a newborn foal is on the stall floor beside its mother, with no tack on (B1825, B1826).
 - **Dec 28, 10:16 PM:** a colt becomes a stallion and a filly becomes a mare 4 game days after you get it ("4 days should be the duration after acquired"); this also applies to the colts and fillies already in players' barns, counted from the day they were acquired (B1894).
+- **Dec 29, 2:20 PM:** farms around the world have named horses of random breeds in their barn stalls (B1917).
+- **Dec 29, 2:21 PM:** a Negotiate button at farms buys their horses or sells yours: you type a price, and the farmer accepts, counters or rejects it "based on game economics" (B1918).
 
 ## 11. Shows, championships and prizes
 
@@ -1062,6 +1070,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 8:51 PM:** "need more than just 2 people when giving a tour": a tour has five tourists, riding two by two behind the guide (B1813).
 - **Dec 27, 8:49 PM:** a new job, horse cart driver: buying a horse cart at Mark's Equipment unlocks it; you take people to different places, and "you get paid based on how far the ride is and for doing the job", so pay is a fee plus an amount for the distance (B1812).
   The cart costs 300 coins; a shift pays 40 coins and a ride 2 coins for every 100 yards, at least 5 (our pick).
+- **Dec 29 (B1810):** the Dec 27 rule "you need to do and they need to do the action" holds for every job, not only the riding lessons: a job stop's button only starts the task, and it is done when you have done the work by hand or in the saddle and the person or horse it is about has done their part.
 
 ## 13. Rider, character creator and clothes
 
@@ -1129,6 +1138,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 6:37 PM:** "there need to be people sitting in the theatre when watching movies at Majestic Cinema": both halls have a seated audience while a movie plays (B1806).
 - **Dec 28, 9:45 AM:** no two people in view look the same ("Two identical people") (B992).
 - **Dec 29, 12:10 PM:** nobody stands at a shop's counter while the shop is closed (B1900).
+- **Dec 29, 2:13 PM:** townsfolk's clothing should be "seasonally accurate" (B1914).
 
 ## 15. Opening story
 
@@ -1218,6 +1228,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 9:42 AM:** opening any menu pauses the game clock, as the map already does (B1835, B1761).
 - **Dec 28, 10:17 PM:** "Seasons should last 12 game days each": a year is 48 game days.
   This replaces 28 days a season (B1895, B438).
+- **Dec 29, 3:02 PM:** "Wake up time becomes 6am instead of 6:30am" (B1932).
 
 ## 17. Sound
 
@@ -1235,6 +1246,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 9:03 PM (B1405):** The game goes quiet when the iPhone or iPad is set to silent, like other games (thread's pick after the iPad turned out to be muted; user: "good choice on sound").
 - **Dec 25 (B1428):** "horse breathing noises are strange - unnatural": horse breaths use real, dark recordings at a natural level, soft at light work and silent once the horse has cooled.
 - **Dec 25, 12:41 PM (B1470):** owls and coyotes stay at night at the ranch ("We should have owls and coyotes at night!"); only sounds like human talking go ("Just not human talking").
+- **Dec 29, 10:00 PM:** the voices heard at night at the ranch are "fine" as they are, so that item is closed with no change (B1470).
 
 ## 18. Camera
 
@@ -1361,6 +1373,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 11:54 AM (B1851):** "include in 1399": the move to version 6 of the Unity build step goes into PR 1399 with the other workflow fixes, after one test build.
 - **Dec 28, 3:54 PM (B1866):** "can Android APK be added to Firebase?": yes, every `ongoing` APK goes to Firebase under the same rules as the iPhone version, beside the GitHub download.
 - **Dec 28, 5:12 PM (B1870):** a build that goes to testers describes "EVERYTHING since the LAST release where notify testers was flagged" in Firebase, on iPhone and Android; builds only the owner gets keep the short list.
+- **Dec 29, 3:50 PM:** the notes testers get with a build cover everything "since the last time notify testers was flagged yes", not only that build's own changes (B1934).
+- **Dec 29, 6:08 PM:** while builds are being watched, a separate live page shows each build's progress, with the "time and detail of steps completed or in progress"; it is for "realtime visibility", with "limited need to historic record" (B1936).
+- **Dec 29, 7:01 PM:** the Build progress page does "not show canceled builds", and "when waiting, show blocker build": a build that is waiting names the build it waits behind (B1936).
 
 ## 22. Assets, licenses and secrets
 
@@ -1454,6 +1469,26 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 7:25 PM:** "canceled 3596": the user stopped download build 3596 (run 52199731109) after its Windows part failed on the City Pool's floor; PR 1389 fixes it, and build 3599 (run 52202286102) carries the whole batch.
 - **Dec 27, 9:23 PM to 9:25 PM:** "in progress outdated again!", "How do we ensure it happens?": the In progress page is no longer kept by hand from the project chat;
   it is rebuilt from the live pull requests, builds and threads on the same 10-minute sweep as Backlog and Design decisions, and an hourly task restarts the sweep if it stops ("yes").
+- **Dec 29, 4:01 PM (B1935):** "Estimate changes are good": usage is estimated as working minutes per thread times a rate measured from the user's meter readings, never from token guesses;
+  minutes come from logged actuals of similar work;
+  one middle figure with a range of half to double;
+  combined estimates add middles, never high ends;
+  unapproved builds and fix rounds are listed separately;
+  every finished piece of work logs estimate and actual;
+  rates are measured again when the plan or model mix changes.
+- **Dec 29, 3:59 PM (B1935):** "Note I am now on an Ultra license, not Max": meter rates measured before this (on Max) overstate usage and are not used for percentages until measured again.
+- **Dec 29, 9:12 PM (B1935):** "You said 9:20", "Bad estimate": a clock time or ETA comes from the same table of working minutes as a usage estimate.
+  It is the time now plus the table's minutes, said to the minute and never rounded up to a tidy time, with no buffer added; build time is added only when a build is part of the job, taken from the last run of that kind.
+- ~~**Dec 28, 3:08 PM:** the whole history of the work (all prompts, instructions and decisions) is saved as markdown in the repo every Monday, with private details left out because the repo is public (B1858).~~ Replaced by the Dec 29, 2:50 PM line below: it runs daily now.
+- **Dec 29, 2:50 PM:** the history archive runs "daily at 5am until further notice", not weekly; it still saves all prompts, instructions and decisions as markdown, with private details left out (B1858).
+- **Dec 29, 2:54 PM:** "No matter its timing, archive should always be since last archive run" (B1858).
+- **Dec 28, 3:16 PM:** each weekly archive run puts its markdown on a branch named archive, opens a PR and merges it into main by itself; a new session must be able to pick up the work from those files (B1858).
+- **Dec 29, 2:48 PM:** "Kick things up to use Fable where appropriate til Thurs": until the weekly reset on Thursday, Dec 31, 11 AM CST, threads use Fable where the work gains from it.
+- **Dec 29, 2:52 PM:** "All things being worked right now should land in one pr", with the work spread "across appropriate threads" (B1754).
+- **Dec 29, 10:06 PM:** the estimates log (each estimate beside what the work really took) is kept as a page the user can open, not only as a file (B1944).
+- **Dec 29, 10:04 PM (B1935):** "But you've been overestimating": the row of the minutes table is picked by the size of the change, not the subject, and while the cause is unknown only the fix row is quoted; the job is quoted again once the cause is found.
+- **Dec 29, 10:08 PM (B1935):** "Are you using this data to further tweak future estimates?": yes, by rule.
+  Every finished job is one line in the estimates data, and each row of the minutes table is recomputed as the median of its jobs every time a line is added.
 
 ## 24. Decisions still open
 

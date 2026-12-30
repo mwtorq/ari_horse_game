@@ -1,9 +1,32 @@
 # Everything merged, newest day first
 
-Updated Dec 29, 2026, 2:56 PM Central. Each link has the full description of the change.
+Updated Dec 30, 2026, 5:08 AM Central. Each link has the full description of the change.
+
+## Dec 30, 2026
+
+- [#1445](https://github.com/mwtorq/ari_horse_game/pull/1445) City Horse Market: no stutter, solid sale horses, walk-in hall doors, buy beside the horses, real wheelbarrows, shelves and trailers; city job poses; full-width edge streets; walk under traffic lights; readable store signs; grocery aisle boards and goods; no leaves indoors (into `ongoing`)
 
 ## Dec 29, 2026
 
+- [#1442](https://github.com/mwtorq/ari_horse_game/pull/1442) Name labels, price cards and sparkles no longer show through walls (into `ongoing`)
+- [#1441](https://github.com/mwtorq/ari_horse_game/pull/1441) Estimating rules: quote only a fix while the cause is unknown, and every finished job tunes the minutes table; Estimates page (into `ongoing`)
+- [#1440](https://github.com/mwtorq/ari_horse_game/pull/1440) City job work bends the knees, City Horse Market gets one SALE RING sign and rounder wagon wheels, winter tundra hills read white, city people's faces take the soft light, and a backlog cleanup (into `ongoing`)
+- [#1434](https://github.com/mwtorq/ari_horse_game/pull/1434) Estimating rule: clock ETAs come from the table of real working minutes, with no padding or rounding up (into `ongoing`)
+- [#1433](https://github.com/mwtorq/ari_horse_game/pull/1433) Talk only shows for people who are really there, people watching the City Horse Market sale with hay wagons by the farrier, and barn food room cans and saddles clear of the walls (into `ongoing`)
+- [#1429](https://github.com/mwtorq/ari_horse_game/pull/1429) Walls of homes and hotels hold by rule too, and the porch check stops failing on plants over a solid table (fixes build 3662) (into `ongoing`)
+- [#1427](https://github.com/mwtorq/ari_horse_game/pull/1427) MAIN: City jobs done by hand, a fuller western land, City Horse Market trailers and trucks, job tools, solid shop walls and porches, and the build 3630 fixes (into `main`)
+- [#1428](https://github.com/mwtorq/ari_horse_game/pull/1428) City Horse Market sale hall: boarded stand backs with painted SEATING and SALE RING boards and a guard rail (into `ongoing`)
+- [#1426](https://github.com/mwtorq/ari_horse_game/pull/1426) Job tools: seamless wooden handles, lighter crate boards, and a clear Unity still of all nine tools (into `ongoing`)
+- [#1425](https://github.com/mwtorq/ari_horse_game/pull/1425) Feed sack pallets on shop porches are solid all over (fixes the failed build 3654) (into `ongoing`)
+- [#1424](https://github.com/mwtorq/ari_horse_game/pull/1424) City Horse Market: remove the two blocky pickups, the real trucks stay (into `ongoing`)
+- [#1423](https://github.com/mwtorq/ari_horse_game/pull/1423) Shop walls and windows hold everywhere, with a build check that leans on every shop wall and porch prop (into `ongoing`)
+- [#1422](https://github.com/mwtorq/ari_horse_game/pull/1422) City Horse Market: parked ranch pickups, and horse trailers in bare aluminum and dark green (into `ongoing`)
+- [#1421](https://github.com/mwtorq/ari_horse_game/pull/1421) City Horse Market: horse trailers get round tires on steel rims and arched fenders (into `ongoing`)
+- [#1420](https://github.com/mwtorq/ari_horse_game/pull/1420) City jobs done by hand, a fuller western land, ribbed stock tanks and draped blankets at the horse market, sturdier lodging stalls (into `ongoing`)
+- [#1419](https://github.com/mwtorq/ari_horse_game/pull/1419) Fix build 3635: notice check reads curly apostrophes, seasonal clothes fit the mirrored models (into `ongoing`)
+- [#1418](https://github.com/mwtorq/ari_horse_game/pull/1418) Estimating rule: usage from measured working minutes and logged actuals, not token guesses (into `ongoing`)
+- [#1417](https://github.com/mwtorq/ari_horse_game/pull/1417) Build 3630 fixes: solid shops, clock tower stairs, farm horses and negotiating, two farms and two stores, seasonal clothes, fallen leaves, bushes, mudroom door, farm stand wares, quarry and cave water, sea animals, tack and gate sounds, memory savings (into `ongoing`)
+- [#1416](https://github.com/mwtorq/ari_horse_game/pull/1416) Daily archive: every prompt and decision through Dec 29, with a fresh page to resume from (into `main`)
 - [#1415](https://github.com/mwtorq/ari_horse_game/pull/1415) MAIN: Solid horses and gates, fenced paddocks and pastures, steady hind legs, foals grow up in 4 days, 12-day seasons, whole goods at every shop, empty counters after hours, one-line buttons, paved city streets, herds on the map, Android in Firebase (into `main`)
 - [#1414](https://github.com/mwtorq/ari_horse_game/pull/1414) Fenced paddocks and pastures, whole goods at every shop, no shopkeepers after hours, one-line buttons, pets not stepped on, steady hind legs, colts and fillies grow up in 4 days, 12-day seasons, random gems, herds and a ranch button on the map, roof and wall fixes (into `ongoing`)
 
