@@ -718,6 +718,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 12:37 PM:** Letting a stablehand go is only in the three-dot menu, and only while you stand near that stablehand, so it can't be pressed by accident (B1856).
 - **Dec 28, 2:32 PM:** tapping the town notice board's notice closes it, so Ride and the horse's other buttons can be reached beside the board (B1861).
 - **Dec 28, 2:47 PM:** on foot, a standing horse is solid: you stop at its side, and walking into it never pushes it (B1864).
+- **Dec 29, 10:29 PM (B1945):** "Text bleeding through wall at Ethan's": a name label, price card or sparkle that floats over something in the world shows only while the camera can see it; none shows through a wall.
 
 ## 9. Horse care and needs
 
