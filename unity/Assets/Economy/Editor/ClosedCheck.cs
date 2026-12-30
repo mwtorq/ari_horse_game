@@ -41,6 +41,7 @@ namespace Economy.EditorTools
                     if (room.name == "ShopDoor City Horse Market") market = room;
                 }
                 if (market == null) Fail("no City Horse Market shop in the world");
+                WallCheck.Buildings(walker, Fail);                     // B1937: homes, hotels and shops, wall by wall
                 if (shops < 40) Fail($"only {shops} shops found");
 
                 var all = GameObject.Find("World/Places");

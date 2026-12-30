@@ -270,6 +270,9 @@ namespace Ranch.EditorTools
             var ajar = Economy.EditorTools.ClosedCheck.Failures;
             if (ajar.Count > 0)
                 throw new Exception($"[Economy] {ajar.Count} fault(s) at closed or open doors: " + string.Join("; ", ajar));
+            // Nothing on the floor of the barn's tack room or food room stands in a wall (B1939).
+            if (RanchSceneBuilder.GoodsInWalls.Count > 0)
+                throw new Exception($"[Backlog] {RanchSceneBuilder.GoodsInWalls.Count} of the barn rooms' goods stand in a wall: " + string.Join("; ", RanchSceneBuilder.GoodsInWalls));
             // Nobody stands about on a city street's asphalt (B1451).
             var street = CityLife.EditorTools.CityLifeBuild.StreetStanders;
             if (street.Count > 0)

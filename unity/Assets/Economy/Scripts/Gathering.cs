@@ -293,6 +293,7 @@ namespace Economy
                 Vector3 at = s.transform.position + Vector3.up * s.glint;
                 Vector3 sp = cam.WorldToScreenPoint(at);
                 if (sp.z < 0.5f) continue;
+                if (!Ranch.RanchSight.Seen(cam, s.transform.position, s.glint, 0.6f)) continue;      // not through a wall (B1945)
                 float dist = sp.z, size = Mathf.Clamp(u * 3.2f / Mathf.Max(1f, dist * 0.25f), u * 0.9f, u * 2.6f);
                 float fade = Mathf.Clamp01((GlintRange - dist) / 6f);
                 GUI.color = new Color(1f, 1f, 1f, fade * (0.35f + 0.5f * pulse));

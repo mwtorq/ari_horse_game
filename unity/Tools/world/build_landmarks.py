@@ -11,6 +11,8 @@ import json, math, os, sys
 import bpy  # noqa: F401  (provides mathutils)
 import bmesh
 from mathutils import Vector, Matrix
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from wheelbarrow import wheelbarrow  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "build_town_art.py")).read()
@@ -18230,13 +18232,7 @@ def arena_hall_in(m):
         for q in range(9):                                              # B1284: raised ribs, not a flat slab
             m.box("g_leather", (-7.0, my - 0.72 + q * 0.18, 0.05), (1.9, 0.06, 0.02))     # same rubber (dark read as a grate)
     # wheelbarrow (B1284: a tray that flares out, steel handles and legs, a wheel in front)
-    m.box("t_green", (-6.5, y1 - 2.6, 0.38), (0.5, 0.8, 0.04))
-    for e in (-1, 1):
-        m.box("t_green", (-6.5 + e * 0.3, y1 - 2.6, 0.52), (0.03, 0.85, 0.3), rot=(0, e * math.radians(-15), 0))
-        m.box("t_green", (-6.5, y1 - 2.6 + e * 0.46, 0.52), (0.62, 0.03, 0.3), rot=(e * math.radians(15), 0, 0))
-        rod(m, "t_steel", (-6.5 + e * 0.22, y1 - 2.95, 0.3), (-6.5 + e * 0.25, y1 - 1.75, 0.62), 0.02, 0.02, sides=6)
-        rod(m, "t_steel", (-6.5 + e * 0.2, y1 - 2.3, 0.32), (-6.5 + e * 0.2, y1 - 2.2, 0.0), 0.015, 0.015, sides=6)
-    m.cyl("g_black", (-6.54, y1 - 3.12, 0.18), 0.18, 0.08, sides=14, rot=RY(90))
+    wheelbarrow(m, -6.5, y1 - 2.5, 0.0, -math.pi / 2)        # B1950: pressed steel tray, rails, legs (was flat boards)
     # fork and broom against the wall, beside the back door rather than in it (B1452)
     m.beam("t_wood", (-9.2, y1 - 0.4, 0.0), (-9.3, y1 - 0.35, 1.6), 0.025)
     m.beam("t_wood", (-9.5, y1 - 0.4, 0.0), (-9.6, y1 - 0.35, 1.5), 0.025)

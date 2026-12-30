@@ -147,7 +147,7 @@ TRADE_LOOKS = {
     "garden": ("slab", "berkshire"), "feed": ("western", "sancreek"), "treats": ("script", "shrikhand"), "tack": ("western", "rye"),
     "clothing": ("gilt", "abril"), "equipment": ("slab", "germania"), "farrier": ("western", "peralta"), "general": ("slab", "emblema"),
     "sales": ("gilt", "cinzel"), "breeding": ("gilt", "yeseva"), "vet": ("enamel", "bungeeinline"), "bakery": ("script", "pacifico"),
-    "cafe": ("script", "yellowtail"), "diner": ("enamel", "bungeeshade"), "grocery": ("plain", "fascinate"), "jewelry": ("gilt", "limelight"),
+    "cafe": ("script", "yellowtail"), "diner": ("enamel", "bungeeshade"), "grocery": ("plain", "ranchers"), "jewelry": ("gilt", "limelight"),
     "books": ("gilt", "marcellus"), "gifts": ("script", "playball"), "fish": ("enamel", "chango"),
 }
 
@@ -347,6 +347,35 @@ def _chalkboards():
     return im.filter(ImageFilter.GaussianBlur(0.7))
 
 
+# B1961 (user, Dec 30, 2026: "Grocery aisle signs"): the supermarket's hanging aisle boards were blank. The goods atlas
+# is full, so their four lettered faces go on the two unused strips of the last trade-board cell, two to a strip.
+AISLE_BOARDS = [("CANNED\nGOODS", (36, 84, 52)), ("DAIRY\n& EGGS", (30, 70, 130)), ("BREAD &\nCEREAL", (150, 40, 30)),
+                ("SNACKS\n& CANDY", (150, 40, 30))]
+
+
+def _aisle_board(text, ink, W, H):
+    im = Image.new("RGB", (W, H), (244, 240, 226))
+    d = ImageDraw.Draw(im)
+    d.rectangle([5, 5, W - 6, H - 6], outline=ink, width=5)
+    f = _font(54)
+    lines = text.split("\n")
+    for k, ln in enumerate(lines):
+        bb = d.textbbox((0, 0), ln, font=f)
+        d.text(((W - (bb[2] - bb[0])) / 2 - bb[0], H / 2 + (k - len(lines) / 2) * 58 + 4), ln, font=f, fill=ink)
+    return im
+
+
+def _aisle_cell():
+    """(cell, first free row) of the trade-board cell that holds the aisle boards."""
+    return "trade%d" % ((len(SIGN_ORDER) - 1) // BOARD_ROWS), len(SIGN_ORDER) % BOARD_ROWS
+
+
+def _aisle_sub(k):
+    row = _aisle_cell()[1] + k // 2
+    rh = (1024 // BOARD_ROWS) / 1024.0
+    return ((k % 2) / 2 + 0.006, 1.0 - (row + 1) * rh + 0.004, (k % 2 + 1) / 2 - 0.006, 1.0 - row * rh - 0.004)
+
+
 SIGNS = ["open", "thanks", "sale", "new", "special", "calendar"]      # 2 x 3 on the "signs" cell
 
 
@@ -372,8 +401,8 @@ def _signs():
     field(2, (244, 204, 60), (170, 30, 26))
     center(2, "SALE", 66, 150, (170, 30, 26), "shrikhand")
     field(3, (242, 240, 232), (36, 70, 130))
-    center(3, "NEW", 34, 120, (36, 70, 130), "fascinate")
-    center(3, "ARRIVALS", 186, 80, (36, 70, 130), "fascinate")
+    center(3, "NEW", 34, 120, (36, 70, 130), "germania")
+    center(3, "ARRIVALS", 186, 80, (36, 70, 130), "germania")
     field(4, (34, 72, 50), (232, 222, 190))
     center(4, "Today\u2019s", 30, 96, (232, 222, 190), "pacifico")
     center(4, "SPECIAL", 182, 92, (244, 204, 60), "chango")
@@ -615,7 +644,13 @@ class Library:
         at.add("signs", _signs(), smooth=0.3, span=2)
         at.add("prints", _trade_prints(), smooth=0.35)
         for b in range(0, len(SIGN_ORDER), BOARD_ROWS):
-            at.add("trade%d" % (b // BOARD_ROWS), _trade_boards(SIGN_ORDER[b:b + BOARD_ROWS]), smooth=0.35, span=2)
+            sheet = _trade_boards(SIGN_ORDER[b:b + BOARD_ROWS])
+            if "trade%d" % (b // BOARD_ROWS) == _aisle_cell()[0]:             # B1961: the grocery's aisle boards on its unused strips
+                row, H = _aisle_cell()[1], 1024 // BOARD_ROWS
+                assert 0 < row and row + (len(AISLE_BOARDS) + 1) // 2 <= BOARD_ROWS, "no free strips left for the aisle boards"
+                for k, (text, ink) in enumerate(AISLE_BOARDS):
+                    sheet.paste(_aisle_board(text, ink, 512, H), ((k % 2) * 512, (row + k // 2) * H))
+            at.add("trade%d" % (b // BOARD_ROWS), sheet, smooth=0.35, span=2)
         for key, (pid, tris, metal, smooth) in ASSETS.items():
             self._load(key, pid, tris, metal, smooth)
         self._saddle(os.path.join(ranch_art, "Models", "PaintHorse.fbx"))
@@ -2056,7 +2091,12 @@ def extras(g, theme, hw, hd, fl, WT, cols=None):
         g.scale(cx1 - 0.4, 2.35 + bk(), top, 0.0)
     # ---- signage and the small things a working shop collects (B511 third pass)
     # OPEN beside the door outside, "Thank You, Come Again" over the door inside
-    g.panel("signs", _sign_sub("open"), 1.18, -hd - 0.03, fl + 1.55, 0.36, 0.24, -math.pi / 2, frame="paint_white", depth=0.015, border=0.015)
+    if LAYOUT.get("isl_fixed"):
+        # a city store's is smaller and sits flat on the brick pier between the door post and the plate glass (0.89 to
+        # 1.20 m): the town size hung 0.18 m out over the glass, which is set back, so it stood in the air (B1959)
+        g.panel("signs", _sign_sub("open"), 1.045, -hd, fl + 1.55, 0.24, 0.16, -math.pi / 2, frame="paint_white", depth=0.012, border=0.012)
+    else:
+        g.panel("signs", _sign_sub("open"), 1.18, -hd - 0.03, fl + 1.55, 0.36, 0.24, -math.pi / 2, frame="paint_white", depth=0.015, border=0.015)
     # (a city store's is smaller, to sit between the doorway and the crown molding; B1829)
     if LAYOUT.get("isl_fixed"):
         g.panel("signs", _sign_sub("thanks"), 0.0, -hd + WT + 0.02, fl + 2.57, 0.33, 0.198, math.pi / 2, frame="rack_wood", depth=0.015, border=0.014)

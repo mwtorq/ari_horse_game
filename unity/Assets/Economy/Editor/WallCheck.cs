@@ -72,6 +72,69 @@ namespace Economy.EditorTools
             Porch(door, half, name, fail);
         }
 
+        /// <summary>Every walk-in building (homes, hotels, shops): a body leans on each wall from both sides at two places along it and
+        /// must not come out on the other side, and the rule (World.SolidWalls) must take back a step through each building's first
+        /// wall. On its first builds a wall that gives way is written to the log as a warning, "[Economy] building walls WARN", and
+        /// does not fail the build; it becomes a failure once the log has been read (B1937).</summary>
+        public static void Buildings(Transform walker, Action<string> fail)
+        {
+            int buildings = 0, leans = 0, through = 0;
+            Physics.SyncTransforms();
+            var body = walker.gameObject.AddComponent<CharacterController>();
+            try
+            {
+                body.height = 1.75f;
+                body.center = new Vector3(0f, 0.9f, 0f);
+                body.stepOffset = 0.35f;
+                body.radius = 0.3f;
+                foreach (var set in UnityEngine.Object.FindObjectsByType<World.SolidWalls>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                {
+                    if (set.walls == null || set.walls.Length < 6) continue;
+                    buildings++;
+                    var t = set.transform;
+                    string name = t.parent != null ? t.parent.name : t.name;
+                    bool said = false;
+                    for (int i = 0; i + 5 < set.walls.Length; i += 6)
+                    {
+                        Vector3 p = new Vector3(set.walls[i], set.walls[i + 4], set.walls[i + 1]), q = new Vector3(set.walls[i + 2], set.walls[i + 4], set.walls[i + 3]);
+                        Vector3 along = (q - p).normalized, across = new Vector3(-along.z, 0f, along.x);
+                        if (i == 0)
+                        {
+                            Vector3 mid = (p + q) * 0.5f + Vector3.up * 0.2f;
+                            Vector3 a = t.TransformPoint(mid + across * 0.3f), b = t.TransformPoint(mid - across * 0.3f);
+                            if (set.Crosses(a, b) < 0 || set.Crosses(b, a) < 0) fail($"{name}: a step through its wall is not taken back");
+                        }
+                        foreach (float at in new[] { 0.3f, 0.7f })
+                            foreach (float side in new[] { -1f, 1f })
+                            {
+                                Vector3 m = Vector3.Lerp(p, q, at);
+                                Vector3 start = t.TransformPoint(m + across * (side * 0.7f) + Vector3.up * 1.9f);
+                                if (!Physics.Raycast(start, Vector3.down, out RaycastHit ground, 4f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                                Vector3 feet = ground.point + Vector3.up * 0.1f;
+                                if (Physics.CheckCapsule(feet + Vector3.up * 0.35f, feet + Vector3.up * 1.45f, 0.3f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                                body.enabled = false;
+                                walker.position = feet;
+                                body.enabled = true;
+                                Physics.SyncTransforms();
+                                Vector3 push = t.TransformDirection(across * -side).normalized * 0.05f + Vector3.down * 0.04f;
+                                for (int k = 0; k < 30; k++) body.Move(push);
+                                leans++;
+                                Vector3 end = t.InverseTransformPoint(walker.position) - m;
+                                float over = Vector3.Dot(end, across) * -side, by = Vector3.Dot(end, along), length = (q - p).magnitude;
+                                if (over < 0.05f || by < -at * length || by > (1f - at) * length) continue;
+                                through++;
+                                if (said) continue;
+                                said = true;
+                                Debug.LogWarning($"[Economy] building walls WARN: {name}: a body walks through wall {i / 6} at {m.x:F1}, {m.z:F1} (in the building's own directions), {m.y:F1} m up, and comes out {over:F2} m past its middle");
+                            }
+                    }
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(body); }
+            Debug.Log($"[Economy] building walls (B1937): {buildings} walk-in buildings, a body leaned on their walls in {leans} places, {through} got through");
+            if (buildings < 100) Debug.LogWarning($"[Economy] building walls WARN: only {buildings} walk-in buildings have their walls written down");
+        }
+
         /// <summary>Pushes the body 3 m at a wall from a spot outside it; says where when it ends up in the room.</summary>
         static string Lean(CharacterController body, Transform door, Vector3 from, Vector3 way, float half, float end, string what)
         {
@@ -93,7 +156,7 @@ namespace Economy.EditorTools
         }
 
         /// <summary>Everything on the porch that stands 0.3 m or more over the boards and below head height must be solid: the goods
-        /// model there is felt from above every 12 cm, and each spot must have something solid within 0.2 m under what is drawn.</summary>
+        /// model there is felt from above every 12 cm, and each spot must have something solid standing there, 0.25 m or more over the boards.</summary>
         static void Porch(Transform door, float half, string name, Action<string> fail)
         {
             MeshFilter goods = null;
@@ -132,7 +195,10 @@ namespace Economy.EditorTools
                         int n = Physics.RaycastNonAlloc(top, Vector3.down, hits, 1.6f, ~0, QueryTriggerInteraction.Ignore);
                         bool solid = false;
                         for (int i = 0; i < n; i++)
-                            if (hits[i].collider != shape && hits[i].point.y > drawn.point.y - 0.2f) solid = true;
+                            // Something solid stands here, well over the boards. Its top need not be as high as what is drawn: plants on
+                            // a table stand over the table's box, and how high a leaf reaches differed between the phone and the PC
+                            // build (build 3662 failed on the plant tables at Frank's Garden Center; builds 3661 and 3663 did not).
+                            if (hits[i].collider != shape && hits[i].point.y > door.position.y + 0.25f) solid = true;
                         if (solid) continue;
                         if (bare++ == 0) first = new Vector3(x, drawn.point.y - door.position.y, z);
                     }

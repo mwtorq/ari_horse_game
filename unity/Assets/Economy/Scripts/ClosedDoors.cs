@@ -151,7 +151,8 @@ namespace Economy
             // A shop's walls hold by rule as well (B1937; user, Dec 29, 2026: "Walls not solid", standing in the front wall of
             // Ray's Clothing): a step that takes you through a wall or a window, in or out, at any hour, is taken back. Only the
             // doorway leads in. This holds even where the wall's own solid shape fails on a device.
-            if (haveLast && moved < 1.5f && ThroughWall(lastPos, pos, out string wall))
+            // Homes, hotels and every other walk-in building too, by the lines of their walls (World.SolidWalls).
+            if (haveLast && (moved < 1.5f && ThroughWall(lastPos, pos, out string wall) || moved < 0.75f && World.SolidWalls.Crossed(lastPos, pos, out wall)))
             {
                 MoveTo(mover, body, lastPos);
                 if (Time.time > wallNoteAt)

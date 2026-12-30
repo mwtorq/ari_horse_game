@@ -18,6 +18,8 @@ Blender front = -y (the gate, which faces west in the world: make_world places i
 import json, math, os, sys
 import bpy  # noqa: F401
 from mathutils import Vector, Matrix
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from wheelbarrow import wheelbarrow, _tube  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _src = open(os.path.join(HERE, "build_landmarks.py")).read()
@@ -157,8 +159,10 @@ def trailer(m, x, y, yaw, paint="t_white"):
     B("t_iron", 0.0, 0.0, 0.47, 4.7, 2.1, 0.16)                          # chassis rail
     for v in (-1.04, 1.04):
         B("t_pane", 1.2, v, 2.15, 0.9, 0.04, 0.4)
-        B("t_iron", -1.0, v, 1.15, 3.0, 0.03, 0.08)                     # trim stripe
-        B("t_red", -1.0, v, 1.3, 3.0, 0.03, 0.06)
+        # B1954 (user, Dec 30, 2026: "Trailer decals extend beyond"): the stripes ran 20 cm past the back of the body
+        # and stood 3 cm proud of it. They now stop inside the corner trim and lie on the panel.
+        B("t_iron", -0.72, v * 0.991, 1.15, 2.9, 0.012, 0.08)           # trim stripe
+        B("t_red", -0.72, v * 0.991, 1.3, 2.9, 0.012, 0.06)
         # B1383: round tires with steel rims and hubs (they were eight-sided gray drums), an arched tandem fender
         # over each pair, and bright trim down the body corners
         AX = Matrix.Rotation(yaw, 4, 'Z') @ RXq(90)
@@ -189,8 +193,64 @@ def trailer(m, x, y, yaw, paint="t_white"):
     B("t_iron", 3.6, 0.38, 0.74, 0.03, 0.16, 0.03)
     px, py = P(4.05, 0.0)
     m.cyl("t_galv", (px, py, 0.5), 0.07, 0.12, sides=12)                 # coupler
-    B("t_wood_old", -2.32, 0.0, 1.1, 0.06, 1.8, 1.3)                    # ramp, up
-    B("g_black", -2.36, 0.0, 2.45, 0.05, 1.7, 0.5)                       # top doors
+    # B1954: the back was a plank and a black slab that stood above the roof. Now: a ribbed aluminum ramp in a galvanized
+    # frame, held up by two latch bars, with a rubber kick strip; over it two painted top doors with barred openings,
+    # hinges at the corners and a center latch, all below the roof line.
+    B("t_galv", -2.33, 0.0, 1.12, 0.05, 1.86, 1.3)                       # ramp, up
+    for k in range(9):
+        B("t_steel", -2.362, 0.0, 0.56 + k * 0.14, 0.014, 1.74, 0.035)   # ribs
+    for v in (-0.9, 0.9):
+        B("t_iron", -2.365, v, 1.12, 0.03, 0.06, 1.3)                    # side frame
+        B("t_iron", -2.38, v * 0.78, 1.55, 0.03, 0.035, 0.5)             # latch bar
+        B("t_iron", -2.39, v * 0.78, 1.34, 0.04, 0.09, 0.05)             # its handle
+    B("g_black", -2.366, 0.0, 0.5, 0.03, 1.8, 0.09)                      # rubber kick strip
+    for v in (-0.46, 0.46):
+        B(paint, -2.33, v, 2.1, 0.05, 0.9, 0.6)                          # a top door
+        B("g_black", -2.358, v, 2.13, 0.012, 0.62, 0.34)                 # its opening
+        for q in range(5):
+            B("t_galv", -2.366, v - 0.24 + q * 0.12, 2.13, 0.014, 0.02, 0.34)    # bars
+        for z in (1.9, 2.32):
+            B("t_iron", -2.362, v + (0.4 if v > 0 else -0.4), z, 0.02, 0.1, 0.035)   # hinges
+    B("t_iron", -2.366, 0.0, 2.1, 0.03, 0.05, 0.3)                       # center latch
+
+
+def hay_wagon(m, x, y, yaw):
+    """A flatbed farm wagon loaded with bales (B1389): plank bed on two axles, four spoked wheels, a tongue."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    def P(u, v):
+        return (x + u * c - v * s, y + u * s + v * c)
+    def B(mat, u, v, z, su, sv, sz):
+        px, py = P(u, v)
+        m.box(mat, (px, py, z), (su, sv, sz), rot=(0, 0, yaw))
+    AX = Matrix.Rotation(yaw, 4, 'Z') @ RXq(90)
+    B("t_wood_old", 0.0, 0.0, 0.86, 3.6, 1.7, 0.08)                      # bed
+    for v in (-0.6, 0.6):
+        B("t_wood", 0.0, v, 0.76, 3.4, 0.1, 0.14)                        # bed rails underneath
+    for u in (-1.75, 1.75):
+        B("t_wood", u, 0.0, 1.2, 0.08, 1.7, 0.7)                         # end racks
+        for v in (-0.8, 0.8):
+            B("t_wood", u, v, 1.3, 0.1, 0.1, 0.9)
+    for u in (-1.2, 1.2):
+        px, py = P(u, 0.0)
+        m.cyl("t_iron", (px, py, 0.5), 0.04, 2.0, sides=8, rot=AX @ Matrix.Translation((0, 0, -1.0)))   # axle
+        B("t_wood", u, 0.0, 0.62, 0.16, 1.3, 0.16)                       # bolster
+        for v in (-0.97, 0.97):
+            px, py = P(u, v)
+            R = 0.5
+            for k in range(24):                                          # the rim (B1942: 24 pieces, it read as a 12-sided wheel)
+                a0, a1 = 2 * math.pi * k / 24, 2 * math.pi * (k + 1) / 24
+                p0 = P(u + R * math.cos(a0), v)
+                p1 = P(u + R * math.cos(a1), v)
+                m.beam("t_wood", (p0[0], p0[1], 0.5 + R * math.sin(a0)), (p1[0], p1[1], 0.5 + R * math.sin(a1)), 0.07, 0.07)
+                if k % 2 == 0:                                           # twelve spokes
+                    m.beam("t_wood", (px, py, 0.5), (p0[0], p0[1], 0.5 + R * math.sin(a0)), 0.04, 0.04)
+            m.cyl("t_iron", (px, py, 0.5), 0.09, 0.16, sides=10, rot=AX @ Matrix.Translation((0, 0, -0.08)))   # hub
+    a, b = P(1.8, 0.0), P(3.9, 0.0)
+    m.beam("t_wood", (a[0], a[1], 0.6), (b[0], b[1], 0.22), 0.09, 0.09)  # tongue, resting on the ground
+    for k, (u, v, z, t) in enumerate(((-1.05, -0.3, 0.9, 0), (0.1, -0.3, 0.9, 0), (1.2, -0.3, 0.9, 0), (-1.05, 0.3, 0.9, 0),
+                                      (0.1, 0.3, 0.9, 0), (1.2, 0.3, 0.9, 0), (-0.5, -0.1, 1.32, 0.12), (0.7, 0.1, 1.32, -0.1), (0.1, 0.0, 1.74, 0.3))):
+        px, py = P(u, v)
+        m.box("t_hay", (px, py, z + 0.21), (1.08, 0.54, 0.41), rot=(0, 0, yaw + t))
 
 
 def bales(m, x0, y0, nx, ny, nz, z0=0.0, bw=1.1, bd=0.55, bh=0.42, turn=False):
@@ -212,6 +272,29 @@ def bales(m, x0, y0, nx, ny, nz, z0=0.0, bw=1.1, bd=0.55, bh=0.42, turn=False):
 
 
 # ------------------------------------------------------------------ the sale hall (auction barn)
+def barn_doors(m, x, y, w, h, axis):
+    """A pair of boarded sliding doors standing open either side of a doorway w wide and h high: an iron rail above,
+    two hangers a leaf, ledges and a brace on each leaf. axis = the way the wall runs ('x' or 'y'); (x, y) is the
+    middle of the doorway, just outside the wall."""
+    def B(mat, u, z, su, sz, th, out=0.0):
+        if axis == 'x':
+            m.box(mat, (x + u, y + out, z), (su, th, sz))
+        else:
+            m.box(mat, (x + out, y + u, z), (th, su, sz))
+    lw = w / 2 + 0.1
+    B("t_iron", 0.0, h + 0.32, w * 2 + 0.6, 0.06, 0.05)                      # rail
+    for e in (-1, 1):
+        u0 = e * (w / 2 + 0.2 + lw / 2)
+        B("t_wood_old", u0, (h + 0.12) / 2 + 0.06, lw, h + 0.12, 0.06)
+        for q in range(int(lw / 0.22)):                                      # board joints
+            B("t_wood", u0 - lw / 2 + 0.22 * (q + 0.5), (h + 0.12) / 2 + 0.06, 0.012, h + 0.1, 0.064)
+        for z in (0.35, h * 0.5, h - 0.2):                                   # ledges
+            B("t_wood", u0, z, lw - 0.04, 0.16, 0.035, out=0.045 if (axis == 'x') == (True) else 0.045)
+        for q in (-1, 1):                                                    # hangers up to the rail
+            B("t_iron", u0 + q * lw * 0.3, h + 0.2, 0.06, 0.3, 0.02, out=0.04)
+        B("t_iron", u0 - e * (lw / 2 - 0.12), h * 0.45, 0.04, 0.3, 0.03, out=0.06)    # pull handle
+
+
 def sale_hall(m):
     cx, cy, W, D, E, T = -38.0, -12.0, 36.0, 48.0, 7.5, 0.35
     x0, x1, y0, y1 = cx - W / 2, cx + W / 2, cy - D / 2, cy + D / 2
@@ -224,7 +307,7 @@ def sale_hall(m):
     WZ, WH = 4.7, 1.7
     wins = [(y0 + 4.0 + k * (D - 8.0) / 6, 2.6, WH) for k in range(7)]
     wall_y(m, "t_brick", x0 + T / 2, y0 + T, y1 - T, 0.0, WZ, T)
-    wall_y(m, "t_brick", x1 - T / 2, y0 + T, y1 - T, 0.0, WZ, T, [(y0 + 9.0, 3.4, 3.6), (cy + 10.0, 3.4, 3.6)])
+    wall_y(m, "t_brick", x1 - T / 2, y0 + T, y1 - T, 0.0, WZ, T, [(y0 + 9.0, 3.4, 3.6), (cy + 13.2, 3.4, 3.6)])
     for xw in (x0 + T / 2, x1 - T / 2):
         wall_y(m, "t_brick", xw, y0 + T, y1 - T, WZ, E, T, wins)
         for wy, ww, _ in wins:
@@ -239,7 +322,7 @@ def sale_hall(m):
     wall_x(m, "t_plaster_worn", y0 + T + 0.012, x0 + T, x1 - T, 0.0, E, LT, [(cx, 5.0, 4.6), (cx - 11.0, 1.6, 2.6), (cx + 11.0, 1.6, 2.6)])
     wall_x(m, "t_plaster_worn", y1 - T - 0.012, x0 + T, x1 - T, 0.0, E, LT, [(cx, 4.0, 4.0)])
     wall_y(m, "t_plaster_worn", x0 + T + 0.012, y0 + T, y1 - T, 0.0, WZ, LT)
-    wall_y(m, "t_plaster_worn", x1 - T - 0.012, y0 + T, y1 - T, 0.0, WZ, LT, [(y0 + 9.0, 3.4, 3.6), (cy + 10.0, 3.4, 3.6)])
+    wall_y(m, "t_plaster_worn", x1 - T - 0.012, y0 + T, y1 - T, 0.0, WZ, LT, [(y0 + 9.0, 3.4, 3.6), (cy + 13.2, 3.4, 3.6)])
     for xw in (x0 + T + 0.012, x1 - T - 0.012):
         wall_y(m, "t_plaster_worn", xw, y0 + T, y1 - T, WZ, E, LT, wins)
     ang_ = math.atan2(6.0, W / 2)
@@ -249,10 +332,46 @@ def sale_hall(m):
         um = (u0 + u1) / 2
         m.box("t_hall_ceiling", (cx + s_ * um * math.cos(ang_), cy, E + 6.0 - um * math.sin(ang_) - 0.30),
               (u1 - u0, D - 2 * T, 0.03), rot=(0, s_ * ang_, 0))
-    for (ax, ay, sx, sy) in ((cx, y0 - 0.02, W + 0.1, 0.04), (cx, y1 + 0.02, W + 0.1, 0.04)):
-        m.box("t_stone", (ax, ay, 0.45), (sx, 0.3, 0.9))                 # plinth
-    for xx in (x0 - 0.02, x1 + 0.02):
-        m.box("t_stone", (xx, cy, 0.45), (0.3, D + 0.1, 0.9))
+    # B1952 (user, Dec 30, 2026: "What is this opening?"): the stone plinth ran straight across every doorway, so a wide
+    # door read as a bare square hole behind a low wall. The plinth now stops at each door, and every door has a timber
+    # frame, a stone step and (the wide ones) a pair of boarded barn doors slid open on an iron rail.
+    def run(lo, hi, gaps):                                               # the stretches of lo..hi left between doors
+        out, at = [], lo
+        for c_, w_ in sorted(gaps):
+            if c_ - w_ / 2 > at:
+                out.append((at, c_ - w_ / 2))
+            at = c_ + w_ / 2
+        if hi > at:
+            out.append((at, hi))
+        return out
+    front = [(cx, 5.0, 4.6), (cx - 11.0, 1.6, 2.6), (cx + 11.0, 1.6, 2.6)]
+    back = [(cx, 4.0, 4.0)]
+    side = [(y0 + 9.0, 3.4, 3.6), (cy + 13.2, 3.4, 3.6)]
+    for ay, doors_, sg in ((y0 - 0.02, front, -1), (y1 + 0.02, back, 1)):
+        for a_, b_ in run(cx - W / 2 - 0.05, cx + W / 2 + 0.05, [(c_, w_ + 0.36) for c_, w_, _ in doors_]):
+            m.box("t_stone", ((a_ + b_) / 2, ay, 0.45), (b_ - a_, 0.3, 0.9))               # plinth
+        for c_, w_, h_ in doors_:
+            yo = ay + sg * 0.03
+            for e in (-1, 1):
+                m.box("t_wood", (c_ + e * (w_ / 2 + 0.09), yo, h_ / 2), (0.18, 0.44, h_))        # jambs
+            m.box("t_wood", (c_, yo, h_ + 0.11), (w_ + 0.5, 0.46, 0.22))                         # head
+            m.box("t_stone", (c_, ay + sg * 0.2, 0.03), (w_ + 0.4, 0.7, 0.06))                   # step
+            if w_ > 3.0:
+                barn_doors(m, c_, ay + sg * 0.3, w_, h_, 'x')
+            else:                                                            # a boarded door swung open against the wall
+                m.box("t_wood_old", (c_ + w_ / 2 + 0.2 + w_ / 2, ay + sg * 0.28, h_ / 2 + 0.03), (w_, 0.05, h_ - 0.06))
+                for z in (0.35, h_ - 0.4):
+                    m.box("t_iron", (c_ + w_ / 2 + 0.2 + w_ * 0.3, ay + sg * 0.31, z), (w_ * 0.6, 0.012, 0.06))
+    for xx, doors_, sg in ((x0 - 0.02, [], -1), (x1 + 0.02, side, 1)):
+        for a_, b_ in run(cy - D / 2 - 0.05, cy + D / 2 + 0.05, [(c_, w_ + 0.36) for c_, w_, _ in doors_]):
+            m.box("t_stone", (xx, (a_ + b_) / 2, 0.45), (0.3, b_ - a_, 0.9))
+        for c_, w_, h_ in doors_:
+            xo = xx + sg * 0.03
+            for e in (-1, 1):
+                m.box("t_wood", (xo, c_ + e * (w_ / 2 + 0.09), h_ / 2), (0.44, 0.18, h_))
+            m.box("t_wood", (xo, c_, h_ + 0.11), (0.46, w_ + 0.5, 0.22))
+            m.box("t_stone", (xx + sg * 0.2, c_, 0.03), (0.7, w_ + 0.4, 0.06))
+            barn_doors(m, xx + sg * 0.3, c_, w_, h_, 'y')
     for yy in (y0 - 0.06, y1 + 0.06):                                  # corbel band under the eaves
         m.box("t_trim", (cx, yy, E - 0.35), (W + 0.2, 0.14, 0.3))
     for xx in (x0 - 0.06, x1 + 0.06):
@@ -260,12 +379,16 @@ def sale_hall(m):
     for k in range(8):                                                 # brick pilasters along the long walls
         py = y0 + 3.0 + k * (D - 6.0) / 7
         for xx in (x0 - 0.16, x1 + 0.16):
+            # B1953: no pilaster in a doorway. One stood in the middle of each side door, and the second door opened
+            # onto the end of the stands; that door moved 3.2 m along the wall, clear of them.
+            if xx > cx and any(abs(py - c_) < w_ / 2 + 0.5 for c_, w_, _ in side):
+                continue
             m.box("t_brick", (xx, py, E / 2), (0.32, 0.8, E))
     # tall arched-look windows between the pilasters, high up (stands inside)
     for k in range(7):
         py = y0 + 3.0 + (k + 0.5) * (D - 6.0) / 7
         for xx, sg in ((x0, -1), (x1, 1)):
-            if xx == x1 and abs(py - (y0 + 9.0)) < 3.5 or xx == x1 and abs(py - (cy + 10.0)) < 3.5:
+            if xx == x1 and abs(py - (y0 + 9.0)) < 3.5 or xx == x1 and abs(py - (cy + 13.2)) < 3.5:
                 continue
             m.box("t_glass", (xx + sg * 0.02, py, 5.4), (0.06, 1.6, 2.4))
             m.box("t_trim", (xx + sg * 0.1, py, 6.7), (0.14, 1.9, 0.2))
@@ -316,14 +439,19 @@ def sale_hall(m):
         m.box("t_brick_worn", (cx + wx, yf - 0.07, 3.66), (1.9, 0.14, 0.32))  # brick head
     for sx in (-1, 1):                                                 # gooseneck lamps on the piers by the big door
         px = cx + sx * 9.3
-        m.beam("g_black", (px, yf - 0.3, 3.9), (px, yf - 0.95, 4.15), 0.05)
-        m.cyl("g_black", (px, yf - 1.0, 3.85), 0.26, 0.2, sides=12, r1=0.05)
+        # B1953: a real gooseneck (the arm was one straight stick, so the shade seemed to hang off the wall at an
+        # angle): a plate screwed to the pier, a round pipe that rises, bends over and drops into the shade's collar
+        m.box("g_black", (px, yf - 0.335, 4.0), (0.16, 0.03, 0.26))
+        _tube(m, "g_black", [(px, yf - 0.34, 4.0), (px, yf - 0.48, 4.05), (px, yf - 0.62, 4.3), (px, yf - 0.78, 4.42),
+                             (px, yf - 0.93, 4.4), (px, yf - 1.0, 4.28), (px, yf - 1.0, 4.1)], 0.022, sides=8)
+        m.cyl("g_black", (px, yf - 1.0, 4.04), 0.05, 0.08, sides=12)
+        m.cyl("g_black", (px, yf - 1.0, 3.85), 0.27, 0.2, sides=20, r1=0.05)
         m.box("lamp_bulb", (px, yf - 1.0, 3.84), (0.2, 0.2, 0.04))
     # B1355, B1358: a timber porch over each of the two side doors onto the drive, big enough to read from the
     # drive: a green roof on two posts with knee braces, a white fascia with the door's name, a lamp and a stone step
     D_, W_ = 3.4, 6.2
     ang = math.atan2(0.75, D_)
-    for dy, word in ((y0 + 9.0, "SALE RING"), (cy + 10.0, "OFFICE")):
+    for dy, word in ((y0 + 9.0, "SALE RING"), (cy + 13.2, "STANDS")):
         zi, zo = 4.55, 4.55 - 0.75
         m.box("t_roof_green", (x1 + D_ / 2, dy, (zi + zo) / 2 + 0.06), (D_ / math.cos(ang) + 0.2, W_, 0.1), rot=(0, ang, 0))
         m.box("t_timber", (x1 + D_ / 2, dy, (zi + zo) / 2), (D_ / math.cos(ang), W_ - 0.1, 0.03), rot=(0, ang, 0))
@@ -400,6 +528,31 @@ def sale_hall(m):
     # the front stand is in two halves with an aisle between them, so the way in from the doors looks onto the ring
     stand(rcx - 6.5, rcx - 1.5, rcy - 13.0, rcy - 13.0 + 6 * 0.85, "+y")
     stand(rcx + 1.5, rcx + 6.5, rcy - 13.0, rcy - 13.0 + 6 * 0.85, "+y")
+    # B1387: the backs of the two front stands were blank dark blocks facing the doors; now framed boarding with
+    # posts, rails and a cap, a painted board on each, and a guard rail along the top row
+    yb_ = rcy - 13.0
+    for sx in (-1, 1):
+        xa_, xb_ = (rcx - 6.5, rcx - 1.5) if sx < 0 else (rcx + 1.5, rcx + 6.5)
+        xm_ = (xa_ + xb_) / 2
+        for i in range(5):
+            m.box("t_wood", (xa_ + i * 1.25, yb_ - 0.05, 1.38), (0.14, 0.1, 2.76))          # posts
+        for z_ in (0.12, 1.35, 2.64):
+            m.box("t_wood", (xm_, yb_ - 0.04, z_), (5.0, 0.08, 0.2 if z_ < 1 else 0.12))    # kick board, rail, head
+        m.box("t_wood", (xm_, yb_ - 0.02, 2.76), (5.2, 0.24, 0.06))                         # cap
+        for i in range(6):                                                                   # guard rail behind the top row
+            m.cyl("t_iron", (xa_ + 0.05 + i * 0.98, yb_ + 0.06, 2.7), 0.025, 0.95, sides=8)
+        for z_ in (3.2, 3.65):
+            m.box("t_iron", (xm_, yb_ + 0.06, z_), (5.0, 0.05, 0.05))
+    # B1941 (user, Dec 29, 2026: "Signs mispositioned"): the boards on the stand backs pointed at nothing. One sign
+    # hangs over the aisle between the stands instead, where you walk through to the ring: a beam on two posts,
+    # iron hangers, a green board with a gold edge, lettered on the door side
+    for sx in (-1, 1):
+        m.box("t_wood", (rcx + sx * 1.42, yb_ - 0.05, 2.76 + 0.55), (0.14, 0.14, 1.1))      # posts up from the stand corners
+        m.box("t_iron", (rcx + sx * 0.95, yb_ - 0.05, 3.62), (0.03, 0.03, 0.18))            # hangers
+    m.box("t_wood", (rcx, yb_ - 0.05, 3.78), (3.2, 0.16, 0.16))                             # beam
+    m.box("g_gold", (rcx, yb_ - 0.05, 3.22), (2.5, 0.05, 0.66))
+    m.box("t_green", (rcx, yb_ - 0.065, 3.22), (2.4, 0.05, 0.56))
+    text(m, "SALE RING", rcx, yb_ - 0.13, 3.22, 0.32, "g_gold", depth=0.02)                # text() centers on x and z
     for sx in (-1, 1):
         m.box("t_iron", (rcx + sx * 1.45, rcy - 13.0 + 3 * 0.85, 1.0 + 1.35), (0.05, 6 * 0.85, 0.05))   # aisle hand rails
     for sx in (-1, 1):                                                 # hand rails at the stand ends
@@ -547,8 +700,7 @@ def stable_barn(m, cx, y0, y1, name_x, title, horses):
         m.box("t_wood", (cx, ty, E - 0.12), (W - 2 * T, 0.16, 0.24))
     for k in range(4):
         pendant(m, cx, y0 + (k + 0.5) * (y1 - y0) / 4, E, drop=0.7, shade="t_iron")
-    m.box("t_green", (cx + 0.8, y1 - 2.2, 0.45), (0.7, 1.1, 0.35))      # wheelbarrow
-    m.cyl("g_black", (cx + 0.8, y1 - 2.85, 0.2), 0.2, 0.08, sides=10, rot=RY(90))
+    wheelbarrow(m, cx + 0.8, y1 - 2.3, 0.024, -math.pi / 2)            # B1950: a real one (was a green box with a wheel)
     LAMPS["LM_HorseMarket"] += [(cx, (y0 + y1) / 2 - 10, 3.2), (cx, (y0 + y1) / 2 + 10, 3.2)]
 
 
@@ -782,16 +934,28 @@ def wash_racks(m):
         m.cyl("g_black", (xa + 4.6, yc - 0.6, 1.08), 0.04, 0.14, sides=8)                 # nozzle
         m.cyl(("t_blue", "t_red", "t_green")[k], (xa + 3.2, yc + 1.3, 0.07), 0.17, 0.3, sides=12, r1=0.2)   # bucket
         m.box("g_cream", (xa + 3.2, yc + 1.3, 0.42), (0.16, 0.1, 0.07))                 # sponge on the rim
-    m.box("t_stone", (xb - 0.25, (ya + yb) / 2, 0.75), (0.3, yb - ya - 1.2, 1.5))           # block back wall
+    # B1951 (user, Dec 30, 2026: "Floating shelves?"): the wall stopped at 1.5 m and the shampoo shelves hung in the air
+    # above it. The wall now goes up behind them, and each shelf sits on iron brackets fixed to it.
+    m.box("t_stone", (xb - 0.25, (ya + yb) / 2, 1.3), (0.3, yb - ya - 1.2, 2.6))            # block back wall
     m.box("c_concrete", (xb - 0.85, (ya + yb) / 2 + 4.0, 0.85), (0.9, 1.6, 0.18))          # deep sink
     m.box("c_concrete", (xb - 0.85, (ya + yb) / 2 + 4.0, 0.45), (0.8, 1.5, 0.7))
     m.box("t_water", (xb - 0.85, (ya + yb) / 2 + 4.0, 0.95), (0.7, 1.3, 0.02))
     m.cyl("t_iron", (xb - 0.5, (ya + yb) / 2 + 4.0, 0.95), 0.03, 0.4, sides=6)             # tap
     for k in range(2):                                                    # shelves of shampoo bottles
         z_ = 1.7 + k * 0.45
-        m.box("t_wood", (xb - 0.5, (ya + yb) / 2 - 3.0, z_), (0.35, 2.4, 0.04))
-        for j in range(8):
-            m.cyl(("t_blue", "t_red", "g_cream", "t_green")[(j + k) % 4], (xb - 0.5, (ya + yb) / 2 - 4.0 + j * 0.28, z_ + 0.02), 0.06, 0.24, sides=8)
+        m.box("t_wood", (xb - 0.56, (ya + yb) / 2 - 3.0, z_), (0.32, 2.4, 0.04))
+        for by_ in (-4.05, -3.0, -1.95):                                  # brackets: a leg down the wall, an arm, a brace
+            m.box("t_iron", (xb - 0.41, (ya + yb) / 2 + by_, z_ - 0.14), (0.02, 0.035, 0.26))
+            m.box("t_iron", (xb - 0.55, (ya + yb) / 2 + by_, z_ - 0.028), (0.28, 0.035, 0.016))
+            m.beam("t_iron", (xb - 0.42, (ya + yb) / 2 + by_, z_ - 0.25), (xb - 0.66, (ya + yb) / 2 + by_, z_ - 0.04), 0.02)
+        for j in range(8):                                                # bottles: a body, a shoulder, a neck and a cap
+            bc = ("t_blue", "t_red", "g_cream", "t_green")[(j + k) % 4]
+            bx_, by_ = xb - 0.56 + ((j * 7 + k * 3) % 5 - 2) * 0.012, (ya + yb) / 2 - 4.0 + j * 0.28
+            bh = 0.17 + ((j * 5 + k) % 3) * 0.02
+            m.cyl(bc, (bx_, by_, z_ + 0.02), 0.045, bh, sides=14)
+            m.cyl(bc, (bx_, by_, z_ + 0.02 + bh), 0.045, 0.03, sides=14, r1=0.018)
+            m.cyl("t_white", (bx_, by_, z_ + 0.05 + bh), 0.018, 0.035, sides=10)
+            m.box("t_white", (bx_, by_, z_ + 0.02 + bh * 0.55), (0.092, 0.05, bh * 0.4))    # the label, front and back
     for x in (xa + 0.5, xb - 0.5):                                       # middle posts, braces and an eave beam
         m.box("t_wood", (x, (ya + yb) / 2, 1.85), (0.22, 0.22, 3.7))
         m.box("t_wood", (x, (ya + yb) / 2, 3.58), (0.22, yb - ya - 0.6, 0.22))
@@ -843,9 +1007,22 @@ def bunkhouse(m):
     # the porch roof falls away from the wall (it used to fall toward it, so at the wall it cut through the name board
     # and hid the top of BUNKHOUSE: the user's photo): 3.35 m at the wall, 2.86 m over the posts
     m.box("t_roof_red", (x0 - 1.45, cy, 3.1), (3.1, D + 0.2, 0.12), rot=(0, math.radians(-10), 0))
-    m.box("t_wood_old", (x0 - 0.14, cy, 2.75), (0.06, 4.6, 0.7))
+    # B1956 (user, Dec 30, 2026: "Bunkhouse sign"): the board reached up to 3.1 m, into the porch roof, which cut the
+    # tops off the letters. The board and its letters are smaller and sit between the door head and the roof.
+    m.box("t_wood_old", (x0 - 0.14, cy, 2.56), (0.06, 3.6, 0.4))
     text_ = L["text_yaw"]
-    text_(m, "BUNKHOUSE", x0 - 0.18, cy, 2.75, 0.4, "t_white", yaw=-math.pi / 2, depth=0.02)
+    text_(m, "BUNKHOUSE", x0 - 0.18, cy, 2.56, 0.24, "t_white", yaw=-math.pi / 2, depth=0.02)
+    # a real door: white casing round the opening, a stone sill, and a green four-panel door standing open inside
+    for e in (-1, 1):
+        m.box("t_white", (x0 - 0.02, cy + e * 0.66, 1.15), (0.3, 0.12, 2.3))
+    m.box("t_white", (x0 - 0.02, cy, 2.33), (0.3, 1.5, 0.1))
+    m.box("t_stone", (x0 - 0.05, cy, 0.345), (0.36, 1.2, 0.03))
+    dx_, dy_ = x0 + T + 0.6, cy + 0.57
+    m.box("t_green", (dx_, dy_, 1.17), (1.14, 0.045, 2.22))
+    for pz, ph in ((0.62, 0.8), (1.68, 0.9)):
+        for e in (-1, 1):
+            m.box("t_green", (dx_ + e * 0.27, dy_ - 0.028, pz), (0.4, 0.012, ph))
+    m.cyl("g_gold", (dx_ + 0.47, dy_ - 0.06, 1.1), 0.03, 0.05, sides=10, rot=RXq(90))
     L["benches"](m, x0 - 1.8, cy + 3.2, 0.36, 1, axis='y')
     # inside: bunk beds along the walls, a stove, a table
     for k in range(3):
@@ -1038,30 +1215,20 @@ def details(m):
     m.cyl("t_white", (9.5, -60.0, 0.0), 0.07, 9.0, sides=8, r1=0.04)
     m.box("t_red", (9.5, -59.1, 8.2), (0.02, 1.7, 1.0))
     m.box("t_white", (9.5, -59.1, 8.2), (0.025, 1.6, 0.2))
-    m.box("t_wood_old", (-8.0, -58.5, 0.9), (0.08, 1.4, 1.8))
-    m.box("g_black", (-8.06, -58.5, 1.1), (0.04, 1.2, 0.9))
-    for k in range(4):
-        m.box("t_white", (-8.09, -58.5, 1.4 - k * 0.2), (0.01, 0.9 - 0.1 * k, 0.05))
-    L["text_yaw"](m, "SALE TODAY", -8.1, -58.5, 1.68, 0.14, "t_white", yaw=math.pi / 2, depth=0.01)
+    # B1955 (user, Dec 30, 2026: "Sign illegible"): chalked words, where four white bars stood in for writing. Sign
+    # lettering is never under 20 cm (B1425), so the board grew to hold four short lines: 2.6 m wide on two posts.
+    for e in (-1, 1):
+        m.box("t_wood_old", (-8.0, -58.5 + e * 1.3, 1.25), (0.12, 0.12, 2.5))
+    m.box("t_wood_old", (-8.0, -58.5, 1.2), (0.06, 2.5, 2.2))
+    m.box("g_black", (-8.04, -58.5, 0.95), (0.03, 2.3, 1.5))
+    L["text_yaw"](m, "SALE TODAY", -8.06, -58.5, 2.0, 0.2, "t_white", yaw=math.pi / 2, depth=0.01)
+    for k, line in enumerate(("RING OPEN", "ON SHOW NOW", "BUY BESIDE", "ANY HORSE")):
+        L["text_yaw"](m, line, -8.07, -58.5, 1.45 - k * 0.34, 0.2, "t_white", yaw=math.pi / 2, depth=0.008)
     for k in range(3):                                                # mounting block steps by the arena gate
         m.box("t_wood_old", (7.0, 26.0 + k * 0.0, 0.2 + 0.2 * k), (0.9, 0.9 - 0.3 * k, 0.4 + 0.0))
     for (wx, wy, wr) in ((24.0, -37.5, 0.4), (-22.0, 14.5, -0.8), (45.0, 13.0, 1.9)):
-        c, sn = math.cos(wr), math.sin(wr)
-        # B1357: a real barrow, not a box: a flared steel tray (floor, sloped sides, a sloped nose), two wooden
-        # handles running back from the wheel, two legs, and a spoked wheel with a tire
-        P = lambda a, b, z: (wx + c * a - sn * b, wy + sn * a + c * b, z)
-        m.box("t_green", P(0.0, 0.0, 0.42), (0.7, 0.42, 0.03), rot=(0, 0, wr))
-        for e in (-1, 1):
-            m.box("t_green", P(-0.02, e * 0.3, 0.55), (0.82, 0.03, 0.3), rot=(e * math.radians(28), 0, wr))
-            m.beam("t_wood", P(0.55, e * 0.16, 0.24), P(-0.95, e * 0.27, 0.62), 0.045)
-            m.box("t_iron", P(-0.25, e * 0.2, 0.2), (0.035, 0.035, 0.42), rot=(0, 0, wr))
-            m.box("t_iron", P(-0.25, e * 0.2, 0.01), (0.14, 0.05, 0.02), rot=(0, 0, wr))
-        m.box("t_green", P(0.43, 0.0, 0.55), (0.03, 0.62, 0.3), rot=(0, math.radians(-35), wr))
-        m.box("t_green", P(-0.38, 0.0, 0.55), (0.03, 0.62, 0.28), rot=(0, math.radians(20), wr))
-        whl = Matrix.Rotation(wr, 4, 'Z') @ RXq(90) @ Matrix.Translation((0, 0, -0.04))
-        m.cyl("g_black", P(0.6, 0.0, 0.2), 0.2, 0.08, sides=16, rot=whl)
-        m.cyl("t_iron", P(0.6, 0.0, 0.2), 0.12, 0.085, sides=12, rot=whl)
-        m.box("t_hay", P(0.0, 0.0, 0.62), (0.66, 0.5, 0.1), rot=(0, 0, wr))
+        # B1950: the pressed steel barrow of wheelbarrow.py, with hay in it (B1357's was flat boards and a wheel beside them)
+        wheelbarrow(m, wx, wy, 0.0, wr, load="t_hay")
     for k, (sx, sy) in enumerate(((-41.0, 22.0), (-41.0, 30.0), (-41.0, 50.0), (-21.0, 25.0), (-21.0, 55.0))):
         # B1382: horse blankets draped over the top rail (were one thick slab): a fold over the rail, a panel
         # hanging down each side at a slight angle, a pale binding along the hem and two belly straps
@@ -1302,6 +1469,18 @@ def horse_market(m):
                                  (-40.0, -58.0, 0.0, "t_white"), (44.0, -58.0, math.pi, "t_green"),
                                  (44.0, -50.0, math.pi, "t_white"), (52.0, 18.0, math.pi / 2, "t_white")):
         trailer(m, tx, ty, yaw, paint)
+    # B1389: the open ground in front of the farrier's shed and by the arena corner was bare: a loaded hay wagon, a
+    # muck heap with a fork, and a few loose bales
+    hay_wagon(m, 3.6, 19.6, 0.35)
+    hay_wagon(m, 10.5, 16.0, -1.2)
+    HX, HY = 0.8, 27.6                                                   # muck heap beside the shed, clear of the arena gate
+    m.cyl("t_earth", (HX, HY, 0.0), 1.5, 0.75, sides=14, r1=0.35)
+    m.cyl("t_hay", (HX + 0.4, HY - 0.3, 0.05), 0.9, 0.55, sides=10, r1=0.2)
+    m.beam("t_wood", (HX + 1.3, HY - 0.9, 0.0), (HX + 0.8, HY - 0.4, 1.25), 0.035, 0.035)  # fork stuck in it
+    for i in range(3):
+        m.box("t_iron", (HX + 0.77 + (i - 1) * 0.05, HY - 0.37 + (i - 1) * 0.05, 1.36), (0.015, 0.015, 0.24))
+    for (bx_, by_, t_) in ((1.2, 22.3, 0.2), (1.9, 22.9, 1.1), (1.5, 22.5, 0.6)):
+        m.box("t_hay", (bx_, by_, 0.21 if t_ != 0.6 else 0.62), (1.08, 0.54, 0.41), rot=(0, 0, t_))
     LAMPS["LM_HorseMarket:floor"] = 0.0
 
     def empties():

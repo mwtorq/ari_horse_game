@@ -254,15 +254,16 @@ namespace Jobs
                         L.At(4.8f, 4f).Say("Walk her along the curb"),
                         L.At(4.8f, -13f).Say("Turn and walk her back"),
                         L.At(2.4f, -2f).Say("Bring her back to the rail").Then("tie") } },
-                    new Step("Bandage the pony's cut leg", "Vera: \"Clean it, pad it, wrap it firm but never tight. He'll be sound in a week.\"") { act = "Kneel by the pony", o = 1.5f, s = 7.2f, legs = new[] {
-                        L.At(2.7f, 7.4f).Do("low", 6f, "Wrapping the bandage", 0.4f).Look(1.5f, 7.6f).With("bandage") } },
+                    new Step("Bandage the pony's cut leg", "Vera: \"Clean it, pad it, wrap it firm but never tight. He'll be sound in a week.\"") { act = "Kneel by the pony", o = 1.5f, s = 6.2f, legs = new[] {
+                        // On the shop side of the pony: the street side (o 2.7) stood you off the curb against a parked car (build 3686's stills).
+                        L.At(0.5f, 6.4f).Do("low", 6f, "Wrapping the bandage", 0.4f).Look(1.5f, 6.6f).With("bandage") } },
                     new Step("Feed the barn kitten by hand", "Vera: \"Little and often, and keep her warm. Listen to that purr.\"  Healed.") { act = "Feed her", actor = "kitten", o = 1.7f, s = -8.6f, turn = 200f, legs = new[] {
                         L.Here().Do("low", 5f, "Feeding her by hand", 0.3f) } },
                     new Step("Soak the mare's sore hoof", "Vera: \"Warm salt water draws an abscess out. Feel how the heat in the hoof has gone?\"") { act = "Fetch warm water", o = 2.3f, s = -4.6f, legs = new[] {
-                        L.At(3.6f, -7.6f).Say("Fill a bucket at the trough").Do("scoop", 2.5f, "Filling the bucket", 0.6f).Look(2.3f, -7.6f).Hold("bucket"),
+                        L.At(1.1f, -7.6f).Say("Fill a bucket at the trough").Do("scoop", 2.5f, "Filling the bucket", 0.6f).Look(2.3f, -7.6f).Hold("bucket"),      // from the sidewalk, not the crosswalk
                         L.At(1.3f, -4.8f).Say("Carry it to the mare").Do("low", 5f, "Soaking the hoof", 0.4f).Look(2.3f, -4.6f).Hold("") } },
-                    new Step("Give the pony his medicine", "Vera: \"Hide the pill in a carrot and praise him after. That leg will stay clean.\"  Healed.") { act = "Take the carrot", o = 1.5f, s = 7.2f, legs = new[] {
-                        L.At(2.7f, 8f).Do("give", 4f, "Offering the carrot", 0.85f).Look(1.5f, 8.2f) } },
+                    new Step("Give the pony his medicine", "Vera: \"Hide the pill in a carrot and praise him after. That leg will stay clean.\"  Healed.") { act = "Take the carrot", o = 1.5f, s = 6.2f, legs = new[] {
+                        L.At(0.5f, 7f).Do("give", 4f, "Offering the carrot", 0.85f).Look(1.5f, 7.2f) } },
                     new Step("Listen to the mare's heart", "Vera: \"Slow and steady. She can go home tonight.\"  Healed.") { act = "Take the stethoscope", o = 2.3f, s = -4.6f, legs = new[] {
                         L.At(1.3f, -4.8f).Do("listen", 5f, "Listening to her heart", 1.15f).Look(2.3f, -4.4f) } } } },
             // B1422 (user, Dec 25, 2026: "add city job as a farrier"): shoe the horse tied at Finn's rail (JobHorses spot 7),
@@ -808,6 +809,10 @@ namespace Jobs
         /// <summary>The three-dot list row of the Jobs button (rows 0 to 10 belong to other screens; 10 is the Theater page).</summary>
         public const int MenuRow = 11;
         const float Reach = 30f;
+        /// <summary>A job at a store on a street shows its button only at that store's own door (B1958: the feed store's
+        /// button showed at the grocery store's door, 19 m away across the street, and out in the street). The sidewalk is 3 m deep.</summary>
+        const float DoorReach = 6f;
+        static float ReachOf(Job j) => j.at.name == FeedStore.name || j.at.name == Farrier.name || j.at.name == VetClinic.name ? DoorReach : Reach;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
@@ -1028,12 +1033,13 @@ namespace Jobs
                 }
             }
             nearJob = null;
+            float best = float.MaxValue;
             foreach (var j in All)
             {
-                float dx = j.at.x - p.x, dz = j.at.z - p.z;
-                if (dx * dx + dz * dz > Reach * Reach) continue;
-                if (Has(j)) { nearJob = j; break; }
-                if (nearJob == null) nearJob = j;
+                float dx = j.at.x - p.x, dz = j.at.z - p.z, far = dx * dx + dz * dz, reach = ReachOf(j);
+                if (far > reach * reach) continue;
+                if (Has(j)) far -= 1e6f;                       // a job you hold comes before one you could take
+                if (far < best) { best = far; nearJob = j; }
             }
         }
 

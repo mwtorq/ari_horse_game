@@ -910,6 +910,7 @@ namespace Backlog
                 // By share of the view, not camera pixels: the camera's own size can differ from the game screen's.
                 Vector3 sp = cam.WorldToViewportPoint(h.transform.position + Vector3.up * (2.6f + h.seaLift));
                 if (sp.z <= 0f || sp.x < 0f || sp.x > 1f) continue;
+                if (!Ranch.RanchSight.Seen(cam, h.transform.position, 2.6f + h.seaLift)) continue;      // not through a wall (B1945)
                 sp.x *= GameScreen.width;
                 sp.y *= GameScreen.height;
                 string text = CardText(h);

@@ -562,6 +562,15 @@ namespace World.EditorTools
             if (!File.Exists(json)) return strips.ToArray();
             foreach (var p in JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props)
             {
+                if (p.m == "CityRoadSide" || p.m == "CityRoadCorner")          // the outer half of a street on the city's edge (B1957)
+                {
+                    Vector3 f = Quaternion.Euler(0f, p.r, 0f) * Vector3.forward, r = Quaternion.Euler(0f, p.r, 0f) * Vector3.right;
+                    bool corner = p.m == "CityRoadCorner";
+                    Vector2 c = new Vector2(p.x + (f.x + (corner ? r.x : 0f)) * 33.5f, p.z + (f.z + (corner ? r.z : 0f)) * 33.5f);
+                    Vector2 e = corner ? new Vector2(3.9f, 3.9f) : Mathf.Abs(f.x) > 0.5f ? new Vector2(3.9f, 30.4f) : new Vector2(30.4f, 3.9f);
+                    strips.Add(new Vector4(c.x - e.x, c.y - e.y, c.x + e.x, c.y + e.y));
+                    continue;
+                }
                 if (!p.m.StartsWith("CityLawn", StringComparison.Ordinal)) continue;
                 foreach (var side in p.m == "CityLawnCorner" ? new[] { Vector3.right, Vector3.forward } : new[] { Vector3.right, Vector3.forward, Vector3.left, Vector3.back })
                 {
@@ -1024,6 +1033,7 @@ namespace World.EditorTools
             var cam = ShotCamera(55f, 3500f);
             var forSale = CityMarket.CityMarketPens.StillShow();   // the City Horse Market's horses on show (B1080)
             forSale.AddRange(WorldTown.LodgingStillShow());        // horses tied out and stalled at the lodgings (B1412)
+            global::World.SaleCrowd.StillShow(true);                // the people in the sale hall's stands (B1388)
             try
             {
                 var views = new (string name, Vector2 from, Vector2 to, float eye)[]
@@ -1537,6 +1547,7 @@ namespace World.EditorTools
                         cam = ShotCamera(55f, 3500f);
                         forSale = CityMarket.CityMarketPens.StillShow();
                         forSale.AddRange(WorldTown.LodgingStillShow());
+                        global::World.SaleCrowd.StillShow(true);
                     }
                     done++;
                     if (v.name.StartsWith("world-lodging")) WorldTown.LodgingShowFor(v.name);   // B1412 before/after
@@ -1592,6 +1603,7 @@ namespace World.EditorTools
             {
                 UnityEngine.Object.DestroyImmediate(cam.gameObject);
                 foreach (var h in forSale) if (h != null) UnityEngine.Object.DestroyImmediate(h);
+                global::World.SaleCrowd.StillShow(false);
             }
         }
 
@@ -2166,6 +2178,7 @@ namespace World.EditorTools
                 ("timber-pond", new Vector2(3255.2f, 1125.3f), new Vector2(3279.0f, 1157.0f), 3.4f),
                 ("copper-pond", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),
                 ("mirror-lake", new Vector2(-150f, 2600f), new Vector2(-150f, 2750f), 6f),
+                ("tundra-hills", new Vector2(2400f, -2400f), new Vector2(3200f, -3200f), 6f),   // far snow hills and their rock (B687)
             };
             try
             {
