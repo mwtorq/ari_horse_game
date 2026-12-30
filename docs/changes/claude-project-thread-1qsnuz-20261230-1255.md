@@ -1,3 +1,0 @@
-## backlog: Open
-
-| B1966 | Export one markdown file that lets another project rebuild all the pages | built, awaiting your check: `docs/project-pages-kit.md` (rules, upkeep routines, ready-to-paste prompts and the full source of every page script) | User → coordinator | 2026-12-30 | User (12:40 PM CST): "Export a single markdown files, with explanatory prompts to incorporate all artifact functionality into another project/etc.  Markdown should be detailed enough that another project or session could pick up and use immediately."; then (12:44 PM CST): "When complete, PR to ongoing with the markdown file". | |
