@@ -755,6 +755,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - Paths are a clear sand color that no longer washes out to white in full sun on a device, and in fall and winter the inside of tree crowns turns golden brown with the leaves.
 - Fall leaves are painted in rust, orange and gold, and fallen leaves lie on the fall ground.
 - In winter the ground is under snow, with soft drifts, blue shade and dry grass showing through.
+  - Bare rock takes the snow too: it lies in the hollows and on the ledges of every cliff and steep slope, with wet stone showing on the knobs, so the tundra's hills stand white instead of gray (B687).
+  - The winter haze is pale, close to white with a little blue, so far snow hills fade into bright distance.
 - Horses and people tromp through the snow: each step leaves a print that fades after a few seconds and kicks up a puff of snow.
 - In winter the trees keep dry brown leaves with snow lying on top.
 - Under the sea, the sea city fades into blue-green murk with depth on phones and iPads too, in both looks.

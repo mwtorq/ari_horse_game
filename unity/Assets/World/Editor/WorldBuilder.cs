@@ -2169,6 +2169,7 @@ namespace World.EditorTools
                 ("timber-pond", new Vector2(3255.2f, 1125.3f), new Vector2(3279.0f, 1157.0f), 3.4f),
                 ("copper-pond", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),
                 ("mirror-lake", new Vector2(-150f, 2600f), new Vector2(-150f, 2750f), 6f),
+                ("tundra-hills", new Vector2(2400f, -2400f), new Vector2(3200f, -3200f), 6f),   // far snow hills and their rock (B687)
             };
             try
             {
