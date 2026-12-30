@@ -533,7 +533,7 @@ namespace Ranch
                 WatchLog.Add($"{(we != null ? we.type.ToString() : "none")} at {(we != null ? we.mousePosition.ToString() : "")} rect {r} covered {Covered} hidden {HorseChapter.UiLook.HudSpace.Hidden(r)} hot {GUIUtility.hotControl} why {HorseChapter.UiLook.HudSpace.Why}");
                 HorseChapter.UiLook.HudSpace.Why = "";
             }
-            if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
+            if (Covered || Away(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
             bool wrap = style.wordWrap;
             style.fontSize = ButtonFont;
@@ -556,7 +556,7 @@ namespace Ranch
         /// <summary>A hold-down button with the shared text size.</summary>
         public static bool RepeatButton(Rect r, string text, GUIStyle style)
         {
-            if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
+            if (Covered || Away(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
             bool wrap = style.wordWrap;
             style.fontSize = ButtonFont;
@@ -589,11 +589,11 @@ namespace Ranch
         }
 
         public static bool Button(Rect r, string text) => Button(r, text, GUI.skin.button);
-        public static bool Button(Rect r, Texture image) { if (PcPlay.PcInput.Fired(r, null)) return true; if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); Finger(out EventType type, out Vector2 at); bool hit = GUI.Button(r, image); PcPlay.PcInput.Seen(r, null, false); return hit | Tapped(r, type, at, hit); }
+        public static bool Button(Rect r, Texture image) { if (PcPlay.PcInput.Fired(r, null)) return true; if (Covered || Away(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); Finger(out EventType type, out Vector2 at); bool hit = GUI.Button(r, image); PcPlay.PcInput.Seen(r, null, false); return hit | Tapped(r, type, at, hit); }
         public static bool Button(Rect r, Texture image, GUIStyle style)
         {
             if (PcPlay.PcInput.Fired(r, null)) return true;
-            if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
+            if (Covered || Away(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r);
@@ -606,7 +606,7 @@ namespace Ranch
         public static bool Button(Rect r, GUIContent content, GUIStyle style)
         {
             if (PcPlay.PcInput.Fired(r, content?.text)) return true;
-            if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
+            if (Covered || Away(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r, content?.text);
@@ -698,7 +698,71 @@ namespace Ranch
         /// <summary>Row i (from 0) of the list under the three-dot button.</summary>
         /// <summary>The right-hand column of action buttons, slot 0 at the bottom (riding: 0 Get off, 1 slower,
         /// 2 faster, 3 Jump, 4 Dressage, 5 Collected). col 1 is the column just left of it.</summary>
-        public static Rect ActionSlot(int slot, int col = 0) => ActionPlace(slot + ActionLift, col);
+        public static Rect ActionSlot(int slot, int col = 0)
+        {
+            if (col <= 0 || slot < 0 || slot >= Beside) return ActionPlace(slot + ActionLift, col);
+            // A button that used to stand in a second column, beside the first: it now stands on top of the one column
+            // (user, Dec 30, 2026: "Try to keep bottom right to one column", "Yes, other buttons one column", B1965).
+            ActionFrame();
+            int k = 0;
+            for (int i = 0; i < slot; i++) if (besideWas[i]) k++;
+            Rect r = besideFits ? ActionPlace(besideBase + k, 0) : ActionPlace(slot + ActionLift, col);
+            if (besideFits) r.x += 0.03125f;          // told apart from the column's own button at that place, and nothing to the eye
+            besideAt[slot] = r;
+            return r;
+        }
+
+        // The one column is learned as it is drawn, like the three-dot list (B1818): the highest place a button of the
+        // column itself took in the last frame, and which of the buttons from beside it were drawn. Those stack above it
+        // in their old order with no holes. On a screen too short for that (a phone held sideways with many buttons)
+        // they keep their old place beside the column.
+        const int Beside = 8;
+        static readonly bool[] besideSeen = new bool[Beside], besideWas = new bool[Beside];
+        static readonly Rect[] besideAt = new Rect[Beside];
+        static int columnSeen = -1, besideBase, actionFrame = -1;
+        static bool besideFits = true;
+
+        static void ActionFrame()
+        {
+            if (!Application.isPlaying || actionFrame == Time.frameCount) return;
+            actionFrame = Time.frameCount;
+            ActionNext();
+        }
+
+        /// <summary>Places the buttons from beside the column by what was drawn since the last call. Once a frame in the
+        /// game; the CI stills, which have no frames, call it between their passes (NextMenuRows).</summary>
+        public static void ActionNext()
+        {
+            int count = 0;
+            for (int i = 0; i < Beside; i++) { besideWas[i] = besideSeen[i]; besideSeen[i] = false; besideAt[i] = default; if (besideWas[i]) count++; }
+            besideBase = columnSeen + 1;
+            columnSeen = -1;
+            float top = ColumnTop;
+            besideFits = count == 0 || ActionPlace(besideBase + count - 1, 0).y >= top;
+        }
+
+        // The highest the column may reach: under the coins and the clock on an upright screen, under the top row sideways.
+        static float ColumnTop => GameScreen.height > GameScreen.width * 1.2f ? ClockRect.yMax + 4f : TopInset + H * 1.15f;
+
+        /// <summary>For the CI: whether the buttons from beside the column stand on top of it now.</summary>
+        public static bool ActionOneColumn => besideFits;
+
+        // A button drawn in the column, or one from beside it at the place it was given.
+        static void SeeAction(Rect r)
+        {
+            for (int i = 0; i < Beside; i++)
+                if (besideAt[i].width > 0f && besideAt[i] == r) { besideSeen[i] = true; return; }
+            Rect one = ActionPlace(0, 0);
+            float mid = r.x + r.width * 0.5f;
+            if (r.width > one.width * 1.05f || mid < one.x || mid > one.xMax || r.y < ColumnTop) return;      // not the top row's buttons
+            float pitch = one.height * 1.25f;
+            int row = Mathf.RoundToInt((one.y - r.y) / pitch);
+            if (row < 0 || row > 24 || Mathf.Abs(one.y - row * pitch - r.y) > one.height * 0.3f) return;
+            if (row > columnSeen) columnSeen = row;
+        }
+
+        // Every button passes here before it is drawn: it is counted for the column, and stays away under the open list.
+        static bool Away(Rect r) { SeeAction(r); return UnderMenu(r); }
 
         /// <summary>How many rows the action buttons stand above the bottom. 1 while the pets' button (Send home, Call dogs)
         /// shows under Get off, so the riding buttons stay one column (user, Dec 30, 2026: "Move Send Home below Get Off",
@@ -743,6 +807,7 @@ namespace Ranch
             gaitStyle.fontSize = Mathf.RoundToInt(ButtonFont * 1.15f);
             var r = GaitRect;
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return;
+            SeeAction(r);                                               // the gait name holds its place in the column (B1965)
             HorseChapter.UiLook.HudSpace.Reserve(r, "gait name");      // nothing else is written or laid here (B1554)
             var keep = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.55f);
@@ -765,7 +830,7 @@ namespace Ranch
             {
                 if (drawnFrame < Time.frameCount - 1) System.Array.Clear(rowDrawn, 0, MostRows);     // the list was closed
                 menuFrame = Time.frameCount;
-                NextMenuRows();
+                MenuRowsNext();
             }
             i = Mathf.Clamp(i, 0, MostRows - 1);
             Rect r = rowPlace[i] >= 0 ? MenuPlace(rowGroup[i], rowPlace[i], groupCount) : new Rect(new Vector2(-9000f - 3000f * i, -9000f), MenuRowSize);
@@ -799,6 +864,12 @@ namespace Ranch
         /// <summary>Gives every row drawn since the last call its place. Once a frame in the game; the CI stills, which have
         /// no frames, call it between their passes.</summary>
         public static void NextMenuRows()
+        {
+            if (!Application.isPlaying || actionFrame == Time.frameCount) ActionNext();     // the stills: the column's places too (B1965)
+            MenuRowsNext();
+        }
+
+        static void MenuRowsNext()
         {
             rowCount = 0;
             System.Array.Clear(groupCount, 0, groupCount.Length);
