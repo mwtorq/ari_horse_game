@@ -1,0 +1,715 @@
+using System;
+using System.Collections.Generic;
+using Ranch;
+using UnityEngine;
+
+namespace Jobs
+{
+    /// <summary>
+    /// A job stop that is really done (user, Dec 27, 2026, B1810: "you hit the button and it is done ... you need to do and
+    /// they need to do the action"; here for every job, not only the riding lessons). The stop's button only starts it. Then
+    /// the task goes leg by leg: walk (or ride) to a spot and do the work there with your own hands for a few seconds (fork
+    /// the stall, brush the horse, hammer the shoe), carry something from one place to another, lead a tied horse out on a
+    /// rope and back, or wait while the other person does their part (a fan walks up to the counter, a child rides behind
+    /// your saddle, a customer takes the lunch). Walking off stops the work; coming back goes on with it.
+    ///
+    /// On foot the player's figure is posed after its own animation each frame (two-bone reach on the arms and a bend of
+    /// the back, as Economy.PickSwing does), so no new clips are needed and it is the same on iOS and Android.
+    /// The tools and loads are small models made here from plain shapes, or a copy of a crate standing nearby.
+    /// </summary>
+    [DefaultExecutionOrder(20)]     // after RanchPlayer has stood the player's figure where it is this frame
+    public class JobTask : MonoBehaviour
+    {
+        /// <summary>One leg of a task: where, what you do there and for how long, and what happens when it is done.</summary>
+        public class Leg
+        {
+            /// <summary>The spot, out from the workplace door and to its right (Place.At); with rel, from the stop's own spot.</summary>
+            public float o, s;
+            public bool rel;
+            /// <summary>Where you look while you work (out, side), or NaN for the stop itself.</summary>
+            public float lo = float.NaN, ls;
+            /// <summary>Shown when the leg begins, and on the shift box while you work.</summary>
+            public string say, doing;
+            /// <summary>The work done with your hands (fork, brush, low, hammer, nail, counter, high, pour, scoop, give, listen), or null.</summary>
+            public string move;
+            /// <summary>What you carry from the end of this leg on: null keeps what you have, "" empties your hands.</summary>
+            public string hold;
+            /// <summary>When the leg is done: take (the tied horse comes on a lead), tie, come (the person walks up), leave,
+            /// up (the child gets on behind you), down, drag (the branch comes along), drop.</summary>
+            public string then;
+            /// <summary>The tool in your hand for this work, when it is not the usual one for the move (a rasp, a bandage roll).</summary>
+            public string tool;
+            /// <summary>Seconds of work or of standing with them; the fastest you may ride on the way (m/s, 0 for any); how
+            /// high your hands work over the ground.</summary>
+            public float secs, pace, height = 1.1f;
+            /// <summary>Keep beside the stop's person while they move (the cyclist), for secs.</summary>
+            public bool beside;
+
+            public static Leg At(float o, float s) => new Leg { o = o, s = s };
+            public static Leg Here(float o = 0f, float s = 0f) => new Leg { o = o, s = s, rel = true };
+            public Leg Say(string t) { say = t; return this; }
+            public Leg Do(string m, float seconds, string text, float h = 1.1f) { move = m; secs = seconds; doing = text; height = h; return this; }
+            public Leg Wait(float seconds, string text) { secs = seconds; doing = text; return this; }
+            public Leg Beside(float seconds, string text) { beside = true; secs = seconds; doing = text; return this; }
+            public Leg Hold(string p) { hold = p; return this; }
+            public Leg With(string t) { tool = t; return this; }
+            public Leg Then(string t) { then = t; return this; }
+            public Leg Pace(float v) { pace = v; return this; }
+            public Leg Look(float o_, float s_) { lo = o_; ls = s_; return this; }
+        }
+
+        // ------------------------------------------------------------------ the task under way
+
+        Leg[] legs;
+        int at;
+        float done;
+        bool working;
+        string pending, hint;
+        Func<float, float, Vector3> spot;       // (out, side) to the world
+        float baseO, baseS, stopReach;
+        Vector3 stopPos;
+        JobActor who;
+        bool needRide;
+        string carried = "";
+        float workT;
+
+        public bool On => legs != null;
+        /// <summary>Seconds a task's work takes, for the length of the shift.</summary>
+        public static float Seconds(Leg[] l) { float t = 0f; if (l != null) foreach (var g in l) t += g.secs + 4f; return t; }
+
+        RanchPlayer player;
+
+        /// <summary>Starts a stop's task. at maps (out, side) to the world; o and s are the stop's own spot.</summary>
+        public void Begin(Leg[] l, Func<float, float, Vector3> at_, float o, float s, Vector3 pos, float reach, JobActor actor, bool riding)
+        {
+            legs = l; at = 0; done = 0f; working = false; hint = null;
+            spot = at_; baseO = o; baseS = s; stopPos = pos; stopReach = reach; who = actor; needRide = riding;
+            pending = l.Length > 0 ? l[0].say : null;
+        }
+
+        /// <summary>Ends the task (the shift ended): hands empty, the led horse goes home, nobody left on your saddle.</summary>
+        public void Stop()
+        {
+            legs = null; working = false; hint = null;
+            Carry("");
+            if (led != null) Tie();
+            if (who != null && who.Saddled) who.GetOff(who.transform.position - who.transform.right * 1.2f);
+            if (who != null && dragging) { who.WalkTo(who.transform.position, 1f); dragging = false; }
+            who = null;
+        }
+
+        Vector3 Pos(Leg g)
+        {
+            if (g.beside && who != null) return who.transform.position;
+            var p = g.rel ? spot(baseO + g.o, baseS + g.s) : spot(g.o, g.s);
+            // A leg at the stop's own spot is where the stop's person or kit really stands.
+            if (g.rel && g.o == 0f && g.s == 0f) p = stopPos;
+            return p;
+        }
+
+        /// <summary>Where the gold coin goes now.</summary>
+        public Vector3 Coin => On ? Pos(legs[at]) : stopPos;
+
+        /// <summary>The second line of the shift box: what you are doing and how far along, or where to go.</summary>
+        public string Line2(Vector3 me)
+        {
+            if (!On) return "";
+            var g = legs[at];
+            if (working && g.secs > 0f) return $"{g.doing}  {Mathf.RoundToInt(Mathf.Clamp01(done / g.secs) * 100f)}%";
+            if (hint != null) return hint;
+            Vector3 d = Pos(g) - me; d.y = 0f;
+            string what = g.say ?? g.doing ?? "Go on";
+            return $"{what}: {CityJobs.Distance(d.magnitude)}";
+        }
+
+        /// <summary>Every frame of a task: true when its last leg is done. say is a line to show, or null.</summary>
+        public bool Tick(RanchPlayer pl, out string say)
+        {
+            player = pl;
+            say = pending; pending = null;
+            if (!On) return false;
+            var g = legs[at];
+            bool riding = pl.Riding;
+            hint = null;
+            if (riding != needRide)
+            {
+                working = false;
+                hint = needRide ? "Get back on your horse to go on." : "Get off your horse to do this.";
+                return false;
+            }
+            Vector3 p = pl.transform.position, to = Pos(g) - p; to.y = 0f;
+            float speed = riding && pl.Mount != null ? pl.Mount.Speed : 0f;
+            bool here = g.rel && g.o == 0f && g.s == 0f && g.move == null;
+            float reach = g.beside ? 7f : here ? stopReach : riding ? 5f : 1.8f;
+            bool there = to.magnitude < reach;
+            if (g.pace > 0f && speed > g.pace) { there = false; hint = "Too fast for a little rider. Slow to a walk or a trot."; }
+            if (there && led != null && Flat(led.position - p).magnitude > 5.5f) { there = false; hint = "Wait for the horse to catch up."; }
+            if (!there) { working = false; if (g.beside) done = Mathf.Max(0f, done - Time.deltaTime); return false; }
+            if (g.secs > 0f)
+            {
+                if (riding && !g.beside && speed > 0.3f) { working = false; hint = "Whoa. Stand still for this."; return false; }
+                if (!working) { working = true; workT = 0f; if (riding && pl.Mount != null && !g.beside) pl.Mount.holdUntil = Time.time + (g.secs - done); }
+                done += Time.deltaTime;
+                workT += Time.deltaTime;
+                if (done < g.secs) return false;
+            }
+            // The leg is done.
+            working = false; done = 0f;
+            if (g.hold != null) Carry(g.hold);
+            Then(g.then, pl);
+            at++;
+            if (at >= legs.Length) { legs = null; return true; }
+            pending = legs[at].say;
+            return false;
+        }
+
+        bool dragging;
+
+        void Then(string what, RanchPlayer pl)
+        {
+            if (what == null) return;
+            Vector3 p = pl.transform.position;
+            switch (what)
+            {
+                case "take": Take(); break;
+                case "tie": Tie(); break;
+                case "come":
+                    if (who != null)
+                    {
+                        // To your stirrup when you ride; on foot one step nearer, up to the counter between you.
+                        Vector3 d = Flat(who.transform.position - p);
+                        float step = pl.Riding ? d.magnitude - 1.8f : Mathf.Min(1f, d.magnitude - 1.6f);
+                        if (step > 0.2f) who.WalkTo(who.transform.position - d.normalized * step, 1.5f);
+                        who.Talk(3f);
+                    }
+                    break;
+                case "leave":
+                    if (who != null)
+                    {
+                        Vector3 d = Flat(who.transform.position - p);
+                        if (d.sqrMagnitude < 0.01f) d = -pl.transform.forward;
+                        who.WalkAway(who.transform.position + d.normalized * 9f);
+                    }
+                    break;
+                case "up": if (who != null && pl.Mount != null) who.Saddle(pl.Mount.transform, pl.Mount.seat); break;
+                case "down": if (who != null) { who.GetOff(stopPos); who.Talk(3f); } break;
+                case "drag": if (who != null) { who.facePlayer = false; who.Follow(pl.transform, 1.3f); dragging = true; } break;
+                case "drop": if (who != null) { who.WalkTo(who.transform.position, 1f); dragging = false; } break;
+            }
+        }
+
+        static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+
+        // ------------------------------------------------------------------ a tied horse on a lead
+
+        Transform led;
+        Animator ledAnim;
+        Collider ledBox;
+        Vector3 ledHome;
+        Quaternion ledRot;
+        float ledYaw, ledSpeed;
+        bool goingHome;
+        readonly List<Vector3> crumbs = new List<Vector3>();
+        LineRenderer rope;
+        Transform ledHead;
+        static readonly int SpeedId = Animator.StringToHash("Speed");
+
+        void Take()
+        {
+            var h = JobHorses.Near(stopPos, 9f);
+            if (h == null) { Debug.Log("[Jobs] no tied horse here to lead"); return; }
+            if (led != h.transform) { ledHome = h.transform.position; ledRot = h.transform.rotation; }
+            led = h.transform;
+            goingHome = false;
+            ledAnim = h.GetComponentInChildren<Animator>();
+            ledBox = h.GetComponent<Collider>();
+            if (ledBox != null) ledBox.enabled = false;       // it walks behind you; it must not push you along
+            ledYaw = led.eulerAngles.y;
+            crumbs.Clear();
+            ledHead = null;
+            foreach (var t in led.GetComponentsInChildren<Transform>())
+            {
+                string n = t.name.ToLowerInvariant();
+                if (n.Contains("head") && !n.Contains("end") && (ledHead == null || n.Length < ledHead.name.Length)) ledHead = t;
+            }
+        }
+
+        void Tie() { if (led != null) goingHome = true; }
+
+        void LeadHorse()
+        {
+            if (led == null) { if (rope != null) rope.enabled = false; return; }
+            float dt = Time.deltaTime;
+            Vector3 me = player != null ? player.transform.position : transform.position;
+            Vector3 goal;
+            float want = 0f;
+            if (goingHome)
+            {
+                Vector3 d = Flat(ledHome - led.position);
+                goal = ledHome;
+                // Far off or out of step (the shift ended somewhere else): it is simply back at its rail.
+                if (d.magnitude > 30f || d.magnitude < 0.12f)
+                {
+                    bool turned = Quaternion.Angle(led.rotation, ledRot) < 2f;
+                    if (d.magnitude > 30f || turned)
+                    {
+                        led.SetPositionAndRotation(ledHome, ledRot);
+                        if (ledAnim != null && Has(ledAnim)) ledAnim.SetFloat(SpeedId, 0f);
+                        if (ledBox != null) ledBox.enabled = true;
+                        led = null;
+                        if (rope != null) rope.enabled = false;
+                        return;
+                    }
+                    led.rotation = Quaternion.RotateTowards(led.rotation, ledRot, 90f * dt);
+                    ledYaw = led.eulerAngles.y;
+                    if (ledAnim != null && Has(ledAnim)) ledAnim.SetFloat(SpeedId, 0f, 0.15f, dt);
+                    DrawRope(false);
+                    return;
+                }
+                want = Mathf.Min(1.7f, d.magnitude * 2f + 0.3f);
+            }
+            else
+            {
+                // It walks in your footsteps, a horse's length behind, so it goes around the rail as you did.
+                if (crumbs.Count == 0 || Flat(crumbs[crumbs.Count - 1] - me).magnitude > 0.5f) crumbs.Add(me);
+                float behind = Flat(me - led.position).magnitude;
+                while (crumbs.Count > 1 && Flat(crumbs[0] - led.position).magnitude < 0.6f) crumbs.RemoveAt(0);
+                goal = crumbs[0];
+                if (behind > 2.2f) want = behind > 5f ? 3.4f : 1.7f;
+            }
+            ledSpeed = Mathf.MoveTowards(ledSpeed, want, 3f * dt);
+            Vector3 way = Flat(goal - led.position);
+            if (ledSpeed > 0.05f && way.sqrMagnitude > 0.0004f)
+            {
+                float aim = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+                ledYaw = Mathf.MoveTowardsAngle(ledYaw, aim, 150f * dt);
+                // It turns away from the rail first, then walks off: no stride straight ahead into it.
+                float go = Mathf.Abs(Mathf.DeltaAngle(ledYaw, aim)) > 50f ? 0.2f : 1f;
+                Vector3 np = led.position + Quaternion.Euler(0f, ledYaw, 0f) * Vector3.forward * Mathf.Min(ledSpeed * go * dt, way.magnitude);
+                np.y = JobHorses.Ground(np);
+                led.SetPositionAndRotation(np, Quaternion.Euler(0f, ledYaw, 0f));
+            }
+            if (ledAnim != null && Has(ledAnim)) ledAnim.SetFloat(SpeedId, ledSpeed, 0.15f, dt);
+            DrawRope(!goingHome);
+        }
+
+        static bool Has(Animator an)
+        {
+            if (an.runtimeAnimatorController == null) return false;
+            foreach (var p in an.parameters) if (p.nameHash == SpeedId) return true;
+            return false;
+        }
+
+        void DrawRope(bool show)
+        {
+            if (!show || handR == null) { if (rope != null) rope.enabled = false; return; }
+            if (rope == null)
+            {
+                var go = new GameObject("JobLeadRope");
+                rope = go.AddComponent<LineRenderer>();
+                rope.positionCount = 7;
+                rope.startWidth = rope.endWidth = 0.014f;
+                rope.sharedMaterial = Plain("rope", new Color(0.62f, 0.52f, 0.36f), 0f);
+                rope.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                rope.numCapVertices = 2;
+            }
+            rope.enabled = true;
+            Vector3 a = handR.position;
+            Vector3 b = ledHead != null ? ledHead.position - Vector3.up * 0.12f : led.position + led.forward * 1.05f + Vector3.up * 1.2f;
+            float slack = Mathf.Clamp(3.2f - Vector3.Distance(a, b), 0f, 0.8f) * 0.5f;      // it hangs when you stand close
+            for (int i = 0; i < 7; i++)
+            {
+                float t = i / 6f;
+                rope.SetPosition(i, Vector3.Lerp(a, b, t) - Vector3.up * (Mathf.Sin(t * Mathf.PI) * slack));
+            }
+        }
+
+        // ------------------------------------------------------------------ what is in your hands
+
+        Transform prop;
+        string propName = "";
+        static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
+
+        static Material Plain(string key, Color c, float metal, float smooth = 0.15f)
+        {
+            if (mats.TryGetValue(key, out var m) && m != null) return m;
+            var sh = Shader.Find("Universal Render Pipeline/Lit");
+            m = new Material(sh != null ? sh : Shader.Find("Sprites/Default")) { name = "JobTask_" + key, color = c };
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metal);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
+            mats[key] = m;
+            return m;
+        }
+
+        static Material Wood => Plain("wood", new Color(0.5f, 0.37f, 0.22f), 0f);
+        static Material Steel => Plain("steel", new Color(0.3f, 0.3f, 0.32f), 0.8f, 0.45f);
+
+        static void Part(Transform root, PrimitiveType kind, Vector3 pos, Vector3 size, Material m, Vector3 euler = default)
+        {
+            var g = GameObject.CreatePrimitive(kind);
+            var c = g.GetComponent<Collider>();
+            if (c != null) Destroy(c);
+            g.transform.SetParent(root, false);
+            g.transform.localPosition = pos;
+            g.transform.localEulerAngles = euler;
+            g.transform.localScale = size;
+            var r = g.GetComponent<Renderer>();
+            r.sharedMaterial = m;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>A copy of a crate or basket that stands near the workplace (its real model), sized to carry; or null.</summary>
+        Transform CopyNear(string[] names, float size)
+        {
+            Vector3 me = transform.position;
+            MeshRenderer best = null;
+            float bd = 60f * 60f;
+            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                bool match = false;
+                foreach (var n in names) if (r.name.StartsWith(n) || (r.transform.parent != null && r.transform.parent.name.StartsWith(n))) match = true;
+                if (!match) continue;
+                float d = (r.transform.position - me).sqrMagnitude;
+                if (d < bd) { bd = d; best = r; }
+            }
+            if (best == null) return null;
+            var src = best.transform.parent != null && best.transform.parent.name.StartsWith(names[0]) ? best.transform.parent.gameObject : best.gameObject;
+            var go = Instantiate(src);
+            foreach (var c in go.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            foreach (var c in go.GetComponentsInChildren<MonoBehaviour>(true)) Destroy(c);
+            var holder = new GameObject("held").transform;
+            go.transform.SetParent(holder, true);
+            // Middle of its box at the holder, and no bigger than arms can carry.
+            Bounds b = new Bounds(go.transform.position, Vector3.zero);
+            foreach (var r in go.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+            float big = Mathf.Max(b.size.x, b.size.y, b.size.z);
+            float k = big > 0.01f ? Mathf.Min(1f, size / big) : 1f;
+            go.transform.position -= b.center - holder.position;
+            holder.localScale = Vector3.one * k;
+            return holder;
+        }
+
+        static readonly Dictionary<string, string> Files = new Dictionary<string, string>
+        {
+            { "fork", "Pitchfork" }, { "brush", "BodyBrush" }, { "hammer", "Hammer" }, { "rasp", "Rasp" }, { "bandage", "Bandage" },
+            { "bucket", "Bucket" }, { "hay", "HayFlake" }, { "bag", "LunchBag" }, { "crate", "Crate" },
+        };
+
+        /// <summary>What each part of a tool is made of, by its material's name in the model (jt_wood, jt_steel...): a matte
+        /// material wearing that stuff's texture (Resources/JobTools/Tex, made by Tools/world/job_tool_textures.py), or its
+        /// plain color when the picture is missing.</summary>
+        static Material Stuff(string n)
+        {
+            n = n.ToLowerInvariant();
+            if (n.Contains("wood_dark")) return Worn("wood_dark", "wood_dark", new Color(0.3f, 0.2f, 0.12f), 0f, 0.2f);
+            if (n.Contains("crate")) return Worn("crate", "wood_crate", new Color(0.43f, 0.31f, 0.19f), 0f, 0.12f);
+            if (n.Contains("wood")) return Worn("handle", "wood_handle", new Color(0.45f, 0.31f, 0.17f), 0f, 0.3f);
+            if (n.Contains("steel")) return Worn("steel", "steel", new Color(0.32f, 0.32f, 0.34f), 0.8f, 0.45f);
+            if (n.Contains("bristle")) return Worn("bristle", "bristle", new Color(0.12f, 0.09f, 0.06f), 0f, 0.05f);
+            if (n.Contains("leather")) return Worn("leather", "leather", new Color(0.24f, 0.13f, 0.07f), 0f, 0.3f);
+            if (n.Contains("cloth")) return Worn("cloth", "cloth", new Color(0.86f, 0.84f, 0.78f), 0f, 0.05f);
+            if (n.Contains("galv")) return Worn("galv", "galv", new Color(0.6f, 0.62f, 0.64f), 0.7f, 0.45f);
+            if (n.Contains("water")) return Plain("water", new Color(0.16f, 0.25f, 0.3f), 0f, 0.9f);
+            if (n.Contains("hay_dark")) return Worn("hay_dark", "hay", new Color(0.5f, 0.43f, 0.2f), 0f, 0.03f, new Color(0.72f, 0.74f, 0.62f));
+            if (n.Contains("hay")) return Worn("hay", "hay", new Color(0.66f, 0.55f, 0.27f), 0f, 0.03f);
+            if (n.Contains("twine")) return Worn("twine", "twine", new Color(0.8f, 0.42f, 0.14f), 0f, 0.05f);
+            return Worn("paper", "paper", new Color(0.62f, 0.47f, 0.31f), 0f, 0.08f);
+        }
+
+        /// <summary>A material with a texture of the tools' set on it. The picture carries the color, so the material is white
+        /// (or a light shade over it); without the picture the plain color stands in.</summary>
+        static Material Worn(string key, string picture, Color plain, float metal, float smooth, Color? shade = null)
+        {
+            key = "tool_" + key;
+            if (mats.TryGetValue(key, out var have) && have != null) return have;
+            var tex = Resources.Load<Texture2D>("JobTools/Tex/" + picture);
+            var m = Plain(key, tex != null ? (shade ?? Color.white) : plain, metal, smooth);
+            if (tex != null)
+            {
+                if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+                m.mainTexture = tex;
+            }
+            return m;
+        }
+
+        /// <summary>The model of a tool or load (Resources/JobTools, built by Tools/world/build_job_tools.py) under a holder at
+        /// its grip, or null when it is not there. Also used by the build's still of the tools.</summary>
+        public static GameObject Model(string name)
+        {
+            if (!Files.TryGetValue(name, out string file)) return null;
+            var prefab = Resources.Load<GameObject>("JobTools/" + file);
+            if (prefab == null) return null;
+            var holder = new GameObject("JobHeld_" + name);
+            var go = Instantiate(prefab, holder.transform);
+            go.transform.localPosition = Vector3.zero;
+            foreach (var c in go.GetComponentsInChildren<Collider>(true)) { if (Application.isPlaying) Destroy(c); else DestroyImmediate(c); }
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var ms = r.sharedMaterials;
+                for (int i = 0; i < ms.Length; i++) ms[i] = Stuff(ms[i] != null ? ms[i].name : "");
+                r.sharedMaterials = ms;
+            }
+            return holder;
+        }
+
+        Transform MakeProp(string name)
+        {
+            var model = Model(name);
+            if (model != null) return model.transform;
+            // No model in this build: plain stand-ins, so the task still shows something in the hands.
+            var root = new GameObject("JobHeld_" + name).transform;
+            switch (name)
+            {
+                case "fork":        // along local up: the grip end at the origin, the tines at the top
+                    Part(root, PrimitiveType.Cylinder, new Vector3(0f, 0.6f, 0f), new Vector3(0.032f, 0.6f, 0.032f), Wood);
+                    Part(root, PrimitiveType.Cube, new Vector3(0f, 1.2f, 0f), new Vector3(0.22f, 0.018f, 0.018f), Steel);
+                    for (int i = 0; i < 4; i++) Part(root, PrimitiveType.Cylinder, new Vector3(-0.1f + i * 0.0667f, 1.32f, 0.02f), new Vector3(0.012f, 0.125f, 0.012f), Steel, new Vector3(10f, 0f, 0f));
+                    break;
+                case "brush":
+                    Part(root, PrimitiveType.Cube, Vector3.zero, new Vector3(0.075f, 0.03f, 0.17f), Wood);
+                    Part(root, PrimitiveType.Cube, new Vector3(0f, -0.028f, 0f), new Vector3(0.07f, 0.03f, 0.16f), Plain("bristle", new Color(0.2f, 0.16f, 0.1f), 0f, 0.05f));
+                    break;
+                case "hammer":      // the grip at the origin, the head up the handle
+                    Part(root, PrimitiveType.Cylinder, new Vector3(0f, 0.13f, 0f), new Vector3(0.026f, 0.16f, 0.026f), Wood);
+                    Part(root, PrimitiveType.Cube, new Vector3(0f, 0.3f, 0.01f), new Vector3(0.036f, 0.04f, 0.11f), Steel);
+                    break;
+                case "bucket":      // hangs from the hand at the origin
+                    Part(root, PrimitiveType.Cylinder, new Vector3(0f, -0.32f, 0f), new Vector3(0.27f, 0.13f, 0.27f), Plain("pail", new Color(0.55f, 0.57f, 0.58f), 0.7f, 0.5f));
+                    Part(root, PrimitiveType.Cylinder, new Vector3(0f, -0.2f, 0f), new Vector3(0.245f, 0.006f, 0.245f), Plain("water", new Color(0.2f, 0.3f, 0.36f), 0f, 0.85f));
+                    Part(root, PrimitiveType.Cube, new Vector3(0.13f, -0.1f, 0f), new Vector3(0.006f, 0.2f, 0.01f), Steel, new Vector3(0f, 0f, -34f));
+                    Part(root, PrimitiveType.Cube, new Vector3(-0.13f, -0.1f, 0f), new Vector3(0.006f, 0.2f, 0.01f), Steel, new Vector3(0f, 0f, 34f));
+                    break;
+                case "hay":
+                    Part(root, PrimitiveType.Cube, Vector3.zero, new Vector3(0.5f, 0.17f, 0.36f), Plain("hay", new Color(0.78f, 0.66f, 0.34f), 0f, 0.03f));
+                    Part(root, PrimitiveType.Cube, new Vector3(0.12f, 0f, 0f), new Vector3(0.012f, 0.175f, 0.365f), Plain("twine", new Color(0.85f, 0.45f, 0.15f), 0f));
+                    Part(root, PrimitiveType.Cube, new Vector3(-0.12f, 0f, 0f), new Vector3(0.012f, 0.175f, 0.365f), Plain("twine", new Color(0.85f, 0.45f, 0.15f), 0f));
+                    break;
+                case "bag":         // a paper bag, held by its rolled top at the origin
+                    Part(root, PrimitiveType.Cube, new Vector3(0f, -0.15f, 0f), new Vector3(0.2f, 0.26f, 0.12f), Plain("paper", new Color(0.72f, 0.58f, 0.4f), 0f, 0.05f));
+                    break;
+                default:            // a crate: the real one from the yard when there is one
+                    var copy = CopyNear(new[] { "GrapeCrate", "H_wooden_crate_01" }, 0.46f);
+                    if (copy != null) { Destroy(root.gameObject); copy.name = "JobHeld_" + name; return copy; }
+                    Part(root, PrimitiveType.Cube, Vector3.zero, new Vector3(0.44f, 0.26f, 0.32f), Wood);
+                    break;
+            }
+            return root;
+        }
+
+        void Carry(string name)
+        {
+            name = name ?? "";
+            if (name == propName) return;
+            if (prop != null) Destroy(prop.gameObject);
+            prop = null;
+            propName = name;
+            carried = name;
+        }
+
+        static bool TwoHands(string p) => p == "crate" || p == "hay";
+
+        /// <summary>The tool a kind of work is done with, or null for bare hands (or what you carry).</summary>
+        static string ToolOf(string move) => move == "fork" ? "fork" : move == "brush" ? "brush" : move == "hammer" || move == "nail" ? "hammer" : null;
+
+        // ------------------------------------------------------------------ the pose
+
+        Transform fig, armL, foreL, handL, armR, foreR, handR, spine, chest;
+        Animator anim;
+        Transform toolT;
+        string toolName = "";
+        float blend;
+
+        void FindBones()
+        {
+            fig = player != null ? player.riderFigure : null;
+            if (fig == null) return;
+            anim = fig.GetComponentInChildren<Animator>(true);
+            if (anim == null || !anim.isHuman) { handR = null; return; }
+            armL = anim.GetBoneTransform(HumanBodyBones.LeftUpperArm); foreL = anim.GetBoneTransform(HumanBodyBones.LeftLowerArm); handL = anim.GetBoneTransform(HumanBodyBones.LeftHand);
+            armR = anim.GetBoneTransform(HumanBodyBones.RightUpperArm); foreR = anim.GetBoneTransform(HumanBodyBones.RightLowerArm); handR = anim.GetBoneTransform(HumanBodyBones.RightHand);
+            spine = anim.GetBoneTransform(HumanBodyBones.Spine);
+            chest = anim.GetBoneTransform(HumanBodyBones.Chest) ?? spine;
+        }
+
+        void Reach(bool left, Vector3 target, float w)
+        {
+            Transform arm = left ? armL : armR, fore = left ? foreL : foreR, hand = left ? handL : handR;
+            if (arm == null || fore == null || hand == null) return;
+            Vector3 pole = -Vector3.up * 0.7f - fig.forward * 0.35f + fig.right * (left ? -0.45f : 0.45f);
+            for (int k = 0; k < 2; k++) CityLife.CityPlay.IK(arm, fore, hand, Vector3.Lerp(hand.position, target, w), pole);
+        }
+
+        void LateUpdate()
+        {
+            if (player == null) player = GetComponent<RanchPlayer>();
+            if (player == null) return;
+            if (fig == null || handR == null || player.riderFigure != fig) FindBones();
+            LeadHorse();
+            bool onFoot = !player.Riding && player.isActiveAndEnabled && !player.Swimming && fig != null && handR != null;
+            var g = On ? legs[at] : null;
+            bool work = onFoot && working && g != null && g.move != null;
+            blend = Mathf.MoveTowards(blend, work ? 1f : 0f, Time.deltaTime * 4f);
+
+            // The tool of the work in hand; otherwise what you carry.
+            string tool = work ? g.tool ?? ToolOf(g.move) : null;
+            if ((tool ?? "") != toolName)
+            {
+                if (toolT != null) Destroy(toolT.gameObject);
+                toolT = null;
+                toolName = tool ?? "";
+            }
+            if (toolName.Length > 0 && toolT == null) toolT = MakeProp(toolName);
+            if (propName.Length > 0 && prop == null) prop = MakeProp(propName);
+            if (prop != null) prop.gameObject.SetActive(onFoot);
+            if (!onFoot) { if (toolT != null) toolT.gameObject.SetActive(false); return; }
+
+            Vector3 P = fig.position, F = fig.forward, R = fig.right, U = Vector3.up;
+            if (work && blend > 0f)
+            {
+                // Face what you work on.
+                Vector3 look = float.IsNaN(g.lo) ? stopPos : spot(g.lo, g.ls);
+                if (Flat(look - P).magnitude > 0.5f) player.TurnTo(look, Mathf.Clamp01(Time.deltaTime * 6f));
+                Pose(g.move, workT, g.height, P, F, R, U);
+            }
+            else if (propName.Length > 0 && prop != null)
+            {
+                if (TwoHands(propName))
+                {
+                    Vector3 mid = P + U * 1.0f + F * 0.33f;
+                    float half = propName == "hay" ? 0.25f : 0.22f;
+                    Reach(true, mid - R * half, 1f); Reach(false, mid + R * half, 1f);
+                    prop.SetPositionAndRotation((handL.position + handR.position) * 0.5f + F * 0.04f, Quaternion.LookRotation(F, U));
+                }
+                else if (propName == "fork") prop.SetPositionAndRotation(handR.position - U * 0.55f, Quaternion.LookRotation(F, U));
+                else prop.SetPositionAndRotation(handR.position - U * (propName == "bucket" ? 0.02f : 0.03f), Quaternion.LookRotation(F, U));
+            }
+        }
+
+        /// <summary>Your hands at the work, t seconds in: a bend of the back, then both arms reach to where the work is.</summary>
+        void Pose(string move, float t, float h, Vector3 P, Vector3 F, Vector3 R, Vector3 U)
+        {
+            float w = blend, ph = t * Mathf.PI * 2f;
+            float bend = 0f;
+            Vector3 l = Vector3.zero, r = Vector3.zero;
+            bool useL = true, useR = true;
+            Vector3 at_ = P + U * h + F * 0.45f;
+            switch (move)
+            {
+                case "fork":
+                {
+                    // Scoop low in front, lift and toss to the side: one go in 1.8 s.
+                    float u = (t % 1.8f) / 1.8f;
+                    float lift = u < 0.45f ? 0f : u < 0.75f ? Mathf.SmoothStep(0f, 1f, (u - 0.45f) / 0.3f) : 1f - Mathf.SmoothStep(0f, 1f, (u - 0.75f) / 0.25f);
+                    float push = u < 0.45f ? Mathf.Sin(u / 0.45f * Mathf.PI) : 0f;
+                    bend = Mathf.Lerp(32f, 12f, lift);
+                    l = P + U * Mathf.Lerp(0.72f, 1.05f, lift) + F * (0.5f + push * 0.12f) - R * Mathf.Lerp(0.05f, 0.3f, lift);
+                    r = P + U * Mathf.Lerp(1.0f, 1.2f, lift) + F * (0.16f + push * 0.1f) + R * Mathf.Lerp(0.2f, 0.05f, lift);
+                    break;
+                }
+                case "brush":
+                    bend = 6f;
+                    r = at_ + R * (Mathf.Sin(ph * 0.9f) * 0.24f) + U * (Mathf.Cos(ph * 0.9f) * 0.05f);
+                    l = at_ - R * 0.32f + U * 0.1f;
+                    break;
+                case "low":         // both hands down at a hoof or a leg, one working round the other
+                    bend = 58f;
+                    l = at_ - R * 0.1f;
+                    r = at_ + R * 0.1f + U * (Mathf.Sin(ph * 0.8f) * 0.07f) + F * (Mathf.Cos(ph * 0.8f) * 0.06f);
+                    break;
+                case "hammer":
+                case "nail":
+                {
+                    bend = move == "nail" ? 56f : 18f;
+                    float u = (t % 0.75f) / 0.75f;
+                    float up = u < 0.6f ? Mathf.SmoothStep(0f, 1f, u / 0.6f) : 1f - (u - 0.6f) / 0.4f;      // raise, then strike
+                    l = at_ - R * 0.14f;
+                    r = at_ + R * 0.1f + U * (0.1f + up * (move == "nail" ? 0.22f : 0.36f)) - F * (up * 0.08f);
+                    break;
+                }
+                case "counter":
+                    bend = 8f;
+                    l = at_ - R * 0.16f + F * (Mathf.Sin(ph * 0.5f) * 0.07f);
+                    r = at_ + R * 0.16f + F * (Mathf.Sin(ph * 0.5f + 2f) * 0.07f) + U * (Mathf.Max(0f, Mathf.Sin(ph * 0.5f + 2f)) * 0.05f);
+                    break;
+                case "high":
+                    l = at_ - R * 0.2f + U * (Mathf.Sin(ph * 0.45f) * 0.14f) - F * 0.1f;
+                    r = at_ + R * 0.2f + U * (Mathf.Sin(ph * 0.45f + 1.4f) * 0.14f) - F * 0.1f;
+                    break;
+                case "pour":
+                    bend = 26f;
+                    l = at_ - R * 0.17f - U * (Mathf.Clamp01(t * 0.8f) * 0.1f);
+                    r = at_ + R * 0.17f + U * (Mathf.Clamp01(t * 0.8f) * 0.12f);
+                    break;
+                case "scoop":
+                {
+                    bend = 34f;
+                    float u = 0.5f - 0.5f * Mathf.Cos(ph * 0.6f);
+                    r = at_ + R * 0.08f - U * (u * 0.28f);
+                    l = at_ - R * 0.2f + U * 0.05f;
+                    break;
+                }
+                case "give":
+                    bend = 6f;
+                    l = at_ - R * 0.12f + F * 0.08f;
+                    r = at_ + R * 0.12f + F * 0.08f;
+                    break;
+                default:            // "listen": one hand laid on the horse, quite still
+                    bend = 14f;
+                    r = at_ + F * 0.06f;
+                    useL = false;
+                    break;
+            }
+            if (spine != null && bend > 0f) spine.rotation = Quaternion.AngleAxis(bend * w, R) * spine.rotation;
+            if (useL) Reach(true, l, w);
+            if (useR) Reach(false, r, w);
+
+            // The tool lies in the hands where they ended up; a load is poured, handed over, or waits on the ground.
+            if (toolT != null)
+            {
+                toolT.gameObject.SetActive(true);
+                if (toolName == "fork")
+                {
+                    Vector3 along = handL.position - handR.position;
+                    if (along.sqrMagnitude < 0.0004f) along = F;
+                    along.Normalize();
+                    toolT.SetPositionAndRotation(handR.position - along * 0.12f, Quaternion.LookRotation(Vector3.Cross(R, along), along));
+                }
+                else if (toolName == "brush") toolT.SetPositionAndRotation(handR.position + F * 0.05f, Quaternion.LookRotation(R, -F));
+                else if (toolName == "rasp")
+                {
+                    // Across the hoof, pushed to and fro by the hand that works.
+                    Vector3 blade = (F * 0.5f - R * 0.85f).normalized;
+                    toolT.SetPositionAndRotation(handR.position, Quaternion.LookRotation(U, blade));
+                }
+                else if (toolName == "bandage") toolT.SetPositionAndRotation(handR.position + F * 0.03f - U * 0.02f, Quaternion.LookRotation(F, U));
+                else
+                {
+                    // The hammer's handle rides the forearm's line, head toward the work.
+                    Vector3 fore = (handR.position - foreR.position).normalized;
+                    Vector3 handle = (fore * 0.4f + U * 0.9f - F * 0.1f).normalized;
+                    toolT.SetPositionAndRotation(handR.position - handle * 0.05f, Quaternion.LookRotation(Vector3.Cross(R, handle), handle));
+                }
+            }
+            if (prop != null)
+            {
+                Vector3 mid = (handL.position + handR.position) * 0.5f;
+                if (move == "pour") prop.SetPositionAndRotation(TwoHands(propName) ? mid : handR.position, Quaternion.AngleAxis(Mathf.Clamp01(t * 0.8f) * 55f, R) * Quaternion.LookRotation(F, U));
+                else if (move == "give" || move == "counter" && TwoHands(propName)) prop.SetPositionAndRotation(TwoHands(propName) ? mid + F * 0.04f : handR.position - U * 0.03f, Quaternion.LookRotation(F, U));
+                else
+                {
+                    Vector3 down = P + F * 0.75f + R * 0.45f;
+                    down.y = P.y + (propName == "bucket" ? 0.36f : propName == "fork" ? 0.02f : 0.14f);
+                    prop.SetPositionAndRotation(down, propName == "fork" ? Quaternion.LookRotation(U, F) : Quaternion.LookRotation(F, U));
+                }
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (prop != null) Destroy(prop.gameObject);
+            if (toolT != null) Destroy(toolT.gameObject);
+            if (rope != null) Destroy(rope.gameObject);
+        }
+    }
+}

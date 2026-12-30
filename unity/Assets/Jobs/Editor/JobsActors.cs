@@ -612,7 +612,45 @@ namespace Jobs.EditorTools
                     if (pony != null) UnityEngine.Object.DestroyImmediate(pony);
                 }
             }
+            ToolsStill(dir, render, cam);
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
+        }
+
+        /// <summary>One still of the job tasks' hand tools and loads (JobTask.Model), laid out on the sidewalk at Finn's Farrier.</summary>
+        static void ToolsStill(string dir, Action<Camera, string> render, Camera cam)
+        {
+            var j = CityJobs.Find("farrier");
+            if (j == null) return;
+            // (tool, lying down, how high its grip is over the ground)
+            var lay = new (string name, bool lying, float up)[] { ("fork", true, 0.02f), ("brush", false, 0.031f), ("hammer", true, 0.02f), ("rasp", true, 0.016f),
+                ("bandage", false, 0.029f), ("bucket", false, 0.405f), ("hay", false, 0.085f), ("bag", false, 0.25f), ("crate", false, 0.13f) };
+            var made = new List<GameObject>();
+            try
+            {
+                Vector3 mid = Vector3.zero;
+                for (int i = 0; i < lay.Length; i++)
+                {
+                    var go = JobTask.Model(lay[i].name);
+                    if (go == null) { Debug.LogWarning("[Jobs] tools still: no model for " + lay[i].name); continue; }
+                    made.Add(go);
+                    // Two rows on the open sidewalk past the crate: small things in front, big ones behind.
+                    bool small = i < 5;
+                    Vector3 at = j.at.At(small ? 2.6f : 1.9f, small ? 3.3f + i * 0.42f : 3.4f + (i - 5) * 0.62f);
+                    at.y = JobHorses.Ground(at) + lay[i].up;
+                    go.transform.SetPositionAndRotation(at, Quaternion.Euler(lay[i].lying ? 90f : 0f, j.at.face + (lay[i].lying ? 200f : 160f), 0f));
+                    mid += at;
+                }
+                if (made.Count == 0) return;
+                mid /= made.Count;
+                Vector3 eye = mid + j.at.Out * 2.3f;
+                eye.y = JobHorses.Ground(eye) + 1.5f;
+                cam.transform.position = eye;
+                cam.transform.LookAt(mid);
+                Debug.Log($"[Jobs] tools still: {made.Count} of {lay.Length} models, eye {eye}, at {mid}");
+                render(cam, Path.Combine(dir, "jobs-actors-tools.png"));
+            }
+            catch (Exception e) { Debug.LogWarning("[Jobs] tools still: " + e.Message); }
+            finally { foreach (var go in made) UnityEngine.Object.DestroyImmediate(go); }
         }
 
         static readonly List<SkinnedMeshRenderer> hidden = new List<SkinnedMeshRenderer>();

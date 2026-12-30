@@ -52,6 +52,22 @@ namespace Jobs
             }
         }
 
+        /// <summary>The tied horse nearest a spot, within r meters, or null (the one a job task leads out on a rope).</summary>
+        public static GameObject Near(Vector3 at, float r)
+        {
+            var me = CityJobs.Instance != null ? CityJobs.Instance.GetComponent<JobHorses>() : null;
+            if (me == null) return null;
+            GameObject best = null;
+            float bd = r * r;
+            foreach (var go in me.shown)
+            {
+                if (go == null) continue;
+                float dx = go.transform.position.x - at.x, dz = go.transform.position.z - at.z, d = dx * dx + dz * dz;
+                if (d < bd) { bd = d; best = go; }
+            }
+            return best;
+        }
+
         /// <summary>Where horses are tied at a workplace, for the build's check that they stand inside its grounds (B1586).</summary>
         public static System.Collections.Generic.IEnumerable<(string what, Vector3 at)> TiedAt(string place)
         {
