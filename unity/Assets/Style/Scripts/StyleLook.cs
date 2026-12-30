@@ -142,6 +142,15 @@ namespace Style
         static void HorseHairAndCoat(Material m)
         {
             string n = m.name.ToLowerInvariant();
+            // The city people's hair cards are thin strand cards too (B1450): no rim of light and no drawn highlight
+            // on their edges, so the hair doesn't read as a hard pale-edged shell.
+            if (n.StartsWith("rb_") && n.Contains("_opacity") && !n.Contains("glasses") && !CityHeadsAsScenery)
+            {
+                m.SetFloat(ToonRim, 0f);
+                m.SetFloat(ToonSheen, 0f);
+                m.SetFloat(ToonBandSoft, 0.5f);
+                return;
+            }
             if (!n.Contains("horse") && !n.Contains("akhal")) return;
             m.SetFloat(ToonMoonGray, HorseMoonGray);
             if (n.Contains("hair") || n.Contains("mane") || n.Contains("tail"))
@@ -561,10 +570,17 @@ namespace Style
         static bool IsCharacter(string n)
         {
             n = n.ToLowerInvariant();
+            // The city and background people (B1450): their heads and hair cards are named "..._head" and
+            // "..._opacity", which none of the words below match, so a face was drawn as scenery (a hard edge between
+            // light and shade, no soft light) on a body drawn as a person.
+            if (n.StartsWith("rb_") && !CityHeadsAsScenery) return true;
             foreach (var w in CharacterWords)
                 if (n.Contains(w)) return true;
             return false;
         }
+
+        /// <summary>For the before stills only (People.Editor.PeopleShots): city heads drawn as scenery, as before B1450.</summary>
+        public static bool CityHeadsAsScenery;
 
         static readonly string[] CharacterWords =
         {
