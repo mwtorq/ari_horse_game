@@ -698,7 +698,17 @@ namespace Ranch
         /// <summary>Row i (from 0) of the list under the three-dot button.</summary>
         /// <summary>The right-hand column of action buttons, slot 0 at the bottom (riding: 0 Get off, 1 slower,
         /// 2 faster, 3 Jump, 4 Dressage, 5 Collected). col 1 is the column just left of it.</summary>
-        public static Rect ActionSlot(int slot, int col = 0)
+        public static Rect ActionSlot(int slot, int col = 0) => ActionPlace(slot + ActionLift, col);
+
+        /// <summary>How many rows the action buttons stand above the bottom. 1 while the pets' button (Send home, Call dogs)
+        /// shows under Get off, so the riding buttons stay one column (user, Dec 30, 2026: "Move Send Home below Get Off",
+        /// "Try to keep bottom right to one column", B1965); 0 otherwise.</summary>
+        public static int ActionLift;
+
+        /// <summary>The place under the lifted column: the very bottom of the right-hand column.</summary>
+        public static Rect ActionUnder => ActionPlace(0, 0);
+
+        static Rect ActionPlace(int slot, int col)
         {
             // Smaller than they were (0.12 of the screen): "all the horse movement buttons are too big" (B458).
             // Smaller again and narrower (user, Dec 24: "Buttons should NOT take up the whole screen", B709): the

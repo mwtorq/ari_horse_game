@@ -65,7 +65,7 @@ namespace Pets
             foreach (var m in mates) m.arrive = true;
         }
         void OnDisable()
-        {
+        { RanchHud.ActionLift = 0;
             PetBook.Changed -= Match;
             PetBook.Grown -= Regrow;
             RanchPlayer.ExtraOver -= Over;
@@ -511,6 +511,7 @@ namespace Pets
 
         void Update()
         {
+            RanchHud.ActionLift = Calls ? 1 : 0;      // the riding buttons make room under Get off for the pets' button (B1965)
             if (player == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             if (dt <= 0f) return;
@@ -900,7 +901,8 @@ namespace Pets
 
         // ------------------------------------------------------------------ on screen
 
-        static Rect CallRect() => RanchHud.ActionSlot(2, 1);
+        // Under Get off, in the same column as the other riding buttons, which stand one row higher while it shows (B1965).
+        static Rect CallRect() => RanchHud.ActionUnder;
         bool Calls => player != null && player.enabled && player.Riding && PetBook.Mine.Count > 0 && inside == null && !Backlog.DressageShow.Running
                       && (Backlog.Dressage.Instance == null || !Backlog.Dressage.Instance.On) && !World.WorldPanels.AnyOpen;
         bool Rows => player != null && player.enabled && RanchHud.MenuOpen && PetBook.Mine.Count > 0;

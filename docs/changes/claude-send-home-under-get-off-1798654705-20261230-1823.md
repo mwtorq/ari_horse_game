@@ -1,0 +1,4 @@
+## backlog: Open
+| B1965 | Move Send home below Get off and keep the bottom right to one column | built, not yet compiled or seen in a build, awaiting your check | User → coordinator | 2026-12-30 | User (12:17 PM CST, iPhone picture while riding): "Move Send Home below Get Off"; then (12:18 PM CST): "Try to keep bottom right to one column". The pets' button (Send home, Call dogs, Call cat) now sits under Get off, and the other riding buttons stand one row higher while it shows (`RanchHud.ActionLift`, `RanchHud.ActionUnder`). Still in a second column: Graze while riding, the dressage practice buttons, and the on-foot buttons beside a horse. | |
+## decisions: Riding, controls and screen layout
+- **Dec 30, 12:18 PM:** the buttons at the bottom right of the screen stay in one column where they can; Send home goes below Get off, not in a second column beside Jump (B1965).
