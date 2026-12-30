@@ -127,7 +127,10 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   - Usage = expected working minutes per thread times the measured rate for the model in that file.
     Until the file holds a rate for the current plan, give working minutes only and say the percentage is not yet measured.
   - Take the working minutes from logged actuals of similar work, not from a guess in hours: a small fix has taken 3 to 8 minutes, a new model or art pass 10 to 45 minutes.
-    The same goes for a time or ETA given to the user.
+    The log's table gives one figure for each kind of work: quote it as it stands, with no buffer added, and use the nearest smaller row when nothing fits.
+  - **A clock time or ETA comes from the same table** (user, Dec 29, 2026, B1935: "You said 9:20", "Bad estimate", after a 3-minute fix was promised in 10).
+    It is the time now plus the table's minutes, said to the minute and never rounded up to a tidy time.
+    Add build time only when a build is really part of the job, taken from the last run of that kind.
   - Give one middle figure with a range of half to double.
     A combined estimate adds the threads' middle figures, never their high ends, and counts work shared by two threads once.
   - List builds and fix rounds that are not yet approved on a separate line, outside the main figure.
