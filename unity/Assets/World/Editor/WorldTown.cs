@@ -671,7 +671,7 @@ namespace World.EditorTools
                     string model = s.name == "City Horse Market" ? "Shop_Horse" : "Shop_" + s.name.Split('\'')[0];
                     if (ShopWidth.TryGetValue(model, out float wide)) size.width = wide;
                     if (ShopDepth.TryGetValue(model, out float deep)) size.depth = deep;
-                    size.shut = ShutDoor(d, shutDoors, out size.door);
+                    size.shut = ShutDoor(d, shutDoors, out size.door, wide >= 13f);       // the twelve city stores (B1090) are 13.6 m wide or more
                     size.swing = SwingDoor(d, shutDoors);
                 }
             }
