@@ -243,6 +243,7 @@ namespace Ranch
         bool satWas;
         float rise;             // the last speed up or down in the air, m/s: the landing pose fades out from it
         bool leadL = true;      // the leg that was ahead at the takeoff leads the jump
+        float room = 1f;        // 1 = open ahead, 0 = a wall right in front: how far the jump pose may reach forward
 
         // The jump at takeoff, at its top and as it comes down, in degrees: each thigh and upper arm forward of straight down, each
         // knee and elbow bent, each foot tipped up (+) or down (-). First from a run, one leg ahead and the arms opposite, then from standing.
@@ -270,6 +271,12 @@ namespace Ranch
             float part = Mathf.SmoothStep(0f, 1f, down - at);
             float P(int k) => Mathf.Lerp(Mathf.Lerp(StandLeap[at, k], StandLeap[at + 1, k], part), Mathf.Lerp(RunLeap[at, k], RunLeap[at + 1, k], part), run);
             Vector3 up = fig.up;
+            // Beside a wall the knee and the raised arms went into it (user, Dec 30, 2026: "Jumping - leg goes through
+            // wall", B1972). Whatever swings forward is pulled in by how little room there is ahead of the hips.
+            float ahead = Physics.Raycast(hips.position, Vector3.ProjectOnPlane(fig.forward, Vector3.up).normalized, out var wall, 0.8f, ~0, QueryTriggerInteraction.Ignore)
+                && !wall.collider.transform.IsChildOf(fig) ? wall.distance : 0.8f;
+            room = Mathf.MoveTowards(room, Mathf.InverseLerp(0.22f, 0.75f, ahead), Time.deltaTime * 6f);
+            float In(float deg) => deg > 0f ? deg * room : deg;
             if (spine != null && neck != null)
             {
                 float lean = Vector3.SignedAngle(up, Vector3.ProjectOnPlane(neck.position - hips.position, right), right), more = (P(11) - lean) * air;
@@ -282,11 +289,12 @@ namespace Ranch
                 Transform thigh = left ? thighL : thighR, calf = left ? calfL : calfR, foot = left ? footL : footR;
                 Transform arm = left ? armL : armR, fore = left ? foreL : foreR, hand = left ? handL : handR;
                 Vector3 side = left ? -right : right;
-                Aim(thigh, calf.position, Quaternion.AngleAxis(-P(n * 3), right) * -up + side * 0.06f, air);
-                Aim(calf, foot.position, Quaternion.AngleAxis(P(n * 3 + 1) - P(n * 3), right) * -up, air);
+                float fwd = In(P(n * 3)), knee = P(n * 3) > 0f ? P(n * 3 + 1) * Mathf.Lerp(0.45f, 1f, room) : P(n * 3 + 1);
+                Aim(thigh, calf.position, Quaternion.AngleAxis(-fwd, right) * -up + side * 0.06f, air);
+                Aim(calf, foot.position, Quaternion.AngleAxis(knee - fwd, right) * -up, air);
                 if (ankleUp > 0f)
                     foot.rotation = Quaternion.Slerp(foot.rotation, Quaternion.AngleAxis(-P(n * 3 + 2), right) * fig.rotation * (left ? levelL : levelR), air);
-                float swing = P(6 + n * 2), bent = P(7 + n * 2);
+                float swing = In(P(6 + n * 2)), bent = P(7 + n * 2);
                 Vector3 outward = side * Mathf.Tan(P(10) * Mathf.Deg2Rad);
                 Aim(arm, fore.position, Quaternion.AngleAxis(-swing, right) * -up + outward, air);
                 Aim(fore, hand.position, Quaternion.AngleAxis(-swing - bent, right) * -up + outward * 0.4f, air);
