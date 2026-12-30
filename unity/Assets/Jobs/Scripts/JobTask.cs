@@ -514,7 +514,7 @@ namespace Jobs
 
         // ------------------------------------------------------------------ the pose
 
-        Transform fig, armL, foreL, handL, armR, foreR, handR, spine, chest;
+        Transform fig, armL, foreL, handL, armR, foreR, handR, spine, chest, hips, thighL, shinL, footL, thighR, shinR, footR;
         Animator anim;
         Transform toolT;
         string toolName = "";
@@ -536,6 +536,25 @@ namespace Jobs
             armR = anim.GetBoneTransform(HumanBodyBones.RightUpperArm); foreR = anim.GetBoneTransform(HumanBodyBones.RightLowerArm); handR = anim.GetBoneTransform(HumanBodyBones.RightHand);
             spine = anim.GetBoneTransform(HumanBodyBones.Spine);
             chest = anim.GetBoneTransform(HumanBodyBones.Chest) ?? spine;
+            hips = anim.GetBoneTransform(HumanBodyBones.Hips);
+            thighL = anim.GetBoneTransform(HumanBodyBones.LeftUpperLeg); shinL = anim.GetBoneTransform(HumanBodyBones.LeftLowerLeg); footL = anim.GetBoneTransform(HumanBodyBones.LeftFoot);
+            thighR = anim.GetBoneTransform(HumanBodyBones.RightUpperLeg); shinR = anim.GetBoneTransform(HumanBodyBones.RightLowerLeg); footR = anim.GetBoneTransform(HumanBodyBones.RightFoot);
+        }
+
+        /// <summary>Bends the knees for low work: the hips sink (and sit back a little) while the feet stay where they stand.
+        /// Without it a deep bend was all back and straight legs (seen in the build's task stills).</summary>
+        void Crouch(float down, Vector3 F, Vector3 U)
+        {
+            if (down <= 0.001f || hips == null || thighL == null || shinL == null || footL == null || thighR == null || shinR == null || footR == null) return;
+            Vector3 fl = footL.position, fr = footR.position;
+            Quaternion ql = footL.rotation, qr = footR.rotation;
+            hips.position += -U * down - F * (down * 0.45f);
+            for (int k = 0; k < 2; k++)
+            {
+                CityLife.CityPlay.IK(thighL, shinL, footL, fl, F);
+                CityLife.CityPlay.IK(thighR, shinR, footR, fr, F);
+            }
+            footL.rotation = ql; footR.rotation = qr;
         }
 
         void Reach(bool left, Vector3 target, float w)
@@ -671,6 +690,9 @@ namespace Jobs
                     useL = false;
                     break;
             }
+            // Low work is done with the knees as well as the back.
+            float sink = move == "low" || move == "nail" ? 0.24f : move == "scoop" ? 0.14f : move == "pour" ? 0.1f : move == "fork" ? bend / 32f * 0.09f : 0f;
+            Crouch(sink * w, F, U);
             if (spine != null && bend > 0f) spine.rotation = Quaternion.AngleAxis(bend * w, R) * spine.rotation;
             if (useL) Reach(true, l, w);
             if (useR) Reach(false, r, w);
