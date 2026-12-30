@@ -1081,6 +1081,7 @@ Use those only for testing a branch.
   - Winter's extra light is set for ground that takes the sky's fill light, so snow reads bright white without washing out.
   - The old snow lying in patches on the ranch's dirt paths stays white beside the trodden tan dirt.
   - Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
+  - Leaves, snow and rain never fall indoors, in any building (B1949).
   - On summer evenings, and late in spring, fireflies blink low over the grass from sunset to near midnight, on dry nights and never indoors.
   - On most cold mornings late in fall, white frost lies on the grass and the ground at dawn and melts off by mid-morning.
   - About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.

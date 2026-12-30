@@ -1,0 +1,2 @@
+## backlog: Open
+| B1949 | Leaves fall inside the house | built, awaiting your check | User → coordinator | 2026-12-30 | User (2:02 AM CST, iPhone picture, fall, day 4): "Leaves falling inside house". Yellow fall leaves drift down in front of the fireplace inside the ranch house. Falling leaves, like rain and snow, must stay outdoors. Built: the roof is now also looked for from above (a ray going up from inside passed through the house roof), and the ranch house's own rooms count as indoors. | B1434 |
