@@ -136,6 +136,24 @@ namespace CameraView
             }
         }
 
+        /// <summary>A tree near a spot, for the leaves on the ground (B1915).</summary>
+        public struct Tree { public Vector3 at; public float radius; public bool needles; }
+
+        /// <summary>The trees whose trunks stand within this distance.</summary>
+        public static void Around(Vector3 p, float reach, List<Tree> found)
+        {
+            found.Clear();
+            Prepare(p);
+            int x0 = Mathf.FloorToInt((p.x - reach) / Cell), x1 = Mathf.FloorToInt((p.x + reach) / Cell);
+            int z0 = Mathf.FloorToInt((p.z - reach) / Cell), z1 = Mathf.FloorToInt((p.z + reach) / Cell);
+            for (int cx = x0; cx <= x1; cx++)
+                for (int cz = z0; cz <= z1; cz++)
+                    if (cells.TryGetValue(Key(cx, cz), out var list))
+                        foreach (var c in list)
+                            if ((c.x - p.x) * (c.x - p.x) + (c.z - p.z) * (c.z - p.z) < reach * reach)
+                                found.Add(new Tree { at = new Vector3(c.x, c.ground, c.z), radius = c.r, needles = c.cone });
+        }
+
         /// <summary>How deep a point is inside a tree crown, in meters (0 when it is in the open).</summary>
         public static float Depth(Vector3 p)
         {

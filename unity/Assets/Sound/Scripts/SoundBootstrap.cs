@@ -11,7 +11,7 @@ namespace GameSound
     public class SoundBootstrap : MonoBehaviour
     {
         // Ranch script type names this listens for (matched by name so neither side depends on the other).
-        const string HorseType = "RanchHorse", PlayerType = "RanchPlayer", GateType = "RanchGate", StationType = "RanchStation";
+        const string HorseType = "RanchHorse", PlayerType = "RanchPlayer", GateType = "RanchGate", DoorType = "RanchDoor", StationType = "RanchStation";
 
         static SoundBootstrap instance;
         readonly HashSet<MonoBehaviour> seen = new HashSet<MonoBehaviour>();
@@ -64,6 +64,10 @@ namespace GameSound
                 else if (type == GateType)
                 {
                     mb.gameObject.AddComponent<GateSounds>();
+                }
+                else if (type == DoorType)
+                {
+                    mb.gameObject.AddComponent<GateSounds>().door = true;      // house doors creak and shut too (B141)
                 }
             }
 

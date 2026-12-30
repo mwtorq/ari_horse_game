@@ -612,7 +612,69 @@ namespace Jobs.EditorTools
                     if (pony != null) UnityEngine.Object.DestroyImmediate(pony);
                 }
             }
+            ToolsStill(dir, render, cam);
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
+        }
+
+        /// <summary>One still of the job tasks' hand tools and loads (JobTask.Model), laid out on the sidewalk at Finn's Farrier.</summary>
+        static void ToolsStill(string dir, Action<Camera, string> render, Camera cam)
+        {
+            var j = CityJobs.Find("farrier");
+            if (j == null) return;
+            // (tool, lying down, how high its grip is over the ground)
+            var lay = new (string name, bool lying, float up)[] { ("fork", true, 0.02f), ("brush", false, 0.031f), ("hammer", true, 0.058f), ("rasp", true, 0.016f),
+                ("bandage", false, 0.029f), ("bucket", false, 0.405f), ("hay", false, 0.085f), ("bag", false, 0.25f), ("crate", false, 0.13f) };
+            var made = new List<GameObject>();
+            try
+            {
+                // Three rows, all on the sidewalk (its curb is about 2.5 m out): the big loads at the back, the small tools
+                // in the middle, and the pitchfork lying along the front.
+                Vector3 mid = Vector3.zero, smallMid = Vector3.zero;
+                int smalls = 0;
+                for (int i = 0; i < lay.Length; i++)
+                {
+                    var go = JobTask.Model(lay[i].name);
+                    if (go == null) { Debug.LogWarning("[Jobs] tools still: no model for " + lay[i].name); continue; }
+                    made.Add(go);
+                    bool fork = i == 0, small = i > 0 && i < 5;
+                    Vector3 at = fork ? j.at.At(2.25f, 3.5f) : small ? j.at.At(1.95f, 3.5f + (i - 1) * 0.4f) : j.at.At(1.25f, 3.3f + (i - 5) * 0.6f);
+                    at.y = JobHorses.Ground(at) + lay[i].up;
+                    float yaw = j.at.face + (fork ? 90f : lay[i].lying ? 200f : 160f);
+                    go.transform.SetPositionAndRotation(at, Quaternion.Euler(lay[i].lying ? 90f : 0f, yaw, 0f));
+                    mid += at;
+                    if (small) { smallMid += at; smalls++; }
+                }
+                if (made.Count == 0) return;
+                mid /= made.Count;
+                // The shop front is in shade most of the day, so the still brings its own lamp.
+                var lampGo = new GameObject("JobToolsStillLamp");
+                made.Add(lampGo);
+                var lamp = lampGo.AddComponent<Light>();
+                lamp.type = LightType.Point;
+                lamp.color = new Color(1f, 0.96f, 0.88f);
+                lamp.intensity = 4.5f;
+                lamp.range = 10f;
+                lamp.shadows = LightShadows.None;
+                lampGo.transform.position = mid + j.at.Out * 1.6f + Vector3.up * 3.2f;      // high and soft: the first lamp bleached the wood and hay
+                Vector3 eye = mid + j.at.Out * 1.9f;
+                eye.y = JobHorses.Ground(mid) + 1.25f;
+                cam.transform.position = eye;
+                cam.transform.LookAt(mid);
+                Debug.Log($"[Jobs] tools still: {made.Count - 1} of {lay.Length} models, eye {eye}, at {mid}");
+                render(cam, Path.Combine(dir, "jobs-actors-tools.png"));
+                if (smalls > 0)
+                {
+                    smallMid /= smalls;
+                    eye = smallMid + j.at.Out * 0.85f;
+                    eye.y = JobHorses.Ground(smallMid) + 0.65f;
+                    cam.transform.position = eye;
+                    cam.transform.LookAt(smallMid);
+                    Debug.Log($"[Jobs] tools still, small tools: {smalls} models, eye {eye}, at {smallMid}");
+                    render(cam, Path.Combine(dir, "jobs-actors-tools-small.png"));
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[Jobs] tools still: " + e.Message); }
+            finally { foreach (var go in made) UnityEngine.Object.DestroyImmediate(go); }
         }
 
         static readonly List<SkinnedMeshRenderer> hidden = new List<SkinnedMeshRenderer>();

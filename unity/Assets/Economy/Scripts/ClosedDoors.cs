@@ -19,7 +19,7 @@ namespace Economy
     /// </summary>
     public class ClosedDoors : MonoBehaviour
     {
-        class ShopDoor { public string name; public Vector3 at, inward, side; public float half, end; public GameObject shut, door; }
+        class ShopDoor { public string name; public Vector3 at, inward, side; public float half, end; public GameObject shut, door, swing; }
 
         readonly List<ShopDoor> doors = new List<ShopDoor>();
         readonly Dictionary<int, string> modelOf = new Dictionary<int, string>();   // collider id -> landmark model (or "")
@@ -112,7 +112,7 @@ namespace Economy
                 var room = t.GetComponent<World.ShopRoom>();
                 doors.Add(new ShopDoor { name = n, at = t.position, inward = -outDir, side = new Vector3(outDir.z, 0f, -outDir.x),
                     half = (room != null ? room.width : 7.4f) * 0.5f, end = 1.5f + (room != null ? room.depth : 11.5f),
-                    shut = room != null ? room.shut : null, door = room != null ? room.door : null });
+                    shut = room != null ? room.shut : null, door = room != null ? room.door : null, swing = room != null ? room.swing : null });
             }
         }
 
@@ -148,6 +148,20 @@ namespace Economy
             // Someone already inside at closing time may still take its elevator or finish a show there.
             float moved = haveLast ? (pos - lastPos).magnitude : float.MaxValue;
             bool jumped = moved > (wasInside ? 200f : 5f);
+            // A shop's walls hold by rule as well (B1937; user, Dec 29, 2026: "Walls not solid", standing in the front wall of
+            // Ray's Clothing): a step that takes you through a wall or a window, in or out, at any hour, is taken back. Only the
+            // doorway leads in. This holds even where the wall's own solid shape fails on a device.
+            if (haveLast && moved < 1.5f && ThroughWall(lastPos, pos, out string wall))
+            {
+                MoveTo(mover, body, lastPos);
+                if (Time.time > wallNoteAt)
+                {
+                    wallNoteAt = Time.time + 5f;
+                    bool solid = Physics.Linecast(lastPos + Vector3.up * 1.2f, pos + Vector3.up * 1.2f, ~0, QueryTriggerInteraction.Ignore);
+                    Debug.Log($"[Shops] a step through the wall of {wall} was taken back at {pos.x:F1}, {pos.y:F1}, {pos.z:F1} (something solid there: {(solid ? "yes" : "NO")})");
+                }
+                return true;
+            }
             haveLast = true;
             lastPos = pos;
             if (line != null && inside && jumped && OpenGround(pos, out Vector3 street))
@@ -183,6 +197,31 @@ namespace Economy
             return false;
         }
 
+        float wallNoteAt;
+        const float DoorHalf = 0.9f, WallMid = 0.125f;      // the doorway is 1.5 m wide; the walls are 0.25 m thick
+
+        /// <summary>True when the way from a to b crosses the middle of a wall of a shop with a door, anywhere but in its doorway.</summary>
+        bool ThroughWall(Vector3 a, Vector3 b, out string shop)
+        {
+            shop = null;
+            foreach (var d in doors)
+            {
+                if (d.door == null) continue;                               // an open barn (Rosa's, Juan's)
+                Vector3 ra = a - d.at, rb = b - d.at;
+                if (rb.sqrMagnitude > 30f * 30f) continue;
+                if (ra.y < -1.5f || ra.y > 4f || rb.y < -1.5f || rb.y > 4f) continue;
+                float ia = Vector3.Dot(ra, d.inward), ib = Vector3.Dot(rb, d.inward);
+                float ca = Mathf.Abs(Vector3.Dot(ra, d.side)), cb = Mathf.Abs(Vector3.Dot(rb, d.side));
+                bool wa = ia > 1.5f + WallMid && ia < d.end - WallMid && ca < d.half - WallMid;
+                bool wb = ib > 1.5f + WallMid && ib < d.end - WallMid && cb < d.half - WallMid;
+                if (wa == wb) continue;
+                if (ca < DoorHalf && cb < DoorHalf && Mathf.Max(ia, ib) < 3.2f) continue;      // through the doorway
+                shop = d.name;
+                return true;
+            }
+            return false;
+        }
+
         static void MoveTo(Transform mover, CharacterController body, Vector3 at)
         {
             bool was = body != null && body.enabled;
@@ -209,6 +248,9 @@ namespace Economy
                 float into = Vector3.Dot(r, d.inward), across = Mathf.Abs(Vector3.Dot(r, d.side));
                 bool stand = into < d.end && (into > 2.2f ? across < d.half : into > 1.05f && !d.door.activeSelf && across < 1.4f);
                 if (d.door.activeSelf == stand) d.door.SetActive(!stand);
+                // While it is open, and for the last one out, the doors swing for you (B1910).
+                bool swings = r.sqrMagnitude < 90f * 90f && !(shut && d.door.activeSelf);
+                if (d.swing != null && d.swing.activeSelf != swings) d.swing.SetActive(swings);
             }
         }
 

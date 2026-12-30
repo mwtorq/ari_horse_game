@@ -27,12 +27,14 @@ LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the s
 RIDGE_ONLY = "--ridge-only" in argv
 RUINS_ONLY = "--ruins-only" in argv          # only the Castle Ruins' walls and tower (ruins_art.py, B1551)
 LODGING_ONLY = "--lodging-only" in argv      # only the stall at the places you can stay (B1412)
+TOWER_ONLY = "--clock-only" in argv          # only the clock tower with its stairs (B1912)
 LOOKOUT_ONLY = "--lookout-only" in argv      # only the lookout tower with its stairs (B1689)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))    # shop_goods.py sits next to this script
+import solid_furniture  # noqa: E402
 MODELS = os.path.join(ART, "Models", "Town")
 TEX = os.path.join(ART, "Textures", "Town")
 os.makedirs(MODELS, exist_ok=True)
@@ -161,6 +163,7 @@ def sign_atlas(texts):
         def name_block(text, x, maxw, size, middle=False):
             """The name at one tall letter size on every sign; long names are narrowed (to 70% at most) before
             they are made smaller, the way sign painters condense letters."""
+            text = sign_styles.spell(text)             # curly apostrophes, "Alexis\u2019 Farm" (B1925)
             while True:
                 f = ImageFont.truetype(SIGN_FONT, size)
                 l, tp, r, b = d.textbbox((0, 0), text, font=f)
@@ -381,12 +384,23 @@ class Mesh:
         self._tag(faces, m)
         return [v for lp in loops for v in lp]
 
-    def crystal(self, m, base, r, h, rot):
-        """A six-sided quartz point: straight prism for 72% of its height, then a pointed tip, turned by rot."""
+    def crystal(self, m, base, r, h, rot, root=None):
+        """A six-sided quartz point: straight prism for 72% of its height, then a pointed tip, turned by rot.
+        root = a second material for the cloudy lower third, where a real point grows out of the rock (B1923); the
+        tip then sits a little off the middle, as on real quartz."""
         base = Vector(base)
         R = rot.to_3x3()
-        rings = [(Vector((0, 0, 0)), r), (Vector((0, 0, h * 0.72)), r * 1.04), (Vector((0, 0, h)), 0.0)]
-        for v in self.lathe(m, rings, sides=6, jitter=0.06, tip=True):
+        if root is None:
+            rings = [(Vector((0, 0, 0)), r), (Vector((0, 0, h * 0.72)), r * 1.04), (Vector((0, 0, h)), 0.0)]
+            for v in self.lathe(m, rings, sides=6, jitter=0.06, tip=True):
+                v.co = base + R @ v.co
+            return
+        k = (len(self.bm.verts) * 37 % 100) / 100.0
+        off = Vector((r * 0.28 * math.cos(k * 6.283), r * 0.28 * math.sin(k * 6.283), 0))
+        vs = self.lathe(root, [(Vector((0, 0, 0)), r * 1.06), (Vector((0, 0, h * 0.34)), r)], sides=6, jitter=0.05, tip=False)
+        vs += self.lathe(m, [(Vector((0, 0, h * 0.33)), r * 0.995), (Vector((0, 0, h * (0.70 + 0.1 * k))), r * 0.93),
+                             (Vector((0, 0, h)) + off, 0.0)], sides=6, jitter=0.03, tip=True)
+        for v in vs:
             v.co = base + R @ v.co
 
     def poly(self, m, pts):
@@ -922,7 +936,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     m.box(post, (0, -hd - 0.08, FLOOR + DOOR_H + 0.08), (DOOR_W + 0.3, 0.14, 0.16))
     for s_ in (-1, 1):
         m.box(post, (s_ * (DOOR_W / 2 + 0.07), -hd - 0.08, FLOOR + DOOR_H / 2), (0.14, 0.14, DOOR_H))
-    m.box("t_wood", (-DOOR_W / 2 - 0.02, -hd + WT + 0.66, FLOOR + 1.15), (0.07, 1.3, 2.3))
+    if not store or theme == "hotel":
+        solid("t_wood", (-DOOR_W / 2 - 0.02, -hd + WT + 0.66, FLOOR + 1.15), (0.07, 1.3, 2.3))
+    # a shop's doors are objects of their own that swing (WorldTown.ShutDoor.cs, B1910); one drawn here stood open, and you walked through it
     if not city:
         # boardwalk porch: plank deck (top at 0.09), four white posts and a shed roof under the sign
         pw, pd = w * 0.94, 1.6
@@ -1135,6 +1151,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             rows += city["aisles"](m, w, d, BK, cols, theme)    # B1090: shelf aisles in a city supermarket
         if dressed:
             # B511: what the shop really sells, from the shared goods library (one material, one atlas)
+            shop_goods.SEAT = seat_at
             LAST_GOODS = shop_goods.dress(GOODS, theme, rows, hw, hd, seed, cols, FLOOR, WT, CEIL).finish(name + "_Goods")
             if shop_goods.STOCK is not None:                    # B1508: the garden center's plants, with their own materials
                 LAST_STOCK, shop_goods.STOCK = shop_goods.STOCK.finish(name + "_Plants_Goods"), None
@@ -1188,6 +1205,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                     # counter scuffs from the middle (foot of the counter) to the edge (knee height)
                     me_.uv_layers.active.data[li].uv = (0.5 + 0.5 * (c_.z - FLOOR) / 0.5, 0.05 + 0.15 * (c_.x - kx0) / (kx1 - kx0)) \
                         if upright else ((c_.x + 1.05) / 2.1, (c_.y - y0) / (y1 - y0))
+    if shop:                                    # every stool, chest and table in here is solid (B1908)
+        solid_furniture.add(name, shop_parts(ob), cols, w, d, FLOOR, (0.0, hd - 1.55))
     if BK:
         # built centered on the room; slide it back so the front wall, door and porch stay where every shop has them
         for o in shop_parts(ob):
@@ -1291,38 +1310,213 @@ def stock_shop(m, theme, rows, hw, hd, seed, cols):
         T[k % len(T)](ctr + Vector((k * 0.5, 0, 0)))
 
 
+TOWER_LAMPS = ((2.7, -2.0, 2.6), (-2.7, 0.0, 8.6), (2.7, 0.0, 14.6))            # lanterns inside it, by the stairs
+TOWER_FL, TOWER_TOP, TOWER_FLIGHTS = 0.18, 20.25, 10          # the clock tower's ground floor, belfry floor and flights of stairs
+
+
+def tower_way():
+    """The way up the clock tower, for the build's climbing check: (x, y) of the foot and the head of every flight."""
+    c = ((2.1, -2.1), (2.1, 2.1), (-2.1, 2.1), (-2.1, -2.1))
+    return [c[k % 4] for k in range(TOWER_FLIGHTS + 1)]
+
+
 def clock_tower():
-    m = Mesh("ClockTower")
-    B, H = 6.0, 20.0
-    m.box("t_brick", (0, 0, H / 2 - 0.2), (B, B, H + 0.4))
-    m.box("c_concrete", (0, 0, 0.35), (B + 0.5, B + 0.5, 0.9))
+    """The brick clock tower. You walk in on foot (B1912; user, Dec 29, 2026: "Can't enter clocktower", "Go up stairs to top"):
+    a doorway with real doors (WorldTown.ShutDoor.cs hangs them), ten flights of timber stairs round the walls with an open
+    well in the middle, and an open belfry under the bell with a railing round it. Before, it was one solid block."""
+    m, n = Mesh("ClockTower"), Mesh("ClockTower_In")
+    B, H, TH = 6.0, 20.0, 0.3
+    FL, TOP = TOWER_FL, TOWER_TOP
+    R = B / 2 - TH                                             # inside half width
+    def wall(ax, sg, a0, a1, z0, z1):
+        """A piece of one wall between a0 and a1 along it, brick outside and in."""
+        if a1 - a0 < 0.005 or z1 - z0 < 0.005:
+            return
+        c, l = (a0 + a1) / 2, a1 - a0
+        for mesh, off in ((m, TH / 4), (n, 3 * TH / 4)):       # the outer half of the wall, and the inner half
+            q = sg * (B / 2 - off)
+            mesh.box("t_brick", (c, q, (z0 + z1) / 2) if ax == 'y' else (q, c, (z0 + z1) / 2), (l, TH / 2, z1 - z0) if ax == 'y' else (TH / 2, l, z1 - z0))
+    for ax in 'xy':
+        for sg in (-1, 1):
+            e = B / 2 if ax == 'y' else R                      # the front and back walls run through the corners
+            front = ax == 'y' and sg < 0
+            wall(ax, sg, -e, -0.75, -0.4, H)
+            wall(ax, sg, 0.75, e, -0.4, H)
+            holes = [(FL, FL + 2.46)] if front else []
+            for z in (4.9, 9.5, 13.0):
+                if front and z < 5:
+                    continue
+                holes.append((z - 0.85, z + 0.85))
+            z0 = -0.4
+            for a, b in holes:
+                wall(ax, sg, -0.75, 0.75, z0, a)
+                z0 = b
+                if b - a > 2:
+                    continue
+                for s in (-1, 1):                              # a slit window 1 m wide: brick beside it, a frame, clear panes
+                    wall(ax, sg, *sorted((s * 0.5, s * 0.75)), a, b)
+                q, zc = sg * (B / 2 - 0.1), (a + b) / 2
+                def bit(mat, along, z, wl, t, hh, mesh=m):
+                    mesh.box(mat, (along, q, z) if ax == 'y' else (q, along, z), (wl, t, hh) if ax == 'y' else (t, wl, hh))
+                bit("t_glass", 0, zc, 1.0, 0.03, b - a)
+                for s in (-1, 1):
+                    bit("t_trim", s * 0.465, zc, 0.07, 0.1, b - a)
+                    bit("t_trim", 0, zc + s * ((b - a) / 2 - 0.035), 0.86, 0.1, 0.07)
+                bit("t_trim", 0, zc, 0.04, 0.07, b - a - 0.14)
+                bit("t_trim", 0, zc + 0.02, 0.86, 0.06, 0.04)
+            wall(ax, sg, -0.75, 0.75, z0, H)
+    # the stone foot, with the doorway through it, and the threshold a step up from the square
+    P = B / 2 + 0.25
+    for sg in (-1, 1):
+        m.box("c_concrete", (sg * (B / 2 + 0.125), 0, 0.35), (0.25, 2 * P, 0.9))
+    m.box("c_concrete", (0, B / 2 + 0.125, 0.35), (B, 0.25, 0.9))
+    for sg in (-1, 1):
+        m.box("c_concrete", (sg * (B / 2 + 0.78) / 2, -B / 2 - 0.125, 0.35), (B / 2 - 0.78, 0.25, 0.9))
+    m.box("c_concrete", (0, -B / 2 - 0.05, FL / 2 - 0.12), (1.5, 0.9, FL + 0.24))
+    n.box("t_wood", (0, 0, FL - 0.1), (2 * R, 2 * R, 0.2))
     for z in (7.0, 16.8):
-        m.box("t_trim", (0, 0, z), (B + 0.35, B + 0.35, 0.35))
-    # door and slit windows on the front
-    m.box("t_wood", (0, -B / 2 - 0.04, 1.7), (1.6, 0.08, 2.8))
-    m.box("t_trim", (0, -B / 2 - 0.1, 3.2), (2.1, 0.2, 0.3))
-    for z in (9.5, 13.0):
-        for f in (-1, 1):
-            m.box("t_glass", (0, f * (B / 2 + 0.03), z), (1.0, 0.05, 1.7))
-            m.box("t_glass", (f * (B / 2 + 0.03), 0, z), (0.05, 1.0, 1.7))
+        for sg in (-1, 1):
+            m.box("t_trim", (0, sg * (B / 2 + 0.0875), z), (B + 0.35, 0.175, 0.35))
+            m.box("t_trim", (sg * (B / 2 + 0.0875), 0, z), (0.175, B, 0.35))
+    # the doorway's jambs, lintel and a lamp over it
+    for s in (-1, 1):
+        m.box("t_trim", (s * 0.84, -B / 2 - 0.05, FL + 1.23), (0.18, 0.1, 2.46))
+    m.box("t_trim", (0, -B / 2 - 0.1, FL + 2.61), (2.1, 0.2, 0.3))
+    # dressed stone on the brick, as such towers have: quoins up the corners, a sill and a lintel at every window,
+    # and a hood on two brackets over the door
+    i, z = 0, 0.82
+    while z + 0.28 < H:
+        if all(abs(z + 0.14 - zb_) > 0.34 for zb_ in (7.0, 16.8)):
+            la, lb = (0.62, 0.34) if i % 2 == 0 else (0.34, 0.62)
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    m.box("t_trim", (sx * (B / 2 + 0.03 - la / 2), sy * (B / 2 - 0.01), z + 0.14), (la, 0.08, 0.28))
+                    m.box("t_trim", (sx * (B / 2 - 0.01), sy * (B / 2 + 0.03 - lb / 2), z + 0.14), (0.08, lb, 0.28))
+        i, z = i + 1, z + 0.3
+    for ax in 'xy':
+        for sg in (-1, 1):
+            for zc in (4.9, 9.5, 13.0):
+                if ax == 'y' and sg < 0 and zc < 5:
+                    continue
+                q = sg * (B / 2 + 0.03)
+                for dz, wl, t, hh in ((-0.91, 1.34, 0.2, 0.12), (0.97, 1.44, 0.14, 0.24)):
+                    m.box("t_trim", (0, q, zc + dz) if ax == 'y' else (q, 0, zc + dz), (wl, t, hh) if ax == 'y' else (t, wl, hh))
+    for s in (-1, 1):
+        m.box("t_trim", (s * 0.98, -B / 2 - 0.14, FL + 2.62), (0.16, 0.28, 0.34))
+        m.box("t_trim", (s * 0.98, -B / 2 - 0.08, FL + 2.36), (0.14, 0.16, 0.2))
+    m.box("t_trim", (0, -B / 2 - 0.2, FL + 2.85), (2.5, 0.48, 0.12))
+    m.box("t_trim", (0, -B / 2 - 0.17, FL + 2.94), (2.3, 0.4, 0.07))
     # clock faces
     for f in (-1, 1):
         m.cyl("t_clock", (0, f * (B / 2 + 0.06), 18.6), 1.25, 0.1, sides=32,
               rot=Matrix.Rotation(math.radians(90), 4, 'X'))
         m.cyl("t_clock", (f * (B / 2 + 0.06), 0, 18.6), 1.25, 0.1, sides=32,
               rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
-    # open belfry: corner piers, arches and a bell
+
+    # ---- the stairs: flight k runs along one wall from corner to corner, turning round the open well
+    IN, OUT, MID = 1.55, R, (1.55 + R) / 2
+    RISE = (TOP - FL) / TOWER_FLIGHTS
+    NT = 10                                                    # treads to a flight; the landing is the last step
+    dirs = (((1, 0), (0, 1)), ((0, 1), (-1, 0)), ((-1, 0), (0, -1)), ((0, -1), (1, 0)))      # (out to the wall, along)
+    def at(k, along, out, z):
+        (ox, oy), (ax, ay) = dirs[k % 4]
+        return (ox * out + ax * along, oy * out + ay * along, z)
+    def flat(k, mat, a0, a1, o0, o1, z0, z1):
+        p, q = at(k, a0, o0, z0), at(k, a1, o1, z1)
+        n.box(mat, tuple((u + v) / 2 for u, v in zip(p, q)), tuple(abs(u - v) for u, v in zip(p, q)))
+    run = 2 * IN / NT
+    for k in range(TOWER_FLIGHTS):
+        z0 = FL + k * RISE
+        for i in range(NT):
+            z = z0 + RISE * (i + 1) / (NT + 1)
+            a = -IN + run * i
+            flat(k, "t_wood", a - 0.03, a + run, IN + 0.04, OUT, z - 0.05, z)
+            flat(k, "t_wood_old", a, a + 0.025, IN + 0.06, OUT, z - RISE / (NT + 1), z - 0.05)
+        zs, ze = z0 + 0.02, z0 + RISE - 0.16
+        n.beam("t_timber", at(k, -IN - 0.02, IN + 0.02, zs), at(k, IN + 0.05, IN + 0.02, ze + 0.02), *((0.06, 0.26) if k % 2 == 0 else (0.26, 0.06)))
+        if k < TOWER_FLIGHTS - 1:                              # the corner landing, on two joists let into the walls
+            z = z0 + RISE
+            flat(k, "t_wood", IN - 0.02, OUT, IN, OUT, z - 0.06, z)
+            flat(k, "t_timber", IN + 0.02, IN + 0.14, IN, OUT, z - 0.24, z - 0.06)
+            flat(k, "t_timber", IN + 0.14, OUT, IN + 0.02, IN + 0.14, z - 0.24, z - 0.06)
+        # the rail on the well side: newel posts at both ends, balusters, a handrail and a middle rail
+        def rail_z(t):
+            return z0 + 0.1 + (t + IN) / (2 * IN) * RISE
+        for i in range(NT):
+            t = -IN + run * (i + 0.5)
+            c = at(k, t, IN + 0.02, rail_z(t) + 0.45)
+            n.box("t_timber", c, (0.045, 0.045, 0.9))
+        for h, w in ((0.95, 0.07), (0.48, 0.045)):
+            n.beam("t_wood", at(k, -IN, IN + 0.02, rail_z(-IN) + h), at(k, IN, IN + 0.02, rail_z(IN) + h), w)
+        c = at(k, IN + 0.02, IN + 0.02, z0 + RISE + 0.45)
+        n.box("t_timber", c, (0.1, 0.1, 1.5))
+    n.box("t_timber", at(0, -IN - 0.02, IN + 0.02, FL + 0.6), (0.1, 0.1, 1.2))
+
+    # ---- the belfry floor, open over the last flight and over the turn before it, for headroom
+    K = TOWER_FLIGHTS - 1                                      # the last flight runs along the back wall, from +x to -x
+    OPEN = 0.55                                                # and the flight before it is clear of the floor up from here (its y)
+    zt, zb = TOP, TOP - 0.2
+    def floor(x0, x1, y0, y1):
+        n.box("t_wood", ((x0 + x1) / 2, (y0 + y1) / 2, TOP - 0.03), (x1 - x0, y1 - y0, 0.06))
+        n.box("t_timber", ((x0 + x1) / 2, (y0 + y1) / 2, TOP - 0.13), (x1 - x0, y1 - y0, 0.14))
+    floor(-R, IN - 0.02, -R, IN - 0.02)                        # the middle and the front and left sides
+    floor(IN - 0.02, R, -R, OPEN)                              # the right side, up to the opening
+    floor(-R, -IN, IN - 0.02, R)                               # where the last flight lets you out
+    for sg in (-1, 1):                                         # the walls' stone cap
+        m.box("t_trim", (0, sg * (B / 2 - TH / 2), H + 0.1), (B, TH, 0.3))
+        m.box("t_trim", (sg * (B / 2 - TH / 2), 0, H + 0.1), (TH, 2 * R, 0.3))
+    # corner piers (hollow to the inside, so nobody's head meets one on the stairs), the ceiling, the spire
     for x in (-1, 1):
         for y in (-1, 1):
-            m.box("t_trim", (x * (B / 2 - 0.5), y * (B / 2 - 0.5), H + 1.9), (1.0, 1.0, 3.8))
-    m.box("t_trim", (0, 0, H + 0.1), (B, B, 0.3))
+            m.box("t_trim", (x * (B / 2 - 0.5), y * (B / 2 - TH / 2), H + 2.025), (1.0, TH, 3.55))
+            m.box("t_trim", (x * (B / 2 - TH / 2), y * (B / 2 - TH - 0.35), H + 2.025), (TH, 0.7, 3.55))
     m.box("t_trim", (0, 0, H + 4.05), (B + 0.3, B + 0.3, 0.5))
-    m.cyl("t_iron", (0, 0, H + 1.2), 0.6, 1.4, sides=16, r1=0.35)
-    m.box("t_wood", (0, 0, H + 2.8), (B - 1.0, 0.25, 0.25))
+    # railings: between the piers, and round the stairs' opening
+    def railing(p, q, z, h, mat="t_iron", gap=0.14):
+        L = math.hypot(q[0] - p[0], q[1] - p[1])
+        for i in range(max(1, round(L / gap)) + 1):
+            u = i / max(1, round(L / gap))
+            n.box(mat, (p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, z + h / 2), (0.022, 0.022, h))
+        for t, w in ((h, 0.06), (0.1, 0.035)):
+            n.box(mat, ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, z + t), (abs(p[0] - q[0]) + w, abs(p[1] - q[1]) + w, w * 0.7))
+    e = B / 2 - TH / 2
+    for sg in (-1, 1):
+        railing((-2.0, sg * e), (2.0, sg * e), TOP, 1.1)
+        railing((sg * e, -2.0), (sg * e, 2.0), TOP, 1.1)
+    i0 = IN - 0.07
+    railing((-IN, i0), (i0, i0), TOP, 1.0)
+    railing((i0, OPEN - 0.05), (i0, i0), TOP, 1.0)
+    railing((i0, OPEN - 0.05), (R, OPEN - 0.05), TOP, 1.0)
+    # the bell on its beam, over head height
+    m.box("t_wood", (0, 0, H + 3.62), (B - 0.62, 0.22, 0.24))
+    z = H + 2.38
+    for r0, r1, dz, h in ((0.62, 0.55, 0.0, 0.1), (0.55, 0.42, 0.1, 0.25), (0.42, 0.36, 0.35, 0.4), (0.36, 0.2, 0.75, 0.2)):
+        m.cyl("t_iron", (0, 0, z + dz), r0, h, sides=24, r1=r1)
+    m.cyl("t_iron", (0, 0, z + 0.95), 0.07, 0.22, sides=8)
+    m.cyl("t_iron", (0, 0, z - 0.09), 0.08, 0.12, sides=10)
+    # the clock's works in the well, under the belfry floor, and its two weights on their cables
+    n.box("t_wood_old", (0, 0, 19.3), (1.1, 0.8, 1.2))
+    for dy in (-1, 1):
+        for x, z, r in ((-0.2, 19.45, 0.26), (0.2, 19.2, 0.18), (0.08, 19.62, 0.1)):
+            rot = Matrix.Rotation(math.radians(90), 4, 'X')
+            n.cyl("w_gilt", (x, dy * 0.44 + 0.02, z), r, 0.04, sides=24, rot=rot)
+            n.cyl("t_iron", (x, dy * 0.47 + 0.03, z), 0.03, 0.06, sides=8, rot=rot)
+    for x, z in ((-0.35, 11.5), (0.35, 14.2)):
+        n.cyl("t_iron", (x, 0, z + 0.9), 0.012, 18.7 - z - 0.9, sides=6)
+        n.cyl("t_iron", (x, 0, z), 0.13, 0.9, sides=16)
+    # lanterns on the walls, at the corners where the lamps shine (WorldTown.RoomLamps)
+    for x, y, z in TOWER_LAMPS:
+        sx = 1 if x > 0 else -1
+        n.box("t_iron", (sx * (R - 0.06), y, z + 0.2), (0.12, 0.05, 0.05))
+        n.box("t_iron", (sx * (R - 0.14), y, z + 0.17), (0.2, 0.2, 0.03))
+        n.box("t_iron", (sx * (R - 0.14), y, z - 0.13), (0.18, 0.18, 0.03))
+        n.box("t_litglass_amber", (sx * (R - 0.14), y, z + 0.02), (0.13, 0.13, 0.27))
     # slate spire and finial
     m.cyl("t_roof_slate", (0, 0, H + 4.3), (B + 0.6) / math.sqrt(2), 4.6, sides=4, r1=0.05,
           rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
     m.cyl("t_iron", (0, 0, H + 8.7), 0.06, 1.6, sides=6)
+    # the inside of the walls is a mesh of its own, so the lamps in here light it and the street lamps don't
+    inside = n.finish()
     ob = m.finish()
     for p in ob.data.polygons:                  # clock dials: map the front disc faces to the whole texture
         pass
@@ -1345,7 +1539,7 @@ def clock_tower():
             if n.y > 0.9 or n.x < -0.9:
                 a = -a
             uvl[li].uv = (0.5 + a / 2.5, 0.5 + d.z / 2.5)
-    return ob
+    return [ob, inside]
 
 
 def fountain(statue_path):
@@ -1876,6 +2070,17 @@ def cave_system(k):
     MINE_ = bool(L.get("mine"))
     st = L["stations"]
     NF, NA = 9, 30                                        # floor points across, wall and roof points over the arch
+    POOLS = cave_pools(k, L)                              # (x, y, a, b, turn, depth): hollows in the floor that hold water (B1924)
+
+    def dip(px, py):
+        """How far the floor is sunk at (px, py) for the pools."""
+        d = 0.0
+        for (cx, cy, a, b, turn, depth) in POOLS:
+            e = _pool_e(px - cx, py - cy, a, b, turn)
+            if e < 1.1:
+                t_ = max(0.0, min(1.0, (e - 0.3) / 0.8))
+                d = max(d, depth * (1 - t_ * t_ * (3 - 2 * t_)))
+        return d
 
     def ring_list(line, smooth_start):
         rings = []
@@ -1995,11 +2200,28 @@ def cave_system(k):
             loose = [v for v in bm.verts if not v.link_faces]
             if loose:
                 bmesh.ops.delete(bm, geom=loose, context='VERTS')
+            # Pools (B1924): the floor is cut finer under and round each one (its points are up to 2 m apart across a
+            # chamber, too coarse to hold a hollow), then sunk to the hollow's shape.
+            under = []
+            for f in bm.faces:
+                if f.material_index != 0:
+                    continue
+                xs, ys = [v.co.x for v in f.verts], [v.co.y for v in f.verts]
+                if any(min(xs) - 1.5 * max(a_, b_) < cx_ < max(xs) + 1.5 * max(a_, b_) and min(ys) - 1.5 * max(a_, b_) < cy_ < max(ys) + 1.5 * max(a_, b_)
+                       for (cx_, cy_, a_, b_, _t, _d) in POOLS):
+                    under.append(f)
+            if under:
+                bmesh.ops.subdivide_edges(bm, edges=list({e for f in under for e in f.edges}), cuts=3, use_grid_fill=True)
+                for v in bm.verts:
+                    if any(f.material_index == 0 for f in v.link_faces):
+                        v.co.z -= dip(v.co.x, v.co.y)
             bm.normal_update()
             # inward: the floor's faces must look up
             if sum(f.normal.z for f in bm.faces if f.material_index == 0) < 0:
                 for f in bm.faces:
                     f.normal_flip()
+            # triangles from here, not left to the game's importer: the pools' wet rims are fitted to this very floor (B1924)
+            bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='FIXED')
             me = bpy.data.meshes.new("CaveRock%d" % len(obs))
             bm.to_mesh(me)
             bm.free()
@@ -2020,9 +2242,8 @@ def cave_system(k):
         q = Vector((x, y, fl + hgt))
         return fl + hgt * (1 + 0.2 * noise.noise(q * 0.2) + 0.09 * noise.noise(q * 0.75))
 
-    def spire(m_, base, r, h_, down=False, lump=0.16):
+    def spire(m_, base, r, h_, down=False, lump=0.16, n=5, sides=9):
         """A knobbly rock spire: tapering rings with wobble, rising from base (or hanging from it)."""
-        n = 5
         sgn = -1 if down else 1
         cx, cy = 0.0, 0.0
         rings = []
@@ -2032,7 +2253,7 @@ def cave_system(k):
             cy += rnd.uniform(-0.07, 0.07) * r
             rr = r * (1 - f) ** 1.15 * (1 + rnd.uniform(-lump, lump)) + 0.015
             rings.append((Vector((base[0] + cx, base[1] + cy, base[2] + sgn * h_ * f)), rr))
-        t.lathe(m_, rings, sides=9, jitter=0.12, flip=down, tip=True)
+        t.lathe(m_, rings, sides=sides, jitter=0.12, flip=down, tip=True)
 
     t = Mesh("CaveDressing")
     for (x, y, z, side) in L["lanterns"]:
@@ -2052,16 +2273,24 @@ def cave_system(k):
             a = math.radians(45 + 90 * q)
             t.cyl("t_iron", (hx + 0.112 * math.cos(a), hy + 0.112 * math.sin(a), hz - 0.07), 0.012, 0.28, sides=4)
     for (x, y, z, size, tilt, turn) in L["crystals"]:
-        t.cyl("cave_wall", (x, y, z - 0.3), 0.32 * size + 0.12, 0.38, sides=7, r1=0.12 * size)   # rock it grows from
-        nq = rnd.randint(5, 8)
-        for q in range(nq):
-            a = math.radians(turn + q * (360.0 / nq) + rnd.uniform(-20, 20))
-            lean = tilt * 0.4 + rnd.uniform(-8, 30) * (0.3 if q == 0 else 1.0)
+        # A quartz cluster (B1923: the old ones were a few tall plain shards): a lumpy bed of the cave's rock, two or three
+        # big points leaning apart, a ring of smaller ones round them and a crust of little ones on the bed, each
+        # cloudy at the root and clear toward its tip.
+        size *= 0.85
+        bed = 0.34 * size + 0.14
+        t.lathe("cave_wall", [(Vector((x, y, z - 0.32)), bed * 1.25), (Vector((x, y, z - 0.08)), bed),
+                              (Vector((x + 0.04, y - 0.03, z + 0.06 * size)), bed * 0.55)], sides=8, jitter=0.2, tip=False)
+        big = rnd.randint(3, 4)
+        for q in range(big + 8 + 10):
+            ring = 0 if q < big else 1 if q < big + 8 else 2
+            a = math.radians(turn + q * 137.5 + rnd.uniform(-20, 20))
+            lean = (rnd.uniform(6, 22), rnd.uniform(18, 40), rnd.uniform(20, 55))[ring] + (tilt * 0.3 if ring == 0 else 0)
             rot = Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(lean), 4, 'X')
-            h_ = size * (1.25 if q == 0 else rnd.uniform(0.35, 0.95))
-            r_ = 0.075 * size * (1.3 if q == 0 else rnd.uniform(0.6, 1.0))
-            o = Vector((x + 0.1 * size * math.cos(a) * (q > 0), y + 0.1 * size * math.sin(a) * (q > 0), z - 0.12))
-            t.crystal("m_quartz", o, r_, h_, rot)
+            h_ = size * (rnd.uniform(0.55, 0.8), rnd.uniform(0.3, 0.5), rnd.uniform(0.12, 0.24))[ring]
+            r_ = size * (rnd.uniform(0.085, 0.11), rnd.uniform(0.05, 0.075), rnd.uniform(0.025, 0.04))[ring]
+            d_ = bed * (rnd.uniform(0.05, 0.3), rnd.uniform(0.3, 0.6), rnd.uniform(0.5, 0.85))[ring]
+            o = Vector((x - d_ * math.sin(a), y + d_ * math.cos(a), z - 0.1 + (0.05 * size if ring == 0 else 0.0)))
+            t.crystal("m_quartz", o, r_, h_, rot, root="m_quartz_root")
     for (x, y, r, h_) in L["rocks"]:
         fz = _floor_at(st, x, y) - 0.15
         spire("cave_wall", (x, y, fz), r, h_)
@@ -2100,26 +2329,106 @@ def cave_system(k):
                 off = sd * w * rnd.uniform(0.36, 0.46)
                 px, py = x + nx * off + rnd.uniform(-0.8, 0.8) * (x1 - x0) / dl, y + ny * off + rnd.uniform(-0.8, 0.8) * (y1 - y0) / dl
                 pebble(px, py, _floor_at(st, px, py) + 0.18, rnd.uniform(0.08, 0.32))
-    for i in range(4, len(ALL), 7):
-        if rnd.random() > 0.4:
-            continue
-        x, y, fl, w, hgt = ALL[i]
-        px, py = x + rnd.uniform(-0.2, 0.2) * w, y + rnd.uniform(-0.2, 0.2) * w
-        fz = _floor_at(st, px, py) + 0.06
-        R = rnd.uniform(0.6, 1.5)
-        n_ = 14
-        rim = [t.bm.verts.new((px + R * (1 + rnd.uniform(-0.3, 0.2)) * math.cos(2 * math.pi * j / n_) * 1.3,
-                               py + R * (1 + rnd.uniform(-0.3, 0.2)) * math.sin(2 * math.pi * j / n_), fz)) for j in range(n_)]
-        mid = t.bm.verts.new((px, py, fz))
-        low = t.bm.verts.new((px, py, fz - 0.05))              # closed underneath, so finish() can tell which way is up
-        t._tag([t.bm.faces.new([v_, rim[j], rim[(j + 1) % n_]]) for v_ in (mid, low) for j in range(n_)], "cave_water")
     if L.get("quarry"):
         quarry_works(t, L, st, rnd)
     elif MINE_:
         mine_works(t, L, st, rnd)
+    else:
+        # Cave formations (B672, B524: the chambers were bare between the lanterns): columns where a stalactite has met
+        # its stalagmite, fallen blocks at the foot of the walls, stalagmite groups and clusters of thin stalactites
+        # over the sides of the chambers. All stand off the riding line down the middle and clear of the pools,
+        # lanterns, crystals, gems and side passages; hanging ones keep 3.2 m of headroom.
+        taken = [(x, y, 1.7) for (x, y, _z, _s) in L["lanterns"]] + [(c[0], c[1], 1.5) for c in L["crystals"]] + \
+                [(g_[0], g_[1], 1.6) for g_ in L["gems"]] + [(r_[0], r_[1], r_[2] + 1.0) for r_ in L["rocks"]] + \
+                [(p_[0], p_[1], max(p_[2], p_[3]) + 0.9) for p_ in POOLS] + \
+                [(br[0][0], br[0][1], br[0][3] * 0.75 + 1.0) for br in L["branches"]]
+
+        def free(px, py, r):
+            return all((px - qx) ** 2 + (py - qy) ** 2 > (qr + r) ** 2 for (qx, qy, qr) in taken)
+
+        def block(cx, cy, fz, r):
+            """A fallen block: angular, wider than high, its top broken to one side."""
+            h = r * rnd.uniform(0.5, 0.9)
+            ox, oy = rnd.uniform(-0.25, 0.25) * r, rnd.uniform(-0.25, 0.25) * r
+            t.lathe("cave_wall", [(Vector((cx, cy, fz - 0.25)), r * 1.05), (Vector((cx, cy, fz + h * 0.5)), r),
+                                  (Vector((cx + ox, cy + oy, fz + h)), r * rnd.uniform(0.45, 0.7))],
+                    sides=rnd.choice((5, 6, 6, 7)), jitter=0.3, tip=True)
+
+        n_col = n_blk = n_grp = n_hang = 0
+        for i in range(9, len(ALL) - 3):
+            (x0, y0), (x1, y1) = ALL[i - 1][:2], ALL[i + 1][:2]
+            dl = math.hypot(x1 - x0, y1 - y0)
+            if dl < 0.5 or dl > 9.0:
+                continue
+            tx, ty = (x1 - x0) / dl, (y1 - y0) / dl
+            nx, ny = -ty, tx
+            x, y, fl, w, hgt = ALL[i]
+            wide = w > 9.0
+
+            def spot(u, along=0.7):
+                """A point at fraction u of the half width off the middle line, its floor and the rock over it."""
+                a_ = rnd.uniform(-along, along)
+                px, py = x + nx * u * w / 2 + tx * a_, y + ny * u * w / 2 + ty * a_
+                fz = fl + 0.3 * max(0.0, abs(u) / 0.94 - 0.7) / 0.3
+                top = fl + hgt * max(0.05, 1 - u * u) ** 0.35
+                return px, py, fz, top
+
+            for sd in (-1, 1):
+                if wide and rnd.random() < 0.3:                       # a column, floor to roof
+                    px, py, fz, top = spot(sd * rnd.uniform(0.5, 0.66))
+                    r = rnd.uniform(0.24, 0.42)
+                    if free(px, py, r + 0.5) and top - fz > 2.2:
+                        hh = top * 1.22 + 0.4 - (fz - 0.3)
+                        waist = rnd.uniform(0.42, 0.6)
+                        rings, cx, cy = [], 0.0, 0.0
+                        for q in range(9):
+                            f = q / 8
+                            cx += rnd.uniform(-0.05, 0.05) * r
+                            cy += rnd.uniform(-0.05, 0.05) * r
+                            rr = r * (0.5 + 1.6 * abs(f - waist) ** 1.4 + (0.9 * (1 - f / 0.12) if f < 0.12 else 0.0))
+                            rings.append((Vector((px + cx, py + cy, fz - 0.3 + hh * f)), rr * (1 + rnd.uniform(-0.12, 0.12))))
+                        t.lathe("cave_wall", rings, sides=10, jitter=0.1, tip=False)
+                        taken.append((px, py, r + 0.6))
+                        n_col += 1
+                if rnd.random() < (0.42 if wide else 0.14):               # fallen blocks at the foot of the wall
+                    px, py, fz, top = spot(sd * rnd.uniform(0.74, 0.84))
+                    r = rnd.uniform(0.35, 0.75)
+                    if free(px, py, r + 0.2):
+                        block(px, py, fz, r)
+                        for _ in range(rnd.randint(1, 3)):
+                            a = rnd.uniform(0, 6.283)
+                            d = r * rnd.uniform(1.1, 1.7)
+                            if free(px + d * math.cos(a), py + d * math.sin(a), 0.3):
+                                block(px + d * math.cos(a), py + d * math.sin(a), fz, r * rnd.uniform(0.35, 0.6))
+                        taken.append((px, py, r * 1.9))
+                        n_blk += 1
+                if rnd.random() < (0.36 if wide else 0.08):             # a group of stalagmites off the riding line
+                    px, py, fz, top = spot(sd * rnd.uniform(0.58, 0.76))
+                    if free(px, py, 0.9):
+                        for q in range(rnd.randint(3, 5)):
+                            a = rnd.uniform(0, 6.283)
+                            d = 0.0 if q == 0 else rnd.uniform(0.3, 0.8)
+                            hq = rnd.uniform(0.7, 1.5) if q == 0 else rnd.uniform(0.25, 0.8)
+                            spire("cave_wall", (px + d * math.cos(a), py + d * math.sin(a), fz - 0.2), 0.1 + 0.11 * hq, hq + 0.2, n=4, sides=7)
+                        taken.append((px, py, 1.0))
+                        n_grp += 1
+                if rnd.random() < (0.3 if wide else 0.12):              # thin stalactites in a cluster overhead
+                    px, py, fz, top = spot(sd * rnd.uniform(0.2, 0.62))
+                    room = top - (fl + 3.2)
+                    if room > 0.3:
+                        for q in range(rnd.randint(4, 8)):
+                            a = rnd.uniform(0, 6.283)
+                            d = rnd.uniform(0.0, 0.9)
+                            ln = min(room, rnd.uniform(0.4, 1.8))
+                            qx, qy = px + d * math.cos(a), py + d * math.sin(a)
+                            spire("cave_wall", (qx, qy, top + 0.55), 0.08 + 0.09 * ln, ln + 0.55, down=True, lump=0.08, n=3, sides=6)
+                        n_hang += 1
+        print("RESULT cave", k, "formations: columns", n_col, "block heaps", n_blk, "stalagmite groups", n_grp, "stalactite clusters", n_hang)
     dress = t.finish()
     soften(dress, angle=50.0)
     obs.append(dress)
+    if POOLS:
+        obs += cave_pool_mesh(POOLS, [o for o in obs if o.name.startswith("CaveRock")])
     if MINE_:                                             # the name board over the portal (its words: the prop's sign cell)
         sg = Mesh("MineSign")
         sw, sh, sz, sy = 2.9, 0.62, 5.42, -0.9
@@ -2132,7 +2441,7 @@ def cave_system(k):
         obs.append(so)
     for gi, (x, y, z, turn) in enumerate(L["gems"]):
         g = Mesh("CaveGem%d" % gi)
-        g.cyl("rock_face", (0, 0, -0.1), 0.45, 0.35, sides=7, r1=0.3)
+        g.cyl("cave_wall", (0, 0, -0.1), 0.45, 0.35, sides=7, r1=0.3)       # the cave's own rock (rock_face is a scan's picture sheet: it smeared, B1923)
         for q in range(5):
             a = math.radians(turn + q * 72)
             rx = Matrix.Rotation(math.radians(18 + 8 * (q % 2)), 4, 'X') @ Matrix.Rotation(a, 4, 'Z')
@@ -2140,7 +2449,7 @@ def cave_system(k):
         if L.get("mine"):
             # a mine vein is a cluster, not one stone (pass 2): small gems and milky quartz round the big ones,
             # on a wider bed of the mine's rock, all on the floor
-            g.cyl("rock_face", (0, 0, -0.12), 0.7, 0.3, sides=8, r1=0.5)
+            g.cyl("cave_wall", (0, 0, -0.12), 0.7, 0.3, sides=8, r1=0.5)
             for q in range(9):
                 a = math.radians(turn + 20 + q * 40 + (q * 37) % 15)
                 rr = 0.34 + 0.08 * (q % 3)
@@ -2240,11 +2549,14 @@ def mine_works(t, L, st, rnd):
         for sd in (-0.36, 0.36):
             t.beam("t_iron", (sd, y - 7.6, 0.11), (sd, y - 6.5, 0.11), 0.06, 0.09)
     def cart(x, y, fl):
-        z = fl + 0.15
+        z = fl + 0.305                                                             # wheels (0.17) on the rail heads at 0.155 (B1923: they stood on the sleepers)
         t.box("t_iron", (x, y, z + 0.2), (0.9, 1.3, 0.12))                       # chassis
-        for sx in (-0.38, 0.38):
+        for sy in (-0.42, 0.42):
+            t.cyl("t_iron", (x - 0.45, y + sy, z + 0.02), 0.03, 0.9, sides=6, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))   # axle
+        for sx in (-0.36, 0.36):
             for sy in (-0.42, 0.42):
-                t.cyl("t_iron", (x + sx, y + sy, z + 0.02), 0.17, 0.07, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+                t.cyl("t_iron", (x + sx - 0.035, y + sy, z + 0.02), 0.17, 0.07, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+                t.cyl("t_iron", (x + sx * 0.875 - 0.01, y + sy, z + 0.02), 0.205, 0.02, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))   # flange inside the rail
         t.box("t_wood_old", (x, y, z + 0.3), (0.86, 1.2, 0.06))
         for sx in (-1, 1):                                                         # flared iron-bound sides
             t.box("t_wood_old", (x + sx * 0.5, y, z + 0.58), (0.06, 1.24, 0.6), rot=(0, math.radians(sx * -12), 0))
@@ -2342,17 +2654,40 @@ def quarry_works(t, L, st, rnd):
 
     def block(x, y, z, sx, sy, sz, turn=0.0):
         t.box("t_sawn", (x, y, z + sz / 2), (sx, sy, sz), rot=(rnd.uniform(-0.01, 0.01), rnd.uniform(-0.01, 0.01), turn))
-    # a flat car standing in each room with a block chained on it
+    # a flat car standing in each room with a block roped down on it (B1923: flanged wheels on the rail heads, axles, a
+    # frame and a plank deck; the load is a quarried block with drill marks along its split faces, on two bearers)
     for c in L["chambers"]:
         i = min(range(len(rl)), key=lambda q: abs(rl[q][1] - c[1] - 1.5))
         x, y, f = rl[i]
-        for sx in (-0.38, 0.38):
-            for sy in (-0.55, 0.55):
-                t.cyl("t_iron", (x + sx - 0.035, y + sy, f + 0.33), 0.18, 0.07, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
-        t.box("t_wood_old", (x, y, f + 0.56), (1.15, 1.9, 0.12))
-        block(x, y, f + 0.62, 0.9, 1.3, 0.75, 0.03)
-        for sy in (-0.35, 0.35):
-            t.box("t_iron", (x, y + sy, f + 1.0), (0.94, 0.05, 0.79))
+        ax = f + 0.155 + 0.16                                          # rail head + wheel radius
+        quarter = Matrix.Rotation(math.radians(90), 4, 'Y')
+        for sy in (-0.55, 0.55):
+            t.cyl("t_iron", (x - 0.47, y + sy, ax), 0.032, 0.94, sides=6, rot=quarter)                 # axle (a turned cyl runs from its c along +x)
+            for sx in (-1, 1):
+                t.cyl("t_iron", (x + sx * 0.36 - 0.035, y + sy, ax), 0.16, 0.07, sides=14, rot=quarter)           # tread on the rail
+                t.cyl("t_iron", (x + sx * 0.315 - 0.01, y + sy, ax), 0.2, 0.02, sides=14, rot=quarter)   # flange inside it
+                t.box("t_iron", (x + sx * 0.44, y + sy, ax + 0.06), (0.05, 0.16, 0.2))                    # axle box
+        for sx in (-0.44, 0.44):
+            t.box("t_iron", (x + sx, y, ax + 0.2), (0.07, 1.86, 0.12))                                  # side frames
+        for sy in (-0.95, 0.95):
+            t.box("t_timber", (x, y + sy, ax + 0.2), (1.22, 0.12, 0.16))                                # buffer beams
+        top = ax + 0.26
+        for q in range(6):                                                                               # plank deck
+            t.box("t_wood_old", (x - 0.5 + q * 0.2, y, top + 0.03), (0.19, 1.9, 0.06), rot=(0, 0, rnd.uniform(-0.004, 0.004)))
+        top += 0.06
+        for sy in (-0.42, 0.42):
+            t.box("t_wood", (x, y + sy, top + 0.04), (1.0, 0.1, 0.08))                                  # bearers
+        bz, bw, bl, bh = top + 0.08, 0.86, 1.36, 0.7
+        t.box("t_sawn", (x, y, bz + bh / 2), (bw, bl, bh), rot=(0, 0, 0.03))
+        for sx in (-1, 1):                                                                               # drill marks down the split faces
+            for q in range(8):
+                t.box("t_sawn_old", (x + sx * (bw / 2 + 0.002), y - 0.56 + q * 0.16, bz + bh - 0.065), (0.008, 0.022, 0.13), rot=(0, 0, 0.03))
+        for sy in (-0.4, 0.42):                                                                          # ropes over the load, down to the frame
+            pts = [(x - 0.47, y + sy, top - 0.1), (x - bw / 2 - 0.02, y + sy, bz + bh + 0.015), (x + bw / 2 + 0.02, y + sy, bz + bh + 0.015), (x + 0.47, y + sy, top - 0.1)]
+            for a_, b_ in zip(pts, pts[1:]):
+                t.beam("t_rope", a_, b_, 0.024)
+        for sx in (-1, 1):                                                                               # chocks on the rail behind a wheel
+            t.box("t_wood", (x + sx * 0.36, y - 0.55 - 0.24, f + 0.2), (0.1, 0.16, 0.09), rot=(math.radians(-20), 0, 0))
     # the sawing rooms: stone left standing in steps along one wall, stacks along the other
     for ci, (cx, cy, cr) in enumerate(L["chambers"]):
         fl, side = _floor_at(st, cx, cy), (-1 if ci else 1)
@@ -2435,6 +2770,163 @@ def c_quarryderrick():
 def cave_layout_step():
     import cave_layout
     return cave_layout.STEP
+
+
+def _pool_e(dx, dy, a, b, turn):
+    """Distance from a pool's middle as a share of its outline (1 = on the outline; an ellipse a by b turned by `turn`)."""
+    c, s_ = math.cos(turn), math.sin(turn)
+    return math.hypot((dx * c + dy * s_) / a, (-dx * s_ + dy * c) / b)
+
+
+def cave_pools(k, L):
+    """Where water stands in cave k (B1924, user: "water should be better drawn in caves/quarry/mine"): hollows in the
+    floor, off the rails and clear of lanterns, crystals, gem veins, finds, timber and the works' furniture, at least
+    9 m apart and away from where passages meet. Returns [(x, y, a, b, turn, depth)]."""
+    import random as _r
+    import cave_layout
+    rnd = _r.Random(7300 + k)
+    st, works = L["stations"], bool(L.get("mine"))
+    off = [(q[0], q[1], 0.9) for q in L["lanterns"]] + [(q[0], q[1], 1.1) for q in L["crystals"]] + \
+          [(q[0], q[1], 1.1) for q in L["gems"]] + [(q[0], q[1], 0.8) for q in L.get("finds", [])] + \
+          [(q[0], q[1], q[2] * 2.2 + 0.7) for q in L["rocks"]]
+    for (x, y, fl, w, hgt, nx, ny) in L.get("timbers", []):
+        half = min(w / 2 - 0.42, 2.2)
+        off += [(x + nx * sd * half, y + ny * sd * half, 0.7) for sd in (-1, 1)]
+    for ci, (cx, cy, cr) in enumerate(L["chambers"] if works else []):
+        if L.get("quarry"):
+            side = -1 if ci else 1
+            off += [(cx + side * (cr - 2.0), cy - 5.4, 2.8), (cx - side * (cr - 1.7), cy - 4.9, 2.0), (cx + side * 4.0, cy + 4.6, 2.2)]
+            if ci == 0:
+                off += [(cx - cr + 2.0, cy + 4.2, 1.7), (cx - cr + 2.0, cy + 2.6, 1.0)]
+        elif ci == 0:
+            off += [(cx - cr + 1.6, cy - 1.7, 2.1), (cx + cr - 1.5, cy + 1.7, 1.5), (cx + cr - 1.6, cy - 2.2, 1.0), (cx - cr + 1.3, cy + 2.6, 1.4)]
+    joins = [(b[j][0], b[j][1]) for b in L["branches"] for j in range(min(3, len(b)))]
+    out = []
+    for li, line in enumerate([st] + L["branches"]):
+        for j in range(5 if li == 0 else 7, len(line) - 4):
+            x, y, fl, w, hgt = line[j]
+            nx, ny = cave_layout._normal(line, j)
+            for _ in range(3):
+                on_rails = works and li == 0                          # the rails run down the middle of a mine's main drift
+                R = min(rnd.uniform(0.95, 1.5), (0.33 * w - 0.2 - (0.85 if on_rails else 0.0)) / (2.5 if on_rails else 1.25))
+                if R < 0.72:
+                    continue                                          # too narrow here for a pool beside the way
+                a, b = R * rnd.uniform(1.1, 1.25), R * rnd.uniform(0.8, 0.95)
+                room = 0.33 * w - 0.2 - a                            # how far off the middle its center may lie, on the level floor
+                need = (a + 0.85) if on_rails else 0.0
+                if room < need or (not works and rnd.random() > 0.3):
+                    continue
+                lat = rnd.choice((-1, 1)) * rnd.uniform(need, room)
+                px, py = x + nx * lat, y + ny * lat
+                if any(math.hypot(px - q[0], py - q[1]) < q[2] + a for q in off) or any(math.hypot(px - q[0], py - q[1]) < a + 3.2 for q in joins) \
+                        or any(math.hypot(px - q[0], py - q[1]) < (9.0 if works else 17.0) for q in out):
+                    continue
+                out.append((px, py, a, b, rnd.uniform(0, math.pi), 0.3 + 0.05 * R))
+                break
+    return out
+
+
+def cave_pool_mesh(pools, rocks):
+    """The pools of one cave, pieces named CavePool0, CavePool1 ..., all in the one material cave_water (the game's World/CaveWater shader):
+    a level sheet of water in each hollow, and round it a thin skin on the rock that the shader draws as wet stone, fading
+    out. Both are fitted to the floor as built (rocks = the CaveRock pieces). UV: water (depth in m, -1); wet rock
+    (0, how wet 0..1). Nothing here is solid: you wade through."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils import noise
+    vs, tris = [], []
+    for ob in rocks:
+        n0 = len(vs)
+        vs += [v.co.copy() for v in ob.data.vertices]
+        tris += [[n0 + i for i in p.vertices] for p in ob.data.polygons if p.material_index == 0]
+    tree = BVHTree.FromPolygons(vs, tris)
+
+    def floor(x, y, z):
+        hit = tree.ray_cast(Vector((x, y, z + 2.0)), Vector((0, 0, -1)), 6.0)
+        return hit[0].z if hit[0] is not None else None
+
+    made = []
+    for (cx, cy, a, b, turn, depth) in pools:
+        bm = bmesh.new()                                             # one piece a pool, so each is lit by the lanterns near it (8 lights a piece)
+        uvl = bm.loops.layers.uv.new("UVMap")
+        c, s_ = math.cos(turn), math.sin(turn)
+        def at(e, ang):
+            u, v = a * e * math.cos(ang), b * e * math.sin(ang)
+            return cx + u * c - v * s_, cy + u * s_ + v * c
+        z0 = floor(cx, cy, 0.0)
+        if z0 is None:
+            z0 = floor(cx, cy, -3.0)
+        if z0 is None:
+            continue
+        rim = [floor(*at(1.12, 2 * math.pi * q / 24), z0) for q in range(24)]
+        if any(r_ is None for r_ in rim):
+            continue
+        level = min(rim) - 0.025                                    # the water stands just under the lowest point of the brim
+        if level - z0 < 0.08:
+            continue
+        SEG = 28
+        def grid(es, zfun, uvfun, keep):
+            rows = []
+            for e in es:
+                row = []
+                for q in range(SEG):
+                    ang = 2 * math.pi * q / SEG
+                    x, y = at(e, ang)
+                    g = floor(x, y, z0)
+                    row.append(None if g is None else (bm.verts.new((x, y, zfun(g))), uvfun(e, ang, g), g))
+                rows.append(row)
+            for r0, r1 in zip(rows, rows[1:]):
+                for q in range(SEG):
+                    quad = [r0[q], r0[(q + 1) % SEG], r1[(q + 1) % SEG], r1[q]]
+                    if any(w_ is None for w_ in quad) or not keep([w_[2] for w_ in quad]):
+                        continue
+                    f = bm.faces.new([w_[0] for w_ in quad])
+                    for l, w_ in zip(f.loops, quad):
+                        l[uvl].uv = w_[1]
+            return rows
+        # wet rock first: from inside the waterline out to where it dries, with an uneven edge
+        def wet(e, ang, g):
+            edge = 1.55 + 0.4 * noise.noise(Vector((cx + 3 * math.cos(ang), cy + 3 * math.sin(ang), 1.0)))
+            t_ = max(0.0, min(1.0, (e - 1.0) / max(0.1, edge - 1.0)))
+            return (0.0, 1.0 - t_ * t_ * (3 - 2 * t_))
+        grid([0.45 + 0.13 * q for q in range(14)], lambda g: g + 0.018, wet, lambda gs: max(gs) > level - 0.01)
+        # the water: level, with its depth at every point for the shader
+        rows = grid([0.14 + 0.14 * q for q in range(8)], lambda g: level, lambda e, ang, g: (max(0.0, level - g), -1.0),
+                    lambda gs: min(gs) < level)
+        mid = bm.verts.new((cx, cy, level))
+        for q in range(SEG):
+            p0, p1 = rows[0][q], rows[0][(q + 1) % SEG]
+            if p0 is None or p1 is None:
+                continue
+            f = bm.faces.new([mid, p0[0], p1[0]])
+            for l, uv_ in zip(f.loops, ((level - z0, -1.0), p0[1], p1[1])):
+                l[uvl].uv = uv_
+        bm.normal_update()
+        for f in bm.faces:
+            if f.normal.z < 0:
+                f.normal_flip()
+            f.smooth = True
+        me = bpy.data.meshes.new("CavePool%d" % len(made))
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(bpy.data.materials.get("cave_water") or bpy.data.materials.new("cave_water"))
+        ob = bpy.data.objects.new("CavePool%d" % len(made), me)
+        bpy.context.scene.collection.objects.link(ob)
+        made.append(ob)
+    print("RESULT pools %d of %d hold water" % (len(made), len(pools)))
+    return made
+
+
+def quarry_wall_texture():
+    """The Old Quarry gallery's own rock picture (B1923): the caves' bedded rock, drained of its rust and paled to the
+    quarry's limestone, so it still repeats cleanly. (It used rock_face_01's picture, which is a scan's sheet of
+    separate pieces and not a repeating picture: every face showed a smeared scrap of it.)"""
+    im = Image.open(os.path.join(TEX, "cave_wall_diff.jpg")).convert("RGB")
+    gray = im.convert("L").convert("RGB")
+    im = Image.blend(im, gray, 0.78)
+    im = ImageEnhance.Contrast(im).enhance(0.8)
+    r, g, b = ImageEnhance.Brightness(im).enhance(1.5).split()
+    Image.merge("RGB", [ch.point(lambda v, q=q: int(min(255, v * q))) for ch, q in zip((r, g, b), (1.0, 0.975, 0.91))]).save(
+        os.path.join(TEX, "quarry_wall_diff.jpg"), quality=90)
 
 
 def _floor_at(st, x, y):
@@ -4347,6 +4839,21 @@ def c_missionfacade():
     for k in range(8):                                                            # fallen chunks at its foot
         m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
+    for w_, d_, h_ in ((6.4, 2.8, 0.36), (4.8, 1.6, 0.54)):                        # two broad worn stone steps at the door,
+        m.box("t_stone", (0, -T / 2 - d_ / 2, h_ / 2), (w_, d_, h_))              # standing clear of the grass
+    for xc_, zc_ in ((-3.9, 1.3), (3.2, 2.6), (-2.6, 4.9), (4.3, 5.2)):           # bare adobe brick where the lime wash fell
+        for r_ in range(5):
+            for c_ in range(5 - abs(r_ - 2)):
+                m.box("t_adobe", (xc_ + (c_ - (4 - abs(r_ - 2)) / 2) * 0.44 + 0.11 * (r_ % 2), -T / 2 - 0.006, zc_ + r_ * 0.2),
+                      (0.4, 0.03, 0.16))
+    for s_ in (-1, 1):                                                            # the nave's side walls run back from it,
+        for k in range(5):                                                        # melting lower as they go
+            h_ = 5.6 - 0.95 * k + 0.3 * math.sin(k * 2.1 + s_)
+            m.box("t_plaster_ochre", (s_ * (W / 2 - 0.5), T / 2 + 0.8 + 1.6 * k, h_ / 2), (0.95, 1.62, h_))
+    m.box("t_timber", (-7.6, -5.0, 2.1), (0.2, 0.2, 4.2))                         # the mission cross on its stone base
+    m.box("t_timber", (-7.6, -5.0, 3.2), (1.7, 0.18, 0.18))
+    for k in range(3):
+        m.box("t_stone", (-7.6, -5.0, 0.12 + 0.22 * k), (1.8 - 0.45 * k, 1.8 - 0.45 * k, 0.24))
     return m.finish()
 
 
@@ -4359,7 +4866,7 @@ def c_bluffledge():
     from mathutils import noise
     rng = _r.Random(1016)
     m = Mesh("BluffLedge")
-    L, nx, nz, LAY = 13.0, 97, 44, 1.6
+    L, nx, nz, LAY = 13.0, 65, 31, 1.6   # (lighter since the band of ledges became unbroken: about 7,700 triangles)
     joints = [rng.uniform(-12.0, 12.0) for _ in range(9)]
     def ztop(x):
         return 9.0 + 0.9 * noise.noise(Vector((x * 0.21, 3.1, 0.7))) - 1.2 * (x / L) ** 2
@@ -4373,9 +4880,9 @@ def c_bluffledge():
         i = max(0, min(len(bed) - 2, sum(1 for b_ in bed if b_ <= zz) - 1))
         f = (zz - bed[i]) / (bed[i + 1] - bed[i])
         d = 3.3 - sum(back[:i + 1])                                               # each layer set back a little
-        d -= cut[i] * math.exp(-(f * (bed[i + 1] - bed[i]) / 0.16) ** 2) + 0.12 * math.exp(-((1 - f) * (bed[i + 1] - bed[i]) / 0.1) ** 2)
+        d -= cut[i] * math.exp(-(f * (bed[i + 1] - bed[i]) / 0.24) ** 2) + 0.12 * math.exp(-((1 - f) * (bed[i + 1] - bed[i]) / 0.1) ** 2)
         for jx in joints:                                                         # vertical joints
-            d -= 0.3 * math.exp(-((x - jx) / 0.18) ** 2) * max(0.0, math.sin(z * 0.45 + jx * 2.1))
+            d -= 0.3 * math.exp(-((x - jx) / 0.3) ** 2) * max(0.0, math.sin(z * 0.45 + jx * 2.1))
         d += 0.16 * noise.noise(Vector((x * 0.9, z * 0.6, side * 5.0))) + 0.05 * noise.noise(Vector((x * 3.1, z * 3.3, side * 2.0)))
         u = min(1.0, abs(x) / L)
         v = min(1.0, z / ztop(x))
@@ -4543,6 +5050,73 @@ def c_chuckwagon():
     return m.finish()
 
 
+def c_cattails():
+    """A clump of cattails for a pond's edge: tall flat leaves and stems with brown seed heads."""
+    import random as _r
+    rng = _r.Random(1117)
+    m = Mesh("Cattails")
+    for k in range(14):                                                           # leaves: thin crossed blades
+        a_, r_ = rng.uniform(0, 6.283), rng.uniform(0.0, 0.5)
+        x, y, h_ = r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.0, 1.9)
+        lean = rng.uniform(-0.22, 0.22)
+        m.box("t_dunegrass", (x + lean * h_ / 2, y, h_ / 2), (0.075, 0.008, h_), rot=(0, lean, a_))
+    for k in range(7):                                                            # stems with seed heads
+        a_, r_ = rng.uniform(0, 6.283), rng.uniform(0.0, 0.4)
+        x, y, h_ = r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.5, 2.2)
+        m.cyl("t_dunegrass", (x, y, 0), 0.012, h_, sides=4)
+        m.cyl("t_leather", (x, y, h_ - 0.45), 0.045, 0.3, sides=6)
+    return m.finish()
+
+
+def c_campkit():
+    """A cow camp's gear round the fire (the fire itself is its own prop, at the middle): three bedrolls, a saddle
+    for a pillow, a log to sit on, an iron tripod with a coffee pot over the fire, a dutch oven and tin plates."""
+    m = Mesh("CampKit")
+    ry_ = Matrix.Rotation(math.radians(90), 4, 'Y')
+    for k, (a_, col_) in enumerate(((0.4, "t_canvas"), (2.3, "t_red"), (4.4, "t_canvas"))):   # bedrolls laid out round the fire
+        x, y = 2.6 * math.cos(a_), 2.6 * math.sin(a_)
+        m.box("t_wood_old" if col_ == "t_red" else "t_leather", (x, y, 0.03), (1.9, 0.75, 0.05), rot=(0, 0, a_ + 1.57))   # ground sheet
+        m.box(col_, (x, y, 0.09), (1.5, 0.66, 0.08), rot=(0, 0, a_ + 1.57))       # blanket
+        ex, ey = x - 0.85 * math.sin(a_), y + 0.85 * math.cos(a_)
+        m.cyl(col_, (ex - 0.33 * math.cos(a_), ey - 0.33 * math.sin(a_), 0.16), 0.14, 0.66, sides=10,
+              rot=Matrix.Rotation(a_, 4, 'Z') @ ry_)                              # the rolled end, as a pillow
+    for s_ in range(3):                                                           # an iron tripod over the fire
+        a_ = 2.094 * s_ + 0.5
+        m.beam("t_iron", (0.75 * math.cos(a_), 0.75 * math.sin(a_), 0), (0, 0, 1.55), 0.03)
+    m.beam("t_iron", (0, 0, 1.5), (0, 0, 0.85), 0.012)                            # the pot chain
+    m.cyl("t_iron", (0, 0, 0.6), 0.13, 0.26, sides=10, r1=0.1)                    # the coffee pot
+    m.beam("t_iron", (0.1, 0, 0.78), (0.24, 0, 0.86), 0.025)                      # its spout
+    m.cyl("t_iron", (1.05, -0.6, 0.0), 0.2, 0.2, sides=12)                        # a dutch oven by the coals
+    m.cyl("t_iron", (1.05, -0.6, 0.2), 0.22, 0.03, sides=12)
+    m.cyl("t_wood_old", (-2.9, -1.5, 0.2), 0.2, 2.0, sides=10, rot=Matrix.Rotation(1.35, 4, 'Z') @ ry_)   # a log to sit on
+    for k in range(3):                                                            # tin plates and cups on a crate
+        m.cyl("t_corr", (1.55 + 0.26 * k, -2.0, 0.42), 0.11, 0.012, sides=10)
+    m.box("t_wood_old", (1.8, -2.0, 0.21), (0.9, 0.5, 0.42))
+    m.cyl("t_corr", (2.17, -1.85, 0.42), 0.04, 0.09, sides=8)
+    return m.finish()
+
+
+def c_saltlick():
+    """A salt block for the herds on a low post, licked hollow on top, with a second on the ground."""
+    m = Mesh("SaltLick")
+    m.box("t_timber", (0, 0, 0.3), (0.16, 0.16, 0.6))
+    m.box("t_wood_old", (0, 0, 0.62), (0.36, 0.36, 0.04))
+    m.box("t_plaster", (0, 0, 0.75), (0.26, 0.26, 0.22), rot=(0, 0, 0.3))
+    m.box("t_plaster", (0.5, 0.25, 0.08), (0.26, 0.22, 0.16), rot=(0.1, 0, 1.0))
+    return m.finish()
+
+
+def c_gravecross():
+    """A weathered wooden grave cross for the old mission churchyard, leaning, with a few stones heaped at its foot."""
+    m = Mesh("WoodCross")
+    m.box("t_wood_old", (0.04, 0, 0.6), (0.1, 0.07, 1.25), rot=(0, 0.07, 0))
+    m.box("t_wood_old", (0.07, 0, 0.9), (0.62, 0.06, 0.09), rot=(0, 0.07, 0))
+    for k, (x, y, s_) in enumerate(((0.16, 0.1, 0.2), (-0.15, 0.05, 0.17), (0.0, -0.16, 0.19), (0.2, -0.12, 0.13))):
+        m.box("t_stone", (x, y, s_ * 0.3), (s_ * 1.3, s_, s_ * 0.7), rot=(0.2 * k, 0.1, 0.9 * k))
+    _prism(m, "t_plaster_ochre", (0.0, -1.2, 0.0), 0.8, 1.8, 0.2, along="y")              # the low mound
+    return m.finish()
+
+
 def c_saddleshed():
     """A cow camp's open lean-to for tack, 4 m wide, open toward -y: four posts, a plank roof sloping to the back,
     a board back wall, and a pole rack with two western saddles, a saddle blanket and a coiled rope, a bucket below."""
@@ -4633,7 +5207,8 @@ def c_adobewall():
 
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
                    ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge), ("WindPump", c_windpump),
-                   ("ChuckWagon", c_chuckwagon), ("SaddleShed", c_saddleshed)]   # the west (B1010-B1019)
+                   ("ChuckWagon", c_chuckwagon), ("SaddleShed", c_saddleshed),
+                   ("Cattails", c_cattails), ("CampKit", c_campkit), ("SaltLick", c_saltlick), ("WoodCross", c_gravecross)]   # the west (B1010-B1019)
 
 
 
@@ -5901,6 +6476,39 @@ def lodging_stall():
         corrugated(m, "t_roof_rust", x0, x1, L, 0.0035 * k,
                    Matrix.Translation(Vector((0, -0.04, (HF + HB) / 2 + 0.15))) @ Matrix.Rotation(-pitch, 4, 'X'), lift)
     m.box("t_stallframe", (0, -hd - 0.43, h_at(-hd - 0.43) + 0.05), (W + 0.7, 0.04, 0.16))       # fascia board
+    # where it meets the ground: a fieldstone under each post and a low bank of trodden dirt against the walls,
+    # ragged in plan and falling away outward, so the walls do not end in a ruled line on the grass. Both go
+    # 0.35 m into the ground, so on a slope (up to 0.5 m across the stall) no gap opens under them.
+    for x, y in ((-hw, -hd), (hw, -hd), (-hw, hd), (hw, hd), (-0.68, -hd), (0.68, -hd)):
+        m.box("t_stone", (x + rnd.uniform(-0.02, 0.02), y + rnd.uniform(-0.02, 0.02), -0.13), (rnd.uniform(0.34, 0.42), rnd.uniform(0.34, 0.42), 0.44), rot=(0, 0, rnd.uniform(-0.3, 0.3)))
+    def bank(p0, p1, nrm, wide=(0.3, 0.55), high=(0.05, 0.11), step=0.45):
+        (ax, ay), (bx, by) = p0, p1
+        n = max(1, int(round(math.hypot(bx - ax, by - ay) / step)))
+        pts = []
+        for i in range(n + 1):
+            t = i / n
+            pts.append((ax + (bx - ax) * t, ay + (by - ay) * t, rnd.uniform(*wide), rnd.uniform(*high)))
+        bm, faces = m.bm, []
+        ring = []
+        for x, y, w, h in pts:                                                                # wall foot, crest, toe
+            ring.append((bm.verts.new((x - nrm[0] * 0.06, y - nrm[1] * 0.06, h)),
+                         bm.verts.new((x + nrm[0] * w * 0.35, y + nrm[1] * w * 0.35, h * 0.8)),
+                         bm.verts.new((x + nrm[0] * w, y + nrm[1] * w, -0.35))))
+        for i in range(n):
+            a, b = ring[i], ring[i + 1]
+            for j in range(2):
+                faces.append(bm.faces.new((a[j], a[j + 1], b[j + 1], b[j])))
+        for a, flip in ((ring[0], False), (ring[-1], True)):                                   # close the two ends
+            low = bm.verts.new((a[0].co.x, a[0].co.y, -0.35))
+            q = (a[0], low, a[2], a[1])
+            faces.append(bm.faces.new(q[::-1] if flip else q))
+        m._tag(faces, "t_yard")
+    bank((-hw - 0.1, hd), (hw + 0.1, hd), (0, 1))
+    bank((-hw, -hd - 0.1), (-hw, hd + 0.1), (-1, 0))
+    bank((hw, -hd - 0.1), (hw, hd + 0.1), (1, 0))
+    bank((-hw - 0.1, -hd), (-0.7, -hd), (0, -1))
+    bank((0.7, -hd), (hw + 0.1, -hd), (0, -1))
+    bank((-0.7, -hd), (0.7, -hd), (0, -1), wide=(0.9, 1.3), high=(0.03, 0.05), step=0.35)      # trodden bare in front of the gate
     # straw bedding: a low, uneven layer, a little thicker by the walls
     m.box("t_hay", (0, 0, 0.03), (W - 0.2, D - 0.2, 0.06))
     for k in range(10):
@@ -6538,6 +7146,7 @@ def shop_parts(ob):
 
 
 def export_caves():
+    quarry_wall_texture()
     clear()
     export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf"), open_back=True), "CaveMouthOpen")
     for k in range(1, 9):                                 # 7 is the Gem Mine (cave_layout.MINE, B1454), 8 the Old Quarry's gallery (B1679)
@@ -6577,6 +7186,10 @@ def main():
         for name, fn in LODGING_MODELS:
             clear()
             export([fn()], name, smooth=False)
+        return
+    if TOWER_ONLY:
+        clear()
+        export(clock_tower(), "ClockTower")
         return
     if LOOKOUT_ONLY:                        # no textures or props needed
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -6747,6 +7360,13 @@ def main():
         ob, cols = house("Shop_" + first, shop_goods.shop_width(43 + k, theme), shop_goods.shop_depth(43 + k, theme, first), e, wall, roof, True, sh, seed=90 + k, theme=theme, layout=43 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    # Wild Oaks, two more on Main Street (B1920, B1921): Ethan's farrier shop beside Mark's, Elise's bakery beside Ray's.
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Ethan", "farrier", 6.0, "t_siding_red", "t_roof_brown", "t_white"),
+                                                           ("Elise", "bakery", 6.1, "t_siding_blue", "t_roof_slate", "t_red")]):
+        clear()
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(47 + k, theme), shop_goods.shop_depth(47 + k, theme, first), e, wall, roof, True, sh, seed=100 + k, theme=theme, layout=47 + k)
+        export(shop_parts(ob), "Shop_" + first)
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # keep the entries of models this run did not build (the sea city's, from --mer-only), so a shop rebuild never
     # drops them
     cpath = os.path.join(DATA, "colliders.json")
@@ -6777,7 +7397,8 @@ def main():
                 ("FarmSign", lambda: flat_sign("FarmSign", 2.3, 0.56, True))]
     for name, fn in builders:
         clear()
-        export([fn()], name)
+        ob = fn()
+        export(ob if isinstance(ob, list) else [ob], name)
     clear()
     export(windmill(), "Windmill")
     clear()

@@ -23,7 +23,7 @@ namespace Economy
             switch (owner)
             {
                 case "Leo": case "Cal": open = 7f; close = 22f; break;
-                case "Bea": open = 6f; close = 18f; break;
+                case "Bea": case "Elise": open = 6f; close = 18f; break;
                 case "Gus": open = 7f; close = 21f; break;
                 default:
                     open = 8f; close = 20f;
@@ -51,7 +51,7 @@ namespace Economy
         // Everyone who keeps a shop (World/Data/props.json "shops", Dec 24, 2026): their PersonInfo.displayName.
         static readonly System.Collections.Generic.HashSet<string> Owners = new System.Collections.Generic.HashSet<string>
         {
-            "Ada", "Amos", "Bea", "Ben", "Cal", "Clem", "Diego", "Dot", "Earl", "Finn", "Frank", "Gary", "Greta", "Gus", "Gwen", "Hank", "Hazel", "Ida", "Jade", "Juan", "Leo", "Lou", "Marge", "Mark", "Mary", "Milo", "Nell", "Nora", "Otis", "Owen", "Pearl", "Ray", "Rhea", "Rosa", "Ruth", "Tess", "Vera", "Walt", "Wes", "Hal", "Opal", "Faye", "Lottie"
+            "Ada", "Amos", "Bea", "Ben", "Cal", "Clem", "Diego", "Dot", "Earl", "Elise", "Ethan", "Finn", "Frank", "Gary", "Greta", "Gus", "Gwen", "Hank", "Hazel", "Ida", "Jade", "Juan", "Leo", "Lou", "Marge", "Mark", "Mary", "Milo", "Nell", "Nora", "Otis", "Owen", "Pearl", "Ray", "Rhea", "Rosa", "Ruth", "Tess", "Vera", "Walt", "Wes", "Hal", "Opal", "Faye", "Lottie"
         };
 
         /// <summary>True for a shopkeeper's name (PersonInfo.displayName, such as "Gary"): they keep For()'s hours.</summary>

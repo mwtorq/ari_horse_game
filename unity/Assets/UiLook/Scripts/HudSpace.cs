@@ -543,7 +543,9 @@ namespace HorseChapter.UiLook
         /// <summary>Where the notice whose words begin like this was placed in the pass just drawn, or null (the CI's check).</summary>
         public static Rect? NoticeAt(string begins)
         {
-            foreach (var w in drawing.written) if (w.notice && w.text.StartsWith(begins, System.StringComparison.Ordinal)) return w.words;
+            // Drawn words carry the curly apostrophe (B1925); a check may ask with either one.
+            begins = begins.Replace('\'', '\u2019');
+            foreach (var w in drawing.written) if (w.notice && w.text.Replace('\'', '\u2019').StartsWith(begins, System.StringComparison.Ordinal)) return w.words;
             return null;
         }
 

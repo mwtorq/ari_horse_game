@@ -267,7 +267,9 @@ namespace Ranch
             float tight = Mathf.Max(RanchHouse.CameraInside ? 1f : 0f,
                                     CameraView.ViewComfort.Closeness(transform.position + Vector3.up * eyeHeight, transform));
             float wantRadius = Mathf.Lerp(0.3f, 0.2f, tight);
-            if (Mathf.Abs(body.radius - wantRadius) > 0.01f) body.radius = wantRadius;
+            // The body widens again only where there is room for it: widened while it leaned on a wall, a window or a chest, it
+            // stood partly inside them, and a body that starts inside something is not stopped by it (B1937).
+            if (Mathf.Abs(body.radius - wantRadius) > 0.01f && (wantRadius < body.radius || RoomFor(wantRadius))) body.radius = wantRadius;
             turnRate = turn * Mathf.Abs(turn) * Mathf.Lerp(turnDegreesPerSecond, 90f, tight);
             yaw += turnRate * dt;
             if (push > 0.05f) FaceTheView(dt);
@@ -275,6 +277,7 @@ namespace Ranch
             float speed = push < 0.6f ? walkSpeed * (push / 0.6f) : Mathf.Lerp(walkSpeed, runSpeed, (push - 0.6f) / 0.4f);
             speed = Mathf.Lerp(speed, Mathf.Min(speed, 2.4f), tight);
             if (move.y < 0f) speed *= 0.6f;                                  // backing up is slower
+            speed *= RanchBush.Drag(transform.position);                     // pushing through a bush (B1926)
             if (Time.time < RanchWallet.BoostUntil) speed *= 1.2f;           // trail snack
             // Water: wading slows you; past swimming depth you float at the surface and swim.
             float sea = RanchWater.SurfaceDepth(transform.position);
@@ -518,7 +521,7 @@ namespace Ranch
                     if (st == null || st.kind == RanchStation.Kind.Trough) continue;
                     Vector3 d = st.transform.position - transform.position;
                     d.y = 0f;
-                    if (d.magnitude < st.reach) nearStation = st;
+                    if (d.magnitude < st.reach && RanchSight.Clear(transform.position, new Vector3(st.transform.position.x, transform.position.y, st.transform.position.z), 0.6f)) nearStation = st;
                 }
             }
             if (roster != RanchHorse.Roster) { roster = RanchHorse.Roster; horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None); }
@@ -541,7 +544,8 @@ namespace Ranch
                 if (d >= 3.2f) continue;
                 float facing = d > 0.01f ? Vector3.Dot(to / d, look) : 1f;
                 float score = d + (1f - facing) * 0.8f;
-                if (score < best) { best = score; nearHorse = h; }
+                // Over a stall front, but not through a wall (B1907).
+                if (score < best && RanchSight.Clear(transform.position, new Vector3(h.transform.position.x, transform.position.y, h.transform.position.z), 0.5f, 1.95f)) { best = score; nearHorse = h; }
             }
             // And while you are with an untamed wild horse, your own horses keep a few strides back.
             if (wildNear) RanchHorse.StandOffUntil = Time.time + 1f;
@@ -793,10 +797,21 @@ namespace Ranch
             ApplyLook();
         }
 
+        /// <summary>The stick's sideways part as rein, from none to full. It starts softly past the middle, so a small correction turns the
+        /// horse a little and it can be set straight (it jumped to 15% before), and a push up or down for a gait with the thumb a little
+        /// off line does not turn it at all (B1916). The full rein is as strong as ever.</summary>
+        static float Rein(Vector2 stick)
+        {
+            float x = Mathf.Abs(stick.x), dead = Mathf.Max(0.15f, Mathf.Abs(stick.y) * 0.35f);
+            if (x <= dead) return 0f;
+            float t = Mathf.Clamp01((x - dead) / (0.95f - dead));
+            return Mathf.Sign(stick.x) * t * Mathf.Lerp(t, 1f, 0.45f);
+        }
+
         void UpdateRiding(Vector2 move, Vector2 look, float dt)
         {
             // Stick left and right steers. A push up or down steps one gait, then needs a release.
-            mount.Steer(Mathf.Abs(move.x) > 0.15f ? move.x : 0f);
+            mount.Steer(Rein(move));
             // A horse asked to go, at the water's edge, and held by the bank: set it on top of the bank (B325).
             Vector3 mountNow = mount.transform.position;
             Vector3 went = mountNow - mountWas;
@@ -885,6 +900,16 @@ namespace Ranch
             return false;
         }
 
+        /// <summary>True when a body this thick fits where you stand, from the knees up: nothing but the ground and yourself in it.</summary>
+        bool RoomFor(float radius)
+        {
+            Vector3 feet = transform.position;
+            int n = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * (radius + 0.4f), feet + Vector3.up * (StandHeight - radius), radius + 0.02f, perchNear, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (!perchNear[i].transform.IsChildOf(transform) && !(perchNear[i] is TerrainCollider)) return false;
+            return true;
+        }
+
         void KeepOffPerches()
         {
             if (Time.time < perchAt || body == null || !body.enabled || !body.isGrounded) return;
@@ -911,6 +936,8 @@ namespace Ranch
                     if (!Physics.Raycast(at + Vector3.up * 0.6f, Vector3.down, out RaycastHit g, 3f, ~0, QueryTriggerInteraction.Ignore) || g.point.y > top - 0.15f) continue;
                     Vector3 stand = g.point + Vector3.up * 0.05f;
                     if (Physics.CheckCapsule(stand + Vector3.up * (body.radius + 0.05f), stand + Vector3.up * (body.height - body.radius), body.radius * 0.9f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    // Never down on the far side of a wall or a window (B1937).
+                    if (Physics.Linecast(transform.position + Vector3.up * 1.1f, stand + Vector3.up * 1.1f, ~0, QueryTriggerInteraction.Ignore)) continue;
                     body.enabled = false;
                     transform.position = stand;
                     body.enabled = true;

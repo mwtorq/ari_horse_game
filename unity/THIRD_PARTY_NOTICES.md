@@ -210,6 +210,9 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [young trees creaking in the wind](https://freesound.org/s/624737/) | Garuda1982 | `Ambient/DarkForest/spot_night_02`-`03`, `spot_day_08` (two 4 s creaks) |
 | [Shine Chime](https://freesound.org/s/879797/) | Qvantor | `Opening/Magic/shimmer` |
 | [Horse_Whinny.wav](https://freesound.org/s/149024/) | foxen10 | `Horse/Voice/whinny` |
+| [pouring water into the bucket.wav](https://freesound.org/s/275370/) | rsn267 | `Action/Water/pour_01` (2.6 s) |
+| [Water Pouring Out of Bucket](https://freesound.org/s/508178/) | Breviceps | `Action/Water/pour_02` (2.4 s); the gush of water in `Action/Pump/stroke` |
+| [Water_Drink.wav](https://freesound.org/s/56270/) | Q.K. | `Horse/Eat/drink` (slowed to 0.8x and looped) |
 | [Horse Clip Clopping Downhill (stereo)](https://freesound.org/s/182504/) | swiftoid | `Hoof/Stone/walk` |
 | [clatter of hooves.wav](https://freesound.org/s/204961/) | skitchscharff | `Hoof/Stone/gallop` |
 | [Footsteps Dirt 01](https://freesound.org/s/264469/) | aglinder | `Foot/Dirt/walk` |
@@ -265,6 +268,20 @@ Changes: scaled to life size, turned and re-exported by `Tools/blender/build_cat
 ## Town notice board (B235)
 
 `Assets/Ranch/Art/Textures/notice_poster_diff.png`, `notice_hay_diff.png` and `notice_lost_diff.png` are made by `Tools/notices/make_poster.py` and `make_old_notices.py` (original art, procedural paper). The lettering, and the live lines on the poster, use the game font Signika (SIL OFL, see "Game font" below).
+
+## City jobs: hand tools (B1810)
+
+The nine tools and loads of the city jobs in `Assets/Jobs/Resources/JobTools/` (pitchfork, body brush, farrier's hammer, rasp, bandage roll, bucket, hay flake, lunch bag, crate) are original work built by `Tools/world/build_job_tools.py`.
+Their 512 px textures in `Assets/Jobs/Resources/JobTools/Tex/` are made by `Tools/world/job_tool_textures.py`: `bristle.jpg`, `paper.jpg` and `twine.jpg` are drawn by the script, and the rest are recolored from these Poly Haven textures (CC0, no attribution required; downloads not in this repository):
+
+| Asset | Used for | Source |
+|-------|----------|--------|
+| ash_veneer (texture) | `wood_handle.jpg`, the handles of the pitchfork, hammer, rasp, brush and bucket | [polyhaven.com/a/ash_veneer](https://polyhaven.com/a/ash_veneer) |
+| rough_wood (texture) | `wood_crate.jpg` and `wood_dark.jpg`, the crate's boards and posts | [polyhaven.com/a/rough_wood](https://polyhaven.com/a/rough_wood) |
+| brown_leather (texture) | `leather.jpg`, the brush's hand strap | [polyhaven.com/a/brown_leather](https://polyhaven.com/a/brown_leather) |
+| rough_linen (texture) | `cloth.jpg`, the bandage (its dye taken out) | [polyhaven.com/a/rough_linen](https://polyhaven.com/a/rough_linen) |
+| thatch_roof_angled (texture) | `hay.jpg`, the hay flake's strands (turned hay gold) | [polyhaven.com/a/thatch_roof_angled](https://polyhaven.com/a/thatch_roof_angled) |
+| rusty_metal_02 (texture) | the wear and rust pattern in `steel.jpg` and `galv.jpg` | [polyhaven.com/a/rusty_metal_02](https://polyhaven.com/a/rusty_metal_02) |
 
 ## Economy: farm stand and things to gather (B80, B82)
 
@@ -376,3 +393,9 @@ The pictures of the TV Tower and the Sports Center (`Assets/World/Art/Textures/T
 
 `com.unity.services.authentication`, `com.unity.services.cloudsave` and `com.unity.services.core`, copyright Unity Technologies, are used under the Unity Terms of Service (https://unity.com/legal). They are fetched by Unity's package manager at build time and are not in this repository.
 They bring `com.unity.nuget.newtonsoft-json` (Json.NET by James Newton-King, MIT License).
+
+## Kenney "RPG Audio" — CC0 1.0 (public domain)
+
+By Kenney Vleugels ([kenney.nl](https://www.kenney.nl/assets/rpg-audio); copy at [OpenGameArt](https://opengameart.org/content/50-rpg-sound-effects)).
+No attribution is required; recorded here for provenance.
+Cut by `unity/Tools/sound/make_action_sounds.py` into `Action/Gate/open`, `close` and `latch`, `Action/Door/open` and `close`, `Action/Bucket/set`, `Tack/Saddle/creak`, `mount` and `dismount`, `Tack/Bit/jingle`, and the handle creak in `Action/Pump/stroke`.

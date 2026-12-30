@@ -35,5 +35,8 @@ namespace World
 
         /// <summary>The shut door itself, solid (B1770): it steps aside only for someone still inside, and the sign never does.</summary>
         public GameObject door;
+
+        /// <summary>The doors of opening hours, two leaves that swing (B1910): there whenever the shut one is not.</summary>
+        public GameObject swing;
     }
 }

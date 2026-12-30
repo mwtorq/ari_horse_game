@@ -159,18 +159,36 @@ def trailer(m, x, y, yaw, paint="t_white"):
         B("t_pane", 1.2, v, 2.15, 0.9, 0.04, 0.4)
         B("t_iron", -1.0, v, 1.15, 3.0, 0.03, 0.08)                     # trim stripe
         B("t_red", -1.0, v, 1.3, 3.0, 0.03, 0.06)
+        # B1383: round tires with steel rims and hubs (they were eight-sided gray drums), an arched tandem fender
+        # over each pair, and bright trim down the body corners
+        AX = Matrix.Rotation(yaw, 4, 'Z') @ RXq(90)
+        sg = 1 if v > 0 else -1
         for u in (-0.55, 0.55):
-            px, py = P(u, v * 1.02)
-            m.cyl("g_black", (px, py, 0.36), 0.36, 0.24, sides=14,
-                  rot=Matrix.Rotation(yaw, 4, 'Z') @ RXq(90) @ Matrix.Translation((0, 0, -0.12)))
-        B("t_iron", 0.0, v * 1.08, 0.85, 1.9, 0.2, 0.06)                 # fender
+            px, py = P(u, v * 0.96)
+            m.cyl("g_black", (px, py, 0.37), 0.37, 0.24, sides=24, rot=AX @ Matrix.Translation((0, 0, -0.12)))
+            px, py = P(u, v * 0.96 + sg * 0.125)
+            m.cyl("t_galv", (px, py, 0.37), 0.22, 0.02, sides=18, rot=AX @ Matrix.Translation((0, 0, -0.01)))
+            px, py = P(u, v * 0.96 + sg * 0.145)
+            m.cyl("t_iron", (px, py, 0.37), 0.08, 0.04, sides=10, rot=AX @ Matrix.Translation((0, 0, -0.02)))
+        arch = [(-1.12, 0.52), (-0.98, 0.76), (-0.7, 0.86), (0.7, 0.86), (0.98, 0.76), (1.12, 0.52)]
+        for (u0, z0), (u1, z1) in zip(arch, arch[1:]):
+            ax_, ay_ = P(u0, v * 1.0 + sg * 0.1)
+            bx_, by_ = P(u1, v * 1.0 + sg * 0.1)
+            m.beam(paint, (ax_, ay_, z0), (bx_, by_, z1), 0.3, 0.05)
+        for u in (-2.28, 2.1):                                           # corner trim
+            B("t_galv", u, v * 1.012, 1.4, 0.07, 0.03, 1.8)
+        B("t_galv", 0.0, v * 1.012, 0.56, 4.6, 0.03, 0.06)               # bottom rail
     B("t_iron", 3.4, 0.0, 0.55, 1.4, 0.12, 0.1)                          # hitch tongue
     for v in (-0.4, 0.4):
         px, py = P(3.0, v)
         p2x, p2y = P(3.9, 0.0)
         m.beam("t_iron", (px, py, 0.55), (p2x, p2y, 0.55), 0.09)
     px, py = P(3.6, 0.3)
-    m.cyl("t_iron", (px, py, 0.0), 0.05, 0.6, sides=6)                   # jack stand
+    m.cyl("t_iron", (px, py, 0.02), 0.05, 0.75, sides=10)                # jack stand with a foot and a crank
+    m.cyl("t_iron", (px, py, 0.0), 0.12, 0.03, sides=12)
+    B("t_iron", 3.6, 0.38, 0.74, 0.03, 0.16, 0.03)
+    px, py = P(4.05, 0.0)
+    m.cyl("t_galv", (px, py, 0.5), 0.07, 0.12, sides=12)                 # coupler
     B("t_wood_old", -2.32, 0.0, 1.1, 0.06, 1.8, 1.3)                    # ramp, up
     B("g_black", -2.36, 0.0, 2.45, 0.05, 1.7, 0.5)                       # top doors
 
@@ -551,21 +569,33 @@ def paddocks(m):
             else:
                 board_fence(m, (xx, ya), (xx, yb), mat="t_wood", post="t_wood_old")
         tx = xa + 2.0 if alley_side == xb else xb - 2.0                 # trough and a round hay feeder
-        # B1359: a galvanized round-end stock tank with a rolled rim, water inside, a float box and the hose in
+        # B1359, B1382: a galvanized round-end stock tank: hollow, with rolled ribs round the body and a rolled
+        # rim (so it reads as pressed steel, not a gray box), water inside, a small float valve and a green hose
+        # that drops down the end and snakes off along the ground
         ty = ya + 3.0
-        for e in (-1, 1):                                                              # hollow: two side walls,
-            m.box("t_galv", (tx + e * 0.44, ty, 0.32), (0.03, 1.5, 0.64))               # open-topped round ends
-            m.cyl("t_galv", (tx, ty + e * 0.75, 0.0), 0.45, 0.64, sides=16, cap=False)
-            m.cyl("t_galv", (tx, ty + e * 0.75, 0.0), 0.45, 0.04, sides=16)
-            m.cyl("t_galv", (tx, ty + e * 0.75, 0.62), 0.47, 0.04, sides=16, cap=False)
-        m.box("t_galv", (tx, ty, 0.02), (0.9, 1.5, 0.04))
-        m.box("t_galv", (tx - 0.46, ty, 0.64), (0.04, 1.5, 0.05))
-        m.box("t_galv", (tx + 0.46, ty, 0.64), (0.04, 1.5, 0.05))
-        m.box("t_stockwater", (tx, ty, 0.58), (0.84, 1.48, 0.02))
+        TR, TH, TL = 0.45, 0.62, 1.5                                   # end radius, height, straight length
         for e in (-1, 1):
-            m.cyl("t_stockwater", (tx, ty + e * 0.75, 0.57), 0.42, 0.02, sides=16)
-        m.box("t_galv", (tx, ty + 1.05, 0.7), (0.3, 0.25, 0.2))                       # float box
-        m.beam("g_black", (tx, ty + 1.15, 0.75), (tx + (0.6 if tx < (xa + xb) / 2 else -0.6), ty + 1.4, 0.02), 0.03)
+            m.box("t_galv", (tx + e * (TR - 0.01), ty, TH / 2), (0.03, TL, TH))
+            m.cyl("t_galv", (tx, ty + e * TL / 2, 0.0), TR, TH, sides=24, cap=False)
+            m.cyl("t_galv", (tx, ty + e * TL / 2, 0.0), TR, 0.04, sides=24)
+        m.box("t_galv", (tx, ty, 0.02), (2 * TR, TL, 0.04))
+        for rz, rr, rh in ((0.14, 0.022, 0.035), (0.31, 0.022, 0.035), (0.48, 0.022, 0.035), (TH - 0.02, 0.035, 0.05)):
+            for e in (-1, 1):                                          # ribs and the rim: bands that stand proud
+                m.box("t_galv", (tx + e * (TR + rr / 2), ty, rz), (rr + 0.02, TL, rh))
+                m.cyl("t_galv", (tx, ty + e * TL / 2, rz - rh / 2), TR + rr, rh, sides=24, cap=False)
+        m.box("t_stockwater", (tx, ty, TH - 0.09), (2 * TR - 0.06, TL, 0.02))
+        for e in (-1, 1):
+            m.cyl("t_stockwater", (tx, ty + e * TL / 2, TH - 0.10), TR - 0.03, 0.02, sides=24)
+        ey = ty + TL / 2 + TR                                           # the float valve end
+        m.box("t_galv", (tx, ey - 0.1, TH + 0.03), (0.16, 0.2, 0.1))
+        m.cyl("t_rust", (tx, ey - 0.3, TH - 0.1), 0.07, 0.08, sides=10)  # the float ball on the water
+        m.beam("t_iron", (tx, ey - 0.2, TH + 0.02), (tx, ey - 0.3, TH - 0.04), 0.015)
+        hs = 1.0 if tx < (xa + xb) / 2 else -1.0                         # hose: down the end, then along the ground
+        hp = [(tx, ey - 0.02, TH + 0.03), (tx, ey + 0.06, TH - 0.05), (tx, ey + 0.07, 0.06), (tx + hs * 0.15, ey + 0.22, 0.02),
+              (tx + hs * 0.6, ey + 0.35, 0.02), (tx + hs * 1.1, ey + 0.2, 0.02), (tx + hs * 1.6, ey + 0.32, 0.02),
+              (tx + hs * 2.2, ey + 0.28, 0.02)]
+        for p0, p1 in zip(hp, hp[1:]):
+            m.beam("t_green", p0, p1, 0.028)
         fx_, fy_ = (xa + xb) / 2 + (2.5 if alley_side == xb else -2.5), yb - 5.0
         m.cyl("t_hay", (fx_, fy_, 0.0), 1.0, 1.1, sides=14)
         for k in range(12):
@@ -1033,10 +1063,17 @@ def details(m):
         m.cyl("t_iron", P(0.6, 0.0, 0.2), 0.12, 0.085, sides=12, rot=whl)
         m.box("t_hay", P(0.0, 0.0, 0.62), (0.66, 0.5, 0.1), rot=(0, 0, wr))
     for k, (sx, sy) in enumerate(((-41.0, 22.0), (-41.0, 30.0), (-41.0, 50.0), (-21.0, 25.0), (-21.0, 55.0))):
-        m.box(("t_red", "t_blue", "t_green", "g_leather", "t_blue")[k], (sx, sy, 1.05), (0.12, 1.4, 0.75))   # blankets over the rails
+        # B1382: horse blankets draped over the top rail (were one thick slab): a fold over the rail, a panel
+        # hanging down each side at a slight angle, a pale binding along the hem and two belly straps
+        bm = ("t_red", "t_blue", "t_green", "g_leather", "t_blue")[k]
+        m.box(bm, (sx, sy, 1.47), (0.16, 1.4, 0.03))
+        for e in (-1, 1):
+            m.box(bm, (sx + e * 0.105, sy, 1.12), (0.025, 1.4, 0.7), rot=(0, e * 0.07, 0))
+            m.box("t_canvas", (sx + e * 0.135, sy, 0.79), (0.03, 1.4, 0.05), rot=(0, e * 0.07, 0))
+        for q in (-0.35, 0.35):
+            m.box("t_leather", (sx + 0.125, sy + q, 1.1), (0.012, 0.05, 0.6), rot=(0, 0.07, 0))
     for k, (sx, sy) in enumerate(((10.0, 36.0), (10.0, 40.0), (10.0, 52.0))):
-        m.box("g_leather", (sx, sy, 1.42), (0.55, 0.5, 0.22))               # saddles on the arena rail
-        m.box("g_leather", (sx + 0.0, sy, 1.2), (0.62, 0.06, 0.4))
+        saddle(m, sx, sy, 1.44, "g_leather")                                # B1382: real saddles on the arena rail
     # manure heap with a fork in it, behind the hay barn, and a feed bin row by the barns
     m.cyl("g_soil", (58.0, -38.5, 0.0), 2.2, 1.1, sides=12, r1=0.5)
     m.beam("t_wood", (57.5, -38.0, 0.9), (57.0, -37.3, 2.2), 0.04)
@@ -1261,8 +1298,8 @@ def horse_market(m):
     farrier_shed(m)
     details(m)
     drive_traders(m)
-    for (tx, ty, yaw, paint) in ((-52.0, -56.0, 0.0, "t_white"), (-52.0, -48.0, 0.0, "t_siding_gray"),
-                                 (-40.0, -58.0, 0.0, "t_white"), (44.0, -58.0, math.pi, "t_siding_cream"),
+    for (tx, ty, yaw, paint) in ((-52.0, -56.0, 0.0, "t_white"), (-52.0, -48.0, 0.0, "t_galv"),
+                                 (-40.0, -58.0, 0.0, "t_white"), (44.0, -58.0, math.pi, "t_green"),
                                  (44.0, -50.0, math.pi, "t_white"), (52.0, 18.0, math.pi / 2, "t_white")):
         trailer(m, tx, ty, yaw, paint)
     LAMPS["LM_HorseMarket:floor"] = 0.0

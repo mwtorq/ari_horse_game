@@ -1082,6 +1082,8 @@ namespace World.EditorTools
                     ("world-city-corner", new Vector2(3328.0f, 3235.5f), new Vector2(3347.0f, 3245.0f), 1.7f),
                     ("world-town-top", new Vector2(441f, 31f), new Vector2(440f, 30f), 140f),
                     ("world-farm-heather", new Vector2(430f, 430f), new Vector2(400f, 520f), 2.2f),
+                    ("world-farm-maxenne", new Vector2(-1683f, 562f), new Vector2(-1688f, 505f), 2.6f),   // B1919
+                    ("world-farm-alexis", new Vector2(168f, 3393f), new Vector2(212f, 3435f), 2.6f),
                     ("world-show-grounds", new Vector2(560f, 30f), new Vector2(700f, 12f), 42f),
                     ("world-show-avenue", new Vector2(584f, 34f), new Vector2(700f, 37f), 1.9f),
                     ("world-jump-ring", new Vector2(596f, -70f), new Vector2(632f, -45f), 1.9f),
@@ -1115,6 +1117,7 @@ namespace World.EditorTools
                     ("world-canal-air", new Vector2(3080f, 3190f), new Vector2(3080f, 3276f), 45f),
                     ("world-mer-city", new Vector2(-2222f, 2496f), new Vector2(-2300f, 2500f), 2.2f),
                     ("world-mer-plaza", new Vector2(-2262f, 2478f), new Vector2(-2300f, 2500f), 5f),
+                    ("world-mer-garden", new Vector2(-2339f, 2544f), new Vector2(-2356.6f, 2556.6f), 2.4f),            // reef fish over the Coral Garden (B1569)
                     ("world-mer-rocks", new Vector2(-2333f, 2468f), new Vector2(-2340f, 2461.5f), 1.6f),        // scanned boulders (B686)
                     ("world-mer-rocks-flat", new Vector2(-2313f, 2532f), new Vector2(-2320.3f, 2538.5f), 1.6f),
                     ("world-mer-room-pearl", new Vector2(-2300.0f, 2527.2f), new Vector2(-2300.0f, 2533.0f), 1.7f),
@@ -1157,6 +1160,7 @@ namespace World.EditorTools
                     ("world-city-horse-market-paddocks", new Vector2(3133.0f, 2982.0f), new Vector2(3177.0f, 2975.0f), 2.0f),
                     ("world-city-horse-market-tank", new Vector2(3143.0f, 2997.5f), new Vector2(3137.0f, 3003.0f), 1.7f),   // a paddock's galvanized stock tank, close up
                     ("world-city-horse-market-trailer", new Vector2(3055.0f, 2989.0f), new Vector2(3061.0f, 2995.0f), 1.8f),   // a parked horse trailer by the gate
+                    ("world-city-horse-market-truck", new Vector2(3062.5f, 2987.5f), new Vector2(3066.5f, 2984.0f), 1.8f),   // B1385: a parked ranch pickup
                     ("world-city-horse-market-arena", new Vector2(3131.0f, 2938.0f), new Vector2(3157.0f, 2913.0f), 2.2f),
                     ("world-city-skyline", new Vector2(2750.0f, 2650.0f), new Vector2(3450.0f, 3350.0f), 25.0f),
                     ("world-city-theater", new Vector2(3590.0f, 3338.0f), new Vector2(3598.0f, 3276.0f), 2.0f),
@@ -1381,6 +1385,7 @@ namespace World.EditorTools
                     ("world-west-mission", new Vector2(-2396.3f, -2198.2f), new Vector2(-2397.3f, -2171.7f), 1.8f),
                     ("world-west-line-camp", new Vector2(-3950.0f, -1845.0f), new Vector2(-4003.0f, -1882.0f), 2.2f),
                     ("world-west-line-camp-yard", new Vector2(-3972.0f, -1858.0f), new Vector2(-4004.0f, -1876.0f), 1.8f),
+("world-west-line-camp-fire", new Vector2(-3982.5f, -1866.0f), new Vector2(-3991.0f, -1871.2f), 1.6f),
                     ("world-west-spring-pond", new Vector2(-3751.0f, -1646.0f), new Vector2(-3800.0f, -1638.0f), 1.7f),
                     ("world-west-spring", new Vector2(-3735.0f, -1702.0f), new Vector2(-3780.0f, -1640.0f), 2.0f),
                     ("world-west-windpump-base", new Vector2(-3750.0f, -1691.0f), new Vector2(-3740.0f, -1683.0f), 1.8f),
@@ -2434,7 +2439,7 @@ namespace World.EditorTools
                     room.shut.SetActive(false);
                 }
                 foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta", "Diego", "Leo", "Owen", "Nora",
-                                           "Hank", "Hazel", "Dot", "Amos", "Pearl",
+                                           "Hank", "Hazel", "Dot", "Amos", "Pearl", "Ethan", "Elise",
                                            "Ben", "Gwen", "Cal", "Finn", "Vera" })   // B1099: the other city stores
                 {
                     var door = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
@@ -2482,7 +2487,7 @@ namespace World.EditorTools
                         cam.transform.rotation = Quaternion.LookRotation(qt - pt);
                         Render(cam, Path.Combine(dir, "world-shop-close-" + who.ToLowerInvariant() + "-table.png"), 1600, 900);
                     }
-                    if (who == "Gary" || who == "Bea" || who == "Frank" || who == "Gus")
+                    if (who == "Gary" || who == "Bea" || who == "Frank" || who == "Gus" || who == "Ethan" || who == "Elise")
                     {
                         // B511: the shop front from the street, to show the window displays
                         // Bea's street tree stands just right of her door as seen from the street, so her camera steps

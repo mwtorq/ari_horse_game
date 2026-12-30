@@ -17,6 +17,12 @@ namespace Ranch
         public bool anyHorse;
         [Tooltip("Also opens for a horse walking itself to or from its stall, but not for one grazing beside it (B1902).")]
         public bool stabling;
+        [Tooltip("One leaf of a shop's double door (B1910): opens for someone who walks up to the doorway or stands in it, not for one passing by.")]
+        public bool shopDoor;
+        [Tooltip("For a shop door: the way out to the street, level.")]
+        public Vector3 street;
+        [Tooltip("For a shop door: stays shut for a rider (the clock tower, B1912).")]
+        public bool onFoot;
 
         const float FoldBack = 180f, Offset = 0.09f;      // the strap hinges carry a folded leaf clear of the post
         const float HorseSees = 5f;                       // how far along its way a horse's gate opens for it
@@ -37,7 +43,14 @@ namespace Ranch
         const float PetPatience = 1.5f;                   // a pet that stays in the way is passed over in the end, or you would be shut in
 
         void OnEnable() { all.Add(this); }
-        void OnDisable() { all.Remove(this); }
+        void OnDisable()
+        {
+            all.Remove(this);
+            if (!shopDoor || leaf == null) return;               // taken away for the shut door, or out of sight: shut when it comes back
+            amount = 0f; open = false; seen = false;
+            transform.localPosition = shutAt;
+            transform.localRotation = closed;
+        }
 
         void Start()
         {
@@ -77,13 +90,14 @@ namespace Ranch
             seen = true;
             Vector3 opener = you;
             float d = Level(you - midpoint).magnitude;
-            bool coming = Coming(you, Vector3.ClampMagnitude(pace, 12f)), routed = false;
+            bool coming = Coming(you, Vector3.ClampMagnitude(pace, 12f)), routed = false, ridden = false;
             // A ridden horse opens the gate too; the camera trails well behind it.
             if (horses == null || roster != RanchHorse.Roster) { roster = RanchHorse.Roster; horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None); }
             foreach (var h in horses)
             {
                 if (h == null || !h.isActiveAndEnabled || (!h.Ridden && !anyHorse && !(stabling && h.Stabling))) continue;
                 Vector3 at = h.transform.position;
+                ridden |= h.Ridden;
                 float dh = Level(at + (h.Ridden ? h.transform.forward * 1.2f : Vector3.zero) - midpoint).magnitude;
                 if (dh > 40f) continue;
                 if ((anyHorse || stabling) && h.Stabling)
@@ -95,7 +109,9 @@ namespace Ranch
                 if (h.Stabling && !anyHorse) continue;            // on its way somewhere else, or already through
                 if (dh < d) { d = dh; if (!routed) opener = at; }
             }
-            if (d < openDistance || coming) open = true;
+            if (onFoot && ridden) open = false;
+            else if (shopDoor) open = AtDoor(opener, open ? 0.6f : 0f) || opener == you && AtDoor(you + Vector3.ClampMagnitude(pace, 6f) * 0.25f, 0f) || open && PetAtDoor();
+            else if (d < openDistance || coming) open = true;
             else if (d > closeDistance) open = false;
 
             if (amount <= 0f && open && !PickSide(opener, routed)) return;
@@ -111,6 +127,23 @@ namespace Ranch
             Pose(Eased(amount) * Swing(), out Vector3 p, out Quaternion r);
             transform.localPosition = p;
             transform.localRotation = r;
+        }
+
+        /// <summary>In the doorway or straight in front of it, on either side (B1910).</summary>
+        bool AtDoor(Vector3 at, float more)
+        {
+            if (Mathf.Abs(at.y - midpoint.y) > 3.2f) return false;                 // on a floor above it
+            Vector3 off = Level(at - midpoint);
+            float into = Mathf.Abs(Vector3.Dot(off, street)), across = Mathf.Abs(Vector3.Dot(off, Vector3.Cross(Vector3.up, street)));
+            return into < openDistance + more && across < 0.95f + into * 0.35f + more * 0.5f;
+        }
+
+        /// <summary>One of your pets is on its way through behind you.</summary>
+        bool PetAtDoor()
+        {
+            foreach (var pet in Pets.PetActor.Out)
+                if (pet != null && Level(pet.transform.position - midpoint).sqrMagnitude < 1.7f * 1.7f && Level(midpoint - playerWas).sqrMagnitude < 64f) return true;
+            return false;
         }
 
         static float Eased(float t) => t * t * (3f - 2f * t);

@@ -203,6 +203,8 @@ namespace Travelers
                 case "farm_arianna": return "at Arianna's Farm";
                 case "farm_liz": return "at Liz's Farm";
                 case "farm_willow": return "at Willow's Farm";
+                case "farm_maxenne": return "at Maxenne's Farm";
+                case "farm_alexis": return "at Alexis's Farm";
                 case "dressage": return "at the dressage arena";
                 case "jump": return "at the jump ring";
                 case "racetrack": return "at the racetrack";

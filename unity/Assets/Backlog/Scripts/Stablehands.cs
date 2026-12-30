@@ -233,7 +233,7 @@ namespace Backlog
             {
                 if (h.info == null) continue;
                 float d = (h.info.transform.position - transform.position).sqrMagnitude;
-                if (d < best) { best = d; near = h; }
+                if (d < best && Ranch.RanchSight.Person(transform.position, h.info.transform)) { best = d; near = h; }   // not through the barn wall (B1906)
             }
             if (asked != null && (!asked.hired || asked.info == null || (asked.info.transform.position - transform.position).sqrMagnitude > 64f)) asked = null;
         }

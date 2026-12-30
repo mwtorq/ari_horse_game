@@ -264,6 +264,30 @@ namespace Economy.EditorTools
             }
             if (stand.signOpen != null) stand.signOpen.SetActive(false);
             if (stand.goods != null) stand.goods.SetActive(false);
+            // What lies on the counter is what is for sale (B1930): the found things as the models they are gathered as.
+            var wares = new (string id, string model)[]
+            {
+                ("crystal", "GatherCrystals"), ("granite", "GatherGranite"), ("slate", "GatherSlate"), ("limestone", "GatherLimestone"), ("flint", "GatherFlint"),
+                ("copper", "GatherCopper"), ("stone", "GatherStones"), ("wood", "GatherFirewood"), ("herb", "GatherHerbs"), ("mushroom", "GatherMushrooms"),
+                ("shell", "GatherShells"), ("flower", "GatherFlowers"), ("seaweed", "DiveSeaweed"), ("kelp", "DiveKelp1"), ("sanddollar", "DiveSandDollar"),
+                ("seaglass", "DiveSeaGlass"), ("oldcoin", "DiveCoins"), ("redcoral", "DiveRedCoral"), ("pearl", "DivePearl"), ("blackpearl", "DiveBlackPearl"),
+                ("aquamarine", "DiveAquamarine"), ("seaopal", "DiveOpal"), ("brass", "WreckBrass"), ("china", "WreckChina"), ("silk", "WreckSilk"),
+            };
+            var wareIds = new List<string>();
+            var wareModels = new List<GameObject>();
+            var shelf = new GameObject("Wares").transform;
+            shelf.SetParent(go.transform, false);
+            foreach (var (id, model) in wares)
+            {
+                if (!File.Exists(Path.GetFullPath($"{Art}/Models/{model}.fbx"))) { Debug.LogWarning("[Economy] farm stand: no model " + model); continue; }
+                var ware = Place(model, go.transform.position, 0f, shelf, "Ware_" + id);
+                foreach (var c in ware.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+                ware.SetActive(false);
+                wareIds.Add(id);
+                wareModels.Add(ware);
+            }
+            stand.wareIds = wareIds.ToArray();
+            stand.wareModels = wareModels.ToArray();
             // Solid counter and the A-frame board; customers stand on the road side.
             var box = go.AddComponent<BoxCollider>();
             box.center = new Vector3(0f, 0.45f, 0f);
@@ -390,6 +414,7 @@ namespace Economy.EditorTools
                     room.width = spec.width;
                     room.depth = spec.depth;
                     if (room.shut != null) UnityEngine.Object.DestroyImmediate(room.shut);
+                    if (room.swing != null) UnityEngine.Object.DestroyImmediate(room.swing);
                 }
 
                 var barn = Place(model, center, yaw, root, rootName);

@@ -23,6 +23,7 @@ BRIDLE_BUST = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file
 # the budget listed here in full: at a fifth of their old one they came out as torn scraps nobody could name (B1899: a bucket was a ring of
 # splinters, a fuel can a heap of black shreds), and only the shops near you are loaded.
 SIDE_SCALE = 0.42
+SEAT = lambda *a, **k: None         # build_town_art.seat_at, set by the builder: the sit points of seats drawn here
 
 # key: (Poly Haven id, triangle budget, metal, smoothness)
 ASSETS = {
@@ -374,7 +375,7 @@ def _signs():
     center(3, "NEW", 34, 120, (36, 70, 130), "fascinate")
     center(3, "ARRIVALS", 186, 80, (36, 70, 130), "fascinate")
     field(4, (34, 72, 50), (232, 222, 190))
-    center(4, "Today's", 30, 96, (232, 222, 190), "pacifico")
+    center(4, "Today\u2019s", 30, 96, (232, 222, 190), "pacifico")
     center(4, "SPECIAL", 182, 92, (244, 204, 60), "chango")
     # an advertising calendar: a red band and a month of days
     x0, y0 = W, 2 * H
@@ -884,12 +885,12 @@ class Goods:
             self._face(rings[-1], cell, [(0.5, 1)] * sides)
         self.sub = None
 
-    def tube(self, pts, r, cell, sides=6, sub=None):
+    def tube(self, pts, r, cell, sides=6, sub=None, caps=False, closed=False):
         self.sub = sub
         pts = [Vector(p) for p in pts]
         rings = []
         for i, p in enumerate(pts):
-            t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+            t = (pts[(i + 1) % len(pts)] - pts[i - 1] if closed else pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
             n = t.cross(Vector((0, 0, 1)))
             if n.length < 1e-3:
                 n = t.cross(Vector((1, 0, 0)))
@@ -897,12 +898,15 @@ class Goods:
             b = t.cross(n)
             rings.append([self.bm.verts.new(p + (n * math.cos(2 * math.pi * k / sides) + b * math.sin(2 * math.pi * k / sides)) * r)
                           for k in range(sides)])
-        for i in range(len(pts) - 1):
+        for i in range(len(pts) - (0 if closed else 1)):
+            i2 = (i + 1) % len(pts)
             for k in range(sides):
                 k2 = (k + 1) % sides
-                self._face([rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]], cell,
+                self._face([rings[i][k], rings[i][k2], rings[i2][k2], rings[i2][k]], cell,
                            [(k / sides, i / len(pts)), ((k + 1) / sides, i / len(pts)), ((k + 1) / sides, (i + 1) / len(pts)),
                             (k / sides, (i + 1) / len(pts))], smooth=True)
+        for end in (rings[0][::-1], rings[-1]) if caps else ():
+            self._face(end, cell, [(0.5 + 0.4 * math.cos(2 * math.pi * k / sides), 0.5 + 0.4 * math.sin(2 * math.pi * k / sides)) for k in range(sides)])
         self.sub = None
 
     def slab(self, outline, depth, c, rz, cell, sub=None, lean=0.0):
@@ -998,32 +1002,50 @@ class Goods:
         self.saddle(x, y, z + 0.9, rz)
 
     def barrow(self, x, y, z, rz):
-        """A new red wheelbarrow, side on to the street: wheel toward +x, wood handles back, two iron legs (B1899)."""
+        """A new red wheelbarrow, side on to the street: wheel toward +x, wood handles back, two iron legs (B1899).
+        The tray is one closed piece of steel, outside and inside joined under a rolled lip. As two loose shells the
+        inside was turned to face out, so in the game you looked through the tray at the wall behind it (B1905)."""
         c, R = Vector((x, y, z)), Matrix.Rotation(rz, 3, 'Z')
         P = lambda a, b, h: c + R @ Vector((a, b, h))
-        def tray(grow, lift):                      # floor, then rim: longer and wider at the top, the front sloping out over the wheel
-            return ([P(a, b, 0.34 + lift) for a, b in ((-0.24, -0.17), (0.20, -0.17), (0.20, 0.17), (-0.24, 0.17))],
-                    [P(a, b, 0.62) for a, b in ((-0.36 - grow, -0.29 - grow), (0.44 + grow, -0.27 - grow), (0.44 + grow, 0.27 + grow), (-0.36 - grow, 0.29 + grow))])
-        for (lo, hi), out in ((tray(0.0, 0.0), True), (tray(-0.018, 0.014), False)):
-            F, T = [self.bm.verts.new(p) for p in lo], [self.bm.verts.new(p) for p in hi]
-            quads = [F[::-1]] + [[F[i], F[(i + 1) % 4], T[(i + 1) % 4], T[i]] for i in range(4)]
-            for q in quads:
-                self._face(q if out else q[::-1], "paint_red", [(0.1, 0.1), (0.9, 0.1), (0.9, 0.9), (0.1, 0.9)])
-        rim = tray(0.0, 0.0)[1]
-        self.tube(rim + rim[:1], 0.014, "paint_red", sides=5)
+        N = 28
+        def ring(back, front, half, h0, h1, inset=0.0):    # a rounded oblong, narrower at the nose, its height running from back to front
+            mid, ha = (back + front) / 2, (front - back) / 2 - inset
+            out = []
+            for k in range(N):
+                t = 2 * math.pi * (k + 0.5) / N
+                ca, sb = math.cos(t), math.sin(t)
+                u, v = math.copysign(abs(ca) ** 0.42, ca), math.copysign(abs(sb) ** 0.42, sb)
+                w = (half - inset) * (1 - 0.13 * (u + 1) / 2)
+                out.append(P(mid + ha * u, w * v, h0 + (h1 - h0) * (u + 1) / 2))
+            return out
+        outer = [ring(-0.20, 0.10, 0.145, 0.325, 0.345), ring(-0.255, 0.165, 0.185, 0.345, 0.37), ring(-0.40, 0.50, 0.30, 0.62, 0.66)]
+        inner = [ring(-0.40, 0.50, 0.30, 0.622, 0.662, 0.012), ring(-0.255, 0.165, 0.185, 0.357, 0.382, 0.01), ring(-0.20, 0.10, 0.145, 0.339, 0.359, 0.01)]
+        loops = [[self.bm.verts.new(p) for p in l] for l in outer + inner]
+        flat = lambda n: [(0.5 + 0.4 * math.cos(2 * math.pi * k / n), 0.5 + 0.4 * math.sin(2 * math.pi * k / n)) for k in range(n)]
+        self._face(loops[0][::-1], "paint_red", flat(N)[::-1])
+        for lo, hi in zip(loops, loops[1:]):
+            for k in range(N):
+                m = (k + 1) % N
+                self._face([lo[k], lo[m], hi[m], hi[k]], "paint_red", [(0.1, 0.1), (0.9, 0.1), (0.9, 0.9), (0.1, 0.9)], True)
+        self._face(loops[-1], "paint_red", flat(N))
+        lip = ring(-0.405, 0.505, 0.305, 0.622, 0.662)
+        self.tube(lip, 0.013, "paint_red", sides=7, closed=True)
+        wx, wr = 0.56, 0.19                        # the wheel's axle: its height, and the tire's radius
         for s_ in (-1, 1):
-            self.tube([P(0.62, s_ * 0.06, 0.2), P(0.2, s_ * 0.16, 0.315), P(-0.86, s_ * 0.27, 0.56)], 0.019, "rack_wood", sides=6)
-            self.tube([P(-0.70, s_ * 0.256, 0.523), P(-0.87, s_ * 0.271, 0.563)], 0.025, "felt_black", sides=6)
-            self.tube([P(-0.10, s_ * 0.2, 0.36), P(-0.20, s_ * 0.23, 0.014), P(-0.32, s_ * 0.23, 0.014), P(-0.36, s_ * 0.22, 0.42)], 0.012, "iron", sides=5)
-        n = 14                                     # the tire, its steel rim and four spokes
-        ring = [P(0.62 + 0.165 * math.cos(2 * math.pi * k / n), 0.0, 0.205 + 0.165 * math.sin(2 * math.pi * k / n)) for k in range(n + 1)]
-        self.tube(ring, 0.04, "felt_black", sides=7)
-        hub = P(0.62, 0.0, 0.205)
-        for k in range(4):
-            a = math.pi * k / 4
-            d = R @ Vector((math.cos(a), 0, 0)) * 0.13 + Vector((0, 0, math.sin(a) * 0.13))
-            self.tube([hub - d, hub + d], 0.009, "steel", sides=4)
-        self.tube([P(0.62, -0.07, 0.205), P(0.62, 0.07, 0.205)], 0.016, "steel", sides=6)
+            # one straight ash rail a side, from the axle, under the tray and back to the grip
+            self.tube([P(wx + 0.05, s_ * 0.085, wr), P(-0.30, s_ * 0.2, 0.345), P(-0.62, s_ * 0.245, 0.45), P(-0.80, s_ * 0.262, 0.52)], 0.021, "rack_wood", sides=8, caps=True)
+            self.tube([P(-0.70, s_ * 0.2525, 0.481), P(-0.845, s_ * 0.266, 0.5375)], 0.027, "felt_black", sides=8, caps=True)
+            # a leg of bent steel bar with a flat foot, and a stay from the axle up to the nose
+            self.tube([P(-0.02, s_ * 0.165, 0.315), P(-0.19, s_ * 0.225, 0.03), P(-0.215, s_ * 0.228, 0.013), P(-0.315, s_ * 0.228, 0.013), P(-0.34, s_ * 0.226, 0.03), P(-0.36, s_ * 0.208, 0.35)], 0.013, "iron", sides=6)
+            self.tube([P(wx, s_ * 0.085, wr + 0.015), P(0.40, s_ * 0.12, 0.555)], 0.01, "iron", sides=5)
+        self.tube([P(-0.118, -0.199, 0.15), P(-0.118, 0.199, 0.15)], 0.009, "iron", sides=5)          # the bar between the legs
+        self.tube([P(-0.28, -0.2, 0.335), P(-0.28, 0.2, 0.335)], 0.016, "rack_wood", sides=6)        # the cross rail under the tray
+        n = 24                                     # a fat black tire on a dished steel wheel
+        tire = [P(wx + (wr - 0.044) * math.cos(2 * math.pi * k / n), 0.0, wr + (wr - 0.044) * math.sin(2 * math.pi * k / n)) for k in range(n)]
+        self.tube(tire, 0.044, "felt_black", sides=9, closed=True)
+        self.tube([P(wx, -0.026, wr), P(wx, 0.026, wr)], wr - 0.075, "steel", sides=20, caps=True)
+        self.tube([P(wx, -0.045, wr), P(wx, 0.045, wr)], 0.034, "paint_red", sides=12, caps=True)
+        self.tube([P(wx, -0.1, wr), P(wx, 0.1, wr)], 0.011, "steel", sides=6, caps=True)
 
     def tool_bin(self, x, y, z):
         """A slatted wood bin of long-handled tools standing against the wall: a pitchfork, a rake, a shovel, a broom, heads up
@@ -1754,7 +1776,7 @@ SHOP_DEPTHS = [10.0, 11.2, 9.0, 10.0, 12.0, 9.4, 10.6]      # B603: and in diffe
 
 
 # back yards with fences close behind (measured by the world thread): these stay at 11 m or less
-SHALLOW_LOTS = {"Gary": 11.0, "Ray": 11.0, "Mary": 11.0, "Mark": 11.0, "Owen": 11.0}
+SHALLOW_LOTS = {"Gary": 11.0, "Ray": 11.0, "Mary": 11.0, "Mark": 11.0, "Owen": 11.0, "Ethan": 10.6, "Elise": 10.6}
 
 
 def shop_depth(index, theme, first=""):
@@ -2086,10 +2108,14 @@ def extras(g, theme, hw, hd, fl, WT, cols=None):
     behind = r.randrange(3)
     if behind != 2:                                                            # a stool behind the counter
         sy_ = cy_ + 0.85
-        g.lathe((sx_, sy_, fl + 0.6), [(0.0, 0.0), (0.16, 0.0), (0.16, 0.035), (0.0, 0.035)], "rack_wood", sides=12)
-        for a_ in (0.5, 2.6, 4.7):
-            g.tube([Vector((sx_ + 0.1 * math.cos(a_), sy_ + 0.1 * math.sin(a_), fl + 0.6)),
-                    Vector((sx_ + 0.17 * math.cos(a_), sy_ + 0.17 * math.sin(a_), fl))], 0.014, "rack_wood")
+        g.lathe((sx_, sy_, fl + 0.6), [(0.0, 0.0), (0.155, 0.0), (0.17, 0.012), (0.17, 0.034), (0.158, 0.045), (0.0, 0.045)], "rack_wood", sides=40)
+        leg = lambda a_, h_: Vector((sx_ + (0.185 - 0.085 * h_ / 0.6) * math.cos(a_), sy_ + (0.185 - 0.085 * h_ / 0.6) * math.sin(a_), fl + h_))
+        for q_ in range(4):
+            a_ = 0.785 + q_ * math.pi / 2
+            g.tube([leg(a_, 0.605), leg(a_, 0.0)], 0.016, "rack_wood")
+            h_ = 0.2 if q_ % 2 else 0.28
+            g.tube([leg(a_, h_), leg(a_ + math.pi / 2, h_)], 0.01, "rack_wood", sides=5)                    # a rung to rest your feet on
+        SEAT(sx_, sy_, fl + 0.645, 0.0, -1.0, 0.34, 0.34, 0.645, False)                # Sit, facing the counter (B1908)
     else:                                                                      # or a crate to sit on
         g.put("crate", sx_, cy_ + 0.85, fl, r.uniform(-0.3, 0.3), s=0.75)
     g.put(("bucket", "basket", "bucket")[behind], cx0 + 0.3 if ret <= 0 else cx1 - 0.3, cy_ + 0.62, fl, 0.4, s=0.8)
@@ -2135,7 +2161,8 @@ def extras(g, theme, hw, hd, fl, WT, cols=None):
                 g.put(key, x, py, pz, g.rnd.uniform(-0.4, 0.4))
                 w = max(dm.x, dm.y) + 0.15
             if cols is not None:                       # solid: nobody, and no dog, stands in them (B1899)
-                solid_w, solid_d, solid_h = {"sacks": (0.95, 0.5, 0.4), "bale": (0.95, 0.5, 0.45), "apples": (0.6, 0.6, 0.4), "saddle": (0.85, 0.5, 1.2),
+                solid_w, solid_d, solid_h = {"sacks": (1.1, 1.0, 0.56),      # the whole pallet and both layers (B1937: only its middle half was solid)
+                                              "bale": (0.95, 0.5, 0.45), "apples": (0.6, 0.6, 0.4), "saddle": (0.85, 0.5, 1.2),
                                              "barrow": (1.45, 0.62, 0.64), "tools": (0.9, 0.36, 1.3)}.get(key) or (w - 0.15, w - 0.15, g.dim(key).z)
                 cols.append((x - (0.1 * side if key == "barrow" else 0.0), py + (0.2 if key == "tools" else 0.0), pz + solid_h / 2, solid_w, solid_d, solid_h))
             x -= side * w
@@ -2444,10 +2471,13 @@ def _dining(g, hw, fl, cols, food):
                 for dy in (-0.18, 0.18):
                     g.box(ch + Vector((dx, dy, 0.22)), (0.035, 0.035, 0.44), 0.0, "rack_wood")
             g.box(ch + Vector((s * 0.19, 0, 0.72)), (0.04, 0.42, 0.5), 0.0, "rack_wood")
+            SEAT(ch.x - s * 0.03, ch.y, fl + 0.47, -s, 0.0, 0.42, 0.42, 0.47)                # facing the table
+            cols.append((ch.x, ch.y, fl + 0.235, 0.42, 0.42, 0.47))
+            cols.append((ch.x + s * 0.19, ch.y, fl + 0.485, 0.05, 0.42, 0.97))
             g.put("plate", top.x + s * 0.2, top.y, top.z, 0.0)
             g.put(food[(i + s) % len(food)], top.x + s * 0.2, top.y, top.z + 0.02, g.rnd.uniform(0, 6.28))
         g.put("jug", top.x, top.y + 0.25, top.z, 0.0, s=0.7)
-        cols.append((c.x, c.y, fl + 0.4, 2.0, 0.9, 0.8))
+        cols.append((c.x, c.y, fl + 0.38, 0.9, 0.9, 0.76))
 
 
 @theme("cafe")

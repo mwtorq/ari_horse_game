@@ -60,18 +60,83 @@ namespace Jobs
             mode = Mode.Stand;
             target = null;
             cart = null;
+            horse = null; saddle = null;
             Leaving = false;
             gameObject.SetActive(true);
             Move(0f);
         }
 
-        public void Hide() { target = null; cart = null; Leaving = false;  mode = Mode.Stand; gameObject.SetActive(false); }
+        public void Hide() { target = null; cart = null; horse = null; saddle = null; Leaving = false;  mode = Mode.Stand; gameObject.SetActive(false); }
 
         /// <summary>Keeps about gap meters behind t, walking or running to catch up.</summary>
         public void Follow(Transform t, float gapMeters = 2.4f) { target = t; gap = gapMeters; mode = Mode.Follow; }
 
         /// <summary>Walks to a spot at v m/s, then stands.</summary>
         public void WalkTo(Vector3 p, float v) { goal = p; speed = v; mode = Mode.Walk; target = null; }
+
+        /// <summary>Walks off to a spot and is gone when it gets there (a fan with a new jersey, a customer with the lunch).</summary>
+        public void WalkAway(Vector3 p) { WalkTo(p, 1.4f); Leaving = true; }
+
+        // ------------------------------------------------------------------ a child riding behind your saddle (pony rides)
+
+        Transform horse, saddle;
+        float sat;                 // 0 standing beside the horse, 1 seated
+        bool gettingOff;
+        Vector3 offTo;
+        /// <summary>On your horse, behind the saddle (or on the way up or down).</summary>
+        public bool Saddled => horse != null;
+
+        /// <summary>Gets up behind the rider's saddle: astride, hands at the rider's sides.</summary>
+        public void Saddle(Transform mount, Transform seat) { horse = mount; saddle = seat != null ? seat : mount; sat = 0f; gettingOff = false; target = null; cart = null; mode = Mode.Stand; offTo = transform.position; }
+
+        /// <summary>Gets down and stands at a spot.</summary>
+        public void GetOff(Vector3 to) { if (horse == null) return; gettingOff = true; offTo = OnGround(to); }
+
+        void RideBehind()
+        {
+            float dt = Time.deltaTime;
+            sat = Mathf.MoveTowards(sat, gettingOff ? 0f : 1f, dt / 1.2f);
+            Vector3 fwd = horse.forward, up = horse.up, right = horse.right;
+            Vector3 beside = OnGround(offTo);        // where the child stood, or will stand again
+            if (gettingOff && sat <= 0f)
+            {
+                horse = null; saddle = null; gettingOff = false;
+                transform.SetPositionAndRotation(beside, Quaternion.Euler(0f, heading, 0f));
+                mode = Mode.Stand;
+                return;
+            }
+            Move(0f);
+            float k = Mathf.SmoothStep(0f, 1f, sat);
+            heading = horse.eulerAngles.y;
+            transform.rotation = Quaternion.Slerp(Quaternion.Euler(0f, heading, 0f), horse.rotation, k);
+            foreach (var an in anims)
+            {
+                if (an == null || !an.isHuman) continue;
+                Transform tl = Bone(an, HumanBodyBones.LeftUpperLeg), tr = Bone(an, HumanBodyBones.RightUpperLeg);
+                if (tl == null || tr == null) continue;
+                transform.position = beside;
+                Vector3 joints = (tl.position + tr.position) * 0.5f;
+                // Just behind the saddle's cantle, the hip joints a hand over the horse's back.
+                Vector3 onBack = saddle.position - fwd * 0.42f + up * 0.06f;
+                transform.position += (onBack - joints) * k + up * (Mathf.Sin(k * Mathf.PI) * 0.35f);
+                if (k < 0.02f) continue;
+                for (int i = 0; i < 2; i++)
+                {
+                    float side = i == 0 ? -1f : 1f;
+                    Transform thigh = i == 0 ? tl : tr, calf = Bone(an, i == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg), sole = Bone(an, i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+                    if (calf == null || sole == null) continue;
+                    // Astride: each leg down its own side of the horse, the knee forward and out.
+                    float leg = Vector3.Distance(thigh.position, calf.position) + Vector3.Distance(calf.position, sole.position);
+                    Vector3 foot = thigh.position + (right * (side * 0.5f) - up * 0.78f + fwd * 0.22f).normalized * (leg * 0.9f);
+                    CityLife.CityPlay.IK(thigh, calf, sole, Vector3.Lerp(sole.position, foot, k), fwd + right * (side * 0.9f));
+                    Transform arm = Bone(an, i == 0 ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm), fore = Bone(an, i == 0 ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm), hand = Bone(an, i == 0 ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+                    if (arm == null || fore == null || hand == null) continue;
+                    // Holding on to the rider in front.
+                    Vector3 hold = arm.position + fwd * 0.3f - up * 0.16f + right * (side * 0.02f);
+                    CityLife.CityPlay.IK(arm, fore, hand, Vector3.Lerp(hand.position, hold, k), -fwd * 0.4f - up * 0.6f + right * (side * 0.5f));
+                }
+            }
+        }
 
         /// <summary>Rides up and down between two points at v m/s, turning round at each end.</summary>
         public void RideBetween(Vector3 from, Vector3 to, float v)
@@ -130,6 +195,7 @@ namespace Jobs
                 talkUntil = 0f;
                 foreach (var an in anims) if (Has(an, TalkingId)) an.SetBool(TalkingId, false);
             }
+            if (horse != null) return;       // on your horse: RideBehind moves it
             switch (mode)
             {
                 case Mode.Stand:
@@ -181,6 +247,7 @@ namespace Jobs
         {
             if (riding) ApplyPose();
             if (cart != null) RideCart();
+            if (horse != null) RideBehind();
         }
 
         // ------------------------------------------------------------------ a passenger on the horse cart (B1812)
@@ -298,13 +365,28 @@ namespace Jobs
             foreach (var an in anims)
             {
                 if (an == null || !an.isHuman) continue;
-                var fwd = bike.forward; var up = bike.up;
+                var fwd = bike.forward; var up = bike.up; var right = bike.right;
+                // A cyclist leans to the bars; a horse rider sits bolt upright (the pose this starts from).
+                var back = an.GetBoneTransform(HumanBodyBones.Spine);
+                if (back != null) back.rotation = Quaternion.AngleAxis(16f, right) * back.rotation;
                 Vector3 pl = crank.TransformPoint(pedalL) + up * 0.08f, pr = crank.TransformPoint(pedalR) + up * 0.08f;
-                CityLife.CityPlay.IK(an.GetBoneTransform(HumanBodyBones.LeftUpperLeg), an.GetBoneTransform(HumanBodyBones.LeftLowerLeg), an.GetBoneTransform(HumanBodyBones.LeftFoot), pl, fwd);
-                CityLife.CityPlay.IK(an.GetBoneTransform(HumanBodyBones.RightUpperLeg), an.GetBoneTransform(HumanBodyBones.RightLowerLeg), an.GetBoneTransform(HumanBodyBones.RightFoot), pr, fwd);
+                for (int i = 0; i < 2; i++)
+                {
+                    bool left = i == 0;
+                    Transform thigh = an.GetBoneTransform(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg), calf = an.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg),
+                        foot = an.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot), toes = an.GetBoneTransform(left ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes);
+                    // Knees straight ahead over the pedals, not out around a horse's barrel.
+                    CityLife.CityPlay.IK(thigh, calf, foot, left ? pl : pr, fwd + up * 0.2f);
+                    // The foot lies level on the pedal, toes to the front (the riding pose has heels down and toes out).
+                    if (foot != null && toes != null)
+                    {
+                        Vector3 toe = toes.position - foot.position;
+                        if (toe.sqrMagnitude > 1e-6f) foot.rotation = Quaternion.FromToRotation(toe, fwd - up * 0.3f) * foot.rotation;
+                    }
+                }
                 Vector3 elbow = -fwd * 0.6f - up * 0.4f;
-                CityLife.CityPlay.IK(an.GetBoneTransform(HumanBodyBones.LeftUpperArm), an.GetBoneTransform(HumanBodyBones.LeftLowerArm), an.GetBoneTransform(HumanBodyBones.LeftHand), bike.TransformPoint(gripL), elbow - bike.right * 0.3f);
-                CityLife.CityPlay.IK(an.GetBoneTransform(HumanBodyBones.RightUpperArm), an.GetBoneTransform(HumanBodyBones.RightLowerArm), an.GetBoneTransform(HumanBodyBones.RightHand), bike.TransformPoint(gripR), elbow + bike.right * 0.3f);
+                CityLife.CityPlay.IK(an.GetBoneTransform(HumanBodyBones.LeftUpperArm), an.GetBoneTransform(HumanBodyBones.LeftLowerArm), an.GetBoneTransform(HumanBodyBones.LeftHand), bike.TransformPoint(gripL), elbow - right * 0.3f);
+                CityLife.CityPlay.IK(an.GetBoneTransform(HumanBodyBones.RightUpperArm), an.GetBoneTransform(HumanBodyBones.RightLowerArm), an.GetBoneTransform(HumanBodyBones.RightHand), bike.TransformPoint(gripR), elbow + right * 0.3f);
             }
         }
 

@@ -49,7 +49,7 @@ namespace Pets
             else if ((b = pack != null ? pack.Body(info) : null) != null) on = pack;
             if (b == null || !b.gameObject.activeInHierarchy) return null;
             var d = b.transform.position - player.transform.position;
-            return Mathf.Abs(d.y) < 1.6f && Flat(d) < Near ? b : null;
+            return Mathf.Abs(d.y) < 1.6f && Flat(d) < Near && RanchSight.Clear(player.transform.position, b.transform.position) ? b : null;
         }
 
         /// <summary>Close enough to play with or feed, and free to.</summary>

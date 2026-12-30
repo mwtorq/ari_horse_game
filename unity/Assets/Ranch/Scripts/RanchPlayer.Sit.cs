@@ -102,7 +102,7 @@ namespace Ranch
                 float facing = d > 0.05f ? Vector3.Dot(to / d, fwd) : 1f;
                 if (facing < 0.2f) continue;                                          // it must be in front of you
                 float score = d + (1f - facing) * 0.8f;
-                if (score < bestScore) { bestScore = score; best = seat; bestSpot = spot; bestB = b; }
+                if (score < bestScore && RanchSight.Clear(feet, new Vector3(spot.x, feet.y, spot.z))) { bestScore = score; best = seat; bestSpot = spot; bestB = b; }   // not through a wall (B1907)
             }
             // Seats built into bigger models (B1444): the sit points the builders left on sofas, chairs, benches,
             // pews, stools, stands and theater rows (global::World.SeatSpot, from World/Data/seats.json).
@@ -123,7 +123,7 @@ namespace Ranch
                 float facing = d > 0.05f ? Vector3.Dot(to / d, fwd) : 1f;
                 if (facing < 0.2f) continue;
                 float score = d + (1f - facing) * 0.8f;
-                if (score < bestScore) { bestScore = score; bestSpotSeat = place; }
+                if (score < bestScore && RanchSight.Clear(feet, new Vector3(p.x, feet.y, p.z))) { bestScore = score; bestSpotSeat = place; }
             }
             if (bestSpotSeat != null)
             {

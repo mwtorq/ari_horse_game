@@ -127,9 +127,31 @@ def landmark_failures(unity_root):
     return bad
 
 
+def spelling_failures(unity_root):
+    """B1925 (user: "Proper apostrophes", "Alexis\u2019 Farm, for example"): no painted sign or landmark lettering has a
+    straight apostrophe or an extra s after a name that ends in s, and every sign font can draw the curly one."""
+    sys.path.insert(0, HERE)
+    import sign_styles as ss
+    from PIL import ImageFont
+    data = os.path.join(unity_root, "Assets", "World", "Data")
+    painted = [ss.spell(t.lstrip("@").partition("|")[0]) for t in json.load(open(os.path.join(data, "sign_sheet.json"), encoding="utf-8"))]
+    report = os.path.join(data, "sign_report.json")
+    if os.path.exists(report):
+        painted += [e["text"] for e in json.load(open(report)).get("signs", [])]
+    bad = [f"\"{t}\": needs a curly apostrophe, and no s after a name ending in s (sign_styles.spell)" for t in painted
+           if "'" in t or re.search("[sS]\u2019[sS]\\b", t)]
+    here = os.path.join(unity_root, "Assets", "Fonts", "Resources", "GameFont", "Signika-Bold.ttf")
+    for path in [ss.font_path(k) for k in ss.FONTS] + [here]:
+        f = ImageFont.truetype(path, 60)
+        shape = [bytes(f.getmask(c)) for c in ("\u2019", "\uffff")]
+        if shape[0] == shape[1] or not any(shape[0]):
+            bad.append(f"{os.path.basename(path)} has no curly apostrophe")
+    return bad
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..")
-    bad = board_failures() + landmark_failures(root)
+    bad = board_failures() + landmark_failures(root) + spelling_failures(root)
     for b in bad:
         print("SIGN", b)
     n = 0

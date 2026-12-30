@@ -40,7 +40,7 @@ namespace Ranch
         /// the clock"; before, only the map, B1761, and the Bag, B1762). Horses get no hungrier or thirstier meanwhile either (RanchHorse).</summary>
         public static bool Held => OpenMenus.Any;
         public const float NewGameHour = 8f;
-        public const float WakeHour = 6.5f;
+        public const float WakeHour = 6f;                 // 6 AM (user, Dec 29, 2026: "Wake up time becomes 6am instead of 6:30am")
         const float Latitude = 35f;              // noon sun 55 degrees up, a little south of overhead
 
         [Range(0f, 24f)] public float hour = NewGameHour;
@@ -63,7 +63,7 @@ namespace Ranch
         {
             if (Instance == null) return true;
             float h = Instance.hour;
-            if (h < WakeHour - 1.5f) return false;            // between midnight and 5 AM nothing starts
+            if (h < 5f) return false;                         // between midnight and 5 AM nothing starts
             return h + Mathf.Max(0f, gameHours) <= Bedtime;
         }
 
