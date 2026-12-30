@@ -915,7 +915,7 @@ props = [
     # hall
     P("vintage_grandfather_clock_01", -0.62, iy - 0.24, FL, 0),
     # kitchen
-    P("dining_table", 2.85, -1.2, FL, 0)   # 1.09 m clear of the kitchen door wall (B1970),
+    P("dining_table", 2.85, -1.2, FL, 0),   # 1.09 m clear of the kitchen door wall (B1970)
     P("painted_wooden_chair_01", 2.3, -2.05, FL, 180),
     P("painted_wooden_chair_01", 3.4, -2.05, FL, 180),
     P("painted_wooden_chair_01", 2.3, -0.35, FL, 0),
