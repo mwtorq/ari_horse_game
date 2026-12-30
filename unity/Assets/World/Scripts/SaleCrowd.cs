@@ -11,7 +11,7 @@ namespace World
     public class SaleCrowd : MonoBehaviour
     {
         public CinemaCrowd crowd;
-        public float open = 8f, close = 20f, near = 110f;
+        public float open = 8f, close = 20f, near = 60f;                 // B1946: only from just outside the hall, not across the grounds
 
         float next;
 
@@ -27,7 +27,8 @@ namespace World
             var cam = Camera.main;
             var clock = Ranch.RanchClock.Instance;
             bool hours = clock == null || (clock.hour >= open && clock.hour < close);
-            bool here = cam != null && (cam.transform.position - transform.position).sqrMagnitude < near * near;
+            float reach = crowd.gameObject.activeSelf ? near + 10f : near;       // no flicker at the edge
+            bool here = cam != null && (cam.transform.position - transform.position).sqrMagnitude < reach * reach;
             crowd.Show(hours && here);
         }
 

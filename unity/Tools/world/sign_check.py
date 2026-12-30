@@ -149,9 +149,25 @@ def spelling_failures(unity_root):
     return bad
 
 
+def retired_failures():
+    """B1960 (user: "Sign", GROCERIES read as "GROCERIEJ"): no builder letters a board, a card or a landmark in a face
+    that misreads (sign_styles.RETIRED), and no face stands in for itself or for another retired face."""
+    sys.path.insert(0, HERE)
+    import sign_styles as ss
+    bad = [f"sign_styles.RETIRED: {k} is replaced by {v}, which is not a face in use" for k, v in ss.RETIRED.items()
+           if v not in ss.FONTS or v in ss.RETIRED]
+    for name in sorted(os.listdir(HERE)):
+        if not name.endswith(".py") or name in ("sign_styles.py", "sign_check.py"):
+            continue
+        src = open(os.path.join(HERE, name), encoding="utf-8").read()
+        bad += [f"{name} letters a sign in \"{k}\", a face that misreads (use another; see sign_styles.RETIRED)"
+                for k in ss.RETIRED if f'"{k}"' in src]
+    return bad
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..")
-    bad = board_failures() + landmark_failures(root) + spelling_failures(root)
+    bad = board_failures() + landmark_failures(root) + spelling_failures(root) + retired_failures()
     for b in bad:
         print("SIGN", b)
     n = 0

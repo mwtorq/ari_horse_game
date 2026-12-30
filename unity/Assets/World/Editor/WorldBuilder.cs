@@ -562,6 +562,15 @@ namespace World.EditorTools
             if (!File.Exists(json)) return strips.ToArray();
             foreach (var p in JsonUtility.FromJson<PlateFile>(File.ReadAllText(json)).props)
             {
+                if (p.m == "CityRoadSide" || p.m == "CityRoadCorner")          // the outer half of a street on the city's edge (B1957)
+                {
+                    Vector3 f = Quaternion.Euler(0f, p.r, 0f) * Vector3.forward, r = Quaternion.Euler(0f, p.r, 0f) * Vector3.right;
+                    bool corner = p.m == "CityRoadCorner";
+                    Vector2 c = new Vector2(p.x + (f.x + (corner ? r.x : 0f)) * 33.5f, p.z + (f.z + (corner ? r.z : 0f)) * 33.5f);
+                    Vector2 e = corner ? new Vector2(3.9f, 3.9f) : Mathf.Abs(f.x) > 0.5f ? new Vector2(3.9f, 30.4f) : new Vector2(30.4f, 3.9f);
+                    strips.Add(new Vector4(c.x - e.x, c.y - e.y, c.x + e.x, c.y + e.y));
+                    continue;
+                }
                 if (!p.m.StartsWith("CityLawn", StringComparison.Ordinal)) continue;
                 foreach (var side in p.m == "CityLawnCorner" ? new[] { Vector3.right, Vector3.forward } : new[] { Vector3.right, Vector3.forward, Vector3.left, Vector3.back })
                 {
