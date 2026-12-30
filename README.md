@@ -960,6 +960,7 @@ Use those only for testing a branch.
   - On those iPads, nearby textures are now twice as sharp as before, and far ones are never blurrier than before.
 - **Fewer words on screen:** a three-dot button (top right) holds Map, Tasks, Horses and the look setting (on an upright phone the list opens as a compact grid of two columns at the top, so it covers little of the view); coins and gems are icons with numbers.
   - While the three-dot list is open, no other button shows on top of it: a button that would lie on the list, such as the farm stand's, stays away until the list closes (B1940).
+  - A name label, price card or sparkle that floats over a horse or a thing shows only while you could see it: none shows through a wall, such as a stud's name from inside the shop next door (B1945).
   - The words size and place themselves from the screen's size, shape and safe area: on a narrow screen (an iPad window, split view or portrait) text shrinks, and the status lines (ranch repairs, an open championship, the clock, coins) stack one under another instead of sharing a row, so nothing overlaps or is cut off.
   - Every note and button measures its own words: text too long for its place is drawn smaller, and a note that still does not fit gets a taller box (the repair note sits fully above its button).
   - Buttons and panels also size themselves from the screen's shape, so they fit side by side in a narrow window.

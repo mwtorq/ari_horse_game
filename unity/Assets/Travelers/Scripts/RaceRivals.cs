@@ -176,6 +176,7 @@ namespace Travelers
                 // By share of the view, not camera pixels: the camera's own size can differ from the game screen's.
                 Vector3 sp = cam.WorldToViewportPoint(top);
                 if (sp.z <= 0f || sp.x < 0f || sp.x > 1f || sp.y < 0f || sp.y > 1f) continue;
+                if (!Ranch.RanchSight.Seen(cam, f.horse.transform.position, 2.9f)) continue;      // not through a wall (B1945)
                 string text = f.horseName + "\n" + f.name;
                 float w = Mathf.Max(tagStyle.CalcSize(new GUIContent(f.horseName)).x, tagStyle.CalcSize(new GUIContent(f.name)).x) + u * 1.2f, tall = u * 2.9f;
                 var box = new Rect(sp.x * GameScreen.width - w / 2f, (1f - sp.y) * GameScreen.height - tall, w, tall);

@@ -216,6 +216,7 @@ namespace CityMarket
                 if ((top - transform.position).sqrMagnitude > CardsFrom * CardsFrom) continue;
                 Vector3 sp = cam.WorldToScreenPoint(top);
                 if (sp.z <= 0f) continue;
+                if (!Ranch.RanchSight.Seen(cam, s.go.transform.position)) continue;      // not through a wall (B1945)
                 var o = s.offer;
                 string text = $"{Cap(o.breed)} {o.coatName} {o.kind}".Replace("  ", " ") + $"\n{o.price} coins" + (o.rare ? " (rare)" : "")
                               + "\n" + HorseDealer.StatsLine(o) + "\nBuy at the market office";
