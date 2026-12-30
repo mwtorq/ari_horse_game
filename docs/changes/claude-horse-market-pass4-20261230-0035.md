@@ -1,3 +1,0 @@
-## backlog: Open
-| B1384 | Two of the City Horse Market's horse trailers are sided in house clapboard, which no trailer is (part of B1080) | built, awaiting your check | Thread "Make the City Horse Market much bigger" | 2026-12-30 | One is bare aluminum and one dark green; the rest stay white | B1383 |
-| B1385 | The README says trucks are parked at the City Horse Market, but none are there (part of B1080) | built, awaiting your check | Thread "Make the City Horse Market much bigger" | 2026-12-30 | Two ranch pickups, red and blue, with open beds, a bale and a feed sack, glass cabs, grilles, bumpers and round tires; new still world-city-horse-market-truck | B1384 |
