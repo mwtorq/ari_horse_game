@@ -66,13 +66,15 @@ fences = [
     # 7 the back pasture, 8 the west paddock beside the house, 9 the yard fence from the home pasture to the barn, 10 the east paddock
     {"kind": "board", "points": [[-4.4, 66.0], [22.0, 66.0], [22.0, 90.0], [-32.0, 90.0], [-32.0, 66.0], [-8.0, 66.0]]},
     {"kind": "board", "points": [[-34.0, 29.6], [-34.0, 44.0], [-62.0, 44.0], [-62.0, 12.0], [-34.0, 12.0], [-34.0, 26.0]]},
-    {"kind": "board", "points": [[36.0, 31.0], [33.95, 32.88]]},
+    # B1964 (user, Dec 30, 2026: "Line up fence closer to end of barn"): this fence met the lean-to wall 4.4 m short of the
+    # barn's back end. It now turns a square corner and runs in line with that end.
+    {"kind": "board", "points": [[36.0, 31.0], [38.86, 34.18], [36.79, 36.04]]},
     {"kind": "board", "points": [[44.0, 43.6], [44.0, 62.0], [74.0, 62.0], [74.0, 36.0], [44.0, 36.0], [44.0, 40.0]]},
     # the home pasture's two gates to the barn's corners, with the short rails that meet its walls, then the gates of 7, 8 and 10
     {"kind": "gate", "points": [[8.5, 33.0], [9.52, 36.45]], "part": 2, "horses": True},
     {"kind": "board", "points": [[9.52, 36.45], [10.05, 38.24]], "part": 2},
-    {"kind": "gate", "points": [[33.95, 32.88], [31.27, 35.29]], "part": 9, "horses": True},
-    {"kind": "board", "points": [[31.27, 35.29], [29.83, 36.59]], "part": 9},
+    {"kind": "gate", "points": [[36.79, 36.04], [34.12, 38.45]], "part": 9, "horses": True},
+    {"kind": "board", "points": [[34.12, 38.45], [32.68, 39.75]], "part": 9},
     {"kind": "gate", "points": [[-8.0, 66.0], [-4.4, 66.0]], "part": 7},
     {"kind": "gate", "points": [[-34.0, 26.0], [-34.0, 29.6]], "part": 8},
     {"kind": "gate", "points": [[44.0, 40.0], [44.0, 43.6]], "part": 10},
