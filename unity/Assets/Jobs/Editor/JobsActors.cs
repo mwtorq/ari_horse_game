@@ -627,27 +627,50 @@ namespace Jobs.EditorTools
             var made = new List<GameObject>();
             try
             {
-                Vector3 mid = Vector3.zero;
+                // Three rows, all on the sidewalk (its curb is about 2.5 m out): the big loads at the back, the small tools
+                // in the middle, and the pitchfork lying along the front.
+                Vector3 mid = Vector3.zero, smallMid = Vector3.zero;
+                int smalls = 0;
                 for (int i = 0; i < lay.Length; i++)
                 {
                     var go = JobTask.Model(lay[i].name);
                     if (go == null) { Debug.LogWarning("[Jobs] tools still: no model for " + lay[i].name); continue; }
                     made.Add(go);
-                    // Two rows on the open sidewalk past the crate: small things in front, big ones behind.
-                    bool small = i < 5;
-                    Vector3 at = j.at.At(small ? 2.6f : 1.9f, small ? 3.3f + i * 0.42f : 3.4f + (i - 5) * 0.62f);
+                    bool fork = i == 0, small = i > 0 && i < 5;
+                    Vector3 at = fork ? j.at.At(2.25f, 3.5f) : small ? j.at.At(1.9f, 3.5f + (i - 1) * 0.4f) : j.at.At(1.4f, 3.3f + (i - 5) * 0.6f);
                     at.y = JobHorses.Ground(at) + lay[i].up;
-                    go.transform.SetPositionAndRotation(at, Quaternion.Euler(lay[i].lying ? 90f : 0f, j.at.face + (lay[i].lying ? 200f : 160f), 0f));
+                    float yaw = j.at.face + (fork ? 90f : lay[i].lying ? 200f : 160f);
+                    go.transform.SetPositionAndRotation(at, Quaternion.Euler(lay[i].lying ? 90f : 0f, yaw, 0f));
                     mid += at;
+                    if (small) { smallMid += at; smalls++; }
                 }
                 if (made.Count == 0) return;
                 mid /= made.Count;
-                Vector3 eye = mid + j.at.Out * 2.3f;
-                eye.y = JobHorses.Ground(eye) + 1.5f;
+                // The shop front is in shade most of the day, so the still brings its own lamp.
+                var lampGo = new GameObject("JobToolsStillLamp");
+                made.Add(lampGo);
+                var lamp = lampGo.AddComponent<Light>();
+                lamp.type = LightType.Point;
+                lamp.color = new Color(1f, 0.96f, 0.88f);
+                lamp.intensity = 14f;
+                lamp.range = 8f;
+                lamp.shadows = LightShadows.None;
+                lampGo.transform.position = mid + j.at.Out * 1.2f + Vector3.up * 2.2f;
+                Vector3 eye = mid + j.at.Out * 1.9f;
+                eye.y = JobHorses.Ground(mid) + 1.25f;
                 cam.transform.position = eye;
                 cam.transform.LookAt(mid);
-                Debug.Log($"[Jobs] tools still: {made.Count} of {lay.Length} models, eye {eye}, at {mid}");
+                Debug.Log($"[Jobs] tools still: {made.Count - 1} of {lay.Length} models, eye {eye}, at {mid}");
                 render(cam, Path.Combine(dir, "jobs-actors-tools.png"));
+                if (smalls > 0)
+                {
+                    smallMid /= smalls;
+                    eye = smallMid + j.at.Out * 0.85f;
+                    eye.y = JobHorses.Ground(smallMid) + 0.65f;
+                    cam.transform.position = eye;
+                    cam.transform.LookAt(smallMid);
+                    render(cam, Path.Combine(dir, "jobs-actors-tools-small.png"));
+                }
             }
             catch (Exception e) { Debug.LogWarning("[Jobs] tools still: " + e.Message); }
             finally { foreach (var go in made) UnityEngine.Object.DestroyImmediate(go); }
