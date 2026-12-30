@@ -127,6 +127,9 @@ namespace Rider
             SnowVolume().weight = s == Season.Winter ? day : 0f;
             snowExposure.postExposure.Override(lit ? 0.2f : 0.4f);
             if (s != Season.Winter) return;
+            // Far snow (B687): the haze is the sky's mid blue, so distant white hills sank to a flat blue-gray. Over snow
+            // the haze is lit from below too: paler and nearly white, with a little blue left for distance.
+            RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, Color.Lerp(RenderSettings.fogColor, WinterHaze, 0.6f), day);
             RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * (lit ? 1.3f : 1.55f), day);
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * (lit ? 1.15f : 1.35f), day);
             RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.82f, 0.84f, 0.9f), lit ? 0.5f : 0.7f), day);
@@ -178,6 +181,9 @@ namespace Rider
             snowVolume.sharedProfile = profile;
             return snowVolume;
         }
+
+        /// <summary>The color distant snow fades toward by day in winter (B687): white with a little blue.</summary>
+        static readonly Color WinterHaze = new Color(0.88f, 0.92f, 0.98f);
 
         static Color FogTint(Season s) =>
             s == Season.Summer ? new Color(1.03f, 1.0f, 0.93f) :
@@ -328,8 +334,8 @@ namespace Rider
                     if (!swapped.ContainsKey(r)) Swap(r, ForTree(s, r.transform.position));
             }
             /// <summary>The seasonal copy of a grass layer's ground texture (Tools/seasons/make_season_ground.py), by
-            /// layer name: the ranch's "Layer_grass", "Layer_dry" and "Layer_path" (winter only), the world's "grass", "meadow" and "forest".
-            /// Paths, fields, sand, rock and snow keep theirs. Null for other layers.</summary>
+            /// layer name: the ranch's "Layer_grass", "Layer_dry" and "Layer_path" (winter only), the world's "grass", "meadow" and "forest", and its "rock" (winter only, B687).
+            /// Paths, fields, sand and snow keep theirs. Null for other layers.</summary>
             static string GroundKey(string n)
             {
                 n = n.ToLowerInvariant();
@@ -337,6 +343,7 @@ namespace Rider
                 if (n == "layer_dry") return "ranch_dry";
                 if (n == "layer_path") return "ranch_path";           // winter only: patchy old snow (B436)
                 if (n == "grass" || n == "meadow" || n == "forest" || n == "field") return "world_" + n;   // field: B436
+                if (n == "rock") return "world_rock";                 // winter only: snow in the rock's hollows (B687)
                 return null;
             }
 
