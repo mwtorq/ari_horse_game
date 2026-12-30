@@ -319,6 +319,7 @@ namespace People.EditorTools
 
         // The city and background people's faces and hair in the bright style (B1450), as scenery (before) and as
         // people (after): people-city_<name>-bright-before.png and -bright.png.
+        // Ask for them with [shots: people-city] in the head commit.
         static readonly string[] CityHeadNames = { "Female_Adult_04", "Female_Adult_08", "Male_Adult_05", "Male_Adult_02", "Business_Female_01", "Business_Male_01" };
 
         static void CityHeads(string dir, Camera cam, Action<Camera, string> render)
