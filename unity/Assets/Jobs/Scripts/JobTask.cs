@@ -541,6 +541,49 @@ namespace Jobs
             thighR = anim.GetBoneTransform(HumanBodyBones.RightUpperLeg); shinR = anim.GetBoneTransform(HumanBodyBones.RightLowerLeg); footR = anim.GetBoneTransform(HumanBodyBones.RightFoot);
         }
 
+        static readonly HumanBodyBones[][] FingersL =
+        {
+            new[] { HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftIndexIntermediate, HumanBodyBones.LeftIndexDistal },
+            new[] { HumanBodyBones.LeftMiddleProximal, HumanBodyBones.LeftMiddleIntermediate, HumanBodyBones.LeftMiddleDistal },
+            new[] { HumanBodyBones.LeftRingProximal, HumanBodyBones.LeftRingIntermediate, HumanBodyBones.LeftRingDistal },
+            new[] { HumanBodyBones.LeftLittleProximal, HumanBodyBones.LeftLittleIntermediate, HumanBodyBones.LeftLittleDistal },
+        };
+        static readonly HumanBodyBones[][] FingersR =
+        {
+            new[] { HumanBodyBones.RightIndexProximal, HumanBodyBones.RightIndexIntermediate, HumanBodyBones.RightIndexDistal },
+            new[] { HumanBodyBones.RightMiddleProximal, HumanBodyBones.RightMiddleIntermediate, HumanBodyBones.RightMiddleDistal },
+            new[] { HumanBodyBones.RightRingProximal, HumanBodyBones.RightRingIntermediate, HumanBodyBones.RightRingDistal },
+            new[] { HumanBodyBones.RightLittleProximal, HumanBodyBones.RightLittleIntermediate, HumanBodyBones.RightLittleDistal },
+        };
+
+        /// <summary>Closes a hand's fingers around what it holds (0 open to 1 a fist); the build's task stills showed flat,
+        /// open hands on every handle. The palm's side is worked out from the knuckles, so it suits any human figure.</summary>
+        void Grip(bool left, float amount)
+        {
+            if (anim == null || amount <= 0.01f) return;
+            Transform hand = left ? handL : handR;
+            var fingers = left ? FingersL : FingersR;
+            Transform index = anim.GetBoneTransform(fingers[0][0]), little = anim.GetBoneTransform(fingers[3][0]);
+            if (hand == null || index == null || little == null) return;
+            // Back of the right hand is index x little; the left hand is its mirror.
+            Vector3 palm = Vector3.Cross(index.position - hand.position, little.position - hand.position).normalized * (left ? 1f : -1f);
+            if (palm.sqrMagnitude < 0.5f) return;
+            float[] curl = { 62f, 70f, 45f };
+            foreach (var f in fingers)
+            {
+                for (int k = 0; k < 3; k++)
+                {
+                    Transform b = anim.GetBoneTransform(f[k]);
+                    if (b == null) continue;
+                    Transform next = k < 2 ? anim.GetBoneTransform(f[k + 1]) : null;
+                    Vector3 along = next != null ? next.position - b.position : b.position - b.parent.position;
+                    Vector3 axis = Vector3.Cross(along, palm);
+                    if (axis.sqrMagnitude < 1e-10f) continue;
+                    b.rotation = Quaternion.AngleAxis(curl[k] * amount, axis.normalized) * b.rotation;
+                }
+            }
+        }
+
         /// <summary>Bends the knees for low work: the hips sink (and sit back a little) while the feet stay where they stand.
         /// Without it a deep bend was all back and straight legs (seen in the build's task stills).</summary>
         void Crouch(float down, Vector3 F, Vector3 U)
@@ -609,10 +652,11 @@ namespace Jobs
                     Vector3 mid = P + U * 1.0f + F * 0.33f;
                     float half = propName == "hay" ? 0.25f : 0.22f;
                     Reach(true, mid - R * half, 1f); Reach(false, mid + R * half, 1f);
+                    Grip(true, 0.45f); Grip(false, 0.45f);
                     prop.SetPositionAndRotation((handL.position + handR.position) * 0.5f + F * 0.04f, Quaternion.LookRotation(F, U));
                 }
-                else if (propName == "fork") prop.SetPositionAndRotation(handR.position - U * 0.55f, Quaternion.LookRotation(F, U));
-                else prop.SetPositionAndRotation(handR.position - U * (propName == "bucket" ? 0.02f : 0.03f), Quaternion.LookRotation(F, U));
+                else if (propName == "fork") { Grip(false, 0.95f); prop.SetPositionAndRotation(handR.position - U * 0.55f, Quaternion.LookRotation(F, U)); }
+                else { Grip(false, 0.95f); prop.SetPositionAndRotation(handR.position - U * (propName == "bucket" ? 0.02f : 0.03f), Quaternion.LookRotation(F, U)); }
             }
         }
 
@@ -691,11 +735,15 @@ namespace Jobs
                     break;
             }
             // Low work is done with the knees as well as the back.
-            float sink = move == "low" || move == "nail" ? 0.18f : move == "scoop" ? 0.12f : move == "pour" ? 0.08f : move == "fork" ? bend / 32f * 0.06f : 0f;
+            float sink = move == "low" || move == "nail" ? Mathf.Lerp(0.3f, 0.16f, Mathf.InverseLerp(0.3f, 0.6f, h)) : move == "scoop" ? 0.12f : move == "pour" ? 0.08f : move == "fork" ? bend / 32f * 0.06f : 0f;
             Crouch(sink * w, F, U);
             if (spine != null && bend > 0f) spine.rotation = Quaternion.AngleAxis(bend * w, R) * spine.rotation;
             if (useL) Reach(true, l, w);
             if (useR) Reach(false, r, w);
+            // Fingers close on the tool or the load; an empty hand at work is half closed, not flat.
+            bool both = toolName == "fork" || prop != null && TwoHands(propName) && (move == "give" || move == "counter" || move == "pour");
+            Grip(false, (toolName.Length > 0 || prop != null && move == "pour" ? 0.95f : 0.4f) * w);
+            Grip(true, (both ? toolName == "fork" ? 0.95f : 0.45f : 0.35f) * w);
 
             // The tool lies in the hands where they ended up; a load is poured, handed over, or waits on the ground.
             if (toolT != null)
@@ -757,6 +805,29 @@ namespace Jobs
             if (move != null) jt.Pose(move, t, height, P, F, R, U);
             else if (jt.prop != null) jt.HoldLoad(P, F, R, U);
             jt.toolT = null; jt.prop = null;        // the caller's to remove
+            return made;
+        }
+
+        /// <summary>For the build's stills: the lead rope from a figure's right hand to a horse's head, as when you lead it.
+        /// Returns what it made, for the caller to remove.</summary>
+        public static List<GameObject> StillLead(Transform figure, Transform horse)
+        {
+            var made = new List<GameObject>();
+            var go = new GameObject("JobTaskStillLead");
+            made.Add(go);
+            var jt = go.AddComponent<JobTask>();
+            jt.BonesOf(figure);
+            if (jt.handR == null || horse == null) return made;
+            jt.led = horse;
+            foreach (var t in horse.GetComponentsInChildren<Transform>())
+            {
+                string n = t.name.ToLowerInvariant();
+                if (n.Contains("head") && !n.Contains("end") && (jt.ledHead == null || n.Length < jt.ledHead.name.Length)) jt.ledHead = t;
+            }
+            jt.Grip(false, 0.95f);
+            jt.DrawRope(true);
+            if (jt.rope != null) made.Add(jt.rope.gameObject);
+            jt.rope = null; jt.led = null;
             return made;
         }
 
