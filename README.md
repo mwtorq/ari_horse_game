@@ -1035,6 +1035,7 @@ Use those only for testing a branch.
 - **Paddocks and pastures (B1902):** every board fence on the ranch closes in a piece of ground, and each has a gate.
   - The home pasture runs right up to the barn, with its big gate by the lane and a gate on each side of the barn.
   - There is a back pasture behind the barn, a west paddock beside the house and an east paddock behind the practice arena.
+  - The yard fence meets the barn in line with the end of its side rooms, with a square corner, not partway along the wall (B1964).
 - **Rundown at the start, repaired by you:** broken fence runs and gate, broken stall gates and roof holes in the barn, a seized pump and leaky trough, tired paint, a sagging gutter, loose porch boards, weeds and junk piles.
   - Each spot is fixed with boards, nails and paint (bought at Mark's Equipment) and a short hold-to-fix action.
   - Finishing all of them pays a bonus, and the ranch then matches the "farm fifteen years ago" photo.
