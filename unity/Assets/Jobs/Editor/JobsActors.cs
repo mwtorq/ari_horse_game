@@ -637,7 +637,7 @@ namespace Jobs.EditorTools
                     if (go == null) { Debug.LogWarning("[Jobs] tools still: no model for " + lay[i].name); continue; }
                     made.Add(go);
                     bool fork = i == 0, small = i > 0 && i < 5;
-                    Vector3 at = fork ? j.at.At(2.25f, 3.5f) : small ? j.at.At(1.9f, 3.5f + (i - 1) * 0.4f) : j.at.At(1.4f, 3.3f + (i - 5) * 0.6f);
+                    Vector3 at = fork ? j.at.At(2.25f, 3.5f) : small ? j.at.At(1.95f, 3.5f + (i - 1) * 0.4f) : j.at.At(1.25f, 3.3f + (i - 5) * 0.6f);
                     at.y = JobHorses.Ground(at) + lay[i].up;
                     float yaw = j.at.face + (fork ? 90f : lay[i].lying ? 200f : 160f);
                     go.transform.SetPositionAndRotation(at, Quaternion.Euler(lay[i].lying ? 90f : 0f, yaw, 0f));
