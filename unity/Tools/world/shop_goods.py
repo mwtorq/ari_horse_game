@@ -147,7 +147,7 @@ TRADE_LOOKS = {
     "garden": ("slab", "berkshire"), "feed": ("western", "sancreek"), "treats": ("script", "shrikhand"), "tack": ("western", "rye"),
     "clothing": ("gilt", "abril"), "equipment": ("slab", "germania"), "farrier": ("western", "peralta"), "general": ("slab", "emblema"),
     "sales": ("gilt", "cinzel"), "breeding": ("gilt", "yeseva"), "vet": ("enamel", "bungeeinline"), "bakery": ("script", "pacifico"),
-    "cafe": ("script", "yellowtail"), "diner": ("enamel", "bungeeshade"), "grocery": ("plain", "fascinate"), "jewelry": ("gilt", "limelight"),
+    "cafe": ("script", "yellowtail"), "diner": ("enamel", "bungeeshade"), "grocery": ("plain", "ranchers"), "jewelry": ("gilt", "limelight"),
     "books": ("gilt", "marcellus"), "gifts": ("script", "playball"), "fish": ("enamel", "chango"),
 }
 
@@ -372,8 +372,8 @@ def _signs():
     field(2, (244, 204, 60), (170, 30, 26))
     center(2, "SALE", 66, 150, (170, 30, 26), "shrikhand")
     field(3, (242, 240, 232), (36, 70, 130))
-    center(3, "NEW", 34, 120, (36, 70, 130), "fascinate")
-    center(3, "ARRIVALS", 186, 80, (36, 70, 130), "fascinate")
+    center(3, "NEW", 34, 120, (36, 70, 130), "germania")
+    center(3, "ARRIVALS", 186, 80, (36, 70, 130), "germania")
     field(4, (34, 72, 50), (232, 222, 190))
     center(4, "Today\u2019s", 30, 96, (232, 222, 190), "pacifico")
     center(4, "SPECIAL", 182, 92, (244, 204, 60), "chango")
