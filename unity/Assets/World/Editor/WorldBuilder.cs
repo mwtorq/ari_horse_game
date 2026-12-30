@@ -1024,6 +1024,7 @@ namespace World.EditorTools
             var cam = ShotCamera(55f, 3500f);
             var forSale = CityMarket.CityMarketPens.StillShow();   // the City Horse Market's horses on show (B1080)
             forSale.AddRange(WorldTown.LodgingStillShow());        // horses tied out and stalled at the lodgings (B1412)
+            global::World.SaleCrowd.StillShow(true);                // the people in the sale hall's stands (B1388)
             try
             {
                 var views = new (string name, Vector2 from, Vector2 to, float eye)[]
@@ -1537,6 +1538,7 @@ namespace World.EditorTools
                         cam = ShotCamera(55f, 3500f);
                         forSale = CityMarket.CityMarketPens.StillShow();
                         forSale.AddRange(WorldTown.LodgingStillShow());
+                        global::World.SaleCrowd.StillShow(true);
                     }
                     done++;
                     if (v.name.StartsWith("world-lodging")) WorldTown.LodgingShowFor(v.name);   // B1412 before/after
@@ -1592,6 +1594,7 @@ namespace World.EditorTools
             {
                 UnityEngine.Object.DestroyImmediate(cam.gameObject);
                 foreach (var h in forSale) if (h != null) UnityEngine.Object.DestroyImmediate(h);
+                global::World.SaleCrowd.StillShow(false);
             }
         }
 

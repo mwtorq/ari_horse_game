@@ -322,9 +322,9 @@ def saddle_rack(at_y, z, objs_solid):
     x0 = IN_X0
     objs_solid.append(box("RackBoard", "porch_wood", (x0 + 0.015, at_y, z - 0.05), (0.03, 0.42, 0.34), bevel=0.006, uv=1.5))
     for dy in (-0.15, 0.15):
-        objs_solid.append(beam("RackArm", "porch_wood", (x0 + 0.03, at_y + dy, z - 0.2), (x0 + 0.56, at_y + dy * 0.6, z - 0.03), 0.04, 0.05, uv=1.5))
-    objs_solid.append(cyl("RackBar", "porch_wood", (x0 + 0.33, at_y, z - 0.01), 0.05, 0.05, 0.56, sides=10, ry=math.pi / 2))
-    objs_solid.append(box("RackRidge", "porch_wood", (x0 + 0.33, at_y, z - 0.035), (0.56, 0.2, 0.05), bevel=0.012, uv=1.5))
+        objs_solid.append(beam("RackArm", "porch_wood", (x0 + 0.03, at_y + dy, z - 0.2), (x0 + 0.87, at_y + dy * 0.6, z - 0.03), 0.04, 0.05, uv=1.5))
+    objs_solid.append(cyl("RackBar", "porch_wood", (x0 + 0.51, at_y, z - 0.01), 0.05, 0.05, 0.87, sides=10, ry=math.pi / 2))
+    objs_solid.append(box("RackRidge", "porch_wood", (x0 + 0.51, at_y, z - 0.035), (0.87, 0.2, 0.05), bevel=0.012, uv=1.5))
 
 
 def bridle(x, y, z, face_y, objs):
@@ -401,7 +401,8 @@ sad = saddle_mesh()
 for i, ry in enumerate((-5.1, -3.65, -2.2)):
     z = LFL + 1.12
     saddle_rack(ry, z, solid)
-    s = copy(sad, (IN_X0 + 0.33, ry, z + 0.02), 0.0)
+    # The saddle is 0.96 m long: on the old 0.56 m rack its back end reached 27 cm into the barn wall (B1939).
+    s = copy(sad, (IN_X0 + 0.63, ry, z + 0.02), 0.0)
     detail.append(s)
 bpy.data.objects.remove(sad, do_unlink=True)
 # bridle holders on the partition, facing the tack room, either side of its doorway
@@ -499,9 +500,16 @@ bin_ = gltf("metal_trash_can", "br_can", 3000, height=0.72)
 # ("climb up on the trashcan in the tack room, which obstructs going through door", user, Dec 24, 2026; B654). They
 # now stand in the far corner by the barn wall, clear of the doorway and of the water tank, and have no mesh collider:
 # the game gives each a tall unseen post at CAN_SPOTS instead (RanchSceneBuilder.BarnGear.cs keeps the same spots).
-CAN_SPOTS = ((IN_X0 + 0.32, LPY + 0.35), (IN_X0 + 0.92, LPY + 0.35))
-for k, (x, y) in enumerate(CAN_SPOTS):
-    detail.append(copy(bin_, (x, y, LFL), k * 2.1))
+# The Poly Haven model holds TWO cans side by side, so one copy is the pair. Two copies, each placed by the model's
+# middle, put one can half inside the barn wall ("Trash can in wall", user, Dec 29, 2026; B1939). One copy now, moved
+# so its nearest part is 4 cm off the wall lining; CAN_SPOTS are the middles of its two cans, for the unseen posts.
+CAN_SPOTS = ((IN_X0 + 0.40, LPY + 0.35), (IN_X0 + 1.00, LPY + 0.35))
+pair = copy(bin_, (IN_X0 + 0.75, LPY + 0.35, LFL), 0.0)
+bpy.context.view_layer.update()
+pair.location.x += IN_X0 + 0.04 - bounds(pair)[0].x
+bpy.context.view_layer.update()
+assert bounds(pair)[1].x < 7.0, "the cans reach the doorway between the rooms"
+detail.append(pair)
 bpy.data.objects.remove(bin_, do_unlink=True)
 # grain sacks on a pallet
 px, py = IN_X1 - 0.65, 2.7

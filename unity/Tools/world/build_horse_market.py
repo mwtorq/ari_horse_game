@@ -193,6 +193,45 @@ def trailer(m, x, y, yaw, paint="t_white"):
     B("g_black", -2.36, 0.0, 2.45, 0.05, 1.7, 0.5)                       # top doors
 
 
+def hay_wagon(m, x, y, yaw):
+    """A flatbed farm wagon loaded with bales (B1389): plank bed on two axles, four spoked wheels, a tongue."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    def P(u, v):
+        return (x + u * c - v * s, y + u * s + v * c)
+    def B(mat, u, v, z, su, sv, sz):
+        px, py = P(u, v)
+        m.box(mat, (px, py, z), (su, sv, sz), rot=(0, 0, yaw))
+    AX = Matrix.Rotation(yaw, 4, 'Z') @ RXq(90)
+    B("t_wood_old", 0.0, 0.0, 0.86, 3.6, 1.7, 0.08)                      # bed
+    for v in (-0.6, 0.6):
+        B("t_wood", 0.0, v, 0.76, 3.4, 0.1, 0.14)                        # bed rails underneath
+    for u in (-1.75, 1.75):
+        B("t_wood", u, 0.0, 1.2, 0.08, 1.7, 0.7)                         # end racks
+        for v in (-0.8, 0.8):
+            B("t_wood", u, v, 1.3, 0.1, 0.1, 0.9)
+    for u in (-1.2, 1.2):
+        px, py = P(u, 0.0)
+        m.cyl("t_iron", (px, py, 0.5), 0.04, 2.0, sides=8, rot=AX @ Matrix.Translation((0, 0, -1.0)))   # axle
+        B("t_wood", u, 0.0, 0.62, 0.16, 1.3, 0.16)                       # bolster
+        for v in (-0.97, 0.97):
+            px, py = P(u, v)
+            R = 0.5
+            for k in range(12):                                          # the rim, in twelve fellies with an iron tire
+                a0, a1 = 2 * math.pi * k / 12, 2 * math.pi * (k + 1) / 12
+                p0 = P(u + R * math.cos(a0), v)
+                p1 = P(u + R * math.cos(a1), v)
+                m.beam("t_wood", (p0[0], p0[1], 0.5 + R * math.sin(a0)), (p1[0], p1[1], 0.5 + R * math.sin(a1)), 0.07, 0.07)
+                if k % 2 == 0:                                           # spokes
+                    m.beam("t_wood", (px, py, 0.5), (p0[0], p0[1], 0.5 + R * math.sin(a0)), 0.04, 0.04)
+            m.cyl("t_iron", (px, py, 0.5), 0.09, 0.16, sides=10, rot=AX @ Matrix.Translation((0, 0, -0.08)))   # hub
+    a, b = P(1.8, 0.0), P(3.9, 0.0)
+    m.beam("t_wood", (a[0], a[1], 0.6), (b[0], b[1], 0.22), 0.09, 0.09)  # tongue, resting on the ground
+    for k, (u, v, z, t) in enumerate(((-1.05, -0.3, 0.9, 0), (0.1, -0.3, 0.9, 0), (1.2, -0.3, 0.9, 0), (-1.05, 0.3, 0.9, 0),
+                                      (0.1, 0.3, 0.9, 0), (1.2, 0.3, 0.9, 0), (-0.5, -0.1, 1.32, 0.12), (0.7, 0.1, 1.32, -0.1), (0.1, 0.0, 1.74, 0.3))):
+        px, py = P(u, v)
+        m.box("t_hay", (px, py, z + 0.21), (1.08, 0.54, 0.41), rot=(0, 0, yaw + t))
+
+
 def bales(m, x0, y0, nx, ny, nz, z0=0.0, bw=1.1, bd=0.55, bh=0.42, turn=False):
     """A stack of small square bales, alternate layers turned."""
     # bales you cannot see (inside the stack) are one filler block, to keep the triangle count down
@@ -400,6 +439,24 @@ def sale_hall(m):
     # the front stand is in two halves with an aisle between them, so the way in from the doors looks onto the ring
     stand(rcx - 6.5, rcx - 1.5, rcy - 13.0, rcy - 13.0 + 6 * 0.85, "+y")
     stand(rcx + 1.5, rcx + 6.5, rcy - 13.0, rcy - 13.0 + 6 * 0.85, "+y")
+    # B1387: the backs of the two front stands were blank dark blocks facing the doors; now framed boarding with
+    # posts, rails and a cap, a painted board on each, and a guard rail along the top row
+    yb_ = rcy - 13.0
+    for sx, word in ((-1, "SEATING"), (1, "SALE RING")):
+        xa_, xb_ = (rcx - 6.5, rcx - 1.5) if sx < 0 else (rcx + 1.5, rcx + 6.5)
+        xm_ = (xa_ + xb_) / 2
+        for i in range(5):
+            m.box("t_wood", (xa_ + i * 1.25, yb_ - 0.05, 1.38), (0.14, 0.1, 2.76))          # posts
+        for z_ in (0.12, 1.35, 2.64):
+            m.box("t_wood", (xm_, yb_ - 0.04, z_), (5.0, 0.08, 0.2 if z_ < 1 else 0.12))    # kick board, rail, head
+        m.box("t_wood", (xm_, yb_ - 0.02, 2.76), (5.2, 0.24, 0.06))                         # cap
+        m.box("g_gold", (xm_, yb_ - 0.12, 2.0), (3.32, 0.04, 0.74))                         # painted board, proud of the posts
+        m.box("t_green", (xm_, yb_ - 0.135, 2.0), (3.2, 0.04, 0.62))
+        text(m, word, xm_, yb_ - 0.2, 1.84, 0.34, "g_gold", depth=0.02)                     # text() centers on x
+        for i in range(6):                                                                   # guard rail behind the top row
+            m.cyl("t_iron", (xa_ + 0.05 + i * 0.98, yb_ + 0.06, 2.7), 0.025, 0.95, sides=8)
+        for z_ in (3.2, 3.65):
+            m.box("t_iron", (xm_, yb_ + 0.06, z_), (5.0, 0.05, 0.05))
     for sx in (-1, 1):
         m.box("t_iron", (rcx + sx * 1.45, rcy - 13.0 + 3 * 0.85, 1.0 + 1.35), (0.05, 6 * 0.85, 0.05))   # aisle hand rails
     for sx in (-1, 1):                                                 # hand rails at the stand ends
@@ -1302,6 +1359,18 @@ def horse_market(m):
                                  (-40.0, -58.0, 0.0, "t_white"), (44.0, -58.0, math.pi, "t_green"),
                                  (44.0, -50.0, math.pi, "t_white"), (52.0, 18.0, math.pi / 2, "t_white")):
         trailer(m, tx, ty, yaw, paint)
+    # B1389: the open ground in front of the farrier's shed and by the arena corner was bare: a loaded hay wagon, a
+    # muck heap with a fork, and a few loose bales
+    hay_wagon(m, 3.6, 19.6, 0.35)
+    hay_wagon(m, 10.5, 16.0, -1.2)
+    HX, HY = 0.8, 27.6                                                   # muck heap beside the shed, clear of the arena gate
+    m.cyl("t_earth", (HX, HY, 0.0), 1.5, 0.75, sides=14, r1=0.35)
+    m.cyl("t_hay", (HX + 0.4, HY - 0.3, 0.05), 0.9, 0.55, sides=10, r1=0.2)
+    m.beam("t_wood", (HX + 1.3, HY - 0.9, 0.0), (HX + 0.8, HY - 0.4, 1.25), 0.035, 0.035)  # fork stuck in it
+    for i in range(3):
+        m.box("t_iron", (HX + 0.77 + (i - 1) * 0.05, HY - 0.37 + (i - 1) * 0.05, 1.36), (0.015, 0.015, 0.24))
+    for (bx_, by_, t_) in ((1.2, 22.3, 0.2), (1.9, 22.9, 1.1), (1.5, 22.5, 0.6)):
+        m.box("t_hay", (bx_, by_, 0.21 if t_ != 0.6 else 0.62), (1.08, 0.54, 0.41), rot=(0, 0, t_))
     LAMPS["LM_HorseMarket:floor"] = 0.0
 
     def empties():
