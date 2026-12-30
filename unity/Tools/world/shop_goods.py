@@ -2161,7 +2161,8 @@ def extras(g, theme, hw, hd, fl, WT, cols=None):
                 g.put(key, x, py, pz, g.rnd.uniform(-0.4, 0.4))
                 w = max(dm.x, dm.y) + 0.15
             if cols is not None:                       # solid: nobody, and no dog, stands in them (B1899)
-                solid_w, solid_d, solid_h = {"sacks": (0.95, 0.5, 0.4), "bale": (0.95, 0.5, 0.45), "apples": (0.6, 0.6, 0.4), "saddle": (0.85, 0.5, 1.2),
+                solid_w, solid_d, solid_h = {"sacks": (1.1, 1.0, 0.56),      # the whole pallet and both layers (B1937: only its middle half was solid)
+                                              "bale": (0.95, 0.5, 0.45), "apples": (0.6, 0.6, 0.4), "saddle": (0.85, 0.5, 1.2),
                                              "barrow": (1.45, 0.62, 0.64), "tools": (0.9, 0.36, 1.3)}.get(key) or (w - 0.15, w - 0.15, g.dim(key).z)
                 cols.append((x - (0.1 * side if key == "barrow" else 0.0), py + (0.2 if key == "tools" else 0.0), pz + solid_h / 2, solid_w, solid_d, solid_h))
             x -= side * w
