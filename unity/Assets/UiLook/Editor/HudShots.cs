@@ -346,6 +346,9 @@ namespace HorseChapter.UiLook.EditorTools
                 bool placed = Ranch.RanchHud.MenuRowsPlaced(out int listed);
                 string grid = Ranch.RanchHud.MenuGridTest() ?? (placed ? null : "a button of the open list has no place");
                 if (grid != null) Splits.Add(at + ": three-dot list: " + grid);
+                // No other button shows on top of the open list (B1940).
+                string under = Ranch.RanchHud.UnderMenuTest();
+                if (under != null) Splits.Add(at + ": three-dot list: " + under);
                 else if (listed > 0) Debug.Log($"[HUD] {at}: three-dot list of {listed} buttons, no gaps");
                 if (demo && !noDemo && !talk) Sweep(Path.GetFileNameWithoutExtension(path));
                 TapTest((type, at, delta) =>

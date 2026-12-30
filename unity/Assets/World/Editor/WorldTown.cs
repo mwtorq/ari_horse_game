@@ -1772,6 +1772,7 @@ namespace World.EditorTools
             AddCars(inst, model);
             AddShops(inst, model);
             AddAnimals(inst, model);
+            AddSaleCrowd(inst, model);                               // B1388: people watching the sale from the stands
             AddSeats(inst, model);                                   // B1444: places to sit on its built-in seats
             TakeSeats(inst);                                         // B1806: the cinema's audience has some of them
             if (ModelLamps.TryGetValue(model, out var hallLamps))
@@ -1851,6 +1852,27 @@ namespace World.EditorTools
                     var box = first.gameObject.AddComponent<BoxCollider>();
                     box.center = new Vector3(b[i], b[i + 1], b[i + 2]);
                     box.size = new Vector3(Mathf.Abs(b[i + 3]), Mathf.Abs(b[i + 4]), Mathf.Abs(b[i + 5]));
+                }
+                // Its walls as lines too (B1937): every box that is thin, long and at least head high. A step through one is taken
+                // back by rule (World.SolidWalls), whatever becomes of the box.
+                var wallLines = new List<float>();
+                float wallFar = 0f;
+                for (int i = 0; i + 5 < b.Length; i += 6)
+                {
+                    float wallSx = Mathf.Abs(b[i + 3]), wallSy = Mathf.Abs(b[i + 4]), wallSz = Mathf.Abs(b[i + 5]);
+                    if (wallSy < 2.2f || Mathf.Min(wallSx, wallSz) > 0.32f || Mathf.Max(wallSx, wallSz) < 0.6f) continue;
+                    bool wallAlongX = wallSx > wallSz;
+                    float wallHalf = (wallAlongX ? wallSx : wallSz) * 0.5f + Mathf.Min(wallSx, wallSz) * 0.5f;      // to the outside of the corner
+                    wallLines.Add(b[i] - (wallAlongX ? wallHalf : 0f)); wallLines.Add(b[i + 2] - (wallAlongX ? 0f : wallHalf));
+                    wallLines.Add(b[i] + (wallAlongX ? wallHalf : 0f)); wallLines.Add(b[i + 2] + (wallAlongX ? 0f : wallHalf));
+                    wallLines.Add(b[i + 1] - wallSy * 0.5f); wallLines.Add(b[i + 1] + wallSy * 0.5f);
+                    wallFar = Mathf.Max(wallFar, new Vector2(Mathf.Abs(b[i]) + wallSx, Mathf.Abs(b[i + 2]) + wallSz).magnitude);
+                }
+                if (wallLines.Count > 0)
+                {
+                    var wallSet = first.gameObject.AddComponent<SolidWalls>();
+                    wallSet.walls = wallLines.ToArray();
+                    wallSet.reach = wallFar * Mathf.Max(1f, first.transform.lossyScale.x);
                 }
                 // The porch beam over the posts (camera thread, Dec 23: riders passed through it at Miller Homestead):
                 // build_town_art gives the posts boxes (0.14 x 2.62 x 0.14) but not the fascia at 2.8 m; add it here.

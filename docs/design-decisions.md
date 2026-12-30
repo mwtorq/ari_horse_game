@@ -1469,6 +1469,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   every finished piece of work logs estimate and actual;
   rates are measured again when the plan or model mix changes.
 - **Dec 29, 3:59 PM (B1935):** "Note I am now on an Ultra license, not Max": meter rates measured before this (on Max) overstate usage and are not used for percentages until measured again.
+- **Dec 29, 9:12 PM (B1935):** "You said 9:20", "Bad estimate": a clock time or ETA comes from the same table of working minutes as a usage estimate.
+  It is the time now plus the table's minutes, said to the minute and never rounded up to a tidy time, with no buffer added; build time is added only when a build is part of the job, taken from the last run of that kind.
 
 ## 24. Decisions still open
 
