@@ -150,6 +150,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 6:26 PM:** the game gets its own privacy policy, modeled on another policy of the user's and published on its own Google Site, https://sites.google.com/view/a-horse-chapter-privacy-policy (B1803).
 - **Dec 28, 10:51 AM (B1845):** "I want every build to go to Firebase, but do not want to email testers every time necessarily": every build is shared with a Firebase group that has only the user in it; testers get a build, and its email, only with the `notify testers` label (B1790).
 - **Dec 28, 1:39 PM:** the game keeps supporting iOS 16; the minimum is not raised to iOS 17, and the harmless Xcode warning about it stays (B1851).
+- **Dec 29, 12:14 PM:** the parents' setup guide says "iPad/iPhone" and speaks as "I", not "we", and points to the App Distribution bookmark for updates (B1898).
 
 ## 4. Art direction and look
 
@@ -1242,6 +1243,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 9:03 PM (B1405):** The game goes quiet when the iPhone or iPad is set to silent, like other games (thread's pick after the iPad turned out to be muted; user: "good choice on sound").
 - **Dec 25 (B1428):** "horse breathing noises are strange - unnatural": horse breaths use real, dark recordings at a natural level, soft at light work and silent once the horse has cooled.
 - **Dec 25, 12:41 PM (B1470):** owls and coyotes stay at night at the ranch ("We should have owls and coyotes at night!"); only sounds like human talking go ("Just not human talking").
+- **Dec 29, 10:00 PM:** the voices heard at night at the ranch are "fine" as they are, so that item is closed with no change (B1470).
 
 ## 18. Camera
 
@@ -1368,6 +1370,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 11:54 AM (B1851):** "include in 1399": the move to version 6 of the Unity build step goes into PR 1399 with the other workflow fixes, after one test build.
 - **Dec 28, 3:54 PM (B1866):** "can Android APK be added to Firebase?": yes, every `ongoing` APK goes to Firebase under the same rules as the iPhone version, beside the GitHub download.
 - **Dec 28, 5:12 PM (B1870):** a build that goes to testers describes "EVERYTHING since the LAST release where notify testers was flagged" in Firebase, on iPhone and Android; builds only the owner gets keep the short list.
+- **Dec 29, 3:50 PM:** the notes testers get with a build cover everything "since the last time notify testers was flagged yes", not only that build's own changes (B1934).
+- **Dec 29, 6:08 PM:** while builds are being watched, a separate live page shows each build's progress, with the "time and detail of steps completed or in progress"; it is for "realtime visibility", with "limited need to historic record" (B1936).
+- **Dec 29, 7:01 PM:** the Build progress page does "not show canceled builds", and "when waiting, show blocker build": a build that is waiting names the build it waits behind (B1936).
 
 ## 22. Assets, licenses and secrets
 
@@ -1471,6 +1476,16 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 29, 3:59 PM (B1935):** "Note I am now on an Ultra license, not Max": meter rates measured before this (on Max) overstate usage and are not used for percentages until measured again.
 - **Dec 29, 9:12 PM (B1935):** "You said 9:20", "Bad estimate": a clock time or ETA comes from the same table of working minutes as a usage estimate.
   It is the time now plus the table's minutes, said to the minute and never rounded up to a tidy time, with no buffer added; build time is added only when a build is part of the job, taken from the last run of that kind.
+- ~~**Dec 28, 3:08 PM:** the whole history of the work (all prompts, instructions and decisions) is saved as markdown in the repo every Monday, with private details left out because the repo is public (B1858).~~ Replaced by the Dec 29, 2:50 PM line below: it runs daily now.
+- **Dec 29, 2:50 PM:** the history archive runs "daily at 5am until further notice", not weekly; it still saves all prompts, instructions and decisions as markdown, with private details left out (B1858).
+- **Dec 29, 2:54 PM:** "No matter its timing, archive should always be since last archive run" (B1858).
+- **Dec 28, 3:16 PM:** each weekly archive run puts its markdown on a branch named archive, opens a PR and merges it into main by itself; a new session must be able to pick up the work from those files (B1858).
+- **Dec 29, 2:48 PM:** "Kick things up to use Fable where appropriate til Thurs": until the weekly reset on Thursday, Dec 31, 11 AM CST, threads use Fable where the work gains from it.
+- **Dec 29, 2:52 PM:** "All things being worked right now should land in one pr", with the work spread "across appropriate threads" (B1754).
+- **Dec 29, 10:06 PM:** the estimates log (each estimate beside what the work really took) is kept as a page the user can open, not only as a file (B1944).
+- **Dec 29, 10:04 PM (B1935):** "But you've been overestimating": the row of the minutes table is picked by the size of the change, not the subject, and while the cause is unknown only the fix row is quoted; the job is quoted again once the cause is found.
+- **Dec 29, 10:08 PM (B1935):** "Are you using this data to further tweak future estimates?": yes, by rule.
+  Every finished job is one line in the estimates data, and each row of the minutes table is recomputed as the median of its jobs every time a line is added.
 
 ## 24. Decisions still open
 
