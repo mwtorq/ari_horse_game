@@ -535,7 +535,7 @@ namespace Trailer
         // ------------------------------------------------------------------ screen
 
         static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-        static Rect Slot(int col) => new Rect(H * 0.5f + col * H * 2.9f, GameScreen.height * 0.42f + H * 1.25f, H * 2.7f, H);
+        static Rect Slot(int col) => Ranch.RanchHud.Side(new Rect(H * 0.5f + col * H * 2.9f, GameScreen.height * 0.42f + H * 1.25f, H * 2.7f, H));
 
         static Rect PanelRect()
         {

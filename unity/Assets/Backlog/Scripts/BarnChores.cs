@@ -82,7 +82,7 @@ namespace Backlog
             int rows = Mathf.Max(1, Mathf.FloorToInt((GameScreen.height - Ranch.RanchHud.BottomInset - top + H * 0.1f) / step));
             float left = GameScreen.safeArea.x + H * 0.4f;
             float pitch = rows == 1 ? Mathf.Min(H * 2.75f, (Ranch.RanchHud.ActionSlot(0, 1).x - left) / 3f) : H * 2.75f;
-            return new Rect(left + i / rows * pitch, top + i % rows * step, pitch - H * 0.15f, H);
+            return Ranch.RanchHud.SideSlot(3 + i);     // on top of the right-hand column, under the garden's row (B1967)
         }
 
         bool Over(Vector2 gui)

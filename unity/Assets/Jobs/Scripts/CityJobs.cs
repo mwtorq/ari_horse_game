@@ -1052,7 +1052,7 @@ namespace Jobs
             // Left edge, below the homestead and horse-market buttons (World.WorldInn, Market.MarketSpots).
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f);
             float w = Mathf.Min(h * 5.2f, GameScreen.width * 0.6f);
-            return World.WorldPanels.BelowEvening(new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 2.5f, w, h));
+            return Ranch.RanchHud.Side(new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 2.5f, w, h));
         }
 
         static Rect ShiftRect()

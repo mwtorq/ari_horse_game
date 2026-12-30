@@ -450,7 +450,7 @@ namespace HorseChapter.UiLook.EditorTools
                 b.Say("Every horse deserves a little something. Give two treats to a horse for me, and come and tell me when you have.", "Reward: 30 coins, 18 XP");
                 Vector3 head = cam.transform.position + cam.transform.forward * 6f + cam.transform.up * 0.4f;
                 b.Draw("Mary, treat shop owner", head, u);
-                Ranch.RanchHud.Button(new Rect(bh * 0.5f, GameScreen.height * 0.42f + bh * 1.25f, bh * 2.6f, bh), "Close", style);
+                Ranch.RanchHud.Button(Ranch.RanchHud.Side(new Rect(bh * 0.5f, GameScreen.height * 0.42f + bh * 1.25f, bh * 2.6f, bh)), "Close", style);   // where RanchQuests puts it (B1967)
             }
             else
             {

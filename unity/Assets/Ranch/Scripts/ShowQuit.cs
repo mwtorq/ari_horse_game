@@ -18,7 +18,7 @@ namespace Ranch
         public static Rect At()
         {
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, GameScreen.height * 0.42f + h * 1.3f, h * 2.6f, h);
+            return Ranch.RanchHud.Side(new Rect(h * 0.5f, GameScreen.height * 0.42f + h * 1.3f, h * 2.6f, h));
         }
 
         /// <summary>A round has begun: no question is open.</summary>

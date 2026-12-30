@@ -63,7 +63,7 @@ namespace Ranch
         static Rect ButtonRect(int row)
         {
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, GameScreen.height * 0.42f + row * h * 1.15f, h * 3.6f, h);
+            return RanchHud.SideSlot(row);         // on top of the right-hand column (B1967)
         }
 
         bool Over(Vector2 gui) => near && (ButtonRect(0).Contains(gui) || ButtonRect(1).Contains(gui));
