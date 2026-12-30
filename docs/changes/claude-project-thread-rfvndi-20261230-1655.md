@@ -1,2 +1,0 @@
-## backlog: Open
-| B1969 | HUD stills ran the build machine out of memory (check build 3697, run 52846184678, exit 137 at still 547 of about 560) | built, PR | Builds thread (standing rule: act on failures) | 2026-12-30 | `HudShots.One` made a new render target and readback texture for every still; it now reuses one of each per size through `ShotMemory` and logs the process size after each still. Not yet proven by a build. | B809, B1123 |
