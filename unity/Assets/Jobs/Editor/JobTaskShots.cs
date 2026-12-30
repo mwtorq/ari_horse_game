@@ -47,8 +47,9 @@ namespace Jobs.EditorTools
             var made = new List<GameObject>();
             try
             {
-                // On the open sidewalk at Finn's Farrier, where the tools still is taken, side on to the street.
-                Vector3 at = j.at.At(1.9f, 4.2f);
+                // On the open sidewalk at Finn's Farrier, where the tools still is taken, facing the street. The camera stays
+                // on the sidewalk too: the first try stood it in the street, inside a parked car.
+                Vector3 at = j.at.At(1.5f, 4.2f);
                 at.y = JobHorses.Ground(at);
                 Vector3 side = Vector3.Cross(Vector3.up, j.at.Out);         // along the sidewalk
                 fig.SetParent(null, true);
@@ -62,7 +63,7 @@ namespace Jobs.EditorTools
                 lamp.intensity = 4.5f;
                 lamp.range = 10f;
                 lamp.shadows = LightShadows.None;
-                lampGo.transform.position = at + j.at.Out * 1.8f + side * 1.2f + Vector3.up * 3.2f;
+                lampGo.transform.position = at + j.at.Out * 1.2f + side * 1.6f + Vector3.up * 3f;
 
                 int taken = 0;
                 foreach (var sh in shots)
@@ -70,7 +71,7 @@ namespace Jobs.EditorTools
                     try
                     {
                         // Stand afresh each time: the last pose must not carry into this one.
-                        fig.SetPositionAndRotation(at, Quaternion.LookRotation(side, Vector3.up));
+                        fig.SetPositionAndRotation(at, Quaternion.LookRotation(j.at.Out, Vector3.up));
                         if (anim != null)
                         {
                             anim.Rebind();
@@ -81,12 +82,12 @@ namespace Jobs.EditorTools
                             }
                             anim.Update(0f); anim.Update(0.3f);
                         }
-                        fig.SetPositionAndRotation(at, Quaternion.LookRotation(side, Vector3.up));
+                        fig.SetPositionAndRotation(at, Quaternion.LookRotation(j.at.Out, Vector3.up));
                         var bits = JobTask.StillPose(fig, sh.move, sh.t, sh.h, sh.tool, sh.load);
                         made.AddRange(bits);
-                        Vector3 mid = at + Vector3.up * 0.95f + side * 0.25f;
-                        cam.fieldOfView = 40f;
-                        cam.transform.position = mid + j.at.Out * 2.5f + side * 1.5f + Vector3.up * 0.35f;
+                        Vector3 mid = at + Vector3.up * 0.95f + j.at.Out * 0.25f;
+                        cam.fieldOfView = 46f;
+                        cam.transform.position = at + side * 2.3f + j.at.Out * 0.85f + Vector3.up * 1.35f;
                         cam.transform.LookAt(mid);
                         render(cam, Path.Combine(dir, $"jobs-task-{sh.name}.png"));
                         taken++;
