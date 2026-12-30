@@ -108,6 +108,8 @@ namespace World.EditorTools
             }
             crowd.groups = groups;
             crowd.heads = heads.ToArray();
+            // B1942: the side stands look across the hall (the ring is at x 38), so their nods turn with them
+            crowd.facing = heads.Select(h => Mathf.Abs(h.localPosition.x - 38f) < 10f ? 0f : h.localPosition.x > 38f ? 90f : -90f).ToArray();
             var watch = new GameObject("Sale Hours");
             watch.transform.SetParent(inst.transform, false);
             watch.transform.localPosition = new Vector3(38f, 1f, 8f);       // the auction ring (Blender -38, -8)
