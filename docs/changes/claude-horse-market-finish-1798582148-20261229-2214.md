@@ -1,2 +1,0 @@
-## backlog: Open
-| B1382 | The City Horse Market's stock tanks still read as gray boxes in Unity; rail blankets and saddles are slabs (part of B1080) | built, awaiting your check | Thread "Make the City Horse Market much bigger" | 2026-12-29 | Tanks get rolled ribs and rim, a float valve and a green hose along the ground; blankets drape over the rail with a hem and straps; real saddles sit on the arena rail | B1359 |
