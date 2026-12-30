@@ -347,6 +347,35 @@ def _chalkboards():
     return im.filter(ImageFilter.GaussianBlur(0.7))
 
 
+# B1961 (user, Dec 30, 2026: "Grocery aisle signs"): the supermarket's hanging aisle boards were blank. The goods atlas
+# is full, so their four lettered faces go on the two unused strips of the last trade-board cell, two to a strip.
+AISLE_BOARDS = [("CANNED\nGOODS", (36, 84, 52)), ("DAIRY\n& EGGS", (30, 70, 130)), ("BREAD &\nCEREAL", (150, 40, 30)),
+                ("SNACKS\n& CANDY", (150, 40, 30))]
+
+
+def _aisle_board(text, ink, W, H):
+    im = Image.new("RGB", (W, H), (244, 240, 226))
+    d = ImageDraw.Draw(im)
+    d.rectangle([5, 5, W - 6, H - 6], outline=ink, width=5)
+    f = _font(54)
+    lines = text.split("\n")
+    for k, ln in enumerate(lines):
+        bb = d.textbbox((0, 0), ln, font=f)
+        d.text(((W - (bb[2] - bb[0])) / 2 - bb[0], H / 2 + (k - len(lines) / 2) * 58 + 4), ln, font=f, fill=ink)
+    return im
+
+
+def _aisle_cell():
+    """(cell, first free row) of the trade-board cell that holds the aisle boards."""
+    return "trade%d" % ((len(SIGN_ORDER) - 1) // BOARD_ROWS), len(SIGN_ORDER) % BOARD_ROWS
+
+
+def _aisle_sub(k):
+    row = _aisle_cell()[1] + k // 2
+    rh = (1024 // BOARD_ROWS) / 1024.0
+    return ((k % 2) / 2 + 0.006, 1.0 - (row + 1) * rh + 0.004, (k % 2 + 1) / 2 - 0.006, 1.0 - row * rh - 0.004)
+
+
 SIGNS = ["open", "thanks", "sale", "new", "special", "calendar"]      # 2 x 3 on the "signs" cell
 
 
@@ -615,7 +644,13 @@ class Library:
         at.add("signs", _signs(), smooth=0.3, span=2)
         at.add("prints", _trade_prints(), smooth=0.35)
         for b in range(0, len(SIGN_ORDER), BOARD_ROWS):
-            at.add("trade%d" % (b // BOARD_ROWS), _trade_boards(SIGN_ORDER[b:b + BOARD_ROWS]), smooth=0.35, span=2)
+            sheet = _trade_boards(SIGN_ORDER[b:b + BOARD_ROWS])
+            if "trade%d" % (b // BOARD_ROWS) == _aisle_cell()[0]:             # B1961: the grocery's aisle boards on its unused strips
+                row, H = _aisle_cell()[1], 1024 // BOARD_ROWS
+                assert 0 < row and row + (len(AISLE_BOARDS) + 1) // 2 <= BOARD_ROWS, "no free strips left for the aisle boards"
+                for k, (text, ink) in enumerate(AISLE_BOARDS):
+                    sheet.paste(_aisle_board(text, ink, 512, H), ((k % 2) * 512, (row + k // 2) * H))
+            at.add("trade%d" % (b // BOARD_ROWS), sheet, smooth=0.35, span=2)
         for key, (pid, tris, metal, smooth) in ASSETS.items():
             self._load(key, pid, tris, metal, smooth)
         self._saddle(os.path.join(ranch_art, "Models", "PaintHorse.fbx"))
