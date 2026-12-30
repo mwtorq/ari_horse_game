@@ -27,6 +27,49 @@ namespace Ranch
             return false;
         }
 
+        /// <summary>Whether the view from `eye` (the camera) reaches a horse, person or thing standing at `feet`, for a name
+        /// label, price card or sparkle that floats over it (user, Dec 29, 2026: "Text bleeding through wall at Ethan's",
+        /// B1945: a stud's name showed on the wall of the shop next door). Every label drawn over something in the world asks
+        /// here first. Two lines, one to its body and one to where the label floats at `top` meters: the label shows while
+        /// either is free, so a stall front or a fence in front of a horse does not take its name away, and a wall does.
+        /// The last `near` meters are not looked at, which are the thing itself.</summary>
+        public static bool Seen(Vector3 eye, Vector3 feet, float top = 2.35f, float near = 1.2f)
+        {
+            return Open(eye, feet + Vector3.up * Mathf.Min(1.4f, top), near) || Open(eye, feet + Vector3.up * top, near);
+        }
+
+        /// <summary>The same for the game's camera; with no camera, nothing is hidden.</summary>
+        public static bool Seen(Camera cam, Vector3 feet, float top = 2.35f, float near = 1.2f) => cam == null || Seen(cam.transform.position, feet, top, near);
+
+        static bool Open(Vector3 eye, Vector3 to, float near)
+        {
+            Vector3 way = to - eye;
+            float far = way.magnitude - near;
+            return far < 0.15f || Free(eye, way.normalized, far);
+        }
+
+        /// <summary>For the build's check: a label behind a wall hides and one in the open shows; what is wrong, or null.</summary>
+        public static string SeenTest()
+        {
+            var at = new Vector3(40000f, 5000f, 40000f);            // far from everything in the world
+            Vector3 eye = at + new Vector3(0f, 1.8f, -6f);
+            if (!Seen(eye, at)) return "a name label in the open is hidden";
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.name = "LabelCheckWall";
+            wall.transform.position = at + new Vector3(0f, 2f, -3f);
+            wall.transform.localScale = new Vector3(8f, 4f, 0.2f);
+            Physics.SyncTransforms();
+            bool through = Seen(eye, at);
+            wall.transform.localScale = new Vector3(8f, 1.2f, 0.2f);  // a stall front: the label over it still shows
+            wall.transform.position = at + new Vector3(0f, 0.6f, -3f);
+            Physics.SyncTransforms();
+            bool overFront = Seen(eye, at);
+            Object.DestroyImmediate(wall);
+            Physics.SyncTransforms();
+            if (through) return "a name label shows through a wall";
+            return overFront ? null : "a name label over a stall front is hidden";
+        }
+
         static bool Free(Vector3 from, Vector3 way, float far)
         {
             int n = Physics.RaycastNonAlloc(from, way, between, far, ~0, QueryTriggerInteraction.Ignore);
