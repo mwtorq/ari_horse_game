@@ -734,6 +734,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - It must never look blocky, voxel, bubbly or chibi.
 - The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame.
 - Every shop and business sign has its own lettering and paint that suit the trade, outside and inside: gold leaf on black for the jeweler and the bookshop, western slab letters on weathered boards for the tack and feed stores, scripts on pastel paint for the bakeries and cafés, red-and-white enamel for the diners, clean enamel for the vet and block-shadow slab letters for the general stores, so no two shops in a town look alike.
+  - The grocery's board over the counter, the NEW ARRIVALS card and the name boards of Rhea's Diner and Lottie's Tea Room are lettered in faces whose S reads as an S (B1960).
 - Every sign face is a distinctive display font (28 of them, such as Rye, Sancreek, Peralta, Limelight, Chango, Lobster and Great Vibes), never a plain or typewriter-like face.
 - Painted signs use proper curly apostrophes, and a name that ends in s takes only the apostrophe: Alexis’ Farm, Otis’ Feed and Seed, Wes’ Tack (B1925).
 - The painted trade boards over the shelves, the OPEN, SALE and thank-you cards and the chalkboard menus inside are lettered the same way.
@@ -780,6 +781,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - In the new style, steep banks such as the Red Bluffs show their rock and sand at its true size instead of stretched into smooth streaks down the slope.
 - The tundra's snow is drawn in white drifts with blue hollows all year.
 - Streets in town and the city are a drawn mid gray.
+  - Every street on the city's edge is full width: the outer lane runs on around each step of the edge and through every crossing, with a flush concrete band along its outside, so no lane stops in bare ground (B1957).
+  - You can walk and ride straight under the traffic lights' mast arms; only the pole itself is solid (B1962).
 - Painted house walls are one even color, even the deep red ones.
 - After dark, windows and lamps glow a warm yellow in the new style.
 - On devices that draw without HDR, such as 3 GB iPads, the new style rolls its brightest colors off softly instead of cutting them to white.

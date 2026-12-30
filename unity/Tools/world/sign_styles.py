@@ -41,8 +41,14 @@ FONTS = {         # display faces only (user, Dec 24: "should not be things like
 UPPER = {"rye", "sancreek", "limelight", "monoton", "bungeeshade", "bungeeinline", "cinzel", "marcellus"}   # set in capitals
 
 
+# Faces that misread on a sign, and the face lettered in their place. Fascinate draws its S as one slanted stroke, so
+# GROCERIES read as "GROCERIEJ" over the grocery counter (user, Dec 30, 2026: "Sign", B1960). The key stays in the looks,
+# so no other shop's board changes; only the letters drawn for it do. sign_check.py fails a look that names one directly.
+RETIRED = {"fascinate": "chango"}
+
+
 def font_path(key):
-    return os.path.join(FONT_DIR, FONTS[key])
+    return os.path.join(FONT_DIR, FONTS[RETIRED.get(key, key)])
 
 
 def font(key, size):

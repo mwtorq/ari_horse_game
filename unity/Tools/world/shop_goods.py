@@ -147,7 +147,7 @@ TRADE_LOOKS = {
     "garden": ("slab", "berkshire"), "feed": ("western", "sancreek"), "treats": ("script", "shrikhand"), "tack": ("western", "rye"),
     "clothing": ("gilt", "abril"), "equipment": ("slab", "germania"), "farrier": ("western", "peralta"), "general": ("slab", "emblema"),
     "sales": ("gilt", "cinzel"), "breeding": ("gilt", "yeseva"), "vet": ("enamel", "bungeeinline"), "bakery": ("script", "pacifico"),
-    "cafe": ("script", "yellowtail"), "diner": ("enamel", "bungeeshade"), "grocery": ("plain", "fascinate"), "jewelry": ("gilt", "limelight"),
+    "cafe": ("script", "yellowtail"), "diner": ("enamel", "bungeeshade"), "grocery": ("plain", "ranchers"), "jewelry": ("gilt", "limelight"),
     "books": ("gilt", "marcellus"), "gifts": ("script", "playball"), "fish": ("enamel", "chango"),
 }
 
@@ -372,8 +372,8 @@ def _signs():
     field(2, (244, 204, 60), (170, 30, 26))
     center(2, "SALE", 66, 150, (170, 30, 26), "shrikhand")
     field(3, (242, 240, 232), (36, 70, 130))
-    center(3, "NEW", 34, 120, (36, 70, 130), "fascinate")
-    center(3, "ARRIVALS", 186, 80, (36, 70, 130), "fascinate")
+    center(3, "NEW", 34, 120, (36, 70, 130), "germania")
+    center(3, "ARRIVALS", 186, 80, (36, 70, 130), "germania")
     field(4, (34, 72, 50), (232, 222, 190))
     center(4, "Today\u2019s", 30, 96, (232, 222, 190), "pacifico")
     center(4, "SPECIAL", 182, 92, (244, 204, 60), "chango")
@@ -2056,7 +2056,12 @@ def extras(g, theme, hw, hd, fl, WT, cols=None):
         g.scale(cx1 - 0.4, 2.35 + bk(), top, 0.0)
     # ---- signage and the small things a working shop collects (B511 third pass)
     # OPEN beside the door outside, "Thank You, Come Again" over the door inside
-    g.panel("signs", _sign_sub("open"), 1.18, -hd - 0.03, fl + 1.55, 0.36, 0.24, -math.pi / 2, frame="paint_white", depth=0.015, border=0.015)
+    if LAYOUT.get("isl_fixed"):
+        # a city store's is smaller and sits flat on the brick pier between the door post and the plate glass (0.89 to
+        # 1.20 m): the town size hung 0.18 m out over the glass, which is set back, so it stood in the air (B1959)
+        g.panel("signs", _sign_sub("open"), 1.045, -hd, fl + 1.55, 0.24, 0.16, -math.pi / 2, frame="paint_white", depth=0.012, border=0.012)
+    else:
+        g.panel("signs", _sign_sub("open"), 1.18, -hd - 0.03, fl + 1.55, 0.36, 0.24, -math.pi / 2, frame="paint_white", depth=0.015, border=0.015)
     # (a city store's is smaller, to sit between the doorway and the crown molding; B1829)
     if LAYOUT.get("isl_fixed"):
         g.panel("signs", _sign_sub("thanks"), 0.0, -hd + WT + 0.02, fl + 2.57, 0.33, 0.198, math.pi / 2, frame="rack_wood", depth=0.015, border=0.014)

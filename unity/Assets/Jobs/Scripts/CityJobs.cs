@@ -809,6 +809,10 @@ namespace Jobs
         /// <summary>The three-dot list row of the Jobs button (rows 0 to 10 belong to other screens; 10 is the Theater page).</summary>
         public const int MenuRow = 11;
         const float Reach = 30f;
+        /// <summary>A job at a store on a street shows its button only at that store's own door (B1958: the feed store's
+        /// button showed at the grocery store's door, 19 m away across the street, and out in the street). The sidewalk is 3 m deep.</summary>
+        const float DoorReach = 6f;
+        static float ReachOf(Job j) => j.at.name == FeedStore.name || j.at.name == Farrier.name || j.at.name == VetClinic.name ? DoorReach : Reach;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
@@ -1029,12 +1033,13 @@ namespace Jobs
                 }
             }
             nearJob = null;
+            float best = float.MaxValue;
             foreach (var j in All)
             {
-                float dx = j.at.x - p.x, dz = j.at.z - p.z;
-                if (dx * dx + dz * dz > Reach * Reach) continue;
-                if (Has(j)) { nearJob = j; break; }
-                if (nearJob == null) nearJob = j;
+                float dx = j.at.x - p.x, dz = j.at.z - p.z, far = dx * dx + dz * dz, reach = ReachOf(j);
+                if (far > reach * reach) continue;
+                if (Has(j)) far -= 1e6f;                       // a job you hold comes before one you could take
+                if (far < best) { best = far; nearJob = j; }
             }
         }
 
