@@ -719,6 +719,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 2:32 PM:** tapping the town notice board's notice closes it, so Ride and the horse's other buttons can be reached beside the board (B1861).
 - **Dec 28, 2:47 PM:** on foot, a standing horse is solid: you stop at its side, and walking into it never pushes it (B1864).
 - **Dec 29, 10:29 PM (B1945):** "Text bleeding through wall at Ethan's": a name label, price card or sparkle that floats over something in the world shows only while the camera can see it; none shows through a wall.
+- **Dec 30, 12:18 PM:** the buttons at the bottom right of the screen stay in one column where they can; Send home goes below Get off, not in a second column beside Jump (B1965).
+- **Dec 30, 12:22 PM:** the other bottom right buttons go into the one column too: Graze while riding, the dressage practice buttons and the on-foot horse buttons (B1965).
 
 ## 9. Horse care and needs
 
