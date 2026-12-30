@@ -1530,6 +1530,7 @@ Use those only for testing a branch.
   - **Gems** are the rare currency for better items (see Progression).
 - **Daily tasks:** three a day, with coin and XP rewards, under three-dot menu > Tasks, with the main task and today's favors.
 - **Daily favors:** every named townsperson (shopkeepers, farm owners, show hosts, stablehands, merfolk) has one request a day, such as brushing, feeding, jumping, watering, bringing treats or swimming, for a reward.
+  - Talk only shows for someone who is really there: a shopkeeper who has gone home for the night does not answer from an empty spot (B1938).
   - What people say shows as a short speech bubble over their head, with their name on a tag and at most two lines at a time; tap the bubble for the rest (B701).
 - **Ribbons and XP in the bag:** the bag shows your level, your XP toward the next level and a progress bar.
   - Its Ribbons page keeps every ribbon and championship cup you win, with the game day and time, the event, your place, the horse and the score or time.

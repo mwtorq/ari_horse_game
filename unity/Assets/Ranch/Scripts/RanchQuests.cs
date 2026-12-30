@@ -106,6 +106,7 @@ namespace Ranch
             foreach (var p in people)
             {
                 if (p.role != role || p.at == null) continue;
+                if (!Here(p)) return false;
                 Vector3 gap = p.at.position - from;
                 gap.y = 0f;
                 return gap.magnitude <= HostReach;
@@ -209,6 +210,18 @@ namespace Ranch
             return note;
         }
 
+        /// <summary>Whether this person is really standing there (B1938; user, Dec 29, 2026: "Talk to Juan and get a response
+        /// when he isn't there and shop is closed"). A shopkeeper who has gone home for the night keeps their place in the
+        /// scene, only unseen, and nobody talks to an empty spot: not away by their hours, and drawn.</summary>
+        static bool Here(Person p)
+        {
+            if (p.at == null || !p.at.gameObject.activeInHierarchy) return false;
+            if (!People.PersonWander.IsAround(p.name)) return false;
+            if (p.at.TryGetComponent(out People.PersonWander w) && w.Away) return false;
+            foreach (var r in p.at.GetComponentsInChildren<Renderer>()) if (r.enabled) return true;
+            return false;
+        }
+
         void Update()
         {
             if (Time.time > lookAt) { lookAt = Time.time + 6f; if (Stale) FindPeople(); }
@@ -221,9 +234,9 @@ namespace Ranch
             {
                 if (p.at == null || !p.at.gameObject.activeInHierarchy) continue;
                 float d = (p.at.position - transform.position).sqrMagnitude;
-                if (d < best && RanchSight.Person(transform.position, p.at)) { best = d; near = p; }
+                if (d < best && Here(p) && RanchSight.Person(transform.position, p.at)) { best = d; near = p; }
             }
-            if (open != null && (open.at == null || (open.at.position - transform.position).sqrMagnitude > 36f)) open = null;
+            if (open != null && (open.at == null || (open.at.position - transform.position).sqrMagnitude > 36f || !Here(open))) open = null;
         }
 
         static Rect TalkRect()
