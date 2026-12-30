@@ -632,15 +632,29 @@ namespace People
             lift = Mathf.MoveTowards(lift, need, Time.deltaTime * 0.6f);
             if (lift < 0.0005f) return;
             var up = Vector3.up * lift;
+            // The foot goals come on gradually over the first centimeter and each knee is told to stay in front of
+            // its hip (B1971). Before, the goals switched fully on and off with every stride and the solver chose the
+            // knee's side by itself, so on bodies that need the lift (Danny, Joe) the knees wobbled as they walked.
+            float w = Mathf.Clamp01(lift / 0.01f);
             anim.bodyPosition += up;
-            anim.SetIKPositionWeight(AvatarIKGoal.LeftFoot, 1f);
-            anim.SetIKPositionWeight(AvatarIKGoal.RightFoot, 1f);
-            anim.SetIKRotationWeight(AvatarIKGoal.LeftFoot, 1f);
-            anim.SetIKRotationWeight(AvatarIKGoal.RightFoot, 1f);
+            anim.SetIKPositionWeight(AvatarIKGoal.LeftFoot, w);
+            anim.SetIKPositionWeight(AvatarIKGoal.RightFoot, w);
+            anim.SetIKRotationWeight(AvatarIKGoal.LeftFoot, w);
+            anim.SetIKRotationWeight(AvatarIKGoal.RightFoot, w);
             anim.SetIKRotation(AvatarIKGoal.LeftFoot, anim.GetIKRotation(AvatarIKGoal.LeftFoot));
             anim.SetIKRotation(AvatarIKGoal.RightFoot, anim.GetIKRotation(AvatarIKGoal.RightFoot));
             anim.SetIKPosition(AvatarIKGoal.LeftFoot, l + up);
             anim.SetIKPosition(AvatarIKGoal.RightFoot, r + up);
+            Knee(AvatarIKHint.LeftKnee, HumanBodyBones.LeftUpperLeg, l + up, w);
+            Knee(AvatarIKHint.RightKnee, HumanBodyBones.RightUpperLeg, r + up, w);
+        }
+
+        void Knee(AvatarIKHint knee, HumanBodyBones thigh, Vector3 foot, float w)
+        {
+            var hip = anim.GetBoneTransform(thigh);
+            if (hip == null) return;
+            anim.SetIKHintPosition(knee, (hip.position + foot) * 0.5f + transform.forward * 0.6f);
+            anim.SetIKHintPositionWeight(knee, w);
         }
 
         void SetSpeed(float s)
