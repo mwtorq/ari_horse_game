@@ -603,6 +603,7 @@ Each sport has a venue out in the countryside, with a host:
   - A galvanized water tank stands on a timber frame beside the equipment barn, the vintner's house has a fenced kitchen garden with raised beds of greens and staked tomatoes, and the farm shop has flower barrels at its arbor and a pyramid of show barrels at its side.
   - The churchyard's headstones carry worn inscriptions and ragged lichen, and moss banks against the feet of the Standing Stones.
   - Long grass grows against the headstones and the Standing Stones, which are wedged with packing stones; one grave has a jar of flowers, and the churchyard cross is a wheel cross on worn steps.
+  - The vintner's house is furnished inside with paneled walls, curtains, a sofa you can sit on by a low table, a plate hutch, a tall clock and rugs; the bunkhouse has curtains, rag rugs, boots by the bunks, a wood box and a lantern on the table.
   - The farm buildings have gutters and downspouts; the barn's back has battens, a cross-braced sliding hay door and louvered vents, and the tin roofs have standing seams with a few rusty sheets.
   - Behind the winery a lean-to shelters stacked barrels and picking bins, with a rain barrel under the downspout and a weathervane on the ridge.
   - Inside the Hillside Chapel the pews face the altar and you can sit in them, with hymnals in the racks; the chancel has a rail with turned balusters, a paneled reredos, an open Bible and flowers on the altar, tall candle stands, a rug and wall sconces.
