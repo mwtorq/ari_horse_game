@@ -111,65 +111,154 @@ def add(a, b, mi, rot=None):
         for l in f.loops: l[uv].uv = PAINT_UV
 
 
+def ring_frame(d):
+    """Two unit vectors square to direction d."""
+    d = d.normalized()
+    up = Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))
+    a = d.cross(up).normalized()
+    return a, d.cross(a).normalized()
+
+
+def pipe(pts, r, mi, sides=10, bend=0.06, smooth=True):
+    """A round tube through the points, its corners bent in an arc (not mitered), ends capped."""
+    pts = [Vector(p) for p in pts]
+    path = [pts[0]]
+    for k in range(1, len(pts) - 1):                      # round each corner
+        a, b, c = pts[k - 1], pts[k], pts[k + 1]
+        rr = min(bend, (b - a).length * 0.45, (c - b).length * 0.45)
+        p0, p1 = b + (a - b).normalized() * rr, b + (c - b).normalized() * rr
+        for t in (0.0, 0.25, 0.5, 0.75, 1.0):
+            path.append((1 - t) ** 2 * p0 + 2 * t * (1 - t) * b + t * t * p1)
+    path.append(pts[-1])
+    rings = []
+    u = None
+    for k, c in enumerate(path):
+        d = (path[min(k + 1, len(path) - 1)] - path[max(k - 1, 0)])
+        a, b2 = ring_frame(d)
+        if u is not None:                                 # keep the rings from twisting along the tube
+            a = (u - d.normalized() * u.dot(d.normalized())).normalized()
+            b2 = d.normalized().cross(a)
+        u = a
+        rings.append([bm.verts.new(c + (a * math.cos(2 * math.pi * i / sides) + b2 * math.sin(2 * math.pi * i / sides)) * r)
+                      for i in range(sides)])
+    faces = []
+    for k in range(len(rings) - 1):
+        for i in range(sides):
+            faces.append(bm.faces.new((rings[k][i], rings[k][(i + 1) % sides], rings[k + 1][(i + 1) % sides], rings[k + 1][i])))
+    faces.append(bm.faces.new(list(reversed(rings[0]))))
+    faces.append(bm.faces.new(rings[-1]))
+    for f in faces:
+        f.material_index = mi
+        f.smooth = smooth and len(f.verts) == 4
+        for l in f.loops: l[uv].uv = PAINT_UV
+    return faces
+
+
 def tube(p, q, r, mi):
-    """A square bar from p to q."""
-    p, q = Vector(p), Vector(q)
-    d = q - p
-    rot = d.to_track_quat('Z', 'Y').to_matrix()
-    add((-r, -r, -d.length / 2), (r, r, d.length / 2), mi, rot)
-    for v in bm.verts[-8:]:
-        v.co += (p + q) / 2
+    """A round bar from p to q."""
+    pipe([p, q], r, mi)
+
+
+def rbox(a, b, mi, bevel=0.012, segments=2):
+    """A box with rounded edges (a molded housing, a lamp lens)."""
+    n0 = len(bm.verts)
+    add(a, b, mi)
+    bm.verts.ensure_lookup_table()
+    vs = bm.verts[n0:]
+    es = list({e for v in vs for e in v.link_edges})
+    out = bmesh.ops.bevel(bm, geom=es, offset=bevel, segments=segments, affect='EDGES', profile=0.5)
+    for f in out['faces']:
+        f.material_index = mi
+        f.smooth = True
+        for l in f.loops: l[uv].uv = PAINT_UV
 
 
 front, back = blo.y, bhi.y
 half = bhi.x
 roof = bhi.z
 rear_y = axles['Wheel_RL'].y
-# Flared fenders over the dual rear wheels, in the truck's paint.
+# Flared fenders over the dual rear wheels, in the truck's paint: one smooth arch each, thick at the lip, that
+# follows the tire and blends back into the bed side.
 for s in (() if SINGLE else (-1, 1)):
-    x0, x1 = s * (half - 0.05), s * (abs(axles['Wheel_RL'].x) + DUAL + 0.17)
-    ra, n = R1 + 0.11, 9
-    for k in range(n):                                   # an arched flare that follows the tire
-        a0 = math.radians(8 + 164 * k / n); a1 = math.radians(8 + 164 * (k + 1) / n); am = (a0 + a1) / 2
-        seg = 2 * ra * math.sin((a1 - a0) / 2) + 0.012
-        add((x0, -seg / 2, -0.03), (x1, seg / 2, 0.03), paint_i, Matrix.Rotation(math.pi / 2 - am, 3, 'X'))
-        for v in bm.verts[-8:]:
-            v.co += Vector((0, rear_y - math.cos(am) * ra, R1 + math.sin(am) * ra)) - Vector(((x0 + x1) / 2, 0, 0)) + Vector(((x0 + x1) / 2, 0, 0))
-    add((x1 - s * 0.09, rear_y - 0.05, R1 + ra + 0.03), (x1 - s * 0.03, rear_y + 0.05, R1 + ra + 0.05), AMBER)   # fender light
-# Grille guard.
-gy = front - 0.07
-gz0, gz1 = R1 + 0.02, blo.z + (roof - blo.z) * 0.60
+    x0, x1 = s * (half - 0.04), s * (abs(axles['Wheel_RL'].x) + DUAL + 0.16)
+    ra, n = R1 + 0.10, 28
+    prof = ((x0, 0.16), (x0 + (x1 - x0) * 0.55, 0.10), (x1 - s * 0.03, 0.035), (x1, 0.0), (x1, -0.035), (x1 - s * 0.035, -0.04), (x0, -0.04))
+    rows = []
+    for k in range(n + 1):
+        am = math.radians(4 + 172 * k / n)
+        ease = min(1.0, math.sin(math.radians(180 * k / n)) * 2.2 + 0.25)       # the flare tapers into the body at both ends
+        rows.append([bm.verts.new((x0 + (px - x0) * ease, rear_y - math.cos(am) * (ra + pr), R1 + math.sin(am) * (ra + pr))) for px, pr in prof])
+    fl = []
+    for k in range(n):
+        for i in range(len(prof)):
+            q = (rows[k][i], rows[k][(i + 1) % len(prof)], rows[k + 1][(i + 1) % len(prof)], rows[k + 1][i])
+            fl.append(bm.faces.new(q if s > 0 else tuple(reversed(q))))
+    fl.append(bm.faces.new(rows[0] if s < 0 else list(reversed(rows[0]))))
+    fl.append(bm.faces.new(rows[-1] if s > 0 else list(reversed(rows[-1]))))
+    for f in fl:
+        f.material_index = paint_i
+        f.smooth = len(f.verts) == 4
+        for l in f.loops: l[uv].uv = PAINT_UV
+    rbox((x1 - s * 0.10, rear_y - 0.06, R1 + ra + 0.035), (x1 - s * 0.03, rear_y + 0.06, R1 + ra + 0.062), AMBER, 0.008)   # fender light
+# Mud flaps behind the rear wheels, hung from a bar.
+fx = abs(axles['Wheel_RL'].x) + (0.0 if SINGLE else DUAL / 2)
+fw = 0.17 if SINGLE else 0.33
 for s in (-1, 1):
-    tube((s * 0.42, gy, gz0), (s * 0.42, gy, gz1), 0.028, BLACK)
-    tube((s * 0.42, gy, gz0 + 0.1), (s * 0.42, front + 0.12, gz0 + 0.1), 0.035, BLACK)                # mounts
-    tube((s * 0.42, gy, gz1), (s * (half - 0.22), gy + 0.05, gz1 - 0.06), 0.022, BLACK)               # headlight hoops
-    tube((s * (half - 0.22), gy + 0.05, gz1 - 0.06), (s * (half - 0.22), gy + 0.05, gz1 - 0.34), 0.022, BLACK)
-    tube((s * (half - 0.22), gy + 0.05, gz1 - 0.34), (s * 0.42, gy, gz1 - 0.36), 0.022, BLACK)
-for z in (gz0 + 0.12, (gz0 + gz1) / 2, gz1 - 0.02):
-    tube((-0.42, gy, z), (0.42, gy, z), 0.024, BLACK)
-# Tow mirrors on arms.
+    rbox((s * fx - fw, rear_y + R1 + 0.10, 0.16), (s * fx + fw, rear_y + R1 + 0.125, R1 + 0.16), BLACK, 0.006, 1)
+    rbox((s * fx - fw * 0.8, rear_y + R1 + 0.095, 0.2), (s * fx + fw * 0.8, rear_y + R1 + 0.1, 0.24), MIRROR, 0.002, 1)   # bright weight strip
+# Grille guard: two flat uprights with a bent tube hoop around each headlight and three cross tubes.
+gy = front - 0.085
+gz0, gz1 = R1 - 0.02, blo.z + (roof - blo.z) * 0.60
+hx = half - 0.16
+for s in (-1, 1):
+    rbox((s * 0.40, gy - 0.012, gz0), (s * 0.46, gy + 0.05, gz1 + 0.02), BLACK, 0.01)                 # plate upright
+    rbox((s * 0.40, gy + 0.03, gz0 + 0.06), (s * 0.46, front + 0.14, gz0 + 0.13), BLACK, 0.008)       # frame mount
+    pipe([(s * 0.43, gy + 0.02, gz1 - 0.02), (s * hx, gy + 0.07, gz1 - 0.05), (s * hx, gy + 0.07, gz1 - 0.36),
+          (s * 0.43, gy + 0.02, gz1 - 0.39)], 0.022, BLACK, bend=0.09)                               # headlight hoop
+    for z in (gz1 - 0.15, gz1 - 0.26):
+        pipe([(s * 0.46, gy + 0.02, z), (s * hx, gy + 0.07, z)], 0.011, BLACK)                        # brush bars
+for z in (gz0 + 0.14, (gz0 + gz1) / 2, gz1 - 0.04):
+    pipe([(-0.40, gy + 0.02, z), (0.40, gy + 0.02, z)], 0.024, BLACK)
+# Tow mirrors: a two-arm bracket on the door and a tall molded head with a main glass and a small spot glass.
 my = glo.y + (ghi.y - glo.y) * 0.16
 mz = glo.z + 0.1
 for s in (-1, 1):
-    tube((s * (half - 0.12), my, mz + 0.1), (s * (half + 0.16), my - 0.02, mz + 0.12), 0.016, BLACK)
-    tube((s * (half - 0.12), my, mz - 0.06), (s * (half + 0.16), my - 0.02, mz - 0.02), 0.016, BLACK)
-    add((s * (half + 0.12), my - 0.06, mz - 0.08), (s * (half + 0.24), my + 0.0, mz + 0.2), BLACK)
-    add((s * (half + 0.132), my + 0.0, mz - 0.065), (s * (half + 0.228), my + 0.006, mz + 0.185), MIRROR)
-# Five clearance lights across the front of the roof.
+    pipe([(s * (half - 0.13), my + 0.02, mz + 0.12), (s * (half + 0.04), my, mz + 0.14), (s * (half + 0.17), my - 0.02, mz + 0.13)], 0.014, BLACK, bend=0.05)
+    pipe([(s * (half - 0.13), my + 0.02, mz - 0.07), (s * (half + 0.04), my, mz - 0.05), (s * (half + 0.17), my - 0.02, mz - 0.03)], 0.014, BLACK, bend=0.05)
+    rbox((s * (half + 0.115), my - 0.075, mz - 0.10), (s * (half + 0.255), my + 0.0, mz + 0.22), BLACK, 0.022, 3)
+    add((s * (half + 0.13), my - 0.004, mz + 0.0), (s * (half + 0.24), my + 0.006, mz + 0.205), MIRROR)
+    add((s * (half + 0.13), my - 0.004, mz - 0.085), (s * (half + 0.24), my + 0.006, mz - 0.015), MIRROR)
+    add((s * (half + 0.15), my - 0.082, mz + 0.08), (s * (half + 0.22), my - 0.07, mz + 0.105), AMBER)   # turn light on the housing
+# Five clearance lights across the front of the roof, each a low rounded lens.
 ly = glo.y + (ghi.y - glo.y) * 0.34
 for x in (-0.5, -0.25, 0.0, 0.25, 0.5):
-    add((x - 0.045, ly - 0.03, roof - 0.005), (x + 0.045, ly + 0.03, roof + 0.03), AMBER)
-# Rack behind the cab.
+    rbox((x - 0.05, ly - 0.03, roof - 0.01), (x + 0.05, ly + 0.035, roof + 0.026), AMBER, 0.011, 3)
+# Rack behind the cab: one bent tube hoop, cross tubes and a punched plate behind the window.
 ry = ghi.y + 0.2
-rz0, rz1 = glo.z - 0.12, roof + 0.02
-for s in (-1, 1):
-    tube((s * (half - 0.14), ry, rz0), (s * (half - 0.14), ry, rz1), 0.03, BLACK)
-for z in (rz1, (rz0 + rz1) / 2 + 0.1, rz0 + 0.12):
-    tube((-(half - 0.14), ry, z), (half - 0.14, ry, z), 0.026, BLACK)
-for x in (-0.42, 0.0, 0.42):
-    tube((x, ry, rz0 + 0.12), (x, ry, rz1), 0.014, BLACK)
-# Receiver hitch under the back bumper.
-add((-0.06, back - 0.1, R1 - 0.02), (0.06, back + 0.14, R1 + 0.08), BLACK)
+rz0, rz1 = glo.z - 0.12, roof + 0.03
+rx = half - 0.14
+pipe([(-rx, ry, rz0 - 0.1), (-rx, ry, rz1), (rx, ry, rz1), (rx, ry, rz0 - 0.1)], 0.03, BLACK, bend=0.11)
+for z in ((rz0 + rz1) / 2 + 0.12, rz0 + 0.1):
+    pipe([(-rx, ry, z), (rx, ry, z)], 0.022, BLACK)
+for x in (-0.56, -0.28, 0.0, 0.28, 0.56):
+    pipe([(x, ry, rz0 + 0.1), (x, ry, (rz0 + rz1) / 2 + 0.12)], 0.012, BLACK)
+for k in range(7):                                        # louvers across the top panel
+    z = (rz0 + rz1) / 2 + 0.16 + k * ((rz1 - 0.05) - ((rz0 + rz1) / 2 + 0.16)) / 7
+    rbox((-rx + 0.03, ry - 0.006, z), (rx - 0.03, ry + 0.006, z + 0.028), BLACK, 0.003, 1)
+for s in (-1, 1):                                         # feet on the bed rails
+    rbox((s * rx - 0.05, ry - 0.07, rz0 - 0.12), (s * rx + 0.05, ry + 0.07, rz0 - 0.095), BLACK, 0.006, 1)
+# Receiver hitch under the back bumper, with the ball mount and the tow ball.
+rbox((-0.05, back - 0.14, R1 - 0.02), (0.05, back + 0.10, R1 + 0.07), BLACK, 0.008, 1)
+rbox((-0.033, back + 0.06, R1 - 0.005), (0.033, back + 0.24, R1 + 0.055), BLACK, 0.006, 1)
+pipe([(0, back + 0.2, R1 + 0.05), (0, back + 0.2, R1 + 0.085)], 0.016, MIRROR, 8)
+g = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.03)
+for v in g['verts']: v.co += Vector((0, back + 0.2, R1 + 0.11))
+for f in {f for v in g['verts'] for f in v.link_faces}:
+    f.material_index = MIRROR; f.smooth = True
+    for l in f.loops: l[uv].uv = PAINT_UV
+for s in (-1, 1):                                         # safety-chain loops
+    pipe([(s * 0.09, back - 0.02, R1 + 0.0), (s * 0.09, back + 0.05, R1 + 0.0), (s * 0.13, back + 0.05, R1 + 0.0), (s * 0.13, back - 0.02, R1 + 0.0)], 0.008, BLACK, 6, 0.02)
+bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.material_index in (BLACK, AMBER, MIRROR)])
 bm.to_mesh(me); bm.free()
 
 # Each wheel turns about its axle.
