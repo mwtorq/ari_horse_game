@@ -1370,6 +1370,7 @@ Use those only for testing a branch.
   - After a trip it stays until the new place runs smoothly, so the first thing you see is the finished place.
   - Going to bed says "Sleeping until morning..." while the screen is dark.
   - A map trip loads only the buildings within about 150 m of where you arrive before it lands you, and the rest come in behind you, so a trip into the city no longer stops for 10 seconds or more (B2004).
+  - A map trip never lands you on top of someone: the spot it picks keeps 2.5 m from every person, horse and pet standing there (B2030).
 - **Heavy-duty truck and two-horse trailer** (Mark's, 1,800 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   - The trailer has rounded tread-plate fenders, a tread-plate stone guard on the nose, a rub rail and reflectors, cam-bar latches and barred windows on the rear doors, a cleated rubber ramp, and padded stalls with butt bars behind it.
   - The truck is a heavy-duty pickup: longer, wider and taller than the pickups in town, on bigger tires, with dual rear wheels under flared fenders, a grille guard, tow mirrors, cab lights and a rack behind the cab (B1979).
