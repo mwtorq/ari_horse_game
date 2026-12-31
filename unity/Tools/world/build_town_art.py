@@ -2542,6 +2542,12 @@ def mine_works(t, L, st, rnd):
             rr = 0.16 + 0.26 * ((q * 7) % 9) / 8
             _blob(t, "cave_wall" if q % 3 == 0 else "cave_floor", (hx + x, hy + y, top + 0.08 + rr * 0.3),     # clear of the mound's own bumps, which buried them
                   (rr * 1.35, rr, rr * 0.8), int(hx * 13 + 530 + q), sub=1, rough=0.32, freq=2.5)
+        for q in range(54):                     # a skirt of stone down its sides to below the yard, as the ground falls away
+            a = q * 2.399963 + 0.4              # beside the yard and showed the mound's smooth flanks (B1984, build 3729)
+            d = hr * (0.92 + 0.32 * ((q + 0.5) / 54.0))
+            rr = 0.22 + 0.3 * ((q * 5) % 7) / 6
+            _blob(t, "cave_wall" if q % 2 else "cave_floor", (hx + d * math.cos(a), hy + d * math.sin(a), -1.1 + 1.3 * ((q * 0.381966) % 1.0)),
+                  (rr * 1.4, rr * 1.1, rr * 0.9), int(hx * 13 + 700 + q), sub=1, rough=0.3, freq=2.5)
         for _ in range(9):
             a = rnd.uniform(0, 6.283)
             d = hr * rnd.uniform(0.85, 1.15)
