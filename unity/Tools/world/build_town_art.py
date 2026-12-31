@@ -7598,21 +7598,15 @@ def desert_street(name, edged=True):
         top = 0.0306 if k % 2 == 0 else 0.0312
         m.box("t_street_dirt", (x + rng.uniform(-0.15, 0.15), rng.uniform(-1.3, 1.3), top - 0.001), (rng.uniform(1.6, 2.0), rng.uniform(1.4, 1.8), 0.002),
               rot=(0, 0, rng.uniform(0.35, 1.2) * (1 if k % 2 else -1)))
-    for y in (-0.85, 0.85):                                            # wheel ruts: broken, narrow, wandering a little
-        x = -L / 2
-        while x < L / 2 - 0.1:
-            w = min(rng.uniform(0.7, 1.6), L / 2 - x)
-            if rng.random() > 0.15:
-                m.box("t_street_rut", (x + w / 2, y + rng.uniform(-0.07, 0.07), 0.0315),
-                      (w, rng.uniform(0.16, 0.26), 0.004), rot=(0, 0, rng.uniform(-0.04, 0.04)))
-            x += w + rng.uniform(0.0, 0.25)
-    x = -L / 2                                                         # hoof-worn patches down the middle
-    while x < L / 2 - 0.3:
-        w = rng.uniform(0.4, 1.0)
-        if rng.random() > 0.35:
-            m.box("t_street_rut", (x + w / 2, rng.uniform(-0.12, 0.12), 0.031),
-                  (w, rng.uniform(0.25, 0.5), 0.003), rot=(0, 0, rng.uniform(-0.3, 0.3)))
-        x += w + rng.uniform(0.3, 1.0)
+    # wheel ruts: one unbroken, faint track each side that drifts a little and fades at its edges (B1984: the short
+    # dark bars read as dashed stripes down the street). Each joins the next piece at the same place, y = +-0.85.
+    for y in (-0.85, 0.85):
+        n = 20
+        ys = [y + (0.0 if k in (0, n) else 0.09 * math.sin(0.9 * k + y * 3.0) + rng.uniform(-0.02, 0.02)) for k in range(n + 1)]
+        for k in range(n):
+            x0, x1 = -L / 2 + L * k / n, -L / 2 + L * (k + 1) / n
+            wide = 0.2 + 0.05 * math.sin(1.7 * k + y)
+            m.beam("t_street_rut", (x0 - 0.01, ys[k], 0.0325), (x1 + 0.01, ys[k + 1], 0.0325), wide, 0.002)
     if edged:
         for sgn in (-1, 1):
             x = -L / 2 + 0.2
