@@ -4154,3 +4154,5 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "floor_ground.py"), OUT], check=True)
 # Fuller grounds at the old sea floor's landmarks (B1984): added to the finished data the same way.
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "seabed_life.py"), OUT], check=True)
+# The world's edge behind the city: a wooded bank in place of a bare rock rim (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "edge_green.py"), OUT], check=True)

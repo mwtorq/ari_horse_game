@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 30, 2026 (through PR 1457): in active development.
+Status as of December 31, 2026 (through PR 1461): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -822,6 +822,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - The tundra's snow is drawn in white drifts with blue hollows all year.
 - Streets in town and the city are a drawn mid gray.
   - Every street on the city's edge is full width: the outer lane runs on around each step of the edge and through every crossing, with a flush concrete band along its outside, so no lane stops in bare ground (B1957).
+  - Behind the city, the last ground before the edge of the world is a wooded bank of grass and trees, not a bare rock rim, so the view from the Observation Tower ends in woods (B1984).
   - You can walk and ride straight under the traffic lights' mast arms; only the pole itself is solid (B1962).
 - Painted house walls are one even color, even the deep red ones.
 - After dark, windows and lamps glow a warm yellow in the new style.

@@ -1,2 +1,0 @@
-## backlog: Open
-| B1985 | Opening apartment and faces read at least 85% for realism | in progress: couch cushions stuffed, wool throw, bordered rug, books and mug, relaxed eyes at rest; waits for a build to read stills | User → opening thread | 2026-12-30 | Part of B1984. Last reads: apartment 78%, faces and tears 80% (Dec 26 stills, run 51984174476). Blender preview of the room made; Unity stills `opening-wide`, `opening-face`, `opening-overshoulder` needed for the after read. | B1984 · B1151 · B693 |
