@@ -192,7 +192,13 @@ namespace Jobs.EditorTools
                         hAt.y = JobHorses.Ground(hAt);
                         horse.transform.SetPositionAndRotation(hAt, Quaternion.LookRotation(-side, Vector3.up));
                         var ha = horse.GetComponentInChildren<Animator>();
-                        if (ha != null) { ha.Rebind(); ha.Update(0f); ha.Update(0.3f); }
+                        if (ha != null)
+                        {
+                            // Mid-stride at a walk: a horse standing square behind you read as parked, not led (build 3713).
+                            ha.Rebind();
+                            foreach (var hp in ha.parameters) if (hp.name == "Speed") ha.SetFloat("Speed", 1.6f);
+                            ha.Update(0f); ha.Update(0.37f);
+                        }
                         foreach (var smr in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
                         Vector3 me = hAt - side * 2.0f - j.at.Out * 0.7f;       // a step ahead of its head, on the building side
                         me.y = JobHorses.Ground(me);

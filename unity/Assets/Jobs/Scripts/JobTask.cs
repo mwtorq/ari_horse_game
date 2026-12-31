@@ -586,11 +586,16 @@ namespace Jobs
 
         /// <summary>Bends the knees for low work: the hips sink (and sit back a little) while the feet stay where they stand.
         /// Without it a deep bend was all back and straight legs (seen in the build's task stills).</summary>
-        void Crouch(float down, Vector3 F, Vector3 U)
+        /// <summary>Knees bend to lower the hips; stride sets the left foot ahead and the right foot back (work done with a
+        /// swing, B1984: feet side by side under a hay fork read as a mannequin), wide spreads the feet.</summary>
+        void Crouch(float down, Vector3 F, Vector3 U, float stride = 0f, float wide = 0f)
         {
             if (down <= 0.001f || hips == null || thighL == null || shinL == null || footL == null || thighR == null || shinR == null || footR == null) return;
             Vector3 fl = footL.position, fr = footR.position;
             Quaternion ql = footL.rotation, qr = footR.rotation;
+            Vector3 Rt = Vector3.Cross(U, F);
+            fl += F * (stride * 0.55f) - Rt * wide;
+            fr += -F * (stride * 0.45f) + Rt * wide;
             hips.position += -U * down - F * (down * 0.22f);       // 0.45 back read as sitting on a chair that is not there
             for (int k = 0; k < 2; k++)
             {
@@ -696,9 +701,11 @@ namespace Jobs
                     float u = (t % 1.8f) / 1.8f;
                     float lift = u < 0.45f ? 0f : u < 0.75f ? Mathf.SmoothStep(0f, 1f, (u - 0.45f) / 0.3f) : 1f - Mathf.SmoothStep(0f, 1f, (u - 0.75f) / 0.25f);
                     float push = u < 0.45f ? Mathf.Sin(u / 0.45f * Mathf.PI) : 0f;
-                    bend = Mathf.Lerp(32f, 12f, lift);
-                    l = P + U * Mathf.Lerp(0.72f, 1.05f, lift) + F * (0.5f + push * 0.12f) - R * Mathf.Lerp(0.05f, 0.3f, lift);
-                    r = P + U * Mathf.Lerp(1.0f, 1.2f, lift) + F * (0.16f + push * 0.1f) + R * Mathf.Lerp(0.2f, 0.05f, lift);
+                    bend = Mathf.Lerp(36f, 8f, lift);
+                    // The fore hand goes low so the tines reach the ground at the scoop (build 3713: the fork lay level at the
+                    // waist, over the hay), and high at the toss so the load goes up and over.
+                    l = P + U * Mathf.Lerp(0.56f, 1.22f, lift) + F * (0.6f + push * 0.12f) - R * Mathf.Lerp(0.05f, 0.3f, lift);
+                    r = P + U * Mathf.Lerp(1.0f, 0.98f, lift) + F * (0.12f + push * 0.1f) + R * Mathf.Lerp(0.2f, 0.05f, lift);
                     break;
                 }
                 case "brush":
@@ -755,8 +762,8 @@ namespace Jobs
                     break;
             }
             // Low work is done with the knees as well as the back.
-            float sink = move == "low" || move == "nail" ? Mathf.Lerp(0.3f, 0.16f, Mathf.InverseLerp(0.3f, 0.6f, h)) : move == "scoop" ? 0.12f : move == "pour" ? 0.08f : move == "fork" ? bend / 32f * 0.06f : 0f;
-            Crouch(sink * w, F, U);
+            float sink = move == "low" || move == "nail" ? Mathf.Lerp(0.3f, 0.16f, Mathf.InverseLerp(0.3f, 0.6f, h)) : move == "scoop" ? 0.12f : move == "pour" ? 0.08f : move == "fork" ? bend / 32f * 0.06f + 0.04f : 0f;      // the stride needs the hips a little lower
+            Crouch(sink * w, F, U, (move == "fork" ? 0.36f : move == "pour" ? 0.24f : 0f) * w, (move == "fork" || move == "hammer" ? 0.05f : move == "low" || move == "nail" ? 0.07f : 0f) * w);
             if (spine != null && bend > 0f) spine.rotation = Quaternion.AngleAxis(bend * w, R) * spine.rotation;
             if (useL) Reach(true, l, w);
             if (useR) Reach(false, r, w);
