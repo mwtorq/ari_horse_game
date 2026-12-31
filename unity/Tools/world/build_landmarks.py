@@ -267,6 +267,54 @@ def sign(m, x, y, z, w, h, mat="t_sign"):
 # landmark with a room lists its lamps here; main() writes them into landmarks.json as "lamps" in Unity local
 # coordinates (x, y, z, intensity, range) for the world builder to light the hall.
 LAMPS = {}
+GATES = {}                 # B2018: stall doors hung in the game (Ranch.RanchGate), per model: (hinge xyz, along xy, length, aisle xy)
+
+
+def stall_gate(name, hinge, along, length, aisle):
+    """A stall door the game hangs and swings (B2018) instead of one baked into the model: hinge (x, y, z) on its post,
+    along = the way the shut leaf runs from the hinge, aisle = the side the stall opens onto."""
+    GATES.setdefault(name, []).append((hinge, along, length, aisle))
+
+
+def box_stalls(m, name, fx, ox, edges, dw=1.35, blankets=True, bale=True, hold=()):
+    """One row of box stalls, the same in every stable (B2014, B2018; user, Dec 31, 2026: "So like the horse market stables?",
+    "Stables at city arena also not right", "Should be the same"): the stall fronts stand on the line x = fx, the back wall is at
+    x = ox, and edges are the stalls' ends along y. Board partitions with an iron cap between them, a post at every end, a kick
+    board with iron bars and a rail beside each door, and the door itself left to the game (stall_gate: Ranch.RanchGate hangs and
+    swings it). Straw bedding, a water bucket on a hook and a tied hay net in each, a bale unless bale is False, and a blanket
+    over some of the fronts. hold: stall numbers with a horse in them (no bale there). Returns each stall's (y middle)."""
+    sx = 1 if ox > fx else -1
+    mids = []
+    for k in range(len(edges) - 1):
+        sa, sb = edges[k], edges[k + 1]
+        sl, sy = sb - sa, (sa + sb) / 2
+        mids.append(sy)
+        m.box("t_hay", ((fx + ox) / 2, sy, 0.03), (abs(ox - fx) - 0.1, sl - 0.1, 0.05))            # straw bedding
+        if k:
+            m.box("t_wood", ((fx + ox) / 2, sa, 1.1), (abs(ox - fx), 0.08, 2.2))      # partition boards
+            m.box("t_iron", ((fx + ox) / 2, sa, 2.25), (abs(ox - fx), 0.1, 0.08))
+        m.box("t_wood_old", (fx, sa + 0.06, 1.15), (0.16, 0.16, 2.3))             # post
+        fixed_a, fixed_b = sa + 0.12, sb - 0.12 - dw
+        m.box("t_wood", (fx, (fixed_a + fixed_b) / 2, 0.6), (0.08, fixed_b - fixed_a, 1.2))
+        for q in range(int((fixed_b - fixed_a) / 0.18)):
+            m.box("t_iron", (fx, fixed_a + 0.09 + q * 0.18, 1.7), (0.03, 0.03, 1.0))
+        m.box("t_iron", (fx, (fixed_a + fixed_b) / 2, 2.22), (0.06, fixed_b - fixed_a, 0.06))
+        hinge = sb - 0.12                                          # the door hangs on the next post
+        m.box("t_wood_old", (fx, hinge, 1.15), (0.14, 0.14, 2.3))
+        stall_gate(name, (fx, hinge - 0.07, 0.0), (0.0, -1.0), dw - 0.02, (-sx, 0.0))
+        m.cyl("t_blue", (ox - sx * 0.19, sa + 0.45, 0.85), 0.17, 0.3, sides=10)        # bucket on a wall hook
+        m.box("t_iron", (ox - sx * 0.03, sa + 0.45, 1.2), (0.06, 0.03, 0.1))
+        m.box("t_iron", (ox - sx * 0.1, sa + 0.45, 1.17), (0.16, 0.02, 0.02))
+        m.cyl("t_hay", (ox - sx * 0.3, sb - 0.6, 1.3), 0.28, 0.5, sides=8, r1=0.12)    # hay net tied to a wall ring
+        m.box("g_black", (ox - sx * 0.16, sb - 0.6, 1.81), (0.3, 0.03, 0.03))
+        if bale and k not in hold:
+            m.box("t_hay", (ox - sx * 0.9, sy + 0.1, 0.36), (1.0, min(1.2, sl - 1.6), 0.6))
+        if blankets and k % 4 == 1:                                # a blanket over the fixed front (the door swings)
+            m.box(("t_red", "t_blue", "t_green")[k % 3], (fx - sx * 0.08, (fixed_a + fixed_b) / 2, 1.85),
+                  (0.06, (fixed_b - fixed_a) * 0.7, 0.55))
+    m.box("t_wood_old", (fx, edges[-1] - 0.06, 1.15), (0.16, 0.16, 2.3))
+    return mids
+
 # B1427 ("fish in aquarium don't move", user Dec 25): fish, sharks and rays are not baked into a landmark's mesh; each
 # tank lists the water its swimmers may use (Blender model coords, min and max corners), how many swim there, what
 # kind (SWIM_FISH, SWIM_SHARK, SWIM_RAY) and their size. main() writes them into landmarks.json as "swimFlat", and
@@ -3876,9 +3924,9 @@ def penguin_cove(m, xa, xb, yf, yb, Z, WH):
     m.box("t_snow", (xm, (shore + yb) / 2, (Z + pool) / 2 + 0.1), (w - 0.66, yb - shore - 0.12, pool - Z + 0.2))       # the snowy shore
     top = pool + 0.2
     n = 13
-    for k in range(n):                                                    # ice blocks along the water, drifts and crags behind
+    for k in range(n):                                                    # ice blocks along the water (set back so they never reach toward the glass, B2033), drifts and crags behind
         x_ = xa + 0.75 + (w - 1.5) * k / (n - 1)
-        reef_rock(m, x_, shore + 0.08, pool - 0.28, rr.uniform(0.36, 0.5), k, 0.47 + rr.uniform(-0.03, 0.03), "t_ice" if k % 3 == 1 else "t_snow", 9)
+        reef_rock(m, x_, shore + 0.3, pool - 0.28, rr.uniform(0.3, 0.42), k, 0.47 + rr.uniform(-0.03, 0.03), "t_ice" if k % 3 == 1 else "t_snow", 9)
         if k % 2 == 0:
             reef_rock(m, x_ + rr.uniform(-0.3, 0.3), yb - 0.72, top - 0.15, rr.uniform(0.55, 0.66), 30 + k, rr.uniform(0.35, 0.75), "t_snow" if k % 4 else "t_ice", 11)
     for k in range(9):
@@ -7480,8 +7528,8 @@ def cinema(m):
     loading_bay(m, 5.7, yb, w=5.3 * 1.55, h=4.6, stone="t_brick", door="t_porch_red", sign="SCENERY")
     for x in (-9.6, -3.2):
         service_door(m, x, yb + 0.1, mat="t_green")
-        m.box("t_green", (x, yb + 0.2, 3.1), (1.3, 0.12, 0.42))
-        text(m, "EXIT", x, yb + 0.27, 3.1, 0.24, "t_white", depth=0.02, yaw=math.pi)
+        m.box("t_green", (x, yb + 0.06, 3.1), (1.3, 0.12, 0.42))          # B2031: on the wall (it stood 14 cm off it)
+        text(m, "EXIT", x, yb + 0.13, 3.1, 0.24, "t_white", depth=0.02, yaw=math.pi)
     for x in (-9.6, -3.2, 3.2, 9.6):
         tall_window(m, 'x', yb, 1, x, 11.0, 2.2, 1.7, bars=(3, 2))
     m.box("t_white", (0, yb + 0.3, 8.0), (18.0, 0.1, 2.9))         # a painted wall sign
@@ -8192,6 +8240,8 @@ def city_pool(m):
         m.cyl("t_red", (x, -3.08, 1.6), 0.35, 0.1, sides=14, rot=RXq(90))
         m.cyl("t_white", (x, -3.12, 1.6), 0.2, 0.12, sides=14, rot=RXq(90))
     m.box("t_white", (20.0, -3.0, 1.6), (1.6, 0.08, 1.2))                       # pool rules
+    for e in (-0.65, 0.65):                                    # B2020 (user, Dec 31, 2026: "Floating sign"): on two posts
+        m.cyl("t_white", (20.0 + e, -2.91, 0.3), 0.045, 1.9, sides=10)
     m.box("t_blue", (20.0, -3.05, 2.05), (1.5, 0.02, 0.25))
     text(m, "NO RUNNING", 20.0, -3.06, 2.05, 0.12, "t_white", depth=0.005)
     for q in range(4):
@@ -9444,9 +9494,11 @@ def poolhouse_outside(m, d):
     N = 26
     for q in range(N + 1):
         t = q / N
-        x = tx - 0.9 - 5.9 * t
-        y = ty + 3.4 * math.sin(math.pi * t) + 2.0 * t
-        z = h + 0.2 - (h - 0.55) * (t ** 0.85)
+        # B2019 (user, Dec 31, 2026: "Pool slide not lined up right"): the flume used to turn sideways right at the deck, so
+        # its top stood off the platform; it now starts on the deck's edge heading straight out, then curves to the same end
+        x = tx - 0.7 - 6.1 * t
+        y = ty + t * (3.0 * math.sin(math.pi * t) + 2.0)
+        z = h + 0.17 - (h - 0.52) * (t ** 0.85)
         path.append(Vector((x, y, z)))
     SLIDES["LM_CityPool"] = [tuple(p) for p in path]                      # B1809: the way down it (World.WorldSlide)
     rows = []
@@ -9865,8 +9917,8 @@ def theater_sides(m):
         m.box(T, (x, y1 + 0.16, 16.4), (1.4, 0.42, 0.5))
     roller_door(m, -4.0, y1 + 0.2, 5.0, 5.0)
     service_door(m, 4.6, y1 + 0.2, mat="t_red")
-    m.box("g_black", (4.6, y1 + 0.2, 3.15), (2.6, 0.1, 0.5))
-    text(m, "STAGE DOOR", 4.6, y1 + 0.27, 3.15, 0.28, "g_gold", depth=0.03, yaw=math.pi)
+    m.box("g_black", (4.6, y1 + 0.06, 3.15), (2.6, 0.1, 0.5))           # B2031: on the wall (it stood 15 cm off it)
+    text(m, "STAGE DOOR", 4.6, y1 + 0.13, 3.15, 0.28, "g_gold", depth=0.03, yaw=math.pi)
     for x in (-13.1, 13.1):
         for z in (2.2, 8.6, 12.6):
             tall_window(m, 'x', y1, 1, x, z, 1.7, 2.6, bars=(2, 3))
@@ -11289,8 +11341,9 @@ def lm_library_in(m):
         for e in (-1, 1):
             m.box("t_wood_old", (px + e * 0.495, -5.065, Z + 0.58), (0.05, 0.02, 0.63))
     m.box("t_trim", (0.0, -5.04, Z + 1.0), (5.1, 0.06, 0.07))
-    m.box("g_gold", (0.0, -5.07, Z + 0.58), (1.1, 0.02, 0.26))
-    text(m, "LOANS", 0.0, -5.09, Z + 0.58, 0.14, "g_black", depth=0.01)
+    # B2032 (user, Dec 31, 2026: "Loans is not an American library term"): the circulation desk
+    m.box("g_gold", (0.0, -5.09, Z + 0.58), (1.34, 0.02, 0.24))
+    text(m, "CIRCULATION", 0.0, -5.105, Z + 0.58, 0.12, "g_black", depth=0.01)
     for k in range(3):                                            # long reading tables with green lamps
         y = -0.5 + k * 3.6
         table(m, 0.0, y, Z, w=6.0, d=1.4, top="t_wood", legs="t_wood")
@@ -11325,8 +11378,10 @@ def lm_library_in(m):
     subj = ("FICTION", "HISTORY", "SCIENCE", "TRAVEL", "POETRY", "ART", "NATURE", "HORSES")
     for i, (sx, k) in enumerate([(s, k) for s in (-1, 1) for k in range(4)]):
         x = sx * (7.5 + k * 2.6)
-        m.box("t_wood", (x, 3.5 - 4.6, Z + 2.7), (0.6, 0.06, 0.4))
-        text(m, subj[i], x, 3.5 - 4.64, Z + 2.7, 0.14, "g_gold", depth=0.01)
+        # B2031 (user, Dec 31, 2026: "Floating signs"): they hung in the air in front of the stacks; each now stands on
+        # the top of its stack's end
+        m.box("t_wood", (x, -0.75, Z + 2.5), (0.6, 0.06, 0.4))
+        text(m, subj[i], x, -0.79, Z + 2.5, 0.14, "g_gold", depth=0.01)
     for sx in (-1, 1):
         for k in (0, 2):
             lx = sx * (x1 - 0.75)
@@ -11371,9 +11426,11 @@ def lm_library_in(m):
               rot=(0, -a_, 0))
     m.cyl("g_black", (0, y1 - 0.1, Z + 6.0), 0.04, 0.02, sides=10, rot=RXq(90))
     m.box("g_black", (0.15, y1 - 0.09, Z + 6.0), (0.32, 0.02, 0.04))
-    m.box("t_blue", (0, -4.0, Z + 3.6), (3.0, 0.05, 0.5))
-    text(m, "QUIET PLEASE", 0, -4.04, Z + 3.6, 0.2, "t_white", depth=0.01)
-    m.beam("t_iron", (0, -4.0, Z + 3.85), (0, -4.0, Z + 10.4), 0.02)
+    # B2032: the QUIET PLEASE banner hung from one rod right in line with the PUBLIC LIBRARY board seen from the door; it
+    # is a small sign standing on the circulation desk now
+    m.box("t_wood_old", (1.6, -4.75, Z + 1.045), (0.7, 0.16, 0.03))
+    m.box("t_blue", (1.6, -4.75, Z + 1.18), (0.66, 0.03, 0.24))
+    text(m, "QUIET PLEASE", 1.6, -4.77, Z + 1.18, 0.08, "t_white", depth=0.006)
     # second pass: a coffered ceiling with gilt bosses over the reading room (the Unity ceiling was flat)
     coffers(m, x0 + 0.5, x1 - 0.5, y0 + 0.5, y1 - 0.5, Z + 10.4, step=3.8, depth=0.5, boss="g_gold")
     return 41, 32, 17.8
@@ -11771,8 +11828,8 @@ def lm_police_in(m):
         sx_ = -16.5 + k * 1.3
         shop_saddle(MallShop(m, 1, y1 - 0.62, u0=sx_, z=0.028), 0.0, 0.0, 0.95, ("g_leather", "t_wood_old", "g_black")[k], "t_blue")
         m.cyl("g_black", (sx_, y1 - 0.1, 1.8), 0.15, 0.18, sides=10, r1=0.13)
-    m.box("t_wood", (-14.0, y1 - 0.3, 2.6), (2.0, 0.04, 0.3))
-    text(m, "MOUNTED UNIT", -14.0, y1 - 0.33, 2.6, 0.1, "g_gold", depth=0.005)
+    m.box("t_wood", (-14.0, y1 - 0.06, 2.6), (2.0, 0.04, 0.3))           # B2031: on the wall (it stood 24 cm off it)
+    text(m, "MOUNTED UNIT", -14.0, y1 - 0.09, 2.6, 0.1, "g_gold", depth=0.005)
     for k in range(6):                                            # lockers
         m.box("t_iron", (-8.0 + k * 0.55, y1 - 0.3, 1.0), (0.5, 0.45, 2.0))
         m.box("g_black", (-8.0 + k * 0.55 + 0.15, y1 - 0.54, 1.1), (0.04, 0.02, 0.15))
@@ -13962,10 +14019,13 @@ def lm_courthouse_in(m):
         m.cyl("g_gold", (tx, 6.8, Z + 0.76), 0.06, 0.02, sides=12)
         m.cyl("g_gold", (tx, 6.8, Z + 0.78), 0.012, 0.28, sides=8)
         m.cyl("t_green", (tx, 6.8, Z + 1.04), 0.13, 0.1, sides=14, r1=0.07)
-    m.box("t_wood_old", (x1 - 0.75, 7.75, Z + 0.15), (1.5, 4.7, 0.3))                      # jury box: raised back row
-    for r, (jx, jz) in enumerate(((x1 - 0.85, Z + 0.3), (x1 - 1.95, Z))):
-        for q in range(6):
-            chair(m, jx, 6.0 + q * 0.7, jz, rot=-math.pi / 2, mat="g_leather")
+    # jury box: twelve jurors and two alternates, seven to a row, the back row raised a full step (B2028; user, Dec 31,
+    # 2026: "6 seats in jury box?": the back row stood only 0.3 m up, so the two rows of six read as one)
+    m.box("t_wood_old", (x1 - 0.75, 7.75, Z + 0.225), (1.5, 4.7, 0.45))
+    m.box("t_wood", (x1 - 1.52, 7.75, Z + 0.44), (0.06, 4.7, 0.03))                          # nosing on the riser
+    for r, (jx, jz) in enumerate(((x1 - 0.85, Z + 0.45), (x1 - 1.95, Z))):
+        for q in range(7):
+            chair(m, jx, 5.85 + q * 0.64, jz, rot=-math.pi / 2, mat="g_leather")
     m.box("t_wood_old", (x1 - 2.6, 7.75, Z + 0.46), (0.07, 4.7, 0.92))
     m.box("t_wood", (x1 - 2.6, 7.75, Z + 0.95), (0.2, 4.8, 0.06))
     for q in range(4):
@@ -13992,8 +14052,10 @@ def lm_courthouse_in(m):
     for q in range(5):
         if q != 2:
             m.box("t_wood", (12.05 + q * 0.976, y1 - 2.265, Z + 1.22), (0.62, 0.04, 0.72))
-    m.box("g_black", (14.0, y1 - 2.27, Z + 1.24), (0.8, 0.05, 0.3))
-    text(m, "JUDGE", 14.0, y1 - 2.3, Z + 1.24, 0.2, "g_gold", depth=0.01)
+    # B2027 (user, Dec 31, 2026: "Judge sign"): the plaque sat between the bench's posts, which cut off its letters; it is
+    # now centered on the bench in front of them, with the word sized to fit
+    m.box("g_black", (14.0, y1 - 2.345, Z + 1.24), (0.86, 0.03, 0.26))
+    text(m, "JUDGE", 14.0, y1 - 2.365, Z + 1.24, 0.15, "g_gold", depth=0.01)
     chair(m, 14.0, y1 - 0.75, Z + 0.5, rot=0.0, mat="g_leather")
     m.box("g_leather", (14.0, y1 - 0.51, Z + 1.35), (0.62, 0.09, 0.95))                    # its tall padded back
     m.box("t_wood_old", (14.0, y1 - 0.45, Z + 1.35), (0.72, 0.05, 1.08))
@@ -14019,9 +14081,8 @@ def lm_courthouse_in(m):
         for zz in (4.75, 6.0, 7.25):
             m.box("t_trim", (x1 - 0.09, y, Z + zz), (0.03, 1.5, 0.05))
         m.box("t_trim", (x1 - 0.1, y, Z + 3.27), (0.2, 2.0, 0.08))
-    for s, mt in ((-1, "t_blue"), (1, "t_red")):
-        m.cyl("g_gold", (14.0 + s * 3.4, y1 - 0.6, Z + 0.5), 0.03, 2.8, sides=8)
-        m.box(mt, (14.0 + s * 3.4 + 0.45, y1 - 0.6, Z + 2.8), (0.9, 0.02, 0.6))
+    for s, mt in ((-1, "t_blue"), (1, "t_red")):                      # B2027: real flags in folds with finials (were flat squares)
+        parade_flag(m, 14.0 + s * 3.4, y1 - 0.6, Z + 0.5, mt, h=2.9)
     m.cyl("t_wood_old", (14.0, y1 - 0.05, Z + 7.6), 0.56, 0.05, sides=28, rot=RXq(90))
     m.cyl("t_white", (14.0, y1 - 0.08, Z + 7.6), 0.5, 0.04, sides=28, rot=RXq(90))
     for q in range(12):
@@ -14032,9 +14093,11 @@ def lm_courthouse_in(m):
     for px in (11.0, 17.0):
         pendant(m, px, 4.0, Z + 13.6, drop=6.0, shade="g_gold")
     for k in range(3):                       # portraits of past judges in the hall (were blank canvases in Unity)
-        painting(m, -8.0 + 0.24, -3.0 + k * 5.0, Z + 4.2, 1.0, 1.4, axis='y', sgn=1, seed=2 + 3 * k, frame="g_gold")
+        # B2029 (user, Dec 31, 2026: "Floating picture"): they hung 4 cm off the plaster with their lower half over the
+        # paneling's cap, so they looked hung in the air; now flat on the plaster above the 4 m paneling
+        painting(m, -7.81, -3.0 + k * 5.0, Z + 5.1, 1.0, 1.4, axis='y', sgn=1, seed=2 + 3 * k, frame="g_gold")
         if k:
-            painting(m, 8.0 - 0.24, -3.0 + k * 5.0, Z + 4.2, 1.0, 1.4, axis='y', sgn=-1, seed=11 + 3 * k, frame="g_gold")
+            painting(m, 7.81, -3.0 + k * 5.0, Z + 5.1, 1.0, 1.4, axis='y', sgn=-1, seed=11 + 3 * k, frame="g_gold")
     for sx in (-1, 1):                       # a moulded band halfway up the tall plaster walls, and two flags
         m.box("t_trim", (sx * 7.74, (y0 + y1) / 2, Z + 7.4), (0.12, y1 - y0, 0.22))
         m.box("t_trim", (sx * 7.72, (y0 + y1) / 2, Z + 7.15), (0.08, y1 - y0, 0.08))
@@ -14173,7 +14236,7 @@ def lm_opera_in(m):
     BAL_F = y1 - 2.42                                              # signs on the balcony front over each pair
     for x in (-4.0, 4.0):
         m.box("g_black", (x, BAL_F - 0.02, Z + 3.32), (1.6, 0.03, 0.26))
-        text(m, "STALLS", x, BAL_F - 0.04, Z + 3.32, 0.16, "g_gold", depth=0.02)
+        text(m, "ORCHESTRA", x, BAL_F - 0.04, Z + 3.32, 0.15, "g_gold", depth=0.02)   # B2032: the American word (was STALLS)
     for x in (-8.6, 0.0, 8.6):                                     # pilasters with a base and a capital
         m.box("t_trim", (x, W_ - 0.09, Z + 2.15), (0.42, 0.18, 2.1))          # ivory paint (plain white glared in Unity)
         m.box("t_trim", (x, W_ - 0.11, Z + 3.08), (0.56, 0.22, 0.14))
@@ -14189,6 +14252,8 @@ def lm_opera_in(m):
     desk(m, -14.0, y0 + 2.2, Z, w=3.0, d=0.8, h=1.1, mat="t_wood", top="t_plaster", screens=1)
     m.box("g_black", (-14.0, y0 + 2.62, Z + 2.2), (3.0, 0.04, 0.6))
     text(m, "BOX OFFICE", -14.0, y0 + 2.6, Z + 2.2, 0.3, "g_gold", depth=0.02)
+    for e in (-1.3, 1.3):                                          # B2031: brass posts hold the board up off the desk (it floated)
+        m.cyl("g_gold", (-14.0 + e, y0 + 2.62, Z + 1.1), 0.025, 0.82, sides=8)
     m.box("t_wood", (14.0, -15.6, Z + 0.55), (0.8, 3.6, 1.1))                  # cloakroom counter
     m.box("t_plaster", (14.0, -15.6, Z + 1.13), (0.95, 3.7, 0.06))
     rack(m, 16.5, -15.6, Z, 3.0, seed=401, axis='y')
@@ -14537,6 +14602,8 @@ def lm_gallery_in(m):
     # under benches and plinths so they sit on the floor
     m.box("t_wood", (-12.0, -5.4, 3.1), (2.2, 0.06, 0.4))
     text(m, "WELCOME", -12.0, -5.44, 3.1, 0.22, "t_white", depth=0.01)
+    for e in (-0.9, 0.9):                                                   # B2031: hung from the ceiling on two rods (it floated)
+        m.cyl("t_iron", (-12.0 + e, -5.4, 3.3), 0.012, 4.2, sides=6)
     for wx, wy in ((-8.0, 2.0), (8.0, 2.0), (-8.0, 10.0), (8.0, 10.0)):
         m.box("t_trim", (wx, wy, 0.06), (6.04, 0.34, 0.12))
     for x, y in ((0.0, 2.0), (0.0, 8.0), (-12.0, -4.0), (12.0, -4.0)):
@@ -16360,7 +16427,7 @@ def lm_equestrian_in(m):
         else:
             m.box("g_black", (lx, ly, 1.02), (0.3, 0.3, 0.02))
     for k, mt in enumerate(("t_red", "t_white", "t_blue", "t_green", "g_gold", "t_red", "t_white", "t_blue")):
-        m.box(mt, (-31.5 + k * 9.0, y1 - 0.2, 9.9), (1.4, 0.03, 0.9))            # flags along the back wall
+        m.box(mt, (-31.5 + k * 9.0, y1 - 0.05, 9.9), (1.4, 0.03, 0.9))           # flags along the back wall (B2031: on it, not 14 cm off)
     for jx, jy in ((-15, 30), (0, 24), (15, 34)):                         # flower boxes at the jump wings
         for s in (-1, 1):
             m.box("t_white", (jx + s * 2.3, jy, 0.2), (0.6, 0.4, 0.4))
@@ -16388,55 +16455,18 @@ def lm_equestrian_in(m):
     m.box("t_wood", (x1 - 2.5, 20.0, 1.5), (3.0, 3.0, 3.0))               # judge's box
     m.box("t_glass", (x1 - 4.02, 20.0, 2.2), (0.04, 2.6, 1.0))
     # the stable row you walk into: an aisle along the back, ten stalls opening out to the yard
-    sx0, sx1, sy0, sy1 = hall(m, "LmEquestrian", 12, 60, 0.0, 6.0, [(0.0, 3.0, 3.6)], outer="t_siding_red", inner="t_wood_old",
+    sx0, sx1, sy0, sy1 = hall(m, "LmEquestrian", 12, 60, 0.0, 6.0, [(-3.6, 3.0, 3.6)], outer="t_siding_red", inner="t_wood_old",
                               floor="c_concrete", ceil="t_ceiling", T=0.3, cx=-40.0, cy=-20.0, top=0.4,
-                              back=[(0.0, 3.0, 3.6)], lamps=[(-43.5, -35, 4.6), (-43.5, -5, 4.6)])
+                              back=[(-3.6, 3.0, 3.6)], lamps=[(-43.5, -35, 4.6), (-43.5, -5, 4.6)])   # B2016: both doors open onto the aisle, not into a stall
     _P(m, "t_roof_green", (-40, -20, 6.4), 13, 61, 3.0, along="y")
     # B2014 (user, Dec 31, 2026: "Gate floating", "What kind of stalls are these supposed to be?", "So like the horse
     # market stables?"): the stall fronts were loose 2 m panels with bars standing in the aisle. Now ten box stalls built
     # like the City Horse Market's (build_horse_market.stable_barn): board partitions with an iron cap, a front of posts,
-    # kick boards and bars, a hinged door hung on strap hinges with a latch and a name plate (a few stand open into the
-    # aisle), straw bedding, a water bucket and a hay net, and a blanket over some doors.
-    fx, ox, sx, sl, dw = -41.5, sx1, 1, 5.8, 1.35
+    # kick boards and bars, a hinged door hung on strap hinges with a latch and a name plate (B2018: hung by the game and
+    # swings open), straw bedding, a water bucket and a hay net, and a blanket over some doors.
+    fx, sl = -41.5, 5.8
     m.box("t_cobble", ((sx0 + fx) / 2, -20.0, 0.032), (fx - sx0 - 0.1, 59.2, 0.024))      # brick-paver aisle
-    ends = [-46 - sl / 2 + sl * k for k in range(11)]
-    for k in range(10):
-        sa, sb = ends[k], ends[k + 1]
-        sy = (sa + sb) / 2
-        m.box("t_hay", ((fx + ox) / 2, sy, 0.03), (abs(ox - fx) - 0.1, sl - 0.1, 0.05))
-        if k:
-            m.box("t_wood", ((fx + ox) / 2, sa, 1.1), (abs(ox - fx), 0.08, 2.2))      # partition boards
-            m.box("t_iron", ((fx + ox) / 2, sa, 2.25), (abs(ox - fx), 0.1, 0.08))
-        m.box("t_wood_old", (fx, sa + 0.06, 1.15), (0.16, 0.16, 2.3))
-        fixed_a, fixed_b = sa + 0.12, sb - 0.12 - dw
-        m.box("t_wood", (fx, (fixed_a + fixed_b) / 2, 0.6), (0.08, fixed_b - fixed_a, 1.2))
-        for q in range(int((fixed_b - fixed_a) / 0.18)):
-            m.box("t_iron", (fx, fixed_a + 0.09 + q * 0.18, 1.7), (0.03, 0.03, 1.0))
-        m.box("t_iron", (fx, (fixed_a + fixed_b) / 2, 2.22), (0.06, fixed_b - fixed_a, 0.06))
-        hinge = sb - 0.12                                          # the door hangs on the next post
-        m.box("t_wood_old", (fx, hinge, 1.15), (0.14, 0.14, 2.3))
-        opened = k in (2, 7)
-        ang = math.radians(78) * (-sx) if opened else 0.0          # open doors swing out into the aisle
-        ux, uy = math.sin(ang), -math.cos(ang)
-        def D(mat, t, z, su, sz, th=0.07):
-            m.box(mat, (fx + ux * t, hinge + uy * t, z), (th, su, sz), rot=(0, 0, -ang))
-        D("t_wood", dw / 2, 0.62, dw, 1.2)
-        for q in range(7):
-            D("t_iron", 0.12 + q * 0.18, 1.7, 0.03, 0.95, th=0.03)
-        D("t_iron", dw / 2, 2.2, dw, 0.06, th=0.05)
-        for z in (0.35, 1.0, 1.9):
-            D("g_black", 0.2, z, 0.38, 0.06, th=0.09)
-        D("g_black", dw - 0.08, 1.05, 0.1, 0.12, th=0.11)
-        D("t_white", dw / 2, 1.0, 0.36, 0.12, th=0.09)             # name plate
-        m.cyl("t_blue", (ox - sx * 0.19, sa + 0.45, 0.85), 0.17, 0.3, sides=10)        # bucket on a wall hook
-        m.box("t_iron", (ox - sx * 0.03, sa + 0.45, 1.2), (0.06, 0.03, 0.1))
-        m.box("t_iron", (ox - sx * 0.1, sa + 0.45, 1.17), (0.16, 0.02, 0.02))
-        m.cyl("t_hay", (ox - sx * 0.3, sb - 0.6, 1.3), 0.28, 0.5, sides=8, r1=0.12)    # hay net tied to a wall ring
-        m.box("g_black", (ox - sx * 0.16, sb - 0.6, 1.81), (0.3, 0.03, 0.03))
-        m.box("t_hay", (ox - 0.9, sy + 0.3, 0.36), (1.0, 1.2, 0.6))       # a bale
-        if k % 4 == 1 and not opened:
-            m.box(("t_red", "t_blue", "t_green")[k % 3], (fx - sx * 0.08, hinge - dw / 2, 1.85), (0.06, dw * 0.9, 0.55))
-    m.box("t_wood_old", (fx, ends[-1] - 0.06, 1.15), (0.16, 0.16, 2.3))
+    box_stalls(m, "LmEquestrian", fx, sx1, [-46 - sl / 2 + sl * k for k in range(11)])
     for k in range(6):                                               # tack on the aisle wall
         m.box("g_leather", (sx0 + 0.15, -40.0 + k * 3.5, 1.6), (0.25, 0.6, 0.5))
         m.box("t_iron", (sx0 + 0.1, -40.0 + k * 3.5, 1.9), (0.2, 0.08, 0.08))
@@ -16882,6 +16912,8 @@ def lm_university_in(m):
     for k, mt in enumerate(("t_red", "t_blue", "t_green", "g_orange", "t_red", "t_blue", "t_green", "g_orange")):
         bx = -30.0 + k * 8.6
         m.beam("t_iron", (bx - 0.6, y0 + 0.3, 11.5), (bx + 0.6, y0 + 0.3, 11.5), 0.03)
+        for e in (-0.6, 0.6):                                                    # B2031: wall brackets hold the rod (it floated)
+            m.beam("t_iron", (bx + e, y0 + 0.02, 11.5), (bx + e, y0 + 0.32, 11.5), 0.03)
         cloth(m, mt, bx - 0.55, y0 + 0.3, 8.5, 1.1, 3.0)
         m.box("g_gold", (bx, y0 + 0.33, 10.3), (0.4, 0.02, 0.5))
     for x in (-20, 0, 20):
@@ -18217,38 +18249,17 @@ def arena_hall_in(m):
     m.box("t_wood", (8.5, -d / 2 - 0.08, 3.4), (3.6, 0.06, 0.6))
     text(m, "ARENA CAFE", 8.5, -d / 2 - 0.12, 3.4, 0.34, "t_white", depth=0.03)
     stables_outside(m, w, d, HH, doors)                                    # B1601
-    # the stable aisle runs front to back; six stalls each side with hay, buckets and name plates (B760)
+    # the stable aisle runs front to back; four box stalls each side (B760), built like the horse market's with doors that
+    # open (B2014, B2018; user, Dec 31, 2026: "Stables at city arena also not right", "Should be the same")
     wall_y(m, "t_wood_old", 2.2, y0, y1, 0.0, HH, 0.25)
     for sx in (-1, 1):
-        xs = -7.0 + sx * 2.2
-        xe = x0 if sx < 0 else 2.1
-        for k in range(4):
-            y = y0 + 1.9 + k * 3.7
-            if k:
-                wall_x(m, "t_wood", y - 1.85, min(xs, xe), max(xs, xe), 0.0, 2.4, 0.08)
-            m.box("t_wood", (xs, y, 0.65), (0.1, 3.2, 1.3))
-            for q in range(8):
-                m.cyl("t_iron", (xs, y - 1.4 + q * 0.4, 1.3), 0.02, 1.0, sides=6)
-            m.box("t_hay", ((xs + xe) / 2, y + 0.8, 0.3), (1.6, 1.2, 0.6))
-            # a water bucket hung on a hook inside the stall front (was standing out in the aisle)
-            bx_, by_ = xs + sx * 0.3, y - 1.3
-            m.cyl("t_blue", (bx_, by_, 0.75), 0.17, 0.32, sides=12, r1=0.2)
-            m.cyl("t_white", (bx_, by_, 1.06), 0.19, 0.012, sides=12)               # water surface
-            m.beam("t_iron", (bx_ - 0.19, by_, 1.07), (bx_, by_, 1.25), 0.008)       # wire handle to the hook
-            m.beam("t_iron", (bx_ + 0.19, by_, 1.07), (bx_, by_, 1.25), 0.008)
-            m.box("t_iron", (xs + sx * 0.06, by_, 1.25), (0.08, 0.03, 0.03))
-            m.box("t_white", (xs + sx * 0.06, y + 1.0, 1.55), (0.02, 0.4, 0.14))
+        box_stalls(m, "LM_ArenaHall", -7.0 + sx * 2.2, x0 if sx < 0 else 2.1, [y0 + 0.05 + k * 3.7 for k in range(5)], dw=1.3,
+                   blankets=False, bale=False)
     for q, (hx_, hz_, hr_) in enumerate(((-7.3, 0.23, 0.05), (-6.7, 0.23, -0.04), (-7.0, 0.69, 0.1))):    # B1284:
         m.box("t_hay", (hx_, y1 - 1.0, hz_), (0.55, 1.05, 0.44), rot=(0, 0, hr_))                       # baled hay
         for e in (-0.25, 0.25):                                                                         # with twine
             m.box("g_tan", (hx_, y1 - 1.0 + e, hz_), (0.57, 0.02, 0.46), rot=(0, 0, hr_))
     # straw bedding in every stall, a drain down the aisle and a wood floor in the cafe
-    for sx in (-1, 1):
-        xs = -7.0 + sx * 2.2
-        xe = x0 if sx < 0 else 2.1
-        for k in range(4):
-            y = y0 + 1.9 + k * 3.7
-            m.box("t_hay", ((xs + xe) / 2, y, 0.035), (abs(xe - xs) - 0.15, 3.55, 0.05))
     for gy in (-4.5, 0.0, 4.5):                                          # three small drain grates, not a long strip
         m.box("g_black", (-7.0, gy, 0.022), (0.5, 0.5, 0.012))
         for q in range(5):
@@ -18274,7 +18285,6 @@ def arena_hall_in(m):
         for k in range(4):
             y = y0 + 1.9 + k * 3.7
             m.box("t_wood_old", (xe - sx * 0.45 if sx > 0 else xe + 0.45, y - 0.6, 0.3), (0.7, 1.2, 0.6))
-            m.cyl("t_hay", ((xs + xe) / 2 + sx * 0.3, y + 1.2, 1.6), 0.3, 0.5, sides=8, r1=0.15)
         for k in range(3):                                                # saddle racks between the stall fronts
             y = y0 + 3.75 + k * 3.7
             m.box("t_wood", (xs + sx * 0.0 - sx * 0.25, y, 1.3), (0.4, 0.12, 0.1))
@@ -18319,10 +18329,6 @@ def arena_hall_in(m):
         m.box("t_wood", (xs, (y0 + y1) / 2, HH - 0.45), (0.25, y1 - y0 - 0.3, 0.3))
         for k in range(5):
             m.box("t_wood", (xs, y0 + k * 3.7 + 0.05 if k < 4 else y1 - 0.15, HH / 2), (0.22, 0.22, HH))
-        for k in range(4):
-            y = y0 + 1.9 + k * 3.7
-            m.box("t_wood_old", (xs - sx * 0.06, y, 0.12), (0.04, 3.3, 0.24))
-            m.beam("t_wood", (xs - sx * 0.07, y - 1.5, 0.2), (xs - sx * 0.07, y + 1.5, 1.2), 0.035)
     m.box("g_black", (-5.6, y1 - 2.2, HH - 0.02), (1.2, 1.2, 0.03))
     for sx in (-1, 1):
         m.beam("t_wood", (-5.6 + sx * 0.3, y1 - 0.5, 0.0), (-7.0 + sx * 0.3, y1 - 1.7, HH), 0.035)
@@ -19870,6 +19876,15 @@ def main():
             out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), power, reach)]
             if name in SHADOW_HALLS:                      # B1038: the first lamp casts soft shadows (4 GB+ devices)
                 out[name]["shadowLamp"] = True
+        out[name].pop("doorsFlat", None)
+        dw_ = sorted(d_ for d_ in DOORWAYS if d_[0] == name)
+        if dw_:                                                # B2022: doors the game shuts while the place is closed
+            out[name]["doorsFlat"] = [round(v, 3) for (_, ax, g, w_, gw, gh, z0, t) in dw_
+                                      for v in ((-g, z0, -w_, gw, gh, t, 0) if ax == 'x' else (-w_, z0, -g, gw, gh, t, 1))]
+        out[name].pop("gatesFlat", None)
+        if GATES.get(name):                                    # B2018: Blender -> Unity local (-x, z, -y)
+            out[name]["gatesFlat"] = [round(v, 3) for (hx, hy, hz), (ax, ay), ln, (ox, oy) in GATES[name]
+                                      for v in (-hx, hz, -hy, -ax, -ay, ln, -ox, -oy)]
         out[name].pop("carsFlat", None)
         if CARS.get(name):
             out[name]["carsFlat"] = [round(v, 3) for x, y, z, model, yaw in CARS[name] for v in (-x, z, -y, yaw, model)]

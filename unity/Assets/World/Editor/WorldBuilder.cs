@@ -1379,10 +1379,10 @@ namespace World.EditorTools
                     ("world-new-ranger", new Vector2(-190.0f, 3550.0f), new Vector2(-245.0f, 3612.0f), 2.5f),
                     ("world-new-arch", new Vector2(-190.0f, -2880.0f), new Vector2(-140.0f, -2892.0f), 2.5f),
                     ("world-new-hoodoos", new Vector2(-440.0f, -3070.0f), new Vector2(-520.0f, -3120.0f), 3.0f),
-                    ("world-new-canyon-camp", new Vector2(480.0f, -3505.0f), new Vector2(505.0f, -3545.0f), 2.5f),
+                    ("world-new-canyon-camp", new Vector2(517.4f, -3583.0f), new Vector2(505.0f, -3545.0f), 2.5f),   // from a spot with a clear line to the camp: it looked into a rock wall (B1984)
                     ("world-new-canyon-shade", new Vector2(505.0f, -3545.0f), new Vector2(650.0f, -3500.0f), 2.4f),   // a slope in shade: sky fill light check
                     ("world-new-overlook", new Vector2(870.0f, -3370.0f), new Vector2(650.0f, -3550.0f), 4.0f),
-                    ("world-new-falls", new Vector2(1095.0f, -3925.0f), new Vector2(1138.0f, -3975.0f), 2.5f),
+                    ("world-new-falls", new Vector2(1109.6f, -3968.9f), new Vector2(1138.0f, -3975.0f), 2.5f),   // 30 m off with a clear line: from 65 m a rock hump hid most of it (B1984)
                     ("world-new-oasis", new Vector2(-3290.0f, -3410.0f), new Vector2(-3350.0f, -3450.0f), 2.5f),
                     ("world-new-well", new Vector2(-2240.0f, -2552.0f), new Vector2(-2262.0f, -2572.0f), 2.0f),
                     // the west between the sea and the desert (B1010-B1019)
@@ -1578,7 +1578,8 @@ namespace World.EditorTools
                     // B1464: skinning doesn't run in the batch-mode editor, so people near the camera stood in the bind
                     // pose (arms out) in these stills; pose them as they stand in the game (JobsBuild.BakePeople)
                     var posed = new List<GameObject>();
-                    if (v.name.StartsWith("world-lm-inside") || v.name.StartsWith("world-city"))
+                    // Every world still, not only halls and the city (Dec 31, 2026: the people outside Faye's General Store in
+                    // Willowmere stood with their arms out in world-seabed-willowmere-faye; the game itself animates them).
                         foreach (var anim in UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsSortMode.None))
                             if (anim != null && anim.isHuman && anim.gameObject.activeInHierarchy &&
                                 (anim.transform.position - p).sqrMagnitude < 45f * 45f)

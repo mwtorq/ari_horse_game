@@ -110,6 +110,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Swim to a ladder and climb out, or push at the edge to step up onto the deck.
   - Climb the stairs to the blue water slide, sit down and ride it through the bend, off the end and into the water with a splash.
   - Stairs also go up to the diving board, where you can dive in.
+  - Out in the deep end, Down and Up take you to the bottom of the pool and back, as in the sea.
+  - The pool is open in spring and summer; in fall and winter a blue cover lies over the water and the gate says it is closed for the season.
 - On foot you swim once the water is waist deep: you swim a front crawl taken from a real swimmer, the body rolling and the arms coming back over the water, with a splash at each stroke, and the camera stays just over the water behind you.
   - Under the water you swim a breaststroke, also from a real swimmer.
   - Walk, run or jump off the edge of a dock over deep water and you dive in: up off the edge, over, hands first with a splash, a curve under the water and up into your stroke.
@@ -335,6 +337,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Science Center has a plasma ball, a row of swinging steel balls, a train of gears, a static globe and a light table to look at, a red biplane hung over them, and a starry ceiling over a pendulum with a compass star.
   - Two murals fill the end walls of the Science Center's long hall, one of the solar system and one of the Earth cut open down to its core, over a speckled slate-blue floor, and the planets hanging in the hall have their own real faces.
   - The Concert Hall has a full grand piano with its lid up, quilted red doors with brass portholes, a lit bar of bottles and rails of coats in the coat check, and the Bandshell's stage has the same piano.
+  - Sit at either piano's bench and you face the keys with your hands on them, and real piano music plays: Beethoven's Für Elise and part of Debussy's first Arabesque.
   - Westgate Mall's shop windows, Hartwell's windows and the clothes shops show full dressed mannequins and clothes on hangers, and the police front desk and the courthouse have brass-tipped flags hanging in folds.
   - The University's Great Hall has a common room at one end, with a great stone fireplace, wing chairs, a sofa, chess tables and bookcases, and rows of chairs on either side of a red carpet leading to the dais.
   - Four woven tapestries hang in the Great Hall, for honor, growth, wisdom and learning.
@@ -440,10 +443,21 @@ Each sport has a venue out in the countryside, with a host:
   - Their ends finish in close-set tan wool fringes instead of sparse white tufts that looked like road paint.
   - The aquarium's tanks are lit from above, with sand, rock reefs, six kinds of coral, tall kelp and printed cards that name the fish, and both side galleries look into the shark tank through a long window.
   - In the aquarium's touch pool, sea stars and urchins lie under clear shallow water, and at the end of the room penguins waddle on an icy shore and swim behind glass.
+    - The penguins' ice stays behind the glass, and the slippery-ice warning comes only on real ice, never in the walkway.
   - The tunnel's kelp sways in gentle S-curves with leaf blades instead of standing as straight sticks.
   - The Post Office waiting line has a bordered red runner between brass posts with a sagging velvet rope.
   - Each Post Office clerk window has its name card hung square on the beam above it, and its brass grille runs from the counter up to a wood head over the glass.
   - The Equestrian Center's stable row has ten box stalls built like the City Horse Market's.
+    - Its front and back doors open onto the aisle, so you walk in between the stalls and the tack wall.
+  - The City Horse Market, the Equestrian Center and the City Arena stables share the same box stalls.
+    - Every stall door swings open as you walk up, like the ranch barn's, lets you walk into the stall and shuts behind you.
+  - The City Pool's slide starts straight off the edge of its platform, and its NO RUNNING board stands on two posts.
+  - Every city landmark that keeps hours shows shut, paneled doors in its doorways while it is closed.
+  - The courthouse's jury box seats twelve jurors and two alternates in two rows, the back row raised a step.
+    - The JUDGE plaque sits centered on the judge's bench, and the courtroom flags hang in folds from brass-tipped poles.
+    - Its hall portraits hang flat on the plaster above the paneling.
+  - The library's desk reads CIRCULATION, a small QUIET PLEASE sign stands on it, and the section signs stand on top of the stacks.
+  - The Opera House's doors to the main floor are signed ORCHESTRA.
     - Each has board partitions with an iron cap, posts, a kick board with bars above, and a hinged door on strap hinges with a latch and a name plate.
     - A few doors stand open into the brick-paver aisle, and blankets hang over some of the others.
     - Inside are straw bedding, a bale, a water bucket on a hook and a hay net.
@@ -1369,6 +1383,7 @@ Use those only for testing a branch.
   - After a trip it stays until the new place runs smoothly, so the first thing you see is the finished place.
   - Going to bed says "Sleeping until morning..." while the screen is dark.
   - A map trip loads only the buildings within about 150 m of where you arrive before it lands you, and the rest come in behind you, so a trip into the city no longer stops for 10 seconds or more (B2004).
+  - A map trip never lands you on top of someone: the spot it picks keeps 2.5 m from every person, horse and pet standing there (B2030).
 - **Heavy-duty truck and two-horse trailer** (Mark's, 1,800 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   - The trailer has rounded tread-plate fenders, a tread-plate stone guard on the nose, a rub rail and reflectors, cam-bar latches and barred windows on the rear doors, a cleated rubber ramp, and padded stalls with butt bars behind it.
   - The truck is a heavy-duty pickup: longer, wider and taller than the pickups in town, on bigger tires, with dual rear wheels under flared fenders, a grille guard, tow mirrors, cab lights and a rack behind the cab (B1979).
@@ -1603,8 +1618,10 @@ Use those only for testing a branch.
 - **Beside your horse (B1746):** tap Call dogs beside the riding buttons and your dogs come running to your whistle, wherever you are.
   - They run left and right of the horse, from a walk to a full gallop, go around trees and jump low fences.
   - At deep water they wait on the bank and catch up with you on the other side.
+  - They never climb onto a water slide, its rim or its top platform, and wait at its foot while you ride it (B2021).
   - On foot they walk with you and sit down when you stop, and Send home sends them back to the house.
   - You never step on them: you go around your dogs and cats, and they get up and move out of your way (B1903).
+  - Nor do they walk through you: on foot, a pet that comes up to you stops short of your legs (B2035).
   - When your horse, a wall or another pet is in their spot, they settle at the nearest free one, or sit where they are (B1863).
   - They stay with you, on every trip and after a break from the game, until you send them home yourself.
   - Send home on the riding button asks for a second tap, so a stray tap can't send them away.
@@ -1895,6 +1912,7 @@ Use those only for testing a branch.
   - Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
   - Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
   - Walkers, mostly in office and smart city clothes, go around the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
+  - Nobody walks through you or your horse: a walker stops short of you, whatever they are doing, and if you stay in the way they turn back after a few seconds (B2035).
   - Many carry something in their hand: office workers a leather briefcase or a takeaway coffee, shoppers a kraft or white paper bag with twisted paper handles.
   - Now and then two walkers who meet stop on the sidewalk to chat a while, one talking and one listening, and someone stops to look in a shop window for a few seconds.
   - By day about one grown-up in three has a child along, who walks beside them half a step behind, stops and crosses with them and gets on the bus with them, and children are home by 7 PM.
@@ -1909,9 +1927,11 @@ Use those only for testing a branch.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
   - The bus shelters have see-through glass held in rails, so you see the bench, the people waiting and the street through them (B1986).
+  - The shelters are solid: you walk around their glass, posts, bench and stop sign, and they stand only out in the open on the sidewalk, never under a building's roof (B2034).
   - Each shelter has a modeled frame: round steel posts on bolted base plates, an arched roof of tinted panels on ribs, a slatted wood bench on steel brackets, and a stop sign with a bus on it by the curb (B1990).
   - Street trees stand in pits of bare earth along the sidewalks on most blocks (B1986).
   - Every street has a painted crosswalk of white bars where it meets a crossing, under the line people cross on and ahead of where cars stop (B1986).
+  - The crosswalk paint is worn: grimy at the edges, cracked, smeared dark where tires run and worn through to the asphalt under the wheel paths (B2017).
   - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.
   - The buses have a modeled body with rounded corners, windows set flush in a dark band, glazed double doors, headlamps, turn signals, tail lamps, a grille, bumpers, wipers, mirrors on arms, a roof cooler and wheels with rims, hubs and bolts (B1984).
   - By day the bus windows are tinted glass that mirrors the sky and the street, with the seats, poles, riders and driver showing faintly behind it.
@@ -1998,6 +2018,10 @@ Use those only for testing a branch.
     - The Oasis track goes on from the far end of the main street.
 - **City market**: a market square one street southwest of the city center with walk-in stores for clothing (Nora's), horse tack (Owen's), horse feed (Ida's) and a diner (Leo's).
   - You can drive the truck there by road.
+  - The city stores' ceilings are a light warm white, as in a well-lit store, with the hung tile grid showing in the working stores and the clothing store.
+  - Gus's candy racks hold each product in its own open cardboard tray, with packs a little uneven and a few already sold.
+  - The other city buildings have real shopfronts at street level: shop windows set back between piers over a low base, a lit shop inside with stocked shelves, sign panels over the side windows, and framed glass doors and hanging blade signs along the front under the awnings.
+  - City sidewalks have a granite curb and a band of brick pavers along it, instead of one wide bare slab.
 - **Caves to explore**: the six side caves open into caves under their hills, about 285 ft deep, with winding passages wide and high enough to ride through, two or three chambers, rough, fractured rock walls with ledges over uneven gravel floors, iron lanterns hanging along the walls, knobbly stalagmites and stalactites, scree along the foot of the walls, shallow puddles, and clusters of quartz crystals.
   - Inside you hear water dripping close by and your steps echo off the stone, while the world outside goes quiet.
   - Some have side branches that end in small grottos, and some have gem veins to chip with a pickaxe (a good chance of a gem; they grow back).

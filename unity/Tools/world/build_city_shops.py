@@ -113,7 +113,7 @@ def pendant(m, x, y, shade):
 
 # B1092: city walls are weathered (soot, rain streaks, dirt) with the copies of make_worn_tex.py
 WORN = {"t_brick": "t_brick_worn", "t_plaster": "t_plaster_worn", "c_concrete": "c_concrete_worn"}
-_ns["UVS"].update({"t_weave_red": 0.6, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
+_ns["UVS"].update({"t_weave_red": 0.6, "t_hall_ceiling": 1.0, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
                    "c_concrete_worn": _ns["UVS"]["c_concrete"]})
 SKIN = {"c_fac_brick": "t_brick_worn", "c_fac_tile": "t_plaster_worn", "c_fac_concrete": "c_concrete_worn"}
 
@@ -497,11 +497,16 @@ def shell(m, w, d, wall, accent, solid, lay):
     # B1984: in the stills of build 3708 every store's ceiling and pale floor was one bare flat sheet. Working stores
     # get the T-bar grid of a hung tile ceiling; the others get plaster beams a bay apart (set between the pendants,
     # which hang at 2.2 + 4.4 k). Pale stone and vinyl floors get their tile joints.
+    # Build 3729 (world-shop-inside-nora, -gus): the ceiling read as one dark olive-brown sheet, since URP gives a
+    # big room no bounce light up there, and the T-bar grid sat inside the 1 cm plaster sheet, so it never showed.
+    # A lit-looking ceiling face (t_hall_ceiling, drawn unlit at a mid warm white, as in the sale hall) just under the
+    # plaster, and the grid hung below that.
+    m.box("t_hall_ceiling", (0, 0, CEIL - 0.013), (iw - 0.02, idp - 0.02, 0.002))
     if theme in ("grocery", "feed", "vet", "farrier", "clothing"):
         for k in range(-int(iw / 2.4), int(iw / 2.4) + 1):
-            m.box("t_trim", (k * 1.2 + 0.6, 0, CEIL - 0.004), (0.03, idp - 0.22, 0.01))
+            m.box("t_trim", (k * 1.2 + 0.6, 0, CEIL - 0.021), (0.03, idp - 0.22, 0.01))
         for k in range(-int(idp / 2.4), int(idp / 2.4) + 1):
-            m.box("t_trim", (0, k * 1.2 + 0.6, CEIL - 0.004), (iw - 0.22, 0.03, 0.01))
+            m.box("t_trim", (0, k * 1.2 + 0.6, CEIL - 0.021), (iw - 0.22, 0.03, 0.01))
     else:
         for k in range(-6, 6):
             x = (k + 0.5) * BAY
@@ -603,11 +608,22 @@ def aisles(m, w, d, BK, cols, theme):
                 run = 4 + (fi * 5) % 2
                 col, band = prods[fi % len(prods)]
                 hh = (0.10, 0.12, 0.085)[fi % 3]
-                for j in range(min(run, 22 - k)):
-                    y = cy - 0.7 + (k + j) * 0.053
-                    for r in (-0.06, 0.06):
-                        m.box(col, (rx + r, y, FLOOR + z + 0.01 + hh / 2), (0.1, 0.04, hh))
-                        m.box(band, (rx + r, y, FLOOR + z + 0.01 + hh * 0.62), (0.102, 0.042, hh * 0.22))
+                n = min(run, 22 - k)
+                # Build 3729 (84%): the packed slabs still read as bricks. Each facing stands in an open cardboard
+                # display tray, and the packs are thinner, a little uneven in height and set and some taken.
+                y0 = cy - 0.7 + k * 0.053
+                m.box("g_tan", (rx, y0 + (n - 1) * 0.0265, FLOOR + z + 0.028), (0.25, n * 0.053 - 0.006, 0.036))
+                for j in range(n):
+                    y = y0 + j * 0.053
+                    for ri, r in enumerate((-0.06, 0.06)):
+                        q = math.sin((fi * 13 + j * 7 + ri * 3 + z * 100) * 12.9898) * 43758.5453
+                        q -= math.floor(q)
+                        if q < 0.12:
+                            continue                                    # sold: a gap in the facing
+                        h = hh * (0.94 + 0.12 * q)
+                        yy = y + (q - 0.5) * 0.008
+                        m.box(col, (rx + r, yy, FLOOR + z + 0.012 + h / 2), (0.096, 0.03, h))
+                        m.box(band, (rx + r, yy, FLOOR + z + 0.012 + h * 0.62), (0.098, 0.032, h * 0.22))
                 k += run
                 fi += 3
         cols.append((rx, cy - 0.12, FLOOR + 0.6, 0.32, 1.3, 1.2))

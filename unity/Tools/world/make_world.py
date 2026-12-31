@@ -4156,3 +4156,5 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "seabed_life.py"), OUT], check=True)
 # The world's edge behind the city: a wooded bank in place of a bare rock rim (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "edge_green.py"), OUT], check=True)
+# Trampled ground along the front of the County Fair's stalls (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fair_ground.py"), OUT], check=True)

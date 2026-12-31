@@ -704,7 +704,8 @@ namespace Jobs
                     bend = Mathf.Lerp(36f, 8f, lift);
                     // The fore hand goes low so the tines reach the ground at the scoop (build 3713: the fork lay level at the
                     // waist, over the hay), and high at the toss so the load goes up and over.
-                    l = P + U * Mathf.Lerp(0.56f, 1.22f, lift) + F * (0.6f + push * 0.12f) - R * Mathf.Lerp(0.05f, 0.3f, lift);
+                    // (build 3729: at 1.22 m the toss held the arm out stiff at shoulder height; a toss ends at the chest)
+                    l = P + U * Mathf.Lerp(0.56f, 1.08f, lift) + F * (Mathf.Lerp(0.6f, 0.48f, lift) + push * 0.12f) - R * Mathf.Lerp(0.05f, 0.3f, lift);
                     r = P + U * Mathf.Lerp(1.0f, 0.98f, lift) + F * (0.12f + push * 0.1f) + R * Mathf.Lerp(0.2f, 0.05f, lift);
                     break;
                 }
@@ -724,7 +725,7 @@ namespace Jobs
                     bend = move == "nail" ? 56f : 18f;
                     float u = (t % 0.75f) / 0.75f;
                     float up = u < 0.6f ? Mathf.SmoothStep(0f, 1f, u / 0.6f) : 1f - (u - 0.6f) / 0.4f;      // raise, then strike
-                    l = at_ - R * 0.14f;
+                    l = at_ - R * 0.14f + F * 0.05f - U * 0.04f;      // the near hand down on the anvil's face, holding the shoe
                     r = at_ + R * 0.1f + U * (0.1f + up * (move == "nail" ? 0.22f : 0.36f)) - F * (up * 0.08f);
                     break;
                 }

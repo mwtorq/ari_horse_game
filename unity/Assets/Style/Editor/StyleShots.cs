@@ -166,7 +166,14 @@ namespace Style.EditorTools
                                     && grown.Add(t))
                                     grower.Grow(t);
                             }
-                        render(cam, Path.Combine(dir, still));
+                        // People near the camera as they stand in the game, not in the bind pose (skinning doesn't run in the
+                        // batch-mode editor; the same fix as the world stills, Dec 31, 2026).
+                        var posed = new System.Collections.Generic.List<GameObject>();
+                        foreach (var anim in UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsSortMode.None))
+                            if (anim != null && anim.isHuman && anim.gameObject.activeInHierarchy && (anim.transform.position - p).sqrMagnitude < 45f * 45f)
+                                posed.AddRange(global::Jobs.EditorTools.JobsBuild.BakePeople(anim.transform));
+                        try { render(cam, Path.Combine(dir, still)); }
+                        finally { global::Jobs.EditorTools.JobsBuild.Unbake(posed); }
                     }
                 }
             }

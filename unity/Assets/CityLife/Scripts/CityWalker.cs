@@ -77,7 +77,8 @@ namespace CityLife
         {
             if (from != leader.from || to != leader.to) { from = leader.from; to = leader.to; Leg(); }
             cross = leader.cross;
-            s = Mathf.Clamp(leader.s - 0.5f, 0f, len);
+            // Caught up at a walk, not in a jump, after it stood for you while its parent went on (B2035).
+            s = Mathf.MoveTowards(s, Mathf.Clamp(leader.s - 0.5f, 0f, len), 2.5f * Time.deltaTime);
             Place(false);
         }
 
@@ -225,6 +226,26 @@ namespace CityLife
         Renderer[] looks;
         bool hiddenNear;
         float camWait;
+        /// <summary>You, your horse or another solid mover (a car, a horse, a rider) is right against the way this walker is
+        /// going: it stands until the way is clear, whatever else it is doing (B2035; user: "Other person too", after a
+        /// walker walked through you outside the library). Set each frame in Update, kept to in OnAnimatorMove.</summary>
+        bool blocked;
+        float blockedFor;
+
+        bool SomeoneAgainst()
+        {
+            Vector3 me = transform.position, f = CityLife.Flat(transform.forward);
+            if (f.sqrMagnitude < 1e-4f) return false;
+            f.Normalize();
+            foreach (var o in life.Obstacles)
+            {
+                if (o.who == this || o.who is CityWalker) continue;
+                Vector3 v = CityLife.Flat(o.pos - me);
+                float far = v.magnitude;
+                if (far < o.r + 0.7f && Vector3.Dot(v, f) > -0.1f * far) return true;
+            }
+            return false;
+        }
 
         /// <summary>
         /// Nobody walks into the player's camera (user photo, Dec 25, 2026, B1450: a walker's face filled the screen).
@@ -251,7 +272,8 @@ namespace CityLife
             {
                 // With a parent: go home with them, and walk when they walk.
                 if (!leader.gameObject.activeSelf || leader.leader != null) { leader = null; gameObject.SetActive(false); return; }
-                anim.SetFloat(SpeedId, leader.Stopped ? 0f : 1.15f, 0.15f, Time.deltaTime);
+                blocked = SomeoneAgainst();
+                anim.SetFloat(SpeedId, leader.Stopped || blocked ? 0f : 1.15f, 0.15f, Time.deltaTime);
                 return;
             }
             bool stop = false;
@@ -280,6 +302,18 @@ namespace CityLife
                     if (Random.value < 0.25f) { busWaitUntil = Time.time + Random.Range(25f, 70f); standUntil = busWaitUntil; }
                 }
             }
+            blocked = SomeoneAgainst();
+            blockedFor = blocked ? blockedFor + Time.deltaTime : 0f;
+            if (blocked && blockedFor > 4f && !detour && !cross && chatWith == null)
+            {
+                // You stay put in the way: after a few seconds it turns back along the sidewalk rather than wait for ever.
+                int was = from; from = to; to = was;
+                float back = s;
+                Leg();
+                s = Mathf.Clamp(len - back, 0f, len);
+                blocked = false; blockedFor = 0f;
+            }
+            if (blocked) { Stopped = true; anim.SetFloat(SpeedId, 0f, 0.15f, Time.deltaTime); return; }
             if (detour) { Stopped = false; anim.SetFloat(SpeedId, 1.15f, 0.15f, Time.deltaTime); return; }
             // The player (or a horse) right in front: wait for them to pass.
             Vector3 f = CityLife.Flat(transform.forward);
@@ -328,6 +362,7 @@ namespace CityLife
         void OnAnimatorMove()
         {
             if (life == null || anim == null || aboard) return;
+            if (blocked) { Place(false); return; }                            // waits for you to step aside (B2035)
             if (leader != null && !detour) { if (leader.gameObject.activeSelf) Mirror(); return; }
             float step = Mathf.Max(0f, Vector3.Dot(anim.deltaPosition, transform.forward));
             Vector3 want = CityLife.Flat(b - a).normalized;

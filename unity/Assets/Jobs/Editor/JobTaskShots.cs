@@ -27,7 +27,7 @@ namespace Jobs.EditorTools
                 ("brush", "brush", 0.3f, 1.25f, null, null),
                 ("hoof-rasp", "low", 0.4f, 0.45f, "rasp", null),
                 ("hoof-nail", "nail", 0.4f, 0.45f, null, null),
-                ("anvil-hammer", "hammer", 0.4f, 0.8f, null, null),
+                ("anvil-hammer", "hammer", 0.4f, 0.92f, null, null),      // the modeled anvil's face is 0.85 m up
                 ("bandage", "low", 0.4f, 0.45f, "bandage", null),
                 ("carry-crate", null, 0f, 0f, null, "crate"),
                 ("carry-hay", null, 0f, 0f, null, "hay"),
@@ -107,7 +107,7 @@ namespace Jobs.EditorTools
                         {
                             Vector3 ahead = at + j.at.Out * 0.8f;
                             ahead.y = JobHorses.Ground(ahead);
-                            if (sh.name == "anvil-hammer") kit.Add(JobsActors.Anvil(null, at + j.at.Out * 0.62f, outYaw + 90f));
+                            if (sh.name == "anvil-hammer") kit.Add(JobsActors.Anvil(null, at + j.at.Out * 0.58f, outYaw + 90f));      // the near hand rests on its face (build 3729: it hung in the air short of it)
                             else if (sh.name == "pour-bucket") {
                                 // Long across your front, its near wall under your hands and its end clear of your legs from the
                                 // camera's side (build 3713: turned the other way it ran back under you and the pail went through its rim).
