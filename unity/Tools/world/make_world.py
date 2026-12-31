@@ -4101,3 +4101,5 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "forest_lanes.py"), OUT], check=True)
 # Ridge Vineyard: tilled soil under the vines and worn dirt at the farm doors (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ridge_ground.py"), OUT], check=True)
+# Fuller grounds at the old sea floor's landmarks (B1984): added to the finished data the same way.
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "seabed_life.py"), OUT], check=True)
