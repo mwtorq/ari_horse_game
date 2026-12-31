@@ -87,7 +87,8 @@ Shader "World/Water"
                 // A brook (B1984, third pass) is drawn as the ponds are, which read as water: its few decimeters count as a
                 // pond's meter or two, so it gets the same body color, cover and sky. Drawn thin and see-through it read
                 // as a dirt road. Its very edge still thins out to nothing.
-                float edge = saturate(depth * 6.0);
+                // A brook's edge is a narrow band of wet, dark earth and stones under a film of water, not a pale fade (B1984).
+                float edge = saturate(depth * lerp(6.0, 16.0, step(0.5, i.flow.x) * step(0.5, _Fresh)));
                 depth = lerp(depth, depth * 5.0, step(0.5, i.flow.x) * step(0.5, _Fresh));
 
                 float t = _Time.y * _Speed;
@@ -134,7 +135,7 @@ Shader "World/Water"
                 half3 col = lerp(body, refl, fres) + glint;
                 // soft shore: a pale wet band where the water is a few centimeters deep
                 half shore = 1.0h - saturate(depth / 0.5);
-                col = lerp(col, half3(0.86h, 0.88h, 0.84h) * lightIn, shore * lerp(0.35h, 0.08h, brook));
+                col = lerp(col, lerp(half3(0.86h, 0.88h, 0.84h), half3(0.16h, 0.14h, 0.10h), brook) * lightIn, shore * lerp(0.35h, 0.55h, brook));
                 half alpha = saturate(lerp(0.45h, 0.62h, brook) + depth / 3.0h);
                 alpha = max(alpha, fres);
                 alpha *= edge;
