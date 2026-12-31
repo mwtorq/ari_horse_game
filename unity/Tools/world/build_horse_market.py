@@ -1016,7 +1016,12 @@ def bunkhouse(m):
     for e in (-1, 1):
         m.box("t_white", (x0 - 0.02, cy + e * 0.66, 1.15), (0.3, 0.12, 2.3))
     m.box("t_white", (x0 - 0.02, cy, 2.33), (0.3, 1.5, 0.1))
-    m.box("t_stone", (x0 - 0.05, cy, 0.345), (0.36, 1.2, 0.03))
+    # B1992, B1993 (user, Dec 31, 2026: "Bunkhouse entrance flickering", "something blocking me from entering bunkhouse
+    # seamlessly"): the sill's top was exactly the porch top (0.36 m), so the two flickered, and past it a 34 cm drop
+    # to the floor, a step back up taller than a body steps. The sill now fills only the wall's thickness, level with the
+    # porch, so it no longer overlaps the boards, and a plank step inside halves the drop.
+    m.box("t_stone", (x0 + T / 2, cy, 0.34), (T, 1.2, 0.04))
+    m.box("t_wood", (x0 + T + 0.2, cy, 0.095), (0.4, 1.08, 0.19))
     dx_, dy_ = x0 + T + 0.6, cy + 0.57
     m.box("t_green", (dx_, dy_, 1.17), (1.14, 0.045, 2.22))
     for pz, ph in ((0.62, 0.8), (1.68, 0.9)):

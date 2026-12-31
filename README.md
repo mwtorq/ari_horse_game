@@ -408,6 +408,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Majestic Cinema has two screens, each in its own hall behind the lobby, showing two of six silly horse cartoons made for the game.
   - The six are Biscuit and the Runaway Carrot, Pickle Goes to the Moon, Waffles Jumps Everything, Nugget's Very Long Nap, Detective Pepper and the Missing Hay, and Mabel Learns to Dance, each a little over a minute long with its own music.
   - A new random pair is drawn every ten minutes, never the same film on both screens and never swapped while you are in a hall, and the two posters by the hall doors are playbills of all six.
+  - The board over each hall door names the film playing in that hall at the moment, and changes with the pair.
     - Screen A shows "Biscuit and the Runaway Carrot": a pony's breakfast grows legs and runs, and he goes after it at a gallop, on roller skates and in a clever disguise.
     - Screen B shows "Pickle Goes to the Moon": a pony who heard that the moon is made of sugar builds a rocket out of a barrel and takes one little lick.
     - Each film starts from its title when you walk into the hall, runs a little over a minute with its own music and sound effects, and then plays around again.
