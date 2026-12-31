@@ -1713,6 +1713,7 @@ Use those only for testing a branch.
   - Vera's patients are a mare at the rail, a pony with a cut leg past the planters and a barn kitten by the basket.
     - You walk the mare along the curb on a lead, kneel to bandage the pony, feed the kitten by hand, carry warm water to soak a hoof and listen to the mare's heart.
   - The farrier works bent at the hoof, hammers the shoe at the anvil, nails it on and walks the Clydesdale out on a lead.
+    - The anvil is a real farrier's anvil with a horn, a flat face and a waist, set on a sawn log with a horseshoe beside it.
   - A child waits at every pony ride stop, and a customer waits at every lunch door.
     - The child gets up behind your saddle, you walk down the street and back at no more than a trot, and the child gets down again.
     - The lunch customer walks up to your stirrup for the order and goes back in with it.

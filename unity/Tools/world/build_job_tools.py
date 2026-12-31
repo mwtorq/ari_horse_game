@@ -34,10 +34,11 @@ TEX = {"wood": ("wood_handle", 0.3), "crate": ("wood_crate", 0.45), "wood_dark":
        "leather": ("leather", 0.12), "cloth": ("cloth", 0.09), "galv": ("galv", 0.4), "hay": ("hay", 0.28), "hay_dark": ("hay", 0.28),
        "twine": ("twine", 0.03), "paper": ("paper", 0.3),
        # the fan stall's goods (B1984): the weave of cloth.jpg under each team color
-       "jersey_in": ("cloth", 0.05), "jersey_navy": ("cloth", 0.05), "jersey_red": ("cloth", 0.05), "trim_gold": ("cloth", 0.05), "trim_white": ("cloth", 0.05),}
+       "jersey_in": ("cloth", 0.05), "jersey_navy": ("cloth", 0.05), "jersey_red": ("cloth", 0.05), "trim_gold": ("cloth", 0.05), "trim_white": ("cloth", 0.05),
+       "iron": ("steel", 0.22), "stump": ("wood_dark", 0.5), "endgrain": ("wood_handle", 0.5)}
 # Stuff that wears another's texture under a color of its own (the picture times this color).
 TINT = {"hay_dark": (0.72, 0.74, 0.62, 1), "jersey_in": (0.16, 0.16, 0.2, 1), "jersey_navy": (0.1, 0.14, 0.34, 1), "jersey_red": (0.66, 0.1, 0.1, 1), "trim_gold": (0.95, 0.72, 0.16, 1),
-        "trim_white": (0.95, 0.94, 0.9, 1)}
+        "trim_white": (0.95, 0.94, 0.9, 1), "iron": (0.3, 0.3, 0.32, 1), "endgrain": (0.8, 0.72, 0.6, 1)}
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 OUT = ARGS[0]
 PREVIEW = ARGS[1] if len(ARGS) > 1 else None
@@ -49,6 +50,7 @@ COLORS = {
     "leather": (0.24, 0.13, 0.07, 1), "cloth": (0.9, 0.88, 0.82, 1), "galv": (0.62, 0.64, 0.66, 1), "water": (0.16, 0.25, 0.3, 1),
     "hay": (0.66, 0.55, 0.27, 1), "hay_dark": (0.5, 0.43, 0.2, 1), "twine": (0.8, 0.42, 0.14, 1), "paper": (0.62, 0.47, 0.31, 1),
     "jersey_in": (0.1, 0.1, 0.12, 1), "jersey_navy": (0.09, 0.12, 0.3, 1), "jersey_red": (0.6, 0.09, 0.09, 1), "trim_gold": (0.86, 0.65, 0.14, 1), "trim_white": (0.86, 0.85, 0.81, 1),
+    "iron": (0.13, 0.13, 0.14, 1), "stump": (0.3, 0.2, 0.12, 1), "endgrain": (0.5, 0.38, 0.24, 1),
     "ball_white": (0.86, 0.86, 0.84, 1), "ball_black": (0.06, 0.06, 0.07, 1), "ball_gold": (0.86, 0.66, 0.16, 1),
 }
 MATS = {}
@@ -847,8 +849,50 @@ def ball_gold():
     return _ball("FanBallGold", "ball_gold", "ball_black")
 
 
+# ---------------------------------------------------------------- farrier's anvil on its stump (B1984): origin on the ground under its middle
+def anvil():
+    """A London-pattern anvil, long along x with the horn to -x: a flat hardened face, a step, a round tapering horn, a
+    waisted body on four spread feet, spiked to a sawn log; a horseshoe lies on the log beside it."""
+    m = Model("Anvil")
+    H = 0.6                                    # the log's top
+    # The log: bark sides a little out of true, a chamfered top of pale end grain.
+    prof = [(0.0, 0.0), (0.245, 0.0), (0.25, 0.04), (0.238, 0.3), (0.242, H - 0.02), (0.228, H)]
+    m.lathe(prof, "stump", 22, axis=Z, caps=False)
+    m.lathe([(0.228, H), (0.12, H + 0.002), (0.0, H + 0.003)], "endgrain", 22, axis=Z, caps=False)
+
+    def rect(cx, hx, hy, z, r=0.012, n=3):
+        """A rounded rectangle at height z, counterclockwise."""
+        ring = []
+        for sx, sy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+            for k in range(n + 1):
+                a = math.radians(a0 + 90 * k / n)
+                ring.append(Vector((cx + sx * (hx - r) + r * math.cos(a), sy * (hy - r) + r * math.sin(a), z)))
+        return ring
+    # Feet, waist and the body under the face, as one stack.
+    c = 0.05
+    m.loft([rect(c, 0.15, 0.085, H + 0.003, 0.02), rect(c, 0.15, 0.085, H + 0.03, 0.02), rect(c, 0.1, 0.055, H + 0.065), rect(c, 0.075, 0.042, H + 0.11),
+            rect(c, 0.085, 0.045, H + 0.15), rect(c + 0.02, 0.15, 0.052, H + 0.185, 0.008)], "iron")
+    # The face: a hard flat slab with crisp edges, its heel overhanging; the step in front of it a finger lower.
+    m.loft([rect(c + 0.045, 0.185, 0.054, H + 0.185, 0.005), rect(c + 0.045, 0.185, 0.054, H + 0.247, 0.005), rect(c + 0.045, 0.182, 0.051, H + 0.25, 0.005)], "steel")
+    m.loft([rect(-0.115, 0.03, 0.05, H + 0.185, 0.005), rect(-0.115, 0.03, 0.05, H + 0.236, 0.005)], "iron")
+    # The horn: round, its top line level with the step, tapering to a blunt point.
+    rings = []
+    for x, ry, rz in ((-0.14, 0.049, 0.036), (-0.19, 0.043, 0.033), (-0.25, 0.032, 0.026), (-0.31, 0.02, 0.017), (-0.355, 0.009, 0.008), (-0.37, 0.003, 0.003)):
+        rings.append([Vector((x, ry * math.cos(2 * math.pi * k / 14), H + 0.236 - rz + rz * math.sin(2 * math.pi * k / 14))) for k in range(14)])
+    m.loft(rings, "iron")
+    # The hardy hole's dark square near the heel.
+    m.box(Vector((c + 0.18, 0, H + 0.2505)), (0.022, 0.022, 0.001), "ball_black")
+    # A horseshoe on the log.
+    pts = []
+    for k in range(15):
+        a = math.radians(-125 + 250 * k / 14)
+        pts.append(Vector((0.0 + 0.052 * math.sin(a) * 0.92, -0.165 + 0.058 * -math.cos(a), H + 0.009)))
+    m.tube(pts, 1.0, "steel", 6, flat=(0.0095, 0.004, Z))
+    return m.done()
+
+
 BUILDERS = [pitchfork, body_brush, hammer, rasp, bandage, bucket, hay_flake, lunch_bag, crate,
-            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold]
+            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold, anvil]
 os.makedirs(OUT, exist_ok=True)
 objs = []
 for b in BUILDERS:
@@ -891,7 +935,7 @@ if PREVIEW:
     lay = {"Pitchfork": ((90, 0, 0), 0.02), "BodyBrush": ((0, 0, 0), 0.031), "Hammer": ((90, 0, 0), 0.02), "Rasp": ((90, 0, 0), 0.016),
            "Bandage": ((0, 0, 0), 0.029), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
            "HayBale": ((0, 0, 0), 0.185), "FanJerseyNavy": ((0, 0, 0), 0.0), "FanJerseyRed": ((0, 0, 0), 0.0), "FanJerseyHungNavy": ((0, 0, 0), 0.8),
-           "FanJerseyHungRed": ((0, 0, 0), 0.8), "FanCapNavy": ((0, 0, 0), 0.0), "FanCapRed": ((0, 0, 0), 0.0), "FanBallWhite": ((0, 0, 0), 0.11), "FanBallGold": ((0, 0, 0), 0.11)}
+           "FanJerseyHungRed": ((0, 0, 0), 0.8), "FanCapNavy": ((0, 0, 0), 0.0), "FanCapRed": ((0, 0, 0), 0.0), "FanBallWhite": ((0, 0, 0), 0.11), "FanBallGold": ((0, 0, 0), 0.11), "Anvil": ((0, 0, 0), 0.0)}
     for o in objs:
         o.hide_render = True
     for o in objs:
