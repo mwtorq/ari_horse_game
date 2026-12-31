@@ -18,11 +18,33 @@ RIDGE_MODELS = ["RidgeChapel", "RidgeWinery", "VineRowA", "VineRowB", "GraveRoun
 
 def _blob(m, mat, c, s, rng, jitter=0.18, subdiv=1):
     """A lumpy ellipsoid (leaf masses, stones): an icosphere scaled to s, every vertex pushed in or out a little."""
+    soft = mat in ("g_leaf", "t_moss", "t_menhir", "t_white", "g_tan", "g_cream", "t_weave_red")   # leaves, moss, stones, cloth: no facets (B1984)
+    if soft and max(s) > 0.05:
+        subdiv, jitter = max(subdiv, 2), min(jitter, 0.2)
     r = bmesh.ops.create_icosphere(m.bm, subdivisions=subdiv, radius=1.0)
     for v in r["verts"]:
         k = 1 + rng.uniform(-jitter, jitter)
         v.co = Vector((c[0] + v.co.x * s[0] * k, c[1] + v.co.y * s[1] * k, c[2] + v.co.z * s[2] * k))
-    m._tag({f for v in r["verts"] for f in v.link_faces}, mat)
+    faces = {f for v in r["verts"] for f in v.link_faces}
+    if soft:
+        for f in faces:
+            f.smooth = True
+    m._tag(faces, mat)
+
+
+def weed(m, x, y, rng, h=0.3):
+    """Wall-foot weeds: a tuft of grass blades, and now and then the flat leaves of a dock plant."""
+    for k in range(8):
+        q = rng.uniform(0, 2 * math.pi)
+        r_ = rng.uniform(0.05, 0.6) * h
+        hh = h * rng.uniform(0.55, 1.0)
+        mid = (x + math.cos(q) * r_ * 0.45, y + math.sin(q) * r_ * 0.45, hh * 0.6)
+        m.beam("g_leaf", (x + rng.uniform(-0.03, 0.03), y + rng.uniform(-0.03, 0.03), -0.03), mid, 0.016)
+        m.beam("g_leaf", mid, (x + math.cos(q) * r_, y + math.sin(q) * r_, hh), 0.009)
+    if rng.random() < 0.4:
+        for k in range(5):
+            q = rng.uniform(0, 2 * math.pi)
+            m.box("g_leaf", (x + math.cos(q) * 0.09, y + math.sin(q) * 0.09, 0.07 + rng.uniform(0, 0.05)), (0.2, 0.075, 0.006), rot=(0, -0.5, q))
 
 
 def _window(m, x, y, z0, w, h, along, t):
@@ -494,8 +516,7 @@ def winery(G):
         _blob(m, rng.choice(("t_petal", "t_red", "t_white")), (sx_ + rng.uniform(-0.1, 0.1), fy_, 0.56), (0.035, 0.035, 0.03), rng, jitter=0.2, subdiv=0)
     for sx in (-1, 1):                                                                     # weeds along the side walls
         for k in range(16):
-            _blob(m, "g_leaf", (sx * (W / 2 + rng.uniform(0.08, 0.3)), rng.uniform(y0 + 0.4, y1 - 0.4), rng.uniform(-0.02, 0.08)),
-                  (rng.uniform(0.1, 0.22), rng.uniform(0.12, 0.3), rng.uniform(0.08, 0.2)), rng, jitter=0.35, subdiv=0)
+            weed(m, sx * (W / 2 + rng.uniform(0.08, 0.3)), rng.uniform(y0 + 0.4, y1 - 0.4), rng, rng.uniform(0.2, 0.42))
     # (third pass) a lean-to store on the back wall, a weathervane, a downspout into a rain barrel
     lz0, lz1, ld, lw = 3.05, 2.25, 2.7, 6.4
     la = math.atan2(lz1 - lz0, ld)

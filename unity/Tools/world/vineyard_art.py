@@ -27,11 +27,33 @@ def RZ(deg):
 
 
 def blob(m, mat, c, s, rng, jitter=0.18, subdiv=1):
+    soft = mat in ("g_leaf", "t_moss", "t_menhir", "t_white", "g_tan", "g_cream", "t_weave_red")   # leaves, moss, stones, cloth: no facets (B1984)
+    if soft and max(s) > 0.05:
+        subdiv, jitter = max(subdiv, 2), min(jitter, 0.2)
     r = bmesh.ops.create_icosphere(m.bm, subdivisions=subdiv, radius=1.0)
     for v in r["verts"]:
         k = 1 + rng.uniform(-jitter, jitter)
         v.co = Vector((c[0] + v.co.x * s[0] * k, c[1] + v.co.y * s[1] * k, c[2] + v.co.z * s[2] * k))
-    m._tag({f for v in r["verts"] for f in v.link_faces}, mat)
+    faces = {f for v in r["verts"] for f in v.link_faces}
+    if soft:
+        for f in faces:
+            f.smooth = True
+    m._tag(faces, mat)
+
+
+def weed(m, x, y, rng, h=0.3):
+    """Wall-foot weeds: a tuft of grass blades, and now and then the flat leaves of a dock plant."""
+    for k in range(8):
+        q = rng.uniform(0, 2 * math.pi)
+        r_ = rng.uniform(0.05, 0.6) * h
+        hh = h * rng.uniform(0.55, 1.0)
+        mid = (x + math.cos(q) * r_ * 0.45, y + math.sin(q) * r_ * 0.45, hh * 0.6)
+        m.beam("g_leaf", (x + rng.uniform(-0.03, 0.03), y + rng.uniform(-0.03, 0.03), -0.03), mid, 0.016)
+        m.beam("g_leaf", mid, (x + math.cos(q) * r_, y + math.sin(q) * r_, hh), 0.009)
+    if rng.random() < 0.4:
+        for k in range(5):
+            q = rng.uniform(0, 2 * math.pi)
+            m.box("g_leaf", (x + math.cos(q) * 0.09, y + math.sin(q) * 0.09, 0.07 + rng.uniform(0, 0.05)), (0.2, 0.075, 0.006), rot=(0, -0.5, q))
 
 
 def bunch(m, c, rng, size=1.0, mat="t_grape", berries=16):
@@ -1084,7 +1106,7 @@ def barn(G):
     for k in range(40):
         side = k % 3
         px, py = (rng.uniform(-hw, hw), hd + rng.uniform(0.15, 0.4)) if side == 0 else ((1 if side == 1 else -1) * (hw + rng.uniform(0.12, 0.35)), rng.uniform(-hd + 0.3, hd))
-        blob(m, "g_leaf", (px, py, rng.uniform(-0.02, 0.1)), (rng.uniform(0.1, 0.24), rng.uniform(0.1, 0.24), rng.uniform(0.08, 0.24)), rng, jitter=0.35, subdiv=0)
+        weed(m, px, py, rng, rng.uniform(0.2, 0.42))
     m.cyl("t_rust", (hw + 0.55, hd - 0.7, -0.3), 0.29, 1.18, sides=14)
     for hz in (0.02, 0.3, 0.58):
         m.cyl("t_iron", (hw + 0.55, hd - 0.7, hz), 0.3, 0.03, sides=14, cap=False)
@@ -1315,7 +1337,7 @@ def bunkhouse(G):
     for k in range(34):
         side = k % 3
         px, py = (rng.uniform(-hw, 1.0) if k % 2 else rng.uniform(3.7, hw), hd + rng.uniform(0.12, 0.35)) if side == 0 else ((1 if side == 1 else -1) * (hw + rng.uniform(0.12, 0.3)), rng.uniform(-hd + 0.2, hd))
-        blob(m, "g_leaf", (px, py, rng.uniform(-0.02, 0.1)), (rng.uniform(0.1, 0.22), rng.uniform(0.1, 0.22), rng.uniform(0.08, 0.22)), rng, jitter=0.35, subdiv=0)
+        weed(m, px, py, rng, rng.uniform(0.2, 0.42))
     return B.done()
 
 
@@ -1557,7 +1579,9 @@ def vhouse(G):
                     if j % 3:
                         continue
                     B.box("t_wood_old", (bx + q, py, 0.75), (0.025, 0.025, 1.0))
-                    blob(m, "g_leaf", (bx + q, py, 0.7), (0.2, 0.2, 0.42), rng, jitter=0.3, subdiv=1)
+                    for t in range(9):                                                     # a bushy plant tied to its stake, not one green egg
+                        blob(m, "g_leaf", (bx + q + rng.uniform(-0.13, 0.13), py + rng.uniform(-0.13, 0.13), 0.38 + t * 0.07 + rng.uniform(-0.03, 0.03)),
+                             (rng.uniform(0.07, 0.12), rng.uniform(0.07, 0.12), rng.uniform(0.06, 0.1)), rng, jitter=0.2, subdiv=1)
                     for t in range(4):
                         blob(m, "t_red", (bx + q + rng.uniform(-0.16, 0.16), py + rng.uniform(-0.16, 0.16), rng.uniform(0.45, 0.95)), (0.035, 0.035, 0.032), rng, jitter=0.1, subdiv=0)
                 else:
