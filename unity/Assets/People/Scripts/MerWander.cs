@@ -258,6 +258,13 @@ namespace People
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(flat.normalized, Vector3.up), 90f * Time.deltaTime);
             float facing = flat.sqrMagnitude > 0.01f ? Vector3.Dot(transform.forward, flat.normalized) : 1f;
             float speed = swimSpeed * Mathf.Clamp01((facing - 0.2f) / 0.6f) * Mathf.Clamp01(dist / 1.5f + 0.3f);
+            // Something solid against the front of the body (a wall, a reef): stop and pick another spot (B2015; user,
+            // Dec 31, 2026: "Apply to everyone?").
+            if (People.BodyAhead.Touching(transform.position + Vector3.up * 0.8f, to, 0.3f, transform))
+            {
+                swimming = false; wait = 1.5f; SetSpeed(0f);
+                return;
+            }
             transform.position += to / dist * speed * Time.deltaTime;
             SetSpeed(speed);
             KeepApart();
