@@ -450,6 +450,8 @@ namespace CityLife.EditorTools
                 go.transform.localPosition = new Vector3(k * 16f, 0f, -20f);
                 var body = new Boxes();
                 string paint = paints[k % paints.Length];
+                // The modeled bus (B1984, Tools/city/build_bus_outside.py); the boxes below stand in only if its files are missing.
+                var modeled = BusModel(go.transform, fallback[k % fallback.Length]);
                 const float L = 12f, Wd = 2.5f;
                 // Blender (x along the bus, nose at -x; y to the curb; z up) to Unity (nose +z; curb +x; y up).
                 void B(string mat, float x, float y, float z, float sx, float sy, float sz) => body.Add(mat, new Vector3(y, z, -x), new Vector3(sy, sz, sx));
@@ -487,7 +489,7 @@ namespace CityLife.EditorTools
                 B("t_white", -L / 2 - 0.21f, 0, 0.62f, 0.02f, 0.6f, 0.16f);
                 B("t_glass", L / 2 + 0.02f, 0, 2.35f, 0.04f, Wd - 0.5f, 0.8f);
                 B("g_black", L / 2 + 0.02f, 0, 1.35f, 0.04f, 1.6f, 0.6f);
-                var bodyGo = body.Build("CityBus_Body", go.transform, paint, fallback[k % fallback.Length]);
+                var bodyGo = modeled != null ? modeled : body.Build("CityBus_Body", go.transform, paint, fallback[k % fallback.Length]);
                 // Wheels: a tire and a hub each, on their own pivots so they turn.
                 var wheels = new List<Transform>();
                 foreach (float wx in new[] { -3.6f, 3.9f })
@@ -496,11 +498,12 @@ namespace CityLife.EditorTools
                         var w = new GameObject((wx < 0 ? "Wheel_F" : "Wheel_R") + (sd < 0 ? "L" : "R")).transform;
                         w.SetParent(go.transform, false);
                         w.localPosition = new Vector3(sd * 1.12f, 0.52f, -wx);
+                        wheels.Add(w);
+                        if (modeled != null) { BusWheel(w); continue; }
                         var tire = new Boxes();
                         tire.Cylinder("g_black", Vector3.zero, 0.52f, 0.34f, 18);
                         tire.Cylinder("t_iron", new Vector3(sd * 0.16f, 0f, 0f), 0.28f, 0.03f, 12);
                         tire.Build("Tire", w, paint, fallback[0]);
-                        wheels.Add(w);
                     }
                 wheels.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
                 var car = go.AddComponent<CityCar>();
@@ -521,6 +524,7 @@ namespace CityLife.EditorTools
                 var slots = car.body.sharedMaterials;
                 for (int i = 0; i < slots.Length; i++) if (slots[i] == TownMat("t_glass", null)) { car.glassSlot = i; car.dayGlass = slots[i]; }
                 car.nightGlass = BusNightGlass();
+                if (modeled != null) { car.glassSlot = 2; car.dayGlass = slots[2]; car.nightGlass = busGlassLit; }
                 var rb = go.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
                 rb.useGravity = false;
@@ -860,6 +864,75 @@ namespace CityLife.EditorTools
         }
 
         static Material busNight;
+        static Mesh busMesh, busWheelMesh;
+        static Material busTrim, busGlassDay, busGlassLit, busSign;
+
+        /// <summary>The modeled bus body (B1984): rounded corners, windows set flush in a dark band, glazed doors, lamps,
+        /// mirrors, bumpers and a roof cooler, with soft shade baked into its color. One mesh in four parts: paint (tinted
+        /// per bus), trim, glass and the route sign. The glass shows the real inside of the bus (Bus_Windows.jpg): dark and
+        /// glossy by day, lit after dark. Null when the model's files are missing.</summary>
+        static GameObject BusModel(Transform parent, Color paint)
+        {
+            const string art = "Assets/CityLife/Art/";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Bus_Outside.fbx");
+            var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Bus_Outside_col.jpg");
+            var win = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Bus_Windows.jpg");
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit"), unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (model == null || col == null || win == null || lit == null || unlit == null)
+            {
+                Debug.LogWarning("[CityLife] bus model FAIL: Bus_Outside files missing, buses built from boxes");
+                return null;
+            }
+            if (busMesh == null)
+            {
+                var all = model.GetComponentsInChildren<MeshFilter>(true);
+                string[] names = { "Bus_Paint", "Bus_Trim", "Bus_Glass", "Bus_Sign" };
+                var parts = new CombineInstance[names.Length];
+                for (int i = 0; i < names.Length; i++)
+                {
+                    var f = all.FirstOrDefault(m => m.name == names[i]);
+                    if (f == null || f.sharedMesh == null) { Debug.LogWarning("[CityLife] bus model FAIL: no " + names[i]); return null; }
+                    parts[i] = new CombineInstance { mesh = f.sharedMesh, transform = f.transform.localToWorldMatrix };
+                }
+                var wf = all.FirstOrDefault(m => m.name == "Bus_Wheel");
+                if (wf == null || wf.sharedMesh == null) { Debug.LogWarning("[CityLife] bus model FAIL: no Bus_Wheel"); return null; }
+                busMesh = new Mesh { name = "CityBus_Body" };
+                busMesh.CombineMeshes(parts, false, true);
+                busWheelMesh = new Mesh { name = "CityBus_Wheel" };
+                busWheelMesh.CombineMeshes(new[] { new CombineInstance { mesh = wf.sharedMesh, transform = wf.transform.localToWorldMatrix } }, true, true);
+                Material Make(string name, Shader sh, Texture2D tex, Color tint, float smooth)
+                {
+                    var m = new Material(sh) { name = name };
+                    m.SetTexture("_BaseMap", tex);
+                    m.SetColor("_BaseColor", tint);
+                    if (sh == lit) m.SetFloat("_Smoothness", smooth);
+                    return m;
+                }
+                busTrim = Make("CityBus_Trim", lit, col, Color.white, 0.3f);
+                busGlassDay = Make("CityBus_Glass", lit, win, new Color(0.2f, 0.22f, 0.25f), 0.9f);
+                busGlassLit = Make("CityBus_GlassLit", unlit, win, new Color(0.9f, 0.84f, 0.72f), 0f);
+                busSign = Make("CityBus_Sign", unlit, win, Color.white, 0f);
+                Debug.Log($"[CityLife] bus model: {busMesh.vertexCount} vertices, wheel {busWheelMesh.vertexCount}, size {busMesh.bounds.size}");
+            }
+            var go = new GameObject("CityBus_Body");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = busMesh;
+            var body = new Material(lit) { name = "CityBus_Paint" };
+            body.SetTexture("_BaseMap", col);
+            body.SetColor("_BaseColor", paint);
+            body.SetFloat("_Smoothness", 0.55f);
+            go.AddComponent<MeshRenderer>().sharedMaterials = new[] { body, busTrim, busGlassDay, busSign };
+            return go;
+        }
+
+        static void BusWheel(Transform pivot)
+        {
+            var go = new GameObject("Tire");
+            go.transform.SetParent(pivot, false);
+            go.AddComponent<MeshFilter>().sharedMesh = busWheelMesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = busTrim;
+        }
+
 
         /// <summary>Bus windows after dark: drawn unlit in a warm interior light (Lit emission doesn't show in this
         /// project's URP setup, as WorldTown.Mat notes for lamp bulbs, B1095).</summary>

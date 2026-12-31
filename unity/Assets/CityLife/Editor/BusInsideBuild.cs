@@ -19,7 +19,7 @@ namespace CityLife.EditorTools
             mi.animationType = ModelImporterAnimationType.None;
             mi.materialImportMode = ModelImporterMaterialImportMode.None;       // BusInsideBuild gives it its materials
             mi.importTangents = ModelImporterTangents.None;                      // drawn unlit
-            mi.isReadable = false;
+            mi.isReadable = assetPath.EndsWith("Bus_Outside.fbx");               // CityLifeBuild joins its parts into one mesh
         }
 
         void OnPreprocessTexture()
