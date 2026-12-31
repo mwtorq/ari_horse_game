@@ -7783,23 +7783,46 @@ def picket_gate():
 
 def camp_tent():
     """A small A-frame canvas tent (B514): two sloped sheets on a ridge pole, closed ends with a door flap,
-    guy ropes to stakes. Door end faces -y."""
+    guy ropes to stakes. Door end faces -x. The canvas sags between its pegs and is weathered in bands, the hem is
+    pegged down along both sides with side guys, the door flaps are tied back, and a bedroll, a lantern and a pair
+    of boots show a camper lives here (B1984: it read as a plain gray wedge)."""
     m = Mesh("CampTent")
     L, W, H = 2.2, 1.8, 1.3
-    ang = math.atan2(W / 2, H)
-    sl = math.hypot(W / 2, H)
-    for s_ in (-1, 1):
-        m.box("t_canvas", (0, s_ * W / 4, H / 2), (L, 0.03, sl), rot=(s_ * ang, 0, 0))
-    for x_ in (-L / 2, L / 2):
-        m.prism("t_canvas", [(-W / 2 + 0.02, 0.0), (W / 2 - 0.02, 0.0), (0.0, H - 0.02)], 'x', x_ - 0.015, x_ + 0.015)
-    m.prism("c_dark", [(-0.35, 0.0), (0.35, 0.0), (0.0, 0.95)], 'x', -L / 2 - 0.03, -L / 2 - 0.016)
+    n = 5
+    for s_ in (-1, 1):                                                            # each side in five panels that sag between the ridge and the hem
+        for k in range(n):
+            x0 = -L / 2 + L * k / n
+            sag = 0.035 + 0.02 * ((k * 7 + (3 if s_ > 0 else 0)) % 3)
+            pts = ((0.0, H), (s_ * W * 0.27, H * 0.5 - sag), (s_ * W / 2, 0.0))
+            mat = "t_canvas" if (k + (s_ > 0)) % 3 else "t_canvas_old"
+            for (y0, z0), (y1, z1) in zip(pts, pts[1:]):
+                mid = ((x0 + L / n / 2), (y0 + y1) / 2, (z0 + z1) / 2)
+                m.box(mat, mid, (L / n - 0.004, 0.025, math.hypot(y1 - y0, z1 - z0) + 0.02), rot=(-math.atan2(y1 - y0, z1 - z0), 0, 0))
+        for k in range(n + 1):                                                    # seams, hem pegs and short side guys
+            x = -L / 2 + L * k / n
+            m.beam("t_canvas_old", (x, 0, H + 0.005), (x, s_ * W / 2, 0.01), 0.03, 0.035)
+            m.beam("t_rope", (x, s_ * W * 0.27, H * 0.5), (x, s_ * (W / 2 + 0.55), 0.03), 0.01)
+            m.beam("t_wood", (x, s_ * (W / 2 + 0.6), -0.04), (x, s_ * (W / 2 + 0.5), 0.14), 0.028)
+        m.box("t_canvas_old", (0, s_ * (W / 2 + 0.05), 0.02), (L, 0.16, 0.03))    # the sod cloth turned out along the hem
+    m.prism("t_canvas", [(-W / 2 + 0.02, 0.0), (W / 2 - 0.02, 0.0), (0.0, H - 0.02)], 'x', L / 2 - 0.015, L / 2 + 0.015)
+    m.prism("c_dark", [(-0.5, 0.0), (0.5, 0.0), (0.0, 1.05)], 'x', -L / 2 + 0.1, -L / 2 + 0.115)       # the dark inside, set back
+    for s_ in (-1, 1):                                                            # the door end: a panel each side and a flap tied back
+        m.prism("t_canvas", [(s_ * (W / 2 - 0.02), 0.0), (s_ * 0.5, 0.0), (s_ * 0.24, 0.62), (0.0, H - 0.02)], 'x', -L / 2 - 0.015, -L / 2 + 0.015)
+        m.beam("t_canvas_old", (-L / 2 - 0.03, s_ * 0.5, 0.02), (-L / 2 - 0.05, s_ * 0.26, 0.66), 0.16, 0.05)
+        m.beam("t_rope", (-L / 2 - 0.05, s_ * 0.4, 0.4), (-L / 2 - 0.03, s_ * 0.62, 0.45), 0.012)
     m.beam("t_wood", (-L / 2 - 0.15, 0, H + 0.02), (L / 2 + 0.15, 0, H + 0.02), 0.04)
     for x_ in (-L / 2 - 0.12, L / 2 + 0.12):
         m.beam("t_wood", (x_, 0, 0), (x_, 0, H + 0.08), 0.035)
         m.beam("t_rope", (x_, 0, H + 0.04), (x_ + math.copysign(0.9, x_), 0, 0.02), 0.012)
         m.beam("t_wood", (x_ + math.copysign(0.9, x_), 0, -0.05), (x_ + math.copysign(0.9, x_), 0, 0.12), 0.03)
     m.box("t_wood_old", (0.2, -0.0, 0.03), (1.6, 0.7, 0.06))                    # bedroll inside
-    return soften(m.finish(), angle=30.0, recalc=True)
+    m.box("t_red", (-0.55, 0.0, 0.085), (0.9, 0.62, 0.05))                        # its blanket, showing at the door
+    m.cyl("t_iron", (-L / 2 - 0.3, 0.55, 0.0), 0.07, 0.2, sides=8)                # a lantern by the door
+    m.cyl("t_glass", (-L / 2 - 0.3, 0.55, 0.05), 0.075, 0.1, sides=8)
+    for k in (0, 1):                                                              # a pair of boots
+        m.box("t_leather", (-L / 2 - 0.25, -0.5 - 0.14 * k, 0.13), (0.11, 0.1, 0.26), rot=(0, 0.1 * k, 0))
+        m.box("t_leather", (-L / 2 - 0.33, -0.5 - 0.14 * k, 0.045), (0.26, 0.1, 0.09))
+    return m.finish()
 
 
 def _fire_stone(m, mat, c, s, rnd, sub=2):
