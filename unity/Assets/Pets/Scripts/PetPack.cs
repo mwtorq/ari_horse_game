@@ -688,7 +688,7 @@ namespace Pets
                 held = free.magnitude < step.magnitude * 0.3f;
                 step = free;
             }
-            // Nor through you: you are part of the pack, so the casts above leave you out (B2022; user: "Other person too",
+            // Nor through you: you are part of the pack, so the casts above leave you out (B2035; user: "Other person too",
             // after people walked through you). On foot it stops short of your body rather than step into it; a horse you
             // ride is kept clear below with the other horses.
             if (!m.air && !player.Riding && step.sqrMagnitude > 1e-8f)
