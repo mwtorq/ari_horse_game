@@ -192,7 +192,7 @@ namespace CityLife.EditorTools
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
             int props = StreetProps(cl, life.transform);
-            Debug.Log($"[CityLife] street furniture: {props} hydrants, litter bins, mailboxes and newspaper boxes");
+            Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
 
             // ---------------------------------------------------------------- pools
             // Buses go in among the cars (at 3rd, 8th and 13th), since the game uses the pool from the front: two of
@@ -752,7 +752,7 @@ namespace CityLife.EditorTools
             return stops.Count;
         }
 
-        /// <summary>Sidewalk furniture (B1986, Tools/city/build_street_props.py): a fire hydrant, a litter bin, a mailbox or
+        /// <summary>Sidewalk furniture (B1986, Tools/city/build_street_props.py): a fire hydrant, a trash can, a mailbox or
         /// a newspaper box here and there on both sidewalks of every street, behind the walkers' line, away from the
         /// crossings and the bus shelters, and only where the paving is clear of doors, steps, rails and people. Each is
         /// solid, so nobody walks through one.</summary>

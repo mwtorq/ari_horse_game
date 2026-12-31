@@ -1,4 +1,4 @@
-"""Sidewalk furniture for the city streets (B1986): a fire hydrant, a litter bin, a mailbox, a newspaper box and a parking meter.
+"""Sidewalk furniture for the city streets (B1986): a fire hydrant, a trash can, a mailbox, a newspaper box and a parking meter.
 
     python3 -I unity/Tools/city/build_street_props.py [texture size] [samples]        (Blender's bpy module; under a minute)
 
@@ -88,7 +88,7 @@ for k in range(6):
     q = math.pi * k / 3
     box('cap', (0.135 * math.cos(q), 0.04, 0.135 * math.sin(q)), (0.022, 0.025, 0.022), 0.004)
 
-# Litter bin: vertical steel slats between hoops, a flared rim, a dark liner inside.
+# Trash can: vertical steel slats between hoops, a flared rim, a dark liner inside.
 at = SPOT['Bin']
 turned('dark', [(0, 0), (0, 0.24), (0.84, 0.25), (0.84, 0.23), (0.05, 0.22), (0.05, 0)], sides=20)
 for k in range(28):
