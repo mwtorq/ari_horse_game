@@ -4601,11 +4601,12 @@ def c_rockarch():
             for q in range(4):
                 a = math.radians(90 * q + 45 * tier)
                 spots.append(((sx - lean + rad * math.sin(a) * 0.75, -rad * math.cos(a) * 0.8, z), (42, 0, math.degrees(a)), (sc, 1.3, sc)))
-    for k in range(5):                                                            # and over the top of the span, front and back
-        a = math.pi * (3 + 2 * k) / 14
+    for k in range(8):                                                            # and along the span, front and back, each turned to the curve
+        a = math.pi * (2.5 + 1.3 * k) / 14
         x, z = -8.5 * math.cos(a), 10.4 * math.sin(a) - 0.8
+        slope = -math.degrees(math.atan2(10.4 * math.cos(a), 8.5 * math.sin(a)))
         for side in (0, 180):
-            spots.append(((x, (-1.0 if side == 0 else 1.0), z + 0.9), (12, 0, side), (1.25, 1.2, 0.9)))
+            spots.append(((x, (-0.75 if side == 0 else 0.75), z + 0.35), (38, slope if side == 0 else -slope, side), (0.85, 1.0, 0.8)))
     return _red_sheets(m.finish(), spots)
 
 
@@ -4650,8 +4651,21 @@ def c_waterfall():
               (0.7 + 0.8 * rng.random(), 0.6 + 0.6 * rng.random(), 0.45 + 0.4 * rng.random()), 60 + k, sub=2, rough=0.4, freq=2.2)
     for x, z, w in ((-2.2, 13.3, 1.5), (2.3, 13.1, 1.6), (-1.9, 9.4, 0.9), (2.0, 7.6, 1.0), (-2.3, 4.2, 1.1), (2.4, 2.4, 1.2)):
         _blob(m, "t_moss", (x, 4.2 - 4.6 * math.sqrt(max(0.05, 1.0 - ((z - 5.5) / 9.5) ** 2 - (x / 11.0) ** 2)) + 0.25, z), (w, 0.5, 0.3), int(z * 7), sub=2, rough=0.4, freq=2.4)    # moss where the spray wets the rock
-    m.lathe("t_water", [((0, 0.9, 13.6), 1.5), ((0, 0.2, 12.6), 1.25), ((0, -0.3, 9.0), 1.15), ((0, -0.5, 4.0), 1.25),
-                        ((0, -0.6, -0.3), 1.5)], sides=14, jitter=0.05, tip=False)
+    m.lathe("t_water", [((0, 0.9, 13.6), 1.5), ((0, 0.2, 12.6), 1.2), ((0, -0.2, 9.0), 0.95), ((0, -0.4, 4.0), 0.9),
+                        ((0, -0.5, -0.3), 1.0)], sides=14, jitter=0.05, tip=False)        # the green core of the fall, seen between the white
+    for k in range(13):                                                           # the fall itself: ropes of white water, wider and looser as they drop
+        x = -1.2 + 0.2 * k + 0.08 * (rng.random() - 0.5)
+        r = 0.2 + 0.1 * rng.random()
+        bow = 0.55 * (1.0 - (x / 1.35) ** 2)                                      # the sheet bulges forward in the middle
+        top = 12.9 - 0.5 * rng.random()
+        pts = []
+        for j in range(8):
+            z = top - (top + 0.2) * j / 7
+            sway = 0.1 * math.sin(1.7 * j + k * 2.1)
+            pts.append(((x * (1.0 + 0.035 * j) + sway, -0.35 - bow - 0.05 * j, z), r * (0.75 + 0.1 * j) * (1.25 if j % 3 == 1 else 0.9)))
+        m.lathe("t_white" if k % 3 else "t_water", pts, sides=6, jitter=0.25, tip=False)
+    for k in range(10):                                                           # mist blown off the lower half
+        _blob(m, "t_white", (-1.9 + 3.8 * rng.random(), -1.5 - 0.5 * rng.random(), 0.6 + 3.2 * rng.random() ** 2), (0.35, 0.3, 0.5), 80 + k, sub=2, rough=0.5, freq=2.8)
     for x, top, r in ((-1.75, 12.9, 0.34), (1.8, 12.7, 0.3), (-2.5, 9.0, 0.2), (2.45, 7.4, 0.22)):          # side strands off the ledges
         m.lathe("t_white", [((x, 0.5, top), r * 0.45), ((x * 1.03, 0.1, top * 0.75), r * 0.6), ((x * 1.05, -0.2, top * 0.45), r * 0.4), ((x * 1.08, -0.5, top * 0.2), r * 0.2)], sides=6, jitter=0.2, tip=True)   # thin white threads, breaking up as they fall
     for k in range(9):                                                            # white water streaking the sheet
@@ -4802,6 +4816,28 @@ def c_wagonwreck():
     m.cyl("t_wood_old", (0.4, 0.1, 0.8), 0.24, 0.6, sides=10, rot=Matrix.Rotation(1.35, 4, 'X'))      # a split barrel on its side in the bed
     for z in (0.12, 0.45):
         m.cyl("t_rust", (0.4, 0.1 - z * 0.97, 0.8 + z * 0.22), 0.25, 0.03, sides=10, rot=Matrix.Rotation(1.35, 4, 'X'))
+    for j in range(6):                                                            # what is left of the cover, sagging between the back two hoops
+        a0, a1 = math.pi * (0.4 + 0.75 * j) / 8, math.pi * (0.4 + 0.75 * (j + 1)) / 8
+        for i in range(4):
+            xa = 0.02 + 0.27 * i
+            L = 0.27 if (i + j) % 5 else 0.14                                     # torn short here and there
+            if j >= 4 and i < 2:
+                continue                                                          # the near corner is gone
+            sag = 0.09 * math.sin(math.pi * (i + 0.5) / 4)
+            p0 = (xa + L / 2, 0.65 * math.cos(a0), 1.2 - 0.13 * (xa + L / 2) + 0.97 * math.sin(a0) - sag)
+            p1 = (xa + L / 2, 0.65 * math.cos(a1), 1.2 - 0.13 * (xa + L / 2) + 0.97 * math.sin(a1) - sag)
+            m.beam("t_canvas", p0, p1, L, 0.012)
+    for x, y, sx_, sy_ in ((1.05, 1.0, 0.9, 0.5), (1.5, -1.3, 1.0, 0.9), (-2.9, 0.0, 0.8, 0.5), (-1.2, 1.2, 0.7, 0.5), (0.2, -0.75, 1.5, 0.35)):   # sand drifted against it
+        _blob(m, "t_sawdust", (x, y, -0.04), (sx_, sy_, 0.16), int(40 + x * 7), sub=3, rough=0.25, freq=1.6)
+    m.box("t_wood_old", (2.5, 0.9, 0.2), (0.75, 0.45, 0.4), rot=(0, 0, 0.5))      # a trunk thrown off the back, its lid sprung
+    m.box("t_wood_old", (2.47, 0.96, 0.45), (0.78, 0.47, 0.05), rot=(0.35, 0, 0.5))
+    for dx in (-0.25, 0.25):
+        m.box("t_rust", (2.5 + dx * math.cos(0.5), 0.9 + dx * math.sin(0.5), 0.2), (0.04, 0.47, 0.42), rot=(0, 0, 0.5))
+    m.beam("t_wood_old", (-3.2, -0.5, 0.1), (-3.2, 0.5, 0.14), 0.09, 0.09)        # the singletree still chained to the tongue
+    for k in range(5):                                                            # dry grass grown up through the bed and the wheel
+        gx, gy = (0.75 - 0.1 * k, 0.3 * (k - 2)) if k < 3 else (1.3 + 0.2 * (k - 3), -1.2 - 0.15 * (k - 3))
+        for b in range(5):
+            m.beam("t_dunegrass", (gx, gy, 0.0), (gx + 0.12 * math.cos(b * 1.3), gy + 0.12 * math.sin(b * 1.3), 0.5 + 0.08 * b), 0.012, 0.012)
     for x, y, r_, L_ in ((2.2, 0.3, 0.6, 1.1), (-0.6, -1.5, -0.3, 1.4), (2.0, -0.6, 1.2, 0.7)):      # boards in the sand
         m.box("t_wood_old", (x, y, 0.03), (L_, 0.22, 0.04), rot=(0, 0.03, r_))
     return m.finish()
