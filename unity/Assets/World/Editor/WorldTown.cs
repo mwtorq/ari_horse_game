@@ -111,6 +111,10 @@ namespace World.EditorTools
             { "t_wood", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
             { "t_bark", new Spec(RanchTex + "tree02_bark_diff.jpg", RanchTex + "tree02_bark_nor.jpg", C(0.92f, 0.86f, 0.78f), 0.04f) },   // the cross-country fences' logs (B1690)
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
+            // B1984: the same boards laid as a room's floor, at about half the board width (builder UVS), and a plain cast bronze
+            { "t_wood_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
+            { "t_wood_old_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
+            { "t_bronze", new Spec(null, null, C(0.36f, 0.25f, 0.14f), 0.55f, 0.85f) },
             { "t_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
             { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
             // the lodging stall (B1412): weathered gray boards and a rusty tin roof, from the ranch's own textures
