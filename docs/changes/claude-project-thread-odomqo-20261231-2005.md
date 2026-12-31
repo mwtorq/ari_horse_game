@@ -1,0 +1,5 @@
+## backlog: Open
+| B2005 | Championship notice hides while the three-dot menu is open | in progress: built in the thread "Fix fonts and buttons" (commit bf9d05d53, going into draft PR 1467), not yet in a build | User → coordinator | 2026-12-31 | User (1:58 PM CST, Android build 3728, picture): "When ellipses menu shown, championship announcement moves up and overlays other text" / "Hide championship announcement when ellipses menu is shown". | B1402, B1424 |
+| B2006 | Stray dot below the World map's "Go to my ranch" | in progress: built in the thread "Fix fonts and buttons" (a city job's mark was drawn even when its place lay outside the zoomed map; job marks now show only inside the map; commit bf9d05d53, draft PR 1467), not yet in a build | User → coordinator | 2026-12-31 | User (2:00 PM CST, picture): "What is dot near bottom?" | |
+## decisions: Riding, controls and screen layout
+- **Dec 31, 1:58 PM (B2005):** "Hide championship announcement when ellipses menu is shown": the championship line under the coins is hidden while the three-dot list is open.
