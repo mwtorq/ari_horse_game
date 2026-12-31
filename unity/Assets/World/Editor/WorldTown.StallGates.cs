@@ -78,5 +78,60 @@ namespace World.EditorTools
                 swing.midpoint = inst.transform.TransformPoint(hinge + along * (length * 0.5f));
             }
         }
+
+        static readonly Dictionary<string, float[]> ModelDoors = new Dictionary<string, float[]>();
+
+        /// <summary>Shut doors for a landmark that keeps hours (B2022; user, Dec 31, 2026: "Bank door open while closed"): every
+        /// doorway the builder cut (landmarks.json "doorsFlat": middle at the floor, width, height, wall thickness, and 0 for a
+        /// wall along x or 1 along z) gets a pair of paneled leaves with a brass pull, solid, switched on by World.LandmarkShut
+        /// while Economy.ShopHours says the place is closed. Economy.ClosedDoors still keeps anyone out by its own test.</summary>
+        static void AddShutDoors(GameObject inst, string model)
+        {
+            if (!ModelDoors.TryGetValue(model, out var d) || !Economy.ShopHours.PlaceHours(model, out _, out _, out _)) return;
+            var cubeGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Mesh cube = cubeGo.GetComponent<MeshFilter>().sharedMesh;
+            Object.DestroyImmediate(cubeGo);
+            var holder = new GameObject("LmShut Doors");
+            holder.transform.SetParent(inst.transform, false);
+            Material wood = Mat("t_wood"), frame = Mat("t_wood_old"), brass = Mat("g_gold");
+            for (int i = 0; i + 6 < d.Length; i += 7)
+            {
+                float w = d[i + 3], h = d[i + 4], t = Mathf.Max(0.1f, d[i + 5]);
+                if (w < 0.6f || w > 8f || h < 1.6f) continue;
+                var door = new GameObject("LmShut " + (i / 7));
+                door.transform.SetParent(holder.transform, false);
+                door.transform.localPosition = new Vector3(d[i], d[i + 1], d[i + 2]);
+                door.transform.localRotation = d[i + 6] > 0.5f ? Quaternion.Euler(0f, 90f, 0f) : Quaternion.identity;
+                var parts = new List<CombineInstance>[] { new List<CombineInstance>(), new List<CombineInstance>(), new List<CombineInstance>() };
+                void Add(int to, float x, float y, float sx, float sy, float sz) =>
+                    parts[to].Add(new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(new Vector3(x, y, 0f), Quaternion.identity, new Vector3(sx, sy, sz)) });
+                foreach (int e in new[] { -1, 1 })
+                {
+                    float mid = e * w * 0.25f;
+                    Add(0, mid, h * 0.5f, w * 0.5f - 0.01f, h - 0.01f, 0.06f);                          // a leaf
+                    foreach (float y in new[] { 0.15f, h * 0.5f, h - 0.12f }) Add(1, mid, y, w * 0.5f - 0.12f, 0.12f, 0.08f);   // its rails
+                    foreach (float x in new[] { mid - w * 0.25f + 0.06f, mid + w * 0.25f - 0.06f }) Add(1, x, h * 0.5f, 0.1f, h - 0.02f, 0.08f);
+                    Add(2, e * 0.08f, 1.05f, 0.03f, 0.3f, 0.1f);                                     // brass pull, both faces
+                }
+                var sub = new List<CombineInstance>();
+                foreach (var part in parts)
+                {
+                    var pm = new Mesh();
+                    pm.CombineMeshes(part.ToArray(), true, true);
+                    sub.Add(new CombineInstance { mesh = pm, transform = Matrix4x4.identity });
+                }
+                var mesh = new Mesh { name = "Landmark Shut Door" };
+                mesh.CombineMeshes(sub.ToArray(), false, true);
+                mesh.RecalculateBounds();
+                foreach (var s in sub) Object.DestroyImmediate(s.mesh);
+                door.AddComponent<MeshFilter>().sharedMesh = mesh;
+                door.AddComponent<MeshRenderer>().sharedMaterials = new[] { wood, frame, brass };
+                var box = door.AddComponent<BoxCollider>();
+                box.center = new Vector3(0f, h * 0.5f, 0f);
+                box.size = new Vector3(w, h, t);
+                door.SetActive(false);
+            }
+            holder.AddComponent<LandmarkShut>().model = model;
+        }
     }
 }

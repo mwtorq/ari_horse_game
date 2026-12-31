@@ -440,6 +440,7 @@ Each sport has a venue out in the countryside, with a host:
   - Their ends finish in close-set tan wool fringes instead of sparse white tufts that looked like road paint.
   - The aquarium's tanks are lit from above, with sand, rock reefs, six kinds of coral, tall kelp and printed cards that name the fish, and both side galleries look into the shark tank through a long window.
   - In the aquarium's touch pool, sea stars and urchins lie under clear shallow water, and at the end of the room penguins waddle on an icy shore and swim behind glass.
+    - The penguins' ice stays behind the glass, and the slippery-ice warning comes only on real ice, never in the walkway.
   - The tunnel's kelp sways in gentle S-curves with leaf blades instead of standing as straight sticks.
   - The Post Office waiting line has a bordered red runner between brass posts with a sagging velvet rope.
   - Each Post Office clerk window has its name card hung square on the beam above it, and its brass grille runs from the counter up to a wood head over the glass.
@@ -448,6 +449,12 @@ Each sport has a venue out in the countryside, with a host:
   - The City Horse Market, the Equestrian Center and the City Arena stables share the same box stalls.
     - Every stall door swings open as you walk up, like the ranch barn's, lets you walk into the stall and shuts behind you.
   - The City Pool's slide starts straight off the edge of its platform, and its NO RUNNING board stands on two posts.
+  - Every city landmark that keeps hours shows shut, paneled doors in its doorways while it is closed.
+  - The courthouse's jury box seats twelve jurors and two alternates in two rows, the back row raised a step.
+    - The JUDGE plaque sits centered on the judge's bench, and the courtroom flags hang in folds from brass-tipped poles.
+    - Its hall portraits hang flat on the plaster above the paneling.
+  - The library's desk reads CIRCULATION, a small QUIET PLEASE sign stands on it, and the section signs stand on top of the stacks.
+  - The Opera House's doors to the main floor are signed ORCHESTRA.
     - Each has board partitions with an iron cap, posts, a kick board with bars above, and a hinged door on strap hinges with a latch and a name plate.
     - A few doors stand open into the brick-paver aisle, and blankets hang over some of the others.
     - Inside are straw bedding, a bale, a water bucket on a hook and a hay net.

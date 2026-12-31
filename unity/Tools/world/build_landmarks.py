@@ -3924,9 +3924,9 @@ def penguin_cove(m, xa, xb, yf, yb, Z, WH):
     m.box("t_snow", (xm, (shore + yb) / 2, (Z + pool) / 2 + 0.1), (w - 0.66, yb - shore - 0.12, pool - Z + 0.2))       # the snowy shore
     top = pool + 0.2
     n = 13
-    for k in range(n):                                                    # ice blocks along the water, drifts and crags behind
+    for k in range(n):                                                    # ice blocks along the water (set back so they never reach toward the glass, B2033), drifts and crags behind
         x_ = xa + 0.75 + (w - 1.5) * k / (n - 1)
-        reef_rock(m, x_, shore + 0.08, pool - 0.28, rr.uniform(0.36, 0.5), k, 0.47 + rr.uniform(-0.03, 0.03), "t_ice" if k % 3 == 1 else "t_snow", 9)
+        reef_rock(m, x_, shore + 0.3, pool - 0.28, rr.uniform(0.3, 0.42), k, 0.47 + rr.uniform(-0.03, 0.03), "t_ice" if k % 3 == 1 else "t_snow", 9)
         if k % 2 == 0:
             reef_rock(m, x_ + rr.uniform(-0.3, 0.3), yb - 0.72, top - 0.15, rr.uniform(0.55, 0.66), 30 + k, rr.uniform(0.35, 0.75), "t_snow" if k % 4 else "t_ice", 11)
     for k in range(9):
@@ -7528,8 +7528,8 @@ def cinema(m):
     loading_bay(m, 5.7, yb, w=5.3 * 1.55, h=4.6, stone="t_brick", door="t_porch_red", sign="SCENERY")
     for x in (-9.6, -3.2):
         service_door(m, x, yb + 0.1, mat="t_green")
-        m.box("t_green", (x, yb + 0.2, 3.1), (1.3, 0.12, 0.42))
-        text(m, "EXIT", x, yb + 0.27, 3.1, 0.24, "t_white", depth=0.02, yaw=math.pi)
+        m.box("t_green", (x, yb + 0.06, 3.1), (1.3, 0.12, 0.42))          # B2031: on the wall (it stood 14 cm off it)
+        text(m, "EXIT", x, yb + 0.13, 3.1, 0.24, "t_white", depth=0.02, yaw=math.pi)
     for x in (-9.6, -3.2, 3.2, 9.6):
         tall_window(m, 'x', yb, 1, x, 11.0, 2.2, 1.7, bars=(3, 2))
     m.box("t_white", (0, yb + 0.3, 8.0), (18.0, 0.1, 2.9))         # a painted wall sign
@@ -11341,8 +11341,9 @@ def lm_library_in(m):
         for e in (-1, 1):
             m.box("t_wood_old", (px + e * 0.495, -5.065, Z + 0.58), (0.05, 0.02, 0.63))
     m.box("t_trim", (0.0, -5.04, Z + 1.0), (5.1, 0.06, 0.07))
-    m.box("g_gold", (0.0, -5.07, Z + 0.58), (1.1, 0.02, 0.26))
-    text(m, "LOANS", 0.0, -5.09, Z + 0.58, 0.14, "g_black", depth=0.01)
+    # B2032 (user, Dec 31, 2026: "Loans is not an American library term"): the circulation desk
+    m.box("g_gold", (0.0, -5.09, Z + 0.58), (1.34, 0.02, 0.24))
+    text(m, "CIRCULATION", 0.0, -5.105, Z + 0.58, 0.12, "g_black", depth=0.01)
     for k in range(3):                                            # long reading tables with green lamps
         y = -0.5 + k * 3.6
         table(m, 0.0, y, Z, w=6.0, d=1.4, top="t_wood", legs="t_wood")
@@ -11377,8 +11378,10 @@ def lm_library_in(m):
     subj = ("FICTION", "HISTORY", "SCIENCE", "TRAVEL", "POETRY", "ART", "NATURE", "HORSES")
     for i, (sx, k) in enumerate([(s, k) for s in (-1, 1) for k in range(4)]):
         x = sx * (7.5 + k * 2.6)
-        m.box("t_wood", (x, 3.5 - 4.6, Z + 2.7), (0.6, 0.06, 0.4))
-        text(m, subj[i], x, 3.5 - 4.64, Z + 2.7, 0.14, "g_gold", depth=0.01)
+        # B2031 (user, Dec 31, 2026: "Floating signs"): they hung in the air in front of the stacks; each now stands on
+        # the top of its stack's end
+        m.box("t_wood", (x, -0.75, Z + 2.5), (0.6, 0.06, 0.4))
+        text(m, subj[i], x, -0.79, Z + 2.5, 0.14, "g_gold", depth=0.01)
     for sx in (-1, 1):
         for k in (0, 2):
             lx = sx * (x1 - 0.75)
@@ -11423,9 +11426,11 @@ def lm_library_in(m):
               rot=(0, -a_, 0))
     m.cyl("g_black", (0, y1 - 0.1, Z + 6.0), 0.04, 0.02, sides=10, rot=RXq(90))
     m.box("g_black", (0.15, y1 - 0.09, Z + 6.0), (0.32, 0.02, 0.04))
-    m.box("t_blue", (0, -4.0, Z + 3.6), (3.0, 0.05, 0.5))
-    text(m, "QUIET PLEASE", 0, -4.04, Z + 3.6, 0.2, "t_white", depth=0.01)
-    m.beam("t_iron", (0, -4.0, Z + 3.85), (0, -4.0, Z + 10.4), 0.02)
+    # B2032: the QUIET PLEASE banner hung from one rod right in line with the PUBLIC LIBRARY board seen from the door; it
+    # is a small sign standing on the circulation desk now
+    m.box("t_wood_old", (1.6, -4.75, Z + 1.045), (0.7, 0.16, 0.03))
+    m.box("t_blue", (1.6, -4.75, Z + 1.18), (0.66, 0.03, 0.24))
+    text(m, "QUIET PLEASE", 1.6, -4.77, Z + 1.18, 0.08, "t_white", depth=0.006)
     # second pass: a coffered ceiling with gilt bosses over the reading room (the Unity ceiling was flat)
     coffers(m, x0 + 0.5, x1 - 0.5, y0 + 0.5, y1 - 0.5, Z + 10.4, step=3.8, depth=0.5, boss="g_gold")
     return 41, 32, 17.8
@@ -11823,8 +11828,8 @@ def lm_police_in(m):
         sx_ = -16.5 + k * 1.3
         shop_saddle(MallShop(m, 1, y1 - 0.62, u0=sx_, z=0.028), 0.0, 0.0, 0.95, ("g_leather", "t_wood_old", "g_black")[k], "t_blue")
         m.cyl("g_black", (sx_, y1 - 0.1, 1.8), 0.15, 0.18, sides=10, r1=0.13)
-    m.box("t_wood", (-14.0, y1 - 0.3, 2.6), (2.0, 0.04, 0.3))
-    text(m, "MOUNTED UNIT", -14.0, y1 - 0.33, 2.6, 0.1, "g_gold", depth=0.005)
+    m.box("t_wood", (-14.0, y1 - 0.06, 2.6), (2.0, 0.04, 0.3))           # B2031: on the wall (it stood 24 cm off it)
+    text(m, "MOUNTED UNIT", -14.0, y1 - 0.09, 2.6, 0.1, "g_gold", depth=0.005)
     for k in range(6):                                            # lockers
         m.box("t_iron", (-8.0 + k * 0.55, y1 - 0.3, 1.0), (0.5, 0.45, 2.0))
         m.box("g_black", (-8.0 + k * 0.55 + 0.15, y1 - 0.54, 1.1), (0.04, 0.02, 0.15))
@@ -14014,10 +14019,13 @@ def lm_courthouse_in(m):
         m.cyl("g_gold", (tx, 6.8, Z + 0.76), 0.06, 0.02, sides=12)
         m.cyl("g_gold", (tx, 6.8, Z + 0.78), 0.012, 0.28, sides=8)
         m.cyl("t_green", (tx, 6.8, Z + 1.04), 0.13, 0.1, sides=14, r1=0.07)
-    m.box("t_wood_old", (x1 - 0.75, 7.75, Z + 0.15), (1.5, 4.7, 0.3))                      # jury box: raised back row
-    for r, (jx, jz) in enumerate(((x1 - 0.85, Z + 0.3), (x1 - 1.95, Z))):
-        for q in range(6):
-            chair(m, jx, 6.0 + q * 0.7, jz, rot=-math.pi / 2, mat="g_leather")
+    # jury box: twelve jurors and two alternates, seven to a row, the back row raised a full step (B2028; user, Dec 31,
+    # 2026: "6 seats in jury box?": the back row stood only 0.3 m up, so the two rows of six read as one)
+    m.box("t_wood_old", (x1 - 0.75, 7.75, Z + 0.225), (1.5, 4.7, 0.45))
+    m.box("t_wood", (x1 - 1.52, 7.75, Z + 0.44), (0.06, 4.7, 0.03))                          # nosing on the riser
+    for r, (jx, jz) in enumerate(((x1 - 0.85, Z + 0.45), (x1 - 1.95, Z))):
+        for q in range(7):
+            chair(m, jx, 5.85 + q * 0.64, jz, rot=-math.pi / 2, mat="g_leather")
     m.box("t_wood_old", (x1 - 2.6, 7.75, Z + 0.46), (0.07, 4.7, 0.92))
     m.box("t_wood", (x1 - 2.6, 7.75, Z + 0.95), (0.2, 4.8, 0.06))
     for q in range(4):
@@ -14044,8 +14052,10 @@ def lm_courthouse_in(m):
     for q in range(5):
         if q != 2:
             m.box("t_wood", (12.05 + q * 0.976, y1 - 2.265, Z + 1.22), (0.62, 0.04, 0.72))
-    m.box("g_black", (14.0, y1 - 2.27, Z + 1.24), (0.8, 0.05, 0.3))
-    text(m, "JUDGE", 14.0, y1 - 2.3, Z + 1.24, 0.2, "g_gold", depth=0.01)
+    # B2027 (user, Dec 31, 2026: "Judge sign"): the plaque sat between the bench's posts, which cut off its letters; it is
+    # now centered on the bench in front of them, with the word sized to fit
+    m.box("g_black", (14.0, y1 - 2.345, Z + 1.24), (0.86, 0.03, 0.26))
+    text(m, "JUDGE", 14.0, y1 - 2.365, Z + 1.24, 0.15, "g_gold", depth=0.01)
     chair(m, 14.0, y1 - 0.75, Z + 0.5, rot=0.0, mat="g_leather")
     m.box("g_leather", (14.0, y1 - 0.51, Z + 1.35), (0.62, 0.09, 0.95))                    # its tall padded back
     m.box("t_wood_old", (14.0, y1 - 0.45, Z + 1.35), (0.72, 0.05, 1.08))
@@ -14071,9 +14081,8 @@ def lm_courthouse_in(m):
         for zz in (4.75, 6.0, 7.25):
             m.box("t_trim", (x1 - 0.09, y, Z + zz), (0.03, 1.5, 0.05))
         m.box("t_trim", (x1 - 0.1, y, Z + 3.27), (0.2, 2.0, 0.08))
-    for s, mt in ((-1, "t_blue"), (1, "t_red")):
-        m.cyl("g_gold", (14.0 + s * 3.4, y1 - 0.6, Z + 0.5), 0.03, 2.8, sides=8)
-        m.box(mt, (14.0 + s * 3.4 + 0.45, y1 - 0.6, Z + 2.8), (0.9, 0.02, 0.6))
+    for s, mt in ((-1, "t_blue"), (1, "t_red")):                      # B2027: real flags in folds with finials (were flat squares)
+        parade_flag(m, 14.0 + s * 3.4, y1 - 0.6, Z + 0.5, mt, h=2.9)
     m.cyl("t_wood_old", (14.0, y1 - 0.05, Z + 7.6), 0.56, 0.05, sides=28, rot=RXq(90))
     m.cyl("t_white", (14.0, y1 - 0.08, Z + 7.6), 0.5, 0.04, sides=28, rot=RXq(90))
     for q in range(12):
@@ -14084,9 +14093,11 @@ def lm_courthouse_in(m):
     for px in (11.0, 17.0):
         pendant(m, px, 4.0, Z + 13.6, drop=6.0, shade="g_gold")
     for k in range(3):                       # portraits of past judges in the hall (were blank canvases in Unity)
-        painting(m, -8.0 + 0.24, -3.0 + k * 5.0, Z + 4.2, 1.0, 1.4, axis='y', sgn=1, seed=2 + 3 * k, frame="g_gold")
+        # B2029 (user, Dec 31, 2026: "Floating picture"): they hung 4 cm off the plaster with their lower half over the
+        # paneling's cap, so they looked hung in the air; now flat on the plaster above the 4 m paneling
+        painting(m, -7.81, -3.0 + k * 5.0, Z + 5.1, 1.0, 1.4, axis='y', sgn=1, seed=2 + 3 * k, frame="g_gold")
         if k:
-            painting(m, 8.0 - 0.24, -3.0 + k * 5.0, Z + 4.2, 1.0, 1.4, axis='y', sgn=-1, seed=11 + 3 * k, frame="g_gold")
+            painting(m, 7.81, -3.0 + k * 5.0, Z + 5.1, 1.0, 1.4, axis='y', sgn=-1, seed=11 + 3 * k, frame="g_gold")
     for sx in (-1, 1):                       # a moulded band halfway up the tall plaster walls, and two flags
         m.box("t_trim", (sx * 7.74, (y0 + y1) / 2, Z + 7.4), (0.12, y1 - y0, 0.22))
         m.box("t_trim", (sx * 7.72, (y0 + y1) / 2, Z + 7.15), (0.08, y1 - y0, 0.08))
@@ -14225,7 +14236,7 @@ def lm_opera_in(m):
     BAL_F = y1 - 2.42                                              # signs on the balcony front over each pair
     for x in (-4.0, 4.0):
         m.box("g_black", (x, BAL_F - 0.02, Z + 3.32), (1.6, 0.03, 0.26))
-        text(m, "STALLS", x, BAL_F - 0.04, Z + 3.32, 0.16, "g_gold", depth=0.02)
+        text(m, "ORCHESTRA", x, BAL_F - 0.04, Z + 3.32, 0.15, "g_gold", depth=0.02)   # B2032: the American word (was STALLS)
     for x in (-8.6, 0.0, 8.6):                                     # pilasters with a base and a capital
         m.box("t_trim", (x, W_ - 0.09, Z + 2.15), (0.42, 0.18, 2.1))          # ivory paint (plain white glared in Unity)
         m.box("t_trim", (x, W_ - 0.11, Z + 3.08), (0.56, 0.22, 0.14))
@@ -14241,6 +14252,8 @@ def lm_opera_in(m):
     desk(m, -14.0, y0 + 2.2, Z, w=3.0, d=0.8, h=1.1, mat="t_wood", top="t_plaster", screens=1)
     m.box("g_black", (-14.0, y0 + 2.62, Z + 2.2), (3.0, 0.04, 0.6))
     text(m, "BOX OFFICE", -14.0, y0 + 2.6, Z + 2.2, 0.3, "g_gold", depth=0.02)
+    for e in (-1.3, 1.3):                                          # B2031: brass posts hold the board up off the desk (it floated)
+        m.cyl("g_gold", (-14.0 + e, y0 + 2.62, Z + 1.1), 0.025, 0.82, sides=8)
     m.box("t_wood", (14.0, -15.6, Z + 0.55), (0.8, 3.6, 1.1))                  # cloakroom counter
     m.box("t_plaster", (14.0, -15.6, Z + 1.13), (0.95, 3.7, 0.06))
     rack(m, 16.5, -15.6, Z, 3.0, seed=401, axis='y')
@@ -14589,6 +14602,8 @@ def lm_gallery_in(m):
     # under benches and plinths so they sit on the floor
     m.box("t_wood", (-12.0, -5.4, 3.1), (2.2, 0.06, 0.4))
     text(m, "WELCOME", -12.0, -5.44, 3.1, 0.22, "t_white", depth=0.01)
+    for e in (-0.9, 0.9):                                                   # B2031: hung from the ceiling on two rods (it floated)
+        m.cyl("t_iron", (-12.0 + e, -5.4, 3.3), 0.012, 4.2, sides=6)
     for wx, wy in ((-8.0, 2.0), (8.0, 2.0), (-8.0, 10.0), (8.0, 10.0)):
         m.box("t_trim", (wx, wy, 0.06), (6.04, 0.34, 0.12))
     for x, y in ((0.0, 2.0), (0.0, 8.0), (-12.0, -4.0), (12.0, -4.0)):
@@ -19859,6 +19874,11 @@ def main():
             out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), power, reach)]
             if name in SHADOW_HALLS:                      # B1038: the first lamp casts soft shadows (4 GB+ devices)
                 out[name]["shadowLamp"] = True
+        out[name].pop("doorsFlat", None)
+        dw_ = sorted(d_ for d_ in DOORWAYS if d_[0] == name)
+        if dw_:                                                # B2022: doors the game shuts while the place is closed
+            out[name]["doorsFlat"] = [round(v, 3) for (_, ax, g, w_, gw, gh, z0, t) in dw_
+                                      for v in ((-g, z0, -w_, gw, gh, t, 0) if ax == 'x' else (-w_, z0, -g, gw, gh, t, 1))]
         out[name].pop("gatesFlat", None)
         if GATES.get(name):                                    # B2018: Blender -> Unity local (-x, z, -y)
             out[name]["gatesFlat"] = [round(v, 3) for (hx, hy, hz), (ax, ay), ln, (ox, oy) in GATES[name]

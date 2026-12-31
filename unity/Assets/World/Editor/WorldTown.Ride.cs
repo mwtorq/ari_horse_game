@@ -96,6 +96,7 @@ namespace World.EditorTools
 
         /// <summary>The moving parts of a ride have no colliders made from their shapes and are never drawn as still scenery.</summary>
         static bool Moves(Transform t) => t.name.StartsWith("RideTurn", StringComparison.Ordinal) || t.name.StartsWith("RidePart", StringComparison.Ordinal)
-            || t.name.StartsWith("StallGate", StringComparison.Ordinal);       // B2018: swinging stall doors
+            || t.name.StartsWith("StallGate", StringComparison.Ordinal)       // B2018: swinging stall doors
+            || t.name.StartsWith("LmShut", StringComparison.Ordinal);          // B2022: shut doors of closed landmarks
     }
 }
