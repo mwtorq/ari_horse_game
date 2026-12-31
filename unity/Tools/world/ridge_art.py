@@ -248,7 +248,7 @@ def chapel(G):
             cols.append((px, py + 0.0, F + 0.21, 2.56, 0.5, 0.42))                        # the seat box stays under the sitter (B1444)
             cols.append((px, py - 0.29, F + 0.5, 2.56, 0.08, 1.0))                        # the back, behind the sitter
             G["seats_along"](px - 1.19, py + 0.1, px + 1.19, py + 0.1, F + 0.45, 0, 1, 0.42, 0.45)
-    m.box("t_red", (0, -1.05, F + 0.045), (1.1, 10.3, 0.04))                              # aisle runner, clear of the boards
+    m.box("t_velvet_red", (0, -1.05, F + 0.045), (1.1, 10.3, 0.04))                              # aisle runner, clear of the boards
     CH = 0.30                                                                              # low enough to step up to from the boards
     solid("t_wood", (0, 5.45, F + CH / 2), (W - 2 * T, 2.6, CH))                           # chancel step
     m.box("t_trim", (0, 4.15, F + CH / 2), (W - 2 * T, 0.04, CH))
@@ -275,7 +275,7 @@ def chapel(G):
         cx_ = -1.2 + k * 1.2
         m.box("t_wood_old", (cx_, yb - 0.085, zc + 1.2), (0.86, 0.02, 1.5))
         m.cyl("t_wood_old", (cx_, yb - 0.075, zc + 1.95), 0.43, 0.02, sides=16, rot=Matrix.Translation((0, 0.01, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation((0, 0, -0.01)))
-    m.box("t_weave_red", (0, 5.2, zc + 0.012), (3.4, 1.3, 0.02))
+    m.box("t_velvet_red", (0, 5.2, zc + 0.012), (3.4, 1.3, 0.02))
     for k in range(3):                                                                     # altar front panels
         m.box("t_wood", (-0.64 + k * 0.64, 5.545, zc + 0.3), (0.5, 0.02, 0.36))
     m.box("t_white", (0, 5.85, zc + 1.0), (0.42, 0.3, 0.025), rot=(math.radians(12), 0, 0))    # the open Bible
