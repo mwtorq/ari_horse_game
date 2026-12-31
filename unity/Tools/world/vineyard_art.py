@@ -978,11 +978,11 @@ def barn(G):
         while x < x1_ - 0.25:
             t_ = B.rng.randrange(4)
             if t_ == 0:
-                m.cyl(B.rng.choice(("t_red", "t_blue", "t_green", "t_galv")), (x, by_ - 0.02, 2.47), 0.09, 0.2, sides=12)
+                m.cyl(B.rng.choice(("t_rust", "t_iron", "t_green", "t_galv")), (x, by_ - 0.02, 2.47), 0.09, 0.2, sides=12)
             elif t_ == 1:
                 B.box(B.rng.choice(("g_tan", "t_wood", "t_leather")), (x, by_ - 0.02, 2.57), (0.3, 0.22, 0.2))
             elif t_ == 2:
-                m.cyl("g_cream", (x, by_ - 0.02, 2.47), 0.1, 0.26, sides=10, r1=0.05)
+                m.cyl("t_galv", (x, by_ - 0.02, 2.47), 0.1, 0.26, sides=10, r1=0.05)
             x += B.rng.uniform(0.3, 0.55)
     for k, (x, c) in enumerate(((-5.6, "t_rope"), (-4.9, "t_green"), (-4.2, "t_rope"))):
         for j in range(4):
@@ -1036,6 +1036,23 @@ def barn(G):
         B.box("t_stone", (dx, hd + 0.5, -0.02), (0.34, 0.5, 0.1))
     B.col((0, 0, (EF + EB) / 2 + 0.35), (W + 0.6, D + 1.0, 0.3))
     tractor(B, 0.0, -0.9)
+    # (after build 3713: the front of the left bay was bare floor) straw bales stacked in steps, twine round each,
+    # two loose ones pulled down, and swept straw on the floor
+    bw_, bd_, bh_ = 1.05, 0.5, 0.4
+    for kz, rows in enumerate((((0, 1, 2), (0, 1, 2), (0, 1, 2)), ((0, 1), (0, 1, 2)), ((0,), (0, 1)))):
+        for ky, xs in enumerate(rows):
+            for kx in xs:
+                c = (-6.2 + kx * (bw_ + 0.02) + B.rng.uniform(-0.03, 0.03), -3.0 + ky * (bd_ + 0.02) + (3 - len(rows)) * 0.5, F + bh_ / 2 + kz * bh_)
+                yw = B.rng.uniform(-0.04, 0.04)
+                B.box("t_hay", c, (bw_, bd_, bh_), rot=(0, 0, yw))
+                for tx_ in (-0.28, 0.28):
+                    B.box("t_rope", (c[0] + tx_, c[1], c[2]), (0.015, bd_ + 0.012, bh_ + 0.012), rot=(0, 0, yw))
+    B.col((-5.15, -2.25, F + 0.6), (3.2, 1.6, 1.2))
+    for (lx_, ly_, yw) in ((-3.3, -2.9, 0.5), (-2.9, -1.9, -0.3)):
+        B.box("t_hay", (lx_, ly_, F + bh_ / 2), (bw_, bd_, bh_), rot=(0, 0, yw))
+        B.col((lx_, ly_, F + bh_ / 2), (0.9, 0.9, bh_))
+    for q in range(26):
+        B.box("t_hay", (B.rng.uniform(-6.4, -2.2), B.rng.uniform(-3.5, -0.9), F + 0.004), (B.rng.uniform(0.15, 0.5), B.rng.uniform(0.02, 0.05), 0.006), rot=(0, 0, B.rng.uniform(0, 3.1)))
     # stacked picking bins in the left bay
     for (bx, by, n) in ((-5.6, 2.6, 3), (-4.1, 2.6, 2), (-5.6, 1.1, 2)):
         for k in range(n):
