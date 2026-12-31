@@ -2527,9 +2527,12 @@ def mine_works(t, L, st, rnd):
         t.box("t_wood_old", (-2.4 + q * 0.6, py + 0.3, 5.75), (0.56, 1.2, 0.06))
     # Tailings: heaps of broken waste rock tipped beside the yard, with a few big blocks round their feet
     for (hx, hy, hr, hh) in ((-8.5, -9.0, 3.6, 1.7), (-12.0, -15.5, 4.4, 2.1), (8.8, -11.5, 3.2, 1.4)):
-        rings = [(Vector((hx, hy, -1.2)), hr * 1.12), (Vector((hx, hy, -0.2)), hr), (Vector((hx, hy, hh * 0.45)), hr * 0.62),
-                 (Vector((hx, hy, hh)), hr * 0.18)]
-        t.lathe("cave_wall", rings, sides=14, jitter=0.18, tip=True)
+        # a rough mound with lobes where loads were tipped, its surface broken by noise (B1984; it was a smooth cone)
+        _blob(t, "cave_wall", (hx, hy, -0.25), (hr, hr * 0.92, hh + 0.25), int(hx * 13 + 500), sub=4, rough=0.28, freq=2.6)
+        for q in range(5):
+            a = 1.1 + 1.26 * q
+            _blob(t, "cave_wall", (hx + hr * 0.55 * math.cos(a), hy + hr * 0.55 * math.sin(a), -0.2),
+                  (hr * 0.5, hr * 0.42, hh * (0.45 + 0.1 * (q % 3)) + 0.2), int(hx * 13 + 510 + q), sub=3, rough=0.34, freq=3.2)
         for _ in range(9):
             a = rnd.uniform(0, 6.283)
             d = hr * rnd.uniform(0.85, 1.15)
