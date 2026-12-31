@@ -471,6 +471,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 29, 2:28 PM:** wild herds on the map are marked by "just the horseshoes", with no label (B1922).
 - **Dec 30, 9:37 PM (B1982):** the Majestic Cinema has six silly horse movies of 1 to 2 minutes each and shows a random two of them at any given time ("Create 4 more 1-2 min silly movies, and randomly rotate which 2 of the 6 total show at the Majestic Cinema at any given time", "Silly horse movies");
   our pick: a new pair every ten minutes by the real clock, never swapped while you are in a hall.
+- **Dec 31, 2:21 PM:** The Equestrian Center's stables get real box stalls in the same style as the City Horse Market's: solid wood lower half, framed barred top, hinged doors with latches, straw, buckets and hay nets (user: "So like the horse market stables?", after "What kind of stalls are these supposed to be?";
+  B2014).
 
 ## 6. Ranch, barn and house
 
@@ -740,6 +742,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 30, 6:23 PM (B1973):** while the Bag is open nothing else shows or takes a tap: no button, coin, gem or clock, and the three-dot list can't open over it.
 - **Dec 30, 9:26 PM (B1981):** the game never shows a plain black screen while it loads or travels; the screen says what it is doing ("Cannot show a black screen - must say what you're doing").
 - **Dec 31, 1:59 PM:** "able to jump up on the edge of the wall": no one can stand on a narrow ledge along a wall; a jump that lands there steps you back down, away from the wall (B2008).
+- **Dec 31, 1:58 PM (B2005):** "Hide championship announcement when ellipses menu is shown": the championship line under the coins is hidden while the three-dot list is open.
 
 ## 9. Horse care and needs
 
