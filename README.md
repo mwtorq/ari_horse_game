@@ -1870,6 +1870,7 @@ Use those only for testing a branch.
   - Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
+  - The bus shelters have see-through glass held in rails, so you see the bench, the people waiting and the street through them (B1986).
   - Street trees stand in pits of bare earth along the sidewalks on most blocks (B1986).
   - Every street has a painted crosswalk of white bars where it meets a crossing, under the line people cross on and ahead of where cars stop (B1986).
   - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.

@@ -42,6 +42,11 @@ for cx, cz, w, d in ((3398, 300.5, 8, 4), (3396, 362, 14, 5), (3420.5, 358, 5, 5
 for a, b in (((3396, 362), (3413.5, 330)), ((3413.5, 330), (3455, 330))):                     # wheel tracks: one cell wide is as fine as it gets
     want = np.maximum(want, 0.6 * track(a, b))
 want = np.maximum(want, 0.6 * box(3395.7, 393.4, 5.8, 5.4, 1.0))                             # the kitchen garden's beds: no lawn through them
+# The farm yard itself (B1984, build 3713: "grass islands with ruler-straight edges"): worn ground in rounded, uneven
+# shapes round the doors and where the tracks meet, which swallow the square corners of the older paint.
+for cx, cz, rx, rz in ((3413.5, 330, 17, 15), (3396, 362, 15, 10), (3398, 301, 13, 9), (3420, 357, 9, 8), (3404, 345, 10, 12), (3405, 315, 10, 11)):
+    rr = np.hypot((X - cx) / rx, (Z - cz) / rz) / (0.78 + 0.45 * noise)
+    want = np.maximum(want, 0.86 * np.clip((1.0 - rr) * 4.0, 0, 1))
 cur = splat[i0:i1, j0:j1].astype(np.float64) / 255
 # the yard's worn dirt: where it was half dirt, lone tufts of grass stood on it like stamps; make it bare dirt (B1984)
 tot = np.maximum(want, cur[..., PATH])
@@ -58,19 +63,16 @@ changed = int((add > 0.02).sum())
 # The vineyard block (B1984, build 3710: "stark pale stripes between the vine rows"): dark tilled earth under the vines
 # in place of pale path dirt. The forest layer is the world's dark earth (leaf litter); no trees come from the paint.
 FOREST, GRASS, MEADOW, FIELD = 4, 0, 1, 3
-blk = box(3477.5, 300.0, 44.0, 102.0, 4.0)
 cur = splat[i0:i1, j0:j1].astype(np.float64) / 255
-over = np.where((blk > 0) & (want < 0.05), np.maximum(cur[..., PATH] - 0.12, 0), 0)          # pale dirt painted there before becomes earth
-cur[..., PATH] -= over
-cur[..., FOREST] += over
-need = np.clip(blk * (0.5 + 0.25 * noise) - cur[..., FOREST], 0, 1)
-green = cur[..., GRASS] + cur[..., MEADOW] + cur[..., FIELD]
-take = np.minimum(need, green)
-k = np.where(green > 1e-6, (green - take) / np.maximum(green, 1e-6), 1)
-for L in (GRASS, MEADOW, FIELD):
-    cur[..., L] *= k
-cur[..., FOREST] += take
-changed += int(((take > 0.02) | (over > 0.02)).sum())
+# Build 3713: the forest layer alone read as lawn (grass still grows on it), so the soil between the rows was gone.
+# Now each cell of the block is SET to a brown earth mix: pale dirt and dark litter together, on which no grass grows
+# (WorldGrass: bare = path * 1.6 + forest * 0.6). Set, never added, so any number of runs and regenerations give the same.
+blk = box(3477.5, 300.0, 44.0, 102.0, 2.0) >= 0.5
+soil = np.zeros(cur.shape)
+soil[..., PATH] = np.maximum(0.40 + 0.12 * noise, want)
+soil[..., FOREST] = 1.0 - soil[..., PATH]
+changed += int((blk & (np.abs(cur - soil).max(-1) > 0.02)).sum())
+cur = np.where(blk[..., None], soil, cur)
 splat[i0:i1, j0:j1] = np.round(cur / np.maximum(cur.sum(-1, keepdims=True), 1e-6) * 255).astype(np.uint8)
 
 # The lawns round the farm (B1984, build 3710: "flat bright lawn"): drifts of sparse meadow grass and dry, withered
@@ -92,7 +94,7 @@ def drift(seed, step):
 edge = np.clip(np.minimum.reduce([X - 3290, 3570 - X, Z - 170, 470 - Z]) / 25.0, 0, 1)
 cur = splat[a0:a1, b0:b1].astype(np.float64) / 255
 green = cur[..., GRASS] + cur[..., MEADOW] + cur[..., FIELD]
-for L, share in ((MEADOW, edge * (0.1 + 0.5 * drift(841, 8))), (FIELD, edge * 0.45 * np.clip(drift(842, 12) * 2.2 - 1.1, 0, 1))):
+for L, share in ((MEADOW, edge * (0.15 + 0.6 * drift(841, 8))), (FIELD, edge * 0.6 * np.clip(drift(842, 12) * 2.2 - 1.1, 0, 1))):
     add = np.minimum(np.clip(share * green - cur[..., L], 0, 1), cur[..., GRASS])      # only ever taken from the mown grass
     cur[..., L] += add
     cur[..., GRASS] -= add

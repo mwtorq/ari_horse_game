@@ -677,10 +677,16 @@ namespace CityLife.EditorTools
             if (townMats.TryGetValue(name, out var m) && m != null) return m;
             if (name == "sh_glass")
             {
-                // The shelters' panels: pale frosted glass.
+                // The shelters' panels: see-through glass with a faint green-gray tint (B1986; they were an opaque pale
+                // gray), so the bench, the people waiting and the street show through.
                 m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "BusShelter_Glass" };
-                m.SetColor("_BaseColor", new Color(0.55f, 0.63f, 0.67f));
-                m.SetFloat("_Smoothness", 0.5f);
+                m.SetColor("_BaseColor", new Color(0.62f, 0.72f, 0.74f, 0.34f));
+                m.SetFloat("_Smoothness", 0.88f);
+                m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+                m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
                 townMats[name] = m;
                 return m;
             }
@@ -973,6 +979,12 @@ namespace CityLife.EditorTools
             b.Add("sh_glass", new Vector3(0f, 1.3f, -0.72f), new Vector3(3.84f, 1.9f, 0.03f));        // back
             foreach (float x in new[] { -1.97f, 1.97f })
                 b.Add("sh_glass", new Vector3(x, 1.3f, -0.1f), new Vector3(0.03f, 1.9f, 1.1f));       // sides
+            // Rails that hold the glass, top and bottom, on the back and both sides (B1986).
+            foreach (float y in new[] { 0.33f, 2.27f })
+            {
+                b.Add("t_iron", new Vector3(0f, y, -0.72f), new Vector3(3.9f, 0.05f, 0.05f));
+                foreach (float x in new[] { -1.97f, 1.97f }) b.Add("t_iron", new Vector3(x, y, -0.1f), new Vector3(0.05f, 0.05f, 1.2f));
+            }
             b.Add("t_iron", new Vector3(0f, 0.46f, -0.45f), new Vector3(2.6f, 0.06f, 0.42f));         // bench
             foreach (float x in new[] { -1.1f, 1.1f })
                 b.Add("t_iron", new Vector3(x, 0.22f, -0.45f), new Vector3(0.06f, 0.44f, 0.36f));
