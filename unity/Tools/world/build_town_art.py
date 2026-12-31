@@ -2526,22 +2526,22 @@ def mine_works(t, L, st, rnd):
     for q in range(9):                                                                          # boards over the portal
         t.box("t_wood_old", (-2.4 + q * 0.6, py + 0.3, 5.75), (0.56, 1.2, 0.06))
     # Tailings: heaps of broken waste rock tipped beside the yard, with a few big blocks round their feet
-    for (hx, hy, hr, hh) in ((-8.5, -9.0, 3.6, 1.7), (-12.0, -15.5, 4.4, 2.1), (8.8, -11.5, 3.2, 1.4)):
-        # a tipped heap of waste rock: a low cone with a pebbly skin, shoulders where loads were tipped, and loose
-        # stones rolled out round its foot (B1984; it was a smooth cone, then a pair of boulders)
-        # each mound is the cap of a much bigger ball sunk in the ground, so its sides lie at a heap's slope, not a boulder's
-        _blob(t, "cave_floor", (hx, hy, -1.2 * hh), (hr * 1.22, hr * 1.16, 2.2 * hh), int(hx * 13 + 500), sub=4, rough=0.06, freq=9.0)
-        for q in range(4):
-            a = 0.7 + 1.57 * q
-            h2 = hh * (0.5 + 0.08 * (q % 3))
-            _blob(t, "cave_floor", (hx + hr * 0.55 * math.cos(a), hy + hr * 0.55 * math.sin(a), -1.2 * h2),
-                  (hr * 0.72, hr * 0.64, 2.2 * h2), int(hx * 13 + 510 + q), sub=3, rough=0.07, freq=8.0)
-        for q in range(20):
+    for (hx, hy, hr, hh) in ((-8.5, -9.0, 3.4, 0.95), (-12.0, -15.5, 4.2, 1.15), (8.8, -11.5, 3.0, 0.8)):
+        # a tipped heap of waste rock: a low mound buried under broken stone, so its outline is rubble and never a
+        # smooth dome (B1984; it was a smooth cone, a pair of boulders, then bare domes in the build 3713 stills)
+        # the mound is the cap of a much bigger ball sunk in the ground, so its sides lie at a heap's slope
+        ax, ay, az = hr * 1.22, hr * 1.16, 2.2 * hh
+        _blob(t, "cave_floor", (hx, hy, -1.2 * hh), (ax, ay, az), int(hx * 13 + 500), sub=3, rough=0.03, freq=7.0)
+        for q in range(110):                                                       # the broken stone that covers it
             a = q * 2.399963
-            d = hr * (0.75 + 0.45 * ((q * 0.618034) % 1.0))
-            rr = 0.14 + 0.2 * ((q * 7) % 5) / 4
-            _blob(t, "cave_floor", (hx + d * math.cos(a), hy + d * math.sin(a), rr * 0.25),
-                  (rr * 1.3, rr, rr * 0.75), int(hx * 13 + 530 + q), sub=1, rough=0.3, freq=2.5)
+            u = ((q + 0.5) / 110.0) ** 0.5                                    # sunflower spread (a golden-ratio radius with a golden angle draws one spiral)
+            d = hr * 1.1 * u
+            x, y = d * math.cos(a), d * math.sin(a)
+            zz = 1.0 - (x / ax) ** 2 - (y / ay) ** 2
+            top = max(-1.2 * hh + az * math.sqrt(max(zz, 0.0)), 0.0)
+            rr = 0.16 + 0.26 * ((q * 7) % 9) / 8
+            _blob(t, "cave_wall" if q % 3 == 0 else "cave_floor", (hx + x, hy + y, top + 0.08 + rr * 0.3),     # clear of the mound's own bumps, which buried them
+                  (rr * 1.35, rr, rr * 0.8), int(hx * 13 + 530 + q), sub=1, rough=0.32, freq=2.5)
         for _ in range(9):
             a = rnd.uniform(0, 6.283)
             d = hr * rnd.uniform(0.85, 1.15)
