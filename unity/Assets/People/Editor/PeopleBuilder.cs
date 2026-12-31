@@ -310,8 +310,9 @@ namespace People.EditorTools
             // the head, less on short hair, which lies close to the scalp.
             string hair = flow.name.ToLowerInvariant();       // the hairstyle, from its texture name
             bool hangs = hair.Contains("long") || hair.Contains("bob") || hair.Contains("ponytail") || hair.Contains("braid") || hair.Contains("pigtails") || hair.Contains("culturalibre");
-            m.SetFloat("_EdgeThin", hangs && !hair.Contains("shortponytail") ? 1f : 0.6f);
-            m.SetFloat("_GapShade", 1f);
+            // Light: at 1 the gaps tore black notches into the crown and sides (build 3711).
+            m.SetFloat("_EdgeThin", hangs && !hair.Contains("shortponytail") ? 0.35f : 0.2f);
+            m.SetFloat("_GapShade", 0.6f);
             // The strand-by-strand hairline is off: in build 3710 the skin it uncovered showed as pale flecks along the
             // rider's hairline (the opening's close-up), not as fine hairs.
             m.SetFloat("_Hairline", 0f);

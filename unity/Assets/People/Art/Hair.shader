@@ -174,7 +174,7 @@ Shader "People/Hair"
                 half3 albedo = tex.rgb * _BaseColor.rgb;
                 // Further in from the outline the gaps are only darker, so the scalp never shows through.
                 half rim = 1.0h - smoothstep(0.0h, 0.75h, i.facing);
-                albedo *= 1.0h - 0.5h * saturate(_EdgeThin * rim * (0.55h - LockHeight(flow.a)) * 3.0h);
+                albedo *= 1.0h - 0.25h * saturate(_EdgeThin * rim * (0.55h - LockHeight(flow.a)) * 3.0h);
                 albedo *= 1.0h - _RootDark * flow.b;
                 albedo *= 1.0h + _LockDepth * strand * 1.6h;
 
@@ -194,7 +194,8 @@ Shader "People/Hair"
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS), i.positionWS, half4(1, 1, 1, 1));
                 // Less sky light reaches down between the locks, so the hair has depth in shade as well as in the sun.
-                half3 col = albedo * (SampleSH(N) * saturate(1.0h - _GapShade * (0.15h - strand * 1.2h)) + i.fogAndVertexLight.yzw);
+                // Gently: at full strength the gaps went black and read as slashes across the hair (build 3711).
+                half3 col = albedo * (SampleSH(N) * max(0.7h, saturate(1.0h - _GapShade * (0.1h - strand * 0.6h))) + i.fogAndVertexLight.yzw);
                 col += HairLight(albedo, N, T, V, sun.direction, sun.color * sun.shadowAttenuation, strand);
 
             #if defined(_ADDITIONAL_LIGHTS)

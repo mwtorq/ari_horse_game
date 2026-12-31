@@ -722,7 +722,7 @@ Each sport has a venue out in the countryside, with a host:
   - The named townsfolk's hair has a soft, matte highlight that follows the strands and darker roots, with no pale shine over the top of the head, in both the bright and the classic style.
   - At the outline of the hair the gaps between locks open and darken, so the townsfolk's, the rider's and the merfolk's hair ends in separate locks instead of one smooth line, and the gaps between locks stay darker in shade as well as in the sun.
   - In the bright style on phones and tablets, people's faces, skin and clothes turn from light to shade the way real surfaces do, with a matte highlight, where a face had been one pale tone with a bright drawn highlight.
-  - The named townsfolk's skin has fine relief (pores and the creases around eyes and mouth) and a warm tone in shade, so a face no longer looks like smooth wax.
+  - The named townsfolk's skin has a faint relief of pores and a warm tone in shade, so a face no longer looks like smooth wax.
   - In the bright style, city and background people's faces and hair take the same soft light as their bodies, so a face no longer has a hard edge between light and shade, and their hair has no pale rim.
   - Long and bobbed hair falls in separate locks with darker gaps between them.
   - Your rider's hair and the merfolk's have the same soft, matte look.
