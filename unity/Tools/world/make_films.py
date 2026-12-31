@@ -1405,7 +1405,7 @@ def main():
         json.dump(film, open(os.path.join(OUT, name + ".json"), "w"), separators=(",", ":"))
         sound(os.path.join(OUT, name + "_music.ogg"))
         print(name, len(film["nodes"]), "pieces,", film["length"], "s, sheet used to", used)
-        shots.append((film, f.s.im, {"film_a": 24.4, "film_b": 37.4, "film_c": 9.7, "film_d": 38.0, "film_e": 18.6, "film_f": 47.1}[name]))
+        shots.append((film, f.s.im, {"film_a": 24.4, "film_b": 37.4, "film_c": 9.7, "film_d": 38.0, "film_e": 18.6, "film_f": 46.7}[name]))
         if prev:
             from multiprocessing import Pool
             fps, w, n = 15, 960, int(film["length"] * 15)
