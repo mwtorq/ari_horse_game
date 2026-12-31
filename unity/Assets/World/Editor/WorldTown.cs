@@ -111,6 +111,10 @@ namespace World.EditorTools
             { "t_wood", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
             { "t_bark", new Spec(RanchTex + "tree02_bark_diff.jpg", RanchTex + "tree02_bark_nor.jpg", C(0.92f, 0.86f, 0.78f), 0.04f) },   // the cross-country fences' logs (B1690)
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
+            // B1984: the same boards laid as a room's floor, at about half the board width (builder UVS), and a plain cast bronze
+            { "t_wood_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
+            { "t_wood_old_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
+            { "t_bronze", new Spec(null, null, C(0.36f, 0.25f, 0.14f), 0.55f, 0.85f) },
             { "t_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
             { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
             // the lodging stall (B1412): weathered gray boards and a rusty tin roof, from the ranch's own textures
@@ -251,8 +255,8 @@ namespace World.EditorTools
             { "t_yard", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.80f, 0.75f, 0.66f), 0.03f) },
             { "t_gravel", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.74f, 0.72f, 0.68f), 0.04f) },
             // the desert village's streets (B1479): packed earth darker than the sand round it, darker still in the wheel ruts
-            { "t_street_dirt", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.76f, 0.65f, 0.52f), 0.03f) },
-            { "t_street_rut", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.62f, 0.52f, 0.41f), 0.03f) },
+            { "t_street_dirt", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.93f, 0.82f, 0.64f), 0.03f) },   // packed earth a shade under the sand, not dark brown (B1984, build 3710)
+            { "t_street_rut", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.85f, 0.74f, 0.58f), 0.03f) },
             { "t_arena", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(1.0f, 0.95f, 0.84f), 0.03f) },
             { "t_sawdust", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.88f, 0.72f, 0.50f), 0.03f) },
             { "t_turf", new Spec(Tex + "town_paddock_turf.jpg", null, C(0.96f, 0.93f, 0.88f), 0.03f) },   // trodden paddock: dry grass worn to dirt (Tools/world/paddock_turf.py)
@@ -320,13 +324,14 @@ namespace World.EditorTools
             { "t_moss", new Spec(null, null, C(0.20f, 0.28f, 0.11f), 0.04f) },                    // moss at old headstones' feet (B1021)
             { "t_lichen", new Spec(null, null, C(0.70f, 0.70f, 0.50f), 0.04f) },                  // pale lichen spots on them
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
-            { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
+            { "t_vinecore", new Spec(null, null, C(0.15f, 0.29f, 0.10f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.19f, 0.08f, 0.24f), 0.4f) },                    // Ridge Vineyard bunches (B1021)
             { "t_vinegrape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
-            { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.56f, 0.43f, 0.34f), 0.04f) },   // the Bison Ranch herd (B1117)
-            { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.46f, 0.33f, 0.23f), 0.02f) },  // its shaggy front fur
+            { "t_seedcenter", new Spec(null, null, C(0.40f, 0.30f, 0.10f), 0.08f) },              // the paler unripe middle of a seed head (B1984)
+            { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.52f, 0.44f, 0.38f), 0.04f) },   // the Bison Ranch herd (B1117)
+            { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.38f, 0.31f, 0.25f), 0.02f) },  // its shaggy front fur
             // the exhibit on how this game was made, in the Observation Tower (B1717, Tools/world/build_exhibit.py)
             { "x_wall", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.20f, 0.33f, 0.36f), 0.05f) },
             { "x_clay", new Spec(null, null, C(0.74f, 0.72f, 0.69f), 0.12f) },
@@ -352,8 +357,8 @@ namespace World.EditorTools
             { "b_macaw_red", new Spec(null, null, C(0.74f, 0.08f, 0.07f), 0.12f) },
             { "b_macaw_blue", new Spec(null, null, C(0.07f, 0.25f, 0.62f), 0.14f) },
             { "b_macaw_gold", new Spec(null, null, C(0.95f, 0.66f, 0.10f), 0.12f) },
-            { "b_horn", new Spec(null, null, C(0.04f, 0.035f, 0.03f), 0.35f) },
-            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.52f, 0.38f, 0.26f), 0.05f) },   // hair cards hanging off its front
+            { "b_horn", new Spec(null, null, C(0.085f, 0.078f, 0.07f), 0.35f) },
+            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.40f, 0.32f, 0.25f), 0.05f) },   // hair cards hanging off its front
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
@@ -364,7 +369,7 @@ namespace World.EditorTools
             { "t_sawn_old", new Spec("Assets/Economy/Art/Textures/stone_limestone_diff.jpg", null, C(0.66f, 0.66f, 0.62f), 0.05f) },
             { "cave_water", new Spec(null, null, C(0.17f, 0.25f, 0.28f), 0.9f) },              // every cave pool and its wet brim: one material, the World/CaveWater shader (B1924)
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
-            { "t_redrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.92f, 0.50f, 0.34f), 0.05f) },   // red sandstone (B679)
+            { "t_redrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(1.0f, 0.60f, 0.42f), 0.05f) },   // red sandstone (B679); lighter so models match the red ground (B1984)
             { "t_ice", new Spec(null, null, C(0.80f, 0.90f, 0.96f), 0.88f) },                                                  // the frozen lake (B750)
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
@@ -426,8 +431,8 @@ namespace World.EditorTools
                 fresh.SetFloat("_Speed", 0.01f);
                 fresh.SetFloat("_Glint", 0.9f);
                 // A pond over a muddy, weedy bed reads darker and greener than sea shallows over sand.
-                fresh.SetColor("_Shallow", new Color(0.18f, 0.31f, 0.27f));
-                fresh.SetColor("_Deep", new Color(0.03f, 0.09f, 0.08f));
+                fresh.SetColor("_Shallow", new Color(0.24f, 0.36f, 0.29f));
+                fresh.SetColor("_Deep", new Color(0.07f, 0.16f, 0.15f));      // B1984: not near black, which read as holes in the water
                 Directory.CreateDirectory(Gen + "/Materials");
                 AssetDatabase.CreateAsset(fresh, Gen + "/Materials/WorldFreshWater.mat");
                 water = fresh;
@@ -1033,8 +1038,14 @@ namespace World.EditorTools
         {
             var parts = model.Substring(3).Split('_');
             string kind = parts[0], paint = parts.Length > 1 ? parts[1] : "";
+            // "VehTruckHD_<paint>" is the heavy-duty pickup that hauls horse trailers (B1979): the pickup's own
+            // materials and paints on the bigger model; its added parts keep the materials the model came with.
+            // "VehTruckHS_<paint>" is the same truck with single rear wheels (user, Dec 30, 2026: "Not all trucks should
+            // be dually").
+            bool single = kind == "TruckHS", heavy = kind == "TruckHD" || single;
+            if (heavy) kind = "Truck";
             string dir = kind == "Car" ? "Assets/Opening/Art" : "Assets/Trailer/Resources/Trailer";
-            string fbx = kind == "Car" ? dir + "/Models/Car.fbx" : dir + "/Truck.fbx";
+            string fbx = kind == "Car" ? dir + "/Models/Car.fbx" : dir + (single ? "/TruckHDSingle.fbx" : heavy ? "/TruckHD.fbx" : "/Truck.fbx");
             string texDir = kind == "Car" ? dir + "/Textures/" : dir + "/";
             string json = Path.GetFullPath(kind == "Car" ? dir + "/car.json" : dir + "/truck.json");
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
@@ -1757,6 +1768,7 @@ namespace World.EditorTools
                 go.transform.localScale = Vector3.one * (f[k + 3] / CinemaScreen.Wide);
                 var screen = go.AddComponent<CinemaScreen>();
                 screen.film = "film_" + (char)('a' + i);
+                screen.seat = i;                                                   // B1982: in play each screen takes one of the pair of the six now showing
                 screen.hallMin = new Vector2(f[k + 4], f[k + 5]);
                 screen.hallMax = new Vector2(f[k + 6], f[k + 7]);
                 AddMoviegoers(inst, model, screen, (char)('a' + i));

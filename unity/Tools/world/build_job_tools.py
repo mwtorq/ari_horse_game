@@ -32,7 +32,12 @@ TEX_DIR = os.path.join(HERE, "..", "..", "Assets", "Jobs", "Resources", "JobTool
 # Which texture each kind of stuff wears (job_tool_textures.py makes them), and how many meters one repeat covers.
 TEX = {"wood": ("wood_handle", 0.3), "crate": ("wood_crate", 0.45), "wood_dark": ("wood_dark", 0.45), "steel": ("steel", 0.22), "bristle": ("bristle", 0.05),
        "leather": ("leather", 0.12), "cloth": ("cloth", 0.09), "galv": ("galv", 0.4), "hay": ("hay", 0.28), "hay_dark": ("hay", 0.28),
-       "twine": ("twine", 0.03), "paper": ("paper", 0.3)}
+       "twine": ("twine", 0.03), "paper": ("paper", 0.3),
+       # the fan stall's goods (B1984): the weave of cloth.jpg under each team color
+       "jersey_in": ("cloth", 0.05), "jersey_navy": ("cloth", 0.05), "jersey_red": ("cloth", 0.05), "trim_gold": ("cloth", 0.05), "trim_white": ("cloth", 0.05),}
+# Stuff that wears another's texture under a color of its own (the picture times this color).
+TINT = {"hay_dark": (0.72, 0.74, 0.62, 1), "jersey_in": (0.16, 0.16, 0.2, 1), "jersey_navy": (0.1, 0.14, 0.34, 1), "jersey_red": (0.66, 0.1, 0.1, 1), "trim_gold": (0.95, 0.72, 0.16, 1),
+        "trim_white": (0.95, 0.94, 0.9, 1)}
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 OUT = ARGS[0]
 PREVIEW = ARGS[1] if len(ARGS) > 1 else None
@@ -43,6 +48,8 @@ COLORS = {
     "wood": (0.45, 0.31, 0.17, 1), "crate": (0.43, 0.31, 0.19, 1), "wood_dark": (0.3, 0.2, 0.12, 1), "steel": (0.32, 0.32, 0.34, 1), "bristle": (0.12, 0.09, 0.06, 1),
     "leather": (0.24, 0.13, 0.07, 1), "cloth": (0.9, 0.88, 0.82, 1), "galv": (0.62, 0.64, 0.66, 1), "water": (0.16, 0.25, 0.3, 1),
     "hay": (0.66, 0.55, 0.27, 1), "hay_dark": (0.5, 0.43, 0.2, 1), "twine": (0.8, 0.42, 0.14, 1), "paper": (0.62, 0.47, 0.31, 1),
+    "jersey_in": (0.1, 0.1, 0.12, 1), "jersey_navy": (0.09, 0.12, 0.3, 1), "jersey_red": (0.6, 0.09, 0.09, 1), "trim_gold": (0.86, 0.65, 0.14, 1), "trim_white": (0.86, 0.85, 0.81, 1),
+    "ball_white": (0.86, 0.86, 0.84, 1), "ball_black": (0.06, 0.06, 0.07, 1), "ball_gold": (0.86, 0.66, 0.16, 1),
 }
 MATS = {}
 
@@ -60,10 +67,10 @@ def mat(kind):
             if path and os.path.exists(path):
                 node = m.node_tree.nodes.new("ShaderNodeTexImage")
                 node.image = bpy.data.images.load(path)
-                if kind == "hay_dark":
+                if kind in TINT:
                     mix = m.node_tree.nodes.new("ShaderNodeMix")
                     mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'; mix.inputs[0].default_value = 1.0
-                    mix.inputs[7].default_value = (0.72, 0.74, 0.62, 1)
+                    mix.inputs[7].default_value = TINT[kind]
                     m.node_tree.links.new(node.outputs["Color"], mix.inputs[6])
                     m.node_tree.links.new(mix.outputs[2], b.inputs["Base Color"])
                 else:
@@ -258,14 +265,16 @@ def hammer():
     eye = 0.262
     secs = []
     # From the round, slightly crowned face, through the neck and the cheeks at the eye, to the root of the claw.
-    for y, rx, rz, sq in ((-0.058, 0.009, 0.009, 0), (-0.056, 0.0125, 0.0125, 0), (-0.045, 0.013, 0.013, 0), (-0.036, 0.0105, 0.0105, 0), (-0.02, 0.0105, 0.012, 0.5),
-                          (-0.012, 0.0125, 0.016, 1), (0.012, 0.0125, 0.016, 1), (0.02, 0.0115, 0.012, 0.6)):
+    # (second pass, B1984: eight flat sides and a 26 mm face read as a lump; now sixteen, with a 30 mm face, a clear
+    # waist behind it and square cheeks at the eye)
+    for y, rx, rz, sq in ((-0.066, 0.011, 0.011, 0), (-0.064, 0.015, 0.015, 0), (-0.05, 0.0155, 0.0155, 0), (-0.042, 0.0105, 0.0105, 0), (-0.024, 0.0105, 0.012, 0.5),
+                          (-0.014, 0.0135, 0.0175, 1), (0.014, 0.0135, 0.0175, 1), (0.022, 0.0115, 0.012, 0.6)):
         ring = []
-        for k in range(8):
-            a = 2 * math.pi * (k + 0.5) / 8
+        for k in range(16):
+            a = 2 * math.pi * (k + 0.5) / 16
             c, s = math.cos(a), math.sin(a)
             # sq squares the round section off toward the eye.
-            f = 1 + sq * 0.16 * abs(math.sin(2 * a))
+            f = 1 + sq * 0.16 * abs(math.sin(2 * a)) ** 0.7
             ring.append(Vector((rx * c * f, y, eye + rz * s * f)))
         secs.append(ring)
     m.loft(secs, "steel")
@@ -274,8 +283,8 @@ def hammer():
         pts, rad = [], []
         for i in range(8):
             t = i / 7
-            pts.append(Vector((sx * (0.0052 + 0.002 * t), 0.018 + 0.036 * t, eye + 0.002 - 0.015 * t * t)))
-            rad.append(1 - 0.6 * t)
+            pts.append(Vector((sx * (0.0056 + 0.003 * t), 0.02 + 0.05 * t, eye + 0.003 - 0.026 * t * t)))
+            rad.append(1 - 0.7 * t)
         m.tube(pts, rad, "steel", 6, flat=(0.0085, 0.0046, X))
     # The wedge in the eye.
     m.box(Vector((0, 0, eye + 0.0165)), (0.006, 0.02, 0.003), "steel")
@@ -483,7 +492,363 @@ def crate():
     return m.done()
 
 
-BUILDERS = [pitchfork, body_brush, hammer, rasp, bandage, bucket, hay_flake, lunch_bag, crate]
+
+# ---------------------------------------------------------------- hay bale (B1984): a small square bale, origin at its middle
+def hay_bale():
+    """90 x 46 x 36 cm. A baler presses a bale out of flakes set on edge, one against the next along its length, so its
+    long sides show the flakes' ragged rims as ribs, its two ends are cut stalk ends, and two twines bite into it."""
+    m = Model("HayBale")
+    bm = m.bm
+    HX, HY, HZ = 0.45, 0.23, 0.18
+    flakes = 9
+    ny, nz = 7, 6
+    for li in range(flakes):
+        mi = m._mat("hay" if li % 3 else "hay_dark")
+        x0 = -HX + 2 * HX * li / flakes
+        th = 2 * HX / flakes
+        sy, sz = HY * random.uniform(0.965, 1.02), HZ * random.uniform(0.965, 1.02)
+        grid = [[None] * (nz + 1) for _ in range(2 * (ny + 1))]
+        for k, xx in enumerate((x0 - th * 0.03, x0 + th * 1.03)):
+            for i in range(ny + 1):
+                for j in range(nz + 1):
+                    u, v = i / ny * 2 - 1, j / nz * 2 - 1
+                    rim = max(abs(u), abs(v))
+                    # rounded long edges, and the sides bulging a little between the twines
+                    cy, cz = sy * u, sz * v
+                    rr = 0.05
+                    if abs(cy) > sy - rr and abs(cz) > sz - rr:
+                        dy, dz = abs(cy) - (sy - rr), abs(cz) - (sz - rr)
+                        dl = math.hypot(dy, dz)
+                        if dl > rr:
+                            cy = math.copysign(sy - rr + dy * rr / dl, cy); cz = math.copysign(sz - rr + dz * rr / dl, cz)
+                    p = Vector((xx, cy, cz))
+                    n = noise.noise_vector(Vector((p.y * 11, p.z * 11, li * 3.1 + 40)))
+                    fray = (0.009 * n.x + 0.004 * n.y) * rim ** 5 + 0.006 * math.sin(li * 2.4) * rim ** 5
+                    p.y += fray * (1 if abs(u) >= abs(v) else 0.3) * (1 if u > 0 else -1)
+                    p.z += fray * (1 if abs(v) > abs(u) else 0.3) * (1 if v > 0 else -1)
+                    p.x += (0.012 * n.z if (li, k) in ((0, 0), (flakes - 1, 1)) else 0.0)
+                    grid[k * (ny + 1) + i][j] = bm.verts.new(p)
+        sheet, rimf = [], []
+        m.parts.append((sheet, "hay", 0))          # flat faces: cut stalk ends, the stalks lie across them every way
+        m.parts.append((rimf, "hay", 1))           # the rims: stalks lie around the bale's girth
+
+        def quad(a, b, c, d, to):
+            f = bm.faces.new((a, b, c, d))
+            f.material_index = mi
+            to.append(f)
+        t0 = ny + 1
+        if li == 0 or li == flakes - 1:            # only the two ends of the bale show a flake's flat face
+            base = 0 if li == 0 else t0
+            for i in range(ny):
+                for j in range(nz):
+                    quad(grid[base + i][j], grid[base + i][j + 1], grid[base + i + 1][j + 1], grid[base + i + 1][j], sheet)
+        for i in range(ny):
+            quad(grid[i][0], grid[i + 1][0], grid[t0 + i + 1][0], grid[t0 + i][0], rimf)
+            quad(grid[i][nz], grid[t0 + i][nz], grid[t0 + i + 1][nz], grid[i + 1][nz], rimf)
+        for j in range(nz):
+            quad(grid[0][j], grid[t0][j], grid[t0][j + 1], grid[0][j + 1], rimf)
+            quad(grid[ny][j], grid[ny][j + 1], grid[t0 + ny][j + 1], grid[t0 + ny][j], rimf)
+    # Stalk ends standing out of the two cut ends, and loose stalks on the sides and the top.
+    for k in range(190):
+        mi = m._mat("hay" if k % 4 else "hay_dark")
+        side = random.choice("xxxxyyzz")
+        p = Vector((random.uniform(-HX, HX), random.uniform(-HY, HY) * 0.94, random.uniform(-HZ, HZ) * 0.94))
+        d = Vector((random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(-0.3, 0.3)))
+        if side == "x":
+            p.x = math.copysign(HX, p.x); d.x = math.copysign(abs(d.x) + 1.4, p.x)
+        elif side == "y":
+            p.y = math.copysign(HY, p.y); d.y = math.copysign(abs(d.y) + 0.5, p.y); d.x *= 0.3; d.z = random.uniform(-1.2, 1.2)
+        else:
+            p.z = HZ; d.z = random.uniform(0.02, 0.25); d.x *= 0.3
+        d.normalize()
+        ln = random.uniform(0.03, 0.1) * (1.0 if side == 'x' else 0.55)
+        w = d.cross(Z if abs(d.z) < 0.9 else X).normalized() * random.uniform(0.0012, 0.0024)
+        a, mid, b = p - d * 0.015, p + d * ln * 0.55, p + d * ln + Vector((0, 0, -0.025 * random.random()))
+        v = [bm.verts.new(q) for q in (a - w, a + w, mid + w * 0.8, mid - w * 0.8, b + w * 0.25, b - w * 0.25)]
+        blade = [bm.faces.new((v[0], v[1], v[2], v[3])), bm.faces.new((v[3], v[2], v[4], v[5]))]
+        for f in blade:
+            f.material_index = mi
+        ax = [abs(d.x), abs(d.y), abs(d.z)]
+        m.parts.append((blade, "hay", ax.index(max(ax))))
+    # Two twines the long way around, biting into the hay at the ends.
+    for y in (-0.105, 0.1):
+        loop = []
+        for i in range(49):
+            a = 2 * math.pi * i / 48
+            c, sn = math.cos(a), math.sin(a)
+            k = max(abs(c) / (HX + 0.004), abs(sn) / (HZ + 0.004))
+            q = Vector((c / k, y, sn / k))
+            if abs(abs(q.x) - HX) < 0.03 and abs(abs(q.z) - HZ) < 0.03:        # pulled in around the corners
+                q.x -= math.copysign(0.012, q.x); q.z -= math.copysign(0.012, q.z)
+            loop.append(q)
+        m.tube(loop, 0.003, "twine", 5, caps=False)
+    return m.done()
+
+
+# ---------------------------------------------------------------- the fan stall's goods (B1984)
+def _soft_slab(m, c, hx, hy, hz, kind, sag=0.0, n=8):
+    """A folded piece of cloth: a slab with round edges whose top is a little uneven. Origin of the slab at c (its bottom middle)."""
+    bm, mi = m.bm, m._mat(kind)
+    rows = []
+    for k, (zf, inset) in enumerate(((0.0, 0.012), (0.18, 0.0), (0.82, 0.0), (1.0, 0.014))):
+        ring = []
+        for i in range(4 * n):
+            t = i / (4 * n) * 2 * math.pi
+            # a rounded rectangle (superellipse)
+            cx, sy_ = math.cos(t), math.sin(t)
+            x = math.copysign(abs(cx) ** 0.5, cx) * (hx - inset)
+            y = math.copysign(abs(sy_) ** 0.5, sy_) * (hy - inset)
+            z = zf * 2 * hz
+            if k >= 2:
+                z += sag * noise.noise(Vector((x * 9 + c.x * 7, y * 9, c.z * 31)))
+            ring.append(c + Vector((x, y, z)))
+        rows.append(ring)
+    return m.loft(rows, kind, caps=True)
+
+
+def _jersey_folded(name, body, trim):
+    """A jersey folded for the counter, 34 x 28 x 4 cm, origin under its middle, the collar toward -y: the front panel
+    lying on the folded-under sleeves and tail, its round ribbed collar with the back of the neck showing inside it,
+    a chest band, a crest, and the soft creases of folded cloth."""
+    m = Model(name)
+    bm = m.bm
+    HX, HY, TH = 0.17, 0.14, 0.04
+    nx, ny = 30, 26
+    mi, ti, ii = m._mat(body), m._mat(trim), m._mat("jersey_in")
+    bf, tf, inf = [], [], []
+    NECK = Vector((0, -HY + 0.035, 0))
+
+    def top(x, y):
+        u, v = x / HX, y / HY
+        edge = max(abs(u), abs(v))
+        # pillowy: full in the middle, rolling down to the folds at the rim
+        z = TH * (0.62 + 0.38 * (1 - edge ** 6) ** 0.5) if edge < 1 else TH * 0.62
+        z += 0.0025 * noise.noise(Vector((x * 14, y * 14, 5.0))) * (1 - edge ** 4)
+        z -= 0.003 * math.exp(-((y - 0.085) / 0.006) ** 2)                 # the crease where the tail is tucked under
+        z -= 0.002 * math.exp(-((abs(x) - 0.118) / 0.006) ** 2)            # the two creases where the sleeves fold back
+        d = math.hypot((x - NECK.x) / 0.058, (y - NECK.y) / 0.034)
+        if d < 1:
+            z -= 0.006 * (1 - d ** 4)                                      # the neck opening dips
+        return z
+
+    def rr(u, v):
+        """Unit square to a rounded rectangle."""
+        x, y = HX * u, HY * v
+        r = 0.022
+        ax, ay = abs(x) - (HX - r), abs(y) - (HY - r)
+        if ax > 0 and ay > 0:
+            l = math.hypot(ax, ay)
+            if l > r:
+                x = math.copysign(HX - r + ax * r / l, x); y = math.copysign(HY - r + ay * r / l, y)
+        return x, y
+    grid = [[None] * (ny + 1) for _ in range(nx + 1)]
+    for i in range(nx + 1):
+        for j in range(ny + 1):
+            x, y = rr(i / nx * 2 - 1, j / ny * 2 - 1)
+            grid[i][j] = bm.verts.new(Vector((x, y, top(x, y))))
+    for i in range(nx):
+        for j in range(ny):
+            f = bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+            c = f.calc_center_median()
+            d = math.hypot((c.x - NECK.x) / 0.058, (c.y - NECK.y) / 0.034)
+            if d < 1:
+                f.material_index = ii; inf.append(f)
+            elif -0.01 < c.y < 0.03 or 0.04 < c.y < 0.056:
+                f.material_index = ti; tf.append(f)
+            else:
+                f.material_index = mi; bf.append(f)
+    # the sides: the layers of the fold show as two soft rolls, down to the counter
+    rim = [grid[i][0] for i in range(nx + 1)] + [grid[nx][j] for j in range(1, ny + 1)] + [grid[i][ny] for i in range(nx - 1, -1, -1)] + [grid[0][j] for j in range(ny - 1, 0, -1)]
+    prev = rim
+    for zf, out in ((0.5, 0.004), (0.32, -0.002), (0.16, 0.004), (0.0, -0.003)):
+        ring = []
+        for v0 in rim:
+            n2 = Vector((v0.co.x / HX, v0.co.y / HY, 0))
+            n2 = n2.normalized() if n2.length > 0 else n2
+            ring.append(bm.verts.new(Vector((v0.co.x + n2.x * out, v0.co.y + n2.y * out, TH * zf))))
+        for k in range(len(rim)):
+            f = bm.faces.new((prev[k], ring[k], ring[(k + 1) % len(rim)], prev[(k + 1) % len(rim)]))
+            f.material_index = mi; bf.append(f)
+        prev = ring
+    m.parts.append((bf, body, 1))
+    m.parts.append((tf, trim, 1))
+    m.parts.append((inf, "jersey_in", 1))
+    # the ribbed collar around the neck opening
+    ring = []
+    for k in range(25):
+        a = 2 * math.pi * k / 24
+        x, y = NECK.x + 0.058 * math.cos(a), NECK.y + 0.034 * math.sin(a)
+        ring.append(Vector((x, y, top(x, y) + 0.004)))
+    m.tube(ring, 0.0055, trim, 6, caps=False)
+    # the maker's label sewn inside the back of the neck
+    m.box(Vector((NECK.x, NECK.y + 0.019, top(NECK.x, NECK.y + 0.019) + 0.0012)), (0.03, 0.014, 0.0012), "trim_white")
+    return m.done()
+
+
+def jersey_navy():
+    return _jersey_folded("FanJerseyNavy", "jersey_navy", "trim_gold")
+
+
+def jersey_red():
+    return _jersey_folded("FanJerseyRed", "jersey_red", "trim_white")
+
+
+def _jersey_hung(name, body, trim):
+    """A jersey on a hanger, origin at the top of the hook: 52 cm across the sleeves, 70 cm long, hanging in soft folds.
+    Collar, sleeve ends, chest band and hem stripe are the cloth itself in the trim color."""
+    m = Model(name)
+    bm = m.bm
+    mi, ti = m._mat(body), m._mat(trim)
+    nx, nz = 20, 30
+    bf, tf = [], []
+    for side in (-1, 1):                        # front (-y) and back
+        grid = []
+        for j in range(nz + 1):
+            z = -0.075 - (0.77 - 0.075) * j / nz
+            if z > -0.105:                      # the shoulder slope
+                wd = 0.075 + (0.2 - 0.075) * (-0.075 - z) / 0.03
+            elif z > -0.235:                    # the sleeve
+                wd = 0.2 + 0.062 * math.sin(math.pi * (-0.105 - z) / 0.13) ** 0.7
+            else:                               # the body, a little wider at the hem
+                wd = 0.187 + 0.013 * (-0.235 - z) / 0.535
+            row = []
+            for i in range(nx + 1):
+                u = i / nx * 2 - 1
+                x = wd * u
+                down = min(1.0, max(0.0, (-z - 0.12) / 0.45))
+                fold = 0.016 * math.sin(u * 8.0 + 1.3) * down + 0.006 * noise.noise(Vector((x * 8, z * 8, 3 if side > 0 else 9)))
+                y = side * (0.006 + 0.036 * (1 - u * u) ** 0.5 * (1 - 0.35 * down)) + (-fold if side < 0 else fold * 0.6)
+                if abs(u) == 1:
+                    y = 0.0
+                row.append(bm.verts.new(Vector((x, y, z))))
+            grid.append(row)
+        for j in range(nz):
+            for i in range(nx):
+                q = (grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]) if side < 0 else (grid[j][i], grid[j + 1][i], grid[j + 1][i + 1], grid[j][i + 1])
+                f = bm.faces.new(q)
+                c = f.calc_center_median()
+                neck = math.hypot(c.x, (c.z + 0.075) * 1.25)
+                is_trim = (abs(c.x) > 0.2 and c.z < -0.195) or (-0.335 < c.z < -0.27) \
+                    or (-0.375 < c.z < -0.355) or c.z < -0.745
+                hole = neck <= 0.07 and side < 0             # the neck opening of the front: the back shows through
+                if hole:
+                    bmesh.ops.delete(bm, geom=[f], context='FACES_ONLY')
+                    continue
+                f.material_index = ti if is_trim else mi
+                (tf if is_trim else bf).append(f)
+    m.parts.append((bf, body, 2))
+    m.parts.append((tf, trim, 2))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=0.0005)
+    m.tube([Vector((0.072 * math.cos(a), -0.012 - 0.03 * math.sin(a) ** 0.5, -0.079 - 0.058 * math.sin(a))) for a in [math.pi * i / 12 for i in range(13)]],
+           0.009, trim, 6, flat=(0.45, 1.0, Z))
+    # hanger: wire shoulders and a hook
+    m.tube([Vector((-0.2, 0, -0.1)), Vector((-0.06, 0, -0.062)), Vector((0, 0, -0.05)), Vector((0.06, 0, -0.062)), Vector((0.2, 0, -0.1))], 0.004, "steel", 6)
+    m.tube([Vector((0, 0, -0.05))] + [Vector((0.02 - 0.02 * math.cos(a), 0, -0.02 + 0.02 * math.sin(a))) for a in [math.pi * 1.25 * i / 10 for i in range(11)]], 0.003, "steel", 6)
+    return m.done()
+
+
+def jersey_hung_navy():
+    return _jersey_hung("FanJerseyHungNavy", "jersey_navy", "trim_gold")
+
+
+def jersey_hung_red():
+    return _jersey_hung("FanJerseyHungRed", "jersey_red", "trim_white")
+
+
+def _cap(name, body, trim):
+    """A ball cap, origin under its middle, the bill toward -y: six panels, a button, a curved bill and its stitching."""
+    m = Model(name)
+    R, HT = 0.088, 0.105
+    prof = [(R * math.cos(a) * (1.0 if a < 0.3 else 1.0), 0.004 + HT * math.sin(a) ** 0.9) for a in [math.pi / 2 * i / 9 for i in range(10)]]
+    prof = [(R * 0.985, 0.0)] + prof[:-1] + [(0.004, 0.004 + HT)]
+    m.lathe(prof, body, n=24)
+    for k in range(6):                            # panel seams
+        a = math.pi / 6 + k * math.pi / 3
+        m.tube([Vector((R * 1.004 * math.cos(t) * math.cos(a), R * 1.004 * math.cos(t) * math.sin(a), 0.004 + HT * math.sin(t) ** 0.9 + 0.0005)) for t in [math.pi / 2 * i / 9 for i in range(1, 10)]], 0.0014, trim, 4, caps=False)
+    m.lathe([(0.0, 0.0), (0.011, 0.001), (0.011, 0.005), (0.0, 0.007)], trim, n=10, origin=Vector((0, 0, HT + 0.002)), caps=False)
+    # the bill: a curved plate out of the front, bowed down at its sides
+    rows = []
+    for j in range(9):
+        t = j / 8
+        row_top, row_bot = [], []
+        for i in range(19):
+            a = math.pi * (0.5 + (i / 18 - 0.5) * 0.8)          # across the front, +-72 degrees
+            r = R * 0.99 + 0.075 * t * math.sin((i / 18) * math.pi) ** 0.42
+            x, y = r * math.cos(a), -r * math.sin(a)
+            z = 0.012 - 0.012 * t - 0.02 * (math.cos(a) / math.cos(math.pi * 0.1)) ** 2 * (0.4 + 0.6 * t)
+            row_top.append(Vector((x, y, z + 0.0035)))
+            row_bot.append(Vector((x, y, z)))
+        rows.append(row_top + row_bot[::-1])
+    m.loft(rows, body, caps=True)
+    return m.done()
+
+
+def cap_navy():
+    return _cap("FanCapNavy", "jersey_navy", "trim_gold")
+
+
+def cap_red():
+    return _cap("FanCapRed", "jersey_red", "trim_white")
+
+
+def _ball(name, light, dark):
+    """A soccer ball, 22 cm, origin at its middle: the classic 12 dark five-sided and 20 light six-sided panels, each
+    swelling a little between its stitched seams."""
+    m = Model(name)
+    bm = m.bm
+    R = 0.11
+    t = (1 + 5 ** 0.5) / 2
+    rot = Matrix.Rotation(0.5, 3, 'X') @ Matrix.Rotation(0.3, 3, 'Z')
+    ico = [rot @ Vector(v).normalized() for v in ((-1, t, 0), (1, t, 0), (-1, -t, 0), (1, -t, 0), (0, -1, t), (0, 1, t), (0, -1, -t), (0, 1, -t), (t, 0, -1), (t, 0, 1), (-t, 0, -1), (-t, 0, 1))]
+    edge = min((a - b).length for a in ico for b in ico if a is not b)
+    near = lambda i: [j for j in range(12) if j != i and (ico[i] - ico[j]).length < edge * 1.01]
+    panels = []
+    for i in range(12):                                   # five-sided: one around each corner of the icosahedron
+        ns = near(i)
+        ref = (ico[ns[0]] - ico[i]).normalized()
+        ns.sort(key=lambda j: math.atan2((ico[j] - ico[i]).dot(ico[i].cross(ref)), (ico[j] - ico[i]).dot(ref)))
+        panels.append(([(ico[i] * 2 + ico[j]) / 3 for j in ns], dark))
+    for i in range(12):                                   # six-sided: one on each face
+        for j in near(i):
+            for k in near(i):
+                if i < j < k and (ico[j] - ico[k]).length < edge * 1.01:
+                    a, b, c = ico[i], ico[j], ico[k]
+                    panels.append(([(a * 2 + b) / 3, (a + b * 2) / 3, (b * 2 + c) / 3, (b + c * 2) / 3, (c * 2 + a) / 3, (c + a * 2) / 3], light))
+    K = 4
+    for corners, kind in panels:
+        mi = m._mat(kind)
+        mid = sum(corners, Vector()) / len(corners)
+        faces = []
+        for e in range(len(corners)):
+            c0, c1 = corners[e], corners[(e + 1) % len(corners)]
+            pt = {}
+            for u in range(K + 1):
+                for v in range(K + 1 - u):
+                    w = (u + v) / K                       # 0 at the panel's middle, 1 on its edge
+                    p = (mid + (c0 - mid) * (u / K) + (c1 - mid) * (v / K)).normalized()
+                    pt[u, v] = bm.verts.new(p * R * (1 - 0.02 * w ** 6))
+            for u in range(K):
+                for v in range(K - u):
+                    faces.append(bm.faces.new((pt[u, v], pt[u + 1, v], pt[u, v + 1])))
+                    if u + v < K - 1:
+                        faces.append(bm.faces.new((pt[u + 1, v], pt[u + 1, v + 1], pt[u, v + 1])))
+        for f in faces:
+            f.material_index = mi
+        m.parts.append((faces, kind, None))
+        bmesh.ops.remove_doubles(bm, verts=list(set(v for f in faces for v in f.verts)), dist=1e-5)
+    return m.done()
+
+
+def ball_white():
+    return _ball("FanBallWhite", "ball_white", "ball_black")
+
+
+def ball_gold():
+    return _ball("FanBallGold", "ball_gold", "ball_black")
+
+
+BUILDERS = [pitchfork, body_brush, hammer, rasp, bandage, bucket, hay_flake, lunch_bag, crate,
+            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold]
 os.makedirs(OUT, exist_ok=True)
 objs = []
 for b in BUILDERS:
@@ -497,6 +862,7 @@ for b in BUILDERS:
                              embed_textures=False, add_leaf_bones=False)
     print("RESULT", o.name, "tris", sum(len(p.vertices) - 2 for p in o.data.polygons), "size", tuple(round(d, 3) for d in o.dimensions))
 
+ONLY = ARGS[2].split(",") if len(ARGS) > 2 else None        # preview only these models
 if PREVIEW:
     # One close-up of each on a gray floor under a soft sun. Blender previews, not Unity screenshots.
     bpy.ops.mesh.primitive_plane_add(size=8)
@@ -523,10 +889,14 @@ if PREVIEW:
     sc.render.resolution_x, sc.render.resolution_y = 640, 480
     # How each lies or stands for its picture: rotation, and how high its origin is over the floor.
     lay = {"Pitchfork": ((90, 0, 0), 0.02), "BodyBrush": ((0, 0, 0), 0.031), "Hammer": ((90, 0, 0), 0.02), "Rasp": ((90, 0, 0), 0.016),
-           "Bandage": ((0, 0, 0), 0.029), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13)}
+           "Bandage": ((0, 0, 0), 0.029), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
+           "HayBale": ((0, 0, 0), 0.185), "FanJerseyNavy": ((0, 0, 0), 0.0), "FanJerseyRed": ((0, 0, 0), 0.0), "FanJerseyHungNavy": ((0, 0, 0), 0.8),
+           "FanJerseyHungRed": ((0, 0, 0), 0.8), "FanCapNavy": ((0, 0, 0), 0.0), "FanCapRed": ((0, 0, 0), 0.0), "FanBallWhite": ((0, 0, 0), 0.11), "FanBallGold": ((0, 0, 0), 0.11)}
     for o in objs:
         o.hide_render = True
     for o in objs:
+        if ONLY and o.name not in ONLY:
+            continue
         r, h = lay[o.name]
         o.hide_render = False
         o.rotation_euler = [math.radians(a) for a in r]

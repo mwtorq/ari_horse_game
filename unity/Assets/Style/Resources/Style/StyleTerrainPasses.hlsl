@@ -629,6 +629,9 @@ void SplatmapFragment(
     half amount = min(open * 1.3h, 1.55h) * dot(light, lum) / max(open, 0.001h);
     light = lerp(light, amount * lerp(half3(0.80h, 0.88h, 1.06h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
     light *= lerp(1.0h, 0.84h, cliff * snow);      // steep snow in full sun sat at pure white and lost its shape
+    // Winter, bare ground between the snow (paths, town streets): the snow season's brighter sun washed it out to a pale
+    // pink with no grain (builds 3711 and 3714, about 74%). Bare earth beside snow reads dark, so it takes less of that light.
+    light *= lerp(1.0h, 0.72h, _StyleSnow * (1.0h - snow));
     // The tundra's snow is brighter than the ranch's and burned out to one flat white in the sun, which hid the
     // drifts and the shadows of houses and trees: a little less light keeps both.
     light *= lerp(1.0h, 0.80h, tundra);      // 0.92 still sat at the top of the tonemap: one flat warm gray, no drifts

@@ -202,13 +202,9 @@ namespace Saves
 
             if (d.Loading)
             {
-                var was = GUI.color;
-                Ranch.RanchHud.Cover();
-                GUI.color = Color.black;
-                GUI.DrawTexture(new Rect(0, 0, GameScreen.width, GameScreen.height), Texture2D.whiteTexture);
-                GUI.color = was;
+                // Never a plain black screen (B1981): the card says which ranch is loading and how far it is.
                 var p = Profiles.Active;
-                Ranch.RanchHud.Label(Center(safe, 0.8f, 0.2f), "Riding out to " + (p != null ? p.farmName : "the ranch") + "…", body);
+                Ranch.LoadCard.Say("Riding out to " + (p != null ? p.farmName : "the ranch") + "...", d.LoadStep, d.LoadPart, 1f);
                 return;
             }
             DrawCrashLine(safe);

@@ -133,8 +133,11 @@ namespace People.EditorTools
             foreach (var p in data.townsfolk.Concat(data.background))
             {
                 bool bg = p.role == "background";
+                // The named townsfolk stand on Rocketbox bodies too since Dec 31, 2026 (B1984), each on a body no passer-by wears.
+                bool rb = p.model.StartsWith("RB_");
                 var go = Instantiate(p.model, mats);
-                if (!bg) RiderClothes.FixTown(go, Gen);          // no skin through the cloth, shirts hang over the pants (B1641)
+                if (!bg && !rb) RiderClothes.FixTown(go, Gen);   // no skin through the cloth, shirts hang over the pants (B1641)
+                if (!bg && rb) HideExtras(go, Gen);              // no hard hat, tool belt or stethoscope on a ranch-town person
                 RiderClothes.Seasonal(go, p.model, Gen, Art);    // a jacket for fall, a coat for winter, long pants over shorts (B1914)
                 var info = go.AddComponent<PersonInfo>();
                 info.displayName = bg ? "" : p.name;
@@ -152,10 +155,10 @@ namespace People.EditorTools
                 wander.briskSpeed = fem ? 1.066f : 1.337f;
                 SetAnimator(go, NpcController(p.sex == "female" ? "F" : "M", p.model, !bg));
                 // Rocketbox upper lids rest wide open (a startled stare in daylight): lowered 8 degrees after animation.
-                if (bg && p.model.StartsWith("RB_")) go.AddComponent<RestingEyelids>();
+                if (rb) go.AddComponent<RestingEyelids>();
                 // Relaxed hands (loose curl, thumb alongside), arms hanging close, no side-tipped head: after
                 // animation, from a finger pose built here on the bind pose. Women's arms hang closer (Blender: 4 vs 8 degrees).
-                if (bg && p.model.StartsWith("RB_"))
+                if (rb)
                 {
                     var relax = go.AddComponent<RelaxedPose>();
                     relax.maxArmSplay = fem ? 6f : 9f;
@@ -306,6 +309,16 @@ namespace People.EditorTools
             m.SetFloat("_RootDark", 0.35f);
             m.SetFloat("_BumpScale", 0.8f);
             m.SetFloat("_LockDepth", 0.25f);
+            // Gaps between the locks at the hair's outline (realism pass, Dec 30): full on hair that hangs clear of
+            // the head, less on short hair, which lies close to the scalp.
+            string hair = flow.name.ToLowerInvariant();       // the hairstyle, from its texture name
+            bool hangs = hair.Contains("long") || hair.Contains("bob") || hair.Contains("ponytail") || hair.Contains("braid") || hair.Contains("pigtails") || hair.Contains("culturalibre");
+            // Light: at 1 the gaps tore black notches into the crown and sides (build 3711).
+            m.SetFloat("_EdgeThin", hangs && !hair.Contains("shortponytail") ? 0.35f : 0.2f);
+            m.SetFloat("_GapShade", 0.6f);
+            // The strand-by-strand hairline is off: in build 3710 the skin it uncovered showed as pale flecks along the
+            // rider's hairline (the opening's close-up), not as fine hairs.
+            m.SetFloat("_Hairline", 0f);
         }
 
         /// <summary>The townsfolk and cityfolk materials made matte by <see cref="Matte"/>, with their old smoothness
@@ -358,6 +371,47 @@ namespace People.EditorTools
                 r.shadowCastingMode = FacePart(r.name) ? ShadowCastingMode.Off : ShadowCastingMode.On;
             }
             return go;
+        }
+
+        static bool Extra(string material)
+        {
+            string n = material.ToLowerInvariant();
+            return n.Contains("helmet") || n.Contains("tools") || n.Contains("stetos") || n.EndsWith("_hat") || n.Contains("pistol");
+        }
+
+        /// <summary>Takes the work gear off a Rocketbox body used for a named townsperson (B1984): the meshes drawn with a
+        /// helmet, tool belt, stethoscope, cap or holster material. A mesh that is only gear loses its renderer; a mesh
+        /// that shares gear with the body gets a copy with those parts emptied.</summary>
+        static void HideExtras(GameObject go, string folder)
+        {
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var shared = r.sharedMaterials;
+                var extra = shared.Select(m => m != null && Extra(m.name)).ToArray();
+                if (!extra.Any(e => e)) continue;
+                if (extra.All(e => e)) { Debug.Log($"[People] {go.name}: gear mesh '{r.name}' removed"); UnityEngine.Object.DestroyImmediate(r); continue; }
+                try
+                {
+                    var smr = r as SkinnedMeshRenderer;
+                    var mf = r.GetComponent<MeshFilter>();
+                    var src = smr != null ? smr.sharedMesh : mf != null ? mf.sharedMesh : null;
+                    if (src == null) continue;
+                    var mesh = UnityEngine.Object.Instantiate(src);
+                    mesh.name = src.name + "_plain";
+                    var keep = shared.First(m => m != null && !Extra(m.name));
+                    for (int i = 0; i < shared.Length; i++)
+                    {
+                        if (!extra[i]) continue;
+                        if (i < mesh.subMeshCount) mesh.SetTriangles(new int[0], i);
+                        shared[i] = keep;
+                    }
+                    AssetDatabase.CreateAsset(mesh, $"{folder}/{go.name}_{r.name}_plain.asset");
+                    if (smr != null) smr.sharedMesh = mesh; else mf.sharedMesh = mesh;
+                    r.sharedMaterials = shared;
+                    Debug.Log($"[People] {go.name}: gear parts of '{r.name}' emptied");
+                }
+                catch (Exception e) { Debug.LogError($"[People] gear FAIL on {go.name}/{r.name}: {e}"); }
+            }
         }
 
         public static bool FacePart(string meshName) =>

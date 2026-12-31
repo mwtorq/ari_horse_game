@@ -98,6 +98,7 @@ namespace Travelers
             }
             nextSpawn = Time.time + Random.Range(20f, 60f);
             camp = TravelerCamp.Make();
+            if (roads.Count > 0) RoadRig.Make(this);          // a truck hauling a horse trailer now and then (B1979)
             Debug.Log($"[Travelers] {roads.Count} roads, {totalLength / 1000f:0.0} km, pool {pool.Length}");
         }
 
@@ -367,6 +368,24 @@ namespace Travelers
                 moved[i] = path[i] + new Vector3(dir.z, 0f, -dir.x) * 1.6f;
             }
             for (int i = 0; i < path.Count; i++) path[i] = moved[i];
+        }
+
+        /// <summary>A spot on the country roads, every meter of road as likely as any other: the road's points, the
+        /// index of the point before the spot, and the spot itself (at your height; set it on the land yourself).</summary>
+        internal bool RoadSpot(System.Random r, Vector3 me, out Vector2[] pts, out int seg, out Vector3 p)
+        {
+            pts = null; seg = 0; p = me;
+            if (roads.Count == 0) return false;
+            float pick = (float)r.NextDouble() * totalLength;
+            int k = 0;
+            while (k < lengths.Count - 1 && pick > lengths[k]) { pick -= lengths[k]; k++; }
+            pts = roads[k];
+            float along = pick;
+            while (seg < pts.Length - 2 && along > Vector2.Distance(pts[seg], pts[seg + 1])) { along -= Vector2.Distance(pts[seg], pts[seg + 1]); seg++; }
+            Vector2 a = pts[seg], b = pts[seg + 1];
+            Vector2 p2 = Vector2.Lerp(a, b, Mathf.Clamp01(along / Mathf.Max(0.01f, Vector2.Distance(a, b))));
+            p = new Vector3(p2.x, me.y, p2.y);
+            return true;
         }
 
         /// <summary>Distance (flat, m) from a spot to the middle of the nearest country road.</summary>

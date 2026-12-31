@@ -182,7 +182,7 @@ namespace Ranch.EditorTools
             Debug.Log($"[Travelers] pool ready: {slots.Count} horses, riders {(girl != null ? "F" : "-")}{(boy != null ? "M" : "-")}");
         }
 
-        static Material packCloth, packRoll, packLeather, packStrap;
+        static Material packCloth, packRoll, packLeather, packStrap, packBrass;
 
         /// <summary>A bedroll tied behind the saddle and a pair of leather saddlebags (B790): simple shapes from
         /// Unity's own primitives on the horse's back, switched on and colored for each traveler (TravelerHorse.Pack).</summary>
@@ -207,6 +207,9 @@ namespace Ranch.EditorTools
                 // Worn grain, scuffs and stitching along the bag's edges (Tools/travelers/pack_leather.py), tinted per traveler.
                 var grain = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Travelers/Art/pack_leather.png");
                 packStrap = new Material(packLeather) { name = "Traveler_PackStrap" };
+                packBrass = new Material(lit) { name = "Traveler_PackBrass", color = new Color(0.72f, 0.56f, 0.24f) };
+                packBrass.SetFloat("_Metallic", 0.9f);
+                packBrass.SetFloat("_Smoothness", 0.55f);
                 if (grain != null) packLeather.SetTexture("_BaseMap", grain);
                 else Debug.LogWarning("[Travelers] no pack_leather.png; bags stay plain");
             }
@@ -231,10 +234,10 @@ namespace Ranch.EditorTools
             Vector3 rollAt = seat - f * 0.34f - up * 0.085f;       // resting on the back, against the cantle
             roll.transform.SetPositionAndRotation(rollAt, horse.rotation);
             Quaternion across = horse.rotation * Quaternion.Euler(0f, 0f, 90f);
-            var rollBody = Part(PrimitiveType.Capsule, "Roll", roll.transform, rollAt, across, new Vector3(0.17f, 0.31f, 0.17f), packRoll);
+            var rollBody = Part(PrimitiveType.Capsule, "Roll", roll.transform, rollAt, across, new Vector3(0.15f, 0.34f, 0.18f), packRoll);   // a little flattened by its own weight and the straps
             Travelers.SoftShapes.Rolled(rollBody);    // flat ends with a soft rim, the coil lying flat on them
             foreach (float side in new[] { -0.16f, 0.16f })
-                Part(PrimitiveType.Cylinder, "Strap", roll.transform, rollAt + right * side, across, new Vector3(0.178f, 0.012f, 0.178f), packStrap);
+                Part(PrimitiveType.Cylinder, "Strap", roll.transform, rollAt + right * side, across, new Vector3(0.156f, 0.012f, 0.187f), packStrap);
             th.bedroll = roll;
             th.flatBlanket = packCloth;
             // Saddlebags: a pouch each side behind the rider's leg, flap over the top, joined over the back.
@@ -245,14 +248,23 @@ namespace Ranch.EditorTools
             {
                 // Rounded leather pouches hanging down the flank behind the rider's leg, with a rounded flap over the top.
                 Quaternion lean = horse.rotation * Quaternion.Euler(-4f, 0f, -9f * side);
-                Vector3 at = seat - f * 0.42f + right * (0.285f * side) - up * 0.37f;
+                // Out on the flank where the whole bag shows: at 0.285 the pouch was inside the horse and only the flap and
+                // straps stuck out, as a dark U (B1984, build 3708).
+                Vector3 at = seat - f * 0.38f + right * (0.335f * side) - up * 0.31f;   // hung from behind the cantle, not down on the thigh
                 // A soft leather bag: flat faces with rounded edges, a flap over its top half and two dark buckle straps.
                 var pouch = Part(PrimitiveType.Capsule, "Pouch", bags.transform, at, lean, new Vector3(0.1f, 0.15f, 0.27f), packLeather);
-                Travelers.SoftShapes.Soften(pouch, 0.3f);
-                var flap = Part(PrimitiveType.Capsule, "Flap", bags.transform, at + up * 0.065f + right * (0.052f * side), lean, new Vector3(0.02f, 0.09f, 0.28f), packLeather);
+                Travelers.SoftShapes.Soften(pouch, 0.42f);      // a filled soft bag, not a box
+                var flap = Part(PrimitiveType.Capsule, "Flap", bags.transform, at + up * 0.07f + right * (0.05f * side), lean, new Vector3(0.034f, 0.085f, 0.285f), packLeather);
                 Travelers.SoftShapes.Soften(flap, 0.25f);
                 foreach (float along in new[] { -0.075f, 0.075f })
+                {
                     Part(PrimitiveType.Cube, "Strap", bags.transform, at + up * 0.01f + right * (0.064f * side) + f * along, lean, new Vector3(0.008f, 0.17f, 0.022f), packStrap);
+                    // A brass buckle on each strap, just under the flap's edge.
+                    Part(PrimitiveType.Cube, "Buckle", bags.transform, at - up * 0.035f + right * (0.068f * side) + f * along, lean, new Vector3(0.008f, 0.026f, 0.032f), packBrass);
+                }
+                // The gusset: a darker band around the pouch's edge, so the bag reads as stitched leather, not one block.
+                var gusset = Part(PrimitiveType.Capsule, "Strap", bags.transform, at - right * (0.012f * side), lean, new Vector3(0.085f, 0.155f, 0.285f), packStrap);
+                Travelers.SoftShapes.Soften(gusset, 0.42f);
             }
             th.bags = bags;
             roll.SetActive(false);

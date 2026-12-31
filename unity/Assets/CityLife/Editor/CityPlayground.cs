@@ -273,7 +273,10 @@ namespace CityLife.EditorTools
             var sandTex = Speckle("Play_Sand", new Color(0.62f, 0.55f, 0.42f), new Color(0.86f, 0.79f, 0.64f), 23, 0.01f);
             var chips = Mat("WoodChips", Color.white, 0.04f, 0f, chipsTex);
             var sand = Mat("Sand", Color.white, 0.04f, 0f, sandTex);
-            var timber = Mat("Timber", new Color(0.5f, 0.38f, 0.26f), 0.12f);
+            // Weathered landscape timbers, grayer than the chips so the edge reads (B1984).
+            var timber = Mat("Timber", new Color(0.4f, 0.35f, 0.3f), 0.1f);
+            var earthTex = Speckle("Play_Earth_Dry", new Color(0.3f, 0.25f, 0.19f), new Color(0.47f, 0.41f, 0.32f), 37, 0.03f);
+            var earth = Mat("PackedEarth", Color.white, 0.03f, 0f, earthTex);
             var green = Mat("PowderGreen", new Color(0.09f, 0.3f, 0.17f), 0.5f, 0.35f);
             var galv = Mat("Galvanized", new Color(0.62f, 0.63f, 0.64f), 0.55f, 0.9f);
             var rubber = Mat("Rubber", new Color(0.05f, 0.05f, 0.05f), 0.25f);
@@ -286,6 +289,23 @@ namespace CityLife.EditorTools
             kit.Grid(new Vector3(0f, 0.02f, 0f), 11f, 9.4f, 44, 38, (x, z) =>
                 0.025f * Mathf.PerlinNoise(x * 0.9f + 3f, z * 0.9f) + 0.04f * Mathf.Clamp01(1f - Mathf.Min(5.5f - Mathf.Abs(x), 4.7f - Mathf.Abs(z)) / 0.6f), 0.6f);
             kit.Add(root, "WoodChips", chips);
+            // Bare packed earth where feet have scuffed the chips away under the swings (B1984): a low mound that dips
+            // below the chips at its rim, so its outline is the uneven line where the two surfaces meet.
+            kit.Grid(SwingAt + new Vector3(0f, 0.02f, 0f), 3.6f, 2.8f, 24, 20, (x, z) =>
+                0.075f * Mathf.Exp(-(x * x / 1.5f + z * z / 1.2f)) - 0.035f + 0.012f * Mathf.PerlinNoise(x * 2.4f + 11f, z * 2.4f + 5f), 0.9f);
+            // A margin of trodden earth around the pad (B1986), where the grass is worn away by feet: it lies under the
+            // chips and timbers, and sinks below the lawn in an uneven line 0.15 to 0.4 m out.
+            kit.Grid(new Vector3(0f, 0f, 0f), 13.6f, 12f, 54, 48, (x, z) =>
+            {
+                float outside = Mathf.Max(Mathf.Abs(x) - 5.62f, Mathf.Abs(z) - 4.82f);
+                if (outside < -0.3f) return -0.04f;
+                float reach = 0.3f + 0.25f * Mathf.PerlinNoise(x * 0.5f + 21f, z * 0.5f + 4f);
+                return 0.014f - 0.06f * Mathf.Clamp01((outside - reach + 0.3f) / 0.6f);      // a gentle slope, so its edge in the lawn is a smooth line
+            }, 0.9f);
+            // And where children land at the foot of the slide.
+            kit.Grid(SlideAt + new Vector3(0f, 0.02f, 3.1f), 2.2f, 2.2f, 16, 16, (x, z) =>
+                0.07f * Mathf.Exp(-(x * x + z * z) / 0.45f) - 0.035f + 0.012f * Mathf.PerlinNoise(x * 2.4f + 3f, z * 2.4f + 9f), 0.9f);
+            kit.Add(root, "PackedEarth", earth);
             foreach (var (a, b) in new[] { (new Vector3(-5.6f, 0.08f, 4.75f), new Vector3(5.6f, 0.08f, 4.75f)), (new Vector3(-5.6f, 0.08f, -4.75f), new Vector3(5.6f, 0.08f, -4.75f)),
                                            (new Vector3(5.55f, 0.08f, -4.8f), new Vector3(5.55f, 0.08f, 4.8f)), (new Vector3(-5.55f, 0.08f, -4.8f), new Vector3(-5.55f, 0.08f, 4.8f)) })
                 kit.Sweep(Line(a, b), RoundRect(0.12f, 0.18f, 0.02f), Vector3.up, true, 1f);

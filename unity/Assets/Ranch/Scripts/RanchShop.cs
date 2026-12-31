@@ -54,7 +54,7 @@ namespace Ranch
         static readonly Item Cart = new Item { id = "cart", name = "Horse cart", what = "your horse pulls it: unlocks the horse cart driver job in the city (keeps)", price = 300, pack = 1, level = 1 };
         static readonly Item Wing1 = new Item { id = RanchWing.First, name = "Barn wing", what = "four more box stalls with a covered walk, built onto the side of your barn: 10 stalls in all (keeps)", price = 1500, pack = 1, level = 5 };
         static readonly Item Wing2 = new Item { id = RanchWing.Second, name = "Second barn wing", what = "another four box stalls, in a stable row behind your barn: 14 stalls in all (keeps)", price = 2000, pack = 1, level = 10 };
-        static readonly Item Rig = new Item { id = "rig", name = "Pickup and two-horse trailer", what = "parks by your barn; load two horses and drive to any place you have found (keeps)", price = 950, pack = 1, level = 4 };
+        static readonly Item Rig = new Item { id = "rig", name = "Heavy-duty pickup and two-horse trailer", what = "a dual-wheel truck that parks by your barn; load two horses and drive to any place you have found (keeps)", price = 1800, pack = 1, level = 4 };
         static readonly Item Brush = new Item { id = "brush", name = "Soft body brush", what = "each brushing cleans twice as much (keeps)", price = 60, pack = 1 };
 
         /// <summary>A shop with its own screen (Backlog.HorseDealer for Rosa's Horse Sales): true when it opened.</summary>

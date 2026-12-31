@@ -191,6 +191,10 @@ namespace CityLife.EditorTools
 
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
+            int props = StreetProps(cl, life.transform);
+            Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
+            Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
+            Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
 
             // ---------------------------------------------------------------- pools
             // Buses go in among the cars (at 3rd, 8th and 13th), since the game uses the pool from the front: two of
@@ -320,7 +324,11 @@ namespace CityLife.EditorTools
             {
                 bool truck = k % 3 == 2;
                 string paint = truck ? TruckPaints[(k / 3) % TruckPaints.Length] : CarPaints[(k - k / 3) % CarPaints.Length];
-                string model = (truck ? "VehTruck_" : "VehCar_") + paint;
+                // Two of the pickups are heavy-duty ones hauling a horse trailer (B1979, user, Dec 30, 2026: "For horse
+                // trailers, incorporate more heavy duty trucks hauling them").
+                bool hauls = truck && (k == 5 || k == 11);
+                // One has dual rear wheels, the other single ones (user: "Not all trucks should be dually").
+                string model = (hauls ? (k == 5 ? "VehTruckHD_" : "VehTruckHS_") : truck ? "VehTruck_" : "VehCar_") + paint;
                 var prefab = VehicleModel(model);
                 if (prefab == null) continue;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
@@ -357,6 +365,7 @@ namespace CityLife.EditorTools
                     foreach (var r in rs) box.Encapsulate(r.bounds);
                     car.lamps = Lamps(go.transform, box.center - go.transform.position, box.extents, truck);
                 }
+                if (hauls && rs.Length > 0) Hitch(go, car, rs);
                 car.engine = Engine(go);
                 var rb = go.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
@@ -367,6 +376,34 @@ namespace CityLife.EditorTools
             }
             Debug.Log($"[CityLife] {list.Count} cars built");
             return list.ToArray();
+        }
+
+        /// <summary>Hitches a horse trailer behind a traffic pickup: the model the player's own rig uses, on the tow
+        /// ball just behind the back bumper, following the truck through turns (Trailer.TowedTrailer).</summary>
+        static void Hitch(GameObject go, CityCar car, Renderer[] truckParts)
+        {
+            var tp = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Trailer/Resources/Trailer/HorseTrailer.fbx");
+            if (tp == null) { Debug.LogWarning("[CityLife] no horse trailer model"); return; }
+            var box = truckParts[0].bounds;
+            foreach (var r in truckParts) box.Encapsulate(r.bounds);
+            float back = box.min.z - go.transform.position.z;                 // the back bumper, in the truck's own space
+            var tr = (GameObject)PrefabUtility.InstantiatePrefab(tp, go.transform);
+            PrefabUtility.UnpackPrefabInstance(tr, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            tr.name = "HorseTrailer";
+            tr.transform.localPosition = new Vector3(0f, 0f, back - 0.15f);
+            tr.transform.localRotation = Quaternion.identity;
+            foreach (var c in tr.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+            var tb = tr.AddComponent<BoxCollider>();
+            tb.center = new Vector3(0f, 1.55f, -3.5f);
+            tb.size = new Vector3(2.0f, 2.2f, 4.0f);
+            var tow = tr.AddComponent<Trailer.TowedTrailer>();
+            tow.tow = go.transform;
+            tow.hitchBack = 0.15f - back;
+            var axles = tr.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Axle")).ToArray();
+            tow.axles = axles;
+            if (axles.Length > 0) tow.axleBack = Mathf.Abs(axles.Average(t => tr.transform.InverseTransformPoint(t.position).z));
+            car.tail = 5.7f;                                                    // tongue and body behind the bumper
+            Debug.Log($"[CityLife] {go.name} hauls a horse trailer, tow ball {tow.hitchBack:0.00} m back, axles {tow.axleBack:0.00} m behind it");
         }
 
         static Material headMat, tailMat;
@@ -450,6 +487,8 @@ namespace CityLife.EditorTools
                 go.transform.localPosition = new Vector3(k * 16f, 0f, -20f);
                 var body = new Boxes();
                 string paint = paints[k % paints.Length];
+                // The modeled bus (B1984, Tools/city/build_bus_outside.py); the boxes below stand in only if its files are missing.
+                var modeled = BusModel(go.transform, fallback[k % fallback.Length]);
                 const float L = 12f, Wd = 2.5f;
                 // Blender (x along the bus, nose at -x; y to the curb; z up) to Unity (nose +z; curb +x; y up).
                 void B(string mat, float x, float y, float z, float sx, float sy, float sz) => body.Add(mat, new Vector3(y, z, -x), new Vector3(sy, sz, sx));
@@ -487,7 +526,7 @@ namespace CityLife.EditorTools
                 B("t_white", -L / 2 - 0.21f, 0, 0.62f, 0.02f, 0.6f, 0.16f);
                 B("t_glass", L / 2 + 0.02f, 0, 2.35f, 0.04f, Wd - 0.5f, 0.8f);
                 B("g_black", L / 2 + 0.02f, 0, 1.35f, 0.04f, 1.6f, 0.6f);
-                var bodyGo = body.Build("CityBus_Body", go.transform, paint, fallback[k % fallback.Length]);
+                var bodyGo = modeled != null ? modeled : body.Build("CityBus_Body", go.transform, paint, fallback[k % fallback.Length]);
                 // Wheels: a tire and a hub each, on their own pivots so they turn.
                 var wheels = new List<Transform>();
                 foreach (float wx in new[] { -3.6f, 3.9f })
@@ -496,11 +535,12 @@ namespace CityLife.EditorTools
                         var w = new GameObject((wx < 0 ? "Wheel_F" : "Wheel_R") + (sd < 0 ? "L" : "R")).transform;
                         w.SetParent(go.transform, false);
                         w.localPosition = new Vector3(sd * 1.12f, 0.52f, -wx);
+                        wheels.Add(w);
+                        if (modeled != null) { BusWheel(w); continue; }
                         var tire = new Boxes();
                         tire.Cylinder("g_black", Vector3.zero, 0.52f, 0.34f, 18);
                         tire.Cylinder("t_iron", new Vector3(sd * 0.16f, 0f, 0f), 0.28f, 0.03f, 12);
                         tire.Build("Tire", w, paint, fallback[0]);
-                        wheels.Add(w);
                     }
                 wheels.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
                 var car = go.AddComponent<CityCar>();
@@ -521,6 +561,7 @@ namespace CityLife.EditorTools
                 var slots = car.body.sharedMaterials;
                 for (int i = 0; i < slots.Length; i++) if (slots[i] == TownMat("t_glass", null)) { car.glassSlot = i; car.dayGlass = slots[i]; }
                 car.nightGlass = BusNightGlass();
+                if (modeled != null) { car.glassSlot = 2; car.dayGlass = slots[2]; car.nightGlass = busGlassLit; }
                 var rb = go.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
                 rb.useGravity = false;
@@ -636,10 +677,16 @@ namespace CityLife.EditorTools
             if (townMats.TryGetValue(name, out var m) && m != null) return m;
             if (name == "sh_glass")
             {
-                // The shelters' panels: pale frosted glass.
+                // The shelters' panels: see-through glass with a faint green-gray tint (B1986; they were an opaque pale
+                // gray), so the bench, the people waiting and the street show through.
                 m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "BusShelter_Glass" };
-                m.SetColor("_BaseColor", new Color(0.55f, 0.63f, 0.67f));
-                m.SetFloat("_Smoothness", 0.5f);
+                m.SetColor("_BaseColor", new Color(0.62f, 0.72f, 0.74f, 0.34f));
+                m.SetFloat("_Smoothness", 0.88f);
+                m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+                m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
                 townMats[name] = m;
                 return m;
             }
@@ -746,6 +793,180 @@ namespace CityLife.EditorTools
             return stops.Count;
         }
 
+        /// <summary>Sidewalk furniture (B1986, Tools/city/build_street_props.py): a fire hydrant, a trash can, a mailbox or
+        /// a newspaper box here and there on both sidewalks of every street, behind the walkers' line, away from the
+        /// crossings and the bus shelters, and only where the paving is clear of doors, steps, rails and people. Each is
+        /// solid, so nobody walks through one.</summary>
+        static int StreetProps(CityLife cl, Transform root)
+        {
+            const string art = "Assets/CityLife/Art/";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Street_Props.fbx");
+            var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Street_Props_col.jpg");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (model == null || col == null || lit == null) { Debug.LogWarning("[CityLife] street furniture FAIL: Street_Props files missing"); return 0; }
+            var mat = new Material(lit) { name = "Street_Props" };
+            mat.SetTexture("_BaseMap", col);
+            mat.SetFloat("_Smoothness", 0.3f);
+            streetMat = mat;
+            // name, collider radius, height, turned to face the street
+            var kinds = new (string name, float r, float h, bool turn)[] { ("Prop_Hydrant", 0.17f, 0.7f, true), ("Prop_Bin", 0.32f, 0.94f, false), ("Prop_Mailbox", 0.3f, 1.35f, false), ("Prop_News", 0.26f, 1.28f, false) };
+            streetParts = model.GetComponentsInChildren<MeshFilter>(true);
+            var holder = new GameObject("Street furniture").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
+            var rnd = new System.Random(1986);
+            int made = 0;
+            for (int s = 0; s < cl.segA.Length; s++)
+                for (int spot = 0; spot < 4; spot++)
+                {
+                    // Two to a sidewalk: one in each half of the block.
+                    int side = spot < 2 ? -1 : 1, half = spot % 2 == 0 ? -1 : 1;
+                    int kind = rnd.Next(kinds.Length); double along = rnd.NextDouble(), skip = rnd.NextDouble();
+                    if (skip > 0.85) continue;
+                    Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                    Vector3 c = Vector3.Lerp(pa, pb, 0.5f) + d * (half * (float)(5.0 + along * 19.0)) + r * 9.4f;
+                    c.y = cl.walkY;
+                    var k = kinds[kind];
+                    var rot = Quaternion.LookRotation(k.turn ? -r : r, Vector3.up);
+                    if (!Clear(c + Vector3.up * 1.1f, new Vector3(0.9f, 1.0f, 0.9f), rot)) continue;
+                    if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 64f)) continue;
+                    if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f)) continue;
+                    if (PlaceProp(k.name, k.r, k.h, c, rot, holder, k.name.Replace("Prop_", "Street") + "_" + made) != null) made++;
+                }
+            return made;
+        }
+
+        /// <summary>Street trees along the city sidewalks (B1986): the town's street tree (TreeStreet: a clear trunk to
+        /// 2.3 m, a crown 4 m wide), one to a sidewalk on most blocks, in a square pit of bare earth cut in the paving,
+        /// behind the walkers' line and only where the paving is clear. Named and built as the town's are, so the camera
+        /// knows their crowns (CameraView.Canopy) and they are gone past about 300 m.</summary>
+        static int StreetTrees(CityLife cl, Transform root)
+        {
+            string path = global::World.EditorTools.WorldBuilder.RanchTree("TreeStreet");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null || AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) { Debug.LogWarning("[CityLife] street trees FAIL: no TreeStreet model"); return 0; }
+            var holder = new GameObject("City street trees").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var soil = new Material(lit) { name = "City_TreePit" };
+            soil.SetColor("_BaseColor", new Color(0.2f, 0.16f, 0.12f));
+            soil.SetFloat("_Smoothness", 0.05f);
+            var pit = new Mesh { name = "City_TreePit" };
+            pit.SetVertices(new[] { new Vector3(-0.65f, 0.02f, -0.65f), new Vector3(-0.65f, 0.02f, 0.65f), new Vector3(0.65f, 0.02f, 0.65f), new Vector3(0.65f, 0.02f, -0.65f) });
+            pit.SetNormals(new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
+            pit.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+            pit.RecalculateBounds();
+            var rnd = new System.Random(1988);
+            int made = 0;
+            for (int s = 0; s < cl.segA.Length; s++)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    double along = rnd.NextDouble(), skip = rnd.NextDouble(), turn = rnd.NextDouble(), size = rnd.NextDouble();
+                    int half = rnd.Next(2) == 0 ? -1 : 1;
+                    if (skip > 0.65) continue;
+                    Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                    Vector3 c = Vector3.Lerp(pa, pb, 0.5f) + d * (half * (float)(9.0 + along * 4.0)) + r * 9.0f;
+                    c.y = cl.walkY;
+                    var rot = Quaternion.LookRotation(d, Vector3.up);
+                    if (!Clear(c + Vector3.up * 1.6f, new Vector3(1.0f, 1.5f, 1.0f), rot)) continue;
+                    if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 49f)) continue;
+                    var tree = new GameObject("TreeStreet").transform;
+                    tree.SetParent(holder, false);
+                    tree.SetPositionAndRotation(c, rot);
+                    var ground = new GameObject("Pit");
+                    ground.transform.SetParent(tree, false);
+                    ground.AddComponent<MeshFilter>().sharedMesh = pit;
+                    var pr = ground.AddComponent<MeshRenderer>();
+                    pr.sharedMaterial = soil;
+                    pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    var model = global::World.EditorTools.WorldBuilder.TreeModel(path);
+                    model.name = "Model";
+                    model.transform.SetParent(tree, false);
+                    model.transform.localPosition = Vector3.zero;
+                    model.transform.localRotation = Quaternion.Euler(0f, (float)turn * 360f, 0f) * model.transform.localRotation;
+                    model.transform.localScale *= Mathf.Lerp(0.88f, 1.04f, (float)size);
+                    var seen = model.GetComponentsInChildren<Renderer>();
+                    var lod = tree.gameObject.AddComponent<LODGroup>();
+                    lod.fadeMode = LODFadeMode.None;
+                    lod.SetLODs(new[] { new LOD(0.02f, seen) });
+                    lod.RecalculateBounds();
+                    var trunk = tree.gameObject.AddComponent<CapsuleCollider>();
+                    trunk.center = new Vector3(0f, 1.5f, 0f);
+                    trunk.height = 3f;
+                    trunk.radius = 0.18f;
+                    made++;
+                }
+            return made;
+        }
+
+        static MeshFilter[] streetParts;
+        static Material streetMat;
+
+        /// <summary>One piece of street furniture from Street_Props.fbx, standing at c, solid.</summary>
+        static Transform PlaceProp(string kind, float radius, float height, Vector3 c, Quaternion rot, Transform holder, string name)
+        {
+            var part = streetParts != null ? streetParts.FirstOrDefault(f => f != null && f.name == kind) : null;
+            if (part == null || streetMat == null) return null;
+            var at = new GameObject(name).transform;
+            at.SetParent(holder, false);
+            at.SetPositionAndRotation(c, rot);
+            var go = UnityEngine.Object.Instantiate(part.gameObject, at);
+            go.name = "Model";
+            go.transform.localPosition = Vector3.zero;
+            go.GetComponent<MeshRenderer>().sharedMaterial = streetMat;
+            var body = at.gameObject.AddComponent<CapsuleCollider>();
+            body.radius = radius; body.height = Mathf.Max(height, 2f * radius); body.center = new Vector3(0f, body.height * 0.5f, 0f);
+            return at;
+        }
+
+        /// <summary>Painted crosswalks (B1986): white bars across every street where it meets a crossing, under the line the
+        /// walkers cross on and ahead of where cars stop. One mesh for the whole city, 3 cm over the asphalt, a little worn
+        /// (off-white, bars of slightly different lengths).</summary>
+        static int Crosswalks(CityLife cl, Transform root)
+        {
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null || cl.segA.Length == 0) return 0;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
+            var rnd = new System.Random(1987);
+            int count = 0;
+            for (int s = 0; s < cl.segA.Length; s++)
+                for (int end = 0; end < 2; end++)
+                {
+                    Vector3 pa = cl.NodePos(end == 0 ? cl.segA[s] : cl.segB[s]), pb = cl.NodePos(end == 0 ? cl.segB[s] : cl.segA[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x);
+                    for (int k = -7; k <= 7; k++)
+                    {
+                        float wear = (float)rnd.NextDouble() * 0.12f;
+                        Vector3 c = pa + d * 8.1f + r * (k * 0.9f) + Vector3.up * 0.03f;
+                        Vector3 hl = d * (1.5f - wear), hw = r * 0.225f;
+                        int at = v.Count;
+                        v.Add(c - hl - hw); v.Add(c - hl + hw); v.Add(c + hl + hw); v.Add(c + hl - hw);
+                        for (int q = 0; q < 4; q++) n.Add(Vector3.up);
+                        // Both windings, so the bars show whichever way the corners run.
+                        t.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3, at, at + 2, at + 1, at, at + 3, at + 2 });
+                    }
+                    count++;
+                }
+            var mesh = new Mesh { name = "City_Crosswalks", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject("Crosswalks");
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mat = new Material(lit) { name = "City_Crosswalk_Paint" };
+            mat.SetColor("_BaseColor", new Color(0.56f, 0.56f, 0.53f));
+            mat.SetFloat("_Smoothness", 0.12f);
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.layer = 2;
+            return count;
+        }
+
         static GameObject ShelterModel(Transform parent)
         {
             var b = new Boxes();
@@ -758,6 +979,12 @@ namespace CityLife.EditorTools
             b.Add("sh_glass", new Vector3(0f, 1.3f, -0.72f), new Vector3(3.84f, 1.9f, 0.03f));        // back
             foreach (float x in new[] { -1.97f, 1.97f })
                 b.Add("sh_glass", new Vector3(x, 1.3f, -0.1f), new Vector3(0.03f, 1.9f, 1.1f));       // sides
+            // Rails that hold the glass, top and bottom, on the back and both sides (B1986).
+            foreach (float y in new[] { 0.33f, 2.27f })
+            {
+                b.Add("t_iron", new Vector3(0f, y, -0.72f), new Vector3(3.9f, 0.05f, 0.05f));
+                foreach (float x in new[] { -1.97f, 1.97f }) b.Add("t_iron", new Vector3(x, y, -0.1f), new Vector3(0.05f, 0.05f, 1.2f));
+            }
             b.Add("t_iron", new Vector3(0f, 0.46f, -0.45f), new Vector3(2.6f, 0.06f, 0.42f));         // bench
             foreach (float x in new[] { -1.1f, 1.1f })
                 b.Add("t_iron", new Vector3(x, 0.22f, -0.45f), new Vector3(0.06f, 0.44f, 0.36f));
@@ -860,6 +1087,78 @@ namespace CityLife.EditorTools
         }
 
         static Material busNight;
+        static Mesh busMesh, busWheelMesh;
+        static Material busTrim, busGlassDay, busGlassLit, busSign;
+
+        /// <summary>The modeled bus body (B1984): rounded corners, windows set flush in a dark band, glazed doors, lamps,
+        /// mirrors, bumpers and a roof cooler, with soft shade baked into its color. One mesh in four parts: paint (tinted
+        /// per bus), trim, glass and the route sign. The glass shows the real inside of the bus (Bus_Windows.jpg): dark and
+        /// glossy by day, lit after dark. Null when the model's files are missing.</summary>
+        static GameObject BusModel(Transform parent, Color paint)
+        {
+            const string art = "Assets/CityLife/Art/";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Bus_Outside.fbx");
+            var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Bus_Outside_col.jpg");
+            var win = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Bus_Windows.jpg");
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit"), unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (model == null || col == null || win == null || lit == null || unlit == null)
+            {
+                Debug.LogWarning("[CityLife] bus model FAIL: Bus_Outside files missing, buses built from boxes");
+                return null;
+            }
+            if (busMesh == null)
+            {
+                var all = model.GetComponentsInChildren<MeshFilter>(true);
+                string[] names = { "Bus_Paint", "Bus_Trim", "Bus_Glass", "Bus_Sign" };
+                var parts = new CombineInstance[names.Length];
+                for (int i = 0; i < names.Length; i++)
+                {
+                    var f = all.FirstOrDefault(m => m.name == names[i]);
+                    if (f == null || f.sharedMesh == null) { Debug.LogWarning("[CityLife] bus model FAIL: no " + names[i]); return null; }
+                    parts[i] = new CombineInstance { mesh = f.sharedMesh, transform = f.transform.localToWorldMatrix };
+                }
+                var wf = all.FirstOrDefault(m => m.name == "Bus_Wheel");
+                if (wf == null || wf.sharedMesh == null) { Debug.LogWarning("[CityLife] bus model FAIL: no Bus_Wheel"); return null; }
+                busMesh = new Mesh { name = "CityBus_Body" };
+                busMesh.CombineMeshes(parts, false, true);
+                busWheelMesh = new Mesh { name = "CityBus_Wheel" };
+                busWheelMesh.CombineMeshes(new[] { new CombineInstance { mesh = wf.sharedMesh, transform = wf.transform.localToWorldMatrix } }, true, true);
+                Material Make(string name, Shader sh, Texture2D tex, Color tint, float smooth)
+                {
+                    var m = new Material(sh) { name = name };
+                    m.SetTexture("_BaseMap", tex);
+                    m.SetColor("_BaseColor", tint);
+                    if (sh == lit) m.SetFloat("_Smoothness", smooth);
+                    return m;
+                }
+                busTrim = Make("CityBus_Trim", lit, col, Color.white, 0.3f);
+                // By day: tinted glass that mirrors the sky and the street, the inside only faint behind it (Bus_Windows_Day.jpg).
+                var winDay = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Bus_Windows_Day.jpg");
+                busGlassDay = winDay != null ? Make("CityBus_Glass", lit, winDay, new Color(0.9f, 0.9f, 0.9f), 0.85f)
+                                             : Make("CityBus_Glass", lit, win, new Color(0.4f, 0.43f, 0.48f), 0.9f);
+                busGlassLit = Make("CityBus_GlassLit", unlit, win, new Color(0.9f, 0.84f, 0.72f), 0f);
+                busSign = Make("CityBus_Sign", unlit, win, Color.white, 0f);
+                Debug.Log($"[CityLife] bus model: {busMesh.vertexCount} vertices, wheel {busWheelMesh.vertexCount}, size {busMesh.bounds.size}");
+            }
+            var go = new GameObject("CityBus_Body");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = busMesh;
+            var body = new Material(lit) { name = "CityBus_Paint" };
+            body.SetTexture("_BaseMap", col);
+            body.SetColor("_BaseColor", paint);
+            body.SetFloat("_Smoothness", 0.55f);
+            go.AddComponent<MeshRenderer>().sharedMaterials = new[] { body, busTrim, busGlassDay, busSign };
+            return go;
+        }
+
+        static void BusWheel(Transform pivot)
+        {
+            var go = new GameObject("Tire");
+            go.transform.SetParent(pivot, false);
+            go.AddComponent<MeshFilter>().sharedMesh = busWheelMesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = busTrim;
+        }
+
 
         /// <summary>Bus windows after dark: drawn unlit in a warm interior light (Lit emission doesn't show in this
         /// project's URP setup, as WorldTown.Mat notes for lamp bulbs, B1095).</summary>
@@ -1074,6 +1373,13 @@ namespace CityLife.EditorTools
             int placed = 0, kid = 0, grown = 0;
             Vector3 pc = new Vector3(PlaySpots[0].x, 0f, PlaySpots[0].y);
             CityPlay play = Ground(ref pc) ? CityPlayground.Build(root, pc) : null;
+            // A trash can beside the playground, off the pad's east edge (B1986), where nothing else stands.
+            if (play != null)
+            {
+                Vector3 can = pc + new Vector3(6.6f, 0f, 2.2f);
+                if (Ground(ref can) && Clear(can + Vector3.up * 1.1f, new Vector3(0.6f, 0.9f, 0.6f), Quaternion.identity))
+                    PlaceProp("Prop_Bin", 0.32f, 0.94f, can, Quaternion.identity, play.transform, "PlaygroundBin");
+            }
             var swingKids = new List<Animator>(); var seesawKids = new List<Animator>();
             for (int si = 0; si < PlaySpots.Length; si++)
             {
@@ -1345,8 +1651,9 @@ namespace CityLife.EditorTools
                     Vector3 curb = new Vector3(cl.busStops[bi].x, cl.roadY, cl.busStops[bi].y);
                     shotBus.transform.SetPositionAndRotation(curb - r * 4.8f - d * 3f, Quaternion.LookRotation(d, Vector3.up));
                     cam.fieldOfView = 50f;
-                    cam.transform.position = curb + r * 2.4f + d * 14f + r * 0.3f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
-                    cam.transform.LookAt(curb + r * 1.5f - d * 2f + Vector3.up * 1.3f);
+                    // From the edge of the street, ahead of the bus: a wall on the sidewalk hid the shelter from the old spot (B1986).
+                    cam.transform.position = curb - r * 1.2f + d * 9f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
+                    cam.transform.LookAt(curb + r * 1.6f - d * 1f + Vector3.up * 1.3f);
                     Render(render, cam, dir, names[4]);
                     NightStill(render, cam, dir, shotBus);
                     BusRideShots.Take(cl, cam, dir, shotBus, bi);

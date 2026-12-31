@@ -232,6 +232,14 @@ M_PILLOW = new_mat('Apt_PillowFabric', (0.62, 0.36, 0.24, 1), 0.95, base=b, nor=
 M_PILLOW2 = new_mat('Apt_PillowFabric2', (0.88, 0.85, 0.78, 1), 0.95, base=b, nor=n, ms=s)
 M_CURTAIN = new_mat('Apt_Curtain', (0.90, 0.86, 0.78, 1), 0.95, base=b, nor=n, ms=s, double=True)
 M_RUG = new_mat('Apt_Rug', (0.55, 0.47, 0.42, 1), 1.0, base=b, nor=n, ms=s)
+M_RUG2 = new_mat('Apt_RugField', (0.80, 0.74, 0.64, 1), 1.0, base=b, nor=n, ms=s)
+M_THROW = new_mat('Apt_Throw', (0.72, 0.30, 0.20, 1), 1.0, base=b, nor=n, ms=s, double=True)
+M_THROW2 = new_mat('Apt_ThrowStripe', (0.90, 0.86, 0.76, 1), 1.0, base=b, nor=n, ms=s, double=True)
+M_BOOK1 = new_mat('Apt_BookGreen', (0.16, 0.27, 0.22, 1), 0.7)
+M_BOOK2 = new_mat('Apt_BookRust', (0.55, 0.24, 0.16, 1), 0.7)
+M_BOOK3 = new_mat('Apt_BookCream', (0.86, 0.82, 0.72, 1), 0.75)
+M_PAGES = new_mat('Apt_BookPages', (0.93, 0.91, 0.85, 1), 0.9)
+M_MUG = new_mat('Apt_Mug', (0.90, 0.88, 0.84, 1), 0.3)
 M_TRIM = new_mat('Apt_TrimPaint', (0.90, 0.89, 0.86, 1), 0.45)
 M_FRAME = new_mat('Apt_WindowFrame', (0.07, 0.075, 0.08, 1), 0.5)
 M_GLASS = new_mat('Apt_Glass', (0.75, 0.82, 0.88, 0.07), 0.03, transparent=True)
@@ -353,23 +361,35 @@ apt.objects.link(r)
 # ------------------------------------------------------------------ couch (modern three-seater)
 SX, SY = -0.35, -0.55          # couch centre; it faces +Y
 SW, SD = 2.16, 0.96
-def sofa_part(name, size, loc, mat, bev, subs=1, rot=(0, 0, 0)):
+def sofa_part(name, size, loc, mat, bev, subs=1, rot=(0, 0, 0), puff=0.0):
     ob = box(name, size, loc, mat, bev, 3, rot)
+    if puff:
+        # A stuffed cushion: cut the box into a grid and swell its middle, so no face is dead flat (B1151).
+        apply_mods(ob)
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=3, use_grid_fill=True)
+        hx, hy, hz = size[0] / 2, size[1] / 2, size[2] / 2
+        for v in bm.verts:
+            fx, fy, fz = 1 - (v.co.x / hx) ** 2, 1 - (v.co.y / hy) ** 2, 1 - (v.co.z / hz) ** 2
+            v.co.z += math.copysign(puff * max(fx, 0) * max(fy, 0), v.co.z) if abs(v.co.z) > hz * 0.5 else 0
+            v.co.y += math.copysign(puff * 0.6 * max(fx, 0) * max(fz, 0), v.co.y) if abs(v.co.y) > hy * 0.5 else 0
+            v.co.x += math.copysign(puff * 0.6 * max(fy, 0) * max(fz, 0), v.co.x) if abs(v.co.x) > hx * 0.5 else 0
+        bm.to_mesh(ob.data); bm.free()
     if subs:
         md = ob.modifiers.new('subd', 'SUBSURF'); md.levels = subs; md.render_levels = subs
     smooth(ob, 70)
     cube_uv(ob, 0.55)
     return ob
 sofa_part('SofaBase', (SW - 0.3, SD - 0.05, 0.24), (SX, SY, 0.24), M_SOFA, 0.03)
-sofa_part('SofaBack', (SW, 0.22, 0.56), (SX, SY - SD / 2 + 0.11, 0.48 + 0.07), M_SOFA, 0.06)
+sofa_part('SofaBack', (SW, 0.22, 0.56), (SX, SY - SD / 2 + 0.11, 0.48 + 0.07), M_SOFA, 0.06, puff=0.022)
 for nm, x in (('SofaArmL', SX - SW / 2 + 0.1), ('SofaArmR', SX + SW / 2 - 0.1)):
-    sofa_part(nm, (0.2, SD, 0.48), (x, SY, 0.36), M_SOFA, 0.07)
+    sofa_part(nm, (0.2, SD, 0.48), (x, SY, 0.36), M_SOFA, 0.07, puff=0.016)
 seat_w = (SW - 0.4) / 2
 for i, nm in enumerate(('SeatCushL', 'SeatCushR')):
     x = SX - seat_w / 2 - 0.005 + i * (seat_w + 0.01)
-    sofa_part(nm, (seat_w, SD - 0.24, 0.15), (x, SY + 0.1, 0.435), M_SOFA, 0.05)
+    sofa_part(nm, (seat_w, SD - 0.24, 0.15), (x, SY + 0.1, 0.435), M_SOFA, 0.05, puff=0.012)
     sofa_part(nm.replace('Seat', 'Back'), (seat_w - 0.01, 0.2, 0.44), (x, SY - SD / 2 + 0.3, 0.71), M_SOFA, 0.07,
-              rot=(math.radians(-11), 0, 0))
+              rot=(math.radians(-11), 0, 0), puff=0.03)
 p1 = sofa_part('PillowA', (0.44, 0.14, 0.42), (SX + SW / 2 - 0.42, SY - 0.12, 0.66), M_PILLOW, 0.07, 2,
                rot=(math.radians(-14), math.radians(-8), math.radians(18)))
 p2 = sofa_part('PillowB', (0.40, 0.13, 0.38), (SX + SW / 2 - 0.66, SY - 0.15, 0.64), M_PILLOW2, 0.07, 2,
@@ -382,6 +402,53 @@ for i, (x, y) in enumerate(((SX - SW / 2 + 0.1, SY - SD / 2 + 0.08), (SX + SW / 
     apt.objects.link(l)
 rug = box('Rug', (2.6, 1.9, 0.012), (SX + 0.2, SY + 1.25, 0.006), M_RUG, 0.004, 1)
 cube_uv(rug, 0.9)
+# A woven rug with a dark border: the lighter field stands 4 mm proud so the two never fight for the same pixels.
+rug2 = box('RugField', (2.6 - 0.36, 1.9 - 0.36, 0.016), (SX + 0.2, SY + 1.25, 0.008), M_RUG2, 0.004, 1)
+cube_uv(rug2, 0.45)
+
+# A wool throw folded over the back of the couch at the far end from where she sits: it hangs down the back
+# (the side the wide shot sees) and a little way down the front, and follows the back's rounded top.
+def throw(name, x0, width):
+    yb, yf = SY - SD / 2, SY - SD / 2 + 0.22          # back and front faces of the couch back
+    top, r, off = 0.83 + 0.012, 0.06, 0.02
+    path = [(yb - off, 0.34), (yb - off, top - r)]
+    for k in range(1, 6):
+        a = math.pi - k * math.pi / 12                 # around the back's rounded rear edge
+        path.append((yb + r + math.cos(a) * (r + off), top - r + math.sin(a) * (r + off)))
+    path += [(yf - r, top + off)]
+    for k in range(1, 6):
+        a = math.pi / 2 - k * math.pi / 12
+        path.append((yf - r + math.cos(a) * (r + off), top - r + math.sin(a) * (r + off)))
+    path += [(yf + off, top - r), (yf + off + 0.004, 0.70)]
+    # even steps along the path, so the stripes and the weave keep their size
+    pts, n_w = [], 14
+    for (a, b) in zip(path, path[1:]):
+        d = math.hypot(b[0] - a[0], b[1] - a[1]); steps = max(1, int(d / 0.04))
+        for k in range(steps):
+            pts.append((a[0] + (b[0] - a[0]) * k / steps, a[1] + (b[1] - a[1]) * k / steps))
+    pts.append(path[-1])
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
+    rows, run = [], 0.0
+    for i, (y, z) in enumerate(pts):
+        if i: run += math.hypot(y - pts[i - 1][0], z - pts[i - 1][1])
+        row = []
+        for j in range(n_w + 1):
+            u = j / n_w
+            ripple = (0.013 * (1 + math.sin(u * 11.0 + 0.6)) + 0.005 * (1 + math.sin(u * 23.0 + i * 0.4))) * (min(1.0, (top - r - z) / 0.12) if z < top - r else 0.0)
+            row.append((bm.verts.new((x0 + u * width + 0.006 * math.sin(i * 0.5), y - ripple if y < SY - SD / 2 + 0.05 else y + ripple, z)), u * width, run))
+        rows.append(row)
+    for i in range(len(rows) - 1):
+        stripe = (i % 12) in (2, 4)
+        for j in range(n_w):
+            q = (rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j])
+            f = bm.faces.new([v[0] for v in q]); f.material_index = 1 if stripe else 0; f.smooth = True
+            for lp, v in zip(f.loops, q): lp[uvl].uv = (v[1] / 0.3, v[2] / 0.3)
+    bm.normal_update(); bm.to_mesh(me); bm.free()
+    me.materials.append(M_THROW); me.materials.append(M_THROW2)
+    ob = link(bpy.data.objects.new(name, me))
+    md = ob.modifiers.new('thick', 'SOLIDIFY'); md.thickness = 0.006; md.offset = 1
+    return ob
+throw('Throw', SX + SW / 2 - 0.2 - 0.62, 0.56)
 
 # Table lamp on the side table at the couch's left arm.
 LAMP = Vector((SX - SW / 2 - 0.38, SY + 0.05, 0.0))
@@ -446,7 +513,19 @@ def convert_ph_material(asset, m, tint):
     return nm
 
 side = ph_import('side_table_01', (LAMP.x, LAMP.y, 0), 90)
-ph_import('modern_coffee_table_01', (SX + 0.1, SY + 1.15, 0), 90)
+table = ph_import('modern_coffee_table_01', (SX + 0.1, SY + 1.15, 0), 90)
+# On the coffee table: a small stack of books and a mug, standing on the table top (measured, so nothing floats).
+bpy.context.view_layer.update()
+TZ = max((o.matrix_world @ Vector(c)).z for o in table if o.type == 'MESH' for c in o.bound_box)
+bz = TZ
+for i, (w, d, h, m, a) in enumerate(((0.27, 0.20, 0.032, M_BOOK1, 8), (0.24, 0.18, 0.026, M_BOOK2, -6), (0.21, 0.15, 0.02, M_BOOK3, 14))):
+    box(f'Book{i}', (w, d, h), (SX + 0.32, SY + 1.22, bz + h / 2), m, 0.002, 1, rot=(0, 0, math.radians(a)))
+    box(f'BookPages{i}', (w - 0.012, d - 0.004, h - 0.008), (SX + 0.32 + 0.004 * math.cos(math.radians(a)), SY + 1.22 + 0.004 * math.sin(math.radians(a)), bz + h / 2), M_PAGES, 0, 1, rot=(0, 0, math.radians(a)))
+    bz += h
+bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.04, depth=0.09, location=(SX - 0.12, SY + 1.05, TZ + 0.045))
+mug = bpy.context.active_object; mug.name = 'Mug'; mug.data.materials.append(M_MUG)
+for c in list(mug.users_collection): c.objects.unlink(mug)
+apt.objects.link(mug); smooth(mug, 50)
 ph_import('potted_plant_02', (WIN_X1 + 0.38, RY1 - 0.42, 0), 30, 1.25)
 ph_import('potted_plant_04', (cx + 0.75, RY1 - 0.08, WIN_Z0), 0)
 ph_import('hanging_picture_frame_01', (RX0 + 0.02, SY + 0.1, 1.55), 90)   # its picture faces -Y: turned into the room

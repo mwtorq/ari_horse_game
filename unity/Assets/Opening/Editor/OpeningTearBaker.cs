@@ -45,8 +45,8 @@ namespace Opening.EditorTools
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
             m.SetOverrideTag("RenderType", "Transparent");
             m.renderQueue = 3000;
-            m.SetColor("_BaseColor", new Color(0.78f, 0.62f, 0.55f, 0.24f));   // a light wet streak; the shine and a faint glint do the rest
-            m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", new Color(0.085f, 0.07f, 0.06f));
+            m.SetColor("_BaseColor", new Color(0.92f, 0.84f, 0.80f, 0.15f));   // a light wet streak; the shine and a faint glint do the rest
+            m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", new Color(0.075f, 0.066f, 0.06f));   // at 0.11 the streak read milky white in the stills (build 3712)
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             m.SetFloat("_Smoothness", 0.96f); m.SetFloat("_Metallic", 0f);
             AssetDatabase.DeleteAsset(path);

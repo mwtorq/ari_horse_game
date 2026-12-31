@@ -15,6 +15,8 @@ namespace CityLife
         public bool[] front = new bool[0];
         public float wheelRadius = 0.37f, wheelbase = 2.7f;
         public float halfWidth = 0.95f, halfLength = 2.3f;
+        /// <summary>Length of what it tows behind its back bumper (a horse trailer, B1979), so cars behind keep off it.</summary>
+        public float tail;
         [Tooltip("Head and tail lamps, on from dusk to dawn (B1054).")]
         public GameObject lamps;
         [Tooltip("Engine and road sound, heard close by (the drive loop, CC0).")]
@@ -283,7 +285,7 @@ namespace CityLife
                 if (Mathf.Min(lat, lat2) > reach) continue;
                 // An oncoming car in its own lane is not in the way.
                 if (oc != null && Vector3.Dot(oc.transform.forward, f) < -0.7f && lat > halfWidth) continue;
-                if (oc != null) ahead -= oc.halfLength;
+                if (oc != null) ahead -= oc.halfLength + (Vector3.Dot(oc.transform.forward, f) > 0.5f ? oc.tail : 0f);
                 if (ahead < best) { best = ahead; car = oc; }
             }
             // Riders: pass them slowly.
