@@ -583,6 +583,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its wheelbarrows, wash rack shelves, trailers, sale board and bunkhouse sign and door were rebuilt to look real (B1950, B1951, B1954, B1955, B1956).
   - The catalog board in the sale hall is a framed board on posts with today's lot sheets on both faces, so it no longer shows a blank black back from inside (B1994).
   - The hall's benches have their lower rails joined to the legs, and the hand rails up the stands climb with the steps on a post at every row, so nothing floats (B1995, B1996).
+  - The same slatted benches in the city's parks, forecourts and halls (33 landmarks) have the lower rail too, so no bar floats under any of them (B2010).
   - The market sells from 8 AM to 8 PM (B1997).
     - At 8 PM the horses in the sale ring, the try-out arena, the round pen, the wash rack and at the hitching rails are put away, and the ones in the stalls and paddocks stay for the night.
     - Price cards and the Buy button show only while it is open.
@@ -1138,7 +1139,7 @@ Use those only for testing a branch.
   - Jumping beside a wall, your knee and arms pull in instead of going into the wall (B1972).
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
   - The mudroom has its own door to the outside on the west end of the house, with a stoop, steps and a lantern (B1929).
-  - Its board ceiling sits a hand's width and more above the door and windows, with wall above each one, and its two beams run across the room clear of them (B2004).
+  - Its board ceiling sits a hand's width and more above the door and windows, with wall above each one, and its two beams run across the room clear of them (B2002).
   - Its ceiling is painted boards with three beams, and the doorway into it is trimmed in wood on both sides and no longer flickers (B1927, B1928).
   - The oil lamp on the table has a milk-glass chimney (B1927).
   - Furnished and lived in, with room to move easily through its doors and halls.
@@ -1162,7 +1163,7 @@ Use those only for testing a branch.
   - Those patches are thin, ragged-edged slush that fades into the dirt, never smooth white blobs.
   - Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
   - Leaves, snow and rain never fall indoors, in any building (B1949).
-  - Falling leaves drift down only beyond you, never right in front of the camera (B2002).
+  - Falling leaves drift down only beyond you, never right in front of the camera (B2009).
   - On summer evenings, and late in spring, fireflies blink low over the grass from sunset to near midnight, on dry nights and never indoors.
   - On most cold mornings late in fall, white frost lies on the grass and the ground at dawn and melts off by mid-morning.
   - About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
@@ -1604,7 +1605,7 @@ Use those only for testing a branch.
   - The button for the spot you stand at (Farm stand, Shop, Talk, Start show, Repair, the garden's, the trailer's, the pets' and every other like them) no longer sits large at the left edge: it stands on top of that same column at the bottom right, smaller than it was and still a little bigger than the riding buttons, and several of them stack in their old order (B1967).
   - Stay the night, Camp here, Sleep and the elevator buttons sit right above whatever that column shows, with no empty rows under them (B1967).
   - While the bag is open nothing else shows or takes a tap: no button, coin, gem or clock, and the three-dot list can't open over it (B1973).
-  - While the three-dot list is open the championship line under the coins hides, so it never lands on the coins, gems or clock.
+  - While the three-dot list is open the championship line under the coins hides, so it never lands on the coins, gems or clock (B2005).
 
 - Pets walk around shop furniture and around a horse's legs, never through them (B1909, B1911).
 
@@ -1721,7 +1722,7 @@ Use those only for testing a branch.
   - Some moments follow the season: breaking the ice on a trough in winter, a new foal in spring, leaves crunching on the park loop in fall.
   - The more shifts you work at a job, the higher your rank: Trusted after 5 shifts, Senior after 15 and Head after 30 (Head groom, Head vet nurse, Riding instructor, Sergeant and so on), shown on the Jobs page and noticed by your coworkers.
   - The first time you reach the city a note points you to the Jobs page, and the World map marks every workplace with a small gold coin, brighter for the jobs you hold.
-  - Those marks show only inside the map picture, never on the gray bar below it.
+  - Those marks show only inside the map picture, never on the gray bar below it (B2006).
   - Horses work there too: a Shetland pony waits at the Horse and Rider Plaza's hitch rail for pony rides, a patient stands tied outside Vera's Vet Clinic, a big Percheron police horse waits at the Police Station's rail, a Morgan waits for the next delivery at Ida's Horse Feed, and a Thoroughbred and a Hanoverian stand tied ready for lessons at the Equestrian Center.
   - A workplace that is closed offers no job: its button gives way to "Jobs open at 8 AM" (that place's own opening time), and the Jobs page shows the same hour in place of Take job.
   - Hold up to three jobs and quit any time, and work as many shifts a day as fit in their hours.

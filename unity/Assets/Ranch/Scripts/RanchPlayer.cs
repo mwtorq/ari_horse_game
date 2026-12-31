@@ -951,7 +951,7 @@ namespace Ranch
             // the side you face (user, Dec 28, 2026: "Person floating on dressage fence", "Able to float on flowerpot"; B1880, B1897).
             // A ledge along a wall, like the lip at the foot of the ranch house: one side drops away and the other is the wall,
             // so the floor indoors made it look like a wide platform (user, Dec 31, 2026: "able to jump up on the edge of the
-            // wall"; B2003). You step down off it, away from the wall.
+            // wall"; B2008). You step down off it, away from the wall.
             bool ledge = Ledge(under.point, top, out Vector3 offWall);
             if (ledge || Narrow(under.point, 0.35f, 0.2f, null))
             {
