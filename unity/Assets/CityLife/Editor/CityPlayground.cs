@@ -292,7 +292,10 @@ namespace CityLife.EditorTools
             // Bare packed earth where feet have scuffed the chips away under the swings (B1984): a low mound that dips
             // below the chips at its rim, so its outline is the uneven line where the two surfaces meet.
             kit.Grid(SwingAt + new Vector3(0f, 0.02f, 0f), 3.6f, 2.8f, 24, 20, (x, z) =>
-                0.075f * Mathf.Exp(-(x * x / 1.7f + z * z / 0.8f)) - 0.035f + 0.012f * Mathf.PerlinNoise(x * 2.4f + 11f, z * 2.4f + 5f), 0.9f);
+                0.075f * Mathf.Exp(-(x * x / 1.5f + z * z / 1.2f)) - 0.035f + 0.012f * Mathf.PerlinNoise(x * 2.4f + 11f, z * 2.4f + 5f), 0.9f);
+            // And where children land at the foot of the slide.
+            kit.Grid(SlideAt + new Vector3(0f, 0.02f, 3.1f), 2.2f, 2.2f, 16, 16, (x, z) =>
+                0.07f * Mathf.Exp(-(x * x + z * z) / 0.45f) - 0.035f + 0.012f * Mathf.PerlinNoise(x * 2.4f + 3f, z * 2.4f + 9f), 0.9f);
             kit.Add(root, "PackedEarth", earth);
             foreach (var (a, b) in new[] { (new Vector3(-5.6f, 0.08f, 4.75f), new Vector3(5.6f, 0.08f, 4.75f)), (new Vector3(-5.6f, 0.08f, -4.75f), new Vector3(5.6f, 0.08f, -4.75f)),
                                            (new Vector3(5.55f, 0.08f, -4.8f), new Vector3(5.55f, 0.08f, 4.8f)), (new Vector3(-5.55f, 0.08f, -4.8f), new Vector3(-5.55f, 0.08f, 4.8f)) })
