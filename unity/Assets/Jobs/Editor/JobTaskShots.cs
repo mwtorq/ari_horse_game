@@ -188,6 +188,7 @@ namespace Jobs.EditorTools
                 Debug.Log($"[Jobs] task stills: {taken} of {shots.Length}, figure at {at}");
                 // Does anything solid stand where the led horse's body (facing -side) or your body would be? The ground and the
                 // curb are below both shapes; the figure itself and anything already made for the stills are left out.
+                MeshRenderer[] stuff = null;
                 bool Blocked(Vector3 horseAt, Vector3 youAt)
                 {
                     bool Solid(Collider c) => c != null && !c.isTrigger && !c.transform.IsChildOf(fig) && (player == null || !c.transform.IsChildOf(player.transform));
@@ -195,6 +196,20 @@ namespace Jobs.EditorTools
                         if (Solid(c)) return true;
                     foreach (var c in Physics.OverlapCapsule(youAt + Vector3.up * 0.42f, youAt + Vector3.up * 1.5f, 0.27f, ~0, QueryTriggerInteraction.Ignore))
                         if (Solid(c)) return true;
+                    // Things with no collider count too (build 3737: the horse stood over a crate that has none): any model
+                    // that rises from the sidewalk inside either body's box. Paving and whole buildings are too wide to be props.
+                    var hb = new Bounds(horseAt + Vector3.up * 0.95f, Vector3.zero);
+                    hb.Encapsulate(horseAt + side * 1.3f + j.at.Out * 0.45f + Vector3.up * 0.3f);
+                    hb.Encapsulate(horseAt - side * 1.3f - j.at.Out * 0.45f + Vector3.up * 1.7f);
+                    var yb = new Bounds(youAt + Vector3.up * 0.95f, new Vector3(0.6f, 1.3f, 0.6f));
+                    stuff ??= UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+                    foreach (var r in stuff)
+                    {
+                        if (r == null || !r.enabled || r.transform.IsChildOf(fig)) continue;
+                        var b = r.bounds;
+                        if (b.size.x > 8f || b.size.z > 8f || b.max.y < horseAt.y + 0.25f) continue;
+                        if (b.Intersects(hb) || b.Intersects(yb)) return true;
+                    }
                     return false;
                 }
                 void Stand(Vector3 where, Vector3 facing)

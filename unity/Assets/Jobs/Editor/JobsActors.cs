@@ -651,21 +651,18 @@ namespace Jobs.EditorTools
                     if (go == null) { Debug.LogWarning("[Jobs] tools still: no model for " + lay[i].name); continue; }
                     made.Add(go);
                     bool fork = i == 0, small = i > 0 && i < 5;
-                    Vector3 at = fork ? j.at.At(2.25f, 3.5f) : small ? j.at.At(1.95f, 3.5f + (i - 1) * 0.4f) : j.at.At(1.25f, 3.3f + (i - 5) * 0.6f);
+                    Vector3 at = fork ? j.at.At(2.08f, 3.5f) : small ? j.at.At(1.75f, 3.5f + (i - 1) * 0.4f)      /* the fork lay on the curb's edge at 2.25 (build 3737) */ : j.at.At(1.25f, 3.3f + (i - 5) * 0.6f);
                     at.y = JobHorses.Ground(at) + lay[i].up;
                     float yaw = j.at.face + (fork ? 90f : lay[i].lying ? 200f : 160f);
                     if (lay[i].name == "bandage")
                     {
-                        // On the front edge of the hay flake with its loose end hanging over: on the pavement the end hung
-                        // below the roll and so under the ground, and the roll read as a teal blob (build 3729).
-                        Vector3 hay = j.at.At(1.25f, 3.3f + 0.6f);
-                        var turn = Quaternion.Euler(0f, j.at.face + 160f, 0f);
-                        at = hay + turn * new Vector3(0.1f, 0f, 0.15f);
-                        at.y = JobHorses.Ground(hay) + 0.17f + 0.029f;
-                        yaw = j.at.face + 160f;
-                        small = false;
+                        // Stood on its end with the loose end curling away over the pavement. Lying down, the end hung under
+                        // the ground (build 3729); set on the hay it could not be seen at all (build 3737).
+                        at.y = JobHorses.Ground(at) + 0.0375f;
+                        go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 90f));
                     }
-                    go.transform.SetPositionAndRotation(at, Quaternion.Euler(lay[i].lying ? 90f : 0f, yaw, 0f));
+                    else
+                        go.transform.SetPositionAndRotation(at, Quaternion.Euler(lay[i].lying ? 90f : 0f, yaw, 0f));
                     mid += at;
                     if (small) { smallMid += at; smalls++; }
                 }

@@ -740,8 +740,9 @@ namespace Jobs
                     break;
                 case "pour":
                     bend = 26f;
-                    l = at_ - R * 0.17f - U * (Mathf.Clamp01(t * 0.8f) * 0.1f);
-                    r = at_ + R * 0.17f + U * (Mathf.Clamp01(t * 0.8f) * 0.12f);
+                    // Reached out over what you fill: at 0.45 m the tipped pail's mouth stayed short of the trough (build 3737).
+                    l = at_ + F * 0.2f - R * 0.17f - U * (Mathf.Clamp01(t * 0.8f) * 0.1f);
+                    r = at_ + F * 0.2f + R * 0.17f + U * (Mathf.Clamp01(t * 0.8f) * 0.12f);
                     break;
                 case "scoop":
                 {
