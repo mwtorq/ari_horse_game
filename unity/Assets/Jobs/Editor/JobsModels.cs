@@ -32,6 +32,7 @@ namespace Jobs.EditorTools
             ("steel", "steel", Color.white, 0.45f, 0.8f),
             ("iron", "steel", new Color(0.3f, 0.3f, 0.32f), 0.35f, 0.7f),          // the anvil's dark body (its face is steel)
             ("stump", "wood_dark", Color.white, 0.1f, 0f),
+            ("crate", "wood_crate", Color.white, 0.12f, 0f),
             ("endgrain", "wood_handle", new Color(0.8f, 0.72f, 0.6f), 0.1f, 0f),
         };
 

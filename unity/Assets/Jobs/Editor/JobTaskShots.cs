@@ -112,9 +112,21 @@ namespace Jobs.EditorTools
                                 // Long across your front, its near wall under your hands and its end clear of your legs from the
                                 // camera's side (build 3713: turned the other way it ran back under you and the pail went through its rim).
                                 // The trough is 2.0 x 0.62 m with its rim 0.62 m up; the tipped pail spans 0.45-0.8 m ahead at 0.63-0.86 m.
-                                Vector3 tr = at + j.at.Out * 0.84f - side * 0.55f;
+                                Vector3 tr = at + j.at.Out * 0.74f - side * 0.55f;      // 0.84 left the tipped pail just short of the water (build 3729)
                                 tr.y = JobHorses.Ground(tr);
                                 kit.Add(JobsBuild.Town("WaterTrough", tr, outYaw, null));
+                            }
+                            else if (sh.name == "counter" && JobsModels.Has("HayBale") && JobsModels.Has("Crate"))
+                            {
+                                // Something under the hands (build 3729: they hovered over bare pavement): a crate of goods on two
+                                // stacked bales, its rim just under the hands' 1.0 m.
+                                var bench = new GameObject("JobTaskStillBench");
+                                bench.transform.SetPositionAndRotation(at + j.at.Out * 0.62f, Quaternion.Euler(0f, outYaw + 90f, 0f));
+                                bench.transform.position = new Vector3(bench.transform.position.x, JobHorses.Ground(bench.transform.position), bench.transform.position.z);
+                                kit.Add(bench);
+                                JobsModels.Place("HayBale", bench.transform, new Vector3(0f, 0.18f, 0f), Quaternion.identity);
+                                JobsModels.Place("HayBale", bench.transform, new Vector3(0.02f, 0.54f, 0f), Quaternion.Euler(0f, 4f, 0f));
+                                JobsModels.Place("Crate", bench.transform, new Vector3(0f, 0.72f + 0.13f, 0f), Quaternion.Euler(0f, 90f, 0f));
                             }
                             else if (sh.name.StartsWith("fork") && JobsModels.Has("HayBale"))
                             {
@@ -146,8 +158,8 @@ namespace Jobs.EditorTools
                         made.AddRange(bits);
                         bool lowKit = sh.name.StartsWith("fork") || sh.name == "pour-bucket";
                         Vector3 mid = at + Vector3.up * (lowKit ? 0.82f : 0.95f) + j.at.Out * (lowKit ? 0.45f : 0.25f);      // the hay and trough sit low and ahead
-                        cam.fieldOfView = withHorse ? 52f : 46f;
-                        cam.transform.position = withHorse ? at + side * 2.8f - j.at.Out * 0.15f + Vector3.up * 1.4f
+                        cam.fieldOfView = withHorse ? 60f : 46f;
+                        cam.transform.position = withHorse ? at + side * 2.3f - j.at.Out * 0.15f + Vector3.up * 1.4f      // 2.8 m put something dark on the sidewalk in the foreground (build 3729)
                                                            : at + side * 2.3f + j.at.Out * 0.85f + Vector3.up * 1.35f;
                         cam.transform.LookAt(mid);
                         render(cam, Path.Combine(dir, $"jobs-task-{sh.name}.png"));
