@@ -182,6 +182,10 @@ namespace Rider
                 Vector3 local = w - center;
                 float edge = Mathf.Clamp01(Mathf.Min(Box.x * 0.5f - Mathf.Abs(local.x), Box.z * 0.5f - Mathf.Abs(local.z), Box.y * 0.5f - Mathf.Abs(local.y)) / 2f);
                 edge *= Mathf.Clamp01(((w - eye.position).magnitude - 1.2f) / 1.5f);   // none right at the lens, where one flake would fill the screen
+                // A leaf is drawn as a soft colored spot, which reads as a leaf only from afar: near the lens, beside the
+                // player's head, it showed as a glowing yellow disk (user, Dec 31, 2026: "it is a leaf"). Leaves fall only
+                // beyond the player, more than 4.5 m from the camera.
+                if (leaf) edge *= Mathf.Clamp01(((w - eye.position).magnitude - 4.5f) / 2f);
                 c.a = (byte)(c.a * edge);
                 Vector3 r = right * half, u = up * (leaf ? half * 0.7f : half);
                 if (wet && !leaf)
