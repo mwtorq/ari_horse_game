@@ -66,9 +66,9 @@ namespace Opening
                 case Mood.Curious: want[Brows] = 28f; want[Smile] = 10f; want[Closed] = 5f; break;
                 case Mood.Worried: want[Brows] = 50f; want[Sad] = 22f; break;
                 case Mood.Shock: want[Surprise] = 42f; want[Brows] = 40f; break;      // lips only just parted: an open mouth shows the flat inner lip
-                case Mood.Sad: want[Sad] = 60f; want[Brows] = 42f; want[Closed] = 14f; break;
+                case Mood.Sad: want[Sad] = 40f; want[Brows] = 46f; want[Closed] = 18f; break;      // a gentler mouth: at 60 the corners pulled down hard and showed the inner lip (B1985)
                 // Crying: inner brows up and pinched (Cry + Sad + Brows), lids well down, corners of the mouth down.
-                case Mood.Cry: want[Cry] = 42f; want[Sad] = 22f; want[Brows] = 42f; want[Closed] = 34f; break;      // the brows and lids carry it; a deep frown read as a mask
+                case Mood.Cry: want[Cry] = 30f; want[Sad] = 18f; want[Brows] = 50f; want[Closed] = 42f; break;      // the brows and lids carry it; a deep frown read as a mask
                 // Moved: still tearful, a small smile coming through.
                 case Mood.Moved: want[Sad] = 24f; want[Cry] = 14f; want[Smile] = 34f; want[Brows] = 34f; want[Closed] = 16f; break;
                 case Mood.Amazed: want[Surprise] = 44f; want[Smile] = 52f; want[Brows] = 30f; break;
