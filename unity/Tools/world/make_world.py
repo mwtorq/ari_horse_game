@@ -1368,17 +1368,23 @@ for (_wx, _wz), _wr0, _wr1, _ww, _wsd in ((P["mission"], 10.0, 24.0, 3.0, 1014),
     if _wsd:                                                                      # yard, and a trodden ring round each
         _wm = _wm * (0.35 + 0.65 * smoothstep(-0.25, 0.3, fbm(11, 3, seed=_wsd)))                  # windpump's stock tank
     W[L["path"]] += _wm * _ww
+    for k_ in ("grass", "meadow", "field", "forest"):                             # (the turf itself is worn away there, or
+        W[L[k_]] *= 1 - 0.9 * np.clip(_wm, 0, 1)                                  # the meadow outweighs the bare ground)
 _lca = math.radians(math.degrees(math.atan2(ROADS[WR0 + 3]["pts"][-2][0] - P["linecamp"][0], ROADS[WR0 + 3]["pts"][-2][1] - P["linecamp"][1])))
 _lcx = P["linecamp"][0] + 13 * math.cos(_lca) - 11 * math.sin(_lca)               # the Line Camp's corral (B1018): trodden to bare
 _lcz = P["linecamp"][1] - 13 * math.sin(_lca) - 11 * math.cos(_lca)               # dirt by the horses kept in it
-W[L["path"]] += (1 - smoothstep(6.5, 10.5, np.hypot(X - _lcx, Z - _lcz))) * 3.0
+_lcm = 1 - smoothstep(6.5, 10.5, np.hypot(X - _lcx, Z - _lcz))
+W[L["path"]] += _lcm * 3.0
 def _lcl(lx_, lz_):                                                            # a point in the Line Camp's own frame
     return (P["linecamp"][0] + lx_ * math.cos(_lca) + lz_ * math.sin(_lca), P["linecamp"][1] - lx_ * math.sin(_lca) + lz_ * math.cos(_lca))
 for (ax_, az_), (bx_, bz_) in ((_lcl(-6, 11), _lcl(-2, 13)), (_lcl(-6, 11), _lcl(8, -3.5)), (_lcl(-6, 11), _lcl(-24, 16)),
                                (_lcl(-6, 11), _lcl(-15, -4)), (_lcl(-6, 11), _lcl(4, 9))):    # footpaths worn from the cabin door
     _px, _pz = bx_ - ax_, bz_ - az_                                               # to the fire, the corral gate, the outhouse,
     _pt = np.clip(((X - ax_) * _px + (Z - az_) * _pz) / (_px * _px + _pz * _pz), 0, 1)   # the woodpile and the hitch rail
+    _lcm = np.maximum(_lcm, 1 - smoothstep(0.5, 1.4, np.hypot(X - ax_ - _pt * _px, Z - az_ - _pt * _pz)))
     W[L["path"]] += (1 - smoothstep(0.5, 1.4, np.hypot(X - ax_ - _pt * _px, Z - az_ - _pt * _pz))) * 3.0
+for k_ in ("grass", "meadow", "field", "forest"):
+    W[L[k_]] *= 1 - 0.9 * _lcm
 _bf2 = (1 - smoothstep(45, 85, _bluff_d)) * smoothstep(0.05, 0.45, fbm(38, 3, seed=2116)) * smoothstep(0.1, 0.5, bluff)
 for k_ in ("grass", "meadow", "field", "forest"):                             # Red Bluffs (B1016): patches of dry red earth
     W[L[k_]] *= 1 - 0.7 * _bf2                                                    # fading out into the grass beyond the scree
@@ -3443,6 +3449,21 @@ for x_ in np.arange(BLUFF_LINE[0][0] + 28.5, BLUFF_LINE[-1][0] - 20, 17.0):     
                 continue
             put("BluffLedge", xx_, zl_ + sd_ * dd_, r=-yaw_ + float(_rbf.uniform(-6, 6)), s=[sc_, sy_, sc_], col=2, y=y_)
             _bln += 1
+_rbg = np.random.default_rng(2216)                                                # a low squat row at the foot of each bank,
+for x_ in np.arange(BLUFF_LINE[0][0] + 33.0, BLUFF_LINE[-1][0] - 20, 26.0):      # over the smeared pale slope under the band
+    for sd_ in (1, -1):
+        xx_ = float(x_ + _rbg.uniform(-4, 4))
+        zl_ = float(np.interp(xx_, _bxs, _bzs))
+        if bluff[int((zl_ + HALF) / D), int((xx_ + HALF) / D)] < 0.5:
+            continue
+        yaw_ = math.degrees(math.atan2(np.interp(xx_ + 5, _bxs, _bzs) - np.interp(xx_ - 5, _bxs, _bzs), 10.0))
+        sc_, dd_ = 1.3 * float(_rbg.uniform(0.85, 1.15)), 31.5 + float(_rbg.uniform(-1.5, 1.5))
+        y_ = ground(xx_, zl_ + sd_ * (dd_ + 3.4 * sc_)) - 0.6
+        sy_ = min(0.55 * sc_, (ground(xx_, zl_) - 2.0 - y_) / 9.0)
+        if sy_ < 0.22:
+            continue
+        put("BluffLedge", xx_, zl_ + sd_ * dd_, r=-yaw_ + float(_rbg.uniform(-6, 6)), s=[sc_, sy_, sc_], col=2, y=y_)
+        _bln += 1
 print("bluff ledges", _bln)
 _bt = ROADS[WR0 + 4]["pts"][-1]
 put("Cairn", _bt[0] - 6, _bt[1] - 6, s=1.3, col=1)
