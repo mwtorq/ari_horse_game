@@ -325,8 +325,8 @@ namespace World.EditorTools
             { "t_vinegrape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
-            { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.56f, 0.43f, 0.34f), 0.04f) },   // the Bison Ranch herd (B1117)
-            { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.46f, 0.33f, 0.23f), 0.02f) },  // its shaggy front fur
+            { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.40f, 0.36f, 0.33f), 0.04f) },   // the Bison Ranch herd (B1117)
+            { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.25f, 0.21f, 0.18f), 0.02f) },  // its shaggy front fur
             // the exhibit on how this game was made, in the Observation Tower (B1717, Tools/world/build_exhibit.py)
             { "x_wall", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.20f, 0.33f, 0.36f), 0.05f) },
             { "x_clay", new Spec(null, null, C(0.74f, 0.72f, 0.69f), 0.12f) },
@@ -352,8 +352,8 @@ namespace World.EditorTools
             { "b_macaw_red", new Spec(null, null, C(0.74f, 0.08f, 0.07f), 0.12f) },
             { "b_macaw_blue", new Spec(null, null, C(0.07f, 0.25f, 0.62f), 0.14f) },
             { "b_macaw_gold", new Spec(null, null, C(0.95f, 0.66f, 0.10f), 0.12f) },
-            { "b_horn", new Spec(null, null, C(0.04f, 0.035f, 0.03f), 0.35f) },
-            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.52f, 0.38f, 0.26f), 0.05f) },   // hair cards hanging off its front
+            { "b_horn", new Spec(null, null, C(0.085f, 0.078f, 0.07f), 0.35f) },
+            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.27f, 0.22f, 0.18f), 0.05f) },   // hair cards hanging off its front
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },

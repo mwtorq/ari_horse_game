@@ -292,7 +292,7 @@ cx, ty, tz = float(crown[:, 0].mean()), float(crown[:, 1].mean()), float(hz)
 half = float(np.abs(HEADPTS[:, 0] - cx).max()) * 0.8
 for sx in (-1, 1):
     b0 = (cx + sx * (half - 0.03), ty, tz - 0.06)
-    cone(b0, (b0[0] + sx * 0.2, ty + 0.02, tz + 0.13), 0.055, bend=(sx * 0.05, 0, -0.06))
+    cone(b0, (b0[0] + sx * 0.23, ty + 0.02, tz + 0.19), 0.062, bend=(sx * 0.07, 0, -0.07))   # B1984: long enough to show against the dark head
 # A short tail with a tuft.
 rump = max((vv.co for vv in bm.verts if -vv.co.y < -0.55 and vv.co.z > 0.9), key=lambda p: p.y)
 cone((HEAD0[0], rump.y - 0.03, rump.z - 0.04), (HEAD0[0], rump.y + 0.04, rump.z - 0.42), 0.03)
