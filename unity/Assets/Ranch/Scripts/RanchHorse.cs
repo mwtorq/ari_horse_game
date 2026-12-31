@@ -1030,14 +1030,18 @@ namespace Ranch
             Vector3 fwd = transform.forward;
             float step = Speed * dt;
             Vector3 chest = transform.position + Vector3.up * 1.0f + fwd * (chestAhead - bodyRadius);
-            if (Speed > 0.05f && Physics.SphereCast(chest, bodyRadius * 0.8f, fwd, out RaycastHit hit, step + 0.35f, layerMask,
+            RaycastHit hit = default;
+            bool cast = Speed > 0.05f && Physics.SphereCast(chest, bodyRadius * 0.8f, fwd, out hit, step + 0.35f, layerMask,
                     QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(transform) && !(hit.collider is TerrainCollider) &&
-                !(Jumping && (hit.collider.GetComponentInParent<RanchJump>() != null || wildCols.Contains(hit.collider))))
+                !(Jumping && (hit.collider.GetComponentInParent<RanchJump>() != null || wildCols.Contains(hit.collider)));
+            // A loose horse also stops for a solid already touching its chest, which the cast misses (B2015; user:
+            // "Apply to everyone?"); ridden, the rider's own controls and the cast above keep their feel.
+            if (cast || (Speed > 0.05f && !Ridden && !Jumping && People.BodyAhead.Touching(chest, fwd, bodyRadius * 0.8f, transform, 0.2f, layerMask)))
             {
-                Bumped = hit.collider;
+                Bumped = cast ? hit.collider : null;
                 BumpedAt = Time.time;
                 Speed = Mathf.MoveTowards(Speed, 0f, 14f * dt);
-                step = Mathf.Min(step, Mathf.Max(0f, hit.distance - 0.3f));
+                step = cast ? Mathf.Min(step, Mathf.Max(0f, hit.distance - 0.3f)) : 0f;
                 if (Ridden && Speed < 0.4f) Gait = 0;
                 if (!Ridden)
                 {

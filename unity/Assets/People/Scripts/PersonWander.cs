@@ -723,19 +723,8 @@ namespace People
                 if (Mine(c) || c is TerrainCollider) continue;
                 return true;
             }
-            // User, Dec 31, 2026: "Danny walking into back wall" (the barn's back wall by the pump and tank). A sphere
-            // cast misses anything the sphere already touches where it starts, so a person who had come within a
-            // body's width of a wall saw it as open and kept walking into it. Now a solid just ahead of the body
-            // blocks the way too.
-            Vector3 ahead = from + Vector3.up * 0.9f + dir * Mathf.Min(dist, 0.3f);
-            int m = Physics.OverlapSphereNonAlloc(ahead, 0.28f, Near, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < m; i++)
-            {
-                var c = Near[i];
-                if (Mine(c) || c is TerrainCollider) continue;
-                Vector3 to = c.ClosestPoint(ahead) - from; to.y = 0f;
-                if (Vector3.Dot(to, dir) > 0f) return true;
-            }
+            // A solid already touching the front of the body (Danny at the barn's back wall, B2015): see BodyAhead.
+            if (People.BodyAhead.Touching(from + Vector3.up * 0.9f, dir, 0.28f, transform, Mathf.Min(dist, 0.3f))) return true;
             return false;
         }
 
