@@ -1578,7 +1578,8 @@ namespace World.EditorTools
                     // B1464: skinning doesn't run in the batch-mode editor, so people near the camera stood in the bind
                     // pose (arms out) in these stills; pose them as they stand in the game (JobsBuild.BakePeople)
                     var posed = new List<GameObject>();
-                    if (v.name.StartsWith("world-lm-inside") || v.name.StartsWith("world-city"))
+                    // Every world still, not only halls and the city (Dec 31, 2026: the people outside Faye's General Store in
+                    // Willowmere stood with their arms out in world-seabed-willowmere-faye; the game itself animates them).
                         foreach (var anim in UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsSortMode.None))
                             if (anim != null && anim.isHuman && anim.gameObject.activeInHierarchy &&
                                 (anim.transform.position - p).sqrMagnitude < 45f * 45f)
