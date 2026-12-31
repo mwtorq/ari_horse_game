@@ -192,6 +192,7 @@ namespace CityLife.EditorTools
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
             int props = StreetProps(cl, life.transform);
+            Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
 
             // ---------------------------------------------------------------- pools
@@ -799,9 +800,10 @@ namespace CityLife.EditorTools
             var mat = new Material(lit) { name = "Street_Props" };
             mat.SetTexture("_BaseMap", col);
             mat.SetFloat("_Smoothness", 0.3f);
+            streetMat = mat;
             // name, collider radius, height, turned to face the street
             var kinds = new (string name, float r, float h, bool turn)[] { ("Prop_Hydrant", 0.17f, 0.7f, true), ("Prop_Bin", 0.32f, 0.94f, false), ("Prop_Mailbox", 0.3f, 1.35f, false), ("Prop_News", 0.26f, 1.28f, false) };
-            var parts = model.GetComponentsInChildren<MeshFilter>(true);
+            streetParts = model.GetComponentsInChildren<MeshFilter>(true);
             var holder = new GameObject("Street furniture").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
@@ -822,20 +824,74 @@ namespace CityLife.EditorTools
                     if (!Clear(c + Vector3.up * 1.1f, new Vector3(0.9f, 1.0f, 0.9f), rot)) continue;
                     if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 64f)) continue;
                     if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f)) continue;
-                    var part = parts.FirstOrDefault(f => f.name == k.name);
-                    if (part == null) continue;
-                    var at = new GameObject(k.name.Replace("Prop_", "Street") + "_" + made).transform;
-                    at.SetParent(holder, false);
-                    at.SetPositionAndRotation(c, rot);
-                    var go = UnityEngine.Object.Instantiate(part.gameObject, at);
-                    go.name = "Model";
-                    go.transform.localPosition = Vector3.zero;
-                    go.GetComponent<MeshRenderer>().sharedMaterial = mat;
-                    var body = at.gameObject.AddComponent<CapsuleCollider>();
-                    body.radius = k.r; body.height = Mathf.Max(k.h, 2f * k.r); body.center = new Vector3(0f, body.height * 0.5f, 0f);
-                    made++;
+                    if (PlaceProp(k.name, k.r, k.h, c, rot, holder, k.name.Replace("Prop_", "Street") + "_" + made) != null) made++;
                 }
             return made;
+        }
+
+        static MeshFilter[] streetParts;
+        static Material streetMat;
+
+        /// <summary>One piece of street furniture from Street_Props.fbx, standing at c, solid.</summary>
+        static Transform PlaceProp(string kind, float radius, float height, Vector3 c, Quaternion rot, Transform holder, string name)
+        {
+            var part = streetParts != null ? streetParts.FirstOrDefault(f => f != null && f.name == kind) : null;
+            if (part == null || streetMat == null) return null;
+            var at = new GameObject(name).transform;
+            at.SetParent(holder, false);
+            at.SetPositionAndRotation(c, rot);
+            var go = UnityEngine.Object.Instantiate(part.gameObject, at);
+            go.name = "Model";
+            go.transform.localPosition = Vector3.zero;
+            go.GetComponent<MeshRenderer>().sharedMaterial = streetMat;
+            var body = at.gameObject.AddComponent<CapsuleCollider>();
+            body.radius = radius; body.height = Mathf.Max(height, 2f * radius); body.center = new Vector3(0f, body.height * 0.5f, 0f);
+            return at;
+        }
+
+        /// <summary>Painted crosswalks (B1986): white bars across every street where it meets a crossing, under the line the
+        /// walkers cross on and ahead of where cars stop. One mesh for the whole city, 3 cm over the asphalt, a little worn
+        /// (off-white, bars of slightly different lengths).</summary>
+        static int Crosswalks(CityLife cl, Transform root)
+        {
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null || cl.segA.Length == 0) return 0;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
+            var rnd = new System.Random(1987);
+            int count = 0;
+            for (int s = 0; s < cl.segA.Length; s++)
+                for (int end = 0; end < 2; end++)
+                {
+                    Vector3 pa = cl.NodePos(end == 0 ? cl.segA[s] : cl.segB[s]), pb = cl.NodePos(end == 0 ? cl.segB[s] : cl.segA[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x);
+                    for (int k = -7; k <= 7; k++)
+                    {
+                        float wear = (float)rnd.NextDouble() * 0.12f;
+                        Vector3 c = pa + d * 8.1f + r * (k * 0.9f) + Vector3.up * 0.03f;
+                        Vector3 hl = d * (1.5f - wear), hw = r * 0.225f;
+                        int at = v.Count;
+                        v.Add(c - hl - hw); v.Add(c - hl + hw); v.Add(c + hl + hw); v.Add(c + hl - hw);
+                        for (int q = 0; q < 4; q++) n.Add(Vector3.up);
+                        // Both windings, so the bars show whichever way the corners run.
+                        t.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3, at, at + 2, at + 1, at, at + 3, at + 2 });
+                    }
+                    count++;
+                }
+            var mesh = new Mesh { name = "City_Crosswalks", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject("Crosswalks");
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mat = new Material(lit) { name = "City_Crosswalk_Paint" };
+            mat.SetColor("_BaseColor", new Color(0.66f, 0.66f, 0.63f));
+            mat.SetFloat("_Smoothness", 0.12f);
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.layer = 2;
+            return count;
         }
 
         static GameObject ShelterModel(Transform parent)
@@ -1235,6 +1291,13 @@ namespace CityLife.EditorTools
             int placed = 0, kid = 0, grown = 0;
             Vector3 pc = new Vector3(PlaySpots[0].x, 0f, PlaySpots[0].y);
             CityPlay play = Ground(ref pc) ? CityPlayground.Build(root, pc) : null;
+            // A trash can beside the playground, off the pad's east edge (B1986), where nothing else stands.
+            if (play != null)
+            {
+                Vector3 can = pc + new Vector3(6.6f, 0f, 2.2f);
+                if (Ground(ref can) && Clear(can + Vector3.up * 1.1f, new Vector3(0.6f, 0.9f, 0.6f), Quaternion.identity))
+                    PlaceProp("Prop_Bin", 0.32f, 0.94f, can, Quaternion.identity, play.transform, "PlaygroundBin");
+            }
             var swingKids = new List<Animator>(); var seesawKids = new List<Animator>();
             for (int si = 0; si < PlaySpots.Length; si++)
             {

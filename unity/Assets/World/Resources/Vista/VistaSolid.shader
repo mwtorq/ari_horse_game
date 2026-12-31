@@ -77,6 +77,9 @@ Shader "World/Vista Solid"
             {
                 half3 n = normalize(i.normalWS);
                 half3 c = i.color;
+                // a lawn or a park seen from far off is a dull olive too, never lime (B1984)
+                half lawn = saturate((c.g - max(c.r, c.b)) * 6.0h);
+                c = lerp(c, dot(c, half3(0.3h, 0.59h, 0.11h)) * half3(1.04h, 1.0h, 0.84h), 0.4h * lawn);
                 if (n.y > 0.7h)
                 {
                     // roofs, streets and paved blocks are never one flat color (B1984): weather in patches, large and small
