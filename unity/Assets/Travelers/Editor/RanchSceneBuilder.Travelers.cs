@@ -262,6 +262,10 @@ namespace Ranch.EditorTools
                     // A brass buckle on each strap, just under the flap's edge.
                     Part(PrimitiveType.Cube, "Buckle", bags.transform, at - up * 0.035f + right * (0.068f * side) + f * along, lean, new Vector3(0.008f, 0.026f, 0.032f), packBrass);
                 }
+                // Hangers: the bag hangs from the yoke under the bedroll, so two short straps run from the flap up
+                // the flank to the roll's end; without them the bag read as stuck on the horse's side (B1984, build 3713).
+                foreach (float along in new[] { -0.1f, 0.1f })
+                    Part(PrimitiveType.Cube, "Strap", bags.transform, at + up * 0.185f + right * (-0.012f * side) + f * along, lean, new Vector3(0.008f, 0.12f, 0.026f), packStrap);
                 // The gusset: a darker band around the pouch's edge, so the bag reads as stitched leather, not one block.
                 var gusset = Part(PrimitiveType.Capsule, "Strap", bags.transform, at - right * (0.012f * side), lean, new Vector3(0.085f, 0.155f, 0.285f), packStrap);
                 Travelers.SoftShapes.Soften(gusset, 0.42f);
