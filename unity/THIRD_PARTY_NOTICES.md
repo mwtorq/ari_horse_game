@@ -197,6 +197,8 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | Recording | Recordist | Used as |
 |---|---|---|
 | [FX - Smartphone Ringtone (xylophone)](https://freesound.org/s/517368/) | TILIADESIGN | `Opening/Phone/ring` |
+| [FurElise.wav](https://freesound.org/s/687226/) (Beethoven, Für Elise, played on piano) | makethemusica | `Piano/piano_fur_elise` (whole piece, loudness-normalized, mono) |
+| [Debussy Arabesque no 1 clip 2](https://freesound.org/s/328202/) (played on a digital piano) | errinerung | `Piano/piano_arabesque` (whole clip, loudness-normalized, mono) |
 | [Phone Vibrating](https://freesound.org/s/730939/) | SoundBiterSFX | `Opening/Phone/vibrate` |
 | [Message Received Chime](https://freesound.org/s/879791/) | Qvantor | `Opening/Phone/message` |
 | [Message Receive](https://freesound.org/s/760369/) | Froey_ | `Opening/Phone/tap` |

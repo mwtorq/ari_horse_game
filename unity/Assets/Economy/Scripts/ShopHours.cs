@@ -133,6 +133,8 @@ namespace Economy
         public static string PlaceClosedLine(string model)
         {
             if (!PlaceHours(model, out string title, out float open, out float close)) return null;
+            // The City Pool opens in spring and summer only (B2025).
+            if (model == "LM_CityPool" && global::World.WorldPool.Closed) return "The City Pool is closed for the season. It opens again in spring.";
             float now = Now;
             if (now < 0f || (now >= open && now < close)) return null;
             return $"{title} is closed now. Open {Hour(open)} to {Hour(close)}.";

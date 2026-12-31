@@ -329,7 +329,10 @@ namespace Ranch
                 // the sea bed (B1524), without it as deep as one breath goes (B1666). Over the hidden sea city
                 // the water stays too murky to go deep until the city has been found through its cave (B151).
                 if (wasUnderSea) diveDepth = Mathf.Max(0f, surface - SwimChest - transform.position.y);      // up out of the sea city
-                float bed = surface > 0.3f ? 0f : Mathf.Max(0f, sea - SwimChest - FloorGap), deepest = bed;
+                // Inland water has no known floor to dive to, except a swimming pool, whose floor is known to the centimeter
+                // (user, Dec 31, 2026: "Add down/up buttons in pool, like in the sea, to swim to bottom of pool"; B2024).
+                bool pool = surface > 0.3f && global::World.WorldPool.At(transform.position, out _, out _) != null;
+                float bed = surface > 0.3f && !pool ? 0f : Mathf.Max(0f, sea - SwimChest - FloorGap), deepest = bed;
                 // Over the sea city you need no gear, as in it: once you had swum up past its top, one breath was all you
                 // had, and only Up was left (user, Dec 27, on a PC: "can't swim down when higher up in the sea").
                 if (!hasScuba && deepest > FreeDive && !global::World.WorldSea.InMerCity(transform.position))
@@ -403,6 +406,7 @@ namespace Ranch
             // anything that is not the ground and falls away more than 0.4 m on every side (a can, drum, stool,
             // crate, table), you are set back where you last stood on the floor.
             if (!swim && !underSea) KeepOffPerches();
+            ThroughPoolLid();
             // Safety net: falling below the land puts you back on the last good ground.
             if (!Swimming && transform.position.y < safeSpot.y - 40f)          // a diver on the sea bed is not falling (B1524)
             {
@@ -933,6 +937,25 @@ namespace Ranch
                 }
             }
             return false;
+        }
+
+        Collider poolLid;
+
+        /// <summary>Nothing at a pool's surface holds you up (user, Dec 31, 2026, on a phone: "person walking on water"; B2023).
+        /// The build's own check finds no solid there, so whatever a phone has at the surface is let through while you are over
+        /// the water, and named in the log so it can be fixed where it comes from. Off the water, it is solid again.</summary>
+        void ThroughPoolLid()
+        {
+            if (body == null || !body.enabled) return;
+            bool over = global::World.WorldPool.At(transform.position, out float top, out float depth) != null;
+            if (poolLid != null && !over) { Physics.IgnoreCollision(body, poolLid, false); poolLid = null; }
+            if (!over || transform.position.y < top - 0.3f) return;
+            if (!Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, out RaycastHit hit, 0.7f, ~0, QueryTriggerInteraction.Ignore)) return;
+            if (hit.collider == poolLid || hit.collider.transform.IsChildOf(transform) || hit.point.y < top - depth + 0.4f) return;
+            if (poolLid != null) Physics.IgnoreCollision(body, poolLid, false);
+            poolLid = hit.collider;
+            Physics.IgnoreCollision(body, poolLid, true);
+            Debug.LogWarning($"[Pool] something solid at the water's surface: {poolLid.name} ({poolLid.GetType().Name}) at {hit.point}; let through (B2023)");
         }
 
         void KeepOffPerches()
