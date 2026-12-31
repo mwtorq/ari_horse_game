@@ -481,13 +481,14 @@ def shell(m, w, d, wall, accent, solid, lay):
                 m.box("t_trim", (x, 0, CEIL - 0.07), (0.2, idp - 0.2, 0.14))
             if abs(x) < idp / 2 - 0.5:
                 m.box("t_trim", (0, x, CEIL - 0.06), (iw - 0.2, 0.2, 0.12))
+    JOINT = "t_trim"        # pale and thin: dark 12 mm joints drew a heavy grid over the floor (build 3711)
     if theme == "hotel" or lay.get("floor") == "t_plaster":
         for k in range(-int(iw / 1.8), int(iw / 1.8) + 1):
             if abs(k * 0.9) < iw / 2 - 0.1:
-                m.box("c_concrete", (k * 0.9, 0, FLOOR + 0.016), (0.012, idp - 0.04, 0.012))
+                m.box(JOINT, (k * 0.9, 0, FLOOR + 0.016), (0.006, idp - 0.04, 0.012))
         for k in range(-int(idp / 1.8), int(idp / 1.8) + 1):
             if abs(k * 0.9) < idp / 2 - 0.1:
-                m.box("c_concrete", (0, k * 0.9, FLOOR + 0.016), (iw - 0.04, 0.012, 0.012))
+                m.box(JOINT, (0, k * 0.9, FLOOR + 0.016), (iw - 0.04, 0.006, 0.012))
 
 
 # ------------------------------------------------------------------ the floor of a big shop
