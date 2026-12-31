@@ -775,6 +775,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - Every model, texture and sound is free (CC0, CC BY or MIT), the Signika game font and the sign fonts are free under the SIL Open Font License (two, Fontdiner Swanky and Yellowtail, under Apache 2.0), and all are credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
 
 - A second, brighter **drawn style** is in every download: a "Style" switch on the three-dot list flips between the current look and one with warmer sun, cool soft shade, deeper greens and sky blues, a blue distance haze and cleaner, richer ground, barn and town textures, softer and fuller tree crowns, and a turquoise sea with surf at the shore.
+  - In the drawn style the desert sand, the dirt paths and the winter snow keep their color and grain in full sun, without washing out to white.
 - Switching styles takes a few seconds, so the button reads "Changing style..." at once and ignores extra taps until the new look is in place.
 - Horse and people models stay as they are; they only take the softer light.
 - The drawn style adds drawn shading with a rim light on scenery, horses and people, drawn leaf clumps, grass and flowers, a drawn sky with cloud banks, banded sea color, and surfaces repainted as flat, crisp dabs of color.
@@ -1123,6 +1124,7 @@ Use those only for testing a branch.
   - and the sky and fog shift with them (in winter the snow brightens the light, so snowfields and shaded slopes read white in low winter sun).
   - Winter's extra light is set for ground that takes the sky's fill light, so snow reads bright white without washing out.
   - The old snow lying in patches on the ranch's dirt paths stays white beside the trodden tan dirt.
+  - Those patches are thin, ragged-edged slush that fades into the dirt, never smooth white blobs.
   - Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
   - Leaves, snow and rain never fall indoors, in any building (B1949).
   - On summer evenings, and late in spring, fireflies blink low over the grass from sunset to near midnight, on dry nights and never indoors.
@@ -1130,6 +1132,7 @@ Use those only for testing a branch.
   - About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
   - Nothing falls indoors or under a roof.
   - In winter, and on early mornings late in fall, your breath and the breath of the horses near you puffs out in soft white clouds you can see against the snow.
+  - The breath is brighter than the snow behind it and leaves a horse's nostril as a thin jet before it spreads into the cloud.
   - A horse at a canter or gallop blows a cloud with every stride, bigger when it works hard, streaming back past its head, and it keeps breathing fast for a while after you pull up.
   - In spring some boughs of the broadleaf trees carry white and pale pink blossom, and about a third of the trees are in full blossom.
   - In fall the woods are a mix of scarlet, gold and still-green trees rather than one color.
@@ -1651,6 +1654,7 @@ Use those only for testing a branch.
     - His shelves, tables, windows and porch are stocked with the same plants: potted herbs and flowers (lavender, roses, lilies and more), vegetable starters, crates of vegetables, racks of seed packets, and pumpkins and watermelons on a pallet.
   - **Ray's Clothing**, **Rosa's Horse Sales** and **Juan's Breeding Barn** (see Rider and Horses).
   - In the city and the villages: Nora's Clothing, Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, the City Horse Market, Greta's General Store and Diego's Trading Post;
+  - The city stores have finished ceilings (the grid of a hung tile ceiling in the working stores, plaster beams in the others) and tile joints on their pale stone and vinyl floors.
     the eleven small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, Tess's General Store and Milo's Cafe in Sagebrush, and Hal's Fish Market and Opal's General Store in Westport).
     Each of those nine has a building and layout of its own; the fish market sells whole fish (mackerel, trout, snapper, cod and more, each with fins and a forked tail) laid out on beds of ice, with nets and buoys on the walls and a lobster pot by the door.
 - **Horse jobs in the city:** three-dot menu > Jobs lists twelve jobs, eleven of them at real places in the city, with its pay, hours, shift length, level and how far away it is.
@@ -1815,6 +1819,7 @@ Use those only for testing a branch.
   - skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
   - They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
   - They carry their load behind the saddle: soft, worn leather saddlebags with stitched edges, a flap and buckled straps (dark on red and gold horses, tan on dark ones),
+  - The bags hang out on the horse's flank where the whole bag shows, with a darker stitched gusset and a brass buckle on each strap, and the bedroll sags a little under its straps.
   - a rolled wool blanket with flat, soft-rimmed ends, stripes near them and the coil of its layers and its outer edge showing (barn red, navy, forest, mustard, oatmeal and more),
   - or both, and English saddles sit on pads of different colors.
   - Their horses differ a little in size.
