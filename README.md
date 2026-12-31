@@ -445,6 +445,9 @@ Each sport has a venue out in the countryside, with a host:
   - Each Post Office clerk window has its name card hung square on the beam above it, and its brass grille runs from the counter up to a wood head over the glass.
   - The Equestrian Center's stable row has ten box stalls built like the City Horse Market's.
     - Its front and back doors open onto the aisle, so you walk in between the stalls and the tack wall.
+  - The City Horse Market, the Equestrian Center and the City Arena stables share the same box stalls.
+    - Every stall door swings open as you walk up, like the ranch barn's, lets you walk into the stall and shuts behind you.
+  - The City Pool's slide starts straight off the edge of its platform, and its NO RUNNING board stands on two posts.
     - Each has board partitions with an iron cap, posts, a kick board with bars above, and a hinged door on strap hinges with a latch and a name plate.
     - A few doors stand open into the brick-paver aisle, and blankets hang over some of the others.
     - Inside are straw bedding, a bale, a water bucket on a hook and a hay net.

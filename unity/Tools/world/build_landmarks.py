@@ -267,6 +267,54 @@ def sign(m, x, y, z, w, h, mat="t_sign"):
 # landmark with a room lists its lamps here; main() writes them into landmarks.json as "lamps" in Unity local
 # coordinates (x, y, z, intensity, range) for the world builder to light the hall.
 LAMPS = {}
+GATES = {}                 # B2018: stall doors hung in the game (Ranch.RanchGate), per model: (hinge xyz, along xy, length, aisle xy)
+
+
+def stall_gate(name, hinge, along, length, aisle):
+    """A stall door the game hangs and swings (B2018) instead of one baked into the model: hinge (x, y, z) on its post,
+    along = the way the shut leaf runs from the hinge, aisle = the side the stall opens onto."""
+    GATES.setdefault(name, []).append((hinge, along, length, aisle))
+
+
+def box_stalls(m, name, fx, ox, edges, dw=1.35, blankets=True, bale=True, hold=()):
+    """One row of box stalls, the same in every stable (B2014, B2018; user, Dec 31, 2026: "So like the horse market stables?",
+    "Stables at city arena also not right", "Should be the same"): the stall fronts stand on the line x = fx, the back wall is at
+    x = ox, and edges are the stalls' ends along y. Board partitions with an iron cap between them, a post at every end, a kick
+    board with iron bars and a rail beside each door, and the door itself left to the game (stall_gate: Ranch.RanchGate hangs and
+    swings it). Straw bedding, a water bucket on a hook and a tied hay net in each, a bale unless bale is False, and a blanket
+    over some of the fronts. hold: stall numbers with a horse in them (no bale there). Returns each stall's (y middle)."""
+    sx = 1 if ox > fx else -1
+    mids = []
+    for k in range(len(edges) - 1):
+        sa, sb = edges[k], edges[k + 1]
+        sl, sy = sb - sa, (sa + sb) / 2
+        mids.append(sy)
+        m.box("t_hay", ((fx + ox) / 2, sy, 0.03), (abs(ox - fx) - 0.1, sl - 0.1, 0.05))            # straw bedding
+        if k:
+            m.box("t_wood", ((fx + ox) / 2, sa, 1.1), (abs(ox - fx), 0.08, 2.2))      # partition boards
+            m.box("t_iron", ((fx + ox) / 2, sa, 2.25), (abs(ox - fx), 0.1, 0.08))
+        m.box("t_wood_old", (fx, sa + 0.06, 1.15), (0.16, 0.16, 2.3))             # post
+        fixed_a, fixed_b = sa + 0.12, sb - 0.12 - dw
+        m.box("t_wood", (fx, (fixed_a + fixed_b) / 2, 0.6), (0.08, fixed_b - fixed_a, 1.2))
+        for q in range(int((fixed_b - fixed_a) / 0.18)):
+            m.box("t_iron", (fx, fixed_a + 0.09 + q * 0.18, 1.7), (0.03, 0.03, 1.0))
+        m.box("t_iron", (fx, (fixed_a + fixed_b) / 2, 2.22), (0.06, fixed_b - fixed_a, 0.06))
+        hinge = sb - 0.12                                          # the door hangs on the next post
+        m.box("t_wood_old", (fx, hinge, 1.15), (0.14, 0.14, 2.3))
+        stall_gate(name, (fx, hinge - 0.07, 0.0), (0.0, -1.0), dw - 0.02, (-sx, 0.0))
+        m.cyl("t_blue", (ox - sx * 0.19, sa + 0.45, 0.85), 0.17, 0.3, sides=10)        # bucket on a wall hook
+        m.box("t_iron", (ox - sx * 0.03, sa + 0.45, 1.2), (0.06, 0.03, 0.1))
+        m.box("t_iron", (ox - sx * 0.1, sa + 0.45, 1.17), (0.16, 0.02, 0.02))
+        m.cyl("t_hay", (ox - sx * 0.3, sb - 0.6, 1.3), 0.28, 0.5, sides=8, r1=0.12)    # hay net tied to a wall ring
+        m.box("g_black", (ox - sx * 0.16, sb - 0.6, 1.81), (0.3, 0.03, 0.03))
+        if bale and k not in hold:
+            m.box("t_hay", (ox - sx * 0.9, sy + 0.1, 0.36), (1.0, min(1.2, sl - 1.6), 0.6))
+        if blankets and k % 4 == 1:                                # a blanket over the fixed front (the door swings)
+            m.box(("t_red", "t_blue", "t_green")[k % 3], (fx - sx * 0.08, (fixed_a + fixed_b) / 2, 1.85),
+                  (0.06, (fixed_b - fixed_a) * 0.7, 0.55))
+    m.box("t_wood_old", (fx, edges[-1] - 0.06, 1.15), (0.16, 0.16, 2.3))
+    return mids
+
 # B1427 ("fish in aquarium don't move", user Dec 25): fish, sharks and rays are not baked into a landmark's mesh; each
 # tank lists the water its swimmers may use (Blender model coords, min and max corners), how many swim there, what
 # kind (SWIM_FISH, SWIM_SHARK, SWIM_RAY) and their size. main() writes them into landmarks.json as "swimFlat", and
@@ -8192,6 +8240,8 @@ def city_pool(m):
         m.cyl("t_red", (x, -3.08, 1.6), 0.35, 0.1, sides=14, rot=RXq(90))
         m.cyl("t_white", (x, -3.12, 1.6), 0.2, 0.12, sides=14, rot=RXq(90))
     m.box("t_white", (20.0, -3.0, 1.6), (1.6, 0.08, 1.2))                       # pool rules
+    for e in (-0.65, 0.65):                                    # B2020 (user, Dec 31, 2026: "Floating sign"): on two posts
+        m.cyl("t_white", (20.0 + e, -2.91, 0.3), 0.045, 1.9, sides=10)
     m.box("t_blue", (20.0, -3.05, 2.05), (1.5, 0.02, 0.25))
     text(m, "NO RUNNING", 20.0, -3.06, 2.05, 0.12, "t_white", depth=0.005)
     for q in range(4):
@@ -9444,9 +9494,11 @@ def poolhouse_outside(m, d):
     N = 26
     for q in range(N + 1):
         t = q / N
-        x = tx - 0.9 - 5.9 * t
-        y = ty + 3.4 * math.sin(math.pi * t) + 2.0 * t
-        z = h + 0.2 - (h - 0.55) * (t ** 0.85)
+        # B2019 (user, Dec 31, 2026: "Pool slide not lined up right"): the flume used to turn sideways right at the deck, so
+        # its top stood off the platform; it now starts on the deck's edge heading straight out, then curves to the same end
+        x = tx - 0.7 - 6.1 * t
+        y = ty + t * (3.0 * math.sin(math.pi * t) + 2.0)
+        z = h + 0.17 - (h - 0.52) * (t ** 0.85)
         path.append(Vector((x, y, z)))
     SLIDES["LM_CityPool"] = [tuple(p) for p in path]                      # B1809: the way down it (World.WorldSlide)
     rows = []
@@ -16395,48 +16447,11 @@ def lm_equestrian_in(m):
     # B2014 (user, Dec 31, 2026: "Gate floating", "What kind of stalls are these supposed to be?", "So like the horse
     # market stables?"): the stall fronts were loose 2 m panels with bars standing in the aisle. Now ten box stalls built
     # like the City Horse Market's (build_horse_market.stable_barn): board partitions with an iron cap, a front of posts,
-    # kick boards and bars, a hinged door hung on strap hinges with a latch and a name plate (a few stand open into the
-    # aisle), straw bedding, a water bucket and a hay net, and a blanket over some doors.
-    fx, ox, sx, sl, dw = -41.5, sx1, 1, 5.8, 1.35
+    # kick boards and bars, a hinged door hung on strap hinges with a latch and a name plate (B2018: hung by the game and
+    # swings open), straw bedding, a water bucket and a hay net, and a blanket over some doors.
+    fx, sl = -41.5, 5.8
     m.box("t_cobble", ((sx0 + fx) / 2, -20.0, 0.032), (fx - sx0 - 0.1, 59.2, 0.024))      # brick-paver aisle
-    ends = [-46 - sl / 2 + sl * k for k in range(11)]
-    for k in range(10):
-        sa, sb = ends[k], ends[k + 1]
-        sy = (sa + sb) / 2
-        m.box("t_hay", ((fx + ox) / 2, sy, 0.03), (abs(ox - fx) - 0.1, sl - 0.1, 0.05))
-        if k:
-            m.box("t_wood", ((fx + ox) / 2, sa, 1.1), (abs(ox - fx), 0.08, 2.2))      # partition boards
-            m.box("t_iron", ((fx + ox) / 2, sa, 2.25), (abs(ox - fx), 0.1, 0.08))
-        m.box("t_wood_old", (fx, sa + 0.06, 1.15), (0.16, 0.16, 2.3))
-        fixed_a, fixed_b = sa + 0.12, sb - 0.12 - dw
-        m.box("t_wood", (fx, (fixed_a + fixed_b) / 2, 0.6), (0.08, fixed_b - fixed_a, 1.2))
-        for q in range(int((fixed_b - fixed_a) / 0.18)):
-            m.box("t_iron", (fx, fixed_a + 0.09 + q * 0.18, 1.7), (0.03, 0.03, 1.0))
-        m.box("t_iron", (fx, (fixed_a + fixed_b) / 2, 2.22), (0.06, fixed_b - fixed_a, 0.06))
-        hinge = sb - 0.12                                          # the door hangs on the next post
-        m.box("t_wood_old", (fx, hinge, 1.15), (0.14, 0.14, 2.3))
-        opened = k in (2, 7)
-        ang = math.radians(78) * (-sx) if opened else 0.0          # open doors swing out into the aisle
-        ux, uy = math.sin(ang), -math.cos(ang)
-        def D(mat, t, z, su, sz, th=0.07):
-            m.box(mat, (fx + ux * t, hinge + uy * t, z), (th, su, sz), rot=(0, 0, -ang))
-        D("t_wood", dw / 2, 0.62, dw, 1.2)
-        for q in range(7):
-            D("t_iron", 0.12 + q * 0.18, 1.7, 0.03, 0.95, th=0.03)
-        D("t_iron", dw / 2, 2.2, dw, 0.06, th=0.05)
-        for z in (0.35, 1.0, 1.9):
-            D("g_black", 0.2, z, 0.38, 0.06, th=0.09)
-        D("g_black", dw - 0.08, 1.05, 0.1, 0.12, th=0.11)
-        D("t_white", dw / 2, 1.0, 0.36, 0.12, th=0.09)             # name plate
-        m.cyl("t_blue", (ox - sx * 0.19, sa + 0.45, 0.85), 0.17, 0.3, sides=10)        # bucket on a wall hook
-        m.box("t_iron", (ox - sx * 0.03, sa + 0.45, 1.2), (0.06, 0.03, 0.1))
-        m.box("t_iron", (ox - sx * 0.1, sa + 0.45, 1.17), (0.16, 0.02, 0.02))
-        m.cyl("t_hay", (ox - sx * 0.3, sb - 0.6, 1.3), 0.28, 0.5, sides=8, r1=0.12)    # hay net tied to a wall ring
-        m.box("g_black", (ox - sx * 0.16, sb - 0.6, 1.81), (0.3, 0.03, 0.03))
-        m.box("t_hay", (ox - 0.9, sy + 0.3, 0.36), (1.0, 1.2, 0.6))       # a bale
-        if k % 4 == 1 and not opened:
-            m.box(("t_red", "t_blue", "t_green")[k % 3], (fx - sx * 0.08, hinge - dw / 2, 1.85), (0.06, dw * 0.9, 0.55))
-    m.box("t_wood_old", (fx, ends[-1] - 0.06, 1.15), (0.16, 0.16, 2.3))
+    box_stalls(m, "LmEquestrian", fx, sx1, [-46 - sl / 2 + sl * k for k in range(11)])
     for k in range(6):                                               # tack on the aisle wall
         m.box("g_leather", (sx0 + 0.15, -40.0 + k * 3.5, 1.6), (0.25, 0.6, 0.5))
         m.box("t_iron", (sx0 + 0.1, -40.0 + k * 3.5, 1.9), (0.2, 0.08, 0.08))
@@ -18217,38 +18232,17 @@ def arena_hall_in(m):
     m.box("t_wood", (8.5, -d / 2 - 0.08, 3.4), (3.6, 0.06, 0.6))
     text(m, "ARENA CAFE", 8.5, -d / 2 - 0.12, 3.4, 0.34, "t_white", depth=0.03)
     stables_outside(m, w, d, HH, doors)                                    # B1601
-    # the stable aisle runs front to back; six stalls each side with hay, buckets and name plates (B760)
+    # the stable aisle runs front to back; four box stalls each side (B760), built like the horse market's with doors that
+    # open (B2014, B2018; user, Dec 31, 2026: "Stables at city arena also not right", "Should be the same")
     wall_y(m, "t_wood_old", 2.2, y0, y1, 0.0, HH, 0.25)
     for sx in (-1, 1):
-        xs = -7.0 + sx * 2.2
-        xe = x0 if sx < 0 else 2.1
-        for k in range(4):
-            y = y0 + 1.9 + k * 3.7
-            if k:
-                wall_x(m, "t_wood", y - 1.85, min(xs, xe), max(xs, xe), 0.0, 2.4, 0.08)
-            m.box("t_wood", (xs, y, 0.65), (0.1, 3.2, 1.3))
-            for q in range(8):
-                m.cyl("t_iron", (xs, y - 1.4 + q * 0.4, 1.3), 0.02, 1.0, sides=6)
-            m.box("t_hay", ((xs + xe) / 2, y + 0.8, 0.3), (1.6, 1.2, 0.6))
-            # a water bucket hung on a hook inside the stall front (was standing out in the aisle)
-            bx_, by_ = xs + sx * 0.3, y - 1.3
-            m.cyl("t_blue", (bx_, by_, 0.75), 0.17, 0.32, sides=12, r1=0.2)
-            m.cyl("t_white", (bx_, by_, 1.06), 0.19, 0.012, sides=12)               # water surface
-            m.beam("t_iron", (bx_ - 0.19, by_, 1.07), (bx_, by_, 1.25), 0.008)       # wire handle to the hook
-            m.beam("t_iron", (bx_ + 0.19, by_, 1.07), (bx_, by_, 1.25), 0.008)
-            m.box("t_iron", (xs + sx * 0.06, by_, 1.25), (0.08, 0.03, 0.03))
-            m.box("t_white", (xs + sx * 0.06, y + 1.0, 1.55), (0.02, 0.4, 0.14))
+        box_stalls(m, "LM_ArenaHall", -7.0 + sx * 2.2, x0 if sx < 0 else 2.1, [y0 + 0.05 + k * 3.7 for k in range(5)], dw=1.3,
+                   blankets=False, bale=False)
     for q, (hx_, hz_, hr_) in enumerate(((-7.3, 0.23, 0.05), (-6.7, 0.23, -0.04), (-7.0, 0.69, 0.1))):    # B1284:
         m.box("t_hay", (hx_, y1 - 1.0, hz_), (0.55, 1.05, 0.44), rot=(0, 0, hr_))                       # baled hay
         for e in (-0.25, 0.25):                                                                         # with twine
             m.box("g_tan", (hx_, y1 - 1.0 + e, hz_), (0.57, 0.02, 0.46), rot=(0, 0, hr_))
     # straw bedding in every stall, a drain down the aisle and a wood floor in the cafe
-    for sx in (-1, 1):
-        xs = -7.0 + sx * 2.2
-        xe = x0 if sx < 0 else 2.1
-        for k in range(4):
-            y = y0 + 1.9 + k * 3.7
-            m.box("t_hay", ((xs + xe) / 2, y, 0.035), (abs(xe - xs) - 0.15, 3.55, 0.05))
     for gy in (-4.5, 0.0, 4.5):                                          # three small drain grates, not a long strip
         m.box("g_black", (-7.0, gy, 0.022), (0.5, 0.5, 0.012))
         for q in range(5):
@@ -18274,7 +18268,6 @@ def arena_hall_in(m):
         for k in range(4):
             y = y0 + 1.9 + k * 3.7
             m.box("t_wood_old", (xe - sx * 0.45 if sx > 0 else xe + 0.45, y - 0.6, 0.3), (0.7, 1.2, 0.6))
-            m.cyl("t_hay", ((xs + xe) / 2 + sx * 0.3, y + 1.2, 1.6), 0.3, 0.5, sides=8, r1=0.15)
         for k in range(3):                                                # saddle racks between the stall fronts
             y = y0 + 3.75 + k * 3.7
             m.box("t_wood", (xs + sx * 0.0 - sx * 0.25, y, 1.3), (0.4, 0.12, 0.1))
@@ -18319,10 +18312,6 @@ def arena_hall_in(m):
         m.box("t_wood", (xs, (y0 + y1) / 2, HH - 0.45), (0.25, y1 - y0 - 0.3, 0.3))
         for k in range(5):
             m.box("t_wood", (xs, y0 + k * 3.7 + 0.05 if k < 4 else y1 - 0.15, HH / 2), (0.22, 0.22, HH))
-        for k in range(4):
-            y = y0 + 1.9 + k * 3.7
-            m.box("t_wood_old", (xs - sx * 0.06, y, 0.12), (0.04, 3.3, 0.24))
-            m.beam("t_wood", (xs - sx * 0.07, y - 1.5, 0.2), (xs - sx * 0.07, y + 1.5, 1.2), 0.035)
     m.box("g_black", (-5.6, y1 - 2.2, HH - 0.02), (1.2, 1.2, 0.03))
     for sx in (-1, 1):
         m.beam("t_wood", (-5.6 + sx * 0.3, y1 - 0.5, 0.0), (-7.0 + sx * 0.3, y1 - 1.7, HH), 0.035)
@@ -19870,6 +19859,10 @@ def main():
             out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), power, reach)]
             if name in SHADOW_HALLS:                      # B1038: the first lamp casts soft shadows (4 GB+ devices)
                 out[name]["shadowLamp"] = True
+        out[name].pop("gatesFlat", None)
+        if GATES.get(name):                                    # B2018: Blender -> Unity local (-x, z, -y)
+            out[name]["gatesFlat"] = [round(v, 3) for (hx, hy, hz), (ax, ay), ln, (ox, oy) in GATES[name]
+                                      for v in (-hx, hz, -hy, -ax, -ay, ln, -ox, -oy)]
         out[name].pop("carsFlat", None)
         if CARS.get(name):
             out[name]["carsFlat"] = [round(v, 3) for x, y, z, model, yaw in CARS[name] for v in (-x, z, -y, yaw, model)]

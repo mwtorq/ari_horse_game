@@ -30,6 +30,7 @@ L["LANDMARKS"].clear()                                  # build only the market
 L["_ns"]["UVS"].update({"t_yard": 3.5, "t_gravel": 3.0, "t_arena": 3.0, "t_turf": 4.0, "t_sawdust": 2.0, "t_skylight": 1.0, "t_hall_ceiling": 1.0,
                         "t_barn_red": 2.4, "t_planks_w": 2.4})
 landmark, wall_x, wall_y, pendant, text, LAMPS = L["landmark"], L["wall_x"], L["wall_y"], L["pendant"], L["text"], L["LAMPS"]
+box_stalls = L["box_stalls"]
 _P, RXq, RY = L["_P"], L["RXq"], L["RY"]
 seat_at, seats_along = L["seat_at"], L["seats_along"]   # sit points (B1444)
 
@@ -686,44 +687,13 @@ def stable_barn(m, cx, y0, y1, name_x, title, horses):
     for sx in (-1, 1):
         fx = cx + sx * aisle / 2                                       # the stall-front line
         ox = x0 + T if sx < 0 else x1 - T
-        for k in range(n):
-            sa, sb = y0 + T + k * sl, y0 + T + (k + 1) * sl
-            sy = (sa + sb) / 2
-            m.box("t_hay", ((fx + ox) / 2, sy, 0.03), (abs(ox - fx) - 0.1, sl - 0.1, 0.05))
-            if k:
-                m.box("t_wood", ((fx + ox) / 2, sa, 1.1), (abs(ox - fx), 0.08, 2.2))      # partition boards
-                m.box("t_iron", ((fx + ox) / 2, sa, 2.25), (abs(ox - fx), 0.1, 0.08))
-            # front: posts, kick board and bars, with a hinged door (strap hinges on the post, a latch)
-            dw = 1.35
-            m.box("t_wood_old", (fx, sa + 0.06, 1.15), (0.16, 0.16, 2.3))
-            fixed_a, fixed_b = sa + 0.12, sb - 0.12 - dw
-            m.box("t_wood", (fx, (fixed_a + fixed_b) / 2, 0.6), (0.08, fixed_b - fixed_a, 1.2))
-            for q in range(int((fixed_b - fixed_a) / 0.18)):
-                m.box("t_iron", (fx, fixed_a + 0.09 + q * 0.18, 1.7), (0.03, 0.03, 1.0))
-            m.box("t_iron", (fx, (fixed_a + fixed_b) / 2, 2.22), (0.06, fixed_b - fixed_a, 0.06))
-            hinge = sb - 0.12                                          # the door hangs on the next post
-            m.box("t_wood_old", (fx, hinge, 1.15), (0.14, 0.14, 2.3))
-            opened = (k * 7 + (sx > 0) * 3) % 9 == 0 and not any(h_ == (sx, k) for h_ in horses)
-            ang = math.radians(78) * (-sx) if opened else 0.0          # open doors swing out into the aisle
-            ux, uy = math.sin(ang), -math.cos(ang)
-            def D(mat, t, z, su, sz, th=0.07):
-                m.box(mat, (fx + ux * t, hinge + uy * t, z), (th, su, sz), rot=(0, 0, -ang))
-            D("t_wood", dw / 2, 0.62, dw, 1.2)
-            for q in range(7):
-                D("t_iron", 0.12 + q * 0.18, 1.7, 0.03, 0.95, th=0.03)
-            D("t_iron", dw / 2, 2.2, dw, 0.06, th=0.05)
-            for z in (0.35, 1.0, 1.9):
-                D("g_black", 0.2, z, 0.38, 0.06, th=0.09)
-            D("g_black", dw - 0.08, 1.05, 0.1, 0.12, th=0.11)
-            D("t_white", dw / 2, 1.0, 0.36, 0.12, th=0.09)             # name plate
-            # a water bucket and a hay net in each stall, a blanket over some doors
-            m.cyl("t_blue", (ox - sx * 0.35, sa + 0.45, 0.85), 0.17, 0.3, sides=10)
-            m.cyl("t_hay", (ox - sx * 0.35, sb - 0.6, 1.3), 0.28, 0.5, sides=8, r1=0.12)
-            if (sx, k) in horses:
-                slot((fx + ox) / 2 + sx * 0.0, sy, -sx, 0.0)
-            elif k % 4 == 2 and not opened:
-                m.box(("t_red", "t_blue", "t_green")[k % 3], (fx - sx * 0.08, hinge - dw / 2, 1.85), (0.06, dw * 0.9, 0.55))
-        m.box("t_wood_old", (fx, y1 - T - 0.06, 1.15), (0.16, 0.16, 2.3))
+        # B2018 (user, Dec 31, 2026: "Same in horse market stables", the doors did not open): the shared box stalls of
+        # build_landmarks.box_stalls, whose doors the game hangs and swings (Ranch.RanchGate)
+        edges = [y0 + T + k * sl for k in range(n + 1)]
+        held = [k for k in range(n) if (sx, k) in horses]
+        mids = box_stalls(m, "LM_HorseMarket", fx, ox, edges, hold=held)
+        for k in held:
+            slot((fx + ox) / 2, mids[k], -sx, 0.0)
     # rafters, a lamp every few stalls, saddle racks and tack trunks along the aisle walls between doors
     for k in range(n + 1):
         ty = y0 + T + k * sl
