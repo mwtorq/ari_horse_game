@@ -730,6 +730,15 @@ namespace Style
                     keep.tinted = true;
                     m.SetColor(BaseColor, new Color(CoralColor.r, CoralColor.g, CoralColor.b, keep.color.a));
                 }
+                else if ((m.name.StartsWith("Town_rock_face") || m.name.StartsWith("Town_t_beachrock")) && m.HasProperty(BaseColor))
+                {
+                    // Scanned gray rock (the Gem Mine's mouth, cave mouths, sea rocks): under the drawn light its pale scan
+                    // washed out to lavender white with no ledges (build 3714, style-mine-mouth). A darker, slightly warm
+                    // gray keeps the stone's grain, as the red rock got.
+                    keep.color = m.GetColor(BaseColor);
+                    keep.tinted = true;
+                    m.SetColor(BaseColor, new Color(keep.color.r * 0.68f, keep.color.g * 0.66f, keep.color.b * 0.62f, keep.color.a));
+                }
                 else if (m.name.StartsWith("Town_") && m.HasProperty(BaseColor))
                 {
                     // Town paint: the colored walls, doors, awnings and trim go a step more cheerful; whites and
