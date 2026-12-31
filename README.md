@@ -948,6 +948,8 @@ Use those only for testing a branch.
   - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30, with a lighter picture) or Smooth (60 until the device is warm, even when it can't quite hold 60).
   - Cooler, or a warm or hot device on any setting, draws 85% of the picture size, nearer shadows and simpler edge smoothing.
   - The same page has a Heat line with how warm the device is, whether the game went to Cooler by itself, how many pictures a second it draws, and how much each picture holds.
+  - When the game can't keep even 20 of its 30 pictures a second for twenty seconds, it draws less by itself (B1974): a smaller picture, nearer shadows, and small things and real buildings only nearer by, in two steps, and it steps back after five good minutes.
+  - The Heat line also names the slowest steps of making a picture, in milliseconds, so one picture of the Memory page shows what is slow on that device.
   - Horses behind your back are no longer posed and drawn, except the one you ride or lead.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
   - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.
@@ -1066,7 +1068,8 @@ Use those only for testing a branch.
   - The old fence stands whole and only looks worn until you mend it.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
   - The house doors swing away from you, and an open door is solid, so nobody walks through it (B1970).
-  - The kitchen table stands clear of the side door, with room to walk past it (B1970).
+  - The kitchen table stands lengthwise in the middle of the kitchen, clear of the side door and the hall door, with room to walk around it (B1970).
+  - An open house door keeps you far enough off that a backpack never goes into it (B1970).
   - Jumping beside a wall, your knee and arms pull in instead of going into the wall (B1972).
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
   - The mudroom has its own door to the outside on the west end of the house, with a stoop, steps and a lantern (B1929).
@@ -1122,6 +1125,8 @@ Use those only for testing a branch.
   - Mowed ground grows back after three game days.
 - **Wash rack** behind the barn for washing a horse.
 - **Farm stand** by the ranch gate (from level 3): put things from your bag on it and open it.
+  - Its FARM STAND board is painted in clear light letters on a dark board, and nothing runs through it: the roof and its rafters rise to the taller front posts and shed water to the back.
+  - Its button says "Cash box: 10" under "Farm stand" when coins wait in the cash box, short enough to fit the button.
   - The stand shows what you put out: up to five kinds lie on its table, the ones you have most of first, whether crops, stones, crystals or finds (B1930).
   - A kind you have plenty of lies in a small heap, and the last one of a kind lies alone.
   - It is self-serve, pay as you go, so it keeps no hours: day and night customers buy at 1.5 times the shop price and the coins wait in the cash box.

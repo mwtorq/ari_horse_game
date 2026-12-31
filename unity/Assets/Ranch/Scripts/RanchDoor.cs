@@ -12,7 +12,7 @@ namespace Ranch
         public float openAngle = -95f;
         public float openDistance = 1.9f;
         public float closeDistance = 2.7f;
-        public float swingsPerSecond = 1.1f;
+        public float swingsPerSecond = 1.8f;
         /// <summary>The middle of the doorway, in world space.</summary>
         public Vector3 midpoint;
 
@@ -22,6 +22,7 @@ namespace Ranch
         bool open;
         float amount;
         float side = 1f;
+        float thin = -1f;   // the leaf's own thickness, as built
 
         void Start()
         {
@@ -57,8 +58,22 @@ namespace Ranch
             amount = Mathf.MoveTowards(amount, open ? 1f : 0f, swingsPerSecond * Time.deltaTime);
             float eased = amount * amount * (3f - 2f * amount);
             transform.localRotation = closed * Quaternion.Euler(0f, side * openAngle * eased, 0f);
-            bool block = amount < 0.05f || amount > 0.97f;
-            foreach (var c in blockers) if (c != null && c.enabled != block) c.enabled = block;
+            // Solid the whole time, swinging too: it swings away from you, so it never sweeps over you, and with the
+            // leaf off while it moved you could step into it and stand half way through (B1970, second report).
+            bool block = true;
+            foreach (var c in blockers)
+            {
+                if (c == null) continue;
+                if (c.enabled != block) c.enabled = block;
+                // Standing open, the leaf keeps you a little farther off, so a backpack or an elbow never goes into
+                // it (user, Dec 30, 2026: "Backpack goes through kitchen door", B1970). Shut, it is its own thickness.
+                if (c is BoxCollider box)
+                {
+                    if (thin < 0f) thin = box.size.z;
+                    float deep = amount > 0.97f ? thin + 0.36f : thin;
+                    if (!Mathf.Approximately(box.size.z, deep)) box.size = new Vector3(box.size.x, box.size.y, deep);
+                }
+            }
         }
     }
 }
