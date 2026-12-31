@@ -333,8 +333,8 @@ namespace World.EditorTools
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
             { "t_seedcenter", new Spec(null, null, C(0.40f, 0.30f, 0.10f), 0.08f) },              // the paler unripe middle of a seed head (B1984)
-            { "b_bison", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.30f, 0.25f, 0.23f), 0.04f) },   // B1984: the bay coat came out red or black; the buckskin one darkened is chocolate with dark legs   // the Bison Ranch herd (B1117)
-            { "b_bisonshag", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.21f, 0.17f, 0.15f), 0.02f) },  // its shaggy front fur
+            { "b_bison", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.30f, 0.25f, 0.23f), 0.0f) },   // B1984: the bay coat came out red or black; the buckskin one darkened is chocolate with dark legs   // the Bison Ranch herd (B1117)
+            { "b_bisonshag", new Spec(RanchTex + "horse_coat_buckskin.jpg", RanchTex + "horse_coat_nor.jpg", C(0.21f, 0.17f, 0.15f), 0.0f) },  // its shaggy front fur
             // the exhibit on how this game was made, in the Observation Tower (B1717, Tools/world/build_exhibit.py)
             { "x_wall", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.20f, 0.33f, 0.36f), 0.05f) },
             { "x_clay", new Spec(null, null, C(0.74f, 0.72f, 0.69f), 0.12f) },
@@ -874,7 +874,8 @@ namespace World.EditorTools
             if (n != null)
             {
                 m.SetTexture("_BumpMap", n);
-                m.SetFloat("_BumpScale", 1f);
+                // A bison's coat is coarse wool, not a groomed horse's: deeper relief so it does not read as plastic (B1984).
+                m.SetFloat("_BumpScale", key == "b_bison" || key == "b_bisonshag" ? 1.9f : 1f);
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Smoothness", s.smooth);

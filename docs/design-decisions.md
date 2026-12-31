@@ -475,6 +475,11 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   B2014).
 - **Dec 31, 2:52 PM:** Everyone who moves on their own stops short of walls and solid things: townsfolk, hired hands, farm people, merfolk and loose or wild horses (user: "Apply to everyone?", after Danny walked into the barn wall; B2015).
   City walkers and pets are included too, steering around walls instead of freezing (user, 3:04 PM: "Fix it all in new pr").
+- **Dec 31, 3:46 PM:** The City Pool is open in spring and summer and closed in fall and winter, under a cover, and its gate says it is closed for the season (user: "Pool should also open/close seasonally", "Open spring"; B2025).
+- **Dec 31, 3:46 PM:** The City Pool gets the sea's Down and Up buttons so you can swim to the bottom (user; B2024).
+- **Dec 31, 3:49 PM:** Sitting at the bandshell piano plays real piano music, from free classical piano recordings (user: "You can sit at piano and play proper piano music"; recordings are the thread's reading; B2026).
+- **Dec 31, 3:42 PM:** Every city stable (Equestrian Center, City Arena, City Horse Market) shares one box-stall design, and its stall doors open like the ranch barn's so you can walk in (user: "And the stalls don't open", "Same in horse market stables", "Stables at city arena also not right", "Should be the same";
+  B2018).
 
 ## 6. Ranch, barn and house
 
