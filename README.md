@@ -1603,6 +1603,7 @@ Use those only for testing a branch.
 - **Beside your horse (B1746):** tap Call dogs beside the riding buttons and your dogs come running to your whistle, wherever you are.
   - They run left and right of the horse, from a walk to a full gallop, go around trees and jump low fences.
   - At deep water they wait on the bank and catch up with you on the other side.
+  - They never climb onto a water slide, its rim or its top platform, and wait at its foot while you ride it (B2021).
   - On foot they walk with you and sit down when you stop, and Send home sends them back to the house.
   - You never step on them: you go around your dogs and cats, and they get up and move out of your way (B1903).
   - When your horse, a wall or another pet is in their spot, they settle at the nearest free one, or sit where they are (B1863).
