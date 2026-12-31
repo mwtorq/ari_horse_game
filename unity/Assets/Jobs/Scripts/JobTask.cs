@@ -408,7 +408,7 @@ namespace Jobs
             if (n.Contains("steel")) return Worn("steel", "steel", new Color(0.32f, 0.32f, 0.34f), 0.8f, 0.45f);
             if (n.Contains("bristle")) return Worn("bristle", "bristle", new Color(0.12f, 0.09f, 0.06f), 0f, 0.05f);
             if (n.Contains("leather")) return Worn("leather", "leather", new Color(0.24f, 0.13f, 0.07f), 0f, 0.3f);
-            if (n.Contains("cloth")) return Worn("cloth", "cloth", new Color(0.86f, 0.84f, 0.78f), 0f, 0.05f);
+            if (n.Contains("cloth")) return Worn("cloth", "cloth", new Color(0.16f, 0.5f, 0.52f), 0f, 0.05f, new Color(0.2f, 0.62f, 0.64f));      // teal vet wrap: the white roll read as a blank nub (build 3710)
             if (n.Contains("galv")) return Worn("galv", "galv", new Color(0.6f, 0.62f, 0.64f), 0.7f, 0.45f);
             if (n.Contains("water")) return Plain("water", new Color(0.16f, 0.25f, 0.3f), 0f, 0.9f);
             if (n.Contains("hay_dark")) return Worn("hay_dark", "hay", new Color(0.5f, 0.43f, 0.2f), 0f, 0.03f, new Color(0.72f, 0.74f, 0.62f));
@@ -648,10 +648,12 @@ namespace Jobs
         /// fingers closed on the rope. A hand hanging straight down with a rope out of it read as nobody holding it.</summary>
         void LeadHand(Vector3 P, Vector3 R, Vector3 U)
         {
-            Vector3 hold = P + U * 1.04f + R * 0.24f;
+            // Build 3710 showed the arm stuck out stiff at 0.2 m toward the horse: the hand now rides just off the hip with the
+            // elbow bent, and gives only a hand's width toward the horse's head.
+            Vector3 hold = P + U * 0.97f + R * 0.21f;
             Vector3 to = (ledHead != null ? ledHead.position : led.position + U * 1.4f) - hold;
-            to.y = Mathf.Clamp(to.y, -0.2f, 0.5f);
-            if (to.sqrMagnitude > 0.01f) hold += to.normalized * 0.2f;
+            to.y = Mathf.Clamp(to.y, -0.1f, 0.25f);
+            if (to.sqrMagnitude > 0.01f) hold += to.normalized * 0.09f;
             Reach(false, hold, 1f);
             Grip(false, 0.95f);
         }
