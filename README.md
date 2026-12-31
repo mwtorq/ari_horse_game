@@ -1606,6 +1606,7 @@ Use those only for testing a branch.
   - They never climb onto a water slide, its rim or its top platform, and wait at its foot while you ride it (B2021).
   - On foot they walk with you and sit down when you stop, and Send home sends them back to the house.
   - You never step on them: you go around your dogs and cats, and they get up and move out of your way (B1903).
+  - Nor do they walk through you: on foot, a pet that comes up to you stops short of your legs (B2022).
   - When your horse, a wall or another pet is in their spot, they settle at the nearest free one, or sit where they are (B1863).
   - They stay with you, on every trip and after a break from the game, until you send them home yourself.
   - Send home on the riding button asks for a second tap, so a stray tap can't send them away.
@@ -1896,6 +1897,7 @@ Use those only for testing a branch.
   - Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
   - Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
   - Walkers, mostly in office and smart city clothes, go around the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
+  - Nobody walks through you or your horse: a walker stops short of you, whatever they are doing, and if you stay in the way they turn back after a few seconds (B2022).
   - Many carry something in their hand: office workers a leather briefcase or a takeaway coffee, shoppers a kraft or white paper bag with twisted paper handles.
   - Now and then two walkers who meet stop on the sidewalk to chat a while, one talking and one listening, and someone stops to look in a shop window for a few seconds.
   - By day about one grown-up in three has a child along, who walks beside them half a step behind, stops and crosses with them and gets on the bus with them, and children are home by 7 PM.

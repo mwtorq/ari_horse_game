@@ -688,6 +688,16 @@ namespace Pets
                 held = free.magnitude < step.magnitude * 0.3f;
                 step = free;
             }
+            // Nor through you: you are part of the pack, so the casts above leave you out (B2022; user: "Other person too",
+            // after people walked through you). On foot it stops short of your body rather than step into it; a horse you
+            // ride is kept clear below with the other horses.
+            if (!m.air && !player.Riding && step.sqrMagnitude > 1e-8f)
+            {
+                Vector3 you = player.transform.position, now = p - you, then = p + step - you;
+                now.y = then.y = 0f;
+                float room = 0.32f + half * 0.6f;
+                if (then.magnitude < room && then.sqrMagnitude < now.sqrMagnitude) { step = Vector3.zero; held = true; }
+            }
             var next = p + step;
             next.y = m.y;
             // Nor through a horse, whose physics body is only a post at its middle (B1911): out from its trunk, legs and neck, head
