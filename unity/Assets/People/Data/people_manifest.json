@@ -5748,6 +5748,276 @@
     "doubleSided": true,
     "smoothness": 0.55
    }
+  },
+  "RB_Gardener_Male_01": {
+   "m106_body": {
+    "base": "RB_m106_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m106_body_nor.png"
+   },
+   "m106_head": {
+    "base": "RB_m106_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m106_head_nor.png"
+   },
+   "m106_opacity": {
+    "base": "RB_m106_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": false
+   }
+  },
+  "RB_Business_Male_07": {
+   "m018_body": {
+    "base": "RB_m018_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m018_body_nor.png"
+   },
+   "m018_head": {
+    "base": "RB_m018_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m018_head_nor.png"
+   }
+  },
+  "RB_Business_Male_06": {
+   "m025_body": {
+    "base": "RB_m025_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m025_body_nor.png"
+   },
+   "m025_head": {
+    "base": "RB_m025_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m025_head_nor.png"
+   }
+  },
+  "RB_Business_Male_05": {
+   "m016_body": {
+    "base": "RB_m016_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m016_body_nor.png"
+   },
+   "m016_head": {
+    "base": "RB_m016_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m016_head_nor.png"
+   }
+  },
+  "RB_Construction_Male_05": {
+   "m104_body": {
+    "base": "RB_m104_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m104_body_nor.png"
+   },
+   "m104_head": {
+    "base": "RB_m104_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m104_head_nor.png"
+   }
+  },
+  "RB_Construction_Male_03": {
+   "m102_body": {
+    "base": "RB_m102_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m102_body_nor.png"
+   },
+   "m102_head": {
+    "base": "RB_m102_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m102_head_nor.png"
+   }
+  },
+  "RB_Construction_Male_04": {
+   "m103_body": {
+    "base": "RB_m103_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m103_body_nor.png"
+   },
+   "m103_head": {
+    "base": "RB_m103_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m103_head_nor.png"
+   }
+  },
+  "RB_Construction_Male_06": {
+   "m105_body": {
+    "base": "RB_m105_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m105_body_nor.png"
+   },
+   "m105_head": {
+    "base": "RB_m105_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_m105_head_nor.png"
+   }
+  },
+  "RB_Security_Female_01": {
+   "f170_body": {
+    "base": "RB_f170_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f170_body_nor.png"
+   },
+   "f170_head": {
+    "base": "RB_f170_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f170_head_nor.png"
+   }
+  },
+  "RB_Medical_Female_01": {
+   "f152_body": {
+    "base": "RB_f152_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f152_body_nor.png"
+   },
+   "f152_head": {
+    "base": "RB_f152_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f152_head_nor.png"
+   },
+   "f152_opacity": {
+    "base": "RB_f152_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": false
+   }
+  },
+  "RB_Female_Adult_06": {
+   "f202_body": {
+    "base": "RB_f202_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f202_body_nor.png"
+   },
+   "f202_head": {
+    "base": "RB_f202_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f202_head_nor.png"
+   },
+   "f202_opacity": {
+    "base": "RB_f202_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": false
+   }
+  },
+  "RB_Business_Female_04": {
+   "f020_body": {
+    "base": "RB_f020_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f020_body_nor.png"
+   },
+   "f020_head": {
+    "base": "RB_f020_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f020_head_nor.png"
+   },
+   "f020_opacity": {
+    "base": "RB_f020_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": false
+   }
+  },
+  "RB_Female_Adult_11": {
+   "f011_body": {
+    "base": "RB_f011_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f011_body_nor.png"
+   },
+   "f011_head": {
+    "base": "RB_f011_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f011_head_nor.png"
+   },
+   "f011_opacity": {
+    "base": "RB_f011_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": false
+   }
+  },
+  "RB_Medical_Female_02": {
+   "f153_body": {
+    "base": "RB_f153_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f153_body_nor.png"
+   },
+   "f153_head": {
+    "base": "RB_f153_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f153_head_nor.png"
+   },
+   "f153_opacity": {
+    "base": "RB_f153_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": false
+   }
+  },
+  "RB_Female_Party_02": {
+   "f022_body": {
+    "base": "RB_f022_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f022_body_nor.png"
+   },
+   "f022_head": {
+    "base": "RB_f022_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f022_head_nor.png"
+   },
+   "f022_opacity": {
+    "base": "RB_f022_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": false
+   }
+  },
+  "RB_Construction_Female_01": {
+   "f101_body": {
+    "base": "RB_f101_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f101_body_nor.png"
+   },
+   "f101_head": {
+    "base": "RB_f101_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f101_head_nor.png"
+   }
+  },
+  "RB_Female_Party_01": {
+   "f010_body": {
+    "base": "RB_f010_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f010_body_nor.png"
+   },
+   "f010_head": {
+    "base": "RB_f010_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f010_head_nor.png"
+   },
+   "f010_opacity": {
+    "base": "RB_f010_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": false
+   }
+  },
+  "RB_Sports_Female_02": {
+   "f013_body": {
+    "base": "RB_f013_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f013_body_nor.png"
+   },
+   "f013_head": {
+    "base": "RB_f013_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f013_head_nor.png"
+   },
+   "f013_opacity": {
+    "base": "RB_f013_opacity_col.png",
+    "smoothness": 0.3,
+    "alphaClip": 0.4,
+    "doubleSided": false
+   }
   }
  },
  "townsfolk": {

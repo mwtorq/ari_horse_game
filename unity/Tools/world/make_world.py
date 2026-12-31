@@ -3372,7 +3372,8 @@ for k_ in range(22):
     z_ = zl_ + float(rng_w.uniform(34, 70))
     if road_d[int((z_ + HALF) / D), int((x_ + HALF) / D)] < 10:
         continue
-    put("Hoodoo", x_, z_, r=float(rng_w.uniform(0, 360)), s=float(rng_w.uniform(0.5, 1.3)), col=2, dy=-0.3)
+    hr_, hs_ = float(rng_w.uniform(0, 360)), float(rng_w.uniform(0.5, 1.3))        # fallen sandstone boulders, half sunk in the
+    put("BeachRock", x_, z_, r=hr_, s=[2.6 * hs_, 1.9 * hs_, 2.2 * hs_], col=2, dy=-0.55 * hs_)   # turf (they were mushroom spires)
 _r90 = np.random.default_rng(9016)                                            # piles of fallen rock right against the ledges
 for k_ in range(60):
     x_ = float(_r90.uniform(BLUFF_LINE[0][0] + 20, BLUFF_LINE[-1][0] - 20))

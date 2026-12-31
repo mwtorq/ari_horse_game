@@ -114,11 +114,21 @@ namespace Style.EditorTools
             };
 
             var grower = UnityEngine.Object.FindFirstObjectByType<World.WorldGrass>();
+            // Grass tiles grown for the stills of one pass. Each tile is grown once in a pass and given back when the
+            // pass ends, not after every still: in run 52918319158 every still on a grass tile added 50 to 140 MB that
+            // never came back (views with no grass added nothing), and views that share a tile grew it again each time.
+            var grown = new System.Collections.Generic.HashSet<Terrain>();
+            void GiveBack()
+            {
+                foreach (var t in grown) if (t != null) World.WorldGrass.Clear(t);
+                grown.Clear();
+            }
             try
             {
                 for (int pass = 0; pass < 2; pass++)
                 {
                     string tag = pass == 0 ? "before" : "after";
+                    GiveBack();                                     // the style changes the grass, so it is grown again
                     if (pass == 1) StyleLook.Apply();
                     // the ranch yard, from the game's own starting camera
                     cam.transform.SetPositionAndRotation(main.transform.position, main.transform.rotation);
@@ -141,25 +151,22 @@ namespace Style.EditorTools
                         cam.transform.position = p;
                         cam.transform.rotation = Quaternion.LookRotation(q - p);
                         // world grass grows only near the player; grow it around this camera for the still
-                        var grown = new System.Collections.Generic.List<Terrain>();
                         if (grower != null)
                             foreach (var t in Terrain.activeTerrains)
                             {
                                 if (t == null || t.terrainData == null || t.GetComponentInParent<World.WorldGrass>() == null) continue;
                                 Vector3 o = t.transform.position, s = t.terrainData.size;
-                                if (new Rect(o.x - 200f, o.z - 200f, s.x + 400f, s.z + 400f).Contains(new Vector2(p.x, p.z)))
-                                {
+                                if (new Rect(o.x - 200f, o.z - 200f, s.x + 400f, s.z + 400f).Contains(new Vector2(p.x, p.z))
+                                    && grown.Add(t))
                                     grower.Grow(t);
-                                    grown.Add(t);
-                                }
                             }
                         render(cam, Path.Combine(dir, $"style-{v.name}-{tag}.png"));
-                        foreach (var t in grown) World.WorldGrass.Clear(t);
                     }
                 }
             }
             finally
             {
+                GiveBack();
                 StyleLook.Restore();
             }
             try { DeviceGround(cam, main, dir, render); }

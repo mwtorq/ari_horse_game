@@ -25,7 +25,9 @@ def relief(col_path, seed):
     rng = np.random.default_rng(seed)
     grain = Image.fromarray((rng.random((512, 512)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
     grain = np.asarray(grain).astype(np.float32) / 255.0 - 0.5
-    h = fine * 2.2 + mid * 1.2 + grain * 0.035
+    # Pores and the finest creases only, and faintly: with the broader folds in, freckles became bumps and foreheads
+    # went lumpy (build 3711).
+    h = fine * 1.2 + mid * 0.25 + grain * 0.03
     gy, gx = np.gradient(h)
     # Flat at the edge of every island: the step from skin to the map's plain fill is not a ridge on the body, and
     # would show as a raised line along each seam.
@@ -36,7 +38,7 @@ def relief(col_path, seed):
     plain = Image.fromarray(plain).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(7))    # no specks
     near = np.asarray(plain.filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255.0
     keep = np.clip(1.0 - near * 1.6, 0.0, 1.0)
-    k = 3.5
+    k = 1.6
     nx, ny, nz = -gx * k * keep, gy * k * keep, np.ones_like(h)          # image rows run down the map, v runs up
     ln = np.sqrt(nx * nx + ny * ny + nz * nz)
     out = np.dstack([nx / ln, ny / ln, nz / ln]) * 0.5 + 0.5

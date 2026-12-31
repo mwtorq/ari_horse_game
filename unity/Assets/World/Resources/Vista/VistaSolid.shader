@@ -50,6 +50,13 @@ Shader "World/Vista Solid"
                 o.color = pow(abs(v.color.rgb), 2.2) * 1.4;        // as bright as the real ones beside them (build 2868)
                 o.positionWS.w = kind;
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+                // no two buildings are the same shade from far off (B1984, build 3711: the city read as one dark color):
+                // each copy is a little lighter or darker and a little warmer or cooler, by where it stands
+                float3 home = TransformObjectToWorld(float3(0.0, 0.0, 0.0));
+                float2 pick = frac(sin(float2(dot(home.xz, float2(12.9898, 78.233)), dot(home.xz, float2(39.346, 11.135)))) * 43758.5453);
+                float walls = o.normalWS.y < 0.7 ? 1.0 : 0.45;
+                o.color *= lerp(1.0, lerp(0.86, 1.18, pick.x), walls);
+                o.color *= lerp(half3(1.0, 1.0, 1.0), lerp(half3(1.05, 1.0, 0.93), half3(0.95, 1.0, 1.06), pick.y), walls);
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 if (v.uv.x < _Near) o.positionCS = float4(2.0, 2.0, 2.0, 1.0);        // all its corners in one point: nothing drawn
                 return o;
@@ -84,8 +91,8 @@ Shader "World/Vista Solid"
                 {
                     // roofs, streets and paved blocks are never one flat color (B1984): weather in patches, large and small
                     float2 p = i.positionWS.xz;
-                    half wear = half(Bump(p / 41.0) * 0.55 + Bump(p / 9.0) * 0.45);
-                    c *= 0.86h + 0.28h * wear;
+                    half wear = half(Bump(p / 130.0) * 0.4 + Bump(p / 41.0) * 0.35 + Bump(p / 9.0) * 0.25);
+                    c *= 0.78h + 0.44h * wear;
                 }
                 half3 lit = 0.0h;
                 if (i.positionWS.w > 1.5) lit = half3(0.9h, 0.62h, 0.3h) * (_VistaNight * 0.8h);
