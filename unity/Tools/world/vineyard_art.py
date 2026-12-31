@@ -521,6 +521,24 @@ def tasting(G):
     for x in xs:
         for k in range(9):
             spots.append(((x + rng.uniform(-0.12, 0.12), y0 + 0.25 + rng.uniform(-0.14, 0.12), 1.2 + k * 0.18), rng.uniform(0.3, 0.42), rng.uniform(55, 90)))
+    # Half-barrel planters at the arbor's corners and a pyramid of show barrels by the side wall (B1984, second pass)
+    for px in (-hw + 0.1, hw - 0.1):
+        B.m.cyl("t_wood", (px, y0 - 0.5, -0.3), 0.36, 0.78, sides=14, r1=0.42)
+        for hz in (0.06, 0.36):
+            B.m.cyl("t_iron", (px, y0 - 0.5, hz), 0.415, 0.035, sides=14, cap=False)
+        B.m.cyl("g_soil", (px, y0 - 0.5, 0.44), 0.38, 0.02, sides=14)
+        for k in range(12):
+            q = rng.uniform(0, 6.283)
+            r_ = rng.uniform(0, 0.28)
+            fx, fy = px + r_ * math.cos(q), y0 - 0.5 + r_ * math.sin(q)
+            blob(B.m, "g_leaf", (fx, fy, 0.53), (0.1, 0.1, 0.09), rng, jitter=0.3, subdiv=0)
+            blob(B.m, rng.choice(("t_red", "t_petal", "t_white", "t_petal")), (fx, fy, 0.64), (0.04, 0.04, 0.035), rng, jitter=0.2, subdiv=0)
+        B.col((px, y0 - 0.5, 0.25), (0.8, 0.8, 0.5))
+    for k, (by, bz) in enumerate(((-1.6, 0.36), (-0.85, 0.36), (-0.1, 0.36), (-1.22, 1.0), (-0.47, 1.0), (-0.85, 1.64))):
+        B.barrel((hw + 0.3, by, bz), rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    for by in (-2.02, 0.32):
+        B.box("t_wood_old", (hw + 0.76, by, 0.1), (0.9, 0.12, 0.2))
+    B.col((hw + 0.76, -0.85, 1.0), (0.95, 2.3, 2.0))
     ob, cols = B.done()
     vm = Build(G, "ArborGrapes")
     for k in range(34):
@@ -860,6 +878,25 @@ def barn(G):
         for q in (-0.48, 0.0, 0.48):
             B.box("t_wood_old", (hw + 0.85 + q, 0.6, z + 0.055), (0.09, 1.1, 0.09), rot=(0, 0, 0.03 * (k % 2)))
     B.col((hw + 0.85, 0.6, 0.36), (1.12, 1.14, 0.76))
+    # A galvanized water tank on a timber stand beside the barn, and a pile of spare trellis posts (second pass)
+    tx, ty = -hw - 2.4, 1.2
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            B.box("t_timber", (tx + sx * 0.8, ty + sy * 0.8, 1.05), (0.16, 0.16, 3.1))
+            B.col((tx + sx * 0.8, ty + sy * 0.8, 1.3), (0.2, 0.2, 2.6))
+        m.beam("t_timber", (tx + sx * 0.8, ty - 0.8, 0.5), (tx + sx * 0.8, ty + 0.8, 2.3), 0.08)
+        m.beam("t_timber", (tx - 0.8, ty + sx * 0.8, 2.3), (tx + 0.8, ty + sx * 0.8, 0.5), 0.08)
+    B.box("t_wood_old", (tx, ty, 2.66), (2.1, 2.1, 0.12))
+    m.cyl("t_corr", (tx, ty, 2.72), 0.95, 1.5, sides=20)
+    m.cyl("t_corr", (tx, ty, 4.22), 0.98, 0.34, sides=20, r1=0.08)
+    for hz in (2.8, 3.45, 4.12):
+        m.cyl("t_iron", (tx, ty, hz), 0.965, 0.05, sides=20, cap=False)
+    B.box("t_iron", (tx + 0.98, ty, 1.45), (0.05, 0.05, 2.9))
+    B.box("t_iron", (tx + 1.08, ty, 0.42), (0.2, 0.05, 0.05))
+    for k in range(11):
+        r = rng.uniform(0.045, 0.06)
+        m.cyl("t_wood_old", (hw + 1.9 + (k % 4) * 0.13 + (k // 4) * 0.06, -3.0, 0.02 + (k // 4) * 0.11 + r), r, 2.5, sides=7, rot=Matrix.Rotation(math.radians(-90 + rng.uniform(-2, 2)), 4, 'X'))
+    B.col((hw + 2.1, -1.75, 0.18), (0.6, 2.5, 0.36))
     return B.done()
 
 
@@ -1092,6 +1129,41 @@ def vhouse(G):
     B.shelf(2.9, hd - T - 0.02, F, 1.8, 2.0, -1, 5, books, d=0.3)
     B.solid("t_wood_old", (hx - 0.3, -2.4, F + 0.45), (0.5, 1.4, 0.9)); m.cyl("g_cream", (hx - 0.3, -2.7, F + 0.9), 0.07, 0.24, sides=12, r1=0.05); B.jar(hx - 0.3, -2.1, F + 0.9, "t_grape")
     B.pendant(-2.6, -0.7, ceil - 0.05, 2.1); B.pendant(2.6, 0.9, ceil - 0.05, 2.25, "g_cream"); B.pendant(-3.1, 2.7, ceil - 0.05, 2.25, "g_cream")
+    # The kitchen garden beside the house (B1984, second pass): a picket fence with a gap for the gate, three raised
+    # beds of greens and staked tomatoes, a split-log pile by the back door.
+    rng = B.rng
+    gx0, gx1, gy0, gy1 = -hw - 6.6, -hw - 1.2, -3.2, 2.6
+    for (ax, ay, bx, by) in ((gx0, gy0, gx1, gy0), (gx0, gy1, gx1, gy1), (gx0, gy0, gx0, gy1), (gx1, gy0, gx1, -0.9), (gx1, 0.3, gx1, gy1)):
+        n = max(1, int(round(math.hypot(bx - ax, by - ay) / 0.15)))
+        along_x = abs(bx - ax) > abs(by - ay)
+        for zr in (0.3, 0.72):
+            B.box("t_trim", ((ax + bx) / 2, (ay + by) / 2, zr), (abs(bx - ax) + 0.04, 0.04, 0.07) if along_x else (0.04, abs(by - ay) + 0.04, 0.07))
+        for k in range(n + 1):
+            px, py = ax + (bx - ax) * k / n, ay + (by - ay) * k / n
+            post = k % 12 == 0 or k == n
+            B.box("t_trim", (px, py, 0.3 if post else 0.47), ((0.1, 0.1, 1.5) if post else ((0.09, 0.02, 0.86) if along_x else (0.02, 0.09, 0.86))))
+        B.col(((ax + bx) / 2, (ay + by) / 2, 0.5), (abs(bx - ax) + 0.1, 0.1, 1.0) if along_x else (0.1, abs(by - ay) + 0.1, 1.0))
+    for k, bx in enumerate((gx0 + 1.0, gx0 + 2.7, gx0 + 4.4)):
+        B.box("t_wood_old", (bx, -0.3, 0.1), (1.1, 4.4, 0.34))
+        B.box("g_soil", (bx, -0.3, 0.275), (0.98, 4.28, 0.02))
+        for j in range(22):
+            py = -2.3 + j * 0.19 + rng.uniform(-0.03, 0.03)
+            for q in (-0.25, 0.25):
+                if k == 1:                                                                 # tomatoes on stakes
+                    if j % 3:
+                        continue
+                    B.box("t_wood_old", (bx + q, py, 0.75), (0.025, 0.025, 1.0))
+                    blob(m, "g_leaf", (bx + q, py, 0.7), (0.2, 0.2, 0.42), rng, jitter=0.3, subdiv=1)
+                    for t in range(4):
+                        blob(m, "t_red", (bx + q + rng.uniform(-0.16, 0.16), py + rng.uniform(-0.16, 0.16), rng.uniform(0.45, 0.95)), (0.035, 0.035, 0.032), rng, jitter=0.1, subdiv=0)
+                else:
+                    blob(m, "g_leaf", (bx + q + rng.uniform(-0.04, 0.04), py, 0.34), (0.11, 0.1, rng.uniform(0.07, 0.13)), rng, jitter=0.35, subdiv=0)
+    for row in range(4):
+        for k in range(9):
+            r = rng.uniform(0.07, 0.1)
+            m.cyl(rng.choice(("t_wood", "t_wood_old", "t_timber")), (-2.6 + k * 0.19 + (row % 2) * 0.09, hd + 0.06, 0.02 + row * 0.17 + r), r, 0.42, sides=7,
+                  rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+    B.col((-1.8, hd + 0.27, 0.36), (1.9, 0.46, 0.72))
     return B.done()
 
 

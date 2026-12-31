@@ -331,7 +331,7 @@ def winery(G):
     m.cyl("t_iron", (0, y0 - 0.3, DH + 0.7), 0.12, 0.3, sides=8, r1=0.08)
     m.cyl("lamp_bulb", (0, y0 - 0.3, DH + 0.67), 0.08, 0.04, sides=8)
     # Outside detail (B1984, the 85% pass): rafter tails under both eaves, a ridge board, a hoist beam with its rope
-    # over the loft window, barrels and a planted stone trough by the door, weeds at the wall foot, and an old
+    # over the loft window, barrels and a planted stone trough at the side wall, weeds at the wall foot, and an old
     # grapevine trained up the sunny side wall (the vine rows' leaf cards, so it turns with the seasons).
     a_ = math.atan2(RISE, W / 2)
     for sx in (-1, 1):
@@ -343,18 +343,19 @@ def winery(G):
     m.beam("t_timber", (0, y0 + 0.1, EH + 2.0), (0, y0 - 0.9, EH + 2.5), 0.1)
     m.box("t_rope", (0, y0 - 1.3, EH + 1.55), (0.03, 0.03, 1.9))
     m.cyl("t_iron", (0, y0 - 1.3, EH + 0.5), 0.07, 0.14, sides=8)
-    for bx_, bh_ in ((-4.75, 0.95), (-4.05, 0.95)):                                        # two standing barrels
-        m.cyl("t_wood", (bx_, y0 - 0.55, -0.3), 0.3, bh_ + 0.3, sides=14)
-        m.cyl("t_wood", (bx_, y0 - 0.55, 0.16), 0.36, 0.5, sides=14)
+    sx_ = -(W / 2 + 0.5)                                                                   # by the side wall, clear of the yard's own props
+    for by_, bh_ in ((-7.6, 0.95), (-6.85, 0.95)):                                         # two standing barrels
+        m.cyl("t_wood", (sx_, by_, -0.3), 0.3, bh_ + 0.3, sides=14)
+        m.cyl("t_wood", (sx_, by_, 0.16), 0.36, 0.5, sides=14)
         for hz_ in (0.08, 0.34, 0.6, 0.86):
-            m.cyl("t_iron", (bx_, y0 - 0.55, hz_), 0.335 + 0.03 * (0.2 < hz_ < 0.7), 0.035, sides=14, cap=False)
-        cols.append((bx_, y0 - 0.55, 0.47, 0.6, 0.6, 0.95))
-    solid("t_stone", (-3.0, y0 - 0.55, 0.05), (1.3, 0.55, 0.7))                           # stone trough, planted
-    m.box("g_soil", (-3.0, y0 - 0.55, 0.405), (1.1, 0.37, 0.02))
+            m.cyl("t_iron", (sx_, by_, hz_), 0.335 + 0.03 * (0.2 < hz_ < 0.7), 0.035, sides=14, cap=False)
+        cols.append((sx_, by_, 0.47, 0.6, 0.6, 0.95))
+    solid("t_stone", (sx_, -5.2, 0.05), (0.55, 1.3, 0.7))                                  # stone trough, planted
+    m.box("g_soil", (sx_, -5.2, 0.405), (0.37, 1.1, 0.02))
     for k in range(9):
-        fx_ = -3.5 + k * 0.125 + rng.uniform(-0.03, 0.03)
-        _blob(m, "g_leaf", (fx_, y0 - 0.55 + rng.uniform(-0.08, 0.08), 0.47), (0.1, 0.1, 0.08), rng, jitter=0.3, subdiv=0)
-        _blob(m, rng.choice(("t_petal", "t_red", "t_white")), (fx_, y0 - 0.55 + rng.uniform(-0.1, 0.1), 0.56), (0.035, 0.035, 0.03), rng, jitter=0.2, subdiv=0)
+        fy_ = -5.7 + k * 0.125 + rng.uniform(-0.03, 0.03)
+        _blob(m, "g_leaf", (sx_ + rng.uniform(-0.08, 0.08), fy_, 0.47), (0.1, 0.1, 0.08), rng, jitter=0.3, subdiv=0)
+        _blob(m, rng.choice(("t_petal", "t_red", "t_white")), (sx_ + rng.uniform(-0.1, 0.1), fy_, 0.56), (0.035, 0.035, 0.03), rng, jitter=0.2, subdiv=0)
     for sx in (-1, 1):                                                                     # weeds along the side walls
         for k in range(16):
             _blob(m, "g_leaf", (sx * (W / 2 + rng.uniform(0.08, 0.3)), rng.uniform(y0 + 0.4, y1 - 0.4), rng.uniform(-0.02, 0.08)),
