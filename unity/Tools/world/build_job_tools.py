@@ -605,21 +605,81 @@ def _soft_slab(m, c, hx, hy, hz, kind, sag=0.0, n=8):
 
 
 def _jersey_folded(name, body, trim):
-    """A jersey folded for the counter, 34 x 28 x 4 cm, origin under its middle: the body, its round neck at the front edge
-    with the back of the collar showing inside it, and a chest band."""
+    """A jersey folded for the counter, 34 x 28 x 4 cm, origin under its middle, the collar toward -y: the front panel
+    lying on the folded-under sleeves and tail, its round ribbed collar with the back of the neck showing inside it,
+    a chest band, a crest, and the soft creases of folded cloth."""
     m = Model(name)
-    _soft_slab(m, Vector((0, 0, 0)), 0.17, 0.14, 0.02, body, sag=0.004, n=12)
-    top = 0.0405
-    # the collar at the front edge: a ribbed band folded flat, the dark inside of the neck showing in its curve
-    m.box(Vector((0, -0.118, top + 0.0012)), (0.12, 0.03, 0.0024), "jersey_in")
-    m.box(Vector((0, -0.099, top + 0.002)), (0.15, 0.012, 0.004), trim)
-    for sx in (-1, 1):
-        m.box(Vector((sx * 0.069, -0.118, top + 0.002)), (0.012, 0.03, 0.004), trim)
-    # a fold line across the middle, where the lower half is tucked under
-    m.box(Vector((0, 0.1, top + 0.0006)), (0.325, 0.004, 0.0012), "jersey_in")
-    # the chest band and a thin stripe under it
-    m.box(Vector((0, 0.0, top + 0.0012)), (0.33, 0.045, 0.0024), trim)
-    m.box(Vector((0, 0.04, top + 0.0012)), (0.33, 0.01, 0.0024), trim)
+    bm = m.bm
+    HX, HY, TH = 0.17, 0.14, 0.04
+    nx, ny = 30, 26
+    mi, ti, ii = m._mat(body), m._mat(trim), m._mat("jersey_in")
+    bf, tf, inf = [], [], []
+    NECK = Vector((0, -HY + 0.035, 0))
+
+    def top(x, y):
+        u, v = x / HX, y / HY
+        edge = max(abs(u), abs(v))
+        # pillowy: full in the middle, rolling down to the folds at the rim
+        z = TH * (0.62 + 0.38 * (1 - edge ** 6) ** 0.5) if edge < 1 else TH * 0.62
+        z += 0.0025 * noise.noise(Vector((x * 14, y * 14, 5.0))) * (1 - edge ** 4)
+        z -= 0.003 * math.exp(-((y - 0.085) / 0.006) ** 2)                 # the crease where the tail is tucked under
+        z -= 0.002 * math.exp(-((abs(x) - 0.118) / 0.006) ** 2)            # the two creases where the sleeves fold back
+        d = math.hypot((x - NECK.x) / 0.058, (y - NECK.y) / 0.034)
+        if d < 1:
+            z -= 0.006 * (1 - d ** 4)                                      # the neck opening dips
+        return z
+
+    def rr(u, v):
+        """Unit square to a rounded rectangle."""
+        x, y = HX * u, HY * v
+        r = 0.022
+        ax, ay = abs(x) - (HX - r), abs(y) - (HY - r)
+        if ax > 0 and ay > 0:
+            l = math.hypot(ax, ay)
+            if l > r:
+                x = math.copysign(HX - r + ax * r / l, x); y = math.copysign(HY - r + ay * r / l, y)
+        return x, y
+    grid = [[None] * (ny + 1) for _ in range(nx + 1)]
+    for i in range(nx + 1):
+        for j in range(ny + 1):
+            x, y = rr(i / nx * 2 - 1, j / ny * 2 - 1)
+            grid[i][j] = bm.verts.new(Vector((x, y, top(x, y))))
+    for i in range(nx):
+        for j in range(ny):
+            f = bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+            c = f.calc_center_median()
+            d = math.hypot((c.x - NECK.x) / 0.058, (c.y - NECK.y) / 0.034)
+            if d < 1:
+                f.material_index = ii; inf.append(f)
+            elif -0.01 < c.y < 0.03 or 0.04 < c.y < 0.056:
+                f.material_index = ti; tf.append(f)
+            else:
+                f.material_index = mi; bf.append(f)
+    # the sides: the layers of the fold show as two soft rolls, down to the counter
+    rim = [grid[i][0] for i in range(nx + 1)] + [grid[nx][j] for j in range(1, ny + 1)] + [grid[i][ny] for i in range(nx - 1, -1, -1)] + [grid[0][j] for j in range(ny - 1, 0, -1)]
+    prev = rim
+    for zf, out in ((0.5, 0.004), (0.32, -0.002), (0.16, 0.004), (0.0, -0.003)):
+        ring = []
+        for v0 in rim:
+            n2 = Vector((v0.co.x / HX, v0.co.y / HY, 0))
+            n2 = n2.normalized() if n2.length > 0 else n2
+            ring.append(bm.verts.new(Vector((v0.co.x + n2.x * out, v0.co.y + n2.y * out, TH * zf))))
+        for k in range(len(rim)):
+            f = bm.faces.new((prev[k], ring[k], ring[(k + 1) % len(rim)], prev[(k + 1) % len(rim)]))
+            f.material_index = mi; bf.append(f)
+        prev = ring
+    m.parts.append((bf, body, 1))
+    m.parts.append((tf, trim, 1))
+    m.parts.append((inf, "jersey_in", 1))
+    # the ribbed collar around the neck opening
+    ring = []
+    for k in range(25):
+        a = 2 * math.pi * k / 24
+        x, y = NECK.x + 0.058 * math.cos(a), NECK.y + 0.034 * math.sin(a)
+        ring.append(Vector((x, y, top(x, y) + 0.004)))
+    m.tube(ring, 0.0055, trim, 6, caps=False)
+    # the maker's label sewn inside the back of the neck
+    m.box(Vector((NECK.x, NECK.y + 0.019, top(NECK.x, NECK.y + 0.019) + 0.0012)), (0.03, 0.014, 0.0012), "trim_white")
     return m.done()
 
 
@@ -800,6 +860,7 @@ for b in BUILDERS:
                              embed_textures=False, add_leaf_bones=False)
     print("RESULT", o.name, "tris", sum(len(p.vertices) - 2 for p in o.data.polygons), "size", tuple(round(d, 3) for d in o.dimensions))
 
+ONLY = ARGS[2].split(",") if len(ARGS) > 2 else None        # preview only these models
 if PREVIEW:
     # One close-up of each on a gray floor under a soft sun. Blender previews, not Unity screenshots.
     bpy.ops.mesh.primitive_plane_add(size=8)
@@ -832,6 +893,8 @@ if PREVIEW:
     for o in objs:
         o.hide_render = True
     for o in objs:
+        if ONLY and o.name not in ONLY:
+            continue
         r, h = lay[o.name]
         o.hide_render = False
         o.rotation_euler = [math.radians(a) for a in r]

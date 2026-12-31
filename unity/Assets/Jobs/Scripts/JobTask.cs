@@ -307,7 +307,7 @@ namespace Jobs
             {
                 var go = new GameObject("JobLeadRope");
                 rope = go.AddComponent<LineRenderer>();
-                rope.positionCount = 7;
+                rope.positionCount = 13;
                 rope.startWidth = rope.endWidth = 0.024f;      // a lead rope is finger thick; 0.014 hardly showed
                 rope.sharedMaterial = Plain("rope", new Color(0.62f, 0.52f, 0.36f), 0f);
                 rope.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -317,9 +317,9 @@ namespace Jobs
             Vector3 a = handR.position;
             Vector3 b = ledHead != null ? ledHead.position - Vector3.up * 0.12f : led.position + led.forward * 1.05f + Vector3.up * 1.2f;
             float slack = Mathf.Clamp(3.2f - Vector3.Distance(a, b), 0f, 0.8f) * 0.5f;      // it hangs when you stand close
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < 13; i++)
             {
-                float t = i / 6f;
+                float t = i / 12f;
                 rope.SetPosition(i, Vector3.Lerp(a, b, t) - Vector3.up * (Mathf.Sin(t * Mathf.PI) * slack));
             }
         }
@@ -641,6 +641,19 @@ namespace Jobs
                 Pose(g.move, workT, g.height, P, F, R, U);
             }
             else if (propName.Length > 0 && prop != null) HoldLoad(P, F, R, U);
+            else if (led != null && !goingHome) LeadHand(P, R, U);
+        }
+
+        /// <summary>Leading a horse (B1984): the rope hand is carried at the hip, held out a little toward the horse's head,
+        /// fingers closed on the rope. A hand hanging straight down with a rope out of it read as nobody holding it.</summary>
+        void LeadHand(Vector3 P, Vector3 R, Vector3 U)
+        {
+            Vector3 hold = P + U * 1.04f + R * 0.24f;
+            Vector3 to = (ledHead != null ? ledHead.position : led.position + U * 1.4f) - hold;
+            to.y = Mathf.Clamp(to.y, -0.2f, 0.5f);
+            if (to.sqrMagnitude > 0.01f) hold += to.normalized * 0.2f;
+            Reach(false, hold, 1f);
+            Grip(false, 0.95f);
         }
 
         /// <summary>What you carry between spots: a crate or a flake in both arms, anything else hanging from the right hand.</summary>
@@ -824,7 +837,7 @@ namespace Jobs
                 string n = t.name.ToLowerInvariant();
                 if (n.Contains("head") && !n.Contains("end") && (jt.ledHead == null || n.Length < jt.ledHead.name.Length)) jt.ledHead = t;
             }
-            jt.Grip(false, 0.95f);
+            jt.LeadHand(figure.position, figure.right, Vector3.up);
             jt.DrawRope(true);
             if (jt.rope != null) made.Add(jt.rope.gameObject);
             jt.rope = null; jt.led = null;

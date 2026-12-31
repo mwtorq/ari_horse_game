@@ -62,6 +62,7 @@ def chapel(G):
     an altar, a pulpit and hanging lamps."""
     Mesh, _prism = G["Mesh"], G["_prism"]
     m = Mesh("RidgeChapel")
+    rng = random.Random(1021)
     W, L, T, F, EH, RISE = 8.0, 14.0, 0.25, 0.30, 5.6, 4.0      # width, length, wall, floor top, eave height, roof rise
     cols = []
 
@@ -170,11 +171,20 @@ def chapel(G):
         py = -4.8 + row * 1.15
         for sx in (-1, 1):
             px = sx * 2.0
-            solid("t_wood", (px, py, F + 0.23), (2.5, 0.42, 0.04), col=False)            # seat
-            solid("t_wood", (px, py + 0.24, F + 0.52), (2.5, 0.06, 0.55), col=False)    # back
+            # Pews face the altar at chair height, and you can sit in them (B1984, B1444): they faced the door, 25 cm high.
+            solid("t_wood", (px, py, F + 0.43), (2.5, 0.42, 0.04), col=False)            # seat
+            m.box("t_wood", (px, py + 0.17, F + 0.36), (2.44, 0.03, 0.1))               # its front apron
+            solid("t_wood", (px, py - 0.25, F + 0.62), (2.5, 0.05, 0.72), col=False, rot=(math.radians(-6), 0, 0))    # back
+            m.box("t_wood_old", (px, py - 0.3, F + 0.99), (2.56, 0.09, 0.04))            # cap rail
+            m.box("t_wood_old", (px, py - 0.34, F + 0.6), (2.3, 0.07, 0.03))             # hymnal rack for the row behind
+            m.box("t_wood_old", (px, py - 0.375, F + 0.65), (2.3, 0.015, 0.1))
+            for k in range(4):
+                m.box(("t_red", "g_soil", "t_green", "t_red")[(row + k) % 4], (px - 0.9 + k * 0.6 + rng.uniform(-0.08, 0.08), py - 0.345, F + 0.7), (0.13, 0.035, 0.19))
             for ex in (-1.22, 1.22):
-                m.box("t_wood", (px + ex, py + 0.05, F + 0.42), (0.06, 0.55, 0.84))     # pew ends
-            cols.append((px, py + 0.05, F + 0.42, 2.56, 0.56, 0.84))
+                m.box("t_wood", (px + ex, py - 0.05, F + 0.475), (0.06, 0.58, 0.95))     # pew ends
+                m.cyl("t_wood", (px + ex - 0.03, py - 0.05, F + 0.95), 0.2, 0.06, sides=12, rot=Matrix.Translation((0.03, 0, 0)) @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.03)))
+            cols.append((px, py - 0.05, F + 0.475, 2.56, 0.58, 0.95))
+            G["seats_along"](px - 1.19, py + 0.1, px + 1.19, py + 0.1, F + 0.45, 0, 1, 0.42, 0.45)
     m.box("t_red", (0, -1.05, F + 0.045), (1.1, 10.3, 0.04))                              # aisle runner, clear of the boards
     CH = 0.30                                                                              # low enough to step up to from the boards
     solid("t_wood", (0, 5.45, F + CH / 2), (W - 2 * T, 2.6, CH))                           # chancel step
@@ -189,6 +199,53 @@ def chapel(G):
     m.box("t_wood_old", (0, y1 - T - 0.04, 3.95), (0.8, 0.05, 0.12))
     solid("t_wood_old", (-2.6, 4.7, F + CH + 0.55), (0.9, 0.7, 1.1))                       # pulpit
     m.box("t_wood", (-2.6, 4.55, F + CH + 1.15), (1.0, 0.6, 0.06), rot=(math.radians(-14), 0, 0))
+    # The chancel, furnished (B1984): a paneled reredos behind the altar, a rail with turned balusters and a gap at
+    # the aisle, paneling on the altar and pulpit, flowers, an open Bible, tall candle stands, a rug, wall sconces.
+    zc = F + CH
+    yb = y1 - T
+    m.box("t_wood", (0, yb - 0.05, zc + 1.1), (3.6, 0.06, 2.2))
+    m.box("t_wood_old", (0, yb - 0.09, zc + 2.24), (3.8, 0.14, 0.12))
+    m.box("t_wood_old", (0, yb - 0.09, zc + 0.08), (3.7, 0.1, 0.16))
+    for k in range(4):
+        m.box("t_wood_old", (-1.8 + k * 1.2, yb - 0.09, zc + 1.15), (0.1, 0.05, 2.1))
+    for k in range(3):
+        cx_ = -1.2 + k * 1.2
+        m.box("t_wood_old", (cx_, yb - 0.085, zc + 1.2), (0.86, 0.02, 1.5))
+        m.cyl("t_wood_old", (cx_, yb - 0.075, zc + 1.95), 0.43, 0.02, sides=16, rot=Matrix.Translation((0, 0.01, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation((0, 0, -0.01)))
+    m.box("t_weave_red", (0, 5.2, zc + 0.012), (3.4, 1.3, 0.02))
+    for k in range(3):                                                                     # altar front panels
+        m.box("t_wood", (-0.64 + k * 0.64, 5.545, zc + 0.3), (0.5, 0.02, 0.36))
+    m.box("t_white", (0, 5.85, zc + 1.0), (0.42, 0.3, 0.025), rot=(math.radians(12), 0, 0))    # the open Bible
+    m.box("t_red", (0, 5.85, zc + 1.016), (0.012, 0.3, 0.004), rot=(math.radians(12), 0, 0))
+    for ax in (-0.92, 0.92):                                                               # flowers on the altar
+        m.cyl("g_gold", (ax, 6.05, zc + 0.985), 0.05, 0.2, sides=10, r1=0.075)
+        for k in range(7):
+            _blob(m, "g_leaf" if k < 3 else ("t_white", "t_petal")[k % 2], (ax + rng.uniform(-0.09, 0.09), 6.05 + rng.uniform(-0.06, 0.06), zc + 1.24 + rng.uniform(0, 0.12)),
+                  (0.06, 0.06, 0.06), rng, jitter=0.25, subdiv=0)
+    for ax in (-1.55, 1.55):                                                               # tall candle stands
+        m.cyl("g_gold", (ax, 6.1, zc), 0.14, 0.04, sides=10)
+        m.cyl("g_gold", (ax, 6.1, zc + 0.04), 0.025, 1.2, sides=8)
+        m.cyl("g_gold", (ax, 6.1, zc + 1.24), 0.07, 0.03, sides=10)
+        m.cyl("t_white", (ax, 6.1, zc + 1.27), 0.028, 0.3, sides=6)
+        cols.append((ax, 6.1, zc + 0.75, 0.2, 0.2, 1.5))
+    for sx in (-1, 1):                                                                     # the rail
+        x0_, x1_ = sx * 0.75, sx * (W / 2 - T - 0.05)
+        m.box("t_wood", ((x0_ + x1_) / 2, 4.3, zc + 0.8), (abs(x1_ - x0_), 0.1, 0.06))
+        m.box("t_wood", ((x0_ + x1_) / 2, 4.3, zc + 0.08), (abs(x1_ - x0_), 0.07, 0.05))
+        for k in range(11):
+            bx_ = x0_ + (x1_ - x0_) * k / 10
+            if k in (0, 10):
+                m.box("t_wood", (bx_, 4.3, zc + 0.44), (0.11, 0.11, 0.88))
+            else:
+                m.cyl("t_wood", (bx_, 4.3, zc + 0.1), 0.022, 0.68, sides=8)
+                m.cyl("t_wood", (bx_, 4.3, zc + 0.3), 0.04, 0.2, sides=8, r1=0.022)
+        cols.append(((x0_ + x1_) / 2, 4.3, zc + 0.42, abs(x1_ - x0_), 0.1, 0.84))
+        m.box("t_iron", (sx * 2.6, yb - 0.06, zc + 2.0), (0.04, 0.12, 0.04))               # sconces on the back wall
+        m.cyl("g_gold", (sx * 2.6, yb - 0.14, zc + 1.92), 0.06, 0.05, sides=8)
+        m.cyl("lamp_bulb", (sx * 2.6, yb - 0.14, zc + 1.97), 0.045, 0.14, sides=8, r1=0.02)
+    for k in range(3):                                                                     # pulpit panels and a step
+        m.box("t_wood", (-2.6 + (k - 1) * 0.28, 4.7 - 0.356, zc + 0.6), (0.22, 0.012, 0.7))
+    m.box("t_wood_old", (-2.6, 4.7, zc + 1.11), (1.0, 0.8, 0.05))
     for ly in (-3.0, 1.8):                                                                 # hanging lamps
         m.box("t_iron", (0, ly, EH - 0.75), (0.02, 0.02, 1.5))
         m.cyl("t_iron", (0, ly, EH - 1.75), 0.3, 0.26, sides=12, r1=0.12)
@@ -360,6 +417,43 @@ def winery(G):
         for k in range(16):
             _blob(m, "g_leaf", (sx * (W / 2 + rng.uniform(0.08, 0.3)), rng.uniform(y0 + 0.4, y1 - 0.4), rng.uniform(-0.02, 0.08)),
                   (rng.uniform(0.1, 0.22), rng.uniform(0.12, 0.3), rng.uniform(0.08, 0.2)), rng, jitter=0.35, subdiv=0)
+    # (third pass) a lean-to store on the back wall, a weathervane, a downspout into a rain barrel
+    lz0, lz1, ld, lw = 3.05, 2.25, 2.7, 6.4
+    la = math.atan2(lz1 - lz0, ld)
+    m.box("t_roof_slate", (0, y1 + ld / 2, (lz0 + lz1) / 2 + 0.05), (lw + 0.5, math.hypot(ld, lz0 - lz1) + 0.25, 0.08), rot=(la, 0, 0))
+    for px_ in (-lw / 2, 0, lw / 2):
+        m.box("t_timber", (px_, y1 + ld - 0.15, 0.95), (0.15, 0.15, 2.5))
+        cols.append((px_, y1 + ld - 0.15, 1.1, 0.18, 0.18, 2.2))
+        m.box("t_timber", (px_, y1 + ld / 2, (lz0 + lz1) / 2 - 0.06), (0.1, math.hypot(ld, lz0 - lz1), 0.14), rot=(la, 0, 0))
+    m.box("t_timber", (0, y1 + ld - 0.15, 2.22), (lw + 0.3, 0.14, 0.16))
+    for k, (cx_, cz_) in enumerate(((-2.6, 0), (-1.85, 0), (-1.1, 0), (-2.22, 1), (-1.48, 1), (-1.85, 2))):   # barrels stacked on their sides
+        m.cyl("t_wood", (cx_, y1 + 0.25, 0.38 + cz_ * 0.62), 0.3, 0.92, sides=14, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+        m.cyl("t_wood", (cx_, y1 + 0.5, 0.38 + cz_ * 0.62), 0.355, 0.42, sides=14, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+        for hy_ in (0.3, 0.52, 0.86, 1.08):
+            m.cyl("t_iron", (cx_, y1 + hy_, 0.38 + cz_ * 0.62), 0.335 + 0.025 * (0.4 < hy_ < 1.0), 0.03, sides=14, cap=False, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+    cols.append((-1.85, y1 + 0.72, 1.0, 2.3, 0.95, 2.0))
+    for k in range(3):                                                                     # empty picking bins beside them
+        z_ = 0.02 + k * 0.6
+        for s2 in (-1, 1):
+            m.box("t_wood", (1.6 + s2 * 0.55, y1 + 0.8, z_ + 0.3), (0.04, 1.1, 0.5))
+            m.box("t_wood", (1.6, y1 + 0.8 + s2 * 0.53, z_ + 0.3), (1.14, 0.04, 0.5))
+        m.box("t_wood_old", (1.6, y1 + 0.8, z_ + 0.07), (1.1, 1.06, 0.04))
+    cols.append((1.6, y1 + 0.8, 0.9, 1.16, 1.12, 1.8))
+    vz_ = EH + RISE + 0.24                                                                 # weathervane on the ridge
+    m.cyl("t_iron", (0, y0 + 1.2, vz_), 0.018, 1.1, sides=6)
+    m.box("t_iron", (0, y0 + 1.2, vz_ + 0.55), (0.5, 0.014, 0.014)); m.box("t_iron", (0, y0 + 1.2, vz_ + 0.55), (0.014, 0.5, 0.014))
+    m.box("t_iron", (0.06, y0 + 1.2, vz_ + 0.95), (0.62, 0.012, 0.03), rot=(0, 0, 0.5))
+    m.box("t_iron", (-0.16, y0 + 1.06, vz_ + 0.95), (0.2, 0.012, 0.16), rot=(0, 0, 0.5))
+    m.cyl("g_gold", (0, y0 + 1.2, vz_ + 1.1), 0.045, 0.09, sides=8)
+    dx_ = -(W / 2 + 0.08)                                                                  # eave gutter end, downspout, rain barrel
+    m.box("t_iron", (dx_ - 0.42, y1 - 0.3, EH - 0.62), (0.1, 0.1, 0.1))
+    m.beam("t_iron", (dx_ - 0.42, y1 - 0.3, EH - 0.62), (dx_, y1 - 0.3, EH - 1.2), 0.07)
+    m.box("t_iron", (dx_, y1 - 0.3, (EH - 1.2 + 1.0) / 2), (0.07, 0.07, EH - 2.2))
+    m.cyl("t_wood", (dx_ - 0.3, y1 - 0.3, -0.3), 0.3, 1.2, sides=14)
+    m.cyl("t_wood", (dx_ - 0.3, y1 - 0.3, 0.14), 0.36, 0.5, sides=14)
+    for hz_ in (0.08, 0.34, 0.6, 0.84):
+        m.cyl("t_iron", (dx_ - 0.3, y1 - 0.3, hz_), 0.335 + 0.03 * (0.2 < hz_ < 0.7), 0.035, sides=14, cap=False)
+    cols.append((dx_ - 0.3, y1 - 0.3, 0.45, 0.62, 0.62, 0.9))
     vx_ = W / 2 + 0.05                                                                     # the wall vine: trunk, arms, leaves
     m.beam("t_timber", (vx_ + 0.05, 2.6, -0.3), (vx_, 2.5, 1.2), 0.09)
     m.beam("t_timber", (vx_, 2.5, 1.2), (vx_, 2.55, 2.75), 0.07)
@@ -416,6 +510,8 @@ def vine_row(G, name, seed):
         m.beam("t_timber", mid, top, 0.06)
         for s in (-1, 1):                                                                  # cordon arms
             m.beam("t_timber", top, (top.x + rng.uniform(-0.03, 0.03), y + s * 0.6, 0.8), 0.04)
+        if k % 2 == 0:                                                                     # weeds the hoe missed at the trunk
+            _tuft(m, rng.uniform(-0.12, 0.12), y + rng.uniform(-0.3, 0.3), rng, rng.uniform(0.14, 0.28))
         y += 1.25
         k += 1
     y = -Lh + 0.25
@@ -469,9 +565,12 @@ def grave(G, kind):
         m.cyl("t_menhir", (0, 0, 0.84), 0.31, 0.12, sides=16, rot=Matrix.Translation((0, 0.06, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation((0, 0, -0.06)))
         m.box("t_menhir", (0, 0, 0.04), (0.78, 0.26, 0.1))
     elif kind == "Cross":
-        m.box("t_menhir", (0, 0, 0.12), (0.5, 0.36, 0.24))
-        m.box("t_menhir", (0, 0, 0.75), (0.13, 0.12, 1.1))
-        m.box("t_menhir", (0, 0, 1.0), (0.56, 0.105, 0.13))                           # a hair thinner than the post: no z-fight
+        m.box("t_menhir", (0, 0, 0.06), (0.74, 0.56, 0.14))                           # two worn steps under the plinth
+        m.box("t_menhir", (0, 0, 0.17), (0.56, 0.42, 0.12))
+        m.box("t_menhir", (0, 0, 0.3), (0.38, 0.3, 0.18))
+        m.box("t_menhir", (0, 0, 0.9), (0.13, 0.12, 1.1))
+        m.box("t_menhir", (0, 0, 1.15), (0.56, 0.105, 0.13))                           # a hair thinner than the post: no z-fight
+        m.cyl("t_menhir", (0, -0.05, 1.15), 0.2, 0.1, sides=16, cap=False, rot=Matrix.Translation((0, 0.05, 0)) @ Matrix.Rotation(math.radians(90), 4, "X") @ Matrix.Translation((0, 0, -0.05)))   # the ring of an old wheel cross
     else:                                                                                    # a slab with a low curb
         m.box("t_menhir", (0, 0, 0.5), (0.55, 0.1, 1.0))
         _prism = G["_prism"]
@@ -490,6 +589,14 @@ def grave(G, kind):
     for k in range(6):
         _blob(m, "t_moss", (rng.uniform(-wide / 2, wide / 2), rng.choice((-1, 1)) * rng.uniform(0.06, 0.16), 0.02),
               (rng.uniform(0.08, 0.16), rng.uniform(0.05, 0.09), rng.uniform(0.04, 0.07)), rng, jitter=0.3, subdiv=0)
+    for k in range(14):                                                                     # grass the mower can't reach
+        gx, gy = rng.uniform(-wide / 2 - 0.08, wide / 2 + 0.08), rng.choice((-1, 1)) * rng.uniform(0.1, 0.24)
+        _tuft(m, gx, gy, rng, rng.uniform(0.12, 0.24))
+    if kind == "Round":                                                                     # a jar of flowers left at the foot
+        m.cyl("t_glass", (0.2, -0.24, 0.0), 0.045, 0.14, sides=8)
+        for k in range(6):
+            m.beam("g_leaf", (0.2, -0.24, 0.1), (0.2 + rng.uniform(-0.07, 0.07), -0.24 + rng.uniform(-0.07, 0.07), 0.3 + rng.uniform(0, 0.06)), 0.008)
+            _blob(m, ("t_white", "t_petal", "t_red")[k % 3], (0.2 + rng.uniform(-0.07, 0.07), -0.24 + rng.uniform(-0.07, 0.07), 0.33 + rng.uniform(0, 0.05)), (0.03, 0.03, 0.025), rng, jitter=0.2, subdiv=0)
     if kind != "Cross":
         fy = 0.06 if kind == "Round" else 0.05
         for k in range(5):                                                                  # small ragged patches, not round dots
@@ -502,6 +609,17 @@ def grave(G, kind):
             for q in range(int(lw / 0.045)):                                               # letters worn to short dark cuts
                 m.box("g_soil", (-lw / 2 + q * 0.045 + rng.uniform(-0.006, 0.006), -fy - 0.0005, lz), (rng.uniform(0.014, 0.03), 0.003, 0.02 if j == 0 else 0.013))
     return m.finish()
+
+
+def _tuft(m, x, y, rng, h):
+    """A tuft of thin grass blades fanning out from one root."""
+    for k in range(7):
+        q = rng.uniform(0, 2 * math.pi)
+        r_ = rng.uniform(0.02, 0.5) * h
+        hh = h * rng.uniform(0.6, 1.0)
+        mid = (x + math.cos(q) * r_ * 0.45, y + math.sin(q) * r_ * 0.45, hh * 0.6)
+        m.beam("g_leaf", (x + rng.uniform(-0.02, 0.02), y + rng.uniform(-0.02, 0.02), -0.03), mid, 0.014)
+        m.beam("g_leaf", mid, (x + math.cos(q) * r_, y + math.sin(q) * r_, hh), 0.008)
 
 
 def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
@@ -537,6 +655,18 @@ def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
             q = rng.uniform(0, 2 * math.pi)
             _blob(m, "t_moss", (math.cos(q) * w * 0.56, math.sin(q) * d * 0.6, rng.uniform(-0.12, 0.1)),
                   (rng.uniform(0.12, 0.26), rng.uniform(0.1, 0.2), rng.uniform(0.07, 0.16)), rng, jitter=0.35, subdiv=0)
+        for k in range(7):                                                                  # packing stones wedged round the foot
+            q = rng.uniform(0, 2 * math.pi)
+            _blob(m, "t_menhir", (math.cos(q) * (w * 0.5 + 0.22), math.sin(q) * (d * 0.5 + 0.22), rng.uniform(-0.1, 0.02)),
+                  (rng.uniform(0.14, 0.3), rng.uniform(0.12, 0.24), rng.uniform(0.1, 0.2)), rng, jitter=0.25, subdiv=1)
+        for k in range(16):                                                                 # long grass left uncropped against it
+            q = rng.uniform(0, 2 * math.pi)
+            r_ = rng.uniform(0.05, 0.3)
+            _tuft(m, math.cos(q) * (w * 0.5 + r_), math.sin(q) * (d * 0.5 + r_), rng, rng.uniform(0.22, 0.42))
+    else:
+        for k in range(12):                                                                 # moss along the fallen stone's top
+            _blob(m, "t_moss", (rng.uniform(-w * 0.35, w * 0.35), rng.uniform(-h * 0.42, h * 0.42), d * 0.62 + rng.uniform(-0.03, 0.03)),
+                  (rng.uniform(0.12, 0.3), rng.uniform(0.14, 0.34), 0.05), rng, jitter=0.3, subdiv=0)
     return m.finish()
 
 
