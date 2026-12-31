@@ -110,6 +110,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Swim to a ladder and climb out, or push at the edge to step up onto the deck.
   - Climb the stairs to the blue water slide, sit down and ride it through the bend, off the end and into the water with a splash.
   - Stairs also go up to the diving board, where you can dive in.
+  - Out in the deep end, Down and Up take you to the bottom of the pool and back, as in the sea.
+  - The pool is open in spring and summer; in fall and winter a blue cover lies over the water and the gate says it is closed for the season.
 - On foot you swim once the water is waist deep: you swim a front crawl taken from a real swimmer, the body rolling and the arms coming back over the water, with a splash at each stroke, and the camera stays just over the water behind you.
   - Under the water you swim a breaststroke, also from a real swimmer.
   - Walk, run or jump off the edge of a dock over deep water and you dive in: up off the edge, over, hands first with a splash, a curve under the water and up into your stroke.
@@ -335,6 +337,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Science Center has a plasma ball, a row of swinging steel balls, a train of gears, a static globe and a light table to look at, a red biplane hung over them, and a starry ceiling over a pendulum with a compass star.
   - Two murals fill the end walls of the Science Center's long hall, one of the solar system and one of the Earth cut open down to its core, over a speckled slate-blue floor, and the planets hanging in the hall have their own real faces.
   - The Concert Hall has a full grand piano with its lid up, quilted red doors with brass portholes, a lit bar of bottles and rails of coats in the coat check, and the Bandshell's stage has the same piano.
+  - Sit at either piano's bench and you face the keys with your hands on them, and real piano music plays: Beethoven's Für Elise and part of Debussy's first Arabesque.
   - Westgate Mall's shop windows, Hartwell's windows and the clothes shops show full dressed mannequins and clothes on hangers, and the police front desk and the courthouse have brass-tipped flags hanging in folds.
   - The University's Great Hall has a common room at one end, with a great stone fireplace, wing chairs, a sofa, chess tables and bookcases, and rows of chairs on either side of a red carpet leading to the dais.
   - Four woven tapestries hang in the Great Hall, for honor, growth, wisdom and learning.
