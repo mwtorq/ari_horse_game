@@ -330,7 +330,66 @@ def winery(G):
         m.cyl("lamp_bulb", (0, ly, EH - 1.73), 0.28, 0.03, sides=12)
     m.cyl("t_iron", (0, y0 - 0.3, DH + 0.7), 0.12, 0.3, sides=8, r1=0.08)
     m.cyl("lamp_bulb", (0, y0 - 0.3, DH + 0.67), 0.08, 0.04, sides=8)
-    return m.finish(), cols
+    # Outside detail (B1984, the 85% pass): rafter tails under both eaves, a ridge board, a hoist beam with its rope
+    # over the loft window, barrels and a planted stone trough by the door, weeds at the wall foot, and an old
+    # grapevine trained up the sunny side wall (the vine rows' leaf cards, so it turns with the seasons).
+    a_ = math.atan2(RISE, W / 2)
+    for sx in (-1, 1):
+        for k in range(21):
+            ty = y0 - 0.3 + k * (L + 0.6) / 20
+            m.box("t_timber", (sx * (W / 2 + 0.22), ty, EH - 0.22 * math.tan(a_) - 0.1), (0.62, 0.08, 0.13), rot=(0, sx * a_, 0))
+    m.box("t_wood_old", (0, 0, EH + RISE + 0.2), (0.34, L + 1.04, 0.07))
+    m.box("t_timber", (0, y0 - 0.55, EH + 2.55), (0.16, 1.9, 0.18))
+    m.beam("t_timber", (0, y0 + 0.1, EH + 2.0), (0, y0 - 0.9, EH + 2.5), 0.1)
+    m.box("t_rope", (0, y0 - 1.3, EH + 1.55), (0.03, 0.03, 1.9))
+    m.cyl("t_iron", (0, y0 - 1.3, EH + 0.5), 0.07, 0.14, sides=8)
+    for bx_, bh_ in ((-4.75, 0.95), (-4.05, 0.95)):                                        # two standing barrels
+        m.cyl("t_wood", (bx_, y0 - 0.55, -0.3), 0.3, bh_ + 0.3, sides=14)
+        m.cyl("t_wood", (bx_, y0 - 0.55, 0.16), 0.36, 0.5, sides=14)
+        for hz_ in (0.08, 0.34, 0.6, 0.86):
+            m.cyl("t_iron", (bx_, y0 - 0.55, hz_), 0.335 + 0.03 * (0.2 < hz_ < 0.7), 0.035, sides=14, cap=False)
+        cols.append((bx_, y0 - 0.55, 0.47, 0.6, 0.6, 0.95))
+    solid("t_stone", (-3.0, y0 - 0.55, 0.05), (1.3, 0.55, 0.7))                           # stone trough, planted
+    m.box("g_soil", (-3.0, y0 - 0.55, 0.405), (1.1, 0.37, 0.02))
+    for k in range(9):
+        fx_ = -3.5 + k * 0.125 + rng.uniform(-0.03, 0.03)
+        _blob(m, "g_leaf", (fx_, y0 - 0.55 + rng.uniform(-0.08, 0.08), 0.47), (0.1, 0.1, 0.08), rng, jitter=0.3, subdiv=0)
+        _blob(m, rng.choice(("t_petal", "t_red", "t_white")), (fx_, y0 - 0.55 + rng.uniform(-0.1, 0.1), 0.56), (0.035, 0.035, 0.03), rng, jitter=0.2, subdiv=0)
+    for sx in (-1, 1):                                                                     # weeds along the side walls
+        for k in range(16):
+            _blob(m, "g_leaf", (sx * (W / 2 + rng.uniform(0.08, 0.3)), rng.uniform(y0 + 0.4, y1 - 0.4), rng.uniform(-0.02, 0.08)),
+                  (rng.uniform(0.1, 0.22), rng.uniform(0.12, 0.3), rng.uniform(0.08, 0.2)), rng, jitter=0.35, subdiv=0)
+    vx_ = W / 2 + 0.05                                                                     # the wall vine: trunk, arms, leaves
+    m.beam("t_timber", (vx_ + 0.05, 2.6, -0.3), (vx_, 2.5, 1.2), 0.09)
+    m.beam("t_timber", (vx_, 2.5, 1.2), (vx_, 2.55, 2.75), 0.07)
+    for s_ in (-1, 1):
+        m.beam("t_timber", (vx_, 2.55, 2.75), (vx_, 2.55 + s_ * 4.6, 2.95), 0.045)
+    li_ = m.slot("t_vineleaf")
+    cards_ = []
+    for k in range(120):
+        on_trunk = k < 22
+        c_ = Vector((vx_ + rng.uniform(0.03, 0.16), 2.5 + rng.uniform(-0.3, 0.3), rng.uniform(1.3, 2.7))) if on_trunk else \
+            Vector((vx_ + rng.uniform(0.03, 0.2), rng.uniform(-2.2, 7.2), rng.uniform(2.6, 3.25) - 0.3 * (rng.random() < 0.25)))
+        sz_ = rng.uniform(0.42, 0.62)
+        R_ = Matrix.Rotation(rng.uniform(-0.5, 0.5), 3, 'X') @ Matrix.Rotation(rng.uniform(-0.5, 0.5), 3, 'Z')
+        u_, v_ = R_ @ Vector((0, sz_ / 2, 0)), R_ @ Vector((0, 0, sz_ / 2))
+        f_ = m.bm.faces.new([m.bm.verts.new(c_ + p_ * u_ + q_ * v_) for p_, q_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        f_.material_index = li_
+        cards_.append((rng.randrange(4), rng.random() < 0.5))
+    ob = m.finish()
+    me_ = ob.data
+    leaf_ = [i for i, mm in enumerate(me_.materials) if mm.name == "t_vineleaf"][0]
+    uvl_ = me_.uv_layers[0].data
+    k = 0
+    for p in me_.polygons:
+        if p.material_index != leaf_:
+            continue
+        cell, flip = cards_[k]
+        k += 1
+        cu, cv = (cell % 2) * 0.5, (cell // 2) * 0.5
+        for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            uvl_[j].uv = (cu + (1 - a if flip else a) * 0.5, cv + b * 0.5)
+    return ob, cols
 
 
 def vine_row(G, name, seed):
@@ -343,9 +402,10 @@ def vine_row(G, name, seed):
     Lh = 10.0
     for k in range(-2, 2):
         py = k * 5.0 + 2.5
-        m.box("t_timber", (rng.uniform(-0.03, 0.03), py, 0.72), (0.1, 0.1, 2.45), rot=(rng.uniform(-0.04, 0.04), rng.uniform(-0.04, 0.04), 0))
+        m.box("t_wood_old", (rng.uniform(-0.03, 0.03), py, 0.72), (0.085, 0.085, 2.45), rot=(rng.uniform(-0.04, 0.04), rng.uniform(-0.04, 0.04), 0))
     for zw in (0.8, 1.25, 1.65):
         m.box("t_iron", (0, 0, zw), (0.012, 2 * Lh, 0.012))
+    m.box("t_iron", (0.03, 0, 0.45), (0.022, 2 * Lh, 0.022))                               # the black drip line under the vines
     k = 0
     y = -Lh + 0.6
     while y < Lh:
@@ -361,15 +421,15 @@ def vine_row(G, name, seed):
     while y < Lh - 0.2:                                                                    # dark inner hedge, so the row never looks hollow
         for zc, sx_ in ((1.2, 0.14), (1.52, 0.15)):
             _blob(m, "t_vinecore", (rng.uniform(-0.06, 0.06), y + rng.uniform(-0.1, 0.1), zc + rng.uniform(-0.06, 0.06)),
-                  (sx_ * rng.uniform(0.8, 1.2), rng.uniform(0.28, 0.36), rng.uniform(0.16, 0.2)), rng, jitter=0.3, subdiv=0)
+                  (sx_ * rng.uniform(0.6, 0.95), rng.uniform(0.28, 0.36), rng.uniform(0.13, 0.17)), rng, jitter=0.3, subdiv=0)
         y += 0.5
     cards = []                                                                             # leaf sprays on cut-out cards over the hedge
     li = m.slot("t_vineleaf")
     y = -Lh + 0.15
     while y < Lh - 0.1:
-        for zc in (1.0, 1.3, 1.6, 1.85):
+        for zc in (0.82, 1.0, 1.3, 1.6, 1.85):                                             # 0.82: sprays hanging below the wire
             for side in (-1, 1):
-                if zc > 1.8 and rng.random() < 0.5:
+                if (zc > 1.8 or zc < 0.9) and rng.random() < 0.5:
                     continue
                 c = Vector((side * rng.uniform(0.1, 0.27), y + rng.uniform(-0.12, 0.12), zc + rng.uniform(-0.08, 0.08)))
                 sz = rng.uniform(0.42, 0.62)
@@ -430,11 +490,16 @@ def grave(G, kind):
         _blob(m, "t_moss", (rng.uniform(-wide / 2, wide / 2), rng.choice((-1, 1)) * rng.uniform(0.06, 0.16), 0.02),
               (rng.uniform(0.08, 0.16), rng.uniform(0.05, 0.09), rng.uniform(0.04, 0.07)), rng, jitter=0.3, subdiv=0)
     if kind != "Cross":
-        for k in range(5):
+        fy = 0.06 if kind == "Round" else 0.05
+        for k in range(5):                                                                  # small ragged patches, not round dots
             sy = rng.choice((-1, 1))
-            fy = 0.06 if kind == "Round" else 0.05
-            m.cyl("t_lichen", (rng.uniform(-0.2, 0.2), fy + 0.004 if sy > 0 else -fy, rng.uniform(0.25, 0.8)),
-                  rng.uniform(0.03, 0.07), 0.004, sides=11, rot=Matrix.Rotation(math.radians(90), 4, "X"))
+            lx, lz = rng.uniform(-0.2, 0.2), rng.uniform(0.25, 0.8)
+            for j in range(5):
+                m.cyl("t_lichen", (lx + rng.uniform(-0.04, 0.04), fy + 0.004 if sy > 0 else -fy, lz + rng.uniform(-0.04, 0.04)),
+                      rng.uniform(0.012, 0.03), 0.004, sides=6, rot=Matrix.Rotation(math.radians(90), 4, "X"))
+        for j, (lw, lz) in enumerate(((0.3, 0.78), (0.22, 0.7), (0.34, 0.58), (0.26, 0.5), (0.18, 0.42))):   # a worn inscription, front only
+            for q in range(int(lw / 0.045)):                                               # letters worn to short dark cuts
+                m.box("g_soil", (-lw / 2 + q * 0.045 + rng.uniform(-0.006, 0.006), -fy - 0.0005, lz), (rng.uniform(0.014, 0.03), 0.003, 0.02 if j == 0 else 0.013))
     return m.finish()
 
 
@@ -467,6 +532,10 @@ def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
     m._tag(list(m.bm.faces), "t_menhir")
     if not fallen:
         _carve(m, CARVINGS[name], 0.045 / 1.4)
+        for k in range(14):                                                                 # moss banked against the foot (B1984)
+            q = rng.uniform(0, 2 * math.pi)
+            _blob(m, "t_moss", (math.cos(q) * w * 0.56, math.sin(q) * d * 0.6, rng.uniform(-0.12, 0.1)),
+                  (rng.uniform(0.12, 0.26), rng.uniform(0.1, 0.2), rng.uniform(0.07, 0.16)), rng, jitter=0.35, subdiv=0)
     return m.finish()
 
 
