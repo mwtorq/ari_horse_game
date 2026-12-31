@@ -1387,7 +1387,9 @@ for (ax_, az_), (bx_, bz_) in ((_lcl(-6, 11), _lcl(-2, 13)), (_lcl(-6, 11), _lcl
     W[L["path"]] += (1 - smoothstep(0.5, 1.4, np.hypot(X - ax_ - _pt * _px, Z - az_ - _pt * _pz))) * 3.0
 for k_ in ("grass", "meadow", "field", "forest"):
     W[L[k_]] *= 1 - 0.9 * _lcm
-_bf2 = (1 - smoothstep(48, 105, _bluff_d)) * smoothstep(-0.2, 0.25, fbm(38, 3, seed=2116)) * smoothstep(-0.35, -0.1, fbm(260, 2, seed=84))   # (where the line stands)
+_bf2 = (1 - smoothstep(48, 105, _bluff_d)) * smoothstep(-0.2, 0.25, fbm(38, 3, seed=2116))
+_bf2 = np.maximum(_bf2, (1 - smoothstep(52, 74, _bluff_d)) * (0.75 + 0.25 * smoothstep(-0.3, 0.3, fbm(9, 2, seed=2118))))   # unbroken next to the scree
+_bf2 = _bf2 * smoothstep(-0.35, -0.1, fbm(260, 2, seed=84))                       # (only where the line stands)
 for k_ in ("grass", "meadow", "field", "forest"):                             # Red Bluffs (B1016): dry red earth and bare
     W[L[k_]] *= 1 - 0.9 * _bf2                                                    # dirt fading out into the grass beyond the scree
 W[L["redrock"]] += _bf2 * 2.4
