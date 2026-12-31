@@ -6440,7 +6440,14 @@ def mer_dome(kind="Home"):
     _ring(m, "m_stone", (0, 0, 0), 4.35, 4.8, MER_FLOOR, 3.3, gap=gap, segs=36, cols=cols, col_z=(MER_FLOOR, 3.65), mat_in="m_shell")
     _ring(m, "m_mosaic", (0, 0, 0), 4.31, 4.36, MER_FLOOR + 1.05, MER_FLOOR + 1.3, gap=gap, segs=36)       # tiled band round the room
     _ring(m, "m_stone", (0, 0, 0), 4.29, 4.36, MER_FLOOR, MER_FLOOR + 0.18, gap=gap, segs=36)             # stone skirting
-    _ring(m, "m_shell", (0, 0, 0), 4.35, 5.15, 3.3, 3.65, segs=32)                          # cornice, the lintel over the door
+    # The cornice, also the lintel over the door. B1984: a moulded profile with a row of dentils under its top
+    # slab, in place of one plain band, so the dome sits on carved stone and its underside catches shadow.
+    _ring(m, "m_shell", (0, 0, 0), 4.35, 4.96, 3.3, 3.41, segs=32)
+    _ring(m, "m_shell", (0, 0, 0), 4.35, 4.88, 3.41, 3.54, segs=32)
+    _ring(m, "m_shell", (0, 0, 0), 4.35, 5.2, 3.54, 3.65, segs=32, r_out1=5.12)
+    for k in range(56):
+        a = 2 * math.pi * (k + 0.5) / 56
+        m.box("m_shell", (4.97 * math.cos(a), 4.97 * math.sin(a), 3.475), (0.2, 0.2, 0.11), rot=(0, 0, a))
     _shell_dome(m, "m_mosaic", (0, 0, 3.65), 4.9, 4.2, 0.35, mat_in="m_shell")              # tiled like fish scales
     m.cyl("m_shell", (0, 0, 5.1), 0.03, 2.4, sides=6)                                        # a ring of pearls hanging from the dome
     _ring(m, "m_shell", (0, 0, 0), 0.72, 0.8, 5.0, 5.1, segs=20)
