@@ -298,6 +298,20 @@ namespace People.EditorTools
                                     Debug.Log($"[People] face {model} {shape}: on {on} meshes");
                                     Shoot(anim, cam, render, Path.Combine(dir, $"{stem}-{file}.png"), false);
                                 }
+                            // Before the realism pass of Dec 30: one smooth outline and evenly lit gaps.
+                            if (bright)
+                            {
+                                var was = new List<(Material m, float edge, float gap)>();
+                                foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                                    foreach (var hm in r.sharedMaterials)
+                                        if (hm != null && hm.shader != null && hm.shader.name == "People/Hair" && !was.Exists(x => x.m == hm))
+                                        {
+                                            was.Add((hm, hm.GetFloat("_EdgeThin"), hm.GetFloat("_GapShade")));
+                                            hm.SetFloat("_EdgeThin", 0f); hm.SetFloat("_GapShade", 0f);
+                                        }
+                                if (was.Count > 0) Shoot(anim, cam, render, Path.Combine(dir, stem + "-bright-smooth.png"), anim.isHuman);
+                                foreach (var (hm, edge, gap) in was) { hm.SetFloat("_EdgeThin", edge); hm.SetFloat("_GapShade", gap); }
+                            }
                             bool had = false;
                             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
                             {

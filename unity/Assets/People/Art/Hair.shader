@@ -23,6 +23,8 @@ Shader "People/Hair"
         _Sheen ("Strand highlight", Range(0, 1)) = 0.6
         _RootDark ("Root darkening", Range(0, 1)) = 0.35
         _LockDepth ("Depth between locks", Range(0, 1)) = 0.25
+        _EdgeThin ("Gaps between locks at the outline", Range(0, 1.5)) = 1
+        _GapShade ("Shade in the gaps between locks", Range(0, 1)) = 1
     }
     SubShader
     {
@@ -48,7 +50,24 @@ Shader "People/Hair"
             half _Sheen;
             half _RootDark;
             half _LockDepth;
+            half _EdgeThin;
+            half _GapShade;
         CBUFFER_END
+
+        // The outline of a hair shell is one smooth line, which is what makes it read as a cap. Toward the outline the
+        // gaps between locks open, so it breaks into locks. Nothing is added, so no strand reaches past the shell.
+        // lock is the flow map's alpha (about 0.5, lower in a gap); facing is 1 looking straight at the hair, 0 at its outline.
+        half LockHeight(half lock) { return saturate(lock * 1.6h - 0.3h); }
+        half EdgeOpen(half lock, half facing)
+        {
+            return saturate(_EdgeThin * (0.5h - LockHeight(lock)) * 6.0h) * (1.0h - smoothstep(0.12h, 0.3h, facing));
+        }
+        half Facing(float3 positionOS, float3 normalOS)
+        {
+            float3 positionWS = TransformObjectToWorld(positionOS);
+            float3 normalWS = TransformObjectToWorldNormal(normalOS);
+            return abs(dot(normalWS, normalize(_WorldSpaceCameraPos - positionWS)));
+        }
         ENDHLSL
 
         Pass
@@ -86,6 +105,7 @@ Shader "People/Hair"
                 half3 normalWS : TEXCOORD2;
                 half4 tangentWS : TEXCOORD3;
                 half4 fogAndVertexLight : TEXCOORD4;        // x fog, yzw light from lamps set to per-vertex
+                half facing : TEXCOORD5;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -102,6 +122,7 @@ Shader "People/Hair"
                 o.tangentWS = half4(n.tangentWS, input.tangentOS.w * GetOddNegativeScale());
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 o.fogAndVertexLight = half4(ComputeFogFactor(p.positionCS.z), VertexLighting(p.positionWS, n.normalWS));
+                o.facing = Facing(input.positionOS.xyz, input.normalOS);
                 return o;
             }
 
@@ -133,11 +154,14 @@ Shader "People/Hair"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
-                half alpha = AlphaClip(tex.a, _Cutoff);             // soft edges with MSAA, a plain cut without
-
                 half4 flow = SAMPLE_TEXTURE2D(_FlowMap, sampler_FlowMap, i.uv);
+                // soft edges with MSAA, a plain cut without
+                half alpha = AlphaClip(tex.a * (1.0h - EdgeOpen(flow.a, i.facing)), _Cutoff);
                 half strand = flow.a - 0.5h;                        // below 0 in the gaps, above on the locks
                 half3 albedo = tex.rgb * _BaseColor.rgb;
+                // Further in from the outline the gaps are only darker, so the scalp never shows through.
+                half rim = 1.0h - smoothstep(0.0h, 0.75h, i.facing);
+                albedo *= 1.0h - 0.5h * saturate(_EdgeThin * rim * (0.55h - LockHeight(flow.a)) * 3.0h);
                 albedo *= 1.0h - _RootDark * flow.b;
                 albedo *= 1.0h + _LockDepth * strand * 1.6h;
 
@@ -156,7 +180,8 @@ Shader "People/Hair"
                 half3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS), i.positionWS, half4(1, 1, 1, 1));
-                half3 col = albedo * (SampleSH(N) + i.fogAndVertexLight.yzw);
+                // Less sky light reaches down between the locks, so the hair has depth in shade as well as in the sun.
+                half3 col = albedo * (SampleSH(N) * saturate(1.0h - _GapShade * (0.15h - strand * 1.2h)) + i.fogAndVertexLight.yzw);
                 col += HairLight(albedo, N, T, V, sun.direction, sun.color * sun.shadowAttenuation, strand);
 
             #if defined(_ADDITIONAL_LIGHTS)
@@ -246,6 +271,7 @@ Shader "People/Hair"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -253,6 +279,7 @@ Shader "People/Hair"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
+                half facing : TEXCOORD1;
             };
 
             Varyings vert(Attributes input)
@@ -261,12 +288,15 @@ Shader "People/Hair"
                 UNITY_SETUP_INSTANCE_ID(input);
                 o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                o.facing = Facing(input.positionOS.xyz, input.normalOS);
                 return o;
             }
 
             half4 frag(Varyings i) : SV_Target
             {
-                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff);
+                // The same gaps at the outline as the lit pass, so depth and color agree.
+                half lock = SAMPLE_TEXTURE2D(_FlowMap, sampler_FlowMap, i.uv).a;
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a * (1.0h - EdgeOpen(lock, i.facing)) - _Cutoff);
                 return i.positionCS.z;
             }
             ENDHLSL

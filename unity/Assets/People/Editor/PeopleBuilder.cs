@@ -306,6 +306,12 @@ namespace People.EditorTools
             m.SetFloat("_RootDark", 0.35f);
             m.SetFloat("_BumpScale", 0.8f);
             m.SetFloat("_LockDepth", 0.25f);
+            // Gaps between the locks at the hair's outline (realism pass, Dec 30): full on hair that hangs clear of
+            // the head, less on short hair, which lies close to the scalp.
+            string hair = flow.name.ToLowerInvariant();       // the hairstyle, from its texture name
+            bool hangs = hair.Contains("long") || hair.Contains("bob") || hair.Contains("ponytail") || hair.Contains("braid") || hair.Contains("pigtails") || hair.Contains("culturalibre");
+            m.SetFloat("_EdgeThin", hangs && !hair.Contains("shortponytail") ? 1f : 0.6f);
+            m.SetFloat("_GapShade", 1f);
         }
 
         /// <summary>The townsfolk and cityfolk materials made matte by <see cref="Matte"/>, with their old smoothness
