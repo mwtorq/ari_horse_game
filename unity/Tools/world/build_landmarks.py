@@ -21,7 +21,7 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 1.1, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4, "t_parquet": 1.6, "t_marble_green": 2.8, "t_marble_rose": 3.2, "t_marble_bank": 3.6, "t_marble_cream": 3.4, "t_marble_blue": 3.2, "t_marble_slate": 3.0, "t_flagstone": 3.2, "t_vinyl": 1.2, "t_terrazzo": 0.55, "t_scifloor": 1.4, "t_litglass_caustic": 2.6, "t_reefsand": 1.6, "t_reefrock": 1.1, "t_aquafloor": 3.0,
                    **{"t_coral_" + c: 0.5 for c in ("pink", "green", "tan", "purple", "red", "yellow")}})     # B1398, B1462: 1.15 m a cinema carpet tile
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
@@ -755,6 +755,21 @@ def lifts(m, x, y, z, n=3, gap=3.0, face=-1, frame="g_gold", door="t_iron"):
         m.box(door, (lx + 0.38, y + face * 0.07, z + 1.2), (0.74, 0.04, 2.3))
         m.box("lamp_bulb", (lx, y + face * 0.07, z + 2.6), (0.5, 0.03, 0.1))
         m.box("g_black", (lx + 1.1, y + face * 0.05, z + 1.2), (0.12, 0.03, 0.3))
+        # B1984 (build 3708 still: two flat gray sheets in a flat gold slab): a dark reveal inside the frame, the gap
+        # where the leaves meet, a pressed panel and a kick plate on each leaf, a sill plate, and a brass call plate
+        f = y + face * 0.092
+        m.box("g_black", (lx, f, z + 1.2), (0.012, 0.006, 2.3))
+        for e in (-1, 1):
+            m.box("g_black", (lx + e * 0.765, y + face * 0.075, z + 1.2), (0.03, 0.03, 2.3))
+            dx = lx + e * 0.38
+            for bx, bz, bw, bh in ((0, 0.86, 0.5, 0.012), (0, -0.4, 0.5, 0.012), (-0.25, 0.23, 0.012, 1.27), (0.25, 0.23, 0.012, 1.27)):
+                m.box("t_iron", (dx + bx, f, z + 1.2 + bz), (bw, 0.006, bh))
+            m.box("t_iron", (dx, f, z + 0.2), (0.7, 0.008, 0.3))
+        m.box("g_black", (lx, y + face * 0.075, z + 2.365), (1.5, 0.03, 0.03))
+        m.box("t_steel", (lx, y + face * 0.06, z + 0.012), (1.56, 0.12, 0.024))
+        m.box(frame, (lx + 1.1, y + face * 0.07, z + 1.2), (0.16, 0.012, 0.36))
+        for bz in (-0.06, 0.06):
+            m.cyl("lamp_glass", (lx + 1.1, y + face * 0.085, z + 1.2 + bz), 0.028, 0.012, sides=10, rot=RXq(90))
 
 
 def rack(m, x, y, z, w=1.8, seed=0, axis='x'):
@@ -18703,6 +18718,12 @@ def old_town_in(m):
     for lx in (-4.5, 2.5):                                                # B1740: wagon wheel lights (were three small lanterns)
         wagon_wheel_light(m, lx, -0.8, F + 2.75, F + BAYm + 0.6)
     tavern_corner(m, x0, x1, y0, y1, F)
+    # B1984 (build 3708 still: a wide bare floor between the tables and the bar): a long woven runner with a dark
+    # border from the doors to the bar, and three green-shaded pendants over the bar stools
+    m.box("g_leather", (-1.0, -0.6, F + 0.036), (2.3, 7.4, 0.004))
+    m.box("t_weave_red", (-1.0, -0.6, F + 0.04), (2.0, 7.1, 0.006))
+    for x in (0.6, 3.0, 5.4):
+        pendant(m, x, y1 - 2.0, F + BAYm + 0.6, drop=1.3, shade="t_green")
     for k in range(3):                                                    # barrels by the bar
         m.cyl("t_wood_old", (7.8, y1 - 2.4 - k * 0.9, F), 0.38, 0.9, sides=12)
         m.cyl("t_iron", (7.8, y1 - 2.4 - k * 0.9, F + 0.2), 0.39, 0.05, sides=12)
