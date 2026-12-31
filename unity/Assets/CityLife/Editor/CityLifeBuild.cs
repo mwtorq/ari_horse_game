@@ -19,7 +19,7 @@ namespace CityLife.EditorTools
         const string PropsFile = "Assets/World/Data/props.json";
         const string WorldFile = "Assets/World/Data/world.json";
         const string VehPrefabs = "Assets/World/Generated/Prefabs/Town_";
-        const int CarPool = 14, WalkerPool = 40;
+        const int CarPool = 14, WalkerPool = 32;
         const float Cell = 74f;
         const float SideIn = 29.4f;                 // sidewalk walk line from the block center (paving edge at 30)
         static readonly string[] CarPaints = { "taxi", "silver", "navy", "taxi", "white", "maroon", "black", "taxi", "sage" };   // three yellow cabs (B1055)
