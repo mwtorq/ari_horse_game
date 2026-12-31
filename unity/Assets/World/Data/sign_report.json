@@ -1242,7 +1242,7 @@
   },
   {
    "model": "LM_HorseMarket",
-   "text": "TODAY'S LOTS",
+   "text": "TODAY\u2019S LOTS",
    "ink": "g_gold",
    "back": "g_black",
    "hgt": 0.2,
@@ -1252,7 +1252,7 @@
   },
   {
    "model": "LM_HorseMarket",
-   "text": "TODAY'S LOTS",
+   "text": "TODAY\u2019S LOTS",
    "ink": "g_gold",
    "back": "g_black",
    "hgt": 0.2,

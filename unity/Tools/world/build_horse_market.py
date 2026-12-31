@@ -608,7 +608,7 @@ def sale_hall(m):
             m.box("t_wood", (bx_ + sx * 1.9, y0 + 6.0 + sy * 0.2, 0.25), (0.05, 0.05, 0.42), rot=(sy * 0.6, 0, 0))   # braces
     for side, yaw in ((-1, 0.0), (1, math.pi)):
         fy = y0 + 6.0 + side * 0.035
-        L["text_yaw"](m, "TODAY'S LOTS", bx_, fy + side * 0.01, 2.48, 0.2, "g_gold", yaw=yaw, depth=0.01)
+        L["text_yaw"](m, "TODAY’S LOTS", bx_, fy + side * 0.01, 2.48, 0.2, "g_gold", yaw=yaw, depth=0.01)
         for k in range(6):
             sx_ = bx_ + (-1.05 + (k % 3) * 1.05) * (1 if side < 0 else -1)
             sz = 1.95 - (k // 3) * 0.8
