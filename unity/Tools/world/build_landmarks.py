@@ -16388,9 +16388,9 @@ def lm_equestrian_in(m):
     m.box("t_wood", (x1 - 2.5, 20.0, 1.5), (3.0, 3.0, 3.0))               # judge's box
     m.box("t_glass", (x1 - 4.02, 20.0, 2.2), (0.04, 2.6, 1.0))
     # the stable row you walk into: an aisle along the back, ten stalls opening out to the yard
-    sx0, sx1, sy0, sy1 = hall(m, "LmEquestrian", 12, 60, 0.0, 6.0, [(0.0, 3.0, 3.6)], outer="t_siding_red", inner="t_wood_old",
+    sx0, sx1, sy0, sy1 = hall(m, "LmEquestrian", 12, 60, 0.0, 6.0, [(-3.6, 3.0, 3.6)], outer="t_siding_red", inner="t_wood_old",
                               floor="c_concrete", ceil="t_ceiling", T=0.3, cx=-40.0, cy=-20.0, top=0.4,
-                              back=[(0.0, 3.0, 3.6)], lamps=[(-43.5, -35, 4.6), (-43.5, -5, 4.6)])
+                              back=[(-3.6, 3.0, 3.6)], lamps=[(-43.5, -35, 4.6), (-43.5, -5, 4.6)])   # B2016: both doors open onto the aisle, not into a stall
     _P(m, "t_roof_green", (-40, -20, 6.4), 13, 61, 3.0, along="y")
     # B2014 (user, Dec 31, 2026: "Gate floating", "What kind of stalls are these supposed to be?", "So like the horse
     # market stables?"): the stall fronts were loose 2 m panels with bars standing in the aisle. Now ten box stalls built
