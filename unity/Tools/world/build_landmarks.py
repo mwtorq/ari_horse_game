@@ -8549,11 +8549,15 @@ def benches(m, x, y, z, n, gap=2.6, axis='x', w=2.2):
             seats_along(c[0] - w / 2 + 0.25, c[1], c[0] + w / 2 - 0.25, c[1], z + 0.48, 0.0, -1.0, 0.5, 0.48, back=False)
         else:
             seats_along(c[0], c[1] - w / 2 + 0.25, c[0], c[1] + w / 2 - 0.25, z + 0.48, -1.0, 0.0, 0.5, 0.48, back=False)
-        bx_(c, 0, 0, w - 0.3, 0.04, z + 0.2, 0.04, "t_iron")                    # stretcher
+        # B-ID pending (user, Dec 31, 2026: "Benches have floating piece underneath"): the stretcher ran down the middle at
+        # knee height where no part of the end frames was, so it hung in the air. Each end frame now has a lower rail
+        # between its legs at that height, and the stretcher runs into them.
+        bx_(c, 0, 0, w - 0.35, 0.04, z + 0.2, 0.04, "t_iron")                   # stretcher
         for s in (-1, 1):
             u = s * (w / 2 - 0.15)
             bx_(c, u, 0, 0.05, 0.5, z + 0.41, 0.045, "t_iron")                    # seat rail
             bx_(c, u, 0, 0.05, 0.56, z + 0.02, 0.04, "t_iron")                    # foot
+            bx_(c, u, 0, 0.05, 0.45, z + 0.2, 0.04, "t_iron")                     # lower rail between the legs
             for sv in (-1, 1):
                 bx_(c, u, sv * 0.2, 0.05, 0.05, z + 0.22, 0.4, "t_iron")          # legs
                 bx_(c, s * (w / 2 - 0.04), sv * 0.2, 0.04, 0.04, z + 0.56, 0.22, "t_iron")   # arm posts
