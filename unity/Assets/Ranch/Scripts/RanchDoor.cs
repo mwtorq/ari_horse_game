@@ -22,6 +22,7 @@ namespace Ranch
         bool open;
         float amount;
         float side = 1f;
+        float thin = -1f;   // the leaf's own thickness, as built
 
         void Start()
         {
@@ -58,7 +59,19 @@ namespace Ranch
             float eased = amount * amount * (3f - 2f * amount);
             transform.localRotation = closed * Quaternion.Euler(0f, side * openAngle * eased, 0f);
             bool block = amount < 0.05f || amount > 0.97f;
-            foreach (var c in blockers) if (c != null && c.enabled != block) c.enabled = block;
+            foreach (var c in blockers)
+            {
+                if (c == null) continue;
+                if (c.enabled != block) c.enabled = block;
+                // Standing open, the leaf keeps you a little farther off, so a backpack or an elbow never goes into
+                // it (user, Dec 30, 2026: "Backpack goes through kitchen door", B1970). Shut, it is its own thickness.
+                if (c is BoxCollider box)
+                {
+                    if (thin < 0f) thin = box.size.z;
+                    float deep = amount > 0.97f ? thin + 0.36f : thin;
+                    if (!Mathf.Approximately(box.size.z, deep)) box.size = new Vector3(box.size.x, box.size.y, deep);
+                }
+            }
         }
     }
 }
