@@ -466,6 +466,28 @@ def shell(m, w, d, wall, accent, solid, lay):
                     continue
                 m.box("t_white", (x, y, CEIL - 0.02), (0.72, 1.32, 0.03))                          # panel frame
                 m.box("lamp_panel", (x, y, CEIL - 0.037), (0.6, 1.2, 0.01))                         # lit diffuser (B1093)
+    # B1984: in the stills of build 3708 every store's ceiling and pale floor was one bare flat sheet. Working stores
+    # get the T-bar grid of a hung tile ceiling; the others get plaster beams a bay apart (set between the pendants,
+    # which hang at 2.2 + 4.4 k). Pale stone and vinyl floors get their tile joints.
+    if theme in ("grocery", "feed", "vet", "farrier", "clothing"):
+        for k in range(-int(iw / 2.4), int(iw / 2.4) + 1):
+            m.box("t_trim", (k * 1.2 + 0.6, 0, CEIL - 0.004), (0.03, idp - 0.22, 0.01))
+        for k in range(-int(idp / 2.4), int(idp / 2.4) + 1):
+            m.box("t_trim", (0, k * 1.2 + 0.6, CEIL - 0.004), (iw - 0.22, 0.03, 0.01))
+    else:
+        for k in range(-6, 6):
+            x = (k + 0.5) * BAY
+            if abs(x) < iw / 2 - 0.5:
+                m.box("t_trim", (x, 0, CEIL - 0.07), (0.2, idp - 0.2, 0.14))
+            if abs(x) < idp / 2 - 0.5:
+                m.box("t_trim", (0, x, CEIL - 0.06), (iw - 0.2, 0.2, 0.12))
+    if theme == "hotel" or lay.get("floor") == "t_plaster":
+        for k in range(-int(iw / 1.8), int(iw / 1.8) + 1):
+            if abs(k * 0.9) < iw / 2 - 0.1:
+                m.box("c_concrete", (k * 0.9, 0, FLOOR + 0.016), (0.012, idp - 0.04, 0.012))
+        for k in range(-int(idp / 1.8), int(idp / 1.8) + 1):
+            if abs(k * 0.9) < idp / 2 - 0.1:
+                m.box("c_concrete", (0, k * 0.9, FLOOR + 0.016), (iw - 0.04, 0.012, 0.012))
 
 
 # ------------------------------------------------------------------ the floor of a big shop
