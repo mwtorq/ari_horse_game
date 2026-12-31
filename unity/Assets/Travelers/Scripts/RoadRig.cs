@@ -44,7 +44,10 @@ namespace Travelers
         {
             if (built) return truck != null;
             built = true;
-            var kp = Resources.Load<GameObject>("Trailer/TruckHD") ?? Resources.Load<GameObject>("Trailer/Truck");
+            wheels.Clear(); frontWheel.Clear();
+            // Dual rear wheels on some outings, single ones on others (user, Dec 30, 2026: "Not all trucks should be dually").
+            var kp = (rng.Next(2) == 0 ? Resources.Load<GameObject>("Trailer/TruckHDSingle") : null)
+                ?? Resources.Load<GameObject>("Trailer/TruckHD") ?? Resources.Load<GameObject>("Trailer/Truck");
             var tp = Resources.Load<GameObject>("Trailer/HorseTrailer");
             if (kp == null || tp == null) { Debug.LogWarning("[Travelers] no truck or trailer model for the road rig"); return false; }
             truck = Instantiate(kp, transform).transform;
@@ -128,6 +131,9 @@ namespace Travelers
                     && !TravelerRoads.Seen(cam, trailer.transform.position - trailer.transform.forward * 3f + Vector3.up, d))
                 {
                     Show(false);
+                    // A new rig next time, so the trucks differ.
+                    Destroy(truck.gameObject); Destroy(trailer.gameObject);
+                    truck = null; trailer = null; built = false;
                     nextOut = Time.time + 120f + (float)rng.NextDouble() * 240f;
                 }
                 return;

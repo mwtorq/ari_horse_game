@@ -2808,7 +2808,7 @@ for bx_, by_ in ((-6.8, -22.0), (6.4, -26.0), (6.4, 4.0), (24.5, 15.0), (-14.0, 
 # hauling them"); they are half a meter longer behind the cab than the town pickups, so they stand that much farther on.
 for (bx_, by_, tr_), hd_ in zip(((-44.7, -56.0, 180.0), (-44.7, -48.0, 180.0), (-32.7, -58.0, 180.0), (36.7, -58.0, 0.0),
                                  (36.7, -50.0, 0.0), (58.0, 22.2, 90.0)),
-                                ("VehTruckHD_white", "VehTruckHD_gray", "VehTruckHD_red", "VehTruckHD_red", "VehTruckHD_white", "VehTruckHD_gray")):
+                                ("VehTruckHD_white", "VehTruckHS_gray", "VehTruckHS_red", "VehTruckHD_red", "VehTruckHS_white", "VehTruckHD_gray")):   # HD dual rear wheels, HS single ("Not all trucks should be dually")
     put(hd_, *hm(bx_, by_), r=tr_, col=1, y=hm_y)
 for by_ in (34.0, 50.0):                                                # two jumps in the try-out arena
     put("JumpVertical", *hm(32.0, by_), r=90.0, col=3, y=hm_y)

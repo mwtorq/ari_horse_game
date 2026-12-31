@@ -1035,10 +1035,12 @@ namespace World.EditorTools
             string kind = parts[0], paint = parts.Length > 1 ? parts[1] : "";
             // "VehTruckHD_<paint>" is the heavy-duty pickup that hauls horse trailers (B1979): the pickup's own
             // materials and paints on the bigger model; its added parts keep the materials the model came with.
-            bool heavy = kind == "TruckHD";
+            // "VehTruckHS_<paint>" is the same truck with single rear wheels (user, Dec 30, 2026: "Not all trucks should
+            // be dually").
+            bool single = kind == "TruckHS", heavy = kind == "TruckHD" || single;
             if (heavy) kind = "Truck";
             string dir = kind == "Car" ? "Assets/Opening/Art" : "Assets/Trailer/Resources/Trailer";
-            string fbx = kind == "Car" ? dir + "/Models/Car.fbx" : dir + (heavy ? "/TruckHD.fbx" : "/Truck.fbx");
+            string fbx = kind == "Car" ? dir + "/Models/Car.fbx" : dir + (single ? "/TruckHDSingle.fbx" : heavy ? "/TruckHD.fbx" : "/Truck.fbx");
             string texDir = kind == "Car" ? dir + "/Textures/" : dir + "/";
             string json = Path.GetFullPath(kind == "Car" ? dir + "/car.json" : dir + "/truck.json");
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);

@@ -323,7 +323,8 @@ namespace CityLife.EditorTools
                 // Two of the pickups are heavy-duty ones hauling a horse trailer (B1979, user, Dec 30, 2026: "For horse
                 // trailers, incorporate more heavy duty trucks hauling them").
                 bool hauls = truck && (k == 5 || k == 11);
-                string model = (hauls ? "VehTruckHD_" : truck ? "VehTruck_" : "VehCar_") + paint;
+                // One has dual rear wheels, the other single ones (user: "Not all trucks should be dually").
+                string model = (hauls ? (k == 5 ? "VehTruckHD_" : "VehTruckHS_") : truck ? "VehTruck_" : "VehCar_") + paint;
                 var prefab = VehicleModel(model);
                 if (prefab == null) continue;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
