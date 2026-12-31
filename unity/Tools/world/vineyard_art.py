@@ -732,6 +732,53 @@ def tasting(G):
     for x in xs:
         for k in range(9):
             spots.append(((x + rng.uniform(-0.12, 0.12), y0 + 0.25 + rng.uniform(-0.14, 0.12), 1.2 + k * 0.18), rng.uniform(0.3, 0.42), rng.uniform(55, 90)))
+    # (Dec 31 evening, the bare yard) out in front of the shop: the farm's stone well under a shingled roof with a
+    # windlass, rope and bucket; and a hitching rail with a plank water trough for visitors' horses
+    m = B.m
+    ex, ey = 9.5, -10.0
+    m.cyl("t_stone", (ex, ey, -0.3), 0.8, 1.15, sides=18)
+    m.cyl("t_stone", (ex, ey, 0.82), 0.86, 0.08, sides=18)
+    m.cyl("g_black", (ex, ey, 0.905), 0.6, 0.004, sides=18)
+    B.col((ex, ey, 0.45), (1.6, 1.6, 0.9))
+    for s_ in (-1, 1):
+        B.box("t_timber", (ex + s_ * 0.98, ey, 1.0), (0.14, 0.14, 2.6))
+        B.col((ex + s_ * 0.98, ey, 1.1), (0.16, 0.16, 2.2))
+        m.beam("t_timber", (ex + s_ * 0.98, ey, 1.75), (ex + s_ * 0.55, ey, 2.25), 0.07)
+        B.box("t_roof_brown", (ex, ey + s_ * 0.42, 2.52), (2.5, 1.02, 0.05), rot=(s_ * 0.6, 0, 0))
+    B.box("t_timber", (ex, ey, 2.28), (2.2, 0.12, 0.12))
+    B.box("t_wood_old", (ex, ey, 2.82), (2.54, 0.1, 0.06))
+    m.cyl("t_wood", (ex - 0.9, ey, 1.5), 0.09, 1.8, sides=10, rot=RY(90))
+    m.cyl("t_iron", (ex + 0.9, ey, 1.5), 0.02, 0.3, sides=6, rot=RY(90))
+    B.box("t_iron", (ex + 1.2, ey, 1.38), (0.03, 0.03, 0.26))
+    m.cyl("t_wood", (ex + 1.2, ey, 1.26), 0.022, 0.16, sides=6, rot=RY(90))
+    for k in range(7):
+        m.cyl("t_rope", (ex - 0.14 + k * 0.045, ey, 1.5), 0.105, 0.04, sides=10, cap=False, rot=RY(90))
+    B.box("t_rope", (ex + 0.1, ey + 0.1, 1.3), (0.02, 0.02, 0.42))
+    m.cyl("t_galv", (ex + 0.1, ey + 0.1, 0.92), 0.13, 0.26, sides=12, r1=0.16)
+    m.cyl("t_iron", (ex + 0.1, ey + 0.1, 1.09), 0.165, 0.02, sides=12, cap=False)
+    for k in range(14):
+        q = rng.uniform(0, 6.283)
+        weed(m, ex + 0.95 * math.cos(q), ey + 0.95 * math.sin(q), rng, rng.uniform(0.18, 0.34))
+    hx, hy = -9.0, -8.2
+    for k in (-1, 0, 1):
+        B.box("t_timber", (hx + k * 2.0, hy, 0.4), (0.15, 0.15, 1.6))
+        B.col((hx + k * 2.0, hy, 0.6), (0.17, 0.17, 1.2))
+    m.cyl("t_wood_old", (hx - 2.3, hy, 1.08), 0.06, 4.6, sides=10, rot=RY(90))
+    B.col((hx, hy, 1.08), (4.6, 0.12, 0.12))
+    for k in (-1.2, 0.9):
+        m.cyl("t_iron", (hx + k, hy - 0.07, 0.98), 0.045, 0.012, sides=10, cap=False, rot=RX(90))
+    tx_, ty_ = hx + 0.2, hy + 0.9
+    B.box("t_wood_old", (tx_, ty_, 0.2), (2.0, 0.5, 0.05))
+    for s_ in (-1, 1):
+        B.box("t_wood_old", (tx_, ty_ + s_ * 0.27, 0.36), (2.1, 0.05, 0.42), rot=(-s_ * 0.12, 0, 0))
+        B.box("t_wood_old", (tx_ + s_ * 1.02, ty_, 0.36), (0.05, 0.56, 0.42))
+        B.box("t_timber", (tx_ + s_ * 0.8, ty_, 0.08), (0.1, 0.7, 0.16))
+    B.box("t_water", (tx_, ty_, 0.5), (1.98, 0.44, 0.01))
+    for bx_ in (-0.55, 0.55):
+        B.box("t_iron", (tx_ + bx_, ty_, 0.37), (0.03, 0.6, 0.44))
+    B.col((tx_, ty_, 0.3), (2.1, 0.62, 0.6))
+    for k in range(10):
+        weed(m, tx_ + rng.uniform(-1.2, 1.2), ty_ + rng.choice((-1, 1)) * rng.uniform(0.35, 0.5), rng, rng.uniform(0.18, 0.32))
     # Half-barrel planters at the arbor's corners and a pyramid of show barrels by the side wall (B1984, second pass)
     for px in (-hw + 0.1, hw - 0.1):
         B.m.cyl("t_wood", (px, y0 - 0.5, -0.3), 0.36, 0.78, sides=14, r1=0.42)
@@ -1731,6 +1778,50 @@ def vhouse(G):
             m.cyl(rng.choice(("t_wood", "t_wood_old", "t_timber")), (-2.6 + k * 0.19 + (row % 2) * 0.09, hd + 0.06, 0.02 + row * 0.17 + r), r, 0.42, sides=7,
                   rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
     B.col((-1.8, hd + 0.27, 0.36), (1.9, 0.46, 0.72))
+    # (Dec 31 evening, the bare yard) a hen house beside the house: a small board coop on legs with a tin roof, a
+    # ramp and a pop door, and a wire run on posts with a feeder and a water pan
+    cx_, cy_ = hw + 4.0, -1.4
+    for sx_ in (-1, 1):
+        for sy_ in (-1, 1):
+            B.box("t_timber", (cx_ + sx_ * 0.8, cy_ + sy_ * 0.6, 0.2), (0.09, 0.09, 1.0))
+    B.box("t_wood_old", (cx_, cy_, 0.62), (1.8, 1.4, 0.05))
+    for sy_ in (-1, 1):
+        B.box("t_siding_red", (cx_, cy_ + sy_ * 0.68, 1.1), (1.8, 0.04, 0.95))
+    for sx_ in (-1, 1):
+        B.box("t_siding_red", (cx_ + sx_ * 0.88, cy_, 1.1), (0.04, 1.4, 0.95))
+        B.box("t_trim", (cx_ + sx_ * 0.9, cy_ - 0.68, 1.1), (0.06, 0.06, 0.97))
+        B.box("t_trim", (cx_ + sx_ * 0.9, cy_ + 0.68, 1.1), (0.06, 0.06, 0.97))
+    B.box("t_corr", (cx_, cy_ + 0.04, 1.72), (2.1, 1.75, 0.03), rot=(0.2, 0, 0))
+    B.box("g_black", (cx_ + 0.3, cy_ + 0.705, 0.86), (0.34, 0.01, 0.4))
+    B.box("t_trim", (cx_ + 0.3, cy_ + 0.71, 1.08), (0.42, 0.02, 0.05))
+    B.box("t_wood_old", (cx_ + 0.3, cy_ + 1.15, 0.33), (0.36, 1.0, 0.03), rot=(-0.62, 0, 0))
+    for k in range(5):
+        B.box("t_timber", (cx_ + 0.3, cy_ + 0.82 + k * 0.165, 0.565 - k * 0.118), (0.36, 0.03, 0.02))
+    B.box("t_wood_old", (cx_ - 0.45, cy_ - 0.71, 1.15), (0.6, 0.02, 0.5))
+    B.box("t_iron", (cx_ - 0.2, cy_ - 0.725, 1.15), (0.03, 0.02, 0.1))
+    B.col((cx_, cy_, 0.9), (1.9, 1.5, 1.8))
+    rx0, rx1, ry0, ry1 = cx_ - 1.6, cx_ + 1.6, cy_ + 0.72, cy_ + 3.6
+    for (px_, py_) in ((rx0, ry0), (rx1, ry0), (rx0, ry1), (rx1, ry1), (rx0, (ry0 + ry1) / 2), (rx1, (ry0 + ry1) / 2), (cx_, ry1)):
+        B.box("t_wood_old", (px_, py_, 0.5), (0.08, 0.08, 1.7))
+    for (ax_, ay_, bx_, by_) in ((rx0, ry0, rx0, ry1), (rx1, ry0, rx1, ry1), (rx0, ry1, rx1, ry1)):
+        L_ = math.hypot(bx_ - ax_, by_ - ay_)
+        mid = ((ax_ + bx_) / 2, (ay_ + by_) / 2)
+        along_x = abs(bx_ - ax_) > abs(by_ - ay_)
+        for hz in (0.1, 1.3):
+            B.box("t_wood_old", (mid[0], mid[1], hz), (L_, 0.05, 0.07) if along_x else (0.05, L_, 0.07))
+        for k in range(int(L_ / 0.1) + 1):
+            t_ = k * 0.1
+            B.box("t_galv", (ax_ + (t_ if along_x else 0), ay_ + (0 if along_x else t_), 0.7), (0.006, 0.006, 1.2))
+        for hz in (0.3, 0.5, 0.7, 0.9, 1.1):
+            B.box("t_galv", (mid[0], mid[1], hz), (L_, 0.006, 0.006) if along_x else (0.006, L_, 0.006))
+        B.col((mid[0], mid[1], 0.7), (L_, 0.1, 1.4) if along_x else (0.1, L_, 1.4))
+    m.cyl("t_galv", (cx_ - 0.8, cy_ + 2.2, 0.0), 0.16, 0.3, sides=12, r1=0.05)
+    m.cyl("t_galv", (cx_ - 0.8, cy_ + 2.2, 0.0), 0.24, 0.05, sides=12)
+    m.cyl("t_galv", (cx_ + 0.7, cy_ + 2.7, 0.0), 0.2, 0.06, sides=12)
+    for k in range(30):
+        B.box("t_hay", (rng.uniform(rx0 + 0.2, rx1 - 0.2), rng.uniform(ry0 + 0.2, ry1 - 0.2), 0.004), (rng.uniform(0.1, 0.3), 0.02, 0.006), rot=(0, 0, rng.uniform(0, 3)))
+    for k in range(16):
+        weed(m, rng.choice((rx0 - 0.15, rx1 + 0.15)), rng.uniform(ry0, ry1), rng, rng.uniform(0.18, 0.34))
     spots = []                                                                         # (toward 88%) a creeper beside the chimney, bushes at the walls
     creeper(B, spots, 'y', hw, 1, 3.3, 3.7, 0.22, avoid=((0.8, 2.2, 0, 9),))
     for y_ in (-3.3, -0.4, 3.6):

@@ -643,6 +643,8 @@ Each sport has a venue out in the countryside, with a host:
   - A galvanized water tank stands on a timber frame beside the equipment barn, the vintner's house has a fenced kitchen garden with raised beds of greens and staked tomatoes, and the farm shop has flower barrels at its arbor and a pyramid of show barrels at its side.
   - Straw bales are stacked in steps in the barn's left bay, with two pulled down and loose straw on the floor.
   - A hay wagon with a part load of straw bales is parked beside the barn.
+  - The farm's stone well stands in front of the farm shop under a shingled roof, with a windlass, rope and bucket.
+  - A hitching rail with a plank water trough stands beside it for visitors' horses, and a red hen house with a wire run stands beside the vintner's house.
   - The barn's inside walls show their dark nailer girts and studs, and the farm shop's half-barrel planters spill leafy plants with small open flowers over the rim.
   - Creepers climb the gable ends of the farm shop, the bunkhouse and the barn and the house wall beside the chimney, and trail over the stone front of the cellar; they turn with the seasons like the vines.
   - Leafy bushes grow along the back and end walls of the farm buildings.
