@@ -154,14 +154,20 @@ namespace Jobs.EditorTools
                 ? new List<(float x, float z, int lvl, bool turned)> { (-0.95f, 0f, 0, false), (0f, 0f, 0, false), (0.95f, 0f, 0, false), (-0.95f, 0.5f, 0, false), (0f, 0.5f, 0, false), (-0.48f, 0.2f, 1, false), (0.48f, 0.25f, 1, false), (1.6f, 0.6f, 0, true) }
                 : new List<(float x, float z, int lvl, bool turned)> { (-0.48f, 0f, 0, false), (0.48f, 0.03f, 0, false), (-0.46f, 0.5f, 0, false), (0f, 0.15f, 1, false), (1.15f, 0.45f, 0, true) };
             int k = 0;
+            bool model = JobsModels.Has("HayBale");
             foreach (var s in spots)
             {
                 var go = new GameObject("HayBale" + k++);
                 go.transform.SetParent(root, false);
                 go.transform.localPosition = new Vector3(s.x + J(0.03f), s.lvl * (H - 0.01f), s.z + J(0.03f));
                 go.transform.localRotation = Quaternion.Euler(J(1.2f), (s.turned ? 90f : 0f) + J(5f), J(1.2f));
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                go.AddComponent<MeshRenderer>().sharedMaterials = mats;
+                // B1984: the Blender-built bale (flakes on edge, cut stalk ends, twine the long way) where the build has it
+                if (model) JobsModels.Place("HayBale", go.transform, new Vector3(0f, H / 2f, 0f), Quaternion.identity);
+                else
+                {
+                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    go.AddComponent<MeshRenderer>().sharedMaterials = mats;
+                }
                 var box = go.AddComponent<BoxCollider>();
                 box.center = new Vector3(0f, H / 2f, 0f);
                 box.size = new Vector3(L, H, W);
@@ -179,6 +185,7 @@ namespace Jobs.EditorTools
                 go.transform.localPosition = new Vector3(J(big ? 1.6f : 1.1f) + 0.2f, 0.005f, side);
                 go.transform.localRotation = Quaternion.Euler(J(3f), (float)rnd.NextDouble() * 360f, J(3f));
                 go.transform.localScale = new Vector3(0.35f + (float)rnd.NextDouble() * 0.3f, 0.12f + (float)rnd.NextDouble() * 0.1f, 0.8f + J(0.15f));
+                if (model) { JobsModels.Place("HayBale", go.transform, new Vector3(0f, H / 2f, 0f), Quaternion.identity, false); continue; }
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterials = flakeMats;
