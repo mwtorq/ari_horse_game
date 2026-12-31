@@ -2998,7 +2998,7 @@ _pond_rivers = [_pond_ribbon(P["oasis"], 26.0, 18.0, OASIS_Y), _pond_ribbon(P["f
 # Mesa: a stone arch over the road at the canyon mouth, a field of rock spires, a camp on the canyon floor,
 # an overlook up a trail, and the hidden waterfall at the canyon's head.
 _mr = ROADS[30]["pts"]
-put("RockArch", P["arch"][0], P["arch"][1], r=yaw_to(_mr[4][0] - _mr[3][0], _mr[4][1] - _mr[3][1]) + 90, col=2, dy=-0.3)
+put("RockArch", P["arch"][0], P["arch"][1], r=yaw_to(_mr[4][0] - _mr[3][0], _mr[4][1] - _mr[3][1]), col=2, dy=-0.3)   # the span stands across the road, so you ride under it (it stood along the road: B1984)
 board("Stone Arch", P["arch"][0] - 26, P["arch"][1] + 9, P["arch"])
 LATE_PLACES.append(("Stone Arch", P["arch"][0], P["arch"][1], 0))
 Hd = P["hoodoos"]
