@@ -29,19 +29,31 @@ namespace Jobs
             ("farrier", "Clydesdale", "Percheron", 2.3f, -4f, 90f),           // a Clydesdale waiting for new shoes at Finn's rail (2.9, -4.5), B1422    // the vet's second patient, a pony with a cut leg, past the planters (B1413)
         };
 
-        readonly GameObject[] shown = new GameObject[Spots.Length];
+        /// <summary>Polo ponies waiting between chukkers at the polo field's two hitch rails (B1984: the field read as an
+        /// empty lawn). World x and z, facing, breed and fallback; each rail (props.json, turned 0) is tied from its +z side.</summary>
+        static readonly (float x, float z, float yaw, string breed, string fallback)[] Polo =
+        {
+            (-2579.2f, -173.7f, 180f, "Thoroughbred", "Quarter Horse"), (-2576.8f, -173.7f, 180f, "Quarter Horse", "Arabian"),
+            (-2579.2f, -221.7f, 180f, "Arabian", "Thoroughbred"), (-2576.8f, -221.7f, 180f, "Thoroughbred", "Mustang"),
+        };
+
+        readonly GameObject[] shown = new GameObject[Spots.Length + Polo.Length];
         float checkAt;
 
         void Update()
         {
             if (Time.time < checkAt) return;
             checkAt = Time.time + 1.5f;
-            for (int i = 0; i < Spots.Length; i++)
+            for (int i = 0; i < shown.Length; i++)
             {
-                var sp = Spots[i];
-                var job = CityJobs.Find(sp.job);
-                if (job == null) continue;
-                Vector3 at = job.at.At(sp.o, sp.s);
+                Vector3 at;
+                if (i >= Spots.Length) at = new Vector3(Polo[i - Spots.Length].x, 0f, Polo[i - Spots.Length].z);
+                else
+                {
+                    var job = CityJobs.Find(Spots[i].job);
+                    if (job == null) continue;
+                    at = job.at.At(Spots[i].o, Spots[i].s);
+                }
                 float dx = at.x - transform.position.x, dz = at.z - transform.position.z;
                 float d = Mathf.Sqrt(dx * dx + dz * dz);
                 if (d > HideFrom) { if (shown[i] != null) { Destroy(shown[i]); shown[i] = null; } continue; }
@@ -82,6 +94,7 @@ namespace Jobs
         /// Also used by the editor stills (Jobs/Editor/JobsBuild.Shots), which remove it again.</summary>
         public static GameObject Make(int i)
         {
+            if (i >= Spots.Length && i < Spots.Length + Polo.Length) return MakePony(i - Spots.Length);
             if (i < 0 || i >= Spots.Length) return null;
             var sp = Spots[i];
             var job = CityJobs.Find(sp.job);
@@ -99,6 +112,27 @@ namespace Jobs
             var anim = go.GetComponentInChildren<Animator>();
             if (anim != null) anim.speed = Random.Range(0.85f, 1.05f);
             var box = go.AddComponent<BoxCollider>();      // you bump into a tied horse, not through it
+            box.center = new Vector3(0f, 1.15f, 0.1f);
+            box.size = new Vector3(0.75f, 1.6f, 2.3f);
+            return go;
+        }
+
+        static GameObject MakePony(int k)
+        {
+            var p = Polo[k];
+            var src = HorseDealer.Template(p.breed) ?? HorseDealer.Template(p.fallback);
+            if (src == null) return null;
+            var at = new Vector3(p.x, 0f, p.z);
+            at.y = Ground(at);
+            var slot = new GameObject("PoloPonySlot" + k).transform;
+            slot.SetPositionAndRotation(at, Quaternion.Euler(0f, p.yaw, 0f));
+            int coat = src.coatIndex >= 0 ? (src.coatIndex + k) % 3 : 0;
+            var go = Economy.RosaPen.MakeDisplay(src, coat, slot, "PoloPony" + k);
+            if (Application.isPlaying) Destroy(slot.gameObject); else DestroyImmediate(slot.gameObject);
+            if (go == null) return null;
+            var anim = go.GetComponentInChildren<Animator>();
+            if (anim != null) anim.speed = Random.Range(0.85f, 1.05f);
+            var box = go.AddComponent<BoxCollider>();
             box.center = new Vector3(0f, 1.15f, 0.1f);
             box.size = new Vector3(0.75f, 1.6f, 2.3f);
             return go;
