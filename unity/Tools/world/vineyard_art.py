@@ -441,7 +441,10 @@ class Build:
         n = max(3, int(abs(x1 - x0) / 0.14))
         for k in range(n):
             x = x0 + (x1 - x0) * (k + 0.5) / n
-            blob(self.m, "g_leaf", (x, y + self.rng.uniform(-0.3, 0.3) * depth, z + 0.05), (0.1, depth * 0.5, 0.1), self.rng, 0.35, 1)
+            for j in range(9):                                                       # a tuft of leaves, not a green lump (build 3737)
+                q, d = self.rng.uniform(0, 6.283), self.rng.uniform(0.02, 0.1)
+                self.box("g_leaf", (x + d * math.cos(q), y + self.rng.uniform(-0.45, 0.45) * depth, z + self.rng.uniform(0.03, 0.14)), (0.15, 0.07, 0.005),
+                         rot=(self.rng.uniform(-0.5, 0.5), self.rng.uniform(-0.7, -0.2), q))
             for j in range(4):                                                       # flat open flowers on the leaves, not colored balls (build 3729)
                 fx, fy, fz = x + self.rng.uniform(-0.07, 0.07), y + self.rng.uniform(-0.45, 0.45) * depth, z + self.rng.uniform(0.13, 0.19)
                 self.m.cyl(self.rng.choice(mats), (fx, fy, fz), self.rng.uniform(0.022, 0.034), 0.006, sides=7)
@@ -985,10 +988,10 @@ def tractor(B, x, y):
     under fenders, a pan seat on a spring, steering wheel, stack."""
     m = B.m
     P = lambda a, b, c: (x + a, y + b, c)
-    wheel(m, P(-0.72, 0.75, 0.66), 0.66, 0.3, "t_red", 20)
-    wheel(m, P(0.72, 0.75, 0.66), 0.66, 0.3, "t_red", 20)
-    wheel(m, P(-0.55, -1.35, 0.34), 0.34, 0.15, "t_red")
-    wheel(m, P(0.55, -1.35, 0.34), 0.34, 0.15, "t_red")
+    wheel(m, P(-0.72, 0.75, 0.66), 0.66, 0.3, "t_paint_oldred", 20)
+    wheel(m, P(0.72, 0.75, 0.66), 0.66, 0.3, "t_paint_oldred", 20)
+    wheel(m, P(-0.55, -1.35, 0.34), 0.34, 0.15, "t_paint_oldred")
+    wheel(m, P(0.55, -1.35, 0.34), 0.34, 0.15, "t_paint_oldred")
     m.cyl("t_iron", P(-0.6, 0.75, 0.66), 0.09, 1.2, sides=10, rot=RY(90))
     m.box("t_iron", P(0, -1.35, 0.42), (1.0, 0.09, 0.09))
     m.box("t_iron", P(0, 0.35, 0.72), (0.42, 1.2, 0.46))                               # transmission and rear housing
@@ -998,8 +1001,8 @@ def tractor(B, x, y):
     m.beam("t_rust", P(-0.23, -1.15, 0.86), P(-0.23, -0.45, 0.86), 0.07)
     # the hood: a prism with a rounded top, narrowing a little to the grille
     prof = [(-0.25, 0.86), (0.25, 0.86), (0.27, 1.12), (0.2, 1.26), (0.08, 1.31), (-0.08, 1.31), (-0.2, 1.26), (-0.27, 1.12)]
-    m.prism("t_red", [(x + a, z) for a, z in prof], 'y', y - 1.55, y - 0.1)
-    m.prism("t_red", [(x + a * 1.06, 0.5 + (z - 0.86) * 1.75) for a, z in prof], 'y', y - 1.66, y - 1.55)
+    m.prism("t_paint_oldred", [(x + a, z) for a, z in prof], 'y', y - 1.55, y - 0.1)
+    m.prism("t_paint_oldred", [(x + a * 1.06, 0.5 + (z - 0.86) * 1.75) for a, z in prof], 'y', y - 1.66, y - 1.55)
     for k in range(7):
         m.box("t_galv", P(-0.18 + k * 0.06, -1.668, 0.88), (0.022, 0.02, 0.6))
     for s in (-1, 1):
@@ -1010,8 +1013,8 @@ def tractor(B, x, y):
             a, b = math.radians(15 + k * 17), math.radians(15 + (k + 1) * 17)
             r0 = 0.76
             p, q = (r0 * math.cos(a), r0 * math.sin(a)), (r0 * math.cos(b), r0 * math.sin(b))
-            m.box("t_red", P(s * 0.68, 0.75 + (p[0] + q[0]) / 2, 0.66 + (p[1] + q[1]) / 2), (0.36, 0.24, 0.025), rot=((a + b) / 2 + math.pi / 2, 0, 0))
-        m.box("t_red", P(s * 0.51, 0.75, 1.1), (0.025, 1.0, 0.5))
+            m.box("t_paint_oldred", P(s * 0.68, 0.75 + (p[0] + q[0]) / 2, 0.66 + (p[1] + q[1]) / 2), (0.36, 0.24, 0.025), rot=((a + b) / 2 + math.pi / 2, 0, 0))
+        m.box("t_paint_oldred", P(s * 0.51, 0.75, 1.1), (0.025, 1.0, 0.5))
     m.cyl("t_iron", P(0.12, -0.95, 1.28), 0.035, 0.75, sides=10)                       # exhaust stack
     m.cyl("t_iron", P(-0.12, -0.6, 1.28), 0.06, 0.18, sides=12)
     m.beam("t_iron", P(0, -0.1, 1.05), P(0, 0.42, 1.38), 0.035)
@@ -1022,7 +1025,7 @@ def tractor(B, x, y):
         if k % 5 == 0:
             m.beam("t_iron", f(a), P(0, 0.42, 1.38), 0.016)
     m.beam("t_iron", P(0, 0.75, 0.9), P(0, 1.02, 1.12), 0.05)
-    m.cyl("t_red", P(0, 0.98, 1.12), 0.2, 0.05, sides=18, r1=0.24)
+    m.cyl("t_paint_oldred", P(0, 0.98, 1.12), 0.2, 0.05, sides=18, r1=0.24)
     m.cyl("g_black", P(0, 0.98, 1.165), 0.2, 0.02, sides=18)
     m.box("t_iron", P(0, 1.35, 0.5), (0.1, 0.35, 0.05))                                # drawbar
     for s in (-1, 1):
