@@ -228,7 +228,7 @@ def header_board_png(path):
                 px[x, y] = int(px[x, y] * 0.55)
     paint = paint.filter(ImageFilter.GaussianBlur(0.8))
     # Fresh enough to read from the road: lighter paint, lightly worn, on a board a shade darker than the stand
-    # (user, Dec 30, 2026: "sign hard to read").
+    # (user, Dec 30, 2026: "sign hard to read", B1975).
     white = Image.new("RGB", (W, H), (244, 240, 226))
     base = base.point(lambda v: int(v * 0.62))
     out = Image.composite(white, base, paint)
@@ -316,7 +316,7 @@ def farm_stand():
     parts.append(block("beam", (W + 0.1, 0.12, 0.09), (0, D / 2 - 0.05, 1.98), pl))
     # The roof rises to the taller front posts and sheds water to the back. The angle is negative: a turn about x the
     # other way dropped the front, which put the middle rafter through the FARM STAND board and the roof under the
-    # front beam (user, Dec 30, 2026).
+    # front beam (B1975).
     slope = -math.atan2(2.26 - 1.98, D - 0.1)
     for x in (-W / 2 + 0.06, 0.0, W / 2 - 0.06):
         parts.append(block("rafter", (0.05, D + 0.55, 0.09), (x, 0.0, 2.21), pl, rot=(slope, 0, 0)))
