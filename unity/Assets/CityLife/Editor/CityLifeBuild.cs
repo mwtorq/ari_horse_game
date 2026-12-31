@@ -811,13 +811,15 @@ namespace CityLife.EditorTools
             var rnd = new System.Random(1986);
             int made = 0;
             for (int s = 0; s < cl.segA.Length; s++)
-                for (int side = -1; side <= 1; side += 2)
+                for (int spot = 0; spot < 4; spot++)
                 {
+                    // Two to a sidewalk: one in each half of the block.
+                    int side = spot < 2 ? -1 : 1, half = spot % 2 == 0 ? -1 : 1;
                     int kind = rnd.Next(kinds.Length); double along = rnd.NextDouble(), skip = rnd.NextDouble();
-                    if (skip > 0.7) continue;
+                    if (skip > 0.85) continue;
                     Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
                     Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
-                    Vector3 c = Vector3.Lerp(pa, pb, 0.5f) + d * (float)(along * 36.0 - 18.0) + r * 9.4f;
+                    Vector3 c = Vector3.Lerp(pa, pb, 0.5f) + d * (half * (float)(5.0 + along * 19.0)) + r * 9.4f;
                     c.y = cl.walkY;
                     var k = kinds[kind];
                     var rot = Quaternion.LookRotation(k.turn ? -r : r, Vector3.up);
@@ -885,7 +887,7 @@ namespace CityLife.EditorTools
             go.transform.position = Vector3.zero;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mat = new Material(lit) { name = "City_Crosswalk_Paint" };
-            mat.SetColor("_BaseColor", new Color(0.66f, 0.66f, 0.63f));
+            mat.SetColor("_BaseColor", new Color(0.56f, 0.56f, 0.53f));
             mat.SetFloat("_Smoothness", 0.12f);
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
@@ -1053,7 +1055,7 @@ namespace CityLife.EditorTools
                     return m;
                 }
                 busTrim = Make("CityBus_Trim", lit, col, Color.white, 0.3f);
-                busGlassDay = Make("CityBus_Glass", lit, win, new Color(0.2f, 0.22f, 0.25f), 0.9f);
+                busGlassDay = Make("CityBus_Glass", lit, win, new Color(0.4f, 0.43f, 0.48f), 0.9f);
                 busGlassLit = Make("CityBus_GlassLit", unlit, win, new Color(0.9f, 0.84f, 0.72f), 0f);
                 busSign = Make("CityBus_Sign", unlit, win, Color.white, 0f);
                 Debug.Log($"[CityLife] bus model: {busMesh.vertexCount} vertices, wheel {busWheelMesh.vertexCount}, size {busMesh.bounds.size}");

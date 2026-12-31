@@ -275,7 +275,7 @@ namespace CityLife.EditorTools
             var sand = Mat("Sand", Color.white, 0.04f, 0f, sandTex);
             // Weathered landscape timbers, grayer than the chips so the edge reads (B1984).
             var timber = Mat("Timber", new Color(0.4f, 0.35f, 0.3f), 0.1f);
-            var earthTex = Speckle("Play_Earth", new Color(0.2f, 0.15f, 0.11f), new Color(0.36f, 0.29f, 0.22f), 37, 0.03f);
+            var earthTex = Speckle("Play_Earth_Dry", new Color(0.3f, 0.25f, 0.19f), new Color(0.47f, 0.41f, 0.32f), 37, 0.03f);
             var earth = Mat("PackedEarth", Color.white, 0.03f, 0f, earthTex);
             var green = Mat("PowderGreen", new Color(0.09f, 0.3f, 0.17f), 0.5f, 0.35f);
             var galv = Mat("Galvanized", new Color(0.62f, 0.63f, 0.64f), 0.55f, 0.9f);
@@ -294,12 +294,12 @@ namespace CityLife.EditorTools
             kit.Grid(SwingAt + new Vector3(0f, 0.02f, 0f), 3.6f, 2.8f, 24, 20, (x, z) =>
                 0.075f * Mathf.Exp(-(x * x / 1.5f + z * z / 1.2f)) - 0.035f + 0.012f * Mathf.PerlinNoise(x * 2.4f + 11f, z * 2.4f + 5f), 0.9f);
             // A margin of trodden earth around the pad (B1986), where the grass is worn away by feet: it lies under the
-            // chips and timbers, and sinks below the lawn in an uneven line 0.3 to 0.9 m out.
+            // chips and timbers, and sinks below the lawn in an uneven line 0.2 to 0.5 m out.
             kit.Grid(new Vector3(0f, 0f, 0f), 13.6f, 12f, 54, 48, (x, z) =>
             {
                 float outside = Mathf.Max(Mathf.Abs(x) - 5.62f, Mathf.Abs(z) - 4.82f);
                 if (outside < -0.3f) return -0.04f;
-                float reach = 0.3f + 0.6f * Mathf.PerlinNoise(x * 0.7f + 21f, z * 0.7f + 4f);
+                float reach = 0.2f + 0.3f * Mathf.PerlinNoise(x * 0.7f + 21f, z * 0.7f + 4f);
                 return 0.014f - 0.06f * Mathf.Clamp01((outside - reach + 0.25f) / 0.3f);
             }, 0.9f);
             // And where children land at the foot of the slide.
