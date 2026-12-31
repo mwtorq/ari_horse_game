@@ -128,36 +128,41 @@ namespace Jobs.EditorTools
                 Part(PrimitiveType.Cube, root, new Vector3(1.0f, 0.015f, z), new Vector3(0.78f, 0.03f, 0.03f), wood);
             for (int k = 0; k < 3; k++)
                 JobsModels.Place(k == 1 ? "FanBallGold" : "FanBallWhite", root, new Vector3(0.75f + k * 0.25f, 0.117f, 0.02f), Quaternion.Euler(k * 70f, k * 40f + 15f, 0f));
-            // jerseys pinned along the customers' side of the counter, where the stall shows them off: found by a ray from
-            // the street side, so they lie against the counter's front whatever its depth (nothing floats or clips, B1434)
-            // The tent's skirt has no collider (build 3710 found no front and hung nothing), so the meshes near the counter
-            // get one for the length of the ray only.
-            var lent = new System.Collections.Generic.List<MeshCollider>();
-            Vector3 mid = root.TransformPoint(new Vector3(0f, -0.5f, 0.5f));
-            foreach (var mf in UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+            // (The jerseys on hangers are on their own rail beside the stall: see Rail.)
+        }
+
+        /// <summary>A garment rail beside the fan stall with three team jerseys on hangers, faces to the customers (local
+        /// +z). Two tries to hang them on the counter's front by a ray found nothing to hang on (builds 3713 and 3729),
+        /// so they have a rail of their own: steel uprights on feet, a top bar 1.56 m up, a peg for each hanger.</summary>
+        public static GameObject Rail(Transform parent, Vector3 at, float yaw)
+        {
+            Ensure();
+            if (!JobsModels.Has("FanJerseyHungNavy")) return null;
+            var root = new GameObject("FanRail").transform;
+            root.SetParent(parent, false);
+            root.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+            const float H = 1.56f, W = 0.85f;
+            foreach (float x in new[] { -W, W })
             {
-                if (mf.sharedMesh == null || mf.transform.IsChildOf(root)) continue;      // (a tent's own collider is one box around all of it: the ray starts inside it, build 3713)
-                var mr = mf.GetComponent<MeshRenderer>();
-                if (mr == null || mr.bounds.SqrDistance(mid) > 1f) continue;
-                var mc = mf.gameObject.AddComponent<MeshCollider>();
-                mc.sharedMesh = mf.sharedMesh;
-                lent.Add(mc);
+                Part(PrimitiveType.Cylinder, root, new Vector3(x, H / 2f, 0f), new Vector3(0.035f, H / 2f, 0.035f), steel);                  // upright
+                Part(PrimitiveType.Cube, root, new Vector3(x, 0.02f, 0f), new Vector3(0.05f, 0.04f, 0.5f), steel);                          // foot
             }
-            Physics.SyncTransforms();
-            float front = float.NaN;
-            var ray = new Ray(root.TransformPoint(new Vector3(0f, -0.5f, 1.6f)), -root.forward);
-            foreach (var mc in lent)
+            Part(PrimitiveType.Cylinder, root, new Vector3(0f, H, 0f), new Vector3(0.03f, W, 0.03f), steel)
+                .transform.localRotation = Quaternion.Euler(0f, 0f, 90f);                                                                    // top bar
+            Part(PrimitiveType.Cylinder, root, new Vector3(0f, 0.25f, 0f), new Vector3(0.025f, W, 0.025f), steel)
+                .transform.localRotation = Quaternion.Euler(0f, 0f, 90f);                                                                    // low brace
+            for (int k = 0; k < 3; k++)
             {
-                if (!mc.Raycast(ray, out var hit, 1.6f)) continue;
-                float z = root.InverseTransformPoint(hit.point).z;
-                if (Vector3.Dot(hit.normal, root.forward) > 0.7f && (float.IsNaN(front) || z > front)) front = z;
+                float x = (k - 1) * 0.56f;
+                Part(PrimitiveType.Cylinder, root, new Vector3(x, H - 0.005f, 0.045f), new Vector3(0.012f, 0.045f, 0.012f), steel)
+                    .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);                                                                // peg, out toward the customers
+                JobsModels.Place(k == 1 ? "FanJerseyHungRed" : "FanJerseyHungNavy", root, new Vector3(x, H + 0.008f, 0.07f), Quaternion.identity);
             }
-            foreach (var mc in lent) UnityEngine.Object.DestroyImmediate(mc);
-            if (float.IsNaN(front)) { Debug.Log("[Jobs] fan gear: no counter front found, no jerseys hung"); return; }
-            Debug.Log($"[Jobs] fan gear: jerseys hung on the counter front {front:0.00} m out");
-            for (int k = 0; k < 5; k++)
-                JobsModels.Place(k % 2 == 0 ? "FanJerseyHungNavy" : "FanJerseyHungRed", root,
-                    new Vector3(-1.2f + k * 0.6f, -0.03f, front + 0.05f), Quaternion.Euler(-3f, 0f, 0f));
+            var box = root.gameObject.AddComponent<BoxCollider>();      // you walk around it, not through it
+            box.center = new Vector3(0f, 0.8f, 0.03f);
+            box.size = new Vector3(1.85f, 1.6f, 0.5f);
+            Debug.Log($"[Jobs] fan rail at {at}");
+            return root.gameObject;
         }
     }
 }
