@@ -265,14 +265,16 @@ def hammer():
     eye = 0.262
     secs = []
     # From the round, slightly crowned face, through the neck and the cheeks at the eye, to the root of the claw.
-    for y, rx, rz, sq in ((-0.058, 0.009, 0.009, 0), (-0.056, 0.0125, 0.0125, 0), (-0.045, 0.013, 0.013, 0), (-0.036, 0.0105, 0.0105, 0), (-0.02, 0.0105, 0.012, 0.5),
-                          (-0.012, 0.0125, 0.016, 1), (0.012, 0.0125, 0.016, 1), (0.02, 0.0115, 0.012, 0.6)):
+    # (second pass, B1984: eight flat sides and a 26 mm face read as a lump; now sixteen, with a 30 mm face, a clear
+    # waist behind it and square cheeks at the eye)
+    for y, rx, rz, sq in ((-0.066, 0.011, 0.011, 0), (-0.064, 0.015, 0.015, 0), (-0.05, 0.0155, 0.0155, 0), (-0.042, 0.0105, 0.0105, 0), (-0.024, 0.0105, 0.012, 0.5),
+                          (-0.014, 0.0135, 0.0175, 1), (0.014, 0.0135, 0.0175, 1), (0.022, 0.0115, 0.012, 0.6)):
         ring = []
-        for k in range(8):
-            a = 2 * math.pi * (k + 0.5) / 8
+        for k in range(16):
+            a = 2 * math.pi * (k + 0.5) / 16
             c, s = math.cos(a), math.sin(a)
             # sq squares the round section off toward the eye.
-            f = 1 + sq * 0.16 * abs(math.sin(2 * a))
+            f = 1 + sq * 0.16 * abs(math.sin(2 * a)) ** 0.7
             ring.append(Vector((rx * c * f, y, eye + rz * s * f)))
         secs.append(ring)
     m.loft(secs, "steel")
@@ -281,8 +283,8 @@ def hammer():
         pts, rad = [], []
         for i in range(8):
             t = i / 7
-            pts.append(Vector((sx * (0.0052 + 0.002 * t), 0.018 + 0.036 * t, eye + 0.002 - 0.015 * t * t)))
-            rad.append(1 - 0.6 * t)
+            pts.append(Vector((sx * (0.0056 + 0.003 * t), 0.02 + 0.05 * t, eye + 0.003 - 0.026 * t * t)))
+            rad.append(1 - 0.7 * t)
         m.tube(pts, rad, "steel", 6, flat=(0.0085, 0.0046, X))
     # The wedge in the eye.
     m.box(Vector((0, 0, eye + 0.0165)), (0.006, 0.02, 0.003), "steel")
