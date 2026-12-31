@@ -32,6 +32,10 @@ namespace Backlog
         static readonly int Smoothness = Shader.PropertyToID("_Smoothness");
         Vector3 modelScaleRest = Vector3.one;
         int widthAxis = -1;
+        /// <summary>A newborn is short in the back: all legs, with the body between them short-coupled (third foal
+        /// pass, Dec 31, 2026, from a Blender preview of the rig). Its length for its height.</summary>
+        public const float NewbornLength = 0.88f;
+        int lengthAxis = -1;
 
         float young = 1f;
         readonly List<Transform> bones = new List<Transform>();
@@ -76,6 +80,14 @@ namespace Backlog
                 if (d > bestDot) { bestDot = d; widthAxis = a; }
             }
             if (bestDot < 0.9f) widthAxis = -1;
+            bestDot = 0f;
+            for (int a = 0; a < 3; a++)
+            {
+                Vector3 dir = model.TransformDirection(a == 0 ? Vector3.right : a == 1 ? Vector3.up : Vector3.forward);
+                float d = Mathf.Abs(Vector3.Dot(dir.normalized, tilt.forward));
+                if (d > bestDot) { bestDot = d; lengthAxis = a; }
+            }
+            if (bestDot < 0.9f || lengthAxis == widthAxis) lengthAxis = -1;
             var all = GetComponentsInChildren<Transform>(true);
             string fore = rig.Bone("fore"), hind = rig.Bone("hind"), head = rig.Bone("head"), neck = rig.Bone("neck_base"), tailHair = rig.Bone("tail_hair");
             float ground = float.MaxValue;
@@ -146,10 +158,11 @@ namespace Backlog
                     coats[i].SetPropertyBlock(block);
                 }
             }
-            if (widthAxis >= 0)
+            if (widthAxis >= 0 || lengthAxis >= 0)
             {
                 Vector3 sc = modelScaleRest;
-                sc[widthAxis] *= Mathf.Lerp(1f, NewbornWidth, young);
+                if (widthAxis >= 0) sc[widthAxis] *= Mathf.Lerp(1f, NewbornWidth, young);
+                if (lengthAxis >= 0) sc[lengthAxis] *= Mathf.Lerp(1f, NewbornLength, young);
                 model.localScale = sc;
             }
         }
