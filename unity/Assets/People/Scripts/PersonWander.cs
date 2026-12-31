@@ -681,7 +681,7 @@ namespace People
                 if (!Ground(q, out float y)) continue;
                 if (Mathf.Abs(y - home.y) > 1.2f) continue;   // no wandering up banks or down into ditches
                 q.y = y;
-                if (Blocked(transform.position, d.normalized, d.magnitude)) continue;
+                if (Blocked(transform.position, d.normalized, d.magnitude) || !Room(q)) continue;
                 p = q;
                 return true;
             }
@@ -704,7 +704,7 @@ namespace People
                 if (d.magnitude < 1f) continue;
                 if (!Ground(q, out float y) || Mathf.Abs(y - home.y) > 0.6f) continue;
                 q.y = y;
-                if (Blocked(transform.position, d.normalized, d.magnitude)) continue;
+                if (Blocked(transform.position, d.normalized, d.magnitude) || !Room(q)) continue;
                 p = q;
                 return true;
             }
@@ -723,7 +723,33 @@ namespace People
                 if (Mine(c) || c is TerrainCollider) continue;
                 return true;
             }
+            // User, Dec 31, 2026: "Danny walking into back wall" (the barn's back wall by the pump and tank). A sphere
+            // cast misses anything the sphere already touches where it starts, so a person who had come within a
+            // body's width of a wall saw it as open and kept walking into it. Now a solid just ahead of the body
+            // blocks the way too.
+            Vector3 ahead = from + Vector3.up * 0.9f + dir * Mathf.Min(dist, 0.3f);
+            int m = Physics.OverlapSphereNonAlloc(ahead, 0.28f, Near, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < m; i++)
+            {
+                var c = Near[i];
+                if (Mine(c) || c is TerrainCollider) continue;
+                Vector3 to = c.ClosestPoint(ahead) - from; to.y = 0f;
+                if (Vector3.Dot(to, dir) > 0f) return true;
+            }
             return false;
+        }
+
+        static readonly Collider[] Near = new Collider[16];
+
+        /// <summary>Room for a body at a spot: nothing solid where the person would stand (a wall, the pump, a tank).
+        /// Before, a stroll could end with the spot half inside a wall, so the person walked up to it and pressed
+        /// into it.</summary>
+        bool Room(Vector3 at)
+        {
+            int m = Physics.OverlapCapsuleNonAlloc(at + Vector3.up * 0.5f, at + Vector3.up * 1.6f, 0.3f, Near, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < m; i++)
+                if (!Mine(Near[i]) && !(Near[i] is TerrainCollider)) return false;
+            return true;
         }
 
         /// <summary>The floor under a spot. Only what a person can step onto counts (B1971): nothing more than a step
