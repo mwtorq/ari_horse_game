@@ -73,8 +73,10 @@ def pearl(name, seed):
     w /= w.sum(-1, keepdims=True)
     nacre = (w[..., None] * tints).sum(-2)
     a = np.array((196, 190, 176), np.float32) * 0.82 + nacre * 0.18
-    a *= (0.9 + 0.2 * field(20))[..., None]
-    a += r.normal(0, 5, (S, S, 1)).astype(np.float32)
+    # (a 20-cell field showed on the columns as a plaid of squares in build 3737: soft clouds only)
+    cloud = np.asarray(Image.fromarray((field(5) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(14)), np.float32) / 255.0
+    a *= (0.95 + 0.1 * cloud)[..., None]
+    a += r.normal(0, 3, (S, S, 1)).astype(np.float32)
     streak = np.tile(r.random((1, 24)).astype(np.float32), (3, 3))
     st = np.asarray(Image.fromarray((streak * 255).astype(np.uint8)).resize((S * 3, S * 3), Image.BICUBIC), np.float32)[S:2 * S, S:2 * S] / 255.0
     st = np.clip((st - 0.7) / 0.3, 0, 1) * field(4)
