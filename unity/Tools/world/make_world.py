@@ -4158,3 +4158,5 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "edge_green.py"), OUT], check=True)
 # Trampled ground along the front of the County Fair's stalls (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fair_ground.py"), OUT], check=True)
+# Meadow down to the brooks' waterline in place of two even sand strips (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "brook_banks.py"), OUT], check=True)
