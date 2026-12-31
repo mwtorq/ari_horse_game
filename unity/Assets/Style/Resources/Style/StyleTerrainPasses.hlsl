@@ -656,6 +656,12 @@ void SplatmapFragment(
     half grayrock = saturate(rockGround * steepGround - redrock);
     half seam = smoothstep(0.90h, 1.0h, half(sin(dip * 0.47 + 0.6 * sin(dip * 0.19))));
     albedo *= 1.0h + grayrock * (0.20h * smoothstep(-0.7h, 0.7h, strata) - 0.10h - 0.13h * seam);
+    // Bare dirt (paths, town streets): under the style's warm sun the earth came out salmon pink, and under the blue
+    // moon a flat purple (build 3730, style-streets-*, style-lane-night, about 70%). Earth that is redder than it is
+    // green, but not red rock, keeps less blue and a little less light, so it reads as dry brown soil.
+    half earth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h) * smoothstep(1.45h, 1.28h, albedo.r / max(albedo.g, 0.02h))
+        * step(albedo.b, albedo.g + 0.03h) * (1.0h - snow);
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.90h, 0.89h, 0.74h), earth);
     half4 color = half4(StyleKnee(albedo * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
