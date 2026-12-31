@@ -30,6 +30,9 @@ namespace Jobs.EditorTools
             ("ball_black", null, new Color(0.06f, 0.06f, 0.07f), 0.35f, 0f),
             ("ball_gold", null, new Color(0.86f, 0.66f, 0.16f), 0.35f, 0f),
             ("steel", "steel", Color.white, 0.45f, 0.8f),
+            ("iron", "steel", new Color(0.3f, 0.3f, 0.32f), 0.35f, 0.7f),          // the anvil's dark body (its face is steel)
+            ("stump", "wood_dark", Color.white, 0.1f, 0f),
+            ("endgrain", "wood_handle", new Color(0.8f, 0.72f, 0.6f), 0.1f, 0f),
         };
 
         static Material Stuff(string name)

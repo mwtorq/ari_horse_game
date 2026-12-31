@@ -969,6 +969,33 @@ namespace CityLife.EditorTools
 
         static GameObject ShelterModel(Transform parent)
         {
+            // The modeled frame (B1986, Tools/city/build_bus_shelter.py): round posts on base plates, an arched roof on
+            // ribs, rails for the glass, a slatted wood bench and the stop sign. Only the glass is built here then; the
+            // box frame below stands in if the model's files are missing.
+            const string art = "Assets/CityLife/Art/";
+            var frame = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Bus_Shelter.fbx");
+            var frameCol = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Bus_Shelter_col.jpg");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var part = frame != null ? frame.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.name == "Shelter_Frame") : null;
+            if (part != null && frameCol != null && lit != null)
+            {
+                var g = new Boxes();
+                g.Add("sh_glass", new Vector3(0f, 1.3f, -0.71f), new Vector3(3.84f, 1.9f, 0.012f));     // behind the route map at z -0.695
+                foreach (float x in new[] { -1.95f, 1.95f })
+                    g.Add("sh_glass", new Vector3(x, 1.3f, -0.125f), new Vector3(0.012f, 1.9f, 1.15f));
+                var made = g.Build("BusShelter", parent, "t_blue", new Color(0.12f, 0.28f, 0.62f));
+                var fm = new Material(lit) { name = "BusShelter_Frame" };
+                fm.SetTexture("_BaseMap", frameCol);
+                fm.SetFloat("_Smoothness", 0.35f);
+                var fgo = UnityEngine.Object.Instantiate(part.gameObject, made.transform);
+                fgo.name = "Frame";
+                fgo.transform.localPosition = Vector3.zero;
+                fgo.GetComponent<MeshRenderer>().sharedMaterial = fm;
+                AddPosters(made.transform);
+                Debug.Log("[CityLife] bus shelter model: modeled frame in use");
+                return made;
+            }
+            Debug.LogWarning("[CityLife] bus shelter model FAIL: Bus_Shelter files missing, shelters built from boxes");
             var b = new Boxes();
             // +z faces the street; x along it.
             foreach (float x in new[] { -1.95f, 1.95f })

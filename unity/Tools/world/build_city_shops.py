@@ -213,13 +213,15 @@ def rug(m, cx, cy, w, l, z, field="t_red"):
     m.box("t_blue", (cx, cy, z + 0.002), (w - 0.1, l - 0.1, 0.012))
     m.box("g_cream", (cx, cy, z + 0.004), (w - 0.34, l - 0.34, 0.012))
     m.box(field, (cx, cy, z + 0.006), (w - 0.4, l - 0.4, 0.012))
+    m.box("g_gold", (cx, cy, z + 0.0065), (w - 0.62, l - 0.62, 0.012))     # a thin inner line round the field
+    m.box(field, (cx, cy, z + 0.007), (w - 0.68, l - 0.68, 0.012))
     long_y = l >= w
     span, across = (l, w) if long_y else (w, l)
-    big = min(across * 0.42, 0.9)
-    n = max(1, int((span - 0.8) / (big * 1.9)))
-    step = (span - 0.8) / n
+    big = min(across * 0.3, 0.55)       # build 3714: the 0.9 m medallions read coarse; smaller ones, closer together
+    n = max(1, int((span - 1.0) / (big * 1.7)))
+    step = (span - 1.0) / n
     for i in range(n):
-        t = -span / 2 + 0.4 + (i + 0.5) * step
+        t = -span / 2 + 0.5 + (i + 0.5) * step
         x, y = (cx, cy + t) if long_y else (cx + t, cy)
         m.box("t_blue", (x, y, z + 0.008), (big, big, 0.012), rot=(0, 0, math.pi / 4))
         m.box("g_cream", (x, y, z + 0.010), (big * 0.72, big * 0.72, 0.012), rot=(0, 0, math.pi / 4))

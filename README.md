@@ -611,6 +611,10 @@ Each sport has a venue out in the countryside, with a host:
   - The winery has rafter tails under its eaves, a hoist beam over the loft window, an old grapevine trained up its sunny wall, barrels and a planted stone trough at its side, and the rows have weathered posts and a drip line.
   - Behind the bunkhouse hang the pickers' shirts on a wash line beside a stack of split firewood, and weeds grow along the farm buildings' walls.
   - A galvanized water tank stands on a timber frame beside the equipment barn, the vintner's house has a fenced kitchen garden with raised beds of greens and staked tomatoes, and the farm shop has flower barrels at its arbor and a pyramid of show barrels at its side.
+  - Straw bales are stacked in steps in the barn's left bay, with two pulled down and loose straw on the floor.
+  - Creepers climb the gable ends of the farm shop, the bunkhouse and the barn and the house wall beside the chimney, and trail over the stone front of the cellar; they turn with the seasons like the vines.
+  - Leafy bushes grow along the back and end walls of the farm buildings.
+  - Bushes also grow along the side walls of the winery and the Hillside Chapel, a creeper climbs the chapel's back corner, and brambles have grown up against the Standing Stones.
   - The churchyard's headstones carry worn inscriptions and ragged lichen, and moss banks against the feet of the Standing Stones.
   - Long grass grows against the headstones and the Standing Stones, which are wedged with packing stones; one grave has a jar of flowers, and the churchyard cross is a wheel cross on worn steps.
   - The vintner's house is furnished inside with paneled walls, curtains, a sofa you can sit on by a low table, a plate hutch, a tall clock and rugs; the bunkhouse has curtains, rag rugs, boots by the bunks, a wood box and a lantern on the table.
@@ -821,6 +825,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - The tundra's snow is drawn in white drifts with blue hollows all year.
 - Streets in town and the city are a drawn mid gray.
   - Every street on the city's edge is full width: the outer lane runs on around each step of the edge and through every crossing, with a flush concrete band along its outside, so no lane stops in bare ground (B1957).
+  - Behind the city, the last ground before the edge of the world is a wooded bank of grass and trees, not a bare rock rim, so the view from the Observation Tower ends in woods (B1984).
   - You can walk and ride straight under the traffic lights' mast arms; only the pole itself is solid (B1962).
 - Painted house walls are one even color, even the deep red ones.
 - After dark, windows and lamps glow a warm yellow in the new style.
@@ -1713,6 +1718,7 @@ Use those only for testing a branch.
   - Vera's patients are a mare at the rail, a pony with a cut leg past the planters and a barn kitten by the basket.
     - You walk the mare along the curb on a lead, kneel to bandage the pony, feed the kitten by hand, carry warm water to soak a hoof and listen to the mare's heart.
   - The farrier works bent at the hoof, hammers the shoe at the anvil, nails it on and walks the Clydesdale out on a lead.
+    - The anvil is a real farrier's anvil with a horn, a flat face and a waist, set on a sawn log with a horseshoe beside it.
   - A child waits at every pony ride stop, and a customer waits at every lunch door.
     - The child gets up behind your saddle, you walk down the street and back at no more than a trot, and the child gets down again.
     - The lunch customer walks up to your stirrup for the order and goes back in with it.
@@ -1871,6 +1877,7 @@ Use those only for testing a branch.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
   - The sidewalks have street furniture here and there: red fire hydrants, slatted green trash cans, blue mailboxes and yellow newspaper boxes, each solid and set back from where people walk (B1986).
   - The bus shelters have see-through glass held in rails, so you see the bench, the people waiting and the street through them (B1986).
+  - Each shelter has a modeled frame: round steel posts on bolted base plates, an arched roof of tinted panels on ribs, a slatted wood bench on steel brackets, and a stop sign with a bus on it by the curb (B1990).
   - Street trees stand in pits of bare earth along the sidewalks on most blocks (B1986).
   - Every street has a painted crosswalk of white bars where it meets a crossing, under the line people cross on and ahead of where cars stop (B1986).
   - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.

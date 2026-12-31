@@ -1463,7 +1463,7 @@ namespace World.EditorTools
                     ("world-ridge-stones", new Vector2(3166.0f, 290.0f), new Vector2(3187.0f, 301.0f), 1.9f),
                     ("world-ridge-lane", new Vector2(3380.0f, 80.0f), new Vector2(3370.0f, 200.0f), 2.0f),
                     ("world-new-canyon", new Vector2(250.0f, -2900.0f), new Vector2(650.0f, -3500.0f), 45.0f),
-                    ("world-new-logcamp", new Vector2(3170.0f, 1480.0f), new Vector2(3250.0f, 1420.0f), 2.0f),
+                    ("world-new-logcamp", new Vector2(3248.3f, 1433.9f), new Vector2(3250.0f, 1414.0f), 2.0f),   // 20 m off the sawmill on a line clear of trees: a branch crossed the lens from 100 m (B1984)
                     ("world-new-pass", new Vector2(3600.0f, -2000.0f), new Vector2(4130.0f, -1660.0f), 20.0f),
                     ("world-new-junction", new Vector2(300.0f, -2300.0f), new Vector2(376.0f, -2365.0f), 3.0f),
                     ("world-new-dark-forest", new Vector2(1650.0f, 1400.0f), new Vector2(1750.0f, 1500.0f), 1.7f),
