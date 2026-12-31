@@ -16,6 +16,11 @@ namespace Backlog
         public const float NewbornLegs = 1.24f, NewbornHead = 1.12f, NewbornNeck = 0.86f;
         /// <summary>A newborn's tail is a short brush, not a grown horse's long tail (85% realism pass, Dec 30, 2026).</summary>
         public const float NewbornTail = 0.45f;
+        /// <summary>A newborn is narrow through the chest and barrel: its width for its length and height (build 3710's
+        /// stills still read as a small grown horse from the side and the front).</summary>
+        public const float NewbornWidth = 0.88f;
+        Vector3 modelScaleRest = Vector3.one;
+        int widthAxis = -1;
 
         float young = 1f;
         readonly List<Transform> bones = new List<Transform>();
@@ -50,6 +55,16 @@ namespace Backlog
             model = animator.transform;
             tilt = hb.axis != null ? hb.axis : transform;
             modelRest = model.localPosition;
+            modelScaleRest = model.localScale;
+            // Which of the model's own axes runs across the horse.
+            float bestDot = 0f;
+            for (int a = 0; a < 3; a++)
+            {
+                Vector3 dir = model.TransformDirection(a == 0 ? Vector3.right : a == 1 ? Vector3.up : Vector3.forward);
+                float d = Mathf.Abs(Vector3.Dot(dir.normalized, tilt.right));
+                if (d > bestDot) { bestDot = d; widthAxis = a; }
+            }
+            if (bestDot < 0.9f) widthAxis = -1;
             var all = GetComponentsInChildren<Transform>(true);
             string fore = rig.Bone("fore"), hind = rig.Bone("hind"), head = rig.Bone("head"), neck = rig.Bone("neck_base"), tailHair = rig.Bone("tail_hair");
             float ground = float.MaxValue;
@@ -79,6 +94,12 @@ namespace Backlog
             float legs = Mathf.Lerp(1f, NewbornLegs, young);
             Vector3 up = tilt.TransformVector(Vector3.up * (legs - 1f) * legHeight);
             model.localPosition = modelRest + (model.parent != null ? model.parent.InverseTransformVector(up) : up);
+            if (widthAxis >= 0)
+            {
+                Vector3 sc = modelScaleRest;
+                sc[widthAxis] *= Mathf.Lerp(1f, NewbornWidth, young);
+                model.localScale = sc;
+            }
         }
 
         void LateUpdate() { Apply(); }
