@@ -19,7 +19,7 @@ namespace CityLife.EditorTools
         const string PropsFile = "Assets/World/Data/props.json";
         const string WorldFile = "Assets/World/Data/world.json";
         const string VehPrefabs = "Assets/World/Generated/Prefabs/Town_";
-        const int CarPool = 14, WalkerPool = 32;
+        const int CarPool = 14, WalkerPool = 40;
         const float Cell = 74f;
         const float SideIn = 29.4f;                 // sidewalk walk line from the block center (paving edge at 30)
         static readonly string[] CarPaints = { "taxi", "silver", "navy", "taxi", "white", "maroon", "black", "taxi", "sage" };   // three yellow cabs (B1055)
@@ -902,6 +902,55 @@ namespace CityLife.EditorTools
             return made;
         }
 
+        /// <summary>Crosswalk paint in eight steps of wear (B1986), one row each: off-white paint, grimy at its edges, with
+        /// cracks and a dark tire smear along the middle that grows row by row until the asphalt shows through.
+        /// Written once as a PNG in Generated.</summary>
+        static Texture2D WornPaint()
+        {
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Crosswalk_Worn.png";
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(dir);
+                const int W = 512, H = 512, R = H / 8;
+                var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+                var px = new Color[W * H];
+                var rnd = new System.Random(1986);
+                Color paint = new Color(0.66f, 0.66f, 0.62f), grime = new Color(0.42f, 0.41f, 0.38f), road = new Color(0.2f, 0.2f, 0.2f);
+                for (int y = 0; y < H; y++)
+                {
+                    int row = y / R; float across = (y % R + 0.5f) / R, wear = row / 7f;
+                    float edge = Mathf.Min(across, 1f - across);                           // 0 at a bar's long edge
+                    for (int x = 0; x < W; x++)
+                    {
+                        float big = Mathf.PerlinNoise(x * 0.018f + row * 7.3f, y * 0.05f), fine = Mathf.PerlinNoise(x * 0.21f, y * 0.21f + row * 3.1f);
+                        Color c = Color.Lerp(paint, grime, Mathf.Clamp01(0.25f + 0.5f * big - edge * 1.2f) + 0.1f * fine);
+                        // The tire smear: darker toward the bar's middle, wider and darker as wear grows.
+                        float smear = Mathf.Clamp01((wear * 0.9f + 0.25f * big - Mathf.Abs(across - 0.5f) * (1.6f - wear)) * 1.6f);
+                        c = Color.Lerp(c, grime * 0.8f, smear * 0.7f);
+                        // Paint gone: the asphalt shows in patches where wear and noise agree.
+                        float gone = Mathf.Clamp01((wear * 0.75f + 0.45f * big + 0.25f * fine - 0.95f) * 5f);
+                        px[y * W + x] = Color.Lerp(c, road, gone);
+                    }
+                }
+                // Cracks: thin dark lines across the bars.
+                for (int k = 0; k < 260; k++)
+                {
+                    int x = rnd.Next(W), y = rnd.Next(H), len = 6 + rnd.Next(22);
+                    float a = (float)(rnd.NextDouble() * 0.8 + 1.17);
+                    for (int q = 0; q < len; q++)
+                    {
+                        int xx = (x + Mathf.RoundToInt(Mathf.Cos(a) * q * 0.4f) + W) % W, yy = Mathf.Clamp(y + Mathf.RoundToInt(Mathf.Sin(a) * q), 0, H - 1);
+                        px[yy * W + xx] = Color.Lerp(px[yy * W + xx], road, 0.6f);
+                    }
+                }
+                tex.SetPixels(px); tex.Apply();
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path);
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
         static MeshFilter[] streetParts;
         static Material streetMat;
 
@@ -936,9 +985,11 @@ namespace CityLife.EditorTools
         {
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             if (lit == null || cl.segA.Length == 0) return 0;
-            var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
             var rnd = new System.Random(1987);
             int count = 0;
+            // Tires wear the paint where the wheels run: about 0.8 m either side of each lane's middle (B1986).
+            float[] wheels = { -CityLife.LaneOff - 0.8f, -CityLife.LaneOff + 0.8f, CityLife.LaneOff - 0.8f, CityLife.LaneOff + 0.8f };
             for (int s = 0; s < cl.segA.Length; s++)
                 for (int end = 0; end < 2; end++)
                 {
@@ -946,11 +997,18 @@ namespace CityLife.EditorTools
                     Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x);
                     for (int k = -7; k <= 7; k++)
                     {
-                        float wear = (float)rnd.NextDouble() * 0.12f;
+                        float shorter = (float)rnd.NextDouble() * 0.12f;
                         Vector3 c = pa + d * 8.1f + r * (k * 0.9f) + Vector3.up * 0.03f;
-                        Vector3 hl = d * (1.5f - wear), hw = r * 0.225f;
+                        Vector3 hl = d * (1.5f - shorter), hw = r * 0.225f;
+                        // How worn this bar is: most under the wheel paths, a little everywhere. Each of the texture's
+                        // eight rows is one step more worn, and each bar takes a random stretch of its row.
+                        float off = k * 0.9f, nearWheel = wheels.Min(w => Mathf.Abs(w - off));
+                        float wear = Mathf.Clamp01(0.75f - nearWheel * 0.7f) + (float)rnd.NextDouble() * 0.3f;
+                        float row = Mathf.Min(7, Mathf.FloorToInt(wear * 8f)), u0 = (float)rnd.NextDouble() * 0.5f;
+                        float v0 = row / 8f + 0.004f, v1 = (row + 1f) / 8f - 0.004f;
                         int at = v.Count;
                         v.Add(c - hl - hw); v.Add(c - hl + hw); v.Add(c + hl + hw); v.Add(c + hl - hw);
+                        uv.Add(new Vector2(u0, v0)); uv.Add(new Vector2(u0, v1)); uv.Add(new Vector2(u0 + 0.5f, v1)); uv.Add(new Vector2(u0 + 0.5f, v0));
                         for (int q = 0; q < 4; q++) n.Add(Vector3.up);
                         // Both windings, so the bars show whichever way the corners run.
                         t.AddRange(new[] { at, at + 1, at + 2, at, at + 2, at + 3, at, at + 2, at + 1, at, at + 3, at + 2 });
@@ -958,14 +1016,16 @@ namespace CityLife.EditorTools
                     count++;
                 }
             var mesh = new Mesh { name = "City_Crosswalks", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(t, 0);
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
             mesh.RecalculateBounds();
             var go = new GameObject("Crosswalks");
             go.transform.SetParent(root, false);
             go.transform.position = Vector3.zero;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mat = new Material(lit) { name = "City_Crosswalk_Paint" };
-            mat.SetColor("_BaseColor", new Color(0.56f, 0.56f, 0.53f));
+            var worn = WornPaint();
+            if (worn != null) mat.SetTexture("_BaseMap", worn);
+            mat.SetColor("_BaseColor", worn != null ? Color.white : new Color(0.56f, 0.56f, 0.53f));
             mat.SetFloat("_Smoothness", 0.12f);
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
