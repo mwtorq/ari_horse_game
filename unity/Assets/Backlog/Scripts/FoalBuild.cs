@@ -13,7 +13,7 @@ namespace Backlog
     [DefaultExecutionOrder(-90)]    // after HorseBreed (-100), before RanchRider and the hoof sounds read the bones
     public class FoalBuild : MonoBehaviour
     {
-        public const float NewbornLegs = 1.18f, NewbornHead = 1.12f, NewbornNeck = 0.86f;
+        public const float NewbornLegs = 1.24f, NewbornHead = 1.12f, NewbornNeck = 0.86f;
         /// <summary>A newborn's tail is a short brush, not a grown horse's long tail (85% realism pass, Dec 30, 2026).</summary>
         public const float NewbornTail = 0.45f;
 

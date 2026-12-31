@@ -7536,6 +7536,10 @@ def desert_street(name, edged=True):
             y0 = sgn * (core + reach / 2 - 0.05)
             m.box("t_street_dirt", (x + w / 2, y0, -0.071), (w + 0.1, reach + 0.1, 0.2), rot=(0, 0, rng.uniform(-0.06, 0.06)))
             x += w
+    for k, x in enumerate((-3.2, -1.6, 0.0, 1.6, 3.2)):                # turned patches of the same earth, so its grain never runs in rows (B1984)
+        top = 0.0306 if k % 2 == 0 else 0.0312
+        m.box("t_street_dirt", (x + rng.uniform(-0.15, 0.15), rng.uniform(-1.3, 1.3), top - 0.001), (rng.uniform(1.6, 2.0), rng.uniform(1.4, 1.8), 0.002),
+              rot=(0, 0, rng.uniform(0.35, 1.2) * (1 if k % 2 else -1)))
     for y in (-0.85, 0.85):                                            # wheel ruts: broken, narrow, wandering a little
         x = -L / 2
         while x < L / 2 - 0.1:
