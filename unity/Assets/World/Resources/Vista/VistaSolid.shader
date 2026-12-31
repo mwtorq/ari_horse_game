@@ -64,10 +64,26 @@ Shader "World/Vista Solid"
                 return max(SampleSH(n), sky);
             }
 
+            float Bump(float2 p)                                        // smooth noise, 0 to 1
+            {
+                float2 c = floor(p), f = p - c;
+                f = f * f * (3.0 - 2.0 * f);
+                float4 h = frac(sin(float4(dot(c, float2(12.99, 78.23)), dot(c + float2(1, 0), float2(12.99, 78.23)),
+                    dot(c + float2(0, 1), float2(12.99, 78.23)), dot(c + float2(1, 1), float2(12.99, 78.23)))) * 4375.85);
+                return lerp(lerp(h.x, h.y, f.x), lerp(h.z, h.w, f.x), f.y);
+            }
+
             half4 frag(Varyings i) : SV_Target
             {
                 half3 n = normalize(i.normalWS);
                 half3 c = i.color;
+                if (n.y > 0.7h)
+                {
+                    // roofs, streets and paved blocks are never one flat color (B1984): weather in patches, large and small
+                    float2 p = i.positionWS.xz;
+                    half wear = half(Bump(p / 41.0) * 0.55 + Bump(p / 9.0) * 0.45);
+                    c *= 0.86h + 0.28h * wear;
+                }
                 half3 lit = 0.0h;
                 if (i.positionWS.w > 1.5) lit = half3(0.9h, 0.62h, 0.3h) * (_VistaNight * 0.8h);
                 else if (i.positionWS.w > 0.5)
