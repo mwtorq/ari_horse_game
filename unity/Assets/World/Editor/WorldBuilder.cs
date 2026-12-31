@@ -1588,6 +1588,8 @@ namespace World.EditorTools
                     if (v.name.StartsWith("world-lm-inside-cinema"))                 // B1715: a frame of the film on each screen
                         foreach (var screen in UnityEngine.Object.FindObjectsByType<CinemaScreen>(FindObjectsSortMode.None))
                             screen.ShowStill(screen.film.EndsWith("a") ? 30.1f : 43.4f);
+                    if (v.name.StartsWith("world-lm-inside-cinema") && CinemaScreen.Missing().Length > 0)     // B1982: all six films are in the build
+                        Debug.LogError("[World] cinema film FAIL: missing " + CinemaScreen.Missing());
                     try { Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900); }
                     finally
                     {

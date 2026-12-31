@@ -1763,6 +1763,7 @@ namespace World.EditorTools
                 go.transform.localScale = Vector3.one * (f[k + 3] / CinemaScreen.Wide);
                 var screen = go.AddComponent<CinemaScreen>();
                 screen.film = "film_" + (char)('a' + i);
+                screen.seat = i;                                                   // B1982: in play each screen takes one of the pair of the six now showing
                 screen.hallMin = new Vector2(f[k + 4], f[k + 5]);
                 screen.hallMax = new Vector2(f[k + 6], f[k + 7]);
                 AddMoviegoers(inst, model, screen, (char)('a' + i));
