@@ -66,7 +66,7 @@ namespace CityMarket
                     float yaw = 0f;
                     int u = s.name.IndexOf('_');
                     if (u > 0) float.TryParse(s.name.Substring(u + 1), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out yaw);
-                    var spot = new GameObject("SaleSpot" + Index(s.name)).transform;
+                    var spot = new GameObject("SaleSpot" + Index(s.name) + (DaySlot(s.name) ? "d" : "")).transform;
                     spot.SetParent(holder, false);
                     spot.position = s.position;
                     // upright whatever the importer did to the empty: the model's own heading plus the slot's yaw
@@ -78,6 +78,31 @@ namespace CityMarket
             }
             foreach (Transform t in holder) list.Add(t);
             return list;
+        }
+
+        /// <summary>A spot for a horse being handled (ring, arena, round pen, wash rack, hitching rail): its name has a "d"
+        /// after the number (build_horse_market.py slot(day=True)).</summary>
+        static bool DaySlot(string name)
+        {
+            int j = name.StartsWith("SaleSpot") ? "SaleSpot".Length : "SaleSlot".Length;
+            while (j < name.Length && char.IsDigit(name[j])) j++;
+            return j < name.Length && name[j] == 'd';
+        }
+
+        // User, Dec 31, 2026: "The horse should leave the sale arena at 8pm too". When the market shuts (8 PM to 8 AM,
+        // Economy.ShopHours), the horses being shown in the ring, tried in the arena or round pen, washed or tied at
+        // the rails are put away; the ones in the stalls and paddocks stay for the night.
+        void AfterHours()
+        {
+            bool open = Economy.ShopHours.IsOpen(Market.HorseMarket.CityShop);
+            foreach (var s in shown)
+            {
+                if (s.go == null) continue;
+                int.TryParse(s.go.name.Substring("ForSale".Length), out int p);
+                bool day = p >= 0 && p < spots.Count && spots[p] != null && DaySlot(spots[p].name);
+                bool want = open || !day;
+                if (s.go.activeSelf != want) s.go.SetActive(want);
+            }
         }
 
         static int Index(string name)
@@ -147,6 +172,7 @@ namespace CityMarket
             MakeOne();
             if (Time.time < checkAt) return;
             checkAt = Time.time + 1.5f;
+            AfterHours();
             float d = Vector3.Distance(transform.position, root.position);
             if (d > HideFrom) { Clear(); return; }
             if (d > ShowFrom && shown.Count == 0 && toMake.Count == 0) return;
@@ -175,6 +201,7 @@ namespace CityMarket
             var go = Economy.RosaPen.MakeDisplay(src, next.offer.coat, spots[next.place], "ForSale" + next.place);
             if (go == null) return;
             Solid(go);
+            if (DaySlot(spots[next.place].name) && !Economy.ShopHours.IsOpen(Market.HorseMarket.CityShop)) go.SetActive(false);
             var anim = go.GetComponentInChildren<Animator>();
             if (anim != null) anim.speed = Random.Range(0.85f, 1.1f);
             shown.Add((go, next.offer, anim, Time.time + Random.Range(2f, 12f)));
@@ -207,7 +234,7 @@ namespace CityMarket
             for (int i = 0; i < shown.Count; i++)
             {
                 var s = shown[i];
-                if (s.anim == null || Time.time < s.grazeAt) continue;
+                if (s.anim == null || !s.anim.isActiveAndEnabled || Time.time < s.grazeAt) continue;
                 bool g = !s.anim.GetBool("Graze");
                 s.anim.SetBool("Graze", g);
                 s.grazeAt = Time.time + (g ? Random.Range(6f, 14f) : Random.Range(8f, 20f));
@@ -227,7 +254,11 @@ namespace CityMarket
 
         void OnGUI()
         {
-            if (root == null || shown.Count == 0 || RanchMap.IsOpen || Economy.Backpack.IsOpen || HorseDealer.IsOpen) return;
+            if (root == null || shown.Count == 0 || RanchMap.IsOpen || Economy.Backpack.IsOpen || HorseDealer.IsOpen) { buyShown = false; return; }
+            // User, Dec 31, 2026: "When does horse market/sales close?  People left but horse still there after 8pm".
+            // The market sells from 8 AM to 8 PM (Economy.ShopHours); after hours the horses stay in their pens and
+            // stalls overnight, but no price card or Buy button shows until the staff are back.
+            if (!Economy.ShopHours.IsOpen(Market.HorseMarket.CityShop)) { buyShown = false; return; }
             var cam = Camera.main;
             if (cam == null) return;
             if (card == null) card = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };

@@ -38,8 +38,10 @@ FENCE = 64.0         # the perimeter fence line
 SLOTS = []           # (name, x, y, facing x, facing y) for the horses for sale
 
 
-def slot(x, y, fx, fy):
-    SLOTS.append(("SaleSlot%d" % len(SLOTS), x, y, fx, fy))
+def slot(x, y, fx, fy, day=False):
+    """day: a horse being handled (in the ring, the arena, the round pen, the wash rack, tied at a rail), put away when the market shuts at 8 PM (user, Dec 31, 2026: "The horse should leave the sale arena at 8pm too").
+    The name carries it as a "d" after the number; CityMarket.CityMarketPens reads it."""
+    SLOTS.append(("SaleSlot%d%s" % (len(SLOTS), "d" if day else ""), x, y, fx, fy))
 
 
 def board_fence(m, a, b, gaps=(), h=1.45, mat="t_white", post="t_white", step=2.4):
@@ -501,7 +503,7 @@ def sale_hall(m):
         m.box("t_iron", (mx, my, 1.9), (Lk, 0.06, 0.06), rot=(0, 0, yaw))
         if k % 2 == 0:
             m.cyl("t_iron", (p0[0], p0[1], 1.4), 0.03, 0.52, sides=6)
-    slot(rcx - 2.0, rcy - 0.5, 1.0, -0.3)                               # a horse being shown in the ring
+    slot(rcx - 2.0, rcy - 0.5, 1.0, -0.3, day=True)                               # a horse being shown in the ring
     # tiered stands on three sides, stepped solid blocks with plank seats
     def stand(xa, xb, ya, yb, face, n=6, rise=0.45, run=0.85):
         """Rows rising away from the ring. face: the direction the seats look ('+x', '-x', '+y')."""
@@ -553,11 +555,22 @@ def sale_hall(m):
     m.box("g_gold", (rcx, yb_ - 0.05, 3.22), (2.5, 0.05, 0.66))
     m.box("t_green", (rcx, yb_ - 0.065, 3.22), (2.4, 0.05, 0.56))
     text(m, "SALE RING", rcx, yb_ - 0.13, 3.22, 0.32, "g_gold", depth=0.02)                # text() centers on x and z
-    for sx in (-1, 1):
-        m.box("t_iron", (rcx + sx * 1.45, rcy - 13.0 + 3 * 0.85, 1.0 + 1.35), (0.05, 6 * 0.85, 0.05))   # aisle hand rails
-    for sx in (-1, 1):                                                 # hand rails at the stand ends
-        for yy in (rcy - 8.0, rcy + 7.0):
-            m.box("t_iron", (cx + sx * 15.0, yy, 1.9), (5.0, 0.05, 0.05))
+    # Hand rails up the stands' open sides (user, Dec 31, 2026: "Floating bar overhead"): they were level bars with no
+    # posts, at one height over steps that rise 2.25 m, so they hung in the air at the low end and ran into the stand at
+    # the high end. Now each climbs with the rows, 0.9 m above them, on a post at every row.
+    def climb_rail(rows):
+        """rows: (x, y, step top) of each row along the open side, lowest first."""
+        for x_, y_, h_ in rows:
+            m.cyl("t_iron", (x_, y_, h_), 0.025, 0.92, sides=8)
+        for (xa_, ya_, ha_), (xb_, yb2_, hb_) in zip(rows, rows[1:]):
+            m.beam("t_iron", (xa_, ya_, ha_ + 0.92), (xb_, yb2_, hb_ + 0.92), 0.05)
+            m.beam("t_iron", (xa_, ya_, ha_ + 0.48), (xb_, yb2_, hb_ + 0.48), 0.035)
+    for sx in (-1, 1):                                                 # the aisle between the front stands
+        x_ = rcx + sx * 1.56
+        climb_rail([(x_, rcy - 13.0 + 6 * 0.85 - 0.85 * (k + 0.5), 0.45 * (k + 1)) for k in range(6)])
+    for xa_, xb_, face in ((x0 + T + 0.2, x0 + T + 0.2 + 6 * 0.85, "+x"), (x1 - T - 0.2 - 6 * 0.85, x1 - T - 0.2, "-x")):
+        for yy in (rcy - 8.0 + 0.1, rcy + 7.0 - 0.1):                 # the ends of the side stands
+            climb_rail([((xb_ - 0.85 * (k + 0.5)) if face == "+x" else (xa_ + 0.85 * (k + 0.5)), yy, 0.45 * (k + 1)) for k in range(6)])
     # the auctioneer's box behind the ring: a raised booth with a desk, a microphone and the SOLD board
     ay = rcy + rb + 2.4
     m.box("t_wood_old", (rcx, ay, 0.6), (5.0, 2.2, 1.2))
@@ -581,12 +594,29 @@ def sale_hall(m):
     m.box("t_plaster", (x1 - 4.0, y0 + 2.4, 1.13), (5.1, 0.95, 0.06))
     for k in range(3):
         m.cyl("t_glass", (x1 - 5.0 + k * 0.9, y0 + 2.4, 1.16), 0.25, 0.3, sides=10)
-    bx_ = cx - 9.5                                                      # catalog board on a stand, beside the way in
-    m.box("g_black", (bx_, y0 + 6.0, 1.6), (3.6, 0.1, 2.2))
-    for k in range(6):
-        m.box("t_white", (bx_ - 0.9 + (k % 2) * 1.8, y0 + 5.94, 2.3 - (k // 2) * 0.6), (1.5, 0.01, 0.4))
+    # The catalog board on a stand, beside the way in: the lots in today's sale, pinned up on both faces (user, Dec 31,
+    # 2026: "What is the board?"; from inside the hall it showed only a blank black back). A wood-framed board on two
+    # posts with feet, a painted heading, and catalog sheets with lines of print and a lot number on each.
+    bx_ = cx - 9.5
+    m.box("g_black", (bx_, y0 + 6.0, 1.75), (3.6, 0.06, 1.9))
+    for zz in (0.8, 2.7):
+        m.box("t_wood", (bx_, y0 + 6.0, zz), (3.7, 0.1, 0.08))                         # frame top and bottom
     for sx in (-1, 1):
-        m.box("t_wood", (bx_ + sx * 1.9, y0 + 6.0, 1.3), (0.08, 0.08, 2.6))
+        m.box("t_wood", (bx_ + sx * 1.9, y0 + 6.0, 1.42), (0.09, 0.09, 2.84))          # posts
+        m.box("t_wood", (bx_ + sx * 1.9, y0 + 6.0, 0.04), (0.1, 0.7, 0.08))            # feet
+        for sy in (-1, 1):
+            m.box("t_wood", (bx_ + sx * 1.9, y0 + 6.0 + sy * 0.2, 0.25), (0.05, 0.05, 0.42), rot=(sy * 0.6, 0, 0))   # braces
+    for side, yaw in ((-1, 0.0), (1, math.pi)):
+        fy = y0 + 6.0 + side * 0.035
+        L["text_yaw"](m, "TODAY'S LOTS", bx_, fy + side * 0.01, 2.48, 0.2, "g_gold", yaw=yaw, depth=0.01)
+        for k in range(6):
+            sx_ = bx_ + (-1.05 + (k % 3) * 1.05) * (1 if side < 0 else -1)
+            sz = 1.95 - (k // 3) * 0.8
+            m.box("t_white", (sx_, fy + side * 0.004, sz), (0.8, 0.008, 0.62))           # catalog sheet
+            m.box("t_iron", (sx_, fy + side * 0.009, sz + 0.27), (0.04, 0.008, 0.04))     # tack
+            L["text_yaw"](m, "LOT %d" % (k + 1 + (0 if side < 0 else 6)), sx_, fy + side * 0.012, sz + 0.16, 0.09, "g_black", yaw=yaw, depth=0.004)
+            for q in range(4):                                                         # lines of print
+                m.box("g_black", (sx_ - 0.05 * (q % 2), fy + side * 0.01, sz + 0.02 - q * 0.08), (0.6 - 0.1 * (q % 2), 0.004, 0.018))
     L["benches"](m, cx - 8.0, y0 + 9.0, 0.0, 2, gap=3.0, axis='x')
     L["benches"](m, cx + 6.0, y0 + 9.0, 0.0, 2, gap=3.0, axis='x')
     # holding alley behind the ring to the back door
@@ -847,7 +877,7 @@ def arena(m):
     m.box("t_white", (56.5, 26.0, 1.4), (3.0, 3.0, 2.8))
     m.box("t_glass", (55.0, 26.0, 1.8), (0.05, 2.2, 1.0))
     _P(m, "t_roof_green", (56.5, 26.0, 2.8), 3.6, 3.6, 1.0, along="y")
-    slot(26.0, 44.0, 0.2, -1.0)                                         # a horse being tried in the arena
+    slot(26.0, 44.0, 0.2, -1.0, day=True)                                         # a horse being tried in the arena
     # B1086: a course of show jumps to try a horse over, a stack of spare poles and a harrow by the fence
     for (jx, jy, jyaw, kind, col) in ((20.0, 31.0, 0.0, "vertical", "t_red"), (38.0, 30.0, 0.3, "oxer", "t_blue"),
                                       (47.0, 45.0, math.pi / 2, "wall", "t_red"), (18.0, 52.0, -0.2, "cross", "t_green"),
@@ -969,7 +999,7 @@ def wash_racks(m):
         m.box("t_wood", (xx, (ya + yb) / 2, 3.6), (0.1, yb - ya + 0.6, 0.16))               # purlins
     for yy in (ya - 0.42, yb + 0.42):
         m.box("t_white", ((xa + xb) / 2, yy, 3.75), (xb - xa + 0.84, 0.05, 0.22))           # fascia
-    slot((xa + xb) / 2 - 1.0, ya + 9.0, 1.0, 0.0)                         # a horse being washed in the middle bay
+    slot((xa + xb) / 2 - 1.0, ya + 9.0, 1.0, 0.0, day=True)                         # a horse being washed in the middle bay
 
 
 def bunkhouse(m):
@@ -1136,7 +1166,7 @@ def round_pen(m, cx=-5.0, cy=46.0, r=8.5):
     ga = 2 * math.pi * 12.5 / N                                           # a lunge whip leaning by the gate
     gx, gy = cx + (r - 0.08) * math.cos(ga), cy + (r - 0.08) * math.sin(ga)
     m.beam("g_black", (gx, gy, 0.1), (gx, gy, 1.75), 0.015)
-    slot(cx + 1.5, cy - 2.0, -0.8, 0.6)
+    slot(cx + 1.5, cy - 2.0, -0.8, 0.6, day=True)
 
 
 def farrier_shed(m, cx=-6.0, cy=26.0):
@@ -1372,7 +1402,7 @@ def drive_traders(m):
         m.box("t_trim", (6.6, ym, 0.61), (0.76, 2.46, 0.04))
     # B1084: three horses for sale tied at the rails, heads to the rail, so the lane has horses in it as well
     for yy in (-30.0, -24.0, -2.0):
-        slot(4.4, yy, 1.0, 0.0)
+        slot(4.4, yy, 1.0, 0.0, day=True)
 
 
 def gate(m):
