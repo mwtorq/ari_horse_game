@@ -2,7 +2,7 @@
 so it needs no download. Longer, wider and taller, on bigger tires, with dual rear wheels under flared fenders, a grille
 guard, tow mirrors, cab clearance lights and a rack behind the cab.
 
-Run (pip bpy 5.3):  python3 -I build_truck_hd.py -- <unity_assets_dir>
+Run (pip bpy 5.3):  python3 -I build_truck_hd.py -- <unity_assets_dir> [--single]
 Reads  Trailer/Resources/Trailer/Truck.fbx, writes Trailer/Resources/Trailer/TruckHD.fbx (same textures, same object
 names: TruckBody, TruckGlass, Wheel_FL, Wheel_FR, Wheel_RL, Wheel_RR, each wheel pivoted on its axle).
 Blender space: Z up, meters; the nose points to -Y (Unity +Z).
@@ -10,7 +10,12 @@ Blender space: Z up, meters; the nose points to -Y (Unity +Z).
 import bpy, bmesh, sys, os, math
 from mathutils import Vector, Matrix
 
-ART = sys.argv[sys.argv.index('--') + 1:][0]
+ARGS = sys.argv[sys.argv.index('--') + 1:]
+ART = ARGS[0]
+# "--single" makes the single-rear-wheel heavy-duty pickup, TruckHDSingle.fbx (user, Dec 30, 2026: "Not all trucks
+# should be dually"): the same truck with one tire a side at the back and no fender flares.
+SINGLE = '--single' in ARGS
+NAME = 'TruckHDSingle' if SINGLE else 'TruckHD'
 DIR = os.path.join(ART, 'Trailer', 'Resources', 'Trailer')
 
 SX, SY, SZ = 1.07, 1.12, 1.10      # body: wider, longer, taller
@@ -40,7 +45,7 @@ for w in wheels:
     a, b = box(w)
     c = (a + b) / 2
     new = Vector((c.x * SX, c.y * SY, R1))
-    outer = w.name[-2] == 'R'
+    outer = w.name[-2] == 'R' and not SINGLE
     for v in w.data.vertices:
         v.co = (v.co - c) * WHEEL + new
     if outer:                                            # dual rear wheels: a second tire outside the first
@@ -121,7 +126,7 @@ half = bhi.x
 roof = bhi.z
 rear_y = axles['Wheel_RL'].y
 # Flared fenders over the dual rear wheels, in the truck's paint.
-for s in (-1, 1):
+for s in (() if SINGLE else (-1, 1)):
     x0, x1 = s * (half - 0.05), s * (abs(axles['Wheel_RL'].x) + DUAL + 0.17)
     ra, n = R1 + 0.11, 9
     for k in range(n):                                   # an arched flare that follows the tire
@@ -177,8 +182,8 @@ objs = [body, glass] + wheels
 for o in bpy.data.objects: o.select_set(False)
 for o in objs: o.select_set(True)
 bpy.context.view_layer.objects.active = body
-bpy.ops.export_scene.fbx(filepath=os.path.join(DIR, 'TruckHD.fbx'), use_selection=True, apply_scale_options='FBX_SCALE_ALL',
+bpy.ops.export_scene.fbx(filepath=os.path.join(DIR, NAME + '.fbx'), use_selection=True, apply_scale_options='FBX_SCALE_ALL',
                          bake_space_transform=True, object_types={'MESH'}, mesh_smooth_type='FACE',
                          use_mesh_modifiers=True, path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
 a, b = box(body)
-print('RESULT TruckHD size', [round(x, 2) for x in (b - a)], 'wheel radius', round(R1, 3), 'was', round(R0, 3))
+print('RESULT', NAME, 'size', [round(x, 2) for x in (b - a)], 'wheel radius', round(R1, 3), 'was', round(R0, 3))
