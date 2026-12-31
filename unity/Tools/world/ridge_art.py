@@ -351,6 +351,12 @@ def winery(G):
                 for q in range(wr.randint(2, 5)):                                          # chalk tally strokes
                     m.box("g_cream", (hx_, by - 0.12 + q * 0.045, bz - 0.02), (0.008, 0.012, 0.11), rot=(wr.uniform(-0.15, 0.15), 0, 0))
                 m.box("g_cream", (hx_, by, bz - 0.13), (0.008, wr.uniform(0.12, 0.24), 0.012))
+    for py_ in (-2.8, 2.8):                                                                # (eighth pass) a lantern on each post, sacks at its foot
+        m.box("t_iron", (0, py_ - 0.2, 2.25), (0.05, 0.12, 0.03)); m.box("t_iron", (0, py_ - 0.27, 2.2), (0.12, 0.12, 0.02))
+        m.box("lamp_bulb", (0, py_ - 0.27, 2.08), (0.09, 0.09, 0.2)); m.box("t_iron", (0, py_ - 0.27, 1.97), (0.12, 0.12, 0.02))
+    for k in range(4):
+        m.box("g_tan", (-0.55 - (k % 2) * 0.05, 3.3 + (k % 2) * 0.05, F + 0.09 + k * 0.17), (0.55, 0.85, 0.17), rot=(0, 0, 0.08 * (k % 3 - 1)))
+    cols.append((-0.57, 3.32, F + 0.35, 0.65, 0.95, 0.7))
     tx_, ty_ = 2.2, 0.3                                                                    # the racking table
     solid("t_wood_old", (tx_, ty_, F + 0.84), (0.8, 1.9, 0.06), col=False)
     for ex in (-0.33, 0.33):
