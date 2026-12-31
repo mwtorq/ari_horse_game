@@ -122,7 +122,9 @@ def locks(gray, rng, scale):
 
 def root_band(alpha, dx, dy, r):
     """1 at the root of a strand (where walking back along it, up the map, leaves the hair), fading to 0 at r texels."""
-    return tip_band(alpha[::-1], dx[::-1], -dy[::-1], r, 4)[::-1]
+    # The edge of the map counts as the end of the hair too (a shell whose roots lie on the map's top row).
+    pad = lambda m, v: np.pad(m, 1, mode="constant", constant_values=v) if v is not None else np.pad(m, 1, mode="edge")
+    return tip_band(pad(alpha, 0.0)[::-1], pad(dx, None)[::-1], -pad(dy, None)[::-1], r, 4)[::-1][1:-1, 1:-1]
 
 
 def tip_band(alpha, dx, dy, r, step=1):
@@ -186,7 +188,10 @@ def process(src, dst, seed, own_color=False):
     lock = lock - blur(lock, max(8, int(24 * scale)))           # no broad patches
     lock = np.clip(0.5 + 0.18 * lock / (lock.std() + 1e-6), 0.0, 1.0)
     lock = np.clip(lock - 0.4 * much * (1.0 - clump), 0.0, 1.0)
-    root = blur(root_band(alpha, dx, dy, max(8, int(130 * scale))), max(2, int(8 * scale)))
+    # Smoothed inside the hair only, so the value is 1 right at the hairline and falls steadily inward: the shader
+    # opens the hairline strand by strand from it (Art/Hair.shader, _Hairline).
+    rb, inside = root_band(alpha, dx, dy, max(8, int(130 * scale))), (alpha > 0.5).astype(np.float32)
+    root = blur(rb * inside, max(2, int(8 * scale))) / np.maximum(blur(inside, max(2, int(8 * scale))), 0.05)
     flow = np.dstack([blur(np.cos(2 * ang).astype(np.float32), 2) * 0.5 + 0.5, blur(np.sin(2 * ang).astype(np.float32), 2) * 0.5 + 0.5,
                       np.clip(root, 0, 1), lock])
     small = [Image.fromarray((np.clip(flow[..., c], 0, 1) * 255.0 + 0.5).astype(np.uint8)).resize((256, 256), Image.LANCZOS) for c in range(4)]

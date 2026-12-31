@@ -25,6 +25,7 @@ Shader "People/Hair"
         _LockDepth ("Depth between locks", Range(0, 1)) = 0.25
         _EdgeThin ("Gaps between locks at the outline", Range(0, 1.5)) = 1
         _GapShade ("Shade in the gaps between locks", Range(0, 1)) = 1
+        _Hairline ("Hairline opened strand by strand", Range(0, 1)) = 1
     }
     SubShader
     {
@@ -52,7 +53,19 @@ Shader "People/Hair"
             half _LockDepth;
             half _EdgeThin;
             half _GapShade;
+            half _Hairline;
         CBUFFER_END
+
+        // Where the hair starts on the head, the shell ended in one sharp line across the forehead. In the last few
+        // millimeters before that line single strands drop out, more of them the nearer the line, so skin shows
+        // between the first hairs as it does on a real hairline. root is the flow map's blue (1 on the line, falling
+        // inward); the strand relief tells one strand from the next.
+        half HairlineKeep(half root, float2 uv)
+        {
+            half line01 = saturate((root - 0.6h) * 2.5h) * _Hairline;
+            half fine = saturate(0.5h + UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv), 1.0h).x * 4.0h);
+            return saturate((fine - line01 * 0.7h + 0.25h) * 4.0h);
+        }
 
         // The outline of a hair shell is one smooth line, which is what makes it read as a cap. Toward the outline the
         // gaps between locks open, so it breaks into locks. Nothing is added, so no strand reaches past the shell.
@@ -156,7 +169,7 @@ Shader "People/Hair"
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 half4 flow = SAMPLE_TEXTURE2D(_FlowMap, sampler_FlowMap, i.uv);
                 // soft edges with MSAA, a plain cut without
-                half alpha = AlphaClip(tex.a * (1.0h - EdgeOpen(flow.a, i.facing)), _Cutoff);
+                half alpha = AlphaClip(tex.a * (1.0h - EdgeOpen(flow.a, i.facing)) * HairlineKeep(flow.b, i.uv), _Cutoff);
                 half strand = flow.a - 0.5h;                        // below 0 in the gaps, above on the locks
                 half3 albedo = tex.rgb * _BaseColor.rgb;
                 // Further in from the outline the gaps are only darker, so the scalp never shows through.
@@ -295,8 +308,8 @@ Shader "People/Hair"
             half4 frag(Varyings i) : SV_Target
             {
                 // The same gaps at the outline as the lit pass, so depth and color agree.
-                half lock = SAMPLE_TEXTURE2D(_FlowMap, sampler_FlowMap, i.uv).a;
-                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a * (1.0h - EdgeOpen(lock, i.facing)) - _Cutoff);
+                half4 flow = SAMPLE_TEXTURE2D(_FlowMap, sampler_FlowMap, i.uv);
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a * (1.0h - EdgeOpen(flow.a, i.facing)) * HairlineKeep(flow.b, i.uv) - _Cutoff);
                 return i.positionCS.z;
             }
             ENDHLSL

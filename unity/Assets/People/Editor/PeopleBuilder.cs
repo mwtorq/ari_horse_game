@@ -312,6 +312,7 @@ namespace People.EditorTools
             bool hangs = hair.Contains("long") || hair.Contains("bob") || hair.Contains("ponytail") || hair.Contains("braid") || hair.Contains("pigtails") || hair.Contains("culturalibre");
             m.SetFloat("_EdgeThin", hangs && !hair.Contains("shortponytail") ? 1f : 0.6f);
             m.SetFloat("_GapShade", 1f);
+            m.SetFloat("_Hairline", 1f);
         }
 
         /// <summary>The townsfolk and cityfolk materials made matte by <see cref="Matte"/>, with their old smoothness
