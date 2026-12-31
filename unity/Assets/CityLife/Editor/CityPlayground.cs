@@ -273,7 +273,10 @@ namespace CityLife.EditorTools
             var sandTex = Speckle("Play_Sand", new Color(0.62f, 0.55f, 0.42f), new Color(0.86f, 0.79f, 0.64f), 23, 0.01f);
             var chips = Mat("WoodChips", Color.white, 0.04f, 0f, chipsTex);
             var sand = Mat("Sand", Color.white, 0.04f, 0f, sandTex);
-            var timber = Mat("Timber", new Color(0.5f, 0.38f, 0.26f), 0.12f);
+            // Weathered landscape timbers, grayer than the chips so the edge reads (B1984).
+            var timber = Mat("Timber", new Color(0.4f, 0.35f, 0.3f), 0.1f);
+            var earthTex = Speckle("Play_Earth", new Color(0.2f, 0.15f, 0.11f), new Color(0.36f, 0.29f, 0.22f), 37, 0.03f);
+            var earth = Mat("PackedEarth", Color.white, 0.03f, 0f, earthTex);
             var green = Mat("PowderGreen", new Color(0.09f, 0.3f, 0.17f), 0.5f, 0.35f);
             var galv = Mat("Galvanized", new Color(0.62f, 0.63f, 0.64f), 0.55f, 0.9f);
             var rubber = Mat("Rubber", new Color(0.05f, 0.05f, 0.05f), 0.25f);
@@ -286,6 +289,11 @@ namespace CityLife.EditorTools
             kit.Grid(new Vector3(0f, 0.02f, 0f), 11f, 9.4f, 44, 38, (x, z) =>
                 0.025f * Mathf.PerlinNoise(x * 0.9f + 3f, z * 0.9f) + 0.04f * Mathf.Clamp01(1f - Mathf.Min(5.5f - Mathf.Abs(x), 4.7f - Mathf.Abs(z)) / 0.6f), 0.6f);
             kit.Add(root, "WoodChips", chips);
+            // Bare packed earth where feet have scuffed the chips away under the swings (B1984): a low mound that dips
+            // below the chips at its rim, so its outline is the uneven line where the two surfaces meet.
+            kit.Grid(SwingAt + new Vector3(0f, 0.02f, 0f), 3.6f, 2.8f, 24, 20, (x, z) =>
+                0.075f * Mathf.Exp(-(x * x / 1.7f + z * z / 0.8f)) - 0.035f + 0.012f * Mathf.PerlinNoise(x * 2.4f + 11f, z * 2.4f + 5f), 0.9f);
+            kit.Add(root, "PackedEarth", earth);
             foreach (var (a, b) in new[] { (new Vector3(-5.6f, 0.08f, 4.75f), new Vector3(5.6f, 0.08f, 4.75f)), (new Vector3(-5.6f, 0.08f, -4.75f), new Vector3(5.6f, 0.08f, -4.75f)),
                                            (new Vector3(5.55f, 0.08f, -4.8f), new Vector3(5.55f, 0.08f, 4.8f)), (new Vector3(-5.55f, 0.08f, -4.8f), new Vector3(-5.55f, 0.08f, 4.8f)) })
                 kit.Sweep(Line(a, b), RoundRect(0.12f, 0.18f, 0.02f), Vector3.up, true, 1f);
