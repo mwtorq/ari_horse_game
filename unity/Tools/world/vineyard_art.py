@@ -895,6 +895,36 @@ def barn(G):
     a = math.atan2(EB - EF, D)
     B.box("t_corr", (0, 0, (EF + EB) / 2 + 0.07), (W + 0.7, (D + 1.1) / math.cos(a), 0.04), rot=(a, 0, 0))
     B.box("t_trim", (0, -hd - 0.54, slope(-hd - 0.54) - 0.02), (W + 0.7, 0.05, 0.24))
+    # (seventh pass) what the open front shows: a long shelf of cans, jugs and boxes on the back wall, coiled
+    # rope and hose on pegs, feed sacks and oil drums in the corner, spare tires leaning
+    by_ = hd - 0.3
+    for x0_, x1_ in ((-6.4, -0.6), (0.6, 4.6)):
+        B.box("t_wood_old", ((x0_ + x1_) / 2, by_ - 0.02, 2.45), (x1_ - x0_, 0.3, 0.04))
+        n_ = int((x1_ - x0_) / 0.9)
+        for k in range(n_ + 1):
+            m.beam("t_iron", (x0_ + 0.1 + k * (x1_ - x0_ - 0.2) / n_, by_ + 0.13, 2.2), (x0_ + 0.1 + k * (x1_ - x0_ - 0.2) / n_, by_ - 0.12, 2.43), 0.025)
+        x = x0_ + 0.25
+        while x < x1_ - 0.25:
+            t_ = B.rng.randrange(4)
+            if t_ == 0:
+                m.cyl(B.rng.choice(("t_red", "t_blue", "t_green", "t_galv")), (x, by_ - 0.02, 2.47), 0.09, 0.2, sides=12)
+            elif t_ == 1:
+                B.box(B.rng.choice(("g_tan", "t_wood", "t_leather")), (x, by_ - 0.02, 2.57), (0.3, 0.22, 0.2))
+            elif t_ == 2:
+                m.cyl("g_cream", (x, by_ - 0.02, 2.47), 0.1, 0.26, sides=10, r1=0.05)
+            x += B.rng.uniform(0.3, 0.55)
+    for k, (x, c) in enumerate(((-5.6, "t_rope"), (-4.9, "t_green"), (-4.2, "t_rope"))):
+        for j in range(4):
+            m.cyl(c, (x, by_ + 0.1 - j * 0.025, 1.75), 0.24 - (j % 2) * 0.02, 0.025, sides=16, cap=False, rot=Matrix.Translation((x, by_ + 0.1 - j * 0.025, 1.75)) @ RX(90) @ Matrix.Translation((-x, -(by_ + 0.1 - j * 0.025), -1.75)))
+        B.box("t_wood", (x, by_ + 0.06, 1.98), (0.04, 0.2, 0.04))
+    for k in range(7):                                                                     # feed sacks stacked
+        B.box("g_tan", (-6.2 + (k % 2) * 0.08, 2.75 + (k % 3) * 0.04 - 0.0, F + 0.09 + k * 0.17), (0.5, 0.8, 0.17), rot=(0, 0, 0.06 * (k % 3 - 1)))
+    B.col((-6.2, 2.78, 0.6), (0.6, 0.9, 1.2))
+    for k, x in enumerate((-5.4, -4.75)):
+        m.cyl(("t_blue", "t_rust")[k], (x, 3.2, F), 0.29, 0.88, sides=14)
+        for hz in (0.25, 0.6):
+            m.cyl("t_iron", (x, 3.2, F + hz), 0.3, 0.03, sides=14, cap=False)
+        B.col((x, 3.2, 0.5), (0.58, 0.58, 0.9))
     # (B1984, fourth pass) so the back and ends are not blank slabs: battens over the board joints, a white-trimmed
     # sliding hay door with cross braces on its rail, two louvered vents, roof seams with rusty sheets, a back gutter
     zc = (EF + EB) / 2 + 0.07
