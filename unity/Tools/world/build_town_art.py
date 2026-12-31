@@ -3778,6 +3778,13 @@ def c_lighthouse():
     for k in range(9):                                                            # iron treads winding round it, from the back
         a = math.radians(20 + 34 * k)
         m.box("t_iron", (0.95 * math.cos(a), 0.4 + 0.95 * math.sin(a), F + 0.25 + 0.32 * k), (1.7, 0.42, 0.05), rot=(0, 0, a))
+        ca, sa = math.cos(a), math.sin(a)                                         # each tread: a nosing bar along its front edge and a bracket up from the post
+        z_ = F + 0.25 + 0.32 * k
+        m.beam("t_iron", (0.12 * ca + 0.2 * sa, 0.4 + 0.12 * sa - 0.2 * ca, z_ + 0.02), (1.78 * ca + 0.2 * sa, 0.4 + 1.78 * sa - 0.2 * ca, z_ + 0.02), 0.035, 0.07)
+        m.beam("t_iron", (0.1 * ca, 0.4 + 0.1 * sa, z_ - 0.32), (0.9 * ca, 0.4 + 0.9 * sa, z_ - 0.03), 0.03, 0.05)
+        for j in range(5):                                                        # raised ribs across the plate, so it reads as cast iron
+            r_ = 0.35 + 0.3 * j
+            m.box("t_iron", (r_ * ca, 0.4 + r_ * sa, z_ + 0.028), (0.02, 0.4, 0.008), rot=(0, 0, a))
     m.box("c_dark", (0, 0.4, 4.53), (1.2, 1.2, 0.06))                             # the hatch up into the tower
     tread = [(math.radians(20 + 34 * k), F + 0.25 + 0.32 * k) for k in range(9)]
     for (a0_, z0_), (a1_, z1_) in zip(tread, tread[1:]):                         # outer stringer and hand rail joining the treads
@@ -3787,7 +3794,15 @@ def c_lighthouse():
         m.beam("t_iron", (p0[0], p0[1], z0_ + 0.9), (p1[0], p1[1], z1_ + 0.9), 0.04)
     for a_, z_ in tread:
         m.cyl("t_iron", (1.78 * math.cos(a_), 0.4 + 1.78 * math.sin(a_), z_), 0.02, 0.9, sides=6)
-    _ring_wall(m, "t_stone", (0, 0), 3.06, 0.08, F, F + 0.95, gap=(DOOR, 1.5))     # a stone dado round the room
+    for course in range(3):                                                       # a stone dado round the room, laid in three courses of blocks (B1984)
+        nb = 40
+        for k in range(nb):
+            a = math.tau * (k + 0.5 * (course % 2)) / nb
+            dd = math.atan2(math.sin(a - DOOR), math.cos(a - DOOR))
+            if abs(dd) * 3.06 < 0.75 + 0.3:
+                continue
+            m.box("t_stone", (3.06 * math.cos(a), 3.06 * math.sin(a), F + 0.16 + 0.317 * course),
+                  (0.08 + 0.02 * ((k * 7 + course * 3) % 3), math.tau * 3.1 / nb - 0.012, 0.305), rot=(0, 0, a))
     _ring_wall(m, "t_wood", (0, 0), 3.03, 0.05, F + 0.95, F + 1.03, gap=(DOOR, 1.5))
     m.box("t_wood", (-3.04, -0.4, F + 1.75), (0.04, 1.1, 0.8))                    # a sea chart in a frame
     m.box("g_cream", (-3.01, -0.4, F + 1.75), (0.02, 0.96, 0.66))

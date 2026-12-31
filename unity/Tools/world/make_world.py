@@ -4103,3 +4103,5 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ridge_ground.py"), OUT], check=True)
 # The desert village's street: troughs, rails, barrels, a wagon, hay and a well beside it (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "desert_life.py"), OUT], check=True)
+# Packed earth under the walk-in cabins, so no grass comes up through their floors (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "floor_ground.py"), OUT], check=True)
