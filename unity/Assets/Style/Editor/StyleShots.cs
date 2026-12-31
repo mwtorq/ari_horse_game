@@ -122,6 +122,10 @@ namespace Style.EditorTools
             {
                 foreach (var t in grown) if (t != null) World.WorldGrass.Clear(t);
                 grown.Clear();
+                // Build 3714 ran out of memory here: every place visited added 40 to 150 MB in each pass, grass or
+                // not. Drop what the pass loaded and no longer uses before the next one starts.
+                UnityEditor.EditorUtility.UnloadUnusedAssetsImmediate();
+                GC.Collect();
             }
             try
             {
@@ -151,7 +155,9 @@ namespace Style.EditorTools
                         cam.transform.position = p;
                         cam.transform.rotation = Quaternion.LookRotation(q - p);
                         // world grass grows only near the player; grow it around this camera for the still
-                        if (grower != null)
+                        string still = $"style-{v.name}-{tag}.png";
+                        // no grass growing for a still this build skips
+                        if (grower != null && global::Ranch.EditorTools.ShotFilter.Want(still))
                             foreach (var t in Terrain.activeTerrains)
                             {
                                 if (t == null || t.terrainData == null || t.GetComponentInParent<World.WorldGrass>() == null) continue;
@@ -160,7 +166,7 @@ namespace Style.EditorTools
                                     && grown.Add(t))
                                     grower.Grow(t);
                             }
-                        render(cam, Path.Combine(dir, $"style-{v.name}-{tag}.png"));
+                        render(cam, Path.Combine(dir, still));
                     }
                 }
             }
