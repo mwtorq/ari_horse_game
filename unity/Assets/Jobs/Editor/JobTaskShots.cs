@@ -147,7 +147,7 @@ namespace Jobs.EditorTools
                         lampGo.transform.position = mid + j.at.Out * 1.5f + Vector3.up * 2.4f;
                         cam.fieldOfView = 60f;
                         // from ahead on the curb side (still on the sidewalk), a little high, so the horse shows past your shoulder
-                        cam.transform.position = me - side * 2.3f + j.at.Out * 1.7f + Vector3.up * 1.75f;
+                        cam.transform.position = me - side * 2.6f + j.at.Out * 0.9f + Vector3.up * 1.7f;      // 1.7 out put a parked car in the frame (build 3710)
                         cam.transform.LookAt(mid);
                         render(cam, Path.Combine(dir, "jobs-task-lead-horse.png"));
                         Debug.Log($"[Jobs] lead still: horse at {hAt}, you at {me}");
