@@ -474,13 +474,16 @@ slab("ip_floor_oak", HX, ix, -iy, iy)
 house.span("ip_bath_floor", (-ix, 1.0, UF), (-HX, iy, UF + 0.012))                             # bathroom tile
 for (cx0, cx1, cy0_, cy1_) in ((-ix, -HX, -iy, 1.0), (-ix, -HX, 1.0, iy), (-HX, HX, -iy, iy), (HX, ix, -iy, iy)):
     house.span("ip_ceiling", (cx0, cy0_, UC), (cx1, cy1_, UC + 0.04))
-# The mudroom's ceiling is white boards on three beams, not a flat plate (B1928).
-house.span("ip_beadboard", (WX0 + T, wy0 + T, 3.08), (WX1, wy1 - T, 3.12))
-for k in (0.2, 0.5, 0.8):
-    yb = wy0 + T + (2 * WD - 2 * T) * k
-    if abs(yb - WY) < 0.3:
-        yb += 0.42                               # clear of the ceiling light
-    house.span("ip_trim", (WX0 + T, yb - 0.05, 2.98), (WX1, yb + 0.05, 3.08))
+# The mudroom's ceiling is white boards on beams, not a flat plate (B1928).
+# User, Dec 31, 2026: "Wood across ceiling right above door and window", "Window right up to ceiling". The ceiling sat
+# 13 cm over the tops of the door and the windows, and the beams ran into the end wall right over them. The ceiling is
+# now 2.54 m above the floor (MUD_CEIL), so there is wall above every opening, and the two beams run across the room
+# from side wall to side wall, clear of the end wall's door and window and either side of the ceiling light.
+MUD_CEIL = 3.26
+house.span("ip_beadboard", (WX0 + T, wy0 + T, MUD_CEIL), (WX1, wy1 - T, MUD_CEIL + 0.04))
+for k in (0.32, 0.68):
+    xb = WX0 + T + (WX1 - WX0 - T) * k
+    house.span("ip_trim", (xb - 0.06, wy0 + T, MUD_CEIL - 0.11), (xb + 0.06, wy1 - T, MUD_CEIL))
 
 # ------------------------------------------------------------------ inside walls
 G0, G1, U0, U1 = FL, GC, UF, UC
@@ -514,12 +517,12 @@ lining("ip_wall_sage", 'X', iy, -1, HX + e, ix, G0, G1, [(x, W, *WIN_G) for x in
 lining("ip_wall_sage", 'Y', ix, -1, -iy, iy, G0, G1, [SIDE_DOOR, (1.6, W, *WIN_G)])
 # wing (mudroom): board walls
 wx_in0, wy_in0, wy_in1 = WX0 + T, wy0 + T, wy1 - T
-lining("ip_planks", 'X', wy_in0, 1, wx_in0, WX1, G0, 3.08, [((WX0 + WX1) / 2, 0.9, 1.65, 2.95)])
-lining("ip_planks", 'X', wy_in1, -1, wx_in0, WX1, G0, 3.08)
-lining("ip_planks", 'Y', wx_in0, 1, wy_in0, wy_in1, G0, 3.08, [MUD_DOOR, (WY, 0.9, 1.65, 2.95)])
+lining("ip_planks", 'X', wy_in0, 1, wx_in0, WX1, G0, MUD_CEIL, [((WX0 + WX1) / 2, 0.9, 1.65, 2.95)])
+lining("ip_planks", 'X', wy_in1, -1, wx_in0, WX1, G0, MUD_CEIL)
+lining("ip_planks", 'Y', wx_in0, 1, wy_in0, wy_in1, G0, MUD_CEIL, [MUD_DOOR, (WY, 0.9, 1.65, 2.95)])
 # The opening from the living room is lined with trim boards on both sides and on top, and the mudroom's side of the house
 # wall is boarded like its other walls: before, the outside siding showed in the opening (B1927).
-lining("ip_planks", 'Y', -hw, -1, wy_in0, wy_in1, G0, 3.08, [WING_OPEN])
+lining("ip_planks", 'Y', -hw, -1, wy_in0, wy_in1, G0, MUD_CEIL, [WING_OPEN])
 for y0, y1 in ((WY - 0.8, WY - 0.78), (WY + 0.78, WY + 0.8)):
     house.span("ip_trim", (-hw - 0.021, y0, FL), (-hw + T + 0.021, y1, 2.9))
 house.span("ip_trim", (-hw - 0.021, WY - 0.8, 2.88), (-hw + T + 0.021, WY + 0.8, 2.9))
@@ -691,7 +694,7 @@ house.span("ip_counter", (-HX + e, -2.75, FL + 1.6), (-HX + e + 0.03, -1.89, FL 
 # Old flush-mount ceiling lights: a thin rim against the ceiling and a shallow frosted glass dome, 11 cm in all.
 # The hall's hangs over the way past the stairs, clear of the front door and the steps (B1663: from the porch it hung in the
 # middle of the doorway, a deep dark bowl over the bottom of the stairs).
-CEILING_LIGHTS = [(-0.62, -1.75, GC), (-3.0, 0.4, GC), (3.0, 2.7, GC), (-7.0, WY, 3.08), (-0.5, 0.5, UC), (3.1, 0.0, UC),
+CEILING_LIGHTS = [(-0.62, -1.75, GC), (-3.0, 0.4, GC), (3.0, 2.7, GC), (-7.0, WY, MUD_CEIL), (-0.5, 0.5, UC), (3.1, 0.0, UC),
                   (-3.1, -1.3, UC), (-3.1, 2.3, UC)]
 for (x, y, z) in CEILING_LIGHTS:
     house.cyl("metal_dark", (x, y, z - 0.012), 0.185, 0.19, 0.024, sides=24)
@@ -964,7 +967,7 @@ lamps = [
     L(-3.0, 0.4, GC - 0.2, 2.6, 6.0),                     # living room
     L(2.6, 0.0, GC - 0.6, 3.0, 6.0, down=False),        # kitchen, in the chandelier
     L(3.0, 2.7, GC - 0.2, 1.8, 4.0, False),               # over the sink
-    L(-7.0, WY, 3.08 - 0.2, 2.6, 5.5),                    # mudroom
+    L(-7.0, WY, MUD_CEIL - 0.2, 2.6, 5.5),                    # mudroom
     L(-0.5, 0.5, UC - 0.2, 2.0, 5.0),                     # upstairs hall
     L(3.1, 0.0, UC - 0.2, 2.6, 6.0),                      # your bedroom
     L(-3.1, -1.3, UC - 0.2, 2.2, 5.0),                    # Nina's room
@@ -987,7 +990,7 @@ data = {
                "width": STAIR_X[1] - STAIR_X[0]}],
     # Inside (boxes: min, max). Used to tell when you are indoors.
     "rooms": [{"min": [-ix, -iy, FL - 0.2], "max": [ix, iy, UC]},
-              {"min": [WX0 + T, wy0 + T, FL - 0.2], "max": [WX1 + 0.2, wy1 - T, 3.1]}],
+              {"min": [WX0 + T, wy0 + T, FL - 0.2], "max": [WX1 + 0.2, wy1 - T, MUD_CEIL]}],
 }
 with open(os.path.join(DATA, "house.json"), "w") as f:
     json.dump(data, f, indent=1)
