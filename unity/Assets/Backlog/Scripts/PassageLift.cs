@@ -24,7 +24,7 @@ namespace Backlog
         const float ForeSwing = 46f, ForeHang = 0.92f, HindSwing = 27f, HindHang = 0.85f, HangForward = 0.1f;
         // Collection (the 85% realism pass, Dec 30, 2026): in passage the horse carries itself, the neck raised and
         // arched from the withers and the face close to the vertical, not stretched out as in a working trot.
-        const float NeckRaise = 16f, HeadTuck = 24f;
+        const float NeckRaise = 18f, HeadTuck = 26f;
         readonly List<Transform> neck = new List<Transform>();
         Transform head;
         // A hoof counts as in the air from this far above its lowest point, fully at Lift0 + Lift1 (horse units).
