@@ -4011,3 +4011,4 @@ import subprocess
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "late_places.py"), OUT], check=True)
 # The outer half of the streets on the city's edge (B1957): added to the finished data the same way.
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "city_rim.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "map_lanes.py"), OUT], check=True)
