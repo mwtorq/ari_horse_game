@@ -4846,9 +4846,33 @@ def c_icehut():
 
 
 def c_frozenlake():
-    """The ice of the frozen lake: a round sheet 100 m in radius."""
+    """The ice of the frozen lake: a round sheet 100 m in radius, with wind-packed snow lying on it in drifts, long
+    pressure cracks across it and a ridge of snow blown up along its shore, so it is a lake under ice and not one blank
+    white disc (B1984, build 3729). Nothing stands more than 4 cm over the sheet: its collider is one box."""
     m = Mesh("FrozenLake")
     m.cyl("t_ice", (0, 0, 0), 100.0, 0.06, sides=64)
+    rng = __import__("random").Random(750)
+    for k in range(70):                                                           # drifts of snow, long in the wind's line
+        a = rng.uniform(0, math.tau)
+        d = 96.0 * math.sqrt((k + 0.5) / 70.0)
+        ln = rng.uniform(5.0, 16.0)
+        _blob(m, "t_snow", (d * math.cos(a), d * math.sin(a), 0.055), (ln, ln * rng.uniform(0.18, 0.4), 0.035), 750 + k, sub=2, rough=0.35, freq=1.6)
+    for k in range(9):                                                            # pressure cracks: a few long, kinked lines with side cracks
+        a = rng.uniform(0, math.tau)
+        p = Vector((rng.uniform(-60, 60), rng.uniform(-60, 60), 0.064))
+        for j in range(rng.randint(4, 7)):
+            a += rng.uniform(-0.5, 0.5)
+            q = p + Vector((math.cos(a), math.sin(a), 0)) * rng.uniform(7.0, 16.0)
+            if q.length > 97:
+                break
+            m.beam("t_white", p, q, 0.09, 0.008)
+            if j % 2:
+                b_ = a + rng.choice((-1, 1)) * rng.uniform(0.6, 1.1)
+                m.beam("t_white", q, q + Vector((math.cos(b_), math.sin(b_), 0)) * rng.uniform(2.0, 5.0), 0.05, 0.008)
+            p = q
+    for k in range(48):                                                           # snow blown up along the shore
+        a = math.tau * k / 48
+        _blob(m, "t_snow", (98.0 * math.cos(a), 98.0 * math.sin(a), 0.05), (rng.uniform(5.5, 8.5), rng.uniform(1.6, 3.0), 0.04), 900 + k, sub=2, rough=0.3, freq=1.4)
     return m.finish()
 
 
