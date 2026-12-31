@@ -61,9 +61,9 @@ namespace Opening
             for (int i = 0; i < want.Length; i++) want[i] = 0f;
             switch (m)
             {
-                case Mood.Calm: want[Smile] = 12f; break;
+                case Mood.Calm: want[Smile] = 12f; want[Closed] = 9f; break;      // lids at rest sit a little down: wide-open eyes read as a stare (B1985)
                 case Mood.Nostalgic: want[Smile] = 50f; want[Brows] = 18f; break;
-                case Mood.Curious: want[Brows] = 28f; want[Smile] = 10f; break;
+                case Mood.Curious: want[Brows] = 28f; want[Smile] = 10f; want[Closed] = 5f; break;
                 case Mood.Worried: want[Brows] = 50f; want[Sad] = 22f; break;
                 case Mood.Shock: want[Surprise] = 42f; want[Brows] = 40f; break;      // lips only just parted: an open mouth shows the flat inner lip
                 case Mood.Sad: want[Sad] = 60f; want[Brows] = 42f; want[Closed] = 14f; break;
