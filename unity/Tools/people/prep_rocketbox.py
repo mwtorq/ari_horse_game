@@ -37,10 +37,35 @@ CITY = ['Adults/Female_Adult_02', 'Adults/Female_Adult_15', 'Adults/Male_Adult_1
         'Professions/Police_Male_01']
 SMALL = {os.path.basename(r) for r in EVERYDAY + CITY}
 BACKGROUND = BACKGROUND + EVERYDAY + CITY
+# Dec 31 (B1450, user: "Rebuild them on city models"): the 18 named townsfolk stand on Rocketbox bodies too, each on a
+# body no passer-by wears. These are not background people: people_unity.json's townsfolk entries point at them
+# (town_models.py). Hard hats, caps and tool belts are left out (PeopleBuilder.HideExtras removes the meshes).
+TOWN = {'Frank': 'Professions/Gardener_Male_01', 'Juan': 'Professions/Business_Male_07',
+        'Gary': 'Professions/Business_Male_06', 'Ray': 'Professions/Business_Male_05',
+        'Mark': 'Professions/Construction_Male_05', 'Bob': 'Professions/Construction_Male_03',
+        'Danny': 'Professions/Construction_Male_04', 'Joe': 'Professions/Construction_Male_06',
+        'Rosa': 'Professions/Security_Female_01', 'Mary': 'Professions/Pilot_Female_02',
+        'Liz': 'Adults/Female_Adult_06', 'Abby': 'Professions/Business_Female_04',
+        'Heather': 'Adults/Female_Adult_11', 'Hilary': 'Professions/Pilot_Female_01',
+        'Arianna': 'Adults/Female_Party_02', 'Olivia': 'Professions/Construction_Female_01',
+        'Addie': 'Adults/Female_Party_01', 'Caroline': 'Professions/Sports_Female_02'}
+TOWN_RELS = list(TOWN.values())
+# Lettering painted out of a body texture: name -> boxes (x0, y0, x1, y1) as fractions, filled with the color around them.
+PAINT_OUT = {'Security_Female_01': [(0.42, 0.225, 0.58, 0.275), (0.375, 0.468, 0.445, 0.502)],
+             # the pilots' gold-striped shoulder boards go plain
+             'Pilot_Female_01': [(0.295, 0.695, 0.375, 0.83), (0.625, 0.695, 0.705, 0.83)],
+             'Pilot_Female_02': [(0.295, 0.695, 0.375, 0.83), (0.625, 0.695, 0.705, 0.83)]}
+EXTRAS = ('_helmet', '_tools', '_stetoskop', '_hat', '_pistol')
 # Bright clothes muted toward dusty ranch colours: (hue from, hue to) in degrees -> new hue, saturation scale.
 # Body textures only (faces and lips untouched).
 MUTE = {'Female_Adult_01': [((300, 360), 210, 0.45)],     # pink blouse -> faded chambray
-        'Female_Child_01': [((280, 340), 200, 0.4)]}      # magenta tee -> soft blue
+        'Female_Child_01': [((280, 340), 200, 0.4)],      # magenta tee -> soft blue
+        # named townsfolk: builders' royal-blue coveralls and the yellow vest become ranch work clothes
+        'Construction_Male_03': [((195, 255), 80, 0.45)],                       # olive
+        'Construction_Male_06': [((195, 255), 34, 0.45)],                       # tan
+        'Construction_Male_05': [((195, 255), 215, 0.6)],                       # faded denim
+        'Construction_Female_01': [((195, 255), 140, 0.35), ((38, 80), 30, 0.5)],  # sage coveralls, tan vest
+        'Medical_Female_03': [((195, 255), 25, 0.45)]}
 
 
 def mute(im, rules):
@@ -72,21 +97,31 @@ MOD = os.path.join(PEOPLE, 'Art', 'Models'); TEX = os.path.join(PEOPLE, 'Art', '
 for d in (MOD, TEX, ANI): os.makedirs(d, exist_ok=True)
 bg, mats = {}, {}
 man0 = json.load(open(os.path.join(PEOPLE, 'Data', 'people_manifest.json')))
-for rel in BACKGROUND:
+for rel in BACKGROUND + TOWN_RELS:
     name = os.path.basename(rel)
+    town = rel in TOWN_RELS
     if ONLY and name not in ONLY:
-        bg[name] = man0['background'][name]; mats[f'RB_{name}'] = man0['materials'][f'RB_{name}']
+        if town: mats[f'RB_{name}'] = man0['materials'].get(f'RB_{name}', {})
+        else: bg[name] = man0['background'][name]; mats[f'RB_{name}'] = man0['materials'][f'RB_{name}']
         continue
     src = os.path.join(RB, 'Assets', 'Avatars', rel)
     shutil.copy(os.path.join(src, 'Export', name + '.fbx'), os.path.join(MOD, f'RB_{name}.fbx'))
     spec = {}
     for t in sorted(glob.glob(os.path.join(src, 'Textures', '*_color.tga'))):
         base = os.path.basename(t)[:-len('_color.tga')]          # e.g. f004_body
+        if town and base.endswith(EXTRAS): continue
         im = Image.open(t)
         alpha = base.endswith('opacity')
         size = 512 if name in SMALL and not base.endswith('_head') else 1024
         im = im.convert('RGBA' if alpha else 'RGB').resize((size, size), Image.LANCZOS)
         if name in MUTE and base.endswith('_body'): im = mute(im, MUTE[name])
+        if name in PAINT_OUT and base.endswith('_body'):
+            a = np.asarray(im).copy()
+            for box in PAINT_OUT[name]:
+                x0, y0, x1, y1 = [int(v * size) for v in box]
+                ring = np.concatenate([a[y0 - 3:y0, x0:x1].reshape(-1, 3), a[y1:y1 + 3, x0:x1].reshape(-1, 3)])
+                a[y0:y1, x0:x1] = np.median(ring, 0).astype(np.uint8)
+            im = Image.fromarray(a)
         fn = f'RB_{base}_col.' + ('png' if alpha else 'jpg')
         im.save(os.path.join(TEX, fn), quality=88, optimize=True)
         s = {'base': fn, 'smoothness': 0.3}
@@ -100,6 +135,7 @@ for rel in BACKGROUND:
         if alpha: s.update(alphaClip=0.4, doubleSided=False)
         spec[base] = s
     mats[f'RB_{name}'] = spec
+    if town: continue
     bg[name] = {'model': f'RB_{name}', 'sex': 'female' if 'female' in name.lower() else 'male'}
     if rel in CITY: bg[name]['city'] = True
 for clip, rel in ({} if ONLY else CLIPS).items():
@@ -107,7 +143,7 @@ for clip, rel in ({} if ONLY else CLIPS).items():
 shutil.copy(os.path.join(RB, 'LICENSE.md'), os.path.join(PEOPLE, 'Art', 'ROCKETBOX_LICENSE.md'))
 mp = os.path.join(PEOPLE, 'Data', 'people_manifest.json')
 man = json.load(open(mp))
-for old in [k for k in man.get('background', {}) if k not in bg]: man.get('materials', {}).pop(f'RB_{old}', None)
+for old in [k for k in man.get('background', {}) if k not in bg and 'Professions/' + k not in TOWN_RELS and 'Adults/' + k not in TOWN_RELS]: man.get('materials', {}).pop(f'RB_{old}', None)
 man['background'] = bg
 man['animations'] = {k: f'RB_{k}' for k in CLIPS}
 man.setdefault('materials', {}).update(mats)

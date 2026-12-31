@@ -450,9 +450,9 @@ namespace Pets
         static void Rects(out Rect pat, out Rect name, out Rect come)
         {
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f), w = Mathf.Min(h * 3.6f, GameScreen.width * 0.42f);
-            pat = new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.2f, w, h);
-            name = new Rect(pat.x, pat.yMax + h * 0.2f, w * 0.48f, h * 0.8f);
-            come = new Rect(name.xMax + w * 0.04f, name.y, w * 0.48f, h * 0.8f);
+            pat = RanchHud.SideSlot(1);            // on top of the right-hand column (B1967)
+            name = RanchHud.SideSlot(2, 0);
+            come = RanchHud.SideSlot(2, 1);
         }
 
         bool Over(Vector2 gui)

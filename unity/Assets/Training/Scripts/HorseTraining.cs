@@ -388,7 +388,7 @@ namespace Training
             // left edge, a little above mid height: clear of the action buttons (bottom right) and the top rows
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f);
             float w = Mathf.Min(h * 5.2f, GameScreen.width * 0.6f);
-            return new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f - h * 1.25f, w, h);
+            return Ranch.RanchHud.Side(new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f - h * 1.25f, w, h));
         }
 
         static Rect LessonRect(int count)

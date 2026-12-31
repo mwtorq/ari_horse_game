@@ -204,7 +204,7 @@ namespace Backlog
         static Rect ButtonRect()
         {
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f), w = Mathf.Min(h * 4f, GameScreen.width * 0.5f);
-            return new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.2f, w, h);
+            return Ranch.RanchHud.Side(new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.2f, w, h));
         }
 
         void OnGUI()

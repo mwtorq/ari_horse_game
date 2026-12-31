@@ -86,7 +86,7 @@ namespace Economy
                 C("Ranch upgrades", "cart", "Horse cart", "your horse pulls it: unlocks the horse cart driver job at Union Station in the city", 300, 1, 1, true),
                 C("Ranch upgrades", Ranch.RanchWing.First, "Barn wing", "four more box stalls with a covered walk, built onto the side of your barn: 10 stalls in all", 1500, 1, 5, true),
                 C("Ranch upgrades", Ranch.RanchWing.Second, "Second barn wing", "another four box stalls, in a stable row behind your barn: 14 stalls in all", 2000, 1, 10, true),
-                C("Ranch upgrades", "rig", "Pickup and two-horse trailer", "parks by your barn; load two horses and drive to any place you have found", 950, 1, 4, true),
+                C("Ranch upgrades", "rig", "Heavy-duty pickup and two-horse trailer", "a dual-wheel truck that parks by your barn; load two horses and drive to any place you have found", 1800, 1, 4, true),
                 G("Gem tools", "gempick", "Diamond pickaxe", "finds a gem at every gem-mine rock (works as a pickaxe too)", 4, keeps: true),
             },
             ["Frank"] = new[]

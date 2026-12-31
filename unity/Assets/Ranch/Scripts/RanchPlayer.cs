@@ -505,8 +505,8 @@ namespace Ranch
             velocity = fwd.normalized * Mathf.Min(velocity.magnitude, walkSpeed);
         }
 
-        /// <summary>Where the on-foot Jump button sits: the riding Jump's place, or the column left of it when a
-        /// horse's or a station's buttons fill the right-hand column.</summary>
+        /// <summary>Where the on-foot Jump button sits: the riding Jump's place, or on top of the column when a horse's or a
+        /// station's buttons fill it (B1965; beside it only where the screen is too short).</summary>
         Rect HopRect() => nearHorse != null || nearStation != null ? RanchHud.ActionSlot(2, 1) : RanchHud.JumpSlot;
 
         // ------------------------------------------------------------------ riding

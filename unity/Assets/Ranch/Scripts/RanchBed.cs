@@ -73,6 +73,12 @@ namespace Ranch
             {
                 GUI.color = new Color(0f, 0f, 0f, fade);
                 GUI.DrawTexture(new Rect(0f, 0f, GameScreen.width, GameScreen.height), Texture2D.whiteTexture);
+                // The dark of the night says what it is (B1981: never a plain black screen).
+                if (fade > 0.6f && !(Time.time < noteUntil && note.Length > 0))
+                {
+                    GUI.color = Color.white;
+                    Ranch.RanchHud.Notice(new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.3f, GameScreen.width * 0.7f, GameScreen.height * 0.16f), "Sleeping until morning...", textStyle);
+                }
             }
             if (Time.time < noteUntil && note.Length > 0)
             {

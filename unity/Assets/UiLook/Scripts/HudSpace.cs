@@ -70,6 +70,7 @@ namespace HorseChapter.UiLook
             }
         }
 
+        static int panelFrame = -10;
         static void Roll()
         {
             // A new frame: the buttons of the last frame are where the buttons are (IMGUI draws each screen in
@@ -86,7 +87,14 @@ namespace HorseChapter.UiLook
                 // With most screens skipping the layout pass (HudCost, B1728), that pass knows only a few of the open
                 // panels, so it adds to what the last drawing pass found instead of replacing it.
                 if (HudCost.On && lastType == EventType.Layout) panels.AddRange(panelsBuilding);
-                else if (panelsBuilding.Count > 0 || lastType == EventType.Repaint) { panels.Clear(); panels.AddRange(panelsBuilding); }
+                else if (panelsBuilding.Count > 0 || lastType == EventType.Repaint)
+                {
+                    // In the game a panel counts as closed only after three frames without it (B1973: in the barn, with
+                    // the hands' and the stalls' buttons up, the open Bag hid nothing on a phone; one pass that lost the
+                    // panel let every button back). The stills, drawn by hand, keep the exact rule.
+                    if (panelsBuilding.Count > 0 || !Application.isPlaying || Time.frameCount - panelFrame > 2) { panels.Clear(); panels.AddRange(panelsBuilding); }
+                    if (panelsBuilding.Count > 0) panelFrame = Time.frameCount;
+                }
                 panelsBuilding.Clear(); depthsBuilding.Clear(); drawersBuilding.Clear();
                 if (type == EventType.Repaint) drawnHidden.Clear();
                 lastType = type;

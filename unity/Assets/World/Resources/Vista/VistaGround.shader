@@ -94,6 +94,12 @@ Shader "World/Vista Ground"
                 half4 a = SAMPLE_TEXTURE2D(_LayersA, sampler_LayersA, uv);
                 half4 b = SAMPLE_TEXTURE2D(_LayersB, sampler_LayersA, uv);
                 half4 lay = SAMPLE_TEXTURE2D(_Relief, sampler_LayersA, uv);
+                // Past the map's edge the land is the map mirrored, and the city stands at the edge: its bare ground came
+                // back as a wide gray belt with no buildings on it (B1984, build 3712). Out there that ground is pasture.
+                float2 out2 = max(abs(uv - 0.5) - 0.5, 0.0);
+                half past = saturate(dot(out2, 1.0) * 60.0);
+                a.xy += a.z * past * half2(0.6h, 0.4h);
+                a.z *= 1.0h - past;
                 half red = saturate(1.0h - dot(a, half4(1, 1, 1, 1)) - dot(b, half4(1, 1, 1, 1)));
                 red *= step(0.05h, red);                                // rounding, not red rock
 
@@ -102,8 +108,7 @@ Shader "World/Vista Ground"
                 float2 lean = lay.rg * 2.0 - 1.0;
                 lean = lean * abs(lean) * turn;
                 float3 folds = float3(lean.x, sqrt(max(0.05, 1.0 - dot(lean, lean))), lean.y);
-                float2 out2 = max(abs(uv - 0.5) - 0.5, 0.0);
-                float3 n = normalize(lerp(folds, normalize(i.normalWS), saturate(dot(out2, 1.0) * 60.0)));      // out there the land is bent to fit
+                float3 n = normalize(lerp(folds, normalize(i.normalWS), past));      // out there the land is bent to fit
 
                 // rock faces: the texture runs down the slope instead of smearing along it
                 float2 p = i.positionWS.xz, steep = p + n.xz * i.positionWS.y * 0.8;
@@ -119,6 +124,9 @@ Shader "World/Vista Ground"
                 half dry = saturate((patches - 0.36) * 3.2 + (lay.a - 0.7h) * 1.2h);
                 c *= lerp(half3(1.0h, 1.0h, 1.0h), lerp(half3(0.56h, 0.70h, 0.52h), half3(1.12h, 1.0h, 0.86h), dry), green);
                 c *= 1.0h + half(patches - 0.5) * 0.35h * (1.0h - green);
+                // from this high, grass is a dull olive, never lime (B1984): pull pasture toward its own gray, a little warm
+                half gray = dot(c, half3(0.3h, 0.59h, 0.11h));
+                c = lerp(c, gray * half3(1.04h, 1.0h, 0.84h), 0.42h * green);
 
                 Light sun = GetMainLight();
                 // the trees' shade: under each one, and where its crown stands between the ground and the sun

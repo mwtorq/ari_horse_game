@@ -325,13 +325,13 @@ namespace Ranch
         static Rect StartRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 3.4f, h);
+            return Ranch.RanchHud.Side(new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 3.4f, h));
         }
 
         static Rect TightRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 2.6f, h);
+            return Ranch.RanchHud.Side(new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 2.6f, h));
         }
 
         /// <summary>True when a touch at this GUI point belongs to the start or tight turn button, so it does not steer the horse.</summary>

@@ -34,6 +34,11 @@ namespace Opening
         Renderer eyes;
         MaterialPropertyBlock eyeBlock;
         float eyeSmooth0 = -1f;
+        // Crying flushes the skin a little (nose, cheeks, eye rims): a warm tint on the skin materials only.
+        readonly List<(Renderer r, int index, Color color)> skin = new List<(Renderer, int, Color)>();
+        MaterialPropertyBlock skinBlock;
+        float flushShown = -1f;
+        static readonly Color Flush = new Color(1f, 0.92f, 0.90f, 1f);
 
         public OpeningFace(GameObject rider)
         {
@@ -47,6 +52,16 @@ namespace Opening
                 bool any = false;
                 for (int i = 0; i < Names.Length; i++) { idx[i] = m.GetBlendShapeIndex(Names[i]); any |= idx[i] >= 0; }
                 if (any) parts.Add((r, idx));
+                if (any)
+                {
+                    var ms = r.sharedMaterials;
+                    for (int k = 0; k < ms.Length; k++)
+                    {
+                        if (ms[k] == null || !ms[k].HasProperty("_BaseColor")) continue;
+                        string n = ms[k].name.ToLowerInvariant();
+                        if (n.Contains("skin") || n.Contains("body") || n.Contains("head") || n.Contains("face")) skin.Add((r, k, ms[k].GetColor("_BaseColor")));
+                    }
+                }
             }
             if (parts.Count == 0) Debug.Log("[Opening] rider has no face shapes; the face stays still");
             else Debug.Log($"[Opening] face shapes on {parts.Count} meshes: " + string.Join(", ", parts.ConvertAll(p => p.r.name)));
@@ -61,14 +76,14 @@ namespace Opening
             for (int i = 0; i < want.Length; i++) want[i] = 0f;
             switch (m)
             {
-                case Mood.Calm: want[Smile] = 12f; break;
+                case Mood.Calm: want[Smile] = 12f; want[Closed] = 9f; break;      // lids at rest sit a little down: wide-open eyes read as a stare (B1985)
                 case Mood.Nostalgic: want[Smile] = 50f; want[Brows] = 18f; break;
-                case Mood.Curious: want[Brows] = 28f; want[Smile] = 10f; break;
+                case Mood.Curious: want[Brows] = 28f; want[Smile] = 10f; want[Closed] = 5f; break;
                 case Mood.Worried: want[Brows] = 50f; want[Sad] = 22f; break;
                 case Mood.Shock: want[Surprise] = 42f; want[Brows] = 40f; break;      // lips only just parted: an open mouth shows the flat inner lip
-                case Mood.Sad: want[Sad] = 60f; want[Brows] = 42f; want[Closed] = 14f; break;
+                case Mood.Sad: want[Sad] = 40f; want[Brows] = 46f; want[Closed] = 18f; break;      // a gentler mouth: at 60 the corners pulled down hard and showed the inner lip (B1985)
                 // Crying: inner brows up and pinched (Cry + Sad + Brows), lids well down, corners of the mouth down.
-                case Mood.Cry: want[Cry] = 42f; want[Sad] = 22f; want[Brows] = 42f; want[Closed] = 34f; break;      // the brows and lids carry it; a deep frown read as a mask
+                case Mood.Cry: want[Cry] = 30f; want[Sad] = 18f; want[Brows] = 50f; want[Closed] = 42f; break;      // the brows and lids carry it; a deep frown read as a mask
                 // Moved: still tearful, a small smile coming through.
                 case Mood.Moved: want[Sad] = 24f; want[Cry] = 14f; want[Smile] = 34f; want[Brows] = 34f; want[Closed] = 16f; break;
                 case Mood.Amazed: want[Surprise] = 44f; want[Smile] = 52f; want[Brows] = 30f; break;
@@ -130,6 +145,18 @@ namespace Opening
                     if (i == Sad) w += tremble * 7f;
                     if (i == Cry) w += tremble * 4f;
                     r.SetBlendShapeWeight(idx[i], Mathf.Clamp(w, 0f, 100f));
+                }
+            }
+            if (skin.Count > 0 && Mathf.Abs(upset - flushShown) > 0.01f)
+            {
+                flushShown = upset;
+                if (skinBlock == null) skinBlock = new MaterialPropertyBlock();
+                foreach (var (r, index, color) in skin)
+                {
+                    if (r == null) continue;
+                    r.GetPropertyBlock(skinBlock, index);
+                    skinBlock.SetColor("_BaseColor", Color.Lerp(color, color * Flush, upset));
+                    r.SetPropertyBlock(skinBlock, index);
                 }
             }
             // Wet eyes catch the light.
@@ -240,7 +267,7 @@ namespace Opening
                 verts.Clear(); norms.Clear(); tris.Clear();
                 // From the lid down to the bead: a thin track, widening into the bead at its head.
                 float tip = Mathf.Max(run, 0.0035f);
-                const int Steps = 28;
+                const int Steps = 48;
                 for (int k = 0; k <= Steps; k++)
                 {
                     float d = tip * k / Steps;
@@ -248,8 +275,14 @@ namespace Opening
                     Vector3 side = Vector3.Cross(nn, al).normalized;
                     float fromTip = tip - d;
                     float bead = Mathf.Exp(-(fromTip * fromTip) / (0.0016f * 0.0016f));           // the drop at the head
-                    float atLid = Mathf.Exp(-(d * d) / (0.003f * 0.003f));                        // wet at the lid
-                    float w = 0.0011f + 0.0015f * bead + 0.0008f * atLid;     // wide enough to read from the story camera, not only in a close-up
+                    float atLid = Mathf.Exp(-(d * d) / (0.0045f * 0.0045f));                      // a wet rim pooled at the lid
+                    // A real tear wanders: it follows the skin, hesitates and thins out, never a ruled line (B1985).
+                    float free = 1f - atLid;                                                     // no wander where it leaves the lid
+                    float wander = (Mathf.Sin(d * 520f + delay * 3.1f) * 0.0011f + Mathf.Sin(d * 1270f + delay * 7.7f) * 0.0004f
+                                    + (d / Mathf.Max(length, 0.001f)) * 0.0022f * (delay > 0.5f ? 1f : -1f)) * free;   // and drifts out toward the cheek as it falls
+                    c += side * wander;
+                    float film = 0.72f + 0.28f * Mathf.Sin(d * 900f + delay * 5.3f);              // the wet film is thicker in places
+                    float w = 0.0010f * Mathf.Lerp(1f, film, free) + 0.0015f * bead + 0.0024f * atLid;     // wide enough to read from the story camera, not only in a close-up
                     if (k == Steps) w *= 0.35f;                                                 // rounded end
                     float lift = 0.0003f + 0.0009f * bead;
                     verts.Add(c + nn * lift - side * w); verts.Add(c + nn * lift + side * w);

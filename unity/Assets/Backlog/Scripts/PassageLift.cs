@@ -21,7 +21,12 @@ namespace Backlog
         float w;
 
         // Degrees the upper segment swings forward at full lift, and how far the lower one turns toward hanging down.
-        const float ForeSwing = 40f, ForeHang = 0.9f, HindSwing = 18f, HindHang = 0.8f, HangForward = 0.1f;
+        const float ForeSwing = 46f, ForeHang = 0.92f, HindSwing = 27f, HindHang = 0.85f, HangForward = 0.1f;
+        // Collection (the 85% realism pass, Dec 30, 2026): in passage the horse carries itself, the neck raised and
+        // arched from the withers and the face close to the vertical, not stretched out as in a working trot.
+        const float NeckRaise = 18f, HeadTuck = 26f;
+        readonly List<Transform> neck = new List<Transform>();
+        Transform head;
         // A hoof counts as in the air from this far above its lowest point, fully at Lift0 + Lift1 (horse units).
         const float Lift0 = 0.04f, Lift1 = 0.10f;
 
@@ -62,6 +67,16 @@ namespace Backlog
                 list.Add(new Leg { fore = fore, hoof = hoof, upper = upper, lower = lower, lowerEnd = lower.GetChild(0) });
             }
             legs = list.ToArray();
+            // The head and the neck bones above the withers, withers first.
+            neck.Clear(); head = null;
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.parent == null || t.name.IndexOf("head", System.StringComparison.OrdinalIgnoreCase) < 0 ||
+                    t.parent.name.IndexOf("neck", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                head = t;
+                for (var n = t.parent; n != null && n.name.IndexOf("neck", System.StringComparison.OrdinalIgnoreCase) >= 0; n = n.parent) neck.Insert(0, n);
+                break;
+            }
         }
 
         static bool Has(string n, string[] keys)
@@ -106,6 +121,7 @@ namespace Backlog
             // The sign that swings a hanging bone's lower end forward.
             float sign = Vector3.Dot(Quaternion.AngleAxis(30f, axis) * Vector3.down, fwd) > 0f ? 1f : -1f;
             Vector3 hang = (Vector3.down + fwd * HangForward).normalized;
+            Collect(weight, axis, sign);
             foreach (var leg in legs)
             {
                 float s = weight * leg.swing;
@@ -117,6 +133,22 @@ namespace Backlog
                 var turn = Quaternion.FromToRotation(v.normalized, hang);
                 leg.lower.rotation = Quaternion.Slerp(Quaternion.identity, turn, s * hangK) * leg.lower.rotation;
             }
+        }
+
+        /// <summary>Raises and arches the neck and brings the nose in, by <paramref name="weight"/>. The same sign
+        /// that swings a hanging leg forward lifts a bone that points forward, so the neck comes up and back; the head
+        /// then turns the other way, toward the vertical.</summary>
+        void Collect(float weight, Vector3 axis, float sign)
+        {
+            if (weight <= 0.001f || head == null || neck.Count == 0) return;
+            float each = NeckRaise * weight / neck.Count;
+            // More of the lift low on the neck (from the withers), so the poll ends up the highest point.
+            for (int i = 0; i < neck.Count; i++)
+            {
+                float k = neck.Count > 1 ? Mathf.Lerp(1.5f, 0.5f, i / (float)(neck.Count - 1)) : 1f;
+                neck[i].rotation = Quaternion.AngleAxis(sign * each * k, axis) * neck[i].rotation;
+            }
+            head.rotation = Quaternion.AngleAxis(-sign * (HeadTuck + NeckRaise) * weight, axis) * head.rotation;
         }
 
         // ------------------------------------------------------------------ for the editor stills

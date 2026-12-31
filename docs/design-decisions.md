@@ -214,6 +214,17 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   all stay free (SIL OFL or Apache 2.0).
 - **Dec 24, 10:06 PM (B1432):** Asked whether city interiors should match each place's real budget instead of oak, brass and velvet, the user said "no": interiors keep the polished look.
 - **Dec 24, 10:15 PM (B1434):** "make a rule for this" (clerks hovering in stone): nothing in the game floats, sinks into or clips through anything, and every person and animal stands on a floor or the ground.
+- **Dec 30, 9:41 PM (B1984):** "Make it 85%" / "Move anything below 85% to at leaat 85% realism": every part of the game must read at least 85% for realism; anything below that is reworked.
+- **Dec 31, 2026, 6:34 AM CST:** The 18 named townsfolk (Frank, Rosa, Gary and the rest) are rebuilt on the city people's photo-scanned models (Microsoft Rocketbox, free, MIT license),
+  a different model for each person, keeping each one's name, role, place and hours;
+  some clothes change with the models.
+  The user picked "Rebuild them on city models" on the choice card, after the current models stopped near 80% against the 85% bar.
+  The rider keeps its own model, since the character creator needs its options.
+  (B1984)
+- **Dec 31, 2026, 7:57 AM CST:** The rider stays the customizable figure of the character creator, and the merfolk keep their own models, even though both stop near 80% realism instead of the 85% bar;
+  they are not replaced by ready-made photo-scanned characters, which have no separate hair, riding clothes, hats or tails.
+  The user picked "Keep the customizable rider" on the choice card.
+  (B1984)
 
 ## 5. World map and places
 
@@ -458,6 +469,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 29, 2:13 PM:** the town clock tower can be entered and climbed by stairs to the top, but not on horseback: you get off first (B1912, B1913).
 - **Dec 29, 2:14 PM:** in fall, leaves "gather randomly on the ground" (B1915).
 - **Dec 29, 2:28 PM:** wild herds on the map are marked by "just the horseshoes", with no label (B1922).
+- **Dec 30, 9:37 PM (B1982):** the Majestic Cinema has six silly horse movies of 1 to 2 minutes each and shows a random two of them at any given time ("Create 4 more 1-2 min silly movies, and randomly rotate which 2 of the 6 total show at the Majestic Cinema at any given time", "Silly horse movies");
+  our pick: a new pair every ten minutes by the real clock, never swapped while you are in a hall.
 
 ## 6. Ranch, barn and house
 
@@ -719,6 +732,13 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 2:32 PM:** tapping the town notice board's notice closes it, so Ride and the horse's other buttons can be reached beside the board (B1861).
 - **Dec 28, 2:47 PM:** on foot, a standing horse is solid: you stop at its side, and walking into it never pushes it (B1864).
 - **Dec 29, 10:29 PM (B1945):** "Text bleeding through wall at Ethan's": a name label, price card or sparkle that floats over something in the world shows only while the camera can see it; none shows through a wall.
+- **Dec 30, 12:18 PM:** the buttons at the bottom right of the screen stay in one column where they can; Send home goes below Get off, not in a second column beside Jump (B1965).
+- **Dec 30, 12:22 PM:** the other bottom right buttons go into the one column too: Graze while riding, the dressage practice buttons and the on-foot horse buttons (B1965).
+- **Dec 30, 3:31 PM:** every bigger button that shows up on the left side of the screen, such as Farm stand, is drawn a bit smaller and on the right side of the screen; this holds for all such buttons (B1967).
+- **Dec 30, 3:33 PM:** the moved buttons are smaller than they are now but still bigger than the other buttons on the right side (B1967).
+- **Dec 30, 4:52 PM:** Stay the night, Camp here, Sleep and the elevator buttons sit right above the buttons the right-hand column shows, with no empty rows under them, and still never on Dressage or Let go (B1967; replaces the fixed rows of B1109).
+- **Dec 30, 6:23 PM (B1973):** while the Bag is open nothing else shows or takes a tap: no button, coin, gem or clock, and the three-dot list can't open over it.
+- **Dec 30, 9:26 PM (B1981):** the game never shows a plain black screen while it loads or travels; the screen says what it is doing ("Cannot show a black screen - must say what you're doing").
 
 ## 9. Horse care and needs
 
@@ -1069,6 +1089,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 27, 8:49 PM:** a new job, horse cart driver: buying a horse cart at Mark's Equipment unlocks it; you take people to different places, and "you get paid based on how far the ride is and for doing the job", so pay is a fee plus an amount for the distance (B1812).
   The cart costs 300 coins; a shift pays 40 coins and a ride 2 coins for every 100 yards, at least 5 (our pick).
 - **Dec 29 (B1810):** the Dec 27 rule "you need to do and they need to do the action" holds for every job, not only the riding lessons: a job stop's button only starts the task, and it is done when you have done the work by hand or in the saddle and the person or horse it is about has done their part.
+- **Dec 30, 9:21 PM (B1980):** the truck you buy at Mark's costs 1800 coins ("Increase price of truck at Mark's to 1800").
+- **Dec 30, 9:21 PM (B1979):** horse trailers are hauled by heavier-duty trucks, and the truck you buy at Mark's is a heavy-duty one too ("For horse trailers, incorporate more heavy duty trucks hauling them", "Same for truck you buy at Mark's").
+- **Dec 30, 9:36 PM (B1979):** only some of the trucks that haul horse trailers have dual rear wheels; the rest are heavy-duty pickups with single rear wheels ("Not all trucks should be dually").
+- **Dec 30, 9:22 PM (B1979):** a truck or trailer a player already owns changes to the new ones too ("Update any existing truck/trailer owned by players in the game").
 
 ## 13. Rider, character creator and clothes
 
@@ -1283,6 +1307,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 5:36 PM (B1875):** "Go to cooler as soon as categorized as warm - and of course if hot."
   This replaces the Dec 26 choice to cut picture size and shadows only on a device that is already hot (B1728).
   Smooth follows the same rule, so it is 60 frames a second until the device is warm, no longer until it is hot (thread's reading, open to change).
+- **Dec 30, 9:00 PM (B1974):** "Can't realistically go down to 5f/sec."
+  A device that can't keep 20 of its 30 frames a second for twenty seconds draws less by itself, in two steps, and steps back after five good minutes.
 
 ## 20. Profiles, saves and accounts
 

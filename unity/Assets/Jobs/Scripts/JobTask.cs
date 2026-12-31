@@ -307,7 +307,7 @@ namespace Jobs
             {
                 var go = new GameObject("JobLeadRope");
                 rope = go.AddComponent<LineRenderer>();
-                rope.positionCount = 7;
+                rope.positionCount = 13;
                 rope.startWidth = rope.endWidth = 0.024f;      // a lead rope is finger thick; 0.014 hardly showed
                 rope.sharedMaterial = Plain("rope", new Color(0.62f, 0.52f, 0.36f), 0f);
                 rope.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -317,9 +317,9 @@ namespace Jobs
             Vector3 a = handR.position;
             Vector3 b = ledHead != null ? ledHead.position - Vector3.up * 0.12f : led.position + led.forward * 1.05f + Vector3.up * 1.2f;
             float slack = Mathf.Clamp(3.2f - Vector3.Distance(a, b), 0f, 0.8f) * 0.5f;      // it hangs when you stand close
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < 13; i++)
             {
-                float t = i / 6f;
+                float t = i / 12f;
                 rope.SetPosition(i, Vector3.Lerp(a, b, t) - Vector3.up * (Mathf.Sin(t * Mathf.PI) * slack));
             }
         }
@@ -408,7 +408,7 @@ namespace Jobs
             if (n.Contains("steel")) return Worn("steel", "steel", new Color(0.32f, 0.32f, 0.34f), 0.8f, 0.45f);
             if (n.Contains("bristle")) return Worn("bristle", "bristle", new Color(0.12f, 0.09f, 0.06f), 0f, 0.05f);
             if (n.Contains("leather")) return Worn("leather", "leather", new Color(0.24f, 0.13f, 0.07f), 0f, 0.3f);
-            if (n.Contains("cloth")) return Worn("cloth", "cloth", new Color(0.86f, 0.84f, 0.78f), 0f, 0.05f);
+            if (n.Contains("cloth")) return Worn("cloth", "cloth", new Color(0.16f, 0.5f, 0.52f), 0f, 0.05f, new Color(0.2f, 0.62f, 0.64f));      // teal vet wrap: the white roll read as a blank nub (build 3710)
             if (n.Contains("galv")) return Worn("galv", "galv", new Color(0.6f, 0.62f, 0.64f), 0.7f, 0.45f);
             if (n.Contains("water")) return Plain("water", new Color(0.16f, 0.25f, 0.3f), 0f, 0.9f);
             if (n.Contains("hay_dark")) return Worn("hay_dark", "hay", new Color(0.5f, 0.43f, 0.2f), 0f, 0.03f, new Color(0.72f, 0.74f, 0.62f));
@@ -586,11 +586,16 @@ namespace Jobs
 
         /// <summary>Bends the knees for low work: the hips sink (and sit back a little) while the feet stay where they stand.
         /// Without it a deep bend was all back and straight legs (seen in the build's task stills).</summary>
-        void Crouch(float down, Vector3 F, Vector3 U)
+        /// <summary>Knees bend to lower the hips; stride sets the left foot ahead and the right foot back (work done with a
+        /// swing, B1984: feet side by side under a hay fork read as a mannequin), wide spreads the feet.</summary>
+        void Crouch(float down, Vector3 F, Vector3 U, float stride = 0f, float wide = 0f)
         {
             if (down <= 0.001f || hips == null || thighL == null || shinL == null || footL == null || thighR == null || shinR == null || footR == null) return;
             Vector3 fl = footL.position, fr = footR.position;
             Quaternion ql = footL.rotation, qr = footR.rotation;
+            Vector3 Rt = Vector3.Cross(U, F);
+            fl += F * (stride * 0.55f) - Rt * wide;
+            fr += -F * (stride * 0.45f) + Rt * wide;
             hips.position += -U * down - F * (down * 0.22f);       // 0.45 back read as sitting on a chair that is not there
             for (int k = 0; k < 2; k++)
             {
@@ -641,6 +646,21 @@ namespace Jobs
                 Pose(g.move, workT, g.height, P, F, R, U);
             }
             else if (propName.Length > 0 && prop != null) HoldLoad(P, F, R, U);
+            else if (led != null && !goingHome) LeadHand(P, R, U);
+        }
+
+        /// <summary>Leading a horse (B1984): the rope hand is carried at the hip, held out a little toward the horse's head,
+        /// fingers closed on the rope. A hand hanging straight down with a rope out of it read as nobody holding it.</summary>
+        void LeadHand(Vector3 P, Vector3 R, Vector3 U)
+        {
+            // Build 3710 showed the arm stuck out stiff at 0.2 m toward the horse: the hand now rides just off the hip with the
+            // elbow bent, and gives only a hand's width toward the horse's head.
+            Vector3 hold = P + U * 0.97f + R * 0.21f;
+            Vector3 to = (ledHead != null ? ledHead.position : led.position + U * 1.4f) - hold;
+            to.y = Mathf.Clamp(to.y, -0.1f, 0.25f);
+            if (to.sqrMagnitude > 0.01f) hold += to.normalized * 0.09f;
+            Reach(false, hold, 1f);
+            Grip(false, 0.95f);
         }
 
         /// <summary>What you carry between spots: a crate or a flake in both arms, anything else hanging from the right hand.</summary>
@@ -656,7 +676,12 @@ namespace Jobs
                     prop.SetPositionAndRotation((handL.position + handR.position) * 0.5f + F * 0.04f, Quaternion.LookRotation(F, U));
                 }
                 else if (propName == "fork") { Grip(false, 0.95f); prop.SetPositionAndRotation(handR.position - U * 0.55f, Quaternion.LookRotation(F, U)); }
-                else { Grip(false, 0.95f); prop.SetPositionAndRotation(handR.position - U * (propName == "bucket" ? 0.02f : 0.03f), Quaternion.LookRotation(F, U)); }
+                else
+                {
+                    // A full pail pulls the shoulder down and the body leans a little away from it (B1984: you stood ramrod straight).
+                    if (propName == "bucket" && spine != null) spine.rotation = Quaternion.AngleAxis(5f, F) * spine.rotation;
+                    Grip(false, 0.95f); prop.SetPositionAndRotation(handR.position - U * (propName == "bucket" ? 0.02f : 0.03f), Quaternion.LookRotation(F, U));
+                }
             }
         }
 
@@ -676,9 +701,11 @@ namespace Jobs
                     float u = (t % 1.8f) / 1.8f;
                     float lift = u < 0.45f ? 0f : u < 0.75f ? Mathf.SmoothStep(0f, 1f, (u - 0.45f) / 0.3f) : 1f - Mathf.SmoothStep(0f, 1f, (u - 0.75f) / 0.25f);
                     float push = u < 0.45f ? Mathf.Sin(u / 0.45f * Mathf.PI) : 0f;
-                    bend = Mathf.Lerp(32f, 12f, lift);
-                    l = P + U * Mathf.Lerp(0.72f, 1.05f, lift) + F * (0.5f + push * 0.12f) - R * Mathf.Lerp(0.05f, 0.3f, lift);
-                    r = P + U * Mathf.Lerp(1.0f, 1.2f, lift) + F * (0.16f + push * 0.1f) + R * Mathf.Lerp(0.2f, 0.05f, lift);
+                    bend = Mathf.Lerp(36f, 8f, lift);
+                    // The fore hand goes low so the tines reach the ground at the scoop (build 3713: the fork lay level at the
+                    // waist, over the hay), and high at the toss so the load goes up and over.
+                    l = P + U * Mathf.Lerp(0.56f, 1.22f, lift) + F * (0.6f + push * 0.12f) - R * Mathf.Lerp(0.05f, 0.3f, lift);
+                    r = P + U * Mathf.Lerp(1.0f, 0.98f, lift) + F * (0.12f + push * 0.1f) + R * Mathf.Lerp(0.2f, 0.05f, lift);
                     break;
                 }
                 case "brush":
@@ -735,8 +762,8 @@ namespace Jobs
                     break;
             }
             // Low work is done with the knees as well as the back.
-            float sink = move == "low" || move == "nail" ? Mathf.Lerp(0.3f, 0.16f, Mathf.InverseLerp(0.3f, 0.6f, h)) : move == "scoop" ? 0.12f : move == "pour" ? 0.08f : move == "fork" ? bend / 32f * 0.06f : 0f;
-            Crouch(sink * w, F, U);
+            float sink = move == "low" || move == "nail" ? Mathf.Lerp(0.3f, 0.16f, Mathf.InverseLerp(0.3f, 0.6f, h)) : move == "scoop" ? 0.12f : move == "pour" ? 0.08f : move == "fork" ? bend / 32f * 0.06f + 0.04f : 0f;      // the stride needs the hips a little lower
+            Crouch(sink * w, F, U, (move == "fork" ? 0.36f : move == "pour" ? 0.24f : 0f) * w, (move == "fork" || move == "hammer" ? 0.05f : move == "low" || move == "nail" ? 0.07f : 0f) * w);
             if (spine != null && bend > 0f) spine.rotation = Quaternion.AngleAxis(bend * w, R) * spine.rotation;
             if (useL) Reach(true, l, w);
             if (useR) Reach(false, r, w);
@@ -824,7 +851,7 @@ namespace Jobs
                 string n = t.name.ToLowerInvariant();
                 if (n.Contains("head") && !n.Contains("end") && (jt.ledHead == null || n.Length < jt.ledHead.name.Length)) jt.ledHead = t;
             }
-            jt.Grip(false, 0.95f);
+            jt.LeadHand(figure.position, figure.right, Vector3.up);
             jt.DrawRope(true);
             if (jt.rope != null) made.Add(jt.rope.gameObject);
             jt.rope = null; jt.led = null;

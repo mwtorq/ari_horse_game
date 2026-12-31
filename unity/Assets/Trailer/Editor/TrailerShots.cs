@@ -74,7 +74,7 @@ namespace Trailer.EditorTools
             {
                 root = new GameObject("RigShot");
                 var tr = UnityEngine.Object.Instantiate(tp, root.transform).transform;
-                var kp = Resources.Load<GameObject>("Trailer/Truck");
+                var kp = Resources.Load<GameObject>("Trailer/TruckHD") ?? Resources.Load<GameObject>("Trailer/Truck");
                 if (kp != null)
                 {
                     var tk = UnityEngine.Object.Instantiate(kp, root.transform).transform;

@@ -149,7 +149,7 @@ namespace Pets
         static Rect QuickRect(int i)
         {
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f), w = Mathf.Min(h * 3.6f, GameScreen.width * 0.42f);
-            return new Rect(GameScreen.safeArea.x + h * 0.4f + i * w * 0.52f, GameScreen.height * 0.44f + h * 0.2f, w * 0.48f, h * 0.8f);
+            return RanchHud.SideSlot(0, i);        // on top of the right-hand column (B1967)
         }
 
         bool Over(Vector2 gui) => Quick && (QuickRect(0).Contains(gui) || QuickRect(1).Contains(gui));

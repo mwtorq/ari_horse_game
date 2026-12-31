@@ -491,6 +491,19 @@ namespace Jobs.EditorTools
         /// <summary>The farrier's anvil on its wooden stump, with a hammer, tongs and a shoe on it (B1422).</summary>
         public static GameObject Anvil(Transform parent, Vector3 at, float yaw)
         {
+            // The modeled anvil (B1984: the one built from boxes on a plain cylinder read 72% in build 3713): a London-pattern
+            // anvil with horn, face and waist on a sawn log, a horseshoe beside it. Its length runs along z, as before.
+            if (JobsModels.Has("Anvil"))
+            {
+                var hold = new GameObject("Anvil").transform;
+                hold.SetParent(parent, false);
+                hold.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+                JobsModels.Place("Anvil", hold, Vector3.zero, Quaternion.Euler(0f, 90f, 0f));
+                var solid = hold.gameObject.AddComponent<BoxCollider>();
+                solid.center = new Vector3(0f, 0.43f, 0f);
+                solid.size = new Vector3(0.5f, 0.86f, 0.66f);
+                return hold.gameObject;
+            }
             var iron = Mat("JobsAnvilIron", new Color(0.16f, 0.16f, 0.17f), 0.45f, 0.85f);
             var face = Mat("JobsAnvilFace", new Color(0.55f, 0.56f, 0.57f), 0.75f, 0.9f);
             var stump = Mat("JobsAnvilStump", new Color(0.36f, 0.26f, 0.17f), 0.1f);

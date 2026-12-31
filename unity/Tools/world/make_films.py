@@ -1,5 +1,7 @@
-"""The two silly horse cartoons that play at the Majestic Cinema (B1715), all original: drawings, stories and music.
-Screen A: "Biscuit and the Runaway Carrot".  Screen B: "Pickle Goes to the Moon".
+"""The six silly horse cartoons that play at the Majestic Cinema (B1715, B1982), all original: drawings, stories and
+music. film_a "Biscuit and the Runaway Carrot", film_b "Pickle Goes to the Moon", film_c "Waffles Jumps Everything",
+film_d "Nugget's Very Long Nap", film_e "Detective Pepper and the Missing Hay", film_f "Mabel Learns to Dance".
+The two screens show a different pair of the six from time to time (World.CinemaScreen picks them).
 
 Each film is a paper-puppet cartoon, not a video file, so it is small, sharp, and the same on iOS and Android:
 Assets/World/Resources/Cinema/film_a.png    2048 x 2048  the puppets, scenery and lettering
@@ -915,6 +917,447 @@ def draw(film, sheet, t, w=960):
     return im
 
 
+# ------------------------------------------------------------------ four more films (B1982)
+# User, Dec 30, 2026: "Create 4 more 1-2 min silly movies, and randomly rotate which 2 of the 6 total show at the
+# Majestic Cinema at any given time", "Silly horse movies". All original, made from the same paper puppets.
+def hop(t0, t1, x, base, times, high=2.5, dx=0.0):
+    K = [(t0, x, base)]
+    for c in times:
+        K += [(c - 0.42, x, base, 0), (c - 0.2, x, base + high * 0.75, 16), (c, x, base + high, 0), (c + 0.2, x, base + high * 0.75, -16), (c + 0.42, x, base, 0)]
+    return K + [(t1, x + dx, base)]
+
+
+def scenery(s):
+    """The meadow the four later films share: hills, a fence, tufts, a show jump, a heart, a low sun, an evening sky, a
+    twinkle, a red barn, a pond, a water drop, a leaf, a snowflake, a flower and a question mark."""
+    def hills(p):
+        for k, (b, a, c) in enumerate(((120, 60, (150, 190, 170)), (190, 40, (120, 176, 110)))):
+            P = [(x, b + a * math.sin(x / 800 * 2 * math.pi + k * 2) * 0.6 + a * 0.4 * math.sin(x / 800 * 6 * math.pi + k)) for x in range(0, 801, 8)]
+            p.d.polygon(p.p(P + [(800, 260), (0, 260)]), fill=c)
+        for x in (150, 420, 690):
+            p.oval(x, 180, 30, 28, (86, 142, 84), 0), p.oval(x - 30, 188, 24, 20, (98, 154, 90), 0)
+    s.add("hills", 800, 260, 0, 260, hills)
+    s.add("fence", 400, 130, 0, 126, lambda p: [p.shape([(0, y), (400, y), (400, y + 16), (0, y + 16)], (244, 238, 222), 3, False) for y in (34, 74)]
+          + [p.shape([(x, 12), (x + 20, 12), (x + 20, 128), (x, 128)], (250, 246, 232), 3, False) for x in (60, 260)])
+    s.add("jump", 180, 170, 90, 166, lambda p: [p.shape([(x, 6), (x + 20, 6), (x + 20, 164), (x, 164)], (250, 246, 232), 4, False) for x in (6, 154)]
+          + [p.shape([(20 + q * 20, y), (40 + q * 20, y), (40 + q * 20, y + 18), (20 + q * 20, y + 18)], ((60, 110, 200), (250, 246, 232))[(q + r) % 2], 2, False) for r, y in enumerate((36, 84, 126)) for q in range(7)])
+    s.add("tuft", 60, 40, 30, 38, lambda p: p.shape([(6, 38), (10, 12), (20, 28), (30, 4), (38, 28), (52, 12), (54, 38)], (92, 146, 70), 0, False))
+    s.add("heart", 90, 84, 45, 42, lambda p: p.shape([(45, 78), (8, 38), (14, 12), (34, 10), (45, 26), (56, 10), (76, 12), (82, 38)], (226, 66, 90)))
+    gradient(s, "dusk", ((106, 92, 150), (222, 130, 128), (255, 196, 124)))
+    gradient(s, "night", ((14, 16, 44), (30, 34, 84), (70, 66, 120)))
+    s.add("sun", 260, 260, 130, 130, lambda p: [p.oval(130, 130, 126, 126, (255, 222, 130, 90), 0), p.oval(130, 130, 92, 92, (255, 206, 96), 0)])
+    s.add("spark", 40, 40, 20, 20, lambda p: p.shape([(20, 0), (24, 16), (40, 20), (24, 24), (20, 40), (16, 24), (0, 20), (16, 16)], (255, 250, 224), 0, False))
+    s.add("barn", 360, 320, 180, 316, lambda p: [p.shape([(20, 130), (70, 50), (180, 10), (290, 50), (340, 130), (340, 316), (20, 316)], (176, 60, 54), 5, False), p.shape([(110, 170), (250, 170), (250, 316), (110, 316)], (128, 42, 44), 4, False),
+                                                p.line([(112, 172), (248, 314)], (236, 226, 214), 8), p.line([(248, 172), (112, 314)], (236, 226, 214), 8), p.oval(180, 96, 26, 26, (60, 44, 48))])
+    s.add("pond", 520, 120, 260, 60, lambda p: [p.oval(260, 60, 256, 56, (96, 170, 214), 5), p.line([(120, 50), (190, 46)], (214, 238, 250), 6), p.line([(300, 78), (400, 74)], (214, 238, 250), 6)])
+    s.add("drop", 40, 56, 20, 28, lambda p: p.shape([(20, 2), (34, 34), (20, 54), (6, 34)], (130, 196, 232), 3))
+    s.add("leaf", 50, 34, 25, 17, lambda p: [p.shape([(2, 17), (22, 3), (48, 15), (24, 31)], (222, 130, 50), 3), p.line([(6, 17), (44, 16)], (150, 80, 30), 2)])
+    s.add("flake", 30, 30, 15, 15, lambda p: p.oval(15, 15, 12, 12, (255, 255, 255), 0))
+    s.add("flower", 50, 70, 25, 68, lambda p: [p.line([(25, 68), (25, 26)], (70, 130, 60), 5)] + [p.oval(25 + 12 * math.cos(a), 20 + 12 * math.sin(a), 9, 9, (250, 150, 190), 2) for a in (0, 1.26, 2.51, 3.77, 5.03)] + [p.oval(25, 20, 7, 7, (252, 220, 100), 2)])
+    s.add("what", 70, 110, 35, 100, lambda p: p.text("?", 35, 54, 96, (120, 200, 250), stroke=4))
+    s.add("moon", 300, 300, 150, 150, lambda p: [p.oval(150, 150, 146, 146, (252, 240, 196), 5)] + [p.oval(x, y, r, r, (228, 208, 156), 0) for x, y, r in ((100, 100, 30), (200, 90, 20), (210, 200, 36), (120, 210, 22), (160, 150, 12))])
+
+
+def meadow(f, t0, t1, speed=0.0, sky="sky", tint=(1, 1, 1), ground=((126, 178, 86), (108, 160, 74)), fence=True, clouds=True):
+    f.add(sky, t0, t1, [(t0, 8, 0, 0, 105, 3.6)])
+    if clouds:
+        for k in range(3):
+            f.add("cloud", t0, t1, [(t0, 2.5 + k * 6, 7.4 - (k % 2) * 0.9, 0, 1.0 + 0.2 * k), (t1, 2.5 + k * 6 - (0.4 + speed * 0.08) * (t1 - t0) * 0.6, 7.4 - (k % 2) * 0.9, 0, 1.0 + 0.2 * k)], ease=0, col=tint)
+    f.scroll("hills", t0, t1, 2.3, speed * 0.25, 7.98, col=tint)
+    if fence:
+        f.scroll("fence", t0, t1, 2.2, speed * 0.8, 3.99, col=tint)
+    f.fill(t0, t1, -0.5, -0.5, 17, 3.0, tuple(int(a * b) for a, b in zip(ground[0], tint)))
+    f.fill(t0, t1, -0.5, -0.5, 17, 1.2, tuple(int(a * b) for a, b in zip(ground[1], tint)))
+    f.scroll("tuft", t0, t1, 1.5, speed * 1.1, 3.1, col=tint)
+    f.scroll("tuft", t0, t1, 0.3, speed * 1.5, 4.3, 1.4, col=tint, start=1.0)
+
+
+def fall(f, sprite, t0, t1, n, seed, speed=1.6, sway=0.5, size=1.0, spin=40):
+    """Leaves, snow or petals drifting down for the whole scene."""
+    rng = np.random.default_rng(seed)
+    d = t1 - t0
+    for k in range(n):
+        x, y0, z = 16 * rng.random(), 9.5 + (speed * d) * rng.random(), size * (0.6 + 0.6 * rng.random())
+        f.add(sprite, t0, t1, [(t0, x, y0, 0, z), (t1, x - sway * d * 0.2, y0 - speed * d, spin * d * 0.2, z)], ease=0, xa=sway * 0.3, xf=0.3 + 0.4 * rng.random(), ra=25, rf=0.5)
+
+
+def twinkle(f, t0, t1, n, seed, low=3.2):
+    rng = np.random.default_rng(seed)
+    for k in range(n):
+        f.add("spark", t0, t1, [(t0, 16 * rng.random(), low + (9 - low) * rng.random(), 0, 0.25 + 0.5 * rng.random())], ra=20, rf=0.3 + 0.5 * rng.random(), rp=rng.random())
+
+
+def burst(f, sprite, t, x, y, n=8, reach=3.0, life=1.1, size=0.9):
+    for k in range(n):
+        a = math.pi * (0.12 + 0.76 * k / (n - 1))
+        f.add(sprite, t, t + life, [(t, x, y, 0, size * 0.4), (t + life * 0.45, x + reach * math.cos(a), y + reach * math.sin(a), 90, size), (t + life, x + reach * 1.25 * math.cos(a), y + reach * 0.3 * math.sin(a), 200, size * 0.8, None, 0)], ease=0)
+
+
+def cards(s, title, lines):
+    lettering(s, "title", title + (("A Majestic Moving Picture", 30),))
+    for k, t in enumerate(lines):
+        lettering(s, f"c{k + 1}", t)
+    lettering(s, "end", (("THE END", 100),))
+
+
+# ------------------------------------------------------------------ Film C: Waffles Jumps Everything
+def film_c():
+    s = Sheet()
+    common(s, ((110, 180, 230), (180, 220, 236), (248, 238, 200)), (90, 150, 214))
+    horse(s, (236, 200, 120), (176, 136, 70), (250, 232, 180), (250, 246, 236))
+    scenery(s)
+    for name, words, col in (("ten", "10", (60, 150, 80)), ("nine", "9.5", (60, 110, 200))):
+        s.add(name, 150, 120, 75, 116, lambda p, words=words, col=col: [p.shape([(6, 6), (144, 6), (144, 92), (6, 92)], (252, 250, 240), 4, False), p.line([(75, 92), (75, 116)], INK, 7), p.text(words, 75, 48, 64, col)])
+    cards(s, (("WAFFLES", 104), ("jumps", 44), ("EVERYTHING", 92)),
+          ((("Waffles could jump", 60), ("anything.", 60)), (("A cow.", 86),), (("A barn.", 86),), (("The moon?", 86),), (("He forgot about", 60), ("the landing.", 60)), (("A perfect ten.", 70),)))
+    used = s.pack()
+    f = Film(s, 66.0)
+    f.card(0, 4.2, "title")
+    f.card(4.2, 6.8, "c1")
+    meadow(f, 6.8, 13.0, 7.0)                                                     # two show jumps
+    for t in (7.6, 10.2):
+        f.add("jump", t, t + 2.6, [(t, 17.5, 0.8), (t + 2.6, 17.5 - 7.7 * 2.6, 0.8)], ease=0)
+    f.pony(6.8, 13.0, hop(6.8, 13.0, 5.6, 0.7, (9.15, 11.75)), ((6.8, 13.0, "happy"),), "gallop", ((0, -22), (7, -22)), ease=0)
+    f.card(13.0, 15.2, "c2")
+    meadow(f, 15.2, 20.4, 7.0)                                                    # a cow
+    f.add("cow", 16.0, 20.4, [(16.0, 18.5, 1.9), (20.4, 18.5 - 7.0 * 4.4, 1.9)], ease=0, ra=2, rf=1)
+    f.pony(15.2, 20.4, hop(15.2, 20.4, 5.6, 0.7, (17.84,), 3.4), ((15.2, 20.4, "happy"),), "gallop", ((0, -22), (6, -22)), ease=0)
+    f.add("bang", 18.1, 19.2, [(18.1, 4.0, 4.2, 0, 0.3), (18.3, 3.2, 4.4, 0, 1.2), (19.2, -2.5, 4.4, 0, 1.0)], ease=0)
+    f.card(20.4, 22.6, "c3")
+    meadow(f, 22.6, 28.4, 7.0)                                                    # a barn
+    f.add("barn", 23.4, 28.4, [(23.4, 19.5, 0.9, 0, 1.05), (28.4, 19.5 - 7.3 * 5.0, 0.9, 0, 1.05)], ease=0)
+    f.pony(22.6, 28.4, hop(22.6, 28.4, 5.6, 0.7, (25.3,), 5.6), ((22.6, 24.7, "happy"), (24.7, 25.9, "shock"), (25.9, 28.4, "happy")), "gallop", ((0, -22), (6, -22)), ease=0)
+    f.card(28.4, 30.8, "c4")
+    f.add("night", 30.8, 39.0, [(30.8, 8, 0, 0, 105, 3.6)])                        # the moon
+    twinkle(f, 30.8, 39.0, 30, 11)
+    f.add("moon", 30.8, 39.0, [(30.8, 11.6, 6.3, 0, 0.8)], ra=2, rf=0.3)
+    f.scroll("hills", 30.8, 39.0, 2.3, 0, 7.98, col=(0.3, 0.42, 0.55))
+    f.fill(30.8, 39.0, -0.5, -0.5, 17, 3.0, (40, 78, 70))
+    f.pony(30.8, 33.4, [(30.8, -3.0, 0.7), (33.4, 4.6, 0.7)], ((30.8, 33.4, "happy"),), "gallop", ((0, -22), (3, -22)), ease=0)
+    f.pony(33.4, 37.0, [(33.4, 4.6, 0.7, 0, 1), (34.2, 7.0, 4.6, 24, 0.9), (35.3, 11.4, 7.4, 0, 0.75), (36.2, 15.0, 8.4, -10, 0.6), (37.0, 19.0, 10.5, -10, 0.5)], ((33.4, 37.0, "happy"),), "gallop", ((0, -22), (4, -22)), ease=0)
+    f.add("bang", 35.4, 36.6, [(35.4, 13.4, 7.6, 0, 0.3), (35.6, 13.4, 7.6, 0, 1.2), (36.6, 13.4, 7.6, 0, 1.0)])
+    f.card(39.0, 41.4, "c5")
+    meadow(f, 41.4, 52.0)                                                         # the pond
+    f.add("pond", 41.4, 52.0, [(41.4, 9.4, 0.9, 0, 1.25)])
+    f.add("cow", 41.4, 52.0, [(41.4, 2.6, 1.4)], ra=2, rf=0.7)
+    f.add("duck", 41.4, 52.0, [(41.4, 14.4, 1.2, 0, -1.2, 1.2)], ya=0.1, yf=1.3)
+    f.pony(42.6, 43.5, [(42.6, 9.2, 12.0, -160, 0.9), (43.5, 9.2, 0.3, -360, 0.9)], ((42.6, 43.5, "shock"),), "dangle", ((0, 20), (1, 20)), ease=0)
+    f.pony(43.5, 52.0, [(43.5, 9.2, -0.75, 0, 0.9), (43.8, 9.2, -0.45, 0, 0.9), (52.0, 9.2, -0.45, 0, 0.9)], ((43.5, 46.0, "shock"), (46.0, 52.0, "happy")), neck=((0, -10), (2.5, -10), (3.0, 10)), legs=False)
+    f.add("pond", 43.5, 52.0, [(43.5, 9.4, 0.42, 0, 1.25, 0.62)])                  # the water in front of him
+    burst(f, "drop", 43.5, 9.3, 1.0, 10, 4.2, 1.3, 1.3)
+    burst(f, "drop", 43.7, 9.3, 1.0, 7, 2.6, 1.0, 0.9)
+    f.add("ten", 46.4, 52.0, [(46.4, 13.6, 1.6, 0, 0.1), (46.7, 13.6, 2.3, 0, 1.2), (52.0, 13.6, 2.3, 0, 1.2)], ra=5, rf=1.2)
+    f.add("nine", 47.2, 52.0, [(47.2, 3.4, 2.4, 0, 0.1), (47.5, 3.4, 3.3, 0, 1.2), (52.0, 3.4, 3.3, 0, 1.2)], ra=4, rf=0.9)
+    f.card(52.0, 54.4, "c6")
+    meadow(f, 54.4, 66.0, 0, "dusk", (1.0, 0.72, 0.62))                           # home at sunset, the duck riding
+    f.add("sun", 54.4, 66.0, [(54.4, 11.5, 4.4, 0, 1.3), (64, 11.5, 3.3, 0, 1.3)])
+    g, _ = f.pony(54.4, 66.0, [(54.4, -3.0, 0.8), (60.0, 6.4, 0.8), (66.0, 6.4, 0.8)], ((54.4, 66.0, "happy"),), "walk", ((0, -6), (5, -6)), ease=0)
+    f.add("duck", 54.4, 66.0, [(54.4, -0.2, 2.75, 0, 0.9)], g, ya=0.1, yf=1.1)
+    for k in range(6):
+        t = 55.0 + k * 0.9
+        f.add("drop", t, t + 0.8, [(t, -0.6 + 0.4 * (k % 3), 1.6, 0, 0.6), (t + 0.8, -0.8 + 0.4 * (k % 3), 0.1, 0, 0.6, None, 0)], g, ease=0)
+    f.end(60.6, 8.3, 4.3)
+    return "film_c", f, used
+
+
+# ------------------------------------------------------------------ Film D: Nugget's Very Long Nap
+def film_d():
+    s = Sheet()
+    common(s, ((130, 196, 232), (196, 228, 236), (250, 240, 204)), (120, 170, 110))
+    horse(s, (120, 96, 88), (78, 60, 58), (176, 150, 136), (48, 40, 46))
+    scenery(s)
+    s.add("snowcap", 300, 90, 150, 80, lambda p: p.shape([(10, 80), (30, 36), (90, 14), (160, 8), (230, 18), (286, 44), (292, 80)], (255, 255, 255), 4))
+    s.add("nest", 120, 70, 60, 62, lambda p: [p.shape([(6, 30), (114, 30), (96, 66), (24, 66)], (150, 110, 70), 4)] + [p.oval(x, 26, 13, 16, (236, 240, 250), 3) for x in (42, 62, 82)])
+    cards(s, (("NUGGET'S", 104), ("very long", 44), ("NAP", 120)),
+          ((("Nugget lay down for", 56), ("a very quick nap.", 56)), (("Summer went by.", 68),), (("Then fall.", 80),), (("Then winter.", 80),), (("In spring, he woke up.", 58),), (("Just in time", 60), ("for a nap.", 60))))
+    used = s.pack()
+    f = Film(s, 64.0)
+
+    def nap(t0, t1, heads=None, neck=((0, -34), (60, -34)), tint=(1, 1, 1)):
+        return f.pony(t0, t1, [(t0, 6.0, 0.25, 0, 1.0)], heads or ((t0, t1, "sleep"),), neck=neck, legs=False, tint=tint)
+
+    f.card(0, 4.2, "title")
+    f.card(4.2, 6.8, "c1")
+    meadow(f, 6.8, 14.0)                                                          # yawn, lie down, snore
+    f.add("sun", 6.8, 14.0, [(6.8, 3.0, 6.0, 0, 0.9), (14.0, 13.0, 7.2, 0, 0.9)], ease=0)
+    f.pony(6.8, 9.6, [(6.8, 6.0, 0.9)], ((6.8, 8.2, "calm"), (8.2, 9.6, "happy")), neck=((0, 0), (1.4, 0), (1.8, 18), (2.8, 18)))
+    nap(9.6, 14.0)
+    f.zzz(10.0, 13.8, 8.4, 3.2)
+    f.card(14.0, 16.2, "c2")
+    meadow(f, 16.2, 23.0)                                                         # summer: a duck moves in
+    f.add("sun", 16.2, 23.0, [(16.2, 12.0, 7.0, 0, 1.2)])
+    g, n = nap(16.2, 23.0)
+    f.add("duck", 16.2, 19.0, [(16.2, 17.0, 0.9, 0, -1, 1), (19.0, 8.6, 0.9, 0, -1, 1)], ease=0, ya=0.12, yf=3)
+    f.add("duck", 19.0, 23.0, [(19.0, 8.6, 0.9, 0, -1, 1), (19.5, 6.4, 3.2, 0, -1, 1), (19.9, 6.0, 2.55, 0, -1, 1), (23.0, 6.0, 2.55, 0, -1, 1)], ease=0)
+    f.zzz(16.4, 22.8, 8.4, 3.2)
+    f.card(23.0, 25.2, "c3")
+    meadow(f, 25.2, 32.0, 0, "dusk", (1.0, 0.8, 0.6), ((176, 150, 80), (150, 124, 66)))   # fall: leaves pile up
+    nap(25.2, 32.0)
+    f.add("nest", 25.2, 32.0, [(25.2, 6.0, 2.5)])
+    f.add("duck", 25.2, 32.0, [(25.2, 6.0, 2.75, 0, -0.9, 0.9)], ya=0.05, yf=0.6)
+    fall(f, "leaf", 25.2, 32.0, 38, 4, 1.7, 1.2)
+    for k in range(9):
+        f.add("leaf", 26.0 + k * 0.6, 32.0, [(26.0 + k * 0.6, 4.2 + k * 0.45, 9.5, 0, 1.3), (27.2 + k * 0.6, 4.2 + k * 0.45, 0.5 + 0.12 * (k % 3), 200, 1.3), (32.0, 4.2 + k * 0.45, 0.5 + 0.12 * (k % 3), 200, 1.3)], ease=0)
+    f.zzz(25.4, 31.8, 8.4, 3.2)
+    f.card(32.0, 34.2, "c4")
+    meadow(f, 34.2, 41.0, 0, "sky", (0.86, 0.9, 1.0), ((236, 240, 248), (214, 222, 236)), clouds=False)    # winter: a snowdrift
+    nap(34.2, 41.0, tint=(0.86, 0.9, 1.0))
+    f.add("snowcap", 34.2, 41.0, [(34.2, 6.0, 2.2, 0, 1.15, 0.2), (39.0, 6.0, 2.2, 0, 1.15, 1.5), (41.0, 6.0, 2.2, 0, 1.15, 1.7)], ease=0)
+    f.add("duck", 34.2, 41.0, [(34.2, 6.0, 2.6, 0, -0.9, 0.9), (39.0, 6.0, 3.5, 0, -0.9, 0.9), (41.0, 6.0, 3.65, 0, -0.9, 0.9)], ease=0, xa=0.05, xf=9)
+    fall(f, "flake", 34.2, 41.0, 60, 6, 1.3, 0.6, 0.9, 0)
+    f.zzz(34.4, 40.8, 8.4, 3.4)
+    f.card(41.0, 43.2, "c5")
+    meadow(f, 43.2, 52.0)                                                         # spring: flowers, and he wakes
+    for k in range(9):
+        f.add("flower", 43.2, 52.0, [(43.2 + 0.2 * k, 0.9 + k * 1.8, 0.5 + 0.5 * (k % 2), 0, 0.1), (44.0 + 0.2 * k, 0.9 + k * 1.8, 0.5 + 0.5 * (k % 2), 0, 1.1), (52.0, 0.9 + k * 1.8, 0.5 + 0.5 * (k % 2), 0, 1.1)], ra=6, rf=0.6, rp=k * 0.13)
+    nap(43.2, 46.4)
+    f.zzz(43.4, 46.0, 8.4, 3.2)
+    f.add("duck", 43.2, 46.4, [(43.2, 6.0, 2.55, 0, -0.9, 0.9)], ya=0.3, yf=2.6)
+    f.add("duck", 46.4, 48.0, [(46.4, 6.0, 2.55, 0, -0.9, 0.9), (46.9, 3.0, 5.6, 80, -0.9, 0.9), (48.0, -2.0, 1.0, 200, -0.9, 0.9)], ease=0)
+    f.pony(46.4, 52.0, [(46.4, 6.0, 0.25), (46.8, 6.0, 0.9), (52.0, 6.0, 0.9)], ((46.4, 48.2, "shock"), (48.2, 50.2, "calm"), (50.2, 52.0, "happy")), neck=((0, -34), (0.4, 14), (1.8, 4), (3.8, 4), (4.2, 18)))
+    f.add("bang", 46.4, 47.6, [(46.4, 8.2, 5.4, 0, 0.2), (46.6, 8.2, 5.4, 0, 1.3), (47.6, 8.2, 5.4, 0, 1.0)])
+    f.card(52.0, 54.4, "c6")
+    meadow(f, 54.4, 64.0)
+    for k in range(9):
+        f.add("flower", 54.4, 64.0, [(54.4, 0.9 + k * 1.8, 0.5 + 0.5 * (k % 2), 0, 1.1)], ra=6, rf=0.6, rp=k * 0.13)
+    nap(54.4, 64.0)
+    f.add("duck", 54.4, 64.0, [(54.4, -2.0, 0.9), (57.4, 4.2, 0.9), (57.9, 6.0, 3.2), (58.3, 6.0, 2.55), (64.0, 6.0, 2.55)], ease=0, ya=0.08, yf=2)
+    f.zzz(54.8, 61.0, 8.4, 3.2)
+    f.end(59.4, 7.4, 2.6)
+    return "film_d", f, used
+
+
+# ------------------------------------------------------------------ Film E: Detective Pepper and the Missing Hay
+def film_e():
+    s = Sheet()
+    common(s, ((150, 170, 210), (206, 210, 226), (244, 232, 206)), (200, 160, 90))
+    horse(s, (70, 66, 80), (40, 38, 50), (150, 146, 160), (236, 236, 244))
+    scenery(s)
+    s.add("glass", 240, 240, 120, 120, glass)
+    s.add("hay", 300, 200, 150, 196, lambda p: [p.shape([(10, 196), (30, 90), (90, 30), (170, 16), (240, 50), (286, 120), (292, 196)], (236, 200, 96), 5)] + [p.line([(x, y), (x + 26, y - 30)], (190, 150, 60), 4) for x, y in ((60, 150), (120, 110), (180, 160), (210, 100), (100, 70), (160, 60))])
+    s.add("wisp", 120, 70, 60, 60, lambda p: [p.line([(60, 60), (60 + dx, 10 + abs(dx) * 0.3)], (236, 200, 96), 6) for dx in (-44, -22, 0, 22, 44)])
+    s.add("print", 50, 40, 25, 20, lambda p: [p.oval(25, 20, 20, 16, (90, 70, 56, 200), 0), p.oval(25, 26, 10, 9, (150, 128, 96), 0)])
+    s.add("no", 110, 110, 55, 55, lambda p: [p.line([(16, 16), (94, 94)], (214, 60, 56), 14), p.line([(94, 16), (16, 94)], (214, 60, 56), 14)])
+    s.add("hat", 190, 110, 95, 104, lambda p: [p.shape([(6, 96), (184, 96), (184, 106), (6, 106)], (150, 110, 70), 4, False), p.shape([(40, 96), (48, 28), (95, 8), (142, 28), (150, 96)], (176, 132, 84), 4), p.line([(46, 80), (144, 80)], (90, 60, 40), 9)])
+    cards(s, (("DETECTIVE", 80), ("PEPPER", 110), ("and the Missing Hay", 46)),
+          ((("Somebody ate", 62), ("ALL the hay.", 70)), (("Detective Pepper", 60), ("took the case.", 60)), (("Was it the cow?", 68),), (("Was it the duck?", 68),), (("The tracks went", 60), ("around in a circle.", 60)), (("Case closed.", 76),)))
+    used = s.pack()
+    f = Film(s, 70.0)
+
+    def yard(t0, t1, hay=False, barn_x=3.0, speed=0.0):
+        meadow(f, t0, t1, speed)
+        if barn_x is not None:
+            f.add("barn", t0, t1, [(t0, barn_x, 2.0, 0, 0.9)])
+        if hay:
+            f.add("hay", t0, t1, [(t0, 6.6, 1.2, 0, 0.9)])
+
+    def sleuth(t0, t1, keys, heads, gait="stand", neck=((0, 0),), glass_on=True, ease=1):
+        g, n = f.pony(t0, t1, keys, heads, gait, neck, ease=ease)
+        f.add("hat", t0, t1, [(t0, 0.52, 2.32, -8, 0.8)], n)
+        if glass_on:
+            f.add("glass", t0, t1, [(t0, 1.65, 1.2, 0, 0.75)], n, ra=6, rf=0.8)
+        return g, n
+
+    f.card(0, 4.2, "title")
+    yard(4.2, 10.0, True)                                                         # the hay, then no hay
+    f.add("night", 6.4, 7.6, [(6.4, 8, 0, 0, 105, 3.6, 0), (6.7, 8, 0, 0, 105, 3.6, 1), (7.3, 8, 0, 0, 105, 3.6, 1), (7.6, 8, 0, 0, 105, 3.6, 0)], ease=0)
+    f.fill(6.4, 7.6, -0.5, -0.5, 17, 10, (14, 16, 44), 0.0)
+    yard(7.0, 10.0, False)
+    f.add("wisp", 7.0, 10.0, [(7.0, 6.6, 1.25)], ra=5, rf=0.8)
+    f.pony(7.6, 10.0, [(7.6, 17.5, 0.9, 0, -1, 1), (8.8, 11.0, 0.9, 0, -1, 1), (10.0, 11.0, 0.9, 0, -1, 1)], ((7.6, 8.8, "calm"), (8.8, 10.0, "shock")), "walk", ((0, -6), (2, -6)), ease=0)
+    f.add("bang", 8.8, 10.0, [(8.8, 9.0, 5.6, 0, 0.2), (9.0, 9.0, 5.6, 0, 1.3), (10.0, 9.0, 5.6, 0, 1.0)])
+    f.card(10.0, 12.4, "c1")
+    f.card(12.4, 14.8, "c2")
+    yard(14.8, 22.0, False, None, 2.2)                                            # following the tracks
+    f.scroll("print", 14.8, 22.0, 0.55, 2.2 * 1.3, 1.3)
+    sleuth(14.8, 22.0, [(14.8, 5.2, 0.9)], ((14.8, 22.0, "calm"),), "tiptoe", ((0, -40), (3.4, -40), (3.8, -20), (5.0, -40), (7.2, -40)), ease=0)
+    f.card(22.0, 24.2, "c3")
+    yard(24.2, 31.0, False, 13.0)                                                 # the cow
+    f.add("cow", 24.2, 31.0, [(24.2, 10.6, 1.0)], ra=6, rf=1.6)
+    sleuth(24.2, 31.0, [(24.2, 2.0, 0.9), (26.4, 5.4, 0.9), (31.0, 5.4, 0.9)], ((24.2, 31.0, "calm"),), "walk", ((0, -10), (2.2, -10), (2.6, 8), (6.8, 8)), ease=0)
+    f.add("what", 26.6, 28.4, [(26.6, 10.9, 4.0, 0, 0.2), (26.9, 10.9, 4.0, 0, 1.2), (28.4, 10.9, 4.0, 0, 1.1)], ra=8, rf=1)
+    f.add("no", 28.4, 31.0, [(28.4, 10.9, 4.6, 0, 0.2), (28.7, 10.9, 4.6, 0, 1.3), (31.0, 10.9, 4.6, 0, 1.2)])
+    f.card(31.0, 33.2, "c4")
+    yard(33.2, 40.0, False, None)                                                 # the duck
+    f.add("pond", 33.2, 40.0, [(33.2, 11.2, 1.0, 0, 1.0)])
+    f.add("duck", 33.2, 40.0, [(33.2, 11.2, 1.05, 0, -1.2, 1.2)], ya=0.25, yf=2.4, ra=8, rf=2.4)
+    sleuth(33.2, 40.0, [(33.2, 2.0, 0.9), (35.4, 5.4, 0.9), (40.0, 5.4, 0.9)], ((33.2, 40.0, "calm"),), "walk", ((0, -10), (2.2, -10), (2.6, -24), (6.8, -24)), ease=0)
+    f.add("what", 35.6, 37.4, [(35.6, 11.0, 3.6, 0, 0.2), (35.9, 11.0, 3.6, 0, 1.2), (37.4, 11.0, 3.6, 0, 1.1)], ra=8, rf=1)
+    f.add("no", 37.4, 40.0, [(37.4, 11.0, 4.0, 0, 0.2), (37.7, 11.0, 4.0, 0, 1.3), (40.0, 11.0, 4.0, 0, 1.2)])
+    f.card(40.0, 42.4, "c5")
+    yard(42.4, 52.0, False, None)                                                 # around and around, to his own feet
+    for k in range(14):
+        a = 2 * math.pi * k / 14
+        f.add("print", 42.4, 52.0, [(42.4, 8.0 + 4.6 * math.cos(a), 0.8 + 0.42 * math.sin(a))])
+    sleuth(42.4, 46.6, [(42.4, 3.4, 0.9), (44.4, 12.2, 0.9), (44.6, 12.2, 0.9, 0, -1, 1), (46.6, 3.6, 0.9, 0, -1, 1)], ((42.4, 46.6, "calm"),), "walk", ((0, -40), (5, -40)), ease=0)
+    sleuth(46.6, 52.0, [(46.6, 3.6, 0.9), (48.6, 8.0, 0.9), (52.0, 8.0, 0.9)], ((46.6, 49.4, "calm"), (49.4, 52.0, "shock")), "walk", ((0, -40), (2.4, -40), (2.8, -62, 1.2), (3.6, -62, 1.2), (4.0, 6)), ease=0)
+    f.add("bang", 49.4, 52.0, [(49.4, 10.2, 5.6, 0, 0.2), (49.6, 10.2, 5.6, 0, 1.3), (52.0, 10.2, 5.6, 0, 1.0)])
+    f.card(52.0, 54.4, "c6")
+    yard(54.4, 70.0, False, 3.0)                                                  # the culprit, with hay in his forelock
+    f.add("cow", 54.4, 70.0, [(54.4, 12.6, 1.0, 0, -1, 1)], ra=2, rf=0.7)
+    f.add("duck", 54.4, 70.0, [(54.4, 10.2, 0.9, 0, -1.1, 1.1)], ya=0.1, yf=1.4)
+    g, n = sleuth(54.4, 70.0, [(54.4, 6.4, 0.9)], ((54.4, 57.0, "calm"), (57.0, 59.0, "happy"), (59.0, 70.0, "lick")), neck=((0, 0), (2.4, 0), (2.8, 12), (9, 12)), glass_on=False)
+    f.add("wisp", 54.4, 70.0, [(54.4, 2.1, 1.1, 60, 0.7)], n, ra=6, rf=1.2)
+    f.add("what", 55.0, 57.0, [(55.0, 11.4, 3.8, 0, 0.2), (55.3, 11.4, 3.8, 0, 1.2), (57.0, 11.4, 3.8, 0, 1.1)], ra=8, rf=1)
+    for k in range(5):
+        t = 59.4 + k * 0.5
+        f.add("star", t, t + 1.4, [(t, 8.6, 4.6, 0, 0.1), (t + 0.4, 9.2 + 0.5 * k, 5.6 + 0.3 * (k % 2), 40, 0.35), (t + 1.4, 10.0 + 0.6 * k, 7.6, 120, 0.3, None, 0)], ease=0)
+    f.end(64.6, 8.2, 4.6)
+    return "film_e", f, used
+
+
+# ------------------------------------------------------------------ Film F: Mabel Learns to Dance
+def film_f():
+    s = Sheet()
+    common(s, ((232, 170, 190), (246, 214, 206), (252, 240, 210)), (214, 110, 150))
+    horse(s, (250, 246, 240), (190, 180, 186), (255, 255, 255), (240, 150, 180))
+    scenery(s)
+    s.add("note", 70, 110, 22, 92, lambda p: [p.oval(22, 90, 18, 14, INK, 0), p.line([(38, 90), (38, 14)], INK, 6), p.shape([(38, 14), (64, 28), (62, 52), (38, 36)], INK, 0, False)])
+    s.add("tutu", 380, 120, 190, 40, lambda p: [p.shape([(20, 30), (190, 10), (360, 30), (372, 96), (300, 112), (190, 100), (80, 112), (8, 96)], (250, 170, 200), 4)] + [p.line([(x, 30), (x + (x - 190) * 0.16, 100)], (232, 120, 164), 3) for x in range(50, 340, 36)])
+    s.add("stage", 800, 90, 400, 86, lambda p: [p.shape([(0, 10), (800, 10), (800, 90), (0, 90)], (150, 96, 60), 4, False)] + [p.line([(x, 12), (x - 20, 88)], (112, 70, 44), 3) for x in range(40, 800, 80)])
+    s.add("curtain", 260, 520, 0, 0, lambda p: [p.shape([(0, 0), (260, 0), (230, 120), (250, 300), (200, 420), (220, 520), (0, 520)], (170, 40, 56), 5, False)] + [p.line([(x, 6), (x - 16, 500)], (126, 26, 42), 4) for x in (50, 110, 170)])
+    cards(s, (("MABEL", 120), ("learns to", 44), ("DANCE", 120)),
+          ((("Mabel wanted to dance", 56), ("like the duck.", 56)), (("First, the tiptoe.", 66),), (("Then, the twirl.", 66),), (("Then, the big leap.", 62),), (("Opening night.", 70),), (("Everybody dance!", 68),)))
+    used = s.pack()
+    f = Film(s, 68.0)
+
+    def notes(t0, t1, x, y, every=0.6):
+        for k in range(int((t1 - t0 - 1.6) / every)):
+            t = t0 + k * every
+            f.add("note", t, t + 1.6, [(t, x + (k % 3) * 0.5, y, -10, 0.3), (t + 0.5, x + (k % 3) * 0.7, y + 0.9, 12, 0.7), (t + 1.6, x + (k % 3) * 0.9 + 0.6, y + 2.6, -12, 0.6, None, 0)], ease=0)
+
+    def dancer(t0, t1, keys, heads, gait="stand", neck=((0, 0),), ease=1, **k):
+        g, n = f.pony(t0, t1, keys, heads, gait, neck, ease=ease, **k)
+        f.add("tutu", t0, t1, [(t0, -0.05, 1.75, 0, 0.92)], g, ra=4, rf=2)
+        return g, n
+
+    def theater(t0, t1):
+        f.fill(t0, t1, -0.5, -0.5, 17, 10, (58, 30, 54))
+        twinkle(f, t0, t1, 16, 21, 4.5)
+        f.add("stage", t0, t1, [(t0, 8, 1.1, 0, 2.1, 1.4)])
+        f.add("curtain", t0, t1, [(t0, -0.2, 9.2, 0, 1.0, 1.75)])
+        f.add("curtain", t0, t1, [(t0, 16.2, 9.2, 0, -1.0, 1.75)])
+
+    f.card(0, 4.2, "title")
+    meadow(f, 4.2, 11.0)                                                          # the duck dances
+    f.add("duck", 4.2, 11.0, [(4.2, 10.4, 0.9, 0, -1.3, 1.3), (6.0, 11.6, 0.9, 0, -1.3, 1.3), (6.1, 11.6, 0.9, 0, 1.3, 1.3), (8.0, 9.6, 0.9, 0, 1.3, 1.3), (8.1, 9.6, 0.9, 0, -1.3, 1.3), (11.0, 11.0, 0.9, 0, -1.3, 1.3)], ease=0, ya=0.7, yf=2.2, ra=10, rf=2.2)
+    notes(4.4, 11.0, 11.2, 3.0)
+    f.pony(4.2, 11.0, [(4.2, 4.2, 0.9)], ((4.2, 7.6, "calm"), (7.6, 11.0, "happy")), neck=((0, 0), (1.0, 8), (2.0, -4), (3.0, 8), (4.0, -4), (5.0, 8), (6.8, 0)))
+    f.card(11.0, 13.4, "c1")
+    f.card(13.4, 15.6, "c2")
+    meadow(f, 15.6, 22.0)                                                         # the tiptoe
+    dancer(15.6, 18.6, [(15.6, 2.6, 0.9), (18.6, 11.0, 0.9)], ((15.6, 18.6, "calm"),), "tiptoe", ((0, 14), (3, 14)), ease=0)
+    dancer(18.6, 22.0, [(18.6, 11.0, 0.9, 0, -1, 1), (21.4, 3.4, 0.9, 0, -1, 1), (22.0, 3.4, 0.9, 0, -1, 1)], ((18.6, 22.0, "happy"),), "tiptoe", ((0, 14), (3.4, 14)), ease=0)
+    f.add("duck", 15.6, 22.0, [(15.6, 14.0, 0.9, 0, -1.1, 1.1)], ya=0.2, yf=2.2)
+    f.card(22.0, 24.2, "c3")
+    meadow(f, 24.2, 31.0)                                                         # the twirl
+    dancer(24.2, 28.6, [(24.2, 7.0, 0.9, 0, 1.0), (24.8, 7.0, 0.9, 0, 1.0), (25.3, 7.0, 0.9, 0, -1.0, 1.0), (25.8, 7.0, 0.9, 0, 1.0), (26.3, 7.0, 0.9, 0, -1.0, 1.0), (26.8, 7.0, 0.9, 0, 1.0), (27.3, 7.0, 0.9, 0, -1.0, 1.0), (27.8, 7.0, 0.9, 0, 1.0), (28.6, 7.0, 0.9, 0, 1.0)],
+           ((24.2, 28.6, "happy"),), "tiptoe", ((0, 10), (4.4, 10)), ease=0)
+    dancer(28.6, 31.0, [(28.6, 7.0, 0.9, 0, 1.0), (29.0, 7.3, 0.9, 8, 1.0), (29.4, 6.7, 0.9, -8, 1.0), (29.8, 7.2, 0.9, 6, 1.0), (31.0, 7.0, 0.9, 0, 1.0)], ((28.6, 31.0, "shock"),), neck=((0, 10), (0.6, -14), (1.2, 12), (1.8, -8), (2.4, 0)), ease=0)
+    for k in range(4):
+        f.add("star", 28.6, 31.0, [(28.6, 8.8 + 1.1 * math.cos(k * 1.57), 5.2 + 0.4 * math.sin(k * 1.57), 0, 0.3), (29.8, 8.8 + 1.1 * math.cos(k * 1.57 + 3.14), 5.2 + 0.4 * math.sin(k * 1.57 + 3.14), 180, 0.3), (31.0, 8.8 + 1.1 * math.cos(k * 1.57), 5.2 + 0.4 * math.sin(k * 1.57), 360, 0.3)], ease=0)
+    f.add("duck", 24.2, 31.0, [(24.2, 13.6, 0.9, 0, -1.1, 1.1)], ya=0.2, yf=2.2)
+    f.card(31.0, 33.2, "c4")
+    meadow(f, 33.2, 41.0)                                                         # the big leap, onto the cow
+    f.add("cow", 33.2, 37.9, [(33.2, 12.0, 1.0, 0, -1, 1)], ra=2, rf=0.7)
+    dancer(33.2, 36.2, [(33.2, -3.0, 0.7), (36.2, 4.4, 0.7)], ((33.2, 36.2, "happy"),), "gallop", ((0, -14), (3, -14)), ease=0)
+    dancer(36.2, 37.9, [(36.2, 4.4, 0.7, 0, 1), (36.9, 8.0, 5.4, 20, 1), (37.5, 10.6, 5.0, -10, 1), (37.9, 11.8, 2.2, -20, 1)], ((36.2, 37.9, "happy"),), "dangle", ((0, 12), (2, 12)), ease=0)
+    g = f.add(None, 37.9, 41.0, [(37.9, 12.0, 1.0), (38.1, 12.0, 0.7), (38.4, 12.0, 1.1), (41.0, 12.0, 1.0)], ease=0)
+    f.add("cow", 37.9, 41.0, [(37.9, 0, 0, 0, -1, 0.8), (38.2, 0, 0, 0, -1.08, 0.72), (38.6, 0, 0, 0, -1, 1), (41.0, 0, 0, 0, -1, 1)], g, ease=0)
+    dancer(37.9, 41.0, [(37.9, -0.2, 1.3, 0, 0.9), (38.2, -0.2, 1.05, 0, 0.9), (38.6, -0.2, 1.5, 0, 0.9), (41.0, -0.2, 1.5, 0, 0.9)], ((37.9, 39.2, "shock"), (39.2, 41.0, "happy")), "dangle", ((0, 0), (1.2, 0), (1.6, 14)), parent=g, ease=0)
+    f.add("bang", 37.9, 39.2, [(37.9, 9.6, 4.8, 0, 0.2), (38.1, 9.6, 4.8, 0, 1.3), (39.2, 9.6, 4.8, 0, 1.0)])
+    burst(f, "star", 37.9, 12.0, 1.4, 6, 3.0, 1.0, 0.35)
+    f.card(41.0, 43.2, "c5")
+    theater(43.2, 54.0)                                                           # opening night
+    notes(43.4, 54.0, 2.0, 4.6, 0.7)
+    dancer(43.2, 46.2, [(43.2, -3.0, 1.9), (46.2, 5.0, 1.9)], ((43.2, 46.2, "calm"),), "tiptoe", ((0, 14), (3, 14)), ease=0)
+    dancer(46.2, 50.2, [(46.2, 5.0, 1.9, 0, 1.0), (46.8, 5.6, 1.9, 0, -1.0, 1.0), (47.4, 6.2, 1.9, 0, 1.0), (48.0, 6.8, 1.9, 0, -1.0, 1.0), (48.6, 7.4, 1.9, 0, 1.0), (50.2, 7.4, 1.9, 0, 1.0)], ((46.2, 50.2, "happy"),), "tiptoe", ((0, 10), (4, 10)), ease=0)
+    dancer(50.2, 54.0, hop(50.2, 54.0, 7.4, 1.9, (51.4, 52.8), 2.6), ((50.2, 54.0, "happy"),), "dangle", ((0, 14), (3.8, 14)), ease=0)
+    for k in range(12):
+        t = 51.0 + k * 0.22
+        f.add("flower", t, t + 1.5, [(t, 1.0 + k * 1.25, -0.6, 0, 0.9), (t + 0.7, 2.6 + k * 1.0, 4.6 - 0.2 * (k % 4), 140, 0.9), (t + 1.5, 4.0 + k * 0.7, 1.9, 300, 0.9)], ease=0)
+    f.card(54.0, 56.2, "c6")
+    theater(56.2, 68.0)                                                           # everybody dance
+    notes(56.4, 64.0, 1.6, 4.6, 0.5)
+    f.add("cow", 56.2, 68.0, [(56.2, 3.4, 1.9)], ya=0.5, yf=2.0, ra=6, rf=1.0)
+    f.add("duck", 56.2, 68.0, [(56.2, 13.4, 1.9, 0, -1.3, 1.3)], ya=0.8, yf=2.0, ra=10, rf=2.0)
+    dancer(56.2, 68.0, [(56.2, 8.2, 1.9)], ((56.2, 68.0, "happy"),), "tiptoe", ((0, 12), (1, -4), (2, 12), (3, -4), (4, 12), (5, -4), (6, 12), (11, 6)), bob=0.5)
+    for k in range(8):
+        t = 57.0 + k * 0.6
+        f.add("heart", t, t + 1.9, [(t, 6.0 + (k % 4) * 1.6, 5.0, -10, 0.2), (t + 0.4, 6.0 + (k % 4) * 1.6, 5.8, 12, 0.7), (t + 1.9, 6.2 + (k % 4) * 1.6, 8.6, -12, 0.6, None, 0)], ease=0)
+    f.end(62.6, 10.1, 5.5)
+    return "film_f", f, used
+
+
+def score(path, length, parts, cues):
+    """Music and noises for one of the later films. parts: (kind, from, to, beat, key); cues: (noise, time)."""
+    tp = Tape(length)
+    for kind, a, b, beat, key in parts:
+        if kind == "rag":
+            rag(tp, a, b, beat, key)
+        elif kind == "waltz":
+            waltz(tp, a, b, beat, key)
+        elif kind == "fanfare":
+            fanfare(tp, a, key)
+        elif kind == "tiptoe":
+            for k in range(int((b - a) / beat)):
+                tp.tone(a + k * beat, key - 12 + (0, 3, 7, 6)[k % 4] + 12 * ((k // 8) % 2), 0.12, 0.26, "bass")
+        elif kind == "gallop":
+            for k in range(int((b - a) / 0.1)):
+                tp.clop(a + k * 0.1, 0.1 if k % 4 < 3 else 0.0, 0.9 + 0.1 * (k % 3))
+        elif kind == "snore":
+            for k in range(int((b - a) / 1.0)):
+                tp.noise(a + k * 1.0, 0.7, 0.05, 0.03, 3)
+    for kind, t in cues:
+        if kind == "boing":
+            tp.boing(t)
+        elif kind == "up":
+            tp.slide(t, 400, 1500, 0.4, 0.14)
+        elif kind == "down":
+            tp.slide(t, 1800, 300, 0.9, 0.13, 0.03)
+        elif kind == "far":
+            tp.slide(t, 300, 2400, 2.2, 0.12, 0.03)
+        elif kind == "splash":
+            tp.noise(t, 1.0, 0.7, 0.08, 5), tp.noise(t, 0.5, 0.4, 0.6, 9)
+        elif kind == "thud":
+            tp.noise(t, 0.3, 0.6, 0.1, 12), tp.tone(t, 36, 0.5, 0.5)
+        elif kind == "ding":
+            for k in range(3):
+                tp.tone(t + k * 0.14, 84 + (0, 4, 7)[k], 0.1, 0.14, "flute")
+        else:
+            getattr(tp, kind)(t)
+    tp.save(path, length)
+
+
+def sound_c(path):
+    score(path, 66, (("fanfare", 0.2, 0, 0, 60), ("rag", 1.3, 4.1, 0.27, 60), ("rag", 4.3, 6.7, 0.25, 62), ("rag", 6.8, 13.0, 0.2, 62), ("gallop", 6.8, 13.0, 0, 0), ("rag", 13.1, 15.1, 0.27, 60),
+                      ("rag", 15.2, 20.4, 0.2, 64), ("gallop", 15.2, 20.4, 0, 0), ("rag", 20.5, 22.5, 0.27, 60), ("rag", 22.6, 28.4, 0.19, 65), ("gallop", 22.6, 28.4, 0, 0), ("waltz", 28.5, 30.7, 0.34, 57),
+                      ("waltz", 30.8, 38.9, 0.36, 57), ("gallop", 30.8, 33.4, 0, 0), ("rag", 39.1, 41.3, 0.27, 58), ("rag", 44.6, 51.9, 0.24, 60), ("rag", 52.1, 54.3, 0.25, 60), ("waltz", 54.5, 61.0, 0.4, 60),
+                      ("fanfare", 63.2, 0, 0, 60)),
+          (("up", 8.75), ("up", 11.35), ("up", 17.4), ("moo", 18.1), ("up", 24.8), ("neigh", 25.4), ("far", 33.4), ("ding", 35.4), ("down", 42.5), ("splash", 43.5), ("quack", 44.4), ("ding", 46.5), ("moo", 47.3), ("quack", 56.0), ("neigh", 59.0)))
+
+
+def sound_d(path):
+    score(path, 64, (("fanfare", 0.2, 0, 0, 58), ("waltz", 1.3, 4.1, 0.36, 60), ("waltz", 4.3, 13.9, 0.4, 60), ("snore", 10.0, 13.8, 0, 0), ("waltz", 14.1, 22.9, 0.38, 62), ("snore", 16.4, 22.8, 0, 0),
+                      ("waltz", 23.1, 31.9, 0.42, 57), ("snore", 25.4, 31.8, 0, 0), ("waltz", 32.1, 40.9, 0.46, 55), ("snore", 34.4, 40.8, 0, 0), ("rag", 41.1, 43.1, 0.27, 60), ("waltz", 43.2, 46.3, 0.38, 60),
+                      ("snore", 43.4, 46.2, 0, 0), ("rag", 46.5, 51.9, 0.24, 62), ("waltz", 52.1, 61.0, 0.42, 60), ("snore", 55.0, 61.0, 0, 0), ("fanfare", 61.4, 0, 0, 58)),
+          (("neigh", 8.3), ("quack", 17.0), ("boing", 19.5), ("quack", 20.2), ("quack", 36.0), ("up", 46.4), ("quack", 46.5), ("neigh", 46.9), ("boing", 57.9), ("quack", 58.5)))
+
+
+def sound_e(path):
+    score(path, 70, (("fanfare", 0.2, 0, 0, 57), ("tiptoe", 1.3, 4.1, 0.23, 57), ("waltz", 4.3, 6.3, 0.34, 57), ("tiptoe", 10.1, 14.7, 0.23, 57), ("tiptoe", 14.8, 22.0, 0.23, 60), ("tiptoe", 22.1, 26.5, 0.25, 57),
+                      ("tiptoe", 31.1, 35.5, 0.25, 59), ("tiptoe", 40.1, 49.3, 0.21, 57), ("rag", 52.1, 54.3, 0.27, 60), ("tiptoe", 54.5, 57.0, 0.25, 57), ("rag", 59.2, 66.0, 0.22, 62), ("fanfare", 67.0, 0, 0, 60)),
+          (("down", 6.4), ("up", 8.8), ("neigh", 9.0), ("up", 18.3), ("moo", 26.7), ("thud", 28.4), ("moo", 29.2), ("quack", 35.7), ("thud", 37.4), ("quack", 38.2), ("boing", 49.4), ("neigh", 49.8), ("ding", 57.0), ("moo", 57.6), ("quack", 58.4)))
+
+
+def sound_f(path):
+    score(path, 68, (("fanfare", 0.2, 0, 0, 62), ("rag", 1.3, 4.1, 0.27, 62), ("rag", 4.3, 10.9, 0.23, 62), ("waltz", 11.1, 15.5, 0.34, 60), ("tiptoe", 15.6, 22.0, 0.22, 60), ("waltz", 22.1, 28.5, 0.3, 62),
+                      ("rag", 31.1, 33.1, 0.27, 60), ("rag", 33.2, 37.8, 0.2, 64), ("gallop", 33.2, 36.2, 0, 0), ("rag", 41.1, 43.1, 0.27, 60), ("waltz", 43.2, 50.1, 0.32, 62), ("rag", 50.2, 53.9, 0.21, 64),
+                      ("rag", 54.1, 56.1, 0.25, 62), ("rag", 56.2, 64.6, 0.2, 65), ("fanfare", 65.2, 0, 0, 62)),
+          (("quack", 5.0), ("quack", 8.2), ("neigh", 21.0), ("up", 25.0), ("up", 26.0), ("up", 27.0), ("down", 28.6), ("boing", 29.4), ("far", 36.2), ("thud", 37.9), ("moo", 38.1), ("boing", 38.3), ("ding", 39.3),
+           ("up", 51.0), ("up", 52.4), ("ding", 53.4), ("moo", 57.4), ("quack", 58.2), ("neigh", 60.0)))
+
+
 def _frames(job):
     film, png, out, idx, fps, w = job
     sheet = Image.open(png).convert("RGBA")
@@ -923,22 +1366,26 @@ def _frames(job):
 
 
 def posters(shots):
-    """The two film posters by the hall doors, side by side: Art/Textures/Town/town_filmposter_diff.jpg."""
+    """The two posters by the hall doors, side by side: Art/Textures/Town/town_filmposter_diff.jpg. The halls show a
+    different pair of the six films from time to time (B1982), so each poster is a playbill of three of them."""
     W, H = 512, 725
     sheet = Image.new("RGB", (W * 2, H))
-    look = (((250, 226, 170), (196, 62, 44), ("BISCUIT", "AND THE RUNAWAY CARROT"), "HE LOVED BREAKFAST. BREAKFAST RAN.", 5.6),
-            ((24, 26, 66), (250, 214, 110), ("PICKLE", "GOES TO THE MOON"), "ONE SMALL LICK FOR A PONY.", 7.8))
-    for k, ((film, im, t), (paper, ink, names, line, cx)) in enumerate(zip(shots, look)):
+    names = ("BISCUIT AND THE RUNAWAY CARROT", "PICKLE GOES TO THE MOON", "WAFFLES JUMPS EVERYTHING", "NUGGET'S VERY LONG NAP", "DETECTIVE PEPPER", "MABEL LEARNS TO DANCE")
+    for k, (paper, ink, head) in enumerate((((250, 226, 170), (196, 62, 44), "NOW PLAYING"), ((24, 26, 66), (250, 214, 110), "SILLY HORSE PICTURES"))):
         p = Pen(W, H)
         p.d.rectangle((0, 0, W * SS, H * SS), fill=paper)
-        big = draw(film, im, t, 1920)                                             # a frame of the film, cut to a tall picture
-        w = int(W * 1.0 * 1080 / 460)
-        x0 = int(min(max(cx * 120 - w * 0.5, 0), 1920 - w))
-        p.im.paste(big.crop((x0, 0, x0 + w, 1080)).resize((W * SS, 460 * SS), Image.LANCZOS), (0, 130 * SS))
-        p.d.rectangle((0, 124 * SS, W * SS, 132 * SS), fill=ink), p.d.rectangle((0, 588 * SS, W * SS, 596 * SS), fill=ink)
-        p.text(names[0], W / 2, 68, 104, ink, wide=W - 50)
-        p.text(names[1], W / 2, 634, 44, ink, wide=W - 44)
-        p.text(line, W / 2, 686, 22, ink, wide=W - 60)
+        p.text(head, W / 2, 44, 60, ink, wide=W - 50)
+        p.d.rectangle((0, 84 * SS, W * SS, 90 * SS), fill=ink)
+        for q in range(3):
+            film, im, t = shots[k * 3 + q]
+            y0 = 102 + q * 200
+            big = draw(film, im, t, 960)                                          # a frame of the film
+            fw, fh = W - 72, int((W - 72) * 9 / 16 * 0.62)
+            cut = big.crop((0, int(540 * 0.19), 960, int(540 * 0.81))).resize((fw * SS, fh * SS), Image.LANCZOS)
+            p.d.rectangle(((36 - 4) * SS, (y0 - 4) * SS, (36 + fw + 4) * SS, (y0 + fh + 4) * SS), fill=ink)
+            p.im.paste(cut, (36 * SS, y0 * SS))
+            p.text(names[k * 3 + q], W / 2, y0 + fh + 24, 26, ink, wide=W - 50)
+        p.text("TWO AT A TIME, A NEW PAIR EVERY FEW MINUTES", W / 2, 712, 14, ink, wide=W - 50)
         sheet.paste(p.done().convert("RGB"), (k * W, 0))
     sheet.save(os.path.join(OUT, "..", "..", "Art", "Textures", "Town", "town_filmposter_diff.jpg"), quality=92)
 
@@ -947,7 +1394,10 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     shots = []
     prev = sys.argv[sys.argv.index("--preview") + 1] if "--preview" in sys.argv else None
-    for make, sound in ((film_a, sound_a), (film_b, sound_b)):
+    only = [q for q in sys.argv[1:] if q.startswith("film_")]                     # film names to make; none = all six
+    for make, sound in ((film_a, sound_a), (film_b, sound_b), (film_c, sound_c), (film_d, sound_d), (film_e, sound_e), (film_f, sound_f)):
+        if only and make.__name__ not in only:
+            continue
         name, f, used = make()
         film = f.finish()
         png = os.path.join(OUT, name + ".png")
@@ -955,7 +1405,7 @@ def main():
         json.dump(film, open(os.path.join(OUT, name + ".json"), "w"), separators=(",", ":"))
         sound(os.path.join(OUT, name + "_music.ogg"))
         print(name, len(film["nodes"]), "pieces,", film["length"], "s, sheet used to", used)
-        shots.append((film, f.s.im, 24.4 if name == "film_a" else 37.4))
+        shots.append((film, f.s.im, {"film_a": 24.4, "film_b": 37.4, "film_c": 9.7, "film_d": 38.0, "film_e": 18.6, "film_f": 46.7}[name]))
         if prev:
             from multiprocessing import Pool
             fps, w, n = 15, 960, int(film["length"] * 15)
@@ -964,7 +1414,13 @@ def main():
                     p.map(_frames, [(film, png, tmp, list(range(q, n, 8)), fps, w) for q in range(8)])
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "f%05d.jpg"), "-i", os.path.join(OUT, name + "_music.ogg"),
                                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "21", "-c:a", "aac", "-shortest", os.path.join(prev, name + ".mp4")], check=True)
-    posters(shots)
+    if len(shots) == 6:
+        posters(shots)
+    if "--stills" in sys.argv:                                                  # a few moments of each film, to look at
+        out = sys.argv[sys.argv.index("--stills") + 1]
+        for (film, im, t), name in zip(shots, only or ["film_" + c for c in "abcdef"]):
+            for q in range(8):
+                draw(film, im, film["length"] * (q + 0.5) / 8, 640).save(os.path.join(out, f"{name}_{q}.jpg"), quality=88)
 
 
 if __name__ == "__main__":

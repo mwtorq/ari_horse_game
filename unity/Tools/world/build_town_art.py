@@ -2526,10 +2526,22 @@ def mine_works(t, L, st, rnd):
     for q in range(9):                                                                          # boards over the portal
         t.box("t_wood_old", (-2.4 + q * 0.6, py + 0.3, 5.75), (0.56, 1.2, 0.06))
     # Tailings: heaps of broken waste rock tipped beside the yard, with a few big blocks round their feet
-    for (hx, hy, hr, hh) in ((-8.5, -9.0, 3.6, 1.7), (-12.0, -15.5, 4.4, 2.1), (8.8, -11.5, 3.2, 1.4)):
-        rings = [(Vector((hx, hy, -1.2)), hr * 1.12), (Vector((hx, hy, -0.2)), hr), (Vector((hx, hy, hh * 0.45)), hr * 0.62),
-                 (Vector((hx, hy, hh)), hr * 0.18)]
-        t.lathe("cave_wall", rings, sides=14, jitter=0.18, tip=True)
+    for (hx, hy, hr, hh) in ((-8.5, -9.0, 3.4, 0.95), (-12.0, -15.5, 4.2, 1.15), (8.8, -11.5, 3.0, 0.8)):
+        # a tipped heap of waste rock: a low mound buried under broken stone, so its outline is rubble and never a
+        # smooth dome (B1984; it was a smooth cone, a pair of boulders, then bare domes in the build 3713 stills)
+        # the mound is the cap of a much bigger ball sunk in the ground, so its sides lie at a heap's slope
+        ax, ay, az = hr * 1.22, hr * 1.16, 2.2 * hh
+        _blob(t, "cave_floor", (hx, hy, -1.2 * hh), (ax, ay, az), int(hx * 13 + 500), sub=3, rough=0.03, freq=7.0)
+        for q in range(110):                                                       # the broken stone that covers it
+            a = q * 2.399963
+            u = ((q + 0.5) / 110.0) ** 0.5                                    # sunflower spread (a golden-ratio radius with a golden angle draws one spiral)
+            d = hr * 1.1 * u
+            x, y = d * math.cos(a), d * math.sin(a)
+            zz = 1.0 - (x / ax) ** 2 - (y / ay) ** 2
+            top = max(-1.2 * hh + az * math.sqrt(max(zz, 0.0)), 0.0)
+            rr = 0.16 + 0.26 * ((q * 7) % 9) / 8
+            _blob(t, "cave_wall" if q % 3 == 0 else "cave_floor", (hx + x, hy + y, top + 0.08 + rr * 0.3),     # clear of the mound's own bumps, which buried them
+                  (rr * 1.35, rr, rr * 0.8), int(hx * 13 + 530 + q), sub=1, rough=0.32, freq=2.5)
         for _ in range(9):
             a = rnd.uniform(0, 6.283)
             d = hr * rnd.uniform(0.85, 1.15)
@@ -3737,6 +3749,40 @@ def c_lighthouse():
         m.box("t_wood", (bx + d_ * math.cos(bt), by + d_ * math.sin(bt), F + 0.22), (0.06, 0.34, 0.44), rot=(0, 0, bt))
     seats_along(bx - 0.55 * math.cos(bt), by - 0.55 * math.sin(bt), bx + 0.55 * math.cos(bt), by + 0.55 * math.sin(bt),
                 F + 0.475, -math.sin(bt), math.cos(bt), 0.38, 0.455, back=False)
+    def on_wall(deg, r=3.0):                                                      # a spot on the round wall and the turn that faces the room
+        t_ = math.radians(deg)
+        return r * math.cos(t_), r * math.sin(t_), t_ + math.pi / 2
+    wx_, wy_, wr_ = on_wall(28)                                                   # a peg rail with the keeper's oilskins and a sou'wester
+    m.box("t_wood_old", (wx_, wy_, F + 1.85), (1.5, 0.04, 0.1), rot=(0, 0, wr_))
+    for j, d_ in enumerate((-0.5, 0.0, 0.5)):
+        px_, py_ = wx_ + d_ * math.cos(wr_), wy_ + d_ * math.sin(wr_)
+        ix_, iy_ = px_ - 0.07 * math.cos(wr_ - math.pi / 2), py_ - 0.07 * math.sin(wr_ - math.pi / 2)
+        m.cyl("t_iron", (ix_, iy_, F + 1.83), 0.012, 0.06, sides=6)
+        if j < 2:                                                                 # a long coat: shoulders, body flaring to the hem, two sleeves
+            m.box("t_paint_yellow", (ix_, iy_, F + 1.72), (0.46, 0.1, 0.12), rot=(0, 0, wr_))
+            m.box("t_paint_yellow", (ix_, iy_, F + 1.2), (0.4, 0.09, 0.95), rot=(0, 0, wr_))
+            m.box("t_paint_yellow", (ix_, iy_, F + 0.82), (0.5, 0.11, 0.3), rot=(0, 0, wr_))
+            for sd_ in (-0.27, 0.27):
+                m.box("t_paint_yellow", (ix_ + sd_ * math.cos(wr_), iy_ + sd_ * math.sin(wr_), F + 1.35), (0.1, 0.09, 0.7), rot=(0, 0, wr_))
+        else:
+            m.cyl("t_paint_yellow", (ix_, iy_, F + 1.66), 0.17, 0.03, sides=14)
+            m.cyl("t_paint_yellow", (ix_, iy_, F + 1.69), 0.1, 0.1, sides=14, r1=0.07)
+    wx_, wy_, wr_ = on_wall(140)                                                  # a shelf of lamp oil, wicks and a spare lantern
+    for z_ in (F + 1.45, F + 1.95):
+        m.box("t_wood_old", (wx_ - 0.13 * math.cos(wr_ - math.pi / 2), wy_ - 0.13 * math.sin(wr_ - math.pi / 2), z_), (1.3, 0.26, 0.035), rot=(0, 0, wr_))
+        for d_ in (-0.55, 0.55):
+            m.box("t_iron", (wx_ + d_ * math.cos(wr_) - 0.1 * math.cos(wr_ - math.pi / 2), wy_ + d_ * math.sin(wr_) - 0.1 * math.sin(wr_ - math.pi / 2), z_ - 0.09), (0.03, 0.2, 0.15), rot=(0, 0, wr_))
+    for j, (d_, mat_, r_, h_, z_) in enumerate(((-0.45, "t_galv", 0.09, 0.26, F + 1.47), (-0.2, "t_galv", 0.09, 0.26, F + 1.47), (0.1, "t_red", 0.07, 0.2, F + 1.47),
+                                                 (0.4, "t_rust", 0.06, 0.16, F + 1.47), (-0.4, "t_glass", 0.055, 0.2, F + 1.97), (-0.2, "t_glass", 0.055, 0.2, F + 1.97),
+                                                 (0.0, "t_canvas", 0.08, 0.1, F + 1.97), (0.35, "t_iron", 0.075, 0.24, F + 1.97))):
+        cx_ = wx_ + d_ * math.cos(wr_) - 0.13 * math.cos(wr_ - math.pi / 2)
+        cy_ = wy_ + d_ * math.sin(wr_) - 0.13 * math.sin(wr_ - math.pi / 2)
+        m.cyl(mat_, (cx_, cy_, z_), r_, h_, sides=10)
+        if mat_ == "t_galv":
+            m.cyl("t_galv", (cx_, cy_, z_ + h_), r_, 0.05, sides=10, r1=0.02)       # an oil can's cone and spout
+    wx_, wy_, wr_ = on_wall(222)                                                  # a coil of heaving line on the wall
+    for k in range(5):
+        m.cyl("t_rope", (wx_ + 0.6 * math.cos(wr_) - (0.04 + 0.012 * k) * math.cos(wr_ - math.pi / 2), wy_ + 0.6 * math.sin(wr_) - (0.04 + 0.012 * k) * math.sin(wr_ - math.pi / 2), F + 1.45), 0.2 - 0.008 * k, 0.03, sides=14, rot=Matrix.Rotation(wr_, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'X'))
     m.box("t_iron", (0, 2.95, F + 2.2), (0.04, 0.25, 0.04))                       # a lamp on a wall bracket
     m.cyl("lamp_bulb", (0, 2.8, F + 2.08), 0.07, 0.2, sides=10)
     m.cyl("t_iron", (0, 2.8, F + 2.28), 0.08, 0.05, sides=10, r1=0.03)
@@ -3744,6 +3790,13 @@ def c_lighthouse():
     for k in range(9):                                                            # iron treads winding round it, from the back
         a = math.radians(20 + 34 * k)
         m.box("t_iron", (0.95 * math.cos(a), 0.4 + 0.95 * math.sin(a), F + 0.25 + 0.32 * k), (1.7, 0.42, 0.05), rot=(0, 0, a))
+        ca, sa = math.cos(a), math.sin(a)                                         # each tread: a nosing bar along its front edge and a bracket up from the post
+        z_ = F + 0.25 + 0.32 * k
+        m.beam("t_iron", (0.12 * ca + 0.2 * sa, 0.4 + 0.12 * sa - 0.2 * ca, z_ + 0.02), (1.78 * ca + 0.2 * sa, 0.4 + 1.78 * sa - 0.2 * ca, z_ + 0.02), 0.035, 0.07)
+        m.beam("t_iron", (0.1 * ca, 0.4 + 0.1 * sa, z_ - 0.32), (0.9 * ca, 0.4 + 0.9 * sa, z_ - 0.03), 0.03, 0.05)
+        for j in range(5):                                                        # raised ribs across the plate, so it reads as cast iron
+            r_ = 0.35 + 0.3 * j
+            m.box("t_iron", (r_ * ca, 0.4 + r_ * sa, z_ + 0.028), (0.02, 0.4, 0.008), rot=(0, 0, a))
     m.box("c_dark", (0, 0.4, 4.53), (1.2, 1.2, 0.06))                             # the hatch up into the tower
     tread = [(math.radians(20 + 34 * k), F + 0.25 + 0.32 * k) for k in range(9)]
     for (a0_, z0_), (a1_, z1_) in zip(tread, tread[1:]):                         # outer stringer and hand rail joining the treads
@@ -3753,7 +3806,15 @@ def c_lighthouse():
         m.beam("t_iron", (p0[0], p0[1], z0_ + 0.9), (p1[0], p1[1], z1_ + 0.9), 0.04)
     for a_, z_ in tread:
         m.cyl("t_iron", (1.78 * math.cos(a_), 0.4 + 1.78 * math.sin(a_), z_), 0.02, 0.9, sides=6)
-    _ring_wall(m, "t_stone", (0, 0), 3.06, 0.08, F, F + 0.95, gap=(DOOR, 1.5))     # a stone dado round the room
+    for course in range(3):                                                       # a stone dado round the room, laid in three courses of blocks (B1984)
+        nb = 40
+        for k in range(nb):
+            a = math.tau * (k + 0.5 * (course % 2)) / nb
+            dd = math.atan2(math.sin(a - DOOR), math.cos(a - DOOR))
+            if abs(dd) * 3.06 < 0.75 + 0.3:
+                continue
+            m.box("t_stone", (3.06 * math.cos(a), 3.06 * math.sin(a), F + 0.16 + 0.317 * course),
+                  (0.08 + 0.02 * ((k * 7 + course * 3) % 3), math.tau * 3.1 / nb - 0.012, 0.305), rot=(0, 0, a))
     _ring_wall(m, "t_wood", (0, 0), 3.03, 0.05, F + 0.95, F + 1.03, gap=(DOOR, 1.5))
     m.box("t_wood", (-3.04, -0.4, F + 1.75), (0.04, 1.1, 0.8))                    # a sea chart in a frame
     m.box("g_cream", (-3.01, -0.4, F + 1.75), (0.02, 0.96, 0.66))
@@ -3844,22 +3905,105 @@ def c_logpile():
 
 
 def c_sawmill():
+    """The logging camp's sawmill: an open timber shed with knee braces and purlins under an iron roof, the log carriage
+    and saw with its belt to the engine house, a log deck, stickered stacks of sawn boards, a slab pile and sawdust
+    (B1984). The floor and the posts stay where they were."""
     m = Mesh("Sawmill")
+    ry_ = Matrix.Rotation(math.radians(90), 4, 'Y')
+    rx_ = Matrix.Rotation(math.radians(90), 4, 'X')
     for x in (-7, -2.3, 2.3, 7):                                                  # open timber shed
         for y in (-4, 4):
             m.box("t_timber", (x, y, 2.6), (0.35, 0.35, 5.2))
+            sy = -1 if y < 0 else 1
+            m.beam("t_timber", (x, y, 4.0), (x, y - sy * 1.0, 5.0), 0.16)           # knee braces to the tie beam
+            for sx in (-1, 1):
+                if abs(x + sx * 1.0) < 7.3:
+                    m.beam("t_timber", (x, y, 4.1), (x + sx * 0.9, y, 4.95), 0.16)
+        m.box("t_timber", (x, 0, 5.1), (0.3, 8.0, 0.36))                          # tie beams across
+        m.beam("t_timber", (x, 0, 5.2), (x, 0, 7.0), 0.2)                         # king posts
     m.box("t_timber", (0, -4, 5.1), (14.6, 0.3, 0.4))
     m.box("t_timber", (0, 4, 5.1), (14.6, 0.3, 0.4))
+    m.box("t_timber", (0, 0, 7.0), (14.6, 0.24, 0.3))                             # ridge beam
+    for sy in (-1, 1):
+        for q in (1.4, 2.9):                                                      # purlins under the iron
+            m.box("t_timber", (0, sy * q, 5.32 + 1.8 * (1 - q / 4.7) - 0.12), (15.0, 0.14, 0.14))
     _prism(m, "t_corr", (0, 0, 5.3), 15.4, 9.4, 1.8)
     m.box("t_wood", (0, 0, 0.1), (14.0, 8.0, 0.2))                                # plank floor
-    m.box("t_iron", (0, 0, 0.75), (12.0, 1.0, 0.3))                               # log carriage rails
-    m.cyl("t_iron", (0, 0.6, 1.0), 0.9, 0.06, sides=24, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # the saw blade
-    m.box("t_iron", (0, 1.4, 0.9), (1.6, 1.0, 1.5))                               # saw engine
-    m.box("t_wood_old", (-4.5, 0, 1.25), (5.0, 0.7, 0.7))                         # a log on the carriage
-    for x in (3.2, 4.6):                                                          # sawn boards stacked by the saw
-        m.box("t_wood", (x, -2.6, 0.5), (1.2, 3.8, 0.6))
+    for k in range(27):
+        m.box("t_wood_old", (-6.75 + 0.52 * k, 0, 0.201), (0.014, 8.0, 0.004))    # its board joints
+    for y in (-0.45, 0.45):                                                       # log carriage rails on sleepers
+        m.box("t_iron", (0, y, 0.38), (12.0, 0.08, 0.1))
+    for k in range(13):
+        m.box("t_wood_old", (-6 + k, 0, 0.27), (0.2, 1.3, 0.14))
+    m.box("t_timber", (-4.5, 0, 0.62), (4.2, 1.2, 0.2))                           # the carriage: a frame on four small wheels
+    for x in (-6.3, -2.7):
+        for y in (-0.45, 0.45):
+            m.cyl("t_iron", (x, y - 0.04, 0.5), 0.14, 0.08, sides=12, rot=rx_)
+    for x in (-5.8, -4.5, -3.2):                                                  # head blocks holding the log
+        m.box("t_iron", (x, 0.42, 0.95), (0.12, 0.3, 0.5))
+    m.cyl("t_bark", (-6.9, -0.12, 1.12), 0.4, 4.8, sides=14, rot=ry_)             # a log on the carriage, one face already sawn flat
+    m.box("t_wood", (-4.5, -0.5, 1.12), (4.8, 0.02, 0.62))
+    for x in (-6.9, -2.1):
+        m.cyl("t_wood", (x, -0.12, 1.12), 0.37, 0.012, sides=14, rot=ry_)
+    m.cyl("t_steel", (0, 0.62, 1.0), 0.9, 0.03, sides=32, rot=rx_)                # the saw blade
+    m.cyl("t_iron", (0, 0.5, 1.0), 0.16, 0.26, sides=12, rot=rx_)                 # its arbor and collar
+    m.box("t_iron", (0, 1.2, 0.55), (0.5, 1.5, 0.7))                              # the husk frame under it
+    m.box("t_wood_old", (0, 0.62, 2.0), (2.2, 0.1, 0.5))                          # a board guard over the blade
+    for x in (-1.05, 1.05):
+        m.box("t_wood_old", (x, 0.62, 1.2), (0.1, 0.1, 2.1))
+    m.cyl("t_iron", (0, 1.75, 1.0), 0.32, 0.22, sides=16, rot=rx_)                # the driven pulley and the belt to the engine house
+    m.cyl("t_iron", (-7.2, 1.75, 1.5), 0.55, 0.22, sides=18, rot=rx_)
+    for dz in (-1, 1):
+        m.beam("t_leather", (0, 1.86, 1.0 + dz * 0.32), (-7.2, 1.86, 1.5 + dz * 0.55), 0.03, 0.2)
+    for k in range(3):                                                            # rollers carrying boards off the saw
+        m.cyl("t_iron", (1.6 + 1.1 * k, -0.4, 0.85), 0.07, 1.0, sides=8, rot=rx_)
+        for y in (-0.4, 0.6):
+            m.box("t_wood_old", (1.6 + 1.1 * k, y, 0.5), (0.1, 0.1, 0.7))
+    m.box("t_wood", (2.7, 0.1, 0.95), (3.4, 0.32, 0.05))                          # a fresh board on them
+    for sx_, n_ in ((3.2, 7), (4.9, 5)):                                          # sawn boards stacked on stickers to dry
+        for k in range(n_):
+            m.box("t_wood", (sx_, -2.6, 0.3 + 0.16 * k), (1.25, 3.8 - 0.05 * (k % 3), 0.07))
+            if k < n_ - 1:
+                for y in (-4.1, -2.6, -1.1):
+                    m.box("t_wood_old", (sx_, y, 0.365 + 0.16 * k), (1.25, 0.06, 0.05))
+    for y in (2.4, 3.4):                                                          # the log deck: logs waiting on skids, bark on
+        m.box("t_timber", (-4.6, y, 0.32), (4.6, 0.2, 0.24))
+    for k, (x, r) in enumerate(((-6.3, 0.36), (-5.5, 0.4), (-4.65, 0.34), (-3.85, 0.42), (-5.9, 0.33), (-5.05, 0.36))):
+        z = 0.44 + r if k < 4 else 1.08 + r
+        m.cyl("t_bark", (x, 1.7, z), r, 2.5, sides=12, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+        for y in (1.7, 4.2):
+            m.cyl("t_wood", (x, y - (0.006 if y < 2 else -0.006), z), r * 0.9, 0.012, sides=12, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+    _blob(m, "t_sawdust", (0.3, -1.6, 0.2), (1.5, 1.0, 0.55), 5, sub=3, rough=0.25, freq=1.6)      # sawdust heaped under the saw's chute
+    _blob(m, "t_sawdust", (0.0, -0.2, 0.2), (0.9, 0.5, 0.12), 6, sub=2, rough=0.3, freq=2.0)
+    for k in range(8):                                                            # the slab pile: bark-backed offcuts thrown in a heap
+        m.box("t_bark", (5.6 + 0.12 * (k % 3), 2.6 + 0.1 * (k % 2), 0.28 + 0.1 * k), (0.4, 2.6 - 0.15 * k, 0.09), rot=(0.05 * (k % 3 - 1), 0, 0.12 * (k % 4 - 1.5)))
+    m.beam("t_wood_old", (6.75, 3.6, 0.2), (6.85, 3.75, 1.75), 0.05)              # a cant hook and a peavey against the post
+    m.box("t_iron", (6.83, 3.72, 1.45), (0.03, 0.03, 0.4), rot=(0.5, 0, 0))
+    m.beam("t_wood_old", (6.6, 3.7, 0.2), (6.7, 3.85, 1.6), 0.05)
+    m.beam("t_wood_old", (6.3, -3.8, 0.2), (6.75, -3.8, 4.4), 0.06)              # a ladder against the corner post
+    m.beam("t_wood_old", (6.3, -3.3, 0.2), (6.75, -3.3, 4.4), 0.06)
+    for k in range(9):
+        m.box("t_wood_old", (6.33 + 0.047 * k, -3.55, 0.55 + 0.44 * k), (0.04, 0.5, 0.04))
+    m.cyl("t_rust", (-5.6, -3.2, 0.2), 0.29, 0.88, sides=14)                      # an oil drum and a can beside the engine house
+    for z in (0.48, 0.8):
+        m.cyl("t_rust", (-5.6, -3.2, z), 0.3, 0.03, sides=14)
+    m.cyl("t_red", (-5.05, -3.3, 0.2), 0.13, 0.3, sides=10)
+    m.cyl("t_red", (-5.05, -3.3, 0.5), 0.13, 0.06, sides=10, r1=0.03)
+    for x in (-2.3, 2.3):                                                         # lanterns on the middle posts
+        m.box("t_iron", (x, -3.75, 3.2), (0.04, 0.3, 0.04))
+        m.cyl("lamp_bulb", (x, -3.62, 2.92), 0.07, 0.2, sides=8)
+        m.cyl("t_iron", (x, -3.62, 3.12), 0.09, 0.06, sides=8, r1=0.03)
     m.box("t_corr", (-9.5, 0, 1.6), (4.0, 5.0, 3.2))                              # engine house
-    m.cyl("t_iron", (-10.6, 1.2, 3.2), 0.25, 3.5, sides=8)                        # stack
+    m.box("t_timber", (-9.5, 0, 3.25), (4.2, 5.2, 0.12))
+    m.box("t_wood_old", (-7.48, -1.2, 1.1), (0.05, 1.0, 2.0))                     # its plank door and a window
+    m.box("t_iron", (-7.45, -0.8, 1.1), (0.03, 0.06, 0.2))
+    m.box("t_trim", (-7.48, 1.1, 2.3), (0.05, 1.0, 0.8))
+    m.box("t_glass", (-7.46, 1.1, 2.3), (0.03, 0.86, 0.66))
+    m.cyl("t_iron", (-10.6, 1.2, 3.2), 0.25, 3.5, sides=10)                       # stack, with a rain cap
+    m.cyl("t_iron", (-10.6, 1.2, 6.85), 0.42, 0.12, sides=10, r1=0.1)
+    for a_ in (0, 120, 240):
+        m.beam("t_iron", (-10.6 + 0.2 * math.cos(math.radians(a_)), 1.2 + 0.2 * math.sin(math.radians(a_)), 6.65),
+               (-10.6 + 0.3 * math.cos(math.radians(a_)), 1.2 + 0.3 * math.sin(math.radians(a_)), 6.87), 0.025)
     return m.finish()
 
 
@@ -4030,8 +4174,9 @@ def c_mountainhut():
     # a chest under the trapper's wall and a rag rug in the middle
     m.box("t_wood_old", (3.25, 0.55, F + 0.25), (0.6, 0.7, 0.5))
     m.box("t_iron", (3.25, 0.55, F + 0.51), (0.62, 0.06, 0.02))
-    for k, (r_, mat_) in enumerate(((0.95, "t_red"), (0.8, "g_tan"), (0.62, "t_blue"), (0.45, "g_cream"), (0.26, "t_red"))):
-        m.cyl(mat_, (0.4, 0.3, F + 0.004 * k), r_, 0.012, sides=24)              # a braided rag rug, ring by ring
+    rug_ = ("t_weave_red", "g_tan", "t_weave_blue", "t_canvas", "t_weave_green", "g_tan", "t_weave_red", "t_canvas", "t_weave_blue", "g_tan", "t_weave_red")
+    for k, mat_ in enumerate(rug_):                                               # a braided rag rug: narrow woven braids, not painted rings
+        m.cyl(mat_, (0.4, 0.3, F + 0.002 * k), 0.98 - 0.085 * k, 0.012, sides=28)
     for wx in (-2.4, 2.4):                                                        # curtains on a rod at each window
         m.cyl("t_iron", (wx - 0.75, -2.45, 3.3), 0.012, 1.5, sides=6, rot=rx_)
         for sx in (-1, 1):
@@ -4057,14 +4202,70 @@ def c_mountainhut():
 
 
 def c_fairtent():
+    """A stall at the County Fair: iron poles and guy ropes, a striped canvas roof with a scalloped valance, a counter
+    with a cloth skirt, jars, pies and a cash box on it, crates behind and bunting across the front (B1984)."""
     m = Mesh("FairTent")
     for x in (-3, 3):
         for y in (-2.5, 2.5):
-            m.cyl("t_iron", (x, y, 0), 0.06, 2.6, sides=6)
+            m.cyl("t_iron", (x, y, 0), 0.06, 2.6, sides=8)
+            sx, sy = (1 if x > 0 else -1), (1 if y > 0 else -1)
+            m.beam("t_rope", (x, y, 2.55), (x + sx * 1.1, y + sy * 0.9, 0.05), 0.02)        # guy rope to a peg
+            m.beam("t_wood_old", (x + sx * 1.05, y + sy * 0.86, 0.3), (x + sx * 1.14, y + sy * 0.93, -0.1), 0.05)
+    for y in (-2.5, 2.5):
+        m.cyl("t_iron", (-3, y, 2.58), 0.04, 6.0, sides=6, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
     m.box("t_wood", (0, -2.1, 0.5), (5.6, 0.8, 1.0))                              # the counter
+    m.box("t_wood_old", (0, -2.1, 1.02), (5.8, 0.95, 0.05))                       # its top, overhanging
+    for k in range(14):                                                           # a striped cloth skirt down its front
+        m.box("t_red" if k % 2 == 0 else "t_canvas", (-2.6 + 0.4 * k, -2.515, 0.52), (0.4, 0.02, 0.96))
     m.box("t_canvas", (0, 2.5, 1.3), (6.0, 0.05, 2.6))                            # back wall
+    for sx in (-1, 1):                                                            # half side walls at the back
+        m.box("t_canvas", (sx * 3.0, 1.5, 1.3), (0.05, 2.0, 2.6))
     for k in range(6):                                                            # striped roof
-        _prism(m, "t_red" if k % 2 == 0 else "t_canvas", (-2.5 + k, 0, 2.6), 1.0, 5.6, 1.1)
+        mat_ = "t_red" if k % 2 == 0 else "t_canvas"
+        _prism(m, mat_, (-2.5 + k, 0, 2.6), 1.0, 5.6, 1.1)
+        for j in range(2):                                                        # scalloped valance hanging from the front and back eaves
+            for sy in (-1, 1):
+                x = -2.75 + k + 0.5 * j
+                m.box(mat_, (x, sy * 2.82, 2.48), (0.5, 0.02, 0.24))
+                m.box(mat_, (x, sy * 2.82, 2.3), (0.3, 0.02, 0.12))                # a stepped scallop
+    for k in range(13):                                                           # bunting on a line across the front
+        x = -3.0 + 0.5 * k
+        z = 2.28 - 0.22 * math.sin(math.pi * k / 12)
+        if k < 12:
+            m.beam("t_rope", (x, -2.56, z), (x + 0.5, -2.56, 2.28 - 0.22 * math.sin(math.pi * (k + 1) / 12)), 0.012)
+        if 0 < k < 12:
+            m.box(("t_red", "t_blue", "t_paint_yellow", "t_green")[k % 4], (x, -2.56, z - 0.1), (0.16, 0.012, 0.2), rot=(0, math.radians(45), 0))
+    for k in range(6):                                                            # jars of preserves in a row, cloth caps tied on
+        x = -2.4 + 0.24 * k
+        m.cyl(("t_red", "t_paint_yellow", "g_orange")[k % 3], (x, -2.2, 1.045), 0.075, 0.17, sides=10)
+        m.cyl("t_canvas", (x, -2.2, 1.215), 0.085, 0.025, sides=10)
+    for k in range(3):                                                            # pies cooling on the counter
+        x = -0.6 + 0.55 * k
+        m.cyl("t_galv", (x, -2.1, 1.045), 0.2, 0.035, sides=16, r1=0.23)
+        m.cyl("g_tan", (x, -2.1, 1.075), 0.2, 0.05, sides=16, r1=0.15)
+    m.box("t_iron", (1.3, -2.0, 1.105), (0.36, 0.26, 0.12))                       # a cash box, and a basket of apples
+    m.cyl("t_hay", (2.1, -2.1, 1.045), 0.2, 0.16, sides=12, r1=0.26)
+    for k in range(7):
+        a_ = 0.9 * k
+        _ball(m, "t_red" if k % 3 else "t_green", (2.1 + 0.12 * math.cos(a_), -2.1 + 0.12 * math.sin(a_), 1.22 + 0.02 * (k % 2)), 0.07, seg=6)
+    for k, (x, y, z, mat_) in enumerate(((-2.2, 1.9, 0.25, "t_wood_old"), (-1.5, 1.95, 0.25, "t_wood"), (-1.9, 1.9, 0.75, "t_wood"), (2.0, 1.9, 0.25, "t_wood_old"))):
+        m.box(mat_, (x, y, z), (0.62, 0.5, 0.5))                                  # crates stacked at the back
+        m.box("t_iron", (x, y - 0.255, z), (0.64, 0.01, 0.05))
+    m.cyl("t_wood_old", (1.0, 1.8, 0), 0.3, 0.8, sides=12)                        # a barrel, hooped
+    for z in (0.15, 0.65):
+        m.cyl("t_iron", (1.0, 1.8, z), 0.31, 0.04, sides=12)
+    for k in range(11):                                                           # a string of bulbs under the front eave
+        _ball(m, "lamp_bulb", (-2.75 + 0.55 * k, -2.7, 2.5 - 0.06 * math.sin(math.pi * k / 10)), 0.045, seg=6)
+    m.cyl("t_iron", (-2.75, -2.7, 2.52), 0.008, 5.5, sides=4, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    m.box("g_black", (-2.2, 2.43, 1.75), (0.7, 0.03, 0.9))                        # a chalked price board, lines of chalk on slate
+    m.box("t_wood", (-2.2, 2.44, 1.75), (0.8, 0.02, 1.0))
+    for k in range(5):
+        m.box("t_white", (-2.25 + 0.03 * (k % 2), 2.41, 2.05 - 0.15 * k), (0.4 - 0.05 * (k % 3), 0.005, 0.03))
+    m.box("t_canvas", (0.45, -2.25, 1.05), (1.9, 0.6, 0.012))                     # a checked cloth under the pies
+    for k in range(4):
+        m.box("t_red", (-0.3 + 0.5 * k, -2.25, 1.053), (0.08, 0.6, 0.008))
+    m.box("t_wood", (0, 2.44, 1.9), (2.4, 0.04, 0.5))                             # a painted board on the back wall
+    m.box("t_paint_yellow", (0, 2.415, 1.9), (2.2, 0.01, 0.34))
     return m.finish()
 
 
@@ -4369,18 +4570,76 @@ def c_railtrack():
     return m.finish()
 
 
+def _red_sheets(core, spots):
+    """Clads a red rock model with scanned rock (Poly Haven rock_face_01, CC0), as cave_mouth() does: the scan carries
+    its own UVs, so the red sandstone reads as real rock instead of a tiled picture on a lump (B1984).
+    spots = [(loc, (rx, ry, rz) in degrees, (sx, sy, sz))]; rx about 45 stands a sheet upright facing -y, rz turns it."""
+    from mathutils import Euler
+    bpy.ops.import_scene.gltf(filepath=os.path.join(PH, "rock_face_01", "rock_face_01.gltf"))
+    src = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]
+    src.parent = None
+    decimate(src, 0.04)
+    bpy.ops.object.select_all(action='DESELECT')
+    src.select_set(True)
+    bpy.context.view_layer.objects.active = src
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bb = [Vector(v) for v in src.bound_box]
+    ctr = sum(bb, Vector()) / 8
+    for v in src.data.vertices:
+        v.co -= ctr
+    src.data.materials[0] = bpy.data.materials.get("t_redrock")
+    out = [core]
+    for k, (loc, rot, scale) in enumerate(spots):
+        o = src.copy()
+        o.data = src.data.copy()
+        bpy.context.scene.collection.objects.link(o)
+        o.matrix_world = Matrix.Translation(loc) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4() @ Matrix.Diagonal((*scale, 1))
+        o.name = "RedRock%d" % k
+        out.append(o)
+    bpy.data.objects.remove(src, do_unlink=True)
+    return out
+
+
 def c_rockarch():
-    """A natural red sandstone arch a rider passes under: 17 m between the feet, 10 m high. Spans along x."""
+    """A natural red sandstone arch a rider passes under: 17 m between the feet, 10 m high. Spans along x. Finer rings
+    and facets than the first one, bedding ledges up each leg, and fallen blocks at the feet (B1984)."""
+    import random as _r
+    rng = _r.Random(84)
     m = Mesh("RockArch")
     rings = []
-    for k in range(15):
-        a = math.pi * k / 14
-        rings.append(((-8.5 * math.cos(a), 0.4 * math.sin(3 * a), 10.4 * math.sin(a) - 0.8), 3.0 - 1.25 * math.sin(a)))
-    m.lathe("t_redrock", rings, sides=12, jitter=0.16, tip=False)
+    for k in range(33):
+        a = math.pi * k / 32
+        swell = 0.28 * math.sin(7.0 * a) + 0.18 * math.sin(13.0 * a + 1.0)
+        rings.append(((-8.5 * math.cos(a), 0.4 * math.sin(3 * a), 10.4 * math.sin(a) - 0.8), 3.0 - 1.25 * math.sin(a) + swell))
+    m.lathe("t_redrock", rings, sides=20, jitter=0.1, tip=False)
     for sx, seed in ((-9.6, 3), (9.4, 5)):
-        _blob(m, "t_redrock", (sx, 0.6, 0.6), (3.6, 3.0, 2.2), seed, sub=3, rough=0.45, freq=1.5)
-    _blob(m, "t_redrock", (-6.8, -1.2, 9.0), (2.2, 1.8, 1.3), 7, sub=3, rough=0.4, freq=1.8)
-    return m.finish()
+        _blob(m, "t_redrock", (sx, 0.6, 0.6), (3.6, 3.0, 2.2), seed, sub=4, rough=0.4, freq=1.6)
+        for k in range(4):                                                        # bedding ledges standing out of the leg
+            _blob(m, "t_redrock", (sx * (0.99 - 0.035 * k), 0.3, 1.6 + 1.5 * k), (3.05 - 0.33 * k, 2.85 - 0.3 * k, 0.6), seed * 11 + k, sub=3, rough=0.42, freq=1.9)
+        for k in range(5):                                                        # blocks that have come down
+            a = rng.random() * math.tau
+            _blob(m, "t_redrock", (sx + 4.3 * math.cos(a), 3.6 * math.sin(a), -0.2), (0.6 + 0.7 * rng.random(), 0.5 + 0.5 * rng.random(), 0.4 + 0.3 * rng.random()),
+                  seed * 17 + k, sub=2, rough=0.4, freq=2.3)
+    _blob(m, "t_redrock", (-6.8, -1.2, 9.0), (2.2, 1.8, 1.3), 7, sub=4, rough=0.36, freq=1.8)
+    spots = []
+    for sx in (-9.6, 9.4):                                                        # scanned rock round each leg, two tiers
+        for tier, (z, rad, sc) in enumerate(((1.9, 2.9, 1.25), (5.2, 2.3, 1.0))):
+            lean = 0.0 if tier == 0 else (-1.3 if sx < 0 else 1.2)                # the legs lean in toward the span
+            for q in range(4):
+                a = math.radians(90 * q + 45 * tier)
+                spots.append(((sx - lean + rad * math.sin(a) * 0.75, -rad * math.cos(a) * 0.8, z), (42, 0, math.degrees(a)), (sc, 1.3, sc)))
+    for k in range(8):                                                            # and along the span, front and back, each turned to the curve
+        a = math.pi * (2.5 + 1.3 * k) / 14
+        x, z = -8.5 * math.cos(a), 10.4 * math.sin(a) - 0.8
+        slope = -math.degrees(math.atan2(10.4 * math.cos(a), 8.5 * math.sin(a)))
+        for side in (0, 180):
+            spots.append(((x, (-0.75 if side == 0 else 0.75), z + 0.35), (38, slope if side == 0 else -slope, side), (0.85, 1.0, 0.8)))
+    for k in range(6):                                                            # and under the span, facing down, so no bare lump shows from below
+        a = math.pi * (3.2 + 1.5 * k) / 14
+        x, z = -8.5 * math.cos(a), 10.4 * math.sin(a) - 0.8
+        slope = -math.degrees(math.atan2(10.4 * math.cos(a), 8.5 * math.sin(a)))
+        spots.append(((x * 0.9, 0.0, z - 1.5), (-52, slope, 0), (0.8, 0.9, 0.8)))
+    return _red_sheets(m.finish(), spots)
 
 
 def c_hoodoo():
@@ -4403,15 +4662,66 @@ def c_cairn():
 
 def c_waterfall():
     """The hidden waterfall: a red rock face 14 m high with water falling down a notch into the pool at its foot.
-    The water faces -y; the model's origin is the pool's surface."""
+    The water faces -y; the model's origin is the pool's surface. The face is built in bedded ledges with boulders at
+    its foot and moss at the wet lip; the fall is a main sheet with thinner side strands, white streaks and spray (B1984)."""
+    import random as _r
+    rng = _r.Random(1984)
     m = Mesh("Waterfall")
-    _blob(m, "t_redrock", (0, 4.2, 5.5), (11.0, 4.6, 9.5), 21, sub=4, rough=0.35, freq=1.2)
-    _blob(m, "t_redrock", (-8.5, 1.5, 3.0), (5.0, 4.0, 6.0), 22, sub=3, rough=0.4, freq=1.4)
-    _blob(m, "t_redrock", (8.8, 1.2, 3.4), (5.2, 4.2, 6.6), 23, sub=3, rough=0.4, freq=1.4)
-    m.lathe("t_water", [((0, 0.9, 13.6), 1.5), ((0, 0.2, 12.6), 1.25), ((0, -0.3, 9.0), 1.15), ((0, -0.5, 4.0), 1.25),
-                        ((0, -0.6, -0.3), 1.5)], sides=10, jitter=0.05, tip=False)
+    _blob(m, "t_redrock", (0, 4.2, 5.5), (11.0, 4.6, 9.5), 21, sub=5, rough=0.3, freq=1.3)
+    _blob(m, "t_redrock", (-8.5, 1.5, 3.0), (5.0, 4.0, 6.0), 22, sub=4, rough=0.36, freq=1.5)
+    _blob(m, "t_redrock", (8.8, 1.2, 3.4), (5.2, 4.2, 6.6), 23, sub=4, rough=0.36, freq=1.5)
+    for k in range(9):                                                            # bedded ledges across the face, each a slab
+        z = 1.2 + 1.45 * k
+        for sx in (-1, 1):
+            x = sx * (3.2 + 3.6 * rng.random())
+            face = 4.2 - 4.6 * math.sqrt(max(0.05, 1.0 - ((z - 5.5) / 9.5) ** 2 - (x / 11.0) ** 2))      # the cliff's front at this spot
+            _blob(m, "t_redrock", (x, face + 0.75, z), (2.6 + 1.8 * rng.random(), 1.3, 0.55 + 0.3 * rng.random()),
+                  40 + 2 * k + sx, sub=3, rough=0.3, freq=2.0)
+    for k in range(7):                                                            # fallen blocks round the pool
+        a = math.radians(200 + 23 * k)
+        _blob(m, "t_redrock", (5.2 * math.cos(a) * (1.0 + 0.25 * rng.random()), -1.2 + 2.6 * math.sin(a), -0.1),
+              (0.7 + 0.8 * rng.random(), 0.6 + 0.6 * rng.random(), 0.45 + 0.4 * rng.random()), 60 + k, sub=2, rough=0.4, freq=2.2)
+    for x, z, w in ((-2.2, 13.3, 1.5), (2.3, 13.1, 1.6), (-1.9, 9.4, 0.9), (2.0, 7.6, 1.0), (-2.3, 4.2, 1.1), (2.4, 2.4, 1.2)):
+        _blob(m, "t_moss", (x, 4.2 - 4.6 * math.sqrt(max(0.05, 1.0 - ((z - 5.5) / 9.5) ** 2 - (x / 11.0) ** 2)) + 0.25, z), (w, 0.5, 0.3), int(z * 7), sub=2, rough=0.4, freq=2.4)    # moss where the spray wets the rock
+    m.lathe("t_water", [((0, 0.9, 13.6), 1.5), ((0, 0.2, 12.6), 1.2), ((0, -0.2, 9.0), 0.95), ((0, -0.4, 4.0), 0.9),
+                        ((0, -0.5, -0.3), 1.0)], sides=14, jitter=0.05, tip=False)        # the green core of the fall, seen between the white
+    for k in range(13):                                                           # the fall itself: ropes of white water, wider and looser as they drop
+        x = -1.2 + 0.2 * k + 0.08 * (rng.random() - 0.5)
+        r = 0.2 + 0.1 * rng.random()
+        bow = 0.55 * (1.0 - (x / 1.35) ** 2)                                      # the sheet bulges forward in the middle
+        top = 12.9 - 0.5 * rng.random()
+        pts = []
+        for j in range(17):                                                       # many short segments, so each rope bends smoothly
+            z = top - (top + 0.2) * j / 16
+            sway = 0.07 * math.sin(0.8 * j + k * 2.1)
+            pts.append(((x * (1.0 + 0.016 * j) + sway, -0.35 - bow - 0.022 * j, z), r * (0.75 + 0.045 * j) * (1.0 + 0.14 * math.sin(1.1 * j + k))))
+        m.lathe("t_white" if k % 3 else "t_water", pts, sides=10, jitter=0.03, tip=False)
+    for k in range(10):                                                           # mist blown off the lower half
+        _blob(m, "t_white", (-1.9 + 3.8 * rng.random(), -1.5 - 0.5 * rng.random(), 0.1 + 0.5 * rng.random()), (0.7, 0.5, 0.16), 80 + k, sub=3, rough=0.3, freq=2.2)
+    for x, top, r in ((-1.75, 12.9, 0.34), (1.8, 12.7, 0.3), (-2.5, 9.0, 0.2), (2.45, 7.4, 0.22)):          # side strands off the ledges
+        m.lathe("t_white", [((x, 0.5, top), r * 0.45), ((x * 1.03, 0.1, top * 0.75), r * 0.6), ((x * 1.05, -0.2, top * 0.45), r * 0.4), ((x * 1.08, -0.5, top * 0.2), r * 0.2)], sides=8, jitter=0.04, tip=True)   # thin white threads, breaking up as they fall
+    for k in range(9):                                                            # white water streaking the sheet
+        x = -1.0 + 0.25 * k + 0.1 * rng.random()
+        z0 = 12.4 - 3.5 * rng.random()
+        yf = lambda z: -0.72 - 0.035 * (13.0 - z) - 0.5 * (1.0 - (x / 1.3) ** 2)
+        m.lathe("t_white", [((x, yf(z0), z0), 0.05), ((x * 1.02, yf(z0 - 2.5), z0 - 2.5), 0.085), ((x * 1.05, yf(z0 - 5.5), z0 - 5.5), 0.04)], sides=5, jitter=0.1, tip=True)
     _blob(m, "t_white", (0, -0.8, 0.1), (2.6, 1.9, 0.45), 24, sub=3, rough=0.35, freq=2.2)       # foam where it lands
-    return m.finish()
+    for k in range(6):                                                            # spray thrown up round it
+        a = math.radians(180 + 36 * k)
+        _blob(m, "t_white", (2.3 * math.cos(a), -1.0 + 1.5 * math.sin(a), 0.25 + 0.2 * rng.random()), (0.7, 0.55, 0.14), 70 + k, sub=3, rough=0.3, freq=2.2)
+    spots = []                                                                    # scanned rock over the face, either side of the fall
+    for row, (z, sc) in enumerate(((2.4, 2.0), (6.6, 2.1), (10.6, 1.9))):
+        for sx in (-1, 1):
+            for col, x in enumerate((3.9, 8.6, 12.6)):
+                if row == 2 and col == 2:
+                    continue
+                face = 4.2 - 4.6 * math.sqrt(max(0.05, 1.0 - ((z - 5.5) / 9.5) ** 2 - (x / 11.5) ** 2))
+                spots.append(((sx * x, face - 0.2 + (1.4 if col == 2 else 0.0), z), (44 - 6 * row, 0, sx * (8 + 24 * col)), (sc, 1.5, sc * 0.95)))
+    for sx in (-1, 1):                                                            # and round the two buttresses beside it
+        spots += [((sx * 8.7, -2.3, 2.4), (44, 0, sx * 6), (2.2, 1.5, 2.0)), ((sx * 8.7, -1.5, 6.4), (30, 0, sx * 10), (2.0, 1.5, 1.5)),
+                  ((sx * 12.6, -0.6, 2.6), (44, 0, sx * 62), (2.0, 1.5, 2.0)), ((sx * 5.0, -1.6, 2.2), (44, 0, -sx * 48), (1.5, 1.4, 1.7))]
+    spots += [((0.0, 4.6, 14.2), (6, 0, 0), (2.6, 1.6, 1.2)), ((-6.5, 5.4, 12.4), (8, 0, -30), (2.2, 1.5, 1.2)), ((6.5, 5.4, 12.4), (8, 0, 30), (2.2, 1.5, 1.2))]
+    return _red_sheets(m.finish(), spots)
 
 
 def c_igloo():
@@ -4484,18 +4794,84 @@ def c_stonewell():
 
 
 def c_wagonwreck():
-    """A sun-bleached wagon left by the road: a tilted bed, one wheel still on, one lying in the sand, bare hoops."""
+    """A sun-bleached wagon left by the road: a tilted bed of loose boards with one gone, spoked wheels with iron tires
+    (one still on, one lying in the sand, one broken), bare hoops with rags of canvas, the seat box, a split barrel
+    and boards thrown about (B1984)."""
     m = Mesh("WagonWreck")
     rx = Matrix.Rotation(math.radians(90), 4, 'X')
-    m.box("t_wood_old", (0, 0, 0.75), (3.3, 1.3, 0.12), rot=(0, 0.13, 0))
-    for y in (-0.65, 0.65):
-        m.box("t_wood_old", (0, y, 1.0), (3.3, 0.06, 0.5), rot=(0, 0.13, 0))
+
+    def wheel(c, rot, r=0.62, broken=0):
+        """Rim of wooden felloes, an iron tire, a hub and 12 spokes; broken leaves that many spokes and felloes out."""
+        M = Matrix.Translation(Vector(c)) @ rot
+        for k in range(12):
+            if k < broken:
+                continue
+            a0, a1 = math.tau * k / 12, math.tau * (k + 1) / 12
+            p0 = M @ Vector((r * 0.94 * math.cos(a0), r * 0.94 * math.sin(a0), 0))
+            p1 = M @ Vector((r * 0.94 * math.cos(a1), r * 0.94 * math.sin(a1), 0))
+            m.beam("t_wood_old", tuple(p0), tuple(p1), 0.07, 0.08)
+            q0 = M @ Vector((r * math.cos(a0), r * math.sin(a0), 0))
+            q1 = M @ Vector((r * math.cos(a1), r * math.sin(a1), 0))
+            m.beam("t_rust", tuple(q0), tuple(q1), 0.02, 0.085)
+            am = (a0 + a1) / 2
+            m.beam("t_wood_old", tuple(M @ Vector((0.09 * math.cos(am), 0.09 * math.sin(am), 0))),
+                   tuple(M @ Vector((r * 0.92 * math.cos(am), r * 0.92 * math.sin(am), 0))), 0.035)
+        m.cyl("t_wood_old", tuple(M @ Vector((0, 0, -0.1))), 0.11, 0.2, sides=10, rot=rot)
+        m.cyl("t_rust", tuple(M @ Vector((0, 0, 0.1))), 0.06, 0.04, sides=8, rot=rot)
+
+    tilt = (0, 0.13, 0)
+    for k, y in enumerate((-0.52, -0.26, 0.0, 0.26, 0.52)):                       # the bed's boards, one gone and one sprung
+        if k == 3:
+            continue
+        m.box("t_wood_old", (0, y, 0.75 + (0.05 if k == 1 else 0)), (3.3, 0.24, 0.05), rot=(0.06 if k == 1 else 0, 0.13, 0.02 if k == 1 else 0))
+    for x in (-1.3, 0.0, 1.3):                                                    # bolsters under them
+        m.box("t_wood_old", (x, 0, 0.7 - 0.13 * x), (0.12, 1.3, 0.1), rot=tilt)
+    for y in (-0.65, 0.65):                                                       # side boards: two planks a side, the top one broken off short
+        m.box("t_wood_old", (0, y, 0.92), (3.3, 0.05, 0.26), rot=tilt)
+        m.box("t_wood_old", (-0.5 if y < 0 else 0.4, y, 1.19 + (0.065 if y < 0 else -0.05)), (2.1 if y < 0 else 2.4, 0.05, 0.24), rot=tilt)
+        for x in (-1.4, -0.2, 1.0):
+            m.box("t_rust", (x, y * 1.05, 1.0 - 0.13 * x), (0.05, 0.02, 0.5), rot=tilt)        # iron straps
+    m.box("t_wood_old", (-1.75, 0, 1.2), (0.3, 1.2, 0.05), rot=(0, 0.13, 0))      # the seat board on its box
+    m.box("t_wood_old", (-1.7, 0, 1.08), (0.3, 1.0, 0.22), rot=tilt)
     m.box("t_wood_old", (-2.4, 0, 0.45), (1.8, 0.1, 0.1), rot=(0, 0.3, 0))        # the tongue, down in the sand
-    _ring(m, "t_wood_old", (1.1, -0.78, 0.62), 0.5, 0.62, -0.04, 0.04)            # a wheel lying beside it
-    m.cyl("t_wood_old", (1.0, 0.72, 0.62), 0.62, 0.08, sides=16, rot=rx)          # one wheel still on
-    for x in (-1.1, 0.0, 1.1):
-        hoop = [((x, 0.62 * math.cos(math.pi * k / 8), 1.2 + 0.95 * math.sin(math.pi * k / 8)), 0.03) for k in range(9)]
-        m.lathe("t_iron", hoop, sides=5, jitter=0.0, tip=False)
+    m.cyl("t_rust", (1.0, -0.8, 0.62), 0.035, 1.6, sides=6, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))   # the back axle
+    wheel((1.0, 0.76, 0.62), rx)                                                  # one wheel still on
+    wheel((1.4, -1.25, 0.06), Matrix.Rotation(0.08, 4, 'X'), broken=0)            # one lying in the sand
+    wheel((-1.2, 0.95, 0.42), Matrix.Rotation(math.radians(70), 4, 'X') @ Matrix.Rotation(0.5, 4, 'Z'), r=0.5, broken=5)   # a front wheel, half of it gone
+    for j, x in enumerate((-1.1, 0.0, 1.1)):
+        hoop = [((x, 0.62 * math.cos(math.pi * k / 8), 1.2 - 0.13 * x + 0.95 * math.sin(math.pi * k / 8)), 0.025) for k in range(9)]
+        m.lathe("t_wood_old", hoop, sides=5, jitter=0.0, tip=False)
+        if j:                                                                     # rags of the cover still hanging
+            for k in (1 + j, 5):
+                a = math.pi * k / 8
+                m.box("g_tan", (x, 0.64 * math.cos(a), 1.2 - 0.13 * x + 0.95 * math.sin(a) - 0.16 - 0.04 * j), (0.05, 0.2, 0.22 + 0.06 * j), rot=(0.12 * (k - 3), 0.2 * j, 0))
+    m.cyl("t_wood_old", (0.4, 0.1, 0.8), 0.24, 0.6, sides=10, rot=Matrix.Rotation(1.35, 4, 'X'))      # a split barrel on its side in the bed
+    for z in (0.12, 0.45):
+        m.cyl("t_rust", (0.4, 0.1 - z * 0.97, 0.8 + z * 0.22), 0.25, 0.03, sides=10, rot=Matrix.Rotation(1.35, 4, 'X'))
+    for j in range(6):                                                            # what is left of the cover, sagging between the back two hoops
+        a0, a1 = math.pi * (0.4 + 0.75 * j) / 8, math.pi * (0.4 + 0.75 * (j + 1)) / 8
+        for i in range(4):
+            xa = 0.02 + 0.27 * i
+            L = 0.27 if (i + j) % 5 else 0.14                                     # torn short here and there
+            if j >= 4 and i < 2:
+                continue                                                          # the near corner is gone
+            sag = 0.09 * math.sin(math.pi * (i + 0.5) / 4)
+            p0 = (xa + L / 2, 0.65 * math.cos(a0), 1.2 - 0.13 * (xa + L / 2) + 0.97 * math.sin(a0) - sag)
+            p1 = (xa + L / 2, 0.65 * math.cos(a1), 1.2 - 0.13 * (xa + L / 2) + 0.97 * math.sin(a1) - sag)
+            m.beam("t_canvas", p0, p1, L, 0.012)
+    for x, y, sx_, sy_ in ((1.05, 1.0, 0.9, 0.5), (1.5, -1.3, 1.0, 0.9), (-2.9, 0.0, 0.8, 0.5), (-1.2, 1.2, 0.7, 0.5), (0.2, -0.75, 1.5, 0.35)):   # sand drifted against it
+        _blob(m, "t_sawdust", (x, y, -0.04), (sx_, sy_, 0.16), int(40 + x * 7), sub=3, rough=0.25, freq=1.6)
+    m.box("t_wood_old", (2.5, 0.9, 0.2), (0.75, 0.45, 0.4), rot=(0, 0, 0.5))      # a trunk thrown off the back, its lid sprung
+    m.box("t_wood_old", (2.47, 0.96, 0.45), (0.78, 0.47, 0.05), rot=(0.35, 0, 0.5))
+    for dx in (-0.25, 0.25):
+        m.box("t_rust", (2.5 + dx * math.cos(0.5), 0.9 + dx * math.sin(0.5), 0.2), (0.04, 0.47, 0.42), rot=(0, 0, 0.5))
+    m.beam("t_wood_old", (-3.2, -0.5, 0.1), (-3.2, 0.5, 0.14), 0.09, 0.09)        # the singletree still chained to the tongue
+    for k in range(5):                                                            # dry grass grown up through the bed and the wheel
+        gx, gy = (0.75 - 0.1 * k, 0.3 * (k - 2)) if k < 3 else (1.3 + 0.2 * (k - 3), -1.2 - 0.15 * (k - 3))
+        for b in range(5):
+            m.beam("t_dunegrass", (gx, gy, 0.0), (gx + 0.12 * math.cos(b * 1.3), gy + 0.12 * math.sin(b * 1.3), 0.5 + 0.08 * b), 0.012, 0.012)
+    for x, y, r_, L_ in ((2.2, 0.3, 0.6, 1.1), (-0.6, -1.5, -0.3, 1.4), (2.0, -0.6, 1.2, 0.7)):      # boards in the sand
+        m.box("t_wood_old", (x, y, 0.03), (L_, 0.22, 0.04), rot=(0, 0.03, r_))
     return m.finish()
 
 
@@ -4853,6 +5229,17 @@ def c_missionfacade():
     for x in (-3.6, 3.6):                                                         # wooden rain spouts (canales)
         m.box("t_timber", (x, -T / 2 - 0.45, H - 0.15), (0.26, 0.9, 0.2), rot=(math.radians(-8), 0, 0))
     m.box("t_timber", (0, -0.65, 6.2), (1.2, 0.2, 0.16))                          # a lintel over the niche
+    for k in range(9):                                                            # roof beam ends (vigas) in a row across the
+        x = -4.4 + 1.1 * k                                                        # front
+        if abs(x) < 0.8:
+            continue
+        m.cyl("t_timber", (x, -T / 2 - 0.42, 5.35), 0.11, 0.5, sides=8, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+    for k in range(15):                                                           # the plaster is gone along the foot of the
+        x0 = -W / 2 + 0.25 + (W - 0.5) * k / 15                                   # wall: a ragged band of bare adobe brick
+        if abs(x0 + 0.33) < dw / 2 + 0.3:
+            continue
+        hh_ = rng.uniform(0.35, 1.05)
+        m.box("t_adobe", (x0 + 0.35, -T / 2 - 0.012, hh_ / 2), (0.72, 0.03, hh_))
     for k in range(8):                                                            # fallen chunks at its foot
         m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
@@ -5085,6 +5472,156 @@ def c_cattails():
     return m.finish()
 
 
+def c_yucca():
+    """A yucca of the dry range: a rosette of stiff sword leaves, dead straw leaves hanging under it and a tall
+    dry flower stalk."""
+    import random as _r
+    rng = _r.Random(8516)
+    m = Mesh("Yucca")
+    m.cyl("t_wood_old", (0, 0, 0), 0.09, 0.35, sides=7)                           # the short woody trunk
+    for k in range(34):                                                           # live leaves, upright in the middle
+        a_ = rng.uniform(0, 6.283)
+        t_ = 0.12 + 1.15 * (k / 34.0) + rng.uniform(-0.08, 0.08)                  # lean from upright
+        l_ = rng.uniform(0.6, 0.95)
+        r_ = 0.05 + math.sin(t_) * l_ / 2
+        m.box("t_dunegrass", (r_ * math.cos(a_), r_ * math.sin(a_), 0.32 + math.cos(t_) * l_ / 2), (0.05, 0.012, l_),
+              rot=(0, t_, a_))
+    for k in range(10):                                                           # dead leaves hanging down
+        a_ = rng.uniform(0, 6.283)
+        t_ = rng.uniform(1.9, 2.5)
+        l_ = rng.uniform(0.35, 0.55)
+        r_ = 0.07 + math.sin(t_) * l_ / 2
+        m.box("t_canvas", (r_ * math.cos(a_), r_ * math.sin(a_), 0.3 + math.cos(t_) * l_ / 2), (0.045, 0.012, l_),
+              rot=(0, t_, a_))
+    m.cyl("t_wood_old", (0.02, 0.0, 0.3), 0.018, 1.75, sides=5)                   # last year's dry flower stalk
+    for k in range(9):
+        a_ = rng.uniform(0, 6.283)
+        m.cyl("t_canvas", (0.02 + 0.07 * math.cos(a_), 0.07 * math.sin(a_), 1.45 + 0.065 * k), 0.035, 0.08, sides=5)
+    return m.finish()
+
+
+def c_outhouse():
+    """A cow camp's outhouse: a narrow weathered plank shed with a sloped tin roof, a plank door with a diamond vent
+    cut in it and a wooden latch, on two skids."""
+    m = Mesh("Outhouse")
+    w, d, hf, hb = 1.3, 1.4, 2.35, 2.05
+    for y in (-d / 2 + 0.1, d / 2 - 0.1):
+        m.box("t_timber", (0, y, 0.08), (w + 0.3, 0.16, 0.16))                    # skids
+    m.box("t_wood_old", (0, 0, 0.2), (w, d, 0.08))                                # floor
+    n_ = 7
+    for k in range(n_):                                                           # side planks, sloping front to back
+        y = -d / 2 + d * (k + 0.5) / n_
+        h_ = hf + (hb - hf) * (k + 0.5) / n_
+        for x in (-w / 2, w / 2):
+            m.box("t_wood_old", (x, y, 0.24 + h_ / 2), (0.04, d / n_ - 0.012, h_))
+    for k in range(6):                                                            # back planks
+        x = -w / 2 + w * (k + 0.5) / 6
+        m.box("t_wood_old", (x, d / 2, 0.24 + hb / 2), (w / 6 - 0.012, 0.04, hb))
+    for x in (-w / 2 + 0.09, w / 2 - 0.09):                                       # front corner boards
+        m.box("t_wood_old", (x, -d / 2, 0.24 + hf / 2), (0.18, 0.04, hf))
+    m.box("t_wood_old", (0, -d / 2, 0.24 + hf - 0.2), (w, 0.04, 0.4))             # header over the door
+    for k in range(4):                                                            # the plank door
+        x = -0.4 + 0.2667 * k
+        m.box("t_timber", (x, -d / 2 - 0.02, 0.26 + 0.95), (0.255, 0.04, 1.9))
+    m.box("g_black", (0, -d / 2 - 0.035, 1.85), (0.17, 0.02, 0.17), rot=(0, math.radians(45), 0))   # a diamond vent cut in it
+    for z in (0.6, 1.6):
+        m.box("t_timber", (0, -d / 2 - 0.06, z), (0.98, 0.025, 0.1))              # door battens
+    m.box("t_timber", (0.42, -d / 2 - 0.08, 1.15), (0.2, 0.03, 0.05))             # the latch
+    m.box("t_galv", (0, 0, 0.24 + (hf + hb) / 2 + 0.06), (w + 0.36, d + 0.5, 0.035), rot=(math.atan2(hb - hf, d), 0, 0))   # tin roof
+    return m.finish()
+
+
+def c_clothesline():
+    """A camp clothesline: two cedar posts with cross arms, a sagging rope, and shirts, a union suit, a towel and
+    socks pegged out to dry."""
+    m = Mesh("Clothesline")
+    L_, H_ = 5.2, 1.95
+    for x in (-L_ / 2, L_ / 2):
+        m.cyl("t_wood_old", (x, 0, 0), 0.06, H_ + 0.1, sides=8)
+        m.box("t_wood_old", (x, 0, H_ - 0.05), (0.07, 0.7, 0.07))
+        m.beam("t_wood_old", (x, 0, 0), (x * 0.8, 0, 1.0), 0.03)                  # a brace
+    n_ = 12
+    sag = lambda u: H_ - 0.22 * (1 - (2 * u - 1) ** 2)
+    for k in range(n_):                                                           # the rope, sagging under the wash
+        u0, u1 = k / n_, (k + 1) / n_
+        m.beam("t_canvas", (-L_ / 2 + L_ * u0, 0, sag(u0)), (-L_ / 2 + L_ * u1, 0, sag(u1)), 0.008)
+    for u, wd, hh, col_ in ((0.14, 0.62, 0.72, "t_red"), (0.31, 0.7, 1.05, "t_canvas"), (0.5, 0.62, 0.72, "t_plaster"),
+                            (0.67, 0.5, 0.8, "t_canvas"), (0.8, 0.12, 0.36, "t_plaster"), (0.86, 0.12, 0.36, "t_plaster")):
+        x, z = -L_ / 2 + L_ * u, sag(u)
+        m.box(col_, (x, 0, z - hh / 2), (wd, 0.018, hh), rot=(0.06, 0, 0))        # hanging cloth
+        if hh in (0.72,):                                                          # shirt sleeves hanging at the sides
+            for sx in (-1, 1):
+                m.box(col_, (x + sx * (wd / 2 + 0.07), 0, z - 0.3), (0.15, 0.018, 0.55), rot=(0.06, sx * 0.25, 0))
+        if hh == 1.05:                                                            # the union suit's legs
+            for sx in (-1, 1):
+                m.box(col_, (x + sx * 0.19, 0, z - hh - 0.3), (0.26, 0.018, 0.62), rot=(0.06, 0, 0))
+    return m.finish()
+
+
+def c_campyardkit():
+    """Working clutter for a cow camp's yard: a chopping block with an axe in it and split firewood, a washstand
+    with a tin basin, a bucket and a towel, a rail with saddle blankets and a coiled lariat, and a wagon wheel leaning
+    on a post with a lantern."""
+    import random as _r
+    rng = _r.Random(1218)
+    m = Mesh("CampYardKit")
+    rx_ = Matrix.Rotation(math.radians(90), 4, 'X')
+    # chopping block, axe, split wood
+    m.cyl("t_wood_old", (0, 0, 0), 0.3, 0.5, sides=12)
+    m.beam("t_timber", (0.05, 0, 0.5), (0.4, 0.1, 1.05), 0.035)                   # axe helve
+    m.box("t_iron", (0.07, 0.02, 0.56), (0.2, 0.035, 0.12), rot=(0, 0.6, 0.25))   # axe head sunk in the block
+    for k in range(11):
+        a_, r_ = rng.uniform(0, 6.283), rng.uniform(0.55, 1.5)
+        m.box("t_timber", (r_ * math.cos(a_), r_ * math.sin(a_), 0.06), (0.42, 0.11, 0.1), rot=(0, 0, rng.uniform(0, 3.1)))
+    # washstand
+    wx, wy = 3.2, 0.4
+    for sx in (-0.4, 0.4):
+        for sy in (-0.25, 0.25):
+            m.box("t_wood_old", (wx + sx, wy + sy, 0.4), (0.06, 0.06, 0.8))
+    m.box("t_wood_old", (wx, wy, 0.82), (0.98, 0.64, 0.045))
+    m.box("t_wood_old", (wx, wy, 0.3), (0.9, 0.56, 0.03))
+    m.cyl("t_galv", (wx - 0.12, wy, 0.845), 0.2, 0.11, sides=14, r1=0.25)         # tin basin
+    m.cyl("t_galv", (wx + 0.3, wy + 0.05, 0.315), 0.13, 0.26, sides=12, r1=0.15)  # bucket under it
+    m.box("t_canvas", (wx + 0.5, wy, 0.6), (0.02, 0.34, 0.5))                     # towel over the end
+    m.box("t_plaster", (wx + 0.28, wy - 0.15, 0.86), (0.1, 0.07, 0.04))           # soap
+    # a rail on two crossed-leg trestles with saddle blankets aired over it
+    ry0 = -2.6
+    for x in (-1.2, 1.2):
+        for sy in (-1, 1):
+            m.beam("t_wood_old", (x, ry0 + sy * 0.45, 0), (x, ry0 - sy * 0.12, 1.12), 0.045)
+    m.cyl("t_wood_old", (-1.45, ry0, 1.02), 0.06, 2.9, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    for x, col_ in ((-0.6, "t_red"), (0.6, "t_canvas")):
+        for sy in (-1, 1):                                                        # blanket hanging down both sides
+            m.box(col_, (x, ry0 + sy * 0.16, 0.82), (0.7, 0.03, 0.52), rot=(sy * 0.28, 0, 0))
+        m.box(col_, (x, ry0, 1.09), (0.7, 0.3, 0.03))
+    for k in range(3):                                                            # a coiled lariat hung over the rail's end
+        for q in range(10):
+            a0, a1 = 6.283 * q / 10, 6.283 * (q + 1) / 10
+            rr_ = 0.2 - 0.012 * k
+            m.beam("t_canvas", (1.32 + 0.02 * k, ry0 + rr_ * math.cos(a0), 0.8 + rr_ * math.sin(a0)),
+                   (1.32 + 0.02 * k, ry0 + rr_ * math.cos(a1), 0.8 + rr_ * math.sin(a1)), 0.016)
+    # a post with a lantern, and a wagon wheel leaning on it
+    px, py = -2.8, 0.6
+    m.cyl("t_wood_old", (px, py, 0), 0.07, 1.9, sides=8)
+    m.box("t_iron", (px + 0.16, py, 1.78), (0.32, 0.02, 0.02))
+    m.cyl("t_iron", (px + 0.3, py, 1.5), 0.06, 0.05, sides=8)
+    m.cyl("lamp_glass", (px + 0.3, py, 1.55), 0.05, 0.14, sides=8)
+    m.cyl("t_iron", (px + 0.3, py, 1.69), 0.065, 0.05, sides=8, r1=0.02)
+    lean = Matrix.Translation((px + 0.32, py - 0.1, 0.0)) @ Matrix.Rotation(math.radians(-14), 4, 'Y')
+    R_ = 0.62
+    for k in range(12):                                                           # rim in 12 felloes, 12 spokes, hub
+        a0, a1 = 6.283 * k / 12, 6.283 * (k + 1) / 12
+        p0 = lean @ Vector((0, R_ * math.cos(a0), R_ + R_ * math.sin(a0)))
+        p1 = lean @ Vector((0, R_ * math.cos(a1), R_ + R_ * math.sin(a1)))
+        m.beam("t_wood_old", tuple(p0), tuple(p1), 0.06)
+        c_ = lean @ Vector((0, 0, R_))
+        m.beam("t_wood_old", tuple(c_), tuple(p0), 0.03)
+    hub = lean @ Vector((-0.08, 0, R_))
+    hub2 = lean @ Vector((0.08, 0, R_))
+    m.beam("t_iron", tuple(hub), tuple(hub2), 0.16)
+    return m.finish()
+
+
 def c_campkit():
     """A cow camp's gear round the fire (the fire itself is its own prop, at the middle): three bedrolls, a saddle
     for a pillow, a log to sit on, an iron tripod with a coffee pot over the fire, a dutch oven and tin plates."""
@@ -5225,7 +5762,7 @@ def c_adobewall():
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
                    ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge), ("WindPump", c_windpump),
                    ("ChuckWagon", c_chuckwagon), ("SaddleShed", c_saddleshed),
-                   ("Cattails", c_cattails), ("CampKit", c_campkit), ("SaltLick", c_saltlick), ("WoodCross", c_gravecross)]   # the west (B1010-B1019)
+                   ("Cattails", c_cattails), ("CampKit", c_campkit), ("SaltLick", c_saltlick), ("WoodCross", c_gravecross), ("Yucca", c_yucca), ("Outhouse", c_outhouse), ("Clothesline", c_clothesline), ("CampYardKit", c_campyardkit)]   # the west (B1010-B1019)
 
 
 
@@ -5233,36 +5770,78 @@ COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPo
 # User, Dec 24: the sea shrank to about 2 sq mi and its old bed holds new places ("new landmarks are good").
 def c_sunflower():
     """A clump of six sunflowers, 1.7-2.4 m tall over about 2 m of ground, their big heads turned toward -y
-    (place them facing the sun). Six plants, not four, so a field of clumps reads as a full stand (B1115)."""
+    (place them facing the sun). Six plants, not four, so a field of clumps reads as a full stand (B1115).
+    B1984: drawn as the plant grows, not from boxes: a round stem that bends over into the neck, heart-shaped leaves
+    folded along the midrib on short stalks, a seed disc with a ring of green bracts behind it, and two rings of
+    pointed ray petals, every other one longer, each a little curled."""
     import random
     rnd = random.Random(1113)
     m = Mesh("Sunflower")
+
+    def both(mat, pts):
+        m.poly(mat, pts)
+        m.poly(mat, pts[::-1])
+
     for k in range(6):
         a0 = 2 * math.pi * k / 6 + rnd.uniform(-0.4, 0.4)
         rr = 0.0 if k == 0 else rnd.uniform(0.45, 0.95)
         x0, y0 = rr * math.cos(a0), rr * math.sin(a0)
         hh = rnd.uniform(1.7, 2.4)
         lean = rnd.uniform(-0.12, 0.12)
-        top = (x0 + lean, y0 - 0.1, hh)
-        m.beam("g_leaf", (x0, y0, 0.0), top, 0.04)                                            # stem
-        for t, side in ((0.3, 1), (0.52, -1), (0.74, 1)):                                     # leaves, broad and drooping
-            cx, cy, cz = x0 + lean * t, y0 - 0.1 * t, hh * t
-            a = rnd.uniform(0, 6.283)
-            m.box("g_leaf", (cx + 0.2 * side * math.cos(a), cy + 0.2 * side * math.sin(a), cz - 0.05),
-                  (0.40, 0.24, 0.015), rot=(0.4 * side, 0.0, a))
-        hx, hy, hz = top
-        rx = Matrix.Rotation(math.radians(72 + rnd.uniform(-10, 10)), 4, 'X')                 # the head nods toward -y
-        rot = Matrix.Translation((hx, hy, hz)) @ rx
-        r = rnd.uniform(0.17, 0.24)
-        m.cyl("t_seedhead", (0, 0, 0), r, 0.07, sides=8, rot=rot)
-        m.cyl("g_leaf", (0, 0, 0), r * 1.03, 0.03, sides=8, rot=rot @ Matrix.Translation((0, 0, -0.04)))    # green back
-        for q in range(10):                                                                    # petals
-            a = 2 * math.pi * q / 10
-            pr = Matrix.Rotation(a, 4, 'Z')
-            M = rot @ pr @ Matrix.Translation((r + 0.09, 0, 0.03)) @ Matrix.Diagonal((0.2, 0.1, 0.012, 1))
-            res = bmesh.ops.create_cube(m.bm, size=1.0)
-            bmesh.ops.transform(m.bm, matrix=M, verts=res["verts"])
-            m._tag({f for v in res["verts"] for f in v.link_faces}, "t_petal")
+        nod = math.radians(rnd.uniform(58, 80))                                              # how far the head tips forward
+        # the stem's middle line: up, leaning a little, then curving over toward -y at the neck
+        line = [Vector((x0 + lean * t, y0 - 0.04 * t, hh * t)) for t in (0.0, 0.3, 0.6, 0.86)]
+        neck = line[-1]
+        line += [neck + Vector((lean * 0.07, -0.05, hh * 0.085)), neck + Vector((lean * 0.1, -0.13, hh * 0.125))]
+        rads = [0.034, 0.03, 0.026, 0.022, 0.02, 0.019]
+        rings = []
+        for i, (c, r) in enumerate(zip(line, rads)):
+            t = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+            sx = t.cross(Vector((0, 1, 0))).normalized()
+            sy = sx.cross(t).normalized()
+            rings.append([c + sx * (r * math.cos(2 * math.pi * j / 5)) + sy * (r * math.sin(2 * math.pi * j / 5)) for j in range(5)])
+        for r0, r1 in zip(rings, rings[1:]):
+            for j in range(5):
+                m.poly("g_leaf", [r0[j], r0[(j + 1) % 5], r1[(j + 1) % 5], r1[j]])
+        for t, turn in ((0.22, 0.0), (0.42, 2.4), (0.62, 4.8), (0.8, 7.2)):         # leaves, one at each joint, spiraling up
+            c = Vector((x0 + lean * t, y0 - 0.04 * t, hh * t))
+            a = a0 + turn + rnd.uniform(-0.3, 0.3)
+            out = Vector((math.cos(a), math.sin(a), 0))
+            side = Vector((-math.sin(a), math.cos(a), 0))
+            ln = rnd.uniform(0.3, 0.4) * (1.15 - 0.5 * t)                                        # big low leaves, smaller near the head
+            wd = ln * 0.42
+            st = c + out * 0.09 + Vector((0, 0, 0.03))                                           # the leaf stalk
+            m.beam("g_leaf", c, st, 0.012)
+            droop = rnd.uniform(0.25, 0.5)
+            mid = [st, st + out * (ln * 0.45) + Vector((0, 0, 0.02 - ln * 0.1 * droop)), st + out * (ln * 0.8) + Vector((0, 0, -ln * 0.35 * droop)),
+                   st + out * ln + Vector((0, 0, -ln * 0.75 * droop))]
+            for sg in (-1, 1):                                                                 # two halves, lifted at the edges: a fold along the midrib
+                edge = [st - out * (ln * 0.07) + side * (sg * wd * 0.55) + Vector((0, 0, 0.035)),
+                        mid[1] + side * (sg * wd) + Vector((0, 0, 0.04)), mid[2] + side * (sg * wd * 0.62) + Vector((0, 0, 0.025))]
+                quads = ([mid[0], edge[0], edge[1], mid[1]], [mid[1], edge[1], edge[2], mid[2]], [mid[2], edge[2], mid[3]])
+                for q in quads:
+                    both("g_leaf", q if sg > 0 else q[::-1])
+        top = line[-1]
+        rot = Matrix.Translation(top) @ Matrix.Rotation(nod, 4, 'X')                            # the head faces -y and a little up
+        r = rnd.uniform(0.15, 0.2)
+        m.cyl("t_seedhead", (0, 0, 0), r, 0.035, sides=10, rot=rot @ Matrix.Translation((0, 0, 0.012)))
+        # B1984, second pass: the disc is not a flat black coin. Its middle is a low paler dome of unripe florets.
+        m.cyl("t_seedcenter", (0, 0, 0), r * 0.58, 0.024, sides=10, r1=r * 0.3, rot=rot @ Matrix.Translation((0, 0, 0.047)))
+        m.cyl("g_leaf", (0, 0, 0), r * 1.02, 0.05, sides=8, r1=r * 0.25, rot=rot @ Matrix.Rotation(math.pi, 4, 'X') @ Matrix.Translation((0, 0, 0.0)))   # the green cup behind
+        for ring_, (count, length, lift, off) in enumerate(((11, 1.28, 0.02, 0.0), (11, 1.0, 0.035, 0.5))):
+            for q in range(count):
+                a = 2 * math.pi * (q + off) / count + rnd.uniform(-0.06, 0.06)
+                L = r * length * rnd.uniform(0.85, 1.1)
+                w = r * 0.24
+                curl = rnd.uniform(-0.25, 0.35) * L
+                M = rot @ Matrix.Rotation(a, 4, 'Z')
+                pts = [M @ Vector(v) for v in ((r * 0.86, 0, lift), (r + L * 0.4, w, lift + 0.012 + curl * 0.3), (r + L, 0, lift + curl), (r + L * 0.4, -w, lift + 0.012 + curl * 0.3))]
+                both("t_petal", pts)
+        for q in range(8):                                                                     # pointed green bracts showing behind the petals
+            a = 2 * math.pi * (q + 0.25) / 8
+            M = rot @ Matrix.Rotation(a, 4, 'Z')
+            pts = [M @ Vector(v) for v in ((r * 0.8, 0.045, -0.012), (r * 1.32, 0, -0.03), (r * 0.8, -0.045, -0.012))]
+            both("g_leaf", pts)
     return m.finish()
 
 
@@ -5800,6 +6379,43 @@ def mer_dome(kind="Home"):
             continue
         _porthole(m, a, 2.2, 0.42, 4.80, 4.35)
     _mer_room(m, kind, cols)
+    # lived-in touches every dome shares (B1984): strings of small pearls looped under the cornice, kelp garlands
+    # hanging beside the windows, and a coral in a stone urn each side of the door
+    for k in range(16):
+        a0, a1 = math.radians(22.5 * k), math.radians(22.5 * (k + 1))
+        if min(abs(a0 - math.radians(270)), abs(a1 - math.radians(270))) < 0.2:
+            continue
+        for j in range(1, 8):
+            a = a0 + (a1 - a0) * j / 8
+            z = 3.22 - 0.26 * math.sin(math.pi * j / 8)
+            _ball(m, "m_glow" if j == 4 else "m_shell", (4.22 * math.cos(a), 4.22 * math.sin(a), z), 0.045 if j != 4 else 0.07, seg=6)
+    for k in range(8):
+        a = math.radians(45 * k)
+        if abs(a - math.radians(270)) < 0.6:
+            continue
+        x, y = 4.2 * math.cos(a), 4.2 * math.sin(a)
+        for j in range(3):                                                                    # three strands of kelp, each a little longer
+            d = (j - 1) * 0.09
+            sx, sy = x - d * math.sin(a), y + d * math.cos(a)
+            m.beam("m_kelpstem", (sx, sy, 3.25), (sx - 0.05 * math.cos(a), sy - 0.05 * math.sin(a), 2.45 - 0.2 * (j % 2)), 0.02)
+            for q in range(4):
+                z = 3.05 - 0.2 * q - 0.05 * j
+                m.box("m_kelpleaf", (sx - 0.05 * math.cos(a), sy - 0.05 * math.sin(a), z), (0.16, 0.012, 0.07), rot=(0.5 if q % 2 else -0.5, 0, a + math.pi / 2))
+    for sgn, mats in ((-1, ("t_coral_pink", "t_coral_red")), (1, ("t_coral_purple", "t_coral_yellow"))):
+        a = math.radians(270 + sgn * 27)
+        ux, uy = 3.75 * math.cos(a), 3.75 * math.sin(a)
+        m.cyl("m_stone", (ux, uy, MER_FLOOR), 0.16, 0.12, sides=12, r1=0.26)
+        m.cyl("m_stone", (ux, uy, MER_FLOOR + 0.12), 0.26, 0.34, sides=12, r1=0.3)
+        m.cyl("m_shell", (ux, uy, MER_FLOOR + 0.46), 0.32, 0.05, sides=12, r1=0.27)
+        for j in range(9):                                                                    # a branching coral
+            b = 2.4 * j
+            lean = 0.1 + 0.035 * j
+            top = (ux + lean * math.cos(b), uy + lean * math.sin(b), MER_FLOOR + 0.95 + 0.07 * (j % 4))
+            mid = (ux + 0.5 * lean * math.cos(b), uy + 0.5 * lean * math.sin(b), MER_FLOOR + 0.72)
+            m.beam(mats[j % 2], (ux, uy, MER_FLOOR + 0.48), mid, 0.045)
+            m.beam(mats[j % 2], mid, top, 0.032)
+            m.beam(mats[j % 2], mid, (top[0] + 0.1 * math.sin(b), top[1] - 0.1 * math.cos(b), top[2] - 0.12), 0.024)
+        cols.append((ux, uy, MER_FLOOR + 0.3, 0.6, 0.6, 0.6))
     cols.append((0, 0, MER_FLOOR - 0.1, 8.6, 8.6, 0.2))                                         # floor
     return m.finish(), cols
 
@@ -7064,21 +7680,19 @@ def desert_street(name, edged=True):
             y0 = sgn * (core + reach / 2 - 0.05)
             m.box("t_street_dirt", (x + w / 2, y0, -0.071), (w + 0.1, reach + 0.1, 0.2), rot=(0, 0, rng.uniform(-0.06, 0.06)))
             x += w
-    for y in (-0.85, 0.85):                                            # wheel ruts: broken, narrow, wandering a little
-        x = -L / 2
-        while x < L / 2 - 0.1:
-            w = min(rng.uniform(0.7, 1.6), L / 2 - x)
-            if rng.random() > 0.15:
-                m.box("t_street_rut", (x + w / 2, y + rng.uniform(-0.07, 0.07), 0.0315),
-                      (w, rng.uniform(0.16, 0.26), 0.004), rot=(0, 0, rng.uniform(-0.04, 0.04)))
-            x += w + rng.uniform(0.0, 0.25)
-    x = -L / 2                                                         # hoof-worn patches down the middle
-    while x < L / 2 - 0.3:
-        w = rng.uniform(0.4, 1.0)
-        if rng.random() > 0.35:
-            m.box("t_street_rut", (x + w / 2, rng.uniform(-0.12, 0.12), 0.031),
-                  (w, rng.uniform(0.25, 0.5), 0.003), rot=(0, 0, rng.uniform(-0.3, 0.3)))
-        x += w + rng.uniform(0.3, 1.0)
+    for k, x in enumerate((-3.2, -1.6, 0.0, 1.6, 3.2)):                # turned patches of the same earth, so its grain never runs in rows (B1984)
+        top = 0.0306 if k % 2 == 0 else 0.0312
+        m.box("t_street_dirt", (x + rng.uniform(-0.15, 0.15), rng.uniform(-1.3, 1.3), top - 0.001), (rng.uniform(1.6, 2.0), rng.uniform(1.4, 1.8), 0.002),
+              rot=(0, 0, rng.uniform(0.35, 1.2) * (1 if k % 2 else -1)))
+    # wheel ruts: one unbroken, faint track each side that drifts a little and fades at its edges (B1984: the short
+    # dark bars read as dashed stripes down the street). Each joins the next piece at the same place, y = +-0.85.
+    for y in (-0.85, 0.85):
+        n = 20
+        ys = [y + (0.0 if k in (0, n) else 0.09 * math.sin(0.9 * k + y * 3.0) + rng.uniform(-0.02, 0.02)) for k in range(n + 1)]
+        for k in range(n):
+            x0, x1 = -L / 2 + L * k / n, -L / 2 + L * (k + 1) / n
+            wide = 0.2 + 0.05 * math.sin(1.7 * k + y)
+            m.beam("t_street_rut", (x0 - 0.01, ys[k], 0.0325), (x1 + 0.01, ys[k + 1], 0.0325), wide, 0.002)
     if edged:
         for sgn in (-1, 1):
             x = -L / 2 + 0.2

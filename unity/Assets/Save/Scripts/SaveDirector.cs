@@ -30,6 +30,9 @@ namespace Saves
             Loading = false;
         }
         public bool Loading { get; private set; }
+        /// <summary>While Loading: the step the load is on, in words, and how far it is (0 to 1), for the loading card.</summary>
+        public string LoadStep { get; private set; } = "";
+        public float LoadPart { get; private set; }
         /// <summary>Show the title screen when the scene comes up (true at launch, false after a switch).</summary>
         bool titleOnLoad = true;
         /// <summary>Play the opening story when the scene comes up (a new profile or a new game).</summary>
@@ -79,6 +82,7 @@ namespace Saves
             if (Player == null) return;
             Loading = false;
             Profiles.Frozen = false;
+            Ranch.LoadCard.Done(0.8f, 6f);                 // the card stays while the first frames of the ranch settle
             RestoreSpot();
             spotAt = Time.unscaledTime + 4f;
             menu.SceneReady(titleOnLoad, welcome, openingOnLoad);
@@ -175,12 +179,22 @@ namespace Saves
             var old = SceneManager.GetActiveScene();
             var blank = SceneManager.CreateScene("Loading " + Time.frameCount);
             SceneManager.SetActiveScene(blank);
+            LoadStep = "Putting the last ranch away"; LoadPart = 0.05f;
             var unload = SceneManager.UnloadSceneAsync(old);
             if (unload != null) while (!unload.isDone) yield return null;
+            LoadPart = 0.15f;
             yield return Resources.UnloadUnusedAssets();
             System.GC.Collect();
+            LoadStep = "Loading the ranch and the world"; LoadPart = 0.2f;
             var op = SceneManager.LoadSceneAsync(index, LoadSceneMode.Single);
-            if (op == null) { Loading = false; Profiles.Frozen = false; }
+            if (op == null) { Loading = false; Profiles.Frozen = false; yield break; }
+            // Unity reports the load as 0 to 0.9, then sets the scene up in one go.
+            while (!op.isDone)
+            {
+                LoadPart = 0.2f + 0.7f * Mathf.Clamp01(op.progress / 0.9f);
+                if (op.progress >= 0.89f) LoadStep = "Setting up the ranch (a few seconds)";
+                yield return null;
+            }
         }
 
         void SaveSpot()

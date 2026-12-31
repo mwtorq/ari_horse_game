@@ -277,8 +277,10 @@ namespace HorseChapter.UiLook.EditorTools
 
         static void One(Camera cam, int w, int h, bool talk, string path, bool demo = true)
         {
-            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            rt.Create();
+            // One render target and one readback texture per size, kept for the whole run (ShotMemory, B809):
+            // a new pair for each of the 560 HUD stills was never handed back on the build machine, and
+            // check build 3697 was killed for memory at still 547.
+            var rt = global::Ranch.EditorTools.ShotMemory.Target(w, h);
             for (int pass = 0; pass < 2; pass++)
             {
                 var request = new RenderPipeline.StandardRequest { destination = rt };
@@ -378,14 +380,12 @@ namespace HorseChapter.UiLook.EditorTools
                 UnityEngine.Object.DestroyImmediate(owner);
             }
             Debug.Log($"[HUD] {Path.GetFileName(path)}: OnGUI of {calls} components, {fails} failed{(fails > 0 ? " (first: " + firstFail + ")" : "")}");
-            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            var tex = global::Ranch.EditorTools.ShotMemory.Readback(w, h);
             tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
             tex.Apply();
             RenderTexture.active = prev;
             File.WriteAllBytes(path, tex.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(tex);
-            rt.Release();
-            UnityEngine.Object.DestroyImmediate(rt);
+            global::Ranch.EditorTools.ShotMemory.After(rt, path);
         }
 
         /// <summary>Button labels that did not fit their button at some device size, "device: label".</summary>
@@ -450,7 +450,7 @@ namespace HorseChapter.UiLook.EditorTools
                 b.Say("Every horse deserves a little something. Give two treats to a horse for me, and come and tell me when you have.", "Reward: 30 coins, 18 XP");
                 Vector3 head = cam.transform.position + cam.transform.forward * 6f + cam.transform.up * 0.4f;
                 b.Draw("Mary, treat shop owner", head, u);
-                Ranch.RanchHud.Button(new Rect(bh * 0.5f, GameScreen.height * 0.42f + bh * 1.25f, bh * 2.6f, bh), "Close", style);
+                Ranch.RanchHud.Button(Ranch.RanchHud.Side(new Rect(bh * 0.5f, GameScreen.height * 0.42f + bh * 1.25f, bh * 2.6f, bh)), "Close", style);   // where RanchQuests puts it (B1967)
             }
             else
             {
