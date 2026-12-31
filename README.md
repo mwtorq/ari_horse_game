@@ -444,8 +444,8 @@ Each sport has a venue out in the countryside, with a host:
   - Their elevators have brushed steel doors, their security gates are steel posts with card readers and glass flaps, their runners have walnut borders and gilt-outlined lozenges, and each tower's full name fits the band over the elevators.
   - Their lobby rugs have a walnut inner line, corner lozenges and a colored medallion, and the sofas have contrasting cushions.
   - The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
-  - A long woven runner leads from its doors to the bar, and three green-shaded lamps hang over the bar stools.
-  - Elevator doors across the city have pressed panels, kick plates, a sill plate and a brass call plate, and terrazzo floors have fine chips.
+  - A long ribbed brown mat leads from its doors to the bar, and three green-shaded lamps hang over the bar stools.
+  - Elevator doors across the city have brass kick plates, a sill plate, dark reveals and a brass call plate, and terrazzo floors have fine chips.
   - Under its beams and wagon wheel lights, the tavern has booths, round tables with a checkers game, wing chairs by a stone fireplace, a dart board, and a small stage with an upright piano and a fiddle.
   - Two low stone steps lead up to each of its doors, so you walk in from the street without catching on the sill.
   - Its fireplace is coursed stone around a sooty firebox on a raised hearth, with logs burning on an iron grate, firelight on the floor, a chimney breast to the ceiling and an oak mantel with candlesticks and a clock.

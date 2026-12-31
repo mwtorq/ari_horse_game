@@ -762,9 +762,7 @@ def lifts(m, x, y, z, n=3, gap=3.0, face=-1, frame="g_gold", door="t_iron"):
         for e in (-1, 1):
             m.box("g_black", (lx + e * 0.765, y + face * 0.075, z + 1.2), (0.03, 0.03, 2.3))
             dx = lx + e * 0.38
-            for bx, bz, bw, bh in ((0, 0.86, 0.5, 0.012), (0, -0.4, 0.5, 0.012), (-0.25, 0.23, 0.012, 1.27), (0.25, 0.23, 0.012, 1.27)):
-                m.box("t_iron", (dx + bx, f, z + 1.2 + bz), (bw, 0.006, bh))
-            m.box("t_iron", (dx, f, z + 0.2), (0.7, 0.008, 0.3))
+            m.box(frame, (dx, f, z + 0.2), (0.7, 0.008, 0.3))               # a brass kick plate (black lines read as drawn on, build 3711)
         m.box("g_black", (lx, y + face * 0.075, z + 2.365), (1.5, 0.03, 0.03))
         m.box("t_steel", (lx, y + face * 0.06, z + 0.012), (1.56, 0.12, 0.024))
         m.box(frame, (lx + 1.1, y + face * 0.07, z + 1.2), (0.16, 0.012, 0.36))
@@ -14279,7 +14277,7 @@ def rail_fence(m, x0, y0, x1, y1, z, h=1.7):
         m.box("t_iron", (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z + h / 2 + 0.04), (0.02, 0.02, h - 0.1))
 
 
-def marble_bust(m, x, y, z, k=0, mat="t_marble_cream"):
+def marble_bust(m, x, y, z, k=0, mat="t_white"):
     """A carved portrait on a turned foot, facing -y (B1707): shoulders, a neck, a face with brow, nose, lips and
     chin, ears, and waved hair with a knot (it was a ball on a bell)."""
     m.cyl(mat, (x, y, z), 0.17, 0.05, sides=24)
@@ -14331,7 +14329,7 @@ def gallery_piece(m, x, y, z, k):
                 e = (1 - math.cos(math.pi * t)) / 2
                 fine.append((h0 + (h1 - h0) * t, r0 + (r1 - r0) * e))
         fine.append(prof[-1])
-        smooth_lathe(m, "t_marble_cream", [(V((x + 0.06 * math.sin(h * 2.2), y, z + h)), r) for h, r in fine], sides=30)
+        smooth_lathe(m, "statue", [(V((x + 0.06 * math.sin(h * 2.2), y, z + h)), r) for h, r in fine], sides=30)
     elif kind == 3:                                                # a bronze horse's head on a stem
         m.cyl("statue", (x, y, z), 0.05, 0.4, sides=8)
         rod(m, "statue", (x, y + 0.05, z + 0.4), (x, y - 0.05, z + 0.95), 0.17, 0.13, sides=12)          # neck
@@ -18720,8 +18718,9 @@ def old_town_in(m):
     tavern_corner(m, x0, x1, y0, y1, F)
     # B1984 (build 3708 still: a wide bare floor between the tables and the bar): a long woven runner with a dark
     # border from the doors to the bar, and three green-shaded pendants over the bar stools
-    m.box("g_leather", (-1.0, -0.6, F + 0.036), (2.3, 7.4, 0.004))
-    m.box("t_weave_red", (-1.0, -0.6, F + 0.04), (2.0, 7.1, 0.006))
+    m.box("g_leather", (-1.0, -0.6, F + 0.036), (2.3, 7.4, 0.004))              # brown ribbed matting (bright red read as a toy, build 3711)
+    for q in range(12):
+        m.box("g_leather", (-1.0 - 1.045 + q * 0.19, -0.6, F + 0.042), (0.07, 7.3, 0.008))
     for x in (0.6, 3.0, 5.4):
         pendant(m, x, y1 - 2.0, F + BAYm + 0.6, drop=1.3, shade="t_green")
     for k in range(3):                                                    # barrels by the bar
