@@ -278,7 +278,7 @@ namespace Jobs
                     new Step("Trim and rasp the hoof", "Finn: \"Take off just the new growth and keep it level. Never into the white line.\"") { act = "Trim the hoof", o = 2.3f, s = -4f, legs = new[] {
                         L.At(1.3f, -4.2f).Do("low", 5f, "Rasping the hoof level", 0.45f).Look(2.3f, -4.2f).With("rasp") } },
                     new Step("Shape the new shoe at the anvil", "Finn: \"Hot shoe, a few blows on the horn, and check it against the hoof.\"") { act = "Take the hammer", o = 1.4f, s = -0.8f, legs = new[] {
-                        L.At(2.4f, -0.8f).Do("hammer", 6f, "Hammering the shoe", 0.8f).Look(1.4f, -0.8f) } },
+                        L.At(2.0f, -0.8f).Do("hammer", 6f, "Hammering the shoe", 0.92f).Look(1.4f, -0.8f) } },
                     new Step("Fit and nail on the shoe", "Finn: \"Nails angle out through the wall, then clinch them over. Neat job.\"") { act = "Fit the shoe", o = 2.3f, s = -4f, legs = new[] {
                         L.At(1.3f, -4.2f).Do("nail", 5.5f, "Nailing on the shoe", 0.45f).Look(2.3f, -4.2f) } },
                     new Step("Walk him out and check he's sound", "Finn: \"Even on all four. He's good for another six weeks.\"") { act = "Untie him", o = 2.3f, s = -4f, legs = new[] {
