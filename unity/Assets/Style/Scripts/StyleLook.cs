@@ -132,10 +132,24 @@ namespace Style
             // light band flattened a face to one pale tone with a bright drawn highlight, so skin read as wax. They take
             // the real falloff, relief and matte highlight that a PC already had.
             m.SetFloat(ToonNatural, pc || (body && IsPerson(m.name)) ? 1f : 0f);
+            // Skin in shade is warm, from the light that passes through it; the cool shade tint of walls and cloth made
+            // a face's shaded side gray, like wax or plaster.
+            if (body && IsSkin(m.name)) m.SetColor(ToonShadeTint, SkinShade);
             m.SetFloat(ToonEdgeToMask, pc && m.IsKeywordEnabled("_ALPHATEST_ON") ? 1f : 0f);
             return true;
         }
         static bool leafLooked;
+
+        static readonly int ToonShadeTint = Shader.PropertyToID("_ShadeTint");
+        static readonly Color SkinShade = new Color(1.10f, 0.95f, 0.90f, 1f);
+
+        /// <summary>A person's skin: the townsfolk's, the rider's and the merfolk's skin materials and the city people's heads.</summary>
+        static bool IsSkin(string n)
+        {
+            if (!IsPerson(n)) return false;
+            n = n.ToLowerInvariant();
+            return n.Contains("skin") || (n.StartsWith("rb_") && n.Contains("_head"));
+        }
 
         /// <summary>A material of a person: the named townsfolk, the city and background people, the rider or the merfolk.</summary>
         static bool IsPerson(string n)

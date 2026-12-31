@@ -816,7 +816,7 @@
    "model": "Townsfolk_Frank",
    "name": "M_Frank_Skin",
    "baseMap": "Frank_Skin_col.jpg",
-   "normalMap": "",
+   "normalMap": "Frank_Skin_nor.png",
    "color": [
     0.9,
     0.85,
@@ -978,7 +978,7 @@
    "model": "Townsfolk_Rosa",
    "name": "M_Rosa_Skin",
    "baseMap": "Rosa_Skin_col.jpg",
-   "normalMap": "",
+   "normalMap": "Rosa_Skin_nor.png",
    "color": [
     0.9,
     0.85,
@@ -1140,7 +1140,7 @@
    "model": "Townsfolk_Juan",
    "name": "M_Juan_Skin",
    "baseMap": "Juan_Skin_col.jpg",
-   "normalMap": "",
+   "normalMap": "Juan_Skin_nor.png",
    "color": [
     0.9,
     0.85,
@@ -1302,7 +1302,7 @@
    "model": "Townsfolk_Mary",
    "name": "M_Mary_Skin",
    "baseMap": "Mary_Skin_col.jpg",
-   "normalMap": "",
+   "normalMap": "Mary_Skin_nor.png",
    "color": [
     0.9,
     0.85,
@@ -1446,7 +1446,7 @@
    "model": "Townsfolk_Gary",
    "name": "M_Gary_Skin",
    "baseMap": "Gary_Skin_col.jpg",
-   "normalMap": "",
+   "normalMap": "Gary_Skin_nor.png",
    "color": [
     0.9,
     0.85,
@@ -1590,7 +1590,7 @@
    "model": "Townsfolk_Ray",
    "name": "M_Ray_Skin",
    "baseMap": "Ray_Skin_col.jpg",
-   "normalMap": "",
+   "normalMap": "Ray_Skin_nor.png",
    "color": [
     1,
     1,
@@ -1752,7 +1752,7 @@
    "model": "Townsfolk_Mark",
    "name": "M_Mark_Skin",
    "baseMap": "Mark_Skin_col.jpg",
-   "normalMap": "",
+   "normalMap": "Mark_Skin_nor.png",
    "color": [
     0.9,
     0.85,
@@ -2238,7 +2238,7 @@
    "model": "Townsfolk_Liz",
    "name": "M_Liz_Skin",
    "baseMap": "Cast_Skin_middleage_caucasian_female_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_middleage_caucasian_female_nor.png",
    "color": [
     0.9,
     0.85,
@@ -2400,7 +2400,7 @@
    "model": "Townsfolk_Abby",
    "name": "M_Abby_Skin",
    "baseMap": "Cast_Skin_middleage_asian_female_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_middleage_asian_female_nor.png",
    "color": [
     0.9,
     0.85,
@@ -2562,7 +2562,7 @@
    "model": "Townsfolk_Heather",
    "name": "M_Heather_Skin",
    "baseMap": "Cast_Skin_toigo_light_skin_female_freckles_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_toigo_light_skin_female_freckles_nor.png",
    "color": [
     0.9,
     0.85,
@@ -2724,7 +2724,7 @@
    "model": "Townsfolk_Hilary",
    "name": "M_Hilary_Skin",
    "baseMap": "Cast_Skin_young_caucasian_female_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_young_caucasian_female_nor.png",
    "color": [
     0.9,
     0.85,
@@ -2886,7 +2886,7 @@
    "model": "Townsfolk_Arianna",
    "name": "M_Arianna_Skin",
    "baseMap": "Cast_Skin_young_african_female_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_young_african_female_nor.png",
    "color": [
     1,
     1,
@@ -3048,7 +3048,7 @@
    "model": "Townsfolk_Bob",
    "name": "M_Bob_Skin",
    "baseMap": "Cast_Skin_middleage_african_male_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_middleage_african_male_nor.png",
    "color": [
     1,
     1,
@@ -3210,7 +3210,7 @@
    "model": "Townsfolk_Olivia",
    "name": "M_Olivia_Skin",
    "baseMap": "Cast_Skin_onlytheghosts_young_eurasian_female_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_onlytheghosts_young_eurasian_female_nor.png",
    "color": [
     0.9,
     0.85,
@@ -3390,7 +3390,7 @@
    "model": "Townsfolk_Danny",
    "name": "M_Danny_Skin",
    "baseMap": "Cast_Skin_young_caucasian_male_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_young_caucasian_male_nor.png",
    "color": [
     0.9,
     0.85,
@@ -3552,7 +3552,7 @@
    "model": "Townsfolk_Joe",
    "name": "M_Joe_Skin",
    "baseMap": "Cast_Skin_middleage_african_male_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_middleage_african_male_nor.png",
    "color": [
     1,
     1,
@@ -3714,7 +3714,7 @@
    "model": "Townsfolk_Addie",
    "name": "M_Addie_Skin",
    "baseMap": "Cast_Skin_toigo_light_skin_female_ginger_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_toigo_light_skin_female_ginger_nor.png",
    "color": [
     0.9,
     0.85,
@@ -3876,7 +3876,7 @@
    "model": "Townsfolk_Caroline",
    "name": "M_Caroline_Skin",
    "baseMap": "Cast_Skin_young_asian_female_col.jpg",
-   "normalMap": "",
+   "normalMap": "Cast_Skin_young_asian_female_nor.png",
    "color": [
     0.9,
     0.85,

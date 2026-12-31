@@ -8002,6 +8002,12 @@ def ice_rink(m):
         m.box(("t_red", "t_blue", "g_gold", "t_green")[q % 4], (-7.2 + q * 0.8, hy0 + 0.6, 2.78), (0.14, 0.03, 0.2))
     for k in range(3):
         painting(m, hx0 + 0.13, -17.6 + k * 1.2, 2.2, 0.8, 0.6, axis='y', sgn=1, seed=630 + k * 3, frame="t_wood")
+    # B1984 (build 3708 still: the cocoa end was bare cream wall): winter fair posters either side of the cocoa menu,
+    # a landscape past the rink door, and a doormat inside the street door
+    for y in (-18.75, -14.25):
+        poster(m, hx1 - 0.055, y, 2.35, "fair", 0 if y < -16.5 else 1, h=1.2, axis='y', sgn=-1)
+    painting(m, 6.7, hy1 - 0.055, 2.3, 1.1, 0.8, axis='x', sgn=-1, seed=642, frame="t_wood")
+    m.box("g_leather", (0.0, hy0 + 0.9, 0.212), (1.6, 0.9, 0.014))
     for x in (-4.0, 4.0):
         pendant(m, x, -16.5, 0.2 + 3.8, drop=0.6, shade="t_red")
     return w, d, 13.0, skate_boot
