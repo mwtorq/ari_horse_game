@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - None of them is published to a store.
 - **One game on all:** the iOS, Android and Windows builds come from the same Unity project and the same generated scene, and every feature ships on all three (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 29, 2026 (through PR 1442): in active development.
+Status as of December 30, 2026 (through PR 1457): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -564,6 +564,9 @@ Each sport has a venue out in the countryside, with a host:
   - A nurses' station stands in the middle of the ward, and the exam room has a padded couch, a cabinet with doors and a sink with a faucet.
   - The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards.
   - The City Horse Market is a whole market grounds of four city blocks on the southwest edge, where the road from the country ends at its gate: a brick sale hall with an auction ring and stands, two red stable barns of 24 stalls each, paddocks, a try-out arena, a round pen, a farrier's shed, a hay barn, wash racks, a bunkhouse and parked round-nosed horse trailers with roof vents and tail lights, with its horses for sale standing in the stalls, paddocks and ring.
+  - Beside any horse for sale there, "Buy a horse" opens the dealer's list, so you buy where you are looking (B1953).
+  - Every door of its sale hall can be walked through, with timber frames, stone steps and open barn doors (B1952, B1953).
+  - Its wheelbarrows, wash rack shelves, trailers, sale board and bunkhouse sign and door were rebuilt to look real (B1950, B1951, B1954, B1955, B1956).
   - It also has a Main Street of shops, a market square and the Grand Hotel, and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
@@ -732,6 +735,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - It must never look blocky, voxel, bubbly or chibi.
 - The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame.
 - Every shop and business sign has its own lettering and paint that suit the trade, outside and inside: gold leaf on black for the jeweler and the bookshop, western slab letters on weathered boards for the tack and feed stores, scripts on pastel paint for the bakeries and cafés, red-and-white enamel for the diners, clean enamel for the vet and block-shadow slab letters for the general stores, so no two shops in a town look alike.
+  - The grocery's board over the counter, the NEW ARRIVALS card and the name boards of Rhea's Diner and Lottie's Tea Room are lettered in faces whose S reads as an S (B1960).
 - Every sign face is a distinctive display font (28 of them, such as Rye, Sancreek, Peralta, Limelight, Chango, Lobster and Great Vibes), never a plain or typewriter-like face.
 - Painted signs use proper curly apostrophes, and a name that ends in s takes only the apostrophe: Alexis’ Farm, Otis’ Feed and Seed, Wes’ Tack (B1925).
 - The painted trade boards over the shelves, the OPEN, SALE and thank-you cards and the chalkboard menus inside are lettered the same way.
@@ -778,6 +782,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
 - In the new style, steep banks such as the Red Bluffs show their rock and sand at its true size instead of stretched into smooth streaks down the slope.
 - The tundra's snow is drawn in white drifts with blue hollows all year.
 - Streets in town and the city are a drawn mid gray.
+  - Every street on the city's edge is full width: the outer lane runs on around each step of the edge and through every crossing, with a flush concrete band along its outside, so no lane stops in bare ground (B1957).
+  - You can walk and ride straight under the traffic lights' mast arms; only the pole itself is solid (B1962).
 - Painted house walls are one even color, even the deep red ones.
 - After dark, windows and lamps glow a warm yellow in the new style.
 - On devices that draw without HDR, such as 3 GB iPads, the new style rolls its brightest colors off softly instead of cutting them to white.
@@ -943,6 +949,8 @@ Use those only for testing a branch.
   - Three-dot list > Memory has a button for it (B1730): Frames: Auto, Cooler (always 30, with a lighter picture) or Smooth (60 until the device is warm, even when it can't quite hold 60).
   - Cooler, or a warm or hot device on any setting, draws 85% of the picture size, nearer shadows and simpler edge smoothing.
   - The same page has a Heat line with how warm the device is, whether the game went to Cooler by itself, how many pictures a second it draws, and how much each picture holds.
+  - When the game can't keep even 20 of its 30 pictures a second for twenty seconds, it draws less by itself (B1974): a smaller picture, nearer shadows, and small things and real buildings only nearer by, in two steps, and it steps back after five good minutes.
+  - The Heat line also names the slowest steps of making a picture, in milliseconds, so one picture of the Memory page shows what is slow on that device.
   - Horses behind your back are no longer posed and drawn, except the one you ride or lead.
   - Buttons are measured once instead of on every picture, and screens no longer do a second, empty pass.
   - Small things (street lamps, benches, barrels, fence rails) are drawn only as far away as you can make them out; before, a phone at the City Horse Market drew 963 street lamps in full detail out to nearly a mile.
@@ -1030,6 +1038,7 @@ Use those only for testing a branch.
 - **Paddocks and pastures (B1902):** every board fence on the ranch closes in a piece of ground, and each has a gate.
   - The home pasture runs right up to the barn, with its big gate by the lane and a gate on each side of the barn.
   - There is a back pasture behind the barn, a west paddock beside the house and an east paddock behind the practice arena.
+  - The yard fence meets the barn in line with the end of its side rooms, with a square corner, not partway along the wall (B1964).
 - **Rundown at the start, repaired by you:** broken fence runs and gate, broken stall gates and roof holes in the barn, a seized pump and leaky trough, tired paint, a sagging gutter, loose porch boards, weeds and junk piles.
   - Each spot is fixed with boards, nails and paint (bought at Mark's Equipment) and a short hold-to-fix action.
   - Finishing all of them pays a bonus, and the ranch then matches the "farm fifteen years ago" photo.
@@ -1059,6 +1068,10 @@ Use those only for testing a branch.
 - **Practice arena:** a fenced ring beside the home pasture where two buttons put jumps and barrels up or away (buy more at Mark's).
   - The old fence stands whole and only looks worn until you mend it.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
+  - The house doors swing away from you, and an open door is solid, so nobody walks through it (B1970).
+  - The kitchen table stands lengthwise in the middle of the kitchen, clear of the side door and the hall door, with room to walk around it (B1970).
+  - An open house door keeps you far enough off that a backpack never goes into it (B1970).
+  - Jumping beside a wall, your knee and arms pull in instead of going into the wall (B1972).
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
   - The mudroom has its own door to the outside on the west end of the house, with a stoop, steps and a lantern (B1929).
   - Its ceiling is painted boards with three beams, and the doorway into it is trimmed in wood on both sides and no longer flickers (B1927, B1928).
@@ -1082,6 +1095,7 @@ Use those only for testing a branch.
   - Winter's extra light is set for ground that takes the sky's fill light, so snow reads bright white without washing out.
   - The old snow lying in patches on the ranch's dirt paths stays white beside the trodden tan dirt.
   - Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
+  - Leaves, snow and rain never fall indoors, in any building (B1949).
   - On summer evenings, and late in spring, fireflies blink low over the grass from sunset to near midnight, on dry nights and never indoors.
   - On most cold mornings late in fall, white frost lies on the grass and the ground at dawn and melts off by mid-morning.
   - About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
@@ -1112,6 +1126,8 @@ Use those only for testing a branch.
   - Mowed ground grows back after three game days.
 - **Wash rack** behind the barn for washing a horse.
 - **Farm stand** by the ranch gate (from level 3): put things from your bag on it and open it.
+  - Its FARM STAND board is painted in clear light letters on a dark board, and nothing runs through it: the roof and its rafters rise to the taller front posts and shed water to the back.
+  - Its button says "Cash box: 10" under "Farm stand" when coins wait in the cash box, short enough to fit the button.
   - The stand shows what you put out: up to five kinds lie on its table, the ones you have most of first, whether crops, stones, crystals or finds (B1930).
   - A kind you have plenty of lies in a small heap, and the last one of a kind lies alone.
   - It is self-serve, pay as you go, so it keeps no hours: day and night customers buy at 1.5 times the shop price and the coins wait in the cash box.
@@ -1240,6 +1256,8 @@ Use those only for testing a branch.
   - Horses on show in the sale pens keep their breed's true build, and each horse's picture card frames the whole horse, from a Falabella to a Shire.
   - The farther a seller is from town, the more of its horses are rare: the City Horse Market sells sixteen horses at a time, almost all rare breeds, and they stand in its barns' stalls, its paddocks, its sale ring, its arena and its round pen, each with a card (breed, coat, price, stats) when you walk up;
   - you buy them at the market office inside the gate.
+  - The horses on show are solid, so you walk around them and not through them.
+  - They come out one at a time as you arrive, and the watchers in the sale hall stands appear only once you are near the hall, so the market no longer stutters or holds the game up on a phone.
   - Now and then a homestead where you can stay the night has one or two horses for sale.
   - Horses for sale always stand level and square, wherever the horse they were copied from happened to be grazing.
   - A new horse goes to the lowest free stall.
@@ -1496,6 +1514,11 @@ Use those only for testing a branch.
   - When your horse, a wall or another pet is in their spot, they settle at the nearest free one, or sit where they are (B1863).
   - They stay with you, on every trip and after a break from the game, until you send them home yourself.
   - Send home on the riding button asks for a second tap, so a stray tap can't send them away.
+  - That button sits under Get off, and the other riding buttons stand one row higher while it shows, so the bottom right stays one column (B1965).
+  - Every other button that stood in a second column beside it stands on top of the one column now: Graze while riding, the dressage practice movements, and Jump, Send to stall, To pasture and Sit on foot; only on a screen too short for the column do they keep their place beside it (B1965).
+  - The button for the spot you stand at (Farm stand, Shop, Talk, Start show, Repair, the garden's, the trailer's, the pets' and every other like them) no longer sits large at the left edge: it stands on top of that same column at the bottom right, smaller than it was and still a little bigger than the riding buttons, and several of them stack in their old order (B1967).
+  - Stay the night, Camp here, Sleep and the elevator buttons sit right above whatever that column shows, with no empty rows under them (B1967).
+  - While the bag is open nothing else shows or takes a tap: no button, coin, gem or clock, and the three-dot list can't open over it (B1973).
 
 - Pets walk around shop furniture and around a horse's legs, never through them (B1909, B1911).
 
@@ -1556,6 +1579,7 @@ Use those only for testing a branch.
   - A shop's walls and windows hold at any hour: the doorway is the only way in or out, a step through a wall is taken back, and each build leans a body of your size on every shop wall, window and porch chest and fails if it gets in.
   - Homes, hotels and every other walk-in building in the towns hold the same way: a step through one of their walls is taken back, and each build leans a body on every wall of each of them from both sides.
   - After hours a shop's doors are shut, the OPEN sign by the door says CLOSED, and there is no Shop button.
+  - On a city store the sign lies flat on the brick between the door and the window, and the CLOSED face covers the OPEN one exactly.
   - While a shop is open, its Shop button shows on the step at its door and everywhere inside, all the way to the counter, and never out in the street (B1830, B1833).
   - The riding boots set out by the shop doors have shafts, heels and soles, and the fishing hats are whole straw-colored hats (B1832).
   - The hay bales, sale table, bench and posts on the walks of Rosa's and Juan's barns are solid, and you can sit on Juan's bench (B1831).
@@ -1913,6 +1937,7 @@ Use those only for testing a branch.
 - **City Main Street**: all the city stores line one shopping street with sidewalks and lamps, two rows facing each other: tack, feed, farrier, clothing, gifts, jeweler and bookshop on one side; vet clinic, grocery, bakery, café and diner on the other.
   - The city's stores are real city buildings, bigger than the town's and sized to the trade, standing wall to wall with plate-glass storefronts, a sign band and cornice, and two to six floors of offices and flats above.
   - Gus's Grocery is a supermarket with aisles of shelves, a produce row, hanging aisle boards, a pale vinyl floor and two checkout lanes with belts, registers and candy racks of small packets by the doors, Ida's Horse Feed is a farm supply warehouse with a loading dock, Vera's Vet Clinic is a two-floor animal hospital and Leo's Diner is a full-size diner.
+  - The grocery's hanging aisle boards are lettered on both faces (Canned Goods, Dairy & Eggs, Bread & Cereal, Snacks & Candy), and its bottom shelves hold jugs, crates and family packs instead of plain blocks.
   - Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-story brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
   - Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
   - Jade's Jewelers has glass showcases on dark wood cabinets with brass rims, rings, watches and necklaces on blue velvet inside, two glass towers on plinths, a red runner from the door to the counter on a dark oak floor, and a brass chandelier with two rings of lights over the runner.

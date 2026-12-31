@@ -60,6 +60,7 @@ HOTEL_SHELL = (34.0, 20.4)
 STRIPED = {"bakery", "cafe", "diner", "gifts"}
 CUR = {}
 GONDOLA_FACE = {}
+AISLE_SIGNS = []       # B1961: where the aisle boards hang, lettered in fill_rows
 
 
 # ------------------------------------------------------------------ the storefront (house() front wall, B1090)
@@ -512,20 +513,11 @@ def aisles(m, w, d, BK, cols, theme):
         for yy in (ya + L * 0.33, ya + L * 0.67):                                                   # B1360: hanging aisle boards
             m.box("t_iron", (x, yy, (CEIL + 2.55) / 2), (0.02, 0.02, CEIL - 2.55))
             m.box("t_green" if x < 0 else "t_red", (x, yy, 2.4), (1.1, 0.04, 0.3))
-            m.box("t_white", (x, yy, 2.4), (0.9, 0.05, 0.14))
+            AISLE_SIGNS.append((x, yy, 2.4))             # B1961: lettered on both faces with the goods (fill_rows)
         m.box("t_white", (x, (ya + yb) / 2, FLOOR + 1.95), (1.0, L, 0.04))                      # top cap
         for z in (0.35, 0.95, 1.5):                     # the wall shelves' board heights, so goods get their headroom
             m.box("t_white", (x, (ya + yb) / 2, FLOOR + z), (1.0, L, 0.03))
-            if z < 0.5:
-                # the bottom board holds cases of stock: plain cartons in the mesh, not goods
-                for sx in (-1, 1):
-                    t = ya + 0.3
-                    k = 0
-                    while t < yb - 0.4:
-                        m.box(("g_tan", "t_white", "t_red", "g_cream")[(k + int(x)) % 4], (x + sx * 0.27, t + 0.2, FLOOR + z + 0.16), (0.4, 0.38, 0.3))
-                        t += 0.46
-                        k += 1
-                continue
+            # (B1961: the bottom board held plain colored cartons; it is a shelf of bulk goods now, filled in fill_rows)
             for sx in (-1, 1):
                 a = Vector((x + sx * 0.28, ya + 0.05, 0))
                 u = Vector((0, 1, 0))
@@ -578,8 +570,17 @@ def fill_rows(g, rows, picks, hmax_of, skip_mid=True):
     _fill_rows(g, rest, picks, hmax_of, skip_mid)
     if gond:
         S = shop_goods
-        _fill_rows(g, gond, [S.ph("cans", 3), S.ph("cartons"), S.grocery_boxes(), S.grocery_boxes(5), S.ph("gallon", 2),
-                             S.jars("jars_food", 4), S.ph("cans", 2)], hmax_of, skip_mid)
+        low = min(r[3] for r in gond) + 0.2
+        _fill_rows(g, [r for r in gond if r[3] > low], [S.ph("cans", 3), S.ph("cartons"), S.grocery_boxes(), S.grocery_boxes(5), S.ph("gallon", 2),
+                                                         S.jars("jars_food", 4), S.ph("cans", 2)], hmax_of, skip_mid)
+        # B1961: the bottom boards hold the bulky goods (they held plain colored blocks): jugs by the row, crates, family packs
+        _fill_rows(g, [r for r in gond if r[3] <= low], [S.ph("gallon", 3), S.ph("crate"), S.grocery_boxes(8), S.grocery_boxes(6),
+                                                          S.grocery_boxes(8), S.ph("cartons", 2)], hmax_of, skip_mid)
+        # B1961: the hanging aisle boards say what the aisle holds, on both faces (they were blank)
+        for i, (x, y, z) in enumerate(AISLE_SIGNS):
+            for face, off in ((-math.pi / 2, -0.02), (math.pi / 2, 0.02)):
+                g.panel(S._aisle_cell()[0], S._aisle_sub((i + (face > 0)) % len(S.AISLE_BOARDS)), x, y + off, z, 0.9, 0.257, face, frame=None, depth=0.005)
+        del AISLE_SIGNS[:]
 
 
 shop_goods.fill_rows = fill_rows
@@ -1296,6 +1297,8 @@ def main():
     GOODS_SRC = sys.argv[sys.argv.index("--") + 1:][3]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     _ns["GOODS"] = shop_goods.Library(GOODS_SRC, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(_ns["ART"]))), "Ranch", "Art"), TEX)
+    if "--atlas" in sys.argv:          # B1961: write the goods atlas too (build_town_art.py does on a full shop rebuild)
+        _ns["GOODS"].atlas.save(TEX)
     _ns["SHOP_ROOMS"].clear()
     boxes = []
     for first, (idx, seed, theme, w, d, n, wall, facade, accent, extra) in CITY.items():

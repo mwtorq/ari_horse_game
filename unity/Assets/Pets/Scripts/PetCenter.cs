@@ -248,7 +248,7 @@ namespace Pets
         static Rect Button()
         {
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f);
-            return new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.2f, Mathf.Min(h * 4.4f, GameScreen.width * 0.5f), h);
+            return Ranch.RanchHud.Side(new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.2f, Mathf.Min(h * 4.4f, GameScreen.width * 0.5f), h));
         }
 
         /// <summary>At the desk the shop's button is under the book's (B1797).</summary>

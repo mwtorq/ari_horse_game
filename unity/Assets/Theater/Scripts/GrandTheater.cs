@@ -1041,7 +1041,7 @@ namespace Theater
         {
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f);
             float w = Mathf.Min(h * 5.6f, GameScreen.width * 0.62f);
-            return new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f - h * 1.25f, w, h);
+            return Ranch.RanchHud.Side(new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f - h * 1.25f, w, h));
         }
 
         static Rect PanelRect(float rows)

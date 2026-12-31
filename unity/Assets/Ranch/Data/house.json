@@ -131,25 +131,11 @@
   {
    "model": "H_dining_table",
    "pos": [
-    3.15,
-    -1.2,
-    0.72
-   ],
-   "yaw": 0,
-   "solid": true,
-   "tilt": [
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "model": "H_painted_wooden_chair_01",
-   "pos": [
     2.6,
-    -2.05,
+    0.0,
     0.72
    ],
-   "yaw": 180,
+   "yaw": 90,
    "solid": true,
    "tilt": [
     0.0,
@@ -159,11 +145,11 @@
   {
    "model": "H_painted_wooden_chair_01",
    "pos": [
-    3.7,
-    -2.05,
+    1.75,
+    -0.5,
     0.72
    ],
-   "yaw": 180,
+   "yaw": 90,
    "solid": true,
    "tilt": [
     0.0,
@@ -173,11 +159,11 @@
   {
    "model": "H_painted_wooden_chair_01",
    "pos": [
-    2.6,
-    -0.35,
+    1.75,
+    0.5,
     0.72
    ],
-   "yaw": 0,
+   "yaw": 90,
    "solid": true,
    "tilt": [
     0.0,
@@ -187,11 +173,25 @@
   {
    "model": "H_painted_wooden_chair_01",
    "pos": [
-    3.7,
-    -0.35,
+    3.45,
+    -0.5,
     0.72
    ],
-   "yaw": 0,
+   "yaw": 270,
+   "solid": true,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_painted_wooden_chair_01",
+   "pos": [
+    3.45,
+    0.5,
+    0.72
+   ],
+   "yaw": 270,
    "solid": true,
    "tilt": [
     0.0,
@@ -201,8 +201,8 @@
   {
    "model": "H_lantern_chandelier_01",
    "pos": [
-    3.15,
-    -1.2,
+    2.6,
+    0.0,
     2.22
    ],
    "yaw": 0,
@@ -582,8 +582,8 @@
   },
   {
    "pos": [
-    3.15,
-    -1.2,
+    2.6,
+    0.0,
     2.5
    ],
    "intensity": 3.0,

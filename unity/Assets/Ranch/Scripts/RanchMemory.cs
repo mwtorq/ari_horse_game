@@ -529,9 +529,10 @@ namespace Ranch
         {
             float most = ThingReach;
             if (th.stream != null) most = Mathf.Min(most, room);
-            if (th.model >= 0 && Small) return Mathf.Min(most, (Light ? FarFromSmallLight : FarFromSmall) * Mathf.Clamp(th.wide / 70f, 1f, 1.6f));
-            if (th.model >= 0) return Mathf.Min(most, (Light ? FarFromLight : FarFrom) * Mathf.Clamp(th.wide / 70f, 1f, 2.2f));
-            if (th.small) return Mathf.Clamp(th.seen * (Light ? SmallByLight : SmallBy), 60f, most);
+            float less = checkLight == null ? DeviceFit.HeatGuard.Squeeze : 1f;      // a device that can't keep its pace draws nearer still (B1974)
+            if (th.model >= 0 && Small) return Mathf.Min(most, less * (Light ? FarFromSmallLight : FarFromSmall) * Mathf.Clamp(th.wide / 70f, 1f, 1.6f));
+            if (th.model >= 0) return Mathf.Min(most, less * (Light ? FarFromLight : FarFrom) * Mathf.Clamp(th.wide / 70f, 1f, 2.2f));
+            if (th.small) return Mathf.Clamp(less * th.seen * (Light ? SmallByLight : SmallBy), 60f * less, most);
             return most;
         }
 

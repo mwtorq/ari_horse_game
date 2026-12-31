@@ -102,7 +102,7 @@ namespace Ranch
 
         static Rect GrazeRect()
         {
-            // Left of the riding buttons, level with Jump.
+            // On top of the riding buttons, in their one column (B1965); beside them only where the screen is too short.
             return RanchHud.ActionSlot(3, 1);
         }
 

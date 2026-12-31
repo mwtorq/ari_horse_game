@@ -533,7 +533,7 @@ namespace Ranch
                 WatchLog.Add($"{(we != null ? we.type.ToString() : "none")} at {(we != null ? we.mousePosition.ToString() : "")} rect {r} covered {Covered} hidden {HorseChapter.UiLook.HudSpace.Hidden(r)} hot {GUIUtility.hotControl} why {HorseChapter.UiLook.HudSpace.Why}");
                 HorseChapter.UiLook.HudSpace.Why = "";
             }
-            if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
+            if (Covered || Away(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
             bool wrap = style.wordWrap;
             style.fontSize = ButtonFont;
@@ -556,7 +556,7 @@ namespace Ranch
         /// <summary>A hold-down button with the shared text size.</summary>
         public static bool RepeatButton(Rect r, string text, GUIStyle style)
         {
-            if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
+            if (Covered || Away(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
             bool wrap = style.wordWrap;
             style.fontSize = ButtonFont;
@@ -589,11 +589,11 @@ namespace Ranch
         }
 
         public static bool Button(Rect r, string text) => Button(r, text, GUI.skin.button);
-        public static bool Button(Rect r, Texture image) { if (PcPlay.PcInput.Fired(r, null)) return true; if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); Finger(out EventType type, out Vector2 at); bool hit = GUI.Button(r, image); PcPlay.PcInput.Seen(r, null, false); return hit | Tapped(r, type, at, hit); }
+        public static bool Button(Rect r, Texture image) { if (PcPlay.PcInput.Fired(r, null)) return true; if (Covered || Away(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false; HorseChapter.UiLook.HudSpace.Button(r); Finger(out EventType type, out Vector2 at); bool hit = GUI.Button(r, image); PcPlay.PcInput.Seen(r, null, false); return hit | Tapped(r, type, at, hit); }
         public static bool Button(Rect r, Texture image, GUIStyle style)
         {
             if (PcPlay.PcInput.Fired(r, null)) return true;
-            if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
+            if (Covered || Away(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r);
@@ -606,7 +606,7 @@ namespace Ranch
         public static bool Button(Rect r, GUIContent content, GUIStyle style)
         {
             if (PcPlay.PcInput.Fired(r, content?.text)) return true;
-            if (Covered || UnderMenu(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
+            if (Covered || Away(r) || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
             HorseChapter.UiLook.GameSkin.Fit(style, r.height);
             HorseChapter.UiLook.HudSpace.Button(r, content?.text);
@@ -700,6 +700,150 @@ namespace Ranch
         /// 2 faster, 3 Jump, 4 Dressage, 5 Collected). col 1 is the column just left of it.</summary>
         public static Rect ActionSlot(int slot, int col = 0)
         {
+            if (col <= 0 || slot < 0 || slot >= 8) return ActionPlace(slot + ActionLift, col);
+            // A button that used to stand in a second column, beside the first: it now stands on top of the one column
+            // (user, Dec 30, 2026: "Try to keep bottom right to one column", "Yes, other buttons one column", B1965).
+            ActionFrame();
+            int k = 0;
+            for (int i = 0; i < slot; i++) if (besideWas[i]) k++;
+            Rect r = besideFits ? ActionPlace(besideBase + k, 0) : ActionPlace(slot + ActionLift, col);
+            if (besideFits) r.x += 0.03125f;          // told apart from the column's own button at that place, and nothing to the eye
+            besideAt[slot] = r;
+            return r;
+        }
+
+        /// <summary>The place of an evening or elevator button (Stay the night, Camp here, Sleep, the elevator's floors): right
+        /// above whatever the column shows now, with no empty rows under it (user, Dec 30, 2026: "Try to keep bottom right to
+        /// one column", B1967), and so never on Dressage or Let go, which are drawn in the column. `rank` 0 is the lowest of
+        /// them; `old` is the fixed place it had (B1109), kept on a screen too short for the stack.</summary>
+        public static Rect ActionAbove(int rank, int old)
+        {
+            int slot = 8 + Mathf.Clamp(rank, 0, 3);
+            ActionFrame();
+            int k = 0;
+            for (int i = 0; i < slot; i++) if (besideWas[i]) k++;
+            Rect r = besideFits ? ActionPlace(besideBase + k, 0) : ActionPlace(old + ActionLift, 0);
+            r.x += 0.03125f;
+            besideAt[slot] = r;
+            return r;
+        }
+
+        // The one column is learned as it is drawn, like the three-dot list (B1818): the highest place a button of the
+        // column itself took in the last frame, and which of the buttons from beside it were drawn. Those stack above it
+        // in their old order with no holes. On a screen too short for that (a phone held sideways with many buttons)
+        // they keep their old place beside the column.
+        const int Beside = 12, Places = 52;         // 0-7: the buttons from beside the column; 8-11: the evening buttons (ActionAbove); 12-51: the place buttons (Side)
+        static readonly bool[] besideSeen = new bool[Places], besideWas = new bool[Places];
+        static readonly Rect[] besideAt = new Rect[Places];
+        static int besideCount, sideCount;
+
+        /// <summary>The place of a button for the spot you stand at (Farm stand, Shop, Start show, Repair, the garden's and
+        /// the trailer's buttons and every other like them). They were large buttons at the left edge, about half way down
+        /// (user, Dec 30, 2026: "All of the bigger buttons that show up on the left side - figure out a layout to display
+        /// them a bit smaller and on the right hand side of screen", "Smaller but still bigger than other right hand side
+        /// buttons", B1967). Now they stack on top of the one column at the bottom right, their right edges in line with it,
+        /// a little taller and wider than the riding buttons. `left` is the place the button had at the left edge: its row
+        /// and its place in a row there give its order here, top to bottom as before, with no holes.</summary>
+        public static Rect Side(Rect left)
+        {
+            float h = Mathf.Max(1f, left.height);
+            int row = Mathf.RoundToInt((left.y - GameScreen.height * 0.43f) / (h * 1.25f));
+            int col = Mathf.RoundToInt((left.x - GameScreen.safeArea.x - h * 0.45f) / Mathf.Max(1f, left.width * 1.07f));
+            return SideSlot(row, col);
+        }
+
+        /// <summary>The same by row (0 the top one, counting down) and place in the row (0 the first).</summary>
+        public static Rect SideSlot(int row, int col = 0)
+        {
+            int key = Beside + (7 - Mathf.Clamp(row, -2, 7)) * 4 + (3 - Mathf.Clamp(col, 0, 3));
+            ActionFrame();
+            int k = 0;
+            for (int i = Beside; i < key; i++) if (besideWas[i]) k++;
+            Rect one = ActionPlace(0, 0);
+            float h = SideHeight, w = h * 2.9f, gap = one.height * 0.25f;
+            Rect r;
+            if (besideFits)
+            {
+                // Above the column's own buttons and the ones from beside it.
+                int under = besideBase + besideCount;
+                float bottom = under > 0 ? ActionPlace(under - 1, 0).y - gap : one.yMax;
+                r = new Rect(one.xMax - w + 0.03125f, bottom - (k + 1) * h - k * gap, w, h);
+            }
+            else          // a screen too short for all of it: a column of their own, left of the others
+                r = new Rect(one.x - (one.width + gap) - gap - w, one.yMax - (k + 1) * h - k * gap, w, h);
+            besideAt[key] = r;
+            return r;
+        }
+
+        /// <summary>The height of a place button: between the riding buttons (0.075) and what it was (0.1 to 0.12).</summary>
+        public static float SideHeight => Mathf.Max(46f, ButtonBase * 0.092f);
+        static int columnSeen = -1, besideBase, actionFrame = -1;
+        static bool besideFits = true;
+
+        static void ActionFrame()
+        {
+            if (!Application.isPlaying || actionFrame == Time.frameCount) return;
+            actionFrame = Time.frameCount;
+            ActionNext();
+        }
+
+        /// <summary>Places the buttons from beside the column by what was drawn since the last call. Once a frame in the
+        /// game; the CI stills, which have no frames, call it between their passes (NextMenuRows).</summary>
+        public static void ActionNext()
+        {
+            besideCount = sideCount = 0;
+            for (int i = 0; i < Places; i++)
+            {
+                besideWas[i] = besideSeen[i]; besideSeen[i] = false; besideAt[i] = default;
+                if (besideWas[i]) { if (i < Beside) besideCount++; else sideCount++; }
+            }
+            besideBase = columnSeen + 1;
+            columnSeen = -1;
+            int under = besideBase + besideCount;
+            float gap = ActionPlace(0, 0).height * 0.25f;
+            float highest = under > 0 ? ActionPlace(under - 1, 0).y : ActionPlace(0, 0).yMax + gap;
+            highest -= sideCount * (SideHeight + gap);
+            besideFits = besideCount + sideCount == 0 || highest >= ColumnTop;
+        }
+
+        // The highest the column may reach: under the coins and the clock on an upright screen, under the top row sideways.
+        static float ColumnTop => GameScreen.height > GameScreen.width * 1.2f ? ClockRect.yMax + 4f : TopInset + H * 1.15f;
+
+        /// <summary>For the CI: whether the buttons from beside the column stand on top of it now.</summary>
+        public static bool ActionOneColumn => besideFits;
+
+        // A button drawn in the column, or one from beside it at the place it was given.
+        static void SeeAction(Rect r)
+        {
+            for (int i = 0; i < Places; i++)
+                {
+                    // The same row and right edge: a site may widen its button to the left for its words (the evening buttons).
+                    Rect at = besideAt[i];
+                    if (at.width > 0f && Mathf.Abs(at.y - r.y) < 0.01f && Mathf.Abs(at.height - r.height) < 0.01f && Mathf.Abs(at.xMax - r.xMax) < 0.01f) { besideSeen[i] = true; return; }
+                }
+            Rect one = ActionPlace(0, 0);
+            // A button of the column ends at its right edge, however wide it is (the evening buttons, Stay the night and Camp
+            // here, grow to the left). The top row's buttons are not of it.
+            if (Mathf.Abs(r.xMax - one.xMax) > 2f || r.y < ColumnTop) return;
+            float pitch = one.height * 1.25f;
+            int row = Mathf.RoundToInt((one.y - r.y) / pitch);
+            if (row < 0 || row > 24 || Mathf.Abs(one.y - row * pitch - r.y) > one.height * 0.3f) return;
+            if (row > columnSeen) columnSeen = row;
+        }
+
+        // Every button passes here before it is drawn: it is counted for the column, and stays away under the open list.
+        static bool Away(Rect r) { SeeAction(r); return UnderMenu(r); }
+
+        /// <summary>How many rows the action buttons stand above the bottom. 1 while the pets' button (Send home, Call dogs)
+        /// shows under Get off, so the riding buttons stay one column (user, Dec 30, 2026: "Move Send Home below Get Off",
+        /// "Try to keep bottom right to one column", B1965); 0 otherwise.</summary>
+        public static int ActionLift;
+
+        /// <summary>The place under the lifted column: the very bottom of the right-hand column.</summary>
+        public static Rect ActionUnder => ActionPlace(0, 0);
+
+        static Rect ActionPlace(int slot, int col)
+        {
             // Smaller than they were (0.12 of the screen): "all the horse movement buttons are too big" (B458).
             // Smaller again and narrower (user, Dec 24: "Buttons should NOT take up the whole screen", B709): the
             // riding buttons are a short cluster in the lower right, as tall as the top-row buttons.
@@ -733,6 +877,7 @@ namespace Ranch
             gaitStyle.fontSize = Mathf.RoundToInt(ButtonFont * 1.15f);
             var r = GaitRect;
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return;
+            SeeAction(r);                                               // the gait name holds its place in the column (B1965)
             HorseChapter.UiLook.HudSpace.Reserve(r, "gait name");      // nothing else is written or laid here (B1554)
             var keep = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.55f);
@@ -755,7 +900,7 @@ namespace Ranch
             {
                 if (drawnFrame < Time.frameCount - 1) System.Array.Clear(rowDrawn, 0, MostRows);     // the list was closed
                 menuFrame = Time.frameCount;
-                NextMenuRows();
+                MenuRowsNext();
             }
             i = Mathf.Clamp(i, 0, MostRows - 1);
             Rect r = rowPlace[i] >= 0 ? MenuPlace(rowGroup[i], rowPlace[i], groupCount) : new Rect(new Vector2(-9000f - 3000f * i, -9000f), MenuRowSize);
@@ -789,6 +934,12 @@ namespace Ranch
         /// <summary>Gives every row drawn since the last call its place. Once a frame in the game; the CI stills, which have
         /// no frames, call it between their passes.</summary>
         public static void NextMenuRows()
+        {
+            if (!Application.isPlaying || actionFrame == Time.frameCount) ActionNext();     // the stills: the column's places too (B1965)
+            MenuRowsNext();
+        }
+
+        static void MenuRowsNext()
         {
             rowCount = 0;
             System.Array.Clear(groupCount, 0, groupCount.Length);

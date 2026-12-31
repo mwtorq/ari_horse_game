@@ -37,6 +37,7 @@ namespace People
         Vector3 home, target;
         float wait, yawHome, faceYaw, nextShift; bool turning;
         bool walking, hasTalking;
+        bool turnFirst;   // turn on the spot to face the target before the next step
         float moveSpeed;
         bool engaged, greetTalking;
         float greetUntil, nextGreet, lookWeight, lift;
@@ -266,7 +267,8 @@ namespace People
             // People walk in gentle curves: with the target ahead (within about 75 degrees) they keep walking and
             // bend the path; only a target behind them, or one close by, makes them stop and turn first (B574).
             bool far = dist > 1.6f;
-            bool go = facing > (far ? 0.25f : 0.7f);
+            bool go = facing > (turnFirst ? 0.95f : far ? 0.25f : 0.7f);
+            if (go) turnFirst = false;
             float turnRate = moveSpeed > 0.2f ? 80f : 95f;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnRate * Time.deltaTime);
             float speed = go ? walkSpeed : 0f;
@@ -279,6 +281,16 @@ namespace People
             var next = transform.position + transform.forward * step;
             if (step > 0f && Blocked(transform.position, transform.forward, 0.5f))
             {
+                // In a tight place (the barn aisle) the curve toward the target can point at a wall or a horse while
+                // the straight way is clear. Then turn on the spot and walk straight, instead of stopping, picking
+                // again and starting over and over, which left the legs half way between standing and walking (B1971).
+                if (!turnFirst && facing < 0.95f && !Blocked(transform.position, dir, Mathf.Min(dist, 0.5f)))
+                {
+                    turnFirst = true; moveSpeed = 0f;
+                    SetSpeed(0f);
+                    return;
+                }
+                turnFirst = false;
                 walking = false; moveSpeed = 0f;
                 wait = Random.Range(1f, 3f);
                 SetSpeed(0f);
@@ -620,15 +632,29 @@ namespace People
             lift = Mathf.MoveTowards(lift, need, Time.deltaTime * 0.6f);
             if (lift < 0.0005f) return;
             var up = Vector3.up * lift;
+            // The foot goals come on gradually over the first centimeter and each knee is told to stay in front of
+            // its hip (B1971). Before, the goals switched fully on and off with every stride and the solver chose the
+            // knee's side by itself, so on bodies that need the lift (Danny, Joe) the knees wobbled as they walked.
+            float w = Mathf.Clamp01(lift / 0.01f);
             anim.bodyPosition += up;
-            anim.SetIKPositionWeight(AvatarIKGoal.LeftFoot, 1f);
-            anim.SetIKPositionWeight(AvatarIKGoal.RightFoot, 1f);
-            anim.SetIKRotationWeight(AvatarIKGoal.LeftFoot, 1f);
-            anim.SetIKRotationWeight(AvatarIKGoal.RightFoot, 1f);
+            anim.SetIKPositionWeight(AvatarIKGoal.LeftFoot, w);
+            anim.SetIKPositionWeight(AvatarIKGoal.RightFoot, w);
+            anim.SetIKRotationWeight(AvatarIKGoal.LeftFoot, w);
+            anim.SetIKRotationWeight(AvatarIKGoal.RightFoot, w);
             anim.SetIKRotation(AvatarIKGoal.LeftFoot, anim.GetIKRotation(AvatarIKGoal.LeftFoot));
             anim.SetIKRotation(AvatarIKGoal.RightFoot, anim.GetIKRotation(AvatarIKGoal.RightFoot));
             anim.SetIKPosition(AvatarIKGoal.LeftFoot, l + up);
             anim.SetIKPosition(AvatarIKGoal.RightFoot, r + up);
+            Knee(AvatarIKHint.LeftKnee, HumanBodyBones.LeftUpperLeg, l + up, w);
+            Knee(AvatarIKHint.RightKnee, HumanBodyBones.RightUpperLeg, r + up, w);
+        }
+
+        void Knee(AvatarIKHint knee, HumanBodyBones thigh, Vector3 foot, float w)
+        {
+            var hip = anim.GetBoneTransform(thigh);
+            if (hip == null) return;
+            anim.SetIKHintPosition(knee, (hip.position + foot) * 0.5f + transform.forward * 0.6f);
+            anim.SetIKHintPositionWeight(knee, w);
         }
 
         void SetSpeed(float s)
@@ -700,16 +726,25 @@ namespace People
             return false;
         }
 
+        /// <summary>The floor under a spot. Only what a person can step onto counts (B1971): nothing more than a step
+        /// (0.45 m) above where they are, and never a horse, a person or a pet. Before, the highest thing under the
+        /// spot won, so beside a horse, a trough or under a low beam the body jumped up and down as it walked.</summary>
         bool Ground(Vector3 at, out float y)
         {
             y = at.y;
             int n = Physics.RaycastNonAlloc(at + Vector3.up * 3f, Vector3.down, Hits, 8f, ~0, QueryTriggerInteraction.Ignore);
-            float best = float.NegativeInfinity;
+            float best = float.NegativeInfinity, any = float.NegativeInfinity;
             for (int i = 0; i < n; i++)
             {
-                if (Mine(Hits[i].collider)) continue;
-                if (Hits[i].point.y > best) best = Hits[i].point.y;
+                var c = Hits[i].collider;
+                if (Mine(c)) continue;
+                float h = Hits[i].point.y;
+                if (h > any) any = h;
+                if (h > at.y + 0.45f) continue;
+                if (!(c is TerrainCollider) && c.GetComponentInParent<Animator>() != null) continue;
+                if (h > best) best = h;
             }
+            if (float.IsNegativeInfinity(best)) best = any;
             if (float.IsNegativeInfinity(best)) return false;
             y = best;
             return true;

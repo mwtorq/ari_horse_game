@@ -14,7 +14,7 @@ namespace CityMarket
     /// horse faces, degrees, in the model's own space). The horses are the City Horse Market's stock
     /// (HorseDealer.StockOf(Market.HorseMarket.City)), made as still copies of herd horses with Economy.RosaPen.MakeDisplay
     /// only while you are near, so the 3 GB iPad pays for them only there. A card over each horse close by gives its
-    /// breed, coat, price and stats; you buy at the market office (the dealer's store inside the gate). Bought horses
+    /// breed, coat, price and stats; you buy beside a horse with "Buy a horse" (B1953), or at the dealer's store inside the gate. Bought horses
     /// leave their place; the stock changes every three game days like the other sellers'.
     /// Adds itself to the player when the ranch scene loads; needs no scene-build step.
     /// </summary>
@@ -26,6 +26,8 @@ namespace CityMarket
         Transform root;
         readonly List<Transform> spots = new List<Transform>();
         readonly List<(GameObject go, HorseDealer.Offer offer, Animator anim, float grazeAt)> shown = new List<(GameObject, HorseDealer.Offer, Animator, float)>();
+        // B1946: the horses still to be made, one a frame (making all sixteen in one frame held the game for seconds)
+        readonly Queue<(HorseDealer.Offer offer, int place)> toMake = new Queue<(HorseDealer.Offer, int)>();
         string signature = "";
         float checkAt, findAt;
         GUIStyle card;
@@ -142,30 +144,51 @@ namespace CityMarket
                 spots.AddRange(Spots(root));
             }
             Graze();
+            MakeOne();
             if (Time.time < checkAt) return;
             checkAt = Time.time + 1.5f;
             float d = Vector3.Distance(transform.position, root.position);
             if (d > HideFrom) { Clear(); return; }
-            if (d > ShowFrom && shown.Count == 0) return;
+            if (d > ShowFrom && shown.Count == 0 && toMake.Count == 0) return;
             var dealer = HorseDealer.Instance;
             if (dealer == null || spots.Count == 0) return;
             var want = OnShow(dealer);
             string sig = "";
             foreach (var o in want) sig += o.key + ";";
-            if (sig == signature && shown.Count == Mathf.Min(want.Count, spots.Count)) return;
-            signature = sig;
+            // B1946 (user, Dec 29, 2026: "Slow/choppy walking once there", "Game froze up"): this used to compare the
+            // number of horses standing with the number wanted too. A breed with no wild horse left to copy (you tamed
+            // it) made one fewer, so every 1.5 s all the horses were thrown away and made again, for as long as you
+            // stayed. The stock's signature alone says whether anything changed.
+            if (sig == signature) return;
             Clear();
             signature = sig;
-            for (int i = 0; i < want.Count && i < spots.Count; i++)
-            {
-                var src = HorseDealer.Template(want[i].breed);
-                if (src == null) continue;
-                var go = Economy.RosaPen.MakeDisplay(src, want[i].coat, spots[Place(i, spots.Count)], "ForSale" + i);
-                if (go == null) continue;
-                var anim = go.GetComponentInChildren<Animator>();
-                if (anim != null) anim.speed = Random.Range(0.85f, 1.1f);
-                shown.Add((go, want[i], anim, Time.time + Random.Range(2f, 12f)));
-            }
+            for (int i = 0; i < want.Count && i < spots.Count; i++) toMake.Enqueue((want[i], Place(i, spots.Count)));
+        }
+
+        void MakeOne()
+        {
+            if (toMake.Count == 0) return;
+            var next = toMake.Dequeue();
+            if (next.place < 0 || next.place >= spots.Count || spots[next.place] == null) return;
+            var src = HorseDealer.Template(next.offer.breed);
+            if (src == null) return;
+            var go = Economy.RosaPen.MakeDisplay(src, next.offer.coat, spots[next.place], "ForSale" + next.place);
+            if (go == null) return;
+            Solid(go);
+            var anim = go.GetComponentInChildren<Animator>();
+            if (anim != null) anim.speed = Random.Range(0.85f, 1.1f);
+            shown.Add((go, next.offer, anim, Time.time + Random.Range(2f, 12f)));
+        }
+
+        /// <summary>B1947 (user, Dec 29, 2026: "Attached was me walking through a horse"): a horse on show is solid.
+        /// MakeDisplay takes every collider off its still copy, so it gets one body-long capsule back.</summary>
+        static void Solid(GameObject go)
+        {
+            var cap = go.AddComponent<CapsuleCollider>();
+            cap.direction = 2;                                               // along the back
+            cap.radius = 0.42f;
+            cap.height = 2.2f;
+            cap.center = new Vector3(0f, 1.05f, 0.05f);
         }
 
         /// <summary>Spreads the stock over the grounds: the ring, the arena and a paddock first, then the stalls.</summary>
@@ -196,10 +219,11 @@ namespace CityMarket
         {
             foreach (var s in shown) if (s.go != null) Destroy(s.go);
             shown.Clear();
+            toMake.Clear();
             signature = "";
         }
 
-        void OnDestroy() => Clear();
+        void OnDestroy() { RanchPlayer.ExtraOver -= OverBuy; Clear(); }
 
         void OnGUI()
         {
@@ -209,6 +233,11 @@ namespace CityMarket
             if (card == null) card = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
             int u = Mathf.Max(11, RanchHud.FontBase / 40);
             card.fontSize = u;
+            // B1953 (user, Dec 30, 2026: "Says all horses are supposed to be bought at market office. This is the office.
+            // How?"): you buy right beside the horse you are looking at. The cards no longer send you to an office.
+            var rider = player != null ? player : (player = GetComponent<RanchPlayer>());
+            bool onFoot = rider == null || !rider.Riding;
+            bool atHorse = false;
             foreach (var s in shown)
             {
                 if (s.go == null) continue;
@@ -219,7 +248,8 @@ namespace CityMarket
                 if (!Ranch.RanchSight.Seen(cam, s.go.transform.position)) continue;      // not through a wall (B1945)
                 var o = s.offer;
                 string text = $"{Cap(o.breed)} {o.coatName} {o.kind}".Replace("  ", " ") + $"\n{o.price} coins" + (o.rare ? " (rare)" : "")
-                              + "\n" + HorseDealer.StatsLine(o) + "\nBuy at the market office";
+                              + "\n" + HorseDealer.StatsLine(o) + (onFoot ? "" : "\nGet off to buy");
+                if (onFoot && (s.go.transform.position - transform.position).sqrMagnitude < BuyFrom * BuyFrom) atHorse = true;
                 float w = u * 15f, hgt = u * 5.2f;
                 var r = new Rect(sp.x - w / 2f, GameScreen.height - sp.y - hgt, w, hgt);
                 GUI.color = new Color(0f, 0f, 0f, 0.5f);
@@ -227,7 +257,30 @@ namespace CityMarket
                 GUI.color = Color.white;
                 RanchHud.Label(r, text, card);
             }
+            buyShown = atHorse;
+            if (!atHorse) return;
+            if (buy == null) buy = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            buy.fontSize = Mathf.Max(14, RanchHud.FontBase / 28);
+            if (RanchHud.Button(BuyRect(), "Buy a horse", buy) && HorseDealer.Instance != null
+                && !Economy.ShopHours.Shut(Market.HorseMarket.CityShop))
+                HorseDealer.Instance.OpenSeller(Market.HorseMarket.City);
         }
+
+        const float BuyFrom = 7f;
+        RanchPlayer player;
+        GUIStyle buy;
+        bool buyShown;
+
+        /// <summary>Left edge, where a homestead's "Horses for sale" button sits (Market.MarketSpots).</summary>
+        static Rect BuyRect()
+        {
+            float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f);
+            float w = Mathf.Min(h * 5.2f, GameScreen.width * 0.6f);
+            return Ranch.RanchHud.Side(new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.2f, w, h));
+        }
+
+        bool OverBuy(Vector2 gui) => buyShown && BuyRect().Contains(gui);
+        void Awake() { RanchPlayer.ExtraOver += OverBuy; }
 
         static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
     }

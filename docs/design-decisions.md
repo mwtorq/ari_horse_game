@@ -719,6 +719,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 2:32 PM:** tapping the town notice board's notice closes it, so Ride and the horse's other buttons can be reached beside the board (B1861).
 - **Dec 28, 2:47 PM:** on foot, a standing horse is solid: you stop at its side, and walking into it never pushes it (B1864).
 - **Dec 29, 10:29 PM (B1945):** "Text bleeding through wall at Ethan's": a name label, price card or sparkle that floats over something in the world shows only while the camera can see it; none shows through a wall.
+- **Dec 30, 12:18 PM:** the buttons at the bottom right of the screen stay in one column where they can; Send home goes below Get off, not in a second column beside Jump (B1965).
+- **Dec 30, 12:22 PM:** the other bottom right buttons go into the one column too: Graze while riding, the dressage practice buttons and the on-foot horse buttons (B1965).
+- **Dec 30, 3:31 PM:** every bigger button that shows up on the left side of the screen, such as Farm stand, is drawn a bit smaller and on the right side of the screen; this holds for all such buttons (B1967).
+- **Dec 30, 3:33 PM:** the moved buttons are smaller than they are now but still bigger than the other buttons on the right side (B1967).
+- **Dec 30, 4:52 PM:** Stay the night, Camp here, Sleep and the elevator buttons sit right above the buttons the right-hand column shows, with no empty rows under them, and still never on Dressage or Let go (B1967; replaces the fixed rows of B1109).
+- **Dec 30, 6:23 PM (B1973):** while the Bag is open nothing else shows or takes a tap: no button, coin, gem or clock, and the three-dot list can't open over it.
 
 ## 9. Horse care and needs
 
@@ -1283,6 +1289,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 5:36 PM (B1875):** "Go to cooler as soon as categorized as warm - and of course if hot."
   This replaces the Dec 26 choice to cut picture size and shadows only on a device that is already hot (B1728).
   Smooth follows the same rule, so it is 60 frames a second until the device is warm, no longer until it is hot (thread's reading, open to change).
+- **Dec 30, 9:00 PM (B1974):** "Can't realistically go down to 5f/sec."
+  A device that can't keep 20 of its 30 frames a second for twenty seconds draws less by itself, in two steps, and steps back after five good minutes.
 
 ## 20. Profiles, saves and accounts
 

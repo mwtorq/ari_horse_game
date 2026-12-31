@@ -126,7 +126,7 @@ namespace Ranch
         static Rect ShopButtonRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 2.3f, h);
+            return Ranch.RanchHud.Side(new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 2.3f, h));
         }
 
         GUIStyle topStyle, listStyle;

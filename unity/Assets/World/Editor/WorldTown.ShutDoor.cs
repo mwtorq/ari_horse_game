@@ -13,11 +13,11 @@ namespace World.EditorTools
     /// </summary>
     public static partial class WorldTown
     {
-        static Mesh shutMesh, cardMesh;
+        static Mesh shutMesh, cardMesh, cityCardMesh;
 
         /// <summary>Adds the after-hours door and card for a "ShopDoor" marker under "under", switched off. The marker stands 1.5 m out from the
         /// front wall and faces the street (+z).</summary>
-        static GameObject ShutDoor(Transform marker, Transform under, out GameObject leaves)
+        static GameObject ShutDoor(Transform marker, Transform under, out GameObject leaves, bool city = false)
         {
             const float wide = 1.5f, high = 2.45f, floor = 0.18f, z = -1.62f;      // 12 cm back from the front of the wall
             if (shutMesh == null)
@@ -50,6 +50,13 @@ namespace World.EditorTools
                 var sub = new List<CombineInstance>();
                 cardMesh = Join(card);
                 cardMesh.name = "Shop Closed Card";
+                // a city store's OPEN card is smaller and lies flat on the brick pier between the door post and the plate glass
+                // (B1959, shop_goods.py: 26.4 by 18.4 cm with its frame, 1.045 m to one side, face 1.4 cm out from the wall), so
+                // its CLOSED card is that size and in that place: the town card left a strip of OPEN showing beside it and hung
+                // over the glass (B1963). A hair bigger than the OPEN card and 4 mm in front of it, so none of it shows.
+                cityCardMesh = Join(new List<CombineInstance> { new CombineInstance { mesh = quad,
+                    transform = Matrix4x4.TRS(new Vector3(-1.045f, 1.73f, -1.518f), Quaternion.Euler(0f, 180f, 0f), new Vector3(0.27f, 0.19f, 1f)) } });
+                cityCardMesh.name = "City Store Closed Card";
                 foreach (var part in new[] { wood, frame, iron }) sub.Add(new CombineInstance { mesh = Join(part), transform = Matrix4x4.identity });
                 shutMesh = new Mesh { name = "Shop Shut" };
                 shutMesh.CombineMeshes(sub.ToArray(), false, true);
@@ -59,7 +66,7 @@ namespace World.EditorTools
             var go = new GameObject("Shut " + marker.name.Substring(9));
             go.transform.SetParent(under, false);
             go.transform.SetPositionAndRotation(marker.position, marker.rotation);
-            go.AddComponent<MeshFilter>().sharedMesh = cardMesh;
+            go.AddComponent<MeshFilter>().sharedMesh = city ? cityCardMesh : cardMesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = Mat("t_closed");
             leaves = new GameObject("Leaves");
             leaves.transform.SetParent(go.transform, false);
