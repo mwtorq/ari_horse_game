@@ -139,14 +139,15 @@ namespace Jobs.EditorTools
                         var ha = horse.GetComponentInChildren<Animator>();
                         if (ha != null) { ha.Rebind(); ha.Update(0f); ha.Update(0.3f); }
                         foreach (var smr in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
-                        Vector3 me = hAt - side * 3.1f - j.at.Out * 0.45f;
+                        Vector3 me = hAt - side * 2.7f - j.at.Out * 0.9f;       // a step ahead of its head, on the building side
                         me.y = JobHorses.Ground(me);
                         Stand(me, -side);
                         made.AddRange(JobTask.StillLead(fig, horse.transform));
                         Vector3 mid = Vector3.Lerp(me, hAt, 0.5f) + Vector3.up * 1.1f;
                         lampGo.transform.position = mid + j.at.Out * 1.5f + Vector3.up * 2.4f;
-                        cam.fieldOfView = 55f;
-                        cam.transform.position = me - side * 2.6f + j.at.Out * 0.75f + Vector3.up * 1.5f;
+                        cam.fieldOfView = 60f;
+                        // from ahead on the curb side (still on the sidewalk), a little high, so the horse shows past your shoulder
+                        cam.transform.position = me - side * 2.3f + j.at.Out * 1.7f + Vector3.up * 1.75f;
                         cam.transform.LookAt(mid);
                         render(cam, Path.Combine(dir, "jobs-task-lead-horse.png"));
                         Debug.Log($"[Jobs] lead still: horse at {hAt}, you at {me}");
