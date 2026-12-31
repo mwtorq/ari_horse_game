@@ -426,8 +426,8 @@ namespace World.EditorTools
                 fresh.SetFloat("_Speed", 0.01f);
                 fresh.SetFloat("_Glint", 0.9f);
                 // A pond over a muddy, weedy bed reads darker and greener than sea shallows over sand.
-                fresh.SetColor("_Shallow", new Color(0.18f, 0.31f, 0.27f));
-                fresh.SetColor("_Deep", new Color(0.03f, 0.09f, 0.08f));
+                fresh.SetColor("_Shallow", new Color(0.24f, 0.36f, 0.29f));
+                fresh.SetColor("_Deep", new Color(0.07f, 0.16f, 0.15f));      // B1984: not near black, which read as holes in the water
                 Directory.CreateDirectory(Gen + "/Materials");
                 AssetDatabase.CreateAsset(fresh, Gen + "/Materials/WorldFreshWater.mat");
                 water = fresh;

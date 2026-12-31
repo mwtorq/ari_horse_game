@@ -5668,36 +5668,76 @@ COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPo
 # User, Dec 24: the sea shrank to about 2 sq mi and its old bed holds new places ("new landmarks are good").
 def c_sunflower():
     """A clump of six sunflowers, 1.7-2.4 m tall over about 2 m of ground, their big heads turned toward -y
-    (place them facing the sun). Six plants, not four, so a field of clumps reads as a full stand (B1115)."""
+    (place them facing the sun). Six plants, not four, so a field of clumps reads as a full stand (B1115).
+    B1984: drawn as the plant grows, not from boxes: a round stem that bends over into the neck, heart-shaped leaves
+    folded along the midrib on short stalks, a seed disc with a ring of green bracts behind it, and two rings of
+    pointed ray petals, every other one longer, each a little curled."""
     import random
     rnd = random.Random(1113)
     m = Mesh("Sunflower")
+
+    def both(mat, pts):
+        m.poly(mat, pts)
+        m.poly(mat, pts[::-1])
+
     for k in range(6):
         a0 = 2 * math.pi * k / 6 + rnd.uniform(-0.4, 0.4)
         rr = 0.0 if k == 0 else rnd.uniform(0.45, 0.95)
         x0, y0 = rr * math.cos(a0), rr * math.sin(a0)
         hh = rnd.uniform(1.7, 2.4)
         lean = rnd.uniform(-0.12, 0.12)
-        top = (x0 + lean, y0 - 0.1, hh)
-        m.beam("g_leaf", (x0, y0, 0.0), top, 0.04)                                            # stem
-        for t, side in ((0.3, 1), (0.52, -1), (0.74, 1)):                                     # leaves, broad and drooping
-            cx, cy, cz = x0 + lean * t, y0 - 0.1 * t, hh * t
-            a = rnd.uniform(0, 6.283)
-            m.box("g_leaf", (cx + 0.2 * side * math.cos(a), cy + 0.2 * side * math.sin(a), cz - 0.05),
-                  (0.40, 0.24, 0.015), rot=(0.4 * side, 0.0, a))
-        hx, hy, hz = top
-        rx = Matrix.Rotation(math.radians(72 + rnd.uniform(-10, 10)), 4, 'X')                 # the head nods toward -y
-        rot = Matrix.Translation((hx, hy, hz)) @ rx
-        r = rnd.uniform(0.17, 0.24)
-        m.cyl("t_seedhead", (0, 0, 0), r, 0.07, sides=8, rot=rot)
-        m.cyl("g_leaf", (0, 0, 0), r * 1.03, 0.03, sides=8, rot=rot @ Matrix.Translation((0, 0, -0.04)))    # green back
-        for q in range(10):                                                                    # petals
-            a = 2 * math.pi * q / 10
-            pr = Matrix.Rotation(a, 4, 'Z')
-            M = rot @ pr @ Matrix.Translation((r + 0.09, 0, 0.03)) @ Matrix.Diagonal((0.2, 0.1, 0.012, 1))
-            res = bmesh.ops.create_cube(m.bm, size=1.0)
-            bmesh.ops.transform(m.bm, matrix=M, verts=res["verts"])
-            m._tag({f for v in res["verts"] for f in v.link_faces}, "t_petal")
+        nod = math.radians(rnd.uniform(58, 80))                                              # how far the head tips forward
+        # the stem's middle line: up, leaning a little, then curving over toward -y at the neck
+        line = [Vector((x0 + lean * t, y0 - 0.04 * t, hh * t)) for t in (0.0, 0.3, 0.6, 0.86)]
+        neck = line[-1]
+        line += [neck + Vector((lean * 0.07, -0.05, hh * 0.085)), neck + Vector((lean * 0.1, -0.13, hh * 0.125))]
+        rads = [0.034, 0.03, 0.026, 0.022, 0.02, 0.019]
+        rings = []
+        for i, (c, r) in enumerate(zip(line, rads)):
+            t = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+            sx = t.cross(Vector((0, 1, 0))).normalized()
+            sy = sx.cross(t).normalized()
+            rings.append([c + sx * (r * math.cos(2 * math.pi * j / 5)) + sy * (r * math.sin(2 * math.pi * j / 5)) for j in range(5)])
+        for r0, r1 in zip(rings, rings[1:]):
+            for j in range(5):
+                m.poly("g_leaf", [r0[j], r0[(j + 1) % 5], r1[(j + 1) % 5], r1[j]])
+        for t, turn in ((0.22, 0.0), (0.42, 2.4), (0.62, 4.8), (0.8, 7.2)):         # leaves, one at each joint, spiraling up
+            c = Vector((x0 + lean * t, y0 - 0.04 * t, hh * t))
+            a = a0 + turn + rnd.uniform(-0.3, 0.3)
+            out = Vector((math.cos(a), math.sin(a), 0))
+            side = Vector((-math.sin(a), math.cos(a), 0))
+            ln = rnd.uniform(0.3, 0.4) * (1.15 - 0.5 * t)                                        # big low leaves, smaller near the head
+            wd = ln * 0.42
+            st = c + out * 0.09 + Vector((0, 0, 0.03))                                           # the leaf stalk
+            m.beam("g_leaf", c, st, 0.012)
+            droop = rnd.uniform(0.25, 0.5)
+            mid = [st, st + out * (ln * 0.45) + Vector((0, 0, 0.02 - ln * 0.1 * droop)), st + out * (ln * 0.8) + Vector((0, 0, -ln * 0.35 * droop)),
+                   st + out * ln + Vector((0, 0, -ln * 0.75 * droop))]
+            for sg in (-1, 1):                                                                 # two halves, lifted at the edges: a fold along the midrib
+                edge = [st - out * (ln * 0.07) + side * (sg * wd * 0.55) + Vector((0, 0, 0.035)),
+                        mid[1] + side * (sg * wd) + Vector((0, 0, 0.04)), mid[2] + side * (sg * wd * 0.62) + Vector((0, 0, 0.025))]
+                quads = ([mid[0], edge[0], edge[1], mid[1]], [mid[1], edge[1], edge[2], mid[2]], [mid[2], edge[2], mid[3]])
+                for q in quads:
+                    both("g_leaf", q if sg > 0 else q[::-1])
+        top = line[-1]
+        rot = Matrix.Translation(top) @ Matrix.Rotation(nod, 4, 'X')                            # the head faces -y and a little up
+        r = rnd.uniform(0.15, 0.2)
+        m.cyl("t_seedhead", (0, 0, 0), r, 0.035, sides=10, rot=rot @ Matrix.Translation((0, 0, 0.012)))
+        m.cyl("g_leaf", (0, 0, 0), r * 1.02, 0.05, sides=8, r1=r * 0.25, rot=rot @ Matrix.Rotation(math.pi, 4, 'X') @ Matrix.Translation((0, 0, 0.0)))   # the green cup behind
+        for ring_, (count, length, lift, off) in enumerate(((9, 1.05, 0.02, 0.0), (9, 0.8, 0.035, 0.5))):
+            for q in range(count):
+                a = 2 * math.pi * (q + off) / count + rnd.uniform(-0.06, 0.06)
+                L = r * length * rnd.uniform(0.85, 1.1)
+                w = r * 0.27
+                curl = rnd.uniform(-0.25, 0.35) * L
+                M = rot @ Matrix.Rotation(a, 4, 'Z')
+                pts = [M @ Vector(v) for v in ((r * 0.86, 0, lift), (r + L * 0.4, w, lift + 0.012 + curl * 0.3), (r + L, 0, lift + curl), (r + L * 0.4, -w, lift + 0.012 + curl * 0.3))]
+                both("t_petal", pts)
+        for q in range(8):                                                                     # pointed green bracts showing behind the petals
+            a = 2 * math.pi * (q + 0.25) / 8
+            M = rot @ Matrix.Rotation(a, 4, 'Z')
+            pts = [M @ Vector(v) for v in ((r * 0.8, 0.045, -0.012), (r * 1.32, 0, -0.03), (r * 0.8, -0.045, -0.012))]
+            both("g_leaf", pts)
     return m.finish()
 
 
