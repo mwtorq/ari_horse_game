@@ -1047,6 +1047,7 @@ Use those only for testing a branch.
   - An iPad with 3 GB of memory plays the same moving 3D opening when it has enough memory free, and a painted version of the story when it doesn't.
   - The apartment couch has stuffed cushions and a striped wool throw over its back, the rug has a border, and books and a mug sit on the coffee table.
   - Her eyes rest a little lowered when she is calm, so she no longer stares.
+  - When she cries her skin flushes a little, the tears pool wet along her lower lids, and the streaks down her cheeks are light and catch the lamp.
   - The table lamp lights the room the way a real one does: a warm pool by the couch, a soft glow thrown up on the ceiling and walls, and gentle light bounced into the rest of the room.
   - The room keeps this evening light whatever the time of day in the game outside.
 - A phone call from Mom about Great-Grandma Nina's farm, with messages and **then-and-now photos** of the farm, rendered live from the actual ranch (repaired, then rundown).
