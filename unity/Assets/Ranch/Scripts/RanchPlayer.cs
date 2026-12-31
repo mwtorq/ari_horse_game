@@ -910,6 +910,31 @@ namespace Ranch
             return true;
         }
 
+        /// <summary>True when the spot at <paramref name="at"/> is a ledge along a wall: within 35 cm one way the ground drops at
+        /// least 20 cm, and the other way a wall rises at the waist within 20 cm of the body, so a ledge under about 80 cm wide (a doorstep is wider). <paramref name="off"/> is the way down, away from the wall.</summary>
+        bool Ledge(Vector3 at, float top, out Vector3 off)
+        {
+            off = Vector3.zero;
+            for (int i = 0; i < PerchRing.Length; i++)
+            {
+                Vector3 way = PerchRing[i];
+                way.y = 0f;
+                if (way.sqrMagnitude < 1e-4f) continue;
+                way.Normalize();
+                Vector3 drop = at + way * 0.35f + Vector3.up * 0.3f;
+                if (Physics.Raycast(drop, Vector3.down, out RaycastHit side, 0.5f, ~0, QueryTriggerInteraction.Ignore)
+                    && !side.collider.transform.IsChildOf(transform)) continue;
+                Vector3 waist = new Vector3(at.x, top + 0.9f, at.z);
+                if (Physics.Raycast(waist, -way, out RaycastHit wall, body.radius + 0.2f, ~0, QueryTriggerInteraction.Ignore)
+                    && !wall.collider.transform.IsChildOf(transform) && Mathf.Abs(wall.normal.y) < 0.4f)
+                {
+                    off = way;
+                    return true;
+                }
+            }
+            return false;
+        }
+
         void KeepOffPerches()
         {
             if (Time.time < perchAt || body == null || !body.enabled || !body.isGrounded) return;
@@ -924,14 +949,20 @@ namespace Ranch
             float top = under.point.y;
             // A fence board, a rail or the rim of a pot: too narrow to stand on, however long it is. You step down off it on
             // the side you face (user, Dec 28, 2026: "Person floating on dressage fence", "Able to float on flowerpot"; B1880, B1897).
-            if (Narrow(under.point, 0.35f, 0.2f, null))
+            // A ledge along a wall, like the lip at the foot of the ranch house: one side drops away and the other is the wall,
+            // so the floor indoors made it look like a wide platform (user, Dec 31, 2026: "able to jump up on the edge of the
+            // wall"; B2003). You step down off it, away from the wall.
+            bool ledge = Ledge(under.point, top, out Vector3 offWall);
+            if (ledge || Narrow(under.point, 0.35f, 0.2f, null))
             {
                 Vector3 ahead = transform.forward;
                 ahead.y = 0f;
                 ahead.Normalize();
+                if (ledge) ahead = offWall;
                 for (int i = 0; i < 4; i++)
                 {
-                    Vector3 way = i == 0 ? ahead : i == 1 ? -ahead : i == 2 ? transform.right : -transform.right;
+                    Vector3 way = ledge ? (i == 0 ? offWall : i == 1 ? Quaternion.Euler(0f, 35f, 0f) * offWall : i == 2 ? Quaternion.Euler(0f, -35f, 0f) * offWall : offWall * 1.6f)
+                                        : i == 0 ? ahead : i == 1 ? -ahead : i == 2 ? transform.right : -transform.right;
                     Vector3 at = under.point + way * (body.radius + 0.25f);
                     if (!Physics.Raycast(at + Vector3.up * 0.6f, Vector3.down, out RaycastHit g, 3f, ~0, QueryTriggerInteraction.Ignore) || g.point.y > top - 0.15f) continue;
                     Vector3 stand = g.point + Vector3.up * 0.05f;
