@@ -13,13 +13,15 @@ namespace Backlog
     [DefaultExecutionOrder(-90)]    // after HorseBreed (-100), before RanchRider and the hoof sounds read the bones
     public class FoalBuild : MonoBehaviour
     {
-        public const float NewbornLegs = 1.14f, NewbornHead = 1.12f, NewbornNeck = 0.88f;
+        public const float NewbornLegs = 1.18f, NewbornHead = 1.12f, NewbornNeck = 0.86f;
+        /// <summary>A newborn's tail is a short brush, not a grown horse's long tail (85% realism pass, Dec 30, 2026).</summary>
+        public const float NewbornTail = 0.45f;
 
         float young = 1f;
         readonly List<Transform> bones = new List<Transform>();
         readonly List<Vector3> rest = new List<Vector3>();
         readonly List<float> breedScale = new List<float>();
-        readonly List<int> part = new List<int>();          // 0 leg, 1 head, 2 neck
+        readonly List<int> part = new List<int>();          // 0 leg, 1 head, 2 neck, 3 tail hair
         Transform model, tilt;
         Vector3 modelRest;
         float legHeight;                                    // mean height of the upper leg bones above the hooves, tilt space
@@ -49,13 +51,13 @@ namespace Backlog
             tilt = hb.axis != null ? hb.axis : transform;
             modelRest = model.localPosition;
             var all = GetComponentsInChildren<Transform>(true);
-            string fore = rig.Bone("fore"), hind = rig.Bone("hind"), head = rig.Bone("head"), neck = rig.Bone("neck_base");
+            string fore = rig.Bone("fore"), hind = rig.Bone("hind"), head = rig.Bone("head"), neck = rig.Bone("neck_base"), tailHair = rig.Bone("tail_hair");
             float ground = float.MaxValue;
             foreach (var t in all) ground = Mathf.Min(ground, tilt.InverseTransformPoint(t.position).y);
             float sum = 0f; int n = 0;
             foreach (var t in all)
             {
-                int kind = t.name.Contains(fore) || t.name.Contains(hind) ? 0 : t.name.Contains(head) ? 1 : t.name.Contains(neck) ? 2 : -1;
+                int kind = t.name.Contains(fore) || t.name.Contains(hind) ? 0 : t.name.Contains(head) ? 1 : t.name.Contains(neck) ? 2 : t.name == tailHair ? 3 : -1;
                 if (kind < 0) continue;
                 int i = System.Array.IndexOf(hb.bones, t);
                 float bs = i >= 0 && i < hb.scale.Length && hb.scale[i] > 0f ? hb.scale[i] : 1f;
@@ -85,12 +87,12 @@ namespace Backlog
         public void Apply()
         {
             if (!ready) return;
-            float legs = Mathf.Lerp(1f, NewbornLegs, young), head = Mathf.Lerp(1f, NewbornHead, young), neck = Mathf.Lerp(1f, NewbornNeck, young);
+            float legs = Mathf.Lerp(1f, NewbornLegs, young), head = Mathf.Lerp(1f, NewbornHead, young), neck = Mathf.Lerp(1f, NewbornNeck, young), tail = Mathf.Lerp(1f, NewbornTail, young);
             for (int i = 0; i < bones.Count; i++)
             {
                 var b = bones[i];
                 if (b == null) continue;
-                float k = part[i] == 0 ? legs : part[i] == 1 ? head : neck;
+                float k = part[i] == 0 ? legs : part[i] == 1 ? head : part[i] == 2 ? neck : tail;
                 b.localScale = rest[i] * breedScale[i] * k;
             }
         }

@@ -1236,6 +1236,7 @@ Use those only for testing a branch.
   - No two foals look the same, even from the same two parents: each has its own white on the face and on each leg, its own shade of coat and mane, its own pinto patches or Appaloosa spots, and its own build.
   - How much white a foal has follows its parents.
   - It stays a foal for 2 game days, with long legs and a big head, beside its mother.
+  - A newborn's tail is a short brush that grows out as the foal does.
   - At 4 game days old a colt is a stallion and a filly is a mare (B1894).
   - It wears no tack until it is grown.
   - In those days it needs extra care on its own care button: milk about twice a day, a daily check and fresh straw.
@@ -1391,6 +1392,7 @@ Use those only for testing a branch.
   - Asked from a walk, it picks up a canter first.
   - Out on the land your horse jumps what lies ahead too: a fallen log, a rock, a paddock fence or a hedge up to about 4 feet, when you press Jump about a stride and a half before it with room to land beyond.
 - **Dressage in free play:** pressing Dressage while riding starts a passage, a slow, springy trot with each leg lifted high.
+  - In passage the horse carries itself: the neck comes up and arches from the withers and the nose comes in toward the vertical, and the hind legs lift higher under the body.
   - It also gives piaffe (the same lifted trot in place), canter pirouettes left and right, and collected walk, trot and canter.
 - **Into the stall:** inside the barn the Jump button becomes a stall button, and the horse walks itself in on a wide curve across the aisle, its forehand swinging around its hindquarters and its head leading the turn, and turns around inside to face the aisle.
   - "Leave stall" (riding) or "Bring out" (on foot) walks it back out.
