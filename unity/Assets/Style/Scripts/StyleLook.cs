@@ -701,6 +701,8 @@ namespace Style
                     // The sea city's drawn masonry has its own block layout, so the photo stone's normal map (cracks and
                     // grit in other places) would draw a dirty pattern over the clean blocks: switched off there.
                     if (keep.hasBump && SeaStone(m.name) != null) m.SetFloat(BumpScale, 0f);
+                    // and it is old stone under water, not glaze: the shell columns' 0.62 shine drew lilac sheets of sky (B1984)
+                    if (keep.hasSmooth && SeaStone(m.name) != null) m.SetFloat(Smoothness, Mathf.Min(keep.smooth, 0.18f));
                 }
                 if (IsLeaf(m.name) && m.HasProperty(Cutoff))
                 {
