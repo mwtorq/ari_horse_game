@@ -57,13 +57,15 @@ def weed(m, x, y, rng, h=0.3):
 
 
 def shrub(B, spots, x, y, r=0.55, h=0.95):
-    """A leafy bush at a wall foot: a dark core, rooted below the ground line, under a dome of leaf sprays; with a box."""
+    """A leafy bush at a wall foot: a small dark core, rooted below the ground line, hidden under two shells of leaf
+    sprays; with a box."""
     rng = B.rng
-    blob(B.m, "t_vinecore", (x, y, h * 0.3), (r * 0.72, r * 0.72, h * 0.62), rng, 0.15, 2)
-    for k in range(46):
+    blob(B.m, "t_vinecore", (x, y, h * 0.22), (r * 0.4, r * 0.4, h * 0.38), rng, 0.15, 2)
+    for k in range(70):
+        shell = 1.0 if k % 5 else 0.62
         q, f = rng.uniform(0, 2 * math.pi), math.asin(rng.random() ** 0.8)
-        d = r * math.cos(f) * rng.uniform(0.8, 1.0)
-        spots.append(((x + d * math.cos(q), y + d * math.sin(q), h * (0.12 + 0.86 * math.sin(f)) * rng.uniform(0.9, 1.05)), rng.uniform(0.36, 0.52),
+        d = r * shell * math.cos(f) * rng.uniform(0.8, 1.0)
+        spots.append(((x + d * math.cos(q), y + d * math.sin(q), h * shell * (0.12 + 0.86 * math.sin(f)) * rng.uniform(0.9, 1.05)), rng.uniform(0.38, 0.54),
                       max(5.0, 90 - math.degrees(f) * 0.85 + rng.uniform(-15, 15)), q - math.pi / 2 + rng.uniform(-0.4, 0.4)))
     B.col((x, y, h / 2), (r * 1.3, r * 1.3, h))
 

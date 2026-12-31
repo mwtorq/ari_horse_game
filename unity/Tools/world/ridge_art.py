@@ -18,7 +18,7 @@ RIDGE_MODELS = ["RidgeChapel", "RidgeWinery", "VineRowA", "VineRowB", "GraveRoun
 
 def _blob(m, mat, c, s, rng, jitter=0.18, subdiv=1):
     """A lumpy ellipsoid (leaf masses, stones): an icosphere scaled to s, every vertex pushed in or out a little."""
-    soft = mat in ("g_leaf", "t_moss", "t_menhir", "t_white", "g_tan", "g_cream", "t_weave_red")   # leaves, moss, stones, cloth: no facets (B1984)
+    soft = mat in ("g_leaf", "t_moss", "t_menhir", "t_white", "g_tan", "g_cream", "t_weave_red", "t_vinecore")   # leaves, moss, stones, cloth: no facets (B1984)
     if soft and max(s) > 0.05:
         subdiv, jitter = max(subdiv, 2), min(jitter, 0.2)
     r = bmesh.ops.create_icosphere(m.bm, subdivisions=subdiv, radius=1.0)
@@ -88,13 +88,16 @@ def _card(m, cards, c, sz, tilt, yaw, rng):
 
 
 def _bush(m, cards, x, y, r, h, rng, cols=None, n=46, z0=0.0):
-    """A leafy bush: a dark core rooted below the ground line under a dome of leaf sprays."""
-    cs = 0.55 if n > 40 else 0.5                                                           # the dark core stays well inside the leaves
-    _blob(m, "t_vinecore", (x, y, z0 + h * 0.25), (r * cs, r * cs, h * (cs - 0.1)), rng, 0.15, 2)
-    for k in range(n):
+    """A leafy bush: a small dark core rooted below the ground line, hidden under two shells of leaf sprays whose
+    size grows with the bush (build 3737: a big bush near the camera showed its core as a dark faceted egg)."""
+    _blob(m, "t_vinecore", (x, y, z0 + h * 0.22), (r * 0.4, r * 0.4, h * 0.38), rng, 0.15, 2)
+    big = max(1.0, r / 0.55)
+    for k in range(int(n * 1.5 * big)):
+        shell = 1.0 if k % 5 else 0.62
         q, f = rng.uniform(0, 2 * math.pi), math.asin(rng.random() ** 0.8)
-        d = r * math.cos(f) * rng.uniform(0.8, 1.0)
-        _card(m, cards, (x + d * math.cos(q), y + d * math.sin(q), z0 + h * (0.12 + 0.86 * math.sin(f)) * rng.uniform(0.9, 1.05)), rng.uniform(0.36, 0.52),
+        d = r * shell * math.cos(f) * rng.uniform(0.8, 1.0)
+        _card(m, cards, (x + d * math.cos(q), y + d * math.sin(q), z0 + h * shell * (0.12 + 0.86 * math.sin(f)) * rng.uniform(0.9, 1.05)),
+              rng.uniform(0.38, 0.54) * min(1.5, big),
               max(5.0, 90 - math.degrees(f) * 0.85 + rng.uniform(-15, 15)), q - math.pi / 2 + rng.uniform(-0.4, 0.4), rng)
     if cols is not None:
         cols.append((x, y, h / 2, r * 1.3, r * 1.3, h))
