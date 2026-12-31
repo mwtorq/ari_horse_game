@@ -25,7 +25,7 @@ Shader "People/Hair"
         _LockDepth ("Depth between locks", Range(0, 1)) = 0.25
         _EdgeThin ("Gaps between locks at the outline", Range(0, 1.5)) = 1
         _GapShade ("Shade in the gaps between locks", Range(0, 1)) = 1
-        _Hairline ("Hairline opened strand by strand", Range(0, 1)) = 1
+        _Hairline ("Hairline opened strand by strand (off: it showed as pale flecks)", Range(0, 1)) = 0
     }
     SubShader
     {

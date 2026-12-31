@@ -218,11 +218,11 @@ namespace Rider
                     {
                         float life = age / Life;
                         bool show = on && life < 1f;
-                        float half = show ? Mathf.Lerp(0.05f, 0.22f, Mathf.Sqrt(life)) * (1f - 0.15f * j) * big : 0f;
+                        float half = show ? Mathf.Lerp(0.08f, 0.3f, Mathf.Sqrt(life)) * (1f - 0.15f * j) * big : 0f;
                         // out of the nose fast, then slowing and rising as it warms the air around it
                         float go2 = 0.32f * (1f - Mathf.Exp(-age * 2.2f));   // a plume hangs about a hand's breadth to a foot from the nose
                         Vector3 w = mouth + dir * (go2 + 0.05f * j) + Vector3.up * (0.08f * age) + right * (0.03f * (j - 1)) - vel * (0.7f * age);   // the air it left hangs where it was
-                        byte a = (byte)(show ? 235f * Mathf.Clamp01(life * 6f) * Mathf.Pow(1f - life, 1.5f) : 0f);
+                        byte a = (byte)(show ? 245f * Mathf.Clamp01(life * 6f) * (1f - life) : 0f);
                         // a bright core with a cooler, grayer shaded side, as vapor looks in daylight: one flat white vanished against the snow
                         var c = j == 1 ? new Color32(176, 186, 202, (byte)(a * 0.8f)) : new Color32(228, 234, 244, a);
                         if (j == 1) w += Vector3.down * (half * 0.35f);
@@ -263,7 +263,7 @@ namespace Rider
             }
             preview.Find(cam.transform.position);
             preview.go.SetActive(true);
-            preview.Fill(cam.transform, 0f, 0.25f);
+            preview.Fill(cam.transform, 0f, 0.45f);
         }
     }
 }

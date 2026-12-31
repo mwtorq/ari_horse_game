@@ -34,6 +34,11 @@ namespace Opening
         Renderer eyes;
         MaterialPropertyBlock eyeBlock;
         float eyeSmooth0 = -1f;
+        // Crying flushes the skin a little (nose, cheeks, eye rims): a warm tint on the skin materials only.
+        readonly List<(Renderer r, int index, Color color)> skin = new List<(Renderer, int, Color)>();
+        MaterialPropertyBlock skinBlock;
+        float flushShown = -1f;
+        static readonly Color Flush = new Color(1f, 0.92f, 0.90f, 1f);
 
         public OpeningFace(GameObject rider)
         {
@@ -47,6 +52,16 @@ namespace Opening
                 bool any = false;
                 for (int i = 0; i < Names.Length; i++) { idx[i] = m.GetBlendShapeIndex(Names[i]); any |= idx[i] >= 0; }
                 if (any) parts.Add((r, idx));
+                if (any)
+                {
+                    var ms = r.sharedMaterials;
+                    for (int k = 0; k < ms.Length; k++)
+                    {
+                        if (ms[k] == null || !ms[k].HasProperty("_BaseColor")) continue;
+                        string n = ms[k].name.ToLowerInvariant();
+                        if (n.Contains("skin") || n.Contains("body") || n.Contains("head") || n.Contains("face")) skin.Add((r, k, ms[k].GetColor("_BaseColor")));
+                    }
+                }
             }
             if (parts.Count == 0) Debug.Log("[Opening] rider has no face shapes; the face stays still");
             else Debug.Log($"[Opening] face shapes on {parts.Count} meshes: " + string.Join(", ", parts.ConvertAll(p => p.r.name)));
@@ -130,6 +145,18 @@ namespace Opening
                     if (i == Sad) w += tremble * 7f;
                     if (i == Cry) w += tremble * 4f;
                     r.SetBlendShapeWeight(idx[i], Mathf.Clamp(w, 0f, 100f));
+                }
+            }
+            if (skin.Count > 0 && Mathf.Abs(upset - flushShown) > 0.01f)
+            {
+                flushShown = upset;
+                if (skinBlock == null) skinBlock = new MaterialPropertyBlock();
+                foreach (var (r, index, color) in skin)
+                {
+                    if (r == null) continue;
+                    r.GetPropertyBlock(skinBlock, index);
+                    skinBlock.SetColor("_BaseColor", Color.Lerp(color, color * Flush, upset));
+                    r.SetPropertyBlock(skinBlock, index);
                 }
             }
             // Wet eyes catch the light.
@@ -248,8 +275,8 @@ namespace Opening
                     Vector3 side = Vector3.Cross(nn, al).normalized;
                     float fromTip = tip - d;
                     float bead = Mathf.Exp(-(fromTip * fromTip) / (0.0016f * 0.0016f));           // the drop at the head
-                    float atLid = Mathf.Exp(-(d * d) / (0.003f * 0.003f));                        // wet at the lid
-                    float w = 0.0011f + 0.0015f * bead + 0.0008f * atLid;     // wide enough to read from the story camera, not only in a close-up
+                    float atLid = Mathf.Exp(-(d * d) / (0.0045f * 0.0045f));                      // a wet rim pooled at the lid
+                    float w = 0.0010f + 0.0015f * bead + 0.0024f * atLid;     // wide enough to read from the story camera, not only in a close-up
                     if (k == Steps) w *= 0.35f;                                                 // rounded end
                     float lift = 0.0003f + 0.0009f * bead;
                     verts.Add(c + nn * lift - side * w); verts.Add(c + nn * lift + side * w);

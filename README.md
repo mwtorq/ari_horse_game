@@ -721,7 +721,6 @@ Each sport has a venue out in the countryside, with a host:
   - The townsfolk's hair shows single strands that catch the light, and its ends are cut into strand tips instead of a smooth edge.
   - The named townsfolk's hair has a soft, matte highlight that follows the strands and darker roots, with no pale shine over the top of the head, in both the bright and the classic style.
   - At the outline of the hair the gaps between locks open and darken, so the townsfolk's, the rider's and the merfolk's hair ends in separate locks instead of one smooth line, and the gaps between locks stay darker in shade as well as in the sun.
-  - Along the hairline single strands thin out toward the forehead, so a little skin shows between the first hairs instead of the hair starting at one sharp line.
   - In the bright style on phones and tablets, people's faces, skin and clothes turn from light to shade the way real surfaces do, with a matte highlight, where a face had been one pale tone with a bright drawn highlight.
   - The named townsfolk's skin has fine relief (pores and the creases around eyes and mouth) and a warm tone in shade, so a face no longer looks like smooth wax.
   - In the bright style, city and background people's faces and hair take the same soft light as their bodies, so a face no longer has a hard edge between light and shade, and their hair has no pale rim.
@@ -1047,6 +1046,7 @@ Use those only for testing a branch.
   - An iPad with 3 GB of memory plays the same moving 3D opening when it has enough memory free, and a painted version of the story when it doesn't.
   - The apartment couch has stuffed cushions and a striped wool throw over its back, the rug has a border, and books and a mug sit on the coffee table.
   - Her eyes rest a little lowered when she is calm, so she no longer stares.
+  - When she cries her skin flushes a little, the tears pool wet along her lower lids, and the streaks down her cheeks are light and catch the lamp.
   - The table lamp lights the room the way a real one does: a warm pool by the couch, a soft glow thrown up on the ceiling and walls, and gentle light bounced into the rest of the room.
   - The room keeps this evening light whatever the time of day in the game outside.
 - A phone call from Mom about Great-Grandma Nina's farm, with messages and **then-and-now photos** of the farm, rendered live from the actual ranch (repaired, then rundown).
@@ -1272,6 +1272,7 @@ Use those only for testing a branch.
   - How much white a foal has follows its parents.
   - It stays a foal for 2 game days, with long legs and a big head, beside its mother.
   - A newborn's tail is a short brush that grows out as the foal does.
+  - A newborn is narrow through the chest, short in the muzzle and neck, and has a soft matte coat without a grown horse's sheen; all of it grows out with the foal.
   - At 4 game days old a colt is a stallion and a filly is a mare (B1894).
   - It wears no tack until it is grown.
   - In those days it needs extra care on its own care button: milk about twice a day, a daily check and fresh straw.

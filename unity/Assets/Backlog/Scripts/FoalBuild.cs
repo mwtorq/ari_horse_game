@@ -13,9 +13,25 @@ namespace Backlog
     [DefaultExecutionOrder(-90)]    // after HorseBreed (-100), before RanchRider and the hoof sounds read the bones
     public class FoalBuild : MonoBehaviour
     {
-        public const float NewbornLegs = 1.24f, NewbornHead = 1.12f, NewbornNeck = 0.86f;
+        public const float NewbornLegs = 1.24f, NewbornHead = 1.12f, NewbornNeck = 0.80f;
         /// <summary>A newborn's tail is a short brush, not a grown horse's long tail (85% realism pass, Dec 30, 2026).</summary>
         public const float NewbornTail = 0.45f;
+        /// <summary>A newborn is narrow through the chest and barrel: its width for its length and height (build 3710's
+        /// stills still read as a small grown horse from the side and the front).</summary>
+        public const float NewbornWidth = 0.88f;
+        /// <summary>A newborn's head is short in the muzzle and deep through the jaw and forehead: its length and its
+        /// depth, on top of NewbornHead (second foal pass after build 3710).</summary>
+        public const float NewbornFace = 0.88f, NewbornJaw = 1.06f;
+        /// <summary>A foal's coat is soft and fuzzy, without a grown horse's sheen: what is left of the coat's gloss.</summary>
+        public const float NewbornGloss = 0.3f;
+        int faceAxis = -1;
+        Transform headBone;
+        Renderer[] coats;
+        float[] gloss;
+        MaterialPropertyBlock block;
+        static readonly int Smoothness = Shader.PropertyToID("_Smoothness");
+        Vector3 modelScaleRest = Vector3.one;
+        int widthAxis = -1;
 
         float young = 1f;
         readonly List<Transform> bones = new List<Transform>();
@@ -50,6 +66,16 @@ namespace Backlog
             model = animator.transform;
             tilt = hb.axis != null ? hb.axis : transform;
             modelRest = model.localPosition;
+            modelScaleRest = model.localScale;
+            // Which of the model's own axes runs across the horse.
+            float bestDot = 0f;
+            for (int a = 0; a < 3; a++)
+            {
+                Vector3 dir = model.TransformDirection(a == 0 ? Vector3.right : a == 1 ? Vector3.up : Vector3.forward);
+                float d = Mathf.Abs(Vector3.Dot(dir.normalized, tilt.right));
+                if (d > bestDot) { bestDot = d; widthAxis = a; }
+            }
+            if (bestDot < 0.9f) widthAxis = -1;
             var all = GetComponentsInChildren<Transform>(true);
             string fore = rig.Bone("fore"), hind = rig.Bone("hind"), head = rig.Bone("head"), neck = rig.Bone("neck_base"), tailHair = rig.Bone("tail_hair");
             float ground = float.MaxValue;
@@ -70,6 +96,36 @@ namespace Backlog
                 if (kind == 0) { sum += tilt.InverseTransformPoint(t.position).y - ground; n++; }
             }
             legHeight = n > 0 ? sum / n : 0f;
+            // The head bone's own axis that runs down the face: toward the farthest bone below it (the muzzle).
+            for (int i = 0; i < bones.Count; i++)
+            {
+                if (part[i] != 1 || bones[i].name != head && headBone != null) continue;
+                headBone = bones[i];
+            }
+            if (headBone != null)
+            {
+                Vector3 far = Vector3.zero;
+                foreach (var c in headBone.GetComponentsInChildren<Transform>(true))
+                {
+                    Vector3 l = headBone.InverseTransformPoint(c.position);
+                    if (l.sqrMagnitude > far.sqrMagnitude) far = l;
+                }
+                Vector3 af = new Vector3(Mathf.Abs(far.x), Mathf.Abs(far.y), Mathf.Abs(far.z));
+                float big = Mathf.Max(af.x, Mathf.Max(af.y, af.z));
+                if (big > 1e-4f && big > 0.75f * far.magnitude) faceAxis = af.x == big ? 0 : af.y == big ? 1 : 2;
+            }
+            // The coat's gloss, to take down while the foal is young.
+            var found = new List<Renderer>();
+            var g = new List<float>();
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                var m = r.sharedMaterial;
+                if (m == null || !m.HasProperty(Smoothness)) continue;
+                found.Add(r);
+                g.Add(m.GetFloat(Smoothness));
+            }
+            coats = found.ToArray();
+            gloss = g.ToArray();
             ready = bones.Count > 0;
             if (ready) Lift();
         }
@@ -79,6 +135,23 @@ namespace Backlog
             float legs = Mathf.Lerp(1f, NewbornLegs, young);
             Vector3 up = tilt.TransformVector(Vector3.up * (legs - 1f) * legHeight);
             model.localPosition = modelRest + (model.parent != null ? model.parent.InverseTransformVector(up) : up);
+            if (coats != null)
+            {
+                if (block == null) block = new MaterialPropertyBlock();
+                for (int i = 0; i < coats.Length; i++)
+                {
+                    if (coats[i] == null) continue;
+                    coats[i].GetPropertyBlock(block);
+                    block.SetFloat(Smoothness, gloss[i] * Mathf.Lerp(1f, NewbornGloss, young));
+                    coats[i].SetPropertyBlock(block);
+                }
+            }
+            if (widthAxis >= 0)
+            {
+                Vector3 sc = modelScaleRest;
+                sc[widthAxis] *= Mathf.Lerp(1f, NewbornWidth, young);
+                model.localScale = sc;
+            }
         }
 
         void LateUpdate() { Apply(); }
@@ -93,7 +166,13 @@ namespace Backlog
                 var b = bones[i];
                 if (b == null) continue;
                 float k = part[i] == 0 ? legs : part[i] == 1 ? head : part[i] == 2 ? neck : tail;
-                b.localScale = rest[i] * breedScale[i] * k;
+                Vector3 sc = rest[i] * breedScale[i] * k;
+                if (b == headBone && faceAxis >= 0)
+                {
+                    float face = Mathf.Lerp(1f, NewbornFace, young), jaw = Mathf.Lerp(1f, NewbornJaw, young);
+                    for (int a = 0; a < 3; a++) sc[a] *= a == faceAxis ? face : jaw;
+                }
+                b.localScale = sc;
             }
         }
     }

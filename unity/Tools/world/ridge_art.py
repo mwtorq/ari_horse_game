@@ -183,7 +183,8 @@ def chapel(G):
             for ex in (-1.22, 1.22):
                 m.box("t_wood", (px + ex, py - 0.05, F + 0.475), (0.06, 0.58, 0.95))     # pew ends
                 m.cyl("t_wood", (px + ex - 0.03, py - 0.05, F + 0.95), 0.2, 0.06, sides=12, rot=Matrix.Translation((0.03, 0, 0)) @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.03)))
-            cols.append((px, py - 0.05, F + 0.475, 2.56, 0.58, 0.95))
+            cols.append((px, py + 0.0, F + 0.21, 2.56, 0.5, 0.42))                        # the seat box stays under the sitter (B1444)
+            cols.append((px, py - 0.29, F + 0.5, 2.56, 0.08, 1.0))                        # the back, behind the sitter
             G["seats_along"](px - 1.19, py + 0.1, px + 1.19, py + 0.1, F + 0.45, 0, 1, 0.42, 0.45)
     m.box("t_red", (0, -1.05, F + 0.045), (1.1, 10.3, 0.04))                              # aisle runner, clear of the boards
     CH = 0.30                                                                              # low enough to step up to from the boards
@@ -350,6 +351,32 @@ def winery(G):
                 for q in range(wr.randint(2, 5)):                                          # chalk tally strokes
                     m.box("g_cream", (hx_, by - 0.12 + q * 0.045, bz - 0.02), (0.008, 0.012, 0.11), rot=(wr.uniform(-0.15, 0.15), 0, 0))
                 m.box("g_cream", (hx_, by, bz - 0.13), (0.008, wr.uniform(0.12, 0.24), 0.012))
+    for py_ in (-2.8, 2.8):                                                                # (eighth pass) a lantern on each post, sacks at its foot
+        m.box("t_iron", (0, py_ - 0.2, 2.25), (0.05, 0.12, 0.03)); m.box("t_iron", (0, py_ - 0.27, 2.2), (0.12, 0.12, 0.02))
+        m.box("lamp_bulb", (0, py_ - 0.27, 2.08), (0.09, 0.09, 0.2)); m.box("t_iron", (0, py_ - 0.27, 1.97), (0.12, 0.12, 0.02))
+    for k in range(4):
+        m.box("g_tan", (-0.55 - (k % 2) * 0.05, 3.3 + (k % 2) * 0.05, F + 0.09 + k * 0.17), (0.55, 0.85, 0.17), rot=(0, 0, 0.08 * (k % 3 - 1)))
+    cols.append((-0.57, 3.32, F + 0.35, 0.65, 0.95, 0.7))
+    bx_, by_ = -1.7, -1.2                                                                  # (ninth pass) a barrel on a low cart, cases of bottles by the counter
+    m.box("t_wood_old", (bx_, by_, F + 0.3), (0.8, 1.3, 0.06))
+    for ex in (-0.4, 0.4):
+        for ey in (-0.45, 0.45):
+            m.cyl("t_iron", (bx_ + ex - 0.03 * (ex > 0) * 2 + 0.03, by_ + ey, F + 0.16), 0.16, 0.06, sides=14, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    m.cyl("t_wood_old", (bx_, by_ - 0.5, F + 0.75), 0.42, 1.0, sides=14, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+    for hk in (-0.38, 0.38):
+        m.cyl("t_iron", (bx_, by_ + hk - 0.03, F + 0.75), 0.432, 0.06, sides=14, cap=False, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+    for e in (-1, 1):
+        m.box("t_timber", (bx_ + e * 0.25, by_, F + 0.37), (0.1, 1.0, 0.1))
+    m.beam("t_iron", (bx_, by_ - 0.65, F + 0.3), (bx_, by_ - 1.5, F + 0.75), 0.03)
+    cols.append((bx_, by_, F + 0.6, 0.9, 1.3, 1.2))
+    for k in range(5):
+        cx2, cz2 = 2.95, F + 0.02 + (k % 3) * 0.3
+        cy2 = 5.7 + (k // 3) * 0.6
+        m.box("t_wood", (cx2, cy2, cz2 + 0.14), (0.5, 0.36, 0.28))
+        if k % 3 == 2 or k == 4:
+            for q in range(6):
+                m.cyl("t_green", (cx2 - 0.15 + (q % 3) * 0.15, cy2 - 0.08 + (q // 3) * 0.16, cz2 + 0.2), 0.035, 0.2, sides=6)
+    cols.append((2.95, 6.0, F + 0.45, 0.52, 1.0, 0.9))
     tx_, ty_ = 2.2, 0.3                                                                    # the racking table
     solid("t_wood_old", (tx_, ty_, F + 0.84), (0.8, 1.9, 0.06), col=False)
     for ex in (-0.33, 0.33):
@@ -368,7 +395,7 @@ def winery(G):
         m.cyl("t_galv", (bx_, by_, F), 0.13, 0.28, sides=14, r1=0.16)
         m.cyl("t_iron", (bx_, by_, F + 0.26), 0.165, 0.02, sides=14, cap=False)
     for k in range(5):                                                                     # hose coiled on a peg on the far post
-        m.cyl("t_green", (-0.17 - k * 0.022, 2.8, 1.5), 0.26 - (k % 2) * 0.02, 0.022, sides=18, cap=False, rot=Matrix.Translation((-0.17 - k * 0.022, 2.8, 1.5)) @ Matrix.Rotation(math.radians(-90), 4, 'Y') @ Matrix.Translation((0.17 + k * 0.022, -2.8, -1.5)))
+        m.cyl("t_green", (-0.17 - k * 0.022, 2.8, 1.5), 0.26 - (k % 2) * 0.02, 0.022, sides=18, cap=False, rot=Matrix.Rotation(math.radians(-90), 4, 'Y'))
     m.box("t_timber", (-0.2, 2.8, 1.76), (0.14, 0.05, 0.05))
     m.beam("t_green", (-0.2, 2.8, 1.25), (-0.5, 2.3, F + 0.02), 0.022)
     lx_ = -(W / 2 - T - 1.2)                                                               # a ladder against the racks
@@ -681,28 +708,41 @@ def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
     rng = random.Random(seed)
     m = Mesh(name)
     r = bmesh.ops.create_cube(m.bm, size=1.0)
-    bmesh.ops.subdivide_edges(m.bm, edges=list({e for v in r["verts"] for e in v.link_edges}), cuts=5, use_grid_fill=True)
+    bmesh.ops.subdivide_edges(m.bm, edges=list({e for v in r["verts"] for e in v.link_edges}), cuts=9, use_grid_fill=True)
     zs = h + 0.4
     slant = rng.uniform(0.04, 0.14) * rng.choice((-1, 1))                                  # one broken, sloping top
     for v in m.bm.verts:
         u = v.co.z + 0.5                                                                    # 0 at the foot, 1 at the top
         taper = 1.0 - 0.3 * u ** 1.4
         top = -(slant * (v.co.x + 0.5) + 0.04 * (v.co.y + 0.5) + rng.uniform(0.0, 0.015)) * zs if u > 0.99 else 0.0
-        v.co = Vector((v.co.x * w * taper * rng.uniform(0.86, 1.1) + lean * u * zs,
-                       v.co.y * d * taper * rng.uniform(0.8, 1.15),
+        cx_, cy_ = v.co.x * 2, v.co.y * 2                                                   # round the slab's four arrises off
+        rr = (abs(cx_) ** 4 + abs(cy_) ** 4) ** 0.25 or 1.0
+        k_ = 0.5 + 0.5 / max(rr, 0.6) if max(abs(cx_), abs(cy_)) > 0.99 else 1.0
+        belly = 1.0 + 0.1 * math.sin(u * 3.1 + seed)                                        # no two stones the same outline
+        v.co = Vector((v.co.x * k_ * w * taper * belly * rng.uniform(0.95, 1.05) + lean * u * zs,
+                       v.co.y * k_ * d * taper * rng.uniform(0.93, 1.07),
                        -0.4 + u * zs + top + rng.uniform(-0.05, 0.05) * (0 < u < 1)))
     from mathutils import noise                                                             # weathering: worn hollows and bulges
     m.bm.normal_update()
     off = Vector((seed * 7.1, seed * 3.3, seed * 5.7))
     for v in m.bm.verts:
         if v.co.z > -0.3:
-            v.co = v.co + v.normal * 0.1 * noise.fractal(v.co * 1.6 + off, 0.8, 2.0, 4)
+            v.co = v.co + v.normal * (0.13 * noise.fractal(v.co * 0.9 + off, 0.8, 2.0, 3) + 0.035 * noise.fractal(v.co * 4.0 + off, 0.9, 2.0, 3))
+    for f in m.bm.faces:
+        f.smooth = True
     if fallen:                                                                              # tipped over long ago, half sunk
         for v in m.bm.verts:
             v.co = Vector((v.co.x, v.co.z - h / 2, -v.co.y * 0.9 + d * 0.25))
     m._tag(list(m.bm.faces), "t_menhir")
     if not fallen:
         _carve(m, CARVINGS[name], 0.045 / 1.4)
+        for k in range(22):                                                                 # lichen in pale and rusty patches
+            q = rng.uniform(0, 2 * math.pi)
+            zz = rng.uniform(0.3, h * 0.9)
+            tp = 1.0 - 0.3 * ((zz + 0.4) / zs) ** 1.4
+            for j in range(rng.randint(2, 5)):
+                _blob(m, "t_lichen" if k % 3 else "g_gold", (math.cos(q) * w * 0.49 * tp + lean * zz + rng.uniform(-0.1, 0.1), math.sin(q) * d * 0.49 * tp + rng.uniform(-0.1, 0.1), zz + rng.uniform(-0.12, 0.12)),
+                      (rng.uniform(0.03, 0.08), rng.uniform(0.03, 0.08), rng.uniform(0.03, 0.08)), rng, jitter=0.3, subdiv=0)
         for k in range(14):                                                                 # moss banked against the foot (B1984)
             q = rng.uniform(0, 2 * math.pi)
             _blob(m, "t_moss", (math.cos(q) * w * 0.56, math.sin(q) * d * 0.6, rng.uniform(-0.12, 0.1)),
