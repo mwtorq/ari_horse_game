@@ -980,7 +980,7 @@ namespace CityLife.EditorTools
             if (part != null && frameCol != null && lit != null)
             {
                 var g = new Boxes();
-                g.Add("sh_glass", new Vector3(0f, 1.3f, -0.7f), new Vector3(3.84f, 1.9f, 0.012f));
+                g.Add("sh_glass", new Vector3(0f, 1.3f, -0.71f), new Vector3(3.84f, 1.9f, 0.012f));     // behind the route map at z -0.695
                 foreach (float x in new[] { -1.95f, 1.95f })
                     g.Add("sh_glass", new Vector3(x, 1.3f, -0.125f), new Vector3(0.012f, 1.9f, 1.15f));
                 var made = g.Build("BusShelter", parent, "t_blue", new Color(0.12f, 0.28f, 0.62f));
