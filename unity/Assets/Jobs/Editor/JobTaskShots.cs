@@ -108,15 +108,15 @@ namespace Jobs.EditorTools
                             Vector3 ahead = at + j.at.Out * 0.8f;
                             ahead.y = JobHorses.Ground(ahead);
                             if (sh.name == "anvil-hammer") kit.Add(JobsActors.Anvil(null, at + j.at.Out * 0.62f, outYaw + 90f));
-                            else if (sh.name == "pour-bucket") kit.Add(JobsBuild.Town("WaterTrough", ahead, outYaw + 90f, null));
+                            else if (sh.name == "pour-bucket") kit.Add(JobsBuild.Town("WaterTrough", ahead + j.at.Out * 0.3f, outYaw + 90f, null));      // 0.8 m put the pail through the rim (build 3713)
                             else if (sh.name.StartsWith("fork") && JobsModels.Has("HayBale"))
                             {
                                 var heap = new GameObject("JobTaskStillHay");
                                 heap.transform.SetPositionAndRotation(ahead, Quaternion.Euler(0f, outYaw, 0f));
                                 kit.Add(heap);
-                                JobsModels.Place("HayBale", heap.transform, new Vector3(0.75f, 0.18f, 0.25f), Quaternion.Euler(0f, 20f, 0f));
+                                JobsModels.Place("HayBale", heap.transform, new Vector3(-0.85f, 0.18f, 0.35f), Quaternion.Euler(0f, 20f, 0f));      // on the far side from the camera: it was cut off by the frame
                                 for (int f = 0; f < 3; f++)
-                                    JobsModels.Place("HayFlake", heap.transform, new Vector3(-0.1f + f * 0.12f, 0.08f + f * 0.05f, 0.05f * f), Quaternion.Euler(f * 4f, f * 35f, 0f));
+                                    JobsModels.Place("HayFlake", heap.transform, new Vector3(-0.15f + f * 0.14f, 0.08f + f * 0.04f, 0.1f + 0.05f * f), Quaternion.Euler(f * 4f, f * 35f, 0f));
                             }
                         }
                         catch (Exception e) { Debug.LogWarning($"[Jobs] task still {sh.name}: no kit: {e.Message}"); }
@@ -194,15 +194,15 @@ namespace Jobs.EditorTools
                         var ha = horse.GetComponentInChildren<Animator>();
                         if (ha != null) { ha.Rebind(); ha.Update(0f); ha.Update(0.3f); }
                         foreach (var smr in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
-                        Vector3 me = hAt - side * 2.7f - j.at.Out * 0.9f;       // a step ahead of its head, on the building side
+                        Vector3 me = hAt - side * 2.0f - j.at.Out * 0.7f;       // a step ahead of its head, on the building side
                         me.y = JobHorses.Ground(me);
                         Stand(me, -side);
                         made.AddRange(JobTask.StillLead(fig, horse.transform));
                         Vector3 mid = Vector3.Lerp(me, hAt, 0.5f) + Vector3.up * 1.1f;
                         lampGo.transform.position = mid + j.at.Out * 1.5f + Vector3.up * 2.4f;
-                        cam.fieldOfView = 60f;
+                        cam.fieldOfView = 50f;
                         // from ahead on the curb side (still on the sidewalk), a little high, so the horse shows past your shoulder
-                        cam.transform.position = me - side * 2.6f + j.at.Out * 0.9f + Vector3.up * 1.7f;      // 1.7 out put a parked car in the frame (build 3710)
+                        cam.transform.position = me - side * 2.1f + j.at.Out * 0.5f + Vector3.up * 1.6f;      // 1.7 out put a parked car in the frame (build 3710)
                         cam.transform.LookAt(mid);
                         render(cam, Path.Combine(dir, "jobs-task-lead-horse.png"));
                         Debug.Log($"[Jobs] lead still: horse at {hAt}, you at {me}");
