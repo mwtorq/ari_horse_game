@@ -243,7 +243,18 @@ namespace Pets
                 speed = Mathf.MoveTowards(speed, goal, (goal < speed ? 5f : 2.2f) * dt);
                 // Straight for the point, so a sharp corner is turned on the spot and never cut through a table.
                 float step = Mathf.Min(flat, speed * dt);
-                var p = transform.position + new Vector3(to.x, 0f, to.z) / flat * step;
+                Vector3 way = new Vector3(to.x, 0f, to.z) / flat;
+                // Something solid right in front (a wall corner, a table leg): bend round it to the free side rather
+                // than press into it, still heading on toward the point (B2015; user: "Fix it all in new pr").
+                Vector3 body = transform.position + Vector3.up * Height * 0.55f;
+                float r = Mathf.Clamp(Height * 0.3f, 0.08f, 0.2f);
+                if (flat > 0.3f && People.BodyAhead.Touching(body, way, r, transform, r + 0.05f))
+                {
+                    Vector3 rightWay = Quaternion.Euler(0f, 55f, 0f) * way, leftWay = Quaternion.Euler(0f, -55f, 0f) * way;
+                    if (!People.BodyAhead.Touching(body, rightWay, r, transform, r + 0.05f)) way = rightWay;
+                    else if (!People.BodyAhead.Touching(body, leftWay, r, transform, r + 0.05f)) way = leftWay;
+                }
+                var p = transform.position + way * step;
                 p.y = Mathf.Lerp(transform.position.y, path[next].y, step / flat);
                 transform.position = p;
                 motion.Walk(Mathf.Max(speed, motion.Moves.walkSpeed * 0.5f));
