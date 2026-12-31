@@ -107,7 +107,7 @@ namespace Jobs.EditorTools
                         {
                             Vector3 ahead = at + j.at.Out * 0.8f;
                             ahead.y = JobHorses.Ground(ahead);
-                            if (sh.name == "anvil-hammer") kit.Add(JobsActors.Anvil(null, at + j.at.Out * 0.58f, outYaw + 90f));      // the near hand rests on its face (build 3729: it hung in the air short of it)
+                            if (sh.name == "anvil-hammer") kit.Add(JobsActors.Anvil(null, at + j.at.Out * 0.58f, outYaw + 50f));      // turned so the camera sees its horn and face, not its end (build 3737)      // the near hand rests on its face (build 3729: it hung in the air short of it)
                             else if (sh.name == "pour-bucket") {
                                 // Long across your front, its near wall under your hands and its end clear of your legs from the
                                 // camera's side (build 3713: turned the other way it ran back under you and the pail went through its rim).
