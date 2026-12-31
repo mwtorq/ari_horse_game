@@ -250,11 +250,11 @@ namespace Ranch.EditorTools
                 Quaternion lean = horse.rotation * Quaternion.Euler(-4f, 0f, -9f * side);
                 // Out on the flank where the whole bag shows: at 0.285 the pouch was inside the horse and only the flap and
                 // straps stuck out, as a dark U (B1984, build 3708).
-                Vector3 at = seat - f * 0.42f + right * (0.34f * side) - up * 0.35f;
+                Vector3 at = seat - f * 0.38f + right * (0.335f * side) - up * 0.31f;   // hung from behind the cantle, not down on the thigh
                 // A soft leather bag: flat faces with rounded edges, a flap over its top half and two dark buckle straps.
                 var pouch = Part(PrimitiveType.Capsule, "Pouch", bags.transform, at, lean, new Vector3(0.1f, 0.15f, 0.27f), packLeather);
-                Travelers.SoftShapes.Soften(pouch, 0.3f);
-                var flap = Part(PrimitiveType.Capsule, "Flap", bags.transform, at + up * 0.065f + right * (0.052f * side), lean, new Vector3(0.02f, 0.09f, 0.28f), packLeather);
+                Travelers.SoftShapes.Soften(pouch, 0.42f);      // a filled soft bag, not a box
+                var flap = Part(PrimitiveType.Capsule, "Flap", bags.transform, at + up * 0.07f + right * (0.05f * side), lean, new Vector3(0.034f, 0.085f, 0.285f), packLeather);
                 Travelers.SoftShapes.Soften(flap, 0.25f);
                 foreach (float along in new[] { -0.075f, 0.075f })
                 {
@@ -264,7 +264,7 @@ namespace Ranch.EditorTools
                 }
                 // The gusset: a darker band around the pouch's edge, so the bag reads as stitched leather, not one block.
                 var gusset = Part(PrimitiveType.Capsule, "Strap", bags.transform, at - right * (0.012f * side), lean, new Vector3(0.085f, 0.155f, 0.285f), packStrap);
-                Travelers.SoftShapes.Soften(gusset, 0.3f);
+                Travelers.SoftShapes.Soften(gusset, 0.42f);
             }
             th.bags = bags;
             roll.SetActive(false);
