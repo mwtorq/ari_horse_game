@@ -3953,6 +3953,19 @@ def c_sawmill():
     m.beam("t_wood_old", (6.75, 3.6, 0.2), (6.85, 3.75, 1.75), 0.05)              # a cant hook and a peavey against the post
     m.box("t_iron", (6.83, 3.72, 1.45), (0.03, 0.03, 0.4), rot=(0.5, 0, 0))
     m.beam("t_wood_old", (6.6, 3.7, 0.2), (6.7, 3.85, 1.6), 0.05)
+    m.beam("t_wood_old", (6.3, -3.8, 0.2), (6.75, -3.8, 4.4), 0.06)              # a ladder against the corner post
+    m.beam("t_wood_old", (6.3, -3.3, 0.2), (6.75, -3.3, 4.4), 0.06)
+    for k in range(9):
+        m.box("t_wood_old", (6.33 + 0.047 * k, -3.55, 0.55 + 0.44 * k), (0.04, 0.5, 0.04))
+    m.cyl("t_rust", (-5.6, -3.2, 0.2), 0.29, 0.88, sides=14)                      # an oil drum and a can beside the engine house
+    for z in (0.48, 0.8):
+        m.cyl("t_rust", (-5.6, -3.2, z), 0.3, 0.03, sides=14)
+    m.cyl("t_red", (-5.05, -3.3, 0.2), 0.13, 0.3, sides=10)
+    m.cyl("t_red", (-5.05, -3.3, 0.5), 0.13, 0.06, sides=10, r1=0.03)
+    for x in (-2.3, 2.3):                                                         # lanterns on the middle posts
+        m.box("t_iron", (x, -3.75, 3.2), (0.04, 0.3, 0.04))
+        m.cyl("lamp_bulb", (x, -3.62, 2.92), 0.07, 0.2, sides=8)
+        m.cyl("t_iron", (x, -3.62, 3.12), 0.09, 0.06, sides=8, r1=0.03)
     m.box("t_corr", (-9.5, 0, 1.6), (4.0, 5.0, 3.2))                              # engine house
     m.box("t_timber", (-9.5, 0, 3.25), (4.2, 5.2, 0.12))
     m.box("t_wood_old", (-7.48, -1.2, 1.1), (0.05, 1.0, 2.0))                     # its plank door and a window
@@ -4214,6 +4227,16 @@ def c_fairtent():
     m.cyl("t_wood_old", (1.0, 1.8, 0), 0.3, 0.8, sides=12)                        # a barrel, hooped
     for z in (0.15, 0.65):
         m.cyl("t_iron", (1.0, 1.8, z), 0.31, 0.04, sides=12)
+    for k in range(11):                                                           # a string of bulbs under the front eave
+        _ball(m, "lamp_bulb", (-2.75 + 0.55 * k, -2.7, 2.5 - 0.06 * math.sin(math.pi * k / 10)), 0.045, seg=6)
+    m.cyl("t_iron", (-2.75, -2.7, 2.52), 0.008, 5.5, sides=4, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    m.box("g_black", (-2.2, 2.43, 1.75), (0.7, 0.03, 0.9))                        # a chalked price board, lines of chalk on slate
+    m.box("t_wood", (-2.2, 2.44, 1.75), (0.8, 0.02, 1.0))
+    for k in range(5):
+        m.box("t_white", (-2.25 + 0.03 * (k % 2), 2.41, 2.05 - 0.15 * k), (0.4 - 0.05 * (k % 3), 0.005, 0.03))
+    m.box("t_canvas", (0.45, -2.25, 1.05), (1.9, 0.6, 0.012))                     # a checked cloth under the pies
+    for k in range(4):
+        m.box("t_red", (-0.3 + 0.5 * k, -2.25, 1.053), (0.08, 0.6, 0.008))
     m.box("t_wood", (0, 2.44, 1.9), (2.4, 0.04, 0.5))                             # a painted board on the back wall
     m.box("t_paint_yellow", (0, 2.415, 1.9), (2.2, 0.01, 0.34))
     return m.finish()
@@ -4520,6 +4543,36 @@ def c_railtrack():
     return m.finish()
 
 
+def _red_sheets(core, spots):
+    """Clads a red rock model with scanned rock (Poly Haven rock_face_01, CC0), as cave_mouth() does: the scan carries
+    its own UVs, so the red sandstone reads as real rock instead of a tiled picture on a lump (B1984).
+    spots = [(loc, (rx, ry, rz) in degrees, (sx, sy, sz))]; rx about 45 stands a sheet upright facing -y, rz turns it."""
+    from mathutils import Euler
+    bpy.ops.import_scene.gltf(filepath=os.path.join(PH, "rock_face_01", "rock_face_01.gltf"))
+    src = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]
+    src.parent = None
+    decimate(src, 0.04)
+    bpy.ops.object.select_all(action='DESELECT')
+    src.select_set(True)
+    bpy.context.view_layer.objects.active = src
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bb = [Vector(v) for v in src.bound_box]
+    ctr = sum(bb, Vector()) / 8
+    for v in src.data.vertices:
+        v.co -= ctr
+    src.data.materials[0] = bpy.data.materials.get("t_redrock")
+    out = [core]
+    for k, (loc, rot, scale) in enumerate(spots):
+        o = src.copy()
+        o.data = src.data.copy()
+        bpy.context.scene.collection.objects.link(o)
+        o.matrix_world = Matrix.Translation(loc) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4() @ Matrix.Diagonal((*scale, 1))
+        o.name = "RedRock%d" % k
+        out.append(o)
+    bpy.data.objects.remove(src, do_unlink=True)
+    return out
+
+
 def c_rockarch():
     """A natural red sandstone arch a rider passes under: 17 m between the feet, 10 m high. Spans along x. Finer rings
     and facets than the first one, bedding ledges up each leg, and fallen blocks at the feet (B1984)."""
@@ -4541,7 +4594,19 @@ def c_rockarch():
             _blob(m, "t_redrock", (sx + 4.3 * math.cos(a), 3.6 * math.sin(a), -0.2), (0.6 + 0.7 * rng.random(), 0.5 + 0.5 * rng.random(), 0.4 + 0.3 * rng.random()),
                   seed * 17 + k, sub=2, rough=0.4, freq=2.3)
     _blob(m, "t_redrock", (-6.8, -1.2, 9.0), (2.2, 1.8, 1.3), 7, sub=4, rough=0.36, freq=1.8)
-    return m.finish()
+    spots = []
+    for sx in (-9.6, 9.4):                                                        # scanned rock round each leg, two tiers
+        for tier, (z, rad, sc) in enumerate(((1.9, 2.9, 1.25), (5.2, 2.3, 1.0))):
+            lean = 0.0 if tier == 0 else (-1.3 if sx < 0 else 1.2)                # the legs lean in toward the span
+            for q in range(4):
+                a = math.radians(90 * q + 45 * tier)
+                spots.append(((sx - lean + rad * math.sin(a) * 0.75, -rad * math.cos(a) * 0.8, z), (42, 0, math.degrees(a)), (sc, 1.3, sc)))
+    for k in range(5):                                                            # and over the top of the span, front and back
+        a = math.pi * (3 + 2 * k) / 14
+        x, z = -8.5 * math.cos(a), 10.4 * math.sin(a) - 0.8
+        for side in (0, 180):
+            spots.append(((x, (-1.0 if side == 0 else 1.0), z + 0.9), (12, 0, side), (1.25, 1.2, 0.9)))
+    return _red_sheets(m.finish(), spots)
 
 
 def c_hoodoo():
@@ -4588,7 +4653,7 @@ def c_waterfall():
     m.lathe("t_water", [((0, 0.9, 13.6), 1.5), ((0, 0.2, 12.6), 1.25), ((0, -0.3, 9.0), 1.15), ((0, -0.5, 4.0), 1.25),
                         ((0, -0.6, -0.3), 1.5)], sides=14, jitter=0.05, tip=False)
     for x, top, r in ((-1.75, 12.9, 0.34), (1.8, 12.7, 0.3), (-2.5, 9.0, 0.2), (2.45, 7.4, 0.22)):          # side strands off the ledges
-        m.lathe("t_water", [((x, 0.5, top), r), ((x * 1.04, -0.1, top * 0.55), r * 0.9), ((x * 1.08, -0.5, -0.2), r * 1.2)], sides=7, jitter=0.08, tip=False)
+        m.lathe("t_white", [((x, 0.5, top), r * 0.45), ((x * 1.03, 0.1, top * 0.75), r * 0.6), ((x * 1.05, -0.2, top * 0.45), r * 0.4), ((x * 1.08, -0.5, top * 0.2), r * 0.2)], sides=6, jitter=0.2, tip=True)   # thin white threads, breaking up as they fall
     for k in range(9):                                                            # white water streaking the sheet
         x = -1.0 + 0.25 * k + 0.1 * rng.random()
         z0 = 12.4 - 3.5 * rng.random()
@@ -4598,7 +4663,19 @@ def c_waterfall():
     for k in range(6):                                                            # spray thrown up round it
         a = math.radians(180 + 36 * k)
         _blob(m, "t_white", (2.3 * math.cos(a), -1.0 + 1.5 * math.sin(a), 0.25 + 0.2 * rng.random()), (0.5, 0.45, 0.3), 70 + k, sub=2, rough=0.5, freq=2.6)
-    return m.finish()
+    spots = []                                                                    # scanned rock over the face, either side of the fall
+    for row, (z, sc) in enumerate(((2.4, 2.0), (6.6, 2.1), (10.6, 1.9))):
+        for sx in (-1, 1):
+            for col, x in enumerate((3.9, 8.6, 12.6)):
+                if row == 2 and col == 2:
+                    continue
+                face = 4.2 - 4.6 * math.sqrt(max(0.05, 1.0 - ((z - 5.5) / 9.5) ** 2 - (x / 11.5) ** 2))
+                spots.append(((sx * x, face - 0.2 + (1.4 if col == 2 else 0.0), z), (44 - 6 * row, 0, sx * (8 + 24 * col)), (sc, 1.5, sc * 0.95)))
+    for sx in (-1, 1):                                                            # and round the two buttresses beside it
+        spots += [((sx * 8.7, -2.3, 2.4), (44, 0, sx * 6), (2.2, 1.5, 2.0)), ((sx * 8.7, -1.5, 6.4), (30, 0, sx * 10), (2.0, 1.5, 1.5)),
+                  ((sx * 12.6, -0.6, 2.6), (44, 0, sx * 62), (2.0, 1.5, 2.0)), ((sx * 5.0, -1.6, 2.2), (44, 0, -sx * 48), (1.5, 1.4, 1.7))]
+    spots += [((0.0, 4.6, 14.2), (6, 0, 0), (2.6, 1.6, 1.2)), ((-6.5, 5.4, 12.4), (8, 0, -30), (2.2, 1.5, 1.2)), ((6.5, 5.4, 12.4), (8, 0, 30), (2.2, 1.5, 1.2))]
+    return _red_sheets(m.finish(), spots)
 
 
 def c_igloo():
@@ -4721,7 +4798,7 @@ def c_wagonwreck():
         if j:                                                                     # rags of the cover still hanging
             for k in (1 + j, 5):
                 a = math.pi * k / 8
-                m.box("t_canvas", (x, 0.64 * math.cos(a), 1.2 - 0.13 * x + 0.95 * math.sin(a) - 0.16 - 0.04 * j), (0.07, 0.3, 0.32 + 0.08 * j), rot=(0.12 * (k - 3), 0, 0))
+                m.box("g_tan", (x, 0.64 * math.cos(a), 1.2 - 0.13 * x + 0.95 * math.sin(a) - 0.16 - 0.04 * j), (0.05, 0.2, 0.22 + 0.06 * j), rot=(0.12 * (k - 3), 0.2 * j, 0))
     m.cyl("t_wood_old", (0.4, 0.1, 0.8), 0.24, 0.6, sides=10, rot=Matrix.Rotation(1.35, 4, 'X'))      # a split barrel on its side in the bed
     for z in (0.12, 0.45):
         m.cyl("t_rust", (0.4, 0.1 - z * 0.97, 0.8 + z * 0.22), 0.25, 0.03, sides=10, rot=Matrix.Rotation(1.35, 4, 'X'))

@@ -42,6 +42,7 @@ for cx, cz, w, d in ((3398, 300.5, 8, 4), (3396, 362, 14, 5), (3420.5, 358, 5, 5
     want = np.maximum(want, 0.8 * box(cx, cz, w, d, 2.5))                                     # worn aprons at the doors
 for a, b in (((3396, 362), (3413.5, 330)), ((3413.5, 330), (3455, 330))):                     # wheel tracks: one cell wide is as fine as it gets
     want = np.maximum(want, 0.6 * track(a, b))
+want = np.maximum(want, 0.6 * box(3395.7, 393.4, 5.8, 5.4, 1.0))                             # the kitchen garden's beds: no lawn through them
 cur = splat[i0:i1, j0:j1].astype(np.float64) / 255
 add = np.clip(want - cur[..., PATH], 0, 1)    # only ever more dirt, so a second run changes nothing
 rest = 1 - cur[..., PATH]
