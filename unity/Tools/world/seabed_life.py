@@ -54,6 +54,12 @@ ADD = [
     ("bisonranch", "LogPile", 13.5, -9.5, 0, 0.5, 0.0),
     ("rodeo", "HayStack", 47, -17, 10, 0.7, 0.0), ("rodeo", "HayStack", 49.5, -13.5, 80, 0.5, 0.0), ("rodeo", "Bench", 35, -25, 0, 1.0, 0.0),
     ("rodeo", "Bench", 30, -25, 0, 1.0, 0.0),
+    # The polo field (B1984) was an empty lawn with four goal posts: a stand and two tents on the west sideline, benches on
+    # the east one, and rails, a trough and hay for the ponies behind the stand.
+    ("huntclub", "Grandstand", -66, 0, 90, 1.0, 0.0), ("huntclub", "FairTent", -62, 42, 90, 1.0, 0.0), ("huntclub", "FairTent", -62, -42, 90, 1.0, 0.0),
+    ("huntclub", "Bench", 56, 14, 270, 1.0, 0.0), ("huntclub", "Bench", 56, 0, 270, 1.0, 0.0), ("huntclub", "Bench", 56, -14, 270, 1.0, 0.0),
+    ("huntclub", "HitchRail", -78, 24, 0, 1.0, 0.0), ("huntclub", "HitchRail", -78, -24, 0, 1.0, 0.0), ("huntclub", "WaterTrough", -80, 0, 90, 1.0, 0.0),
+    ("huntclub", "HayStack", -82, 34, 40, 0.6, 0.0), ("huntclub", "Barrel", -58, 60, 0, 1.0, 0.0), ("huntclub", "Barrel", -58, -60, 0, 1.0, 0.0),
 ]
 for place, count, r0, r1, s0, s1 in (("wildflats", 14, 22, 150, 0.6, 1.7), ("hawkridge", 9, 9, 34, 0.5, 1.5)):   # weathered rock in the grass
     for _ in range(count):

@@ -1418,6 +1418,7 @@ namespace World.EditorTools
                     ("world-seabed-picnic", new Vector2(-905.0f, 690.0f), new Vector2(-935.0f, 700.0f), 2.0f),
                     ("world-seabed-cattle", new Vector2(-4060.0f, -150.0f), new Vector2(-4120.0f, -160.0f), 2.2f),
                     ("world-seabed-bison", new Vector2(-2590.0f, 4060.0f), new Vector2(-2610.0f, 4130.0f), 3.0f),
+                    ("world-seabed-bison-close", new Vector2(-2587.2f, 4146.4f), new Vector2(-2593.1f, 4150.2f), 1.3f),   // B1984: near enough to judge the coat, cape and horns
                     ("world-seabed-bison-herd", new Vector2(-2583.0f, 4140.0f), new Vector2(-2600.0f, 4152.0f), 1.6f),
                     ("world-seabed-sunflowers-close", new Vector2(-1002.0f, -217.5f), new Vector2(-1000.0f, -210.0f), 1.9f),      // the flowers themselves (B1984)
                     ("world-seabed-blackberry", new Vector2(-2800.0f, 3840.0f), new Vector2(-2800.0f, 3885.0f), 2.0f),
