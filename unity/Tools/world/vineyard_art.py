@@ -440,9 +440,10 @@ class Build:
         for k in range(n):
             x = x0 + (x1 - x0) * (k + 0.5) / n
             blob(self.m, "g_leaf", (x, y + self.rng.uniform(-0.3, 0.3) * depth, z + 0.05), (0.1, depth * 0.5, 0.1), self.rng, 0.35, 1)
-            for j in range(3):
-                blob(self.m, self.rng.choice(mats), (x + self.rng.uniform(-0.06, 0.06), y + self.rng.uniform(-0.45, 0.45) * depth, z + self.rng.uniform(0.12, 0.2)),
-                     (0.032, 0.032, 0.022), self.rng, 0.25, 0)
+            for j in range(4):                                                       # flat open flowers on the leaves, not colored balls (build 3729)
+                fx, fy, fz = x + self.rng.uniform(-0.07, 0.07), y + self.rng.uniform(-0.45, 0.45) * depth, z + self.rng.uniform(0.13, 0.19)
+                self.m.cyl(self.rng.choice(mats), (fx, fy, fz), self.rng.uniform(0.022, 0.034), 0.006, sides=7)
+                self.m.cyl("g_gold", (fx, fy, fz + 0.005), 0.007, 0.004, sides=5)
 
     def window_box(self, x, y, z, w, oy):
         self.box("t_wood", (x, y + oy * 0.13, z), (w, 0.24, 0.2))
@@ -737,12 +738,17 @@ def tasting(G):
         for hz in (0.06, 0.36):
             B.m.cyl("t_iron", (px, y0 - 0.5, hz), 0.415, 0.035, sides=14, cap=False)
         B.m.cyl("g_soil", (px, y0 - 0.5, 0.44), 0.38, 0.02, sides=14)
-        for k in range(12):
-            q = rng.uniform(0, 6.283)
-            r_ = rng.uniform(0, 0.28)
-            fx, fy = px + r_ * math.cos(q), y0 - 0.5 + r_ * math.sin(q)
-            blob(B.m, "g_leaf", (fx, fy, 0.53), (0.1, 0.1, 0.09), rng, jitter=0.3, subdiv=0)
-            blob(B.m, rng.choice(("t_red", "t_petal", "t_white", "t_petal")), (fx, fy, 0.64), (0.04, 0.04, 0.035), rng, jitter=0.2, subdiv=0)
+        # (build 3729: the flowers read as colored balls) a mound of leaf sprays spilling over the rim, small flat flowers
+        blob(B.m, "t_vinecore", (px, y0 - 0.5, 0.5), (0.26, 0.26, 0.12), rng, 0.15, 2)
+        for k in range(40):
+            q, f = rng.uniform(0, 2 * math.pi), math.asin(rng.random() ** 0.7)
+            d = 0.42 * math.cos(f) * rng.uniform(0.8, 1.05)
+            spots.append(((px + d * math.cos(q), y0 - 0.5 + d * math.sin(q), 0.46 + 0.32 * math.sin(f) - 0.08 * (d > 0.36)), rng.uniform(0.24, 0.34),
+                          max(5.0, 80 - math.degrees(f) * 0.8 + rng.uniform(-15, 15)) + 25 * (d > 0.36), q - math.pi / 2 + rng.uniform(-0.4, 0.4)))
+        for k in range(26):
+            q, d = rng.uniform(0, 2 * math.pi), rng.uniform(0, 0.36)
+            fz = 0.46 + 0.32 * math.sqrt(max(0.0, 1 - (d / 0.42) ** 2)) + 0.02
+            B.m.cyl(rng.choice(("t_white", "t_petal", "t_petal", "t_red")), (px + d * math.cos(q), y0 - 0.5 + d * math.sin(q), fz), rng.uniform(0.025, 0.04), 0.008, sides=6)
         B.col((px, y0 - 0.5, 0.25), (0.8, 0.8, 0.5))
     for k, (by, bz) in enumerate(((-1.6, 0.36), (-0.85, 0.36), (-0.1, 0.36), (-1.22, 1.0), (-0.47, 1.0), (-0.85, 1.64))):
         B.barrel((hw + 0.3, by, bz), rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
@@ -997,6 +1003,20 @@ def barn(G):
         for y in (-hd, hd):
             B.box("t_trim", (s * hw, y, slope(y) / 2), (0.16, 0.16, slope(y)))
     B.box("t_stone", (0, hd + 0.02, 0.05), (W + 0.1, 0.2, 0.5))
+    # (build 3729: the inside walls read as one flat tan board) dark nailer girts across the back and ends, studs between,
+    # and weathered streaks where rain gets in under the eave
+    for gz_ in (0.9, 1.95, 2.85):
+        B.box("t_timber", (0, hd - 0.17, gz_), (W - 0.3, 0.08, 0.14))
+        for s_ in (-1, 1):
+            if gz_ < 2.9:
+                B.box("t_timber", (s_ * (hw - 0.17), -0.3 if gz_ > 2.5 else 0, gz_), (0.08, D - 0.4 - (0.8 if gz_ > 2.5 else 0), 0.14))
+    for k in range(13):
+        x_ = -hw + 0.55 + k * (W - 1.1) / 12
+        B.box("t_timber", (x_, hd - 0.16, EB / 2), (0.1, 0.06, EB - 0.1))
+    for s_ in (-1, 1):
+        for k in range(6):
+            y_ = -hd + 0.8 + k * (D - 1.6) / 5
+            B.box("t_timber", (s_ * (hw - 0.16), y_, slope(y_) / 2), (0.06, 0.1, slope(y_) - 0.1))
     for x in (-hw / 3, hw / 3):
         for y in (-hd + 0.12, 0.3):
             B.solid("t_timber", (x, y, slope(y) / 2 - 0.1), (0.24, 0.24, slope(y) - 0.1))

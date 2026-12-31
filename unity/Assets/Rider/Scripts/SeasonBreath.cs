@@ -204,7 +204,7 @@ namespace Rider
                         isHorse = h.horse;
                         // a horse's nose is about half a meter down and forward of the poll; the rider's mouth a hand below the head bone
                         mouth = h.horse ? (h.tip != null ? h.tip.position + fwd * 0.04f : h.bone.position + fwd * 0.2f + Vector3.down * 0.2f) : h.bone.position + fwd * 0.11f + Vector3.up * 0.02f;
-                        dir = h.horse ? (fwd * 0.8f + Vector3.down * 0.35f).normalized : (fwd + Vector3.down * 0.15f).normalized;
+                        dir = h.horse ? (fwd * 0.85f + Vector3.down * 0.22f).normalized : (fwd + Vector3.down * 0.15f).normalized;
                         // the latest breath (n = 0) and the one before it (n = 1), so one can still fade while the next starts
                         float every = Every(h);
                         if (h.mount != null)
@@ -228,13 +228,14 @@ namespace Rider
                         float h1 = Hash(k * 31 + n * 7 + j), h2 = Hash(k * 17 + n * 5 + j * 3 + 11);
                         float nostril = isHorse ? (j % 2 == 0 ? -1f : 1f) * (1f - f) : 0f;   // two jets that join into one cloud
                         float grow = Mathf.Lerp(0.6f, 1.7f, Mathf.Sqrt(Mathf.Clamp01(life)));
-                        float half = show ? Mathf.Lerp(0.05f, 0.15f, f) * grow * big * (0.85f + 0.3f * h1) : 0f;
+                        // Build 3729: at 5 m the plume read only as a faint haze below the nose, so the spots are larger and denser
+                        float half = show ? Mathf.Lerp(0.075f, 0.2f, f) * grow * big * (0.85f + 0.3f * h1) : 0f;
                         // out of the nose fast, then slowing and rising as it warms the air around it
                         float go2 = 0.42f * (1f - Mathf.Exp(-age * 2.2f));
                         Vector3 w = mouth + side * (0.035f * nostril) + dir * (go2 * (0.12f + f))
                             + Vector3.up * (0.1f * age * f + 0.05f * (h2 - 0.5f) * f) + right * (0.08f * (h1 - 0.5f) * f)
                             - vel * (0.7f * age * f);   // the air it left hangs where it was
-                        float a = show ? 235f * Mathf.Clamp01(life * 8f) * (1f - life) * Mathf.Lerp(1f, 0.6f, f) : 0f;
+                        float a = show ? Mathf.Min(255f, 300f * Mathf.Clamp01(life * 8f) * (1f - life) * Mathf.Lerp(1f, 0.65f, f)) : 0f;
                         // lit from above: the upper spots bright, the lower ones a cooler gray, so the plume has a
                         // shaded underside and reads against snow as well as against a dark barn
                         bool under = j % 2 == 1 && j > 1;
