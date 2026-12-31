@@ -208,6 +208,190 @@
    "alphaClip": 0.0
   },
   {
+   "name": "Apt_RugField",
+   "color": [
+    0.8,
+    0.74,
+    0.64,
+    1
+   ],
+   "baseMap": "Apt_Linen_col.jpg",
+   "normalMap": "Apt_Linen_nor.jpg",
+   "msMap": "Apt_Linen_ms.png",
+   "aoMap": "",
+   "smoothness": 0.0,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_Throw",
+   "color": [
+    0.72,
+    0.3,
+    0.2,
+    1
+   ],
+   "baseMap": "Apt_Linen_col.jpg",
+   "normalMap": "Apt_Linen_nor.jpg",
+   "msMap": "Apt_Linen_ms.png",
+   "aoMap": "",
+   "smoothness": 0.0,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": true,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_ThrowStripe",
+   "color": [
+    0.9,
+    0.86,
+    0.76,
+    1
+   ],
+   "baseMap": "Apt_Linen_col.jpg",
+   "normalMap": "Apt_Linen_nor.jpg",
+   "msMap": "Apt_Linen_ms.png",
+   "aoMap": "",
+   "smoothness": 0.0,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": true,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_BookGreen",
+   "color": [
+    0.16,
+    0.27,
+    0.22,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_BookRust",
+   "color": [
+    0.55,
+    0.24,
+    0.16,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_BookCream",
+   "color": [
+    0.86,
+    0.82,
+    0.72,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_BookPages",
+   "color": [
+    0.93,
+    0.91,
+    0.85,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Apt_Mug",
+   "color": [
+    0.9,
+    0.88,
+    0.84,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.7,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
    "name": "Apt_TrimPaint",
    "color": [
     0.9,
