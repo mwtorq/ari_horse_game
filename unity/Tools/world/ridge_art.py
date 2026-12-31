@@ -248,7 +248,7 @@ def chapel(G):
             cols.append((px, py + 0.0, F + 0.21, 2.56, 0.5, 0.42))                        # the seat box stays under the sitter (B1444)
             cols.append((px, py - 0.29, F + 0.5, 2.56, 0.08, 1.0))                        # the back, behind the sitter
             G["seats_along"](px - 1.19, py + 0.1, px + 1.19, py + 0.1, F + 0.45, 0, 1, 0.42, 0.45)
-    m.box("t_red", (0, -1.05, F + 0.045), (1.1, 10.3, 0.04))                              # aisle runner, clear of the boards
+    m.box("t_velvet_red", (0, -1.05, F + 0.045), (1.1, 10.3, 0.04))                              # aisle runner, clear of the boards
     CH = 0.30                                                                              # low enough to step up to from the boards
     solid("t_wood", (0, 5.45, F + CH / 2), (W - 2 * T, 2.6, CH))                           # chancel step
     m.box("t_trim", (0, 4.15, F + CH / 2), (W - 2 * T, 0.04, CH))
@@ -275,7 +275,7 @@ def chapel(G):
         cx_ = -1.2 + k * 1.2
         m.box("t_wood_old", (cx_, yb - 0.085, zc + 1.2), (0.86, 0.02, 1.5))
         m.cyl("t_wood_old", (cx_, yb - 0.075, zc + 1.95), 0.43, 0.02, sides=16, rot=Matrix.Translation((0, 0.01, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation((0, 0, -0.01)))
-    m.box("t_weave_red", (0, 5.2, zc + 0.012), (3.4, 1.3, 0.02))
+    m.box("t_velvet_red", (0, 5.2, zc + 0.012), (3.4, 1.3, 0.02))
     for k in range(3):                                                                     # altar front panels
         m.box("t_wood", (-0.64 + k * 0.64, 5.545, zc + 0.3), (0.5, 0.02, 0.36))
     m.box("t_white", (0, 5.85, zc + 1.0), (0.42, 0.3, 0.025), rot=(math.radians(12), 0, 0))    # the open Bible
@@ -326,8 +326,34 @@ def chapel(G):
         for by_ in (-5.8, -2.95, 0.0, 2.95, 5.8):
             _bush(m, cards, sx * (W / 2 + 0.7), by_ + rng.uniform(-0.2, 0.2), rng.uniform(0.5, 0.65), rng.uniform(0.8, 1.1), rng, cols)
     for dX, dZ, r_, h_ in ((10.9, 9.0, 0.8, 1.7), (11.0, 12.6, 0.7, 1.4), (10.8, 16.2, 0.85, 1.8), (10.9, 19.4, 0.7, 1.5),
-                           (-10.6, 8.0, 0.75, 1.5), (-11.0, 14.6, 0.8, 1.9), (3.0, 7.7, 0.6, 1.1), (-3.5, 7.7, 0.6, 1.0)):
+                           (-10.6, 8.0, 0.75, 1.5), (-10.9, 13.0, 0.8, 1.9), (3.0, 7.7, 0.6, 1.1), (-3.5, 7.7, 0.6, 1.0)):
         _bush(m, cards, -dZ, dX, r_, h_, rng, cols, n=int(75 * r_ * h_))                   # (B1984) clipped bushes by the churchyard fence
+    # (Dec 31 evening) a lych gate in the churchyard fence's gap toward the lane: four oak posts on stone footings
+    # under a shingled roof, high enough to ride through, with a low stone wall each side closing the rest of the gap
+    gx_, gy_ = -18.0, -12.0                                                                # world offset (-12, +18) from the chapel
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            px_, py_ = gx_ + sx * 1.5, gy_ + sy * 0.8
+            m.box("t_stone", (px_, py_, 0.1), (0.42, 0.42, 0.8))
+            m.box("t_timber", (px_, py_, 1.75), (0.2, 0.2, 2.9))
+            cols.append((px_, py_, 1.4, 0.3, 0.3, 3.2))
+            m.beam("t_timber", (px_, py_, 2.5), (px_ - sx * 0.6, py_, 3.15), 0.1)
+        m.box("t_timber", (gx_ + sx * 1.5, gy_, 3.2), (0.18, 2.3, 0.2))
+        m.box("t_stone", (gx_ + sx * 2.15, gy_, 0.25), (0.9, 0.4, 1.1))
+        m.box("t_menhir", (gx_ + sx * 2.15, gy_, 0.83), (0.98, 0.5, 0.08))
+        cols.append((gx_ + sx * 2.15, gy_, 0.4, 0.9, 0.4, 1.0))
+    for sy in (-1, 1):
+        m.box("t_timber", (gx_, gy_ + sy * 0.8, 3.2), (3.4, 0.16, 0.2))
+        m.box("t_roof_slate", (gx_, gy_ + sy * 0.68, 3.84), (3.9, 1.85, 0.07), rot=(-sy * 0.705, 0, 0))
+        for k in range(5):
+            m.beam("t_wood_old", (gx_ - 1.6 + k * 0.8, gy_ + sy * 1.2, 3.28), (gx_ - 1.6 + k * 0.8, gy_, 4.3), 0.08)
+    m.box("t_wood_old", (gx_, gy_, 4.3), (3.6, 0.1, 0.14))
+    m.box("t_wood_old", (gx_, gy_, 4.36), (3.94, 0.16, 0.05))
+    for sx in (-1, 1):
+        m.box("t_wood_old", (gx_ + sx * 1.72, gy_, 3.57), (0.05, 1.0, 0.54))               # boarded gable ends
+    m.box("t_timber", (gx_, gy_, 4.62), (0.07, 0.07, 0.5)); m.box("t_timber", (gx_, gy_, 4.7), (0.07, 0.3, 0.07))
+    for k in range(14):
+        weed(m, gx_ + rng.choice((-1, 1)) * rng.uniform(1.4, 2.6), gy_ + rng.uniform(-0.5, 0.5), rng, rng.uniform(0.2, 0.36))
     cx_ = W / 2 + 0.03
     m.beam("t_timber", (cx_ + 0.04, 6.4, -0.3), (cx_ + 0.03, 6.3, 2.2), 0.05)
     for k in range(150):
