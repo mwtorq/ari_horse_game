@@ -1531,7 +1531,7 @@ Use those only for testing a branch.
 - **Stall auto-care machine** (Mark's, level 3, 225 coins): a hopper and water tank in the food room, with a feeder and drinker in each stall, keep stalled horses fed and watered.
 - **Hire stablehands** in town: Danny feeds and waters (20 coins a day), Joe grooms (15), Addie trains racing speed (30) and Caroline trains barrel turning and obedience (30).
   - A hired hand moves to the ranch, tends your horses through the day and is paid each morning.
-  - Hired hands and townsfolk stop short of walls, pumps and tanks when they stroll, instead of walking into them.
+  - Hired hands and townsfolk stop short of walls, pumps and tanks when they stroll, instead of walking into them (B2015).
   - Each hand's work ethic and calmness show beside Hire.
   - Letting a hired hand go is on the three-dot list, only while you stand beside them, and it asks once more, so nobody is fired by accident (B1856).
   - Farmhand training is slow and stops at 75; paid trainers go on to 100.
