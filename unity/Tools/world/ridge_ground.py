@@ -77,8 +77,11 @@ splat[i0:i1, j0:j1] = np.round(cur / np.maximum(cur.sum(-1, keepdims=True), 1e-6
 
 # The lawns round the farm (B1984, build 3710: "flat bright lawn"): drifts of sparse meadow grass and dry, withered
 # patches through the mown green, in soft shapes 15 to 40 m across, fading out toward the edge of the farm's land.
-a0, a1 = int((170 + HALF) / D), int((470 + HALF) / D)
-b0, b1 = int((3290 + HALF) / D), int((3570 + HALF) / D)
+# Build 3713, seen from the air: still one flat lime lawn out to the hills. So the drifts now run over the pastures
+# and big lawns all round the farm (550 x 550 m), in two sizes: fields 60 to 120 m across and patches 15 to 40 m.
+LX0, LX1, LZ0, LZ1 = 3150.0, 3700.0, 40.0, 590.0
+a0, a1 = int((LZ0 + HALF) / D), int((LZ1 + HALF) / D)
+b0, b1 = int((LX0 + HALF) / D), int((LX1 + HALF) / D)
 I, J = np.mgrid[a0:a1, b0:b1]
 X, Z = -HALF + (J + 0.5) * D, -HALF + (I + 0.5) * D
 
@@ -86,15 +89,18 @@ X, Z = -HALF + (J + 0.5) * D, -HALF + (I + 0.5) * D
 def drift(seed, step):
     g = np.random.default_rng(seed).random((X.shape[0] // step + 3, X.shape[1] // step + 3))
     n = np.kron(g, np.ones((step, step)))[:X.shape[0], :X.shape[1]]
-    for _ in range(step * 4):                                    # box blurs: soft shapes about step cells across
+    for _ in range(min(step * 4, 60)):                           # box blurs: soft shapes about step cells across
         n = (n + np.roll(n, 1, 0) + np.roll(n, -1, 0) + np.roll(n, 1, 1) + np.roll(n, -1, 1)) / 5
     return np.clip((n - n.min()) / (n.max() - n.min() + 1e-9), 0, 1)
 
 
-edge = np.clip(np.minimum.reduce([X - 3290, 3570 - X, Z - 170, 470 - Z]) / 25.0, 0, 1)
+edge = np.clip(np.minimum.reduce([X - LX0, LX1 - X, Z - LZ0, LZ1 - Z]) / 60.0, 0, 1)
 cur = splat[a0:a1, b0:b1].astype(np.float64) / 255
 green = cur[..., GRASS] + cur[..., MEADOW] + cur[..., FIELD]
-for L, share in ((MEADOW, edge * (0.15 + 0.6 * drift(841, 8))), (FIELD, edge * 0.6 * np.clip(drift(842, 12) * 2.2 - 1.1, 0, 1))):
+big = drift(843, 36)
+meadow = edge * np.clip(0.15 + 0.5 * drift(841, 8) + 0.5 * np.clip(big * 2.4 - 1.0, 0, 1), 0, 0.9)
+dry = edge * np.clip(0.6 * np.clip(drift(842, 12) * 2.2 - 1.1, 0, 1) + 0.7 * np.clip(drift(844, 30) * 2.6 - 1.5, 0, 1), 0, 0.85)
+for L, share in ((MEADOW, meadow), (FIELD, dry)):
     add = np.minimum(np.clip(share * green - cur[..., L], 0, 1), cur[..., GRASS])      # only ever taken from the mown grass
     cur[..., L] += add
     cur[..., GRASS] -= add
