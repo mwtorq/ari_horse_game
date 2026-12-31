@@ -333,6 +333,58 @@ def winery(G):
                 m.cyl("t_wood", (x_in - sx * L_ / 2 - sx * 0.005, by + 0.4, bz), 0.37, 0.01, sides=14,
                       rot=Matrix.Rotation(math.radians(-90 * sx), 4, 'Y'))               # the head facing the aisle
             m.box("t_timber", (x_in, by + 0.4, 1.2), (1.1, 0.12, 0.1))
+    # (B1984, sixth pass) the cellar hands' working clutter: bungs, taps and chalk tallies on the barrel heads, a
+    # racking table, buckets, a coiled hose on the post, a ladder on the racks, floor drains, lamps over the aisle
+    wr = random.Random(1023)
+    for sx in (-1, 1):
+        hx_ = sx * (W / 2 - T - 0.62) - sx * 0.515
+        for k in range(10):
+            by = -5.4 + k * 1.2 + 0.4
+            for tier, bz in enumerate((0.72, 1.74)):
+                if tier == 1 and k in (3, 8):
+                    continue
+                m.cyl("t_timber", (hx_ + sx * 0.02, by, bz + 0.2), 0.035, 0.05, sides=8, rot=Matrix.Rotation(math.radians(-90 * sx), 4, 'Y'))
+                if tier == 0 and k % 3 == 1:
+                    m.cyl("t_iron", (hx_ + sx * 0.02, by, bz - 0.24), 0.02, 0.12, sides=8, rot=Matrix.Rotation(math.radians(-90 * sx), 4, 'Y'))
+                    m.box("t_iron", (hx_ - sx * 0.09, by, bz - 0.2), (0.02, 0.02, 0.07))
+                for q in range(wr.randint(2, 5)):                                          # chalk tally strokes
+                    m.box("g_cream", (hx_, by - 0.12 + q * 0.045, bz - 0.02), (0.008, 0.012, 0.11), rot=(wr.uniform(-0.15, 0.15), 0, 0))
+                m.box("g_cream", (hx_, by, bz - 0.13), (0.008, wr.uniform(0.12, 0.24), 0.012))
+    tx_, ty_ = 2.2, 0.3                                                                    # the racking table
+    solid("t_wood_old", (tx_, ty_, F + 0.84), (0.8, 1.9, 0.06), col=False)
+    for ex in (-0.33, 0.33):
+        for ey in (-0.85, 0.85):
+            m.box("t_timber", (tx_ + ex, ty_ + ey, F + 0.41), (0.09, 0.09, 0.82))
+    m.box("t_timber", (tx_, ty_, F + 0.25), (0.7, 1.75, 0.05))
+    cols.append((tx_, ty_, F + 0.45, 0.8, 1.9, 0.9))
+    for k in range(5):
+        m.cyl("t_green", (tx_ - 0.2 + (k % 2) * 0.12, ty_ - 0.7 + k * 0.13, F + 0.87), 0.04, 0.24, sides=8)
+        m.cyl("t_green", (tx_ - 0.2 + (k % 2) * 0.12, ty_ - 0.7 + k * 0.13, F + 1.11), 0.015, 0.1, sides=6)
+    m.cyl("t_galv", (tx_ + 0.1, ty_ + 0.2, F + 0.87), 0.02, 0.12, sides=8, r1=0.11)             # a funnel
+    m.box("t_leather", (tx_ - 0.05, ty_ + 0.6, F + 0.885), (0.3, 0.4, 0.03), rot=(0, 0, 0.2))  # the cellar book
+    m.box("g_cream", (tx_ - 0.05, ty_ + 0.6, F + 0.902), (0.26, 0.36, 0.006), rot=(0, 0, 0.2))
+    m.beam("t_pane", (tx_ + 0.2, ty_ + 0.45, F + 0.89), (tx_ + 0.25, ty_ + 0.85, F + 0.89), 0.025)  # a glass wine thief
+    for k, (bx_, by_) in enumerate(((tx_ - 0.1, ty_ - 1.3), (0.45, 2.75), (-0.5, -2.6))):   # buckets
+        m.cyl("t_galv", (bx_, by_, F), 0.13, 0.28, sides=14, r1=0.16)
+        m.cyl("t_iron", (bx_, by_, F + 0.26), 0.165, 0.02, sides=14, cap=False)
+    for k in range(5):                                                                     # hose coiled on a peg on the far post
+        m.cyl("t_green", (-0.17 - k * 0.022, 2.8, 1.5), 0.26 - (k % 2) * 0.02, 0.022, sides=18, cap=False, rot=Matrix.Translation((-0.17 - k * 0.022, 2.8, 1.5)) @ Matrix.Rotation(math.radians(-90), 4, 'Y') @ Matrix.Translation((0.17 + k * 0.022, -2.8, -1.5)))
+    m.box("t_timber", (-0.2, 2.8, 1.76), (0.14, 0.05, 0.05))
+    m.beam("t_green", (-0.2, 2.8, 1.25), (-0.5, 2.3, F + 0.02), 0.022)
+    lx_ = -(W / 2 - T - 1.2)                                                               # a ladder against the racks
+    for e in (-0.2, 0.2):
+        m.beam("t_wood", (lx_ + 0.75, 3.4 + e, F), (lx_ + 0.05, 3.4 + e, 2.5), 0.045)
+    for q in range(8):
+        t_ = 0.1 + q * 0.11
+        m.box("t_wood", (lx_ + 0.75 - 0.7 * t_, 3.4, F + (2.5 - F) * t_), (0.03, 0.4, 0.03))
+    for dy in (-5.0, 5.0):                                                                 # floor drains
+        m.box("t_iron", (0, dy, F + 0.022), (0.45, 0.45, 0.012))
+        for q in range(5):
+            m.box("g_black", (-0.16 + q * 0.08, dy, F + 0.03), (0.03, 0.36, 0.004))
+    for ly in (-5.6, 0.0, 5.6):                                                            # lamps hung over the aisle
+        m.cyl("t_iron", (1.4, ly, 3.75), 0.008, EH - 0.3 - 3.75, sides=6)
+        m.cyl("t_iron", (1.4, ly, 3.6), 0.22, 0.16, sides=16, r1=0.05)
+        m.cyl("lamp_bulb", (1.4, ly, 3.52), 0.06, 0.1, sides=10)
     # the tasting counter at the back, shelves of bottles behind it
     solid("t_wood", (0, 6.0, 0.55), (4.6, 0.7, 1.1))
     m.box("t_wood_old", (0, 6.0, 1.12), (4.8, 0.85, 0.06))

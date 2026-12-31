@@ -554,6 +554,47 @@ def tasting(G):
         B.m.cyl("t_timber", (hx + 0.24 + 0.09 * k, 1.02, F + 0.13 + 0.07 * (k == 1)), 0.055, 0.56, sides=8, rot=RX(-90))
     B.chimney(-(hw + 0.3), 1.3, EH + 3.4)
     B.rug(-2.9, 0.4, F, 2.0, 1.5)
+    # (B1984, sixth pass) the shop finished: a wood dado and baseboards, curtains, a price board, a bottle rack,
+    # baskets of apples and pears, braids of garlic and bunches of herbs hung from a beam, crocks of flowers, pictures
+    ix, iy = hw - T, hd - T
+    B.trimmed(-ix, ix, -iy, iy, F, dado=0.95, door=(0, 1.9), mat="t_wood")
+    for x in (-3.3, 3.3):
+        B.curtains("x", -iy, x, 1.7, 1.1, 2.5, 1, "t_weave_green")
+    B.curtains("y", -ix, -0.9, 1.2, 1.1, 2.5, 1, "t_weave_green")
+    B.curtains("y", ix, -0.9, 1.2, 1.1, 2.5, -1, "t_weave_green"); B.curtains("y", ix, 1.9, 1.2, 1.1, 2.5, -1, "t_weave_green")
+    B.box("t_timber", (ix - 0.02, 0.5, F + 1.75), (0.04, 1.0, 1.25)); B.box("g_black", (ix - 0.045, 0.5, F + 1.75), (0.012, 0.88, 1.13))   # the price board
+    for j in range(7):
+        w_ = B.rng.uniform(0.3, 0.6)
+        B.box("g_cream", (ix - 0.053, 0.5 + 0.38 - w_ / 2 - (0.0 if j else 0.1), F + 2.2 - j * 0.14), (0.004, w_, 0.03 if j == 0 else 0.018))
+        if j:
+            B.box("g_cream", (ix - 0.053, 0.5 - 0.34, F + 2.2 - j * 0.14), (0.004, 0.12, 0.018))
+    rx_, ry_ = -ix + 0.2, -2.75                                                            # bottle rack on the west wall
+    for e in (-0.6, 0.0, 0.6):
+        B.box("t_wood", (rx_, ry_ + e, F + 0.75), (0.36, 0.035, 1.5))
+    for j in range(5):
+        B.box("t_wood", (rx_, ry_, F + 0.06 + j * 0.36), (0.36, 1.2, 0.03))
+        for q in range(8):
+            if (j * 3 + q) % 7:
+                B.m.cyl(("t_grape", "t_green")[(j + q) % 2], (rx_ - 0.15, ry_ - 0.52 + q * 0.15 + (0.045 if q > 3 else 0), F + 0.13 + j * 0.36), 0.04, 0.3, sides=8, rot=RY(90))
+    B.col((rx_, ry_, F + 0.75), (0.38, 1.24, 1.5))
+    for j, (bx, by, c) in enumerate(((-4.35, -1.75, "t_red"), (-2.1, -2.75, "g_gold"), (-2.75, -2.85, "t_green"))):   # baskets of fruit
+        B.m.cyl("t_wood_old", (bx, by, F), 0.2, 0.22, sides=14, r1=0.27)
+        for q in range(11):
+            blob(B.m, c, (bx + 0.16 * math.cos(q * 1.9) * (q % 3) / 2, by + 0.16 * math.sin(q * 1.9) * (q % 3) / 2, F + 0.24 + 0.03 * (q % 2)), (0.055, 0.055, 0.05), B.rng, 0.12)
+    for j in range(7):                                                                     # hung from the beam over the display table
+        x, y = -3.6, -3.0 + j * 0.36
+        B.m.beam("t_rope", (x - 0.1, y, ceil - 0.2), (x - 0.1, y, ceil - 0.45), 0.008)
+        if j % 2:
+            for q in range(6):
+                blob(B.m, "g_cream", (x - 0.1 + 0.03 * (q % 2), y, ceil - 0.5 - q * 0.07), (0.045, 0.045, 0.04), B.rng, 0.15)
+        else:
+            blob(B.m, "g_leaf", (x - 0.1, y, ceil - 0.62), (0.07, 0.07, 0.2), B.rng, 0.3)
+    for x in (-1.75, 1.75):                                                                # crocks of flowers inside the door
+        B.m.cyl("g_clay", (x, -iy + 0.3, F), 0.15, 0.3, sides=14, r1=0.19)
+        B.flowers(x - 0.12, x + 0.12, -iy + 0.3, F + 0.27, 0.2)
+    B.picture("x", -iy, -1.75, F + 1.8, 1, 0.55, 0.45)
+    B.picture("x", -iy, 1.75, F + 1.8, 1, 0.55, 0.45, art="t_grape", sky="g_cream")
+    B.picture("y", -ix, -2.75, F + 2.05, 1, 0.6, 0.4)
     B.pendant(-1.2, cy - 0.1, ceil - 0.2, 2.25); B.pendant(1.2, cy - 0.1, ceil - 0.2, 2.25); B.pendant(0, -1.8, ceil, 2.45)
     # the arbor across the front: a flagged terrace, posts, beams and laths with vines over them
     y0, y1 = -hd - 3.0, -hd

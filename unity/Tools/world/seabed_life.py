@@ -1,0 +1,83 @@
+"""Fuller grounds at the landmarks on the old sea floor (B1984, user Dec 30 2026: "Move anything below 85% to at
+least 85% realism"; the places read as a few props on an empty meadow).
+
+Adds what such a place has in use, from models the game already has: a windpump, salt licks and scattered rock at
+Wild Horse Flats; a fire ring, firewood, a rail and a trough at Picnic Meadow; a second bench, a rail, a fire ring
+and rock outcrops at Hawk Ridge; hay, a barrel, a bench and a second rail at the Hunt Club; a chuck wagon, firewood,
+hay, a rail and a salt lick at Cattle Drive Camp; salt licks, firewood and a barrel at Bison Ranch; hay and benches at
+the Rodeo Grounds. Run after make_world.py and its other post-passes (make_world.py calls it); it only adds to
+props.json, marks what it adds ("life": "seabed") and replaces its own props on a rerun, so nothing is added twice.
+A prop that would stand within 2.6 m of anything already placed (3.4 m of a fence rail or a bison) is left out.
+
+    python3 -I Tools/world/seabed_life.py Assets/World/Data
+"""
+import json, math, os, random, sys, zlib
+import numpy as np
+
+OUT = sys.argv[1]
+HALF, D, N = 4500.0, 600.0 / 256, 3841
+FLOOR, HSCALE = -60.0, 700.0
+
+path = os.path.join(OUT, "props.json")
+data = json.load(open(path, encoding="utf-8"))
+props = data["props"]
+P = json.load(open(os.path.join(OUT, "world.json"), encoding="utf-8"))["places"]
+hq = np.cumsum(np.frombuffer(zlib.decompress(open(os.path.join(OUT, "height.bin"), "rb").read()), "<u2").reshape(N, N).astype(np.int64), axis=1) & 0xFFFF
+h = hq / 65535.0 * HSCALE + FLOOR
+
+
+def ground(x, z):
+    fi, fj = (z + HALF) / D, (x + HALF) / D
+    i, j = int(fi), int(fj)
+    a, b = fi - i, fj - j
+    return float(h[i, j] * (1 - a) * (1 - b) + h[i, j + 1] * (1 - a) * b + h[i + 1, j] * a * (1 - b) + h[i + 1, j + 1] * a * b)
+
+
+props[:] = [p for p in props if p.get("life") != "seabed"]
+like = {}                                            # each model's collider kind and color slot, as make_world.py places it
+for p in props:
+    like.setdefault(p["m"], (p.get("col", 0), p.get("c", -1)))
+rnd = random.Random(1984)
+# (place, model, east, north, turn, size, sunk)
+ADD = [
+    ("wildflats", "WindPump", 26, 58, 0, 1.0, 0.0), ("wildflats", "SaltLick", 14, 46, 30, 1.0, 0.0), ("wildflats", "SaltLick", 37, 44, 200, 1.0, 0.0),
+    ("wildflats", "HitchRail", 10, 37, 15, 1.0, 0.0), ("wildflats", "Bench", 25, 33, 195, 1.0, 0.0),
+    ("picnic", "Campfire", 2, -2, 0, 1.0, 0.0), ("picnic", "LogPile", 5.5, -4.5, 60, 0.4, 0.0), ("picnic", "Barrel", 16.5, 5, 0, 1.0, 0.0),
+    ("picnic", "HitchRail", -18, 10, 30, 1.0, 0.0), ("picnic", "WaterTrough", -22, 15, 30, 1.0, 0.0),
+    ("hawkridge", "Bench", 7, -12, 160, 1.0, 0.0), ("hawkridge", "HitchRail", -13, -6, 110, 1.0, 0.0), ("hawkridge", "Campfire", 11, -19, 0, 1.0, 0.0),
+    ("hawkridge", "LogPile", 14, -21.5, 100, 0.4, 0.0),
+    ("huntclub", "HayStack", -36, 145, 20, 0.6, 0.0), ("huntclub", "Barrel", -26, 143, 0, 1.0, 0.0), ("huntclub", "Bench", -44, 141, 0, 1.0, 0.0),
+    ("huntclub", "HitchRail", -30, 131, 90, 1.0, 0.0), ("huntclub", "SaltLick", -56, 131, 0, 1.0, 0.0),
+    ("cattlecamp", "ChuckWagon", -19, -17, 40, 1.0, 0.0), ("cattlecamp", "LogPile", 4.5, -5, 30, 0.4, 0.0), ("cattlecamp", "Barrel", -10, -3, 0, 1.0, 0.0),
+    ("cattlecamp", "HitchRail", 19, -17, 0, 1.0, 0.0), ("cattlecamp", "SaltLick", 31, 4, 0, 1.0, 0.0), ("cattlecamp", "HayStack", 22, -9, 70, 0.6, 0.0),
+    ("bisonranch", "SaltLick", -20, 41, 0, 1.0, 0.0), ("bisonranch", "SaltLick", 1, 39, 90, 1.0, 0.0), ("bisonranch", "Barrel", 23, -2.5, 0, 1.0, 0.0),
+    ("bisonranch", "LogPile", 13.5, -9.5, 0, 0.5, 0.0),
+    ("rodeo", "HayStack", 47, -17, 10, 0.7, 0.0), ("rodeo", "HayStack", 49.5, -13.5, 80, 0.5, 0.0), ("rodeo", "Bench", 35, -25, 0, 1.0, 0.0),
+    ("rodeo", "Bench", 30, -25, 0, 1.0, 0.0),
+]
+for place, count, r0, r1, s0, s1 in (("wildflats", 14, 22, 150, 0.6, 1.7), ("hawkridge", 9, 9, 34, 0.5, 1.5)):   # weathered rock in the grass
+    for _ in range(count):
+        a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(r0, r1)
+        ADD.append((place, "BeachRock", round(r * math.cos(a), 1), round(r * math.sin(a), 1), round(rnd.uniform(0, 360), 1), round(rnd.uniform(s0, s1), 2), 0.22))
+
+added, skipped = 0, []
+for place, model, dx, dz, turn, size, sunk in ADD:
+    if place not in P or model not in like:
+        skipped.append((place, model, "no such place or model"))
+        continue
+    x, z = P[place][0] + dx, P[place][1] + dz
+    clear = True
+    for p in props:
+        far = 3.4 if p["m"] in ("FenceRail", "Bison", "PicketFence") else 2.6
+        if abs(p["x"] - x) < far and abs(p["z"] - z) < far:
+            clear = False
+            break
+    if not clear:
+        skipped.append((place, model, "something stands there"))
+        continue
+    col, c = like[model]
+    props.append({"m": model, "x": round(x, 3), "y": round(ground(x, z) - sunk * size, 3), "z": round(z, 3), "r": float(turn), "s": [size, size, size],
+                  "col": col, "c": c, "life": "seabed"})
+    added += 1
+json.dump(data, open(path, "w"))
+print("seabed life: %d props added, %d left out %s" % (added, len(skipped), skipped))
