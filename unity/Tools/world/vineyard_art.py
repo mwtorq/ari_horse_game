@@ -1225,6 +1225,34 @@ def barn(G):
         r = rng.uniform(0.045, 0.06)
         m.cyl("t_wood_old", (hw + 1.9 + (k % 4) * 0.13 + (k // 4) * 0.06, -3.0, 0.02 + (k // 4) * 0.11 + r), r, 2.5, sides=7, rot=Matrix.Rotation(math.radians(-90 + rng.uniform(-2, 2)), 4, 'X'))
     B.col((hw + 2.1, -1.75, 0.18), (0.6, 2.5, 0.36))
+    # (Dec 31 evening) a hay wagon parked beside the barn: plank bed on iron-tired wheels, stake sides, a draw tongue
+    # resting on a block, and a part load of straw bales
+    wx, wy, bz = hw + 3.4, 1.0, 0.86
+    B.box("t_wood_old", (wx, wy, bz), (1.7, 3.8, 0.07))
+    for q in range(8):
+        B.box("t_timber", (wx - 0.74 + q * 0.211, wy, bz + 0.037), (0.012, 3.8, 0.006))
+    for sx_ in (-0.62, 0.62):
+        B.box("t_timber", (wx + sx_, wy, bz - 0.1), (0.1, 3.7, 0.14))
+    for ay in (-1.25, 1.25):
+        B.box("t_iron", (wx, wy + ay, 0.52), (1.9, 0.07, 0.07))
+        B.box("t_timber", (wx, wy + ay, bz - 0.22), (1.5, 0.14, 0.12))
+        for sx_ in (-1, 1):
+            wheel(m, (wx + sx_ * 0.98, wy + ay, 0.52), 0.52, 0.11, "t_wood_old")
+            for k in range(8):
+                q = math.pi * k / 8
+                B.box("t_wood", (wx + sx_ * 1.0, wy + ay, 0.52), (0.035, 0.6, 0.035), rot=(q, 0, 0))
+    for sy_ in (-1.85, 1.85):
+        for sx_ in (-0.78, 0.0, 0.78):
+            B.box("t_wood_old", (wx + sx_, wy + sy_, bz + 0.55), (0.07, 0.05, 1.1))
+        for hz in (0.45, 0.95):
+            B.box("t_wood_old", (wx, wy + sy_, bz + hz), (1.7, 0.03, 0.12))
+    m.beam("t_timber", (wx, wy - 1.3, 0.55), (wx, wy - 3.6, 0.3), 0.09)
+    B.box("t_wood_old", (wx, wy - 3.55, 0.1), (0.3, 0.3, 0.3))
+    for k, (ox, oy, oz) in enumerate(((-0.3, 1.2, 0), (0.25, 0.65, 0), (-0.3, 0.1, 0), (-0.05, 0.9, 1), (0.28, -0.45, 0))):
+        B.box("t_hay", (wx + ox * 1.0, wy + oy, bz + 0.24 + oz * 0.4), (1.05, 0.5, 0.4), rot=(0, 0, 0.06 * (k % 3 - 1) + (1.57 if k == 4 else 0)))
+    for k in range(14):
+        B.box("t_hay", (wx + rng.uniform(-0.8, 0.8), wy + rng.uniform(-1.8, 1.8), bz + 0.04), (rng.uniform(0.15, 0.4), 0.03, 0.006), rot=(0, 0, rng.uniform(0, 3)))
+    B.col((wx, wy, 0.75), (2.1, 3.9, 1.5))
     spots = []                                                                         # (toward 88%) a creeper up the end wall by the tank
     creeper(B, spots, 'y', -hw - 0.03, -1, -1.9, 3.5, 0.3, avoid=((-0.3, 0.7, 2.3, 3.2),), top=lambda a: slope(a) - 0.2)
     shrub(B, spots, -hw - 0.7, -3.2, 0.55, 0.9)
