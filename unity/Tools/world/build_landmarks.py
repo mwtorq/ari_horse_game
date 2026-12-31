@@ -9917,8 +9917,8 @@ def theater_sides(m):
         m.box(T, (x, y1 + 0.16, 16.4), (1.4, 0.42, 0.5))
     roller_door(m, -4.0, y1 + 0.2, 5.0, 5.0)
     service_door(m, 4.6, y1 + 0.2, mat="t_red")
-    m.box("g_black", (4.6, y1 + 0.2, 3.15), (2.6, 0.1, 0.5))
-    text(m, "STAGE DOOR", 4.6, y1 + 0.27, 3.15, 0.28, "g_gold", depth=0.03, yaw=math.pi)
+    m.box("g_black", (4.6, y1 + 0.06, 3.15), (2.6, 0.1, 0.5))           # B2031: on the wall (it stood 15 cm off it)
+    text(m, "STAGE DOOR", 4.6, y1 + 0.13, 3.15, 0.28, "g_gold", depth=0.03, yaw=math.pi)
     for x in (-13.1, 13.1):
         for z in (2.2, 8.6, 12.6):
             tall_window(m, 'x', y1, 1, x, z, 1.7, 2.6, bars=(2, 3))
@@ -16427,7 +16427,7 @@ def lm_equestrian_in(m):
         else:
             m.box("g_black", (lx, ly, 1.02), (0.3, 0.3, 0.02))
     for k, mt in enumerate(("t_red", "t_white", "t_blue", "t_green", "g_gold", "t_red", "t_white", "t_blue")):
-        m.box(mt, (-31.5 + k * 9.0, y1 - 0.2, 9.9), (1.4, 0.03, 0.9))            # flags along the back wall
+        m.box(mt, (-31.5 + k * 9.0, y1 - 0.05, 9.9), (1.4, 0.03, 0.9))           # flags along the back wall (B2031: on it, not 14 cm off)
     for jx, jy in ((-15, 30), (0, 24), (15, 34)):                         # flower boxes at the jump wings
         for s in (-1, 1):
             m.box("t_white", (jx + s * 2.3, jy, 0.2), (0.6, 0.4, 0.4))
@@ -16912,6 +16912,8 @@ def lm_university_in(m):
     for k, mt in enumerate(("t_red", "t_blue", "t_green", "g_orange", "t_red", "t_blue", "t_green", "g_orange")):
         bx = -30.0 + k * 8.6
         m.beam("t_iron", (bx - 0.6, y0 + 0.3, 11.5), (bx + 0.6, y0 + 0.3, 11.5), 0.03)
+        for e in (-0.6, 0.6):                                                    # B2031: wall brackets hold the rod (it floated)
+            m.beam("t_iron", (bx + e, y0 + 0.02, 11.5), (bx + e, y0 + 0.32, 11.5), 0.03)
         cloth(m, mt, bx - 0.55, y0 + 0.3, 8.5, 1.1, 3.0)
         m.box("g_gold", (bx, y0 + 0.33, 10.3), (0.4, 0.02, 0.5))
     for x in (-20, 0, 20):
