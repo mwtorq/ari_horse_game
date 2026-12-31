@@ -860,6 +860,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 28, 10:16 PM:** a colt becomes a stallion and a filly becomes a mare 4 game days after you get it ("4 days should be the duration after acquired"); this also applies to the colts and fillies already in players' barns, counted from the day they were acquired (B1894).
 - **Dec 29, 2:20 PM:** farms around the world have named horses of random breeds in their barn stalls (B1917).
 - **Dec 29, 2:21 PM:** a Negotiate button at farms buys their horses or sells yours: you type a price, and the farmer accepts, counters or rejects it "based on game economics" (B1918).
+- **Dec 31, 11:28 AM (B1997):** "The horse should leave the sale arena at 8pm too": the City Horse Market sells from 8 AM to 8 PM;
+  after hours the horses in its sale ring, arena, round pen, wash rack and hitching rails are put away, the ones in stalls and paddocks stay, and no price card or Buy button shows.
 
 ## 11. Shows, championships and prizes
 
@@ -1269,6 +1271,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1428):** "horse breathing noises are strange - unnatural": horse breaths use real, dark recordings at a natural level, soft at light work and silent once the horse has cooled.
 - **Dec 25, 12:41 PM (B1470):** owls and coyotes stay at night at the ranch ("We should have owls and coyotes at night!"); only sounds like human talking go ("Just not human talking").
 - **Dec 29, 10:00 PM:** the voices heard at night at the ranch are "fine" as they are, so that item is closed with no change (B1470).
+- **Dec 31, 11:27 AM (B1999):** "Tone down the noise of gates opening and closing": gate creaks and latches are quieter, heard over 12 m, and only one gate sound starts in any 0.9 s.
 
 ## 18. Camera
 
