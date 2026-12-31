@@ -4863,15 +4863,34 @@ def c_palm():
         rings.append((c, 0.3 - 0.11 * t + (0.03 if k % 2 else 0)))
         top = c
     m.lathe("t_wood_old", rings, sides=9, jitter=0.05, tip=False)
-    _blob(m, "g_leaf", (top[0], top[1], top[2] + 0.1), (0.45, 0.45, 0.4), 31, sub=2, rough=0.2, freq=2.0)
-    for k in range(15):
-        a = 2 * math.pi * k / 15 + 0.2 * (k % 3)
+    # B1984 (build 3729, world-new-oasis): the fronds were three wide green planks each, a toy palm. Each frond is now
+    # a thin arched midrib with narrow leaflets drooping from both sides, shorter toward the tip; a skirt of dry tan
+    # fronds hangs under the crown, and old leaf bases roughen the top of the trunk.
+    _blob(m, "t_wood_old", (top[0], top[1], top[2] + 0.05), (0.42, 0.42, 0.5), 31, sub=2, rough=0.25, freq=2.0)
+
+    def frond(a, lift, reach, mat, n=20):
         dx, dy = math.cos(a), math.sin(a)
-        lift = 0.9 if k % 2 else 0.4
-        pts = [(top[0], top[1], top[2] + 0.2), (top[0] + dx * 1.1, top[1] + dy * 1.1, top[2] + 0.2 + lift),
-               (top[0] + dx * 2.3, top[1] + dy * 2.3, top[2] + lift * 0.6), (top[0] + dx * 3.2, top[1] + dy * 3.2, top[2] - 0.9 + lift * 0.2)]
-        for j, w in enumerate((1.0, 1.25, 0.7)):
-            m.beam("g_leaf", pts[j], pts[j + 1], w, 0.04)
+        sx, sy = -dy, dx                                               # across the frond
+        ribs = []
+        for j in range(n + 1):
+            t = j / n
+            r = reach * t
+            z = top[2] + 0.25 + lift * math.sin(t * math.pi * 0.62) * 1.6 - 1.5 * t * t * (1.2 - lift)
+            ribs.append((top[0] + dx * r, top[1] + dy * r, z))
+        for j in range(n):
+            m.beam("t_wood_old" if mat == "g_tan" else "t_lawn_dark", ribs[j], ribs[j + 1], 0.05 * (1 - j / n) + 0.015, 0.03)
+            t = (j + 0.5) / n
+            ln = 1.05 * math.sin(min(1.0, t * 1.1 + 0.15) * math.pi * 0.9) + 0.15        # leaflet length along the frond
+            c = [(ribs[j][i] + ribs[j + 1][i]) / 2 for i in range(3)]
+            for sg in (-1, 1):
+                tip = (c[0] + sg * sx * ln * 0.8 + dx * 0.18, c[1] + sg * sy * ln * 0.8 + dy * 0.18, c[2] - ln * 0.55)
+                m.beam(mat, c, tip, 0.15, 0.012)
+
+    for k in range(17):
+        a = 2 * math.pi * k / 17 + 0.23 * (k % 3)
+        frond(a, (0.95, 0.6, 0.3)[k % 3], 3.6 + 0.4 * (k % 2), "g_leaf" if k % 4 else "t_lawn_dark")
+    for k in range(7):                                                 # last year's fronds, dry, hanging against the trunk
+        frond(2 * math.pi * k / 7 + 0.4, 0.02, 2.2, "g_tan", n=10)
     return m.finish()
 
 
@@ -4982,7 +5001,10 @@ COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("Des
 
 
 def export_country():
+    want = [w for w in os.environ.get("COUNTRY_MODELS", "").split(",") if w]      # COUNTRY_MODELS=Palm,Hoodoo builds only those
     for name, fn in COUNTRY_MODELS:
+        if want and name not in want:
+            continue
         clear()
         made = fn()                                                      # one object, or a list (Campfire: logs + flames)
         export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge", "BrookStones"))
