@@ -39,19 +39,22 @@ SMALL = {os.path.basename(r) for r in EVERYDAY + CITY}
 BACKGROUND = BACKGROUND + EVERYDAY + CITY
 # Dec 31 (B1450, user: "Rebuild them on city models"): the 18 named townsfolk stand on Rocketbox bodies too, each on a
 # body no passer-by wears. These are not background people: people_unity.json's townsfolk entries point at them
-# (town_models.py). Hard hats, tool belts and the stethoscope are left out (PeopleBuilder.HideExtras removes the meshes).
+# (town_models.py). Hard hats, caps and tool belts are left out (PeopleBuilder.HideExtras removes the meshes).
 TOWN = {'Frank': 'Professions/Gardener_Male_01', 'Juan': 'Professions/Business_Male_07',
         'Gary': 'Professions/Business_Male_06', 'Ray': 'Professions/Business_Male_05',
         'Mark': 'Professions/Construction_Male_05', 'Bob': 'Professions/Construction_Male_03',
         'Danny': 'Professions/Construction_Male_04', 'Joe': 'Professions/Construction_Male_06',
-        'Rosa': 'Professions/Security_Female_01', 'Mary': 'Professions/Medical_Female_01',
+        'Rosa': 'Professions/Security_Female_01', 'Mary': 'Professions/Pilot_Female_02',
         'Liz': 'Adults/Female_Adult_06', 'Abby': 'Professions/Business_Female_04',
-        'Heather': 'Adults/Female_Adult_11', 'Hilary': 'Professions/Medical_Female_02',
+        'Heather': 'Adults/Female_Adult_11', 'Hilary': 'Professions/Pilot_Female_01',
         'Arianna': 'Adults/Female_Party_02', 'Olivia': 'Professions/Construction_Female_01',
         'Addie': 'Adults/Female_Party_01', 'Caroline': 'Professions/Sports_Female_02'}
 TOWN_RELS = list(TOWN.values())
 # Lettering painted out of a body texture: name -> boxes (x0, y0, x1, y1) as fractions, filled with the color around them.
-PAINT_OUT = {'Security_Female_01': [(0.42, 0.225, 0.58, 0.275), (0.375, 0.468, 0.445, 0.502)]}
+PAINT_OUT = {'Security_Female_01': [(0.42, 0.225, 0.58, 0.275), (0.375, 0.468, 0.445, 0.502)],
+             # the pilots' gold-striped shoulder boards go plain
+             'Pilot_Female_01': [(0.295, 0.695, 0.375, 0.83), (0.625, 0.695, 0.705, 0.83)],
+             'Pilot_Female_02': [(0.295, 0.695, 0.375, 0.83), (0.625, 0.695, 0.705, 0.83)]}
 EXTRAS = ('_helmet', '_tools', '_stetoskop', '_hat', '_pistol')
 # Bright clothes muted toward dusty ranch colours: (hue from, hue to) in degrees -> new hue, saturation scale.
 # Body textures only (faces and lips untouched).
