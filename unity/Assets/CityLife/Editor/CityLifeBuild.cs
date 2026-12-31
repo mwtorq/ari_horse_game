@@ -193,6 +193,7 @@ namespace CityLife.EditorTools
             int shelters = BusStops(cl, life.transform);
             int props = StreetProps(cl, life.transform);
             Debug.Log($"[CityLife] crosswalks: {Crosswalks(cl, life.transform)} painted across the streets");
+            Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform)} in pits along the sidewalks");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
 
             // ---------------------------------------------------------------- pools
@@ -831,6 +832,70 @@ namespace CityLife.EditorTools
             return made;
         }
 
+        /// <summary>Street trees along the city sidewalks (B1986): the town's street tree (TreeStreet: a clear trunk to
+        /// 2.3 m, a crown 4 m wide), one to a sidewalk on most blocks, in a square pit of bare earth cut in the paving,
+        /// behind the walkers' line and only where the paving is clear. Named and built as the town's are, so the camera
+        /// knows their crowns (CameraView.Canopy) and they are gone past about 300 m.</summary>
+        static int StreetTrees(CityLife cl, Transform root)
+        {
+            string path = global::World.EditorTools.WorldBuilder.RanchTree("TreeStreet");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null || AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) { Debug.LogWarning("[CityLife] street trees FAIL: no TreeStreet model"); return 0; }
+            var holder = new GameObject("City street trees").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var soil = new Material(lit) { name = "City_TreePit" };
+            soil.SetColor("_BaseColor", new Color(0.2f, 0.16f, 0.12f));
+            soil.SetFloat("_Smoothness", 0.05f);
+            var pit = new Mesh { name = "City_TreePit" };
+            pit.SetVertices(new[] { new Vector3(-0.65f, 0.02f, -0.65f), new Vector3(-0.65f, 0.02f, 0.65f), new Vector3(0.65f, 0.02f, 0.65f), new Vector3(0.65f, 0.02f, -0.65f) });
+            pit.SetNormals(new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
+            pit.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+            pit.RecalculateBounds();
+            var rnd = new System.Random(1988);
+            int made = 0;
+            for (int s = 0; s < cl.segA.Length; s++)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    double along = rnd.NextDouble(), skip = rnd.NextDouble(), turn = rnd.NextDouble(), size = rnd.NextDouble();
+                    int half = rnd.Next(2) == 0 ? -1 : 1;
+                    if (skip > 0.65) continue;
+                    Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                    Vector3 c = Vector3.Lerp(pa, pb, 0.5f) + d * (half * (float)(9.0 + along * 4.0)) + r * 9.0f;
+                    c.y = cl.walkY;
+                    var rot = Quaternion.LookRotation(d, Vector3.up);
+                    if (!Clear(c + Vector3.up * 1.6f, new Vector3(1.0f, 1.5f, 1.0f), rot)) continue;
+                    if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 49f)) continue;
+                    var tree = new GameObject("TreeStreet").transform;
+                    tree.SetParent(holder, false);
+                    tree.SetPositionAndRotation(c, rot);
+                    var ground = new GameObject("Pit");
+                    ground.transform.SetParent(tree, false);
+                    ground.AddComponent<MeshFilter>().sharedMesh = pit;
+                    var pr = ground.AddComponent<MeshRenderer>();
+                    pr.sharedMaterial = soil;
+                    pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    var model = global::World.EditorTools.WorldBuilder.TreeModel(path);
+                    model.name = "Model";
+                    model.transform.SetParent(tree, false);
+                    model.transform.localPosition = Vector3.zero;
+                    model.transform.localRotation = Quaternion.Euler(0f, (float)turn * 360f, 0f) * model.transform.localRotation;
+                    model.transform.localScale *= Mathf.Lerp(0.88f, 1.04f, (float)size);
+                    var seen = model.GetComponentsInChildren<Renderer>();
+                    var lod = tree.gameObject.AddComponent<LODGroup>();
+                    lod.fadeMode = LODFadeMode.None;
+                    lod.SetLODs(new[] { new LOD(0.02f, seen) });
+                    lod.RecalculateBounds();
+                    var trunk = tree.gameObject.AddComponent<CapsuleCollider>();
+                    trunk.center = new Vector3(0f, 1.5f, 0f);
+                    trunk.height = 3f;
+                    trunk.radius = 0.18f;
+                    made++;
+                }
+            return made;
+        }
+
         static MeshFilter[] streetParts;
         static Material streetMat;
 
@@ -1055,7 +1120,10 @@ namespace CityLife.EditorTools
                     return m;
                 }
                 busTrim = Make("CityBus_Trim", lit, col, Color.white, 0.3f);
-                busGlassDay = Make("CityBus_Glass", lit, win, new Color(0.4f, 0.43f, 0.48f), 0.9f);
+                // By day: tinted glass that mirrors the sky and the street, the inside only faint behind it (Bus_Windows_Day.jpg).
+                var winDay = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Bus_Windows_Day.jpg");
+                busGlassDay = winDay != null ? Make("CityBus_Glass", lit, winDay, new Color(0.9f, 0.9f, 0.9f), 0.85f)
+                                             : Make("CityBus_Glass", lit, win, new Color(0.4f, 0.43f, 0.48f), 0.9f);
                 busGlassLit = Make("CityBus_GlassLit", unlit, win, new Color(0.9f, 0.84f, 0.72f), 0f);
                 busSign = Make("CityBus_Sign", unlit, win, Color.white, 0f);
                 Debug.Log($"[CityLife] bus model: {busMesh.vertexCount} vertices, wheel {busWheelMesh.vertexCount}, size {busMesh.bounds.size}");
