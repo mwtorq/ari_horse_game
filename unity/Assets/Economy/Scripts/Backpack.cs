@@ -135,6 +135,17 @@ namespace Economy
 
         void OnGUI()
         {
+            // The open bag covers the game like a page (user, Dec 30, 2026, Android: "Background buttons remain when hitting
+            // ellipses menu", "screen flickers", B1973): nothing else is drawn or takes a tap, whatever order the screens
+            // are drawn in, so no button, coin or clock shows on it and the three-dot list can't open over it.
+            bool covers = open && Visible && Application.isPlaying;
+            if (covers) { Ranch.RanchHud.MenuOpen = false; Ranch.RanchHud.Cover(); Ranch.RanchHud.MenuDraws(true); }
+            try { DrawBag(); }
+            finally { if (covers) { Ranch.RanchHud.MenuDraws(false); if (!open) Ranch.RanchHud.Uncover(); } }
+        }
+
+        void DrawBag()
+        {
             if (!Visible) return;
             Styles();
             int u = Mathf.Max(12, Ranch.RanchHud.FontBase / 34);
