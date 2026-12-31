@@ -1151,6 +1151,7 @@ Use those only for testing a branch.
   - Those patches are thin, ragged-edged slush that fades into the dirt, never smooth white blobs.
   - Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
   - Leaves, snow and rain never fall indoors, in any building (B1949).
+  - Falling leaves drift down only beyond you, never right in front of the camera (B2002).
   - On summer evenings, and late in spring, fireflies blink low over the grass from sunset to near midnight, on dry nights and never indoors.
   - On most cold mornings late in fall, white frost lies on the grass and the ground at dawn and melts off by mid-morning.
   - About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
