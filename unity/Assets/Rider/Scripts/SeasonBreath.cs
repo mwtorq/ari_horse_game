@@ -228,7 +228,7 @@ namespace Rider
                         float h1 = Hash(k * 31 + n * 7 + j), h2 = Hash(k * 17 + n * 5 + j * 3 + 11);
                         float nostril = isHorse ? (j % 2 == 0 ? -1f : 1f) * (1f - f) : 0f;   // two jets that join into one cloud
                         float grow = Mathf.Lerp(0.6f, 1.7f, Mathf.Sqrt(Mathf.Clamp01(life)));
-                        float half = show ? Mathf.Lerp(0.03f, 0.15f, f) * grow * big * (0.85f + 0.3f * h1) : 0f;
+                        float half = show ? Mathf.Lerp(0.05f, 0.15f, f) * grow * big * (0.85f + 0.3f * h1) : 0f;
                         // out of the nose fast, then slowing and rising as it warms the air around it
                         float go2 = 0.42f * (1f - Mathf.Exp(-age * 2.2f));
                         Vector3 w = mouth + side * (0.035f * nostril) + dir * (go2 * (0.12f + f))
@@ -238,7 +238,11 @@ namespace Rider
                         // lit from above: the upper spots bright, the lower ones a cooler gray, so the plume has a
                         // shaded underside and reads against snow as well as against a dark barn
                         bool under = j % 2 == 1 && j > 1;
-                        var c = under ? new Color32(170, 182, 202, (byte)(a * 0.85f)) : new Color32(240, 244, 250, (byte)a);
+                        // Build 3713: the material's 1.3 gain turned the gray underside white again, so over snow the plume showed
+                        // only where it crossed the dark barn. The underside is a clear blue-gray now (about 0.65 of the snow's
+                        // brightness after the gain), and the two jets at the nostrils are a mid gray, so it reads on white too.
+                        var c = under ? new Color32(124, 138, 166, (byte)(a * 0.9f))
+                            : j < 2 ? new Color32(176, 186, 204, (byte)a) : new Color32(240, 244, 250, (byte)a);
                         if (under) w += Vector3.down * (half * 0.45f);
                         Vector3 r = right * half, u = up * half;
                         verts[q * 4] = w - r - u; verts[q * 4 + 1] = w + r - u;

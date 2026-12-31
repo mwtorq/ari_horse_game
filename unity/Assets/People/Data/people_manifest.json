@@ -5863,24 +5863,6 @@
     "normal": "RB_f170_head_nor.png"
    }
   },
-  "RB_Medical_Female_01": {
-   "f152_body": {
-    "base": "RB_f152_body_col.jpg",
-    "smoothness": 0.3,
-    "normal": "RB_f152_body_nor.png"
-   },
-   "f152_head": {
-    "base": "RB_f152_head_col.jpg",
-    "smoothness": 0.3,
-    "normal": "RB_f152_head_nor.png"
-   },
-   "f152_opacity": {
-    "base": "RB_f152_opacity_col.png",
-    "smoothness": 0.3,
-    "alphaClip": 0.4,
-    "doubleSided": false
-   }
-  },
   "RB_Female_Adult_06": {
    "f202_body": {
     "base": "RB_f202_body_col.jpg",
@@ -5930,24 +5912,6 @@
    },
    "f011_opacity": {
     "base": "RB_f011_opacity_col.png",
-    "smoothness": 0.3,
-    "alphaClip": 0.4,
-    "doubleSided": false
-   }
-  },
-  "RB_Medical_Female_02": {
-   "f153_body": {
-    "base": "RB_f153_body_col.jpg",
-    "smoothness": 0.3,
-    "normal": "RB_f153_body_nor.png"
-   },
-   "f153_head": {
-    "base": "RB_f153_head_col.jpg",
-    "smoothness": 0.3,
-    "normal": "RB_f153_head_nor.png"
-   },
-   "f153_opacity": {
-    "base": "RB_f153_opacity_col.png",
     "smoothness": 0.3,
     "alphaClip": 0.4,
     "doubleSided": false
@@ -6017,6 +5981,30 @@
     "smoothness": 0.3,
     "alphaClip": 0.4,
     "doubleSided": false
+   }
+  },
+  "RB_Pilot_Female_02": {
+   "f169_body": {
+    "base": "RB_f169_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f169_body_nor.png"
+   },
+   "f169_head": {
+    "base": "RB_f169_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f169_head_nor.png"
+   }
+  },
+  "RB_Pilot_Female_01": {
+   "f168_body": {
+    "base": "RB_f168_body_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f168_body_nor.png"
+   },
+   "f168_head": {
+    "base": "RB_f168_head_col.jpg",
+    "smoothness": 0.3,
+    "normal": "RB_f168_head_nor.png"
    }
   }
  },

@@ -94,6 +94,12 @@ Shader "World/Vista Ground"
                 half4 a = SAMPLE_TEXTURE2D(_LayersA, sampler_LayersA, uv);
                 half4 b = SAMPLE_TEXTURE2D(_LayersB, sampler_LayersA, uv);
                 half4 lay = SAMPLE_TEXTURE2D(_Relief, sampler_LayersA, uv);
+                // Past the map's edge the land is the map mirrored, and the city stands at the edge: its bare ground came
+                // back as a wide gray belt with no buildings on it (B1984, build 3712). Out there that ground is pasture.
+                float2 out2 = max(abs(uv - 0.5) - 0.5, 0.0);
+                half past = saturate(dot(out2, 1.0) * 60.0);
+                a.xy += a.z * past * half2(0.6h, 0.4h);
+                a.z *= 1.0h - past;
                 half red = saturate(1.0h - dot(a, half4(1, 1, 1, 1)) - dot(b, half4(1, 1, 1, 1)));
                 red *= step(0.05h, red);                                // rounding, not red rock
 
@@ -102,8 +108,7 @@ Shader "World/Vista Ground"
                 float2 lean = lay.rg * 2.0 - 1.0;
                 lean = lean * abs(lean) * turn;
                 float3 folds = float3(lean.x, sqrt(max(0.05, 1.0 - dot(lean, lean))), lean.y);
-                float2 out2 = max(abs(uv - 0.5) - 0.5, 0.0);
-                float3 n = normalize(lerp(folds, normalize(i.normalWS), saturate(dot(out2, 1.0) * 60.0)));      // out there the land is bent to fit
+                float3 n = normalize(lerp(folds, normalize(i.normalWS), past));      // out there the land is bent to fit
 
                 // rock faces: the texture runs down the slope instead of smearing along it
                 float2 p = i.positionWS.xz, steep = p + n.xz * i.positionWS.y * 0.8;
