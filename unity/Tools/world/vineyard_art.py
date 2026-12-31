@@ -56,6 +56,36 @@ def weed(m, x, y, rng, h=0.3):
             m.box("g_leaf", (x + math.cos(q) * 0.09, y + math.sin(q) * 0.09, 0.07 + rng.uniform(0, 0.05)), (0.2, 0.075, 0.006), rot=(0, -0.5, q))
 
 
+def shrub(B, spots, x, y, r=0.55, h=0.95):
+    """A leafy bush at a wall foot: a dark core, rooted below the ground line, under a dome of leaf sprays; with a box."""
+    rng = B.rng
+    blob(B.m, "t_vinecore", (x, y, h * 0.3), (r * 0.72, r * 0.72, h * 0.62), rng, 0.15, 2)
+    for k in range(46):
+        q, f = rng.uniform(0, 2 * math.pi), math.asin(rng.random() ** 0.8)
+        d = r * math.cos(f) * rng.uniform(0.8, 1.0)
+        spots.append(((x + d * math.cos(q), y + d * math.sin(q), h * (0.12 + 0.86 * math.sin(f)) * rng.uniform(0.9, 1.05)), rng.uniform(0.36, 0.52),
+                      max(5.0, 90 - math.degrees(f) * 0.85 + rng.uniform(-15, 15)), q - math.pi / 2 + rng.uniform(-0.4, 0.4)))
+    B.col((x, y, h / 2), (r * 1.3, r * 1.3, h))
+
+
+def creeper(B, spots, axis, pos, out, root, z1, spread=0.35, avoid=(), top=None, dense=20):
+    """A creeper up a wall: a woody stem from the ground and a widening fan of leaf sprays lying against the boards.
+    axis 'x': the wall is the plane y = pos and root runs along x; axis 'y': the plane x = pos, root along y.
+    avoid: (a0, a1, z0, z1) openings to leave clear; top(a): the wall's height there."""
+    rng = B.rng
+    P = (lambda a, z, off: (a, pos + out * off, z)) if axis == 'x' else (lambda a, z, off: (pos + out * off, a, z))
+    yaw = 0.0 if axis == 'x' else math.pi / 2
+    B.m.beam("t_timber", P(root, -0.3, 0.05), P(root + rng.uniform(-0.1, 0.1), z1 * 0.45, 0.05), 0.05)
+    for e in (-1, 1):
+        B.m.beam("t_timber", P(root, z1 * 0.4, 0.05), P(root + e * spread * z1 * 0.5, z1 * 0.8, 0.05), 0.03)
+    for _ in range(int(z1 * (0.6 + spread * z1) * dense)):
+        z = z1 * math.sqrt(rng.random())
+        a = root + rng.uniform(-1, 1) * (0.3 + spread * z)
+        if z < 0.2 or (top and z > top(a) - 0.25) or any(a0 - 0.2 < a < a1 + 0.2 and b0 - 0.2 < z < b1 + 0.2 for a0, a1, b0, b1 in avoid):
+            continue
+        spots.append((P(a, z, rng.uniform(0.05, 0.11)), rng.uniform(0.36, 0.52), rng.uniform(72, 92), yaw + rng.uniform(-0.45, 0.45)))
+
+
 def bunch(m, c, rng, size=1.0, mat="t_grape", berries=16):
     """A hanging bunch: round berries packed in rings that narrow to one at the tip."""
     n, z = berries, c[2]
@@ -470,8 +500,9 @@ def leaf_cards(G, name, spots, rng):
     m = G["Mesh"](name)
     li = m.slot("t_vineleaf")
     cards = []
-    for c, sz, tilt in spots:
-        R = Matrix.Rotation(rng.uniform(0, 2 * math.pi), 3, 'Z') @ Matrix.Rotation(math.radians(tilt), 3, 'X')
+    for sp in spots:
+        c, sz, tilt = sp[:3]
+        R = Matrix.Rotation(sp[3] if len(sp) > 3 else rng.uniform(0, 2 * math.pi), 3, 'Z') @ Matrix.Rotation(math.radians(tilt), 3, 'X')
         u, v = R @ Vector((sz / 2, 0, 0)), R @ Vector((0, sz / 2, 0))
         f = m.bm.faces.new([m.bm.verts.new(Vector(c) + a * u + b * v) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
         f.material_index = li
@@ -718,6 +749,13 @@ def tasting(G):
     for by in (-2.02, 0.32):
         B.box("t_wood_old", (hw + 0.76, by, 0.1), (0.9, 0.12, 0.2))
     B.col((hw + 0.76, -0.85, 1.0), (0.95, 2.3, 2.0))
+    # (toward 88%) a creeper up the gable end by the show barrels, bushes along the other end and the back wall
+    gab = lambda a: EH + 2.7 * (1 - abs(a) / hd)
+    creeper(B, spots, 'y', hw, 1, 3.3, 4.7, 0.34, avoid=((-1.5, -0.3, 1.0, 2.6), (1.3, 2.5, 1.0, 2.6)), top=gab)
+    for y_ in (-2.7, -0.2, 2.9):
+        shrub(B, spots, -hw - 0.65, y_, rng.uniform(0.45, 0.6), rng.uniform(0.75, 1.0))
+    for x_ in (-2.6, -1.4, 0.1, 1.5, 2.7):
+        shrub(B, spots, x_, hd + 0.65, rng.uniform(0.45, 0.62), rng.uniform(0.75, 1.05))
     ob, cols = B.done()
     vm = Build(G, "ArborGrapes")
     for k in range(34):
@@ -860,8 +898,14 @@ def cellar(G):
         for li in p.loop_indices:
             c = me.vertices[me.loops[li].vertex_index].co
             uvs[li].uv = (c.y / sc, R * math.atan2(c.z - SP, c.x) / sc)
+    spots = []                                                                         # (toward 88%) creeper trailing over the coping
+    for _ in range(150):
+        x_ = B.rng.choice((-1, 1)) * B.rng.uniform(2.0, 4.7)
+        spots.append(((x_, fy0 - B.rng.uniform(0.05, 0.11), crest(x_) - B.rng.uniform(-0.05, 0.75) ** 1.0), B.rng.uniform(0.36, 0.5), B.rng.uniform(72, 92), B.rng.uniform(-0.45, 0.45)))
+    for x_ in (-4.4, 4.4):
+        shrub(B, spots, x_, fy0 - 0.6, 0.5, 0.7)
     obs, cols = B.done()
-    return obs + [vo], cols
+    return obs + [vo, leaf_cards(G, "CellarCreeper", spots, B.rng)], cols
 
 
 def wheel(m, c, r, w, rim, lugs=0, axis=0):
@@ -1161,7 +1205,11 @@ def barn(G):
         r = rng.uniform(0.045, 0.06)
         m.cyl("t_wood_old", (hw + 1.9 + (k % 4) * 0.13 + (k // 4) * 0.06, -3.0, 0.02 + (k // 4) * 0.11 + r), r, 2.5, sides=7, rot=Matrix.Rotation(math.radians(-90 + rng.uniform(-2, 2)), 4, 'X'))
     B.col((hw + 2.1, -1.75, 0.18), (0.6, 2.5, 0.36))
-    return B.done()
+    spots = []                                                                         # (toward 88%) a creeper up the end wall by the tank
+    creeper(B, spots, 'y', -hw - 0.03, -1, -1.9, 3.5, 0.3, avoid=((-0.3, 0.7, 2.3, 3.2),), top=lambda a: slope(a) - 0.2)
+    shrub(B, spots, -hw - 0.7, -3.2, 0.55, 0.9)
+    obs, cols = B.done()
+    return obs + [leaf_cards(G, "BarnCreeper", spots, rng)], cols
 
 
 def bunkhouse(G):
@@ -1367,7 +1415,14 @@ def bunkhouse(G):
         side = k % 3
         px, py = (rng.uniform(-hw, 1.0) if k % 2 else rng.uniform(3.7, hw), hd + rng.uniform(0.12, 0.35)) if side == 0 else ((1 if side == 1 else -1) * (hw + rng.uniform(0.12, 0.3)), rng.uniform(-hd + 0.2, hd))
         weed(m, px, py, rng, rng.uniform(0.2, 0.42))
-    return B.done()
+    spots = []                                                                         # (toward 88%) a creeper up the far end, bushes at the walls
+    creeper(B, spots, 'y', -hw, -1, 1.9, 4.1, 0.34, avoid=((-0.45, 0.45, 1.0, 2.3),), top=lambda a: EH + 1.9 * (1 - abs(a) / hd))
+    for y_ in (-1.7, -0.3):
+        shrub(B, spots, -hw - 0.65, y_, rng.uniform(0.45, 0.6), rng.uniform(0.75, 0.95))
+    for x_ in (-4.6, -3.3, -1.7, -0.5):
+        shrub(B, spots, x_, hd + 0.65, rng.uniform(0.45, 0.6), rng.uniform(0.75, 1.0))
+    obs, cols = B.done()
+    return obs + [leaf_cards(G, "BunkCreeper", spots, rng)], cols
 
 
 def vhouse(G):
@@ -1628,7 +1683,14 @@ def vhouse(G):
             m.cyl(rng.choice(("t_wood", "t_wood_old", "t_timber")), (-2.6 + k * 0.19 + (row % 2) * 0.09, hd + 0.06, 0.02 + row * 0.17 + r), r, 0.42, sides=7,
                   rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
     B.col((-1.8, hd + 0.27, 0.36), (1.9, 0.46, 0.72))
-    return B.done()
+    spots = []                                                                         # (toward 88%) a creeper beside the chimney, bushes at the walls
+    creeper(B, spots, 'y', hw, 1, 3.3, 3.7, 0.22, avoid=((0.8, 2.2, 0, 9),))
+    for y_ in (-3.3, -0.4, 3.6):
+        shrub(B, spots, hw + 0.7, y_, rng.uniform(0.5, 0.65), rng.uniform(0.8, 1.05))
+    for x_ in (1.9, 3.1, 4.3):
+        shrub(B, spots, x_, hd + 0.7, rng.uniform(0.5, 0.65), rng.uniform(0.8, 1.05))
+    obs, cols = B.done()
+    return obs + [leaf_cards(G, "HouseCreeper", spots, rng)], cols
 
 
 def oak_barrel(G):
