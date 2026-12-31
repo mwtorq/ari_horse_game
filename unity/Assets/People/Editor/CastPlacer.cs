@@ -382,7 +382,7 @@ namespace People.EditorTools
                 switch (p.m)
                 {
                     case "FairTent": n = 2 + (rnd.NextDouble() < 0.5 ? 1 : 0); ring = 5.5f; kind = "fair"; break;
-                    case "Grandstand": n = 3; ring = 9f; kind = "fair"; break;
+                    case "Grandstand": n = Near("PoloGoal", p, 160f) ? 9 : 3; ring = 9f; kind = "fair"; break;   // a match draws a crowd (B1984)
                     case "LogPile": n = 1; ring = 3.5f; kind = "logger"; break;
                     case "Sawmill": n = 2; ring = 8f; kind = "logger"; break;
                     case "Campfire": n = 2; ring = 2.2f; kind = "logger"; break;
