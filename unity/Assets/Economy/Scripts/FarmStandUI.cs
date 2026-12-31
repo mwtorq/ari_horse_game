@@ -125,7 +125,7 @@ namespace Economy
             if (!open)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (Ranch.RanchHud.Button(ButtonRect(), Till > 0 ? $"Farm stand\n{Till} in the cash box" : "Farm stand", button))
+                if (Ranch.RanchHud.Button(ButtonRect(), Till > 0 ? $"Farm stand\nCash box: {Till}" : "Farm stand", button))
                 {
                     if (RanchWallet.Level < Level) Say($"Reach level {Level} to open your own farm stand.");
                     else { open = true; said = ""; scroll = Vector2.zero; }

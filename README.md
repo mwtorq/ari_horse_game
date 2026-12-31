@@ -1123,6 +1123,8 @@ Use those only for testing a branch.
   - Mowed ground grows back after three game days.
 - **Wash rack** behind the barn for washing a horse.
 - **Farm stand** by the ranch gate (from level 3): put things from your bag on it and open it.
+  - Its FARM STAND board is painted in clear light letters on a dark board, and nothing runs through it: the roof and its rafters rise to the taller front posts and shed water to the back.
+  - Its button says "Cash box: 10" under "Farm stand" when coins wait in the cash box, short enough to fit the button.
   - The stand shows what you put out: up to five kinds lie on its table, the ones you have most of first, whether crops, stones, crystals or finds (B1930).
   - A kind you have plenty of lies in a small heap, and the last one of a kind lies alone.
   - It is self-serve, pay as you go, so it keeps no hours: day and night customers buy at 1.5 times the shop price and the coins wait in the cash box.

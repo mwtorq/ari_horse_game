@@ -224,10 +224,13 @@ def header_board_png(path):
     gp = grain.load()
     for y in range(H):
         for x in range(W):
-            if px[x, y] and (gp[x, y] < 70 or r.random() < 0.06):
-                px[x, y] = int(px[x, y] * 0.25)
+            if px[x, y] and (gp[x, y] < 38 or r.random() < 0.015):
+                px[x, y] = int(px[x, y] * 0.55)
     paint = paint.filter(ImageFilter.GaussianBlur(0.8))
-    white = Image.new("RGB", (W, H), (226, 222, 208))
+    # Fresh enough to read from the road: lighter paint, lightly worn, on a board a shade darker than the stand
+    # (user, Dec 30, 2026: "sign hard to read").
+    white = Image.new("RGB", (W, H), (244, 240, 226))
+    base = base.point(lambda v: int(v * 0.62))
     out = Image.composite(white, base, paint)
     out.save(path, quality=90)
 
@@ -311,9 +314,12 @@ def farm_stand():
     # Bracing under the roof: front and back beams, rafters.
     parts.append(block("beam", (W + 0.1, 0.12, 0.09), (0, -D / 2 + 0.05, 2.26), pl))
     parts.append(block("beam", (W + 0.1, 0.12, 0.09), (0, D / 2 - 0.05, 1.98), pl))
-    slope = math.atan2(2.26 - 1.98, D - 0.1)
+    # The roof rises to the taller front posts and sheds water to the back. The angle is negative: a turn about x the
+    # other way dropped the front, which put the middle rafter through the FARM STAND board and the roof under the
+    # front beam (user, Dec 30, 2026).
+    slope = -math.atan2(2.26 - 1.98, D - 0.1)
     for x in (-W / 2 + 0.06, 0.0, W / 2 - 0.06):
-        parts.append(block("rafter", (0.05, D + 0.55, 0.09), (x, 0.0, 2.17), pl, rot=(slope, 0, 0)))
+        parts.append(block("rafter", (0.05, D + 0.55, 0.09), (x, 0.0, 2.21), pl, rot=(slope, 0, 0)))
     stand = join(parts, "Stand")
 
     # Corrugated roof sheet: a sine-wave sheet, rusty iron.
@@ -340,7 +346,7 @@ def farm_stand():
     bm.to_mesh(me)
     bm.free()
     roof = link(me, "roof", "econ_roof")
-    roof.location = (0, 0.0, 2.36)
+    roof.location = (0, 0.0, 2.28)
     roof.rotation_euler = (slope, 0, 0)
 
     # Header board across the front beam: FARM STAND.
