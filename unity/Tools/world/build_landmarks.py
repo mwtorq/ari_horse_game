@@ -7525,11 +7525,12 @@ def cinema(m):
         m.box("g_gold", (x, ly1 - 0.06, 2.77), (2.78, 0.1, 0.14))
         for sx in (-1, 1):
             padded_leaf(m, x + sx * 1.21, ly1 + T + 0.04, sx)
-        lines = (("SCREEN A", 0.3), ("BISCUIT AND THE", 0.2), ("RUNAWAY CARROT", 0.2)) if x < 0 else (("SCREEN B", 0.3), ("PICKLE GOES", 0.2), ("TO THE MOON", 0.2))
         m.box("g_gold", (x, ly1 - 0.07, 3.52), (3.3, 0.06, 1.24))
         m.box("g_black", (x, ly1 - 0.1, 3.52), (3.18, 0.04, 1.12))
-        for q, (t_, z_) in enumerate(lines):
-            text(m, t_, x, ly1 - 0.13, (3.85, 3.45, 3.15)[q], z_, "g_gold" if q == 0 else "t_white", depth=0.02, font="limelight")
+        text(m, "SCREEN A" if x < 0 else "SCREEN B", x, ly1 - 0.13, 3.85, 0.3, "g_gold", depth=0.02, font="limelight")
+        # the film's name under it is a board of its own (B1998, user, Dec 31, 2026: "Doesn't reflect randomized movies
+        # showing"): World.CinemaScreen shows the row of town_filmtitles_diff.jpg for the film it is playing now
+        sheet(m, "t_filmtitle_a" if x < 0 else "t_filmtitle_b", x, ly1 - 0.07, 3.3, 3.0, 0.5, (0, 0, 1, 1), 'x', -1, frame="g_black", rim=0.01)
         sheet(m, "t_filmposter", x + (2.42 if x > 0 else -2.42), ly1 - 0.04, 1.95, 1.2, 1.7, (0, 0, 0.5, 1) if x < 0 else (0.5, 0, 1, 1), 'x', -1, frame="g_gold")
     # the candy counter between the screen doors: a glass case of sweets and the popcorn machine
     cy = ly1 - 2.2
@@ -8549,11 +8550,15 @@ def benches(m, x, y, z, n, gap=2.6, axis='x', w=2.2):
             seats_along(c[0] - w / 2 + 0.25, c[1], c[0] + w / 2 - 0.25, c[1], z + 0.48, 0.0, -1.0, 0.5, 0.48, back=False)
         else:
             seats_along(c[0], c[1] - w / 2 + 0.25, c[0], c[1] + w / 2 - 0.25, z + 0.48, -1.0, 0.0, 0.5, 0.48, back=False)
-        bx_(c, 0, 0, w - 0.3, 0.04, z + 0.2, 0.04, "t_iron")                    # stretcher
+        # B-ID pending (user, Dec 31, 2026: "Benches have floating piece underneath"): the stretcher ran down the middle at
+        # knee height where no part of the end frames was, so it hung in the air. Each end frame now has a lower rail
+        # between its legs at that height, and the stretcher runs into them.
+        bx_(c, 0, 0, w - 0.35, 0.04, z + 0.2, 0.04, "t_iron")                   # stretcher
         for s in (-1, 1):
             u = s * (w / 2 - 0.15)
             bx_(c, u, 0, 0.05, 0.5, z + 0.41, 0.045, "t_iron")                    # seat rail
             bx_(c, u, 0, 0.05, 0.56, z + 0.02, 0.04, "t_iron")                    # foot
+            bx_(c, u, 0, 0.05, 0.45, z + 0.2, 0.04, "t_iron")                     # lower rail between the legs
             for sv in (-1, 1):
                 bx_(c, u, sv * 0.2, 0.05, 0.05, z + 0.22, 0.4, "t_iron")          # legs
                 bx_(c, s * (w / 2 - 0.04), sv * 0.2, 0.04, 0.04, z + 0.56, 0.22, "t_iron")   # arm posts

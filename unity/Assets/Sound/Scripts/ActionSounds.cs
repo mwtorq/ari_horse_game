@@ -51,14 +51,32 @@ namespace GameSound
                     moving = true;
                     opening = nowOpening;
                     if (door) { if (opening) GameSounds.Play(GameSounds.DoorOpen, transform.position, 0.6f, 14f); }
-                    else GameSounds.Play(opening ? GameSounds.GateOpen : GameSounds.GateClose, transform.position, 0.8f);
+                    else if (GateTurn()) GameSounds.Play(opening ? GameSounds.GateOpen : GameSounds.GateClose, transform.position, GateVolume, GateRange);
                 }
             }
             else if (moving && (still += Time.deltaTime) > 0.1f)
             {
                 moving = false;
-                if (fromClosed < 1f) GameSounds.Play(door ? GameSounds.DoorClose : GameSounds.GateLatch, transform.position, door ? 0.6f : 0.9f, door ? 14f : 30f);
+                if (fromClosed < 1f)
+                {
+                    if (door) GameSounds.Play(GameSounds.DoorClose, transform.position, 0.6f, 14f);
+                    else if (GateTurn()) GameSounds.Play(GameSounds.GateLatch, transform.position, GateVolume, GateRange);
+                }
             }
+        }
+
+        // User, Dec 31, 2026: "Tone down the noise of gates opening and closing", "When walking past many stalls it is
+        // too much". Every stall gate swings away as you pass, so a barn aisle set off a creak and a clank per stall.
+        // Gates are now quieter (0.8 and 0.9 before), heard over 12 m (30 m before), and only one gate sound starts in
+        // any 0.9 s, so a row of gates swinging together makes one creak, not a chorus.
+        const float GateVolume = 0.35f, GateRange = 12f, GateGap = 0.9f;
+        static float gateAt = -10f;
+
+        static bool GateTurn()
+        {
+            if (Time.time - gateAt < GateGap) return false;
+            gateAt = Time.time;
+            return true;
         }
     }
 

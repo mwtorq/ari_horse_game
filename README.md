@@ -408,6 +408,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Majestic Cinema has two screens, each in its own hall behind the lobby, showing two of six silly horse cartoons made for the game.
   - The six are Biscuit and the Runaway Carrot, Pickle Goes to the Moon, Waffles Jumps Everything, Nugget's Very Long Nap, Detective Pepper and the Missing Hay, and Mabel Learns to Dance, each a little over a minute long with its own music.
   - A new random pair is drawn every ten minutes, never the same film on both screens and never swapped while you are in a hall, and the two posters by the hall doors are playbills of all six.
+  - The board over each hall door names the film playing in that hall at the moment, and changes with the pair.
     - Screen A shows "Biscuit and the Runaway Carrot": a pony's breakfast grows legs and runs, and he goes after it at a gallop, on roller skates and in a clever disguise.
     - Screen B shows "Pickle Goes to the Moon": a pony who heard that the moon is made of sugar builds a rocket out of a barrel and takes one little lick.
     - Each film starts from its title when you walk into the hall, runs a little over a minute with its own music and sound effects, and then plays around again.
@@ -573,6 +574,11 @@ Each sport has a venue out in the countryside, with a host:
   - Beside any horse for sale there, "Buy a horse" opens the dealer's list, so you buy where you are looking (B1953).
   - Every door of its sale hall can be walked through, with timber frames, stone steps and open barn doors (B1952, B1953).
   - Its wheelbarrows, wash rack shelves, trailers, sale board and bunkhouse sign and door were rebuilt to look real (B1950, B1951, B1954, B1955, B1956).
+  - The catalog board in the sale hall is a framed board on posts with today's lot sheets on both faces, so it no longer shows a blank black back from inside (B1994).
+  - The hall's benches have their lower rails joined to the legs, and the hand rails up the stands climb with the steps on a post at every row, so nothing floats (B1995, B1996).
+  - The market sells from 8 AM to 8 PM (B1997).
+    - At 8 PM the horses in the sale ring, the try-out arena, the round pen, the wash rack and at the hitching rails are put away, and the ones in the stalls and paddocks stay for the night.
+    - Price cards and the Buy button show only while it is open.
   - It also has a Main Street of shops, a market square and the Grand Hotel, and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
@@ -2149,6 +2155,8 @@ Use those only for testing a branch.
 
 - **Tack and chores have their sounds (B140, B141):** the saddle creaks and the bit jingles now and then as you ride, with a creak when you get on and off.
   - Gates creak open, close and latch, and the ranch house doors creak open and thud shut.
+  - Gates are quiet and heard only close by, and when a row of stall gates swings as you pass, only one of them creaks at a time.
+  - A whinny is only the horse: the background of the recordings it came from (people at an event) is cut away (B2000).
   - The pump handle creaks before the water comes, and water pours into the trough.
   - A horse can be heard drinking.
   - All of them are CC0 recordings.

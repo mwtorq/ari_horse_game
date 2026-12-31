@@ -158,7 +158,10 @@ namespace World.EditorTools
             { "t_marble_green", new Spec(Tex + "town_marble_green_diff.jpg", null, Color.white, 0.55f) },    // B1712: Liberty Tower's floor
             { "t_marble_rose", new Spec(Tex + "town_marble_rose_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Crown Hotel's floor
             { "t_marble_slate", new Spec(Tex + "town_marble_slate_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Downtown Office Tower's floor
-            { "t_filmposter", new Spec(Tex + "town_filmposter_diff.jpg", null, Color.white, 0.1f) },    // B1715: the posters of the two cinema films
+            { "t_filmposter", new Spec(Tex + "town_filmposter_diff.jpg", null, Color.white, 0.1f) },
+            // the film's name over each screen door (user, Dec 31, 2026), one row a film; CinemaScreen.ShowTitle picks the row
+            { "t_filmtitle_a", new Spec(Tex + "town_filmtitles_diff.jpg", null, Color.white, 0.1f) },
+            { "t_filmtitle_b", new Spec(Tex + "town_filmtitles_diff.jpg", null, Color.white, 0.1f) },    // B1715: the posters of the two cinema films
             // B1806: the cinema's audience; "skin" in the name makes the style light it like the townsfolk
             { "t_crowd_skin", new Spec(Tex + "town_moviegoers_diff.jpg", null, Color.white, 0.08f) },
             { "t_velvet_red", new Spec(null, null, C(0.40f, 0.05f, 0.06f), 0.05f) },    // B1715: cinema curtains and wall panels
@@ -1772,6 +1775,13 @@ namespace World.EditorTools
                 screen.hallMin = new Vector2(f[k + 4], f[k + 5]);
                 screen.hallMax = new Vector2(f[k + 6], f[k + 7]);
                 AddMoviegoers(inst, model, screen, (char)('a' + i));
+                // the board over this screen's door names the film it plays, not a fixed one
+                string board = "t_filmtitle_" + (char)('a' + i);
+                foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+                    foreach (var mat in r.sharedMaterials)
+                        if (mat != null && mat.name.EndsWith(board)) screen.title = mat;
+                if (screen.title == null) Debug.LogError($"[World] cinema title FAIL: no {board} board in {model}");
+                screen.ShowTitle();
             }
         }
 
