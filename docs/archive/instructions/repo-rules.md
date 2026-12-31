@@ -1,4 +1,4 @@
-<!-- Weekly copy of CLAUDE.md on the ongoing branch, Dec 30, 2026, 5:08 AM Central. Edit the original, not this. -->
+<!-- Weekly copy of CLAUDE.md on the ongoing branch, Dec 31, 2026, 5:11 AM Central. Edit the original, not this. -->
 
 # CLAUDE.md: standing rules for A Horse Chapter
 
@@ -133,6 +133,8 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   - **Pick the row by the size of the change, and quote only the fix row while the cause is unknown** (user, Dec 29, 2026, B1935: "But you've been overestimating", after jobs quoted at 20 and 35 minutes as art passes and code features turned out to be two-edit fixes of 6 and 5 minutes).
     Two edits in one file are a fix, whatever the subject.
     Quote the job again once the cause is found, and say in one line what would add to it.
+  - **A job with several parts is its largest row plus 2 minutes for each further part, never the rows added together** (user, Dec 30, 2026, B1935: "So you're content to overestimate?", after summed quotes of 18 and 18 minutes took 3 and 6).
+    The same small change repeated across many screens, files or models is the `sweep` row.
   - **Every finished job tunes the table** (user, Dec 29, 2026, B1935: "Are you using this data to further tweak future estimates?").
     Add one line to `/mnt/project-files/estimates/entries.csv` and run `python3 -I /mnt/project-files/estimates/make.py`: it sets each row to the median of its jobs and rebuilds the log and the Estimates page (B1944; update steps in `PAGE.txt` beside it).
     Never edit `log.md` by hand.

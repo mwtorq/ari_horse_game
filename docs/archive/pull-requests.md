@@ -1,9 +1,20 @@
 # Everything merged, newest day first
 
-Updated Dec 30, 2026, 5:08 AM Central. Each link has the full description of the change.
+Updated Dec 31, 2026, 5:11 AM Central. Each link has the full description of the change.
 
 ## Dec 30, 2026
 
+- [#1457](https://github.com/mwtorq/ari_horse_game/pull/1457) Kitchen side door passable, backpack stays out of an open door, farm stand board readable with its roof the right way up, slow phones draw less by themselves (into `ongoing`)
+- [#1456](https://github.com/mwtorq/ari_horse_game/pull/1456) The open bag hides every other button, the coins and the clock, and the three-dot list can't open over it (into `ongoing`)
+- [#1455](https://github.com/mwtorq/ari_horse_game/pull/1455) Build fix: the HUD stills no longer run the build machine out of memory (into `ongoing`)
+- [#1454](https://github.com/mwtorq/ari_horse_game/pull/1454) Farm stand no longer blocks the way, open house doors are solid, kitchen table moved clear, steadier legs for Danny and Joe, jump pose keeps out of walls (into `ongoing`)
+- [#1453](https://github.com/mwtorq/ari_horse_game/pull/1453) Farm stand, Shop, Talk and the other place buttons move from the left edge to the bottom right, smaller (into `ongoing`)
+- [#1452](https://github.com/mwtorq/ari_horse_game/pull/1452) Docs: project pages kit, one markdown file to rebuild the live pages in another project (B1966) (into `ongoing`)
+- [#1451](https://github.com/mwtorq/ari_horse_game/pull/1451) Send home sits under Get off, and every bottom-right button stays in one column (into `ongoing`)
+- [#1450](https://github.com/mwtorq/ari_horse_game/pull/1450) MAIN: City Horse Market sale hall and walk-in doors, readable store signs, no labels through walls, CLOSED sign and ranch fence fixes (into `main`)
+- [#1449](https://github.com/mwtorq/ari_horse_game/pull/1449) Ranch: the yard fence lines up with the end of the barn (into `ongoing`)
+- [#1448](https://github.com/mwtorq/ari_horse_game/pull/1448) City stores' CLOSED sign covers the OPEN sign exactly and lies flat on the brick (into `ongoing`)
+- [#1447](https://github.com/mwtorq/ari_horse_game/pull/1447) Daily archive: every prompt and decision through Dec 30, with a fresh page to resume from (into `main`)
 - [#1445](https://github.com/mwtorq/ari_horse_game/pull/1445) City Horse Market: no stutter, solid sale horses, walk-in hall doors, buy beside the horses, real wheelbarrows, shelves and trailers; city job poses; full-width edge streets; walk under traffic lights; readable store signs; grocery aisle boards and goods; no leaves indoors (into `ongoing`)
 
 ## Dec 29, 2026

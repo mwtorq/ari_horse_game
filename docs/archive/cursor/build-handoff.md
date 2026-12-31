@@ -1,4 +1,4 @@
-<!-- Weekly copy of docs/build-handoff.md on the ongoing branch, Dec 30, 2026, 5:08 AM Central. Edit the original, not this. -->
+<!-- Weekly copy of docs/build-handoff.md on the ongoing branch, Dec 31, 2026, 5:11 AM Central. Edit the original, not this. -->
 
 > **About this file.** This is the user's build handoff, compiled Dec 18, 2026 from the earlier Cursor-based project and added to the repo verbatim except for two changes: the URLs of two private hosted apps are left out, and nothing here embeds reference images, licensed assets or secret values. Paths under `docs/`, `internal/` and `media/` below refer to the **old Cursor Project store**, not to this repo, unless they name a repo folder such as `unity/` or `HorseGame/`. The standing rules for agents are summarized in [`/CLAUDE.md`](../CLAUDE.md); where this file and a newer instruction from the user differ, the newer instruction wins. **Name update (Dec 19, 2026):** the user retired "Horse Game"; the game and the app are called **A Horse Chapter** everywhere. Mentions of the Horse Game display name below are history.
 

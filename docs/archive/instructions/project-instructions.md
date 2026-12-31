@@ -1,6 +1,6 @@
 # Project instructions
 
-The standing instructions every session of the project gets, as of Dec 30, 2026, 5:08 AM Central.
+The standing instructions every session of the project gets, as of Dec 31, 2026, 5:11 AM Central.
 
 Follow docs/build-handoff.md and CLAUDE.md in the repo (added in PR 51). Key rules:
 - Native 3D iPhone/iPad game. Realism is a hard ship bar; port the full game, never a demo; never blocky or Minecraft-like.
