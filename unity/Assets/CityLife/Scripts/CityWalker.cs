@@ -29,6 +29,9 @@ namespace CityLife
         int from, to;
         bool cross, waiting;
         float s, len, inset, waitUntil, waitedFor, standUntil;
+        // Steering around a solid right ahead (B2015; user, Dec 31, 2026: "Apply to everyone?", "Fix it all in new pr"):
+        // the walker eases off its line to the free side, then back once past. A hard stop would leave them frozen.
+        float aside, asideWant, asideUntil, asideCheckAt;
         Vector3 a, b;
         // Getting on or off a bus (B1059): a short straight walk between the sidewalk and the bus door.
         bool detour, boarding;
@@ -297,8 +300,29 @@ namespace CityLife
                 camWait = inWay ? camWait + Time.deltaTime : 0f;
                 if (inWay && camWait < 5f) stop = true;      // a player who stands still: after 5 s they pass (unseen as they do)
             }
+            if (!stop) SteerAround();
             Stopped = stop;
             anim.SetFloat(SpeedId, stop ? 0f : 1.15f, 0.15f, Time.deltaTime);
+        }
+
+        void SteerAround()
+        {
+            if (Time.time >= asideCheckAt)
+            {
+                asideCheckAt = Time.time + 0.25f;
+                Vector3 f = CityLife.Flat(b - a).normalized, chest = transform.position + Vector3.up * 1.0f;
+                if (f.sqrMagnitude > 0.5f && People.BodyAhead.Touching(chest, f, 0.28f, transform, 0.45f))
+                {
+                    Vector3 right = new Vector3(f.z, 0f, -f.x);
+                    bool rightFree = !People.BodyAhead.Touching(chest, (f + right).normalized, 0.28f, transform, 0.6f);
+                    bool leftFree = !People.BodyAhead.Touching(chest, (f - right).normalized, 0.28f, transform, 0.6f);
+                    if (asideWant == 0f || !(asideWant > 0f ? rightFree : leftFree))
+                        asideWant = rightFree ? 0.8f : leftFree ? -0.8f : 0f;
+                    asideUntil = Time.time + 1.5f;
+                }
+                else if (Time.time >= asideUntil) asideWant = 0f;
+            }
+            aside = Mathf.MoveTowards(aside, asideWant, 0.9f * Time.deltaTime);
         }
 
         void OnAnimatorMove()
@@ -335,6 +359,7 @@ namespace CityLife
         void Place(bool snap)
         {
             Vector3 p = a + CityLife.Flat(b - a).normalized * s;
+            if (aside != 0f && !snap) { var f = CityLife.Flat(b - a).normalized; p += new Vector3(f.z, 0f, -f.x) * aside; }
             p.y = cross ? life.roadY : life.walkY;
             if (cross && (s < 0.6f || s > len - 0.6f)) p.y = life.walkY;   // up and down the curb
             if (detour) p.y = (boarding ? s < 0.6f : s > len - 0.6f) ? life.walkY : life.roadY;
