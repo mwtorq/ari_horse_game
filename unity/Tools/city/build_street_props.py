@@ -1,0 +1,211 @@
+"""Sidewalk furniture for the city streets (B1986): a fire hydrant, a litter bin, a mailbox, a newspaper box and a parking meter.
+
+    python3 -I unity/Tools/city/build_street_props.py [texture size] [samples]        (Blender's bpy module; under a minute)
+
+Writes unity/Assets/CityLife/Art/Street_Props.fbx (objects Prop_Hydrant, Prop_Bin, Prop_Mailbox, Prop_News, Prop_Meter, each
+standing on y = 0 at its own middle, its front toward -z) and Street_Props_col.jpg (color with soft shade baked in).
+"""
+import math
+import os
+import sys
+import bpy
+import bmesh
+import numpy as np
+from mathutils import Matrix, Vector
+from PIL import Image
+
+OUT = os.path.normpath(os.path.dirname(os.path.abspath(__file__)) + '/../../Assets/CityLife/Art')
+SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 1024
+SAMPLES = int(sys.argv[2]) if len(sys.argv) > 2 else 64
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+U = lambda x, y, z: Vector((-x, -z, y))                                 # Unity's axes to Blender's
+made = []
+SPOT = {'Hydrant': 0.0, 'Bin': 3.0, 'Mailbox': 6.0, 'News': 9.0, 'Meter': 12.0}   # where each is made, along x
+at = 0.0
+
+
+def mat(name, color, rough=0.5):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*color, 1); b.inputs['Roughness'].default_value = rough
+    return m
+
+
+M = {k: mat(k, c, r) for k, (c, r) in {
+    'red': ((0.5, 0.045, 0.03), 0.45), 'cap': ((0.62, 0.6, 0.55), 0.4), 'green': ((0.035, 0.11, 0.065), 0.5), 'dark': ((0.02, 0.02, 0.022), 0.6),
+    'blue': ((0.03, 0.08, 0.26), 0.4), 'white': ((0.8, 0.8, 0.78), 0.5), 'steel': ((0.36, 0.37, 0.38), 0.4), 'yellow': ((0.72, 0.5, 0.04), 0.45),
+    'paper': ((0.7, 0.68, 0.62), 0.8), 'glass': ((0.05, 0.06, 0.07), 0.1)}.items()}
+
+
+def add(bm, m):
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('p'); bm.to_mesh(me); bm.free(); me.materials.append(M[m])
+    o = bpy.data.objects.new('p', me); sc.collection.objects.link(o); made.append(o)
+    for p in me.polygons: p.use_smooth = True
+    me.set_sharp_from_angle(angle=math.radians(40))
+    return o
+
+
+def box(m, c, s, bevel=0.0, seg=2):
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
+    bmesh.ops.transform(bm, matrix=Matrix.Diagonal((s[0], s[2], s[1], 1)), verts=bm.verts)
+    if bevel: bmesh.ops.bevel(bm, geom=bm.edges[:], offset=min(bevel, min(s) * 0.49), segments=seg, affect='EDGES', profile=0.5)
+    bmesh.ops.translate(bm, vec=U(c[0] + at, c[1], c[2]), verts=bm.verts)
+    return add(bm, m)
+
+
+def turned(m, prof, c=(0, 0, 0), axis='y', sides=20):
+    """A shape turned from (along, radius) points around the y axis (or lying along x or z) through c."""
+    bm = bmesh.new(); rings = []
+    for h, r in prof:
+        ring = []
+        for k in range(sides if r > 1e-6 else 1):
+            q = 2 * math.pi * k / sides
+            a, b = r * math.cos(q), r * math.sin(q)
+            p = (a, h, b) if axis == 'y' else (h, a, b) if axis == 'x' else (a, b, h)
+            ring.append(bm.verts.new(U(c[0] + at + p[0], c[1] + p[1], c[2] + p[2])))
+        rings.append(ring)
+    for A, B in zip(rings, rings[1:]):
+        for k in range(sides):
+            vs = []
+            for v in (A[k % len(A)], A[(k + 1) % len(A)], B[(k + 1) % len(B)], B[k % len(B)]):
+                if v not in vs: vs.append(v)
+            if len(vs) >= 3: bm.faces.new(vs)
+    return add(bm, m)
+
+
+# Fire hydrant: a flanged barrel with a domed bonnet, two hose caps and a pumper cap toward the street.
+at = SPOT['Hydrant']
+turned('red', [(0, 0), (0, 0.15), (0.03, 0.15), (0.035, 0.105), (0.12, 0.1), (0.42, 0.095), (0.43, 0.125), (0.46, 0.125), (0.47, 0.1), (0.56, 0.095), (0.62, 0.07), (0.65, 0.03), (0.66, 0)])
+turned('cap', [(0.65, 0.03), (0.7, 0.03), (0.7, 0)], sides=5)
+for sd in (-1, 1):
+    turned('red', [(0, 0.05), (sd * 0.14, 0.05), (sd * 0.145, 0.06), (sd * 0.175, 0.06), (sd * 0.18, 0)], (0, 0.36, 0), 'x', 12)
+    turned('cap', [(sd * 0.175, 0.025), (sd * 0.2, 0.025), (sd * 0.2, 0)], (0, 0.36, 0), 'x', 5)
+turned('red', [(0, 0.065), (0.15, 0.065), (0.155, 0.078), (0.19, 0.078), (0.195, 0)], (0, 0.3, 0), 'z', 14)
+turned('cap', [(0.19, 0.03), (0.215, 0.03), (0.215, 0)], (0, 0.3, 0), 'z', 5)
+for k in range(6):
+    q = math.pi * k / 3
+    box('cap', (0.135 * math.cos(q), 0.04, 0.135 * math.sin(q)), (0.022, 0.025, 0.022), 0.004)
+
+# Litter bin: vertical steel slats between hoops, a flared rim, a dark liner inside.
+at = SPOT['Bin']
+turned('dark', [(0, 0), (0, 0.24), (0.84, 0.25), (0.84, 0.23), (0.05, 0.22), (0.05, 0)], sides=20)
+for k in range(28):
+    q = 2 * math.pi * k / 28
+    o = box('green', (0.265 * math.cos(q), 0.47, 0.265 * math.sin(q)), (0.035, 0.84, 0.012), 0.004)
+    o.rotation_euler = (0, 0, 0)
+    for v in o.data.vertices:
+        p = v.co - U(at + 0.265 * math.cos(q), 0.47, 0.265 * math.sin(q))
+        v.co = U(at + 0.265 * math.cos(q), 0.47, 0.265 * math.sin(q)) + Matrix.Rotation(q + math.pi / 2, 3, 'Z') @ p
+for y, r in ((0.08, 0.275), (0.5, 0.275), (0.87, 0.285)):
+    turned('green', [(y - 0.02, r - 0.012), (y - 0.02, r + 0.008), (y + 0.02, r + 0.008), (y + 0.02, r - 0.012)], sides=28)
+turned('green', [(0.89, 0.29), (0.93, 0.33), (0.94, 0.33), (0.94, 0.31), (0.9, 0.275)], sides=28)
+for k in range(3):
+    q = 2 * math.pi * k / 3
+    box('dark', (0.2 * math.cos(q), 0.03, 0.2 * math.sin(q)), (0.06, 0.06, 0.06), 0.01)
+
+# Mailbox: a round-topped steel box on four legs, with a pull-down door and a label.
+at = SPOT['Mailbox']
+box('blue', (0, 0.72, 0), (0.52, 0.86, 0.5), 0.02)
+o = turned('blue', [(-0.26, 0), (-0.26, 0.25), (0.26, 0.25), (0.26, 0)], (0, 1.1, 0), 'x', 24)
+box('blue', (0, 1.19, -0.2), (0.44, 0.2, 0.14), 0.02)
+box('steel', (0, 1.25, -0.275), (0.2, 0.025, 0.03), 0.008)
+box('white', (0, 0.86, -0.252), (0.34, 0.2, 0.006))
+box('blue', (0, 0.86, -0.256), (0.26, 0.03, 0.004))
+for sx in (-1, 1):
+    for sz in (-1, 1):
+        box('blue', (sx * 0.22, 0.15, sz * 0.21), (0.05, 0.3, 0.05), 0.008)
+        box('dark', (sx * 0.22, 0.01, sz * 0.21), (0.08, 0.02, 0.08), 0.004)
+
+# Newspaper box: a painted cabinet on a post base, a window with the paper behind it, a coin head.
+at = SPOT['News']
+box('yellow', (0, 0.78, 0), (0.44, 0.74, 0.4), 0.025)
+box('dark', (0, 0.9, -0.201), (0.36, 0.4, 0.008))
+box('glass', (0, 0.9, -0.206), (0.33, 0.37, 0.004))
+box('paper', (0, 0.87, -0.2035), (0.26, 0.28, 0.003))
+box('dark', (0, 0.93, -0.2045), (0.22, 0.03, 0.002))
+box('steel', (0, 1.02, -0.225), (0.16, 0.02, 0.03), 0.006)
+box('yellow', (0, 1.21, 0.04), (0.3, 0.14, 0.2), 0.02)
+box('steel', (0.08, 1.21, -0.065), (0.07, 0.08, 0.012), 0.004)
+box('dark', (0, 0.3, 0), (0.1, 0.24, 0.1), 0.01)
+box('dark', (0, 0.1, 0), (0.42, 0.04, 0.38), 0.012)
+box('dark', (0, 0.4, 0), (0.3, 0.04, 0.28), 0.01)
+
+# Parking meter: a steel post with a domed head and a small window.
+at = SPOT['Meter']
+turned('steel', [(0, 0), (0, 0.06), (0.02, 0.06), (0.025, 0.03), (1.08, 0.03), (1.09, 0.045), (1.12, 0.045)], sides=12)
+box('dark', (0, 1.2, 0), (0.15, 0.2, 0.1), 0.02)
+turned('dark', [(-0.05, 0), (-0.05, 0.075), (0.05, 0.075), (0.05, 0)], (0, 1.3, 0), 'z', 20)
+turned('glass', [(-0.053, 0), (-0.053, 0.055), (0.053, 0.055), (0.053, 0)], (0, 1.31, 0), 'z', 16)
+box('steel', (0.03, 1.17, -0.052), (0.035, 0.05, 0.008), 0.003)
+
+# ------------------------------------------------------------------ one mesh, the bake, then one object each
+bpy.context.view_layer.update()
+bpy.ops.object.select_all(action='DESELECT')
+for o in made: o.select_set(True)
+bpy.context.view_layer.objects.active = made[0]
+bpy.ops.object.join()
+kit = made[0]
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=3.0 / SIZE, area_weight=0.0, correct_aspect=True)
+bpy.ops.object.mode_set(mode='OBJECT')
+g = bpy.data.meshes.new('g'); gb = bmesh.new()
+gb.faces.new([gb.verts.new(p) for p in ((-40, -40, 0), (40, -40, 0), (40, 40, 0), (-40, 40, 0))]); gb.to_mesh(g); gb.free()
+g.materials.append(mat('walk', (0.3, 0.3, 0.3), 0.9))
+ground = bpy.data.objects.new('g', g); sc.collection.objects.link(ground)
+w = bpy.data.worlds.new('sky'); sc.world = w; w.use_nodes = True
+w.node_tree.nodes['Background'].inputs[0].default_value = (0.9, 0.95, 1.0, 1)
+sc.render.engine = 'CYCLES'; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 4
+bpy.ops.object.select_all(action='DESELECT'); kit.select_set(True); bpy.context.view_layer.objects.active = kit
+nodes = [m.node_tree.nodes.new('ShaderNodeTexImage') for m in kit.data.materials]
+
+
+def bake(size, samples, what):
+    im = bpy.data.images.new('bake', size, size, float_buffer=True)
+    for m, n in zip(kit.data.materials, nodes): n.image = im; m.node_tree.nodes.active = n
+    sc.cycles.samples = samples; sc.render.bake.margin = 0
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter=what)
+    a = np.empty(size * size * 4, np.float32); im.pixels.foreach_get(a)
+    return a.reshape(size, size, 4)[::-1].copy()
+
+
+def spread(a, on, times):
+    a = a * on[..., None]; on = on.astype(np.float32)
+    for _ in range(times):
+        A, O = np.zeros_like(a), np.zeros_like(on)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                A += np.roll(a * on[..., None], (dy, dx), (0, 1)); O += np.roll(on, (dy, dx), (0, 1))
+        a = np.where((on > 0)[..., None], a, A / np.maximum(O, 1e-6)[..., None]); on = ((on > 0) | (O > 0)).astype(np.float32)
+    return a
+
+
+lum = bake(SIZE, SAMPLES, {'DIRECT', 'INDIRECT'})
+on = lum[..., 3] > 0.5
+light = spread(lum[..., :3], on, 6).mean(-1)
+light = np.clip(light / max(np.percentile(light[on], 85), 1e-6), 0, 1.1)
+col = bake(SIZE, 4, {'COLOR'})
+a = spread(col[..., :3], col[..., 3] > 0.5, 6) * (0.42 + 0.58 * light)[..., None]
+a = np.where(a < 0.0031308, a * 12.92, 1.055 * np.clip(a, 1e-6, None) ** (1 / 2.4) - 0.055)
+Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).save(OUT + '/Street_Props_col.jpg', quality=92, subsampling=0)
+
+one = bpy.data.materials.new('Street_Props')
+objs = []
+for name, x in SPOT.items():
+    bm = bmesh.new(); bm.from_mesh(kit.data)
+    mid = U(x, 0, 0)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.calc_center_median().x - mid.x) > 1.4], context='FACES')
+    bmesh.ops.translate(bm, vec=-mid, verts=bm.verts)
+    me = bpy.data.meshes.new('Prop_' + name); bm.to_mesh(me); bm.free(); me.materials.append(one)
+    for p in me.polygons: p.material_index = 0; p.use_smooth = True
+    me.set_sharp_from_angle(angle=math.radians(40))
+    o = bpy.data.objects.new('Prop_' + name, me); sc.collection.objects.link(o); objs.append(o)
+    print('RESULT', o.name, len(me.polygons), 'faces', [round(v, 2) for v in o.dimensions])
+bpy.data.objects.remove(kit); bpy.data.objects.remove(ground)
+bpy.ops.object.select_all(action='DESELECT')
+for o in objs: o.select_set(True)
+os.makedirs('/tmp/sp', exist_ok=True)
+bpy.ops.wm.save_as_mainfile(filepath='/tmp/sp/props.blend')
+bpy.ops.export_scene.fbx(filepath=OUT + '/Street_Props.fbx', use_selection=True, axis_forward='-Z', axis_up='Y', bake_space_transform=True,
+                         object_types={'MESH'}, mesh_smooth_type='FACE', add_leaf_bones=False, bake_anim=False)

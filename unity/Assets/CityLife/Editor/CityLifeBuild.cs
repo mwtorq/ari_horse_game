@@ -191,6 +191,8 @@ namespace CityLife.EditorTools
 
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
+            int props = StreetProps(cl, life.transform);
+            Debug.Log($"[CityLife] street furniture: {props} hydrants, litter bins, mailboxes and newspaper boxes");
 
             // ---------------------------------------------------------------- pools
             // Buses go in among the cars (at 3rd, 8th and 13th), since the game uses the pool from the front: two of
@@ -748,6 +750,59 @@ namespace CityLife.EditorTools
             cl.busStops = stops.ToArray();
             cl.busStopDir = dirs.ToArray();
             return stops.Count;
+        }
+
+        /// <summary>Sidewalk furniture (B1986, Tools/city/build_street_props.py): a fire hydrant, a litter bin, a mailbox or
+        /// a newspaper box here and there on both sidewalks of every street, behind the walkers' line, away from the
+        /// crossings and the bus shelters, and only where the paving is clear of doors, steps, rails and people. Each is
+        /// solid, so nobody walks through one.</summary>
+        static int StreetProps(CityLife cl, Transform root)
+        {
+            const string art = "Assets/CityLife/Art/";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + "Street_Props.fbx");
+            var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "Street_Props_col.jpg");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (model == null || col == null || lit == null) { Debug.LogWarning("[CityLife] street furniture FAIL: Street_Props files missing"); return 0; }
+            var mat = new Material(lit) { name = "Street_Props" };
+            mat.SetTexture("_BaseMap", col);
+            mat.SetFloat("_Smoothness", 0.3f);
+            // name, collider radius, height, turned to face the street
+            var kinds = new (string name, float r, float h, bool turn)[] { ("Prop_Hydrant", 0.17f, 0.7f, true), ("Prop_Bin", 0.32f, 0.94f, false), ("Prop_Mailbox", 0.3f, 1.35f, false), ("Prop_News", 0.26f, 1.28f, false) };
+            var parts = model.GetComponentsInChildren<MeshFilter>(true);
+            var holder = new GameObject("Street furniture").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var people = UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(a => a.transform.position).ToArray();
+            var rnd = new System.Random(1986);
+            int made = 0;
+            for (int s = 0; s < cl.segA.Length; s++)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    int kind = rnd.Next(kinds.Length); double along = rnd.NextDouble(), skip = rnd.NextDouble();
+                    if (skip > 0.7) continue;
+                    Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                    Vector3 c = Vector3.Lerp(pa, pb, 0.5f) + d * (float)(along * 36.0 - 18.0) + r * 9.4f;
+                    c.y = cl.walkY;
+                    var k = kinds[kind];
+                    var rot = Quaternion.LookRotation(k.turn ? -r : r, Vector3.up);
+                    if (!Clear(c + Vector3.up * 1.1f, new Vector3(0.9f, 1.0f, 0.9f), rot)) continue;
+                    if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 64f)) continue;
+                    if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f)) continue;
+                    var part = parts.FirstOrDefault(f => f.name == k.name);
+                    if (part == null) continue;
+                    var at = new GameObject(k.name.Replace("Prop_", "Street") + "_" + made).transform;
+                    at.SetParent(holder, false);
+                    at.SetPositionAndRotation(c, rot);
+                    var go = UnityEngine.Object.Instantiate(part.gameObject, at);
+                    go.name = "Model";
+                    go.transform.localPosition = Vector3.zero;
+                    go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+                    var body = at.gameObject.AddComponent<CapsuleCollider>();
+                    body.radius = k.r; body.height = Mathf.Max(k.h, 2f * k.r); body.center = new Vector3(0f, body.height * 0.5f, 0f);
+                    made++;
+                }
+            return made;
         }
 
         static GameObject ShelterModel(Transform parent)
