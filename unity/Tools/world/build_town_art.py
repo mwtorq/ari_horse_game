@@ -5741,12 +5741,14 @@ def c_sunflower():
         rot = Matrix.Translation(top) @ Matrix.Rotation(nod, 4, 'X')                            # the head faces -y and a little up
         r = rnd.uniform(0.15, 0.2)
         m.cyl("t_seedhead", (0, 0, 0), r, 0.035, sides=10, rot=rot @ Matrix.Translation((0, 0, 0.012)))
+        # B1984, second pass: the disc is not a flat black coin. Its middle is a low paler dome of unripe florets.
+        m.cyl("t_seedcenter", (0, 0, 0), r * 0.58, 0.024, sides=10, r1=r * 0.3, rot=rot @ Matrix.Translation((0, 0, 0.047)))
         m.cyl("g_leaf", (0, 0, 0), r * 1.02, 0.05, sides=8, r1=r * 0.25, rot=rot @ Matrix.Rotation(math.pi, 4, 'X') @ Matrix.Translation((0, 0, 0.0)))   # the green cup behind
-        for ring_, (count, length, lift, off) in enumerate(((9, 1.05, 0.02, 0.0), (9, 0.8, 0.035, 0.5))):
+        for ring_, (count, length, lift, off) in enumerate(((11, 1.28, 0.02, 0.0), (11, 1.0, 0.035, 0.5))):
             for q in range(count):
                 a = 2 * math.pi * (q + off) / count + rnd.uniform(-0.06, 0.06)
                 L = r * length * rnd.uniform(0.85, 1.1)
-                w = r * 0.27
+                w = r * 0.24
                 curl = rnd.uniform(-0.25, 0.35) * L
                 M = rot @ Matrix.Rotation(a, 4, 'Z')
                 pts = [M @ Vector(v) for v in ((r * 0.86, 0, lift), (r + L * 0.4, w, lift + 0.012 + curl * 0.3), (r + L, 0, lift + curl), (r + L * 0.4, -w, lift + 0.012 + curl * 0.3))]
