@@ -4853,6 +4853,11 @@ def c_missionfacade():
     for x in (-3.6, 3.6):                                                         # wooden rain spouts (canales)
         m.box("t_timber", (x, -T / 2 - 0.45, H - 0.15), (0.26, 0.9, 0.2), rot=(math.radians(-8), 0, 0))
     m.box("t_timber", (0, -0.65, 6.2), (1.2, 0.2, 0.16))                          # a lintel over the niche
+    for k in range(9):                                                            # roof beam ends (vigas) in a row across the
+        x = -4.4 + 1.1 * k                                                        # front
+        if abs(x) < 0.8:
+            continue
+        m.cyl("t_timber", (x, -T / 2 - 0.42, 5.35), 0.11, 0.5, sides=8, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
     for k in range(8):                                                            # fallen chunks at its foot
         m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
@@ -5085,6 +5090,34 @@ def c_cattails():
     return m.finish()
 
 
+def c_yucca():
+    """A yucca of the dry range: a rosette of stiff sword leaves, dead straw leaves hanging under it and a tall
+    dry flower stalk."""
+    import random as _r
+    rng = _r.Random(8516)
+    m = Mesh("Yucca")
+    m.cyl("t_wood_old", (0, 0, 0), 0.09, 0.35, sides=7)                           # the short woody trunk
+    for k in range(34):                                                           # live leaves, upright in the middle
+        a_ = rng.uniform(0, 6.283)
+        t_ = 0.12 + 1.15 * (k / 34.0) + rng.uniform(-0.08, 0.08)                  # lean from upright
+        l_ = rng.uniform(0.6, 0.95)
+        r_ = 0.05 + math.sin(t_) * l_ / 2
+        m.box("t_dunegrass", (r_ * math.cos(a_), r_ * math.sin(a_), 0.32 + math.cos(t_) * l_ / 2), (0.05, 0.012, l_),
+              rot=(0, t_, a_))
+    for k in range(10):                                                           # dead leaves hanging down
+        a_ = rng.uniform(0, 6.283)
+        t_ = rng.uniform(1.9, 2.5)
+        l_ = rng.uniform(0.35, 0.55)
+        r_ = 0.07 + math.sin(t_) * l_ / 2
+        m.box("t_canvas", (r_ * math.cos(a_), r_ * math.sin(a_), 0.3 + math.cos(t_) * l_ / 2), (0.045, 0.012, l_),
+              rot=(0, t_, a_))
+    m.cyl("t_wood_old", (0.02, 0.0, 0.3), 0.018, 1.75, sides=5)                   # last year's dry flower stalk
+    for k in range(9):
+        a_ = rng.uniform(0, 6.283)
+        m.cyl("t_canvas", (0.02 + 0.07 * math.cos(a_), 0.07 * math.sin(a_), 1.45 + 0.065 * k), 0.035, 0.08, sides=5)
+    return m.finish()
+
+
 def c_campkit():
     """A cow camp's gear round the fire (the fire itself is its own prop, at the middle): three bedrolls, a saddle
     for a pillow, a log to sit on, an iron tripod with a coffee pot over the fire, a dutch oven and tin plates."""
@@ -5225,7 +5258,7 @@ def c_adobewall():
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
                    ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge), ("WindPump", c_windpump),
                    ("ChuckWagon", c_chuckwagon), ("SaddleShed", c_saddleshed),
-                   ("Cattails", c_cattails), ("CampKit", c_campkit), ("SaltLick", c_saltlick), ("WoodCross", c_gravecross)]   # the west (B1010-B1019)
+                   ("Cattails", c_cattails), ("CampKit", c_campkit), ("SaltLick", c_saltlick), ("WoodCross", c_gravecross), ("Yucca", c_yucca)]   # the west (B1010-B1019)
 
 
 
