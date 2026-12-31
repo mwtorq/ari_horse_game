@@ -194,7 +194,7 @@ def chapel(G):
     _window(m, 0, ty0 + T / 2, 5.4, 0.7, 1.5, "x", T)
     for sx in (-1, 1):                                                                    # door frame and open doors
         m.box("t_trim", (sx * (DW / 2 + 0.06), ty0 - 0.03, F + DH / 2), (0.12, 0.1, DH))
-        m.box("t_red", (sx * (DW / 2 + 0.05), ty0 - 0.45, F + DH / 2 - 0.05), (0.06, 0.85, DH - 0.1))
+        m.box("t_paint_oldred", (sx * (DW / 2 + 0.05), ty0 - 0.45, F + DH / 2 - 0.05), (0.06, 0.85, DH - 0.1))
         m.box("t_trim", (sx * (DW / 2 + 0.06), y0 - 0.03, F + DH / 2), (0.12, 0.1, DH))
     m.box("t_trim", (0, ty0 - 0.05, F + DH + 0.12), (DW + 0.4, 0.14, 0.24))
     _prism(m, "t_trim", (0, ty0 - 0.08, F + DH + 0.24), DW + 0.6, 0.1, 0.45, along="y")                  # a little pediment
