@@ -2527,9 +2527,12 @@ def mine_works(t, L, st, rnd):
         t.box("t_wood_old", (-2.4 + q * 0.6, py + 0.3, 5.75), (0.56, 1.2, 0.06))
     # Tailings: heaps of broken waste rock tipped beside the yard, with a few big blocks round their feet
     for (hx, hy, hr, hh) in ((-8.5, -9.0, 3.6, 1.7), (-12.0, -15.5, 4.4, 2.1), (8.8, -11.5, 3.2, 1.4)):
-        rings = [(Vector((hx, hy, -1.2)), hr * 1.12), (Vector((hx, hy, -0.2)), hr), (Vector((hx, hy, hh * 0.45)), hr * 0.62),
-                 (Vector((hx, hy, hh)), hr * 0.18)]
-        t.lathe("cave_wall", rings, sides=14, jitter=0.18, tip=True)
+        # a rough mound with lobes where loads were tipped, its surface broken by noise (B1984; it was a smooth cone)
+        _blob(t, "cave_wall", (hx, hy, -0.25), (hr, hr * 0.92, hh + 0.25), int(hx * 13 + 500), sub=4, rough=0.28, freq=2.6)
+        for q in range(5):
+            a = 1.1 + 1.26 * q
+            _blob(t, "cave_wall", (hx + hr * 0.55 * math.cos(a), hy + hr * 0.55 * math.sin(a), -0.2),
+                  (hr * 0.5, hr * 0.42, hh * (0.45 + 0.1 * (q % 3)) + 0.2), int(hx * 13 + 510 + q), sub=3, rough=0.34, freq=3.2)
         for _ in range(9):
             a = rnd.uniform(0, 6.283)
             d = hr * rnd.uniform(0.85, 1.15)
@@ -3778,6 +3781,13 @@ def c_lighthouse():
     for k in range(9):                                                            # iron treads winding round it, from the back
         a = math.radians(20 + 34 * k)
         m.box("t_iron", (0.95 * math.cos(a), 0.4 + 0.95 * math.sin(a), F + 0.25 + 0.32 * k), (1.7, 0.42, 0.05), rot=(0, 0, a))
+        ca, sa = math.cos(a), math.sin(a)                                         # each tread: a nosing bar along its front edge and a bracket up from the post
+        z_ = F + 0.25 + 0.32 * k
+        m.beam("t_iron", (0.12 * ca + 0.2 * sa, 0.4 + 0.12 * sa - 0.2 * ca, z_ + 0.02), (1.78 * ca + 0.2 * sa, 0.4 + 1.78 * sa - 0.2 * ca, z_ + 0.02), 0.035, 0.07)
+        m.beam("t_iron", (0.1 * ca, 0.4 + 0.1 * sa, z_ - 0.32), (0.9 * ca, 0.4 + 0.9 * sa, z_ - 0.03), 0.03, 0.05)
+        for j in range(5):                                                        # raised ribs across the plate, so it reads as cast iron
+            r_ = 0.35 + 0.3 * j
+            m.box("t_iron", (r_ * ca, 0.4 + r_ * sa, z_ + 0.028), (0.02, 0.4, 0.008), rot=(0, 0, a))
     m.box("c_dark", (0, 0.4, 4.53), (1.2, 1.2, 0.06))                             # the hatch up into the tower
     tread = [(math.radians(20 + 34 * k), F + 0.25 + 0.32 * k) for k in range(9)]
     for (a0_, z0_), (a1_, z1_) in zip(tread, tread[1:]):                         # outer stringer and hand rail joining the treads
@@ -3787,7 +3797,15 @@ def c_lighthouse():
         m.beam("t_iron", (p0[0], p0[1], z0_ + 0.9), (p1[0], p1[1], z1_ + 0.9), 0.04)
     for a_, z_ in tread:
         m.cyl("t_iron", (1.78 * math.cos(a_), 0.4 + 1.78 * math.sin(a_), z_), 0.02, 0.9, sides=6)
-    _ring_wall(m, "t_stone", (0, 0), 3.06, 0.08, F, F + 0.95, gap=(DOOR, 1.5))     # a stone dado round the room
+    for course in range(3):                                                       # a stone dado round the room, laid in three courses of blocks (B1984)
+        nb = 40
+        for k in range(nb):
+            a = math.tau * (k + 0.5 * (course % 2)) / nb
+            dd = math.atan2(math.sin(a - DOOR), math.cos(a - DOOR))
+            if abs(dd) * 3.06 < 0.75 + 0.3:
+                continue
+            m.box("t_stone", (3.06 * math.cos(a), 3.06 * math.sin(a), F + 0.16 + 0.317 * course),
+                  (0.08 + 0.02 * ((k * 7 + course * 3) % 3), math.tau * 3.1 / nb - 0.012, 0.305), rot=(0, 0, a))
     _ring_wall(m, "t_wood", (0, 0), 3.03, 0.05, F + 0.95, F + 1.03, gap=(DOOR, 1.5))
     m.box("t_wood", (-3.04, -0.4, F + 1.75), (0.04, 1.1, 0.8))                    # a sea chart in a frame
     m.box("g_cream", (-3.01, -0.4, F + 1.75), (0.02, 0.96, 0.66))
@@ -5668,36 +5686,76 @@ COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPo
 # User, Dec 24: the sea shrank to about 2 sq mi and its old bed holds new places ("new landmarks are good").
 def c_sunflower():
     """A clump of six sunflowers, 1.7-2.4 m tall over about 2 m of ground, their big heads turned toward -y
-    (place them facing the sun). Six plants, not four, so a field of clumps reads as a full stand (B1115)."""
+    (place them facing the sun). Six plants, not four, so a field of clumps reads as a full stand (B1115).
+    B1984: drawn as the plant grows, not from boxes: a round stem that bends over into the neck, heart-shaped leaves
+    folded along the midrib on short stalks, a seed disc with a ring of green bracts behind it, and two rings of
+    pointed ray petals, every other one longer, each a little curled."""
     import random
     rnd = random.Random(1113)
     m = Mesh("Sunflower")
+
+    def both(mat, pts):
+        m.poly(mat, pts)
+        m.poly(mat, pts[::-1])
+
     for k in range(6):
         a0 = 2 * math.pi * k / 6 + rnd.uniform(-0.4, 0.4)
         rr = 0.0 if k == 0 else rnd.uniform(0.45, 0.95)
         x0, y0 = rr * math.cos(a0), rr * math.sin(a0)
         hh = rnd.uniform(1.7, 2.4)
         lean = rnd.uniform(-0.12, 0.12)
-        top = (x0 + lean, y0 - 0.1, hh)
-        m.beam("g_leaf", (x0, y0, 0.0), top, 0.04)                                            # stem
-        for t, side in ((0.3, 1), (0.52, -1), (0.74, 1)):                                     # leaves, broad and drooping
-            cx, cy, cz = x0 + lean * t, y0 - 0.1 * t, hh * t
-            a = rnd.uniform(0, 6.283)
-            m.box("g_leaf", (cx + 0.2 * side * math.cos(a), cy + 0.2 * side * math.sin(a), cz - 0.05),
-                  (0.40, 0.24, 0.015), rot=(0.4 * side, 0.0, a))
-        hx, hy, hz = top
-        rx = Matrix.Rotation(math.radians(72 + rnd.uniform(-10, 10)), 4, 'X')                 # the head nods toward -y
-        rot = Matrix.Translation((hx, hy, hz)) @ rx
-        r = rnd.uniform(0.17, 0.24)
-        m.cyl("t_seedhead", (0, 0, 0), r, 0.07, sides=8, rot=rot)
-        m.cyl("g_leaf", (0, 0, 0), r * 1.03, 0.03, sides=8, rot=rot @ Matrix.Translation((0, 0, -0.04)))    # green back
-        for q in range(10):                                                                    # petals
-            a = 2 * math.pi * q / 10
-            pr = Matrix.Rotation(a, 4, 'Z')
-            M = rot @ pr @ Matrix.Translation((r + 0.09, 0, 0.03)) @ Matrix.Diagonal((0.2, 0.1, 0.012, 1))
-            res = bmesh.ops.create_cube(m.bm, size=1.0)
-            bmesh.ops.transform(m.bm, matrix=M, verts=res["verts"])
-            m._tag({f for v in res["verts"] for f in v.link_faces}, "t_petal")
+        nod = math.radians(rnd.uniform(58, 80))                                              # how far the head tips forward
+        # the stem's middle line: up, leaning a little, then curving over toward -y at the neck
+        line = [Vector((x0 + lean * t, y0 - 0.04 * t, hh * t)) for t in (0.0, 0.3, 0.6, 0.86)]
+        neck = line[-1]
+        line += [neck + Vector((lean * 0.07, -0.05, hh * 0.085)), neck + Vector((lean * 0.1, -0.13, hh * 0.125))]
+        rads = [0.034, 0.03, 0.026, 0.022, 0.02, 0.019]
+        rings = []
+        for i, (c, r) in enumerate(zip(line, rads)):
+            t = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+            sx = t.cross(Vector((0, 1, 0))).normalized()
+            sy = sx.cross(t).normalized()
+            rings.append([c + sx * (r * math.cos(2 * math.pi * j / 5)) + sy * (r * math.sin(2 * math.pi * j / 5)) for j in range(5)])
+        for r0, r1 in zip(rings, rings[1:]):
+            for j in range(5):
+                m.poly("g_leaf", [r0[j], r0[(j + 1) % 5], r1[(j + 1) % 5], r1[j]])
+        for t, turn in ((0.22, 0.0), (0.42, 2.4), (0.62, 4.8), (0.8, 7.2)):         # leaves, one at each joint, spiraling up
+            c = Vector((x0 + lean * t, y0 - 0.04 * t, hh * t))
+            a = a0 + turn + rnd.uniform(-0.3, 0.3)
+            out = Vector((math.cos(a), math.sin(a), 0))
+            side = Vector((-math.sin(a), math.cos(a), 0))
+            ln = rnd.uniform(0.3, 0.4) * (1.15 - 0.5 * t)                                        # big low leaves, smaller near the head
+            wd = ln * 0.42
+            st = c + out * 0.09 + Vector((0, 0, 0.03))                                           # the leaf stalk
+            m.beam("g_leaf", c, st, 0.012)
+            droop = rnd.uniform(0.25, 0.5)
+            mid = [st, st + out * (ln * 0.45) + Vector((0, 0, 0.02 - ln * 0.1 * droop)), st + out * (ln * 0.8) + Vector((0, 0, -ln * 0.35 * droop)),
+                   st + out * ln + Vector((0, 0, -ln * 0.75 * droop))]
+            for sg in (-1, 1):                                                                 # two halves, lifted at the edges: a fold along the midrib
+                edge = [st - out * (ln * 0.07) + side * (sg * wd * 0.55) + Vector((0, 0, 0.035)),
+                        mid[1] + side * (sg * wd) + Vector((0, 0, 0.04)), mid[2] + side * (sg * wd * 0.62) + Vector((0, 0, 0.025))]
+                quads = ([mid[0], edge[0], edge[1], mid[1]], [mid[1], edge[1], edge[2], mid[2]], [mid[2], edge[2], mid[3]])
+                for q in quads:
+                    both("g_leaf", q if sg > 0 else q[::-1])
+        top = line[-1]
+        rot = Matrix.Translation(top) @ Matrix.Rotation(nod, 4, 'X')                            # the head faces -y and a little up
+        r = rnd.uniform(0.15, 0.2)
+        m.cyl("t_seedhead", (0, 0, 0), r, 0.035, sides=10, rot=rot @ Matrix.Translation((0, 0, 0.012)))
+        m.cyl("g_leaf", (0, 0, 0), r * 1.02, 0.05, sides=8, r1=r * 0.25, rot=rot @ Matrix.Rotation(math.pi, 4, 'X') @ Matrix.Translation((0, 0, 0.0)))   # the green cup behind
+        for ring_, (count, length, lift, off) in enumerate(((9, 1.05, 0.02, 0.0), (9, 0.8, 0.035, 0.5))):
+            for q in range(count):
+                a = 2 * math.pi * (q + off) / count + rnd.uniform(-0.06, 0.06)
+                L = r * length * rnd.uniform(0.85, 1.1)
+                w = r * 0.27
+                curl = rnd.uniform(-0.25, 0.35) * L
+                M = rot @ Matrix.Rotation(a, 4, 'Z')
+                pts = [M @ Vector(v) for v in ((r * 0.86, 0, lift), (r + L * 0.4, w, lift + 0.012 + curl * 0.3), (r + L, 0, lift + curl), (r + L * 0.4, -w, lift + 0.012 + curl * 0.3))]
+                both("t_petal", pts)
+        for q in range(8):                                                                     # pointed green bracts showing behind the petals
+            a = 2 * math.pi * (q + 0.25) / 8
+            M = rot @ Matrix.Rotation(a, 4, 'Z')
+            pts = [M @ Vector(v) for v in ((r * 0.8, 0.045, -0.012), (r * 1.32, 0, -0.03), (r * 0.8, -0.045, -0.012))]
+            both("g_leaf", pts)
     return m.finish()
 
 
@@ -7536,6 +7594,10 @@ def desert_street(name, edged=True):
             y0 = sgn * (core + reach / 2 - 0.05)
             m.box("t_street_dirt", (x + w / 2, y0, -0.071), (w + 0.1, reach + 0.1, 0.2), rot=(0, 0, rng.uniform(-0.06, 0.06)))
             x += w
+    for k, x in enumerate((-3.2, -1.6, 0.0, 1.6, 3.2)):                # turned patches of the same earth, so its grain never runs in rows (B1984)
+        top = 0.0306 if k % 2 == 0 else 0.0312
+        m.box("t_street_dirt", (x + rng.uniform(-0.15, 0.15), rng.uniform(-1.3, 1.3), top - 0.001), (rng.uniform(1.6, 2.0), rng.uniform(1.4, 1.8), 0.002),
+              rot=(0, 0, rng.uniform(0.35, 1.2) * (1 if k % 2 else -1)))
     for y in (-0.85, 0.85):                                            # wheel ruts: broken, narrow, wandering a little
         x = -L / 2
         while x < L / 2 - 0.1:

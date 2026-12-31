@@ -128,11 +128,35 @@ namespace Style
             // People and horses on a PC (B1757): real falloff from light to shade, full surface relief, matte highlights, and
             // soft edges on manes and lashes.
             bool pc = body && PcPlay.PcInput.On;
-            m.SetFloat(ToonNatural, pc ? 1f : 0f);
+            // People on every device (realism pass, Dec 30, 2026: "Bring it all up to at least 85%"): on a phone the drawn
+            // light band flattened a face to one pale tone with a bright drawn highlight, so skin read as wax. They take
+            // the real falloff, relief and matte highlight that a PC already had.
+            m.SetFloat(ToonNatural, pc || (body && IsPerson(m.name)) ? 1f : 0f);
+            // Skin in shade is warm, from the light that passes through it; the cool shade tint of walls and cloth made
+            // a face's shaded side gray, like wax or plaster.
+            if (body && IsSkin(m.name)) m.SetColor(ToonShadeTint, SkinShade);
             m.SetFloat(ToonEdgeToMask, pc && m.IsKeywordEnabled("_ALPHATEST_ON") ? 1f : 0f);
             return true;
         }
         static bool leafLooked;
+
+        static readonly int ToonShadeTint = Shader.PropertyToID("_ShadeTint");
+        static readonly Color SkinShade = new Color(1.10f, 0.95f, 0.90f, 1f);
+
+        /// <summary>A person's skin: the townsfolk's, the rider's and the merfolk's skin materials and the city people's heads.</summary>
+        static bool IsSkin(string n)
+        {
+            if (!IsPerson(n)) return false;
+            n = n.ToLowerInvariant();
+            return n.Contains("skin") || (n.StartsWith("rb_") && n.Contains("_head"));
+        }
+
+        /// <summary>A material of a person: the named townsfolk, the city and background people, the rider or the merfolk.</summary>
+        static bool IsPerson(string n)
+        {
+            n = n.ToLowerInvariant();
+            return n.StartsWith("rb_") || n.StartsWith("townsfolk_") || n.StartsWith("rider_") || n.StartsWith("mer_");
+        }
 
         /// <summary>A horse's mane and tail are many thin strand cards, every one of them an edge: the rim of light
         /// and the drawn highlight lit each card's edge, so the mane read as a spiky black mass with pale tips (B1471,
@@ -650,7 +674,7 @@ namespace Style
                         continue;
                     }
                     var body = new MatKeep { hasBump = m.HasProperty(BumpScale), hasSmooth = m.HasProperty(Smoothness) };
-                    if (body.hasBump) { body.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, body.bump * (PcPlay.PcInput.On ? 1f : BodyBumpGain)); }
+                    if (body.hasBump) { body.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, body.bump * (PcPlay.PcInput.On || IsPerson(m.name) ? 1f : BodyBumpGain)); }
                     if (body.hasSmooth) { body.smooth = m.GetFloat(Smoothness); m.SetFloat(Smoothness, body.smooth * BodySmoothGain); }
                     if (Toon(m, body, true)) HorseHairAndCoat(m);
                     mats[m] = body;

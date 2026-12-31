@@ -8002,6 +8002,12 @@ def ice_rink(m):
         m.box(("t_red", "t_blue", "g_gold", "t_green")[q % 4], (-7.2 + q * 0.8, hy0 + 0.6, 2.78), (0.14, 0.03, 0.2))
     for k in range(3):
         painting(m, hx0 + 0.13, -17.6 + k * 1.2, 2.2, 0.8, 0.6, axis='y', sgn=1, seed=630 + k * 3, frame="t_wood")
+    # B1984 (build 3708 still: the cocoa end was bare cream wall): winter fair posters either side of the cocoa menu,
+    # a landscape past the rink door, and a doormat inside the street door
+    for y in (-18.75, -14.25):
+        poster(m, hx1 - 0.055, y, 2.35, "fair", 0 if y < -16.5 else 1, h=1.2, axis='y', sgn=-1)
+    painting(m, 6.7, hy1 - 0.055, 2.3, 1.1, 0.8, axis='x', sgn=-1, seed=642, frame="t_wood")
+    m.box("g_leather", (0.0, hy0 + 0.9, 0.212), (1.6, 0.9, 0.014))
     for x in (-4.0, 4.0):
         pendant(m, x, -16.5, 0.2 + 3.8, drop=0.6, shade="t_red")
     return w, d, 13.0, skate_boot
@@ -14258,7 +14264,7 @@ def rail_fence(m, x0, y0, x1, y1, z, h=1.7):
         m.box("t_iron", (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z + h / 2 + 0.04), (0.02, 0.02, h - 0.1))
 
 
-def marble_bust(m, x, y, z, k=0, mat="t_white"):
+def marble_bust(m, x, y, z, k=0, mat="t_marble_cream"):
     """A carved portrait on a turned foot, facing -y (B1707): shoulders, a neck, a face with brow, nose, lips and
     chin, ears, and waved hair with a knot (it was a ball on a bell)."""
     m.cyl(mat, (x, y, z), 0.17, 0.05, sides=24)
@@ -14310,7 +14316,7 @@ def gallery_piece(m, x, y, z, k):
                 e = (1 - math.cos(math.pi * t)) / 2
                 fine.append((h0 + (h1 - h0) * t, r0 + (r1 - r0) * e))
         fine.append(prof[-1])
-        smooth_lathe(m, "t_white", [(V((x + 0.06 * math.sin(h * 2.2), y, z + h)), r) for h, r in fine], sides=30)
+        smooth_lathe(m, "t_marble_cream", [(V((x + 0.06 * math.sin(h * 2.2), y, z + h)), r) for h, r in fine], sides=30)
     elif kind == 3:                                                # a bronze horse's head on a stem
         m.cyl("statue", (x, y, z), 0.05, 0.4, sides=8)
         rod(m, "statue", (x, y + 0.05, z + 0.4), (x, y - 0.05, z + 0.95), 0.17, 0.13, sides=12)          # neck

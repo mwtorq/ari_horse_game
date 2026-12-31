@@ -98,7 +98,9 @@ Shader "World/Water"
                 half flat = saturate(dist / 2500.0);
                 // Ponds and rivers are sheltered: keep their ripples soft, and softer
                 // still with distance, so the surface reads calm instead of busy.
-                half calm = step(0.5, _Fresh) * (0.6h + 0.3h * saturate(dist / 150.0));
+                // (B1984: 0.86 up close, was 0.6; at 0.6 every ripple facet mirrored its own bit of sky or bank, and a pond
+                // read as wet gravel with white flecks)
+                half calm = step(0.5, _Fresh) * (0.86h + 0.1h * saturate(dist / 150.0));
                 float3 N = normalize(lerp(float3(nt.x, nt.z, nt.y), float3(0, 1, 0), max(flat * 0.8, calm)));
 
                 Light sun = GetMainLight();
@@ -113,7 +115,8 @@ Shader "World/Water"
                 half3 body = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / lerp(16.0, 2.0, fresh))) * lightIn;
                 // Ponds and rivers lie in land: a low reflected ray meets the banks, grass and trees rather than
                 // the sky, so it mirrors a dark green band instead of a pale sky.
-                half bank = fresh * saturate(1.0h - R.y * 8.0h);
+                // The band is placed by the flat surface's own reflected ray, so it is one soft band and not speckled by the ripples.
+                half bank = fresh * saturate(1.0h - reflect(-V, float3(0, 1, 0)).y * 8.0h);
                 refl = lerp(refl, half3(0.09h, 0.14h, 0.07h) * lightIn, bank * 0.55h);
                 half3 H = normalize(sun.direction + V);
                 half3 glint = sun.color * pow(saturate(dot(N, H)), 350.0h) * _Glint;
@@ -130,9 +133,9 @@ Shader "World/Water"
                 half runs = step(0.5, i.flow.x) * step(0.5, _Fresh) * saturate(1.0h - dist / 90.0h);
                 float2 fl = float2(i.flow.y * 0.55, i.flow.x * 0.11);
                 half s1 = Ripple(fl - float2(0.0, _Time.y * 0.12)).x, s2 = Ripple(fl * float2(1.7, 1.9) + float2(0.37, -_Time.y * 0.29)).y;
-                half streak = smoothstep(0.35h, 0.80h, s1 + s2) * runs * saturate(depth * 5.0);
-                col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * 0.5h);
-                alpha = max(alpha, streak * 0.55h);
+                half streak = smoothstep(0.45h, 0.85h, s1 + s2) * runs * saturate(depth * 5.0);      // B1984: fewer and fainter, they read as chalk dashes
+                col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * 0.3h);
+                alpha = max(alpha, streak * 0.35h);
                 col = MixFog(col, i.fogFactor);
                 return half4(col, alpha);
             }
