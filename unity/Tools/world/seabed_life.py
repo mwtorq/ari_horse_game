@@ -61,6 +61,19 @@ ADD = [
     ("huntclub", "HitchRail", -78, 24, 0, 1.0, 0.0), ("huntclub", "HitchRail", -78, -24, 0, 1.0, 0.0), ("huntclub", "WaterTrough", -80, 0, 90, 1.0, 0.0),
     ("huntclub", "HayStack", -82, 34, 40, 0.6, 0.0), ("huntclub", "Barrel", -58, 60, 0, 1.0, 0.0), ("huntclub", "Barrel", -58, -60, 0, 1.0, 0.0),
 ]
+# Willowmere (B1984, fifth pass: the village read as four bare houses on a lawn): each house gets its mailbox at the
+# lane, pots by the door and a barrel at the side; the green gets a trough by Faye's rail and two more benches.
+for hx, hz, hr in ((-24, 12, 90), (24, 14, 270), (-18, 40, 160), (20, 42, 200)):
+    fx, fz = math.sin(math.radians(hr)), math.cos(math.radians(hr))         # the house's front, Unity yaw
+    sx, sz = fz, -fx                                                         # and its right side
+    for model, out, side, turn in (("Mailbox", 10.0, 3.2, hr), ("FlowerPot", 7.4, 1.7, hr), ("FlowerPot", 7.4, -1.7, hr), ("Barrel", 0.0, 6.6, 0)):   # the houses are 10 by 12.2 m
+        ADD.append(("willowmere", model, round(hx + fx * out + sx * side, 1), round(hz + fz * out + sz * side, 1), float(turn), 1.0, 0.0))
+ADD += [("willowmere", "WaterTrough", -24.0, 36.5, 90, 1.0, 0.0), ("willowmere", "Bench", -6.0, 50.0, 180, 1.0, 0.0), ("willowmere", "Bench", 6.0, 8.0, 0, 1.0, 0.0),
+        # the Rodeo Grounds and Cattle Drive Camp in use: barrels set out for a run, rails and water for the horses, a third tent
+        ("rodeo", "Barrel", 8, 12, 0, 1.0, 0.0), ("rodeo", "Barrel", -8, 12, 0, 1.0, 0.0), ("rodeo", "Barrel", 0, -10, 0, 1.0, 0.0),
+        ("rodeo", "HitchRail", 40, 5, 90, 1.0, 0.0), ("rodeo", "WaterTrough", 42, 12, 90, 1.0, 0.0), ("rodeo", "HayStack", 44, 20, 30, 0.6, 0.0),
+        ("cattlecamp", "CampTent", -30, 6, 120, 1.0, 0.0), ("cattlecamp", "Bench", 0, 6, 0, 1.0, 0.0), ("cattlecamp", "Barrel", -21, -11, 0, 1.0, 0.0),
+        ("hawkridge", "Barrel", -10, -10, 0, 1.0, 0.0), ("hawkridge", "WaterTrough", -15, -2, 110, 1.0, 0.0)]
 for place, count, r0, r1, s0, s1 in (("wildflats", 14, 22, 150, 0.6, 1.7), ("hawkridge", 9, 9, 34, 0.5, 1.5)):   # weathered rock in the grass
     for _ in range(count):
         a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(r0, r1)
