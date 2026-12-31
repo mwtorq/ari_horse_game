@@ -86,4 +86,24 @@ for place, model, dx, dz, turn, size, sunk in ADD:
                   "col": col, "c": c, "life": "seabed"})
     added += 1
 json.dump(data, open(path, "w"))
+
+# The polo field is mown lawn, not a wildflower meadow (B1984, third pass): inside its fence the ground is all short
+# grass, and so are 6 m of sideline beyond it. Sets the same weights each run.
+if "huntclub" in P:
+    LAYERS = 10
+    sp = os.path.join(OUT, "splat.bin")
+    raw = zlib.decompress(open(sp, "rb").read())
+    S = int(round((len(raw) / LAYERS) ** 0.5))
+    splat = np.frombuffer(raw, np.uint8).reshape(S, S, LAYERS).copy()
+    DS = 2 * HALF / S
+    cx, cz = P["huntclub"][0], P["huntclub"][1]
+    i0, i1 = int((cz - 123 + HALF) / DS), int((cz + 123 + HALF) / DS) + 1
+    j0, j1 = int((cx - 56 + HALF) / DS), int((cx + 56 + HALF) / DS) + 1
+    lawn = np.zeros(LAYERS, np.uint8)
+    lawn[0] = 255                                    # layer 0 is "grass", the short lawn
+    before = splat[i0:i1, j0:j1].copy()
+    splat[i0:i1, j0:j1] = lawn
+    if not np.array_equal(before, splat[i0:i1, j0:j1]):
+        open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
+    print("seabed life: polo field mown, %d ground cells" % ((i1 - i0) * (j1 - j0)))
 print("seabed life: %d props added, %d left out %s" % (added, len(skipped), skipped))

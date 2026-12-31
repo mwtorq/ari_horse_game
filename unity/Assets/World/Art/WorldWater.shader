@@ -84,6 +84,11 @@ Shader "World/Water"
                 // Ponds, lakes and rivers (B1202) carry their own depth on the mesh, smooth from bank to middle; the
                 // world's sea-depth map is 9 m a texel, too coarse for them, and left them blotchy.
                 depth = lerp(depth, i.freshDepth, step(0.5, _Fresh));
+                // A brook (B1984, third pass) is drawn as the ponds are, which read as water: its few decimeters count as a
+                // pond's meter or two, so it gets the same body color, cover and sky. Drawn thin and see-through it read
+                // as a dirt road. Its very edge still thins out to nothing.
+                float edge = saturate(depth * 6.0);
+                depth = lerp(depth, depth * 5.0, step(0.5, i.flow.x) * step(0.5, _Fresh));
 
                 float t = _Time.y * _Speed;
                 float2 xz = i.positionWS.xz * _Tiling;
@@ -114,26 +119,25 @@ Shader "World/Water"
                 half fresh = step(0.5, _Fresh);
                 // A pond is only a meter or two deep, so it reaches its deep color much sooner than the sea.
                 half3 body = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / lerp(16.0, 2.0, fresh))) * lightIn;
-                // A brook (B1984) is narrow, shallow and clear: seen from the bank it shows its bed through tea-green water
-                // and mirrors the banks beside it, not a wide pale sky. Drawn like a pond it read as a gray paved road.
+                // A brook (B1984): flag for the running-water terms below.
                 half brook = step(0.5, i.flow.x) * fresh;
-                body = lerp(body, half3(0.13h, 0.21h, 0.15h) * lightIn, brook * 0.7h);
                 // Ponds and rivers lie in land: a low reflected ray meets the banks, grass and trees rather than
                 // the sky, so it mirrors a dark green band instead of a pale sky.
                 // The band is placed by the flat surface's own reflected ray, so it is one soft band and not speckled by the ripples.
                 half bank = fresh * saturate(1.0h - reflect(-V, float3(0, 1, 0)).y * 8.0h);
-                refl = lerp(refl, half3(0.09h, 0.14h, 0.07h) * lightIn, max(bank * 0.55h, brook * 0.7h));
-                fres *= 1.0h - brook * 0.35h;
+                refl = lerp(refl, half3(0.09h, 0.14h, 0.07h) * lightIn, bank * 0.55h);
+                // seen along its length a brook is all low angles; give it a floor of sky so it never goes matte
+                fres = max(fres, brook * 0.22h);
                 half3 H = normalize(sun.direction + V);
-                half3 glint = sun.color * pow(saturate(dot(N, H)), 350.0h) * _Glint;
+                half3 glint = sun.color * pow(saturate(dot(N, H)), lerp(350.0h, 120.0h, brook)) * _Glint;
 
                 half3 col = lerp(body, refl, fres) + glint;
                 // soft shore: a pale wet band where the water is a few centimeters deep
                 half shore = 1.0h - saturate(depth / 0.5);
                 col = lerp(col, half3(0.86h, 0.88h, 0.84h) * lightIn, shore * lerp(0.35h, 0.08h, brook));
-                half alpha = saturate(lerp(0.45h, 0.34h, brook) + depth / 3.0h);
+                half alpha = saturate(lerp(0.45h, 0.62h, brook) + depth / 3.0h);
                 alpha = max(alpha, fres);
-                alpha *= saturate(depth * 6.0);
+                alpha *= edge;
                 // Running water (B1686): pale streaks drawn out along a brook, carried down it at walking pace, in two
                 // layers of different speeds so they never repeat in step.
                 half runs = step(0.5, i.flow.x) * step(0.5, _Fresh) * saturate(1.0h - dist / 90.0h);
