@@ -4909,16 +4909,63 @@ def c_palm():
 
 
 def c_stonewell():
-    """An old stone well with a little roof and a bucket."""
+    """An old stone well: a wall of rough stones laid in courses under a worn coping, a shingled roof on braced posts, a
+    windlass with a crank and the rope wound on it, a hooped bucket on the wall, a stone trough and worn flags round
+    it (B1984: it was one smooth ring with a plain pot for a bucket)."""
     m = Mesh("StoneWell")
-    _ring(m, "t_stone", (0, 0, 0), 0.75, 1.1, 0.0, 0.95)
-    m.cyl("c_dark", (0, 0, 0.35), 0.76, 0.03, sides=20)
-    for x in (-1.0, 1.0):
-        m.box("t_timber", (x, 0, 1.6), (0.16, 0.16, 2.3))
-    m.cyl("t_wood_old", (-1.1, 0, 2.2), 0.07, 2.2, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
-    _prism(m, "t_wood_old", (0, 0, 2.7), 2.8, 1.8, 0.7)
-    m.cyl("t_iron", (0.2, 0, 1.25), 0.17, 0.3, sides=10, r1=0.2)
-    m.box("t_rope", (0.2, 0, 1.9), (0.03, 0.03, 0.7))
+    rz = lambda deg: (0, 0, math.radians(deg))
+    ry = Matrix.Rotation(math.radians(90), 4, 'Y')
+    m.cyl("t_stone", (0, 0, 0), 0.8, 1.0, sides=16)                               # the core behind the stones, so no gap shows through
+    m.cyl("c_dark", (0, 0, 1.0), 0.62, 0.02, sides=16)                             # the dark of the shaft
+    for course in range(4):                                                       # the wall, stone by stone
+        n = 11
+        for q in range(n):
+            a = 360.0 * (q + 0.5 * (course % 2)) / n
+            ar = math.radians(a)
+            h = 0.24 + 0.03 * ((q * 3 + course) % 3)
+            m.box("t_stone", (0.86 * math.cos(ar), 0.86 * math.sin(ar), 0.02 + course * 0.25 + h / 2),
+                  (0.36 + 0.03 * ((q + course) % 2), 0.62 - 0.02 * (q % 3), h), rot=rz(a))
+    for q in range(9):                                                            # the coping, a little proud and uneven
+        a = 360.0 * q / 9 + 9
+        ar = math.radians(a)
+        m.box("t_stone", (0.9 * math.cos(ar), 0.9 * math.sin(ar), 1.07 + 0.012 * (q % 3)), (0.5, 0.66, 0.1), rot=rz(a))
+    for q in range(13):                                                           # flags laid round it, worn and sunk
+        a = 360.0 * q / 13
+        ar = math.radians(a)
+        d = 1.55 + 0.25 * (q % 2)
+        m.box("t_stone", (d * math.cos(ar), d * math.sin(ar), 0.0), (0.62 + 0.1 * (q % 3), 0.56, 0.08), rot=rz(a + 12 * (q % 3)))
+    for x in (-1.12, 1.12):                                                       # posts with braces to the roof plate
+        m.box("t_timber", (x, 0, 1.45), (0.17, 0.17, 2.9))
+        sgn = 1 if x > 0 else -1
+        for y in (-0.5, 0.5):
+            m.beam("t_timber", (x, 0, 2.2), (x, y, 2.78), 0.09)
+        m.box("t_timber", (x, 0, 2.86), (0.14, 1.6, 0.12))
+        m.beam("t_wood_old", (x, 0, 0.0), (x + sgn * 0.45, 0, 0.0), 0.2, 0.12)   # a foot block
+    m.box("t_timber", (0, 0, 2.86), (2.4, 0.14, 0.12))
+    for sy in (-1, 1):                                                            # the roof: boards, then rows of shingles
+        for row in range(5):
+            y = sy * (0.12 + 0.2 * row)
+            z = 3.42 - 0.118 * row
+            for q in range(9):
+                m.box("t_wood_old" if (q + row) % 3 else "t_wood", (-1.2 + 0.3 * q + 0.07 * (row % 2), y, z), (0.29, 0.27, 0.035),
+                      rot=(math.radians(-sy * 30), 0, 0))
+    m.box("t_wood_old", (0, 0, 3.5), (2.8, 0.12, 0.08))                           # ridge board
+    m.cyl("t_wood_old", (-1.05, 0, 2.05), 0.085, 2.1, sides=10, rot=ry)           # the windlass drum
+    for k in range(9):                                                            # rope wound on it
+        m.cyl("t_rope", (-0.25 + 0.05 * k, 0, 2.05), 0.105, 0.045, sides=10, rot=ry)
+    m.beam("t_iron", (1.2, 0, 2.05), (1.42, 0, 2.05), 0.035)                      # the crank
+    m.beam("t_iron", (1.42, 0, 2.05), (1.42, 0.3, 1.86), 0.035)
+    m.beam("t_wood", (1.42, 0.3, 1.86), (1.62, 0.3, 1.86), 0.05)
+    m.beam("t_rope", (0.15, 0, 1.96), (0.15, 0.1, 1.5), 0.025)                    # rope down to the bucket's handle
+    bx, by, bz = 0.3, 0.82, 1.13                                                  # the bucket, standing on the coping
+    m.cyl("t_wood", (bx, by, bz), 0.15, 0.3, sides=12, r1=0.18)
+    for z in (0.05, 0.24):
+        m.cyl("t_iron", (bx, by, bz + z), 0.165 + 0.02 * (z > 0.1), 0.025, sides=12)
+    m.beam("t_iron", (bx - 0.17, by, bz + 0.3), (bx, by, bz + 0.47), 0.015)
+    m.beam("t_iron", (bx, by, bz + 0.47), (bx + 0.17, by, bz + 0.3), 0.015)
+    m.beam("t_rope", (0.15, 0.1, 1.5), (bx, by, bz + 0.47), 0.025)
+    m.box("t_stone", (-0.4, -1.75, 0.22), (1.5, 0.6, 0.44))                       # a stone trough for the horses
+    m.box("c_dark", (-0.4, -1.75, 0.4), (1.28, 0.4, 0.06))
     return m.finish()
 
 
