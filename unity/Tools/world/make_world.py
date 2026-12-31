@@ -1360,7 +1360,9 @@ W[L["path"]] += _cbd * 1.8
 W[L["path"]] += (1 - smoothstep(0.0, 1.5, _cdist - _cw)) * _cwt * 1.5 + ((_wet_e > 0.85) & (_wet_e < 1.08)) * 2.0     # a muddy edge
 _csm = np.clip((_cwe - 0.85) / 0.2, 0, 1) * np.clip((1.6 - _cwe) / 0.45, 0, 1) * np.clip((X - _cwx - 2) / 10.0, 0, 1)
 W[L["path"]] += (_csm * _csm * (3 - 2 * _csm)) * 1.6                              # Cottonwood Spring: trampled where the herds drink, fading softly into the grass
-for (_wx, _wz), _wr0, _wr1, _ww, _wsd in ((P["mission"], 10.0, 24.0, 3.0, 1014), (P["linecamp"], 11.0, 25.0, 3.0, 1018),
+_mfa = math.atan2(ROADS[WR0 + 2]["pts"][-2][0] - P["mission"][0], ROADS[WR0 + 2]["pts"][-2][1] - P["mission"][1])
+_mfc0 = (P["mission"][0] + 28.0 * math.sin(_mfa), P["mission"][1] + 28.0 * math.cos(_mfa))   # the forecourt before the church door
+for (_wx, _wz), _wr0, _wr1, _ww, _wsd in ((P["mission"], 10.0, 24.0, 3.0, 1014), (_mfc0, 7.0, 19.0, 3.0, 1114), (P["linecamp"], 11.0, 25.0, 3.0, 1018),
                                          ((P["cottonwood"][0] + 40.0, P["cottonwood"][1] - 42.0), 2.5, 9.0, 2.2, 0),
                                          ((-3373.4, -1409.3), 2.5, 9.0, 2.2, 0)):
     _wd = np.hypot(X - _wx, Z - _wz)                                              # worn bare ground (B1014, B1017, B1018): the
@@ -1377,7 +1379,7 @@ _lcm = 1 - smoothstep(6.5, 10.5, np.hypot(X - _lcx, Z - _lcz))
 W[L["path"]] += _lcm * 3.0
 def _lcl(lx_, lz_):                                                            # a point in the Line Camp's own frame
     return (P["linecamp"][0] + lx_ * math.cos(_lca) + lz_ * math.sin(_lca), P["linecamp"][1] - lx_ * math.sin(_lca) + lz_ * math.cos(_lca))
-for (ax_, az_), (bx_, bz_) in ((_lcl(-6, 11), _lcl(-2, 13)), (_lcl(-6, 11), _lcl(8, -3.5)), (_lcl(-6, 11), _lcl(-24, 16)),
+for (ax_, az_), (bx_, bz_) in ((_lcl(-6, 11), _lcl(-2, 13)), (_lcl(-6, 11), _lcl(8, -3.5)), (_lcl(-6, 4), _lcl(-16, -20)),
                                (_lcl(-6, 11), _lcl(-15, -4)), (_lcl(-6, 11), _lcl(4, 9))):    # footpaths worn from the cabin door
     _px, _pz = bx_ - ax_, bz_ - az_                                               # to the fire, the corral gate, the outhouse,
     _pt = np.clip(((X - ax_) * _px + (Z - az_) * _pz) / (_px * _px + _pz * _pz), 0, 1)   # the woodpile and the hitch rail
@@ -2998,7 +3000,7 @@ _pond_rivers = [_pond_ribbon(P["oasis"], 26.0, 18.0, OASIS_Y), _pond_ribbon(P["f
 # Mesa: a stone arch over the road at the canyon mouth, a field of rock spires, a camp on the canyon floor,
 # an overlook up a trail, and the hidden waterfall at the canyon's head.
 _mr = ROADS[30]["pts"]
-put("RockArch", P["arch"][0], P["arch"][1], r=yaw_to(_mr[4][0] - _mr[3][0], _mr[4][1] - _mr[3][1]) + 90, col=2, dy=-0.3)
+put("RockArch", P["arch"][0], P["arch"][1], r=yaw_to(_mr[4][0] - _mr[3][0], _mr[4][1] - _mr[3][1]), col=2, dy=-0.3)
 board("Stone Arch", P["arch"][0] - 26, P["arch"][1] + 9, P["arch"])
 LATE_PLACES.append(("Stone Arch", P["arch"][0], P["arch"][1], 0))
 Hd = P["hoodoos"]
@@ -3313,11 +3315,11 @@ for k_ in range(14):                                                          # 
     put("DuneGrass", cn_[i_][0] + (cn_[(i_ + 1) % 4][0] - cn_[i_][0]) * t_ + float(_r87.uniform(-0.5, 0.5)),
         cn_[i_][1] + (cn_[(i_ + 1) % 4][1] - cn_[i_][1]) * t_ + float(_r87.uniform(-0.5, 0.5)),
         r=float(_r87.uniform(0, 360)), s=float(_r87.uniform(0.8, 1.3)), col=0)
-for lx_, lz_ in ((-12.5, 6), (-11, -1.5), (0.5, -2.5), (-13, 12)):
+for lx_, lz_ in ((-22, -4), (-11, -1.5), (0.5, -2.5), (3, -12)):
     put("DuneGrass", *local(Lc, lf_, lx_, lz_), r=float(_r87.uniform(0, 360)), s=float(_r87.uniform(0.9, 1.4)), col=0)
-put("LogPile", *local(Lc, lf_, -12.5, 9.5), r=lf_ + 170, s=0.6, col=1)
-put("Outhouse", *local(Lc, lf_, -25, 17), r=lf_ + 100, col=2)                 # the camp's outhouse, off behind the cabin
-put("Clothesline", *local(Lc, lf_, -14, 16), r=lf_ + 15, col=1)               # washing hung out to dry
+put("LogPile", *local(Lc, lf_, 0.5, -7.5), r=lf_ + 90, s=0.6, col=1)
+put("Outhouse", *local(Lc, lf_, -16, -20), r=lf_ + 20, col=2)                 # the camp's outhouse, off behind the cabin
+put("Clothesline", *local(Lc, lf_, -7, -13), r=lf_ + 5, col=1)               # washing hung out to dry
 board("Line Camp", _lt[-2][0] + 6, _lt[-2][1] + 6, Lc)
 WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # Cottonwood Spring (B1017): big old shade trees round the pond (with the other trees), a trough and a windmill
