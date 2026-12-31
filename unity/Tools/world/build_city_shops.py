@@ -1369,6 +1369,32 @@ def _city_clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
             else:
                 S.rail(g, c.x - 0.7, c.y + dy, c.x + 0.7, c.y + dy, fl + 1.65, FABRICS, (["shirt"], ["coat", "shirt"])[(i + k) % 2])
         cols.append((c.x, c.y, fl + 0.85, 1.5, 0.9, 1.7))
+    # Build 3729 (world-shop-inside-nora, 83%): the town layout dresses only 4 m of each side wall, so in the 20 m deep
+    # city store most of both walls stood bare. Rails of coats, shirts and jeans run along the rest of them, under a
+    # shelf of shoe boxes, with a tall mirror between the runs.
+    x_in = hw - WT
+    for sgn in (-1, 1):
+        x = sgn * (x_in - 0.35)
+        runs = [(a, b) for a, b in ((-hd + 3.2, -3.0), (2.2, hd - 4.4)) if b - a > 1.5]
+        for ri, (a, b) in enumerate(runs):
+            mid = (a + b) / 2
+            for hi, (u, v) in enumerate(((a, mid - 0.6), (mid + 0.6, b))):
+                kind = (ri + hi + (sgn > 0)) % 3
+                if kind == 2:
+                    S.rail(g, x, u, x, v, fl + 1.2, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
+                else:
+                    S.rail(g, x, u, x, v, fl + (1.75, 1.6)[kind], FABRICS, (["coat", "shirt"], ["shirt"])[kind])
+                m.box("t_wood", (sgn * (x_in - 0.17), (u + v) / 2, fl + 2.1), (0.34, v - u, 0.03))        # shelf over the rail
+                k = 0
+                yb = u + 0.25
+                while yb < v - 0.2:                                                                       # shoe boxes on it
+                    hb = (0.11, 0.22, 0.11, 0.33)[k % 4]
+                    m.box(("g_cream", "g_tan", "t_white", "g_leather")[(k + ri) % 4], (sgn * (x_in - 0.18), yb, fl + 2.115 + hb / 2), (0.3, 0.19, hb))
+                    yb += 0.21 + (0.16 if k % 5 == 4 else 0.0)
+                    k += 1
+            m.box("t_wood_old", (sgn * (x_in - 0.03), mid, fl + 1.1), (0.05, 0.86, 1.9))                    # mirror frame
+            m.box("t_steel", (sgn * (x_in - 0.06), mid, fl + 1.1), (0.012, 0.74, 1.78))                     # the glass
+            cols.append((x, mid, fl + 1.0, 0.6, b - a, 2.0))
 
 
 shop_goods.THEMES["clothing"] = _city_clothing
