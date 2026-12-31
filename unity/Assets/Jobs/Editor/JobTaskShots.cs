@@ -65,11 +65,62 @@ namespace Jobs.EditorTools
                 lamp.shadows = LightShadows.None;
                 lampGo.transform.position = at + j.at.Out * 1.2f + side * 1.6f + Vector3.up * 3f;
 
+                // What each pose is about stands with you in its still (B1984: a pose beside nothing read as mime): the
+                // Clydesdale for the horse work, the anvil, hay or the trough for the rest. A load you carry is its own kit.
+                Vector3 atHorse = j.at.At(1.3f, 4.2f);
+                atHorse.y = JobHorses.Ground(atHorse);
+                GameObject shod = null;
+                try
+                {
+                    shod = JobHorses.Make(7);
+                    if (shod != null)
+                    {
+                        made.Add(shod);
+                        var ha = shod.GetComponentInChildren<Animator>();
+                        if (ha != null) { ha.Rebind(); ha.Update(0f); ha.Update(0.3f); }
+                        foreach (var smr in shod.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
+                        shod.SetActive(false);
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning("[Jobs] task stills: no horse: " + e.Message); }
+                float outYaw = Quaternion.LookRotation(j.at.Out, Vector3.up).eulerAngles.y;
+
                 int taken = 0;
                 foreach (var sh in shots)
                 {
+                    var kit = new List<GameObject>();
                     try
                     {
+                        bool atLeg = sh.name == "hoof-rasp" || sh.name == "hoof-nail" || sh.name == "bandage";
+                        bool withHorse = shod != null && (atLeg || sh.name == "brush");
+                        Vector3 at0 = at;
+                        if (withHorse)
+                        {
+                            // Tail to the camera, you at its near hind leg (or its quarters, to brush): the horse is past you, not in the way.
+                            at = atHorse;
+                            Vector3 hp = at + j.at.Out * (atLeg ? 0.72f : 0.9f) - side * (atLeg ? 0.65f : 0.35f);
+                            hp.y = JobHorses.Ground(hp);
+                            shod.transform.SetPositionAndRotation(hp, Quaternion.LookRotation(-side, Vector3.up));
+                        }
+                        if (shod != null) shod.SetActive(withHorse);
+                        try
+                        {
+                            Vector3 ahead = at + j.at.Out * 0.8f;
+                            ahead.y = JobHorses.Ground(ahead);
+                            if (sh.name == "anvil-hammer") kit.Add(JobsActors.Anvil(null, at + j.at.Out * 0.62f, outYaw + 90f));
+                            else if (sh.name == "pour-bucket") kit.Add(JobsBuild.Town("WaterTrough", ahead, outYaw + 90f, null));
+                            else if (sh.name.StartsWith("fork") && JobsModels.Has("HayBale"))
+                            {
+                                var heap = new GameObject("JobTaskStillHay");
+                                heap.transform.SetPositionAndRotation(ahead, Quaternion.Euler(0f, outYaw, 0f));
+                                kit.Add(heap);
+                                JobsModels.Place("HayBale", heap.transform, new Vector3(0.75f, 0.18f, 0.25f), Quaternion.Euler(0f, 20f, 0f));
+                                for (int f = 0; f < 3; f++)
+                                    JobsModels.Place("HayFlake", heap.transform, new Vector3(-0.1f + f * 0.12f, 0.08f + f * 0.05f, 0.05f * f), Quaternion.Euler(f * 4f, f * 35f, 0f));
+                            }
+                        }
+                        catch (Exception e) { Debug.LogWarning($"[Jobs] task still {sh.name}: no kit: {e.Message}"); }
+
                         // Stand afresh each time: the last pose must not carry into this one.
                         fig.SetPositionAndRotation(at, Quaternion.LookRotation(j.at.Out, Vector3.up));
                         if (anim != null)
@@ -86,8 +137,9 @@ namespace Jobs.EditorTools
                         var bits = JobTask.StillPose(fig, sh.move, sh.t, sh.h, sh.tool, sh.load);
                         made.AddRange(bits);
                         Vector3 mid = at + Vector3.up * 0.95f + j.at.Out * 0.25f;
-                        cam.fieldOfView = 46f;
-                        cam.transform.position = at + side * 2.3f + j.at.Out * 0.85f + Vector3.up * 1.35f;
+                        cam.fieldOfView = withHorse ? 52f : 46f;
+                        cam.transform.position = withHorse ? at + side * 2.8f - j.at.Out * 0.15f + Vector3.up * 1.4f
+                                                           : at + side * 2.3f + j.at.Out * 0.85f + Vector3.up * 1.35f;
                         cam.transform.LookAt(mid);
                         render(cam, Path.Combine(dir, $"jobs-task-{sh.name}.png"));
                         taken++;
@@ -100,15 +152,18 @@ namespace Jobs.EditorTools
                             {
                                 Vector3 hands = hr.position;
                                 cam.fieldOfView = 34f;
-                                cam.transform.position = hands + side * 0.75f + j.at.Out * 0.55f + Vector3.up * 0.3f;
+                                cam.transform.position = hands + side * (withHorse ? 0.85f : 0.75f) + j.at.Out * (withHorse ? -0.25f : 0.55f) + Vector3.up * 0.3f;
                                 cam.transform.LookAt(hands);
                                 render(cam, Path.Combine(dir, $"jobs-task-{sh.name}-hands.png"));
                             }
                         }
                         foreach (var b in bits) if (b != null) UnityEngine.Object.DestroyImmediate(b);
+                        at = at0;
                     }
                     catch (Exception e) { Debug.LogWarning($"[Jobs] task still {sh.name} skipped: {e.Message}"); }
+                    finally { foreach (var k in kit) if (k != null) UnityEngine.Object.DestroyImmediate(k); }
                 }
+                if (shod != null) shod.SetActive(false);
                 Debug.Log($"[Jobs] task stills: {taken} of {shots.Length}, figure at {at}");
                 void Stand(Vector3 where, Vector3 facing)
                 {

@@ -671,7 +671,12 @@ namespace Jobs
                     prop.SetPositionAndRotation((handL.position + handR.position) * 0.5f + F * 0.04f, Quaternion.LookRotation(F, U));
                 }
                 else if (propName == "fork") { Grip(false, 0.95f); prop.SetPositionAndRotation(handR.position - U * 0.55f, Quaternion.LookRotation(F, U)); }
-                else { Grip(false, 0.95f); prop.SetPositionAndRotation(handR.position - U * (propName == "bucket" ? 0.02f : 0.03f), Quaternion.LookRotation(F, U)); }
+                else
+                {
+                    // A full pail pulls the shoulder down and the body leans a little away from it (B1984: you stood ramrod straight).
+                    if (propName == "bucket" && spine != null) spine.rotation = Quaternion.AngleAxis(5f, F) * spine.rotation;
+                    Grip(false, 0.95f); prop.SetPositionAndRotation(handR.position - U * (propName == "bucket" ? 0.02f : 0.03f), Quaternion.LookRotation(F, U));
+                }
             }
         }
 
